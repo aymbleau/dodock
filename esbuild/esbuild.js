@@ -365,6 +365,8 @@ let prev_assets_json;
 let curr_assets_json;
 
 async function write_assets_json(metafile) {
+	console.log("write_assets_json");
+
 	let rtl = false;
 	prev_assets_json = curr_assets_json;
 	let out = {};
@@ -389,9 +391,19 @@ async function write_assets_json(metafile) {
 		assets_json = "{}";
 	}
 	assets_json = JSON.parse(assets_json);
+
+	rtl || console.log("assets_json =", assets_json["frappe-web.bundle.js"]);
+
+	rtl || console.log("out =", out["frappe-web.bundle.js"]);
+
 	// update with new values
 	let new_assets_json = Object.assign({}, assets_json, out);
 	curr_assets_json = new_assets_json;
+
+	rtl || console.log("new_assets_json =", new_assets_json["frappe-web.bundle.js"]);
+	rtl || console.log("assets_json_path =", assets_json_path);
+
+	console.log();
 
 	await fs.promises.writeFile(assets_json_path, JSON.stringify(new_assets_json, null, 4));
 	await update_assets_json_in_cache();

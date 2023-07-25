@@ -1004,6 +1004,15 @@ export default class GridRow {
 				return out;
 			});
 
+		// @dokos: Always make row editable on hover, unless a field has focus
+		$col.on("mouseover", () => {
+			if (frappe.ui.form.editable_row !== this) {
+				if (!document.activeElement?.closest(".grid-row")) {
+					return this.toggle_editable_row();
+				}
+			}
+		});
+
 		$col.field_area = $('<div class="field-area"></div>').appendTo($col).toggle(false);
 		$col.static_area = $('<div class="static-area ellipsis"></div>').appendTo($col).html(txt);
 

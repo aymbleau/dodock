@@ -170,7 +170,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				${view_modes
 					.map(
 						(value) => `<button type="button"
-						class="btn btn-default btn-sm btn-view-mode ${active_class(value)}"
+						class="btn btn-default btn-xs btn-view-mode ${active_class(value)}"
 						data-value="${value}">
 						${__(value)}
 					</button>`

@@ -1,4 +1,4 @@
-workflow:
+workflow:  # abc
   rules:
     # Exclude commits with a title containing "[no-ci]"
     - if: $CI_COMMIT_TITLE =~ /\[no-ci\]/

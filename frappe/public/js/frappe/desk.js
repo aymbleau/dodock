@@ -353,6 +353,16 @@ frappe.Application = class Application {
 					frappe.ui.quick_access_menu = new frappe.ui.QuickAccessMenu();
 				});
 			}
+
+			frappe.require("big_menu.bundle.js").then(() => {
+				frappe.ui.BigMenuInstance = frappe.ui.BigMenu.Simple();
+				$(".navbar-brand.navbar-home").tooltip({
+					title: __("Back to Home"),
+					placement: "right",
+					customClass: "disable-click",
+					delay: { show: 100, hide: 0 },
+				});
+			});
 		}
 	}
 

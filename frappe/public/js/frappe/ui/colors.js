@@ -236,6 +236,32 @@ frappe.ui.color = {
 		}
 		return null;
 	},
+
+	/**
+	 * Returns a given color in HSL format.
+	 * @param {string} color_string Color string
+	 * @returns {object} HSL object
+	 * @example
+	 * frappe.ui.color.color_to_hsl("blue"); // { h: 240, s: 100, l: 50 }
+	 */
+	color_to_hsl(color_string) {
+		const hex = this.parse_color(color_string);
+		if (!hex) {
+			return null;
+		}
+
+		const rgb = this.hex_to_rgb(hex);
+		const { r, g, b } = rgb;
+
+		const h = this.hue(r, g, b);
+		const max = Math.max(r, g, b) / 255;
+		const min = Math.min(r, g, b) / 255;
+		let l = (max + min) / 2;
+		let s = l ? (max - min) / (1 - Math.abs(2 * l - 1)) : 0;
+		l *= 100;
+		s *= 100;
+		return { h, s, l };
+	},
 };
 
 frappe.ui.color_map = frappe.ui.color.get_color_map();

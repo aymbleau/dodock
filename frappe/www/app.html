@@ -20,7 +20,7 @@
 	{{ include_style(include) }}
 	{%- endfor -%}
 </head>
-<body class="full-width">
+<body>
 	<div id="all-symbols" style="display:none!important;">
 		{%- for path in include_icons -%}
 			<!-- {{ path }} -->{%- include path ignore missing -%}

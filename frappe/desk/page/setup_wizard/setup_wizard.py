@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.geo.country_info import get_country_info
 from frappe.permissions import AUTOMATIC_ROLES
-from frappe.translate import get_messages_for_boot, send_translations, set_default_language
+from frappe.translate import send_translations, set_default_language
 from frappe.utils import cint, strip
 from frappe.utils.password import update_password
 
@@ -299,6 +299,11 @@ def load_messages(language):
 	"""Load translation messages for given language from all `setup_wizard_requires`
 	javascript files"""
 	from frappe.website.utils import clear_cache as clear_website_cache
+
+	if frappe.conf.use_gettext:
+		from frappe.gettext.translate import get_messages_for_boot
+	else:
+		from frappe.translate import get_messages_for_boot
 
 	frappe.clear_cache()
 	clear_website_cache()

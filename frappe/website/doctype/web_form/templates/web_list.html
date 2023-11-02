@@ -24,8 +24,6 @@
 
 {% block script %}
 	<script>
-		frappe.boot = {{ boot }};
-		{{ js_extend_translations(translated_messages) }}
 		frappe.web_form_doc = {{ web_form_doc | json }};
 	</script>
 

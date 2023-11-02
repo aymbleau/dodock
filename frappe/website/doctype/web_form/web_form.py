@@ -259,8 +259,10 @@ def get_context(context):
 		}
 
 	def load_translations(self, context):
+		from frappe.translate import get_dict
+
 		# Collect translations from the DocType
-		msgs: dict = frappe.translate.get_dict("doctype", self.doc_type)
+		msgs: dict = get_dict("doctype", self.doc_type)
 
 		for df in self.web_form_fields:
 			if df.label:
@@ -268,9 +270,9 @@ def get_context(context):
 
 			if df.fieldtype in ("Link", "Table"):
 				if df.options:
-					frappe.translate.get_dict("doctype", df.options)
+					msgs.update(get_dict("doctype", df.options))
 
-			if df.fieldtype in ("Select"):
+			if df.fieldtype in ("Select",):
 				if df.options:
 					for option in df.options.split("\n"):
 						msgs[option] = _(option, context=self.doc_type)
@@ -280,7 +282,21 @@ def get_context(context):
 			if value and isinstance(value, str):
 				msgs.update(self.get_translations_from_code(value, context))
 
-		context.translated_messages = msgs
+		for txt in [
+			"Sr",
+			"Attach",
+			self.title,
+			self.introduction_text,
+			self.success_title,
+			self.success_message,
+			self.list_title,
+			self.button_label,
+			self.meta_title,
+			self.meta_description,
+		]:
+			msgs[txt] = _(txt, context=self.doc_type)
+
+		context.translated_messages.update(msgs)
 
 	def get_translations_from_code(self, text: str, context):
 		from frappe.gettext.extractors.utils import extract_messages_from_code
@@ -310,6 +326,9 @@ def get_context(context):
 
 		if self.breadcrumbs:
 			context.parents = frappe.safe_eval(self.breadcrumbs, {"_": _})
+
+		if context.title == context.doc_type:
+			context.title = _(context.title)
 
 		if self.show_list and frappe.form_dict.is_new:
 			context.title = _("New {0}").format(context.title)

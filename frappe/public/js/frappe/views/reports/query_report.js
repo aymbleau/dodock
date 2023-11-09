@@ -1495,28 +1495,34 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			return;
 		}
 
-		let export_dialog_fields = [
-			{
-				label: __("Select File Format"),
-				fieldname: "file_format",
-				fieldtype: "Select",
-				options: ["Excel", "CSV"],
-				default: "Excel",
-				reqd: 1,
-			},
-		];
+		let extra_fields = [];
 
 		if (this.tree_report) {
-			export_dialog_fields.push({
+			extra_fields.push({
 				label: __("Include indentation"),
 				fieldname: "include_indentation",
 				fieldtype: "Check",
 			});
 		}
 
-		this.export_dialog = frappe.prompt(
-			export_dialog_fields,
-			({ file_format, include_indentation }) => {
+		if (this.filters.length > 0) {
+			extra_fields.push({
+				label: __("Include filters"),
+				fieldname: "include_filters",
+				fieldtype: "Check",
+			});
+		}
+
+		this.export_dialog = frappe.report_utils.get_export_dialog(
+			__(this.report_name),
+			extra_fields,
+			({
+				file_format,
+				include_indentation,
+				include_filters,
+				csv_delimiter,
+				csv_quoting,
+			}) => {
 				this.make_access_log("Export", file_format);
 				if (file_format === "CSV") {
 					const column_row = this.columns.reduce((acc, col) => {
@@ -1538,10 +1544,18 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 						);
 					}
 
-					const visible_idx = this.datatable.bodyRenderer.visibleRowIndices;
-					if (visible_idx.length + 1 === this.data.length) {
-						visible_idx.push(visible_idx.length);
-					}
+					const args = {
+						cmd: "frappe.desk.query_report.export_query",
+						report_name: this.report_name,
+						custom_columns: this.custom_columns.length ? this.custom_columns : [],
+						file_format_type: file_format,
+						filters: filters,
+						visible_idx,
+						csv_delimiter,
+						csv_quoting,
+						include_indentation,
+						include_filters,
+					};
 
 					const args = {
 						cmd: "frappe.desk.query_report.export_query",

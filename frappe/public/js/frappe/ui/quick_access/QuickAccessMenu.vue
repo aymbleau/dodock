@@ -3,22 +3,27 @@
 		:open="isVisible ? 'open' : null"
 		:class="classObject"
 		:style="styleObject"
-		@keydown="(event) => (event.key === 'Escape') && hide()"
+		@keydown="(event) => event.key === 'Escape' && hide()"
 	>
 		<div class="QAM-close-backdrop" @click="hide" :aria-label="__('Close')"></div>
 
 		<div class="QAM-modal">
-			<header style="grid-area: title; position: relative; padding: 1em; padding-bottom: 0;">
-				<a href="/app" style="position: absolute;" @click="hide()" v-if="frappe.get_route() && frappe.get_route().length && frappe.get_route()[0]">
+			<header style="grid-area: title; position: relative; padding: 1em; padding-bottom: 0">
+				<a
+					href="/app"
+					style="position: absolute"
+					@click="hide()"
+					v-if="frappe.get_route() && frappe.get_route().length && frappe.get_route()[0]"
+				>
 					<img style="width: 24px" :src="frappe.boot.app_logo_url" />
 				</a>
-				<h2 style="text-align: center; margin: 0; font-size: 1em;">
-					{{ __('Quick Access') }}
+				<h2 style="text-align: center; margin: 0; font-size: 1em">
+					{{ __("Quick Access") }}
 				</h2>
 			</header>
 
-			<label class="QAM-filter-container my-5" style="grid-area: input;">
-				<span class="sr-only visually-hidden">{{ __('Search') }}</span>
+			<label class="QAM-filter-container my-5" style="grid-area: input">
+				<span class="sr-only visually-hidden">{{ __("Search") }}</span>
 				<input
 					ref="input"
 					v-model="searchQuery"
@@ -26,30 +31,34 @@
 					class="form-control"
 					:placeholder="__('Search') + '...'"
 					autocomplete="off"
-					@keyup="(event) => (event.key === 'Enter') && onEnter()"
+					@keyup="(event) => event.key === 'Enter' && onEnter()"
 					@keydown="inputOnKeyDown"
 				/>
 				<span class="search-icon" v-html="frappe.utils.icon('search', 'md')"></span>
 			</label>
 
-			<div class="QAM-column QAM-sidebar" style="grid-area: side;">
+			<div class="QAM-column QAM-sidebar" style="grid-area: side">
 				<!-- <h3 class="QAM-title" style="font-size: 1em; text-align: center;">{{ __('Workspace') }}</h3> -->
 
 				<div class="QAM-scrollzone">
 					<ul class="QAM-results" ref="workspaceResults" @keydown="listOnKeyDown">
-						<quick-access-menu-item v-for="(item, index) in filteredItems" :key="index" :item="item" />
+						<quick-access-menu-item
+							v-for="(item, index) in filteredItems"
+							:key="index"
+							:item="item"
+						/>
 					</ul>
 				</div>
 			</div>
 
-			<div class="QAM-column" style="grid-area: global;">
+			<div class="QAM-column" style="grid-area: global">
 				<div class="QAM-scrollzone" ref="globalResults">
 					<quick-access-menu-global-search :value="searchQuery" />
 				</div>
 			</div>
 
 			<button class="QAM-close-button" @click="hide">
-				<span class="sr-only visually-hidden">{{ __('Close') }}</span>
+				<span class="sr-only visually-hidden">{{ __("Close") }}</span>
 				<span v-html="frappe.utils.icon('close', 'lg')"></span>
 			</button>
 		</div>
@@ -57,13 +66,13 @@
 </template>
 
 <script>
-import { bus } from './bus'
-import QuickAccessMenuItem from './QuickAccessMenuItem.vue'
-import QuickAccessMenuGlobalSearch from './QuickAccessMenuGlobalSearch.vue'
-import fuzzysort from './fuzzysort.min.js'
+import { bus } from "./bus";
+import QuickAccessMenuItem from "./QuickAccessMenuItem.vue";
+import QuickAccessMenuGlobalSearch from "./QuickAccessMenuGlobalSearch.vue";
+import fuzzysort from "./fuzzysort.min.js";
 
 export default {
-	name: 'QuickAccessMenu',
+	name: "QuickAccessMenu",
 
 	components: {
 		QuickAccessMenuItem,
@@ -73,195 +82,206 @@ export default {
 	data() {
 		return {
 			items: [],
-			anchor: 'center',
+			anchor: "center",
 			dx: 0,
 			dy: 0,
 			isVisible: false,
-			searchQuery: '',
-		}
+			searchQuery: "",
+		};
 	},
 
 	computed: {
 		classObject() {
-			return [
-				'QuickAccessMenu',
-				`QuickAccessMenu--anchor-${this.anchor}`
-			]
+			return ["QuickAccessMenu", `QuickAccessMenu--anchor-${this.anchor}`];
 		},
 		styleObject() {
 			return {
-				"--x": this.dx + 'px',
-				"--y": this.dy + 'px',
-			}
+				"--x": this.dx + "px",
+				"--y": this.dy + "px",
+			};
 		},
 		filteredItems() {
-			if (this.searchQuery === '') return this.items
+			if (this.searchQuery === "") return this.items;
 
-			const removeAccents = str => str.normalize('NFD').replace(/[\u0300-\u036F]/g, '')
+			const removeAccents = (str) => str.normalize("NFD").replace(/[\u0300-\u036F]/g, "");
 
 			const items = this.items.map((item) => ({
 				...item,
 				_search: removeAccents(__(item.label)),
-			}))
+			}));
 
-			return fuzzysort.go(removeAccents(this.searchQuery), items, {
-				key: '_search',
-				limit: 30,
-				// threshold: -1000, // don't return bad results
-			}).map(res => ({
-				...res.obj,
-				_html: fuzzysort.highlight({ ...res, target: __(res.obj.label) }, '<mark>', '</mark>'),
-			}))
+			return fuzzysort
+				.go(removeAccents(this.searchQuery), items, {
+					key: "_search",
+					limit: 30,
+					// threshold: -1000, // don't return bad results
+				})
+				.map((res) => ({
+					...res.obj,
+					_html: fuzzysort.highlight(
+						{ ...res, target: __(res.obj.label) },
+						"<mark>",
+						"</mark>"
+					),
+				}));
 		},
 	},
 
 	methods: {
 		show() {
-			this.isVisible = true
-			this.clearInput()
-			this.focusInput()
-			bus.$emit('quick-access-shown')
+			this.isVisible = true;
+			this.clearInput();
+			this.focusInput();
+			bus.$emit("quick-access-shown");
 		},
 		hide() {
-			this.isVisible = false
+			this.isVisible = false;
 		},
 		clearInput() {
-			this.searchQuery = ''
+			this.searchQuery = "";
 		},
 		focusInput() {
-			this.$nextTick(() => this.$refs.input?.focus())
+			this.$nextTick(() => this.$refs.input?.focus());
 		},
 		setPosition(opts) {
-			const { anchor: _anchor = 'center', dx: _dx = 0, dy: _dy = 0 } = opts
+			const { anchor: _anchor = "center", dx: _dx = 0, dy: _dy = 0 } = opts;
 
-			if (typeof _anchor !== 'string' || !_anchor.match(/^(center|fixed)$/))
-				console.warn('quick-access-setPosition:', '`anchor` should be a string: accepted values are "center", "fixed". Got', _anchor)
-			if (typeof _dx !== 'number')
-				console.warn('quick-access-setPosition:', '`dx` should be a number, got', _dx)
-			if (typeof _dy !== 'number')
-				console.warn('quick-access-setPosition:', '`dy` should be a number, got', _dy)
+			if (typeof _anchor !== "string" || !_anchor.match(/^(center|fixed)$/))
+				console.warn(
+					"quick-access-setPosition:",
+					'`anchor` should be a string: accepted values are "center", "fixed". Got',
+					_anchor
+				);
+			if (typeof _dx !== "number")
+				console.warn("quick-access-setPosition:", "`dx` should be a number, got", _dx);
+			if (typeof _dy !== "number")
+				console.warn("quick-access-setPosition:", "`dy` should be a number, got", _dy);
 
-			this.anchor = _anchor
-			this.dx = _dx
-			this.dy = _dy
+			this.anchor = _anchor;
+			this.dx = _dx;
+			this.dy = _dy;
 		},
 		onEnter() {
-			const items = this.filteredItems
+			const items = this.filteredItems;
 			if (this.searchQuery && items.length > 0) {
-				bus.$emit('quick-access-selected', { item: items[0] })
+				bus.$emit("quick-access-selected", { item: items[0] });
 			}
 		},
 
 		getFocusableElementIn(el) {
-			if (!el) return null
-			const q = ':is(a,button,input,select,textarea,[tabindex]):not(:disabled)'
-			if (el.matches(q))
-				return el
-			return el.querySelector(q)
+			if (!el) return null;
+			const q = ":is(a,button,input,select,textarea,[tabindex]):not(:disabled)";
+			if (el.matches(q)) return el;
+			return el.querySelector(q);
 		},
 
 		inputOnKeyDown(event) {
-			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')
-				return // guard clause
+			if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return; // guard clause
 
-			event.preventDefault()
-			event.stopPropagation()
+			event.preventDefault();
+			event.stopPropagation();
 
-			const ul = this.$refs.workspaceResults
-			if (!ul) return
-			if (ul.childElementCount === 0) return
+			const ul = this.$refs.workspaceResults;
+			if (!ul) return;
+			if (ul.childElementCount === 0) return;
 
-			const getFocusable = li => this.getFocusableElementIn(li)
-			if (event.key === 'ArrowDown') {
-				getFocusable(ul.firstElementChild)?.focus()
-			} else if (event.key === 'ArrowUp') {
-				getFocusable(ul.lastElementChild)?.focus()
+			const getFocusable = (li) => this.getFocusableElementIn(li);
+			if (event.key === "ArrowDown") {
+				getFocusable(ul.firstElementChild)?.focus();
+			} else if (event.key === "ArrowUp") {
+				getFocusable(ul.lastElementChild)?.focus();
 			}
 		},
 
 		listOnKeyDown(event) {
-			if (event.key === 'ArrowRight') {
-				const el = this.getFocusableElementIn(this.$refs.globalResults)
-				if (el) { el.focus() }
-				return
+			if (event.key === "ArrowRight") {
+				const el = this.getFocusableElementIn(this.$refs.globalResults);
+				if (el) {
+					el.focus();
+				}
+				return;
 			}
 
-			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
-				if (event.key.length === 1 && event.key !== " ")  {
+			if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+				if (event.key.length === 1 && event.key !== " ") {
 					// this.searchQuery += event.key
-					this.focusInput()
+					this.focusInput();
 				}
-				return // guard clause
+				return; // guard clause
 			}
 
-			event.preventDefault()
-			event.stopPropagation()
+			event.preventDefault();
+			event.stopPropagation();
 
-			const el = event.target // document.activeElement
-			const li = el.closest('li')
+			const el = event.target; // document.activeElement
+			const li = el.closest("li");
 
-			const getFocusable = li => this.getFocusableElementIn(li)
+			const getFocusable = (li) => this.getFocusableElementIn(li);
 
-			if (event.key === 'ArrowDown') {
-				const next = getFocusable(li.nextElementSibling)
+			if (event.key === "ArrowDown") {
+				const next = getFocusable(li.nextElementSibling);
 				if (next) {
-					return next.focus()
+					return next.focus();
 				}
-			} else if (event.key === 'ArrowUp') {
-				const prev = getFocusable(li.previousElementSibling)
+			} else if (event.key === "ArrowUp") {
+				const prev = getFocusable(li.previousElementSibling);
 				if (prev) {
-					return prev.focus()
+					return prev.focus();
 				}
 			}
 
-			this.focusInput()
-		}
+			this.focusInput();
+		},
 	},
 
 	created() {
-		bus.$on('quick-access-setItems', (data) => {
-			this.items = data
-		})
+		bus.$on("quick-access-setItems", (data) => {
+			this.items = data;
+		});
 
-		bus.$on('quick-access-show', () => this.show())
-		bus.$on('quick-access-hide', () => this.hide())
+		bus.$on("quick-access-show", () => this.show());
+		bus.$on("quick-access-hide", () => this.hide());
 
-		bus.$on('quick-access-setPosition', (opts = {}) => {
-			this.setPosition(opts)
-		})
+		bus.$on("quick-access-setPosition", (opts = {}) => {
+			this.setPosition(opts);
+		});
 
-		bus.$on('quick-access-showAt', (opts = {}) => {
-			this.setPosition(opts)
-			this.show()
-		})
+		bus.$on("quick-access-showAt", (opts = {}) => {
+			this.setPosition(opts);
+			this.show();
+		});
 
-		bus.$on('quick-access-setItems', (data) => { this.items = data })
+		bus.$on("quick-access-setItems", (data) => {
+			this.items = data;
+		});
 
-		bus.$on('quick-access-selected', ({ item, allow = {} } = {}) => {
-			if (item === null) return this.hide()
+		bus.$on("quick-access-selected", ({ item, allow = {} } = {}) => {
+			if (item === null) return this.hide();
 
-			if (!item || typeof item !== 'object') throw new TypeError('`item` should be an object')
+			if (!item || typeof item !== "object")
+				throw new TypeError("`item` should be an object");
 
-			const isAllowed = (key, defaultValue) => (allow[key] === undefined || allow[key] === null) ? defaultValue : allow[key]
+			const isAllowed = (key, defaultValue) =>
+				allow[key] === undefined || allow[key] === null ? defaultValue : allow[key];
 
-			const action = item.action || item.callback
-			if (action && isAllowed('action', true) && typeof action === 'function') {
-				action()
+			const action = item.action || item.callback;
+			if (action && isAllowed("action", true) && typeof action === "function") {
+				action();
 			}
 
-			const route = item.href || item.route
-			if (route && isAllowed('href', true)) {
-				if (typeof route === 'string' && route.match('^https?://')) {
-					window.location.href = route
+			const route = item.href || item.route;
+			if (route && isAllowed("href", true)) {
+				if (typeof route === "string" && route.match("^https?://")) {
+					window.location.href = route;
 				} else {
-					frappe.router.set_route(route)
+					frappe.router.set_route(route);
 				}
 			}
 
-			this.hide()
-		})
-	}
-}
+			this.hide();
+		});
+	},
+};
 </script>
 
 <style>
@@ -349,7 +369,6 @@ export default {
 	min-height: 100%;
 }
 
-
 .QAM-title {
 	min-height: 48px;
 	display: block;
@@ -358,7 +377,6 @@ export default {
 	margin: 0;
 	padding: 1em;
 }
-
 
 .QAM-scrollzone {
 	overflow-x: hidden;
@@ -370,7 +388,7 @@ export default {
 }
 .QAM-scrollzone::after {
 	display: block;
-	content: ' ';
+	content: " ";
 	position: sticky;
 	left: 0;
 	bottom: 0;
@@ -401,7 +419,7 @@ export default {
 	display: block;
 	margin: 0;
 	padding: 1rem;
-	position: relative
+	position: relative;
 }
 .QAM-filter-container input {
 	padding: 1rem;
@@ -421,7 +439,6 @@ export default {
 	align-items: center;
 	justify-content: center;
 }
-
 
 .QAM-close-button {
 	background: none;
@@ -449,7 +466,6 @@ export default {
 .QuickAccessMenu--anchor-fixed .QAM-close-backdrop {
 	opacity: 0.2;
 }
-
 
 @media screen and (max-width: 768px), (pointer: coarse) {
 	.QuickAccessMenu {

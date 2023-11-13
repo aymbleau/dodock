@@ -16,7 +16,9 @@
 	& > a {
 		color: var(--sidebar-fg);
 
-		&:hover, &:focus, &:active {
+		&:hover,
+		&:focus,
+		&:active {
 			color: var(--sidebar-fg);
 			text-decoration: underline;
 		}

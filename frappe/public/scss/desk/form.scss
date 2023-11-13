@@ -1,5 +1,5 @@
 @import "../common/form.scss";
-@import '~cropperjs/dist/cropper.min';
+@import "~cropperjs/dist/cropper.min";
 
 .tooltip-content {
 	position: absolute;
@@ -21,13 +21,13 @@
 
 .show-tooltip .frappe-control:hover .tooltip-content {
 	opacity: 1;
-	transform: translate3d(0,0,0);
+	transform: translate3d(0, 0, 0);
 	pointer-events: auto;
 }
 
 .custom-actions {
-	&> div,
-	&>button {
+	& > div,
+	& > button {
 		margin: 2px;
 	}
 }
@@ -56,7 +56,8 @@
 	background-color: var(--card-bg);
 }
 
-.form-section, .form-dashboard-section {
+.form-section,
+.form-dashboard-section {
 	margin: 0px;
 
 	.form-section-description {
@@ -81,7 +82,6 @@
 			position: relative;
 			padding: 0px;
 		}
-
 	}
 	.section-head.collapsed {
 		margin-bottom: 0px;
@@ -173,7 +173,8 @@
 	text-align: right;
 }
 
-.form-control:disabled, .form-control[readonly] {
+.form-control:disabled,
+.form-control[readonly] {
 	color: var(--text-muted);
 	cursor: not-allowed;
 }
@@ -308,7 +309,6 @@
 		.inline-graph-bar-inner.warn {
 			background-color: var(--orange-500);
 		}
-
 	}
 	.inline-graph-half:first-child {
 		border-right: 1px solid var(--border-color);
@@ -351,7 +351,6 @@
 	}
 }
 
-
 .form-message {
 	position: relative;
 	border-radius: var(--border-radius);
@@ -390,7 +389,6 @@
 	}
 }
 [data-theme="dark"] .form-message {
-
 	&.blue {
 		@include form-message-background("blue", "dark");
 	}
@@ -490,7 +488,11 @@
 					border-bottom-color: var(--primary);
 					color: var(--text-color);
 					// background gradient color mixing hack to get lighter color
-					background: linear-gradient(0deg, var(--primary) -5000%, var(--fg-color) 1000%);
+					background: linear-gradient(
+						0deg,
+						var(--primary) -5000%,
+						var(--fg-color) 1000%
+					);
 					// text-shadow: -1px -1px 1px var(--fg-color), -1px 1px 1px var(--fg-color), 1px -1px 1px var(--fg-color), 1px 1px 1px var(--fg-color);
 				}
 

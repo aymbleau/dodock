@@ -114,7 +114,10 @@
 .frappe-control[data-fieldtype="Block Editor"] {
 	z-index: 1;
 }
-.frappe-control[data-fieldtype="Block Editor"] > .form-group > .control-input-wrapper > .control-input {
+.frappe-control[data-fieldtype="Block Editor"]
+	> .form-group
+	> .control-input-wrapper
+	> .control-input {
 	background: #fff;
 	color: #000;
 }

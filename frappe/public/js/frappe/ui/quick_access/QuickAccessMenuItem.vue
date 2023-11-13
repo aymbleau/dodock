@@ -7,12 +7,12 @@
 			:href="href"
 			:title="__(item.title)"
 			@click="onSelect()"
-			:style="{'--item-color': item.color}"
+			:style="{ '--item-color': item.color }"
 		>
 			<span
 				class="QAMI-icon"
 				:item-icon="item.icon || 'folder-normal'"
-				:style="item.color && ('--icon-fill:' + item.color)"
+				:style="item.color && '--icon-fill:' + item.color"
 				v-html="frappe.utils.icon(item.icon || 'folder-normal', 'md')"
 			></span>
 
@@ -23,8 +23,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { bus } from './bus'
+import { computed } from "vue";
+import { bus } from "./bus";
 
 const props = defineProps({
 	item: {
@@ -32,45 +32,45 @@ const props = defineProps({
 		required: true,
 		validator: (x) => {
 			if (!x.title) {
-				console.warn('QuickAccessMenuItem', 'item.title is required.', 'Got item =', x)
-				return false
+				console.warn("QuickAccessMenuItem", "item.title is required.", "Got item =", x);
+				return false;
 			}
-			return true
+			return true;
 		},
 	},
-})
+});
 
 const label = computed(() => {
-	if (typeof props.item.title === 'string') {
-		return props.item.title
+	if (typeof props.item.title === "string") {
+		return props.item.title;
 	}
-	if (typeof props.item.name === 'string') {
-		return props.item.name
+	if (typeof props.item.name === "string") {
+		return props.item.name;
 	}
-})
+});
 
 const href = computed(() => {
 	if (Array.isArray(props.item.route)) {
-		return frappe.router.make_url(props.item.route)
+		return frappe.router.make_url(props.item.route);
 	}
-	if (typeof props.item.route === 'string') {
-		return props.item.route
+	if (typeof props.item.route === "string") {
+		return props.item.route;
 	}
-	if (typeof props.item.href === 'string') {
-		return props.item.href
+	if (typeof props.item.href === "string") {
+		return props.item.href;
 	}
-	return undefined
-})
+	return undefined;
+});
 
 const onSelect = () => {
-	bus.$emit('quick-access-selected', {
+	bus.$emit("quick-access-selected", {
 		item: props.item,
 		allow: {
 			action: true,
 			href: props.item.href ? false : true, // don't repeat the link navigation action
 		},
-	})
-}
+	});
+};
 </script>
 
 <style>

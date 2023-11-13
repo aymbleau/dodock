@@ -26,7 +26,7 @@ input[type="radio" i] {
 		width: var(--checkbox-size);
 		height: var(--checkbox-size);
 		position: absolute;
-		content: ' ';
+		content: " ";
 		border: 2px solid var(--gray-400);
 		border-radius: inherit;
 	}
@@ -44,7 +44,7 @@ input[type="radio" i] {
 		left: -4px;
 		bottom: -4px;
 		right: -4px;
-		content: ' ';
+		content: " ";
 		background-color: var(--primary);
 		border-radius: inherit;
 		opacity: 0.2;

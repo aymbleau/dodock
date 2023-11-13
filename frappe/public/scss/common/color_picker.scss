@@ -2,11 +2,14 @@
 	--swatch-size: 20px;
 	--swatch-margin: 10px;
 	--columns: 7;
-	--color-picker-width: calc(var(--swatch-size) * var(--columns) + var(--swatch-margin) * (var(--columns) - 1));
+	--color-picker-width: calc(
+		var(--swatch-size) * var(--columns) + var(--swatch-margin) * (var(--columns) - 1)
+	);
 
 	width: var(--color-picker-width);
 
-	&, .swatch-section {
+	&,
+	.swatch-section {
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -54,7 +57,7 @@
 		// inside dark shadow and inner color
 		&::before {
 			position: absolute;
-			content: ' ';
+			content: " ";
 			border-radius: 50%;
 			width: calc(100% - 4px);
 			height: calc(100% - 4px);
@@ -69,7 +72,7 @@
 	.color-selector {
 		&::after {
 			position: absolute;
-			content: ' ';
+			content: " ";
 			z-index: 1;
 
 			background-color: currentColor;
@@ -109,7 +112,7 @@
 
 		&:active::after {
 			/* catch mouseup outside the map to prevent closing the picker after a wide drag */
-			content: ' ';
+			content: " ";
 			position: absolute;
 			inset: 0;
 			margin: -128px;
@@ -122,14 +125,16 @@
 		width: auto;
 		height: 14px;
 		position: relative;
-		background: linear-gradient(90deg,
-				hsl(0, 100%, 50%),
-				hsl(60, 100%, 50%),
-				hsl(120, 100%, 50%),
-				hsl(180, 100%, 50%),
-				hsl(240, 100%, 50%),
-				hsl(300, 100%, 50%),
-				hsl(360, 100%, 50%));
+		background: linear-gradient(
+			90deg,
+			hsl(0, 100%, 50%),
+			hsl(60, 100%, 50%),
+			hsl(120, 100%, 50%),
+			hsl(180, 100%, 50%),
+			hsl(240, 100%, 50%),
+			hsl(300, 100%, 50%),
+			hsl(360, 100%, 50%)
+		);
 		border: 1px solid rgba(0, 0, 0, 0.1);
 		border-radius: 10px;
 	}
@@ -141,7 +146,7 @@
 	}
 }
 
-.frappe-control[data-fieldtype='Color'] {
+.frappe-control[data-fieldtype="Color"] {
 	input {
 		padding-left: 38px;
 	}
@@ -159,12 +164,12 @@
 		position: absolute;
 		top: 5px;
 		left: 8px;
-		content: ' ';
+		content: " ";
 
 		transition-duration: 0.1s;
 
 		&.no-value {
-			background: url('/assets/frappe/images/color-circle.png');
+			background: url("/assets/frappe/images/color-circle.png");
 			background-size: contain;
 		}
 	}

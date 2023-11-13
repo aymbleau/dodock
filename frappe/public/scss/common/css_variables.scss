@@ -26,7 +26,6 @@ $disabled-input-height: 22px;
 	--btn-shadow: var(--shadow-sm);
 	--btn-shadow-hover: var(--shadow-sm), var(--shadow-md);
 
-
 	// navbar
 	--navbar-height: 48px;
 
@@ -53,8 +52,6 @@ $disabled-input-height: 22px;
 	--bg-cyan: var(--cyan-50);
 	--bg-purple: var(--purple-100);
 	--bg-lightblue: var(--pacific-blue-100);
-
-
 
 	--text-on-blue: var(--blue-700);
 	--text-on-light-blue: var(--blue-600);
@@ -135,7 +132,6 @@ $disabled-input-height: 22px;
 	--code-block-bg: var(--gray-900);
 	--code-block-text: var(--gray-400);
 
-
 	--primary-color: var(--primary);
 	--btn-height: 30px;
 
@@ -151,7 +147,11 @@ $disabled-input-height: 22px;
 
 	--checkbox-focus-shadow: 0 0 0 2px var(--gray-300);
 	--checkbox-gradient: linear-gradient(180deg, var(--primary) -124.51%, var(--primary) 100%);
-	--checkbox-disabled-gradient: linear-gradient(180deg, var(--disabled-control-bg) -124.51%, var(--disabled-control-bg) 100%);
+	--checkbox-disabled-gradient: linear-gradient(
+		180deg,
+		var(--disabled-control-bg) -124.51%,
+		var(--disabled-control-bg) 100%
+	);
 
 	// switch
 	--switch-bg: var(--gray-300);

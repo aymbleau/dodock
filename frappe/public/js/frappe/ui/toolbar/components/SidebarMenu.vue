@@ -1,64 +1,70 @@
 <template>
 	<div>
 		<div
-		class="v-sidebar-menu hidden-sm hidden-xs"
-		:class="[!isCollapsed ? 'dodock-sidebar-default' : 'dodock-sidebar-collapsed', isRTL ? 'rtl': '']"
-		:style="[{'width': sidebarWidth}, mobileDisplay ? {'display': 'block !important'} : '', !showBottomButton ? {'padding-bottom': '20px'} : '']"
-		@mouseenter="mouseEnter"
-		@mouseleave="mouseLeave"
-		@wheel="onWheel"
-		@scroll="onWheel"
+			class="v-sidebar-menu hidden-sm hidden-xs"
+			:class="[
+				!isCollapsed ? 'dodock-sidebar-default' : 'dodock-sidebar-collapsed',
+				isRTL ? 'rtl' : '',
+			]"
+			:style="[
+				{ width: sidebarWidth },
+				mobileDisplay ? { display: 'block !important' } : '',
+				!showBottomButton ? { 'padding-bottom': '20px' } : '',
+			]"
+			@mouseenter="mouseEnter"
+			@mouseleave="mouseLeave"
+			@wheel="onWheel"
+			@scroll="onWheel"
 		>
-		<draggable
-			class="dodock-sidebar-list"
-			id="sidebard-modules-list"
-			ref="sidebarList"
-			tag="div"
-			v-model="modules"
-			v-bind="dragOptions"
-			@start="drag = true"
-			@end="registerItems"
-		>
-			<transition-group type="transition" :name="!drag ? 'flip-list' : null">
-				<template v-for="(item, index) in modules">
-					<item
-					:key="item.name + index"
-					:item="item"
-					:is-collapsed="isCollapsed"
-					:customize-view="customizeView"
-					@itemClick="itemClick"
-					/>
-				</template>
-			</transition-group>
-		</draggable>
-		<button
-			v-if="!mobileDisplay && showBottomButton"
-			class="collapse-btn"
-			:class="goToTop ? 'up-btn' : 'down-btn'"
-			@click="scrollUpDown"
-		/>
+			<draggable
+				class="dodock-sidebar-list"
+				id="sidebard-modules-list"
+				ref="sidebarList"
+				tag="div"
+				v-model="modules"
+				v-bind="dragOptions"
+				@start="drag = true"
+				@end="registerItems"
+			>
+				<transition-group type="transition" :name="!drag ? 'flip-list' : null">
+					<template v-for="(item, index) in modules" :key="item.name + index">
+						<item
+							:item="item"
+							:is-collapsed="isCollapsed"
+							:customize-view="customizeView"
+							@itemClick="itemClick"
+						/>
+					</template>
+				</transition-group>
+			</draggable>
+			<button
+				v-if="!mobileDisplay && showBottomButton"
+				class="collapse-btn"
+				:class="goToTop ? 'up-btn' : 'down-btn'"
+				@click="scrollUpDown"
+			/>
 		</div>
 	</div>
 </template>
 
 <script>
-	import Item from "./Item.vue";
-	import draggable from 'vuedraggable';
+import Item from "./Item.vue";
+import draggable from "vuedraggable";
 
-	export default {
+export default {
 	name: "SidebarMenu",
 	components: {
 		Item,
-		draggable
+		draggable,
 	},
 	props: {
 		categories: {
 			type: Array,
-			default: () => []
+			default: () => [],
 		},
 		pages: {
 			type: Array,
-			default: () => []
+			default: () => [],
 		},
 	},
 	data() {
@@ -72,7 +78,7 @@
 			goToTop: false,
 			isMounted: false,
 			isRTL: frappe.utils.is_rtl(),
-			drag: false
+			drag: false,
 		};
 	},
 	created() {
@@ -95,9 +101,7 @@
 		},
 		showBottomButton() {
 			if (this.isMounted) {
-				return (
-					this.modules.length * 50 > this.$refs.sidebarList.clientHeight - 35
-				);
+				return this.modules.length * 50 > this.$refs.sidebarList.clientHeight - 35;
 			}
 		},
 		dragOptions() {
@@ -105,9 +109,9 @@
 				animation: 200,
 				group: "description",
 				disabled: !this.customizeView,
-				ghostClass: "ghost"
+				ghostClass: "ghost",
 			};
-		}
+		},
 	},
 	mounted() {
 		this.isMounted = true;
@@ -131,11 +135,10 @@
 			this.mobileDisplay = false;
 		},
 		scrollUpDown() {
-			const scrollHeight = document.querySelector("#sidebard-modules-list")
-				.scrollHeight;
+			const scrollHeight = document.querySelector("#sidebard-modules-list").scrollHeight;
 			this.onWheel(
 				{
-				deltaY: this.goToTop ? -scrollHeight : scrollHeight
+					deltaY: this.goToTop ? -scrollHeight : scrollHeight,
 				},
 				true
 			);
@@ -162,15 +165,19 @@
 		},
 		setIsCollapsed(value) {
 			this.isCollapsed = value;
-			document.getElementsByClassName("page-container").forEach(elem => {
-				elem.style.paddingLeft = `${(this.isCollapsed || !this.customizeView) ? "0px" : "calc(" + this.width + " - 40px)"}`;
-			})
+			document.getElementsByClassName("page-container").forEach((elem) => {
+				elem.style.paddingLeft = `${
+					this.isCollapsed || !this.customizeView
+						? "0px"
+						: "calc(" + this.width + " - 40px)"
+				}`;
+			});
 		},
 		registerItems() {
 			this.drag = false;
-			frappe.sidebar_update.trigger('register_sidebar_items', {items: this.modules})
-		}
-	}
+			frappe.sidebar_update.trigger("register_sidebar_items", { items: this.modules });
+		},
+	},
 };
 </script>
 
@@ -178,15 +185,15 @@
 @import "./sidebar.scss";
 
 .flip-list-move {
-  transition: transform 0.5s;
+	transition: transform 0.5s;
 }
 
 .no-move {
-  transition: transform 0s;
+	transition: transform 0s;
 }
 
 .ghost {
-  opacity: 0.5;
-  background: #c8ebfb;
+	opacity: 0.5;
+	background: #c8ebfb;
 }
 </style>

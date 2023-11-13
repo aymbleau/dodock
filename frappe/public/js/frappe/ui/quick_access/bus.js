@@ -11,7 +11,7 @@ class Bus {
 		/**
 		 * @type {Map<EventName, Array<{ callback: Function, once: boolean }>>}
 		 */
-		this.eventListeners = new Map()
+		this.eventListeners = new Map();
 	}
 
 	/**
@@ -22,11 +22,11 @@ class Bus {
 	 */
 	registerEventListener(eventName, callback, once = false) {
 		if (!this.eventListeners.has(eventName)) {
-			this.eventListeners.set(eventName, [])
+			this.eventListeners.set(eventName, []);
 		}
 
-		const eventListeners = this.eventListeners.get(eventName)
-			eventListeners.push({ callback, once })
+		const eventListeners = this.eventListeners.get(eventName);
+		eventListeners.push({ callback, once });
 	}
 
 	/**
@@ -36,7 +36,7 @@ class Bus {
 	 * @param {Function} callback
 	 */
 	$on(eventName, callback) {
-		this.registerEventListener(eventName, callback)
+		this.registerEventListener(eventName, callback);
 	}
 
 	/**
@@ -46,8 +46,8 @@ class Bus {
 	 * @param {Function} callback
 	 */
 	$once(eventName, callback) {
-		const once = true
-			this.registerEventListener(eventName, callback, once)
+		const once = true;
+		this.registerEventListener(eventName, callback, once);
 	}
 
 	/**
@@ -61,25 +61,25 @@ class Bus {
 	 * @param {Function} [callback]
 	 */
 	$off(eventNameOrNames, callback = undefined) {
-		const eventNames = Array.isArray(eventNameOrNames) ? eventNameOrNames : [eventNameOrNames]
+		const eventNames = Array.isArray(eventNameOrNames) ? eventNameOrNames : [eventNameOrNames];
 
-			for (const eventName of eventNames) {
-				const eventListeners = this.eventListeners.get(eventName)
+		for (const eventName of eventNames) {
+			const eventListeners = this.eventListeners.get(eventName);
 
-					if (eventListeners === undefined) {
-						continue
-					}
-
-				if (typeof callback === 'function') {
-					for (let i = eventListeners.length - 1; i >= 0; i--) {
-						if (eventListeners[i].callback === callback) {
-							eventListeners.splice(i, 1)
-						}
-					}
-				} else {
-					this.eventListeners.delete(eventName)
-				}
+			if (eventListeners === undefined) {
+				continue;
 			}
+
+			if (typeof callback === "function") {
+				for (let i = eventListeners.length - 1; i >= 0; i--) {
+					if (eventListeners[i].callback === callback) {
+						eventListeners.splice(i, 1);
+					}
+				}
+			} else {
+				this.eventListeners.delete(eventName);
+			}
+		}
 	}
 
 	/**
@@ -90,21 +90,21 @@ class Bus {
 	 */
 	$emit(eventName, ...args) {
 		if (!this.eventListeners.has(eventName)) {
-			return
+			return;
 		}
 
-		const eventListeners = this.eventListeners.get(eventName)
-			const eventListenerIndexesToDelete = []
-			for (const [eventListenerIndex, eventListener] of eventListeners.entries()) {
-				eventListener.callback(...args)
+		const eventListeners = this.eventListeners.get(eventName);
+		const eventListenerIndexesToDelete = [];
+		for (const [eventListenerIndex, eventListener] of eventListeners.entries()) {
+			eventListener.callback(...args);
 
-					if (eventListener.once) {
-						eventListenerIndexesToDelete.push(eventListenerIndex)
-					}
+			if (eventListener.once) {
+				eventListenerIndexesToDelete.push(eventListenerIndex);
 			}
+		}
 
 		for (let i = eventListenerIndexesToDelete.length - 1; i >= 0; i--) {
-			eventListeners.splice(eventListenerIndexesToDelete[i], 1)
+			eventListeners.splice(eventListenerIndexesToDelete[i], 1);
 		}
 	}
 }

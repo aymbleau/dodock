@@ -1,7 +1,8 @@
 .v-sidebar-menu {
 	background-color: var(--fg-color);
-	& , * {
-	  box-sizing: border-box;
+	&,
+	* {
+		box-sizing: border-box;
 	}
 	& {
 		position: fixed;
@@ -70,7 +71,7 @@
 					--icon-fill: white;
 				}
 				&:after {
-					content: '';
+					content: "";
 					display: block;
 					clear: both;
 				}
@@ -119,15 +120,15 @@
 	}
 	& .down-btn {
 		&:after {
-			content: '\eb38';
-			font-family: 'unicons';
+			content: "\eb38";
+			font-family: "unicons";
 			font-size: 1.3em;
 		}
 	}
 	& .up-btn {
 		&:after {
-			content: '\eb5d';
-			font-family: 'unicons';
+			content: "\eb5d";
+			font-family: "unicons";
 			font-size: 1.3em;
 		}
 	}

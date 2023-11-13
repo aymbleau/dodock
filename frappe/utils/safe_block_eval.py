@@ -26,6 +26,17 @@ def safe_block_eval(code: str, _globals=None, _locals=None, output_var=None, **k
 		raise TypeError(f"Code must be a string, got: {code!r}")
 
 	if not is_safe_exec_enabled():
+		if "frappe." in code:
+			frappe.msgprint(
+				" ".join(
+					[
+						frappe._("The <code>frappe</code> variable cannot be used."),
+						frappe._("Server Scripts feature is not available on this site."),
+						frappe._("Please contact your system administrator to enable this feature."),
+					]
+				)
+			)
+
 		# If server scripts are disabled, just evaluate the expression normally.
 		# Changing the value of "server_script_enabled" might break existing
 		# multi-line conditions/virtual fields, but that's okay because it

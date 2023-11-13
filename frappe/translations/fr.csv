@@ -6815,6 +6815,7 @@ The value you pasted was {0} characters long. Max allowed characters is {1}.,La 
 The versioning document for this doctype could not be found,Le document de version de ce type de document n'a pas pu être trouvé,
 The webhook will be triggered if this expression is true,Ce webhook sera déclenché si cette expression est vraie,
 The {0} is already on auto repeat {1},{0} est déjà dans la répétition automatique {1},
+The <code>frappe</code> variable cannot be used.,La variable <code>frappe</code> ne peut pas être utilisée.,
 Theme CSS,CSS du thème,
 Theme Changed,Thème changé,
 Theme Colors,Couleurs du thème,

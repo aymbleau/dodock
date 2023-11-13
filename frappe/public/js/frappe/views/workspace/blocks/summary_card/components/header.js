@@ -31,6 +31,7 @@ export class SCHeader {
 				sc.primary_button &&
 					SCButton.render({
 						icon: sc.primary_button.icon || "view",
+						iconPosition: sc.primary_button.icon_position || "left",
 						label: sc.primary_button.label,
 						className: "summary-card__primary-button",
 						href: primary_route,

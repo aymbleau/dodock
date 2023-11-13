@@ -73,6 +73,7 @@ class SummaryCard(Document):
 		"Image",
 		"Inbox",
 		"Map",
+		"New",
 		"No button",
 	]
 
@@ -238,6 +239,9 @@ class SummaryCard(Document):
 		if self.button_label:
 			return self._(self.button_label, context="Summary Card Button Label")
 
+		if view == "New":
+			return _("Create", context=self.dt)
+
 		text = f"View {view}"
 		text = _(text)
 
@@ -341,6 +345,9 @@ class SummaryCard(Document):
 				"view": button_view,
 				"label": self.get_button_label_for_view(button_view),
 			}
+			if button_view == "New":
+				primary_button["icon"] = "es-line-add"
+				primary_button["icon_position"] = "right"
 
 		return {
 			"title": self._(self.label or self.dt),

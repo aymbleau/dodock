@@ -3,7 +3,8 @@
 	--tinted-2: var(--alert-bg-danger);
 }
 
-html body [data-tinted~="red"] { // specificity override
+html body [data-tinted~="red"] {
+	// specificity override
 	--tinted-fg: var(--tinted-1);
 	--tinted-bg: var(--tinted-2);
 

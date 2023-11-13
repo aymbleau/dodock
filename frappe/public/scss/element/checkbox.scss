@@ -38,14 +38,16 @@ input[type="checkbox"] {
 		box-shadow: var(--checkbox-focus-shadow);
 	}
 
-	&.disabled-deselected, &:disabled {
+	&.disabled-deselected,
+	&:disabled {
 		background-color: var(--disabled-control-bg);
 		box-shadow: inset 0px 1px 7px rgba(0, 0, 0, 0.1);
 		border: 0.5px solid var(--dark-border-color);
 		pointer-events: none;
 	}
 
-	&.disabled-selected, &:disabled:checked {
+	&.disabled-selected,
+	&:disabled:checked {
 		background-color: var(--gray-600);
 		background-image: $check-icon;
 		background-size: 57%;
@@ -54,7 +56,6 @@ input[type="checkbox"] {
 		pointer-events: none;
 	}
 }
-
 
 /* The switch - the box around the slider */
 .switch {
@@ -80,8 +81,8 @@ input[type="checkbox"] {
 	right: 0;
 	bottom: 0;
 	background-color: var(--switch-bg);
-	-webkit-transition: .4s;
-	transition: .4s;
+	-webkit-transition: 0.4s;
+	transition: 0.4s;
 }
 
 .slider:before {
@@ -92,8 +93,8 @@ input[type="checkbox"] {
 	left: 2px;
 	bottom: 2px;
 	background-color: var(--neutral);
-	-webkit-transition: .4s;
-	transition: .4s;
+	-webkit-transition: 0.4s;
+	transition: 0.4s;
 
 	background-size: 8px 8px;
 	background-repeat: no-repeat;
@@ -105,7 +106,7 @@ input:checked + .slider {
 }
 
 input:focus + .slider {
-	box-shadow: var(--focus-default)
+	box-shadow: var(--focus-default);
 }
 
 input:checked + .slider:before {

@@ -25,7 +25,8 @@
 
 	color: var(--sidebar-fg);
 
-	&:hover, &.active {
+	&:hover,
+	&.active {
 		color: var(--sidebar-bg);
 		background-color: var(--sidebar-fg);
 

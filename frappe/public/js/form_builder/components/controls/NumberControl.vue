@@ -14,12 +14,12 @@ const emit = defineEmits(["update:modelValue"]);
 const createInput = (wrapper) => {
 	let df = props.df;
 	if (props.read_only || in_preview.value) {
-		df = { ...df, read_only: true }
+		df = { ...df, read_only: true };
 	} else {
 		df = {
 			...df,
 			onchange: () => {
-				emit('update:modelValue', field.get_value());
+				emit("update:modelValue", field.get_value());
 			},
 		};
 	}
@@ -38,7 +38,7 @@ const refreshInput = () => {
 		fieldWrapper.value.innerHTML = "";
 		createInput(fieldWrapper.value);
 	}
-}
+};
 
 onUpdated(refreshInput);
 onMounted(refreshInput);
@@ -46,10 +46,7 @@ watch(() => props.df.configuration, refreshInput);
 </script>
 
 <template>
-	<div
-		class="control frappe-control"
-		:class="{ editable: in_preview }"
-	>
+	<div class="control frappe-control" :class="{ editable: in_preview }">
 		<!-- label -->
 		<div v-if="in_preview" class="field-controls">
 			<slot name="label" />

@@ -66,7 +66,8 @@
 		// max-height: 500px;
 		overflow-y: auto;
 
-		.panel-events, .panel-notifications {
+		.panel-events,
+		.panel-notifications {
 			@include size(100%, null);
 		}
 
@@ -318,7 +319,7 @@
 
 	&:hover {
 		text-decoration: none;
-		color: var(--text-color)
+		color: var(--text-color);
 	}
 }
 
@@ -327,7 +328,6 @@
 }
 
 @include media-breakpoint-down(sm) {
-
 	.dropdown-notifications {
 		.notifications-list {
 			max-height: 100vh;

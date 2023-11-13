@@ -51,7 +51,11 @@ let docfield_df = computed(() => {
 				}
 			}
 
-			if (String(store.form.selected_field.fieldtype).match(/^(Button|Check|Currency|Int|Float|Fold|Percentage)$/)) {
+			if (
+				String(store.form.selected_field.fieldtype).match(
+					/^(Button|Check|Currency|Int|Float|Fold|Percentage)$/
+				)
+			) {
 				df.max_height = "36px";
 			}
 		}
@@ -69,7 +73,7 @@ let docfield_df = computed(() => {
 	});
 
 	// @dokos
-	fields = fields.map(df => {
+	fields = fields.map((df) => {
 		df.label = __(df.label, null, "DocField");
 		df.description = __(df.description, null, "DocField");
 		return df;

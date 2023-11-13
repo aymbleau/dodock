@@ -59,7 +59,7 @@
 		background-color: var(--fc-page-bg-color);
 	}
 
-	tbody>tr:first-child>td .fc-timegrid-slot-label-cushion {
+	tbody > tr:first-child > td .fc-timegrid-slot-label-cushion {
 		display: none;
 	}
 
@@ -157,29 +157,65 @@
 	}
 
 	.fc-gray-stripped {
-		background: repeating-linear-gradient( 45deg, var(--gray-200), var(--gray-200) 10px, var(--gray-400) 10px, var(--gray-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--gray-200),
+			var(--gray-200) 10px,
+			var(--gray-400) 10px,
+			var(--gray-400) 20px
+		);
 	}
 
 	.fc-yellow-stripped {
-		background: repeating-linear-gradient( 45deg, var(--yellow-200), var(--yellow-200) 10px, var(--yellow-400) 10px, var(--yellow-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--yellow-200),
+			var(--yellow-200) 10px,
+			var(--yellow-400) 10px,
+			var(--yellow-400) 20px
+		);
 		color: #ffff;
 	}
 
 	.fc-orange-stripped {
-		background: repeating-linear-gradient( 45deg, var(--orange-200), var(--orange-200) 10px, var(--orange-400) 10px, var(--orange-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--orange-200),
+			var(--orange-200) 10px,
+			var(--orange-400) 10px,
+			var(--orange-400) 20px
+		);
 	}
 
 	.fc-green-stripped {
-		background: repeating-linear-gradient( 45deg, var(--green-200), var(--green-200) 10px, var(--green-400) 10px, var(--green-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--green-200),
+			var(--green-200) 10px,
+			var(--green-400) 10px,
+			var(--green-400) 20px
+		);
 		color: #ffff;
 	}
 
 	.fc-red-stripped {
-		background: repeating-linear-gradient( 45deg, var(--red-200), var(--red-200) 10px, var(--red-400) 10px, var(--red-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--red-200),
+			var(--red-200) 10px,
+			var(--red-400) 10px,
+			var(--red-400) 20px
+		);
 	}
 
 	.fc-pacific-blue-stripped {
-		background: repeating-linear-gradient( 45deg, var(--pacific-blue-200), var(--pacific-blue-200) 10px, var(--pacific-blue-400) 10px, var(--pacific-blue-400) 20px );
+		background: repeating-linear-gradient(
+			45deg,
+			var(--pacific-blue-200),
+			var(--pacific-blue-200) 10px,
+			var(--pacific-blue-400) 10px,
+			var(--pacific-blue-400) 20px
+		);
 		color: #ffff;
 	}
 

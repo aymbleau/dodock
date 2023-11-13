@@ -42,7 +42,7 @@
 		}
 
 		&.orange {
-			border-color: var(--orange-500)!important;
+			border-color: var(--orange-500) !important;
 		}
 	}
 
@@ -88,7 +88,7 @@
 	}
 
 	.status-color::before {
-		content:'';
+		content: "";
 		display: inline-table;
 		height: 4px;
 		width: 4px;

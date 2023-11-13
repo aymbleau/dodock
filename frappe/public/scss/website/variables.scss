@@ -2,17 +2,26 @@ $breadcrumb-bg: transparent !default;
 $navbar-bg: white !default;
 $primary: hsl(210, 100%, 30%) !default;
 $light: change-color(adjust-color($primary, $hue: -5), $lightness: 90%) !default;
-$dark: change-color(adjust-color($primary, $hue: -10, $saturation: -20%), $lightness: 10%) !default;
-$sidebar-bg: change-color(adjust-color($primary, $hue: +5), $saturation: 60%, $lightness: 20%) !default;
+$dark: change-color(
+	adjust-color($primary, $hue: -10, $saturation: -20%),
+	$lightness: 10%
+) !default;
+$sidebar-bg: change-color(
+	adjust-color($primary, $hue: +5),
+	$saturation: 60%,
+	$lightness: 20%
+) !default;
 $sidebar-light: change-color(adjust-color($primary, $hue: -5), $lightness: 90%) !default;
-$sidebar-dark: change-color(adjust-color($primary, $hue: -10, $saturation: -20%), $lightness: 10%) !default;
+$sidebar-dark: change-color(
+	adjust-color($primary, $hue: -10, $saturation: -20%),
+	$lightness: 10%
+) !default;
 
 @import "../espresso/colors";
 @import "../espresso/typography";
 @import "../espresso/shadows";
 @import "../espresso/spacing";
 @import "../espresso/borders";
-
 
 $body-color: $gray-700 !default;
 $text-muted: $gray-600 !default;
@@ -26,7 +35,7 @@ $container-max-widths: (
 	sm: 540px,
 	md: 840px,
 	lg: 1090px,
-	xl: 1290px
+	xl: 1290px,
 );
 
 $font-sizes: (
@@ -39,7 +48,7 @@ $font-sizes: (
 	"3xl": 1.875rem,
 	"4xl": 2.25rem,
 	"5xl": 3rem,
-	"6xl": 4rem
+	"6xl": 4rem,
 );
 
 @each $size, $value in $font-sizes {
@@ -105,7 +114,7 @@ $border-radius-xl: 12px !default;
 $border-color: $gray-100 !default;
 $border-opacity: 1 !default;
 $card-shadow: 0 1px 3px 0 #e6ebf1 !default;
-$shadow-inset: #E2E6E9 !default;
+$shadow-inset: #e2e6e9 !default;
 $shadow-base: 0px 4px 8px rgba(25, 39, 52, 0.06), 0px 0px 4px rgba(25, 39, 52, 0.12) !default;
 $card-bg: white !default;
 
@@ -135,7 +144,7 @@ $grid-breakpoints: (
 	md: 768px,
 	lg: 992px,
 	xl: 1200px,
-	2xl: 1440px
+	2xl: 1440px,
 ) !default;
 
 $spacers: (
@@ -163,12 +172,12 @@ $spacers: (
 	48: 12rem,
 	52: 13rem,
 	56: 14rem,
-	64: 16rem
+	64: 16rem,
 );
 
 @import "~bootstrap/scss/functions";
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
-@import 'css_variables';
+@import "css_variables";
 
 $code-color: $purple;

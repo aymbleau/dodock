@@ -3,16 +3,16 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--neutral: var(--neutral-black);
 	--invert-neutral: var(--neutral-white);
 
-	--gray-50: #F9FAFA;
-	--gray-100: #F7FAFC;
-	--gray-200: #EDF2F7;
-	--gray-300: #E2E8F0;
-	--gray-400: #CBD5E0;
-	--gray-500: #A0AEC0;
+	--gray-50: #f9fafa;
+	--gray-100: #f7fafc;
+	--gray-200: #edf2f7;
+	--gray-300: #e2e8f0;
+	--gray-400: #cbd5e0;
+	--gray-500: #a0aec0;
 	--gray-600: #718096;
-	--gray-700: #4A5568;
-	--gray-800: #2D3748;
-	--gray-900: #1A202C;
+	--gray-700: #4a5568;
+	--gray-800: #2d3748;
+	--gray-900: #1a202c;
 
 	// Type Colors
 	--text-neutral: var(--gray-50);
@@ -56,7 +56,6 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	// Border Colors
 	--border-primary: var(--gray-200);
-
 
 	// Background Text Color Pairs
 	--bg-blue: var(--blue-600);
@@ -148,15 +147,24 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	// checkbox
 	--checkbox-color: var(--neutral-white);
-	--checkbox-gradient: linear-gradient(180deg, var(--neutral-white) -124.51%, var(--neutral-white) 100%);
-	--checkbox-disabled-gradient: linear-gradient(180deg, var(--gray-600) -124.51%, var(--gray-600) 100%);
+	--checkbox-gradient: linear-gradient(
+		180deg,
+		var(--neutral-white) -124.51%,
+		var(--neutral-white) 100%
+	);
+	--checkbox-disabled-gradient: linear-gradient(
+		180deg,
+		var(--gray-600) -124.51%,
+		var(--gray-600) 100%
+	);
 	--checkbox-focus-shadow: var(--focus-default);
 
 	input[type="checkbox"] {
 		&:checked {
 			background-image: $check-icon-dark, var(--checkbox-gradient);
 		}
-		&.disabled-selected, &:disabled:checked {
+		&.disabled-selected,
+		&:disabled:checked {
 			background-image: $check-icon-dark, var(--checkbox-disabled-gradient);
 		}
 		&.disabled-deselected {
@@ -172,7 +180,6 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--date-active-text: var(--gray-100);
 	--date-active-bg: var(--gray-700);
 	--date-range-bg: var(--subtle-fg);
-
 
 	// grid
 	// .grid-body .editable-row {

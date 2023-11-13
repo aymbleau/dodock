@@ -12,7 +12,8 @@
 		box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
 		transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 	}
-	&:hover:not(:active), &:focus-visible {
+	&:hover:not(:active),
+	&:focus-visible {
 		--btn-outline-width: #{$outlineWidthHover};
 	}
 	&:focus-visible {
@@ -41,7 +42,8 @@
 		height: var(--btn-height);
 		padding: 0px;
 		@extend .center-content;
-		&.btn-default, &.btn-secondary {
+		&.btn-default,
+		&.btn-secondary {
 			min-width: 28px;
 		}
 	}
@@ -49,7 +51,8 @@
 	transition: all 0.2s ease;
 	transition-property: color, background-color, border, opacity, box-shadow;
 
-	&:hover:not(:active), &:focus-visible {
+	&:hover:not(:active),
+	&:focus-visible {
 		--btn-shadow: var(--btn-shadow-hover);
 	}
 }
@@ -65,7 +68,9 @@
 	);
 
 	color: $white;
-	&:hover, &:active, &:focus {
+	&:hover,
+	&:active,
+	&:focus {
 		color: $white;
 	}
 	.icon {
@@ -88,7 +93,8 @@
 .btn.btn-secondary {
 	background-color: var(--control-bg);
 	color: var(--text-color);
-	&:hover:not([disabled]), &:active {
+	&:hover:not([disabled]),
+	&:active {
 		background-color: var(--btn-default-hover-bg);
 		color: var(--text-color);
 	}
@@ -97,7 +103,8 @@
 .btn.btn-default {
 	background-color: var(--fg-color);
 	color: var(--text-color);
-	&:hover:not(:active), &:focus-visible {
+	&:hover:not(:active),
+	&:focus-visible {
 		background: var(--btn-default-hover-bg);
 		color: var(--text-color);
 	}
@@ -146,8 +153,8 @@
 		margin-right: 2px;
 	}
 	.btn-primary:active {
-			color: var(--gray-900) !important;
-			background-color: var(--invert-neutral) !important;
+		color: var(--gray-900) !important;
+		background-color: var(--invert-neutral) !important;
 	}
 }
 

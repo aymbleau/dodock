@@ -202,6 +202,13 @@ export default class SummaryCardRenderer {
 		this.$freeze.find("div").text(error?.message || JSON.stringify(error, null, 2));
 	}
 
+	render_empty_state() {
+		this._render_empty();
+		this.$header.html(__("Summary Card"));
+		this.$freeze.html(__("No Data"));
+		this.wrapper.setAttribute("data-state", "empty");
+	}
+
 	render_header() {
 		const $new_header = SCHeader.render_for_card(this);
 		$new_header.addClass(this.$header.attr("class"));
@@ -239,6 +246,9 @@ export default class SummaryCardRenderer {
 			return;
 		} else if (this.data.error) {
 			this.render_error_state(this.data.error);
+			return;
+		} else if (this.data.empty) {
+			this.render_empty_state();
 			return;
 		}
 

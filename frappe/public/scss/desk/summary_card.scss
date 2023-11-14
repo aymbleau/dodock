@@ -17,6 +17,13 @@
 		overflow: visible !important;
 	}
 
+	&[data-state="empty"]:not(.edit-mode) {
+		display: none !important;
+		.ce-block:has(&) {
+			display: none;
+		}
+	}
+
 	/* Freeze message */
 	.summary-card__freeze {
 		padding: 1em;

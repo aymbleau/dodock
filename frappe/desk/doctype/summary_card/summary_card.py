@@ -340,6 +340,9 @@ class SummaryCard(Document):
 
 			sections[-1]["items"].append(row_out)
 
+		# Drop empty sections
+		sections = [s for s in sections if s["items"]]
+
 		dt_meta = frappe.get_meta(self.dt)
 		primary_button = None
 
@@ -353,6 +356,12 @@ class SummaryCard(Document):
 				if button_view == "New":
 					primary_button["icon"] = "es-line-add"
 					primary_button["icon_position"] = "right"
+
+		# If there is nothing to show, return an empty card
+		if not sections and not primary_button:
+			return {
+				"empty": True,
+			}
 
 		return {
 			"title": self._(self.label or self.dt),

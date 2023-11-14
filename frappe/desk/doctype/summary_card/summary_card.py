@@ -175,7 +175,7 @@ class SummaryCard(Document):
 
 	def row_query(self, row: "SummaryCardRow"):
 		if row.type == "Count":
-			count = frappe.db.count(row._dt, filters=row._filters)
+			count = len(frappe.get_list(row._dt, filters=row._filters, fields="name"))
 			return {"count": count}
 
 	def row_format_badge(self, row: "SummaryCardRow", data: Any):

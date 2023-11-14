@@ -304,6 +304,9 @@ class SummaryCard(Document):
 			sections.append({"label": "", "type": "Section Break", "items": []})
 
 		for row in self.iterate_rows():
+			if not frappe.has_permission(row._dt, "read"):
+				continue
+
 			row_out = {
 				"type": row.type,
 				"label": self._(row.label or ""),
@@ -338,16 +341,18 @@ class SummaryCard(Document):
 			sections[-1]["items"].append(row_out)
 
 		dt_meta = frappe.get_meta(self.dt)
-		button_view = self.button_view or dt_meta.default_view or "List"
 		primary_button = None
-		if button_view != "No button":
-			primary_button = {
-				"view": button_view,
-				"label": self.get_button_label_for_view(button_view),
-			}
-			if button_view == "New":
-				primary_button["icon"] = "es-line-add"
-				primary_button["icon_position"] = "right"
+
+		if frappe.has_permission(self.dt, "read"):
+			button_view = self.button_view or dt_meta.default_view or "List"
+			if button_view != "No button":
+				primary_button = {
+					"view": button_view,
+					"label": self.get_button_label_for_view(button_view),
+				}
+				if button_view == "New":
+					primary_button["icon"] = "es-line-add"
+					primary_button["icon_position"] = "right"
 
 		return {
 			"title": self._(self.label or self.dt),

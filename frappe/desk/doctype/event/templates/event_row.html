@@ -21,8 +21,10 @@
 					</div>
 					<div class="small text-muted transaction-time"
 						title="{{ frappe.utils.format_datetime(doc.starts_on, "medium") }}">
-						{% if frappe.utils.getdate(doc.starts_on) != frappe.utils.getdate(doc.ends_on) %}
-							{{ frappe.utils.global_date_format(doc.starts_on) }}-{{ frappe.utils.global_date_format(doc.ends_on) }}
+						{% if doc.ends_on and frappe.utils.getdate(doc.starts_on) != frappe.utils.getdate(doc.ends_on) %}
+							{{ frappe.utils.global_date_format(doc.starts_on) }}
+							&ndash;
+							{{ frappe.utils.global_date_format(doc.ends_on) }}
 						{% else %}
 							{{ frappe.utils.global_date_format(doc.starts_on) }}
 						{% endif %}
@@ -30,8 +32,12 @@
 					<div class="small text-muted transaction-time">
 						{% if doc.all_day %}
 							{{ _("All Day") }}
+						{% elif doc.ends_on %}
+							{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}
+							&ndash;
+							{{ frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
 						{% else %}
-							{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}-{{  frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
+							{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}
 						{% endif %}
 						{% if doc.repeat %}
 						<span>{{ doc.repeat }}</span>

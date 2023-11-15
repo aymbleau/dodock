@@ -4,6 +4,10 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 	/** NOTE: do not include the comma (,) as it is the sequence operator in JavaScript */
 	static EXPR_REGEX = /^[\d+\-\/*\.\(\)\s_]+$/;
 
+	get NUMBER_REGEX() {
+		return /([\d\s,._']*)/g;
+	}
+
 	make_input() {
 		super.make_input();
 
@@ -15,7 +19,12 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 
 		// On focus, convert the value to a valid JS float number, and select the input.
 		this.input.addEventListener("focus", (e) => {
-			this.input.value = this.value ?? "";
+			// this.input.value = this.value ?? "";
+			let opts = null;
+			if (this.df?.fieldtype?.match(/Currency|Percent/)) {
+				opts = { df: { options: null, fieldtype: "Float" } };
+			}
+			this.input.value = this.format_for_input(this.value, opts);
 			this._set_is_formatted(false);
 			this.input.select();
 			return false; // NOTE: maybe useless, cancel bubbling
@@ -157,17 +166,31 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 
 	/** @param {number | null} value */
 	format_for_input(value, opts = {}) {
-		if (value == null) {
+		if (value == null || Number.isNaN(Number.parseFloat(value))) {
 			return "";
 		}
-
-		return frappe.format(value, this.df, { inline: true, ...opts }, this.get_doc());
+		const df = opts?.df ? { ...this.df, ...opts.df } : this.df;
+		return frappe.format(value, df, { inline: true, ...opts, df: undefined }, this.get_doc());
 	}
 
 	eval_expression(value) {
 		if (typeof value === "string") {
-			value = value.replace(/[_\s\u066c]/g, ""); // remove thousands separators
-			value = value.replace(/[,\u066b]/g, "."); // replace decimal separators with dots
+			const formatInfo = window.get_number_format_info?.(window.get_number_format());
+			value = value.replace(this.NUMBER_REGEX, (match) => {
+				const thousandSeparator = formatInfo?.group_sep || "";
+				const decimalSeparator = formatInfo?.decimal_str || "";
+				if (thousandSeparator) {
+					match = match.replace(thousandSeparator, "_");
+				}
+				if (decimalSeparator) {
+					match = match.replace(decimalSeparator, ".");
+				}
+				return match;
+			});
+			value = value.replace(/['_\s\u066c]/g, ""); // remove generic thousands separators
+			value = value.replace(/[,\u066b]/g, "."); // replace generic decimal separator with dot
+			// Remove all characters except digits, operators, and dot
+			value = value.replace(/[^\d+\-\/*\.()]/g, "");
 		}
 		if (typeof value === "string" && value.match(this.constructor.EXPR_REGEX)) {
 			try {

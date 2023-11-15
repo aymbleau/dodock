@@ -676,38 +676,11 @@ frappe.search.utils = {
 		return { score, marked_string };
 	},
 
-	bolden_match_part(str, subseq) {
-		if (fuzzy_match(subseq, str)[0] === false) {
-			return str;
-		}
-		if (str.indexOf(subseq) == 0) {
-			const tail = str.split(subseq)[1];
-			return "<mark>" + subseq + "</mark>" + tail;
-		}
-		let rendered = "";
-		const str_len = str.length;
-
-		let j = 0;
-		outer: for (let i = 0; i < subseq.length; i++) {
-			const sub_ch = subseq[i];
-			while (j < str_len) {
-				const ch = str[j];
-				if (character_compare_i18n(sub_ch, ch)) {
-					if (ch.match(/\s/)) {
-						rendered += "<mark>&nbsp;</mark>";
-					} else {
-						rendered += "<mark>" + ch + "</mark>";
-					}
-					j++;
-					continue outer;
-				}
-				rendered += ch;
-				j++;
-			}
-			return str;
-		}
-		rendered += str.slice(j);
-		return rendered;
+	/**
+	 * @deprecated Use frappe.search.utils.fuzzy_search(subseq, str, true).marked_string instead.
+	 */
+	bolden_match_part: function (str, subseq) {
+		return this.fuzzy_search(subseq, str, true).marked_string;
 	},
 
 	get_executables(keywords) {

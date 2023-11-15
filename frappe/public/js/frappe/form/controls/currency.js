@@ -1,11 +1,4 @@
 frappe.ui.form.ControlCurrency = class ControlCurrency extends frappe.ui.form.ControlFloat {
-	format_for_input(value) {
-		if (value === null || Number.isNaN(Number.parseFloat(value))) {
-			return "";
-		}
-		return frappe.format(value, this.df, { inline: true }, this.get_doc());
-	}
-
 	get_precision() {
 		// always round based on field precision or currency's precision
 		// this method is also called in this.parse()

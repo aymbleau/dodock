@@ -292,7 +292,7 @@ onMounted(() => store.fetch());
 							:draggable="true"
 							@dragstart="onDragStart"
 						>
-							Drag to add state
+							{{ __("Drag to add state") }}
 						</div>
 					</div>
 				</Panel>

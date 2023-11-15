@@ -366,7 +366,7 @@
   },
   {
    "depends_on": "eval:parent.istable",
-   "description": "Number of columns for a field in a Grid (Total Columns in a grid should be less than 11)",
+   "description": "Number of columns for a field in a List View or a Grid (Total Columns should be less than 11)",
    "fieldname": "columns",
    "fieldtype": "Int",
    "label": "Columns"

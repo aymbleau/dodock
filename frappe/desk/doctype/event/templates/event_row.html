@@ -3,7 +3,7 @@
 		<div class="flex {% if doc.event_status == 'past' %}past-event{% endif %}">
 			<div
 				{% if doc.image -%}
-				style="background: url('{{ frappe.utils.quoted(doc.image) | abs_url }}') center/contain no-repeat;min-width: 10%;"
+				style="background: url(&quot;{{ frappe.utils.quoted(doc.image) | abs_url }}&quot;) center/contain no-repeat;min-width: 10%;"
 				{%- endif %}>
 			</div>
 			<div class="event-row-content {% if doc.image %}pl-2{% endif %}">

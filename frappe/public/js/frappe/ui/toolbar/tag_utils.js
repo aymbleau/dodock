@@ -15,10 +15,10 @@ frappe.tags.utils = {
 
 		frappe.tags.tags.forEach((tag) => {
 			const search_result = frappe.search.utils.fuzzy_search(txt, tag, true);
-			if (search_result.score) {
+			if (!txt || search_result.score) {
 				out.push({
 					type: "Tag",
-					label: __("#{0}", [search_result.marked_string]),
+					label: __("#{0}", [search_result.marked_string || tag]),
 					value: __("#{0}", [__(tag)]),
 					index: 1 + search_result.score,
 					match: tag,

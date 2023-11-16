@@ -51,6 +51,7 @@ def _new_site(
 	db_type=None,
 	db_host=None,
 	db_port=None,
+	setup_db=True,
 ):
 	"""Install a new Frappe site"""
 
@@ -96,6 +97,7 @@ def _new_site(
 			db_host=db_host,
 			db_port=db_port,
 			no_mariadb_socket=no_mariadb_socket,
+			setup=setup_db,
 		)
 
 		apps_to_install = (
@@ -135,9 +137,10 @@ def install_db(
 	db_host=None,
 	db_port=None,
 	no_mariadb_socket=False,
+	setup=True,
 ):
 	import frappe.database
-	from frappe.database import setup_database
+	from frappe.database import bootstrap_database, setup_database
 
 	if not db_type:
 		db_type = frappe.conf.db_type
@@ -159,7 +162,15 @@ def install_db(
 
 	frappe.flags.root_login = root_login
 	frappe.flags.root_password = root_password
-	setup_database(force, source_sql, verbose, no_mariadb_socket)
+
+	if setup:
+		setup_database(force, verbose, no_mariadb_socket)
+
+	bootstrap_database(
+		db_name=frappe.conf.db_name,
+		verbose=verbose,
+		source_sql=source_sql,
+	)
 
 	frappe.conf.admin_password = frappe.conf.admin_password or admin_password
 
@@ -885,6 +896,7 @@ def validate_database_sql(path, _raise=True):
 	if _raise and (missing_table or empty_file):
 		raise frappe.InvalidDatabaseFile
 
+
 def monkey_patch_before_install_version_check(name):
 	# @dokos
 	"""
@@ -895,14 +907,16 @@ def monkey_patch_before_install_version_check(name):
 		module = frappe.get_module(name + ".install")
 		module.check_frappe_version = make_check_frappe_version(name)
 
+
 def make_check_frappe_version(name):
 	# @dokos
 	def _check_frappe_version():
 		from semantic_version import Version
+
 		from frappe import __version__
 
 		frappe_version = Version(__version__)
 		if (frappe_version.major or 0) < 4:
-			raise SystemExit(f'{frappe.unscrub(name)} requires Dodock version 4 or above')
+			raise SystemExit(f"{frappe.unscrub(name)} requires Dodock version 4 or above")
 
 	return _check_frappe_version

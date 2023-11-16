@@ -204,7 +204,6 @@ def block_editor_json_to_html(
 	return html
 
 
-# @frappe.whitelist(xss_safe=True)
 def render(json: str | dict | list, context: dict = None):
 	html = block_editor_json_to_html(json, context=context, wrap=True)
 
@@ -218,7 +217,7 @@ def render(json: str | dict | list, context: dict = None):
 	return html
 
 
-@frappe.whitelist(xss_safe=True)
+@frappe.whitelist(methods=["GET"], xss_safe=True)
 def preview_with_random_document(json: str, doctype: str):
 	frappe.only_for("System Manager")
 

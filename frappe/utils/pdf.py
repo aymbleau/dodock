@@ -351,7 +351,7 @@ class CoverPages:
 		with suppress(frappe.DoesNotExistError):
 			file_doc = frappe.get_doc("File", file_name)
 			with open(file_doc.get_full_path(), "rb") as f:
-				return PdfReader(f)
+				return PdfReader(io.BytesIO(f.read()))
 
 	@contextmanager
 	def apply_to(self, output: PdfWriter):

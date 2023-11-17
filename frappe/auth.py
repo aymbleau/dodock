@@ -568,6 +568,7 @@ def validate_auth():
 	authorization_header = frappe.get_request_header("Authorization", "").split(" ")
 
 	if len(authorization_header) == 2:
+		validate_auth_via_hooks()
 		validate_oauth(authorization_header)
 		validate_auth_via_api_keys(authorization_header)
 
@@ -575,8 +576,6 @@ def validate_auth():
 		# should terminate here.
 		if frappe.session.user in ("", "Guest"):
 			raise frappe.AuthenticationError
-
-	validate_auth_via_hooks()
 
 
 def validate_oauth(authorization_header):
@@ -618,7 +617,7 @@ def validate_oauth(authorization_header):
 			frappe.set_user(frappe.db.get_value("OAuth Bearer Token", token, "user"))
 			frappe.local.form_dict = form_dict
 	except AttributeError:
-		raise frappe.AuthenticationError
+		pass
 
 
 def validate_auth_via_api_keys(authorization_header):

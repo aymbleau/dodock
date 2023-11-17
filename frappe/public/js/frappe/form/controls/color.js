@@ -155,7 +155,7 @@ frappe.ui.form.ControlColor = class ControlColor extends frappe.ui.form.ControlD
 		if (value.includes("rgb") && !value.includes(")")) {
 			return null;
 		}
-		return frappe.ui.color.parse_color(value);
+		return frappe?.ui?.color?.parse_color(value);
 	}
 
 	get_color() {
@@ -164,7 +164,7 @@ frappe.ui.form.ControlColor = class ControlColor extends frappe.ui.form.ControlD
 
 	async fetch_recent_colors() {
 		if (this.df.parent && this.df.fieldname) {
-			const colors = await frappe.ui.color.get_colors_used_in_documents?.({
+			const colors = await frappe?.ui?.color?.get_colors_used_in_documents?.({
 				doctype: this.df.parent,
 				fieldname: this.df.fieldname,
 			});

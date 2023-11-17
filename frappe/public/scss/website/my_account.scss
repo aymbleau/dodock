@@ -59,25 +59,13 @@
 	.my-account-item-desc {
 		color: var(--gray-700);
 		@include get_textstyle("base", "regular");
-
-		button {
-			background: none;
-			padding: 0;
-			stroke: var(--gray-700);
-		}
 	}
 
 	.my-account-item-link {
 		@include get_textstyle("base", "regular");
 
-		button {
-			background: none;
-			padding: 0;
-			color: var(--primary-color);
-		}
-
 		a {
-			text-decoration: none;
+			text-decoration: underline;
 
 			.edit-profile-icon {
 				stroke: var(--blue-500);
@@ -106,7 +94,7 @@
 		}
 	}
 
-	:last-child {
+	> :last-child {
 		border: 0;
 	}
 }

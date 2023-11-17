@@ -127,7 +127,7 @@ class FrappeClient:
 			verify=self.verify,
 			headers=self.headers,
 		)
-		return frappe._dict(self.post_process(res))
+		return self.post_process(res)
 
 	def insert(self, doc):
 		"""Insert a document to the remote server

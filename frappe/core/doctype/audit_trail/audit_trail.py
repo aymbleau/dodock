@@ -43,7 +43,7 @@ class AuditTrail(Document):
 		if not frappe.db.exists(self.doctype_name, self.document):
 			frappe.throw(
 				_("The selected document {0} is not a {1}.").format(
-					frappe.bold(self.document), frappe.bold(self.doctype_name)
+					frappe.bold(self.document), frappe.bold(_(self.doctype_name))
 				)
 			)
 

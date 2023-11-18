@@ -1686,7 +1686,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 								fieldname: "doctype",
 								label: __("From Document Type"),
 								options: this.linked_doctypes.map((df) => ({
-									label: df.doctype,
+									label: __(df.doctype),
 									value: df.doctype,
 								})),
 								change: () => {

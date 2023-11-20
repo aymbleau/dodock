@@ -1352,6 +1352,9 @@ Object.assign(frappe.utils, {
 								route += `/${item.kanban_board}`;
 							}
 							break;
+						case "Image":
+							route = `${doctype_slug}/view/image`;
+							break;
 						case "Map":
 							route = `${doctype_slug}/view/map`;
 							break;

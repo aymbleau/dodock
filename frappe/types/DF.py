@@ -10,6 +10,7 @@ Autocomplete = Data
 Attach = Data
 AttachImage = Data
 Barcode = Data
+BlockEditor = str
 Check = int
 Code = Text
 Color = str

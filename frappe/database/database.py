@@ -13,7 +13,6 @@ from time import time
 from typing import Any
 
 from pypika.dialects import MySQLQueryBuilder, PostgreSQLQueryBuilder
-from pypika.terms import Criterion, NullValue
 
 import frappe
 import frappe.defaults
@@ -96,10 +95,6 @@ class Database:
 		self.before_rollback = CallbackManager()
 		self.after_rollback = CallbackManager()
 
-		self._trace_comment = ""
-		if trace_id := get_trace_id():
-			self._trace_comment = f" /* FRAPPE_TRACE_ID: {trace_id} */"
-
 		# self.db_type: str
 		# self.last_query (lazy) attribute of last sql query executed
 
@@ -166,6 +161,8 @@ class Database:
 		:param auto_commit: Commit after executing the query.
 		:param update: Update this dict to all rows (if returned `as_dict`).
 		:param run: Returns query without executing it if False.
+		:param pluck: Get the plucked field only.
+		:param explain: Print `EXPLAIN` in error log.
 		Examples:
 
 		        # return customer names as dicts
@@ -212,7 +209,6 @@ class Database:
 			values = (values,)
 
 		query, values = self._transform_query(query, values)
-		query += self._trace_comment
 
 		if trace_id := get_trace_id():
 			query += f" /* FRAPPE_TRACE_ID: {trace_id} */"
@@ -373,7 +369,7 @@ class Database:
 		self.commit()
 		self.sql(query, debug=debug)
 
-	def check_transaction_status(self, query):
+	def check_transaction_status(self, query: str):
 		"""Raises exception if more than 200,000 `INSERT`, `UPDATE` queries are
 		executed in one transaction. This is to ensure that writes are always flushed otherwise this
 		could cause the system to hang."""
@@ -392,13 +388,13 @@ class Database:
 					msg += _("The changes have been reverted.") + "<br>"
 					raise frappe.TooManyWritesError(msg)
 
-	def check_implicit_commit(self, query):
+	def check_implicit_commit(self, query: str):
 		if (
 			self.transaction_writes
 			and query
 			and is_query_type(query, ("start", "alter", "drop", "create", "begin", "truncate"))
 		):
-			raise ImplicitCommitError("This statement can cause implicit commit")
+			raise ImplicitCommitError("This statement can cause implicit commit", query)
 
 	def fetch_as_dict(self) -> list[frappe._dict]:
 		"""Internal. Converts results to dict."""

@@ -525,8 +525,8 @@ kbd {
 	@include get_textstyle("base", "regular");
 
 	.standard-sidebar-section .standard-sidebar-label {
-		margin-bottom: var(--margin-md);
-		margin-top: var(--margin-sm);
+		padding-bottom: var(--margin-sm);
+		padding-top: var(--margin-sm);
 	}
 
 	.standard-sidebar-item {

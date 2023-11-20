@@ -527,6 +527,12 @@ kbd {
 	.standard-sidebar-section .standard-sidebar-label {
 		padding-bottom: var(--margin-sm);
 		padding-top: var(--margin-sm);
+		text-align: start;
+		width: 100%;
+
+		&:focus-visible {
+			text-decoration: underline;
+		}
 	}
 
 	.standard-sidebar-item {

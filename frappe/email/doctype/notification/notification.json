@@ -33,9 +33,8 @@
   "recipients",
   "message_sb",
   "subject",
-  "message_editor_type",
+  "message_type",
   "message",
-  "message_block_editor",
   "message_examples",
   "markdown_message_examples",
   "view_properties",
@@ -308,22 +307,16 @@
    "label": "Trigger"
   },
   {
-   "default": "HTML Editor",
-   "fieldname": "message_editor_type",
+   "default": "Markdown",
+   "fieldname": "message_type",
    "fieldtype": "Select",
    "label": "Editor",
-   "options": "HTML Editor\nBlock Editor"
-  },
-  {
-   "depends_on": "eval:doc.message_editor_type==\"Block Editor\"",
-   "fieldname": "message_block_editor",
-   "fieldtype": "Block Editor",
-   "label": "Message"
+   "options": "Rich Text\nBlock Editor\nMarkdown\nHTML\nPlain Text"
   }
  ],
  "icon": "fa fa-envelope",
  "links": [],
- "modified": "2023-06-12 15:43:03.152736",
+ "modified": "2023-11-17 08:48:25.616203",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

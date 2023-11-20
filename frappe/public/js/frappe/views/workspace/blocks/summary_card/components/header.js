@@ -25,7 +25,7 @@ export class SCHeader {
 		return SCHeader.render({
 			children: [
 				SCIcon.render({ icon: sc.icon || "file", size: "md" }),
-				SCLabel.render({ label: sc.title, href: primary_route }),
+				SCLabel.render({ label: sc.title }),
 			],
 			actions: [
 				sc.primary_button &&

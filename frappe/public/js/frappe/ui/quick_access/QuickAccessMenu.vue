@@ -12,10 +12,15 @@
 				<a
 					href="/app"
 					style="position: absolute"
+					:aria-label="__('Home')"
 					@click="hide()"
 					v-if="frappe.get_route() && frappe.get_route().length && frappe.get_route()[0]"
 				>
-					<img style="width: 24px" :src="frappe.boot.app_logo_url" />
+					<img
+						style="width: 24px"
+						:src="frappe.boot.app_logo_url"
+						alt="__('App Logo')"
+					/>
 				</a>
 				<h2 style="text-align: center; margin: 0; font-size: 1em">
 					{{ __("Quick Access") }}

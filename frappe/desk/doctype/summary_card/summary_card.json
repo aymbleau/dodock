@@ -18,13 +18,16 @@
   "section_break_8",
   "header_section",
   "label",
+  "icon",
   "show_liked_by_me",
   "show_assigned_to_me",
   "button_section",
   "button_view",
   "button_label",
   "shortcuts_section",
-  "rows"
+  "rows",
+  "advanced_section",
+  "condition"
  ],
  "fields": [
   {
@@ -38,8 +41,7 @@
   {
    "fieldname": "label",
    "fieldtype": "Data",
-   "label": "Title",
-   "reqd": 1
+   "label": "Title"
   },
   {
    "default": "1",
@@ -57,8 +59,7 @@
    "fieldname": "rows",
    "fieldtype": "Table",
    "label": "Shortcuts",
-   "options": "Summary Card Row",
-   "reqd": 1
+   "options": "Summary Card Row"
   },
   {
    "fieldname": "button_view",
@@ -121,12 +122,29 @@
   {
    "fieldname": "section_break_8",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Icon",
+   "label": "Icon"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "advanced_section",
+   "fieldtype": "Section Break",
+   "label": "Advanced"
+  },
+  {
+   "fieldname": "condition",
+   "fieldtype": "Code",
+   "label": "Depends On",
+   "options": "PythonBlock"
   }
  ],
  "icon": "card",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-04-11 02:42:34.750409",
+ "modified": "2023-11-20 17:19:55.808680",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Summary Card",

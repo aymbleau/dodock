@@ -582,7 +582,7 @@ def set_content_type(response, data, path):
 
 	# ignore paths ending with .com to avoid unnecessary download
 	# https://bugs.python.org/issue22347
-	if "." in path and not path.endswith(".com"):
+	if "." in path and not path.endswith((".com", ".org")):
 		content_type, encoding = mimetypes.guess_type(path)
 		if content_type:
 			response.mimetype = content_type

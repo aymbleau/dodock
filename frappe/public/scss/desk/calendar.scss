@@ -33,7 +33,8 @@
 			border-color: var(--gray-600) !important;
 		}
 
-		&.darkgray {
+		&.darkgray,
+		&.darkgrey {
 			border-color: var(--dark-gray-600) !important;
 		}
 
@@ -75,7 +76,8 @@
 		@include status-color(var(--gray-600));
 	}
 
-	.darkgray {
+	.darkgray,
+	.darkgrey {
 		@include status-color(var(--dark-gray-600));
 	}
 

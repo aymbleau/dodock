@@ -10,11 +10,11 @@
 				<div>
 					<div>{{ doc.title or doc.name }}
 						{% if doc.event_status == 'past' %}
-						<span class="indicator-pill small darkgray">
+						<span class="indicator-pill small darkgrey">
 							{{ _("Past Event") }}
 						</span>
 						{% else %}
-						<span class="indicator-pill small {{ "red" if doc.status == "Cancelled" else ("darkgray" if doc.status == "Closed" else "green") }}">
+						<span class="indicator-pill small {{ "red" if doc.status == "Cancelled" else ("darkgrey" if doc.status == "Closed" else "green") }}">
 							{{ _(doc.status) }}
 						</span>
 						{% endif %}

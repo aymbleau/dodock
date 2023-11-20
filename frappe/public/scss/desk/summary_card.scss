@@ -24,6 +24,10 @@
 		}
 	}
 
+	&.edit-mode {
+		box-shadow: var(--shadow-xs);
+	}
+
 	/* Freeze message */
 	.summary-card__freeze {
 		padding: 1em;
@@ -273,6 +277,11 @@ a.sc-label {
 	color: var(--cyan);
 }
 
+.sc-link-pill .es-line use {
+	stroke-width: 0.5px !important;
+	stroke: var(--icon-stroke) !important;
+}
+
 .sc-link-pill[data-count="0"] {
 	display: none;
 	/* note: the backend doesn't return pills with 0 count */
@@ -425,4 +434,10 @@ button.sc-section__header {
 
 .sc-foryou-assign {
 	color: var(--cyan);
+}
+
+.sc-separator {
+	border-top: 2px solid var(--text-color);
+	margin: 2px 0px;
+	opacity: 0.2;
 }

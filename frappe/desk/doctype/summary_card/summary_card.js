@@ -31,6 +31,10 @@ frappe.ui.form.on("Summary Card", {
 
 	dt(frm) {
 		frm.trigger("update_view_options");
+
+		if (frm.doc.__islocal && frm.doc.dt && !frm.doc.title) {
+			frm.save();
+		}
 	},
 
 	async update_view_options(frm) {

@@ -1236,12 +1236,12 @@ Object.assign(frappe.utils, {
 			const prefix = icon_name.startsWith("es-solid")
 				? "es-icon es-solid"
 				: "es-icon es-line";
-			return `<svg class="${prefix} ${svg_class} ${size_class}" style="${icon_style}">
+			return `<svg class="${prefix} ${svg_class} ${size_class}" style="${icon_style}" aria-hidden="true">
 				<use class="${icon_class}" href="#${icon_name}"></use>
 			</svg>`;
 		}
 
-		return `<svg class="icon ${svg_class} ${size_class}" style="${icon_style}">
+		return `<svg class="icon ${svg_class} ${size_class}" style="${icon_style}" aria-hidden="true">
 			<use class="${icon_class}" href="#icon-${icon_name}"></use>
 		</svg>`;
 	},
@@ -1252,7 +1252,7 @@ Object.assign(frappe.utils, {
 		} else {
 			icon_class += ` icon-${size}`;
 		}
-		return `<i class="icon ${icon_class} fonticon ${icon_name}" style="${icon_style}"></i>`;
+		return `<i class="icon ${icon_class} fonticon ${icon_name}" style="${icon_style}" aria-hidden="true"></i>`;
 	},
 
 	flag(country_code) {

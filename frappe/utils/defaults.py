@@ -14,6 +14,7 @@ def get_not_null_defaults(column_type: str) -> Literal["", 0] | None:
 		"Attach": str,
 		"AttachImage": str,
 		"Barcode": str,
+		"BlockEditor": str,
 		"Check": int,
 		"Code": str,
 		"Color": str,

@@ -138,7 +138,7 @@ class Event(WebsiteGenerator):
 						communication = frappe.get_doc("Communication", comm.name)
 						self.update_communication(self.event_participants, communication)
 				else:
-					meta = frappe.get_meta(participant.reference_doctype)
+					meta = frappe.get_meta("Contact")
 					if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:
 						self.create_communication(self.event_participants)
 

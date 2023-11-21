@@ -126,7 +126,6 @@ class Event(WebsiteGenerator):
 
 	def sync_communication(self):
 		if self.event_participants:
-			comms = set()
 			for participant in self.event_participants:
 				filters = [
 					["Communication", "reference_doctype", "=", self.doctype],
@@ -137,11 +136,11 @@ class Event(WebsiteGenerator):
 				if comms := frappe.get_all("Communication", filters=filters, fields=["name"], distinct=True):
 					for comm in comms:
 						communication = frappe.get_doc("Communication", comm.name)
-						self.update_communication(participant, communication)
+						self.update_communication(self.event_participants, communication)
 				else:
 					meta = frappe.get_meta(participant.reference_doctype)
 					if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:
-						self.create_communication(participant)
+						self.create_communication(self.event_participants)
 
 	def create_communication(self, participants):
 		communication = frappe.new_doc("Communication")

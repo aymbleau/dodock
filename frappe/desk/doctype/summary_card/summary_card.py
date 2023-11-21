@@ -282,7 +282,7 @@ class SummaryCard(Document):
 				{
 					**row_out,
 					"type": row.type,
-					"label": _(row.label or ""),
+					"label": row.label or "",
 					"dt": row._dt,
 					"index": row._index,
 					"filters": row._filters,
@@ -293,6 +293,16 @@ class SummaryCard(Document):
 					"error": repr(e),
 				}
 			)
+
+	def get_label_for_row(self, row):
+		label = row.label or ""
+		if isinstance(label, str) and label.startswith("{{"):
+			label = label.strip()[2:-2].strip()
+			try:
+				label = safe_block_eval(label)
+			except Exception as e:
+				label = str(e)
+		return self._(str(label))
 
 	@frappe.whitelist()
 	def get_data(self):
@@ -314,7 +324,7 @@ class SummaryCard(Document):
 
 			row_out = {
 				"type": row.type,
-				"label": self._(row.label or ""),
+				"label": self.get_label_for_row(row),
 				"dt": row._dt,
 				"index": row._index,
 				"filters": row._filters,

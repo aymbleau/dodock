@@ -33,6 +33,7 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.type!=\"Separator\"",
    "description": "Example: Next invoices",
    "fieldname": "label",
    "fieldtype": "Data",
@@ -40,14 +41,14 @@
    "label": "Label"
   },
   {
-   "depends_on": "eval:in_list(doc.type,[\"Count\",\"Section Break\"])",
+   "depends_on": "eval:in_list([\"Section Break\",\"Count\"],doc.type)",
    "fieldname": "dt",
    "fieldtype": "Link",
    "label": "Reference DocType",
    "options": "DocType"
   },
   {
-   "depends_on": "eval:in_list(doc.type,[\"Section Break\",\"Count\"])",
+   "depends_on": "eval:in_list([\"Section Break\",\"Count\"],doc.type)",
    "description": "Example: [[\"modified\", \">=\", last_month]] + parent_filters",
    "fieldname": "filters_code",
    "fieldtype": "Code",
@@ -78,13 +79,12 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:doc.type!==\"Section Break\" || (!doc.collapsible)",
+   "depends_on": "eval:doc.type!==\"Section Break\"",
    "fieldname": "icon_first",
    "fieldtype": "Check",
    "label": "Place Icon First"
   },
   {
-   "depends_on": "eval:in_list(doc.type,[\"Section Break\",\"Count\"])",
    "fieldname": "column_break_3",
    "fieldtype": "Column Break"
   },
@@ -116,7 +116,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-20 17:08:51.390099",
+ "modified": "2023-11-21 15:19:27.706145",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Summary Card Row",

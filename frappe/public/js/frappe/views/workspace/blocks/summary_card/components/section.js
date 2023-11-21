@@ -85,6 +85,8 @@ export class SCSection {
 
 		if (section.icon) {
 			SCIcon.render({ icon: section.icon, size: "sm" }).appendTo($header);
+		} else {
+			$header.addClass("px-2");
 		}
 		SCLabel.render({ label: section.label }).appendTo($header);
 

@@ -15,7 +15,8 @@ from frappe.model.document import Document
 from frappe.modules import load_doctype_module
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.rate_limiter import rate_limit
-from frappe.utils import dict_with_keys, strip_html
+from frappe.translate import extract_messages_from_code, make_dict_from_messages
+from frappe.utils import cstr, dict_with_keys, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.jinja import render_template
 from frappe.website.utils import get_boot_data, get_comment_list, get_sidebar_items

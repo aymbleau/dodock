@@ -784,6 +784,13 @@ def get_link_options(web_form_name, doctype, allow_read_on_all_link_options=Fals
 			if value and int(value) == 1:
 				show_title_field_in_link = True
 
+		if not title_field:
+			title_field = frappe.db.get_value(
+				"Property Setter",
+				fieldname="value",
+				filters={"property": "title_field", "doc_type": doctype},
+			)
+
 		if title_field and show_title_field_in_link:
 			fields.append(f"{title_field} as label")
 

@@ -610,7 +610,7 @@ some_class_element.textContent = ""Nouveau contenu"";
 "<pre><code>doc.grand_total &gt; 0</code></pre>
 
 <p>Conditions should be written in simple Python. Please use properties available in the form only.</p>
-<p>Allowed functions:
+<p>Allowed functions: 
 </p><ul>
 <li>frappe.db.get_value</li>
 <li>frappe.db.get_list</li>
@@ -2289,6 +2289,12 @@ Doc Status,Statut du Document,
 DocField,DocField,
 DocPerm,DocPerm,
 DocShare,DocShare,
+"DocStatus of the following states have changed:<br><strong>{0}</strong><br>
+				Do you want to update the docstatus of existing documents in those states?<br>
+				This does not undo any effect bought in by the document's existing docstatus.
+				","Le statut du document des état suivants à changé:<br><strong>{0}</strong><br>
+				Voulez-vous mettre à jour le statut du document des documents existants ayant ces états?<br>
+				Ceci ne changera aucune autre modification apportée par le statut du document actuel.",
 DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field,Le type de document <b>{0}</b> défini pour le champ <b>{1}</b> doit avoir au moins un champ de type Lien,
 DocType Action,Action du type de document,
 DocType Event,Evénement déclencheur,
@@ -6924,7 +6930,7 @@ This event is not publicly available,Cet événement n'est pas public,
 				Please contact your system manager to enable this by installing pycups!","Cette option ne peut pas être utilisée car certaines dépendances ne sont pas installées.
 				Veuillez contacter votre responsable système pour installer pycups!",
 This feature is brand new and still experimental,Cette fonctionnalité est toute nouvelle et encore expérimentale,
-"This field will appear only if the fieldname defined here has value OR the rules are true (examples):
+"This field will appear only if the fieldname defined here has value OR the rules are true (examples): 
 myfield
 eval:doc.myfield=='My Value'
 eval:doc.age&gt;18","Ce champ apparaîtra seulement si le nom de champ défini ici a une valeur OU si les règles sont vraies (exemples):

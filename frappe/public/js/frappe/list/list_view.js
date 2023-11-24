@@ -913,8 +913,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</a>`;
 			}
 
-			return `<span class="ellipsis"
-				title="${__(label)}: ${frappe.utils.escape_html(_value)}">
+			const title = frappe.utils.escape_html(__("{0}: {1}", [__(label), _value]));
+			return `<span class="ellipsis" title="${title}" aria-label="${title}">
 				${html}
 			</span>`;
 		};

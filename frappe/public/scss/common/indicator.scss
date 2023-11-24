@@ -84,3 +84,7 @@ $indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, dar
 .indicator-pill:empty {
 	display: none;
 }
+
+.indicator-pill {
+	box-shadow: inset 0px 0px 4px -3px currentColor;
+}

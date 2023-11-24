@@ -104,7 +104,7 @@ $letter-space-heavy: (
 
 @supports (font-variation-settings: normal) {
 	:root {
-		--font-stack: "Inter var", #{$system-font};
+		--font-stack: "InterVariable", #{$system-font};
 		--weight-regular: 430;
 	}
 }

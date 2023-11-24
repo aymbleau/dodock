@@ -667,8 +667,6 @@ frappe.views.Workspace = class Workspace {
 							"options",
 							this.get_value() ? me.public_parent_pages : me.private_parent_pages
 						);
-						d.set_df_property("icon", "hidden", this.get_value() ? 0 : 1);
-						d.set_df_property("indicator_color", "hidden", this.get_value() ? 1 : 0);
 					},
 				},
 				{
@@ -678,16 +676,13 @@ frappe.views.Workspace = class Workspace {
 					label: __("Icon"),
 					fieldtype: "Icon",
 					fieldname: "icon",
-					default: item.public && item.icon,
-					hidden: !item.public,
+					default: item.icon, // @dokos
 				},
 				{
-					label: __("Indicator color"),
-					fieldtype: "Select",
-					fieldname: "indicator_color",
-					options: this.indicator_colors,
-					default: !item.public && item.indicator_color,
-					hidden: item.public,
+					label: __("Color"),
+					fieldtype: "Color",
+					fieldname: "color",
+					default: item.color, // @dokos
 				},
 			],
 			primary_action_label: __("Update"),
@@ -993,8 +988,6 @@ frappe.views.Workspace = class Workspace {
 							"options",
 							this.get_value() ? me.public_parent_pages : me.private_parent_pages
 						);
-						d.set_df_property("icon", "hidden", this.get_value() ? 0 : 1);
-						d.set_df_property("indicator_color", "hidden", this.get_value() ? 1 : 0);
 					},
 				},
 				{
@@ -1004,16 +997,13 @@ frappe.views.Workspace = class Workspace {
 					label: __("Icon"),
 					fieldtype: "Icon",
 					fieldname: "icon",
-					default: new_page.public && new_page.icon,
-					hidden: !new_page.public,
+					default: new_page.icon, // @dokos
 				},
 				{
-					label: __("Indicator color"),
-					fieldtype: "Select",
-					fieldname: "indicator_color",
-					options: this.indicator_colors,
-					hidden: new_page.public,
-					default: !new_page.public && new_page.indicator_color,
+					label: __("Color"),
+					fieldtype: "Color",
+					fieldname: "color",
+					default: new_page.color, // @dokos
 				},
 			],
 			primary_action_label: __("Duplicate"),
@@ -1239,8 +1229,6 @@ frappe.views.Workspace = class Workspace {
 							"options",
 							this.get_value() ? me.public_parent_pages : me.private_parent_pages
 						);
-						d.set_df_property("icon", "hidden", this.get_value() ? 0 : 1);
-						d.set_df_property("indicator_color", "hidden", this.get_value() ? 1 : 0);
 					},
 				},
 				{
@@ -1250,7 +1238,6 @@ frappe.views.Workspace = class Workspace {
 					label: __("Icon"),
 					fieldtype: "Icon",
 					fieldname: "icon",
-					hidden: 1,
 				},
 				{
 					label: __("Color"),

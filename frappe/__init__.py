@@ -45,7 +45,7 @@ from .utils.jinja import (
 	get_template,
 	render_template,
 )
-
+from .utils.lazy_loader import lazy_import
 __version__ = "3.40.2"
 __title__ = "Dodock Framework"
 

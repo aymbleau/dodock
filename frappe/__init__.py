@@ -46,7 +46,6 @@ from .utils.jinja import (
 	render_template,
 )
 from .utils.lazy_loader import lazy_import
-
 __version__ = "3.40.2"
 __title__ = "Dodock Framework"
 
@@ -447,7 +446,7 @@ def log(msg: str) -> None:
 
 	:param msg: Message."""
 	if not request:
-		if conf.get("logging") or False:
+		if conf.get("logging"):
 			print(repr(msg))
 
 	debug_log.append(as_unicode(msg))
@@ -2026,7 +2025,7 @@ def as_json(obj: dict | list, indent=1, separators=None, ensure_ascii=True) -> s
 
 
 def are_emails_muted():
-	return flags.mute_emails or cint(conf.get("mute_emails") or 0) or False
+	return flags.mute_emails or cint(conf.get("mute_emails"))
 
 
 def get_test_records(doctype):

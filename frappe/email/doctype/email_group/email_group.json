@@ -9,13 +9,13 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "column_break_oyyj",
   "total_subscribers",
+  "sign_up_and_confirmation_section",
   "confirmation_email_template",
   "welcome_email_template",
-  "section_break_5",
-  "import_doctype",
-  "import_filters",
-  "auto_update"
+  "welcome_url",
+  "add_query_parameters"
  ],
  "fields": [
   {
@@ -47,28 +47,27 @@
    "options": "Email Template"
   },
   {
-   "fieldname": "section_break_5",
-   "fieldtype": "Section Break"
+   "fieldname": "column_break_oyyj",
+   "fieldtype": "Column Break"
   },
   {
-   "fieldname": "import_doctype",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Import DocType",
-   "options": "DocType"
+   "fieldname": "sign_up_and_confirmation_section",
+   "fieldtype": "Section Break",
+   "label": "Sign Up and Confirmation"
   },
   {
-   "fieldname": "import_filters",
-   "fieldtype": "Small Text",
-   "hidden": 1,
-   "label": "Import Filters"
+   "description": "Redirect to this URL after successful confirmation.",
+   "fieldname": "welcome_url",
+   "fieldtype": "Data",
+   "label": "Welcome URL",
+   "options": "URL"
   },
   {
    "default": "0",
-   "fieldname": "auto_update",
+   "depends_on": "welcome_url",
+   "fieldname": "add_query_parameters",
    "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Auto Update"
+   "label": "Add Query Parameters"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -79,10 +78,11 @@
    "link_fieldname": "email_group"
   }
  ],
- "modified": "2021-06-15 11:25:13.556201",
+ "modified": "2023-11-24 18:35:17.268492",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -103,5 +103,6 @@
  "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

@@ -477,7 +477,7 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Data",
 				options: "Email",
 			},
-			{ fieldname: "password", label: __("Password"), fieldtype: "Password" },
+			{ fieldname: "password", label: __("Password"), fieldtype: "Password", length: 512 },
 		],
 		onload: function (slide) {
 			if (frappe.session.user !== "Administrator") {

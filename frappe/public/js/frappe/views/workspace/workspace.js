@@ -743,7 +743,9 @@ frappe.views.Workspace = class Workspace {
 
 		this.make_page_selected = old_item.selected;
 
+		// @dokos(function)
 		new_updated_item.title = new_item.title;
+		new_updated_item.label = new_item.title;
 		new_updated_item.icon = new_item.icon;
 		new_updated_item.color = new_item.color;
 		new_updated_item.parent_page = new_item.parent || "";
@@ -751,13 +753,11 @@ frappe.views.Workspace = class Workspace {
 
 		if (is_title_changed || is_section_changed) {
 			if (new_item.is_public) {
-				new_updated_item.name = new_item.title;
-				new_updated_item.label = new_item.title;
+				new_updated_item.name = new_item.name;
 				new_updated_item.for_user = "";
 			} else {
 				let user = frappe.session.user;
 				new_updated_item.name = `${new_item.title}-${user}`;
-				new_updated_item.label = `${new_item.title}-${user}`;
 				new_updated_item.for_user = user;
 			}
 		}
@@ -1032,7 +1032,7 @@ frappe.views.Workspace = class Workspace {
 				new_page.title = values.title;
 				new_page.public = values.is_public || 0;
 				new_page.name = values.title + (new_page.public ? "" : "-" + frappe.session.user);
-				new_page.label = new_page.name;
+				new_page.label = new_page.title;
 				new_page.icon = values.icon;
 				new_page.color = values.color;
 				new_page.parent_page = values.parent || "";
@@ -1523,7 +1523,10 @@ frappe.views.Workspace = class Workspace {
 					callback: function (res) {
 						if (res.message) {
 							me.discard = true;
-							me.update_cached_values(page, page);
+							me.update_cached_values(
+								page,
+								frappe.workspaces[frappe.router.slug(page.name)] || page // @dokos
+							);
 							me.reload();
 							frappe.show_alert({
 								message: __("Page Saved Successfully"),

@@ -1,6 +1,7 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
+import contextlib
 
 import frappe
 from frappe import _
@@ -57,16 +58,9 @@ class EmailGroup(Document):
 		][0]
 		unsubscribed_field = "unsubscribed" if meta.get_field("unsubscribed") else None
 		added = 0
-		emails = []
 
-		frappe.flags.mute_messages = True
-		for user in frappe.get_all(
-			self.import_doctype,
-			filters=frappe.parse_json(self.import_filters),
-			fields=[email_field, unsubscribed_field or "name"],
-			limit=999999,
-		):
-			try:
+		for user in frappe.get_all(doctype, [email_field, unsubscribed_field or "name"]):
+			with contextlib.suppress(frappe.UniqueValidationError, frappe.InvalidEmailAddressError):
 				email = parse_addr(user.get(email_field))[1] if user.get(email_field) else None
 				if email:
 					frappe.get_doc(
@@ -77,12 +71,7 @@ class EmailGroup(Document):
 							"unsubscribed": user.get(unsubscribed_field) if unsubscribed_field else 0,
 						}
 					).insert(ignore_permissions=True)
-
 					added += 1
-					emails.append(email)
-			except frappe.UniqueValidationError:
-				emails.append(email)
-		frappe.flags.mute_messages = False
 
 		if self.flags.from_auto_import:
 			for user in frappe.get_all(

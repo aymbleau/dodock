@@ -610,7 +610,7 @@ some_class_element.textContent = ""Nouveau contenu"";
 "<pre><code>doc.grand_total &gt; 0</code></pre>
 
 <p>Conditions should be written in simple Python. Please use properties available in the form only.</p>
-<p>Allowed functions: 
+<p>Allowed functions:
 </p><ul>
 <li>frappe.db.get_value</li>
 <li>frappe.db.get_list</li>
@@ -4089,6 +4089,7 @@ Login After,Connexion à Partir de,
 Login Before,Connexion Jusqu'à,
 Login Failed please try again,"La connexion a échoué, veuillez réessayer",
 Login Id is required,ID de Connexion est nécessaire,
+Login Methods,Méthodes de connexion,
 Login Page,Page de connexion,
 Login Required,Connexion obligatoire,
 Login To {0},Connexion à {0},
@@ -6930,7 +6931,7 @@ This event is not publicly available,Cet événement n'est pas public,
 				Please contact your system manager to enable this by installing pycups!","Cette option ne peut pas être utilisée car certaines dépendances ne sont pas installées.
 				Veuillez contacter votre responsable système pour installer pycups!",
 This feature is brand new and still experimental,Cette fonctionnalité est toute nouvelle et encore expérimentale,
-"This field will appear only if the fieldname defined here has value OR the rules are true (examples): 
+"This field will appear only if the fieldname defined here has value OR the rules are true (examples):
 myfield
 eval:doc.myfield=='My Value'
 eval:doc.age&gt;18","Ce champ apparaîtra seulement si le nom de champ défini ici a une valeur OU si les règles sont vraies (exemples):
@@ -7311,6 +7312,7 @@ Updating related fields...,Mise à jour des champs associés...,
 Updating {0},Mise à jour de {0},
 Updating,Mise à jour,Freeze message while updating a document
 Updating,Mise à jour en cours,
+Updates,Mises à jour,
 Upgrade,Mise à Niveau,
 Upload Attachment,Charger une Pièce Jointe,
 Upload Failed,Téléchargement Échoué,

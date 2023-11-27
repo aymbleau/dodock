@@ -112,6 +112,10 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	# bootinfo.subscription_conf = add_subscription_conf()
+	bootinfo.is_google_maps_enabled = (
+		frappe.db.get_single_value("Google Settings", "enable") and
+		frappe.db.get_single_value("Google Settings", "api_key")
+	)
 
 	return bootinfo
 

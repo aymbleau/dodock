@@ -157,17 +157,17 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 						pointToLayer: function (geoJsonPoint, latlng) {
 							if (geoJsonPoint.properties.point_type == "circle") {
 								return L.circle(latlng, { radius: geoJsonPoint.properties.radius })
-									.bindPopup(me.get_popup(value))
+									.bindPopup(me.get_popup(value, latlng))
 									.bindTooltip(me.get_tooltip(value));
 							} else if (geoJsonPoint.properties.point_type == "circlemarker") {
 								return L.circleMarker(latlng, {
 									radius: geoJsonPoint.properties.radius,
 								})
-									.bindPopup(me.get_popup(value))
+									.bindPopup(me.get_popup(value, latlng))
 									.bindTooltip(me.get_tooltip(value));
 							} else {
 								return L.marker(latlng)
-									.bindPopup(me.get_popup(value))
+									.bindPopup(me.get_popup(value, latlng))
 									.bindTooltip(me.get_tooltip(value));
 							}
 						},
@@ -201,10 +201,19 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		}
 	}
 
-	get_popup(value) {
-		const text = Object.keys(this.list_fields).reduce((prev, f) => {
-			return `${prev}<p><b>${__(this.list_fields[f])}</b>: ${__(value[f])}</p>`;
-		}, `<b>${frappe.utils.get_form_link(this.doctype, value.name, true)}</b>`);
+	get_popup(value, latlng) {
+		let text = Object.keys(this.list_fields).reduce((prev, f) => {
+			return `${prev}<p><b>${__(this.list_fields[f])}</b>: ${__(value[f] || "")}</p>`;
+		}, `<div class="text-center"><strong>${frappe.utils.get_form_link(this.doctype, value.name, true)}</strong></div>`);
+
+
+		if (frappe.boot.is_google_maps_enabled && latlng.lat && latlng.lng) {
+			text += `<div class="text-center">
+				<a class="mr-4 green" href="https://www.google.com/maps/search/?api=1&query=${latlng.lat},${latlng.lng}" target="_blank">
+					${frappe.utils.icon("map", "sm")} ${__("Open in Google Maps")}
+				</a>
+			</div>`
+		}
 
 		return text;
 	}

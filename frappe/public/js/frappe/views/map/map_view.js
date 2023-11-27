@@ -206,13 +206,23 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 			return `${prev}<p><b>${__(this.list_fields[f])}</b>: ${__(value[f] || "")}</p>`;
 		}, `<div class="text-center"><strong>${frappe.utils.get_form_link(this.doctype, value.name, true)}</strong></div>`);
 
-
-		if (frappe.boot.is_google_maps_enabled && latlng.lat && latlng.lng) {
-			text += `<div class="text-center">
-				<a class="mr-4 green" href="https://www.google.com/maps/search/?api=1&query=${latlng.lat},${latlng.lng}" target="_blank">
-					${frappe.utils.icon("map", "sm")} ${__("Open in Google Maps")}
-				</a>
-			</div>`
+		if (latlng?.lat && latlng?.lng) {
+			let href = "";
+			let label = "";
+			if (frappe.boot.is_google_maps_enabled) {
+				href = `https://www.google.com/maps/search/?api=1&query=${latlng.lat},${latlng.lng}`;
+				label = __("Open in Google Maps");
+			} else {
+				href = `https://www.openstreetmap.org/directions?from=&to=${latlng.lat}%2C${latlng.lng}#map=13/${latlng.lat}/${latlng.lng}`;
+				label = __("Open in OpenStreetMap");
+			}
+			if (href && label) {
+				text += `<div class="text-center">
+					<a class="mr-4 green" href="${href}" target="_blank">
+						${frappe.utils.icon("map", "sm")} ${label}
+					</a>
+				</div>`;
+			}
 		}
 
 		return text;

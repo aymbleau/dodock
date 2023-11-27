@@ -229,11 +229,13 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 	abort_setup(fail_msg) {
 		this.$working_state.find(".state-icon-container").html("");
-		fail_msg = fail_msg
-			? fail_msg
-			: frappe.last_response.setup_wizard_failure_message
-			? frappe.last_response.setup_wizard_failure_message
-			: __("Failed to complete setup");
+		if (!fail_msg) {
+			if (frappe.last_response?.setup_wizard_failure_message) {
+				fail_msg = frappe.last_response.setup_wizard_failure_message;
+			} else {
+				fail_msg = __("Failed to complete setup");
+			}
+		}
 
 		this.update_setup_message(__("Could not start up:") + " " + fail_msg);
 

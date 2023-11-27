@@ -73,7 +73,7 @@ id="page-{{ name or route | e }}" data-path="{{ pathname | e }}"
 {% endmacro %}
 
 {% macro sidebar() %}
-<aside class="sidebar-column {{ 'sidebar-right' if sidebar_right else 'sidebar-left' }}">
+<aside class="sidebar-column floating-column-sidebar {{ 'sidebar-right' if sidebar_right else 'sidebar-left' }}">
 	<a class="navbar-brand" href="{{ url_prefix }}{{ home_page or "/" }}">
 		{%- if brand_html -%}
 			{{ brand_html }}

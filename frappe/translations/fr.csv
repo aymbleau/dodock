@@ -6931,7 +6931,11 @@ This event is not publicly available,Cet événement n'est pas public,
 				Please contact your system manager to enable this by installing pycups!","Cette option ne peut pas être utilisée car certaines dépendances ne sont pas installées.
 				Veuillez contacter votre responsable système pour installer pycups!",
 This feature is brand new and still experimental,Cette fonctionnalité est toute nouvelle et encore expérimentale,
-This field will appear only if the fieldname defined here has value OR the rules are true (examples):\nmyfield\neval:doc.myfield=='My Value'\neval:doc.age&gt;18,Ce champ apparaît uniquement si le nom de champ défini ici a une valeur OU les règles sont vérifiées.,
+"This field will appear only if the fieldname defined here has value OR the rules are true (examples):
+myfield
+eval:doc.myfield=='My Value'
+eval:doc.age&gt;18","Ce champ apparaît uniquement si la condition définie ici est vérifiée, par exemple : eval:doc.age&gt;18.",
+This file is public. It can be accessed without authentication.,Le fichier est public. Il est possible d'y accéder sans authentification.,
 This form does not have any input,Ce formulaire n'a aucune entrée,
 This form has been modified after you have loaded it,Ce formulaire a été modifié après que vous l'ayez chargé,
 This form is not editable due to a Workflow.,Ce formulaire n'est pas éditable car un flux de travail (workflow) est en cours.,

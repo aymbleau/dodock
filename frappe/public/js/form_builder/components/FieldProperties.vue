@@ -65,11 +65,6 @@ let docfield_df = computed(() => {
 			return false;
 		}
 
-		// show link_filters docfield only when link field is selected
-		if (df.fieldname === "link_filters" && store.form.selected_field.fieldtype !== "Link") {
-			return false;
-		}
-
 		if (search_text.value) {
 			if (
 				df.label.toLowerCase().includes(search_text.value.toLowerCase()) ||
@@ -81,6 +76,14 @@ let docfield_df = computed(() => {
 		}
 		return true;
 	});
+
+	// @dokos
+	fields = fields.map((df) => {
+		df.label = __(df.label, null, "DocField");
+		df.description = __(df.description, null, "DocField");
+		return df;
+	});
+
 	return [...fields];
 });
 </script>

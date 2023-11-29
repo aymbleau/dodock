@@ -44,7 +44,10 @@ class HelpArticle(WebsiteGenerator):
 
 	def on_update(self):
 		self.update_category()
-		clear_cache()
+
+	def clear_cache(self):
+		clear_knowledge_base_cache()
+		return super().clear_cache()
 
 	def update_category(self):
 		cnt = frappe.db.count("Help Article", filters={"category": self.category, "published": 1})
@@ -118,35 +121,24 @@ def get_sidebar_items():
 	def _get():
 		conditions = ""
 		if frappe.session.user == "Guest":
-			conditions = " and login_required=0"
-
+			conditions = " and login_required = 0"
 		return frappe.db.sql(
-			"""select
+			f"""select
 				category_name as title,
 				concat('/', route) as route
 			from
 				`tabHelp Category`
 			where
-				published = 1 and help_articles > 0
+				published = 1 and help_articles > 0 {conditions}
 			order by
-				help_articles desc""".format(
-				conditions=conditions
-			),
+				help_articles desc""",
 			as_dict=True,
 		)
 
 	return frappe.cache.get_value("knowledge_base:category_sidebar", _get)
 
 
-def clear_cache():
-	clear_website_cache()
-
-	from frappe.website.utils import clear_cache
-
-	clear_cache()
-
-
-def clear_website_cache(path=None):
+def clear_knowledge_base_cache():
 	frappe.cache.delete_value("knowledge_base:category_sidebar")
 	frappe.cache.delete_value("knowledge_base:faq")
 

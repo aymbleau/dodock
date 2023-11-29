@@ -118,20 +118,17 @@ def get_sidebar_items():
 	def _get():
 		conditions = ""
 		if frappe.session.user == "Guest":
-			conditions = " and login_required=0"
-
+			conditions = " and login_required = 0"
 		return frappe.db.sql(
-			"""select
+			f"""select
 				category_name as title,
 				concat('/', route) as route
 			from
 				`tabHelp Category`
 			where
-				published = 1 and help_articles > 0
+				published = 1 and help_articles > 0 {conditions}
 			order by
-				help_articles desc""".format(
-				conditions=conditions
-			),
+				help_articles desc""",
 			as_dict=True,
 		)
 

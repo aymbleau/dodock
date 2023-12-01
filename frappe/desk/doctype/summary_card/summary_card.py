@@ -52,9 +52,10 @@ class SummaryCard(Document):
 
 		button_label: DF.Data | None
 		button_view: DF.Literal
+		condition: DF.Code | None
 		dt: DF.Link
 		is_standard: DF.Check
-		label: DF.Data
+		label: DF.Data | None
 		module: DF.Link | None
 		rows: DF.Table[SummaryCardRow]
 		show_assigned_to_me: DF.Check
@@ -78,10 +79,11 @@ class SummaryCard(Document):
 	]
 
 	def autoname(self):
-		if frappe.session.user == "Administrator" or self.is_standard:
-			self.name = self.label
-		else:
-			self.name = self.label + "-" + frappe.session.user
+		self.name = self.label or self.dt
+		if frappe.session.user != "Administrator" and not self.is_standard:
+			self.name += "-" + frappe.session.user
+		if frappe.db.exists("Summary Card", self.name):
+			self.name += "-" + frappe.generate_hash("", 6)
 
 	def validate(self):
 		if self.is_standard and not frappe.conf.developer_mode:
@@ -198,13 +200,13 @@ class SummaryCard(Document):
 			match type:
 				case "Assigned To Me":
 					filters = [["_assign", "like", f'%"{user_name}"%']]
-					icon = "assign"
+					icon = "es-line-agent"
 					color = "var(--cyan)"
 					label = _("Assigned To Me", context="Summary Card")
 					fmt = _("{0} assigned")
 				case "Liked By Me":
 					filters = [["_liked_by", "like", f'%"{user_name}"%']]
-					icon = "heart"
+					icon = "es-line-heart"
 					color = "var(--pink)"
 					label = _("Liked", context="Summary Card")
 					fmt = _("{0} likes")
@@ -280,7 +282,7 @@ class SummaryCard(Document):
 				{
 					**row_out,
 					"type": row.type,
-					"label": _(row.label or ""),
+					"label": row.label or "",
 					"dt": row._dt,
 					"index": row._index,
 					"filters": row._filters,
@@ -292,15 +294,28 @@ class SummaryCard(Document):
 				}
 			)
 
+	def get_label_for_row(self, row):
+		label = row.label or ""
+		if isinstance(label, str) and label.startswith("{{"):
+			label = label.strip()[2:-2].strip()
+			try:
+				label = safe_block_eval(label)
+			except Exception as e:
+				label = str(e)
+		return self._(str(label))
+
 	@frappe.whitelist()
 	def get_data(self):
 		sections = []
+
+		if self.condition and not safe_block_eval(self.condition):
+			return {"empty": True}
 
 		if for_me := self.get_section_for_me():
 			sections.append(for_me)
 
 		# Does not start with a section break, add a default section
-		if self.rows[0].type != "Section Break":
+		if self.rows and self.rows[0].type != "Section Break":
 			sections.append({"label": "", "type": "Section Break", "items": []})
 
 		for row in self.iterate_rows():
@@ -309,7 +324,7 @@ class SummaryCard(Document):
 
 			row_out = {
 				"type": row.type,
-				"label": self._(row.label or ""),
+				"label": self.get_label_for_row(row),
 				"dt": row._dt,
 				"index": row._index,
 				"filters": row._filters,
@@ -338,6 +353,9 @@ class SummaryCard(Document):
 				row_out["data"] = data
 				row_out["badge"] = self.row_format_badge(row, data)
 
+			if row.type == "URL":
+				row_out["href"] = row.href
+
 			sections[-1]["items"].append(row_out)
 
 		# Drop empty sections
@@ -359,14 +377,12 @@ class SummaryCard(Document):
 
 		# If there is nothing to show, return an empty card
 		if not sections and not primary_button:
-			return {
-				"empty": True,
-			}
+			return {"empty": True}
 
 		return {
 			"title": self._(self.label or self.dt),
 			"dt": self.dt,
-			"icon": dt_meta.icon,
+			"icon": self.get("icon") or dt_meta.icon,
 			"sections": sections,
 			"primary_button": primary_button,
 		}

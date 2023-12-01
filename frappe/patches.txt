@@ -232,6 +232,7 @@ frappe.patches.dokos.v3_0.rename_hidden_field_in_workspace
 frappe.core.doctype.role.patches.dokos_v3_26_fix_desk_properties
 frappe.patches.dokos.v4_0.rename_custom_email_column
 frappe.patches.dokos.v3_0.set_owner_for_google_calendar_events
+frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type
 # @dokos
 
 
@@ -278,3 +279,4 @@ execute:frappe.delete_doc_if_exists("DocType", "Error Snapshot")
 frappe.patches.v15_0.move_event_cancelled_to_status
 frappe.patches.v15_0.set_file_type
 frappe.core.doctype.data_import.patches.remove_stale_docfields_from_legacy_version
+frappe.patches.v15_0.validate_newsletter_recipients

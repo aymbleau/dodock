@@ -12,7 +12,7 @@ frappe.views.calendar["Event"] = {
 	},
 	secondary_status_color: {
 		Public: "green",
-		Private: "darkgray",
+		Private: "darkgrey",
 	},
 	get_events_method: "frappe.desk.doctype.event.event.get_events",
 };

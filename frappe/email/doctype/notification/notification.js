@@ -115,11 +115,12 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 	},
 	setup_editor_type_select: function (frm) {
 		if (in_list(["Email", "System Notification"], frm.doc.channel)) {
-			frm.set_df_property("message_editor_type", "read_only", 0);
+			frm.set_df_property("message_type", "read_only", 0);
 		} else if (in_list(["External Collaboration Tool", "SMS"], frm.doc.channel)) {
-			frm.set_value("message_editor_type", "HTML Editor");
-			frm.set_df_property("message_editor_type", "read_only", 1);
+			frm.set_value("message_type", "Markdown");
+			frm.set_df_property("message_type", "read_only", 1);
 		}
+		frm.trigger("message_type");
 	},
 };
 
@@ -141,11 +142,6 @@ frappe.ui.form.on("Notification", {
 		});
 	},
 	refresh: function (frm) {
-		if (frm.doc.__islocal) {
-			// because default value of message_editor_type is "HTML Editor" to maintain backward compatibility
-			frm.set_value("message_editor_type", "Block Editor");
-		}
-
 		frappe.notification.setup_fieldname_select(frm);
 		frappe.notification.setup_example_message(frm);
 		frappe.notification.setup_editor_type_select(frm);
@@ -244,5 +240,26 @@ frappe.ui.form.on("Notification", {
 		} else {
 			frm.set_df_property("channel", "description", ` `);
 		}
+	},
+	message_type(frm) {
+		const mapping = {
+			HTML: "HTML Editor",
+			Markdown: "Markdown Editor",
+			"Rich Text": "Text Editor",
+			"Plain Text": "Code",
+			"Block Editor": "Block Editor",
+		};
+		const fieldtype = mapping[frm.doc.message_type];
+		frm.layout.replace_field(
+			"message",
+			{
+				label: __("Message"),
+				fieldtype,
+				fieldname: "message",
+			},
+			true
+		);
+		frm.layout.attach_doc_and_docfields();
+		frm.refresh_field("message");
 	},
 });

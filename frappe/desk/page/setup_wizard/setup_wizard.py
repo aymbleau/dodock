@@ -88,11 +88,14 @@ def process_setup_stages(stages, user_input, is_background_task=False):
 				task.get("fn")(task.get("args"))
 	except Exception:
 		handle_setup_exception(user_input)
+		message = current_task.get("fail_msg") if current_task else "Failed to complete setup"
+		frappe.log_error(title=f"Setup failed: {message}")
 		if not is_background_task:
-			return {"status": "fail", "fail": current_task.get("fail_msg")}
+			frappe.response["setup_wizard_failure_message"] = message
+			raise
 		frappe.publish_realtime(
 			"setup_task",
-			{"status": "fail", "fail_msg": current_task.get("fail_msg")},
+			{"status": "fail", "fail_msg": message},
 			user=frappe.session.user,
 		)
 	else:
@@ -111,7 +114,7 @@ def update_global_settings(args):
 	frappe.clear_cache()
 
 	update_system_settings(args)
-	if (frappe.conf.get("developer_mode") or 0) != 1 or frappe.flags.in_demo: #@dokos
+	if (frappe.conf.get("developer_mode") or 0) != 1 or frappe.flags.in_demo:  # @dokos
 		update_user_name(args)
 	set_timezone(args)
 

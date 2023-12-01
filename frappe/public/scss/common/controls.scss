@@ -151,7 +151,7 @@ select.form-control {
 	@include get_textstyle("base", "regular");
 	.control-label.reqd:after {
 		content: " *";
-		color: var(--red-400);
+		color: var(--alert-text-danger);
 	}
 	.help:empty {
 		display: none;

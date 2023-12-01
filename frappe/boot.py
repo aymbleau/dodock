@@ -112,6 +112,10 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	# bootinfo.subscription_conf = add_subscription_conf()
+	bootinfo.is_google_maps_enabled = (
+		frappe.db.get_single_value("Google Settings", "enable") and
+		frappe.db.get_single_value("Google Settings", "api_key")
+	)
 
 	return bootinfo
 
@@ -127,12 +131,12 @@ def get_letter_heads():
 
 
 def load_conf_settings(bootinfo):
-	from frappe import conf
+	from frappe.core.api.file import get_max_file_size
 
-	bootinfo.max_file_size = conf.get("max_file_size") or 10485760
+	bootinfo.max_file_size = get_max_file_size()
 	for key in ("developer_mode", "socketio_port", "file_watcher_port"):
-		if key in conf:
-			bootinfo[key] = conf.get(key)
+		if key in frappe.conf:
+			bootinfo[key] = frappe.conf.get(key)
 
 
 def load_desktop_data(bootinfo):

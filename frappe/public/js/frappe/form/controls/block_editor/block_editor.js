@@ -188,7 +188,20 @@ frappe.ui.form.ControlBlockEditor = class ControlBlockEditor extends frappe.ui.f
 			return undefined;
 		}
 		if (typeof value === "string") {
-			return JSON.parse(value);
+			try {
+				return JSON.parse(value);
+			} catch (e) {
+				return {
+					blocks: [
+						{
+							type: "paragraph",
+							data: {
+								text: value,
+							},
+						},
+					],
+				};
+			}
 		}
 		if (this._is_empty(value)) {
 			return undefined;

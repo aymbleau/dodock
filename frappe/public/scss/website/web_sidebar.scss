@@ -1,4 +1,4 @@
-.sidebar-column {
+.floating-column-sidebar {
 	position: fixed;
 	top: 0;
 	bottom: 0;
@@ -24,7 +24,7 @@
 		}
 	}
 }
-.sidebar-column::before {
+.floating-column-sidebar::before {
 	content: "";
 	display: block;
 	position: absolute;
@@ -41,7 +41,7 @@
 .sidebar-right {
 	right: 0;
 }
-.sidebar-column .navbar-brand {
+.floating-column-sidebar .navbar-brand {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -82,7 +82,7 @@
 	:root {
 		--web-sidebar-width: 0px !important;
 	}
-	.sidebar-column {
+	.floating-column-sidebar {
 		display: none;
 	}
 }

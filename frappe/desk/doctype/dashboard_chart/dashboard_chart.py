@@ -213,10 +213,10 @@ def get_chart_config(chart, filters, timespan, timegrain, from_date, to_date):
 
 	data = frappe.db.get_list(
 		doctype,
-		fields=[f"{datefield} as _unit", f"SUM({value_field})", "COUNT(*)"],
+		fields=[datefield, f"SUM({value_field})", "COUNT(*)"],
 		filters=filters,
-		group_by="_unit",
-		order_by="_unit asc",
+		group_by=datefield,
+		order_by=datefield,
 		as_list=True,
 	)
 
@@ -387,7 +387,7 @@ class DashboardChart(Document):
 		aggregate_function_based_on: DF.Literal
 		based_on: DF.Literal
 		chart_name: DF.Data
-		chart_type: DF.Literal['Count', 'Sum', 'Average', 'Group By', 'Custom', 'Report']
+		chart_type: DF.Literal["Count", "Sum", "Average", "Group By", "Custom", "Report"]
 		color: DF.Color | None
 		custom_options: DF.Code | None
 		document_type: DF.Link | None
@@ -395,7 +395,7 @@ class DashboardChart(Document):
 		filters_json: DF.Code
 		from_date: DF.Date | None
 		group_by_based_on: DF.Literal
-		group_by_type: DF.Literal['Count', 'Sum', 'Average']
+		group_by_type: DF.Literal["Count", "Sum", "Average"]
 		heatmap_year: DF.Literal
 		is_public: DF.Check
 		is_standard: DF.Check
@@ -406,11 +406,11 @@ class DashboardChart(Document):
 		report_name: DF.Link | None
 		roles: DF.Table[HasRole]
 		source: DF.Link | None
-		time_interval: DF.Literal['Yearly', 'Quarterly', 'Monthly', 'Weekly', 'Daily']
+		time_interval: DF.Literal["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"]
 		timeseries: DF.Check
-		timespan: DF.Literal['Last Year', 'Last Quarter', 'Last Month', 'Last Week', 'Select Date Range']
+		timespan: DF.Literal["Last Year", "Last Quarter", "Last Month", "Last Week", "Select Date Range"]
 		to_date: DF.Date | None
-		type: DF.Literal['Line', 'Bar', 'Percentage', 'Pie', 'Donut', 'Heatmap']
+		type: DF.Literal["Line", "Bar", "Percentage", "Pie", "Donut", "Heatmap"]
 		use_report_chart: DF.Check
 		value_based_on: DF.Literal
 		x_field: DF.Literal

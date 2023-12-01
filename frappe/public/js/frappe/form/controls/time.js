@@ -51,11 +51,11 @@ frappe.ui.form.ControlTime = class ControlTime extends frappe.ui.form.ControlDat
 		if (
 			value &&
 			((this.last_value && this.last_value !== this.value) ||
-				!this.datepicker.selectedDates.length)
+				!this.datepicker?.selectedDates.length)
 		) {
 			let time_format = frappe.sys_defaults.time_format || "HH:mm:ss";
 			var date_obj = frappe.datetime.moment_to_date_obj(moment(value, time_format));
-			this.datepicker.selectDate(date_obj);
+			this.datepicker?.selectDate(date_obj);
 		}
 	}
 

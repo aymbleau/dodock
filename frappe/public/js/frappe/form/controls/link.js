@@ -738,6 +738,14 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 
 			for (const [target_field, source_field] of Object.entries(fetch_map)) {
 				if (value) field_value = response[source_field];
+
+				// @dokos: Don't overwrite fields that have fetch_if_empty
+				let target_df = frappe.meta.get_docfield(df.parent, target_field);
+				let target_value = frappe.model.get_value(df.parent, docname, target_field);
+				if (target_df?.fetch_if_empty && target_value) {
+					continue;
+				}
+
 				frappe.model.set_value(
 					df.parent,
 					docname,

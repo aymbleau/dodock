@@ -21,11 +21,12 @@ class SummaryCardRow(Document):
 		counter_format: DF.Data | None
 		dt: DF.Link | None
 		filters_code: DF.Code | None
+		href: DF.Data | None
 		icon_first: DF.Check
-		label: DF.Data
+		label: DF.Data | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		type: DF.Literal["Section Break", "Count"]
+		type: DF.Literal["Section Break", "Count", "Separator", "URL", "Text"]
 	# end: auto-generated types
 	pass

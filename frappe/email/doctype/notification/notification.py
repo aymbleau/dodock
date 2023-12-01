@@ -10,10 +10,18 @@ from frappe.core.doctype.sms_settings.sms_settings import send_sms
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 from frappe.model.document import Document
 from frappe.modules.utils import export_module_json, get_doc_module
-from frappe.utils import add_to_date, cast, is_html, nowdate, validate_email_address
+from frappe.utils import add_to_date, cast, nowdate, validate_email_address
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
 from frappe.utils.safe_exec import get_safe_globals
+
+FORMATS = {
+	"HTML": ".html",
+	"Markdown": ".md",
+	"Plain Text": ".txt",
+	"Rich Text": ".html",
+	"Block Editor": ".block.json",
+}
 
 
 class Notification(Document):
@@ -50,7 +58,7 @@ class Notification(Document):
 		incoming_webhook_url: DF.Link | None
 		is_standard: DF.Check
 		message: DF.Code | None
-		message_editor_type: DF.Literal["HTML Editor", "Block Editor"]
+		message_type: DF.Literal["Markdown", "HTML", "Plain Text", "Rich Text", "Block Editor"]
 		method: DF.Data | None
 		module: DF.Link | None
 		print_format: DF.Link | None
@@ -92,10 +100,10 @@ class Notification(Document):
 		frappe.cache.hdel("notifications", self.document_type)
 
 	def validate_message_content(self):
-		if not self.message_editor_type:
-			self.message_editor_type = "HTML Editor"
+		if not self.message_type:
+			self.message_type = "HTML"
 
-		if self.message_editor_type == "Block Editor":
+		if self.message_type == "Block Editor":
 			return  # no validation for block editor
 
 		validate_template(self.message)
@@ -103,17 +111,11 @@ class Notification(Document):
 	def on_update(self):
 		frappe.cache.hdel("notifications", self.document_type)
 		path = export_module_json(self, self.is_standard, self.module)
-		if path:
-			# block editor
-			if self.message_editor_type == "Block Editor":
-				with open(path + ".block.json", "w") as f:
-					f.write(self.message_block_editor)
-				return  # don't write other files
-
-			# html/md
-			if not os.path.exists(path + ".md") and not os.path.exists(path + ".html"):
-				with open(path + ".md", "w") as f:
-					f.write(self.message)
+		if path and self.message:
+			extension = FORMATS.get(self.message_type, ".md")
+			file_path = path + extension
+			with open(file_path, "w") as f:
+				f.write(self.message)
 
 			# py
 			if not os.path.exists(path + ".py"):
@@ -447,28 +449,33 @@ def get_context(context):
 			]
 
 	def render(self, context):
-		if self.message_editor_type == "Block Editor":
+		if self.message_type == "Block Editor":
 			from frappe.utils.block_editor import block_editor_json_to_html
 
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
 		return frappe.render_template(self.message, context)
 
-	def get_template(self):
+	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)
 
-		def load_template(extn):
-			template = ""
-			template_path = os.path.join(os.path.dirname(module.__file__), frappe.scrub(self.name) + extn)
-			if os.path.exists(template_path):
-				with open(template_path) as f:
-					template = f.read()
-			return template
+		path = os.path.join(os.path.dirname(module.__file__), frappe.scrub(self.name))
+		extension = FORMATS.get(self.message_type, ".md")
+		file_path = path + extension
 
-		if self.message_editor_type == "Block Editor":
-			return load_template(".block.json")
+		template = ""
 
-		return load_template(".html") or load_template(".md")
+		if os.path.exists(file_path):
+			with open(file_path) as f:
+				template = f.read()
+
+		if not template:
+			return
+
+		if extension == ".md":
+			return frappe.utils.md_to_html(template)
+
+		return template
 
 	def load_standard_properties(self, context):
 		"""load templates and run get_context"""
@@ -479,16 +486,7 @@ def get_context(context):
 				if out:
 					context.update(out)
 
-		self.load_standard_message_content()
-
-	def load_standard_message_content(self):
-		if self.message_editor_type == "Block Editor":
-			self.message_block_editor = self.get_template()
-		else:
-			self.message = self.get_template()
-
-			if not is_html(self.message) and self.channel != "External Collaboration Tool":
-				self.message = frappe.utils.md_to_html(self.message)
+		self.message = self.get_template(md_as_html=True)
 
 	def on_trash(self):
 		frappe.cache.hdel("notifications", self.document_type)

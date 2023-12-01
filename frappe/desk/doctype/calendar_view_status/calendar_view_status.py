@@ -13,7 +13,7 @@ class CalendarViewStatus(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		color: DF.Literal["green", "blue", "yellow", "grey", "darkgray", "red", "orange"]
+		color: DF.Literal["green", "blue", "yellow", "grey", "darkgrey", "red", "orange"]
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data

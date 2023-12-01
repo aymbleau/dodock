@@ -196,7 +196,7 @@ frappe.model.DocTypeController = class DocTypeController extends frappe.ui.form.
 					})
 					.sort((a, b) => a.label.localeCompare(b.label))
 					.map((df) => ({
-						label: `${__(df.label)} (${__(df.fieldtype)})`,
+						label: `${__(df.label)} (${__(df.fieldtype, null, "DocField")})`,
 						value: df.fieldname,
 					}));
 				$field_select.add_options([

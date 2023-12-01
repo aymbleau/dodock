@@ -67,7 +67,7 @@ const fields = computed(() => {
 			return true;
 		})
 		.map((df) => {
-			let out = { label: __(df), value: df };
+			let out = { label: __(df, null, "DocField"), value: df };
 			return out;
 		});
 	return [...fields];

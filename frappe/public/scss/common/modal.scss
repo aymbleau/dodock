@@ -12,8 +12,20 @@ h5.modal-title {
 // 	}
 // }
 
+body.modal-open {
+	overflow: auto !important;
+}
+
+.modal-scrollbar-measure {
+	width: 0px !important;
+	height: 0px !important;
+	display: none !important;
+	overflow: hidden !important;
+}
+
 .modal {
 	// Same scrollbar as body
+	overscroll-behavior: contain;
 	scrollbar-width: auto;
 	&::-webkit-scrollbar {
 		width: 12px;
@@ -159,12 +171,18 @@ h5.modal-title {
 
 .modal.fade .modal-dialog {
 	transition: transform 0.2s ease;
-	transform: translateY(-15%);
+	transform: translateY(-5px);
 }
 
 .modal.fade.slow .modal-dialog {
 	transition: transform 0.4s ease;
-	transform: translateY(-25%);
+	transform: translateY(-100px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.modal.fade .modal-dialog {
+		transform: none !important;
+	}
 }
 
 .modal.show .modal-dialog {

@@ -154,10 +154,10 @@
   },
   {
    "default": "0",
-   "description": "If unchecked, the value will always be re-fetched on save.",
+   "description": "If checked, this field will be not overwritten based on Fetch From if a value already exists.",
    "fieldname": "fetch_if_empty",
    "fieldtype": "Check",
-   "label": "Fetch on Save if Empty"
+   "label": "Fetch If Empty"
   },
   {
    "fieldname": "options_help",
@@ -461,7 +461,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-25 06:55:10.713382",
+ "modified": "2023-11-29 10:51:58.598133",
  "modified_by": "Administrator",
  "module": "Custom",
  "name": "Custom Field",

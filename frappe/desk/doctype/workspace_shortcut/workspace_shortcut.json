@@ -45,7 +45,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "DocType View",
-   "options": "\nList\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban"
+   "options": "\nList\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage"
   },
   {
    "fieldname": "column_break_4",
@@ -123,7 +123,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-07-31 11:17:55.510309",
+ "modified": "2023-11-27 14:13:38.489737",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Workspace Shortcut",

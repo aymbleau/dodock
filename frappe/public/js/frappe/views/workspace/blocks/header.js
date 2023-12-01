@@ -116,7 +116,8 @@ export default class Header extends Block {
 			node.innerHTML = html;
 			// To remove html tags
 			node.textContent = node.textContent; // eslint-disable-line no-self-assign
-			const text = node.innerHTML; // To get the source text (with &amp;)
+			let text = node.innerHTML; // To get the source text (with &amp;)
+			text = text.match(/(\p{L}.*\p{L})/iu, "$1")?.[0] || text; // Remove emoji prefix and suffix by finding the first and last letter
 			// Replacing the text won't work if some parts of the text are bold, italic, etc.
 			html = html.replace(text, __(text));
 

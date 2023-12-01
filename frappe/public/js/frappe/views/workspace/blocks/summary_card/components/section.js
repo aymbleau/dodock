@@ -85,6 +85,8 @@ export class SCSection {
 
 		if (section.icon) {
 			SCIcon.render({ icon: section.icon, size: "sm" }).appendTo($header);
+		} else {
+			$header.addClass("px-2");
 		}
 		SCLabel.render({ label: section.label }).appendTo($header);
 
@@ -105,7 +107,34 @@ export class SCSection {
 	}
 
 	static render_row(row, card_renderer) {
-		const href = card_renderer.get_route({ name: row.dt, filters: row.filters, view: "List" });
+		if (row.type === "Separator") {
+			return SCSection.render_row_separator(row, card_renderer);
+		} else if (row.type === "Text") {
+			return SCSection.render_row_text(row, card_renderer);
+		} else {
+			return SCSection.render_row_standard(row, card_renderer);
+		}
+	}
+
+	static render_row_separator(row, card_renderer) {
+		return $(`<div class="sc-separator">`);
+	}
+
+	static render_row_text(row, card_renderer) {
+		const $row = $(`<div class="text-small p-2">`);
+		$row.text(row.label);
+		return $row;
+	}
+
+	static render_row_standard(row, card_renderer) {
+		let href = row.href;
+		if (!href && row.dt) {
+			href = card_renderer.get_route({
+				name: row.dt,
+				filters: row.filters,
+				view: row.view || "List",
+			});
+		}
 
 		let title = row.label || row.badge;
 		if (row.badge?.length && row.label?.length) {
@@ -129,9 +158,13 @@ export class SCSection {
 			SCLabel.render({ label: row.label }).appendTo($row);
 		}
 
-		let icon;
+		let icon = "";
+		let iconFirst = row.iconFirst || false;
 		if (row.icon) {
 			icon = row.icon;
+		} else if (row.href) {
+			icon = "es-line-link";
+			iconFirst = true;
 		} else if (row.dt !== card_renderer.data.dt) {
 			icon = "arrow-up-right";
 		} else {
@@ -139,7 +172,7 @@ export class SCSection {
 		}
 
 		if (icon) {
-			if (row.iconFirst) {
+			if (iconFirst) {
 				$row.addClass("sc-icon-first");
 			}
 			SCIcon.render({ icon }).appendTo($row);

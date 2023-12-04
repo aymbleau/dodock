@@ -13,6 +13,7 @@
   "module",
   "section_break_4",
   "dt",
+  "is_public",
   "preview_column",
   "preview_html",
   "section_break_8",
@@ -139,12 +140,20 @@
    "fieldtype": "Code",
    "label": "Depends On",
    "options": "PythonBlock"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:frappe.perm.has_perm('Summary Card', 1, 'write')",
+   "fieldname": "is_public",
+   "fieldtype": "Check",
+   "label": "Is Public",
+   "permlevel": 1
   }
  ],
  "icon": "card",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-20 17:19:55.808680",
+ "modified": "2023-12-04 16:30:53.887899",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Summary Card",
@@ -165,16 +174,6 @@
    "write": 1
   },
   {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "All",
-   "select": 1,
-   "share": 1
-  },
-  {
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -187,10 +186,34 @@
    "select": 1,
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "select": 1,
+   "share": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "translated_doctype": 1
+ "title_field": "label"
 }

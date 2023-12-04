@@ -1955,7 +1955,7 @@
   "currency_fraction_units": 100,
   "currency_name": "Nepalese Rupee",
   "currency_symbol": "₨",
-  "number_format": "#,###.##",
+  "number_format": "#,##,###.##",
   "timezones": [
    "Asia/Kathmandu"
   ],

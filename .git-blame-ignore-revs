@@ -17,3 +17,6 @@ fe20515c23a3ac41f1092bf0eaf0a0a452ec2e85
 
 # frappe.cache() -> frappe.cache
 64a732d78fb5fa255bfe5cf648677b74b05982fa
+
+# Bulk refactor with sourcery
+ac7a1b9278a74bd0bf67a399dea554e16b9deabd

@@ -20,7 +20,7 @@ def get_setup_stages(args):
 	stages = [
 		{
 			"status": _("Updating global settings"),
-			"fail_msg": "Failed to update global settings",
+			"fail_msg": _("Failed to update global settings"),
 			"tasks": [
 				{
 					"fn": update_global_settings,

@@ -1523,10 +1523,7 @@ frappe.views.Workspace = class Workspace {
 					callback: function (res) {
 						if (res.message) {
 							me.discard = true;
-							me.update_cached_values(
-								page,
-								frappe.workspaces[frappe.router.slug(page.name)] || page // @dokos
-							);
+							me.update_cached_values(page, page);
 							me.reload();
 							frappe.show_alert({
 								message: __("Page Saved Successfully"),

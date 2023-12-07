@@ -235,7 +235,10 @@ class TestCustomizeForm(FrappeTestCase):
 		d.run_method("save_customization")
 
 	def test_core_doctype_customization(self):
-		self.assertRaises(frappe.ValidationError, self.get_customize_form, "User")
+		# @dokos: User is a core doctype, but we allow it to be customized
+		# self.assertRaises(frappe.ValidationError, self.get_customize_form, "User")
+		self.assertRaises(frappe.ValidationError, self.get_customize_form, "DocType")
+		self.assertTrue(self.get_customize_form, "User")
 
 	def test_save_customization_length_field_property(self):
 		# Using Notification Log doctype as it doesn't have any other custom fields

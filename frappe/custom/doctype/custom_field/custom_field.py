@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.model import core_doctypes_list
+from frappe.model import core_doctypes_list, customizable_core_doctypes
 from frappe.model.docfield import supports_translation
 from frappe.model.document import Document
 from frappe.query_builder.functions import IfNull
@@ -255,7 +255,9 @@ def get_fields_label(doctype=None):
 	meta = frappe.get_meta(doctype)
 
 	if doctype in core_doctypes_list:
-		return frappe.msgprint(_("Custom Fields cannot be added to core DocTypes."))
+		# @dokos: Allow customization of Core doctypes
+		if doctype not in customizable_core_doctypes:
+			return frappe.msgprint(_("Custom Fields cannot be added to core DocTypes."))
 
 	if meta.custom:
 		return frappe.msgprint(_("Custom Fields can only be added to a standard DocType."))

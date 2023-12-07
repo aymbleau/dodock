@@ -18,7 +18,7 @@ from frappe.core.doctype.doctype.doctype import (
 )
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.custom.doctype.property_setter.property_setter import delete_property_setter
-from frappe.model import core_doctypes_list, no_value_fields
+from frappe.model import core_doctypes_list, customizable_core_doctypes, no_value_fields
 from frappe.model.docfield import supports_translation
 from frappe.model.document import Document
 from frappe.utils import cint
@@ -115,7 +115,9 @@ class CustomizeForm(Document):
 		Check if the doctype is allowed to be customized.
 		"""
 		if self.doc_type in core_doctypes_list:
-			frappe.throw(_("Core DocTypes cannot be customized."))
+			# @dokos: Allow customization of Core doctypes
+			if self.doc_type not in customizable_core_doctypes:
+				frappe.throw(_("Core DocTypes cannot be customized."))
 
 		if meta.issingle:
 			frappe.throw(_("Single DocTypes cannot be customized."))

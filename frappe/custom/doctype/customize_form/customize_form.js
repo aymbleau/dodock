@@ -53,6 +53,14 @@ frappe.ui.form.on("Customize Form", {
 
 	doc_type: function (frm) {
 		if (frm.doc.doc_type) {
+			if (frappe.model.core_doctypes_list.includes(frm.doc.doc_type)) {
+				frappe.msgprint({
+					message: __("Customizing a Core DocType is not recommended"),
+					title: __("Warning"),
+					indicator: "orange",
+				});
+			}
+
 			return frm.call({
 				method: "fetch_to_customize",
 				doc: frm.doc,

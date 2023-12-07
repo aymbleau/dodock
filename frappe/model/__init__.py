@@ -128,6 +128,8 @@ core_doctypes_list = (
 	"Archived Document",
 )
 
+customizable_core_doctypes = ("User", "Role", "Print Format")
+
 log_types = (
 	"Version",
 	"Error Log",

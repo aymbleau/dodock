@@ -54,6 +54,7 @@ class SummaryCard(Document):
 		button_view: DF.Literal
 		condition: DF.Code | None
 		dt: DF.Link
+		is_public: DF.Check
 		is_standard: DF.Check
 		label: DF.Data | None
 		module: DF.Link | None
@@ -79,10 +80,10 @@ class SummaryCard(Document):
 	]
 
 	def autoname(self):
-		self.name = self.label or self.dt
-		if frappe.session.user != "Administrator" and not self.is_standard:
+		self.name = str(self.label or self.dt)
+		if not self.is_public:
 			self.name += "-" + frappe.session.user
-		if frappe.db.exists("Summary Card", self.name):
+		if frappe.db.exists("Summary Card", self.name) or not self.name:
 			self.name += "-" + frappe.generate_hash("", 6)
 
 	def validate(self):
@@ -137,6 +138,11 @@ class SummaryCard(Document):
 		}
 		return get_filters_global_context() | local_ctx
 
+	def evaluate(self, code, _locals=None):
+		if self.is_public:
+			return safe_block_eval(code, _locals=_locals)
+		return frappe.safe_eval(code, eval_locals=_locals)
+
 	def parse_filter_code_for_row(
 		self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"
 	):
@@ -155,7 +161,7 @@ class SummaryCard(Document):
 		from frappe.utils.data import get_filter, make_filter_tuple
 
 		ctx = self.get_filters_context_for_row(row, parent)
-		filters = safe_block_eval(code, _locals=ctx)
+		filters = self.evaluate(code, _locals=ctx)
 		if not filters:
 			return []
 
@@ -299,7 +305,7 @@ class SummaryCard(Document):
 		if isinstance(label, str) and label.startswith("{{"):
 			label = label.strip()[2:-2].strip()
 			try:
-				label = safe_block_eval(label)
+				label = self.evaluate(label)
 			except Exception as e:
 				label = str(e)
 		return self._(str(label))
@@ -308,7 +314,7 @@ class SummaryCard(Document):
 	def get_data(self):
 		sections = []
 
-		if self.condition and not safe_block_eval(self.condition):
+		if self.condition and not self.evaluate(self.condition):
 			return {"empty": True}
 
 		if for_me := self.get_section_for_me():
@@ -397,6 +403,17 @@ class SummaryCard(Document):
 def get_summary(summary_card_name: str):
 	try:
 		summary_card: SummaryCard = frappe.get_doc("Summary Card", summary_card_name)
+		if (
+			summary_card.owner != frappe.session.user
+			and not summary_card.is_standard
+			and not summary_card.is_public
+		):
+			if not frappe.has_permission(summary_card.dt, "read"):
+				return {
+					"error": _("No permission to read {0}").format(
+						_("{0} {1}").format(_("Summary Card"), summary_card.name)
+					)
+				}
 		return summary_card.get_data()
 	except Exception as e:
 		if len(frappe.local.message_log) > 0:

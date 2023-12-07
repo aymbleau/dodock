@@ -1,0 +1,46 @@
+{
+ "creation": "2023-12-04 16:35:55.239537",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "User",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Users",
+ "modified": "2023-12-04 16:43:42.793333",
+ "modified_by": "Administrator",
+ "module": "Desk",
+ "name": "Users",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 1,
+   "color": "#0E6DFE",
+   "counter_format": "#",
+   "filters_code": "[\n['User', 'role', '=', 'System Manager'],\n['User', 'enabled', '=', 1],\n]",
+   "icon_first": 0,
+   "label": "System Manager",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#04838F",
+   "counter_format": "#",
+   "filters_code": "[\n['User', 'user_type', '=', 'System User'],\n['User', 'enabled', '=', 1],\n]",
+   "icon_first": 0,
+   "label": "System User",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#248B20",
+   "counter_format": "#",
+   "filters_code": "[\n['User', 'user_type', '=', 'Website User'],\n['User', 'enabled', '=', 1],\n]",
+   "icon_first": 0,
+   "label": "Website User",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 1
+}

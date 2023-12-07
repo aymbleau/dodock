@@ -120,10 +120,7 @@ export default class SummaryCardRenderer {
 			}
 			for (const filt of filters) {
 				if (filt.length === 4) {
-					const [dt, fieldname, op, value] = filt;
-					if (dt !== name) {
-						console.log("dt !== name"); // eslint-disable-line no-console
-					}
+					const [child_dt, fieldname, op, value] = filt;
 					url.searchParams.append(fieldname, JSON.stringify([op, value]));
 				} else if (filt.length === 3) {
 					const [fieldname, op, value] = filt;

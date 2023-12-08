@@ -154,6 +154,8 @@ class AutoRepeat(Document):
 			else:
 				frappe.throw(_("'Recipients' not specified"))
 
+	# @dokos: No validate_auto_repeat_days
+
 	def update_auto_repeat_id(self):
 		# check if document is already on auto repeat
 		auto_repeat = frappe.db.get_value(self.reference_doctype, self.reference_document, "auto_repeat")

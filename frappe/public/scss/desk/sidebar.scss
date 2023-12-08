@@ -350,6 +350,8 @@ body[data-route^="Module"] .main-menu {
 		display: flex;
 		justify-content: space-between;
 		padding: 4px 8px;
+		// color: var(--text-muted);
+		box-shadow: var(--shadow-inset); // @dokos
 
 		&:hover {
 			text-decoration: none;

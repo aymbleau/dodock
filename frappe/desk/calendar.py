@@ -319,4 +319,6 @@ def get_resources_for_doctype(doctype):
 		if f.fieldtype in ["Select", "Link"] and not f.hidden and f.fieldname not in excluded_fields
 	]
 
+	select_and_link_fields.insert(0, {"id": "_assign", "title": "Assigned To"})
+
 	return select_and_link_fields

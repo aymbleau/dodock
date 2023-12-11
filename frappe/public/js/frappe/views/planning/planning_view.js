@@ -407,6 +407,7 @@ frappe.views.Planning = class frappePlanning {
 						resource: me.resource,
 					})
 					.then((r) => {
+						r.push({ id: null, title: __("None") });
 						callback(r);
 					});
 			},

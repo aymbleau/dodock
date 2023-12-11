@@ -650,10 +650,20 @@ frappe.views.Planning = class frappePlanning {
 			}
 		}
 
+		function setLoading(isLoading = true) {
+			info.el.style.cursor = isLoading ? "wait" : "pointer";
+			info.el.style.opacity = isLoading ? 0.5 : "unset";
+		}
+		if (info.el.style.cursor === "wait") {
+			return info.revert();
+		}
+
+		setLoading(true);
 		return frappe.call({
 			method: me.update_event_method || "frappe.desk.calendar.update_event",
 			args: updated_args,
 			callback: function (r) {
+				setLoading(false);
 				if (r.exc) {
 					frappe.show_alert(__("Unable to update event"));
 					info.revert();
@@ -667,7 +677,9 @@ frappe.views.Planning = class frappePlanning {
 					}
 				}
 			},
-			error: function () {
+			error: function (e) {
+				console.warn(e);
+				setLoading(false);
 				info.revert();
 			},
 		});

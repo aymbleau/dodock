@@ -239,8 +239,12 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 };
 
 frappe.views.Planning = class frappePlanning {
+	/** @type {frappe.views.PlanningView} */
+	list_view = null;
+
 	constructor(options) {
-		$.extend(this, options);
+		Object.assign(this, options);
+
 		this.fullcalendar = null;
 		this.calendar_defaults =
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
@@ -248,16 +252,29 @@ frappe.views.Planning = class frappePlanning {
 				: {};
 		this.sidebar_menu = this.list_view.list_sidebar?.sidebar.find(".sidebar-menu");
 
-		this.field_map = this.field_map || {
-			id: "name",
-			start: "start",
-			end: "end",
-			allDay: "all_day",
-			convertToUserTz: "convert_to_user_tz",
-		};
-
-		Object.assign(this.field_map, { resourceId: this.list_view.resource });
 		this.get_default_options();
+	}
+
+	set field_map(v) {
+		this._field_map = v;
+	}
+
+	get field_map() {
+		const fm = {}; // new object
+		if (this._field_map) {
+			Object.assign(fm, this._field_map);
+		} else {
+			fm.id = "name";
+			fm.start = "start";
+			fm.end = "end";
+			fm.allDay = "all_day";
+		}
+		fm.resourceId = this.resource;
+		return fm;
+	}
+
+	get resource() {
+		return this.list_view.resource;
 	}
 
 	get_default_options() {
@@ -387,7 +404,7 @@ frappe.views.Planning = class frappePlanning {
 				return frappe
 					.xcall(me.get_resources_method || "frappe.desk.calendar.get_resource_ids", {
 						doctype: me.doctype,
-						resource: me.list_view.resource,
+						resource: me.resource,
 					})
 					.then((r) => {
 						callback(r);
@@ -439,8 +456,8 @@ frappe.views.Planning = class frappePlanning {
 					}
 				}
 
-				if (me.list_view.resource) {
-					event[me.list_view.resource] = selectionInfo.resource.id;
+				if (me.resource) {
+					event[me.resource] = selectionInfo.resource.id;
 				}
 
 				frappe.set_route("Form", me.doctype, event.name);
@@ -493,12 +510,11 @@ frappe.views.Planning = class frappePlanning {
 			end: this.get_system_datetime(end),
 			filters: this.list_view.filter_area.get(),
 			field_map: this.field_map,
-			fields: [this.list_view.resource],
+			fields: [this.resource],
 		};
 	}
 
 	refresh() {
-		Object.assign(this.field_map, { resourceId: this.list_view.resource });
 		this.fullcalendar.refetchResources();
 		this.fullcalendar.refetchEvents();
 	}
@@ -582,9 +598,13 @@ frappe.views.Planning = class frappePlanning {
 		);
 
 		const updated_args = me.get_update_args(firstEvent);
-		if (this.field_map.resourceId) {
-			updated_args.args[this.field_map.resourceId] =
-				info.newResource?.id || info.event.extendedProps[this.field_map.resourceId];
+		if (this.resource) {
+			if (info.newResource?.id) {
+				let resourceValue = info.newResource?.id;
+				updated_args.args[this.resource] = resourceValue;
+			} else {
+				delete updated_args.args[this.resource];
+			}
 		}
 
 		return frappe.call({

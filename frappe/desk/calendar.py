@@ -3,7 +3,7 @@
 
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from dateutil.rrule import rrulestr
 
@@ -37,12 +37,22 @@ def update_event(args, field_map):
 	"""Updates Event (called via calendar) based on passed `field_map`"""
 	args = frappe._dict(json.loads(args))
 	field_map = frappe._dict(json.loads(field_map))
-	w = frappe.get_doc(args.doctype, args.name)
-	w.set(field_map.start, get_datetime(args[field_map.start]))
-	w.set(field_map.end, get_datetime(args.get(field_map.end)))
 
-	if field_map.get("resourceId"):
-		w.set(field_map.resourceId, args[field_map.resourceId])
+	start = get_datetime(args[field_map.start])
+	if isinstance(start, datetime):
+		start = start.replace(tzinfo=None)
+
+	end = get_datetime(args.get(field_map.end))
+	if isinstance(end, datetime):
+		end = end.replace(tzinfo=None)
+
+	w = frappe.get_doc(args.doctype, args.name, for_update=True)
+
+	w.set(field_map.start, start)
+	w.set(field_map.end, end)
+
+	if resourceId := field_map.get("resourceId"):
+		w.set(resourceId, args.get(resourceId))
 
 	w.save()
 

@@ -503,7 +503,7 @@ frappe.views.Planning = class frappePlanning {
 			expandRows: true,
 			refetchResourcesOnNavigate: true,
 			resourceAreaWidth: "20%",
-			slotMinWidth: 100,
+			slotMinWidth: 42,
 		};
 
 		if (this.options) {

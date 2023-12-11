@@ -46,12 +46,42 @@ def update_event(args, field_map):
 	if isinstance(end, datetime):
 		end = end.replace(tzinfo=None)
 
+	resourceId = field_map.get("resourceId")
+	if resourceId == "_assign" and resourceId in args:
+		from frappe.desk.form.assign_to import add, remove
+
+		resourceValue = args.get(resourceId)
+
+		# Remove all the old ToDo
+		todos = frappe.get_all(
+			"ToDo",
+			pluck="allocated_to",
+			filters={
+				"reference_type": args.doctype,
+				"reference_name": args.name,
+				"status": "Open",
+			},
+		)
+		for assign_to in todos:
+			remove(args.doctype, args.name, assign_to=assign_to)
+
+		# Create a ToDo for the selected user
+		if resourceValue:
+			add(
+				{
+					"doctype": args.doctype,
+					"name": args.name,
+					"date": frappe.utils.getdate(start),
+					"assign_to": [resourceValue],
+				}
+			)
+
 	w = frappe.get_doc(args.doctype, args.name, for_update=True)
 
 	w.set(field_map.start, start)
 	w.set(field_map.end, end)
 
-	if resourceId := field_map.get("resourceId"):
+	if resourceId:
 		w.set(resourceId, args.get(resourceId))
 
 	w.save()
@@ -238,6 +268,20 @@ def get_resource_ids(doctype: str, resource: str):
 	base_doctype = doctype
 	rsrc_doctype = doctype
 
+	if resource == "_assign":
+		todo = frappe.qb.DocType("ToDo")
+		user = frappe.qb.DocType("User")
+		query = (
+			frappe.qb.from_(todo)
+			.join(user)
+			.on(user.name == todo.allocated_to)
+			.where(todo.allocated_to.isnotnull())
+			.where(todo.reference_type == base_doctype)
+			.select(todo.allocated_to.as_("id"), user.full_name.as_("title"))
+			.distinct()
+		)
+		return query.run(as_dict=True)
+
 	if field.fieldtype == "Select":
 		return [
 			{"id": option, "title": _(option) or _("No value")} for option in field.options.split("\n")
@@ -260,8 +304,7 @@ def get_resource_ids(doctype: str, resource: str):
 		R = frappe.qb.DocType(rsrc_doctype)
 		query = query.from_(R).select(R[title_field].as_("title")).where(R.name == qb_id).distinct()
 
-	resources = query.run(as_dict=True)
-	return resources
+	return query.run(as_dict=True)
 
 
 @frappe.whitelist()

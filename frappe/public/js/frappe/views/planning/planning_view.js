@@ -419,6 +419,7 @@ frappe.views.Planning = class frappePlanning {
 					.then((r) => {
 						let events = r || [];
 						events = me.prepare_events(events);
+						events = me.postprocess_events(events);
 						callback(events);
 					});
 			},
@@ -457,7 +458,13 @@ frappe.views.Planning = class frappePlanning {
 				}
 
 				if (me.resource) {
-					event[me.resource] = selectionInfo.resource.id;
+					if (me.resource === "_assign") {
+						if (String(selectionInfo.resource.id) != "null") {
+							event[me.resource] = JSON.stringify([selectionInfo.resource.id]);
+						}
+					} else {
+						event[me.resource] = selectionInfo.resource.id;
+					}
 				}
 
 				frappe.set_route("Form", me.doctype, event.name);
@@ -564,6 +571,38 @@ frappe.views.Planning = class frappePlanning {
 		});
 	}
 
+	postprocess_events(events) {
+		const resource = this.list_view.resource;
+		if (resource === "_assign") {
+			const output = [];
+			for (const event of events) {
+				let assigned_users = [];
+				try {
+					const parsed = JSON.parse(event[resource] ?? event.resourceId);
+					if (Array.isArray(parsed)) {
+						assigned_users = parsed;
+					}
+				} catch (e) {
+					console.warn(e);
+				}
+				if (!assigned_users.length) {
+					assigned_users = [null];
+				}
+				for (const assigned_user of assigned_users) {
+					output.push({
+						...event,
+						id: event.id,
+						groupId: event.id,
+						resourceId: assigned_user,
+						[resource]: assigned_user,
+					});
+				}
+			}
+			return output;
+		}
+		return events;
+	}
+
 	prepare_colors(d) {
 		let color;
 
@@ -601,6 +640,9 @@ frappe.views.Planning = class frappePlanning {
 		if (this.resource) {
 			if (info.newResource?.id) {
 				let resourceValue = info.newResource?.id;
+				if (this.resource === "_assign" && String(resourceValue) == "null") {
+					resourceValue = null;
+				}
 				updated_args.args[this.resource] = resourceValue;
 			} else {
 				delete updated_args.args[this.resource];

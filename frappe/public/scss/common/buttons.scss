@@ -15,14 +15,16 @@
 		--btn-outline-width: 1px;
 	}
 
-	&:hover:not(:active),
-	&:focus-visible {
-		--btn-outline-width: #{$outlineWidthHover};
-	}
+	&:not(:disabled, .disabled) {
+		&:hover:not(:active),
+		&:focus-visible {
+			--btn-outline-width: #{$outlineWidthHover};
+		}
 
-	&:focus-visible {
-		text-decoration: underline;
-		text-underline-position: below;
+		&:focus-visible {
+			text-decoration: underline;
+			text-underline-position: below;
+		}
 	}
 }
 
@@ -30,13 +32,14 @@
 	background-color: var(--neutral);
 	color: var(--text-color);
 	border: none;
-	&:not(.btn-md):not(.btn-lg) {
+	&:not(:is(.btn-xs, .btn-sm, .btn-md, .btn-lg)) {
 		padding: 4px 8px;
 	}
 	border-radius: var(--border-radius);
 	box-shadow: var(--btn-shadow);
 	--icon-stroke: currentColor;
 	@include get_textstyle("base", "medium");
+	font-feature-settings: inherit;
 
 	&:active {
 		--btn-shadow: var(--focus-default);
@@ -128,6 +131,13 @@
 	color: var(--white);
 	--icon-stroke: currentColor;
 	@include button-with-outline(var(--danger));
+}
+
+.btn.btn-success {
+	background-color: var(--success);
+	color: var(--white);
+	--icon-stroke: currentColor;
+	@include button-with-outline(var(--success));
 }
 
 .btn-reset {

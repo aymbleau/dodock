@@ -508,8 +508,8 @@
 		}
 	}
 
-	&.form-tabs-sticky-down .nav-item:first-child > .nav-link {
-		border-top-left-radius: var(--border-radius-md);
+	&:not(.form-tabs-sticky-up) .nav-item:first-child > .nav-link {
+		border-top-left-radius: calc(var(--border-radius-md) - 3px);
 	}
 }
 .form-tab-content {

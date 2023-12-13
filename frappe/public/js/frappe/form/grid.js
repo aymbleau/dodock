@@ -61,23 +61,24 @@ export default class Grid {
 
 	make() {
 		let template = `
-		<div class="grid-field">
-			<label class="control-label">${__(this.df.label || "")}</label>
-			<span class="help"></span>
-			<p class="text-muted small grid-description"></p>
-			<div class="grid-custom-buttons"></div>
-			<div class="form-grid-container">
-				<div class="form-grid">
-					<div class="grid-heading-row"></div>
-					<div class="grid-body">
-						<div class="rows"></div>
-						<div class="grid-empty text-center">
-							<img
-								src="/assets/frappe/images/ui-states/grid-empty-state.svg"
-								alt="Grid Empty State"
-								class="grid-empty-illustration"
-							>
-							${__("No Data")}
+			<div class="grid-field">
+				<label class="control-label">${__(this.df.label || "")}</label>
+				<span class="help"></span>
+				<p class="text-muted small grid-description"></p>
+				<div class="grid-custom-buttons"></div>
+				<div class="form-grid-container">
+					<div class="form-grid">
+						<div class="grid-heading-row"></div>
+						<div class="grid-body">
+							<div class="rows"></div>
+							<div class="grid-empty text-center">
+								<img
+									src="/assets/frappe/images/ui-states/grid-empty-state.svg"
+									alt="Grid Empty State"
+									class="grid-empty-illustration"
+								>
+								${__("No Data")}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -113,7 +114,6 @@ export default class Grid {
 					</div>
 				</div>
 			</div>
-		</div>
 		`;
 
 		this.wrapper = $(template).appendTo(this.parent);
@@ -301,6 +301,7 @@ export default class Grid {
 			"hidden",
 			this.wrapper.find(".grid-body .grid-row-check:checked:first").length ? false : true
 		);
+
 		let select_all_checkbox_checked = this.wrapper.find(
 			".grid-heading-row .grid-row-check:checked:first"
 		).length;
@@ -431,6 +432,7 @@ export default class Grid {
 		this.truncate_rows();
 		/** @type {Record<string, GridRow>} */
 		this.grid_rows_by_docname = {};
+
 		this.grid_pagination.update_page_numbers();
 		this.render_result_rows($rows, false);
 		this.grid_pagination.check_page_number();
@@ -1137,7 +1139,6 @@ export default class Grid {
 												me.df.options,
 												fieldname
 											);
-
 											if (df) {
 												d[fieldnames[ci]] = value_formatter_map[
 													df.fieldtype

@@ -1,17 +1,12 @@
-[data-tinted="red"] {
-	--tinted-1: var(--alert-text-danger);
-	--tinted-2: var(--alert-bg-danger);
+$available-tints: "red"; // separated by space
+
+[data-tinted="#{$available-tints}"] {
+	--tinted-fg: var(--alert-text-danger);
+	--tinted-bg: var(--alert-bg-danger);
 }
 
-html body [data-tinted~="red"] {
+html body [data-tinted~="#{$available-tints}"] {
 	// specificity override
-	--tinted-fg: var(--tinted-1);
-	--tinted-bg: var(--tinted-2);
-
-	[data-theme="dark"] & {
-		--tinted-fg: var(--tinted-2);
-		--tinted-bg: var(--tinted-1);
-	}
 
 	--primary: var(--tinted-fg);
 	--primary-color: var(--tinted-fg);
@@ -20,7 +15,7 @@ html body [data-tinted~="red"] {
 	--heading-color: var(--tinted-fg);
 
 	// --modal-bg: var(--tinted-bg);
-	--awesomplete-hover-bg: var(--tinted-bg);
+	// --awesomplete-hover-bg: var(--tinted-bg);
 
 	// Button Colors
 	--control-bg: var(--tinted-bg);
@@ -31,4 +26,8 @@ html body [data-tinted~="red"] {
 	// --border-color: var(--tinted-bg);
 	// --dark-border-color: var(--tinted-fg);
 	// --table-border-color: var(--tinted-bg);
+}
+
+html[data-theme="dark"] body [data-tinted~="#{$available-tints}"] {
+	--btn-primary: var(--tinted-bg);
 }

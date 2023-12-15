@@ -1547,6 +1547,16 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 							value,
 						])
 					);
+				}
+				let boolean_labels = { 1: __("Yes"), 0: __("No") };
+				let applied_filters = Object.fromEntries(
+					Object.entries(filters).map(([key, value]) => [
+						frappe.query_report.get_filter(key).df.label,
+						frappe.query_report.get_filter(key).df.fieldtype == "Check"
+							? boolean_labels[value]
+							: value,
+					])
+				);
 
 					const visible_idx = this.datatable.bodyRenderer.visibleRowIndices;
 					if (visible_idx.length + 1 === this.data.length) {

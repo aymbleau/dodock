@@ -19,7 +19,7 @@ class RolePermissionforPageandReport(Document):
 		from frappe.core.doctype.has_role.has_role import HasRole
 		from frappe.types import DF
 
-		disable_prepared_report: DF.Check
+		enable_prepared_report: DF.Check
 		page: DF.Link | None
 		report: DF.Link | None
 		roles: DF.Table[HasRole]

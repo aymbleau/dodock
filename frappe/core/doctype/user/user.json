@@ -141,6 +141,7 @@
    "oldfieldtype": "Data"
   },
   {
+   "allow_in_quick_entry": 1,
    "bold": 1,
    "fieldname": "last_name",
    "fieldtype": "Data",
@@ -789,7 +790,7 @@
    "link_fieldname": "user"
   }
  ],
- "modified": "2023-09-18 22:19:49.933972",
+ "modified": "2023-12-16 20:53:49.511847",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

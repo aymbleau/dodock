@@ -14,6 +14,8 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--gray-800: #2d3748;
 	--gray-900: #1a202c;
 
+	--gray-850: hsl(219, 24%, 19%);
+
 	// Type Colors
 	--text-neutral: var(--gray-50);
 	--text-dark: var(--gray-900);
@@ -37,10 +39,10 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--subtle-accent: var(--gray-700);
 	--subtle-fg: var(--gray-800);
 	--navbar-bg: var(--gray-900);
-	--fg-hover-color: var(--gray-800);
+	--fg-hover-color: var(--gray-700);
 	--card-bg: var(--gray-900);
 	--disabled-text-color: var(--gray-400);
-	--disabled-control-bg: var(--gray-800);
+	--disabled-control-bg: var(--gray-850, var(--gray-800));
 	--control-bg: var(--gray-800);
 	--control-bg-on-gray: var(--gray-800);
 	--awesomebar-focus-bg: var(--control-bg);
@@ -52,7 +54,7 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	// Button Colors
 	--btn-default-bg: var(--gray-800);
 	--btn-default-hover-bg: var(--gray-700);
-	--btn-primary: var(--gray-300);
+	--btn-primary: var(--blue-800);
 
 	// Border Colors
 	--border-primary: var(--gray-200);

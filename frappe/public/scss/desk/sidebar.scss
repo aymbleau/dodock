@@ -343,13 +343,15 @@ body[data-route^="Module"] .main-menu {
 	}
 
 	.list-link {
-		margin-top: var(--margin-md);
+		margin-top: var(--margin-sm);
 	}
 
 	.list-sidebar-button {
 		display: flex;
 		justify-content: space-between;
 		padding: 4px 8px;
+		// color: var(--text-muted);
+		box-shadow: var(--shadow-inset); // @dokos
 
 		&:hover {
 			text-decoration: none;

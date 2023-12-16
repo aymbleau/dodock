@@ -107,7 +107,7 @@ frappe.router = {
 		dashboard: "Dashboard",
 		image: "Image",
 		inbox: "Inbox",
-		file: frappe.boot.home_folder,
+		file: "File",
 		map: "Map",
 		planning: "Planning",
 	},

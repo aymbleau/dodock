@@ -3,9 +3,9 @@ html {
 }
 
 // transition
-* {
-	transition: background-color 0.5s, background 0.5s;
-}
+// * {
+// 	transition: background-color 0.5s, background 0.5s;
+// }
 
 a,
 .badge {
@@ -525,8 +525,14 @@ kbd {
 	@include get_textstyle("base", "regular");
 
 	.standard-sidebar-section .standard-sidebar-label {
-		margin-bottom: var(--margin-md);
-		margin-top: var(--margin-sm);
+		padding-bottom: var(--margin-sm);
+		padding-top: var(--margin-sm);
+		text-align: start;
+		width: 100%;
+
+		&:focus-visible {
+			text-decoration: underline;
+		}
 	}
 
 	.standard-sidebar-item {
@@ -534,7 +540,8 @@ kbd {
 		@include get_textstyle("base", "regular");
 		padding: 8px 12px;
 		margin-bottom: 2px;
-		border-radius: var(--border-radius-md);
+		border-radius: var(--border-radius);
+		overflow: hidden;
 		cursor: pointer;
 
 		.sidebar-item-label {
@@ -545,7 +552,7 @@ kbd {
 			text-overflow: ellipsis;
 		}
 
-		&:focus {
+		&:focus-within {
 			background-color: var(--sidebar-select-color);
 			outline: 0;
 			text-decoration: none;
@@ -560,9 +567,13 @@ kbd {
 			background-color: var(--sidebar-select-color);
 		}
 
-		a {
+		> a {
 			color: var(--text-color);
 			text-decoration: none;
+
+			&:focus-visible {
+				text-decoration: underline;
+			}
 		}
 
 		svg,

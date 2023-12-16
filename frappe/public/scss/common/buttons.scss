@@ -5,20 +5,26 @@
 }
 
 @mixin button-with-outline($outlineColor, $outlineWidthInitial: 0px, $outlineWidthHover: 2px) {
-	& {
-		--btn-outline-color: #{$outlineColor};
-		--btn-outline-width: #{$outlineWidthInitial};
-		overflow: visible;
-		box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
-		transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+	--btn-outline-color: #{$outlineColor};
+	--btn-outline-width: #{$outlineWidthInitial};
+	overflow: visible;
+	box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
+	transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+	.btn-group & {
+		--btn-outline-width: 1px;
 	}
-	&:hover:not(:active),
-	&:focus-visible {
-		--btn-outline-width: #{$outlineWidthHover};
-	}
-	&:focus-visible {
-		text-decoration: underline;
-		text-underline-position: below;
+
+	&:not(:disabled, .disabled) {
+		&:hover:not(:active),
+		&:focus-visible {
+			--btn-outline-width: #{$outlineWidthHover};
+		}
+
+		&:focus-visible {
+			text-decoration: underline;
+			text-underline-position: below;
+		}
 	}
 }
 
@@ -26,13 +32,14 @@
 	background-color: var(--neutral);
 	color: var(--text-color);
 	border: none;
-	&:not(.btn-md):not(.btn-lg) {
+	&:not(:is(.btn-xs, .btn-sm, .btn-md, .btn-lg)) {
 		padding: 4px 8px;
 	}
 	border-radius: var(--border-radius);
 	box-shadow: var(--btn-shadow);
 	--icon-stroke: currentColor;
 	@include get_textstyle("base", "medium");
+	font-feature-settings: inherit;
 
 	&:active {
 		--btn-shadow: var(--focus-default);
@@ -126,12 +133,20 @@
 	@include button-with-outline(var(--danger));
 }
 
+.btn.btn-success {
+	background-color: var(--success);
+	color: var(--white);
+	--icon-stroke: currentColor;
+	@include button-with-outline(var(--success));
+}
+
 .btn-reset {
 	padding: 0;
 	margin: 0;
 	border: 0;
 	font-size: inherit;
 	background-color: inherit;
+	text-align: inherit;
 }
 
 @mixin button-text-variant($fg, $bg) {

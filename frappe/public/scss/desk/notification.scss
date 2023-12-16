@@ -347,3 +347,8 @@
 	--icon-stroke: var(--red-400);
 	--icon-fill: var(--red-200);
 }
+
+[data-theme="dark"] .notifications-icon .notifications-unseen {
+	--icon-stroke: white;
+	--icon-fill: var(--red-900);
+}

@@ -509,7 +509,7 @@ frappe.ui.form.Toolbar = class Toolbar {
 			this.page.add_menu_item(
 				__("View Audit Trail"),
 				function () {
-					me.frm.show_audit_trail();
+					frappe.set_route("audit-trail");
 				},
 				true
 			);
@@ -579,12 +579,7 @@ frappe.ui.form.Toolbar = class Toolbar {
 		);
 		first_visible_tab && first_visible_tab.set_active();
 		setTimeout(() => {
-			this.frm.show_tour(() => {
-				frappe.show_alert({
-					message: __("You're all set !"),
-					indicator: "green",
-				});
-			});
+			this.frm.tour.init({}).then(() => this.frm.tour.start());
 		}, 500);
 	}
 

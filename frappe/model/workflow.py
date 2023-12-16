@@ -238,7 +238,7 @@ def bulk_workflow_approval(docnames, doctype, action):
 	if len(docnames) < 20:
 		_bulk_workflow_action(docnames, doctype, action)
 	elif len(docnames) <= 500:
-		frappe.msgprint(_("Bulk {0} is enqueued in background.").format(action), alert=True)
+		frappe.msgprint(_("Bulk {0} is enqueued in background.").format(_(action)), alert=True)
 		frappe.enqueue(
 			_bulk_workflow_action,
 			docnames=docnames,

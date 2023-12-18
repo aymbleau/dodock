@@ -19,6 +19,7 @@ ga('send', 'pageview');
 {% if enable_view_tracking %}
 	if (navigator.doNotTrack != 1 && !window.is_404) {
 		frappe.ready(() => {
+			let browser = frappe.utils.get_browser();
 			let query_params = frappe.utils.get_query_params();
 
 			// Get visitor ID based on browser uniqueness

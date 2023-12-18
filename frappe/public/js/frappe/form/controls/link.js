@@ -92,7 +92,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 
 	async setup_icon(_doctype = null) {
 		// do not setup icon for child table or read-only
-		if (this.in_grid() || this.disp_status !== "Write") {
+		if (this.in_grid() || this.disp_status !== "Write" || this.no_icon) {
 			return this.clear_icon(); // clear icon
 		}
 

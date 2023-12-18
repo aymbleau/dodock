@@ -1524,28 +1524,12 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				csv_quoting,
 			}) => {
 				this.make_access_log("Export", file_format);
-				if (file_format === "CSV") {
-					const column_row = this.columns.reduce((acc, col) => {
-						if (!col.hidden) {
-							acc.push(__(col.label));
-						}
-						return acc;
-					}, []);
-					const data = this.get_data_for_csv(include_indentation);
-					const out = [column_row].concat(data);
 
-					let filters = this.get_filter_values(true);
-					if (frappe.urllib.get_dict("prepared_report_name")) {
-						filters = Object.assign(
-							frappe.urllib.get_dict("prepared_report_name"),
-							filters
-						);
-					}
-					let applied_filters = Object.fromEntries(
-						Object.entries(filters).map(([key, value]) => [
-							frappe.query_report.get_filter(key).df.label,
-							value,
-						])
+				let filters = this.get_filter_values(true);
+				if (frappe.urllib.get_dict("prepared_report_name")) {
+					filters = Object.assign(
+						frappe.urllib.get_dict("prepared_report_name"),
+						filters
 					);
 				}
 				let boolean_labels = { 1: __("Yes"), 0: __("No") };
@@ -1577,49 +1561,13 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 					include_filters,
 				};
 
-					const args = {
-						cmd: "frappe.desk.query_report.export_query",
-						report_name: this.report_name,
-						custom_columns: this.custom_columns.length ? this.custom_columns : [],
-						file_format_type: file_format,
-						filters: filters,
-						applied_filters: applied_filters,
-						visible_idx,
-						csv_delimiter,
-						csv_quoting,
-						include_indentation,
-						include_filters,
-					};
+				open_url_post(frappe.request.url, args);
 
-					const args = {
-						cmd: "frappe.desk.query_report.export_query",
-						report_name: this.report_name,
-						custom_columns: this.custom_columns.length ? this.custom_columns : [],
-						file_format_type: file_format,
-						filters: filters,
-						visible_idx,
-						csv_delimiter,
-						csv_quoting,
-						include_indentation,
-						include_filters,
-					};
-
-					const args = {
-						cmd: "frappe.desk.query_report.export_query",
-						report_name: this.report_name,
-						custom_columns: this.custom_columns.length ? this.custom_columns : [],
-						file_format_type: file_format,
-						filters: filters,
-						visible_idx,
-						include_indentation,
-					};
-
-					open_url_post(frappe.request.url, args);
-				}
-			},
-			__("Export Report: {0}", [__(this.report_name)]),
-			__("Download")
+				this.export_dialog.hide();
+			}
 		);
+
+		this.export_dialog.show();
 	}
 
 	get_data_for_csv(include_indentation) {

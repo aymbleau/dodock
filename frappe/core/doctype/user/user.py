@@ -1093,9 +1093,8 @@ def reset_password(user: str) -> str:
 			msg=_("Password reset instructions have been sent to your email"),
 			title=_("Password Email Sent"),
 		)
-
 	except frappe.DoesNotExistError:
-		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["http_status_code"] = 404
 		frappe.clear_messages()
 		return "not found"
 

@@ -405,6 +405,7 @@ frappe.views.Planning = class frappePlanning {
 					.xcall(me.get_resources_method || "frappe.desk.calendar.get_resource_ids", {
 						doctype: me.doctype,
 						resource: me.resource,
+						filters: me.list_view.filter_area.get()
 					})
 					.then((r) => {
 						r.push({ id: null, title: __("None") });

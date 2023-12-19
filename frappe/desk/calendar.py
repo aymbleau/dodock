@@ -250,9 +250,14 @@ def get_week_number(dt):
 
 
 @frappe.whitelist()
-def get_resource_ids(doctype: str, resource: str):
+def get_resource_ids(doctype: str, resource: str, filters: str = None):
 	if not doctype or not resource:
 		return []
+
+	if filters:
+		filters = frappe.parse_json(filters)
+	else:
+		filters = []
 
 	# Parse the given resource string to find the field and optional child_field.
 	# e.g. "name", "employee", "assigned_to.employee"
@@ -280,6 +285,11 @@ def get_resource_ids(doctype: str, resource: str):
 			.select(todo.allocated_to.as_("id"), user.full_name.as_("title"))
 			.distinct()
 		)
+
+		for filter in filters:
+			if filter[0] == doctype and filter[1] == "_assign":
+				query = query.where(todo.allocated_to.like(filter[3]))
+
 		return query.run(as_dict=True)
 
 	if field.fieldtype == "Select":
@@ -297,7 +307,8 @@ def get_resource_ids(doctype: str, resource: str):
 
 	B = frappe.qb.DocType(base_doctype)
 	qb_id = B[child_field].as_("id")
-	query = frappe.qb.from_(B).select(qb_id).distinct()
+	query = frappe.qb.get_query(B, filters=filters)
+	query = query.select(qb_id).distinct()
 
 	if rsrc_doctype:
 		title_field = frappe.get_meta(rsrc_doctype).get_title_field()

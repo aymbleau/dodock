@@ -356,7 +356,7 @@ export default class TabulatorDataTable {
 				if (!column.format) {
 					return cellValue;
 				}
-				return column.format(cellValue, cellRowData, column, cellRowData);
+				return column.format(cellValue, cellRowData, column, cellRowData, null, cellRowData);
 			},
 		};
 

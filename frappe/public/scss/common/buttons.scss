@@ -115,6 +115,9 @@
 		background: var(--btn-default-hover-bg);
 		color: var(--text-color);
 	}
+	.btn-group &.active {
+		box-shadow: 0 0 0 2px var(--btn-primary);
+	}
 }
 
 .btn.btn-primary {

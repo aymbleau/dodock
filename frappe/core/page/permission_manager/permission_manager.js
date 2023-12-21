@@ -503,6 +503,7 @@ frappe.PermissionEngine = class PermissionEngine {
 				this.reset_std_permissions(data);
 			});
 		});
+		this.page.btn_secondary.addClass("btn-danger").removeClass("btn-default");
 	}
 
 	get_perm(role) {

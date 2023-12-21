@@ -84,8 +84,6 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 	on_attach_doc_image() {
 		this.set_upload_options();
 		this.upload_options.restrictions.allowed_file_types = ["image/*"];
-		// @dokos: Allow any aspect ratio
-		this.upload_options.restrictions.crop_image_aspect_ratio = NaN;
 		this.file_uploader = new frappe.ui.FileUploader(this.upload_options);
 	}
 

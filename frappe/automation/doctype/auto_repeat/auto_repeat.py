@@ -263,6 +263,8 @@ class AutoRepeat(Document):
 			new_doc.set("from_date", from_date)
 			new_doc.set("to_date", to_date)
 
+	# @dokos
+
 	def send_notification(self, new_doc):
 		"""Notify concerned people about recurring document generation"""
 		subject = self.subject or ""

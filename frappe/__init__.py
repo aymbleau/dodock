@@ -2131,24 +2131,9 @@ def get_print(
 		pdf_options["password"] = password
 
 	html = get_response_content("printview")
-
-	# @dokos: Track each time a document is printed
-	doc = get_doc(doctype, name)
-	if get_meta(doctype).track_print == 1 and doc._printed is None:
-		doc.db_set("_printed", now(), update_modified=False, commit=True)
-
-	if as_pdf:
-		return get_pdf(
-			html,
-			output=output,
-			options=pdf_options,
-			cover=dict(
-				front=[db.get_value("Print Format", print_format, "cover_page")],
-				back=[db.get_value("Print Format", print_format, "cover_page_back")],
-			),
-		)
-	else:
-		return html
+	return (
+		get_pdf(html, options=pdf_options, output=output, letterhead=letterhead) if as_pdf else html
+	)
 
 
 def attach_print(
@@ -2187,7 +2172,7 @@ def attach_print(
 			ext = ".pdf"
 			kwargs["as_pdf"] = True
 			content = (
-				get_pdf(html, options={"password": password} if password else None)
+				get_pdf(html, options={"password": password} if password else None, letterhead=letterhead)
 				if html
 				else get_print(doctype, name, **kwargs)
 			)

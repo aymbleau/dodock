@@ -139,6 +139,11 @@ $disabled-input-height: 22px;
 	--input-height: #{$input-height};
 	--input-disabled-bg: var(--gray-200);
 
+	// date-picker
+	--date-active-text: var(--neutral);
+	--date-active-bg: var(--primary);
+	--date-range-bg: var(--light);
+
 	// Checkbox
 	--checkbox-right-margin: var(--margin-xs);
 	--checkbox-right-padding: 12px;
@@ -166,7 +171,7 @@ $disabled-input-height: 22px;
 	// List
 	--list-body-bg: var(--card-bg);
 	--list-header-fg: inherit;
-	--list-header-bg: var(--light);
+	--list-header-bg: var(--gray-50);
 	--list-header-shadow-color: var(--dark);
 	--list-header-contrast: white;
 }

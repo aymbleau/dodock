@@ -1018,9 +1018,7 @@ def global_date_format(date: DateTimeLikeObject, format="long", lang=None) -> st
 		lang = frappe.local.lang
 
 	date = getdate(date)
-	return babel.dates.format_date(
-		date, locale=(frappe.local.lang or "en").replace("-", "_"), format=format
-	)
+	return babel.dates.format_date(date, locale=(lang or "en").replace("-", "_"), format=format)
 
 
 def has_common(l1: typing.Hashable, l2: typing.Hashable) -> bool:

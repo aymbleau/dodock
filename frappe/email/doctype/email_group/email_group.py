@@ -19,6 +19,7 @@ class EmailGroup(Document):
 		from frappe.types import DF
 
 		add_query_parameters: DF.Check
+		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
@@ -46,9 +47,8 @@ class EmailGroup(Document):
 
 		added = self.import_data()
 
-		frappe.msgprint(_("{0} subscribers added").format(added))
-
-		return self.update_total_subscribers()
+		self.update_total_subscribers()
+		return added
 
 	def import_data(self):
 		meta = frappe.get_meta(self.import_doctype)
@@ -58,12 +58,12 @@ class EmailGroup(Document):
 			if d.fieldtype in ("Data", "Small Text", "Text", "Code", "Read Only") and d.options == "Email"
 		][0]
 		unsubscribed_field = "unsubscribed" if meta.get_field("unsubscribed") else None
+		emails = set()
 		added = 0
-
-		for user in frappe.get_all(doctype, [email_field, unsubscribed_field or "name"]):
-			with contextlib.suppress(frappe.UniqueValidationError, frappe.InvalidEmailAddressError):
-				email = parse_addr(user.get(email_field))[1] if user.get(email_field) else None
-				if email:
+		for user in frappe.get_all(self.import_doctype, [email_field, unsubscribed_field or "name"]):
+			try:
+				if email := parse_addr(user.get(email_field))[1] if user.get(email_field) else None:
+					emails.add(email)
 					frappe.get_doc(
 						{
 							"doctype": "Email Group Member",
@@ -71,12 +71,14 @@ class EmailGroup(Document):
 							"email": email,
 							"unsubscribed": user.get(unsubscribed_field) if unsubscribed_field else 0,
 						}
-					).insert(ignore_permissions=True)
+					).insert(ignore_permissions=True, ignore_if_duplicate=True)
 					added += 1
+			except (frappe.UniqueValidationError, frappe.InvalidEmailAddressError):
+				frappe.clear_last_message()
 
-		if self.flags.from_auto_import:
+		if emails:
 			for user in frappe.get_all(
-				"Email Group Member", filters={"email_group": self.name, "email": ("not in", emails)}
+				"Email Group Member", filters={"email_group": self.name, "email": ("not in", list(emails))}
 			):
 				frappe.delete_doc("Email Group Member", user.name)
 
@@ -178,3 +180,11 @@ def add_query_params(url: str, params: dict) -> str:
 		parsed[4] = query_string
 
 	return urlunparse(parsed)
+
+
+def auto_update_email_groups():
+	email_groups = frappe.get_all("Email Group", filters={"auto_update": 1}, pluck="name")
+	for email_group in email_groups:
+		doc = frappe.get_doc("Email Group", email_group)
+		doc.import_data()
+		doc.update_total_subscribers()

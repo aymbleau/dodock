@@ -15,7 +15,11 @@
   "confirmation_email_template",
   "welcome_email_template",
   "welcome_url",
-  "add_query_parameters"
+  "add_query_parameters",
+  "section_break_5",
+  "import_doctype",
+  "import_filters",
+  "auto_update"
  ],
  "fields": [
   {
@@ -68,6 +72,30 @@
    "fieldname": "add_query_parameters",
    "fieldtype": "Check",
    "label": "Add Query Parameters"
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "import_doctype",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Import DocType",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "import_filters",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Import Filters"
+  },
+  {
+   "default": "0",
+   "fieldname": "auto_update",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Auto Update"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -78,7 +106,7 @@
    "link_fieldname": "email_group"
   }
  ],
- "modified": "2023-11-24 18:35:17.268492",
+ "modified": "2023-12-22 09:05:07.735238",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",

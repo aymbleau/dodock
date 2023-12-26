@@ -157,7 +157,21 @@ frappe.ui.form.on("Notification", {
 		frm.get_field("is_standard").toggle(frappe.boot.developer_mode);
 		frm.trigger("event");
 
-		frm.add_custom_button(__("Test this notification"), function () {
+		frm.page.clear_actions_menu();
+
+		if (frm.doc.is_standard) {
+			if (frappe.boot.developer_mode) {
+				frm.disable_form();
+			}
+			let label = frm.doc.enabled ? __("Disable") : __("Enable");
+			frm.page.add_action_item(label, async () => {
+				await frm.call("set_enabled", { value: !frm.doc.enabled });
+				frappe.utils.play_sound("click");
+				frm.reload_doc();
+			});
+		}
+
+		frm.page.add_action_item(__("Test this notification"), function () {
 			const dialog = new frappe.ui.Dialog({
 				title: __("Send a test notification"),
 				fields: [
@@ -209,7 +223,7 @@ frappe.ui.form.on("Notification", {
 	},
 	event: function (frm) {
 		if (in_list(["Days Before", "Days After"], frm.doc.event)) {
-			frm.add_custom_button(__("Get Alerts for Today"), function () {
+			frm.page.add_action_item(__("Get Alerts for Today"), function () {
 				frappe.call({
 					method: "frappe.email.doctype.notification.notification.get_documents_for_today",
 					args: {

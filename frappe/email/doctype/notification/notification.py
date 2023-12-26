@@ -75,17 +75,14 @@ class Notification(Document):
 
 	def onload(self):
 		"""load message"""
-		if self.is_standard and self.enabled and not frappe.conf.developer_mode:
-			self.load_standard_message_content()
+		if self.is_standard:
+			self.load_standard_properties({})
 
 	def autoname(self):
 		if not self.name:
 			self.name = self.subject
 
 	def validate(self):
-		if self.channel in ("Email", "External Collaboration Tool", "System Notification"):
-			validate_template(self.subject)
-
 		self.validate_message_content()
 
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
@@ -100,6 +97,9 @@ class Notification(Document):
 		frappe.cache.hdel("notifications", self.document_type)
 
 	def validate_message_content(self):
+		if self.channel in ("Email", "External Collaboration Tool", "System Notification"):
+			validate_template(self.subject)
+
 		if not self.message_type:
 			self.message_type = "HTML"
 
@@ -320,30 +320,6 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def make_communication_entry(self, **kwargs):
-		"""Make communication entry"""
-		try:
-			comm = frappe.get_doc(
-				{
-					"doctype": "Communication",
-					"communication_medium": "Email",
-					"sender": kwargs.get("sender"),
-					"recipients": kwargs.get("recipients"),
-					"subject": kwargs.get("subject"),
-					"content": kwargs.get("message"),
-					"sent_or_received": "Sent",
-					"reference_doctype": kwargs.get("doc", {}).get("doctype"),
-					"reference_name": kwargs.get("doc", {}).get("name")
-					if kwargs.get("doc", {}).get("doctype")
-					else None,
-				}
-			).insert(ignore_permissions=True)
-
-			return comm.name
-		except Exception:
-			frappe.log_error(frappe.get_traceback(), _("Notification communication creation error"))
-			return
-
 	def send_an_external_collaboration_tool_msg(self, doc, context):
 		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
 			message=self.render(context),
@@ -510,10 +486,8 @@ def trigger_notifications(doc, method=None):
 
 	if method == "daily":
 		doc_list = frappe.get_all(
-			"Notification",
-			filters={"event": ("in", ("Days Before", "Days After")), "enabled": 1},
+			"Notification", filters={"event": ("in", ("Days Before", "Days After")), "enabled": 1}
 		)
-
 		for d in doc_list:
 			alert = frappe.get_doc("Notification", d.name)
 
@@ -537,6 +511,7 @@ def evaluate_alert(doc: Document, alert, event):
 				return
 
 		context = get_context(doc)
+
 		if alert.condition:
 			if not safe_block_eval(alert.condition, None, context):
 				return

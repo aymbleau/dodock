@@ -130,16 +130,15 @@ def get_context(context):
 					)
 
 	def validate_standard(self):
-		if (
-			self.is_standard or (getattr(self, "_doc_before_save") and self._doc_before_save.is_standard)
-		) and not frappe.conf.developer_mode:
-			if getattr(self, "_doc_before_save") and self._doc_before_save.enabled != self.enabled:
-				self.db_set("enabled", self.enabled)
-				self.reload()
-			else:
-				frappe.throw(
-					_("Cannot edit Standard Notification. To edit, please disable this and duplicate it")
-				)
+		if self.is_standard and not frappe.conf.developer_mode:
+			frappe.throw(
+				_("Cannot edit Standard Notification. To edit, please disable this and duplicate it")
+			)
+
+	@frappe.whitelist()
+	def set_enabled(self, value: bool):
+		frappe.only_for("System Manager")
+		self.db_set("enabled", value, update_modified=False)
 
 	def validate_condition(self):
 		temp_doc = frappe.new_doc(self.document_type)

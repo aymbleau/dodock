@@ -642,6 +642,8 @@ def get_or_generate_backup_encryption_key():
 	key = Fernet.generate_key().decode()
 	update_site_config(BACKUP_ENCRYPTION_CONFIG_KEY, key)
 
+	return key
+
 
 @contextlib.contextmanager
 def decrypt_backup(file_path: str, passphrase: str):

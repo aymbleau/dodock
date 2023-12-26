@@ -56,7 +56,7 @@ def _new_site(
 ):
 	"""Install a new Frappe site"""
 
-	from frappe.utils import scheduler
+	from frappe.utils import get_site_path, scheduler, touch_file
 
 	if not force and os.path.exists(site):
 		print(f"Site {site} already exists")
@@ -886,3 +886,28 @@ def get_db_dump_header(file_path: str, file_bytes: int = 256) -> str:
 
 	with open(file_path, "rb") as f:
 		return f.read(file_bytes).decode()
+
+
+def monkey_patch_before_install_version_check(name):
+	# @dokos
+	"""
+	Some Frappeverse applications check the version of the framework.
+	Since Dodock version is lower than Frappe version, we skip this verification
+	"""
+	if name in ["print_designer", "gameplan"]:
+		module = frappe.get_module(name + ".install")
+		module.check_frappe_version = make_check_frappe_version(name)
+
+
+def make_check_frappe_version(name):
+	# @dokos
+	def _check_frappe_version():
+		from semantic_version import Version
+
+		from frappe import __version__
+
+		frappe_version = Version(__version__)
+		if (frappe_version.major or 0) < 4:
+			raise SystemExit(f"{frappe.unscrub(name)} requires Dodock version 4 or above")
+
+	return _check_frappe_version

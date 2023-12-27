@@ -553,8 +553,7 @@ body {
 
 	&.shortcut-widget-box {
 		cursor: pointer;
-		padding: 2px 7px;
-
+		align-items: flex-start;
 		&:hover {
 			--icon-stroke: var(--primary);
 			.widget-title {

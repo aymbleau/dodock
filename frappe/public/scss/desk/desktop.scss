@@ -554,6 +554,8 @@ body {
 	&.shortcut-widget-box {
 		cursor: pointer;
 		align-items: flex-start;
+		padding: 2px 7px;
+
 		&:hover {
 			--icon-stroke: var(--primary);
 			.widget-title {

@@ -2591,9 +2591,11 @@
  },
  "Sudan": {
   "code": "sd",
+  "currency": "SDG",
   "currency_fraction": "Piastre",
   "currency_fraction_units": 100,
-  "currency_symbol": "£",
+  "currency_name": "Sudanese Pound",
+  "currency_symbol": "ج.س.",
   "number_format": "#,###.##",
   "timezones": [
    "Africa/Khartoum"

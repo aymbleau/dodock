@@ -119,8 +119,8 @@ frappe.search.utils = {
 	get_search_in_list: function (keywords) {
 		var me = this;
 		var out = [];
-		if (keywords.split(" ").includes("in") && keywords.slice(-2) !== "in") {
-			var parts = keywords.split(" in ");
+		if (keywords.split(" ").includes(__("in")) && keywords.slice(-2) !== __("in")) {
+			var parts = keywords.split(` ${__("in")} `);
 			frappe.boot.user.can_read.forEach(function (item) {
 				if (frappe.boot.user.can_search.includes(item)) {
 					const search_result = me.fuzzy_search(parts[1], item, true);
@@ -215,25 +215,43 @@ frappe.search.utils = {
 
 		frappe.boot.user.can_read.forEach(function (item) {
 			const search_result = me.fuzzy_search(keywords, item, true);
-			({ score, marked_string } = search_result);
-			if (score) {
-				target = item;
-				if (frappe.boot.single_types.includes(item)) {
-					out.push(option("", ["Form", item, item], 0.05));
+			if (search_result.score) {
+				if (in_list(frappe.boot.single_types, item)) {
+					out.push(
+						me.make_option({
+							search_result,
+							item,
+							type: "",
+							route: ["Form", item, item],
+							order: 0.05,
+						})
+					);
 				} else if (frappe.boot.user.can_search.includes(item)) {
-					// include 'making new' option
-					if (frappe.boot.user.can_create.includes(item)) {
-						var match = item;
-						out.push({
-							type: "New",
-							label: __("New {0}", [search_result.marked_string || __(item)]),
-							value: __("New {0}", [__(item)]),
-							index: score + 0.015,
-							match: item,
-							onclick: function () {
-								frappe.new_doc(match, true);
-							},
-						});
+					const expanded_results = !!frappe.boot.user.expanded_desk_search;
+
+					const default_view = frappe.boot.default_doctype_views?.[item] ?? "List";
+					if (default_view !== "List") {
+						out.push(
+							me.make_option({
+								search_result,
+								item,
+								type: default_view,
+								route: ["List", item, default_view],
+								order: 0.05,
+								add_type: true,
+							})
+						);
+					} else {
+						out.push(
+							me.make_option({
+								search_result,
+								item,
+								type: "List",
+								route: ["List", item],
+								order: 0.05,
+								add_type: expanded_results,
+							})
+						);
 					}
 
 					if (expanded_results) {

@@ -216,7 +216,7 @@ frappe.search.utils = {
 		frappe.boot.user.can_read.forEach(function (item) {
 			const search_result = me.fuzzy_search(keywords, item, true);
 			if (search_result.score) {
-				if (in_list(frappe.boot.single_types, item)) {
+				if (frappe.boot.single_types.includes(item)) {
 					out.push(
 						me.make_option({
 							search_result,
@@ -256,7 +256,7 @@ frappe.search.utils = {
 
 					if (expanded_results) {
 						// include 'making new' option
-						if (in_list(frappe.boot.user.can_create, item)) {
+						if (frappe.boot.user.can_create.includes(item)) {
 							out.push({
 								type: "New",
 								label: __("New {0}", [search_result.marked_string || __(item)]),

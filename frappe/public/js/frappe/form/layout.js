@@ -643,7 +643,7 @@ frappe.ui.form.Layout = class Layout {
 				} else if (field.df.fieldtype === "Button") {
 					this.set_focus(field);
 					return true;
-				} else if (!in_list(frappe.model.no_value_type, field.df.fieldtype)) {
+				} else if (!frappe.model.no_value_type.includes(field.df.fieldtype)) {
 					this.set_focus(field);
 					return true;
 				}

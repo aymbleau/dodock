@@ -119,7 +119,7 @@ frappe.search.utils = {
 	get_search_in_list: function (keywords) {
 		var me = this;
 		var out = [];
-		if (in_list(keywords.split(" "), __("in")) && keywords.slice(-2) !== __("in")) {
+		if (keywords.split(" ").includes(__("in")) && keywords.slice(-2) !== __("in")) {
 			var parts = keywords.split(` ${__("in")} `);
 			frappe.boot.user.can_read.forEach(function (item) {
 				if (frappe.boot.user.can_search.includes(item)) {
@@ -216,7 +216,7 @@ frappe.search.utils = {
 		frappe.boot.user.can_read.forEach(function (item) {
 			const search_result = me.fuzzy_search(keywords, item, true);
 			if (search_result.score) {
-				if (in_list(frappe.boot.single_types, item)) {
+				if (frappe.boot.single_types.includes(item)) {
 					out.push(
 						me.make_option({
 							search_result,
@@ -256,7 +256,7 @@ frappe.search.utils = {
 
 					if (expanded_results) {
 						// include 'making new' option
-						if (in_list(frappe.boot.user.can_create, item)) {
+						if (frappe.boot.user.can_create.includes(item)) {
 							out.push({
 								type: "New",
 								label: __("New {0}", [search_result.marked_string || __(item)]),

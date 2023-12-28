@@ -96,7 +96,7 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 &lt;/ul&gt;
 </pre>
 			`;
-		} else if (["Slack", "System Notification", "SMS"].includes(frm.doc.channel)) {
+		} else if (["External Collaboration Tool", "System Notification", "SMS"].includes(frm.doc.channel)) {
 			template = `<h5>Message Example</h5>
 <pre>*Order Overdue*
 Transaction {{ doc.name }} has exceeded Due Date. Please take necessary action.
@@ -221,7 +221,7 @@ frappe.ui.form.on("Notification", {
 	},
 	event: function (frm) {
 		if (["Days Before", "Days After"].includes(frm.doc.event)) {
-			frm.add_custom_button(__("Get Alerts for Today"), function () {
+			frm.page.add_action_item(__("Get Alerts for Today"), function () {
 				frappe.call({
 					method: "frappe.email.doctype.notification.notification.get_documents_for_today",
 					args: {

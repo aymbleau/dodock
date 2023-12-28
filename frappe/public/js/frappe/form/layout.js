@@ -640,6 +640,9 @@ frappe.ui.form.Layout = class Layout {
 					// show grid row (if exists)
 					field.grid.grid_rows[0].show_form();
 					return true;
+				} else if (field.df.fieldtype === "Button") {
+					this.set_focus(field);
+					return true;
 				} else if (!frappe.model.no_value_type.includes(field.df.fieldtype)) {
 					this.set_focus(field);
 					return true;

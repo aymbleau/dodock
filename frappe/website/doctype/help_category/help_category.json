@@ -10,7 +10,8 @@
   "published",
   "login_required",
   "help_articles",
-  "route"
+  "route",
+  "cover_image"
  ],
  "fields": [
   {
@@ -22,7 +23,7 @@
   },
   {
    "fieldname": "category_description",
-   "fieldtype": "Text",
+   "fieldtype": "Text Editor",
    "in_list_view": 1,
    "label": "Category Description"
   },
@@ -50,11 +51,25 @@
    "fieldname": "login_required",
    "fieldtype": "Check",
    "label": "Login required"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "hidden": 1,
+   "label": "Cover Image"
   }
  ],
  "icon": "uil uil-folder-question",
- "links": [],
- "modified": "2023-02-20 16:33:50.446725",
+ "image_field": "cover_image",
+ "links": [
+  {
+   "group": "Help Articles",
+   "link_doctype": "Help Article",
+   "link_fieldname": "category"
+  }
+ ],
+ "make_attachments_public": 1,
+ "modified": "2023-12-29 14:00:52.335904",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Help Category",
@@ -75,5 +90,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

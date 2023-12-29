@@ -340,7 +340,7 @@
    "doc_view": "List",
    "label": "Go to website",
    "type": "URL",
-   "url": "/me"
+   "url": "/index"
   },
   {
    "color": "Green",

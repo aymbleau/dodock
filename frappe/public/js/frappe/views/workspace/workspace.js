@@ -1179,8 +1179,8 @@ frappe.views.Workspace = class Workspace {
 				},
 				callback: function (res) {
 					if (res.message) {
-						let message = `Sidebar Updated Successfully`;
-						frappe.show_alert({ message: __(message), indicator: "green" });
+						let message = __("Sidebar Updated Successfully");
+						frappe.show_alert({ message: message, indicator: "green" });
 					}
 				},
 			});

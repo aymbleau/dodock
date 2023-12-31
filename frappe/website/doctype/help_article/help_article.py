@@ -8,7 +8,7 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, is_markdown, markdown
 from frappe.website.utils import get_comment_list
 from frappe.website.website_generator import WebsiteGenerator
-
+from frappe.www.list import get_list
 
 class HelpArticle(WebsiteGenerator):
 	# begin: auto-generated types
@@ -70,7 +70,7 @@ class HelpArticle(WebsiteGenerator):
 		context.parents = self.get_parents(context)
 
 	def get_parents(self, context):
-		return [{"title": context.category.category_name, "route": context.category.route}]
+		return [{"route": "/kb", "title": _("Knowledge Base")}, {"title": context.category.category_name, "route": context.category.route}]
 
 
 def get_list_context(context=None):
@@ -98,22 +98,25 @@ def get_list_context(context=None):
 		title=category.get("name") if category else _("Knowledge Base"),
 		get_level_class=get_level_class,
 		show_sidebar=True,
-		sidebar_items=get_sidebar_items(),
+		sidebar_items=get_sidebar_items() if category else [],
 		hide_filters=True,
 		filters=filters,
 		category=frappe.local.form_dict.category,
-		no_breadcrumbs=True,
+		parents=[{"route": "/kb", "title": _("Knowledge Base")}] if category else [],
+		no_breadcrumbs=False,
 		introduction=introduction,
+		list_template="templates/includes/list/list.html" if category else None,
+		get_list=get_list if category else get_category_list,
+		row_template="website/doctype/help_article/templates/help_article_row.html" if category else "website/doctype/help_article/templates/help_article_category_row.html"
 	)
 
-	if frappe.local.form_dict.txt:
-		list_context.blog_subtitle = _('Filtered by "{0}"').format(frappe.local.form_dict.txt)
-	#
-	# list_context.update(frappe.get_doc("Blog Settings", "Blog Settings").as_dict())
 	return list_context
 
 
 def get_level_class(level):
+	if not level:
+		return ""
+
 	return {"Beginner": "green", "Intermediate": "orange", "Expert": "red"}[level]
 
 
@@ -142,6 +145,14 @@ def clear_knowledge_base_cache():
 	frappe.cache.delete_value("knowledge_base:category_sidebar")
 	frappe.cache.delete_value("knowledge_base:faq")
 
+
+def get_category_list(doctype, txt=None, filters=None, limit_start=0, limit_page_length=20, order_by=None):
+	if not filters:
+		filters = []
+
+	filters.published = 1
+
+	return frappe.get_all("Help Category", filters=filters, fields=["name", "route", "category_name", "category_description", "help_articles", "cover_image"])
 
 @frappe.whitelist(allow_guest=True)
 @rate_limit(key="article", limit=5, seconds=60 * 60)

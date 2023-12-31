@@ -2118,10 +2118,19 @@
   ],
   "isd": "+680"
  },
- "Palestinian Territory, Occupied": {
+ "State of Palestine": {
   "code": "ps",
+  "currency": "ILS",
+  "currency_fraction": "Agora",
+  "currency_fraction_units": 100,
+  "currency_name": "New Israeli Sheqel",
+  "currency_symbol": "₪",
   "number_format": "#,###.##",
-  "isd": "+970"
+  "isd": "+970",
+  "timezones": [
+   "Asia/Hebron",
+   "Asia/Jerusalem"
+  ]
  },
  "Panama": {
   "code": "pa",

@@ -16,8 +16,9 @@ class HelpCategory(WebsiteGenerator):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		category_description: DF.Text | None
+		category_description: DF.TextEditor | None
 		category_name: DF.Data
+		cover_image: DF.AttachImage | None
 		help_articles: DF.Int
 		login_required: DF.Check
 		published: DF.Check

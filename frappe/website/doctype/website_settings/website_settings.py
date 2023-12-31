@@ -207,9 +207,12 @@ def get_website_settings(context=None):
 	context = frappe._dict(context or {})
 	settings: "WebsiteSettings" = frappe.get_cached_doc("Website Settings")
 
+	is_logged_in = frappe.session.user != "Guest"
+	top_bar_items = [item for item in settings.top_bar_items if not (cint(item.login_required) and not is_logged_in)]
+
 	context = context.update(
 		{
-			"top_bar_items": modify_header_footer_items(settings.top_bar_items),
+			"top_bar_items": modify_header_footer_items(top_bar_items),
 			"footer_items": modify_header_footer_items(settings.footer_items),
 			"post_login": [
 				{"label": _("My Account"), "url": "/me"},

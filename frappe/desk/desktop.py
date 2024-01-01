@@ -615,7 +615,7 @@ def save_new_widget(doc, page, blocks, new_widgets):
 		""".format(
 			page, json_config, e
 		)
-		doc.log_error("Could not save customization", log)
+		doc.log_error(_("Could not save customization"), log)
 		raise
 
 	return True

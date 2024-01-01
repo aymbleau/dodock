@@ -257,7 +257,6 @@ def save_page(name, public, new_widgets, blocks):
 		doc = frappe.get_doc("Workspace", pages[0])
 
 		doc.content = blocks
-		doc.save(ignore_permissions=True)
 
 		save_new_widget(doc, name, blocks, new_widgets)
 

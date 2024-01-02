@@ -32,22 +32,23 @@ def execute(filters=None):
 
 def get_columns(filters):
 	return [
-		"{reference_doctype}:Link/{reference_doctype}".format(
+		"{reference_doctype_label}:Link/{reference_doctype}".format(
+			reference_doctype_label=_("{0} name").format(_(filters.get("reference_doctype"))),
 			reference_doctype=filters.get("reference_doctype")
 		),
-		"Address Line 1",
-		"Address Line 2",
-		"City",
-		"State",
-		"Postal Code",
-		"Country",
-		"Is Primary Address:Check",
-		"First Name",
-		"Last Name",
-		"Address",
-		"Phone",
-		"Email Id",
-		"Is Primary Contact:Check",
+		_("Address Line 1"),
+		_("Address Line 2"),
+		_("City"),
+		_("State"),
+		_("Postal Code"),
+		_("Country"),
+		"{0}:Check".format(_("Is Primary Address")),
+		_("First Name"),
+		_("Last Name"),
+		_("Address"),
+		_("Phone"),
+		_("Email Id"),
+		"{0}:Check".format(_("Is Primary Contact")),
 	]
 
 
@@ -75,6 +76,7 @@ def get_reference_addresses_and_contact(reference_doctype, reference_name):
 
 	for d in reference_list:
 		reference_details.setdefault(d, frappe._dict())
+
 	reference_details = get_reference_details(
 		reference_doctype, "Address", reference_list, reference_details
 	)
@@ -116,17 +118,17 @@ def get_reference_details(reference_doctype, doctype, reference_list, reference_
 			["Dynamic Link", "link_name", "in", reference_list],
 		]
 		if reference_doctype != doctype
-		else []
+		else [
+			[reference_doctype, "name", "in", reference_list]
+		]
 	)
-	fields = ["`tabDynamic Link`.link_name"] + field_map.get(doctype, [])
+	fields = ["`tabDynamic Link`.link_name", "name"] + field_map.get(doctype, [])
 
 	records = frappe.get_list(doctype, filters=filters, fields=fields, as_list=True)
-	temp_records = [d[1:] for d in records]
+	for d in records:
+		details = reference_details.get(d[0]) or reference_details.get(d[1], {})
+		details.setdefault(frappe.scrub(doctype), []).append(d[2:])
 
-	if not reference_list:
-		frappe.throw(_("No records present in {0}").format(reference_doctype))
-
-	reference_details[reference_list[0]][frappe.scrub(doctype)] = temp_records
 	return reference_details
 
 

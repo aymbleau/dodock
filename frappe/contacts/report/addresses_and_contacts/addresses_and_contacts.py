@@ -125,8 +125,9 @@ def get_reference_details(reference_doctype, doctype, reference_list, reference_
 	fields = ["`tabDynamic Link`.link_name", "name"] + field_map.get(doctype, [])
 
 	records = frappe.get_list(doctype, filters=filters, fields=fields, as_list=True)
+
 	for d in records:
-		details = reference_details.get(d[0]) or reference_details.get(d[1], {})
+		details = reference_details.get(d[0], reference_details.get(d[1], {}))
 		details.setdefault(frappe.scrub(doctype), []).append(d[2:])
 
 	return reference_details

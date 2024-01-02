@@ -138,9 +138,9 @@ frappe.ui.form.on("Data Import", {
 				if (!total_records) return;
 				let action, message;
 				if (frm.doc.import_type === "Insert New Records") {
-					action = "imported";
+					action = __("imported");
 				} else {
-					action = "updated";
+					action = __("updated");
 				}
 
 				if (failed_records === 0) {

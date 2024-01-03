@@ -167,12 +167,8 @@
 		color: $fg;
 	}
 
-	.icon:first-child {
+	& > .icon:first-child {
 		margin-right: 2px;
-	}
-	.btn-primary:active {
-		color: var(--gray-900) !important;
-		background-color: var(--invert-neutral) !important;
 	}
 }
 
@@ -181,4 +177,7 @@
 }
 .btn.btn-text-danger {
 	@include button-text-variant(var(--alert-bg-danger), var(--alert-text-danger));
+}
+.btn.btn-text-default {
+	@include button-text-variant(var(--fg-color), var(--text-color));
 }

@@ -205,7 +205,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-09-29 15:42:21.839961",
+ "modified": "2024-01-03 15:14:24.587669",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",
@@ -257,7 +257,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "report_name",
- "track_changes": 1,
- "translated_doctype": 1
+ "track_changes": 1
 }

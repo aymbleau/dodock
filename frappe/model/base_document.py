@@ -377,6 +377,15 @@ class BaseDocument:
 				):
 					value = None
 
+			# Ensure that dates and times are converted to the right format
+			if df and value:
+				if df.fieldtype == "Date":
+					value = frappe.utils.get_datetime(value).date()
+				elif df.fieldtype == "Datetime":
+					value = frappe.utils.get_datetime(value).replace(microsecond=0)
+				elif df.fieldtype == "Time":
+					value = frappe.utils.get_time(value).replace(microsecond=0)
+
 			if convert_dates_to_str and isinstance(
 				value, (datetime.datetime, datetime.date, datetime.time, datetime.timedelta)
 			):
@@ -938,7 +947,6 @@ class BaseDocument:
 			# This conversion to string only when fieldtype is Date
 			if df.fieldtype == "Date" or df.fieldtype == "Datetime":
 				value = str(values.get(fieldname))
-
 			else:
 				value = values.get(fieldname)
 

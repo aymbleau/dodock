@@ -693,8 +693,22 @@ class Document(BaseDocument):
 
 				if field.fieldtype in table_fields:
 					fail = not self.is_child_table_same(field.fieldname)
-				elif field.fieldtype in ("Date", "Datetime", "Time"):
-					fail = str(value) != str(original_value)
+				elif field.fieldtype == "Date":
+					value = value and frappe.utils.getdate(value) or None
+					original_value = original_value and frappe.utils.getdate(original_value) or None
+					fail = value != original_value
+				elif field.fieldtype == "Datetime":
+					value = value and frappe.utils.get_datetime(value).replace(microsecond=0) or None
+					original_value = (
+						original_value and frappe.utils.get_datetime(original_value).replace(microsecond=0) or None
+					)
+					fail = value != original_value
+				elif field.fieldtype == "Time":
+					value = value and frappe.utils.get_time(value).replace(microsecond=0) or None
+					original_value = (
+						original_value and frappe.utils.get_time(original_value).replace(microsecond=0) or None
+					)
+					fail = value != original_value
 				else:
 					fail = value != original_value
 

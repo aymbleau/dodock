@@ -379,6 +379,8 @@ class BaseDocument:
 
 			# Ensure that dates and times are converted to the right format
 			if df and value:
+				if value in ("now", "Today", "Now"):
+					value = now()
 				if df.fieldtype == "Date":
 					value = frappe.utils.get_datetime(value).date()
 				elif df.fieldtype == "Datetime":

@@ -122,7 +122,7 @@
    "fieldname": "javascript",
    "fieldtype": "Code",
    "label": "Javascript",
-   "options": "JS"
+   "options": "Javascript"
   },
   {
    "depends_on": "eval:doc.report_type==\"Report Builder\" || \"Custom Report\"",
@@ -205,7 +205,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-03 15:14:24.587669",
+ "modified": "2024-01-03 15:29:01.460404",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",

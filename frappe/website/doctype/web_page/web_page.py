@@ -33,6 +33,7 @@ class WebPage(WebsiteGenerator):
 		from frappe.types import DF
 		from frappe.website.doctype.web_page_block.web_page_block import WebPageBlock
 
+		allow_guest_to_comment: DF.Check
 		breadcrumbs: DF.Code | None
 		content_type: DF.Literal["Rich Text", "Markdown", "HTML", "Page Builder", "Slideshow"]
 		context_script: DF.Code | None
@@ -46,6 +47,7 @@ class WebPage(WebsiteGenerator):
 		idx: DF.Int
 		insert_style: DF.Check
 		javascript: DF.Code | None
+		login_required: DF.Check
 		main_section: DF.TextEditor | None
 		main_section_html: DF.HTMLEditor | None
 		main_section_md: DF.MarkdownEditor | None
@@ -82,6 +84,11 @@ class WebPage(WebsiteGenerator):
 			safe_exec(self.context_script, None, _locals, script_filename=f"web page {self.name}")
 			context.update(_locals["context"])
 
+		# Let the page builder execute the context script first.
+		# For example to throw a different error message or set a custom redirection.
+		if self.login_required and frappe.session.user == "Guest":
+			frappe.throw(_("Login to access this page."), frappe.PermissionError)
+
 		self.render_dynamic(context)
 
 		# if static page, get static content
@@ -90,7 +97,7 @@ class WebPage(WebsiteGenerator):
 
 		if self.enable_comments:
 			context.comment_list = get_comment_list(self.doctype, self.name)
-			context.guest_allowed = True
+			context.guest_allowed = self.allow_guest_to_comment
 
 		context.update(
 			{

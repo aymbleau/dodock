@@ -106,9 +106,11 @@ def get_list_context(context=None):
 		no_breadcrumbs=False,
 		introduction=introduction,
 		list_template="templates/includes/list/list.html" if category else None,
-		get_list=get_list if category else get_category_list,
 		row_template="website/doctype/help_article/templates/help_article_row.html" if category else "website/doctype/help_article/templates/help_article_category_row.html"
 	)
+
+	if not category:
+		list_context["get_list"] = get_category_list
 
 	return list_context
 

@@ -164,6 +164,8 @@ class BlogPost(WebsiteGenerator):
 		]
 		context.guest_allowed = False if login_required else frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
 
+		context.show_sidebar = frappe.db.get_single_value("Blog Settings", "show_sidebar")
+
 	def fetch_cta(self):
 		if frappe.db.get_single_value("Blog Settings", "show_cta_in_blog", cache=True):
 			blog_settings = frappe.get_cached_doc("Blog Settings")

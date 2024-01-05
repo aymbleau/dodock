@@ -18,7 +18,6 @@ class DiscussionTopic(Document):
 		reference_doctype: DF.Link | None
 		title: DF.Data | None
 	# end: auto-generated types
-
 	pass
 
 
@@ -30,6 +29,10 @@ def submit_discussion(doctype, docname, reply, title, topic_name=None, reply_nam
 		doc.reply = reply
 		doc.save(ignore_permissions=True)
 		return
+
+	if topic_name:
+		save_message(reply, topic_name)
+		return topic_name
 
 	topic = frappe.get_doc(
 		{

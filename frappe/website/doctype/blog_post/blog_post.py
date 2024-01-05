@@ -164,7 +164,24 @@ class BlogPost(WebsiteGenerator):
 		]
 		context.guest_allowed = False if login_required else frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
 
-		context.show_sidebar = frappe.db.get_single_value("Blog Settings", "show_sidebar")
+		if frappe.db.get_single_value("Blog Settings", "show_sidebar"):
+				context.show_sidebar = True
+				context.sidebar_items = self.get_sidebar_items()
+
+	def get_sidebar_items(self):
+		def _get():
+			categories = frappe.get_all("Blog Category",
+				filters={"published": 1},
+				fields=["title", "route"],
+				order_by="title ASC"
+			)
+
+			for category in categories:
+				category.route = f"/{category.route}"
+
+			return categories
+
+		return frappe.cache.get_value("blog:category_sidebar", _get)
 
 	def fetch_cta(self):
 		if frappe.db.get_single_value("Blog Settings", "show_cta_in_blog", cache=True):

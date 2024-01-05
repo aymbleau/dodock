@@ -23,6 +23,7 @@ class BlogSettings(Document):
 		cta_url: DF.Data | None
 		enable_social_sharing: DF.Check
 		like_limit: DF.Int
+		login_required: DF.Check
 		preview_image: DF.AttachImage | None
 		show_cta_in_blog: DF.Check
 		subtitle: DF.Data | None

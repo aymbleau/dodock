@@ -116,6 +116,10 @@ class BlogPost(WebsiteGenerator):
 		if not cint(self.published):
 			raise Exception("This blog has not been published yet!")
 
+		if login_required := frappe.db.get_single_value("Blog Settings", "login_required"):
+			if frappe.session.user == "Guest":
+				frappe.throw(_("Login to access this page."), frappe.PermissionError)
+
 		context.no_breadcrumbs = True
 
 		# temp fields
@@ -158,7 +162,26 @@ class BlogPost(WebsiteGenerator):
 			{"name": "Blog", "route": "/blog"},
 			{"label": context.category.title, "route": context.category.route},
 		]
-		context.guest_allowed = frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
+		context.guest_allowed = False if login_required else frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
+
+		if frappe.db.get_single_value("Blog Settings", "show_sidebar"):
+				context.show_sidebar = True
+				context.sidebar_items = self.get_sidebar_items()
+
+	def get_sidebar_items(self):
+		def _get():
+			categories = frappe.get_all("Blog Category",
+				filters={"published": 1},
+				fields=["title", "route"],
+				order_by="title ASC"
+			)
+
+			for category in categories:
+				category.route = f"/{category.route}"
+
+			return categories
+
+		return frappe.cache.get_value("blog:category_sidebar", _get)
 
 	def fetch_cta(self):
 		if frappe.db.get_single_value("Blog Settings", "show_cta_in_blog", cache=True):
@@ -176,6 +199,9 @@ class BlogPost(WebsiteGenerator):
 
 	def fetch_social_links_info(self):
 		if not frappe.db.get_single_value("Blog Settings", "enable_social_sharing", cache=True):
+			return []
+
+		if frappe.db.get_single_value("Blog Settings", "login_required"):
 			return []
 
 		url = frappe.local.site + "/" + self.route
@@ -235,6 +261,11 @@ class BlogPost(WebsiteGenerator):
 
 
 def get_list_context(context=None):
+	blog_settings = frappe.get_doc("Blog Settings").as_dict(no_default_fields=True)
+
+	if blog_settings.get("login_required") and frappe.session.user == "Guest":
+		frappe.throw(_("Login to access this page."), frappe.PermissionError)
+
 	list_context = frappe._dict(
 		get_list=get_blog_list,
 		no_breadcrumbs=True,
@@ -243,7 +274,6 @@ def get_list_context(context=None):
 		title=_("Blog"),
 	)
 
-	blog_settings = frappe.get_doc("Blog Settings").as_dict(no_default_fields=True)
 	list_context.update(blog_settings)
 
 	category_name = frappe.utils.escape_html(

@@ -271,7 +271,6 @@ class Event(WebsiteGenerator):
 		context.parents = [{"route": "events", "title": _("Upcoming Events")}]
 
 	def has_website_permission(self, ptype, user, verbose=False):
-		print("has_website_permission", user)
 		if not cint(self.published):
 			self.show_permission_error()
 

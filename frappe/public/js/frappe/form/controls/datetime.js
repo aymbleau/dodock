@@ -4,6 +4,11 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		return frappe.datetime.str_to_obj(str);
 	}
 
+	get_start_date() {
+		this.value = this.value == null || this.value == "" ? undefined : this.value;
+		let value = frappe.datetime.convert_to_user_tz(this.value);
+		return frappe.datetime.str_to_obj(value);
+	}
 	set_date_options() {
 		super.set_date_options();
 		this.today_text = __("Now");

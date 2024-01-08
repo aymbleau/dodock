@@ -4,6 +4,7 @@
 # model __init__.py
 
 import frappe
+from frappe import _
 
 data_fieldtypes = (
 	"Currency",
@@ -145,6 +146,25 @@ log_types = (
 	"Console Log",
 	"Archived Document",
 )
+
+std_fields = [
+	{"fieldname": "name", "fieldtype": "Link", "label": _("ID")},
+	{"fieldname": "owner", "fieldtype": "Link", "label": _("Created By"), "options": "User"},
+	{"fieldname": "idx", "fieldtype": "Int", "label": _("Index")},
+	{"fieldname": "creation", "fieldtype": "Datetime", "label": _("Created On")},
+	{"fieldname": "modified", "fieldtype": "Datetime", "label": _("Last Updated On")},
+	{
+		"fieldname": "modified_by",
+		"fieldtype": "Link",
+		"label": _("Last Updated By"),
+		"options": "User",
+	},
+	{"fieldname": "_user_tags", "fieldtype": "Data", "label": _("Tags")},
+	{"fieldname": "_liked_by", "fieldtype": "Data", "label": _("Liked By")},
+	{"fieldname": "_comments", "fieldtype": "Text", "label": _("Comments")},
+	{"fieldname": "_assign", "fieldtype": "Text", "label": _("Assigned To")},
+	{"fieldname": "docstatus", "fieldtype": "Int", "label": _("Document Status")},
+]
 
 
 def copytables(srctype, src, srcfield, tartype, tar, tarfield, srcfields, tarfields=None):

@@ -237,15 +237,6 @@ class Event(WebsiteGenerator):
 		)
 
 	def get_context(self, context):
-		if not cint(self.published):
-			self.show_permission_error()
-
-		if self.visible_for != "All":
-			if frappe.session.user == "Guest":
-				self.show_permission_error()
-			elif self.visible_for == "Role" and self.role not in frappe.get_roles(frappe.session.user):
-				self.show_permission_error()
-
 		is_guest = frappe.session.user == "Guest"
 
 		context.no_cache = 1
@@ -278,6 +269,19 @@ class Event(WebsiteGenerator):
 		)
 
 		context.parents = [{"route": "events", "title": _("Upcoming Events")}]
+
+	def has_website_permission(self, ptype, user, verbose=False):
+		print("has_website_permission", user)
+		if not cint(self.published):
+			self.show_permission_error()
+
+		if self.visible_for != "All":
+			if user == "Guest":
+				self.show_permission_error()
+			elif self.visible_for == "Role" and self.role not in frappe.get_roles(user):
+				self.show_permission_error()
+
+		return True
 
 	def print_format_content(self):
 		frappe.flags.ignore_print_permissions = True

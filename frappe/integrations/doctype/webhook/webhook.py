@@ -1,12 +1,10 @@
-# Copyright (c) 2021, Frappe Technologies and contributors
+# Copyright (c) 2017, Frappe Technologies and contributors
 # License: MIT. See LICENSE
-
 
 import base64
 import hashlib
 import hmac
 import json
-import typing
 from time import sleep
 from urllib.parse import urlparse
 
@@ -19,9 +17,6 @@ from frappe.utils.jinja import validate_template
 from frappe.utils.safe_exec import get_safe_globals
 
 WEBHOOK_SECRET_HEADER = "X-Frappe-Webhook-Signature"
-
-if typing.TYPE_CHECKING:
-	import requests
 
 
 class Webhook(Document):
@@ -61,7 +56,6 @@ class Webhook(Document):
 		webhook_json: DF.Code | None
 		webhook_secret: DF.Password | None
 	# end: auto-generated types
-
 	def validate(self):
 		self.validate_docevent()
 		self.validate_condition()
@@ -205,7 +199,7 @@ def log_request(
 	url: str,
 	headers: dict,
 	data: dict,
-	res: typing.Optional["requests.Response"] = None,
+	res: requests.Response | None = None,
 ):
 	request_log = frappe.get_doc(
 		{

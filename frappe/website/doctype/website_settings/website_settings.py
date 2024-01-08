@@ -57,6 +57,7 @@ class WebsiteSettings(Document):
 		robots_txt: DF.Code | None
 		route_redirects: DF.Table[WebsiteRouteRedirect]
 		show_account_deletion_link: DF.Check
+		show_footer_on_login: DF.Check
 		show_language_picker: DF.Check
 		splash_image: DF.AttachImage | None
 		subdomain: DF.SmallText | None
@@ -64,7 +65,6 @@ class WebsiteSettings(Document):
 		top_bar_items: DF.Table[TopBarItem]
 		website_theme: DF.Link | None
 		website_theme_image_link: DF.Code | None
-
 	# end: auto-generated types
 
 	def validate(self):
@@ -208,7 +208,9 @@ def get_website_settings(context=None):
 	settings: "WebsiteSettings" = frappe.get_cached_doc("Website Settings")
 
 	is_logged_in = frappe.session.user != "Guest"
-	top_bar_items = [item for item in settings.top_bar_items if not (cint(item.login_required) and not is_logged_in)]
+	top_bar_items = [
+		item for item in settings.top_bar_items if not (cint(item.login_required) and not is_logged_in)
+	]
 
 	context = context.update(
 		{

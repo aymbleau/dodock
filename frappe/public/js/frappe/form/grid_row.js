@@ -526,7 +526,7 @@ export default class GridRow {
 								<a style='cursor: grabbing;'>${frappe.utils.icon("drag", "xs")}</a>
 							</div>
 							<div class='col-6 col-md-8' style='padding-right:0px; padding-top: 5px;'>
-								${__(docfield.label)}
+								${__(docfield.label, null, this.grid.doctype)}
 							</div>
 							<div class='col-3 col-md-2' style='padding-left:0px; padding-top: 2px; margin-top:-2px;' title='${__(
 								"Columns"

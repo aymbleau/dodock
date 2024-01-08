@@ -480,7 +480,15 @@
    "fieldname": "show_footer_on_login",
    "fieldtype": "Check",
    "label": "Show footer on login"
-  }
+  },
+  {
+    "depends_on": "eval:!doc.disable_signup",
+    "fieldname": "custom_signup",
+    "fieldtype": "Link",
+    "label": "Custom signup form",
+    "options": "Web Form",
+    "description": "Must be a Web Form for DocType User containing all the required fields."
+   }
  ],
  "icon": "fa fa-cog",
  "idx": 1,

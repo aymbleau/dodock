@@ -10,6 +10,8 @@ import typing
 from time import sleep
 from urllib.parse import urlparse
 
+import requests
+
 import frappe
 from frappe import _
 from frappe.model.document import Document

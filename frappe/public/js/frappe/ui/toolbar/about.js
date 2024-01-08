@@ -3,25 +3,53 @@ frappe.ui.misc.about = function () {
 	if (!frappe.ui.misc.about_dialog) {
 		var d = new frappe.ui.Dialog({ title: __("Your application") });
 
-		$(d.body).html(`<div>\
+		$(d.body).html(`<div>
 		<p>${__("Open Source Applications for the Web")}</p>
-		<p><i class='uil uil-globe'></i>
-			${__("Website:")} <a href='https://dokos.io' target='_blank'>https://dokos.io</a></p>
-		<p><i class='fab fa-github fa-fw'></i>
-			${__(
-				"Source:"
-			)} <a href='https://gitlab.com/dokos' target='_blank'>https://gitlab.com/dokos</a></p>
-		<p><i class='fab fa-linkedin fa-fw'></i>\
-			Linkedin: <a href='https://www.linkedin.com/company/dokos.io' target='_blank'>https://www.linkedin.com/company/dokos.io</a></p>\
-		<p><i class='fab fa-twitter fa-fw'></i>\
-			Twitter: <a href='https://twitter.com/dokos_io' target='_blank'>https://twitter.com/dokos_io</a></p>\
-		<p><i class='fab fa-youtube fa-fw'></i>
-			YouTube: <a href='https://www.youtube.com/@dokos_io' target='_blank'>https://www.youtube.com/@dokos_io</a></p>
+		<p>
+			<i class='uil uil-globe'></i>
+			${__("Website:")}
+			<a href='https://dokos.io' target='_blank'>
+			https://dokos.io
+			</a>
+			</p>
+		<p>
+			<i class='fab fa-github fa-fw'></i>
+			${__("Source:")}
+			<a href='https://gitlab.com/dokos' target='_blank'>
+				https://gitlab.com/dokos
+			</a>
+		</p>
+		<p>
+			<i class='fab fa-linkedin fa-fw'></i>
+			Linkedin:
+			<a href='https://www.linkedin.com/company/dokos.io' target='_blank'>
+				https://www.linkedin.com/company/dokos.io
+			</a>
+		</p>
+		<p>
+			<i class='fab fa-twitter fa-fw'></i>
+			Twitter:
+			<a href='https://twitter.com/dokos_io' target='_blank'>
+				https://twitter.com/dokos_io
+			</a>
+		</p>
+		<p>
+			<i class='fab fa-youtube fa-fw'></i>
+			YouTube:
+			<a href='https://www.youtube.com/@dokos_io' target='_blank'>
+				https://www.youtube.com/@dokos_io
+			</a>
+		</p>
 		<hr>
 		<h4>${__("Installed Apps")}</h4>
 		<div id='about-app-versions'>${__("Loading versions...")}</div>
-		<hr>\
-		<p class='text-muted'>&copy; ${__("Dokos SAS and contributors")}</p>
+		<hr>
+		<p class='text-muted d-flex justify-between'>
+			&copy; ${__("Dokos SAS and contributors")}
+			<a href="/attribution" target="_blank" class="text-muted">
+				${__("Dependencies & Licenses")}
+			</a>
+		</p>
 		</div>`);
 
 		frappe.ui.misc.about_dialog = d;

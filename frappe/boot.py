@@ -112,10 +112,9 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	# bootinfo.subscription_conf = add_subscription_conf()
-	bootinfo.is_google_maps_enabled = (
-		frappe.db.get_single_value("Google Settings", "enable") and
-		frappe.db.get_single_value("Google Settings", "api_key")
-	)
+	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
+		"Google Settings", "enable"
+	) and frappe.db.get_single_value("Google Settings", "api_key")
 
 	return bootinfo
 
@@ -277,9 +276,6 @@ def get_user_info():
 	# get info for current user
 	user_info = frappe._dict()
 	add_user_info(frappe.session.user, user_info)
-
-	if frappe.session.user == "Administrator" and user_info.Administrator.email:
-		user_info[user_info.Administrator.email] = user_info.Administrator
 
 	return user_info
 

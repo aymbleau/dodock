@@ -13,7 +13,6 @@ class TopBarItem(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		icon: DF.AttachImage | None
 		label: DF.Data
 		login_required: DF.Check
 		open_in_new_tab: DF.Check

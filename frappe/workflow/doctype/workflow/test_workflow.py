@@ -126,31 +126,30 @@ class TestWorkflow(FrappeTestCase):
 		self.assertEqual(workflow_actions[0].status, "Completed")
 		frappe.set_user("Administrator")
 
-	def test_update_docstatus(self):
-		todo = create_new_todo()
-		apply_workflow(todo, "Approve")
+	def test_if_workflow_actions_were_processed_using_user(self):
+		frappe.db.delete("Workflow Action")
 
-		self.workflow._update_state_docstatus = True
-		self.workflow.states[1].doc_status = 0
-		self.workflow.save()
-		todo.reload()
-		self.assertEqual(todo.docstatus, 0)
-		self.workflow.states[1].doc_status = 1
-		self.workflow.save()
-		todo.reload()
-		self.assertEqual(todo.docstatus, 1)
+		user = frappe.get_doc("User", "test2@example.com")
+		user.add_roles("Test Approver", "System Manager")
+		frappe.set_user("test2@example.com")
 
-		self.workflow.states[1].doc_status = 0
-		self.workflow.save()
+		doc = self.test_default_condition()
+		workflow_actions = frappe.get_all("Workflow Action", fields=["*"])
+		self.assertEqual(len(workflow_actions), 1)
 
-		self.workflow._update_state_docstatus = False
-		self.workflow.states[1].doc_status = 1
-		self.workflow.save()
-		todo.reload()
-		self.assertEqual(todo.docstatus, 0)
+		# test if status of workflow actions are updated on approval
+		WorkflowAction = DocType("Workflow Action")
+		WorkflowActionPermittedRole = DocType("Workflow Action Permitted Role")
+		frappe.qb.update(WorkflowAction).set(WorkflowAction.user, "test2@example.com").run()
+		frappe.qb.update(WorkflowActionPermittedRole).set(WorkflowActionPermittedRole.role, "").run()
 
-		self.workflow.states[1].doc_status = 0
-		self.workflow.save()
+		self.test_approve(doc)
+
+		user.remove_roles("Test Approver", "System Manager")
+		workflow_actions = frappe.get_all("Workflow Action", fields=["status"])
+		self.assertEqual(len(workflow_actions), 1)
+		self.assertEqual(workflow_actions[0].status, "Completed")
+		frappe.set_user("Administrator")
 
 	def test_if_workflow_set_on_action(self):
 		self.workflow._update_state_docstatus = True

@@ -463,6 +463,7 @@ def get_workspace_sidebar_items():
 
 	filters = {
 		"restrict_to_domain": ["in", allowed_domains],
+		"for_user": ("in", (None, frappe.session.user)),
 		"module": ["not in", blocked_modules],
 	}
 

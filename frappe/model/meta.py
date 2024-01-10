@@ -16,6 +16,7 @@ Example:
 """
 import json
 import os
+import typing
 from datetime import datetime
 
 import click
@@ -55,7 +56,7 @@ DEFAULT_FIELD_LABELS = {
 }
 
 
-def get_meta(doctype, cached=True) -> "Meta":
+def get_meta(doctype, cached=True) -> "_Meta":
 	cached = cached and isinstance(doctype, str)
 	if cached and (meta := frappe.cache.hget("doctype_meta", doctype)):
 		return meta
@@ -898,39 +899,10 @@ def _update_field_order_based_on_insert_after(field_order, insert_after_map):
 			field_order.extend(fields)
 
 
-def get_views_of_doctype(doctype):
-	"""List, Report, Dashboard, Kanban, Calendar, Gantt, Tree, Image, Inbox, Map, Planning"""
+if typing.TYPE_CHECKING:
+	# This is DX hack to add all fields from DocType to meta for autocompletions.
+	# Meta is technically doctype + special fields on meta.
+	from frappe.core.doctype.doctype.doctype import DocType
 
-	meta = frappe.get_meta(doctype)
-
-	if meta.issingle or meta.istable:
-		return []
-
-	views = ["List", "Report", "Dashboard", "Kanban"]
-
-	# NOTE: frappe.views.calendar is only available in JS
-	# So, we need to use this hacky heuristic to determine
-	# if the Calendar view is available.
-	# We would need to check whether Calendar View docs exist
-	# for this doctype but that would be a performance hit.
-	if meta.is_calendar_and_gantt or meta.get("__calendar_js"):
-		views.extend(["Calendar", "Planning"])
-
-	if meta.is_calendar_and_gantt:
-		views.append("Gantt")
-
-	if meta.is_tree:
-		views.append("Tree")
-
-	if meta.image_field:
-		views.append("Image")
-
-	if doctype == "Communication" and frappe.boot.email_accounts.length:
-		views.append("Inbox")
-
-	if meta.has_field("latitude") and meta.has_field("longitude"):
-		views.append("Map")
-	elif meta.has_field("location") and meta.get_field("location").fieldtype == "Geolocation":
-		views.append("Map")
-
-	return views
+	class _Meta(Meta, DocType):
+		pass

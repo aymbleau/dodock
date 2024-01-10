@@ -28,6 +28,9 @@ EXTRA_ARGS_CTX = {"ignore_unknown_options": True, "allow_extra_args": True}
 @click.option("--production", is_flag=True, default=False, help="Build assets in production mode")
 @click.option("--verbose", is_flag=True, default=False, help="Verbose")
 @click.option(
+	"--force", is_flag=True, default=False, help="Force build assets instead of downloading available"
+)
+@click.option(
 	"--save-metafiles",
 	is_flag=True,
 	default=False,
@@ -39,6 +42,7 @@ def build(
 	hard_link=False,
 	production=False,
 	verbose=False,
+	force=False,
 	save_metafiles=False,
 ):
 	"Compile JS and CSS source files"
@@ -75,7 +79,7 @@ def build(
 
 		for app in apps:
 			print("Compiling translations for", app)
-			compile_translations(app)
+			compile_translations(app, force=force)
 
 
 @click.command("watch")

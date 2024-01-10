@@ -62,17 +62,6 @@ class TestTranslate(FrappeTestCase):
 		self.assertIsNone(frappe.cache.hget(USER_TRANSLATION_KEY, frappe.local.lang))
 		self.assertIsNone(frappe.cache.hget(MERGED_TRANSLATION_KEY, frappe.local.lang))
 
-	def test_clear_cache(self):
-		_("Trigger caching")
-
-		self.assertIsNotNone(frappe.cache.hget(USER_TRANSLATION_KEY, frappe.local.lang))
-		self.assertIsNotNone(frappe.cache.hget(MERGED_TRANSLATION_KEY, frappe.local.lang))
-
-		clear_cache()
-
-		self.assertIsNone(frappe.cache.hget(USER_TRANSLATION_KEY, frappe.local.lang))
-		self.assertIsNone(frappe.cache.hget(MERGED_TRANSLATION_KEY, frappe.local.lang))
-
 	def test_extract_message_from_file(self):
 		data = frappe.translate.get_messages_from_file(translation_string_file)
 		bench_path = get_bench_path()
@@ -106,6 +95,7 @@ class TestTranslate(FrappeTestCase):
 
 	def test_translation_with_context(self):
 		frappe.local.lang = "fr"
+		self.assertEqual(_("Change"), "Modifier")
 		self.assertEqual(_("Change", context="Coins"), "Monnaie")
 
 	def test_lazy_translations(self):

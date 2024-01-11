@@ -235,6 +235,9 @@ const props = defineProps({
 	disable_file_browser: {
 		default: false,
 	},
+	allow_web_link: {
+		default: true,
+	},
 	allow_multiple: {
 		default: true,
 	},
@@ -297,7 +300,6 @@ let trigger_upload = ref(false);
 let close_dialog = ref(false);
 let hide_dialog_footer = ref(false);
 let allow_take_photo = ref(false);
-let allow_web_link = ref(true);
 let google_drive_settings = ref({
 	enabled: false,
 });

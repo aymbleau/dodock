@@ -694,6 +694,7 @@ function capture_image() {
 	const capture = new frappe.ui.Capture({
 		animate: false,
 		error: true,
+		allow_multiple: props.allow_multiple,
 	});
 	capture.show();
 	capture.submit((data_urls) => {

@@ -188,7 +188,10 @@
 					@toggle_image_cropper="toggle_image_cropper(i)"
 				/>
 			</div>
-			<div class="flex align-center" v-if="show_upload_button && currently_uploading === -1">
+			<div
+				class="flex align-center my-2"
+				v-if="show_upload_button && currently_uploading === -1"
+			>
 				<button class="btn btn-primary btn-sm margin-right" @click="() => upload_files()">
 					<span v-if="files.length === 1">
 						{{ __("Upload file") }}
@@ -216,6 +219,20 @@
 			@hide-browser="show_file_browser = false"
 		/>
 		<WebLink ref="web_link" v-if="show_web_link" @hide-web-link="show_web_link = false" />
+		<div
+			class="flex align-center my-2"
+			v-if="
+				show_upload_button &&
+				currently_uploading === -1 &&
+				((show_file_browser && !disable_file_browser) || show_web_link)
+			"
+		>
+			<button class="btn btn-primary btn-sm margin-right" @click="() => upload_files()">
+				<span>
+					{{ __("Select") }}
+				</span>
+			</button>
+		</div>
 	</div>
 </template>
 

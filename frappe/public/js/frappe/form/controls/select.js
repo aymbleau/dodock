@@ -1,5 +1,6 @@
 frappe.ui.form.ControlSelect = class ControlSelect extends frappe.ui.form.ControlData {
 	static html_element = "select";
+	static trigger_change_on_input_event = false;
 	make_input() {
 		super.make_input();
 		const is_xs_input = this.df.input_class && this.df.input_class.includes("input-xs");
@@ -171,8 +172,8 @@ function parse_option(v, doctype) {
 		is_selected = Boolean(v.selected);
 
 		if (is_value_null && is_label_null && typeof v !== "object") {
-			value = v.hasOwnProperty("value") ? v.value : v;
-			label = __(v.hasOwnProperty("label") ? v.label : v, null, doctype);
+			value = v;
+			label = __(v, null, doctype); //@dokos
 		} else {
 			value = is_value_null ? "" : v.value;
 			label = is_label_null ? __(value, null, doctype) : __(v.label, null, doctype);

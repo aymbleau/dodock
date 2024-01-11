@@ -188,8 +188,11 @@
 					@toggle_image_cropper="toggle_image_cropper(i)"
 				/>
 			</div>
-			<div class="flex align-center" v-if="show_upload_button && currently_uploading === -1">
-				<button class="btn btn-primary btn-sm margin-right" @click="upload_files">
+			<div
+				class="flex align-center my-2"
+				v-if="show_upload_button && currently_uploading === -1"
+			>
+				<button class="btn btn-primary btn-sm margin-right" @click="() => upload_files()">
 					<span v-if="files.length === 1">
 						{{ __("Upload file") }}
 					</span>
@@ -216,6 +219,20 @@
 			@hide-browser="show_file_browser = false"
 		/>
 		<WebLink ref="web_link" v-if="show_web_link" @hide-web-link="show_web_link = false" />
+		<div
+			class="flex align-center my-2"
+			v-if="
+				show_upload_button &&
+				currently_uploading === -1 &&
+				((show_file_browser && !disable_file_browser) || show_web_link)
+			"
+		>
+			<button class="btn btn-primary btn-sm margin-right" @click="() => upload_files()">
+				<span>
+					{{ __("Select") }}
+				</span>
+			</button>
+		</div>
 	</div>
 </template>
 
@@ -234,6 +251,9 @@ const props = defineProps({
 	},
 	disable_file_browser: {
 		default: false,
+	},
+	allow_web_link: {
+		default: true,
 	},
 	allow_multiple: {
 		default: true,
@@ -297,7 +317,6 @@ let trigger_upload = ref(false);
 let close_dialog = ref(false);
 let hide_dialog_footer = ref(false);
 let allow_take_photo = ref(false);
-let allow_web_link = ref(true);
 let google_drive_settings = ref({
 	enabled: false,
 });
@@ -495,8 +514,8 @@ function upload_files(dialog) {
 		return Promise.reject();
 	}
 
-	dialog?.get_primary_btn().prop("disabled", true);
-	dialog?.get_secondary_btn().prop("disabled", true);
+	dialog?.get_primary_btn?.().prop("disabled", true);
+	dialog?.get_secondary_btn?.().prop("disabled", true);
 
 	return frappe.run_serially(files.value.map((file, i) => () => upload_file(file, i)));
 }
@@ -679,6 +698,7 @@ function capture_image() {
 	const capture = new frappe.ui.Capture({
 		animate: false,
 		error: true,
+		allow_multiple: props.allow_multiple,
 	});
 	capture.show();
 	capture.submit((data_urls) => {

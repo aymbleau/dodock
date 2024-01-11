@@ -213,8 +213,13 @@ frappe.ui.Capture = class {
 			const data_url = frappe._.get_data_uri(me.video);
 
 			me.images.push(data_url);
-			me.setup_preview_action();
-			me.update_count();
+
+			if (this.options.allow_multiple) {
+				me.setup_preview_action();
+				me.update_count();
+			} else {
+				me.render_preview();
+			}
 		});
 	}
 
@@ -326,6 +331,7 @@ frappe.ui.Capture.OPTIONS = {
 	title: __("Camera"),
 	animate: false,
 	error: false,
+	allow_multiple: true,
 };
 frappe.ui.Capture.ERR_MESSAGE = __("Unable to load camera.");
 frappe.ui.Capture.TEMPLATE = `

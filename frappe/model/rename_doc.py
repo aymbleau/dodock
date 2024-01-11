@@ -4,6 +4,7 @@ from types import NoneType
 from typing import TYPE_CHECKING, Optional
 
 import frappe
+import frappe.permissions
 from frappe import _, bold
 from frappe.model.dynamic_links import get_all_single_doctypes, get_dynamic_link_map
 from frappe.model.naming import validate_name
@@ -381,7 +382,7 @@ def validate_rename(
 		frappe.throw(_("Another {0} with name {1} exists, select another name").format(_(doctype), new))
 
 	if not (
-		ignore_permissions or frappe.permissions.has_permission(doctype, "write", raise_exception=False)
+		ignore_permissions or frappe.permissions.has_permission(doctype, "write", print_logs=False)
 	):
 		frappe.throw(_("You need write permission to rename"))
 

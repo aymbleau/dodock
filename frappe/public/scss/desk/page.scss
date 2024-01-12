@@ -65,7 +65,7 @@
 		& .hidden-xs {
 			display: inline-flex;
 			align-items: center;
-			gap: 6px;
+			gap: 3px;
 		}
 	}
 	.btn:not(.icon-btn) {
@@ -83,6 +83,14 @@
 		display: flex;
 		align-items: center;
 	}
+}
+
+// @dokos: Reduce padding for mobile
+.page-actions.col {
+	padding-inline-start: 0px;
+}
+.page-title.col {
+	padding-inline-end: 0px;
 }
 
 .view-actions .dropdown-menu {

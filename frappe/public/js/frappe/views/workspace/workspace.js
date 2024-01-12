@@ -691,7 +691,7 @@ frappe.views.Workspace = class Workspace {
 				},
 			],
 			primary_action_label: __("Update"),
-			primary_action: (values) => {
+			primary_action: async (values) => {
 				values.title = strip_html(values.title);
 				let is_title_changed = values.title != old_item.title;
 				let is_section_changed = Boolean(values.is_public) != Boolean(old_item.public);

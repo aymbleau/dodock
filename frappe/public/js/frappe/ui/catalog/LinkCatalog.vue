@@ -66,7 +66,7 @@ async function doSearch() {
 	const limit_start = page_index.value * page_length.value;
 
 	const args = {
-		filters: filters.value,
+		filters: [...filters.value, ...options.search_filters || []],
 		or_filters: or_filters.value,
 		limit_page_length,
 		limit_start,

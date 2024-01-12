@@ -153,6 +153,9 @@ function format(field) {
 						{{ spec.title_field ? format(spec.title_field) : doc.name }}
 					</a>
 				</h3>
+				<div v-if="spec.title_field" class="text-muted text-monospace small">
+					{{ __("{0}: {1}", [__("ID"), doc.name]) }}
+				</div>
 			</header>
 
 			<div style="grid-area: body">
@@ -244,8 +247,8 @@ function format(field) {
 
 	& > header {
 		grid-area: header;
-		display: flex;
-		align-items: center;
+		// display: flex;
+		// align-items: center;
 		padding: 0.5em;
 	}
 

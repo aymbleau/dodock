@@ -51,6 +51,9 @@ export class CatalogOptions {
 	/** @type {(search, filters, or_filters, page_index, page_length)} */
 	search_function = null;
 
+	/** @type {string[][]} */
+	search_filters = [];
+
 	/** @type {string} */
 	link_fieldname = "";
 

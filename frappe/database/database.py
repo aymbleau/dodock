@@ -81,7 +81,7 @@ class Database:
 		self.host = host or frappe.conf.db_host
 		self.port = port or frappe.conf.db_port
 		self.user = user or frappe.conf.db_name
-		self.db_name = frappe.conf.db_name
+		self.cur_db_name = frappe.conf.db_name
 		self._conn = None
 
 		if ac_name:
@@ -111,8 +111,8 @@ class Database:
 
 	def connect(self):
 		"""Connects to a database as set in `site_config.json`."""
-		self._conn: Union["MariadbConnection", "PostgresConnection"] = self.get_connection()
-		self._cursor: Union["MariadbCursor", "PostgresCursor"] = self._conn.cursor()
+		self._conn = self.get_connection()
+		self._cursor = self._conn.cursor()
 
 		try:
 			if execution_timeout := get_query_execution_timeout():
@@ -128,6 +128,7 @@ class Database:
 	def use(self, db_name):
 		"""`USE` db_name."""
 		self._conn.select_db(db_name)
+		self.cur_db_name = db_name
 
 	def get_connection(self):
 		"""Return a Database connection object that conforms with https://peps.python.org/pep-0249/#connection-objects."""

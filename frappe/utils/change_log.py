@@ -239,14 +239,12 @@ def check_release_on_github(owner: str, repo: str) -> tuple[Version, str] | tupl
 	if not repo:
 		raise ValueError("Repo cannot be empty")
 
-	# Get latest version from Gitlab @dokos
-	project_req = requests.get(f"https://gitlab.com/api/v4/projects/{owner}%2F{repo}")
-	if project_req.ok:
-		r = requests.get(f"https://gitlab.com/api/v4/projects/{project_req.json().get('id')}/releases")
-		if r.ok:
-			latest_non_beta_release = parse_latest_non_beta_release(r.json())
-			if latest_non_beta_release:
-				return Version(latest_non_beta_release), owner
+	# Get latest version from GitHub
+	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/releases")
+	if r.ok:
+		latest_non_beta_release = parse_latest_non_beta_release(r.json())
+		if latest_non_beta_release:
+			return Version(latest_non_beta_release), owner
 
 	return None, None
 

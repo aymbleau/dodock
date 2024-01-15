@@ -65,9 +65,9 @@ class FormTimeline extends BaseTimeline {
 				.find(".timeline-item.activity-title")
 				.append(
 					`
-					<label class="d-flex align-items-center show-all-activity">
-						<span style="color: var(--text-light); margin:0px 6px;">Show all activity</span>
-						<div class="switch">
+					<div class="d-flex align-items-center show-all-activity">
+						<span style="color: var(--text-light); margin:0px 6px;">${__("Show all activity")}</span>
+						<label class="switch">
 							<input type="checkbox">
 							<span class="slider round"></span>
 						</div>

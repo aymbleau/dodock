@@ -113,7 +113,7 @@ def safe_exec(
 	if script_filename:
 		filename += f": {frappe.scrub(script_filename)}"
 
-	with safe_exec_flags_with_recursion(script), patched_qb():
+	with safe_exec_flags(script), patched_qb():
 		# execute script compiled by RestrictedPython
 		exec(
 			compile_restricted(script, filename=filename, policy=FrappeTransformer),
@@ -154,7 +154,7 @@ def _validate_safe_eval_syntax(code):
 
 
 @contextmanager
-def safe_exec_flags_with_recursion(script):
+def safe_exec_flags(script):
 	if not frappe.flags.in_safe_exec:
 		frappe.flags.safe_exec_stack = []
 

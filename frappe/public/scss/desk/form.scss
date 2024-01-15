@@ -468,12 +468,13 @@
 	z-index: 5;
 	transition: 0.5s top;
 	// padding-left: var(--padding-xs);
-	border-bottom: 2px solid var(--border-color);
+	// border-bottom: 2px solid var(--border-color);
+	box-shadow: inset 0 -2px 0 0 var(--border-color);
 	border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
 
 	.form-tabs {
 		flex-wrap: nowrap;
-		overflow: overlay;
+		overflow: overlay hidden;
 		align-items: center;
 
 		.nav-item {
@@ -485,16 +486,18 @@
 				padding: 10px var(--padding-md);
 				margin: 0 0;
 				font-weight: 500;
-				transition-property: background, color, margin, padding, border-color;
-				border-bottom: 2px solid transparent;
-				margin-bottom: -2px;
+				transition-property: background, color, margin, padding, box-shadow;
+				// border-bottom: 2px solid transparent;
+				// margin-bottom: -2px;
+				--nav-border-color: transparent;
+				box-shadow: inset 0 -2px 0 0 var(--nav-border-color);
 
 				&:hover:not(.active) {
 					z-index: 1;
-					border-bottom-color: var(--text-muted);
+					--nav-border-color: var(--text-muted);
 				}
 				&.active {
-					border-bottom-color: var(--primary);
+					--nav-border-color: var(--primary);
 					color: var(--text-color);
 					// background gradient color mixing hack to get lighter color
 					background: linear-gradient(

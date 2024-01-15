@@ -258,15 +258,12 @@ def save_page(name, public, new_widgets, blocks):
 	pages = frappe.get_all("Workspace", filters=filters)
 	if pages:
 		doc = frappe.get_doc("Workspace", pages[0])
+		doc.content = blocks
+		save_new_widget(doc, name, blocks, new_widgets)
+		return {"name": name, "public": public, "label": doc.label}
+
 	else:
 		frappe.throw(_("Workspace not found"), frappe.DoesNotExistError)
-
-		doc.content = blocks
-		doc.save(ignore_permissions=True)
-
-		save_new_widget(doc, name, blocks, new_widgets)
-
-		return {"name": name, "public": public, "label": doc.label}
 
 
 @frappe.whitelist()

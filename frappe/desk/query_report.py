@@ -407,8 +407,6 @@ def build_xlsx_data(
 
 	column_data = []
 	for column in data.columns:
-		if column.get("hidden"):
-			continue
 		column_data.append(_(column.get("label")))
 		column_width = cint(column.get("width", 0))
 		# to convert into scale accepted by openpyxl
@@ -423,8 +421,6 @@ def build_xlsx_data(
 			row_data = []
 			if isinstance(row, dict):
 				for col_idx, column in enumerate(data.columns):
-					# if column.get("hidden"):
-					# 	continue
 					label = column.get("label")
 					fieldname = column.get("fieldname")
 					cell_value = row.get(fieldname, row.get(label, ""))

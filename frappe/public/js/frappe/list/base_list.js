@@ -747,15 +747,18 @@ class FilterArea {
 			".standard-filter-section"
 		);
 		const context = this.list_view && this.list_view.doctype ? this.list_view.doctype : null;
-		let fields = [
-			{
+
+		let fields = [];
+
+		if (!this.list_view.settings.hide_name_filter) {
+			fields.push({
 				fieldtype: "Data",
 				label: __("ID"),
 				condition: "like",
 				fieldname: "name",
 				onchange: () => this.refresh_list_view(),
-			},
-		];
+			});
+		}
 
 		if (this.list_view.custom_filter_configs) {
 			this.list_view.custom_filter_configs.forEach((config) => {

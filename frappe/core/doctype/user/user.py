@@ -255,11 +255,6 @@ class User(Document):
 		self.full_name = " ".join(filter(None, [self.first_name, self.last_name]))
 
 	def check_enable_disable(self):
-		if self.has_value_changed("enabled"):
-			allowed_roles = set([perm.role for perm in self.get_permissions() if perm.permlevel >= 1 and perm.write] + ["System Manager"])
-			if not set(frappe.get_roles()).intersection(allowed_roles):
-				frappe.throw(_("You don't have enough permissions to enable/disable this user"))
-
 		# do not allow disabling administrator/guest
 		if not cint(self.enabled) and self.name in STANDARD_USERS:
 			frappe.throw(_("User {0} cannot be disabled").format(self.name))

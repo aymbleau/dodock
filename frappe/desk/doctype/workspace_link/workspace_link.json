@@ -8,7 +8,7 @@
   "type",
   "label",
   "icon",
-  "columns",
+  "description",
   "hidden",
   "link_details_section",
   "link_type",
@@ -110,17 +110,16 @@
    "label": "Link Count"
   },
   {
-   "default": "4",
-   "depends_on": "eval:parent.extends_page&&doc.type==\"Card Break\"",
-   "fieldname": "columns",
-   "fieldtype": "Int",
-   "label": "Columns"
+   "depends_on": "eval:doc.type == \"Card Break\"",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2022-05-20 12:23:22.350925",
+ "modified": "2024-01-16 11:04:45.763041",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Workspace Link",

@@ -17,6 +17,7 @@ class WorkspaceLink(Document):
 
 		columns: DF.Int
 		dependencies: DF.Data | None
+		description: DF.SmallText | None
 		hidden: DF.Check
 		icon: DF.Data | None
 		is_query_report: DF.Check

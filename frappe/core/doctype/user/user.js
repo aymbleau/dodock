@@ -126,6 +126,7 @@ frappe.ui.form.on("User", {
 			return;
 		}
 
+		frm.set_df_property("enabled", "read_only", true);
 		frm.toggle_display(["sb1", "sb3", "modules_access"], false);
 
 		if (!frm.is_new()) {

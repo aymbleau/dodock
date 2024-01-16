@@ -106,8 +106,7 @@
    "fieldtype": "Check",
    "label": "Enabled",
    "oldfieldname": "enabled",
-   "oldfieldtype": "Check",
-   "read_only": 1
+   "oldfieldtype": "Check"
   },
   {
    "depends_on": "enabled",
@@ -718,6 +717,7 @@
    "label": "Onboarding Status"
   },
   {
+   "depends_on": "eval:doc.enabled == 1",
    "fieldname": "workspaces_section",
    "fieldtype": "Section Break",
    "label": "Workspaces"
@@ -788,9 +788,17 @@
    "group": "Integrations",
    "link_doctype": "Token Cache",
    "link_fieldname": "user"
+  },
+  {
+   "group": "Profile",
+   "is_child_table": 1,
+   "link_doctype": "User Group Member",
+   "link_fieldname": "user",
+   "parent_doctype": "User Group",
+   "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2023-12-16 20:53:49.511847",
+ "modified": "2024-01-16 17:25:29.072399",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

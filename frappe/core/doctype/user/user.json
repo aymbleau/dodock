@@ -788,9 +788,17 @@
    "group": "Integrations",
    "link_doctype": "Token Cache",
    "link_fieldname": "user"
+  },
+  {
+   "group": "Profile",
+   "is_child_table": 1,
+   "link_doctype": "User Group Member",
+   "link_fieldname": "user",
+   "parent_doctype": "User Group",
+   "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2024-01-16 17:21:15.460797",
+ "modified": "2024-01-16 17:25:29.072399",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

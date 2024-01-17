@@ -36,14 +36,23 @@
 	}
 
 	.grid-static-col,
-	.row-check,
 	.row-index {
-		height: 32px;
-		padding: 6px 8px !important;
+		height: var(--grid-row-height); // @dokos: Fix height
+		padding: 0px 8px !important; // @dokos: No vertical padding because of fixed height
+
+		display: flex;
+		align-items: center;
+	}
+	.row-index {
+		// @dokos: Vertical text alignment (nicer)
+		justify-content: center;
+		span {
+			line-height: normal;
+		}
 	}
 	.grid-static-col {
-		padding: 6px 8px !important;
 		.static-area {
+			line-height: normal; // @dokos
 			&.reqd:after {
 				content: " *";
 				color: var(--red-400);
@@ -138,7 +147,7 @@
 }
 
 .row-index {
-	max-width: 54px;
+	max-width: var(--grid-row-height); // @dokos: Smaller width
 }
 
 .row-check {

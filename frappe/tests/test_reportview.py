@@ -39,6 +39,7 @@ class TestReportview(FrappeTestCase):
 		)
 
 		self.assertEqual(extract_fieldnames("owner")[0], "owner")
+		self.assertEqual(extract_fieldnames("from")[0], "from")
 
 		self.assertEqual(extract_fieldnames("module")[0], "module")
 

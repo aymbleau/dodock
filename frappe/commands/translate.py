@@ -35,11 +35,9 @@ def new_language(context, lang_code, app):
 		raise Exception("--site is required")
 
 	# init site
-	frappe.connect(site=context["sites"][0])
-	translations = frappe.translate.get_untranslated(
-		lang_code, get_all=all, app=APP_MAPPING.get(app, app), write=False
-	)
-	frappe.translate.write_translations_file(APP_MAPPING.get(app, app), lang_code, translations)
+	frappe.init(site=context["sites"][0])
+	frappe.connect()
+	frappe.translate.write_translations_file(app, lang_code)
 
 	print(
 		"File created at ./apps/{app}/{app}/translations/{lang_code}.json".format(

@@ -463,12 +463,17 @@ class TestCommands(BaseTestCommands):
 		self.execute(
 			f"bench new-site {site} --force --verbose "
 			f"--admin-password {frappe.conf.admin_password} "
-			f"--mariadb-root-password {frappe.conf.root_password} "
+			f"--db-root-username {frappe.conf.root_login} "
+			f"--db-root-password {frappe.conf.root_password} "
 			f"--db-type {frappe.conf.db_type} "
 		)
 		self.assertEqual(self.returncode, 0)
 
-		self.execute(f"bench drop-site {site} --force --root-password {frappe.conf.root_password}")
+		self.execute(
+			f"bench drop-site {site} --force "
+			f"--db-root-username {frappe.conf.root_login} "
+			f"--db-root-password {frappe.conf.root_password} "
+		)
 		self.assertEqual(self.returncode, 0)
 
 		bench_path = get_bench_path()
@@ -488,7 +493,8 @@ class TestCommands(BaseTestCommands):
 			self.execute(
 				f"bench new-site {TEST_SITE} --verbose "
 				f"--admin-password {frappe.conf.admin_password} "
-				f"--mariadb-root-password {frappe.conf.root_password} "
+				f"--db-root-username {frappe.conf.root_login} "
+				f"--db-root-password {frappe.conf.root_password} "
 				f"--db-type {frappe.conf.db_type} "
 			)
 
@@ -522,16 +528,17 @@ class TestCommands(BaseTestCommands):
 		kwargs = {
 			"new_site": site,
 			"admin_password": frappe.conf.admin_password,
-			"root_password": frappe.conf.root_password or "",
 			"db_type": frappe.conf.db_type,
 			"db_user": user,
 			"db_password": password,
 			"db_root_username": frappe.conf.root_login,
+			"db_root_password": frappe.conf.root_password or "",
 		}
 		self.execute(
 			"bench new-site {new_site} --force --verbose "
 			"--admin-password {admin_password} "
-			"--db-root-password {root_password} "
+			"--db-root-username {db_root_username} "
+			"--db-root-password {db_root_password} "
 			"--db-type {db_type} "
 			"--db-user {db_user} "
 			"--db-password {db_password}",
@@ -544,7 +551,9 @@ class TestCommands(BaseTestCommands):
 		self.assertEqual(config[site]["db_user"], user)
 		self.assertEqual(config[site]["db_password"], password)
 		self.execute(
-			"bench drop-site {new_site} --force --db-root-username {db_root_username} --db-root-password {root_password}",
+			"bench drop-site {new_site} --force "
+			"--db-root-username {db_root_username} "
+			"--db-root-password {db_root_password} ",
 			kwargs,
 		)
 		self.assertEqual(self.returncode, 0)
@@ -566,19 +575,20 @@ class TestCommands(BaseTestCommands):
 		kwargs = {
 			"new_site": site,
 			"admin_password": frappe.conf.admin_password,
-			"root_password": frappe.conf.root_password,
 			"db_type": frappe.conf.db_type,
 			"db_user": user,
 			"db_password": password,
 			"db_root_username": frappe.conf.root_login,
+			"db_root_password": frappe.conf.root_password,
 		}
 		self.execute(
 			"bench new-site {new_site} --force --verbose "
 			"--admin-password {admin_password} "
-			"--db-root-password {root_password} "
 			"--db-type {db_type} "
 			"--db-user {db_user} "
-			"--db-password {db_password}",
+			"--db-password {db_password} "
+			"--db-root-username {db_root_username} "
+			"--db-root-password {db_root_password} ",
 			kwargs,
 		)
 		self.assertEqual(self.returncode, 0)
@@ -588,7 +598,9 @@ class TestCommands(BaseTestCommands):
 		self.assertEqual(config[site]["db_user"], user)
 		self.assertEqual(config[site]["db_password"], password)
 		self.execute(
-			"bench drop-site {new_site} --force --db-root-username {db_root_username} --db-root-password {root_password}",
+			"bench drop-site {new_site} --force "
+			"--db-root-username {db_root_username} "
+			"--db-root-password {db_root_password} ",
 			kwargs,
 		)
 		self.assertEqual(self.returncode, 0)

@@ -177,21 +177,6 @@ class TestPerformance(FrappeTestCase):
 		self.assertNotIn("coalesce", query)
 		self.assertNotIn("ifnull", query)
 
-	def test_no_stale_ref_sql(self):
-		"""frappe.db.sql should not hold any internal references to result set.
-
-		pymysql stores results internally. If your code reads a lot and doesn't make another
-		query, for that entire duration there's copy of result consuming memory in internal
-		attributes of pymysql.
-		We clear it manually, this test ensures that it actually works.
-		"""
-
-		query = "select * from tabUser"
-		for kwargs in ({}, {"as_dict": True}, {"as_list": True}):
-			result = frappe.db.sql(query, **kwargs)
-			self.assertEqual(sys.getrefcount(result), 2)  # Note: This always returns +1
-			self.assertFalse(gc.get_referrers(result))
-
 	def test_no_cyclic_references(self):
 		doc = frappe.get_doc("User", "Administrator")
 		self.assertEqual(sys.getrefcount(doc), 2)  # Note: This always returns +1

@@ -16,6 +16,7 @@ query. This test can be written like this.
 >>> 		get_controller("User")
 
 """
+import sys
 import time
 from unittest.mock import patch
 

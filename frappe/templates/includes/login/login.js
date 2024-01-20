@@ -24,7 +24,7 @@ login.bind_events = function () {
 			frappe.msgprint("{{ _('Both login and password required').strip('\n\r') | e }}");
 			return false;
 		}
-		login.call(args);
+		login.call(args, null, "/login");
 		return false;
 	});
 
@@ -175,11 +175,12 @@ login.signup = function () {
 
 
 // Login
-login.call = function (args, callback) {
+login.call = function (args, callback, url="/") {
 	login.set_status({{ _("Verifying...") | json }}, 'blue');
 
 	return frappe.call({
 		type: "POST",
+		url: url,
 		args: args,
 		callback: callback,
 		freeze: true,
@@ -193,6 +194,7 @@ login.set_status = function (message, color) {
 		$('section:visible .page-card-body').addClass("invalid");
 	}
 }
+
 login.set_invalid = function (message) {
 	$(".login-content.page-card").addClass('invalid-login');
 	setTimeout(() => {

@@ -93,8 +93,15 @@ const typecheck = (check, msg) => {
 		const maxTimes = [];
 		for (const event of events) {
 			if (!event.allDay) {
-				minTimes.push(this.format_hms(event.start));
-				maxTimes.push(this.format_hms(event.end));
+				const a = this.format_hms(event.start);
+				const b = this.format_hms(event.end);
+				if (a > b) {
+					minTimes.push("00:00:00");
+					maxTimes.push("24:00:00");
+					break;
+				}
+				minTimes.push(a);
+				maxTimes.push(b);
 			}
 		}
 

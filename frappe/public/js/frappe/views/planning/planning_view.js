@@ -6,6 +6,9 @@ import adaptivePlugin from "@fullcalendar/adaptive";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import resourceTimeGridPlugin from "@fullcalendar/resource-timegrid";
 
+import "./resource_dropdown.html";
+import "./resource_header.html";
+
 frappe.provide("frappe.views.calendar");
 
 const day_map = {
@@ -724,24 +727,25 @@ frappe.views.Planning = class frappePlanning {
 	}
 
 	get_resource_area_columns() {
-		const me = this;
 		return [
 			{
 				headerContent: __(this.list_view.resource_label),
 				field: "title",
 				width: "100%",
-				cellContent: function (arg) {
-					const html =
-						me.list_view.resource == "_assign"
-							? `<div class="flex align-items-start">
-							<div>${frappe.avatar(arg.resource.id)}</div>
-							<div class="ml-2">
-								<div>${arg.resource.title}</div>
-							</div>
-						</div
-					`
-							: `<div>${arg.resource.title}</div>`;
-					return { html: html };
+				cellContent: (arg) => {
+					const func =
+						this.list_view.calendar_settings?.resourceView?.resourceCellContent;
+					if (typeof func === "function") {
+						const res = func(this, arg);
+						if (res) {
+							return res;
+						}
+					}
+					const html = frappe.render_template("resource_header", {
+						arg: arg,
+						planning: this,
+					});
+					return { html };
 				},
 			},
 		];

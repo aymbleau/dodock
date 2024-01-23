@@ -287,6 +287,7 @@ frappe.views.Planning = class frappePlanning {
 			let defaults = {
 				initialView: initialView ? initialView : "resourceTimelineDay",
 				weekends: weekends ? weekends : true,
+				eventMaxStack: 12,
 			};
 			resolve(defaults);
 		}).then((defaults) => {
@@ -384,7 +385,7 @@ frappe.views.Planning = class frappePlanning {
 				resourceTimeGridPlugin,
 			],
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
-			initialView: defaults.initialView,
+			initialView: "resourceTimelineWeek",
 			headerToolbar: {
 				left: "resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth resourceTimeGridDay",
 				center: "prev,title,next",
@@ -395,7 +396,7 @@ frappe.views.Planning = class frappePlanning {
 			selectable: true,
 			selectMirror: true,
 			forceEventDuration: true,
-			weekends: defaults.weekends,
+			weekends: true,
 			nowIndicator: true,
 			resourceAreaColumns: this.get_resource_area_columns(),
 			resources: function (parameters, callback) {
@@ -510,6 +511,7 @@ frappe.views.Planning = class frappePlanning {
 			refetchResourcesOnNavigate: true,
 			resourceAreaWidth: "20%",
 			slotMinWidth: 42,
+			...defaults,
 		};
 
 		if (this.options) {

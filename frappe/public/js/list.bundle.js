@@ -30,7 +30,6 @@ import "./frappe/views/map/map_view.js";
 import "./frappe/views/kanban/kanban_view.js";
 import "./frappe/views/inbox/inbox_view.js";
 import "./frappe/views/file/file_view.js";
-import "./frappe/views/planning/resource_dropdown.html";
 import "./frappe/views/planning/planning_view.js";
 
 import "./frappe/views/treeview.js";

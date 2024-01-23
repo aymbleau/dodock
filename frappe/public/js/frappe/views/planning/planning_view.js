@@ -6,6 +6,9 @@ import adaptivePlugin from "@fullcalendar/adaptive";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import resourceTimeGridPlugin from "@fullcalendar/resource-timegrid";
 
+import "./resource_dropdown.html";
+import "./resource_header.html";
+
 frappe.provide("frappe.views.calendar");
 
 const day_map = {
@@ -280,16 +283,14 @@ frappe.views.Planning = class frappePlanning {
 	get_default_options() {
 		return new Promise((resolve) => {
 			let initialView = localStorage.getItem("cal_initialView");
+			initialView = initialView
+				.replace("dayGrid", "resourceTimeline")
+				.replace("timeGrid", "resourceTimeline");
 			let weekends = localStorage.getItem("cal_weekends");
 			let defaults = {
-				initialView:
-					initialView &&
-					["timeGridDay", "timeGridWeek", "dayGridMonth"].includes(initialView)
-						? initialView
-								.replace("timeGrid", "resourceTimeline")
-								.replace("dayGrid", "resourceTimeline")
-						: "resourceTimelineMonth",
+				initialView: initialView ? initialView : "resourceTimelineDay",
 				weekends: weekends ? weekends : true,
+				eventMaxStack: 12,
 			};
 			resolve(defaults);
 		}).then((defaults) => {
@@ -351,15 +352,16 @@ frappe.views.Planning = class frappePlanning {
 
 	bind() {
 		const me = this;
-		// const btn_group = me.$wrapper.find(".fc-button-group");
-		// btn_group.on("click", ".fc-button", function () {
-		// 	const value = $(this).hasClass("fc-timeGridWeek-button")
-		// 		? "timeGridWeek"
-		// 		: $(this).hasClass("fc-timeGridDay-button")
-		// 			? "timeGridDay"
-		// 			: "dayGridMonth";
-		// 	me.set_localStorage_option("cal_initialView", value);
-		// });
+		const btn_group = me.$wrapper.find(".fc-button-group");
+		btn_group.on("click", ".fc-button", function () {
+			// Find class like fc-*-button
+			let value = $(this)
+				.attr("class")
+				?.match(/fc-\w+-button/g)?.[0]
+				?.split("-")?.[1];
+			value = value.replace("resourceTimeline", "timeGrid").replace("dayGrid", "timeGrid");
+			me.set_localStorage_option("cal_initialView", value);
+		});
 
 		me.$wrapper.on("click", ".btn-weekend", function () {
 			me.cal_options.weekends = !me.cal_options.weekends;
@@ -386,7 +388,7 @@ frappe.views.Planning = class frappePlanning {
 				resourceTimeGridPlugin,
 			],
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
-			initialView: defaults.initialView,
+			initialView: "resourceTimelineWeek",
 			headerToolbar: {
 				left: "resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth resourceTimeGridDay",
 				center: "prev,title,next",
@@ -397,7 +399,7 @@ frappe.views.Planning = class frappePlanning {
 			selectable: true,
 			selectMirror: true,
 			forceEventDuration: true,
-			weekends: defaults.weekends,
+			weekends: true,
 			nowIndicator: true,
 			resourceAreaColumns: this.get_resource_area_columns(),
 			resources: function (parameters, callback) {
@@ -405,7 +407,7 @@ frappe.views.Planning = class frappePlanning {
 					.xcall(me.get_resources_method || "frappe.desk.calendar.get_resource_ids", {
 						doctype: me.doctype,
 						resource: me.resource,
-						filters: me.list_view.filter_area.get()
+						filters: me.list_view.filter_area.get(),
 					})
 					.then((r) => {
 						r.push({ id: null, title: __("None") });
@@ -505,6 +507,7 @@ frappe.views.Planning = class frappePlanning {
 			refetchResourcesOnNavigate: true,
 			resourceAreaWidth: "20%",
 			slotMinWidth: 42,
+			...defaults,
 		};
 
 		if (this.options) {
@@ -648,6 +651,7 @@ frappe.views.Planning = class frappePlanning {
 				updated_args.args[this.resource] = resourceValue;
 			} else {
 				delete updated_args.args[this.resource];
+				delete updated_args.field_map.resourceId;
 			}
 		}
 
@@ -723,22 +727,26 @@ frappe.views.Planning = class frappePlanning {
 	}
 
 	get_resource_area_columns() {
-		const me = this;
 		return [
 			{
 				headerContent: __(this.list_view.resource_label),
-				field: 'title',
-				width: '100%',
-				cellContent: function (arg) {
-					const html = me.list_view.resource == "_assign" ? `<div class="flex align-items-start">
-							<div>${frappe.avatar(arg.resource.id)}</div>
-							<div class="ml-2">
-								<div>${arg.resource.title}</div>
-							</div>
-						</div
-					` : `<div>${arg.resource.title}</div>`
-					return { html: html }
-				}
+				field: "title",
+				width: "100%",
+				cellContent: (arg) => {
+					const func =
+						this.list_view.calendar_settings?.resourceView?.resourceCellContent;
+					if (typeof func === "function") {
+						const res = func(this, arg);
+						if (res) {
+							return res;
+						}
+					}
+					const html = frappe.render_template("resource_header", {
+						arg: arg,
+						planning: this,
+					});
+					return { html };
+				},
 			},
 		];
 	}

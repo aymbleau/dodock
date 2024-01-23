@@ -648,6 +648,7 @@ frappe.views.Planning = class frappePlanning {
 				updated_args.args[this.resource] = resourceValue;
 			} else {
 				delete updated_args.args[this.resource];
+				delete updated_args.field_map.resourceId;
 			}
 		}
 

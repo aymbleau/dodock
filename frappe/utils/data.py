@@ -1587,7 +1587,7 @@ def money_in_words(
 				+ fraction_currency
 			)
 
-	return out
+	return _("{0} only.", context="Money in words").format(out)
 
 
 #

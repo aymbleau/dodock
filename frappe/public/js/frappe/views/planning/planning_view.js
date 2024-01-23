@@ -404,7 +404,7 @@ frappe.views.Planning = class frappePlanning {
 					.xcall(me.get_resources_method || "frappe.desk.calendar.get_resource_ids", {
 						doctype: me.doctype,
 						resource: me.resource,
-						filters: me.list_view.filter_area.get()
+						filters: me.list_view.filter_area.get(),
 					})
 					.then((r) => {
 						r.push({ id: null, title: __("None") });
@@ -728,18 +728,21 @@ frappe.views.Planning = class frappePlanning {
 		return [
 			{
 				headerContent: __(this.list_view.resource_label),
-				field: 'title',
-				width: '100%',
+				field: "title",
+				width: "100%",
 				cellContent: function (arg) {
-					const html = me.list_view.resource == "_assign" ? `<div class="flex align-items-start">
+					const html =
+						me.list_view.resource == "_assign"
+							? `<div class="flex align-items-start">
 							<div>${frappe.avatar(arg.resource.id)}</div>
 							<div class="ml-2">
 								<div>${arg.resource.title}</div>
 							</div>
 						</div
-					` : `<div>${arg.resource.title}</div>`
-					return { html: html }
-				}
+					`
+							: `<div>${arg.resource.title}</div>`;
+					return { html: html };
+				},
 			},
 		];
 	}

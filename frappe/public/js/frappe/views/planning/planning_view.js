@@ -280,15 +280,12 @@ frappe.views.Planning = class frappePlanning {
 	get_default_options() {
 		return new Promise((resolve) => {
 			let initialView = localStorage.getItem("cal_initialView");
+			initialView = initialView
+				.replace("dayGrid", "resourceTimeline")
+				.replace("timeGrid", "resourceTimeline");
 			let weekends = localStorage.getItem("cal_weekends");
 			let defaults = {
-				initialView:
-					initialView &&
-					["timeGridDay", "timeGridWeek", "dayGridMonth"].includes(initialView)
-						? initialView
-								.replace("timeGrid", "resourceTimeline")
-								.replace("dayGrid", "resourceTimeline")
-						: "resourceTimelineMonth",
+				initialView: initialView ? initialView : "resourceTimelineDay",
 				weekends: weekends ? weekends : true,
 			};
 			resolve(defaults);
@@ -351,15 +348,16 @@ frappe.views.Planning = class frappePlanning {
 
 	bind() {
 		const me = this;
-		// const btn_group = me.$wrapper.find(".fc-button-group");
-		// btn_group.on("click", ".fc-button", function () {
-		// 	const value = $(this).hasClass("fc-timeGridWeek-button")
-		// 		? "timeGridWeek"
-		// 		: $(this).hasClass("fc-timeGridDay-button")
-		// 			? "timeGridDay"
-		// 			: "dayGridMonth";
-		// 	me.set_localStorage_option("cal_initialView", value);
-		// });
+		const btn_group = me.$wrapper.find(".fc-button-group");
+		btn_group.on("click", ".fc-button", function () {
+			// Find class like fc-*-button
+			let value = $(this)
+				.attr("class")
+				?.match(/fc-\w+-button/g)?.[0]
+				?.split("-")?.[1];
+			value = value.replace("resourceTimeline", "timeGrid").replace("dayGrid", "timeGrid");
+			me.set_localStorage_option("cal_initialView", value);
+		});
 
 		me.$wrapper.on("click", ".btn-weekend", function () {
 			me.cal_options.weekends = !me.cal_options.weekends;

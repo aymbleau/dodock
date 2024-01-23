@@ -491,7 +491,14 @@ frappe.views.Planning = class frappePlanning {
 				day: __("Day"),
 				resourceTimeGridDay: __("Vertical"),
 			},
-			eventDidMount: function (info) {
+			eventDidMount: (info) => {
+				const func = this.list_view.calendar_settings?.resourceView?.eventDidMount;
+				if (typeof func === "function") {
+					const res = func(this, info);
+					if (res) {
+						return res;
+					}
+				}
 				$(info.el).tooltip({
 					title: frappe.utils.html2text(info.event.title),
 					placement: "auto",

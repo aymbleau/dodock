@@ -3061,6 +3061,7 @@ zoom-out,ซูมออก,
 {0} not allowed to be renamed,{0} ไม่อนุญาตให้เปลี่ยนชื่อ,
 {0} not found,ไม่พบ {0},
 {0} of {1},{0} จาก {1},
+{0} only.,{0},Money in words
 {0} or {1},{0} หรือ {1},
 {0} record deleted,ลบ {0} บันทึกแล้ว,
 {0} records deleted,ลบ {0} รายการแล้ว,

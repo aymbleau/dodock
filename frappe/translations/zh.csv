@@ -3061,6 +3061,7 @@ zoom-out,缩小,
 {0} not allowed to be renamed,{0}不允许改名,
 {0} not found,{0}未找到,
 {0} of {1},第{0}项 / 共{1}项,
+{0} only.,{0},Money in words
 {0} or {1},{0}或{1},
 {0} record deleted,{0}记录已删除,
 {0} records deleted,已删除{0}条记录,

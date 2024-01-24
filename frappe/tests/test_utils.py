@@ -194,18 +194,18 @@ class TestFilters(FrappeTestCase):
 class TestMoney(FrappeTestCase):
 	def test_money_in_words(self):
 		nums_bhd = [
-			(5000, "Bahraini Dinar Five Thousand"),
-			(5000.0, "Bahraini Dinar Five Thousand"),
-			(0.1, "One Hundred Fils"),
-			(0, "Bahraini Dinar Zero"),
+			(5000, "Bahraini Dinar Five Thousand only."),
+			(5000.0, "Bahraini Dinar Five Thousand only."),
+			(0.1, "One Hundred Fils only."),
+			(0, "Bahraini Dinar Zero only."),
 			("Fail", ""),
 		]
 
 		nums_ngn = [
-			(5000, "Naira Five Thousand"),
-			(5000.0, "Naira Five Thousand"),
-			(0.1, "Ten Kobo"),
-			(0, "Naira Zero"),
+			(5000, "Naira Five Thousand only."),
+			(5000.0, "Naira Five Thousand only."),
+			(0.1, "Ten Kobo only."),
+			(0, "Naira Zero only."),
 			("Fail", ""),
 		]
 

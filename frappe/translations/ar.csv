@@ -3061,6 +3061,7 @@ zoom-out,تصغير,
 {0} not allowed to be renamed,{0} غير مسموح بإعادة تسميته,
 {0} not found,لم يتم العثور على {0},
 {0} of {1},{0} من {1},
+{0} only.,{0},Money in words
 {0} or {1},{0} أو {1},
 {0} record deleted,تم حذف السجل {0},
 {0} records deleted,{0} تم حذف السجلات,

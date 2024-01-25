@@ -9,6 +9,7 @@
   "label",
   "icon",
   "description",
+  "columns",
   "hidden",
   "link_details_section",
   "link_type",
@@ -116,7 +117,14 @@
    "ignore_xss_filter": 1,
    "label": "Description",
    "max_height": "7rem"
-  }
+  },
+  {
+    "default": "4",
+    "depends_on": "eval:parent.extends_page&&doc.type==\"Card Break\"",
+    "fieldname": "columns",
+    "fieldtype": "Int",
+    "label": "Columns"
+   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,

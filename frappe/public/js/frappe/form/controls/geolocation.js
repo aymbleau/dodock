@@ -95,11 +95,11 @@ frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.f
 	point_to_layer(geoJsonPoint, latlng) {
 		// Custom rules for how geojson data is rendered on the map
 		if (geoJsonPoint.properties.point_type == "circle") {
-			return L.circle(latlng, { radius: geoJsonPoint.properties.radius });
+			return L.circle(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(get_popup(latlng));
 		} else if (geoJsonPoint.properties.point_type == "circlemarker") {
-			return L.circleMarker(latlng, { radius: geoJsonPoint.properties.radius });
+			return L.circleMarker(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(get_popup(latlng));
 		} else {
-			return L.marker(latlng);
+			return L.marker(latlng).bindPopup(get_popup(latlng));
 		}
 	}
 
@@ -267,3 +267,28 @@ frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.f
 		!hide && this.fit_and_recenter_map();
 	}
 };
+
+const get_popup = (latlng) => {
+	let text = __("Latitude and longitude could not be found for this address");
+
+	if (latlng?.lat && latlng?.lng) {
+		let href = "";
+		let label = "";
+		if (frappe.boot.is_google_maps_enabled) {
+			href = `https://www.google.com/maps/search/?api=1&query=${latlng.lat},${latlng.lng}`;
+			label = __("Open in Google Maps");
+		} else {
+			href = `https://www.openstreetmap.org/directions?from=&to=${latlng.lat}%2C${latlng.lng}#map=13/${latlng.lat}/${latlng.lng}`;
+			label = __("Open in OpenStreetMap");
+		}
+		if (href && label) {
+			text = `<div class="text-center">
+				<a class="mr-4 green" href="${href}" target="_blank">
+					${frappe.utils.icon("map", "sm")} ${label}
+				</a>
+			</div>`;
+		}
+	}
+
+	return text;
+}

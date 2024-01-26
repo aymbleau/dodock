@@ -251,6 +251,13 @@ def get_website_settings(context=None):
 			context[k] = setting_value
 
 	for k in [
+		"navbar_template_values",
+		"footer_template_values",
+	]:
+		if setting_value := settings.get(k):
+			context[k] = frappe.parse_json(setting_value)
+
+	for k in [
 		"facebook_share",
 		"google_plus_one",
 		"twitter_share",

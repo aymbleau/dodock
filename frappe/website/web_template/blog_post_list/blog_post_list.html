@@ -1,8 +1,8 @@
 {% macro render_blog_post(post, is_full_width=False, align="Left") %}
 <a href="/{{ post.route or '#' }}" class="card blog-card" style="overflow: hidden;">
-	{% if post.image %}
+	{% if post.meta_image %}
 		<div class="card-img-container">
-			<img class="card-img" src="{{ post.image }}" alt="{{ post.title }}">
+			<img class="card-img" src="{{ post.meta_image }}" alt="{{ post.title }}">
 		</div>
 	{% else %}
 		<div class="card-img-top no-image">

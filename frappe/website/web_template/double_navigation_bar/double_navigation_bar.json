@@ -1,0 +1,106 @@
+{
+ "creation": "2024-01-26 08:59:18.484311",
+ "docstatus": 0,
+ "doctype": "Web Template",
+ "fields": [
+  {
+   "fieldname": "navitem_1",
+   "fieldtype": "Section Break",
+   "label": "Item 1",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_1_label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_1_url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_2",
+   "fieldtype": "Section Break",
+   "label": "Item 2",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_2_label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_2_url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_3",
+   "fieldtype": "Section Break",
+   "label": "Item 3",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_3_label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_3_url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_4",
+   "fieldtype": "Section Break",
+   "label": "Item 4",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_4_label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_4_url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_5",
+   "fieldtype": "Section Break",
+   "label": "Item 5",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_5_label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "navitem_5_url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 0
+  }
+ ],
+ "idx": 0,
+ "modified": "2024-01-26 14:10:11.494294",
+ "modified_by": "Administrator",
+ "module": "Website",
+ "name": "Double Navigation Bar",
+ "owner": "Administrator",
+ "standard": 1,
+ "template": "",
+ "type": "Navbar"
+}

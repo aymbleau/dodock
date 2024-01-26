@@ -35,7 +35,8 @@ def new_language(context, lang_code, app):
 		raise Exception("--site is required")
 
 	# init site
-	frappe.connect(site=context["sites"][0])
+	frappe.init(site=context["sites"][0])
+	frappe.connect()
 	translations = frappe.translate.get_untranslated(
 		lang_code, get_all=all, app=APP_MAPPING.get(app, app), write=False
 	)

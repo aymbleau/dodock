@@ -220,7 +220,13 @@ class CardDialog extends WidgetDialog {
 			{
 				fieldtype: "Data",
 				fieldname: "label",
-				label: "Label",
+				label: __("Label"),
+			},
+			{
+				fieldtype: "HTML Editor",
+				fieldname: "description",
+				label: __("Description"),
+				max_height: "7rem",
 			},
 			{
 				fieldname: "links",
@@ -450,7 +456,7 @@ class ShortcutDialog extends WidgetDialog {
 				fieldname: "doc_view",
 				label: "DocType View",
 				options:
-					"List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nnKanban\nImage",
+					"List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
 				description: __(
 					"Which view of the associated DocType should this shortcut take you to?"
 				),

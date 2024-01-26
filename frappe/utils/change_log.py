@@ -239,12 +239,14 @@ def check_release_on_github(owner: str, repo: str) -> tuple[Version, str] | tupl
 	if not repo:
 		raise ValueError("Repo cannot be empty")
 
-	# Get latest version from GitHub
-	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/releases")
-	if r.ok:
-		latest_non_beta_release = parse_latest_non_beta_release(r.json())
-		if latest_non_beta_release:
-			return Version(latest_non_beta_release), owner
+	# @dokos: Get latest version from Gitlab
+	project_req = requests.get(f"https://gitlab.com/api/v4/projects/{owner}%2F{repo}")
+	if project_req.ok:
+		r = requests.get(f"https://gitlab.com/api/v4/projects/{project_req.json().get('id')}/releases")
+		if r.ok:
+			latest_non_beta_release = parse_latest_non_beta_release(r.json())
+			if latest_non_beta_release:
+				return Version(latest_non_beta_release), owner
 
 	return None, None
 
@@ -256,7 +258,7 @@ def parse_github_url(remote_url: str) -> tuple[str, str] | tuple[None, None]:
 	if not remote_url:
 		raise ValueError("Remote URL cannot be empty")
 
-	pattern = r"github\.com[:/](.+)\/([^\.]+)"
+	pattern = r"gitlab\.com[:/](.+)\/([^\.]+)"
 	match = re.search(pattern, remote_url)
 
 	return (match[1], match[2]) if match else (None, None)

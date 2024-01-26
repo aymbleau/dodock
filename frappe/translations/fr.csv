@@ -8543,6 +8543,7 @@ zoom-out,Réduire,
 {0} of {1} ({2} rows with children),{0} sur {1} ({2} lignes avec les lignes de tableaux),
 {0} of {1} sent,{0} sur {1} envoyé,
 {0} of {1},{0} sur {1},
+{0} only.,{0},Money in words
 {0} or {1},{0} ou {1},
 {0} record deleted,{0} entrée(s) à supprimer,
 {0} records are not automatically deleted.,Les documents <strong>{0}</strong> ne sont pas supprimés automatiquement.,

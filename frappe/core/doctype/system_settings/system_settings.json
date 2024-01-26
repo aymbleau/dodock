@@ -93,9 +93,7 @@
   "background_workers",
   "enable_scheduler",
   "dormant_days",
-  "telemetry_section",
   "allow_error_traceback",
-  "enable_telemetry",
   "search_section",
   "link_field_results_limit"
  ],

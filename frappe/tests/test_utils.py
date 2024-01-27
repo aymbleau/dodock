@@ -1258,35 +1258,27 @@ class TestChangeLog(FrappeTestCase):
 	def test_check_release_on_github(self):
 		from semantic_version import Version
 
-		version, owner = check_release_on_github("frappe", "frappe")
+		version, owner = check_release_on_github("dokos", "dokos")
 
 		self.assertIsInstance(version, Version)
-		self.assertEqual(owner, "frappe")
+		self.assertEqual(owner, "dokos")
 
 		self.assertRaises(ValueError, check_release_on_github, owner=None, repo=None)
-		self.assertRaises(ValueError, check_release_on_github, owner=None, repo="frappe")
-		self.assertRaises(ValueError, check_release_on_github, owner="frappe", repo=None)
+		self.assertRaises(ValueError, check_release_on_github, owner=None, repo="dokos")
+		self.assertRaises(ValueError, check_release_on_github, owner="dokos", repo=None)
 
 	def test_get_remote_url(self):
-		self.assertIsInstance(get_remote_url("frappe"), str)
+		self.assertIsInstance(get_remote_url("dokos"), str)
 		self.assertRaises(ValueError, get_remote_url, app=None)
 		self.assertRaises(ValueError, get_remote_url, app="this_doesnt_exist")
 
 	def test_parse_github_url(self):
 		# using erpnext as repo in order to be different from the owner
-		owner, repo = parse_github_url("https://github.com/frappe/erpnext.git")
-		self.assertEqual(owner, "frappe")
-		self.assertEqual(repo, "erpnext")
+		owner, repo = parse_github_url("https://gitlab.com/dokos/dodock.git")
+		self.assertEqual(owner, "dokos")
+		self.assertEqual(repo, "dodock")
 
 		owner, repo = parse_github_url("https://github.com/frappe/erpnext")
-		self.assertEqual(owner, "frappe")
-		self.assertEqual(repo, "erpnext")
-
-		owner, repo = parse_github_url("git@github.com:frappe/erpnext.git")
-		self.assertEqual(owner, "frappe")
-		self.assertEqual(repo, "erpnext")
-
-		owner, repo = parse_github_url("https://gitlab.com/gitlab-org/gitlab")
 		self.assertIsNone(owner)
 		self.assertIsNone(repo)
 

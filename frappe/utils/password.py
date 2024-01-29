@@ -85,6 +85,14 @@ def check_password(user, pwd, doctype="User", fieldname="password", delete_track
 		.run(as_dict=True)
 	)
 
+	if result[0].password.startswith("$frappel$"):
+		frappe.msgprint(
+			_(
+				"Oops, looks like your password has not been changed in a while. Please click on 'Forgot Password?' to reset your password."
+			)
+		)
+		raise frappe.AuthenticationError(_("Incorrect User or Password"))
+
 	if not result or not passlibctx.verify(pwd, result[0].password):
 		raise frappe.AuthenticationError(_("Incorrect User or Password"))
 

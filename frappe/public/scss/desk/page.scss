@@ -85,6 +85,15 @@
 	}
 }
 
+// @dokos: Reduce padding for mobile
+.page-actions.col {
+	padding-inline-start: 0px;
+	flex-grow: 0;
+}
+.page-title.col {
+	padding-inline-end: 0px;
+}
+
 .view-actions .dropdown-menu {
 	margin-inline-start: -4px;
 

@@ -177,8 +177,6 @@ function format(field) {
 						<input
 							class="btn-reset input-xs font-weight-bold LinkCatalogItem__quantity"
 							type="number"
-							inputmode="numeric"
-							min="0"
 							:value="quantity"
 							:aria-label="__('Quantity')"
 							@change="($e) => setQuantity($e.target.value)"

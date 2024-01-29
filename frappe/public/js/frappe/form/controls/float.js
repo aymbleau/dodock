@@ -13,7 +13,7 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 
 		this.apply_configuration();
 
-		this.input.setAttribute("inputmode", "numeric");
+		// this.input.setAttribute("inputmode", "numeric");
 
 		this._set_placeholder();
 

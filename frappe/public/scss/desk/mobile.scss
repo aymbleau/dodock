@@ -201,9 +201,22 @@ body {
 		}
 	}
 
+	// Tighter design
 	.layout-main-section {
 		border-left-color: transparent !important;
 		border-right-color: transparent !important;
+		margin-inline: -8px;
+	}
+	.form-section {
+		padding-inline: 0px;
+	}
+
+	// Fix for grids
+	.layout-main-section-wrapper {
+		overflow-x: clip;
+	}
+	.form-grid .row-index {
+		display: none !important;
 	}
 
 	// listviews

@@ -599,10 +599,11 @@
 @media (max-width: map-get($grid-breakpoints, "md")) {
 	.form-grid-container {
 		// Scrollable grid on mobile, better than making it unusable.
-		overflow-x: scroll;
+		// overflow-x: scroll;
 
 		.form-grid {
-			min-width: 738px;
+			// min-width: 738px;
+			min-width: 600px;
 		}
 	}
 

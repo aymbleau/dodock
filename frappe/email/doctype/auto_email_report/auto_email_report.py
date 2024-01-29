@@ -44,12 +44,12 @@ class AutoEmailReport(Document):
 
 		data_modified_till: DF.Int
 		day_of_week: DF.Literal[
-			"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
-		]
++			"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
++		]
 		description: DF.TextEditor | None
 		dynamic_date_period: DF.Literal[
-			"", "Daily", "Weekly", "Monthly", "Quarterly", "Half Yearly", "Yearly"
-		]
++			"", "Daily", "Weekly", "Monthly", "Quarterly", "Half Yearly", "Yearly"
++		]
 		email_to: DF.SmallText
 		enabled: DF.Check
 		filter_meta: DF.Text | None
@@ -400,4 +400,4 @@ def get_half_year_start(as_str=False):
 
 	result_date = datetime.date(year, month, day)
 
-	return result_date if not as_str else result_date.strftime(DATE_FORMAT)
+    return result_date if not as_str else result_date.strftime(DATE_FORMAT)

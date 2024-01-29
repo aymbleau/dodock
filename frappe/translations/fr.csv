@@ -4704,6 +4704,7 @@ Only {0} emailed reports are allowed per user.,Seuls {0} rapports envoyés par c
 Only {0} emailed reports are allowed per user,Seulement {0} rapports envoyés par Email sont autorisés par utilisateur,
 Only {0} entries shown. Please filter for more specific results.,Seulement {0} entrées affichées. Veuillez filtrer pour des résultats plus spécifiques.,
 Oops! Something went wrong,Oups ! Quelque chose a mal tourné,
+"Oops, looks like your password has not been changed in a while. Please click on 'Forgot Password?' to reset your password.","Il semble que votre mot de passe n'ait pas été changé depuis longtemps. Veuillez cliquer sur ""Mot de passe oublié ?"" pour réinitialiser votre mot de passe.",
 "Oops, there are no slides to display.","Oups, il n'y a pas de diapositive à afficher.",Slide View
 "Oops, you are not allowed to know that","Oups, vous n'êtes pas autorisé à savoir ça",
 "Oops, your automated backup to %s failed.","Oups, votre sauvegarde automatique vers %s a échoué.",

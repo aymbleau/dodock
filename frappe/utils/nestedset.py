@@ -392,7 +392,7 @@ def get_ancestors_of(doctype, name, order_by="lft desc", limit=None):
 
 def get_descendants_of(doctype, name, order_by="lft desc", limit=None, ignore_permissions=False):
 	"""Return descendants of the current record"""
-	lft, rgt = frappe.db.get_value(doctype, name, ["lft", "rgt"])
+	lft, rgt = frappe.db.get_value(doctype, name, ["lft", "rgt"]) or (0, 0)
 
 	if rgt - lft <= 1:
 		return []

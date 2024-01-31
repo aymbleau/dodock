@@ -4,7 +4,7 @@
  "allow_rename": 1,
  "autoname": "field:currency_name",
  "creation": "2013-01-28 10:06:02",
- "description": "**Currency** Master",
+ "description": "Currency list stores the currency value, its symbol and fraction unit",
  "doctype": "DocType",
  "document_type": "Setup",
  "engine": "InnoDB",
@@ -76,18 +76,18 @@
    "fieldname": "title",
    "fieldtype": "Data",
    "label": "Title"
-},
-{
- "default": "0",
- "fieldname": "symbol_on_right",
- "fieldtype": "Check",
- "label": "Show Currency Symbol on Right Side"
+  },
+  {
+   "default": "0",
+   "fieldname": "symbol_on_right",
+   "fieldtype": "Check",
+   "label": "Show Currency Symbol on Right Side"
   }
  ],
  "icon": "income",
  "idx": 1,
  "links": [],
- "modified": "2023-02-20 16:33:50.446725",
+ "modified": "2024-01-30 13:18:12.053557",
  "modified_by": "Administrator",
  "module": "Geo",
  "name": "Currency",

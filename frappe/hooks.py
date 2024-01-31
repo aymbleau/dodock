@@ -1,5 +1,3 @@
-from frappe import _
-
 from . import __version__ as app_version  # noqa
 
 app_name = "frappe"
@@ -149,7 +147,7 @@ has_permission = {
 
 standard_portal_menu_items = [
 	{
-		"title": _("Events"),
+		"title": "Events",
 		"route": "/events",
 		"reference_doctype": "Event",
 		"role": "Customer",

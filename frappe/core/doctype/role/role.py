@@ -99,6 +99,23 @@ class Role(Document):
 			if user_type != user.user_type:
 				user.save()
 
+	@frappe.whitelist()
+	def duplicate_with_permissions(self, new_role_name):
+		from frappe.core.page.permission_manager.permission_manager import get_permissions, add, update
+		from frappe.permissions import rights
+
+		new_role = frappe.copy_doc(self)
+		new_role.role_name = new_role_name
+		new_role.insert()
+
+		permissions = get_permissions(role=self.name)
+		for permission in permissions:
+			add(permission.parent, new_role.name, permission.permlevel)
+			for right in rights:
+				update(permission.parent, new_role.name, permission.permlevel, right, permission.get(right), if_owner=permission.get("if_owner"))
+
+		return new_role.name
+
 
 def get_info_based_on_role(role, field="email", ignore_permissions=False):
 	"""Get information of all users that have been assigned this role"""

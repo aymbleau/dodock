@@ -5,9 +5,9 @@
  "doctype": "Web Template",
  "fields": [
   {
-   "fieldname": "doctype",
+   "fieldname": "target_doctype",
    "fieldtype": "Link",
-   "label": "Doctype",
+   "label": "Doctype (must have a web view)",
    "options": "DocType",
    "reqd": 1
   },
@@ -36,33 +36,37 @@
    "reqd": 0
   },
   {
+   "default": "image",
+   "fieldname": "image_field",
+   "fieldtype": "Data",
+   "label": "Image Field",
+   "reqd": 0
+  },
+  {
    "fieldname": "card_title",
    "fieldtype": "Data",
    "label": "Title Field",
    "reqd": 0
   },
   {
-   "__unsaved": 1,
    "fieldname": "subtitle_field",
    "fieldtype": "Data",
    "label": "Subtitle Field",
    "reqd": 0
   },
   {
-   "fieldname": "description",
+   "fieldname": "description_field",
    "fieldtype": "Data",
    "label": "Description Field",
    "reqd": 0
   },
   {
-   "__unsaved": 1,
    "fieldname": "date_field",
    "fieldtype": "Data",
    "label": "Date Field",
    "reqd": 0
   },
   {
-   "__unsaved": 1,
    "fieldname": "parameters",
    "fieldtype": "Section Break",
    "label": "Parameters",
@@ -73,6 +77,13 @@
    "fieldtype": "Data",
    "label": "Limit",
    "reqd": 0
+  },
+  {
+   "default": "modified desc",
+   "fieldname": "sort_field",
+   "fieldtype": "Data",
+   "label": "Sort Field",
+   "reqd": 1
   },
   {
    "fieldname": "filters",
@@ -93,11 +104,11 @@
    "reqd": 0
   }
  ],
- "idx": 0,
- "modified": "2024-02-01 13:39:33.057554",
+ "idx": 12,
+ "modified": "2024-02-01 16:09:38.235261",
  "modified_by": "Administrator",
  "module": "Website",
- "name": "Generic Card Gallery",
+ "name": "Generic Doc Cards",
  "owner": "Administrator",
  "standard": 1,
  "template": "",

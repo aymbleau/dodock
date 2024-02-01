@@ -1,0 +1,101 @@
+{% macro render_card_doc(generic_card, is_full_width=False, align="Left") %}
+
+{% set title = frappe.db.get_value(generic_card.doctype, generic_card.name, card_title) or '' %}
+{% set image = frappe.db.get_value(generic_card.doctype, generic_card.name, image_field) or '' %}
+
+<a href="/{{ generic_card.route or '#' }}" class="card generic-card" style="overflow: hidden;">
+	{% if image %}
+		<div class="card-img-container">
+			<img class="card-img" src="{{ image }}" alt="{{ title }}">
+		</div>
+	{% else %}
+		<div class="card-img-top no-image">
+			<p class="text-center">{{ title }}</p>
+		</div>
+	{% endif %}
+
+	{{ generic_card_body(generic_card, align) }}
+</a>
+{% endmacro %}
+
+{%- macro generic_card_body(generic_card, align) -%}
+
+{% set title = frappe.db.get_value(generic_card.doctype, generic_card.name, card_title) or '' %}
+{% set subtitle = frappe.db.get_value(generic_card.doctype, generic_card.name, subtitle_field) or '' %}
+{% set description = frappe.db.get_value(generic_card.doctype, generic_card.name, description_field) or '' %}
+
+<div class="card-body w-100 pt-4 d-flex flex-column">
+	<div>
+		<span class="product-title">{{ title or "" }}</span>
+        <div class="product-category">
+			<span>{{ subtitle }}</span>
+		</div>
+		<p class="generic_card-description text-muted">{{ description or "" }}</p>
+	</div>
+	<div class="generic-card-footer">
+		<div class="text-muted">
+			<div class="small">
+				{{ frappe.format_date(generic_card.date_field) }}
+			</div>
+		</div>
+	</div>
+</div>
+{% endmacro %}
+
+{% set primary_action = frappe.db.get_value("DocType", target_doctype, "route") %}
+
+{% if not primary_action_label %}
+{% set primary_action_label = _("View List") %}
+{% endif %}
+
+<div class="section-with-cards item-card-group-section">
+	<div class="item-group-header d-flex justify-content-between">
+		<div class="title-section">
+			{%- if section_title -%}
+			<h2 class="section-title">
+				{{ section_title }}
+			</h2>
+			{%- endif -%}
+			{%- if subtitle -%}
+			<p class="section-description">
+				{{ subtitle }}
+			</p>
+			{%- endif -%}
+		</div>
+		<div class="primary-action-section">
+			{%- if primary_action -%}
+			<a href="{{ primary_action }}" class="btn btn-primary pull-right">
+				{{ primary_action_label }}
+			</a>
+			{%- endif -%}
+		</div>
+	</div>
+
+	<div style="display: flex; flex-wrap: wrap; gap: 1em; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-template-rows: 1fr; align-items: stretch; justify-items: stretch;">
+		{% set ns = namespace(query_filters=[[target_doctype, 'published', '=', '1']]) %}
+		{%- for filter in filters -%}
+			{% if filter.fieldname and filter.value %}
+				{% set new_filter = [target_doctype, filter.fieldname, '=', filter.value] %}
+				{%- set ns.query_filters = ns.query_filters + [new_filter] -%}
+			{% endif %}
+		{% endfor %}
+		{%- set card_list = frappe.get_all(
+			target_doctype,
+			ns.query_filters,
+			order_by= sort_field,
+			limit=limit if limit else 24
+		) -%}
+		{%- for generic_card in card_list: -%}
+			{%- set generic_card = frappe.get_doc(target_doctype, generic_card) -%}
+			{{ render_card_doc(generic_card, is_full_width=True, align='Center') }}
+		{%- endfor -%}
+	</div>
+
+	{%- if primary_action and (card_list | length) >= 24 -%}
+	<div class="text-center m-4">
+		<a href="{{ primary_action }}" class="btn btn-primary btn-lg">
+			{{ primary_action_label }}
+		</a>
+	</div>
+	{%- endif -%}
+</div>

@@ -379,9 +379,15 @@ frappe.ui.form.Form = class FrappeForm {
 			e.stopPropagation();
 			e.preventDefault();
 
+			if (e.target.closest(".file-uploader")) {
+				// Check if the drop is done inside a FileUploader.
+				// This avoid errors when a file-uploader is inlined in a HTML field.
+				return;
+			}
+
 			if (me.doc.__islocal) {
 				frappe.msgprint(__("Please save before attaching."));
-				throw "attach error";
+				throw new Error("Please save before attaching.");
 			}
 
 			new frappe.ui.FileUploader({

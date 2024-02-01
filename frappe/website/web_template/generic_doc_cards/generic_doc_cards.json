@@ -1,0 +1,116 @@
+{
+ "__unsaved": 1,
+ "creation": "2024-02-01 12:00:53.470575",
+ "docstatus": 0,
+ "doctype": "Web Template",
+ "fields": [
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Doctype (must have a web view)",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Section content",
+   "reqd": 0
+  },
+  {
+   "fieldname": "section_title",
+   "fieldtype": "Data",
+   "label": "Section Title",
+   "reqd": 0
+  },
+  {
+   "fieldname": "primary_action_label",
+   "fieldtype": "Data",
+   "label": "Primary Action Label",
+   "reqd": 0
+  },
+  {
+   "fieldname": "card_content",
+   "fieldtype": "Section Break",
+   "label": "Card content",
+   "reqd": 0
+  },
+  {
+   "default": "image",
+   "fieldname": "image_field",
+   "fieldtype": "Data",
+   "label": "Image Field",
+   "reqd": 0
+  },
+  {
+   "fieldname": "card_title",
+   "fieldtype": "Data",
+   "label": "Title Field",
+   "reqd": 0
+  },
+  {
+   "fieldname": "subtitle_field",
+   "fieldtype": "Data",
+   "label": "Subtitle Field",
+   "reqd": 0
+  },
+  {
+   "fieldname": "description_field",
+   "fieldtype": "Data",
+   "label": "Description Field",
+   "reqd": 0
+  },
+  {
+   "fieldname": "date_field",
+   "fieldtype": "Data",
+   "label": "Date Field",
+   "reqd": 0
+  },
+  {
+   "fieldname": "parameters",
+   "fieldtype": "Section Break",
+   "label": "Parameters",
+   "reqd": 0
+  },
+  {
+   "fieldname": "limit",
+   "fieldtype": "Data",
+   "label": "Limit",
+   "reqd": 0
+  },
+  {
+   "default": "modified desc",
+   "fieldname": "sort_field",
+   "fieldtype": "Data",
+   "label": "Sort Field",
+   "reqd": 1
+  },
+  {
+   "fieldname": "filters",
+   "fieldtype": "Table Break",
+   "label": "Filters",
+   "reqd": 0
+  },
+  {
+   "fieldname": "fieldname",
+   "fieldtype": "Data",
+   "label": "Fieldname",
+   "reqd": 0
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "label": "Value",
+   "reqd": 0
+  }
+ ],
+ "idx": 12,
+ "modified": "2024-02-01 16:09:38.235261",
+ "modified_by": "Administrator",
+ "module": "Website",
+ "name": "Generic Doc Cards",
+ "owner": "Administrator",
+ "standard": 1,
+ "template": "",
+ "type": "Section"
+}

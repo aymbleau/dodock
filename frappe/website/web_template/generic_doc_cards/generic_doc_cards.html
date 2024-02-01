@@ -26,15 +26,15 @@
 
 <div class="card-body w-100 pt-4 d-flex flex-column">
 	<div>
-		<span class="product-title">{{ title or "" }}</span>
-        <div class="product-category">
+		<span id="generic-card-title" class="product-title">{{ title or "" }}</span>
+        <div id="generic-card-subtitle" class="product-category">
 			<span>{{ subtitle }}</span>
 		</div>
-		<p class="generic_card-description text-muted">{{ description or "" }}</p>
+		<p id="generic-card-description" class="generic_card-description text-muted">{{ description or "" }}</p>
 	</div>
 	<div class="generic-card-footer">
 		<div class="text-muted">
-			<div class="small">
+			<div id="generic-card-date" class="small">
 				{{ frappe.format_date(generic_card.date_field) }}
 			</div>
 		</div>
@@ -52,12 +52,12 @@
 	<div class="item-group-header d-flex justify-content-between">
 		<div class="title-section">
 			{%- if section_title -%}
-			<h2 class="section-title">
+			<h2 id="generic-title" class="section-title">
 				{{ section_title }}
 			</h2>
 			{%- endif -%}
 			{%- if subtitle -%}
-			<p class="section-description">
+			<p id="generic-subtitle" class="section-description">
 				{{ subtitle }}
 			</p>
 			{%- endif -%}

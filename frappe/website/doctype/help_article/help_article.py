@@ -152,6 +152,10 @@ def get_category_list(doctype, txt=None, filters=None, limit_start=0, limit_page
 	if not filters:
 		filters = []
 
+	if filters.get("category"):
+		filters["name"] = filters["category"]
+		filters.pop("category")
+
 	filters.published = 1
 
 	return frappe.get_all("Help Category", filters=filters, fields=["name", "route", "category_name", "category_description", "help_articles", "cover_image"])

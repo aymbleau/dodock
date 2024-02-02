@@ -22,6 +22,7 @@ frappe.ui.CardGroup = class CardGroup {
 class Card {
 	constructor({
 		title,
+		subtitle,
 		description,
 		image,
 		image_alt,
@@ -53,8 +54,15 @@ class Card {
 		card_title.innerText = this.title || "";
 		card_body.appendChild(card_title);
 
+		if (this.subtitle) {
+			const card_subtitle = document.createElement("h6");
+			card_subtitle.classList.add("card-subtitle");
+			card_subtitle.innerText = this.subtitle;
+			card_body.appendChild(card_subtitle);
+		}
+
 		const card_description = document.createElement("p");
-		card_description.classList.add("card-text");
+		card_description.classList.add("card-text", "mt-2");
 		card_description.innerHTML = this.description || "";
 		card_body.appendChild(card_description);
 

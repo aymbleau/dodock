@@ -737,7 +737,7 @@ def get_append_to(
 			fields=["doc_type"],
 		)
 	)
-	return [[d] for d in set(email_append_to_list) if txt in d]
+	return [[d] for d in set(email_append_to_list) if txt.lower() in _(d).lower()]
 
 
 def notify_unreplied():

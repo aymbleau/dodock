@@ -1282,7 +1282,7 @@ class TestChangeLog(FrappeTestCase):
 		self.assertRaises(ValueError, check_release_on_github, owner="dokos", repo=None)
 
 	def test_get_remote_url(self):
-		self.assertIsInstance(get_remote_url("dokos"), str)
+		self.assertIsInstance(get_remote_url("frappe"), str)
 		self.assertRaises(ValueError, get_remote_url, app=None)
 		self.assertRaises(ValueError, get_remote_url, app="this_doesnt_exist")
 

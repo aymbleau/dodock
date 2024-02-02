@@ -809,6 +809,7 @@ def run_tests(
 			return
 
 		ret = frappe.test_runner.main(
+			site,
 			app,
 			module,
 			doctype,

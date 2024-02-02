@@ -208,7 +208,6 @@
 		<ImageCropper
 			v-if="show_image_cropper && wrapper_ready"
 			:file="files[crop_image_with_index]"
-			:hide_private_checkbox="forced_file_visibility"
 			:fixed_aspect_ratio="restrictions.crop_image_aspect_ratio"
 			@toggle_image_cropper="toggle_image_cropper(-1)"
 			@upload_after_crop="trigger_upload = true"

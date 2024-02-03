@@ -392,4 +392,4 @@ def get_half_year_start(as_str=False):
 
 	result_date = datetime.date(year, month, day)
 
-    return result_date if not as_str else result_date.strftime(DATE_FORMAT)
+	return result_date if not as_str else result_date.strftime(DATE_FORMAT)

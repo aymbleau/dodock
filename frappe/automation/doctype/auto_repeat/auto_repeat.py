@@ -502,7 +502,7 @@ def get_auto_repeat_doctypes(doctype, txt, searchfield, start, page_len, filters
 	docs += [r.name for r in res]
 	docs = set(list(docs))
 
-	return [[d] for d in docs if txt in d]
+	return [[d] for d in docs if txt.lower() in _(d).lower()]
 
 
 @frappe.whitelist()

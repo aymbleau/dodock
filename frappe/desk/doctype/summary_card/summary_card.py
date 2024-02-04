@@ -1,7 +1,7 @@
 # Copyright (c) 2023, Dokos SAS and contributors
 # For license information, please see license.txt
 
-from functools import cache
+from functools import cached_property
 from typing import Any, Literal
 
 import frappe
@@ -12,7 +12,6 @@ from frappe.modules.utils import export_module_json
 from frappe.utils.safe_block_eval import safe_block_eval
 
 
-@cache
 def get_filters_global_context():
 	today = frappe.utils.nowdate()
 	week_start = frappe.utils.get_first_day_of_week(today)
@@ -127,6 +126,10 @@ class SummaryCard(Document):
 		row._index = index
 		return row
 
+	@cached_property
+	def filters_global_context(self):
+		return get_filters_global_context()
+
 	def get_filters_context_for_row(
 		self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"
 	):
@@ -136,7 +139,7 @@ class SummaryCard(Document):
 			"doctype": row._dt,
 			"parent_filters": parent.get("_filters") or [],
 		}
-		return get_filters_global_context() | local_ctx
+		return self.filters_global_context.copy() | local_ctx
 
 	def evaluate(self, code, _locals=None):
 		if self.is_public:

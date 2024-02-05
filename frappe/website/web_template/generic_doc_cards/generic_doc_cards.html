@@ -26,6 +26,7 @@
 {% if desc_length %}
 	{% set description = description[0:desc_length - 1] + '...' %}
 {% endif %}
+{% set footer = frappe.db.get_value(generic_card.doctype, generic_card.name, footer_field) or '' %}
 
 <div class="card-body w-100 pt-4 d-flex flex-column">
 	<div>
@@ -37,8 +38,8 @@
 	</div>
 	<div class="generic-card-footer">
 		<div class="text-muted">
-			<div id="generic-card-date" class="small">
-				{{ frappe.format_date(generic_card.date_field) }}
+			<div id="generic-card-footer" class="small">
+				{{ footer }}
 			</div>
 		</div>
 	</div>

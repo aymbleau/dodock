@@ -273,7 +273,7 @@ def get_remote_url(app: str) -> str | None:
 		raise ValueError("This app is not installed")
 
 	app_path = frappe.get_app_path(app, "..")
-	remote = "upstream" if frappe.flags.in_test else ""
+	remote = "upstream" if frappe.flags.in_test else "" #@dokos
 	try:
 		# Check if repo has a remote URL
 		remote_url = subprocess.check_output(f"cd {app_path} && git ls-remote {remote} --get-url", shell=True)

@@ -221,9 +221,7 @@ def get_dict(fortype: str, name: str | None = None) -> dict[str, str]:
 				.select(PseudoColumn("'Web Template Field:'"), "label")
 			).run()
 			messages += (frappe.qb.from_("Onboarding Step").select(PseudoColumn("''"), "title")).run()
-			messages += (
-				frappe.qb.from_("Number Card").select(PseudoColumn("'Number Card:'"), "label")
-			).run()
+			messages += (frappe.qb.from_("Number Card").select(PseudoColumn("'Number Card:'"), "label")).run()
 			messages += (
 				frappe.qb.from_("Dashboard Chart").select(PseudoColumn("'Dashboard Chart:'"), "chart_name")
 			).run()
@@ -258,7 +256,7 @@ def get_dict_from_hooks(fortype, name):
 	translated_dict = {}
 
 	hooks = frappe.get_hooks("get_translated_dict")
-	for (hook_fortype, fortype_name) in hooks:
+	for hook_fortype, fortype_name in hooks:
 		if hook_fortype == fortype and fortype_name == name:
 			for method in hooks[(hook_fortype, fortype_name)]:
 				translated_dict.update(frappe.get_attr(method)())
@@ -295,9 +293,7 @@ def get_lang_js(fortype: str, name: str) -> str:
 	:param fortype: Type of object, e.g. `DocType`
 	:param name: Document name
 	"""
-	return (
-		f"\n\n$.extend(frappe._messages, {json.dumps(get_dict(fortype, name), separators=(',', ':'))});"
-	)
+	return f"\n\n$.extend(frappe._messages, {json.dumps(get_dict(fortype, name), separators=(',', ':'))});"
 
 
 def get_all_translations(lang: str) -> dict[str, str]:
@@ -536,9 +532,7 @@ def get_messages_from_doctype(name, context=True):
 	messages.extend(d.role for d in meta.get("permissions") if d.role)
 	messages = [message for message in messages if message]
 	if context:
-		messages = [
-			("DocType: " + name, message, name) for message in messages if is_translatable(message)
-		]
+		messages = [("DocType: " + name, message, name) for message in messages if is_translatable(message)]
 	else:
 		messages = [("DocType: " + name, message) for message in messages if is_translatable(message)]
 
@@ -740,7 +734,9 @@ def get_messages_from_workspace(name):
 		content = frappe.parse_json(desk_page.get("content"))
 		for c in content:
 			if c.get("type") == "header" and c.get("data", {}).get("text"):
-				messages.append(("Workspace header: ", frappe.utils.strip_html(c.get("data", {}).get("text"))))
+				messages.append(
+					("Workspace header: ", frappe.utils.strip_html(c.get("data", {}).get("text")))
+				)
 
 	for shortcut in desk_page.shortcuts:
 		if shortcut.get("format"):
@@ -1353,9 +1349,7 @@ def write_translations_file(app, lang, full_dict=None, app_messages=None):
 
 	tpath = frappe.get_app_path(app, "translations")
 	frappe.create_folder(tpath)
-	write_csv_file(
-		os.path.join(tpath, lang + ".csv"), app_messages, full_dict or get_all_translations(lang)
-	)
+	write_csv_file(os.path.join(tpath, lang + ".csv"), app_messages, full_dict or get_all_translations(lang))
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1483,7 +1477,7 @@ def print_language(language: str):
 	Usage:
 	```
 	with print_language("de"):
-	    html = frappe.get_print( ... )
+	    html = frappe.get_print(...)
 	```
 	"""
 	if not language or language == frappe.local.lang:

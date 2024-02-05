@@ -61,9 +61,7 @@ def create_email_flag_queue(names, action):
 		communication = frappe.qb.DocType("Communication")
 		uid, seen_status, email_account = (
 			frappe.qb.from_(communication)
-			.select(
-				IfNull(communication.uid, -1), IfNull(communication.seen, 0), communication.email_account
-			)
+			.select(IfNull(communication.uid, -1), IfNull(communication.seen, 0), communication.email_account)
 			.where(communication.name == name)
 			.run()[0]
 		)
@@ -135,9 +133,7 @@ def mark_as_spam(communication: str, sender: str):
 	set_value("Communication", communication, "email_status", "Spam")
 
 
-def link_communication_to_document(
-	doc, reference_doctype, reference_name, ignore_communication_links
-):
+def link_communication_to_document(doc, reference_doctype, reference_name, ignore_communication_links):
 	if not ignore_communication_links:
 		doc.reference_doctype = reference_doctype
 		doc.reference_name = reference_name

@@ -184,9 +184,7 @@ def get_user_pages_or_reports(parent, cache=False):
 		frappe.qb.from_(customRole)
 		.from_(hasRole)
 		.from_(parentTable)
-		.select(
-			customRole[parent.lower()].as_("name"), customRole.modified, customRole.ref_doctype, *columns
-		)
+		.select(customRole[parent.lower()].as_("name"), customRole.modified, customRole.ref_doctype, *columns)
 		.where(
 			(hasRole.parent == customRole.name)
 			& (parentTable.name == customRole[parent.lower()])
@@ -209,9 +207,7 @@ def get_user_pages_or_reports(parent, cache=False):
 		.from_(parentTable)
 		.select(parentTable.name.as_("name"), parentTable.modified, *columns)
 		.where(
-			(hasRole.role.isin(roles))
-			& (hasRole.parent == parentTable.name)
-			& (parentTable.name.notin(subq))
+			(hasRole.role.isin(roles)) & (hasRole.parent == parentTable.name) & (parentTable.name.notin(subq))
 		)
 		.distinct()
 	)
@@ -457,7 +453,5 @@ def get_default_doctype_views() -> dict[str, str]:  # @dokos
 	"""Returns a mapping from a DocType to its default view, if it is not List.
 	Note: Uses frappe.get_list() so returns partial results if some DocTypes are not accessible."""
 	filters = [("default_view", "not in", (None, "List", ""))]
-	results: list = frappe.get_all(
-		"DocType", fields=["name", "default_view"], filters=filters, as_list=True
-	)
+	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
 	return dict(results)

@@ -39,22 +39,17 @@ def add_random_children(doc: "Document", fieldname: str, rows, randomize: dict, 
 
 
 def get_random(doctype: str, filters: dict = None, doc: bool = False):
-	from frappe.desk.reportview import get_filters_cond
-
 	condition = []
 	if filters:
-		get_filters_cond(doctype, filters, condition, ignore_permissions=True)
-
+		condition.extend("{}='{}'".format(key, str(val).replace("'", "'")) for key, val in filters.items())
 	condition = " where " + " and ".join(condition) if condition else ""
 
 	out = frappe.db.multisql(
 		{
-			"mariadb": """select name from `tab%s` %s
-		order by RAND() limit 1 offset 0"""
-			% (doctype, condition),
-			"postgres": """select name from `tab%s` %s
-		order by RANDOM() limit 1 offset 0"""
-			% (doctype, condition),
+			"mariadb": f"""select name from `tab{doctype}` {condition}
+		order by RAND() limit 1 offset 0""",
+			"postgres": f"""select name from `tab{doctype}` {condition}
+		order by RANDOM() limit 1 offset 0""",
 		}
 	)
 

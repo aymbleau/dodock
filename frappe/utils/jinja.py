@@ -129,7 +129,9 @@ def get_jloader():
 		apps = frappe.get_hooks("template_apps")
 		if not apps:
 			apps = list(
-				reversed(frappe.local.flags.web_pages_apps or frappe.get_installed_apps(_ensure_on_bench=True))
+				reversed(
+					frappe.local.flags.web_pages_apps or frappe.get_installed_apps(_ensure_on_bench=True)
+				)
 			)
 
 		if "frappe" not in apps:
@@ -168,9 +170,7 @@ def transform_template_blot(template, context):
 	soup.insert(
 		0,
 		"{% "
-		+ " set doc_values = frappe.get_doc('{}', '{}') ".format(
-			context.get("doctype"), context.get("name")
-		)
+		+ " set doc_values = frappe.get_doc('{}', '{}') ".format(context.get("doctype"), context.get("name"))
 		+ " %}",
 	)
 	fields = soup.find_all("template-blot")
@@ -225,9 +225,7 @@ def transform_template_blot(template, context):
 def get_newtag_string(field, context):
 	docname = None
 
-	if (field.get("data-reference") == "name" and "doc" in context) or field.get(
-		"data-reference"
-	) != "name":
+	if (field.get("data-reference") == "name" and "doc" in context) or field.get("data-reference") != "name":
 		docname = field["data-doctype"].replace(" ", "").lower()
 
 	if field.get("data-fieldtype") == "Table":

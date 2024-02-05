@@ -20,6 +20,7 @@ class WebPageView(Document):
 		browser: DF.Data | None
 		browser_version: DF.Data | None
 		campaign: DF.Data | None
+		content: DF.Data | None
 		is_unique: DF.Data | None
 		medium: DF.Data | None
 		path: DF.Data | None

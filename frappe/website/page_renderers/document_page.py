@@ -98,8 +98,8 @@ def _find_matching_document_webview(route: str) -> tuple[str, str] | None:
 		try:
 			docname = None
 			if meta.is_virtual:
-				if doclist := frappe.get_all(doctype, filters, "name", limit=1):
-					docname = doclist[0]
+				if doclist := frappe.get_all(doctype, filters=filters, fields=["name"], limit=1):
+					docname = doclist[0].get("name")
 			else:
 				docname = frappe.db.get_value(doctype, filters, "name")
 

@@ -81,7 +81,8 @@ frappe.form.formatters = {
 		}
 	},
 	Int: function (value, docfield, options) {
-		if (value === null) {
+		// @dokos(function)
+		if (value == null || value === "") {
 			return "";
 		}
 

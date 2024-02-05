@@ -61,6 +61,13 @@
    "reqd": 0
   },
   {
+   "default": "200",
+   "fieldname": "desc_length",
+   "fieldtype": "Int",
+   "label": "Limit numbers of characters in description to",
+   "reqd": 0
+  },
+  {
    "fieldname": "date_field",
    "fieldtype": "Data",
    "label": "Date Field",
@@ -104,8 +111,8 @@
    "reqd": 0
   }
  ],
- "idx": 12,
- "modified": "2024-02-01 16:09:38.235261",
+ "idx": 18,
+ "modified": "2024-02-05 14:58:11.813302",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Generic Doc Cards",

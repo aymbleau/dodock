@@ -30,6 +30,12 @@
    "reqd": 0
   },
   {
+   "fieldname": "primary_action",
+   "fieldtype": "Data",
+   "label": "Primary Action URL",
+   "reqd": 0
+  },
+  {
    "fieldname": "card_content",
    "fieldtype": "Section Break",
    "label": "Card content",
@@ -112,7 +118,7 @@
   }
  ],
  "idx": 18,
- "modified": "2024-02-05 14:58:11.813302",
+ "modified": "2024-02-05 15:28:27.902800",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Generic Doc Cards",

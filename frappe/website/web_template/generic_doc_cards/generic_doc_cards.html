@@ -23,8 +23,8 @@
 {% set title = frappe.db.get_value(generic_card.doctype, generic_card.name, card_title) or '' %}
 {% set subtitle = frappe.db.get_value(generic_card.doctype, generic_card.name, subtitle_field) or '' %}
 {% set description = frappe.db.get_value(generic_card.doctype, generic_card.name, description_field) or '' %}
-{% if generic_card.desc_length %}
-	{% set description = str(description[0:generic_card.desc_length - 1] + '...') %}
+{% if desc_length %}
+	{% set description = description[0:desc_length - 1] + '...' %}
 {% endif %}
 
 <div class="card-body w-100 pt-4 d-flex flex-column">
@@ -65,7 +65,7 @@
 			</p>
 			{%- endif -%}
 		</div>
-		<div class="primary-action-section" style="margin-top: auto;>
+		<div class="primary-action-section" style="margin-top: auto;">
 			{%- if primary_action -%}
 			<a href="{{ primary_action }}" class="btn btn-primary pull-right">
 				{{ primary_action_label }}

@@ -74,9 +74,9 @@
    "reqd": 0
   },
   {
-   "fieldname": "date_field",
+   "fieldname": "footer_field",
    "fieldtype": "Data",
-   "label": "Date Field",
+   "label": "Card Footer",
    "reqd": 0
   },
   {
@@ -118,7 +118,7 @@
   }
  ],
  "idx": 18,
- "modified": "2024-02-05 15:28:27.902800",
+ "modified": "2024-02-05 15:33:41.001490",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Generic Doc Cards",

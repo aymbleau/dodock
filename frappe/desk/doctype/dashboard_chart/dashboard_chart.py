@@ -40,9 +40,7 @@ def get_permission_query_conditions(user):
 	report_condition = False
 	module_condition = False
 
-	allowed_doctypes = [
-		frappe.db.escape(doctype) for doctype in frappe.permissions.get_doctypes_with_read()
-	]
+	allowed_doctypes = [frappe.db.escape(doctype) for doctype in frappe.permissions.get_doctypes_with_read()]
 	allowed_reports = [frappe.db.escape(report) for report in get_allowed_report_names()]
 	allowed_modules = [
 		frappe.db.escape(module.get("module_name")) for module in get_modules_from_all_apps_for_user()
@@ -58,9 +56,7 @@ def get_permission_query_conditions(user):
 		)
 	if allowed_modules:
 		module_condition = """`tabDashboard Chart`.`module` in ({allowed_modules})
-			or `tabDashboard Chart`.`module` is NULL""".format(
-			allowed_modules=",".join(allowed_modules)
-		)
+			or `tabDashboard Chart`.`module` is NULL""".format(allowed_modules=",".join(allowed_modules))
 
 	return """
 			((`tabDashboard Chart`.`chart_type` in ('Count', 'Sum', 'Average')
@@ -275,7 +271,6 @@ def get_heatmap_chart_config(chart, filters, heatmap_year):
 
 
 def get_group_by_chart_config(chart, filters):
-
 	aggregate_function = get_aggregate_function(chart.group_by_type)
 	value_field = chart.aggregate_function_based_on or "1"
 	group_by_field = chart.group_by_based_on
@@ -307,14 +302,10 @@ def get_group_by_chart_config(chart, filters):
 
 
 def get_assigned_by_data(data):
-	user_names = list(
-		{frappe.parse_json(d.name)[0] for d in data if (d.name and frappe.parse_json(d.name))}
-	)
+	user_names = list({frappe.parse_json(d.name)[0] for d in data if (d.name and frappe.parse_json(d.name))})
 	users = {
 		u.name: u.full_name
-		for u in frappe.get_all(
-			"User", filters={"name": ("in", user_names)}, fields=["name", "full_name"]
-		)
+		for u in frappe.get_all("User", filters={"name": ("in", user_names)}, fields=["name", "full_name"])
 	}
 	count = Counter()
 	for d in data:
@@ -369,9 +360,7 @@ def get_charts_for_user(doctype, txt, searchfield, start, page_len, filters):
 		"Dashboard Chart", fields=["name"], filters=filters, or_filters=or_filters, as_list=1
 	)
 
-	return tuple(
-		v for v in list(charts) if re.search(re.escape(txt) + ".*", (_(v[0])), re.IGNORECASE)
-	)
+	return tuple(v for v in list(charts) if re.search(re.escape(txt) + ".*", (_(v[0])), re.IGNORECASE))
 
 
 class DashboardChart(Document):

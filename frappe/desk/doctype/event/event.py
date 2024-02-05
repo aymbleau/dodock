@@ -307,9 +307,7 @@ def get_list_context(context=None):
 	)
 
 
-def get_events_list(
-	doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"
-):
+def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
 	return get_prepared_events(
 		"1900-01-01",
 		add_days(nowdate(), 365),
@@ -510,14 +508,11 @@ def get_events(
 
 # Close events if ends_on or repeat_till is less than now_datetime
 def set_status_of_events():
-	events = frappe.get_list(
-		"Event", filters={"status": "Open"}, fields=["name", "ends_on", "repeat_till"]
-	)
+	events = frappe.get_list("Event", filters={"status": "Open"}, fields=["name", "ends_on", "repeat_till"])
 	for event in events:
 		if (event.ends_on and getdate(event.ends_on) < getdate(nowdate())) or (
 			event.repeat_till and getdate(event.repeat_till) < getdate(nowdate())
 		):
-
 			frappe.db.set_value("Event", event.name, "status", "Closed")
 
 
@@ -540,9 +535,7 @@ def insert_event_to_calendar(account, event, recurrence=None):
 		"starts_on": get_datetime(start.get("date"))
 		if start.get("date")
 		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date"))
-		if end.get("date")
-		else get_timezone_naive_datetime(end),
+		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
 		"all_day": 1 if start.get("date") else 0,
 		"repeat_this_event": 1 if recurrence else 0,
 		"owner": account.user,
@@ -578,10 +571,7 @@ def update_event_in_calendar(account, event, recurrence=None):
 def close_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 
-	for key, value in {
-		"send_reminder": 0,
-		"status": "Cancelled"
-	}.items():
+	for key, value in {"send_reminder": 0, "status": "Cancelled"}.items():
 		frappe.db.set_value(
 			"Event",
 			{
@@ -763,9 +753,7 @@ def delete_event_in_google_calendar(doc, method=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_prepared_events(
-	start, end, limit_start=None, limit_page_length=None, merge_recurrences=False
-):
+def get_prepared_events(start, end, limit_start=None, limit_page_length=None, merge_recurrences=False):
 	roles = frappe.get_roles(frappe.session.user)
 	roles_string = ", ".join(['"%s"'] * len(roles)) % tuple(roles)
 	events = get_events(

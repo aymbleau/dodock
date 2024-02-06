@@ -75,8 +75,12 @@
 		</div>
 	</div>
 
+	{% if not published_field %}
+		{% set published_field = 'published' %}
+	{% endif %}
+
 	<div style="display: flex; flex-wrap: wrap; gap: 1em; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-template-rows: 1fr; align-items: stretch; justify-items: stretch;">
-		{% set ns = namespace(query_filters=[[target_doctype, 'published', '=', '1']]) %}
+		{% set ns = namespace(query_filters=[[target_doctype, published_field, '=', '1']]) %}
 		{%- for filter in filters -%}
 			{% if filter.fieldname and filter.value %}
 				{% set new_filter = [target_doctype, filter.fieldname, '=', filter.value] %}

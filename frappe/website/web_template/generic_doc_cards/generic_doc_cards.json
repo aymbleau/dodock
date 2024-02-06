@@ -86,6 +86,15 @@
    "reqd": 0
   },
   {
+   "__islocal": 1,
+   "__unsaved": 1,
+   "default": "published",
+   "fieldname": "published_field",
+   "fieldtype": "Data",
+   "label": "Published Field",
+   "reqd": 0
+  },
+  {
    "fieldname": "limit",
    "fieldtype": "Data",
    "label": "Limit",
@@ -118,7 +127,7 @@
   }
  ],
  "idx": 18,
- "modified": "2024-02-05 15:33:41.001490",
+ "modified": "2024-02-06 16:05:41.100802",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Generic Doc Cards",

@@ -209,6 +209,9 @@ class Workspace:
 				count = self._doctype_contains_a_record(name)
 				item["count"] = count
 
+		if item.get("link_type") == "DocType":
+			item["description"] = frappe.get_meta(item.link_to).description
+
 		# Translate label
 		item["label"] = _(item.label) if item.label else _(item.name)
 

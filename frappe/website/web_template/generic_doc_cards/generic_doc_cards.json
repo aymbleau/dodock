@@ -30,6 +30,12 @@
    "reqd": 0
   },
   {
+   "fieldname": "primary_action",
+   "fieldtype": "Data",
+   "label": "Primary Action URL",
+   "reqd": 0
+  },
+  {
    "fieldname": "card_content",
    "fieldtype": "Section Break",
    "label": "Card content",
@@ -61,15 +67,31 @@
    "reqd": 0
   },
   {
-   "fieldname": "date_field",
+   "default": "200",
+   "fieldname": "desc_length",
+   "fieldtype": "Int",
+   "label": "Limit numbers of characters in description to",
+   "reqd": 0
+  },
+  {
+   "fieldname": "footer_field",
    "fieldtype": "Data",
-   "label": "Date Field",
+   "label": "Card Footer",
    "reqd": 0
   },
   {
    "fieldname": "parameters",
    "fieldtype": "Section Break",
    "label": "Parameters",
+   "reqd": 0
+  },
+  {
+   "__islocal": 1,
+   "__unsaved": 1,
+   "default": "published",
+   "fieldname": "published_field",
+   "fieldtype": "Data",
+   "label": "Published Field",
    "reqd": 0
   },
   {
@@ -104,8 +126,8 @@
    "reqd": 0
   }
  ],
- "idx": 12,
- "modified": "2024-02-01 16:09:38.235261",
+ "idx": 18,
+ "modified": "2024-02-06 16:05:41.100802",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Generic Doc Cards",

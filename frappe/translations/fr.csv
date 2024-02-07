@@ -2934,7 +2934,6 @@ Field not permitted in query,Champ non autorisé dans la requête,
 "Field that represents the Workflow State of the transaction (if field is not present, a new hidden Custom Field will be created)","Champ qui représente l'État du Workflow de la transaction (si le champ n'est pas présent, un nouveau champ caché personnalisé sera créé)",
 Field to Track,Champ à suivre,
 Field type cannot be changed for {0},Le type de champ ne peut pas être modifié pour {0},
-Field {0} does not exist on {1},Le champ {0} n'existe pas dans, le type de document {1}
 Field {0} does not exist on {1},Le champ {0} n'existe pas dans le type de document {1},
 Field {0} in row {1} cannot be hidden and mandatory without default,Champ {0} en ligne {1} ne peut pas être caché et obligatoire sans valeur par défaut,
 Field {0} is not selectable.,Champ {0} n'est pas sélectionnable.,

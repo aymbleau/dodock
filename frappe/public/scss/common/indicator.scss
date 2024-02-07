@@ -71,6 +71,12 @@ $indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, dar
 	}
 }
 
+.indicator-pill.primary {
+	background: var(--primary);
+	color: white;
+	--indicator-color: currentColor;
+}
+
 .indicator.blink {
 	animation: blink 1s linear infinite;
 }

@@ -589,7 +589,8 @@ def get_contacts(email_strings: list[str], auto_create_contact=False) -> list[st
 				contact.insert(ignore_permissions=True)
 				contact_name = contact.name
 			except Exception:
-				contact.log_error(_("Unable to add contact"))
+				contact_name = None
+				contact.log_error("Unable to add contact")
 
 		if contact_name:
 			contacts.append(contact_name)

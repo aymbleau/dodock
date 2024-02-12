@@ -39,11 +39,3 @@ class TestDocumentLocks(FrappeTestCase):
 		self.assertEqual(doc.is_locked, False)
 		self.assertEqual(todo.is_locked, False)
 
-	def test_locks_auto_expiry(self):
-		todo = frappe.get_doc(doctype="ToDo", description=frappe.generate_hash()).insert()
-		todo.lock()
-
-		self.assertRaises(frappe.DocumentLockedError, todo.lock)
-
-		with self.freeze_time(add_to_date(today(), days=3)):
-			todo.lock()

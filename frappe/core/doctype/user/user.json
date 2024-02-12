@@ -724,7 +724,20 @@
    "label": "Role Profiles",
    "options": "User Role Profile",
    "permlevel": 1
-  }
+  },
+  {
+    "depends_on": "eval:doc.enabled == 1",
+    "fieldname": "workspaces_section",
+    "fieldtype": "Section Break",
+    "label": "Workspaces"
+   },
+   {
+    "description": "If left empty, the default workspace will be the last visited workspace",
+    "fieldname": "default_workspace",
+    "fieldtype": "Link",
+    "label": "Default Workspace",
+    "options": "Workspace"
+   } 
  ],
  "icon": "uil uil-user",
  "idx": 413,

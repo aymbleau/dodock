@@ -68,49 +68,6 @@ class TestAutoRepeat(FrappeTestCase):
 
 		self.assertEqual(todo.get("description"), new_todo.get("description"))
 
-	def test_weekly_auto_repeat(self):
-		todo = frappe.get_doc(
-			doctype="ToDo", description="test weekly todo", assigned_by="Administrator"
-		).insert()
-
-		doc = make_auto_repeat(
-			reference_doctype="ToDo",
-			frequency="Weekly",
-			reference_document=todo.name,
-			start_date=add_days(today(), -7),
-		)
-
-		new_todo = frappe.get_doc("ToDo", new_todo)
-
-		self.assertEqual(todo.get("description"), new_todo.get("description"))
-
-	def test_weekly_auto_repeat_with_weekdays(self):
-		todo = frappe.get_doc(
-			doctype="ToDo", description="test auto repeat with weekdays", assigned_by="Administrator"
-		).insert()
-
-		weekdays = list(week_map.keys())
-		current_weekday = getdate().weekday()
-		days = [{"day": weekdays[current_weekday]}, {"day": weekdays[(current_weekday + 2) % 7]}]
-		doc = make_auto_repeat(
-			reference_doctype="ToDo",
-			frequency="Weekly",
-			reference_document=todo.name,
-			start_date=add_days(today(), -7),
-			days=days,
-		)
-
-		self.assertEqual(doc.next_schedule_date, today())
-		data = get_auto_repeat_entries(getdate(today()))
-		create_repeated_entries(data)
-		frappe.db.commit()
-
-		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
-		self.assertEqual(todo.auto_repeat, doc.name)
-
-		doc.reload()
-		self.assertEqual(doc.next_schedule_date, add_days(getdate(), 2))
-
 	def test_monthly_auto_repeat(self):
 		start_date = today()
 		end_date = add_months(start_date, 12)

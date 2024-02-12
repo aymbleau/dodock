@@ -129,6 +129,7 @@ def process_workflow_actions(doc, state):
 			queue="short",
 			users_data=list(user_data_map.values()),
 			doc=doc,
+			enqueue_after_commit=True,
 		)
 
 

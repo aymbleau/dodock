@@ -28,6 +28,7 @@
   "roles_permissions_tab",
   "sb1",
   "role_profile_name",
+  "role_profiles",
   "roles_html",
   "roles",
   "sb_allow_modules",
@@ -216,9 +217,9 @@
    "read_only": 1
   },
   {
-   "allow_in_quick_entry": 1,
    "fieldname": "role_profile_name",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Role Profile",
    "options": "Role Profile",
    "permlevel": 1
@@ -717,18 +718,26 @@
    "label": "Onboarding Status"
   },
   {
-   "depends_on": "eval:doc.enabled == 1",
-   "fieldname": "workspaces_section",
-   "fieldtype": "Section Break",
-   "label": "Workspaces"
+   "allow_in_quick_entry": 1,
+   "fieldname": "role_profiles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Role Profiles",
+   "options": "User Role Profile",
+   "permlevel": 1
   },
   {
-   "description": "If left empty, the default workspace will be the last visited workspace",
-   "fieldname": "default_workspace",
-   "fieldtype": "Link",
-   "label": "Default Workspace",
-   "options": "Workspace"
-  }
+    "depends_on": "eval:doc.enabled == 1",
+    "fieldname": "workspaces_section",
+    "fieldtype": "Section Break",
+    "label": "Workspaces"
+   },
+   {
+    "description": "If left empty, the default workspace will be the last visited workspace",
+    "fieldname": "default_workspace",
+    "fieldtype": "Link",
+    "label": "Default Workspace",
+    "options": "Workspace"
+   } 
  ],
  "icon": "uil uil-user",
  "idx": 413,
@@ -798,7 +807,7 @@
    "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2024-01-16 17:25:29.072399",
+ "modified": "2024-02-09 19:34:51.081079",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

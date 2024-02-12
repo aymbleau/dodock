@@ -46,6 +46,7 @@ from frappe.utils import (
 	validate_phone_number_with_country_code,
 	validate_url,
 )
+from frappe.utils.change_log import check_release_on_github, get_remote_url, parse_github_url
 from frappe.utils.data import (
 	add_to_date,
 	add_years,
@@ -1265,3 +1266,34 @@ class TestTypingValidations(FrappeTestCase):
 		self.assertEqual(test_doctypes(doctype.as_dict()), doctype.as_dict())
 		with self.assertRaises(FrappeTypeError):
 			test_doctypes("a")
+
+
+class TestChangeLog(FrappeTestCase):
+	def test_check_release_on_github(self):
+		from semantic_version import Version
+
+		version, owner = check_release_on_github("dokos", "dokos")
+
+		self.assertIsInstance(version, Version)
+		self.assertEqual(owner, "dokos")
+
+		self.assertRaises(ValueError, check_release_on_github, owner=None, repo=None)
+		self.assertRaises(ValueError, check_release_on_github, owner=None, repo="dokos")
+		self.assertRaises(ValueError, check_release_on_github, owner="dokos", repo=None)
+
+	def test_get_remote_url(self):
+		self.assertIsInstance(get_remote_url("frappe"), str)
+		self.assertRaises(ValueError, get_remote_url, app=None)
+		self.assertRaises(ValueError, get_remote_url, app="this_doesnt_exist")
+
+	def test_parse_github_url(self):
+		# using erpnext as repo in order to be different from the owner
+		owner, repo = parse_github_url("https://gitlab.com/dokos/dodock.git")
+		self.assertEqual(owner, "dokos")
+		self.assertEqual(repo, "dodock")
+
+		owner, repo = parse_github_url("https://github.com/frappe/erpnext")
+		self.assertIsNone(owner)
+		self.assertIsNone(repo)
+
+		self.assertRaises(ValueError, parse_github_url, remote_url=None)

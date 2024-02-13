@@ -34,7 +34,7 @@ def get_columns(filters):
 	return [
 		"{reference_doctype_label}:Link/{reference_doctype}".format(
 			reference_doctype_label=_("{0} name").format(_(filters.get("reference_doctype"))),
-			reference_doctype=filters.get("reference_doctype")
+			reference_doctype=filters.get("reference_doctype"),
 		),
 		_("Address Line 1"),
 		_("Address Line 2"),
@@ -42,13 +42,13 @@ def get_columns(filters):
 		_("State"),
 		_("Postal Code"),
 		_("Country"),
-		"{0}:Check".format(_("Is Primary Address")),
+		"{}:Check".format(_("Is Primary Address")),
 		_("First Name"),
 		_("Last Name"),
 		_("Address"),
 		_("Phone"),
 		_("Email Id"),
-		"{0}:Check".format(_("Is Primary Contact")),
+		"{}:Check".format(_("Is Primary Contact")),
 	]
 
 
@@ -76,13 +76,8 @@ def get_reference_addresses_and_contact(reference_doctype, reference_name):
 
 	for d in reference_list:
 		reference_details.setdefault(d, frappe._dict())
-
-	reference_details = get_reference_details(
-		reference_doctype, "Address", reference_list, reference_details
-	)
-	reference_details = get_reference_details(
-		reference_doctype, "Contact", reference_list, reference_details
-	)
+	reference_details = get_reference_details(reference_doctype, "Address", reference_list, reference_details)
+	reference_details = get_reference_details(reference_doctype, "Contact", reference_list, reference_details)
 
 	for reference_name, details in reference_details.items():
 		if not details:
@@ -118,9 +113,7 @@ def get_reference_details(reference_doctype, doctype, reference_list, reference_
 			["Dynamic Link", "link_name", "in", reference_list],
 		]
 		if reference_doctype != doctype
-		else [
-			[reference_doctype, "name", "in", reference_list]
-		]
+		else [[reference_doctype, "name", "in", reference_list]]
 	)
 	fields = ["`tabDynamic Link`.link_name", "name"] + field_map.get(doctype, [])
 

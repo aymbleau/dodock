@@ -14,15 +14,14 @@ if TYPE_CHECKING:
 
 test_records = frappe.get_test_records("Print Format")
 
+
 # TODO: Fix getting print in Gitlab CI
 @unittest.skip("Skipped in CI")
 class TestPrintFormat(FrappeTestCase):
 	def test_print_user(self, style=None):
 		print_html = frappe.get_print("User", "Administrator", style=style)
 		self.assertTrue("<label>First Name: </label>" in print_html)
-		self.assertTrue(
-			re.findall(r'<div class="col-xs-[^"]*">[\s]*administrator[\s]*</div>', print_html)
-		)
+		self.assertTrue(re.findall(r'<div class="col-xs-[^"]*">[\s]*administrator[\s]*</div>', print_html))
 		return print_html
 
 	def test_print_user_standard(self):

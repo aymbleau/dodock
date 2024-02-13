@@ -161,18 +161,18 @@ class BlogPost(WebsiteGenerator):
 			{"name": "Blog", "route": "/blog"},
 			{"label": context.category.title, "route": context.category.route},
 		]
-		context.guest_allowed = False if login_required else frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
+		context.guest_allowed = (
+			False if login_required else frappe.db.get_single_value("Blog Settings", "allow_guest_to_comment")
+		)
 
 		if frappe.db.get_single_value("Blog Settings", "show_sidebar"):
-				context.show_sidebar = True
-				context.sidebar_items = self.get_sidebar_items()
+			context.show_sidebar = True
+			context.sidebar_items = self.get_sidebar_items()
 
 	def get_sidebar_items(self):
 		def _get():
-			categories = frappe.get_all("Blog Category",
-				filters={"published": 1},
-				fields=["title", "route"],
-				order_by="title ASC"
+			categories = frappe.get_all(
+				"Blog Category", filters={"published": 1}, fields=["title", "route"], order_by="title ASC"
 			)
 
 			for category in categories:
@@ -337,17 +337,13 @@ def get_blog_categories():
 
 
 def clear_blog_cache():
-	for blog in frappe.db.get_list(
-		"Blog Post", fields=["route"], pluck="route", filters={"published": True}
-	):
+	for blog in frappe.db.get_list("Blog Post", fields=["route"], pluck="route", filters={"published": True}):
 		clear_cache(blog)
 
 	clear_cache("writers")
 
 
-def get_blog_list(
-	doctype, txt=None, filters=None, limit_start=0, limit_page_length=20, order_by=None
-):
+def get_blog_list(doctype, txt=None, filters=None, limit_start=0, limit_page_length=20, order_by=None):
 	conditions = []
 	if filters and filters.get("blog_category"):
 		category = filters.get("blog_category")

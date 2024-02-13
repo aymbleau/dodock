@@ -101,7 +101,7 @@ class Role(Document):
 
 	@frappe.whitelist()
 	def duplicate_with_permissions(self, new_role_name):
-		from frappe.core.page.permission_manager.permission_manager import get_permissions, add, update
+		from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
 		from frappe.permissions import rights
 
 		new_role = frappe.copy_doc(self)
@@ -112,7 +112,14 @@ class Role(Document):
 		for permission in permissions:
 			add(permission.parent, new_role.name, permission.permlevel)
 			for right in rights:
-				update(permission.parent, new_role.name, permission.permlevel, right, permission.get(right), if_owner=permission.get("if_owner"))
+				update(
+					permission.parent,
+					new_role.name,
+					permission.permlevel,
+					right,
+					permission.get(right),
+					if_owner=permission.get("if_owner"),
+				)
 
 		return new_role.name
 
@@ -143,9 +150,7 @@ def get_user_info(users, field="email"):
 def get_users(role):
 	return [
 		d.parent
-		for d in frappe.get_all(
-			"Has Role", filters={"role": role, "parenttype": "User"}, fields=["parent"]
-		)
+		for d in frappe.get_all("Has Role", filters={"role": role, "parenttype": "User"}, fields=["parent"])
 	]
 
 

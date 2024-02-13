@@ -43,7 +43,7 @@ def get_random(doctype: str, filters: dict = None, doc: bool = False):
 
 	condition = []
 	if filters:
-		get_filters_cond(doctype, filters, condition, ignore_permissions=True)
+		get_filters_cond(doctype, filters, condition, ignore_permissions=True) # @dokos
 
 	condition = " where " + " and ".join(condition) if condition else ""
 

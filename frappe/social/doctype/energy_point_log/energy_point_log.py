@@ -276,9 +276,7 @@ def get_user_energy_and_review_points(user=None, from_date=None, as_dict=True):
 		{conditions}
 		GROUP BY `user`
 		ORDER BY `energy_points` DESC
-	""".format(
-			conditions=conditions, given_points_condition=given_points_condition
-		),
+	""".format(conditions=conditions, given_points_condition=given_points_condition),
 		values=values,
 		as_dict=1,
 	)

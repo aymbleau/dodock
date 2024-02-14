@@ -65,7 +65,6 @@ def delete_doc(
 		doc = None
 		if doctype == "DocType":
 			if for_reload:
-
 				try:
 					doc = frappe.get_doc(doctype, name)
 				except frappe.DoesNotExistError:
@@ -92,7 +91,10 @@ def delete_doc(
 				frappe.conf.developer_mode
 				and not doc.custom
 				and not (
-					for_reload or frappe.flags.in_migrate or frappe.flags.in_install or frappe.flags.in_uninstall
+					for_reload
+					or frappe.flags.in_migrate
+					or frappe.flags.in_install
+					or frappe.flags.in_uninstall
 				)
 			):
 				try:
@@ -112,7 +114,6 @@ def delete_doc(
 				frappe.throw(_("Sealed documents cannot be deleted"))
 
 			if not for_reload:
-
 				update_flags(doc, flags, ignore_permissions)
 				check_permission_and_not_submitted(doc)
 
@@ -336,9 +337,7 @@ def check_if_doc_is_dynamically_linked(doc, method="Delete"):
 			df["table"] = ", `parent`, `parenttype`, `idx`" if meta.istable else ""
 			for refdoc in frappe.db.sql(
 				"""select `name`, `docstatus` {table} from `tab{parent}` where
-				{options}=%s and {fieldname}=%s""".format(
-					**df
-				),
+				{options}=%s and {fieldname}=%s""".format(**df),
 				(doc.doctype, doc.name),
 				as_dict=True,
 			):
@@ -426,9 +425,7 @@ def clear_references(
 		set
 			{1}=NULL, {2}=NULL
 		where
-			{1}=%s and {2}=%s""".format(
-			doctype, reference_doctype_field, reference_name_field
-		),  # nosec
+			{1}=%s and {2}=%s""".format(doctype, reference_doctype_field, reference_name_field),  # nosec
 		(reference_doctype, reference_name),
 	)
 

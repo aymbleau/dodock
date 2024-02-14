@@ -78,9 +78,7 @@ def get_permission_query_conditions(user):
 	return """(`tabWorkflow Action`.`name` in ({permitted_workflow_actions})
 		or `tabWorkflow Action`.`user`={user})
 		and `tabWorkflow Action`.`status`='Open'
-	""".format(
-		permitted_workflow_actions=permitted_workflow_actions, user=frappe.db.escape(user)
-	)
+	""".format(permitted_workflow_actions=permitted_workflow_actions, user=frappe.db.escape(user))
 
 
 def has_permission(doc, user):
@@ -104,14 +102,10 @@ def process_workflow_actions(doc, state):
 	if is_workflow_action_already_created(doc):
 		return
 
-	update_completed_workflow_actions(
-		doc, workflow=workflow, workflow_state=get_doc_workflow_state(doc)
-	)
+	update_completed_workflow_actions(doc, workflow=workflow, workflow_state=get_doc_workflow_state(doc))
 	clear_doctype_notifications("Workflow Action")
 
-	next_possible_transitions = get_next_possible_transitions(
-		workflow, get_doc_workflow_state(doc), doc
-	)
+	next_possible_transitions = get_next_possible_transitions(workflow, get_doc_workflow_state(doc), doc)
 
 	if not next_possible_transitions:
 		return
@@ -351,9 +345,7 @@ def get_users_next_action_data(transitions, doc):
 	for transition in transitions:
 		users = get_users_with_role(transition.allowed)
 		filtered_users = [
-			user
-			for user in users
-			if has_approval_access(user, doc, transition) and user_has_permission(user)
+			user for user in users if has_approval_access(user, doc, transition) and user_has_permission(user)
 		]
 
 		for user in filtered_users:
@@ -428,9 +420,7 @@ def deduplicate_actions(action_list):
 
 
 def get_workflow_action_url(action, doc, user):
-	apply_action_method = (
-		"/api/method/frappe.workflow.doctype.workflow_action.workflow_action.apply_action"
-	)
+	apply_action_method = "/api/method/frappe.workflow.doctype.workflow_action.workflow_action.apply_action"
 
 	params = {
 		"doctype": doc.get("doctype"),

@@ -76,7 +76,6 @@ class PrintFormat(Document):
 			and not frappe.flags.in_migrate
 			and not frappe.flags.in_test
 		):
-
 			if self._doc_before_save.disabled != self.disabled:
 				self.db_set("disabled", self.disabled)
 				self.reload()
@@ -95,9 +94,7 @@ class PrintFormat(Document):
 			validate_template(self.html)
 
 		if self.custom_format and self.raw_printing and not self.raw_commands:
-			frappe.throw(
-				_("{0} are required").format(frappe.bold(_("Raw Commands"))), frappe.MandatoryError
-			)
+			frappe.throw(_("{0} are required").format(frappe.bold(_("Raw Commands"))), frappe.MandatoryError)
 
 		if self.custom_format and not self.html and not self.raw_printing:
 			frappe.throw(_("{0} is required").format(frappe.bold(_("HTML"))), frappe.MandatoryError)

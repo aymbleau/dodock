@@ -1,5 +1,5 @@
 import frappe
-from frappe.model import no_value_fields
+from frappe.model import no_value_fields, table_fields
 
 
 @frappe.whitelist()
@@ -12,7 +12,7 @@ def get_preview_data(doctype, docname, force=False):
 	preview_fields = [
 		field.fieldname
 		for field in meta.fields
-		if field.in_preview and field.fieldtype not in no_value_fields
+		if field.in_preview and field.fieldtype not in no_value_fields and field.fieldtype not in table_fields
 	]
 
 	# No preview fields defined, so use a simple heuristic to get important fields

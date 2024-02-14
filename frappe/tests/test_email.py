@@ -58,9 +58,7 @@ class TestEmail(FrappeTestCase):
 		from frappe.email.queue import flush
 
 		flush()
-		email_queue = frappe.db.sql(
-			"""select name from `tabEmail Queue` where status='Sent'""", as_dict=1
-		)
+		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 0)
 
 	def test_flush(self):
@@ -69,9 +67,7 @@ class TestEmail(FrappeTestCase):
 		from frappe.email.queue import flush
 
 		flush()
-		email_queue = frappe.db.sql(
-			"""select name from `tabEmail Queue` where status='Sent'""", as_dict=1
-		)
+		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 1)
 		queue_recipients = [
 			r.recipient
@@ -139,9 +135,7 @@ class TestEmail(FrappeTestCase):
 			expose_recipients="footer",
 			now=True,
 		)
-		email_queue = frappe.db.sql(
-			"""select name from `tabEmail Queue` where status='Sent'""", as_dict=1
-		)
+		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 1)
 		queue_recipients = [
 			r.recipient
@@ -178,9 +172,7 @@ class TestEmail(FrappeTestCase):
 			unsubscribe_message="Unsubscribe",
 			now=True,
 		)
-		email_queue = frappe.db.sql(
-			"""select name from `tabEmail Queue` where status='Sent'""", as_dict=1
-		)
+		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 1)
 		queue_recipients = [
 			r.recipient
@@ -321,12 +313,8 @@ class TestEmail(FrappeTestCase):
 
 			communication = mails[0].process()
 
-		self.assertTrue(
-			re.search("""<img[^>]*src=["']/private/files/rtco1[^>]*>""", communication.content)
-		)
-		self.assertTrue(
-			re.search("""<img[^>]*src=["']/private/files/rtco2[^>]*>""", communication.content)
-		)
+		self.assertTrue(re.search("""<img[^>]*src=["']/private/files/rtco1[^>]*>""", communication.content))
+		self.assertTrue(re.search("""<img[^>]*src=["']/private/files/rtco2[^>]*>""", communication.content))
 
 		if changed_flag:
 			email_account.enable_incoming = False

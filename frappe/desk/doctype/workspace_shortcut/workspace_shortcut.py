@@ -18,7 +18,7 @@ class WorkspaceShortcut(Document):
 		color: DF.Color | None
 		columns: DF.Int
 		doc_view: DF.Literal[
-			"", "List", "Report Builder", "Dashboard", "Tree", "New", "Calendar", "Map", "Kanban"
+			"", "List", "Report Builder", "Dashboard", "Tree", "New", "Calendar", "Map", "Kanban", "Image"
 		]
 		format: DF.Data | None
 		icon: DF.Data | None

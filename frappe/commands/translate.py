@@ -5,6 +5,7 @@ from frappe.exceptions import SiteNotSpecifiedError
 
 APP_MAPPING = {"dokos": "erpnext", "dodock": "frappe"}
 
+
 # translation
 @click.command("build-message-files")
 @pass_context
@@ -46,9 +47,8 @@ def new_language(context, lang_code, app):
 			app=APP_MAPPING.get(app, app), lang_code=lang_code
 		)
 	)
-	print(
-		"You will need to add the language in frappe/geo/languages.json, if you haven't done it already."
-	)
+	print("You will need to add the language in frappe/geo/languages.json, if you haven't done it already.")
+	print("You will need to add the language in frappe/geo/languages.json, if you haven't done it already.")
 
 
 @click.command("get-untranslated")
@@ -65,9 +65,7 @@ def get_untranslated(context, lang, untranslated_file, all=None, app=None):
 	try:
 		frappe.init(site=site)
 		frappe.connect()
-		frappe.translate.get_untranslated(
-			lang, untranslated_file, get_all=all, app=APP_MAPPING.get(app, app)
-		)
+		frappe.translate.get_untranslated(lang, untranslated_file, get_all=all, app=APP_MAPPING.get(app, app))
 	finally:
 		frappe.destroy()
 

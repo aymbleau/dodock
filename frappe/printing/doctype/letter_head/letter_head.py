@@ -24,7 +24,9 @@ class LetterHead(Document):
 		footer_image: DF.AttachImage | None
 		footer_image_height: DF.Float
 		footer_image_width: DF.Float
+		footer_script: DF.Code | None
 		footer_source: DF.Literal["Image", "HTML"]
+		header_script: DF.Code | None
 		image: DF.AttachImage | None
 		image_height: DF.Float
 		image_width: DF.Float

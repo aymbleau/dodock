@@ -8,6 +8,7 @@ import resourceTimeGridPlugin from "@fullcalendar/resource-timegrid";
 
 import "./resource_dropdown.html";
 import "./resource_header.html";
+import "../calendar/calendar_print";
 
 frappe.provide("frappe.views.calendar");
 
@@ -28,6 +29,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 			const doctype = route[1];
 			const user_settings = frappe.get_user_settings(doctype)["Calendar"] || {};
 			route.push(user_settings.calendar || "default");
+			frappe.route_flags.replace_route = true;
 			frappe.set_route(route);
 			return true;
 		} else {
@@ -304,21 +306,7 @@ frappe.views.Planning = class frappePlanning {
 	}
 
 	make_page() {
-		const me = this;
-
-		// add links to other calendars
-		me.page.clear_user_actions();
-		$.each(frappe.boot.calendars, function (i, doctype) {
-			if (frappe.model.can_read(doctype)) {
-				me.page.add_menu_item(__(doctype), function () {
-					frappe.set_route("List", doctype, "Planning");
-				});
-			}
-		});
-
-		$(this.parent).on("show", function () {
-			me.fullcalendar.refetchEvents();
-		});
+		frappe.views.Calendar.prototype.make_page.call(this);
 	}
 
 	make() {

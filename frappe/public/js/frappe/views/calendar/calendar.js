@@ -5,6 +5,8 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 
+import "./calendar_print";
+
 frappe.provide("frappe.views.calendar");
 
 const day_map = {
@@ -148,6 +150,9 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 };
 
 frappe.views.Calendar = class frappeCalendar {
+	/** @type {frappe.views.CalendarView} */
+	list_view = null;
+
 	constructor(options) {
 		$.extend(this, options);
 		this.fullcalendar = null;
@@ -198,6 +203,9 @@ frappe.views.Calendar = class frappeCalendar {
 
 		// add links to other calendars
 		me.page.clear_user_actions();
+
+		me.page.add_menu_item(__("Print"), window.print, false, "Ctrl+P");
+
 		$.each(frappe.boot.calendars, function (i, doctype) {
 			if (frappe.model.can_read(doctype)) {
 				me.page.add_inner_button(

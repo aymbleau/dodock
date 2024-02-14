@@ -17,6 +17,9 @@
 		border-bottom: none;
 		border-color: transparent;
 
+		box-shadow: 0 0 0 1px var(--neutral);
+		margin: 2px 0px;
+
 		&.green {
 			border-color: var(--dark-green-500) !important;
 		}

@@ -200,9 +200,13 @@ frappe.views.Calendar = class frappeCalendar {
 		me.page.clear_user_actions();
 		$.each(frappe.boot.calendars, function (i, doctype) {
 			if (frappe.model.can_read(doctype)) {
-				me.page.add_menu_item(__(doctype), function () {
-					frappe.set_route("List", doctype, "Calendar");
-				});
+				me.page.add_inner_button(
+					__(doctype),
+					function () {
+						frappe.set_route("List", doctype, me.list_view.view_name);
+					},
+					__("Go To")
+				);
 			}
 		});
 

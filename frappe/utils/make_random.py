@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 
 import frappe
 
+from frappe.desk.reportview import get_filters_cond
+
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 

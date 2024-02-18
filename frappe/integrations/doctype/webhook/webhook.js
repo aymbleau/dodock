@@ -14,11 +14,9 @@ frappe.webhook = {
 							!frappe.model.table_fields.includes(d.fieldtype)
 						) {
 							return null;
-						} else if (d.fieldtype === "Currency" || d.fieldtype === "Float") {
-							return { label: d.label, value: d.fieldname };
 						} else {
 							return {
-								label: `${__(d.label)} (${d.fieldtype})`,
+								label: `${__(d.label, null, d.parent)} (${__(d.fieldtype)})`,
 								value: d.fieldname,
 							};
 						}
@@ -31,7 +29,9 @@ frappe.webhook = {
 						fields.unshift({ label: __("Name (Doc Name)"), value: "name" });
 					} else {
 						fields.push({
-							label: `${__(field.label)} (${field.fieldtype})`,
+							label: `${__(field.label, null, field.parent)} (${__(
+								field.fieldtype
+							)})`,
 							value: field.fieldname,
 						});
 					}

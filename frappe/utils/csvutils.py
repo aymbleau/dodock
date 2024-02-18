@@ -103,9 +103,7 @@ def send_csv_to_client(args):
 	frappe.response["type"] = "csv"
 
 
-def to_csv(
-	data, quoting="QUOTE_NONNUMERIC", lineterminator="\r\n", delimiter=",", escapechar=None
-):
+def to_csv(data, quoting="QUOTE_NONNUMERIC", lineterminator="\r\n", delimiter=",", escapechar=None):
 	writer = UnicodeWriter(
 		quoting=quoting, lineterminator=lineterminator, delimiter=delimiter, escapechar=escapechar
 	)
@@ -167,7 +165,8 @@ def check_record(d):
 				if val not in docfield.options.split("\n"):
 					frappe.throw(
 						_("{0} must be one of {1}").format(
-							_(docfield.label), comma_or([_(x) for x in docfield.options.split("\n")])
+							_(docfield.label, context=docfield.parent),
+							comma_or(list(map(_, docfield.options.split("\n")))),
 						)
 					)
 

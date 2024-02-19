@@ -21,10 +21,10 @@ login.bind_events = function () {
 		args.usr = frappe.utils.xss_sanitise(($("#login_email").val() || "").trim());
 		args.pwd = $("#login_password").val();
 		if (!args.usr || !args.pwd) {
-			frappe.msgprint('{{ _("Both login and password required") }}');
+			frappe.msgprint("{{ _('Both login and password required').strip('\n\r') | e }}");
 			return false;
 		}
-		login.call(args);
+		login.call(args, null, "/login");
 		return false;
 	});
 
@@ -37,7 +37,7 @@ login.bind_events = function () {
 		args.first_name = frappe.utils.xss_sanitise(($("#signup_firstname").val() || "").trim());
 		args.last_name = frappe.utils.xss_sanitise(($("#signup_lastname").val() || "").trim());
 		if (!args.email || !validate_email(args.email) || !args.last_name || !args.first_name) {
-			login.set_status('{{ _("Valid email and name required") }}', 'red');
+			login.set_status({{ _("Valid email and name required") | json }}, 'red');
 			return false;
 		}
 		login.call(args);
@@ -50,7 +50,7 @@ login.bind_events = function () {
 		args.cmd = "frappe.core.doctype.user.user.reset_password";
 		args.user = ($("#forgot_email").val() || "").trim();
 		if (!args.user) {
-			login.set_status('{{ _("Valid Login id required.") }}', 'red');
+			login.set_status({{ _("Valid Login id required.") | json }}, 'red');
 			return false;
 		}
 		login.call(args);
@@ -63,14 +63,14 @@ login.bind_events = function () {
 		args.cmd = "frappe.www.login.send_login_link";
 		args.email = ($("#login_with_email_link_email").val() || "").trim();
 		if (!args.email) {
-			login.set_status('{{ _("Valid Login id required.") }}', 'red');
+			login.set_status({{ _("Valid Login id required.") | json }}, 'red');
 			return false;
 		}
 		login.call(args).then(() => {
-			login.set_status('{{ _("Login link sent to your email") }}', 'blue');
+			login.set_status({{ _("Login link sent to your email") | json }}, 'blue');
 			$("#login_with_email_link_email").val("");
 		}).catch(() => {
-			login.set_status('{{ _("Send login link") }}', 'blue');
+			login.set_status({{ _("Send login link") | json }}, 'blue');
 		});
 
 		return false;
@@ -80,10 +80,10 @@ login.bind_events = function () {
 		var input = $($(this).attr("toggle"));
 		if (input.attr("type") == "password") {
 			input.attr("type", "text");
-			$(this).text('{{ _("Hide") }}')
+			$(this).text({{ _("Hide") | json }})
 		} else {
 			input.attr("type", "password");
-			$(this).text('{{ _("Show") }}')
+			$(this).text({{ _("Show") | json }})
 		}
 	});
 
@@ -94,7 +94,7 @@ login.bind_events = function () {
 		args.usr = ($("#login_email").val() || "").trim();
 		args.pwd = $("#login_password").val();
 		if (!args.usr || !args.pwd) {
-			login.set_status('{{ _("Both login and password required") }}', 'red');
+			login.set_status({{ _("Both login and password required") | json }}, 'red');
 			return false;
 		}
 		login.call(args);
@@ -161,7 +161,7 @@ login.login_with_email_link = function () {
 }
 
 login.signup = function () {
-	const custom_signup = {{ custom_signup |json }};
+	const custom_signup = {{ custom_signup | json }};
 	if (custom_signup) {
 		$(".for-login").toggle(false);
 		window.location.replace(`${custom_signup}?new=True`);
@@ -175,11 +175,12 @@ login.signup = function () {
 
 
 // Login
-login.call = function (args, callback) {
-	login.set_status('{{ _("Verifying...") }}', 'blue');
+login.call = function (args, callback, url="/") {
+	login.set_status({{ _("Verifying...") | json }}, 'blue');
 
 	return frappe.call({
 		type: "POST",
+		url: url,
 		args: args,
 		callback: callback,
 		freeze: true,
@@ -193,6 +194,7 @@ login.set_status = function (message, color) {
 		$('section:visible .page-card-body').addClass("invalid");
 	}
 }
+
 login.set_invalid = function (message) {
 	$(".login-content.page-card").addClass('invalid-login');
 	setTimeout(() => {
@@ -233,13 +235,13 @@ login.login_handlers = (function () {
 	var login_handlers = {
 		200: function (data) {
 			if (data.message == 'Logged In') {
-				login.set_status('{{ _("Success") }}', 'green');
+				login.set_status({{ _("Success") | json }}, 'green');
 				document.body.innerHTML = `{% include "templates/includes/splash_screen.html" %}`;
 				window.location.href = frappe.utils.sanitise_redirect(frappe.utils.get_url_arg("redirect-to")) || data.home_page;
 			} else if (data.message == 'Password Reset') {
 				window.location.href = frappe.utils.sanitise_redirect(data.redirect_to);
 			} else if (data.message == "No App") {
-				login.set_status("{{ _("Success") }}", 'green');
+				login.set_status({{ _("Success") | json }}, 'green');
 				if (localStorage) {
 					var last_visited =
 						localStorage.getItem("last_visited")
@@ -258,13 +260,13 @@ login.login_handlers = (function () {
 				}
 			} else if (window.location.hash === '#forgot') {
 				if (data.message === 'not found') {
-					login.set_status('{{ _("Not a valid user") }}', 'red');
+					login.set_status({{ _("Not a valid user") | json }}, 'red');
 				} else if (data.message == 'not allowed') {
-					login.set_status('{{ _("Not Allowed") }}', 'red');
+					login.set_status({{ _("Not Allowed") | json }}, 'red');
 				} else if (data.message == 'disabled') {
-					login.set_status('{{ _("Not Allowed: Disabled User") }}', 'red');
+					login.set_status({{ _("Not Allowed: Disabled User") | json }}, 'red');
 				} else {
-					login.set_status('{{ _("Instructions Emailed") }}', 'green');
+					login.set_status({{ _("Instructions Emailed") | json }}, 'green');
 				}
 
 
@@ -272,7 +274,7 @@ login.login_handlers = (function () {
 				if (cint(data.message[0]) == 0) {
 					login.set_status(data.message[1], 'red');
 				} else {
-					login.set_status('{{ _("Success") }}', 'green');
+					login.set_status({{ _("Success") | json }}, 'green');
 					frappe.msgprint(data.message[1])
 				}
 				//login.set_status(__(data.message), 'green');
@@ -280,7 +282,7 @@ login.login_handlers = (function () {
 
 			//OTP verification
 			if (data.verification && data.message != 'Logged In') {
-				login.set_status('{{ _("Success") }}', 'green');
+				login.set_status({{ _("Success") | json }}, 'green');
 
 				document.cookie = "tmp_id=" + data.tmp_id;
 
@@ -293,10 +295,10 @@ login.login_handlers = (function () {
 				}
 			}
 		},
-		401: get_error_handler('{{ _("Invalid Login. Try again.") }}'),
-		417: get_error_handler('{{ _("Oops! Something went wrong.") }}'),
-		404: get_error_handler('{{ _("User does not exist.")}}'),
-		500: get_error_handler('{{ _("Something went wrong.") }}')
+		401: get_error_handler({{ _("Invalid Login. Try again.") | json }}),
+		417: get_error_handler({{ _("Oops! Something went wrong.") | json }}),
+		404: get_error_handler({{ _("User does not exist.") | json }}),
+		500: get_error_handler({{ _("Something went wrong.") | json }})
 	};
 
 	return login_handlers;
@@ -328,7 +330,7 @@ var verify_token = function (event) {
 		args.otp = $("#login_token").val();
 		args.tmp_id = frappe.get_cookie('tmp_id');
 		if (!args.otp) {
-			frappe.msgprint('{{ _("Login token required") }}');
+			frappe.msgprint("{{ _('Login token required').strip('\n\r') | e }}");
 			return false;
 		}
 		login.call(args);
@@ -342,11 +344,11 @@ var request_otp = function (r) {
 		`<div id="twofactor_div">
 			<form class="form-verify">
 				<div class="page-card-head">
-					<span class="indicator blue" data-text="Verification">{{ _("Verification") }}</span>
+					<span class="indicator blue" data-text="Verification">{{ _("Verification") | e }}</span>
 				</div>
 				<div id="otp_div"></div>
-				<input type="text" id="login_token" autocomplete="off" class="form-control" placeholder="{{ _("Verification Code") }}" required="">
-				<button class="btn btn-sm btn-primary btn-block mt-3" id="verify_token">{{ _("Verify") }}</button>
+				<input type="text" id="login_token" autocomplete="off" class="form-control" placeholder="{{ _("Verification Code") | e }}" required="">
+				<button class="btn btn-sm btn-primary btn-block mt-3" id="verify_token">{{ _("Verify") | e }}</button>
 			</form>
 		</div>`
 	);
@@ -360,11 +362,11 @@ var continue_otp_app = function (setup, qrcode) {
 	var qrcode_div = $('<div class="text-muted" style="padding-bottom: 15px;"></div>');
 
 	if (setup) {
-		direction = $('<div>').attr('id', 'qr_info').html("{{ _('Enter Code displayed in OTP App.') }}");
+		direction = $('<div>').attr('id', 'qr_info').text({{ _("Enter Code displayed in OTP App.") | json }});
 		qrcode_div.append(direction);
 		$('#otp_div').prepend(qrcode_div);
 	} else {
-		direction = $('<div>').attr('id', 'qr_info').html("{{ _('OTP setup using OTP App was not completed. Please contact Administrator.') }}");
+		direction = $('<div>').attr('id', 'qr_info').text({{ _("OTP setup using OTP App was not completed. Please contact Administrator.") | json }});
 		qrcode_div.append(direction);
 		$('#otp_div').prepend(qrcode_div);
 	}
@@ -378,7 +380,7 @@ var continue_sms = function (setup, prompt) {
 		sms_div.append(prompt)
 		$('#otp_div').prepend(sms_div);
 	} else {
-		direction = $('<div>').attr('id', 'qr_info').html(prompt || "{{ _('SMS was not sent. Please contact Administrator.') }}");
+		direction = $('<div>').attr('id', 'qr_info').html(prompt || {{ _('SMS was not sent. Please contact Administrator.') | json }});
 		sms_div.append(direction);
 		$('#otp_div').prepend(sms_div)
 	}
@@ -392,7 +394,7 @@ var continue_email = function (setup, prompt) {
 		email_div.append(prompt)
 		$('#otp_div').prepend(email_div);
 	} else {
-		var direction = $('<div>').attr('id', 'qr_info').html(prompt || "{{ _('Verification code email not sent. Please contact Administrator.') }}");
+		var direction = $('<div>').attr('id', 'qr_info').html(prompt || {{ _('Verification code email not sent. Please contact Administrator.') | json }});
 		email_div.append(direction);
 		$('#otp_div').prepend(email_div);
 	}

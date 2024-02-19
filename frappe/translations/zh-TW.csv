@@ -2110,7 +2110,7 @@ Web Form Fields,網頁表單欄位
 Top Bar Text Color,最上面一欄文字顏色
 Amended From,從修訂
 Warning: Unable to find {0} in any table related to {1},警告：無法找到{0}與任何表{1}
-This document is currently queued for execution. Please try again,這份文件目前正在排隊等待執行。請再試一次
+This document is currently locked and queued for execution. Please try again after some time.,這份文件目前正在排隊等待執行。請再試一次
 Remove Section,刪除部分
 Change Password,更改密碼
 X Axis Field,X軸場

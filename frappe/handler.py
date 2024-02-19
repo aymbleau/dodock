@@ -174,23 +174,30 @@ def upload_file():
 		user: "User" = frappe.get_doc("User", frappe.session.user)
 		ignore_permissions = False
 
-	home_folder = frappe.db.get_value("File", {"is_home_folder": 1})
-
 	files = frappe.request.files
 	is_private = frappe.form_dict.is_private
 	doctype = frappe.form_dict.doctype
 	docname = frappe.form_dict.docname
 	fieldname = frappe.form_dict.fieldname
 	file_url = frappe.form_dict.file_url
-	folder = (
-		home_folder
-		if frappe.form_dict.folder == "Home"
-		else frappe.form_dict.folder or frappe.db.get_value("File", {"is_home_folder": 1})
-	)
+
+	if frappe.form_dict.folder and frappe.db.get_value("File", frappe.form_dict.folder):
+		folder = frappe.form_dict.folder
+	else:
+		folder = frappe.db.get_value("File", {"is_home_folder": 1})
+
 	method = frappe.form_dict.method
 	filename = frappe.form_dict.file_name
 	optimize = frappe.form_dict.optimize
 	content = None
+
+	# Allow logged in user to upload files.
+	tags = None
+	if user and frappe.form_dict.tags and user.has_desk_access():
+		try:
+			tags = frappe.parse_json(frappe.form_dict.tags)
+		except ValueError:
+			pass
 
 	if frappe.form_dict.get("library_file_name", False):
 		doc = frappe.get_value(
@@ -233,7 +240,7 @@ def upload_file():
 		is_whitelisted(method)
 		return method()
 	else:
-		return frappe.get_doc(
+		doc = frappe.get_doc(
 			{
 				"doctype": "File",
 				"attached_to_doctype": doctype,
@@ -245,7 +252,14 @@ def upload_file():
 				"is_private": cint(is_private),
 				"content": content,
 			}
-		).save(ignore_permissions=ignore_permissions)
+		)
+		doc.save(ignore_permissions=ignore_permissions)
+
+		if isinstance(tags, list):
+			for tag in tags:
+				doc.add_tag(tag)
+
+		return doc
 
 
 def check_write_permission(doctype: str = None, name: str = None):

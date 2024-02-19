@@ -370,7 +370,7 @@ def address_query(doctype, txt, searchfield, start, page_len, filters):
 	)
 
 
-def get_condensed_address(doc):
+def get_condensed_address(doc, no_title=False):
 	fields = [
 		"address_title",
 		"address_line1",
@@ -380,6 +380,8 @@ def get_condensed_address(doc):
 		"state",
 		"country",
 	]
+	if no_title:
+		fields.remove("address_title")
 	return ", ".join(doc.get(d) for d in fields if doc.get(d))
 
 

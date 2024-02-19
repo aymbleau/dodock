@@ -34,7 +34,7 @@ frappe.views.pageview = {
 						try {
 							localStorage["_page:" + name] = JSON.stringify(r.docs);
 						} catch (e) {
-							console.warn(e)
+							console.warn(e);
 						}
 					}
 					callback();

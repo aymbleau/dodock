@@ -42,23 +42,23 @@ def get_doc(*args, **kwargs):
 
 	There are multiple ways to call `get_doc`
 
-	# will fetch the latest user object (with child table) from the database
-	user = get_doc("User", "test@example.com")
+	        # will fetch the latest user object (with child table) from the database
+	        user = get_doc("User", "test@example.com")
 
-	# create a new object
-	user = get_doc({
+	        # create a new object
+	        user = get_doc({
 	                "doctype":"User"
 	                "email_id": "test@example.com",
 	                "roles: [
-	                                {"role": "System Manager"}
+	                        {"role": "System Manager"}
 	                ]
-	})
+	        })
 
-	# create new object with keyword arguments
-	user = get_doc(doctype='User', email_id='test@example.com')
+	        # create new object with keyword arguments
+	        user = get_doc(doctype='User', email_id='test@example.com')
 
-	# select a document for update
-	user = get_doc("User", "test@example.com", for_update=True)
+	        # select a document for update
+	        user = get_doc("User", "test@example.com", for_update=True)
 	"""
 	if args:
 		if isinstance(args[0], BaseDocument):
@@ -111,7 +111,6 @@ class Document(BaseDocument):
 		self.doctype = None
 		self.name = None
 		self._draft_name = None
-		self._default_new_docs = {}
 		self.flags = frappe._dict()
 
 		if args and args[0]:
@@ -163,7 +162,7 @@ class Document(BaseDocument):
 
 		else:
 			get_value_kwargs = {"for_update": self.flags.for_update, "as_dict": True}
-			if not isinstance(self.name, (dict, list)):
+			if not isinstance(self.name, dict | list):
 				get_value_kwargs["order_by"] = None
 
 			d = frappe.db.get_value(
@@ -222,8 +221,10 @@ class Document(BaseDocument):
 	def has_permission(self, permtype="read", *, debug=False, user=None) -> bool:
 		"""
 		Call `frappe.permissions.has_permission` if `ignore_permissions` flag isn't truthy
+
 		:param permtype: `read`, `write`, `submit`, `cancel`, `delete`, etc.
 		"""
+
 		if self.flags.ignore_permissions:
 			return True
 
@@ -295,6 +296,8 @@ class Document(BaseDocument):
 		self.set_docstatus()
 		self.flags.in_insert = False
 
+		# run validate, on update etc.
+
 		# parent
 		if getattr(self.meta, "issingle", 0):
 			self.update_single(self.get_valid_dict())
@@ -326,7 +329,6 @@ class Document(BaseDocument):
 		if not (frappe.flags.in_migrate or frappe.local.flags.in_install or frappe.flags.in_setup_wizard):
 			if frappe.get_cached_value("User", frappe.session.user, "follow_created_documents"):
 				follow_document(self.doctype, self.name, frappe.session.user)
-
 		return self
 
 	def check_if_locked(self):
@@ -656,11 +658,11 @@ class Document(BaseDocument):
 					_("Row"),
 					self.idx,
 					_("Value cannot be negative for"),
-					frappe.bold(_(df.label)),
+					frappe.bold(_(df.label, context=df.parent)),
 				)
 			else:
 				return _("Value cannot be negative for {0}: {1}").format(
-					_(df.parent), frappe.bold(_(df.label))
+					_(df.parent), frappe.bold(_(df.label, context=df.parent))
 				)
 
 		for df in self.meta.get(
@@ -844,6 +846,7 @@ class Document(BaseDocument):
 		`modified` timestamp in the database. If there is a different, the document has been
 		updated in the database after the current copy was read. Will throw an error if
 		timestamps don't match.
+
 		Will also validate document transitions (Save > Submit > Cancel) calling
 		`self.check_docstatus_transition`."""
 
@@ -948,7 +951,7 @@ class Document(BaseDocument):
 		if not missing:
 			return
 
-		for fieldname, msg in missing:
+		for idx, msg in missing:  # noqa: B007
 			msgprint(msg)
 
 		if frappe.flags.print_messages:
@@ -967,6 +970,7 @@ class Document(BaseDocument):
 			return
 
 		invalid_links, cancelled_links = self.get_invalid_links()
+
 		for d in self.get_all_children():
 			result = d.get_invalid_links(is_submittable=self.meta.is_submittable)
 			invalid_links.extend(result[0])
@@ -1491,7 +1495,7 @@ class Document(BaseDocument):
 				frappe.local.flags.commit = True
 
 	def add_viewed(self, user=None, force=False, unique_views=False):
-		"""add log to communication when a user viewes a document"""
+		"""add log to communication when a user views a document"""
 		if not user:
 			user = frappe.session.user
 
@@ -1524,7 +1528,7 @@ class Document(BaseDocument):
 		)
 
 	def get_signature(self):
-		"""Return signature (hash) for private URL."""
+		"""Return hash for file locks, do not use for security."""
 		return hashlib.sha224(f"{self.doctype}:{self.name}".encode(), usedforsecurity=False).hexdigest()
 
 	def get_document_share_key(self, expires_on=None, no_expiry=False):
@@ -1691,6 +1695,7 @@ class Document(BaseDocument):
 
 	def deferred_insert(self) -> None:
 		"""Push the document to redis temporarily and insert later.
+
 		WARN: This doesn't guarantee insertion as redis can be restarted
 		before data is flushed to database.
 		"""
@@ -1744,6 +1749,7 @@ def bulk_insert(
 	chunk_size=10_000,
 ):
 	"""Insert simple Documents objects to database in bulk.
+
 	Warning/Info:
 	        - All documents are inserted without triggering ANY hooks.
 	        - This function assumes you've done the due dilligence and inserts in similar fashion as db_insert

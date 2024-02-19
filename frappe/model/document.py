@@ -1339,12 +1339,6 @@ class Document(BaseDocument):
 					follow_document(self.doctype, self.name, frappe.session.user)
 
 	@staticmethod
-	def whitelist(f):
-		"""Decorator: Whitelist method to be called remotely via REST API."""
-		f.whitelisted = True
-		return f
-
-	@staticmethod
 	def hook(f):
 		"""Decorator: Make method `hookable` (i.e. extensible by another app).
 

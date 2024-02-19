@@ -285,7 +285,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 						this.make_new_doc();
 					}
 				},
-				"add"
+				"es-line-add"
 			);
 
 			if (templates.length > 0) {

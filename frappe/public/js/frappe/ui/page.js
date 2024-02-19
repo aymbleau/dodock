@@ -280,9 +280,8 @@ frappe.ui.Page = class Page {
 			icon_name = icon.icon;
 			size = icon.size || "xs";
 		}
-		return `${icon ? frappe.utils.icon(icon_name, size) : ""} <span class="hidden-xs"> ${__(
-			label
-		)} </span>`;
+		let iconHtml = icon ? frappe.utils.icon(icon_name, size) : "";
+		return `<span class="hidden-xs">${__(label)}</span>${iconHtml}`;
 	}
 
 	set_action(btn, opts) {

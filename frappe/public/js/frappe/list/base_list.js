@@ -822,8 +822,7 @@ class FilterArea {
 
 				return {
 					fieldtype: fieldtype,
-					label: __(df.label, null, context),
-					context: context,
+					label: __(df.label, null, df.parent || context),
 					options: options,
 					fieldname: df.fieldname,
 					condition: condition,

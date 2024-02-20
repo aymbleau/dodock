@@ -468,13 +468,14 @@ def get_events(
 				)
 			)
 		{additional_condition}
-		ORDER BY `tabEvent`.starts_on
+		ORDER BY {order_by}
 		{limit_condition}""".format(
 			additional_fields=additional_fields,
 			tables=", ".join(tables),
 			filter_condition=filter_condition,
 			reminder_condition="AND coalesce(`tabEvent`.send_reminder, 0)=1" if for_reminder else "",
 			limit_condition=f"LIMIT {limit_page_length} OFFSET {limit_start}" if limit_page_length else "",
+			order_by="`tabEvent`.starts_on desc" if limit_page_length else "`tabEvent`.starts_on",
 			additional_condition=additional_condition or "",
 		),
 		{

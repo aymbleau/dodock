@@ -1,3 +1,8 @@
+{% if doc.list_split %}
+	<h4>
+		{{ doc.title }}
+	</h4>
+{% else %}
 <div class="web-list-item" id="{{ doc.name }}">
 	<a class="w-100" href="{{ "/" + doc.route }}">
 		<div class="flex {% if doc.event_status == 'past' %}past-event{% endif %}">
@@ -67,3 +72,4 @@
 		color: var(--gray-700);
 	}
 </style>
+{% endif %}

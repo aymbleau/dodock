@@ -13,6 +13,7 @@ all kinds of database-driven apps.
 Read the documentation: https://doc.dokos.io
 Read more about Frappe: https://frappeframework.com/docs
 """
+import copy
 import functools
 import gc
 import importlib
@@ -2197,6 +2198,8 @@ def get_print(
 	from frappe.utils.pdf import get_pdf
 	from frappe.website.serve import get_response_content
 
+	original_form_dict = copy.deepcopy(local.form_dict)
+
 	local.form_dict.doctype = doctype
 	local.form_dict.name = name
 	local.form_dict.format = print_format
@@ -2210,24 +2213,8 @@ def get_print(
 		pdf_options["password"] = password
 
 	html = get_response_content("printview")
-
-	# @dokos: Track each time a document is printed
-	doc = get_doc(doctype, name)
-	if get_meta(doctype).track_print == 1 and doc._printed is None:
-		doc.db_set("_printed", now(), update_modified=False, commit=True)
-
-	if as_pdf:
-		return get_pdf(
-			html,
-			output=output,
-			options=pdf_options,
-			cover=dict(
-				front=[db.get_value("Print Format", print_format, "cover_page")],
-				back=[db.get_value("Print Format", print_format, "cover_page_back")],
-			),
-		)
-	else:
-		return html
+	local.form_dict = original_form_dict
+	return get_pdf(html, options=pdf_options, output=output) if as_pdf else html
 
 
 def attach_print(

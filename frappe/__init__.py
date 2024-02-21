@@ -2219,6 +2219,7 @@ def get_print(
 		return html
 
 
+
 def attach_print(
 	doctype,
 	name,

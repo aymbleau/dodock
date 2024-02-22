@@ -223,15 +223,26 @@ export default class NumberCardWidget extends Widget {
 
 		const symbol = number_parts[1] || "";
 		number_parts[0] = window.convert_old_to_new_number_format(number_parts[0]);
-		const formatted_number = $(frappe.format(number_parts[0], df)).text();
-		const insertAtIndex = 1 + (formatted_number.match(/.(\D\S)+$/)?.index ?? Infinity);
+		const formatted_number = $(frappe.format(number_parts[0], df, null, doc)).text();
 
-		// this.formatted_number = formatted_number + " " + __(symbol, null, "Number system");
-		this.formatted_number =
-			formatted_number.slice(0, insertAtIndex) +
-			" " +
-			__(symbol, null, "Number system") +
-			formatted_number.slice(insertAtIndex);
+		this.formatted_number = formatted_number + " " + __(symbol);
+	}
+
+	_generate_common_doc(rows) {
+		if (!rows || !rows.length) return {};
+		// init with first doc, for each other doc if values are common then keep else discard
+		// Whatever is left should be same in all objects
+		const common_doc = Object.assign({}, rows[0]);
+		rows.forEach((row) => {
+			if (Array.isArray(row)) return; // totals row
+
+			for (const [key, value] of Object.entries(common_doc)) {
+				if (value !== row[key]) {
+					delete common_doc[key];
+				}
+			}
+		});
+		return common_doc;
 	}
 
 	render_number() {

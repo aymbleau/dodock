@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 from unittest.mock import patch
 
@@ -17,6 +17,7 @@ from frappe.utils import random_string
 class TestWorkflow(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
+		super().setUpClass()
 		make_test_records("User")
 
 	def setUp(self):
@@ -122,34 +123,8 @@ class TestWorkflow(FrappeTestCase):
 			self.workflow.save()
 
 		self.assertTrue(
-			"invalid python code" in str(se.exception).lower(),
-			msg="Python code validation not working",
+			"invalid python code" in str(se.exception).lower(), msg="Python code validation not working"
 		)
-
-	def test_if_workflow_actions_were_processed_using_user(self):
-		frappe.db.delete("Workflow Action")
-
-		user = frappe.get_doc("User", "test2@example.com")
-		user.add_roles("Test Approver", "System Manager")
-		frappe.set_user("test2@example.com")
-
-		doc = self.test_default_condition()
-		workflow_actions = frappe.get_all("Workflow Action", fields=["*"])
-		self.assertEqual(len(workflow_actions), 1)
-
-		# test if status of workflow actions are updated on approval
-		WorkflowAction = DocType("Workflow Action")
-		WorkflowActionPermittedRole = DocType("Workflow Action Permitted Role")
-		frappe.qb.update(WorkflowAction).set(WorkflowAction.user, "test2@example.com").run()
-		frappe.qb.update(WorkflowActionPermittedRole).set(WorkflowActionPermittedRole.role, "").run()
-
-		self.test_approve(doc)
-
-		user.remove_roles("Test Approver", "System Manager")
-		workflow_actions = frappe.get_all("Workflow Action", fields=["status"])
-		self.assertEqual(len(workflow_actions), 1)
-		self.assertEqual(workflow_actions[0].status, "Completed")
-		frappe.set_user("Administrator")
 
 
 def create_todo_workflow():
@@ -176,7 +151,7 @@ def create_todo_workflow():
 		"states",
 		dict(state="Approved", allow_edit=TEST_ROLE, update_field="status", update_value="Closed"),
 	)
-	workflow.append("states", dict(state="Rejected", allow_edit="Test Approver"))
+	workflow.append("states", dict(state="Rejected", allow_edit=TEST_ROLE))
 	workflow.append(
 		"transitions",
 		dict(

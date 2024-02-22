@@ -959,6 +959,7 @@ def is_whitelisted(method):
 
 def read_only():
 	def innfn(fn):
+		@functools.wraps(fn)
 		def wrapper_fn(*args, **kwargs):
 			# frappe.read_only could be called from nested functions, in such cases don't swap the
 			# connection again.
@@ -1731,7 +1732,9 @@ def setup_module_map(include_all_apps=True):
 			for module in get_module_list(app):
 				module = scrub(module)
 				if module in local.module_app:
-					print(f"WARNING: module `{module}` found in apps `{local.module_app[module]}` and `{app}`")
+					print(
+						f"WARNING: module `{module}` found in apps `{local.module_app[module]}` and `{app}`"
+					)
 				local.module_app[module] = app
 				local.app_modules[app].append(module)
 
@@ -2225,7 +2228,6 @@ def get_print(
 		)
 	else:
 		return html
-
 
 
 def attach_print(

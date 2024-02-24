@@ -65,7 +65,7 @@
 		& .hidden-xs {
 			display: inline-flex;
 			align-items: center;
-			gap: 6px;
+			gap: 3px;
 		}
 	}
 	.btn:not(.icon-btn) {
@@ -88,7 +88,6 @@
 // @dokos: Reduce padding for mobile
 .page-actions.col {
 	padding-inline-start: 0px;
-	flex-grow: 0;
 }
 .page-title.col {
 	padding-inline-end: 0px;

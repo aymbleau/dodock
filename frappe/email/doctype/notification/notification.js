@@ -14,7 +14,7 @@ frappe.notification = {
 				let select_value = parent_field ? df.fieldname + "," + parent_field : df.fieldname;
 				return {
 					value: select_value,
-					label: df.fieldname + " (" + __(df.label) + ")",
+					label: df.fieldname + " (" + __(df.label, null, df.parent) + ")",
 				};
 			};
 
@@ -96,7 +96,9 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 &lt;/ul&gt;
 </pre>
 			`;
-		} else if (["External Collaboration Tool", "System Notification", "SMS"].includes(frm.doc.channel)) {
+		} else if (
+			["External Collaboration Tool", "System Notification", "SMS"].includes(frm.doc.channel)
+		) {
 			template = `<h5>Message Example</h5>
 <pre>*Order Overdue*
 Transaction {{ doc.name }} has exceeded Due Date. Please take necessary action.

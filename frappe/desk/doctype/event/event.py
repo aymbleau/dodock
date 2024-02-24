@@ -308,13 +308,34 @@ def get_list_context(context=None):
 
 
 def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
-	return get_prepared_events(
-		"1900-01-01",
-		add_days(nowdate(), 365),
+	events = get_prepared_events(
+		"0001-01-01",
+		"9999-01-0",
 		limit_start,
 		limit_page_length,
 		merge_recurrences=True,
 	)
+	# First, split the events into past and future
+	past_events = []
+	future_events = []
+	for event in events:
+		if event.get("event_status") == "past":
+			past_events.append(event)
+		else:
+			future_events.append(event)
+
+	# Then, sort the past events in descending order
+	past_events = sorted(past_events, key=lambda x: x["starts_on"], reverse=True)
+
+	# And the future events in ascending order
+	future_events = sorted(future_events, key=lambda x: x["starts_on"])
+
+	# Finally, return the past events first, then the future events
+	if not past_events:
+		return future_events
+
+	title_past = frappe._dict(list_split=True, title=_("Past Event"))
+	return future_events + [title_past] + past_events
 
 
 @frappe.whitelist()
@@ -468,13 +489,14 @@ def get_events(
 				)
 			)
 		{additional_condition}
-		ORDER BY `tabEvent`.starts_on
+		ORDER BY {order_by}
 		{limit_condition}""".format(
 			additional_fields=additional_fields,
 			tables=", ".join(tables),
 			filter_condition=filter_condition,
 			reminder_condition="AND coalesce(`tabEvent`.send_reminder, 0)=1" if for_reminder else "",
 			limit_condition=f"LIMIT {limit_page_length} OFFSET {limit_start}" if limit_page_length else "",
+			order_by="`tabEvent`.starts_on desc" if limit_page_length else "`tabEvent`.starts_on",
 			additional_condition=additional_condition or "",
 		),
 		{

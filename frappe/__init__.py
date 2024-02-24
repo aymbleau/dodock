@@ -13,6 +13,7 @@ all kinds of database-driven apps.
 Read the documentation: https://doc.dokos.io
 Read more about Frappe: https://frappeframework.com/docs
 """
+import copy
 import functools
 import gc
 import importlib
@@ -889,6 +890,7 @@ def is_whitelisted(method):
 
 def read_only():
 	def innfn(fn):
+		@functools.wraps(fn)
 		def wrapper_fn(*args, **kwargs):
 			# frappe.read_only could be called from nested functions, in such cases don't swap the
 			# connection again.
@@ -1055,7 +1057,7 @@ def has_permission(
 		ptype,
 		doc=doc,
 		user=user,
-		raise_exception=throw,
+		print_logs=throw,
 		parent_doctype=parent_doctype,
 		debug=debug,
 	)
@@ -1656,6 +1658,10 @@ def setup_module_map():
 			local.app_modules.setdefault(app, [])
 			for module in get_module_list(app):
 				module = scrub(module)
+				if module in local.module_app:
+					print(
+						f"WARNING: module `{module}` found in apps `{local.module_app[module]}` and `{app}`"
+					)
 				local.module_app[module] = app
 				local.app_modules[app].append(module)
 
@@ -2118,6 +2124,8 @@ def get_print(
 	from frappe.utils.pdf import get_pdf
 	from frappe.website.serve import get_response_content
 
+	original_form_dict = copy.deepcopy(local.form_dict)
+
 	local.form_dict.doctype = doctype
 	local.form_dict.name = name
 	local.form_dict.format = print_format
@@ -2131,6 +2139,7 @@ def get_print(
 		pdf_options["password"] = password
 
 	html = get_response_content("printview")
+	local.form_dict = original_form_dict
 
 	# @dokos: Track each time a document is printed
 	doc = get_doc(doctype, name)

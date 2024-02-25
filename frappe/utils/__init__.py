@@ -1137,15 +1137,15 @@ def is_git_url(url: str) -> bool:
 
 
 def is_desk():
+	from frappe.utils.user import is_system_user  # deprecated
+
 	if hasattr(frappe.local, "request") and hasattr(frappe.local.request, "path"):
-		path = frappe.local.request.path
-		return (
-			path.startswith("/api/")
-			or path.startswith("/app/")
-			and not path.startswith("/api/method/frappe.realtime")
-		)
-	else:
-		return False
+		if is_system_user():
+			path = frappe.local.request.path
+			if path.startswith("/api/") or path.startswith("/app/"):
+				if not path.startswith("/api/method/frappe.realtime"):
+					return True
+	return False
 
 
 class CallbackManager:

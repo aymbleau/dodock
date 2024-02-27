@@ -2565,7 +2565,7 @@ def validate_and_sanitize_search_inputs(fn):
 	return wrapper
 
 
-from frappe.utils.error import log_error  # noqa: backward compatibility
+from frappe.utils.error import log_error  # noqa: E402, F401
 
 if _tune_gc:
 	# generational GC gets triggered after certain allocs (g0) which is 700 by default.

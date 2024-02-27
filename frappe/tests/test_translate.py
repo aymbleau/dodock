@@ -8,12 +8,12 @@ from unittest.mock import patch
 import frappe
 import frappe.translate
 from frappe import _, _lt
+from frappe.gettext.extractors.javascript import extract_javascript
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import (
 	MERGED_TRANSLATION_KEY,
 	USER_TRANSLATION_KEY,
 	clear_cache,
-	extract_javascript,
 	extract_messages_from_javascript_code,
 	extract_messages_from_python_code,
 	get_language,
@@ -87,16 +87,15 @@ class TestTranslate(FrappeTestCase):
 		try:
 			frappe.local.lang = "pt-BR"
 			self.assertEqual(_("Mobile No"), "Telefone Celular")
+			frappe.local.lang = "pt"
+			self.assertEqual(_("Mobile No"), "Nr. de Telemóvel")
 		finally:
-			try:
-				frappe.local.lang = "pt"
-				self.assertEqual(_("Mobile No"), "Nr. de Telemóvel")
-			finally:
-				frappe.local.lang = "en"
-				self.assertEqual(_("Mobile No"), "Mobile No")
+			frappe.local.lang = "en"
+			self.assertEqual(_("Mobile No"), "Mobile No")
 
 	def test_translation_with_context(self):
 		frappe.local.lang = "fr"
+		self.assertEqual(_("Change"), "Modifier")
 		self.assertEqual(_("Change", context="Coins"), "Monnaie")
 
 	def test_lazy_translations(self):
@@ -264,6 +263,40 @@ class TestTranslate(FrappeTestCase):
 
 		args = get_args("""__("attr with", ["format", "replacements"])""")
 		self.assertEqual(args, "attr with")
+
+		args = get_args("""__("attr with", null, "context")""")
+		self.assertEqual(args, ("attr with", None, "context"))
+
+		args = get_args(
+			"""__(
+				"Multiline translation with format replacements and context {0} {1}",
+				[
+					"format",
+					call("replacements", {
+						"key": "value"
+					}),
+				],
+				"context"
+			)"""
+		)
+		self.assertEqual(
+			args, ("Multiline translation with format replacements and context {0} {1}", None, "context")
+		)
+
+		args = get_args(
+			"""__(
+				"Multiline translation with format replacements and no context {0} {1}",
+				[
+					"format",
+					call("replacements", {
+						"key": "value"
+					}),
+				],
+			)"""
+		)
+		self.assertEqual(
+			args, ("Multiline translation with format replacements and no context {0} {1}", None)
+		)
 
 
 def verify_translation_files(app):

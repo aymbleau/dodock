@@ -1,9 +1,9 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-import json
 import time
 import unittest
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
@@ -19,6 +19,7 @@ from frappe.core.doctype.user.user import (
 from frappe.desk.notifications import extract_mentions
 from frappe.frappeclient import FrappeClient
 from frappe.model.delete_doc import delete_doc
+from frappe.tests.test_api import FrappeAPITestCase
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_url
 from frappe.utils.password import update_password as _update_password
@@ -471,6 +472,37 @@ class TestUser(FrappeTestCase):
 			update_password(new_password, key=test_user.reset_password_key),
 			"The reset password link has expired",
 		)
+
+
+class TestImpersonation(FrappeAPITestCase):
+	def test_impersonation(self):
+		with test_user(roles=["System Manager"]) as user:
+			self.post(
+				self.method_path("frappe.core.doctype.user.user.impersonate"),
+				{"user": user.name, "reason": "test", "sid": self.sid},
+			)
+			resp = self.get(self.method_path("frappe.auth.get_logged_user"))
+			self.assertEqual(resp.json["message"], user.name)
+
+
+@contextmanager
+def test_user(*, first_name: str | None = None, email: str | None = None, roles: list[str], **kwargs):
+	try:
+		first_name = first_name or frappe.generate_hash()
+		email = email or (first_name + "@example.com")
+		user = frappe.new_doc(
+			"User",
+			send_welcome_email=0,
+			email=email,
+			first_name=first_name,
+			**kwargs,
+		)
+		user.append_roles(*roles)
+		user.insert()
+		yield user
+	finally:
+		user.delete(force=True, ignore_permissions=True)
+		frappe.db.commit()
 
 
 def delete_contact(user):

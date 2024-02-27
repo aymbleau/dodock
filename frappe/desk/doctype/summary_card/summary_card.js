@@ -95,6 +95,7 @@ frappe.ui.form.on("Summary Card", {
 		const wrapper = skeleton.firstElementChild;
 		Object.assign(wrapper.style, {
 			width: "max-content",
+			maxWidth: "100%",
 			height: "max-content",
 		});
 

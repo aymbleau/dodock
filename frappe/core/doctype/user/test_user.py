@@ -1,12 +1,10 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-import json
 import time
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
-
-from werkzeug.http import parse_cookie
 
 import frappe
 import frappe.exceptions
@@ -22,7 +20,7 @@ from frappe.desk.notifications import extract_mentions
 from frappe.frappeclient import FrappeClient
 from frappe.model.delete_doc import delete_doc
 from frappe.tests.test_api import FrappeAPITestCase
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_url
 from frappe.utils.password import update_password as _update_password
 

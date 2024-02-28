@@ -191,7 +191,7 @@ def upload_file():
 	optimize = frappe.form_dict.optimize
 	content = None
 
-	# Allow logged in user to upload files.
+	# @dokos: Allow desk user to add tags to the file.
 	tags = None
 	if user and frappe.form_dict.tags and user.has_desk_access():
 		try:
@@ -199,7 +199,8 @@ def upload_file():
 		except ValueError:
 			pass
 
-	if frappe.form_dict.get("library_file_name", False):
+	if library_file := frappe.form_dict.get("library_file_name"):
+		frappe.has_permission("File", doc=library_file, throw=True)
 		doc = frappe.get_value(
 			"File",
 			frappe.form_dict.library_file_name,

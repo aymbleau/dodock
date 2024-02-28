@@ -13,14 +13,12 @@ const emit = defineEmits(["update:modelValue"]);
 // Create a <fieldWrapper> element dynamically
 const createInput = (wrapper) => {
 	let df = props.df;
+	df = { ...df, hidden: 0 };
 	if (props.read_only || in_preview.value) {
-		df = { ...df, read_only: true };
+		df.read_only = true;
 	} else {
-		df = {
-			...df,
-			onchange: () => {
-				emit("update:modelValue", field.get_value());
-			},
+		df.onchange = () => {
+			emit("update:modelValue", field.get_value());
 		};
 	}
 

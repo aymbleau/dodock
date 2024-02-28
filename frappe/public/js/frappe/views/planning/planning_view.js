@@ -285,9 +285,11 @@ frappe.views.Planning = class frappePlanning {
 	get_default_options() {
 		return new Promise((resolve) => {
 			let initialView = localStorage.getItem("cal_initialView");
-			initialView = initialView
-				.replace("dayGrid", "resourceTimeline")
-				.replace("timeGrid", "resourceTimeline");
+			if (initialView) {
+				initialView = initialView
+					.replace("dayGrid", "resourceTimeline")
+					.replace("timeGrid", "resourceTimeline");
+			}
 			let weekends = localStorage.getItem("cal_weekends");
 			let defaults = {
 				initialView: initialView ? initialView : "resourceTimelineDay",

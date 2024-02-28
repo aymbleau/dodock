@@ -160,7 +160,7 @@ frappe.ui.form.on("Notification", {
 		frm.page.clear_actions_menu();
 
 		if (frm.doc.is_standard) {
-			if (frappe.boot.developer_mode) {
+			if (!frappe.boot.developer_mode) {
 				frm.disable_form();
 			}
 			let label = frm.doc.enabled ? __("Disable") : __("Enable");

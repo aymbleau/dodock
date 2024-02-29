@@ -138,7 +138,7 @@ class File(Document):
 		if not self.attached_to_doctype:
 			return
 
-		if not self.attached_to_name or not isinstance(self.attached_to_name, (str, int)):
+		if not self.attached_to_name or not isinstance(self.attached_to_name, str | int):
 			frappe.throw(_("Attached To Name must be a string or an integer"), frappe.ValidationError)
 
 		if self.attached_to_field and SPECIAL_CHAR_PATTERN.search(self.attached_to_field):
@@ -146,7 +146,7 @@ class File(Document):
 
 	def after_rename(self, *args, **kwargs):
 		for successor in self.get_successors():
-			setup_folder_path(successor, self.name)  # noqa
+			setup_folder_path(successor, self.name)
 
 	def on_trash(self):
 		if self.is_home_folder or self.is_attachments_folder:
@@ -263,7 +263,7 @@ class File(Document):
 		frappe.db.after_rollback.add(self.on_rollback)
 
 		self.file_url = updated_file_url
-		update_existing_file_docs(self)  # noqa
+		update_existing_file_docs(self)
 
 		if (
 			not self.attached_to_doctype
@@ -417,7 +417,7 @@ class File(Document):
 		try:
 			file_path = get_files_path(file_name, is_private=self.is_private)
 			with open(file_path, "rb") as f:
-				self.content_hash = get_content_hash(f.read())  # noqa
+				self.content_hash = get_content_hash(f.read())
 		except OSError:
 			frappe.throw(_("File {0} does not exist").format(file_path))
 
@@ -436,9 +436,9 @@ class File(Document):
 
 		try:
 			if self.file_url.startswith(("/files", "/private/files")):
-				image, filename, extn = get_local_image(self.file_url)  # noqa
+				image, filename, extn = get_local_image(self.file_url)
 			else:
-				image, filename, extn = get_web_image(self.file_url)  # noqa
+				image, filename, extn = get_web_image(self.file_url)
 		except (HTTPError, SSLError, OSError, TypeError):
 			return
 
@@ -537,7 +537,7 @@ class File(Document):
 		if self.get("content"):
 			self._content = self.content
 			if self.decode:
-				self._content = decode_file_content(self._content)  # noqa
+				self._content = decode_file_content(self._content)
 				self.decode = False
 			# self.content = None # TODO: This needs to happen; make it happen somehow
 			return self._content
@@ -647,7 +647,7 @@ class File(Document):
 			self._content = strip_exif_data(self._content, self.content_type)
 
 		self.file_size = self.check_max_file_size()
-		self.content_hash = get_content_hash(self._content)  # noqa
+		self.content_hash = get_content_hash(self._content)
 
 		# check if a file exists with the same content hash and is also in the same folder (public or private)
 		if not ignore_existing_file_check:
@@ -666,7 +666,7 @@ class File(Document):
 
 		if not file_exists:
 			if not overwrite:
-				self.file_name = generate_file_name(  # noqa
+				self.file_name = generate_file_name(
 					name=self.file_name,
 					suffix=self.content_hash[-6:],
 					is_private=self.is_private,
@@ -711,10 +711,10 @@ class File(Document):
 	def delete_file_from_filesystem(self, only_thumbnail=False):
 		"""Delete file, thumbnail from File document"""
 		if only_thumbnail:
-			delete_file(self.thumbnail_url)  # noqa
+			delete_file(self.thumbnail_url)
 		else:
-			delete_file(self.file_url)  # noqa
-			delete_file(self.thumbnail_url)  # noqa
+			delete_file(self.file_url)
+			delete_file(self.thumbnail_url)
 
 	def is_downloadable(self):
 		return has_permission(self, "read")
@@ -834,7 +834,7 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 	return False
 
 
-def get_permission_query_conditions(user: str = None) -> str:
+def get_permission_query_conditions(user: str | None = None) -> str:
 	user = user or frappe.session.user
 	if user == "Administrator":
 		return ""

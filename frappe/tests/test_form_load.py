@@ -203,13 +203,16 @@ def get_blog(blog_name):
 	getdoc("Blog Post", blog_name)
 	return frappe.response.docs[0]
 
+
 def set_custom_roles_for_fieldlevel_permissions():
 	frappe.get_doc({"doctype": "Role", "role_name": "_Test Fieldlevel Role"}).insert(ignore_if_duplicate=True)
 	add("Contact", "_Test Fieldlevel Role", 0)
 	update("Contact", "_Test Fieldlevel Role", 0, "create", 1)
 	update("Contact", "_Test Fieldlevel Role", 0, "write", 1)
 
-	frappe.get_doc({"doctype": "Role", "role_name": "_Test Fieldlevel Role Bis"}).insert(ignore_if_duplicate=True)
+	frappe.get_doc({"doctype": "Role", "role_name": "_Test Fieldlevel Role Bis"}).insert(
+		ignore_if_duplicate=True
+	)
 	add("Contact", "_Test Fieldlevel Role Bis", 0)
 	update("Contact", "_Test Fieldlevel Role Bis", 0, "create", 1)
 	update("Contact", "_Test Fieldlevel Role Bis", 0, "write", 1)

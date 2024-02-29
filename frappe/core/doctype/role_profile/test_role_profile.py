@@ -53,12 +53,12 @@ class TestRoleProfile(FrappeTestCase):
 		frappe.delete_doc_if_exists("Role Profile", "_Test Role Profile 1", force=1)
 		frappe.delete_doc_if_exists("Role Profile", "_Test Role Profile 2", force=1)
 
-		role_profile_one = frappe.get_doc(
-			doctype="Role Profile", role_profile="_Test Role Profile 1"
-		).insert(ignore_if_duplicate=True)
-		role_profile_two = frappe.get_doc(
-			doctype="Role Profile", role_profile="_Test Role Profile 2"
-		).insert(ignore_if_duplicate=True)
+		role_profile_one = frappe.get_doc(doctype="Role Profile", role_profile="_Test Role Profile 1").insert(
+			ignore_if_duplicate=True
+		)
+		role_profile_two = frappe.get_doc(doctype="Role Profile", role_profile="_Test Role Profile 2").insert(
+			ignore_if_duplicate=True
+		)
 
 		self.assertEqual(role_profile_one.role_profile, "_Test Role Profile 1")
 		self.assertEqual(role_profile_two.role_profile, "_Test Role Profile 2")

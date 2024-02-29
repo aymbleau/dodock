@@ -74,7 +74,6 @@ frappe.ui.form.on("Email Group", {
 	},
 });
 
-
 class SubscriberImportDialog {
 	constructor(opts) {
 		Object.assign(this, opts);
@@ -100,8 +99,8 @@ class SubscriberImportDialog {
 					.then((r) => {
 						frappe.show_alert({
 							message: __("{0} emails added to this group", [r.message]),
-							indicator: "green"
-						})
+							indicator: "green",
+						});
 						this.frm.refresh_fields();
 					});
 
@@ -190,4 +189,3 @@ class SubscriberImportDialog {
 		this.dialog.set_df_property(fieldname, "hidden", false);
 	}
 }
-

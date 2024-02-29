@@ -43,7 +43,7 @@ def prepare_data(json: str | dict | list) -> list[block_t]:
 	if isinstance(data, list):
 		blocks = data
 	else:
-		raise BlockEditorRenderError(f"Invalid value for content: {repr(json)}")
+		raise BlockEditorRenderError(f"Invalid value for content: {json!r}")
 
 	return blocks
 
@@ -88,7 +88,7 @@ def recursive_prerender(block: dict, context: dict) -> prerender_t:
 	elif isinstance(tool, str):
 		return prerender_with_template(block, context=context)
 	else:
-		raise BlockEditorRenderError(f"Invalid tool '{repr(tool)}' for type '{typ}'")
+		raise BlockEditorRenderError(f"Invalid tool '{tool!r}' for type '{typ}'")
 
 
 # @lru_cache
@@ -108,9 +108,7 @@ def prerender_with_template(
 	from .block_editor_jinja_utils import make_context
 
 	if not template_path:
-		template_path = os.path.join(
-			os.path.dirname(__file__), "templates", block.get("type") + ".jinja"
-		)
+		template_path = os.path.join(os.path.dirname(__file__), "templates", block.get("type") + ".jinja")
 
 	template = _get_cached_template(template_path)
 
@@ -131,7 +129,7 @@ def append_to_node(dom: BeautifulSoup, parent: Tag, tup: prerender_t) -> None:
 		try:
 			parent.append(tup)
 		except TypeError:
-			raise BlockEditorRenderError(f"Invalid value tup={repr(tup)} for prerender tuple.")
+			raise BlockEditorRenderError(f"Invalid value tup={tup!r} for prerender tuple.")
 		return
 
 	tag = tup[0]
@@ -142,7 +140,7 @@ def append_to_node(dom: BeautifulSoup, parent: Tag, tup: prerender_t) -> None:
 			try:
 				parent.append(BeautifulSoup(contents, "html.parser"))
 			except TypeError:
-				raise BlockEditorRenderError(f"Invalid value :html innerHTML={repr(contents)} for prerender.")
+				raise BlockEditorRenderError(f"Invalid value :html innerHTML={contents!r} for prerender.")
 		return
 
 	if tag == ":text":
@@ -150,7 +148,7 @@ def append_to_node(dom: BeautifulSoup, parent: Tag, tup: prerender_t) -> None:
 			try:
 				parent.append(contents)
 			except TypeError:
-				raise BlockEditorRenderError(f"Invalid value contents={repr(contents)} for prerender.")
+				raise BlockEditorRenderError(f"Invalid value contents={contents!r} for prerender.")
 		return
 
 	attributes = tup[2] if len(tup) > 2 else None
@@ -168,7 +166,7 @@ def append_to_node(dom: BeautifulSoup, parent: Tag, tup: prerender_t) -> None:
 		try:
 			node.append(BeautifulSoup(innerHTML, "html.parser"))
 		except TypeError:
-			raise BlockEditorRenderError(f"Invalid value innerHTML={repr(innerHTML)} for prerender.")
+			raise BlockEditorRenderError(f"Invalid value innerHTML={innerHTML!r} for prerender.")
 
 	if contents and isinstance(contents, list):
 		for child in contents:
@@ -176,7 +174,7 @@ def append_to_node(dom: BeautifulSoup, parent: Tag, tup: prerender_t) -> None:
 
 
 def block_editor_json_to_html(
-	json: str | dict | list, context: dict = None, pretty_print=False, wrap=True
+	json: str | dict | list, context: dict | None = None, pretty_print=False, wrap=True
 ):
 	if not json:
 		return ""
@@ -204,7 +202,7 @@ def block_editor_json_to_html(
 	return html
 
 
-def render(json: str | dict | list, context: dict = None):
+def render(json: str | dict | list, context: dict | None = None):
 	html = block_editor_json_to_html(json, context=context, wrap=True)
 
 	# Return as web page if requested

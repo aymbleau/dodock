@@ -15,7 +15,6 @@ from frappe.model.document import Document
 from frappe.modules import load_doctype_module
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.rate_limiter import rate_limit
-from frappe.translate import extract_messages_from_code, make_dict_from_messages
 from frappe.utils import cstr, dict_with_keys, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.jinja import render_template
@@ -284,6 +283,9 @@ def get_context(context):
 		context.translated_messages = msgs
 
 	def get_translations_from_code(self, text: str, context):
+		from frappe.gettext.extractors.utils import extract_messages_from_code
+		from frappe.translate import make_dict_from_messages
+
 		messages = extract_messages_from_code(text)
 		messages = make_dict_from_messages(messages)
 		return messages
@@ -436,7 +438,6 @@ def get_context(context):
 
 		page, section, column = None, None, None
 		for df in self.web_form_fields:
-
 			# breaks
 			if df.fieldtype == "Page Break":
 				page = add_page(df)

@@ -139,7 +139,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-05")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-05")
+						),
 						ev_list,
 					)
 				)
@@ -151,7 +153,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2021-01-20")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2021-01-20")
+						),
 						ev_list1,
 					)
 				)
@@ -163,7 +167,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-20")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-20")
+						),
 						ev_list2,
 					)
 				)
@@ -175,7 +181,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2023-01-05")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2023-01-05")
+						),
 						ev_list3,
 					)
 				)

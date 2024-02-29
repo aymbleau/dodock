@@ -19,9 +19,6 @@ from csv import reader, writer
 from pypika.terms import PseudoColumn
 
 import frappe
-from frappe.gettext.extractors.javascript import extract_javascript
-from frappe.gettext.extractors.utils import extract_messages_from_code, is_translatable
-from frappe.gettext.translate import get_translations_from_mo
 from frappe.query_builder import DocType, Field
 from frappe.utils import cstr, get_bench_path, is_html, strip, strip_html_tags, unique
 from frappe.utils.csvutils import to_csv
@@ -34,7 +31,7 @@ MERGED_TRANSLATION_KEY = "merged_translations"
 USER_TRANSLATION_KEY = "lang_user_translations"
 
 
-def get_language(lang_list: list = None) -> str:
+def get_language(lang_list: list | None = None) -> str:
 	"""Set `frappe.local.lang` from HTTP headers at beginning of request
 	Order of priority for setting language:
 	1. Form Dict => _lang
@@ -95,7 +92,7 @@ def get_parent_language(lang: str) -> str:
 			return lang.split(sep)[0]
 
 
-def get_user_lang(user: str = None) -> str:
+def get_user_lang(user: str | None = None) -> str:
 	"""Set frappe.local.lang from user preferences on session beginning or resumption"""
 	user = user or frappe.session.user
 	lang = frappe.cache.hget("lang", user)
@@ -337,9 +334,7 @@ def get_translation_dict_from_file(path, lang, app, throw=False) -> dict[str, st
 			elif len(item) in [2, 3]:
 				translation_map[item[0]] = strip(item[1])
 			elif item:
-				msg = "Bad translation in '{app}' for language '{lang}': {values}".format(
-					app=app, lang=lang, values=cstr(item)
-				)
+				msg = f"Bad translation in '{app}' for language '{lang}': {cstr(item)}"
 				frappe.log_error(message=msg, title="Error in translation file")
 				if throw:
 					frappe.throw(msg, title="Error in translation file")
@@ -812,7 +807,7 @@ def get_all_messages_from_js_files(app_name=None):
 	excluded_paths = ["frappe/public/js/lib", "frappe/public/dist"]
 	for app in [app_name] if app_name else frappe.get_installed_apps(_ensure_on_bench=True):
 		if os.path.exists(frappe.get_app_path(app, "public")):
-			for basepath, dummy, files in os.walk(frappe.get_app_path(app, "public")):
+			for basepath, folders, files in os.walk(frappe.get_app_path(app, "public")):  # noqa: B007
 				if any(bp in basepath for bp in excluded_paths):
 					continue
 
@@ -828,7 +823,7 @@ def get_all_messages_from_template_files(app_name=None):
 	messages = []
 	for app in [app_name] if app_name else frappe.get_installed_apps():
 		if os.path.exists(frappe.get_app_path(app, "templates")):
-			for basepath, dummy, files in os.walk(frappe.get_app_path(app, "templates")):
+			for basepath, dummy, files in os.walk(frappe.get_app_path(app, "templates")):  # noqa: B007
 				for fname in files:
 					if fname.endswith(".js") or fname.endswith(".html") or fname.endswith(".vue"):
 						messages.extend(get_messages_from_file(os.path.join(basepath, fname)))
@@ -1167,7 +1162,7 @@ def deduplicate_messages(messages):
 		return (x[1], "")
 
 	messages = sorted(messages, key=sort_key)
-	for k, g in itertools.groupby(messages, key=sort_key):
+	for k, g in itertools.groupby(messages, key=sort_key):  # noqa: B007
 		ret.append(next(g))
 
 	return ret

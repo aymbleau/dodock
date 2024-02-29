@@ -5,9 +5,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 def execute():
 	frappe.reload_doc("automation", "doctype", "auto_repeat")
 
-	auto_repeats = frappe.get_all(
-		"Auto Repeat", fields=["name", "docstatus", "status", "reference_doctype"]
-	)
+	auto_repeats = frappe.get_all("Auto Repeat", fields=["name", "docstatus", "status", "reference_doctype"])
 	references = set()
 	for auto_repeat in auto_repeats:
 		if auto_repeat["docstatus"] == 2 or auto_repeat["status"] in ["Stopped", "Cancelled"]:

@@ -391,7 +391,7 @@ class Document(BaseDocument):
 
 		self.update_children()
 
-		if self._action == "submit" and getattr(self.meta, "name_after_submit") and not self.flags.name_set:
+		if self._action == "submit" and self.meta.name_after_submit and not self.flags.name_set:
 			self._draft_name = self.name
 			self.set_new_name(set_child_names=False)
 			from frappe.model.rename_doc import rename_doc
@@ -520,7 +520,7 @@ class Document(BaseDocument):
 		else:
 			set_new_name(self, draft_name=draft_name)
 
-		if draft_name and getattr(self.meta, "name_after_submit"):
+		if draft_name and self.meta.name_after_submit:
 			frappe.db.set_value(self.doctype, self.name, "_draft_name", self.name, update_modified=False)
 
 		if set_child_names:
@@ -534,7 +534,7 @@ class Document(BaseDocument):
 			self.flags.name_set = True
 
 	def add_submitted_record(self):
-		if getattr(self.meta, "is_submittable"):
+		if self.meta.is_submittable:
 			self._submitted = now()
 			self._submitted_by = frappe.session.user
 			frappe.db.set_value(self.doctype, self.name, "_submitted", self._submitted, update_modified=False)
@@ -543,7 +543,7 @@ class Document(BaseDocument):
 			)
 
 	def register_seal(self):
-		if getattr(self.meta, "is_submittable") and getattr(self.meta, "is_sealed"):
+		if self.meta.is_submittable and self.meta.is_sealed:
 			frappe.enqueue(
 				"frappe.core.doctype.archived_document.archived_document.create_archive",
 				doc=self,
@@ -1330,7 +1330,7 @@ class Document(BaseDocument):
 			doc_to_compare = frappe.get_doc(self.doctype, amended_from)
 
 		version = frappe.new_doc("Version")
-		if is_useful_diff := version.update_version_info(doc_to_compare, self):
+		if version.update_version_info(doc_to_compare, self):
 			version.insert(ignore_permissions=True)
 
 			if not frappe.flags.in_migrate:
@@ -1622,7 +1622,7 @@ class Document(BaseDocument):
 				file_lock.delete_lock(signature)
 				lock_exists = False
 			if timeout:
-				for i in range(timeout):
+				for _ in range(timeout):
 					time.sleep(1)
 					if not file_lock.lock_exists(signature):
 						lock_exists = False

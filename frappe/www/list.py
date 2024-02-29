@@ -138,9 +138,7 @@ def set_route(context):
 	elif context.doc and getattr(context.doc, "route", None):
 		context.route = context.doc.route
 	else:
-		context.route = "{}/{}".format(
-			context.pathname or squoted(context.doc.doctype), squoted(context.doc.name)
-		)
+		context.route = f"{context.pathname or squoted(context.doc.doctype)}/{squoted(context.doc.name)}"
 
 
 def prepare_filters(doctype, controller, kwargs):
@@ -163,7 +161,7 @@ def prepare_filters(doctype, controller, kwargs):
 				filters[key] = val
 
 	# filter the filters to include valid fields only
-	for fieldname, val in list(filters.items()):
+	for fieldname in list(filters.keys()):
 		if not meta.has_field(fieldname):
 			del filters[fieldname]
 

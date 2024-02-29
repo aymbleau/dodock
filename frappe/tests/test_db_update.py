@@ -26,7 +26,7 @@ class TestDBUpdate(FrappeTestCase):
 
 		for field_def in field_defs:
 			fieldname = field_def.get("fieldname")
-			table_column = find(table_columns, lambda d: d.get("name") == fieldname)  # noqa
+			table_column = find(table_columns, lambda d: d.get("name") == fieldname)
 
 			fieldtype = get_fieldtype_from_def(field_def)
 

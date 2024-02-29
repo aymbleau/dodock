@@ -43,11 +43,8 @@ def new_language(context, lang_code, app):
 	)
 	frappe.translate.write_translations_file(APP_MAPPING.get(app, app), lang_code, translations)
 
-	print(
-		"File created at ./apps/{app}/{app}/translations/{lang_code}.json".format(
-			app=APP_MAPPING.get(app, app), lang_code=lang_code
-		)
-	)
+	app = APP_MAPPING.get(app, app)
+	print(f"File created at ./apps/{app}/{app}/translations/{lang_code}.csv")
 	print("You will need to add the language in frappe/geo/languages.json, if you haven't done it already.")
 	print("You will need to add the language in frappe/geo/languages.json, if you haven't done it already.")
 

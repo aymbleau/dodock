@@ -27,33 +27,43 @@ frappe.ui.form.on("Google Calendar", {
 		});
 
 		if (frm.doc.refresh_token) {
-			frm.add_custom_button(__("Sync Calendar"), function () {
-				frappe.show_alert({
-					indicator: "green",
-					message: __("Syncing"),
-				});
-				frappe
-					.call({
-						method: "frappe.integrations.doctype.google_calendar.google_calendar.sync",
-						args: {
-							g_calendar: frm.doc.name,
-						},
-					})
-					.then((r) => {
-						frappe.hide_progress();
-						frappe.msgprint(r.message);
+			frm.add_custom_button(
+				__("Sync Calendar"),
+				function () {
+					frappe.show_alert({
+						indicator: "green",
+						message: __("Syncing"),
 					});
-			}, __("Actions"));
+					frappe
+						.call({
+							method: "frappe.integrations.doctype.google_calendar.google_calendar.sync",
+							args: {
+								g_calendar: frm.doc.name,
+							},
+						})
+						.then((r) => {
+							frappe.hide_progress();
+							frappe.msgprint(r.message);
+						});
+				},
+				__("Actions")
+			);
 		}
 
 		if (frm.doc.next_sync_token) {
-			frm.add_custom_button(__("Reset the synchronization settings"), function () {
-				frm.set_value("next_sync_token", null)
-				frappe.show_alert({
-					indicator: "green",
-					message: __("Please save this document to reset the synchronization token"),
-				});
-			}, __("Actions"));
+			frm.add_custom_button(
+				__("Reset the synchronization settings"),
+				function () {
+					frm.set_value("next_sync_token", null);
+					frappe.show_alert({
+						indicator: "green",
+						message: __(
+							"Please save this document to reset the synchronization token"
+						),
+					});
+				},
+				__("Actions")
+			);
 		}
 	},
 	authorize_google_calendar_access: function (frm) {

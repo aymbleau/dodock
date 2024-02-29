@@ -114,13 +114,13 @@ class TestAuth(FrappeTestCase):
 
 		second_login = FrappeClient(self.HOST_NAME, self.test_user_email, self.test_user_password)
 		second_login.get_list("ToDo")
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			first_login.get_list("ToDo")
 
 		third_login = FrappeClient(self.HOST_NAME, self.test_user_email, self.test_user_password)
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			first_login.get_list("ToDo")
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			second_login.get_list("ToDo")
 		third_login.get_list("ToDo")
 
@@ -129,7 +129,7 @@ class TestAuth(FrappeTestCase):
 		self.set_system_settings("disable_user_pass_login", 1)
 		self.addCleanup(self.set_system_settings, "disable_user_pass_login", 0)
 
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			FrappeClient(self.HOST_NAME, self.test_user_email, self.test_user_password).get_list("ToDo")
 
 	def test_login_with_email_link(self):

@@ -353,7 +353,7 @@ class TestEmailAccount(FrappeTestCase):
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		email_account.imap_folder = []
 
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			email_account.validate()
 
 	def test_append_to(self):
@@ -417,7 +417,7 @@ class TestEmailAccount(FrappeTestCase):
 	):
 		from frappe.email.receive import EmailServer
 
-		if not messages:
+		if messages is None:
 			messages = {}
 
 		def get_mocked_messages(**kwargs):
@@ -433,7 +433,7 @@ class TestEmailAccount(FrappeTestCase):
 	def mocked_email_receive(
 		email_account, messages=None, mocked_logout=None, mocked_select_imap_folder=None
 	):
-		if not messages:
+		if messages is None:
 			messages = {}
 
 		def get_mocked_messages(**kwargs):

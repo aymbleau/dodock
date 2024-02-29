@@ -32,7 +32,7 @@ class TestCustomFunctionsMariaDB(FrappeTestCase):
 
 	def test_match(self):
 		query = Match("Notes")
-		with self.assertRaises(Exception):  # noqa
+		with self.assertRaises(Exception):
 			query.get_sql()
 		query = query.Against("text")
 		self.assertEqual(" MATCH('Notes') AGAINST ('+text*' IN BOOLEAN MODE)", query.get_sql())

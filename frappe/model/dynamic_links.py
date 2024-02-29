@@ -64,7 +64,7 @@ def build_dynamic_link_map():
 				links = frappe.db.sql_list("""select distinct {options} from `tab{parent}`""".format(**df))
 				for doctype in links:
 					dynamic_link_map.setdefault(doctype, []).append(df)
-			except frappe.db.TableMissingError:  # noqa: E722
+			except frappe.db.TableMissingError:
 				pass
 	return dynamic_link_map
 
@@ -110,7 +110,7 @@ def legacy_get_dynamic_link_map(for_delete=False):
 					)
 					for doctype in links:
 						dynamic_link_map.setdefault(doctype, []).append(df)
-				except frappe.db.TableMissingError:  # noqa: E722
+				except frappe.db.TableMissingError:
 					pass
 
 		frappe.local.legacy_dynamic_link_map = dynamic_link_map

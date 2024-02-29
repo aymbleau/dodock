@@ -12,50 +12,50 @@ from frappe.tests.utils import FrappeTestCase
 
 class TestDefaults(FrappeTestCase):
 	def test_global(self):
-		clear_user_default("key1")  # noqa
-		set_global_default("key1", "value1")  # noqa
-		self.assertEqual(get_global_default("key1"), "value1")  # noqa
+		clear_user_default("key1")
+		set_global_default("key1", "value1")
+		self.assertEqual(get_global_default("key1"), "value1")
 
-		set_global_default("key1", "value2")  # noqa
-		self.assertEqual(get_global_default("key1"), "value2")  # noqa
+		set_global_default("key1", "value2")
+		self.assertEqual(get_global_default("key1"), "value2")
 
-		add_global_default("key1", "value3")  # noqa
-		self.assertEqual(get_global_default("key1"), "value2")  # noqa
-		self.assertEqual(get_defaults()["key1"], ["value2", "value3"])  # noqa
-		self.assertEqual(get_user_default_as_list("key1"), ["value2", "value3"])  # noqa
+		add_global_default("key1", "value3")
+		self.assertEqual(get_global_default("key1"), "value2")
+		self.assertEqual(get_defaults()["key1"], ["value2", "value3"])
+		self.assertEqual(get_user_default_as_list("key1"), ["value2", "value3"])
 
 	def test_user(self):
-		set_user_default("key1", "2value1")  # noqa
-		self.assertEqual(get_user_default_as_list("key1"), ["2value1"])  # noqa
+		set_user_default("key1", "2value1")
+		self.assertEqual(get_user_default_as_list("key1"), ["2value1"])
 
-		set_user_default("key1", "2value2")  # noqa
-		self.assertEqual(get_user_default("key1"), "2value2")  # noqa
+		set_user_default("key1", "2value2")
+		self.assertEqual(get_user_default("key1"), "2value2")
 
-		add_user_default("key1", "3value3")  # noqa
-		self.assertEqual(get_user_default("key1"), "2value2")  # noqa
-		self.assertEqual(get_user_default_as_list("key1"), ["2value2", "3value3"])  # noqa
+		add_user_default("key1", "3value3")
+		self.assertEqual(get_user_default("key1"), "2value2")
+		self.assertEqual(get_user_default_as_list("key1"), ["2value2", "3value3"])
 
 	def test_global_if_not_user(self):
-		set_global_default("key4", "value4")  # noqa
-		self.assertEqual(get_user_default("key4"), "value4")  # noqa
+		set_global_default("key4", "value4")
+		self.assertEqual(get_user_default("key4"), "value4")
 
 	def test_clear(self):
-		set_user_default("key5", "value5")  # noqa
-		self.assertEqual(get_user_default("key5"), "value5")  # noqa
-		clear_user_default("key5")  # noqa
-		self.assertEqual(get_user_default("key5"), None)  # noqa
+		set_user_default("key5", "value5")
+		self.assertEqual(get_user_default("key5"), "value5")
+		clear_user_default("key5")
+		self.assertEqual(get_user_default("key5"), None)
 
 	def test_clear_global(self):
-		set_global_default("key6", "value6")  # noqa
-		self.assertEqual(get_user_default("key6"), "value6")  # noqa
+		set_global_default("key6", "value6")
+		self.assertEqual(get_user_default("key6"), "value6")
 
-		clear_default("key6", value="value6")  # noqa
-		self.assertEqual(get_user_default("key6"), None)  # noqa
+		clear_default("key6", value="value6")
+		self.assertEqual(get_user_default("key6"), None)
 
 	def test_user_permission_on_defaults(self):
-		self.assertEqual(get_global_default("language"), "en")  # noqa
-		self.assertEqual(get_user_default("language"), "en")  # noqa
-		self.assertEqual(get_user_default_as_list("language"), ["en"])  # noqa
+		self.assertEqual(get_global_default("language"), "en")
+		self.assertEqual(get_user_default("language"), "en")
+		self.assertEqual(get_user_default_as_list("language"), ["en"])
 
 		old_user = frappe.session.user
 		user = "test@example.com"
@@ -65,9 +65,9 @@ class TestDefaults(FrappeTestCase):
 			doctype="User Permission", user=frappe.session.user, allow="Language", for_value="en-GB"
 		).insert(ignore_permissions=True)
 
-		self.assertEqual(get_global_default("language"), None)  # noqa
-		self.assertEqual(get_user_default("language"), None)  # noqa
-		self.assertEqual(get_user_default_as_list("language"), [])  # noqa
+		self.assertEqual(get_global_default("language"), None)
+		self.assertEqual(get_user_default("language"), None)
+		self.assertEqual(get_user_default_as_list("language"), [])
 
 		frappe.delete_doc("User Permission", perm_doc.name, ignore_permissions=True)
 		frappe.set_user(old_user)

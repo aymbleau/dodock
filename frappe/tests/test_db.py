@@ -2,8 +2,6 @@
 # License: MIT. See LICENSE
 
 import datetime
-import inspect
-import unittest
 from math import ceil
 from random import choice
 from unittest.mock import patch
@@ -18,7 +16,7 @@ from frappe.query_builder import Field
 from frappe.query_builder.functions import Concat_ws
 from frappe.tests.test_query_builder import db_type_is, run_only_if
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, cint, now, random_string, set_request
+from frappe.utils import add_days, now, random_string, set_request
 from frappe.utils.testutils import clear_custom_fields
 
 
@@ -430,7 +428,6 @@ class TestDB(FrappeTestCase):
 		for d in created_docs:
 			self.assertTrue(frappe.db.exists("ToDo", d))
 
-	@unittest.skip
 	def test_transaction_writes_error(self):
 		from frappe.database.database import Database
 

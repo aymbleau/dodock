@@ -3,9 +3,8 @@
 
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
-
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.tests.utils import FrappeTestCase
 
 
 class TestViewLog(FrappeTestCase):

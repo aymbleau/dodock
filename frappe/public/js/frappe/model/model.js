@@ -886,6 +886,7 @@ $.extend(frappe.model, {
 	 * but the server is still queried to update the icons in the background (once).
 	 */
 	async get_doctype_icons() {
+		if (frappe.session.user == "Guest") return {};
 		const KEY = "frappe.model.get_doctype_icons";
 		if (!frappe.model.doctype_icons) {
 			// First call, try to get icons from localStorage

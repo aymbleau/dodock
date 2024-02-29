@@ -104,7 +104,7 @@ def delete_doc(
 					pass
 
 		else:
-			doc = frappe.get_doc(doctype, name)
+			doc = frappe.get_doc(doctype, name, for_update=True)
 
 			if (
 				hasattr(frappe.get_meta(doctype), "is_sealed")

@@ -3,7 +3,7 @@
 <span class="avatar {{ size }}" title="{{ full_name|e or user_info.name|e }}" style="{{ css_style or '' }}">
 	{% if image or user_info.image  %}
 	<img
-		class="avatar-frame standard-image"
+		class="avatar-frame"
 		src="{{ image or user_info.image }}"
 		title="{{ full_name|e or user_info.name|e }}">
 	{% else %}

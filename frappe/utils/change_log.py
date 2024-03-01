@@ -121,9 +121,7 @@ def get_versions():
 		if versions[app]["branch"] != "master":
 			branch_version = app_hooks.get("{}_version".format(versions[app]["branch"]))
 			if branch_version:
-				versions[app]["branch_version"] = branch_version[0] + " ({})".format(
-					get_app_last_commit_ref(app)
-				)
+				versions[app]["branch_version"] = branch_version[0] + f" ({get_app_last_commit_ref(app)})"
 
 		try:
 			versions[app]["version"] = frappe.get_attr(app + ".__version__")
@@ -273,7 +271,7 @@ def get_remote_url(app: str) -> str | None:
 		raise ValueError("This app is not installed")
 
 	app_path = frappe.get_app_path(app, "..")
-	remote = "upstream" if frappe.flags.in_test else "" #@dokos
+	remote = "upstream" if frappe.flags.in_test else ""  # @dokos
 	try:
 		# Check if repo has a remote URL
 		remote_url = subprocess.check_output(f"cd {app_path} && git ls-remote {remote} --get-url", shell=True)

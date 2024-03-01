@@ -16,9 +16,7 @@ def get_sealed_doc(doc):
 	elif doc._submitted:
 		timestamp = datetime.datetime.strftime(get_datetime(doc._submitted), DATETIME_FORMAT)
 
-	sealed_doc = doc.as_dict().update(
-		{"doctype": doc.doctype, "docname": doc.name, "timestamp": timestamp}
-	)
+	sealed_doc = doc.as_dict().update({"doctype": doc.doctype, "docname": doc.name, "timestamp": timestamp})
 
 	return sealed_doc
 
@@ -35,10 +33,9 @@ def get_chained_seal(doc):
 		previous_entry = frappe.db.sql(
 			"""
 			SELECT name, _seal, _submitted
-			FROM `tab%s`
-			WHERE _submitted < '%s' AND _seal IS NOT NULL
-			ORDER BY _submitted DESC LIMIT 1"""
-			% (doc["doctype"], doc.get("timestamp")),
+			FROM `tab{}`
+			WHERE _submitted < '{}' AND _seal IS NOT NULL
+			ORDER BY _submitted DESC LIMIT 1""".format(doc["doctype"], doc.get("timestamp")),
 			as_dict=True,
 		)
 

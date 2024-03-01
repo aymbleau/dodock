@@ -22,9 +22,7 @@ class CalendarView(Document):
 		display_event_end: DF.Check
 		display_event_time: DF.Check
 		end_date_field: DF.Literal
-		first_day: DF.Literal[
-			"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
-		]
+		first_day: DF.Literal["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 		recurrence_rule_field: DF.Literal
 		reference_doctype: DF.Link
 		secondary_status: DF.Table[CalendarViewStatus]

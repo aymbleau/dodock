@@ -37,11 +37,17 @@ frappe.ui.form.on("Assignment Rule", {
 		};
 
 		labels.forEach((label) =>
-			frm.fields_dict["assignment_days"].grid.add_custom_button(__(label), (label) => {
-				frm.clear_table("assignment_days");
-				get_days(label).forEach((day) => frm.add_child("assignment_days", { day: day }));
-				frm.refresh_field("assignment_days");
-			}, "top")
+			frm.fields_dict["assignment_days"].grid.add_custom_button(
+				__(label),
+				(label) => {
+					frm.clear_table("assignment_days");
+					get_days(label).forEach((day) =>
+						frm.add_child("assignment_days", { day: day })
+					);
+					frm.refresh_field("assignment_days");
+				},
+				"top"
+			)
 		);
 	},
 

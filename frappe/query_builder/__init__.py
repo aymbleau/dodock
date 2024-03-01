@@ -1,10 +1,10 @@
 import pypika.terms
-from pypika import *  # noqa
+from pypika import *
 from pypika import Field
 from pypika.utils import ignore_copy
 
 from frappe.query_builder.terms import ParameterizedFunction, ParameterizedValueWrapper
-from frappe.query_builder.utils import (  # noqa
+from frappe.query_builder.utils import (
 	Column,
 	DocType,
 	get_query,

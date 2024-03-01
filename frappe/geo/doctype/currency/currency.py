@@ -45,5 +45,4 @@ class Currency(Document):
 
 
 def enable_default_currencies():
-
 	frappe.db.set_value("Currency", {"name": ("in", DEFAULT_ENABLED_CURRENCIES)}, "enabled", 1)

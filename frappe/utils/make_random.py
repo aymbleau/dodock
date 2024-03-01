@@ -18,7 +18,7 @@ def add_random_children(doc: "Document", fieldname: str, rows, randomize: dict, 
 	if rows > 1:
 		nrows = random.randrange(1, rows)
 
-	for i in range(nrows):
+	for _ in range(nrows):
 		d = {}
 		valid_child = True
 		for key, val in randomize.items():
@@ -38,12 +38,12 @@ def add_random_children(doc: "Document", fieldname: str, rows, randomize: dict, 
 			doc.append(fieldname, d)
 
 
-def get_random(doctype: str, filters: dict = None, doc: bool = False):
+def get_random(doctype: str, filters: dict | None = None, doc: bool = False):
 	from frappe.desk.reportview import get_filters_cond
 
 	condition = []
 	if filters:
-		get_filters_cond(doctype, filters, condition, ignore_permissions=True) # @dokos
+		get_filters_cond(doctype, filters, condition, ignore_permissions=True)  # @dokos
 
 	condition = " where " + " and ".join(condition) if condition else ""
 

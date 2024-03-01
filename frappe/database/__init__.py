@@ -5,7 +5,7 @@
 # --------------------
 from shutil import which
 
-from frappe.database.database import savepoint  # noqa
+from frappe.database.database import savepoint
 
 
 def setup_database(force, verbose=None, no_mariadb_socket=False):

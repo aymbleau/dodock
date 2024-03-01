@@ -117,7 +117,7 @@ def get_rendered_template(
 	no_letterhead: bool | None = None,
 	letterhead: str | None = None,
 	trigger_print: bool = False,
-	settings: dict = None,
+	settings: dict | None = None,
 ) -> str:
 	print_settings = frappe.get_single("Print Settings").as_dict()
 	print_settings.update(settings or {})
@@ -251,7 +251,7 @@ def get_rendered_template(
 def set_link_titles(doc: "Document") -> None:
 	# Adds name with title of link field doctype to __link_titles
 	if not doc.get("__link_titles"):
-		setattr(doc, "__link_titles", {})  # noqa
+		setattr(doc, "__link_titles", {})
 
 	meta = frappe.get_meta(doc.doctype)
 	set_title_values_for_link_and_dynamic_link_fields(meta, doc)
@@ -262,9 +262,9 @@ def set_title_values_for_link_and_dynamic_link_fields(
 	meta: "Meta", doc: "Document", parent_doc: Optional["Document"] = None
 ) -> None:
 	if parent_doc and not parent_doc.get("__link_titles"):
-		setattr(parent_doc, "__link_titles", {})  # noqa
+		setattr(parent_doc, "__link_titles", {})
 	elif doc and not doc.get("__link_titles"):
-		setattr(doc, "__link_titles", {})  # noqa
+		setattr(doc, "__link_titles", {})
 
 	for field in meta.get_link_fields() + meta.get_dynamic_link_fields():
 		if not doc.get(field.fieldname):

@@ -22,9 +22,7 @@ class PrintSettings(Document):
 		allow_print_for_cancelled: DF.Check
 		allow_print_for_draft: DF.Check
 		enable_print_server: DF.Check
-		font: DF.Literal[
-			"Default", "Helvetica Neue", "Arial", "Helvetica", "Inter", "Verdana", "Monospace"
-		]
+		font: DF.Literal["Default", "Helvetica Neue", "Arial", "Helvetica", "Inter", "Verdana", "Monospace"]
 		font_size: DF.Float
 		pdf_page_height: DF.Float
 		pdf_page_size: DF.Literal[

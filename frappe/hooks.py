@@ -1,4 +1,4 @@
-from . import __version__ as app_version  # noqa
+from . import __version__ as app_version
 
 app_name = "frappe"
 app_title = "Dodock"

@@ -250,7 +250,7 @@ def get_week_number(dt):
 
 
 @frappe.whitelist()
-def get_resource_ids(doctype: str, resource: str, filters: str = None):
+def get_resource_ids(doctype: str, resource: str, filters: str | None = None):
 	if not doctype or not resource:
 		return []
 
@@ -293,9 +293,7 @@ def get_resource_ids(doctype: str, resource: str, filters: str = None):
 		return query.run(as_dict=True)
 
 	if field.fieldtype == "Select":
-		return [
-			{"id": option, "title": _(option) or _("No value")} for option in field.options.split("\n")
-		]
+		return [{"id": option, "title": _(option) or _("No value")} for option in field.options.split("\n")]
 
 	if field.fieldtype == "Link":
 		rsrc_doctype = field.options

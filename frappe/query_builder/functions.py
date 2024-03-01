@@ -1,7 +1,7 @@
 from datetime import time
 from enum import Enum
 
-from pypika.functions import *  # noqa
+from pypika.functions import *
 from pypika.terms import Arithmetic, ArithmeticExpression, CustomFunction, Function
 
 import frappe
@@ -24,7 +24,7 @@ class Locate(Function):
 		super().__init__("LOCATE", *terms, **kwargs)
 
 
-class Ifnull(IfNull):  # noqa
+class Ifnull(IfNull):
 	def __init__(self, condition, term, **kwargs):
 		if not isinstance(condition, str):
 			condition = condition.get_sql()
@@ -62,9 +62,9 @@ class _PostgresTimestamp(ArithmeticExpression):
 		if isinstance(timepart, time) or isinstance(datepart, time):
 			timepart, datepart = str(timepart), str(datepart)
 		if isinstance(datepart, str):
-			datepart = Cast(datepart, "date")  # noqa
+			datepart = Cast(datepart, "date")
 		if isinstance(timepart, str):
-			timepart = Cast(timepart, "time")  # noqa
+			timepart = Cast(timepart, "time")
 
 		super().__init__(operator=Arithmetic.add, left=datepart, right=timepart, alias=alias)
 
@@ -79,7 +79,7 @@ CombineDatetime = ImportMapper(
 DateFormat = ImportMapper(
 	{
 		db_type_is.MARIADB: CustomFunction("DATE_FORMAT", ["date", "format"]),
-		db_type_is.POSTGRES: ToChar,  # noqa
+		db_type_is.POSTGRES: ToChar,
 	}
 )
 
@@ -151,16 +151,16 @@ class SqlFunctions(Enum):
 
 
 def _max(dt, fieldname, filters=None, **kwargs):
-	return _aggregate(Max, dt, fieldname, filters, **kwargs)  # noqa
+	return _aggregate(Max, dt, fieldname, filters, **kwargs)
 
 
 def _min(dt, fieldname, filters=None, **kwargs):
-	return _aggregate(Min, dt, fieldname, filters, **kwargs)  # noqa
+	return _aggregate(Min, dt, fieldname, filters, **kwargs)
 
 
 def _avg(dt, fieldname, filters=None, **kwargs):
-	return _aggregate(Avg, dt, fieldname, filters, **kwargs)  # noqa
+	return _aggregate(Avg, dt, fieldname, filters, **kwargs)
 
 
 def _sum(dt, fieldname, filters=None, **kwargs):
-	return _aggregate(Sum, dt, fieldname, filters, **kwargs)  # noqa
+	return _aggregate(Sum, dt, fieldname, filters, **kwargs)

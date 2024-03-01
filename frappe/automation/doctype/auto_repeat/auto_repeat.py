@@ -381,7 +381,7 @@ class AutoRepeat(Document):
 					link=frappe.utils.get_link_to_form(x.generated_doctype, x.generated_docname)
 					if x.generated_doctype != "File deleted"
 					else _("File deleted"),
-					**x
+					**x,
 				)
 				for x in logs
 			]

@@ -117,9 +117,7 @@ class SummaryCard(Document):
 			if row.type == "Section Break":
 				parent = row
 
-	def set_row_context(
-		self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard", index: int
-	):
+	def set_row_context(self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard", index: int):
 		row._parent = parent
 		row._dt = row.dt or parent.dt or self.dt
 		row._filters = self.parse_filter_code_for_row(row, parent)
@@ -130,9 +128,7 @@ class SummaryCard(Document):
 	def filters_global_context(self):
 		return get_filters_global_context()
 
-	def get_filters_context_for_row(
-		self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"
-	):
+	def get_filters_context_for_row(self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"):
 		local_ctx = {
 			"sc_row": row.as_dict(),
 			"sc_parent": parent.as_dict(),
@@ -146,9 +142,7 @@ class SummaryCard(Document):
 			return safe_block_eval(code, _locals=_locals)
 		return frappe.safe_eval(code, eval_locals=_locals)
 
-	def parse_filter_code_for_row(
-		self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"
-	):
+	def parse_filter_code_for_row(self, row: "SummaryCardRow", parent: "SummaryCardRow | SummaryCard"):
 		code = row.filters_code
 		if not code:
 			return []
@@ -263,7 +257,11 @@ class SummaryCard(Document):
 		return text
 
 	def handle_error(
-		self, e, row_out: dict = None, row: "SummaryCardRow" = None, sections: list = None
+		self,
+		e,
+		row_out: dict | None = None,
+		row: "SummaryCardRow | None" = None,
+		sections: list | None = None,
 	):
 		if frappe.conf.developer_mode:
 			error_text = _("Error in row {0}").format(repr(row._index) + ": " + row.label)

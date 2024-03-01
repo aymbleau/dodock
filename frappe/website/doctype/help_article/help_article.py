@@ -10,6 +10,7 @@ from frappe.website.utils import get_comment_list
 from frappe.website.website_generator import WebsiteGenerator
 from frappe.www.list import get_list
 
+
 class HelpArticle(WebsiteGenerator):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -70,7 +71,10 @@ class HelpArticle(WebsiteGenerator):
 		context.parents = self.get_parents(context)
 
 	def get_parents(self, context):
-		return [{"route": "/kb", "title": _("Knowledge Base")}, {"title": context.category.category_name, "route": context.category.route}]
+		return [
+			{"route": "/kb", "title": _("Knowledge Base")},
+			{"title": context.category.category_name, "route": context.category.route},
+		]
 
 
 def get_list_context(context=None):
@@ -106,7 +110,9 @@ def get_list_context(context=None):
 		no_breadcrumbs=False,
 		introduction=introduction,
 		list_template="templates/includes/list/list.html" if category else None,
-		row_template="website/doctype/help_article/templates/help_article_row.html" if category else "website/doctype/help_article/templates/help_article_category_row.html"
+		row_template="website/doctype/help_article/templates/help_article_row.html"
+		if category
+		else "website/doctype/help_article/templates/help_article_category_row.html",
 	)
 
 	if not category:
@@ -158,7 +164,12 @@ def get_category_list(doctype, txt=None, filters=None, limit_start=0, limit_page
 
 	filters.published = 1
 
-	return frappe.get_all("Help Category", filters=filters, fields=["name", "route", "category_name", "category_description", "help_articles", "cover_image"])
+	return frappe.get_all(
+		"Help Category",
+		filters=filters,
+		fields=["name", "route", "category_name", "category_description", "help_articles", "cover_image"],
+	)
+
 
 @frappe.whitelist(allow_guest=True)
 @rate_limit(key="article", limit=5, seconds=60 * 60)

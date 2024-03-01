@@ -119,7 +119,9 @@ def authorize_access(g_calendar, reauthorize=None):
 			data = {
 				"code": google_calendar.get_password(fieldname="authorization_code", raise_exception=False),
 				"client_id": google_settings.client_id or frappe.conf.google_client_id,
-				"client_secret": google_settings.get_password(fieldname="client_secret", raise_exception=False)
+				"client_secret": google_settings.get_password(
+					fieldname="client_secret", raise_exception=False
+				)
 				or frappe.conf.google_client_secret,
 				"redirect_uri": redirect_uri,
 				"grant_type": "authorization_code",
@@ -141,7 +143,9 @@ def authorize_access(g_calendar, reauthorize=None):
 				frappe.msgprint(_("Google Calendar has been configured."))
 			else:
 				frappe.msgprint(
-					_("Google Calendar configuration failed : {0}.").format(r.get("error_description") or str(r))
+					_("Google Calendar configuration failed : {0}.").format(
+						r.get("error_description") or str(r)
+					)
 				)
 
 		except Exception as e:
@@ -329,9 +333,7 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 def call_calendar_hook(hook, **kwargs):
 	reference_document = kwargs.get("account", {}).get("reference_document")
 	if reference_document:
-		hook_method = (
-			frappe.get_hooks("gcalendar_integrations").get(reference_document, {}).get(hook, [])[-1]
-		)
+		hook_method = frappe.get_hooks("gcalendar_integrations").get(reference_document, {}).get(hook, [])[-1]
 		if hook_method:
 			method = frappe.get_attr(hook_method)
 			frappe.call(method, **kwargs)

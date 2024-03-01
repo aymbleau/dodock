@@ -7,9 +7,7 @@ def execute():
 		doc = frappe.get_doc("Comment", comm.name)
 		update_comment_in_doc(doc)
 
-	communications = frappe.get_all(
-		"Communication", filters={"reference_doctype": ("is", "set"), "seen": 1}
-	)
+	communications = frappe.get_all("Communication", filters={"reference_doctype": ("is", "set"), "seen": 1})
 	for comm in communications:
 		doc = frappe.get_doc("Communication", comm.name)
 		update_comment_in_doc(doc)

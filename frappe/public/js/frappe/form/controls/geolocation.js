@@ -95,9 +95,13 @@ frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.f
 	point_to_layer(geoJsonPoint, latlng) {
 		// Custom rules for how geojson data is rendered on the map
 		if (geoJsonPoint.properties.point_type == "circle") {
-			return L.circle(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(get_popup(latlng));
+			return L.circle(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(
+				get_popup(latlng)
+			);
 		} else if (geoJsonPoint.properties.point_type == "circlemarker") {
-			return L.circleMarker(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(get_popup(latlng));
+			return L.circleMarker(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(
+				get_popup(latlng)
+			);
 		} else {
 			return L.marker(latlng).bindPopup(get_popup(latlng));
 		}
@@ -291,4 +295,4 @@ const get_popup = (latlng) => {
 	}
 
 	return text;
-}
+};

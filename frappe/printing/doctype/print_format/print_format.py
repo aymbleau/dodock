@@ -68,10 +68,7 @@ class PrintFormat(Document):
 
 	def validate(self):
 		if (
-			(
-				self.standard == "Yes"
-				or (getattr(self, "_doc_before_save") and self._doc_before_save.standard == "Yes")
-			)
+			(self.standard == "Yes" or (self._doc_before_save and self._doc_before_save.standard == "Yes"))
 			and not frappe.local.conf.get("developer_mode")
 			and not frappe.flags.in_migrate
 			and not frappe.flags.in_test

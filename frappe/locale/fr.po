@@ -8,13 +8,15 @@ msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-02-19 18:53+0009\n"
-"PO-Revision-Date: 2024-02-19 18:53+0009\n"
+"PO-Revision-Date: 2024-03-03 15:35+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.13.1\n"
+"X-Generator: Poedit 3.0.1\n"
 
 msgid " Advanced Settings"
 msgstr "Paramètres avancés"
@@ -33,7 +35,7 @@ msgstr "dans votre navigateur"
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid "!="
-msgstr ""
+msgstr "!="
 
 msgid "\"Company History\""
 msgstr "\"Historique de la Société\""
@@ -71,121 +73,121 @@ msgstr "\"{0}\" n'est pas une URL Google Sheets valide"
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "# ###,##"
-msgstr ""
+msgstr "# ###,##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "# ###,##"
-msgstr ""
+msgstr "# ###,##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "# ###.##"
-msgstr ""
+msgstr "# ###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "# ###.##"
-msgstr ""
+msgstr "# ###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#'###.##"
-msgstr ""
+msgstr "#'###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#'###.##"
-msgstr ""
+msgstr "#'###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#, ###.##"
-msgstr ""
+msgstr "#, ###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#, ###.##"
-msgstr ""
+msgstr "#, ###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#,###"
-msgstr ""
+msgstr "#,###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#,###"
-msgstr ""
+msgstr "#,###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#,###.##"
-msgstr ""
+msgstr "#,###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#,###.##"
-msgstr ""
+msgstr "#,###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#,###.###"
-msgstr ""
+msgstr "#,###.###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#,###.###"
-msgstr ""
+msgstr "#,###.###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#,##,###.##"
-msgstr ""
+msgstr "#,##,###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#,##,###.##"
-msgstr ""
+msgstr "#,##,###.##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#.###"
-msgstr ""
+msgstr "#.###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#.###"
-msgstr ""
+msgstr "#.###"
 
 #. Option for the 'Number Format' (Select) field in DocType 'Currency'
 #: geo/doctype/currency/currency.json
 msgctxt "Currency"
 msgid "#.###,##"
-msgstr ""
+msgstr "#.###,##"
 
 #. Option for the 'Number Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "#.###,##"
-msgstr ""
+msgstr "#.###,##"
 
 #: public/js/frappe/ui/toolbar/tag_utils.js:21
 #: public/js/frappe/ui/toolbar/tag_utils.js:22
@@ -425,7 +427,7 @@ msgstr "6 mois"
 
 #: public/js/frappe/list/list_view.js:1102
 msgid "99"
-msgstr ""
+msgstr "99"
 
 #: desk/doctype/bulk_update/bulk_update.py:38
 msgid "; not allowed in condition"
@@ -436,14 +438,14 @@ msgstr "; non autorisé dans la condition"
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid "<"
-msgstr ""
+msgstr "<"
 
 #. Option for the 'Condition' (Select) field in DocType 'Document Naming Rule
 #. Condition'
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid "<="
-msgstr ""
+msgstr "<="
 
 msgid "<a target=\"_blank\" href=\"https://support.google.com/mail/answer/185833?hl=en\">${cta}</a>"
 msgstr "<a target=\"_blank\" href=\"https://support.google.com/mail/answer/185833?hl=en\">${cta}</a>"
@@ -1563,14 +1565,14 @@ msgstr "<strong>Attention:</strong> Ce champ est généré par le système et po
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid "="
-msgstr ""
+msgstr "="
 
 #. Option for the 'Condition' (Select) field in DocType 'Document Naming Rule
 #. Condition'
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid ">"
-msgstr ""
+msgstr ">"
 
 msgid "> {0} year(s) ago"
 msgstr "> {0} ans"
@@ -1580,7 +1582,7 @@ msgstr "> {0} ans"
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgctxt "Document Naming Rule Condition"
 msgid ">="
-msgstr ""
+msgstr "="
 
 #. Description of the Onboarding Step 'Custom Document Types'
 #: custom/onboarding_step/custom_doctype/custom_doctype.json
@@ -5499,7 +5501,7 @@ msgstr "Attribuer automatiquement les documents aux utilisateurs"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Automatically delete account within (hours)"
-msgstr ""
+msgstr "Supprimer automatiquement le compte au bout de (heures)"
 
 msgid "Automatically generates recurring documents."
 msgstr "Génère des documents récurrents automatiquement"
@@ -5805,7 +5807,7 @@ msgstr "Les tâches de fond ne sont pas activés. Veuillez contacter votre Admin
 
 #: integrations/doctype/google_drive/google_drive.py:170
 msgid "Backing up Data."
-msgstr ""
+msgstr "Sauvegarde des données en cours."
 
 #: integrations/doctype/google_drive/google_drive.js:32
 msgid "Backing up to Google Drive."
@@ -6560,6 +6562,8 @@ msgid ""
 "Brand is what appears on the top-left of the toolbar. If it is an image, make sure it\n"
 "has a transparent background and use the &lt;img /&gt; tag. Keep size as 200px x 30px"
 msgstr ""
+"La marque apparaît sur la barre de navigation en haut à gauche. S'il s'agit d'une image, assurez-vous que \n"
+"son arrière plan est transparent et utilisez la balise &lt;img /&gt;. Sa taille doit être de 200px x 30px"
 
 msgid "Breadcrumbs"
 msgstr "Fil d'Ariane (Breadcrumbs)"
@@ -9494,7 +9498,7 @@ msgstr "Configurer les colonnes"
 
 #: core/doctype/recorder/recorder_list.js:200
 msgid "Configure Recorder"
-msgstr ""
+msgstr "Configurer l'enregistreur"
 
 msgid "Configure Theme"
 msgstr "Configurer le thème"
@@ -14874,7 +14878,7 @@ msgstr "Modifier le graphique"
 
 #: public/js/frappe/widgets/widget_dialog.js:50
 msgid "Edit Custom Block"
-msgstr ""
+msgstr "Modifier le bloc personnalisé"
 
 #: printing/page/print_format_builder/print_format_builder.js:761
 msgid "Edit Custom HTML"
@@ -14938,15 +14942,15 @@ msgstr "Modifier le pied de page de l'en-tête de lettre"
 
 #: public/js/frappe/widgets/widget_dialog.js:42
 msgid "Edit Links"
-msgstr ""
+msgstr "Modifier les liens"
 
 #: public/js/frappe/widgets/widget_dialog.js:44
 msgid "Edit Number Card"
-msgstr ""
+msgstr "Modifier la carte statistique"
 
 #: public/js/frappe/widgets/widget_dialog.js:46
 msgid "Edit Onboarding"
-msgstr ""
+msgstr "Modifier la carte d'accueil"
 
 #: public/js/print_format_builder/print_format_builder.bundle.js:24
 msgid "Edit Print Format"
@@ -14963,7 +14967,7 @@ msgstr "Modifier les propriétés"
 
 #: public/js/frappe/widgets/widget_dialog.js:48
 msgid "Edit Quick List"
-msgstr ""
+msgstr "Modifier la liste rapide"
 
 #: website/doctype/web_form/templates/web_form.html:22
 msgctxt "Button in web form"
@@ -15808,7 +15812,7 @@ msgstr "Autoriser l'indexation Google"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Enable Google indexing"
-msgstr ""
+msgstr "Activer l'indexation Google"
 
 msgid "Enable Gradients"
 msgstr "ACtiver les gradients"
@@ -15994,7 +15998,7 @@ msgstr ""
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Enable in-app website tracking"
-msgstr ""
+msgstr "Activer le suivi des actions sur site web dans l'application"
 
 #: public/js/frappe/model/indicator.js:106
 #: public/js/frappe/model/indicator.js:117
@@ -21418,7 +21422,7 @@ msgstr "Masquer le pied de page dans les rapports automatiques envoyés par emai
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Hide footer signup"
-msgstr ""
+msgstr "Masquer le formulaire d'inscription dans le pied de page"
 
 #: public/js/frappe/form/sidebar/assign_to.js:206
 msgid "High"
@@ -23982,7 +23986,7 @@ msgstr "N° principal"
 
 #: contacts/report/addresses_and_contacts/addresses_and_contacts.py:45
 msgid "Is Primary Address"
-msgstr ""
+msgstr "Est l'adresse principale"
 
 #: contacts/report/addresses_and_contacts/addresses_and_contacts.py:51
 msgid "Is Primary Contact"
@@ -25427,7 +25431,7 @@ msgstr "Derniers échecs de connexion"
 
 #: public/js/frappe/form/controls/geolocation.js:272
 msgid "Latitude and longitude could not be found for this address"
-msgstr ""
+msgstr "La latitude et la longitude n'ont pas pu être trouvées pour cette adresse"
 
 #: custom/doctype/customize_form/customize_form.js:199
 msgid "Layout Reset"
@@ -26033,7 +26037,7 @@ msgstr "Le lien a expiré"
 #: core/doctype/system_settings/system_settings.json
 msgctxt "System Settings"
 msgid "Link Field Results Limit"
-msgstr ""
+msgstr "Limit de résultats pour les champs de type Lien"
 
 msgid "Link Fieldname"
 msgstr "Nom du champ lien"
@@ -29172,7 +29176,7 @@ msgstr "Nouveau décompte"
 
 #: public/js/frappe/widgets/widget_dialog.js:70
 msgid "New Custom Block"
-msgstr ""
+msgstr "Nouveau bloc personnalisé"
 
 #: printing/page/print/print.js:287 printing/page/print/print.js:334
 msgid "New Custom Print Format"
@@ -29222,7 +29226,7 @@ msgstr "Nouvelle lettre"
 
 #: public/js/frappe/widgets/widget_dialog.js:62
 msgid "New Links"
-msgstr ""
+msgstr "Nouveaux liens"
 
 msgid "New Mention"
 msgstr "Nouvelle mention"
@@ -29268,7 +29272,7 @@ msgstr "Nouvelle carte statistique"
 
 #: public/js/frappe/widgets/widget_dialog.js:66
 msgid "New Onboarding"
-msgstr ""
+msgstr "Nouvelle carte d'accueil"
 
 #: core/doctype/user/user.js:173 www/update-password.html:19
 msgid "New Password"
@@ -29284,7 +29288,7 @@ msgstr "Nouveau format d'impression"
 
 #: public/js/frappe/widgets/widget_dialog.js:68
 msgid "New Quick List"
-msgstr ""
+msgstr "Nouvelle liste rapide"
 
 #: public/js/frappe/views/reports/report_view.js:1332
 msgid "New Report name"
@@ -29292,7 +29296,7 @@ msgstr "Nom du nouveau rapport"
 
 #: core/doctype/role/role.js:32
 msgid "New Role Name"
-msgstr ""
+msgstr "Nouveau nom de rôle"
 
 #: public/js/frappe/widgets/widget_dialog.js:60
 msgid "New Shortcut"
@@ -31019,7 +31023,7 @@ msgstr "Office 365"
 
 #: core/doctype/server_script/server_script.js:33
 msgid "Official Documentation"
-msgstr ""
+msgstr "Documentation officielle"
 
 msgid "Offline"
 msgstr "Hors Ligne"
@@ -31089,13 +31093,13 @@ msgstr "Sur autorisation de paiement"
 #: core/doctype/server_script/server_script.json
 msgctxt "Server Script"
 msgid "On Payment Failed"
-msgstr ""
+msgstr "A l'échec du paiement"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
 msgctxt "Server Script"
 msgid "On Payment Paid"
-msgstr ""
+msgstr "A la confirmation du paiement"
 
 msgid "On checking this option, URL will be treated like a jinja template string"
 msgstr "En sélectionnant cette option, l'URL sera traitée comme la chaîne de caractère d'un modèle Jinja"
@@ -32852,7 +32856,7 @@ msgstr "Erreur d'autorisation"
 #. Name of a DocType
 #: core/doctype/permission_inspector/permission_inspector.json
 msgid "Permission Inspector"
-msgstr ""
+msgstr "Inspecteur d'autorisations"
 
 #: core/page/permission_manager/permission_manager.js:466
 msgid "Permission Level"
@@ -32901,7 +32905,7 @@ msgstr "Règles d'autorisation"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "Permission Type"
-msgstr ""
+msgstr "Type d'autorisation"
 
 #. Label of a Card Break in the Users Workspace
 #: core/doctype/role/role.js:23 core/doctype/role/role.js:50
@@ -38149,7 +38153,7 @@ msgstr "Profil de rôle"
 #: core/doctype/user/user.json
 msgctxt "User"
 msgid "Role Profiles"
-msgstr ""
+msgstr "Profiles de rôles"
 
 msgid "Role and Level"
 msgstr "Rôle et Niveau"
@@ -38168,7 +38172,7 @@ msgstr "Rôle et Niveau"
 
 #: core/doctype/role/role.js:43
 msgid "Role creation in progress"
-msgstr ""
+msgstr "Création du rôle en cours"
 
 #: core/doctype/user/user.py:359
 msgid "Role has been set as per the user type {0}"
@@ -41939,7 +41943,7 @@ msgstr "Afficher seulement les communications"
 #: core/doctype/data_import/data_import.json
 msgctxt "Data Import"
 msgid "Show Only Failed Logs"
-msgstr ""
+msgstr "N'afficher que les journaux d'erreurs"
 
 msgid "Show Percentage Stats"
 msgstr "Afficher les pourcentages d'évolution"
@@ -42102,7 +42106,7 @@ msgstr "Afficher les valeurs absolues"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Show account deletion link in My Account page"
-msgstr ""
+msgstr "Afficher un lien pour la suppression du compte dans la page Mon Compte"
 
 #: core/doctype/version/version.js:6
 msgid "Show all Versions"
@@ -42110,7 +42114,7 @@ msgstr "Afficher toutes les Versions"
 
 #: public/js/frappe/form/footer/form_timeline.js:67
 msgid "Show all activity"
-msgstr ""
+msgstr "Afficher toutes les activités"
 
 #: website/doctype/blog_post/templates/blog_post_list.html:24
 msgid "Show all blogs"
@@ -42147,7 +42151,7 @@ msgstr "Afficher les tâches de fond en erreur"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Show footer on login"
-msgstr ""
+msgstr "Afficher le pied de page à la connexion"
 
 msgid "Show full form instead of a quick entry modal"
 msgstr "Afficher le formulaire complet au lieu de la fenêtre création rapide"
@@ -42201,7 +42205,7 @@ msgstr "Afficher l'évolution en fonction de l'intervale de temps suivant"
 #: website/doctype/blog_settings/blog_settings.json
 msgctxt "Blog Settings"
 msgid "Show sidebar"
-msgstr ""
+msgstr "Afficher la barre latérale"
 
 msgid "Show title in browser window as \"Prefix - title\""
 msgstr "Afficher le titre dans la fenêtre du navigateur comme &quot;Prefix - titre&quot;"
@@ -44100,7 +44104,7 @@ msgstr "{0} importé avec succès"
 
 #: core/doctype/data_import/data_import.js:144
 msgid "Successfully imported {0} out of {1} records."
-msgstr ""
+msgstr "{0} documents sur {1} importés avec succès."
 
 msgid "Successfully imported {0} record out of {1}."
 msgstr "{0} entrée importée avec succès sur {1}"
@@ -44130,7 +44134,7 @@ msgstr "{0} mis à jour avec succès."
 
 #: core/doctype/data_import/data_import.js:149
 msgid "Successfully updated {0} out of {1} records."
-msgstr ""
+msgstr "{0} documents sur {1} mis à jours avec succès."
 
 msgid "Successfully updated {0} record out of {1}."
 msgstr "{0} entrée mise à jour avec succès sur {1}"
@@ -46703,7 +46707,7 @@ msgstr "Pour l'activer, veuillez suivre les instructions du lien suivant: {0}"
 
 #: core/doctype/server_script/server_script.js:37
 msgid "To enable server scripts, read the {0}."
-msgstr ""
+msgstr "Pour activer les scripts serveurs, lisez la {0}."
 
 #: desk/doctype/onboarding_step/onboarding_step.js:18
 msgid "To export this step as JSON, link it in a Onboarding document and save the document."
@@ -47422,7 +47426,7 @@ msgstr "Lancer l'action principale"
 
 #: tests/test_translate.py:55
 msgid "Trigger caching"
-msgstr ""
+msgstr "Déclencher le mécanisme de cache"
 
 msgid "Trigger on valid methods like \"before_insert\", \"after_update\", etc (will depend on the DocType selected)"
 msgstr "Délencher sur des méthodes valides comme \"before_insert\", \"after_update\", etc (dépendra du DocType choisi)"
@@ -48410,15 +48414,15 @@ msgstr "Chargement"
 
 #: integrations/doctype/google_drive/google_drive.py:196
 msgid "Uploading backup to Google Drive."
-msgstr ""
+msgstr "Téléversement des sauvegardes sur Google Drive."
 
 #: integrations/doctype/google_drive/google_drive.py:201
 msgid "Uploading successful."
-msgstr ""
+msgstr "Téléversement réussi."
 
 #: integrations/doctype/google_drive/google_drive.js:16
 msgid "Uploading to Google Drive"
-msgstr ""
+msgstr "Téléversement vers Google Drive"
 
 msgid "Uploading {0} of {1}"
 msgstr "Chargement de {0} sur {1}"
@@ -48432,7 +48436,7 @@ msgstr "Informations d'usage"
 #, python-format
 msgctxt "Onboarding Step"
 msgid "Use % for any non empty value."
-msgstr ""
+msgstr "Utilisez % pour toute valeur non vide."
 
 msgid "Use &#37; for any non empty value."
 msgstr "Utiliser &#37; pour toutes les valeurs non nulles"
@@ -48457,7 +48461,7 @@ msgstr "Utiliser un email d'identification différent"
 #: email/doctype/auto_email_report/auto_email_report.json
 msgctxt "Auto Email Report"
 msgid "Use First Day of Period"
-msgstr ""
+msgstr "Utiliser le premier jour de la période"
 
 msgid "Use Form Builder to visually edit your form layout"
 msgstr "Utilisez l'éditeur de formulaire pour modifier visuellement la mise en page de vos formulaires"
@@ -48818,12 +48822,12 @@ msgstr "Utilisateur '{0}' a déjà le rôle '{1}'"
 #. Name of a DocType
 #: core/doctype/report/user_activity_report.json
 msgid "User Activity Report"
-msgstr ""
+msgstr "Rapport d'activité des utilisateurs"
 
 #. Name of a DocType
 #: core/doctype/report/user_activity_report_without_sort.json
 msgid "User Activity Report Without Sort"
-msgstr ""
+msgstr "Rapport d'activité des utilisateurs sans classement"
 
 msgid "User Agent"
 msgstr "Agent utilisateur"
@@ -49066,7 +49070,7 @@ msgstr "Rôle de l'utilisateur"
 #. Name of a DocType
 #: core/doctype/user_role_profile/user_role_profile.json
 msgid "User Role Profile"
-msgstr ""
+msgstr "Profile de rôle de l'utilisateur"
 
 msgid "User Roles"
 msgstr "Rôles utilisateur"
@@ -49304,7 +49308,7 @@ msgstr "L'utilisation de cette console peut permettre à des personnes mal inten
 #: core/doctype/rq_worker/rq_worker.json
 msgctxt "RQ Worker"
 msgid "Utilization %"
-msgstr ""
+msgstr "% d'utilisation"
 
 msgid "Utilization &#37;"
 msgstr "&#37; d'utilisation"
@@ -50386,7 +50390,7 @@ msgstr "Lien de l'Image du Thème du Site Web"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Website Theme image link"
-msgstr ""
+msgstr "Lien vers l'image du thème du site web"
 
 msgid "Website User"
 msgstr "Utilisateur du Site Web"
@@ -50679,7 +50683,7 @@ msgstr "Largeur du champ"
 
 #: printing/page/print_format_builder/print_format_builder_column_selector.html:2
 msgid "Widths can be set in px or %."
-msgstr ""
+msgstr "La largeur peut être définie en px ou %."
 
 msgid "Widths can be set in px or &#37;."
 msgstr "Les largeurs peuvent être réglées en px ou &#37;."
@@ -50698,7 +50702,7 @@ msgstr "Filtre avec caractère générique"
 #: core/doctype/report_filter/report_filter.json
 msgctxt "Report Filter"
 msgid "Will add \"%\" before and after the query"
-msgstr ""
+msgstr "Ajoutera \"%\" avant et après la requête"
 
 msgid "Will add \"&#37;\" before and after the query"
 msgstr "Ajoutera \"&#37;\" avant et après la requête"
@@ -50983,7 +50987,7 @@ msgstr "Flux de travail:"
 #. Description of the Onboarding Step 'Setup Approval Workflows'
 #: custom/onboarding_step/workflows/workflows.json
 msgid "Workflows allow you to define custom rules for the approval process of a particular document in ERPNext. You can also set complex Workflow Rules and set approval conditions."
-msgstr ""
+msgstr "Les flux de travail vous permettent de définir des règles personnalisées pour des processus d'approbation de documents dans Dokos. Vous pouvez également définir des règes de flux de travail complexes contenant des conditions d'approbation."
 
 #. Name of a DocType
 #: desk/doctype/workspace/workspace.json
@@ -51049,7 +51053,7 @@ msgstr "Raccourci de l'espace de travail"
 
 #: desk/doctype/workspace/workspace.py:264
 msgid "Workspace not found"
-msgstr ""
+msgstr "Espace de travail introuvable"
 
 #: public/js/frappe/views/workspace/workspace.js:1307
 msgid "Workspace {0} Created Successfully"
@@ -51510,7 +51514,7 @@ msgstr "Vous pouvez utiliser les octicons ou les icônes de font-awesome (v5)"
 
 #: public/js/frappe/form/link_selector.js:31
 msgid "You can use wildcard %"
-msgstr ""
+msgstr "Vous pouvez utiliser le signe joker %"
 
 msgid "You can use wildcard &#37;"
 msgstr "Vous pouvez utiliser &#37; comme joker"
@@ -52057,7 +52061,7 @@ msgstr "_rapport"
 
 #: database/database.py:314
 msgid "`as_iterator` only works with `as_list=True` or `as_dict=True`"
-msgstr ""
+msgstr "`as_iterator` n'es compatible qu'avec `as_list=True` ou `as_dict=True`"
 
 #: utils/background_jobs.py:93
 msgid "`job_id` parameter is required for deduplication."
@@ -52135,7 +52139,7 @@ msgstr "aligné-droite"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "amend"
-msgstr ""
+msgstr "modifier"
 
 #: public/js/frappe/utils/utils.js:389 utils/data.py:1552
 msgid "and"
@@ -52327,7 +52331,7 @@ msgstr "par le rôle"
 #: core/doctype/recorder/recorder.json
 msgctxt "Recorder"
 msgid "cProfile Output"
-msgstr ""
+msgstr "Résultat CProfile"
 
 msgid "ca-central-1"
 msgstr "ca-central-1"
@@ -52355,7 +52359,7 @@ msgstr "caméra"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "cancel"
-msgstr ""
+msgstr "annuler"
 
 msgid "canceled"
 msgstr "annulé"
@@ -52542,7 +52546,7 @@ msgstr "décompte"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "create"
-msgstr ""
+msgstr "créer"
 
 msgid "created"
 msgstr "créé"
@@ -52633,7 +52637,7 @@ msgstr "différé"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "delete"
-msgstr ""
+msgstr "supprimer"
 
 #: public/js/frappe/ui/sort_selector.html:5
 #: public/js/frappe/ui/sort_selector.js:48
@@ -52823,7 +52827,7 @@ msgstr "point-d'exclamation"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "export"
-msgstr ""
+msgstr "exporter"
 
 msgid "eye-close"
 msgstr "oeil-fermé"
@@ -53184,7 +53188,7 @@ msgstr "icône"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "import"
-msgstr ""
+msgstr "importer"
 
 #: public/js/frappe/ui/toolbar/search_utils.js:132
 #: public/js/frappe/ui/toolbar/search_utils.js:133
@@ -53855,7 +53859,7 @@ msgstr "rang"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "read"
-msgstr ""
+msgstr "lire"
 
 msgid "red"
 msgstr "rouge"
@@ -53930,7 +53934,7 @@ msgstr "répéter"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "report"
-msgstr ""
+msgstr "rapport"
 
 msgid "resize-full"
 msgstr "redimensionner-entièrement"
@@ -54074,7 +54078,7 @@ msgstr "secondes."
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "select"
-msgstr ""
+msgstr "sélectionner"
 
 msgid "sent this month"
 msgstr "envoyé depuis le début du mois"
@@ -54277,7 +54281,7 @@ msgstr "valeur de chaîne, c'est-à-dire {0} ou uid={0},ou=users,dc=example,dc=c
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "submit"
-msgstr ""
+msgstr "valider"
 
 msgid "submitted this document"
 msgstr "a validé ce document"
@@ -54470,7 +54474,7 @@ msgstr "envoyer"
 
 #: public/js/frappe/ui/filters/filter.js:335
 msgid "use % as wildcard"
-msgstr ""
+msgstr "utilisez % comme joker"
 
 msgid "use &#37; as wildcard"
 msgstr "utiliser &#37; comme joker"
@@ -54605,7 +54609,7 @@ msgstr "clé"
 #: core/doctype/permission_inspector/permission_inspector.json
 msgctxt "Permission Inspector"
 msgid "write"
-msgstr ""
+msgstr "écrire"
 
 msgid "yellow"
 msgstr "jaune"
@@ -54668,7 +54672,7 @@ msgstr "{0} ({1}) (1 ligne obligatoire)"
 
 #: public/js/frappe/views/gantt/gantt_view.js:53
 msgid "{0} ({1}) - {2}%"
-msgstr ""
+msgstr "{0} ({1}) - {2}%"
 
 msgid "{0} ({1}) - {2}&#37;"
 msgstr "{0} ({1}) - {2}&#37;"
@@ -54919,7 +54923,7 @@ msgstr "{0} par {1}"
 
 #: core/doctype/system_settings/system_settings.py:142
 msgid "{0} can not be more than {1}"
-msgstr ""
+msgstr "{0} ne peut être supérieur à {1}"
 
 #: public/js/frappe/form/footer/version_timeline_content_builder.js:75
 msgid "{0} cancelled this document"
@@ -55359,7 +55363,7 @@ msgstr ""
 
 #: contacts/report/addresses_and_contacts/addresses_and_contacts.py:36
 msgid "{0} name"
-msgstr ""
+msgstr "nom du/de la {0}"
 
 #: workflow/doctype/workflow/workflow.py:92
 msgid "{0} not a valid State"
@@ -55838,4 +55842,3 @@ msgstr "🗃️ Rapports &amp; Données de base"
 
 msgid "🪛 Customization Options"
 msgstr "🪛 Options de personnalisation"
-

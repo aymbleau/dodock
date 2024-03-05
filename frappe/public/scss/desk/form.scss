@@ -492,9 +492,13 @@
 				--nav-border-color: transparent;
 				box-shadow: inset 0 -2px 0 0 var(--nav-border-color);
 
-				&:hover:not(.active) {
+				&:not(.active):is(:focus, :hover) {
 					z-index: 1;
 					--nav-border-color: var(--text-muted);
+				}
+				&:focus-visible {
+					outline: none; // Outline is useless because of parent's overflow
+					box-shadow: inset 0 0 0 2px var(--nav-border-color);
 				}
 				&.active {
 					--nav-border-color: var(--primary);

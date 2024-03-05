@@ -49729,7 +49729,7 @@ msgstr "Voir le document"
 
 #: core/doctype/file/file.js:31
 msgid "View file"
-msgstr "Voir le ficher"
+msgstr "Voir le fichier"
 
 msgid "View it in your browser"
 msgstr "Voir dans votre navigateur"

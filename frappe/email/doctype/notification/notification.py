@@ -39,7 +39,7 @@ class Notification(Document):
 		attach_print: DF.Check
 		channel: DF.Literal["Email", "External Collaboration Tool", "System Notification", "SMS"]
 		condition: DF.Code | None
-		date_changed: DF.Literal
+		date_changed: DF.Literal[None]
 		days_in_advance: DF.Int
 		document_type: DF.Link
 		enabled: DF.Check
@@ -68,9 +68,9 @@ class Notification(Document):
 		send_to_all_assignees: DF.Check
 		sender: DF.Link | None
 		sender_email: DF.Data | None
-		set_property_after_alert: DF.Literal
+		set_property_after_alert: DF.Literal[None]
 		subject: DF.Data | None
-		value_changed: DF.Literal
+		value_changed: DF.Literal[None]
 	# end: auto-generated types
 
 	def onload(self):

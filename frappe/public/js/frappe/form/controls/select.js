@@ -80,7 +80,7 @@ frappe.ui.form.ControlSelect = class ControlSelect extends frappe.ui.form.Contro
 			frappe.ui.form.add_options(
 				this.$input,
 				options || [],
-				this.df.context || this.doctype,
+				this.df.context || this.df.parent || this.doctype,
 				this.df.sort_options
 			);
 

@@ -248,22 +248,8 @@ def csv_to_po(app: str, locale: str):
 	for message in catalog:
 		msgid_context_map[message.id].append(message.context)
 
-	with open(csv_file) as f:
-		for row in csv.reader(f):
-			if len(row) < 2:
-				continue
-
-			msgid = escape_percent(row[0])
-			msgstr = escape_percent(row[1])
-			msgctxt = row[2] if len(row) >= 3 else None
-
-			if not msgctxt:
-				# if old context is not defined, add msgstr to all contexts
-				for context in msgid_context_map.get(msgid, []):
-					if message := catalog.get(msgid, context):
-						message.string = msgstr
-			elif message := catalog.get(msgid, msgctxt):
-				message.string = msgstr
+	# @dokos: Improved CSV migration
+	catalog2 = new_catalog(app, locale)
 
 	with open(csv_file) as f:
 		for row in csv.reader(f):
@@ -274,14 +260,18 @@ def csv_to_po(app: str, locale: str):
 			msgstr = escape_percent(row[1])
 			msgctxt = row[2] if len(row) >= 3 else None
 
-			if message := catalog.get(msgid, msgctxt):
-				message.string = msgstr
-			elif message := catalog.get(msgid):
-				message.string = msgstr
+			if msgctxt:
+				if message := catalog.get(msgid, msgctxt):
+					catalog2[msgid] = message.clone()
+				else:
+					catalog2.add(msgid, locations=[], string=msgstr, context=msgctxt)
 			else:
-				catalog.add(msgid, locations=[], string=msgstr, context=msgctxt)
+				if message := catalog.get(msgid):
+					catalog2[msgid] = message.clone()
+				else:
+					catalog2.add(msgid, locations=[], string=msgstr)
 
-	po_path = write_catalog(app, catalog, locale)
+	po_path = write_catalog(app, catalog2, locale)
 	print(f"PO file created at {po_path}")
 
 

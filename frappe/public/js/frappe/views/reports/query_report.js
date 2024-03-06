@@ -5,7 +5,9 @@ import DataTable from "frappe-datatable";
 // Expose DataTable globally to allow customizations.
 window.DataTable = DataTable;
 
-frappe.provide("frappe.utils");
+import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator"; // @dokos
+
+frappe.provide("frappe.widget.utils");
 frappe.provide("frappe.views");
 frappe.provide("frappe.query_reports");
 

@@ -21234,19 +21234,19 @@ msgid "Hide Column"
 msgstr "Masquer la colonne"
 
 msgid "Hide Copy"
-msgstr "Autoriser la duplication"
+msgstr "Interdire la duplication"
 
 #. Label of a Check field in DocType 'Customize Form'
 #: custom/doctype/customize_form/customize_form.json
 msgctxt "Customize Form"
 msgid "Hide Copy"
-msgstr "Autoriser la duplication"
+msgstr "Interdire la duplication"
 
 #. Label of a Check field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
 msgctxt "DocType"
 msgid "Hide Copy"
-msgstr "Autoriser la duplication"
+msgstr "Interdire la duplication"
 
 msgid "Hide Custom DocTypes and Reports"
 msgstr "Cacher les types de documents et les rapports personnalisés"

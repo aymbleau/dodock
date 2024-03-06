@@ -1,7 +1,9 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 // MIT License. See license.txt
+import DataTable from "frappe-datatable";
 
-import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator"; // @dokos
+// Expose DataTable globally to allow customizations.
+window.DataTable = DataTable;
 
 frappe.provide("frappe.widget.utils");
 frappe.provide("frappe.views");

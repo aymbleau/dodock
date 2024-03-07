@@ -204,7 +204,18 @@ frappe.views.Calendar = class frappeCalendar {
 		// add links to other calendars
 		me.page.clear_user_actions();
 
-		me.page.add_menu_item(__("Print"), window.print, false, "Ctrl+P");
+		me.page.add_menu_item(
+			__("Print"),
+			() => {
+				const style = document.createElement("style");
+				style.append("@page { size: A4 landscape; }");
+				document.head.appendChild(style);
+				window.print();
+				style.remove();
+			},
+			false,
+			"Ctrl+P"
+		);
 
 		$.each(frappe.boot.calendars, function (i, doctype) {
 			if (frappe.model.can_read(doctype)) {

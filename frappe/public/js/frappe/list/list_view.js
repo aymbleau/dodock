@@ -1015,8 +1015,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				unseen_communication.length ? "unseen" : "",
 				has_comments ? "" : "zero",
 			].join(" ");
+			const icon = unseen_communication.length ? "es-line-discussions" : "es-line-chat-alt";
 			comment_count = `<span class="${classes} comment-count d-flex align-items-center" ${comments_tooltip}>
-				${frappe.utils.icon("es-line-chat-alt")}
+				${frappe.utils.icon(icon)}
 				${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}
 			</span>`; // @dokos
 		}

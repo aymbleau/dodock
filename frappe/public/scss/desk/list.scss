@@ -154,14 +154,22 @@
 		.comment-count {
 			min-width: 35px;
 			margin-bottom: -2px;
+			margin-left: -8px;
+			padding: 0px 5px 0px 5px;
+
+			& > .es-icon {
+				margin-right: 3px;
+			}
 
 			&.unseen {
-				color: var(--blue-600);
-				--icon-stroke: var(--blue-600);
-				--icon-fill: var(--blue-50);
+				border-radius: 99px;
+				background-color: var(--bg-blue);
+				color: var(--text-on-blue);
+				--icon-stroke: var(--text-on-blue);
+				--icon-fill: var(--bg-blue);
 			}
 			&.zero {
-				opacity: 0.25;
+				opacity: 0.2;
 			}
 		}
 

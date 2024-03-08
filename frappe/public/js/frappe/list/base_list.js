@@ -212,7 +212,14 @@ frappe.views.BaseList = class BaseList {
 			__("List View") __("Report View") __("Dashboard View") __("Gantt View"),
 			__("Kanban View") __("Calendar View") __("Image View") __("Inbox View"),
 			__("Tree View") __("Map View") __("Planning View") */
+
+			// @dokos: Better view picker on mobile
 			const parent = $("<div class='view-actions'>").insertAfter(this.page.custom_actions);
+
+			// Custom actions is hidden by default, until a custom button group is added WITHOUT the `parent` parameter
+			// Because we DO provide the `parent` parameter here, we need to make sure the custom_actions are visible.
+			this.page.custom_actions.removeClass("hide");
+
 			this.views_menu = this.page.add_custom_button_group(
 				__("{0} View", [__(this.view_name)]),
 				BaseList.icon_map[this.view_name] || "list",

@@ -6,7 +6,7 @@ input[type="checkbox"] {
 	width: var(--checkbox-size) !important;
 	height: var(--checkbox-size);
 	margin-right: var(--checkbox-right-margin) !important;
-	padding-right: var(--checkbox-right-padding) !important;
+	// padding-right: var(--checkbox-right-padding) !important; // @dokos: Useless property
 	background-repeat: no-repeat;
 	background-position: center;
 	border: 1px solid var(--gray-500);
@@ -59,6 +59,26 @@ input[type="checkbox"] {
 	@media (max-width: 995px) {
 		width: calc(var(--checkbox-size) * 1.25) !important;
 		height: calc(var(--checkbox-size) * 1.25);
+	}
+
+	&:not(:disabled)::before {
+		// @dokos: Extend click area
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: -4px;
+		display: block;
+		content: "";
+		opacity: 0;
+	}
+
+	&:hover,
+	&:focus {
+		// @dokos:
+		border-color: var(--text-color);
+		border-width: 2px;
 	}
 }
 

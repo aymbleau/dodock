@@ -4,15 +4,15 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
-  - Unit Tests
-  - Docker Dodock
+  - Test
+  - Build
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-develop"
 
-unittests:
+tests:
   image: $DOCLI_IMAGE
-  stage: Unit Tests
+  stage: Test
 
   rules:
     # Skip if the commit message contains "[skip-tests]"
@@ -55,10 +55,9 @@ unittests:
   script:
     - bench --site test_site run-parallel-tests --app frappe
 
-build_docker:
-  stage: Docker Dodock
-  rules:
-    # Run if the commit is tagged or if its message contains "[build-docker]"
+docker:
+  stage: Build
+  rules:  # Run if the commit is tagged or if its message contains "[build-docker]"
     - if: $CI_COMMIT_TAG != null
     - if: $CI_COMMIT_MESSAGE =~ /\[build-docker\]/
     - if: $DO_BUILD_DOCKER == "true"

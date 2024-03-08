@@ -9,7 +9,6 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # core dependencies
-    "arrow==0.15.4",
     "Babel~=2.13.1",
     "Click~=8.1.7",
     "filelock~=3.13.1",

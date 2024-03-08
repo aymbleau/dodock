@@ -5,7 +5,6 @@ import json
 from datetime import timedelta
 from urllib.parse import quote
 
-import arrow
 import google.oauth2.credentials
 import requests
 from googleapiclient.discovery import build
@@ -366,10 +365,12 @@ def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
 
 
 def get_timezone_naive_datetime(gcalendar_date_object):
-	iso_date = arrow.get(gcalendar_date_object.get("dateTime"))
-	naive = iso_date.to("UTC").naive
+	import pytz
 
-	return convert_utc_to_system_timezone(naive).strftime("%Y-%m-%d %H:%M:%S")
+	if aware_dt := get_datetime(gcalendar_date_object.get("dateTime")):
+		naive_dt = aware_dt.astimezone(pytz.utc).replace(tzinfo=None)
+		local_dt = convert_utc_to_system_timezone(naive_dt)
+		return local_dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
 """API Response

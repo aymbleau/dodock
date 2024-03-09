@@ -92,13 +92,20 @@
 }
 
 .list-row {
-	padding: 15px 0px 15px 0px;
+	// padding: 15px 0px 15px 0px; // @dokos: Useless because of align-items
 	height: 38px;
 	cursor: pointer;
 	transition: color 0.2s;
 	-webkit-transition: color 0.2s;
 	@include get_textstyle("base", "regular");
 	border-radius: var(--border-radius-md);
+
+	.select-like {
+		height: 38px; // @dokos
+		.list-row-checkbox::before {
+			margin: -8px;
+		}
+	}
 
 	.list-row-col {
 		max-height: 38px; // @dokos: Avoid some overflow issues with long text

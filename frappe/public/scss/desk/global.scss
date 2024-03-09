@@ -1,5 +1,6 @@
 html {
 	background-color: var(--bg-color);
+	outline-offset: 2px;
 }
 
 // transition
@@ -44,7 +45,11 @@ a:focus,
 .btn:hover,
 .btn:active,
 .btn:focus {
-	outline: 0;
+	outline: 2px solid transparent; // Shown in high contrast mode
+}
+
+a:focus-visible {
+	text-decoration: underline;
 }
 
 a.grey,

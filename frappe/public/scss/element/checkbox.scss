@@ -33,8 +33,9 @@ input[type="checkbox"] {
 		border: none;
 	}
 
-	&:focus {
-		outline: none; // Prevent browser behavior
+	&:focus-visible {
+		// @dokos: Use :focus-visible instead of :focus
+		outline: 2px solid transparent; // @dokos: Keep outline for Windows High Contrast Mode
 		box-shadow: var(--checkbox-focus-shadow);
 	}
 
@@ -61,24 +62,23 @@ input[type="checkbox"] {
 		height: calc(var(--checkbox-size) * 1.25);
 	}
 
-	&:not(:disabled)::before {
-		// @dokos: Extend click area
-		position: absolute;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		margin: -4px;
-		display: block;
-		content: "";
-		opacity: 0;
-	}
+	&:not(:disabled) {
+		&:focus-visible {
+			border-color: currentColor; // @dokos: More contrast for focus states
+		}
 
-	&:hover,
-	&:focus {
-		// @dokos:
-		border-color: var(--text-color);
-		border-width: 2px;
+		&::before {
+			// @dokos: Extend click area
+			position: absolute;
+			top: 0;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			margin: -4px;
+			display: block;
+			content: "";
+			opacity: 0;
+		}
 	}
 }
 

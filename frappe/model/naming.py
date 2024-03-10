@@ -3,6 +3,8 @@
 
 import datetime
 import re
+import struct
+import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Optional
 

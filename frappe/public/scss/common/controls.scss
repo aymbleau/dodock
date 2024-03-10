@@ -235,32 +235,11 @@ select.form-control {
 	}
 }
 
-.frappe-control:not([data-fieldtype="MultiSelectPills"]):not([data-fieldtype="Table MultiSelect"]) {
-	&.has-error {
-		input {
-			// border-width: 1px;
-			border-color: var(--error-border);
-			// border-style: none none solid;
-			// border: 1px solid var(--error-border);
-
-			&:focus {
-				box-shadow: 0 0 0 $input-btn-focus-width var(--error-bg);
-			}
-		}
-	}
-}
-
-.frappe-control[data-fieldtype="MultiSelectPills"],
-.frappe-control[data-fieldtype="Table MultiSelect"] {
-	&.has-error {
-		.control-input {
-			// border-width: 1px;
-			border-color: var(--error-border);
-			// border-style: none none solid;
-			// border: 1px solid var(--error-border);
-			border-radius: var(--border-radius);
-		}
-	}
+.frappe-control.has-error {
+	--input-base-shadow: 0 1.5px 0 -0.5px var(--error-border);
+	--input-focus-shadow: 0 0 0 2px var(--error-border);
+	--input-row-base-shadow: 0;
+	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--error-border);
 }
 
 .ace_editor {
@@ -624,12 +603,19 @@ button.data-pill {
 	}
 }
 
-.frappe-control .form-control:focus-within {
-	box-shadow: var(--highlight-shadow);
-}
+.form-control {
+	box-shadow: var(--input-base-shadow);
+	border: 0 !important;
 
-.grid-row > .data-row .frappe-control .form-control:focus-within {
-	box-shadow: var(--highlight-shadow-row);
+	&:focus-within {
+		box-shadow: var(--input-focus-shadow);
+	}
+	.grid-row > .data-row & {
+		box-shadow: var(--input-row-base-shadow);
+	}
+	.grid-row > .data-row &:focus-within {
+		box-shadow: var(--input-row-focus-shadow);
+	}
 }
 
 .control-with-slider {

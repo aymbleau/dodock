@@ -126,7 +126,11 @@ $disabled-input-height: 22px;
 	--placeholder-color: var(--gray-50);
 
 	--highlight-shadow: 1px 1px 10px var(--blue-50), 0px 0px 4px var(--blue-600);
-	--highlight-shadow-row: inset 0px 0px 0px 1px var(--blue-600);
+
+	--input-base-shadow: 0 1.5px 0 -0.5px var(--gray-400);
+	--input-focus-shadow: 0 0 0 2px var(--gray-400);
+	--input-row-base-shadow: 0;
+	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--blue-600);
 
 	// code block
 	--code-block-bg: var(--gray-900);

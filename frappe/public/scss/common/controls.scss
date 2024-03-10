@@ -583,6 +583,7 @@ button.data-pill {
 		height: 100%;
 
 		user-select: none;
+		pointer-events: none;
 
 		color: currentColor;
 		--icon-stroke: currentColor;
@@ -593,13 +594,6 @@ button.data-pill {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-	}
-	.link-field:focus-within,
-	.link-field:active {
-		.link-icon {
-			opacity: 1;
-			color: var(--primary);
-		}
 	}
 }
 

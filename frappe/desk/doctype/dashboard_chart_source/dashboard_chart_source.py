@@ -1,26 +1,22 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-import os
+import shutil
+from pathlib import Path
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.modules import get_module_path, make_boilerplate, scrub
 from frappe.modules.export_file import export_to_files
 
+FOLDER_NAME = "dashboard_chart_source"
+
 
 @frappe.whitelist()
-def get_config(name):
-	doc = frappe.get_doc("Dashboard Chart Source", name)
-	with open(
-		os.path.join(
-			get_module_path(doc.module),
-			"dashboard_chart_source",
-			scrub(doc.name),
-			scrub(doc.name) + ".js",
-		),
-	) as f:
-		return f.read()
+def get_config(name: str) -> str:
+	doc: "DashboardChartSource" = frappe.get_doc("Dashboard Chart Source", name)
+	return doc.read_config()
 
 
 class DashboardChartSource(Document):

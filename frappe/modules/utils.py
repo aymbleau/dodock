@@ -360,11 +360,15 @@ def make_boilerplate(
 				raise NotImplementedError
 
 			@staticmethod
-			def get_list(args):
+			def get_list(filters=None, page_length=20, **kwargs):
 				pass
-			def get_count(self, args):
+
+			@staticmethod
+			def get_count(filters=None, **kwargs):
 				pass
-			def get_stats(self, args):
+
+			@staticmethod
+			def get_stats(**kwargs):
 				pass
 			"""
 			),

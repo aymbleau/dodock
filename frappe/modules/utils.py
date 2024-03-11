@@ -348,16 +348,27 @@ def make_boilerplate(
 			dedent(
 				"""
 			def db_insert(self, *args, **kwargs):
-				pass
+				raise NotImplementedError
+
 			def load_from_db(self):
-				pass
+				raise NotImplementedError
+
 			def db_update(self):
+				raise NotImplementedError
+
+			def delete(self):
+				raise NotImplementedError
+
+			@staticmethod
+			def get_list(filters=None, page_length=20, **kwargs):
 				pass
-			def get_list(self, args):
+
+			@staticmethod
+			def get_count(filters=None, **kwargs):
 				pass
-			def get_count(self, args):
-				pass
-			def get_stats(self, args):
+
+			@staticmethod
+			def get_stats(**kwargs):
 				pass
 			"""
 			),

@@ -66,10 +66,6 @@ $navbar-height-lg: 4.5rem !default;
 .doc-search-container {
 	display: flex;
 	margin-top: 0.75rem;
-
-	@include media-breakpoint-up(lg) {
-		margin-top: 0;
-	}
 }
 
 .doc-search {

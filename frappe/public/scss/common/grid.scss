@@ -377,6 +377,7 @@
 	[data-fieldtype="Attach Image"] {
 		.attached-file {
 			height: 39px;
+			flex-direction: row !important;
 		}
 	}
 

@@ -205,7 +205,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-03 15:29:01.460404",
+ "modified": "2024-03-12 16:59:32.642064",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",
@@ -254,10 +254,11 @@
   }
  ],
  "show_name_in_global_search": 1,
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
  "title_field": "report_name",
+ "track_changes": 1,
  "translated_doctype": 1
 }

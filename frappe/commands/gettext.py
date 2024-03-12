@@ -26,7 +26,7 @@ def generate_pot_file(context, app: str | None = None):
 )
 @click.option("--locale", help="Compile transaltions only for this locale. eg: de")
 @pass_context
-def compile_translations(context, app: str | None = None, locale: str = None, force=False):
+def compile_translations(context, app: str | None = None, locale: str | None = None, force=False):
 	from frappe.gettext.translate import compile_translations as _compile_translations
 
 	if not app:
@@ -39,7 +39,7 @@ def compile_translations(context, app: str | None = None, locale: str = None, fo
 @click.option("--app", help="Only migrate for this app. eg: frappe")
 @click.option("--locale", help="Compile translations only for this locale. eg: de")
 @pass_context
-def csv_to_po(context, app: str | None = None, locale: str = None):
+def csv_to_po(context, app: str | None = None, locale: str | None = None):
 	from frappe.gettext.translate import migrate
 
 	if not app:
@@ -55,14 +55,15 @@ You might want to run generate-pot-file first.""",
 )
 @click.option("--app", help="Only update for this app. eg: frappe")
 @click.option("--locale", help="Update PO files only for this locale. eg: de")
+@click.option("--keep-obsolete", is_flag=True, help="Keep obsolete translations")
 @pass_context
-def update_po_files(context, app: str | None = None, locale: str | None = None):
+def update_po_files(context, app: str | None = None, locale: str | None = None, keep_obsolete=False):
 	from frappe.gettext.translate import update_po
 
 	if not app:
 		connect_to_site(context.sites[0] if context.sites else None)
 
-	update_po(app, locale=locale)
+	update_po(app, locale=locale, keep_obsolete=keep_obsolete)
 
 
 @click.command("create-po-file", help="Translation: create a new PO file for a locale")

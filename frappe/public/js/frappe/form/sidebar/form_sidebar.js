@@ -30,6 +30,7 @@ frappe.ui.form.Sidebar = class {
 		this.user_actions = this.sidebar.find(".user-actions");
 		this.image_section = this.sidebar.find(".sidebar-image-section");
 		this.image_wrapper = this.image_section.find(".sidebar-image-wrapper");
+		this.skip_link = this.sidebar.find(".skip-link");
 		this.make_assignments();
 		this.make_attachments();
 		this.make_review();
@@ -59,6 +60,14 @@ frappe.ui.form.Sidebar = class {
 			frappe.ui.toggle_like(me.like_wrapper, me.frm.doctype, me.frm.doc.name, function () {
 				me.refresh_like();
 			});
+		});
+
+		this.skip_link.on("click", (event) => {
+			event.preventDefault();
+			const main = this.frm.body.get(0);
+			main.setAttribute("tabindex", -1);
+			main.focus();
+			main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
 		});
 	}
 

@@ -813,7 +813,7 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 	if not doc.is_private and ptype in ("read", "select"):
 		return True
 
-	if user != "Guest" and doc.owner == user:
+	if user != "Guest" and (doc.owner == user or doc.owner == "Guest"):
 		return True
 
 	if doc.attached_to_doctype and doc.attached_to_name:

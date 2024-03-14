@@ -69,7 +69,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 				},
 			})
 			.then((res) => {
-				const resources = Array.isArray(this.calendar_settings.excluded_resources)
+				const resources = Array.isArray(this.calendar_settings?.excluded_resources)
 					? res.message.filter(
 							(r) => !this.calendar_settings.excluded_resources.includes(r.id)
 					  )
@@ -193,7 +193,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 			<li class="sidebar-label">${__("Group Planning By")}</li>
 			<div class="current-resources">
 				<li class="list-link">
-					<a class="btn btn-default btn-sm list-sidebar-button"
+					<a class="btn btn-default btn-xs list-sidebar-button"
 						data-toggle="dropdown"
 						aria-haspopup="true"
 						aria-expanded="false"

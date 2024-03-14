@@ -267,7 +267,7 @@ def _get_communications(doctype, name, start=0, limit=100):
 	}
 
 	for c in communications:
-		if c.communication_type == "Communication":
+		if c.communication_type in ("Communication", "Automated Message"):
 			c.attachments = json.dumps(
 				frappe.get_all(
 					"File",

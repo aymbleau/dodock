@@ -509,7 +509,7 @@
 	padding: var(--padding-sm) 0px;
 	// background-color: var(--fg-color);
 	.btn {
-		box-shadow: none;
+		box-shadow: var(--shadow-xs); // @dokos: Increase visibility of buttons
 		margin-top: -3px;
 		margin-bottom: -3px;
 	}

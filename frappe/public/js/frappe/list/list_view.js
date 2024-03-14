@@ -963,7 +963,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		};
 		return user_tags
 			.split(",")
-			.slice(1, limit + 1)
+			.slice(0, limit + 1)
 			.map(get_tag_html)
 			.join("");
 	}

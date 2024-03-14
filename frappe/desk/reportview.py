@@ -55,9 +55,19 @@ def get_count() -> int:
 		controller = get_controller(args.doctype)
 		data = controller.get_count(args)
 	else:
-		distinct = "distinct " if args.distinct == "true" else ""
-		args.fields = [f"count({distinct}`tab{args.doctype}`.name) as total_count"]
-		data = execute(**args)[0].get("total_count")
+		args.distinct = sbool(args.distinct)
+		distinct = "distinct " if args.distinct else ""
+		args.limit = cint(args.limit)
+		fieldname = f"{distinct}`tab{args.doctype}`.name"
+		args.order_by = None
+
+		if args.limit:
+			args.fields = [fieldname]
+			partial_query = execute(**args, run=0)
+			count = frappe.db.sql(f"""select count(*) from ( {partial_query} ) p""")[0][0]
+		else:
+			args.fields = [f"count({fieldname}) as total_count"]
+			count = execute(**args)[0].get("total_count")
 
 	return data
 

@@ -94,20 +94,20 @@ export default class Grid {
 								${__("Delete All")}
 							</button>
 							<!-- hack to allow firefox include this in tabs -->
-							<button type="button" class="btn btn-xs btn-secondary grid-add-row">
+							<button type="button" class="btn btn-xs btn-default grid-add-row">
 								${__("Add Row")}
 							</button>
-							<button type="button" class="grid-add-multiple-rows btn btn-xs btn-secondary hidden">
+							<button type="button" class="grid-add-multiple-rows btn btn-xs btn-default hidden">
 								${__("Add Multiple")}</a>
 							</button>
 						</div>
 						<div class="grid-pagination">
 						</div>
 						<div class="grid-bulk-actions text-right">
-							<button type="button" class="grid-download btn btn-xs btn-secondary hidden">
+							<button type="button" class="grid-download btn btn-xs btn-default hidden">
 								${__("Download")}
 							</button>
-							<button type="button" class="grid-upload btn btn-xs btn-secondary hidden">
+							<button type="button" class="grid-upload btn btn-xs btn-default hidden">
 								${__("Upload")}
 							</button>
 						</div>

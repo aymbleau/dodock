@@ -6,7 +6,7 @@ input[type="checkbox"] {
 	width: var(--checkbox-size) !important;
 	height: var(--checkbox-size);
 	margin-right: var(--checkbox-right-margin) !important;
-	// padding-right: var(--checkbox-right-padding) !important; // @dokos: Useless property
+	min-width: var(--checkbox-size) !important;
 	background-repeat: no-repeat;
 	background-position: center;
 	border: 1px solid var(--gray-500);

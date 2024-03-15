@@ -491,6 +491,14 @@
 .grid-buttons,
 .grid-bulk-actions {
 	display: inline-flex;
+	align-items: flex-start;
+	flex-wrap: wrap;
+	gap: 12px 0px;
+	flex: 1;
+
+	&.text-right {
+		justify-content: flex-end;
+	}
 }
 
 .grid-bulk-actions:not(:has(> :not(.hidden))) {

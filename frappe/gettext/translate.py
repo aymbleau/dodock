@@ -205,7 +205,7 @@ def _compile_translation(app, locale, force=False):
 	print(f"MO file created at {mo_path}")
 
 
-def update_po(target_app: str | None = None, locale: str | None = None):
+def update_po(target_app: str | None = None, locale: str | None = None, keep_obsolete=False):
 	"""
 	Add keys to available PO files, from POT file. This could be used to keep
 	track of available keys, and missing translations
@@ -219,6 +219,15 @@ def update_po(target_app: str | None = None, locale: str | None = None):
 		for locale in locales:
 			po_catalog = get_catalog(app, locale)
 			po_catalog.update(pot_catalog)
+
+			if po_catalog.obsolete:
+				print(f"Found {len(po_catalog.obsolete)} obsolete translations:")
+				for k, v in po_catalog.obsolete.items():
+					print(f"{repr(k)[:80]:80} | {repr(v.string)[:80]:80}")
+					if keep_obsolete:
+						po_catalog[v.id] = v
+				print(f"Found {len(po_catalog.obsolete)} obsolete translations.")
+
 			po_path = write_catalog(app, po_catalog, locale)
 			print(f"PO file modified at {po_path}")
 

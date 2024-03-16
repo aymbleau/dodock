@@ -1,22 +1,22 @@
-# Translations template for Dodock.
+# French translations for Dodock.
 # Copyright (C) 2024 Dokos SAS
 # This file is distributed under the same license as the Dodock project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2024.
+# Dokos <hello@dokos.io>, 2024.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-02-19 18:53+0009\n"
-"PO-Revision-Date: 2024-03-03 15:35+0100\n"
-"Last-Translator: hello@dokos.io\n"
-"Language-Team: hello@dokos.io\n"
+"POT-Creation-Date: 2024-02-19 18:39+0009\n"
+"PO-Revision-Date: 2024-03-12 13:22+0100\n"
+"Last-Translator: Dokos <hello@dokos.io>\n"
 "Language: fr\n"
+"Language-Team: Dokos\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.0.1\n"
 
 msgid " Advanced Settings"
 msgstr "Paramètres avancés"
@@ -1826,11 +1826,25 @@ msgctxt "Google Settings"
 msgid "API Key"
 msgstr "Clé API"
 
+#. Label of a Data field in DocType 'Push Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgctxt "Push Notification Settings"
+msgid "API Key"
+msgstr "Clé API"
+
 #. Label of a Data field in DocType 'User'
 #: core/doctype/user/user.json
 msgctxt "User"
 msgid "API Key"
 msgstr "Clé API"
+
+#. Description of the 'Authentication' (Section Break) field in DocType 'Push
+#. Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+msgctxt "Push Notification Settings"
+msgid "API Key and Secret to interact with the relay server. These will be auto-generated when the first push notification is sent from any of the apps installed on this site."
+msgstr ""
 
 msgid "API Key cannot be  regenerated"
 msgstr "La clé d'API ne peut pas être regénérée"
@@ -1859,6 +1873,13 @@ msgstr "Méthode d'API"
 msgid "API Password"
 msgstr "Mot de passe API"
 
+msgid "API Secret"
+msgstr "Secret API"
+
+#. Label of a Password field in DocType 'Push Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgctxt "Push Notification Settings"
 msgid "API Secret"
 msgstr "Secret API"
 
@@ -2987,6 +3008,13 @@ msgstr "Après l'insertion"
 msgctxt "Server Script"
 msgid "After Insert"
 msgstr "Après l'insertion"
+
+#. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
+#: core/doctype/server_script/server_script.json
+#, fuzzy
+msgctxt "Server Script"
+msgid "After Rename"
+msgstr "Nom du filtre"
 
 msgid "After Save"
 msgstr "Après l'enregistrement"
@@ -5116,6 +5144,13 @@ msgctxt "Email Account"
 msgid "Authentication"
 msgstr "Authentification"
 
+#. Label of a Section Break field in DocType 'Push Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgctxt "Push Notification Settings"
+msgid "Authentication"
+msgstr "Authentification"
+
 #: www/qrcode.html:19
 msgid "Authentication Apps you can use are: "
 msgstr "Les Applications d'Authentification que vous pouvez utiliser sont:"
@@ -5790,6 +5825,13 @@ msgstr "Image d'arrière-plan"
 msgid "Background Jobs"
 msgstr "Tâches de fond"
 
+#. Label of a Autocomplete field in DocType 'Webhook'
+#: integrations/doctype/webhook/webhook.json
+#, fuzzy
+msgctxt "Webhook"
+msgid "Background Jobs Queue"
+msgstr "Tâches de fond"
+
 msgid "Background Style"
 msgstr "Style d'arrière-plan"
 
@@ -5916,6 +5958,11 @@ msgstr "Sauvegardes"
 msgctxt "System Settings"
 msgid "Backups"
 msgstr "Sauvegardes"
+
+#: core/doctype/scheduled_job_type/scheduled_job_type.py:63
+#, fuzzy
+msgid "Bad Cron Expression"
+msgstr "Expression"
 
 msgid "Banker's Rounding"
 msgstr "Arrondi bancaire"
@@ -6097,6 +6144,13 @@ msgstr "Avant la création"
 msgctxt "Server Script"
 msgid "Before Insert"
 msgstr "Avant la création"
+
+#. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
+#: core/doctype/server_script/server_script.json
+#, fuzzy
+msgctxt "Server Script"
+msgid "Before Rename"
+msgstr "Avant l'enregistrement"
 
 msgid "Before Save"
 msgstr "Avant l'enregistrement"
@@ -8147,7 +8201,7 @@ msgstr "Table enfant {0} pour le champ {1}"
 
 #: core/doctype/doctype/doctype.py:1612
 msgid "Child Table {0} for field {1} {2}"
-msgstr ""
+msgstr "Table enfant {0} pour le champ {1} {2}"
 
 #: core/doctype/doctype/doctype_list.js:52
 msgid "Child Tables are shown as a Grid in other DocTypes"
@@ -8388,6 +8442,7 @@ msgstr "Cliquez pour définir des filtres dynamiques"
 msgid "Click to Set Filters"
 msgstr "Cliquer pour définir des filtres"
 
+#: public/js/frappe/list/list_view.js:733
 msgid "Click to sort by {0}"
 msgstr "Cliquez pour trier par {0}"
 
@@ -10465,15 +10520,17 @@ msgstr "Créé le"
 msgid "Created on"
 msgstr "Créé le"
 
-msgid "Created {0} records successfully."
-msgstr "{0} entrées créées avec succès."
-
 #: public/js/frappe/desk.js:504 public/js/frappe/views/treeview.js:391
 msgid "Creating {0}"
 msgstr "Création de {0}"
 
 msgid "Creation Date"
 msgstr "Date de création"
+
+#: desk/doctype/dashboard_chart_source/dashboard_chart_source.py:38
+#, fuzzy
+msgid "Creation of this document is only permitted in developer mode."
+msgstr "La suppression de ce document est seulement autorisé en mode développeur"
 
 msgid "Credit Card"
 msgstr "Carte de crédit"
@@ -10521,6 +10578,10 @@ msgstr "Format Cron"
 msgctxt "Server Script"
 msgid "Cron Format"
 msgstr "Format Cron"
+
+#: core/doctype/scheduled_job_type/scheduled_job_type.py:57
+msgid "Cron format is required for job types with Cron frequency."
+msgstr ""
 
 msgid "Crop"
 msgstr "Recadrer"
@@ -11054,6 +11115,11 @@ msgstr "Traductions Personnalisées"
 msgctxt "Translation"
 msgid "Custom Translations"
 msgstr "Traductions Personnalisées"
+
+#: custom/doctype/custom_field/custom_field.py:373
+#, fuzzy
+msgid "Custom field renamed to {0} successfully."
+msgstr "{0} entrées créées avec succès."
 
 #: website/doctype/website_settings/website_settings.py:86
 msgid "Custom signup form"
@@ -13112,7 +13178,7 @@ msgstr "Désactiver la connexion par identifiant/mot de passe"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "Disable signups"
-msgstr ""
+msgstr "Désactiver les inscriptions"
 
 #: core/doctype/user/user_list.js:14
 #: public/js/frappe/form/templates/address_list.html:29
@@ -14662,7 +14728,7 @@ msgstr "Une copie de {0} nommée {1} a été créée avec succès"
 
 #: core/doctype/role/role.js:30
 msgid "Duplicate with permissions"
-msgstr ""
+msgstr "Dupliquer avec les permissions"
 
 msgid "Duration"
 msgstr "Durée"
@@ -14804,6 +14870,13 @@ msgstr "Modèle dynamique"
 #. Label of a Check field in DocType 'Web Page'
 #: website/doctype/web_page/web_page.json
 msgctxt "Web Page"
+msgid "Dynamic Template"
+msgstr "Modèle dynamique"
+
+#. Label of a Check field in DocType 'Web Template Field'
+#: website/doctype/web_template_field/web_template_field.json
+#, fuzzy
+msgctxt "Web Template Field"
 msgid "Dynamic Template"
 msgstr "Modèle dynamique"
 
@@ -15257,6 +15330,11 @@ msgstr "Compte email"
 msgctxt "User Email"
 msgid "Email Account"
 msgstr "Compte email"
+
+#: email/doctype/email_account/email_account.py:324
+#, fuzzy
+msgid "Email Account Disabled."
+msgstr "Nom du compte email"
 
 msgid "Email Account Name"
 msgstr "Nom du compte email"
@@ -15882,6 +15960,13 @@ msgctxt "Print Settings"
 msgid "Enable Print Server"
 msgstr "Activer un serveur d'impression"
 
+#. Label of a Check field in DocType 'Push Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgctxt "Push Notification Settings"
+msgid "Enable Push Notification Relay"
+msgstr "Autoriser les notifications par email"
+
 msgid "Enable Rate Limit"
 msgstr "Activer la limite d'usage"
 
@@ -16115,6 +16200,13 @@ msgstr "Active les vues Calendrier et Gantt"
 #: email/doctype/email_account/email_account.js:232
 msgid "Enabling auto reply on an incoming email account will send automated replies to all the synchronized emails. Do you wish to continue?"
 msgstr "L'activation de la réponse automatique sur un compte e-mail entrant enverra des réponses automatiques à tous les e-mails synchronisés. Voulez-vous continuer ?"
+
+#. Description of the 'Relay Settings' (Section Break) field in DocType 'Push
+#. Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+msgctxt "Push Notification Settings"
+msgid "Enabling this will register your site on a central relay server to send push notifications for all installed apps through Firebase Cloud Messaging. This server only stores user tokens and error logs, and no messages are saved. "
+msgstr ""
 
 msgid "Enabling this will submit documents in background"
 msgstr "L'activation de cette option lancera la validation des documents en tâche de fond"
@@ -16572,6 +16664,11 @@ msgstr "Erreur dans le script client."
 
 msgid "Error in Custom Script"
 msgstr "Erreur dans le script personnalisé"
+
+#: printing/doctype/letter_head/letter_head.js:21
+#, fuzzy
+msgid "Error in Header/Footer Script"
+msgstr "Erreur dans le script client"
 
 #: email/doctype/notification/notification.py:411
 #: email/doctype/notification/notification.py:547
@@ -18860,9 +18957,6 @@ msgctxt "Letter Head"
 msgid "Footer Image"
 msgstr "Image du pied de page"
 
-msgid "Footer Item"
-msgstr "Élément du Pied de page"
-
 msgid "Footer Items"
 msgstr "Éléments du Pied de Page"
 
@@ -18881,6 +18975,13 @@ msgstr "Logo du pied de page"
 msgctxt "Website Settings"
 msgid "Footer Logo"
 msgstr "Logo du pied de page"
+
+#. Label of a Code field in DocType 'Letter Head'
+#: printing/doctype/letter_head/letter_head.json
+#, fuzzy
+msgctxt "Letter Head"
+msgid "Footer Script"
+msgstr "Élément du Pied de page"
 
 msgid "Footer Template"
 msgstr "Modèle de pied de page"
@@ -19844,6 +19945,11 @@ msgstr "Obtenir les contacts"
 #: website/doctype/web_form/web_form.js:102
 msgid "Get Fields"
 msgstr "Obtenir des champs"
+
+#: printing/doctype/letter_head/letter_head.js:32
+#, fuzzy
+msgid "Get Header and Footer wkhtmltopdf variables"
+msgstr "Répéter l'en-tête et le pied de page sur les PDF"
 
 #: public/js/frappe/form/multi_select_dialog.js:85
 msgid "Get Items"
@@ -20834,6 +20940,13 @@ msgstr "En-tête HTML défini pour la pièce jointe {0}"
 msgid "Header Image"
 msgstr "Image d'en-tête"
 
+#. Label of a Code field in DocType 'Letter Head'
+#: printing/doctype/letter_head/letter_head.json
+#, fuzzy
+msgctxt "Letter Head"
+msgid "Header Script"
+msgstr "Planifier un script"
+
 #: public/js/frappe/views/workspace/blocks/header_size.js:15
 msgid "Header Size"
 msgstr "Taille du titre"
@@ -20858,6 +20971,10 @@ msgstr "En-têtes, Robots"
 msgctxt "Website Settings"
 msgid "Header, Robots"
 msgstr "En-têtes, Robots"
+
+#: printing/doctype/letter_head/letter_head.js:30
+msgid "Header/Footer scripts can be used to add dynamic behaviours."
+msgstr ""
 
 msgid "Headers"
 msgstr "En-Têtes"
@@ -22413,6 +22530,33 @@ msgstr "Images"
 msgid "Immediate payment"
 msgstr "Paiement immédiat"
 
+#: core/doctype/user/user.js:356
+#, fuzzy
+msgid "Impersonate"
+msgstr "Personnel"
+
+#. Option for the 'Operation' (Select) field in DocType 'Activity Log'
+#: core/doctype/activity_log/activity_log.json
+#, fuzzy
+msgctxt "Activity Log"
+msgid "Impersonate"
+msgstr "Personnel"
+
+#: core/doctype/user/user.js:383
+#, fuzzy
+msgid "Impersonate as {0}"
+msgstr "Vue {0}"
+
+#: public/js/frappe/form/footer/version_timeline_content_builder.js:236
+#, fuzzy
+msgid "Impersonated by {0}"
+msgstr "Groupé par {0}"
+
+#: public/js/frappe/ui/toolbar/navbar.html:21
+#, fuzzy
+msgid "Impersonating {0}"
+msgstr "Mise à jour de {0}"
+
 #: core/doctype/log_settings/log_settings.py:57
 msgid "Implement `clear_old_logs` method to enable auto error clearing."
 msgstr "Ajoutez une méthode `clear_old_logs` pour autoriser la suppression automatique des journaux."
@@ -23172,6 +23316,13 @@ msgstr "Applications installées"
 msgid "Installed Apps"
 msgstr "Applications installées"
 
+#. Label of a HTML field in DocType 'Letter Head'
+#: printing/doctype/letter_head/letter_head.json
+#, fuzzy
+msgctxt "Letter Head"
+msgid "Instructions"
+msgstr "Introduction"
+
 #: templates/includes/login/login.js:270
 msgid "Instructions Emailed"
 msgstr "Instructions de réinitialisation du mot de passe envoyées par email"
@@ -23373,7 +23524,7 @@ msgstr "Introduction"
 #. Title of an Onboarding Step
 #: website/onboarding_step/introduction_to_website/introduction_to_website.json
 msgid "Introduction to Website"
-msgstr ""
+msgstr "Paragraphe introductif du site web"
 
 msgid "Introductory information for the Contact Us Page"
 msgstr "Information d'Introduction pour la Page Contactez-nous"
@@ -25441,9 +25592,6 @@ msgstr "Réinitialisation de la mise en page"
 msgid "Layout will be reset to standard layout, are you sure you want to do this?"
 msgstr "La mise en page sera réinitialisée à la mise en page standard, êtes-vous certain de vouloir continuer ?"
 
-msgid "Ldap settings"
-msgstr "Configuration LDAP"
-
 msgid "Lead Conversion Time"
 msgstr "Temps de conversion des prospects"
 
@@ -25691,6 +25839,11 @@ msgstr "Nom de l'En-Tête"
 msgctxt "Letter Head"
 msgid "Letter Head Name"
 msgstr "Nom de l'En-Tête"
+
+#: printing/doctype/letter_head/letter_head.js:30
+#, fuzzy
+msgid "Letter Head Scripts"
+msgstr "En-Tête en HTML"
 
 #: printing/doctype/letter_head/letter_head.py:48
 msgid "Letter Head cannot be both disabled and default"
@@ -29343,7 +29496,7 @@ msgstr "Nouvelles mises à jour sont disponibles"
 #: website/doctype/website_settings/website_settings.json
 msgctxt "Website Settings"
 msgid "New users will have to be manually registered by system managers."
-msgstr ""
+msgstr "Les nouveaux utilisateurs devront être manuellement confirmés par un Responsable Système."
 
 msgid "New value to be set"
 msgstr "Nouvelle valeur à définir"
@@ -30127,6 +30280,12 @@ msgstr "Aucun {0} trouvé"
 msgid "No."
 msgstr "N°"
 
+#: public/js/frappe/form/grid_row.js:252
+#, fuzzy
+msgctxt "Title of the 'row number' column"
+msgid "No."
+msgstr "N°"
+
 msgid "Non Negative"
 msgstr "Nombre non négatif"
 
@@ -30505,6 +30664,10 @@ msgstr "Remarque : Plusieurs sessions seront autorisées en cas d'appareil mobil
 
 msgid "Note: Other permission rules may also apply"
 msgstr "Remarque : Les règles d'autorisation peuvent également s'appliquer"
+
+#: core/doctype/user/user.js:371
+msgid "Note: This will be shared with user."
+msgstr ""
 
 #: website/web_form/request_data/request_data.js:8
 msgid "Note: Your request for account deletion will be fulfilled within {0} hours."
@@ -31109,6 +31272,11 @@ msgstr "En sélectionnant cette option, l'URL sera traitée comme la chaîne de 
 msgctxt "Webhook"
 msgid "On checking this option, URL will be treated like a jinja template string"
 msgstr "En sélectionnant cette option, l'URL sera traitée comme la chaîne de caractère d'un modèle Jinja"
+
+#: templates/doc.html:94
+#, fuzzy
+msgid "On this page"
+msgstr "Aller à la page"
 
 #: public/js/frappe/views/communication.js:900
 msgid "On {0}, {1} wrote:"
@@ -34447,6 +34615,11 @@ msgctxt "DocField"
 msgid "Print Hide If No Value"
 msgstr "Masquer à l'impression si la valeur est nulle"
 
+#: public/js/frappe/views/communication.js:153
+#, fuzzy
+msgid "Print Language"
+msgstr "Langue d'impression par défault"
+
 #: public/js/frappe/form/print_utils.js:195
 msgid "Print Sent to the printer!"
 msgstr "Impression envoyées à l'imprimante"
@@ -35062,6 +35235,12 @@ msgstr "Échec de la Transmission"
 
 msgid "Push Insert"
 msgstr "Transmission et Insertion"
+
+#. Name of a DocType
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgid "Push Notification Settings"
+msgstr "Paramètres des notifications"
 
 msgid "Push Update"
 msgstr "Transmission et Mise à Jour"
@@ -36615,6 +36794,18 @@ msgstr "Rechutes"
 msgid "Related DocType"
 msgstr "DocType Lié"
 
+#: integrations/doctype/push_notification_settings/push_notification_settings.py:30
+#, fuzzy
+msgid "Relay Server URL missing"
+msgstr "Url du Serveur LDAP"
+
+#. Label of a Section Break field in DocType 'Push Notification Settings'
+#: integrations/doctype/push_notification_settings/push_notification_settings.json
+#, fuzzy
+msgctxt "Push Notification Settings"
+msgid "Relay Settings"
+msgstr "Configuration LDAP"
+
 msgid "Release"
 msgstr "Publication"
 
@@ -36867,9 +37058,6 @@ msgstr "Répéter l'en-tête et le pied de page"
 msgctxt "Print Settings"
 msgid "Repeat Header and Footer"
 msgstr "Répéter l'en-tête et le pied de page"
-
-msgid "Repeat Header and Footer in PDF"
-msgstr "Répéter l'en-tête et le pied de page sur les PDF"
 
 msgid "Repeat On"
 msgstr "Répéter Le"
@@ -39054,9 +39242,6 @@ msgstr "Planifier"
 msgid "Schedule Newsletter"
 msgstr "Programmer l'envoi de bulletins d'information"
 
-msgid "Schedule Script"
-msgstr "Planifier un script"
-
 msgid "Schedule Script Execution"
 msgstr "Exécution d'un script programmé"
 
@@ -39349,6 +39534,13 @@ msgctxt "Web Form"
 msgid "Scripting / Style"
 msgstr "Scripts / Style"
 
+#. Label of a Section Break field in DocType 'Letter Head'
+#: printing/doctype/letter_head/letter_head.json
+#, fuzzy
+msgctxt "Letter Head"
+msgid "Scripts"
+msgstr "Script"
+
 msgid "Seal Version"
 msgstr "Version du sceau"
 
@@ -39454,15 +39646,9 @@ msgstr "Chercher {0}"
 msgid "Search in a document type"
 msgstr "Rechercher dans un type de document"
 
-msgid "Search or Create a New Chat"
-msgstr "Rechercher ou créer un nouveau chat"
-
-msgid "Search or type a command"
-msgstr "Rechercher ou taper une commande"
-
-#: public/js/frappe/ui/toolbar/navbar.html:24
-msgid "Search or type a command (Ctrl + G)"
-msgstr "Recherche (Ctrl + G)"
+#: public/js/frappe/ui/toolbar/navbar.html:29
+msgid "Search or type a command ({0})"
+msgstr "Rechercher… ({0})"
 
 msgid "Search properties..."
 msgstr "Chercher des propriétés..."
@@ -41805,6 +41991,13 @@ msgstr "Afficher le symbole de la devise à droite"
 msgid "Show Dashboard"
 msgstr "Voir le tableau de bord"
 
+#. Label of a Check field in DocType 'Custom Field'
+#: custom/doctype/custom_field/custom_field.json
+#, fuzzy
+msgctxt "Custom Field"
+msgid "Show Dashboard"
+msgstr "Voir le tableau de bord"
+
 #. Label of a Check field in DocType 'Customize Form Field'
 #: custom/doctype/customize_form_field/customize_form_field.json
 msgctxt "Customize Form Field"
@@ -42670,6 +42863,11 @@ msgstr "La plus petite unité de fraction de circulation (pièce de monnaie). E.
 msgid "Snapshot View"
 msgstr "Vue Snapshot"
 
+#: printing/doctype/letter_head/letter_head.js:32
+#, fuzzy
+msgid "Snippet and more variables:  {0}"
+msgstr "Plus d'articles liés à {0}"
+
 msgid "Social"
 msgstr "Réseau social"
 
@@ -43075,6 +43273,11 @@ msgctxt "Portal Settings"
 msgid "Standard Sidebar Menu"
 msgstr "Menu Standard de la Barre Latérale"
 
+#: website/doctype/web_form/web_form.js:39
+#, fuzzy
+msgid "Standard Web Forms can not be modified, duplicate the Web Form instead."
+msgstr "Les types de documents ne peuvent pas être modifiés, veuillez utiliser {0} à la place."
+
 #: website/doctype/web_page/web_page.js:100
 msgid "Standard rich text editor with controls"
 msgstr "Editeur de texte riche standard avec options de contrôle"
@@ -43142,7 +43345,8 @@ msgid "Start Import"
 msgstr "Démarrer l'import"
 
 #: core/doctype/recorder/recorder_list.js:201
-msgid "Start Recording"
+#, fuzzy
+msgid "Start Recordig"
 msgstr "Commencer à enregistrer"
 
 msgid "Start Time"
@@ -45158,6 +45362,10 @@ msgstr "Le Premier Utilisateur : Vous"
 msgid "The Link specified has either been used before or is invalid"
 msgstr "Ce lien a déjà été utilisé ou est invalide."
 
+#: integrations/doctype/push_notification_settings/push_notification_settings.py:29
+msgid "The Push Relay Server URL key (`push_relay_server_url`) is missing in your site config"
+msgstr "lokaL'URL du Relai de Notifications Push (`push_relay_server_url`) est manquante dans votre site_config."
+
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:363
 msgid "The User record for this request has been auto-deleted due to inactivity by system admins."
 msgstr "L'enregistrement de l'utilisateur pour cette demande a été supprimé automatiquement en raison de l'inactivité des administrateurs du système."
@@ -45258,6 +45466,10 @@ msgstr "Le premier utilisateur deviendra le Responsable Système (vous pouvez ch
 
 #: automation/doctype/assignment_rule/assignment_rule.py:60
 msgid "The following Assignment Days have been repeated: {0}"
+msgstr ""
+
+#: printing/doctype/letter_head/letter_head.js:30
+msgid "The following Header Script will add the current date to an element in 'Header HTML' with class 'header-content'"
 msgstr ""
 
 msgid "The following records needs to be created before we can import your file."
@@ -45710,6 +45922,10 @@ msgstr "Ce document accepte le <a href=\"http://jinja.pocoo.org/docs/templates/\
 msgid "This document allows you to edit limited fields. For all kinds of workspace customization, use the Edit button located on the workspace page"
 msgstr "Ce document vous permet de modifier des champs limités. Pour toutes les personnalisations d'espace de travail, veuillez utiliser le bouton 'Modifier' situé sur la page de cet espace de travail"
 
+#: model/delete_doc.py:112
+msgid "This document can not be deleted right now as it's being modified by another user. Please try again after some time."
+msgstr "Ce document ne peut pas être supprimé maintenant, il est en cours de modification par un autre utilisateur. Veuillez réessayer dans quelques minutes."
+
 #: social/doctype/energy_point_log/energy_point_log.py:90
 msgid "This document cannot be reverted"
 msgstr "Ce document ne peut pas être annulé"
@@ -45735,7 +45951,7 @@ msgstr "Ce document est déjà modifié, vous ne pouvez pas le modifier à nouve
 
 #: model/document.py:1600
 msgid "This document is currently locked and queued for execution. Please try again after some time."
-msgstr ""
+msgstr "Ce document est verrouillé et en attente de traitement par un processus d'arrière-plan. Veuillez réessayer dans quelques minutes."
 
 msgid "This document is currently queued for execution. Please try again"
 msgstr "Ce document est actuellement en attente d'exécution. Veuillez réessayer"
@@ -46692,7 +46908,7 @@ msgstr "Destinataire et CC"
 #: email/doctype/auto_email_report/auto_email_report.json
 msgctxt "Auto Email Report"
 msgid "To begin the date range at the start of the chosen period. For example, if 'Year' is selected as the period, the report will start from January 1st of the current year."
-msgstr ""
+msgstr "Commencer l'intervalle de dates au début de la période sélectionnée. Par exemple, si 'Année' est la période sélectionnée, alors le rapport débutera au 1er janvier de cette année."
 
 #: automation/doctype/auto_repeat/auto_repeat.js:35
 msgid "To configure Auto Repeat, enable \"Allow Auto Repeat\" from {0}."
@@ -49215,6 +49431,11 @@ msgstr "L'utilisateur {0} n'a pas les autorisations pour accéder au type de doc
 msgid "User {0} has requested for data deletion"
 msgstr "L'utilisateur {0} a demandé la suppression de ses données"
 
+#: core/doctype/user/user.py:1428
+#, fuzzy
+msgid "User {0} impersonated as {1}"
+msgstr "Créé par {0}, le {1}"
+
 #: utils/oauth.py:265
 msgid "User {0} is disabled"
 msgstr "Utilisateur {0} est désactivé"
@@ -49719,9 +49940,6 @@ msgstr "Voir la sélection de vues"
 #: hooks.py website/doctype/website_settings/website_settings.js:22
 msgid "View Website"
 msgstr "Voir le site web"
-
-msgid "View as {0}"
-msgstr "Vue {0}"
 
 #: www/confirm_workflow_action.html:12
 msgid "View document"
@@ -51345,6 +51563,10 @@ msgstr "Tout est prêt !"
 msgid "You are connected to internet."
 msgstr "Vous êtes connecté à Internet."
 
+#: public/js/frappe/ui/toolbar/navbar.html:20
+msgid "You are impersonating as another user."
+msgstr "Vous avez pris l'identité d'un autre utilisateur."
+
 #: permissions.py:417
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in field {3}"
 msgstr "Vous n'êtes pas autorisé à accéder à ce document {0}, car il est lié au type de document {1} '{2}' via le champ {3}"
@@ -51427,6 +51649,10 @@ msgstr "Vous avez attaché {0}"
 msgid "You can add dynamic properties from the document by using Jinja templating."
 msgstr "Vous pouvez ajouter des propriétés dynamiques au document à l'aide des modèles Jinja."
 
+#: printing/doctype/letter_head/letter_head.js:32
+msgid "You can also access wkhtmltopdf variables (valid only in PDF print):"
+msgstr ""
+
 #: templates/emails/new_user.html:22
 msgid "You can also copy-paste following link in your browser"
 msgstr "Vous pouvez aussi copier-coller le lien suivant dans votre navigateur"
@@ -51458,6 +51684,10 @@ msgstr "Vous pouvez changer la visibilité de la note avec ce champ. En la renda
 msgid "You can continue with the onboarding after exploring this page"
 msgstr "Vous pourrez continuer l'onboarding après avoir exploré cette page"
 
+#: core/doctype/user/user.py:629
+msgid "You can disable the user instead of deleting it."
+msgstr "Vous pouvez désactiver l'Utilisateur au lieu de le supprimer."
+
 msgid "You can drag and drop fields to create your form layout, add tabs, sections and columns to organize your form and update field properties all from one screen."
 msgstr "Vous pouvez glisser-déplacer des champs pour créer votre mise en page de formulaire, ajouter des onglets, des sections et des colonnes et mettre à jour les propriétés de vos champs depuis un écran unique."
 
@@ -51478,6 +51708,11 @@ msgstr "Vous ne pouvez avoir qu'une page par défaut qui étend une page standar
 #: public/js/frappe/form/controls/markdown_editor.js:77
 msgid "You can only insert images in Markdown fields"
 msgstr "Vous pouvez uniquement insérer des images dans les champs Markdown"
+
+#: public/js/frappe/list/bulk_operations.js:39
+#, fuzzy
+msgid "You can only print upto 50 documents at a time"
+msgstr "Les opérations en masse ne sont possibles que jusqu'à 500 documents"
 
 #: core/doctype/user_type/user_type.py:97
 msgid "You can only set the 3 custom doctypes in the Document Types table."
@@ -55001,10 +55236,6 @@ msgstr "{0} a créé ce document"
 msgid "{0} created this {1}"
 msgstr "{0} a créé {1}"
 
-msgctxt "Form timeline"
-msgid "{0} created this {1}"
-msgstr "Créé par {0}, le {1}"
-
 msgid "{0} created {1}"
 msgstr "{0} a créé {1}"
 
@@ -55215,6 +55446,11 @@ msgstr "{0} n'est pas un calendrier valide. Redirection vers le calendrier par d
 msgid "{0} is not a valid Calendar. Redirecting to default Planning."
 msgstr "{0} n'est pas un Calendrier valide. Redirection vers le Planning par défaut."
 
+#: core/doctype/scheduled_job_type/scheduled_job_type.py:62
+#, fuzzy
+msgid "{0} is not a valid Cron expression."
+msgstr "{0} n'est pas un nom valide"
+
 #: public/js/frappe/form/controls/dynamic_link.js:25
 msgid "{0} is not a valid DocType for Dynamic Link"
 msgstr "{0} n'est pas un type de document valide pour un lien dynamique"
@@ -55297,6 +55533,10 @@ msgstr "{0} est inclus dans {1}"
 #: public/js/frappe/list/list_view.js:1665
 msgid "{0} items selected"
 msgstr "{0} éléments sélectionnés"
+
+#: core/doctype/user/user.py:1437
+msgid "{0} just impersonated as you. They gave this reason: {1}"
+msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"
 
 #: public/js/frappe/form/footer/form_timeline.js:150
 #: public/js/frappe/form/sidebar/form_sidebar.js:98
@@ -55810,7 +56050,7 @@ msgstr "{} est désactivé. Il ne peut être activé que si {} est coché."
 msgid "{} is not a valid date string."
 msgstr "{} n'est pas une date valide"
 
-#: commands/utils.py:565
+#: commands/utils.py:561
 msgid "{} not found in PATH! This is required to access the console."
 msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour accéder à la console"
 
@@ -55842,3 +56082,4 @@ msgstr "🗃️ Rapports &amp; Données de base"
 
 msgid "🪛 Customization Options"
 msgstr "🪛 Options de personnalisation"
+

@@ -586,6 +586,8 @@ def sanitize_email_header(header: str):
 	Hence removing all line boundaries while sanitization of headers to prevent such faliures.
 	The line boundaries which are removed can be found here: https://docs.python.org/3/library/stdtypes.html#str.splitlines
 	"""
+	if not header:
+		return ""
 
 	return "".join(header.splitlines())
 

@@ -128,9 +128,10 @@ async function setQuantity(selected, newQuantity = 1) {
 				<button type="submit" class="sr-only">{{ __("Search") }}</button>
 			</form>
 
-			<VueSmartElement :element="markRaw(options.sidebar_contents || [])" />
-
-			<FrappeFilters class="mt-4" v-model="filters" :doctype="options.link_doctype" />
+			<div class="d-none d-md-block">
+				<VueSmartElement :element="markRaw(options.sidebar_contents || [])" />
+				<FrappeFilters class="mt-4" v-model="filters" :doctype="options.link_doctype" />
+			</div>
 		</nav>
 
 		<main>
@@ -169,11 +170,25 @@ async function setQuantity(selected, newQuantity = 1) {
 .LinkCatalog__search-input {
 	position: relative;
 }
+
 .LinkCatalog__search-input > span {
 	position: absolute;
 	inset-inline-end: 8px;
 	inset-block: 0;
 	display: flex;
 	align-items: center;
+}
+
+@media (max-width: 500px) {
+	.LinkCatalog {
+		flex-direction: column;
+	}
+	.LinkCatalog > nav {
+		flex: 0 0 auto;
+	}
+	.LinkCatalog > main {
+		display: flex;
+		flex-direction: column;
+	}
 }
 </style>

@@ -2512,7 +2512,7 @@ msgstr "Ajouter des rôles"
 
 #: public/js/frappe/form/grid.js:63
 msgid "Add Row"
-msgstr "Ajouter une Ligne"
+msgstr "Ajouter une ligne"
 
 msgid "Add Shortcut"
 msgstr "Ajouter un raccourci"

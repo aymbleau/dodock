@@ -104,11 +104,13 @@ export default class Grid {
 						<div class="grid-pagination">
 						</div>
 						<div class="grid-bulk-actions text-right">
-							<button type="button" class="grid-download btn btn-xs btn-secondary hidden">
-								${__("Download")}
+							<button type="button" class="grid-download btn btn-xs btn-default hidden">
+								<span class="d-none d-sm-inline">${__("Download")}</span>
+								${frappe.utils.icon("uil uil-download-alt")}
 							</button>
-							<button type="button" class="grid-upload btn btn-xs btn-secondary hidden">
-								${__("Upload")}
+							<button type="button" class="grid-upload btn btn-xs btn-default hidden">
+								<span class="d-none d-sm-inline">${__("Upload")}</span>
+								${frappe.utils.icon("uil uil-upload-alt")}
 							</button>
 						</div>
 					</div>

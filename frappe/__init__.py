@@ -14,6 +14,7 @@ Read the documentation: https://doc.dokos.io
 Read more about Frappe: https://frappeframework.com/docs
 """
 import copy
+import faulthandler
 import functools
 import gc
 import importlib
@@ -21,6 +22,7 @@ import inspect
 import json
 import os
 import re
+import signal
 import traceback
 import warnings
 from collections.abc import Callable
@@ -284,6 +286,7 @@ def init(site: str, sites_path: str = ".", new_site: bool = False, force=False) 
 	if not _qb_patched.get(local.conf.db_type):
 		patch_query_execute()
 		patch_query_aggregation()
+		_register_fault_handler()
 
 	local.initialised = True
 
@@ -2492,7 +2495,11 @@ def validate_and_sanitize_search_inputs(fn):
 	return wrapper
 
 
-from frappe.utils.error import log_error  # noqa: E402, F401
+def _register_fault_handler():
+	faulthandler.register(signal.SIGUSR1)
+
+
+from frappe.utils.error import log_error
 
 if _tune_gc:
 	# generational GC gets triggered after certain allocs (g0) which is 700 by default.

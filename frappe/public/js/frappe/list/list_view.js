@@ -1020,31 +1020,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</div>`;
 		}
 
-		const unseen_communication = JSON.parse(doc._comments || "[]").filter(
-			(c) => Object.prototype.hasOwnProperty.call(c, "seen") && !c.seen
-		);
-		const tooltip_text =
-			unseen_communication.length > 1
-				? __("unseen communications")
-				: __("unseen communication");
-		const comments_tooltip = `data-toggle="tooltip" data-placement="top" title="${
-			unseen_communication.length || 0
-		} ${tooltip_text}"`;
-
-		let comment_count = "";
-		const show_comment_count =
-			this.list_view_settings && !this.list_view_settings.disable_comment_count;
-		const has_comments = doc._comment_count > 0 || unseen_communication.length > 0;
-		if (show_comment_count) {
-			const classes = [
-				unseen_communication.length ? "unseen" : "",
-				has_comments ? "" : "zero",
-			].join(" ");
-			const icon = unseen_communication.length ? "es-line-discussions" : "es-line-chat-alt";
-			comment_count = `<span class="${classes} comment-count d-flex align-items-center" ${comments_tooltip}>
-				${frappe.utils.icon(icon)}
+		let comment_count = null;
+		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
+			comment_count = `<span class="comment-count d-flex align-items-center">
+				${frappe.utils.icon("es-line-chat-alt")}
 				${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}
-			</span>`; // @dokos
+			</span>`;
 		}
 
 		html += `
@@ -1053,8 +1034,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					${settings_button || assigned_to}
 				</div>
 				<span class="modified">${modified}</span>
-				${comment_count}
-				<span class="list-row-like hidden-xs">
+				${comment_count || ""}
+				${comment_count ? '<span class="mx-2">·</span>' : ""}
+				<span class="list-row-like hidden-xs style="margin-bottom: 1px;">
 					${this.get_like_html(doc)}
 				</span>
 			</div>

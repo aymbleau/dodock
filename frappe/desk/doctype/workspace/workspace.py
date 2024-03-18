@@ -128,11 +128,17 @@ class Workspace(Document):
 		current_card = None
 		for link in self.links + extended_links:
 			if link.type == "Card Break":
-				if not link.get("hidden"):
-					card_labels[link.label] = link.as_dict()
-					current_card = link.label
-			else:
-				links[current_card].append(link.as_dict())
+				if card_links and (
+					not current_card.get("only_for")
+					or current_card.get("only_for") == frappe.get_system_settings("country")
+				):
+					current_card["links"] = card_links
+					cards.append(current_card)
+
+				current_card = link
+				card_links = []
+			elif not link.get("only_for") or link.get("only_for") == frappe.get_system_settings("country"):
+				card_links.append(link)
 
 		for card_label in card_labels:
 			card = card_labels[card_label]

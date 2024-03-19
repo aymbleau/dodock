@@ -314,8 +314,14 @@ $level-margin-right: 8px;
 	height: 10px;
 }
 
-.list-liked-by-me {
-	margin-bottom: 1px;
+.list-liked-by-me,
+.list-row-like {
+	// margin-bottom: 1px;
+	padding-right: var(--padding-sm);
+
+	& :is(.icon, .es-icon) {
+		margin-top: -2px;
+	}
 }
 
 input.list-check-all,

@@ -241,5 +241,22 @@ class TestRedisWrapper(FrappeAPITestCase):
 		frappe.cache.delete_keys(prefix)
 		self.assertEqual(len(frappe.cache.get_keys(prefix)), 0)
 
+	def test_user_cache_clear(self):
+		from frappe.cache_manager import user_cache_keys
+
+		# Set some keys that a user's cache would usually have
+		user1 = frappe.utils.random_string(10)
+		user2 = frappe.utils.random_string(10)
+		for key in user_cache_keys:
+			frappe.cache.hset(key, user1, key)
+			frappe.cache.hset(key, user2, key)
+
+		frappe.clear_cache(user=user1)
+
+		# Check that the keys for user1 are gone
+		for key in set(user_cache_keys) - {"home_page"}:
+			self.assertFalse(frappe.cache.hexists(key, user1))
+			self.assertTrue(frappe.cache.hexists(key, user2))
+
 	def test_backward_compat_cache(self):
 		self.assertEqual(frappe.cache, frappe.cache())

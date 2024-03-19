@@ -9,3 +9,12 @@
 	bottom: 0;
 	right: 0;
 }
+
+.tabulator-row,
+.tabulator-table,
+.tabulator-cell,
+.tabulator-header {
+	color: inherit !important;
+	background: none !important;
+	border-color: var(--table-border-color) !important;
+}

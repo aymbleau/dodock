@@ -28,6 +28,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			this.process_document_refreshes.bind(this),
 			2000
 		);
+		this.count_upper_bound = 1001;
 	}
 
 	has_permissions() {
@@ -564,9 +565,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	freeze() {
 		if (this.list_view_settings && !this.list_view_settings.disable_count) {
-			this.$result
-				.find(".list-count")
-				.html(`<span>${__("Refreshing", null, "Document count in list view")}...</span>`);
+			this.get_count_element().html(
+				`<span>${__("Refreshing", null, "Document count in list view")}...</span>`
+			);
 		}
 	}
 
@@ -681,11 +682,29 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	render_count() {
-		if (!this.list_view_settings.disable_count) {
-			this.get_count_str().then((str) => {
-				this.$result.find(".list-count").html(`<span>${str}</span>`);
-			});
-		}
+		if (this.list_view_settings.disable_count) return;
+
+		let me = this;
+		let $count = this.get_count_element();
+		this.get_count_str().then((count) => {
+			$count.html(`<span>${count}</span>`);
+			if (this.count_upper_bound && this.count_upper_bound == this.total_count) {
+				$count.attr(
+					"title",
+					__(
+						"The count shown is an estimated count. Click here to see the accurate count."
+					)
+				);
+				$count.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
+				$count.on("click", () => {
+					me.count_upper_bound = 0;
+					$count.off("click");
+					$count.tooltip("disable");
+					me.freeze();
+					me.render_count();
+				});
+			}
+		});
 	}
 
 	highlight_locals() {
@@ -699,6 +718,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				}
 			});
 		});
+	}
+
+	get_count_element() {
+		return this.$result.find(".list-count");
 	}
 
 	get_header_html() {
@@ -911,7 +934,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</a>`;
 			}
 
-			const title = frappe.utils.escape_html(__("{0}: {1}", [__(label), _value]));
+			const title = __("{0}: {1}", [__(frappe.utils.escape_html(label)), _value]);
 			return `<span class="ellipsis" title="${title}" aria-label="${title}">
 				${html}
 			</span>`;
@@ -963,7 +986,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		};
 		return user_tags
 			.split(",")
-			.slice(1, limit + 1)
+			.slice(0, limit + 1)
 			.map(get_tag_html)
 			.join("");
 	}
@@ -976,7 +999,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			settings_button = `
 				<span class="list-actions">
 					<button class="btn btn-action btn-default btn-xs"
-						data-name="${doc.name}" data-idx="${doc._idx}"
+						data-doctype="${frappe.utils.escape_html(doc.doctype || this.doctype)}"
+						data-name="${frappe.utils.escape_html(doc.name)}"
+						data-idx="${doc._idx}"
 						title="${this.settings.button.get_description(doc)}">
 						${this.settings.button.get_label(doc)}
 					</button>
@@ -1048,12 +1073,21 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		return frappe.db
 			.count(this.doctype, {
 				filters: this.get_filters_for_args(),
+				limit: this.count_upper_bound,
 			})
 			.then((total_count) => {
 				this.total_count = total_count || current_count;
 				this.count_without_children =
 					count_without_children !== current_count ? count_without_children : undefined;
-				let str = __("{0} of {1}", [current_count, this.total_count]);
+
+				let count_str;
+				if (this.total_count === this.count_upper_bound) {
+					count_str = `${format_number(this.total_count - 1, null, 0)}+`;
+				} else {
+					count_str = format_number(this.total_count, null, 0);
+				}
+
+				let str = __("{0} of {1}", [format_number(current_count, null, 0), count_str]);
 				if (this.count_without_children) {
 					str = __("{0} of {1} ({2} rows with children)", [
 						count_without_children,
@@ -1070,9 +1104,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			return this.settings.get_form_link(doc);
 		}
 
-		return `/app/${encodeURIComponent(
-			frappe.router.slug(frappe.router.doctype_layout || this.doctype)
-		)}/${encodeURIComponent(cstr(doc.name))}`;
+		return frappe.utils.get_form_link(
+			frappe.router.doctype_layout || this.doctype,
+			cstr(doc.name)
+		);
 	}
 
 	get_seen_class(doc) {
@@ -1449,21 +1484,34 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 			// shift select checkboxes
 			if (e.shiftKey && this.$checkbox_cursor && !$target.is(this.$checkbox_cursor)) {
-				const name_1 = decodeURIComponent(this.$checkbox_cursor.data().name);
-				const name_2 = decodeURIComponent($target.data().name);
+				const name_1 = this.$checkbox_cursor.data("name");
+				const name_2 = $target.data("name");
+
 				const index_1 = this.data.findIndex((d) => d.name === name_1);
 				const index_2 = this.data.findIndex((d) => d.name === name_2);
-				let [min_index, max_index] = [index_1, index_2];
 
+				let [min_index, max_index] = [index_1, index_2];
 				if (min_index > max_index) {
 					[min_index, max_index] = [max_index, min_index];
 				}
 
-				let docnames = this.data.slice(min_index + 1, max_index).map((d) => d.name);
-				const selector = docnames
-					.map((name) => `.list-row-checkbox[data-name="${encodeURIComponent(name)}"]`)
-					.join(",");
-				this.$result.find(selector).prop("checked", true);
+				const docnames = new Set();
+				for (let i = min_index; i <= max_index; i++) {
+					const name = this.data[i]?.name;
+					if (name) {
+						docnames.add(name);
+					}
+				}
+
+				/** @type {HTMLElement} */
+				const parentElement = this.$result.get(0);
+				const checkboxes = parentElement.getElementsByClassName("list-row-checkbox");
+				for (const checkbox of checkboxes) {
+					const docname = checkbox.getAttribute("data-name");
+					if (docnames.has(docname)) {
+						checkbox.checked = true;
+					}
+				}
 			}
 
 			this.$checkbox_cursor = $target;
@@ -1646,7 +1694,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		$.each(this.$checks, (i, el) => {
 			let docname = $(el).attr("data-name");
-			this.$result.find(`.list-row-checkbox[data-name='${docname}']`).prop("checked", true);
+			this.$result
+				.find(`.list-row-checkbox[data-name="${docname.replace('"', '\\"')}"]`)
+				.prop("checked", true);
 		});
 		this.on_row_checked();
 	}

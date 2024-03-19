@@ -455,6 +455,8 @@ def get_link_fields(doctype: str) -> list[dict]:
 		frappe.flags.link_fields = {}
 
 	if doctype not in frappe.flags.link_fields:
+		virtual_doctypes = frappe.get_all("DocType", {"is_virtual": 1}, pluck="name")
+
 		dt = frappe.qb.DocType("DocType")
 		df = frappe.qb.DocType("DocField")
 		cf = frappe.qb.DocType("Custom Field")
@@ -473,7 +475,7 @@ def get_link_fields(doctype: str) -> list[dict]:
 		custom_fields = (
 			frappe.qb.from_(cf)
 			.select(cf.dt.as_("parent"), cf.fieldname, cf_issingle)
-			.where((cf.options == doctype) & (cf.fieldtype == "Link"))
+			.where((cf.options == doctype) & (cf.fieldtype == "Link") & (cf.dt.notin(virtual_doctypes)))
 			.run(as_dict=True)
 		)
 
@@ -481,7 +483,12 @@ def get_link_fields(doctype: str) -> list[dict]:
 		property_setter_fields = (
 			frappe.qb.from_(ps)
 			.select(ps.doc_type.as_("parent"), ps.field_name.as_("fieldname"), ps_issingle)
-			.where((ps.property == "options") & (ps.value == doctype) & (ps.field_name.notnull()))
+			.where(
+				(ps.property == "options")
+				& (ps.value == doctype)
+				& (ps.field_name.notnull())
+				& (ps.doc_type.notin(virtual_doctypes))
+			)
 			.run(as_dict=True)
 		)
 
@@ -633,9 +640,11 @@ def rename_dynamic_links(doctype: str, old: str, new: str):
 	all_singles = get_all_single_doctypes()
 	for df in get_dynamic_link_map().get(doctype, []):
 		# dynamic link in single, just one value to check
-		is_single = df.parent in all_singles
-		if is_single:
-			refdoc = frappe.db.get_values(df.parent, fieldname=[df.options, df.fieldname], as_dict=True) or {}
+		meta = frappe.get_meta(df.parent)
+		if meta.is_virtual:
+			continue
+		if meta.issingle:
+			refdoc = frappe.db.get_singles_dict(df.parent)
 			if refdoc.get(df.options) == doctype and refdoc.get(df.fieldname) == old:
 				frappe.qb.update(Singles).set(Singles.value, new).where(
 					(Singles.field == df.fieldname) & (Singles.doctype == df.parent) & (Singles.value == old)

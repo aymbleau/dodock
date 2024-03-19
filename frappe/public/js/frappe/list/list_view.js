@@ -1099,20 +1099,14 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	get_like_html(doc) {
-		const ef = this._element_factory;
 		const liked_by = doc._liked_by ? JSON.parse(doc._liked_by) : [];
 		const is_liked = liked_by.includes(frappe.session.user);
 		const title = liked_by.map((u) => frappe.user_info(u).fullname).join(", ");
 
 		const div = document.createElement("div");
-		const like = ef.get_like_element(doc.name, is_liked, liked_by, title);
-
-		const likes_count = document.createElement("span");
-		likes_count.classList.add("likes-count");
-		likes_count.textContent = liked_by.length;
-
-		div.appendChild(like);
-		div.appendChild(likes_count);
+		div.appendChild(
+			this._element_factory.get_like_element(doc.name, is_liked, liked_by, title)
+		);
 
 		return div.innerHTML;
 	}

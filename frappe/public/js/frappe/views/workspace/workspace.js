@@ -354,8 +354,8 @@ frappe.views.Workspace = class Workspace {
 
 		if (frappe.boot.user.default_workspace) {
 			default_page = {
-				name: frappe.boot.user.default_workspace,
-				public: frappe.boot.user.default_workspace_is_public,
+				name: frappe.boot.user.default_workspace.name,
+				public: frappe.boot.user.default_workspace.public,
 			};
 		} else if (
 			localStorage.current_page &&

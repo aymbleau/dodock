@@ -197,7 +197,12 @@ def extract_fieldnames(field):
 
 	columns = Parser(f"select {field} from _dummy").columns
 
-	return columns
+	if not columns:
+		f = field.lower()
+		if ("count(" in f or "sum(" in f or "avg(" in f) and "*" in f:
+			return ["*"]
+
+	return fieldname
 
 
 def get_meta_and_docfield(fieldname, data):

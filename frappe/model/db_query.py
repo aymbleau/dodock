@@ -647,8 +647,8 @@ class DatabaseQuery:
 				continue
 
 			column = columns[0]
-			if column == "*":
-				if "*" in field and not in_function("*", field):
+			if column == "*" and "*" in field:
+				if not in_function("*", field):
 					asterisk_fields.append(i)
 				continue
 
@@ -694,8 +694,6 @@ class DatabaseQuery:
 							self.remove_field(i)
 							break
 					continue
-				self.remove_field(i)
-
 			# remove if access not allowed
 			else:
 				self.remove_field(i)

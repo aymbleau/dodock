@@ -20835,13 +20835,13 @@ msgctxt "Auto Repeat"
 msgid "Half-yearly"
 msgstr "Semestriel"
 
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "A une pièce jointe"
 
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "A une pièce jointe"
 
 msgid "Has Attachments"

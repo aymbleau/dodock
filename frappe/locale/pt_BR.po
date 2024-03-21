@@ -13854,7 +13854,7 @@ msgstr "Semestralmente"
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "possui anexo"
 
 #. Name of a DocType

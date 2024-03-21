@@ -14291,7 +14291,7 @@ msgstr "Medio año"
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "Tiene Adjunto"
 
 #. Name of a DocType

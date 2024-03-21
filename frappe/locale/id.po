@@ -13854,7 +13854,7 @@ msgstr "Setengah tahun"
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "memiliki Lampiran"
 
 #. Name of a DocType

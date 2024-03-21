@@ -14277,7 +14277,7 @@ msgstr "نصف سنوي"
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "لديها مرفق"
 
 #. Name of a DocType

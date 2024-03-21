@@ -230,6 +230,7 @@ class UserPermissions:
 				"user_type",
 				"default_workspace",
 				"onboarding_status",
+				"default_workspace",
 			],
 			as_dict=True,
 		)
@@ -238,9 +239,8 @@ class UserPermissions:
 			self.build_permissions()
 
 		if d.get("default_workspace"):
-			d.default_workspace_is_public = frappe.get_cached_value(
-				"Workspace", d.default_workspace, "public"
-			)
+			public = frappe.get_cached_value("Workspace", d.default_workspace, "public")
+			d.default_workspace = {"name": d.default_workspace, "public": public}
 
 		d.name = self.name
 		d.onboarding_status = frappe.parse_json(d.onboarding_status)

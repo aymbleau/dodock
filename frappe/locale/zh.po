@@ -13854,7 +13854,7 @@ msgstr "每半年"
 #. Label of a Check field in DocType 'Communication'
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
-msgid "Has  Attachment"
+msgid "Has Attachment"
 msgstr "有附件"
 
 #. Name of a DocType

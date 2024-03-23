@@ -455,7 +455,7 @@ def get_link_fields(doctype: str) -> list[dict]:
 		frappe.flags.link_fields = {}
 
 	if doctype not in frappe.flags.link_fields:
-		virtual_doctypes = frappe.get_all("DocType", {"is_virtual": 1}, pluck="name")
+		virtual_doctypes = frappe.get_all("DocType", {"is_virtual": 1}, pluck="name") or [""]
 
 		dt = frappe.qb.DocType("DocType")
 		df = frappe.qb.DocType("DocField")

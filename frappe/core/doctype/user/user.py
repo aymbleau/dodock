@@ -183,7 +183,8 @@ class User(Document):
 		self.validate_username()
 		self.remove_disabled_roles()
 		self.validate_user_email_inbox()
-		ask_pass_update()
+		if self.user_emails:
+			ask_pass_update()
 		self.validate_allowed_modules()
 		self.validate_user_image()
 		self.set_time_zone()
@@ -1042,7 +1043,7 @@ def _get_user_for_update_password(key, old_password):
 			):
 				result.message = _("The reset password link has expired")
 				result.indicator = "red"
-				result.primary_action =  {
+				result.primary_action = {
 					"label": _("Send me a new link"),
 					"client_action": "window.open",
 					"args": "/login#forgot",

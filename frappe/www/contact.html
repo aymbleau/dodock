@@ -30,8 +30,11 @@
 			<div class="form-group">
 				<select name="subject" class="form-control">
 					{% for option in query_options.split("\n") -%}
-					<option value="{{ option }}">{{ option }}</option>
+					<option value="{{ option }}">{{ _(option) }}</option>
 					{%- endfor %}
+				{% else %}
+					<option value="General">{{ _("General") }}</option>
+				{% endif %}
 				</select>
 			</div>
 			{% endif %}

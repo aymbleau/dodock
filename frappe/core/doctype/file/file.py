@@ -813,7 +813,7 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 	if not doc.is_private and ptype in ("read", "select"):
 		return True
 
-	if user != "Guest" and (doc.owner == user or doc.owner == "Guest"): # @dokos
+	if user != "Guest" and doc.owner == user:
 		return True
 
 	if doc.attached_to_doctype and doc.attached_to_name:
@@ -827,9 +827,9 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 			return False
 
 		if ptype in ["write", "create", "delete"]:
-			return ref_doc.has_permission("write", debug=debug, user=user)
+			return ref_doc.has_permission("write", debug=debug, user=user, parent_doctype=ref_doc.get("parenttype")) # @dokos
 		else:
-			return ref_doc.has_permission("read", debug=debug, user=user)
+			return ref_doc.has_permission("read", debug=debug, user=user, parent_doctype=ref_doc.get("parenttype")) # @dokos
 
 	return False
 

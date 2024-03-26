@@ -480,7 +480,7 @@ frappe.router = {
 		// Workspace
 		let default_page = null;
 		if (frappe.boot.user.default_workspace) {
-			default_page = frappe.router.slug(frappe.boot.user.default_workspace);
+			default_page = frappe.router.slug(frappe.boot.user.default_workspace.name);
 		} else if (frappe.workspaces["administration"]) {
 			default_page = "administration";
 		} else {

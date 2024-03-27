@@ -183,7 +183,8 @@ class User(Document):
 		self.validate_username()
 		self.remove_disabled_roles()
 		self.validate_user_email_inbox()
-		ask_pass_update()
+		if self.user_emails:
+			ask_pass_update()
 		self.validate_allowed_modules()
 		self.validate_user_image()
 		self.set_time_zone()
@@ -934,7 +935,8 @@ def update_password(
 	res = _get_user_for_update_password(key, old_password)
 	if res.get("message"):
 		frappe.local.response.http_status_code = 410
-		return res["message"]
+		del res["user"]
+		return res
 	else:
 		user = res["user"]
 
@@ -1039,6 +1041,12 @@ def _get_user_for_update_password(key, old_password):
 				> last_reset_password_key_generated_on + timedelta(seconds=reset_password_link_expiry)
 			):
 				result.message = _("The reset password link has expired")
+				result.indicator = "red"
+				result.primary_action = {
+					"label": _("Send me a new link"),
+					"client_action": "window.open",
+					"args": "/login#forgot",
+				}
 		else:
 			result.message = _("The reset password link has either been used before or is invalid")
 

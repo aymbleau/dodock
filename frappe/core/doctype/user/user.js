@@ -7,6 +7,7 @@ frappe.ui.form.on("User", {
 					parent_page: ["is", "not set"],
 					is_hidden: 0,
 					for_user: ["in", [null, frappe.session.user]],
+					title: ["!=", "Welcome Workspace"],
 				},
 			};
 		});

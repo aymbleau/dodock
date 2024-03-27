@@ -142,7 +142,7 @@
   },
   {
    "fieldname": "content",
-   "fieldtype": "Long Text",
+   "fieldtype": "Text Editor",
    "label": "Message",
    "read_only": 1,
    "width": "400"
@@ -353,7 +353,7 @@
    "fieldname": "has_attachment",
    "fieldtype": "Check",
    "hidden": 1,
-   "label": "Has  Attachment"
+   "label": "Has Attachment"
   },
   {
    "collapsible": 1,
@@ -385,8 +385,7 @@
    "collapsible": 1,
    "fieldname": "timeline_links_sections",
    "fieldtype": "Section Break",
-   "label": "Timeline Links",
-   "permlevel": 2
+   "label": "Timeline Links"
   },
   {
    "fieldname": "timeline_links",
@@ -419,7 +418,7 @@
  "idx": 1,
  "links": [],
  "make_attachments_public": 1,
- "modified": "2024-02-09 12:10:01.200845",
+ "modified": "2024-03-21 14:59:36.885763",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Communication",

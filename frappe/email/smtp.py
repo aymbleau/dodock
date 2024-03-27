@@ -111,7 +111,7 @@ class SMTPServer:
 			frappe.request.after_response.add(self.quit)
 		elif frappe.job:
 			frappe.job.after_job.add(self.quit)
-		else:
+		elif not frappe.flags.in_test:
 			# Console?
 			import atexit
 

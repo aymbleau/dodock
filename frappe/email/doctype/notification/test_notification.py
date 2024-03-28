@@ -394,6 +394,30 @@ class TestNotification(FrappeTestCase):
 		self.assertTrue("test2@example.com" in recipients)
 		self.assertTrue("test1@example.com" in recipients)
 
+	def test_notification_cache(self):
+		notification = frappe.get_doc("Notification", "ToDo Status Update")
+		notification.enabled = 1
+		notification.save()
+		self.assertTrue(notification.enabled)
+		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+
+		todo = frappe.new_doc("ToDo")
+		todo.description = "Test Notification"
+		todo.save()
+		self.assertTrue(frappe.cache.hget("notifications", "ToDo"))
+
+		notification.set_enabled(0)
+		notification.reload()
+		self.assertFalse(notification.enabled)
+		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+
+		notification.set_enabled(1)
+		notification.reload()
+		self.assertTrue(notification.enabled)
+		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+
+		frappe.db.rollback()
+
 	@classmethod
 	def tearDownClass(cls):
 		frappe.delete_doc_if_exists("Notification", "ToDo Status Update")

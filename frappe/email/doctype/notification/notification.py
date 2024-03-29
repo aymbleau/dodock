@@ -138,7 +138,8 @@ def get_context(context):
 	@frappe.whitelist()
 	def set_enabled(self, value: bool):
 		frappe.only_for("System Manager")
-		self.db_set("enabled", value, update_modified=False)
+		self.db_set("enabled", value, notify=True, update_modified=False)
+		frappe.cache.hdel("notifications", self.document_type)
 
 	def validate_condition(self):
 		temp_doc = frappe.new_doc(self.document_type)

@@ -4,10 +4,11 @@
 import base64
 import datetime
 import re
-import struct
 import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Optional
+
+from uuid_utils import uuid7
 
 import frappe
 from frappe import _
@@ -144,40 +145,49 @@ def set_new_name(doc, draft_name=False):
 
 	doc.run_method("before_naming")
 
-	meta = frappe.get_meta(doc.doctype)
 	if draft_name:
 		doc.name = "({})".format(make_autoname("hash", doc.doctype))
+		return
 
-	else:
-		autoname = meta.autoname or ""
+	meta = frappe.get_meta(doc.doctype)
+	autoname = meta.autoname or ""
 
-		if autoname.lower() != "prompt" and not frappe.flags.in_import:
-			doc.name = None
+	if autoname.lower() not in ("prompt", "uuid") and not frappe.flags.in_import:
+		doc.name = None
 
-		if is_autoincremented(doc.doctype, meta):
-			doc.name = frappe.db.get_next_sequence_val(doc.doctype)
+	if is_autoincremented(doc.doctype, meta):
+		doc.name = frappe.db.get_next_sequence_val(doc.doctype)
+		return
+
+	if meta.autoname == "UUID":
+		doc.name = str(uuid7())
+		return
+
+	if getattr(doc, "amended_from", None):
+		_set_amended_name(doc)
+		if doc.name:
 			return
 
-		if getattr(doc, "amended_from", None) and not frappe.get_meta(doc.doctype).is_sealed:
-			_set_amended_name(doc)
-			if doc.name:
-				return
+	if getattr(doc, "amended_from", None) and not meta.is_sealed:
+		_set_amended_name(doc)
+		if doc.name:
+			return
 
-		elif getattr(doc.meta, "issingle", False):
-			doc.name = doc.doctype
+	elif getattr(doc.meta, "issingle", False):
+		doc.name = doc.doctype
 
-		if not doc.name:
-			set_naming_from_document_naming_rule(doc)
+	if not doc.name:
+		set_naming_from_document_naming_rule(doc)
 
-		if not doc.name:
-			doc.run_method("autoname")
+	if not doc.name:
+		doc.run_method("autoname")
 
-		if not doc.name and autoname:
-			set_name_from_naming_options(autoname, doc)
+	if not doc.name and autoname:
+		set_name_from_naming_options(autoname, doc)
 
-		# at this point, we fall back to name generation with the hash option
-		if not doc.name:
-			doc.name = make_autoname("hash", doc.doctype)
+	# at this point, we fall back to name generation with the hash option
+	if not doc.name:
+		doc.name = make_autoname("hash", doc.doctype)
 
 	doc.name = validate_name(doc.doctype, doc.name)
 
@@ -188,10 +198,7 @@ def is_autoincremented(doctype: str, meta: Optional["Meta"] = None) -> bool:
 	if not meta:
 		meta = frappe.get_meta(doctype)
 
-	if not getattr(meta, "issingle", False) and meta.autoname == "autoincrement":
-		return True
-
-	return False
+	return not getattr(meta, "issingle", False) and meta.autoname == "autoincrement"
 
 
 def set_name_from_naming_options(autoname, doc):

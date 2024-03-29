@@ -202,7 +202,7 @@ def extract_fieldnames(field):
 		if ("count(" in f or "sum(" in f or "avg(" in f) and "*" in f:
 			return ["*"]
 
-	return fieldname
+	return columns
 
 
 def get_meta_and_docfield(fieldname, data):

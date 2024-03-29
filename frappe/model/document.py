@@ -209,7 +209,7 @@ class Document(BaseDocument):
 
 	def reload(self) -> "Self":
 		"""Reload document from database"""
-		self.load_from_db()
+		return self.load_from_db()
 
 	def get_latest(self):
 		if not getattr(self, "_doc_before_save", None):

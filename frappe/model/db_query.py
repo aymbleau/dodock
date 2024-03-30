@@ -817,12 +817,12 @@ class DatabaseQuery:
 				f.value = date_range
 				fallback = f"'{FallBackDateTimeStr}'"
 
-			if f.operator in (">", "<", ">=", "<=") and (f.fieldname in ("creation", "modified")):
+			if f.operator in (">", "<", ">=", "<=") and (f.fieldname in ("creation", "modified", "_submitted")): # @dokos
 				value = cstr(f.value)
 				fallback = f"'{FallBackDateTimeStr}'"
 
 			elif f.operator.lower() in ("between") and (
-				f.fieldname in ("creation", "modified")
+				f.fieldname in ("creation", "modified", "_submitted") # @dokos
 				or (df and (df.fieldtype == "Date" or df.fieldtype == "Datetime"))
 			):
 				escape = False

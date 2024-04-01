@@ -28,6 +28,7 @@ from frappe.modules import scrub
 from frappe.utils.background_jobs import enqueue, get_jobs
 from frappe.website.utils import get_next_link, get_toc
 from frappe.www.printview import get_visible_columns
+from frappe.utils.csvutils import read_csv_content_from_file
 
 
 class ServerScriptNotEnabled(frappe.PermissionError):
@@ -298,6 +299,7 @@ def get_safe_globals():
 		run_script=run_script,
 		is_job_queued=is_job_queued,
 		get_visible_columns=get_visible_columns,
+		read_csv_content_from_file=read_csv_content_from_file
 	)
 
 	add_module_properties(

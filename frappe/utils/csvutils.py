@@ -257,3 +257,14 @@ def validate_google_sheets_url(url):
 			_('"{0}" is not a valid Google Sheets URL').format(url),
 			title=_("Invalid URL"),
 		)
+
+
+def read_csv_content_from_file(doc, delimiter=None):
+	try:
+		fcontent = doc.get_content()
+		return read_csv_content(fcontent, delimiter=delimiter)
+	except Exception:
+		frappe.throw(
+			_("Unable to open attached file. Did you export it as CSV?"),
+			title=_("Invalid CSV Format"),
+		)

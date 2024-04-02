@@ -1487,8 +1487,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				const name_1 = this.$checkbox_cursor.data("name");
 				const name_2 = $target.data("name");
 
-				const index_1 = this.data.findIndex((d) => d.name === name_1);
-				const index_2 = this.data.findIndex((d) => d.name === name_2);
+				const index_1 = this.data.findIndex((d) => d.name == name_1);
+				const index_2 = this.data.findIndex((d) => d.name == name_2);
 
 				let [min_index, max_index] = [index_1, index_2];
 				if (min_index > max_index) {

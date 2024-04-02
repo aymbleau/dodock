@@ -7295,6 +7295,10 @@ msgctxt "Translation"
 msgid "Custom Translation"
 msgstr "Traducción personalizada"
 
+#: custom/doctype/custom_field/custom_field.py:373
+msgid "Custom field renamed to {0} successfully."
+msgstr "Campo personalizado renombrado a {0} exitosamente."
+
 #: core/doctype/doctype/doctype_list.js:82
 msgid "Custom?"
 msgstr "¿Personalizado?"

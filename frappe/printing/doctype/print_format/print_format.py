@@ -74,6 +74,7 @@ class PrintFormat(Document):
 			)
 			and not frappe.local.conf.get("developer_mode")
 			and not frappe.flags.in_migrate
+			and not frappe.flags.in_install
 			and not frappe.flags.in_test
 		):
 			if self._doc_before_save.disabled != self.disabled:

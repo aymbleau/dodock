@@ -123,7 +123,7 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	--highlight-shadow: 1px 1px 10px var(--blue-600), 0px 0px 4px var(--blue-300);
 
-	--input-base-shadow: 0 1.5px 0 -0.5px var(--gray-600);
+	--input-base-shadow: inset 0 0 0 0.5px var(--gray-600), 0 1.5px 0 -0.5px var(--gray-600);
 	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--blue-100);
 
 	--placeholder-color: var(--gray-700);

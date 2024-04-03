@@ -97,16 +97,7 @@
 	}
 }
 
-.btn.btn-secondary {
-	background-color: var(--control-bg);
-	color: var(--text-color);
-	&:hover:not([disabled]),
-	&:active {
-		background-color: var(--btn-default-hover-bg);
-		color: var(--text-color);
-	}
-}
-
+.btn.btn-secondary,
 .btn.btn-default {
 	background-color: var(--fg-color);
 	color: var(--text-color);

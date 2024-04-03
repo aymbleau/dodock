@@ -1144,7 +1144,17 @@ def generate_hash(txt: str | None = None, length: int = 56) -> str:
 	import secrets
 
 	if not length:
+		from frappe.utils.deprecations import deprecation_warning
+
 		length = 56
+		deprecation_warning(
+			"The `length` parameter must not positive. Fallback to length=56 will be removed in a future release."
+		)
+
+	if txt:
+		from frappe.utils.deprecations import deprecation_warning
+
+		deprecation_warning("The `txt` parameter is deprecated and will be removed in a future release.")
 
 	return secrets.token_hex(math.ceil(length / 2))[:length]
 

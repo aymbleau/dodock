@@ -656,6 +656,10 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			});
 			return obj;
 		};
+
+		// @dokos
+		this.apply_link_field_filters();
+
 		if (this.get_query || this.df.get_query) {
 			var get_query = this.get_query || this.df.get_query;
 			if ($.isPlainObject(get_query)) {
@@ -717,6 +721,48 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			if (!args.filters) args.filters = {};
 			$.extend(args.filters, this.df.filters);
 		}
+	}
+
+	apply_link_field_filters() {
+		// @dokos
+		if (!this.df.link_filters || this.df.get_query) {
+			return; // Don't override custom query
+		}
+
+		let link_filters = this.df.link_filters;
+		if (typeof link_filters == "string") {
+			link_filters = JSON.parse(link_filters);
+		}
+
+		let filters = this.parse_filters(link_filters);
+		if (filters?.length) {
+			// take filters from the link field and add to the query
+			this.get_query = () => ({ filters });
+		}
+	}
+
+	parse_filters(link_filters) {
+		// @dokos
+		const filters = [];
+		if (!Array.isArray(link_filters) || !link_filters?.length) {
+			return;
+		}
+		const context = {
+			doc: this.doc,
+			parent: this.doc?.parenttype ? this.frm?.doc : null,
+			frappe,
+		};
+		for (const filter of link_filters) {
+			let [_ignored, fieldname, operator, value] = filter;
+			value = String(value).replace(/^%|%$/g, "");
+			if (value.startsWith("eval:")) {
+				// get the value to calculate
+				value = value.split("eval:")[1];
+				value = frappe.utils.eval(value, context);
+			}
+			filters.push([fieldname, operator, value]);
+		}
+		return filters;
 	}
 
 	validate(value) {
@@ -801,38 +847,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		}
 
 		return fetch_map;
-	}
-
-	setup_filters() {
-		if (!this.df.link_filters || this.df.get_query) {
-			return; // Don't override custom query
-		}
-
-		let parsed = this.df.link_filters;
-		if (typeof parsed == "string") {
-			parsed = JSON.parse(parsed);
-		}
-
-		const query = this.parse_filters(parsed);
-		if (query) {
-			this.df.get_query = () => query;
-		}
-	}
-
-	parse_filters(data) {
-		if (!Array.isArray(data) || !data?.length) {
-			return;
-		}
-
-		const filters = [];
-		for (let condition of data) {
-			if (condition.length === 3) {
-				condition.unshift(null);
-			}
-			let [_ignored, fieldname, operator, value] = condition;
-			filters.push([fieldname, operator, value]);
-		}
-		return { filters };
 	}
 };
 

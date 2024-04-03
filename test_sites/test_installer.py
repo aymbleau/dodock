@@ -34,7 +34,6 @@ def main():
 		source_sql=None,
 		force=True,
 		db_type=db_type,
-		reinstall=True,
 		db_host=db_host,
 		db_port=db_port,
 		install_apps=[],

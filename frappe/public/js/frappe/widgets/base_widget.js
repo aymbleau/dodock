@@ -98,12 +98,15 @@ export default class Widget {
 	set_title(max_chars) {
 		let base = this.title || __(this.label) || __(this.name);
 		let title = max_chars ? frappe.ellipsis(base, max_chars) : base;
-
-		this.title_field[0].innerHTML = `<span class="ellipsis" title="${__(title)}">${__(
-			title
-		)}</span>`;
-		if (max_chars) {
-			this.title_field[0].setAttribute("title", this.title || this.label);
+		// @dokos
+		if (this.icon) {
+			let icon = frappe.utils.icon(this.icon, "sm");
+			this.title_field[0].innerHTML = `${icon} <span class="ellipsis" title="${__(title)}">${__(title)}</span>`;
+		} else {
+			this.title_field[0].innerHTML = `<span class="ellipsis" title="${__(title)}">${__(title)}</span>`;
+			if (max_chars) {
+				this.title_field[0].setAttribute("title", __(this.title || this.label))
+			}
 		}
 		this.subtitle && this.subtitle_field.html(this.subtitle);
 	}

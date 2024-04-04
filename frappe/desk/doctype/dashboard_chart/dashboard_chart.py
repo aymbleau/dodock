@@ -300,28 +300,6 @@ def get_group_by_chart_config(chart, filters) -> dict | None:
 	return None
 
 
-def get_assigned_by_data(data):
-	user_names = list({frappe.parse_json(d.name)[0] for d in data if (d.name and frappe.parse_json(d.name))})
-	users = {
-		u.name: u.full_name
-		for u in frappe.get_all("User", filters={"name": ("in", user_names)}, fields=["name", "full_name"])
-	}
-	count = Counter()
-	for d in data:
-		if d["name"] and frappe.parse_json(d.name):
-			d["name"] = users.get(frappe.parse_json(d.name)[0])
-		elif not d["name"] or not frappe.parse_json(d.name):
-			d["name"] = _("Not Specified")
-
-		count[d["name"]] += d["count"]
-
-	output = []
-	for c in count:
-		output.append({"name": c, "count": count[c]})
-
-	return output
-
-
 def get_aggregate_function(chart_type):
 	return {
 		"Sum": "SUM",

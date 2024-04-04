@@ -39,7 +39,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.has_input = true;
 		this.translate_values = true;
 		this.setup_buttons();
-		this.setup_filters();
 		this.setup_awesomeplete();
 		this.bind_change_event();
 		this.setup_icon();
@@ -753,7 +752,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			frappe,
 		};
 		for (const filter of link_filters) {
-			let [_ignored, fieldname, operator, value] = filter;
+			let [fieldname, operator, value] = filter.slice(-3);
 			value = String(value).replace(/^%|%$/g, "");
 			if (value.startsWith("eval:")) {
 				// get the value to calculate

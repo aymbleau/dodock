@@ -106,4 +106,4 @@ import "./frappe/ui/datatable.js";
 import "./frappe/ui/driver.js";
 import "./frappe/scanner";
 
-import "./frappe/utils/web_template.js";
+import "./frappe/ui/address_autocomplete/autocomplete_dialog.js";

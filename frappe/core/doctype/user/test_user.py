@@ -380,7 +380,7 @@ class TestUser(FrappeTestCase):
 		test_user = frappe.get_doc("User", "testpassword@example.com")
 		key = self.reset_password(test_user)
 		self.assertEqual(update_password(new_password, key=key), "/app")
-		result = update_password(new_password, key="wrong_key") # @dokos
+		result = update_password(new_password, key="wrong_key")  # @dokos
 		self.assertEqual(
 			result.message,
 			"The reset password link has either been used before or is invalid",
@@ -466,7 +466,7 @@ class TestUser(FrappeTestCase):
 		key = self.reset_password(test_user)
 		time.sleep(1)
 
-		result = update_password(new_password, key=key) # @dokos
+		result = update_password(new_password, key=key)  # @dokos
 		self.assertEqual(
 			result.message,
 			"The reset password link has expired",
@@ -477,10 +477,10 @@ class TestImpersonation(FrappeAPITestCase):
 	def test_impersonation(self):
 		with test_user(roles=["System Manager"], commit=True) as user:
 			self.post(
-				self.method_path("frappe.core.doctype.user.user.impersonate"),
+				self.method("frappe.core.doctype.user.user.impersonate"),
 				{"user": user.name, "reason": "test", "sid": self.sid},
 			)
-			resp = self.get(self.method_path("frappe.auth.get_logged_user"))
+			resp = self.get(self.method("frappe.auth.get_logged_user"))
 			self.assertEqual(resp.json["message"], user.name)
 
 

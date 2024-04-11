@@ -149,53 +149,33 @@ def sync_customizations_for_doctype(data: dict, folder: str, filename: str = "")
 					doc = frappe.get_doc(data)
 					doc.db_insert()
 
-			def _insert_overwrite(data):
-				if data.get(doctype_fieldname) != doc_type:
-					return
-				data["doctype"] = custom_doctype
+			match custom_doctype:
+				case "Custom Field":
+					for d in data[key]:
+						field = frappe.db.get_value(
+							"Custom Field", {"dt": doc_type, "fieldname": d["fieldname"]}
+						)
+						if not field:
+							d["owner"] = "Administrator"
+							_insert(d)
+						else:
+							custom_field = frappe.get_doc("Custom Field", field)
+							custom_field.flags.ignore_validate = True
+							custom_field.update(d)
+							custom_field.db_update()
+				case "Property Setter":
+					# Property setter implement their own deduplication, we can just sync them as is
+					for d in data[key]:
+						if d.get(doctype_fieldname) == doc_type:
+							d["doctype"] = custom_doctype
+							doc = frappe.get_doc(d)
+							doc.insert()
+				case "Custom DocPerm":
+					# Docperm have no "sync" as of now.
+					frappe.db.delete("Custom DocPerm", {"parent": doc_type})
 
-				docname = data.get("name")
-				if not docname:
-					print(f"    └─ Warning: {custom_doctype} name not found: {data}, skipping")
-					return
-
-				if cint(data.get("is_system_generated")) != 1:
-					print(f"    └─ Warning: {custom_doctype} {docname!r} is not marked as system generated")
-
-				# Just in case the doc is not system generated
-				if frappe.db.exists(custom_doctype, docname):
-					print(f"    └─ Warning: Overwriting custom {custom_doctype} {docname!r}")
-					make_version(custom_doctype, docname, data)
-					frappe.db.delete(custom_doctype, docname)
-
-				_insert(d)
-
-			if custom_doctype == "Property Setter":
-				# Delete all standard property setters
-				frappe.db.delete("Property Setter", {doctype_fieldname: doc_type, "is_system_generated": 1})
-
-				# Insert all new/updated standard property setters
-				for d in data[key]:
-					_insert_overwrite(d)
-
-			elif custom_doctype != "Custom Field":
-				# Delete all DocPerms
-				frappe.db.delete(custom_doctype, {doctype_fieldname: doc_type})
-
-				for d in data[key]:
-					_insert(d)
-
-			elif custom_doctype == "Custom Field":
-				for d in data[key]:
-					field = frappe.db.get_value("Custom Field", {"dt": doc_type, "fieldname": d["fieldname"]})
-					if not field:
-						d["owner"] = "Administrator"
+					for d in data[key]:
 						_insert(d)
-					else:
-						custom_field = frappe.get_doc("Custom Field", field)
-						custom_field.flags.ignore_validate = True
-						custom_field.update(d)
-						custom_field.db_update()
 
 		for doc_type in doctypes:
 			# only sync the parent doctype and child doctype if there isn't any other child table json file

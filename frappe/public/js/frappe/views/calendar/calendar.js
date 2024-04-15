@@ -195,6 +195,7 @@ frappe.views.Calendar = class frappeCalendar {
 			this.make();
 			this.setup_view_mode_button(this.calendar_defaults);
 			this.bind();
+			this.get_preview_fields();
 		});
 	}
 
@@ -418,8 +419,9 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 			eventDidMount: function (info) {
 				$(info.el).tooltip({
-					title: frappe.utils.html2text(info.event.title),
+					title: me.get_tooltip(info),
 					placement: "auto",
+					html: true
 				});
 			},
 			eventWillUnmount: function (info) {
@@ -433,6 +435,24 @@ frappe.views.Calendar = class frappeCalendar {
 		if (this.options) {
 			$.extend(this.cal_options, this.options);
 		}
+	}
+
+	get_preview_fields() {
+		this.preview_fields = this.list_view.meta.fields
+			.filter((f) => f.in_list_view === 1 || f.in_preview === 1)
+			.reduce((prev, curr) => {
+				return Object.assign(prev, { [curr.fieldname]: curr.label });
+			}, {});
+	}
+
+	get_tooltip(info) {
+		const text = Object.keys(this.preview_fields)
+			.filter(f => (f in info.event.extendedProps && info.event.extendedProps[f]))
+			.reduce((prev, f) => {
+
+				return `${prev}<p><b>${__(this.preview_fields[f])}</b>: ${__(info.event.extendedProps[f] || "")}</p>`;
+			}, "");
+		return text;
 	}
 
 	get_args(start, end) {

@@ -23,8 +23,8 @@
 	/* Global Event Restyling
 	--------------------------------------------------------------------------------------------------*/
 	.fc-event {
-		background: #fff !important;
-		color: #000 !important;
+		// background: #fff !important;
+		// color: #000 !important;
 		page-break-inside: avoid;
 	}
 
@@ -212,12 +212,12 @@
 // Custom styles
 .fc.fc--printing {
 	.fc-event {
-		border: 2px solid #000 !important;
-		padding: 2px !important;
-		background: #eee !important;
+		// border: 2px solid #000 !important;
+		// padding: 2px !important;
+		// background: #eee !important;
 	}
 	.fc-event-main {
-		color: #000 !important;
+		// color: #000 !important;
 	}
 	.fc-timegrid-slots td {
 		border: 1px solid #ccc !important;

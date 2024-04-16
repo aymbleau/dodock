@@ -50,6 +50,7 @@
   "mute_sounds",
   "expanded_desk_search",
   "desk_theme",
+  "code_editor_type",
   "banner_image",
   "change_password",
   "new_password",
@@ -739,6 +740,13 @@
    "fieldname": "workspace_section",
    "fieldtype": "Section Break",
    "label": "Workspace"
+  },
+  {
+   "default": "vscode",
+   "fieldname": "code_editor_type",
+   "fieldtype": "Select",
+   "label": "Code Editor Type",
+   "options": "vscode\nvim\nemacs"
   }
  ],
  "icon": "uil uil-user",
@@ -809,7 +817,7 @@
    "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2024-03-20 17:15:19.200383",
+ "modified": "2024-04-12 23:25:04.628007",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

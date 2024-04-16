@@ -21261,7 +21261,11 @@ msgstr "Keine {0} mit passenden Filtern gefunden. Löschen Sie Filter, um alle {
 msgid "No {0} mail"
 msgstr "Nein {0} mail"
 
-#: public/js/form_builder/utils.js:117 public/js/frappe/form/grid_row.js:252
+#: public/js/form_builder/utils.js:117
+msgid "No."
+msgstr "Nr."
+
+#: public/js/frappe/form/grid_row.js:252
 msgctxt "Title of the 'row number' column"
 msgid "No."
 msgstr "Nr."

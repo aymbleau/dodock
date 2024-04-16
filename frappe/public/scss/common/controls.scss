@@ -606,6 +606,9 @@ button.data-pill {
 		align-items: center;
 		justify-content: center;
 	}
+	&:has(.input-xs) .link-icon {
+		left: 0.1em;
+	}
 }
 
 .form-control {

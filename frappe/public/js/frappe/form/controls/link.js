@@ -753,8 +753,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		};
 		for (const filter of link_filters) {
 			let [fieldname, operator, value] = filter.slice(-3);
-			value = String(value).replace(/^%|%$/g, "");
-			if (value.startsWith("eval:")) {
+			if (value?.startsWith?.("eval:")) {
+				value = String(value).replace(/^%|%$/g, "");
 				// get the value to calculate
 				value = value.split("eval:")[1];
 				value = frappe.utils.eval(value, context);

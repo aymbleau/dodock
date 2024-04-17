@@ -125,11 +125,17 @@
    "fieldname": "enable_email_threads_on_assigned_document",
    "fieldtype": "Check",
    "label": "Email Threads on Assigned Document"
+  },
+  {
+   "default": "1",
+   "fieldname": "whats_new_notifications",
+   "fieldtype": "Check",
+   "label": "What's New"
   }
  ],
  "in_create": 1,
  "links": [],
- "modified": "2023-12-01 12:46:15.490640",
+ "modified": "2024-04-17 16:53:05.100437",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Notification Settings",

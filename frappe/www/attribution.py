@@ -2,7 +2,10 @@ import json
 import re
 from pathlib import Path
 
-import tomllib
+try:
+	import tomllib
+except ImportError:
+	tomllib = None
 
 import frappe
 from frappe import _
@@ -53,6 +56,8 @@ def get_js_deps(app: str) -> list[dict]:
 
 
 def get_pyproject_info(app: str) -> dict:
+	if not tomllib:
+		return {}
 	pyproject_toml = Path(frappe.get_app_path(app, "..", "pyproject.toml"))
 	if not pyproject_toml.exists():
 		return {}

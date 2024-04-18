@@ -26,6 +26,7 @@ app_include_js = [
 	"controls.bundle.js",
 	"report.bundle.js",
 ]
+
 app_include_css = [
 	"desk.bundle.css",
 	"report.bundle.css",
@@ -220,6 +221,9 @@ scheduler_events = {
 			"frappe.website.doctype.web_page.web_page.check_publish_status",
 			"frappe.twofactor.delete_all_barcodes_for_users",
 		],
+		# "0/10 * * * *": [
+		# 	"frappe.email.doctype.email_account.email_account.pull",
+		# ],
 		# Hourly but offset by 30 minutes
 		"30 * * * *": [
 			"frappe.core.doctype.prepared_report.prepared_report.expire_stalled_report",
@@ -274,6 +278,7 @@ scheduler_events = {
 		"frappe.desk.form.document_follow.send_weekly_updates",
 		"frappe.social.doctype.energy_point_log.energy_point_log.send_weekly_summary",
 		"frappe.integrations.doctype.google_drive.google_drive.weekly_backup",
+		"frappe.desk.doctype.changelog_feed.changelog_feed.fetch_changelog_feed",
 	],
 	"monthly": [
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_monthly",
@@ -451,6 +456,7 @@ before_job = [
 	"frappe.recorder.record",
 	"frappe.monitor.start",
 ]
+
 after_job = [
 	"frappe.recorder.dump",
 	"frappe.monitor.stop",
@@ -461,26 +467,9 @@ extend_bootinfo = [
 	"frappe.core.doctype.user_permission.user_permission.send_user_permissions",
 ]
 
-naming_series_variables = {
-	"PM": "frappe.tests.test_naming.parse_naming_series_variable",
-}
+get_changelog_feed = "frappe.desk.doctype.changelog_feed.changelog_feed.get_feed"
 
 export_python_type_annotations = True
-
-# log doctype cleanups to automatically add in log settings
-default_log_clearing_doctypes = {
-	"Error Log": 14,
-	"Email Queue": 30,
-	"Scheduled Job Log": 7,
-	"Submission Queue": 7,
-	"Prepared Report": 14,
-	"Webhook Request Log": 30,
-	"Unhandled Email": 30,
-	"Reminder": 30,
-	"Integration Request": 90,
-	"Activity Log": 90,
-	"Route History": 90,
-}
 
 standard_navbar_items = [
 	{

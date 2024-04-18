@@ -50956,6 +50956,9 @@ msgstr "Bienvenue sur {0}"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
+msgid "What's New"
+msgstr "Nouveautés"
+
 msgid "When enabled this will allow guests to upload files to your application, You can enable this if you wish to collect files from user without having them to log in, for example in job applications web form."
 msgstr "Si cette option est activée, des utilisateurs non connectés pourront télécharger des fichiers sur votre système. Vous pouvez activer cette options si vous souhaitez que des invités puissent télécharger des fichiers sans devoir s'inscrire sur votre plateforme."
 

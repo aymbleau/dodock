@@ -1584,12 +1584,25 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 						},
 					];
 
-					if (this.total_count > this.count_without_children || args.page_length) {
-						fields.push({
-							fieldtype: "Check",
-							fieldname: "export_all_rows",
-							label: __("Export All {0} rows?", [(this.total_count + "").bold()]),
-						});
+					let extra_fields = null;
+					if (this.list_view_settings.disable_count) {
+						extra_fields = [
+							{
+								fieldtype: "Check",
+								fieldname: "export_all_rows",
+								label: __("Export all matching rows?"),
+							},
+						];
+					} else if (
+						this.total_count > (this.count_without_children || args.page_length)
+					) {
+						extra_fields = [
+							{
+								fieldtype: "Check",
+								fieldname: "export_all_rows",
+								label: __("Export all {0} rows?", [`<b>${this.total_count}</b>`]),
+							},
+						];
 					}
 
 					const d = new frappe.ui.Dialog({

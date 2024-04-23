@@ -29,8 +29,7 @@ dynamic_link_queries = [
 
 
 def get_dynamic_link_map():
-	"""
-	Build a map of all dynamically linked tables.
+	"""Build a map of all dynamically linked tables.
 	For example, if Note is dynamically linked to ToDo, the function will return
 	```
 	{
@@ -47,26 +46,24 @@ def get_dynamic_link_map():
 	```
 	"""
 	if getattr(frappe.local, "dynamic_link_map", None) is None or frappe.flags.in_test:
-		frappe.local.dynamic_link_map = build_dynamic_link_map()
+		# Build from scratch
+		dynamic_link_map = {}
+		all_singles = frappe.cache.get_value("all_single_doctypes", get_all_single_doctypes)
+		for df in get_dynamic_links():
+			if df.parent in all_singles:
+				# always check in Single DocTypes
+				dynamic_link_map.setdefault(df.parent, []).append(df)
+			else:
+				try:
+					links = frappe.db.sql_list(
+						"""select distinct `{options}` from `tab{parent}`""".format(**df)
+					)
+					for doctype in links:
+						dynamic_link_map.setdefault(doctype, []).append(df)
+				except frappe.db.TableMissingError:
+					pass
+		frappe.local.dynamic_link_map = dynamic_link_map
 	return frappe.local.dynamic_link_map
-
-
-def build_dynamic_link_map():
-	# Build from scratch
-	dynamic_link_map = {}
-	all_singles = get_all_single_doctypes()
-	for df in get_dynamic_links_cached():
-		if df.parent in all_singles:
-			# always check in Single DocTypes
-			dynamic_link_map.setdefault(df.parent, []).append(df)
-		else:
-			try:
-				links = frappe.db.sql_list("""select distinct {options} from `tab{parent}`""".format(**df))
-				for doctype in links:
-					dynamic_link_map.setdefault(doctype, []).append(df)
-			except frappe.db.TableMissingError:
-				pass
-	return dynamic_link_map
 
 
 def get_dynamic_links():
@@ -78,40 +75,5 @@ def get_dynamic_links():
 	return df
 
 
-# @lru_cache
-def get_dynamic_links_cached():
-	return get_dynamic_links()
-
-
-# @lru_cache
 def get_all_single_doctypes() -> set[str]:
-	return set(frappe.db.get_all("DocType", filters={"issingle": 1}, pluck="name"))
-
-
-def legacy_get_dynamic_link_map(for_delete=False):
-	"""Build a map of all dynamically linked tables. For example,
-	        if Note is dynamically linked to ToDo, the function will return
-	        `{"Note": ["ToDo"], "Sales Invoice": ["Journal Entry Detail"]}`
-
-	Note: Will not map single doctypes
-	"""
-	if getattr(frappe.local, "legacy_dynamic_link_map", None) is None or frappe.flags.in_test:
-		# Build from scratch
-		dynamic_link_map = {}
-		for df in get_dynamic_links():
-			meta = frappe.get_meta(df.parent)
-			if meta.issingle:
-				# always check in Single DocTypes
-				dynamic_link_map.setdefault(meta.name, []).append(df)
-			else:
-				try:
-					links = frappe.db.sql_list(
-						"""select distinct {options} from `tab{parent}`""".format(**df)
-					)
-					for doctype in links:
-						dynamic_link_map.setdefault(doctype, []).append(df)
-				except frappe.db.TableMissingError:
-					pass
-
-		frappe.local.legacy_dynamic_link_map = dynamic_link_map
-	return frappe.local.legacy_dynamic_link_map
+	return set(frappe.get_all("DocType", filters={"issingle": True}, pluck="name"))

@@ -13,7 +13,8 @@
 .tabulator-row,
 .tabulator-table,
 .tabulator-cell,
-.tabulator-header {
+.tabulator-header,
+.tabulator-footer {
 	color: inherit !important;
 	background: none !important;
 	border-color: var(--table-border-color) !important;

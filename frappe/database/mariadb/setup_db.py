@@ -1,5 +1,4 @@
 import os
-import sys
 
 import click
 
@@ -33,8 +32,7 @@ def setup_database(force, verbose, no_mariadb_socket=False):
 		dbman.delete_user(db_name, **dbman_kwargs)
 		dbman.drop_database(db_name)
 	else:
-		print(f"Database {db_name} already exists, please drop it manually or pass `--force`.")
-		sys.exit(1)
+		raise Exception(f"Database {db_name} already exists")
 
 	dbman.create_user(db_name, frappe.conf.db_password, **dbman_kwargs)
 	if verbose:

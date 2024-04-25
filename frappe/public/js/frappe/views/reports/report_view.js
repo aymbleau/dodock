@@ -1614,6 +1614,12 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 							args.file_format_type = data.file_format_type;
 							args.title = this.report_name || this.doctype;
 
+							if (data.file_format == "CSV") {
+								args.csv_delimiter = data.csv_delimiter;
+								args.csv_quoting = data.csv_quoting;
+								args.csv_decimal_sep = data.csv_decimal_sep;
+							}
+
 							if (this.add_totals_row) {
 								args.add_totals_row = 1;
 							}

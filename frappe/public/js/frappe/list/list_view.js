@@ -1098,7 +1098,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 			if (button_actions) {
 				dropdown_button = `
-					<div class="inner-group-button mr-2" data-name="${doc.name}" data-label="${
+				<div class="inner-group-button mr-2" data-name="${doc.name}" data-label="${
 					this.settings.dropdown_button.get_label
 				}">
 						<button type="button" class="btn btn-xs btn-default ellipsis" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

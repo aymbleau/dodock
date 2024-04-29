@@ -789,7 +789,10 @@ def is_downgrade(sql_file_path, verbose=False):
 
 def extract_version_from_dump(sql_file_path: str) -> str | None:
 	"""
-	Extract frappe version from DB dump
+	header = get_db_dump_header(sql_file_path).split("\n")
+	if match := re.search(r"Frappe (\d+\.\d+\.\d+)", header[0]):
+		return Version(match[1])
+	return None
 
 	:param sql_file_path: The path to the dump file
 	:return: The frappe version used to create the backup

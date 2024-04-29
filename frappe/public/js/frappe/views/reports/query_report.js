@@ -928,7 +928,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			return new Promise((resolve) =>
 				frappe.call({
 					method: "frappe.core.doctype.prepared_report.prepared_report.make_prepared_report",
-					type: "GET",
 					args: {
 						report_name: this.report_name,
 						filters: filters,

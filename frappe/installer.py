@@ -16,7 +16,6 @@ import click
 from semantic_version import Version
 
 import frappe
-from frappe.database import drop_user_and_database
 from frappe.defaults import _clear_cache
 from frappe.utils import cint, is_git_url
 from frappe.utils.dashboard import sync_dashboards
@@ -50,7 +49,6 @@ def _new_site(
 	install_apps=None,
 	source_sql=None,
 	force=False,
-	no_mariadb_socket=False,
 	db_password=None,
 	db_type=None,
 	db_socket=None,
@@ -63,7 +61,7 @@ def _new_site(
 ):
 	"""Install a new Frappe site"""
 
-	from frappe.utils import get_site_path, scheduler, touch_file
+	from frappe.utils import scheduler
 
 	if not force and os.path.exists(site):
 		print(f"Site {site} already exists, use `--force` to proceed anyway")
@@ -190,11 +188,15 @@ def install_db(
 
 def find_org(org_repo: str) -> tuple[str, str]:
 	"""find the org a repo is in
+
 	find_org()
 	ref -> https://github.com/frappe/bench/blob/develop/bench/utils/__init__.py#L390
+
 	:param org_repo:
 	:type org_repo: str
+
 	:raises InvalidRemoteException: if the org is not found
+
 	:return: organisation and repository
 	:rtype: Tuple[str, str]
 	"""
@@ -219,10 +221,13 @@ def find_org(org_repo: str) -> tuple[str, str]:
 
 def fetch_details_from_tag(_tag: str) -> tuple[str, str, str]:
 	"""parse org, repo, tag from string
+
 	fetch_details_from_tag()
 	ref -> https://github.com/frappe/bench/blob/develop/bench/utils/__init__.py#L403
+
 	:param _tag: input string
 	:type _tag: str
+
 	:return: organisation, repostitory, tag
 	:rtype: Tuple[str, str, str]
 	"""
@@ -232,7 +237,7 @@ def fetch_details_from_tag(_tag: str) -> tuple[str, str, str]:
 	try:
 		repo, tag = app_tag
 	except ValueError:
-		repo, tag = app_tag + [None]
+		repo, tag = [*app_tag, None]
 
 	try:
 		org, repo = org_repo
@@ -244,10 +249,14 @@ def fetch_details_from_tag(_tag: str) -> tuple[str, str, str]:
 
 def parse_app_name(name: str) -> str:
 	"""parse repo name from name
+
 	__setup_details_from_git()
 	ref -> https://github.com/frappe/bench/blob/develop/bench/app.py#L114
+
+
 	:param name: git tag
 	:type name: str
+
 	:return: repository name
 	:rtype: str
 	"""
@@ -300,7 +309,7 @@ def install_app(name, verbose=False, set_as_patched=True, force=False):
 	if name != "frappe":
 		frappe.only_for("System Manager")
 
-	monkey_patch_before_install_version_check(name)
+	monkey_patch_before_install_version_check(name)  # @dokos
 
 	for before_install in app_hooks.before_install or []:
 		out = frappe.get_attr(before_install)()
@@ -427,6 +436,7 @@ def remove_app(app_name, dry_run=False, yes=False, no_backup=False, force=False)
 
 def _delete_modules(modules: list[str], dry_run: bool) -> list[str]:
 	"""Delete modules belonging to the app and all related doctypes.
+
 	Note: All record linked linked to Module Def are also deleted.
 
 	Return: list of deleted doctypes."""
@@ -435,7 +445,8 @@ def _delete_modules(modules: list[str], dry_run: bool) -> list[str]:
 	doctype_link_field_map = _get_module_linked_doctype_field_map()
 	for module_name in modules:
 		print(f"Deleting Module '{module_name}'")
-		for doctype in frappe.get_list(
+
+		for doctype in frappe.get_all(
 			"DocType", filters={"module": module_name}, fields=["name", "issingle"]
 		):
 			print(f"* removing DocType '{doctype.name}'...")
@@ -601,6 +612,7 @@ def make_site_config(
 
 def update_site_config(key, value, validate=True, site_config_path=None):
 	"""Update a value in site_config"""
+	from frappe.utils.synchronization import filelock
 
 	if not site_config_path:
 		site_config_path = get_site_config_path()

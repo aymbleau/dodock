@@ -76,7 +76,8 @@ frappe.ui.form.FormTour = class FormTour {
 
 	build_steps() {
 		this.driver_steps = [];
-		this.tour.steps.forEach((step) => {
+		this.tour.steps.forEach((step, idx) => {
+			step.idx = idx + 1;
 			const on_next = () => {
 				if (!this.is_next_condition_satisfied(step)) {
 					this.driver.preventMove();
@@ -96,7 +97,7 @@ frappe.ui.form.FormTour = class FormTour {
 				if (field?.tab && !field.tab.is_active()) {
 					field.tab.set_active();
 					this.driver.reset(true);
-					frappe.utils.sleep(200).then(() => {
+					frappe.utils.sleep(400).then(() => {
 						this.start(step.idx);
 						this.driver.overlay.refresh();
 					});

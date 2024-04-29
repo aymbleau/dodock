@@ -37,7 +37,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 		}
 	}
 
-	toggle_result_area() {}
+	toggle_result_area() { }
 
 	get view_name() {
 		// __("Planning")
@@ -71,8 +71,8 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 			.then((res) => {
 				const resources = Array.isArray(this.calendar_settings?.excluded_resources)
 					? res.message.filter(
-							(r) => !this.calendar_settings.excluded_resources.includes(r.id)
-					  )
+						(r) => !this.calendar_settings.excluded_resources.includes(r.id)
+					)
 					: res.message;
 				if (!this.resource) {
 					if (
@@ -258,6 +258,13 @@ frappe.views.Planning = class frappePlanning {
 		this.sidebar_menu = this.list_view.list_sidebar?.sidebar.find(".sidebar-menu");
 
 		this.get_default_options();
+
+		this.color_map = {
+			danger: "red",
+			success: "green",
+			warning: "orange",
+			default: "blue",
+		};
 	}
 
 	set field_map(v) {
@@ -606,17 +613,29 @@ frappe.views.Planning = class frappePlanning {
 	}
 
 	prepare_colors(d) {
-		let color;
+		let color, color_name;
 
-		color = d.color;
-		if (!frappe.ui.color.validate_hex(color) || !color) {
-			color = color
-				? frappe.ui.color.get_color_shade(color, "default")
-				: undefined || frappe.ui.color.get("blue", "default");
+		if (this.get_css_class) {
+			color_name = this.color_map[this.get_css_class(d)] || "blue";
+
+			if (color_name.startsWith("#")) {
+				color_name = frappe.ui.color.validate_hex(color_name) ? color_name : "blue";
+			}
+
+			d.backgroundColor = frappe.ui.color.get(color_name, "extra-light");
+			d.borderColor = frappe.ui.color.get(color_name, "extra-light");
+			d.textColor = frappe.ui.color.get(color_name, "dark");
+		} else {
+			color = d.color;
+			if (!frappe.ui.color.validate_hex(color) || !color) {
+				color = color
+					? frappe.ui.color.get_color_shade(color, "default")
+					: undefined || frappe.ui.color.get("blue", "default");
+			}
+			d.backgroundColor = color;
+			d.borderColor = color;
+			d.textColor = frappe.ui.color.get_contrast_color(color);
 		}
-		d.backgroundColor = color;
-		d.borderColor = color;
-		d.textColor = frappe.ui.color.get_contrast_color(color);
 
 		return d;
 	}

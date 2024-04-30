@@ -172,6 +172,12 @@ frappe.views.Calendar = class frappeCalendar {
 			allDay: "all_day",
 			convertToUserTz: "convert_to_user_tz",
 		};
+		this.color_map = {
+			danger: "red",
+			success: "green",
+			warning: "orange",
+			default: "blue",
+		};
 		this.get_default_options();
 	}
 
@@ -519,17 +525,29 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	prepare_colors(d) {
-		let color;
+		let color, color_name;
 
-		color = d.color;
-		if (!frappe.ui.color.validate_hex(color) || !color) {
-			color = color
-				? frappe.ui.color.get_color_shade(color, "default")
-				: undefined || frappe.ui.color.get("blue", "default");
+		if (this.get_css_class) {
+			color_name = this.color_map[this.get_css_class(d)] || "blue";
+
+			if (color_name.startsWith("#")) {
+				color_name = frappe.ui.color.validate_hex(color_name) ? color_name : "blue";
+			}
+
+			d.backgroundColor = frappe.ui.color.get(color_name, "extra-light");
+			d.borderColor = frappe.ui.color.get(color_name, "extra-light");
+			d.textColor = frappe.ui.color.get(color_name, "dark");
+		} else {
+			color = d.color;
+			if (!frappe.ui.color.validate_hex(color) || !color) {
+				color = color
+					? frappe.ui.color.get_color_shade(color, "default")
+					: undefined || frappe.ui.color.get("blue", "default");
+			}
+			d.backgroundColor = color;
+			d.borderColor = color;
+			d.textColor = frappe.ui.color.get_contrast_color(color);
 		}
-		d.backgroundColor = color;
-		d.borderColor = color;
-		d.textColor = frappe.ui.color.get_contrast_color(color);
 
 		return d;
 	}

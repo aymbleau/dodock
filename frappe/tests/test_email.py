@@ -391,7 +391,7 @@ class TestEmailIntegrationTest(FrappeTestCase):
 			self.assertEqual(sent_mail["subject"], subject)
 		self.assertSetEqual(set(recipients.split(",")), {m["to"] for m in sent_mails})
 
-	@unittest.skip("This test fails to much and is therefore not relevant. Should be fixed.")
+	@unittest.skip("This test fails too much and is therefore not relevant. Should be fixed.")
 	@run_only_if(db_type_is.MARIADB)
 	@change_settings("System Settings", store_attached_pdf_document=1)
 	def test_store_attachments(self):

@@ -96,7 +96,7 @@ class TestSiteCache(FrappeAPITestCase):
 
 
 class TestRedisCache(FrappeAPITestCase):
-	@unittest.skip("This test fails to much and is therefore not relevant. Should be fixed.")
+	@unittest.skip("This test fails too much and is therefore not relevant. Should be fixed.")
 	def test_redis_cache(self):
 		function_call_count = 0
 

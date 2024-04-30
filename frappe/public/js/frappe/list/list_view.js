@@ -1152,7 +1152,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			)
 		);
 
-		return div.innerHTML;
+		return div;
 	}
 
 	get_subject_text(doc, title) {

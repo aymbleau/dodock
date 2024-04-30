@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 import frappe
 import frappe.exceptions
 from frappe.core.doctype.user.user import (
+	User,
 	handle_password_test_fail,
 	reset_password,
 	sign_up,
@@ -489,7 +490,7 @@ def test_user(*, first_name: str | None = None, email: str | None = None, roles:
 	try:
 		first_name = first_name or frappe.generate_hash()
 		email = email or (first_name + "@example.com")
-		user = frappe.new_doc(
+		user: User = frappe.new_doc(
 			"User",
 			send_welcome_email=0,
 			email=email,

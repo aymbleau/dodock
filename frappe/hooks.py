@@ -4,13 +4,11 @@ app_name = "frappe"
 app_title = "Dodock"
 app_publisher = "Dokos SAS"
 app_description = "Full stack web framework with Python, Javascript, MariaDB, Redis, Node"
-source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
-app_logo_url = "/assets/frappe/images/dokos-logo.png"
+app_logo_url = "/assets/frappe/images/frappe-framework-logo.svg"
+develop_version = "15.x.x-develop"
 
 develop_version = "4.x.x-develop"
-
-app_email = "hello@dokos.io"
 
 before_install = "frappe.utils.install.before_install"
 after_install = "frappe.utils.install.after_install"

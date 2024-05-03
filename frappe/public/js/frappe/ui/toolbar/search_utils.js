@@ -475,7 +475,7 @@ frappe.search.utils = {
 							// We have room, push the entire field
 							field_text =
 								'<span class="field-name text-muted">' +
-								search_result_name.marked_string +
+								(search_result_name.marked_string || __(field_name)) +
 								": </span> " +
 								search_result_value.marked_string;
 							if (fields.indexOf(field_text) === -1 && doc_name !== field_value) {
@@ -488,7 +488,7 @@ frappe.search.utils = {
 								remaining_length -= field_name.length;
 								field_text =
 									'<span class="field-name text-muted">' +
-									search_result_name.marked_string +
+									(search_result_name.marked_string || __(field_name)) +
 									": </span> ";
 								field_value = field_value.slice(0, remaining_length);
 								field_value =

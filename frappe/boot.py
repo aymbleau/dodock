@@ -24,6 +24,7 @@ from frappe.social.doctype.energy_point_settings.energy_point_settings import (
 )
 from frappe.utils import add_user_info, cstr, get_system_timezone
 from frappe.utils.change_log import get_versions, has_app_update_notifications
+from frappe.utils.frappecloud import on_frappecloud
 from frappe.website.doctype.web_page_view.web_page_view import is_tracking_enabled
 
 
@@ -445,9 +446,34 @@ def load_currency_docs(bootinfo):
 	bootinfo.docs += currency_docs
 
 
-def get_default_doctype_views() -> dict[str, str]:  # @dokos
-	"""Returns a mapping from a DocType to its default view, if it is not List.
-	Note: Uses frappe.get_list() so returns partial results if some DocTypes are not accessible."""
-	filters = [("default_view", "not in", (None, "List", ""))]
-	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
-	return dict(results)
+def get_marketplace_apps():
+	import requests
+
+	apps = []
+	cache_key = "frappe_marketplace_apps"
+
+	if frappe.conf.developer_mode or not on_frappecloud():
+		return apps
+
+	def get_apps_from_fc():
+		remote_site = frappe.conf.frappecloud_url or "frappecloud.com"
+		request_url = f"https://{remote_site}/api/method/press.api.marketplace.get_marketplace_apps"
+		request = requests.get(request_url, timeout=2.0)
+		return request.json()["message"]
+
+	try:
+		apps = frappe.cache.get_value(cache_key, get_apps_from_fc, shared=True)
+		installed_apps = set(frappe.get_installed_apps())
+		apps = [app for app in apps if app["name"] not in installed_apps]
+	except Exception:
+		# Don't retry for a day
+		frappe.cache.set_value(cache_key, apps, shared=True, expires_in_sec=24 * 60 * 60)
+
+	return apps
+
+
+def add_subscription_conf():
+	try:
+		return frappe.conf.subscription
+	except Exception:
+		return ""

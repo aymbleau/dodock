@@ -382,6 +382,12 @@ export default class ChartWidget extends Widget {
 								fields = filters
 									.filter((df) => df.fieldname)
 									.map((df) => {
+										if (df.get_query) {
+											df.get_query = df.get_query.bind(this);
+										}
+										if (df.on_change) {
+											df.on_change = df.on_change.bind(this);
+										}
 										Object.assign(df, df.dashboard_config || {});
 										return df;
 									});
@@ -417,6 +423,7 @@ export default class ChartWidget extends Widget {
 			},
 			primary_action_label: __("Set"),
 		});
+		this.dialog = dialog;
 
 		dialog.show();
 

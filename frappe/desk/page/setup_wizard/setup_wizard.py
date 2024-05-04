@@ -36,7 +36,7 @@ def get_setup_stages(args):  # nosemgrep
 		{
 			# post executing hooks
 			"status": _("Wrapping up"),
-			"fail_msg": "Failed to complete setup",
+			"fail_msg": _("Failed to complete setup"),
 			"tasks": [{"fn": run_post_setup_complete, "args": args, "fail_msg": "Failed to complete setup"}],
 		}
 	)

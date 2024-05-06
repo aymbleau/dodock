@@ -386,7 +386,7 @@ class TestEmailIntegrationTest(FrappeTestCase):
 		sent_mails = self.get_last_sent_emails()
 		self.assertEqual(len(sent_mails.get("results")), 2)
 
-		for sent_mail in sent_mails:
+		for sent_mail in sent_mails.get("results"):
 			self.assertEqual(sent_mail["from"], sender)
 			self.assertEqual(sent_mail["subject"], subject)
 		self.assertSetEqual(set(recipients.split(",")), {m["to"] for m in sent_mails})
@@ -421,7 +421,7 @@ class TestEmailIntegrationTest(FrappeTestCase):
 		sent_mails = self.get_last_sent_emails()
 		self.assertEqual(len(sent_mails.get("results")), 2)
 
-		for mail in sent_mails:
+		for mail in sent_mails.get("results"):
 			email_content = self.get_message(mail["id"])
 
 			attachment_found = False

@@ -389,7 +389,7 @@ class TestEmailIntegrationTest(FrappeTestCase):
 		for sent_mail in sent_mails.get("results"):
 			self.assertEqual(sent_mail["from"], sender)
 			self.assertEqual(sent_mail["subject"], subject)
-		self.assertSetEqual(set(recipients.split(",")), {m["to"] for m in sent_mails})
+		self.assertSetEqual(set(recipients.split(",")), {m["to"] for m in sent_mails.get("results")})
 
 	@unittest.skip("This test fails too much and is therefore not relevant. Should be fixed.")
 	@run_only_if(db_type_is.MARIADB)

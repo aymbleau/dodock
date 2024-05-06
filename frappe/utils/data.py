@@ -377,7 +377,7 @@ def get_eta(from_time: DateTimeLikeObject, percent_complete) -> str:
 
 def get_system_timezone() -> str:
 	"""Return the system timezone."""
-	return frappe.get_system_settings("time_zone") or "Asia/Kolkata"  # Default to India ?!
+	return frappe.get_system_settings("time_zone") or "UTC"  # @dokos
 
 
 def convert_utc_to_timezone(utc_timestamp: datetime.datetime, time_zone: str) -> datetime.datetime:

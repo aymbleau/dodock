@@ -8431,7 +8431,7 @@ msgstr "در حال حذف {0}..."
 #. Label of a Table field in DocType 'Personal Data Deletion Request'
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 msgctxt "Personal Data Deletion Request"
-msgid "Deletion Steps "
+msgid "Deletion Steps"
 msgstr "مراحل حذف "
 
 #: core/doctype/page/page.py:108

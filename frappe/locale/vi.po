@@ -8176,7 +8176,7 @@ msgstr ""
 #. Label of a Table field in DocType 'Personal Data Deletion Request'
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 msgctxt "Personal Data Deletion Request"
-msgid "Deletion Steps "
+msgid "Deletion Steps"
 msgstr ""
 
 #: core/doctype/page/page.py:108

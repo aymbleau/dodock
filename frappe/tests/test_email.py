@@ -361,9 +361,7 @@ class TestEmailIntegrationTest(FrappeTestCase):
 
 	@classmethod
 	def get_last_sent_emails(cls):
-		return requests.get(
-			f"{cls.SMTP4DEV_WEB}/api/Messages?sortColumn=receivedDate&sortIsDescending=true"
-		).json()
+		return requests.get(f"{cls.SMTP4DEV_WEB}/api/Messages").json().get("results")
 
 	@classmethod
 	def get_message(cls, message_id):
@@ -384,12 +382,12 @@ class TestEmailIntegrationTest(FrappeTestCase):
 		self.assertEqual(email.status, "Sent")
 
 		sent_mails = self.get_last_sent_emails()
-		self.assertEqual(len(sent_mails.get("results")), 2)
+		self.assertEqual(len(sent_mails), 2)
 
-		for sent_mail in sent_mails.get("results"):
+		for sent_mail in sent_mails:
 			self.assertEqual(sent_mail["from"], sender)
 			self.assertEqual(sent_mail["subject"], subject)
-		self.assertSetEqual(set(recipients.split(",")), {m["to"][0] for m in sent_mails.get("results")})
+		self.assertSetEqual(set(recipients.split(",")), {m["to"][0] for m in sent_mails})
 
 	@unittest.skip("This test fails too much and is therefore not relevant. Should be fixed.")
 	@run_only_if(db_type_is.MARIADB)
@@ -419,9 +417,9 @@ class TestEmailIntegrationTest(FrappeTestCase):
 		self.assertGreater(file.file_size, 1000)
 		self.assertIn("pdf", file.file_name.lower())
 		sent_mails = self.get_last_sent_emails()
-		self.assertEqual(len(sent_mails.get("results")), 2)
+		self.assertEqual(len(sent_mails), 2)
 
-		for mail in sent_mails.get("results"):
+		for mail in sent_mails:
 			email_content = self.get_message(mail["id"])
 
 			attachment_found = False

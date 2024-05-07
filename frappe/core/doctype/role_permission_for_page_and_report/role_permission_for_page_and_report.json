@@ -71,7 +71,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-12-16 16:39:29.864368",
+ "modified": "2024-03-23 16:03:36.991083",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Role Permission for Page and Report",
@@ -89,7 +89,7 @@
   }
  ],
  "quick_entry": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
 }

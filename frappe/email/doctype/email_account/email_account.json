@@ -31,6 +31,7 @@
   "default_incoming",
   "use_imap",
   "use_ssl",
+  "validate_ssl_certificate",
   "use_starttls",
   "email_server",
   "incoming_port",
@@ -661,7 +662,7 @@
    "select": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1

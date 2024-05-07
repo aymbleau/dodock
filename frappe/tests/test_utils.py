@@ -1337,6 +1337,8 @@ class TestChangeLog(FrappeTestCase):
 		from semantic_version import Version
 
 		version, owner = check_release_on_github("dokos", "dokos")
+		# if version is None:
+		# 	return
 
 		self.assertIsInstance(version, Version)
 		self.assertEqual(owner, "dokos")

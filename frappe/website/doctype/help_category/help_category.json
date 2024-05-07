@@ -59,7 +59,7 @@
    "label": "Cover Image"
   }
  ],
- "icon": "uil uil-folder-question",
+ "icon": "icon-list",
  "image_field": "cover_image",
  "links": [
   {
@@ -69,7 +69,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2023-12-29 14:00:52.335904",
+ "modified": "2024-03-23 16:03:27.650255",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Help Category",
@@ -88,7 +88,7 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1

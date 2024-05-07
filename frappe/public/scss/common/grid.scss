@@ -333,9 +333,13 @@
 
 	.grid-static-col[data-fieldtype="Text Editor"] {
 		overflow: hidden;
+		margin: 0 !important;
+
 		.ql-editor {
+			overflow-y: auto !important;
 			min-height: 0 !important;
 			max-height: unset !important;
+			line-height: 1.3 !important;
 		}
 	}
 }

@@ -346,10 +346,10 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 			placeholder: this.df.placeholder || "",
 		};
 
-		// In a grid row where space is constrained, hide the toolbar and make the editor read-only.
+		// In a grid row where space is constrained, hide the toolbar.
 		if (this.grid_row) {
-			options.theme = "bubble";
-			options.readOnly = true;
+			options.theme = null;
+			options.modules.toolbar = [];
 		}
 
 		return options;

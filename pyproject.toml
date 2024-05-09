@@ -73,6 +73,7 @@ dependencies = [
     "terminaltables~=3.1.10",
     "traceback-with-variables~=2.0.4",
     "typing_extensions>=4.6.1,<5",
+    "tomli~=2.0.1",
     "uuid-utils~=0.6.1",
     "xlrd~=2.0.1",
     "zxcvbn~=4.4.28",
@@ -92,6 +93,11 @@ dependencies = [
     # Keep for compatibility with Frappeverse
     "posthog~=3.0.1",
 ]
+
+[project.urls]
+Homepage = "https://dokos.io/"
+Repository = "https://gitlab.com/dokos/dodock.git"
+"Bug Reports" = "https://gitlab.com/dokos/dodock/issues"
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]

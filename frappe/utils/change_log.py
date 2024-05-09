@@ -253,11 +253,10 @@ def check_release_on_github(
 	if not repo:
 		raise ValueError("Repo cannot be empty")
 
-	# Get latest version from GitHub
-	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/releases")
-	if r.ok:
-		latest_non_beta_release = parse_latest_non_beta_release(r.json(), current_version)
-		if latest_non_beta_release:
+	# Get latest version from Gitlab
+	releases = _get_latest_releases(owner, repo)
+	latest_non_beta_release = parse_latest_non_beta_release(releases, current_version)
+	if latest_non_beta_release:
 			return Version(latest_non_beta_release), owner
 
 	return None, None
@@ -288,11 +287,15 @@ def security_issues_count(owner: str, repo: str, current_version: Version, targe
 def _get_latest_releases(owner, repo):
 	import requests
 
-	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/releases")
-	if not r.ok:
-		return []
+		# @dokos: Get latest version from Gitlab
+	project_req = requests.get(f"https://gitlab.com/api/v4/projects/{owner}%2F{repo}")
+	if project_req.ok:
+		r = requests.get(f"https://gitlab.com/api/v4/projects/{project_req.json().get('id')}/releases")
+		if not r.ok:
+			return []
 
-	return r.json()
+		return r.json()
+	return []
 
 
 @redis_cache(ttl=6 * 24 * 60 * 60, shared=True)

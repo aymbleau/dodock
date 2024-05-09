@@ -10,6 +10,8 @@ from semantic_version import Version
 import frappe
 from frappe import _, safe_decode
 from frappe.utils import cstr
+from frappe.utils.caching import redis_cache
+from frappe.utils.frappecloud import on_frappecloud
 
 
 def get_change_log(user=None):
@@ -237,16 +239,56 @@ def check_release_on_github(owner: str, repo: str) -> tuple[Version, str] | tupl
 	if not repo:
 		raise ValueError("Repo cannot be empty")
 
-	# @dokos: Get latest version from Gitlab
-	project_req = requests.get(f"https://gitlab.com/api/v4/projects/{owner}%2F{repo}")
-	if project_req.ok:
-		r = requests.get(f"https://gitlab.com/api/v4/projects/{project_req.json().get('id')}/releases")
-		if r.ok:
-			latest_non_beta_release = parse_latest_non_beta_release(r.json())
-			if latest_non_beta_release:
-				return Version(latest_non_beta_release), owner
+	# Get latest version from GitHub
+	releases = _get_latest_releases(owner, repo)
+	latest_non_beta_release = parse_latest_non_beta_release(releases, current_version)
+	if latest_non_beta_release:
+		return Version(latest_non_beta_release), owner
 
 	return None, None
+
+
+def security_issues_count(owner: str, repo: str, current_version: Version, target_version: Version) -> int:
+	advisories = _get_security_issues(owner, repo)
+
+	def applicable(advisory) -> bool:
+		# Current version is in vulnerable range
+		# Target version is not in vulnerabe range
+		for vuln in advisory["vulnerabilities"]:
+			with suppress(Exception):
+				vulnerable_range = SimpleSpec(vuln["vulnerable_version_range"].replace(" ", ""))
+				patch_version = Version(vuln["patched_versions"].replace(" ", ""))
+				if (
+					current_version in vulnerable_range
+					and target_version not in vulnerable_range
+					# XXX: this is not 100% correct, but works for frappe
+					and current_version.major == patch_version.major
+				):
+					return True
+
+	return len([sa for sa in advisories if applicable(sa)])
+
+
+@redis_cache(ttl=6 * 24 * 60 * 60, shared=True)
+def _get_latest_releases(owner, repo):
+	import requests
+
+	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/releases")
+	if not r.ok:
+		return []
+
+	return r.json()
+
+
+@redis_cache(ttl=6 * 24 * 60 * 60, shared=True)
+def _get_security_issues(owner, repo):
+	import requests
+
+	r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/security-advisories")
+	if not r.ok:
+		return []
+
+	return r.json()
 
 
 def parse_github_url(remote_url: str) -> tuple[str, str] | tuple[None, None]:

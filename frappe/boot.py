@@ -115,6 +115,10 @@ def get_bootinfo():
 	# bootinfo.subscription_conf = add_subscription_conf()  # @dokos
 	# bootinfo.marketplace_apps = get_marketplace_apps()  # @dokos
 	bootinfo.changelog_feed = get_changelog_feed_items()
+	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
+		"Google Settings", "enable"
+	) and frappe.db.get_single_value("Google Settings", "api_key")
+
 
 	return bootinfo
 
@@ -443,6 +447,14 @@ def load_currency_docs(bootinfo):
 	)
 
 	bootinfo.docs += currency_docs
+
+
+def get_default_doctype_views() -> dict[str, str]:  # @dokos
+	"""Returns a mapping from a DocType to its default view, if it is not List.
+	Note: Uses frappe.get_list() so returns partial results if some DocTypes are not accessible."""
+	filters = [("default_view", "not in", (None, "List", ""))]
+	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
+	return dict(results)
 
 
 def get_marketplace_apps():

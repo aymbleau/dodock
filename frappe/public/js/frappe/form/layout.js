@@ -651,7 +651,10 @@ frappe.ui.form.Layout = class Layout {
 				} else if (field.df.fieldtype === "Button") {
 					this.set_focus(field);
 					return true;
-				} else if (!frappe.model.no_value_type.includes(field.df.fieldtype)) {
+				} else if (
+					field.df.fieldtype === "Table MultiSelect" ||
+					!frappe.model.no_value_type.includes(field.df.fieldtype)
+				) {
 					this.set_focus(field);
 					return true;
 				}

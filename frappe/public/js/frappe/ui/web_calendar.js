@@ -1,12 +1,6 @@
 // Copyright (c) 2023, Dokos SAS and Contributors
 // See license.txt
 
-import { Calendar } from "@fullcalendar/core";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
-import dayGridPlugin from "@fullcalendar/daygrid";
-
 const typecheck = (check, msg) => {
 	if (!check) {
 		throw new TypeError(msg);
@@ -37,8 +31,10 @@ const typecheck = (check, msg) => {
 		this.all_events = [];
 
 		this.options = options;
-		this.init(options);
-		this.render();
+		frappe.require("calendar.bundle.js", () => {
+			this.init(options);
+			this.render();
+		});
 	}
 
 	init() {}
@@ -74,7 +70,7 @@ const typecheck = (check, msg) => {
 		this.wrapper.appendChild(this.calendar_element);
 
 		const calendar_options = this.calendar_options();
-		this.fullCalendar = new Calendar(this.calendar_element, calendar_options);
+		this.fullCalendar = new frappe.FullCalendar(this.calendar_element, calendar_options);
 		this.fullCalendar.render();
 	}
 
@@ -179,7 +175,7 @@ const typecheck = (check, msg) => {
 	}
 
 	get_plugins() {
-		return [timeGridPlugin, listPlugin, interactionPlugin, dayGridPlugin];
+		return frappe.FullCalendar.Plugins;
 	}
 
 	get_time_zone() {

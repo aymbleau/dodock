@@ -1,9 +1,5 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 // MIT License. See license.txt
-import { Calendar } from "@fullcalendar/core";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
 
 import "./calendar_print";
 
@@ -145,7 +141,7 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 	}
 
 	get required_libs() {
-		return false;
+		return "calendar.bundle.js";
 	}
 };
 
@@ -252,7 +248,7 @@ frappe.views.Calendar = class frappeCalendar {
 		);
 		this.footnote_area.css({ "border-top": "0px" });
 
-		this.fullcalendar = new Calendar(this.$cal[0], this.cal_options);
+		this.fullcalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
 		this.fullcalendar.render();
 
 		this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
@@ -332,7 +328,7 @@ frappe.views.Calendar = class frappeCalendar {
 
 		this.cal_options = {
 			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
-			plugins: [interactionPlugin, timeGridPlugin, dayGridPlugin],
+			plugins: frappe.FullCalendar.LimitedPlugins,
 			headerToolbar: {
 				left: "dayGridMonth,timeGridWeek,timeGridDay",
 				center: "prev,title,next",

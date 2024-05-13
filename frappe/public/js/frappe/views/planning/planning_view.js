@@ -1,10 +1,5 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 // MIT License. See license.txt
-import { Calendar } from "@fullcalendar/core";
-import interactionPlugin, { Draggable } from "@fullcalendar/interaction";
-import adaptivePlugin from "@fullcalendar/adaptive";
-import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
-import resourceTimeGridPlugin from "@fullcalendar/resource-timegrid";
 
 import "./resource_dropdown.html";
 import "./resource_header.html";
@@ -181,7 +176,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 	}
 
 	get required_libs() {
-		return false;
+		return "calendar.bundle.js";
 	}
 
 	setup_dropdown_for_resources(resources) {
@@ -328,7 +323,7 @@ frappe.views.Planning = class frappePlanning {
 		);
 		this.footnote_area.css({ "border-top": "0px" });
 
-		this.fullcalendar = new Calendar(this.$cal[0], this.cal_options);
+		this.fullcalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
 		this.fullcalendar.render();
 
 		this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
@@ -378,12 +373,7 @@ frappe.views.Planning = class frappePlanning {
 
 		this.cal_options = {
 			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
-			plugins: [
-				resourceTimelinePlugin,
-				interactionPlugin,
-				adaptivePlugin,
-				resourceTimeGridPlugin,
-			],
+			plugins: frappe.FullCalendar.ResourcesPlugins,
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
 			initialView: "resourceTimelineWeek",
 			headerToolbar: {

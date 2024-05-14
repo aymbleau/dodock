@@ -794,12 +794,12 @@ class TestAddNewUser(BaseTestCommands):
 
 class TestBenchBuild(BaseTestCommands):
 	def test_build_assets_size_check(self):
-		with cli(frappe.commands.utils.build, "--production") as result:
+		with cli(frappe.commands.utils.build, "--force --production --app frappe") as result:
 			self.assertEqual(result.exit_code, 0)
 			self.assertEqual(result.exception, None)
 
-		CURRENT_SIZE = 5.4  # MB
-		JS_ASSET_THRESHOLD = 0.1
+		CURRENT_SIZE = 5.34  # MB
+		JS_ASSET_THRESHOLD = 0.05
 
 		hooks = frappe.get_hooks()
 		default_bundle = hooks["app_include_js"]

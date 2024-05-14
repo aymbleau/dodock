@@ -203,7 +203,7 @@ def check_for_update():
 						org_name=org_name,
 						app_name=app,
 						title=apps[app]["title"],
-						security_issues=[], #@dokos
+						security_issues=[],  # @dokos
 					)
 				)
 				break
@@ -215,7 +215,7 @@ def check_for_update():
 
 
 def has_app_update_notifications() -> bool:
-	return bool(frappe.cache.sismember("update-user-set", frappe.session.user))
+	return bool(frappe.cache.sismember("changelog-update-user-set", frappe.session.user))
 
 
 def parse_latest_non_beta_release(response: list, current_version: Version) -> list | None:
@@ -257,7 +257,7 @@ def check_release_on_github(
 	releases = _get_latest_releases(owner, repo)
 	latest_non_beta_release = parse_latest_non_beta_release(releases, current_version)
 	if latest_non_beta_release:
-			return Version(latest_non_beta_release), owner
+		return Version(latest_non_beta_release), owner
 
 	return None, None
 
@@ -287,7 +287,7 @@ def security_issues_count(owner: str, repo: str, current_version: Version, targe
 def _get_latest_releases(owner, repo):
 	import requests
 
-		# @dokos: Get latest version from Gitlab
+	# @dokos: Get latest version from Gitlab
 	project_req = requests.get(f"https://gitlab.com/api/v4/projects/{owner}%2F{repo}")
 	if project_req.ok:
 		r = requests.get(f"https://gitlab.com/api/v4/projects/{project_req.json().get('id')}/releases")
@@ -331,11 +331,11 @@ def get_source_url(app: str) -> str | None:
 
 def add_message_to_redis(update_json):
 	# "update-message" will store the update message string
-	# "update-user-set" will be a set of users
-	frappe.cache.set_value("update-info", json.dumps(update_json))
+	# "changelog-update-user-set" will be a set of users
+	frappe.cache.set_value("changelog-update-info", json.dumps(update_json))
 	user_list = [x.name for x in frappe.get_all("User", filters={"enabled": True})]
 	system_managers = [user for user in user_list if "System Manager" in frappe.get_roles(user)]
-	frappe.cache.sadd("update-user-set", *system_managers)
+	frappe.cache.sadd("changelog-update-user-set", *system_managers)
 
 
 @frappe.whitelist()
@@ -344,7 +344,7 @@ def show_update_popup():
 		return
 	user = frappe.session.user
 
-	update_info = frappe.cache.get_value("update-info")
+	update_info = frappe.cache.get_value("changelog-update-info")
 	if not update_info:
 		return
 
@@ -352,7 +352,7 @@ def show_update_popup():
 
 	# Check if user is int the set of users to send update message to
 	update_message = ""
-	if frappe.cache.sismember("update-user-set", user):
+	if frappe.cache.sismember("changelog-update-user-set", user):
 		for update_type in updates:
 			release_links = ""
 			for app in updates[update_type]:
@@ -396,7 +396,7 @@ def show_update_popup():
 			indicator="green",
 			primary_action=primary_action,
 		)
-		frappe.cache.srem("update-user-set", user)
+		frappe.cache.srem("changelog-update-user-set", user)
 
 
 def get_pyproject(app: str) -> dict | None:

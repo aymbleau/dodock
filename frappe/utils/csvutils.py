@@ -45,7 +45,7 @@ def read_csv_content_from_attached_file(doc):
 		)
 
 
-def read_csv_content(fcontent, delimiter=None):
+def read_csv_content(fcontent, delimiter=","):
 	from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
 
 	if not isinstance(fcontent, str):

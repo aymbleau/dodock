@@ -45,7 +45,7 @@ def read_csv_content_from_attached_file(doc):
 		)
 
 
-def read_csv_content(fcontent, delimiter=","):
+def read_csv_content(fcontent):
 	from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
 
 	if not isinstance(fcontent, str):
@@ -88,7 +88,7 @@ def read_csv_content(fcontent, delimiter=","):
 
 	try:
 		rows = []
-		for row in csv.reader(content, delimiter=delimiter, dialect=dialect):
+		for row in csv.reader(content, dialect=dialect):
 			r = []
 			for val in row:
 				# decode everything

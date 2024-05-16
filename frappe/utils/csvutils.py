@@ -9,7 +9,6 @@ from io import StringIO
 
 import frappe
 from frappe import _, msgprint
-from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
 from frappe.utils import cint, comma_or, cstr, flt
 
 QUOTE_MAP = {
@@ -47,6 +46,8 @@ def read_csv_content_from_attached_file(doc):
 
 
 def read_csv_content(fcontent, delimiter=None):
+	from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
+
 	if not isinstance(fcontent, str):
 		decoded = False
 		for encoding in FILE_ENCODING_OPTIONS:

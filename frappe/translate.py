@@ -21,7 +21,6 @@ from pypika.terms import PseudoColumn
 import frappe
 from frappe.query_builder import DocType, Field
 from frappe.utils import cstr, get_bench_path, is_html, strip, strip_html_tags, unique
-from frappe.utils.csvutils import to_csv
 
 REPORT_TRANSLATE_PATTERN = re.compile('"([^:,^"]*):')
 CSV_STRIP_WHITESPACE_PATTERN = re.compile(r"{\s?([0-9]+)\s?}")
@@ -940,6 +939,8 @@ def write_csv_file(path, app_messages, lang_dict):
 	:param app_messages: Translatable strings for this app.
 	:param lang_dict: Full translated dict.
 	"""
+	from frappe.utils.csvutils import to_csv
+
 	lang_input = {k: v for k, v in sorted(lang_dict.items(), key=lambda item: item[0] + item[1])}
 	output = []
 	for key, value in lang_input.items():
@@ -989,6 +990,8 @@ def get_untranslated(lang, untranslated_file=None, get_all=False, app=None, writ
 	:param untranslated_file: Output file path.
 	:param get_all: Return all strings, translated or not.
 	:param app: Select untranslated strings for a particular app"""
+	from frappe.utils.csvutils import to_csv
+
 	clear_cache()
 
 	frappe.local.lang = lang

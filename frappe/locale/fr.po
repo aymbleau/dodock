@@ -53030,7 +53030,7 @@ msgstr "Votre attribution à {0} {1} a été supprimée"
 
 #: desk/form/assign_to.py:277
 msgid "Your assignment on {0} {1} has been removed by {2}"
-msgstr "Votre assignation au document {1} ({0}) a été supprimée par {1}"
+msgstr "Votre assignation au document {1} ({0}) a été supprimée par {2}"
 
 #: core/doctype/file/file.js:66
 msgid "Your browser does not support the audio element."

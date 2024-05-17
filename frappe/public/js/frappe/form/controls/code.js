@@ -4,28 +4,35 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		this.load_lib().then(() => this.make_ace_editor());
 	}
 
-	make_wrapper() {
-		super.make_wrapper();
-		this.setup_copy_button();
+	refresh() {
+		super.refresh();
+		if (this.df.fieldtype === "Code") {
+			// Don't show for derived classes
+			this.setup_copy_button();
+		}
 	}
 
 	setup_copy_button() {
-		if (this.df.fieldtype === "Code" && this.get_status() !== "Write") {
-			this.button = $(
-				`<button
-					class="btn btn-default icon-btn"
-					style="position: absolute; top: 32px; right: 5px;"
-				>
-					${frappe.utils.icon("es-line-copy")}
-				</button>`
-			);
-			this.button.on("click", () => {
-				frappe.utils.copy_to_clipboard(
-					frappe.model.get_value(this.doctype, this.docname, this.df.fieldname)
-				);
-			});
-			this.button.appendTo(this.$wrapper);
+		if (this.get_status() === "Write") {
+			this.copy_button?.remove();
+			this.copy_button = null;
+			return; // Don't show copy button in write mode
 		}
+
+		this.copy_button = $(
+			`<button
+				class="btn btn-default icon-btn"
+				style="position: absolute; top: 32px; right: 5px;"
+			>
+				${frappe.utils.icon("es-line-copy")}
+			</button>`
+		);
+		this.copy_button.on("click", () => {
+			frappe.utils.copy_to_clipboard(
+				frappe.model.get_value(this.doctype, this.docname, this.df.fieldname)
+			);
+		});
+		this.copy_button.appendTo(this.$wrapper);
 	}
 
 	make_ace_editor() {

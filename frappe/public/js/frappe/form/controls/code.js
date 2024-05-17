@@ -18,14 +18,10 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		if ((codeField && this.df.read_only === 1) || (codeField && this.frm.doc.docstatus > 0)) {
 			this.button = $(
 				`<button
-					class="btn icon-btn"
+					class="btn btn-default icon-btn"
 					style="position: absolute; top: 32px; right: 5px;"
-					onmouseover="this.classList.add('btn-default')"
-					onmouseout="this.classList.remove('btn-default')"
 				>
-					<svg class="es-icon es-line  icon-sm" style="" aria-hidden="true">
-						<use class="" href="#es-line-copy-light"></use>
-					</svg>
+					${frappe.utils.icon("es-line-copy")}
 				</button>`
 			);
 			this.button.on("click", () => {

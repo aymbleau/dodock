@@ -4,6 +4,8 @@
 bootstrap client session
 """
 
+import os
+
 import frappe
 import frappe.defaults
 import frappe.desk.desk_page
@@ -119,6 +121,8 @@ def get_bootinfo():
 		"Google Settings", "enable"
 	) and frappe.db.get_single_value("Google Settings", "api_key")
 
+	if sentry_dsn := get_sentry_dsn():
+		bootinfo.sentry_dsn = sentry_dsn
 
 	return bootinfo
 
@@ -488,3 +492,10 @@ def add_subscription_conf():
 		return frappe.conf.subscription
 	except Exception:
 		return ""
+
+
+def get_sentry_dsn():
+	if not frappe.get_system_settings("enable_telemetry"):
+		return
+
+	return os.getenv("FRAPPE_SENTRY_DSN")

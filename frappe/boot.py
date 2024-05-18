@@ -4,6 +4,8 @@
 bootstrap client session
 """
 
+import os
+
 import frappe
 import frappe.defaults
 import frappe.desk.desk_page
@@ -118,6 +120,9 @@ def get_bootinfo():
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"
 	) and frappe.db.get_single_value("Google Settings", "api_key")
+
+	if sentry_dsn := get_sentry_dsn():
+		bootinfo.sentry_dsn = sentry_dsn
 
 	return bootinfo
 
@@ -461,3 +466,43 @@ def get_default_doctype_views() -> dict[str, str]:  # @dokos
 	filters = [("default_view", "not in", (None, "List", ""))]
 	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
 	return dict(results)
+
+
+def get_marketplace_apps():
+	import requests
+
+	apps = []
+	cache_key = "frappe_marketplace_apps"
+
+	if frappe.conf.developer_mode or not on_frappecloud():
+		return apps
+
+	def get_apps_from_fc():
+		remote_site = frappe.conf.frappecloud_url or "frappecloud.com"
+		request_url = f"https://{remote_site}/api/method/press.api.marketplace.get_marketplace_apps"
+		request = requests.get(request_url, timeout=2.0)
+		return request.json()["message"]
+
+	try:
+		apps = frappe.cache.get_value(cache_key, get_apps_from_fc, shared=True)
+		installed_apps = set(frappe.get_installed_apps())
+		apps = [app for app in apps if app["name"] not in installed_apps]
+	except Exception:
+		# Don't retry for a day
+		frappe.cache.set_value(cache_key, apps, shared=True, expires_in_sec=24 * 60 * 60)
+
+	return apps
+
+
+def add_subscription_conf():
+	try:
+		return frappe.conf.subscription
+	except Exception:
+		return ""
+
+
+def get_sentry_dsn():
+	if not frappe.get_system_settings("enable_telemetry"):
+		return
+
+	return os.getenv("FRAPPE_SENTRY_DSN")

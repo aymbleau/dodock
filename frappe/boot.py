@@ -115,8 +115,8 @@ def get_bootinfo():
 	# bootinfo.subscription_conf = add_subscription_conf()  # @dokos
 	# bootinfo.marketplace_apps = get_marketplace_apps()  # @dokos
 	bootinfo.changelog_feed = get_changelog_feed_items()
-	bootinfo.address_autocomplete_enabled = frappe.db.get_single_value(
-		"Address Autocomplete Settings", "enabled"
+	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
+		"Geolocation Settings", "enable_address_autocompletion"
 	)
 
 	return bootinfo

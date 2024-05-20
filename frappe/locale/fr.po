@@ -46935,7 +46935,7 @@ msgstr "Ce rôle met à jour les Autorisations Utilisateur pour un utilisateur"
 
 #: templates/base.html:68
 msgid "This site is in read only mode, full functionality will be restored soon."
-msgstr "Le site est en mode lecture seule, ses fonctionnalités complètes seront bientôt rétablies."
+msgstr "Le site est en maintenance, ses fonctionnalités complètes seront bientôt rétablies."
 
 #: core/doctype/doctype/doctype.js:77
 msgid "This site is running in developer mode. Any change made here will be updated in code."

@@ -29,9 +29,10 @@ frappe.ui.form.ControlMarkdownEditor = class ControlMarkdownEditor extends (
 
 				this.showing_preview = !this.showing_preview;
 
-			$btn.text(this.showing_preview ? __("Edit") : __("Preview"));
-		});
-		this.markdown_container?.prepend(this.preview_toggle_btn);
+				$btn.text(this.showing_preview ? __("Edit") : __("Preview"));
+			});
+			this.markdown_container?.prepend(this.preview_toggle_btn);
+		}
 
 		this.markdown_preview = $(`<div class="${editor_class}-preview border rounded">`).hide();
 		this.markdown_container?.append(this.markdown_preview);

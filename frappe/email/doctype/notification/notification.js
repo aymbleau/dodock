@@ -163,6 +163,7 @@ frappe.ui.form.on("Notification", {
 				},
 			};
 		});
+		frm.preview_fields = frm.doc.__onload.preview_fields;
 	},
 	refresh: function (frm) {
 		frappe.notification.setup_fieldname_select(frm);
@@ -179,63 +180,17 @@ frappe.ui.form.on("Notification", {
 		});
 		frm.get_field("is_standard").toggle(frappe.boot.developer_mode);
 		frm.trigger("event");
-
-		frm.page.clear_actions_menu();
-
-		if (frm.doc.is_standard) {
-			if (!frappe.boot.developer_mode) {
-				frm.disable_form();
-			}
-			let label = frm.doc.enabled ? __("Disable") : __("Enable");
-			frm.page.add_action_item(label, async () => {
-				await frm.call("set_enabled", { value: !frm.doc.enabled });
-				frappe.utils.play_sound("click");
-				frm.reload_doc();
+		if (frm.doc.document_type) {
+			frm.add_custom_button(__("Preview"), () => {
+				const args = {
+					doc: frm.doc,
+					doctype: frm.doc.document_type,
+					preview_fields: frm.preview_fields,
+				};
+				let dialog = new frappe.views.RenderPreviewer(args);
+				return dialog;
 			});
 		}
-
-		frm.page.add_action_item(__("Test this notification"), function () {
-			const dialog = new frappe.ui.Dialog({
-				title: __("Send a test notification"),
-				fields: [
-					{
-						fieldname: "document",
-						label: __("Select a document"),
-						fieldtype: "Link",
-						options: frm.doc.document_type,
-						mandatory: 1,
-					},
-				],
-				primary_action_label: __("Send a notification"),
-				primary_action: () => {
-					const data = dialog.get_values();
-					frappe
-						.call({
-							method: "frappe.email.doctype.notification.notification.send_test_notification",
-							args: {
-								notification: frm.doc.name,
-								document: data.document,
-							},
-						})
-						.then((r) => {
-							dialog.hide();
-							if (!r.exc) {
-								frappe.show_alert({
-									message: __("Notification sent"),
-									indicator: "green",
-								});
-							} else {
-								frappe.show_alert({
-									message: __("Error while sending the notification"),
-									indicator: "red",
-								});
-							}
-						});
-				},
-			});
-
-			dialog.show();
-		});
 	},
 	document_type: function (frm) {
 		frappe.notification.setup_fieldname_select(frm);

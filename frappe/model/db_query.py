@@ -821,7 +821,7 @@ class DatabaseQuery:
 				fallback = f"'{FallBackDateTimeStr}'"
 
 			if f.operator.lower() in (">", ">=") and (
-				f.fieldname in ("creation", "modified")
+				f.fieldname in ("creation", "modified", "_submitted") # @dokos
 				or (df and (df.fieldtype == "Date" or df.fieldtype == "Datetime"))
 			):
 				# Null values can never be greater than any non-null value

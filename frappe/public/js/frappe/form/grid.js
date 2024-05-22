@@ -849,18 +849,20 @@ export default class Grid {
 				if (!this.df.data) {
 					this.df.data = this.get_data() || [];
 				}
-				const new_row = { idx: this.df.data.length + 1, __islocal: true };
+				const defaults = {};
 				if (this.doctype) {
-					new_row.doctype = this.doctype;
-					frappe.model.set_default_values(new_row);
+					defaults.doctype = this.doctype;
+					frappe.model.set_default_values(defaults);
 				} else {
 					for (const df of this.docfields) {
 						if (df.default && df.fieldname) {
-							new_row[df.fieldname] = df.default;
+							defaults[df.fieldname] = df.default;
 						}
 					}
 				}
-				this.df.data.push(new_row);
+				const row_idx = this.df.data.length + 1;
+				this.df.data.push({ idx: row_idx, __islocal: true, ...defaults });
+				this.df.on_add_row && this.df.on_add_row(row_idx);
 				this.refresh();
 			}
 

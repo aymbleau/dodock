@@ -827,7 +827,7 @@ class DatabaseQuery:
 				# Null values can never be greater than any non-null value
 				can_be_null = False
 
-			if f.operator in (">", "<", ">=", "<=") and (f.fieldname in ("creation", "modified")):
+			if f.operator in (">", "<", ">=", "<=") and (f.fieldname in ("creation", "modified", "_submitted")): # @dokos
 				value = cstr(f.value)
 				can_be_null = False
 				fallback = f"'{FallBackDateTimeStr}'"

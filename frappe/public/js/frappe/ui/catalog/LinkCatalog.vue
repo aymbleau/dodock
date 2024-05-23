@@ -111,7 +111,7 @@ async function setQuantity(selected, newQuantity = 1) {
 			/>
 			<h2 v-else-if="options.title">{{ options.title }}</h2>
 
-			<form role="search">
+			<form role="search" @submit.prevent="() => {}">
 				<label for="LinkCatalog__search-input" class="LinkCatalog__search-input">
 					<input
 						id="LinkCatalog__search-input"

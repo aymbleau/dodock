@@ -26,9 +26,9 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.model.rename_doc import rename_doc
 from frappe.modules import scrub
 from frappe.utils.background_jobs import enqueue, get_jobs
+from frappe.utils.csvutils import read_csv_content_from_file
 from frappe.website.utils import get_next_link, get_toc
 from frappe.www.printview import get_visible_columns
-from frappe.utils.csvutils import read_csv_content_from_file
 
 
 class ServerScriptNotEnabled(frappe.PermissionError):
@@ -306,7 +306,7 @@ def get_safe_globals():
 		run_script=run_script,
 		is_job_queued=is_job_queued,
 		get_visible_columns=get_visible_columns,
-		read_csv_content_from_file=read_csv_content_from_file
+		read_csv_content_from_file=read_csv_content_from_file,
 	)
 
 	add_module_properties(
@@ -428,7 +428,7 @@ def get_python_builtins():
 	}
 
 
-def get_hooks(hook: str = None, default=None, app_name: str = None) -> frappe._dict:
+def get_hooks(hook: str | None = None, default=None, app_name: str | None = None) -> frappe._dict:
 	"""Get hooks via `app/hooks.py`
 
 	:param hook: Name of the hook. Will gather all hooks for this name and return as a list.

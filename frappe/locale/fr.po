@@ -12706,7 +12706,7 @@ msgstr "Supprimer la colonne"
 
 #: public/js/frappe/form/footer/form_timeline.js:724
 msgid "Delete comment?"
-msgstr "Supprimer le commentaire ?"
+msgstr "Supprimer le commentaire ?"
 
 msgctxt "Button text"
 msgid "Delete entire column with fields"
@@ -14711,10 +14711,10 @@ msgid "Don't have an account?"
 msgstr "Pas encore de compte ?"
 
 msgid "Don't have an account? Sign up"
-msgstr "Vous n'avez pas encore de compte ? Inscrivez-vous"
+msgstr "Vous n'avez pas encore de compte ? Inscrivez-vous"
 
 msgid "Don't know, ask 'help'"
-msgstr "Vous ne savez pas, demandez de l' ‘aide'"
+msgstr "Vous ne savez pas, demandez de l' ‘aide'"
 
 #: public/js/frappe/form/form_tour.js:16 public/js/frappe/ui/messages.js:233
 #: public/js/onboarding_tours/onboarding_tours.js:17

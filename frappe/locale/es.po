@@ -1585,6 +1585,12 @@ msgstr ""
 #: core/doctype/server_script/server_script.json
 msgctxt "Server Script"
 msgid "After Insert"
+msgstr "Después de insertar"
+
+#. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
+#: core/doctype/server_script/server_script.json
+msgctxt "Server Script"
+msgid "After Insert"
 msgstr ""
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
@@ -3897,6 +3903,12 @@ msgctxt "System Health Report"
 msgid "Binary Logging"
 msgstr ""
 
+#. Label of a Data field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "Binary Logging"
+msgstr ""
+
 #. Label of a Small Text field in DocType 'About Us Team Member'
 #: website/doctype/about_us_team_member/about_us_team_member.json
 msgctxt "About Us Team Member"
@@ -4240,6 +4252,11 @@ msgstr ""
 #. Name of a Workspace
 #: core/workspace/build/build.json
 msgid "Build"
+msgstr ""
+
+#. Description of a Card Break in the Build Workspace
+#: core/workspace/build/build.json
+msgid "Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation"
 msgstr ""
 
 #. Description of a Card Break in the Build Workspace
@@ -5842,6 +5859,12 @@ msgstr "Color"
 #: printing/page/print_format_builder/print_format_builder_column_selector.html:7
 msgid "Column"
 msgstr ""
+
+#. Label of a Data field in DocType 'Recorder Suggested Index'
+#: core/doctype/recorder_suggested_index/recorder_suggested_index.json
+msgctxt "Recorder Suggested Index"
+msgid "Column"
+msgstr "Columna"
 
 #. Label of a Data field in DocType 'Recorder Suggested Index'
 #: core/doctype/recorder_suggested_index/recorder_suggested_index.json
@@ -12152,6 +12175,18 @@ msgstr ""
 #: core/doctype/rq_worker/rq_worker.json
 msgctxt "RQ Worker"
 msgid "Failed Job Count"
+msgstr ""
+
+#. Label of a Int field in DocType 'System Health Report Workers'
+#: desk/doctype/system_health_report_workers/system_health_report_workers.json
+msgctxt "System Health Report Workers"
+msgid "Failed Jobs"
+msgstr ""
+
+#. Label of a Int field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "Failed Logins (Last 30 days)"
 msgstr ""
 
 #. Label of a Int field in DocType 'System Health Report Workers'
@@ -20857,6 +20892,12 @@ msgctxt "System Health Report"
 msgid "New Users (Last 30 days)"
 msgstr ""
 
+#. Label of a Int field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "New Users (Last 30 days)"
+msgstr ""
+
 #: core/doctype/version/version_view.html:14
 #: core/doctype/version/version_view.html:76
 msgid "New Value"
@@ -25328,6 +25369,12 @@ msgstr "La consulta debe ser de tipo SELECT o WITH de sólo lectura."
 msgctxt "RQ Job"
 msgid "Queue"
 msgstr ""
+
+#. Label of a Data field in DocType 'System Health Report Queue'
+#: desk/doctype/system_health_report_queue/system_health_report_queue.json
+msgctxt "System Health Report Queue"
+msgid "Queue"
+msgstr "Cola"
 
 #. Label of a Data field in DocType 'System Health Report Queue'
 #: desk/doctype/system_health_report_queue/system_health_report_queue.json
@@ -34008,8 +34055,26 @@ msgctxt "System Health Report"
 msgid "Total Errors (last 1 day)"
 msgstr ""
 
+#. Label of a Int field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "Total Background Workers"
+msgstr ""
+
+#. Label of a Int field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "Total Errors (last 1 day)"
+msgstr ""
+
 #: public/js/frappe/ui/capture.js:259
 msgid "Total Images"
+msgstr ""
+
+#. Label of a Int field in DocType 'System Health Report'
+#: desk/doctype/system_health_report/system_health_report.json
+msgctxt "System Health Report"
+msgid "Total Outgoing Emails"
 msgstr ""
 
 #. Label of a Int field in DocType 'System Health Report'
@@ -37090,6 +37155,10 @@ msgstr ""
 msgid "Wrapping up"
 msgstr "Terminando"
 
+#: desk/page/setup_wizard/setup_wizard.py:35
+msgid "Wrapping up"
+msgstr "Terminando"
+
 #. Label of a Check field in DocType 'Custom DocPerm'
 #: core/doctype/custom_docperm/custom_docperm.json
 msgctxt "Custom DocPerm"
@@ -37905,7 +37974,7 @@ msgstr "cancelar"
 #: core/doctype/rq_job/rq_job.json
 msgctxt "RQ Job"
 msgid "canceled"
-msgstr ""
+msgstr "cancelado"
 
 #: templates/includes/list/filters.html:19
 msgid "clear"
@@ -38101,7 +38170,7 @@ msgstr ""
 #: core/doctype/rq_job/rq_job.json
 msgctxt "RQ Job"
 msgid "finished"
-msgstr ""
+msgstr "terminado"
 
 #: public/js/frappe/utils/energy_point_utils.js:61
 msgid "gained by {0} via automatic rule {1}"
@@ -38286,7 +38355,7 @@ msgstr "ahora"
 
 #: public/js/frappe/form/grid_pagination.js:116
 msgid "of"
-msgstr ""
+msgstr "de"
 
 #. Label of a Data field in DocType 'File'
 #: core/doctype/file/file.json
@@ -38392,7 +38461,7 @@ msgstr "consulta de informe"
 #: core/doctype/rq_job/rq_job.json
 msgctxt "RQ Job"
 msgid "queued"
-msgstr ""
+msgstr "encolado"
 
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
@@ -38448,7 +38517,7 @@ msgstr "s256"
 #: core/doctype/rq_job/rq_job.json
 msgctxt "RQ Job"
 msgid "scheduled"
-msgstr ""
+msgstr "programado"
 
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'

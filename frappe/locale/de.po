@@ -1762,6 +1762,12 @@ msgstr "Nach Einfügen"
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
 msgctxt "Server Script"
+msgid "After Insert"
+msgstr "Nach Einfügen"
+
+#. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
+#: core/doctype/server_script/server_script.json
+msgctxt "Server Script"
 msgid "After Save"
 msgstr "Nach dem Speichern"
 

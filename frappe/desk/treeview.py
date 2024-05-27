@@ -1,18 +1,16 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-
 
 import frappe
 from frappe import _
 
 
 @frappe.whitelist()
-def get_all_nodes(doctype, parent, tree_method, **filters):
+def get_all_nodes(doctype, label, parent, tree_method, **filters):
 	"""Recursively gets all data from tree nodes"""
 
 	if "cmd" in filters:
 		del filters["cmd"]
-
 	filters.pop("data", None)
 
 	tree_method = frappe.get_attr(tree_method)
@@ -20,7 +18,7 @@ def get_all_nodes(doctype, parent, tree_method, **filters):
 	frappe.is_whitelisted(tree_method)
 
 	data = tree_method(doctype, parent, **filters)
-	out = [dict(parent=parent, data=data)]
+	out = [dict(parent=label, data=data)]
 
 	if "is_root" in filters:
 		del filters["is_root"]
@@ -51,6 +49,7 @@ def _get_children(doctype, parent="", ignore_permissions=False, include_disabled
 		filters.append(["disabled", "=", False])
 
 	meta = frappe.get_meta(doctype)
+
 	return frappe.get_list(
 		doctype,
 		fields=[

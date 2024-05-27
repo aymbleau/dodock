@@ -32,6 +32,7 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 
 		// On blur, format the number again.
 		this.input.addEventListener("focusout", (e) => {
+			this.value = this.get_value();
 			this._set_is_formatted(true);
 			this.set_input(this.value);
 

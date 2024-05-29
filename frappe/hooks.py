@@ -215,14 +215,19 @@ doc_events = {
 
 scheduler_events = {
 	"cron": {
+		# 15 minutes
 		"0/15 * * * *": [
 			"frappe.oauth.delete_oauth2_data",
 			"frappe.website.doctype.web_page.web_page.check_publish_status",
 			"frappe.twofactor.delete_all_barcodes_for_users",
+			"frappe.email.doctype.email_account.email_account.notify_unreplied",
+			"frappe.utils.global_search.sync_global_search",
+			"frappe.deferred_insert.save_to_db",
 		],
-		# "0/10 * * * *": [
-		# 	"frappe.email.doctype.email_account.email_account.pull",
-		# ],
+		# 10 minutes
+		"0/10 * * * *": [
+			"frappe.email.doctype.email_account.email_account.pull",
+		],
 		# Hourly but offset by 30 minutes
 		"30 * * * *": [
 			"frappe.core.doctype.prepared_report.prepared_report.expire_stalled_report",
@@ -234,10 +239,6 @@ scheduler_events = {
 	},
 	"all": [
 		"frappe.email.queue.flush",
-		"frappe.email.doctype.email_account.email_account.pull",
-		"frappe.email.doctype.email_account.email_account.notify_unreplied",
-		"frappe.utils.global_search.sync_global_search",
-		"frappe.integrations.doctype.google_calendar.google_calendar.sync_all_calendars",
 		"frappe.monitor.flush",
 		"frappe.automation.doctype.reminder.reminder.send_reminders",
 	],
@@ -245,7 +246,6 @@ scheduler_events = {
 		"frappe.model.utils.link_count.update_link_count",
 		"frappe.model.utils.user_settings.sync_user_settings",
 		"frappe.desk.page.backups.backups.delete_downloadable_backups",
-		"frappe.deferred_insert.save_to_db",
 		"frappe.desk.form.document_follow.send_hourly_updates",
 		"frappe.email.doctype.newsletter.newsletter.send_scheduled_email",
 		"frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.process_data_deletion_request",
@@ -562,4 +562,5 @@ persistent_cache_keys = [
 	"changelog-*",  # version update notifications
 	"insert_queue_for_*",  # Deferred Insert
 	"recorder-*",  # Recorder
+	"global_search_queue",
 ]

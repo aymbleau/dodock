@@ -57,11 +57,6 @@ input[type="checkbox"] {
 		pointer-events: none;
 	}
 
-	@media (max-width: 995px) {
-		width: calc(var(--checkbox-size) * 1.25) !important;
-		height: calc(var(--checkbox-size) * 1.25);
-	}
-
 	&:not(:disabled) {
 		&:focus-visible {
 			border-color: currentColor; // @dokos: More contrast for focus states

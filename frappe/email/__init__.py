@@ -77,6 +77,8 @@ def relink(name, reference_doctype=None, reference_name=None):
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def get_communication_doctype(doctype, txt, searchfield, start, page_len, filters):
+	# @dokos
+	import frappe.permissions
 	from frappe.modules import load_doctype_module
 
 	com_doctypes = []
@@ -94,43 +96,13 @@ def get_communication_doctype(doctype, txt, searchfield, start, page_len, filter
 			d[0] for d in frappe.db.get_values("DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0})
 		]
 
+	# @dokos
+	can_read = frappe.permissions.get_doctypes_with_read()
 	filtered_doctypes = tuple(
 		v for v in com_doctypes if re.search(re.escape(txt) + ".*", _(v), re.IGNORECASE)
 	)
-	allowed_doctypes = frappe.permissions.get_doctypes_with_read()
 
-	valid_doctypes = sorted(set(filtered_doctypes).intersection(set(allowed_doctypes)))
+	valid_doctypes = sorted(set(filtered_doctypes).intersection(set(can_read)))
 	valid_doctypes = [[doctype] for doctype in valid_doctypes]
 
 	return valid_doctypes
-
-
-def get_cached_contacts(txt):
-	contacts = frappe.cache.hget("contacts", frappe.session.user) or []
-
-	if not contacts:
-		return
-
-	if not txt:
-		return contacts
-
-	return [
-		d
-		for d in contacts
-		if (
-			d.value
-			and (
-				(d.value and txt.lower() in d.value.lower())
-				or (d.description and txt.lower() in d.description.lower())
-			)
-		)
-	]
-
-
-def update_contact_cache(contacts):
-	cached_contacts = frappe.cache.hget("contacts", frappe.session.user) or []
-
-	uncached_contacts = [d for d in contacts if d not in cached_contacts]
-	cached_contacts.extend(uncached_contacts)
-
-	frappe.cache.hset("contacts", frappe.session.user, cached_contacts)

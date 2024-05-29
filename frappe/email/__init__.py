@@ -106,3 +106,34 @@ def get_communication_doctype(doctype, txt, searchfield, start, page_len, filter
 	valid_doctypes = [[doctype] for doctype in valid_doctypes]
 
 	return valid_doctypes
+
+
+def get_cached_contacts(txt):
+	contacts = frappe.cache.hget("contacts", frappe.session.user) or []
+
+	if not contacts:
+		return
+
+	if not txt:
+		return contacts
+
+	return [
+		d
+		for d in contacts
+		if (
+			d.value
+			and (
+				(d.value and txt.lower() in d.value.lower())
+				or (d.description and txt.lower() in d.description.lower())
+			)
+		)
+	]
+
+
+def update_contact_cache(contacts):
+	cached_contacts = frappe.cache.hget("contacts", frappe.session.user) or []
+
+	uncached_contacts = [d for d in contacts if d not in cached_contacts]
+	cached_contacts.extend(uncached_contacts)
+
+	frappe.cache.hset("contacts", frappe.session.user, cached_contacts)

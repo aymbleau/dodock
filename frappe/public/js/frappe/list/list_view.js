@@ -340,6 +340,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	refresh(refresh_header = false) {
 		return super.refresh().then(() => {
 			this.render_header(refresh_header);
+			this.render_count();
 			this.update_checkbox();
 			this.update_url_with_filters();
 			this.setup_realtime_updates();
@@ -664,7 +665,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	render() {
 		this.render_list();
 		this.set_rows_as_checked();
-		this.render_count();
 		this.highlight_locals();
 	}
 
@@ -732,8 +732,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		const subject_field = this.columns[0].df;
 		let subject_html = `
-			<input class="level-item list-check-all" type="checkbox"
-				title="${__("Select All")}">
+			<span class="level-item select-like">
+				<input class="list-header-checkbox list-check-all" type="checkbox" title="${__("Select All")}">
+			</span>
 			<span class="level-item" data-sort-by="${subject_field.fieldname}"
 				title="${__("Click to sort by {0}", [__(subject_field.label)])}">
 				${__(subject_field.label)}
@@ -777,6 +778,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	get_header_html_skeleton(left = "", right = "") {
+		// @dokos: Don't use .list-row-container as it is used in highlight_locals, and adds a border-bottom.
 		return `
 			<header class="level list-row-head text-muted">
 				<div class="level-left list-header-subject">
@@ -784,8 +786,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</div>
 				<div class="level-left checkbox-actions">
 					<div class="level list-subject">
-						<input class="level-item list-check-all" type="checkbox"
-							title="${__("Select All")}">
+						<span class="level-item select-like">
+							<input class="list-header-checkbox list-check-all" type="checkbox" title="${__("Select All")}">
+						</span>
 						<span class="level-item list-header-meta"></span>
 						<div class="list-selection-buttons"></div>
 					</div>
@@ -1033,9 +1036,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			unseen_communication.length || 0
 		} ${tooltip_text}"`;
 
-
 		let comment_count = null;
-		const show_comment_count = this.list_view_settings && !this.list_view_settings.disable_comment_count;
+		const show_comment_count =
+			this.list_view_settings && !this.list_view_settings.disable_comment_count;
 		const has_comments = doc._comment_count > 0 || unseen_communication.length > 0;
 		if (show_comment_count) {
 			const classes = [

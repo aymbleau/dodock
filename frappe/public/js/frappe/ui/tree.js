@@ -7,6 +7,7 @@ frappe.ui.Tree = class {
 	constructor({
 		parent,
 		label,
+		root_value,
 		icon_set,
 		toolbar,
 		expandable,
@@ -19,6 +20,9 @@ frappe.ui.Tree = class {
 		on_click,
 	}) {
 		$.extend(this, arguments[0]);
+		if (root_value == null) {
+			this.root_value = label;
+		}
 		this.setup_treenode_class();
 		this.nodes = {};
 		this.wrapper = $('<div class="tree">').appendTo(this.parent);
@@ -52,8 +56,9 @@ frappe.ui.Tree = class {
 		});
 	}
 
-	get_all_nodes(value, is_root) {
+	get_all_nodes(value, is_root, label) {
 		var args = Object.assign({}, this.args);
+		args.label = label || value;
 		args.parent = value;
 		args.is_root = is_root;
 
@@ -97,7 +102,7 @@ frappe.ui.Tree = class {
 			expandable: true,
 			is_root: true,
 			data: {
-				value: this.label,
+				value: this.root_value,
 			},
 		});
 		this.expand_node(this.root_node, false);
@@ -168,9 +173,7 @@ frappe.ui.Tree = class {
 	}
 
 	render_children_of_all_nodes(data_list) {
-		data_list.map((d) => {
-			this.render_node_children(this.nodes[d.parent], d.data);
-		});
+		data_list.map((d) => this.render_node_children(this.nodes[d.parent], d.data));
 	}
 
 	render_node_children(node, data_set) {

@@ -675,7 +675,7 @@ class DatabaseQuery:
 
 				if wrap_grave_quotes(table) in self.query_tables:
 					permitted_child_table_fields = get_permitted_fields(
-						doctype=ch_doctype, parenttype=self.doctype
+						doctype=ch_doctype, parenttype=self.doctype, ignore_virtual=True
 					)
 					if column in permitted_child_table_fields or column in optional_fields:
 						continue
@@ -821,13 +821,15 @@ class DatabaseQuery:
 				fallback = f"'{FallBackDateTimeStr}'"
 
 			if f.operator.lower() in (">", ">=") and (
-				f.fieldname in ("creation", "modified", "_submitted") # @dokos
+				f.fieldname in ("creation", "modified", "_submitted")  # @dokos
 				or (df and (df.fieldtype == "Date" or df.fieldtype == "Datetime"))
 			):
 				# Null values can never be greater than any non-null value
 				can_be_null = False
 
-			if f.operator in (">", "<", ">=", "<=") and (f.fieldname in ("creation", "modified", "_submitted")): # @dokos
+			if f.operator in (">", "<", ">=", "<=") and (
+				f.fieldname in ("creation", "modified", "_submitted")
+			):  # @dokos
 				value = cstr(f.value)
 				can_be_null = False
 				fallback = f"'{FallBackDateTimeStr}'"

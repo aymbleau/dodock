@@ -242,7 +242,7 @@ scheduler_events = {
 		"frappe.email.queue.flush",
 		"frappe.monitor.flush",
 		"frappe.automation.doctype.reminder.reminder.send_reminders",
-		"frappe.integrations.doctype.google_calendar.google_calendar.sync_all_calendars", # @dokos
+		"frappe.integrations.doctype.google_calendar.google_calendar.sync_all_calendars",  # @dokos
 	],
 	"hourly": [
 		"frappe.model.utils.link_count.update_link_count",
@@ -450,6 +450,10 @@ before_request = [
 	"frappe.recorder.record",
 	"frappe.monitor.start",
 	"frappe.rate_limiter.apply",
+]
+
+after_request = [
+	"frappe.monitor.stop",
 ]
 
 # Background Job Hooks

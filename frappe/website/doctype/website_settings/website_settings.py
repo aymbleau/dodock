@@ -281,10 +281,10 @@ def get_website_settings(context=None):
 	translated_messages = {}
 	translated_messages.update(get_dict("template"))
 	translated_messages.update(get_dict("include"))
-
 	context.translated_messages = translated_messages
 
 	context.web_include_css = hooks.web_include_css or []
+	context.web_include_icons = hooks.web_include_icons or []
 
 	via_hooks = hooks.website_context or []
 	for key in via_hooks:

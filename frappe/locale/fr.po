@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-05-03 11:42+0009\n"
-"PO-Revision-Date: 2024-05-03 15:52+0200\n"
+"PO-Revision-Date: 2024-06-12 21:04+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
 "Language: fr\n"
@@ -1846,7 +1846,7 @@ msgstr "Clé API"
 #: integrations/doctype/push_notification_settings/push_notification_settings.json
 msgctxt "Push Notification Settings"
 msgid "API Key and Secret to interact with the relay server. These will be auto-generated when the first push notification is sent from any of the apps installed on this site."
-msgstr ""
+msgstr "Clé et secret API pour interagir avec le serveur relais. Ces clés seront auto-générées quand la première notification \"push\" sera envoyée par une application installée sur ce site."
 
 msgid "API Key cannot be  regenerated"
 msgstr "La clé d'API ne peut pas être regénérée"
@@ -2266,10 +2266,9 @@ msgstr "Sessions Actives"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Active Sessions"
-msgstr "Sessions Actives"
+msgstr "Sessions actives"
 
 #. Label of a number card in the Integrations Workspace
 #: integrations/workspace/integrations/integrations.json
@@ -3031,10 +3030,9 @@ msgstr "Après la suppression"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
-#, fuzzy
 msgctxt "Server Script"
 msgid "After Discard"
-msgstr "Après l'insertion"
+msgstr "Après l'abandon"
 
 msgid "After Insert"
 msgstr "Après l'insertion"
@@ -3845,10 +3843,9 @@ msgstr "Modules autorisés"
 
 #. Label of a Table MultiSelect field in DocType 'OAuth Client'
 #: integrations/doctype/oauth_client/oauth_client.json
-#, fuzzy
 msgctxt "OAuth Client"
 msgid "Allowed Roles"
-msgstr "Autoriser les rôles"
+msgstr "Rôles autorisés"
 
 #: public/js/frappe/form/form.js:1256
 msgid "Allowing DocType, DocType. Be careful!"
@@ -4071,17 +4068,15 @@ msgstr "Ancêtres de"
 
 #. Label of a Text Editor field in DocType 'Navbar Settings'
 #: core/doctype/navbar_settings/navbar_settings.json
-#, fuzzy
 msgctxt "Navbar Settings"
 msgid "Announcement Widget"
-msgstr "ID de Document"
+msgstr "Widget d'annonces"
 
 #. Label of a Section Break field in DocType 'Navbar Settings'
 #: core/doctype/navbar_settings/navbar_settings.json
-#, fuzzy
 msgctxt "Navbar Settings"
 msgid "Announcements"
-msgstr "Auto-incrément"
+msgstr "Nouveautés"
 
 msgid "Annual"
 msgstr "Annuel"
@@ -4208,7 +4203,6 @@ msgstr "Nom de l'application"
 
 #. Label of a Data field in DocType 'Changelog Feed'
 #: desk/doctype/changelog_feed/changelog_feed.json
-#, fuzzy
 msgctxt "Changelog Feed"
 msgid "App Name"
 msgstr "Nom de l'application"
@@ -5157,9 +5151,8 @@ msgid "Attempting to launch QZ Tray..."
 msgstr "Démarrage du bac QZ en cours"
 
 #: www/attribution.html:9
-#, fuzzy
 msgid "Attribution"
-msgstr "Distribution par type"
+msgstr "Attribution"
 
 msgid "Audience"
 msgstr "Audience"
@@ -5351,9 +5344,8 @@ msgid "Authorized"
 msgstr "Autorisé"
 
 #: www/attribution.html:20
-#, fuzzy
 msgid "Authors"
-msgstr "Auteur"
+msgstr "Auteurs"
 
 #: www/attribution.html:37
 msgid "Authors / Maintainers"
@@ -5905,17 +5897,15 @@ msgstr "Tâches de fond"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Background Jobs"
 msgstr "Tâches de fond"
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Background Jobs Check"
-msgstr "Tâches de fond"
+msgstr "Suivi des tâches de fond"
 
 #. Label of a Autocomplete field in DocType 'Webhook'
 #: integrations/doctype/webhook/webhook.json
@@ -5931,10 +5921,9 @@ msgstr "Opérations d'arrière-plan"
 
 #. Label of a Table field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Background Workers"
-msgstr "Opérations d'arrière-plan"
+msgstr "Workers d'arrière plan"
 
 #. Label of a Section Break field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
@@ -6053,7 +6042,6 @@ msgstr "Sauvegardes"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Backups"
 msgstr "Sauvegardes"
@@ -6066,10 +6054,9 @@ msgstr "Sauvegardes"
 
 #. Label of a Float field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Backups (MB)"
-msgstr "Sauvegardes"
+msgstr "Sauvegardes (MB)"
 
 #: core/doctype/scheduled_job_type/scheduled_job_type.py:64
 msgid "Bad Cron Expression"
@@ -6249,10 +6236,9 @@ msgstr "Avant la suppression"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
-#, fuzzy
 msgctxt "Server Script"
 msgid "Before Discard"
-msgstr "Avant la création"
+msgstr "Avant l'abandon"
 
 msgid "Before Insert"
 msgstr "Avant la création"
@@ -6265,10 +6251,9 @@ msgstr "Avant la création"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
-#, fuzzy
 msgctxt "Server Script"
 msgid "Before Print"
-msgstr "Avant la création"
+msgstr "Avant l'impression"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: core/doctype/server_script/server_script.json
@@ -6357,10 +6342,9 @@ msgstr "Contact de facturation"
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Binary Logging"
-msgstr "fairlogin"
+msgstr "Logs binaires"
 
 #: desk/page/user_profile/user_profile_controller.js:320
 msgid "Bio"
@@ -6863,14 +6847,12 @@ msgid "Bulk Edit {0}"
 msgstr "Modifier en Masse {0}"
 
 #: desk/reportview.py:534
-#, fuzzy
 msgid "Bulk Operation Failed"
-msgstr "La génération de PDF a échoué"
+msgstr "Echec de l'opération en masse"
 
 #: desk/reportview.py:538
-#, fuzzy
 msgid "Bulk Operation Successful"
-msgstr "Mis à jour avec succès"
+msgstr "Succès de l'opération en masse"
 
 #: public/js/frappe/list/bulk_operations.js:122
 msgid "Bulk PDF Export"
@@ -7190,10 +7172,9 @@ msgstr "URL de l'incitation à l'action"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Cache"
-msgstr "annuler"
+msgstr "Cache"
 
 #: sessions.py:31
 msgid "Cache Cleared"
@@ -8033,9 +8014,8 @@ msgstr "Modifier le type de champ. (Actuellement, le changement de type est perm
 
 #. Name of a DocType
 #: desk/doctype/changelog_feed/changelog_feed.json
-#, fuzzy
 msgid "Changelog Feed"
-msgstr "Changer d'utilisateur"
+msgstr "Fil d'actualité des nouveautés"
 
 #: email/doctype/email_domain/email_domain.js:5
 msgid "Changing any setting will reflect on all the email accounts associated with this domain."
@@ -8881,10 +8861,9 @@ msgstr "Vérification du code"
 
 #. Label of a Select field in DocType 'User'
 #: core/doctype/user/user.json
-#, fuzzy
 msgctxt "User"
 msgid "Code Editor Type"
-msgstr "Type de connecteur"
+msgstr "Type d'éditeur de code"
 
 msgid "Code challenge method"
 msgstr "Méthode de vérification du code"
@@ -10262,9 +10241,8 @@ msgid "Corporate website, blog, shopping cart and portals."
 msgstr "Site web d'entreprise, blog, panier et portails"
 
 #: printing/page/print/print.js:612
-#, fuzzy
 msgid "Correct version :"
-msgstr "Comparer les versions"
+msgstr "Version correcte:"
 
 msgid "Cost Center"
 msgstr "Centre de coûts"
@@ -10338,10 +10316,9 @@ msgstr "Décompte"
 
 #. Label of a Int field in DocType 'System Health Report Workers'
 #: desk/doctype/system_health_report_workers/system_health_report_workers.json
-#, fuzzy
 msgctxt "System Health Report Workers"
 msgid "Count"
-msgstr "décompte"
+msgstr "Décompte"
 
 #: public/js/frappe/widgets/widget_dialog.js:552
 msgid "Count Customizations"
@@ -11980,10 +11957,9 @@ msgstr "Données manquantes dans la table"
 #. Label of a Data field in DocType 'System Health Report'
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Database"
-msgstr "Nom de la Base de Données"
+msgstr "Base de données"
 
 msgid "Database Engine"
 msgstr "Moteur de base de Données"
@@ -12018,17 +11994,16 @@ msgstr "Limite de taille de la ligne de base de données"
 
 #: public/js/frappe/doctype/index.js:45
 msgid "Database Table Row Size Utilization: {0}%, this limits number of fields you can add."
-msgstr ""
+msgstr "Utilisation de la table dans la base de données: {0}%. Ceci limite le nombre de champs que vous pouvez ajouter."
 
 msgid "Database Table Row Size Utilization: {0}&#37;, this limits number of fields you can add."
 msgstr "Utilisation de la taille de ligne dans la base de données: {0}&#37;; Cela limite le nombre de champs que vous pouvez ajouter."
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Database Version"
-msgstr "Taille de la Base de Données"
+msgstr "Version de la base de données"
 
 #: core/report/user_connections/user_connections.py:60
 #: desk/report/todo/todo.py:39 email/doctype/newsletter/newsletter.js:109
@@ -12267,9 +12242,8 @@ msgid "Decimal Separator must be '.' when Quoting is set to Non-numeric"
 msgstr "Le séparateur de décimale doit être '.' lorsque des guillemets sont ajoutés uniquement pour les caractères non numériques"
 
 #: public/js/frappe/views/reports/report_utils.js:301
-#, fuzzy
 msgid "Decimal Separator must be a single character"
-msgstr "Le séparateur doit être un caractère unique"
+msgstr "Le séparateur de décimales doit être un caractère unique"
 
 #: templates/form_grid/fields.html:30
 msgid "Default"
@@ -12815,9 +12789,8 @@ msgid "Deleted Name"
 msgstr "Nom du document supprimé"
 
 #: desk/reportview.py:538
-#, fuzzy
 msgid "Deleted all documents successfully"
-msgstr "Documents restaurés avec succès"
+msgstr "Tous les documents ont été supprimés avec succès"
 
 #: desk/reportview.py:515
 msgid "Deleting {0}"
@@ -12895,9 +12868,8 @@ msgid "Dependencies"
 msgstr "Dépendances"
 
 #: public/js/frappe/ui/toolbar/about.js:6
-#, fuzzy
 msgid "Dependencies & Licenses"
-msgstr "Dépendances"
+msgstr "Dépendances & Licences"
 
 msgid "Depends On"
 msgstr "Afficher si les conditions suivantes sont vraies"
@@ -13506,18 +13478,16 @@ msgid "Discard"
 msgstr "Annuler les changements"
 
 #: public/js/frappe/form/form.js:842
-#, fuzzy
 msgid "Discard {0}"
-msgstr "Annuler les changements"
+msgstr "Abandonner {0}"
 
 #: public/js/frappe/web_form/web_form.js:180
 msgid "Discard?"
 msgstr "Annuler ?"
 
 #: desk/form/save.py:68
-#, fuzzy
 msgid "Discarded"
-msgstr "Annuler les changements"
+msgstr "Abandonné"
 
 msgid "Discord"
 msgstr "Discord"
@@ -15997,7 +15967,6 @@ msgstr "L'envoi de l'email a échoué"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Emails"
 msgstr "Emails"
@@ -16980,10 +16949,9 @@ msgstr "Transactions en erreur"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Errors"
-msgstr "Erreur"
+msgstr "Erreurs"
 
 msgid "Errors in Background Events"
 msgstr "Erreurs dans les Événements en Tâche de Fond"
@@ -17569,14 +17537,12 @@ msgid "Export Type"
 msgstr "Type d'export"
 
 #: public/js/frappe/views/reports/report_view.js:1593
-#, fuzzy
 msgid "Export all matching rows?"
-msgstr "Exporter toutes les lignes {0}?"
+msgstr "Exporter toutes les lignes correspondantes ?"
 
 #: public/js/frappe/views/reports/report_view.js:1603
-#, fuzzy
 msgid "Export all {0} rows?"
-msgstr "Exporter toutes les lignes {0}?"
+msgstr "Exporter les {0} lignes ?"
 
 #: public/js/frappe/views/file/file_view.js:163
 msgid "Export as zip"
@@ -17714,7 +17680,6 @@ msgstr "Facebook"
 #. Option for the 'SocketIO Ping Check' (Select) field in DocType 'System
 #. Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Fail"
 msgstr "Échec"
@@ -17749,10 +17714,9 @@ msgstr "Échec"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Failed Emails"
-msgstr "Email Non Géré"
+msgstr "Emails en erreur"
 
 msgid "Failed Job Count"
 msgstr "Le décompte des tâches à échoué"
@@ -17765,10 +17729,9 @@ msgstr "Le décompte des tâches à échoué"
 
 #. Label of a Int field in DocType 'System Health Report Workers'
 #: desk/doctype/system_health_report_workers/system_health_report_workers.json
-#, fuzzy
 msgctxt "System Health Report Workers"
 msgid "Failed Jobs"
-msgstr "Afficher les tâches de fond en erreur"
+msgstr "Tâches de fond en erreur"
 
 #. Label of a number card in the Administration Workspace
 #: core/workspace/administration/administration.json
@@ -17777,7 +17740,6 @@ msgstr "Connexions en échecs des 30 derniers jours"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Failed Logins (Last 30 days)"
 msgstr "Connexions en échecs des 30 derniers jours"
@@ -17821,9 +17783,8 @@ msgid "Failed to decode token, please provide a valid base64-encoded token."
 msgstr "Erreur lors du décodage du jeton, veuillez fournir un jeton valide encodé en base64"
 
 #: desk/reportview.py:532
-#, fuzzy
 msgid "Failed to delete {0} documents: {1}"
-msgstr "L'éxecution de la méthode {0} a déclenché l'erreur suivante: {1}"
+msgstr "Echec de la suppression de {0} documents: {1}"
 
 #: core/doctype/rq_job/rq_job_list.js:33
 msgid "Failed to enable scheduler: {0}"
@@ -17897,10 +17858,9 @@ msgstr "Échec lors de la modification de l'abonnement"
 
 #. Label of a Table field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Failing Scheduled Jobs (last 7 days)"
-msgstr "Journal des tâches de fond programmées"
+msgstr "Tâches de fond programmées en échec (7 derniers jours)"
 
 #: core/doctype/data_import/data_import.js:459
 msgid "Failure"
@@ -17908,10 +17868,9 @@ msgstr "Echec"
 
 #. Label of a Percent field in DocType 'System Health Report Failing Jobs'
 #: desk/doctype/system_health_report_failing_jobs/system_health_report_failing_jobs.json
-#, fuzzy
 msgctxt "System Health Report Failing Jobs"
 msgid "Failure Rate"
-msgstr "Echec"
+msgstr "Taux d'échec"
 
 msgid "FavIcon"
 msgstr "FavIcon"
@@ -18555,10 +18514,9 @@ msgstr "Taille du Fichier"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "File Storage"
-msgstr "Jalon"
+msgstr "Stockage de fichiers"
 
 #: public/js/frappe/data_import/data_exporter.js:19
 msgid "File Type"
@@ -21168,10 +21126,9 @@ msgstr "Semestriel"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Handled Emails"
-msgstr "Email Non Géré"
+msgstr "Email non géré"
 
 msgid "Has Attachment"
 msgstr "A une pièce jointe"
@@ -23334,10 +23291,9 @@ msgstr "Inclure des symboles, des chiffres et des lettres majuscules dans le mot
 
 #. Label of a Tab Break field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#, fuzzy
 msgctxt "Email Account"
 msgid "Incoming (POP/IMAP)"
-msgstr "Paramètres de réception (POP/IMAP)"
+msgstr "Messages Entrants (POP/IMAP)"
 
 msgid "Incoming (POP/IMAP) Settings"
 msgstr "Paramètres de réception (POP/IMAP)"
@@ -23363,10 +23319,9 @@ msgstr "Comptes emails entrants"
 
 #. Label of a Column Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Incoming Emails (Last 7 days)"
-msgstr "Comptes emails entrants"
+msgstr "Emails entrants (7 derniers jours)"
 
 msgid "Incoming Server"
 msgstr "Serveur de mails entrants"
@@ -24052,9 +24007,8 @@ msgid "Invalid Output Format"
 msgstr "Format de Sortie Invalide"
 
 #: model/base_document.py:104
-#, fuzzy
 msgid "Invalid Override"
-msgstr "Opération invalide"
+msgstr "Extension invalide"
 
 #: integrations/doctype/connected_app/connected_app.py:166
 msgid "Invalid Parameters."
@@ -24246,9 +24200,8 @@ msgid "Invalid value for {0}, expected {1}, got {2}"
 msgstr "Valeur invalide pour {0}. La valeur attendue était {1} et on a reçu {2}"
 
 #: model/naming.py:176
-#, fuzzy
 msgid "Invalid value specified for UUID: {}"
-msgstr "Aucun nom spécifié pour {0}"
+msgstr "La valeur indiquée pour l'UUID suivant est invalide: {}"
 
 #: public/js/frappe/web_form/web_form.js:233
 msgctxt "Web Form"
@@ -24256,9 +24209,8 @@ msgid "Invalid values for fields"
 msgstr "Valeurs invalides pour les champs"
 
 #: printing/page/print/print.js:606
-#, fuzzy
 msgid "Invalid wkhtmltopdf version"
-msgstr "Opération invalide"
+msgstr "Version de wkhtmltopdf invalide"
 
 #: core/doctype/doctype/doctype.py:1556
 msgid "Invalid {0} condition"
@@ -25700,10 +25652,9 @@ msgstr "Dernière"
 
 #. Label of a Code field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Last 10 active users"
-msgstr "Dernière Activité"
+msgstr "10 derniers utilisateurs actifs"
 
 #: public/js/frappe/ui/filters/filter.js:593
 msgid "Last 6 months"
@@ -26435,10 +26386,9 @@ msgstr "Lien"
 
 #. Label of a Long Text field in DocType 'Changelog Feed'
 #: desk/doctype/changelog_feed/changelog_feed.json
-#, fuzzy
 msgctxt "Changelog Feed"
 msgid "Link"
-msgstr "lien"
+msgstr "Lien"
 
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
 #: custom/doctype/custom_field/custom_field.json
@@ -27797,10 +27747,9 @@ msgstr "Marge supérieure"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "MariaDB Variables"
-msgstr "Ajouter une variable"
+msgstr "Variables MariaDB"
 
 msgid "Mark all as Read"
 msgstr "Tout marquer comme lu"
@@ -28134,10 +28083,9 @@ msgstr "Membres"
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Memory Usage"
-msgstr "Message d'erreur"
+msgstr "Utilisation de la mémoire"
 
 msgid "Mention"
 msgstr "Mention"
@@ -29860,10 +29808,9 @@ msgstr "Nouveau raccourci"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "New Users (Last 30 days)"
-msgstr "30 jours glissants"
+msgstr "Nouveaux utilisateurs (30 derniers jours)"
 
 #: core/doctype/version/version_view.html:14
 #: core/doctype/version/version_view.html:76
@@ -31090,9 +31037,8 @@ msgid "Notes:"
 msgstr "Remarques :"
 
 #: public/js/frappe/ui/notifications/notifications.js:511
-#, fuzzy
 msgid "Nothing New"
-msgstr "Rien trouvé"
+msgstr "Aucune nouveauté"
 
 #: public/js/frappe/form/controls/block_editor/messages.js:20
 msgid "Nothing found"
@@ -31444,17 +31390,15 @@ msgstr "Nombre de jours après lesquels lesquels le lien de vue web partagé par
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Number of keys"
-msgstr "Nombre de requêtes"
+msgstr "Nombre de clés"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Number of onsite backups"
-msgstr "Nombre de Sauvegardes"
+msgstr "Nombre de sauvegardes locales"
 
 msgid "Number {0} cannot be set as primary for Phone as well as Mobile No."
 msgstr "Le numéro de téléphone {0} ne peut pas être défini comme téléphone et mobile principal"
@@ -31503,9 +31447,8 @@ msgstr "ID du client OAuth"
 
 #. Name of a DocType
 #: integrations/doctype/oauth_client_role/oauth_client_role.json
-#, fuzzy
 msgid "OAuth Client Role"
-msgstr "Client OAuth"
+msgstr "Role de client OAuth"
 
 #. Label of a number card in the Integrations Workspace
 #: integrations/workspace/integrations/integrations.json
@@ -31588,10 +31531,9 @@ msgstr "Le paramétrage OTP n'est pas terminé. Veuillez contacter l'Administrat
 
 #. Label of a Int field in DocType 'System Health Report Errors'
 #: desk/doctype/system_health_report_errors/system_health_report_errors.json
-#, fuzzy
 msgctxt "System Health Report Errors"
 msgid "Occurrences"
-msgstr "Récurrence"
+msgstr "Occurences"
 
 msgid "Oct"
 msgstr "Oct"
@@ -31903,9 +31845,8 @@ msgid "Only change this if you want to use other S3 compatible object storage ba
 msgstr "Ne changez cette URL que si vous souhaitez utiliser un autre service de stockage compatible S3"
 
 #: model/document.py:1123
-#, fuzzy
 msgid "Only draft documents can be discarded"
-msgstr "Les documents scellés ne peuvent pas être supprimés"
+msgstr "Seuls les documents en brouillon peuvent être abandonnés"
 
 msgid "Only for"
 msgstr "Seulement pour"
@@ -32431,10 +32372,9 @@ msgstr "Autre territoire"
 
 #. Label of a Tab Break field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#, fuzzy
 msgctxt "Email Account"
 msgid "Outgoing (SMTP)"
-msgstr "Paramètres des messages sortants (SMTP)"
+msgstr "Messages sortants (SMTP)"
 
 msgid "Outgoing (SMTP) Settings"
 msgstr "Paramètres des messages sortants (SMTP)"
@@ -32452,10 +32392,9 @@ msgstr "Comptes emails sortants"
 
 #. Label of a Column Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Outgoing Emails (Last 7 days)"
-msgstr "Comptes emails sortants"
+msgstr "Emailss sortants (7 derniers jours)"
 
 msgid "Outgoing Server"
 msgstr "Server de mails sortants"
@@ -33080,10 +33019,9 @@ msgstr "Participants et références"
 #. Option for the 'SocketIO Ping Check' (Select) field in DocType 'System
 #. Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Pass"
-msgstr "Passif"
+msgstr "Réussi"
 
 #: core/doctype/user/user.js:161 core/doctype/user/user.js:208
 #: core/doctype/user/user.js:225 desk/page/setup_wizard/setup_wizard.js:486
@@ -33410,17 +33348,15 @@ msgstr "Validation en cours"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Pending Emails"
-msgstr "Envoi d'e-mails"
+msgstr "Emails en attente"
 
 #. Label of a Int field in DocType 'System Health Report Queue'
 #: desk/doctype/system_health_report_queue/system_health_report_queue.json
-#, fuzzy
 msgctxt "System Health Report Queue"
 msgid "Pending Jobs"
-msgstr "En cours"
+msgstr "Tâches de fond en attente"
 
 msgid "Pending Verification"
 msgstr "Vérification en cours"
@@ -33507,9 +33443,8 @@ msgid "Permanently Cancel {0}?"
 msgstr "Validez-vous l'annulation du document {0} ?"
 
 #: public/js/frappe/form/form.js:1073
-#, fuzzy
 msgid "Permanently Discard {0}?"
-msgstr "Validez-vous l'annulation du document {0} ?"
+msgstr "Validez-vous l'abandon du document {0} ?"
 
 #: public/js/frappe/form/form.js:855
 msgid "Permanently Submit {0}?"
@@ -34002,9 +33937,8 @@ msgid "Please contact your system administrator to enable this feature."
 msgstr "Veuillez contacter votre administrateur système pour activer cette fonctionnalité."
 
 #: printing/page/print/print.js:610
-#, fuzzy
 msgid "Please contact your system manager to install correct version."
-msgstr "Veuillez contacter votre responsable système pour plus d'informations"
+msgstr "Veuillez contacter votre responsable système pour plus d'informations."
 
 msgid "Please correct the"
 msgstr "Veuillez corriger le"
@@ -34471,10 +34405,9 @@ msgstr "Politique"
 #. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
 #. Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Polling"
-msgstr "Facturation"
+msgstr "Polling"
 
 msgid "Popover Element"
 msgstr "Element popover"
@@ -34604,7 +34537,6 @@ msgstr "Code Postal"
 
 #. Label of a Datetime field in DocType 'Changelog Feed'
 #: desk/doctype/changelog_feed/changelog_feed.json
-#, fuzzy
 msgctxt "Changelog Feed"
 msgid "Posting Timestamp"
 msgstr "Horodatage"
@@ -35363,10 +35295,9 @@ msgstr "Privé"
 
 #. Label of a Float field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Private Files (MB)"
-msgstr "Taille maximum des fichiers (MB)"
+msgstr "Fichiers privés (MB)"
 
 msgid "Private Key"
 msgstr "Clé privée"
@@ -35570,10 +35501,9 @@ msgstr "Fichiers publics"
 
 #. Label of a Float field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Public Files (MB)"
-msgstr "Fichiers publics"
+msgstr "Fichiers publics (MB)"
 
 msgid "Public Key"
 msgstr "Clé publique"
@@ -35938,7 +35868,6 @@ msgstr "File d'attente"
 
 #. Label of a Data field in DocType 'System Health Report Queue'
 #: desk/doctype/system_health_report_queue/system_health_report_queue.json
-#, fuzzy
 msgctxt "System Health Report Queue"
 msgid "Queue"
 msgstr "File d'attente"
@@ -35948,10 +35877,9 @@ msgstr "File d'attente / Worker"
 
 #. Label of a Table field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Queue Status"
-msgstr "Mis en file d'attente le"
+msgstr "Statut de la file d'attente"
 
 msgid "Queue Type"
 msgstr "Type de file d'attente"
@@ -36060,10 +35988,9 @@ msgstr "{0} emails mis en file d'attente"
 
 #. Label of a Data field in DocType 'System Health Report Workers'
 #: desk/doctype/system_health_report_workers/system_health_report_workers.json
-#, fuzzy
 msgctxt "System Health Report Workers"
 msgid "Queues"
-msgstr "File d'attente"
+msgstr "Files d'attente"
 
 #: email/doctype/newsletter/newsletter.js:90
 msgid "Queuing emails..."
@@ -36469,10 +36396,9 @@ msgstr "Lisez-moi"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Realtime (SocketIO)"
-msgstr "Supprimer la section"
+msgstr "Temps réel (SocketIO)"
 
 #: public/js/frappe/form/sidebar/review.js:84
 #: social/doctype/energy_point_log/energy_point_log.js:20
@@ -37782,10 +37708,9 @@ msgstr "Rapport"
 
 #. Label of a Tab Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Report"
-msgstr "rapport"
+msgstr "Rapport"
 
 #. Option for the 'Link Type' (Select) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
@@ -38792,7 +38717,6 @@ msgstr "Rôle"
 
 #. Label of a Link field in DocType 'OAuth Client Role'
 #: integrations/doctype/oauth_client_role/oauth_client_role.json
-#, fuzzy
 msgctxt "OAuth Client Role"
 msgid "Role"
 msgstr "Rôle"
@@ -39922,7 +39846,6 @@ msgstr "Type de tâche de fond programmée"
 
 #. Label of a Link field in DocType 'System Health Report Failing Jobs'
 #: desk/doctype/system_health_report_failing_jobs/system_health_report_failing_jobs.json
-#, fuzzy
 msgctxt "System Health Report Failing Jobs"
 msgid "Scheduled Job Type"
 msgstr "Type de tâche de fond programmée"
@@ -39961,10 +39884,9 @@ msgstr "Envoi prévu à {0} destinataires"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Scheduler"
-msgstr "Planifier"
+msgstr "Planificateur"
 
 msgid "Scheduler Event"
 msgstr "Evénément programmé"
@@ -39984,10 +39906,9 @@ msgstr "Dernier événement du planificateur"
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Scheduler Status"
-msgstr "Planifiez l'envoi le"
+msgstr "Statut du planificateur"
 
 #: utils/scheduler.py:196
 msgid "Scheduler can not be re-enabled when maintenance mode is active."
@@ -43255,10 +43176,9 @@ msgstr "Taille"
 
 #. Label of a Float field in DocType 'System Health Report Tables'
 #: desk/doctype/system_health_report_tables/system_health_report_tables.json
-#, fuzzy
 msgctxt "System Health Report Tables"
 msgid "Size (MB)"
-msgstr "Taille maximum des fichiers (MB)"
+msgstr "Taille (MB)"
 
 #: public/js/frappe/widgets/onboarding_widget.js:82
 #: public/js/onboarding_tours/onboarding_tours.js:18
@@ -43555,10 +43475,9 @@ msgstr ""
 
 #. Label of a Select field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "SocketIO Transport Mode"
-msgstr "Utilisez socketio pour télécharger le fichier"
+msgstr "Mode de transport SocketIO"
 
 msgid "Socketio is not connected. Cannot upload"
 msgstr "Socketio n'est pas connecté. Impossible de télécharger"
@@ -44373,14 +44292,12 @@ msgstr "Arrêté"
 
 #. Label of a Float field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Storage Usage (MB)"
-msgstr "Utilisation de la base de données par table"
+msgstr "Taille du stockage (MB)"
 
 #. Label of a Table field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Storage Usage By Table"
 msgstr "Utilisation de la base de données par table"
@@ -45246,9 +45163,8 @@ msgstr "Les champs générés par le système ne peuvent pas être renommés"
 
 #. Name of a DocType
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgid "System Health Report"
-msgstr "Sélectionner le rapport"
+msgstr "Analyse de la santé du système"
 
 #. Name of a DocType
 #: desk/doctype/system_health_report_errors/system_health_report_errors.json
@@ -45581,7 +45497,6 @@ msgstr "Table"
 
 #. Label of a Data field in DocType 'System Health Report Tables'
 #: desk/doctype/system_health_report_tables/system_health_report_tables.json
-#, fuzzy
 msgctxt "System Health Report Tables"
 msgid "Table"
 msgstr "Table"
@@ -45649,9 +45564,8 @@ msgid "Table MultiSelect"
 msgstr "Table de sélection multiple"
 
 #: custom/doctype/customize_form/customize_form.js:242
-#, fuzzy
 msgid "Table Trimmed"
-msgstr "Champ de Table"
+msgstr "Table réduite"
 
 #: public/js/frappe/form/grid.js:1160
 msgid "Table updated"
@@ -45850,10 +45764,9 @@ msgstr "Adresse email de Test"
 
 #. Label of a Data field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Test Job ID"
-msgstr "ID de la tâche en cours"
+msgstr "ID de la tâche de test"
 
 msgid "Test Runner"
 msgstr "Exécuteur de Test"
@@ -46650,9 +46563,8 @@ msgid "This dashboard is empty"
 msgstr "Ce tableau de bord est vide"
 
 #: custom/doctype/customize_form/customize_form.js:225
-#, fuzzy
 msgid "This doctype has no orphan fields to trim"
-msgstr "Ce type de document ne contient pas de champs de localisation"
+msgstr "Ce type de document ne contient pas de champs orphelin à supprimer"
 
 #: core/doctype/doctype/doctype.py:1050
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
@@ -47374,7 +47286,6 @@ msgstr "Titre"
 
 #. Label of a Data field in DocType 'Changelog Feed'
 #: desk/doctype/changelog_feed/changelog_feed.json
-#, fuzzy
 msgctxt "Changelog Feed"
 msgid "Title"
 msgstr "Titre"
@@ -47471,7 +47382,6 @@ msgstr "Titre"
 
 #. Label of a Data field in DocType 'System Health Report Errors'
 #: desk/doctype/system_health_report_errors/system_health_report_errors.json
-#, fuzzy
 msgctxt "System Health Report Errors"
 msgid "Title"
 msgstr "Titre"
@@ -47991,10 +47901,9 @@ msgstr "En haut au centre"
 
 #. Label of a Table field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Top Errors"
-msgstr "Opérateurs"
+msgstr "Top Erreurs"
 
 msgid "Top Left"
 msgstr "En haut à gauche"
@@ -48048,10 +47957,9 @@ msgstr "Total"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Total Background Workers"
-msgstr "Opérations d'arrière-plan"
+msgstr "Nombre total de workers d'arrière plan"
 
 msgid "Total Doctypes"
 msgstr "Nombre total de types de documents"
@@ -48073,10 +47981,9 @@ msgstr "Total des images"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Total Outgoing Emails"
-msgstr "Comptes emails sortants"
+msgstr "Totals des emails sortants"
 
 #: website/report/website_analytics/website_analytics.py:192
 msgid "Total Page Views"
@@ -48114,10 +48021,9 @@ msgstr "Total d'Abonnés"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Total Users"
-msgstr "Pour l'utilisateur"
+msgstr "Nombre total d'utilisateurs"
 
 #: website/report/website_analytics/website_analytics.py:168
 msgid "Total Views"
@@ -48467,9 +48373,8 @@ msgid "Trigger this repetition"
 msgstr "Lancer cette répétition automatique"
 
 #: custom/doctype/customize_form/customize_form.js:144
-#, fuzzy
 msgid "Trim Table"
-msgstr "Est Table"
+msgstr "Réduire la taille de la table"
 
 #: public/js/frappe/widgets/onboarding_widget.js:323
 msgid "Try Again"
@@ -48884,10 +48789,9 @@ msgstr "URL"
 
 #. Option for the 'Naming Rule' (Select) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
-#, fuzzy
 msgctxt "DocType"
 msgid "UUID"
-msgstr "UID"
+msgstr "UUID"
 
 msgid "Unable to add contact"
 msgstr "Impossible d'ajouter un contact"
@@ -48990,10 +48894,9 @@ msgstr "Email Non Géré"
 
 #. Label of a Int field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Unhandled Emails"
-msgstr "Email Non Géré"
+msgstr "Emails non gérés"
 
 #: public/js/frappe/views/workspace/workspace.js:611
 msgid "Unhide Workspace"
@@ -50269,9 +50172,8 @@ msgid "User {0} is disabled"
 msgstr "Utilisateur {0} est désactivé"
 
 #: sessions.py:220
-#, fuzzy
 msgid "User {0} is disabled. Please contact your System Manager."
-msgstr "Il est risqué de supprimer ce fichier : {0}. Veuillez contactez votre Administrateur Système."
+msgstr "L'utilisateur {0} est désactivé. Veuillez contacter votre responsable système."
 
 #: desk/form/assign_to.py:102
 msgid "User {0} is not permitted to access this document."
@@ -50323,7 +50225,6 @@ msgstr "Utilisateurs"
 
 #. Label of a Section Break field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Users"
 msgstr "Utilisateurs"
@@ -50412,10 +50313,9 @@ msgstr "Valider le champ"
 
 #. Label of a Check field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#, fuzzy
 msgctxt "Email Account"
 msgid "Validate SSL Certificate"
-msgstr "Lien vers un certificat de serveur"
+msgstr "Valider le certificat SSL"
 
 #: public/js/frappe/web_form/web_form.js:372
 msgid "Validation Error"
@@ -51478,10 +51378,9 @@ msgstr "Site web:"
 #. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
 #. Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
-#, fuzzy
 msgctxt "System Health Report"
 msgid "Websocket"
-msgstr "Bucket"
+msgstr "Websocket"
 
 msgid "Wed"
 msgstr "Mer"
@@ -51681,7 +51580,6 @@ msgstr "Nouveautés"
 
 #. Label of a Check field in DocType 'Notification Settings'
 #: desk/doctype/notification_settings/notification_settings.json
-#, fuzzy
 msgctxt "Notification Settings"
 msgid "What's New"
 msgstr "Nouveautés"
@@ -52078,9 +51976,8 @@ msgid "Workflow state represents the current state of a document."
 msgstr "L'état du flux de travail représente l'état actuel d'un document."
 
 #: public/js/workflow_builder/store.js:83
-#, fuzzy
 msgid "Workflow updated successfully"
-msgstr "Rapport mis à jour avec succès"
+msgstr "Flux de travail mis à jour avec succès"
 
 msgid "Workflow will start after saving."
 msgstr "Le Flux de Travail démarre après l'enregistrement."
@@ -52875,9 +52772,8 @@ msgid "You need to be Workspace Manager to edit this document"
 msgstr "Vous devez être gestionnaire de l'espace de travail pour modifier ce document."
 
 #: www/attribution.py:17
-#, fuzzy
 msgid "You need to be a system user to access this page."
-msgstr "Vous devez être connecté pour pouvoir accéder à cette page"
+msgstr "Vous devez être connecté pour pouvoir accéder à cette page."
 
 #: website/doctype/web_form/web_form.py:52
 msgid "You need to be in developer mode to edit a Standard Web Form"
@@ -53901,10 +53797,9 @@ msgstr "éjecter"
 
 #. Option for the 'Code Editor Type' (Select) field in DocType 'User'
 #: core/doctype/user/user.json
-#, fuzzy
 msgctxt "User"
 msgid "emacs"
-msgstr "Emails"
+msgstr "emacs"
 
 msgid "email"
 msgstr "Email"
@@ -55692,10 +55587,9 @@ msgstr "regarder ce document"
 
 #. Option for the 'Code Editor Type' (Select) field in DocType 'User'
 #: core/doctype/user/user.json
-#, fuzzy
 msgctxt "User"
 msgid "vim"
-msgstr "Vimeo"
+msgstr "vim"
 
 msgid "volume-down"
 msgstr "diminuer-volume"
@@ -55726,10 +55620,9 @@ msgstr "augmenter-volume"
 
 #. Option for the 'Code Editor Type' (Select) field in DocType 'User'
 #: core/doctype/user/user.json
-#, fuzzy
 msgctxt "User"
 msgid "vscode"
-msgstr "Code"
+msgstr "vscode"
 
 #: templates/includes/oauth_confirmation.html:5
 msgid "wants to access the following details from your account"

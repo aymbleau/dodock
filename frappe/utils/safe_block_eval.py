@@ -133,7 +133,8 @@ def validate(code: str | None, fieldname: str = ""):
 		# Moreover, any subsequent error would come from the function-wrapping mechanism;
 		# which is unlikely (and would be a bug in this code)
 	except SyntaxError as se:
-		msg = frappe._(fieldname or "") + ":" if fieldname else ""
+		fieldname_str = fieldname or ""
+		msg = frappe._(fieldname_str) + ":" if fieldname else ""
 		msg = frappe._("{} Invalid python code on line {}").format(msg, se.lineno)
 		msg = msg.strip() + "<br>\n" + format_syntax_error(se)
 		frappe.throw(msg, title=frappe._("Syntax Error"))

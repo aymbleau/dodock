@@ -333,10 +333,11 @@ class NotificationsView extends BaseNotificationsView {
 	}
 
 	get_notifications_list(limit) {
-		return frappe.call(
-			"frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
-			{ limit: limit }
-		);
+		return frappe.call({
+			method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
+			args: { limit: limit },
+			type: "GET",
+		});
 	}
 
 	get_item_link(notification_doc) {
@@ -394,30 +395,18 @@ class EventsView extends BaseNotificationsView {
 	make() {
 		this.calendar = this.settings.default_calendar || "Event";
 		let today = frappe.datetime.get_today();
-		frappe.model.with_doctype(this.calendar, () => {
-			const meta = frappe.get_meta(this.calendar);
-			const calendar_options = eval(meta.__calendar_js);
-			const events_method =
-				calendar_options.get_events_method || "frappe.desk.calendar.get_events";
-			const fields_map = calendar_options.field_map;
-			const end_date =
-				events_method == "frappe.desk.calendar.get_events"
-					? frappe.datetime.add_days(today, 1)
-					: today;
-
-			frappe
-				.xcall(events_method, {
-					doctype: this.calendar,
+		frappe
+			.xcall(
+				"frappe.desk.doctype.event.event.get_events",
+				{
 					start: today,
-					end: end_date,
-					field_map: fields_map,
-					user: frappe.session.user,
-					filters: [],
-				})
-				.then((event_list) => {
-					this.render_events_html(event_list, fields_map);
-				});
-		});
+					end: today,
+				},
+				"GET"
+			)
+			.then((event_list) => {
+				this.render_events_html(event_list);
+			});
 	}
 
 	render_events_html(event_list, field_map) {

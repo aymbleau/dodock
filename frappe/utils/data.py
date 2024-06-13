@@ -2481,8 +2481,9 @@ def validate_python_code(string: str, fieldname: str | None = None, is_expressio
 		line_no = se.lineno - 1 or 0
 		offset = se.offset - 1 or 0
 		error_line = string if is_expression else string.split("\n")[line_no]
+		fieldname_str = fieldname or ""
 		msg = frappe._("{} Invalid python code on line {}").format(
-			frappe._(fieldname or "") + "<br>", line_no + 1
+			frappe._(fieldname_str) + "<br>", line_no + 1
 		)
 		msg += f"<br><pre>{error_line}</pre>"
 		msg += f"<pre>{' ' * offset}^</pre>"
@@ -2491,7 +2492,7 @@ def validate_python_code(string: str, fieldname: str | None = None, is_expressio
 	except Exception as e:
 		frappe.msgprint(
 			frappe._("{} Possibly invalid python code. <br>{}").format(
-				frappe._(fieldname or "") + "<br>", str(e)
+				frappe._(fieldname_str) + "<br>", str(e)
 			),
 			indicator="orange",
 		)

@@ -14,6 +14,7 @@ from frappe.cache_manager import (
 )
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
 from frappe.desk.notifications import get_notification_for_doctype
+from frappe.utils.caching import request_cache
 
 
 def handle_not_exist(fn):
@@ -28,6 +29,22 @@ def handle_not_exist(fn):
 	return wrapper
 
 
+@request_cache
+def get_workspace_extensions():
+	out: dict[str, list[str]] = {}
+
+	if frappe.conf.developer_mode:
+		return out
+
+	items = frappe.get_all(
+		"Workspace", fields=["extends_page", "name"], filters={"extends_page": ("is", "set")}, as_list=True
+	)
+	for k, v in items:
+		out[k] = out[k] or []
+		out[k].append(v)
+	return out
+
+
 class Workspace:
 	def __init__(self, page, minimal=False):
 		self.page_name = page.get("name")
@@ -40,11 +57,7 @@ class Workspace:
 		self.allowed_modules = self.get_cached("user_allowed_modules", self.get_allowed_modules)
 
 		self.doc = frappe.get_cached_doc("Workspace", self.page_name)
-		self.doc.extensions = (
-			[]
-			if frappe.conf.developer_mode
-			else frappe.get_all("Workspace", dict(extends_page=self.page_name), pluck="name")
-		)
+		self.doc.extensions = get_workspace_extensions().get(self.page_name) or []
 
 		if (
 			self.doc
@@ -69,6 +82,7 @@ class Workspace:
 			self.onboardings = []
 
 			self.table_counts = get_table_with_counts()
+
 		self.restricted_doctypes = (
 			frappe.cache.get_value("domain_restricted_doctypes") or build_domain_restricted_doctype_cache()
 		)
@@ -460,7 +474,7 @@ def get_workspace_sidebar_items():
 	blocked_modules.append("Dummy Module")
 
 	# adding None to allowed_domains to include pages without domain restriction
-	allowed_domains = [None] + frappe.get_active_domains()
+	allowed_domains = [None, *frappe.get_active_domains()]
 
 	filters = {
 		"restrict_to_domain": ["in", allowed_domains],

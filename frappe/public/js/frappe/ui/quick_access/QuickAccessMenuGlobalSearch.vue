@@ -41,6 +41,11 @@ class StubSearchDialog extends frappe.search.SearchDialog {
 
 	set_header() {}
 
+	get_results(keywords) {
+		if (!keywords) return [];
+		return super.get_results(keywords);
+	}
+
 	init_search(keywords, search_type) {
 		this.search = this.searches[search_type];
 

@@ -74,7 +74,7 @@ class DomainSettings(Document):
 					inactive_domain.remove_custom_field()
 
 
-def get_active_domains():
+def get_active_domains() -> list:
 	"""get the domains set in the Domain Settings as active domain"""
 
 	def _get_active_domains():

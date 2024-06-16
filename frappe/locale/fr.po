@@ -14752,6 +14752,12 @@ msgctxt "Data Import"
 msgid "Download Template"
 msgstr "Télécharger un modèle"
 
+msgid "Download vCard"
+msgstr "Télécharger au format vCard"
+
+msgid "Download vCards"
+msgstr "Télécharger au format vCard"
+
 #: website/doctype/personal_data_download_request/personal_data_download_request.py:62
 #: website/doctype/personal_data_download_request/personal_data_download_request.py:70
 #: website/doctype/personal_data_download_request/test_personal_data_download_request.py:49

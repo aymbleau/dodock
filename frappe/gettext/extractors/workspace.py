@@ -15,7 +15,7 @@ def extract(fileobj, *args, **kwargs):
 	if data.get("doctype") != "Workspace":
 		return
 
-	workspace_name = data.get("label")
+	workspace_name = data.get("title") # @dokos
 
 	yield None, "_", workspace_name, ["Name of a Workspace"]
 	yield from (

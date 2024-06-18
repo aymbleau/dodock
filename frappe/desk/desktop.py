@@ -40,7 +40,7 @@ def get_workspace_extensions():
 		"Workspace", fields=["extends_page", "name"], filters={"extends_page": ("is", "set")}, as_list=True
 	)
 	for k, v in items:
-		out[k] = out[k] or []
+		out[k] = out.get(k) or []
 		out[k].append(v)
 	return out
 

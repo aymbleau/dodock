@@ -58,7 +58,7 @@ def build(
 	using_cached=False,
 ):
 	"Compile JS and CSS source files"
-	from frappe.build import bundle
+	from frappe.build import bundle, download_frappe_assets
 	from frappe.gettext.translate import compile_translations
 	from frappe.utils.synchronization import filelock
 
@@ -68,6 +68,13 @@ def build(
 		apps = app
 
 	with filelock("bench_build", is_global=True, timeout=10):
+		# dont try downloading assets if force used, app specified or running via CI
+		if not (force or apps or os.environ.get("CI")):
+			# skip building frappe if assets exist remotely
+			skip_frappe = download_frappe_assets(verbose=verbose)
+		else:
+			skip_frappe = False
+
 		# don't minify in developer_mode for faster builds
 		development = frappe.local.conf.developer_mode or frappe.local.dev_server
 		mode = "development" if development else "production"
@@ -82,7 +89,7 @@ def build(
 			apps=apps,
 			hard_link=hard_link,
 			verbose=verbose,
-			skip_frappe=False,  # NOTE: never download assets
+			skip_frappe=skip_frappe,
 			save_metafiles=save_metafiles,
 			using_cached=using_cached,
 		)
@@ -489,7 +496,6 @@ def data_import(context, file_path, doctype, import_type=None, submit_after_impo
 	frappe.init(site=site)
 	frappe.connect()
 	import_file(doctype, file_path, import_type, submit_after_import, console=True)
-
 	frappe.destroy()
 
 
@@ -499,7 +505,7 @@ def data_import(context, file_path, doctype, import_type=None, submit_after_impo
 @pass_context
 def bulk_rename(context, doctype, path):
 	"Rename multiple records via CSV file"
-	from frappe.model.rename_doc import bulk_rename as _bulk_rename
+	from frappe.model.rename_doc import bulk_rename
 	from frappe.utils.csvutils import read_csv_content
 
 	site = get_site(context)
@@ -510,7 +516,7 @@ def bulk_rename(context, doctype, path):
 	frappe.init(site=site)
 	frappe.connect()
 
-	_bulk_rename(doctype, rows, via_console=True)
+	bulk_rename(doctype, rows, via_console=True)
 
 	frappe.destroy()
 
@@ -576,7 +582,7 @@ def _enter_console(extra_args=None):
 			_("{} not found in PATH! This is required to access the console.").format(bin_name),
 			exc=frappe.ExecutableNotFound,
 		)
-	os.execv(bin, [bin] + args)
+	os.execv(bin, [bin, *args])
 
 
 @click.command("jupyter")
@@ -795,10 +801,7 @@ def transform_database(context, table, engine, row_format, failfast):
 @click.option("--skip-before-tests", is_flag=True, default=False, help="Don't run before tests hook")
 @click.option("--junit-xml-output", help="Destination file path for junit xml report")
 @click.option(
-	"--failfast",
-	is_flag=True,
-	default=False,
-	help="Stop the test run on the first error or failure",
+	"--failfast", is_flag=True, default=False, help="Stop the test run on the first error or failure"
 )
 @pass_context
 def run_tests(
@@ -1019,7 +1022,6 @@ def serve(
 		site = None
 	else:
 		site = context.sites[0]
-
 	with CodeCoverage(with_coverage, "frappe"):
 		if with_coverage:
 			# unable to track coverage with threading enabled

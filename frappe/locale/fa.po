@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2024-06-02 09:33+0000\n"
-"PO-Revision-Date: 2024-06-13 08:24\n"
+"POT-Creation-Date: 2024-06-16 09:34+0000\n"
+"PO-Revision-Date: 2024-06-21 11:59\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -78,7 +78,7 @@ msgstr "&lt;head&gt; HTML"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "در جستجوی سراسری برای فیلد {0} از نوع {1} مجاز نیست"
 
-#: core/doctype/doctype/doctype.py:1321
+#: core/doctype/doctype/doctype.py:1323
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "در جستجوی سراسری برای نوع {0} در ردیف {1} مجاز نیست"
 
@@ -98,7 +98,7 @@ msgstr "دریافت کنندگان مشخص نشده است"
 msgid "'{0}' is not a valid URL"
 msgstr "{0} یک URL معتبر نیست"
 
-#: core/doctype/doctype/doctype.py:1315
+#: core/doctype/doctype/doctype.py:1317
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "{0} برای نوع {1} در ردیف {2} مجاز نیست"
 
@@ -579,7 +579,7 @@ msgstr ">="
 msgid "A DocType (Document Type) is used to insert forms in ERPNext. Forms such as Customer, Orders, and Invoices are Doctypes in the backend. You can also create new DocTypes to create new forms in ERPNext as per your business needs."
 msgstr "یک DocType (نوع سند) برای درج فرم ها در ERPNext استفاده می شود. فرم هایی مانند مشتری، سفارش‌ها و فاکتورها در باطن Doctypes هستند. همچنین می‌توانید DocType‌های جدیدی برای ایجاد فرم‌های جدید در ERPNext بر اساس نیازهای کسب‌وکار خود ایجاد کنید."
 
-#: core/doctype/doctype/doctype.py:1015
+#: core/doctype/doctype/doctype.py:1017
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "نام DocType باید با یک حرف شروع شود و فقط شامل حروف، اعداد، فاصله، زیرخط و خط فاصله باشد."
 
@@ -1715,7 +1715,7 @@ msgstr "همه سوابق"
 msgid "All Submissions"
 msgstr "همه موارد ارسالی"
 
-#: custom/doctype/customize_form/customize_form.js:429
+#: custom/doctype/customize_form/customize_form.js:452
 msgid "All customizations will be removed. Please confirm."
 msgstr "تمام سفارشی سازی ها حذف خواهند شد. لطفا تایید کنید."
 
@@ -2573,7 +2573,7 @@ msgstr "آیا مطمئن هستید که می خواهید واگذاری ها 
 msgid "Are you sure you want to delete all rows?"
 msgstr "آیا مطمئن هستید که می خواهید همه ردیف ها را حذف کنید؟"
 
-#: public/js/frappe/views/workspace/workspace.js:896
+#: public/js/frappe/views/workspace/workspace.js:898
 msgid "Are you sure you want to delete page {0}?"
 msgstr "آیا مطمئن هستید که می خواهید صفحه {0} را حذف کنید؟"
 
@@ -2589,7 +2589,7 @@ msgstr "آیا مطمئن هستید که می خواهید تغییرات را 
 msgid "Are you sure you want to generate a new report?"
 msgstr "آیا مطمئن هستید که می خواهید یک گزارش جدید ایجاد کنید؟"
 
-#: public/js/frappe/form/toolbar.js:110
+#: public/js/frappe/form/toolbar.js:111
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr "آیا مطمئنید که می خواهید {0} را با {1} ادغام کنید؟"
 
@@ -4092,7 +4092,7 @@ msgstr "ربات"
 msgid "Both DocType and Name required"
 msgstr "هم DocType و هم Name مورد نیاز است"
 
-#: templates/includes/login/login.js:92
+#: templates/includes/login/login.js:96
 msgid "Both login and password required"
 msgstr "ورود و رمز عبور هر دو نیاز است"
 
@@ -4595,7 +4595,7 @@ msgstr "عنوان پاسخ به تماس"
 msgid "Camera"
 msgstr "دوربین"
 
-#: public/js/frappe/utils/utils.js:1714
+#: public/js/frappe/utils/utils.js:1723
 #: website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
 msgstr "کمپین"
@@ -4642,7 +4642,7 @@ msgstr "می تواند بنویسد"
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "نمی توان نام آن را تغییر داد زیرا ستون {0} از قبل در DocType وجود دارد."
 
-#: core/doctype/doctype/doctype.py:1130
+#: core/doctype/doctype/doctype.py:1132
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr "فقط زمانی می‌تواند به قانون نام‌گذاری خودکار افزایش یابد که داده‌ای در نوع doctype وجود نداشته باشد"
 
@@ -4820,7 +4820,7 @@ msgstr "نمی توان وضعیت سند لغو شده <b>({0} حالت)</b> ر
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "نمی توان وضعیت سند لغو شده را تغییر داد. ردیف انتقال {0}"
 
-#: core/doctype/doctype/doctype.py:1120
+#: core/doctype/doctype/doctype.py:1122
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr "در سفارشی کردن فرم نمی توان به / از autoincrement autoname تغییر داد"
 
@@ -4828,7 +4828,7 @@ msgstr "در سفارشی کردن فرم نمی توان به / از autoincrem
 msgid "Cannot create a {0} against a child document: {1}"
 msgstr "نمی توان یک {0} در برابر سند فرزند ایجاد کرد: {1}"
 
-#: desk/doctype/workspace/workspace.py:252
+#: desk/doctype/workspace/workspace.py:250
 msgid "Cannot create private workspace of other users"
 msgstr "نمی توان محیط کار خصوصی از سایر کاربران ایجاد کرد"
 
@@ -4840,19 +4840,19 @@ msgstr "نمی‌توان پوشه‌های Home و Attachments را حذف کر
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "نمی توان حذف یا لغو کرد زیرا {0} {1} با {2} {3} {4} پیوند داده شده است"
 
-#: desk/doctype/workspace/workspace.py:411
+#: desk/doctype/workspace/workspace.py:415
 msgid "Cannot delete private workspace of other users"
 msgstr "نمی توان محیط کار خصوصی کاربران دیگر را حذف کرد"
 
-#: desk/doctype/workspace/workspace.py:404
+#: desk/doctype/workspace/workspace.py:408
 msgid "Cannot delete public workspace without Workspace Manager role"
 msgstr "بدون نقش مدیر محیط کار نمی توان محیط کار عمومی را حذف کرد"
 
-#: custom/doctype/customize_form/customize_form.js:358
+#: custom/doctype/customize_form/customize_form.js:369
 msgid "Cannot delete standard action. You can hide it if you want"
 msgstr "عملکرد استاندارد را نمی توان حذف کرد. اگر بخواهید می توانید آن را پنهان کنید"
 
-#: custom/doctype/customize_form/customize_form.js:373
+#: custom/doctype/customize_form/customize_form.js:391
 msgid "Cannot delete standard document state."
 msgstr "نمی توان وضعیت سند استاندارد را حذف کرد."
 
@@ -4860,7 +4860,7 @@ msgstr "نمی توان وضعیت سند استاندارد را حذف کرد.
 msgid "Cannot delete standard field <strong>{0}</strong>. You can hide it instead."
 msgstr "نمی توان فیلد استاندارد <strong>{0}</strong> را حذف کرد. در عوض می توانید آن را پنهان کنید."
 
-#: custom/doctype/customize_form/customize_form.js:343
+#: custom/doctype/customize_form/customize_form.js:347
 msgid "Cannot delete standard link. You can hide it if you want"
 msgstr "پیوند استاندارد حذف نمی شود. اگر بخواهید می توانید آن را پنهان کنید"
 
@@ -4899,6 +4899,11 @@ msgstr "نمی توان سند لغو شده را ویرایش کرد"
 #: desk/doctype/dashboard_chart/dashboard_chart.js:378
 msgid "Cannot edit filters for standard charts"
 msgstr "نمی توان فیلترها را برای نمودارهای استاندارد ویرایش کرد"
+
+#: desk/doctype/number_card/number_card.js:277
+#: desk/doctype/number_card/number_card.js:364
+msgid "Cannot edit filters for standard number cards"
+msgstr ""
 
 #: client.py:166
 msgid "Cannot edit standard fields"
@@ -4956,7 +4961,7 @@ msgstr "نمی توان {0} را با مجوز ارسال به اشتراک گذ
 msgid "Cannot submit {0}."
 msgstr "نمی توان {0} را ارسال کرد."
 
-#: desk/doctype/workspace/workspace.py:345
+#: desk/doctype/workspace/workspace.py:349
 msgid "Cannot update private workspace of other users"
 msgstr "نمی توان محیط کار خصوصی سایر کاربران را به روز کرد"
 
@@ -5311,7 +5316,7 @@ msgctxt "Form Tour Step"
 msgid "Child Doctype"
 msgstr "فرزند Doctype\t"
 
-#: core/doctype/doctype/doctype.py:1602
+#: core/doctype/doctype/doctype.py:1616
 msgid "Child Table {0} for field {1}"
 msgstr "جدول فرزند {0} برای فیلد {1}"
 
@@ -5329,7 +5334,7 @@ msgstr "جداول Child به صورت Grid در سایر DocType ها نشان 
 msgid "Choose Existing Card or create New Card"
 msgstr "انتخاب کارت موجود یا ایجاد کارت جدید"
 
-#: public/js/frappe/views/workspace/workspace.js:1396
+#: public/js/frappe/views/workspace/workspace.js:1398
 msgid "Choose a block or continue typing"
 msgstr "یک بلوک را انتخاب کنید یا به تایپ کردن ادامه دهید"
 
@@ -5463,7 +5468,7 @@ msgid "Click table to edit"
 msgstr "برای ویرایش روی جدول کلیک کنید"
 
 #: desk/doctype/dashboard_chart/dashboard_chart.js:502
-#: desk/doctype/number_card/number_card.js:396
+#: desk/doctype/number_card/number_card.js:402
 msgid "Click to Set Dynamic Filters"
 msgstr "برای تنظیم فیلترهای پویا کلیک کنید"
 
@@ -6226,7 +6231,7 @@ msgstr "نوشتن ایمیل"
 #: desk/doctype/dashboard_chart/dashboard_chart.js:305
 #: desk/doctype/dashboard_chart/dashboard_chart.js:439
 #: desk/doctype/number_card/number_card.js:205
-#: desk/doctype/number_card/number_card.js:333
+#: desk/doctype/number_card/number_card.js:336
 #: website/doctype/web_form/web_form.js:197
 msgid "Condition"
 msgstr "وضعیت"
@@ -6531,7 +6536,7 @@ msgstr "حاوی {0} اصلاح امنیتی است"
 msgid "Contains {0} security fixes"
 msgstr "حاوی {0} اصلاحات امنیتی است"
 
-#: public/js/frappe/utils/utils.js:1729
+#: public/js/frappe/utils/utils.js:1738
 #: website/report/website_analytics/website_analytics.js:41
 msgid "Content"
 msgstr "محتوا"
@@ -6621,7 +6626,7 @@ msgctxt "Web Page"
 msgid "Content Type"
 msgstr "نوع محتوا"
 
-#: desk/doctype/workspace/workspace.py:83
+#: desk/doctype/workspace/workspace.py:81
 msgid "Content data shoud be a list"
 msgstr "داده های محتوا باید یک لیست باشد"
 
@@ -6698,7 +6703,7 @@ msgstr "لینک را کپی کنید"
 msgid "Copy error to clipboard"
 msgstr "کپی خطا در کلیپ بورد"
 
-#: public/js/frappe/form/toolbar.js:398
+#: public/js/frappe/form/toolbar.js:399
 msgid "Copy to Clipboard"
 msgstr "کپی به کلیپ بورد"
 
@@ -6840,7 +6845,7 @@ msgstr "Cr"
 #: public/js/frappe/views/file/file_view.js:112
 #: public/js/frappe/views/interaction.js:18
 #: public/js/frappe/views/reports/query_report.js:1188
-#: public/js/frappe/views/workspace/workspace.js:1228
+#: public/js/frappe/views/workspace/workspace.js:1230
 #: workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "ایجاد کردن"
@@ -6893,7 +6898,7 @@ msgstr "ایجاد مخاطبین از ایمیل های دریافتی"
 msgid "Create Custom Fields"
 msgstr "ایجاد فیلدهای سفارشی"
 
-#: public/js/frappe/views/workspace/workspace.js:936
+#: public/js/frappe/views/workspace/workspace.js:938
 msgid "Create Duplicate"
 msgstr "تکراری ایجاد کنید"
 
@@ -6932,7 +6937,7 @@ msgstr "صفحه کانبان جدید ایجاد کنید"
 msgid "Create User Email"
 msgstr "ایجاد ایمیل کاربر"
 
-#: public/js/frappe/views/workspace/workspace.js:476
+#: public/js/frappe/views/workspace/workspace.js:478
 msgid "Create Workspace"
 msgstr "ایجاد محیط کار"
 
@@ -7317,7 +7322,7 @@ msgstr "انواع اسناد سفارشی (مجوز را انتخاب کنید)
 msgid "Custom Document Types Limit Exceeded"
 msgstr "از حد مجاز انواع اسناد سفارشی فراتر رفت"
 
-#: desk/desktop.py:485
+#: desk/desktop.py:489
 msgid "Custom Documents"
 msgstr "اسناد سفارشی"
 
@@ -7439,7 +7444,7 @@ msgctxt "Report"
 msgid "Custom Report"
 msgstr "گزارش سفارشی"
 
-#: desk/desktop.py:486
+#: desk/desktop.py:490
 msgid "Custom Reports"
 msgstr "گزارش های سفارشی"
 
@@ -7516,11 +7521,11 @@ msgstr "سفارشی سازی"
 msgid "Customization onboarding is all done!"
 msgstr "سفارشی‌سازی نصب تمام شده است!"
 
-#: public/js/frappe/views/workspace/workspace.js:522
+#: public/js/frappe/views/workspace/workspace.js:524
 msgid "Customizations Discarded"
 msgstr "سفارشی‌سازی‌ها حذف شدند"
 
-#: custom/doctype/customize_form/customize_form.js:442
+#: custom/doctype/customize_form/customize_form.js:465
 msgid "Customizations Reset"
 msgstr "تنظیم مجدد"
 
@@ -7530,7 +7535,7 @@ msgstr "سفارشی سازی برای <b>{0}</b> صادر شده به:<br>{1}"
 
 #: printing/page/print/print.js:171
 #: public/js/frappe/form/templates/print_layout.html:39
-#: public/js/frappe/form/toolbar.js:537
+#: public/js/frappe/form/toolbar.js:538
 #: public/js/frappe/views/dashboard/dashboard_view.js:196
 msgid "Customize"
 msgstr "شخصی سازی"
@@ -8407,11 +8412,11 @@ msgctxt "User"
 msgid "Default Workspace"
 msgstr "محیط کار پیش فرض"
 
-#: core/doctype/doctype/doctype.py:1343
+#: core/doctype/doctype/doctype.py:1345
 msgid "Default for 'Check' type of field {0} must be either '0' or '1'"
 msgstr "پیش‌فرض برای نوع «بررسی» فیلد {0} باید «0» یا «1» باشد."
 
-#: core/doctype/doctype/doctype.py:1356
+#: core/doctype/doctype/doctype.py:1358
 msgid "Default value for {0} must be in the list of options."
 msgstr "مقدار پیش‌فرض برای {0} باید در لیست گزینه‌ها باشد."
 
@@ -8464,10 +8469,10 @@ msgstr "با تاخیر"
 
 #: core/doctype/user_permission/user_permission_list.js:189
 #: public/js/frappe/form/footer/form_timeline.js:613
-#: public/js/frappe/form/grid.js:63 public/js/frappe/form/toolbar.js:433
+#: public/js/frappe/form/grid.js:63 public/js/frappe/form/toolbar.js:434
 #: public/js/frappe/views/reports/report_view.js:1654
 #: public/js/frappe/views/treeview.js:308
-#: public/js/frappe/views/workspace/workspace.js:834
+#: public/js/frappe/views/workspace/workspace.js:836
 #: templates/discussions/reply_card.html:35
 #: templates/discussions/reply_section.html:29
 msgid "Delete"
@@ -8512,7 +8517,7 @@ msgstr "حذف داده ها"
 msgid "Delete Kanban Board"
 msgstr "صفحه کانبان را حذف کنید"
 
-#: public/js/frappe/views/workspace/workspace.js:835
+#: public/js/frappe/views/workspace/workspace.js:837
 msgid "Delete Workspace"
 msgstr "محیط کار را حذف کنید"
 
@@ -8845,6 +8850,7 @@ msgstr "تم میز"
 #: desk/doctype/module_onboarding/module_onboarding.json
 #: desk/doctype/note/note.json desk/doctype/number_card/number_card.json
 #: desk/doctype/onboarding_step/onboarding_step.json
+#: desk/doctype/workspace/workspace.json
 #: email/doctype/document_follow/document_follow.json
 #: email/doctype/email_template/email_template.json
 #: integrations/doctype/google_calendar/google_calendar.json
@@ -9098,10 +9104,10 @@ msgstr "غیرفعال"
 msgid "Disabled Auto Reply"
 msgstr "پاسخ خودکار غیرفعال است"
 
-#: public/js/frappe/form/toolbar.js:315
+#: public/js/frappe/form/toolbar.js:316
 #: public/js/frappe/views/communication.js:30
 #: public/js/frappe/views/dashboard/dashboard_view.js:70
-#: public/js/frappe/views/workspace/workspace.js:513
+#: public/js/frappe/views/workspace/workspace.js:515
 #: public/js/frappe/web_form/web_form.js:187
 msgid "Discard"
 msgstr "دور انداختن"
@@ -9343,7 +9349,7 @@ msgctxt "Workspace Shortcut"
 msgid "DocType"
 msgstr "DocType"
 
-#: core/doctype/doctype/doctype.py:1544
+#: core/doctype/doctype/doctype.py:1546
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "DocType <b>{0}</b> ارائه شده برای فیلد <b>{1}</b> باید حداقل یک فیلد پیوند داشته باشد"
 
@@ -9454,7 +9460,7 @@ msgstr "DocType {0} وجود ندارد."
 msgid "DocType {} not found"
 msgstr "DocType {} یافت نشد"
 
-#: core/doctype/doctype/doctype.py:1009
+#: core/doctype/doctype/doctype.py:1011
 msgid "DocType's name should not start or end with whitespace"
 msgstr "نام DocType نباید با فضای خالی شروع یا ختم شود"
 
@@ -9472,7 +9478,7 @@ msgctxt "Document Follow"
 msgid "Doctype"
 msgstr "Doctype"
 
-#: core/doctype/doctype/doctype.py:1003
+#: core/doctype/doctype/doctype.py:1005
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "نام Doctype محدود به {0} کاراکتر ({1}) است"
 
@@ -9480,7 +9486,7 @@ msgstr "نام Doctype محدود به {0} کاراکتر ({1}) است"
 msgid "Doctype required"
 msgstr "Doctype مورد نیاز است"
 
-#: public/js/frappe/views/workspace/workspace.js:1314
+#: public/js/frappe/views/workspace/workspace.js:1316
 msgid "Doctype with same route already exist. Please choose different title."
 msgstr "Doctype با همان مسیر از قبل وجود دارد. لطفا عنوان متفاوتی را انتخاب کنید"
 
@@ -9554,19 +9560,19 @@ msgctxt "Customize Form"
 msgid "Document Links"
 msgstr "پیوندهای اسناد"
 
-#: core/doctype/doctype/doctype.py:1178
+#: core/doctype/doctype/doctype.py:1180
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "پیوندهای سند ردیف #{0}: فیلد {1} در {2} DocType یافت نشد"
 
-#: core/doctype/doctype/doctype.py:1198
+#: core/doctype/doctype/doctype.py:1200
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "پیوندهای سند ردیف #{0}: نوع سند یا نام فیلد نامعتبر است."
 
-#: core/doctype/doctype/doctype.py:1161
+#: core/doctype/doctype/doctype.py:1163
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1167
+#: core/doctype/doctype/doctype.py:1169
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr "پیوندهای سند ردیف #{0}: نام فیلد جدول برای پیوندهای داخلی اجباری است"
 
@@ -9901,11 +9907,11 @@ msgstr "سند فقط توسط کاربران دارای نقش قابل ویر�
 msgid "Document not Relinked"
 msgstr "سند دوباره پیوند داده نشد"
 
-#: model/rename_doc.py:226 public/js/frappe/form/toolbar.js:145
+#: model/rename_doc.py:226 public/js/frappe/form/toolbar.js:146
 msgid "Document renamed from {0} to {1}"
 msgstr "تغییر نام سند از {0} به {1}"
 
-#: public/js/frappe/form/toolbar.js:154
+#: public/js/frappe/form/toolbar.js:155
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr "تغییر نام سند از {0} به {1} در صف قرار گرفته است"
 
@@ -10112,7 +10118,7 @@ msgstr "پیش نویس"
 #: public/js/frappe/views/workspace/blocks/header.js:46
 #: public/js/frappe/views/workspace/blocks/paragraph.js:136
 #: public/js/frappe/views/workspace/blocks/spacer.js:44
-#: public/js/frappe/views/workspace/workspace.js:576
+#: public/js/frappe/views/workspace/workspace.js:578
 #: public/js/frappe/widgets/base_widget.js:33
 msgid "Drag"
 msgstr "بکشید"
@@ -10167,9 +10173,9 @@ msgid "Due Date Based On"
 msgstr "تاریخ سررسید بر اساس"
 
 #: public/js/frappe/form/grid_row_form.js:42
-#: public/js/frappe/form/toolbar.js:387
-#: public/js/frappe/views/workspace/workspace.js:819
-#: public/js/frappe/views/workspace/workspace.js:986
+#: public/js/frappe/form/toolbar.js:388
+#: public/js/frappe/views/workspace/workspace.js:821
+#: public/js/frappe/views/workspace/workspace.js:988
 msgid "Duplicate"
 msgstr "تکرار کردن"
 
@@ -10185,8 +10191,8 @@ msgstr "نام فیلتر تکراری"
 msgid "Duplicate Name"
 msgstr "نام تکراری"
 
-#: public/js/frappe/views/workspace/workspace.js:558
-#: public/js/frappe/views/workspace/workspace.js:820
+#: public/js/frappe/views/workspace/workspace.js:560
+#: public/js/frappe/views/workspace/workspace.js:822
 msgid "Duplicate Workspace"
 msgstr "محیط کار تکراری"
 
@@ -10194,7 +10200,7 @@ msgstr "محیط کار تکراری"
 msgid "Duplicate current row"
 msgstr "ردیف فعلی تکراری"
 
-#: public/js/frappe/views/workspace/workspace.js:1001
+#: public/js/frappe/views/workspace/workspace.js:1003
 msgid "Duplicate of {0} named as {1} is created successfully"
 msgstr "نسخه تکراری {0} با نام {1} با موفقیت ایجاد شد"
 
@@ -10335,14 +10341,14 @@ msgstr ""
 #: public/js/frappe/form/footer/form_timeline.js:661
 #: public/js/frappe/form/templates/address_list.html:7
 #: public/js/frappe/form/templates/contact_list.html:7
-#: public/js/frappe/form/toolbar.js:680
+#: public/js/frappe/form/toolbar.js:681
 #: public/js/frappe/views/reports/query_report.js:815
 #: public/js/frappe/views/reports/query_report.js:1635
-#: public/js/frappe/views/workspace/workspace.js:459
-#: public/js/frappe/views/workspace/workspace.js:813
+#: public/js/frappe/views/workspace/workspace.js:460
+#: public/js/frappe/views/workspace/workspace.js:815
 #: public/js/frappe/widgets/base_widget.js:64
 #: public/js/frappe/widgets/chart_widget.js:298
-#: public/js/frappe/widgets/number_card_widget.js:330
+#: public/js/frappe/widgets/number_card_widget.js:331
 #: templates/discussions/reply_card.html:29
 #: templates/discussions/reply_section.html:29
 #: workflow/page/workflow_builder/workflow_builder.js:46
@@ -10382,7 +10388,7 @@ msgstr "ویرایش بلوک سفارشی"
 msgid "Edit Custom HTML"
 msgstr "ویرایش HTML سفارشی"
 
-#: public/js/frappe/form/toolbar.js:556
+#: public/js/frappe/form/toolbar.js:557
 msgid "Edit DocType"
 msgstr "ویرایش DocType"
 
@@ -10471,7 +10477,7 @@ msgctxt "Website Settings"
 msgid "Edit Values"
 msgstr "ویرایش مقادیر"
 
-#: public/js/frappe/views/workspace/workspace.js:814
+#: public/js/frappe/views/workspace/workspace.js:816
 msgid "Edit Workspace"
 msgstr "ویرایش محیط کار"
 
@@ -10544,7 +10550,7 @@ msgstr "انتخابگر عنصر"
 #: core/doctype/success_action/success_action.js:57
 #: email/doctype/newsletter/newsletter.js:156
 #: public/js/frappe/form/success_action.js:85
-#: public/js/frappe/form/toolbar.js:351
+#: public/js/frappe/form/toolbar.js:352
 #: templates/includes/comments/comments.html:25 templates/signup.html:9
 #: www/login.html:7 www/login.py:97
 msgid "Email"
@@ -11472,7 +11478,7 @@ msgstr "از صحت مسیرهای جستجوی کاربر و گروه اطمی�
 msgid "Enter Client Id and Client Secret in Google Settings."
 msgstr "شناسه مشتری و Client Secret را در تنظیمات Google وارد کنید."
 
-#: templates/includes/login/login.js:347
+#: templates/includes/login/login.js:351
 msgid "Enter Code displayed in OTP App."
 msgstr "کد نمایش داده شده در OTP App را وارد کنید."
 
@@ -12233,7 +12239,7 @@ msgstr "وارد کردن doctype مجازی {} انجام نشد، آیا فا�
 msgid "Failed to optimize image: {0}"
 msgstr "تصویر بهینه نشد: {0}"
 
-#: email/doctype/email_queue/email_queue.py:280
+#: email/doctype/email_queue/email_queue.py:281
 msgid "Failed to send email with subject:"
 msgstr "ایمیل با موضوع ارسال نشد:"
 
@@ -12403,7 +12409,7 @@ msgstr "رشته"
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "فیلد \"مسیر\" برای بازدیدهای وب اجباری است"
 
-#: core/doctype/doctype/doctype.py:1493
+#: core/doctype/doctype/doctype.py:1495
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "فیلد \"عنوان\" در صورت تنظیم \"فیلد جستجوی وب سایت\" اجباری است."
 
@@ -12417,7 +12423,7 @@ msgctxt "Custom Field"
 msgid "Field Description"
 msgstr "شرح فیلد"
 
-#: core/doctype/doctype/doctype.py:1058
+#: core/doctype/doctype/doctype.py:1060
 msgid "Field Missing"
 msgstr "میدان گم شده است"
 
@@ -12536,7 +12542,7 @@ msgstr "Fieldname"
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "نام فیلد \"{0}\" در تضاد با یک {1} از نام {2} در {3}"
 
-#: core/doctype/doctype/doctype.py:1057
+#: core/doctype/doctype/doctype.py:1059
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "برای فعال کردن نامگذاری خودکار، نام فیلد به نام {0} باید وجود داشته باشد"
 
@@ -12560,7 +12566,7 @@ msgstr "نام فیلد {0} چندین بار ظاهر می شود"
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "نام فیلد {0} نمی تواند نویسه های خاصی مانند {1} داشته باشد"
 
-#: core/doctype/doctype/doctype.py:1864
+#: core/doctype/doctype/doctype.py:1878
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "نام فیلد {0} با متا شی در تضاد است"
 
@@ -12816,7 +12822,7 @@ msgstr "فایل ها"
 #: desk/doctype/dashboard_chart/dashboard_chart.js:305
 #: desk/doctype/dashboard_chart/dashboard_chart.js:439
 #: desk/doctype/number_card/number_card.js:205
-#: desk/doctype/number_card/number_card.js:333
+#: desk/doctype/number_card/number_card.js:336
 #: email/doctype/auto_email_report/auto_email_report.js:90
 #: public/js/frappe/list/base_list.js:882
 #: public/js/frappe/ui/filters/filter_list.js:134
@@ -13132,11 +13138,11 @@ msgctxt "Report Filter"
 msgid "Fold"
 msgstr "تا کردن"
 
-#: core/doctype/doctype/doctype.py:1417
+#: core/doctype/doctype/doctype.py:1419
 msgid "Fold can not be at the end of the form"
 msgstr "فولد نمی تواند در انتهای فرم باشد"
 
-#: core/doctype/doctype/doctype.py:1415
+#: core/doctype/doctype/doctype.py:1417
 msgid "Fold must come before a Section Break"
 msgstr "فولد باید قبل از Section Break باشد"
 
@@ -13458,7 +13464,7 @@ msgstr "برای چندین آدرس، آدرس را در خطوط مختلف و
 msgid "For updating, you can update only selective columns."
 msgstr "برای به روز رسانی، می توانید فقط ستون های انتخابی را به روز کنید."
 
-#: core/doctype/doctype/doctype.py:1708
+#: core/doctype/doctype/doctype.py:1722
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "برای {0} در سطح {1} در {2} در ردیف {3}"
 
@@ -13956,7 +13962,7 @@ msgid "Generate Random Password"
 msgstr "ایجاد رمز عبور تصادفی"
 
 #: public/js/frappe/ui/toolbar/toolbar.js:172
-#: public/js/frappe/utils/utils.js:1763
+#: public/js/frappe/utils/utils.js:1772
 msgid "Generate Tracking URL"
 msgstr "ایجاد URL پیگیری"
 
@@ -14083,7 +14089,7 @@ msgid "Global Unsubscribe"
 msgstr "لغو اشتراک سراسری"
 
 #: desk/page/user_profile/user_profile_controller.js:68
-#: public/js/frappe/form/toolbar.js:775
+#: public/js/frappe/form/toolbar.js:776
 msgid "Go"
 msgstr "برو"
 
@@ -14862,7 +14868,7 @@ msgctxt "Print Settings"
 msgid "Helvetica Neue"
 msgstr "هلوتیکا نو"
 
-#: public/js/frappe/utils/utils.js:1760
+#: public/js/frappe/utils/utils.js:1769
 msgid "Here's your tracking URL"
 msgstr "در اینجا URL پیگیری شما است"
 
@@ -14934,10 +14940,10 @@ msgctxt "Form Tour Step"
 msgid "Hidden Fields"
 msgstr "فیلدهای پنهان"
 
-#: public/js/frappe/views/workspace/workspace.js:825
+#: public/js/frappe/views/workspace/workspace.js:827
 #: public/js/frappe/widgets/base_widget.js:46
 #: public/js/frappe/widgets/base_widget.js:178
-#: templates/includes/login/login.js:78
+#: templates/includes/login/login.js:82
 msgid "Hide"
 msgstr "پنهان شدن"
 
@@ -15092,7 +15098,7 @@ msgstr "پنهان کردن برچسب ها"
 msgid "Hide Weekends"
 msgstr "پنهان کردن تعطیلات آخر هفته"
 
-#: public/js/frappe/views/workspace/workspace.js:826
+#: public/js/frappe/views/workspace/workspace.js:828
 msgid "Hide Workspace"
 msgstr "محیط کار را مخفی کنید"
 
@@ -15302,9 +15308,9 @@ msgctxt "Comment"
 msgid "IP Address"
 msgstr "آدرس آی پی"
 
-#: public/js/frappe/views/workspace/workspace.js:643
-#: public/js/frappe/views/workspace/workspace.js:971
-#: public/js/frappe/views/workspace/workspace.js:1216
+#: public/js/frappe/views/workspace/workspace.js:645
+#: public/js/frappe/views/workspace/workspace.js:973
+#: public/js/frappe/views/workspace/workspace.js:1218
 msgid "Icon"
 msgstr "آیکون"
 
@@ -15407,7 +15413,7 @@ msgctxt "Workflow Document State"
 msgid "If Checked workflow status will not override status in list view"
 msgstr "اگر وضعیت گردش کار بررسی شده وضعیت را در نمای فهرست لغو نمی کند"
 
-#: core/doctype/doctype/doctype.py:1720 public/js/frappe/roles_editor.js:66
+#: core/doctype/doctype/doctype.py:1734 public/js/frappe/roles_editor.js:66
 msgid "If Owner"
 msgstr "اگر مالک"
 
@@ -15794,11 +15800,11 @@ msgctxt "Letter Head"
 msgid "Image Width"
 msgstr "عرض تصویر"
 
-#: core/doctype/doctype/doctype.py:1473
+#: core/doctype/doctype/doctype.py:1475
 msgid "Image field must be a valid fieldname"
 msgstr "فیلد تصویر باید یک نام فیلد معتبر باشد"
 
-#: core/doctype/doctype/doctype.py:1475
+#: core/doctype/doctype/doctype.py:1477
 msgid "Image field must be of type Attach Image"
 msgstr "فیلد تصویر باید از نوع Attach Image باشد"
 
@@ -16292,9 +16298,9 @@ msgctxt "Workspace"
 msgid "Indicator Color"
 msgstr "رنگ نشانگر"
 
-#: public/js/frappe/views/workspace/workspace.js:650
-#: public/js/frappe/views/workspace/workspace.js:978
-#: public/js/frappe/views/workspace/workspace.js:1222
+#: public/js/frappe/views/workspace/workspace.js:652
+#: public/js/frappe/views/workspace/workspace.js:980
+#: public/js/frappe/views/workspace/workspace.js:1224
 msgid "Indicator color"
 msgstr "رنگ نشانگر"
 
@@ -16414,7 +16420,7 @@ msgctxt "Letter Head"
 msgid "Instructions"
 msgstr "دستورالعمل ها"
 
-#: templates/includes/login/login.js:257
+#: templates/includes/login/login.js:261
 msgid "Instructions Emailed"
 msgstr "دستورالعمل ها ایمیل شد"
 
@@ -16636,7 +16642,7 @@ msgstr "DocType نامعتبر است"
 msgid "Invalid DocType: {0}"
 msgstr "DocType نامعتبر: {0}"
 
-#: core/doctype/doctype/doctype.py:1239
+#: core/doctype/doctype/doctype.py:1241
 msgid "Invalid Fieldname"
 msgstr "نام فیلد نامعتبر است"
 
@@ -16664,7 +16670,7 @@ msgstr "پیوند نامعتبر"
 msgid "Invalid Login Token"
 msgstr "رمز ورود نامعتبر است"
 
-#: templates/includes/login/login.js:286
+#: templates/includes/login/login.js:290
 msgid "Invalid Login. Try again."
 msgstr "ورود نامعتبر دوباره امتحان کنید."
 
@@ -16680,7 +16686,7 @@ msgstr "سری نام‌گذاری نامعتبر: {}"
 msgid "Invalid Operation"
 msgstr "عملیات نامعتبر"
 
-#: core/doctype/doctype/doctype.py:1596 core/doctype/doctype/doctype.py:1605
+#: core/doctype/doctype/doctype.py:1610 core/doctype/doctype/doctype.py:1619
 msgid "Invalid Option"
 msgstr "گزینه نامعتبر"
 
@@ -16718,7 +16724,7 @@ msgstr "درخواست نامعتبر"
 msgid "Invalid Search Field {0}"
 msgstr "فیلد جستجوی نامعتبر {0}"
 
-#: core/doctype/doctype/doctype.py:1181
+#: core/doctype/doctype/doctype.py:1183
 msgid "Invalid Table Fieldname"
 msgstr "نام فیلد جدول نامعتبر است"
 
@@ -16763,7 +16769,7 @@ msgstr "عبارت نامعتبر تنظیم شده در فیلتر {0} ({1})"
 msgid "Invalid field name {0}"
 msgstr "نام فیلد نامعتبر {0}"
 
-#: core/doctype/doctype/doctype.py:1066
+#: core/doctype/doctype/doctype.py:1068
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "نام فیلد \"{0}\" در نام خودکار نامعتبر است"
 
@@ -16796,7 +16802,7 @@ msgstr "محتوای نامعتبر یا خراب برای وارد کردن"
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "Regex تغییر مسیر نامعتبر در ردیف #{}: {}"
 
-#: app.py:310
+#: app.py:309
 msgid "Invalid request arguments"
 msgstr "آرگومان های درخواست نامعتبر"
 
@@ -16826,7 +16832,7 @@ msgstr "مقادیر نامعتبر برای فیلدها:"
 msgid "Invalid wkhtmltopdf version"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1531
+#: core/doctype/doctype/doctype.py:1533
 msgid "Invalid {0} condition"
 msgstr "شرط {0} نامعتبر است"
 
@@ -17030,7 +17036,7 @@ msgctxt "DocType"
 msgid "Is Published Field"
 msgstr "حوزه منتشر شده است"
 
-#: core/doctype/doctype/doctype.py:1482
+#: core/doctype/doctype/doctype.py:1484
 msgid "Is Published Field must be a valid fieldname"
 msgstr "فیلد منتشر شده است باید یک نام فیلد معتبر باشد"
 
@@ -17358,7 +17364,7 @@ msgstr "کار در حال اجرا نیست"
 msgid "Join video conference with {0}"
 msgstr "پیوستن به کنفرانس ویدیویی با {0}"
 
-#: public/js/frappe/form/toolbar.js:365 public/js/frappe/form/toolbar.js:765
+#: public/js/frappe/form/toolbar.js:366 public/js/frappe/form/toolbar.js:766
 msgid "Jump to field"
 msgstr "پرش به فیلد"
 
@@ -18598,7 +18604,7 @@ msgid "Linked With"
 msgstr "مرتبط با"
 
 #: contacts/doctype/address/address.js:39
-#: contacts/doctype/contact/contact.js:87 public/js/frappe/form/toolbar.js:376
+#: contacts/doctype/contact/contact.js:87 public/js/frappe/form/toolbar.js:377
 msgid "Links"
 msgstr "پیوندها"
 
@@ -18923,7 +18929,7 @@ msgstr "وارد شوید و در مرورگر مشاهده کنید"
 msgid "Login is required to see web form list view. Enable {0} to see list settings"
 msgstr "ورود به سیستم برای مشاهده لیست فرم وب مورد نیاز است. برای مشاهده تنظیمات لیست، {0} را فعال کنید"
 
-#: templates/includes/login/login.js:65
+#: templates/includes/login/login.js:69
 msgid "Login link sent to your email"
 msgstr "لینک ورود به ایمیل شما ارسال شد"
 
@@ -19422,7 +19428,7 @@ msgctxt "System Settings"
 msgid "Max auto email report per user"
 msgstr "حداکثر گزارش ایمیل خودکار برای هر کاربر"
 
-#: core/doctype/doctype/doctype.py:1309
+#: core/doctype/doctype/doctype.py:1311
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "حداکثر عرض برای نوع ارز 100 پیکسل در ردیف {0} است"
 
@@ -19474,7 +19480,7 @@ msgid "Meaning of Submit, Cancel, Amend"
 msgstr "معنی ارسال، لغو، اصلاح"
 
 #: public/js/frappe/form/sidebar/assign_to.js:220
-#: public/js/frappe/utils/utils.js:1722
+#: public/js/frappe/utils/utils.js:1731
 #: website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
 msgstr "متوسط"
@@ -19537,7 +19543,7 @@ msgstr "اشاره می کند"
 msgid "Menu"
 msgstr "منو"
 
-#: public/js/frappe/form/toolbar.js:222 public/js/frappe/model/model.js:734
+#: public/js/frappe/form/toolbar.js:223 public/js/frappe/model/model.js:734
 msgid "Merge with existing"
 msgstr "ادغام با موجود"
 
@@ -19883,7 +19889,7 @@ msgstr "اشتباه پیکربندی شده است"
 msgid "Missing DocType"
 msgstr "DocType وجود ندارد"
 
-#: core/doctype/doctype/doctype.py:1493
+#: core/doctype/doctype/doctype.py:1495
 msgid "Missing Field"
 msgstr "میدان گم شده"
 
@@ -20682,11 +20688,11 @@ msgctxt "Role"
 msgid "Navigation Settings"
 msgstr "تنظیمات ناوبری"
 
-#: desk/doctype/workspace/workspace.py:297
+#: desk/doctype/workspace/workspace.py:301
 msgid "Need Workspace Manager role to edit private workspace of other users"
 msgstr "برای ویرایش محیط کار خصوصی سایر کاربران به نقش مدیر محیط کار نیاز دارید"
 
-#: desk/doctype/workspace/workspace.py:341
+#: desk/doctype/workspace/workspace.py:345
 msgid "Need Workspace Manager role to hide/unhide public workspaces"
 msgstr "برای مخفی کردن/آشکار کردن فضاهای کاری عمومی به نقش مدیر محیط کار نیاز دارید"
 
@@ -20802,7 +20808,7 @@ msgstr "ذکر جدید در {0}"
 msgid "New Message from Website Contact Page"
 msgstr "پیام جدید از صفحه تماس وب سایت"
 
-#: public/js/frappe/form/toolbar.js:206 public/js/frappe/model/model.js:742
+#: public/js/frappe/form/toolbar.js:207 public/js/frappe/model/model.js:742
 msgid "New Name"
 msgstr "نام جدید"
 
@@ -20864,7 +20870,7 @@ msgstr "ارزش جدید"
 msgid "New Workflow Name"
 msgstr "نام گردش کار جدید"
 
-#: public/js/frappe/views/workspace/workspace.js:1183
+#: public/js/frappe/views/workspace/workspace.js:1185
 msgid "New Workspace"
 msgstr "محیط کار جدید"
 
@@ -20891,8 +20897,8 @@ msgid "New value to be set"
 msgstr "مقدار جدیدی که باید تنظیم شود"
 
 #: public/js/frappe/form/quick_entry.js:129 public/js/frappe/form/toolbar.js:36
-#: public/js/frappe/form/toolbar.js:196 public/js/frappe/form/toolbar.js:209
-#: public/js/frappe/form/toolbar.js:500
+#: public/js/frappe/form/toolbar.js:197 public/js/frappe/form/toolbar.js:210
+#: public/js/frappe/form/toolbar.js:501
 #: public/js/frappe/ui/toolbar/search_utils.js:167
 #: public/js/frappe/ui/toolbar/search_utils.js:168
 #: public/js/frappe/ui/toolbar/search_utils.js:217
@@ -21001,7 +21007,7 @@ msgctxt "Success Action"
 msgid "Next Actions HTML"
 msgstr "اقدامات بعدی HTML"
 
-#: public/js/frappe/form/toolbar.js:297
+#: public/js/frappe/form/toolbar.js:298
 msgid "Next Document"
 msgstr "سند بعدی"
 
@@ -21201,7 +21207,7 @@ msgstr "نامی برای {0} مشخص نشده است"
 msgid "No New notifications"
 msgstr "بدون اعلان جدید"
 
-#: core/doctype/doctype/doctype.py:1700
+#: core/doctype/doctype/doctype.py:1714
 msgid "No Permissions Specified"
 msgstr "هیچ مجوزی مشخص نشده است"
 
@@ -21289,7 +21295,7 @@ msgstr "بدون تغییر در سند"
 msgid "No changes made because old and new name are the same."
 msgstr "تغییری ایجاد نشده است زیرا نام قدیم و جدید یکی است."
 
-#: public/js/frappe/views/workspace/workspace.js:1488
+#: public/js/frappe/views/workspace/workspace.js:1490
 msgid "No changes made on the page"
 msgstr "هیچ تغییری در صفحه ایجاد نشده است"
 
@@ -21506,12 +21512,12 @@ msgctxt "Recorder Query"
 msgid "Normalized Query"
 msgstr "پرس و جو عادی شده"
 
-#: core/doctype/user/user.py:959 templates/includes/login/login.js:253
+#: core/doctype/user/user.py:959 templates/includes/login/login.js:257
 #: utils/oauth.py:265
 msgid "Not Allowed"
 msgstr "مجاز نیست"
 
-#: templates/includes/login/login.js:255
+#: templates/includes/login/login.js:259
 msgid "Not Allowed: Disabled User"
 msgstr "مجاز نیست: کاربر غیرفعال"
 
@@ -21527,7 +21533,7 @@ msgstr "نه فرزندان"
 msgid "Not Equals"
 msgstr "برابر نیست"
 
-#: app.py:367 www/404.html:3
+#: app.py:366 www/404.html:3
 msgid "Not Found"
 msgstr "پیدا نشد"
 
@@ -21555,7 +21561,7 @@ msgctxt "DocField"
 msgid "Not Nullable"
 msgstr "غیرقابل تهی"
 
-#: __init__.py:1018 app.py:358 desk/calendar.py:26 geo/utils.py:97
+#: __init__.py:1018 app.py:357 desk/calendar.py:26 geo/utils.py:97
 #: public/js/frappe/web_form/webform_script.js:15
 #: website/doctype/web_form/web_form.py:602
 #: website/page_renderers/not_permitted_page.py:20 www/login.py:181
@@ -21573,7 +21579,7 @@ msgstr "خواندن {0} مجاز نیست"
 msgid "Not Published"
 msgstr "منتشر نشده"
 
-#: public/js/frappe/form/toolbar.js:260 public/js/frappe/form/toolbar.js:748
+#: public/js/frappe/form/toolbar.js:261 public/js/frappe/form/toolbar.js:749
 #: public/js/frappe/model/indicator.js:28
 #: public/js/frappe/views/kanban/kanban_view.js:170
 #: public/js/frappe/views/reports/report_view.js:173
@@ -21623,7 +21629,7 @@ msgstr "تصویر کاربر معتبری نیست."
 msgid "Not a valid Workflow Action"
 msgstr "یک اقدام گردش کار معتبر نیست"
 
-#: templates/includes/login/login.js:251
+#: templates/includes/login/login.js:255
 msgid "Not a valid user"
 msgstr "کاربر معتبری نیست"
 
@@ -22122,7 +22128,7 @@ msgstr "بازنشانی مخفی OTP - {0}"
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Secret بازنشانی شده است. ثبت نام مجدد در ورود بعدی الزامی است."
 
-#: templates/includes/login/login.js:351
+#: templates/includes/login/login.js:355
 msgid "OTP setup using OTP App was not completed. Please contact Administrator."
 msgstr "راه‌اندازی OTP با استفاده از برنامه OTP تکمیل نشد. لطفا با مدیر تماس بگیرید"
 
@@ -22286,7 +22292,7 @@ msgstr "رمز ثبت یکبار مصرف (OTP) از {}"
 msgid "One of"
 msgstr "یکی از"
 
-#: public/js/frappe/views/workspace/workspace.js:1323
+#: public/js/frappe/views/workspace/workspace.js:1325
 msgid "One of the child page with name {0} already exist in {1} Section. Please update the name of the child page first before moving"
 msgstr "یکی از صفحات فرزند با نام {0} در حال حاضر در بخش {1} وجود دارد. لطفاً قبل از انتقال ابتدا نام صفحه فرزند را به روز کنید"
 
@@ -22316,7 +22322,7 @@ msgctxt "Workflow Document State"
 msgid "Only Allow Edit For"
 msgstr "فقط اجازه ویرایش برای"
 
-#: core/doctype/doctype/doctype.py:1575
+#: core/doctype/doctype/doctype.py:1589
 msgid "Only Options allowed for Data field are:"
 msgstr "فقط گزینه های مجاز برای فیلد داده عبارتند از:"
 
@@ -22330,7 +22336,7 @@ msgstr "فقط سوابق به روز شده در آخرین X ساعت را ا�
 msgid "Only Workspace Manager can edit public workspaces"
 msgstr "فقط Workspace Manager می تواند فضاهای کاری عمومی را ویرایش کند"
 
-#: public/js/frappe/views/workspace/workspace.js:547
+#: public/js/frappe/views/workspace/workspace.js:549
 msgid "Only Workspace Manager can sort or edit this page"
 msgstr "فقط Workspace Manager می تواند این صفحه را مرتب یا ویرایش کند"
 
@@ -22360,7 +22366,7 @@ msgid "Only mandatory fields are necessary for new records. You can delete non-m
 msgstr "فقط فیلدهای اجباری برای رکوردهای جدید ضروری هستند. در صورت تمایل می توانید ستون های غیر اجباری را حذف کنید."
 
 #: contacts/doctype/contact/contact.py:130
-#: contacts/doctype/contact/contact.py:154
+#: contacts/doctype/contact/contact.py:157
 msgid "Only one {0} can be set as primary."
 msgstr "فقط یک {0} را می توان به عنوان اصلی تنظیم کرد."
 
@@ -22388,7 +22394,7 @@ msgstr "فقط کاربران درگیر در سند لیست شده اند"
 msgid "Only {0} emailed reports are allowed per user."
 msgstr "فقط {0} گزارش ایمیل شده برای هر کاربر مجاز است."
 
-#: templates/includes/login/login.js:287
+#: templates/includes/login/login.js:291
 msgid "Oops! Something went wrong."
 msgstr "اوه! مشکلی پیش آمد."
 
@@ -22555,7 +22561,7 @@ msgstr "گزینه 2"
 msgid "Option 3"
 msgstr "گزینه 3"
 
-#: core/doctype/doctype/doctype.py:1593
+#: core/doctype/doctype/doctype.py:1607
 msgid "Option {0} for field {1} is not a child table"
 msgstr "گزینه {0} برای فیلد {1} یک جدول فرزند نیست"
 
@@ -22617,7 +22623,7 @@ msgctxt "Web Template Field"
 msgid "Options"
 msgstr "گزینه ها"
 
-#: core/doctype/doctype/doctype.py:1333
+#: core/doctype/doctype/doctype.py:1335
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "نوع فیلد «پیوند پویا» گزینه‌ها باید به فیلد پیوند دیگری با گزینه‌های «DocType» اشاره کند."
 
@@ -22627,7 +22633,7 @@ msgctxt "Custom Field"
 msgid "Options Help"
 msgstr "راهنما گزینه ها"
 
-#: core/doctype/doctype/doctype.py:1615
+#: core/doctype/doctype/doctype.py:1629
 msgid "Options for Rating field can range from 3 to 10"
 msgstr "گزینه های فیلد رتبه بندی می تواند از 3 تا 10 باشد"
 
@@ -22635,7 +22641,7 @@ msgstr "گزینه های فیلد رتبه بندی می تواند از 3 تا
 msgid "Options for select. Each option on a new line."
 msgstr "گزینه هایی برای انتخاب هر گزینه در یک خط جدید."
 
-#: core/doctype/doctype/doctype.py:1350
+#: core/doctype/doctype/doctype.py:1352
 msgid "Options for {0} must be set before setting the default value."
 msgstr "گزینه‌های {0} باید قبل از تنظیم مقدار پیش‌فرض تنظیم شوند."
 
@@ -23019,7 +23025,7 @@ msgctxt "Form Tour"
 msgid "Page Route"
 msgstr "مسیر صفحه"
 
-#: public/js/frappe/views/workspace/workspace.js:1510
+#: public/js/frappe/views/workspace/workspace.js:1512
 msgid "Page Saved Successfully"
 msgstr "صفحه با موفقیت ذخیره شد"
 
@@ -23065,7 +23071,7 @@ msgstr "صفحه یافت نشد"
 msgid "Page to show on the website\n"
 msgstr "صفحه برای نمایش در وب سایت\n"
 
-#: public/js/frappe/views/workspace/workspace.js:1310
+#: public/js/frappe/views/workspace/workspace.js:1312
 msgid "Page with title {0} already exist."
 msgstr "صفحه با عنوان {0} از قبل وجود دارد."
 
@@ -23083,9 +23089,9 @@ msgid "Parameter"
 msgstr "پارامتر"
 
 #: public/js/frappe/model/model.js:142
-#: public/js/frappe/views/workspace/workspace.js:617
-#: public/js/frappe/views/workspace/workspace.js:945
-#: public/js/frappe/views/workspace/workspace.js:1192
+#: public/js/frappe/views/workspace/workspace.js:619
+#: public/js/frappe/views/workspace/workspace.js:947
+#: public/js/frappe/views/workspace/workspace.js:1194
 msgid "Parent"
 msgstr "والدین"
 
@@ -23123,7 +23129,7 @@ msgctxt "Form Tour Step"
 msgid "Parent Field"
 msgstr "فیلد والد"
 
-#: core/doctype/doctype/doctype.py:914
+#: core/doctype/doctype/doctype.py:916
 msgid "Parent Field (Tree)"
 msgstr "زمین والد (درخت)"
 
@@ -23133,7 +23139,7 @@ msgctxt "DocType"
 msgid "Parent Field (Tree)"
 msgstr "زمین والد (درخت)"
 
-#: core/doctype/doctype/doctype.py:920
+#: core/doctype/doctype/doctype.py:922
 msgid "Parent Field must be a valid fieldname"
 msgstr "فیلد والد باید یک نام فیلد معتبر باشد"
 
@@ -23143,7 +23149,7 @@ msgctxt "Top Bar Item"
 msgid "Parent Label"
 msgstr "برچسب والد"
 
-#: core/doctype/doctype/doctype.py:1164
+#: core/doctype/doctype/doctype.py:1166
 msgid "Parent Missing"
 msgstr "والد گم شده است"
 
@@ -23610,7 +23616,7 @@ msgctxt "System Settings"
 msgid "Permissions"
 msgstr "مجوزها"
 
-#: core/doctype/doctype/doctype.py:1791 core/doctype/doctype/doctype.py:1801
+#: core/doctype/doctype/doctype.py:1805 core/doctype/doctype/doctype.py:1815
 msgid "Permissions Error"
 msgstr "خطای مجوزها"
 
@@ -23897,7 +23903,7 @@ msgstr "لطفاً حداقل یک کلید ورود به سیستم اجتما�
 #: desk/doctype/notification_log/notification_log.js:45
 #: email/doctype/auto_email_report/auto_email_report.js:17
 #: printing/page/print/print.js:635 printing/page/print/print.js:665
-#: public/js/frappe/utils/utils.js:1417
+#: public/js/frappe/utils/utils.js:1426
 msgid "Please enable pop-ups"
 msgstr "لطفا پنجره های بازشو را فعال کنید"
 
@@ -24081,7 +24087,7 @@ msgstr "لطفاً {0} را انتخاب کنید"
 msgid "Please set Dropbox access keys in site config or doctype"
 msgstr "لطفاً کلیدهای دسترسی Dropbox را در پیکربندی یا doctype سایت تنظیم کنید"
 
-#: contacts/doctype/contact/contact.py:201
+#: contacts/doctype/contact/contact.py:205
 msgid "Please set Email Address"
 msgstr "لطفا آدرس ایمیل را تنظیم کنید"
 
@@ -24330,7 +24336,7 @@ msgctxt "Web Form Field"
 msgid "Precision"
 msgstr "دقت، درستی"
 
-#: core/doctype/doctype/doctype.py:1367
+#: core/doctype/doctype/doctype.py:1369
 msgid "Precision should be between 1 and 6"
 msgstr "دقت باید بین 1 تا 6 باشد"
 
@@ -24486,7 +24492,7 @@ msgctxt "Go to previous slide"
 msgid "Previous"
 msgstr "قبلی"
 
-#: public/js/frappe/form/toolbar.js:289
+#: public/js/frappe/form/toolbar.js:290
 msgid "Previous Document"
 msgstr "سند قبلی"
 
@@ -24539,7 +24545,7 @@ msgstr ""
 #: core/doctype/success_action/success_action.js:56
 #: printing/page/print/print.js:65 public/js/frappe/form/success_action.js:81
 #: public/js/frappe/form/templates/print_layout.html:46
-#: public/js/frappe/form/toolbar.js:331 public/js/frappe/form/toolbar.js:343
+#: public/js/frappe/form/toolbar.js:332 public/js/frappe/form/toolbar.js:344
 #: public/js/frappe/list/bulk_operations.js:87
 #: public/js/frappe/views/reports/query_report.js:1641
 #: public/js/frappe/views/reports/report_view.js:1460
@@ -24921,7 +24927,7 @@ msgstr "در هر صورت انجام شود"
 msgid "Processing"
 msgstr "در حال پردازش"
 
-#: email/doctype/email_queue/email_queue.py:429
+#: email/doctype/email_queue/email_queue.py:434
 msgid "Processing..."
 msgstr "در حال پردازش..."
 
@@ -25017,9 +25023,9 @@ msgid "Provider Name"
 msgstr "نام ارائه دهنده"
 
 #: desk/doctype/note/note_list.js:6 public/js/frappe/views/interaction.js:78
-#: public/js/frappe/views/workspace/workspace.js:624
-#: public/js/frappe/views/workspace/workspace.js:952
-#: public/js/frappe/views/workspace/workspace.js:1198
+#: public/js/frappe/views/workspace/workspace.js:626
+#: public/js/frappe/views/workspace/workspace.js:954
+#: public/js/frappe/views/workspace/workspace.js:1200
 msgid "Public"
 msgstr "عمومی"
 
@@ -25863,6 +25869,10 @@ msgstr ""
 msgid "Records for following doctypes will be filtered"
 msgstr "سوابق برای doctypes زیر فیلتر خواهد شد"
 
+#: core/doctype/doctype/doctype.py:1577
+msgid "Recursive Fetch From"
+msgstr ""
+
 #. Option for the 'Color' (Select) field in DocType 'DocType State'
 #: core/doctype/doctype_state/doctype_state.json
 msgctxt "DocType State"
@@ -25927,11 +25937,11 @@ msgstr "تغییر مسیرها"
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "سرور کش Redis اجرا نمی شود. لطفا با مدیر / پشتیبانی فنی تماس بگیرید"
 
-#: public/js/frappe/form/toolbar.js:472
+#: public/js/frappe/form/toolbar.js:473
 msgid "Redo"
 msgstr "انجام دوباره"
 
-#: public/js/frappe/form/form.js:163 public/js/frappe/form/toolbar.js:480
+#: public/js/frappe/form/form.js:163 public/js/frappe/form/toolbar.js:481
 msgid "Redo last action"
 msgstr "انجام دوباره آخرین کنش"
 
@@ -26353,7 +26363,7 @@ msgstr "ارجاع دهنده"
 #: public/js/frappe/views/reports/query_report.js:1630
 #: public/js/frappe/views/treeview.js:475
 #: public/js/frappe/widgets/chart_widget.js:290
-#: public/js/frappe/widgets/number_card_widget.js:323
+#: public/js/frappe/widgets/number_card_widget.js:324
 msgid "Refresh"
 msgstr "تازه کردن"
 
@@ -26469,7 +26479,7 @@ msgstr "دوباره پیوند داده شد"
 #. Label of a standard navbar item
 #. Type: Action
 #: custom/doctype/customize_form/customize_form.js:120 hooks.py
-#: public/js/frappe/form/toolbar.js:418
+#: public/js/frappe/form/toolbar.js:419
 msgid "Reload"
 msgstr "بارگذاری مجدد"
 
@@ -26507,7 +26517,7 @@ msgctxt "Reminder"
 msgid "Remind At"
 msgstr "یادآوری در"
 
-#: public/js/frappe/form/toolbar.js:446
+#: public/js/frappe/form/toolbar.js:447
 msgid "Remind Me"
 msgstr "به من یادآوری کن"
 
@@ -26558,9 +26568,9 @@ msgstr "حذف ستون"
 msgid "Removed {0}"
 msgstr "{0} حذف شد"
 
-#: custom/doctype/custom_field/custom_field.js:135
-#: public/js/frappe/form/toolbar.js:234 public/js/frappe/form/toolbar.js:238
-#: public/js/frappe/form/toolbar.js:408 public/js/frappe/model/model.js:752
+#: custom/doctype/custom_field/custom_field.js:137
+#: public/js/frappe/form/toolbar.js:235 public/js/frappe/form/toolbar.js:239
+#: public/js/frappe/form/toolbar.js:409 public/js/frappe/model/model.js:752
 #: public/js/frappe/views/treeview.js:290
 msgid "Rename"
 msgstr "تغییر نام"
@@ -26582,7 +26592,7 @@ msgstr "تغییر نام فایل ها و جایگزینی کد در کنترل
 msgid "Reopen"
 msgstr "دوباره باز کنید"
 
-#: public/js/frappe/form/toolbar.js:489
+#: public/js/frappe/form/toolbar.js:490
 msgid "Repeat"
 msgstr "تکرار"
 
@@ -26887,7 +26897,7 @@ msgctxt "Report"
 msgid "Report Type"
 msgstr "نوع گزارش"
 
-#: core/doctype/doctype/doctype.py:1766
+#: core/doctype/doctype/doctype.py:1780
 msgid "Report cannot be set for Single types"
 msgstr "گزارش را نمی توان برای انواع تک تنظیم کرد"
 
@@ -27847,7 +27857,7 @@ msgstr "ردیف"
 msgid "Row #"
 msgstr "ردیف #"
 
-#: core/doctype/doctype/doctype.py:1788 core/doctype/doctype/doctype.py:1798
+#: core/doctype/doctype/doctype.py:1802 core/doctype/doctype/doctype.py:1812
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr "سطر # {0}: کاربر غیر سرپرست نمی‌تواند نقش {1} را روی Doctype سفارشی تنظیم کند."
 
@@ -28054,7 +28064,7 @@ msgstr "تنظیمات پیامک"
 msgid "SMS sent to following numbers: {0}"
 msgstr "پیامک به شماره های زیر ارسال شد: {0}"
 
-#: templates/includes/login/login.js:365
+#: templates/includes/login/login.js:369
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "اس ام اس ارسال نشد لطفا با مدیر تماس بگیرید"
 
@@ -28203,7 +28213,7 @@ msgstr "شنبه"
 #: public/js/frappe/views/kanban/kanban_view.js:343
 #: public/js/frappe/views/reports/query_report.js:1803
 #: public/js/frappe/views/reports/report_view.js:1640
-#: public/js/frappe/views/workspace/workspace.js:498
+#: public/js/frappe/views/workspace/workspace.js:500
 #: public/js/frappe/widgets/base_widget.js:142
 #: public/js/frappe/widgets/quick_list_widget.js:117
 #: public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -28258,14 +28268,14 @@ msgstr "سند را ذخیره کنید."
 
 #: desk/form/save.py:46 model/rename_doc.py:106
 #: printing/page/print_format_builder/print_format_builder.js:845
-#: public/js/frappe/form/toolbar.js:260
+#: public/js/frappe/form/toolbar.js:261
 #: public/js/frappe/views/kanban/kanban_board.bundle.js:916
 msgid "Saved"
 msgstr "ذخیره"
 
 #: public/js/frappe/list/list_settings.js:40
 #: public/js/frappe/views/kanban/kanban_settings.js:47
-#: public/js/frappe/views/workspace/workspace.js:510
+#: public/js/frappe/views/workspace/workspace.js:512
 msgid "Saving"
 msgstr "ذخیره در"
 
@@ -28274,7 +28284,7 @@ msgctxt "Freeze message while saving a document"
 msgid "Saving"
 msgstr "ذخیره در"
 
-#: custom/doctype/customize_form/customize_form.js:388
+#: custom/doctype/customize_form/customize_form.js:411
 msgid "Saving Customization..."
 msgstr "در حال ذخیره سفارشی سازی..."
 
@@ -28422,7 +28432,7 @@ msgctxt "System Health Report"
 msgid "Scheduler Status"
 msgstr ""
 
-#: utils/scheduler.py:208
+#: utils/scheduler.py:227
 msgid "Scheduler can not be re-enabled when maintenance mode is active."
 msgstr "وقتی حالت تعمیر و نگهداری فعال است، زمان‌بند را نمی‌توان دوباره فعال کرد."
 
@@ -28603,7 +28613,7 @@ msgstr "اولویت های جستجو"
 msgid "Search Results for"
 msgstr "نتایج جستجو برای"
 
-#: core/doctype/doctype/doctype.py:1434
+#: core/doctype/doctype/doctype.py:1436
 msgid "Search field {0} is not valid"
 msgstr "فیلد جستجوی {0} معتبر نیست"
 
@@ -28902,7 +28912,7 @@ msgstr "برای شروع، نوع سند یا نقش را انتخاب کنید
 msgid "Select Document Types to set which User Permissions are used to limit access."
 msgstr "برای تعیین اینکه کدام مجوزهای کاربر برای محدود کردن دسترسی استفاده می شود، انواع سند را انتخاب کنید."
 
-#: public/js/frappe/doctype/index.js:200 public/js/frappe/form/toolbar.js:770
+#: public/js/frappe/doctype/index.js:200 public/js/frappe/form/toolbar.js:771
 msgid "Select Field"
 msgstr "فیلد را انتخاب کنید"
 
@@ -29032,11 +29042,11 @@ msgstr "یک سند را برای پیش نمایش داده های درخواس
 msgid "Select a group node first."
 msgstr "ابتدا یک گره گروهی را انتخاب کنید."
 
-#: core/doctype/doctype/doctype.py:1899
+#: core/doctype/doctype/doctype.py:1913
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "یک فیلد فرستنده معتبر برای ایجاد اسناد از ایمیل انتخاب کنید"
 
-#: core/doctype/doctype/doctype.py:1883
+#: core/doctype/doctype/doctype.py:1897
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "یک فیلد موضوع معتبر برای ایجاد اسناد از ایمیل انتخاب کنید"
 
@@ -29303,7 +29313,7 @@ msgctxt "Contact Us Settings"
 msgid "Send enquiries to this email address"
 msgstr "سوالات خود را به این آدرس ایمیل ارسال کنید"
 
-#: templates/includes/login/login.js:68 www/login.html:210
+#: templates/includes/login/login.js:72 www/login.html:210
 msgid "Send login link"
 msgstr "ارسال لینک ورود"
 
@@ -29387,7 +29397,7 @@ msgctxt "DocType"
 msgid "Sender Email Field"
 msgstr "فیلد ایمیل فرستنده"
 
-#: core/doctype/doctype/doctype.py:1902
+#: core/doctype/doctype/doctype.py:1916
 msgid "Sender Field should have Email in options"
 msgstr "فیلد فرستنده باید گزینه های ایمیل را داشته باشد"
 
@@ -29525,7 +29535,7 @@ msgstr "سری به روز شده برای {}"
 msgid "Series counter for {} updated to {} successfully"
 msgstr "شمارنده سری برای {} با موفقیت به {} به روز شد"
 
-#: core/doctype/doctype/doctype.py:1090
+#: core/doctype/doctype/doctype.py:1092
 #: core/doctype/document_naming_settings/document_naming_settings.py:170
 msgid "Series {0} already used in {1}"
 msgstr "سری {0} قبلاً در {1} استفاده شده است"
@@ -29626,7 +29636,7 @@ msgstr "پیش‌فرض‌های جلسه"
 msgid "Session Defaults Saved"
 msgstr "پیش‌فرض‌های جلسه ذخیره شد"
 
-#: app.py:349
+#: app.py:348
 msgid "Session Expired"
 msgstr "جلسه تمام شده"
 
@@ -29662,12 +29672,12 @@ msgid "Set Default Options for all charts on this Dashboard (Ex: \"colors\": [\"
 msgstr "گزینه های پیش فرض را برای همه نمودارها در این داشبورد تنظیم کنید (مثلاً: \"colors\": [\"#d1d8dd\"، \"#ff5858\"])"
 
 #: desk/doctype/dashboard_chart/dashboard_chart.js:467
-#: desk/doctype/number_card/number_card.js:361
+#: desk/doctype/number_card/number_card.js:367
 msgid "Set Dynamic Filters"
 msgstr "فیلترهای پویا را تنظیم کنید"
 
 #: desk/doctype/dashboard_chart/dashboard_chart.js:381
-#: desk/doctype/number_card/number_card.js:277
+#: desk/doctype/number_card/number_card.js:280
 #: website/doctype/web_form/web_form.js:269
 msgid "Set Filters"
 msgstr "فیلترها را تنظیم کنید"
@@ -29852,7 +29862,7 @@ msgstr "راه‌اندازی سیستم شما"
 #: integrations/workspace/integrations/integrations.json
 #: public/js/frappe/form/templates/print_layout.html:25
 #: public/js/frappe/ui/toolbar/toolbar.js:289
-#: public/js/frappe/views/workspace/workspace.js:526
+#: public/js/frappe/views/workspace/workspace.js:528
 msgid "Settings"
 msgstr "تنظیمات"
 
@@ -30057,7 +30067,7 @@ msgstr "میانبرها"
 
 #: public/js/frappe/widgets/base_widget.js:46
 #: public/js/frappe/widgets/base_widget.js:178
-#: templates/includes/login/login.js:81 www/login.html:30
+#: templates/includes/login/login.js:85 www/login.html:30
 msgid "Show"
 msgstr "نمایش دهید"
 
@@ -30754,7 +30764,7 @@ msgstr "مشکلی پیش آمد"
 msgid "Something went wrong during the token generation. Click on {0} to generate a new one."
 msgstr "در طول تولید توکن مشکلی پیش آمد. برای ایجاد یک مورد جدید، روی {0} کلیک کنید."
 
-#: templates/includes/login/login.js:289
+#: templates/includes/login/login.js:293
 msgid "Something went wrong."
 msgstr "مشکلی پیش آمد."
 
@@ -30804,11 +30814,11 @@ msgctxt "Customize Form"
 msgid "Sort Order"
 msgstr "ترتیب مرتب سازی"
 
-#: core/doctype/doctype/doctype.py:1517
+#: core/doctype/doctype/doctype.py:1519
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "فیلد مرتب سازی {0} باید یک نام فیلد معتبر باشد"
 
-#: public/js/frappe/ui/toolbar/about.js:8 public/js/frappe/utils/utils.js:1706
+#: public/js/frappe/ui/toolbar/about.js:8 public/js/frappe/utils/utils.js:1715
 #: website/report/website_analytics/website_analytics.js:38
 msgid "Source"
 msgstr "منبع"
@@ -31521,7 +31531,7 @@ msgctxt "DocType"
 msgid "Subject Field"
 msgstr "زمینه موضوعی"
 
-#: core/doctype/doctype/doctype.py:1892
+#: core/doctype/doctype/doctype.py:1906
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "نوع فیلد موضوع باید داده، متن، متن طولانی، متن کوچک، ویرایشگر متن باشد"
 
@@ -31699,8 +31709,8 @@ msgstr "عنوان فرعی"
 #: desk/doctype/desktop_icon/desktop_icon.py:446
 #: public/js/frappe/form/grid.js:1142
 #: public/js/frappe/views/translation_manager.js:21
-#: templates/includes/login/login.js:226 templates/includes/login/login.js:232
-#: templates/includes/login/login.js:265 templates/includes/login/login.js:273
+#: templates/includes/login/login.js:230 templates/includes/login/login.js:236
+#: templates/includes/login/login.js:269 templates/includes/login/login.js:277
 #: templates/pages/integrations/gcalendar-success.html:9
 #: workflow/doctype/workflow_action/workflow_action.py:166
 msgid "Success"
@@ -32283,7 +32293,7 @@ msgctxt "DocType Link"
 msgid "Table Fieldname"
 msgstr "نام فیلد جدول"
 
-#: core/doctype/doctype/doctype.py:1170
+#: core/doctype/doctype/doctype.py:1172
 msgid "Table Fieldname Missing"
 msgstr "نام فیلد جدول وجود ندارد"
 
@@ -32756,7 +32766,7 @@ msgstr "پیوند بازنشانی رمز عبور منقضی شده است"
 msgid "The reset password link has either been used before or is invalid"
 msgstr "پیوند بازنشانی رمز عبور یا قبلا استفاده شده است یا نامعتبر است"
 
-#: app.py:368 public/js/frappe/request.js:147
+#: app.py:367 public/js/frappe/request.js:147
 msgid "The resource you are looking for is not available"
 msgstr "منبع مورد نظر شما در دسترس نیست"
 
@@ -32855,7 +32865,7 @@ msgstr "{0} با فیلترهای مشابه از قبل در صف وجود دا
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr "در یک فرم وب فقط 9 فیلد شکستگی صفحه وجود دارد"
 
-#: core/doctype/doctype/doctype.py:1410
+#: core/doctype/doctype/doctype.py:1412
 msgid "There can be only one Fold in a form"
 msgstr "در یک فرم فقط یک فولد می تواند وجود داشته باشد"
 
@@ -32965,7 +32975,7 @@ msgstr "این عمل برگشت ناپذیر است. آیا مایل هستید
 msgid "This action is only allowed for {}"
 msgstr "این عمل فقط برای {} مجاز است"
 
-#: public/js/frappe/form/toolbar.js:107 public/js/frappe/model/model.js:735
+#: public/js/frappe/form/toolbar.js:108 public/js/frappe/model/model.js:735
 msgid "This cannot be undone"
 msgstr "این قابل بازگشت نیست"
 
@@ -32985,7 +32995,7 @@ msgstr "در صورت تنظیم این نمودار برای همه کاربر�
 msgid "This doctype has no orphan fields to trim"
 msgstr "این doctype هیچ زمینه یتیمی برای اصلاح ندارد"
 
-#: core/doctype/doctype/doctype.py:1035
+#: core/doctype/doctype/doctype.py:1037
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr ""
 
@@ -33420,11 +33430,11 @@ msgctxt "Activity Log"
 msgid "Timeline Name"
 msgstr "نام خط زمانی"
 
-#: core/doctype/doctype/doctype.py:1505
+#: core/doctype/doctype/doctype.py:1507
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "فیلد جدول زمانی باید پیوند یا پیوند پویا باشد"
 
-#: core/doctype/doctype/doctype.py:1501
+#: core/doctype/doctype/doctype.py:1503
 msgid "Timeline field must be a valid fieldname"
 msgstr "فیلد جدول زمانی باید یک نام فیلد معتبر باشد"
 
@@ -33469,9 +33479,9 @@ msgstr "مهر زمان"
 
 #: core/doctype/doctype/boilerplate/controller_list.html:14
 #: core/doctype/doctype/boilerplate/controller_list.html:23
-#: public/js/frappe/views/workspace/workspace.js:610
-#: public/js/frappe/views/workspace/workspace.js:939
-#: public/js/frappe/views/workspace/workspace.js:1186
+#: public/js/frappe/views/workspace/workspace.js:612
+#: public/js/frappe/views/workspace/workspace.js:941
+#: public/js/frappe/views/workspace/workspace.js:1188
 msgid "Title"
 msgstr "عنوان"
 
@@ -33625,7 +33635,7 @@ msgctxt "Website Settings"
 msgid "Title Prefix"
 msgstr "پیشوند عنوان"
 
-#: core/doctype/doctype/doctype.py:1442
+#: core/doctype/doctype/doctype.py:1444
 msgid "Title field must be a valid fieldname"
 msgstr "فیلد عنوان باید یک نام فیلد معتبر باشد"
 
@@ -34123,7 +34133,7 @@ msgstr "پیگیری کنید که آیا ایمیل شما توسط گیرند�
 msgid "Track milestones for any document"
 msgstr "ردیابی نقاط عطف برای هر سند"
 
-#: public/js/frappe/utils/utils.js:1757
+#: public/js/frappe/utils/utils.js:1766
 msgid "Tracking URL generated and copied to clipboard"
 msgstr "URL ردیابی تولید و در کلیپ بورد کپی شد"
 
@@ -34601,15 +34611,15 @@ msgstr "لغو اختصاص شرط"
 msgid "Uncaught Server Exception"
 msgstr "استثنای سرور کشف نشده"
 
-#: public/js/frappe/form/toolbar.js:93
+#: public/js/frappe/form/toolbar.js:94
 msgid "Unchanged"
 msgstr "بدون تغییر"
 
-#: public/js/frappe/form/toolbar.js:460
+#: public/js/frappe/form/toolbar.js:461
 msgid "Undo"
 msgstr "واگرد"
 
-#: public/js/frappe/form/toolbar.js:468
+#: public/js/frappe/form/toolbar.js:469
 msgid "Undo last action"
 msgstr "واگرد آخرین اقدام"
 
@@ -34629,7 +34639,7 @@ msgctxt "System Health Report"
 msgid "Unhandled Emails"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:567
+#: public/js/frappe/views/workspace/workspace.js:569
 msgid "Unhide Workspace"
 msgstr "نمایش محیط کار"
 
@@ -34773,14 +34783,14 @@ msgstr "رویدادهای آینده برای امروز"
 
 #: core/doctype/data_import/data_import_list.js:36
 #: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:23
-#: custom/doctype/customize_form/customize_form.js:415
+#: custom/doctype/customize_form/customize_form.js:438
 #: desk/doctype/bulk_update/bulk_update.js:15
 #: printing/page/print_format_builder/print_format_builder.js:447
 #: printing/page/print_format_builder/print_format_builder.js:501
 #: printing/page/print_format_builder/print_format_builder.js:670
 #: printing/page/print_format_builder/print_format_builder.js:757
 #: public/js/frappe/form/grid_row.js:404
-#: public/js/frappe/views/workspace/workspace.js:658
+#: public/js/frappe/views/workspace/workspace.js:660
 msgid "Update"
 msgstr "به روز رسانی"
 
@@ -34796,7 +34806,7 @@ msgctxt "Document Naming Settings"
 msgid "Update Amendment Naming"
 msgstr "به روز رسانی اصلاحیه نامگذاری"
 
-#: public/js/frappe/views/workspace/workspace.js:607
+#: public/js/frappe/views/workspace/workspace.js:609
 msgid "Update Details"
 msgstr "به روز رسانی جزئیات"
 
@@ -34907,7 +34917,7 @@ msgctxt "Freeze message while updating a document"
 msgid "Updating"
 msgstr "در حال بروز رسانی"
 
-#: email/doctype/email_queue/email_queue.py:428
+#: email/doctype/email_queue/email_queue.py:433
 msgid "Updating Email Queue Statuses. The emails will be picked up in the next scheduled run."
 msgstr "به روز رسانی وضعیت های صف ایمیل. ایمیل ها در اجرای برنامه ریزی شده بعدی دریافت خواهند شد."
 
@@ -34923,7 +34933,7 @@ msgstr "به روز رسانی تنظیمات جهانی"
 msgid "Updating naming series options"
 msgstr "در حال به‌روزرسانی گزینه‌های سری نام‌گذاری"
 
-#: public/js/frappe/form/toolbar.js:126
+#: public/js/frappe/form/toolbar.js:127
 msgid "Updating related fields..."
 msgstr "به روز رسانی فیلدهای مرتبط..."
 
@@ -35521,7 +35531,7 @@ msgstr "کاربر می تواند با استفاده از شناسه ایمی�
 msgid "User does not exist"
 msgstr "کاربر وجود ندارد"
 
-#: templates/includes/login/login.js:288
+#: templates/includes/login/login.js:292
 msgid "User does not exist."
 msgstr "کاربر وجود ندارد."
 
@@ -35574,6 +35584,10 @@ msgstr "کاربر {0} به این سند دسترسی ندارد"
 #: permissions.py:160
 msgid "User {0} does not have doctype access via role permission for document {1}"
 msgstr "کاربر {0} دسترسی doctype از طریق مجوز نقش برای سند {1} ندارد"
+
+#: desk/doctype/workspace/workspace.py:253
+msgid "User {0} does not have the permission to create a Workspace."
+msgstr ""
 
 #: templates/emails/data_deletion_approval.html:1
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:108
@@ -35678,11 +35692,11 @@ msgctxt "OAuth Authorization Code"
 msgid "Valid"
 msgstr "معتبر"
 
-#: templates/includes/login/login.js:48 templates/includes/login/login.js:61
+#: templates/includes/login/login.js:52 templates/includes/login/login.js:65
 msgid "Valid Login id required."
 msgstr "شناسه ورود معتبر مورد نیاز است."
 
-#: templates/includes/login/login.js:35
+#: templates/includes/login/login.js:39
 msgid "Valid email and name required"
 msgstr "ایمیل و نام معتبر مورد نیاز است"
 
@@ -35718,7 +35732,7 @@ msgstr "اعتبار"
 #: desk/doctype/dashboard_chart/dashboard_chart.js:305
 #: desk/doctype/dashboard_chart/dashboard_chart.js:439
 #: desk/doctype/number_card/number_card.js:205
-#: desk/doctype/number_card/number_card.js:333
+#: desk/doctype/number_card/number_card.js:336
 #: email/doctype/auto_email_report/auto_email_report.js:92
 #: public/js/frappe/list/bulk_operations.js:306
 #: public/js/frappe/list/bulk_operations.js:368
@@ -35879,7 +35893,7 @@ msgstr "کد تایید"
 msgid "Verification Link"
 msgstr "پیوند تأیید"
 
-#: templates/includes/login/login.js:379
+#: templates/includes/login/login.js:383
 msgid "Verification code email not sent. Please contact Administrator."
 msgstr "ایمیل کد تأیید ارسال نشد. لطفا با مدیر تماس بگیرید"
 
@@ -35901,7 +35915,7 @@ msgstr "تأیید کنید"
 msgid "Verify Password"
 msgstr "تائید رمز عبور"
 
-#: templates/includes/login/login.js:167
+#: templates/includes/login/login.js:171
 msgid "Verifying..."
 msgstr "در حال تأیید..."
 
@@ -35931,7 +35945,7 @@ msgstr "چشم انداز"
 msgid "View All"
 msgstr "مشاهده همه"
 
-#: public/js/frappe/form/toolbar.js:517
+#: public/js/frappe/form/toolbar.js:518
 msgid "View Audit Trail"
 msgstr ""
 
@@ -36209,7 +36223,7 @@ msgstr "صفحه وب"
 msgid "Web Page Block"
 msgstr "مسدود کردن صفحه وب"
 
-#: public/js/frappe/utils/utils.js:1698
+#: public/js/frappe/utils/utils.js:1707
 msgid "Web Page URL"
 msgstr "URL صفحه وب"
 
@@ -36423,7 +36437,7 @@ msgctxt "DocType"
 msgid "Website Search Field"
 msgstr "فیلد جستجوی وب سایت"
 
-#: core/doctype/doctype/doctype.py:1489
+#: core/doctype/doctype/doctype.py:1491
 msgid "Website Search Field must be a valid fieldname"
 msgstr "فیلد جستجوی وب سایت باید یک نام فیلد معتبر باشد"
 
@@ -37044,19 +37058,19 @@ msgstr "فهرست سریع محیط کار"
 msgid "Workspace Shortcut"
 msgstr "میانبر محیط کار"
 
-#: desk/doctype/workspace/workspace.py:281
+#: desk/doctype/workspace/workspace.py:285
 msgid "Workspace not found"
 msgstr "محیط کار پیدا نشد"
 
-#: public/js/frappe/views/workspace/workspace.js:1276
+#: public/js/frappe/views/workspace/workspace.js:1278
 msgid "Workspace {0} Created Successfully"
 msgstr "محیط کار {0} با موفقیت ایجاد شد"
 
-#: public/js/frappe/views/workspace/workspace.js:905
+#: public/js/frappe/views/workspace/workspace.js:907
 msgid "Workspace {0} Deleted Successfully"
 msgstr "محیط کار {0} با موفقیت حذف شد"
 
-#: public/js/frappe/views/workspace/workspace.js:683
+#: public/js/frappe/views/workspace/workspace.js:685
 msgid "Workspace {0} Edited Successfully"
 msgstr "Workspace {0} با موفقیت ویرایش شد"
 
@@ -37495,7 +37509,7 @@ msgstr "شما مجوزهای خواندن یا انتخاب برای {} را ن
 msgid "You do not have enough permissions to access this resource. Please contact your manager to get access."
 msgstr "شما مجوز کافی برای دسترسی به این منبع را ندارید. لطفاً برای دسترسی با مدیر خود تماس بگیرید."
 
-#: app.py:359
+#: app.py:358
 msgid "You do not have enough permissions to complete the action"
 msgstr "شما مجوز کافی برای تکمیل عمل را ندارید"
 
@@ -37609,7 +37623,7 @@ msgstr "برای استفاده از این فرم باید وارد سیستم 
 msgid "You must login to submit this form"
 msgstr "برای ارسال این فرم باید وارد شوید"
 
-#: desk/doctype/workspace/workspace.py:73
+#: desk/doctype/workspace/workspace.py:71
 msgid "You need to be Workspace Manager to edit this document"
 msgstr "برای ویرایش این سند باید مدیر محیط کار باشید"
 
@@ -37776,7 +37790,7 @@ msgstr "نام و آدرس سازمان شما برای پاورقی ایمیل.
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "درخواست شما دریافت شد. ما به زودی پاسخ خواهیم داد. اگر اطلاعات بیشتری دارید، لطفا به این ایمیل پاسخ دهید."
 
-#: app.py:350
+#: app.py:349
 msgid "Your session has expired, please login again to continue."
 msgstr "جلسه شما منقضی شده است، لطفا برای ادامه دوباره وارد شوید."
 
@@ -38456,19 +38470,19 @@ msgctxt "RQ Worker"
 msgid "short"
 msgstr "کوتاه"
 
-#: public/js/frappe/widgets/number_card_widget.js:281
+#: public/js/frappe/widgets/number_card_widget.js:282
 msgid "since last month"
 msgstr "از ماه گذشته"
 
-#: public/js/frappe/widgets/number_card_widget.js:280
+#: public/js/frappe/widgets/number_card_widget.js:281
 msgid "since last week"
 msgstr "از هفته گذشته"
 
-#: public/js/frappe/widgets/number_card_widget.js:282
+#: public/js/frappe/widgets/number_card_widget.js:283
 msgid "since last year"
 msgstr "از سال قبل"
 
-#: public/js/frappe/widgets/number_card_widget.js:279
+#: public/js/frappe/widgets/number_card_widget.js:280
 msgid "since yesterday"
 msgstr "از دیروز"
 
@@ -38864,6 +38878,10 @@ msgstr "{0} {1} را به {2} تغییر داد"
 msgid "{0} comments"
 msgstr "{0} نظر"
 
+#: core/doctype/doctype/doctype.py:1574
+msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
+msgstr ""
+
 #: public/js/frappe/views/interaction.js:261
 msgid "{0} created successfully"
 msgstr "{0} با موفقیت ایجاد شد"
@@ -38977,7 +38995,7 @@ msgstr "اگر در عرض {1} ثانیه هدایت نشدید، {0}"
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr "{0} در ردیف {1} نمی‌تواند هم URL و هم موارد فرزند را داشته باشد"
 
-#: core/doctype/doctype/doctype.py:915
+#: core/doctype/doctype/doctype.py:917
 msgid "{0} is a mandatory field"
 msgstr "{0} یک فیلد اجباری است"
 
@@ -38985,7 +39003,7 @@ msgstr "{0} یک فیلد اجباری است"
 msgid "{0} is a not a valid zip file"
 msgstr "{0} یک فایل فشرده معتبر نیست"
 
-#: core/doctype/doctype/doctype.py:1573
+#: core/doctype/doctype/doctype.py:1587
 msgid "{0} is an invalid Data field."
 msgstr "{0} یک فیلد داده نامعتبر است."
 
@@ -39387,31 +39405,31 @@ msgstr "{0}، ردیف {1}"
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: «{1}» ({3}) کوتاه می‌شود، زیرا حداکثر کاراکتر مجاز {2} است."
 
-#: core/doctype/doctype/doctype.py:1757
+#: core/doctype/doctype/doctype.py:1771
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: نمی‌توان Amend را بدون لغو تنظیم کرد"
 
-#: core/doctype/doctype/doctype.py:1775
+#: core/doctype/doctype/doctype.py:1789
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr "{0}: اگر قابل ارسال نباشد، نمی توان Assign Amend را تنظیم کرد"
 
-#: core/doctype/doctype/doctype.py:1773
+#: core/doctype/doctype/doctype.py:1787
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr "{0}: در صورتی که قابل ارسال نباشد، نمی توان تخصیص ارسال را تنظیم کرد"
 
-#: core/doctype/doctype/doctype.py:1752
+#: core/doctype/doctype/doctype.py:1766
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr "{0}: لغو بدون ارسال قابل تنظیم نیست"
 
-#: core/doctype/doctype/doctype.py:1759
+#: core/doctype/doctype/doctype.py:1773
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0}: نمی‌توان Import را بدون ایجاد تنظیم کرد"
 
-#: core/doctype/doctype/doctype.py:1755
+#: core/doctype/doctype/doctype.py:1769
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr "{0}: ارسال، لغو، اصلاح بدون نوشتن امکان‌پذیر نیست"
 
-#: core/doctype/doctype/doctype.py:1779
+#: core/doctype/doctype/doctype.py:1793
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: نمی توان وارد کردن را به عنوان {1} تنظیم کرد، قابل وارد کردن نیست"
 
@@ -39419,43 +39437,43 @@ msgstr "{0}: نمی توان وارد کردن را به عنوان {1} تنظی
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: سند تکراری جدید پیوست نشد. برای فعال کردن پیوست کردن سند در ایمیل اعلان تکرار خودکار، {1} را در تنظیمات چاپ فعال کنید"
 
-#: core/doctype/doctype/doctype.py:1393
+#: core/doctype/doctype/doctype.py:1395
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: فیلد «{1}» را نمی‌توان به‌عنوان منحصربه‌فرد تنظیم کرد زیرا دارای مقادیر غیر منحصر به فرد است"
 
-#: core/doctype/doctype/doctype.py:1301
+#: core/doctype/doctype/doctype.py:1303
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: فیلد {1} در ردیف {2} بدون پیش‌فرض نمی‌تواند پنهان و اجباری باشد"
 
-#: core/doctype/doctype/doctype.py:1260
+#: core/doctype/doctype/doctype.py:1262
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: فیلد {1} از نوع {2} نمی تواند اجباری باشد"
 
-#: core/doctype/doctype/doctype.py:1248
+#: core/doctype/doctype/doctype.py:1250
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: نام فیلد {1} چندین بار در ردیف‌های {2} ظاهر می‌شود"
 
-#: core/doctype/doctype/doctype.py:1380
+#: core/doctype/doctype/doctype.py:1382
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: نوع فیلد {1} برای {2} نمی تواند منحصر به فرد باشد"
 
-#: core/doctype/doctype/doctype.py:1712
+#: core/doctype/doctype/doctype.py:1726
 msgid "{0}: No basic permissions set"
 msgstr "{0}: هیچ مجوز اولیه تنظیم نشده است"
 
-#: core/doctype/doctype/doctype.py:1726
+#: core/doctype/doctype/doctype.py:1740
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: فقط یک قانون با همان نقش، سطح و {1} مجاز است"
 
-#: core/doctype/doctype/doctype.py:1282
+#: core/doctype/doctype/doctype.py:1284
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: گزینه‌ها باید یک DocType معتبر برای فیلد {1} در ردیف {2} باشند."
 
-#: core/doctype/doctype/doctype.py:1271
+#: core/doctype/doctype/doctype.py:1273
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: گزینه‌های مورد نیاز برای فیلد پیوند یا نوع جدول {1} در ردیف {2}"
 
-#: core/doctype/doctype/doctype.py:1289
+#: core/doctype/doctype/doctype.py:1291
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: گزینه‌های {1} باید با نام doctype {2} برای فیلد {3} باشد."
 
@@ -39463,7 +39481,7 @@ msgstr "{0}: گزینه‌های {1} باید با نام doctype {2} برای �
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: سایر قوانین مجوز نیز ممکن است اعمال شوند"
 
-#: core/doctype/doctype/doctype.py:1741
+#: core/doctype/doctype/doctype.py:1755
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: مجوز در سطح 0 باید قبل از تنظیم سطوح بالاتر تنظیم شود"
 
@@ -39471,13 +39489,13 @@ msgstr "{0}: مجوز در سطح 0 باید قبل از تنظیم سطوح ب�
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr "{0}: در صورت نیاز می توانید از طریق {1} محدودیت فیلد را افزایش دهید"
 
-#: core/doctype/doctype/doctype.py:1235
+#: core/doctype/doctype/doctype.py:1237
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr "{0}: نام فیلد را نمی توان روی کلمه کلیدی رزرو شده تنظیم کرد {1}"
 
 #: contacts/doctype/address/address.js:35
-#: contacts/doctype/contact/contact.js:78
-#: public/js/frappe/views/workspace/workspace.js:169
+#: contacts/doctype/contact/contact.js:83
+#: public/js/frappe/views/workspace/workspace.js:170
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
@@ -39489,7 +39507,7 @@ msgstr "{0}: {1} روی حالت {2} تنظیم شده است"
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} در مقابل {2}"
 
-#: core/doctype/doctype/doctype.py:1401
+#: core/doctype/doctype/doctype.py:1403
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}: نوع فیلد {1} برای {2} قابل نمایه سازی نیست"
 
@@ -39509,7 +39527,7 @@ msgstr "{count} ردیف انتخاب شد"
 msgid "{count} rows selected"
 msgstr "{count} ردیف انتخاب شد"
 
-#: core/doctype/doctype/doctype.py:1455
+#: core/doctype/doctype/doctype.py:1457
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} یک الگوی نام فیلد معتبر نیست. باید {{field_name}} باشد."
 

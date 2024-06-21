@@ -338,5 +338,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "subject",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

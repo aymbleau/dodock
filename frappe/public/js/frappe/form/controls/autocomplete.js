@@ -105,7 +105,7 @@ frappe.ui.form.ControlAutocomplete = class ControlAutoComplete extends frappe.ui
 			}
 		};
 
-		this.$input.on("input", frappe.utils.debounce(refresh_options, 500));
+		this.$input.on("input", frappe.utils.debounce(refresh_options, 100));
 
 		this.$input.on("focus", (e) => {
 			if (!this.$input.val()) {

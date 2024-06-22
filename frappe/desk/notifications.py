@@ -337,33 +337,61 @@ def get_internal_links(doc, link, link_doctype):
 
 
 def get_external_links(doctype, name, links):
-	filters = get_filters_for(doctype)
 	fieldname = links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
-	data = {"doctype": doctype}
+	filters = {fieldname: name}
 
-	if filters:
-		# get the fieldname for the current document
-		# we only need open documents related to the current document
-		filters[fieldname] = name
-		total = len(
-			frappe.get_all(
-				doctype, fields="name", filters=filters, limit=100, distinct=True, ignore_ifnull=True
-			)
-		)
-		data["open_count"] = total
-	else:
-		data["open_count"] = 0
+	# updating filters based on dynamic_links
+	if dynamic_link_filters := get_dynamic_link_filters(doctype, links, fieldname):
+		filters.update(dynamic_link_filters)
 
-	all_docs = frappe.get_all(
-		doctype, fields="name", filters={fieldname: name}, limit=100, distinct=True, ignore_ifnull=True
+	total_count, first_doc_name = get_doc_count(doctype, filters, with_first_name=True)  # @dokos
+
+	open_count = 0
+	if open_count_filters := get_filters_for(doctype):
+		filters.update(open_count_filters)
+		open_count = get_doc_count(doctype, filters)
+
+	return {
+		"doctype": doctype,
+		"count": total_count,
+		"open_count": open_count,
+		"docname": first_doc_name,  # @dokos: Directly go to link if only link
+	}
+
+
+def get_doc_count(doctype, filters, with_first_name=False):
+	# @dokos: Returns the name of the first document if it's the only match
+	# @dokos: to make it easy to directly go to first match
+	data = frappe.get_all(
+		doctype,
+		pluck="name",
+		filters=filters,
+		limit=100,
+		distinct=True,
+		ignore_ifnull=True,
 	)
-	total = len(all_docs)
-	data["count"] = total
+	if with_first_name:
+		return len(data), (data[0] if len(data) == 1 else "")
+	return len(data)
 
-	if total == 1:
-		data["docname"] = all_docs[0].name
 
-	return data
+def get_dynamic_link_filters(doctype, links, fieldname):
+	"""
+	- Updating filters based on dynamic_links specified in the dashboard data.
+	- Eg: "dynamic_links": {"fieldname": ["dynamic_fieldvalue", "dynamic_fieldname"]},
+	"""
+	dynamic_link = links.get("dynamic_links", {}).get(fieldname)
+
+	if not dynamic_link:
+		return
+
+	doctype_value, doctype_fieldname = dynamic_link
+
+	meta = frappe.get_meta(doctype)
+	if not meta.has_field(doctype_fieldname):
+		return
+
+	return {doctype_fieldname: doctype_value}
 
 
 def notify_mentions(ref_doctype, ref_name, content):

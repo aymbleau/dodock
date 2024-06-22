@@ -224,7 +224,7 @@
    "fieldtype": "Code",
    "ignore_xss_filter": 1,
    "label": "Message",
-   "options": "HTML"
+   "options": "Jinja"
   },
   {
    "depends_on": "eval:in_list(['Email', 'SMS', 'WhatsApp'], doc.channel)",
@@ -316,7 +316,7 @@
  ],
  "icon": "fa fa-envelope",
  "links": [],
- "modified": "2023-11-17 08:48:25.616203",
+ "modified": "2024-06-17 04:03:22.591781",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

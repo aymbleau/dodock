@@ -31,12 +31,18 @@ function authenticate_with_frappe(socket, next) {
 		return;
 	}
 
-	let auth_req = request.get(get_url(socket, "/api/method/frappe.realtime.get_user_info"));
-	if (cookies.sid) {
-		auth_req = auth_req.query({ sid: cookies.sid });
-	} else {
-		auth_req = auth_req.set("Authorization", authorization_header);
-	}
+		let headers = {};
+		if (socket.authorization_header) {
+			headers["Authorization"] = socket.authorization_header;
+		} else if (socket.sid) {
+			headers["Cookie"] = `sid=${socket.sid}`;
+		}
+
+		return fetch(get_url(socket, path), {
+			...opts,
+			headers,
+		});
+	};
 
 	auth_req
 		.type("form")

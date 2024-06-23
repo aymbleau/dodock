@@ -127,7 +127,7 @@ export default class ChartWidget extends Widget {
 		if (this.chart_doc.type == "Heatmap") {
 			filters = [
 				{
-					label: this.chart_settings.heatmap_year || this.chart_doc.heatmap_year,
+					label: __(this.chart_settings.heatmap_year) || __(this.chart_doc.heatmap_year),
 					options: frappe.dashboard_utils.get_years_since_creation(
 						frappe.boot.user.creation
 					),
@@ -143,14 +143,9 @@ export default class ChartWidget extends Widget {
 		} else {
 			filters = [
 				{
-					label: this.chart_settings.time_interval || this.chart_doc.time_interval,
-					options: [
-						{ label: __("Yearly"), value: "Yearly" },
-						{ label: __("Quarterly"), value: "Quarterly" },
-						{ label: __("Monthly"), value: "Monthly" },
-						{ label: __("Weekly"), value: "Weekly" },
-						{ label: __("Daily"), value: "Daily" },
-					],
+					label:
+						__(this.chart_settings.time_interval) || __(this.chart_doc.time_interval),
+					options: ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"],
 					icon: "calendar",
 					class: "time-interval-filter",
 					action: (selected_item) => {
@@ -492,7 +487,9 @@ export default class ChartWidget extends Widget {
 				${actions
 					.map(
 						(action) =>
-							`<li><a class="dropdown-item" data-action="${action.action}">${action.label}</a></li>`
+							`<li><a class="dropdown-item" data-action="${action.action}">${__(
+								action.label
+							)}</a></li>`
 					)
 					.join("")}
 			</ul>

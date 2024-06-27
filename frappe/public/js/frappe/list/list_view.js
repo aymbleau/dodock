@@ -951,7 +951,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const css_class = [
 			"list-row-col ellipsis",
 			class_map[col.type],
-			frappe.model.is_numeric_field(df) ? "text-right" : "",
+			df.fieldtype == "Date" ? "tabular-nums" : "",
+			frappe.model.is_numeric_field(df) ? "text-right tabular-nums" : "",
 		].join(" ");
 
 		let column_html;

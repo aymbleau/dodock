@@ -80,8 +80,8 @@ frappe.ui.form.ControlSelect = class ControlSelect extends frappe.ui.form.Contro
 			frappe.ui.form.add_options(
 				this.$input,
 				options || [],
-				this.df.context || this.df.parent || this.doctype,
-				this.df.sort_options
+				this.df.sort_options,
+				this.df.context || this.df.parent || this.doctype
 			);
 
 			if (value === undefined && selected) {
@@ -112,7 +112,7 @@ frappe.ui.form.ControlSelect = class ControlSelect extends frappe.ui.form.Contro
 	}
 };
 
-frappe.ui.form.add_options = function (input, options_list, doctype, sort) {
+frappe.ui.form.add_options = function (input, options_list, sort, doctype) {
 	let $select = $(input);
 	if (!Array.isArray(options_list)) {
 		return $select;
@@ -173,7 +173,7 @@ function parse_option(v, doctype) {
 
 		if (is_value_null && is_label_null && typeof v !== "object") {
 			value = v;
-			label = __(v, null, doctype); //@dokos
+			label = __(v, null, doctype);
 		} else {
 			value = is_value_null ? "" : v.value;
 			label = is_label_null ? __(value, null, doctype) : __(v.label, null, doctype);

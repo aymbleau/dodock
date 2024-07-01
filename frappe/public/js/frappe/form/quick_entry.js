@@ -203,9 +203,9 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm {
 								});
 							},
 						]);
-					} else {
-						me.process_after_insert(r);
 					}
+
+					me.process_after_insert(r);
 				},
 				error: function () {
 					if (!me.skip_redirect_on_error) {

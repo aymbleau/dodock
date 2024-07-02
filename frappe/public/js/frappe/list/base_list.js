@@ -206,17 +206,6 @@ frappe.views.BaseList = class BaseList {
 
 	setup_view_menu() {
 		if (frappe.boot.desk_settings.view_switcher && !this.meta.force_re_route_to_default_view) {
-			const icon_map = {
-				Image: "image-view",
-				List: "list",
-				Report: "small-file",
-				Calendar: "calendar",
-				Gantt: "gantt",
-				Kanban: "kanban",
-				Dashboard: "dashboard",
-				Map: "map",
-			};
-
 			const label_map = {
 				List: __("List View"),
 				Report: __("Report View"),
@@ -228,11 +217,20 @@ frappe.views.BaseList = class BaseList {
 				Inbox: __("Inbox View"),
 				Tree: __("Tree View"),
 				Map: __("Map View"),
+				Planning: __("Planning View"),
 			};
+
+			// @dokos: Better view picker on mobile
+			const parent = $("<div class='view-actions'>").insertAfter(this.page.custom_actions);
+
+			// Custom actions is hidden by default, until a custom button group is added WITHOUT the `parent` parameter
+			// Because we DO provide the `parent` parameter here, we need to make sure the custom_actions are visible.
+			this.page.custom_actions.removeClass("hide");
 
 			this.views_menu = this.page.add_custom_button_group(
 				label_map[this.view_name] || label_map["List"],
-				icon_map[this.view_name] || "list"
+				BaseList.icon_map[this.view_name] || "list",
+				parent
 			);
 			this.views_list = new frappe.views.ListViewSelect({
 				doctype: this.doctype,
@@ -240,7 +238,7 @@ frappe.views.BaseList = class BaseList {
 				page: this.page,
 				list_view: this,
 				sidebar: this.list_sidebar,
-				icon_map: icon_map,
+				icon_map: BaseList.icon_map,
 				label_map: label_map,
 			});
 		}

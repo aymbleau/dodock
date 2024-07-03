@@ -124,33 +124,6 @@ class WidgetDialog {
 	}
 }
 
-class ChartDialog extends WidgetDialog {
-	constructor(opts) {
-		super(opts);
-	}
-
-	get_fields() {
-		return [
-			{
-				fieldtype: "Link",
-				fieldname: "chart_name",
-				label: __("Chart Name"),
-				options: "Dashboard Chart",
-				reqd: 1,
-			},
-			{
-				fieldtype: "Data",
-				fieldname: "label",
-				label: "Label",
-			},
-		];
-	}
-
-	process_data(data) {
-		data.label = data.label ? data.label : data.chart_name;
-		return data;
-	}
-}
 class QuickListDialog extends WidgetDialog {
 	constructor(opts) {
 		super(opts);
@@ -345,7 +318,7 @@ class CardDialog extends WidgetDialog {
 					{
 						fieldname: "icon",
 						fieldtype: "Icon",
-						label: "Icon",
+						label: __("Icon"),
 					},
 					{
 						fieldname: "column_break_7",
@@ -526,7 +499,7 @@ class ShortcutDialog extends WidgetDialog {
 				fieldtype: "Select",
 				fieldname: "doc_view",
 				label: __("DocType View"),
-				options: "List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nKanban\nImage",
+				options: "List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
 				description: __(
 					"Which view of the associated DocType should this shortcut take you to?"
 				),

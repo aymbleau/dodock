@@ -134,7 +134,7 @@ class QuickListDialog extends WidgetDialog {
 			{
 				fieldtype: "Link",
 				fieldname: "document_type",
-				label: "DocType",
+				label: __("DocType"),
 				options: "DocType",
 				reqd: 1,
 				onchange: () => {
@@ -157,7 +157,7 @@ class QuickListDialog extends WidgetDialog {
 			{
 				fieldtype: "Data",
 				fieldname: "label",
-				label: "Label",
+				label: __("Label"),
 			},
 			{
 				fieldtype: "Section Break",
@@ -234,7 +234,7 @@ class OnboardingDialog extends WidgetDialog {
 			{
 				fieldtype: "Link",
 				fieldname: "onboarding_name",
-				label: "Onboarding Name",
+				label: __("Onboarding Name"),
 				options: "Module Onboarding",
 				reqd: 1,
 			},
@@ -286,7 +286,7 @@ class CardDialog extends WidgetDialog {
 						fieldname: "link_type",
 						fieldtype: "Select",
 						in_list_view: 1,
-						label: "Link Type",
+						label: __("Link Type"),
 						reqd: 1,
 						options: ["DocType", "Page", "Report"],
 					},
@@ -294,7 +294,8 @@ class CardDialog extends WidgetDialog {
 						fieldname: "link_to",
 						fieldtype: "Dynamic Link",
 						in_list_view: 1,
-						label: "Link To",
+						label: __("Link To"),
+						reqd: 1,
 						get_options: (df) => {
 							return df.doc.link_type;
 						},
@@ -309,31 +310,42 @@ class CardDialog extends WidgetDialog {
 						},
 					},
 					{
+						fieldname: "label",
+						fieldtype: "Data",
+						in_list_view: 1,
+						label: __("Label"),
+					},
+					{
+						fieldname: "icon",
+						fieldtype: "Icon",
+						label: __("Icon"),
+					},
+					{
 						fieldname: "column_break_7",
 						fieldtype: "Column Break",
 					},
 					{
 						fieldname: "dependencies",
 						fieldtype: "Data",
-						label: "Dependencies",
+						label: __("Dependencies"),
 					},
 					{
 						fieldname: "only_for",
 						fieldtype: "Link",
-						label: "Only for",
+						label: __("Only for"),
 						options: "Country",
 					},
 					{
 						default: "0",
 						fieldname: "onboard",
 						fieldtype: "Check",
-						label: "Onboard",
+						label: __("Onboard"),
 					},
 					{
 						default: "0",
 						fieldname: "is_query_report",
 						fieldtype: "Check",
-						label: "Is Query Report",
+						label: __("Is Query Report"),
 					},
 				],
 			},
@@ -440,7 +452,6 @@ class ShortcutDialog extends WidgetDialog {
 				fieldtype: "Dynamic Link",
 				fieldname: "link_to",
 				label: __("Link To"),
-				reqd: 1,
 				options: "type",
 				onchange: () => {
 					const doctype = this.dialog.get_value("link_to");
@@ -479,7 +490,7 @@ class ShortcutDialog extends WidgetDialog {
 			{
 				fieldtype: "Data",
 				fieldname: "url",
-				label: "URL",
+				label: __("URL"),
 				default: "",
 				depends_on: (s) => s.type == "URL",
 				mandatory_depends_on: (s) => s.type == "URL",
@@ -487,9 +498,8 @@ class ShortcutDialog extends WidgetDialog {
 			{
 				fieldtype: "Select",
 				fieldname: "doc_view",
-				label: "DocType View",
-				options:
-					"List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
+				label: __("DocType View"),
+				options: "List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
 				description: __(
 					"Which view of the associated DocType should this shortcut take you to?"
 				),
@@ -520,7 +530,7 @@ class ShortcutDialog extends WidgetDialog {
 			{
 				fieldtype: "Link",
 				fieldname: "kanban_board",
-				label: "Kanban Board",
+				label: __("Kanban Board"),
 				options: "Kanban Board",
 				depends_on: () => {
 					let doc_view = this.dialog?.get_value("doc_view");

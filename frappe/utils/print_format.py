@@ -166,7 +166,7 @@ def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docn
 			new_file = frappe.get_doc(
 				{
 					"doctype": "File",
-					"file_name": title,
+					"file_name": f"{title}.pdf",
 					"attached_to_doctype": doctype,
 					"attached_to_name": docname,
 					"is_private": 1,

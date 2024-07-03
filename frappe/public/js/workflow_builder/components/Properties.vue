@@ -55,7 +55,7 @@ let properties = computed(() => {
 					<component
 						:is="df.fieldtype.replaceAll(' ', '') + 'Control'"
 						:df="df"
-						:value="__(doc[df.fieldname])"
+						:value="doc[df.fieldname]"
 						v-model="doc[df.fieldname]"
 						:data-fieldname="df.fieldname"
 						:data-fieldtype="df.fieldtype"

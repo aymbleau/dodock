@@ -206,11 +206,19 @@ frappe.views.BaseList = class BaseList {
 
 	setup_view_menu() {
 		if (frappe.boot.desk_settings.view_switcher && !this.meta.force_re_route_to_default_view) {
-			/* @preserve
-			for translation, don't remove
-			__("List View") __("Report View") __("Dashboard View") __("Gantt View"),
-			__("Kanban View") __("Calendar View") __("Image View") __("Inbox View"),
-			__("Tree View") __("Map View") __("Planning View") */
+			const label_map = {
+				List: __("List View"),
+				Report: __("Report View"),
+				Dashboard: __("Dashboard View"),
+				Gantt: __("Gantt View"),
+				Kanban: __("Kanban View"),
+				Calendar: __("Calendar View"),
+				Image: __("Image View"),
+				Inbox: __("Inbox View"),
+				Tree: __("Tree View"),
+				Map: __("Map View"),
+				Planning: __("Planning View"),
+			};
 
 			// @dokos: Better view picker on mobile
 			const parent = $("<div class='view-actions'>").insertAfter(this.page.custom_actions);
@@ -220,7 +228,7 @@ frappe.views.BaseList = class BaseList {
 			this.page.custom_actions.removeClass("hide");
 
 			this.views_menu = this.page.add_custom_button_group(
-				__("{0} View", [__(this.view_name)]),
+				label_map[this.view_name] || label_map["List"],
 				BaseList.icon_map[this.view_name] || "list",
 				parent
 			);
@@ -231,6 +239,7 @@ frappe.views.BaseList = class BaseList {
 				list_view: this,
 				sidebar: this.list_sidebar,
 				icon_map: BaseList.icon_map,
+				label_map: label_map,
 			});
 		}
 	}

@@ -1147,14 +1147,13 @@ class TestPostgresSchemaQueryIndependence(ExtFrappeTestCase):
 	def cleanup(self) -> None:
 		frappe.db.sql(
 			f"""
-										DROP TABLE "public"."tab{self.test_table_name}";
-										DROP TABLE "alt_schema"."tab{self.test_table_name}";
-										DROP TABLE "alt_schema"."tab{self.test_table_name}_2";
-										DROP TABLE "alt_schema"."tabUser";
-										DROP SCHEMA "alt_schema" CASCADE;
-										"""
+				DROP TABLE "public"."tab{self.test_table_name}";
+				DROP TABLE "alt_schema"."tab{self.test_table_name}";
+				DROP TABLE "alt_schema"."tab{self.test_table_name}_2";
+				DROP TABLE "alt_schema"."tabUser";
+				DROP SCHEMA "alt_schema" CASCADE;
+				"""
 		)
-		# DROP USER u_alt_schema;
 
 	def test_get_tables(self) -> None:
 		tables = frappe.db.get_tables(cached=False)

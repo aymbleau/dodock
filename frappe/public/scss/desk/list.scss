@@ -147,8 +147,9 @@
 		}
 
 		.modified {
-			margin-right: var(--margin-sm);
-			min-width: 1.5rem;
+			margin-right: var(--margin-xs);
+			min-width: 2rem;
+			text-align: center;
 		}
 
 		.comment-count {

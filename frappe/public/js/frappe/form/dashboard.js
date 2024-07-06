@@ -486,34 +486,38 @@ frappe.ui.form.Dashboard = class FormDashboard {
 	}
 
 	set_badge_count_for_external_link(doctype, open_count, count, docname) {
-		let $link = $(this.transactions_area).find(
-			'.document-link[data-doctype="' + doctype + '"]'
+		// @dokos: Immediately click if only one document
+		this.set_badge_count_for_internal_link(
+			doctype,
+			open_count,
+			count,
+			docname ? [docname] : null
 		);
-
-		this.set_badge_count_common(open_count, count, $link);
-
-		if (docname) {
-			$link.find("a").attr({
-				href: frappe.utils.get_form_link(doctype, docname),
-				"data-name": docname,
-				"data-doctype": doctype,
-			});
-		} else {
-			$link.find("a").removeAttr("href data-name data-doctype");
-		}
 	}
 
 	set_badge_count_for_internal_link(doctype, open_count, count, names) {
 		let $link = $(this.transactions_area).find(
 			'.document-link[data-doctype="' + doctype + '"]'
 		);
+		const $a = $link.find("a");
 
 		this.set_badge_count_common(open_count, count, $link);
 
-		if (names && names.length) {
-			$link.attr("data-names", names ? names.join(",") : "");
+		// Clean-up previous attributes
+		$link.attr("data-names", "");
+		$a.removeAttr("disabled href data-name data-doctype");
+
+		// @dokos: Immediately click if only one document
+		if (Array.isArray(names) && names.length == 1) {
+			$a.attr({
+				href: frappe.utils.get_form_link(doctype, names[0]),
+				"data-name": names[0],
+				"data-doctype": doctype,
+			});
+		} else if (Array.isArray(names) && names.length) {
+			$link.attr("data-names", names.join(","));
 		} else {
-			$link.find("a").attr("disabled", true);
+			$a.attr("disabled", true);
 		}
 	}
 

@@ -886,7 +886,7 @@ frappe.views.CommunicationComposer = class {
 	async get_signature(sender_email) {
 		let signature = frappe.boot.user.email_signature;
 
-		if (!signature) {
+		if (!strip_html(signature)) {
 			let filters = {
 				add_signature: 1,
 			};

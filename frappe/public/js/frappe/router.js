@@ -94,7 +94,7 @@ frappe.router = {
 		dashboard: "Dashboard",
 		image: "Image",
 		inbox: "Inbox",
-		file: "File",
+		file: "Home",
 		map: "Map",
 		planning: "Planning",
 	},
@@ -423,8 +423,6 @@ frappe.router = {
 				}
 				new_route = [this.slug(route[1])];
 			}
-		} else if (view === "file") {
-			frappe.route_options = route.slice(2);
 		} else if (view === "form") {
 			new_route = [this.slug(route[1])];
 			if (route[2]) {

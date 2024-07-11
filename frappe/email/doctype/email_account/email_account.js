@@ -181,9 +181,11 @@ frappe.ui.form.on("Email Account", {
 				frm.call({
 					method: "pull_emails",
 					args: { email_account: frm.doc.name },
-				}).then(() => {
+				}).then((r) => {
 					frappe.dom.unfreeze();
-					frappe.show_alert({ message: __("Emails Pulled"), indicator: "green" });
+					if (!(r._server_messages && r._server_messages.length)) {
+						frappe.show_alert({ message: __("Emails Pulled"), indicator: "green" });
+					}
 				});
 			});
 		}

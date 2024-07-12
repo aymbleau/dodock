@@ -168,9 +168,9 @@ frappe.dashboard_utils = {
 				fieldtype: "HTML",
 				fieldname: "description",
 				options: `<div>
-						<p>Set dynamic filter values in JavaScript for the required fields here.
+						<p>${__("Set dynamic filter values in JavaScript for the required fields here.")}
 						</p>
-						<p>Ex:
+						<p>${__("For example:")}
 							<code>frappe.defaults.get_user_default("Company")</code>
 						</p>
 					</div>`,

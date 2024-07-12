@@ -116,6 +116,7 @@ $.extend(frappe.model, {
 		"HTML Editor",
 		"Markdown Editor",
 		"Code",
+		"Block Editor",
 	],
 
 	std_fields: [

@@ -3392,10 +3392,10 @@ quill@^1.2.2:
     parchment "^1.1.4"
     quill-delta "^3.6.2"
 
-qz-tray@^2.0.8:
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/qz-tray/-/qz-tray-2.1.0.tgz#afe78a07d46a2e98dc5696bef777246ad55ca669"
-  integrity sha512-7vE7aU5u2JYScEZyjh1PSg3N4r77YMx5zIuIIoXO2Xnz77cjpi2S5b3BiuNtIZ697kEkrcVASRIL+CE+pKAlcA==
+qz-tray@^2.2.3:
+  version "2.2.3"
+  resolved "https://registry.yarnpkg.com/qz-tray/-/qz-tray-2.2.3.tgz#370bf21b539b33b6b8038244e92881ac1b96411d"
+  integrity sha512-kvrka0l6Pls4grnfatKIp6OnJJNyQXrouy+/wXk04Zqz5oiKzTaiuM6v67hTFNeXC4bzUTyX1DoRJSon/M9rqQ==
 
 rangetouch@^2.0.1:
   version "2.0.1"

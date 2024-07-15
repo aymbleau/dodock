@@ -145,7 +145,13 @@ export default class ChartWidget extends Widget {
 				{
 					label:
 						__(this.chart_settings.time_interval) || __(this.chart_doc.time_interval),
-					options: ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"],
+					options: [
+						{ label: __("Yearly"), value: "Yearly" },
+						{ label: __("Quarterly"), value: "Quarterly" },
+						{ label: __("Monthly"), value: "Monthly" },
+						{ label: __("Weekly"), value: "Weekly" },
+						{ label: __("Daily"), value: "Daily" },
+					],
 					icon: "calendar",
 					class: "time-interval-filter",
 					action: (selected_item) => {

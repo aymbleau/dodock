@@ -8,16 +8,19 @@
  "engine": "InnoDB",
  "field_order": [
   "enabled",
+  "column_break_2",
   "is_standard",
   "module",
-  "column_break_2",
+  "expedition_section",
   "channel",
-  "slack_webhook_url",
-  "filters",
-  "subject",
-  "event",
+  "incoming_webhook_url",
+  "sender",
+  "sender_email",
+  "column_break_10",
+  "send_system_notification",
+  "trigger_section",
   "document_type",
-  "col_break_1",
+  "event",
   "method",
   "date_changed",
   "days_in_advance",
@@ -335,5 +338,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "subject",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

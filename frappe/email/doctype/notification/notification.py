@@ -321,13 +321,13 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_a_slack_msg(self, doc, context):
-		send_slack_message(
-			webhook_url=self.slack_webhook_url,
-			message=frappe.render_template(self.message, context),
-			reference_doctype=get_reference_doctype(doc),
-			reference_name=get_reference_name(doc),
+	def send_an_external_collaboration_tool_msg(self, doc, context):
+		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
+			message=self.render(context),
+			reference_doctype=doc.doctype,
+			reference_name=doc.name,
 		)
+
 
 	def send_sms(self, doc, context):
 		send_sms(

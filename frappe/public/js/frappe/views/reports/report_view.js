@@ -1604,12 +1604,14 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 							},
 						];
 					}
-					extra_fields.push({
-						fieldtype: "Check",
-						fieldname: "translate_values",
-						label: __("Translate values"),
-						default: 1,
-					});
+					if (frappe.boot.lang !== "en") {
+						extra_fields.push({
+							fieldtype: "Check",
+							fieldname: "translate_values",
+							label: __("Translate values"),
+							default: 1,
+						});
+					}
 
 					const d = new frappe.ui.Dialog({
 						title: __("Export Report: {0}", [__(this.doctype)]),

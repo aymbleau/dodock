@@ -126,6 +126,8 @@ export default class GridRow {
 						console.trace(e);
 					});
 			} else {
+				this.hide_form();
+
 				let data = null;
 				if (this.grid.df.get_data) {
 					data = this.grid.df.get_data();

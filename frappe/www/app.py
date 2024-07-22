@@ -44,18 +44,19 @@ def get_context(context):
 	boot_json = json.dumps(boot_json)
 
 	hooks = frappe.get_hooks()
-	include_js = hooks.get("app_include_js", []) + frappe.conf.get("app_include_js", [])
-	include_css = hooks.get("app_include_css", []) + frappe.conf.get("app_include_css", [])
-	include_icons = hooks.get("app_include_icons", [])
-	frappe.local.preload_assets["icons"].extend(include_icons)
+	app_include_js = hooks.get("app_include_js", []) + frappe.conf.get("app_include_js", [])
+	app_include_css = hooks.get("app_include_css", []) + frappe.conf.get("app_include_css", [])
+	app_include_icons = hooks.get("app_include_icons", [])
+
+	# @dokos: No telemetry
 
 	context.update(
 		{
 			"no_cache": 1,
 			"build_version": frappe.utils.get_build_version(),
-			"include_js": include_js,
-			"include_css": include_css,
-			"include_icons": include_icons,
+			"app_include_js": app_include_js,
+			"app_include_css": app_include_css,
+			"app_include_icons": app_include_icons,
 			"layout_direction": "rtl" if is_rtl() else "ltr",
 			"lang": frappe.local.lang,
 			"sounds": hooks["sounds"],

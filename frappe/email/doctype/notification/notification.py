@@ -70,7 +70,8 @@ class Notification(Document):
 	def onload(self):
 		"""load message"""
 		if self.is_standard:
-			self.message = self.get_template()
+			self.load_standard_properties({}) # @dokos
+
 		self.set_onload(
 			"preview_fields",
 			[

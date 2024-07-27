@@ -49,6 +49,7 @@ frappe.views.Workspace = class Workspace {
 		`).appendTo(this.wrapper.find(".layout-side-section"));
 		this.sidebar = list_sidebar.find(".desk-sidebar");
 		this.body = this.wrapper.find(".layout-main-section");
+		this.prepare_new_and_edit();
 	}
 
 	async setup_pages(reload) {
@@ -80,6 +81,40 @@ frappe.views.Workspace = class Workspace {
 			this.make_sidebar();
 			reload && this.show();
 		}
+	}
+
+	prepare_new_and_edit() {
+		this.$page = $(`
+		<div class="editor-js-container"></div>
+		<div class="workspace-footer">
+			<button data-label="New" class="btn btn-default ellipsis btn-new-workspace">
+				${frappe.utils.icon("es-line-add", "xs")}
+				<span class="hidden-xs" data-label="New">${__("Create Workspace")}</span>
+			</button>
+			<button class="btn btn-default ellipsis btn-edit-workspace mr-2" data-label="Edit">
+				${frappe.utils.icon("es-line-edit-alt", "xs")}
+				<span class="hidden-xs" data-label="Edit">${__("Edit")}</span>
+			</button>
+		</div>
+	`).appendTo(this.body);
+
+		this.body.find(".btn-new-workspace").on("click", () => {
+			this.initialize_new_page(true);
+		});
+
+		this.body.find(".btn-edit-workspace").on("click", async () => {
+			if (!this.editor || !this.editor.readOnly) return;
+			this.is_read_only = false;
+			this.toggle_hidden_workspaces(true);
+			await this.editor.readOnly.toggle();
+			this.editor.isReady.then(() => {
+				this.body.addClass("edit-mode");
+				this.initialize_editorjs_undo();
+				this.setup_customization_buttons(this._page);
+				this.show_sidebar_actions();
+				this.make_blocks_sortable();
+			});
+		});
 	}
 
 	get_pages() {
@@ -381,9 +416,9 @@ frappe.views.Workspace = class Workspace {
 
 	async show_page(page) {
 		if (!this.body.find("#editorjs")[0]) {
-			this.$page = $(`
+			$(`
 				<div id="editorjs" class="desk-page page-main-content"></div>
-			`).appendTo(this.body);
+			`).appendTo(this.body.find(".editor-js-container"));
 		}
 
 		if (this.all_pages.length) {
@@ -392,6 +427,7 @@ frappe.views.Workspace = class Workspace {
 			let pages =
 				page.public && this.public_pages.length ? this.public_pages : this.private_pages;
 			let current_page = pages.find((p) => p.name == page.name); // @dokos
+			this._page = current_page;
 			this.content = current_page && JSON.parse(current_page.content);
 
 			this.content && this.add_custom_cards_in_content();
@@ -501,29 +537,16 @@ frappe.views.Workspace = class Workspace {
 
 		this.clear_page_actions();
 		if (current_page.is_editable) {
-			this.page.set_secondary_action(
-				__("Edit"),
-				async () => {
-					if (!this.editor || !this.editor.readOnly) return;
-					this.is_read_only = false;
-					this.toggle_hidden_workspaces(true);
-					await this.editor.readOnly.toggle();
-					this.editor.isReady.then(() => {
-						this.body.addClass("edit-mode");
-						this.initialize_editorjs_undo();
-						this.setup_customization_buttons(current_page);
-						this.show_sidebar_actions();
-						this.make_blocks_sortable();
-					});
-				},
-				"es-line-edit"
-			);
+			this.body.find(".btn-edit-workspace").removeClass("hide");
+		} else {
+			this.body.find(".btn-edit-workspace").addClass("hide");
 		}
 		// need to add option for icons in inner buttons as well
-		if (this.has_create_access)
-			this.page.add_inner_button(__("Create Workspace"), () => {
-				this.initialize_new_page(true);
-			});
+		if (this.has_create_access) {
+			this.body.find(".btn-new-workspace").removeClass("hide");
+		} else {
+			this.body.find(".btn-new-workspace").addClass("hide");
+		}
 	}
 
 	initialize_editorjs_undo() {

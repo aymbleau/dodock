@@ -26,12 +26,11 @@
    "reqd": 1
   },
   {
-   "__unsaved": 1,
    "default": "0.5",
    "dynamic_template": 0,
    "fieldname": "overlay_opacity",
    "fieldtype": "Data",
-   "label": "Gray Overlay Opacity (from 0=no overlay to 1=black)",
+   "label": "Gray overlay opacity (from 0=no overlay to 1=black)",
    "reqd": 0
   },
   {
@@ -64,7 +63,7 @@
   }
  ],
  "idx": 0,
- "modified": "2024-07-26 17:00:55.045960",
+ "modified": "2024-07-30 12:18:02.171890",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Hero with background image",

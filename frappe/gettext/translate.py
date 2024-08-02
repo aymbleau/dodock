@@ -218,9 +218,9 @@ def update_po(target_app: str | None = None, locale: str | None = None, keep_obs
 		pot_catalog = get_catalog(app)
 		for locale in locales:
 			po_catalog = get_catalog(app, locale)
-			po_catalog.update(pot_catalog)
+			po_catalog.update(pot_catalog, no_fuzzy_matching=True)
 
-			if po_catalog.obsolete:
+			if po_catalog.obsolete:  # @dokos
 				print(f"Found {len(po_catalog.obsolete)} obsolete translations:")
 				for k, v in po_catalog.obsolete.items():
 					print(f"{repr(k)[:80]:80} | {repr(v.string)[:80]:80}")

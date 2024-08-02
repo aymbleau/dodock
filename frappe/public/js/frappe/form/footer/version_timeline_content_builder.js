@@ -81,13 +81,17 @@ function get_version_timeline_content(version_doc, frm) {
 				}
 			} else {
 				const df = frappe.meta.get_docfield(frm.doctype, p[0], frm.docname);
-				if (df && !df.hidden) {
+				if (df && (!df.hidden || df.show_on_timeline)) {
 					const field_display_status = frappe.perm.get_field_display_status(
 						df,
 						null,
 						frm.perm
 					);
-					if (field_display_status === "Read" || field_display_status === "Write") {
+					if (
+						field_display_status === "Read" ||
+						field_display_status === "Write" ||
+						(df.hidden && df.show_on_timeline)
+					) {
 						parts.push(
 							__("{0} from {1} to {2}", [
 								__(df.label, null, df.parent),
@@ -140,14 +144,18 @@ function get_version_timeline_content(version_doc, frm) {
 						frm.docname
 					);
 
-				if (df && !df.hidden) {
+				if (df && (!df.hidden || df.show_on_timeline)) {
 					var field_display_status = frappe.perm.get_field_display_status(
 						df,
 						null,
 						frm.perm
 					);
 
-					if (field_display_status === "Read" || field_display_status === "Write") {
+					if (
+						field_display_status === "Read" ||
+						field_display_status === "Write" ||
+						(df.hidden && df.show_on_timeline)
+					) {
 						parts.push(
 							__("{0} from {1} to {2} in row #{3}", [
 								__(
@@ -200,14 +208,19 @@ function get_version_timeline_content(version_doc, frm) {
 		if (data[key] && data[key].length) {
 			let parts = (data[key] || []).map(function (p) {
 				var df = frappe.meta.get_docfield(frm.doctype, p[0], frm.docname);
-				if (df && !df.hidden) {
+
+				if (df && (!df.hidden || df.show_on_timeline)) {
 					var field_display_status = frappe.perm.get_field_display_status(
 						df,
 						null,
 						frm.perm
 					);
 
-					if (field_display_status === "Read" || field_display_status === "Write") {
+					if (
+						field_display_status === "Read" ||
+						field_display_status === "Write" ||
+						(df.hidden && df.show_on_timeline)
+					) {
 						return __(frappe.meta.get_label(frm.doctype, p[0]));
 					}
 				}

@@ -733,7 +733,7 @@ def format_date(
 	format_string = format_string.replace("mm", "MM").replace("Y", "y")
 	try:
 		formatted_date = babel.dates.format_date(date, format_string, locale=(lang or "").replace("-", "_"))
-	except UnknownLocaleError:
+	except (UnknownLocaleError, ValueError):
 		format_string = format_string.replace("MM", "%m").replace("dd", "%d").replace("yyyy", "%Y")
 		formatted_date = date.strftime(format_string)
 	return formatted_date
@@ -766,7 +766,7 @@ def format_time(time_string=None, format_string: str | None = None, lang: str | 
 		format_string = get_user_time_format()
 	try:
 		formatted_time = babel.dates.format_time(time_, format_string, locale=(lang or "").replace("-", "_"))
-	except UnknownLocaleError:
+	except (UnknownLocaleError, ValueError):
 		formatted_time = time_.strftime("%H:%M:%S")
 	return formatted_time
 
@@ -801,7 +801,7 @@ def format_datetime(
 		formatted_datetime = babel.dates.format_datetime(
 			datetime, format_string, locale=(lang or "").replace("-", "_")
 		)
-	except UnknownLocaleError:
+	except (UnknownLocaleError, ValueError):
 		formatted_datetime = datetime.strftime("%Y-%m-%d %H:%M:%S")
 	return formatted_datetime
 

@@ -45,9 +45,17 @@
 .layout-side-section.print-preview-sidebar {
 	padding-right: var(--padding-md);
 
-	// .label-area {
-	// 	white-space: nowrap;
-	// }
+	.checkbox label {
+		align-items: unset;
+	}
+
+	.input-area {
+		margin-top: 0.2rem;
+	}
+
+	.label-area {
+		white-space: unset;
+	}
 }
 
 .print-preview {

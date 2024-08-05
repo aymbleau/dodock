@@ -41,7 +41,7 @@ frappe.pages["setup-wizard"].on_page_load = function (wrapper) {
 	});
 
 	if (frappe.boot.setup_complete) {
-		window.location.href = "/app";
+		window.location.href = frappe.boot.default_path || "/app";
 	}
 
 	let requires = frappe.boot.setup_wizard_requires || [];
@@ -223,7 +223,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		}
 		setTimeout(function () {
 			// Reload
-			window.location.href = "/app";
+			window.location.href = frappe.boot.default_path || "/app";
 		}, 2000);
 	}
 

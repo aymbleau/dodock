@@ -721,6 +721,9 @@ class EmailAccount(Document):
 			if is_a_noreply_email_address(email.from_email):
 				return
 
+			if is_a_response_email_subject(communication.subject):
+				return
+
 			set_incoming_outgoing_accounts(communication)
 
 			unsubscribe_message = (self.send_unsubscribe_message and _("Leave this conversation")) or ""
@@ -1038,3 +1041,9 @@ def set_email_password(email_account, password):
 			return False
 
 	return True
+
+
+def is_a_response_email_subject(subject: str):
+	# If subject starts with "Re:", it is a response email.
+	# Don't auto reply to these.
+	return subject.startswith("Re:")

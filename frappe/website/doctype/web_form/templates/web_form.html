@@ -163,7 +163,6 @@
 
 {% block script %}
 	<script>
-		frappe.boot = {{ boot }};
 		frappe.web_form_doc = {{ web_form_doc | json }};
 		frappe.reference_doc = {{ reference_doc | json }};
 		function in_iframe() {
@@ -188,8 +187,6 @@
 	{{ include_script("web_form.bundle.js") }}
 
 	<script>
-		{{ js_extend_translations(web_translations) }}
-
 		{% if client_script %}
 			frappe.init_client_script = () => {
 				try {

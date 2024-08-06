@@ -7,16 +7,15 @@
 	Translation tools for frappe
 """
 
+
 import functools
 import io
 import itertools
 import json
 import os
 import re
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from csv import reader, writer
-
-from pypika.terms import PseudoColumn
 
 import frappe
 from frappe.query_builder import DocType, Field
@@ -156,44 +155,11 @@ def get_dict(fortype: str, name: str | None = None) -> dict[str, str]:
 			messages = get_messages_from_file(name)
 		elif fortype == "template":
 			messages = get_all_messages_from_template_files()
-		elif fortype == "boot":
-			messages = get_messages_from_include_files()
-			messages += get_all_messages_from_js_files()
-			messages += get_messages_from_doctype("DocPerm")
-			messages += get_messages_from_navbar()
-			messages += (
-				frappe.qb.from_("Print Format").select(PseudoColumn("'Print Format:'"), "name")
-			).run()
-			messages += (frappe.qb.from_("DocType").select(PseudoColumn("'DocType:'"), "name")).run()
-			messages += frappe.qb.from_("Role").select(PseudoColumn("'Role:'"), "name").run()
-			messages += (frappe.qb.from_("Module Def").select(PseudoColumn("'Module:'"), "name")).run()
-			messages += (
-				frappe.qb.from_("Page").where(Field("title").isnotnull()).select(PseudoColumn("''"), "title")
-			).run()
-			messages += (frappe.qb.from_("Report").select(PseudoColumn("'Report:'"), "name")).run()
-			messages += (
-				frappe.qb.from_("Workspace Shortcut")
-				.where(Field("format").isnotnull())
-				.select(PseudoColumn("''"), "format")
-			).run()
-			messages += get_messages_from_workspaces()
-			messages += (
-				frappe.qb.from_("Web Template").select(PseudoColumn("'Web Template:'"), "name")
-			).run()
-			messages += (
-				frappe.qb.from_("Web Template Field")
-				.where(Field("label").isnotnull())
-				.select(PseudoColumn("'Web Template Field:'"), "label")
-			).run()
-			messages += (frappe.qb.from_("Onboarding Step").select(PseudoColumn("''"), "title")).run()
-			messages += (frappe.qb.from_("Number Card").select(PseudoColumn("'Number Card:'"), "label")).run()
-			messages += (
-				frappe.qb.from_("Dashboard Chart").select(PseudoColumn("'Dashboard Chart:'"), "chart_name")
-			).run()
+		else:
+			messages = {}
 
 		messages = deduplicate_messages(messages)
 		message_dict = make_dict_from_messages(messages, load_user_translation=False)
-		message_dict.update(get_dict_from_hooks(fortype, name))
 
 		translation_assets[asset_key] = message_dict
 
@@ -208,10 +174,10 @@ def get_dict(fortype: str, name: str | None = None) -> dict[str, str]:
 
 def get_messages_for_boot():
 	"""Return all message translations that are required on boot."""
-	messages = get_all_translations(frappe.local.lang)
-	messages.update(get_dict_from_hooks("boot", None))
 
 	# Remove translations that are identical to the source text
+	messages = get_all_translations(frappe.local.lang)
+
 	messages = {k: v for k, v in messages.items() if k != v}
 
 	return messages
@@ -234,18 +200,6 @@ def load_all_translations(lang: str, hash: str | None = None):
 	response.headers["Cache-Control"] = "private, max-age=31536000"
 
 	return response
-
-
-def get_dict_from_hooks(fortype, name):
-	translated_dict = {}
-
-	hooks = frappe.get_hooks("get_translated_dict")
-	for hook_fortype, fortype_name in hooks:
-		if hook_fortype == fortype and fortype_name == name:
-			for method in hooks[(hook_fortype, fortype_name)]:
-				translated_dict.update(frappe.get_attr(method)())
-
-	return translated_dict
 
 
 def make_dict_from_messages(messages, full_dict=None, load_user_translation=True):
@@ -272,14 +226,6 @@ def make_dict_from_messages(messages, full_dict=None, load_user_translation=True
 	return out
 
 
-def get_lang_js(fortype: str, name: str) -> str:
-	"""Returns code snippet to be appended at the end of a JS script.
-	:param fortype: Type of object, e.g. `DocType`
-	:param name: Document name
-	"""
-	return f"\n\n$.extend(frappe._messages, {json.dumps(get_dict(fortype, name), separators=(',', ':'))});"
-
-
 def get_translations_hash(lang: str) -> str:
 	"""Return hash of all translations for a language"""
 	return get_all_translations(lang).get("translations_hash__") or ""
@@ -294,13 +240,12 @@ def get_all_translations(lang: str) -> dict[str, str]:
 		return {}
 
 	def _merge_translations():
+		from frappe.geo.country_info import get_translated_countries
+
 		all_translations = get_translations_from_apps(lang).copy()
-		try:
-			# get user specific translation data
-			user_translations = get_user_translations(lang)
-			all_translations.update(user_translations)
-		except Exception:
-			pass
+		with suppress(Exception):
+			all_translations.update(get_user_translations(lang))
+			all_translations.update(get_translated_countries())
 
 		if "translations_hash__" not in all_translations:
 			import hashlib

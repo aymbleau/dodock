@@ -62,6 +62,7 @@ def follow_document(doctype, doc_name, user, throw=False):
 	if not is_document_followed(doctype, doc_name, user):
 		doc = frappe.new_doc("Document Follow")
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
+		doc.flags.ignore_permissions = True # @dokos
 		doc.save()
 		return doc
 

@@ -1,10 +1,12 @@
-<div class="hero-with-background-image" style="background-image: linear-gradient(rgba(12, 11, 10, {{ overlay_opacity }}),
-rgba(12, 11, 10, {{ overlay_opacity }})), url('{{ image }}');">
+{% set overlay_alpha = (overlay_opacity | default(50)) / 100 %}
+<div class="hero-with-background-image" style="background-image: linear-gradient(rgba(12, 11, 10, {{ overlay_alpha }}), rgba(12, 11, 10, {{ overlay_alpha }})), url('{{ image | replace('"', "%22") | replace("'", "%27") }}');">
 	<div class="hero-content col-12 col-md-6">
 		<div>
+			{%- if title -%}
 			<h1 class="hero-title">
 				{{ title or "" }}
 			</h1>
+			{%- endif -%}
 			{%- if subtitle -%}
 			<p class="hero-subtitle">
 				{{ subtitle or "" }}

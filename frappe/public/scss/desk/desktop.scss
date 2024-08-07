@@ -1033,6 +1033,15 @@ body {
 		padding-top: 5px;
 	}
 
+	.layout-main-section-wrapper::after {
+		// @dokos: Add margin below the footer
+		content: "";
+		display: block;
+		height: var(--page-bottom-margin);
+		width: 100%;
+		opacity: 0;
+	}
+
 	.layout-main-section {
 		background-color: var(--fg-color);
 		box-shadow: none;

@@ -36,16 +36,12 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 	}
 
 	get_preview_section() {
-		// @dokos
-		const is_image =
-			this.df.fieldname &&
-			String(this.df.fieldname).match(/image|photo|picture|logo|icon|scan|cover/gi);
+		// @dokos: Automatically try to upgrade Attach to Attach Image
+		const is_image = String(this.df.fieldname).match(
+			/image|photo|picture|logo|icon|scan|cover/gi
+		);
 		if (is_image) {
-			return `<div class="file-preview">
-				<div class="file-icon border rounded">
-					<img class="attached-file-preview" style="object-fit: cover;"></img>
-				</div>
-			</div>`;
+			return frappe.ui.form.ControlAttachImage?.prototype.get_preview_section?.call(this);
 		} else {
 			return "";
 		}

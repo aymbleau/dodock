@@ -2,7 +2,7 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 	make_input() {
 		let me = this;
 		this.$input = $('<button class="btn btn-default btn-sm btn-attach">')
-			.html(__("Attach"))
+			.text(__("Attach"))
 			.prependTo(me.input_area)
 			.on({
 				click: function () {
@@ -129,7 +129,7 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 			this.$input && this.$input.toggle(false);
 			// value can also be using this format: FILENAME,DATA_URL
 			// Important: We have to be careful because normal filenames may also contain ","
-			let file_url_parts = this.value.match(/^([^:]+),(.+):(.+)$/);
+			let file_url_parts = this.value.match(/^([^:]+),(.*)data:(.+)$/); // @dokos
 			if (file_url_parts) {
 				filename = file_url_parts[1];
 				dataurl = file_url_parts[2] + ":" + file_url_parts[3];
@@ -138,7 +138,7 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 				this.$value
 					.toggle(true)
 					.find(".attached-file-link")
-					.html(filename || this.value)
+					.text(filename || this.value)
 					.attr("href", dataurl || this.value);
 		} else {
 			this.$input.toggle(true);

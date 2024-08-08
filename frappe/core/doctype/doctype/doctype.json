@@ -173,7 +173,7 @@
   {
    "default": "0",
    "depends_on": "eval:!doc.istable && !doc.issingle",
-   "description": "Open a dialog with mandatory fields to create a new record quickly",
+   "description": "Open a dialog with mandatory fields to create a new record quickly. There must be at least one mandatory field to show in dialog.",
    "fieldname": "quick_entry",
    "fieldtype": "Check",
    "label": "Quick Entry"

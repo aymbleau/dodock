@@ -26,11 +26,12 @@
    "reqd": 1
   },
   {
-   "default": "0.5",
+   "default": 50,
    "dynamic_template": 0,
    "fieldname": "overlay_opacity",
-   "fieldtype": "Data",
-   "label": "Gray overlay opacity (from 0=no overlay to 1=black)",
+   "fieldtype": "Int",
+   "label": "Image darkening percentage",
+   "description": "Increase to make the title stand out more on the image",
    "reqd": 0
   },
   {
@@ -63,7 +64,7 @@
   }
  ],
  "idx": 0,
- "modified": "2024-07-30 12:18:02.171890",
+ "modified": "2024-08-07 15:16:13.946399",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Hero with background image",

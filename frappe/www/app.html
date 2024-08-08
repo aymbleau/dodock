@@ -17,20 +17,12 @@
 		<meta name="mobile-web-app-capable" content="yes">
 		<title>{{ app_name }}</title>
 		<link rel="shortcut icon"
-			href="{{ favicon or "/assets/frappe/images/frappe-favicon.svg" }}" type="image/x-icon">
+			href="{{ favicon or "/assets/frappe/images/favicon.png" }}" type="image/x-icon">
 		<link rel="icon"
-			href="{{ favicon or "/assets/frappe/images/frappe-favicon.svg" }}" type="image/x-icon">
+			href="{{ favicon or "/assets/frappe/images/favicon.png" }}" type="image/x-icon">
 		{% for include in app_include_css -%}
 		{{ include_style(include) }}
 		{%- endfor -%}
-
-		{% if lang == "eo" %}
-		<script type="text/javascript">
-			var _jipt = [];
-			_jipt.push(['project', 'frappe']);
-		</script>
-		<script type="text/javascript" src="https://cdn.crowdin.com/jipt/jipt.js"></script>
-		{% endif %}
 	</head>
 	<body>
 		{% include "templates/includes/splash_screen.html" %}
@@ -43,32 +35,33 @@
 		<div id="all-symbols" style="display:none"></div>
 		<div id="build-events-overlay"></div>
 
-	<script type="text/javascript">
-		window._version_number = "{{ build_version }}";
-		// browser support
-		window.app = true;
-		window.dev_server = {{ dev_server }};
+		<script type="text/javascript">
+			window._version_number = "{{ build_version }}";
+			// browser support
+			window.app = true;
+			window.dev_server = {{ dev_server }};
 
-		if (!window.frappe) window.frappe = {};
+			if (!window.frappe) window.frappe = {};
 
-		frappe.boot = JSON.parse({{ boot }});
-		frappe._messages = {};
-		frappe.csrf_token = "{{ csrf_token }}";
-	</script>
+			frappe.boot = JSON.parse({{ boot }});
+			frappe._messages = {};
+			frappe.csrf_token = "{{ csrf_token }}";
+		</script>
 
-	{%- for path in app_include_icons -%}
-	{{ include_icons(path) }}
-	{%- endfor -%}
+		{%- for path in app_include_icons -%}
+		{{ include_icons(path) }}
+		{%- endfor -%}
 
-	{% for include in app_include_js %}
-	{{ include_script(include) }}
-	{% endfor %}
+		{% for include in app_include_js %}
+		{{ include_script(include) }}
+		{% endfor %}
 
-	{% include "templates/includes/app_analytics/google_analytics.html" %}
+		{% include "templates/includes/app_analytics/google_analytics.html" %}
 
-	{% for sound in (sounds or []) %}
-	<audio preload="auto" id="sound-{{ sound.name }}" volume={{ sound.volume or 1 }}>
-		<source src="{{ sound.src }}"></source>
-	</audio>
-	{% endfor %}
-</body>
+		{% for sound in (sounds or []) %}
+		<audio preload="auto" id="sound-{{ sound.name }}" volume={{ sound.volume or 1 }}>
+			<source src="{{ sound.src }}"></source>
+		</audio>
+		{% endfor %}
+	</body>
+</html>

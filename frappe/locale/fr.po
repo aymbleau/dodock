@@ -20809,8 +20809,8 @@ msgctxt "Kanban Board Column"
 msgid "Gray"
 msgstr "Gris"
 
-msgid "Gray overlay opacity (from 0=no overlay to 1=black)"
-msgstr "Opacité du masque gris (de 0=pas de masque à 1=noir)"
+msgid "Image darkening percentage"
+msgstr "Assombrissement de l'image"
 
 msgid "Great"
 msgstr "Bravo"
@@ -23412,6 +23412,9 @@ msgstr "Valeur incorrecte à la ligne {0} : {1} doit être {2} {3}"
 #: model/document.py:1450
 msgid "Incorrect value: {0} must be {1} {2}"
 msgstr "Valeur incorrecte : {0} doit être {1} {2}"
+
+msgid "Increase to make the title stand out more on the image"
+msgstr "Augmenter pour rendre le titre plus visible sur l'image"
 
 #: public/js/frappe/form/controls/text_editor.js:230
 msgid "Indent"

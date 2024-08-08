@@ -103,6 +103,9 @@ line-length = 110
 [tool.ruff.format]
 indent-style = "tab"
 docstring-code-format = true
+exclude = [
+    "**/doctype/*/boilerplate/*.py" # boilerplate are template strings, not valid python
+]
 
 [tool.bench.dev-dependencies]
 coverage = "~=6.5.0"

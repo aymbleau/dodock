@@ -32048,14 +32048,11 @@ msgctxt "Top Bar Item"
 msgid "Open URL in a New Tab"
 msgstr "Ouvrir l'URL dans un nouvel onglet"
 
-msgid "Open a dialog with mandatory fields to create a new record quickly"
-msgstr "Ouvrir un popup avec les champs obligatoires pour créer une nouvelle entrée rapidement"
-
 #. Description of the 'Quick Entry' (Check) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
 msgctxt "DocType"
-msgid "Open a dialog with mandatory fields to create a new record quickly"
-msgstr "Ouvrir un popup avec les champs obligatoires pour créer une nouvelle entrée rapidement"
+msgid "Open a dialog with mandatory fields to create a new record quickly. There must be at least one mandatory field to show in dialog."
+msgstr "Ouvrir un popup avec les champs obligatoires pour créer rapidement un nouveau document. Il doit y avoir au moins un champ obligatoire."
 
 #: public/js/frappe/ui/toolbar/awesome_bar.js:176
 msgid "Open a module or tool"

@@ -114,6 +114,7 @@
    "link_to": "Document Share Report",
    "link_type": "Report",
    "onboard": 0,
+   "report_ref_doctype": "DocShare",
    "type": "Link"
   },
   {
@@ -173,7 +174,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-09-20 09:13:53.102108",
+ "modified": "2024-08-03 13:14:36.129599",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Users",

@@ -71,16 +71,7 @@ class Notification(Document):
 	def onload(self):
 		"""load message"""
 		if self.is_standard:
-			self.load_standard_properties({}) # @dokos
-
-		self.set_onload(
-			"preview_fields",
-			[
-				{"label": _("Meets Condition?"), "fieldtype": "Data", "method": "preview_meets_condition"},
-				{"label": _("Subject"), "fieldtype": "Data", "method": "preview_subject"},
-				{"label": _("Message"), "fieldtype": "Code", "method": "preview_message"},
-			],
-		)
+			self.message = self.get_template()
 
 	def autoname(self):
 		if not self.name:

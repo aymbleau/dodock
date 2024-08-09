@@ -220,6 +220,10 @@ app_license = "mit"
 # 	"studio.auth.validate"
 # ]
 
+website_route_rules = [
+	{"from_route": "/studio/<path:app_path>", "to_route": "studio"},
+]
+
 # Automatically update python controller files with type annotations for this app.
 # export_python_type_annotations = True
 

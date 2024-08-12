@@ -654,17 +654,17 @@
    "label": "Store Attached PDF Document"
   },
   {
-    "depends_on": "login_with_email_link",
-    "description": "You can set a high value here if multiple users will be logging in from the same network.",
-    "fieldname": "rate_limit_email_link_login",
-    "fieldtype": "Int",
-    "label": "Rate limit for email link login"
-   }
+   "depends_on": "login_with_email_link",
+   "description": "You can set a high value here if multiple users will be logging in from the same network.",
+   "fieldname": "rate_limit_email_link_login",
+   "fieldtype": "Int",
+   "label": "Rate limit for email link login"
+  }
  ],
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2024-03-23 16:03:39.461597",
+ "modified": "2024-08-12 17:02:41.877345",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

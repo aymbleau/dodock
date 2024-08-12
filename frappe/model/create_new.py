@@ -53,6 +53,9 @@ def set_user_and_static_default_values(doc):
 	defaults = frappe.defaults.get_defaults()
 
 	for df in doc.meta.get("fields"):
+		if df.fieldname in doc.get("dont_update_if_missing"):
+			continue
+
 		if df.fieldtype in data_fieldtypes:
 			# user permissions for link options
 			doctype_user_permissions = user_permissions.get(df.options, [])

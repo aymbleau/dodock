@@ -760,8 +760,7 @@
    "description": "Redirect to the selected app after login",
    "fieldname": "default_app",
    "fieldtype": "Select",
-   "label": "Default App",
-   "options": ""
+   "label": "Default App"
   }
  ],
  "icon": "uil uil-user",
@@ -832,7 +831,7 @@
    "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2024-08-12 15:23:38.996645",
+ "modified": "2024-08-13 14:48:15.168516",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

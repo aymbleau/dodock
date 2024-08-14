@@ -73,15 +73,6 @@ class Notification(Document):
 		if self.is_standard:
 			self.load_standard_properties({}) # @dokos
 
-		self.set_onload(
-			"preview_fields",
-			[
-				{"label": _("Meets Condition?"), "fieldtype": "Data", "method": "preview_meets_condition"},
-				{"label": _("Subject"), "fieldtype": "Data", "method": "preview_subject"},
-				{"label": _("Message"), "fieldtype": "Code", "method": "preview_message"},
-			],
-		)
-
 	def autoname(self):
 		if not self.name:
 			self.name = self.subject
@@ -663,7 +654,7 @@ def evaluate_alert(doc: Document, alert, event):
 
 
 def get_context(doc):
-	Frappe = namedtuple("frappe", ["utils", "db"])  # @dokos
+	Frappe = namedtuple("frappe", ["utils", "db", "get_doc"])  # @dokos
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
@@ -673,6 +664,7 @@ def get_context(doc):
 				get_list=get_safe_globals().get("frappe").get("db").get("get_list"),
 				get_value=get_safe_globals().get("frappe").get("db").get("get_value"),
 			),
+			get_doc=frappe.get_doc,
 		),
 	}
 

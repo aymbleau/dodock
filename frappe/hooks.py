@@ -504,6 +504,12 @@ standard_navbar_items = [
 		"is_standard": 1,
 	},
 	{
+		"item_label": "Apps",
+		"item_type": "Route",
+		"route": "/apps",
+		"is_standard": 1,
+	},
+	{
 		"item_label": "View Website",
 		"item_type": "Action",
 		"action": "frappe.ui.toolbar.view_website()",

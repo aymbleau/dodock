@@ -70,7 +70,7 @@ class Notification(Document):
 	def onload(self):
 		"""load message"""
 		if self.is_standard:
-			self.message = self.get_template()
+			self.load_standard_properties({}) # @dokos
 
 	def autoname(self):
 		if not self.name:
@@ -611,6 +611,7 @@ def evaluate_alert(doc: Document, alert, event):
 
 
 def get_context(doc):
+	Frappe = namedtuple("frappe", ["utils", "db", "get_doc"])  # @dokos
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
@@ -620,6 +621,7 @@ def get_context(doc):
 				get_list=get_safe_globals().get("frappe").get("db").get("get_list"),
 				get_value=get_safe_globals().get("frappe").get("db").get("get_value"),
 			),
+			get_doc=frappe.get_doc,
 		),
 	}
 

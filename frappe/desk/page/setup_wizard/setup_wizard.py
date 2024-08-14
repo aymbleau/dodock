@@ -185,8 +185,6 @@ def update_system_settings(args):  # nosemgrep
 		}
 	)
 	system_settings.save()
-	if args.get("enable_telemetry"):
-		frappe.db.set_default("session_recording_start", now())
 
 
 def create_or_update_user(args):  # nosemgrep

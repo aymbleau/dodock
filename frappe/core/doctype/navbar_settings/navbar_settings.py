@@ -40,8 +40,9 @@ class NavbarSettings(Document):
 
 		after_save_items = [item for item in self.help_dropdown + self.settings_dropdown if item.is_standard]
 
-		if not frappe.flags.in_patch and (len(before_save_items) > len(after_save_items)):
-			frappe.throw(_("Please hide the standard navbar items instead of deleting them"))
+		if not (frappe.flags.in_patch or frappe.flags.in_migrate):
+			if len(before_save_items) > len(after_save_items):
+				frappe.throw(_("Please hide the standard navbar items instead of deleting them"))
 
 
 def get_app_logo():
@@ -83,5 +84,5 @@ def sync_table(key, hook):
 		else:
 			return True
 
-	navbar_settings.set(key, filter(lambda item: fn, navbar_settings.get(key)))
+	navbar_settings.set(key, filter(fn, navbar_settings.get(key)))
 	navbar_settings.save()

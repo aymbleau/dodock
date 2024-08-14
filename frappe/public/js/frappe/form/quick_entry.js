@@ -1,6 +1,7 @@
 frappe.provide("frappe.ui.form");
 
 frappe.quick_edit = function (doctype, name) {
+	if (!name) name = doctype; // single
 	frappe.db.get_doc(doctype, name).then((doc) => {
 		frappe.ui.form.make_quick_entry(doctype, null, null, doc);
 	});
@@ -248,6 +249,7 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm {
 	}
 
 	open_form_if_not_list() {
+		if (this.meta.issingle) return;
 		let route = frappe.get_route();
 		let doc = this.dialog.doc;
 		if (route && !(route[0] === "List" && route[1] === doc.doctype)) {

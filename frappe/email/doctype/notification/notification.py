@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 import json
 import os
+from collections import namedtuple
 
 import frappe
 from frappe import _
@@ -615,7 +616,7 @@ def get_context(doc):
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
-		"frappe": frappe._dict(
+		"frappe": Frappe(
 			utils=get_safe_globals().get("frappe").get("utils"),
 			db=frappe._dict(
 				get_list=get_safe_globals().get("frappe").get("db").get("get_list"),

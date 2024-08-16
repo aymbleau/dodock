@@ -70,27 +70,38 @@ docker:
     - chmod +x /tmp/build.sh
 
     - export IMAGE_NAME="$(/tmp/build.sh get-image-name)"
+    - export BUILD_PLATFORMS="linux/amd64,linux/arm64"
 
-    - echo "Building image $IMAGE_NAME"
-    - git clone https://github.com/frappe/frappe_docker.git
-    - cd frappe_docker
-    - >
-      docker build \
-        --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
-        --build-arg=FRAPPE_BRANCH=${FRAPPE_BRANCH:-$CI_COMMIT_REF_NAME} \
-        --build-arg=PYTHON_VERSION=${PYTHON_VERSION} \
-        --build-arg=NODE_VERSION=${NODE_VERSION} \
-        --tag=$IMAGE_NAME \
-        --file=images/custom/Containerfile .
+    - BUILD_TAGS="--tag=$IMAGE_NAME"
+
+    # Push 'latest' tag if the commit is tagged and is the latest release (across all major versions)
+    - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
+        local N=$(/tmp/build.sh get-image-name latest);
+        BUILD_TAGS="$BUILD_TAGS --tag=$N";
+      fi
 
     - echo "Logging in to registry $CI_REGISTRY"
     - /tmp/build.sh login
 
-    - echo "Pushing image $IMAGE_NAME"
-    - docker push $IMAGE_NAME
-
-    # Push latest tag if the commit is tagged and is the latest release (across all major versions)
-    - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
-        N=$(/tmp/build.sh get-image-name latest);
-        echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
-      fi
+    - echo "Building image $IMAGE_NAME for platforms $BUILD_PLATFORMS with tags $BUILD_TAGS"
+    - git clone https://github.com/frappe/frappe_docker.git
+    - cd frappe_docker
+    - docker buildx create --name container --driver=docker-container --driver-opt network=host
+    - docker buildx use container
+    - >
+      docker buildx build \
+        --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
+        --build-arg=FRAPPE_BRANCH=${FRAPPE_BRANCH:-$CI_COMMIT_REF_NAME} \
+        --build-arg=PYTHON_VERSION=${PYTHON_VERSION} \
+        --build-arg=NODE_VERSION=${NODE_VERSION} \
+        --platform=$BUILD_PLATFORMS \
+        --push $BUILD_TAGS \
+        --file=images/custom/Containerfile . \
+        > /tmp/docker-build.log 2>&1 || (cat /tmp/docker-build.log && false)
+    - head -n 100 /tmp/docker-build.log
+    - tail -n 100 /tmp/docker-build.log
+  artifacts:
+    paths:
+      - /tmp/docker-build.log
+    expire_in: 1 month
+  timeout: 2h

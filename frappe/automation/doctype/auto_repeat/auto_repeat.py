@@ -139,7 +139,9 @@ class AutoRepeat(Document):
 
 		if self.end_date == self.start_date:
 			frappe.throw(
-				_("{0} should not be same as {1}").format(frappe.bold("End Date"), frappe.bold("Start Date"))
+				_("{0} should not be same as {1}").format(
+					frappe.bold(_("End Date")), frappe.bold(_("Start Date"))
+				)
 			)
 
 	def validate_email_id(self):

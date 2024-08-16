@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 import json
 import os
+from collections import namedtuple
 
 import frappe
 from frappe import _
@@ -71,15 +72,6 @@ class Notification(Document):
 		"""load message"""
 		if self.is_standard:
 			self.load_standard_properties({}) # @dokos
-
-		self.set_onload(
-			"preview_fields",
-			[
-				{"label": _("Meets Condition?"), "fieldtype": "Data", "method": "preview_meets_condition"},
-				{"label": _("Subject"), "fieldtype": "Data", "method": "preview_subject"},
-				{"label": _("Message"), "fieldtype": "Code", "method": "preview_message"},
-			],
-		)
 
 	def autoname(self):
 		if not self.name:
@@ -620,15 +612,17 @@ def evaluate_alert(doc: Document, alert, event):
 
 
 def get_context(doc):
+	Frappe = namedtuple("frappe", ["utils", "db", "get_doc"])  # @dokos
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
-		"frappe": frappe._dict(
+		"frappe": Frappe(
 			utils=get_safe_globals().get("frappe").get("utils"),
 			db=frappe._dict(
 				get_list=get_safe_globals().get("frappe").get("db").get("get_list"),
 				get_value=get_safe_globals().get("frappe").get("db").get("get_value"),
 			),
+			get_doc=frappe.get_doc,
 		),
 	}
 

@@ -53600,9 +53600,6 @@ msgstr "créer"
 msgid "created"
 msgstr "créé"
 
-msgid "d"
-msgstr "j"
-
 #: public/js/frappe/utils/utils.js:1145 utils/data.py:838
 msgctxt "Days (Field: Duration)"
 msgid "d"
@@ -54146,10 +54143,7 @@ msgstr "gris"
 msgid "gzip not found in PATH! This is required to take a backup."
 msgstr "gzip n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour générer une sauvegarde."
 
-msgid "h"
-msgstr "h"
-
-#: public/js/frappe/utils/utils.js:1149 utils/data.py:841
+#: public/js/frappe/utils/utils.js:1118 utils/data.py:817
 msgctxt "Hours (Field: Duration)"
 msgid "h"
 msgstr "h"
@@ -54429,9 +54423,6 @@ msgstr "long"
 
 msgid "lowercase"
 msgstr "minuscules"
-
-msgid "m"
-msgstr "m"
 
 #: public/js/frappe/utils/utils.js:1153 utils/data.py:845
 msgctxt "Minutes (Field: Duration)"
@@ -55069,9 +55060,6 @@ msgstr "route"
 msgctxt "Workflow State"
 msgid "road"
 msgstr "route"
-
-msgid "s"
-msgstr "s"
 
 #: public/js/frappe/utils/utils.js:1157 utils/data.py:849
 msgctxt "Seconds (Field: Duration)"

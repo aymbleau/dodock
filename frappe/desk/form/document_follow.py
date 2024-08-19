@@ -53,16 +53,13 @@ def follow_document(doctype, doc_name, user, throw=False):
 		return
 
 	if not frappe.db.get_value("User", user, "document_follow_notify", ignore=True, cache=True):
-		if throw:
-			return frappe.msgprint(
-				_("Please enable notifications for followed documents in your user settings")
-			)
-		return
+		frappe.toast(_("Document follow is not enabled for this user."))
+		return False
 
 	if not is_document_followed(doctype, doc_name, user):
 		doc = frappe.new_doc("Document Follow")
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
-		doc.flags.ignore_permissions = True # @dokos
+		doc.flags.ignore_permissions = True  # @dokos
 		doc.save()
 		return doc
 

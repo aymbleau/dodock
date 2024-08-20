@@ -92,7 +92,7 @@ def extract_javascript(code, keywords=None, options=None, lineno=1):
 			tree_level = 0
 			token = Token("operator", ")", token.lineno)
 
-		if last_token and last_token.type == "operator" and last_token.value == "(" and call_stack == 1:
+		if token.type in ("string", "name") and last_token and last_token.type == "operator" and last_token.value == "(" and call_stack == 1:
 			messages.append(None)
 
 		if not funcname and token.type == "template_string":

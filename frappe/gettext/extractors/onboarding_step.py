@@ -16,6 +16,9 @@ def extract(fileobj, *args, **kwargs):
 	if data.get("doctype") != "Onboarding Step":
 		return
 
+	if data.get("language") and data.get("language") != "en":
+		return
+
 	step_title = data.get("title")
 
 	yield None, "_", step_title, ["Title of an Onboarding Step"]

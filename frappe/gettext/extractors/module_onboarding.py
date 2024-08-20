@@ -16,6 +16,9 @@ def extract(fileobj, *args, **kwargs):
 	if data.get("doctype") != "Module Onboarding":
 		return
 
+	if data.get("language") and data.get("language") != "en":
+		return
+
 	onboarding_name = data.get("name")
 
 	if title := data.get("title"):

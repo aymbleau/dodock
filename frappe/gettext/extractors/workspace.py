@@ -3,6 +3,7 @@ import json
 import frappe
 from frappe.utils import strip_html_tags
 
+
 def extract(fileobj, *args, **kwargs):
 	"""
 	Extract messages from DocType JSON files. To be used to babel extractor
@@ -64,23 +65,14 @@ def extract(fileobj, *args, **kwargs):
 		)
 		for shortcut in data.get("shortcuts", [])
 	)
-	yield from (
-		(
-			None,
-			"_",
-			quick_list.get("label"),
-			[f"Label of a quick list in the {workspace_name} Workspace"],
-		)
-		for quick_list in data.get("quick_lists", [])
-	)
 
-	workspace_content = frappe.parse_json(data.get("content"))
-	yield from (
-		(
-			None,
-			"_",
-			strip_html_tags(content.get("data", {}).get("text")),
-			[f"Workspace header for {workspace_name} Workspace"],
-		)
-		for content in workspace_content if content.get("type") == "header" and content.get("data", {}).get("text")
-	)
+	content = json.loads(data.get("content", "[]"))
+	for item in content:
+		item_type = item.get("type")
+		if item_type in ("header", "paragraph"):
+			yield (
+				None,
+				"_",
+				item.get("data", {}).get("text"),
+				[f"{item_type.title()} text in the {workspace_name} Workspace"],
+			)

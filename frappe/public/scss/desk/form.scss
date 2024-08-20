@@ -16,6 +16,7 @@
 	transition: opacity 0.3s, transform 3s;
 	pointer-events: none;
 	display: block !important;
+	user-select: none; // @dokos
 }
 
 .show-tooltip .frappe-control:hover .tooltip-content {

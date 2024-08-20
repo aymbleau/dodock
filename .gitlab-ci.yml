@@ -53,6 +53,10 @@ tests:
   script:
     - bench --site test_site run-parallel-tests --app frappe
 
+  after_script:
+    - bench generate-pot-file --app frappe
+    - bench update-po-files --app frappe --locale fr
+
 docker:
   stage: Build
   rules:

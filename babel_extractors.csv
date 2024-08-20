@@ -11,3 +11,4 @@ templates/**.js,frappe.gettext.extractors.html_template.extract
 **.vue,frappe.gettext.extractors.html_template.extract
 **/custom/*.json,frappe.gettext.extractors.customization.extract
 **/fixtures/custom_field.json,frappe.gettext.extractors.custom_field.extract
+**/doctype/*/contextual_translations.txt,frappe.gettext.extractors.contextual_translations.extract

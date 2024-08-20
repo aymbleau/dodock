@@ -228,6 +228,8 @@ def update_po(target_app: str | None = None, locale: str | None = None, keep_obs
 						po_catalog[v.id] = v
 				print(f"Found {len(po_catalog.obsolete)} obsolete translations.")
 
+			empty_strings = [mes for mes in po_catalog if not mes.string]
+			print(f"{len(empty_strings)} missing translations")
 			po_path = write_catalog(app, po_catalog, locale)
 			print(f"PO file modified at {po_path}")
 

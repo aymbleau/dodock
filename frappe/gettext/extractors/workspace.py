@@ -1,5 +1,7 @@
 import json
 
+import frappe
+from frappe.utils import strip_html_tags
 
 def extract(fileobj, *args, **kwargs):
 	"""
@@ -66,8 +68,19 @@ def extract(fileobj, *args, **kwargs):
 		(
 			None,
 			"_",
-			shortcut.get("label"),
+			quick_list.get("label"),
 			[f"Label of a quick list in the {workspace_name} Workspace"],
 		)
-		for shortcut in data.get("quick_lists", [])
+		for quick_list in data.get("quick_lists", [])
+	)
+
+	workspace_content = frappe.parse_json(data.get("content"))
+	yield from (
+		(
+			None,
+			"_",
+			strip_html_tags(content.get("data", {}).get("text")),
+			[f"Workspace header for {workspace_name} Workspace"],
+		)
+		for content in workspace_content if content.get("type") == "header" and content.get("data", {}).get("text")
 	)

@@ -62,3 +62,12 @@ def extract(fileobj, *args, **kwargs):
 		)
 		for shortcut in data.get("shortcuts", [])
 	)
+	yield from (
+		(
+			None,
+			"_",
+			shortcut.get("label"),
+			[f"Label of a quick list in the {workspace_name} Workspace"],
+		)
+		for shortcut in data.get("quick_lists", [])
+	)

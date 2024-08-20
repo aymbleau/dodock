@@ -68,13 +68,6 @@ def extract(fileobj, *args, **kwargs):
 		(
 			None,
 			"_",
-<<<<<<< HEAD
-			shortcut.get("label"),
-			[f"Label of a quick list in the {workspace_name} Workspace"],
-		)
-		for shortcut in data.get("quick_lists", [])
-	)
-=======
 			quick_list.get("label"),
 			[f"Label of a quick list in the {workspace_name} Workspace"],
 		)
@@ -91,4 +84,3 @@ def extract(fileobj, *args, **kwargs):
 		)
 		for content in workspace_content if content.get("type") == "header" and content.get("data", {}).get("text")
 	)
->>>>>>> dc104dca2a (feat: extractors for web forms, web templates and workspace content)

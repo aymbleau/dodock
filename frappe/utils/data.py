@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import base64
+import calendar
 import datetime
 import json
 import math
@@ -917,8 +918,7 @@ def get_month(datetime: DateTimeLikeObject | None = None) -> str:
 	if isinstance(datetime, str):
 		datetime = get_datetime(datetime)
 
-	months = get_months()
-	return months[datetime.month]
+	return calendar.month_name[datetime.month]
 
 
 def get_timespan_date_range(

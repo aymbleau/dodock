@@ -65,6 +65,16 @@ def extract(fileobj, *args, **kwargs):
 		)
 		for shortcut in data.get("shortcuts", [])
 	)
+	yield from (
+		(
+			None,
+			"_",
+			quick_list.get("label"),
+			[f"Label of a quick list in the {workspace_name} Workspace"],
+		)
+		for quick_list in data.get("quick_lists", [])
+	)
+
 
 	content = json.loads(data.get("content", "[]"))
 	for item in content:
@@ -73,6 +83,6 @@ def extract(fileobj, *args, **kwargs):
 			yield (
 				None,
 				"_",
-				item.get("data", {}).get("text"),
+				strip_html_tags(content.get("data", {}).get("text")),
 				[f"{item_type.title()} text in the {workspace_name} Workspace"],
 			)

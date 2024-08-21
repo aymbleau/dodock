@@ -383,11 +383,32 @@ def get_html_content_based_on_type(doc, fieldname, content_type):
 		content = md_to_html(doc.get(fieldname + "_md"))
 	elif content_type == "HTML":
 		content = doc.get(fieldname + "_html")
+	elif content_type in ("Text Editor", "Rich Text"):
+		content = add_anchor_to_headings(doc.get(fieldname))
 
 	if content is None:
 		content = ""
 
 	return content
+
+
+def add_anchor_to_headings(html: str | None):
+	from bs4 import BeautifulSoup
+
+	if not html:
+		return ""
+
+	soup = BeautifulSoup(html, "html.parser")
+
+	for heading in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
+		heading["id"] = cleanup_page_name(heading.get_text()).replace("_", "-")
+
+	# Drop target="_blank" for anchors
+	for tag in soup.find_all("a"):
+		if str(tag.get("href")).startswith("#"):
+			tag.attrs.pop("target", None)
+
+	return str(soup)
 
 
 def clear_cache(path=None):

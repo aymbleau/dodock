@@ -10,7 +10,7 @@
   "disable_comment_count",
   "disable_sidebar_stats",
   "disable_auto_refresh",
-  "disable_edit",
+  "allow_edit",
   "total_fields",
   "fields_html",
   "fields"
@@ -60,13 +60,14 @@
   },
   {
    "default": "0",
-   "fieldname": "disable_edit",
+   "description": "Allow editing even if the doctype has a workflow set up.\n\nDoes nothing if a workflow isn't set up.",
+   "fieldname": "allow_edit",
    "fieldtype": "Check",
-   "label": "Disable Edit"
+   "label": "Allow Bulk Editing"
   }
  ],
  "links": [],
- "modified": "2024-08-15 14:23:18.226666",
+ "modified": "2024-08-21 18:17:24.889783",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "List View Settings",

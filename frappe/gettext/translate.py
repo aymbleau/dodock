@@ -133,6 +133,9 @@ def generate_pot(target_app: str | None = None):
 
 	for app in apps:
 		app_path = frappe.get_pymodule_path(app)
+		translation_paths = [app_path]
+		for additional_translation_path in frappe.get_hooks("translation_paths", app_name=app):
+			translation_paths.append(frappe.get_app_source_path(app, additional_translation_path))
 		catalog = new_catalog(app)
 
 		# Each file will only be processed by the first method that matches,
@@ -140,13 +143,14 @@ def generate_pot(target_app: str | None = None):
 		method_map = [] if app == "frappe" else get_method_map(app)
 		method_map.extend(default_method_map)
 
-		for filename, lineno, message, comments, context in extract_from_dir(
-			app_path, method_map, directory_filter=directory_filter, keywords=keywords
-		):
-			if not message:
-				continue
+		for translation_path in translation_paths:
+			for filename, lineno, message, comments, context in extract_from_dir(
+				translation_path, method_map, directory_filter=directory_filter, keywords=keywords
+			):
+				if not message:
+					continue
 
-			catalog.add(message, locations=[(filename, lineno)], auto_comments=comments, context=context)
+				catalog.add(message, locations=[(filename, lineno)], auto_comments=comments, context=context)
 
 		pot_path = write_catalog(app, catalog)
 		print(f"POT file created at {pot_path}")

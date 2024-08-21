@@ -79,10 +79,10 @@ def extract(fileobj, *args, **kwargs):
 	content = json.loads(data.get("content", "[]"))
 	for item in content:
 		item_type = item.get("type")
-		if item_type in ("header", "paragraph") and strip_html_tags(content.get("data", {}).get("text")):
+		if item_type in ("header", "paragraph") and strip_html_tags(item.get("data", {}).get("text")):
 			yield (
 				None,
 				"_",
-				strip_html_tags(content.get("data", {}).get("text")),
+				strip_html_tags(item.get("data", {}).get("text")),
 				[f"{item_type.title()} text in the {workspace_name} Workspace"],
 			)

@@ -1135,7 +1135,7 @@ msgstr "Ajouter"
 #: public/js/frappe/list/list_view.js:280
 msgctxt "Primary action in list view"
 msgid "Add"
-msgstr ""
+msgstr "Créer"
 
 #: public/js/frappe/form/grid_row.js:430
 msgid "Add / Remove Columns"
@@ -1435,7 +1435,7 @@ msgstr "Ajouté {0} ({1})"
 
 #: core/doctype/user/user.py:329
 msgid "Adding System Manager to this User as there must be atleast one System Manager"
-msgstr ""
+msgstr "Ajout du rôle Gestionnaire Système à cet Utilisateur, car il doit y avoir au moins un Gestionnaire Système"
 
 #. Label of the additional_permissions (Section Break) field in DocType 'Custom
 #. DocPerm'
@@ -1452,7 +1452,7 @@ msgstr "Autorisations Supplémentaires"
 #. Header text in the Settings Workspace
 #: core/workspace/settings/settings.json
 msgid "Additional Settings &amp; Options"
-msgstr ""
+msgstr "Paramètres additionels et options"
 
 #: desk/doctype/event/templates/event_row.html:56
 msgid "Additional dates"
@@ -8708,7 +8708,7 @@ msgstr "Télécharger au format vCard"
 
 #: desk/page/setup_wizard/install_fixtures.py:44
 msgid "Dr"
-msgstr ""
+msgstr "Dr"
 
 #: public/js/frappe/model/indicator.js:73
 #: public/js/frappe/ui/filters/filter.js:511
@@ -9422,7 +9422,7 @@ msgstr "Email non vérifié par {0}"
 
 #: email/doctype/email_queue/email_queue.js:18
 msgid "Email queue is currently suspended. Resume to automatically send emails."
-msgstr ""
+msgstr "La file d'attente d'envoi des emails est actuellement suspendue. Veuillez la réactiver pour reprendre l'envoi des emails."
 
 #. Label of the section_break_udjs (Section Break) field in DocType 'System
 #. Health Report'
@@ -9683,7 +9683,7 @@ msgstr "Activé la boîte de réception électronique pour l'utilisateur {0}"
 
 #: core/doctype/server_script/server_script.py:266
 msgid "Enabled scheduled execution for script {0}"
-msgstr ""
+msgstr "Activation de l'exécution programmée du script {0}"
 
 #. Description of the 'Is Calendar and Gantt' (Check) field in DocType
 #. 'DocType'
@@ -10627,7 +10627,7 @@ msgstr "Demande de retour d'expérience"
 
 #: desk/page/setup_wizard/install_fixtures.py:31
 msgid "Female"
-msgstr ""
+msgstr "Femme"
 
 #. Label of the fetch_from (Small Text) field in DocType 'DocField'
 #. Label of the fetch_from (Small Text) field in DocType 'Custom Field'
@@ -10747,7 +10747,7 @@ msgstr "Type de champ"
 
 #: desk/listview.py:65
 msgid "Field does not belong to doctype"
-msgstr ""
+msgstr "Ce champ n'appartient pas au type de document"
 
 #: desk/reportview.py:182
 msgid "Field not permitted in query"
@@ -12919,7 +12919,7 @@ msgstr "Comment cette devise doit-elle être formatée ? Si ce n'est pas défini
 #. Paragraph text in the Welcome Workspace Workspace
 #: core/workspace/welcome_workspace/welcome_workspace.json
 msgid "I guess you don't have access to any workspace yet, but you can create one just for yourself. Click on the Create Workspace button to create one."
-msgstr ""
+msgstr "Vous n'avez accès à aucun espace de travail, mais vous pouvez en créer un pour vous-même. Cliquez sur le bouton Créer un espace de travail pour commencer."
 
 #: core/doctype/data_import/importer.py:1128
 #: core/doctype/data_import/importer.py:1134
@@ -13703,7 +13703,7 @@ msgstr "Entrant"
 #. Account'
 #: email/doctype/email_account/email_account.json
 msgid "Incoming (POP/IMAP)"
-msgstr ""
+msgstr "Réception (POP/IMAP)"
 
 #. Label of the mailbox_settings (Section Break) field in DocType 'Email
 #. Account'
@@ -13783,7 +13783,7 @@ msgstr "Mot de passe invalide"
 
 #: model/document.py:1409
 msgid "Incorrect value in row {0}:"
-msgstr ""
+msgstr "Valeur incorrecte à la ligne {0} :"
 
 #: model/document.py:1456
 msgid "Incorrect value in row {0}: {1} must be {2} {3}"
@@ -13791,7 +13791,7 @@ msgstr "Valeur incorrecte à la ligne {0} : {1} doit être {2} {3}"
 
 #: model/document.py:1411
 msgid "Incorrect value:"
-msgstr ""
+msgstr "Valeur incorrecte :"
 
 #: model/document.py:1460
 msgid "Incorrect value: {0} must be {1} {2}"
@@ -15995,7 +15995,7 @@ msgstr "Code de Vérification de Connexion depuis {}"
 
 #: www/login.html:98
 msgid "Login With {0}"
-msgstr ""
+msgstr "Se connecter avec {0}"
 
 #: templates/emails/new_message.html:4
 msgid "Login and view in Browser"
@@ -16158,7 +16158,7 @@ msgstr "Licence MIT"
 
 #: desk/page/setup_wizard/install_fixtures.py:46
 msgid "Madam"
-msgstr ""
+msgstr "Madame"
 
 #. Label of the main_section (Text Editor) field in DocType 'Web Page'
 #: website/doctype/web_page/web_page.json
@@ -16178,7 +16178,7 @@ msgstr "Section principale (Markdown)"
 #. Header text in the Settings Workspace
 #: core/workspace/settings/settings.json
 msgid "Main Settings"
-msgstr ""
+msgstr "Paramètres principaux"
 
 #. Label of the major (Int) field in DocType 'Package Release'
 #: core/doctype/package_release/package_release.json
@@ -16218,7 +16218,7 @@ msgstr "Rend la page publique"
 
 #: desk/page/setup_wizard/install_fixtures.py:30
 msgid "Male"
-msgstr ""
+msgstr "Homme"
 
 #: www/me.html:53
 msgid "Manage third party apps"
@@ -16395,7 +16395,7 @@ msgstr "Campagne marketing"
 
 #: desk/page/setup_wizard/install_fixtures.py:48
 msgid "Master"
-msgstr ""
+msgstr "Maître"
 
 #. Label of a Card Break in the Settings Workspace
 #: core/workspace/settings/settings.json
@@ -16785,7 +16785,7 @@ msgstr "Mauvaise configuration"
 
 #: desk/page/setup_wizard/install_fixtures.py:47
 msgid "Miss"
-msgstr ""
+msgstr "Mademoiselle"
 
 #: desk/form/meta.py:219
 msgid "Missing DocType"
@@ -17155,15 +17155,15 @@ msgstr "Mozilla ne support :has() donc vous pouvez passer un sélecteur parent c
 
 #: desk/page/setup_wizard/install_fixtures.py:41
 msgid "Mr"
-msgstr ""
+msgstr "M."
 
 #: desk/page/setup_wizard/install_fixtures.py:45
 msgid "Mrs"
-msgstr ""
+msgstr "Mme"
 
 #: desk/page/setup_wizard/install_fixtures.py:42
 msgid "Ms"
-msgstr ""
+msgstr "Mlle"
 
 #: utils/nestedset.py:330
 msgid "Multiple root nodes not allowed."
@@ -17215,7 +17215,7 @@ msgstr "Désactiver les Sons"
 
 #: desk/page/setup_wizard/install_fixtures.py:43
 msgid "Mx"
-msgstr ""
+msgstr "Mx"
 
 #: templates/includes/web_sidebar.html:44
 #: website/doctype/web_form/web_form.py:470
@@ -17242,7 +17242,7 @@ msgstr "Mes paramètres"
 
 #: public/js/frappe/views/workspace/workspace.js:20
 msgid "My Workspaces"
-msgstr ""
+msgstr "Mes espaces de travail"
 
 #. Option for the 'Database Engine' (Select) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
@@ -19389,7 +19389,7 @@ msgstr "Sortant"
 #. Label of the outgoing_smtp_tab (Tab Break) field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
 msgid "Outgoing (SMTP)"
-msgstr ""
+msgstr "Envoi (STMP)"
 
 #. Label of the outgoing_mail_settings (Section Break) field in DocType 'Email
 #. Account'
@@ -21278,7 +21278,7 @@ msgstr "Traitement en cours..."
 
 #: desk/page/setup_wizard/install_fixtures.py:49
 msgid "Prof"
-msgstr ""
+msgstr "Pr"
 
 #. Group in User's connections
 #: core/doctype/user/user.json
@@ -27989,7 +27989,7 @@ msgstr "Il doit y avoir au moins une règle d'autorisation."
 
 #: core/doctype/user/user.py:569
 msgid "There should remain at least one System Manager"
-msgstr ""
+msgstr "Il doit y avoir au moins un Responsable Système"
 
 #: www/error.py:17
 msgid "There was an error building this page"
@@ -28155,7 +28155,7 @@ msgstr "Ce document est verrouillé et en attente de traitement par un processus
 
 #: model/document.py:1591
 msgid "This document is currently queued for execution. Please try again"
-msgstr ""
+msgstr "Ce document est actuellement en cours de traitement. Veuillez réessayer ultérieurement"
 
 #: core/report/data_integrity/data_integrity.py:101
 msgid "This document is not archived"
@@ -29565,7 +29565,7 @@ msgstr "Encodage de fichier inconnu. Nous essayons d'utiliser: {}"
 
 #: utils/csvutils.py:64
 msgid "Unknown file encoding. Tried utf-8, windows-1250, windows-1252."
-msgstr ""
+msgstr "Impossible de déterminer l'encodage du fichier (n'est pas détecté parmi utf-8, windows-1250, windows-1252)"
 
 #: core/doctype/submission_queue/submission_queue.js:7
 msgid "Unlock Reference Document"
@@ -32735,7 +32735,7 @@ msgstr "imprimer"
 
 #: public/js/frappe/views/workspace/workspace.js:20
 msgid "private"
-msgstr ""
+msgstr "privé"
 
 #. Label of the processlist (HTML) field in DocType 'System Console'
 #: desk/doctype/system_console/system_console.json
@@ -33594,19 +33594,19 @@ msgstr "{0} doit être après {1}"
 
 #: model/document.py:1418
 msgid "{0} must be beginning with '{1}'"
-msgstr ""
+msgstr "{0} doit commencer par '{1}'"
 
 #: model/document.py:1420
 msgid "{0} must be equal to '{1}'"
-msgstr ""
+msgstr "{0} doit être égal à '{1}'"
 
 #: model/document.py:1416
 msgid "{0} must be none of {1}"
-msgstr ""
+msgstr "{0} ne doit pas être parmi {1}"
 
 #: model/document.py:1414 utils/csvutils.py:167
 msgid "{0} must be one of {1}"
-msgstr "{0} doit être l'un des {1}"
+msgstr "{0} doit être parmi {1}"
 
 #: model/base_document.py:810
 msgid "{0} must be set first"
@@ -33618,7 +33618,7 @@ msgstr "{0} doit être unique"
 
 #: model/document.py:1422
 msgid "{0} must be {1} {2}"
-msgstr ""
+msgstr "{0} doit être {1} {2}"
 
 #: core/doctype/language/language.py:44
 msgid ""

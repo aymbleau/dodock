@@ -71,7 +71,7 @@ class Notification(Document):
 	def onload(self):
 		"""load message"""
 		if self.is_standard:
-			self.load_standard_properties({}) # @dokos
+			self.load_standard_properties({})  # @dokos
 
 	def autoname(self):
 		if not self.name:
@@ -604,9 +604,8 @@ def evaluate_alert(doc: Document, alert, event):
 		frappe.throw(message, title=_("Error in Notification"))
 	except Exception as e:
 		title = str(e)
-		message = frappe.get_traceback()
-		frappe.log_error(message=message, title=title)
-
+		message = frappe.get_traceback(with_context=True)
+		frappe.log_error(title=title, message=message)
 		msg = f"<details><summary>{title}</summary>{message}</details>"
 		frappe.throw(msg, title=_("Error in Notification"))
 

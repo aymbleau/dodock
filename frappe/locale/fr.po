@@ -96,7 +96,7 @@ msgstr "(Obligatoire)"
 
 #: model/rename_doc.py:692
 msgid "** Failed: {0} to {1}: {2}"
-msgstr "** Échec: {0} à {1}: {2}"
+msgstr "** Échec: {0} à {1} : {2}"
 
 #: public/js/frappe/list/list_settings.js:132
 #: public/js/frappe/views/kanban/kanban_settings.js:110
@@ -9989,7 +9989,7 @@ msgstr "Erreur dans la notification"
 
 #: utils/pdf.py:57
 msgid "Error in print format on line {0}: {1}"
-msgstr "Erreur dans le format d'impression à la ligne {0}: {1}"
+msgstr "Erreur dans le format d'impression à la ligne {0} : {1}"
 
 #: desk/doctype/summary_card/summary_card.py:269
 msgid "Error in row {0}"
@@ -10013,7 +10013,7 @@ msgstr "Erreur : le document a été modifié après que vous l'ayez ouvert"
 
 #: model/base_document.py:748
 msgid "Error: Value missing for {0}: {1}"
-msgstr "Erreur: Valeur absente pour {0}: {1}"
+msgstr "Erreur: Valeur absente pour {0} : {1}"
 
 #. Label of the errors_generated_in_last_1_day_section (Section Break) field in
 #. DocType 'System Health Report'
@@ -14289,7 +14289,7 @@ msgstr "Contenu invalide ou corrompu pour l'import"
 
 #: website/doctype/website_settings/website_settings.py:173
 msgid "Invalid redirect regex in row #{}: {}"
-msgstr "Regex de redirection invalides à la ligne #{}: {}"
+msgstr "Regex de redirection invalides à la ligne #{} : {}"
 
 #: app.py:308
 msgid "Invalid request arguments"
@@ -15510,7 +15510,7 @@ msgstr "Limite de likes par heure"
 
 #: templates/includes/likes/likes.py:30
 msgid "Like on {0}: {1}"
-msgstr "J'aime le {0}: {1}"
+msgstr "J'aime le {0} : {1}"
 
 #: desk/like.py:92
 msgid "Liked"
@@ -17467,7 +17467,7 @@ msgstr "Nouveau graphique"
 
 #: templates/includes/comments/comments.py:62
 msgid "New Comment on {0}: {1}"
-msgstr "Nouveau commentaire sur le document {0}: {1}"
+msgstr "Nouveau commentaire sur le document {0} : {1}"
 
 #: public/js/frappe/form/templates/contact_list.html:90
 msgid "New Contact"
@@ -17651,7 +17651,7 @@ msgstr "Nouveau·lle {0} {1} crée·e"
 
 #: automation/doctype/auto_repeat/auto_repeat.py:274
 msgid "New {0}: {1}"
-msgstr "Nouveau {0}: {1}"
+msgstr "Nouveau {0} : {1}"
 
 #: utils/change_log.py:323
 msgid "New {} releases for the following apps are available"
@@ -18380,7 +18380,7 @@ msgstr "Non ajouté à la chronologie du document de référence"
 
 #: permissions.py:363
 msgid "Not allowed for {0}: {1}"
-msgstr "Non autorisé pour {0}: {1}"
+msgstr "Non autorisé pour {0} : {1}"
 
 #: email/doctype/notification/notification.py:465
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
@@ -19771,7 +19771,7 @@ msgstr "Parent est le nom du document auquel les données seront ajoutées."
 
 #: permissions.py:821
 msgid "Parentfield not specified in {0}: {1}"
-msgstr "Le champ parent n'est pas indiqué dans {0}: {1}"
+msgstr "Le champ parent n'est pas indiqué dans {0} : {1}"
 
 #: client.py:476
 msgid "Parenttype, Parent and Parentfield are required to insert a child record"
@@ -20461,7 +20461,7 @@ msgstr "Veuillez entrer votre ancien mot de passe."
 
 #: automation/doctype/auto_repeat/auto_repeat.py:302
 msgid "Please find attached {0}: {1}"
-msgstr "Veuillez trouvez ci-joint {0}: {1}"
+msgstr "Veuillez trouvez ci-joint {0} : {1}"
 
 #: core/doctype/navbar_settings/navbar_settings.py:45
 msgid "Please hide the standard navbar items instead of deleting them"
@@ -27804,7 +27804,7 @@ msgstr "Les valeurs suivantes sont invalides: {0}"
 
 #: core/doctype/data_import/importer.py:1006
 msgid "The following values do not exist for {0}: {1}"
-msgstr "Les valeurs suivantes n'existent pas pour le document {0}: {1}"
+msgstr "Les valeurs suivantes n'existent pas pour le document {0} : {1}"
 
 #: core/doctype/user_type/user_type.py:82
 msgid "The limit has not set for the user type {0} in the site config file."
@@ -30505,7 +30505,7 @@ msgstr "La valeur ne peut pas être négative pour"
 
 #: model/document.py:663
 msgid "Value cannot be negative for {0}: {1}"
-msgstr "La valeur ne peut pas être négative pour {0}: {1}"
+msgstr "La valeur ne peut pas être négative pour {0} : {1}"
 
 #: custom/doctype/property_setter/property_setter.js:7
 msgid "Value for a check field can be either 0 or 1"
@@ -33231,7 +33231,7 @@ msgstr "{0} vous a attribué la tâche {1} {2}"
 
 #: desk/doctype/todo/todo.py:49
 msgid "{0} assigned {1}: {2}"
-msgstr "{0} a assigné {1}: {2}"
+msgstr "{0} a assigné {1} : {2}"
 
 #: public/js/frappe/form/footer/form_timeline.js:416
 msgctxt "Form timeline"
@@ -33969,7 +33969,7 @@ msgstr "{0} : Le type de champ {1} pour {2} ne peut pas être indexé"
 
 #: model/naming.py:95
 msgid "{1}: {2}"
-msgstr "{1}: {2}"
+msgstr "{1} : {2}"
 
 #: public/js/frappe/utils/datatable.js:12
 msgid "{count} cell copied"

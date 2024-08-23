@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-22 15:51+0009\n"
+"POT-Creation-Date: 2024-08-23 11:28+0009\n"
 "PO-Revision-Date: 2024-08-20 18:53+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language: fr\n"
@@ -114,7 +114,7 @@ msgstr "0 - Brouillon; 1 - Soumis; 2 - Annulé"
 msgid "0 is highest"
 msgstr "0 est le plus élevé"
 
-#: public/js/frappe/form/grid_row.js:797
+#: public/js/frappe/form/grid_row.js:807
 msgid "1 = True & 0 = False"
 msgstr "1 = Vrai & 0 = Faux"
 
@@ -2486,7 +2486,7 @@ msgstr "Êtes-vous sûr de vouloir effacer les attributions ?"
 msgid "Are you sure you want to delete all rows?"
 msgstr "Êtes-vous sûr ce vouloir supprimer toutes les lignes ?"
 
-#: public/js/frappe/views/workspace/workspace.js:941
+#: public/js/frappe/views/workspace/workspace.js:957
 msgid "Are you sure you want to delete page {0}?"
 msgstr "Êtes-vous sûr de vouloir supprimer la page {0} ?"
 
@@ -4439,7 +4439,7 @@ msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format 
 msgid "Cannot link cancelled document: {0}"
 msgstr "Impossible de lier le document annulé : {0}"
 
-#: model/mapper.py:181
+#: model/mapper.py:183
 msgid "Cannot map because following condition fails:"
 msgstr "Impossible de faire le mapping car la condition suivante échoue :"
 
@@ -4853,7 +4853,7 @@ msgstr "Les tables enfants sont présentés dans une grille dans les autres type
 msgid "Choose Existing Card or create New Card"
 msgstr "Sélectionner une carte existante ou créer une nouvelle carte"
 
-#: public/js/frappe/views/workspace/workspace.js:1432
+#: public/js/frappe/views/workspace/workspace.js:1448
 msgid "Choose a block or continue typing"
 msgstr "Sélectionnez un bloc ou continuez à écrire"
 
@@ -5249,9 +5249,9 @@ msgstr "Le réductible dépend de (JS)"
 #: desk/doctype/todo/todo.json desk/doctype/workspace/workspace.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: public/js/frappe/views/reports/query_report.js:1178
-#: public/js/frappe/views/workspace/workspace.js:699
-#: public/js/frappe/views/workspace/workspace.js:1020
-#: public/js/frappe/views/workspace/workspace.js:1260
+#: public/js/frappe/views/workspace/workspace.js:715
+#: public/js/frappe/views/workspace/workspace.js:1036
+#: public/js/frappe/views/workspace/workspace.js:1276
 #: public/js/frappe/widgets/widget_dialog.js:552
 #: public/js/frappe/widgets/widget_dialog.js:704
 #: website/doctype/color/color.json
@@ -6109,7 +6109,7 @@ msgstr "Cr"
 #: public/js/frappe/views/file/file_view.js:121
 #: public/js/frappe/views/interaction.js:20
 #: public/js/frappe/views/reports/query_report.js:1210
-#: public/js/frappe/views/workspace/workspace.js:1265
+#: public/js/frappe/views/workspace/workspace.js:1281
 #: workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "Créer"
@@ -6137,7 +6137,7 @@ msgstr "Créer un type de document enfant"
 msgid "Create Contacts from Incoming Emails"
 msgstr "Créer les contacts à partir des emails entrants"
 
-#: public/js/frappe/views/workspace/workspace.js:981
+#: public/js/frappe/views/workspace/workspace.js:997
 msgid "Create Duplicate"
 msgstr "Créer un duplicata"
 
@@ -6179,7 +6179,7 @@ msgstr "Créer un nouveau tableau Kanban"
 msgid "Create User Email"
 msgstr "Créer un compte email pour l'utilisateur"
 
-#: public/js/frappe/views/workspace/workspace.js:524
+#: public/js/frappe/views/workspace/workspace.js:540
 msgid "Create Workspace"
 msgstr "Créer un espace de travail"
 
@@ -6635,7 +6635,7 @@ msgstr "Type de document personnalisé"
 msgid "Customization"
 msgstr "Personnalisations"
 
-#: public/js/frappe/views/workspace/workspace.js:570
+#: public/js/frappe/views/workspace/workspace.js:586
 msgid "Customizations Discarded"
 msgstr "Personnalisations annulées"
 
@@ -7343,7 +7343,7 @@ msgstr "Différé"
 #: public/js/frappe/views/reports/report_view.js:1687
 #: public/js/frappe/views/treeview.js:327
 #: public/js/frappe/views/workspace/blocks/block.js:162
-#: public/js/frappe/views/workspace/workspace.js:879
+#: public/js/frappe/views/workspace/workspace.js:895
 #: templates/discussions/reply_card.html:35
 #: templates/discussions/reply_section.html:29
 msgid "Delete"
@@ -7389,7 +7389,7 @@ msgctxt "Title of confirmation dialog"
 msgid "Delete Tab"
 msgstr "Supprimer l'onglet"
 
-#: public/js/frappe/views/workspace/workspace.js:880
+#: public/js/frappe/views/workspace/workspace.js:896
 msgid "Delete Workspace"
 msgstr "Supprimer l'espace de travail"
 
@@ -7847,7 +7847,7 @@ msgstr "Réponse automatique désactivée"
 
 #: public/js/frappe/views/communication.js:30
 #: public/js/frappe/views/dashboard/dashboard_view.js:73
-#: public/js/frappe/views/workspace/workspace.js:561
+#: public/js/frappe/views/workspace/workspace.js:577
 msgid "Discard"
 msgstr "Ignorer"
 
@@ -8200,7 +8200,7 @@ msgstr "Le nom du type de document est limité à {0} caractères ({1})."
 msgid "Doctype required"
 msgstr "Doctype requis"
 
-#: public/js/frappe/views/workspace/workspace.js:1350
+#: public/js/frappe/views/workspace/workspace.js:1366
 msgid "Doctype with same route already exist. Please choose different title."
 msgstr "Un type de document avec la même route existe déjà. Veuillez choisir un titre différent."
 
@@ -8719,7 +8719,7 @@ msgstr "Brouillon"
 #: public/js/frappe/views/workspace/blocks/paragraph.js:136
 #: public/js/frappe/views/workspace/blocks/spacer.js:44
 #: public/js/frappe/views/workspace/blocks/summary_card/index.js:69
-#: public/js/frappe/views/workspace/workspace.js:624
+#: public/js/frappe/views/workspace/workspace.js:640
 #: public/js/frappe/widgets/base_widget.js:33
 msgid "Drag"
 msgstr "Faire glisser"
@@ -8793,8 +8793,8 @@ msgstr "La date d'échéance est basée sur"
 
 #: public/js/frappe/form/grid_row_form.js:42
 #: public/js/frappe/form/toolbar.js:381
-#: public/js/frappe/views/workspace/workspace.js:864
-#: public/js/frappe/views/workspace/workspace.js:1026
+#: public/js/frappe/views/workspace/workspace.js:880
+#: public/js/frappe/views/workspace/workspace.js:1042
 msgid "Duplicate"
 msgstr "Dupliquer"
 
@@ -8810,8 +8810,8 @@ msgstr "Nom du filtre en double"
 msgid "Duplicate Name"
 msgstr "Nom en double"
 
-#: public/js/frappe/views/workspace/workspace.js:606
-#: public/js/frappe/views/workspace/workspace.js:865
+#: public/js/frappe/views/workspace/workspace.js:622
+#: public/js/frappe/views/workspace/workspace.js:881
 msgid "Duplicate Workspace"
 msgstr "Dupliquer l'espace de travail"
 
@@ -8823,7 +8823,7 @@ msgstr "Dupliquer la ligne actuelle"
 msgid "Duplicate field"
 msgstr "Dupliquer le champ"
 
-#: public/js/frappe/views/workspace/workspace.js:1042
+#: public/js/frappe/views/workspace/workspace.js:1058
 msgid "Duplicate of {0} named as {1} is created successfully"
 msgstr "Une copie de {0} nommée {1} a été créée avec succès"
 
@@ -8920,8 +8920,8 @@ msgstr "ESC"
 #: public/js/frappe/views/reports/query_report.js:1656
 #: public/js/frappe/views/workspace/blocks/summary_card/index.js:77
 #: public/js/frappe/views/workspace/blocks/summary_card/index.js:90
-#: public/js/frappe/views/workspace/workspace.js:505
-#: public/js/frappe/views/workspace/workspace.js:858
+#: public/js/frappe/views/workspace/workspace.js:521
+#: public/js/frappe/views/workspace/workspace.js:874
 #: public/js/frappe/widgets/base_widget.js:65
 #: public/js/frappe/widgets/chart_widget.js:311
 #: public/js/frappe/widgets/number_card_widget.js:337
@@ -9062,7 +9062,7 @@ msgstr "Modifier le raccourci"
 msgid "Edit Values"
 msgstr "Modifier les valeurs"
 
-#: public/js/frappe/views/workspace/workspace.js:859
+#: public/js/frappe/views/workspace/workspace.js:875
 msgid "Edit Workspace"
 msgstr "Modifier l'espace de travail"
 
@@ -12688,7 +12688,7 @@ msgstr "Champs cachés"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: printing/doctype/print_format/print_format.json
-#: public/js/frappe/views/workspace/workspace.js:870
+#: public/js/frappe/views/workspace/workspace.js:886
 #: public/js/frappe/widgets/base_widget.js:47
 #: public/js/frappe/widgets/base_widget.js:182
 #: public/js/print_format_builder/PrintFormatControls.vue:243
@@ -12802,7 +12802,7 @@ msgstr "Cacher les étiquettes"
 msgid "Hide Weekends"
 msgstr "Masquer les week-ends"
 
-#: public/js/frappe/views/workspace/workspace.js:871
+#: public/js/frappe/views/workspace/workspace.js:887
 msgid "Hide Workspace"
 msgstr "Masquer l'espace de travail"
 
@@ -13001,9 +13001,9 @@ msgstr "Adresse IP"
 #: desk/doctype/workspace_link/workspace_link.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: integrations/doctype/social_login_key/social_login_key.json
-#: public/js/frappe/views/workspace/workspace.js:693
-#: public/js/frappe/views/workspace/workspace.js:1014
-#: public/js/frappe/views/workspace/workspace.js:1255
+#: public/js/frappe/views/workspace/workspace.js:709
+#: public/js/frappe/views/workspace/workspace.js:1030
+#: public/js/frappe/views/workspace/workspace.js:1271
 #: website/doctype/portal_menu_item/portal_menu_item.json
 #: website/web_template/section_with_features/section_with_features.json
 #: workflow/doctype/workflow_state/workflow_state.json
@@ -14076,7 +14076,7 @@ msgstr "URI d'instrospection"
 msgid "Invalid"
 msgstr "Invalide"
 
-#: public/js/form_builder/utils.js:221 public/js/frappe/form/grid_row.js:759
+#: public/js/form_builder/utils.js:221 public/js/frappe/form/grid_row.js:769
 #: public/js/frappe/form/layout.js:812
 msgid "Invalid \"depends_on\" expression"
 msgstr "Expression \"depends_on\" non valide"
@@ -17596,7 +17596,7 @@ msgstr "Nouvelle valeur"
 msgid "New Workflow Name"
 msgstr "Nom du nouveau flux de travail"
 
-#: public/js/frappe/views/workspace/workspace.js:1224
+#: public/js/frappe/views/workspace/workspace.js:1240
 msgid "New Workspace"
 msgstr "Nouvel espace de travail"
 
@@ -18005,7 +18005,7 @@ msgstr "Document inchangé"
 msgid "No changes made because old and new name are the same."
 msgstr "Aucun changement effectué car l'ancien et le nouveau nom sont les mêmes."
 
-#: public/js/frappe/views/workspace/workspace.js:1525
+#: public/js/frappe/views/workspace/workspace.js:1541
 msgid "No changes made on the page"
 msgstr "Aucune modification apportée à la page"
 
@@ -18992,7 +18992,7 @@ msgstr "Code de Mot de Passe Unique (OTP) à partir de {}"
 msgid "One of"
 msgstr "L'un de"
 
-#: public/js/frappe/views/workspace/workspace.js:1359
+#: public/js/frappe/views/workspace/workspace.js:1375
 msgid "One of the child page with name {0} already exist in {1} Section. Please update the name of the child page first before moving"
 msgstr "Une des pages enfant nommée {0} existe déjà dans la section {1}. Veuillez d'abord mettre à jour le nom de la page enfant avant de déplacer."
 
@@ -19035,7 +19035,7 @@ msgid "Only Workspace Manager can edit public workspaces"
 msgstr "Seul le gestionnaire d'espace de travail peut modifier un espace de travail public"
 
 #: public/js/frappe/ui/toolbar/components/Item.vue:114
-#: public/js/frappe/views/workspace/workspace.js:595
+#: public/js/frappe/views/workspace/workspace.js:611
 msgid "Only Workspace Manager can sort or edit this page"
 msgstr "Seul le Responsable des espaces de travail peut trier ou modifier cette page"
 
@@ -19619,7 +19619,7 @@ msgstr "Numéro de page"
 msgid "Page Route"
 msgstr "Route de la page"
 
-#: public/js/frappe/views/workspace/workspace.js:1547
+#: public/js/frappe/views/workspace/workspace.js:1563
 msgid "Page Saved Successfully"
 msgstr "Page sauvegardée avec succès"
 
@@ -19668,7 +19668,7 @@ msgstr "Page non trouvée"
 msgid "Page to show on the website\n"
 msgstr "Page à afficher sur le site Web\n"
 
-#: public/js/frappe/views/workspace/workspace.js:1346
+#: public/js/frappe/views/workspace/workspace.js:1362
 msgid "Page with title {0} already exist."
 msgstr "Une page avec le titre {0} existe déjà."
 
@@ -19701,9 +19701,9 @@ msgstr "Paramètres principaux"
 
 #: public/js/frappe/model/model.js:142
 #: public/js/frappe/ui/filters/field_select.js:105
-#: public/js/frappe/views/workspace/workspace.js:669
-#: public/js/frappe/views/workspace/workspace.js:990
-#: public/js/frappe/views/workspace/workspace.js:1233
+#: public/js/frappe/views/workspace/workspace.js:685
+#: public/js/frappe/views/workspace/workspace.js:1006
+#: public/js/frappe/views/workspace/workspace.js:1249
 msgid "Parent"
 msgstr "Parent"
 
@@ -19839,7 +19839,7 @@ msgstr "Réinitialisation du Mot de Passe"
 msgid "Password Reset Link Generation Limit"
 msgstr "Limite de génération de lien de réinitialisation de mot de passe"
 
-#: public/js/frappe/form/grid_row.js:801
+#: public/js/frappe/form/grid_row.js:811
 msgid "Password cannot be filtered"
 msgstr "Le mot de passe ne peut pas être filtré"
 
@@ -20141,6 +20141,11 @@ msgstr "Rôles autorisés"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: contacts/doctype/address/address.json
+msgid "Personal"
+msgstr "Personnel"
+
+#: public/js/frappe/views/workspace/workspace.js:37
+msgctxt "Workspace Category"
 msgid "Personal"
 msgstr "Personnel"
 
@@ -21240,7 +21245,6 @@ msgstr "Priorité"
 #: desk/doctype/event/event.json desk/doctype/kanban_board/kanban_board.json
 #: desk/doctype/note/note_list.js:8
 #: public/js/frappe/file_uploader/FilePreview.vue:32
-#: public/js/frappe/views/workspace/workspace.js:20
 msgid "Private"
 msgstr "Privé"
 
@@ -21354,10 +21358,14 @@ msgstr "Nom du fournisseur"
 #: desk/doctype/event/event.json desk/doctype/note/note.json
 #: desk/doctype/note/note_list.js:6 desk/doctype/workspace/workspace.json
 #: public/js/frappe/views/interaction.js:88
-#: public/js/frappe/views/workspace/workspace.js:20
-#: public/js/frappe/views/workspace/workspace.js:676
-#: public/js/frappe/views/workspace/workspace.js:997
-#: public/js/frappe/views/workspace/workspace.js:1239
+#: public/js/frappe/views/workspace/workspace.js:692
+#: public/js/frappe/views/workspace/workspace.js:1013
+#: public/js/frappe/views/workspace/workspace.js:1255
+msgid "Public"
+msgstr "Public"
+
+#: public/js/frappe/views/workspace/workspace.js:38
+msgctxt "Workspace Category"
 msgid "Public"
 msgstr "Public"
 
@@ -23740,7 +23748,7 @@ msgstr "Samedi"
 #: public/js/frappe/views/kanban/kanban_view.js:345
 #: public/js/frappe/views/reports/query_report.js:1824
 #: public/js/frappe/views/reports/report_view.js:1673
-#: public/js/frappe/views/workspace/workspace.js:546
+#: public/js/frappe/views/workspace/workspace.js:562
 #: public/js/frappe/widgets/base_widget.js:146
 #: public/js/frappe/widgets/quick_list_widget.js:119
 #: public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -23799,7 +23807,7 @@ msgstr "Enregistré"
 
 #: public/js/frappe/list/list_settings.js:40
 #: public/js/frappe/views/kanban/kanban_settings.js:47
-#: public/js/frappe/views/workspace/workspace.js:558
+#: public/js/frappe/views/workspace/workspace.js:574
 msgid "Saving"
 msgstr "En Cours d'Enregistrement"
 
@@ -24108,7 +24116,7 @@ msgid "Search {0}"
 msgstr "Recherche"
 
 #: public/js/frappe/form/controls/block_editor/messages.js:19
-#: public/js/frappe/form/grid_row.js:819
+#: public/js/frappe/form/grid_row.js:829
 #: public/js/frappe/ui/catalog/LinkCatalog.vue:123
 #: templates/includes/list/filters.html:7
 #: templates/includes/navbar/navbar_search.html:6
@@ -25326,7 +25334,7 @@ msgstr "Configuration de votre système"
 #: core/workspace/settings/settings.json
 #: public/js/frappe/form/templates/print_layout.html:25
 #: public/js/frappe/ui/toolbar/toolbar.js:289
-#: public/js/frappe/views/workspace/workspace.js:574
+#: public/js/frappe/views/workspace/workspace.js:590
 #: website/doctype/web_form/web_form.json
 #: website/doctype/web_page/web_page.json
 msgid "Settings"
@@ -25822,7 +25830,7 @@ msgstr "Éléments de la barre latérale"
 msgid "Sidebar Settings"
 msgstr "Paramètres de la barre latérale"
 
-#: public/js/frappe/views/workspace/workspace.js:1194
+#: public/js/frappe/views/workspace/workspace.js:1210
 msgid "Sidebar Updated Successfully"
 msgstr "Barre latérale mise à jour avec succès"
 
@@ -28613,9 +28621,9 @@ msgstr "Horodatage"
 #: desk/doctype/workspace/workspace.json
 #: email/doctype/email_group/email_group.json
 #: geo/doctype/currency/currency.json public/js/frappe/views/letter.js:40
-#: public/js/frappe/views/workspace/workspace.js:662
-#: public/js/frappe/views/workspace/workspace.js:984
-#: public/js/frappe/views/workspace/workspace.js:1227
+#: public/js/frappe/views/workspace/workspace.js:678
+#: public/js/frappe/views/workspace/workspace.js:1000
+#: public/js/frappe/views/workspace/workspace.js:1243
 #: website/doctype/blog_category/blog_category.json
 #: website/doctype/blog_post/blog_post.json
 #: website/doctype/blog_settings/blog_settings.json
@@ -28844,6 +28852,10 @@ msgstr "Afficher/Cacher la vue en grille"
 #: public/js/frappe/views/workspace/blocks/summary_card/components/section.js:64
 msgid "Toggle Section"
 msgstr "Afficher/Cacher la section"
+
+#: public/js/frappe/views/workspace/workspace.js:183
+msgid "Toggle Section: {0}"
+msgstr "Afficher/Cacher la section {0}"
 
 #: public/js/frappe/ui/page.js:193 public/js/frappe/ui/page.js:195
 #: public/js/frappe/views/reports/report_view.js:1519
@@ -29522,7 +29534,7 @@ msgstr "Email Non Géré"
 msgid "Unhandled Emails"
 msgstr "Emails non gérés"
 
-#: public/js/frappe/views/workspace/workspace.js:615
+#: public/js/frappe/views/workspace/workspace.js:631
 msgid "Unhide Workspace"
 msgstr "Afficher l'espace de travail"
 
@@ -29668,7 +29680,7 @@ msgstr "Événements du jour"
 #: printing/page/print_format_builder/print_format_builder.js:709
 #: printing/page/print_format_builder/print_format_builder.js:800
 #: public/js/frappe/form/grid_row.js:403
-#: public/js/frappe/views/workspace/workspace.js:705
+#: public/js/frappe/views/workspace/workspace.js:721
 msgid "Update"
 msgstr "Mettre à jour"
 
@@ -29678,7 +29690,7 @@ msgstr "Mettre à jour"
 msgid "Update Amendment Naming"
 msgstr "Mettre à vous le nommage des documents modifiés"
 
-#: public/js/frappe/views/workspace/workspace.js:659
+#: public/js/frappe/views/workspace/workspace.js:675
 msgid "Update Details"
 msgstr "Détails de la mise à jour"
 
@@ -31547,15 +31559,15 @@ msgstr "Raccourci de l'espace de travail"
 msgid "Workspace not found"
 msgstr "Espace de travail introuvable"
 
-#: public/js/frappe/views/workspace/workspace.js:1313
+#: public/js/frappe/views/workspace/workspace.js:1329
 msgid "Workspace {0} Created Successfully"
 msgstr "L'espace de travail {0} a été créé avec succès"
 
-#: public/js/frappe/views/workspace/workspace.js:950
+#: public/js/frappe/views/workspace/workspace.js:966
 msgid "Workspace {0} Deleted Successfully"
 msgstr "L'espace de travail {0} a été supprimé avec succès"
 
-#: public/js/frappe/views/workspace/workspace.js:730
+#: public/js/frappe/views/workspace/workspace.js:746
 msgid "Workspace {0} Edited Successfully"
 msgstr "L'espace de travail {0} a été édité avec succès"
 
@@ -33939,7 +33951,6 @@ msgstr "{0} : nom du champ ne peut pas prendre la valeur d'un mot clé réservé
 #: desk/doctype/summary_card/summary_card.js:59
 #: public/js/frappe/list/list_view.js:943
 #: public/js/frappe/views/workspace/blocks/summary_card/components/section.js:141
-#: public/js/frappe/views/workspace/workspace.js:167
 #: website/doctype/website_settings/website_settings.py:85
 msgid "{0}: {1}"
 msgstr "{0} : {1}"

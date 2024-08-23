@@ -60,7 +60,7 @@ class ConnectedApp(Document):
 		auto_refresh_kwargs = None
 
 		if not init:
-			user = user or frappe.session.user
+			user = user if user is not None else frappe.session.user
 			token_cache = self.get_user_token(user)
 			token = token_cache.get_json()
 			token_updater = token_cache.update_data
@@ -129,7 +129,7 @@ class ConnectedApp(Document):
 		return {param.key: param.value for param in self.query_parameters}
 
 	def get_active_token(self, user=None):
-		user = user or frappe.session.user
+		user = user if user is not None else frappe.session.user
 		token_cache = self.get_token_cache(user)
 		if token_cache and token_cache.is_expired():
 			oauth_session = self.get_oauth2_session(user)
@@ -138,6 +138,7 @@ class ConnectedApp(Document):
 				token = oauth_session.refresh_token(
 					body=f"redirect_uri={self.redirect_uri}",
 					token_url=self.token_uri,
+					refresh_token=token_cache.get_password("refresh_token", False)
 				)
 			except Exception:
 				self.log_error("Token Refresh Error")

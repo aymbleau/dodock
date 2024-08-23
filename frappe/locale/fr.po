@@ -32409,7 +32409,7 @@ msgstr "descendant"
 
 #: desk/form/assign_to.py:76
 msgid "doctype"
-msgstr "doctype"
+msgstr "type de document"
 
 #: public/js/frappe/ui/toolbar/awesome_bar.js:180
 msgid "document type..., e.g. customer"

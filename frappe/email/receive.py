@@ -630,8 +630,6 @@ class InboundMail(Email):
 
 		communication = self.is_exist_in_system()
 		if communication:
-			communication.update_db(uid=self.uid)
-
 			# @dokos
 			append_to = self.append_to if self.email_account.use_imap else self.email_account.append_to
 			if (
@@ -645,6 +643,7 @@ class InboundMail(Email):
 					communication.update_db(reference_name=reference_name)
 			# @dokos
 
+			communication.update_db(uid=self.uid)
 			communication.reload()
 
 			return communication

@@ -87,11 +87,12 @@ frappe.search.AwesomeBar = class AwesomeBar {
 				}
 				me.add_help();
 
+				// @dokos: Promote first matching element above generic search
 				const results = me.deduplicate(me.options);
 				const out = [];
 				const genericOptions = [];
 				for (const opt of results) {
-					if (["Search", "Current"].includes(opt.default)) {
+					if (["Search", "Current", "Help"].includes(opt.default)) {
 						genericOptions.push(opt);
 					} else {
 						out.push(opt);
@@ -100,11 +101,11 @@ frappe.search.AwesomeBar = class AwesomeBar {
 				if (out.length) {
 					out[0].index = Infinity; // Promote first result
 					for (const opt of genericOptions) {
-						opt.index = out[0].index + 1; // Move generic option just below
+						opt.index = out[0].index + 1; // Move generic options just below
 					}
 				}
 				out.push(...genericOptions);
-				awesomplete.list = out;
+				awesomplete.list = out; // @dokos
 			}, 100)
 		);
 

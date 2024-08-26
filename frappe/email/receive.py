@@ -630,8 +630,7 @@ class InboundMail(Email):
 				communication.status == "Open" and
 				not (communication.reference_doctype and communication.reference_name)
 			):
-				reference_name = self._create_reference_document(append_to)
-				if reference_name:
+				if reference_name := self._create_reference_document(append_to):
 					communication.update_db(reference_doctype=append_to)
 					communication.update_db(reference_name=reference_name)
 			# @dokos

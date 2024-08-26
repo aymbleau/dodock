@@ -621,7 +621,23 @@ class InboundMail(Email):
 		communication = self.is_exist_in_system()
 		if communication:
 			communication.update_db(uid=self.uid)
+
+			# @dokos
+			append_to = self.append_to if self.email_account.use_imap else self.email_account.append_to
+			if (
+				append_to and append_to != "Communication" and
+				communication.uid != self.uid and
+				communication.status == "Open" and
+				not (communication.reference_doctype and communication.reference_name)
+			):
+				reference_name = self._create_reference_document(append_to)
+				if reference_name:
+					communication.update_db(reference_doctype=append_to)
+					communication.update_db(reference_name=reference_name)
+			# @dokos
+
 			communication.reload()
+
 			return communication
 
 		self.flags.is_new_communication = True

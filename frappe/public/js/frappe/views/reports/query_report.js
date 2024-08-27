@@ -1987,11 +1987,11 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			this.$tree_footer = $(`<div class="tree-footer col-md-3">
 				<div class="input-group">
 				  <input id="tree-level" type="number" class="form-control" aria-label="Tree Level" value="2">
-					<button class="btn btn-xs btn-primary" data-action="set_tree_level">
+					<button class="btn btn-xs btn-secondary" data-action="set_tree_level">
 						${__("Set Level")}</button>
-					<button class="btn btn-xs btn-secondary" data-action="expand_all_rows">
+					<button class="btn btn-xs btn-default" data-action="expand_all_rows">
 						${__("Expand All")}</button>
-					<button class="btn btn-xs btn-secondary" data-action="collapse_all_rows">
+					<button class="btn btn-xs btn-default" data-action="collapse_all_rows">
 						${__("Collapse All")}</button>
 				</div>
 			</div>`);
@@ -2014,6 +2014,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	expand_all_rows() {
 		this.$tree_footer.find("[data-action=expand_all_rows]").hide();
+		this.datatable.bodyScrollable.style.removeProperty("height");
 		let rows = this.datatable.rowmanager.datamanager.getRows();
 		let maxDepth = rows.reduce((max, row) => {
 			return Math.max(max, row.meta.indent || 0);
@@ -2028,6 +2029,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	collapse_all_rows() {
 		this.$tree_footer.find("[data-action=collapse_all_rows]").hide();
+		this.datatable.bodyScrollable.style.removeProperty("height");
 		this.$tree_footer.find("#tree-level").val(1);
 		this.datatable.rowmanager.collapseAllNodes();
 		this.$tree_footer.find("[data-action=expand_all_rows]").show();

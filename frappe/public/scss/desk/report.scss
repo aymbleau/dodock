@@ -258,6 +258,20 @@
 
 .tree-footer {
 	margin-bottom: var(--margin-sm);
+
+	#tree-level {
+		max-width: 5rem;
+	}
+
+	.btn[data-action="set_tree_level"] {
+		border-radius: 0;
+	}
+
+	.btn[data-action="expand_all_rows"],
+	.btn[data-action="collapse_all_rows"] {
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+	}
 }
 
 // for sm and above

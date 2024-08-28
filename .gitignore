@@ -193,9 +193,5 @@ cypress/videos
 
 # JetBrains IDEs
 .idea/
-
-# Translations
-frappe/locale/main.pot
-
-# Allow-list
-!frappe/public/js/lib
+# Helix Editor
+.helix/

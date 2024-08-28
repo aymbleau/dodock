@@ -87,7 +87,8 @@ dependencies = [
     "google-auth-oauthlib~=0.4.4",
     "google-auth~=1.29.0",
     "posthog~=3.0.1",
-    "pycountry~=22.3.5",
+    "vobject~=0.9.7",
+    "pycountry~=24.6.1",
 ]
 
     # Dodock specific libraries. Version aligned with Insights. Will be removed in v5

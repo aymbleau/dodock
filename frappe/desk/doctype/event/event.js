@@ -3,10 +3,18 @@
 frappe.provide("frappe.desk");
 
 frappe.ui.form.on("Event", {
-	setup() {
+	setup(frm) {
 		frappe.realtime.off("event_synced");
 		frappe.realtime.on("event_synced", (data) => {
 			frappe.show_alert({ message: data.message, indicator: "green" });
+		});
+
+		frm.set_query("portal_print_format", function () {
+			return {
+				filters: {
+					doc_type: frm.doctype,
+				},
+			};
 		});
 	},
 	onload: function (frm) {

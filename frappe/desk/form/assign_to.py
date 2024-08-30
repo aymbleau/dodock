@@ -16,6 +16,7 @@ from frappe.desk.doctype.notification_log.notification_log import (
 	get_title_html,
 )
 from frappe.desk.form.document_follow import follow_document
+from frappe.utils import escape_html
 
 
 class DuplicateToDoError(frappe.ValidationError):
@@ -57,6 +58,10 @@ def add(args=None, *, ignore_permissions=False):
 	users_with_duplicate_todo = []
 	shared_with_users = []
 
+	description = escape_html(
+		args.get("description", _("Assignment for {0} {1}").format(args["doctype"], args["name"]))
+	)
+
 	for assign_to in frappe.parse_json(args.get("assign_to")):
 		filters = {
 			"reference_type": args["doctype"],
@@ -70,10 +75,7 @@ def add(args=None, *, ignore_permissions=False):
 		if frappe.get_all("ToDo", filters=filters):
 			users_with_duplicate_todo.append(assign_to)
 		else:
-			from frappe.utils import nowdate
-
-			if not args.get("description"):
-				args["description"] = _("Assignment for {0} {1}").format(_(args["doctype"]), args["name"])
+			from frappe.utils import format_date, nowdate
 
 			d = frappe.get_doc(
 				{
@@ -81,7 +83,7 @@ def add(args=None, *, ignore_permissions=False):
 					"allocated_to": assign_to,
 					"reference_type": args["doctype"],
 					"reference_name": args["name"],
-					"description": args.get("description"),
+					"description": description,
 					"priority": args.get("priority", "Medium"),
 					"status": "Open",
 					"date": args.get("date", nowdate()),
@@ -121,7 +123,7 @@ def add(args=None, *, ignore_permissions=False):
 				d.reference_type,
 				d.reference_name,
 				action="ASSIGN",
-				description=args.get("description"),
+				description=description,
 			)
 
 	if shared_with_users:

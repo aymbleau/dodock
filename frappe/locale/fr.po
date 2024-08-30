@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-23 07:56+0009\n"
-"PO-Revision-Date: 2024-08-23 08:16+0200\n"
+"POT-Creation-Date: 2024-08-30 08:52+0009\n"
+"PO-Revision-Date: 2024-08-30 08:54+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
 "Language: fr\n"
@@ -1307,8 +1307,8 @@ msgid "Add Child"
 msgstr "Ajouter une Sous-Catégorie"
 
 #: public/js/frappe/views/kanban/kanban_board.html:4
-#: public/js/frappe/views/reports/query_report.js:1703
-#: public/js/frappe/views/reports/query_report.js:1706
+#: public/js/frappe/views/reports/query_report.js:1704
+#: public/js/frappe/views/reports/query_report.js:1707
 #: public/js/frappe/views/reports/report_view.js:332
 #: public/js/frappe/views/reports/report_view.js:357
 #: public/js/print_format_builder/Field.vue:112
@@ -1853,7 +1853,7 @@ msgstr "Toutes les images jointes au diaporama du site Web doivent être publiqu
 msgid "All Records"
 msgstr "Toutes les données"
 
-#: public/js/frappe/form/form.js:2264
+#: public/js/frappe/form/form.js:2276
 msgid "All Submissions"
 msgstr "Toutes les soumissions"
 
@@ -1865,7 +1865,7 @@ msgstr "Depuis toujours"
 msgid "All customizations will be removed. Please confirm."
 msgstr "Toutes les personnalisations seront supprimées. Veuillez confirmer."
 
-#: desk/doctype/event/event.js:83
+#: desk/doctype/event/event.js:91
 msgid "All day"
 msgstr "Journée"
 
@@ -2981,11 +2981,11 @@ msgstr "Pièce jointe retirée"
 msgid "Attachments"
 msgstr "Pièces jointes"
 
-#: public/js/frappe/form/print_utils.js:89
+#: public/js/frappe/form/print_utils.js:91
 msgid "Attempting Connection to QZ Tray..."
 msgstr "Connection au bac QZ en cours"
 
-#: public/js/frappe/form/print_utils.js:105
+#: public/js/frappe/form/print_utils.js:107
 msgid "Attempting to launch QZ Tray..."
 msgstr "Démarrage du bac QZ en cours"
 
@@ -4208,7 +4208,7 @@ msgstr "Cache"
 msgid "Cache Cleared"
 msgstr "Cache Effacé"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:198
+#: public/js/frappe/ui/toolbar/awesome_bar.js:199
 msgid "Calculate"
 msgstr "Calculer"
 
@@ -4570,7 +4570,7 @@ msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format 
 msgid "Cannot link cancelled document: {0}"
 msgstr "Impossible de lier le document annulé : {0}"
 
-#: model/mapper.py:183
+#: model/mapper.py:186
 msgid "Cannot map because following condition fails:"
 msgstr "Impossible de faire le mapping car la condition suivante échoue :"
 
@@ -5014,11 +5014,11 @@ msgstr "Choisissez une icône"
 msgid "Choose authentication method to be used by all users"
 msgstr "Choisissez la méthode d'authentification qui sera utilisée par tous les utilisateurs"
 
-#: desk/doctype/event/event.js:65
+#: desk/doctype/event/event.js:73
 msgid "Choose the end date of the event. Select the day and time."
 msgstr "Choisissez la date de fin de l'évenement. Indiquez la date et l'heure."
 
-#: desk/doctype/event/event.js:53
+#: desk/doctype/event/event.js:61
 msgid "Choose the start date of the event. Select the day and time."
 msgstr "Choisissez la date de début de l'événement. Indiquez la date et l'heure."
 
@@ -5325,7 +5325,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Réduire"
 
-#: public/js/frappe/views/reports/query_report.js:1987
+#: public/js/frappe/views/reports/query_report.js:1988
 #: public/js/frappe/views/treeview.js:123
 msgid "Collapse All"
 msgstr "Tout réduire"
@@ -5868,8 +5868,8 @@ msgstr "Application connectée"
 msgid "Connected User"
 msgstr "Utilisateur connecté"
 
-#: public/js/frappe/form/print_utils.js:95
-#: public/js/frappe/form/print_utils.js:119
+#: public/js/frappe/form/print_utils.js:97
+#: public/js/frappe/form/print_utils.js:121
 msgid "Connected to QZ Tray!"
 msgstr "Connecté au bac QZ!"
 
@@ -6340,7 +6340,7 @@ msgstr "Créer un rappel"
 msgid "Create a new ..."
 msgstr "Créer un nouveau ..."
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:173
+#: public/js/frappe/ui/toolbar/awesome_bar.js:174
 msgid "Create a new record"
 msgstr "Créer une nouvelle entrée"
 
@@ -7452,11 +7452,11 @@ msgstr "Valeurs Par Défaut"
 msgid "Defaults Updated"
 msgstr "Valeurs par défaut mises à jour"
 
-#: desk/doctype/event/event.js:70
+#: desk/doctype/event/event.js:78
 msgid "Define if your event is private or public. If your event is cancelled you can indicate it here."
 msgstr "Définissez si votre événement est privé ou public. Vous pouvez également indiquer si l'événement est annulé."
 
-#: desk/doctype/event/event.js:58
+#: desk/doctype/event/event.js:66
 msgid "Define the type of event: a meeting, an event (e.g. trade show), a call, an email sent."
 msgstr "Définissez le type d'événement: un rendez-vous, un événement (ex. un salon), un appel, un email envoyé."
 
@@ -7732,7 +7732,7 @@ msgstr "Descendants De"
 #: automation/doctype/reminder/reminder.json
 #: core/doctype/docfield/docfield.json core/doctype/doctype/doctype.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: desk/doctype/desktop_icon/desktop_icon.json desk/doctype/event/event.js:107
+#: desk/doctype/desktop_icon/desktop_icon.json desk/doctype/event/event.js:115
 #: desk/doctype/event/event.json
 #: desk/doctype/form_tour_step/form_tour_step.json
 #: desk/doctype/onboarding_step/onboarding_step.json desk/doctype/tag/tag.json
@@ -9069,7 +9069,7 @@ msgstr "ESC"
 #: public/js/frappe/form/toolbar.js:755
 #: public/js/frappe/list/list_view_select.js:99
 #: public/js/frappe/views/reports/query_report.js:817
-#: public/js/frappe/views/reports/query_report.js:1656
+#: public/js/frappe/views/reports/query_report.js:1657
 #: public/js/frappe/views/workspace/blocks/summary_card/index.js:77
 #: public/js/frappe/views/workspace/blocks/summary_card/index.js:90
 #: public/js/frappe/views/workspace/workspace.js:103
@@ -9914,7 +9914,7 @@ msgid "Endpoints"
 msgstr "Points de terminaison"
 
 #. Label of the ends_on (Datetime) field in DocType 'Event'
-#: desk/doctype/event/event.js:64 desk/doctype/event/event.json
+#: desk/doctype/event/event.js:72 desk/doctype/event/event.json
 msgid "Ends on"
 msgstr "Se termine le"
 
@@ -10101,7 +10101,7 @@ msgstr "Journal des Erreurs"
 msgid "Error Message"
 msgstr "Message d'erreur"
 
-#: public/js/frappe/form/print_utils.js:126
+#: public/js/frappe/form/print_utils.js:128
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "Erreur de connection à l'application QZ Tray...<br><br> Vous devez avoir l'application QZ installé et en fonctionnement pour utiliser la fonctionnalité d'impression brute.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Cliquez ici pour télécharger et installer QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Cliquez ici pour en savoir plus sur l'impression brute</a>."
 
@@ -10219,19 +10219,19 @@ msgstr "Evénements synchronisés avec Google Agenda"
 msgid "Event Type"
 msgstr "Type d'Événement"
 
-#: desk/doctype/event/event.js:57
+#: desk/doctype/event/event.js:65
 msgid "Event category"
 msgstr "Catégorie d'événement"
 
-#: desk/doctype/event/event.js:102
+#: desk/doctype/event/event.js:110
 msgid "Event particpants"
 msgstr "Participants à l'événement"
 
-#: desk/doctype/event/event.js:45
+#: desk/doctype/event/event.js:53
 msgid "Event subject"
 msgstr "Sujet de l'événement"
 
-#: desk/doctype/event/event.js:69
+#: desk/doctype/event/event.js:77
 msgid "Event type"
 msgstr "Type d'évenement"
 
@@ -10337,7 +10337,7 @@ msgstr "Exécuter un script de console"
 msgid "Executing..."
 msgstr "Exécution..."
 
-#: public/js/frappe/views/reports/query_report.js:2003
+#: public/js/frappe/views/reports/query_report.js:2009
 msgid "Execution Time: {0} sec"
 msgstr "Temps d'éxécution: {0} sec"
 
@@ -10366,7 +10366,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Agrandir"
 
-#: public/js/frappe/views/reports/query_report.js:1987
+#: public/js/frappe/views/reports/query_report.js:1988
 #: public/js/frappe/views/treeview.js:127
 msgid "Expand All"
 msgstr "Tout développer"
@@ -10435,7 +10435,7 @@ msgstr "Explorer les fichiers"
 #: core/doctype/docperm/docperm.json core/doctype/recorder/recorder_list.js:37
 #: public/js/frappe/data_import/data_exporter.js:92
 #: public/js/frappe/data_import/data_exporter.js:243
-#: public/js/frappe/views/reports/query_report.js:1691
+#: public/js/frappe/views/reports/query_report.js:1692
 #: public/js/frappe/views/reports/report_view.js:1573
 msgid "Export"
 msgstr "Exporter"
@@ -10707,7 +10707,7 @@ msgstr "La génération du sujet a échoué: {}"
 msgid "Failed to send Notification"
 msgstr "Échec de l'envoi de la notification"
 
-#: email/doctype/email_queue/email_queue.py:301
+#: email/doctype/email_queue/email_queue.py:295
 msgid "Failed to send email with subject:"
 msgstr "Erreur lors de l'envoi du mail avec le sujet:"
 
@@ -10830,7 +10830,7 @@ msgstr "Récupération des documents par défaut de la recherche globale."
 #: public/js/frappe/list/bulk_operations.js:327
 #: public/js/frappe/list/list_view_permission_restrictions.html:3
 #: public/js/frappe/views/reports/query_report.js:240
-#: public/js/frappe/views/reports/query_report.js:1745
+#: public/js/frappe/views/reports/query_report.js:1746
 #: website/doctype/web_form_field/web_form_field.json
 #: website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -11294,8 +11294,8 @@ msgstr "Filtres:"
 msgid "Find '{0}' in ... "
 msgstr "Trouver '{0}' dans ..."
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:347
 #: public/js/frappe/ui/toolbar/awesome_bar.js:348
+#: public/js/frappe/ui/toolbar/awesome_bar.js:349
 #: public/js/frappe/ui/toolbar/search_utils.js:141
 #: public/js/frappe/ui/toolbar/search_utils.js:144
 msgid "Find {0} in {1}"
@@ -11622,7 +11622,7 @@ msgstr "Pour l'Utilisateur"
 msgid "For Value"
 msgstr "Pour la Valeur"
 
-#: public/js/frappe/views/reports/query_report.js:2000
+#: public/js/frappe/views/reports/query_report.js:2006
 #: public/js/frappe/views/reports/report_view.js:97
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Pour les comparaisons, veuillez utiliser >5, <10 ou =324. Pour les séries, veuillez utiliser 5:10 (pour les valeurs entre 5 & 10)."
@@ -11888,7 +11888,7 @@ msgstr "A partir du"
 msgid "From Date Field"
 msgstr "Champ de date de début"
 
-#: public/js/frappe/views/reports/query_report.js:1711
+#: public/js/frappe/views/reports/query_report.js:1712
 msgid "From Document Type"
 msgstr "Depuis le type de document"
 
@@ -12017,7 +12017,7 @@ msgstr "Générer des clés"
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:411
+#: public/js/frappe/ui/toolbar/awesome_bar.js:412
 msgid "Generate Random Password"
 msgstr "Générer un mot de passe aléatoire"
 
@@ -12749,7 +12749,7 @@ msgstr "Menu d'aide"
 msgid "Help HTML"
 msgstr "Aide HTML"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:166
+#: public/js/frappe/ui/toolbar/awesome_bar.js:167
 msgid "Help on Search"
 msgstr "Aide lors de la Recherche"
 
@@ -13307,15 +13307,15 @@ msgstr "Si elle n'est pas définie, la précision de la devise dépend du format
 msgid "If set, only user with these roles can access this chart. If not set, DocType or Report permissions will be used."
 msgstr "Si défini, seul un utilisateur avec ces rôles peut accéder à ce graphique. Si non défini, le système utilisera les autorisations du type de document ou du rapport de référence."
 
-#: desk/doctype/event/event.js:84
+#: desk/doctype/event/event.js:92
 msgid "If the box is checked it means that the event takes place all day."
 msgstr "Si le champ est coché l'évenement aura lieu sur toute la journée."
 
-#: desk/doctype/event/event.js:96
+#: desk/doctype/event/event.js:104
 msgid "If the box is checked then the event will be synchronized to your Google calendar. Note: You will need to have your Google calendar settings set up correctly."
 msgstr "Si la case est cochée l'événement sera synchronisé avec Google Agenda. Note: Vos paramètres Google Agenda devront être correctement paramétrés."
 
-#: desk/doctype/event/event.js:89
+#: desk/doctype/event/event.js:97
 msgid "If the box is checked, a pop-up will open asking you to choose the recurrence of the event. Specify the frequency, until when the event should be repeated and the frequency interval."
 msgstr "Si la case est cochée, un pop-up s'ouvrira pour vous permettre de choisir la récurrence de l'événement. Indiquez la fréquence, jusqu'à quand l'événement doit être répété et à quelle fréquence."
 
@@ -13783,7 +13783,7 @@ msgstr "En cours"
 msgid "In seconds"
 msgstr "En secondes"
 
-#: desk/doctype/event/event.js:108
+#: desk/doctype/event/event.js:116
 msgid "In this section, fill in all the descriptive information about the event."
 msgstr "Dans cette section, remplissez toutes les informations décrivant l'événement."
 
@@ -13826,11 +13826,11 @@ msgstr "Inclure le thème de l'application"
 msgid "Include Web View Link in Email"
 msgstr "Inclure un lien web dans les emails"
 
-#: public/js/frappe/views/reports/query_report.js:1528
+#: public/js/frappe/views/reports/query_report.js:1529
 msgid "Include filters"
 msgstr "Inclure les filtres"
 
-#: public/js/frappe/views/reports/query_report.js:1520
+#: public/js/frappe/views/reports/query_report.js:1521
 msgid "Include indentation"
 msgstr "Inclure l'indentation"
 
@@ -13966,7 +13966,7 @@ msgstr "Indexation du code d'authorisation"
 msgid "Indexing refresh token"
 msgstr "Indexation du jeton de rafraîchissement"
 
-#: desk/doctype/event/event.js:77
+#: desk/doctype/event/event.js:85
 msgid "Indicate the status of the event. The event can be 'Confirmed', 'Unconfirmed', 'Open', 'Cancelled', 'Closed'."
 msgstr "Indique le statut de l'événement. Cet événement peut être 'Confirmé', 'Non confirmé', 'Ouvert', 'Annulé', 'Fermé'."
 
@@ -14013,7 +14013,7 @@ msgstr "Insérer au-dessus"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: custom/doctype/custom_field/custom_field.json
-#: public/js/frappe/views/reports/query_report.js:1751
+#: public/js/frappe/views/reports/query_report.js:1752
 msgid "Insert After"
 msgstr "Insérer après"
 
@@ -14316,7 +14316,7 @@ msgstr "Format de Sortie Invalide"
 msgid "Invalid Override"
 msgstr "Extension invalide"
 
-#: integrations/doctype/connected_app/connected_app.py:190
+#: integrations/doctype/connected_app/connected_app.py:191
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
@@ -14426,7 +14426,7 @@ msgstr "Regex de redirection invalides à la ligne #{} : {}"
 msgid "Invalid request arguments"
 msgstr "Arguments de requête non valides"
 
-#: integrations/doctype/connected_app/connected_app.py:196
+#: integrations/doctype/connected_app/connected_app.py:197
 msgid "Invalid state."
 msgstr "Etat invalide."
 
@@ -14784,9 +14784,11 @@ msgstr "Message JS"
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Label of the json (Code) field in DocType 'Report'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
+#. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
 #. Option for the 'Request Structure' (Select) field in DocType 'Webhook'
 #: core/doctype/docfield/docfield.json core/doctype/report/report.json
 #: custom/doctype/custom_field/custom_field.json
+#: custom/doctype/customize_form_field/customize_form_field.json
 #: integrations/doctype/webhook/webhook.json
 msgid "JSON"
 msgstr "JSON"
@@ -15205,7 +15207,7 @@ msgstr "Lakh"
 msgid "Landing Page"
 msgstr "Page d'Accueil"
 
-#: public/js/frappe/form/print_utils.js:28
+#: public/js/frappe/form/print_utils.js:30
 msgid "Landscape"
 msgstr "Paysage"
 
@@ -15528,7 +15530,7 @@ msgstr "Lettre"
 #. Name of a DocType
 #: core/doctype/report/report.json core/workspace/settings/settings.json
 #: printing/doctype/letter_head/letter_head.json
-#: printing/page/print/print.js:127 public/js/frappe/form/print_utils.js:18
+#: printing/page/print/print.js:127 public/js/frappe/form/print_utils.js:20
 #: public/js/frappe/form/templates/print_layout.html:16
 #: public/js/frappe/list/bulk_operations.js:52
 #: public/js/print_format_builder/LetterHeadEditor.vue:144
@@ -15932,7 +15934,7 @@ msgstr "Vue en liste"
 msgid "List View Settings"
 msgstr "Paramètres de la vue en liste"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:178
+#: public/js/frappe/ui/toolbar/awesome_bar.js:179
 msgid "List a document type"
 msgstr "Listez un type de document"
 
@@ -17927,7 +17929,7 @@ msgstr "Etape suivante au clic"
 #: public/js/form_builder/utils.js:341
 #: public/js/frappe/form/controls/link.js:618
 #: public/js/frappe/list/list_sidebar_group_by.js:223
-#: public/js/frappe/views/reports/query_report.js:1548
+#: public/js/frappe/views/reports/query_report.js:1549
 #: website/doctype/help_article/templates/help_article.html:30
 msgid "No"
 msgstr "Non"
@@ -19299,7 +19301,7 @@ msgstr "Ouvrir l'URL dans un nouvel onglet"
 msgid "Open a dialog with mandatory fields to create a new record quickly. There must be at least one mandatory field to show in dialog."
 msgstr "Ouvrez un popup avec les champs obligatoire pour créer une nouvelle entrée rapidement. Il doit y avoir au moins un champ obligatoire à afficher dans le popup."
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:193
+#: public/js/frappe/ui/toolbar/awesome_bar.js:194
 msgid "Open a module or tool"
 msgstr "Ouvrir un module ou un outil"
 
@@ -19486,7 +19488,7 @@ msgstr "La société"
 msgid "Organization Chart"
 msgstr "Trombinoscope"
 
-#: public/js/frappe/form/print_utils.js:26
+#: public/js/frappe/form/print_utils.js:28
 msgid "Orientation"
 msgstr "Orientation"
 
@@ -19580,7 +19582,7 @@ msgstr "PATCH"
 
 #: printing/page/print/print.js:71
 #: public/js/frappe/form/templates/print_layout.html:44
-#: public/js/frappe/views/reports/query_report.js:1676
+#: public/js/frappe/views/reports/query_report.js:1677
 msgid "PDF"
 msgstr "PDF"
 
@@ -20323,7 +20325,7 @@ msgstr "N° de Téléphone."
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "Le numéro de téléphone {0} indiqué dans le champ {1} n'est pas valide."
 
-#: public/js/frappe/form/print_utils.js:38
+#: public/js/frappe/form/print_utils.js:40
 #: public/js/frappe/views/reports/report_view.js:1524
 #: public/js/frappe/views/reports/report_view.js:1527
 msgid "Pick Columns"
@@ -20752,7 +20754,7 @@ msgstr "Veuillez définir un compte email via Paramètres > Compte Email"
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Veuillez définir un compte d'envoi d'emails par défaut depuis les Paramètres > Compte Email"
 
-#: public/js/frappe/model/model.js:817
+#: public/js/frappe/model/model.js:818
 msgid "Please specify"
 msgstr "Veuillez spécifier"
 
@@ -20853,7 +20855,7 @@ msgstr "Article du menu du portail"
 msgid "Portal Settings"
 msgstr "Paramètres du portail"
 
-#: public/js/frappe/form/print_utils.js:29
+#: public/js/frappe/form/print_utils.js:31
 msgid "Portrait"
 msgstr "Portrait"
 
@@ -21059,7 +21061,7 @@ msgstr "Document précédent"
 msgid "Previous Name"
 msgstr "Nom précédent"
 
-#: public/js/frappe/form/form.js:2256
+#: public/js/frappe/form/form.js:2268
 msgid "Previous Submission"
 msgstr "Validations précédents"
 
@@ -21138,7 +21140,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: public/js/frappe/form/toolbar.js:335 public/js/frappe/form/toolbar.js:347
 #: public/js/frappe/list/bulk_operations.js:95
 #: public/js/frappe/views/calendar/calendar.js:211
-#: public/js/frappe/views/reports/query_report.js:1662
+#: public/js/frappe/views/reports/query_report.js:1663
 #: public/js/frappe/views/reports/report_view.js:1482
 #: public/js/frappe/views/treeview.js:493 www/printview.html:19
 msgid "Print"
@@ -21240,7 +21242,7 @@ msgstr "Masquer à l'impression si la valeur est nulle"
 msgid "Print Language"
 msgstr "Langue d'impression"
 
-#: public/js/frappe/form/print_utils.js:195
+#: public/js/frappe/form/print_utils.js:197
 msgid "Print Sent to the printer!"
 msgstr "Impression envoyées à l'imprimante"
 
@@ -21256,7 +21258,7 @@ msgstr "Serveur d'impression"
 #: core/workspace/settings/settings.json
 #: printing/doctype/print_settings/print_settings.json
 #: printing/doctype/print_style/print_style.js:6
-#: printing/page/print/print.js:159 public/js/frappe/form/print_utils.js:69
+#: printing/page/print/print.js:159 public/js/frappe/form/print_utils.js:71
 #: public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
 msgstr "Paramètres d'impression"
@@ -21398,7 +21400,7 @@ msgstr "En traitement"
 msgid "Processing in progress"
 msgstr "Traitement en cours"
 
-#: email/doctype/email_queue/email_queue.py:456
+#: email/doctype/email_queue/email_queue_list.js:52
 msgid "Processing..."
 msgstr "Traitement en cours..."
 
@@ -21625,7 +21627,7 @@ msgstr "QR Code"
 msgid "QR Code for Login Verification"
 msgstr "QR Code pour la Vérification de Connexion"
 
-#: public/js/frappe/form/print_utils.js:204
+#: public/js/frappe/form/print_utils.js:206
 msgid "QZ Tray Failed: "
 msgstr "Erreur du bac QZ"
 
@@ -22182,7 +22184,7 @@ msgstr "Rediriger vers cette URL après une confirmation réussie"
 msgid "Redirects"
 msgstr "Redirections"
 
-#: sessions.py:146
+#: sessions.py:147
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "Le serveur de cache Redis ne fonctionne pas. Veuillez contacter l'administrateur / le support technique"
 
@@ -22427,7 +22429,7 @@ msgstr "Référent"
 #: public/js/frappe/desk.js:540 public/js/frappe/form/form.js:1205
 #: public/js/frappe/form/templates/print_layout.html:6
 #: public/js/frappe/list/base_list.js:78
-#: public/js/frappe/views/reports/query_report.js:1651
+#: public/js/frappe/views/reports/query_report.js:1652
 #: public/js/frappe/views/treeview.js:499
 #: public/js/frappe/widgets/chart_widget.js:303
 #: public/js/frappe/widgets/number_card_widget.js:330
@@ -22696,7 +22698,7 @@ msgstr "Répéter le dernier jour du mois"
 msgid "Repeat this Event"
 msgstr "Répéter cet Evénement"
 
-#: desk/doctype/event/event.js:88
+#: desk/doctype/event/event.js:96
 msgid "Repeat this event"
 msgstr "Répéter cet événement"
 
@@ -22842,7 +22844,7 @@ msgstr "Gestionnaire de rapports"
 #: core/doctype/report/report.json
 #: desk/doctype/dashboard_chart/dashboard_chart.json
 #: desk/doctype/number_card/number_card.json
-#: public/js/frappe/views/reports/query_report.js:1832
+#: public/js/frappe/views/reports/query_report.js:1833
 msgid "Report Name"
 msgstr "Nom du Rapport"
 
@@ -22908,7 +22910,7 @@ msgstr "Rapport mis à jour avec succès"
 msgid "Report was not saved (there were errors)"
 msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 
-#: public/js/frappe/views/reports/query_report.js:1870
+#: public/js/frappe/views/reports/query_report.js:1871
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Les rapports avec plus de 10 colonnes sont plus lisibles en format paysage"
 
@@ -23226,8 +23228,8 @@ msgctxt "Title of message showing restrictions in list view"
 msgid "Restrictions"
 msgstr "Restrictions"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:399
-#: public/js/frappe/ui/toolbar/awesome_bar.js:414
+#: public/js/frappe/ui/toolbar/awesome_bar.js:400
+#: public/js/frappe/ui/toolbar/awesome_bar.js:415
 msgid "Result"
 msgstr "Résultat"
 
@@ -23872,7 +23874,7 @@ msgstr "Samedi"
 #: public/js/frappe/views/kanban/kanban_settings.js:45
 #: public/js/frappe/views/kanban/kanban_settings.js:188
 #: public/js/frappe/views/kanban/kanban_view.js:348
-#: public/js/frappe/views/reports/query_report.js:1824
+#: public/js/frappe/views/reports/query_report.js:1825
 #: public/js/frappe/views/reports/report_view.js:1673
 #: public/js/frappe/views/workspace/workspace.js:585
 #: public/js/frappe/widgets/base_widget.js:146
@@ -23907,7 +23909,7 @@ msgstr "Enregistrer les personnalisations"
 msgid "Save Filter"
 msgstr "Filtres personnalisés"
 
-#: public/js/frappe/views/reports/query_report.js:1827
+#: public/js/frappe/views/reports/query_report.js:1828
 msgid "Save Report"
 msgstr "Enregistrer le rapport"
 
@@ -24178,7 +24180,7 @@ msgstr "Barre de recherche"
 msgid "Search Fields"
 msgstr "Champs de recherche"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:203
+#: public/js/frappe/ui/toolbar/awesome_bar.js:204
 msgid "Search Help"
 msgstr "Aide de Recherche"
 
@@ -24213,12 +24215,12 @@ msgstr "Chercher un type de champ..."
 msgid "Search for anything"
 msgstr "Rechercher tout"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:316
-#: public/js/frappe/ui/toolbar/awesome_bar.js:322
+#: public/js/frappe/ui/toolbar/awesome_bar.js:317
+#: public/js/frappe/ui/toolbar/awesome_bar.js:323
 msgid "Search for {0}"
 msgstr "Chercher {0}"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:183
+#: public/js/frappe/ui/toolbar/awesome_bar.js:184
 msgid "Search in a document type"
 msgstr "Rechercher dans un type de document"
 
@@ -24486,7 +24488,7 @@ msgid "Select Column"
 msgstr "Sélectionner la colonne"
 
 #: printing/page/print_format_builder/print_format_builder_field.html:42
-#: public/js/frappe/form/print_utils.js:43
+#: public/js/frappe/form/print_utils.js:45
 msgid "Select Columns"
 msgstr "Sélectionner des colonnes"
 
@@ -24686,7 +24688,7 @@ msgstr "Sélectionnez un champ d'expéditeur valide pour créer un email depuis 
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "Sélectionnez un champ de sujet valide pour créer un email depuis un document"
 
-#: desk/doctype/event/event.js:103
+#: desk/doctype/event/event.js:111
 msgid "Select all participants who will be attending the event."
 msgstr "Sélectionnez tous les participants à l'événement."
 
@@ -25255,6 +25257,10 @@ msgstr "Définir des filtres"
 msgid "Set Filters for {0}"
 msgstr "Définir des filtres pour {0}"
 
+#: public/js/frappe/views/reports/query_report.js:1988
+msgid "Set Level"
+msgstr "Changer de niveau"
+
 #: core/doctype/user_type/user_type.py:85
 msgid "Set Limit"
 msgstr "Définir une limite"
@@ -25509,7 +25515,7 @@ msgstr "Configuration > Utilisateur"
 msgid "Setup > User Permissions"
 msgstr "Configuration > Autorisations utilisateur"
 
-#: public/js/frappe/views/reports/query_report.js:1697
+#: public/js/frappe/views/reports/query_report.js:1698
 #: public/js/frappe/views/reports/report_view.js:1651
 msgid "Setup Auto Email"
 msgstr "Configuration Auto Email"
@@ -25774,7 +25780,7 @@ msgstr "Voir les erreurs associées"
 #. Label of the show_report (Button) field in DocType 'Access Log'
 #: core/doctype/access_log/access_log.json
 #: core/doctype/prepared_report/prepared_report.js:43
-#: core/doctype/report/report.js:13
+#: core/doctype/report/report.js:13 core/doctype/report/report_list.js:12
 msgid "Show Report"
 msgstr "Afficher le rapport"
 
@@ -26525,7 +26531,7 @@ msgid "Starting Dodock ..."
 msgstr "Démarrage de Dodock..."
 
 #. Label of the starts_on (Datetime) field in DocType 'Event'
-#: desk/doctype/event/event.js:52 desk/doctype/event/event.json
+#: desk/doctype/event/event.js:60 desk/doctype/event/event.json
 msgid "Starts on"
 msgstr "Commence le"
 
@@ -26627,7 +26633,7 @@ msgstr "Statistiques basées sur la performance de la semaine dernière (du {0} 
 #: core/doctype/scheduled_job_log/scheduled_job_log.json
 #: core/doctype/scheduled_job_type/scheduled_job_type.json
 #: core/doctype/submission_queue/submission_queue.json
-#: desk/doctype/event/event.js:76 desk/doctype/event/event.json
+#: desk/doctype/event/event.js:84 desk/doctype/event/event.json
 #: desk/doctype/kanban_board_column/kanban_board_column.json
 #: desk/doctype/todo/todo.json email/doctype/email_queue/email_queue.json
 #: email/doctype/email_queue_recipient/email_queue_recipient.json
@@ -26651,6 +26657,10 @@ msgstr "Champ de statut"
 #: www/update-password.html:168
 msgid "Status Updated"
 msgstr "Statut mis à jour"
+
+#: email/doctype/email_queue/email_queue.js:36
+msgid "Status Updated. The email will be picked up in the next scheduled run."
+msgstr "Statut mis à jour. L'email sera envoyé lors du prochain envoi programmé."
 
 #: www/message.html:40
 msgid "Status: {0}"
@@ -27199,7 +27209,7 @@ msgstr "Synchroniser {0} champs"
 msgid "Synced Fields"
 msgstr "Champs synchronisés"
 
-#: desk/doctype/event/event.js:95
+#: desk/doctype/event/event.js:103
 msgid "Synchronize with Google Calendar"
 msgstr "Synchroniser avec Google Agenda"
 
@@ -27604,7 +27614,7 @@ msgstr "Lien d'étiquette"
 #: public/js/frappe/list/list_sidebar.html:50
 #: public/js/frappe/list/list_sidebar.js:98 public/js/frappe/model/meta.js:204
 #: public/js/frappe/model/model.js:134
-#: public/js/frappe/ui/toolbar/awesome_bar.js:188
+#: public/js/frappe/ui/toolbar/awesome_bar.js:189
 msgid "Tags"
 msgstr "Étiquettes"
 
@@ -28360,7 +28370,7 @@ msgstr "Ce format est utilisé si un format spécifique au pays n'est pas trouv�
 msgid "This goes above the slideshow."
 msgstr "Ceci va au-dessus du diaporama."
 
-#: public/js/frappe/views/reports/query_report.js:2041
+#: public/js/frappe/views/reports/query_report.js:2076
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Ceci est un rapport d'arrière plan. Veuillez définir les filtres correspondants et cliquer sur 'Générer un rapport'"
 
@@ -28404,7 +28414,7 @@ msgstr "Nom sous lequel cette note sera enregistrée. Vous pouvez le modifier pl
 msgid "This is the number of the last created transaction with this prefix"
 msgstr "Numéro de la dernière transaction créée avec ce préfixe"
 
-#: desk/doctype/event/event.js:46
+#: desk/doctype/event/event.js:54
 msgid "This is the topic/purpose of your event. This information allows you to know what your event is about."
 msgstr "Objet/raison d'être de l'événement. Cette information vous permet de savoir à quoi correspond cet événement."
 
@@ -29924,7 +29934,7 @@ msgctxt "Freeze message while updating a document"
 msgid "Updating"
 msgstr "Mise à jour"
 
-#: email/doctype/email_queue/email_queue.py:455
+#: email/doctype/email_queue/email_queue_list.js:49
 msgid "Updating Email Queue Statuses. The emails will be picked up in the next scheduled run."
 msgstr "Mise à jour des statuts de file d'attente des emails. Les emails seront récupérés dans la prochaine exécution programmée."
 
@@ -30311,7 +30321,7 @@ msgstr "Restriction utilisateur"
 #. Label of a Link in the Users Workspace
 #: core/page/permission_manager/permission_manager_help.html:30
 #: core/workspace/users/users.json
-#: public/js/frappe/views/reports/query_report.js:1811
+#: public/js/frappe/views/reports/query_report.js:1812
 #: public/js/frappe/views/reports/report_view.js:1699
 msgid "User Permissions"
 msgstr "Restrictions utilisateur"
@@ -30465,7 +30475,7 @@ msgstr "Emprunt d'identité : {0} s'est connecté⋅e en tant que {1}"
 msgid "User {0} is disabled"
 msgstr "Utilisateur {0} est désactivé"
 
-#: sessions.py:225
+#: sessions.py:226
 msgid "User {0} is disabled. Please contact your System Manager."
 msgstr "L'utilisateur {0} est désactivé. Veuillez contacter votre responsable système."
 
@@ -31478,7 +31488,7 @@ msgstr "Ne sera affiché que si l'affichage des titres de section est activé"
 msgid "Will run scheduled jobs only once a day for inactive sites. Default 4 days if set to 0."
 msgstr "Lancera les tâches programmées seulement une fois par jour pour les sites inactifs. La valeur par défaut est 4."
 
-#: public/js/frappe/form/print_utils.js:13
+#: public/js/frappe/form/print_utils.js:15
 msgid "With Letter head"
 msgstr "Avec en-tête de Lettre"
 
@@ -31819,7 +31829,7 @@ msgstr "Jaune"
 #: public/js/form_builder/utils.js:336
 #: public/js/frappe/form/controls/link.js:618
 #: public/js/frappe/list/list_sidebar_group_by.js:223
-#: public/js/frappe/views/reports/query_report.js:1548
+#: public/js/frappe/views/reports/query_report.js:1549
 #: website/doctype/help_article/templates/help_article.html:28
 msgid "Yes"
 msgstr "Oui"
@@ -32555,7 +32565,7 @@ msgstr "descendant"
 msgid "doctype"
 msgstr "type de document"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:180
+#: public/js/frappe/ui/toolbar/awesome_bar.js:181
 msgid "document type..., e.g. customer"
 msgstr "type de document ..., ex. client"
 
@@ -32565,7 +32575,7 @@ msgstr "type de document ..., ex. client"
 msgid "e.g. \"Support\", \"Sales\", \"Jerry Yang\""
 msgstr "ex. \"Support\",\"Vente\",\"Jerry Yang\""
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:200
+#: public/js/frappe/ui/toolbar/awesome_bar.js:201
 msgid "e.g. (55 + 434) / 4 or =Math.sin(Math.PI/2)..."
 msgstr "e.g. (55 + 434) / 4 ou = Math.sin(Math.PI/2) ..."
 
@@ -32771,7 +32781,7 @@ msgstr "mm/jj/aaaa"
 msgid "module"
 msgstr "module"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:195
+#: public/js/frappe/ui/toolbar/awesome_bar.js:196
 msgid "module name..."
 msgstr "Nom du module ..."
 
@@ -32779,7 +32789,7 @@ msgstr "Nom du module ..."
 msgid "new"
 msgstr "nouveau,nouvel,nouvelle,créer"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:175
+#: public/js/frappe/ui/toolbar/awesome_bar.js:176
 msgid "new type of document"
 msgstr "nouveau type de document"
 
@@ -33026,11 +33036,11 @@ msgstr "valeur de chaîne, c'est-à-dire {0} ou uid={0},ou=users,dc=example,dc=c
 msgid "submit"
 msgstr "valider"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:190
+#: public/js/frappe/ui/toolbar/awesome_bar.js:191
 msgid "tag name..., e.g. #tag"
 msgstr "Nom de l'étiquette…, ex. #tag"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:185
+#: public/js/frappe/ui/toolbar/awesome_bar.js:186
 msgid "text in document type"
 msgstr "Texte dans le type de document"
 
@@ -33164,8 +33174,8 @@ msgstr "{0} ({1}) (1 ligne obligatoire)"
 msgid "{0} ({1}) - {2}%"
 msgstr "{0} ({1}) - {2}%"
 
-#: public/js/frappe/ui/toolbar/awesome_bar.js:391
-#: public/js/frappe/ui/toolbar/awesome_bar.js:394
+#: public/js/frappe/ui/toolbar/awesome_bar.js:392
+#: public/js/frappe/ui/toolbar/awesome_bar.js:395
 msgid "{0} = {1}"
 msgstr "{0} = {1}"
 

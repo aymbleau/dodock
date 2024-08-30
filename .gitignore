@@ -193,6 +193,8 @@ cypress/videos
 
 # JetBrains IDEs
 .idea/
+# Helix Editor
+.helix/
 
 # Translations
 frappe/locale/main.pot

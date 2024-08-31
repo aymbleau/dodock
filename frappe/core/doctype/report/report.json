@@ -17,7 +17,7 @@
   "add_total_row",
   "disabled",
   "prepared_report",
-  "use_tabulator",
+  "timeout",
   "filters_section",
   "filters",
   "columns_section",
@@ -195,17 +195,17 @@
    "label": "Client Code"
   },
   {
-   "default": "0",
-   "description": "With this option, the report will be rendered with the Tabulator library. For more information: https://tabulator.info/",
-   "fieldname": "use_tabulator",
-   "fieldtype": "Check",
-   "label": "Use Tabulator to render the table"
+   "depends_on": "prepared_report",
+   "description": "Specify a custom timeout, default timeout is 1500 seconds",
+   "fieldname": "timeout",
+   "fieldtype": "Int",
+   "label": "Timeout (In Seconds)"
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-12 16:59:32.642064",
+ "modified": "2024-08-31 20:34:10.018811",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",

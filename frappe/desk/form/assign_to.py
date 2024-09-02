@@ -71,7 +71,8 @@ def add(args=None, *, ignore_permissions=False):
 		if frappe.get_all("ToDo", filters=filters):
 			users_with_duplicate_todo.append(assign_to)
 		else:
-			from frappe.utils import nowdate
+			from frappe.utils import nowdate, format_date
+
 			description = escape_html(
 				args.get("description", _("Assignment for {0} {1}").format(_(args["doctype"]), args["name"]))
 			)

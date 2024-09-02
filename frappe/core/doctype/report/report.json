@@ -17,6 +17,7 @@
   "add_total_row",
   "disabled",
   "prepared_report",
+  "use_tabulator",
   "timeout",
   "filters_section",
   "filters",
@@ -193,6 +194,13 @@
    "fieldname": "client_code_section",
    "fieldtype": "Section Break",
    "label": "Client Code"
+  },
+  {
+   "default": "0",
+   "description": "With this option, the report will be rendered with the Tabulator library. For more information: https://tabulator.info/",
+   "fieldname": "use_tabulator",
+   "fieldtype": "Check",
+   "label": "Use Tabulator to render the table"
   },
   {
    "depends_on": "prepared_report",

@@ -16,6 +16,7 @@ from frappe.desk.doctype.notification_log.notification_log import (
 	get_title_html,
 )
 from frappe.desk.form.document_follow import follow_document
+from frappe.utils import escape_html
 
 
 class DuplicateToDoError(frappe.ValidationError):
@@ -72,14 +73,15 @@ def add(args=None, *, ignore_permissions=False):
 		else:
 			from frappe.utils import nowdate, format_date
 
-			if not args.get("description"):
-				args["description"] = _("Assignment for {0} {1}").format(_(args["doctype"]), args["name"])
+			description = escape_html(
+				args.get("description", _("Assignment for {0} {1}").format(_(args["doctype"]), args["name"]))
+			)
 
 			if args.get("date"):
-				args["description"] += f"<br>{_('Due Date')}: {format_date(args.get('date'))}"
+				description += f"<br>{_('Due Date')}: {format_date(args.get('date'))}"
 
 			if args.get("priority"):
-				args["description"] += f"<br>{_('Priority')}: {_(args.get('priority'))}"
+				description += f"<br>{_('Priority')}: {_(args.get('priority'))}"
 
 			d = frappe.get_doc(
 				{
@@ -87,7 +89,7 @@ def add(args=None, *, ignore_permissions=False):
 					"allocated_to": assign_to,
 					"reference_type": args["doctype"],
 					"reference_name": args["name"],
-					"description": args.get("description"),
+					"description": description,
 					"priority": args.get("priority", "Medium"),
 					"status": "Open",
 					"date": args.get("date", nowdate()),
@@ -127,7 +129,7 @@ def add(args=None, *, ignore_permissions=False):
 				d.reference_type,
 				d.reference_name,
 				action="ASSIGN",
-				description=args.get("description"),
+				description=description,
 			)
 
 	if shared_with_users:

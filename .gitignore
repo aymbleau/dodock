@@ -195,9 +195,5 @@ cypress/videos
 .idea/
 # Helix Editor
 .helix/
-
-# Translations
-frappe/locale/main.pot
-
-# Allow-list
-!frappe/public/js/lib
+# Aider AI Chat
+.aider*

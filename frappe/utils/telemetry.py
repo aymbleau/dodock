@@ -1,5 +1,8 @@
 # No telemetry for Dokos
 
+POSTHOG_PROJECT_FIELD = "posthog_project_id"
+POSTHOG_HOST_FIELD = "posthog_host"
+
 
 def add_bootinfo(bootinfo):
 	return  # @dokos: no telemetry

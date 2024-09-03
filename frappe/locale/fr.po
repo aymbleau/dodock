@@ -16557,7 +16557,7 @@ msgstr "Marquer comme spam"
 
 #. Name of a DocType
 #: website/doctype/marketing_campaign/marketing_campaign.json
-msgid "Marketing Campaign"
+msgid "UTM Campaign"
 msgstr "Campagne marketing"
 
 #: desk/page/setup_wizard/install_fixtures.py:48

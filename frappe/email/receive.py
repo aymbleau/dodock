@@ -632,10 +632,11 @@ class InboundMail(Email):
 			# @dokos
 			append_to = self.append_to if self.email_account.use_imap else self.email_account.append_to
 			if (
-				append_to and append_to != "Communication" and
-				communication.uid != self.uid and
-				communication.status == "Open" and
-				not (communication.reference_doctype and communication.reference_name)
+				append_to
+				and append_to != "Communication"
+				and communication.uid != self.uid
+				and communication.status == "Open"
+				and not (communication.reference_doctype and communication.reference_name)
 			):
 				if reference_name := self._create_reference_document(append_to):
 					communication.update_db(dict(reference_doctype=append_to, reference_name=reference_name))
@@ -706,7 +707,9 @@ class InboundMail(Email):
 		if not self.message_id:
 			return
 
-		return Communication.find_one_by_filters(message_id=self.message_id, email_account=self.email_account.name, order_by="creation DESC")
+		return Communication.find_one_by_filters(
+			message_id=self.message_id, email_account=self.email_account.name, order_by="creation DESC"
+		)
 
 	def is_sender_same_as_receiver(self):
 		return self.from_email == self.email_account.email_id

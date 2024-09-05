@@ -261,7 +261,8 @@ class FormMeta(Meta):
 				self.set("__form_grid_templates", templates)
 
 	def set_translations(self, lang):
-		from frappe.translate import extract_messages_from_code, make_dict_from_messages
+		from frappe.gettext.extractors.utils import extract_messages_from_code
+		from frappe.translate import make_dict_from_messages
 
 		self.set("__messages", frappe.get_lang_dict("doctype", self.name))
 

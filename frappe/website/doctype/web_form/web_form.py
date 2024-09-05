@@ -283,7 +283,8 @@ def get_context(context):
 		context.translated_messages = msgs
 
 	def get_translations_from_code(self, text: str, context):
-		from frappe.translate import extract_messages_from_code, make_dict_from_messages
+		from frappe.gettext.extractors.utils import extract_messages_from_code
+		from frappe.translate import make_dict_from_messages
 
 		messages = extract_messages_from_code(text)
 		messages = make_dict_from_messages(messages)
@@ -437,7 +438,6 @@ def get_context(context):
 
 		page, section, column = None, None, None
 		for df in self.web_form_fields:
-
 			# breaks
 			if df.fieldtype == "Page Break":
 				page = add_page(df)

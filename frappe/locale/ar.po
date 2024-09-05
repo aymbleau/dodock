@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2024-08-04 09:33+0000\n"
-"PO-Revision-Date: 2024-08-19 07:31\n"
+"POT-Creation-Date: 2024-09-01 09:33+0000\n"
+"PO-Revision-Date: 2024-09-03 18:01\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Arabic\n"
 "MIME-Version: 1.0\n"
@@ -74,7 +74,7 @@ msgstr "HTML"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1323
+#: core/doctype/doctype/doctype.py:1339
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "\"في البحث العام\" غير مسموح للنوع {0} في الصف {1}"
 
@@ -94,7 +94,7 @@ msgstr "لم يتم تحديد &quot;المستلمين&quot;"
 msgid "'{0}' is not a valid URL"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1317
+#: core/doctype/doctype/doctype.py:1333
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "&quot;{0}&quot; غير مسموح به للنوع {1} في الصف {2}"
 
@@ -122,7 +122,7 @@ msgstr "0 - مسودّة؛ 1 - تأكيد؛ 2 - إلغاء"
 msgid "0 is highest"
 msgstr "0 أعلى قيمة"
 
-#: public/js/frappe/form/grid_row.js:808
+#: public/js/frappe/form/grid_row.js:807
 msgid "1 = True & 0 = False"
 msgstr ""
 
@@ -240,7 +240,7 @@ msgstr ""
 msgid "<="
 msgstr ""
 
-#: public/js/frappe/widgets/widget_dialog.js:603
+#: public/js/frappe/widgets/widget_dialog.js:588
 msgid "<b>{0}</b> is not a valid URL"
 msgstr ""
 
@@ -523,6 +523,16 @@ msgid "<pre><code>doc.grand_total &gt; 0</code></pre>\n\n"
 "<p>Example: </p><pre><code>doc.creation &gt; frappe.utils.add_to_date(frappe.utils.now_datetime(), days=-5, as_string=True, as_datetime=True) </code></pre><p></p>"
 msgstr ""
 
+#. Header text in the Welcome Workspace Workspace
+#: core/workspace/welcome_workspace/welcome_workspace.json
+msgid "<span class=\"h2\">Hi,</span>"
+msgstr ""
+
+#. Header text in the Integrations Workspace
+#: integrations/workspace/integrations/integrations.json
+msgid "<span class=\"h4\"><b>Reports &amp; Masters</b></span>"
+msgstr ""
+
 #: custom/doctype/custom_field/custom_field.js:39
 msgid "<strong>Warning:</strong> This field is system generated and may be overwritten by a future update. Modify it using {0} instead."
 msgstr ""
@@ -543,11 +553,6 @@ msgstr ""
 #. Condition'
 #: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 msgid ">="
-msgstr ""
-
-#. Description of the Onboarding Step 'Custom Document Types'
-#: custom/onboarding_step/custom_doctype/custom_doctype.json
-msgid "A DocType (Document Type) is used to insert forms in ERPNext. Forms such as Customer, Orders, and Invoices are Doctypes in the backend. You can also create new DocTypes to create new forms in ERPNext as per your business needs."
 msgstr ""
 
 #: core/doctype/doctype/doctype.py:1017
@@ -836,7 +841,7 @@ msgstr "العمل / الطريق"
 msgid "Action Complete"
 msgstr ""
 
-#: model/document.py:1717
+#: model/document.py:1719
 msgid "Action Failed"
 msgstr "فشل العمل"
 
@@ -940,7 +945,7 @@ msgstr "نشاط"
 msgid "Activity Log"
 msgstr "سجل النشاط"
 
-#: core/page/permission_manager/permission_manager.js:476
+#: core/page/permission_manager/permission_manager.js:475
 #: email/doctype/email_group/email_group.js:60
 #: public/js/frappe/form/grid_row.js:471
 #: public/js/frappe/form/sidebar/assign_to.js:100
@@ -961,7 +966,7 @@ msgstr ""
 msgid "Add / Update"
 msgstr "إضافة / تحديث"
 
-#: core/page/permission_manager/permission_manager.js:436
+#: core/page/permission_manager/permission_manager.js:435
 msgid "Add A New Rule"
 msgstr "إضافة قاعدة جديدة"
 
@@ -973,11 +978,6 @@ msgstr "إضافة مرفق"
 #. Label of the add_background_image (Check) field in DocType 'Web Page Block'
 #: website/doctype/web_page_block/web_page_block.json
 msgid "Add Background Image"
-msgstr ""
-
-#. Title of an Onboarding Step
-#: website/onboarding_step/add_blog_category/add_blog_category.json
-msgid "Add Blog Category"
 msgstr ""
 
 #. Label of the add_border_at_bottom (Check) field in DocType 'Web Page Block'
@@ -1003,8 +1003,8 @@ msgid "Add Child"
 msgstr "إضافة الطفل"
 
 #: public/js/frappe/views/kanban/kanban_board.html:4
-#: public/js/frappe/views/reports/query_report.js:1681
-#: public/js/frappe/views/reports/query_report.js:1684
+#: public/js/frappe/views/reports/query_report.js:1682
+#: public/js/frappe/views/reports/query_report.js:1685
 #: public/js/frappe/views/reports/report_view.js:324
 #: public/js/frappe/views/reports/report_view.js:349
 #: public/js/print_format_builder/Field.vue:112
@@ -1029,8 +1029,8 @@ msgstr "أضف الحاوية"
 msgid "Add Custom Tags"
 msgstr "إضافة علامات مخصصة"
 
-#: public/js/frappe/widgets/widget_dialog.js:192
-#: public/js/frappe/widgets/widget_dialog.js:722
+#: public/js/frappe/widgets/widget_dialog.js:188
+#: public/js/frappe/widgets/widget_dialog.js:703
 msgid "Add Filters"
 msgstr "إضافة عوامل تصفية"
 
@@ -1052,7 +1052,7 @@ msgstr ""
 msgid "Add Multiple"
 msgstr "إضافة متعددة"
 
-#: core/page/permission_manager/permission_manager.js:439
+#: core/page/permission_manager/permission_manager.js:438
 msgid "Add New Permission Rule"
 msgstr "إضافة قاعدة صلاحيات جديدة"
 
@@ -1069,7 +1069,7 @@ msgstr ""
 msgid "Add Review"
 msgstr "إضافة مراجعة"
 
-#: core/doctype/user/user.py:776
+#: core/doctype/user/user.py:778
 msgid "Add Roles"
 msgstr ""
 
@@ -1102,7 +1102,7 @@ msgstr "إضافة المشتركين"
 msgid "Add Tags"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1957
+#: public/js/frappe/list/list_view.js:1954
 msgctxt "Button in list view actions menu"
 msgid "Add Tags"
 msgstr ""
@@ -1229,7 +1229,7 @@ msgstr ""
 msgid "Add {0}"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:264
+#: public/js/frappe/list/list_view.js:262
 msgctxt "Primary action in list view"
 msgid "Add {0}"
 msgstr ""
@@ -1244,7 +1244,7 @@ msgstr "وأضاف HTML في القسم &lt;head&gt; من صفحة الويب، 
 msgid "Added default log doctypes: {}"
 msgstr ""
 
-#: core/doctype/file/file.py:725
+#: core/doctype/file/file.py:730
 msgid "Added {0}"
 msgstr "تمت الإضافة {0}"
 
@@ -1356,11 +1356,11 @@ msgstr "الادارة"
 msgid "Administrator"
 msgstr "مدير"
 
-#: core/doctype/user/user.py:1180
+#: core/doctype/user/user.py:1182
 msgid "Administrator Logged In"
 msgstr "تسجيل دخول مسؤول النظام"
 
-#: core/doctype/user/user.py:1174
+#: core/doctype/user/user.py:1176
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr ".{2} المسؤول ولج  {0} بتاريخ {1} عبر العنوان"
 
@@ -1516,7 +1516,7 @@ msgstr "يجب أن تكون جميع الصور الملحقة لموقع مع�
 msgid "All Records"
 msgstr "جميع السجلات"
 
-#: public/js/frappe/form/form.js:2230
+#: public/js/frappe/form/form.js:2243
 msgid "All Submissions"
 msgstr ""
 
@@ -1786,7 +1786,7 @@ msgstr ""
 msgid "Allow saving if mandatory fields are not filled"
 msgstr "يسمح بحفظ البيانات في حالة عدم ملئ الحقول الإلزامية"
 
-#: desk/page/setup_wizard/setup_wizard.js:413
+#: desk/page/setup_wizard/setup_wizard.js:412
 msgid "Allow sending usage data for improving applications"
 msgstr ""
 
@@ -1838,7 +1838,7 @@ msgstr ""
 msgid "Allowing DocType, DocType. Be careful!"
 msgstr "السماح DOCTYPE ، DOCTYPE . كن حذرا!"
 
-#: core/doctype/user/user.py:983
+#: core/doctype/user/user.py:985
 msgid "Already Registered"
 msgstr "مسجل بالفعل"
 
@@ -2119,7 +2119,7 @@ msgstr "تم التطبيق"
 msgid "Apply"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1942
+#: public/js/frappe/list/list_view.js:1939
 msgctxt "Button in list view actions menu"
 msgid "Apply Assignment Rule"
 msgstr "تطبيق قاعدة الواجب"
@@ -2195,6 +2195,13 @@ msgstr "تقدير"
 msgid "Approval Required"
 msgstr "الموافقة مطلوبة"
 
+#. Label of a standard navbar item
+#. Type: Route
+#: hooks.py templates/includes/navbar/navbar_login.html:18
+#: website/js/website.js:617
+msgid "Apps"
+msgstr ""
+
 #: public/js/frappe/utils/number_systems.js:41
 msgctxt "Number system"
 msgid "Ar"
@@ -2213,17 +2220,13 @@ msgstr "أرشفة"
 msgid "Archived Columns"
 msgstr "أعمدة من الأرشيف"
 
-#: public/js/frappe/list/list_view.js:1921
+#: public/js/frappe/list/list_view.js:1918
 msgid "Are you sure you want to clear the assignments?"
 msgstr ""
 
 #: public/js/frappe/form/grid.js:269
 msgid "Are you sure you want to delete all rows?"
 msgstr "هل تريد بالتأكيد حذف جميع الصفوف؟"
-
-#: public/js/frappe/views/workspace/workspace.js:926
-msgid "Are you sure you want to delete page {0}?"
-msgstr ""
 
 #: public/js/frappe/form/sidebar/attachments.js:135
 msgid "Are you sure you want to delete the attachment?"
@@ -2256,7 +2259,7 @@ msgstr ""
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr "هل أنت متأكد من رغبتك في دمج {0} مع {1}؟"
 
-#: public/js/frappe/views/kanban/kanban_view.js:105
+#: public/js/frappe/views/kanban/kanban_view.js:107
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
@@ -2324,7 +2327,7 @@ msgstr "تعيين الشرط"
 msgid "Assign To"
 msgstr "تكليف إلى"
 
-#: public/js/frappe/list/list_view.js:1903
+#: public/js/frappe/list/list_view.js:1900
 msgctxt "Button in list view actions menu"
 msgid "Assign To"
 msgstr "تكليف إلى"
@@ -2376,7 +2379,7 @@ msgstr "تعيين بواسطة"
 msgid "Assigned By Full Name"
 msgstr "تعيين بواسطة الاسم كامل"
 
-#: model/meta.py:55 public/js/frappe/form/templates/form_sidebar.html:48
+#: model/meta.py:55 public/js/frappe/form/templates/form_sidebar.html:50
 #: public/js/frappe/list/list_sidebar_group_by.js:71
 #: public/js/frappe/model/meta.js:207 public/js/frappe/model/model.js:136
 #: public/js/frappe/views/interaction.js:82
@@ -2579,16 +2582,16 @@ msgstr "تم حذف المرفق"
 #: email/doctype/email_queue/email_queue.json
 #: email/doctype/newsletter/newsletter.json
 #: email/doctype/newsletter/templates/newsletter.html:47
-#: public/js/frappe/form/templates/form_sidebar.html:65
+#: public/js/frappe/form/templates/form_sidebar.html:67
 #: website/doctype/web_form/templates/web_form.html:103
 msgid "Attachments"
 msgstr "المرفقات"
 
-#: public/js/frappe/form/print_utils.js:89
+#: public/js/frappe/form/print_utils.js:91
 msgid "Attempting Connection to QZ Tray..."
 msgstr "محاولة الاتصال بـ QZ Tray ..."
 
-#: public/js/frappe/form/print_utils.js:105
+#: public/js/frappe/form/print_utils.js:107
 msgid "Attempting to launch QZ Tray..."
 msgstr "محاولة إطلاق QZ Tray ..."
 
@@ -3380,11 +3383,6 @@ msgstr "عنوان المدونه"
 msgid "Blogger"
 msgstr "مدون"
 
-#. Subtitle of the Module Onboarding 'Website'
-#: website/module_onboarding/website/website.json
-msgid "Blogs, Website View Tracking, and more."
-msgstr ""
-
 #. Option for the 'Color' (Select) field in DocType 'DocType State'
 #. Option for the 'Indicator' (Select) field in DocType 'Kanban Board Column'
 #: core/doctype/doctype_state/doctype_state.json
@@ -3802,7 +3800,7 @@ msgstr "الة تصوير"
 #. Label of the campaign (Link) field in DocType 'Newsletter'
 #. Label of the campaign (Data) field in DocType 'Web Page View'
 #: email/doctype/newsletter/newsletter.json
-#: public/js/frappe/utils/utils.js:1724
+#: public/js/frappe/utils/utils.js:1725
 #: website/doctype/web_page_view/web_page_view.json
 #: website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
@@ -3838,7 +3836,7 @@ msgstr ""
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1132
+#: core/doctype/doctype/doctype.py:1148
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr ""
 
@@ -3867,7 +3865,7 @@ msgstr ""
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: public/js/frappe/list/list_view.js:2012
+#: public/js/frappe/list/list_view.js:2009
 msgctxt "Button in list view actions menu"
 msgid "Cancel"
 msgstr "إلغاء"
@@ -3889,7 +3887,7 @@ msgstr "الغاء جميع الوثائق"
 msgid "Cancel Scheduling"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:2017
+#: public/js/frappe/list/list_view.js:2014
 msgctxt "Title of confirmation dialog"
 msgid "Cancel {0} documents?"
 msgstr "إلغاء {0} وثائق؟"
@@ -3941,7 +3939,7 @@ msgstr "لا يمكن إزالة"
 msgid "Cannot Update After Submit"
 msgstr ""
 
-#: core/doctype/file/file.py:581
+#: core/doctype/file/file.py:586
 msgid "Cannot access file path {0}"
 msgstr ""
 
@@ -3973,7 +3971,7 @@ msgstr ""
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "لا يمكن تغيير حالة الوثيقة ملغاة ."
 
-#: core/doctype/doctype/doctype.py:1122
+#: core/doctype/doctype/doctype.py:1138
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr ""
 
@@ -3992,14 +3990,6 @@ msgstr "لا يمكن حذف المجلدات الرئيسية والمرفقا�
 #: model/delete_doc.py:382
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "لا يمكن حذف أو إلغاء لأن {0} {1} مرتبط مع {2} {3} {4}"
-
-#: desk/doctype/workspace/workspace.py:419
-msgid "Cannot delete private workspace of other users"
-msgstr ""
-
-#: desk/doctype/workspace/workspace.py:412
-msgid "Cannot delete public workspace without Workspace Manager role"
-msgstr ""
 
 #: custom/doctype/customize_form/customize_form.js:369
 msgid "Cannot delete standard action. You can hide it if you want"
@@ -4077,7 +4067,7 @@ msgstr ""
 msgid "Cannot find file {} on disk"
 msgstr ""
 
-#: core/doctype/file/file.py:521
+#: core/doctype/file/file.py:526
 msgid "Cannot get file contents of a Folder"
 msgstr ""
 
@@ -4089,7 +4079,7 @@ msgstr "لا يمكن تعيين طابعات متعددة على تنسيق ط�
 msgid "Cannot link cancelled document: {0}"
 msgstr "لا يمكن ربط وثيقة إلغاء: {0}"
 
-#: model/mapper.py:181
+#: model/mapper.py:186
 msgid "Cannot map because following condition fails:"
 msgstr ""
 
@@ -4119,10 +4109,6 @@ msgstr ""
 
 #: public/js/frappe/list/bulk_operations.js:291
 msgid "Cannot submit {0}."
-msgstr ""
-
-#: desk/doctype/workspace/workspace.py:353
-msgid "Cannot update private workspace of other users"
 msgstr ""
 
 #: desk/doctype/bulk_update/bulk_update.js:26
@@ -4164,7 +4150,7 @@ msgstr ""
 msgid "Card Label"
 msgstr "ملصق البطاقة"
 
-#: public/js/frappe/widgets/widget_dialog.js:266
+#: public/js/frappe/widgets/widget_dialog.js:262
 msgid "Card Links"
 msgstr ""
 
@@ -4191,7 +4177,7 @@ msgstr "وصف الفئة"
 msgid "Category Name"
 msgstr "اسم التصنيف"
 
-#: utils/data.py:1465
+#: utils/data.py:1480
 msgid "Cent"
 msgstr "سنت"
 
@@ -4376,7 +4362,7 @@ msgstr "التحقق من ذلك إذا كنت تريد لإجبار المست�
 msgid "Checking broken links..."
 msgstr ""
 
-#: public/js/frappe/desk.js:220
+#: public/js/frappe/desk.js:235
 msgid "Checking one moment"
 msgstr "فحص لحظة واحدة"
 
@@ -4412,7 +4398,7 @@ msgstr ""
 msgid "Child Doctype"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1616
+#: core/doctype/doctype/doctype.py:1632
 msgid "Child Table {0} for field {1}"
 msgstr ""
 
@@ -4421,11 +4407,11 @@ msgstr ""
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "يتم عرض الجداول الفرعية كشبكة في DocTypes الأخرى"
 
-#: public/js/frappe/widgets/widget_dialog.js:653
+#: public/js/frappe/widgets/widget_dialog.js:638
 msgid "Choose Existing Card or create New Card"
 msgstr "اختر بطاقة موجودة أو أنشئ بطاقة جديدة"
 
-#: public/js/frappe/views/workspace/workspace.js:1426
+#: public/js/frappe/views/workspace/workspace.js:566
 msgid "Choose a block or continue typing"
 msgstr ""
 
@@ -4468,7 +4454,7 @@ msgstr ""
 msgid "Clear & Add template"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1918
+#: public/js/frappe/list/list_view.js:1915
 msgctxt "Button in list view actions menu"
 msgid "Clear Assignment"
 msgstr ""
@@ -4508,10 +4494,6 @@ msgstr ""
 
 #: website/doctype/web_form/templates/web_form.html:144
 msgid "Click here"
-msgstr ""
-
-#: public/js/frappe/form/templates/form_sidebar.html:26
-msgid "Click here to post bugs and suggestions"
 msgstr ""
 
 #: email/doctype/newsletter/newsletter.py:335
@@ -4575,7 +4557,7 @@ msgstr ""
 msgid "Click to Set Filters"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:679
+#: public/js/frappe/list/list_view.js:677
 msgid "Click to sort by {0}"
 msgstr ""
 
@@ -4624,7 +4606,6 @@ msgid "Client Information"
 msgstr "معلومات العميل"
 
 #. Label of a Link in the Build Workspace
-#. Label of a shortcut in the Build Workspace
 #. Name of a DocType
 #. Label of the client_script (Code) field in DocType 'DocType Layout'
 #. Label of the client_script (Code) field in DocType 'Web Form'
@@ -4721,7 +4702,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "انهيار"
 
-#: public/js/frappe/views/reports/query_report.js:1964
+#: public/js/frappe/views/reports/query_report.js:1965
 #: public/js/frappe/views/treeview.js:121
 msgid "Collapse All"
 msgstr "انهيار جميع"
@@ -4774,8 +4755,8 @@ msgstr ""
 #: desk/doctype/number_card/number_card.json desk/doctype/todo/todo.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: public/js/frappe/views/reports/query_report.js:1156
-#: public/js/frappe/widgets/widget_dialog.js:544
-#: public/js/frappe/widgets/widget_dialog.js:696
+#: public/js/frappe/widgets/widget_dialog.js:533
+#: public/js/frappe/widgets/widget_dialog.js:681
 #: website/doctype/color/color.json
 #: website/doctype/social_link_settings/social_link_settings.json
 #: website/doctype/web_form_field/web_form_field.json
@@ -4851,7 +4832,7 @@ msgstr "الأعمدة"
 msgid "Columns / Fields"
 msgstr "الأعمدة / الحقول"
 
-#: public/js/frappe/views/kanban/kanban_view.js:397
+#: public/js/frappe/views/kanban/kanban_view.js:399
 msgid "Columns based on"
 msgstr "أعمدة بناء على"
 
@@ -5014,7 +4995,7 @@ msgstr "أكمال"
 msgid "Complete By"
 msgstr "الكامل من جانب"
 
-#: core/doctype/user/user.py:436 templates/emails/new_user.html:10
+#: core/doctype/user/user.py:438 templates/emails/new_user.html:10
 msgid "Complete Registration"
 msgstr "أكمال التسجيل"
 
@@ -5197,8 +5178,8 @@ msgstr ""
 msgid "Connected User"
 msgstr ""
 
-#: public/js/frappe/form/print_utils.js:95
-#: public/js/frappe/form/print_utils.js:119
+#: public/js/frappe/form/print_utils.js:97
+#: public/js/frappe/form/print_utils.js:121
 msgid "Connected to QZ Tray!"
 msgstr "متصلا علبة QZ!"
 
@@ -5309,7 +5290,7 @@ msgstr ""
 #: core/doctype/comment/comment.json desk/doctype/note/note.json
 #: desk/doctype/workspace/workspace.json
 #: email/doctype/newsletter/newsletter.json
-#: public/js/frappe/utils/utils.js:1739
+#: public/js/frappe/utils/utils.js:1740
 #: website/doctype/blog_post/blog_post.json
 #: website/doctype/help_article/help_article.json
 #: website/doctype/web_page/web_page.json
@@ -5393,7 +5374,7 @@ msgstr "حالة المساهمة"
 msgid "Controls whether new users can sign up using this Social Login Key. If unset, Website Settings is respected."
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1031
+#: public/js/frappe/utils/utils.js:1034
 msgid "Copied to clipboard."
 msgstr "نسخ إلى الحافظة."
 
@@ -5459,7 +5440,7 @@ msgstr "تعذر الحفظ ، يرجى التحقق من البيانات ال�
 msgid "Count"
 msgstr "عد"
 
-#: public/js/frappe/widgets/widget_dialog.js:538
+#: public/js/frappe/widgets/widget_dialog.js:527
 msgid "Count Customizations"
 msgstr "عد التخصيصات"
 
@@ -5467,7 +5448,7 @@ msgstr "عد التخصيصات"
 #. Shortcut'
 #. Label of the stats_filter (Code) field in DocType 'Workspace Shortcut'
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: public/js/frappe/widgets/widget_dialog.js:523
+#: public/js/frappe/widgets/widget_dialog.js:512
 msgid "Count Filter"
 msgstr "عد مرشح"
 
@@ -5522,18 +5503,13 @@ msgstr ""
 #: public/js/frappe/views/file/file_view.js:112
 #: public/js/frappe/views/interaction.js:18
 #: public/js/frappe/views/reports/query_report.js:1188
-#: public/js/frappe/views/workspace/workspace.js:1258
+#: public/js/frappe/views/workspace/workspace.js:483
 #: workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "انشاء"
 
 #: core/doctype/doctype/doctype_list.js:102
 msgid "Create & Continue"
-msgstr ""
-
-#. Title of an Onboarding Step
-#: website/onboarding_step/create_blogger/create_blogger.json
-msgid "Create Blogger"
 msgstr ""
 
 #: public/js/frappe/views/reports/query_report.js:187
@@ -5554,15 +5530,6 @@ msgstr ""
 #: email/doctype/email_account/email_account.json
 msgid "Create Contacts from Incoming Emails"
 msgstr "إنشاء جهات اتصال من رسائل البريد الإلكتروني الواردة"
-
-#. Title of an Onboarding Step
-#: custom/onboarding_step/custom_field/custom_field.json
-msgid "Create Custom Fields"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:966
-msgid "Create Duplicate"
-msgstr ""
 
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: desk/doctype/onboarding_step/onboarding_step.json
@@ -5585,7 +5552,7 @@ msgstr "إنشاء سجل"
 msgid "Create New"
 msgstr "انشاء جديد"
 
-#: public/js/frappe/list/list_view.js:484
+#: public/js/frappe/list/list_view.js:482
 msgctxt "Create a new document from list view"
 msgid "Create New"
 msgstr "انشاء جديد"
@@ -5621,7 +5588,7 @@ msgstr "إنشاء سجل جديد"
 #: public/js/frappe/form/controls/link.js:295
 #: public/js/frappe/form/controls/link.js:297
 #: public/js/frappe/form/link_selector.js:139
-#: public/js/frappe/list/list_view.js:473
+#: public/js/frappe/list/list_view.js:471
 #: public/js/frappe/web_form/web_form_list.js:225
 msgid "Create a new {0}"
 msgstr "انشاء جديد {0}"
@@ -5635,11 +5602,6 @@ msgstr ""
 msgid "Create and send emails to a specific group of subscribers periodically."
 msgstr ""
 
-#. Description of a Card Break in the Build Workspace
-#: core/workspace/build/build.json
-msgid "Create new forms and views with doctypes. Set up multi-level workflows for approval"
-msgstr ""
-
 #: printing/page/print_format_builder_beta/print_format_builder_beta.js:34
 msgid "Create or Edit Print Format"
 msgstr ""
@@ -5648,7 +5610,7 @@ msgstr ""
 msgid "Create or Edit Workflow"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:476
+#: public/js/frappe/list/list_view.js:474
 msgid "Create your first {0}"
 msgstr "قم بإنشاء أول {0}"
 
@@ -5685,7 +5647,7 @@ msgstr "إنشاء الحقل المخصص {0} في {1}"
 msgid "Created On"
 msgstr "منشئه في"
 
-#: public/js/frappe/desk.js:500 public/js/frappe/views/treeview.js:372
+#: public/js/frappe/desk.js:517 public/js/frappe/views/treeview.js:372
 msgid "Creating {0}"
 msgstr "إنشاء {0}"
 
@@ -5748,7 +5710,7 @@ msgstr "على Ctrl + Enter لإضافة تعليق"
 #: core/doctype/report_filter/report_filter.json
 #: custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: desk/page/setup_wizard/setup_wizard.js:403
+#: desk/page/setup_wizard/setup_wizard.js:402
 #: geo/doctype/currency/currency.json
 #: website/doctype/web_form_field/web_form_field.json
 msgid "Currency"
@@ -5867,11 +5829,6 @@ msgstr ""
 msgid "Custom DocPerm"
 msgstr "DocPerm مخصص"
 
-#. Title of an Onboarding Step
-#: custom/onboarding_step/custom_doctype/custom_doctype.json
-msgid "Custom Document Types"
-msgstr ""
-
 #. Label of the custom_select_doctypes (Table) field in DocType 'User Type'
 #: core/doctype/user_type/user_type.json
 msgid "Custom Document Types (Select Permission)"
@@ -5896,12 +5853,7 @@ msgstr "حقل مخصص"
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "يتم إنشاء الحقل المخصص {0} بواسطة المسؤول ولا يمكن حذفه إلا من خلال حساب المسؤول."
 
-#. Subtitle of the Module Onboarding 'Customization'
-#: custom/module_onboarding/customization/customization.json
-msgid "Custom Field, Custom Doctype, Naming Series, Role Permission, Workflow, Print Formats, Reports"
-msgstr ""
-
-#: custom/doctype/custom_field/custom_field.py:259
+#: custom/doctype/custom_field/custom_field.py:260
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "يمكن إضافة الحقول المخصصة فقط إلى نوع DocType قياسي."
 
@@ -6016,21 +5968,13 @@ msgstr "مخصص"
 #. Group in DocType's connections
 #. Group in Module Def's connections
 #. Label of a Card Break in the Build Workspace
-#. Title of the Module Onboarding 'Customization'
 #. Label of the customization_tab (Tab Break) field in DocType 'Web Form'
 #: core/doctype/doctype/doctype.json core/doctype/module_def/module_def.json
-#: core/workspace/build/build.json
-#: custom/module_onboarding/customization/customization.json
-#: website/doctype/web_form/web_form.json
+#: core/workspace/build/build.json website/doctype/web_form/web_form.json
 msgid "Customization"
 msgstr "التخصيص"
 
-#. Success message of the Module Onboarding 'Customization'
-#: custom/module_onboarding/customization/customization.json
-msgid "Customization onboarding is all done!"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:552
+#: public/js/frappe/views/workspace/workspace.js:310
 msgid "Customizations Discarded"
 msgstr ""
 
@@ -6049,7 +5993,7 @@ msgstr "تم تصدير التخصيصات ل <b>{0}</b> إلى: <br> {1}"
 msgid "Customize"
 msgstr "تخصيص"
 
-#: public/js/frappe/list/list_view.js:1763
+#: public/js/frappe/list/list_view.js:1760
 msgctxt "Button in list view menu"
 msgid "Customize"
 msgstr "تخصيص"
@@ -6063,12 +6007,11 @@ msgid "Customize Dashboard"
 msgstr ""
 
 #. Label of a Link in the Build Workspace
-#. Label of a shortcut in the Build Workspace
 #. Name of a DocType
 #: automation/doctype/auto_repeat/auto_repeat.js:33
 #: core/doctype/doctype/doctype.js:65 core/workspace/build/build.json
 #: custom/doctype/customize_form/customize_form.json
-#: public/js/frappe/views/kanban/kanban_view.js:343
+#: public/js/frappe/views/kanban/kanban_view.js:345
 msgid "Customize Form"
 msgstr "تخصيص نموذج"
 
@@ -6080,11 +6023,6 @@ msgstr ""
 #: custom/doctype/customize_form_field/customize_form_field.json
 msgid "Customize Form Field"
 msgstr "تخصيص حقل نموذج"
-
-#. Title of an Onboarding Step
-#: custom/onboarding_step/print_format/print_format.json
-msgid "Customize Print Formats"
-msgstr ""
 
 #. Description of a Card Break in the Build Workspace
 #: core/workspace/build/build.json
@@ -6628,11 +6566,11 @@ msgstr ""
 msgid "Default Workspace"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1345
+#: core/doctype/doctype/doctype.py:1361
 msgid "Default for 'Check' type of field {0} must be either '0' or '1'"
 msgstr "يجب أن يكون الإعداد الافتراضي لنوع حقل &quot;التحقق&quot; {0} إما &quot;0&quot; أو &quot;1&quot;"
 
-#: core/doctype/doctype/doctype.py:1358
+#: core/doctype/doctype/doctype.py:1374
 msgid "Default value for {0} must be in the list of options."
 msgstr "يجب أن تكون القيمة الافتراضية لـ {0} في قائمة الخيارات."
 
@@ -6686,13 +6624,12 @@ msgstr "مؤجل"
 #: public/js/frappe/form/grid.js:63 public/js/frappe/form/toolbar.js:434
 #: public/js/frappe/views/reports/report_view.js:1654
 #: public/js/frappe/views/treeview.js:308
-#: public/js/frappe/views/workspace/workspace.js:864
 #: templates/discussions/reply_card.html:35
 #: templates/discussions/reply_section.html:29
 msgid "Delete"
 msgstr "حذف"
 
-#: public/js/frappe/list/list_view.js:1980
+#: public/js/frappe/list/list_view.js:1977
 msgctxt "Button in list view actions menu"
 msgid "Delete"
 msgstr "حذف"
@@ -6714,7 +6651,7 @@ msgstr ""
 msgid "Delete Data"
 msgstr "حذف البيانات"
 
-#: public/js/frappe/views/kanban/kanban_view.js:103
+#: public/js/frappe/views/kanban/kanban_view.js:105
 msgid "Delete Kanban Board"
 msgstr ""
 
@@ -6726,10 +6663,6 @@ msgstr ""
 #: public/js/form_builder/components/Tabs.vue:64
 msgctxt "Title of confirmation dialog"
 msgid "Delete Tab"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:865
-msgid "Delete Workspace"
 msgstr ""
 
 #: public/js/frappe/views/reports/query_report.js:864
@@ -6774,12 +6707,12 @@ msgstr ""
 msgid "Delete this record to allow sending to this email address"
 msgstr "احذف هذا السجل للسماح بالإرسال إلى عنوان البريد الإلكتروني هذا"
 
-#: public/js/frappe/list/list_view.js:1985
+#: public/js/frappe/list/list_view.js:1982
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} item permanently?"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1991
+#: public/js/frappe/list/list_view.js:1988
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} items permanently?"
 msgstr "حذف {0} العناصر نهائيا؟"
@@ -6875,7 +6808,7 @@ msgstr "قسم"
 
 #. Label of the dependencies (Data) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
-#: public/js/frappe/widgets/widget_dialog.js:318 www/attribution.html:29
+#: public/js/frappe/widgets/widget_dialog.js:310 www/attribution.html:29
 msgid "Dependencies"
 msgstr ""
 
@@ -6929,7 +6862,7 @@ msgstr ""
 #: desk/report/todo/todo.py:39
 #: printing/doctype/print_heading/print_heading.json
 #: public/js/frappe/form/reminders.js:44
-#: public/js/frappe/widgets/widget_dialog.js:260
+#: public/js/frappe/widgets/widget_dialog.js:256
 #: website/doctype/blog_category/blog_category.json
 #: website/doctype/web_form_field/web_form_field.json
 #: website/doctype/web_page/web_page.json
@@ -7009,9 +6942,11 @@ msgstr "أيقونة سطح المكتب"
 msgid "Desktop Icon already exists"
 msgstr "رمز سطح المكتب موجود بالفعل"
 
+#. Label of the details_tab (Tab Break) field in DocType 'Module Def'
 #. Label of the details (Code) field in DocType 'Scheduled Job Log'
 #. Label of the details_tab (Tab Break) field in DocType 'Customize Form'
 #. Label of the details (Section Break) field in DocType 'Event'
+#: core/doctype/module_def/module_def.json
 #: core/doctype/scheduled_job_log/scheduled_job_log.json
 #: custom/doctype/customize_form/customize_form.json
 #: desk/doctype/event/event.json
@@ -7022,11 +6957,11 @@ msgstr "رمز سطح المكتب موجود بالفعل"
 msgid "Details"
 msgstr "تفاصيل"
 
-#: core/page/permission_manager/permission_manager.js:488
+#: core/page/permission_manager/permission_manager.js:487
 msgid "Did not add"
 msgstr "لم تضف"
 
-#: core/page/permission_manager/permission_manager.js:382
+#: core/page/permission_manager/permission_manager.js:381
 msgid "Did not remove"
 msgstr "لم تقم بإزالة"
 
@@ -7173,7 +7108,7 @@ msgstr "الرد التلقائي معطل"
 #: public/js/frappe/form/toolbar.js:316
 #: public/js/frappe/views/communication.js:30
 #: public/js/frappe/views/dashboard/dashboard_view.js:70
-#: public/js/frappe/views/workspace/workspace.js:543
+#: public/js/frappe/views/workspace/workspace.js:303
 #: public/js/frappe/web_form/web_form.js:187
 msgid "Discard"
 msgstr "تجاهل"
@@ -7315,7 +7250,6 @@ msgstr ""
 #. Group in Module Def's connections
 #. Label of the ref_doctype (Link) field in DocType 'Permission Inspector'
 #. Label of the ref_doctype (Link) field in DocType 'Version'
-#. Label of a Link in the Build Workspace
 #. Label of a shortcut in the Build Workspace
 #. Label of the dt (Link) field in DocType 'Client Script'
 #. Label of the dt (Link) field in DocType 'Custom Field'
@@ -7347,7 +7281,7 @@ msgstr ""
 msgid "DocType"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1546
+#: core/doctype/doctype/doctype.py:1562
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "يجب أن يحتوي DocType <b>{0}</b> المتوفر للحقل <b>{1}</b> على حقل ارتباط واحد على الأقل"
 
@@ -7394,7 +7328,7 @@ msgstr ""
 
 #. Label of the doc_view (Select) field in DocType 'Workspace Shortcut'
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: public/js/frappe/widgets/widget_dialog.js:477
+#: public/js/frappe/widgets/widget_dialog.js:466
 msgid "DocType View"
 msgstr "طريقة عرض DocType"
 
@@ -7454,7 +7388,7 @@ msgstr ""
 
 #. Label of the ref_doctype (Link) field in DocType 'Document Follow'
 #: email/doctype/document_follow/document_follow.json
-#: public/js/frappe/widgets/widget_dialog.js:684
+#: public/js/frappe/widgets/widget_dialog.js:669
 msgid "Doctype"
 msgstr "DOCTYPE"
 
@@ -7465,10 +7399,6 @@ msgstr ""
 #: public/js/frappe/list/bulk_operations.js:3
 msgid "Doctype required"
 msgstr "Doctype المطلوبة"
-
-#: public/js/frappe/views/workspace/workspace.js:1344
-msgid "Doctype with same route already exist. Please choose different title."
-msgstr ""
 
 #. Label of the reference_name (Data) field in DocType 'Milestone'
 #. Label of the document (Dynamic Link) field in DocType 'Audit Trail'
@@ -7519,19 +7449,19 @@ msgstr ""
 msgid "Document Links"
 msgstr "روابط الوثيقة"
 
-#: core/doctype/doctype/doctype.py:1180
+#: core/doctype/doctype/doctype.py:1196
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1200
+#: core/doctype/doctype/doctype.py:1216
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1163
+#: core/doctype/doctype/doctype.py:1179
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1169
+#: core/doctype/doctype/doctype.py:1185
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr ""
 
@@ -7570,7 +7500,7 @@ msgstr "شرط قاعدة تسمية المستند"
 msgid "Document Naming Settings"
 msgstr ""
 
-#: model/document.py:1579
+#: model/document.py:1581
 msgid "Document Queued"
 msgstr "المستند في قائمة الانتظار"
 
@@ -7675,7 +7605,7 @@ msgstr "عنوان المستند"
 #: core/doctype/user_select_document_type/user_select_document_type.json
 #: core/page/permission_manager/permission_manager.js:49
 #: core/page/permission_manager/permission_manager.js:211
-#: core/page/permission_manager/permission_manager.js:443
+#: core/page/permission_manager/permission_manager.js:442
 #: custom/doctype/doctype_layout/doctype_layout.json
 #: desk/doctype/bulk_update/bulk_update.json
 #: desk/doctype/dashboard_chart/dashboard_chart.json
@@ -7727,19 +7657,23 @@ msgstr ""
 msgid "Document Types and Permissions"
 msgstr ""
 
-#: core/doctype/submission_queue/submission_queue.py:163 model/document.py:1781
+#: core/doctype/submission_queue/submission_queue.py:163 model/document.py:1783
 msgid "Document Unlocked"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1118
+#: desk/form/document_follow.py:56
+msgid "Document follow is not enabled for this user."
+msgstr ""
+
+#: public/js/frappe/list/list_view.js:1115
 msgid "Document has been cancelled"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1117
+#: public/js/frappe/list/list_view.js:1114
 msgid "Document has been submitted"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1116
+#: public/js/frappe/list/list_view.js:1113
 msgid "Document is in draft state"
 msgstr ""
 
@@ -7933,6 +7867,10 @@ msgstr ""
 msgid "Download vCards"
 msgstr ""
 
+#: desk/page/setup_wizard/install_fixtures.py:47
+msgid "Dr"
+msgstr ""
+
 #: public/js/frappe/model/indicator.js:73
 #: public/js/frappe/ui/filters/filter.js:500
 msgid "Draft"
@@ -7941,7 +7879,6 @@ msgstr "مشروع"
 #: public/js/frappe/views/workspace/blocks/header.js:46
 #: public/js/frappe/views/workspace/blocks/paragraph.js:136
 #: public/js/frappe/views/workspace/blocks/spacer.js:44
-#: public/js/frappe/views/workspace/workspace.js:606
 #: public/js/frappe/widgets/base_widget.js:33
 msgid "Drag"
 msgstr ""
@@ -8010,9 +7947,7 @@ msgid "Due Date Based On"
 msgstr "تاريخ الاستحقاق بناء على"
 
 #: public/js/frappe/form/grid_row_form.js:42
-#: public/js/frappe/form/toolbar.js:388
-#: public/js/frappe/views/workspace/workspace.js:849
-#: public/js/frappe/views/workspace/workspace.js:1016
+#: public/js/frappe/form/toolbar.js:395
 msgid "Duplicate"
 msgstr "مكررة"
 
@@ -8028,21 +7963,12 @@ msgstr "تكرار اسم الفلتر"
 msgid "Duplicate Name"
 msgstr "اسم مكرر"
 
-#: public/js/frappe/views/workspace/workspace.js:588
-#: public/js/frappe/views/workspace/workspace.js:850
-msgid "Duplicate Workspace"
-msgstr ""
-
-#: public/js/frappe/form/form.js:208
+#: public/js/frappe/form/form.js:209
 msgid "Duplicate current row"
 msgstr ""
 
 #: public/js/form_builder/components/Field.vue:245
 msgid "Duplicate field"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:1031
-msgid "Duplicate of {0} named as {1} is created successfully"
 msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
@@ -8115,11 +8041,6 @@ msgstr "قالب ديناميكي"
 msgid "ESC"
 msgstr ""
 
-#. Description of the Onboarding Step 'Setup Naming Series'
-#: custom/onboarding_step/naming_series/naming_series.json
-msgid "Each document created in ERPNext can have a unique ID generated for it, using a prefix defined for it. Though each document has some prefix pre-configured, you can further customize it using tools like Naming Series Tool and Document Naming Rule.\n"
-msgstr ""
-
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: core/doctype/comment/comment.json
 #: core/page/dashboard_view/dashboard_view.js:169
@@ -8133,9 +8054,8 @@ msgstr ""
 #: public/js/frappe/form/templates/contact_list.html:7
 #: public/js/frappe/form/toolbar.js:681
 #: public/js/frappe/views/reports/query_report.js:815
-#: public/js/frappe/views/reports/query_report.js:1634
-#: public/js/frappe/views/workspace/workspace.js:95
-#: public/js/frappe/views/workspace/workspace.js:843
+#: public/js/frappe/views/reports/query_report.js:1635
+#: public/js/frappe/views/workspace/workspace.js:63
 #: public/js/frappe/widgets/base_widget.js:64
 #: public/js/frappe/widgets/chart_widget.js:299
 #: public/js/frappe/widgets/number_card_widget.js:331
@@ -8146,7 +8066,7 @@ msgstr ""
 msgid "Edit"
 msgstr "تصحيح"
 
-#: public/js/frappe/list/list_view.js:2066
+#: public/js/frappe/list/list_view.js:2063
 msgctxt "Button in list view actions menu"
 msgid "Edit"
 msgstr "تصحيح"
@@ -8176,7 +8096,7 @@ msgstr "تحرير مخصص HTML"
 msgid "Edit DocType"
 msgstr "تعديل القائمة"
 
-#: public/js/frappe/list/list_view.js:1790
+#: public/js/frappe/list/list_view.js:1787
 msgctxt "Button in list view menu"
 msgid "Edit DocType"
 msgstr "تعديل القائمة"
@@ -8272,10 +8192,6 @@ msgstr ""
 #: website/doctype/website_settings/website_settings.json
 msgid "Edit Values"
 msgstr "تحرير القيم"
-
-#: public/js/frappe/views/workspace/workspace.js:844
-msgid "Edit Workspace"
-msgstr ""
 
 #: desk/doctype/note/note.js:11
 msgid "Edit mode"
@@ -8397,7 +8313,7 @@ msgstr ""
 msgid "Email Account Name"
 msgstr "البريد الإلكتروني اسم الحساب"
 
-#: core/doctype/user/user.py:709
+#: core/doctype/user/user.py:711
 msgid "Email Account added multiple times"
 msgstr "تمت إضافة حساب البريد الإلكتروني عدة مرات"
 
@@ -8410,7 +8326,7 @@ msgstr ""
 #. Label of the email_id (Data) field in DocType 'Email Account'
 #. Label of the email_id (Data) field in DocType 'Google Contacts'
 #: contacts/doctype/address/address.json contacts/doctype/contact/contact.json
-#: desk/page/setup_wizard/setup_wizard.js:470
+#: desk/page/setup_wizard/setup_wizard.js:462
 #: email/doctype/email_account/email_account.json
 #: integrations/doctype/google_contacts/google_contacts.json
 #: www/complete_signup.html:11 www/login.html:164 www/login.html:196
@@ -8601,6 +8517,10 @@ msgstr "البريد الإلكتروني لا يرسل إلى {0} (غير مش�
 msgid "Email not verified with {0}"
 msgstr "البريد الإلكتروني غير متحقق من {0}"
 
+#: email/doctype/email_queue/email_queue.js:18
+msgid "Email queue is currently suspended. Resume to automatically send emails."
+msgstr ""
+
 #. Label of the section_break_udjs (Section Break) field in DocType 'System
 #. Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
@@ -8772,11 +8692,6 @@ msgstr "تمكين تتبع مشاهدات الصفحة"
 #: core/doctype/system_settings/system_settings.json twofactor.py:433
 msgid "Enable Two Factor Auth"
 msgstr "تمكين اثنين من عامل المصادقة"
-
-#. Title of an Onboarding Step
-#: website/onboarding_step/enable_website_tracking/enable_website_tracking.json
-msgid "Enable Website Tracking"
-msgstr ""
 
 #: printing/doctype/print_format_field_template/print_format_field_template.py:28
 msgid "Enable developer mode to create a standard Print Template"
@@ -9094,7 +9009,7 @@ msgstr ""
 msgid "Error Message"
 msgstr "رسالة خطأ"
 
-#: public/js/frappe/form/print_utils.js:126
+#: public/js/frappe/form/print_utils.js:128
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "خطأ في الاتصال بـ QZ Tray Application ... <br><br> تحتاج إلى تثبيت تطبيق QZ Tray وتشغيله لاستخدام ميزة Raw Print. <br><br> <a href=\"https://qz.io/download/\" target=\"_blank\">انقر هنا لتنزيل وتثبيت QZ Tray</a> . <br> <a href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\" target=\"_blank\">انقر هنا لمعرفة المزيد عن الطباعة الخام</a> ."
 
@@ -9203,12 +9118,6 @@ msgstr ""
 msgid "Events in Today's Calendar"
 msgstr "الأحداث في التقويم اليوم"
 
-#. Description of the Onboarding Step 'Create Custom Fields'
-#: custom/onboarding_step/custom_field/custom_field.json
-msgid "Every form in ERPNext has a standard set of fields. If you need to capture some information, but there is no standard Field available for it, you can insert Custom Field for it.\n\n"
-"Once custom fields are added, you can use them for reports and analytics charts as well.\n"
-msgstr ""
-
 #. Label of the everyone (Check) field in DocType 'DocShare'
 #: core/doctype/docshare/docshare.json
 #: public/js/frappe/form/templates/set_sharing.html:11
@@ -9293,13 +9202,18 @@ msgstr "تنفيذ البرنامج النصي لوحدة التحكم"
 msgid "Executing..."
 msgstr ""
 
-#: public/js/frappe/views/reports/query_report.js:1978
+#: public/js/frappe/views/reports/query_report.js:1984
 msgid "Execution Time: {0} sec"
 msgstr "وقت التنفيذ: {0} ثانية"
 
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: printing/doctype/print_settings/print_settings.json
 msgid "Executive"
+msgstr ""
+
+#. Label of the existing_role (Link) field in DocType 'Role Replication'
+#: core/doctype/role_replication/role_replication.json
+msgid "Existing Role"
 msgstr ""
 
 #: public/js/frappe/widgets/base_widget.js:159
@@ -9311,7 +9225,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "وسعت"
 
-#: public/js/frappe/views/reports/query_report.js:1964
+#: public/js/frappe/views/reports/query_report.js:1965
 #: public/js/frappe/views/treeview.js:125
 msgid "Expand All"
 msgstr "توسيع الكل"
@@ -9367,12 +9281,12 @@ msgstr "وقت انتهاء صلاحية رمز الاستجابة السريع�
 #: core/doctype/docperm/docperm.json core/doctype/recorder/recorder_list.js:37
 #: public/js/frappe/data_import/data_exporter.js:92
 #: public/js/frappe/data_import/data_exporter.js:243
-#: public/js/frappe/views/reports/query_report.js:1669
+#: public/js/frappe/views/reports/query_report.js:1670
 #: public/js/frappe/views/reports/report_view.js:1550
 msgid "Export"
 msgstr "تصدير"
 
-#: public/js/frappe/list/list_view.js:2088
+#: public/js/frappe/list/list_view.js:2085
 msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "تصدير"
@@ -9608,7 +9522,7 @@ msgstr ""
 msgid "Failed to render subject: {}"
 msgstr ""
 
-#: email/doctype/email_queue/email_queue.py:301
+#: email/doctype/email_queue/email_queue.py:295
 msgid "Failed to send email with subject:"
 msgstr ""
 
@@ -9666,6 +9580,10 @@ msgstr ""
 msgid "Feedback Request"
 msgstr "طلب التعليق"
 
+#: desk/page/setup_wizard/install_fixtures.py:30
+msgid "Female"
+msgstr ""
+
 #. Label of the fetch_from (Small Text) field in DocType 'DocField'
 #. Label of the fetch_from (Small Text) field in DocType 'Custom Field'
 #. Label of the fetch_from (Small Text) field in DocType 'Customize Form Field'
@@ -9715,7 +9633,7 @@ msgstr "جلب مستندات البحث العالمي الافتراضية."
 #: public/js/frappe/list/bulk_operations.js:327
 #: public/js/frappe/list/list_view_permission_restrictions.html:3
 #: public/js/frappe/views/reports/query_report.js:236
-#: public/js/frappe/views/reports/query_report.js:1723
+#: public/js/frappe/views/reports/query_report.js:1724
 #: website/doctype/web_form_field/web_form_field.json
 #: website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -9725,7 +9643,7 @@ msgstr "حقل"
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "حقل &quot;الطريق&quot; إلزامي للويب المشاهدات"
 
-#: core/doctype/doctype/doctype.py:1495
+#: core/doctype/doctype/doctype.py:1511
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr ""
 
@@ -9854,7 +9772,7 @@ msgstr ""
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "FIELDNAME {0} لا يمكن أن يكون أحرف خاصة مثل {1}"
 
-#: core/doctype/doctype/doctype.py:1878
+#: core/doctype/doctype/doctype.py:1892
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "أسم الحقل {0} متعارض مع الكلمات الدلائلية"
 
@@ -9995,7 +9913,7 @@ msgstr "ملف URL"
 msgid "File backup is ready"
 msgstr "ملف النسخ الاحتياطي جاهز"
 
-#: core/doctype/file/file.py:584
+#: core/doctype/file/file.py:589
 msgid "File name cannot have {0}"
 msgstr "لا يمكن أن يحتوي اسم الملف على {0}"
 
@@ -10003,7 +9921,7 @@ msgstr "لا يمكن أن يحتوي اسم الملف على {0}"
 msgid "File not attached"
 msgstr "الملف غير مرفق"
 
-#: core/doctype/file/file.py:689 public/js/frappe/request.js:197
+#: core/doctype/file/file.py:694 public/js/frappe/request.js:197
 #: utils/file_manager.py:221
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr "تجاوز حجم الملف الحد الأقصى المسموح به لحجم {0} ميغابايت"
@@ -10032,14 +9950,14 @@ msgstr "الملفات"
 #: desk/doctype/dashboard_chart/dashboard_chart.js:439
 #: desk/doctype/number_card/number_card.js:205
 #: desk/doctype/number_card/number_card.js:336
-#: email/doctype/auto_email_report/auto_email_report.js:90
-#: public/js/frappe/list/base_list.js:887
+#: email/doctype/auto_email_report/auto_email_report.js:93
+#: public/js/frappe/list/base_list.js:904
 #: public/js/frappe/ui/filters/filter_list.js:134
 #: website/doctype/web_form/web_form.js:197
 msgid "Filter"
 msgstr "منقي"
 
-#: public/js/frappe/list/list_sidebar.html:35
+#: public/js/frappe/list/list_sidebar.html:36
 msgid "Filter By"
 msgstr ""
 
@@ -10070,11 +9988,11 @@ msgstr "اسم الفلتر"
 msgid "Filter Values"
 msgstr "قيم التصفية"
 
-#: utils/data.py:2018
+#: utils/data.py:2033
 msgid "Filter must be a tuple or list (in a list)"
 msgstr "يجب أن يكون الفلتر عبارة عن قائمة أو قائمة (في قائمة)"
 
-#: utils/data.py:2026
+#: utils/data.py:2041
 msgid "Filter must have 4 values (doctype, fieldname, operator, value): {0}"
 msgstr "يجب أن يحتوي الفلتر على 4 قيم (دوكتيب، فيلدنام، أوبيراتور، فالو): {0}"
 
@@ -10145,7 +10063,7 @@ msgstr "قسم المرشحات"
 msgid "Filters applied for {0}"
 msgstr "المرشحات المطبقة على {0}"
 
-#: public/js/frappe/views/kanban/kanban_view.js:189
+#: public/js/frappe/views/kanban/kanban_view.js:191
 msgid "Filters saved"
 msgstr "مرشحات حفظ"
 
@@ -10255,11 +10173,11 @@ msgstr "دقة الرقم  العشري"
 msgid "Fold"
 msgstr "طية"
 
-#: core/doctype/doctype/doctype.py:1419
+#: core/doctype/doctype/doctype.py:1435
 msgid "Fold can not be at the end of the form"
 msgstr "لا يمكن أن تكون الطية في نهاية النموذج"
 
-#: core/doctype/doctype/doctype.py:1417
+#: core/doctype/doctype/doctype.py:1433
 msgid "Fold must come before a Section Break"
 msgstr "يجب أن تأتي أضعاف قبل فاصل القسم"
 
@@ -10286,12 +10204,12 @@ msgstr "المجلد {0} غير فارغ"
 msgid "Folio"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:232
-#: public/js/frappe/form/templates/form_sidebar.html:129
+#: public/js/frappe/form/templates/form_sidebar.html:131
+#: public/js/frappe/form/toolbar.js:836
 msgid "Follow"
 msgstr "إتبع"
 
-#: public/js/frappe/form/templates/form_sidebar.html:124
+#: public/js/frappe/form/templates/form_sidebar.html:126
 msgid "Followed by"
 msgstr ""
 
@@ -10307,7 +10225,7 @@ msgstr "الحقول التالية مفقودة:"
 msgid "Following fields have invalid values:"
 msgstr ""
 
-#: public/js/frappe/widgets/widget_dialog.js:353
+#: public/js/frappe/widgets/widget_dialog.js:345
 msgid "Following fields have missing values"
 msgstr ""
 
@@ -10445,7 +10363,7 @@ msgstr "لوثيقة الحدث"
 msgid "For Document Type"
 msgstr "لنوع المستند"
 
-#: public/js/frappe/widgets/widget_dialog.js:568
+#: public/js/frappe/widgets/widget_dialog.js:553
 msgid "For Example: {} Open"
 msgstr "على سبيل المثال: {} Open"
 
@@ -10474,7 +10392,7 @@ msgstr "للمستخدم"
 msgid "For Value"
 msgstr "للقيمة"
 
-#: public/js/frappe/views/reports/query_report.js:1975
+#: public/js/frappe/views/reports/query_report.js:1981
 #: public/js/frappe/views/reports/report_view.js:96
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "للمقارنة ، استخدم&gt; 5 ، &lt;10 أو = 324. للنطاقات ، استخدم 5:10 (للقيم بين 5 و 10)."
@@ -10521,7 +10439,7 @@ msgstr ""
 msgid "For updating, you can update only selective columns."
 msgstr "لتحديث، يمكنك تحديث الأعمدة انتقائية فقط."
 
-#: core/doctype/doctype/doctype.py:1722
+#: core/doctype/doctype/doctype.py:1736
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "ل {0} في {1} مستوى في {2} في {3} الصف"
 
@@ -10623,7 +10541,7 @@ msgstr "نموذج URL المشفرة"
 #. Label of the format (Select) field in DocType 'Auto Email Report'
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: email/doctype/auto_email_report/auto_email_report.json
-#: public/js/frappe/widgets/widget_dialog.js:567
+#: public/js/frappe/widgets/widget_dialog.js:552
 msgid "Format"
 msgstr "شكل"
 
@@ -10744,7 +10662,7 @@ msgstr "من تاريخ"
 msgid "From Date Field"
 msgstr "من حقل التاريخ"
 
-#: public/js/frappe/views/reports/query_report.js:1689
+#: public/js/frappe/views/reports/query_report.js:1690
 msgid "From Document Type"
 msgstr "من نوع المستند"
 
@@ -10774,7 +10692,7 @@ msgstr "ممتلئ"
 #. Label of the full_name (Data) field in DocType 'Blogger'
 #: contacts/doctype/contact/contact.json
 #: core/doctype/activity_log/activity_log.json core/doctype/user/user.json
-#: desk/page/setup_wizard/setup_wizard.js:464 templates/signup.html:4
+#: desk/page/setup_wizard/setup_wizard.js:456 templates/signup.html:4
 #: website/doctype/about_us_team_member/about_us_team_member.json
 #: website/doctype/blogger/blogger.json
 msgid "Full Name"
@@ -10794,11 +10712,11 @@ msgstr "العرض الكامل"
 #. Label of the report_function (Select) field in DocType 'Number Card'
 #: desk/doctype/number_card/number_card.json
 #: public/js/frappe/views/reports/query_report.js:246
-#: public/js/frappe/widgets/widget_dialog.js:705
+#: public/js/frappe/widgets/widget_dialog.js:686
 msgid "Function"
 msgstr "وظيفة"
 
-#: public/js/frappe/widgets/widget_dialog.js:712
+#: public/js/frappe/widgets/widget_dialog.js:693
 msgid "Function Based On"
 msgstr "وظيفة على أساس"
 
@@ -10853,14 +10771,13 @@ msgstr ""
 msgid "Gender"
 msgstr "جنس"
 
+#: desk/page/setup_wizard/install_fixtures.py:33
+msgid "Genderqueer"
+msgstr ""
+
 #: www/contact.html:29
 msgid "General"
 msgstr "عام"
-
-#. Title of an Onboarding Step
-#: custom/onboarding_step/report_builder/report_builder.json
-msgid "Generate Custom Reports"
-msgstr ""
 
 #. Label of the generate_keys (Button) field in DocType 'User'
 #: core/doctype/user/user.json
@@ -10876,7 +10793,7 @@ msgid "Generate Random Password"
 msgstr ""
 
 #: public/js/frappe/ui/toolbar/toolbar.js:172
-#: public/js/frappe/utils/utils.js:1773
+#: public/js/frappe/utils/utils.js:1774
 msgid "Generate Tracking URL"
 msgstr ""
 
@@ -10928,7 +10845,7 @@ msgstr ""
 msgid "Get a preview of generated names with a series."
 msgstr ""
 
-#: public/js/frappe/list/list_sidebar.js:273
+#: public/js/frappe/list/list_sidebar.js:296
 msgid "Get more insights with"
 msgstr ""
 
@@ -11499,7 +11416,7 @@ msgstr ""
 #. Label of the help (HTML) field in DocType 'Property Setter'
 #: core/doctype/server_script/server_script.json
 #: custom/doctype/property_setter/property_setter.json
-#: public/js/frappe/form/templates/form_sidebar.html:40
+#: public/js/frappe/form/templates/form_sidebar.html:41
 #: public/js/frappe/form/workflow.js:23
 #: public/js/frappe/ui/toolbar/navbar.html:87 public/js/frappe/utils/help.js:27
 msgid "Help"
@@ -11559,7 +11476,7 @@ msgstr "هلفتيكا"
 msgid "Helvetica Neue"
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1770
+#: public/js/frappe/utils/utils.js:1771
 msgid "Here's your tracking URL"
 msgstr ""
 
@@ -11597,7 +11514,6 @@ msgstr ""
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: printing/doctype/print_format/print_format.json
-#: public/js/frappe/views/workspace/workspace.js:855
 #: public/js/frappe/widgets/base_widget.js:46
 #: public/js/frappe/widgets/base_widget.js:178
 #: public/js/print_format_builder/PrintFormatControls.vue:243
@@ -11698,17 +11614,13 @@ msgstr ""
 msgid "Hide Standard Menu"
 msgstr "إخفاء القائمة الرئيسية"
 
-#: public/js/frappe/list/list_view.js:1665
+#: public/js/frappe/list/list_view.js:1662
 msgid "Hide Tags"
 msgstr ""
 
 #: public/js/frappe/views/calendar/calendar.js:179
 msgid "Hide Weekends"
 msgstr "إخفاء عطلة نهاية الأسبوع"
-
-#: public/js/frappe/views/workspace/workspace.js:856
-msgid "Hide Workspace"
-msgstr ""
 
 #. Description of the 'Hide Descendants' (Check) field in DocType 'User
 #. Permission'
@@ -11816,6 +11728,11 @@ msgstr "حد المعدل بالساعة لإنشاء روابط إعادة تع
 msgid "How should this currency be formatted? If not set, will use system defaults"
 msgstr "كيف ينبغي أن يتم تنسيق هذه العملة؟ إذا لم يتم تعيين و، استخدم افتراضيات النظام"
 
+#. Paragraph text in the Welcome Workspace Workspace
+#: core/workspace/welcome_workspace/welcome_workspace.json
+msgid "I guess you don't have access to any workspace yet, but you can create one just for yourself. Click on the <b>Create Workspace</b> button to create one.<br>"
+msgstr ""
+
 #: core/doctype/data_import/importer.py:1133
 #: core/doctype/data_import/importer.py:1139
 #: core/doctype/data_import/importer.py:1204
@@ -11823,8 +11740,8 @@ msgstr "كيف ينبغي أن يتم تنسيق هذه العملة؟ إذا ل
 #: model/meta.py:45 public/js/frappe/data_import/data_exporter.js:330
 #: public/js/frappe/data_import/data_exporter.js:345
 #: public/js/frappe/list/list_settings.js:334
-#: public/js/frappe/list/list_view.js:355
-#: public/js/frappe/list/list_view.js:419 public/js/frappe/model/meta.js:197
+#: public/js/frappe/list/list_view.js:353
+#: public/js/frappe/list/list_view.js:417 public/js/frappe/model/meta.js:200
 #: public/js/frappe/model/model.js:122
 msgid "ID"
 msgstr "هوية شخصية"
@@ -11888,9 +11805,8 @@ msgstr "عنوان IP"
 #: desk/doctype/workspace_link/workspace_link.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: integrations/doctype/social_login_key/social_login_key.json
-#: public/js/frappe/views/workspace/workspace.js:673
-#: public/js/frappe/views/workspace/workspace.js:1001
-#: public/js/frappe/views/workspace/workspace.js:1246
+#: public/js/frappe/views/workspace/workspace.js:363
+#: public/js/frappe/views/workspace/workspace.js:472
 #: workflow/doctype/workflow_state/workflow_state.json
 msgid "Icon"
 msgstr "أيقونة"
@@ -11926,7 +11842,7 @@ msgstr "إذا تم تحديد تطبيق تصريح المستخدم الصار
 msgid "If Checked workflow status will not override status in list view"
 msgstr "إذا ووضع العمل تم الفحص لا تجاوز الوضع في عرض القائمة"
 
-#: core/doctype/doctype/doctype.py:1734 public/js/frappe/roles_editor.js:66
+#: core/doctype/doctype/doctype.py:1748 public/js/frappe/roles_editor.js:66
 msgid "If Owner"
 msgstr "إذا المالك"
 
@@ -12089,10 +12005,6 @@ msgstr "إذا كنت تحميل سجلات جديدة، وترك \"اسم\" (ID
 msgid "If you have recently restored the site you may need to copy the site config contaning original Encryption Key."
 msgstr ""
 
-#: core/doctype/doctype/doctype.js:81
-msgid "If you just want to customize for your site, use {0} instead."
-msgstr ""
-
 #. Description of the 'Parent Label' (Select) field in DocType 'Top Bar Item'
 #: website/doctype/top_bar_item/top_bar_item.json
 msgid "If you set this, this Item will come in a drop-down under the selected parent."
@@ -12214,11 +12126,11 @@ msgstr "عرض الصورة"
 msgid "Image Width"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1475
+#: core/doctype/doctype/doctype.py:1491
 msgid "Image field must be a valid fieldname"
 msgstr "يجب أن يكون حقل الصورة اسم حقل صالحا"
 
-#: core/doctype/doctype/doctype.py:1477
+#: core/doctype/doctype/doctype.py:1493
 msgid "Image field must be of type Attach Image"
 msgstr "يجب أن يكون حقل الصورة من النوع إرفاق صورة"
 
@@ -12272,7 +12184,7 @@ msgstr "ضمني"
 msgid "Import"
 msgstr "استيراد"
 
-#: public/js/frappe/list/list_view.js:1727
+#: public/js/frappe/list/list_view.js:1724
 msgctxt "Button in list view menu"
 msgid "Import"
 msgstr "استيراد"
@@ -12376,11 +12288,6 @@ msgstr "في"
 msgid "In Days"
 msgstr "في الايام"
 
-#. Description of the Onboarding Step 'Setup Limited Access for a User'
-#: custom/onboarding_step/role_permissions/role_permissions.json
-msgid "In ERPNext, you can add your Employees as Users, and give them restricted access. Tools like Role Permission and User Permission allow you to define rules which give restricted access to the user to masters and transactions."
-msgstr ""
-
 #. Label of the in_filter (Check) field in DocType 'DocField'
 #. Label of the in_filter (Check) field in DocType 'Customize Form Field'
 #: core/doctype/docfield/docfield.json
@@ -12398,7 +12305,7 @@ msgstr "في تصفية"
 msgid "In Global Search"
 msgstr "في البحث العالمية"
 
-#: core/doctype/doctype/doctype.js:96
+#: core/doctype/doctype/doctype.js:92
 msgid "In Grid View"
 msgstr "في شبكة عرض"
 
@@ -12410,7 +12317,7 @@ msgstr "في قائمة التصفية"
 #. Label of the in_list_view (Check) field in DocType 'DocField'
 #. Label of the in_list_view (Check) field in DocType 'Custom Field'
 #. Label of the in_list_view (Check) field in DocType 'Customize Form Field'
-#: core/doctype/docfield/docfield.json core/doctype/doctype/doctype.js:97
+#: core/doctype/docfield/docfield.json core/doctype/doctype/doctype.js:93
 #: custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
 msgid "In List View"
@@ -12445,11 +12352,6 @@ msgstr "ردا على"
 #: custom/doctype/customize_form_field/customize_form_field.json
 msgid "In Standard Filter"
 msgstr "في التصفية الرئيسية"
-
-#. Description of the Onboarding Step 'Generate Custom Reports'
-#: custom/onboarding_step/report_builder/report_builder.json
-msgid "In each module, you will find a host of single-click reports, ranging from financial statements to sales and purchase analytics and stock tracking reports. If a required new report is not available out-of-the-box, you can create custom reports in ERPNext by pulling values from the same multiple ERPNext tables.\n"
-msgstr ""
 
 #. Description of the 'Font Size' (Float) field in DocType 'Print Settings'
 #: printing/doctype/print_settings/print_settings.json
@@ -12505,11 +12407,11 @@ msgstr "تضمين سمة من التطبيقات"
 msgid "Include Web View Link in Email"
 msgstr "إرسال ارتباط عرض الويب للمستند بالبريد الإلكتروني"
 
-#: public/js/frappe/views/reports/query_report.js:1506
+#: public/js/frappe/views/reports/query_report.js:1507
 msgid "Include filters"
 msgstr ""
 
-#: public/js/frappe/views/reports/query_report.js:1498
+#: public/js/frappe/views/reports/query_report.js:1499
 msgid "Include indentation"
 msgstr "تشمل المسافة البادئة"
 
@@ -12576,13 +12478,13 @@ msgstr "مستخدم غير صحيح أو كلمة مرور"
 msgid "Incorrect Verification code"
 msgstr "رمز التحقق غير صحيح"
 
-#: model/document.py:1394
-msgid "Incorrect value in row {0}: {1} must be {2} {3}"
-msgstr "قيمة غير صحيحة في الصف {0} : {1} يجب أن يكون {2} {3}"
+#: model/document.py:1387
+msgid "Incorrect value in row {0}:"
+msgstr ""
 
-#: model/document.py:1398
-msgid "Incorrect value: {0} must be {1} {2}"
-msgstr "قيمة غير صحيحة: {0} يجب أن يكون {1} {2}"
+#: model/document.py:1389
+msgid "Incorrect value:"
+msgstr ""
 
 #. Label of the search_index (Check) field in DocType 'DocField'
 #. Label of the index (Int) field in DocType 'Recorder Query'
@@ -12626,9 +12528,8 @@ msgstr "مؤشر"
 msgid "Indicator Color"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:680
-#: public/js/frappe/views/workspace/workspace.js:1008
-#: public/js/frappe/views/workspace/workspace.js:1252
+#: public/js/frappe/views/workspace/workspace.js:370
+#: public/js/frappe/views/workspace/workspace.js:477
 msgid "Indicator color"
 msgstr ""
 
@@ -12655,6 +12556,11 @@ msgstr "عدد مزامنة الأولي"
 msgid "InnoDB"
 msgstr ""
 
+#. Description of the 'New Role' (Data) field in DocType 'Role Replication'
+#: core/doctype/role_replication/role_replication.json
+msgid "Input existing role name if you would like to extend it with access of another role."
+msgstr ""
+
 #: core/doctype/data_import/data_import_list.js:35
 msgid "Insert"
 msgstr "إدراج"
@@ -12665,7 +12571,7 @@ msgstr ""
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: custom/doctype/custom_field/custom_field.json
-#: public/js/frappe/views/reports/query_report.js:1729
+#: public/js/frappe/views/reports/query_report.js:1730
 msgid "Insert After"
 msgstr "إدراج بعد"
 
@@ -12837,11 +12743,6 @@ msgstr "اعرض شركتك لزائرن الموقع الألكتروني"
 msgid "Introduction"
 msgstr "مقدمة"
 
-#. Title of an Onboarding Step
-#: website/onboarding_step/introduction_to_website/introduction_to_website.json
-msgid "Introduction to Website"
-msgstr ""
-
 #. Description of the 'Introduction' (Text Editor) field in DocType 'Contact Us
 #. Settings'
 #: website/doctype/contact_us_settings/contact_us_settings.json
@@ -12859,7 +12760,7 @@ msgstr ""
 msgid "Invalid"
 msgstr "غير صالحة"
 
-#: public/js/form_builder/utils.js:221 public/js/frappe/form/grid_row.js:770
+#: public/js/form_builder/utils.js:221 public/js/frappe/form/grid_row.js:769
 #: public/js/frappe/form/layout.js:795
 msgid "Invalid \"depends_on\" expression"
 msgstr "تعبير &quot;under_on&quot; غير صالح"
@@ -12888,7 +12789,7 @@ msgstr ""
 msgid "Invalid Credentials"
 msgstr "بيانات الاعتماد غير صالحة"
 
-#: utils/data.py:125 utils/data.py:286
+#: utils/data.py:126 utils/data.py:290
 msgid "Invalid Date"
 msgstr "تاريخ غير صالح"
 
@@ -12900,7 +12801,7 @@ msgstr ""
 msgid "Invalid DocType: {0}"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1241
+#: core/doctype/doctype/doctype.py:1257
 msgid "Invalid Fieldname"
 msgstr ""
 
@@ -12944,7 +12845,7 @@ msgstr ""
 msgid "Invalid Operation"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1610 core/doctype/doctype/doctype.py:1619
+#: core/doctype/doctype/doctype.py:1626 core/doctype/doctype/doctype.py:1635
 msgid "Invalid Option"
 msgstr "خيار غير صالح"
 
@@ -12964,7 +12865,7 @@ msgstr ""
 msgid "Invalid Parameters."
 msgstr ""
 
-#: core/doctype/user/user.py:1195 www/update-password.html:121
+#: core/doctype/user/user.py:1197 www/update-password.html:121
 #: www/update-password.html:142 www/update-password.html:144
 #: www/update-password.html:245
 msgid "Invalid Password"
@@ -12982,7 +12883,7 @@ msgstr "طلب غير صالح"
 msgid "Invalid Search Field {0}"
 msgstr "حقل البحث غير صالح {0}"
 
-#: core/doctype/doctype/doctype.py:1183
+#: core/doctype/doctype/doctype.py:1199
 msgid "Invalid Table Fieldname"
 msgstr ""
 
@@ -12992,7 +12893,7 @@ msgstr ""
 
 #: core/doctype/file/file.py:218
 #: public/js/frappe/file_uploader/FileUploader.vue:511
-#: public/js/frappe/widgets/widget_dialog.js:604 utils/csvutils.py:223
+#: public/js/frappe/widgets/widget_dialog.js:589 utils/csvutils.py:223
 #: utils/csvutils.py:244
 msgid "Invalid URL"
 msgstr "URL غير صالح"
@@ -13025,7 +12926,7 @@ msgstr "تم تعيين تعبير غير صالح في عامل التصفية 
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "تم تعيين تعبير غير صالح في عامل التصفية {0} ({1})"
 
-#: utils/data.py:2125
+#: utils/data.py:2140
 msgid "Invalid field name {0}"
 msgstr "اسم الحقل غير صالح {0}"
 
@@ -13092,7 +12993,7 @@ msgstr ""
 msgid "Invalid wkhtmltopdf version"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1533
+#: core/doctype/doctype/doctype.py:1549
 msgid "Invalid {0} condition"
 msgstr "حالة {0} غير صالحة"
 
@@ -13239,13 +13140,13 @@ msgstr "عام"
 msgid "Is Published Field"
 msgstr "ونشرت الميدان"
 
-#: core/doctype/doctype/doctype.py:1484
+#: core/doctype/doctype/doctype.py:1500
 msgid "Is Published Field must be a valid fieldname"
 msgstr "\"تم نشر\" الحقل يجب أن يكون اسم حقل صالح"
 
 #. Label of the is_query_report (Check) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
-#: public/js/frappe/widgets/widget_dialog.js:336
+#: public/js/frappe/widgets/widget_dialog.js:328
 msgid "Is Query Report"
 msgstr ""
 
@@ -13366,9 +13267,11 @@ msgstr ""
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Label of the json (Code) field in DocType 'Report'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
+#. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
 #. Option for the 'Request Structure' (Select) field in DocType 'Webhook'
 #: core/doctype/docfield/docfield.json core/doctype/report/report.json
 #: custom/doctype/custom_field/custom_field.json
+#: custom/doctype/customize_form_field/customize_form_field.json
 #: integrations/doctype/webhook/webhook.json
 msgid "JSON"
 msgstr ""
@@ -13474,7 +13377,7 @@ msgstr "لوحة المهام"
 #. Label of the kanban_board (Link) field in DocType 'Workspace Shortcut'
 #: desk/doctype/kanban_board/kanban_board.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: public/js/frappe/widgets/widget_dialog.js:509
+#: public/js/frappe/widgets/widget_dialog.js:498
 msgid "Kanban Board"
 msgstr "لوح كانبان"
 
@@ -13485,11 +13388,11 @@ msgstr "عمود لوح كانبان"
 
 #. Label of the kanban_board_name (Data) field in DocType 'Kanban Board'
 #: desk/doctype/kanban_board/kanban_board.json
-#: public/js/frappe/views/kanban/kanban_view.js:388
+#: public/js/frappe/views/kanban/kanban_view.js:390
 msgid "Kanban Board Name"
 msgstr "اسم لوح كانبان"
 
-#: public/js/frappe/views/kanban/kanban_view.js:265
+#: public/js/frappe/views/kanban/kanban_view.js:267
 msgctxt "Button in kanban view menu"
 msgid "Kanban Settings"
 msgstr ""
@@ -13740,12 +13643,12 @@ msgstr ""
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: printing/page/print_format_builder/print_format_builder.js:474
 #: public/js/form_builder/components/Field.vue:208
-#: public/js/frappe/widgets/widget_dialog.js:187
-#: public/js/frappe/widgets/widget_dialog.js:255
-#: public/js/frappe/widgets/widget_dialog.js:304
-#: public/js/frappe/widgets/widget_dialog.js:421
-#: public/js/frappe/widgets/widget_dialog.js:645
-#: public/js/frappe/widgets/widget_dialog.js:678
+#: public/js/frappe/widgets/widget_dialog.js:183
+#: public/js/frappe/widgets/widget_dialog.js:251
+#: public/js/frappe/widgets/widget_dialog.js:300
+#: public/js/frappe/widgets/widget_dialog.js:453
+#: public/js/frappe/widgets/widget_dialog.js:630
+#: public/js/frappe/widgets/widget_dialog.js:663
 #: public/js/print_format_builder/Field.vue:18
 #: templates/form_grid/fields.html:37
 #: website/doctype/top_bar_item/top_bar_item.json
@@ -13773,7 +13676,7 @@ msgstr "التسمية إلزامية"
 msgid "Landing Page"
 msgstr "الصفحة المقصودة"
 
-#: public/js/frappe/form/print_utils.js:28
+#: public/js/frappe/form/print_utils.js:30
 msgid "Landscape"
 msgstr "المناظر الطبيعيه"
 
@@ -13940,33 +13843,8 @@ msgstr ""
 msgid "Leaderboard"
 msgstr "المتصدرين"
 
-#. Label of an action in the Onboarding Step 'Customize Print Formats'
-#: custom/onboarding_step/print_format/print_format.json
-msgid "Learn about Standard and Custom Print Formats"
-msgstr ""
-
-#. Title of an Onboarding Step
-#: website/onboarding_step/web_page_tour/web_page_tour.json
-msgid "Learn about Web Pages"
-msgstr ""
-
-#. Label of an action in the Onboarding Step 'Create Custom Fields'
-#: custom/onboarding_step/custom_field/custom_field.json
-msgid "Learn how to add Custom Fields"
-msgstr ""
-
 #: website/web_template/section_with_features/section_with_features.html:26
 msgid "Learn more"
-msgstr ""
-
-#. Label of an action in the Onboarding Step 'Generate Custom Reports'
-#: custom/onboarding_step/report_builder/report_builder.json
-msgid "Learn more about Report Builders"
-msgstr ""
-
-#. Label of an action in the Onboarding Step 'Custom Document Types'
-#: custom/onboarding_step/custom_doctype/custom_doctype.json
-msgid "Learn more about creating new DocTypes"
 msgstr ""
 
 #. Description of the 'Repeat Till' (Date) field in DocType 'Event'
@@ -14048,16 +13926,11 @@ msgstr ""
 msgid "Let's Get Started"
 msgstr "هيا بنا نبدأ"
 
-#. Title of the Module Onboarding 'Website'
-#: website/module_onboarding/website/website.json
-msgid "Let's Set Up Your Website."
-msgstr ""
-
 #: utils/password_strength.py:111
 msgid "Let's avoid repeated words and characters"
 msgstr "دعونا تجنب الكلمات المكررة وشخصيات"
 
-#: desk/page/setup_wizard/setup_wizard.js:459
+#: desk/page/setup_wizard/setup_wizard.js:451
 msgid "Let's set up your account"
 msgstr ""
 
@@ -14077,7 +13950,7 @@ msgstr "رسالة"
 #. Name of a DocType
 #: core/doctype/report/report.json
 #: printing/doctype/letter_head/letter_head.json
-#: printing/page/print/print.js:127 public/js/frappe/form/print_utils.js:18
+#: printing/page/print/print.js:127 public/js/frappe/form/print_utils.js:20
 #: public/js/frappe/form/templates/print_layout.html:16
 #: public/js/frappe/list/bulk_operations.js:52
 #: public/js/print_format_builder/LetterHeadEditor.vue:144
@@ -14127,7 +14000,7 @@ msgstr "ترئيس الرسالة كصيغة HTML"
 msgid "Level"
 msgstr "المستوى"
 
-#: core/page/permission_manager/permission_manager.js:461
+#: core/page/permission_manager/permission_manager.js:460
 msgid "Level 0 is for document level permissions, higher levels for field level permissions."
 msgstr "المستوى 0 مخصص لأذونات مستوى المستند ، ومستويات أعلى للأذونات على مستوى الحقل."
 
@@ -14325,22 +14198,22 @@ msgstr "لينك تيتل"
 #. Label of the link_to (Dynamic Link) field in DocType 'Workspace Shortcut'
 #: desk/doctype/workspace_link/workspace_link.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: public/js/frappe/widgets/widget_dialog.js:285
-#: public/js/frappe/widgets/widget_dialog.js:430
+#: public/js/frappe/widgets/widget_dialog.js:281
+#: public/js/frappe/widgets/widget_dialog.js:414
 msgid "Link To"
 msgstr "رابط ل"
 
-#: public/js/frappe/widgets/widget_dialog.js:358
+#: public/js/frappe/widgets/widget_dialog.js:350
 msgid "Link To in Row"
 msgstr ""
 
 #. Label of the link_type (Select) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
-#: public/js/frappe/widgets/widget_dialog.js:277
+#: public/js/frappe/widgets/widget_dialog.js:273
 msgid "Link Type"
 msgstr ""
 
-#: public/js/frappe/widgets/widget_dialog.js:354
+#: public/js/frappe/widgets/widget_dialog.js:346
 msgid "Link Type in Row"
 msgstr ""
 
@@ -14428,7 +14301,7 @@ msgstr ""
 msgid "List Settings"
 msgstr "إعدادات القائمة"
 
-#: public/js/frappe/list/list_view.js:1807
+#: public/js/frappe/list/list_view.js:1804
 msgctxt "Button in list view menu"
 msgid "List Settings"
 msgstr "إعدادات القائمة"
@@ -14491,8 +14364,8 @@ msgstr ""
 #: core/page/permission_manager/permission_manager.js:165
 #: public/js/frappe/form/controls/multicheck.js:13
 #: public/js/frappe/form/linked_with.js:13
-#: public/js/frappe/list/base_list.js:495
-#: public/js/frappe/list/list_view.js:332 public/js/frappe/ui/listing.html:16
+#: public/js/frappe/list/base_list.js:509
+#: public/js/frappe/list/list_view.js:330 public/js/frappe/ui/listing.html:16
 #: public/js/frappe/views/reports/query_report.js:1017
 msgid "Loading"
 msgstr "تحميل"
@@ -14515,7 +14388,7 @@ msgstr ""
 
 #: public/js/frappe/file_uploader/TreeNode.vue:45
 #: public/js/frappe/form/sidebar/share.js:51
-#: public/js/frappe/list/list_sidebar.js:218
+#: public/js/frappe/list/list_sidebar.js:241
 #: public/js/frappe/list/list_sidebar_group_by.js:125
 #: public/js/frappe/views/kanban/kanban_board.html:11
 #: public/js/frappe/widgets/chart_widget.js:50
@@ -14600,7 +14473,7 @@ msgstr "بعد الدخول"
 msgid "Login Before"
 msgstr "تسجيل الدخول قبل"
 
-#: public/js/frappe/desk.js:241
+#: public/js/frappe/desk.js:256
 msgid "Login Failed please try again"
 msgstr ""
 
@@ -14694,7 +14567,7 @@ msgid "Login with username and password is not allowed."
 msgstr ""
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
-#: core/doctype/activity_log/activity_log.json
+#: core/doctype/activity_log/activity_log.json www/apps.html:59
 msgid "Logout"
 msgstr "خروج"
 
@@ -14769,6 +14642,10 @@ msgstr ""
 msgid "MIT License"
 msgstr ""
 
+#: desk/page/setup_wizard/install_fixtures.py:49
+msgid "Madam"
+msgstr ""
+
 #. Label of the main_section (Text Editor) field in DocType 'Web Page'
 #: website/doctype/web_page/web_page.json
 msgid "Main Section"
@@ -14829,6 +14706,10 @@ msgstr "اصنع {0}"
 #: website/doctype/web_page/web_page.js:77
 msgid "Makes the page public"
 msgstr "يجعل الصفحة عامة"
+
+#: desk/page/setup_wizard/install_fixtures.py:29
+msgid "Male"
+msgstr ""
 
 #: www/me.html:50
 msgid "Manage third party apps"
@@ -14999,6 +14880,10 @@ msgstr "محددة كدعايات"
 msgid "Marketing Campaign"
 msgstr ""
 
+#: desk/page/setup_wizard/install_fixtures.py:51
+msgid "Master"
+msgstr "سيد"
+
 #. Description of the 'Limit' (Int) field in DocType 'Bulk Update'
 #: desk/doctype/bulk_update/bulk_update.json
 msgid "Max 500 records at a time"
@@ -15042,7 +14927,7 @@ msgstr "القيمة القصوى"
 msgid "Max auto email report per user"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1311
+#: core/doctype/doctype/doctype.py:1327
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "عرض ماكس لنوع العملة هو 100px في الصف {0}"
 
@@ -15091,7 +14976,7 @@ msgstr ""
 #. Option for the 'Priority' (Select) field in DocType 'ToDo'
 #. Label of the medium (Data) field in DocType 'Web Page View'
 #: desk/doctype/todo/todo.json public/js/frappe/form/sidebar/assign_to.js:220
-#: public/js/frappe/utils/utils.js:1732
+#: public/js/frappe/utils/utils.js:1733
 #: website/doctype/web_page_view/web_page_view.json
 #: website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
@@ -15131,7 +15016,7 @@ msgstr "أشير"
 msgid "Mentions"
 msgstr "يذكر"
 
-#: public/js/frappe/ui/page.html:40 public/js/frappe/ui/page.js:155
+#: public/js/frappe/ui/page.html:40 public/js/frappe/ui/page.js:161
 msgid "Menu"
 msgstr "الخيارات"
 
@@ -15353,11 +15238,15 @@ msgstr ""
 msgid "Misconfigured"
 msgstr ""
 
+#: desk/page/setup_wizard/install_fixtures.py:50
+msgid "Miss"
+msgstr ""
+
 #: desk/form/meta.py:213
 msgid "Missing DocType"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1495
+#: core/doctype/doctype/doctype.py:1511
 msgid "Missing Field"
 msgstr ""
 
@@ -15377,8 +15266,8 @@ msgstr ""
 msgid "Missing Value"
 msgstr ""
 
-#: public/js/frappe/ui/field_group.js:118
-#: public/js/frappe/widgets/widget_dialog.js:369
+#: public/js/frappe/ui/field_group.js:120
+#: public/js/frappe/widgets/widget_dialog.js:361
 #: public/js/workflow_builder/store.js:97
 #: workflow/doctype/workflow/workflow.js:71
 msgid "Missing Values Required"
@@ -15399,11 +15288,6 @@ msgstr "رقم الجوال"
 #. Label of the modal_trigger (Check) field in DocType 'Form Tour Step'
 #: desk/doctype/form_tour_step/form_tour_step.json
 msgid "Modal Trigger"
-msgstr ""
-
-#. Label of a Card Break in the Build Workspace
-#: core/workspace/build/build.json
-msgid "Models"
 msgstr ""
 
 #: core/report/transaction_log_report/transaction_log_report.py:106
@@ -15464,6 +15348,7 @@ msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Build Workspace
+#. Label of a shortcut in the Build Workspace
 #: core/doctype/module_def/module_def.json core/workspace/build/build.json
 msgid "Module Def"
 msgstr "تعريف وحدة برمجية"
@@ -15686,6 +15571,18 @@ msgstr ""
 msgid "Mozilla doesn't support :has() so you can pass parent selector here as workaround"
 msgstr ""
 
+#: desk/page/setup_wizard/install_fixtures.py:44
+msgid "Mr"
+msgstr ""
+
+#: desk/page/setup_wizard/install_fixtures.py:48
+msgid "Mrs"
+msgstr ""
+
+#: desk/page/setup_wizard/install_fixtures.py:45
+msgid "Ms"
+msgstr ""
+
 #: utils/nestedset.py:331
 msgid "Multiple root nodes not allowed."
 msgstr "العقد الجذرية متعددة غير مسموح به."
@@ -15726,6 +15623,10 @@ msgstr "يجب تحديد استعلام لتشغيل"
 #: core/doctype/user/user.json
 msgid "Mute Sounds"
 msgstr "كتم الصوتيات"
+
+#: desk/page/setup_wizard/install_fixtures.py:46
+msgid "Mx"
+msgstr ""
 
 #: templates/includes/web_sidebar.html:41
 #: website/doctype/web_form/web_form.py:400
@@ -15888,17 +15789,17 @@ msgstr "قيم قالب نافبار"
 msgid "Navigate Home"
 msgstr "انتقل المنزل"
 
-#: public/js/frappe/list/list_view.js:1198
+#: public/js/frappe/list/list_view.js:1195
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list down"
 msgstr "انتقل القائمة لأسفل"
 
-#: public/js/frappe/list/list_view.js:1205
+#: public/js/frappe/list/list_view.js:1202
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list up"
 msgstr "انتقل القائمة لأعلى"
 
-#: public/js/frappe/ui/page.js:168
+#: public/js/frappe/ui/page.js:174
 msgid "Navigate to main content"
 msgstr ""
 
@@ -15910,10 +15811,6 @@ msgstr ""
 
 #: desk/doctype/workspace/workspace.py:305
 msgid "Need Workspace Manager role to edit private workspace of other users"
-msgstr ""
-
-#: desk/doctype/workspace/workspace.py:349
-msgid "Need Workspace Manager role to hide/unhide public workspaces"
 msgstr ""
 
 #: model/document.py:641
@@ -15939,7 +15836,7 @@ msgstr ""
 #: email/doctype/notification/notification.json
 #: public/js/frappe/form/success_action.js:77
 #: public/js/frappe/views/treeview.js:450
-#: public/js/frappe/views/workspace/workspace.js:95
+#: public/js/frappe/views/workspace/workspace.js:63
 #: social/doctype/energy_point_rule/energy_point_rule.json
 #: website/doctype/web_form/templates/web_list.html:15 www/list.html:19
 msgid "New"
@@ -16000,7 +15897,7 @@ msgstr "حدث جديد"
 msgid "New Folder"
 msgstr "ملف جديد"
 
-#: public/js/frappe/views/kanban/kanban_view.js:344
+#: public/js/frappe/views/kanban/kanban_view.js:346
 msgid "New Kanban Board"
 msgstr "مجلس كانبان جديدة"
 
@@ -16055,6 +15952,11 @@ msgstr ""
 msgid "New Report name"
 msgstr "اسم التقرير الجديد"
 
+#. Label of the new_role (Data) field in DocType 'Role Replication'
+#: core/doctype/role_replication/role_replication.json
+msgid "New Role"
+msgstr ""
+
 #: public/js/frappe/widgets/widget_dialog.js:60
 msgid "New Shortcut"
 msgstr ""
@@ -16073,7 +15975,7 @@ msgstr ""
 msgid "New Workflow Name"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1213
+#: public/js/frappe/views/workspace/workspace.js:439
 msgid "New Workspace"
 msgstr ""
 
@@ -16131,7 +16033,7 @@ msgstr "جديد {0}: {1}"
 msgid "New {} releases for the following apps are available"
 msgstr "تتوفر {} إصدارات جديدة للتطبيقات التالية"
 
-#: core/doctype/user/user.py:772
+#: core/doctype/user/user.py:774
 msgid "Newly created user {0} has no roles enabled."
 msgstr ""
 
@@ -16181,7 +16083,7 @@ msgstr "النشرات الإخبارية"
 #: public/js/frappe/web_form/web_form.js:91
 #: public/js/onboarding_tours/onboarding_tours.js:15
 #: public/js/onboarding_tours/onboarding_tours.js:240
-#: templates/includes/slideshow.html:38 website/utils.py:247
+#: templates/includes/slideshow.html:38 website/utils.py:251
 #: website/web_template/slideshow/slideshow.html:44
 msgid "Next"
 msgstr "التالي"
@@ -16264,7 +16166,7 @@ msgstr ""
 #: public/js/form_builder/utils.js:341
 #: public/js/frappe/form/controls/link.js:475
 #: public/js/frappe/list/list_sidebar_group_by.js:223
-#: public/js/frappe/views/reports/query_report.js:1526
+#: public/js/frappe/views/reports/query_report.js:1527
 #: website/doctype/help_article/templates/help_article.html:26
 msgid "No"
 msgstr "لا"
@@ -16374,7 +16276,7 @@ msgstr "لا يوجد اسم محدد لـ {0}"
 msgid "No New notifications"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1714
+#: core/doctype/doctype/doctype.py:1728
 msgid "No Permissions Specified"
 msgstr "لا الأذونات المحددة"
 
@@ -16414,11 +16316,11 @@ msgstr "لا يوجد نتائج"
 msgid "No Results found"
 msgstr ""
 
-#: core/doctype/user/user.py:773
+#: core/doctype/user/user.py:775
 msgid "No Roles Specified"
 msgstr ""
 
-#: public/js/frappe/views/kanban/kanban_view.js:344
+#: public/js/frappe/views/kanban/kanban_view.js:346
 msgid "No Select Field Found"
 msgstr ""
 
@@ -16458,12 +16360,12 @@ msgstr ""
 msgid "No changes in document"
 msgstr "لا توجد تغييرات في المستند"
 
-#: model/rename_doc.py:364
-msgid "No changes made because old and new name are the same."
+#: public/js/frappe/views/workspace/workspace.js:657
+msgid "No changes made"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1518
-msgid "No changes made on the page"
+#: model/rename_doc.py:364
+msgid "No changes made because old and new name are the same."
 msgstr ""
 
 #: custom/doctype/doctype_layout/doctype_layout.js:59
@@ -16510,7 +16412,7 @@ msgstr "لا يوجد حساب بريد إلكتروني مرتبط بالمست
 msgid "No failed logs"
 msgstr ""
 
-#: public/js/frappe/views/kanban/kanban_view.js:371
+#: public/js/frappe/views/kanban/kanban_view.js:373
 msgid "No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type \"Select\"."
 msgstr ""
 
@@ -16626,7 +16528,7 @@ msgstr ""
 msgid "No {0} found"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:466
+#: public/js/frappe/list/list_view.js:464
 msgid "No {0} found with matching filters. Clear filters to see all {0}."
 msgstr ""
 
@@ -16648,6 +16550,10 @@ msgstr ""
 msgid "Non Negative"
 msgstr "غير سلبي"
 
+#: desk/page/setup_wizard/install_fixtures.py:34
+msgid "Non-Conforming"
+msgstr ""
+
 #. Option for the 'Backup Frequency' (Select) field in DocType 'S3 Backup
 #. Settings'
 #: integrations/doctype/s3_backup_settings/s3_backup_settings.json
@@ -16668,8 +16574,8 @@ msgstr ""
 msgid "Normalized Query"
 msgstr ""
 
-#: core/doctype/user/user.py:978 templates/includes/login/login.js:257
-#: utils/oauth.py:265
+#: core/doctype/user/user.py:980 templates/includes/login/login.js:257
+#: utils/oauth.py:266
 msgid "Not Allowed"
 msgstr "غير مسموح"
 
@@ -16735,7 +16641,7 @@ msgstr "لم تنشر"
 
 #: public/js/frappe/form/toolbar.js:261 public/js/frappe/form/toolbar.js:749
 #: public/js/frappe/model/indicator.js:28
-#: public/js/frappe/views/kanban/kanban_view.js:170
+#: public/js/frappe/views/kanban/kanban_view.js:172
 #: public/js/frappe/views/reports/report_view.js:173
 #: public/js/print_format_builder/print_format_builder.bundle.js:39
 #: website/doctype/web_form/templates/web_form.html:75
@@ -16767,7 +16673,7 @@ msgstr "غير محدد"
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "ليس صالحا القيمة المفصولة بفواصل ( CSV ملف)"
 
-#: core/doctype/user/user.py:240
+#: core/doctype/user/user.py:242
 msgid "Not a valid User Image."
 msgstr "ليست صورة مستخدم صالحة."
 
@@ -16857,7 +16763,7 @@ msgstr "ملحوظة:"
 msgid "Note: By default emails for failed backups are sent."
 msgstr "ملاحظة: يتم إرسال رسائل البريد الإلكتروني الافتراضية لعمليات النسخ الاحتياطي الفاشلة."
 
-#: public/js/frappe/utils/utils.js:776
+#: public/js/frappe/utils/utils.js:779
 msgid "Note: Changing the Page Name will break previous URL to this page."
 msgstr "ملاحظة: يؤدي تغيير اسم الصفحة إلى كسر عنوان ورل السابق لهذه الصفحة."
 
@@ -17027,7 +16933,7 @@ msgstr "رقم"
 
 #. Name of a DocType
 #: desk/doctype/number_card/number_card.json
-#: public/js/frappe/widgets/widget_dialog.js:630
+#: public/js/frappe/widgets/widget_dialog.js:615
 msgid "Number Card"
 msgstr "بطاقة رقم"
 
@@ -17045,7 +16951,7 @@ msgstr ""
 #. Label of the number_cards_tab (Tab Break) field in DocType 'Workspace'
 #. Label of the number_cards (Table) field in DocType 'Workspace'
 #: desk/doctype/workspace/workspace.json
-#: public/js/frappe/widgets/widget_dialog.js:660
+#: public/js/frappe/widgets/widget_dialog.js:645
 msgid "Number Cards"
 msgstr "عدد البطاقات"
 
@@ -17307,11 +17213,11 @@ msgstr ""
 
 #. Label of the onboard (Check) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
-#: public/js/frappe/widgets/widget_dialog.js:330
+#: public/js/frappe/widgets/widget_dialog.js:322
 msgid "Onboard"
 msgstr ""
 
-#: public/js/frappe/widgets/widget_dialog.js:236
+#: public/js/frappe/widgets/widget_dialog.js:232
 msgid "Onboarding Name"
 msgstr ""
 
@@ -17360,10 +17266,6 @@ msgstr "كلمة المرور لمرة واحدة (OTP) رمز التسجيل م
 msgid "One of"
 msgstr "واحد من"
 
-#: public/js/frappe/views/workspace/workspace.js:1353
-msgid "One of the child page with name {0} already exist in {1} Section. Please update the name of the child page first before moving"
-msgstr ""
-
 #: client.py:213
 msgid "Only 200 inserts allowed in one request"
 msgstr "فقط 200 إدراج سمحت في طلب واحد"
@@ -17389,7 +17291,7 @@ msgstr "يسمح فقط للمسؤول باستخدام Recorder"
 msgid "Only Allow Edit For"
 msgstr "السماح بالتحرير فقط لـ"
 
-#: core/doctype/doctype/doctype.py:1589
+#: core/doctype/doctype/doctype.py:1605
 msgid "Only Options allowed for Data field are:"
 msgstr "الخيارات المسموح بها لحقل البيانات فقط هي:"
 
@@ -17398,12 +17300,8 @@ msgstr "الخيارات المسموح بها لحقل البيانات فقط 
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "فقط إرسال السجلات التي تم تحديثها في آخر X ساعات"
 
-#: desk/doctype/workspace/workspace.js:36
+#: desk/doctype/workspace/workspace.js:32
 msgid "Only Workspace Manager can edit public workspaces"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:577
-msgid "Only Workspace Manager can sort or edit this page"
 msgstr ""
 
 #: modules/utils.py:64
@@ -17422,7 +17320,7 @@ msgstr ""
 
 #. Label of the only_for (Link) field in DocType 'Workspace Link'
 #: desk/doctype/workspace_link/workspace_link.json
-#: public/js/frappe/widgets/widget_dialog.js:323
+#: public/js/frappe/widgets/widget_dialog.js:315
 msgid "Only for"
 msgstr ""
 
@@ -17536,7 +17434,7 @@ msgstr "فتح وحدة نمطية أو أداة"
 msgid "Open in a new tab"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1251
+#: public/js/frappe/list/list_view.js:1248
 msgctxt "Description of a list view shortcut"
 msgid "Open list item"
 msgstr "فتح عنصر القائمة"
@@ -17582,7 +17480,7 @@ msgstr "افتتح"
 msgid "Operation"
 msgstr "عملية"
 
-#: utils/data.py:2061
+#: utils/data.py:2076
 msgid "Operator must be one of {0}"
 msgstr "يجب أن يكون المشغل واحدا من {0}"
 
@@ -17608,7 +17506,7 @@ msgstr "الخيار 2"
 msgid "Option 3"
 msgstr "الخيار 3"
 
-#: core/doctype/doctype/doctype.py:1607
+#: core/doctype/doctype/doctype.py:1623
 msgid "Option {0} for field {1} is not a child table"
 msgstr "الخيار {0} للحقل {1} ليس جدولًا فرعيًا"
 
@@ -17640,7 +17538,7 @@ msgstr "اختياري: سيتم إرسال التنبية إذا كان هذا 
 msgid "Options"
 msgstr "خيارات"
 
-#: core/doctype/doctype/doctype.py:1335
+#: core/doctype/doctype/doctype.py:1351
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "'الارتباط الحيوي \"نوع من الخيارات الميدانية يجب أن يشير إلى رابط حقل آخر مع خيارات باسم' DOCTYPE '"
 
@@ -17649,7 +17547,7 @@ msgstr "'الارتباط الحيوي \"نوع من الخيارات الميد
 msgid "Options Help"
 msgstr "خيارات مساعدة"
 
-#: core/doctype/doctype/doctype.py:1629
+#: core/doctype/doctype/doctype.py:1645
 msgid "Options for Rating field can range from 3 to 10"
 msgstr ""
 
@@ -17657,7 +17555,7 @@ msgstr ""
 msgid "Options for select. Each option on a new line."
 msgstr "خيارات للاختيار. كل خيار على سطر جديد."
 
-#: core/doctype/doctype/doctype.py:1352
+#: core/doctype/doctype/doctype.py:1368
 msgid "Options for {0} must be set before setting the default value."
 msgstr "يجب تعيين خيارات {0} قبل تعيين القيمة الافتراضية."
 
@@ -17693,7 +17591,7 @@ msgstr "تاريخ المنظمة"
 msgid "Org History Heading"
 msgstr "عنوان تاريخ المنظمة"
 
-#: public/js/frappe/form/print_utils.js:26
+#: public/js/frappe/form/print_utils.js:28
 msgid "Orientation"
 msgstr "توجيه"
 
@@ -17709,6 +17607,7 @@ msgstr ""
 #: contacts/doctype/address/address.json
 #: core/doctype/communication/communication.json
 #: core/doctype/doctype/doctype.json desk/doctype/event/event.json
+#: desk/page/setup_wizard/install_fixtures.py:31
 msgid "Other"
 msgstr "آخر"
 
@@ -17777,7 +17676,7 @@ msgstr ""
 
 #: printing/page/print/print.js:71
 #: public/js/frappe/form/templates/print_layout.html:44
-#: public/js/frappe/views/reports/query_report.js:1654
+#: public/js/frappe/views/reports/query_report.js:1655
 msgid "PDF"
 msgstr ""
 
@@ -17883,12 +17782,13 @@ msgstr ""
 #. Page and Report'
 #. Label of the page (Link) field in DocType 'Role Permission for Page and
 #. Report'
+#. Label of a Link in the Build Workspace
 #. Option for the 'View' (Select) field in DocType 'Form Tour'
 #. Option for the 'Link Type' (Select) field in DocType 'Workspace Link'
 #. Option for the 'Type' (Select) field in DocType 'Workspace Shortcut'
 #: core/doctype/custom_role/custom_role.json core/doctype/page/page.json
 #: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
-#: desk/doctype/form_tour/form_tour.json
+#: core/workspace/build/build.json desk/doctype/form_tour/form_tour.json
 #: desk/doctype/workspace_link/workspace_link.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 msgid "Page"
@@ -17940,10 +17840,6 @@ msgstr ""
 msgid "Page Route"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1540
-msgid "Page Saved Successfully"
-msgstr ""
-
 #. Label of the view_link_in_email (Section Break) field in DocType 'Print
 #. Settings'
 #: printing/doctype/print_settings/print_settings.json
@@ -17985,10 +17881,6 @@ msgstr "لم يتم العثور على الصفحة"
 msgid "Page to show on the website\n"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1340
-msgid "Page with title {0} already exist."
-msgstr ""
-
 #: public/html/print_template.html:25
 #: public/js/frappe/views/reports/print_tree.html:89
 #: public/js/frappe/web_form/web_form.js:264
@@ -18002,9 +17894,8 @@ msgid "Parameter"
 msgstr "المعلمة"
 
 #: public/js/frappe/model/model.js:142
-#: public/js/frappe/views/workspace/workspace.js:647
-#: public/js/frappe/views/workspace/workspace.js:975
-#: public/js/frappe/views/workspace/workspace.js:1222
+#: public/js/frappe/views/workspace/workspace.js:337
+#: public/js/frappe/views/workspace/workspace.js:448
 msgid "Parent"
 msgstr "رقم الاب"
 
@@ -18049,7 +17940,7 @@ msgstr "يجب أن يكون حقل الأصل اسمًا صالحًا للحق�
 msgid "Parent Label"
 msgstr "الإسم الأصل"
 
-#: core/doctype/doctype/doctype.py:1166
+#: core/doctype/doctype/doctype.py:1182
 msgid "Parent Missing"
 msgstr ""
 
@@ -18122,17 +18013,17 @@ msgstr "غير فعال"
 #: core/doctype/user/user.js:158 core/doctype/user/user.js:205
 #: core/doctype/user/user.js:225 custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: desk/page/setup_wizard/setup_wizard.js:474
+#: desk/page/setup_wizard/setup_wizard.js:466
 #: email/doctype/email_account/email_account.json
 #: website/doctype/web_form_field/web_form_field.json www/login.html:21
 msgid "Password"
 msgstr "كلمة السر"
 
-#: core/doctype/user/user.py:1041
+#: core/doctype/user/user.py:1043
 msgid "Password Email Sent"
 msgstr ""
 
-#: core/doctype/user/user.py:416
+#: core/doctype/user/user.py:418
 msgid "Password Reset"
 msgstr "إعادة تعيين كلمة المرور"
 
@@ -18141,7 +18032,7 @@ msgstr "إعادة تعيين كلمة المرور"
 msgid "Password Reset Link Generation Limit"
 msgstr "حد إنشاء ارتباط إعادة تعيين كلمة المرور"
 
-#: public/js/frappe/form/grid_row.js:812
+#: public/js/frappe/form/grid_row.js:811
 msgid "Password cannot be filtered"
 msgstr ""
 
@@ -18158,7 +18049,7 @@ msgstr "كلمة السر لقاعدة DN"
 msgid "Password is required or select Awaiting Password"
 msgstr "كلمة المرور مطلوبة أو اختر كلمة المرور"
 
-#: public/js/frappe/desk.js:197
+#: public/js/frappe/desk.js:212
 msgid "Password missing in Email Account"
 msgstr ""
 
@@ -18166,7 +18057,7 @@ msgstr ""
 msgid "Password not found for {0} {1} {2}"
 msgstr ""
 
-#: core/doctype/user/user.py:1040
+#: core/doctype/user/user.py:1042
 msgid "Password reset instructions have been sent to {}'s email"
 msgstr ""
 
@@ -18178,7 +18069,7 @@ msgstr ""
 msgid "Password size exceeded the maximum allowed size"
 msgstr ""
 
-#: core/doctype/user/user.py:836
+#: core/doctype/user/user.py:838
 msgid "Password size exceeded the maximum allowed size."
 msgstr ""
 
@@ -18342,7 +18233,7 @@ msgid "Permission Inspector"
 msgstr ""
 
 #. Label of the permlevel (Int) field in DocType 'Custom Field'
-#: core/page/permission_manager/permission_manager.js:457
+#: core/page/permission_manager/permission_manager.js:456
 #: custom/doctype/custom_field/custom_field.json
 msgid "Permission Level"
 msgstr "مستوى الصلاحيات"
@@ -18393,7 +18284,7 @@ msgstr ""
 msgid "Permissions"
 msgstr "الصلاحيات"
 
-#: core/doctype/doctype/doctype.py:1805 core/doctype/doctype/doctype.py:1815
+#: core/doctype/doctype/doctype.py:1819 core/doctype/doctype/doctype.py:1829
 msgid "Permissions Error"
 msgstr ""
 
@@ -18478,7 +18369,7 @@ msgstr "رقم الهاتف"
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr ""
 
-#: public/js/frappe/form/print_utils.js:38
+#: public/js/frappe/form/print_utils.js:40
 #: public/js/frappe/views/reports/report_view.js:1502
 #: public/js/frappe/views/reports/report_view.js:1505
 msgid "Pick Columns"
@@ -18543,7 +18434,7 @@ msgstr "الرجاء إضافة موضوع إلى بريدك الإلكترون�
 msgid "Please add a valid comment."
 msgstr "الرجاء إضافة تعليق صالح."
 
-#: core/doctype/user/user.py:1023
+#: core/doctype/user/user.py:1025
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "الرجاء اطلب من المشرف التأكد من تسجيلك"
 
@@ -18575,7 +18466,7 @@ msgstr "يرجى التحقق من قيم المرشح المحددة لمخطط
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "يرجى التحقق من قيمة مجموعة &quot;الجلب من&quot; للحقل {0}"
 
-#: core/doctype/user/user.py:1021
+#: core/doctype/user/user.py:1023
 msgid "Please check your email for verification"
 msgstr "يرجى التحقق من بريدك الالكتروني للتحقق"
 
@@ -18586,6 +18477,10 @@ msgstr ""
 #: twofactor.py:242
 msgid "Please check your registered email address for instructions on how to proceed. Do not close this window as you will have to return to it."
 msgstr "يرجى التحقق من عنوان بريدك الإلكتروني المسجل للحصول على إرشادات حول كيفية المتابعة. لا تغلق هذه النافذة كما سيكون لديك للعودة إليها."
+
+#: desk/doctype/workspace/workspace.js:23
+msgid "Please click Edit on the Workspace for best results"
+msgstr ""
 
 #: core/doctype/data_import/data_import.js:158
 msgid "Please click on 'Export Errored Rows', fix the errors and import again."
@@ -18639,7 +18534,7 @@ msgstr ""
 #: email/doctype/auto_email_report/auto_email_report.js:17
 #: printing/page/print/print.js:635 printing/page/print/print.js:665
 #: public/js/frappe/list/bulk_operations.js:161
-#: public/js/frappe/utils/utils.js:1427
+#: public/js/frappe/utils/utils.js:1428
 msgid "Please enable pop-ups"
 msgstr "يرجى تمكين النوافذ المنبثقة"
 
@@ -18691,7 +18586,7 @@ msgstr ""
 msgid "Please enter the password"
 msgstr "الرجاء إدخال كلمة المرور"
 
-#: public/js/frappe/desk.js:202
+#: public/js/frappe/desk.js:217
 msgctxt "Email Account"
 msgid "Please enter the password for: <b>{0}</b>"
 msgstr ""
@@ -18792,7 +18687,7 @@ msgstr "يرجى تحديد ملف أو URL"
 msgid "Please select a valid csv file with data"
 msgstr "يرجى تحديد ملف CSV ساري المفعول مع البيانات"
 
-#: utils/data.py:286
+#: utils/data.py:290
 msgid "Please select a valid date filter"
 msgstr "الرجاء تحديد مرشح تاريخ صالح"
 
@@ -18866,11 +18761,11 @@ msgstr "يرجى إعداد رسالة أولاً"
 msgid "Please setup default Email Account from Settings > Email Account"
 msgstr ""
 
-#: core/doctype/user/user.py:381
+#: core/doctype/user/user.py:383
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr ""
 
-#: public/js/frappe/model/model.js:800
+#: public/js/frappe/model/model.js:808
 msgid "Please specify"
 msgstr "رجاء حدد"
 
@@ -18975,7 +18870,7 @@ msgstr "بوابة عنصر القائمة"
 msgid "Portal Settings"
 msgstr "إعدادات البوابة"
 
-#: public/js/frappe/form/print_utils.js:29
+#: public/js/frappe/form/print_utils.js:31
 msgid "Portrait"
 msgstr "صورة"
 
@@ -19011,11 +18906,6 @@ msgstr "الرمز البريدي"
 msgid "Posting Timestamp"
 msgstr ""
 
-#. Group in Blog Category's connections
-#: website/doctype/blog_category/blog_category.json
-msgid "Posts"
-msgstr "المشاركات"
-
 #: website/doctype/blog_post/blog_post.py:258
 msgid "Posts by {0}"
 msgstr "مشاركات {0}"
@@ -19035,13 +18925,17 @@ msgstr "الوظائف المقدمة في إطار {0}"
 msgid "Precision"
 msgstr "دقة"
 
-#: core/doctype/doctype/doctype.py:1369
+#: core/doctype/doctype/doctype.py:1385
 msgid "Precision should be between 1 and 6"
 msgstr "وينبغي أن تكون الدقة بين 1 و 6"
 
 #: utils/password_strength.py:187
 msgid "Predictable substitutions like '@' instead of 'a' don't help very much."
 msgstr "بدائل يمكن التنبؤ بها مثل &#39;@&#39; بدلا من &#39;&#39; لا يساعد كثيرا جدا."
+
+#: desk/page/setup_wizard/install_fixtures.py:35
+msgid "Prefer not to say"
+msgstr ""
 
 #. Label of the is_primary_address (Check) field in DocType 'Address'
 #: contacts/doctype/address/address.json
@@ -19141,7 +19035,7 @@ msgid "Preview of generated names"
 msgstr ""
 
 #: public/js/frappe/views/render_preview.js:19
-msgid "Preview on"
+msgid "Preview on {0}"
 msgstr ""
 
 #: public/js/print_format_builder/Preview.vue:103
@@ -19174,7 +19068,7 @@ msgstr ""
 msgid "Previous Hash"
 msgstr "السابق هاش"
 
-#: public/js/frappe/form/form.js:2222
+#: public/js/frappe/form/form.js:2235
 msgid "Previous Submission"
 msgstr ""
 
@@ -19223,13 +19117,13 @@ msgstr ""
 #: public/js/frappe/form/templates/print_layout.html:46
 #: public/js/frappe/form/toolbar.js:332 public/js/frappe/form/toolbar.js:344
 #: public/js/frappe/list/bulk_operations.js:95
-#: public/js/frappe/views/reports/query_report.js:1640
+#: public/js/frappe/views/reports/query_report.js:1641
 #: public/js/frappe/views/reports/report_view.js:1460
 #: public/js/frappe/views/treeview.js:469 www/printview.html:18
 msgid "Print"
 msgstr "طباعة"
 
-#: public/js/frappe/list/list_view.js:1972
+#: public/js/frappe/list/list_view.js:1969
 msgctxt "Button in list view actions menu"
 msgid "Print"
 msgstr "طباعة"
@@ -19253,9 +19147,8 @@ msgid "Print Format"
 msgstr "تنسيق الطباعة"
 
 #. Label of a Link in the Tools Workspace
-#. Label of a shortcut in the Build Workspace
 #. Label of the print_format_builder (Check) field in DocType 'Print Format'
-#: automation/workspace/tools/tools.json core/workspace/build/build.json
+#: automation/workspace/tools/tools.json
 #: printing/doctype/print_format/print_format.json
 #: printing/page/print_format_builder/print_format_builder.js:44
 #: printing/page/print_format_builder/print_format_builder.js:67
@@ -19297,11 +19190,6 @@ msgstr "نوع تنسيق الطباعة"
 msgid "Print Format {0} is disabled"
 msgstr "تم تعطيل تنسيق الطباعة {0}"
 
-#. Description of the Onboarding Step 'Customize Print Formats'
-#: custom/onboarding_step/print_format/print_format.json
-msgid "Print Formats allow you can define looks for documents when printed or converted to PDF. You can also create a custom Print Format using drag-and-drop tools."
-msgstr ""
-
 #. Label of a Link in the Tools Workspace
 #. Name of a DocType
 #. Label of the print_heading (Data) field in DocType 'Print Heading'
@@ -19333,7 +19221,7 @@ msgstr "طباعة إخفاء إذا لا قيمة"
 msgid "Print Language"
 msgstr "لغة الطباعة"
 
-#: public/js/frappe/form/print_utils.js:195
+#: public/js/frappe/form/print_utils.js:197
 msgid "Print Sent to the printer!"
 msgstr "طباعة المرسلة إلى الطابعة!"
 
@@ -19350,7 +19238,7 @@ msgstr "ملقم الطباعة"
 #: email/doctype/notification/notification.json
 #: printing/doctype/print_settings/print_settings.json
 #: printing/doctype/print_style/print_style.js:6
-#: printing/page/print/print.js:160 public/js/frappe/form/print_utils.js:69
+#: printing/page/print/print.js:160 public/js/frappe/form/print_utils.js:71
 #: public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
 msgstr "إعدادات الطباعة"
@@ -19477,9 +19365,13 @@ msgstr "المتابعة على أية حال"
 msgid "Processing"
 msgstr "معالجة"
 
-#: email/doctype/email_queue/email_queue.py:454
+#: email/doctype/email_queue/email_queue_list.js:52
 msgid "Processing..."
 msgstr "معالجة..."
+
+#: desk/page/setup_wizard/install_fixtures.py:52
+msgid "Prof"
+msgstr ""
 
 #. Group in User's connections
 #: core/doctype/user/user.json
@@ -19490,7 +19382,7 @@ msgstr ""
 msgid "Progress"
 msgstr "تقدم"
 
-#: public/js/frappe/views/kanban/kanban_view.js:408
+#: public/js/frappe/views/kanban/kanban_view.js:410
 msgid "Project"
 msgstr "مشروع"
 
@@ -19552,9 +19444,8 @@ msgstr "اسم المزود"
 #: desk/doctype/event/event.json desk/doctype/note/note.json
 #: desk/doctype/note/note_list.js:6 desk/doctype/workspace/workspace.json
 #: public/js/frappe/views/interaction.js:78
-#: public/js/frappe/views/workspace/workspace.js:654
-#: public/js/frappe/views/workspace/workspace.js:982
-#: public/js/frappe/views/workspace/workspace.js:1228
+#: public/js/frappe/views/workspace/workspace.js:344
+#: public/js/frappe/views/workspace/workspace.js:454
 msgid "Public"
 msgstr "جمهور"
 
@@ -19703,7 +19594,7 @@ msgstr "رمز الاستجابة السريعة"
 msgid "QR Code for Login Verification"
 msgstr "رمز الاستجابة السريعة لتسجيل الدخول"
 
-#: public/js/frappe/form/print_utils.js:204
+#: public/js/frappe/form/print_utils.js:206
 msgid "QZ Tray Failed: "
 msgstr "فشل علبة QZ:"
 
@@ -20155,7 +20046,7 @@ msgstr ""
 msgid "Records for following doctypes will be filtered"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1577
+#: core/doctype/doctype/doctype.py:1593
 msgid "Recursive Fetch From"
 msgstr ""
 
@@ -20205,7 +20096,7 @@ msgstr ""
 msgid "Redirects"
 msgstr ""
 
-#: sessions.py:144
+#: sessions.py:146
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "مخبأ خادم رديس يست قيد التشغيل. الرجاء الاتصال بمسؤول / الدعم الفني"
 
@@ -20424,11 +20315,11 @@ msgstr "إشارة: {0} {1}"
 msgid "Referrer"
 msgstr "المرجع"
 
-#: printing/page/print/print.js:73 public/js/frappe/desk.js:134
-#: public/js/frappe/desk.js:533 public/js/frappe/form/form.js:1200
+#: printing/page/print/print.js:73 public/js/frappe/desk.js:169
+#: public/js/frappe/desk.js:550 public/js/frappe/form/form.js:1201
 #: public/js/frappe/form/templates/print_layout.html:6
 #: public/js/frappe/list/base_list.js:66
-#: public/js/frappe/views/reports/query_report.js:1629
+#: public/js/frappe/views/reports/query_report.js:1630
 #: public/js/frappe/views/treeview.js:475
 #: public/js/frappe/widgets/chart_widget.js:291
 #: public/js/frappe/widgets/number_card_widget.js:324
@@ -20458,7 +20349,7 @@ msgstr "قم بتحديث ورقة Google"
 msgid "Refresh Token"
 msgstr "تحديث رمز"
 
-#: public/js/frappe/list/list_view.js:504
+#: public/js/frappe/list/list_view.js:502
 msgctxt "Document count in list view"
 msgid "Refreshing"
 msgstr ""
@@ -20468,7 +20359,7 @@ msgstr ""
 msgid "Refreshing..."
 msgstr "يحديث ..."
 
-#: core/doctype/user/user.py:985
+#: core/doctype/user/user.py:987
 msgid "Registered but disabled"
 msgstr "سجل لكن المعوقين"
 
@@ -20703,9 +20594,22 @@ msgstr "كما يكرر &quot;AAA&quot; من السهل تخمين"
 msgid "Repeats like \"abcabcabc\" are only slightly harder to guess than \"abc\""
 msgstr "يكرر مثل &quot;abcabcabc&quot; ليست سوى أصعب قليلا لتخمين من &quot;اي بي سي&quot;"
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:135
+#: public/js/frappe/form/sidebar/form_sidebar.js:150
 msgid "Repeats {0}"
 msgstr "يكرر {0}"
+
+#: core/doctype/role_replication/role_replication.js:7
+#: core/doctype/role_replication/role_replication.js:14
+msgid "Replicate"
+msgstr ""
+
+#: core/doctype/role_replication/role_replication.js:8
+msgid "Replicating..."
+msgstr ""
+
+#: core/doctype/role_replication/role_replication.js:13
+msgid "Replication completed."
+msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Contact'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -20734,7 +20638,6 @@ msgstr "الرد على الجميع"
 #. Label of the report (Link) field in DocType 'Role Permission for Page and
 #. Report'
 #. Label of a Link in the Build Workspace
-#. Label of a shortcut in the Build Workspace
 #. Option for the 'Chart Type' (Select) field in DocType 'Dashboard Chart'
 #. Option for the 'Select List View' (Select) field in DocType 'Form Tour'
 #. Option for the 'Type' (Select) field in DocType 'Number Card'
@@ -20823,7 +20726,7 @@ msgstr "مدير التقارير"
 #: core/doctype/report/report.json
 #: desk/doctype/dashboard_chart/dashboard_chart.json
 #: desk/doctype/number_card/number_card.json
-#: public/js/frappe/views/reports/query_report.js:1810
+#: public/js/frappe/views/reports/query_report.js:1811
 msgid "Report Name"
 msgstr "تقرير الاسم"
 
@@ -20855,7 +20758,11 @@ msgstr "نوع التقرير"
 msgid "Report View"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1780
+#: public/js/frappe/form/templates/form_sidebar.html:26
+msgid "Report bug"
+msgstr ""
+
+#: core/doctype/doctype/doctype.py:1794
 msgid "Report cannot be set for Single types"
 msgstr "لا يمكن تعيين التقرير لأنواع واحدة"
 
@@ -20889,7 +20796,7 @@ msgstr "تم تحديث التقرير بنجاح"
 msgid "Report was not saved (there were errors)"
 msgstr "لم يتم حفظ التقرير (كانت هناك أخطاء)"
 
-#: public/js/frappe/views/reports/query_report.js:1848
+#: public/js/frappe/views/reports/query_report.js:1849
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "التقرير مع أكثر من 10 أعمدة تبدو أفضل في وضع أفقي."
 
@@ -21146,7 +21053,7 @@ msgstr ""
 msgid "Restore"
 msgstr "استعادة"
 
-#: core/page/permission_manager/permission_manager.js:503
+#: core/page/permission_manager/permission_manager.js:502
 msgid "Restore Original Permissions"
 msgstr "استعادة ضوابط الأصل"
 
@@ -21189,7 +21096,7 @@ msgstr "تقييد النطاق"
 msgid "Restrict user from this IP address only. Multiple IP addresses can be added by separating with commas. Also accepts partial IP addresses like (111.111.111)"
 msgstr "تقييد المستخدم من هذا العنوان IP فقط. يمكن إضافة عناوين IP متعددة عن طريق فصل بفواصل. يقبل أيضا عناوين IP جزئية مثل (111.111.111)"
 
-#: public/js/frappe/list/list_view.js:174
+#: public/js/frappe/list/list_view.js:172
 msgctxt "Title of message showing restrictions in list view"
 msgid "Restrictions"
 msgstr "قيود"
@@ -21265,7 +21172,7 @@ msgstr "مراجعة المستويات"
 msgid "Review Points"
 msgstr "مراجعة النقاط"
 
-#: public/js/frappe/form/templates/form_sidebar.html:87
+#: public/js/frappe/form/templates/form_sidebar.html:89
 msgid "Reviews"
 msgstr "التعليقات"
 
@@ -21343,7 +21250,7 @@ msgstr "ملف robots.txt"
 #: core/doctype/user_type/user_type.json
 #: core/doctype/user_type/user_type.py:109
 #: core/page/permission_manager/permission_manager.js:212
-#: core/page/permission_manager/permission_manager.js:450
+#: core/page/permission_manager/permission_manager.js:449
 #: core/workspace/users/users.json
 #: desk/doctype/onboarding_permission/onboarding_permission.json
 #: desk/doctype/todo/todo.json
@@ -21388,7 +21295,7 @@ msgstr "اذونات الصلاحيات"
 msgid "Role Permissions Manager"
 msgstr "مدير ضوابط الصلاحيات"
 
-#: public/js/frappe/list/list_view.js:1749
+#: public/js/frappe/list/list_view.js:1746
 msgctxt "Button in list view menu"
 msgid "Role Permissions Manager"
 msgstr "مدير ضوابط الصلاحيات"
@@ -21408,6 +21315,11 @@ msgstr "الملف الشخصي"
 msgid "Role Profiles"
 msgstr ""
 
+#. Name of a DocType
+#: core/doctype/role_replication/role_replication.json
+msgid "Role Replication"
+msgstr ""
+
 #. Label of the role_and_level (Section Break) field in DocType 'Custom
 #. DocPerm'
 #. Label of the role_and_level (Section Break) field in DocType 'DocPerm'
@@ -21416,7 +21328,7 @@ msgstr ""
 msgid "Role and Level"
 msgstr "مستوى الصلاحية"
 
-#: core/doctype/user/user.py:322
+#: core/doctype/user/user.py:324
 msgid "Role has been set as per the user type {0}"
 msgstr ""
 
@@ -21537,7 +21449,7 @@ msgstr "صف"
 msgid "Row #"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1802 core/doctype/doctype/doctype.py:1812
+#: core/doctype/doctype/doctype.py:1816 core/doctype/doctype/doctype.py:1826
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr ""
 
@@ -21816,10 +21728,10 @@ msgstr "السبت"
 #: public/js/frappe/utils/common.js:443
 #: public/js/frappe/views/kanban/kanban_settings.js:45
 #: public/js/frappe/views/kanban/kanban_settings.js:189
-#: public/js/frappe/views/kanban/kanban_view.js:343
-#: public/js/frappe/views/reports/query_report.js:1802
+#: public/js/frappe/views/kanban/kanban_view.js:345
+#: public/js/frappe/views/reports/query_report.js:1803
 #: public/js/frappe/views/reports/report_view.js:1640
-#: public/js/frappe/views/workspace/workspace.js:528
+#: public/js/frappe/views/workspace/workspace.js:288
 #: public/js/frappe/widgets/base_widget.js:142
 #: public/js/frappe/widgets/quick_list_widget.js:119
 #: public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -21844,15 +21756,11 @@ msgstr "حفظ باسم"
 msgid "Save Customizations"
 msgstr ""
 
-#: public/js/frappe/list/list_sidebar.html:73
-msgid "Save Filter"
-msgstr ""
-
-#: public/js/frappe/views/reports/query_report.js:1805
+#: public/js/frappe/views/reports/query_report.js:1806
 msgid "Save Report"
 msgstr "احفظ التقرير"
 
-#: public/js/frappe/views/kanban/kanban_view.js:94
+#: public/js/frappe/views/kanban/kanban_view.js:96
 msgid "Save filters"
 msgstr "حفظ المرشحات"
 
@@ -21869,12 +21777,13 @@ msgstr ""
 #: printing/page/print_format_builder/print_format_builder.js:845
 #: public/js/frappe/form/toolbar.js:261
 #: public/js/frappe/views/kanban/kanban_board.bundle.js:916
+#: public/js/frappe/views/workspace/workspace.js:679
 msgid "Saved"
 msgstr "حفظ"
 
 #: public/js/frappe/list/list_settings.js:40
 #: public/js/frappe/views/kanban/kanban_settings.js:47
-#: public/js/frappe/views/workspace/workspace.js:540
+#: public/js/frappe/views/workspace/workspace.js:300
 msgid "Saving"
 msgstr "حفظ"
 
@@ -22131,7 +22040,7 @@ msgstr ""
 msgid "Search by filename or extension"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1436
+#: core/doctype/doctype/doctype.py:1452
 msgid "Search field {0} is not valid"
 msgstr "حقل البحث {0} غير صالح"
 
@@ -22311,7 +22220,7 @@ msgid "Select Column"
 msgstr "حدد العمود"
 
 #: printing/page/print_format_builder/print_format_builder_field.html:41
-#: public/js/frappe/form/print_utils.js:43
+#: public/js/frappe/form/print_utils.js:45
 msgid "Select Columns"
 msgstr "تحديد الأعمدة"
 
@@ -22319,7 +22228,7 @@ msgstr "تحديد الأعمدة"
 msgid "Select Country"
 msgstr ""
 
-#: desk/page/setup_wizard/setup_wizard.js:404
+#: desk/page/setup_wizard/setup_wizard.js:403
 msgid "Select Currency"
 msgstr ""
 
@@ -22494,11 +22403,11 @@ msgstr ""
 msgid "Select a group node first."
 msgstr "حدد عقدة المجموعة أولا."
 
-#: core/doctype/doctype/doctype.py:1913
+#: core/doctype/doctype/doctype.py:1927
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "حدد حقل مرسل صالحًا لإنشاء المستندات من البريد الإلكتروني"
 
-#: core/doctype/doctype/doctype.py:1897
+#: core/doctype/doctype/doctype.py:1911
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "حدد حقل موضوع صالحًا لإنشاء المستندات من البريد الإلكتروني"
 
@@ -22524,13 +22433,13 @@ msgstr "اختر أتلست سجل 1 للطباعة"
 msgid "Select atleast 2 actions"
 msgstr "حدد على الأقل 2 الإجراءات"
 
-#: public/js/frappe/list/list_view.js:1265
+#: public/js/frappe/list/list_view.js:1262
 msgctxt "Description of a list view shortcut"
 msgid "Select list item"
 msgstr "حدد عنصر القائمة"
 
-#: public/js/frappe/list/list_view.js:1217
-#: public/js/frappe/list/list_view.js:1233
+#: public/js/frappe/list/list_view.js:1214
+#: public/js/frappe/list/list_view.js:1230
 msgctxt "Description of a list view shortcut"
 msgid "Select multiple list items"
 msgstr "حدد عناصر قائمة متعددة"
@@ -22563,6 +22472,10 @@ msgstr ""
 #: public/js/print_format_builder/Preview.vue:90
 msgid "Select {0}"
 msgstr "حدد {0}"
+
+#: desk/doctype/workspace_settings/workspace_settings.js:46
+msgid "Select, sort modules you want to see in the sidebar"
+msgstr ""
 
 #: model/workflow.py:117
 msgid "Self approval is not allowed"
@@ -22785,7 +22698,7 @@ msgstr "البريد الإلكتروني المرسل"
 msgid "Sender Email Field"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1916
+#: core/doctype/doctype/doctype.py:1930
 msgid "Sender Field should have Email in options"
 msgstr "يجب أن يحتوي حقل المرسل على البريد الإلكتروني في الخيارات"
 
@@ -22906,7 +22819,6 @@ msgstr "خادم IP"
 #. Label of the server_script (Link) field in DocType 'Scheduled Job Type'
 #. Name of a DocType
 #. Label of a Link in the Build Workspace
-#. Label of a shortcut in the Build Workspace
 #: core/doctype/scheduled_job_type/scheduled_job_type.json
 #: core/doctype/server_script/server_script.json
 #: core/workspace/build/build.json
@@ -23013,6 +22925,10 @@ msgstr "ضبط المرشحات"
 #: public/js/frappe/widgets/quick_list_widget.js:104
 msgid "Set Filters for {0}"
 msgstr "تعيين عوامل التصفية لـ {0}"
+
+#: public/js/frappe/views/reports/query_report.js:1965
+msgid "Set Level"
+msgstr ""
 
 #: core/doctype/user_type/user_type.py:91
 msgid "Set Limit"
@@ -23176,7 +23092,7 @@ msgstr "إعداد النظام الخاص بك"
 #: integrations/workspace/integrations/integrations.json
 #: public/js/frappe/form/templates/print_layout.html:25
 #: public/js/frappe/ui/toolbar/toolbar.js:289
-#: public/js/frappe/views/workspace/workspace.js:556
+#: public/js/frappe/views/workspace/workspace.js:314
 #: website/doctype/web_form/web_form.json
 #: website/doctype/web_page/web_page.json
 msgid "Settings"
@@ -23222,12 +23138,7 @@ msgstr ""
 msgid "Setup > User Permissions"
 msgstr ""
 
-#. Title of an Onboarding Step
-#: custom/onboarding_step/workflows/workflows.json
-msgid "Setup Approval Workflows"
-msgstr ""
-
-#: public/js/frappe/views/reports/query_report.js:1675
+#: public/js/frappe/views/reports/query_report.js:1676
 #: public/js/frappe/views/reports/report_view.js:1618
 msgid "Setup Auto Email"
 msgstr "الإعداد التلقائي البريد الإلكتروني"
@@ -23237,16 +23148,6 @@ msgstr "الإعداد التلقائي البريد الإلكتروني"
 #: desk/page/setup_wizard/setup_wizard.js:204
 msgid "Setup Complete"
 msgstr "الإعداد كاملة"
-
-#. Title of an Onboarding Step
-#: custom/onboarding_step/role_permissions/role_permissions.json
-msgid "Setup Limited Access for a User"
-msgstr ""
-
-#. Title of an Onboarding Step
-#: custom/onboarding_step/naming_series/naming_series.json
-msgid "Setup Naming Series"
-msgstr ""
 
 #. Label of the setup_series (Section Break) field in DocType 'Document Naming
 #. Settings'
@@ -23263,7 +23164,7 @@ msgstr ""
 #: core/doctype/docperm/docperm.json core/doctype/docshare/docshare.json
 #: core/doctype/user_document_type/user_document_type.json
 #: desk/doctype/notification_log/notification_log.json
-#: public/js/frappe/form/templates/form_sidebar.html:110
+#: public/js/frappe/form/templates/form_sidebar.html:112
 msgid "Share"
 msgstr "مشاركة"
 
@@ -23336,7 +23237,7 @@ msgstr ""
 msgid "Show Absolute Values"
 msgstr ""
 
-#: public/js/frappe/form/templates/form_sidebar.html:78
+#: public/js/frappe/form/templates/form_sidebar.html:80
 msgid "Show All"
 msgstr ""
 
@@ -23490,8 +23391,8 @@ msgstr "عرض عناوين القسم"
 msgid "Show Sidebar"
 msgstr "مشاهدة الشريط الجانبي"
 
-#: public/js/frappe/list/list_sidebar.html:66
-#: public/js/frappe/list/list_view.js:1665
+#: public/js/frappe/list/list_sidebar.html:77
+#: public/js/frappe/list/list_view.js:1662
 msgid "Show Tags"
 msgstr "أضهر العلامات"
 
@@ -23637,7 +23538,7 @@ msgstr "الشريط الجانبي وتعليقات"
 msgid "Sign Up and Confirmation"
 msgstr ""
 
-#: core/doctype/user/user.py:978
+#: core/doctype/user/user.py:980
 msgid "Sign Up is disabled"
 msgstr "تم تعطيل الاشتراك"
 
@@ -23938,13 +23839,13 @@ msgstr ""
 msgid "Sort Order"
 msgstr "ترتيب"
 
-#: core/doctype/doctype/doctype.py:1519
+#: core/doctype/doctype/doctype.py:1535
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "يجب أن يكون حقل نوع {0} لFIELDNAME صحيح"
 
 #. Label of the source (Data) field in DocType 'Web Page View'
 #. Label of the source (Small Text) field in DocType 'Website Route Redirect'
-#: public/js/frappe/ui/toolbar/about.js:8 public/js/frappe/utils/utils.js:1716
+#: public/js/frappe/ui/toolbar/about.js:8 public/js/frappe/utils/utils.js:1717
 #: website/doctype/web_page_view/web_page_view.json
 #: website/doctype/website_route_redirect/website_route_redirect.json
 #: website/report/website_analytics/website_analytics.js:38
@@ -24272,6 +24173,10 @@ msgstr "الحالة"
 msgid "Status Updated"
 msgstr "تم تحديث الحالة"
 
+#: email/doctype/email_queue/email_queue.js:36
+msgid "Status Updated. The email will be picked up in the next scheduled run."
+msgstr ""
+
 #: www/message.html:40
 msgid "Status: {0}"
 msgstr "الحالة: {0}"
@@ -24414,7 +24319,7 @@ msgstr "موضوع"
 msgid "Subject Field"
 msgstr "حقل الموضوع"
 
-#: core/doctype/doctype/doctype.py:1906
+#: core/doctype/doctype/doctype.py:1920
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "يجب أن يكون نوع حقل الموضوع بيانات ، نص ، نص طويل ، نص صغير ، محرر نص"
 
@@ -24444,7 +24349,7 @@ msgstr ""
 msgid "Submit"
 msgstr "تسجيل"
 
-#: public/js/frappe/list/list_view.js:2039
+#: public/js/frappe/list/list_view.js:2036
 msgctxt "Button in list view actions menu"
 msgid "Submit"
 msgstr "تسجيل"
@@ -24464,7 +24369,7 @@ msgctxt "Primary action of prompt dialog"
 msgid "Submit"
 msgstr "تسجيل"
 
-#: public/js/frappe/desk.js:212
+#: public/js/frappe/desk.js:227
 msgctxt "Submit password for Email Account"
 msgid "Submit"
 msgstr "تسجيل"
@@ -24501,7 +24406,7 @@ msgstr "أرسل هذا المستند لإكمال هذه الخطوة."
 msgid "Submit this document to confirm"
 msgstr "إرسال هذه الوثيقة إلى تأكيد"
 
-#: public/js/frappe/list/list_view.js:2044
+#: public/js/frappe/list/list_view.js:2041
 msgctxt "Title of confirmation dialog"
 msgid "Submit {0} documents?"
 msgstr "إرسال {0} وثائق؟"
@@ -24651,7 +24556,7 @@ msgstr ""
 msgid "Suggested Indexes"
 msgstr ""
 
-#: core/doctype/user/user.py:693
+#: core/doctype/user/user.py:695
 msgid "Suggested Username: {0}"
 msgstr "اسم المستخدم اقترح: {0}"
 
@@ -24694,7 +24599,7 @@ msgstr "تعليق إرسال"
 msgid "Switch Camera"
 msgstr ""
 
-#: public/js/frappe/desk.js:51 public/js/frappe/ui/theme_switcher.js:11
+#: public/js/frappe/desk.js:97 public/js/frappe/ui/theme_switcher.js:11
 msgid "Switch Theme"
 msgstr ""
 
@@ -24761,7 +24666,7 @@ msgstr "المزامنة"
 msgid "Syncing {0} of {1}"
 msgstr "مزامنة {0} من {1}"
 
-#: utils/data.py:2426
+#: utils/data.py:2441
 msgid "Syntax Error"
 msgstr ""
 
@@ -24860,8 +24765,9 @@ msgstr ""
 #: core/doctype/prepared_report/prepared_report.json
 #: core/doctype/report/report.json core/doctype/role/role.json
 #: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
-#: core/doctype/role_profile/role_profile.json core/doctype/rq_job/rq_job.json
-#: core/doctype/rq_worker/rq_worker.json
+#: core/doctype/role_profile/role_profile.json
+#: core/doctype/role_replication/role_replication.json
+#: core/doctype/rq_job/rq_job.json core/doctype/rq_worker/rq_worker.json
 #: core/doctype/scheduled_job_log/scheduled_job_log.json
 #: core/doctype/scheduled_job_type/scheduled_job_type.json
 #: core/doctype/session_default_settings/session_default_settings.json
@@ -24975,9 +24881,7 @@ msgid "System Page"
 msgstr "صفحة النظام"
 
 #. Name of a DocType
-#. Label of a shortcut in the Build Workspace
 #: core/doctype/system_settings/system_settings.json
-#: core/workspace/build/build.json
 msgid "System Settings"
 msgstr "إعدادات النظام"
 
@@ -25035,7 +24939,7 @@ msgstr ""
 msgid "Table Fieldname"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1172
+#: core/doctype/doctype/doctype.py:1188
 msgid "Table Fieldname Missing"
 msgstr ""
 
@@ -25061,7 +24965,7 @@ msgstr ""
 msgid "Table updated"
 msgstr "الجدول محدث"
 
-#: model/document.py:1408
+#: model/document.py:1410
 msgid "Table {0} cannot be empty"
 msgstr "جدول {0} لا يمكن أن يكون فارغا"
 
@@ -25080,10 +24984,11 @@ msgstr "بطاقة شعار"
 msgid "Tag Link"
 msgstr "علامة الارتباط"
 
-#: model/meta.py:52 public/js/frappe/form/templates/form_sidebar.html:100
+#: model/meta.py:52 public/js/frappe/form/templates/form_sidebar.html:102
 #: public/js/frappe/list/bulk_operations.js:430
-#: public/js/frappe/list/list_sidebar.html:50
-#: public/js/frappe/list/list_sidebar.js:228 public/js/frappe/model/meta.js:204
+#: public/js/frappe/list/list_sidebar.html:48
+#: public/js/frappe/list/list_sidebar.html:60
+#: public/js/frappe/list/list_sidebar.js:251 public/js/frappe/model/meta.js:207
 #: public/js/frappe/model/model.js:133
 #: public/js/frappe/ui/toolbar/awesome_bar.js:171
 msgid "Tags"
@@ -25173,7 +25078,7 @@ msgstr "تحذيرات القالب"
 msgid "Templates"
 msgstr ""
 
-#: core/doctype/user/user.py:989
+#: core/doctype/user/user.py:991
 msgid "Temporarily Disabled"
 msgstr "موقوف مؤقتا"
 
@@ -25286,7 +25191,7 @@ msgstr ""
 msgid "The User record for this request has been auto-deleted due to inactivity by system admins."
 msgstr ""
 
-#: public/js/frappe/desk.js:128
+#: public/js/frappe/desk.js:163
 msgid "The application has been updated to a new version, please refresh this page"
 msgstr "تم تحديث التطبيق إلى الإصدار الجديد، يرجى تحديث هذه الصفحة"
 
@@ -25323,7 +25228,7 @@ msgstr "لا يمكن أن يكون التعليق فارغًا"
 msgid "The contents of this email are strictly confidential. Please do not forward this email to anyone."
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:629
+#: public/js/frappe/list/list_view.js:627
 msgid "The count shown is an estimated count. Click here to see the accurate count."
 msgstr ""
 
@@ -25422,11 +25327,11 @@ msgid "The project number obtained from Google Cloud Console under <a href=\"htt
 "</a>"
 msgstr ""
 
-#: core/doctype/user/user.py:949
+#: core/doctype/user/user.py:951
 msgid "The reset password link has been expired"
 msgstr ""
 
-#: core/doctype/user/user.py:951
+#: core/doctype/user/user.py:953
 msgid "The reset password link has either been used before or is invalid"
 msgstr ""
 
@@ -25522,7 +25427,7 @@ msgstr ""
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1412
+#: core/doctype/doctype/doctype.py:1428
 msgid "There can be only one Fold in a form"
 msgstr "يمكن أن يكون هناك واحد فقط طية في شكل"
 
@@ -25538,7 +25443,7 @@ msgstr "لا توجد بيانات ليتم تصديرها"
 msgid "There is nothing new to show you right now."
 msgstr ""
 
-#: core/doctype/file/file.py:578 utils/file_manager.py:372
+#: core/doctype/file/file.py:583 utils/file_manager.py:372
 msgid "There is some problem with the file url: {0}"
 msgstr "هناك بعض المشاكل مع رابط الملف: {0}"
 
@@ -25554,7 +25459,7 @@ msgstr "يجب أن يكون هناك على الأقل قاعدة إذن واح
 msgid "There was an error building this page"
 msgstr "كان هناك خطأ في بناء هذه الصفحة"
 
-#: public/js/frappe/views/kanban/kanban_view.js:183
+#: public/js/frappe/views/kanban/kanban_view.js:185
 msgid "There was an error saving filters"
 msgstr "كان هناك خطأ في حفظ المرشحات"
 
@@ -25617,7 +25522,7 @@ msgstr ""
 msgid "This Doctype does not contain location fields"
 msgstr ""
 
-#: public/js/frappe/views/kanban/kanban_view.js:391
+#: public/js/frappe/views/kanban/kanban_view.js:393
 msgid "This Kanban Board will be private"
 msgstr "وهذا المجلس كانبان يكون القطاع الخاص"
 
@@ -25651,10 +25556,6 @@ msgstr ""
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr ""
 
-#: desk/doctype/workspace/workspace.js:23
-msgid "This document allows you to edit limited fields. For all kinds of workspace customization, use the Edit button located on the workspace page"
-msgstr ""
-
 #: model/delete_doc.py:112
 msgid "This document can not be deleted right now as it's being modified by another user. Please try again after some time."
 msgstr ""
@@ -25679,7 +25580,7 @@ msgstr ""
 msgid "This document is already amended, you cannot ammend it again"
 msgstr "تم تعديل هذا المستند بالفعل ، ولا يمكنك تعديله مرة أخرى"
 
-#: model/document.py:1576
+#: model/document.py:1578
 msgid "This document is currently locked and queued for execution. Please try again after some time."
 msgstr ""
 
@@ -25728,7 +25629,7 @@ msgstr "ويستخدم هذا الشكل إذا لم يتم العثور على 
 msgid "This goes above the slideshow."
 msgstr "هذا يذهب فوق عرض الشرائح."
 
-#: public/js/frappe/views/reports/query_report.js:2012
+#: public/js/frappe/views/reports/query_report.js:2047
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "هذا هو تقرير الخلفية. يرجى تعيين المرشحات المناسبة ثم إنشاء واحدة جديدة."
 
@@ -25856,7 +25757,7 @@ msgstr ""
 msgid "This will terminate the job immediately and might be dangerous, are you sure? "
 msgstr ""
 
-#: core/doctype/user/user.py:1209
+#: core/doctype/user/user.py:1211
 msgid "Throttled"
 msgstr "مخنوق"
 
@@ -26000,11 +25901,11 @@ msgstr "الجدول الزمني وصلات"
 msgid "Timeline Name"
 msgstr "اسم الزمني"
 
-#: core/doctype/doctype/doctype.py:1507
+#: core/doctype/doctype/doctype.py:1523
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "يجب أن يكون حقل المخطط الزمني رابطا أو رابطا ديناميا"
 
-#: core/doctype/doctype/doctype.py:1503
+#: core/doctype/doctype/doctype.py:1519
 msgid "Timeline field must be a valid fieldname"
 msgstr "يجب أن يكون حقل المخطط الزمني اسم حقل صالحا"
 
@@ -26070,9 +25971,8 @@ msgstr "الطابع الزمني"
 #: desk/doctype/system_health_report_errors/system_health_report_errors.json
 #: desk/doctype/workspace/workspace.json
 #: email/doctype/email_group/email_group.json
-#: public/js/frappe/views/workspace/workspace.js:640
-#: public/js/frappe/views/workspace/workspace.js:969
-#: public/js/frappe/views/workspace/workspace.js:1216
+#: public/js/frappe/views/workspace/workspace.js:330
+#: public/js/frappe/views/workspace/workspace.js:442
 #: website/doctype/blog_category/blog_category.json
 #: website/doctype/blog_post/blog_post.json
 #: website/doctype/blog_settings/blog_settings.json
@@ -26098,7 +25998,7 @@ msgstr "حقل العنوان"
 msgid "Title Prefix"
 msgstr "عنوان الاختصار"
 
-#: core/doctype/doctype/doctype.py:1444
+#: core/doctype/doctype/doctype.py:1460
 msgid "Title field must be a valid fieldname"
 msgstr "يجب أن يكون حقل العنوان حقل اسم صالح"
 
@@ -26259,12 +26159,12 @@ msgstr ""
 msgid "Toggle Grid View"
 msgstr "تبديل عرض الشبكة"
 
-#: public/js/frappe/ui/page.js:193 public/js/frappe/ui/page.js:195
+#: public/js/frappe/ui/page.js:199 public/js/frappe/ui/page.js:201
 #: public/js/frappe/views/reports/report_view.js:1497
 msgid "Toggle Sidebar"
 msgstr "تبديل الشريط الجانبي"
 
-#: public/js/frappe/list/list_view.js:1780
+#: public/js/frappe/list/list_view.js:1777
 msgctxt "Button in list view menu"
 msgid "Toggle Sidebar"
 msgstr "تبديل الشريط الجانبي"
@@ -26311,7 +26211,7 @@ msgstr "طلبات كثيرة جدا"
 msgid "Too many changes to database in single action."
 msgstr ""
 
-#: core/doctype/user/user.py:990
+#: core/doctype/user/user.py:992
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "وقعت الكثير من المستخدمين في الآونة الأخيرة، وذلك هو تعطيل التسجيل. يرجى المحاولة مرة أخرى في ساعة"
 
@@ -26510,7 +26410,7 @@ msgstr ""
 msgid "Track milestones for any document"
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1767
+#: public/js/frappe/utils/utils.js:1768
 msgid "Tracking URL generated and copied to clipboard"
 msgstr ""
 
@@ -26529,6 +26429,10 @@ msgstr "سجل المعاملات"
 #: core/report/transaction_log_report/transaction_log_report.json
 msgid "Transaction Log Report"
 msgstr "تقرير سجل المعاملات"
+
+#: desk/page/setup_wizard/install_fixtures.py:32
+msgid "Transgender"
+msgstr ""
 
 #: public/js/workflow_builder/components/Properties.vue:19
 msgid "Transition Properties"
@@ -26699,7 +26603,7 @@ msgstr "أسلوب اثنان عامل المصادقة"
 #: desk/doctype/workspace_link/workspace_link.json
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: public/js/frappe/views/file/file_view.js:337
-#: public/js/frappe/widgets/widget_dialog.js:399
+#: public/js/frappe/widgets/widget_dialog.js:391
 #: social/doctype/energy_point_log/energy_point_log.json
 #: website/doctype/web_template/web_template.json www/attribution.html:35
 msgid "Type"
@@ -26781,7 +26685,7 @@ msgstr ""
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: integrations/doctype/integration_request/integration_request.json
 #: integrations/doctype/webhook_request_log/webhook_request_log.json
-#: public/js/frappe/widgets/widget_dialog.js:469
+#: public/js/frappe/widgets/widget_dialog.js:458
 #: website/doctype/top_bar_item/top_bar_item.json
 #: website/doctype/website_slideshow_item/website_slideshow_item.json
 msgid "URL"
@@ -26863,8 +26767,8 @@ msgstr ""
 msgid "Undo last action"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:232
-#: public/js/frappe/form/templates/form_sidebar.html:132
+#: public/js/frappe/form/templates/form_sidebar.html:134
+#: public/js/frappe/form/toolbar.js:836
 msgid "Unfollow"
 msgstr "الغاء المتابعة"
 
@@ -26876,10 +26780,6 @@ msgstr "البريد الإلكتروني غير معالج"
 #. Label of the unhandled_emails (Int) field in DocType 'System Health Report'
 #: desk/doctype/system_health_report/system_health_report.json
 msgid "Unhandled Emails"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:597
-msgid "Unhide Workspace"
 msgstr ""
 
 #. Label of the unique (Check) field in DocType 'DocField'
@@ -26899,7 +26799,7 @@ msgstr "غير معروف"
 msgid "Unknown Column: {0}"
 msgstr "عمود غير معروف: {0}"
 
-#: utils/data.py:1189
+#: utils/data.py:1204
 msgid "Unknown Rounding Method: {}"
 msgstr ""
 
@@ -26999,8 +26899,8 @@ msgstr "الأحداث القادمة لهذا اليوم"
 #: printing/page/print_format_builder/print_format_builder.js:501
 #: printing/page/print_format_builder/print_format_builder.js:670
 #: printing/page/print_format_builder/print_format_builder.js:757
-#: public/js/frappe/form/grid_row.js:404
-#: public/js/frappe/views/workspace/workspace.js:688
+#: public/js/frappe/form/grid_row.js:403
+#: public/js/frappe/views/workspace/workspace.js:378
 msgid "Update"
 msgstr "تحديث"
 
@@ -27010,7 +26910,7 @@ msgstr "تحديث"
 msgid "Update Amendment Naming"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:637
+#: public/js/frappe/views/workspace/workspace.js:327
 msgid "Update Details"
 msgstr "تحديث التفاصيل"
 
@@ -27083,7 +26983,7 @@ msgstr "محدّث"
 msgid "Updated Successfully"
 msgstr "تم التحديث بنجاح"
 
-#: public/js/frappe/desk.js:426
+#: public/js/frappe/desk.js:443
 msgid "Updated To A New Version 🎉"
 msgstr "تم التحديث إلى إصدار جديد 🎉"
 
@@ -27105,7 +27005,7 @@ msgctxt "Freeze message while updating a document"
 msgid "Updating"
 msgstr "يتم التحديث"
 
-#: email/doctype/email_queue/email_queue.py:453
+#: email/doctype/email_queue/email_queue_list.js:49
 msgid "Updating Email Queue Statuses. The emails will be picked up in the next scheduled run."
 msgstr ""
 
@@ -27362,7 +27262,7 @@ msgstr "المستخدم لا يستطيع أن ينشئ"
 msgid "User Cannot Search"
 msgstr "المستخدم لا يستطيع أن يبحث"
 
-#: public/js/frappe/desk.js:531
+#: public/js/frappe/desk.js:548
 msgid "User Changed"
 msgstr ""
 
@@ -27468,12 +27368,12 @@ msgstr "إذن المستخدم"
 #. Label of a Link in the Users Workspace
 #: core/page/permission_manager/permission_manager_help.html:30
 #: core/workspace/users/users.json
-#: public/js/frappe/views/reports/query_report.js:1789
+#: public/js/frappe/views/reports/query_report.js:1790
 #: public/js/frappe/views/reports/report_view.js:1666
 msgid "User Permissions"
 msgstr "ضوابط المستخدم"
 
-#: public/js/frappe/list/list_view.js:1738
+#: public/js/frappe/list/list_view.js:1735
 msgctxt "Button in list view menu"
 msgid "User Permissions"
 msgstr "ضوابط المستخدم"
@@ -27585,15 +27485,15 @@ msgstr ""
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr ""
 
-#: core/doctype/user/user.py:495
+#: core/doctype/user/user.py:497
 msgid "User {0} cannot be deleted"
 msgstr "المستخدم {0} لا يمكن حذف"
 
-#: core/doctype/user/user.py:285
+#: core/doctype/user/user.py:287
 msgid "User {0} cannot be disabled"
 msgstr "المستخدم {0} لا يمكن تعطيل"
 
-#: core/doctype/user/user.py:575
+#: core/doctype/user/user.py:577
 msgid "User {0} cannot be renamed"
 msgstr "المستخدم {0} لا يمكن إعادة تسمية"
 
@@ -27614,7 +27514,7 @@ msgstr ""
 msgid "User {0} has requested for data deletion"
 msgstr "طلب المستخدم {0} حذف البيانات"
 
-#: core/doctype/user/user.py:1338
+#: core/doctype/user/user.py:1340
 msgid "User {0} impersonated as {1}"
 msgstr ""
 
@@ -27642,7 +27542,7 @@ msgstr ""
 msgid "Username"
 msgstr "اسم االمستخدم"
 
-#: core/doctype/user/user.py:660
+#: core/doctype/user/user.py:662
 msgid "Username {0} already exists"
 msgstr "اسم المستخدم {0} موجود بالفعل"
 
@@ -27663,7 +27563,7 @@ msgstr "المستخدمين"
 msgid "Users assigned to the reference document will get points."
 msgstr "سيحصل المستخدمون المعينون في المستند المرجعي على نقاط."
 
-#: core/page/permission_manager/permission_manager.js:349
+#: core/page/permission_manager/permission_manager.js:348
 msgid "Users with role {0}:"
 msgstr "مستخدمين  مع صلاحية {0} :"
 
@@ -27671,7 +27571,7 @@ msgstr "مستخدمين  مع صلاحية {0} :"
 msgid "Uses system's theme to switch between light and dark mode"
 msgstr ""
 
-#: public/js/frappe/desk.js:113
+#: public/js/frappe/desk.js:155
 msgid "Using this console may allow attackers to impersonate you and steal your information. Do not enter or paste code that you do not understand."
 msgstr "قد يسمح استخدام وحدة التحكم هذه للمهاجمين بانتحال هويتك وسرقة معلوماتك. لا تدخل أو تلصق رمزًا لا تفهمه."
 
@@ -27832,7 +27732,7 @@ msgstr "قيمة كبيرة جدا"
 msgid "Value {0} missing for {1}"
 msgstr "القيمة {0} مفقودة لـ {1}"
 
-#: core/doctype/data_import/importer.py:751 utils/data.py:854
+#: core/doctype/data_import/importer.py:751 utils/data.py:855
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "يجب أن تكون القيمة {0} بتنسيق المدة الصالح: dhms"
 
@@ -27887,7 +27787,7 @@ msgstr ""
 msgid "Version"
 msgstr "الإصدار"
 
-#: public/js/frappe/desk.js:132
+#: public/js/frappe/desk.js:167
 msgid "Version Updated"
 msgstr "تحديث الإصدار"
 
@@ -28058,7 +27958,11 @@ msgstr "تحذير"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr ""
 
-#: public/js/frappe/model/meta.js:179
+#: core/doctype/doctype/doctype.py:1108
+msgid "Warning: Naming is not set"
+msgstr ""
+
+#: public/js/frappe/model/meta.js:182
 msgid "Warning: Unable to find {0} in any table related to {1}"
 msgstr "تحذير: تعذر العثور على {0} في أي جدول متعلق بـ {1}"
 
@@ -28080,7 +27984,7 @@ msgstr ""
 msgid "Watch Video"
 msgstr "شاهد الفيديو"
 
-#: desk/doctype/workspace/workspace.js:38
+#: desk/doctype/workspace/workspace.js:34
 msgid "We do not allow editing of this document. Simply click the Edit button on the workspace page to make your workspace editable and customize it as you wish"
 msgstr ""
 
@@ -28136,7 +28040,7 @@ msgstr "صفحة على الإنترنت"
 msgid "Web Page Block"
 msgstr "كتلة صفحة الويب"
 
-#: public/js/frappe/utils/utils.js:1708
+#: public/js/frappe/utils/utils.js:1709
 msgid "Web Page URL"
 msgstr ""
 
@@ -28295,7 +28199,7 @@ msgstr "نص الموقع البرمجي"
 msgid "Website Search Field"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1491
+#: core/doctype/doctype/doctype.py:1507
 msgid "Website Search Field must be a valid fieldname"
 msgstr ""
 
@@ -28449,11 +28353,11 @@ msgstr ""
 msgid "Welcome Workspace"
 msgstr ""
 
-#: core/doctype/user/user.py:373
+#: core/doctype/user/user.py:375
 msgid "Welcome email sent"
 msgstr "رسالة الترحيب تم أرسالها"
 
-#: core/doctype/user/user.py:434
+#: core/doctype/user/user.py:436
 msgid "Welcome to {0}"
 msgstr "أهلا وسهلا بك إلى {0}"
 
@@ -28486,7 +28390,7 @@ msgstr ""
 #. Description of the 'DocType View' (Select) field in DocType 'Workspace
 #. Shortcut'
 #: desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: public/js/frappe/widgets/widget_dialog.js:479
+#: public/js/frappe/widgets/widget_dialog.js:468
 msgid "Which view of the associated DocType should this shortcut take you to?"
 msgstr "ما هي طريقة عرض DocType المرتبطة التي يجب أن يأخذك إليها هذا الاختصار؟"
 
@@ -28525,7 +28429,7 @@ msgstr ""
 msgid "Will be used in url (usually first name)."
 msgstr "وسوف تستخدم في رابط (عادة الاسم الأول)."
 
-#: desk/page/setup_wizard/setup_wizard.js:470
+#: desk/page/setup_wizard/setup_wizard.js:462
 msgid "Will be your login ID"
 msgstr "سيكون معرف تسجيل الدخول"
 
@@ -28539,7 +28443,7 @@ msgstr "سيتم عرض فقط إذا تم تمكين عناوين المقطع"
 msgid "Will run scheduled jobs only once a day for inactive sites. Default 4 days if set to 0."
 msgstr "سيتم تشغيل المهام المجدولة مرة واحدة فقط يوميًا للمواقع غير النشطة. الافتراضي 4 أيام إذا تم تعيينه على 0."
 
-#: public/js/frappe/form/print_utils.js:13
+#: public/js/frappe/form/print_utils.js:15
 msgid "With Letter head"
 msgstr "مع رئيس رسالة"
 
@@ -28561,12 +28465,10 @@ msgstr ""
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #. Option for the 'Comment Type' (Select) field in DocType 'Communication'
 #. Group in DocType's connections
-#. Label of a Link in the Build Workspace
 #. Name of a DocType
 #: core/doctype/comment/comment.json
 #: core/doctype/communication/communication.json
-#: core/doctype/doctype/doctype.json core/workspace/build/build.json
-#: public/js/workflow_builder/store.js:129
+#: core/doctype/doctype/doctype.json public/js/workflow_builder/store.js:129
 #: workflow/doctype/workflow/workflow.json
 msgid "Workflow"
 msgstr "سير العمل"
@@ -28676,11 +28578,6 @@ msgstr ""
 msgid "Workflow updated successfully"
 msgstr ""
 
-#. Description of the Onboarding Step 'Setup Approval Workflows'
-#: custom/onboarding_step/workflows/workflows.json
-msgid "Workflows allow you to define custom rules for the approval process of a particular document in ERPNext. You can also set complex Workflow Rules and set approval conditions."
-msgstr ""
-
 #. Label of the workspace_section (Section Break) field in DocType 'User'
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
@@ -28691,7 +28588,7 @@ msgstr ""
 msgid "Workspace"
 msgstr ""
 
-#: public/js/frappe/router.js:179
+#: public/js/frappe/router.js:173
 msgid "Workspace <b>{0}</b> does not exist"
 msgstr ""
 
@@ -28735,16 +28632,12 @@ msgstr ""
 msgid "Workspace not found"
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1306
-msgid "Workspace {0} Created Successfully"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:935
-msgid "Workspace {0} Deleted Successfully"
-msgstr ""
-
-#: public/js/frappe/views/workspace/workspace.js:713
+#: public/js/frappe/views/workspace/workspace.js:394
 msgid "Workspace {0} Edited Successfully"
+msgstr ""
+
+#: public/js/frappe/views/workspace/workspace.js:529
+msgid "Workspace {0} created"
 msgstr ""
 
 #. Option for the 'View' (Select) field in DocType 'Form Tour'
@@ -28855,7 +28748,7 @@ msgstr ""
 #: public/js/form_builder/utils.js:336
 #: public/js/frappe/form/controls/link.js:475
 #: public/js/frappe/list/list_sidebar_group_by.js:223
-#: public/js/frappe/views/reports/query_report.js:1526
+#: public/js/frappe/views/reports/query_report.js:1527
 #: website/doctype/help_article/templates/help_article.html:25
 msgid "Yes"
 msgstr "نعم"
@@ -28996,7 +28889,7 @@ msgstr ""
 msgid "You can disable this {0} instead of deleting it."
 msgstr ""
 
-#: core/doctype/file/file.py:691
+#: core/doctype/file/file.py:696
 msgid "You can increase the limit from System Settings."
 msgstr ""
 
@@ -29092,7 +28985,7 @@ msgid "You changed {0} to {1}"
 msgstr ""
 
 #: public/js/frappe/form/footer/form_timeline.js:140
-#: public/js/frappe/form/sidebar/form_sidebar.js:106
+#: public/js/frappe/form/sidebar/form_sidebar.js:96
 msgid "You created this"
 msgstr ""
 
@@ -29193,7 +29086,7 @@ msgstr "لديك غير مرئي {0}"
 msgid "You haven't added any Dashboard Charts or Number Cards yet."
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:470
+#: public/js/frappe/list/list_view.js:468
 msgid "You haven't created a {0} yet"
 msgstr ""
 
@@ -29202,11 +29095,11 @@ msgid "You hit the rate limit because of too many requests. Please try after som
 msgstr ""
 
 #: public/js/frappe/form/footer/form_timeline.js:151
-#: public/js/frappe/form/sidebar/form_sidebar.js:95
+#: public/js/frappe/form/sidebar/form_sidebar.js:105
 msgid "You last edited this"
 msgstr ""
 
-#: public/js/frappe/widgets/widget_dialog.js:347
+#: public/js/frappe/widgets/widget_dialog.js:339
 msgid "You must add atleast one link."
 msgstr ""
 
@@ -29305,7 +29198,7 @@ msgstr "لقد قمت بإلغاء متابعة هذا المستند"
 msgid "You viewed this"
 msgstr ""
 
-#: public/js/frappe/desk.js:528
+#: public/js/frappe/desk.js:545
 msgid "You've logged in as another user from another tab. Refresh this page to continue using system."
 msgstr ""
 
@@ -29396,12 +29289,7 @@ msgstr ""
 msgid "Your verification code is {0}"
 msgstr ""
 
-#. Success message of the Module Onboarding 'Website'
-#: website/module_onboarding/website/website.json
-msgid "Your website is all set up!"
-msgstr ""
-
-#: utils/data.py:1492
+#: utils/data.py:1507
 msgid "Zero"
 msgstr "صفر"
 
@@ -29444,7 +29332,7 @@ msgstr "أدخل_بعد"
 msgid "amend"
 msgstr "تعديل"
 
-#: public/js/frappe/utils/utils.js:396 utils/data.py:1500
+#: public/js/frappe/utils/utils.js:399 utils/data.py:1515
 msgid "and"
 msgstr "و"
 
@@ -29452,10 +29340,6 @@ msgstr "و"
 #: public/js/frappe/ui/sort_selector.js:48
 msgid "ascending"
 msgstr ""
-
-#: model/document.py:1379
-msgid "beginning with"
-msgstr "بدء ب"
 
 #. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
 #: desk/doctype/workspace/workspace.json
@@ -29505,7 +29389,8 @@ msgstr "إنشاء"
 msgid "cyan"
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1114
+#: public/js/frappe/form/controls/duration.js:208
+#: public/js/frappe/utils/utils.js:1117
 msgctxt "Days (Field: Duration)"
 msgid "d"
 msgstr "د"
@@ -29668,7 +29553,8 @@ msgstr ""
 msgid "gzip not found in PATH! This is required to take a backup."
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1118
+#: public/js/frappe/form/controls/duration.js:209
+#: public/js/frappe/utils/utils.js:1121
 msgctxt "Hours (Field: Duration)"
 msgid "h"
 msgstr "ح"
@@ -29740,7 +29626,8 @@ msgstr ""
 msgid "long"
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:1122
+#: public/js/frappe/form/controls/duration.js:210
+#: public/js/frappe/utils/utils.js:1125
 msgctxt "Minutes (Field: Duration)"
 msgid "m"
 msgstr "م"
@@ -29791,10 +29678,6 @@ msgstr "محاولات فاشلة لا"
 msgid "nonce"
 msgstr ""
 
-#: model/document.py:1378
-msgid "none of"
-msgstr "أيا من"
-
 #. Label of the notified (Check) field in DocType 'Reminder'
 #: automation/doctype/reminder/reminder.json
 msgid "notified"
@@ -29843,11 +29726,7 @@ msgstr ""
 msgid "on_update_after_submit"
 msgstr ""
 
-#: model/document.py:1377
-msgid "one of"
-msgstr "واحدة من"
-
-#: public/js/frappe/utils/utils.js:393 www/login.html:87 www/login.py:105
+#: public/js/frappe/utils/utils.js:396 www/login.html:87 www/login.py:106
 msgid "or"
 msgstr "أو"
 
@@ -29932,7 +29811,8 @@ msgstr "استجابة"
 msgid "restored {0} as {1}"
 msgstr "استعادة {0} ك {1}"
 
-#: public/js/frappe/utils/utils.js:1126
+#: public/js/frappe/form/controls/duration.js:211
+#: public/js/frappe/utils/utils.js:1129
 msgctxt "Seconds (Field: Duration)"
 msgid "s"
 msgstr "س"
@@ -30165,7 +30045,7 @@ msgstr "{0} الرسم البياني"
 #: core/page/dashboard_view/dashboard_view.js:67
 #: public/js/frappe/ui/toolbar/search_utils.js:347
 #: public/js/frappe/ui/toolbar/search_utils.js:348
-#: public/js/frappe/utils/utils.js:930
+#: public/js/frappe/utils/utils.js:933
 #: public/js/frappe/views/dashboard/dashboard_view.js:10
 msgid "{0} Dashboard"
 msgstr "{0} لوحة المعلومات"
@@ -30190,7 +30070,7 @@ msgstr ""
 
 #: public/js/frappe/ui/toolbar/search_utils.js:83
 #: public/js/frappe/ui/toolbar/search_utils.js:84
-#: public/js/frappe/utils/utils.js:924
+#: public/js/frappe/utils/utils.js:927
 #: public/js/frappe/widgets/chart_widget.js:318 www/list.html:4 www/list.html:8
 msgid "{0} List"
 msgstr "قائمة {0}"
@@ -30203,7 +30083,7 @@ msgstr "{0} م"
 msgid "{0} Map"
 msgstr ""
 
-#: public/js/frappe/utils/utils.js:927
+#: public/js/frappe/utils/utils.js:930
 msgid "{0} Modules"
 msgstr "{0} وحدات"
 
@@ -30217,7 +30097,7 @@ msgstr ""
 
 #: public/js/frappe/ui/toolbar/search_utils.js:95
 #: public/js/frappe/ui/toolbar/search_utils.js:96
-#: public/js/frappe/utils/utils.js:921
+#: public/js/frappe/utils/utils.js:924
 #: public/js/frappe/widgets/chart_widget.js:326
 msgid "{0} Report"
 msgstr "{0} تقرير"
@@ -30238,7 +30118,7 @@ msgid "{0} Tree"
 msgstr "{0} شجرة"
 
 #: public/js/frappe/form/footer/form_timeline.js:128
-#: public/js/frappe/form/sidebar/form_sidebar.js:86
+#: public/js/frappe/form/sidebar/form_sidebar.js:75
 msgid "{0} Web page views"
 msgstr "{0} مشاهدات الصفحة"
 
@@ -30263,7 +30143,7 @@ msgstr "{0} غير مشترك أصلاً"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0} تم إلغاء الاشتراك في {1} {2}"
 
-#: utils/data.py:1683
+#: utils/data.py:1698
 msgid "{0} and {1}"
 msgstr "{0} و {1}"
 
@@ -30356,7 +30236,7 @@ msgstr ""
 msgid "{0} comments"
 msgstr "{0} تعليقات"
 
-#: core/doctype/doctype/doctype.py:1574
+#: core/doctype/doctype/doctype.py:1590
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr ""
 
@@ -30365,7 +30245,7 @@ msgid "{0} created successfully"
 msgstr "تم إنشاء {0} بنجاح"
 
 #: public/js/frappe/form/footer/form_timeline.js:141
-#: public/js/frappe/form/sidebar/form_sidebar.js:107
+#: public/js/frappe/form/sidebar/form_sidebar.js:97
 msgid "{0} created this"
 msgstr ""
 
@@ -30477,11 +30357,11 @@ msgstr "{0} في الصف {1} لا يمكن أن يكون لها عنوان URL 
 msgid "{0} is a mandatory field"
 msgstr "{0} حقل إلزامي"
 
-#: core/doctype/file/file.py:504
+#: core/doctype/file/file.py:509
 msgid "{0} is a not a valid zip file"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1587
+#: core/doctype/doctype/doctype.py:1603
 msgid "{0} is an invalid Data field."
 msgstr "{0} هو حقل بيانات غير صالح."
 
@@ -30574,7 +30454,7 @@ msgstr ""
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} ليس تنسيق تقرير صالحًا. يجب أن يكون تنسيق التقرير مما يلي {1}"
 
-#: core/doctype/file/file.py:484
+#: core/doctype/file/file.py:489
 msgid "{0} is not a zip file"
 msgstr ""
 
@@ -30615,16 +30495,16 @@ msgstr ""
 msgid "{0} is within {1}"
 msgstr ""
 
-#: public/js/frappe/list/list_view.js:1655
+#: public/js/frappe/list/list_view.js:1652
 msgid "{0} items selected"
 msgstr "{0} العناصر المحددة"
 
-#: core/doctype/user/user.py:1347
+#: core/doctype/user/user.py:1349
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr ""
 
 #: public/js/frappe/form/footer/form_timeline.js:152
-#: public/js/frappe/form/sidebar/form_sidebar.js:96
+#: public/js/frappe/form/sidebar/form_sidebar.js:106
 msgid "{0} last edited this"
 msgstr ""
 
@@ -30652,11 +30532,23 @@ msgstr "قبل {0} دقائق"
 msgid "{0} months ago"
 msgstr "قبل {0} أشهر"
 
-#: model/document.py:1633
+#: model/document.py:1635
 msgid "{0} must be after {1}"
 msgstr "{0} يجب أن يكون بعد {1}"
 
-#: utils/csvutils.py:158
+#: model/document.py:1396
+msgid "{0} must be beginning with '{1}'"
+msgstr ""
+
+#: model/document.py:1398
+msgid "{0} must be equal to '{1}'"
+msgstr ""
+
+#: model/document.py:1394
+msgid "{0} must be none of {1}"
+msgstr ""
+
+#: model/document.py:1392 utils/csvutils.py:158
 msgid "{0} must be one of {1}"
 msgstr "{0} يجب أن يكون واحدا من {1}"
 
@@ -30667,6 +30559,10 @@ msgstr "يجب تعيين {0} أولا"
 #: model/base_document.py:656
 msgid "{0} must be unique"
 msgstr "{0} يجب أن تكون فريدة من نوعها"
+
+#: model/document.py:1400
+msgid "{0} must be {1} {2}"
+msgstr ""
 
 #: core/doctype/language/language.py:42
 msgid "{0} must begin and end with a letter and can only contain letters,\n"
@@ -30685,11 +30581,11 @@ msgstr "{0} غير مسموح بإعادة تسميته"
 msgid "{0} not found"
 msgstr "لم يتم العثور على {0}"
 
-#: core/doctype/report/report.py:413 public/js/frappe/list/list_view.js:1029
+#: core/doctype/report/report.py:413 public/js/frappe/list/list_view.js:1026
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
 
-#: public/js/frappe/list/list_view.js:1031
+#: public/js/frappe/list/list_view.js:1028
 msgid "{0} of {1} ({2} rows with children)"
 msgstr "{0} من {1} ({2} صفوف تحتوي على أطفال)"
 
@@ -30697,12 +30593,12 @@ msgstr "{0} من {1} ({2} صفوف تحتوي على أطفال)"
 msgid "{0} of {1} sent"
 msgstr ""
 
-#: utils/data.py:1503
+#: utils/data.py:1518
 msgctxt "Money in words"
 msgid "{0} only."
 msgstr ""
 
-#: utils/data.py:1673
+#: utils/data.py:1688
 msgid "{0} or {1}"
 msgstr "{0} أو {1}"
 
@@ -30882,31 +30778,31 @@ msgstr "{0}، الصف {1}"
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) سيتم اقتطاعه، حيث أن الحد الأقصى المسموح به هو {2}"
 
-#: core/doctype/doctype/doctype.py:1771
+#: core/doctype/doctype/doctype.py:1785
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: لا يمكن تعيين تعديل بدون إلغاء"
 
-#: core/doctype/doctype/doctype.py:1789
+#: core/doctype/doctype/doctype.py:1803
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr "{0}: لا يمكن تعيين معدل إذا لم يتم إرساله"
 
-#: core/doctype/doctype/doctype.py:1787
+#: core/doctype/doctype/doctype.py:1801
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr "{0} : لا يمكن تحديد تعيين بالتأكيد إذا لم يكن قابل للتأكيد"
 
-#: core/doctype/doctype/doctype.py:1766
+#: core/doctype/doctype/doctype.py:1780
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr "{0}: لا يمكن تعيين إلغاء بدون إرسال"
 
-#: core/doctype/doctype/doctype.py:1773
+#: core/doctype/doctype/doctype.py:1787
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0} : لا يمكن تحديد استيراد دون إنشاء"
 
-#: core/doctype/doctype/doctype.py:1769
+#: core/doctype/doctype/doctype.py:1783
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr "{0} : لا يمكن تحديد تأكيد ، الغاء ، تعديل دون كتابة"
 
-#: core/doctype/doctype/doctype.py:1793
+#: core/doctype/doctype/doctype.py:1807
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: لا يمكن تعيين استيراد كما {1} غير قابل للاستيراد"
 
@@ -30914,43 +30810,43 @@ msgstr "{0}: لا يمكن تعيين استيراد كما {1} غير قابل 
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: فشل في إرفاق وثيقة متكررة جديدة. لتمكين إرفاق المستند في رسالة البريد الإلكتروني لإشعار التكرار التلقائي ، قم بتمكين {1} في إعدادات الطباعة"
 
-#: core/doctype/doctype/doctype.py:1395
+#: core/doctype/doctype/doctype.py:1411
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: لا يمكن تعيين الحقل &#39;{1}&#39; على أنه فريد لأنه يحتوي على قيم غير فريدة"
 
-#: core/doctype/doctype/doctype.py:1303
+#: core/doctype/doctype/doctype.py:1319
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: الحقل {1} في الصف {2} لا يمكن إخفاؤه وإجباره دون التقصير"
 
-#: core/doctype/doctype/doctype.py:1262
+#: core/doctype/doctype/doctype.py:1278
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: الحقل {1} من النوع {2} لا يمكن أن يكون إلزاميًا"
 
-#: core/doctype/doctype/doctype.py:1250
+#: core/doctype/doctype/doctype.py:1266
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: اسم الحقل {1} يظهر عدة مرات في الصفوف {2}"
 
-#: core/doctype/doctype/doctype.py:1382
+#: core/doctype/doctype/doctype.py:1398
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: لا يمكن أن يكون Fieldtype {1} لـ {2} فريدًا"
 
-#: core/doctype/doctype/doctype.py:1726
+#: core/doctype/doctype/doctype.py:1740
 msgid "{0}: No basic permissions set"
 msgstr "{0} : لم يتم تحديد صلاحيات أساسية"
 
-#: core/doctype/doctype/doctype.py:1740
+#: core/doctype/doctype/doctype.py:1754
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0} قاعدة واحدة فقط سمح لها نفس الدور، المستوى و{1}"
 
-#: core/doctype/doctype/doctype.py:1284
+#: core/doctype/doctype/doctype.py:1300
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: يجب أن تكون الخيارات نوع DocType صالحًا للحقل {1} في الصف {2}"
 
-#: core/doctype/doctype/doctype.py:1273
+#: core/doctype/doctype/doctype.py:1289
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: الخيارات المطلوبة لحقل نوع الرابط أو الجدول {1} في الصف {2}"
 
-#: core/doctype/doctype/doctype.py:1291
+#: core/doctype/doctype/doctype.py:1307
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: يجب أن تكون الخيارات {1} هي نفس اسم النمط العقلي {2} للحقل {3}"
 
@@ -30958,7 +30854,7 @@ msgstr "{0}: يجب أن تكون الخيارات {1} هي نفس اسم الن
 msgid "{0}: Other permission rules may also apply"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1755
+#: core/doctype/doctype/doctype.py:1769
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0} : صلاحيات على مستوى 0 يجب تحديده قبل أن يتم تحديد صلاحيات أعلى"
 
@@ -30966,13 +30862,12 @@ msgstr "{0} : صلاحيات على مستوى 0 يجب تحديده قبل أن
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1237
+#: core/doctype/doctype/doctype.py:1253
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr ""
 
 #: contacts/doctype/address/address.js:35
 #: contacts/doctype/contact/contact.js:88
-#: public/js/frappe/views/workspace/workspace.js:209
 msgid "{0}: {1}"
 msgstr ""
 
@@ -30984,7 +30879,7 @@ msgstr "{0}: تم تعيين {1} على الحالة {2}"
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} ضد {2}"
 
-#: core/doctype/doctype/doctype.py:1403
+#: core/doctype/doctype/doctype.py:1419
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}: لا يمكن فهرسة Fieldtype {1} لـ {2}"
 
@@ -31004,7 +30899,7 @@ msgstr ""
 msgid "{count} rows selected"
 msgstr ""
 
-#: core/doctype/doctype/doctype.py:1457
+#: core/doctype/doctype/doctype.py:1473
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} غير صالح كأسم حقل. يجب أن يكون {{field_name}}."
 
@@ -31017,11 +30912,11 @@ msgstr ""
 msgid "{} Complete"
 msgstr "{} اكتمال"
 
-#: utils/data.py:2420
+#: utils/data.py:2435
 msgid "{} Invalid python code on line {}"
 msgstr ""
 
-#: utils/data.py:2429
+#: utils/data.py:2444
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr ""
 
@@ -31043,7 +30938,7 @@ msgstr ""
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr ""
 
-#: utils/data.py:124
+#: utils/data.py:125
 msgid "{} is not a valid date string."
 msgstr "{} ليست سلسلة تاريخ صالحة."
 

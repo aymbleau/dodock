@@ -19,9 +19,6 @@ from csv import reader, writer
 from pypika.terms import PseudoColumn
 
 import frappe
-from frappe.gettext.extractors.javascript import extract_javascript
-from frappe.gettext.extractors.utils import extract_messages_from_code, is_translatable
-from frappe.gettext.translate import get_translations_from_mo
 from frappe.query_builder import DocType, Field
 from frappe.utils import cstr, get_bench_path, is_html, strip, strip_html_tags, unique
 from frappe.utils.csvutils import to_csv

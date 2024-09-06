@@ -317,6 +317,7 @@ class EmailServer:
 		)
 
 	def make_error_msg(self, uid, msg_num):
+		partial_mail = None
 		traceback = frappe.get_traceback(with_context=True)
 		with suppress(Exception):
 			# retrieve headers
@@ -693,7 +694,9 @@ class InboundMail(Email):
 		if not self.message_id:
 			return
 
-		return Communication.find_one_by_filters(message_id=self.message_id, email_account=self.email_account.name, order_by="creation DESC")
+		return Communication.find_one_by_filters(
+			message_id=self.message_id, email_account=self.email_account.name, order_by="creation DESC"
+		)
 
 	def is_sender_same_as_receiver(self):
 		return self.from_email == self.email_account.email_id

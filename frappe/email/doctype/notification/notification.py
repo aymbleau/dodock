@@ -11,7 +11,7 @@ from frappe.core.doctype.sms_settings.sms_settings import send_sms
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 from frappe.model.document import Document
 from frappe.modules.utils import export_module_json, get_doc_module
-from frappe.utils import add_to_date, cast, nowdate, validate_email_address
+from frappe.utils import add_to_date, cast, now_datetime, nowdate, validate_email_address
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
 from frappe.utils.safe_exec import get_safe_globals
@@ -35,6 +35,8 @@ class Notification(Document):
 		channel: DF.Literal["Email", "External Collaboration Tool", "System Notification", "SMS"]
 		condition: DF.Code | None
 		date_changed: DF.Literal[None]
+		datetime_changed: DF.Literal[None]
+		datetime_last_run: DF.Datetime | None
 		days_in_advance: DF.Int
 		document_type: DF.Link
 		enabled: DF.Check
@@ -46,6 +48,8 @@ class Notification(Document):
 			"Cancel",
 			"Days After",
 			"Days Before",
+			"Minutes After",
+			"Minutes Before",
 			"Value Change",
 			"Method",
 			"Custom",
@@ -55,6 +59,7 @@ class Notification(Document):
 		message: DF.Code | None
 		message_type: DF.Literal["Markdown", "HTML", "Plain Text", "Rich Text", "Block Editor"]
 		method: DF.Data | None
+		minutes_offset: DF.Int
 		module: DF.Link | None
 		print_format: DF.Link | None
 		property_value: DF.Data | None
@@ -133,6 +138,16 @@ class Notification(Document):
 
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
+
+		if self.event in ("Minutes Before", "Minutes After"):
+			if not self.datetime_changed:
+				frappe.throw(_("Please specify which datetime field must be checked"))
+			if not self.minutes_offset:
+				frappe.throw(_("Please specify the minutes offset"))
+			if self.minutes_offset < 10:
+				frappe.throw(
+					_("Please specify at least 10 minutes due to the trigger cadence of the scheduler")
+				)
 
 		if self.event == "Value Change" and not self.value_changed:
 			frappe.throw(_("Please specify which value field must be checked"))
@@ -231,6 +246,52 @@ def get_context(context):
 			doc = frappe.get_doc(self.document_type, d.name)
 
 			if self.condition and not safe_block_eval(self.condition, None, get_context(doc)):
+				continue
+
+			docs.append(doc)
+
+		return docs
+
+	def get_documents_for_this_moment(self) -> list[Document]:
+		"""
+		Get list of documents that will be triggered at this moment.
+
+		This method retrieves documents based on the specified datetime field and minutes offset.
+		It considers documents that fall within the time range from the last run time plus the offset
+		up to the current time plus the offset.
+
+		Returns:
+		        list: A list of document objects that meet the criteria for notification.
+		"""
+		docs = []
+
+		offset_in_minutes = self.minutes_offset
+		if self.event == "Minutes After":
+			offset_in_minutes = -offset_in_minutes
+
+		now = now_datetime()  # reference now
+
+		if not self.datetime_last_run:
+			self.datetime_last_run = add_to_date(now, minutes=-5)  # one ficticious scheduler tick earlier
+
+		reference_datetime_start = add_to_date(self.datetime_last_run, minutes=offset_in_minutes)
+		reference_datetime_end = add_to_date(now, minutes=offset_in_minutes)
+
+		doc_list = frappe.get_all(
+			self.document_type,
+			fields="name",
+			filters=[
+				{self.datetime_changed: (">=", reference_datetime_start)},
+				{self.datetime_changed: ("<=", reference_datetime_end)},
+			],
+		)
+
+		self.db_set("datetime_last_run", now)  # set reference now for next run
+
+		for d in doc_list:
+			doc = frappe.get_doc(self.document_type, d.name)
+
+			if self.condition and not frappe.safe_eval(self.condition, None, get_context(doc)):
 				continue
 
 			docs.append(doc)
@@ -608,6 +669,10 @@ def get_documents_for_today(notification):
 	return [d.name for d in notification.get_documents_for_today()]
 
 
+def trigger_offset_alerts():
+	trigger_notifications(None, "offset")
+
+
 def trigger_daily_alerts():
 	trigger_notifications(None, "daily")
 
@@ -626,7 +691,20 @@ def trigger_notifications(doc, method=None):
 
 			for doc in alert.get_documents_for_today():
 				evaluate_alert(doc, alert, alert.event)
-				frappe.db.commit()
+				#  this is the end of the transaction in the alert trigger stack
+				frappe.db.commit()  # nosemgrep
+
+	elif method == "offset":
+		doc_list = frappe.get_all(
+			"Notification", filters={"event": ("in", ("Minutes Before", "Minutes After")), "enabled": 1}
+		)
+		for d in doc_list:
+			alert = frappe.get_doc("Notification", d.name)
+
+			for doc in alert.get_documents_for_this_moment():
+				evaluate_alert(doc, alert, alert.event)
+				#  this is the end of the transaction in the alert trigger stack
+				frappe.db.commit()  # nosemgrep
 
 
 def evaluate_alert(doc: Document, alert, event=None):

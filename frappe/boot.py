@@ -122,9 +122,6 @@ def get_bootinfo():
 		"Geolocation Settings", "enable_address_autocompletion"
 	)
 
-	if sentry_dsn := get_sentry_dsn():
-		bootinfo.sentry_dsn = sentry_dsn
-
 	return bootinfo
 
 

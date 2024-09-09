@@ -118,6 +118,9 @@ def get_bootinfo():
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"
 	) and frappe.db.get_single_value("Google Settings", "api_key")
+	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
+		"Geolocation Settings", "enable_address_autocompletion"
+	)
 
 	return bootinfo
 

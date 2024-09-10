@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-09-10 11:03+0009\n"
+"POT-Creation-Date: 2024-09-10 11:05+0009\n"
 "PO-Revision-Date: 2024-08-30 09:00+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -6168,7 +6168,7 @@ msgstr "Créer & Continuer"
 
 #: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:49
 msgid "Create Address"
-msgstr ""
+msgstr "Créer l'adresse"
 
 #: public/js/frappe/views/reports/query_report.js:191
 #: public/js/frappe/views/reports/query_report.js:236
@@ -8947,7 +8947,7 @@ msgstr "Modifier"
 #: website/doctype/web_form/templates/web_form.html:22
 msgctxt "Button in web form"
 msgid "Edit"
-msgstr ""
+msgstr "Modifier"
 
 #: public/js/frappe/form/grid_row.js:337
 msgctxt "Edit grid row"
@@ -8956,7 +8956,7 @@ msgstr "Détails"
 
 #: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:66
 msgid "Edit Address in Form"
-msgstr ""
+msgstr "Ouvrir le formulaire complet"
 
 #: templates/emails/auto_email_report.html:63
 msgid "Edit Auto Email Report Settings"
@@ -9477,7 +9477,7 @@ msgstr "Activer"
 #. 'Geolocation Settings'
 #: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "Enable Address Autocompletion"
-msgstr ""
+msgstr "Activer l'auto-complétion d'adresses"
 
 #: automation/doctype/auto_repeat/auto_repeat.py:114
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
@@ -11818,7 +11818,7 @@ msgstr "Cartes de document génériques"
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
 #: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "Geoapify"
-msgstr ""
+msgstr "Geoapify"
 
 #. Label of the map_location (Geolocation) field in DocType 'Address'
 #. Option for the 'Type' (Select) field in DocType 'DocField'
@@ -11833,7 +11833,7 @@ msgstr "Géolocalisation"
 #. Name of a DocType
 #: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "Geolocation Settings"
-msgstr ""
+msgstr "Paramètres de Géolocalisation"
 
 #: email/doctype/notification/notification.js:250
 msgid "Get Alerts for Today"
@@ -12266,7 +12266,7 @@ msgstr "HEAD"
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
 #: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "HERE"
-msgstr ""
+msgstr "HERE"
 
 #. Option for the 'Time Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
@@ -18040,7 +18040,7 @@ msgstr "N°"
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
 #: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "Nomatim"
-msgstr ""
+msgstr "Nominatim"
 
 #. Label of the non_negative (Check) field in DocType 'DocField'
 #. Label of the non_negative (Check) field in DocType 'Custom Field'
@@ -25819,7 +25819,7 @@ msgstr "Les caractères spéciaux, à l'exception de '-', '#', '.', '/', '{{' et
 #. Description of the 'Timeout (In Seconds)' (Int) field in DocType 'Report'
 #: core/doctype/report/report.json
 msgid "Specify a custom timeout, default timeout is 1500 seconds"
-msgstr ""
+msgstr "Définir une limite de temps de calcul (1500 secondes par défaut)"
 
 #. Label of the splash_image (Attach Image) field in DocType 'Website Settings'
 #: website/doctype/website_settings/website_settings.json
@@ -27774,7 +27774,7 @@ msgstr "Ce format est utilisé si un format spécifique au pays n'est pas trouv�
 
 #: integrations/doctype/geolocation_settings/geolocation_settings.py:52
 msgid "This geolocation provider is not supported yet."
-msgstr ""
+msgstr "Ce fournisseur de géocodage n'est pas encore disponible"
 
 #. Description of the 'Header' (HTML Editor) field in DocType 'Website
 #. Slideshow'
@@ -28097,7 +28097,7 @@ msgstr "Timeout"
 #. Label of the timeout (Int) field in DocType 'Report'
 #: core/doctype/report/report.json
 msgid "Timeout (In Seconds)"
-msgstr ""
+msgstr "Timeout (en secondes)"
 
 #. Label of the timeseries (Check) field in DocType 'Dashboard Chart Source'
 #: desk/doctype/dashboard_chart_source/dashboard_chart_source.json
@@ -29589,7 +29589,7 @@ msgstr "Détails de l'utilisateur"
 #. Name of a report
 #: core/report/user_doctype_permissions/user_doctype_permissions.json
 msgid "User Doctype Permissions"
-msgstr ""
+msgstr "Récapitulatif des permissions par utilisateur"
 
 #. Name of a DocType
 #: core/doctype/user_document_type/user_document_type.json
@@ -30151,7 +30151,7 @@ msgstr "Voir les commentaires"
 
 #: core/doctype/user/user.js:149
 msgid "View Doctype Permissions"
-msgstr ""
+msgstr "Voir récapitulatif des permissions"
 
 #: public/js/frappe/ui/notifications/notifications.js:226
 msgid "View Full Log"

@@ -61,7 +61,7 @@ msgstr "${values.doctype_name} a été ajouté à la file d'attente pour optimis
 #. Label of the head_html (Code) field in DocType 'Website Settings'
 #: website/doctype/website_settings/website_settings.json
 msgid "&lt;head&gt; HTML"
-msgstr "HTML"
+msgstr "HTML du &lt;head&gt;"
 
 #: public/js/form_builder/store.js:206
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
@@ -3983,7 +3983,7 @@ msgstr "Taille de la mémoire tampon"
 
 #: workflow/doctype/workflow/workflow_list.js:18
 msgid "Build {0}"
-msgstr "Configurer"
+msgstr "Éditer {0}"
 
 #: templates/includes/footer/footer_powered.html:1
 msgid "Built on Dodock"
@@ -9406,7 +9406,7 @@ msgstr "Adresse email dont les contacts seront synchronisés"
 
 #: email/doctype/email_group/email_group.js:21
 msgid "Email Addresses"
-msgstr "Adresse email"
+msgstr "Adresses email"
 
 #. Label of a Link in the Settings Workspace
 #. Name of a DocType
@@ -11029,7 +11029,7 @@ msgstr "Le nom de champ {0} n'est pas autorisé"
 #: website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
 #: website/doctype/web_template/web_template.json
 msgid "Fields"
-msgstr "Champ"
+msgstr "Champs"
 
 #. Label of the fields_multicheck (HTML) field in DocType 'Data Export'
 #: core/doctype/data_export/data_export.json
@@ -22039,7 +22039,7 @@ msgstr "Lu par le destinataire le"
 
 #: desk/doctype/note/note.js:10
 msgid "Read mode"
-msgstr "Lecture seule"
+msgstr "Mode lecture"
 
 #: utils/safe_exec.py:97
 msgid "Read the documentation to know more"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-30 08:57+0009\n"
+"POT-Creation-Date: 2024-09-10 11:03+0009\n"
 "PO-Revision-Date: 2024-08-30 09:00+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -922,9 +922,11 @@ msgid "API Endpoint Args"
 msgstr "Args de paramètres API"
 
 #. Label of the api_key (Data) field in DocType 'User'
+#. Label of the api_key (Password) field in DocType 'Geolocation Settings'
 #. Label of the api_key (Data) field in DocType 'Google Settings'
 #. Label of the sb_01 (Section Break) field in DocType 'Google Settings'
 #: core/doctype/user/user.json
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
 #: integrations/doctype/google_settings/google_settings.json
 msgid "API Key"
 msgstr "Clé API"
@@ -2192,7 +2194,7 @@ msgstr "Autorisation de DocType, DocType. Soyez prudent !"
 msgid "Already Registered"
 msgstr "Déjà Inscrit"
 
-#: desk/form/assign_to.py:135
+#: desk/form/assign_to.py:143
 msgid "Already in the following Users ToDo list:{0}"
 msgstr "Déjà dans la ToDo list des utilisateurs suivants: {0}"
 
@@ -2426,7 +2428,7 @@ msgstr "Ajouter les emails au dossier 'Envoyé'"
 msgid "Append To"
 msgstr "Ajouter à"
 
-#: email/doctype/email_account/email_account.py:185
+#: email/doctype/email_account/email_account.py:186
 msgid "Append To can be one of {0}"
 msgstr "Ajouter À peut être l'un des {0}"
 
@@ -2666,7 +2668,7 @@ msgstr "Arial"
 msgid "As a best practice, do not assign the same set of permission rule to different Roles. Instead, set multiple Roles to the same User."
 msgstr "La meilleure pratique est de ne pas attribuer le même ensemble de règle d'autorisation pour différents Rôles. Définissez plutôt plusieurs Rôles à un même utilisateur."
 
-#: desk/form/assign_to.py:105
+#: desk/form/assign_to.py:113
 msgid "As document sharing is disabled, please give them the required permissions before assigning."
 msgstr "Le partage de document est désactivé, veuillez donner les bonnes autorisations avant d'assigner quelqu'un."
 
@@ -2808,7 +2810,7 @@ msgstr "Règles d'attribution"
 msgid "Assignment Update on {0}"
 msgstr "Vous avez été assigné sur le document {0}"
 
-#: desk/form/assign_to.py:76
+#: desk/form/assign_to.py:77
 msgid "Assignment for {0} {1}"
 msgstr "Assignation au type de document {0} : {1}"
 
@@ -3000,7 +3002,7 @@ msgstr "Authentification"
 msgid "Authentication Apps you can use are: "
 msgstr "Les Applications d'Authentification que vous pouvez utiliser sont:"
 
-#: email/doctype/email_account/email_account.py:302
+#: email/doctype/email_account/email_account.py:303
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr "L'authentification à échoué pendant la réception des email pour le compte: {0}"
 
@@ -3212,11 +3214,11 @@ msgstr "Message automatique"
 msgid "Automatic"
 msgstr "Automatique"
 
-#: email/doctype/email_account/email_account.py:702
+#: email/doctype/email_account/email_account.py:703
 msgid "Automatic Linking can be activated only for one Email Account."
 msgstr "La liaison automatique ne peut être activée que pour un seul compte email."
 
-#: email/doctype/email_account/email_account.py:699
+#: email/doctype/email_account/email_account.py:700
 msgid "Automatic Linking can be activated only if Incoming is enabled."
 msgstr "La liaison automatique ne peut être activée que si les emails entrants sont autorisés."
 
@@ -3542,7 +3544,9 @@ msgstr "Code barre"
 msgid "Base Distinguished Name (DN)"
 msgstr "\"Distinguished Name\" (DN) de base"
 
+#. Label of the base_url (Data) field in DocType 'Geolocation Settings'
 #. Label of the base_url (Data) field in DocType 'Social Login Key'
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
 #: integrations/doctype/social_login_key/social_login_key.json
 msgid "Base URL"
 msgstr "URL de base"
@@ -4328,7 +4332,7 @@ msgstr "Annulation des documents"
 msgid "Cancelling {0}"
 msgstr "Annulation de {0}"
 
-#: core/doctype/prepared_report/prepared_report.py:254
+#: core/doctype/prepared_report/prepared_report.py:255
 msgid "Cannot Download Report due to insufficient permissions"
 msgstr "Vous ne pouvez pas télécharger le rapport car vos autorisations sont insuffisantes."
 
@@ -4451,7 +4455,7 @@ msgstr "Impossible de modifier une notification standard. Pour l'éditer, veuill
 msgid "Cannot edit Standard charts"
 msgstr "Impossible de modifier les graphiques standard"
 
-#: core/doctype/report/report.py:70
+#: core/doctype/report/report.py:71
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "Modification du rapport standard impossible. Veuillez le dupliquer et créer un nouveau rapport"
 
@@ -4488,7 +4492,7 @@ msgstr "Impossible de trouver le fichier {} sur le disque"
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
-#: printing/page/print/print.js:839
+#: printing/page/print/print.js:842
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format d'impression"
 
@@ -5712,7 +5716,7 @@ msgstr "Configurez différents aspects de la manière dont est nommé un documen
 msgid "Configure {0}"
 msgstr "Configurer {0}"
 
-#: core/doctype/user/user.js:384 public/js/frappe/dom.js:343
+#: core/doctype/user/user.js:393 public/js/frappe/dom.js:343
 #: public/js/frappe/form/controls/block_editor/messages.js:55
 #: www/update-password.html:30
 msgid "Confirm"
@@ -5728,7 +5732,7 @@ msgstr "Confirmation"
 msgid "Confirm Deletion of Account"
 msgstr "Confirmer la suppression du compte"
 
-#: core/doctype/user/user.js:180
+#: core/doctype/user/user.js:189
 msgid "Confirm New Password"
 msgstr "Confirmer le nouveau mot de passe"
 
@@ -6019,7 +6023,7 @@ msgstr "Les types de documents centraux ne peuvent pas être personnalisés"
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "Les modules centraux {0} ne peuvent pas être ajoutés à la recherche globale"
 
-#: printing/page/print/print.js:614
+#: printing/page/print/print.js:617
 msgid "Correct version :"
 msgstr "Version correcte:"
 
@@ -6162,6 +6166,10 @@ msgstr "Créer"
 msgid "Create & Continue"
 msgstr "Créer & Continuer"
 
+#: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:49
+msgid "Create Address"
+msgstr ""
+
 #: public/js/frappe/views/reports/query_report.js:191
 #: public/js/frappe/views/reports/query_report.js:236
 msgid "Create Card"
@@ -6219,7 +6227,7 @@ msgstr "Créer un nouveau type de document"
 msgid "Create New Kanban Board"
 msgstr "Créer un nouveau tableau Kanban"
 
-#: core/doctype/user/user.js:256
+#: core/doctype/user/user.js:265
 msgid "Create User Email"
 msgstr "Créer un compte email pour l'utilisateur"
 
@@ -7189,7 +7197,7 @@ msgstr "Boîte de Réception par Défaut"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#: email/doctype/email_account/email_account.py:201
+#: email/doctype/email_account/email_account.py:202
 msgid "Default Incoming"
 msgstr "Définir comme étant le compte d'email entrant par défaut"
 
@@ -7209,7 +7217,7 @@ msgstr "Masque par défaut"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#: email/doctype/email_account/email_account.py:208
+#: email/doctype/email_account/email_account.py:209
 msgid "Default Outgoing"
 msgstr "Définir comme étant le compte d'emails sortants par défaut"
 
@@ -7323,7 +7331,7 @@ msgstr "Valeur par Défaut"
 msgid "Defaults"
 msgstr "Valeurs Par Défaut"
 
-#: email/doctype/email_account/email_account.py:214
+#: email/doctype/email_account/email_account.py:215
 msgid "Defaults Updated"
 msgstr "Valeurs par défaut mises à jour"
 
@@ -7852,7 +7860,7 @@ msgstr "Désactiver les inscriptions"
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: email/doctype/email_account/email_account.js:232
+#: email/doctype/email_account/email_account.js:236
 msgid "Disabled Auto Reply"
 msgstr "Réponse automatique désactivée"
 
@@ -8068,6 +8076,7 @@ msgstr ""
 #: core/doctype/version/version.json
 #: core/report/data_integrity/data_integrity.js:9
 #: core/report/permitted_documents_for_user/permitted_documents_for_user.js:15
+#: core/report/user_doctype_permissions/user_doctype_permissions.py:38
 #: custom/doctype/client_script/client_script.json
 #: custom/doctype/custom_field/custom_field.json
 #: custom/doctype/property_setter/property_setter.json
@@ -8513,7 +8522,7 @@ msgstr "Le changement de nom du document de {0} à {1} a été mis en file d'att
 msgid "Document type is required to create a dashboard chart"
 msgstr "Le type de document est requis pour créer un graphie de tableau de bord"
 
-#: email/doctype/notification/notification.py:295
+#: email/doctype/notification/notification.py:330
 msgid "Document update failed"
 msgstr "La mise à jour du document a échoué"
 
@@ -8935,10 +8944,19 @@ msgctxt "Button in list view actions menu"
 msgid "Edit"
 msgstr "Modifier"
 
+#: website/doctype/web_form/templates/web_form.html:22
+msgctxt "Button in web form"
+msgid "Edit"
+msgstr ""
+
 #: public/js/frappe/form/grid_row.js:337
 msgctxt "Edit grid row"
 msgid "Edit"
 msgstr "Détails"
+
+#: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:66
+msgid "Edit Address in Form"
+msgstr ""
 
 #: templates/emails/auto_email_report.html:63
 msgid "Edit Auto Email Report Settings"
@@ -9036,11 +9054,6 @@ msgstr "Modifier les propriétés"
 #: public/js/frappe/widgets/widget_dialog.js:48
 msgid "Edit Quick List"
 msgstr "Modifier la liste rapide"
-
-#: website/doctype/web_form/templates/web_form.html:22
-msgctxt "Button in web form"
-msgid "Edit Response"
-msgstr "Modifier la réponse"
 
 #: printing/page/print_format_builder/print_format_builder.js:436
 msgid "Edit Section"
@@ -9204,7 +9217,7 @@ msgstr "Emails & Notifications"
 msgid "Email Account"
 msgstr "Compte email"
 
-#: email/doctype/email_account/email_account.py:306
+#: email/doctype/email_account/email_account.py:307
 msgid "Email Account Disabled."
 msgstr "Compte email désactivé"
 
@@ -9460,6 +9473,12 @@ msgstr "Colonne vide"
 msgid "Enable"
 msgstr "Activer"
 
+#. Label of the enable_address_autocompletion (Check) field in DocType
+#. 'Geolocation Settings'
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
+msgid "Enable Address Autocompletion"
+msgstr ""
+
 #: automation/doctype/auto_repeat/auto_repeat.py:114
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
 msgstr "Activez les répétitions automatiques pour le type de document {0} dans la personnalisation de formulaire"
@@ -9510,7 +9529,7 @@ msgstr "Activer l'indexation Google"
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
-#: email/doctype/email_account/email_account.py:201
+#: email/doctype/email_account/email_account.py:202
 msgid "Enable Incoming"
 msgstr "Recevoir les emails de ce compte"
 
@@ -9523,7 +9542,7 @@ msgstr "Autoriser l'onboarding"
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
 #: core/doctype/user_email/user_email.json
 #: email/doctype/email_account/email_account.json
-#: email/doctype/email_account/email_account.py:208
+#: email/doctype/email_account/email_account.py:209
 msgid "Enable Outgoing"
 msgstr "Envoyer des emails depuis ce compte"
 
@@ -9655,7 +9674,7 @@ msgstr "Activé"
 msgid "Enabled Scheduler"
 msgstr "Planificateur activé"
 
-#: email/doctype/email_account/email_account.py:916
+#: email/doctype/email_account/email_account.py:924
 msgid "Enabled email inbox for user {0}"
 msgstr "Activé la boîte de réception électronique pour l'utilisateur {0}"
 
@@ -9671,7 +9690,7 @@ msgstr "Activation de l'exécution programmée du script {0}"
 msgid "Enables Calendar and Gantt views."
 msgstr "Active les vues Calendrier et Gantt"
 
-#: email/doctype/email_account/email_account.js:227
+#: email/doctype/email_account/email_account.js:231
 msgid "Enabling auto reply on an incoming email account will send automated replies to all the synchronized emails. Do you wish to continue?"
 msgstr "L'activation de la réponse automatique sur un compte e-mail entrant enverra des réponses automatiques à tous les e-mails synchronisés. Voulez-vous continuer ?"
 
@@ -9944,9 +9963,9 @@ msgstr "Erreur dans le script client."
 msgid "Error in Header/Footer Script"
 msgstr "Erreur dans le script d'en-tête/pied de page"
 
-#: email/doctype/notification/notification.py:468
-#: email/doctype/notification/notification.py:604
-#: email/doctype/notification/notification.py:610
+#: email/doctype/notification/notification.py:503
+#: email/doctype/notification/notification.py:639
+#: email/doctype/notification/notification.py:645
 msgid "Error in Notification"
 msgstr "Erreur dans la notification"
 
@@ -9958,11 +9977,11 @@ msgstr "Erreur dans le format d'impression à la ligne {0} : {1}"
 msgid "Error in row {0}"
 msgstr "Erreur à la ligne {0}"
 
-#: email/doctype/email_account/email_account.py:601
+#: email/doctype/email_account/email_account.py:602
 msgid "Error while connecting to email account {0}"
 msgstr "Erreur lors de la connexion au compte Email {0}"
 
-#: email/doctype/notification/notification.py:601
+#: email/doctype/notification/notification.py:636
 msgid "Error while evaluating Notification {0}. Please fix your template."
 msgstr "Erreur lors de l'évaluation de la notification {0}. Veuillez corriger votre modèle."
 
@@ -10481,7 +10500,7 @@ msgstr "La génération du message a échoué: {}"
 msgid "Failed to render subject: {}"
 msgstr "La génération du sujet a échoué: {}"
 
-#: email/doctype/notification/notification.py:267
+#: email/doctype/notification/notification.py:302
 msgid "Failed to send Notification"
 msgstr "Échec de l'envoi de la notification"
 
@@ -11192,7 +11211,7 @@ msgstr "Suivi par"
 msgid "Following Report Filters have missing values:"
 msgstr "Les filtres suivants n'ont pas de valeur:"
 
-#: website/doctype/web_form/web_form.py:70
+#: website/doctype/web_form/web_form.py:69
 msgid "Following fields are missing:"
 msgstr "Les champs suivants sont manquants :"
 
@@ -11796,6 +11815,11 @@ msgstr "Date de génération"
 msgid "Generic Doc Cards"
 msgstr "Cartes de document génériques"
 
+#. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
+msgid "Geoapify"
+msgstr ""
+
 #. Label of the map_location (Geolocation) field in DocType 'Address'
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
@@ -11805,6 +11829,11 @@ msgstr "Cartes de document génériques"
 #: custom/doctype/customize_form_field/customize_form_field.json
 msgid "Geolocation"
 msgstr "Géolocalisation"
+
+#. Name of a DocType
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
+msgid "Geolocation Settings"
+msgstr ""
 
 #: email/doctype/notification/notification.js:250
 msgid "Get Alerts for Today"
@@ -12233,6 +12262,11 @@ msgstr "Groupé par {0}"
 #: core/doctype/recorder/recorder.json
 msgid "HEAD"
 msgstr "HEAD"
+
+#. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
+msgid "HERE"
+msgstr ""
 
 #. Option for the 'Time Format' (Select) field in DocType 'System Settings'
 #: core/doctype/system_settings/system_settings.json
@@ -12921,7 +12955,9 @@ msgstr "Si \"Appliquer des Restrictions utilisateur strictes\" est cochée et qu
 msgid "If Checked workflow status will not override status in list view"
 msgstr "Si cochée le statut du flux de travail ne remplacera pas le statut de la vue en liste"
 
-#: core/doctype/doctype/doctype.py:1756 public/js/frappe/roles_editor.js:66
+#: core/doctype/doctype/doctype.py:1756
+#: core/report/user_doctype_permissions/user_doctype_permissions.py:45
+#: public/js/frappe/roles_editor.js:66
 msgid "If Owner"
 msgstr "Si Responsable"
 
@@ -13288,11 +13324,11 @@ msgid "Image: Corrupted Data Stream"
 msgstr "Image : Flux de données corrompu"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
-#: core/doctype/activity_log/activity_log.json core/doctype/user/user.js:356
+#: core/doctype/activity_log/activity_log.json core/doctype/user/user.js:365
 msgid "Impersonate"
 msgstr "Emprunter l'identité"
 
-#: core/doctype/user/user.js:383
+#: core/doctype/user/user.js:392
 msgid "Impersonate as {0}"
 msgstr "Emprunter l'identité de {0}"
 
@@ -14004,7 +14040,7 @@ msgstr "Jeton de Connexion invalide"
 msgid "Invalid Login. Try again."
 msgstr "Identifiants invalides. Réessayez."
 
-#: email/receive.py:109 email/receive.py:146
+#: email/receive.py:110 email/receive.py:147
 msgid "Invalid Mail Server. Please rectify and try again."
 msgstr "Serveur Mail Invalide. Veuillez corriger et réesayer"
 
@@ -14028,7 +14064,7 @@ msgstr "Serveur d'envoi d'email ou port invalide: {0}"
 msgid "Invalid Output Format"
 msgstr "Format de Sortie Invalide"
 
-#: integrations/doctype/connected_app/connected_app.py:167
+#: integrations/doctype/connected_app/connected_app.py:191
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
@@ -14065,7 +14101,7 @@ msgstr "Transition invalide"
 msgid "Invalid URL"
 msgstr "URL invalide"
 
-#: email/receive.py:154
+#: email/receive.py:155
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "Nom d'Utilisateur ou Mot de Passe Invalide. Veuillez corriger et réessayer"
 
@@ -14138,13 +14174,13 @@ msgstr "Regex de redirection invalides à la ligne #{} : {}"
 msgid "Invalid request arguments"
 msgstr "Arguments de requête non valides"
 
-#: integrations/doctype/connected_app/connected_app.py:173
-msgid "Invalid state."
-msgstr "Etat invalide."
-
 #: core/doctype/data_import/importer.py:423
 msgid "Invalid template file for import"
 msgstr "Fichier modèle invalide pour l'import"
+
+#: integrations/doctype/connected_app/connected_app.py:197
+msgid "Invalid token state! Check if the token has been created by the OAuth user."
+msgstr ""
 
 #: desk/doctype/summary_card/summary_card.py:206
 msgid "Invalid user name"
@@ -14164,7 +14200,7 @@ msgctxt "Web Form"
 msgid "Invalid values for fields"
 msgstr "Valeurs invalides pour les champs"
 
-#: printing/page/print/print.js:608
+#: printing/page/print/print.js:611
 msgid "Invalid wkhtmltopdf version"
 msgstr "Version de wkhtmltopdf invalide"
 
@@ -15118,7 +15154,7 @@ msgid "Learn more"
 msgstr "En savoir plus"
 
 #: core/doctype/communication/mixins.py:207
-#: email/doctype/email_account/email_account.py:654
+#: email/doctype/email_account/email_account.py:655
 msgid "Leave this conversation"
 msgstr "Se désinscrire"
 
@@ -15794,7 +15830,7 @@ msgstr "Connexion Jusqu'à"
 msgid "Login Failed please try again"
 msgstr "La connexion a échoué, veuillez réessayer"
 
-#: email/doctype/email_account/email_account.py:141
+#: email/doctype/email_account/email_account.py:142
 msgid "Login Id is required"
 msgstr "ID de Connexion est nécessaire"
 
@@ -15914,7 +15950,7 @@ msgstr "Logo"
 msgid "Logout"
 msgstr "Déconnexion"
 
-#: core/doctype/user/user.js:186
+#: core/doctype/user/user.js:195
 msgid "Logout All Sessions"
 msgstr "Déconnecter toutes les sessions"
 
@@ -16082,7 +16118,7 @@ msgstr "Champ obligatoire dépend de"
 msgid "Mandatory Depends On (JS)"
 msgstr "Obligatoire Dépend de (JS)"
 
-#: website/doctype/web_form/web_form.py:481
+#: website/doctype/web_form/web_form.py:482
 msgid "Mandatory Information missing:"
 msgstr "Renseignements obligatoires manquants :"
 
@@ -16450,7 +16486,7 @@ msgstr "Message envoyé"
 msgid "Message clipped"
 msgstr "Message coupé"
 
-#: email/doctype/email_account/email_account.py:307
+#: email/doctype/email_account/email_account.py:308
 msgid "Message from server: {0}"
 msgstr "Message du serveur: {0}"
 
@@ -16617,7 +16653,7 @@ msgstr "Champs Manquants"
 msgid "Missing Filters Required"
 msgstr "Filtres manquants obligatoires"
 
-#: desk/form/assign_to.py:108
+#: desk/form/assign_to.py:116
 msgid "Missing Permission"
 msgstr "Autorisations manquantes"
 
@@ -17018,7 +17054,7 @@ msgstr "Doit être de type \"Joindre une image\""
 msgid "Must have report permission to access this report."
 msgstr "Doit avoir l'autorisation d'accéder aux rapport dont celui-ci."
 
-#: core/doctype/report/report.py:146
+#: core/doctype/report/report.py:147
 msgid "Must specify a Query to run"
 msgstr "Vous devez spécifier une requête à exécuter"
 
@@ -17032,7 +17068,7 @@ msgid "Mx"
 msgstr "Mx"
 
 #: templates/includes/web_sidebar.html:44
-#: website/doctype/web_form/web_form.py:470
+#: website/doctype/web_form/web_form.py:471
 #: website/doctype/website_settings/website_settings.py:220 www/list.py:22
 #: www/me.html:5 www/me.html:10 www/update_password.py:12
 msgid "My Account"
@@ -17267,6 +17303,8 @@ msgid "New Activity"
 msgstr "Nouvelle activité"
 
 #: public/js/frappe/form/templates/address_list.html:42
+#: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:5
+#: public/js/frappe/utils/address_and_contact.js:71
 msgid "New Address"
 msgstr "Nouvelle adresse"
 
@@ -17362,7 +17400,7 @@ msgstr "Nouvelle carte statistique"
 msgid "New Onboarding"
 msgstr "Nouvelle carte d'accueil"
 
-#: core/doctype/user/user.js:174 www/update-password.html:19
+#: core/doctype/user/user.js:183 www/update-password.html:19
 msgid "New Password"
 msgstr "Nouveau mot de passe"
 
@@ -17432,7 +17470,7 @@ msgstr "Nouvelle valeur à définir"
 #: public/js/frappe/ui/toolbar/search_utils.js:273
 #: public/js/frappe/utils/utils.js:940 public/js/frappe/views/treeview.js:365
 #: public/js/frappe/widgets/widget_dialog.js:72
-#: website/doctype/web_form/web_form.py:313
+#: website/doctype/web_form/web_form.py:315
 msgid "New {0}"
 msgstr "Nouveau·elle {0}"
 
@@ -17699,7 +17737,7 @@ msgstr "Aucune utilisateur LDAP n'a été trouvé pour cet email: {0}"
 msgid "No Label"
 msgstr "Pas d'Étiquette"
 
-#: printing/page/print/print.js:697 printing/page/print/print.js:779
+#: printing/page/print/print.js:700 printing/page/print/print.js:782
 #: public/js/frappe/list/bulk_operations.js:98
 #: public/js/frappe/list/bulk_operations.js:170 utils/weasyprint.py:52
 msgid "No Letterhead"
@@ -17733,11 +17771,11 @@ msgstr "Aucun graphique autorisé sur ce tableau de bord"
 msgid "No Preview"
 msgstr "Pas de Prévisualisation"
 
-#: printing/page/print/print.js:701
+#: printing/page/print/print.js:704
 msgid "No Preview Available"
 msgstr "Aperçu non disponible"
 
-#: printing/page/print/print.js:857
+#: printing/page/print/print.js:860
 msgid "No Printer is Available."
 msgstr "Aucun imprimante disponible"
 
@@ -17999,6 +18037,11 @@ msgctxt "Title of the 'row number' column"
 msgid "No."
 msgstr "N°"
 
+#. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
+msgid "Nomatim"
+msgstr ""
+
 #. Label of the non_negative (Check) field in DocType 'DocField'
 #. Label of the non_negative (Check) field in DocType 'Custom Field'
 #. Label of the non_negative (Check) field in DocType 'Customize Form Field'
@@ -18094,7 +18137,7 @@ msgstr "Ne pas être nul"
 
 #: __init__.py:973 app.py:356 desk/calendar.py:95 geo/utils.py:97
 #: public/js/frappe/web_form/webform_script.js:15
-#: website/doctype/web_form/web_form.py:695
+#: website/doctype/web_form/web_form.py:696
 #: website/page_renderers/not_permitted_page.py:20 www/login.py:181
 #: www/qrcode.py:22 www/qrcode.py:25 www/qrcode.py:37
 msgid "Not Permitted"
@@ -18174,7 +18217,7 @@ msgstr "Non ajouté à la chronologie du document de référence"
 msgid "Not allowed for {0}: {1}"
 msgstr "Non autorisé pour {0} : {1}"
 
-#: email/doctype/notification/notification.py:465
+#: email/doctype/notification/notification.py:500
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
 msgstr "Attacher un document {0} n'est pas autorisé, veuillez cocher 'Autoriser l'impression pour les documents {0}' dans les paramètres d'impression"
 
@@ -18211,7 +18254,7 @@ msgstr "Pas en Mode Développeur ! Configurez le dans 'site_config.json' ou cré
 #: public/js/frappe/request.js:157 public/js/frappe/request.js:167
 #: public/js/frappe/request.js:172
 #: public/js/frappe/views/kanban/kanban_board.bundle.js:67
-#: website/doctype/web_form/web_form.py:708
+#: website/doctype/web_form/web_form.py:709
 msgid "Not permitted"
 msgstr "Interdit"
 
@@ -18265,7 +18308,7 @@ msgstr "Note: Pour un résultat optimal, les images doivent être de la même ta
 msgid "Note: Multiple sessions will be allowed in case of mobile device"
 msgstr "Remarque : Plusieurs sessions seront autorisées en cas d'appareil mobile"
 
-#: core/doctype/user/user.js:371
+#: core/doctype/user/user.js:380
 msgid "Note: This will be shared with user."
 msgstr "Note: Cette action sera notifiée à l'utilisateur"
 
@@ -18352,7 +18395,7 @@ msgstr "Notification envoyée"
 msgid "Notification sent to"
 msgstr "Notification envoyée à"
 
-#: email/doctype/notification/notification.py:580
+#: email/doctype/notification/notification.py:615
 msgid "Notification {0} has been disabled due to missing field"
 msgstr "La notification {0} a été désactivée en raison d'un champ manquant."
 
@@ -18551,7 +18594,7 @@ msgstr "Paramètres du Fournisseur OAuth"
 msgid "OAuth Scope"
 msgstr "Scope Oauth"
 
-#: email/doctype/email_account/email_account.js:182
+#: email/doctype/email_account/email_account.js:186
 msgid "OAuth has been enabled but not authorised. Please use \"Authorise API Access\" button to do the same."
 msgstr "OAuth a été activé mais n'est pas autorisé. Veuillez cliquer sur le bouton \"Autoriser l'accès API\"."
 
@@ -18747,7 +18790,7 @@ msgstr "Seul l'Administrateur peut supprimer la File d'Attente d' Emails"
 msgid "Only Administrator can edit"
 msgstr "Seul l'Administrateur peut modifier"
 
-#: core/doctype/report/report.py:73
+#: core/doctype/report/report.py:74
 msgid "Only Administrator can save a standard report. Please rename and save."
 msgstr "Seul l'Administrateur peut enregistrer un rapport standard. Merci de renommer et sauvegarder."
 
@@ -18814,7 +18857,7 @@ msgstr "Seuls les rapports de type Editeur de rapport peuvent être édités."
 msgid "Only standard DocTypes are allowed to be customized from Customize Form."
 msgstr "Seuls les types de documents standards peuvent être personnalisés depuis l'outil de personnalisation"
 
-#: desk/form/assign_to.py:196
+#: desk/form/assign_to.py:204
 msgid "Only the assignee can complete this to-do."
 msgstr "Seul la personne assignée peut compléter cette to-do."
 
@@ -19214,11 +19257,11 @@ msgstr "La génération de PDF a échoué"
 msgid "PDF generation failed because of broken image links"
 msgstr "La génération du PDF a échoué en raison de liens invalides vers une/des image(s)"
 
-#: printing/page/print/print.js:610
+#: printing/page/print/print.js:613
 msgid "PDF generation may not work as expected."
 msgstr "La génération de PDF peut ne pas fonctionner comme attendu."
 
-#: printing/page/print/print.js:528
+#: printing/page/print/print.js:531
 msgid "PDF printing via \"Raw Print\" is not supported."
 msgstr "L'impression de PDF via \"Impression brute\" n'est pas supportée"
 
@@ -19521,8 +19564,8 @@ msgstr "Participants et références"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
 #: core/doctype/docfield/docfield.json
 #: core/doctype/system_settings/system_settings.json
-#: core/doctype/user/user.js:161 core/doctype/user/user.js:208
-#: core/doctype/user/user.js:225 custom/doctype/custom_field/custom_field.json
+#: core/doctype/user/user.js:170 core/doctype/user/user.js:217
+#: core/doctype/user/user.js:234 custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
 #: desk/page/setup_wizard/setup_wizard.js:486
 #: email/doctype/email_account/email_account.json
@@ -19556,7 +19599,7 @@ msgstr "Mot de passe changé avec succès."
 msgid "Password for Base DN"
 msgstr "Mot de Passe pour la Base DN"
 
-#: email/doctype/email_account/email_account.py:172
+#: email/doctype/email_account/email_account.py:173
 msgid "Password is required or select Awaiting Password"
 msgstr "Mot de Passe est requis ou sélectionner En Attente de Mot de Passe"
 
@@ -19588,7 +19631,7 @@ msgstr "La taille du mot de passe dépasse la taille maximum autorisée."
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: core/doctype/user/user.js:194
+#: core/doctype/user/user.js:203
 msgid "Passwords do not match!"
 msgstr "Les mots de passe ne correspondent pas"
 
@@ -19785,6 +19828,7 @@ msgstr "Type d'autorisation"
 #: core/doctype/role/role.js:50
 #: core/doctype/system_settings/system_settings.json
 #: core/doctype/user/user.js:136 core/doctype/user/user.js:145
+#: core/doctype/user/user.js:154
 #: core/page/permission_manager/permission_manager.js:220
 #: core/workspace/users/users.json
 #: custom/doctype/customize_form_field/customize_form_field.json
@@ -20038,7 +20082,7 @@ msgstr "Veuillez confirmer votre action sur {0} ce document."
 msgid "Please contact your system administrator to enable this feature."
 msgstr "Veuillez contacter votre administrateur système pour activer cette fonctionnalité."
 
-#: printing/page/print/print.js:612
+#: printing/page/print/print.js:615
 msgid "Please contact your system manager to install correct version."
 msgstr "Veuillez contacter votre responsable système pour plus d'informations."
 
@@ -20068,7 +20112,7 @@ msgstr "Veuillez autoriser au moins une clé de connexion sociale ou un LDAP ou 
 
 #: desk/doctype/notification_log/notification_log.js:50
 #: email/doctype/auto_email_report/auto_email_report.js:17
-#: printing/page/print/print.js:632 printing/page/print/print.js:662
+#: printing/page/print/print.js:635 printing/page/print/print.js:665
 #: public/js/frappe/list/bulk_operations.js:161
 #: public/js/frappe/utils/utils.js:1483
 msgid "Please enable pop-ups"
@@ -20169,7 +20213,7 @@ msgstr "Veuillez noter que vous ne serez pas en mesure de créer ou de modifier 
 msgid "Please refresh to get the latest document."
 msgstr "Veuillez actualiser pour obtenir la dernière version du document."
 
-#: printing/page/print/print.js:529
+#: printing/page/print/print.js:532
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "Veuillez supprimer le mapping d'imprimantes dans les paramètres d'impression et essayer à nouveau"
 
@@ -20275,7 +20319,7 @@ msgstr "Veuillez configurer les clés d'accès à Dropbox dans le fichier site_c
 msgid "Please set Email Address"
 msgstr "Veuillez définir une Adresse email"
 
-#: printing/page/print/print.js:543
+#: printing/page/print/print.js:546
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Veuillez définir une correspondance avec les imprimantes dans les paramètres d'imprimante"
 
@@ -20307,7 +20351,7 @@ msgstr "Veuillez configurer les SMS avant de les choisir comme méthode d'authen
 msgid "Please setup a message first"
 msgstr "Veuillez d'abord configurer un message"
 
-#: email/doctype/email_account/email_account.py:397
+#: email/doctype/email_account/email_account.py:398
 msgid "Please setup default Email Account from Settings > Email Account"
 msgstr "Veuillez définir un compte email via Paramètres > Compte Email"
 
@@ -20717,7 +20761,7 @@ msgstr "Imprimer des documents"
 #: custom/workspace/customization/customization.json
 #: email/doctype/notification/notification.json
 #: printing/doctype/print_format/print_format.json
-#: printing/page/print/print.js:94 printing/page/print/print.js:816
+#: printing/page/print/print.js:94 printing/page/print/print.js:819
 #: public/js/frappe/list/bulk_operations.js:59
 #: website/doctype/web_form/web_form.json
 msgid "Print Format"
@@ -20868,11 +20912,11 @@ msgstr "Format d'impression à utiliser pour la vue sur le portail"
 msgid "Print with letterhead"
 msgstr "Imprimer avec un en-tête"
 
-#: printing/page/print/print.js:825
+#: printing/page/print/print.js:828
 msgid "Printer"
 msgstr "Imprimante"
 
-#: printing/page/print/print.js:802
+#: printing/page/print/print.js:805
 msgid "Printer Mapping"
 msgstr "Correspondance des imprimantes"
 
@@ -20882,11 +20926,11 @@ msgstr "Correspondance des imprimantes"
 msgid "Printer Name"
 msgstr "Nom de l'imprimante"
 
-#: printing/page/print/print.js:794
+#: printing/page/print/print.js:797
 msgid "Printer Settings"
 msgstr "Paramètres d'imprimante"
 
-#: printing/page/print/print.js:542
+#: printing/page/print/print.js:545
 msgid "Printer mapping not set."
 msgstr "Mapping d'impression non configuré."
 
@@ -21008,7 +21052,9 @@ msgid "Provide a list of allowed file extensions for file uploads. Each line sho
 msgstr "Veuillez fournir une liste d'extensions de fichiers pour les téléversements. Chaque ligne doit contenir un seul type de fichier. Si aucun type n'est fourni, tous les extensions sont autorisées. Exemple: <br>CSV<br>JPG<br>PNG"
 
 #. Label of the provider (Data) field in DocType 'User Social Login'
+#. Label of the provider (Select) field in DocType 'Geolocation Settings'
 #: core/doctype/user_social_login/user_social_login.json
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
 msgid "Provider"
 msgstr "Fournisseur"
 
@@ -21429,7 +21475,7 @@ msgstr "Paramètres d'impression brute"
 msgid "Re-Run in Console"
 msgstr "Re-lancer dans la console"
 
-#: email/doctype/email_account/email_account.py:660
+#: email/doctype/email_account/email_account.py:661
 msgid "Re:"
 msgstr "Re :"
 
@@ -21961,7 +22007,7 @@ msgid "Refreshing"
 msgstr "Actualisation"
 
 #: core/doctype/system_settings/system_settings.js:52
-#: core/doctype/user/user.js:350 desk/page/setup_wizard/setup_wizard.js:220
+#: core/doctype/user/user.js:359 desk/page/setup_wizard/setup_wizard.js:220
 msgid "Refreshing..."
 msgstr "Actualisation..."
 
@@ -22269,7 +22315,7 @@ msgstr "Colonne de rapport"
 msgid "Report Description"
 msgstr "Description du rapport"
 
-#: core/doctype/report/report.py:146
+#: core/doctype/report/report.py:147
 msgid "Report Document Error"
 msgstr "Erreur du rapport"
 
@@ -22364,7 +22410,7 @@ msgstr "Report lancé, cliquez pour voir son statut"
 msgid "Report limit reached"
 msgstr "Limite de rapport atteinte"
 
-#: core/doctype/prepared_report/prepared_report.py:212
+#: core/doctype/prepared_report/prepared_report.py:213
 msgid "Report timed out."
 msgstr "Le rapport a expiré"
 
@@ -22537,7 +22583,7 @@ msgstr "Réinitialiser les personnalisations du tableau de bord"
 msgid "Reset Fields"
 msgstr "Réinitialiser les champs"
 
-#: core/doctype/user/user.js:168 core/doctype/user/user.js:171
+#: core/doctype/user/user.js:177 core/doctype/user/user.js:180
 msgid "Reset LDAP Password"
 msgstr "Réinitialiser le mot de passe LDAP"
 
@@ -22545,11 +22591,11 @@ msgstr "Réinitialiser le mot de passe LDAP"
 msgid "Reset Layout"
 msgstr "Réinitialiser la mise en page"
 
-#: core/doctype/user/user.js:216
+#: core/doctype/user/user.js:225
 msgid "Reset OTP Secret"
 msgstr "Réinitialiser le secret d'OTP"
 
-#: core/doctype/user/user.js:152 www/login.html:181 www/me.html:37
+#: core/doctype/user/user.js:161 www/login.html:181 www/me.html:37
 #: www/me.html:46 www/update-password.html:3 www/update-password.html:10
 msgid "Reset Password"
 msgstr "Réinitialiser le mot de passe"
@@ -23240,7 +23286,7 @@ msgstr "SMS envoyé aux numéros suivants : {0}"
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "Le SMS n'a pas été envoyé. Veuillez contacter l'Administrateur."
 
-#: email/doctype/email_account/email_account.py:189
+#: email/doctype/email_account/email_account.py:190
 msgid "SMTP Server is required"
 msgstr "Le serveur SMTP est requis"
 
@@ -23320,7 +23366,7 @@ msgstr "Samedi"
 #: core/doctype/data_import/data_import.js:113
 #: desk/page/user_profile/user_profile_controller.js:339
 #: email/doctype/notification/notification.json
-#: printing/page/print/print.js:853
+#: printing/page/print/print.js:856
 #: printing/page/print_format_builder/print_format_builder.js:167
 #: public/js/frappe/calendar_recurrence.js:207
 #: public/js/frappe/doctype/configuration.js:66
@@ -23345,7 +23391,7 @@ msgstr "Samedi"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: core/doctype/user/user.js:321
+#: core/doctype/user/user.js:330
 msgid "Save API Secret: {0}"
 msgstr "Secret d'API à enregistrer: {0}"
 
@@ -23605,6 +23651,7 @@ msgstr "Les documents scellés ne peuvent pas être supprimés"
 #: desk/page/leaderboard/leaderboard.js:204
 #: public/js/frappe/form/link_selector.js:47
 #: public/js/frappe/list/list_sidebar.html:59
+#: public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
 #: public/js/frappe/ui/catalog/LinkCatalog.vue:128
 #: public/js/frappe/ui/quick_access/QuickAccessMenu.vue:31
 #: public/js/frappe/ui/quick_access/QuickAccessMenu.vue:37
@@ -23905,7 +23952,7 @@ msgstr "Table Vu Par"
 #: core/doctype/report_filter/report_filter.json
 #: custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: printing/page/print/print.js:596
+#: printing/page/print/print.js:599
 #: public/js/frappe/file_uploader/FileUploader.vue:231
 #: public/js/frappe/ui/card_group.js:64
 #: website/doctype/web_form_field/web_form_field.json
@@ -24049,7 +24096,7 @@ msgstr "Sélectionner les champs obligatoires"
 msgid "Select Module"
 msgstr "Sélectionner un module"
 
-#: printing/page/print/print.js:174 printing/page/print/print.js:579
+#: printing/page/print/print.js:174 printing/page/print/print.js:582
 msgid "Select Network Printer"
 msgstr "Sélectionnez l'imprimante réseau"
 
@@ -25007,7 +25054,7 @@ msgstr "Partagé"
 msgid "Shared With"
 msgstr "Partagé avec"
 
-#: desk/form/assign_to.py:130
+#: desk/form/assign_to.py:138
 msgid "Shared with the following Users with Read access:{0}"
 msgstr "Partagé avec les utilisateurs suivants en lecture seule: {0}"
 
@@ -25768,6 +25815,11 @@ msgstr "Les Caractères Spéciaux ne sont pas autorisés"
 #: model/naming.py:61
 msgid "Special Characters except '-', '#', '.', '/', '{{' and '}}' not allowed in naming series {0}"
 msgstr "Les caractères spéciaux, à l'exception de '-', '#', '.', '/', '{{' et '}}' ne sont pas autorisés dans le préfixe de série {0}"
+
+#. Description of the 'Timeout (In Seconds)' (Int) field in DocType 'Report'
+#: core/doctype/report/report.json
+msgid "Specify a custom timeout, default timeout is 1500 seconds"
+msgstr ""
 
 #. Label of the splash_image (Attach Image) field in DocType 'Website Settings'
 #: website/doctype/website_settings/website_settings.json
@@ -26748,6 +26800,7 @@ msgstr "Journaux système"
 #: geo/doctype/currency/currency.json
 #: integrations/doctype/connected_app/connected_app.json
 #: integrations/doctype/dropbox_settings/dropbox_settings.json
+#: integrations/doctype/geolocation_settings/geolocation_settings.json
 #: integrations/doctype/google_calendar/google_calendar.json
 #: integrations/doctype/google_contacts/google_contacts.json
 #: integrations/doctype/google_drive/google_drive.json
@@ -27719,6 +27772,10 @@ msgstr "Ce formulaire n'est pas éditable car un flux de travail (workflow) est 
 msgid "This format is used if country specific format is not found"
 msgstr "Ce format est utilisé si un format spécifique au pays n'est pas trouvé"
 
+#: integrations/doctype/geolocation_settings/geolocation_settings.py:52
+msgid "This geolocation provider is not supported yet."
+msgstr ""
+
 #. Description of the 'Header' (HTML Editor) field in DocType 'Website
 #. Slideshow'
 #: website/doctype/website_slideshow/website_slideshow.json
@@ -28036,6 +28093,11 @@ msgstr "Le champ Chronologie doit être un champ valide"
 #: core/doctype/rq_job/rq_job.json
 msgid "Timeout"
 msgstr "Timeout"
+
+#. Label of the timeout (Int) field in DocType 'Report'
+#: core/doctype/report/report.json
+msgid "Timeout (In Seconds)"
+msgstr ""
 
 #. Label of the timeseries (Check) field in DocType 'Dashboard Chart Source'
 #: desk/doctype/dashboard_chart_source/dashboard_chart_source.json
@@ -29452,6 +29514,7 @@ msgstr "A utilisé OAuth"
 #: core/doctype/user_group_member/user_group_member.json
 #: core/doctype/user_permission/user_permission.json
 #: core/report/permitted_documents_for_user/permitted_documents_for_user.js:8
+#: core/report/user_doctype_permissions/user_doctype_permissions.js:8
 #: core/workspace/users/users.json
 #: desk/doctype/dashboard_settings/dashboard_settings.json
 #: desk/doctype/note_seen_by/note_seen_by.json
@@ -29522,6 +29585,11 @@ msgstr "Profil par Défaut"
 #: core/doctype/user/user.json
 msgid "User Details"
 msgstr "Détails de l'utilisateur"
+
+#. Name of a report
+#: core/report/user_doctype_permissions/user_doctype_permissions.json
+msgid "User Doctype Permissions"
+msgstr ""
 
 #. Name of a DocType
 #: core/doctype/user_document_type/user_document_type.json
@@ -29786,7 +29854,7 @@ msgstr "Utilisateur {0} est désactivé"
 msgid "User {0} is disabled. Please contact your System Manager."
 msgstr "L'utilisateur {0} est désactivé. Veuillez contacter votre responsable système."
 
-#: desk/form/assign_to.py:102
+#: desk/form/assign_to.py:110
 msgid "User {0} is not permitted to access this document."
 msgstr "L'utilisateur {0} n'est pas autorisé à accéder à ce document."
 
@@ -30080,6 +30148,10 @@ msgstr "Voir le billet de blog"
 #: templates/includes/comments/comments.py:56
 msgid "View Comment"
 msgstr "Voir les commentaires"
+
+#: core/doctype/user/user.js:149
+msgid "View Doctype Permissions"
+msgstr ""
 
 #: public/js/frappe/ui/notifications/notifications.js:226
 msgid "View Full Log"
@@ -31159,7 +31231,7 @@ msgstr "Vous n'êtes pas autorisé à accéder au document {0} car il est lié �
 msgid "You are not allowed to create columns"
 msgstr "Vous n'êtes pas autorisé à créer des colonnes"
 
-#: core/doctype/report/report.py:95
+#: core/doctype/report/report.py:96
 msgid "You are not allowed to delete Standard Report"
 msgstr "Vous n'êtes pas autorisés à supprimer les rapports standards"
 
@@ -31167,7 +31239,7 @@ msgstr "Vous n'êtes pas autorisés à supprimer les rapports standards"
 msgid "You are not allowed to delete a standard Website Theme"
 msgstr "Vous n'êtes pas autorisé à supprimer un Thème standard du Site Web"
 
-#: core/doctype/report/report.py:378
+#: core/doctype/report/report.py:379
 msgid "You are not allowed to edit the report."
 msgstr "Vous n'êtes pas autorisé à éditer le rapport."
 
@@ -31179,7 +31251,7 @@ msgstr "Vous n'êtes pas autorisé à imprimer ce rapport"
 msgid "You are not allowed to send emails related to this document"
 msgstr "Vous n'êtes pas autorisé à envoyer un email en relation avec ce document"
 
-#: website/doctype/web_form/web_form.py:538
+#: website/doctype/web_form/web_form.py:539
 msgid "You are not allowed to update this Web Form Document"
 msgstr "Vous n'êtes pas autorisé à mettre à jour ce formulaire Web"
 
@@ -31207,7 +31279,7 @@ msgstr "Vous suivez désormais ce document. Vous recevrez des mises à jours quo
 msgid "You are only allowed to update order, do not remove or add apps."
 msgstr "Vous êtes seulement autorisé à mettre à jour l'ordre. N'ajoutez pas ou ne supprimez pas d'application."
 
-#: email/doctype/email_account/email_account.js:216
+#: email/doctype/email_account/email_account.js:220
 msgid "You are selecting Sync Option as ALL, It will resync all read as well as unread message from server. This may also cause the duplication of Communication (emails)."
 msgstr "Vous avez sélectionné l'option de synchronisation TOUS. Cela va resynchroniser tous les messages lus ainsi que les messages non lus. Cela peut également créer des Communications (emails) en double."
 
@@ -31395,7 +31467,7 @@ msgstr "Vous n'avez pas les autorisations pour annuler tous les documents liés"
 msgid "You don't have access to Report: {0}"
 msgstr "Vous n'avez pas accès au Rapport : {0}"
 
-#: website/doctype/web_form/web_form.py:791
+#: website/doctype/web_form/web_form.py:792
 msgid "You don't have permission to access the {0} DocType."
 msgstr "Vous n'avez pas l'autorisation d'accéder au type de document {0}"
 
@@ -31408,7 +31480,7 @@ msgid "You don't have permission to get a report on: {0}"
 msgstr "Vous n'avez pas l'autorisation d'obtenir un rapport sur : {0}"
 
 #: public/js/frappe/ui/slide_viewer.js:425
-#: website/doctype/web_form/web_form.py:155
+#: website/doctype/web_form/web_form.py:154
 msgid "You don't have the permissions to access this document"
 msgstr "Vous n'avez pas l'autorisation d'accéder à ce document"
 
@@ -31473,11 +31545,11 @@ msgstr "Vous avez modifié ce document en dernier"
 msgid "You must add atleast one link."
 msgstr "Vous devez ajouter au moins un lien"
 
-#: website/doctype/web_form/web_form.py:761
+#: website/doctype/web_form/web_form.py:762
 msgid "You must be logged in to use this form."
 msgstr "Vous devez être connecté pour utiliser ce formulaire"
 
-#: website/doctype/web_form/web_form.py:583
+#: website/doctype/web_form/web_form.py:584
 msgid "You must login to submit this form"
 msgstr "Vous devez vous connecter pour valider ce formulaire"
 
@@ -31489,7 +31561,7 @@ msgstr "Vous devez être gestionnaire de l'espace de travail pour modifier ce do
 msgid "You need to be a system user to access this page."
 msgstr "Vous devez être connecté pour pouvoir accéder à cette page."
 
-#: website/doctype/web_form/web_form.py:53
+#: website/doctype/web_form/web_form.py:52
 msgid "You need to be in developer mode to edit a Standard Web Form"
 msgstr "Vous devez être en Mode Développeur pour modifier un Formulaire Web Standard"
 
@@ -31503,7 +31575,7 @@ msgstr "Vous devez être connecté et avoir le Role Responsable Système pour po
 msgid "You need to be logged in to access this page"
 msgstr "Vous devez être connecté pour pouvoir accéder à cette page"
 
-#: website/doctype/web_form/web_form.py:146
+#: website/doctype/web_form/web_form.py:145
 msgid "You need to be logged in to access this {0}."
 msgstr "Vous devez être connecté pour accéder à ce(tte) {0}."
 
@@ -31519,7 +31591,7 @@ msgstr "Vous devez activer Javascript pour que cette application fonctionne"
 msgid "You need to have \"Share\" permission"
 msgstr "Vous devez avoir l'autorisation de \"Partager\""
 
-#: email/doctype/email_account/email_account.py:147
+#: email/doctype/email_account/email_account.py:148
 msgid "You need to set one IMAP folder for {0}"
 msgstr "Vous devez définir un dossier IMAP pour {0}."
 
@@ -31604,7 +31676,7 @@ msgstr "Votre compte a été verrouillé et reprendra après {0} secondes"
 msgid "Your application"
 msgstr "Votre application"
 
-#: desk/form/assign_to.py:275
+#: desk/form/assign_to.py:283
 msgid "Your assignment on {0} {1} has been removed by {2}"
 msgstr "Votre assignation au document {1} ({0}) a été supprimée par {2}"
 
@@ -31834,7 +31906,7 @@ msgstr "supprimer"
 msgid "descending"
 msgstr "descendant"
 
-#: desk/form/assign_to.py:76
+#: desk/form/assign_to.py:77
 msgid "doctype"
 msgstr "doctype"
 
@@ -32365,7 +32437,7 @@ msgstr "via une règle d'attribution"
 msgid "via Data Import"
 msgstr "via l'outil d'import de données"
 
-#: email/doctype/notification/notification.py:289
+#: email/doctype/notification/notification.py:324
 msgid "via Notification"
 msgstr "via les notifications"
 
@@ -32391,7 +32463,7 @@ msgstr "veut accéder aux détails suivants de votre compte"
 msgid "when clicked on element it will focus popover if present."
 msgstr "Lorsque l'on clique sur l'élément le focus se mettra sur le popover s'il existe"
 
-#: printing/page/print/print.js:616
+#: printing/page/print/print.js:619
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (with patched qt)."
 
@@ -32613,7 +32685,7 @@ msgstr "{0} sont requises"
 msgid "{0} assigned"
 msgstr "{0} assigné(s)"
 
-#: desk/form/assign_to.py:282
+#: desk/form/assign_to.py:290
 msgid "{0} assigned a new task {1} {2} to you"
 msgstr "{0} vous a attribué la tâche {1} {2}"
 
@@ -32850,7 +32922,7 @@ msgstr "{0} est inférieur à {1}"
 msgid "{0} is like {1}"
 msgstr "{0} est comme {1}"
 
-#: email/doctype/email_account/email_account.py:176
+#: email/doctype/email_account/email_account.py:177
 msgid "{0} is mandatory"
 msgstr "{0} est obligatoire"
 
@@ -32934,7 +33006,7 @@ msgstr "{0} est maintenant le format d'impression par défaut pour le type de do
 msgid "{0} is one of {1}"
 msgstr "{0} est dans {1}"
 
-#: email/doctype/email_account/email_account.py:271 model/naming.py:211
+#: email/doctype/email_account/email_account.py:272 model/naming.py:211
 #: printing/doctype/print_format/print_format.py:101 utils/csvutils.py:162
 msgid "{0} is required"
 msgstr "{0} est requis"
@@ -33044,7 +33116,7 @@ msgstr "{0} ne peut pas être renommé"
 msgid "{0} not found"
 msgstr "{0} introuvable"
 
-#: core/doctype/report/report.py:414 public/js/frappe/list/list_view.js:1100
+#: core/doctype/report/report.py:415 public/js/frappe/list/list_view.js:1100
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
@@ -33418,8 +33490,8 @@ msgstr "Récapitulatif de points d'énergie {}"
 msgid "{} field cannot be empty."
 msgstr "Le champ {} ne peut pas être vide."
 
-#: email/doctype/email_account/email_account.py:200
-#: email/doctype/email_account/email_account.py:207
+#: email/doctype/email_account/email_account.py:201
+#: email/doctype/email_account/email_account.py:208
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} est désactivé. Il ne peut être activé que si {} est coché."
 
@@ -33482,3 +33554,4 @@ msgstr "🗃️ Rapports &amp; Données de base"
 #: custom/workspace/customization/customization.json
 msgid "🪛 Customization Options"
 msgstr "🪛 Options de personnalisation"
+

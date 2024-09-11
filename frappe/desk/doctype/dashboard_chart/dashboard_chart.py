@@ -197,7 +197,9 @@ def get_chart_config(chart, filters, timespan, timegrain, from_date, to_date):
 	datefield = chart.based_on
 
 	value_field = chart.value_based_on or "1"
-	from_date = from_date.strftime("%Y-%m-%d")
+
+	if not isinstance(from_date, str):
+		from_date = from_date.strftime("%Y-%m-%d")
 	to_date = to_date
 
 	filters.append([doctype, datefield, ">=", from_date, False])

@@ -440,6 +440,7 @@ class TestUser(FrappeTestCase):
 
 	def test_user_onload_modules(self):
 		from frappe.desk.form.load import getdoc
+		from frappe.utils.modules import get_modules_from_all_apps
 
 		frappe.response.docs = []
 		getdoc("User", "Administrator")

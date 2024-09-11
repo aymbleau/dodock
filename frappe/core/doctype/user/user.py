@@ -138,13 +138,7 @@ class User(Document):
 			self.name = self.email
 
 	def onload(self):
-		# @dokos: Get modules from Workspaces
-		modules = frappe.get_all(
-			"Workspace",
-			pluck="module",
-			filters={"for_user": ("in", ("", self.name))},
-			distinct=1,
-		)
+		from frappe.utils.modules import get_modules_from_all_apps
 
 		all_modules = [{"name": m, "label": _(m)} for m in modules if m]
 		all_modules.sort(key=lambda x: x["label"])

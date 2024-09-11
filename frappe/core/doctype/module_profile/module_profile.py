@@ -21,14 +21,6 @@ class ModuleProfile(Document):
 	# end: auto-generated types
 
 	def onload(self):
-		# @dokos: Get modules from Workspaces
-		modules = frappe.get_all(
-			"Workspace",
-			pluck="module",
-			filters={"for_user": ""},
-			distinct=1,
-		)
+		from frappe.utils.modules import get_modules_from_all_apps
 
-		all_modules = [{"name": m, "label": _(m)} for m in modules if m]
-		all_modules.sort(key=lambda x: x["label"])
-		self.set_onload("all_modules", all_modules)
+		self.set_onload("all_modules", sorted(m.get("module_name") for m in get_modules_from_all_apps()))

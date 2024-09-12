@@ -15,7 +15,7 @@ def build_message_files(context):
 
 	for site in context.sites:
 		try:
-			frappe.init(site=site)
+			frappe.init(site)
 			frappe.connect()
 			frappe.translate.rebuild_all_translation_files()
 		finally:
@@ -60,7 +60,7 @@ def get_untranslated(context, lang, untranslated_file, all=None, app=None):
 
 	site = get_site(context)
 	try:
-		frappe.init(site=site)
+		frappe.init(site)
 		frappe.connect()
 		frappe.translate.get_untranslated(lang, untranslated_file, get_all=all, app=APP_MAPPING.get(app, app))
 	finally:
@@ -78,7 +78,7 @@ def update_translations(context, lang, translated_file, app):
 
 	site = get_site(context)
 	try:
-		frappe.init(site=site)
+		frappe.init(site)
 		frappe.connect()
 		frappe.translate.update_translations(lang, translated_file, APP_MAPPING.get(app, app))
 	finally:
@@ -95,7 +95,7 @@ def cleanup_translations(context, apps=None, langs=None):
 
 	site = get_site(context)
 	try:
-		frappe.init(site=site)
+		frappe.init(site)
 		frappe.connect()
 		frappe.translate.cleanup_translation_files([a.translate(APP_MAPPING) for a in apps], langs)
 	finally:
@@ -126,7 +126,7 @@ def migrate_translations(context, source_app, target_app):
 
 	site = get_site(context)
 	try:
-		frappe.init(site=site)
+		frappe.init(site)
 		frappe.connect()
 		frappe.translate.migrate_translations(source_app, target_app)
 	finally:

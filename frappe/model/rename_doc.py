@@ -381,6 +381,10 @@ def validate_rename(
 	if old_doc:
 		kwargs |= {"doc": old_doc}
 
+	kwargs = {"doctype": doctype, "ptype": "write", "print_logs": False}
+	if old_doc:
+		kwargs |= {"doc": old_doc}
+
 	if not (ignore_permissions or frappe.permissions.has_permission(**kwargs)):
 		frappe.throw(_("You need write permission to rename"))
 

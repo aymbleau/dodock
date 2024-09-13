@@ -333,10 +333,11 @@ class NotificationsView extends BaseNotificationsView {
 	}
 
 	get_notifications_list(limit) {
-		return frappe.call(
-			"frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
-			{ limit: limit }
-		);
+		return frappe.call({
+			method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
+			args: { limit: limit },
+			type: "GET",
+		});
 	}
 
 	get_item_link(notification_doc) {
@@ -405,18 +406,18 @@ class EventsView extends BaseNotificationsView {
 					? frappe.datetime.add_days(today, 1)
 					: today;
 
-			frappe
-				.xcall(events_method, {
+			frappe.xcall(events_method, {
 					doctype: this.calendar,
 					start: today,
 					end: end_date,
 					field_map: fields_map,
 					user: frappe.session.user,
 					filters: [],
-				})
-				.then((event_list) => {
-					this.render_events_html(event_list, fields_map);
-				});
+				},
+				"GET"
+			).then((event_list) => {
+				this.render_events_html(event_list, fields_map);
+			});
 		});
 	}
 

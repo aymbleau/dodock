@@ -23,4 +23,8 @@ class ModuleProfile(Document):
 	def onload(self):
 		from frappe.utils.modules import get_modules_from_all_apps
 
-		self.set_onload("all_modules", sorted(m.get("module_name") for m in get_modules_from_all_apps()))
+		# @dokos
+		all_modules = [{"name": m.module_name, "label": _(m.module_name)} for m in get_modules_from_all_apps()]
+		all_modules.sort(key=lambda x: x["label"])
+		self.set_onload("all_modules", all_modules)
+

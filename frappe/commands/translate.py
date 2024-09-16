@@ -90,8 +90,8 @@ def update_translations(context: CliCtxObj, lang, untranslated_file, translated_
 @click.option("--app", "apps", type=(str), multiple=True)
 @click.option("--lang", "langs", type=(str), multiple=True)
 @pass_context
-def import_translations(context: CliCtxObj, lang, path):
-	"Update translated strings"
+def cleanup_translations(context: CliCtxObj, lang, path):
+	"Cleanup translation files"
 	import frappe.translate
 
 	site = get_site(context)

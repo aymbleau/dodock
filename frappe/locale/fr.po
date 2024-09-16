@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-09-16 09:41+0009\n"
+"POT-Creation-Date: 2024-09-16 13:36+0009\n"
 "PO-Revision-Date: 2024-08-30 09:00+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -9239,6 +9239,7 @@ msgstr "Compte email non configuré. Veuillez créer un nouveau compte email via
 #. Label of the email_id (Data) field in DocType 'Email Account'
 #. Label of the email_id (Data) field in DocType 'Google Contacts'
 #: contacts/doctype/address/address.json contacts/doctype/contact/contact.json
+#: desk/page/setup_wizard/setup_wizard.js:482
 #: email/doctype/email_account/email_account.json
 #: integrations/doctype/google_contacts/google_contacts.json
 #: www/complete_signup.html:11 www/login.html:166 www/login.html:198
@@ -19567,7 +19568,7 @@ msgstr "Participants et références"
 #: core/doctype/user/user.js:170 core/doctype/user/user.js:217
 #: core/doctype/user/user.js:234 custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: desk/page/setup_wizard/setup_wizard.js:486
+#: desk/page/setup_wizard/setup_wizard.js:487
 #: email/doctype/email_account/email_account.json
 #: website/doctype/web_form_field/web_form_field.json www/login.html:20
 msgid "Password"
@@ -30828,6 +30829,10 @@ msgstr "Ajoutera \"%\" avant et après la requête"
 msgid "Will be used in url (usually first name)."
 msgstr "Sera utilisé dans l'url (généralement le prénom)."
 
+#: desk/page/setup_wizard/setup_wizard.js:483
+msgid "Will be your login ID"
+msgstr "Sera votre identifiant de connexion"
+
 #: printing/page/print_format_builder/print_format_builder.js:454
 msgid "Will create a section break just below this section"
 msgstr "Ajouter un saut de page juste en dessous de cette section"
@@ -32487,7 +32492,6 @@ msgstr "Hier"
 msgid "yyyy-mm-dd"
 msgstr "aaaa-mm-jj"
 
-#: desk/page/setup_wizard/setup_wizard.js:482
 #: public/js/frappe/data_import/data_exporter.js:80
 #: public/js/frappe/views/gantt/gantt_view.js:54
 msgid "{0} ({1})"

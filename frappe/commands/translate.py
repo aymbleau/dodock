@@ -2,6 +2,7 @@ import click
 
 from frappe.commands import get_site, pass_context
 from frappe.exceptions import SiteNotSpecifiedError
+from frappe.utils.bench_helper import CliCtxObj
 
 APP_MAPPING = {"dokos": "erpnext", "dodock": "frappe"}
 
@@ -9,7 +10,7 @@ APP_MAPPING = {"dokos": "erpnext", "dodock": "frappe"}
 # translation
 @click.command("build-message-files")
 @pass_context
-def build_message_files(context):
+def build_message_files(context: CliCtxObj):
 	"Build message files for translation"
 	import frappe.translate
 
@@ -25,18 +26,18 @@ def build_message_files(context):
 
 
 @click.command("new-language")  # , help="Create lang-code.csv for given app")
-@pass_context
 @click.argument("lang_code")  # , help="Language code eg. en")
 @click.argument("app")  # , help="App name eg. frappe")
-def new_language(context, lang_code, app):
+@pass_context
+def new_language(context: CliCtxObj, lang_code, app):
 	"""Create lang-code.csv for given app"""
 	import frappe.translate
 
-	if not context["sites"]:
+	if not context.sites:
 		raise Exception("--site is required")
 
 	# init site
-	frappe.init(site=context["sites"][0])
+	frappe.init(site=context.sites[0])
 	frappe.connect()
 	translations = frappe.translate.get_untranslated(
 		lang_code, get_all=all, app=APP_MAPPING.get(app, app), write=False
@@ -54,7 +55,7 @@ def new_language(context, lang_code, app):
 @click.option("--all", default=False, is_flag=True, help="Get all message strings")
 @click.option("--app", default=None, help="Selected application")
 @pass_context
-def get_untranslated(context, lang, untranslated_file, all=None, app=None):
+def get_untranslated(context: CliCtxObj, lang, untranslated_file, app="_ALL_APPS", all=None):
 	"Get untranslated strings for language"
 	import frappe.translate
 
@@ -72,7 +73,7 @@ def get_untranslated(context, lang, untranslated_file, all=None, app=None):
 @click.argument("translated-file")
 @click.argument("app")
 @pass_context
-def update_translations(context, lang, translated_file, app):
+def update_translations(context: CliCtxObj, lang, untranslated_file, translated_file, app="_ALL_APPS"):
 	"Update translated strings"
 	import frappe.translate
 
@@ -89,7 +90,7 @@ def update_translations(context, lang, translated_file, app):
 @click.option("--app", "apps", type=(str), multiple=True)
 @click.option("--lang", "langs", type=(str), multiple=True)
 @pass_context
-def cleanup_translations(context, apps=None, langs=None):
+def cleanup_translations(context: CliCtxObj, lang, path):
 	"Cleanup translation files"
 	import frappe.translate
 
@@ -120,7 +121,7 @@ def import_translations():
 @click.argument("source-app")
 @click.argument("target-app")
 @pass_context
-def migrate_translations(context, source_app, target_app):
+def migrate_translations(context: CliCtxObj, source_app, target_app):
 	"Migrate target-app-specific translations from source-app to target-app"
 	import frappe.translate
 

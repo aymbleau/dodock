@@ -440,6 +440,7 @@ class TestUser(FrappeTestCase):
 
 	def test_user_onload_modules(self):
 		from frappe.desk.form.load import getdoc
+		from frappe.utils.modules import get_modules_from_all_apps
 
 		frappe.response.docs = []
 		getdoc("User", "Administrator")
@@ -448,7 +449,7 @@ class TestUser(FrappeTestCase):
 			[x.get("label") for x in doc.get("__onload").get("all_modules", [])],
 			[
 				m
-				for m in sorted(
+				for m in sorted( # @dokos
 					frappe.get_all(
 						"Workspace",
 						pluck="module",

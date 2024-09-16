@@ -782,10 +782,10 @@ def get_user_match_filters(doctypes, user):
 
 
 def validate_filters_permissions(report_name, filters=None, user=None):
+	if not filters:
+		return
 	if isinstance(filters, str):
 		filters = json.loads(filters)
-
-	if filters:
 		report = frappe.get_doc("Report", report_name)
 		for fieldname, value in filters.items():
 			for field in report.filters:

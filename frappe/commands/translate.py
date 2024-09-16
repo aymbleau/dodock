@@ -4,6 +4,8 @@ from frappe.commands import get_site, pass_context
 from frappe.exceptions import SiteNotSpecifiedError
 from frappe.utils.bench_helper import CliCtxObj
 
+APP_MAPPING = {"dokos": "erpnext", "dodock": "frappe"}
+
 
 # translation
 @click.command("build-message-files")

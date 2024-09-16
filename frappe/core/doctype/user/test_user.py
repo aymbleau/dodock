@@ -449,7 +449,7 @@ class TestUser(FrappeTestCase):
 			[x.get("label") for x in doc.get("__onload").get("all_modules", [])],
 			[
 				m
-				for m in sorted(
+				for m in sorted( # @dokos
 					frappe.get_all(
 						"Workspace",
 						pluck="module",

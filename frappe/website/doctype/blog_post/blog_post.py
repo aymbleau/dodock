@@ -207,19 +207,19 @@ class BlogPost(WebsiteGenerator):
 
 		return [
 			{
-				"icon": "twitter",
+				"icon": "fab fa-twitter",
 				"link": "https://twitter.com/intent/tweet?text=" + self.title + "&url=" + url,
 			},
 			{
-				"icon": "facebook",
+				"icon": "fab fa-facebook",
 				"link": "https://www.facebook.com/sharer.php?u=" + url,
 			},
 			{
-				"icon": "linkedin",
+				"icon": "fab fa-linkedin",
 				"link": "https://www.linkedin.com/sharing/share-offsite/?url=" + url,
 			},
 			{
-				"icon": "envelope",
+				"icon": "fas fa-envelope",
 				"link": "mailto:?subject=" + self.title + "&body=" + url,
 			},
 		]

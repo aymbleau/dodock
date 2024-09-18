@@ -1,5 +1,9 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+<link type="text/css" rel="stylesheet" href="/assets/frappe/css/fonts/fontawesome/css/all.min.css">
+{% endblock %}
+
 {% block meta_block %}
 	{% include "templates/includes/meta_block.html" %}
 {% endblock %}
@@ -51,7 +55,7 @@
 		{% if social_links %}
 			<div>
 				{% for link in social_links %}
-					<a href="{{ link.link }}" class="text-muted ml-2 fa fa-{{ link.icon }}" target="_blank"></a>
+					<a href="{{ link.link }}" class="text-muted ml-2 {{ link.icon }}" target="_blank"></a>
 				{% endfor %}
 			</div>
 		{% endif %}

@@ -479,7 +479,8 @@ frappe.setup.get_slide_settings = () => [
 			},
 			{
 				fieldname: "email",
-				label: __("{0} ({1})", [__("Email Address"), __("Will be your login ID")]),
+				label: __("Email Address"),
+				description: __("Will be your login ID"),
 				fieldtype: "Data",
 				options: "Email",
 			},

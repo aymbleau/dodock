@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-09-10 11:05+0009\n"
+"POT-Creation-Date: 2024-09-16 13:36+0009\n"
 "PO-Revision-Date: 2024-08-30 09:00+0200\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1748,7 +1748,7 @@ msgstr "Un champ agrégé est obligatoire pour créer une carte statistique"
 msgid "Aggregate Function Based On"
 msgstr "Fonction agrégée sur la base de"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:448
+#: desk/doctype/dashboard_chart/dashboard_chart.py:450
 msgid "Aggregate Function field is required to create a dashboard chart"
 msgstr "Le champ 'Fonction agrégée' est obligatoire pour créer un graphique du tableau de bord"
 
@@ -4447,11 +4447,11 @@ msgstr "Impossible de supprimer {0} car il possède des sous-nœuds"
 msgid "Cannot edit Standard Dashboards"
 msgstr "Impossible de modifier les tableaux de bord standard"
 
-#: email/doctype/notification/notification.py:183
+#: email/doctype/notification/notification.py:181
 msgid "Cannot edit Standard Notification. To edit, please disable this and duplicate it"
 msgstr "Impossible de modifier une notification standard. Pour l'éditer, veuillez la désactiver et la dupliquer"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:426
+#: desk/doctype/dashboard_chart/dashboard_chart.py:428
 msgid "Cannot edit Standard charts"
 msgstr "Impossible de modifier les graphiques standard"
 
@@ -4520,7 +4520,7 @@ msgstr "Impossible de supprimer le champ ID"
 msgid "Cannot set 'Report' permission if 'Only If Creator' permission is set"
 msgstr "Il n'est pas possible de donner l'autorisation 'Rapport' si l'autorisation 'Seulement si créateur' est cochée"
 
-#: email/doctype/notification/notification.py:206
+#: email/doctype/notification/notification.py:204
 msgid "Cannot set Notification with event {0} on Document Type {1}"
 msgstr "Impossible de définir une notification pour le type de document {0}"
 
@@ -8518,11 +8518,11 @@ msgstr "Document renommé de {0} à {1}"
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr "Le changement de nom du document de {0} à {1} a été mis en file d'attente."
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:435
+#: desk/doctype/dashboard_chart/dashboard_chart.py:437
 msgid "Document type is required to create a dashboard chart"
 msgstr "Le type de document est requis pour créer un graphie de tableau de bord"
 
-#: email/doctype/notification/notification.py:330
+#: email/doctype/notification/notification.py:328
 msgid "Document update failed"
 msgstr "La mise à jour du document a échoué"
 
@@ -9239,6 +9239,7 @@ msgstr "Compte email non configuré. Veuillez créer un nouveau compte email via
 #. Label of the email_id (Data) field in DocType 'Email Account'
 #. Label of the email_id (Data) field in DocType 'Google Contacts'
 #: contacts/doctype/address/address.json contacts/doctype/contact/contact.json
+#: desk/page/setup_wizard/setup_wizard.js:482
 #: email/doctype/email_account/email_account.json
 #: integrations/doctype/google_contacts/google_contacts.json
 #: www/complete_signup.html:11 www/login.html:166 www/login.html:198
@@ -9678,7 +9679,7 @@ msgstr "Planificateur activé"
 msgid "Enabled email inbox for user {0}"
 msgstr "Activé la boîte de réception électronique pour l'utilisateur {0}"
 
-#: core/doctype/server_script/server_script.py:266
+#: core/doctype/server_script/server_script.py:267
 msgid "Enabled scheduled execution for script {0}"
 msgstr "Activation de l'exécution programmée du script {0}"
 
@@ -9963,9 +9964,9 @@ msgstr "Erreur dans le script client."
 msgid "Error in Header/Footer Script"
 msgstr "Erreur dans le script d'en-tête/pied de page"
 
-#: email/doctype/notification/notification.py:503
-#: email/doctype/notification/notification.py:639
-#: email/doctype/notification/notification.py:645
+#: email/doctype/notification/notification.py:501
+#: email/doctype/notification/notification.py:637
+#: email/doctype/notification/notification.py:643
 msgid "Error in Notification"
 msgstr "Erreur dans la notification"
 
@@ -9981,7 +9982,7 @@ msgstr "Erreur à la ligne {0}"
 msgid "Error while connecting to email account {0}"
 msgstr "Erreur lors de la connexion au compte Email {0}"
 
-#: email/doctype/notification/notification.py:636
+#: email/doctype/notification/notification.py:634
 msgid "Error while evaluating Notification {0}. Please fix your template."
 msgstr "Erreur lors de l'évaluation de la notification {0}. Veuillez corriger votre modèle."
 
@@ -10454,7 +10455,7 @@ msgstr "Echec de la suppression de {0} documents: {1}"
 msgid "Failed to enable scheduler: {0}"
 msgstr "Erreur lors de l'activation du planificateur: {0}"
 
-#: email/doctype/notification/notification.py:94
+#: email/doctype/notification/notification.py:92
 #: integrations/doctype/webhook/webhook.py:127
 msgid "Failed to evaluate conditions: {}"
 msgstr "Erreur lors de l'évaluation des conditions: {}"
@@ -10492,15 +10493,15 @@ msgstr "Erreur lors de l'import du type de document virtuel {}. Est-ce qu'un fic
 msgid "Failed to optimize image: {0}"
 msgstr "Echec lors de l'optimisation de l'image: {0}"
 
-#: email/doctype/notification/notification.py:111
+#: email/doctype/notification/notification.py:109
 msgid "Failed to render message: {}"
 msgstr "La génération du message a échoué: {}"
 
-#: email/doctype/notification/notification.py:129
+#: email/doctype/notification/notification.py:127
 msgid "Failed to render subject: {}"
 msgstr "La génération du sujet a échoué: {}"
 
-#: email/doctype/notification/notification.py:302
+#: email/doctype/notification/notification.py:300
 msgid "Failed to send Notification"
 msgstr "Échec de l'envoi de la notification"
 
@@ -12237,7 +12238,7 @@ msgstr "Grouper sur la base de"
 msgid "Group By Type"
 msgstr "Grouper par type"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:446
+#: desk/doctype/dashboard_chart/dashboard_chart.py:448
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Le champ 'Grouper' est obligatoire pour créer un graphique du tableau de bord"
 
@@ -14150,7 +14151,7 @@ msgid "Invalid filter: {0}"
 msgstr "Filtre invalide: {0}"
 
 #: desk/doctype/dashboard/dashboard.py:68
-#: desk/doctype/dashboard_chart/dashboard_chart.py:462
+#: desk/doctype/dashboard_chart/dashboard_chart.py:464
 msgid "Invalid json added in the custom options: {0}"
 msgstr "Le JSON ajouté aux options personnalisées est invalide: {0}"
 
@@ -17633,7 +17634,7 @@ msgstr "Etape suivante au clic"
 #. Settings'
 #. Option for the 'Standard' (Select) field in DocType 'Print Format'
 #: core/doctype/page/page.json core/doctype/report/report.json
-#: email/doctype/notification/notification.py:91
+#: email/doctype/notification/notification.py:89
 #: integrations/doctype/ldap_settings/ldap_settings.json
 #: integrations/doctype/webhook/webhook.py:128
 #: printing/doctype/print_format/print_format.json
@@ -17992,11 +17993,11 @@ msgstr "Aucune ressource disponible."
 msgid "No results found"
 msgstr "Aucun résultat trouvé"
 
-#: email/doctype/notification/notification.py:124
+#: email/doctype/notification/notification.py:122
 msgid "No subject"
 msgstr "Aucun sujet"
 
-#: www/printview.py:445
+#: www/printview.py:444
 msgid "No template found at path: {0}"
 msgstr "Aucun modèle trouvé au chemin: {0}"
 
@@ -18183,7 +18184,7 @@ msgctxt "Filters"
 msgid "Not Set"
 msgstr "Non défini"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:324
+#: desk/doctype/dashboard_chart/dashboard_chart.py:326
 msgid "Not Specified"
 msgstr "Non renseigné"
 
@@ -18217,7 +18218,7 @@ msgstr "Non ajouté à la chronologie du document de référence"
 msgid "Not allowed for {0}: {1}"
 msgstr "Non autorisé pour {0} : {1}"
 
-#: email/doctype/notification/notification.py:500
+#: email/doctype/notification/notification.py:498
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
 msgstr "Attacher un document {0} n'est pas autorisé, veuillez cocher 'Autoriser l'impression pour les documents {0}' dans les paramètres d'impression"
 
@@ -18225,11 +18226,11 @@ msgstr "Attacher un document {0} n'est pas autorisé, veuillez cocher 'Autoriser
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Vous n'êtes pas autorisé à créer un type de document virtuel personnalisé."
 
-#: www/printview.py:142
+#: www/printview.py:141
 msgid "Not allowed to print cancelled documents"
 msgstr "Non autorisé à imprimer des documents annulés"
 
-#: www/printview.py:139
+#: www/printview.py:138
 msgid "Not allowed to print draft documents"
 msgstr "Non autorisé à imprimer des brouillons de documents"
 
@@ -18395,7 +18396,7 @@ msgstr "Notification envoyée"
 msgid "Notification sent to"
 msgstr "Notification envoyée à"
 
-#: email/doctype/notification/notification.py:615
+#: email/doctype/notification/notification.py:613
 msgid "Notification {0} has been disabled due to missing field"
 msgstr "La notification {0} a été désactivée en raison d'un champ manquant."
 
@@ -18650,7 +18651,7 @@ msgstr "Bureau"
 msgid "Office 365"
 msgstr "Office 365"
 
-#: core/doctype/server_script/server_script.js:33
+#: core/doctype/server_script/server_script.js:34
 msgid "Official Documentation"
 msgstr "Documentation officielle"
 
@@ -19514,7 +19515,7 @@ msgstr "Page parent"
 msgid "Parent Table"
 msgstr "Table Parente"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:442
+#: desk/doctype/dashboard_chart/dashboard_chart.py:444
 msgid "Parent document type is required to create a dashboard chart"
 msgstr "Le type de document Parent est requis pour créer une carte de tableau de bord"
 
@@ -19567,7 +19568,7 @@ msgstr "Participants et références"
 #: core/doctype/user/user.js:170 core/doctype/user/user.js:217
 #: core/doctype/user/user.js:234 custom/doctype/custom_field/custom_field.json
 #: custom/doctype/customize_form_field/customize_form_field.json
-#: desk/page/setup_wizard/setup_wizard.js:486
+#: desk/page/setup_wizard/setup_wizard.js:487
 #: email/doctype/email_account/email_account.json
 #: website/doctype/web_form_field/web_form_field.json www/login.html:20
 msgid "Password"
@@ -20367,11 +20368,11 @@ msgstr "Veuillez spécifier"
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "Veuillez indiquer un DocType parent valide pour {0}"
 
-#: email/doctype/notification/notification.py:137
+#: email/doctype/notification/notification.py:135
 msgid "Please specify which date field must be checked"
 msgstr "Veuillez spécifier quel champ Date doit être vérifié"
 
-#: email/doctype/notification/notification.py:140
+#: email/doctype/notification/notification.py:138
 msgid "Please specify which value field must be checked"
 msgstr "Veuillez indiquer quel champ de valeur doit être vérifiée"
 
@@ -20802,7 +20803,7 @@ msgstr "Aide pour le format d'impression"
 msgid "Print Format Type"
 msgstr "Type de format d'impression"
 
-#: www/printview.py:427
+#: www/printview.py:426
 msgid "Print Format {0} is disabled"
 msgstr "Le format d'impression {0} est désactivé"
 
@@ -23538,7 +23539,7 @@ msgstr "Envoi programmé"
 msgid "Scheduled To Send"
 msgstr "Envoi planifié"
 
-#: core/doctype/server_script/server_script.py:278
+#: core/doctype/server_script/server_script.py:279
 msgid "Scheduled execution for script {0} has updated"
 msgstr "L'éxécution planifiée pour le script {0} a été mise à jour"
 
@@ -24631,7 +24632,7 @@ msgstr "Scripts Serveur"
 msgid "Server Scripts are disabled. Please enable server scripts from bench configuration."
 msgstr "Les scripts serveur sont désactivés. Veuillez activer les scripts serveur depuis la configuration du Bench."
 
-#: core/doctype/server_script/server_script.js:36 utils/safe_block_eval.py:34
+#: core/doctype/server_script/server_script.js:37 utils/safe_block_eval.py:34
 msgid "Server Scripts feature is not available on this site."
 msgstr "La fonctionnalité de scripts serveur n'est pas disponible sur ce site."
 
@@ -27259,7 +27260,7 @@ msgstr ""
 "\"APIs &amp ; Services\" &gt ; \"Credentials\"\n"
 "</a>."
 
-#: email/doctype/notification/notification.py:198
+#: email/doctype/notification/notification.py:196
 msgid "The Condition '{0}' is invalid"
 msgstr "La Condition '{0}' est invalide"
 
@@ -27438,7 +27439,7 @@ msgstr "La sceau de la chaîne ne correspond pas"
 msgid "The selected document {0} is not a {1}."
 msgstr "Le champ sélectionné {0} n'est pas un·e {1}"
 
-#: utils/response.py:317
+#: utils/response.py:324
 msgid "The system is being updated. Please refresh again after a few moments."
 msgstr "Le système est en cours de mise à jour. Veuillez réessayer dans quelques instants."
 
@@ -28037,7 +28038,7 @@ msgstr "Durée des requêtes"
 msgid "Time in seconds to retain QR code image on server. Min:<strong>240</strong>"
 msgstr "Temps en secondes pour conserver l'image du code QR sur le serveur. Min: <strong>240</strong>"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:451
+#: desk/doctype/dashboard_chart/dashboard_chart.py:453
 msgid "Time series based on is required to create a dashboard chart"
 msgstr "Une base pour la série temporelle est requise pour créer un graphique de tableau de bord"
 
@@ -28322,7 +28323,7 @@ msgstr "Pour configurer les répétitions automatiques, activez \"Autoriser les 
 msgid "To enable it follow the instructions in the following link: {0}"
 msgstr "Pour l'activer, veuillez suivre les instructions du lien suivant: {0}"
 
-#: core/doctype/server_script/server_script.js:37
+#: core/doctype/server_script/server_script.js:38
 msgid "To enable server scripts, read the {0}."
 msgstr "Pour activer les scripts serveurs, lisez la {0}."
 
@@ -29298,7 +29299,7 @@ msgstr "Mis à jour avec succès"
 msgid "Updates"
 msgstr "Mises à jour"
 
-#: utils/response.py:316
+#: utils/response.py:323
 msgid "Updating"
 msgstr "Mise à jour en cours"
 
@@ -30158,7 +30159,7 @@ msgid "View Full Log"
 msgstr "Voir les journaux complets"
 
 #: public/js/frappe/views/treeview.js:487
-#: public/js/frappe/widgets/quick_list_widget.js:248
+#: public/js/frappe/widgets/quick_list_widget.js:246
 #: website/web_template/blog_post_list/blog_post_list.html:40
 #: website/web_template/generic_doc_cards/generic_doc_cards.html:4
 msgid "View List"
@@ -30828,6 +30829,10 @@ msgstr "Ajoutera \"%\" avant et après la requête"
 msgid "Will be used in url (usually first name)."
 msgstr "Sera utilisé dans l'url (généralement le prénom)."
 
+#: desk/page/setup_wizard/setup_wizard.js:483
+msgid "Will be your login ID"
+msgstr "Sera votre identifiant de connexion"
+
 #: printing/page/print_format_builder/print_format_builder.js:454
 msgid "Will create a section break just below this section"
 msgstr "Ajouter un saut de page juste en dessous de cette section"
@@ -31175,7 +31180,7 @@ msgstr "Jaune"
 #. Option for the 'Standard' (Select) field in DocType 'Print Format'
 #: core/doctype/page/page.json core/doctype/report/report.json
 #: email/doctype/notification/notification.py:85
-#: email/doctype/notification/notification.py:91
+#: email/doctype/notification/notification.py:89
 #: integrations/doctype/ldap_settings/ldap_settings.json
 #: integrations/doctype/webhook/webhook.py:121
 #: integrations/doctype/webhook/webhook.py:128
@@ -31396,7 +31401,7 @@ msgctxt "Form timeline"
 msgid "You cancelled this document {1}"
 msgstr "Vous avez annulé ce document {1}"
 
-#: desk/doctype/dashboard_chart/dashboard_chart.py:455
+#: desk/doctype/dashboard_chart/dashboard_chart.py:457
 msgid "You cannot create a dashboard chart from single DocTypes"
 msgstr "Vous ne pouvez pas créer de graphique à partir de types de documents uniques"
 
@@ -31455,7 +31460,7 @@ msgstr "Vous n'avez pas suffisamment de points"
 msgid "You do not have enough review points"
 msgstr "Vous n'avez pas suffisamment de points de revue"
 
-#: www/printview.py:379
+#: www/printview.py:378
 msgid "You do not have permission to view this document"
 msgstr "Vous n'avez pas les autorisations pour voir ce document"
 
@@ -31471,7 +31476,7 @@ msgstr "Vous n'avez pas accès au Rapport : {0}"
 msgid "You don't have permission to access the {0} DocType."
 msgstr "Vous n'avez pas l'autorisation d'accéder au type de document {0}"
 
-#: utils/response.py:270 utils/response.py:274
+#: utils/response.py:277 utils/response.py:281
 msgid "You don't have permission to access this file"
 msgstr "Vous n'avez pas l'autorisation d'accéder à ce fichier"
 
@@ -31565,7 +31570,7 @@ msgstr "Vous devez être connecté pour pouvoir accéder à cette page."
 msgid "You need to be in developer mode to edit a Standard Web Form"
 msgstr "Vous devez être en Mode Développeur pour modifier un Formulaire Web Standard"
 
-#: utils/response.py:259
+#: utils/response.py:266
 msgid "You need to be logged in and have System Manager Role to be able to access backups."
 msgstr "Vous devez être connecté et avoir le Role Responsable Système pour pouvoir accéder aux sauvegardes."
 
@@ -32437,7 +32442,7 @@ msgstr "via une règle d'attribution"
 msgid "via Data Import"
 msgstr "via l'outil d'import de données"
 
-#: email/doctype/notification/notification.py:324
+#: email/doctype/notification/notification.py:322
 msgid "via Notification"
 msgstr "via les notifications"
 
@@ -32487,7 +32492,6 @@ msgstr "Hier"
 msgid "yyyy-mm-dd"
 msgstr "aaaa-mm-jj"
 
-#: desk/page/setup_wizard/setup_wizard.js:482
 #: public/js/frappe/data_import/data_exporter.js:80
 #: public/js/frappe/views/gantt/gantt_view.js:54
 msgid "{0} ({1})"
@@ -32930,7 +32934,7 @@ msgstr "{0} est obligatoire"
 msgid "{0} is not a field of doctype {1}"
 msgstr "{0} n'est pas un champ du type de document {1}"
 
-#: www/printview.py:362
+#: www/printview.py:361
 msgid "{0} is not a raw printing format."
 msgstr "{0} n'est pas un format d'impression brut."
 

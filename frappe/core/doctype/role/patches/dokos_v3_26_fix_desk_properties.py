@@ -1,6 +1,7 @@
 import frappe
+from frappe.core.doctype.user.user import desk_properties
 
-from ..role import STANDARD_ROLES, desk_properties
+from ..role import STANDARD_ROLES
 
 
 def execute():

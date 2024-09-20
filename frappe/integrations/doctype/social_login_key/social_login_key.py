@@ -59,7 +59,7 @@ class SocialLoginKey(Document):
 		social_login_provider: DF.Literal[
 			"Custom",
 			"Facebook",
-			"Frappe",
+			"Dodock",
 			"GitHub",
 			"Google",
 			"Office 365",

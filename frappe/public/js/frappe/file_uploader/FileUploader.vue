@@ -190,7 +190,7 @@
 				/>
 			</div>
 			<div
-				class="flex align-center my-2"
+				class="flex align-items-center justify-content-end"
 				v-if="show_upload_button && currently_uploading === -1"
 			>
 				<button class="btn btn-primary btn-sm margin-right" @click="() => upload_files()">

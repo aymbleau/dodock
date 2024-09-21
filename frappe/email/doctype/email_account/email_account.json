@@ -32,6 +32,7 @@
   "default_incoming",
   "use_imap",
   "use_ssl",
+  "validate_ssl_certificate",
   "use_starttls",
   "email_server",
   "incoming_port",
@@ -633,6 +634,13 @@
   {
    "fieldname": "column_break_bidn",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: doc.auth_method === \"OAuth\"",
+   "fieldname": "backend_app_flow",
+   "fieldtype": "Check",
+   "label": "Authenticate as Service Principal"
   }
  ],
  "icon": "fa fa-inbox",

@@ -1516,8 +1516,10 @@ def money_in_words(
 	else:
 		number_format = get_number_format()
 
-	currency_title = frappe.db.get_value("Currency", main_currency, "title", cache=True) or main_currency # @dokos
-	symbol_on_right = frappe.db.get_value("Currency", main_currency, "symbol_on_right", cache=True) # @dokos
+	currency_title = (
+		frappe.db.get_value("Currency", main_currency, "title", cache=True) or main_currency
+	)  # @dokos
+	symbol_on_right = frappe.db.get_value("Currency", main_currency, "symbol_on_right", cache=True)  # @dokos
 
 	fraction_length = number_format.precision
 
@@ -2512,8 +2514,8 @@ class UnicodeWithAttrs(str):
 
 
 def format_timedelta(o: datetime.timedelta) -> str:
-	# mariadb allows a wide diff range - https://mariadb.com/kb/en/time/
-	# but frappe doesnt - i think via babel : only allows 0..23 range for hour
+	# MariaDB allows a wide range - https://mariadb.com/kb/en/time/
+	# but Frappe doesn't - I think via babel : only allows 0..23 range for hour
 	total_seconds = o.total_seconds()
 	hours, remainder = divmod(total_seconds, 3600)
 	minutes, seconds = divmod(remainder, 60)

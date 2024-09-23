@@ -1516,7 +1516,8 @@ def money_in_words(
 	else:
 		number_format = get_number_format()
 
-	symbol_on_right = frappe.db.get_value("Currency", main_currency, "symbol_on_right", cache=True)
+	currency_title = frappe.db.get_value("Currency", main_currency, "title", cache=True) or main_currency # @dokos
+	symbol_on_right = frappe.db.get_value("Currency", main_currency, "symbol_on_right", cache=True) # @dokos
 
 	fraction_length = number_format.precision
 

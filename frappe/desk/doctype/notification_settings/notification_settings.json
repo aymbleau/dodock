@@ -125,12 +125,6 @@
    "fieldname": "enable_email_threads_on_assigned_document",
    "fieldtype": "Check",
    "label": "Email Threads on Assigned Document"
-  },
-  {
-   "default": "1",
-   "fieldname": "whats_new_notifications",
-   "fieldtype": "Check",
-   "label": "What's New"
   }
  ],
  "in_create": 1,

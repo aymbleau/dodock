@@ -220,17 +220,17 @@ class TestMoney(FrappeTestCase):
 	def test_money_in_words(self):
 		test_cases = {
 			"BHD": [
-				(5000, "BHD Five Thousand only."),
-				(5000.0, "BHD Five Thousand only."),
+				(5000, "Bahraini Dinar Five Thousand only."),
+				(5000.0, "Bahraini Dinar Five Thousand only."),
 				(0.1, "One Hundred Fils only."),
-				(0, "BHD Zero only."),
+				(0, "Bahraini Dinar Zero only."),
 				("Fail", ""),
 			],
 			"NGN": [
-				(5000, "NGN Five Thousand only."),
-				(5000.0, "NGN Five Thousand only."),
+				(5000, "Naira Five Thousand only."),
+				(5000.0, "Naira Five Thousand only."),
 				(0.1, "Ten Kobo only."),
-				(0, "NGN Zero only."),
+				(0, "Naira Zero only."),
 				("Fail", ""),
 			],
 			"MRO": [

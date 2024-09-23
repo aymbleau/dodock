@@ -1505,7 +1505,7 @@ def money_in_words(
 
 	d = get_defaults()
 	if not main_currency:
-		main_currency = d.get("currency", "INR")
+		main_currency = d.get("currency", "EUR")
 
 	if not fraction_currency:
 		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True) or "Cent"
@@ -1537,7 +1537,7 @@ def money_in_words(
 
 	# 0.00
 	if main == "0" and fraction in ["0", "00", "000"]:
-		out = _(main_currency, context="Currency") + " " + _("Zero")
+		out = _("Zero") + " " + _(currency_title, context="Currency") if symbol_on_right else _(currency_title, context="Currency") + " " + _("Zero")
 	elif main == "0":
 		out = f"{fraction_in_words()} {fraction_currency}"
 	else:

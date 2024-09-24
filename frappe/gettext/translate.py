@@ -134,10 +134,7 @@ def generate_pot(target_app: str | None = None):
 	keywords["_lt"] = None
 
 	for app in apps:
-		app_path = frappe.get_pymodule_path(app)
-		translation_paths = [app_path]
-		for additional_translation_path in frappe.get_hooks("translation_paths", app_name=app):
-			translation_paths.append(frappe.get_app_source_path(app, additional_translation_path))
+		app_path = frappe.get_pymodule_path(app, "..")
 		catalog = new_catalog(app)
 
 		# Each file will only be processed by the first method that matches,

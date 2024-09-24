@@ -234,11 +234,11 @@ class TestMoney(FrappeTestCase):
 				("Fail", ""),
 			],
 			"MRO": [
-				(5000, "MRO Five Thousand only."),
-				(5000.0, "MRO Five Thousand only."),
-				(1.4, "MRO One and Two Khoums only."),
+				(5000, "Ouguiya Five Thousand only."),
+				(5000.0, "Ouguiya Five Thousand only."),
+				(1.4, "Ouguiya One and Two Khoums only."),
 				(0.2, "One Khoums only."),
-				(0, "MRO Zero only."),
+				(0, "Ouguiya Zero only."),
 				("Fail", ""),
 			],
 		}

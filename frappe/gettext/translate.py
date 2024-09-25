@@ -142,14 +142,13 @@ def generate_pot(target_app: str | None = None):
 		method_map = [] if app == "frappe" else get_method_map(app)
 		method_map.extend(default_method_map)
 
-		for translation_path in translation_paths:
-			for filename, lineno, message, comments, context in extract_from_dir(
-				translation_path, method_map, directory_filter=directory_filter, keywords=keywords
-			):
-				if not message:
-					continue
+		for filename, lineno, message, comments, context in extract_from_dir(
+			app_path, method_map, directory_filter=directory_filter, keywords=keywords
+		):
+			if not message:
+				continue
 
-				catalog.add(message, locations=[(filename, lineno)], auto_comments=comments, context=context)
+			catalog.add(message, locations=[(filename, lineno)], auto_comments=comments, context=context)
 
 		pot_path = write_catalog(app, catalog)
 		print(f"POT file created at {pot_path}")

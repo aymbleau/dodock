@@ -462,21 +462,26 @@ frappe.router = {
 			return "/app/" + path_string;
 		}
 
-		// Workspace
-		let default_page = null;
-		if (frappe.boot.user.default_workspace) {
-			default_page = frappe.router.slug(frappe.boot.user.default_workspace.name);
-		} else if (frappe.workspaces["administration"]) {
-			default_page = "administration";
-		} else {
-			default_page = Object.keys(frappe.workspaces)[0];
-		}
-		if (frappe.workspaces[default_page]?.public == false) {
-			default_page = "private/" + default_page;
-		}
+		// Resolution order
+		// 1. User's default workspace in user doctype
+		// 2. Private home
+		// 3. Public home
+		// 4. First workspace in list of current app
+		// 5. First workspace in list
+		let private_home = `home-${frappe.user.name.toLowerCase()}`;
+		let default_workspace = frappe.router.slug(frappe.boot.user.default_workspace?.name || "");
 
-		if (default_page) {
-			return "/app/" + default_page;
+		let workspace =
+			frappe.workspaces[default_workspace] ||
+			frappe.workspaces[private_home] ||
+			frappe.workspaces["home"] ||
+			Object.values(frappe.workspace_map).find((w) => w.app === frappe.current_app) ||
+			Object.values(frappe.workspaces)[0];
+
+		if (workspace) {
+			return (
+				"/app/" + (workspace.public ? "" : "private/") + frappe.router.slug(workspace.name)
+			);
 		}
 
 		return "/app";

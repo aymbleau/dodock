@@ -58,6 +58,7 @@ def debug_on(*exceptions):
 	        and then start the post-mortem debugger, allowing you to inspect the state of
 	        the program at the point where the exception was raised.
 	"""
+
 	if not exceptions:
 		exceptions = (AssertionError,)
 
@@ -149,7 +150,7 @@ class FrappeTestCase(unittest.TestCase):
 			)
 		elif isinstance(expected, bool | int):
 			self.assertEqual(expected, cint(actual), msg=msg)
-		elif isinstance(expected, datetime_like_types):
+		elif isinstance(expected, datetime_like_types) or isinstance(actual, datetime_like_types):
 			self.assertEqual(str(expected), str(actual), msg=msg)
 		else:
 			self.assertEqual(expected, actual, msg=msg)

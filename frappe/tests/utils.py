@@ -2,6 +2,7 @@ import copy
 import datetime
 import functools
 import os
+import pdb
 import signal
 import sys
 import traceback
@@ -57,7 +58,6 @@ def debug_on(*exceptions):
 	        and then start the post-mortem debugger, allowing you to inspect the state of
 	        the program at the point where the exception was raised.
 	"""
-	# import pdb
 
 	if not exceptions:
 		exceptions = (AssertionError,)
@@ -79,10 +79,10 @@ def debug_on(*exceptions):
 				for line in traceback_lines:
 					print("\033[96m" + line.rstrip() + "\033[0m")  # Cyan color
 
-				# print("\033[91m" + "=" * 60 + "\033[0m")  # Red line
-				# print("\033[92mEntering post-mortem debugging\033[0m")
-				# print("\033[91m" + "=" * 60 + "\033[0m")  # Red line
-				# pdb.post_mortem()
+				print("\033[91m" + "=" * 60 + "\033[0m")  # Red line
+				print("\033[92mEntering post-mortem debugging\033[0m")
+				print("\033[91m" + "=" * 60 + "\033[0m")  # Red line
+				pdb.post_mortem()
 
 				raise e
 

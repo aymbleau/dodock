@@ -18,6 +18,7 @@
   "date_format",
   "time_format",
   "number_format",
+  "use_number_format_from_currency",
   "first_day_of_the_week",
   "column_break_7",
   "float_precision",
@@ -656,13 +657,6 @@
    "label": "Store Attached PDF Document"
   },
   {
-   "depends_on": "login_with_email_link",
-   "description": "You can set a high value here if multiple users will be logging in from the same network.",
-   "fieldname": "rate_limit_email_link_login",
-   "fieldtype": "Int",
-   "label": "Rate limit for email link login"
-  },
-  {
    "fieldname": "app_tab",
    "fieldtype": "Tab Break",
    "label": "App"
@@ -672,12 +666,25 @@
    "fieldname": "default_app",
    "fieldtype": "Select",
    "label": "Default App"
+  },
+  {
+   "depends_on": "login_with_email_link",
+   "description": "You can set a high value here if multiple users will be logging in from the same network.",
+   "fieldname": "rate_limit_email_link_login",
+   "fieldtype": "Int",
+   "label": "Rate limit for email link login"
+  },
+  {
+   "default": "0",
+   "fieldname": "use_number_format_from_currency",
+   "fieldtype": "Check",
+   "label": "Use Number Format from Currency"
   }
  ],
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2024-08-20 13:50:49.711427",
+ "modified": "2024-10-10 17:48:13.529722",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

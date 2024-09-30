@@ -33,3 +33,7 @@ class ModuleProfile(Document):
 		all_modules.sort(key=lambda x: x["label"])
 		self.set_onload("all_modules", all_modules)
 
+		self.set_onload("all_modules", sorted(m.get("module_name") for m in get_modules_from_all_apps()))
+
+	def get_permission_log_options(self, event=None):
+		return {"fields": ["block_modules"]}

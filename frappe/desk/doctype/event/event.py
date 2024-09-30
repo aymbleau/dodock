@@ -81,6 +81,12 @@ class Event(WebsiteGenerator):
 		if self.sync_with_google_calendar and not self.google_calendar:
 			frappe.throw(_("Select Google Calendar to which event should be synced."))
 
+		if self.is_website_published():
+			from frappe.core.doctype.file.utils import extract_images_from_doc
+
+			# Extract images first before the standard image extraction to ensure they are public.
+			extract_images_from_doc(self, "description", is_private=False)
+
 		self.set_route()
 
 	def autoname(self):

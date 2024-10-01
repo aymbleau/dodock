@@ -58,7 +58,7 @@ You might want to run generate-pot-file first.""",
 @click.option("--locale", help="Update PO files only for this locale. eg: de")
 @click.option("--keep-obsolete", is_flag=True, help="Keep obsolete translations")
 @pass_context
-def update_po_files(context: CliCtxObj, app: str | None = None, locale: str | None = None):
+def update_po_files(context: CliCtxObj, app: str | None = None, locale: str | None = None, keep_obsolete: bool | None =False):
 	from frappe.gettext.translate import update_po
 
 	if not app:

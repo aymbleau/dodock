@@ -249,9 +249,6 @@ const props = defineProps({
 	disable_file_browser: {
 		default: false,
 	},
-	allow_web_link: {
-		default: true,
-	},
 	allow_multiple: {
 		default: true,
 	},

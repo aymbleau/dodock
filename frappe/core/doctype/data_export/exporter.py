@@ -376,6 +376,8 @@ class DataExporter:
 			self.doctype, fields=["*"], filters=self.filters, limit_page_length=None, order_by=order_by
 		)
 
+		selected_tables = [c for c in self.select_columns if self.select_columns[c]] #@dokos
+
 		for doc in self.data:
 			op = self.docs_to_export.get("op")
 			names = self.docs_to_export.get("name")
@@ -408,6 +410,8 @@ class DataExporter:
 				# add child tables
 				for c in self.child_doctypes:
 					if is_virtual_doctype(c["doctype"]):
+						continue
+					if c["doctype"] not in selected_tables:
 						continue
 					child_doctype_table = DocType(c["doctype"])
 					data_row = (

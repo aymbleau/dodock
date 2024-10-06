@@ -376,7 +376,7 @@ class DataExporter:
 			self.doctype, fields=["*"], filters=self.filters, limit_page_length=None, order_by=order_by
 		)
 
-		selected_tables = [c for c in self.select_columns if self.select_columns and self.select_columns.get(c)] #@dokos
+		selected_tables = [c for c in self.select_columns if self.select_columns.get(c)] if  self.select_columns else [] #@dokos
 
 		for doc in self.data:
 			op = self.docs_to_export.get("op")

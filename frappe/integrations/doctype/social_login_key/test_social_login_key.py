@@ -8,16 +8,26 @@ from rauth import OAuth2Service
 import frappe
 from frappe.auth import CookieManager, LoginManager
 from frappe.integrations.doctype.social_login_key.social_login_key import BaseUrlNotSetError
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.utils import set_request
 from frappe.utils.oauth import login_via_oauth2
 
 TEST_GITHUB_USER = "githublogin@example.com"
 
 
-class TestSocialLoginKey(FrappeTestCase):
+class UnitTestSocialLoginKey(UnitTestCase):
+	"""
+	Unit tests for SocialLoginKey.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestSocialLoginKey(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
+		# @dokos: Revert to initial user
 		frappe.set_user("Administrator")
 
 	def setUp(self) -> None:
@@ -77,7 +87,7 @@ class TestSocialLoginKey(FrappeTestCase):
 			login_via_oauth2("github", "iwriu", {"token": "ewrwerwer"})
 		self.assertEqual(frappe.session.user, "Guest")
 
-	@change_settings("Website Settings", disable_signup=1)
+	@IntegrationTestCase.change_settings("Website Settings", disable_signup=1)
 	def test_force_enabled_signups(self):
 		"""Social login key can override website settings for disabled signups."""
 		key = github_social_login_setup()

@@ -3,10 +3,19 @@
 
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestSystemConsole(FrappeTestCase):
+class UnitTestSystemConsole(UnitTestCase):
+	"""
+	Unit tests for SystemConsole.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestSystemConsole(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		cls.enable_safe_exec()

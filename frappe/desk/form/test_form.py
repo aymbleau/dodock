@@ -5,10 +5,10 @@ import unittest
 
 import frappe
 from frappe.desk.form.linked_with import get_linked_docs, get_linked_doctypes
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 
-class TestForm(FrappeTestCase):
+class TestForm(IntegrationTestCase):
 	def test_linked_with(self):
 		results = get_linked_docs("Role", "System Manager", linkinfo=get_linked_doctypes("Role"))
 		self.assertTrue("User" in results)

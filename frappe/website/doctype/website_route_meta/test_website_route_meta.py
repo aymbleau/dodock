@@ -4,15 +4,24 @@
 import unittest
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.utils import set_request
 from frappe.website.serve import get_response
 
 test_dependencies = ["Blog Post"]
 
 
+class UnitTestWebsiteRouteMeta(UnitTestCase):
+	"""
+	Unit tests for WebsiteRouteMeta.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
 @unittest.skip("Skipped in CI")
-class TestWebsiteRouteMeta(FrappeTestCase):
+class TestWebsiteRouteMeta(IntegrationTestCase):
 	def test_meta_tag_generation(self):
 		blogs = frappe.get_all(
 			"Blog Post",

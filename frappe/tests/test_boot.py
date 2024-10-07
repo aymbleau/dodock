@@ -1,11 +1,12 @@
 import frappe
 from frappe.boot import get_unseen_notes, get_user_pages_or_reports
 from frappe.desk.doctype.note.note import mark_as_seen
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 
-class TestBootData(FrappeTestCase):
+class TestBootData(IntegrationTestCase):
 	def tearDown(self) -> None:
+		# @dokos: Revert to initial user
 		frappe.set_user("Administrator")
 
 	def test_get_unseen_notes(self):
@@ -31,7 +32,7 @@ class TestBootData(FrappeTestCase):
 		self.assertListEqual(unseen_notes, [])
 
 
-class TestPermissionQueries(FrappeTestCase):
+class TestPermissionQueries(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		cls.enable_safe_exec()

@@ -1,11 +1,9 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
+from frappe.tests import IntegrationTestCase
 
 
-from frappe.tests.utils import FrappeTestCase
-
-
-class TestGeoIP(FrappeTestCase):
+class TestGeoIP(IntegrationTestCase):
 	def test_geo_ip(self):
 		return
 		from frappe.sessions import get_geo_ip_country

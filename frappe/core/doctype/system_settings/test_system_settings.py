@@ -1,8 +1,16 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from frappe.tests.utils import FrappeTestCase
+
+class UnitTestSystemSettings(UnitTestCase):
+	"""
+	Unit tests for SystemSettings.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
 
 
-class TestSystemSettings(FrappeTestCase):
+class TestSystemSettings(IntegrationTestCase):
 	pass

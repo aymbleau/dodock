@@ -86,13 +86,17 @@ class ParallelTestRunner:
 		frappe.set_user("Administrator")
 		path, filename = file_info
 		module = self.get_module(path, filename)
-		self.create_test_dependency_records(module, path, filename)
+		if "erpnext" in path:
+			self._pre_create_test_dependency_records(module, path, filename)
 		test_suite = unittest.TestSuite()
 		module_test_cases = unittest.TestLoader().loadTestsFromModule(module)
 		test_suite.addTest(module_test_cases)
 		test_suite(self.test_result)
 
-	def create_test_dependency_records(self, module, path, filename):
+	# If an app depends on pre-creation, its tests should be revised to
+	# manage state in such a way that created during IntegrationTestCase.setUpClass
+	# is suitable
+	def _pre_create_test_dependency_records(self, module, path, filename):
 		if hasattr(module, "test_dependencies"):
 			for doctype in module.test_dependencies:
 				make_test_records(doctype, commit=True)

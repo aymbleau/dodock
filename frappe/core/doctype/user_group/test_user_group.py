@@ -3,8 +3,17 @@
 
 
 # import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestUserGroup(FrappeTestCase):
+class UnitTestUserGroup(UnitTestCase):
+	"""
+	Unit tests for UserGroup.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestUserGroup(IntegrationTestCase):
 	pass

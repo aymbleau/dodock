@@ -4,12 +4,22 @@
 
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestViewLog(FrappeTestCase):
+class UnitTestViewLog(UnitTestCase):
+	"""
+	Unit tests for ViewLog.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestViewLog(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
+		# @dokos: Track views of the Event doctype, not enabled by default in Dokos
 		super().setUpClass()
 		make_property_setter(
 			"Event",

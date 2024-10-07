@@ -1,9 +1,16 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-from frappe.tests.utils import FrappeTestCase
+class UnitTestS3BackupSettings(UnitTestCase):
+	"""
+	Unit tests for S3BackupSettings.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
 
 
-class TestS3BackupSettings(FrappeTestCase):
+class TestS3BackupSettings(IntegrationTestCase):
 	pass

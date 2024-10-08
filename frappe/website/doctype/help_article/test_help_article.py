@@ -2,12 +2,21 @@
 # License: MIT. See LICENSE
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 # test_records = frappe.get_test_records('Help Article')
 
 
-class TestHelpArticle(FrappeTestCase):
+class UnitTestHelpArticle(UnitTestCase):
+	"""
+	Unit tests for HelpArticle.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestHelpArticle(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		cls.help_category = frappe.get_doc(

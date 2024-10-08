@@ -1,12 +1,13 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils.modules import get_modules_from_all_apps_for_user
 
 
-class TestConfig(FrappeTestCase):
+class TestConfig(IntegrationTestCase):
 	def setUp(self):
+		# @dokos: Set correct user because of other tests changing it
 		frappe.set_user("Administrator")
 
 	def test_get_modules(self):

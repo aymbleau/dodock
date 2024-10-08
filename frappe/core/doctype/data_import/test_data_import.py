@@ -3,8 +3,17 @@
 
 
 # import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestDataImport(FrappeTestCase):
+class UnitTestDataImport(UnitTestCase):
+	"""
+	Unit tests for DataImport.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestDataImport(IntegrationTestCase):
 	pass

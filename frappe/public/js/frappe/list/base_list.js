@@ -213,6 +213,20 @@ frappe.views.BaseList = class BaseList {
 				Map: __("Map View"),
 				Planning: __("Planning View"),
 			};
+			const short_label_map = {
+				// @dokos: Use a shorter label in the dropdown
+				List: __("List"),
+				Report: __("Report"),
+				Dashboard: __("Dashboard"),
+				Gantt: __("Gantt"),
+				Kanban: __("Kanban"),
+				Calendar: __("Calendar"),
+				Image: __("Image"),
+				Inbox: __("Inbox"),
+				Tree: __("Tree"),
+				Map: __("Map"),
+				Planning: __("Planning"),
+			};
 
 			// @dokos: Better view picker on mobile
 			const parent = $("<div class='view-actions'>").insertAfter(this.page.custom_actions);
@@ -233,7 +247,7 @@ frappe.views.BaseList = class BaseList {
 				list_view: this,
 				sidebar: this.list_sidebar,
 				icon_map: BaseList.icon_map,
-				label_map: label_map,
+				label_map: short_label_map,
 			});
 		}
 	}

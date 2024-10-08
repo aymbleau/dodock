@@ -1,9 +1,16 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-from frappe.tests.utils import FrappeTestCase
+class UnitTestIncomingWebhookUrl(UnitTestCase):
+	"""
+	Unit tests for IncomingWebhookUrl.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
 
 
-class TestIncomingWebhookURL(FrappeTestCase):
+class TestIncomingWebhookURL(IntegrationTestCase):
 	pass

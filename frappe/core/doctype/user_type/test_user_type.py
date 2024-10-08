@@ -3,10 +3,19 @@
 
 import frappe
 from frappe.installer import update_site_config
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestUserType(FrappeTestCase):
+class UnitTestUserType(UnitTestCase):
+	"""
+	Unit tests for UserType.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestUserType(IntegrationTestCase):
 	def setUp(self):
 		create_role()
 

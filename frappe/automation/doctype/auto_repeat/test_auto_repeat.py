@@ -10,8 +10,8 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 	get_auto_repeat_entries,
 )
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
-from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, getdate, today, nowdate
+from frappe.tests.utils import IntegrationTestCase, UnitTestCase
+from frappe.utils import add_days, add_months, getdate, nowdate, today
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -37,7 +37,16 @@ def tomorrow():
 	return getdate(add_days(today(), 1))
 
 
-class TestAutoRepeat(FrappeTestCase):
+class UnitTestAutoRepeat(UnitTestCase):
+	"""
+	Unit tests for AutoRepeat.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestAutoRepeat(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		cls.custom_field = add_custom_fields()
@@ -141,7 +150,10 @@ class TestAutoRepeat(FrappeTestCase):
 		self.assertTrue(linked_comm)
 		frappe.flags.current_date = None
 
-	@unittest.skipIf(getdate(nowdate()).day == 30 and getdate(nowdate()).month == 4, "Skipped to avoid issue linked to a start on the last day of february")
+	@unittest.skipIf(
+		getdate(nowdate()).day == 30 and getdate(nowdate()).month == 4,
+		"Skipped to avoid issue linked to a start on the last day of february",
+	)
 	def test_next_schedule_date(self):
 		current_date = getdate(today())
 		todo = frappe.get_doc(

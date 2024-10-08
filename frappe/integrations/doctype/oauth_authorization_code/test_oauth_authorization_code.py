@@ -1,10 +1,19 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
-
-from frappe.tests.utils import FrappeTestCase
+import frappe
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 # test_records = frappe.get_test_records('OAuth Authorization Code')
 
 
-class TestOAuthAuthorizationCode(FrappeTestCase):
+class UnitTestOauthAuthorizationCode(UnitTestCase):
+	"""
+	Unit tests for OauthAuthorizationCode.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestOAuthAuthorizationCode(IntegrationTestCase):
 	pass

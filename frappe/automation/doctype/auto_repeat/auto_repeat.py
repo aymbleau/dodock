@@ -72,7 +72,14 @@ class AutoRepeat(Document):
 		validate_template(self.subject or "")
 		validate_template(self.message or "")
 
-	def after_save(self):
+	def before_insert(self):
+		if not frappe.flags.in_test:
+			start_date = getdate(self.start_date)
+			today_date = getdate(today())
+			if start_date <= today_date:
+				self.start_date = today_date
+
+	def on_update(self):
 		frappe.get_doc(self.reference_doctype, self.reference_document).notify_update()
 
 	def on_trash(self):

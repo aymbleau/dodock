@@ -860,7 +860,7 @@ class Document(BaseDocument):
 
 		if cstr(previous.modified) != cstr(self._original_modified):
 			frappe.msgprint(
-				_("Error: Document has been modified after you have opened it")
+				_("Error: {1} {0} has been modified after you have opened it").format(self.name, _(self.doctype))
 				+ (f" ({previous.modified}, {self.modified}). ")
 				+ _("Please refresh to get the latest document."),
 				raise_exception=frappe.TimestampMismatchError,

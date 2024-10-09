@@ -5,7 +5,6 @@
 // custom queries
 // add_fetches
 import Awesomplete from "awesomplete";
-
 frappe.ui.form.recent_link_validations = {};
 
 frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlData {
@@ -14,15 +13,26 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		var me = this;
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
-			<a class="link-btn btn-open no-decoration" style="display: none;" title="${__("Open Link")}">
-				${frappe.utils.icon("uil uil-arrow-right", "sm")}
-			</a>
+			<span class="link-btn flex" style="display: none;">
+				<button class="btn-clear btn-reset">
+					${frappe.utils.icon("uil uil-times", "sm")}
+				</button>
+				<a class="btn-open no-decoration" title="${__("Open Link")}">
+					${frappe.utils.icon("uil uil-arrow-right", "sm")}
+				</a>
+			</span>
 		</div>`).prependTo(this.input_area);
 		this.$input_area = $(this.input_area);
 		this.$input = this.$input_area.find("input");
 		this.$link = this.$input_area.find(".link-btn");
-		this.$link_open = this.$link;
+		this.$link_clear = this.$input_area.find(".btn-clear");
+		this.$link_open = this.$link.find(".btn-open");
 		this.set_input_attributes();
+
+		this.$link_clear.on("click", function () {
+			me.$input.val("").trigger("input");
+			me.$link.toggle(false);
+		});
 		this.$input.on("focus", function () {
 			me.update_arrow();
 
@@ -78,10 +88,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		if (name) {
 			const doctype = this.get_options();
 			this.$link.toggle(true);
-			this.$link.removeAttr("disabled");
+			this.$link_clear.removeAttr("disabled");
+			this.$link_open.removeAttr("disabled");
 			this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
 		} else {
-			this.$link.attr("disabled", "disabled");
+			this.$link_clear.attr("disabled", "disabled");
+			this.$link_open.attr("disabled", "disabled");
 			this.$link_open.attr("href", "#");
 		}
 	}

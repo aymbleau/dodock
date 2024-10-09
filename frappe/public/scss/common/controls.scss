@@ -230,6 +230,7 @@ select.form-control {
 				color: var(--primary);
 			}
 
+			@at-root .link-field > .awesomplete:not(:focus-within) + .link-btn > .btn-clear:not(:focus), // Hide clear button unless input is focused
 			&[disabled] {
 				pointer-events: none;
 				visibility: hidden;

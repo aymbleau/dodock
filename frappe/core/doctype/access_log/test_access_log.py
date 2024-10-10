@@ -121,6 +121,7 @@ class TestAccessLog(IntegrationTestCase):
 		self.test_method = "Test Method"
 		self.file_name = frappe.utils.random_string(10) + ".txt"
 		self.test_content = frappe.utils.random_string(1024)
+		return super().setUp()
 
 	def test_make_full_access_log(self):
 		self.maxDiff = None

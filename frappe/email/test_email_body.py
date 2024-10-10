@@ -52,6 +52,9 @@ This is the text version of this email
 			.replace("\r\n", "\n")
 		)
 
+		frappe.db.delete("Notification")  # @dokos
+		return super().setUp()
+
 	def test_prepare_message_returns_already_encoded_string(self):
 		uni_chr1 = chr(40960)
 		uni_chr2 = chr(1972)

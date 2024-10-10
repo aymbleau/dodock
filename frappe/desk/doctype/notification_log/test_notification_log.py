@@ -16,6 +16,10 @@ class UnitTestNotificationLog(UnitTestCase):
 
 
 class TestNotificationLog(IntegrationTestCase):
+	def setUp(self) -> None:
+		super().setUp()
+		frappe.db.delete("Notification")  # @dokos
+
 	def test_assignment(self):
 		todo = get_todo()
 		user = get_user()

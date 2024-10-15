@@ -769,18 +769,12 @@ def evaluate_alert(doc: Document, alert, event=None):
 
 
 def get_context(doc):
-	Frappe = namedtuple("frappe", ["utils", "db", "get_doc"])  # @dokos
+	Frappe = namedtuple("frappe", ["frappe"])
+	frappe = Frappe(frappe=get_safe_globals().get("frappe"))
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
-		"frappe": Frappe(
-			utils=get_safe_globals().get("frappe").get("utils"),
-			db=frappe._dict(
-				get_list=get_safe_globals().get("frappe").get("db").get("get_list"),
-				get_value=get_safe_globals().get("frappe").get("db").get("get_value"),
-			),
-			get_doc=frappe.get_doc,
-		),
+		"frappe": frappe.frappe,
 	}
 
 

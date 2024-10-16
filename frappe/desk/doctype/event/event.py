@@ -315,8 +315,8 @@ def get_list_context(context=None):
 
 def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
 	events = get_prepared_events(
-		"0001-01-01",
-		"9999-01-0",
+		"1900-01-01",
+		"9999-01-01",
 		limit_start,
 		limit_page_length,
 		merge_recurrences=True,
@@ -341,7 +341,7 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 		return future_events
 
 	title_past = frappe._dict(list_split=True, title=_("Past Event"))
-	return future_events + [title_past] + past_events
+	return [*future_events, title_past, *past_events]
 
 
 @frappe.whitelist()

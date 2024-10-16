@@ -800,7 +800,7 @@ def get_prepared_events(start, end, limit_start=None, limit_page_length=None, me
 	)
 
 	result = []
-	for event in reversed(events):
+	for event in events:
 		for field in FIELD_MAP:
 			event.update({field: event.get(FIELD_MAP[field])})
 
@@ -819,4 +819,4 @@ def get_prepared_events(start, end, limit_start=None, limit_page_length=None, me
 		else:
 			result.append(frappe._dict(event))
 
-	return result
+	return reversed(result)

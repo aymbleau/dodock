@@ -158,12 +158,16 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 				dtstart=event.get(starts_on_field),
 				ignoretz=True,
 				cache=False,
-			).between(
-				after=start + timedelta(seconds=-1),
-				before=end + timedelta(seconds=1),
 			)
 
+			started = False
 			for r in rrule_r:
+				if r > end:
+					break  # After the end of the range
+				elif not started and r < start:
+					continue  # Before the start of the range
+				started = True
+
 				new_e = frappe._dict(event)
 				new_e[starts_on_field] = new_e.get(starts_on_field).replace(
 					year=r.year, month=r.month, day=r.day

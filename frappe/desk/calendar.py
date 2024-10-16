@@ -151,6 +151,7 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 	start = get_datetime(start)
 	end = get_datetime(end)
 	assert start and end
+	n_results = 0
 	if rrule_field and event.get(rrule_field):
 		try:
 			rrule_r = rrulestr(
@@ -180,6 +181,10 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 				)
 				new_e["groupId"] = event.get("name")
 				yield new_e
+
+				n_results += 1
+				if n_results > 365:
+					break
 		except Exception:
 			frappe.log_error()
 

@@ -517,12 +517,12 @@ def get_events(
 			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
 			event_end = get_datetime(end).replace(hour=23, minute=59, second=59)
 
-			recurring_events = process_recurring_events(
-				event, event_start, event_end, "starts_on", "ends_on", "rrule"
+			recurring_events = list(
+				process_recurring_events(event, event_start, event_end, "starts_on", "ends_on", "rrule")
 			)
+
 			if recurring_events:
 				result.extend(recurring_events)
-
 			elif event.starts_on <= event_end and (not event.ends_on or event.ends_on >= event_start):
 				result.append(event)
 

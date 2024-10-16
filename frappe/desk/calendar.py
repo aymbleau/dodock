@@ -148,19 +148,19 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 
 def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
-	result = []
+	start = get_datetime(start)
+	end = get_datetime(end)
+	assert start and end
 	if rrule_field and event.get(rrule_field):
 		try:
-			rrule_r = list(
-				rrulestr(
-					event.get(rrule_field),
-					dtstart=event.get(starts_on_field),
-					ignoretz=True,
-					cache=False,
-				).between(
-					after=get_datetime(start) + timedelta(seconds=-1),
-					before=get_datetime(end) + timedelta(seconds=1),
-				)
+			rrule_r = rrulestr(
+				event.get(rrule_field),
+				dtstart=event.get(starts_on_field),
+				ignoretz=True,
+				cache=False,
+			).between(
+				after=start + timedelta(seconds=-1),
+				before=end + timedelta(seconds=1),
 			)
 
 			for r in rrule_r:
@@ -175,12 +175,9 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 					else new_e.get(starts_on_field)
 				)
 				new_e["groupId"] = event.get("name")
-				result.append(new_e)
+				yield new_e
 		except Exception:
-			print(frappe.get_traceback())
-			return result
-
-	return result
+			frappe.log_error()
 
 
 # Keep for legacy

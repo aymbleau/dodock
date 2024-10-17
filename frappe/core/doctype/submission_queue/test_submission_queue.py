@@ -23,7 +23,6 @@ class UnitTestSubmissionQueue(UnitTestCase):
 	pass
 
 
-@unittest.skip("Skip in CI")
 class TestSubmissionQueue(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):

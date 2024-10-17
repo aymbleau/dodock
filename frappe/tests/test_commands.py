@@ -218,7 +218,6 @@ class BaseTestCommands(IntegrationTestCase):
 		return f"{output}\n\n{cmd_execution_summary}"
 
 
-@unittest.skip("Dokos")
 class TestCommands(BaseTestCommands):
 	def test_execute(self):
 		# test 1: execute a command expecting a numeric output
@@ -244,8 +243,8 @@ class TestCommands(BaseTestCommands):
 		self.assertEqual(self.returncode, 0)
 		self.assertEqual(self.stdout, frappe.bold(text="DocType"))
 
-	@unittest.skip
 	@run_only_if(db_type_is.MARIADB)
+	@unittest.skip("@dokos: Database access not working in CI")
 	def test_restore(self):
 		# step 0: create a site to run the test on
 		global_config = {
@@ -465,6 +464,7 @@ class TestCommands(BaseTestCommands):
 		not (frappe.conf.root_password and frappe.conf.admin_password and frappe.conf.db_type == "mariadb"),
 		"DB Root password and Admin password not set in config",
 	)
+	@unittest.skip("@dokos: Database access not working in CI")
 	def test_bench_drop_site_should_archive_site(self):
 		# TODO: Make this test postgres compatible
 		site = TEST_SITE
@@ -495,6 +495,7 @@ class TestCommands(BaseTestCommands):
 		not (frappe.conf.root_password and frappe.conf.admin_password and frappe.conf.db_type == "mariadb"),
 		"DB Root password and Admin password not set in config",
 	)
+	@unittest.skip("@dokos: Database access not working in CI")
 	def test_force_install_app(self):
 		if not os.path.exists(os.path.join(get_bench_path(), f"sites/{TEST_SITE}")):
 			self.execute(
@@ -528,6 +529,7 @@ class TestCommands(BaseTestCommands):
 
 		self.assertEqual(conf[key], value)
 
+	@unittest.skip("@dokos: Database access not working in CI")
 	def test_different_db_username(self):
 		site = frappe.generate_hash()
 		user = "".join(secrets.choice(string.ascii_letters) for _ in range(8))
@@ -565,6 +567,7 @@ class TestCommands(BaseTestCommands):
 		)
 		self.assertEqual(self.returncode, 0)
 
+	@unittest.skip("@dokos: Database access not working in CI")
 	def test_existing_db_username(self):
 		site = frappe.generate_hash()
 		user = "".join(secrets.choice(string.ascii_letters) for _ in range(8))

@@ -376,7 +376,7 @@ frappe.ui.form.on("User", {
 						{
 							fieldname: "reason",
 							fieldtype: "Small Text",
-							label: "Reason for impersonating",
+							label: __("Reason for impersonating"),
 							description: __("Note: This will be shared with user."),
 							reqd: 1,
 						},

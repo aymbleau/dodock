@@ -148,22 +148,27 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 
 def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
-	result = []
+	start = get_datetime(start)
+	end = get_datetime(end)
+	assert start and end
+	n_results = 0
 	if rrule_field and event.get(rrule_field):
 		try:
-			rrule_r = list(
-				rrulestr(
-					event.get(rrule_field),
-					dtstart=event.get(starts_on_field),
-					ignoretz=True,
-					cache=False,
-				).between(
-					after=get_datetime(start) + timedelta(seconds=-1),
-					before=get_datetime(end) + timedelta(seconds=1),
-				)
+			rrule_r = rrulestr(
+				event.get(rrule_field),
+				dtstart=event.get(starts_on_field),
+				ignoretz=True,
+				cache=False,
 			)
 
+			started = False
 			for r in rrule_r:
+				if r > end:
+					break  # After the end of the range
+				elif not started and r < start:
+					continue  # Before the start of the range
+				started = True
+
 				new_e = frappe._dict(event)
 				new_e[starts_on_field] = new_e.get(starts_on_field).replace(
 					year=r.year, month=r.month, day=r.day
@@ -175,12 +180,13 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 					else new_e.get(starts_on_field)
 				)
 				new_e["groupId"] = event.get("name")
-				result.append(new_e)
-		except Exception:
-			print(frappe.get_traceback())
-			return result
+				yield new_e
 
-	return result
+				n_results += 1
+				if n_results > 365:
+					break
+		except Exception:
+			frappe.log_error()
 
 
 # Keep for legacy

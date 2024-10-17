@@ -56,9 +56,12 @@
 			{{ _("Additional dates")}}
 		</button>
 		<div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-			{% for recurrence in doc.recurrences %}
+			{% for recurrence in doc.recurrences[:14] %}
 				<a class="dropdown-item" href="#">{{ frappe.utils.global_date_format(recurrence.starts_on) }}</a>
 			{% endfor %}
+			{% if doc.recurrences | length > 14 %}
+				<div class="dropdown-item">…</div>
+			{% endif %}
 		</div>
 	</div>
 	{% endif %}

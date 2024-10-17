@@ -16,7 +16,6 @@ class UnitTestRqWorker(UnitTestCase):
 	pass
 
 
-@unittest.skip("Skipped in CI")
 class TestRQWorker(IntegrationTestCase):
 	def test_get_worker_list(self):
 		workers = RQWorker.get_list()

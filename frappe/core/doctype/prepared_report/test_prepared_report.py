@@ -22,7 +22,6 @@ class UnitTestPreparedReport(UnitTestCase):
 	pass
 
 
-@unittest.skip("Skipped in CI")
 class TestPreparedReport(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):

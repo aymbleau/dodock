@@ -18,7 +18,6 @@ from frappe.utils.background_jobs import (
 )
 
 
-@unittest.skip("Skipped in CI")
 class TestBackgroundJobs(IntegrationTestCase):
 	def test_remove_failed_jobs(self):
 		frappe.enqueue(method="frappe.tests.test_background_jobs.fail_function", queue="short")

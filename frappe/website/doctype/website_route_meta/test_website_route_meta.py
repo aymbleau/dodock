@@ -20,7 +20,6 @@ class UnitTestWebsiteRouteMeta(UnitTestCase):
 	pass
 
 
-@unittest.skip("Skipped in CI")
 class TestWebsiteRouteMeta(IntegrationTestCase):
 	def test_meta_tag_generation(self):
 		blogs = frappe.get_all(

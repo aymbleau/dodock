@@ -24,7 +24,6 @@ class UnitTestPrintFormat(UnitTestCase):
 	pass
 
 
-@unittest.skip("Skipped in CI")  # TODO: Fix getting print in Gitlab CI
 class TestPrintFormat(IntegrationTestCase):
 	def test_print_user(self, style=None):
 		print_html = frappe.get_print("User", "Administrator", style=style)

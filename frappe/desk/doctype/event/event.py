@@ -315,8 +315,8 @@ def get_list_context(context=None):
 
 def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
 	events = get_prepared_events(
-		"0001-01-01",
-		"9999-01-0",
+		"1900-01-01",
+		"9999-01-01",
 		limit_start,
 		limit_page_length,
 		merge_recurrences=True,
@@ -341,7 +341,7 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 		return future_events
 
 	title_past = frappe._dict(list_split=True, title=_("Past Event"))
-	return future_events + [title_past] + past_events
+	return [*future_events, title_past, *past_events]
 
 
 @frappe.whitelist()
@@ -519,12 +519,12 @@ def get_events(
 			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
 			event_end = get_datetime(end).replace(hour=23, minute=59, second=59)
 
-			recurring_events = process_recurring_events(
-				event, event_start, event_end, "starts_on", "ends_on", "rrule"
+			recurring_events = list(
+				process_recurring_events(event, event_start, event_end, "starts_on", "ends_on", "rrule")
 			)
+
 			if recurring_events:
 				result.extend(recurring_events)
-
 			elif event.starts_on <= event_end and (not event.ends_on or event.ends_on >= event_start):
 				result.append(event)
 
@@ -802,7 +802,7 @@ def get_prepared_events(start, end, limit_start=None, limit_page_length=None, me
 	)
 
 	result = []
-	for event in reversed(events):
+	for event in events:
 		for field in FIELD_MAP:
 			event.update({field: event.get(FIELD_MAP[field])})
 
@@ -821,4 +821,4 @@ def get_prepared_events(start, end, limit_start=None, limit_page_length=None, me
 		else:
 			result.append(frappe._dict(event))
 
-	return result
+	return reversed(result)

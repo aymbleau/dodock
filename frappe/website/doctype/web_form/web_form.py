@@ -20,6 +20,7 @@ from frappe.utils.caching import redis_cache
 from frappe.utils.jinja import render_template
 from frappe.website.utils import get_boot_data, get_comment_list, get_sidebar_items
 from frappe.website.website_generator import WebsiteGenerator
+from frappe.exceptions import DoesNotExistError
 
 
 class WebForm(WebsiteGenerator):
@@ -376,7 +377,7 @@ def get_context(context):
 				out = frappe._dict(module.get_webform_context(context) or {})
 				if out:
 					context = out
-		except (ImportError, KeyError):
+		except (ImportError, KeyError, DoesNotExistError):
 			# in case of Custom DocType
 			pass
 

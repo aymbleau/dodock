@@ -30,8 +30,9 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.set_input_attributes();
 
 		this.$link_clear.on("click", function () {
-			me.$input.val("").trigger("input");
 			me.$link.toggle(false);
+			me.set_value("");
+			me.validate();
 		});
 		this.$input.on("focus", function () {
 			me.update_arrow();

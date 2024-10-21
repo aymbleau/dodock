@@ -80,7 +80,7 @@ docker:
 
     # Push 'latest' tag if the commit is tagged and is the latest release (across all major versions)
     - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
-        local N=$(/tmp/build.sh get-image-name latest);
+        N=$(/tmp/build.sh get-image-name latest);
         BUILD_TAGS="$BUILD_TAGS --tag=$N";
       fi
 

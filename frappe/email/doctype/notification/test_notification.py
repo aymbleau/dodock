@@ -12,7 +12,7 @@ from frappe.tests import IntegrationTestCase, UnitTestCase
 
 from .notification import trigger_notifications
 
-test_dependencies = ["User", "Notification"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["User", "Notification"]
 
 
 @contextmanager
@@ -159,22 +159,22 @@ class TestNotification(IntegrationTestCase):
 		notification.delete()
 
 	def test_multiline_condition(self):
-		self.enable_safe_exec()
-		frappe.set_user("Administrator")
-		notification = frappe.new_doc("Notification")
-		notification.subject = "test"
-		notification.document_type = "ToDo"
-		notification.event = "New"
-		notification.message = "test"
+		with self.enable_safe_exec():
+			frappe.set_user("Administrator")
+			notification = frappe.new_doc("Notification")
+			notification.subject = "test"
+			notification.document_type = "ToDo"
+			notification.event = "New"
+			notification.message = "test"
 
-		recipent = frappe.new_doc("Notification Recipient")
-		recipent.receiver_by_document_field = "owner"
+			recipent = frappe.new_doc("Notification Recipient")
+			recipent.receiver_by_document_field = "owner"
 
-		notification.recipents = recipent
-		notification.condition = "if 1 == 1:\n\treturn True\nelse:\n\treturn False"
+			notification.recipents = recipent
+			notification.condition = "if 1 == 1:\n\treturn True\nelse:\n\treturn False"
 
-		notification.save()
-		notification.delete()
+			notification.save()
+			notification.delete()
 
 	def test_value_changed(self):
 		event = frappe.new_doc("Event")

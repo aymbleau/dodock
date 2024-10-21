@@ -10,6 +10,8 @@ from urllib.parse import parse_qs, urlparse
 
 import cssutils
 import pdfkit
+
+pdfkit.source.unicode = str  # NOTE: upstream bug; PYTHONOPTIMIZE=1 optimized this away
 from bs4 import BeautifulSoup
 from packaging.version import Version
 from pypdf import PdfReader, PdfWriter
@@ -20,7 +22,6 @@ from frappe.core.doctype.file.utils import find_file_by_url
 from frappe.utils import cstr, scrub_urls
 from frappe.utils.caching import redis_cache
 from frappe.utils.jinja_globals import bundled_asset, is_rtl
-from frappe.utils.logger import pipe_to_log
 
 PDF_CONTENT_ERRORS = [
 	"ContentNotFoundError",
@@ -28,9 +29,6 @@ PDF_CONTENT_ERRORS = [
 	"UnknownContentError",
 	"RemoteHostClosedError",
 ]
-
-logger = frappe.logger("wkhtmltopdf", max_size=100000, file_count=3)
-logger.setLevel("INFO")
 
 
 def pdf_header_html(soup, head, content, styles, html_id, css):
@@ -91,13 +89,8 @@ def get_pdf(html, options=None, output: PdfWriter | None = None, cover: "CoverPa
 		options.update({"disable-smart-shrinking": ""})
 
 	try:
-		# wkhtmltopdf writes the pdf to stdout and errors to stderr
-		# pdfkit v1.0.0 writes the pdf to file or returns it
-		# stderr is written to sys.stdout if verbose=True is supplied
 		# Set filename property to false, so no file is actually created
-		# defaults to redirecting stdout
-		with pipe_to_log(logger.info):
-			filedata = pdfkit.from_string(html, False, options=options or {}, verbose=True)
+		filedata = pdfkit.from_string(html, options=options or {}, verbose=True)
 
 		# create in-memory binary streams from filedata and create a PdfReader object
 		reader = PdfReader(io.BytesIO(filedata))
@@ -156,6 +149,7 @@ def prepare_options(html, options):
 			"print-media-type": None,
 			"background": None,
 			"images": None,
+			"quiet": None,
 			# 'no-outline': None,
 			"encoding": "UTF-8",
 			# 'load-error-handling': 'ignore'
@@ -201,9 +195,7 @@ def get_cookie_options():
 
 		# Remove port from request.host
 		# https://werkzeug.palletsprojects.com/en/0.16.x/wrappers/#werkzeug.wrappers.BaseRequest.host
-		domain = ""
-		if hasattr(frappe.local, "request"):
-			domain = frappe.utils.get_host_name().split(":", 1)[0]
+		domain = frappe.utils.get_host_name().split(":", 1)[0]
 		with open(cookiejar, "w") as f:
 			f.write(f"sid={frappe.session.sid}; Domain={domain};\n")
 

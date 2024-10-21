@@ -810,13 +810,17 @@ class BaseDocument:
 
 			if docname:
 				if not isinstance(docname, (str, int)):
-					raise frappe.LinkValidationError(
-						_("Invalid value for {0}, expected {1}, got {2}").format(
-							_(df.label),
-							"str | int",
-							repr(type(docname).__name__),
+					# @dokos: Validate links have the correct type
+					from frappe.model.document import DocRef
+
+					if not isinstance(docname, DocRef):
+						raise frappe.LinkValidationError(
+							_("Invalid value for {0}, expected {1}, got {2}").format(
+								_(df.label),
+								"str | int | DocRef",
+								repr(type(docname).__name__),
+							)
 						)
-					)
 
 				if df.fieldtype == "Link":
 					doctype = df.options

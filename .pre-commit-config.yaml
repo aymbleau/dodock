@@ -17,6 +17,7 @@ repos:
       - id: check-toml
       - id: check-yaml
       - id: debug-statements
+        exclude: ^frappe/tests/classes/context_managers\.py$
       - id: pretty-format-json
         args: ['--no-sort-keys', '--no-ensure-ascii', '--autofix', '--indent=1']
         exclude: ^frappe/tests/utils\.py$

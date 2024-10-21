@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.tests.utils import IntegrationTestCase
+from frappe.tests import IntegrationTestCase
 
 from .utils import debug_timer
 
@@ -136,5 +136,3 @@ def _add_module_tests(runner, app: str, module: str):
 
 class TestRunnerError(Exception):
 	"""Custom exception for test runner errors"""
-
-	pass

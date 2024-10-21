@@ -1190,7 +1190,7 @@ def cstr(s, encoding="utf-8") -> str:
 	return frappe.as_unicode(s, encoding)
 
 
-def sbool(x: str) -> bool | Any:
+def sbool(x: str | Any) -> bool | str | Any:
 	"""Convert str object to Boolean if possible.
 
 	Example:
@@ -1539,7 +1539,11 @@ def money_in_words(
 
 	# 0.00
 	if main == "0" and fraction in ["0", "00", "000"]:
-		out = _("Zero") + " " + _(currency_title, context="Currency") if symbol_on_right else _(currency_title, context="Currency") + " " + _("Zero")
+		out = (
+			_("Zero") + " " + _(currency_title, context="Currency")
+			if symbol_on_right
+			else _(currency_title, context="Currency") + " " + _("Zero")
+		)
 	elif main == "0":
 		out = f"{fraction_in_words()} {fraction_currency}"
 	else:

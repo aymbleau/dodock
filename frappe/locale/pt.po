@@ -592,7 +592,7 @@ msgid ""
 "</pre>\n"
 msgstr ""
 
-#. Content of the 'Condition Description' (HTML) field in DocType 'Web Form'
+#. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
 msgid ""
@@ -6022,7 +6022,7 @@ msgstr "Condição"
 #. Label of a HTML field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "Condition Description"
+msgid "Condition description"
 msgstr ""
 
 #. Label of a JSON field in DocType 'Web Form'
@@ -17711,7 +17711,7 @@ msgstr "Filtro de lista"
 #. Label of a HTML field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "List Setting Message"
+msgid "List setting message"
 msgstr ""
 
 #: public/js/frappe/list/list_view.js:1708
@@ -17908,7 +17908,7 @@ msgstr ""
 #. Label of a Check field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "Login Required"
+msgid "Login required"
 msgstr "Necessário Iniciar Sessão"
 
 #: www/login.py:137
@@ -18365,7 +18365,7 @@ msgstr "Máximo de 500 registos de cada vez"
 #. Label of a Int field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "Max Attachment Size (in MB)"
+msgid "Max attachment size"
 msgstr "Max tamanho do anexo (em MB)"
 
 #. Label of a Int field in DocType 'Customize Form'
@@ -29690,7 +29690,7 @@ msgstr "Enviar após importação"
 #. Label of a Data field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "Submit Button Label"
+msgid "Submit button label"
 msgstr ""
 
 #: website/doctype/web_form/templates/web_form.html:153
@@ -29823,7 +29823,7 @@ msgstr "Sucesso Mensagem"
 #. Label of a Data field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgctxt "Web Form"
-msgid "Success Title"
+msgid "Success title"
 msgstr ""
 
 #. Label of a Data field in DocType 'Token Cache'

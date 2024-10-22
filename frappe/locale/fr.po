@@ -2787,7 +2787,7 @@ msgstr "Attribution en cours..."
 #. Option for the 'Type' (Select) field in DocType 'Notification Log'
 #: desk/doctype/notification_log/notification_log.json
 msgid "Assignment"
-msgstr "Assignation"
+msgstr "Attribution"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #. Option for the 'Comment Type' (Select) field in DocType 'Communication'
@@ -2823,7 +2823,7 @@ msgstr "Utilisateur de règle d'attribution"
 
 #: automation/doctype/assignment_rule/assignment_rule.py:54
 msgid "Assignment Rule is not allowed on {0} document type"
-msgstr "Les règles d'assignation ne sont pas autorisées pour le type de document {0}"
+msgstr "Les règles d'attribution ne sont pas autorisées pour le type de document {0}"
 
 #. Label of the assignment_rules_section (Section Break) field in DocType
 #. 'Assignment Rule'
@@ -2833,22 +2833,22 @@ msgstr "Règles d'attribution"
 
 #: desk/doctype/notification_log/notification_log.py:158
 msgid "Assignment Update on {0}"
-msgstr "Vous avez été assigné sur le document {0}"
+msgstr "Mise à jour d'attribution sur le document {0}"
 
 #: desk/form/assign_to.py:77
 msgid "Assignment for {0} {1}"
-msgstr "Assignation au type de document {0} : {1}"
+msgstr "Attribution au type de document {0} : {1}"
 
 #: desk/doctype/todo/todo.py:63
 msgid "Assignment of {0} removed by {1}"
-msgstr "L'assignation de {0} a été supprimée par {1}"
+msgstr "L'attribution de {0} a été supprimée par {1}"
 
 #. Label of the enable_email_assignment (Check) field in DocType 'Notification
 #. Settings'
 #: desk/doctype/notification_settings/notification_settings.json
 #: public/js/frappe/form/sidebar/assign_to.js:260
 msgid "Assignments"
-msgstr "Assignations"
+msgstr "Attributions"
 
 #: public/js/frappe/form/grid_row.js:650
 msgid "At least one column is required to show in the grid."
@@ -32404,7 +32404,7 @@ msgstr "Votre application"
 
 #: desk/form/assign_to.py:285
 msgid "Your assignment on {0} {1} has been removed by {2}"
-msgstr "Votre assignation au document {1} ({0}) a été supprimée par {2}"
+msgstr "Votre attribution au document {1} ({0}) a été supprimée par {2}"
 
 #: core/doctype/file/file.js:66
 msgid "Your browser does not support the audio element."

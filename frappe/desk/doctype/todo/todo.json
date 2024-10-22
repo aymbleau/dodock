@@ -68,7 +68,7 @@
    "fieldtype": "Date",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Due Date",
+   "label": "ToDo Due Date",
    "oldfieldname": "date",
    "oldfieldtype": "Date"
   },

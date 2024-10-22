@@ -8942,6 +8942,11 @@ msgstr "Paramétrage Dropbox"
 msgid "Dropdowns"
 msgstr "Menus déroulants"
 
+#: desk/form/assign_to.py
+msgctxt "ToDo"
+msgid "Due Date"
+msgstr "Date d'échéance"
+
 #. Label of the due_date_based_on (Select) field in DocType 'Assignment Rule'
 #: automation/doctype/assignment_rule/assignment_rule.json
 msgid "Due Date Based On"

@@ -8788,11 +8788,6 @@ msgstr "Paramétrage Dropbox"
 msgid "Dropdowns"
 msgstr "Menus déroulants"
 
-#. Label of the date (Date) field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgid "Due Date"
-msgstr "Date d'Échéance"
-
 #. Label of the due_date_based_on (Select) field in DocType 'Assignment Rule'
 #: automation/doctype/assignment_rule/assignment_rule.json
 msgid "Due Date Based On"
@@ -28383,6 +28378,11 @@ msgstr "Vers la version"
 #: desk/report/todo/todo.json
 msgid "ToDo"
 msgstr "ToDo"
+
+#. Label of the date (Date) field in DocType 'ToDo'
+#: desk/doctype/todo/todo.json
+msgid "ToDo Due Date"
+msgstr "Date d'échéance"
 
 #: public/js/frappe/form/controls/date.js:65
 #: public/js/frappe/ui/web_calendar.js:201

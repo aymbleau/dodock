@@ -33,6 +33,7 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		if (["today", "now"].includes(parsed.toLowerCase())) {
 			parsed = frappe.datetime.now_datetime(false);
 		} else if (parsed) {
+			parsed = this.eval_expression(parsed, "datetime");
 			parsed = frappe.datetime.user_to_str(parsed, false);
 			parsed = frappe.datetime.convert_to_system_tz(parsed, true);
 		}

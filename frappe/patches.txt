@@ -290,3 +290,4 @@ frappe.integrations.doctype.oauth_client.patches.set_default_allowed_role_in_oau
 frappe.patches.v16_0.switch_default_sort_order
 frappe.patches.v16_0.add_app_launcher_in_navbar_settings
 frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
+frappe.patches.v16_0.move_role_desk_settings_to_user

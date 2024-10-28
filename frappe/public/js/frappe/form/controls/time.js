@@ -114,7 +114,7 @@ frappe.ui.form.ControlTime = class ControlTime extends frappe.ui.form.ControlDat
 			if (value == "Invalid date") {
 				value = "";
 			}
-			return this.eval_expression(value, "time");
+			return frappe.datetime.user_to_str(value, true);
 		}
 	}
 

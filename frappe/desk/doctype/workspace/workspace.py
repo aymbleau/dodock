@@ -89,6 +89,10 @@ class Workspace(Document):
 				if previous and previous.get("module") and previous.get("name"):
 					delete_folder(previous.get("module"), "Workspace", previous.get("name"))
 
+	def on_trash(self):
+		if self.public and not is_workspace_manager():
+			frappe.throw(_("You need to be Workspace Manager to delete a public workspace."))
+
 	def after_delete(self):
 		if disable_saving_as_public():
 			return

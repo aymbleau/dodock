@@ -659,6 +659,8 @@ def flush_telemetry():
 
 
 def _start_sentry():
+	return # @dokos : no telemetry
+
 	sentry_dsn = os.getenv("FRAPPE_SENTRY_DSN")
 	if not sentry_dsn:
 		return

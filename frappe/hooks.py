@@ -465,13 +465,14 @@ before_job = [
 	"frappe.monitor.start",
 ]
 
-if os.getenv("FRAPPE_SENTRY_DSN") and (
-	os.getenv("ENABLE_SENTRY_DB_MONITORING")
-	or os.getenv("SENTRY_TRACING_SAMPLE_RATE")
-	or os.getenv("SENTRY_PROFILING_SAMPLE_RATE")
-):
-	before_request.append("frappe.utils.sentry.set_sentry_context")
-	before_job.append("frappe.utils.sentry.set_sentry_context")
+# @dokos: no telemetry
+# if os.getenv("FRAPPE_SENTRY_DSN") and (
+# 	os.getenv("ENABLE_SENTRY_DB_MONITORING")
+#	or os.getenv("SENTRY_TRACING_SAMPLE_RATE")
+#	or os.getenv("SENTRY_PROFILING_SAMPLE_RATE")
+# ):
+#	before_request.append("frappe.utils.sentry.set_sentry_context")
+#	before_job.append("frappe.utils.sentry.set_sentry_context")
 
 after_job = [
 	"frappe.recorder.dump",

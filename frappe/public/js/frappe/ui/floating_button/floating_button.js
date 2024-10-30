@@ -18,7 +18,9 @@ frappe.ui.FloatingButton = class FloatingButton {
 				`
 			<button class="btn btn-primary btn-lg btn-fab shadow-sm ${this.className}" id="${this.id}"></button>
 			<style>
-				.btn.btn-fab {
+				body .btn.btn-fab {
+					height: auto;
+					width: auto;
 					position: fixed;
 					bottom: 1rem;
 					left: 1rem;
@@ -59,7 +61,7 @@ frappe.ui.FloatingButton = class FloatingButton {
 	}
 
 	hide() {
-		this.btn.hide();
+		this.btn.attr("style", "display:none!important;");
 		return this;
 	}
 };

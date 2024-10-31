@@ -457,7 +457,7 @@ msgid "<p><strong>Condition Examples:</strong></p>\n"
 "</pre>\n"
 msgstr "crwdns127940:0crwdne127940:0"
 
-#. Content of the 'Condition Description' (HTML) field in DocType 'Web Form'
+#. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "<p>Multiple webforms can be created for a single doctype. Add filters specific to this webform to display correct record after submission.</p><p>For Example:</p>\n"
 "<p>If you create a separate webform every year to capture feedback from employees add a \n"
@@ -5151,7 +5151,7 @@ msgstr "crwdns110856:0crwdne110856:0"
 
 #. Label of the condition_description (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Condition Description"
+msgid "Condition description"
 msgstr "crwdns128714:0crwdne128714:0"
 
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
@@ -14607,7 +14607,7 @@ msgstr "crwdns96864:0crwdne96864:0"
 
 #. Label of the list_setting_message (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "List Setting Message"
+msgid "List setting message"
 msgstr "crwdns130058:0crwdne130058:0"
 
 #. Label of the list_settings_section (Section Break) field in DocType 'User'
@@ -15220,7 +15220,7 @@ msgstr "crwdns130142:0crwdne130142:0"
 
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Max Attachment Size (in MB)"
+msgid "Max attachment size"
 msgstr "crwdns130144:0crwdne130144:0"
 
 #. Label of the max_attachments (Int) field in DocType 'DocType'
@@ -24894,7 +24894,7 @@ msgstr "crwdns131360:0crwdne131360:0"
 
 #. Label of the button_label (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Submit Button Label"
+msgid "Submit button label"
 msgstr "crwdns131362:0crwdne131362:0"
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:39
@@ -24999,7 +24999,7 @@ msgstr "crwdns131370:0crwdne131370:0"
 
 #. Label of the success_title (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Success Title"
+msgid "Success title"
 msgstr "crwdns131372:0crwdne131372:0"
 
 #. Label of the success_uri (Data) field in DocType 'Token Cache'

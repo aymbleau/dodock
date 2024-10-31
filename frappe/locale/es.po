@@ -460,7 +460,7 @@ msgstr "<p><strong>Ejemplos de condiciones:</strong></p>\n"
 "<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</pre>\n"
 
-#. Content of the 'Condition Description' (HTML) field in DocType 'Web Form'
+#. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "<p>Multiple webforms can be created for a single doctype. Add filters specific to this webform to display correct record after submission.</p><p>For Example:</p>\n"
 "<p>If you create a separate webform every year to capture feedback from employees add a \n"
@@ -5180,7 +5180,7 @@ msgstr "Condición"
 
 #. Label of the condition_description (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Condition Description"
+msgid "Condition description"
 msgstr "Descripción de la Condición"
 
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
@@ -14649,7 +14649,7 @@ msgstr "Filtro de Lista"
 
 #. Label of the list_setting_message (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "List Setting Message"
+msgid "List setting message"
 msgstr ""
 
 #. Label of the list_settings_section (Section Break) field in DocType 'User'
@@ -15262,7 +15262,7 @@ msgstr "Máximo 500 registros a la vez"
 
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Max Attachment Size (in MB)"
+msgid "Max attachment size"
 msgstr "Tamaño máximo de Adjunto (en MB)"
 
 #. Label of the max_attachments (Int) field in DocType 'DocType'
@@ -24959,7 +24959,7 @@ msgstr "Enviar después de la importación"
 
 #. Label of the button_label (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Submit Button Label"
+msgid "Submit button label"
 msgstr ""
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:39
@@ -25064,7 +25064,7 @@ msgstr "Mensaje exitoso"
 
 #. Label of the success_title (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Success Title"
+msgid "Success title"
 msgstr "Título de Éxito"
 
 #. Label of the success_uri (Data) field in DocType 'Token Cache'

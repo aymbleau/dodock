@@ -456,7 +456,7 @@ msgid "<p><strong>Condition Examples:</strong></p>\n"
 "</pre>\n"
 msgstr ""
 
-#. Content of the 'Condition Description' (HTML) field in DocType 'Web Form'
+#. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "<p>Multiple webforms can be created for a single doctype. Add filters specific to this webform to display correct record after submission.</p><p>For Example:</p>\n"
 "<p>If you create a separate webform every year to capture feedback from employees add a \n"
@@ -5150,7 +5150,7 @@ msgstr "وضعیت"
 
 #. Label of the condition_description (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Condition Description"
+msgid "Condition description"
 msgstr "شرح وضعیت"
 
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
@@ -14606,7 +14606,7 @@ msgstr "فیلتر لیست"
 
 #. Label of the list_setting_message (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "List Setting Message"
+msgid "List setting message"
 msgstr "پیام تنظیم لیست"
 
 #. Label of the list_settings_section (Section Break) field in DocType 'User'
@@ -15219,7 +15219,7 @@ msgstr "حداکثر 500 رکورد در یک زمان"
 
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Max Attachment Size (in MB)"
+msgid "Max attachment size"
 msgstr "حداکثر حجم پیوست (به مگابایت)"
 
 #. Label of the max_attachments (Int) field in DocType 'DocType'
@@ -24894,7 +24894,7 @@ msgstr "ارسال پس از درون‌بُرد"
 
 #. Label of the button_label (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Submit Button Label"
+msgid "Submit button label"
 msgstr "برچسب دکمه ارسال"
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:39
@@ -24999,7 +24999,7 @@ msgstr "پیام موفقیت"
 
 #. Label of the success_title (Data) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
-msgid "Success Title"
+msgid "Success title"
 msgstr "عنوان موفقیت"
 
 #. Label of the success_uri (Data) field in DocType 'Token Cache'

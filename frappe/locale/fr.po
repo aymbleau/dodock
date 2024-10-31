@@ -661,7 +661,7 @@ msgstr ""
 "<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</pre>\n"
 
-#. Content of the 'Condition Description' (HTML) field in DocType 'Web Form'
+#. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgid "<p>Multiple webforms can be created for a single doctype. Add filters specific to this webform to display correct record after submission.</p><p>For Example:</p><p>If you create a separate webform every year to capture feedback from employees add a field named year in doctype and add a filter <b>year = 2023</b></p>"
 msgstr "<p>Plusieurs formulaires web peuvent être créé pour un type de document donné. Renseignez une condition spécifique à ce formulaire web pour afficher le bon document après validation.</p><p>Par exemple:</p><p>Si vous créez un formulaire web différent chaque année pour récupérer des feedbacks de vos employés, ajoutez un champ appelé 'year' dans le type de document et ajoutez la condition <b>year = 2023</b></p>"
@@ -5219,13 +5219,16 @@ msgstr "Informations sur le client"
 #. Name of a DocType
 #. Label of the client_script (Code) field in DocType 'DocType Layout'
 #. Label of a shortcut in the Customization Workspace
-#. Label of the client_script (Code) field in DocType 'Web Form'
 #: custom/doctype/client_script/client_script.json
 #: custom/doctype/doctype_layout/doctype_layout.json
 #: custom/workspace/customization/customization.json
-#: website/doctype/web_form/web_form.json
 #: website/doctype/web_page/web_page.js:111
 msgid "Client Script"
+msgstr "Script client"
+
+#. Label of the client_script (Code) field in DocType 'Web Form'
+#: website/doctype/web_form/web_form.json
+msgid "Client script"
 msgstr "Script client"
 
 #. Label of a Link in the Customization Workspace
@@ -5730,7 +5733,7 @@ msgstr "Conditions"
 
 #. Label of the condition_description (HTML) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "Condition Description"
+msgid "Condition description"
 msgstr "Description de la condition"
 
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
@@ -15941,7 +15944,7 @@ msgstr "Filtre de liste"
 
 #. Label of the list_setting_message (HTML) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "List Setting Message"
+msgid "List setting message"
 msgstr "Message des paramètres de la liste"
 
 #. Label of the list_settings_section (Section Break) field in DocType 'Role'
@@ -16158,7 +16161,7 @@ msgstr "Page de connexion"
 
 #. Label of the login_required (Check) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "Login Required"
+msgid "Login required"
 msgstr "Connexion obligatoire"
 
 #: www/login.py:145
@@ -16581,7 +16584,7 @@ msgstr "Max 500 enregistrements à la fois"
 
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "Max Attachment Size (in MB)"
+msgid "Max attachment size"
 msgstr "Taille maximum des pièces jointes (en Mo)"
 
 #. Label of the max_attachments (Int) field in DocType 'DocType'
@@ -16811,7 +16814,7 @@ msgstr "Message du serveur: {0}"
 msgid "Message not setup"
 msgstr "Message non configuré"
 
-#. Description of the 'Success Message' (Text) field in DocType 'Web Form'
+#. Description of the 'Success message' (Text) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
 msgid "Message to be displayed on successful completion"
 msgstr "Message à afficher si la validation est un succès"
@@ -16856,8 +16859,12 @@ msgstr "Meta image"
 msgid "Meta Tags"
 msgstr "Meta tags"
 
-#. Label of the meta_title (Data) field in DocType 'Blog Post'
 #. Label of the meta_title (Data) field in DocType 'Web Form'
+#: website/doctype/web_form/web_form.json
+msgid "Meta title"
+msgstr "Meta-titre"
+
+#. Label of the meta_title (Data) field in DocType 'Blog Post'
 #: website/doctype/blog_post/blog_post.json
 #: website/doctype/web_form/web_form.json
 #: website/doctype/web_page/web_page.js:125
@@ -26933,7 +26940,7 @@ msgstr "Valider après import"
 
 #. Label of the button_label (Data) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "Submit Button Label"
+msgid "Submit button label"
 msgstr "Libellé du bouton de validation"
 
 #: website/doctype/web_form/templates/web_form.html:156
@@ -27070,15 +27077,18 @@ msgid "Success Actions"
 msgstr "Actions de succès"
 
 #. Label of the success_message (Data) field in DocType 'Module Onboarding'
-#. Label of the success_message (Text) field in DocType 'Web Form'
 #: desk/doctype/module_onboarding/module_onboarding.json
-#: website/doctype/web_form/web_form.json
 msgid "Success Message"
+msgstr "Message de succès"
+
+#. Label of the success_message (Text) field in DocType 'Web Form'
+#: website/doctype/web_form/web_form.json
+msgid "Success message"
 msgstr "Message de succès"
 
 #. Label of the success_title (Data) field in DocType 'Web Form'
 #: website/doctype/web_form/web_form.json
-msgid "Success Title"
+msgid "Success title"
 msgstr "Titre en cas de succès"
 
 #. Label of the success_uri (Data) field in DocType 'Token Cache'

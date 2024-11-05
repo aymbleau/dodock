@@ -21,6 +21,7 @@ from frappe.utils import (
 	now_datetime,
 	nowdate,
 	split_emails,
+	today,
 )
 from frappe.utils.background_jobs import get_jobs
 from frappe.utils.jinja import validate_template

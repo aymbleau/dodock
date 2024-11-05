@@ -383,11 +383,12 @@ def get_context(context):
 		try:
 			if self.channel == "Email":
 				self.send_an_email(doc, context)
-			elif self.channel == "Slack":
-				self.send_a_slack_msg(doc, context)
+			elif self.channel == "External Collaboration Tool": # @dokos
+				self.send_an_external_collaboration_tool_msg(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
-			elif self.channel == "System Notification" or self.send_system_notification:
+
+			if self.channel == "System Notification" or self.send_system_notification: # @dokos
 				self.create_system_notification(doc, context)
 		except Exception:
 			self.log_error("Failed to send Notification")

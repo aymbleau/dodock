@@ -348,21 +348,7 @@ def get_context(context):
 		if self.is_standard:
 			self.load_standard_properties(context)
 
-		try:
-			if self.channel == "Email":
-				self.send_an_email(doc, context)
-
-			if self.channel == "External Collaboration Tool":
-				self.send_an_external_collaboration_tool_msg(doc, context)
-
-			if self.channel == "SMS":
-				self.send_sms(doc, context)
-
-			if self.channel == "System Notification" or self.send_system_notification:
-				self.create_system_notification(doc, context)
-
-		except Exception:
-			self.log_error(_("Failed to send Notification"))
+		self.send_notification_by_channel(doc, context)
 
 		if self.set_property_after_alert:
 			allow_update = True
@@ -391,6 +377,21 @@ def get_context(context):
 					doc.flags.in_notification_update = False
 			except Exception:
 				self.log_error(_("Document update failed"))
+
+	def send_notification_by_channel(self, doc, context):
+		"""Send notification based on the specified channel."""
+		try:
+			if self.channel == "Email":
+				self.send_an_email(doc, context)
+			elif self.channel == "External Collaboration Tool": # @dokos
+				self.send_an_external_collaboration_tool_msg(doc, context)
+			elif self.channel == "SMS":
+				self.send_sms(doc, context)
+
+			if self.channel == "System Notification" or self.send_system_notification: # @dokos
+				self.create_system_notification(doc, context)
+		except Exception:
+			self.log_error("Failed to send Notification")
 
 	def create_system_notification(self, doc, context):
 		subject = self.subject

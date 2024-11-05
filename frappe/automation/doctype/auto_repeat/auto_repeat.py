@@ -21,6 +21,7 @@ from frappe.utils import (
 	now_datetime,
 	nowdate,
 	split_emails,
+	today,
 )
 from frappe.utils.background_jobs import get_jobs
 from frappe.utils.jinja import validate_template
@@ -139,7 +140,9 @@ class AutoRepeat(Document):
 
 		if self.end_date == self.start_date:
 			frappe.throw(
-				_("{0} should not be same as {1}").format(frappe.bold("End Date"), frappe.bold("Start Date"))
+				_("{0} should not be same as {1}").format(
+					frappe.bold(_("End Date")), frappe.bold(_("Start Date"))
+				)
 			)
 
 	def validate_email_id(self):

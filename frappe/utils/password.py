@@ -196,13 +196,12 @@ def decrypt(txt, encryption_key=None, key: str | None = None):
 	except InvalidToken:
 		# encryption_key in site_config is changed and not valid
 		frappe.throw(
-			(_("Failed to decrypt key {0}").format(key) + "<br><br>" if key else "")
-			+ _("Encryption key is invalid! Please check site_config.json")
-			+ "<br><br>"
+			_("Encryption key is invalid! Please check site_config.json")
+			+ "<br> "
 			+ _(
-				"If you have recently restored the site you may need to copy the site config containing the original Encryption Key."
+				"If you have recently restored the site, you may need to copy the site_config.json containing original Encryption Key."
 			)
-			+ "<br><br>"
+			+ "<br> "
 			+ _(
 				"Please visit https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key for more information."
 			),

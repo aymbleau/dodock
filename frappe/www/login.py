@@ -74,30 +74,29 @@ def get_context(context):
 		order_by="name",
 	)
 	for provider in providers:
-		try:
-			client_secret = get_decrypted_password("Social Login Key", provider.name, "client_secret")
-			if not client_secret:
-				continue
+		client_secret = get_decrypted_password(
+			"Social Login Key", provider.name, "client_secret", raise_exception=False
+		)
+		if not client_secret:
+			continue
 
-			icon = None
-			if provider.icon:
-				if provider.provider_name == "Custom":
-					icon = get_icon_html(provider.icon, small=True)
-				else:
-					icon = f"<img src={escape_html(provider.icon)!r} alt={escape_html(provider.provider_name)!r}>"
+		icon = None
+		if provider.icon:
+			if provider.provider_name == "Custom":
+				icon = get_icon_html(provider.icon, small=True)
+			else:
+				icon = f"<img src={escape_html(provider.icon)!r} alt={escape_html(provider.provider_name)!r}>"
 
-			if provider.client_id and provider.base_url and get_oauth_keys(provider.name):
-				context.provider_logins.append(
-					{
-						"name": provider.name,
-						"provider_name": provider.provider_name,
-						"auth_url": get_oauth2_authorize_url(provider.name, redirect_to),
-						"icon": icon,
-					}
-				)
-				context["social_login"] = True
-		except frappe.ValidationError:
-			frappe.log_error(frappe.get_traceback(), _("Social login setup error"))
+		if provider.client_id and provider.base_url and get_oauth_keys(provider.name):
+			context.provider_logins.append(
+				{
+					"name": provider.name,
+					"provider_name": provider.provider_name,
+					"auth_url": get_oauth2_authorize_url(provider.name, redirect_to),
+					"icon": icon,
+				}
+			)
+			context["social_login"] = True
 
 	if cint(frappe.db.get_value("LDAP Settings", "LDAP Settings", "enabled")):
 		from frappe.integrations.doctype.ldap_settings.ldap_settings import LDAPSettings

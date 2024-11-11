@@ -1050,6 +1050,15 @@ def set_email_password(email_account, password):
 
 
 def is_a_response_email_subject(subject: str):
+	# @dokos
 	# If subject starts with "Re:", it is a response email.
 	# Don't auto reply to these.
 	return subject.startswith("Re:")
+
+
+def on_doctype_update() -> None:
+	frappe.db.add_unique(
+		"Email Account",
+		["email_id", "enable_incoming", "enable_outgoing"],
+		constraint_name="unique_email_account_type",
+	)

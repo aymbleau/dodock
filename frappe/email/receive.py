@@ -567,7 +567,7 @@ class Email:
 				_file = frappe.get_doc(
 					{
 						"doctype": "File",
-						"file_name": unquote(attachment["fname"])[:140],
+						"file_name": unquote(attachment["fname"])[-140:],
 						"attached_to_doctype": doc.doctype,
 						"attached_to_name": doc.name,
 						"is_private": 1,

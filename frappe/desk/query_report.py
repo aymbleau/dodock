@@ -787,6 +787,8 @@ def get_user_match_filters(doctypes, user):
 
 
 def validate_filters_permissions(report_name, filters=None, user=None):
+	from frappe.permissions import has_permission
+
 	if not filters:
 		return
 

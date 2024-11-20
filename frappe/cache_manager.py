@@ -21,27 +21,7 @@ doctype_map_keys = tuple(map(get_doctype_map_key, doctypes_for_mapping))
 
 bench_cache_keys = ("assets_json",)
 
-global_cache_keys = (
-	"app_hooks",
-	"installed_apps",
-	"all_apps",
-	"app_modules",
-	"module_app",
-	"system_settings",
-	"scheduler_events",
-	"time_zone",
-	"webhooks",
-	"active_domains",
-	"active_modules",
-	"assignment_rule",
-	"server_script_map",
-	"wkhtmltopdf_version",
-	"domain_restricted_doctypes",
-	"domain_restricted_pages",
-	"information_schema:counts",
-	"db_tables",
-	"server_script_autocompletion_items",
-) + doctype_map_keys
+global_cache_keys = ("app_hooks", "installed_apps", "all_apps", "app_modules", "installed_app_modules", "module_app", "module_installed_app", "system_settings", "scheduler_events", "time_zone", "webhooks", "active_domains", "active_modules", "assignment_rule", "server_script_map", "wkhtmltopdf_version", "domain_restricted_doctypes", "domain_restricted_pages", "information_schema:counts", "db_tables", "server_script_autocompletion_items", *doctype_map_keys)
 
 user_cache_keys = (
 	"bootinfo",

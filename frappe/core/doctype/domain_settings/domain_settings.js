@@ -2,7 +2,19 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Domain Settings", {
-	before_load: function (frm) {
+	before_load(frm) {
+		frm.trigger("refresh_selector");
+	},
+
+	after_save(frm) {
+		if (frm.domains_multicheck) {
+			frm.fields_dict.domains_html.$wrapper.empty()
+			frm.domains_multicheck = false;
+			frm.trigger("refresh_selector");
+		}
+	},
+
+	refresh_selector(frm) {
 		if (!frm.domains_multicheck) {
 			frm.domains_multicheck = frappe.ui.form.make_control({
 				parent: frm.fields_dict.domains_html.$wrapper,
@@ -31,11 +43,11 @@ frappe.ui.form.on("Domain Settings", {
 		}
 	},
 
-	validate: function (frm) {
+	validate(frm) {
 		frm.trigger("set_options_in_table");
 	},
 
-	set_options_in_table: function (frm) {
+	set_options_in_table(frm) {
 		let selected_options = frm.domains_multicheck.get_value();
 		let unselected_options = frm.domains_multicheck.options
 			.map((option) => option.value)

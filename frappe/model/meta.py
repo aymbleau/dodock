@@ -42,7 +42,7 @@ from frappe.model.base_document import (
 from frappe.model.document import Document
 from frappe.model.workflow import get_workflow_name
 from frappe.modules import load_doctype_module
-from frappe.types import DocRef
+from frappe.types import DocRef, _dict
 from frappe.utils import cast, cint, cstr
 
 DEFAULT_FIELD_LABELS = {

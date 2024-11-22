@@ -1,53 +1,20 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "definitions": {
-    "CardListProps": {
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string"
-        },
-        "cards": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/AvatarCardProps"
-          }
-        },
-        "rowKey": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "cards"
-      ],
-      "additionalProperties": false
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "definitions": {
+  "CardListProps": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
     },
-    "AvatarCardProps": {
-      "type": "object",
-      "properties": {
-        "imageURL": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "subtitle": {
-          "type": "string"
-        },
-        "route": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "imageURL",
-        "title",
-        "subtitle"
-      ],
-      "additionalProperties": false
+    "cards": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/AvatarCardProps"
+     }
     },
-    "CardListEmits": {
-      "type": "object",
-      "additionalProperties": false
+    "rowKey": {
+     "type": "string"
     }
    },
    "required": [

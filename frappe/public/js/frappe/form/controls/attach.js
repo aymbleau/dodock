@@ -128,7 +128,6 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 		this.value = value;
 		let filename; // @dokos
 		if (this.value) {
-			this.$input && this.$input.toggle(false);
 			// value can also be using this format: FILENAME,DATA_URL
 			// Important: We have to be careful because normal filenames may also contain ","
 			let file_url_parts = this.value.match(/^([^:]+),(.*)data:(.+)$/); // @dokos
@@ -136,12 +135,28 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 				filename = file_url_parts[1];
 				dataurl = file_url_parts[2] + ":" + file_url_parts[3];
 			}
-			this.$value &&
+			if (this.$input && this.$value) {
+				this.$input.toggle(false);
 				this.$value
 					.toggle(true)
 					.find(".attached-file-link")
+					.text(filename || this.value) // @dokos
+					.attr("href", dataurl || this.value);
+			} else {
+				this.$wrapper.html(`
+					<div class="attached-file flex" style="flex-direction: column; gap: 0.5rem;">
+						<div class="ellipsis">
+							<i class="uil uil-paperclip"></i>
+							<a class="attached-file-link" target="_blank"></a>
+						</div>
+						${this.get_preview_section()}
+					</div>
+				`);
+				this.$wrapper // @dokos
+					.find(".attached-file-link")
 					.text(filename || this.value)
 					.attr("href", dataurl || this.value);
+			}
 		} else {
 			this.$input.toggle(true);
 			this.$value.toggle(false);

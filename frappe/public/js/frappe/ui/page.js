@@ -216,9 +216,15 @@ frappe.ui.Page = class Page {
 		let scroll_container = $("html").css("overflow-y", "hidden");
 
 		this.sidebar.find(".close-sidebar").on("click", (e) => this.close_sidebar(e));
-		this.sidebar.on("click", "button:not(.dropdown-toggle)", (e) => this.close_sidebar(e));
+
+		const INTERACTABLE =
+			".dropdown-toggle, [data-toggle='dropdown'], .drop-icon, .standard-sidebar-label"; // @dokos
+		const SIDEBAR_LINK_SELECTOR = `a:not(${INTERACTABLE}), button:not(${INTERACTABLE})`; // @dokos
+		const close = (e) => this.close_sidebar(e); // @dokos
+		this.sidebar.on("click", SIDEBAR_LINK_SELECTOR, close); // @dokos
 
 		this.close_sidebar = () => {
+			this.sidebar.off("click", SIDEBAR_LINK_SELECTOR, close); // @dokos
 			scroll_container.css("overflow-y", "");
 			overlay_sidebar
 				.removeClass("opened")

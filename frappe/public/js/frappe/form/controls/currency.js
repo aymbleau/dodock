@@ -13,4 +13,9 @@ frappe.ui.form.ControlCurrency = class ControlCurrency extends frappe.ui.form.Co
 		}
 		return this.df.precision;
 	}
+
+	get_number_format() {
+		const currency = frappe.meta.get_field_currency(this.df, this.get_doc());
+		return get_number_format(currency);
+	}
 };

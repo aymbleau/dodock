@@ -145,7 +145,10 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return parsed;
 	}
 
-	/** @returns {string | number | null} */
+	get_number_format() {
+		return window.get_number_format();
+	}
+
 	get_precision() {
 		// round based on field precision or system's float precision, else don't round
 		return this.df.precision || cint(frappe.boot.sysdefaults.float_precision, null);
@@ -176,7 +179,7 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 
 	eval_expression(value) {
 		if (typeof value === "string") {
-			const formatInfo = window.get_number_format_info?.(window.get_number_format());
+			const formatInfo = get_number_format_info(this.get_number_format());
 			value = value.replace(this.NUMBER_REGEX, (match) => {
 				const thousandSeparator = formatInfo?.group_sep || "";
 				const decimalSeparator = formatInfo?.decimal_str || "";

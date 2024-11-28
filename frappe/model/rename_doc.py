@@ -388,7 +388,7 @@ def validate_rename(
 
 	kwargs = {"doctype": doctype, "ptype": "write", "print_logs": False}
 	if old_doc:
-		kwargs |= {"doc": old_doc}
+		kwargs["doc"] = old_doc
 
 	kwargs = {"doctype": doctype, "ptype": "write", "print_logs": False}
 	if old_doc:

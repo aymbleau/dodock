@@ -1103,16 +1103,16 @@ def cast(fieldtype, value=None):
 
 
 @typing.overload
-def flt(s: NumericType | str, precision: Literal[0]) -> int:
+def flt(s: NumericType | str | None, precision: Literal[0]) -> int:
 	...
 
 
 @typing.overload
-def flt(s: NumericType | str, precision: int | None = None) -> float:
+def flt(s: NumericType | str | None, precision: int | None = None) -> float:
 	...
 
 
-def flt(s: NumericType | str, precision: int | None = None, rounding_method: str | None = None) -> float:
+def flt(s: NumericType | str | None, precision: int | None = None, rounding_method: str | None = None) -> float:
 	"""Convert to float (ignoring commas in string).
 
 	:param s: Number in string or other numeric format.
@@ -1132,6 +1132,9 @@ def flt(s: NumericType | str, precision: int | None = None, rounding_method: str
 	>>> flt("a")
 	0.0
 	"""
+	if s is None:
+		s = 0.0
+
 	if isinstance(s, str):
 		s = s.replace(",", "")
 

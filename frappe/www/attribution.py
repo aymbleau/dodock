@@ -2,10 +2,7 @@ import json
 import re
 from pathlib import Path
 
-try:
-	import tomllib
-except ImportError:
-	tomllib = None
+import tomli
 
 import frappe
 from frappe import _
@@ -63,7 +60,7 @@ def get_pyproject_info(app: str) -> dict:
 		return {}
 
 	with open(pyproject_toml, "rb") as f:
-		pyproject = tomllib.load(f)
+		pyproject = tomli.load(f)
 
 	return pyproject.get("project", {})
 

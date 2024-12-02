@@ -172,6 +172,7 @@ def login_oauth_user(
 	state: dict | str,
 	generate_login_token: bool = False,
 ):
+	frappe.log_error("Data", data)
 	# json.loads data and state
 	if isinstance(data, str):
 		data = json.loads(data)
@@ -179,7 +180,7 @@ def login_oauth_user(
 	if isinstance(state, str):
 		state = base64.b64decode(state)
 		state = json.loads(state.decode("utf-8"))
-
+	frappe.log_error("State", state)
 	if not (state and state["token"]):
 		frappe.respond_as_web_page(_("Invalid Request"), _("Token is missing"), http_status_code=417)
 		return
@@ -193,6 +194,7 @@ def login_oauth_user(
 		return
 
 	try:
+		frappe.log_error("update_oauth_user")
 		if update_oauth_user(user, data, provider) is False:
 			return
 
@@ -235,6 +237,7 @@ def get_user_record(user: str, data: dict, provider: str) -> "User":
 			raise SignupDisabledError
 
 	user: "User" = frappe.new_doc("User")
+	frappe.log_error("User", user)
 
 	if gender := data.get("gender", "").title():
 		frappe.get_doc({"doctype": "Gender", "gender": gender}).insert(

@@ -57,6 +57,7 @@ def custom(code: str, state: str):
 	process social login from /api/method/frappe.integrations.oauth2_logins.custom/<provider>
 	"""
 	path = frappe.request.path[1:].split("/")
+	frappe.log_error("Path", path)
 	if len(path) == 4 and path[3]:
 		provider = path[3]
 		# Validates if provider doctype exists

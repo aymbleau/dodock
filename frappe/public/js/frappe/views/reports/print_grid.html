@@ -17,7 +17,7 @@
 			<th
 				{% if col.minWidth %}
 					style="min-width: {{ col.minWidth }}px"
-				{% } else if (col.docfield.print_width) { %}
+				{% } else if (col.docfield && col.docfield.print_width) { %}
 					width="{{ col.docfield.print_width }}"
 				{% endif %}
 				{% if col.docfield && frappe.model.is_numeric_field(col.docfield) %}

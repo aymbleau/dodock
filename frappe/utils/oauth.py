@@ -245,6 +245,7 @@ def get_user_record(user: str, data: dict, provider: str) -> "User":
 
 	user: "User" = frappe.new_doc("User")
 	frappe.log_error("User", user)
+	frappe.log_error("Data", data)
 
 	try:
 		frappe.log_error("Gender", data.get("gender", ""))
@@ -256,20 +257,24 @@ def get_user_record(user: str, data: dict, provider: str) -> "User":
 		frappe.log_error("Gender error", frappe.get_traceback())
 		raise Exception
 
-	user.update(
-		{
-			"doctype": "User",
-			"first_name": get_first_name(data),
-			"last_name": get_last_name(data),
-			"email": get_email(data),
-			"gender": gender,
-			"enabled": 1,
-			"new_password": frappe.generate_hash(),
-			"location": data.get("location"),
-			"user_type": "Website User",
-			"user_image": data.get("picture") or data.get("avatar_url"),
-		}
-	)
+	try:
+		user.update(
+			{
+				"doctype": "User",
+				"first_name": get_first_name(data),
+				"last_name": get_last_name(data),
+				"email": get_email(data),
+				"gender": gender,
+				"enabled": 1,
+				"new_password": frappe.generate_hash(),
+				"location": data.get("location"),
+				"user_type": "Website User",
+				"user_image": data.get("picture") or data.get("avatar_url"),
+			}
+		)
+	except Exception:
+		frappe.log_error("User update error", frappe.get_traceback())
+		raise Exception
 
 	return user
 

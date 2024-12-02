@@ -127,7 +127,10 @@ def get_root_connection():
 
 		if not frappe.flags.root_login:
 			frappe.flags.root_login = (
-				frappe.conf.get("root_login") or input("Enter mysql super user [root]: ") or "root"
+				frappe.conf.get("mariadb_root_login")
+				or frappe.conf.get("root_login")
+				or (sys.__stdin__.isatty() and input("Enter mysql super user [root]: "))
+				or "root"
 			)
 
 		if not frappe.flags.root_password:

@@ -246,10 +246,15 @@ def get_user_record(user: str, data: dict, provider: str) -> "User":
 	user: "User" = frappe.new_doc("User")
 	frappe.log_error("User", user)
 
-	if gender := data.get("gender", "").title():
-		frappe.get_doc({"doctype": "Gender", "gender": gender}).insert(
-			ignore_permissions=True, ignore_if_duplicate=True
-		)
+	try:
+		frappe.log_error("Gender", data.get("gender", ""))
+		if gender := data.get("gender", "").title():
+			frappe.get_doc({"doctype": "Gender", "gender": gender}).insert(
+				ignore_permissions=True, ignore_if_duplicate=True
+			)
+	except Exception:
+		frappe.log_error("Gender error", frappe.get_traceback())
+		raise Exception
 
 	user.update(
 		{

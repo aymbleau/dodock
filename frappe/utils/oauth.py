@@ -207,7 +207,9 @@ def login_oauth_user(
 		)
 
 	frappe.local.login_manager.user = user
+	frappe.log_error("login_manager")
 	frappe.local.login_manager.post_login()
+	frappe.log_error("post_login", generate_login_token)
 
 	# because of a GET request!
 	frappe.db.commit()
@@ -220,6 +222,7 @@ def login_oauth_user(
 
 	else:
 		redirect_to = state.get("redirect_to")
+		frappe.log_error("redirect_to", state.get("redirect_to"))
 		redirect_post_login(
 			desk_user=frappe.local.response.get("message") == "Logged In",
 			redirect_to=redirect_to,
@@ -268,6 +271,7 @@ def update_oauth_user(user: str, data: dict, provider: str):
 
 	user: "User" = get_user_record(user, data, provider)
 	update_user_record = user.is_new()
+	frappe.log_error("IS new", update_user_record)
 
 	if not user.enabled:
 		frappe.respond_as_web_page(_("Not Allowed"), _("User {0} is disabled").format(user.email))
@@ -275,6 +279,7 @@ def update_oauth_user(user: str, data: dict, provider: str):
 
 	if not user.get_social_login_userid(provider):
 		update_user_record = True
+		frappe.log_error("set_social_login_userid")
 		match provider:
 			case "facebook":
 				user.set_social_login_userid(provider, userid=data["id"], username=data.get("username"))
@@ -298,8 +303,10 @@ def update_oauth_user(user: str, data: dict, provider: str):
 		user.flags.no_welcome_mail = True
 
 		if default_role := frappe.db.get_single_value("Portal Settings", "default_role"):
+			frappe.log_error("Add roles")
 			user.add_roles(default_role)
 
+		frappe.log_error("Save")
 		user.save()
 
 

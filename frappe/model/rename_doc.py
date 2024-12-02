@@ -10,7 +10,7 @@ from frappe.model.dynamic_links import get_all_single_doctypes, get_dynamic_link
 from frappe.model.naming import validate_name
 from frappe.model.utils.user_settings import sync_user_settings, update_user_settings_data
 from frappe.query_builder import Field
-from frappe.utils.data import cint, cstr, sbool
+from frappe.utils.data import nowdate, cint, cstr, sbool
 from frappe.utils.password import rename_password
 from frappe.utils.scheduler import is_scheduler_inactive
 

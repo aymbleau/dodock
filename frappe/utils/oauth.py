@@ -195,8 +195,12 @@ def login_oauth_user(
 
 	try:
 		frappe.log_error("update_oauth_user")
-		if update_oauth_user(user, data, provider) is False:
-			return
+		try:
+			if update_oauth_user(user, data, provider) is False:
+				return
+		except Exception:
+			frappe.log_error("update_oauth_user ERROR", frappe.get_traceback())
+			raise Exception
 
 	except SignupDisabledError:
 		return frappe.respond_as_web_page(

@@ -340,7 +340,7 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 	if not past_events:
 		return future_events
 
-	title_past = frappe._dict(list_split=True, title=_("Past Event"))
+	title_past = frappe._dict(list_split=True, title=_("Past Events"))
 	return [*future_events, title_past, *past_events]
 
 

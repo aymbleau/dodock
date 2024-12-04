@@ -804,7 +804,7 @@ def get_prepared_events(start, end, limit_start=None, limit_page_length=None, me
 		for field in FIELD_MAP:
 			event.update({field: event.get(FIELD_MAP[field])})
 
-		event.event_status = "past" if getdate(event.starts_on) < getdate() else "upcoming"
+		event.event_status = "past" if getdate(event.ends_on) < getdate() else "upcoming"
 
 		if (
 			merge_recurrences

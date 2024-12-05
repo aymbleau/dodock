@@ -1099,13 +1099,15 @@ def cast(fieldtype, value=None):
 
 
 @typing.overload
-def flt(s: NumericType | str | None, precision: Literal[0]) -> int:
-	...
+def flt(s: NumericType | str, precision: Literal[0]) -> int: ...
 
 
 @typing.overload
-def flt(s: None) -> Literal[0.0]:
-	...
+def flt(s: NumericType | str, precision: int | None = None) -> float: ...
+
+
+@typing.overload
+def flt(s: None) -> Literal[0.0]: ...
 
 
 def flt(

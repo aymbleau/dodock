@@ -17674,7 +17674,7 @@ msgstr "Nouveau compte de messagerie"
 
 #: public/js/frappe/form/footer/form_timeline.js:47
 msgid "New Event"
-msgstr "Nouvel évènement"
+msgstr "Nouvel événement"
 
 #: public/js/frappe/views/file/file_view.js:103
 msgid "New Folder"
@@ -20062,10 +20062,13 @@ msgstr "Les mots de passe ne correspondent pas"
 msgid "Passwords do not match!"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: desk/doctype/event/event.py:337
 #: desk/doctype/event/templates/event_row.html:18
 msgid "Past Event"
-msgstr "Evénements passés"
+msgstr "Événement passé"
+
+#: desk/doctype/event/event.py:337
+msgid "Past Events"
+msgstr "Événements passés"
 
 #: email/doctype/newsletter/newsletter.py:156
 msgid "Past dates are not allowed for Scheduling."

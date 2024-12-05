@@ -172,8 +172,8 @@ $.extend(frappe.datetime, {
 	},
 
 	get_datetime_as_string: function (d) {
-		let sysdefaults = frappe.boot.sysdefaults;
-		let date_format = sysdefaults?.date_format || frappe.defaultDateFormat;
+		let sysdefaults = frappe.boot.sysdefaults; // @dokos
+		let date_format = sysdefaults?.date_format?.toUpperCase?.() || frappe.defaultDateFormat;
 		let time_format = sysdefaults?.time_format || frappe.defaultTimeFormat;
 		let datetime_format = date_format + " " + time_format;
 		return moment(d).format(datetime_format);

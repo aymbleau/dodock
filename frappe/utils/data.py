@@ -1104,11 +1104,6 @@ def flt(s: NumericType | str | None, precision: Literal[0]) -> int:
 
 
 @typing.overload
-def flt(s: NumericType | str | None, precision: int | None = None) -> float:
-	...
-
-
-@typing.overload
 def flt(s: None) -> Literal[0.0]:
 	...
 
@@ -1156,7 +1151,7 @@ def flt(
 	return num
 
 
-def cint(s: NumericType | str, default: int = 0) -> int:
+def cint(s: NumericType | str | None, default: int = 0) -> int:
 	"""Convert to integer.
 
 	:param s: Number in string or other numeric format.
@@ -1169,8 +1164,13 @@ def cint(s: NumericType | str, default: int = 0) -> int:
 	100
 	>>> cint("a")
 	0
+	>>> cint(None)
+	0
 
 	"""
+	if s is None:
+		return default
+
 	try:
 		return int(s)
 	except Exception:

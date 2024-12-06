@@ -69,10 +69,12 @@ def get_root_connection(root_login=None, root_password=None):
 		if not root_password:
 			root_password = frappe.conf.get("root_password") or None
 
-		if not root_password:
-			from getpass import getpass
-
-			root_password = getpass("Postgres super user password: ")
+		if not frappe.flags.root_password:
+			frappe.flags.root_password = (
+				frappe.conf.get("postgres_root_password")
+				or frappe.conf.get("root_password")
+				or getpass("Postgres super user password: ")
+			)
 
 		frappe.local.flags.root_connection = frappe.database.get_db(
 			host=frappe.conf.db_host,

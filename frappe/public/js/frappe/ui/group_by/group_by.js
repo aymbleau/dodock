@@ -228,9 +228,9 @@ frappe.ui.GroupBy = class {
 	make_group_by_button() {
 		this.page.wrapper.find(".page-form .filter-section").prepend(
 			$(`<div class="group-by-selector">
-				<button class="btn btn-default btn-xs group-by-button ellipsis">
-					<span class="group-by-icon">
-						${frappe.utils.icon("es-line-teams")}
+				<button class="btn btn-default btn-sm group-by-button ellipsis">
+					<span class="group-by-icon button-icon">
+						${frappe.utils.icon("es-line-folder-alt")}
 					</span>
 					<span class="button-label hidden-xs">
 						${__("Add Group")}

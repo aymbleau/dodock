@@ -111,6 +111,16 @@
 	// .button-label { display: inline-flex; max-width: 175px; overflow: hidden; }
 }
 
+.btn {
+	.button-label,
+	.button-icon {
+		display: inline-flex;
+		vertical-align: middle;
+	}
+}
+.group-by-icon.active {
+	--icon-stroke: var(--primary);
+}
 .comparison-message {
 	margin-left: var(--margin-sm);
 	@include get_textstyle("base", "regular");

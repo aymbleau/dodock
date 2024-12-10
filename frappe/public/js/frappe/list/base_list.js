@@ -927,16 +927,16 @@ class FilterArea {
 	make_filter_list() {
 		$(`<div class="filter-selector">
 			<div class="btn-group">
-				<button class="btn btn-default btn-xs filter-button">
-					<span class="filter-icon">
+				<button class="btn btn-default btn-sm filter-button">
+					<span class="filter-icon button-icon">
 						${frappe.utils.icon("es-line-filter")}
 					</span>
 					<span class="button-label hidden-xs">
 					${__("Filter")}
 					<span>
 				</button>
-				<button class="btn btn-default btn-xs filter-x-button" title="${__("Clear all filters")}">
-					<span class="filter-icon">
+				<button class="btn btn-default btn-sm filter-x-button" title="${__("Clear all filters")}">
+					<span class="filter-icon button-icon">
 						${frappe.utils.icon("es-small-close")}
 					</span>
 				</button>

@@ -378,7 +378,7 @@ def get_system_timezone() -> str:
 
 def convert_utc_to_timezone(utc_timestamp: datetime.datetime, time_zone: str) -> datetime.datetime:
 	if utc_timestamp.tzinfo is None:
-		utc_timestamp = utc_timestamp.replace(tzinfo=ZoneInfo(time_zone))
+		utc_timestamp = utc_timestamp.replace(tzinfo=ZoneInfo("UTC"))
 
 	try:
 		return utc_timestamp.astimezone(ZoneInfo(time_zone))
@@ -1089,18 +1089,15 @@ def cast(fieldtype, value=None):
 
 
 @typing.overload
-def flt(s: NumericType | str, precision: Literal[0]) -> int:
-	...
+def flt(s: NumericType | str, precision: Literal[0]) -> int: ...
 
 
 @typing.overload
-def flt(s: NumericType | str, precision: int | None = None) -> float:
-	...
+def flt(s: NumericType | str, precision: int | None = None) -> float: ...
 
 
 @typing.overload
-def flt(s: None) -> Literal[0.0]:
-	...
+def flt(s: None) -> Literal[0.0]: ...
 
 
 def flt(

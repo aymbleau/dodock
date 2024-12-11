@@ -1493,6 +1493,10 @@ frappe.ui.form.Form = class FrappeForm {
 
 		let btn = this.page.add_inner_button(label, fn, group);
 
+		if (btn) {
+			this.custom_buttons[label] = btn;
+		}
+
 		return btn;
 	}
 

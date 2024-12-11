@@ -18,7 +18,12 @@ class Domain(Document):
 		from frappe.types import DF
 
 		domain: DF.Data
+		title: DF.Data | None
 	# end: auto-generated types
+
+	def validate(self):
+		if not self.title:
+			self.title = self.domain
 
 	"""Domain documents are created automatically when DocTypes
 	with "Restricted" domains are imported during
@@ -30,6 +35,7 @@ class Domain(Document):
 		self.setup_roles()
 		self.setup_properties()
 		self.set_values()
+		self.show_standard_fields()
 
 		if not cint(frappe.defaults.get_defaults().setup_complete):
 			# if setup not complete, setup desktop etc.
@@ -93,7 +99,7 @@ class Domain(Document):
 		self.data = frappe.get_domain_data(self.name)
 
 	def get_domain_data(self):
-		return frappe.get_attr(frappe.get_hooks("domains")[self.name] + ".data")
+		return frappe.get_attr(frappe.get_hooks("domains")[self.name][0])(self.name)
 
 	def set_default_portal_role(self):
 		"""Set default portal role based on domain"""
@@ -137,3 +143,29 @@ class Domain(Document):
 				"""update `tabPortal Menu Item` set enabled=0
 				where route in ({})""".format(", ".join(f'"{d}"' for d in self.data.remove_sidebar_items))
 			)
+
+	def hide_standard_fields(self):
+		if self.data.restricted_fields:
+			for doctype in self.data.restricted_fields:
+				for field in self.data.restricted_fields[doctype]:
+					frappe.make_property_setter(
+						dict(
+							doctype=doctype,
+							doctype_or_field="DocField",
+							fieldname=field,
+							property="hidden",
+							value=1,
+							property_type="Check",
+						),
+						validate_fields_for_doctype=False,
+						is_system_generated=True
+					)
+
+	def show_standard_fields(self):
+		if self.data.restricted_fields:
+			for doctype in self.data.restricted_fields:
+				for field in self.data.restricted_fields[doctype]:
+					if property_setter := frappe.db.get_value(
+						"Property Setter", dict(doc_type=doctype, field_name=field, property="hidden", value=1, is_system_generated=1)
+					):
+						frappe.delete_doc("Property Setter", property_setter)

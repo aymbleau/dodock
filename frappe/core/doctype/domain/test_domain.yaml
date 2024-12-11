@@ -1,0 +1,14 @@
+restricted_fields:
+  Event:
+    - sync_with_google_calendar
+    - google_calendar
+    - google_calendar_id
+    - google_calendar_event_id
+
+modules:
+  - Social
+  - Website
+
+restricted_roles:
+  - Website Manager
+  - TestDomain Manager

@@ -6,7 +6,8 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "domain"
+  "domain",
+  "title"
  ],
  "fields": [
   {
@@ -16,13 +17,19 @@
    "label": "Domain",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title"
   }
  ],
  "links": [],
- "modified": "2024-03-23 16:03:22.994251",
+ "modified": "2024-12-11 03:23:19.238581",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Domain",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -53,5 +60,5 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "domain"
+ "title_field": "title"
 }

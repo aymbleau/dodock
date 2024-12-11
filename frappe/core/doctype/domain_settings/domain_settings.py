@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 
@@ -47,6 +48,8 @@ class DomainSettings(Document):
 			domain = frappe.get_doc("Domain", d.domain)
 			domain.setup_domain()
 
+		frappe.clear_cache() # Needed to reload correctly active domains
+
 		self.restrict_roles_and_modules()
 		frappe.clear_cache()
 
@@ -87,6 +90,14 @@ class DomainSettings(Document):
 					inactive_domain = frappe.get_doc("Domain", domain)
 					inactive_domain.setup_data()
 					inactive_domain.hide_standard_fields()
+
+	@frappe.whitelist()
+	def get_domain_description(self, domain):
+		if not domain:
+			return
+
+		domain_data = frappe.get_domain_data(domain)
+		return _(domain_data.get("domain", {}).get("description") or "")
 
 
 def get_active_domains() -> list:

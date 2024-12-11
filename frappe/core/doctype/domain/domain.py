@@ -18,7 +18,12 @@ class Domain(Document):
 		from frappe.types import DF
 
 		domain: DF.Data
+		title: DF.Data | None
 	# end: auto-generated types
+
+	def validate(self):
+		if not self.title:
+			self.title = self.domain
 
 	"""Domain documents are created automatically when DocTypes
 	with "Restricted" domains are imported during

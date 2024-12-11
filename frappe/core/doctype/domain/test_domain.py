@@ -29,6 +29,8 @@ class TestDomain(IntegrationTestCase):
 		domains = frappe.get_all("Domain", pluck="name")
 		self.assertIn("Social", domains)
 
+		self.assertTrue(get_active_modules())
+
 	def test_new_domain(self):
 		with self.patch_hooks(
 			{

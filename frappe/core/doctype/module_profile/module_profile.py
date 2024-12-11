@@ -25,7 +25,7 @@ class ModuleProfile(Document):
 		modules = frappe.get_all(
 			"Workspace",
 			pluck="module",
-			filters={"for_user": "", "restrict_to_domain": ("in", [None, frappe.get_active_domains()])},
+			filters={"for_user": "", "restrict_to_domain": ("in", [None, *frappe.get_active_domains()])},
 			distinct=1,
 		)
 

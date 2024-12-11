@@ -21,14 +21,16 @@ frappe.ui.form.on("Domain Settings", {
 				df: {
 					fieldname: "domains_multicheck",
 					fieldtype: "MultiCheck",
+					select_all: true,
 					get_data: () => {
 						let active_domains = (frm.doc.active_domains || []).map(
 							(row) => row.domain
 						);
 						return frappe.boot.all_domains.map((domain) => {
 							return {
-								label: domain,
-								value: domain,
+								label: __(domain.title),
+								value: domain.name,
+								description: __(domain.title),
 								checked: active_domains.includes(domain),
 							};
 						});
@@ -39,8 +41,40 @@ frappe.ui.form.on("Domain Settings", {
 				},
 				render_input: true,
 			});
-			frm.domains_multicheck.refresh_input();
+
+			let original_func = frm.domains_multicheck.make_checkboxes;
+			frm.domains_multicheck.make_checkboxes = () => {
+				original_func.call(frm.domains_multicheck);
+				frm.domains_multicheck.$wrapper.find(".label-area").click((e) => {
+					let domain = $(e.target).data("unit");
+					domain && frm.events.show_description(frm, domain);
+					e.preventDefault();
+				});
+			};
+			frm.domains_multicheck.refresh();
 		}
+	},
+
+	show_description(frm, domain) {
+		frappe.call({
+			method: "get_domain_description",
+			doc: frm.doc,
+			args: {
+				domain: domain
+			}
+		}).then(r => {
+			const description_dialog = new frappe.ui.Dialog({
+				title: __("Enable or disable the following features"),
+				fields: [
+					{
+						fieldtype: "HTML",
+						options: r.message,
+						read_only: true
+					}
+				]
+			});
+			description_dialog.show()
+		})
 	},
 
 	validate(frm) {

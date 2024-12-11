@@ -73,6 +73,7 @@ frappe.ui.form.ControlMultiCheck = class ControlMultiCheck extends frappe.ui.for
 	}
 
 	make_checkboxes() {
+		console.log("make_checkboxes")
 		this.$load_state.hide();
 		this.$checkbox_area.empty();
 		if (this.df.sort_options != false) {

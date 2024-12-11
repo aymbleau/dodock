@@ -53,7 +53,7 @@ def get_bootinfo():
 	load_desktop_data(bootinfo)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = [d.get("name") for d in frappe.get_all("Domain")]
+	bootinfo.all_domains = [{"name": d.get("name"), "title": d.get("title")} for d in frappe.get_all("Domain", fields=["name", "title"])]
 	add_layouts(bootinfo)
 
 	bootinfo.module_app = frappe.local.module_app

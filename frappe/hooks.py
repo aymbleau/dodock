@@ -105,6 +105,12 @@ pdf_header_html = "frappe.utils.pdf.pdf_header_html"
 pdf_body_html = "frappe.utils.pdf.pdf_body_html"
 pdf_footer_html = "frappe.utils.pdf.pdf_footer_html"
 
+# Domains
+
+domains = {
+	"Social": "frappe.domains.get_data",
+}
+
 # permissions
 
 permission_query_conditions = {

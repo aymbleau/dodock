@@ -290,7 +290,7 @@ class Event(WebsiteGenerator):
 
 	def print_format_content(self):
 		frappe.flags.ignore_print_permissions = True
-		return get_html_and_style(self, print_format=self.portal_print_format)
+		return get_html_and_style(doc=self.doctype, name=self.name, print_format=self.portal_print_format)
 
 	def show_permission_error(self):
 		frappe.throw(_("This event is not publicly available"), frappe.PermissionError)

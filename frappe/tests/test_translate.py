@@ -95,9 +95,25 @@ class TestTranslate(FrappeTestCase):
 			self.assertEqual(_("Mobile No"), "Mobile No")
 
 	def test_translation_with_context(self):
+		t1 = frappe.new_doc("Translation")
+		t1.language = "fr"
+		t1.source_text = "Change"
+		t1.translated_text = "Modifier"
+		t1.save()
+
+		t2 = frappe.new_doc("Translation")
+		t2.language = "fr"
+		t2.source_text = "Change"
+		t2.translated_text = "Monnaie"
+		t2.context = "Coins"
+		t2.save()
+
 		frappe.local.lang = "fr"
 		self.assertEqual(_("Change"), "Modifier")
 		self.assertEqual(_("Change", context="Coins"), "Monnaie")
+
+		t1.delete()
+		t2.delete()
 
 	def test_lazy_translations(self):
 		frappe.local.lang = "de"

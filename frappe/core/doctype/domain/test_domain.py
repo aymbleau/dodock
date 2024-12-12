@@ -4,7 +4,7 @@
 import frappe
 from frappe.core.doctype.domain_settings.domain_settings import get_active_modules, update_domains
 from frappe.core.page.permission_manager.permission_manager import get_roles_and_doctypes
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests.utils import FrappeTestCase, patch_hooks
 
 
 class TestDomain(FrappeTestCase):
@@ -23,7 +23,7 @@ class TestDomain(FrappeTestCase):
 		self.assertTrue(get_active_modules())
 
 	def test_new_domain(self):
-		with self.patch_hooks(
+		with patch_hooks(
 			{
 				"domains": {"TestDomain": ["frappe.core.doctype.domain.test_domain.get_test_domain_data"],},
 			}
@@ -37,7 +37,7 @@ class TestDomain(FrappeTestCase):
 
 	def test_domain_activation_deactivation(self):
 		frappe.db.delete("Domain")
-		with self.patch_hooks(
+		with patch_hooks(
 			{
 				"domains": {"TestDomain": ["frappe.core.doctype.domain.test_domain.get_test_domain_data"],},
 			}

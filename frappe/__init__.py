@@ -978,7 +978,7 @@ def get_domain_data(module):
 	try:
 		domain_data = get_hooks("domains")
 		if module in domain_data:
-			return _dict(get_attr(get_hooks("domains")[module][0] + ".data"))
+			return _dict(get_attr(get_hooks("domains")[module][0])(module))
 		else:
 			return _dict()
 	except ImportError:

@@ -105,6 +105,12 @@ pdf_header_html = "frappe.utils.pdf.pdf_header_html"
 pdf_body_html = "frappe.utils.pdf.pdf_body_html"
 pdf_footer_html = "frappe.utils.pdf.pdf_footer_html"
 
+# Domains
+
+domains = {
+	"Social": "frappe.domains.get_data",
+}
+
 # permissions
 
 permission_query_conditions = {
@@ -314,7 +320,10 @@ setup_wizard_exception = [
 ]
 
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
-after_migrate = ["frappe.website.doctype.website_theme.website_theme.after_migrate"]
+after_migrate = [
+	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
+	"frappe.website.doctype.website_theme.website_theme.after_migrate"
+]
 
 otp_methods = ["OTP App", "Email", "SMS"]
 

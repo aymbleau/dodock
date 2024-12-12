@@ -2,21 +2,35 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Domain Settings", {
-	before_load: function (frm) {
+	before_load(frm) {
+		frm.trigger("refresh_selector");
+	},
+
+	after_save(frm) {
+		if (frm.domains_multicheck) {
+			frm.fields_dict.domains_html.$wrapper.empty()
+			frm.domains_multicheck = false;
+			frm.trigger("refresh_selector");
+		}
+	},
+
+	refresh_selector(frm) {
 		if (!frm.domains_multicheck) {
 			frm.domains_multicheck = frappe.ui.form.make_control({
 				parent: frm.fields_dict.domains_html.$wrapper,
 				df: {
 					fieldname: "domains_multicheck",
 					fieldtype: "MultiCheck",
+					select_all: true,
 					get_data: () => {
 						let active_domains = (frm.doc.active_domains || []).map(
 							(row) => row.domain
 						);
 						return frappe.boot.all_domains.map((domain) => {
 							return {
-								label: domain,
-								value: domain,
+								label: __(domain.title),
+								value: domain.name,
+								description: __(domain.title),
 								checked: active_domains.includes(domain),
 							};
 						});
@@ -27,15 +41,47 @@ frappe.ui.form.on("Domain Settings", {
 				},
 				render_input: true,
 			});
-			frm.domains_multicheck.refresh_input();
+
+			let original_func = frm.domains_multicheck.make_checkboxes;
+			frm.domains_multicheck.make_checkboxes = () => {
+				original_func.call(frm.domains_multicheck);
+				frm.domains_multicheck.$wrapper.find(".label-area").click((e) => {
+					let domain = $(e.target).data("unit");
+					domain && frm.events.show_description(frm, domain);
+					e.preventDefault();
+				});
+			};
+			frm.domains_multicheck.refresh();
 		}
 	},
 
-	validate: function (frm) {
+	show_description(frm, domain) {
+		frappe.call({
+			method: "get_domain_description",
+			doc: frm.doc,
+			args: {
+				domain: domain
+			}
+		}).then(r => {
+			const description_dialog = new frappe.ui.Dialog({
+				title: __("Enable or disable the following features"),
+				fields: [
+					{
+						fieldtype: "HTML",
+						options: r.message,
+						read_only: true
+					}
+				]
+			});
+			description_dialog.show()
+		})
+	},
+
+	validate(frm) {
 		frm.trigger("set_options_in_table");
 	},
 
-	set_options_in_table: function (frm) {
+	set_options_in_table(frm) {
 		let selected_options = frm.domains_multicheck.get_value();
 		let unselected_options = frm.domains_multicheck.options
 			.map((option) => option.value)

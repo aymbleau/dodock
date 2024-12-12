@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 
@@ -30,13 +31,24 @@ class DomainSettings(Document):
 		if added:
 			self.save()
 
+	def before_validate(self):
+		self.check_domain_dependencies()
+
+	def check_domain_dependencies(self):
+		active_domains = [d.domain for d in self.active_domains]
+		for d in active_domains:
+			data = frappe.get_domain_data(d)
+			if data.get("depends_on_domain"):
+				for dependancy in data.get("depends_on_domain"):
+					if dependancy not in active_domains and frappe.db.exists("Domain", dependancy):
+						self.append("active_domains", dict(domain=dependancy))
+
 	def on_update(self):
-		for i, d in enumerate(self.active_domains):
-			# set the flag to update the the desktop icons of all domains
-			if i >= 1:
-				frappe.flags.keep_desktop_icons = True
+		for d in self.active_domains:
 			domain = frappe.get_doc("Domain", d.domain)
 			domain.setup_domain()
+
+		frappe.clear_cache() # Needed to reload correctly active domains
 
 		self.restrict_roles_and_modules()
 		frappe.clear_cache()
@@ -73,6 +85,20 @@ class DomainSettings(Document):
 					inactive_domain.setup_data()
 					inactive_domain.remove_custom_field()
 
+			if "restricted_fields" in data:
+				if domain not in active_domains:
+					inactive_domain = frappe.get_doc("Domain", domain)
+					inactive_domain.setup_data()
+					inactive_domain.hide_standard_fields()
+
+	@frappe.whitelist()
+	def get_domain_description(self, domain):
+		if not domain:
+			return
+
+		domain_data = frappe.get_domain_data(domain)
+		return _(domain_data.get("domain", {}).get("description") or "")
+
 
 def get_active_domains() -> list:
 	"""get the domains set in the Domain Settings as active domain"""
@@ -101,3 +127,17 @@ def get_active_modules():
 		return active_modules
 
 	return frappe.cache.get_value("active_modules", _get_active_modules)
+
+
+def update_domains():
+	all_domains = frappe.get_all("Domain", pluck="name")
+	new_domains = set()
+	for domain in list(frappe.get_hooks("domains") or {}):
+		if domain not in all_domains:
+			doc = frappe.new_doc("Domain")
+			doc.domain = domain
+			doc.insert()
+			new_domains.add(doc.name)
+
+
+	frappe.get_single("Domain Settings").set_active_domains(new_domains)

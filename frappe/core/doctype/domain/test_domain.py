@@ -4,19 +4,10 @@
 import frappe
 from frappe.core.doctype.domain_settings.domain_settings import get_active_modules, update_domains
 from frappe.core.page.permission_manager.permission_manager import get_roles_and_doctypes
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests.utils import FrappeTestCase
 
 
-class UnitTestDomain(UnitTestCase):
-	"""
-	Unit tests for Domain.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
-
-
-class TestDomain(IntegrationTestCase):
+class TestDomain(FrappeTestCase):
 	def setUp(self):
 		domain_settings = frappe.get_single("Domain Settings")
 		domain_settings.active_domains = []

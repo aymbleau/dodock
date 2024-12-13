@@ -176,7 +176,7 @@ class Workspace:
 		if item_type == "page":
 			return name in self.allowed_pages and name in self.restricted_pages
 		if item_type == "report":
-			return name in self.allowed_reports
+			return name in self.allowed_reports and name in self.restricted_reports
 		if item_type == "help":
 			return True
 		if item_type == "dashboard":
@@ -480,10 +480,8 @@ def get_workspace_sidebar_items():
 	blocked_modules.append("Dummy Module")
 
 	# adding None to allowed_domains to include pages without domain restriction
-	allowed_domains = [None, *frappe.get_active_domains()]
-
 	filters = {
-		"restrict_to_domain": ["in", allowed_domains],
+		"restrict_to_domain": ["in", frappe.get_active_domains()],
 		"for_user": ("in", (None, frappe.session.user)),
 		"module": ["not in", blocked_modules],
 	}

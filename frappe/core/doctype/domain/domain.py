@@ -94,7 +94,7 @@ class Domain(Document):
 				role.save()
 			user.save()
 
-	def setup_data(self, domain=None):
+	def setup_data(self):
 		"""Load domain info via hooks"""
 		self.data = frappe.get_domain_data(self.name)
 

@@ -70,6 +70,9 @@ class DomainSettings(Document):
 				for module in data.get("modules"):
 					frappe.db.set_value("Module Def", module, "restrict_to_domain", domain)
 
+					for page in frappe.get_all("Page", filters={"module": module}):
+						frappe.db.set_value("Page", page.name, "restrict_to_domain", domain)
+
 			if "restricted_roles" in data:
 				for role in data["restricted_roles"]:
 					if not frappe.db.get_value("Role", role):
@@ -90,6 +93,8 @@ class DomainSettings(Document):
 					inactive_domain = frappe.get_doc("Domain", domain)
 					inactive_domain.setup_data()
 					inactive_domain.hide_standard_fields()
+
+		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Page")
 
 	@frappe.whitelist()
 	def get_domain_description(self, domain):

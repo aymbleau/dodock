@@ -134,8 +134,10 @@ def update_domains():
 	new_domains = set()
 	for domain in list(frappe.get_hooks("domains") or {}):
 		if domain not in all_domains:
+			domain_data = frappe.get_domain_data(domain)
 			doc = frappe.new_doc("Domain")
 			doc.domain = domain
+			doc.title = domain_data.get("title") or domain
 			doc.insert()
 			new_domains.add(doc.name)
 

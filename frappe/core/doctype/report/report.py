@@ -44,9 +44,10 @@ class Report(Document):
 		report_name: DF.Data
 		report_script: DF.Code | None
 		report_type: DF.Literal["Report Builder", "Query Report", "Script Report", "Custom Report"]
+		restrict_to_domain: DF.Link | None
 		roles: DF.Table[HasRole]
-		use_tabulator: DF.Check
 		timeout: DF.Int
+		use_tabulator: DF.Check
 	# end: auto-generated types
 
 	def validate(self):

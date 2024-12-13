@@ -12,6 +12,8 @@ frappe.ui.form.on("Domain Settings", {
 			frm.domains_multicheck = false;
 			frm.trigger("refresh_selector");
 		}
+
+		frappe.ui.toolbar.clear_cache();
 	},
 
 	refresh_selector(frm) {

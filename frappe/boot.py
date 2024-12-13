@@ -256,10 +256,11 @@ def get_user_pages_or_reports(parent, cache=False):
 		if not has_permission("Report", print_logs=False):
 			return {}
 
+		allowed_domains = [None, *frappe.get_active_domains()]
 		reports = frappe.get_list(
 			"Report",
 			fields=["name", "report_type"],
-			filters={"name": ("in", has_role.keys())},
+			filters={"name": ("in", has_role.keys()), "restrict_to_domain": ["in", allowed_domains],},
 			ignore_ifnull=True,
 		)
 		for report in reports:

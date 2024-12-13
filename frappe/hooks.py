@@ -220,6 +220,9 @@ doc_events = {
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
 	},
+	"Report": {
+		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
+	},
 }
 
 scheduler_events = {

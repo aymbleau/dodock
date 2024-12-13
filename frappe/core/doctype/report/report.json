@@ -11,6 +11,7 @@
   "reference_report",
   "is_standard",
   "module",
+  "restrict_to_domain",
   "column_break_4",
   "report_type",
   "letter_head",
@@ -208,12 +209,18 @@
    "fieldname": "timeout",
    "fieldtype": "Int",
    "label": "Timeout (In Seconds)"
+  },
+  {
+   "fieldname": "restrict_to_domain",
+   "fieldtype": "Link",
+   "label": "Restrict To Domain",
+   "options": "Domain"
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-31 20:34:10.018811",
+ "modified": "2024-12-13 16:03:28.503818",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",

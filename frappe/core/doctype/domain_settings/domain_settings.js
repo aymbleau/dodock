@@ -26,12 +26,13 @@ frappe.ui.form.on("Domain Settings", {
 						let active_domains = (frm.doc.active_domains || []).map(
 							(row) => row.domain
 						);
+
 						return frappe.boot.all_domains.map((domain) => {
 							return {
-								label: __(domain.title),
+								label: domain.title ? __(domain.title) : domain.name,
 								value: domain.name,
 								description: __(domain.title),
-								checked: active_domains.includes(domain),
+								checked: active_domains.includes(domain.name),
 							};
 						});
 					},

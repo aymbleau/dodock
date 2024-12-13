@@ -313,8 +313,8 @@
    "default": "Markdown",
    "fieldname": "message_type",
    "fieldtype": "Select",
-   "label": "Message Type",
-   "options": "Markdown\nHTML\nPlain Text"
+   "label": "Editor",
+   "options": "Rich Text\nBlock Editor\nMarkdown\nHTML\nPlain Text"
   },
   {
    "depends_on": "eval:doc.document_type && (doc.event==\"Minutes After\" || doc.event==\"Minutes Before\")",

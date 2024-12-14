@@ -10,6 +10,7 @@ from frappe.boot import get_allowed_pages, get_allowed_reports
 from frappe.cache_manager import (
 	build_domain_restricted_doctype_cache,
 	build_domain_restricted_page_cache,
+	build_domain_restricted_report_cache,
 	build_table_count_cache,
 )
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
@@ -88,6 +89,9 @@ class Workspace:
 		)
 		self.restricted_pages = (
 			frappe.cache.get_value("domain_restricted_pages") or build_domain_restricted_page_cache()
+		)
+		self.restricted_reports = (
+			frappe.cache.get_value("domain_restricted_reports") or build_domain_restricted_report_cache()
 		)
 
 	def is_permitted(self):
@@ -172,7 +176,7 @@ class Workspace:
 		if item_type == "page":
 			return name in self.allowed_pages and name in self.restricted_pages
 		if item_type == "report":
-			return name in self.allowed_reports
+			return name in self.allowed_reports and name in self.restricted_reports
 		if item_type == "help":
 			return True
 		if item_type == "dashboard":
@@ -476,10 +480,8 @@ def get_workspace_sidebar_items():
 	blocked_modules.append("Dummy Module")
 
 	# adding None to allowed_domains to include pages without domain restriction
-	allowed_domains = [None, *frappe.get_active_domains()]
-
 	filters = {
-		"restrict_to_domain": ["in", allowed_domains],
+		"restrict_to_domain": ["in", frappe.get_active_domains()],
 		"for_user": ("in", (None, frappe.session.user)),
 		"module": ["not in", blocked_modules],
 	}

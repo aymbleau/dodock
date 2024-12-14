@@ -259,7 +259,7 @@ def get_user_pages_or_reports(parent, cache=False):
 		reports = frappe.get_list(
 			"Report",
 			fields=["name", "report_type"],
-			filters={"name": ("in", has_role.keys())},
+			filters={"name": ("in", has_role.keys()), "ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()]},
 			ignore_ifnull=True,
 		)
 		for report in reports:

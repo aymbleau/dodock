@@ -125,12 +125,8 @@ def get_root_connection(root_login, root_password):
 		if not root_password:
 			root_password = frappe.conf.get("root_password") or None
 
-		if not frappe.flags.root_password:
-			frappe.flags.root_password = (
-				frappe.conf.get("mariadb_root_password")
-				or frappe.conf.get("root_password")
-				or getpass("MySQL root password: ")
-			)
+		if not root_password:
+			root_password = getpass.getpass("MySQL root password: ")
 
 		frappe.local.flags.root_connection = frappe.database.get_db(
 			host=frappe.conf.db_host,

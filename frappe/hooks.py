@@ -324,7 +324,7 @@ setup_wizard_exception = [
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
 	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
-	"frappe.website.doctype.website_theme.website_theme.after_migrate"
+	"frappe.website.doctype.website_theme.website_theme.after_migrate",
 ]
 
 otp_methods = ["OTP App", "Email", "SMS"]
@@ -598,4 +598,5 @@ persistent_cache_keys = [
 	"insert_queue_for_*",  # Deferred Insert
 	"recorder-*",  # Recorder
 	"global_search_queue",
+	"monitor-transactions",
 ]

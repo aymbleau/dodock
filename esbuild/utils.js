@@ -168,6 +168,7 @@ module.exports = {
 	apps_path,
 	bundle_map,
 	get_public_path,
+	get_app_path,
 	delete_file,
 	run_serially,
 	get_cli_arg,

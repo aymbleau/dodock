@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import frappe
+from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
 import frappe.utils
 from frappe import _
 from frappe.auth import LoginManager
@@ -40,7 +41,7 @@ def get_context(context):
 	context["disable_signup"] = cint(frappe.get_website_settings("disable_signup"))
 	context["show_footer_on_login"] = cint(frappe.get_website_settings("show_footer_on_login"))
 	context["disable_user_pass_login"] = cint(frappe.get_system_settings("disable_user_pass_login"))
-	context["logo"] = frappe.get_website_settings("app_logo") or frappe.get_hooks("app_logo_url")[-1]
+	context["logo"] = frappe.get_website_settings("app_logo") or get_app_logo()
 	context["app_name"] = frappe.get_website_settings("app_name") or _("Dodock")
 
 	signup_form_template = frappe.get_hooks("signup_form_template")

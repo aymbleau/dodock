@@ -153,11 +153,15 @@ const rootComponent = ref(getBlockCopy(props.componentTree, true))
 // handle dropping components
 useDropZone(canvasContainer, {
 	onDrop: (_files, ev) => {
-		let parentComponent = getDropTarget(ev)
-		const componentName = ev.dataTransfer?.getData("componentName")
-		if (componentName && parentComponent) {
-			const newBlock = getComponentBlock(componentName)
-			parentComponent.addChild(newBlock)
+		let { parentComponent, slotName } = getDropTarget(ev)
+		const droppedComponentName = ev.dataTransfer?.getData("componentName")
+		if (droppedComponentName && parentComponent) {
+			const newBlock = getComponentBlock(droppedComponentName)
+			if (slotName) {
+				parentComponent.updateSlot(slotName, newBlock)
+			} else {
+				parentComponent.addChild(newBlock)
+			}
 		}
 	},
 	onOver: (_files, ev) => {
@@ -171,6 +175,7 @@ useDropZone(canvasContainer, {
 const getDropTarget = (ev: DragEvent) => {
 	let element = document.elementFromPoint(ev.x, ev.y) as HTMLElement
 	let parentComponent = rootComponent.value
+	let slotName
 
 	if (element) {
 		if (element.dataset.componentId) {
@@ -178,10 +183,14 @@ const getDropTarget = (ev: DragEvent) => {
 			while (parentComponent && !parentComponent.canHaveChildren()) {
 				parentComponent = parentComponent.getParentBlock()
 			}
+			slotName = element.dataset.slotName || store.selectedSlot?.slotName
 		}
 	}
 
-	return parentComponent
+	return {
+		parentComponent,
+		slotName,
+	}
 }
 
 const findBlock = (componentId: string, blocks?: Block[]): Block | null => {

@@ -73,6 +73,9 @@ def get_dynamic_links():
 	return df
 
 
+def get_all_single_doctypes() -> set[str]:
+	return set(frappe.get_all("DocType", filters={"issingle": True}, pluck="name"))
+
 def _dynamic_link_map_key(doctype, fieldname):
 	return f"dynamic_link_map::{doctype}::{fieldname}"
 

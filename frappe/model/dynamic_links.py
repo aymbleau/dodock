@@ -55,9 +55,7 @@ def get_dynamic_link_map():
 				dynamic_link_map.setdefault(df.parent, []).append(df)
 			else:
 				try:
-					links = frappe.db.sql_list(
-						"""select distinct `{options}` from `tab{parent}`""".format(**df)
-					)
+					links = fetch_distinct_link_doctypes(df.parent, df.options)
 					for doctype in links:
 						dynamic_link_map.setdefault(doctype, []).append(df)
 				except frappe.db.TableMissingError:
@@ -75,5 +73,39 @@ def get_dynamic_links():
 	return df
 
 
-def get_all_single_doctypes() -> set[str]:
-	return set(frappe.get_all("DocType", filters={"issingle": True}, pluck="name"))
+def _dynamic_link_map_key(doctype, fieldname):
+	return f"dynamic_link_map::{doctype}::{fieldname}"
+
+
+def fetch_distinct_link_doctypes(doctype: str, fieldname: str):
+	"""Return all unique doctypes a dynamic link is linking against.
+	Note:
+	- results are cached and can *possibly be outdated*
+	- cache gets updated when a document with different document link is discovered
+	- raw queries adding dynamic link won't update this cache
+	- cache miss can often be VERY expensive on large table.
+	"""
+
+	key = _dynamic_link_map_key(doctype, fieldname)
+	doctypes = frappe.cache.get_value(key)
+
+	if doctypes is None:
+		doctypes = frappe.db.sql(f"""select distinct `{fieldname}` from `tab{doctype}`""", pluck=True)
+		frappe.cache.set_value(key, doctypes, expires_in_sec=12 * 60 * 60)
+
+	return doctypes
+
+
+def invalidate_distinct_link_doctypes(doctype: str, fieldname: str, linked_doctype: str):
+	"""If new linked doctype is discovered for a dynamic link then cache is evicted."""
+
+	key = _dynamic_link_map_key(doctype, fieldname)
+	doctypes = frappe.cache.get_value(key)
+
+	if doctypes is None or not isinstance(doctypes, list):
+		return
+
+	if linked_doctype not in doctypes:
+		# Note: Do NOT "update" cache because it can lead to concurrency bugs.
+		frappe.cache.delete_value(key)
+		frappe.db.after_commit.add(lambda: frappe.cache.delete_value(key))

@@ -163,7 +163,7 @@ export default class ChartWidget extends Widget {
 					},
 				},
 				{
-					label: this.chart_settings.timespan || this.chart_doc.timespan,
+					label: __(this.chart_settings.timespan) || __(this.chart_doc.timespan),
 					options: [
 						{ label: __("Select Date Range"), value: "Select Date Range" },
 						{ label: __("Last Year"), value: "Last Year" },

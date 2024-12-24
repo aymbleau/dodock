@@ -5,11 +5,16 @@ Warning: This entire file is private as indicated by `_` prefix in filename.
 
 import faulthandler
 import gc
+import glob
 import io
 import os
 import re
 import signal
 import sys
+from functools import lru_cache
+from pathlib import Path
+
+import psutil
 
 
 def optimize_all():
@@ -90,6 +95,9 @@ def freeze_gc():
 
 def optimize_for_gil_contention():
 	if not os.environ.get("FRAPPE_PERF_PIN_WORKERS"):
+		return
+
+	if "gunicorn" not in str(sys.argv[0]):
 		return
 
 	if os.environ.get("FRAPPE_PERF_PIN_WORKERS_DETERMINISTIC"):

@@ -92,7 +92,7 @@ def read_csv_content(fcontent, delimiter=None):
 
 	try:
 		rows = []
-		for row in csv.reader(content, dialect=dialect, delimiter=delimiter):
+		for row in csv.reader(content, dialect=dialect, delimiter=delimiter or dialect.delimiter):
 			r = []
 			for val in row:
 				# decode everything

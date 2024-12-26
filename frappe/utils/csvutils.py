@@ -81,17 +81,18 @@ def read_csv_content(fcontent, delimiter=None):
 		dialect = sniffer.sniff(sample="\n".join(sample_content), delimiters=frappe.flags.delimiter_options)
 	except csv.Error:
 		# if sniff fails, show alert on user interface. Fall back to use default dialect (excel)
-		frappe.msgprint(
-			_(
-				"Delimiter detection failed. Try to enable custom delimiters and adjust the delimiter options as per your data."
-			),
-			indicator="orange",
-			alert=True,
-		)
+		if not delimiter:
+			frappe.msgprint(
+				_(
+					"Delimiter detection failed. Try to enable custom delimiters and adjust the delimiter options as per your data."
+				),
+				indicator="orange",
+				alert=True,
+			)
 
 	try:
 		rows = []
-		for row in csv.reader(content, dialect=dialect):
+		for row in csv.reader(content, dialect=dialect, delimiter=delimiter):
 			r = []
 			for val in row:
 				# decode everything

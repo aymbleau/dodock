@@ -103,7 +103,7 @@ class ConnectedApp(Document):
 
 	def get_user_token(self, user=None, success_uri=None):
 		"""Return an existing user token or initiate a Web Application Flow."""
-		user = user or frappe.session.user
+		user = user if user is not None else frappe.session.user
 		token_cache = self.get_token_cache(user)
 
 		if token_cache:

@@ -190,8 +190,8 @@
    "description": "For help see <a href=\"https://frappeframework.com/docs/user/en/guides/portal-development/web-forms\" target=\"_blank\">Client Script API and Examples</a>",
    "fieldname": "client_script",
    "fieldtype": "Code",
-   "label": "Client Script",
-   "options": "JS"
+   "label": "Client script",
+   "options": "Javascript"
   },
   {
    "default": "Save",
@@ -406,7 +406,7 @@
  "icon": "uil uil-file-landscape-alt",
  "is_published_field": "published",
  "links": [],
- "modified": "2023-10-10 12:51:18.341792",
+ "modified": "2024-12-30 17:00:05.944646",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Web Form",

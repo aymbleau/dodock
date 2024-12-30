@@ -7,11 +7,10 @@
  "document_type": "Setup",
  "field_order": [
   "country_name",
+  "code",
   "date_format",
   "time_format",
-  "time_zones",
-  "code",
-  "country_zone"
+  "time_zones"
  ],
  "fields": [
   {
@@ -37,30 +36,24 @@
    "label": "Time Zones"
   },
   {
+   "description": "The country's ISO 3166 ALPHA-2 code.",
    "fieldname": "code",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Code"
-  },
-  {
-   "fieldname": "country_zone",
-   "fieldtype": "Link",
-   "label": "Zone",
-   "options": "Country Zone"
-  },
-  {
-    "fieldname": "time_format",
-    "fieldtype": "Data",
-    "in_list_view": 1,
-    "label": "Time format"
-   }
+   "label": "Code",
+   "length": 2,
+   "reqd": 1,
+   "unique": 1
+  }
  ],
  "icon": "fa fa-globe",
  "idx": 1,
- "modified": "2022-08-05 18:33:27.880783",
+ "links": [],
+ "modified": "2024-12-29 16:56:04.850422",
  "modified_by": "Administrator",
  "module": "Geo",
  "name": "Country",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {

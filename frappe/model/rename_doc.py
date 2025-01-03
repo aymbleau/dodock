@@ -185,7 +185,7 @@ def rename_doc(
 	rename_dynamic_links(doctype, old, new)
 
 	# save the user settings in the db
-	update_user_settings(old, new, link_fields)
+	# update_user_settings(old, new, link_fields)
 
 	if doctype == "DocType":
 		rename_doctype(doctype, old, new)

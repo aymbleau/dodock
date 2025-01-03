@@ -165,7 +165,7 @@ useDropZone(canvasContainer, {
 		}
 	},
 	onOver: (_files, ev) => {
-		const parentComponent = getDropTarget(ev)
+		const { parentComponent } = getDropTarget(ev)
 		if (parentComponent) {
 			store.hoveredBlock = parentComponent.componentId
 		}

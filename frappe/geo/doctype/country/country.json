@@ -44,6 +44,18 @@
    "label": "Code",
    "length": 2,
    "reqd": 1
+  },
+  {
+   "fieldname": "country_zone",
+   "fieldtype": "Link",
+   "label": "Zone",
+   "options": "Country Zone"
+  },
+  {
+    "fieldname": "time_format",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "label": "Time format"
   }
  ],
  "icon": "fa fa-globe",

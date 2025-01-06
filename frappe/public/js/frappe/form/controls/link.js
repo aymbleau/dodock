@@ -26,6 +26,10 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.$input = this.$input_area.find("input");
 		this.$link = this.$input_area.find(".link-btn");
 		this.$link_clear = this.$input_area.find(".btn-clear");
+		// this.$link_clear.on("click", function () { // @dokos
+		// 	me.$link.toggle(false);
+		// 	me.$input.val("").focus();
+		// });
 		this.$link_open = this.$link.find(".btn-open");
 		this.set_input_attributes();
 
@@ -48,6 +52,19 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			// @dokos(function)
 			me.update_arrow();
 		});
+
+		// @dokos
+		// this.$input_area.on("mouseenter", () => {
+		// 	this.show_link_and_clear_buttons();
+		// });
+
+		// @dokos
+		// this.$input_area.on("mouseleave", () => {
+		// 	if (!this.$input.is(":focus")) {
+		// 		this.hide_link_and_clear_buttons();
+		// 	}
+		// });
+
 		this.$input.attr("data-target", this.df.options);
 		this.input = this.$input.get(0);
 		this.has_input = true;
@@ -58,6 +75,24 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.setup_icon(); // @dokos
 		this._setup_label_for_id(); // @dokos
 	}
+
+	show_link_and_clear_buttons() {
+		// @dokos
+		// if (this.$input.val() && this.get_options()) {
+		// 	const doctype = this.get_options();
+		// 	const name = this.get_input_value();
+		// 	this.$link.toggle(true);
+		// 	this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
+		// 	this.$link_clear.toggle(true);
+		// }
+	}
+
+	hide_link_and_clear_buttons() {
+		// @dokos
+		// this.$link.toggle(false);
+		// this.$link_clear.toggle(false);
+	}
+
 	get_options() {
 		return this.df.options;
 	}
@@ -374,6 +409,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 				return $(`<div role="option">`)
 					.on("click", (event) => {
 						me.awesomplete.select(event.currentTarget, event.currentTarget);
+						// me.show_link_and_clear_buttons(); // @dokos
 					})
 					.data("item.autocomplete", d)
 					.prop("aria-selected", "false")

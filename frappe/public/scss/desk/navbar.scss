@@ -1,13 +1,20 @@
 .navbar {
 	height: $navbar-height;
 	background: var(--navbar-bg);
-	box-shadow: var(--shadow-sm);
-	// border-bottom: 1px solid var(--border-color);
+	border-bottom: 1px solid var(--border-color);
 	padding: 0;
+	.navbar-brand {
+		margin-right: 15px;
+	}
+
+	@include media-breakpoint-up(md) {
+		.navbar-brand {
+			// not shown for full screen
+			display: none;
+		}
+	}
 
 	.navbar-nav {
-		// margin: auto 0;
-
 		.dropdown-item {
 			padding: 6px 8px !important;
 		}
@@ -16,11 +23,9 @@
 			padding: 0;
 		}
 	}
-
 	.container {
-		padding: 0rem 1rem;
+		padding: 0 1rem;
 	}
-
 	.vertical-bar {
 		border-right: 1px solid var(--dark-border-color);
 		height: 24px;
@@ -31,17 +36,13 @@
 		margin: auto;
 		margin-left: var(--margin-md);
 		@include get_textstyle("sm", "regular");
-		// line-height: 1rem;
-	}
-
-	.navbar-brand.navbar-home:focus-visible img {
-		outline: 2px solid currentColor;
+		line-height: 1rem;
 	}
 }
 
 .navbar-home {
 	img {
-		max-height: 36px;
+		height: 28px;
 		width: auto;
 	}
 }
@@ -68,11 +69,10 @@
 		input {
 			width: 100% !important;
 			padding-left: 36px;
-			height: 32px;
+			height: 28px;
 			@include get_textstyle("sm", "regular");
 		}
 		input:focus {
-			color: var(--text-color);
 			border-bottom-left-radius: 0;
 			border-bottom-right-radius: 0;
 			box-shadow: var(--awesomebar-shadow);
@@ -87,26 +87,6 @@
 		input::placeholder {
 			color: var(--text-light);
 		}
-	}
-}
-
-.navbar-light {
-	border-bottom: 1px solid $border-color;
-}
-
-.navbar-brand {
-	margin: 0px;
-	img {
-		display: inline-block;
-		height: 32px;
-		max-width: 150px;
-		max-height: 32px;
-	}
-}
-
-.navbar-cta {
-	@include media-breakpoint-up(lg) {
-		margin-left: 1rem;
 	}
 }
 
@@ -130,30 +110,4 @@
 		padding: 0rem 1rem;
 		@extend .my-auto;
 	}
-
-	.dropdown-item {
-		color: $light;
-
-		&:hover {
-			background-color: $dark;
-			color: $primary;
-		}
-	}
-}
-
-.navbar-light .navbar-nav .nav-link {
-	color: $gray-700;
-	font-size: $font-size-sm;
-	font-weight: 500;
-
-	&:hover,
-	&:focus,
-	&.active {
-		color: $primary;
-	}
-}
-
-.nav-link.nav-avatar {
-	padding-top: 0px;
-	padding-bottom: 0px;
 }

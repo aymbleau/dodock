@@ -30,7 +30,6 @@ frappe.ui.form.Form = class FrappeForm {
 
 		this.hidden = false;
 		this.refresh_if_stale_for = 120;
-
 		this.opendocs = {};
 		this.custom_buttons = {};
 		this.sections = [];
@@ -39,7 +38,7 @@ frappe.ui.form.Form = class FrappeForm {
 		this.events = {};
 		this.fetch_dict = {};
 		this.parent = parent;
-		this.doctype_layout = frappe.get_doc("DocType Layout", doctype_layout_name);
+		this.doctype_layout = frappe.get_meta(doctype_layout_name);
 		this.undo_manager = new UndoManager({ frm: this });
 		this.setup_meta(doctype);
 		this.debounced_reload_doc = frappe.utils.debounce(this.reload_doc.bind(this), 1000);
@@ -53,7 +52,7 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	setup_meta() {
-		this.meta = frappe.get_doc("DocType", this.doctype);
+		this.meta = frappe.get_meta(this.doctype);
 
 		if (this.meta.istable) {
 			this.meta.in_dialog = 1;
@@ -85,6 +84,7 @@ frappe.ui.form.Form = class FrappeForm {
 		frappe.ui.make_app_page({
 			parent: this.wrapper,
 			single_column: is_single_column,
+			sidebar_position: "Right", // @dokos
 		});
 		this.page = this.wrapper.page;
 		this.layout_main = this.page.main.get(0);
@@ -237,6 +237,7 @@ frappe.ui.form.Form = class FrappeForm {
 			with_dashboard: true,
 			card_layout: true,
 		});
+
 		this.layout.make();
 
 		this.fields_dict = this.layout.fields_dict;
@@ -260,6 +261,7 @@ frappe.ui.form.Form = class FrappeForm {
 		} else {
 			this.layout.wrapper.find(".form-page").prepend(dashboard_parent);
 		}
+
 		this.dashboard = new frappe.ui.form.Dashboard(dashboard_parent, this);
 
 		this.tour = new frappe.ui.form.FormTour({
@@ -353,6 +355,7 @@ frappe.ui.form.Form = class FrappeForm {
 			e.preventDefault();
 
 			if (e.target.closest(".file-uploader")) {
+				// @dokos
 				// Check if the drop is done inside a FileUploader.
 				// This avoid errors when a file-uploader is inlined in a HTML field.
 				return;
@@ -360,7 +363,7 @@ frappe.ui.form.Form = class FrappeForm {
 
 			if (me.doc.__islocal) {
 				frappe.msgprint(__("Please save before attaching."));
-				throw new Error("Please save before attaching.");
+				throw new Error("Please save before attaching."); // @dokos
 			}
 
 			new frappe.ui.FileUploader({
@@ -368,7 +371,7 @@ frappe.ui.form.Form = class FrappeForm {
 				docname: me.docname,
 				frm: me,
 				files: dataTransfer.files,
-				folder: frappe.boot.attachments_folder,
+				folder: frappe.boot.attachments_folder, // @dokos
 				on_success(file_doc) {
 					me.attachments.attachment_uploaded(file_doc);
 				},
@@ -448,6 +451,7 @@ frappe.ui.form.Form = class FrappeForm {
 			if (!this.setup_done) {
 				this.setup();
 			}
+
 			// load the record for the first time, if not loaded (call 'onload')
 			this.trigger_onload(switched);
 
@@ -519,6 +523,7 @@ frappe.ui.form.Form = class FrappeForm {
 		if (action.action_type === "Server Action") {
 			return frappe.xcall(action.action, { doc: this.doc }).then((doc) => {
 				if (doc && doc.doctype) {
+					// @dokos
 					// document is returned by the method,
 					// apply the changes locally and refresh
 					frappe.model.sync(doc);
@@ -537,6 +542,7 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	switch_doc(docname) {
+		// reset visible columns, since column headings can change in different docs
 		this.grids.forEach((grid_obj) => {
 			grid_obj.grid.visible_columns = null;
 			// reset page number to 1
@@ -616,6 +622,7 @@ frappe.ui.form.Form = class FrappeForm {
 
 			// clear layout message
 			this.layout.show_message();
+
 			frappe.run_serially([
 				// header must be refreshed before client methods
 				// because add_custom_button
@@ -768,7 +775,6 @@ frappe.ui.form.Form = class FrappeForm {
 		let me = this;
 		return new Promise((resolve, reject) => {
 			btn && $(btn).prop("disabled", true);
-
 			frappe.ui.form.close_grid_form();
 			me.validate_and_save(save_action, callback, btn, on_error, resolve, reject);
 		})
@@ -889,7 +895,6 @@ frappe.ui.form.Form = class FrappeForm {
 												let route_callback =
 													frappe.route_hooks.after_submit;
 												delete frappe.route_hooks.after_submit;
-
 												route_callback(me);
 											}
 										});
@@ -908,7 +913,6 @@ frappe.ui.form.Form = class FrappeForm {
 
 	savecancel(btn, callback, on_error) {
 		const me = this;
-
 		this.validate_form_action("Cancel");
 		me.ignore_doctypes_on_cancel_all = me.ignore_doctypes_on_cancel_all || [];
 		frappe
@@ -1014,9 +1018,9 @@ frappe.ui.form.Form = class FrappeForm {
 		const me = this;
 		const cancel_doc = () => {
 			frappe.validated = true;
-			this.script_manager.trigger("before_cancel").then(() => {
+			me.script_manager.trigger("before_cancel").then(() => {
 				if (!frappe.validated) {
-					return this.handle_save_fail(btn, on_error);
+					return me.handle_save_fail(btn, on_error);
 				}
 
 				var after_cancel = function (r) {
@@ -1029,7 +1033,7 @@ frappe.ui.form.Form = class FrappeForm {
 						me.script_manager.trigger("after_cancel");
 					}
 				};
-				frappe.ui.form.save(this, "cancel", after_cancel, btn);
+				frappe.ui.form.save(me, "cancel", after_cancel, btn);
 			});
 		};
 
@@ -1037,6 +1041,7 @@ frappe.ui.form.Form = class FrappeForm {
 			cancel_doc();
 		} else {
 			frappe.confirm_danger(
+				// @dokos
 				__("Permanently Cancel {0}?", [this.docname]),
 				cancel_doc,
 				me.handle_save_fail(btn, on_error)
@@ -1244,8 +1249,8 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	add_web_link(path, label) {
-		if (!this.sidebar) return;
-		label = label || __("See on Website");
+		if (!this.sidebar) return; // @dokos
+		label = label || __("See on Website"); // @dokos
 		this.web_link = this.sidebar
 			.add_user_action(__(label), function () {})
 			.attr("href", path || this.doc.route)
@@ -1312,6 +1317,7 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.router.slug(this.doctype)
 		)}/${encodeURIComponent(name)}`;
 		if (!frappe._from_link) {
+			// @dokos
 			frappe.route_flags.replace_route = true;
 			frappe.set_route("Form", this.doctype, name);
 		}
@@ -1489,14 +1495,13 @@ frappe.ui.form.Form = class FrappeForm {
 				group.indexOf("fas fa-") !== -1 ||
 				group.indexOf("uil uil-") !== -1)
 		)
-			group = null;
+			group = null; // @dokos
 
 		let btn = this.page.add_inner_button(label, fn, group);
 
 		if (btn) {
 			this.custom_buttons[label] = btn;
 		}
-
 		return btn;
 	}
 
@@ -1575,7 +1580,6 @@ frappe.ui.form.Form = class FrappeForm {
 	set_currency_labels(fields_list, currency, parentfield) {
 		// To set the currency in the label
 		// For example Total Cost(INR), Total Cost(USD)
-
 		if (!currency) return;
 		var me = this;
 		var doctype = parentfield ? this.fields_dict[parentfield].grid.doctype : this.doc.doctype;
@@ -1637,9 +1641,6 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 	}
 
-	/**
-	 * @note Do not use `set_df_property` for table fields, instead consider using `frm.fields_dict[fieldname].grid.update_docfield_property`
-	 */
 	set_df_property(fieldname, property, value, docname, table_field, table_row_name = null) {
 		let df;
 
@@ -1674,11 +1675,8 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 	}
 
-	/**
-	 * @param {string} fieldname
-	 * @param {Record<string, any>} properties
-	 */
 	set_df_properties(fieldname, properties) {
+		console.warn("`set_df_properties` is deprecated and will be removed in a future release");
 		const df = this.get_docfield(fieldname);
 		if (df) {
 			for (const property in properties) {

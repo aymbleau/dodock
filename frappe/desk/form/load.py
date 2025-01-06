@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
 import json
@@ -12,7 +12,7 @@ import frappe.utils
 from frappe import _dict
 from frappe.desk.form.document_follow import is_document_followed
 from frappe.model.utils.user_settings import get_user_settings
-from frappe.permissions import get_doc_permissions
+from frappe.permissions import get_doc_permissions, has_permission
 from frappe.utils.data import cstr
 from frappe.utils.html_utils import clean_email_html
 
@@ -27,6 +27,7 @@ def getdoc(doctype, name):
 	Requries "doctype", "name" as form variables.
 	Will also call the "onload" method on the document.
 	"""
+
 	if not (doctype and name):
 		raise Exception("doctype and name required!")
 
@@ -128,6 +129,8 @@ def get_docinfo(doc=None, doctype=None, name=None):
 			"is_document_followed": is_document_followed(doc.doctype, doc.name, frappe.session.user),
 			"tags": get_tags(doc.doctype, doc.name),
 			"document_email": get_document_email(doc.doctype, doc.name),
+			"error_log_exists": get_error_log_exists(doc),
+			"webhook_request_log_log_exists": get_webhook_request_log_exists(doc),
 		}
 	)
 
@@ -182,7 +185,7 @@ def get_milestones(doctype, name):
 
 
 def get_attachments(dt, dn):
-	return frappe.get_list(
+	return frappe.get_all(
 		"File",
 		fields=["name", "file_name", "file_url", "is_private"],
 		filters={"attached_to_name": dn, "attached_to_doctype": dt},
@@ -199,6 +202,20 @@ def get_versions(doc: "Document") -> list[dict]:
 		limit=10,
 		order_by="creation desc",
 	)
+
+
+def get_error_log_exists(doc: "Document") -> bool:
+	if has_permission("Error Log", print_logs=False):
+		return frappe.db.exists("Error Log", {"reference_doctype": doc.doctype, "reference_name": doc.name})
+	return False
+
+
+def get_webhook_request_log_exists(doc: "Document") -> bool:
+	if has_permission("Webhook Request Log", print_logs=False):
+		return frappe.db.exists(
+			"Webhook Request Log", {"reference_doctype": doc.doctype, "reference_document": doc.name}
+		)
+	return False
 
 
 @frappe.whitelist()
@@ -248,24 +265,13 @@ def get_comments(doctype: str, name: str, comment_type: str | list[str] = "Comme
 def get_point_logs(doctype, docname):
 	return frappe.get_all(
 		"Energy Point Log",
-		filters={
-			"reference_doctype": doctype,
-			"reference_name": docname,
-			"type": ["!=", "Review"],
-		},
+		filters={"reference_doctype": doctype, "reference_name": docname, "type": ["!=", "Review"]},
 		fields=["*"],
 	)
 
 
-def _get_communications(doctype, name, start=0, limit=100):
-	from frappe.core.doctype.comment.comment import get_comments_from_parent
-
+def _get_communications(doctype, name, start=0, limit=100):  # @dokos
 	communications = get_communication_data(doctype, name, start, limit)
-	parent_comments = {
-		c.get("name"): c.get("seen")
-		for c in get_comments_from_parent(frappe._dict(reference_doctype=doctype, reference_name=name))
-	}
-
 	for c in communications:
 		if c.communication_type in ("Communication", "Automated Message"):
 			clean_email_html(c.content)
@@ -277,8 +283,26 @@ def _get_communications(doctype, name, start=0, limit=100):
 				)
 			)
 
-		if not c.seen or (c.name in parent_comments and not parent_comments.get(c.name)):
-			comm = frappe.get_doc("Communication", c.name)
+	frappe.enqueue(
+		_mark_all_comms_as_seen,
+		doctype=doctype,
+		name=name,
+		communications=[(c.name, c.seen) for c in communications],
+		now=frappe.flags.in_test,
+	)  # @dokos
+	return communications
+
+
+def _mark_all_comms_as_seen(doctype: str, name: str, communications: list[tuple[str, bool]]):
+	"""@dokos: Mark all communications as seen"""
+	from frappe.core.doctype.comment.comment import get_comments_from_parent
+
+	parent_comments = get_comments_from_parent(frappe._dict(reference_doctype=doctype, reference_name=name))
+	unseen_parent_comments = {c.get("name") for c in parent_comments if not c.get("seen")}
+
+	for name, seen in communications:
+		if not seen or name in unseen_parent_comments:
+			comm = frappe.get_doc("Communication", name)
 			comm.seen = True
 			comm.flags.document_load = True
 			comm.flags.ignore_permissions = True
@@ -287,8 +311,6 @@ def _get_communications(doctype, name, start=0, limit=100):
 				frappe.db.commit()
 			except Exception:
 				frappe.clear_messages()
-
-	return communications
 
 
 def get_communication_data(
@@ -317,13 +339,15 @@ def get_communication_data(
 			AND NOT (C.reference_doctype='User' AND C.communication_type='Communication')
 		"""
 
+	fields += ", C.seen\n"  # @dokos
+	conditions += "\nAND not_added_to_reference_timeline = 0\n"  # @dokos
+
 	# communications linked to reference_doctype
 	part1 = f"""
 		SELECT {fields}
 		FROM `tabCommunication` as C
 		WHERE C.communication_type IN ('Communication', 'Automated Message')
 		AND (C.reference_doctype = %(doctype)s AND C.reference_name = %(name)s)
-		AND not_added_to_reference_timeline = 0
 		{conditions}
 	"""
 
@@ -512,7 +536,7 @@ def get_user_info_for_viewers(users):
 
 @frappe.whitelist()
 def get_doctype_icons(last_updated=None) -> dict[str, str]:
-	"""Returns a dict of all icons in the system"""
+	"""Returns a dict of all icons in the system. @dokos"""
 	filters = {"icon": ["!=", ""]}
 	if last_updated:
 		filters["modified"] = [">", last_updated]

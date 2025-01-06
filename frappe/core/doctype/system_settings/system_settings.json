@@ -155,6 +155,14 @@
    "reqd": 1
   },
   {
+   "default": "HH:mm:ss",
+   "fieldname": "time_format",
+   "fieldtype": "Select",
+   "label": "Time Format",
+   "options": "HH:mm:ss\nHH:mm",
+   "reqd": 1
+  },
+  {
    "fieldname": "column_break_7",
    "fieldtype": "Column Break"
   },
@@ -397,14 +405,6 @@
    "fieldname": "dormant_days",
    "fieldtype": "Int",
    "label": "Run Jobs only Daily if Inactive For (Days)"
-  },
-  {
-   "default": "HH:mm:ss",
-   "fieldname": "time_format",
-   "fieldtype": "Select",
-   "label": "Time Format",
-   "options": "HH:mm:ss\nHH:mm",
-   "reqd": 1
   },
   {
    "default": "3",
@@ -696,7 +696,7 @@
    "label": "Hide Empty Read-Only Fields"
   }
  ],
- "icon": "fa fa-cog",
+ "icon": "uil uil-setting",
  "issingle": 1,
  "links": [],
  "modified": "2024-12-03 16:23:09.410614",

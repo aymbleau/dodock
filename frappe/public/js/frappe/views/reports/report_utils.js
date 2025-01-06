@@ -169,7 +169,7 @@ frappe.report_utils = {
 	get_export_dialog(report_name, extra_fields, callback) {
 		const fields = [
 			{
-				label: "File Format",
+				label: __("Select File Type"), // @dokos
 				fieldname: "file_format",
 				fieldtype: "Select",
 				options: ["Excel", "CSV"],
@@ -179,13 +179,13 @@ frappe.report_utils = {
 			{
 				fieldtype: "Section Break",
 				fieldname: "csv_settings",
-				label: "Settings",
+				label: __("Settings"), // @dokos
 				collapsible: 1,
 				depends_on: "eval:doc.file_format=='CSV'",
 			},
 			{
 				fieldtype: "Data",
-				label: "CSV Delimiter",
+				label: __("CSV Delimiter"), // @dokos
 				fieldname: "csv_delimiter",
 				default: ",",
 				length: 1,
@@ -193,7 +193,7 @@ frappe.report_utils = {
 			},
 			{
 				fieldtype: "Select",
-				label: "CSV Quoting",
+				label: __("CSV Quoting"), // @dokos
 				fieldname: "csv_quoting",
 				options: [
 					{ value: 0, label: "Minimal" },
@@ -206,7 +206,7 @@ frappe.report_utils = {
 			},
 			{
 				fieldtype: "Data",
-				label: "CSV Decimal Separator",
+				label: __("CSV Decimal Separator"), // @dokos
 				fieldname: "csv_decimal_sep",
 				default: ".",
 				length: 1,
@@ -214,7 +214,7 @@ frappe.report_utils = {
 			},
 			{
 				fieldtype: "Small Text",
-				label: "CSV Preview",
+				label: __("CSV Preview"), // @dokos
 				fieldname: "csv_preview",
 				read_only: 1,
 				depends_on: "eval:doc.file_format=='CSV'",

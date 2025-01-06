@@ -46,13 +46,11 @@ frappe.ui.FieldSelect = class FieldSelect {
 		}
 		this.set_value(this.doctype, "name");
 	}
-
 	get_value() {
 		return this.selected_doctype
 			? this.selected_doctype + "." + this.selected_fieldname
 			: null;
 	}
-
 	val(value) {
 		if (value === undefined) {
 			return this.get_value();
@@ -96,13 +94,13 @@ frappe.ui.FieldSelect = class FieldSelect {
 		});
 
 		// add parenttype column
-		var doctype_obj = locals["DocType"][me.doctype];
+		var doctype_obj = frappe.get_meta(me.doctype);
 		if (doctype_obj && cint(doctype_obj.istable)) {
 			std_filters = std_filters.concat([
 				{
 					fieldname: "parent",
 					fieldtype: "Data",
-					label: __("Parent"),
+					label: __("Parent"), // @dokos
 					parent: me.doctype,
 				},
 			]);
@@ -126,6 +124,7 @@ frappe.ui.FieldSelect = class FieldSelect {
 
 			// show fields where user has read access and if report hide flag is not set
 			if (frappe.perm.has_perm(doctype, df.permlevel, "read")) {
+				// @dokos
 				if (df.fieldtype == "Select" && typeof df.options == "string") {
 					const options = df.options.split("\n").map((o) => {
 						return {

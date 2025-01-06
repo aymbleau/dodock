@@ -73,7 +73,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	get view_name() {
-		// __("List")
+		// @dokos: __("List")
 		return "List";
 	}
 
@@ -86,8 +86,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		this.view = "List";
 		// initialize with saved order by
-		this.sort_by = this.view_user_settings?.sort_by || this.sort_by || "creation";
-		this.sort_order = this.view_user_settings?.sort_order || this.sort_order || "desc";
+		this.sort_by = this.view_user_settings?.sort_by || this.sort_by || "creation"; // @dokos
+		this.sort_order = this.view_user_settings?.sort_order || this.sort_order || "desc"; // @dokos
 
 		// build menu items
 		this.menu_items = this.menu_items.concat(this.get_menu_items());
@@ -106,8 +106,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				return f;
 			});
 		}
-
-		if (this.view_name == "List") this.toggle_paging = true;
 
 		this.patch_refresh_and_load_lib();
 		return this.get_list_view_settings();
@@ -260,19 +258,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	set_primary_action() {
 		if (this.can_create && !frappe.boot.read_only) {
-			const templates = [];
-			frappe.provide("frappe.slide_viewer_templates");
-			for (const template_id in frappe.slide_viewer_templates) {
-				const template = frappe.slide_viewer_templates[template_id];
-				if (template.slideView && template.slideView.reference_doctype === this.doctype) {
-					templates.push({
-						label: __(template_id),
-						value: template_id,
-						type: "slide-viewer",
-					});
-				}
-			}
-
 			const doctype_name = __(frappe.router.doctype_layout) || __(this.doctype);
 			this.page.set_primary_action(
 				__("Add {0}", [doctype_name], "Primary action in list view"),
@@ -285,21 +270,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				},
 				"es-line-add"
 			);
-
-			if (templates.length > 0) {
-				this.add_template_dropdown(templates, {
-					add_make_new_doc_btn: false,
-					allow_single_btn: false,
-					primary: false,
-					label: __("Templates"),
-					callback: (template, event, type) => {
-						if (type === "slide-viewer") {
-							frappe.show_slide_viewer_template(template);
-						}
-					},
-				});
-				// this.clear_primary_action();
-			}
 		} else {
 			this.page.clear_primary_action();
 		}
@@ -357,6 +327,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	setup_selection_buttons() {
+		// @dokos: Add shortcuts for basic actions in list view header
 		const actions = [];
 
 		const selection_actions = ["Delete", "Duplicate"];
@@ -540,21 +511,19 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					"Create a new document from list view"
 			  );
 
-		let empty_state_image =
-			this.settings.empty_state_image ||
-			"/assets/frappe/images/ui-states/list-empty-state.svg";
-
 		const new_button = this.can_create
 			? `<p><button class="btn btn-primary btn-sm btn-new-doc hidden-xs">
 				${new_button_label}
-				</button> <button class="btn btn-primary btn-new-doc visible-xs">
+			</button> <button class="btn btn-primary btn-new-doc visible-xs">
 				${__("Create New", null, "Create a new document from list view")}
 			</button></p>`
 			: "";
 
 		return `<div class="msg-box no-border">
-			<div>
-				<img src="${empty_state_image}" alt="Generic Empty State" class="null-state">
+			<div class="mb-4">
+			  	<svg class="icon icon-xl" style="stroke: var(--text-light);">
+					<use href="#icon-small-file"></use>
+				</svg>
 			</div>
 			<p>${no_result_message}</p>
 			${new_button}
@@ -630,6 +599,11 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		if (this.$result.find(".list-row-head").length === 0) {
 			// append header once
 			this.$result.prepend(this.get_header_html());
+
+			if (this.filter_area.filter_list.get_filter_value("_liked_by")) {
+				// if there is a liked fitler, then add liked
+				this.$result.find(".list-liked-by-me").addClass("liked");
+			}
 		}
 	}
 
@@ -648,28 +622,23 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			sort_by: this.sort_selector && this.sort_selector.sort_by,
 			sort_order: this.sort_selector && this.sort_selector.sort_order,
 		});
-		this.toggle_paging && this.$paging_area.toggle(false);
 	}
 
 	after_render() {
-		this.$no_result.html(`
-			<div class="no-result text-muted flex justify-center align-center">
-				${this.get_no_result_message()}
-			</div>
-		`);
+		this.$no_result.html(this.get_no_result_message());
 		this.setup_new_doc_event();
-		this.toggle_paging && this.$paging_area.toggle(true);
 	}
 
 	render() {
 		this.render_list();
 		this.set_rows_as_checked();
-		this.highlight_locals();
+		this.highlight_locals(); // @dokos
 	}
 
 	render_list() {
 		// clear rows
 		this.$result.find(".list-row-container").remove();
+		this.render_header();
 
 		if (this.data.length > 0) {
 			// append rows
@@ -708,6 +677,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	highlight_locals() {
+		// @dokos
 		const do_later = window.requestIdleCallback || window.setTimeout;
 		do_later(() => {
 			this.$result.find(".list-row-container").each((i, row) => {
@@ -779,6 +749,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	get_header_html_skeleton(left = "", right = "") {
 		// @dokos: Don't use .list-row-container as it is used in highlight_locals, and adds a border-bottom.
 		return `
+		<div class="">
 			<header class="level list-row-head text-muted">
 				<div class="level-left list-header-subject">
 					${left}
@@ -796,6 +767,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					${right}
 				</div>
 			</header>
+		</div>
 		`;
 	}
 
@@ -926,7 +898,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</a>`;
 			}
 
-			const title = __("{0}: {1}", [__(frappe.utils.escape_html(label)), _value]);
+			const title = __("{0}: {1}", [__(frappe.utils.escape_html(label)), _value]); // @dokos
 			return `<span class="ellipsis" title="${title}" aria-label="${title}">
 				${html}
 			</span>`;
@@ -939,8 +911,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const css_class = [
 			"list-row-col ellipsis",
 			class_map[col.type],
-			df.fieldtype == "Date" ? "tabular-nums" : "",
-			frappe.model.is_numeric_field(df) ? "text-right tabular-nums" : "",
+			df.fieldtype == "Date" ? "tabular-nums" : "", // @dokos
+			frappe.model.is_numeric_field(df) ? "text-right tabular-nums" : "", // @dokos
 		].join(" ");
 
 		let column_html;
@@ -979,7 +951,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		};
 		return user_tags
 			.split(",")
-			.slice(0, limit + 1)
+			.slice(0, limit + 1) // @dokos
 			.map(get_tag_html)
 			.join("");
 	}
@@ -1147,7 +1119,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		return frappe.utils.get_form_link(
 			frappe.router.doctype_layout || this.doctype,
-			cstr(doc.name)
+			cstr(doc.name) // @dokos
 		);
 	}
 
@@ -1222,10 +1194,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		];
 		const title = docstatus_description[doc.docstatus || 0];
 		if (indicator) {
-			return `<span
-				class="indicator-pill ${indicator[1]} filterable no-indicator-dot ellipsis"
-				data-filter='${indicator[2] || ""}' title='${title}'
-			>
+			return `<span class="indicator-pill ${
+				indicator[1]
+			} filterable no-indicator-dot ellipsis"
+				data-filter='${indicator[2] || ""}' title='${title}'>
 				<span class="ellipsis"> ${__(indicator[0])}</span>
 			</span>`;
 		}
@@ -1449,7 +1421,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		/*
 			Click on the check box in the list view and
 			drag through the rows to select.
+
 			Do it again to unselect.
+
 			If the first click is on checked checkbox, then it will unselect rows on drag,
 			else if it is unchecked checkbox, it will select rows on drag.
 		*/
@@ -1523,6 +1497,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		});
 
 		this.$result.on("click", ".list-row-checkbox", (e) => {
+			// @dokos(function)
 			const $target = $(e.currentTarget);
 
 			// shift select checkboxes
@@ -1579,9 +1554,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		this.$result.on("click", ".list-liked-by-me", (e) => {
 			const $this = $(e.currentTarget);
-			$this.toggleClass("active");
+			$this.toggleClass("liked");
 
-			if ($this.hasClass("active")) {
+			if ($this.hasClass("liked")) {
 				this.filter_area.add(
 					this.doctype,
 					"_liked_by",
@@ -1729,8 +1704,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		if (this.filter_area?.is_being_edited()) {
 			return true;
 		}
-		// this flag is left for backward compatibility, there's no need to prevent realtime
-		// refresh. They are by default debounced now and there's no way to bypass that.
+		// this is set when a bulk operation is called from a list view which might update the list view
+		// this is to avoid the list view from refreshing a lot of times
+		// the list view is updated once after the bulk operation is complete
 		if (this.disable_list_update) {
 			return true;
 		}
@@ -1746,7 +1722,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			let docname = $(el).attr("data-name");
 			this.$result
 				.find(`.list-row-checkbox[data-name="${docname.replace('"', '\\"')}"]`)
-				.prop("checked", true);
+				.prop("checked", true); // @dokos
 		});
 		this.on_row_checked();
 	}
@@ -1770,7 +1746,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				.html(__("{0} items selected", [this.$checks.length]));
 			this.$checkbox_actions.show();
 			this.$list_head_subject.hide();
-			this.setup_selection_buttons();
+			this.setup_selection_buttons(); // @dokos
 		}
 		this.update_checkbox();
 		this.toggle_actions_menu_button(this.$checks.length > 0);
@@ -1814,7 +1790,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	get_url_with_filters() {
 		let search_params = this.get_search_params();
 
-		// note: Use URL object instead of string manipulation
+		// @dokos: Use URL object instead of string manipulation
 		let full_url = new URL(window.location.href);
 		full_url.search = search_params;
 		return full_url.href;
@@ -1849,6 +1825,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 
 		if (frappe.model.can_set_user_permissions(doctype)) {
+			// @dokos
 			items.push({
 				label: __("User Permissions", null, "Button in list view menu"),
 				action: () =>
@@ -1938,6 +1915,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	get_workflow_action_menu_items() {
 		const workflow_actions = [];
+		const me = this;
 
 		if (frappe.model.has_workflow(this.doctype)) {
 			const actions = frappe.workflow.get_all_transition_actions(this.doctype);
@@ -1946,11 +1924,16 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					label: __(action),
 					name: action,
 					action: () => {
-						frappe.xcall("frappe.model.workflow.bulk_workflow_approval", {
-							docnames: this.get_checked_items(true),
-							doctype: this.doctype,
-							action: action,
-						});
+						me.disable_list_update = true;
+						frappe
+							.xcall("frappe.model.workflow.bulk_workflow_approval", {
+								docnames: this.get_checked_items(true),
+								doctype: this.doctype,
+								action: action,
+							})
+							.finally(() => {
+								me.disable_list_update = false;
+							});
 					},
 					is_workflow_action: true,
 				});
@@ -2019,7 +2002,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			return {
 				label: __("Assign To", null, "Button in list view actions menu"),
 				action: () => {
+					this.disable_list_update = true;
 					bulk_operations.assign(this.get_checked_items(true), () => {
+						this.disable_list_update = false;
 						this.clear_checked_items();
 						this.refresh();
 					});
@@ -2033,7 +2018,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				label: __("Clear Assignment", null, "Button in list view actions menu"),
 				action: () => {
 					frappe.confirm(
-						__("Are you sure you want to clear the assignments ?"),
+						__("Are you sure you want to clear the assignments?"),
 						() => {
 							this.disable_list_update = true;
 							bulk_operations.clear_assignment(this.get_checked_items(true), () => {
@@ -2056,7 +2041,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			return {
 				label: __("Apply Assignment Rule", null, "Button in list view actions menu"),
 				action: () => {
+					this.disable_list_update = true;
 					bulk_operations.apply_assignment_rule(this.get_checked_items(true), () => {
+						this.disable_list_update = false;
 						this.clear_checked_items();
 						this.refresh();
 					});
@@ -2067,9 +2054,11 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		const bulk_add_tags = () => {
 			return {
-				label: __("Add Tags"),
+				label: __("Add Tags", null, "Button in list view actions menu"), // @dokos
 				action: () => {
+					this.disable_list_update = true;
 					bulk_operations.add_tags(this.get_checked_items(true), () => {
+						this.disable_list_update = false;
 						this.clear_checked_items();
 						this.refresh();
 					});
@@ -2106,7 +2095,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 						);
 					}
 					frappe.confirm(message, () => {
+						this.disable_list_update = true;
 						bulk_operations.delete(docnames, () => {
+							this.disable_list_update = false;
 							this.clear_checked_items();
 							this.refresh();
 						});
@@ -2129,7 +2120,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 								"Title of confirmation dialog"
 							),
 							() => {
+								this.disable_list_update = true;
 								bulk_operations.submit_or_cancel(docnames, "cancel", () => {
+									this.disable_list_update = false;
 									this.clear_checked_items();
 									this.refresh();
 								});
@@ -2154,7 +2147,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 								"Title of confirmation dialog"
 							),
 							() => {
+								this.disable_list_update = true;
 								bulk_operations.submit_or_cancel(docnames, "submit", () => {
+									this.disable_list_update = false;
 									this.clear_checked_items();
 									this.refresh();
 								});
@@ -2178,7 +2173,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 						}
 					});
 
+					this.disable_list_update = true;
 					bulk_operations.edit(this.get_checked_items(true), field_mappings, () => {
+						this.disable_list_update = false;
 						this.refresh();
 					});
 				},
@@ -2296,113 +2293,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		return filters;
 	}
-
-	/**
-	 * @template T
-	 * @param {Array<{ label: string, value: T, type?: string }>} templates
-	 * @param {{
-	 * callback?: (value: T, event: MouseEvent, type?: string) => void,
-	 * insert?: (btn: JQuery) => void,
-	 * add_make_new_doc_btn?: boolean,
-	 * allow_single_btn?: boolean,
-	 * primary?: boolean,
-	 * label?: string,
-	 * }} opts
-	 */
-	add_template_dropdown(templates, opts = {}) {
-		if (this.template_btn) {
-			this.template_btn.remove();
-			this.template_btn = null;
-		}
-
-		if (!opts.callback) {
-			opts.callback = frappe.show_slide_viewer_template;
-		}
-
-		if (typeof opts.callback !== "function") {
-			console.error("list_view.add_template_dropdown: invalid `callback` option");
-			opts.callback = () => {};
-		}
-
-		if (typeof opts.insert !== "function") {
-			opts.insert = (btn) => btn.insertBefore(this.page.btn_primary);
-		}
-
-		if (opts.add_make_new_doc_btn === undefined) {
-			opts.add_make_new_doc_btn = false;
-		}
-
-		if (opts.allow_single_btn === undefined) {
-			opts.allow_single_btn = false;
-		}
-
-		if (opts.primary === undefined) {
-			opts.primary = false;
-		}
-
-		if (templates.length === 1 && !opts.add_make_new_doc_btn && opts.allow_single_btn) {
-			const t = templates[0];
-			const label = `${__("Add")} ${__(t.label)}`;
-			const button = $(`<button class="btn ${
-				opts.primary ? "btn-primary" : "btn-default"
-			} btn-sm ellipsis">
-				${frappe.utils.icon("add")}
-				${label}
-			</button>`).on("click", (e) => opts.callback(t.value, e, t.type));
-			opts.insert(button);
-			this.template_btn = button;
-		} else {
-			const primary_action_label = `${__("Add")} ${
-				frappe.router.doctype_layout || __(this.doctype)
-			}`;
-			const label = opts.label || primary_action_label;
-			const $template_dropdown = this.page.add_custom_button_group(label, "add");
-			const $template_dropdown_btn_group = $template_dropdown.parent(".custom-btn-group");
-
-			opts.primary &&
-				$template_dropdown_btn_group
-					.find("button")
-					.removeClass("btn-default")
-					.addClass("btn-primary");
-
-			opts.insert($template_dropdown_btn_group);
-			this.template_btn = $template_dropdown_btn_group;
-
-			if (opts.add_make_new_doc_btn) {
-				this.page.add_dropdown_item({
-					label: primary_action_label,
-					click: () => this.make_new_doc(),
-					standard: true,
-					parent: $template_dropdown,
-				});
-				$template_dropdown.append(
-					`<li class="dropdown-divider" style="margin: 6px 0;"></li>`
-				);
-				$template_dropdown
-					.append(
-						`
-					<li>
-						<div style="padding: 6px 9px;">
-							<b>${__("Templates")}</b>
-						</div>
-					</li>
-				`
-					)
-					.on("click", (e) => e.stopPropagation());
-			}
-
-			for (const t of templates) {
-				this.page.add_dropdown_item({
-					label: __(t.label),
-					click: (e) => opts.callback(t.value, e, t.type),
-					standard: true,
-					parent: $template_dropdown,
-					// shortcut: "",
-					// icon: "add",
-				});
-			}
-		}
-	}
 };
 
 frappe.get_list_view = (doctype) => {
@@ -2448,7 +2338,7 @@ class ElementFactory {
 	create_like_element(doctype) {
 		const like = document.createElement("span");
 		like.classList.add("like-action");
-		like.innerHTML = frappe.utils.icon("es-solid-heart", "sm", "like-icon");
+		like.innerHTML = frappe.utils.icon("es-solid-heart", "sm", "like-icon"); // @dokos
 		like.dataset.doctype = doctype;
 
 		return like;

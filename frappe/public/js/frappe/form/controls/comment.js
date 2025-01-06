@@ -9,7 +9,17 @@ frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.Cont
 			? $(`
 			<div class="comment-input-wrapper">
 				<div class="comment-input-header">
-				<span>${__("Comments")}</span>
+					<div>
+						<span class="comment-title">${__("Comments")}</span>
+						<span class="comment-count"></span>
+					</div>
+
+					<div class="form-stats-likes">
+						<span class="liked-by like-action d-flex align-items-center">
+							${frappe.utils.icon("es-solid-heart", "sm", "like-icon") /* @dokos */}
+							<span class="like-count ml-2"></span>
+						</span>
+					</div>
 				</div>
 				<div class="comment-input-container">
 				${frappe.avatar(frappe.session.user, "avatar-medium")}
@@ -17,7 +27,7 @@ frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.Cont
 				</div>
 				<div class="flex align-center" style="margin-top: var(--margin-md); margin-left: 48px;">
 					<button class="btn disabled btn-comment btn-xs">
-						${__("Save Comment")}
+						${__("Save Comment") /* @dokos */}
 					</button>
 					<span class="text-muted small ml-4">${__("Ctrl+Enter to add comment")}</span>
 				</div>
@@ -67,9 +77,9 @@ frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.Cont
 	update_state() {
 		const value = this.get_value();
 		if (strip_html(value).trim() != "" || value.includes("img")) {
-			this.button.removeClass("disabled").addClass("btn-primary");
+			this.button.removeClass("disabled").addClass("btn-primary"); // @dokos
 		} else {
-			this.button.addClass("disabled").removeClass("btn-primary");
+			this.button.addClass("disabled").removeClass("btn-primary"); // @dokos
 		}
 	}
 
@@ -88,7 +98,7 @@ frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.Cont
 			["blockquote", "code-block"],
 			[{ direction: "rtl" }],
 			["link", "image"],
-			[{ list: "ordered" }, { list: "bullet" }, { list: "check" }],
+			[{ list: "ordered" }, { list: "bullet" }, { list: "check" }], // @dokos
 			[{ align: [] }],
 			["clean"],
 		];

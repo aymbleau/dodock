@@ -116,7 +116,7 @@ $.extend(frappe.model, {
 		"HTML Editor",
 		"Markdown Editor",
 		"Code",
-		"Block Editor",
+		"Block Editor", // @dokos
 	],
 
 	std_fields: [
@@ -180,8 +180,7 @@ $.extend(frappe.model, {
 			}
 		});
 
-		// Refresh doctype icons once
-		this.get_doctype_icons();
+		this.get_doctype_icons(); // @dokos: Refresh doctype icons once
 	},
 
 	is_value_type: function (fieldtype) {
@@ -247,15 +246,14 @@ $.extend(frappe.model, {
 			return Promise.resolve();
 		} else {
 			let cached_timestamp = null;
-			let cached_doc = null;
+			let meta = null;
 
 			let cached_docs = frappe.model.get_from_localstorage(doctype);
 
 			if (cached_docs) {
-				let cached_docs = JSON.parse(localStorage["_doctype:" + doctype]);
-				cached_doc = cached_docs.filter((doc) => doc.name === doctype)[0];
-				if (cached_doc) {
-					cached_timestamp = cached_doc.modified;
+				meta = cached_docs.filter((doc) => doc.name === doctype)[0];
+				if (meta) {
+					cached_timestamp = meta.modified;
 				}
 			}
 
@@ -274,11 +272,12 @@ $.extend(frappe.model, {
 						throw "No doctype";
 					}
 					if (r.message == "use_cache") {
-						frappe.model.sync(cached_doc);
+						frappe.model.sync(meta);
 					} else {
 						frappe.model.set_in_localstorage(doctype, r.docs);
+						meta = r.docs[0];
 					}
-					frappe.model.init_doctype(doctype);
+					frappe.model.init_doctype(meta);
 
 					if (r.user_settings) {
 						// remember filters and other settings from last view
@@ -291,15 +290,19 @@ $.extend(frappe.model, {
 		}
 	},
 
-	init_doctype: function (doctype) {
-		var meta = locals.DocType[doctype];
+	init_doctype: function (meta) {
+		if (meta.name === "DocType") {
+			// store doctype "meta" separate as it will be overridden by doctype "doc"
+			// meta has sugar, like __js and other properties that doc won't have
+			frappe.meta.__doctype_meta = JSON.parse(JSON.stringify(meta));
+		}
 		for (const asset_key of [
 			"__list_js",
 			"__custom_list_js",
 			"__calendar_js",
 			"__map_js",
 			"__tree_js",
-			"__tour_js",
+			"__tour_js", // @dokos
 		]) {
 			if (meta[asset_key]) {
 				new Function(meta[asset_key])();
@@ -479,6 +482,7 @@ $.extend(frappe.model, {
 	},
 
 	can_set_user_permissions: function (doctype, frm) {
+		// @dokos: Deprecate this?
 		// system manager can always set user permissions
 		if (frappe.user_roles.includes("System Manager")) return true;
 
@@ -706,7 +710,7 @@ $.extend(frappe.model, {
 	get_no_copy_list: function (doctype) {
 		var no_copy_list = ["name", "amended_from", "amendment_date", "cancel_reason"];
 
-		var docfields = frappe.get_doc("DocType", doctype).fields || [];
+		var docfields = frappe.get_meta(doctype).fields || [];
 		for (var i = 0, j = docfields.length; i < j; i++) {
 			var df = docfields[i];
 			if (cint(df.no_copy)) no_copy_list.push(df.fieldname);
@@ -725,6 +729,7 @@ $.extend(frappe.model, {
 			}
 		}
 		frappe.confirm_danger(__("Permanently delete {0}?", [title.bold()]), function () {
+			// @dokos
 			return frappe.call({
 				method: "frappe.client.delete",
 				args: {
@@ -745,9 +750,9 @@ $.extend(frappe.model, {
 	},
 
 	rename_doc: function (doctype, docname, callback) {
-		const message = __("Merge with existing");
-		const warning = __("This cannot be undone");
-		const merge_label = message + " <b>(" + warning + ")</b>";
+		let message = __("Merge with existing");
+		let warning = __("This cannot be undone");
+		let merge_label = message + " <b>(" + warning + ")</b>";
 
 		var d = new frappe.ui.Dialog({
 			title: __("Rename {0}", [__(docname)]),
@@ -770,7 +775,7 @@ $.extend(frappe.model, {
 			return frappe.call({
 				method: "frappe.rename_doc",
 				freeze: true,
-				freeze_message: __("Updating related fields..."),
+				freeze_message: __("Updating related fields..."), // @dokos
 				args: {
 					doctype: doctype,
 					old: docname,
@@ -787,7 +792,6 @@ $.extend(frappe.model, {
 						]);
 						if (locals[doctype] && locals[doctype][docname])
 							delete locals[doctype][docname];
-
 						d.hide();
 						if (callback) callback(r.message);
 					}
@@ -823,6 +827,7 @@ $.extend(frappe.model, {
 	},
 
 	get_all_docs: function (doc) {
+		// @dokos
 		const all = [doc];
 		for (const fieldname in doc) {
 			const children = doc[fieldname];
@@ -854,6 +859,7 @@ $.extend(frappe.model, {
 	},
 
 	async get_views_of_doctype(doctype) {
+		// @dokos
 		await frappe.model.with_doctype(doctype);
 		const meta = frappe.get_meta(doctype);
 
@@ -900,6 +906,7 @@ $.extend(frappe.model, {
 	 * but the server is still queried to update the icons in the background (once).
 	 */
 	async get_doctype_icons() {
+		// @dokos
 		if (frappe.session.user == "Guest") return {};
 		const KEY = "frappe.model.get_doctype_icons";
 		if (!frappe.model.doctype_icons) {

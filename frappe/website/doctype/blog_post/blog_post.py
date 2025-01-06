@@ -279,12 +279,15 @@ def get_list_context(context=None):
 		frappe.local.form_dict.blog_category or frappe.local.form_dict.category
 	)
 	if category_name:
-		category = frappe.get_doc("Blog Category", category_name)
-		list_context.blog_introduction = category.description or _("Posts filed under {0}").format(
-			category.title
-		)
-		list_context.blog_title = category.title
-		list_context.preview_image = category.preview_image
+		try:  # @dokos
+			category = frappe.get_doc("Blog Category", category_name)
+			list_context.blog_introduction = category.description or _("Posts filed under {0}").format(
+				category.title
+			)
+			list_context.blog_title = category.title
+			list_context.preview_image = category.preview_image
+		except frappe.DoesNotExistError:
+			category_name = None
 
 	elif frappe.local.form_dict.blogger:
 		blogger = frappe.db.get_value("Blogger", {"name": frappe.local.form_dict.blogger}, "full_name")

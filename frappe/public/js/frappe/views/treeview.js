@@ -17,7 +17,7 @@ frappe.views.TreeFactory = class TreeFactory extends frappe.views.Factory {
 				!frappe.treeview_settings[route[1]] &&
 				!frappe.meta.get_docfield(route[1], "is_group")
 			) {
-				frappe.msgprint(__("Tree view is not available for {0}", [__(route[1])]));
+				frappe.msgprint(__("Tree view is not available for {0}", [__(route[1])])); // @dokos
 				return false;
 			}
 			$.extend(options, frappe.treeview_settings[route[1]] || {});
@@ -74,7 +74,6 @@ frappe.views.TreeView = class TreeView {
 
 		this.set_primary_action();
 	}
-
 	get_permissions() {
 		this.can_read = frappe.model.can_read(this.doctype);
 		this.can_create =
@@ -83,11 +82,11 @@ frappe.views.TreeView = class TreeView {
 		this.can_write = frappe.model.can_write(this.doctype);
 		this.can_delete = frappe.model.can_delete(this.doctype);
 	}
-
 	make_page() {
 		var me = this;
 		if (!this.opts || !this.opts.do_not_make_page) {
 			this.parent = frappe.container.add_page(this.page_name);
+			$(this.parent).addClass("treeview");
 			frappe.ui.make_app_page({ parent: this.parent, single_column: true });
 			this.page = this.parent.page;
 			frappe.container.change_to(this.page_name);
@@ -137,17 +136,14 @@ frappe.views.TreeView = class TreeView {
 			this.body = this.page.main;
 		}
 	}
-
 	set_title() {
-		// __("Tree")
+		// @dokos: __("Tree")
 		this.page.set_title(this.opts.title || __("{0} Tree", [__(this.doctype)]));
 	}
-
 	onload() {
 		var me = this;
 		this.opts.onload && this.opts.onload(me);
 	}
-
 	make_filters() {
 		var me = this;
 		frappe.treeview_settings.filters = [];
@@ -178,7 +174,6 @@ frappe.views.TreeView = class TreeView {
 			}
 		});
 	}
-
 	get_root() {
 		var me = this;
 
@@ -187,6 +182,7 @@ frappe.views.TreeView = class TreeView {
 			args: me.args,
 			callback: function (r) {
 				if (r.message) {
+					// @dokos
 					if (r.message.length > 1) {
 						me.root_label = me.doctype;
 						me.root_value = "";
@@ -199,10 +195,9 @@ frappe.views.TreeView = class TreeView {
 			},
 		});
 	}
-
 	make_tree() {
 		$(this.parent).find(".tree").remove();
-		this.before_render();
+		this.before_render(); // @dokos
 
 		var use_label = this.args[this.opts.root_label] || this.root_label || this.opts.root_label;
 		var use_value = this.root_value;
@@ -242,6 +237,7 @@ frappe.views.TreeView = class TreeView {
 	}
 
 	before_render() {
+		// @dokos
 		frappe.model.user_settings.save(this.doctype, "last_view", "Tree");
 	}
 
@@ -281,7 +277,6 @@ frappe.views.TreeView = class TreeView {
 			).appendTo(this.node_view);
 		}
 	}
-
 	get_toolbar() {
 		var me = this;
 
@@ -348,7 +343,6 @@ frappe.views.TreeView = class TreeView {
 			return toolbar;
 		}
 	}
-
 	new_node() {
 		var me = this;
 		var node = me.tree.get_selected_node();
@@ -362,7 +356,7 @@ frappe.views.TreeView = class TreeView {
 
 		// the dialog
 		var d = new frappe.ui.Dialog({
-			title: __("New {0}", [__(me.doctype)], me.doctype),
+			title: __("New {0}", [__(me.doctype)], me.doctype), // @dokos
 			fields: me.fields,
 		});
 
@@ -407,7 +401,6 @@ frappe.views.TreeView = class TreeView {
 		});
 		d.show();
 	}
-
 	prepare_fields() {
 		var me = this;
 
@@ -443,7 +436,6 @@ frappe.views.TreeView = class TreeView {
 			}
 		});
 	}
-
 	print_tree() {
 		if (!frappe.model.can_print(this.doctype)) {
 			frappe.msgprint(__("You are not allowed to print this report"));
@@ -465,7 +457,6 @@ frappe.views.TreeView = class TreeView {
 			});
 		});
 	}
-
 	set_primary_action() {
 		var me = this;
 		if (!this.opts.disable_add_node && this.can_create) {
@@ -478,7 +469,6 @@ frappe.views.TreeView = class TreeView {
 			);
 		}
 	}
-
 	set_menu_item() {
 		var me = this;
 

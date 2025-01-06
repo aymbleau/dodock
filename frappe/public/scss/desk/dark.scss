@@ -35,11 +35,11 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	// Layout Colors
 	--bg-color: var(--gray-900);
-	--fg-color: var(--gray-800);
-	--subtle-accent: var(--gray-700);
-	--subtle-fg: var(--gray-800);
-	--navbar-bg: var(--gray-900);
-	--fg-hover-color: var(--gray-700);
+	--fg-color: var(--gray-900); // @dokos
+	--subtle-accent: var(--gray-700); // @dokos
+	--subtle-fg: var(--gray-800); // @dokos
+	--navbar-bg: var(--gray-900); // @dokos
+	--fg-hover-color: var(--gray-700); // @dokos
 	--card-bg: var(--gray-900);
 	--disabled-text-color: var(--gray-400);
 	--disabled-control-bg: var(--gray-850, var(--gray-800));

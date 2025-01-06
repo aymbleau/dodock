@@ -42,6 +42,10 @@ body {
 			}
 		}
 
+		.page-card-actions {
+			margin-top: var(--margin-lg);
+		}
+
 		.page-card-body {
 			::placeholder, /* Chrome, Firefox, Opera, Safari 10.1+ */
 			::-ms-input-placeholder {
@@ -53,9 +57,9 @@ body {
 			input[type="text"],
 			input[type="email"],
 			input[type="password"] {
-				border-width: 1px;
-				border-color: var(--gray-400);
-				border-style: none none solid;
+				border-width: 1px; // @dokos
+				border-color: var(--gray-400); // @dokos
+				border-style: none none solid; // @dokos
 				color: var(--text-color);
 				@include get_textstyle("base", "regular");
 				background-color: var(--control-bg);
@@ -86,10 +90,11 @@ body {
 
 			.field-icon {
 				left: 9px;
-				top: 50%;
-				transform: translateY(-50%);
+				top: 50%; // @dokos
+				transform: translateY(-50%); // @dokos
 				position: absolute;
 				z-index: 2;
+				fill: var(--text-light);
 			}
 
 			.email-field,
@@ -102,8 +107,8 @@ body {
 
 				.toggle-password {
 					right: 9px;
-					top: 50%;
-					transform: translateY(-50%);
+					top: 50%; // @dokos
+					transform: translateY(-50%); // @dokos
 					position: absolute;
 					z-index: 2;
 					cursor: pointer;
@@ -113,7 +118,7 @@ body {
 
 			.btn-login-option {
 				@include get_textstyle("base", "medium");
-				--btn-shadow: none;
+				--btn-shadow: none; // @dokos
 				border: none;
 				display: flex;
 				place-content: center;
@@ -154,7 +159,7 @@ body {
 						}
 
 						img {
-							max-width: 20px;
+							max-width: 20px; // @dokos
 						}
 					}
 				}
@@ -203,7 +208,7 @@ body {
 }
 
 .page-card-head {
-	padding-bottom: 2.5rem;
+	padding-bottom: 2.5rem; // @dokos
 	margin: 0 auto;
 	text-align: center;
 	font-size: var(--text-xl);
@@ -220,4 +225,12 @@ body {
 		letter-spacing: 0.01em;
 		color: var(--text-color);
 	}
+}
+
+.page_content {
+	// @dokos
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 80vh;
 }

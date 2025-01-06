@@ -3,7 +3,7 @@ import Block from "./block.js";
 export default class Onboarding extends Block {
 	static get toolbox() {
 		return {
-			title: __("Onboarding"),
+			title: __("Onboarding"), // @dokos
 			icon: frappe.utils.icon("onboarding", "sm"),
 		};
 	}
@@ -121,7 +121,6 @@ export default class Onboarding extends Block {
 			this.add_settings_button();
 			this.add_new_block_button();
 		}
-		$(this.wrapper).css("padding-bottom", "20px");
 		return this.wrapper;
 	}
 

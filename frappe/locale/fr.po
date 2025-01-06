@@ -2600,7 +2600,7 @@ msgid "Archived Document"
 msgstr "Document archivé"
 
 #: public/js/frappe/list/list_view.js:2028
-msgid "Are you sure you want to clear the assignments ?"
+msgid "Are you sure you want to clear the assignments?"
 msgstr "Êtes-vous sûr de vouloir effacer les attributions ?"
 
 #: public/js/frappe/form/grid.js:271
@@ -4981,14 +4981,11 @@ msgstr "Type de document enfant"
 msgid "Child Table {0} for field {1} {2}"
 msgstr "Table enfant {0} pour le champ {1} {2}"
 
-#: core/doctype/doctype/doctype_list.js:52
-msgid "Child Tables are shown as a Grid in other DocTypes"
-msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents"
-
 #. Description of the 'Is Child Table' (Check) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
-msgid "Child Tables are shown as a Grid in other DocTypes."
-msgstr "Les tables enfants sont présentés dans une grille dans les autres type de documents."
+#: core/doctype/doctype/doctype_list.js:52
+msgid "Child Tables are shown as a Grid in other DocTypes"
+msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents."
 
 #: public/js/frappe/widgets/widget_dialog.js:677
 msgid "Choose Existing Card or create New Card"
@@ -19147,9 +19144,6 @@ msgstr "Onboarding terminé"
 
 #. Description of the 'Is Submittable' (Check) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
-msgid "Once submitted, submittable documents cannot be changed. They can only be Cancelled and Amended"
-msgstr "Une fois validé, les documents soumissibles ne peuvent être modifiés en l'état. Il peuvent seulement être annulés avant d'être modifiés."
-
 #: core/doctype/doctype/doctype_list.js:42
 msgid "Once submitted, submittable documents cannot be changed. They can only be Cancelled and Amended."
 msgstr "Une fois validés, les documents soumissibles ne peuvent pas être modifiés. Ils ne peuvent être qu'annulés ou modifiés."
@@ -30920,9 +30914,6 @@ msgstr "Voir un rapport"
 
 #. Label of the view_settings (Section Break) field in DocType 'DocType'
 #: core/doctype/doctype/doctype.json
-msgid "View Setting"
-msgstr "Paramètres des vues"
-
 #. Label of the view_settings_section (Section Break) field in DocType
 #. 'Customize Form'
 #: custom/doctype/customize_form/customize_form.json

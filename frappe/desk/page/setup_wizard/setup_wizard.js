@@ -15,7 +15,6 @@ frappe.setup = {
 		}
 		frappe.setup.events[event].push(fn);
 	},
-
 	add_slide: function (slide) {
 		frappe.setup.slides.push(slide);
 	},
@@ -425,7 +424,6 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
-			{ fieldtype: "Column Break" },
 			{
 				fieldname: "currency",
 				label: __("Currency"),

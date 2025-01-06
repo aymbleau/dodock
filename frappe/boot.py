@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 """
 bootstrap client session
@@ -63,7 +63,7 @@ def get_bootinfo():
 	]
 	add_home_page(bootinfo, doclist)
 	bootinfo.page_info = get_allowed_pages()
-	load_translations(bootinfo, only_hash=True)
+	load_translations(bootinfo, only_hash=True)  # @dokos
 	add_timezone_info(bootinfo)
 	load_conf_settings(bootinfo)
 	load_print(bootinfo, doclist)
@@ -118,10 +118,14 @@ def get_bootinfo():
 	bootinfo.changelog_feed = get_changelog_feed_items()
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"
-	) and frappe.db.get_single_value("Google Settings", "api_key")
+	) and frappe.db.get_single_value("Google Settings", "api_key")  # @dokos
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"
 	)
+
+	# @dokos
+	# if sentry_dsn := get_sentry_dsn():
+	# 	bootinfo.sentry_dsn = sentry_dsn
 
 	return bootinfo
 
@@ -143,7 +147,7 @@ def load_conf_settings(bootinfo):
 	from frappe.core.api.file import get_max_file_size
 
 	bootinfo.max_file_size = get_max_file_size()
-	for key in ("developer_mode", "socketio_port", "file_watcher_port"):
+	for key in ("developer_mode", "socketio_port", "file_watcher_port"):  # @dokos
 		if key in frappe.conf:
 			bootinfo[key] = frappe.conf.get(key)
 
@@ -151,9 +155,61 @@ def load_conf_settings(bootinfo):
 def load_desktop_data(bootinfo):
 	from frappe.desk.desktop import get_workspace_sidebar_items
 
-	bootinfo.allowed_workspaces = get_workspace_sidebar_items().get("pages")
+	bootinfo.sidebar_pages = get_workspace_sidebar_items()
+	allowed_pages = [d.name for d in bootinfo.sidebar_pages.get("pages")]
 	bootinfo.module_wise_workspaces = get_controller("Workspace").get_module_wise_workspaces()
 	bootinfo.dashboards = frappe.get_all("Dashboard")
+	bootinfo.app_data = []
+
+	Workspace = frappe.qb.DocType("Workspace")
+	Module = frappe.qb.DocType("Module Def")
+
+	for app_name in frappe.get_installed_apps():
+		# get app details from app_info (/apps)
+		apps = frappe.get_hooks("add_to_apps_screen", app_name=app_name)
+		app_info = {}
+		if apps:
+			app_info = apps[0]
+			has_permission = app_info.get("has_permission")
+			if has_permission and not frappe.get_attr(has_permission)():
+				continue
+
+		workspaces = [
+			r[0]
+			for r in (
+				frappe.qb.from_(Workspace)
+				.inner_join(Module)
+				.on(Workspace.module == Module.name)
+				.select(Workspace.name)
+				.where(Module.app_name == app_name)
+				.run()
+			)
+			if r[0] in allowed_pages
+		]
+
+		bootinfo.app_data.append(
+			dict(
+				app_name=app_info.get("name") or app_name,
+				app_title=app_info.get("title")
+				or (
+					frappe.get_hooks("app_title", app_name=app_name)
+					and frappe.get_hooks("app_title", app_name=app_name)[0]
+					or ""
+				)
+				or app_name,
+				app_route=(
+					frappe.get_hooks("app_home", app_name=app_name)
+					and frappe.get_hooks("app_home", app_name=app_name)[0]
+				)
+				or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
+				or "",
+				app_logo_url=app_info.get("logo")
+				or frappe.get_hooks("app_logo_url", app_name=app_name)
+				or frappe.get_hooks("app_logo_url", app_name="frappe"),
+				modules=[m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))],
+				workspaces=workspaces,
+			)
+		)
 
 
 def get_allowed_pages(cache=False):
@@ -280,6 +336,7 @@ def load_translations(bootinfo, only_hash=False):
 	bootinfo["lang"] = frappe.lang
 
 	if only_hash:
+		# @dokos
 		bootinfo["translations_hash"] = get_translations_hash(lang=frappe.local.lang)
 		return
 
@@ -492,3 +549,7 @@ def add_subscription_conf():
 		return frappe.conf.subscription
 	except Exception:
 		return ""
+
+
+def get_sentry_dsn():
+	return None  # @dokos

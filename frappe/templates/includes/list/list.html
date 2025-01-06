@@ -2,10 +2,11 @@
 <h4 class="text-muted">{{ sub_title }}</h4>
 {% endif %}
 {% if not result -%}
-	<div class="row align-items-center justify-content-center text-muted nothing-to-show" style="min-height: 300px;">
-		<div>
-			{{ no_result_message or _("Nothing to show") }}
-		</div>
+	<div class="empty-apps-state">
+		<svg class="icon icon-xl" style="stroke: var(--text-light);">
+			<use href="#icon-small-file"></use>
+		</svg>
+		<div class="mt-4">{{ no_result_message or _("Nothing to show") }}</div>
 	</div>
 {% else %}
 	<div class="website-list" data-doctype="{{ doctype }}"

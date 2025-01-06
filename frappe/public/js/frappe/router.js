@@ -46,13 +46,11 @@ $("body").on("click", "a", function (e) {
 		e.metaKey || // open in a new tab
 		href === "#" // hash is home
 	) {
-		// hash is home
 		return;
 	}
 
 	if (frappe.router.is_app_route(target_element.pathname)) {
 		// target has "/app, this is a v2 style route.
-
 		if (target_element.search) {
 			frappe.route_options = {};
 			let params = new URLSearchParams(target_element.search);
@@ -82,7 +80,7 @@ frappe.router = {
 		"image",
 		"inbox",
 		"map",
-		"planning",
+		"planning", // @dokos
 	],
 	list_views_route: {
 		list: "List",
@@ -96,7 +94,7 @@ frappe.router = {
 		inbox: "Inbox",
 		file: "Home",
 		map: "Map",
-		planning: "Planning",
+		planning: "Planning", // @dokos
 	},
 	layout_mapped: {},
 
@@ -144,6 +142,7 @@ frappe.router = {
 		this.current_sub_path = sub_path;
 		this.current_route = await this.parse();
 		this.set_history(sub_path);
+		this.set_active_sidebar_item();
 		this.render();
 		this.set_title(sub_path);
 		this.trigger("change");
@@ -166,11 +165,9 @@ frappe.router = {
 		// /app/user/user-001 = ["Form", "User", "user-001"]
 		// /app/user/user-001 = ["Form", "User", "user-001"]
 		// /app/event/view/calendar/default = ["List", "Event", "Calendar", "Default"]
-
 		if (frappe.workspaces[route[0]]) {
 			// public workspace
-			const workspace = frappe.workspaces[route[0]];
-			route = ["Workspaces", workspace.name || workspace.title]; // @dokos
+			route = ["Workspaces", frappe.workspaces[route[0]].name];
 		} else if (route[0] == "private") {
 			// private workspace
 			const workspace = frappe.workspaces[route[1]];
@@ -194,6 +191,7 @@ frappe.router = {
 
 	set_doctype_route(route) {
 		let doctype_route = this.routes[route[0]];
+
 		return frappe.model.with_doctype(doctype_route.doctype).then(() => {
 			// doctype route
 			let meta = frappe.get_meta(doctype_route.doctype);
@@ -282,6 +280,10 @@ frappe.router = {
 	set_history() {
 		frappe.route_history.push(this.current_route);
 		frappe.ui.hide_open_dialog();
+	},
+
+	async set_active_sidebar_item() {
+		frappe.app.sidebar.set_active_workspace_item();
 	},
 
 	render() {
@@ -448,7 +450,6 @@ frappe.router = {
 	},
 
 	make_url(params) {
-		// @dokos(function)
 		let path_string = $.map(params, function (a) {
 			if ($.isPlainObject(a)) {
 				frappe.route_options = a;

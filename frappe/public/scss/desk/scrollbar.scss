@@ -4,10 +4,11 @@
 	scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
 }
 
-html {
-	scrollbar-width: auto;
-	scrollbar-gutter: stable;
-}
+// @dokos
+// html {
+// 	scrollbar-width: auto;
+// 	scrollbar-gutter: stable;
+// }
 
 /* Works on Chrome, Edge, and Safari */
 *::-webkit-scrollbar-thumb {

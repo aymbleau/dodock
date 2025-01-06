@@ -30,7 +30,7 @@ $.extend(frappe.perm, {
 		"print",
 		"email",
 		"share",
-		"set_user_permissions",
+		"set_user_permissions", // @dokos: Deprecate this?
 	],
 
 	doctype_perm: {},
@@ -54,7 +54,7 @@ $.extend(frappe.perm, {
 	_get_perm: (doctype, doc) => {
 		let perm = [{ read: 0, permlevel: 0 }];
 
-		let meta = frappe.get_doc("DocType", doctype);
+		let meta = frappe.get_meta(doctype);
 		const user = frappe.session.user;
 
 		if (user === "Administrator" || frappe.user_roles.includes("Administrator")) {

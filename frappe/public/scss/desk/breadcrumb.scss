@@ -4,23 +4,26 @@
 	background-color: white;
 	@include get_textstyle("sm", "regular");
 }
-
 /*! This comment will be included even in compressed mode. */
 #navbar-breadcrumbs {
-	margin-left: var(--margin-md);
-	@include get_textstyle("base", "regular");
+	@include get_textstyle("sm", "regular");
 	a {
-		margin-right: 5px;
+		margin-right: 5px; // @dokos
 		&:before {
 			content: #{"/*!rtl:var(--left-arrow-svg);*/"}var(--right-arrow-svg);
 			display: inline-block;
-			margin-right: 5px;
+			margin-right: 5px; // @dokos
 		}
+	}
+
+	li:first-child a:before {
+		// no angle before first item
+		content: none;
 	}
 
 	li.disabled {
 		a {
-			color: var(--text-muted);
+			color: var(--text-muted); // @dokos
 			pointer-events: none;
 		}
 	}

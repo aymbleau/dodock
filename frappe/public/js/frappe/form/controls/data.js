@@ -4,6 +4,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 	static html_element = "input";
 	static input_type = "text";
 	static trigger_change_on_input_event = true;
+	static dont_fill_column = true; // @dokos
 	make_input() {
 		if (this.$input) return;
 
@@ -16,7 +17,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			.addClass("input-with-feedback form-control")
 			.prependTo(this.input_area);
 
-		this._setup_label_for_id();
+		this._setup_label_for_id(); // @dokos
 
 		this.$input.on("paste", (e) => {
 			let pasted_data = frappe.utils.get_clipboard_data(e);
@@ -69,7 +70,6 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 		this.bind_change_event();
 		this.setup_autoname_check();
 		this.setup_copy_button();
-
 		if (this.df.options == "URL") {
 			this.setup_url_field();
 		}
@@ -80,6 +80,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 	}
 
 	_setup_label_for_id() {
+		// @dokos
 		this.label_id = `aria:${this.df.fieldname}:${Math.random().toString(36).substring(2, 10)}`;
 		this.$input.attr("id", this.label_id);
 		this.$wrapper.find("label").attr("for", this.label_id);
@@ -109,6 +110,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 		});
 
 		this.$input.on("input", () => {
+			// @dokos
 			let inputValue = this.get_input_value();
 
 			if (inputValue && validate_url(inputValue)) {
@@ -184,7 +186,6 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			this.$input.on("input", frappe.utils.debounce(change_handler, 500));
 		}
 	}
-
 	setup_autoname_check() {
 		if (!this.df.parent) return;
 		this.meta = frappe.get_meta(this.df.parent);
@@ -209,7 +210,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 							this.$input.val(),
 							"name",
 							(val) => {
-								if (val?.name) {
+								if (val && val.name) {
 									this.set_description(
 										__("{0} already exists. Select another name", [val.name])
 									);
@@ -224,7 +225,6 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			});
 		}
 	}
-
 	set_input_attributes() {
 		if (
 			["Data", "Link", "Dynamic Link", "Password", "Select", "Read Only"].includes(
@@ -252,7 +252,6 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			this.$input.addClass(this.df.input_class);
 		}
 	}
-
 	set_input(value) {
 		this.last_value = this.value;
 		this.value = value;
@@ -260,19 +259,15 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 		this.set_disp_area(value);
 		this.set_mandatory && this.set_mandatory(value);
 	}
-
 	set_formatted_input(value) {
 		this.$input && this.$input.val(this.format_for_input(value));
 	}
-
 	get_input_value() {
 		return this.$input ? this.$input.val() : undefined;
 	}
-
 	format_for_input(val) {
 		return val == null ? "" : val;
 	}
-
 	validate(v) {
 		if (!v) {
 			return "";
@@ -307,12 +302,10 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			return v;
 		}
 	}
-
 	toggle_container_scroll(el_class, scroll_class, add = false) {
 		let el = this.$input.parents(el_class)[0];
 		if (el) $(el).toggleClass(scroll_class, add);
 	}
-
 	in_grid() {
 		return this.grid || (this.layout && this.layout.grid);
 	}

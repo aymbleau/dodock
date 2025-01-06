@@ -292,6 +292,9 @@ Object.assign(frappe.utils, {
 			);
 		return content.html();
 	},
+	scroll_page_to_top() {
+		$(".main-section").scrollTop(0);
+	},
 	scroll_to: function (
 		element,
 		animate = true,
@@ -928,7 +931,7 @@ Object.assign(frappe.utils, {
 		let route = route_str.split("/");
 
 		if (route[2] === "Report" || route[0] === "query-report") {
-			return __("{0} Report", [__(route[3]) || __(route[1])]);
+			return (__(route[3]) || __(route[1])).bold() + " " + __("Report");
 		}
 		if (route[0] === "List") {
 			switch (route[2]) {
@@ -951,14 +954,17 @@ Object.assign(frappe.utils, {
 			return __("{0} Tree", [__(route[1])]);
 		}
 		if (route[0] === "modules") {
-			return __("{0} Modules", [__(route[1])]);
+			return __(route[1]).bold() + " " + __("Module");
+		}
+		if (route[0] === "Workspaces") {
+			return __(route[1]).bold() + " " + __("Workspace");
 		}
 		if (route[0] === "Workspaces") {
 			const name = route[1] === "private" ? __(route[2]) : __(route[1]);
 			return __("{0} Workspace", [name]);
 		}
 		if (route[0] === "dashboard") {
-			return __("{0} Dashboard", [__(route[1])]);
+			return __(route[1]).bold() + " " + __("Dashboard");
 		}
 		return __(frappe.utils.to_title_case(__(route[0]), true));
 	},
@@ -1359,7 +1365,7 @@ Object.assign(frappe.utils, {
 					route =
 						frappe.router.slug(item.report_ref_doctype) + "/view/report/" + item.name;
 				} else {
-					route = "/report/" + item.name;
+					route = "report/" + item.name;
 				}
 			} else if (type === "page") {
 				route = item.name;
@@ -1443,7 +1449,6 @@ Object.assign(frappe.utils, {
 		}
 		let df = { fieldtype: summary.datatype };
 		let doc = null;
-
 		if (summary.datatype == "Currency") {
 			df.options = "currency";
 			doc = { currency: summary.currency };

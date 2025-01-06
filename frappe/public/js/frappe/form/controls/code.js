@@ -30,7 +30,7 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 			>
 				${frappe.utils.icon("es-line-copy")}
 			</button>`
-		);
+		); // @dokos
 		this.copy_button.on("click", () => {
 			frappe.utils.copy_to_clipboard(this.get_model_value() || this.get_value());
 		});
@@ -42,7 +42,7 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		this.ace_editor_target = $('<div class="ace-editor-target"></div>').appendTo(
 			this.input_area
 		);
-		this.$input = this.ace_editor_target;
+		this.$input = this.ace_editor_target; // @dokos
 
 		// styling
 		this.ace_editor_target.addClass("border rounded");
@@ -62,9 +62,10 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		} else {
 			this.expanded = false;
 			this.$expand_button = $(
-				`<button class="btn btn-xs btn-default">${this.get_button_label()}</button>`
+				`<button class="btn btn-xs btn-default mt-2">${this.get_button_label()}</button>`
 			)
 				.on("click", () => {
+					// @dokos
 					this.expanded = !this.expanded;
 					this.refresh_height();
 					this.toggle_label();
@@ -96,6 +97,7 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 
 		// setup autocompletion when it is set the first time
 		if (!("autocompletions" in this.df)) {
+			// @dokos
 			Object.defineProperty(this.df, "autocompletions", {
 				get() {
 					return this._autocompletions || [];
@@ -187,9 +189,9 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 			Javascript: "ace/mode/javascript",
 			JS: "ace/mode/javascript",
 			Python: "ace/mode/python",
-			PythonExpression: "ace/mode/python",
-			PythonBlock: "ace/mode/python",
 			Py: "ace/mode/python",
+			PythonExpression: "ace/mode/python",
+			PythonBlock: "ace/mode/python", // @dokos
 			HTML: "ace/mode/html",
 			CSS: "ace/mode/css",
 			Markdown: "ace/mode/markdown",
@@ -260,6 +262,7 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 	}
 
 	set_focus() {
+		// @dokos
 		this.editor && this.editor.focus();
 	}
 };

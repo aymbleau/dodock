@@ -9,7 +9,6 @@ frappe.ui.form.Attachments = class Attachments {
 
 		this.make();
 	}
-
 	make() {
 		var me = this;
 		this.parent.find(".add-attachment-btn").click(function () {
@@ -28,7 +27,6 @@ frappe.ui.form.Attachments = class Attachments {
 		this.add_attachment_wrapper = this.parent.find(".attachments-actions");
 		this.attachments_label = this.parent.find(".attachments-label");
 	}
-
 	max_reached(raise_exception = false) {
 		const attachment_count = Object.keys(this.get_attachments()).length;
 		const attachment_limit = this.frm.meta.max_attachments;
@@ -126,7 +124,7 @@ frappe.ui.form.Attachments = class Attachments {
 
 		let file_label = `
 			<a href="${file_url}" target="_blank" title="${frappe.utils.escape_html(file_name)}"
-				class="ellipsis" style="max-width: calc(100% - 43px);"
+				class="ellipsis attachment-file-label"
 			>
 				<span>${file_name}</span>
 			</a>`;
@@ -151,9 +149,9 @@ frappe.ui.form.Attachments = class Attachments {
 
 		const icon = `<a href="/app/file/${fileid}">
 			${frappe.utils.icon(attachment.is_private ? "lock" : "unlock", "sm mr-1")}
-		</a>`;
+		</a>`; // @dokos
 
-		$(`<li class="attachment-row">`)
+		$(`<div class="attachment-row"></div>`)
 			.append(frappe.get_data_pill(file_label, fileid, remove_action, icon))
 			.insertAfter(this.add_attachment_wrapper);
 	}
@@ -170,7 +168,6 @@ frappe.ui.form.Attachments = class Attachments {
 		// hash is not escaped, https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURI
 		return encodeURI(file_url).replace(/#/g, "%23");
 	}
-
 	get_file_id_from_file_url(file_url) {
 		var fid;
 		$.each(this.get_attachments(), function (i, attachment) {
@@ -181,11 +178,9 @@ frappe.ui.form.Attachments = class Attachments {
 		});
 		return fid;
 	}
-
 	remove_attachment_by_filename(filename, callback) {
 		this.remove_attachment(this.get_file_id_from_file_url(filename), callback);
 	}
-
 	remove_attachment(fileid, callback) {
 		if (!fileid) {
 			if (callback) callback();
@@ -212,7 +207,6 @@ frappe.ui.form.Attachments = class Attachments {
 			},
 		});
 	}
-
 	new_attachment(fieldname) {
 		if (this.dialog) {
 			// remove upload dialog
@@ -229,7 +223,7 @@ frappe.ui.form.Attachments = class Attachments {
 			doctype: this.frm.doctype,
 			docname: this.frm.docname,
 			frm: this.frm,
-			folder: frappe.boot.attachments_folder,
+			folder: frappe.boot.attachments_folder, // @dokos
 			on_success: (file_doc) => {
 				this.attachment_uploaded(file_doc);
 			},
@@ -237,7 +231,6 @@ frappe.ui.form.Attachments = class Attachments {
 			make_attachments_public: this.frm.meta.make_attachments_public,
 		});
 	}
-
 	get_args() {
 		return {
 			from_form: 1,
@@ -245,7 +238,6 @@ frappe.ui.form.Attachments = class Attachments {
 			docname: this.frm.docname,
 		};
 	}
-
 	attachment_uploaded(attachment) {
 		this.dialog && this.dialog.hide();
 		this.update_attachment(attachment);
@@ -255,14 +247,12 @@ frappe.ui.form.Attachments = class Attachments {
 			this.frm.set_value(this.fieldname, attachment.file_url);
 		}
 	}
-
 	update_attachment(attachment) {
 		if (attachment.name) {
 			this.add_to_attachments(attachment);
 			this.refresh();
 		}
 	}
-
 	add_to_attachments(attachment) {
 		var form_attachments = this.get_attachments();
 		for (var i in form_attachments) {
@@ -271,7 +261,6 @@ frappe.ui.form.Attachments = class Attachments {
 		}
 		form_attachments.push(attachment);
 	}
-
 	remove_fileid(fileid) {
 		var attachments = this.get_attachments();
 		var new_attachments = [];

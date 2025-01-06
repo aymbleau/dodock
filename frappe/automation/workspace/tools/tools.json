@@ -1,8 +1,9 @@
 {
+ "app": "frappe",
  "charts": [],
  "color": "#e9c46a",
- "content": "[{\"id\":\"FdkOmG1V7Y\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open ToDos\",\"col\":4}},{\"id\":\"FUc1qAR0ve\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"User Notes\",\"col\":4}},{\"id\":\"ZidMhGJpEZ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Public Files\",\"col\":4}},{\"id\":\"3rMHTSuiL9\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"JH7_qyvW5i\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Communication\",\"col\":3}},{\"id\":\"hOimooAl8S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"ToDo\",\"col\":3}},{\"id\":\"a4ZGKPuaAr\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Note\",\"col\":3}},{\"id\":\"TyIySFTOjN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"File\",\"col\":3}},{\"id\":\"-0NzGsKUkN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Assignment Rule\",\"col\":3}},{\"id\":\"iHkkwVsfA7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Auto Repeat\",\"col\":3}},{\"id\":\"rynFvSlU3k\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"po7A35xbQK\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udd27 <span class=\\\"h4\\\"><b>Your Tools</b></span>\",\"col\":12}},{\"id\":\"gcpsr1xgKG\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"x3osWbaGeX\",\"type\":\"card\",\"data\":{\"card_name\":\"Email\",\"col\":4}},{\"id\":\"upPk22MTw0\",\"type\":\"card\",\"data\":{\"card_name\":\"Automation\",\"col\":4}},{\"id\":\"sQTQ00b7z_\",\"type\":\"card\",\"data\":{\"card_name\":\"Energy Points\",\"col\":4}}]",
- "creation": "2020-03-02 14:53:24.980279",
+ "content": "[{\"id\":\"FdkOmG1V7Y\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open ToDos\",\"col\":4}},{\"id\":\"FUc1qAR0ve\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"User Notes\",\"col\":4}},{\"id\":\"ZidMhGJpEZ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Public Files\",\"col\":4}},{\"id\":\"3rMHTSuiL9\",\"type\":\"header\",\"data\":{\"text\":\"🏃 <span class=\\\"h4\\\"><b>Vos raccourcis</b></span>\",\"col\":12}},{\"id\":\"JH7_qyvW5i\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Communication\",\"col\":3}},{\"id\":\"hOimooAl8S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"ToDo\",\"col\":3}},{\"id\":\"a4ZGKPuaAr\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Note\",\"col\":3}},{\"id\":\"TyIySFTOjN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"File\",\"col\":3}},{\"id\":\"-0NzGsKUkN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Assignment Rule\",\"col\":3}},{\"id\":\"iHkkwVsfA7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Auto Repeat\",\"col\":3}},{\"id\":\"rynFvSlU3k\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"po7A35xbQK\",\"type\":\"header\",\"data\":{\"text\":\"🔧 <span class=\\\"h4\\\"><b>Your Tools</b></span>\",\"col\":12}},{\"id\":\"gcpsr1xgKG\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"x3osWbaGeX\",\"type\":\"card\",\"data\":{\"card_name\":\"Email\",\"col\":4}},{\"id\":\"upPk22MTw0\",\"type\":\"card\",\"data\":{\"card_name\":\"Automatisation\",\"col\":4}},{\"id\":\"sQTQ00b7z_\",\"type\":\"card\",\"data\":{\"card_name\":\"Energy Points\",\"col\":4}}]",
+ "creation": "2024-08-16 10:52:54.119618",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -75,95 +76,6 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Email",
-   "link_count": 0,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Newsletter",
-   "link_count": 0,
-   "link_to": "Newsletter",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Email Group",
-   "link_count": 0,
-   "link_to": "Email Group",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Automation",
-   "link_count": 0,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Assignment Rule",
-   "link_count": 0,
-   "link_to": "Assignment Rule",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Milestone Tracker",
-   "link_count": 0,
-   "link_to": "Milestone Tracker",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Milestone",
-   "link_count": 0,
-   "link_to": "Milestone",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Auto Repeat",
-   "link_count": 0,
-   "link_to": "Auto Repeat",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Energy Points",
    "link_count": 2,
    "onboard": 0,
@@ -190,9 +102,88 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Newsletter",
+   "link_count": 0,
+   "link_to": "Newsletter",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Group",
+   "link_count": 0,
+   "link_to": "Email Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Automatisation",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Assignment Rule",
+   "link_count": 0,
+   "link_to": "Assignment Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Milestone Tracker",
+   "link_count": 0,
+   "link_to": "Milestone Tracker",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Auto Repeat",
+   "link_count": 0,
+   "link_to": "Auto Repeat",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2023-09-20 09:13:15.948311",
+ "modified": "2024-11-21 19:31:42.648519",
  "modified_by": "Administrator",
  "module": "Automation",
  "name": "Tools",
@@ -216,7 +207,7 @@
  "quick_lists": [],
  "restrict_to_domain": "",
  "roles": [],
- "sequence_id": 32.0,
+ "sequence_id": 41.0,
  "shortcuts": [
   {
    "color": "Orange",
@@ -270,5 +261,6 @@
    "type": "DocType"
   }
  ],
- "title": "Tools"
+ "title": "Tools",
+ "type": "Workspace"
 }

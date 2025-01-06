@@ -1,6 +1,5 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-
 
 import frappe
 import frappe.utils
@@ -19,7 +18,7 @@ def update_follow(doctype: str, doc_name: str, following: bool):
 
 
 @frappe.whitelist()
-def follow_document(doctype, doc_name, user, throw=False):
+def follow_document(doctype, doc_name, user, throw=False):  # @dokos
 	"""
 	param:
 	Doctype name
@@ -44,16 +43,26 @@ def follow_document(doctype, doc_name, user, throw=False):
 		or doctype in log_types
 	):
 		if throw:
-			return frappe.msgprint(_("This document type cannot be followed"))
-		return
+			# @dokos
+			frappe.toast(_("This document type cannot be followed"))
+		return False
 
-	if (not frappe.get_meta(doctype).track_changes) or user == "Administrator":
+	if not frappe.get_meta(doctype).track_changes:
 		if throw:
-			return frappe.msgprint(_("This document type cannot be followed"))
-		return
+			# @dokos
+			frappe.toast(_("This document type cannot be followed"))
+		return False
+
+	if user == "Administrator":
+		if throw:
+			# @dokos
+			frappe.toast(_("This document type cannot be followed"))
+		return False
 
 	if not frappe.db.get_value("User", user, "document_follow_notify", ignore=True, cache=True):
-		frappe.toast(_("Document follow is not enabled for this user."))
+		if throw:
+			# @dokos
+			frappe.toast(_("Please enable notifications for followed documents in your user settings"))
 		return False
 
 	if not is_document_followed(doctype, doc_name, user):
@@ -61,7 +70,10 @@ def follow_document(doctype, doc_name, user, throw=False):
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
 		doc.flags.ignore_permissions = True  # @dokos
 		doc.save()
+		frappe.toast(_("Following document {0}").format(doc_name))
 		return doc
+
+	return False
 
 
 @frappe.whitelist()
@@ -74,8 +86,9 @@ def unfollow_document(doctype, doc_name, user):
 	)
 	if doc:
 		frappe.delete_doc("Document Follow", doc[0].name)
-		return 1
-	return 0
+		frappe.toast(_("Un-following document {0}").format(doc_name))
+		return False
+	return False
 
 
 def get_message(doc_name, doctype, frequency, user):
@@ -239,9 +252,7 @@ def is_document_followed(doctype, doc_name, user):
 @frappe.whitelist()
 def get_follow_users(doctype, doc_name):
 	return frappe.get_all(
-		"Document Follow",
-		filters={"ref_doctype": doctype, "ref_docname": doc_name},
-		fields=["user"],
+		"Document Follow", filters={"ref_doctype": doctype, "ref_docname": doc_name}, fields=["user"]
 	)
 
 
@@ -335,11 +346,13 @@ def _get_filters(frequency, user):
 			["modified", ">", frappe.utils.add_days(frappe.utils.nowdate(), -7)],
 			["modified", "<", frappe.utils.nowdate()],
 		]
+
 	elif frequency == "Daily":
 		filters += [
 			["modified", ">", frappe.utils.add_days(frappe.utils.nowdate(), -1)],
 			["modified", "<", frappe.utils.nowdate()],
 		]
+
 	elif frequency == "Hourly":
 		filters += [
 			["modified", ">", frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=-1)],

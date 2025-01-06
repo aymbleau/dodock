@@ -124,6 +124,33 @@ class WidgetDialog {
 	}
 }
 
+class ChartDialog extends WidgetDialog {
+	constructor(opts) {
+		super(opts);
+	}
+
+	get_fields() {
+		return [
+			{
+				fieldtype: "Link",
+				fieldname: "chart_name",
+				label: __("Chart Name"),
+				options: "Dashboard Chart",
+				reqd: 1,
+			},
+			{
+				fieldtype: "Data",
+				fieldname: "label",
+				label: __("Label"), // @dokos
+			},
+		];
+	}
+
+	process_data(data) {
+		data.label = data.label ? data.label : data.chart_name;
+		return data;
+	}
+}
 class QuickListDialog extends WidgetDialog {
 	constructor(opts) {
 		super(opts);
@@ -149,10 +176,6 @@ class QuickListDialog extends WidgetDialog {
 						},
 					};
 				},
-			},
-			{
-				fieldtype: "Column Break",
-				fieldname: "column_break_4",
 			},
 			{
 				fieldtype: "Data",
@@ -192,34 +215,6 @@ class QuickListDialog extends WidgetDialog {
 		}
 
 		data.label = data.label ? data.label : data.document_type;
-		return data;
-	}
-}
-
-class ChartDialog extends WidgetDialog {
-	constructor(opts) {
-		super(opts);
-	}
-
-	get_fields() {
-		return [
-			{
-				fieldtype: "Link",
-				fieldname: "chart_name",
-				label: __("Chart Name"),
-				options: "Dashboard Chart",
-				reqd: 1,
-			},
-			{
-				fieldtype: "Data",
-				fieldname: "label",
-				label: __("Label"),
-			},
-		];
-	}
-
-	process_data(data) {
-		data.label = data.label ? data.label : data.chart_name;
 		return data;
 	}
 }
@@ -275,12 +270,12 @@ class CardDialog extends WidgetDialog {
 						fieldname: "label",
 						fieldtype: "Data",
 						in_list_view: 1,
-						label: "Label",
+						label: __("Label"), // @dokos
 					},
 					{
 						fieldname: "icon",
 						fieldtype: "Icon",
-						label: "Icon",
+						label: __("Icon"), // @dokos
 					},
 					{
 						fieldname: "link_type",
@@ -318,11 +313,7 @@ class CardDialog extends WidgetDialog {
 					{
 						fieldname: "icon",
 						fieldtype: "Icon",
-						label: __("Icon"),
-					},
-					{
-						fieldname: "column_break_7",
-						fieldtype: "Column Break",
+						label: __("Icon"), // @dokos
 					},
 					{
 						fieldname: "dependencies",
@@ -388,18 +379,6 @@ class CardDialog extends WidgetDialog {
 	}
 }
 
-const indicator_colors = [
-	{ label: __("Gray"), value: "Gray" },
-	{ label: __("Green"), value: "Green" },
-	{ label: __("Red"), value: "Red" },
-	{ label: __("Orange"), value: "Orange" },
-	{ label: __("Pink"), value: "Pink" },
-	{ label: __("Yellow"), value: "Yellow" },
-	{ label: __("Blue"), value: "Blue" },
-	{ label: __("Cyan"), value: "Cyan" },
-	{ label: __("Teal"), value: "Teal" },
-];
-
 class ShortcutDialog extends WidgetDialog {
 	constructor(opts) {
 		super(opts);
@@ -423,6 +402,7 @@ class ShortcutDialog extends WidgetDialog {
 				label: __("Type"),
 				reqd: 1,
 				options: "DocType\nReport\nPage\nDashboard\nURL",
+				initial_value: "DocType",
 				onchange: () => {
 					if (this.dialog.get_value("type") == "DocType") {
 						this.dialog.fields_dict.link_to.get_query = () => {
@@ -438,15 +418,6 @@ class ShortcutDialog extends WidgetDialog {
 						this.dialog.fields_dict.link_to.get_query = null;
 					}
 				},
-			},
-			{
-				fieldtype: "Data",
-				fieldname: "label",
-				label: __("Label"),
-			},
-			{
-				fieldtype: "Column Break",
-				fieldname: "column_break_4",
 			},
 			{
 				fieldtype: "Dynamic Link",
@@ -489,6 +460,11 @@ class ShortcutDialog extends WidgetDialog {
 			},
 			{
 				fieldtype: "Data",
+				fieldname: "label",
+				label: __("Label"),
+			},
+			{
+				fieldtype: "Data",
 				fieldname: "url",
 				label: __("URL"),
 				default: "",
@@ -499,7 +475,8 @@ class ShortcutDialog extends WidgetDialog {
 				fieldtype: "Select",
 				fieldname: "doc_view",
 				label: __("DocType View"),
-				options: "List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
+				options:
+					"List\nReport Builder\nDashboard\nTree\nNew\nCalendar\nMap\nKanban\nImage",
 				description: __(
 					"Which view of the associated DocType should this shortcut take you to?"
 				),
@@ -566,8 +543,8 @@ class ShortcutDialog extends WidgetDialog {
 				fieldtype: "Select",
 				fieldname: "color",
 				label: __("Color"),
-				options: indicator_colors,
-				default: "Gray",
+				options: ["Grey", "Green", "Red", "Orange", "Pink", "Yellow", "Blue", "Cyan"],
+				default: "Grey",
 				input_class: "color-select",
 				onchange: () => {
 					let color = this.dialog.fields_dict.color.value.toLowerCase();
@@ -580,10 +557,6 @@ class ShortcutDialog extends WidgetDialog {
 						.find(".color-box")
 						.get(0).style.backgroundColor = `var(--text-on-${color})`;
 				},
-			},
-			{
-				fieldtype: "Column Break",
-				fieldname: "column_break_3",
 			},
 			{
 				fieldtype: "Data",
@@ -722,10 +695,6 @@ class NumberCardDialog extends WidgetDialog {
 				fieldtype: "Color",
 			},
 			{
-				fieldtype: "Column Break",
-				fieldname: "cb_1",
-			},
-			{
 				label: __("Function"),
 				fieldname: "function",
 				fieldtype: "Select",
@@ -786,7 +755,7 @@ class NumberCardDialog extends WidgetDialog {
 							return;
 						}
 					}
-					aggregate_function_fields.push({ label: __(df.label), value: df.fieldname });
+					aggregate_function_fields.push({ label: __(df.label), value: df.fieldname }); // @dokos
 				}
 			});
 		}

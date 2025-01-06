@@ -1,6 +1,7 @@
 frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 	frappe.ui.form.ControlLink
 ) {
+	static horizontal = false;
 	make_input() {
 		super.make_input();
 		this.$input_area.addClass("form-control table-multiselect");
@@ -68,11 +69,9 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 			}
 		});
 	}
-
 	setup_buttons() {
 		this.$input_area.find(".link-btn").remove();
 	}
-
 	parse(value, label) {
 		if (typeof value == "object" || !this.rows) {
 			return value;
@@ -105,12 +104,10 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 		this._rows_list = this.rows.map((row) => row[link_field.fieldname]);
 		return this.rows;
 	}
-
 	get_model_value() {
 		let value = super.get_model_value();
 		return value ? value.filter((d) => !d.__islocal) : value;
 	}
-
 	validate(value) {
 		const rows = (value || []).slice();
 
@@ -149,21 +146,18 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 			}
 		});
 	}
-
 	set_formatted_input(value) {
 		this.rows = value || [];
 		const link_field = this.get_link_field();
 		const values = this.rows.map((row) => row[link_field.fieldname]);
 		this.set_pill_html(values);
 	}
-
 	set_pill_html(values) {
 		const html = values.map((value) => this.get_pill_html(value)).join("");
 
 		this.$input_area.find(".tb-selected-value").remove();
 		this.$input_area.prepend(html);
 	}
-
 	get_pill_html(value) {
 		const link_field = this.get_link_field();
 		const encoded_value = encodeURIComponent(value);
@@ -175,11 +169,9 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 			</button>
 		`;
 	}
-
 	get_options() {
 		return (this.get_link_field() || {}).options;
 	}
-
 	get_link_field() {
 		if (!this._link_field) {
 			const meta = frappe.get_meta(this.df.options);
@@ -190,7 +182,6 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 		}
 		return this._link_field;
 	}
-
 	custom_awesomplete_filter(awesomplete) {
 		let me = this;
 
@@ -202,7 +193,6 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 			return true;
 		};
 	}
-
 	get_input_value() {
 		return this.$input ? this.$input.val() : undefined;
 	}

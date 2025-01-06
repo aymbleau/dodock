@@ -3,6 +3,8 @@ import KanbanSettings from "./kanban_settings";
 frappe.provide("frappe.views");
 
 frappe.views.KanbanView = class KanbanView extends frappe.views.ListView {
+	static full_page = true;
+
 	static load_last_view() {
 		const route = frappe.get_route();
 		if (route.length === 3) {
@@ -20,7 +22,7 @@ frappe.views.KanbanView = class KanbanView extends frappe.views.ListView {
 	}
 
 	get view_name() {
-		// __("Kanban")
+		// @dokos: __("Kanban")
 		return "Kanban";
 	}
 
@@ -140,11 +142,6 @@ frappe.views.KanbanView = class KanbanView extends frappe.views.ListView {
 
 		this.page.disable_sidebar_toggle = true;
 		this.page.setup_sidebar_toggle();
-	}
-
-	setup_side_bar() {
-		super.setup_side_bar();
-		this.toggle_side_bar();
 	}
 
 	setup_view() {
@@ -340,6 +337,7 @@ frappe.views.KanbanView.show_kanban_dialog = function (doctype) {
 	function new_kanban_dialog() {
 		/* Kanban dialog can show either "Save" or "Customize Form" option depending if any Select fields exist in the DocType for Kanban creation
 		 */
+
 		const select_fields = frappe.get_meta(doctype).fields.filter((df) => {
 			return df.fieldtype === "Select" && df.fieldname !== "kanban_column";
 		});

@@ -1,6 +1,6 @@
 import Widget from "./base_widget.js";
 
-frappe.provide("frappe.utils");
+frappe.provide("frappe.utils"); // @dokos
 frappe.provide("frappe.dashboards");
 frappe.provide("frappe.dashboards.chart_sources");
 
@@ -47,16 +47,16 @@ export default class ChartWidget extends Widget {
 		}
 
 		this.loading = $(
-			`<div class="chart-loading-state text-muted" style="height: ${this.height}px;">${__(
-				"Loading..."
-			)}</div>`
+			`<div class="chart-loading-state text-extra-muted" style="height: ${
+				this.height
+			}px;">${__("Loading...")}</div>`
 		);
 		this.loading.appendTo(this.body);
 
 		this.empty = $(
-			`<div class="chart-loading-state text-muted" style="height: ${this.height}px;">${__(
-				"No Data"
-			)}</div>`
+			`<div class="chart-loading-state text-extra-muted" style="height: ${
+				this.height
+			}px;">${__("No Data")}</div>`
 		);
 		this.empty.hide().appendTo(this.body);
 
@@ -64,7 +64,6 @@ export default class ChartWidget extends Widget {
 		this.chart_wrapper.appendTo(this.body);
 
 		this.$heatmap_legend = null;
-
 		this.set_chart_title();
 	}
 
@@ -118,7 +117,6 @@ export default class ChartWidget extends Widget {
 
 	render_time_series_filters() {
 		let filters = this.get_time_series_filters();
-
 		frappe.dashboard_utils.render_chart_filters(filters, "chart-actions", this.action_area, 0);
 	}
 
@@ -146,6 +144,7 @@ export default class ChartWidget extends Widget {
 					label:
 						__(this.chart_settings.time_interval) || __(this.chart_doc.time_interval),
 					options: [
+						// @dokos
 						{ label: __("Yearly"), value: "Yearly" },
 						{ label: __("Quarterly"), value: "Quarterly" },
 						{ label: __("Monthly"), value: "Monthly" },
@@ -165,13 +164,14 @@ export default class ChartWidget extends Widget {
 				{
 					label: __(this.chart_settings.timespan) || __(this.chart_doc.timespan),
 					options: [
+						// @dokos
 						{ label: __("Select Date Range"), value: "Select Date Range" },
 						{ label: __("Last Year"), value: "Last Year" },
 						{ label: __("Last Quarter"), value: "Last Quarter" },
 						{ label: __("Last Month"), value: "Last Month" },
 						{ label: __("Last Week"), value: "Last Week" },
 					],
-					icon: "calendar",
+					icon: "calendar", // @dokos
 					class: "timespan-filter",
 					action: (selected_item) => {
 						this.selected_timespan = selected_item;
@@ -274,7 +274,7 @@ export default class ChartWidget extends Widget {
 	get_report_chart_data(result) {
 		if (result.chart && this.chart_doc.use_report_chart) {
 			if (result.chart.colors) {
-				this.colors = result.chart.colors;
+				this.colors = result.chart.colors; // @dokos
 			}
 			return result.chart.data;
 		} else {
@@ -384,9 +384,11 @@ export default class ChartWidget extends Widget {
 									.filter((df) => df.fieldname)
 									.map((df) => {
 										if (df.get_query) {
+											// @dokos
 											df.get_query = df.get_query.bind(this);
 										}
 										if (df.on_change) {
+											// @dokos
 											df.on_change = df.on_change.bind(this);
 										}
 										Object.assign(df, df.dashboard_config || {});
@@ -424,7 +426,7 @@ export default class ChartWidget extends Widget {
 			},
 			primary_action_label: __("Set"),
 		});
-		this.dialog = dialog;
+		this.dialog = dialog; // @dokos
 
 		dialog.show();
 
@@ -675,11 +677,13 @@ export default class ChartWidget extends Widget {
 				colors.push(field.color);
 			});
 		} else if (["Line", "Bar"].includes(this.chart_doc.type)) {
+			// @dokos
 			colors = this.chart_doc.color ? [this.chart_doc.color] : [];
 		} else if (this.chart_doc.type == "Heatmap") {
 			colors = [];
 		}
 
+		// @dokos
 		if (!colors.length && this.colors) {
 			colors = this.colors;
 		}
@@ -729,7 +733,7 @@ export default class ChartWidget extends Widget {
 		let last_synced_text = __("Last synced {0}", [
 			comment_when(this.chart_doc.last_synced_on),
 		]);
-		this.footer.html(last_synced_text);
+		this.subtitle_field.html(last_synced_text);
 	}
 
 	update_chart_object() {
@@ -785,7 +789,6 @@ export default class ChartWidget extends Widget {
 				}
 			});
 		}
-
 		return chart_filters;
 	}
 

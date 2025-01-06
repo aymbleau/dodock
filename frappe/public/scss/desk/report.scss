@@ -91,6 +91,7 @@
 }
 
 .report-view {
+	width: calc(100% - 220px);
 	.result {
 		.dt-row:last-child:not(.dt-row-filter) {
 			.dt-cell {
@@ -273,15 +274,23 @@
 		max-width: 5rem;
 	}
 
-	.btn[data-action="set_tree_level"] {
-		border-radius: 0;
+	// @dokos
+	.input-group {
+		display: flex;
+		gap: var(--padding-xs);
 	}
 
-	.btn[data-action="expand_all_rows"],
-	.btn[data-action="collapse_all_rows"] {
-		border-top-left-radius: 0;
-		border-bottom-left-radius: 0;
-	}
+	// @dokos
+	// .btn[data-action="set_tree_level"] {
+	// 	border-radius: 0;
+	// }
+
+	// @dokos
+	// .btn[data-action="expand_all_rows"],
+	// .btn[data-action="collapse_all_rows"] {
+	// 	border-top-left-radius: 0;
+	// 	border-bottom-left-radius: 0;
+	// }
 }
 
 // for sm and above

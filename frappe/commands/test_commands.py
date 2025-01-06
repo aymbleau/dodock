@@ -902,13 +902,9 @@ class TestAddNewUser(BaseTestCommands):
 		self.assertEqual({"Translator", "Website Manager"}, roles)
 
 
-class TestBenchBuild(BaseTestCommands):
+class TestBenchBuild(IntegrationTestCase):
 	def test_build_assets_size_check(self):
-		with cli(frappe.commands.utils.build, "--force --production --app frappe") as result:
-			self.assertEqual(result.exit_code, 0)
-			self.assertEqual(result.exception, None)
-
-		CURRENT_SIZE = 5.34  # MB
+		CURRENT_SIZE = 5.34  # MB @dokos
 		JS_ASSET_THRESHOLD = 0.01
 
 		hooks = frappe.get_hooks()

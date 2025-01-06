@@ -37,8 +37,6 @@
   "max_attachment_size",
   "show_attachments",
   "column_break_hhec",
-  "hide_navbar",
-  "hide_footer",
   "allowed_embedding_domains",
   "condition_section",
   "condition_description",

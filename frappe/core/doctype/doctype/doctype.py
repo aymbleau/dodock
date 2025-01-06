@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Dokos SAS and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
 import copy
@@ -260,9 +260,9 @@ class DocType(Document):
 			field_label = docfield.label or docfield.fieldname
 
 			if docfield.fieldname in method_set:
-				conflict_type = _("controller method")
+				conflict_type = _("controller method")  # @dokos
 			if docfield.fieldname in property_set and not docfield.is_virtual:
-				conflict_type = _("class property")
+				conflict_type = _("class property")  # @dokos
 
 			if conflict_type:
 				frappe.throw(
@@ -359,7 +359,7 @@ class DocType(Document):
 						continue  # Invalid expression
 					link_df = new_meta.get_field(link_fieldname)
 
-					if frappe.conf.db_type == "postgres":
+					if frappe.db.db_type == "postgres":
 						update_query = """
 							UPDATE `tab{doctype}`
 							SET `{fieldname}` = source.`{source_fieldname}`
@@ -450,9 +450,7 @@ class DocType(Document):
 		if frappe.flags.in_import:
 			return
 		parent_list = frappe.get_all(
-			"DocField",
-			"parent",
-			dict(fieldtype=["in", frappe.model.table_fields], options=self.name),
+			"DocField", "parent", dict(fieldtype=["in", frappe.model.table_fields], options=self.name)
 		)
 		for p in parent_list:
 			frappe.db.set_value("DocType", p.parent, {})
@@ -486,7 +484,7 @@ class DocType(Document):
 						elif d.fieldtype == "Tab Break":
 							d.fieldname = d.fieldname + "_tab"
 					elif d.fieldtype in ("Section Break", "Column Break", "Tab Break"):
-						d.fieldname = d.fieldtype.lower().replace(" ", "_") + "_" + str(d.idx)
+						d.fieldname = d.fieldtype.lower().replace(" ", "_") + "_" + str(random_string(4))
 					else:
 						frappe.throw(
 							_("Row #{}: Fieldname is required").format(d.idx), title="Missing Fieldname"
@@ -499,7 +497,7 @@ class DocType(Document):
 				d.fieldname = ILLEGAL_FIELDNAME_PATTERN.sub("", d.fieldname)
 
 				# fieldnames should be lowercase
-				d.fieldname = d.fieldname.lower().strip("?")
+				d.fieldname = d.fieldname.lower().strip("?")  # @dokos
 
 			# unique is automatically an index
 			if d.unique:
@@ -515,6 +513,7 @@ class DocType(Document):
 
 	def on_update(self):
 		"""Update database schema, make controller templates if `custom` is not set and clear cache."""
+
 		if self.get("can_change_name_type"):
 			self.setup_autoincrement_and_sequence()
 
@@ -698,14 +697,7 @@ class DocType(Document):
 		frappe.msgprint(_("Renamed files and replaced code in controllers, please check!"))
 
 	def rename_inside_controller(self, new, old, new_path):
-		for fname in (
-			"{}.js",
-			"{}.py",
-			"{}_list.js",
-			"{}_calendar.js",
-			"test_{}.py",
-			"test_{}.js",
-		):
+		for fname in ("{}.js", "{}.py", "{}_list.js", "{}_calendar.js", "test_{}.py", "test_{}.js"):
 			fname = os.path.join(new_path, fname.format(frappe.scrub(new)))
 			if os.path.exists(fname):
 				with open(fname) as f:
@@ -713,6 +705,7 @@ class DocType(Document):
 				with open(fname, "w") as f:
 					if fname.endswith(".js"):
 						file_content = code.replace(old, new)  # replace str with full str (js controllers)
+
 					elif fname.endswith(".py"):
 						new_scrub = frappe.scrub(new)
 						new_no_space_no_hyphen = new.replace(" ", "").replace("-", "")
@@ -761,8 +754,7 @@ class DocType(Document):
 			return
 
 		existing_property_setter = frappe.db.get_value(
-			"Property Setter",
-			{"doc_type": self.name, "property": "options", "field_name": "naming_series"},
+			"Property Setter", {"doc_type": self.name, "property": "options", "field_name": "naming_series"}
 		)
 
 		if not existing_property_setter:
@@ -978,12 +970,7 @@ class DocType(Document):
 		self.append("fields", {"label": "Is Group", "fieldtype": "Check", "fieldname": "is_group"})
 		self.append(
 			"fields",
-			{
-				"label": "Old Parent",
-				"fieldtype": "Link",
-				"options": self.name,
-				"fieldname": "old_parent",
-			},
+			{"label": "Old Parent", "fieldtype": "Link", "options": self.name, "fieldname": "old_parent"},
 		)
 
 		parent_field_label = f"Parent {self.name}"
@@ -1126,6 +1113,22 @@ def validate_series(dt, autoname=None, name=None):
 		if used_in:
 			frappe.throw(_("Series {0} already used in {1}").format(prefix, used_in[0][0]))
 
+	validate_empty_name(dt, autoname)
+
+
+def validate_empty_name(dt, autoname):
+	if dt.doctype == "Customize Form":
+		return
+
+	if not autoname and not (dt.issingle or dt.istable):
+		try:
+			controller = get_controller(dt.name)
+		except ImportError:
+			controller = None
+
+		if not controller or (not hasattr(controller, "autoname")):
+			frappe.toast(_("Warning: Naming is not set"), indicator="yellow")
+
 
 def validate_autoincrement_autoname(dt: Union[DocType, "CustomizeForm"]) -> bool:
 	"""Checks if can doctype can change to/from autoincrement autoname"""
@@ -1218,6 +1221,7 @@ def validate_links_table_fieldnames(meta):
 
 def _test_connection_query(doctype, field, idx):
 	"""Make sure that connection can be queried.
+
 	This function executes query similar to one that would be executed for
 	finding count on dashboard and hence validates if fieldname/doctype are
 	correct.
@@ -1243,7 +1247,6 @@ def validate_fields_for_doctype(doctype):
 # this is separate because it is also called via custom field
 def validate_fields(meta: Meta):
 	"""Validate doctype fields. Checks
-
 	1. There are no illegal characters in fieldnames
 	2. If fieldnames are unique.
 	3. Validate column length.
@@ -1346,6 +1349,7 @@ def validate_fields(meta: Meta):
 	def check_in_list_view(is_table, d):
 		if d.in_list_view and (d.fieldtype in not_allowed_in_list_view):
 			property_label = "In Grid View" if is_table else "In List View"
+			# @dokos: Translate
 			frappe.throw(
 				_("'{0}' not allowed for type {1} in row {2}").format(
 					_(property_label), _(d.fieldtype), d.idx
@@ -1433,13 +1437,7 @@ def validate_fields(meta: Meta):
 						NonUniqueError,
 					)
 
-		if d.search_index and d.fieldtype in (
-			"Text",
-			"Long Text",
-			"Small Text",
-			"Code",
-			"Text Editor",
-		):
+		if d.search_index and d.fieldtype in ("Text", "Long Text", "Small Text", "Code", "Text Editor"):
 			frappe.throw(
 				_("{0}:Fieldtype {1} for {2} cannot be indexed").format(docname, d.fieldtype, d.label),
 				CannotIndexedError,
@@ -1533,8 +1531,7 @@ def validate_fields(meta: Meta):
 
 		if "title" not in fieldname_list:
 			frappe.throw(
-				_('Field "title" is mandatory if "Website Search Field" is set.'),
-				title=_("Missing Field"),
+				_('Field "title" is mandatory if "Website Search Field" is set.'), title=_("Missing Field")
 			)
 
 	def check_timeline_field(meta):
@@ -1558,8 +1555,7 @@ def validate_fields(meta: Meta):
 			for fieldname in sort_fields:
 				if fieldname not in (fieldname_list + list(default_fields) + list(child_table_fields)):
 					frappe.throw(
-						_("Sort field {0} must be a valid fieldname").format(fieldname),
-						InvalidFieldNameError,
+						_("Sort field {0} must be a valid fieldname").format(fieldname), InvalidFieldNameError
 					)
 
 	def check_illegal_depends_on_conditions(docfield):
@@ -1585,6 +1581,7 @@ def validate_fields(meta: Meta):
 		link_field = [df for df in meta.fields if df.fieldtype == "Link"]
 
 		if not link_field:
+			# @dokos: Translate
 			frappe.throw(
 				_(
 					"DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
@@ -1646,6 +1643,7 @@ def validate_fields(meta: Meta):
 		child_doctype_meta = frappe.get_meta(doctype)
 
 		if not child_doctype_meta.istable:
+			# @dokos: Translate
 			frappe.throw(
 				_("Option {0} for field {1} is not a child table").format(
 					frappe.bold(_(doctype)), frappe.bold(docfield.fieldname)
@@ -1654,6 +1652,7 @@ def validate_fields(meta: Meta):
 			)
 
 		if meta.is_virtual != child_doctype_meta.is_virtual:
+			# @dokos: Translate
 			error_msg = _("should be virtual.") if meta.is_virtual else _("cannot be virtual.")
 			frappe.throw(
 				_("Child Table {0} for field {1} {2}").format(
@@ -1823,6 +1822,7 @@ def validate_permissions(doctype, for_remove=False, alert=False):
 			d.set("import", 0)
 			d.set("export", 0)
 
+		# @dokos: Why?
 		for ptype, label in [["set_user_permissions", _("Set User Permissions")]]:
 			if d.get(ptype):
 				d.set(ptype, 0)
@@ -1918,7 +1918,6 @@ def make_module_and_roles(doc, perm_fieldname="permissions"):
 def check_fieldname_conflicts(docfield):
 	"""Checks if fieldname conflicts with methods or properties"""
 	doc = frappe.get_doc({"doctype": docfield.dt})
-
 	available_objects = [x for x in dir(doc) if isinstance(x, str)]
 	property_list = [x for x in available_objects if is_a_property(getattr(type(doc), x, None))]
 	method_list = [x for x in available_objects if x not in property_list and callable(getattr(doc, x))]

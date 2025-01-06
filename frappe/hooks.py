@@ -8,6 +8,7 @@ source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
 app_logo_url = "/assets/frappe/images/dodock-logo.png"
 develop_version = "4.x.x-develop"
+app_home = "/app/build"
 
 app_email = "hello@dokos.io"
 

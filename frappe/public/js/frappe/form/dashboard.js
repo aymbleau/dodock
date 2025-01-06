@@ -52,9 +52,9 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 		this.links_area = this.make_section({
 			label: __("Connections"),
+			hide_label: true,
 			css_class: "form-links",
 			hidden: 1,
-			collapsible: 1,
 			is_dashboard_section: 1,
 			body_html: this.transactions_area,
 		});
@@ -365,7 +365,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 	}
 
 	open_document_list($link, show_open) {
-		// don't use set_route if href is set
+		// @dokos: don't use set_route if href is set
 		if ($link.find("a").attr("href")) {
 			return;
 		}
@@ -480,7 +480,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				cint(d.open_count),
 				cint(d.count),
-				d.docname
+				d.docname // @dokos
 			);
 		});
 	}
@@ -627,6 +627,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 	}
 
 	render_graph(args) {
+		// @dokos(function)
 		if (!Object.keys(args).length) {
 			return;
 		}

@@ -10,12 +10,12 @@
 @import "../common/flex";
 @import "../common/buttons";
 @import "../common/modal";
-@import "../common/toast";
-@import "../common/css_variables";
+@import "../desk/toast";
+@import "../common/css_variables"; // @dokos
 @import "../common/indicator";
 @import "../common/controls";
 @import "../common/awesomeplete";
-@import "../calendar-base";
+@import "../calendar-base"; // @dokos
 @import "base";
 @import "multilevel_dropdown";
 @import "website_image";
@@ -24,22 +24,20 @@
 @import "page_builder";
 @import "blog";
 @import "markdown";
-@import "web_sidebar";
+@import "web_sidebar"; // @dokos
 @import "sidebar";
 @import "portal";
 @import "search";
 @import "doc";
 @import "navbar";
 @import "footer";
-@import "contact";
 @import "error-state";
-@import "my_account";
 
 .ql-editor.read-mode {
 	padding: 0;
 	line-height: 1.6;
-	background-color: transparent;
-	overflow: hidden;
+	background-color: transparent; // @dokos
+	overflow: hidden; // @dokos
 
 	h1,
 	h2,
@@ -52,21 +50,21 @@
 }
 
 .container {
-	padding-left: 20px;
-	padding-right: 20px;
+	padding-left: 20px; // @dokos
+	padding-right: 20px; // @dokos
 }
 
 @include media-breakpoint-up(sm) {
 	.container {
-		padding-left: 20px;
-		padding-right: 20px;
+		padding-left: 20px; // @dokos
+		padding-right: 20px; // @dokos
 	}
 }
 
 @include media-breakpoint-up(md) {
 	.container {
-		padding-left: 1.5rem;
-		padding-right: 1.5rem;
+		padding-left: 1.5rem; // @dokos
+		padding-right: 1.5rem; // @dokos
 	}
 }
 
@@ -79,8 +77,8 @@
 
 @include media-breakpoint-up(xl) {
 	.container {
-		padding-left: 5rem;
-		padding-right: 5rem;
+		padding-left: 5rem; // @dokos
+		padding-right: 5rem; // @dokos
 	}
 }
 
@@ -92,7 +90,7 @@
 
 .dropdown-item {
 	border-radius: $dropdown-border-radius;
-	padding: var(--dropdown-padding);
+	padding: var(--dropdown-padding) !important;
 }
 
 .dropdown-item:active {
@@ -116,11 +114,12 @@
 }
 
 .main-column .page-content-wrapper {
-	// margin: 2rem 0;
-	height: 100%;
+	// margin: 2rem 0; // @dokos
+	height: 100%; // @dokos
 }
 
 @include media-breakpoint-up(md) {
+	// @dokos
 	.page-content-wrapper .container {
 		padding-left: 1.5rem;
 		padding-right: 1.5rem;
@@ -131,7 +130,7 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	flex-wrap: wrap;
+	flex-wrap: wrap; // @dokos
 }
 
 .page_content {
@@ -252,6 +251,10 @@ h5.modal-title {
 	@extend .col-12;
 }
 
+.btn-default {
+	@extend .btn-light;
+}
+
 .btn-xs {
 	@extend .btn-sm;
 }
@@ -317,11 +320,9 @@ h5.modal-title {
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
-
 .about-section {
 	padding-top: 1rem;
 }
-
 .about-footer {
 	padding-top: 1rem;
 }
@@ -338,6 +339,7 @@ h5.modal-title {
 }
 
 .logged-in > .nav-link {
+	// @dokos
 	max-width: 200px;
 	@extend .ellipsis;
 	max-width: 100%;
@@ -345,10 +347,12 @@ h5.modal-title {
 }
 
 [hidden] {
+	// @dokos
 	display: none;
 }
 
 .visually-hidden {
+	// @dokos
 	position: absolute;
 	clip: rect(0, 0, 0, 0);
 }

@@ -1,6 +1,7 @@
 frappe.ui.form.ControlText = class ControlText extends frappe.ui.form.ControlData {
 	static html_element = "textarea";
 	static horizontal = false;
+	static dont_fill_column = false; // @dokos
 	make_wrapper() {
 		super.make_wrapper();
 

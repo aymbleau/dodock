@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
 import json
@@ -25,6 +25,12 @@ class ModuleDef(Document):
 		package: DF.Link | None
 		restrict_to_domain: DF.Link | None
 	# end: auto-generated types
+
+	def validate(self):
+		from frappe.modules.utils import get_module_app
+
+		if not self.app_name and not self.custom:
+			self.app_name = get_module_app(self.name)
 
 	def on_update(self):
 		"""If in `developer_mode`, create folder for module and

@@ -1,9 +1,10 @@
 // REDESIGN-TODO: Review
 .awesomplete {
+	position: relative;
+
 	[hidden] {
 		display: none;
 	}
-
 	.visually-hidden {
 		position: absolute;
 		clip: rect(0, 0, 0, 0);
@@ -21,7 +22,7 @@
 		position: absolute;
 		width: 100%;
 		list-style: none;
-		background-color: var(--fg-color);
+		background-color: var(--bg-color);
 		max-height: unquote("min(60vh, 300px)");
 		overflow-y: auto;
 		overflow-x: hidden;
@@ -31,7 +32,7 @@
 		left: 0;
 		margin: 0;
 		padding: var(--padding-xs);
-		z-index: 1051;
+		z-index: 4;
 		min-width: 250px;
 
 		& > li,
@@ -43,19 +44,14 @@
 			border-radius: var(--border-radius);
 			white-space: unset;
 			@extend .ellipsis;
-
-			transition-duration: 100ms;
-
 			&:not(:last-child) {
 				margin-bottom: var(--margin-xs);
 			}
-
 			p {
 				margin-bottom: 0;
 				overflow-y: clip;
 				text-overflow: ellipsis;
 			}
-
 			strong {
 				@include get_textstyle("sm", "bold");
 			}

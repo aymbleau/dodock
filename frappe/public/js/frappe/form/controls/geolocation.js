@@ -2,6 +2,7 @@ frappe.provide("frappe.utils");
 
 frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.form.ControlData {
 	static horizontal = false;
+	static dont_fill_column = false; // @dokos
 
 	async make() {
 		super.make();
@@ -96,11 +97,11 @@ frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.f
 		// Custom rules for how geojson data is rendered on the map
 		if (geoJsonPoint.properties.point_type == "circle") {
 			return L.circle(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(
-				get_popup(latlng)
+				get_popup(latlng) // @dokos
 			);
 		} else if (geoJsonPoint.properties.point_type == "circlemarker") {
 			return L.circleMarker(latlng, { radius: geoJsonPoint.properties.radius }).bindPopup(
-				get_popup(latlng)
+				get_popup(latlng) // @dokos
 			);
 		} else {
 			return L.marker(latlng).bindPopup(get_popup(latlng));
@@ -273,6 +274,7 @@ frappe.ui.form.ControlGeolocation = class ControlGeolocation extends frappe.ui.f
 };
 
 const get_popup = (latlng) => {
+	// @dokos(function)
 	let text = __("Latitude and longitude could not be found for this address");
 
 	if (latlng?.lat && latlng?.lng) {

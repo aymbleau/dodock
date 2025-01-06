@@ -43,6 +43,7 @@ ALLOWED_MIMETYPES = (
 
 def handle():
 	"""handle request"""
+
 	cmd = frappe.local.form_dict.cmd
 	data = None
 
@@ -108,11 +109,7 @@ def is_valid_http_method(method):
 	http_method = frappe.local.request.method
 
 	if http_method not in frappe.allowed_http_methods_for_whitelisted_func[method]:
-		throw_permission_error()
-
-
-def throw_permission_error():
-	frappe.throw(_("Not permitted"), frappe.PermissionError)
+		frappe.throw_permission_error()
 
 
 @frappe.whitelist(allow_guest=True)
@@ -149,6 +146,7 @@ def upload_file():
 	fieldname = frappe.form_dict.fieldname
 	file_url = frappe.form_dict.file_url
 
+	# @dokos: Import to Home/ folder if missing
 	if frappe.form_dict.folder and frappe.db.get_value("File", frappe.form_dict.folder):
 		folder = frappe.form_dict.folder
 	else:
@@ -210,6 +208,7 @@ def upload_file():
 		is_whitelisted(method)
 		return method()
 	else:
+		# @dokos: Add tags on import
 		doc = frappe.get_doc(
 			{
 				"doctype": "File",
@@ -232,7 +231,7 @@ def upload_file():
 		return doc
 
 
-def check_write_permission(doctype: str = None, name: str = None):
+def check_write_permission(doctype: str | None = None, name: str | None = None):
 	check_doctype = doctype and not name
 	if doctype and name:
 		try:
@@ -252,6 +251,7 @@ def download_file(file_url: str):
 	"""
 	Download file using token and REST API. Valid session or
 	token is required to download private files.
+
 	Method : GET
 	Endpoints : download_file, frappe.core.doctype.file.file.download_file
 	URL Params : file_name = /path/to/file relative to site path
@@ -295,7 +295,6 @@ def run_doc_method(method, docs=None, dt=None, dn=None, arg=None, args=None):
 
 	else:
 		docs = frappe.parse_json(docs)
-
 		doc = frappe.get_doc(docs)
 		doc._original_modified = doc.modified
 		doc.check_if_latest()
@@ -332,7 +331,7 @@ def run_doc_method(method, docs=None, dt=None, dn=None, arg=None, args=None):
 
 	# build output as csv
 	if cint(frappe.form_dict.get("as_csv")):
-		build_csv_response(response, doc.doctype.replace(" ", ""))
+		build_csv_response(response, _(doc.doctype).replace(" ", ""))
 		return
 
 	frappe.response["message"] = response

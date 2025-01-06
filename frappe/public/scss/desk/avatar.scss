@@ -1,7 +1,7 @@
 :root {
-	--avatar-frame-color: var(--blue-500);
-	--avatar-frame-bg: var(--blue-200);
-	--avatar-frame-border: var(--blue-300);
+	--avatar-frame-color: var(--blue-500); // @dokos
+	--avatar-frame-bg: var(--blue-200); // @dokos
+	--avatar-frame-border: var(--blue-300); // @dokos
 
 	--orange-avatar-bg: var(--orange-100);
 	--orange-avatar-color: var(--orange-600);
@@ -46,10 +46,10 @@
 	--blue-avatar-color: var(--blue-50);
 
 	--green-avatar-bg: var(--green-500);
-	--green-avatar-color: var(--green-50);
+	--green-avatar-color: var(--green-100);
 
 	--dark-green-avatar-bg: var(--green-500);
-	--dark-green-avatar-color: var(--green-50);
+	--dark-green-avatar-color: var(--green-100);
 
 	--red-avatar-bg: var(--red-500);
 	--red-avatar-color: var(--red-50);
@@ -89,24 +89,18 @@
 }
 
 .avatar-small {
-	width: 28px;
-	height: 28px;
+	width: 26px; // @dokos
+	height: 26px; // @dokos
 	text-align: center;
 
 	.standard-image {
 		font-size: var(--text-xs);
 	}
-
-	// .avatar-empty::after {
-	// 	opacity: 0.25;
-	// 	content: "\002D";
-	// 	line-height: 28px;
-	// }
 }
 
 .avatar-medium {
-	width: 32px;
-	height: 32px;
+	width: 28px;
+	height: 28px;
 
 	.standard-image {
 		@include get_textstyle("base", "regular");
@@ -203,15 +197,6 @@
 	&.overlap {
 		.avatar + .avatar {
 			margin-left: calc(-1 * var(--margin-sm));
-		}
-		.avatar-small + .avatar-small {
-			margin-left: -12px;
-		}
-	}
-
-	&:hover.overlap {
-		.avatar:not(:first-child) {
-			margin-left: var(--margin-xs);
 		}
 	}
 

@@ -1,5 +1,5 @@
 frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control {
-	static horizontal = true;
+	static horizontal = false; // @dokos: Forced vertical inputs
 	make() {
 		// parent element
 		super.make();
@@ -7,8 +7,12 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 
 		// set description
 		this.set_max_width();
-	}
 
+		// set initial value if set
+		if (this.df.initial_value) {
+			this.set_value(this.df.initial_value);
+		}
+	}
 	make_wrapper() {
 		if (this.only_input) {
 			this.$wrapper = $('<div class="form-group frappe-control">').appendTo(this.parent);
@@ -23,22 +27,23 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 					<div class="control-input-wrapper">
 						<div class="control-input"></div>
 						<div class="control-value like-disabled-input" style="display: none;"></div>
-						<p class="help-box small text-muted"></p>
+						<div class="help-box small text-extra-muted hide"></div>
 					</div>
 				</div>
 			</div>`
 			).appendTo(this.parent);
+
+			if (this.constructor.horizontal) {
+				this.$wrapper.find(".form-group").addClass("horizontal");
+			}
 		}
 	}
-
 	toggle_label(show) {
 		this.$wrapper.find(".control-label").toggleClass("hide", !show);
 	}
-
 	toggle_description(show) {
 		this.$wrapper.find(".help-box").toggleClass("hide", !show);
 	}
-
 	set_input_areas() {
 		if (this.only_input) {
 			this.input_area = this.wrapper;
@@ -51,9 +56,9 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 			this.disp_area = this.$wrapper.find(".control-value").get(0);
 		}
 	}
-
 	set_max_width() {
-		if (this.constructor.horizontal) {
+		if (this.constructor.horizontal || this.constructor.dont_fill_column) {
+			// @dokos
 			this.$wrapper.addClass("input-max-width");
 		}
 	}
@@ -159,12 +164,12 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 		// This is used to display formatted output AND showing values in read only fields
 		this.disp_area && $(this.disp_area).html(display_value);
 	}
-
 	set_label(label) {
 		if (label) this.df.label = label;
 
 		if (this.only_input || this.df.label == this._label) return;
 
+		// @dokos
 		const translated_label = __(this.df.label, null, this.df.parent);
 		const icon_html = this.df.icon ? frappe.utils.icon(this.df.icon) + " " : "";
 
@@ -207,20 +212,20 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 		}
 		if (this.df.description) {
 			this.$wrapper.find(".help-box").html(__(this.df.description));
+			this.toggle_description(true);
 		} else {
 			this.set_empty_description();
 		}
 		this._description = this.df.description;
 	}
-
 	set_new_description(description) {
 		this.$wrapper.find(".help-box").html(description);
+		this.toggle_description(true);
 	}
-
 	set_empty_description() {
 		this.$wrapper.find(".help-box").html("");
+		this.toggle_description(false);
 	}
-
 	set_mandatory(value) {
 		// do not set has-error class on form load
 		if (this.frm && this.frm.cscript && this.frm.cscript.is_onload) return;
@@ -231,7 +236,6 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 
 		this.$wrapper.toggleClass("has-error", Boolean(this.df.reqd && is_null(value)));
 	}
-
 	set_invalid() {
 		let invalid = !!this.df.invalid;
 		if (this.grid) {
@@ -242,11 +246,9 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 			this.$wrapper.toggleClass("has-error", invalid);
 		}
 	}
-
 	set_required() {
 		this.label_area && $(this.label_area).toggleClass("reqd", Boolean(this.df.reqd));
 	}
-
 	set_bold() {
 		if (this.$input) {
 			this.$input.toggleClass("bold", !!(this.df.bold || this.df.reqd));

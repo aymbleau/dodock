@@ -61,7 +61,6 @@ from .utils.jinja import (
 	get_template,
 	render_template,
 )
-from .utils.lazy_loader import lazy_import
 
 __version__ = "5.0.0-dev"
 __title__ = "Dodock Framework"
@@ -121,7 +120,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 
 	all_translations = get_all_translations(lang)
 	if context:
-		string_key = f"{msg}:::{context}"
+		string_key = f"{msg}:::{context}"  # @dokos
 		translated_string = all_translations.get(string_key)
 
 	if not translated_string:
@@ -275,7 +274,7 @@ def init(site: str, sites_path: str = ".", new_site: bool = False, force: bool =
 	local.cache = {}
 	local.form_dict = _dict()
 	local.preload_assets = {"style": [], "script": [], "icons": []}
-	local.web_translations = {}
+	local.web_translations = {}  # @dokos
 	local.session = _dict()
 	local.dev_server = _dev_server
 	local.qb = get_query_builder(local.conf.db_type)
@@ -555,6 +554,10 @@ def msgprint(
 	_raise_exception()
 
 
+def toast(message: str, indicator: Literal["blue", "green", "orange", "red", "yellow"] | None = None):
+	frappe.msgprint(message, indicator=indicator, alert=True)
+
+
 def clear_messages():
 	local.message_log = []
 
@@ -597,6 +600,10 @@ def throw(
 		as_list=as_list,
 		primary_action=primary_action,
 	)
+
+
+def throw_permission_error():
+	throw(_("Not permitted"), PermissionError)
 
 
 def create_folder(path, with_init=False):
@@ -2113,7 +2120,7 @@ def get_print(
 	:param style: Print Format style.
 	:param as_pdf: Return as PDF. Default False.
 	:param password: Password to encrypt the pdf with. Default None"""
-	from frappe.utils.data import now
+	from frappe.utils.data import now  # @dokos
 	from frappe.utils.pdf import get_pdf
 	from frappe.website.serve import get_response_without_exception_handling
 
@@ -2142,6 +2149,7 @@ def get_print(
 		doc.db_set("_printed", now(), update_modified=False, commit=True)
 
 	if as_pdf:
+		# @dokos: Cover pages
 		return get_pdf(
 			html,
 			output=output,

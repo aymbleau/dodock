@@ -24,6 +24,7 @@ frappe.ui.form.get_event_handler_list = function (doctype, fieldname) {
 frappe.ui.form.on = frappe.ui.form.on_change = function (doctype, fieldname, handler) {
 	var add_handler = function (fieldname, handler) {
 		var handler_list = frappe.ui.form.get_event_handler_list(doctype, fieldname);
+
 		let _handler = (...args) => {
 			try {
 				return handler(...args);
@@ -79,14 +80,12 @@ frappe.ui.form.ScriptManager = class ScriptManager {
 	constructor(opts) {
 		$.extend(this, opts);
 	}
-
 	make(ControllerClass) {
 		this.frm.cscript = extend_cscript(
 			this.frm.cscript,
 			new ControllerClass({ frm: this.frm })
 		);
 	}
-
 	trigger(event_name, doctype, name) {
 		// trigger all the form level events that
 		// are bound to this event_name
@@ -141,12 +140,17 @@ frappe.ui.form.ScriptManager = class ScriptManager {
 		// run them serially
 		return frappe.run_serially(tasks);
 	}
-
+	has_handler(event_name) {
+		// return true if there exist an event handler (new style only)
+		return (
+			frappe.ui.form.handlers[this.frm.doctype] &&
+			frappe.ui.form.handlers[this.frm.doctype][event_name]
+		);
+	}
 	has_handlers(event_name, doctype) {
 		let handlers = this.get_handlers(event_name, doctype);
 		return handlers && (handlers.old_style.length || handlers.new_style.length);
 	}
-
 	get_handlers(event_name, doctype) {
 		// returns list of all functions to be called (old style and new style)
 		let me = this;
@@ -159,15 +163,14 @@ frappe.ui.form.ScriptManager = class ScriptManager {
 				handlers.new_style.push(fn);
 			});
 		}
-		if (this.frm.cscript[event_name]) {
+		if (this.frm.cscript && this.frm.cscript[event_name]) {
 			handlers.old_style.push(event_name);
 		}
-		if (this.frm.cscript["custom_" + event_name]) {
+		if (this.frm.cscript && this.frm.cscript["custom_" + event_name]) {
 			handlers.old_style.push("custom_" + event_name);
 		}
 		return handlers;
 	}
-
 	setup() {
 		const doctype = this.frm.meta;
 		const me = this;
@@ -255,7 +258,6 @@ frappe.ui.form.ScriptManager = class ScriptManager {
 		console.log("----- end of error message -----");
 		console.group && console.groupEnd();
 	}
-
 	copy_from_first_row(parentfield, current_row, fieldnames) {
 		var data = this.frm.doc[parentfield];
 		if (data.length === 1 || data[0] === current_row) return;

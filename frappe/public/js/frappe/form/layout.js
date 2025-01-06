@@ -465,6 +465,7 @@ frappe.ui.form.Layout = class Layout {
 				if (df.collapsible_depends_on) {
 					collapse = !this.evaluate_depends_on_value(df.collapsible_depends_on);
 				} else {
+					// @dokos: Persist collapsed state
 					const stored = localStorage.getItem(section.get_section_localstorage_key());
 					if (typeof stored === "string" && stored.length > 0) {
 						collapse = stored === "1";
@@ -488,7 +489,7 @@ frappe.ui.form.Layout = class Layout {
 				fieldobj.doc = me.doc;
 				fieldobj.doctype = me.doc.doctype;
 				fieldobj.docname = me.doc.name;
-				// Keep original df properties for API generated field groups
+				// @dokos: Keep original df properties for API generated field groups
 				if (!fieldobj.df || (fieldobj.df.doctype && fieldobj.df.fieldname)) {
 					fieldobj.df =
 						frappe.meta.get_docfield(
@@ -514,7 +515,7 @@ frappe.ui.form.Layout = class Layout {
 		let tabs_content = this.tabs_content[0];
 		if (!tabs_list.length) return;
 
-		$(window).scroll(
+		$(".main-section").scroll(
 			frappe.utils.throttle(() => {
 				let current_scroll = document.documentElement.scrollTop;
 				if (current_scroll > 0 && last_scroll <= current_scroll) {
@@ -651,7 +652,7 @@ frappe.ui.form.Layout = class Layout {
 					field.grid.grid_rows[0].show_form();
 					return true;
 				} else if (field.df.fieldtype === "Button") {
-					this.set_focus(field);
+					this.set_focus(field); // @dokos
 					return true;
 				} else if (
 					field.df.fieldtype === "Table MultiSelect" ||
@@ -682,7 +683,7 @@ frappe.ui.form.Layout = class Layout {
 				field.grid.grid_rows[0].toggle_view(true);
 			}
 		} else if (field.set_focus) {
-			field.set_focus();
+			field.set_focus(); // @dokos
 		} else if (field.editor) {
 			field.editor.set_focus();
 		} else if (field.$input) {
@@ -806,6 +807,7 @@ frappe.ui.form.Layout = class Layout {
 				out = frappe.utils.eval(expression.substr(5), { doc, parent });
 				// Rule to display "allow_on_submit" in children of submittable doctypes
 				if (parent && parent.istable && expression.includes("parent.is_submittable")) {
+					// @dokos
 					out = true;
 				}
 			} catch (e) {

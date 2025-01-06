@@ -16,8 +16,8 @@
 	--dt-header-cell-bg: var(--subtle-fg);
 	--dt-selection-highlight-color: var(--highlight-color);
 
-	background-color: var(--fg-color);
-	margin-left: -5px;
+	background-color: var(--bg-color);
+	margin-left: -1px;
 	margin-top: 0px;
 	@include get_textstyle("base", "regular");
 

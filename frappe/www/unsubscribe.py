@@ -12,10 +12,11 @@ def get_context(context):
 		if verify_request():
 			user_email = frappe.form_dict["email"]
 			context.email = user_email
-			title = frappe.form_dict["name"]
+			title = frappe.form_dict.get("name")
 			context.email_groups = get_email_groups(user_email)
 			context.current_group = get_current_groups(title)
 			context.status = "waiting_for_confirmation"
+			print(context)
 
 	# Called when form is submitted.
 	elif "user_email" in frappe.form_dict and frappe.request.method == "POST":
@@ -34,9 +35,7 @@ def get_context(context):
 def get_email_groups(user_email):
 	# Return the all email_groups in which the email has been registered.
 	return frappe.get_all(
-		"Email Group Member",
-		fields=["email_group"],
-		filters={"email": user_email, "unsubscribed": 0},
+		"Email Group Member", fields=["email_group"], filters={"email": user_email, "unsubscribed": 0}
 	)
 
 

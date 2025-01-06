@@ -8,6 +8,9 @@ frappe.provide("frappe.meta.doctypes");
 frappe.provide("frappe.meta.precision_map");
 
 frappe.get_meta = function (doctype) {
+	if (doctype === "DocType" && frappe.meta.__doctype_meta) {
+		return frappe.meta.__doctype_meta;
+	}
 	return locals["DocType"] ? locals["DocType"][doctype] : null;
 };
 
@@ -17,8 +20,8 @@ $.extend(frappe.meta, {
 			frappe.meta.add_field(df);
 		});
 
-		if (doc.__print_formats) frappe.model.sync(doc.__print_formats);
-		if (doc.__workflow_docs) frappe.model.sync(doc.__workflow_docs);
+		if (doc.__print_formats?.length) frappe.model.sync(doc.__print_formats);
+		if (doc.__workflow_docs?.length) frappe.model.sync(doc.__workflow_docs);
 	},
 
 	// build docfield_map and docfield_list
@@ -110,7 +113,7 @@ $.extend(frappe.meta, {
 		var fields = $.map(frappe.meta.get_docfields(doctype, name), function (df) {
 			return df.fieldtype === "Link" && df.ignore_user_permissions !== 1 ? df : null;
 		});
-		fields = fields.concat({ label: __("ID"), fieldname: name, options: doctype });
+		fields = fields.concat({ label: __("ID"), fieldname: name, options: doctype }); // @dokos
 		return fields;
 	},
 
@@ -185,7 +188,7 @@ $.extend(frappe.meta, {
 	},
 
 	get_parentfield: function (parent_dt, child_dt) {
-		var df = (frappe.get_doc("DocType", parent_dt).fields || []).filter(
+		var df = (frappe.get_meta(parent_dt).fields || []).filter(
 			(df) => frappe.model.table_fields.includes(df.fieldtype) && df.options === child_dt
 		);
 		if (!df.length) throw "parentfield not found for " + parent_dt + ", " + child_dt;
@@ -253,7 +256,6 @@ $.extend(frappe.meta, {
 	get_print_formats: function (doctype) {
 		var print_format_list = ["Standard"];
 		var default_print_format = locals.DocType[doctype].default_print_format;
-
 		let enable_raw_printing = frappe.model.get_doc(
 			":Print Settings",
 			"Print Settings"
@@ -274,7 +276,7 @@ $.extend(frappe.meta, {
 		});
 
 		if (default_print_format && default_print_format != "Standard") {
-			print_format_list.shift();
+			print_format_list.shift(); // @dokos: Remove Standard print format
 			var index = print_format_list.indexOf(default_print_format);
 			print_format_list.splice(index, 1).sort();
 			print_format_list.unshift(default_print_format);
@@ -323,7 +325,7 @@ $.extend(frappe.meta, {
 		} else if (df && df.fieldtype === "Currency") {
 			precision =
 				cint(frappe.defaults.get_default("currency_precision")) ||
-				cint(frappe.boot.sysdefaults.float_precision);
+				cint(frappe.boot.sysdefaults.float_precision); // @dokos
 			if (!precision) {
 				var number_format = get_number_format();
 				var number_format_info = get_number_format_info(number_format);

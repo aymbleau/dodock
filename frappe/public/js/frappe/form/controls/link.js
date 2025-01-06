@@ -30,11 +30,13 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.set_input_attributes();
 
 		this.$link_clear.on("click", function () {
+			// @dokos(function)
 			me.$link.toggle(false);
 			me.set_value("");
 			me.validate();
 		});
 		this.$input.on("focus", function () {
+			// @dokos(function)
 			me.update_arrow();
 
 			if (!me.$input.val()) {
@@ -43,6 +45,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			}
 		});
 		this.$input_area.on("focusout", function () {
+			// @dokos(function)
 			me.update_arrow();
 		});
 		this.$input.attr("data-target", this.df.options);
@@ -52,14 +55,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.setup_buttons();
 		this.setup_awesomeplete();
 		this.bind_change_event();
-		this.setup_icon();
-		this._setup_label_for_id();
+		this.setup_icon(); // @dokos
+		this._setup_label_for_id(); // @dokos
 	}
-
 	get_options() {
 		return this.df.options;
 	}
-
 	get_reference_doctype() {
 		// this is used to get the context in which link field is loaded
 		if (this.doctype) return this.doctype;
@@ -69,7 +70,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 				: null;
 		}
 	}
-
 	setup_buttons() {
 		if (this.only_input && !this.with_link_btn) {
 			this.$input_area.find(".link-btn").remove();
@@ -77,11 +77,13 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 	}
 
 	refresh_input() {
+		// @dokos
 		super.refresh_input?.();
 		this.setup_icon(); // refresh icon for dynamic link
 	}
 
 	update_arrow() {
+		// @dokos
 		if (!this.$link?.length) {
 			return;
 		}
@@ -89,19 +91,31 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		if (name) {
 			const doctype = this.get_options();
 			this.$link.toggle(true);
-			this.$link_clear.removeAttr("disabled");
+			this.update_clear_button(); // @dokos
 			this.$link_open.removeAttr("disabled");
 			this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
 		} else {
-			this.$link_clear.attr("disabled", "disabled");
+			this.update_clear_button(); // @dokos
 			this.$link_open.attr("disabled", "disabled");
 			this.$link_open.attr("href", "#");
 		}
 	}
 
+	update_clear_button() {
+		// @dokos
+		const cannot_clear =
+			this.in_grid() || this.only_input || this.disp_status !== "Write" || this.no_icon;
+		if (this.get_input_value() && !cannot_clear) {
+			this.$link_clear?.removeAttr("disabled");
+		} else {
+			this.$link_clear?.attr("disabled", "disabled");
+		}
+	}
+
 	async setup_icon(_doctype = null) {
-		// do not setup icon for child table or read-only
-		if (this.in_grid() || this.disp_status !== "Write" || this.no_icon) {
+		// @dokos
+		// do not setup icon for child table, read-only, list filters
+		if (this.in_grid() || this.only_input || this.disp_status !== "Write" || this.no_icon) {
 			return this.clear_icon(); // clear icon
 		}
 
@@ -138,6 +152,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		}
 	}
 	async get_icon_for_doctype(doctype) {
+		// @dokos
 		try {
 			if (!doctype) {
 				return null;
@@ -153,10 +168,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		}
 	}
 	clear_icon() {
+		// @dokos
 		this.set_icon();
 		this._prev_doctype = null;
 	}
 	set_icon(icon_name = "", doctype = null) {
+		// @dokos
 		const prev = this.$wrapper.find(".link-icon");
 		if (prev.length) {
 			if (
@@ -245,7 +262,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.title_value_map[translated_link_text] = value;
 
 		this.set_input_value(translated_link_text);
-		this.update_arrow();
+		this.update_arrow(); // @dokos
 	}
 	parse_validate_and_set_in_model(value, e, label) {
 		if (this.parse) value = this.parse(value, label);
@@ -282,7 +299,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		});
 		return false;
 	}
-
 	new_doc() {
 		var doctype = this.get_options();
 		var me = this;
@@ -314,7 +330,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 
 		return false;
 	}
-
 	setup_awesomeplete() {
 		let me = this;
 
@@ -372,6 +387,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 
 		this.custom_awesomplete_filter && this.custom_awesomplete_filter(this.awesomplete);
 
+		// @dokos
 		const update_list = (e) => this.query_and_update_list(e.target.value);
 		const debounced_update_list = frappe.utils.debounce(update_list, 200);
 		this.$input.on("input", (e) => {
@@ -629,7 +645,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			let doctype = filter[0];
 			let fieldname = filter[1];
 			let docfield = frappe.meta.get_docfield(doctype, fieldname);
-			let label = docfield ? __(docfield.label) : __(frappe.model.unscrub(fieldname));
+			let label = docfield ? __(docfield.label) : __(frappe.model.unscrub(fieldname)); // @dokos
 
 			if (docfield && docfield.fieldtype === "Check") {
 				filter[3] = filter[3] ? __("Yes") : __("No");
@@ -643,7 +659,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			let value =
 				filter[3] == null || filter[3] === "" ? __("empty") : String(__(filter[3]));
 
-			return [__(label).bold(), __(filter[2]), __(value).bold()].join(" ");
+			return [__(label).bold(), __(filter[2]), __(value).bold()].join(" "); // @dokos
 		}
 
 		let filter_string = filter_array.map(get_filter_description).join(", ");

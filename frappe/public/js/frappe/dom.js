@@ -33,11 +33,6 @@ frappe.dom = {
 		document.getElementsByTagName("head")[0].appendChild(el);
 	},
 
-	/**
-	 * Remove script and style tags from HTML
-	 * @param {string} txt Unsafe HTML
-	 * @returns {string} Still unsafe HTML
-	 */
 	remove_script_and_style: function (txt) {
 		const evil_tags = ["script", "style", "noscript", "title", "meta", "base", "head"];
 		const unsafe_tags = ["link"];
@@ -150,6 +145,7 @@ frappe.dom = {
 	freeze: function (msg, css_class) {
 		// blur
 		if (!$("#freeze").length) {
+			// @dokos
 			const $wrapper =
 				($("#body").length && $("#body")) ||
 				(frappe.web_form && $(frappe.web_form.wrapper));
@@ -307,7 +303,7 @@ frappe.timeout = (seconds) => {
 	});
 };
 
-frappe.scrub = function (text, spacer = "_") {
+frappe.scrub = frappe.slug = function (text, spacer = "_") {
 	return text.replace(/ /g, spacer).toLowerCase();
 };
 
@@ -339,7 +335,7 @@ frappe.get_data_pill = (
 	if (remove_action) {
 		let remove_btn = $(`
 			<span class="remove-btn cursor-pointer">
-				${frappe.utils.icon("close", "sm")}
+				${frappe.utils.icon("close", "sm", "es-icon")}
 			</span>
 		`);
 		if (typeof remove_action === "function") {

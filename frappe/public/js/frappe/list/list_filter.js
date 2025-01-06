@@ -2,7 +2,8 @@ frappe.provide("frappe.ui");
 
 export default class ListFilter {
 	constructor(opts) {
-		Object.assign(this, opts);
+		// @dokos
+		Object.assign(this, opts); // @dokos
 		this.can_add_global = frappe.user.has_role(["System Manager", "Administrator"]);
 		this.filters = [];
 		this.make();
@@ -13,10 +14,10 @@ export default class ListFilter {
 	make() {
 		// init dom
 		this.wrapper.html(`
-			<li class="input-area"></li>
-			<li class="sidebar-action">
+			<div class="input-area"></div>
+			<div class="sidebar-action">
 				<a class="saved-filters-preview">${__("Show Saved")}</a>
-			</li>
+			</div>
 			<div class="saved-filters"></div>
 		`);
 
@@ -56,9 +57,16 @@ export default class ListFilter {
 
 	refresh() {
 		this.get_list_filters().then(() => {
-			this.filters.length
-				? this.$saved_filters_preview.show()
-				: this.$saved_filters_preview.hide();
+			if (this.filters.length) {
+				// expand collapsible sections
+				this.wrapper.hasClass("hide") && this.section_title.trigger("click");
+				this.$saved_filters_preview.show();
+			} else {
+				// hide collapsible sections
+				!this.wrapper.hasClass("hide") && this.section_title.trigger("click");
+				this.$saved_filters_preview.hide();
+			}
+
 			const html = this.filters.map((filter) => this.filter_template(filter));
 			this.wrapper.find(".filter-pill").remove();
 			this.$saved_filters.append(html);
@@ -93,7 +101,6 @@ export default class ListFilter {
 		this.wrapper.on("click", ".filter-pill .filter-name", (e) => {
 			let $filter = $(e.currentTarget).parent(".filter-pill");
 			this.set_applied_filter($filter);
-
 			const name = $filter.attr("data-name");
 			this.list_view.filter_area.clear().then(() => {
 				this.list_view.filter_area.add(this.get_filters_values(name));

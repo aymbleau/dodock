@@ -1,6 +1,5 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-
 import os
 
 import frappe
@@ -30,6 +29,7 @@ ASSET_KEYS = (
 	"__templates",
 	"__custom_js",
 	"__custom_list_js",
+	"__workspaces",
 )
 
 
@@ -68,6 +68,7 @@ class FormMeta(Meta):
 			self.load_templates()
 			self.load_dashboard()
 			self.load_kanban_meta()
+			self.load_workspaces()
 
 		self.set("__assets_loaded", True)
 
@@ -76,6 +77,8 @@ class FormMeta(Meta):
 
 		for k in ASSET_KEYS:
 			d[k] = self.get(k)
+
+		# d['fields'] = d.get('fields', [])
 
 		for i, df in enumerate(d.get("fields") or []):
 			for k in ("search_fields", "is_custom_field", "linked_document_type"):
@@ -204,11 +207,13 @@ class FormMeta(Meta):
 		frappe.clear_last_message()
 
 		msg = _("Field {0} is referring to non-existing doctype {1}.").format(
-			frappe.bold(df.fieldname), _(frappe.bold(df.options))
+			frappe.bold(df.fieldname), frappe.bold(df.options)
 		)
 
 		if df.get("is_custom_field"):
-			custom_field_link = get_link_to_form("Custom Field", df.name, _("Custom Field"))
+			custom_field_link = get_link_to_form(
+				"Custom Field", df.name, _("Custom Field")
+			)  # @dokos: Translate
 			msg += " " + _("Please delete the field from {0} or add the required doctype.").format(
 				custom_field_link
 			)
@@ -260,6 +265,37 @@ class FormMeta(Meta):
 	def load_dashboard(self):
 		self.set("__dashboard", self.get_dashboard_data())
 
+	def load_workspaces(self):
+		Shortcut = frappe.qb.DocType("Workspace Shortcut")
+		Workspace = frappe.qb.DocType("Workspace")
+		shortcut = (
+			frappe.qb.from_(Shortcut)
+			.select(Shortcut.parent)
+			.inner_join(Workspace)
+			.on(Workspace.name == Shortcut.parent)
+			.where(Shortcut.link_to == self.name)
+			.where(Shortcut.type == "DocType")
+			.where(Workspace.public == 1)
+			.run()
+		)
+		if shortcut:
+			self.set("__workspaces", [shortcut[0][0]])
+		else:
+			Link = frappe.qb.DocType("Workspace Link")
+			link = (
+				frappe.qb.from_(Link)
+				.select(Link.parent)
+				.inner_join(Workspace)
+				.on(Workspace.name == Link.parent)
+				.where(Link.link_type == "DocType")
+				.where(Link.link_to == self.name)
+				.where(Workspace.public == 1)
+				.run()
+			)
+
+			if link:
+				self.set("__workspaces", [link[0][0]])
+
 	def load_kanban_meta(self):
 		self.load_kanban_column_fields()
 
@@ -284,7 +320,7 @@ def get_code_files_via_hooks(hook, name, country=None):  # @dokos
 		if not code_hook:
 			continue
 
-		files = code_hook.get(name, {}).get(country, []) if country else code_hook.get(name, [])
+		files = code_hook.get(name, {}).get(country, []) if country else code_hook.get(name, [])  # @dokos
 		if not isinstance(files, list):
 			files = [files]
 

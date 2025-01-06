@@ -1,8 +1,9 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2020, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 # Author - Shivam Mishra <shivam@frappe.io>
+
 from functools import wraps
-from json import dumps, loads
+from json import JSONDecodeError, dumps, loads
 
 import frappe
 from frappe import DoesNotExistError, ValidationError, _, _dict
@@ -14,8 +15,8 @@ from frappe.cache_manager import (
 	build_table_count_cache,
 )
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
-from frappe.desk.notifications import get_notification_for_doctype
-from frappe.utils.caching import request_cache
+from frappe.desk.notifications import get_notification_for_doctype  # @dokos
+from frappe.utils.caching import request_cache  # @dokos
 
 
 def handle_not_exist(fn):
@@ -32,6 +33,7 @@ def handle_not_exist(fn):
 
 @request_cache
 def get_workspace_extensions():
+	# @dokos(function)
 	out: dict[str, list[str]] = {}
 
 	if frappe.conf.developer_mode:
@@ -51,14 +53,14 @@ class Workspace:
 		self.page_name = page.get("name")
 		self.page_title = page.get("title")
 		self.public_page = page.get("public")
-		self.onboarding_list = []
+		self.onboarding_list = []  # @dokos
 		self.workspace_manager = "Workspace Manager" in frappe.get_roles()
 
 		self.user = frappe.get_user()
 		self.allowed_modules = self.get_cached("user_allowed_modules", self.get_allowed_modules)
 
 		self.doc = frappe.get_cached_doc("Workspace", self.page_name)
-		self.doc.extensions = get_workspace_extensions().get(self.page_name) or []
+		self.doc.extensions = get_workspace_extensions().get(self.page_name) or []  # @dokos
 
 		if (
 			self.doc
@@ -76,6 +78,7 @@ class Workspace:
 		if not minimal:
 			if self.doc.content:
 				self.onboarding_list = [
+					# @dokos: More robust
 					x.get("data", {}).get("onboarding_name")
 					for x in loads(self.doc.content)
 					if x.get("type") == "onboarding"
@@ -83,7 +86,6 @@ class Workspace:
 			self.onboardings = []
 
 			self.table_counts = get_table_with_counts()
-
 		self.restricted_doctypes = (
 			frappe.cache.get_value("domain_restricted_doctypes") or build_domain_restricted_doctype_cache()
 		)
@@ -145,6 +147,7 @@ class Workspace:
 		if frappe.db.get_value("Module Onboarding", onboarding, "is_complete"):
 			return None
 
+		# @dokos
 		locale_onboarding = frappe.db.get_value(
 			"Module Onboarding", dict(reference_module_onboarding=onboarding, language=frappe.local.lang)
 		)
@@ -218,13 +221,16 @@ class Workspace:
 			else:
 				item.incomplete_dependencies = ""
 
-		if item.get("link_type") == "DocType":
+		if item.get("link_type") == "DocType":  # @dokos
 			name = item.get("link_to")
 			item["open_count"] = get_notification_for_doctype(name)
 
-			if item.onboard:
-				# Mark Spotlights for initial
+		if item.onboard:
+			# Mark Spotlights for initial
+			if item.get("type") == "doctype":
+				name = item.get("name")
 				count = self._doctype_contains_a_record(name)
+
 				item["count"] = count
 
 		if item.get("link_type") == "DocType":
@@ -271,8 +277,12 @@ class Workspace:
 			for item in links:
 				item = _dict(item)
 
-				# Condition: based on country
+				# @dokos: Condition: based on user
 				if item.only_for and item.only_for != default_country:
+					continue
+
+				# Condition: based on country
+				if item.country and item.country != default_country:
 					continue
 
 				# Check if user is allowed to view
@@ -286,11 +296,11 @@ class Workspace:
 				else:
 					new_card = card.as_dict().copy()
 				new_card["links"] = new_items
-				new_card["original_label"] = new_card["label"]
+				new_card["original_label"] = new_card["label"]  # @dokos
 				new_card["label"] = _(new_card["label"])
 
 				if new_card.get("parent") in self.doc.extensions:
-					new_card["extension"] = True
+					new_card["extension"] = True  # @dokos
 
 				new_data.append(new_card)
 
@@ -303,11 +313,12 @@ class Workspace:
 			charts = self.doc.charts
 
 			for extension in self.doc.extensions:
-				charts.extend(frappe.get_cached_doc("Workspace", extension).charts)
+				charts.extend(frappe.get_cached_doc("Workspace", extension).charts)  # @dokos
 
 			for chart in charts:
 				if frappe.has_permission("Dashboard Chart", doc=chart.chart_name):
 					# Translate label
+					# @dokos
 					chart = chart.as_dict()
 					chart["original_label"] = chart.label if chart.label else chart.chart_name
 					chart["label"] = _(chart.label) if chart.label else _(chart.chart_name)
@@ -327,7 +338,7 @@ class Workspace:
 		shortcuts = self.doc.shortcuts
 
 		for extension in self.doc.extensions:
-			shortcuts.extend(frappe.get_cached_doc("Workspace", extension).shortcuts)
+			shortcuts.extend(frappe.get_cached_doc("Workspace", extension).shortcuts)  # @dokos
 
 		for item in shortcuts:
 			new_item = item.as_dict().copy()
@@ -340,11 +351,11 @@ class Workspace:
 						new_item["ref_doctype"] = report.get("ref_doctype")
 
 				# Translate label
-				new_item["original_label"] = item.label if item.label else item.link_to
+				new_item["original_label"] = item.label if item.label else item.link_to  # @dokos
 				new_item["label"] = _(item.label) if item.label else _(item.link_to)
 
 				if new_item.get("parent") in self.doc.extensions:
-					new_item["extension"] = True
+					new_item["extension"] = True  # @dokos
 
 				items.append(new_item)
 
@@ -356,17 +367,17 @@ class Workspace:
 		quick_lists = self.doc.quick_lists
 
 		for extension in self.doc.extensions:
-			quick_lists.extend(frappe.get_cached_doc("Workspace", extension).quick_lists)
+			quick_lists.extend(frappe.get_cached_doc("Workspace", extension).quick_lists)  # @dokos
 
 		for item in quick_lists:
 			if self.is_item_allowed(item.document_type, "doctype"):
 				new_item = item.as_dict().copy()
 
 				if new_item.get("parent") in self.doc.extensions:
-					new_item["extension"] = True
+					new_item["extension"] = True  # @dokos
 
 				# Translate label
-				new_item["original_label"] = item.label if item.label else item.document_type
+				new_item["original_label"] = item.label if item.label else item.document_type  # @dokos
 				new_item["label"] = _(item.label) if item.label else _(item.document_type)
 
 				items.append(new_item)
@@ -381,7 +392,7 @@ class Workspace:
 				if onboarding_doc:
 					item = {
 						"label": _(onboarding),
-						"original_label": onboarding,
+						"original_label": onboarding,  # @dokos
 						"title": _(onboarding_doc.title),
 						"subtitle": _(onboarding_doc.subtitle),
 						"success": _(onboarding_doc.success_message),
@@ -414,6 +425,7 @@ class Workspace:
 			for number_card in number_cards:
 				if frappe.has_permission("Number Card", doc=number_card.number_card_name):
 					# Translate label
+					# @dokos
 					new_card = number_card.as_dict().copy()
 					new_card["original_label"] = number_card.label or number_card.number_card_name
 					new_card["label"] = (
@@ -467,12 +479,16 @@ def get_desktop_page(page):
 			"custom_blocks": workspace.custom_blocks,
 		}
 	except DoesNotExistError:
+		frappe.log_error("Workspace Missing")
 		return {}
 
 
 @frappe.whitelist()
 def get_workspace_sidebar_items():
 	"""Get list of sidebar items for desk"""
+
+	from frappe.modules.utils import get_module_app
+
 	has_access = "Workspace Manager" in frappe.get_roles()
 
 	# don't get domain restricted pages
@@ -482,12 +498,15 @@ def get_workspace_sidebar_items():
 	# adding None to allowed_domains to include pages without domain restriction
 	filters = {
 		"restrict_to_domain": ["in", frappe.get_active_domains()],
-		"for_user": ("in", (None, frappe.session.user)),
+		"for_user": ("in", (None, frappe.session.user)),  # @dokos
 		"module": ["not in", blocked_modules],
 	}
 
+	# if has_access:  # @dokos
+	# 	filters = []  # @dokos
+
 	if not frappe.conf.developer_mode:
-		filters["extends_page"] = ("is", "not set")
+		filters["extends_page"] = ("is", "not set")  # @dokos
 
 	# pages sorted based on sequence id
 	order_by = "sequence_id asc"
@@ -500,20 +519,28 @@ def get_workspace_sidebar_items():
 		"public",
 		"module",
 		"icon",
-		"color",
-		"is_standard",
+		"color",  # @dokos
+		"is_standard",  # @dokos
 		"is_hidden",
+		"app",
+		"type",
+		"link_type",
+		"link_to",
+		"external_link",
 	]
 	all_pages = frappe.get_all(
-		"Workspace",
-		fields=fields,
-		filters=filters,
-		order_by=order_by,
-		ignore_permissions=True,
+		"Workspace", fields=fields, filters=filters, order_by=order_by, ignore_permissions=True
 	)
 	pages = []
 	private_pages = []
-	pages = []
+
+	# get additional settings from Work Settings
+	try:
+		workspace_visibilty = loads(
+			frappe.db.get_single_value("Workspace Settings", "workspace_visibility_json") or "{}"
+		)
+	except JSONDecodeError:
+		workspace_visibilty = {}
 
 	# Filter Page based on Permission
 	for page in all_pages:
@@ -521,23 +548,41 @@ def get_workspace_sidebar_items():
 			workspace = Workspace(page, True)
 			if has_access or workspace.is_permitted():
 				if workspace.page_name == "Welcome Workspace":
-					continue
+					continue  # @dokos
 				if page.public and (has_access or not page.is_hidden):
 					pages.append(page)
 				elif page.for_user == frappe.session.user:
 					private_pages.append(page)
 				page["label"] = _(page.get("name"))
-		except frappe.PermissionError:
-			continue
 
+			if page["name"] in workspace_visibilty:
+				page["visibility"] = workspace_visibilty[page["name"]]
+
+			if not page["app"] and page["module"]:
+				page["app"] = frappe.db.get_value("Module Def", page["module"], "app_name") or get_module_app(
+					page["module"]
+				)
+			if page["link_type"] == "Report":
+				report_type, ref_doctype = frappe.db.get_value(
+					"Report", page["link_to"], ["report_type", "ref_doctype"]
+				)
+				page["report"] = {
+					"report_type": report_type,
+					"ref_doctype": ref_doctype,
+				}
+
+		except frappe.PermissionError:
+			pass
 	if private_pages:
 		pages.extend(private_pages)
 
 	if len(pages) == 0:
-		pages = [frappe.get_doc("Workspace", "Welcome Workspace").as_dict()]
-		pages[0]["label"] = _("Welcome Workspace")
+		pages.append(next((x for x in all_pages if x["title"] == "Welcome Workspace"), None))
 
 	return {
+		"workspace_setup_completed": frappe.db.get_single_value(
+			"Workspace Settings", "workspace_setup_completed"
+		),
 		"pages": pages,
 		"has_access": has_access,
 		"has_create_access": frappe.has_permission(doctype="Workspace", ptype="create"),
@@ -638,7 +683,7 @@ def save_new_widget(doc, page, blocks, new_widgets):
 		config: {json_config}
 		exception: {e}
 		"""
-		doc.log_error(_("Could not save customization"), log)
+		doc.log_error(_("Could not save customization"), log)  # @dokos
 		raise
 
 	return True
@@ -734,4 +779,8 @@ def update_onboarding_step(name, field, value):
 	        value: Value to be updated
 
 	"""
+	# from frappe.utils.telemetry import capture
+
 	frappe.db.set_value("Onboarding Step", name, field, value)
+
+	# capture(frappe.scrub(name), app="frappe_onboarding", properties={field: value})

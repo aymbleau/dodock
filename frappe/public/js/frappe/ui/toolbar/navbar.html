@@ -26,7 +26,7 @@
 							id="navbar-search"
 							type="text"
 							class="form-control"
-							placeholder="{%= __('Search or type a command ({0})', [frappe.utils.is_mac() ? '⌘ + G' : 'Ctrl + G']) %}"
+							placeholder="{%= __('Search or type a command ({0})', [frappe.utils.is_mac() ? '⌘ + K' : 'Ctrl + K']) %}"
 							aria-haspopup="true"
 						>
 						<span class="search-icon">
@@ -45,11 +45,11 @@
 						>
 							<span class="notifications-seen">
 								<span class="sr-only">{{ __("No new notifications") }}</span>
-								<svg class="icon icon-md"><use href="#icon-notification"></use></svg>
+								{{ frappe.utils.icon("notification") }}
 							</span>
 							<span class="notifications-unseen">
 								<span class="sr-only">{{ __("You have unseen notifications") }}</span>
-								<svg class="icon icon-md"><use href="#icon-notification-with-indicator"></use></svg>
+								{{ frappe.utils.icon("notification-with-indicator") }}
 							</span>
 						</button>
 						<div class="dropdown-menu notifications-list dropdown-menu-right" role="menu">
@@ -73,7 +73,7 @@
 							aria-expanded="true"
 						>
 							<span>
-								<svg class="es-icon es-line icon-sm"><use href="#es-line-chat-alt"></use></svg>
+								{{ frappe.utils.icon("es-line-chat-alt") }}
 							</span>
 						</button>
 					</li>
@@ -88,7 +88,7 @@
 							style="line-height:2;"
 						>
 							{{ __("Help") }}
-							<svg class="es-icon icon-xs"><use href="#es-line-down"></use></svg>
+							{{ frappe.utils.icon("es-line-down", "xs") }}
 						</button>
 						<div class="dropdown-menu dropdown-menu-right" id="toolbar-help" role="menu">
 							<div id="help-links"></div>

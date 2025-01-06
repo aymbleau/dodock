@@ -8,7 +8,7 @@ frappe.provide("frappe.views");
 
 frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 	get view_name() {
-		// __("Report")
+		// @dokos: __("Report")
 		return "Report";
 	}
 
@@ -18,7 +18,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 
 	setup_defaults() {
 		super.setup_defaults();
-		this.page_title = __("Report: {0}", [this.page_title]);
+		this.page_title = __("Report: {0}", [this.page_title]); // @dokos
 		this.view = "Report";
 
 		const route = frappe.get_route();
@@ -50,7 +50,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		this.setup_columns();
 		super.setup_new_doc_event();
 		this.setup_events();
-		this.page.main.addClass("report-view");
+		this.page.main.parent().addClass("report-view");
 	}
 
 	setup_events() {
@@ -99,7 +99,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		);
 		this.$paging_area
 			.find(".level-left")
-			.after(`<span class="comparison-message text-muted">${message}</span>`);
+			.after(`<span class="comparison-message text-extra-muted">${message}</span>`);
 	}
 
 	setup_sort_selector() {
@@ -197,7 +197,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 
 		// extract user_info for assignments
 		Object.assign(frappe.boot.user_info, data.user_info);
-		delete data.user_info;
+		delete data.user_info; // @dokos
 
 		data = frappe.utils.dict(data.keys, data.values);
 
@@ -224,11 +224,12 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 			return;
 		}
 		this.setup_datatable(this.data);
-		this.datatable.bodyScrollable.style.removeProperty("height");
-		this.datatable.bodyScrollable.style.height = Math.max(this.data.length, 40) + "vw";
+		this.datatable.bodyScrollable.style.removeProperty("height"); // @dokos
+		this.datatable.bodyScrollable.style.height = Math.max(this.data.length, 40) + "vw"; // @dokos
 	}
 
 	get_count_element() {
+		if (!this.$paging_area) return $("<span>"); // @dokos
 		let $count = this.$paging_area.find(".list-count");
 		if (!$count.length) {
 			$count = $("<span>")
@@ -544,7 +545,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		this.$charts_wrapper.removeClass("hidden");
 
 		this.chart = new frappe.Chart(this.$charts_wrapper.find(".charts-inner-wrapper")[0], {
-			title: __("{0} Chart", [__(this.doctype)]),
+			title: __("{0} Chart", [__(this.doctype)]), // @dokos
 			data: data,
 			type: args.chart_type,
 			truncateLegends: 1,
@@ -892,6 +893,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		const index = this.fields.findIndex((f) => column.field === f[0]);
 		if (index === -1) return;
 		const field = this.fields[index];
+
 		if (field[0] === "name") {
 			this.refresh();
 			frappe.throw(__("Cannot remove ID field"));
@@ -978,7 +980,6 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 				parent: cdt,
 			});
 		});
-
 		return out;
 	}
 
@@ -1081,7 +1082,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		// child table index column
 		if (fieldname === "idx" && doctype !== this.doctype) {
 			docfield = {
-				label: __("Index"),
+				label: __("Index"), // @dokos
 				fieldtype: "Int",
 				parent: doctype,
 			};
@@ -1155,6 +1156,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		}
 
 		if (docfield.fieldname === "_assign") {
+			// @dokos
 			docfield.formatter = (value) => {
 				let text = "";
 				const values = JSON.parse(value || "[]");
@@ -1340,6 +1342,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 							report_type: "Report Builder",
 							title: r.message,
 						};
+
 						frappe.set_route("List", this.doctype, "Report", r.message);
 						return;
 					}
@@ -1591,7 +1594,6 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 					`);
 
 					frappe.utils.setup_search(d.$body, ".unit-checkbox", ".label-area");
-
 					d.show();
 				},
 			},
@@ -1603,15 +1605,6 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 				action: () => {
 					const args = this.get_args();
 					const selected_items = this.get_checked_items(true);
-					let fields = [
-						{
-							fieldtype: "Select",
-							label: __("Select File Type"),
-							fieldname: "file_format_type",
-							options: ["Excel", "CSV"],
-							default: "Excel",
-						},
-					];
 
 					let extra_fields = [];
 					if (this.list_view_settings.disable_count) {
@@ -1642,13 +1635,12 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 						});
 					}
 
-					const d = new frappe.ui.Dialog({
-						title: __("Export Report: {0}", [__(this.doctype)]),
-						fields: fields,
-						primary_action_label: __("Download"),
-						primary_action: (data) => {
+					const d = frappe.report_utils.get_export_dialog(
+						__(this.doctype),
+						extra_fields,
+						(data) => {
 							args.cmd = "frappe.desk.reportview.export_query";
-							args.file_format_type = data.file_format_type;
+							args.file_format_type = data.file_format;
 							args.title = this.report_name || this.doctype;
 							args.translate_values = data.translate_values;
 
@@ -1677,8 +1669,8 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 							open_url_post(frappe.request.url, args);
 
 							d.hide();
-						},
-					});
+						}
+					);
 
 					d.show();
 				},
@@ -1733,6 +1725,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 
 		// user permissions
 		if (this.report_name && frappe.model.can_set_user_permissions("Report")) {
+			// @dokos
 			items.push({
 				label: __("User Permissions"),
 				action: () => {

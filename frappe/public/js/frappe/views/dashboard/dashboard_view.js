@@ -2,11 +2,12 @@ frappe.provide("frappe.views");
 
 frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 	get view_name() {
-		// __("Dashboard")
+		// @dokos: __("Dashboard")
 		return "Dashboard";
 	}
 
 	async setup_defaults() {
+		// @dokos
 		await super.setup_defaults();
 		this.page_title = __("{0} Dashboard", [__(this.page_title)]);
 		this.dashboard_settings =
@@ -17,7 +18,6 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 
 	setup_page() {
 		this.hide_sidebar = true;
-		this.hide_page_form = true;
 		this.hide_page_form = true;
 		this.hide_filters = true;
 		this.hide_sort_selector = true;
@@ -33,7 +33,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 		this.setup_dashboard_customization();
 		this.make_dashboard();
 
-		this.filter_area && this.filter_area.$filter_list_wrapper.hide();
+		this.filter_area?.$filter_list_wrapper?.hide(); // @dokos
 	}
 
 	setup_dashboard_customization() {
@@ -200,11 +200,11 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 				${__("Customize")}
 			</button></p>`;
 
-		const empty_state_image = "/assets/frappe/images/ui-states/list-empty-state.svg";
-
 		const empty_state_html = `<div class="msg-box no-border empty-dashboard">
 			<div>
-				<img src="${empty_state_image}" alt="Generic Empty State" class="null-state">
+				<svg class="icon icon-xl" style="stroke: var(--text-light);">
+					<use href="#icon-small-file"></use>
+				</svg>
 			</div>
 			${no_result_message_html}
 			${customize_button}
@@ -292,6 +292,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					fieldtype: "Select",
 					label: __("Choose an existing chart or create a new chart"),
 					options: [
+						// @dokos
 						{
 							value: "New Chart",
 							label: __("New Chart"),
@@ -304,14 +305,14 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					reqd: 1,
 				},
 				{
-					label: __("Chart"),
+					label: __("Chart"), // @dokos
 					fieldname: "chart",
 					fieldtype: "Link",
 					get_query: () => {
 						return {
 							query: "frappe.desk.doctype.dashboard_chart.dashboard_chart.get_charts_for_user",
 							filters: {
-								document_type: ["in", [this.doctype, ""]],
+								document_type: ["in", [this.doctype, ""]], // @dokos
 							},
 						};
 					},
@@ -324,7 +325,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					depends_on: 'eval: doc.new_or_existing == "New Chart"',
 				},
 				{
-					label: __("Chart Label"),
+					label: __("Chart Label"), // @dokos
 					fieldname: "label",
 					fieldtype: "Data",
 					mandatory_depends_on: 'eval: doc.new_or_existing == "New Chart"',
@@ -334,7 +335,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					fieldtype: "Column Break",
 				},
 				{
-					label: __("Chart Type"),
+					label: __("Chart Type"), // @dokos
 					fieldname: "chart_type",
 					fieldtype: "Select",
 					options: ["Time Series", "Group By"],
@@ -343,19 +344,19 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 				{
 					fieldname: "sb_2",
 					fieldtype: "Section Break",
-					label: __("Chart Config"),
+					label: __("Chart Config"), // @dokos
 					depends_on:
 						'eval: doc.chart_type == "Time Series" && doc.new_or_existing == "New Chart"',
 				},
 				{
-					label: __("Function"),
+					label: __("Function"), // @dokos
 					fieldname: "chart_function",
 					fieldtype: "Select",
 					options: ["Count", "Sum", "Average"],
 					default: "Count",
 				},
 				{
-					label: __("Timespan"),
+					label: __("Timespan"), // @dokos
 					fieldtype: "Select",
 					fieldname: "timespan",
 					depends_on: 'eval: doc.chart_type == "Time Series"',
@@ -367,21 +368,21 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					fieldtype: "Column Break",
 				},
 				{
-					label: __("Value Based On"),
+					label: __("Value Based On"), // @dokos
 					fieldtype: "Select",
 					fieldname: "based_on",
 					options: fields.value_fields,
 					depends_on: 'eval: doc.chart_function=="Sum"',
 				},
 				{
-					label: __("Time Series Based On"),
+					label: __("Time Series Based On"), // @dokos
 					fieldtype: "Select",
 					fieldname: "based_on",
 					options: fields.date_fields,
 					mandatory_depends_on: 'eval: doc.chart_type == "Time Series"',
 				},
 				{
-					label: __("Time Interval"),
+					label: __("Time Interval"), // @dokos
 					fieldname: "time_interval",
 					fieldtype: "Select",
 					depends_on: 'eval: doc.chart_type == "Time Series"',
@@ -391,19 +392,19 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 				{
 					fieldname: "sb_2",
 					fieldtype: "Section Break",
-					label: __("Chart Config"),
+					label: __("Chart Config"), // @dokos
 					depends_on:
 						'eval: doc.chart_type == "Group By" && doc.new_or_existing == "New Chart"',
 				},
 				{
-					label: __("Group By Type"),
+					label: __("Group By Type"), // @dokos
 					fieldname: "group_by_type",
 					fieldtype: "Select",
 					options: ["Count", "Sum", "Average"],
 					default: "Count",
 				},
 				{
-					label: __("Aggregate Function Based On"),
+					label: __("Aggregate Function Based On"), // @dokos
 					fieldtype: "Select",
 					fieldname: "aggregate_function_based_on",
 					options: fields.aggregate_function_fields,
@@ -414,14 +415,14 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					fieldtype: "Column Break",
 				},
 				{
-					label: __("Group By Based On"),
+					label: __("Group By Based On"), // @dokos
 					fieldtype: "Select",
 					fieldname: "group_by_based_on",
 					options: fields.group_by_fields,
 					default: "Last Year",
 				},
 				{
-					label: __("Number of Groups"),
+					label: __("Number of Groups"), // @dokos
 					fieldtype: "Int",
 					fieldname: "number_of_groups",
 					default: 0,
@@ -432,7 +433,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					depends_on: 'eval: doc.new_or_existing == "New Chart"',
 				},
 				{
-					label: __("Chart Type"),
+					label: __("Chart Type"), // @dokos
 					fieldname: "type",
 					fieldtype: "Select",
 					options: ["Line", "Bar", "Percentage", "Pie"],
@@ -443,7 +444,7 @@ frappe.views.DashboardView = class DashboardView extends frappe.views.ListView {
 					fieldtype: "Column Break",
 				},
 				{
-					label: __("Chart Color"),
+					label: __("Chart Color"), // @dokos
 					fieldname: "color",
 					fieldtype: "Color",
 					depends_on: 'eval: doc.new_or_existing == "New Chart"',

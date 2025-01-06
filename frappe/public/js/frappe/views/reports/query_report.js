@@ -105,9 +105,9 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	get_no_result_message() {
 		return `<div class="msg-box no-border">
-			<div>
-				<img src="/assets/frappe/images/ui-states/list-empty-state.svg" alt="Generic Empty State" class="null-state">
-			</div>
+			<svg class="icon icon-xl mb-4" style="stroke: var(--text-light);">
+				<use href="#icon-table"></use>
+			</svg>
 			<p>${__("Nothing to show")}</p>
 		</div>`;
 	}
@@ -124,9 +124,9 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 					this.refresh();
 				} else {
 					let alert_message = `Report ${this.report_name} generated.
-						<a href="/app/query-report/${this.report_name}/?prepared_report_name=${data.name}">${__(
-						"View"
-					)}</a>`;
+						<a href="/app/query-report/${this.report_name}/?prepared_report_name=${data.name}">
+						${__("View")}
+					</a>`; // @dokos
 					frappe.show_alert({ message: alert_message, indicator: "orange" });
 				}
 			}
@@ -389,12 +389,12 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 					"New {0} {1} added to Dashboard {2}",
 					[__(doctype), name, dashboard_route_html],
 					doctype
-				);
+				); // @dokos
 			} else {
-				message = __("New {0} {1} created", [doctype, name], doctype);
+				message = __("New {0} {1} created", [__(doctype), name], doctype); // @dokos
 			}
 
-			frappe.msgprint(message, __("New {0} Created", [doctype], doctype));
+			frappe.msgprint(message, __("New {0} Created", [__(doctype)], doctype)); // @dokos
 		});
 	}
 
@@ -440,10 +440,12 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 							this.report_settings.html_format = settings.html_format;
 							this.report_settings.execution_time = settings.execution_time || 0;
 							frappe.query_reports[this.report_name] = this.report_settings;
+
 							if (this.report_doc.filters && !this.report_settings.filters) {
 								// add configured filters
 								this.report_settings.filters = this.report_doc.filters;
 							}
+
 							resolve();
 						});
 					})
@@ -1006,7 +1008,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			}
 
 			if (this.report_doc.use_tabulator) {
-				this.datatable = new TabulatorDataTable(this.$report[0], datatable_options);
+				this.datatable = new TabulatorDataTable(this.$report[0], datatable_options); // @dokos
 			} else {
 				this.datatable = new window.DataTable(this.$report[0], datatable_options);
 			}
@@ -1022,9 +1024,9 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	show_loading_screen() {
 		const loading_state = `<div class="msg-box no-border">
-			<div>
-				<img src="/assets/frappe/images/ui-states/list-empty-state.svg" alt="Generic Empty State" class="null-state">
-			</div>
+			<svg class="icon icon-xl mb-4" style="stroke: var(--text-light);">
+				<use href="#icon-table"></use>
+			</svg>
 			<p>${__("Loading")}...</p>
 		</div>`;
 
@@ -1047,7 +1049,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 		if (!(options && options.data && options.data.labels && options.data.labels.length > 0))
 			return;
 
-		options.tooltipOptions = {};
+		options.tooltipOptions = {}; // @dokos
 		if (options.fieldtype) {
 			options.tooltipOptions = {
 				formatTooltipY: (d) =>
@@ -1062,7 +1064,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 					),
 			};
 		}
-
 		options.axisOptions = {
 			shortenYAxisNumbers: 1,
 			numberFormatter: frappe.utils.format_chart_axis_number,
@@ -1070,10 +1071,12 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 		options.height = 280;
 
 		if (!options.colors || !options.colors.length) {
+			// @dokos
 			options.colors = ["green", "light-blue", "orange", "red", "yellow"];
 		}
 
 		if (this.report_settings.update_chart_data) {
+			// @dokos
 			options = this.report_settings.update_chart_data(options);
 		}
 
@@ -1139,7 +1142,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			fields: [
 				{
 					fieldname: "x_field",
-					label: __("X Field"),
+					label: __("X Field"), // @dokos
 					fieldtype: "Select",
 					default: me.chart_fields ? me.chart_fields.x_field : null,
 					options: field_options.non_numeric_fields,
@@ -1150,7 +1153,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				},
 				{
 					fieldname: "chart_type",
-					label: __("Type of Chart"),
+					label: __("Type of Chart"), // @dokos
 					fieldtype: "Select",
 					options: ["Bar", "Line", "Percentage", "Pie", "Donut"],
 					default: me.chart_fields ? me.chart_fields.chart_type : "Bar",
@@ -1158,7 +1161,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				{
 					fieldname: "sb_1",
 					fieldtype: "Section Break",
-					label: __("Y Axis"),
+					label: __("Y Axis"), // @dokos
 				},
 				{
 					fieldname: "y_axis_fields",
@@ -1184,22 +1187,22 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				{
 					fieldname: "preview_chart_button",
 					fieldtype: "Button",
-					label: __("Preview Chart"),
+					label: __("Preview Chart"), // @dokos
 					click: preview_chart,
 				},
 				{
 					fieldname: "sb_2",
 					fieldtype: "Section Break",
-					label: __("Chart Preview"),
+					label: __("Chart Preview"), // @dokos
 				},
 				{
 					fieldname: "chart_preview",
-					label: __("Chart Preview"),
+					label: __("Chart Preview"), // @dokos
 					fieldtype: "HTML",
 				},
 				{
 					fieldname: "create_dashoard_chart",
-					label: __("Add Chart to Dashboard"),
+					label: __("Add Chart to Dashboard"), // @dokos
 					fieldtype: "Button",
 					hidden: 1,
 					click: () => {
@@ -1720,7 +1723,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 								fieldname: "doctype",
 								label: __("From Document Type"),
 								options: this.linked_doctypes?.map((df) => ({
-									label: __(df.doctype),
+									label: __(df.doctype), // @dokos
 									value: df.doctype,
 								})),
 								change: () => {
@@ -1824,7 +1827,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 						doctype: "Report",
 						name: this.report_name,
 					}),
-				condition: () => frappe.model.can_set_user_permissions("Report"),
+				condition: () => frappe.model.can_set_user_permissions("Report"), // @dokos
 				standard: true,
 			},
 		];
@@ -1992,12 +1995,11 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 		this.$report_footer = $(`<div class="report-footer text-muted"></div>`).appendTo(
 			this.page.main
 		);
-
 		if (this.tree_report) {
 			this.$tree_footer = $(`<div class="tree-footer col-md-3">
 				<div class="input-group">
-				  <input id="tree-level" type="number" class="form-control" aria-label="Tree Level" value="2">
-					<button class="btn btn-xs btn-secondary" data-action="set_tree_level">
+					<input hidden="@dokos" id="tree-level" type="number" class="form-control" aria-label="Tree Level" value="2">
+					<button hidden="@dokos" class="btn btn-xs btn-secondary" data-action="set_tree_level">
 						${__("Set Level")}</button>
 					<button class="btn btn-xs btn-default" data-action="expand_all_rows">
 						${__("Expand All")}</button>
@@ -2009,7 +2011,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 			this.$tree_footer.find("[data-action=collapse_all_rows]").show();
 			this.$tree_footer.find("[data-action=expand_all_rows]").hide();
 
-			this.report_settings.collapse_all_rows && this.collapse_all_rows();
+			this.report_settings.collapse_all_rows && this.collapse_all_rows(); // @dokos
 		}
 
 		const message = __(
@@ -2024,7 +2026,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	expand_all_rows() {
 		this.$tree_footer.find("[data-action=expand_all_rows]").hide();
-		this.datatable.bodyScrollable.style.removeProperty("height");
 		let rows = this.datatable.rowmanager.datamanager.getRows();
 		let maxDepth = rows.reduce((max, row) => {
 			return Math.max(max, row.meta.indent || 0);
@@ -2032,14 +2033,11 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 		var treeLevel = maxDepth + 1;
 		this.$tree_footer.find("#tree-level").val(treeLevel);
 		this.datatable.rowmanager.expandAllNodes();
-		this.datatable.bodyScrollable.style.removeProperty("height");
-		this.datatable.bodyScrollable.style.height = Math.max(this.data.length, 40) + "vw";
 		this.$tree_footer.find("[data-action=collapse_all_rows]").show();
 	}
 
 	collapse_all_rows() {
 		this.$tree_footer.find("[data-action=collapse_all_rows]").hide();
-		this.datatable.bodyScrollable.style.removeProperty("height");
 		this.$tree_footer.find("#tree-level").val(1);
 		this.datatable.rowmanager.collapseAllNodes();
 		this.$tree_footer.find("[data-action=expand_all_rows]").show();
@@ -2068,7 +2066,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 	}
 
 	message_div(message) {
-		return `<div class='flex justify-center align-center text-muted' style='height: 50vh;'>
+		return `<div class='flex justify-center align-center text-muted' style='height: calc(100vh - 280px);'>
 			<div>${message}</div>
 		</div>`;
 	}

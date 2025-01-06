@@ -1,10 +1,9 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-
 
 import frappe
 from frappe import _
-from frappe.installer import update_site_config
+from frappe.installer import update_site_config  # @dokos
 from frappe.model import no_value_fields
 from frappe.model.document import Document
 from frappe.utils import cint, today
@@ -185,9 +184,7 @@ class SystemSettings(Document):
 		if frappe.flags.update_last_reset_password_date:
 			update_last_reset_password_date()
 
-		self.update_lang_in_site_config()
-
-	def update_lang_in_site_config(self):
+		# @dokos: Update lang in site config
 		if frappe.conf.lang != self.language:
 			update_site_config("lang", self.language)
 
@@ -231,5 +228,6 @@ def load():
 
 
 @frappe.whitelist(allow_guest=True)
-def get_timezone():
+def get_timezone():  # @dokos
+	frappe.log_error("DEPRECATED: frappe.core.doctype.system_settings.system_settings.get_timezone")
 	return frappe.db.get_single_value("System Settings", "time_zone")

@@ -5,6 +5,8 @@
 {% endblock %}
 
 {% block title %} {{ _(title) }} {% endblock %}
+{% if hide_navbar %}{% block navbar %}{% endblock %}{% endif %}
+{% if hide_footer %}{% block footer %}{% endblock %}{% endif %}
 
 {% block breadcrumbs %}{% endblock %}
 
@@ -68,7 +70,7 @@
 				<div class="title">
 					<div class="web-form-title ellipsis">
 						{% if show_list and not is_new %}
-							<h1 class="ellipsis">{{ _(web_form_title) or "" }}</h1>
+							<h1 class="ellipsis">{{ _(web_form_title or "") }}</h1>
 							<p class="ellipsis">{{ _(title) }}</p>
 						{% else %}
 							<h1 class="ellipsis">{{ _(title) }}</h1>
@@ -163,6 +165,8 @@
 
 {% block script %}
 	<script>
+		{# frappe.boot = {{ boot }}; #}
+		{# frappe._messages = {{ translated_messages }}; #}
 		frappe.web_form_doc = {{ web_form_doc | json }};
 		frappe.reference_doc = {{ reference_doc | json }};
 		function in_iframe() {
@@ -183,7 +187,6 @@
 			$('.page_content').css('padding-left', 'unset').css('padding-right', 'unset');
 		}
 	</script>
-
 	{{ include_script("web_form.bundle.js") }}
 
 	<script>

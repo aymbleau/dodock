@@ -6,6 +6,8 @@
 	border: 1px solid var(--table-border-color);
 	border-radius: var(--border-radius-md);
 	color: var(--text-color);
+	min-height: 150px;
+	background-color: var(--subtle-accent);
 }
 
 .form-grid.error {
@@ -14,17 +16,24 @@
 
 .grid-heading-row {
 	border-bottom: 1px solid var(--table-border-color);
-	color: var(--text-muted);
-	background-color: var(--subtle-fg);
+	color: var(--text-muted); // @dokos
+	background-color: var(--subtle-fg); // @dokos
 	@include get_textstyle("sm", "regular");
 	// height: 32px;
 	padding: 0 !important;
 	border-top-left-radius: var(--border-radius-md);
 	border-top-right-radius: var(--border-radius-md);
 
-	// &.with-filter {
+	.grid-row {
+		background-color: var(--subtle-fg);
+		border-top-left-radius: var(--border-radius-md);
+		border-top-right-radius: var(--border-radius-md);
+	}
+
+	// &.with-filter { // @dokos: TODO check if relevant
 	// 	height: 64px;
 	// }
+
 	.filter-row {
 		background-color: var(--subtle-fg);
 
@@ -122,9 +131,16 @@
 	}
 }
 
+.grid-empty {
+	height: 110px;
+	background-color: var(--subtle-accent);
+	display: flex;
+	vertical-align: middle;
+}
+
 .grid-static-col,
 .row-index {
-	height: var(--grid-row-height);
+	// height: var(--grid-row-height); // @dokos: TODO
 	max-height: 200px;
 
 	&.search {
@@ -145,13 +161,14 @@
 }
 
 .row-check {
-	max-width: 34px;
-	height: var(--grid-row-height);
-	padding: 8px 3px !important;
+	max-width: 34px; // @dokos
+	// height: var(--grid-row-height); // @dokos: TODO
+	// padding: 8px 3px !important; // @dokos
 	text-align: center;
 
 	input {
 		margin-right: 0 !important;
+		margin-bottom: -3px;
 	}
 
 	&.search {
@@ -160,7 +177,7 @@
 }
 
 .grid-row-check {
-	margin-top: 2px;
+	margin-top: 3px;
 
 	&::after {
 		// Extend the checkbox's clickable area
@@ -213,9 +230,10 @@
 }
 
 .grid-body {
-	background-color: var(--fg-color);
+	background-color: var(--subtle-accent);
 	border-bottom-left-radius: var(--border-radius);
 	border-bottom-right-radius: var(--border-radius);
+	margin-bottom: -1px; // double bottom border
 
 	.col:last-child {
 		border: none;
@@ -261,7 +279,7 @@
 		}
 
 		textarea {
-			height: var(--grid-row-height) !important;
+			height: var(--grid-row-height) !important; // @dokos: Don't hardcode height
 		}
 
 		.form-control,
@@ -309,7 +327,8 @@
 	}
 
 	.grid-static-col[data-fieldtype="Check"] .static-area {
-		padding-top: 2px;
+		padding-top: 4px;
+		margin-bottom: -4px;
 	}
 
 	.grid-static-col[data-fieldtype="Rating"] .field-area {
@@ -361,12 +380,13 @@
 .grid-row {
 	padding: 0px var(--padding-md);
 	border-bottom: 1px solid var(--table-border-color);
+	background-color: var(--fg-color);
+
 	@include transition(0.2s);
 	// REDESIGN TODO: Fix border bottom for last item
 	&:last-child {
 		border-bottom-left-radius: var(--border-radius);
 		border-bottom-right-radius: var(--border-radius);
-		border: none;
 	}
 
 	td {
@@ -378,7 +398,7 @@
 	}
 
 	.frappe-control {
-		margin-bottom: 0px;
+		margin-bottom: 0px !important;
 		position: relative;
 	}
 

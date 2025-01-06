@@ -71,13 +71,13 @@ export default class Grid {
 						<div class="grid-heading-row"></div>
 						<div class="grid-body">
 							<div class="rows"></div>
-							<div class="grid-empty text-center">
+							<div class="grid-empty text-center text-extra-muted">
 								<img
 									src="/assets/frappe/images/ui-states/grid-empty-state.svg"
 									alt="Grid Empty State"
 									class="grid-empty-illustration"
 								>
-								${__("No Data")}
+								${__("No rows")}
 							</div>
 						</div>
 					</div>
@@ -458,6 +458,7 @@ export default class Grid {
 
 		this.refresh_remove_rows_button();
 
+		// @dokos: Hide buttons when grid is read-only, handle state change
 		if (this.display_status === "Read") {
 			this.grid_buttons && this.grid_buttons.hide();
 		} else {
@@ -507,17 +508,20 @@ export default class Grid {
 	}
 
 	setup_toolbar() {
+		// @dokos: Smarter toolbar
 		const needs_pagination =
 			this.data.length > this.grid_pagination.page_length && !this.df.allow_bulk_edit;
 		let can_add_rows = false;
 
 		if (this.is_editable()) {
+			// this.wrapper.find(".grid-footer").toggle(true); // @dokos: See below
+
 			// show, hide buttons to add rows
 			if (this.cannot_add_rows || (this.df && this.df.cannot_add_rows)) {
 				// add 'hidden' to buttons
 				this.wrapper.find(".grid-add-row, .grid-add-multiple-rows").addClass("hidden");
 			} else {
-				can_add_rows = true;
+				can_add_rows = true; // @dokos
 				// show buttons
 				this.wrapper.find(".grid-add-row").removeClass("hidden");
 
@@ -525,8 +529,14 @@ export default class Grid {
 					this.wrapper.find(".grid-add-multiple-rows").removeClass("hidden");
 				}
 			}
+		} else if (
+			this.grid_rows.length < this.grid_pagination.page_length &&
+			!this.df.allow_bulk_edit
+		) {
+			// this.wrapper.find(".grid-footer").toggle(false); // @dokos
 		}
 
+		// @dokos
 		const show_footer = needs_pagination || can_add_rows;
 		this.wrapper.find(".grid-footer").toggle(show_footer);
 
@@ -691,6 +701,7 @@ export default class Grid {
 			fieldvalue &&
 			__(fieldvalue).toLowerCase().includes(value)
 		) {
+			// @dokos: Search in translated values in Select fields
 			return data;
 		} else if (fieldvalue && fieldvalue.toLowerCase().includes(value)) {
 			return data;
@@ -849,6 +860,7 @@ export default class Grid {
 				if (!this.df.data) {
 					this.df.data = this.get_data() || [];
 				}
+				// @dokos: Don't reinvent set_default_values
 				const defaults = {};
 				if (this.doctype) {
 					defaults.doctype = this.doctype;

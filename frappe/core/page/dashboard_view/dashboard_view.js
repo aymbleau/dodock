@@ -20,7 +20,7 @@ frappe.pages["dashboard-view"].on_page_load = function (wrapper) {
 class Dashboard {
 	constructor(wrapper) {
 		this.wrapper = $(wrapper);
-		$(`<div class="dashboard" style="overflow: visible">
+		$(`<div class="dashboard" style="overflow: visible; margin: var(--margin-sm);">
 			<div class="dashboard-graph"></div>
 		</div>`).appendTo(this.wrapper.find(".page-content").empty());
 		this.container = this.wrapper.find(".dashboard-graph");
@@ -61,12 +61,12 @@ class Dashboard {
 	show_dashboard(current_dashboard_name) {
 		if (this.dashboard_name !== current_dashboard_name) {
 			this.dashboard_name = current_dashboard_name;
-			let title = __(this.dashboard_name);
+			let title = __(this.dashboard_name); // @dokos
 			if (!this.dashboard_name.toLowerCase().includes(__("dashboard"))) {
 				// ensure dashboard title has "dashboard"
 				title = __("{0} Dashboard", [__(title)]);
 			}
-			this.page.set_title(title);
+			this.page.set_title(title); // @dokos
 			this.set_dropdown();
 			this.container.empty();
 			this.refresh();
@@ -93,6 +93,7 @@ class Dashboard {
 					__("No Permitted Charts")
 				);
 			}
+
 			frappe.dashboard_utils.get_dashboard_settings().then((settings) => {
 				let chart_config = settings.chart_config ? JSON.parse(settings.chart_config) : {};
 				this.charts = charts.map((chart) => {
@@ -184,7 +185,7 @@ class Dashboard {
 				let name = dashboard.name;
 				if (name != this.dashboard_name) {
 					this.page.add_menu_item(
-						__(name),
+						__(name), // @dokos
 						() => frappe.set_route("dashboard-view", name),
 						1
 					);

@@ -729,27 +729,8 @@
 		max-width: 48vw;
 	}
 
-	// ???
-	.message-page {
-		min-height: 50vh;
-		.message-page-icon {
-			font-size: 10rem;
-			margin-bottom: 1rem;
-		}
-		.message-page-image {
-			margin-bottom: 1rem;
-		}
-		.btn-home {
-			margin-top: 1rem;
-		}
-		.awesomplete > ul {
-			min-width: 300px;
-		}
-	}
-
 	// style(navbar): Use shadow instead of border
 	.navbar {
-		height: $navbar-height;
 		box-shadow: var(--shadow-sm);
 		background: var(--navbar-bg);
 		border-bottom: none;
@@ -761,10 +742,6 @@
 		outline: 2px solid currentColor;
 	}
 
-	.navbar-light {
-		border-bottom: 1px solid $border-color;
-	}
-
 	.navbar-brand {
 		margin: 0px;
 		img {
@@ -772,35 +749,6 @@
 			height: 32px;
 			max-width: 150px;
 			max-height: 32px;
-		}
-	}
-
-	.navbar-cta {
-		@include media-breakpoint-up(lg) {
-			margin-left: 1rem;
-		}
-	}
-
-	.navbar.bg-dark {
-		.dropdown-item {
-			color: $light;
-
-			&:hover {
-				background-color: $dark;
-				color: $primary;
-			}
-		}
-	}
-
-	.navbar-light .navbar-nav .nav-link {
-		color: $gray-700;
-		font-size: $font-size-sm;
-		font-weight: 500;
-
-		&:hover,
-		&:focus,
-		&.active {
-			color: $primary;
 		}
 	}
 

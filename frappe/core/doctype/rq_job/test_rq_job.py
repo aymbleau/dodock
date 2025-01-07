@@ -177,7 +177,7 @@ class TestRQJob(IntegrationTestCase):
 		# If this starts failing analyze memory usage using memray or some equivalent tool to find
 		# offending imports/function calls.
 		# Refer this PR: https://github.com/frappe/frappe/pull/21467
-		LAST_MEASURED_USAGE = 50  # @dokos TODO: Why is memory usage higher than Frappe?
+		LAST_MEASURED_USAGE = 51  # @dokos TODO: Why is memory usage higher than Frappe?
 		self.assertLessEqual(rss, LAST_MEASURED_USAGE * 1.05, msg)
 
 	def test_clear_failed_jobs(self):

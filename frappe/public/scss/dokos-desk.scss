@@ -11,7 +11,6 @@
 	--border-radius: 4px;
 	--btn-height: 28px;
 	--btn-primary: var(--primary);
-	--btn-shadow: var(--shadow-md);
 	--btn-shadow: var(--shadow-xs), var(--shadow-sm);
 	--navbar-bg: var(--fg-color);
 
@@ -110,10 +109,16 @@
 		padding-bottom: 33vh;
 	}
 
-	// style(form): ???
-	.section-body,
-	.section-head {
-		max-width: calc(100% - 32px) !important;
+	@include media-breakpoint-up(md) {
+		// style(form): Add 16px padding on big screens
+		.section-body,
+		.section-head {
+			max-width: calc(100% - 32px) !important;
+		}
+	}
+
+	@include media-breakpoint-down(md) {
+		--checkbox-size: 16px;
 	}
 
 	// fix(list): Fix checkboxes appearing above header, keep filter dropdowns above all
@@ -142,10 +147,38 @@
 		background: none !important;
 	}
 
+	.grid-heading-row .grid-row {
+		background-color: var(--control-bg) !important;
+		font-weight: var(--weight-medium);
+	}
+
 	// style(grid): Don't round heading row
 	.grid-heading-row .grid-row:first-child:last-child {
 		border-bottom-left-radius: 0px;
 		border-bottom-right-radius: 0px;
+	}
+
+	// style(grid): Increase border contrast
+	.form-grid {
+		border-radius: var(--border-radius);
+		border: 1px solid var(--border-color);
+		padding-bottom: 1px;
+		// box-shadow: var(--input-base-shadow);
+		// padding: 1px 1px 2px 1px;
+	}
+	.grid-body,
+	.grid-body .grid-row:last-child {
+		border-bottom-left-radius: var(--border-radius);
+		border-bottom-right-radius: var(--border-radius);
+	}
+	.grid-body .grid-row:last-child {
+		border-bottom-width: 0px;
+	}
+	.grid-row {
+		background-color: transparent;
+	}
+	.grid-row:focus-within {
+		background-color: var(--subtle-fg);
 	}
 
 	// style: Ensure minimal contrast for text
@@ -277,7 +310,7 @@
 		}
 
 		// fix(app-switcher): Don't change layout on width change
-		@include media-breakpoint-up(sm) {
+		@include media-breakpoint-up(md) {
 			&:not(.expanded) {
 				.body-sidebar {
 					position: absolute !important;
@@ -390,7 +423,9 @@
 	}
 
 	// style: Add "A4 page" style shadow and sizing, unless full-width/small screen
-	@media (min-width: 1280px) {
+	@media (min-width: 1550px) {
+		--page-max-width: 1100px;
+
 		[data-page-route="Workspaces"] .layout-main-section {
 			border-radius: 3px !important;
 			margin: var(--padding-xl) auto;
@@ -729,27 +764,8 @@
 		max-width: 48vw;
 	}
 
-	// ???
-	.message-page {
-		min-height: 50vh;
-		.message-page-icon {
-			font-size: 10rem;
-			margin-bottom: 1rem;
-		}
-		.message-page-image {
-			margin-bottom: 1rem;
-		}
-		.btn-home {
-			margin-top: 1rem;
-		}
-		.awesomplete > ul {
-			min-width: 300px;
-		}
-	}
-
 	// style(navbar): Use shadow instead of border
 	.navbar {
-		height: $navbar-height;
 		box-shadow: var(--shadow-sm);
 		background: var(--navbar-bg);
 		border-bottom: none;
@@ -761,10 +777,6 @@
 		outline: 2px solid currentColor;
 	}
 
-	.navbar-light {
-		border-bottom: 1px solid $border-color;
-	}
-
 	.navbar-brand {
 		margin: 0px;
 		img {
@@ -772,35 +784,6 @@
 			height: 32px;
 			max-width: 150px;
 			max-height: 32px;
-		}
-	}
-
-	.navbar-cta {
-		@include media-breakpoint-up(lg) {
-			margin-left: 1rem;
-		}
-	}
-
-	.navbar.bg-dark {
-		.dropdown-item {
-			color: $light;
-
-			&:hover {
-				background-color: $dark;
-				color: $primary;
-			}
-		}
-	}
-
-	.navbar-light .navbar-nav .nav-link {
-		color: $gray-700;
-		font-size: $font-size-sm;
-		font-weight: 500;
-
-		&:hover,
-		&:focus,
-		&.active {
-			color: $primary;
 		}
 	}
 
@@ -814,7 +797,7 @@
 		.layout-main-section {
 			border-left-color: transparent !important;
 			border-right-color: transparent !important;
-			margin-inline: -8px;
+			// margin-inline: -8px;
 		}
 		.form-section {
 			padding-inline: 0px;

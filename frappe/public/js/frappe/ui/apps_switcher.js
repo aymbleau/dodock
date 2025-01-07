@@ -3,9 +3,14 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 		this.drop_down_state = false;
 		this.sidebar_wrapper = sidebar_wrapper;
 		this.setup_app_switcher();
+		this.create_app_data_map(); // @dokos
+		this.populate_apps_menu(); // @dokos
 	}
 
 	setup_app_switcher() {
+		if (this._setup) return; // @dokos
+		this._setup = true; // @dokos
+
 		this.app_switcher_menu = $(".app-switcher-menu");
 		$(".app-switcher-dropdown").on("click", () => {
 			this.app_switcher_menu.toggleClass("hidden");
@@ -29,6 +34,9 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 		}
 	}
 	populate_apps_menu() {
+		if (this._populated) return; // @dokos
+		this._populated = true; // @dokos
+
 		this.add_private_app();
 
 		this.add_website_select();
@@ -53,7 +61,7 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 	}
 
 	add_private_app() {
-		let private_pages = frappe.app.sidebar.all_pages.filter((p) => p.public === 0);
+		let private_pages = frappe.boot.sidebar_pages.pages.filter((p) => !p.public); // @dokos
 		if (private_pages.length === 0) return;
 
 		const app = {
@@ -82,8 +90,9 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 	}
 
 	setup_select_app() {
-		this.app_switcher_menu.find(".app-item").on("click", (e) => {
-			let item = $(e.delegateTarget);
+		this.app_switcher_menu.on("click", ".app-item", (e) => {
+			// @dokos
+			let item = $(e.currentTarget); // @dokos
 			let route = item.attr("data-app-route");
 			this.app_switcher_menu.toggleClass("hidden");
 
@@ -94,7 +103,7 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			if (route.startsWith("/app/private")) {
 				this.set_current_app("private");
 				let ws = Object.values(frappe.workspace_map).find((ws) => ws.public === 0);
-				route += "/" + frappe.router.slug(ws.title);
+				route += "/" + frappe.router.slug(ws.name); // @dokos
 				frappe.set_route(route);
 			} else if (route.startsWith("/app")) {
 				frappe.set_route(route);

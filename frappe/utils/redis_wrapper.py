@@ -2,13 +2,18 @@
 # License: MIT. See LICENSE
 import pickle
 import re
+import threading
+import time
+import typing
+from collections import namedtuple
 from contextlib import suppress
 
 import redis
 from redis.commands.search import Search
 
 import frappe
-from frappe.utils import cint, cstr
+from frappe.utils import cstr
+from frappe.utils.data import cint
 
 # 5 is faster than default which is 4.
 # Python uses old protocol for backward compatibility, we don't support anything <3.10.
@@ -69,7 +74,7 @@ class RedisWrapper(redis.Redis):
 		with suppress(redis.exceptions.ConnectionError):
 			self.set(name=key, value=pickle.dumps(val, protocol=DEFAULT_PICKLE_PROTOCOL), ex=expires_in_sec)
 
-	def get_value(self, key, generator=None, user=None, expires=False, shared=False):
+	def get_value(self, key, generator=None, user=None, expires=False, shared=False, *, use_local_cache=True):
 		"""Return cache value. If not found and generator function is
 		        given, call the generator.
 
@@ -81,7 +86,7 @@ class RedisWrapper(redis.Redis):
 		key = self.make_key(key, user, shared)
 
 		local_cache = frappe.local.cache
-		if key in local_cache:
+		if key in local_cache and use_local_cache:
 			val = local_cache[key]
 
 		else:
@@ -349,7 +354,7 @@ class RedisWrapper(redis.Redis):
 		return RedisearchWrapper(client=self, index_name=self.make_key(index_name))
 
 
-def setup_cache():
+def setup_cache() -> RedisWrapper:
 	if frappe.conf.redis_cache_sentinel_enabled:
 		sentinels = [tuple(node.split(":")) for node in frappe.conf.get("redis_cache_sentinels", [])]
 		sentinel = get_sentinel_connection(

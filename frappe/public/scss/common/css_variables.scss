@@ -179,8 +179,4 @@ $disabled-input-height: 22px;
 	--list-header-bg: var(--gray-50);
 	--list-header-shadow-color: var(--dark);
 	--list-header-contrast: white;
-
-	@include media-breakpoint-down(md) {
-		--checkbox-size: 18px;
-	}
 }

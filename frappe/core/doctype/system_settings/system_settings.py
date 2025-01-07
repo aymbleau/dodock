@@ -227,7 +227,26 @@ def load():
 	return {"timezones": get_all_timezones(), "defaults": defaults}
 
 
-@frappe.whitelist(allow_guest=True)
-def get_timezone():  # @dokos
-	frappe.log_error("DEPRECATED: frappe.core.doctype.system_settings.system_settings.get_timezone")
-	return frappe.db.get_single_value("System Settings", "time_zone")
+cache_key = frappe.get_document_cache_key("System Settings", "System Settings")
+
+
+def get_system_settings(key: str):
+	"""Return the value associated with the given `key` from System Settings DocType."""
+	if not (system_settings := getattr(frappe.local, "system_settings", None)):
+		try:
+			system_settings = frappe.client_cache.get_value(cache_key)
+			if not system_settings:
+				system_settings = frappe.get_cached_doc("System Settings")
+				frappe.client_cache.set_value(cache_key, system_settings)
+			frappe.local.system_settings = system_settings
+		except frappe.DoesNotExistError:  # possible during new install
+			frappe.clear_last_message()
+			return
+
+	return system_settings.get(key)
+
+
+def clear_system_settings_cache():
+	frappe.client_cache.delete_value(cache_key)
+	frappe.cache.delete_value("system_settings")
+	frappe.cache.delete_value("time_zone")

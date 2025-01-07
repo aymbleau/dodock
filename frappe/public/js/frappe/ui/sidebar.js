@@ -50,7 +50,7 @@ frappe.ui.Sidebar = class Sidebar {
 		});
 
 		this.apps_switcher = new frappe.ui.AppsSwitcher(this.wrapper);
-		this.apps_switcher.create_app_data_map();
+		// this.apps_switcher.create_app_data_map(); // @dokos
 	}
 
 	set_hover() {

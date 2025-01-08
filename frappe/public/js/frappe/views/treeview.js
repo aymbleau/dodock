@@ -110,7 +110,7 @@ frappe.views.TreeView = class TreeView {
 
 		if (frappe.meta.has_field(me.doctype, "disabled")) {
 			$(
-				"<div class='checkbox'><label><input type='checkbox'> Include Disabled </label></div>"
+				`<div class='checkbox'><label style="font-size: var(--text-base)"><input type='checkbox'>${ __("Include Disabled") }</label></div>`
 			).appendTo(this.page.inner_toolbar);
 			this.page.inner_toolbar
 				.addClass("flex align-center")

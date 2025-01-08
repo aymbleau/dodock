@@ -147,9 +147,9 @@ frappe.ui.form.Attachments = class Attachments {
 			};
 		}
 
-		const icon = `<a href="/app/file/${fileid}">
-			${frappe.utils.icon(attachment.is_private ? "lock" : "unlock", "sm mr-1")}
-		</a>`; // @dokos
+		const icon = `<a href="/app/file/${fileid}" class="attachment-icon">
+				${frappe.utils.icon(attachment.is_private ? "es-line-lock" : "es-line-unlock", "sm ml-0")}
+			</a>`;
 
 		$(`<div class="attachment-row"></div>`)
 			.append(frappe.get_data_pill(file_label, fileid, remove_action, icon))

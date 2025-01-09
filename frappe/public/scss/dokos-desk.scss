@@ -86,11 +86,13 @@
 	// style(form, list): Increase width of sidebar, add border, add background
 	.layout-main-section-wrapper {
 		min-width: 0px;
+		flex-grow: 1; // Fix report view
 	}
 	.layout-side-section {
 		width: auto !important;
 		min-width: auto !important;
 		border-right: 1px solid var(--border-color);
+		height: auto !important; // Fix double overflow
 	}
 	.layout-side-section > * {
 		background: var(--fg-color);

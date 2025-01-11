@@ -1,6 +1,5 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // MIT License. See license.txt
-
 frappe.provide("frappe.treeview_settings");
 frappe.provide("frappe.views.trees");
 window.cur_tree = null;
@@ -61,7 +60,6 @@ frappe.views.TreeView = class TreeView {
 		this.make_page();
 		this.make_filters();
 		this.root_value = null;
-
 		if (me.opts.get_tree_root) {
 			this.get_root();
 		}
@@ -108,24 +106,38 @@ frappe.views.TreeView = class TreeView {
 		}
 
 		if (frappe.meta.has_field(me.doctype, "disabled")) {
-			$(
-				`<div class='checkbox'><label style="font-size: var(--text-base)"><input type='checkbox'>${ __("Include Disabled") }</label></div>`
-			).appendTo(this.page.inner_toolbar);
-			this.page.inner_toolbar
-				.addClass("flex align-center")
-				.on("click", "input[type='checkbox']", function () {
-					me.rebuild_tree();
-				});
+			this.page.add_inner_button(
+				__("Include Disabled"),
+				function () {
+					me.toggle_disable(event.target);
+					me.make_tree();
+				},
+				__("Expand"),
+				"default",
+				true
+			);
 		}
 
 		if (this.opts.show_expand_all) {
-			this.page.add_inner_button(__("Collapse All"), function () {
-				me.tree.load_children(me.tree.root_node, false);
-			});
+			this.page.add_inner_button(
+				__("Collapse All"),
+				function () {
+					me.tree.load_children(me.tree.root_node, false);
+				},
+				__("Expand"),
+				"default",
+				true
+			);
 
-			this.page.add_inner_button(__("Expand All"), function () {
-				me.tree.load_children(me.tree.root_node, true);
-			});
+			this.page.add_inner_button(
+				__("Expand All"),
+				function () {
+					me.tree.load_children(me.tree.root_node, true);
+				},
+				__("Expand"),
+				"default",
+				true
+			);
 		}
 
 		if (this.opts.view_template) {
@@ -167,7 +179,11 @@ frappe.views.TreeView = class TreeView {
 				};
 			}
 
-			me.page.add_field(filter);
+			if (filter.render_on_toolbar) {
+				me.page.add_field(filter, me.page.filters);
+			} else {
+				me.page.add_field(filter);
+			}
 
 			if (filter.default) {
 				$("[data-fieldname='" + filter.fieldname + "']").trigger("change");
@@ -176,7 +192,6 @@ frappe.views.TreeView = class TreeView {
 	}
 	get_root() {
 		var me = this;
-
 		frappe.call({
 			method: me.get_tree_nodes,
 			args: me.args,
@@ -195,6 +210,16 @@ frappe.views.TreeView = class TreeView {
 			},
 		});
 	}
+	toggle_disable(el) {
+		if (this.args["include_disabled"]) {
+			this.args["include_disabled"] = false;
+			el.innerText = el.innerText.replace("Exclude", "Include");
+		} else {
+			this.args["include_disabled"] = true;
+			console.log(el);
+			el.innerText = el.innerText.replace("Include", "Exclude");
+		}
+	}
 	make_tree() {
 		$(this.parent).find(".tree").remove();
 		this.before_render(); // @dokos
@@ -203,12 +228,6 @@ frappe.views.TreeView = class TreeView {
 		var use_value = this.root_value;
 		if (use_value == null) {
 			use_value = use_label;
-		}
-
-		if (this.page?.inner_toolbar) {
-			this.args["include_disabled"] = this.page.inner_toolbar
-				.find("input[type='checkbox']")
-				.prop("checked");
 		}
 
 		this.tree = new frappe.ui.Tree({
@@ -241,9 +260,11 @@ frappe.views.TreeView = class TreeView {
 		frappe.model.user_settings.save(this.doctype, "last_view", "Tree");
 	}
 
+	toggle_label() {
+		console.log("hello");
+	}
 	rebuild_tree() {
 		let me = this;
-
 		frappe.call({
 			method: "frappe.utils.nestedset.rebuild_tree",
 			args: {

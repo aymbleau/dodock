@@ -254,6 +254,12 @@ frappe.views.TreeView = class TreeView {
 		cur_tree.view_name = "Tree";
 		this.post_render();
 	}
+
+	before_render() {
+		// @dokos
+		frappe.model.user_settings.save(this.doctype, "last_view", "Tree");
+	}
+
 	toggle_label() {
 		console.log("hello");
 	}

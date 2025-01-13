@@ -289,6 +289,8 @@
 	// style(input): Make checkbox square
 	input[type="checkbox"] {
 		border-radius: 2px;
+	}
+	input[type="checkbox"]:not(:disabled) {
 		box-shadow: 0 1px 0 0px var(--control-bg-on-gray);
 		border-color: var(--gray-600);
 	}

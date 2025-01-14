@@ -597,6 +597,12 @@ def update_event_in_calendar(account, event, recurrence=None):
 def close_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 
+	if not frappe.db.exists("Event", {
+		"google_calendar_id": account.google_calendar_id,
+		"google_calendar_event_id": event.get("id"),
+	}):
+		return
+
 	for key, value in {"send_reminder": 0, "status": "Cancelled"}.items():
 		frappe.db.set_value(
 			"Event",

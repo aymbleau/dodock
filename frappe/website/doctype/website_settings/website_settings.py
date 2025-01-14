@@ -205,7 +205,7 @@ class WebsiteSettings(Document):
 def get_website_settings(context=None):
 	hooks = frappe.get_hooks()
 	context = frappe._dict(context or {})
-	settings: WebsiteSettings = frappe.get_cached_doc("Website Settings")
+	settings: WebsiteSettings = frappe.client_cache.get_doc("Website Settings")
 
 	is_logged_in = frappe.session.user != "Guest"
 	top_bar_items = [

@@ -58,13 +58,13 @@ def create_email_flag_queue(names, action):
 		return
 
 	for name in json.loads(names or []):
-		communication = frappe.qb.DocType("Communication")
-		uid, seen_status, email_account = (
-			frappe.qb.from_(communication)
-			.select(IfNull(communication.uid, -1), IfNull(communication.seen, 0), communication.email_account)
-			.where(communication.name == name)
-			.run()[0]
+		uid, seen_status, email_account = frappe.db.get_value(
+			"Communication", name, ["uid", "seen", "email_account"]
 		)
+		if not uid:
+			uid = -1
+		if not seen_status:
+			seen_status = 0
 
 		# can not mark email SEEN or UNSEEN without uid
 		if not uid or uid == -1:

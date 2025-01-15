@@ -1021,7 +1021,7 @@ class TestCLIImplementation(BaseTestCommands):
 
 
 class TestGunicornWorker(IntegrationTestCase):
-	port = 8005
+	port = 8000  # @dokos
 
 	def spawn_gunicorn(self, args):
 		self.handle = subprocess.Popen(

@@ -4,7 +4,7 @@
 
 import csv
 import json
-from csv import Sniffer
+from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, Sniffer
 from io import StringIO
 
 import frappe
@@ -45,7 +45,12 @@ def read_csv_content_from_attached_file(doc):
 		)
 
 
-def read_csv_content(fcontent, use_sniffer: bool = False):
+def read_csv_content(fcontent, use_sniffer: bool = False, delimiter=None):
+		from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
+
+	if delimiter:
+		frappe.flags.delimiter_options = delimiter
+
 	if not isinstance(fcontent, str):
 		decoded = False
 		for encoding in FILE_ENCODING_OPTIONS:
@@ -89,7 +94,7 @@ def read_csv_content(fcontent, use_sniffer: bool = False):
 
 	try:
 		rows = []
-		for row in csv.reader(content, dialect=dialect):
+		for row in csv.reader(content, dialect=dialect, delimiter=delimiter or dialect.delimiter):
 			r = []
 			for val in row:
 				# decode everything

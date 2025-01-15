@@ -625,7 +625,7 @@ function upload_file(file, i) {
 							file.error_message += `\n ${m.message} `;
 						});
 					} catch (e) {
-						console.warning("Failed to parse server message", e);
+						console.warn("Failed to parse server message", e);
 					}
 				} else if (xhr.status === 413) {
 					file.failed = true;

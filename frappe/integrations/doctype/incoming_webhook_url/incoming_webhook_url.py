@@ -8,29 +8,57 @@ from frappe.model.document import Document
 from frappe.utils import get_url_to_form
 
 
-class SlackParameters:
-	@staticmethod
-	def get_attachments(data, doc_url):
-		data.update(
-			{
-				"attachments": [
-					{
-						"fallback": _("See the document at {0}").format(doc_url),
-						"actions": [
-							{
-								"type": "button",
-								"text": _("Go to the document"),
-								"url": doc_url,
-								"style": "primary",
-							}
-						],
-					}
-				]
-			}
-		)
+class IncomingWebhookParametersBase:
+	def __init__(
+		self,
+		params: "IncomingWebhookURL",
+		message: str,
+		reference_doctype: str,
+		reference_name: str,
+	) -> None:
+		self.params = params
+		self.message = message
+		self.reference_doctype = reference_doctype
+		self.reference_name = reference_name
 
-	@staticmethod
-	def get_error_messages():
+	@property
+	def doc_url(self):
+		return get_url_to_form(self.reference_doctype, self.reference_name)
+
+	def get_data(self):
+		if self.params.add_document_link:
+			return {"text": f"{self.message}\n<{self.doc_url}|{_('Document link')}>"}
+		else:
+			return {"text": self.message}
+
+	def get_error_messages(self):
+		return {}
+
+
+class SlackParameters(IncomingWebhookParametersBase):
+	def get_data(self):
+		data: dict = {"text": self.message}
+		if self.params.add_document_link:
+			data.update(
+				{
+					"attachments": [
+						{
+							"fallback": _("See the document at {0}").format(self.doc_url),
+							"actions": [
+								{
+									"type": "button",
+									"text": _("Go to the document"),
+									"url": self.doc_url,
+									"style": "primary",
+								}
+							],
+						}
+					]
+				}
+			)
+		return data
+
+	def get_error_messages(self):
 		return {
 			400: "400: Invalid Payload or User not found",
 			403: "403: Action Prohibited",
@@ -40,53 +68,42 @@ class SlackParameters:
 		}
 
 
-class RocketChatParameters:
-	@staticmethod
-	def get_attachments(data, doc_url):
-		data.update({"attachments": [{"title": _("Document link"), "title_link": doc_url}]})
+class RocketChatParameters(IncomingWebhookParametersBase):
+	def get_data(self):
+		data: dict = {"text": self.message}
 
-	@staticmethod
-	def get_error_messages():
-		return {}
+		if self.params.add_document_link:
+			data["attachments"] = [{"title": _("Document link"), "title_link": self.doc_url}]
 
-
-class GoogleChatParameters:
-	@staticmethod
-	def get_attachments(data, doc_url):
-		data["text"] = f'{data["text"]}\n<{doc_url}|{_("Document link")}>'
-
-	@staticmethod
-	def get_error_messages():
-		return {}
+		return data
 
 
-class MattermostParameters:
-	@staticmethod
-	def get_attachments(data, doc_url):
-		data["text"] = f'{data["text"]}\n<{doc_url}|{_("Document link")}>'
-
-	@staticmethod
-	def get_error_messages():
-		return {}
+class GoogleChatParameters(IncomingWebhookParametersBase):
+	pass
 
 
-class DiscordParameters:
-	@staticmethod
-	def get_attachments(data, doc_url):
+class MattermostParameters(IncomingWebhookParametersBase):
+	pass
+
+
+class DiscordParameters(IncomingWebhookParametersBase):
+	def get_data(self):
 		from frappe.utils.data import get_url
 
-		data["content"] = data.pop("text")[:2000]
-
-		data["username"] = frappe.get_website_settings("app_name")
-		data["avatar_url"] = get_url(
-			frappe.get_website_settings("app_logo") or "/assets/frappe/images/dokos-logo-round.png"
+		app_logo: str = (
+			frappe.get_website_settings("app_logo")  # type: ignore
+			or "/assets/frappe/images/dokos-logo-round.png"
 		)
+		data: dict = {
+			"content": self.message[:2000],
+			"username": frappe.get_website_settings("app_name"),
+			"avatar_url": get_url(app_logo),
+		}
 
-		data["embeds"] = [{"title": _("Document link"), "url": doc_url}]
+		if self.params.add_document_link:
+			data["embeds"] = [{"title": _("Document link"), "url": self.doc_url}]
 
-	@staticmethod
-	def get_error_messages():
-		return {}
+		return data
 
 
 class IncomingWebhookURL(Document):
@@ -98,43 +115,48 @@ class IncomingWebhookURL(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		add_document_link: DF.Check
 		service: DF.Literal["Google Chat", "Mattermost", "Rocket.Chat", "Slack", "Discord"]
 		webhook_name: DF.Data
 		webhook_url: DF.SmallText
 	# end: auto-generated types
 
-	def get_service_class(self):
+	def get_service_class(self) -> "type[IncomingWebhookParametersBase] | None":
 		try:
-			return globals()[f'{"".join(e for e in self.service if e.isalnum())}Parameters']()
+			class_key = "".join(e for e in self.service if e.isalnum())
+			service = globals()[f"{class_key}Parameters"]
+			return service  # type: ignore
 		except Exception:
-			print(frappe.get_traceback())
-
-	def add_attachments(self, data, reference_doctype, reference_name):
-		doc_url = get_url_to_form(reference_doctype, reference_name)
-
-		service = self.get_service_class()
-		if not service:
+			frappe.log_error()
 			return
 
-		return service.get_attachments(data, doc_url)
-
-	def send(self, message, reference_doctype, reference_name):
+	def send(self, message: str, reference_doctype: str, reference_name: str):
 		import requests
 
-		data = {"text": message}
+		service_class = self.get_service_class()
+		if not service_class:
+			return
 
-		self.add_attachments(data, reference_doctype, reference_name)
+		service = service_class(self, message, reference_doctype, reference_name)
+		data = service.get_data()
 
 		r = requests.post(self.webhook_url, json=data)
 
 		if not r.ok:
-			service = self.get_service_class()
-			if service and service.get_error_messages():
+			err_message = ""
+
+			if callable(getattr(service, "get_error_messages", None)):
 				err_message = service.get_error_messages().get(r.status_code, r.status_code)
-			else:
+
+			if not err_message:
 				err_message = f"{r.status_code}: {r.text}"
 
 			frappe.log_error(err_message, _("{0} Webhook Error").format(self.service))
 			return "error"
 
 		return "success"
+
+	@frappe.whitelist()
+	def send_test_message(self, message: str, reference_doctype: str, reference_name: str):
+		frappe.only_for("System Manager")
+		self.send(message, reference_doctype, reference_name)

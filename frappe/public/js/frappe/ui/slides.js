@@ -409,7 +409,7 @@ frappe.ui.Slides = class Slides {
 		this.text_in_progress = __("In progress");
 
 		if (doc && values) {
-			console.warning(
+			console.warn(
 				"[Slides]: cannot call constructor with both `doc` and `values` settings, ignoring `values`"
 			);
 		}

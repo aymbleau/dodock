@@ -1232,6 +1232,7 @@ frappe.ui.form.Form = class FrappeForm {
 			!frappe.model.has_workflow(this.doctype) && // show only if no workflow
 			this.doc.docstatus === 0
 		) {
+			this.dashboard.clear_comment()
 			this.dashboard.add_comment(__("Submit this document to confirm"), "blue", true);
 		}
 	}

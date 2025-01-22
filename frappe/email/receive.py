@@ -642,7 +642,7 @@ class InboundMail(Email):
 				and not (communication.reference_doctype and communication.reference_name)
 			):
 				if reference_name := self._create_reference_document(append_to):
-					communication.update_db(dict(reference_doctype=append_to, reference_name=reference_name))
+					communication.update_db(reference_doctype=append_to, reference_name=reference_name)
 			# @dokos
 
 			communication.update_db(uid=self.uid)

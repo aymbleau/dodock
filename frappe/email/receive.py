@@ -847,6 +847,7 @@ class InboundMail(Email):
 			parent.set(email_fields.sender_name_field, frappe.as_unicode(self.from_real_name))
 
 		parent.flags.ignore_mandatory = True
+		parent.flags._from_incoming_email = True  # @dokos
 
 		try:
 			parent.insert(ignore_permissions=True)

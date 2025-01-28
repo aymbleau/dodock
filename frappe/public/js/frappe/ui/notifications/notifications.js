@@ -337,6 +337,7 @@ class NotificationsView extends BaseNotificationsView {
 			method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
 			args: { limit: limit },
 			type: "GET",
+			cache: true,
 		});
 	}
 
@@ -395,7 +396,7 @@ class EventsView extends BaseNotificationsView {
 	make() {
 		this.calendar = this.settings.default_calendar || "Event";
 		let today = frappe.datetime.get_today();
-		frappe.model.with_doctype(this.calendar, () => {
+		frappe.model.with_doctype(this.calendar, () => { // @dokos
 			const meta = frappe.get_meta(this.calendar);
 			const calendar_options = eval(meta.__calendar_js);
 			const events_method =
@@ -414,7 +415,8 @@ class EventsView extends BaseNotificationsView {
 					user: frappe.session.user,
 					filters: [],
 				},
-				"GET"
+				"GET",
+				{ cache: true }
 			).then((event_list) => {
 				this.render_events_html(event_list, fields_map);
 			});

@@ -27,6 +27,7 @@ from frappe.utils import (
 	now_datetime,
 	nowdate,
 )
+from frappe.utils.caching import http_cache
 from frappe.utils.user import get_enabled_system_users
 from frappe.website.utils import get_sidebar_items
 from frappe.website.website_generator import WebsiteGenerator
@@ -416,6 +417,7 @@ def send_event_digest():
 
 
 @frappe.whitelist()
+@http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
 def get_events(
 	start: str | datetime.date,
 	end: str | datetime.date,
@@ -597,10 +599,13 @@ def update_event_in_calendar(account, event, recurrence=None):
 def close_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 
-	if not frappe.db.exists("Event", {
-		"google_calendar_id": account.google_calendar_id,
-		"google_calendar_event_id": event.get("id"),
-	}):
+	if not frappe.db.exists(
+		"Event",
+		{
+			"google_calendar_id": account.google_calendar_id,
+			"google_calendar_event_id": event.get("id"),
+		},
+	):
 		return
 
 	for key, value in {"send_reminder": 0, "status": "Cancelled"}.items():

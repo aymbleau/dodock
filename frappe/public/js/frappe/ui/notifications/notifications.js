@@ -396,19 +396,31 @@ class EventsView extends BaseNotificationsView {
 	make() {
 		this.calendar = this.settings.default_calendar || "Event";
 		let today = frappe.datetime.get_today();
-		frappe
-			.xcall(
-				"frappe.desk.doctype.event.event.get_events",
-				{
+		frappe.model.with_doctype(this.calendar, () => { // @dokos
+			const meta = frappe.get_meta(this.calendar);
+			const calendar_options = eval(meta.__calendar_js);
+			const events_method =
+				calendar_options.get_events_method || "frappe.desk.calendar.get_events";
+			const fields_map = calendar_options.field_map;
+			const end_date =
+				events_method == "frappe.desk.calendar.get_events"
+					? frappe.datetime.add_days(today, 1)
+					: today;
+
+			frappe.xcall(events_method, {
+					doctype: this.calendar,
 					start: today,
-					end: today,
+					end: end_date,
+					field_map: fields_map,
+					user: frappe.session.user,
+					filters: [],
 				},
 				"GET",
 				{ cache: true }
-			)
-			.then((event_list) => {
-				this.render_events_html(event_list);
+			).then((event_list) => {
+				this.render_events_html(event_list, fields_map);
 			});
+		});
 	}
 
 	render_events_html(event_list, field_map) {

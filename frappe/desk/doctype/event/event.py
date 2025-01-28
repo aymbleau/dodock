@@ -418,7 +418,18 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(start, end, user=None, for_reminder=False, filters=None) -> list[frappe._dict]:
+def get_events(
+	start: str | datetime.date,
+	end: str | datetime.date,
+	user=None,
+	for_reminder=False,
+	filters=None,
+	field_map=None,
+	limit_start=0,
+	limit_page_length=None,
+	additional_condition=None,
+	ignore_permissions=False,
+) -> list[frappe._dict]:
 	if not user:
 		user = frappe.session.user
 

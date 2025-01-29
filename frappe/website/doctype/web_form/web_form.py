@@ -364,8 +364,7 @@ def get_context(context):
 		]:
 			msgs[txt] = _(txt, context=self.doc_type)
 
-		context.translated_messages.update(msgs)
-
+		messages = []
 		# When at least one field in self.web_form_fields has fieldtype "Table" then add "No data" to messages
 		if any(field.fieldtype == "Table" for field in self.web_form_fields):
 			messages.append("Move")
@@ -413,6 +412,15 @@ def get_context(context):
 			messages.append("Now")
 
 		messages.extend(col.get("label") if col else "" for col in self.list_columns)
+
+		for msg in messages:
+			msgs[txt] = _(txt, context=self.doc_type)
+
+		context.translated_messages.update(msgs)
+
+	def get_translations_from_code(self, text: str, context):
+		from frappe.gettext.extractors.utils import extract_messages_from_code
+		from frappe.translate import make_dict_from_messages
 
 		messages = extract_messages_from_code(text)
 		messages = make_dict_from_messages(messages)

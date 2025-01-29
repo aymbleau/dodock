@@ -616,9 +616,12 @@ frappe.ui.filter_utils = {
 		return;
 	},
 
-	get_timespan_options(periods) {
+	get_timespan_options(periods) { // @dokos
 		const period_map = {
 			Last: [
+				{ label: __("Last 7 Days"), value: "last 7 days" },
+				{ label: __("Last 14 Days"), value: "last 14 days" },
+				{ label: __("Last 30 Days"), value: "last 30 days" },
 				{ label: __("Last Week"), value: "last week" },
 				{ label: __("Last Month"), value: "last month" },
 				{ label: __("Last Quarter"), value: "last quarter" },
@@ -632,6 +635,9 @@ frappe.ui.filter_utils = {
 				{ label: __("This Year"), value: "this year" },
 			],
 			Next: [
+				{ label: __("Next 7 Days"), value: "next 7 days" },
+				{ label: __("Next 14 Days"), value: "next 14 days" },
+				{ label: __("Next 30 Days"), value: "next 30 days" },
 				{ label: __("Next Week"), value: "next week" },
 				{ label: __("Next Month"), value: "next month" },
 				{ label: __("Next Quarter"), value: "next quarter" },

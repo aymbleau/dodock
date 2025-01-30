@@ -197,6 +197,9 @@ select.form-control {
 	}
 
 	.link-btn {
+		// @extend .action-btn;  // @dokos
+		background-color: var(--control-bg);
+		display: none;
 		// @dokos
 		position: absolute;
 		z-index: 2; // make clickable in focused grid row
@@ -205,7 +208,12 @@ select.form-control {
 		bottom: 0px;
 		height: 100%;
 		pointer-events: none;
+		display: block;
+	}
+}
 
+.frappe-control {
+	.link-btn {
 		&:is(a, button),
 		& > a,
 		& > button {

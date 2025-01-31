@@ -106,7 +106,7 @@ class DomainSettings(Document):
 			return
 
 		domain_data = frappe.get_domain_data(domain)
-		return _(domain_data.get("domain", {}).get("description") or "")
+		return _(domain_data.get("domain", {}).get("description")) or ""
 
 
 def get_active_domains() -> list:

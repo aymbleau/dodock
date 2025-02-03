@@ -505,7 +505,8 @@ frappe.ui.filter_utils = {
 	},
 
 	get_default_condition(df) {
-		if (df.fieldtype == "Data") {
+		const meta = frappe.get_meta(df.parent);
+		if (df.fieldtype == "Data" && !meta?.is_large_table) {
 			return "like";
 		} else if (df.fieldtype == "Date" || df.fieldtype == "Datetime") {
 			return "Between";
@@ -616,7 +617,8 @@ frappe.ui.filter_utils = {
 		return;
 	},
 
-	get_timespan_options(periods) { // @dokos
+	get_timespan_options(periods) {
+		// @dokos
 		const period_map = {
 			Last: [
 				{ label: __("Last 7 Days"), value: "last 7 days" },

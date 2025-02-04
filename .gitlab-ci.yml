@@ -55,6 +55,12 @@ tests:
     - bench generate-pot-file --app frappe
     - bench update-po-files --app frappe --locale fr
 
+  artifacts:
+    when: always
+    paths:
+      - bench_start.log
+    expire_in: 1 week
+
 docker:
   stage: Build
   rules:

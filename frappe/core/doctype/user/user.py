@@ -116,6 +116,7 @@ class User(Document):
 		user_image: DF.AttachImage | None
 		user_type: DF.Link | None
 		username: DF.Data | None
+		view_switcher: DF.Check
 		website: DF.Data | None
 	# end: auto-generated types
 

@@ -1202,6 +1202,63 @@
 			); // Use bg-color because controls are transparent in grids
 		}
 	}
+
+	// feat: Form grid styles
+	.form-grid {
+		min-height: 0px;
+	}
+	.grid-row {
+		padding: 0px;
+	}
+	.grid-heading-row {
+		color: var(--text-muted);
+		background-color: var(--subtle-fg);
+		height: unset;
+
+		&.with-filter {
+			height: unset;
+		}
+		.filter-row {
+			background-color: var(--subtle-fg);
+		}
+		.grid-static-col {
+			white-space: nowrap;
+			// overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+	.form-grid {
+		.row-check,
+		.row-index {
+			display: flex;
+			align-items: center;
+			line-height: 1;
+			height: unset !important;
+			min-width: var(--grid-row-height) !important;
+			padding: 0px 8px !important;
+		}
+		.editable-row {
+			.row-check,
+			.row-index {
+				height: unset !important;
+				padding: 0px 8px !important;
+			}
+		}
+	}
+
+	@include media-breakpoint-down(md) {
+		.form-grid-container:not(:focus-within) {
+			overflow-x: scroll;
+		}
+		.form-grid {
+			min-width: 600px;
+		}
+	}
+
+	// fix: Disable clicks on modal backdrop if not shown
+	body > .modal-backdrop:not(.show) {
+		pointer-events: none;
+	}
 }
 
 // feat(form): Sticky form sidebar

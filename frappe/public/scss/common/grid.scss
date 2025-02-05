@@ -30,34 +30,22 @@
 		border-top-right-radius: var(--border-radius-md);
 	}
 
-	// &.with-filter { // @dokos: TODO check if relevant
-	// 	height: 64px;
-	// }
-
+	&.with-filter {
+		height: 66px;
+	}
 	.filter-row {
 		background-color: var(--subtle-fg);
 
 		.search {
 			// TODO: Align with table grid without overwriting padding if possible
 			padding: 4px 7px 4px 7px !important;
-			// border-bottom: 1px solid var(--table-border-color);
 		}
 	}
 
 	.grid-static-col,
 	.row-index {
-		height: var(--grid-row-height); // @dokos: Fix height
-		padding: 0px 8px !important; // @dokos: No vertical padding because of fixed height
-
-		display: flex;
-		align-items: center;
-	}
-	.row-index {
-		// @dokos: Vertical text alignment (nicer)
-		justify-content: center;
-		span {
-			line-height: normal;
-		}
+		height: 32px;
+		padding: 4px 8px !important;
 	}
 	.grid-static-col {
 		.static-area {
@@ -165,6 +153,7 @@
 	// height: var(--grid-row-height); // @dokos: TODO
 	// padding: 8px 3px !important; // @dokos
 	text-align: center;
+	flex-grow: 0;
 
 	input {
 		margin-right: 0 !important;
@@ -214,12 +203,15 @@
 
 .row-index {
 	text-align: center;
+	flex-grow: 0;
 }
 
 .grid-row > .row {
 	.col:last-child {
 		border-right: none;
 		min-width: 0;
+		display: flex;
+		justify-content: center;
 	}
 
 	.col {
@@ -240,8 +232,6 @@
 	}
 
 	.btn-open-row {
-		display: flex;
-		justify-content: center;
 		line-height: unset;
 
 		.edit-grid-row {
@@ -266,6 +256,9 @@
 		--input-disabled-bg: var(--subtle-fg);
 		.grid-static-col {
 			padding: 0px !important;
+		}
+		.grid-static-col.row-index {
+			padding: var(--grid-padding) !important;
 		}
 
 		// .frappe-control[data-fieldtype=Select].form-group .select-icon {
@@ -361,6 +354,9 @@
 			line-height: 1.3 !important;
 		}
 	}
+	.data-row div[data-fieldname="options"] {
+		height: 40px;
+	}
 }
 
 @media (max-width: 767px) {
@@ -378,7 +374,6 @@
 }
 
 .grid-row {
-	padding: 0px var(--padding-md);
 	border-bottom: 1px solid var(--table-border-color);
 	background-color: var(--fg-color);
 
@@ -490,6 +485,7 @@
 	overflow: visible;
 	margin: 0px calc(-1 * var(--margin-md));
 	padding: var(--padding-sm) var(--padding-md);
+	max-width: 865px;
 }
 
 .grid-form-heading {
@@ -628,30 +624,123 @@
 	margin-bottom: 4px;
 }
 
-@media (max-width: map-get($grid-breakpoints, "md")) {
-	.form-grid-container {
-		// Scrollable grid on mobile, better than making it unusable.
-		// overflow-x: scroll;
-
-		.form-grid {
-			// min-width: 738px;
-			min-width: 600px;
-		}
+.form-grid-container:has(.grid-row.grid-row-open) {
+	overflow-x: clip;
+	white-space: normal;
+	overflow-y: unset;
+	.form-grid {
+		left: 0px !important;
 	}
+}
+.data-row.row {
+	flex-wrap: nowrap;
+}
+.sortable-handle span {
+	width: 31px;
+	display: block;
+}
 
-	.form-column.col-sm-6 .form-grid {
-		.row-index {
-			display: block;
+.data-row.row {
+	flex-wrap: nowrap;
+}
+.frappe-control[data-fieldtype="Table"].form-group:has(.column-limit-reached) {
+	overflow-x: clip;
+}
+.column-limit-reached {
+	// @dokos
+	// background-color: var(--subtle-accent);
+	// border-top-left-radius: var(--border-radius-md);
+	// border-top-right-radius: var(--border-radius-md);
+	// border: 1px solid var(--table-border-color);
+	.form-grid {
+		display: grid;
+		grid-auto-rows: min-content;
+		border: unset;
+		.grid-static-col.col-xs-1 {
+			flex: 1 0 60px;
+			width: 60px;
+		}
+		.grid-static-col.col-xs-2 {
+			flex: 1 0 100px;
+			width: 100px;
+		}
+		.grid-static-col.col-xs-3 {
+			flex: 1 0 140px;
+			width: 140px;
+		}
+		.grid-static-col.col-xs-4 {
+			flex: 1 0 200px;
+			width: 200px;
+		}
+		.grid-static-col.col-xs-5 {
+			flex: 1 0 250px;
+			width: 250px;
+		}
+		.grid-static-col.col-xs-6 {
+			flex: 1 0 300px;
+			width: 300px;
+		}
+		.grid-static-col.col-xs-7 {
+			flex: 1 0 350px;
+			width: 350px;
+		}
+		.grid-static-col.col-xs-8 {
+			flex: 1 0 400px;
+			width: 400px;
+		}
+		.grid-static-col.col-xs-9 {
+			flex: 1 0 450px;
+			width: 450px;
+		}
+		.grid-static-col.col-xs-10 {
+			flex: 1 0 500px;
+			width: 500px;
+		}
+		.grid-static-col.col-xs-11 {
+			flex: 1 0 550px;
+			width: 550px;
+		}
+		.grid-static-col.col-xs-12 {
+			flex: 1 0 600px;
+			width: 600px;
+		}
+		.grid-row > .row .col:last-child,
+		.grid-row > .dialog-assignment-row .col:first-child,
+		.grid-row > .dialog-assignment-row .col:last-child {
+			max-width: 30px;
+			min-width: 30px;
+		}
+		.grid-row > .row .col:nth-child(2),
+		.grid-row > .dialog-assignment-row .col:nth-child(2) {
+			max-width: 40px;
+			min-width: 40px;
+		}
+		.grid-heading-row .grid-row .data-row.row,
+		.grid-body .rows .grid-row .data-row.row {
+			justify-content: space-between;
 		}
 	}
 }
+.grid-scroll-bar {
+	overflow-x: auto;
+	height: 12px;
+	position: relative;
+	scrollbar-width: auto;
+	scrollbar-color: auto;
+}
 
-@media (min-width: map-get($grid-breakpoints, "md")) {
-	.form-grid-container {
-		overflow-x: unset !important;
+.grid-scroll-bar::-webkit-scrollbar {
+	height: 11px !important;
+}
 
-		.form-grid {
-			position: unset !important;
+.grid-scroll-bar-rows {
+	height: 100%;
+}
+
+@media (max-width: map-get($grid-breakpoints, "md")) {
+	.form-column.col-sm-6 .form-grid {
+		.row-index {
+			display: block;
 		}
 	}
 }

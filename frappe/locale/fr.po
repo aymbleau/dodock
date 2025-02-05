@@ -1538,7 +1538,7 @@ msgstr "Ajouter un·e {0}"
 #: public/js/frappe/list/list_view.js:278
 msgctxt "Primary action in list view"
 msgid "Add {0}"
-msgstr "Ajouter un·e {0}"
+msgstr "Créer un·e {0}"
 
 #. Description of the '&lt;head&gt; HTML' (Code) field in DocType 'Website
 #. Settings'

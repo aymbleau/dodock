@@ -128,7 +128,7 @@
 
 .grid-static-col,
 .row-index {
-	// height: var(--grid-row-height); // @dokos: TODO
+	height: var(--grid-row-height);
 	max-height: 200px;
 
 	&.search {
@@ -150,7 +150,7 @@
 
 .row-check {
 	max-width: 34px; // @dokos
-	// height: var(--grid-row-height); // @dokos: TODO
+	height: var(--grid-row-height);
 	// padding: 8px 3px !important; // @dokos
 	text-align: center;
 	flex-grow: 0;

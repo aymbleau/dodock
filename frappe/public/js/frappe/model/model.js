@@ -643,6 +643,7 @@ $.extend(frappe.model, {
 	get_doc: function (doctype, name) {
 		if (!name) name = doctype;
 		if ($.isPlainObject(name)) {
+			// not string, filter
 			var doc = frappe.get_list(doctype, name);
 			return doc && doc.length ? doc[0] : null;
 		}

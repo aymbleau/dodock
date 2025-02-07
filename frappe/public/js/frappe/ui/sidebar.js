@@ -137,14 +137,20 @@ frappe.ui.Sidebar = class Sidebar {
 			this.wrapper.find(".standard-sidebar-section").remove();
 		}
 
-		let app_workspaces = frappe.boot.app_data_map[frappe.current_app || "frappe"].workspaces;
+		// let app_workspaces = frappe.boot.app_data_map[frappe.current_app || "frappe"].workspaces;
+
+		const sort_key = (ws) => [ws.private, __(ws.title)].join("/"); // @dokos
+		let app_workspaces = frappe.boot.allowed_workspaces // @dokos
+			.slice()
+			.sort((a, b) => sort_key(a).localeCompare(sort_key(b)))
+			.map((ws) => ws.name);
 
 		let parent_pages = this.all_pages.filter((p) => !p.parent_page).uniqBy((p) => p.name);
-		if (frappe.current_app === "private") {
-			parent_pages = parent_pages.filter((p) => !p.public);
-		} else {
-			parent_pages = parent_pages.filter((p) => p.public && app_workspaces.includes(p.name));
-		}
+		// if (frappe.current_app === "private") {
+		// 	parent_pages = parent_pages.filter((p) => !p.public);
+		// } else {
+		// 	parent_pages = parent_pages.filter((p) => p.public && app_workspaces.includes(p.name));
+		// }
 
 		this.build_sidebar_section("All", parent_pages);
 
@@ -291,6 +297,7 @@ frappe.ui.Sidebar = class Sidebar {
 				item-title="${item.title}"
 				item-public="${item.public || 0}"
 				item-is-hidden="${item.is_hidden || 0}"
+				style="${item.color ? "--item-color: " + item.color : ""};"
 			>
 				<div class="standard-sidebar-item ${item.selected ? "selected" : ""}">
 					<a

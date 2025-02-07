@@ -297,6 +297,7 @@ frappe.ui.Sidebar = class Sidebar {
 				item-title="${item.title}"
 				item-public="${item.public || 0}"
 				item-is-hidden="${item.is_hidden || 0}"
+				style="${item.color ? "--item-color: " + item.color : ""};"
 			>
 				<div class="standard-sidebar-item ${item.selected ? "selected" : ""}">
 					<a

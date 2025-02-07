@@ -1246,14 +1246,14 @@
 		}
 	}
 
-	@include media-breakpoint-down(md) {
-		.form-grid-container:not(:focus-within) {
-			overflow-x: scroll;
-		}
-		.form-grid {
-			min-width: 600px;
-		}
-	}
+	// @include media-breakpoint-down(md) {
+	// 	.form-grid-container:not(:focus-within) {
+	// 		overflow-x: scroll;
+	// 	}
+	// 	.form-grid {
+	// 		min-width: 600px;
+	// 	}
+	// }
 
 	// fix: Disable clicks on modal backdrop if not shown
 	body > .modal-backdrop:not(.show) {

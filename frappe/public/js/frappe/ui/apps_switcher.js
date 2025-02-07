@@ -1,7 +1,8 @@
 frappe.ui.AppsSwitcher = class AppsSwitcher {
-	constructor(sidebar_wrapper) {
+	constructor(sidebar) {
 		this.drop_down_state = false;
-		this.sidebar_wrapper = sidebar_wrapper;
+		this.sidebar_wrapper = sidebar.wrapper;
+		this.sidebar = sidebar;
 		this.setup_app_switcher();
 		this.create_app_data_map(); // @dokos
 		this.populate_apps_menu(); // @dokos

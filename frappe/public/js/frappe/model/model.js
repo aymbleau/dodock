@@ -667,6 +667,20 @@ $.extend(frappe.model, {
 		}
 	},
 
+	get_doc_title(doc) {
+		if (typeof doc.name == "string") {
+			if (doc.name.startsWith("new-" + doc.doctype.toLowerCase().replace(/ /g, "-"))) {
+				return __("New {0}", [__(doc.doctype)]);
+			}
+		}
+		let meta = frappe.get_meta(doc.doctype);
+		if (meta.title_field) {
+			return doc[meta.title_field];
+		} else {
+			return String(doc.name);
+		}
+	},
+
 	clear_table: function (doc, parentfield) {
 		for (const d of doc[parentfield] || []) {
 			delete locals[d.doctype][d.name];

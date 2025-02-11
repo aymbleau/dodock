@@ -524,6 +524,9 @@ def search(text, start=0, limit=20, doctype=""):
 						r.image = frappe.db.get_value(r.doctype, r.name, meta.image_field)
 					if meta.title_field:
 						r.title = frappe.db.get_value(r.doctype, r.name, meta.title_field)
+					if doctype not in frappe.flags.translated_doctypes:
+						frappe.flags.translated_doctypes.append(doctype)
+						send_translations(frappe.get_lang_dict("doctype", doctype))
 				except Exception:
 					frappe.clear_messages()
 

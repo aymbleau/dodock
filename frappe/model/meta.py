@@ -44,6 +44,7 @@ from frappe.model.workflow import get_workflow_name
 from frappe.modules import load_doctype_module
 from frappe.types import DocRef, _dict
 from frappe.utils import cast, cint, cstr
+from frappe.utils.data import add_to_date, get_datetime
 
 DEFAULT_FIELD_LABELS = {
 	"name": _lt("ID"),
@@ -62,7 +63,8 @@ DEFAULT_FIELD_LABELS = {
 # When number of rows in a table exceeds this number, we disable certain features automatically.
 # This is done to avoid hammering the site with unnecessary requests that are just meant for
 # improving UX.
-LARGE_TABLE_THRESHOLD = 100_000
+LARGE_TABLE_SIZE_THRESHOLD = 100_000
+LARGE_TABLE_RECENCY_THRESHOLD = 30  # days
 
 
 def get_meta(doctype: str | dict | DocRef, cached=True) -> "_Meta":
@@ -190,7 +192,7 @@ class Meta(Document):
 		self.get_valid_columns()
 		self.set_custom_permissions()
 		self.add_custom_links_and_actions()
-		self.is_large_table = frappe.db.estimate_count(self.name) > LARGE_TABLE_THRESHOLD
+		self.check_if_large_table()
 
 	def as_dict(self, no_nulls=False):
 		def serialize(doc):

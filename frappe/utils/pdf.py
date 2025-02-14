@@ -89,9 +89,10 @@ def pdf_footer_html(soup, head, content, styles, html_id, css):
 	)
 
 
-def get_pdf(html, options=None, output: PdfWriter | None = None):
+def get_pdf(html, options=None, output: PdfWriter | None = None, cover: "CoverPages.Spec" = None):
 	html = scrub_urls(html)
 	html, options = prepare_options(html, options)
+	cover_pages = CoverPages(cover)
 
 	options.update({"disable-javascript": "", "disable-local-file-access": ""})
 

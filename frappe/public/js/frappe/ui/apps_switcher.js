@@ -3,9 +3,11 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 		this.drop_down_state = false;
 		this.sidebar_wrapper = sidebar.wrapper;
 		this.sidebar = sidebar;
+		this.app_switcher = sidebar.app_switcher_dropdown;
 		this.setup_app_switcher();
 		this.create_app_data_map(); // @dokos
 		this.populate_apps_menu(); // @dokos
+		this.set_hover();
 	}
 
 	setup_app_switcher() {
@@ -14,6 +16,7 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 
 		this.app_switcher_menu = $(".app-switcher-menu");
 		$(".app-switcher-dropdown").on("click", () => {
+			this.set_active();
 			this.app_switcher_menu.toggleClass("hidden");
 		});
 	}
@@ -152,5 +155,21 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 
 		// re-render the sidebar
 		frappe.app.sidebar.make_sidebar();
+	}
+	set_hover() {
+		this.app_switcher.on("mouseover", function (event) {
+			if ($(this).hasClass("active-sidebar")) return;
+			$(this).addClass("hover");
+		});
+
+		$(".standard-sidebar-item > .item-anchor").on("mouseleave", function () {
+			$(this).parent().removeClass("hover");
+		});
+	}
+	set_active() {
+		this.app_switcher.toggleClass("active-sidebar");
+		if (!this.sidebar.sidebar_expanded) {
+			this.app_switcher.removeClass("active-sidebar");
+		}
 	}
 };

@@ -329,6 +329,10 @@
 
 		// fix(app-switcher): Click outside to close sidebar on mobile
 		@include media-breakpoint-down(sm) {
+			&.expanded .overlay {
+				display: none !important; // Remove default overlay (inert)
+				position: fixed; // Don't change parent width because of overlay
+			}
 			.collapse-sidebar-link::after {
 				display: block;
 				position: fixed;
@@ -337,7 +341,7 @@
 				top: 0;
 				bottom: 0;
 				right: 0;
-				width: calc(100vw - 220px);
+				width: calc(100vw - 220px); // Offset to only hide a portion of the screen
 				background-color: black;
 				opacity: 0.4;
 				transition: opacity 200ms ease;
@@ -1329,9 +1333,35 @@
 			}
 		}
 	}
-	.grid-static-col[data-fieldtype="Text Editor"] {
-		padding: 0px;
+	// .grid-static-col[data-fieldtype="Text Editor"] {
+	// 	padding: 0px;
+	// }
+
+	// fix(grid): Increase click-zone of "edit" button
+	.grid-body .btn-open-row {
+		width: 100%;
+		text-align: center;
 	}
+
+	.form-in-grid .btn {
+		box-shadow: var(--btn-shadow);
+	}
+
+	// fix: Ensure page layout remains intact with `position: sticky;`
+	// .main-section {
+	// 	width: 100% !important;
+	// 	height: 100% !important;
+	// }
+	// .main-section > .sticky-top {
+	// 	position: fixed;
+	// 	width: 100%;
+	// }
+	// .body-sidebar-container {
+	// 	position: sticky;
+	// 	top: 0;
+	// 	left: 0;
+	// 	z-index: 1021;
+	// }
 }
 
 // feat(form): Sticky form sidebar

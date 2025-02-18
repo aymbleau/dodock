@@ -1158,6 +1158,7 @@ frappe.ui.form.Form = class FrappeForm {
 			!frappe.model.has_workflow(this.doctype) && // show only if no workflow
 			this.doc.docstatus === 0
 		) {
+			this.dashboard.clear_comment();
 			this.dashboard.add_comment(__("Submit this document to confirm"), "blue", true);
 		}
 	}
@@ -1924,7 +1925,7 @@ frappe.ui.form.Form = class FrappeForm {
 		if (this.can_make_methods && this.can_make_methods[doctype]) {
 			return this.can_make_methods[doctype](this);
 		} else {
-			if (this.meta.is_submittable && !this.doc.docstatus == 1) {
+			if (this.meta.is_submittable && this.doc.docstatus !== 1) {
 				return false;
 			} else {
 				return true;

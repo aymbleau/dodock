@@ -652,13 +652,17 @@
 		&.list-row--unsaved {
 			position: relative;
 
+			// .list-row {
+			// 	background-color: color-mix(in srgb, transparent 95%, var(--list-row-notch-color));
+			// }
+
 			& > ::after {
 				display: block;
 				content: "";
 				position: absolute;
-				top: 1px;
-				left: -3px;
-				bottom: 1px;
+				top: var(--padding-xs);
+				left: 0px;
+				bottom: var(--padding-xs);
 				width: 3px;
 				border-radius: 3px;
 				background-color: var(--list-row-notch-color);

@@ -2859,7 +2859,7 @@ msgstr "Vous avez été assigné sur le document {0}"
 
 #: desk/form/assign_to.py:77
 msgid "Assignment for {0} {1}"
-msgstr "Assignation au type de document {0} : {1}"
+msgstr "Attribution au document {0} : {1}"
 
 #: desk/doctype/todo/todo.py:63
 msgid "Assignment of {0} removed by {1}"

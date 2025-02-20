@@ -41,7 +41,7 @@ class GoogleCalendar(Document):
 		next_sync_token: DF.Password | None
 		pull_from_google_calendar: DF.Check
 		push_to_google_calendar: DF.Check
-		reference_document: DF.Literal
+		reference_document: DF.Literal[None]
 		refresh_token: DF.Data | None
 		user: DF.Link | None
 	# end: auto-generated types
@@ -268,8 +268,10 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 				.execute()
 			)
 		except HttpError as err:
-			msg = _("Google Calendar - Could not fetch event from Google Calendar, error code {0}.").format(
-				err.resp.status
+			print(json.loads(err.content).get('error'))
+			msg = _("Google Calendar - Could not fetch event from Google Calendar, error code {0}: {1}").format(
+				err.resp.status,
+				json.loads(err.content).get('error', {}).get("message")
 			)
 
 			if err.resp.status == 410:

@@ -423,7 +423,7 @@ frappe.views.Calendar = class frappeCalendar {
 				$(info.el).tooltip({
 					title: me.get_tooltip(info),
 					placement: "auto",
-					html: true
+					html: true,
 				});
 			},
 			eventWillUnmount: function (info) {
@@ -449,10 +449,11 @@ frappe.views.Calendar = class frappeCalendar {
 
 	get_tooltip(info) {
 		const text = Object.keys(this.preview_fields)
-			.filter(f => (f in info.event.extendedProps && info.event.extendedProps[f]))
+			.filter((f) => f in info.event.extendedProps && info.event.extendedProps[f])
 			.reduce((prev, f) => {
-
-				return `${prev}<p><b>${__(this.preview_fields[f])}</b>: ${__(info.event.extendedProps[f] || "")}</p>`;
+				return `${prev}<p><b>${__(this.preview_fields[f])}</b>: ${__(
+					info.event.extendedProps[f] || ""
+				)}</p>`;
 			}, "");
 		return text;
 	}
@@ -524,7 +525,8 @@ frappe.views.Calendar = class frappeCalendar {
 		let color, color_name;
 
 		if (this.get_css_class) {
-			color_name = this.color_map[this.get_css_class(d)] || "blue";
+			color_name = this.get_css_class(d);
+			color_name = this.color_map[color_name] || color_name || "blue";
 
 			if (color_name.startsWith("#")) {
 				color_name = frappe.ui.color.validate_hex(color_name) ? color_name : "blue";

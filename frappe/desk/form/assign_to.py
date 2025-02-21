@@ -76,7 +76,7 @@ def add(args=None, *, ignore_permissions=False):
 			description = str(args.get("description", ""))
 			has_content = strip_html(description) or "<img" in description
 			if not has_content:
-				description = _("You have been assigned to {0} {1}").format(args["doctype"], args["name"]) # @dokos
+				description = _("You have been assigned to {0} {1}").format(_(args["doctype"]), args["name"]) # @dokos
 
 			if args.get("date"): # @dokos
 				description += f"<br>{_('Due Date', context='ToDo')}: {format_date(args.get('date'))}"

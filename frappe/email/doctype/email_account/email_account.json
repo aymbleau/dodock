@@ -644,13 +644,6 @@
    "label": "Authenticate as Service Principal"
   },
   {
-   "depends_on": "eval:!doc.domain && doc.enable_outgoing && doc.enable_incoming && doc.use_imap",
-   "fetch_from": "domain.sent_folder_name",
-   "fieldname": "sent_folder_name",
-   "fieldtype": "Data",
-   "label": "Sent Folder Name"
-  },
-  {
    "description": "Use this, for example, if all sent emails should also be send to an archive.",
    "fieldname": "always_bcc",
    "fieldtype": "Data",

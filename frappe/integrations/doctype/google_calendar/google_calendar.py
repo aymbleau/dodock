@@ -268,7 +268,6 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 				.execute()
 			)
 		except HttpError as err:
-			print(json.loads(err.content).get('error'))
 			msg = _("Google Calendar - Could not fetch event from Google Calendar, error code {0}: {1}").format(
 				err.resp.status,
 				json.loads(err.content).get('error', {}).get("message")

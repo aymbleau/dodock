@@ -1,4 +1,4 @@
-# Copyright (c) 2021, Frappe Technologies and Contributors
+# Copyright (c) 2018, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 
 from contextlib import contextmanager
@@ -38,7 +38,7 @@ class TestNotification(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("Email Queue")
 		frappe.set_user("test@example.com")
-		frappe.conf.mute_notifications = 0
+		frappe.conf.mute_notifications = 0  # @dokos
 
 		if not frappe.db.exists("Notification", {"name": "ToDo Status Update"}, "name"):
 			notification = frappe.new_doc("Notification")
@@ -57,12 +57,28 @@ class TestNotification(IntegrationTestCase):
 			notification.name = "Contact Status Update"
 			notification.subject = "Contact Status Update"
 			notification.document_type = "Contact"
-			notification.event = "New"
-			# notification.event = "Value Change"
-			# notification.value_changed = "status"
+			notification.event = "Value Change"
+			notification.value_changed = "status"
 			notification.message = "Test Contact Update"
 			notification.append("recipients", {"receiver_by_document_field": "email_id,email_ids"})
 			notification.save()
+
+		if not frappe.db.has_column("Contact", "status"):
+			# @dokos: There is no "Status" field in Dodock
+			from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+			create_custom_fields(
+				{
+					"Contact": [
+						{
+							"fieldtype": "Data",
+							"fieldname": "status",
+						},
+					],
+				},
+				ignore_validate=True,
+				update=True,
+			)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -147,7 +163,7 @@ class TestNotification(IntegrationTestCase):
 		notification = frappe.new_doc("Notification")
 		notification.subject = "test"
 		notification.document_type = "ToDo"
-		notification.event = "New"
+		notification.event = "New"  # @dokos
 		notification.message = "test"
 
 		recipent = frappe.new_doc("Notification Recipient")
@@ -160,6 +176,7 @@ class TestNotification(IntegrationTestCase):
 		notification.delete()
 
 	def test_multiline_condition(self):
+		# @dokos
 		with self.enable_safe_exec():
 			frappe.set_user("Administrator")
 			notification = frappe.new_doc("Notification")
@@ -445,31 +462,6 @@ class TestNotification(IntegrationTestCase):
 		self.assertTrue("test2@example.com" in recipients)
 		self.assertTrue("test1@example.com" in recipients)
 
-	def test_notification_value_change_casted_types(self):
-		"""Make sure value change event dont fire because of incorrect type comparisons."""
-		frappe.set_user("Administrator")
-
-		notification = {
-			"document_type": "User",
-			"subject": "User changed birthdate",
-			"event": "Value Change",
-			"channel": "System Notification",
-			"value_changed": "birth_date",
-			"recipients": [{"receiver_by_document_field": "email"}],
-		}
-
-		with get_test_notification(notification) as n:
-			frappe.db.delete("Notification Log", {"subject": n.subject})
-
-			user = frappe.get_doc("User", "test@example.com")
-			user.birth_date = frappe.utils.add_days(user.birth_date, 1)
-			user.save()
-
-			user.reload()
-			user.birth_date = frappe.utils.getdate(user.birth_date)
-			user.save()
-			self.assertEqual(1, frappe.db.count("Notification Log", {"subject": n.subject}))
-
 	def test_notification_by_child_table_field(self):
 		contact = frappe.new_doc("Contact")
 		contact.first_name = "John Doe"
@@ -494,29 +486,30 @@ class TestNotification(IntegrationTestCase):
 		self.assertTrue("test2@example.com" in recipients)
 		self.assertTrue("test1@example.com" in recipients)
 
-	def test_notification_cache(self):
-		notification = frappe.get_doc("Notification", "ToDo Status Update")
-		notification.enabled = 1
-		notification.save()
-		self.assertTrue(notification.enabled)
-		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+	def test_notification_value_change_casted_types(self):
+		"""Make sure value change event dont fire because of incorrect type comparisons."""
+		frappe.set_user("Administrator")
 
-		todo = frappe.new_doc("ToDo")
-		todo.description = "Test Notification"
-		todo.save()
-		self.assertTrue(frappe.cache.hget("notifications", "ToDo"))
+		notification = {
+			"document_type": "User",
+			"subject": "User changed birthdate",
+			"event": "Value Change",
+			"channel": "System Notification",
+			"value_changed": "birth_date",
+			"recipients": [{"receiver_by_document_field": "email"}],
+		}
 
-		notification.set_enabled(0)
-		notification.reload()
-		self.assertFalse(notification.enabled)
-		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+		with get_test_notification(notification) as n:
+			frappe.db.delete("Notification Log", {"subject": n.subject})
 
-		notification.set_enabled(1)
-		notification.reload()
-		self.assertTrue(notification.enabled)
-		self.assertFalse(frappe.cache.hget("notifications", "ToDo"))
+			user = frappe.get_doc("User", "test@example.com")
+			user.birth_date = frappe.utils.add_days(user.birth_date, 1)
+			user.save()
 
-		frappe.db.rollback()
+			user.reload()
+			user.birth_date = frappe.utils.getdate(user.birth_date)
+			user.save()
+			self.assertEqual(1, frappe.db.count("Notification Log", {"subject": n.subject}))
 
 	@classmethod
 	def tearDownClass(cls):

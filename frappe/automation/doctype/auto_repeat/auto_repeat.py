@@ -617,7 +617,7 @@ class AutoRepeatScheduler:
 		]
 
 	def get_next_scheduled_date(self):
-		if self.end_date and getdate(self.end_date) < getdate(self.next_schedule_date):
+		if self.auto_repeat.end_date and getdate(self.auto_repeat.end_date) < getdate(self.auto_repeat.next_schedule_date):
 			frappe.throw(_("The Next Scheduled Date cannot be later than the End Date."))
 
 		already_generated = self.get_already_generated()

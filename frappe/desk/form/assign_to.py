@@ -15,7 +15,7 @@ from frappe.desk.doctype.notification_log.notification_log import (
 	get_title_html,
 )
 from frappe.desk.form.document_follow import follow_document
-from frappe.utils import escape_html
+from frappe.utils import strip_html
 
 
 class DuplicateToDoError(frappe.ValidationError):

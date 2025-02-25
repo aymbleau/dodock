@@ -1042,7 +1042,7 @@ class TestGunicornWorker(IntegrationTestCase):
 				*(args or ()),
 			],
 		)
-		time.sleep(1)  # let worker startup finish
+		time.sleep(5)  # let worker startup finish  # @dokos: Increase sleep duration
 		self.addCleanup(self.kill_gunicorn)
 
 	def kill_gunicorn(self):
@@ -1082,7 +1082,7 @@ class TestRQWorker(IntegrationTestCase):
 			["bench", "worker-pool" if pool else "worker", *(args or ())],
 		)
 		self.addCleanup(self.kill_rq)
-		time.sleep(1)  # let worker startup finish
+		time.sleep(5)  # let worker startup finish  # @dokos: Increase sleep duration
 
 	def kill_rq(self):
 		self.handle.send_signal(signal.SIGINT)

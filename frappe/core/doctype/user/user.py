@@ -233,6 +233,8 @@ class User(Document):
 			self.role_profile_name = None
 			return
 
+		from frappe.utils.deprecations import deprecation_warning
+
 		deprecation_warning(
 			"The field `role_profile_name` is deprecated and will be removed in v16, use `role_profiles` child table instead."
 		)

@@ -969,13 +969,9 @@ def get_domain_data(module):
 		domain_data = get_hooks("domains")
 		if module in domain_data:
 			return _dict(get_attr(get_hooks("domains")[module][0])(module))
-		else:
-			return _dict()
-	except ImportError:
-		if local.flags.in_test:
-			return _dict()
-		else:
-			raise
+		return _dict()
+	except Exception:
+		return _dict()
 
 
 def only_has_select_perm(doctype, user=None, ignore_permissions=False):

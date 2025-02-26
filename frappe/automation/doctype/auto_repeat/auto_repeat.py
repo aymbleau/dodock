@@ -436,17 +436,17 @@ def get_auto_repeat_entries(date=None, auto_repeat=None):
 	if not date:
 		date = getdate(nowdate())
 
-	auto_repeat = frappe.qb.DocType("Auto Repeat")
-	query = frappe.qb.from_(auto_repeat)
-	query = query.select(auto_repeat.name, auto_repeat.disabled, auto_repeat.next_schedule_date, auto_repeat.start_date)
+	auto_repeat_dt = frappe.qb.DocType("Auto Repeat")
+	query = frappe.qb.from_(auto_repeat_dt)
+	query = query.select(auto_repeat_dt.name, auto_repeat_dt.disabled, auto_repeat_dt.next_schedule_date, auto_repeat_dt.start_date)
 	query = query.where(
-		(auto_repeat.next_schedule_date <= date)
-		& (auto_repeat.status == "Active")
-		& ((auto_repeat.end_date >= auto_repeat.next_schedule_date) | (auto_repeat.end_date.isnull()))
+		(auto_repeat_dt.next_schedule_date <= date)
+		& (auto_repeat_dt.status == "Active")
+		& ((auto_repeat_dt.end_date >= auto_repeat_dt.next_schedule_date) | (auto_repeat_dt.end_date.isnull()))
 	)
 
 	if auto_repeat:
-		query = query.where(auto_repeat.name == auto_repeat)
+		query = query.where(auto_repeat_dt.name == auto_repeat)
 
 	return query.run(as_dict=1)
 

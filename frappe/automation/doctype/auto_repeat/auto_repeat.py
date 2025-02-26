@@ -194,7 +194,9 @@ class AutoRepeat(Document):
 			if self.notify_by_email and self.recipients:
 				self.send_notification(new_doc)
 		except Exception:
-			error_log = self.log_error(_("Auto repeat failed"))
+			error_log = self.log_error(
+				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")
+			)
 
 			self.disable_auto_repeat()
 
@@ -426,21 +428,27 @@ def make_auto_repeat_entry(auto_repeat=None):
 	if not jobs or enqueued_method not in jobs[frappe.local.site]:
 		data = get_auto_repeat_entries(auto_repeat=auto_repeat)
 		frappe.enqueue(enqueued_method, data=data)
+		# Set auto-repeat to complete when all auto-repeats are added to the queue
+		set_auto_repeat_as_completed(data)
 
 
 def get_auto_repeat_entries(date=None, auto_repeat=None):
 	if not date:
 		date = getdate(nowdate())
-	query_filters = [["next_schedule_date", "<=", date], ["status", "=", "Active"]]
+
+	auto_repeat_dt = frappe.qb.DocType("Auto Repeat")
+	query = frappe.qb.from_(auto_repeat_dt)
+	query = query.select(auto_repeat_dt.name, auto_repeat_dt.disabled, auto_repeat_dt.next_schedule_date, auto_repeat_dt.start_date)
+	query = query.where(
+		(auto_repeat_dt.next_schedule_date <= date)
+		& (auto_repeat_dt.status == "Active")
+		& ((auto_repeat_dt.end_date >= auto_repeat_dt.next_schedule_date) | (auto_repeat_dt.end_date.isnull()))
+	)
 
 	if auto_repeat:
-		query_filters.append(["name", "=", auto_repeat])
+		query = query.where(auto_repeat_dt.name == auto_repeat)
 
-	return frappe.get_all(
-		"Auto Repeat",
-		filters=query_filters,
-		fields=["name", "disabled", "next_schedule_date", "start_date"],
-	)
+	return query.run(as_dict=1)
 
 
 def create_repeated_entries(data):
@@ -463,9 +471,7 @@ def create_repeated_entries(data):
 				doc.db_set("status", "Completed")
 
 
-# called through hooks
-def set_auto_repeat_as_completed():
-	auto_repeat = frappe.get_all("Auto Repeat", filters={"status": ["!=", "Disabled"]})
+def set_auto_repeat_as_completed(auto_repeat):
 	for entry in auto_repeat:
 		doc = frappe.get_doc("Auto Repeat", entry.name)
 		if doc.is_completed():
@@ -611,6 +617,9 @@ class AutoRepeatScheduler:
 		]
 
 	def get_next_scheduled_date(self):
+		if self.auto_repeat.end_date and getdate(self.auto_repeat.end_date) < getdate(self.auto_repeat.next_schedule_date):
+			frappe.throw(_("The Next Scheduled Date cannot be later than the End Date."))
+
 		already_generated = self.get_already_generated()
 		# Ensure that the next date is neither in the past nor the current date
 		min_date = max(getdate(self.current_date), getdate(nowdate()))

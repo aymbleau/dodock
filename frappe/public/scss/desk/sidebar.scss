@@ -249,7 +249,7 @@ body {
 	.body-sidebar {
 		// make it an overlay on hover
 		position: absolute;
-		width: 240px;
+		width: var(--left-sidebar-width);
 		.app-switcher-dropdown {
 			width: 224px;
 			left: 0px;
@@ -288,7 +288,7 @@ body {
 	// show placeholder so that main section remains static
 	.body-sidebar-placeholder {
 		display: flex;
-		width: 240px;
+		width: var(--left-sidebar-width);
 	}
 }
 
@@ -311,7 +311,7 @@ body {
 		position: relative;
 		.body-sidebar {
 			padding: 8px 8px 10px 8px;
-			width: 240px;
+			width: var(--left-sidebar-width);
 			height: 100%;
 			position: absolute;
 			bottom: 0;
@@ -323,7 +323,7 @@ body {
 			width: calc(100vw - 240px);
 			height: 100%;
 			z-index: 1021;
-			left: 240px;
+			left: var(--left-sidebar-width);
 			overflow: auto;
 			background-color: rgba(128, 128, 128, 0.5);
 		}

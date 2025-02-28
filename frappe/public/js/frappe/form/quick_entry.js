@@ -229,7 +229,7 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm {
 				},
 				callback: function (r) {
 					if (
-						frappe.model.is_submittable(me.doctype) &&
+						frappe.model.can_submit(me.doctype) &&
 						!frappe.model.has_workflow(me.doctype)
 					) {
 						frappe.run_serially([

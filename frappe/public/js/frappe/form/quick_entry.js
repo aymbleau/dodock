@@ -193,6 +193,7 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm {
 				},
 				callback: function (r) {
 					if (
+						r?.message?.docstatus === 0 &&
 						frappe.model.can_submit(me.doctype) &&
 						!frappe.model.has_workflow(me.doctype)
 					) {

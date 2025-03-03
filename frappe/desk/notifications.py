@@ -359,11 +359,13 @@ def get_external_links(doctype, name, links):
 	}
 
 
-def get_doc_count(doctype, filters):
+def get_doc_count(doctype, filters, with_first_name=False):
+	# @dokos: Returns the name of the first document if it's the only match
+	# @dokos: to make it easy to directly go to first match
 	return len(
 		frappe.get_all(
 			doctype,
-			fields="name",
+			pluck="name",
 			filters=filters,
 			limit=100,
 			distinct=True,

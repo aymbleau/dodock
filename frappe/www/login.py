@@ -19,6 +19,8 @@ no_cache = True
 
 
 def get_context(context):
+	from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
+
 	redirect_to = frappe.local.request.args.get("redirect-to")
 
 	if frappe.session.user != "Guest":
@@ -32,7 +34,12 @@ def get_context(context):
 			frappe.local.flags.redirect_location = redirect_to
 			raise frappe.Redirect
 
-	# get settings from site config
+	if is_fc_site():
+		from frappe.integrations.frappe_providers.frappecloud_billing import get_site_login_url
+
+		frappe.local.flags.redirect_location = get_site_login_url()
+		raise frappe.Redirect
+
 	context.no_header = True
 	context.for_test = "login.html"
 	context["title"] = "Login"

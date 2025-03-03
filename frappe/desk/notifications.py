@@ -369,6 +369,7 @@ def get_doc_count(doctype, filters, with_first_name=False):
 		limit=100,
 		distinct=True,
 		ignore_ifnull=True,
+		order_by=None,
 	)
 	if with_first_name:
 		return len(data), (data[0] if len(data) == 1 else "")

@@ -567,6 +567,7 @@ def insert_event_to_calendar(account, event, recurrence=None):
 		"all_day": 1 if start.get("date") else 0,
 		"repeat_this_event": 1 if recurrence else 0,
 		"owner": account.user,
+		"event_type": "Public" if account.sync_as_public else "Private",
 	}
 	doc = frappe.get_doc(calendar_event)
 	doc.flags.pulled_from_google_calendar = True

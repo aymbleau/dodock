@@ -40,6 +40,7 @@ class GoogleCalendar(Document):
 		google_calendar_id: DF.Data | None
 		next_sync_token: DF.Password | None
 		pull_from_google_calendar: DF.Check
+		sync_as_public: DF.Check
 		push_to_google_calendar: DF.Check
 		reference_document: DF.Literal[None]
 		refresh_token: DF.Data | None

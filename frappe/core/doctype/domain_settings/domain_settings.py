@@ -152,3 +152,13 @@ def update_domains():
 
 
 	frappe.get_single("Domain Settings").set_active_domains(new_domains)
+
+
+def get_domain_data(module):
+	try:
+		domain_data = get_hooks("domains")
+		if module in domain_data:
+			return _dict(get_attr(get_hooks("domains")[module][0])(module))
+		return _dict()
+	except Exception:
+		return _dict()

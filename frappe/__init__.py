@@ -43,6 +43,8 @@ from werkzeug.datastructures import Headers
 from werkzeug.local import Local, LocalProxy, release_local
 
 import frappe
+from frappe.core.doctype.domain_settings.domain_settings import get_active_domains as _get_active_domains
+from frappe.core.doctype.domain_settings.domain_settings import get_domain_data as _get_domain_data
 from frappe.query_builder.utils import (
 	get_query,
 	get_query_builder,
@@ -962,16 +964,6 @@ def only_for(roles: list[str] | tuple[str] | str, message=False):
 			PermissionError,
 			_("Not Permitted"),
 		)
-
-
-def get_domain_data(module):
-	try:
-		domain_data = get_hooks("domains")
-		if module in domain_data:
-			return _dict(get_attr(get_hooks("domains")[module][0])(module))
-		return _dict()
-	except Exception:
-		return _dict()
 
 
 def only_has_select_perm(doctype, user=None, ignore_permissions=False):
@@ -2347,9 +2339,10 @@ def get_website_settings(key):
 
 
 def get_active_domains():
-	from frappe.core.doctype.domain_settings.domain_settings import get_active_domains
+	return _get_active_domains()
 
-	return get_active_domains()
+def get_domain_data():
+	return _get_domain_data()
 
 
 @whitelist(allow_guest=True)

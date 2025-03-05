@@ -438,7 +438,7 @@ class EmailAccount(Document):
 
 		if _raise_error:
 			frappe.throw(
-				_("Please setup default outgoing Email Account from Tools > Email Account"),
+				_("Please setup default outgoing Email Account from Administration > Settings > Email Account"),
 				frappe.OutgoingEmailError,
 			)
 

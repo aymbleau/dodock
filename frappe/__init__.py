@@ -964,16 +964,6 @@ def only_for(roles: list[str] | tuple[str] | str, message=False):
 		)
 
 
-def get_domain_data(module):
-	try:
-		domain_data = get_hooks("domains")
-		if module in domain_data:
-			return _dict(get_attr(get_hooks("domains")[module][0])(module))
-		return _dict()
-	except Exception:
-		return _dict()
-
-
 def only_has_select_perm(doctype, user=None, ignore_permissions=False):
 	if ignore_permissions:
 		return False
@@ -2346,12 +2336,6 @@ def get_website_settings(key):
 	return local.website_settings.get(key)
 
 
-def get_active_domains():
-	from frappe.core.doctype.domain_settings.domain_settings import get_active_domains
-
-	return get_active_domains()
-
-
 @whitelist(allow_guest=True)
 def ping():
 	return "pong"
@@ -2397,6 +2381,7 @@ from frappe.cache_manager import clear_cache, reset_metadata_version
 
 # Backward compatibility
 from frappe.config import get_common_site_config, get_site_config
+from frappe.core.doctype.domain_settings.domain_settings import get_active_domains, get_domain_data
 from frappe.core.doctype.system_settings.system_settings import get_system_settings
 from frappe.utils import parse_json
 from frappe.utils.error import log_error

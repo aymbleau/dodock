@@ -16,7 +16,7 @@
 
 	// style: Light theme
 	&[data-theme="light"] {
-		--bg-color: hsl(220, 70%, 99%);
+		--bg-color: var(--blue-gray-100);
 		--card-bg: hsl(220, 0%, 99%);
 		--control-bg: hsl(220, 20%, 98%);
 		--fg-color: hsl(220, 0%, 99%);
@@ -93,6 +93,7 @@
 		min-width: auto !important;
 		border-right: 1px solid var(--border-color);
 		height: auto !important; // Fix double overflow
+		background: var(--fg-color);
 	}
 	.layout-side-section > * {
 		background: var(--fg-color);
@@ -128,6 +129,7 @@
 		// Create a new stacking context
 		position: relative;
 		z-index: 0;
+		background-color: var(--fg-color);
 
 		// Move header above
 		.list-row-head {
@@ -378,7 +380,7 @@
 		// style(app-switcher): Increase text size of current app item
 		.app-switcher-dropdown .sidebar-item-label {
 			line-height: 1.5rem;
-			font-size: 1.2rem;
+			font-size: 1rem;
 			font-weight: 600;
 		}
 
@@ -397,12 +399,12 @@
 		}
 
 		// style(sidebard): Change style of active sidebar item
-		.active-sidebar,
-		.standard-sidebar-item:hover {
-			background: var(--fg-color);
-			box-shadow: var(--shadow-xs);
-			border-radius: var(--border-radius-md);
-		}
+		// .active-sidebar,
+		// .standard-sidebar-item:hover {
+		// 	background: var(--fg-color);
+		// 	box-shadow: var(--shadow-xs);
+		// 	border-radius: var(--border-radius-md);
+		// }
 
 		.body-sidebar {
 			padding-right: 0 !important;
@@ -433,21 +435,10 @@
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
-		}
-
-		.sidebar-item-icon {
-			--icon-stroke: var(--item-color, currentColor);
-			background-image: linear-gradient(0deg, transparent, transparent);
-			transition: background-image 200ms ease;
-			border-radius: 7px;
-			filter: brightness(0.5) contrast(1.2) saturate(1.5) brightness(2);
-		}
-		&:not(:hover, .expanded) .sidebar-item-icon {
-			background-image: linear-gradient(
-				0deg,
-				var(--icon-stroke) -15000%,
-				var(--subtle-accent) 1000%
-			);
+			.sidebar-item-icon {
+				background-color: white;
+				border-radius: 7px;
+			}
 		}
 	}
 
@@ -478,7 +469,7 @@
 	}
 
 	// style: Add "A4 page" style shadow and sizing, unless full-width/small screen
-	@media (min-width: 1550px) {
+	@media (min-width: 1200px) {
 		--page-max-width: 1100px;
 
 		[data-page-route="Workspaces"] .layout-main-section {

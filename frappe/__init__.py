@@ -43,8 +43,6 @@ from werkzeug.datastructures import Headers
 from werkzeug.local import Local, LocalProxy, release_local
 
 import frappe
-from frappe.core.doctype.domain_settings.domain_settings import get_active_domains as _get_active_domains
-from frappe.core.doctype.domain_settings.domain_settings import get_domain_data as _get_domain_data
 from frappe.query_builder.utils import (
 	get_query,
 	get_query_builder,
@@ -2338,13 +2336,6 @@ def get_website_settings(key):
 	return local.website_settings.get(key)
 
 
-def get_active_domains():
-	return _get_active_domains()
-
-def get_domain_data():
-	return _get_domain_data()
-
-
 @whitelist(allow_guest=True)
 def ping():
 	return "pong"
@@ -2390,6 +2381,7 @@ from frappe.cache_manager import clear_cache, reset_metadata_version
 
 # Backward compatibility
 from frappe.config import get_common_site_config, get_site_config
+from frappe.core.doctype.domain_settings.domain_settings import get_active_domains, get_domain_data
 from frappe.core.doctype.system_settings.system_settings import get_system_settings
 from frappe.utils import parse_json
 from frappe.utils.error import log_error

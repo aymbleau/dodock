@@ -78,7 +78,10 @@ class Workspace(Document):
 			if d.link_type == "Report" and d.is_query_report != 1:
 				d.report_ref_doctype = frappe.get_value("Report", d.link_to, "ref_doctype")
 
-		if not self.app and self.module:
+		if not self.module: # @dokos
+			self.module = "Desk"
+
+		if self.module and not frappe.db.get_value("Module Def", self.module, "custom"):  # @dokos
 			from frappe.modules.utils import get_module_app
 
 			self.app = get_module_app(self.module)

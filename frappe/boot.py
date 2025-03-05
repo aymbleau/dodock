@@ -174,7 +174,7 @@ def load_desktop_data(bootinfo):
 			if has_permission and not frappe.get_attr(has_permission)():
 				continue
 
-		workspaces = [
+		workspaces = frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info) if "workspaces" in app_info else [ # @dokos
 			r[0]
 			for r in (
 				frappe.qb.from_(Workspace)
@@ -187,29 +187,39 @@ def load_desktop_data(bootinfo):
 			if r[0] in allowed_pages
 		]
 
-		bootinfo.app_data.append(
-			dict(
-				app_name=app_info.get("name") or app_name,
-				app_title=app_info.get("title")
-				or (
+		app_row = dict( # @dokos
+			app_name=app_info.get("name") or app_name,
+			app_title=app_info.get("title")
+			or (
+				(
 					frappe.get_hooks("app_title", app_name=app_name)
 					and frappe.get_hooks("app_title", app_name=app_name)[0]
-					or ""
 				)
-				or app_name,
-				app_route=(
-					frappe.get_hooks("app_home", app_name=app_name)
-					and frappe.get_hooks("app_home", app_name=app_name)[0]
-				)
-				or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
-				or "",
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or frappe.get_hooks("app_logo_url", app_name="frappe"),
-				modules=[m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))],
-				workspaces=workspaces,
+				or ""
 			)
+			or app_name,
+			app_route=(
+				frappe.get_hooks("app_home", app_name=app_name)
+				and frappe.get_hooks("app_home", app_name=app_name)[0]
+			)
+			or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
+			or "",
+			app_logo_url=app_info.get("logo")
+			or frappe.get_hooks("app_logo_url", app_name=app_name)
+			or frappe.get_hooks("app_logo_url", app_name="frappe"),
+			modules=frappe.get_attr(app_info["modules"])(app_info) if "modules" in app_info else [m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))], # @dokos
+			workspaces=workspaces,
+			display=True
 		)
+
+
+		bootinfo.app_data.append(app_row) # @dokos
+
+		for additional_app in app_info.get("additional_apps", []): # @dokos
+			additional_row = app_row.copy()
+			additional_row["app_name"] = additional_app
+			additional_row["display"] = False
+			bootinfo.app_data.append(additional_row)
 
 
 def get_allowed_pages(cache=False):

@@ -8,7 +8,17 @@ source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
 app_logo_url = "/assets/frappe/images/dodock-logo.png"
 develop_version = "4.x.x-develop"
-app_home = "/app/build"
+app_home = "/app"
+
+add_to_apps_screen = [ # @dokos
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": "/app",
+		"has_permission": "frappe.utils.desk.check_app_permission",
+	}
+]
 
 app_email = "hello@dokos.io"
 

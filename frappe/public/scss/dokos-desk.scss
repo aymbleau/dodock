@@ -565,7 +565,7 @@
 		.h4 {
 			@include get_textstyle("lg", "regular");
 			font-weight: var(--weight-semibold);
-			letter-spacing: .01em;
+			letter-spacing: 0.01em;
 		}
 		.h5 {
 			font-weight: normal;
@@ -1323,23 +1323,27 @@
 	}
 
 	// fix(grid): Increase size of Code fields
-	.grid-static-col[data-fieldtype="Code"],
-	.grid-static-col[data-fieldtype="HTML Editor"] {
-		padding: 0px !important;
+	.grid-body .grid-static-col {
+		&[data-fieldtype="Code"],
+		&[data-fieldtype="Text Editor"],
+		&[data-fieldtype="HTML Editor"] {
+			padding: 0px !important;
+			height: var(--grid-row-height) !important;
 
-		.static-area {
-			height: 100%;
-			margin: 0 !important;
+			& > .static-area {
+				height: 100%;
+				margin: 0 !important;
 
-			pre {
-				margin: 0px;
-				padding: 4px !important;
+				& > * {
+					margin: 0px;
+					padding: 4px !important;
+				}
 			}
 		}
+		// .grid-static-col[data-fieldtype="Text Editor"] {
+		// 	padding: 0px;
+		// }
 	}
-	// .grid-static-col[data-fieldtype="Text Editor"] {
-	// 	padding: 0px;
-	// }
 
 	// fix(grid): Increase click-zone of "edit" button
 	.grid-body .btn-open-row {

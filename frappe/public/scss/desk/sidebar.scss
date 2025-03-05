@@ -1,6 +1,6 @@
 // clean-this-file
 :root {
-	--sidebar-hover-color: #f3f3f3;
+	--sidebar-hover-color: white;
 	--sidebar-active-color: rgba(255, 255, 255, 1);
 	--sidebar-border-color: #ededed;
 	--surface-modal: rgba(255, 255, 255, 1);
@@ -80,7 +80,7 @@ body {
 
 .body-sidebar {
 	width: 50px;
-	background: var(--subtle-accent);
+	background: var(--bg-color);
 	border-right: 1px solid var(--sidebar-border-color);
 
 	display: flex;
@@ -91,7 +91,7 @@ body {
 
 	.body-sidebar-top {
 		flex: 1 1;
-		padding: 1px;
+		padding: 1px 5px 1px 5px; 
 		width: 34px;
 		display: flex;
 		align-items: flex-start;
@@ -101,8 +101,17 @@ body {
 		gap: 2px;
 		overflow: hidden;
 		position: static;
-		font-size: var(--text-base);
+		font-size: var(--text-lg);
 		// transition: width 200ms;
+
+		.body-sidebar-top-divider {
+			border-top-width: 0.5px;
+			border-style: solid;
+			width: 80%;
+			border-color: var(--gray-200);
+			margin-left: auto;
+			margin-right: auto;
+		}
 	}
 
 	.body-sidebar-bottom {
@@ -157,6 +166,7 @@ body {
 		display: flex;
 		line-height: 0px;
 		padding: 0px;
+		margin-bottom: 2px;
 		.sidebar-item-control {
 			display: none;
 
@@ -179,7 +189,8 @@ body {
 
 		.sidebar-item-label {
 			display: none;
-			font-size: var(--text-md);
+			font-size: var(--text-lg);
+			color: var(--gray-900);
 		}
 
 		.item-anchor {
@@ -228,6 +239,7 @@ body {
 	.sidebar-item-container {
 		width: 30px;
 		position: relative;
+		margin-bottom: 0.25rem;
 		// &:hover{
 		// 	background-color: #f3f3f3;
 		// 	border-radius: 8px;
@@ -338,10 +350,9 @@ body {
 
 @include media-breakpoint-up(sm) {
 	// for bigger screens, expand / collapse on hover
-	.body-sidebar-container:hover {
-		// @dokos
-		@include body-sidebar-expanded();
-	}
+	// .body-sidebar-container:hover {
+	// 	@include body-sidebar-expanded();
+	// }
 }
 
 .app-switcher-dropdown {
@@ -429,6 +440,8 @@ body {
 }
 // form sidebar
 .form-sidebar {
+	padding-top: var(--padding-sm);
+
 	.sidebar-section {
 		.form-sidebar-items {
 			display: flex;
@@ -486,12 +499,12 @@ body {
 	}
 
 	.sidebar-image-section {
-		width: min(100%, 220px);
+		width: min(100%, var(--sidebar-width));
 		cursor: pointer;
 
 		.sidebar-image {
 			height: auto;
-			max-height: 220px;
+			max-height: var(--sidebar-width);
 			object-fit: cover;
 		}
 
@@ -544,11 +557,11 @@ body {
 .layout-side-section {
 	@include get_textstyle("sm", "regular");
 	// padding-right: 30px;
-	width: 240px;
+	min-width: var(--sidebar-width);
 	border-left: 1px solid var(--border-color);
+
 	.sidebar-section {
-		padding: var(--padding-md);
-		border-bottom: 1px solid var(--border-color);
+		padding: var(--padding-sm) var(--padding-md);
 	}
 
 	.sidebar-section:last-child {
@@ -604,8 +617,7 @@ body {
 	}
 
 	.overlay-sidebar {
-		@include media-breakpoint-down(sm) {
-			// @dokos: Sync with sidebar-toggle-btn
+		@media (max-width: 992px) {
 			margin-top: 0 !important;
 			position: fixed;
 			background: var(--fg-color);
@@ -631,7 +643,7 @@ body {
 			}
 		}
 
-		@media (max-width: 767px) {
+		@media (max-width: 768px) {
 			width: 60%;
 		}
 	}
@@ -674,6 +686,8 @@ body {
 }
 
 .list-sidebar {
+	padding-top: var(--padding-sm);
+
 	.sidebar-section a {
 		font-size: var(--text-xs);
 	}
@@ -705,7 +719,7 @@ body {
 		max-height: 300px;
 		overflow-y: auto;
 		min-width: 180px;
-		max-width: 240px;
+		max-width: var(--sidebar-width);
 		z-index: 100;
 		font-size: var(--text-sm);
 

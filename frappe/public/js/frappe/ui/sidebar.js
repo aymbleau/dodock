@@ -52,7 +52,7 @@ frappe.ui.Sidebar = class Sidebar {
 		});
 
 		this.apps_switcher = new frappe.ui.AppsSwitcher(this);
-		// this.apps_switcher.create_app_data_map(); // @dokos
+		this.apps_switcher.create_app_data_map();
 	}
 
 	set_hover() {
@@ -94,6 +94,7 @@ frappe.ui.Sidebar = class Sidebar {
 					frappe.breadcrumbs.all[current_route_str].module;
 			}
 		}
+
 		if (this.is_route_in_sidebar(current_item)) {
 			this.active_item.addClass("active-sidebar");
 		}
@@ -137,7 +138,7 @@ frappe.ui.Sidebar = class Sidebar {
 		let match = false;
 		const that = this;
 		$(".item-anchor").each(function () {
-			if ($(this).attr("title") == active_module) {
+			if ($(this).data("name") == active_module) { // @dokos
 				match = true;
 				if (that.active_item) that.active_item.removeClass("active-sidebar");
 				that.active_item = $(this).parent();
@@ -193,22 +194,24 @@ frappe.ui.Sidebar = class Sidebar {
 			this.wrapper.find(".standard-sidebar-section").remove();
 		}
 
-		// let app_workspaces = frappe.boot.app_data_map[frappe.current_app || "frappe"].workspaces;
+		const current_app = frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : "frappe" // @dokos
+		let app_workspaces = frappe.boot.app_data_map[current_app].workspaces; // @dokos
 
-		const sort_key = (ws) => [ws.private, __(ws.title)].join("/"); // @dokos
-		let app_workspaces = frappe.boot.allowed_workspaces // @dokos
-			.slice()
-			.sort((a, b) => sort_key(a).localeCompare(sort_key(b)))
-			.map((ws) => ws.name);
 
 		let parent_pages = this.all_pages.filter((p) => !p.parent_page).uniqBy((p) => p.name);
-		// if (frappe.current_app === "private") {
-		// 	parent_pages = parent_pages.filter((p) => !p.public);
-		// } else {
-		// 	parent_pages = parent_pages.filter((p) => p.public && app_workspaces.includes(p.name));
-		// }
+		if (frappe.current_app === "private") {
+			parent_pages = parent_pages.filter((p) => !p.public);
+		} else {
+			parent_pages = parent_pages.filter((p) => p.public && app_workspaces.includes(p.name));
+		}
 
-		this.build_sidebar_section("All", parent_pages);
+		const sort_key = (ws) => [ws.is_standard, __(ws.title)].join("/"); // @dokos
+		const sorted_parent_pages = parent_pages // @dokos
+			.slice() // @dokos
+			.sort((a, b) => sort_key(a).localeCompare(sort_key(b))); // @dokos
+
+
+		this.build_sidebar_section("All", sorted_parent_pages); // @dokos
 
 		// Scroll sidebar to selected page if it is not in viewport.
 		this.wrapper.find(".selected").length &&
@@ -357,13 +360,12 @@ frappe.ui.Sidebar = class Sidebar {
 				item-title="${item.title}"
 				item-public="${item.public || 0}"
 				item-is-hidden="${item.is_hidden || 0}"
-				style="${item.color ? "--item-color: " + item.color : ""};"
 			>
 				<div class="standard-sidebar-item ${item.selected ? "selected" : ""}">
 					<a
 						href="${path}"
 						target="${item.type === "URL" ? "_blank" : ""}"
-						class="item-anchor ${item.is_editable ? "" : "block-click"}" title="${__(item.title)}"
+						class="item-anchor ${item.is_editable ? "" : "block-click"}" title="${__(item.title)}" data-name="${item.name}" // @dokos
 					>
 						<span class="sidebar-item-icon" item-icon=${item.icon || "folder-normal"}>
 							${

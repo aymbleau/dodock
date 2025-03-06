@@ -139,6 +139,9 @@
 		scrollbar-width: thin;
 		overflow-y: scroll !important;
 		border-top: 0 !important;
+		.dt-cell {
+			line-height: 1;
+		}
 	}
 
 	.dt-scrollable::-webkit-scrollbar {

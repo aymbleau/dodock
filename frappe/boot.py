@@ -13,6 +13,8 @@ from frappe.desk.doctype.form_tour.form_tour import get_onboarding_ui_tours
 from frappe.desk.doctype.route_history.route_history import frequently_visited_links
 from frappe.desk.form.load import get_meta_bundle
 from frappe.email.inbox import get_email_accounts
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
 from frappe.model.base_document import get_controller
 from frappe.permissions import has_permission
 from frappe.query_builder import DocType
@@ -53,7 +55,10 @@ def get_bootinfo():
 	load_desktop_data(bootinfo)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = [{"name": d.get("name"), "title": d.get("title")} for d in frappe.get_all("Domain", fields=["name", "title"])]
+	bootinfo.all_domains = [
+		{"name": d.get("name"), "title": d.get("title")}
+		for d in frappe.get_all("Domain", fields=["name", "title"])
+	]
 	add_layouts(bootinfo)
 
 	bootinfo.module_app = frappe.local.module_app
@@ -113,8 +118,9 @@ def get_bootinfo():
 	bootinfo.app_logo_url = get_app_logo()
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
-	# bootinfo.subscription_conf = add_subscription_conf()  # @dokos
-	# bootinfo.marketplace_apps = get_marketplace_apps()  # @dokos
+	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
+	# bootinfo.marketplace_apps = get_marketplace_apps() # @dokos
+	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.changelog_feed = get_changelog_feed_items()
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"
@@ -147,7 +153,7 @@ def load_conf_settings(bootinfo):
 	from frappe.core.api.file import get_max_file_size
 
 	bootinfo.max_file_size = get_max_file_size()
-	for key in ("developer_mode", "socketio_port", "file_watcher_port"):  # @dokos
+	for key in ("developer_mode", "socketio_port", "file_watcher_port"):
 		if key in frappe.conf:
 			bootinfo[key] = frappe.conf.get(key)
 
@@ -325,7 +331,10 @@ def get_user_pages_or_reports(parent, cache=False):
 		reports = frappe.get_list(
 			"Report",
 			fields=["name", "report_type"],
-			filters={"name": ("in", has_role.keys()), "ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()]},
+			filters={
+				"name": ("in", has_role.keys()),
+				"ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()],
+			},
 			ignore_ifnull=True,
 		)
 		for report in reports:

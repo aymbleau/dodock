@@ -169,7 +169,6 @@ def get_home_page_via_hooks():
 
 def get_boot_data():
 	# from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
-	from frappe.locale import get_date_format, get_first_day_of_the_week, get_number_format, get_time_format
 
 	return {
 		"lang": get_language() if is_in_request else "en",

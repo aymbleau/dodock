@@ -11,7 +11,12 @@ frappe.ui.form.on("Workspace Settings", {
 		// build fields from workspaces
 		let cnt = 0,
 			column_added = false;
-		for (let page of frappe.boot.allowed_workspaces) {
+
+		const sort_key = (ws) => [ws.is_standard, __(ws.title)].join("/"); // @dokos
+		const allowed_workspaces = frappe.boot.allowed_workspaces // @dokos
+			.slice() // @dokos
+			.sort((a, b) => sort_key(a).localeCompare(sort_key(b))); // @dokos
+		for (let page of allowed_workspaces) { // @dokos
 			if (page.public) {
 				frm.workspace_map[page.name] = page;
 				cnt++;
@@ -19,9 +24,9 @@ frappe.ui.form.on("Workspace Settings", {
 					fieldtype: "Check",
 					fieldname: page.name,
 					hidden: !frappe.boot.app_data_map[frappe.current_app].workspaces.includes(
-						page.title
+						page.name // @dokos
 					),
-					label: page.title + (page.parent_page ? ` (${page.parent_page})` : ""),
+					label: page.label + (page.parent_page ? ` (${__(page.parent_page)})` : ""), // @dokos
 					initial_value: workspace_visibilty[page.name] !== 0, // not set is also visible
 				});
 			}

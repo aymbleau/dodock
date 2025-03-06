@@ -233,7 +233,7 @@ def get_list(
 	if not fields:
 		fields = "distinct *"
 
-	if not or_filters:
+	if or_filters is None:
 		or_filters = []
 
 	if txt:

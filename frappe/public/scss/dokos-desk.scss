@@ -369,13 +369,11 @@
 		}
 
 		// style(app-switcher): Ensure dropdown fills the available space
-		.app-switcher-menu {
-			position: absolute;
-			top: 44px;
-			left: 7px;
-			right: 7px;
-			width: auto;
-		}
+		// .app-switcher-menu {
+		// 	position: absolute;
+		// 	top: 44px;
+		// 	width: auto;
+		// }
 
 		// style(app-switcher): Increase text size of current app item
 		.app-switcher-dropdown .sidebar-item-label {

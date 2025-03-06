@@ -47,7 +47,8 @@
 <div class="sidebar-section form-assignments">
 	<div>
 		<span class="form-sidebar-items">
-			<span class="add-assignment-label">
+			<span class="sidebar-label ellipsis add-assignment-label">
+				{{ frappe.utils.icon("es-line-add-people", "sm") }}
 				<span class="ellipsis">{%= __("Assigned To") %}</span>
 			</span>
 			<button class="add-assignment-btn btn btn-link icon-btn">
@@ -60,8 +61,9 @@
 <div class="sidebar-section form-attachments">
 	<div class="attachments-actions">
 		<span class="form-sidebar-items">
-			<span>
-				<a class="pill-label ellipsis explore-link">
+			<span class="sidebar-label ellipsis attachments-label">
+				{{ frappe.utils.icon("es-line-attachment", "sm") }}
+				<a class="pill-label ellipsis explore-link" title="{%= __('Explore Files') %}">
 					{%= __("Attachments") %}
 				</a>
 			</span>
@@ -71,6 +73,7 @@
 		</span>
 	</div>
 	<a class="show-all-btn hidden" href="">
+		{{ frappe.utils.icon("es-line-preview", "sm") }}
 		<span class="pill-label ellipsis">
 			{%= __("Show All") %}
 		</span>
@@ -79,7 +82,8 @@
 <div class="sidebar-section form-reviews">
 	<div class="reviews">
 		<span class="form-sidebar-items">
-			<span>
+			<span class="sidebar-label ellipsis">
+				{{ frappe.utils.icon("es-line-star", "sm") }}
 				<span class="ellipsis">{%= __("Reviews") %}</span>
 			</span>
 			<button class="add-review-btn btn btn-link icon-btn">
@@ -91,7 +95,8 @@
 <div class="sidebar-section form-tags">
 	<div>
 		<span class="form-sidebar-items">
-			<div>
+			<div class="sidebar-label ellipsis">
+				{{ frappe.utils.icon("es-line-tag", "sm") }}
 				<span class="tags-label ellipsis">{%= __("Tags") %}</span>
 			</div>
 		</span>
@@ -100,7 +105,8 @@
 <div class="sidebar-section form-shared">
 	<div>
 		<span class="form-sidebar-items">
-			<span class="share-label">
+			<span class="sidebar-label ellipsis share-label">
+				{{ frappe.utils.icon("es-line-people", "sm") }}
 				<span class="ellipsis">{%= __("Share") %}</span>
 			</span>
 			<button class="share-doc-btn btn btn-link icon-btn">
@@ -111,7 +117,8 @@
 	</div>
 </div>
 <div class="sidebar-section followed-by-section hidden">
-	<div class="sidebar-label followed-by-label">
+	<div class="sidebar-label ellipsis followed-by-label">
+		{{ frappe.utils.icon("es-line-preview", "sm") }}
 		{%= __("Followed by") %}
 	</div>
 	<div class="followed-by"></div>

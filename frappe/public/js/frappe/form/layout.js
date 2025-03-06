@@ -114,10 +114,10 @@ frappe.ui.form.Layout = class Layout {
 		let $html;
 		if (html.substring(0, 1) !== "<") {
 			// wrap in a block if `html` does not contain html tags
-			$html = $("<div class='form-message border-bottom'></div>").text(html);
+			$html = $("<div class='form-message'></div>").text(html);
 		} else {
 			$html = $(html);
-			$html.addClass("form-message border-bottom");
+			$html.addClass("form-message");
 		}
 
 		// Add close button to block if not permanent

@@ -168,7 +168,9 @@ def get_home_page_via_hooks():
 
 
 def get_boot_data():
+	# from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
 	is_in_request = hasattr(frappe.local, "request")
+
 	return {
 		"lang": get_language() if is_in_request else "en",
 		"sysdefaults": {
@@ -184,6 +186,7 @@ def get_boot_data():
 		},
 		"assets_json": get_assets_json(),
 		"sitename": frappe.local.site,
+		# "is_fc_site": is_fc_site(),
 	}
 
 

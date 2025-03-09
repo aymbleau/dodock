@@ -127,8 +127,11 @@ class Address(Document):
 
 			address = get_condensed_address_for_gelocalisation(self)
 
-			gmaps = googlemaps.Client(key=frappe.db.get_single_value("Google Settings", "api_key"))
-			geocode_result = gmaps.geocode(json.dumps(address))
+			try:
+				gmaps = googlemaps.Client(key=frappe.db.get_single_value("Google Settings", "api_key"))
+				geocode_result = gmaps.geocode(json.dumps(address))
+			except googlemaps.exceptions.ApiError:
+				frappe.log_error()
 
 			if geocode_result:
 				self.map_location = json.dumps(

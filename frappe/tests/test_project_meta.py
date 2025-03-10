@@ -1,6 +1,7 @@
 # Copyright (c) 2024, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 import datetime
+import unittest
 from pathlib import Path
 
 import frappe
@@ -8,6 +9,7 @@ from frappe.tests.classes.integration_test_case import IntegrationTestCase
 
 
 class TestProjectMeta(IntegrationTestCase):
+	@unittest.skip("Skipped for Dokos")
 	def test_init_py_tax_paid(self):
 		"""Impose the __init__.py tax.
 

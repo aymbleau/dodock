@@ -17800,11 +17800,11 @@ msgstr "Suivant"
 
 #: public/js/frappe/ui/filters/filter.js:639
 msgid "Next 14 Days"
-msgstr "Prochains 14 Days"
+msgstr "Prochains 14 jours"
 
 #: public/js/frappe/ui/filters/filter.js:640
 msgid "Next 30 Days"
-msgstr "Prochains 30 Days"
+msgstr "Prochains 30 jours"
 
 #: public/js/frappe/ui/filters/filter.js:644
 msgid "Next 6 months"
@@ -17812,7 +17812,7 @@ msgstr "Prochains 6 mois"
 
 #: public/js/frappe/ui/filters/filter.js:638
 msgid "Next 7 Days"
-msgstr "Prochains 7 Days"
+msgstr "Prochains 7 jours"
 
 #. Label of the next_action_email_template (Link) field in DocType 'Workflow
 #. Document State'
@@ -29771,7 +29771,7 @@ msgstr "Utiliser IMAP"
 #. 'System Settings'
 #: core/doctype/system_settings/system_settings.json
 msgid "Use Number Format from Currency"
-msgstr "Utiliser le format d'affichage lié à la devis"
+msgstr "Utiliser le format d'affichage lié à la devise"
 
 #. Label of the use_post (Check) field in DocType 'SMS Settings'
 #: core/doctype/sms_settings/sms_settings.json

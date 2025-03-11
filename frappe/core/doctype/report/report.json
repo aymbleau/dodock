@@ -19,6 +19,7 @@
   "disabled",
   "prepared_report",
   "add_translate_data",
+  "use_tabulator",
   "timeout",
   "filters_section",
   "filters",
@@ -209,6 +210,12 @@
    "fieldname": "timeout",
    "fieldtype": "Int",
    "label": "Timeout (In Seconds)"
+  },
+  {
+   "fieldname": "restrict_to_domain",
+   "fieldtype": "Link",
+   "label": "Restrict To Domain",
+   "options": "Domain"
   },
   {
    "default": "0",

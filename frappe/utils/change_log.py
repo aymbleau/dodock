@@ -234,6 +234,7 @@ def parse_latest_non_beta_release(response: list) -> list | None:
 
 def check_release_on_github(owner: str, repo: str) -> tuple[Version, str] | tuple[None, None]:
 	"""Check the latest release for a repo URL on GitHub."""
+	import requests
 
 	if not owner:
 		raise ValueError("Owner cannot be empty")

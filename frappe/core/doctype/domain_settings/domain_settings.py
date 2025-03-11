@@ -156,12 +156,3 @@ def update_domains():
 	if added:
 		domain_settings.save()
 
-
-def get_domain_data(module):
-	try:
-		domain_data = frappe.get_hooks("domains")
-		if module in domain_data:
-			return frappe._dict(frappe.get_attr(frappe.get_hooks("domains")[module][0])(module))
-		return frappe._dict()
-	except Exception:
-		return frappe._dict()

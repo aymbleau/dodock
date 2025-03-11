@@ -274,7 +274,6 @@ frappe.patches.dokos.v3_0.set_language_for_onboarding_modules #2023-01-20
 frappe.patches.dokos.v3_0.fix_symbol_on_right_for_euro_currency
 execute:frappe.delete_doc_if_exists("Workspace", "build", force=1)
 frappe.patches.dokos.v4_0.set_is_public_for_summary_card
-frappe.patches.dokos.v4_0.rename_home_and_attachments_folders
 frappe.patches.dokos.v4_0.correctly_init_domains
 # @dokos
 

@@ -138,7 +138,8 @@ frappe.ui.Sidebar = class Sidebar {
 		let match = false;
 		const that = this;
 		$(".item-anchor").each(function () {
-			if ($(this).data("name") == active_module) { // @dokos
+			if ($(this).data("name") == active_module) {
+				// @dokos
 				match = true;
 				if (that.active_item) that.active_item.removeClass("active-sidebar");
 				that.active_item = $(this).parent();
@@ -194,9 +195,9 @@ frappe.ui.Sidebar = class Sidebar {
 			this.wrapper.find(".standard-sidebar-section").remove();
 		}
 
-		const current_app = frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : "frappe" // @dokos
-		let app_workspaces = frappe.boot.app_data_map[current_app].workspaces; // @dokos
-
+		const current_app =
+			frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : "frappe"; // @dokos
+		let app_workspaces = frappe.boot.app_data_map[current_app]?.workspaces ?? []; // @dokos
 
 		let parent_pages = this.all_pages.filter((p) => !p.parent_page).uniqBy((p) => p.name);
 		if (frappe.current_app === "private") {
@@ -209,7 +210,6 @@ frappe.ui.Sidebar = class Sidebar {
 		const sorted_parent_pages = parent_pages // @dokos
 			.slice() // @dokos
 			.sort((a, b) => sort_key(a).localeCompare(sort_key(b))); // @dokos
-
 
 		this.build_sidebar_section("All", sorted_parent_pages); // @dokos
 
@@ -365,7 +365,9 @@ frappe.ui.Sidebar = class Sidebar {
 					<a
 						href="${path}"
 						target="${item.type === "URL" ? "_blank" : ""}"
-						class="item-anchor ${item.is_editable ? "" : "block-click"}" title="${__(item.title)}" data-name="${item.name}" // @dokos
+						class="item-anchor ${item.is_editable ? "" : "block-click"}" title="${__(
+			item.title
+		)}" data-name="${item.name}"
 					>
 						<span class="sidebar-item-icon" item-icon=${item.icon || "folder-normal"}>
 							${

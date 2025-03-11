@@ -131,6 +131,7 @@ class Address(Document):
 				gmaps = googlemaps.Client(key=frappe.db.get_single_value("Google Settings", "api_key"))
 				geocode_result = gmaps.geocode(json.dumps(address))
 			except googlemaps.exceptions.ApiError:
+				geocode_result = []
 				frappe.log_error()
 
 			if geocode_result:

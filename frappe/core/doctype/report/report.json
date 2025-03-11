@@ -18,7 +18,7 @@
   "add_total_row",
   "disabled",
   "prepared_report",
-  "use_tabulator",
+  "add_translate_data",
   "timeout",
   "filters_section",
   "filters",
@@ -211,16 +211,16 @@
    "label": "Timeout (In Seconds)"
   },
   {
-   "fieldname": "restrict_to_domain",
-   "fieldtype": "Link",
-   "label": "Restrict To Domain",
-   "options": "Domain"
+   "default": "0",
+   "fieldname": "add_translate_data",
+   "fieldtype": "Check",
+   "label": "Add Translate Data"
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-13 16:03:28.503818",
+ "modified": "2025-03-11 10:42:45.591937",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",
@@ -268,6 +268,7 @@
    "role": "Desk User"
   }
  ],
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "show_title_field_in_link": 1,
  "sort_field": "creation",

@@ -92,7 +92,7 @@ class NamingSeries:
 
 		if prefix is None:
 			frappe.throw(
-				_("{1}: {2}").format(
+				_("{0}: {1}").format(
 					_("Invalid Naming Series"),
 					self.series,
 				)

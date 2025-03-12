@@ -20,11 +20,13 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			this.app_switcher_menu.toggleClass("hidden");
 		});
 	}
+
 	create_app_data_map() {
 		frappe.boot.app_data_map = {};
 		for (var app of frappe.boot.app_data) {
 			frappe.boot.app_data_map[app.app_name] = app;
-			if (app.workspaces?.length && app.display) { // @dokos
+			if (app.workspaces?.length && app.display) {
+				// @dokos
 				this.add_app_item(app);
 			}
 		}
@@ -149,7 +151,10 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			.find(".app-switcher-dropdown .sidebar-item-label")
 			.html(app_data.app_title);
 
-		$(".navbar-brand .app-logo").attr("src", frappe.boot?.app_logo_url ?? app_data?.app_logo_url); // @dokos
+		$(".navbar-brand .app-logo").attr(
+			"src",
+			frappe.boot?.app_logo_url ?? app_data?.app_logo_url
+		); // @dokos
 
 		if (frappe.current_app === app) return;
 		frappe.current_app = app;
@@ -157,11 +162,14 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 		// re-render the sidebar
 		frappe.app.sidebar.make_sidebar();
 	}
+
 	set_hover() {
 		const me = this;
-		this.app_switcher.on("mouseover", function (event) {
+
+		this.app_switcher.on("mouseover", function () {
 			if ($(this).hasClass("active-sidebar")) return;
 			$(this).addClass("hover");
+
 			if (!me.sidebar.sidebar_expanded) {
 				$(this).removeClass("hover");
 			}
@@ -171,8 +179,10 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			$(this).removeClass("hover");
 		});
 	}
+
 	set_active() {
 		this.app_switcher.toggleClass("active-sidebar");
+
 		if (!this.sidebar.sidebar_expanded) {
 			this.app_switcher.removeClass("active-sidebar");
 		}

@@ -5,6 +5,7 @@
 import getpass
 
 import frappe
+from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.geo.doctype.country.country import import_country_and_currency
 from frappe.utils import cint
 from frappe.utils.password import update_password
@@ -54,6 +55,8 @@ def after_install():
 		f.write("")
 
 	add_standard_navbar_items()
+
+	update_domains()
 
 	frappe.db.commit()
 

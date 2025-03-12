@@ -76,6 +76,7 @@
   },
   {
    "default": "0",
+   "depends_on": "eval: doc.report_type !== \"Report Builder\"",
    "fieldname": "add_total_row",
    "fieldtype": "Check",
    "label": "Add Total Row"
@@ -220,7 +221,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-13 16:03:28.503818",
+ "modified": "2025-03-12 17:08:09.629411",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",
@@ -273,7 +274,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "report_name",
- "track_changes": 1,
- "translated_doctype": 1
+ "track_changes": 1
 }

@@ -327,7 +327,8 @@ def get_communication_data(
 			AND NOT (C.reference_doctype='User' AND C.communication_type='Communication')
 		"""
 
-	fields += ", C.seen\n"  # @dokos
+	if not fields:
+		fields += ", C.seen\n"  # @dokos
 	conditions += "\nAND not_added_to_reference_timeline = 0\n"  # @dokos
 
 	# communications linked to reference_doctype

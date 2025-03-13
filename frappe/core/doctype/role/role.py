@@ -4,6 +4,7 @@
 import frappe
 from frappe.model.document import Document
 from frappe.website.path_resolver import validate_path
+from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
 
 desk_properties = (
 	"search_bar",
@@ -109,27 +110,21 @@ class Role(Document):
 			if user_type != user.user_type:
 				user.save()
 
+	def on_trash(self):
+		if self.is_custom:
+			for permission in frappe.get_all("Custom DocPerm", filters={"role": self.name}):
+				frappe.delete_doc("Custom DocPerm", permission.name)
+
+		for permission in frappe.get_all("Custom DocPerm", filters={"role": self.name}):
+				frappe.delete_doc("Custom DocPerm", permission.name)
+
 	@frappe.whitelist()
 	def duplicate_with_permissions(self, new_role_name):
-		from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
-		from frappe.permissions import rights
-
 		new_role = frappe.copy_doc(self)
 		new_role.role_name = new_role_name
 		new_role.insert()
 
-		permissions = get_permissions(role=self.name)
-		for permission in permissions:
-			add(permission.parent, new_role.name, permission.permlevel)
-			for right in rights:
-				update(
-					permission.parent,
-					new_role.name,
-					permission.permlevel,
-					right,
-					permission.get(right),
-					if_owner=permission.get("if_owner"),
-				)
+		frappe.enqueue(duplicate_permissions_for_role, old_role=self, new_role=new_role, queue="long")
 
 		return new_role.name
 
@@ -182,3 +177,20 @@ def role_query(doctype, txt, searchfield, start, page_len, filters):
 		filters=report_filters,
 		as_list=1,
 	)
+
+
+def duplicate_permissions_for_role(old_role, new_role):
+	from frappe.permissions import rights
+
+	permissions = get_permissions(role=old_role.name)
+	for permission in permissions:
+		add(permission.parent, new_role.name, permission.permlevel)
+		for right in rights:
+			update(
+				permission.parent,
+				new_role.name,
+				permission.permlevel,
+				right,
+				permission.get(right),
+				if_owner=permission.get("if_owner"),
+			)

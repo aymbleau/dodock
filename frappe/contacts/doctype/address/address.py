@@ -132,6 +132,7 @@ class Address(Document):
 				geocode_result = gmaps.geocode(json.dumps(address))
 			except googlemaps.exceptions.ApiError:
 				frappe.log_error()
+				return
 
 			if geocode_result:
 				self.map_location = json.dumps(

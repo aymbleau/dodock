@@ -189,8 +189,8 @@ body {
 
 		.sidebar-item-label {
 			display: none;
-			font-size: var(--text-lg);
-			color: var(--gray-900);
+			font-size: var(--text-md);
+			color: var(--blue-gray-900);
 		}
 
 		.item-anchor {
@@ -434,6 +434,7 @@ body {
 	background: var(--sidebar-active-color);
 	box-shadow: var(--shadow-sm);
 	border-radius: 8px;
+	font-weight: 600;
 }
 .overlay {
 	display: none;

@@ -5,17 +5,6 @@ import frappe
 from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
 from frappe.model.document import Document
 from frappe.website.path_resolver import validate_path
-
-desk_properties = (
-	"search_bar",
-	"notifications",
-	"list_sidebar",
-	"bulk_actions",
-	"view_switcher",
-	"form_sidebar",
-	"timeline",
-	"dashboard",
-)
 from frappe.website.router import clear_routing_cache
 
 STANDARD_ROLES = ("Administrator", "System Manager", "Script Manager", "All", "Guest")

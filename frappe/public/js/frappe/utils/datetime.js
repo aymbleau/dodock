@@ -220,7 +220,7 @@ $.extend(frappe.datetime, {
 	global_date_format: function (d) {
 		var m = momentjs(d).locale(frappe.boot.lang);
 		if (m._f && m._f.indexOf("HH") !== -1) {
-			return m.format("Do MMMM YYYY, hh:mm A");
+			return m.format("Do MMMM YYYY, HH:mm"); // @dokos: use 24h format
 		} else {
 			return m.format("Do MMMM YYYY");
 		}
@@ -280,8 +280,8 @@ $.extend(frappe.datetime, {
 	},
 
 	get_time: (timestamp) => {
-		// return time with AM/PM
-		return moment(timestamp).format("hh:mm A");
+		// @dokos: return time in 24h format
+		return moment(timestamp).format("HH:mm");
 	},
 
 	get_date: (timestamp) => {

@@ -114,11 +114,11 @@ frappe.ui.form.Layout = class Layout {
 		let $html;
 		if (!frappe.utils.is_html(html)) {
 			// wrap in a block if `html` does not contain html tags
-			$html = $("<div class='form-message'></div>").text(html);
+			$html = $("<div class='form-message'></div>").text(html); // @dokos
 		} else {
 			// Wrap in a block just in case the string does not begin with a tag
 			// as Jquery assumes it to be a CSS selector and breaks.
-			$html = $("<div class='form-message border-bottom'>").html(html);
+			$html = $("<div class='form-message'>").html(html); // @dokos
 		}
 
 		// Add close button to block if not permanent

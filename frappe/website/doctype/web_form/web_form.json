@@ -222,7 +222,6 @@
    "description": "List as [{\"label\": _(\"Jobs\"), \"route\":\"jobs\"}]",
    "fieldname": "breadcrumbs",
    "fieldtype": "Code",
-   "hidden": 1,
    "label": "Breadcrumbs",
    "max_height": "140px"
   },
@@ -402,11 +401,12 @@
    "label": "Condition JSON"
   }
  ],
+ "grid_page_length": 50,
  "has_web_view": 1,
  "icon": "uil uil-file-landscape-alt",
  "is_published_field": "published",
  "links": [],
- "modified": "2024-12-30 17:00:05.944646",
+ "modified": "2025-03-14 12:16:55.036442",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Web Form",
@@ -422,7 +422,8 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "row_format": "Dynamic",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "title_field": "title",

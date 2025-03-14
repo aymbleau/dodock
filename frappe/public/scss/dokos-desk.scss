@@ -115,7 +115,8 @@
 	@include media-breakpoint-up(md) {
 		// style(form): Add 16px padding on big screens
 		.section-body,
-		.section-head {
+		.section-head,
+		.form-section-description {
 			max-width: calc(100% - 32px) !important;
 		}
 	}

@@ -18,6 +18,16 @@ class StudioAppRenderer(DocumentPage):
 
 		return False
 
+
+class StudioAppRenderer(DocumentPage):
+	def can_render(self):
+		if app := self.find_app_for_path():
+			self.doctype = "Studio App"
+			self.docname = app
+			return True
+
+		return False
+
 	def find_app_for_path(self):
 		app_route = self.path.split("/")[0]
 		return frappe.db.get_value("Studio App", dict(route=app_route), "name")

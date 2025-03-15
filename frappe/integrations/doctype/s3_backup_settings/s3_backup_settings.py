@@ -138,7 +138,7 @@ def backup_to_s3():
 
 	doc = frappe.get_single("S3 Backup Settings")
 	bucket = doc.bucket
-	path = doc.backup_path
+	path = doc.backup_path or ""
 	backup_files = cint(doc.backup_files)
 
 	conn = boto3.client(
@@ -174,6 +174,7 @@ def backup_to_s3():
 				db_filename, site_config, files_filename, private_files = get_latest_backup_file(
 					with_files=backup_files
 				)
+
 		else:
 			db_filename, site_config = get_latest_backup_file()
 

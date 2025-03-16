@@ -38,6 +38,8 @@ from frappe.utils import CallbackManager, cint, get_datetime, get_table_name, ge
 from frappe.utils import cast as cast_fieldtype
 
 if TYPE_CHECKING:
+	from MySQLdb.connections import Connection as MySQLdbConnection
+	from MySQLdb.cursors import Cursor as MySQLdbCursor
 	from psycopg2 import connection as PostgresConnection
 	from psycopg2 import cursor as PostgresCursor
 	from pymysql.connections import Connection as MariadbConnection
@@ -126,8 +128,8 @@ class Database:
 
 	def connect(self):
 		"""Connects to a database as set in `site_config.json`."""
-		self._conn: MariadbConnection | PostgresConnection = self.get_connection()
-		self._cursor: MariadbCursor | PostgresCursor = self._conn.cursor()
+		self._conn: MySQLdbConnection | MariadbConnection | PostgresConnection = self.get_connection()
+		self._cursor: MySQLdbCursor | MariadbCursor | PostgresCursor = self._conn.cursor()
 
 		try:
 			if execution_timeout := get_query_execution_timeout():
@@ -211,6 +213,7 @@ class Database:
 
 		debug = debug or getattr(self, "debug", False)
 		query = str(query)
+
 		if not run:
 			return query
 
@@ -348,7 +351,6 @@ class Database:
 		mogrified_query: str,
 		query_type: str,
 		debug: bool = False,
-		explain: bool = False,
 		unmogrified_query: str = "",
 	) -> None:
 		"""Takes the query and logs it to various interfaces according to the settings."""
@@ -361,8 +363,6 @@ class Database:
 
 		if debug:
 			_query = _query or str(mogrified_query)
-			if explain and is_query_type(_query, "select"):
-				self.explain_query(_query)
 			frappe.log(_query)
 
 		if conf.logging == 2:
@@ -462,9 +462,10 @@ class Database:
 
 	def fetch_as_dict(self, result) -> list[frappe._dict]:
 		"""Internal. Convert results to dict."""
-		if result:
-			keys = [column[0] for column in self._cursor.description]
+		if not result:
+			return []
 
+		keys = [column[0] for column in self._cursor.description]
 		return [frappe._dict(zip(keys, row, strict=False)) for row in result]
 
 	@staticmethod

@@ -22,6 +22,8 @@ NestedSetHierarchy = (
 	"not descendants of",
 	"descendants of (inclusive)",
 )
+# split when whitespace or backtick is found
+QUERY_TYPE_PATTERN = re.compile(r"\s*([^\s`]*)")
 
 
 def convert_to_value(o: FilterValue):
@@ -30,6 +32,10 @@ def convert_to_value(o: FilterValue):
 	if isinstance(o, bool):
 		return int(o)
 	return o
+
+
+def get_query_type(query: str) -> str:
+	return QUERY_TYPE_PATTERN.match(query)[1].lower()
 
 
 def is_query_type(query: str, query_type: str | tuple[str, ...]) -> bool:

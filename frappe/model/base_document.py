@@ -348,7 +348,10 @@ class BaseDocument:
 				raise AttributeError(key)
 
 			value["doctype"] = doctype
-			value = get_controller(doctype)(value)
+			controller = get_controller(doctype)
+			child = controller.__new__(controller)
+			child._table_fieldnames = TABLE_DOCTYPES_FOR_CHILD_TABLES
+			child.__init__(value)
 
 		__dict = value.__dict__
 		__dict["parent"] = self.name

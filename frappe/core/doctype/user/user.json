@@ -811,7 +811,8 @@
    "table_fieldname": "user_group_members"
   }
  ],
- "modified": "2025-02-04 12:22:16.214502",
+ "make_attachments_public": 1,
+ "modified": "2025-03-17 11:29:39.254304",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

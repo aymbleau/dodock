@@ -40,11 +40,11 @@ frappe.views.ListSidebar = class ListSidebar {
 			});
 		}
 
-		if (frappe.user.has_role("System Manager")) {
+		/* if (frappe.user.has_role("System Manager")) { @dokos
 			this.add_insights_banner();
 			this.add_crm_banner();
 			this.add_helpdesk_banner();
-		}
+		} */
 	}
 
 	setup_views() {

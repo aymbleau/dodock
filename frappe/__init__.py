@@ -14,7 +14,6 @@ Read the documentation: https://doc.dokos.io
 Read more about Frappe: https://frappeframework.com/docs
 """
 
-import copy
 import functools
 import importlib
 import inspect
@@ -1463,14 +1462,22 @@ def get_file_json(path):
 		return json.load(f)
 
 
-def read_file(path, raise_not_found=False):
-	"""Open a file and return its content as Unicode."""
+def read_file(path, raise_not_found=False, as_base64=False):
+	"""Open a file and return its content as Unicode or Base64 string."""
 	if isinstance(path, str):
 		path = path.encode("utf-8")
 
 	if os.path.exists(path):
-		with open(path) as f:
-			return as_unicode(f.read())
+		if as_base64:
+			import base64
+
+			with open(path, "rb") as f:
+				content = f.read()
+				return base64.b64encode(content).decode("utf-8")
+		else:
+			with open(path) as f:
+				content = f.read()
+				return as_unicode(content)
 	elif raise_not_found:
 		raise OSError(f"{path} Not Found")
 	else:
@@ -1866,70 +1873,6 @@ def format(*args, **kwargs):
 	return frappe.utils.formatters.format_value(*args, **kwargs)
 
 
-def get_print(
-	doctype=None,
-	name=None,
-	print_format=None,
-	style=None,
-	as_pdf=False,
-	doc=None,
-	output=None,
-	no_letterhead=0,
-	password=None,
-	pdf_options=None,
-	letterhead=None,
-):
-	"""Get Print Format for given document.
-
-	:param doctype: DocType of document.
-	:param name: Name of document.
-	:param print_format: Print Format name. Default 'Standard',
-	:param style: Print Format style.
-	:param as_pdf: Return as PDF. Default False.
-	:param password: Password to encrypt the pdf with. Default None"""
-	from frappe.utils.data import now  # @dokos
-	from frappe.utils.pdf import get_pdf
-	from frappe.website.serve import get_response_without_exception_handling
-
-	original_form_dict = copy.deepcopy(local.form_dict)
-	try:
-		local.form_dict.doctype = doctype
-		local.form_dict.name = name
-		local.form_dict.format = print_format
-		local.form_dict.style = style
-		local.form_dict.doc = doc
-		local.form_dict.no_letterhead = no_letterhead
-		local.form_dict.letterhead = letterhead
-
-		pdf_options = pdf_options or {}
-		if password:
-			pdf_options["password"] = password
-
-		response = get_response_without_exception_handling("printview", 200)
-		html = str(response.data, "utf-8")
-	finally:
-		local.form_dict = original_form_dict
-
-	# @dokos: Track each time a document is printed
-	doc = get_doc(doctype, name)
-	if get_meta(doctype).track_print == 1 and doc._printed is None:
-		doc.db_set("_printed", now(), update_modified=False, commit=True)
-
-	if as_pdf:
-		# @dokos: Cover pages
-		return get_pdf(
-			html,
-			output=output,
-			options=pdf_options,
-			cover=dict(
-				front=[db.get_value("Print Format", print_format, "cover_page")],
-				back=[db.get_value("Print Format", print_format, "cover_page_back")],
-			),
-		)
-	else:
-		return html
-
-
 def attach_print(
 	doctype,
 	name,
@@ -2111,6 +2054,7 @@ from frappe.core.doctype.system_settings.system_settings import get_system_setti
 from frappe.realtime import publish_progress, publish_realtime
 from frappe.utils import mock, parse_json, safe_eval
 from frappe.utils.error import log_error
+from frappe.utils.print_utils import get_print
 
 frappe._optimizations.optimize_all()
 frappe._optimizations.register_fault_handler()

@@ -27,6 +27,9 @@ def get_apps():
 			if isinstance(app_logo, list):
 				app_logo = app_logo[0]
 
+			for hidden_app in app_detail.get("hidden_apps", []): # @dokos
+				app_list = [ap for ap in app_list if ap["name"] != hidden_app]
+
 			app_list.append(
 				{
 					"name": app,
@@ -35,6 +38,7 @@ def get_apps():
 					"route": app_detail.get("route"),
 				}
 			)
+
 	return app_list
 
 

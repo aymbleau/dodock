@@ -180,6 +180,9 @@ def load_desktop_data(bootinfo):
 			if has_permission and not frappe.get_attr(has_permission)():
 				continue
 
+		for hidden_app in app_info.get("hidden_apps", []): # @dokos
+			bootinfo.app_data = [app for app in bootinfo.app_data if app["app_name"] != hidden_app]
+
 		workspaces = frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info) if "workspaces" in app_info else [ # @dokos
 			r[0]
 			for r in (
@@ -220,12 +223,6 @@ def load_desktop_data(bootinfo):
 
 
 		bootinfo.app_data.append(app_row) # @dokos
-
-		for additional_app in app_info.get("additional_apps", []): # @dokos
-			additional_row = app_row.copy()
-			additional_row["app_name"] = additional_app
-			additional_row["display"] = False
-			bootinfo.app_data.append(additional_row)
 
 
 def get_allowed_pages(cache=False):

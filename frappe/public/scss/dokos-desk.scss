@@ -423,8 +423,8 @@
 			.sidebar-item-icon,
 			.drop-icon {
 				padding: 0px !important;
-				width: 27px !important;
-				height: 27px !important;
+				// width: 27px !important;
+				// height: 27px !important;
 				text-align: center;
 				line-height: 25px;
 				font-size: 25px;
@@ -439,6 +439,17 @@
 				border-radius: 7px;
 				border: 1px solid var(--blue-gray-200);
 			}
+
+			.active-sidebar {
+				.sidebar-item-icon {
+					--icon-fill: var(--yellow-600);
+					--icon-stroke: var(--yellow-700);
+				}
+			}
+		}
+
+		&.expanded {
+			border: none;
 		}
 	}
 

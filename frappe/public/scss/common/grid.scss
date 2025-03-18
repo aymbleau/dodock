@@ -212,7 +212,8 @@
 }
 
 .grid-row > .row {
-	.col:last-child {
+	& > .col:last-child:not([data-fieldname]) {
+		// @dokos
 		border-right: none;
 		min-width: 0;
 		display: flex;

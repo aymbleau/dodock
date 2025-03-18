@@ -479,7 +479,7 @@
 	}
 
 	// style: Add "A4 page" style shadow and sizing, unless full-width/small screen
-	@media (min-width: 1200px) {
+	@media (min-width: 1400px) {
 		--page-max-width: 1100px;
 
 		[data-page-route="Workspaces"] .layout-main-section {
@@ -1354,6 +1354,11 @@
 
 	.form-in-grid .btn {
 		box-shadow: var(--btn-shadow);
+	}
+
+	// fix: Compact duration picker
+	.duration-picker .picker-row {
+		margin: 0 var(--margin-sm);
 	}
 
 	// fix: Ensure page layout remains intact with `position: sticky;`

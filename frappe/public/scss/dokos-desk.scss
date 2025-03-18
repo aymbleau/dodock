@@ -1357,6 +1357,11 @@
 		box-shadow: var(--btn-shadow);
 	}
 
+	// fix: Compact duration picker
+	.duration-picker .picker-row {
+		margin: 0 var(--margin-sm);
+	}
+
 	// fix: Ensure page layout remains intact with `position: sticky;`
 	// .main-section {
 	// 	width: 100% !important;

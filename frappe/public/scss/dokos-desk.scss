@@ -1379,6 +1379,34 @@
 	// }
 }
 
+// Multioptions Dialog
+.multioptions-select-container {
+	padding: 45px 80px;
+	gap: 40px;
+
+	.title {
+		font-size:var(--text-lg);
+		font-weight:var(--weight-regular);
+		letter-spacing:.02em;
+		color:var(--text-color);
+	}
+
+	.multioptions-select-options {
+		gap: 30px;
+		display: grid;
+		justify-items: center;
+
+		.multioptions-select-button {
+			button {
+				padding: var(--padding-sm) var(--padding-lg);
+				border-radius: 4px;
+				gap: 12px;
+				text-decoration: none;
+			}
+		}
+	}
+}
+
 // feat(form): Sticky form sidebar
 // TODO: make it work without overflow when content is longer than page height
 // .form-sidebar {

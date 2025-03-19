@@ -181,9 +181,7 @@
 
 	.frappe-list,
 	.report-wrapper {
-		padding: 0 var(--padding-xs); // @dokos
-
-		// .result, // @dokos
+		.result,
 		.no-result,
 		.freeze {
 			min-height: "200px";

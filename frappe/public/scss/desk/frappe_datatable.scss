@@ -52,12 +52,12 @@
 			display: flex !important;
 		}
 		.dt-row-header {
-			background-color: var(--subtle-fg);
+			background-color: var(--dt-header-cell-bg); // @dokos
 		}
 
 		.dt-cell--header .dt-cell__content {
 			font-weight: normal;
-			background-color: var(--subtle-fg);
+			background-color: var(--dt-header-cell-bg); // @dokos
 		}
 	}
 

@@ -90,6 +90,7 @@
 	overflow: auto;
 	padding-left: 15px;
 	padding-right: 15px;
+	background-color: var(--white);
 }
 
 .report-view {
@@ -158,7 +159,7 @@
 
 .report-summary {
 	// FORM
-	background-color: var(--bg-color);
+	background-color: var(--white); // @dokos
 	border-radius: var(--border-radius-md, 8px);
 	border-bottom: 1px solid $border-color;
 

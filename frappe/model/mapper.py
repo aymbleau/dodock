@@ -61,6 +61,7 @@ def get_mapped_doc(
 	cached=False,
 ):
 	apply_strict_user_permissions = frappe.get_system_settings("apply_strict_user_permissions")
+	frappe.flags.in_mapping = True
 
 	# main
 	if not target_doc:
@@ -170,6 +171,7 @@ def get_mapped_doc(
 	if apply_strict_user_permissions and not ignore_permissions:
 		ret_doc.check_permission("create")
 
+	frappe.flags.in_mapping = False
 	return ret_doc
 
 

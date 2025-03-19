@@ -1528,6 +1528,12 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 	}
 
+	add_multioption_dialog(label, options, group) { // @dokos
+		this.add_custom_button(label, () => {
+			new frappe.ui.form.MultiOptionsDialog(options)
+		}, group)
+	}
+
 	scroll_to_element() {
 		if (frappe.route_options && frappe.route_options.scroll_to) {
 			var scroll_to = frappe.route_options.scroll_to;

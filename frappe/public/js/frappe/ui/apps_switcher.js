@@ -143,7 +143,7 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			return;
 		}
 
-		let app_data = frappe.boot.app_data_map[app] || frappe.boot.app_data_map["frappe"] || {}; // @dokos
+		let app_data = frappe.boot.app_data_map[app] || frappe.boot.app_data_map["frappe"] || frappe.boot.app_data_map[Object.keys(frappe.boot.app_data_map)[0]] || {}; // @dokos
 
 		this.sidebar_wrapper
 			.find(".app-switcher-dropdown .sidebar-item-icon img")

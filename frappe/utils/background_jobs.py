@@ -114,8 +114,8 @@ def enqueue(
 		if not job_id:
 			frappe.throw(_("`job_id` parameter is required for deduplication."))
 		job = get_job(job_id)
-		if job and job.get_status() in (JobStatus.QUEUED, JobStatus.STARTED):
-			frappe.logger().debug(f"Not queueing job {job.id} because it is in queue already")
+		if job and job.get_status(refresh=False) in (JobStatus.QUEUED, JobStatus.STARTED):
+			frappe.logger().error(f"Not queueing job {job.id} because it is in queue already")
 			return
 		elif job:
 			# delete job to avoid argument issues related to job args
@@ -721,7 +721,9 @@ def flush_telemetry():
 
 	This is required in context of background jobs where process might die before posthog gets time
 	to push events."""
-	pass  # @dokos: no telemetry
+	ph = getattr(frappe.local, "posthog", None)
+	with suppress(Exception):
+		ph and ph.shutdown()
 
 
 def _check_queue_size(q: Queue):

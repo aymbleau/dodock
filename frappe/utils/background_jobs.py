@@ -721,9 +721,10 @@ def flush_telemetry():
 
 	This is required in context of background jobs where process might die before posthog gets time
 	to push events."""
-	ph = getattr(frappe.local, "posthog", None)
-	with suppress(Exception):
-		ph and ph.shutdown()
+	# ph = getattr(frappe.local, "posthog", None)
+	# with suppress(Exception):
+	#	ph and ph.shutdown()
+	pass  # @dokos: no telemetry
 
 
 def _check_queue_size(q: Queue):

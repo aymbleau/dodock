@@ -1366,6 +1366,47 @@
 		margin: 0 var(--margin-sm);
 	}
 
+	.grid-row.sortable-ghost {
+		box-shadow: var(--highlight-shadow) !important;
+		border-color: transparent;
+	}
+	.grid-row.sortable-drag > .form-in-grid {
+		display: none !important;
+	}
+
+	.grid-footer,
+	.grid-custom-buttons {
+		background-color: transparent;
+	}
+
+	// feat(grid): Improve button formatting
+	.grid-body .grid-static-col[data-fieldtype="Button"] {
+		padding: 0px !important;
+		.field-area, .static-area {
+			margin-top: var(--margin-xs);
+			margin-left: var(--margin-xs);
+			overflow: visible;
+			.btn {
+				height: 24px;
+				box-shadow: var(--shadow-xs);
+			}
+		}
+		.static-area .btn {
+			pointer-events: none;
+			cursor: default;
+			opacity: 0.8;
+		}
+	}
+
+	/* .frappe-control .form-control:focus-within {
+		box-shadow: var(--highlight-shadow);
+
+		.grid-row .col & {
+			box-shadow: var(--highlight-shadow-row);
+		}
+	} */
+
+
 	// fix: Ensure page layout remains intact with `position: sticky;`
 	// .main-section {
 	// 	width: 100% !important;

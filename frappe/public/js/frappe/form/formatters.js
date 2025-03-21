@@ -33,6 +33,10 @@ frappe.form.formatters = {
 		}
 		return value;
 	},
+	Button: function (value, docfield, options, doc) {
+		let label = docfield.label ? __(docfield.label) : docfield.fieldname;
+		return `<button class="btn btn-default btn-xs">${label}</button>`;
+	},
 	Data: function (value, df) {
 		if (df && df.options == "URL") {
 			if (!value) return;

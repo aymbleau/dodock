@@ -126,6 +126,10 @@
 	}
 
 	// fix(list): Fix checkboxes appearing above header, keep filter dropdowns above all
+	.frappe-list {
+		background-color: var(--fg-color);
+	}
+
 	.frappe-list .result {
 		// Create a new stacking context
 		position: relative;

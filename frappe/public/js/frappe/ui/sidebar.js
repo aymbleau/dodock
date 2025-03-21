@@ -196,7 +196,7 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 
 		const current_app =
-			frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : "frappe"; // @dokos
+			frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : Object.keys(frappe.boot.app_data_map)[0]; // @dokos
 		let app_workspaces = frappe.boot.app_data_map[current_app]?.workspaces ?? []; // @dokos
 
 		let parent_pages = this.all_pages.filter((p) => !p.parent_page).uniqBy((p) => p.name);

@@ -1,8 +1,11 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
+
 import json
+from contextlib import suppress
 from datetime import timedelta
+from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 import google.oauth2.credentials
@@ -11,7 +14,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 import frappe
-from frappe import _
+from frappe import _, _lt
 from frappe.integrations.google_oauth import GoogleOAuth
 from frappe.model.document import Document
 from frappe.utils import (
@@ -22,8 +25,13 @@ from frappe.utils import (
 )
 from frappe.utils.password import set_encrypted_password
 
+if TYPE_CHECKING:
+	from frappe.desk.doctype.event.event import Event
+
 SCOPES = "https://www.googleapis.com/auth/calendar"
 
+
+allow_google_calendar_label = _lt("Allow Google Calendar Access")
 
 class GoogleCalendar(Document):
 	# begin: auto-generated types
@@ -48,7 +56,7 @@ class GoogleCalendar(Document):
 	# end: auto-generated types
 
 	def validate(self):
-		google_settings = frappe.get_single("Google Settings")
+		google_settings = frappe.get_cached_doc("Google Settings")
 		if not google_settings.enable:
 			frappe.throw(_("Enable Google API in Google Settings."))
 
@@ -63,8 +71,9 @@ class GoogleCalendar(Document):
 		google_settings = self.validate()
 
 		if not self.refresh_token:
-			button_label = frappe.bold(_("Allow Google Calendar Access"))
-			raise frappe.ValidationError(_("Click on {0} to generate Refresh Token.").format(button_label))
+			raise frappe.ValidationError(
+				_("Click on {0} to generate Refresh Token.").format(frappe.bold(allow_google_calendar_label))
+			)
 
 		data = {
 			"client_id": google_settings.client_id or frappe.conf.google_client_id,
@@ -78,11 +87,10 @@ class GoogleCalendar(Document):
 		try:
 			r = requests.post(GoogleOAuth.OAUTH_URL, data=data).json()
 		except requests.exceptions.HTTPError:
-			button_label = frappe.bold(_("Allow Google Calendar Access"))
 			frappe.throw(
 				_(
 					"Something went wrong during the token generation. Click on {0} to generate a new one."
-				).format(button_label)
+				).format(frappe.bold(allow_google_calendar_label))
 			)
 
 		return r.get("access_token")
@@ -94,18 +102,19 @@ def get_reference_options():
 
 
 @frappe.whitelist()
-def authorize_access(g_calendar, reauthorize=None):
+def authorize_access(g_calendar: str, reauthorize: bool = False):
 	"""
 	If no Authorization code get it from Google and then request for Refresh Token.
 	Google Calendar Name is set to flags to set_value after Authorization Code is obtained.
 	"""
-	google_settings = frappe.get_doc("Google Settings")
 	google_calendar = frappe.get_doc("Google Calendar", g_calendar)
 	google_calendar.check_permission("write")
 
+	google_settings = frappe.get_cached_doc("Google Settings")
+
 	redirect_uri = (
-		get_request_site_address(True)
-		+ "?cmd=frappe.integrations.doctype.google_calendar.google_calendar.google_callback"
+		f"{get_request_site_address(full_address=True)}"
+		f"?cmd={google_callback.__module__}.{google_callback.__qualname__}"
 	)
 
 	if not google_calendar.authorization_code or reauthorize:
@@ -114,42 +123,29 @@ def authorize_access(g_calendar, reauthorize=None):
 			client_id=google_settings.client_id or frappe.conf.google_client_id,
 			redirect_uri=redirect_uri,
 		)
-	else:
-		try:
-			data = {
-				"code": google_calendar.get_password(fieldname="authorization_code", raise_exception=False),
-				"client_id": google_settings.client_id or frappe.conf.google_client_id,
-				"client_secret": google_settings.get_password(
-					fieldname="client_secret", raise_exception=False
-				)
-				or frappe.conf.google_client_secret,
-				"redirect_uri": redirect_uri,
-				"grant_type": "authorization_code",
-			}
-			r = requests.post(GoogleOAuth.OAUTH_URL, data=data).json()
 
-			if "refresh_token" in r:
-				frappe.db.set_value(
-					"Google Calendar", google_calendar.name, "refresh_token", r.get("refresh_token")
-				)
-				frappe.db.set_value("Google Calendar", google_calendar.name, "next_sync_token", None)
-				frappe.db.commit()
+	data = {
+		"code": google_calendar.get_password(fieldname="authorization_code", raise_exception=False),
+		"client_id": google_settings.client_id,
+		"client_secret": google_settings.get_password(fieldname="client_secret", raise_exception=False),
+		"redirect_uri": redirect_uri,
+		"grant_type": "authorization_code",
+	}
 
-				frappe.local.response["type"] = "redirect"
-				frappe.local.response["location"] = "/app/Form/{}/{}".format(
-					quote("Google Calendar"), quote(google_calendar.name)
-				)
 
-				frappe.msgprint(_("Google Calendar has been configured."))
-			else:
-				frappe.msgprint(
-					_("Google Calendar configuration failed : {0}.").format(
-						r.get("error_description") or str(r)
-					)
-				)
+	try:
+		r = requests.post(GoogleOAuth.OAUTH_URL, data=data).json()
+	except Exception as e:
+		frappe.throw(e)
 
-		except Exception as e:
-			frappe.throw(e)
+	if "refresh_token" in r:
+		frappe.db.set_value("Google Calendar", google_calendar.name, "refresh_token", r["refresh_token"])
+		frappe.db.commit()
+
+	frappe.local.response["type"] = "redirect"
+	frappe.local.response["location"] = google_calendar.get_url()
+
+	frappe.msgprint(_("Google Calendar has been configured."), indicator="green")
 
 
 def get_authentication_url(client_id=None, redirect_uri=None):
@@ -172,63 +168,65 @@ def google_callback(code=None):
 	authorize_access(google_calendar)
 
 
-def sync_all_calendars():
-	google_calendars = frappe.get_list("Google Calendar", filters={"enable": 1})
-	for g in google_calendars:
-		sync_events_from_google_calendar(g.name)
-
-
 @frappe.whitelist()
-def sync(g_calendar):
-	return sync_events_from_google_calendar(g_calendar)
+def sync(g_calendar: str | None = None):
+	filters = {"enable": 1, "pull_from_google_calendar": 1}
+	user_messages = []
+
+	if g_calendar:
+		filters.update({"name": g_calendar})
+
+	for g in frappe.get_list("Google Calendar", filters=filters, pluck="name"):
+		user_messages.append(sync_events_from_google_calendar(g))
+
+	return user_messages
 
 
 def get_google_calendar_object(g_calendar):
 	"""Return an object of Google Calendar along with Google Calendar doc."""
-	google_settings = frappe.get_doc("Google Settings")
-	account = frappe.get_doc("Google Calendar", g_calendar)
+	google_settings = frappe.get_cached_doc("Google Settings")
+	account: GoogleCalendar = frappe.get_doc("Google Calendar", g_calendar)
 
-	credentials_dict = {
-		"token": account.get_access_token(),
-		"refresh_token": account.refresh_token,
-		"token_uri": GoogleOAuth.OAUTH_URL,
-		"client_id": google_settings.client_id or frappe.conf.google_client_id,
-		"client_secret": google_settings.get_password(fieldname="client_secret", raise_exception=False)
-		or frappe.conf.google_client_secret,
-		"scopes": [SCOPES],
-	}
+	credentials = google.oauth2.credentials.Credentials(
+		token=account.get_access_token(),
+		refresh_token=account.get_password(fieldname="refresh_token", raise_exception=False),
+		token_uri=GoogleOAuth.OAUTH_URL,
+		client_id=google_settings.client_id,
+		client_secret=google_settings.get_password(fieldname="client_secret", raise_exception=False),
+		scopes=[SCOPES],
+	)
 
-	credentials = google.oauth2.credentials.Credentials(**credentials_dict)
 	google_calendar = build(
 		serviceName="calendar", version="v3", credentials=credentials, static_discovery=False
 	)
 
-	check_google_calendar(account, google_calendar)
+	check_google_calendar(account.reload(), google_calendar)
 
-	account.load_from_db()
-	return google_calendar, account
+	return google_calendar, account.reload()
 
 
-def check_google_calendar(account, google_calendar):
+def check_google_calendar(account: GoogleCalendar, google_calendar):
 	"""
 	Checks if Google Calendar is present with the specified name.
 	If not, creates one.
 	"""
-	account.load_from_db()
-	try:
-		if account.google_calendar_id:
-			google_calendar.calendars().get(calendarId=account.google_calendar_id).execute()
-		else:
-			# If no Calendar ID create a new Calendar
-			calendar = {
-				"summary": account.calendar_name,
-				"timeZone": frappe.get_system_settings("time_zone"),
-			}
-			created_calendar = google_calendar.calendars().insert(body=calendar).execute()
-			frappe.db.set_value(
-				"Google Calendar", account.name, "google_calendar_id", created_calendar.get("id")
+	if account.google_calendar_id:
+		try:
+			return google_calendar.calendars().get(calendarId=account.google_calendar_id).execute()
+		except HttpError as err:
+			frappe.throw(
+				_("Google Calendar - Could not find Calendar for {0}, error code {1}.").format(
+					account.name, err.resp.status
+				)
 			)
-			frappe.db.commit()
+
+	# If no Calendar ID create a new Calendar
+	calendar = {
+		"summary": account.calendar_name,
+		"timeZone": frappe.get_system_settings("time_zone"),
+	}
+	try:
+		created_calendar = google_calendar.calendars().insert(body=calendar).execute()
 	except HttpError as err:
 		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
 		frappe.throw(
@@ -236,6 +234,8 @@ def check_google_calendar(account, google_calendar):
 				account.name, err.resp.status
 			)
 		)
+	account.db_set("google_calendar_id", created_calendar.get("id"))
+	frappe.db.commit()
 
 
 def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
@@ -291,7 +291,7 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 	for idx, event in enumerate(results):
 		frappe.publish_realtime(
 			"import_google_calendar",
-			dict(progress=idx + 1, total=len(results)),
+			{"progress": idx + 1, "total": len(results)},
 			user=frappe.session.user,
 		)
 
@@ -299,10 +299,8 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 		if event.get("status") == "confirmed":
 			recurrence = None
 			if event.get("recurrence"):
-				try:
+				with suppress(IndexError):
 					recurrence = event.get("recurrence")[0]
-				except IndexError:
-					pass
 
 			if not frappe.db.exists(
 				account.reference_document, {"google_calendar_event_id": event.get("id")}

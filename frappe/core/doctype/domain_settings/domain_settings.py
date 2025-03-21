@@ -97,6 +97,13 @@ class DomainSettings(Document):
 					inactive_domain.setup_data()
 					inactive_domain.hide_standard_fields()
 
+			if "properties" in data:
+				if domain not in active_domains:
+					inactive_domain = frappe.get_doc("Domain", domain)
+					inactive_domain.setup_data()
+					inactive_domain.setup_disabled_properties()
+					inactive_domain.remove_properties()
+
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Page")
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Report")
 

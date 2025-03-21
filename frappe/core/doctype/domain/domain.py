@@ -33,6 +33,7 @@ class Domain(Document):
 		"""Setup domain icons, permissions, custom fields etc."""
 		self.setup_data()
 		self.setup_roles()
+		self.remove_disabled_properties()
 		self.setup_properties()
 		self.set_values()
 		self.show_standard_fields()
@@ -61,6 +62,7 @@ class Domain(Document):
 					role.save()
 
 		self.remove_custom_field()
+		self.remove_properties()
 
 	def remove_custom_field(self):
 		"""Remove custom_fields when disabling domain"""
@@ -112,6 +114,25 @@ class Domain(Document):
 		if self.data.properties:
 			for args in self.data.properties:
 				frappe.make_property_setter(args)
+
+	def remove_properties(self):
+		if self.data.properties:
+			for args in self.data.properties:
+				if frappe.db.exists("Property Setter", args):
+					frappe.delete_doc("Property Setter", args)
+
+	def setup_disabled_properties(self):
+		if self.data.disabled_properties:
+			for args in self.data.disabled_properties:
+				frappe.make_property_setter(args)
+
+	def remove_disabled_properties(self):
+		if self.data.disabled_properties:
+			for args in self.data.disabled_properties:
+				args["doc_type"] = args.pop("doctype")
+				args["field_name"] = args.pop("fieldname")
+				if ps := frappe.db.exists("Property Setter", args):
+					frappe.delete_doc("Property Setter", ps)
 
 	def set_values(self):
 		"""set values based on `data.set_value`"""

@@ -2,7 +2,7 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from typing import Union
+from typing import TYPE_CHECKING, Union
 
 from googleapiclient.errors import HttpError
 
@@ -19,10 +19,10 @@ from frappe.integrations.doctype.google_calendar.google_calendar import (
 	get_timezone_naive_datetime,
 )
 from frappe.utils import (
-	add_days,
 	cint,
 	format_datetime,
 	get_datetime,
+	get_fullname,
 	getdate,
 	now_datetime,
 	nowdate,
@@ -32,6 +32,11 @@ from frappe.utils.user import get_enabled_system_users
 from frappe.website.utils import get_sidebar_items
 from frappe.website.website_generator import WebsiteGenerator
 from frappe.www.printview import get_html_and_style
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.communication.communication import Communication
+	from frappe.desk.doctype.event_participants.event_participants import EventParticipants
+
 
 weekdays = [
 	"monday",
@@ -127,40 +132,45 @@ class Event(WebsiteGenerator):
 		communications = frappe.get_all(
 			"Communication", dict(reference_doctype=self.doctype, reference_name=self.name)
 		)
-		if communications:
-			for communication in communications:
-				frappe.delete_doc_if_exists("Communication", communication.name, force=True)
+		for communication in communications:
+			frappe.delete_doc("Communication", communication, force=True)
 
 	def sync_communication(self):
-		if self.event_participants:
-			for participant in self.event_participants:
+		if not self.event_participants:
+			return
+
+		for participant in self.event_participants:
+			if communications := frappe.get_all(
+				"Communication",
 				filters = [
 					["Communication", "reference_doctype", "=", self.doctype],
 					["Communication", "reference_name", "=", self.name],
 					["Communication Link", "link_doctype", "=", "Contact"],
 					["Communication Link", "link_name", "=", participant.contact],
-				]
-				if comms := frappe.get_all("Communication", filters=filters, fields=["name"], distinct=True):
-					for comm in comms:
-						communication = frappe.get_doc("Communication", comm.name)
-						self.update_communication(self.event_participants, communication)
-				else:
-					meta = frappe.get_meta("Contact")
-					if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:
-						self.create_communication(self.event_participants)
+				],
+				pluck="name",
+				distinct=True,
+			):
+				for comm in communications:
+					communication = frappe.get_doc("Communication", comm)
+					self.update_communication(self.event_participants, communication) # @dokos
+			else:
+				meta = frappe.get_meta("Contact")
+				if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:
+					self.create_communication(self.event_participants) # @dokos
 
-	def create_communication(self, participants):
+	def create_communication(self, participants: "EventParticipants"):
 		communication = frappe.new_doc("Communication")
-		self.update_communication(participants, communication)
+		self.update_communication(participants, communication) # @dokos
 		self.communication = communication.name
 
-	def update_communication(self, participants, communication):
+	def update_communication(self, participants: "EventParticipants", communication: "Communication"):
 		communication.communication_medium = "Event"
 		communication.subject = self.subject
 		communication.content = self.description if self.description else self.subject
 		communication.communication_date = self.starts_on
 		communication.sender = self.owner
-		communication.sender_full_name = frappe.utils.get_fullname(self.owner)
+		communication.sender_full_name = get_fullname(self.owner)
 		communication.reference_doctype = self.doctype
 		communication.reference_name = self.name
 		communication.communication_medium = (
@@ -347,28 +357,24 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 
 @frappe.whitelist()
 def delete_communication(event, reference_doctype, reference_docname):
-	deleted_participant = frappe.get_doc(reference_doctype, reference_docname)
 	if isinstance(event, str):
 		event = json.loads(event)
 
-	filters = [
-		["Communication", "reference_doctype", "=", event.get("doctype")],
-		["Communication", "reference_name", "=", event.get("name")],
-		["Communication Link", "link_doctype", "=", deleted_participant.reference_doctype],
-		["Communication Link", "link_name", "=", deleted_participant.reference_docname],
-	]
+	deleted_participant = frappe.get_doc(reference_doctype, reference_docname)
 
-	comms = frappe.get_list("Communication", filters=filters, fields=["name"])
+	comms = frappe.get_list(
+		"Communication",
+		filters = [
+			["Communication", "reference_doctype", "=", event.get("doctype")],
+			["Communication", "reference_name", "=", event.get("name")],
+			["Communication Link", "link_doctype", "=", deleted_participant.reference_doctype],
+			["Communication Link", "link_name", "=", deleted_participant.reference_docname],
+		],
+		pluck="name",
+	)
 
-	if comms:
-		deletion = []
-		for comm in comms:
-			delete = frappe.get_doc("Communication", comm.name).delete()
-			deletion.append(delete)
-
-		return deletion
-
-	return {}
+	for comm in comms:
+		frappe.delete_doc("Communication", comm)
 
 
 def get_permission_query_conditions(user):

@@ -48,7 +48,12 @@ frappe.ui.Sidebar = class Sidebar {
 		this.$sidebar = this.wrapper.find(".sidebar-items");
 
 		this.wrapper.find(".body-sidebar .collapse-sidebar-link").on("click", () => {
+			if (frappe.is_mobile()) this.apps_switcher.app_switcher_menu.toggleClass("hidden");
 			this.toggle_sidebar();
+		});
+
+		this.wrapper.find(".overlay").on("click", () => {
+			this.close_sidebar();
 		});
 
 		this.apps_switcher = new frappe.ui.AppsSwitcher(this);
@@ -196,7 +201,9 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 
 		const current_app =
-			frappe.current_app in frappe.boot.app_data_map ? frappe.current_app : Object.keys(frappe.boot.app_data_map)[0]; // @dokos
+			frappe.current_app in frappe.boot.app_data_map
+				? frappe.current_app
+				: Object.keys(frappe.boot.app_data_map)[0]; // @dokos
 		let app_workspaces = frappe.boot.app_data_map[current_app]?.workspaces ?? []; // @dokos
 
 		let parent_pages = this.all_pages.filter((p) => !p.parent_page).uniqBy((p) => p.name);

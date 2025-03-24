@@ -4,7 +4,15 @@ import { RRule, ENGLISH } from "../lib/rrule/rrule-tz.min.js";
 const availableLanguages = ["fr"];
 frappe.CalendarRecurrence = class {
 	constructor(opts) {
+
+		this.max_date = true;
+		this.frequency_label = __("Frequency");
+		this.max_date_label = __("Repeat until");
+		this.frequency_interval_label = __("Frequency interval");
+		this.dialog_title = __("Recurrence");
+
 		Object.assign(this, opts);
+
 		this.currentRule = {};
 		this.start_day = moment(
 			this.start_field ? this.frm.doc[this.start_field] : this.frm.doc.starts_on
@@ -112,98 +120,110 @@ frappe.CalendarRecurrence = class {
 		return Math.ceil(this.start_day.date() / 7);
 	}
 
+	get_fields() {
+		const fields = [
+			{
+				fieldname: "freq",
+				label: this.frequency_label,
+				fieldtype: "Select",
+				options: [
+					{ label: __("Daily"), value: "daily" },
+					{ label: __("Weekly"), value: "weekly" },
+					{ label: __("Monthly"), value: "monthly" },
+					{ label: __("Yearly"), value: "yearly" },
+				],
+			},
+		]
+
+		if (this.max_date) {
+			fields.push({
+				fieldname: "until",
+				label: this.max_date_label,
+				fieldtype: "Date",
+			})
+		}
+
+		fields.push(...[
+			{
+				fieldname: "interval",
+				label: this.frequency_interval_label,
+				fieldtype: "Int",
+				default: 1,
+			},
+			{
+				fieldname: "day_col",
+				fieldtype: "Column Break",
+			},
+			{
+				fieldname: "monthly_options",
+				label: __("Options"),
+				fieldtype: "Select",
+				depends_on: "eval:doc.freq=='monthly'",
+				options: [
+					{ label: this.get_by_day_label(), value: "by_day" },
+					{ label: this.get_by_pos_label(), value: "by_pos" },
+				],
+				default: "by_day",
+			},
+			{
+				fieldname: "monday",
+				label: __("Monday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("monday"),
+			},
+			{
+				fieldname: "tuesday",
+				label: __("Tuesday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("tuesday"),
+			},
+			{
+				fieldname: "wednesday",
+				label: __("Wednesday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("wednesday"),
+			},
+			{
+				fieldname: "thursday",
+				label: __("Thursday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("thursday"),
+			},
+			{
+				fieldname: "friday",
+				label: __("Friday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("friday"),
+			},
+			{
+				fieldname: "saturday",
+				label: __("Saturday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("saturday"),
+			},
+			{
+				fieldname: "sunday",
+				label: __("Sunday"),
+				fieldtype: "Check",
+				depends_on: "eval:doc.freq=='weekly'",
+				default: this.get_default_by_weekday("sunday"),
+			},
+		])
+		console.log(fields)
+		return fields;
+	}
+
 	make() {
 		const me = this;
 		this.dialog = new frappe.ui.Dialog({
-			title: __("Recurrence"),
-			fields: [
-				{
-					fieldname: "freq",
-					label: __("Frequency"),
-					fieldtype: "Select",
-					options: [
-						{ label: __("Daily"), value: "daily" },
-						{ label: __("Weekly"), value: "weekly" },
-						{ label: __("Monthly"), value: "monthly" },
-						{ label: __("Yearly"), value: "yearly" },
-					],
-				},
-				{
-					fieldname: "until",
-					label: __("Repeat until"),
-					fieldtype: "Date",
-				},
-				{
-					fieldname: "interval",
-					label: __("Frequency interval"),
-					fieldtype: "Int",
-					default: 1,
-				},
-				{
-					fieldname: "day_col",
-					fieldtype: "Column Break",
-				},
-				{
-					fieldname: "monthly_options",
-					label: __("Options"),
-					fieldtype: "Select",
-					depends_on: "eval:doc.freq=='monthly'",
-					options: [
-						{ label: me.get_by_day_label(), value: "by_day" },
-						{ label: me.get_by_pos_label(), value: "by_pos" },
-					],
-					default: "by_day",
-				},
-				{
-					fieldname: "monday",
-					label: __("Monday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("monday"),
-				},
-				{
-					fieldname: "tuesday",
-					label: __("Tuesday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("tuesday"),
-				},
-				{
-					fieldname: "wednesday",
-					label: __("Wednesday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("wednesday"),
-				},
-				{
-					fieldname: "thursday",
-					label: __("Thursday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("thursday"),
-				},
-				{
-					fieldname: "friday",
-					label: __("Friday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("friday"),
-				},
-				{
-					fieldname: "saturday",
-					label: __("Saturday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("saturday"),
-				},
-				{
-					fieldname: "sunday",
-					label: __("Sunday"),
-					fieldtype: "Check",
-					depends_on: "eval:doc.freq=='weekly'",
-					default: me.get_default_by_weekday("sunday"),
-				},
-			],
+			title: this.dialog_title,
+			fields: this.get_fields(),
 			primary_action_label: __("Save"),
 			primary_action: (values) => {
 				this.frm.doc.repeat_till = null;

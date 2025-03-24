@@ -506,8 +506,8 @@ frappe.views.Planning = class frappePlanning {
 			...defaults,
 		};
 
-		if (this.resource_timeline_options) {
-			$.extend(this.cal_options, this.resource_timeline_options);
+		if (this.planning_options || this.options) {
+			$.extend(this.cal_options, this.planning_options || this.options);
 		}
 	}
 

@@ -215,7 +215,7 @@ frappe.CalendarRecurrence = class {
 				default: this.get_default_by_weekday("sunday"),
 			},
 		])
-		console.log(fields)
+
 		return fields;
 	}
 

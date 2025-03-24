@@ -1425,28 +1425,35 @@
 }
 
 // Multioptions Dialog
-.multioptions-select-container {
-	padding: 45px 80px;
-	gap: 40px;
+.multioptions-select {
+	padding: 16px;
+	background-color: rgb(247, 249, 252);
+	border-radius: 12px;
 
-	.title {
-		font-size:var(--text-lg);
-		font-weight:var(--weight-regular);
-		letter-spacing:.02em;
-		color:var(--text-color);
-	}
+	.multioptions-select-container {
+		padding: 25px 40px;
+		gap: 40px;
 
-	.multioptions-select-options {
-		gap: 30px;
-		display: grid;
-		justify-items: center;
+		.title {
+			font-size:var(--text-lg);
+			font-weight:var(--weight-regular);
+			letter-spacing:.02em;
+			color: oklch(0.282 0.091 267.935);
+		}
 
-		.multioptions-select-button {
-			button {
-				padding: var(--padding-sm) var(--padding-lg);
-				border-radius: 4px;
-				gap: 12px;
-				text-decoration: none;
+		.multioptions-select-options {
+			gap: 30px;
+			display: grid;
+			justify-items: center;
+
+			.multioptions-select-button {
+				button {
+					padding: var(--padding-sm) var(--padding-lg);
+					border-radius: 4px;
+					gap: 12px;
+					text-decoration: none;
+					color: oklch(0.282 0.091 267.935);
+				}
 			}
 		}
 	}

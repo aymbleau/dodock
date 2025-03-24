@@ -47,7 +47,7 @@ frappe.ui.form.MultiOptionsDialog = class MultiOptionsDialog {
 		const optionsCount = Math.min(this.options.length, 6)
 
 		const container = document.createElement("div")
-		container.classList.add("container");
+		container.classList.add("container", "multioptions-select");
 		const innerContainer = document.createElement("div")
 		innerContainer.classList.add("d-flex", "flex-column", "justify-content-center", "align-items-center", "multioptions-select-container");
 		const titleDiv = document.createElement("div")

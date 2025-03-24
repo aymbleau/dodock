@@ -397,7 +397,9 @@ frappe.views.Planning = class frappePlanning {
 						filters: me.list_view.filter_area.get(),
 					})
 					.then((r) => {
-						r.push({ id: null, title: __("None") });
+						if (!r.length) {
+							r.push({ id: null, title: __("None") });
+						}
 						callback(r);
 					});
 			},
@@ -504,8 +506,8 @@ frappe.views.Planning = class frappePlanning {
 			...defaults,
 		};
 
-		if (this.options) {
-			$.extend(this.cal_options, this.options);
+		if (this.planning_options || this.options) {
+			$.extend(this.cal_options, this.planning_options || this.options);
 		}
 	}
 

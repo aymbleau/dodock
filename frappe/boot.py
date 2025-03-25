@@ -97,7 +97,7 @@ def get_bootinfo():
 	bootinfo.versions = {k: v["version"] for k, v in get_versions().items()}
 
 	bootinfo.error_report_email = frappe.conf.error_report_email
-	bootinfo.calendars = sorted(frappe.get_hooks("calendars"))
+	bootinfo.calendars = sorted(list(set(frappe.get_hooks("calendars") + frappe.get_all("DocType", filters={"is_calendar_and_gantt": 1, "istable": 0}, pluck="name")))) # @dokos
 	bootinfo.default_doctype_views = get_default_doctype_views()  # @dokos
 	bootinfo.fullcalendar_scheduler_licence_key = ""
 	for license_key in frappe.get_hooks("fullcalendar_scheduler_licence_key"):

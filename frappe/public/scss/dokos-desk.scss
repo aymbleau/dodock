@@ -24,19 +24,17 @@
 		--primary: hsl(220, 100%, 65%);
 		--timeline-badge-color: var(--blue-700);
 		--timeline-badge-bg: var(--blue-200);
+		--sidebar-item-icon-color: var(--yellow-700);
+		--sidebar-item-icon-border-color: transparent;
+		--sidebar-item-icon-bg-color: transparent;
 	}
 
 	// style: Dark theme
-	// &[data-theme="dark"] {
-	// 	--bg-color: hsl(220, 20%, 5%);
-	// 	--card-bg: hsl(220, 40%, 5%);
-	// 	--control-bg: hsl(220, 40%, 6%);
-	// 	--fg-color: hsl(220, 40%, 5%);
-	// 	--input-base-shadow: inset 0 0 0 1px var(--gray-900), 0 1px 0 0px var(--gray-900);
-	// 	--primary: hsl(220, 70%, 50%);
-	// 	--timeline-badge-color: var(--blue-400);
-	// 	--timeline-badge-bg: var(--neutral);
-	// }
+	&[data-theme="dark"] {
+		--sidebar-item-icon-color: var(--yellow-500);
+		--sidebar-item-icon-border-color: var(--yellow-500);
+		--sidebar-item-icon-bg-color: var(--subtle-accent);
+	}
 
 	// fix(form): Fix alignment of custom buttons in the form top bar
 	.custom-actions > div,
@@ -156,39 +154,39 @@
 		background: none !important;
 	}
 
-	.grid-heading-row .grid-row {
-		background-color: var(--control-bg) !important;
-		font-weight: var(--weight-medium);
-	}
+	// .grid-heading-row .grid-row {
+	// 	background-color: var(--control-bg) !important;
+	// 	font-weight: var(--weight-medium);
+	// }
 
 	// style(grid): Don't round heading row
-	.grid-heading-row .grid-row:first-child:last-child {
-		border-bottom-left-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
+	// .grid-heading-row .grid-row:first-child:last-child {
+	// 	border-bottom-left-radius: 0px;
+	// 	border-bottom-right-radius: 0px;
+	// }
 
 	// style(grid): Increase border contrast
-	.form-grid {
-		border-radius: var(--border-radius);
-		border: 1px solid var(--border-color);
-		padding-bottom: 1px;
-		// box-shadow: var(--input-base-shadow);
-		// padding: 1px 1px 2px 1px;
-	}
-	.grid-body,
-	.grid-body .grid-row:last-child {
-		border-bottom-left-radius: var(--border-radius);
-		border-bottom-right-radius: var(--border-radius);
-	}
-	.grid-body .grid-row:last-child {
-		border-bottom-width: 0px;
-	}
-	.grid-row {
-		background-color: transparent;
-	}
-	.grid-row:focus-within {
-		background-color: var(--subtle-fg);
-	}
+	// .form-grid {
+	// 	border-radius: var(--border-radius);
+	// 	border: 1px solid var(--border-color);
+	// 	padding-bottom: 1px;
+	// 	// box-shadow: var(--input-base-shadow);
+	// 	// padding: 1px 1px 2px 1px;
+	// }
+	// .grid-body,
+	// .grid-body .grid-row:last-child {
+	// 	border-bottom-left-radius: var(--border-radius);
+	// 	border-bottom-right-radius: var(--border-radius);
+	// }
+	// .grid-body .grid-row:last-child {
+	// 	border-bottom-width: 0px;
+	// }
+	// .grid-row {
+	// 	background-color: transparent;
+	// }
+	// .grid-row:focus-within {
+	// 	background-color: var(--subtle-fg);
+	// }
 
 	// style: Ensure minimal contrast for text
 	.text-extra-muted {
@@ -268,24 +266,24 @@
 	}
 
 	// style(grid): Make grid layout tighter
-	--grid-row-height: 34px;
-	--grid-padding: 7px 8px 6px 8px;
-	.form-grid {
-		--checkbox-size: 14px;
-	}
-	.row-check input {
-		top: 1px;
-		margin: 0px !important;
-	}
+	// --grid-row-height: 34px;
+	// --grid-padding: 7px 8px 6px 8px;
+	// .form-grid {
+	// 	--checkbox-size: 14px;
+	// }
+	// .row-check input {
+	// 	top: 1px;
+	// 	margin: 0px !important;
+	// }
 
 	// style(grid): Make row header smaller
-	.grid-heading-row .grid-row :is(.row-check, .row-index, .col) {
-		height: 24px;
-		padding: 3px;
+	// .grid-heading-row .grid-row :is(.row-check, .row-index, .col) {
+	// 	height: 24px;
+	// 	padding: 3px;
 
-		// style(grid): Make row header bolder
-		font-weight: var(--weight-medium);
-	}
+	// 	// style(grid): Make row header bolder
+	// 	font-weight: var(--weight-medium);
+	// }
 
 	// style(button): Make buttons a little bit more rounded than inputs
 	.btn,
@@ -293,10 +291,13 @@
 		--border-radius: 5px;
 	}
 
-	// style(input): Make checkbox square
-	input[type="checkbox"] {
-		border-radius: 2px;
+	.btn.btn-secondary,
+	.btn.btn-default {
+		background-color: var(--fg-color);
+		border: 1px solid var(--fg-color);
 	}
+
+	// style(input): Make checkbox square
 	input[type="checkbox"]:not(:disabled) {
 		box-shadow: 0 1px 0 0px var(--control-bg-on-gray);
 		border-color: var(--gray-600);
@@ -439,7 +440,7 @@
 				white-space: nowrap;
 			}
 			.sidebar-item-icon {
-				background-color: white;
+				background-color: var(--fg-color);
 				border-radius: 7px;
 				border: 1px solid var(--blue-gray-200);
 				flex-shrink: 0;
@@ -447,8 +448,9 @@
 
 			.active-sidebar {
 				.sidebar-item-icon {
-					--icon-stroke: var(--yellow-700);
-					border-color: transparent;
+					--icon-stroke: var(--sidebar-item-icon-color);
+					border-color: var(--sidebar-item-icon-border-color);
+					background-color: var(--sidebar-item-icon-bg-color);
 				}
 			}
 		}
@@ -500,6 +502,7 @@
 			box-shadow: var(--shadow-2xl) !important;
 			max-width: var(--page-max-width);
 			border: 0px solid transparent;
+			padding-top: 1rem;
 		}
 		body:not(.full-width)
 			.form-tabs-list:not(.form-tabs-sticky-up)
@@ -1035,7 +1038,7 @@
 		&,
 		.datatable {
 			height: 100% !important;
-			background-color: var(--white);
+			background-color: var(--fg-color);
 		}
 		.dt-scrollable {
 			height: calc(100% - 80px) !important;
@@ -1267,20 +1270,16 @@
 	}
 
 	// feat: Form grid styles
-	.form-grid {
-		min-height: 0px;
-	}
-	.grid-row {
-		padding: 0px;
-	}
+	// .form-grid {
+	// 	min-height: 0px;
+	// }
+	// .grid-row {
+	// 	padding: 0px;
+	// }
 	.grid-heading-row {
-		color: var(--text-muted);
+		color: unset;
 		background-color: var(--subtle-fg);
-		height: unset;
 
-		&.with-filter {
-			height: unset;
-		}
 		.filter-row {
 			background-color: var(--subtle-fg);
 		}
@@ -1289,25 +1288,37 @@
 			// overflow: hidden;
 			text-overflow: ellipsis;
 		}
-	}
-	.form-grid {
-		.row-check,
-		.row-index {
-			display: flex;
-			align-items: center;
-			line-height: 1;
-			height: unset !important;
-			min-width: var(--grid-row-height) !important;
-			padding: 0px 8px !important;
-		}
-		.editable-row {
-			.row-check,
-			.row-index {
-				height: unset !important;
-				padding: 0px 8px !important;
+
+		.grid-row {
+			.row-check {
+				border-radius: unset;
+				border-top-left-radius: var(--border-radius-md);
+			}
+
+			.col:last-child {
+				border-radius: unset;
+				border-top-right-radius: var(--border-radius-md);
 			}
 		}
 	}
+	// .form-grid {
+	// 	.row-check,
+	// 	.row-index {
+	// 		display: flex;
+	// 		align-items: center;
+	// 		line-height: 1;
+	// 		height: unset !important;
+	// 		min-width: var(--grid-row-height) !important;
+	// 		padding: 0px 8px !important;
+	// 	}
+	// 	.editable-row {
+	// 		.row-check,
+	// 		.row-index {
+	// 			height: unset !important;
+	// 			padding: 0px 8px !important;
+	// 		}
+	// 	}
+	// }
 
 	// @include media-breakpoint-down(md) {
 	// 	.form-grid-container:not(:focus-within) {
@@ -1324,34 +1335,31 @@
 	}
 
 	// fix(grid): Force row height (?)
-	.grid-static-col,
-	.row-check,
-	.row-index {
-		height: var(--grid-row-height);
-	}
+	// .grid-static-col,
+	// .row-check,
+	// .row-index {
+	// 	height: var(--grid-row-height);
+	// }
 
 	// fix(grid): Increase size of Code fields
-	.grid-body .grid-static-col {
-		&[data-fieldtype="Code"],
-		&[data-fieldtype="Text Editor"],
-		&[data-fieldtype="HTML Editor"] {
-			padding: 0px !important;
-			height: var(--grid-row-height) !important;
+	// .grid-body .grid-static-col {
+	// 	&[data-fieldtype="Code"],
+	// 	&[data-fieldtype="Text Editor"],
+	// 	&[data-fieldtype="HTML Editor"] {
+	// 		padding: 0px !important;
+	// 		height: var(--grid-row-height) !important;
 
-			& > .static-area {
-				height: 100%;
-				margin: 0 !important;
+	// 		& > .static-area {
+	// 			height: 100%;
+	// 			margin: 0 !important;
 
-				& > * {
-					margin: 0px;
-					padding: 4px !important;
-				}
-			}
-		}
-		// .grid-static-col[data-fieldtype="Text Editor"] {
-		// 	padding: 0px;
-		// }
-	}
+	// 			& > * {
+	// 				margin: 0px;
+	// 				padding: 4px !important;
+	// 			}
+	// 		}
+	// 	}
+	// }
 
 	// fix(grid): Increase click-zone of "edit" button
 	.grid-body .btn-open-row {
@@ -1379,6 +1387,10 @@
 	.grid-footer,
 	.grid-custom-buttons {
 		background-color: transparent;
+
+		.btn:not(:hover) {
+			box-shadow: var(--btn-shadow);
+		}
 	}
 
 	// feat(grid): Improve button formatting
@@ -1400,30 +1412,6 @@
 			opacity: 0.8;
 		}
 	}
-
-	/* .frappe-control .form-control:focus-within {
-		box-shadow: var(--highlight-shadow);
-
-		.grid-row .col & {
-			box-shadow: var(--highlight-shadow-row);
-		}
-	} */
-
-	// fix: Ensure page layout remains intact with `position: sticky;`
-	// .main-section {
-	// 	width: 100% !important;
-	// 	height: 100% !important;
-	// }
-	// .main-section > .sticky-top {
-	// 	position: fixed;
-	// 	width: 100%;
-	// }
-	// .body-sidebar-container {
-	// 	position: sticky;
-	// 	top: 0;
-	// 	left: 0;
-	// 	z-index: 1021;
-	// }
 }
 
 // Multioptions Dialog
@@ -1460,57 +1448,3 @@
 		}
 	}
 }
-
-// feat(form): Sticky form sidebar
-// TODO: make it work without overflow when content is longer than page height
-// .form-sidebar {
-// 	--y: calc(var(--page-head-height) + var(--navbar-height));
-// 	position: sticky;
-// 	top: var(--y);
-// 	max-height: calc(100vh - var(--y));
-// 	// overflow-y: auto; // breaks popovers
-// }
-
-// .avatar-frame.standard-image {
-// 	box-shadow: 0 0 3px -1px currentColor;
-// 	font-weight: bold;
-// 	display: grid !important;
-// 	justify-content: stretch;
-// 	text-align: center;
-// }
-
-// .like-action.not-liked {
-// 	--icon-fill: var(--text-light);
-// 	--icon-stroke: var(--text-light);
-// }
-// .like-action:is(.liked,:hover) {
-// 	--icon-fill: var(--pink);
-// 	--icon-stroke: var(--pink);
-// }
-
-// .tabulator--loading {
-// 	cursor: progress;
-// 	filter: saturate(0) blur(2px);
-// }
-
-// .ql-editor {
-// 	overflow: auto !important;
-// }
-
-// .tab-pane > .row:last-child,
-// .tab-pane > .row:not(:has(~ :not(.empty-section))) {
-// 	border-bottom-width: 0px !important;
-// }
-
-// .btn-default.btn-primary .btn-default.btn-danger,
-// .btn-default.btn-success,
-// .btn-default.btn-secondary,
-// .btn-default.btn-secondary-dark,
-// .btn-secondary.btn-primary .btn-secondary.btn-danger,
-// .btn-secondary.btn-success,
-// .btn-secondary.btn-secondary-dark,
-// .btn-default.btn-secondary-dark {
-// 	background: magenta !important;
-// 	color: cyan !important;
-// 	font-size: 20px !important;
-// }

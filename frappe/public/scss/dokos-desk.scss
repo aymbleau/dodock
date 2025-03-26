@@ -502,7 +502,6 @@
 			box-shadow: var(--shadow-2xl) !important;
 			max-width: var(--page-max-width);
 			border: 0px solid transparent;
-			padding-top: 1rem;
 		}
 		body:not(.full-width)
 			.form-tabs-list:not(.form-tabs-sticky-up)
@@ -616,10 +615,10 @@
 	}
 
 	// style(form): Ensure that sections are not too big
-	.form-section.card-section,
-	.form-dashboard-section {
-		padding: var(--padding-sm) 0px;
-	}
+	// .form-section.card-section,
+	// .form-dashboard-section {
+	// 	padding: var(--padding-sm) 0px;
+	// }
 
 	// style(navbar): Make navbar smaller
 	--navbar-height: 42px;

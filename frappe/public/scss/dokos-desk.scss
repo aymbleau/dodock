@@ -1289,6 +1289,18 @@
 			// overflow: hidden;
 			text-overflow: ellipsis;
 		}
+
+		.grid-row {
+			.row-check {
+				border-radius: unset;
+				border-top-left-radius: var(--border-radius-md);
+			}
+
+			.col:last-child {
+				border-radius: unset;
+				border-top-right-radius: var(--border-radius-md);
+			}
+		}
 	}
 	// .form-grid {
 	// 	.row-check,

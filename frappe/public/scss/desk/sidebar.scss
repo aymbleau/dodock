@@ -7,13 +7,15 @@
 	--divider-color: rgba(237, 237, 237, 1);
 	--sidebar-width: 220px;
 	--left-sidebar-width: 240px;
+	--sidebar-item-label: var(--blue-gray-900);
 }
 [data-theme="dark"] {
 	--sidebar-hover-color: rgba(43, 43, 43, 1);
-	--sidebar-active-color: rgba(66, 66, 66, 1);
+	--sidebar-active-color: var(--subtle-accent);
 	--sidebar-border-color: #232323;
 	--surface-modal: rgb(0, 0, 0);
 	--divider-color: rgba(52, 52, 52, 1);
+	--sidebar-item-label: var(--blue-gray-100);
 }
 .underline-hover {
 	display: initial;
@@ -192,7 +194,7 @@ body {
 		.sidebar-item-label {
 			display: none;
 			font-size: var(--text-md);
-			color: var(--blue-gray-900);
+			color: var(--sidebar-item-label); // @dokos
 		}
 
 		.item-anchor {

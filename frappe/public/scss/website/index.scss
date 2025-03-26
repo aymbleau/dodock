@@ -1,5 +1,6 @@
 @import "variables";
-@import "/assets/frappe/css/fonts/inter/inter.css"; // @dokos
+@import "../../css/fonts/inter/inter.scss";
+@import "../../css/fonts/custom/custom.scss";
 @import "../common/quill";
 @import "~bootstrap/scss/bootstrap";
 @import "~cropperjs/dist/cropper.min";

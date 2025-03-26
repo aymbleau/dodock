@@ -1,5 +1,5 @@
 frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control {
-	static horizontal = false; // @dokos: Forced vertical inputs
+	static horizontal = true;
 	make() {
 		// parent element
 		super.make();

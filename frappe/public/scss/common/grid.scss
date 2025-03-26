@@ -1,7 +1,3 @@
-:root {
-	--grid-row-height: 34px;
-}
-
 .form-grid {
 	border: 1px solid var(--table-border-color);
 	border-radius: var(--border-radius-md);
@@ -16,10 +12,9 @@
 
 .grid-heading-row {
 	border-bottom: 1px solid var(--table-border-color);
-	color: var(--text-muted); // @dokos
-	background-color: var(--subtle-fg); // @dokos
+	color: var(--gray-600);
 	@include get_textstyle("sm", "regular");
-	// height: 32px;
+	height: 32px;
 	padding: 0 !important;
 	border-top-left-radius: var(--border-radius-md);
 	border-top-right-radius: var(--border-radius-md);
@@ -37,9 +32,15 @@
 
 	&.with-filter {
 		height: 66px;
+		.grid-row:nth-child(2) {
+			.row-check,
+			.row-index {
+				background-color: var(--fg-color);
+			}
+		}
 	}
 	.filter-row {
-		background-color: var(--subtle-fg);
+		background-color: var(--bg-color);
 
 		.search {
 			// TODO: Align with table grid without overwriting padding if possible
@@ -48,13 +49,24 @@
 	}
 
 	.grid-static-col,
+	.row-check,
 	.row-index {
 		height: 32px;
 		padding: 4px 8px !important;
+		background-color: var(--subtle-fg);
+	}
+	.row-check,
+	.row-index {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+	}
+	.row-index {
+		left: 31px;
 	}
 	.grid-static-col {
+		padding: 6px 8px !important;
 		.static-area {
-			line-height: normal; // @dokos
 			&.reqd:after {
 				content: " *";
 				color: var(--red-400);
@@ -70,7 +82,7 @@
 }
 
 .data-row textarea {
-	height: var(--grid-row-height);
+	height: 38px;
 }
 
 .form-grid .data-row {
@@ -108,10 +120,20 @@
 	padding: 8px 15px;
 }
 
-// .grid-body .data-row {
-// 	@include get_textstyle("sm", "regular");
-// 	color: var(--gray-700);
-// }
+.grid-body .data-row {
+	@include get_textstyle("sm", "regular");
+	color: var(--text-muted);
+	.row-check,
+	.row-index {
+		position: sticky;
+		left: 0;
+		background-color: var(--fg-color);
+		z-index: 1;
+	}
+	.row-index {
+		left: 31px;
+	}
+}
 
 .grid-empty,
 .list-loading {
@@ -133,7 +155,7 @@
 
 .grid-static-col,
 .row-index {
-	height: var(--grid-row-height);
+	// height: 38px;
 	max-height: 200px;
 
 	&.search {
@@ -141,22 +163,13 @@
 
 		input {
 			height: -webkit-fill-available;
-			height: -moz-fit-content;
-			padding: 0px 7px;
-			border-style: none;
-			background-color: var(--fg-color);
+			padding: 3px 7px;
 		}
 	}
 }
 
-.row-index {
-	max-width: var(--grid-row-height); // @dokos: Smaller width
-}
-
 .row-check {
-	max-width: 34px; // @dokos
-	height: var(--grid-row-height);
-	// padding: 8px 3px !important; // @dokos
+	// height: 38px;
 	text-align: center;
 	flex-grow: 0;
 
@@ -212,8 +225,7 @@
 }
 
 .grid-row > .row {
-	& > .col:last-child:not([data-fieldname]) {
-		// @dokos
+	.col:last-child {
 		border-right: none;
 		min-width: 0;
 		display: flex;
@@ -225,6 +237,10 @@
 		border-right: 1px solid var(--table-border-color);
 		// overflow: hidden;
 	}
+	.sticky-grid-col {
+		position: sticky;
+		z-index: 1;
+	}
 }
 
 .grid-body {
@@ -235,31 +251,20 @@
 
 	.col:last-child {
 		border: none;
+		background-color: var(--fg-color);
 	}
 
 	.btn-open-row {
 		line-height: unset;
-
-		.edit-grid-row {
+		div {
 			margin-left: var(--margin-xs);
-		}
-	}
-
-	// Hide edit button label when there are many columns
-	.col:has(.btn-open-row) {
-		container-type: inline-size;
-
-		@container (max-width: 48px) {
-			& .edit-grid-row {
-				display: none;
-			}
 		}
 	}
 
 	.editable-row {
 		// TODO: Dark and Light Mode
-		--control-bg: transparent;
-		--input-disabled-bg: var(--subtle-fg);
+		--control-bg: var(--neutral);
+		--input-disabled-bg: var(--gray-50);
 		.grid-static-col {
 			padding: 0px !important;
 		}
@@ -267,9 +272,9 @@
 			padding: var(--grid-padding) !important;
 		}
 
-		// .frappe-control[data-fieldtype=Select].form-group .select-icon {
-		// 	top: 9px;
-		// }
+		.frappe-control[data-fieldtype="Select"].form-group .select-icon {
+			top: 9px;
+		}
 
 		.checkbox {
 			margin: 0px;
@@ -278,19 +283,21 @@
 		}
 
 		textarea {
-			height: var(--grid-row-height) !important; // @dokos: Don't hardcode height
+			height: 39px !important;
 		}
 
 		.form-control,
 		.ql-editor {
 			border-radius: 0px;
 			border: 0px;
-			padding: var(--grid-padding);
-			height: var(--grid-row-height);
+			padding-top: 10px;
+			padding-bottom: 10px;
+			height: 38px;
 		}
 
 		.link-btn {
-			top: 0px;
+			top: 5px;
+			background-color: var(--bg-color);
 		}
 
 		.form-control:focus {
@@ -299,7 +306,6 @@
 		}
 
 		.has-error .form-control {
-			z-index: 1;
 			&:focus {
 				border-color: var(--error-border);
 			}
@@ -425,14 +431,6 @@
 		position: relative;
 	}
 
-	[data-fieldtype="Attach"],
-	[data-fieldtype="Attach Image"] {
-		.attached-file {
-			height: 39px;
-			flex-direction: row !important;
-		}
-	}
-
 	.col-sm-6 {
 		.editor-toolbar-text-group,
 		.editor-toolbar-align-group {
@@ -509,11 +507,15 @@
 
 .grid-row-open .form-in-grid {
 	opacity: 1;
-	height: auto;
-	overflow: visible;
-	margin: 0px calc(-1 * var(--margin-md));
+	height: 100%;
+	overflow: auto;
+	margin: auto;
 	padding: var(--padding-sm) var(--padding-md);
 	max-width: 865px;
+	position: fixed;
+	top: 5%;
+	left: 50%;
+	transform: translate(-50%, 0%);
 }
 
 .grid-form-heading {
@@ -544,19 +546,6 @@
 .grid-buttons,
 .grid-bulk-actions {
 	display: inline-flex;
-	align-items: flex-start;
-	flex-wrap: wrap;
-	gap: 12px 0px;
-	flex: 1;
-
-	&.text-right {
-		justify-content: flex-end;
-	}
-}
-
-.grid-bulk-actions:not(:has(> :not(.hidden))) {
-	/* Only show if has visible buttons */
-	display: none;
 }
 
 .grid-custom-buttons:empty {
@@ -568,9 +557,9 @@
 .grid-footer,
 .grid-custom-buttons {
 	padding: var(--padding-sm) 0px;
-	// background-color: var(--fg-color);
+	background-color: var(--fg-color);
 	.btn {
-		box-shadow: var(--shadow-xs); // @dokos: Increase visibility of buttons
+		box-shadow: none;
 		margin-top: -3px;
 		margin-bottom: -3px;
 	}
@@ -652,6 +641,12 @@
 	margin-bottom: 4px;
 }
 
+.form-grid-container {
+	position: relative;
+	overflow-x: auto;
+	width: 100%;
+}
+
 .form-grid-container:has(.grid-row.grid-row-open) {
 	overflow-x: clip;
 	white-space: normal;
@@ -659,9 +654,6 @@
 	.form-grid {
 		left: 0px !important;
 	}
-}
-.data-row.row {
-	flex-wrap: nowrap;
 }
 .sortable-handle span {
 	width: 31px;
@@ -675,11 +667,11 @@
 	overflow-x: clip;
 }
 .column-limit-reached {
-	// @dokos
-	// background-color: var(--subtle-accent);
-	// border-top-left-radius: var(--border-radius-md);
-	// border-top-right-radius: var(--border-radius-md);
-	// border: 1px solid var(--table-border-color);
+	background-color: var(--subtle-accent);
+	border-top-left-radius: var(--border-radius-md);
+	border-top-right-radius: var(--border-radius-md);
+	border: 1px solid var(--table-border-color);
+	overflow-y: hidden;
 	.form-grid {
 		display: grid;
 		grid-auto-rows: min-content;
@@ -737,6 +729,9 @@
 		.grid-row > .dialog-assignment-row .col:last-child {
 			max-width: 30px;
 			min-width: 30px;
+			position: sticky;
+			right: 0;
+			z-index: 1;
 		}
 		.grid-row > .row .col:nth-child(2),
 		.grid-row > .dialog-assignment-row .col:nth-child(2) {
@@ -748,6 +743,8 @@
 			justify-content: space-between;
 		}
 	}
+	scrollbar-width: auto;
+	scrollbar-color: auto;
 }
 .grid-scroll-bar {
 	overflow-x: auto;
@@ -769,6 +766,54 @@
 	.form-column.col-sm-6 .form-grid {
 		.row-index {
 			display: block;
+		}
+	}
+	.column-limit-reached {
+		.form-grid {
+			.grid-static-col.col-xs-2 {
+				flex: 1 0 90px;
+				width: 90px;
+			}
+			.grid-static-col.col-xs-3 {
+				flex: 1 0 120px;
+				width: 120px;
+			}
+			.grid-static-col.col-xs-4 {
+				flex: 1 0 160px;
+				width: 160px;
+			}
+			.grid-static-col.col-xs-5 {
+				flex: 1 0 200px;
+				width: 200px;
+			}
+			.grid-static-col.col-xs-6 {
+				flex: 1 0 240px;
+				width: 240px;
+			}
+			.grid-static-col.col-xs-7 {
+				flex: 1 0 300px;
+				width: 300px;
+			}
+			.grid-static-col.col-xs-8 {
+				flex: 1 0 350px;
+				width: 350px;
+			}
+			.grid-static-col.col-xs-9 {
+				flex: 1 0 400px;
+				width: 400px;
+			}
+			.grid-static-col.col-xs-10 {
+				flex: 1 0 450px;
+				width: 450px;
+			}
+			.grid-static-col.col-xs-11 {
+				flex: 1 0 500px;
+				width: 500px;
+			}
+			.grid-static-col.col-xs-12 {
+				flex: 1 0 550px;
+				width: 550px;
+			}
 		}
 	}
 }

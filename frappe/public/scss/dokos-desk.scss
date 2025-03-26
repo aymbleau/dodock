@@ -1384,7 +1384,8 @@
 	// feat(grid): Improve button formatting
 	.grid-body .grid-static-col[data-fieldtype="Button"] {
 		padding: 0px !important;
-		.field-area, .static-area {
+		.field-area,
+		.static-area {
 			margin-top: var(--margin-xs);
 			margin-left: var(--margin-xs);
 			overflow: visible;
@@ -1407,7 +1408,6 @@
 			box-shadow: var(--highlight-shadow-row);
 		}
 	} */
-
 
 	// fix: Ensure page layout remains intact with `position: sticky;`
 	// .main-section {
@@ -1437,9 +1437,9 @@
 		gap: 40px;
 
 		.title {
-			font-size:var(--text-lg);
-			font-weight:var(--weight-regular);
-			letter-spacing:.02em;
+			font-size: var(--text-lg);
+			font-weight: var(--weight-regular);
+			letter-spacing: 0.02em;
 			color: oklch(0.282 0.091 267.935);
 		}
 

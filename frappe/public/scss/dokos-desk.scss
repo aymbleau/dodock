@@ -442,11 +442,13 @@
 				background-color: white;
 				border-radius: 7px;
 				border: 1px solid var(--blue-gray-200);
+				flex-shrink: 0;
 			}
 
 			.active-sidebar {
 				.sidebar-item-icon {
 					--icon-stroke: var(--yellow-700);
+					border-color: transparent;
 				}
 			}
 		}

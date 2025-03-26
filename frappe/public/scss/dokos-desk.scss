@@ -1290,24 +1290,24 @@
 			text-overflow: ellipsis;
 		}
 	}
-	.form-grid {
-		.row-check,
-		.row-index {
-			display: flex;
-			align-items: center;
-			line-height: 1;
-			height: unset !important;
-			min-width: var(--grid-row-height) !important;
-			padding: 0px 8px !important;
-		}
-		.editable-row {
-			.row-check,
-			.row-index {
-				height: unset !important;
-				padding: 0px 8px !important;
-			}
-		}
-	}
+	// .form-grid {
+	// 	.row-check,
+	// 	.row-index {
+	// 		display: flex;
+	// 		align-items: center;
+	// 		line-height: 1;
+	// 		height: unset !important;
+	// 		min-width: var(--grid-row-height) !important;
+	// 		padding: 0px 8px !important;
+	// 	}
+	// 	.editable-row {
+	// 		.row-check,
+	// 		.row-index {
+	// 			height: unset !important;
+	// 			padding: 0px 8px !important;
+	// 		}
+	// 	}
+	// }
 
 	// @include media-breakpoint-down(md) {
 	// 	.form-grid-container:not(:focus-within) {
@@ -1376,6 +1376,10 @@
 	.grid-footer,
 	.grid-custom-buttons {
 		background-color: transparent;
+
+		.btn:not(:hover) {
+			box-shadow: var(--btn-shadow);
+		}
 	}
 
 	// feat(grid): Improve button formatting

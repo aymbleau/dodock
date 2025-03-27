@@ -425,14 +425,13 @@
 			border-radius: 3px !important;
 			margin: var(--padding-xl) auto;
 			max-width: var(--page-max-width);
-			box-shadow: var(--shadow-2xl) !important;
+			border: 1px solid var(--sidebar-border-color);
 		}
 		body:not(.full-width) .std-form-layout > .form-layout > .form-page {
 			border-radius: 3px !important;
 			margin: var(--padding-xl) auto;
-			box-shadow: var(--shadow-2xl) !important;
+			border: 1px solid var(--sidebar-border-color);
 			max-width: var(--page-max-width);
-			border: 0px solid transparent;
 		}
 		body:not(.full-width)
 			.form-tabs-list:not(.form-tabs-sticky-up)

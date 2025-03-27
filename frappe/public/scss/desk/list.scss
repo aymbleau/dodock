@@ -63,10 +63,6 @@
 	padding: var(--padding-xs) var(--padding-md);
 	border-bottom: 1px solid $border-color;
 
-	&:hover {
-		background-color: var(--highlight-color);
-	}
-
 	&:focus {
 		.list-row {
 			background-color: var(--highlight-color);
@@ -91,6 +87,10 @@
 	transition: color 0.2s;
 	-webkit-transition: color 0.2s;
 	@include get_textstyle("base", "regular");
+
+	&:hover:not(.list-row-head) {
+		background-color: var(--highlight-color);
+	}
 
 	&:last-child {
 		border-bottom: 0px;

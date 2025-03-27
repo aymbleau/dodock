@@ -779,9 +779,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	get_header_html_skeleton(left = "", right = "") {
-		// @dokos: Don't use .list-row-container as it is used in highlight_locals, and adds a border-bottom.
 		return `
-		<div class="">
+		<div class="list-row-container">
 			<header class="level list-row-head text-muted">
 				<div class="level-left list-header-subject">
 					${left}

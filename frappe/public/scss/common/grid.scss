@@ -121,8 +121,8 @@
 }
 
 .grid-body .data-row {
-	@include get_textstyle("sm", "regular");
-	color: var(--text-muted);
+	// @include get_textstyle("sm", "regular"); // @dokos
+	// color: var(--text-muted); // @dokos
 	.row-check,
 	.row-index {
 		position: sticky;

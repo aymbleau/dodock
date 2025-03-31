@@ -1009,7 +1009,7 @@ export default class GridRow {
 			.data("df", df)
 			.appendTo(this.row)
 			.on("click", function (event) {
-				if (df.fieldtype === "Link") {
+				if (df.fieldtype === "Link" || df.fieldtype === "Dynamic Link") {
 					frappe.utils.sleep(500).then(() => {
 						let element_position = event.target.getBoundingClientRect();
 						$(this)
@@ -1051,6 +1051,15 @@ export default class GridRow {
 
 				return out;
 			});
+
+		// @dokos: Always make row editable on hover, unless a field has focus
+		$col.on("mouseover", () => {
+			if (frappe.ui.form.editable_row !== this) {
+				if (!document.activeElement?.closest(".grid-row")) {
+					return this.toggle_editable_row();
+				}
+			}
+		});
 
 		$col.field_area = $('<div class="field-area"></div>').appendTo($col).toggle(false);
 		$col.static_area = $('<div class="static-area ellipsis"></div>').appendTo($col).html(txt);

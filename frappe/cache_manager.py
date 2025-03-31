@@ -66,10 +66,8 @@ user_cache_keys = (
 )
 
 doctype_cache_keys = (
-	"doctype_form_meta",
 	"last_modified",
 	"linked_doctypes",
-	"notifications",
 	"workflow",
 	"data_import_column_header_map",
 )
@@ -132,6 +130,7 @@ def clear_doctype_cache(doctype=None):
 
 def _clear_doctype_cache_from_redis(doctype: str | None = None):
 	from frappe.desk.notifications import delete_notification_count_for
+	from frappe.email.doctype.notification.notification import clear_notification_cache
 	from frappe.model.meta import clear_meta_cache
 
 	to_del = ["is_table", "doctype_modules"]
@@ -140,6 +139,9 @@ def _clear_doctype_cache_from_redis(doctype: str | None = None):
 
 		def clear_single(dt):
 			frappe.clear_document_cache(dt)
+			# Wild card for all keys containing this doctype.
+			# this can be excessive but this function isn't called often... ideally.
+			frappe.client_cache.delete_keys(f"*{dt}*")
 			frappe.cache.hdel_names(doctype_cache_keys, dt)
 			clear_meta_cache(dt)
 
@@ -168,6 +170,7 @@ def _clear_doctype_cache_from_redis(doctype: str | None = None):
 			to_del += frappe.cache.get_keys(pattern)
 		clear_meta_cache()
 
+	clear_notification_cache()
 	frappe.cache.delete_value(to_del)
 
 

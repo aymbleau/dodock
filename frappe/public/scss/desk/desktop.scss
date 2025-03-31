@@ -1123,12 +1123,12 @@ body {
 
 						.h4 {
 							font-size: var(--text-lg);
-							color: var(--text-light);
+							font-weight: var(--weight-semibold);
+							letter-spacing: .01em;
 						}
 
 						.h5 {
 							font-weight: normal;
-							color: var(--text-light);
 						}
 
 						&:focus {

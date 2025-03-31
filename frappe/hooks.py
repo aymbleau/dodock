@@ -8,7 +8,17 @@ source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
 app_logo_url = "/assets/frappe/images/dodock-logo.png"
 develop_version = "4.x.x-develop"
-app_home = "/app/build"
+app_home = "/app"
+
+add_to_apps_screen = [ # @dokos
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": "/app",
+		"has_permission": "frappe.utils.desk.check_app_permission",
+	}
+]
 
 app_email = "hello@dokos.io"
 
@@ -258,7 +268,7 @@ scheduler_events = {
 	"all": [
 		"frappe.email.queue.flush",
 		"frappe.monitor.flush",
-		"frappe.integrations.doctype.google_calendar.google_calendar.sync_all_calendars",  # @dokos
+		"frappe.integrations.doctype.google_calendar.google_calendar.sync",
 	],
 	"hourly": [
 		"frappe.model.utils.link_count.update_link_count",
@@ -278,7 +288,6 @@ scheduler_events = {
 		"frappe.social.doctype.energy_point_settings.energy_point_settings.allocate_review_points",
 		"frappe.integrations.doctype.google_contacts.google_contacts.sync",
 		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
-		"frappe.automation.doctype.auto_repeat.auto_repeat.set_auto_repeat_as_completed",
 		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",
 	],
 	"daily_long": [

@@ -54,6 +54,10 @@ frappe.ui.form.on("Role", {
 							.then((r) => {
 								if (r.message) {
 									frappe.set_route("Form", "Role", r.message);
+									frappe.show_alert({
+										message: __("Permissions duplication in progress. They should be ready in a moment."),
+										indicator: "green"
+									})
 								}
 							});
 					}

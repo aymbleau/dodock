@@ -9,12 +9,11 @@ import frappe
 import frappe.defaults
 import frappe.desk.form.meta
 import frappe.utils
-from frappe import _dict
+from frappe import _, _dict
 from frappe.desk.form.document_follow import is_document_followed
 from frappe.model.utils.user_settings import get_user_settings
-from frappe.permissions import get_doc_permissions, has_permission
+from frappe.permissions import check_doctype_permission, get_doc_permissions, has_permission
 from frappe.utils.data import cstr
-from frappe.utils.html_utils import clean_email_html
 
 if typing.TYPE_CHECKING:
 	from frappe.model.document import Document
@@ -34,6 +33,7 @@ def getdoc(doctype, name):
 	try:
 		doc = frappe.get_doc(doctype, name)
 	except frappe.DoesNotExistError:
+		check_doctype_permission(doctype)
 		frappe.clear_last_message()
 		return []
 
@@ -247,6 +247,11 @@ def get_comments(doctype: str, name: str, comment_type: str | list[str] = "Comme
 
 
 def get_point_logs(doctype, docname):
+	from frappe.social.doctype.energy_point_settings.energy_point_settings import is_energy_point_enabled
+
+	if not is_energy_point_enabled():
+		return []
+
 	return frappe.get_all(
 		"Energy Point Log",
 		filters={"reference_doctype": doctype, "reference_name": docname, "type": ["!=", "Review"]},
@@ -258,7 +263,6 @@ def _get_communications(doctype, name, start=0, limit=100):  # @dokos
 	communications = get_communication_data(doctype, name, start, limit)
 	for c in communications:
 		if c.communication_type in ("Communication", "Automated Message"):
-			clean_email_html(c.content)
 			c.attachments = json.dumps(
 				frappe.get_all(
 					"File",
@@ -323,7 +327,8 @@ def get_communication_data(
 			AND NOT (C.reference_doctype='User' AND C.communication_type='Communication')
 		"""
 
-	fields += ", C.seen\n"  # @dokos
+	if not fields:
+		fields += ", C.seen\n"  # @dokos
 	conditions += "\nAND not_added_to_reference_timeline = 0\n"  # @dokos
 
 	# communications linked to reference_doctype

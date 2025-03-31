@@ -52,12 +52,12 @@
 			display: flex !important;
 		}
 		.dt-row-header {
-			background-color: var(--subtle-fg);
+			background-color: var(--dt-header-cell-bg); // @dokos
 		}
 
 		.dt-cell--header .dt-cell__content {
 			font-weight: normal;
-			background-color: var(--subtle-fg);
+			background-color: var(--dt-header-cell-bg); // @dokos
 		}
 	}
 
@@ -139,6 +139,9 @@
 		scrollbar-width: thin;
 		overflow-y: scroll !important;
 		border-top: 0 !important;
+		.dt-cell {
+			line-height: 1;
+		}
 	}
 
 	.dt-scrollable::-webkit-scrollbar {

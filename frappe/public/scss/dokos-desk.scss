@@ -16,27 +16,25 @@
 
 	// style: Light theme
 	&[data-theme="light"] {
-		--bg-color: hsl(220, 70%, 99%);
+		--bg-color: var(--blue-gray-100);
 		--card-bg: hsl(220, 0%, 99%);
-		--control-bg: hsl(220, 20%, 98%);
+		--control-bg: var(--blue-gray-50);
 		--fg-color: hsl(220, 0%, 99%);
 		--input-base-shadow: inset 0 0 0 1px var(--gray-400), 0 1px 0 0px var(--gray-200);
 		--primary: hsl(220, 100%, 65%);
 		--timeline-badge-color: var(--blue-700);
 		--timeline-badge-bg: var(--blue-200);
+		--sidebar-item-icon-color: var(--yellow-700);
+		--sidebar-item-icon-border-color: transparent;
+		--sidebar-item-icon-bg-color: transparent;
 	}
 
 	// style: Dark theme
-	// &[data-theme="dark"] {
-	// 	--bg-color: hsl(220, 20%, 5%);
-	// 	--card-bg: hsl(220, 40%, 5%);
-	// 	--control-bg: hsl(220, 40%, 6%);
-	// 	--fg-color: hsl(220, 40%, 5%);
-	// 	--input-base-shadow: inset 0 0 0 1px var(--gray-900), 0 1px 0 0px var(--gray-900);
-	// 	--primary: hsl(220, 70%, 50%);
-	// 	--timeline-badge-color: var(--blue-400);
-	// 	--timeline-badge-bg: var(--neutral);
-	// }
+	&[data-theme="dark"] {
+		--sidebar-item-icon-color: var(--yellow-500);
+		--sidebar-item-icon-border-color: var(--yellow-500);
+		--sidebar-item-icon-bg-color: var(--subtle-accent);
+	}
 
 	// fix(form): Fix alignment of custom buttons in the form top bar
 	.custom-actions > div,
@@ -93,6 +91,7 @@
 		min-width: auto !important;
 		border-right: 1px solid var(--border-color);
 		height: auto !important; // Fix double overflow
+		background: var(--fg-color);
 	}
 	.layout-side-section > * {
 		background: var(--fg-color);
@@ -114,7 +113,8 @@
 	@include media-breakpoint-up(md) {
 		// style(form): Add 16px padding on big screens
 		.section-body,
-		.section-head {
+		.section-head,
+		.form-section-description {
 			max-width: calc(100% - 32px) !important;
 		}
 	}
@@ -124,15 +124,8 @@
 	}
 
 	// fix(list): Fix checkboxes appearing above header, keep filter dropdowns above all
-	.frappe-list .result {
-		// Create a new stacking context
-		position: relative;
-		z-index: 0;
-
-		// Move header above
-		.list-row-head {
-			z-index: 1;
-		}
+	.frappe-list {
+		background-color: var(--fg-color);
 	}
 
 	// style(grid): Don't force grid to take more space than needed
@@ -147,40 +140,6 @@
 	.grid-heading-row,
 	.grid-heading-row .grid-row {
 		background: none !important;
-	}
-
-	.grid-heading-row .grid-row {
-		background-color: var(--control-bg) !important;
-		font-weight: var(--weight-medium);
-	}
-
-	// style(grid): Don't round heading row
-	.grid-heading-row .grid-row:first-child:last-child {
-		border-bottom-left-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
-
-	// style(grid): Increase border contrast
-	.form-grid {
-		border-radius: var(--border-radius);
-		border: 1px solid var(--border-color);
-		padding-bottom: 1px;
-		// box-shadow: var(--input-base-shadow);
-		// padding: 1px 1px 2px 1px;
-	}
-	.grid-body,
-	.grid-body .grid-row:last-child {
-		border-bottom-left-radius: var(--border-radius);
-		border-bottom-right-radius: var(--border-radius);
-	}
-	.grid-body .grid-row:last-child {
-		border-bottom-width: 0px;
-	}
-	.grid-row {
-		background-color: transparent;
-	}
-	.grid-row:focus-within {
-		background-color: var(--subtle-fg);
 	}
 
 	// style: Ensure minimal contrast for text
@@ -260,36 +219,19 @@
 		}
 	}
 
-	// style(grid): Make grid layout tighter
-	--grid-row-height: 34px;
-	--grid-padding: 7px 8px 6px 8px;
-	.form-grid {
-		--checkbox-size: 14px;
-	}
-	.row-check input {
-		top: 1px;
-		margin: 0px !important;
-	}
-
-	// style(grid): Make row header smaller
-	.grid-heading-row .grid-row :is(.row-check, .row-index, .col) {
-		height: 24px;
-		padding: 3px;
-
-		// style(grid): Make row header bolder
-		font-weight: var(--weight-medium);
-	}
-
 	// style(button): Make buttons a little bit more rounded than inputs
 	.btn,
 	.btn-group {
 		--border-radius: 5px;
 	}
 
-	// style(input): Make checkbox square
-	input[type="checkbox"] {
-		border-radius: 2px;
+	.btn.btn-secondary,
+	.btn.btn-default {
+		background-color: var(--fg-color);
+		border: 1px solid var(--fg-color);
 	}
+
+	// style(input): Make checkbox square
 	input[type="checkbox"]:not(:disabled) {
 		box-shadow: 0 1px 0 0px var(--control-bg-on-gray);
 		border-color: var(--gray-600);
@@ -329,6 +271,10 @@
 
 		// fix(app-switcher): Click outside to close sidebar on mobile
 		@include media-breakpoint-down(sm) {
+			&.expanded .overlay {
+				display: none !important; // Remove default overlay (inert)
+				position: fixed; // Don't change parent width because of overlay
+			}
 			.collapse-sidebar-link::after {
 				display: block;
 				position: fixed;
@@ -337,7 +283,7 @@
 				top: 0;
 				bottom: 0;
 				right: 0;
-				width: calc(100vw - 220px);
+				width: calc(100vw - 220px); // Offset to only hide a portion of the screen
 				background-color: black;
 				opacity: 0.4;
 				transition: opacity 200ms ease;
@@ -363,18 +309,16 @@
 		}
 
 		// style(app-switcher): Ensure dropdown fills the available space
-		.app-switcher-menu {
-			position: absolute;
-			top: 44px;
-			left: 7px;
-			right: 7px;
-			width: auto;
-		}
+		// .app-switcher-menu {
+		// 	position: absolute;
+		// 	top: 44px;
+		// 	width: auto;
+		// }
 
 		// style(app-switcher): Increase text size of current app item
 		.app-switcher-dropdown .sidebar-item-label {
 			line-height: 1.5rem;
-			font-size: 1.2rem;
+			font-size: 1rem;
 			font-weight: 600;
 		}
 
@@ -393,12 +337,12 @@
 		}
 
 		// style(sidebard): Change style of active sidebar item
-		.active-sidebar,
-		.standard-sidebar-item:hover {
-			background: var(--fg-color);
-			box-shadow: var(--shadow-xs);
-			border-radius: var(--border-radius-md);
-		}
+		// .active-sidebar,
+		// .standard-sidebar-item:hover {
+		// 	background: var(--fg-color);
+		// 	box-shadow: var(--shadow-xs);
+		// 	border-radius: var(--border-radius-md);
+		// }
 
 		.body-sidebar {
 			padding-right: 0 !important;
@@ -418,32 +362,32 @@
 			.sidebar-item-icon,
 			.drop-icon {
 				padding: 0px !important;
-				width: 27px !important;
-				height: 27px !important;
 				text-align: center;
 				line-height: 25px;
 				font-size: 25px;
 			}
 			.sidebar-item-label {
-				// letter-spacing: -0.01em;
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
+			.sidebar-item-icon {
+				background-color: var(--fg-color);
+				border-radius: 7px;
+				border: 1px solid var(--blue-gray-200);
+				flex-shrink: 0;
+			}
+
+			.active-sidebar {
+				.sidebar-item-icon {
+					--icon-stroke: var(--sidebar-item-icon-color);
+					border-color: var(--sidebar-item-icon-border-color);
+					background-color: var(--sidebar-item-icon-bg-color);
+				}
+			}
 		}
 
-		.sidebar-item-icon {
-			--icon-stroke: var(--item-color, currentColor);
-			background-image: linear-gradient(0deg, transparent, transparent);
-			transition: background-image 200ms ease;
-			border-radius: 7px;
-			filter: brightness(0.5) contrast(1.2) saturate(1.5) brightness(2);
-		}
-		&:not(:hover, .expanded) .sidebar-item-icon {
-			background-image: linear-gradient(
-				0deg,
-				var(--icon-stroke) -15000%,
-				var(--subtle-accent) 1000%
-			);
+		&.expanded {
+			border: none;
 		}
 	}
 
@@ -474,21 +418,20 @@
 	}
 
 	// style: Add "A4 page" style shadow and sizing, unless full-width/small screen
-	@media (min-width: 1550px) {
+	@media (min-width: 1400px) {
 		--page-max-width: 1100px;
 
 		[data-page-route="Workspaces"] .layout-main-section {
 			border-radius: 3px !important;
 			margin: var(--padding-xl) auto;
 			max-width: var(--page-max-width);
-			box-shadow: var(--shadow-2xl) !important;
+			border: 1px solid var(--sidebar-border-color);
 		}
 		body:not(.full-width) .std-form-layout > .form-layout > .form-page {
 			border-radius: 3px !important;
 			margin: var(--padding-xl) auto;
-			box-shadow: var(--shadow-2xl) !important;
+			border: 1px solid var(--sidebar-border-color);
 			max-width: var(--page-max-width);
-			border: 0px solid transparent;
 		}
 		body:not(.full-width)
 			.form-tabs-list:not(.form-tabs-sticky-up)
@@ -528,15 +471,6 @@
 		@include get_textstyle("sm", "medium");
 	}
 
-	// style(list): Make list rows appear bigger
-	--list-row-height: 32px;
-	.list-row-container {
-		padding: 2px 0px;
-		& > .list-row {
-			padding: var(--padding-xs) 0px;
-		}
-	}
-
 	// style(form): Make user action text bolder
 	.user-action-row {
 		@include get_textstyle("sm", "bold");
@@ -560,11 +494,11 @@
 		}
 		.h4 {
 			@include get_textstyle("lg", "regular");
-			color: var(--text-light);
+			font-weight: var(--weight-semibold);
+			letter-spacing: 0.01em;
 		}
 		.h5 {
 			font-weight: normal;
-			color: var(--text-light);
 		}
 	}
 
@@ -601,11 +535,6 @@
 		}
 	}
 
-	// style(form): Ensure that sections are not too big
-	.form-section.card-section,
-	.form-dashboard-section {
-		padding: var(--padding-sm) 0px;
-	}
 
 	// style(navbar): Make navbar smaller
 	--navbar-height: 42px;
@@ -636,113 +565,19 @@
 		fill: var(--invert-neutral);
 	}
 
-	// style(list): Sticky header
-	.list-row-container {
-		outline: none;
-		padding: var(--padding-xs) 0px;
-
-		&.list-row--unsaved {
-			--list-row-notch-color: var(--alert-text-danger);
-		}
-
-		&.list-row--unsaved {
-			position: relative;
-
-			& > ::after {
-				display: block;
-				content: "";
-				position: absolute;
-				top: 1px;
-				left: -3px;
-				bottom: 1px;
-				width: 3px;
-				border-radius: 3px;
-				background-color: var(--list-row-notch-color);
-			}
-		}
-	}
-
-	.list-row {
-		padding-right: 15px;
-
-		// Avoid overflow issues with long text
-		.list-row-col {
-			max-height: var(--list-row-height);
-		}
-
-		// Increase space for main columns, reduce space taken by likes, comments, assignments, etc.
-		.level-right {
-			flex: 0 1 160px;
-		}
-
-		// Custom style for comment count
-		.list-row-activity {
-			gap: var(--margin-sm);
-
-			.comment-count {
-				min-width: 35px;
-				margin-bottom: -2px;
-				margin-left: -8px;
-				padding: 0px 5px 0px 5px;
-
-				& > .es-icon {
-					margin-right: 3px;
-				}
-
-				&.unseen {
-					border-radius: 99px;
-					background-color: var(--bg-blue);
-					color: var(--text-on-blue);
-					--icon-stroke: var(--text-on-blue);
-					--icon-fill: var(--bg-blue);
-				}
-
-				&.zero {
-					opacity: 0.2;
-				}
-			}
-
-			.frappe-timestamp {
-				text-align: center;
-			}
-
-			// Tighter design
-			.list-assignments,
-			.list-actions {
-				margin-right: 0px;
-			}
-		}
-		// .select-like {
-		// 	height: var(--list-row-height);
-		// 	padding-left: 11px;
-		// }
-	}
-
-	// style(list): Sticky header with custom style
 	.list-row-head {
-		background-color: var(--list-header-bg);
-		border-radius: var(--border-radius-sm);
-		height: 30px;
-
-		padding: 8px 0px 8px 0px;
-		--list-gap-size: var(--padding-xs);
-		position: sticky;
-		top: var(--list-gap-size);
-		box-shadow: 0px 1px 3px -2px var(--list-header-shadow-color),
-			0px calc(-1 * var(--list-gap-size)) 0px var(--list-gap-size) var(--list-body-bg);
-		border-bottom: none;
-		margin-top: var(--list-gap-size);
-
-		& .list-row-col > span {
-			color: var(--list-header-fg) !important;
-			text-shadow: 0px 0px 2px var(--list-header-contrast);
-			font-weight: 600;
-		}
+		border: 1px solid var(--sidebar-border-color);
 	}
 
 	.list-row-col {
-		a {
-			color: var(--text-color);
+		a:hover {
+			text-decoration: none;
+			color: var(--text-on-blue);
+		}
+
+		& > [data-sort-by]:hover {
+			text-decoration: none;
+			color: var(--text-on-blue);
 		}
 	}
 
@@ -767,16 +602,6 @@
 				color: var(--gray-500);
 			}
 		}
-		// .filter-selector .btn-group {
-		// 	.filter-label {
-		// 		display: inline-block;
-		// 		font-weight: 600;
-		// 		color: var(--text-color);
-		// 		background-color: var(--control-bg);
-		// 		min-width: 21px;
-		// 		border-radius: 22px;
-		// 	}
-		// }
 
 		.filter-button.btn-primary-light {
 			--btn-shadow: 0 0 0 0px transparent !important;
@@ -935,7 +760,7 @@
 			.report-link-badge {
 				border-radius: var(--border-radius);
 				// background-color: var(--control-bg);
-				border: 1px solid var(--border-color);
+				// border: 1px solid var(--border-color);
 
 				.count {
 					color: var(--blue-500);
@@ -960,10 +785,6 @@
 			}
 		}
 	}
-	// .form-message {
-	// 	margin-bottom: var(--margin-md);
-	// 	box-shadow: var(--card-shadow);
-	// }
 
 	.avatar-group {
 		&.overlap {
@@ -1020,6 +841,7 @@
 		&,
 		.datatable {
 			height: 100% !important;
+			background-color: var(--fg-color);
 		}
 		.dt-scrollable {
 			height: calc(100% - 80px) !important;
@@ -1100,13 +922,6 @@
 			color: inherit;
 			box-shadow: var(--shadow-inset);
 		}
-
-		// .dropdown-menu.has-selected {
-		// 	.dropdown-item {
-		// 		padding-left: initial;
-		// 		padding-right: initial;
-		// 	}
-		// }
 
 		.list-filters {
 			input:not([data-fieldtype="Check"]) {
@@ -1250,21 +1065,10 @@
 		}
 	}
 
-	// feat: Form grid styles
-	.form-grid {
-		min-height: 0px;
-	}
-	.grid-row {
-		padding: 0px;
-	}
 	.grid-heading-row {
-		color: var(--text-muted);
+		color: unset;
 		background-color: var(--subtle-fg);
-		height: unset;
 
-		&.with-filter {
-			height: unset;
-		}
 		.filter-row {
 			background-color: var(--subtle-fg);
 		}
@@ -1273,117 +1077,109 @@
 			// overflow: hidden;
 			text-overflow: ellipsis;
 		}
-	}
-	.form-grid {
-		.row-check,
-		.row-index {
-			display: flex;
-			align-items: center;
-			line-height: 1;
-			height: unset !important;
-			min-width: var(--grid-row-height) !important;
-			padding: 0px 8px !important;
-		}
-		.editable-row {
-			.row-check,
-			.row-index {
-				height: unset !important;
-				padding: 0px 8px !important;
+
+		.grid-row {
+			.row-check {
+				border-radius: unset;
+				border-top-left-radius: var(--border-radius-md);
+			}
+
+			.col:last-child {
+				border-radius: unset;
+				border-top-right-radius: var(--border-radius-md);
 			}
 		}
 	}
-
-	// @include media-breakpoint-down(md) {
-	// 	.form-grid-container:not(:focus-within) {
-	// 		overflow-x: scroll;
-	// 	}
-	// 	.form-grid {
-	// 		min-width: 600px;
-	// 	}
-	// }
 
 	// fix: Disable clicks on modal backdrop if not shown
 	body > .modal-backdrop:not(.show) {
 		pointer-events: none;
 	}
 
-	// fix(grid): Force row height (?)
-	.grid-static-col,
-	.row-check,
-	.row-index {
-		height: var(--grid-row-height);
+	// fix(grid): Increase click-zone of "edit" button
+	.grid-body .btn-open-row {
+		width: 100%;
+		text-align: center;
 	}
 
-	// fix(grid): Increase size of Code fields
-	.grid-static-col[data-fieldtype="Code"],
-	.grid-static-col[data-fieldtype="HTML Editor"] {
-		padding: 0px !important;
+	.form-in-grid .btn {
+		box-shadow: var(--btn-shadow);
+	}
 
-		.static-area {
-			height: 100%;
-			margin: 0 !important;
+	// fix: Compact duration picker
+	.duration-picker .picker-row {
+		margin: 0 var(--margin-sm);
+	}
 
-			pre {
-				margin: 0px;
-				padding: 4px !important;
-			}
+	.grid-row.sortable-ghost {
+		box-shadow: var(--highlight-shadow) !important;
+		border-color: transparent;
+	}
+	.grid-row.sortable-drag > .form-in-grid {
+		display: none !important;
+	}
+
+	.grid-footer,
+	.grid-custom-buttons {
+		background-color: transparent;
+
+		.btn:not(:hover) {
+			box-shadow: var(--btn-shadow);
 		}
 	}
-	.grid-static-col[data-fieldtype="Text Editor"] {
-		padding: 0px;
+
+	// feat(grid): Improve button formatting
+	.grid-body .grid-static-col[data-fieldtype="Button"] {
+		padding: 0px !important;
+		.field-area,
+		.static-area {
+			margin-top: var(--margin-xs);
+			margin-left: var(--margin-xs);
+			overflow: visible;
+			.btn {
+				height: 24px;
+				box-shadow: var(--shadow-xs);
+			}
+		}
+		.static-area .btn {
+			pointer-events: none;
+			cursor: default;
+			opacity: 0.8;
+		}
 	}
 }
 
-// feat(form): Sticky form sidebar
-// TODO: make it work without overflow when content is longer than page height
-// .form-sidebar {
-// 	--y: calc(var(--page-head-height) + var(--navbar-height));
-// 	position: sticky;
-// 	top: var(--y);
-// 	max-height: calc(100vh - var(--y));
-// 	// overflow-y: auto; // breaks popovers
-// }
+// Multioptions Dialog
+.multioptions-select {
+	padding: 16px;
+	background-color: rgb(247, 249, 252);
+	border-radius: 12px;
 
-// .avatar-frame.standard-image {
-// 	box-shadow: 0 0 3px -1px currentColor;
-// 	font-weight: bold;
-// 	display: grid !important;
-// 	justify-content: stretch;
-// 	text-align: center;
-// }
+	.multioptions-select-container {
+		padding: 25px 40px;
+		gap: 40px;
 
-// .like-action.not-liked {
-// 	--icon-fill: var(--text-light);
-// 	--icon-stroke: var(--text-light);
-// }
-// .like-action:is(.liked,:hover) {
-// 	--icon-fill: var(--pink);
-// 	--icon-stroke: var(--pink);
-// }
+		.title {
+			font-size: var(--text-lg);
+			font-weight: var(--weight-regular);
+			letter-spacing: 0.02em;
+			color: oklch(0.282 0.091 267.935);
+		}
 
-// .tabulator--loading {
-// 	cursor: progress;
-// 	filter: saturate(0) blur(2px);
-// }
+		.multioptions-select-options {
+			gap: 30px;
+			display: grid;
+			justify-items: center;
 
-// .ql-editor {
-// 	overflow: auto !important;
-// }
-
-// .tab-pane > .row:last-child,
-// .tab-pane > .row:not(:has(~ :not(.empty-section))) {
-// 	border-bottom-width: 0px !important;
-// }
-
-// .btn-default.btn-primary .btn-default.btn-danger,
-// .btn-default.btn-success,
-// .btn-default.btn-secondary,
-// .btn-default.btn-secondary-dark,
-// .btn-secondary.btn-primary .btn-secondary.btn-danger,
-// .btn-secondary.btn-success,
-// .btn-secondary.btn-secondary-dark,
-// .btn-default.btn-secondary-dark {
-// 	background: magenta !important;
-// 	color: cyan !important;
-// 	font-size: 20px !important;
-// }
+			.multioptions-select-button {
+				button {
+					padding: var(--padding-sm) var(--padding-lg);
+					border-radius: 4px;
+					gap: 12px;
+					text-decoration: none;
+					color: oklch(0.282 0.091 267.935);
+				}
+			}
+		}
+	}
+}

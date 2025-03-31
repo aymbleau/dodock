@@ -1,7 +1,3 @@
-:root {
-	--grid-row-height: 34px;
-}
-
 .form-grid {
 	border: 1px solid var(--table-border-color);
 	border-radius: var(--border-radius-md);
@@ -16,10 +12,9 @@
 
 .grid-heading-row {
 	border-bottom: 1px solid var(--table-border-color);
-	color: var(--text-muted); // @dokos
-	background-color: var(--subtle-fg); // @dokos
+	color: var(--gray-600);
 	@include get_textstyle("sm", "regular");
-	// height: 32px;
+	height: 32px;
 	padding: 0 !important;
 	border-top-left-radius: var(--border-radius-md);
 	border-top-right-radius: var(--border-radius-md);
@@ -28,6 +23,11 @@
 		background-color: var(--subtle-fg);
 		border-top-left-radius: var(--border-radius-md);
 		border-top-right-radius: var(--border-radius-md);
+
+		.row-check,
+		.row .col:last-child {
+			border-radius: var(--border-radius-md);
+		}
 	}
 
 	&.with-filter {
@@ -40,7 +40,7 @@
 		}
 	}
 	.filter-row {
-		background-color: var(--subtle-fg);
+		background-color: var(--bg-color);
 
 		.search {
 			// TODO: Align with table grid without overwriting padding if possible
@@ -49,6 +49,7 @@
 	}
 
 	.grid-static-col,
+	.row-check,
 	.row-index {
 		height: 32px;
 		padding: 4px 8px !important;
@@ -64,8 +65,8 @@
 		left: 31px;
 	}
 	.grid-static-col {
+		padding: 6px 8px !important;
 		.static-area {
-			line-height: normal; // @dokos
 			&.reqd:after {
 				content: " *";
 				color: var(--red-400);
@@ -81,7 +82,7 @@
 }
 
 .data-row textarea {
-	height: var(--grid-row-height);
+	height: 38px;
 }
 
 .form-grid .data-row {
@@ -154,7 +155,7 @@
 
 .grid-static-col,
 .row-index {
-	height: var(--grid-row-height);
+	// height: 38px;
 	max-height: 200px;
 
 	&.search {
@@ -162,22 +163,13 @@
 
 		input {
 			height: -webkit-fill-available;
-			height: -moz-fit-content;
-			padding: 0px 7px;
-			border-style: none;
-			background-color: var(--fg-color);
+			padding: 3px 7px;
 		}
 	}
 }
 
-.row-index {
-	max-width: var(--grid-row-height); // @dokos: Smaller width
-}
-
 .row-check {
-	max-width: 34px; // @dokos
-	height: var(--grid-row-height);
-	// padding: 8px 3px !important; // @dokos
+	// height: 38px;
 	text-align: center;
 	flex-grow: 0;
 
@@ -264,27 +256,15 @@
 
 	.btn-open-row {
 		line-height: unset;
-
-		.edit-grid-row {
+		div {
 			margin-left: var(--margin-xs);
-		}
-	}
-
-	// Hide edit button label when there are many columns
-	.col:has(.btn-open-row) {
-		container-type: inline-size;
-
-		@container (max-width: 48px) {
-			& .edit-grid-row {
-				display: none;
-			}
 		}
 	}
 
 	.editable-row {
 		// TODO: Dark and Light Mode
-		--control-bg: transparent;
-		--input-disabled-bg: var(--subtle-fg);
+		--control-bg: var(--neutral);
+		--input-disabled-bg: var(--gray-50);
 		.grid-static-col {
 			padding: 0px !important;
 		}
@@ -292,9 +272,9 @@
 			padding: var(--grid-padding) !important;
 		}
 
-		// .frappe-control[data-fieldtype=Select].form-group .select-icon {
-		// 	top: 9px;
-		// }
+		.frappe-control[data-fieldtype="Select"].form-group .select-icon {
+			top: 9px;
+		}
 
 		.checkbox {
 			margin: 0px;
@@ -303,19 +283,21 @@
 		}
 
 		textarea {
-			height: var(--grid-row-height) !important; // @dokos: Don't hardcode height
+			height: 39px !important;
 		}
 
 		.form-control,
 		.ql-editor {
 			border-radius: 0px;
 			border: 0px;
-			padding: var(--grid-padding);
-			height: var(--grid-row-height);
+			padding-top: 10px;
+			padding-bottom: 10px;
+			height: 38px;
 		}
 
 		.link-btn {
-			top: 0px;
+			top: 5px;
+			background-color: var(--bg-color);
 		}
 
 		.form-control:focus {
@@ -390,11 +372,13 @@
 			height: 40px;
 		}
 	}
-	.awesomplete > ul {
-		position: fixed !important;
-		left: auto !important;
-		top: auto;
-		width: 250px !important;
+	.grid-row:not(.grid-row-open) {
+		.awesomplete > ul {
+			position: fixed !important;
+			left: auto !important;
+			top: auto;
+			width: 250px !important;
+		}
 	}
 	.grid-static-col {
 		background-color: var(--fg-color);
@@ -445,14 +429,6 @@
 	.frappe-control {
 		margin-bottom: 0px !important;
 		position: relative;
-	}
-
-	[data-fieldtype="Attach"],
-	[data-fieldtype="Attach Image"] {
-		.attached-file {
-			height: 39px;
-			flex-direction: row !important;
-		}
 	}
 
 	.col-sm-6 {
@@ -566,19 +542,6 @@
 .grid-buttons,
 .grid-bulk-actions {
 	display: inline-flex;
-	align-items: flex-start;
-	flex-wrap: wrap;
-	gap: 12px 0px;
-	flex: 1;
-
-	&.text-right {
-		justify-content: flex-end;
-	}
-}
-
-.grid-bulk-actions:not(:has(> :not(.hidden))) {
-	/* Only show if has visible buttons */
-	display: none;
 }
 
 .grid-custom-buttons:empty {
@@ -590,9 +553,9 @@
 .grid-footer,
 .grid-custom-buttons {
 	padding: var(--padding-sm) 0px;
-	// background-color: var(--fg-color);
+	background-color: var(--fg-color);
 	.btn {
-		box-shadow: var(--shadow-xs); // @dokos: Increase visibility of buttons
+		box-shadow: none;
 		margin-top: -3px;
 		margin-bottom: -3px;
 	}
@@ -677,7 +640,6 @@
 .form-grid-container {
 	position: relative;
 	overflow-x: auto;
-	overflow-y: hidden; // @dokos
 	width: 100%;
 }
 
@@ -701,10 +663,10 @@
 	overflow-x: clip;
 }
 .column-limit-reached {
-	// background-color: var(--subtle-accent); // @dokos
-	// border-top-left-radius: var(--border-radius-md); // @dokos
-	// border-top-right-radius: var(--border-radius-md); // @dokos
-	// border: 1px solid var(--table-border-color); // @dokos
+	background-color: var(--subtle-accent);
+	border-top-left-radius: var(--border-radius-md);
+	border-top-right-radius: var(--border-radius-md);
+	border: 1px solid var(--table-border-color);
 	overflow-y: hidden;
 	.form-grid {
 		display: grid;

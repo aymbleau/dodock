@@ -13,6 +13,8 @@ from frappe.desk.doctype.form_tour.form_tour import get_onboarding_ui_tours
 from frappe.desk.doctype.route_history.route_history import frequently_visited_links
 from frappe.desk.form.load import get_meta_bundle
 from frappe.email.inbox import get_email_accounts
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
 from frappe.model.base_document import get_controller
 from frappe.permissions import has_permission
 from frappe.query_builder import DocType
@@ -53,7 +55,10 @@ def get_bootinfo():
 	load_desktop_data(bootinfo)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = [{"name": d.get("name"), "title": d.get("title")} for d in frappe.get_all("Domain", fields=["name", "title"])]
+	bootinfo.all_domains = [
+		{"name": d.get("name"), "title": d.get("title")}
+		for d in frappe.get_all("Domain", fields=["name", "title"])
+	]
 	add_layouts(bootinfo)
 
 	bootinfo.module_app = frappe.local.module_app
@@ -92,7 +97,7 @@ def get_bootinfo():
 	bootinfo.versions = {k: v["version"] for k, v in get_versions().items()}
 
 	bootinfo.error_report_email = frappe.conf.error_report_email
-	bootinfo.calendars = sorted(frappe.get_hooks("calendars"))
+	bootinfo.calendars = sorted(list(set(frappe.get_hooks("calendars") + frappe.get_all("DocType", filters={"is_calendar_and_gantt": 1, "istable": 0}, pluck="name")))) # @dokos
 	bootinfo.default_doctype_views = get_default_doctype_views()  # @dokos
 	bootinfo.fullcalendar_scheduler_licence_key = ""
 	for license_key in frappe.get_hooks("fullcalendar_scheduler_licence_key"):
@@ -113,8 +118,9 @@ def get_bootinfo():
 	bootinfo.app_logo_url = get_app_logo()
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
-	# bootinfo.subscription_conf = add_subscription_conf()  # @dokos
-	# bootinfo.marketplace_apps = get_marketplace_apps()  # @dokos
+	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
+	# bootinfo.marketplace_apps = get_marketplace_apps() # @dokos
+	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.changelog_feed = get_changelog_feed_items()
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"
@@ -147,7 +153,7 @@ def load_conf_settings(bootinfo):
 	from frappe.core.api.file import get_max_file_size
 
 	bootinfo.max_file_size = get_max_file_size()
-	for key in ("developer_mode", "socketio_port", "file_watcher_port"):  # @dokos
+	for key in ("developer_mode", "socketio_port", "file_watcher_port"):
 		if key in frappe.conf:
 			bootinfo[key] = frappe.conf.get(key)
 
@@ -174,7 +180,10 @@ def load_desktop_data(bootinfo):
 			if has_permission and not frappe.get_attr(has_permission)():
 				continue
 
-		workspaces = [
+		for hidden_app in app_info.get("hidden_apps", []): # @dokos
+			bootinfo.app_data = [app for app in bootinfo.app_data if app["app_name"] != hidden_app]
+
+		workspaces = frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info) if "workspaces" in app_info else [ # @dokos
 			r[0]
 			for r in (
 				frappe.qb.from_(Workspace)
@@ -187,29 +196,33 @@ def load_desktop_data(bootinfo):
 			if r[0] in allowed_pages
 		]
 
-		bootinfo.app_data.append(
-			dict(
-				app_name=app_info.get("name") or app_name,
-				app_title=app_info.get("title")
-				or (
+		app_row = dict( # @dokos
+			app_name=app_info.get("name") or app_name,
+			app_title=app_info.get("title")
+			or (
+				(
 					frappe.get_hooks("app_title", app_name=app_name)
 					and frappe.get_hooks("app_title", app_name=app_name)[0]
-					or ""
 				)
-				or app_name,
-				app_route=(
-					frappe.get_hooks("app_home", app_name=app_name)
-					and frappe.get_hooks("app_home", app_name=app_name)[0]
-				)
-				or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
-				or "",
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or frappe.get_hooks("app_logo_url", app_name="frappe"),
-				modules=[m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))],
-				workspaces=workspaces,
+				or ""
 			)
+			or app_name,
+			app_route=(
+				frappe.get_hooks("app_home", app_name=app_name)
+				and frappe.get_hooks("app_home", app_name=app_name)[0]
+			)
+			or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
+			or "",
+			app_logo_url=app_info.get("logo")
+			or frappe.get_hooks("app_logo_url", app_name=app_name)
+			or frappe.get_hooks("app_logo_url", app_name="frappe"),
+			modules=frappe.get_attr(app_info["modules"])(app_info) if "modules" in app_info else [m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))], # @dokos
+			workspaces=workspaces,
+			display=True
 		)
+
+
+		bootinfo.app_data.append(app_row) # @dokos
 
 
 def get_allowed_pages(cache=False):
@@ -315,7 +328,10 @@ def get_user_pages_or_reports(parent, cache=False):
 		reports = frappe.get_list(
 			"Report",
 			fields=["name", "report_type"],
-			filters={"name": ("in", has_role.keys()), "ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()]},
+			filters={
+				"name": ("in", has_role.keys()),
+				"ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()],
+			},
 			ignore_ifnull=True,
 		)
 		for report in reports:

@@ -64,7 +64,7 @@ class DomainSettings(Document):
 
 		for domain in all_domains:
 			data = frappe.get_domain_data(domain)
-			if not frappe.db.get_value("Domain", domain):
+			if not frappe.flags.in_install and not frappe.db.get_value("Domain", domain):
 				frappe.get_doc(doctype="Domain", domain=domain).insert()
 			if "modules" in data:
 				for module in data.get("modules"):
@@ -96,6 +96,13 @@ class DomainSettings(Document):
 					inactive_domain = frappe.get_doc("Domain", domain)
 					inactive_domain.setup_data()
 					inactive_domain.hide_standard_fields()
+
+			if "properties" in data:
+				if domain not in active_domains:
+					inactive_domain = frappe.get_doc("Domain", domain)
+					inactive_domain.setup_data()
+					inactive_domain.setup_disabled_properties()
+					inactive_domain.remove_properties()
 
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Page")
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Report")
@@ -140,7 +147,8 @@ def get_active_modules():
 
 def update_domains():
 	all_domains = frappe.get_all("Domain", pluck="name")
-	new_domains = set()
+	domain_settings = frappe.get_single("Domain Settings")
+	added = False
 	for domain in list(frappe.get_hooks("domains") or {}):
 		if domain not in all_domains:
 			domain_data = frappe.get_domain_data(domain)
@@ -148,7 +156,19 @@ def update_domains():
 			doc.domain = domain
 			doc.title = domain_data.get("title") or domain
 			doc.insert()
-			new_domains.add(doc.name)
+
+			domain_settings.append("active_domains", dict(domain=doc.name))
+			added = True
+
+	if added:
+		domain_settings.save()
 
 
-	frappe.get_single("Domain Settings").set_active_domains(new_domains)
+def get_domain_data(module):
+	try:
+		domain_data = frappe.get_hooks("domains")
+		if module in domain_data:
+			return frappe._dict(frappe.get_attr(frappe.get_hooks("domains")[module][0])(module))
+		return frappe._dict()
+	except Exception:
+		return frappe._dict()

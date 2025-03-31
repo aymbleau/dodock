@@ -440,7 +440,10 @@ class ShortcutDialog extends WidgetDialog {
 							const views = ["List", "Report Builder", "Dashboard", "New"];
 							if (meta.is_tree === 1) views.push("Tree");
 							if (meta.image_field) views.push("Image");
-							if (frappe.boot.calendars.includes(doctype)) views.push("Calendar");
+							if (frappe.boot.calendars.includes(doctype)) {
+								views.push("Calendar");
+								views.push("Planning");
+							}
 
 							const response = await frappe.db.get_value(
 								"Kanban Board",

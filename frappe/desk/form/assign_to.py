@@ -1,6 +1,5 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-
 
 """assign/unassign to ToDo"""
 
@@ -16,7 +15,7 @@ from frappe.desk.doctype.notification_log.notification_log import (
 	get_title_html,
 )
 from frappe.desk.form.document_follow import follow_document
-from frappe.utils import escape_html
+from frappe.utils.data import strip_html
 
 
 class DuplicateToDoError(frappe.ValidationError):
@@ -71,16 +70,19 @@ def add(args=None, *, ignore_permissions=False):
 		if frappe.get_all("ToDo", filters=filters):
 			users_with_duplicate_todo.append(assign_to)
 		else:
-			from frappe.utils import format_date, nowdate
+			from frappe.utils import format_date, nowdate  # @dokos
 
-			description = escape_html(
-				args.get("description", _("Assignment for {0} {1}").format(_(args["doctype"]), args["name"]))
-			)
+			description = str(args.get("description", ""))
+			has_content = strip_html(description) or "<img" in description
+			if not has_content:
+				description = _("You have been assigned to {0} {1}").format(
+					_(args["doctype"]), args["name"]
+				)  # @dokos
 
-			if args.get("date"):
+			if args.get("date"):  # @dokos
 				description += f"<br>{_('Due Date', context='ToDo')}: {format_date(args.get('date'))}"
 
-			if args.get("priority"):
+			if args.get("priority"):  # @dokos
 				description += f"<br>{_('Priority')}: {_(args.get('priority'))}"
 
 			d = frappe.get_doc(
@@ -89,7 +91,7 @@ def add(args=None, *, ignore_permissions=False):
 					"allocated_to": assign_to,
 					"reference_type": args["doctype"],
 					"reference_name": args["name"],
-					"description": description,
+					"description": description,  # @dokos
 					"priority": args.get("priority", "Medium"),
 					"status": "Open",
 					"date": args.get("date", nowdate()),
@@ -129,7 +131,7 @@ def add(args=None, *, ignore_permissions=False):
 				d.reference_type,
 				d.reference_name,
 				action="ASSIGN",
-				description=description,
+				description=description,  # @dokos
 			)
 
 	if shared_with_users:

@@ -150,6 +150,10 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
 	start = get_datetime(start)
 	end = get_datetime(end)
+	event_start = get_datetime(event.get(starts_on_field))
+	event_end = get_datetime(event.get(ends_on_field))
+	event_duration = event_end - event_start
+
 	assert start and end
 	n_results = 0
 	if rrule_field and event.get(rrule_field):
@@ -162,20 +166,22 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 			)
 
 			started = False
-			for r in rrule_r:
-				if r > end:
+			for r_start in rrule_r:
+				r_end = r_start + event_duration
+
+				if r_start > end:
 					break  # After the end of the range
-				elif not started and r < start:
+				elif not started and r_end < start:
 					continue  # Before the start of the range
 				started = True
 
 				new_e = frappe._dict(event)
 				new_e[starts_on_field] = new_e.get(starts_on_field).replace(
-					year=r.year, month=r.month, day=r.day
+					year=r_start.year, month=r_start.month, day=r_start.day
 				)
 				days_diff = new_e.get(starts_on_field) - event.get(starts_on_field)
 				new_e[ends_on_field] = (
-					(get_datetime(event.get(ends_on_field)) + days_diff)
+					(event_end + days_diff)
 					if event.get(ends_on_field)
 					else new_e.get(starts_on_field)
 				)

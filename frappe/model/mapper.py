@@ -15,13 +15,7 @@ def make_mapped_doc(method, source_name, selected_children=None, args=None):
 	Set `selected_children` as flags for the `get_mapped_doc` method.
 
 	Called from `open_mapped_doc` from create_new.js"""
-
-	for hook in reversed(frappe.get_hooks("override_whitelisted_methods", {}).get(method, [])):
-		# override using the last hook
-		method = hook
-		break
-
-	method = frappe.get_attr(method)
+	method = frappe.get_attr(frappe.override_whitelisted_method(method))
 
 	frappe.is_whitelisted(method)
 
@@ -45,8 +39,8 @@ def map_docs(method, source_names, target_doc, args=None):
 
 	e.g. args: "{ 'supplier': 'XYZ' }"
 	"""
+	method = frappe.get_attr(frappe.override_whitelisted_method(method))
 
-	method = frappe.get_attr(method)
 	frappe.is_whitelisted(method)
 
 	for src in json.loads(source_names):
@@ -67,6 +61,7 @@ def get_mapped_doc(
 	cached=False,
 ):
 	apply_strict_user_permissions = frappe.get_system_settings("apply_strict_user_permissions")
+	frappe.flags.in_mapping = True
 
 	# main
 	if not target_doc:
@@ -176,6 +171,7 @@ def get_mapped_doc(
 	if apply_strict_user_permissions and not ignore_permissions:
 		ret_doc.check_permission("create")
 
+	frappe.flags.in_mapping = False
 	return ret_doc
 
 

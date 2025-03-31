@@ -328,6 +328,8 @@ frappe.views.Planning = class frappePlanning {
 		this.fullcalendar.render();
 
 		this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
+
+		this.$wrapper.css("--resource-row-height", "48px");
 	}
 
 	setup_view_mode_button(defaults) {

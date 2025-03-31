@@ -579,7 +579,7 @@ frappe.views.Planning = class frappePlanning {
 			for (const event of events) {
 				let assigned_users = [];
 				try {
-					const parsed = JSON.parse(event[resource] ?? event.resourceId);
+					const parsed = JSON.parse((event[resource] ?? event.resourceId) || "[]");
 					if (Array.isArray(parsed)) {
 						assigned_users = parsed;
 					}

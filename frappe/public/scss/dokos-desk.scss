@@ -305,7 +305,7 @@
 		.app-switcher-dropdown {
 			left: 8px !important;
 			padding: 0px !important;
-			width: 100%;
+			width: 216px !important;
 		}
 
 		// style(app-switcher): Ensure dropdown fills the available space
@@ -336,21 +336,9 @@
 			color: inherit !important;
 		}
 
-		// style(sidebard): Change style of active sidebar item
-		// .active-sidebar,
-		// .standard-sidebar-item:hover {
-		// 	background: var(--fg-color);
-		// 	box-shadow: var(--shadow-xs);
-		// 	border-radius: var(--border-radius-md);
-		// }
-
 		.body-sidebar {
 			padding-right: 0 !important;
 			padding-left: 4px !important;
-		}
-		.body-sidebar-top {
-			overflow-y: scroll !important;
-			width: 100% !important;
 		}
 		.sidebar-items {
 			& > .standard-sidebar-section {
@@ -1059,9 +1047,6 @@
 		& > a,
 		& > button {
 			min-width: 1em; // Make buttons smaller
-			background-color: var(
-				--bg-color
-			); // Use bg-color because controls are transparent in grids
 		}
 	}
 

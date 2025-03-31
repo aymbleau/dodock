@@ -15,8 +15,8 @@ export default class GridPagination {
 	render_pagination() {
 		const pagination = this.wrapper.find(".grid-pagination");
 		pagination.empty();
-		if (this.grid.data.length > this.page_length) {
-			pagination.append(this.get_pagination_elements());
+		if (this.grid.data.length > this.page_length) { // @dokos
+			pagination.append(this.get_pagination_elements()); // @dokos
 			this.prev_page_button = this.wrapper.find(".prev-page");
 			this.next_page_button = this.wrapper.find(".next-page");
 			this.$page_number = this.wrapper.find(".current-page-number");
@@ -112,7 +112,7 @@ export default class GridPagination {
 		}
 	}
 
-	get_pagination_elements() {
+	get_pagination_elements() { // @dokos
 		const page_indicator = $(`<div class="page-text">
 			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
 			<span>${__("of")}</span>
@@ -136,7 +136,7 @@ export default class GridPagination {
 		return $.makeArray([first_button, prev_button, page_indicator, next_button, last_button]);
 	}
 
-	update_pagination_buttons() {
+	update_pagination_buttons() { // @dokos
 		if (!this.first_page_button) return;
 		const can_go_prev = this.page_index > 1; // can go left = can go to first page
 		const can_go_next = this.page_index < this.total_pages; // can go left = can go to first page
@@ -171,7 +171,7 @@ export default class GridPagination {
 		if (this.$page_number) {
 			this.$page_number.val(index);
 			this.$page_number.css("width", (index.toString().length + 1) * 8 + "px");
-			this.update_pagination_buttons();
+			this.update_pagination_buttons(); // @dokos
 		}
 
 		this.update_page_numbers();
@@ -179,7 +179,7 @@ export default class GridPagination {
 			this.grid.scroll_to_top();
 		}
 
-		this.grid.wrapper.trigger("page_change");
+		this.grid.wrapper.trigger("page_change"); // @dokos
 	}
 
 	go_to_last_page_to_add_row() {

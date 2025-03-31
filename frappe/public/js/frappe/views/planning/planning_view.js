@@ -4,6 +4,7 @@
 import "./resource_dropdown.html";
 import "./resource_header.html";
 import "../calendar/calendar_print";
+import { EventPopupManager } from "../calendar/event_popup.js";
 
 frappe.provide("frappe.views.calendar");
 
@@ -32,7 +33,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 		}
 	}
 
-	toggle_result_area() { }
+	toggle_result_area() {}
 
 	get view_name() {
 		// __("Planning")
@@ -66,8 +67,8 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 			.then((res) => {
 				const resources = Array.isArray(this.calendar_settings?.excluded_resources)
 					? res.message.filter(
-						(r) => !this.calendar_settings.excluded_resources.includes(r.id)
-					)
+							(r) => !this.calendar_settings.excluded_resources.includes(r.id)
+					  )
 					: res.message;
 				if (!this.resource) {
 					if (
@@ -492,9 +493,12 @@ frappe.views.Planning = class frappePlanning {
 					title: frappe.utils.html2text(info.event.title),
 					placement: "auto",
 				});
+
+				me.addEventPopup(info);
 			},
 			eventWillUnmount: function (info) {
 				$(info.el).tooltip("dispose");
+				me.removeEventPopup(info);
 			},
 			firstDay: defaults.first_day ?? frappe.datetime.get_first_day_of_the_week_index(),
 			slotMinTime: defaults.slots_start_time || "06:00:00",
@@ -757,5 +761,21 @@ frappe.views.Planning = class frappePlanning {
 				},
 			},
 		];
+	}
+
+	async addEventPopup(info) {
+		if (!this.eventPopupManager) {
+			this.eventPopupManager = new EventPopupManager({
+				doctype: this.doctype,
+				container: this.$wrapper.get(0),
+			});
+			await this.eventPopupManager.setup();
+		}
+
+		this.eventPopupManager.addEventPopup(info);
+	}
+
+	removeEventPopup(info) {
+		this.eventPopupManager?.removeEventPopup(info);
 	}
 };

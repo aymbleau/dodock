@@ -99,13 +99,6 @@
    "label": "Format"
   },
   {
-   "default": "3",
-   "depends_on": "eval:parent.extends_page",
-   "fieldname": "columns",
-   "fieldtype": "Int",
-   "label": "Columns"
-  },
-  {
    "depends_on": "eval:doc.type == \"URL\"",
    "fieldname": "url",
    "fieldtype": "Data",

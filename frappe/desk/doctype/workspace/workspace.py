@@ -82,7 +82,10 @@ class Workspace(Document):
 			if shortcut.type == "Report":
 				shortcut.report_ref_doctype = frappe.get_value("Report", shortcut.link_to, "ref_doctype")
 
-		if not self.app and self.module:
+		if not self.module: # @dokos
+			self.module = "Desk"
+
+		if not self.app and self.module and not frappe.db.get_value("Module Def", self.module, "custom"): # @dokos
 			from frappe.modules.utils import get_module_app
 
 			self.app = get_module_app(self.module)

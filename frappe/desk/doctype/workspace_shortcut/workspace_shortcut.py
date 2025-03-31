@@ -16,7 +16,6 @@ class WorkspaceShortcut(Document):
 		from frappe.types import DF
 
 		color: DF.Color | None
-		columns: DF.Int
 		doc_view: DF.Literal[
 			"",
 			"List",

@@ -190,6 +190,11 @@ const typecheck = (check, msg) => {
 		return frappe.get_cookie("preferred_language") || frappe.boot.lang || "en";
 	}
 
+	set_localStorage_option(option, value) {
+		localStorage.removeItem(option);
+		localStorage.setItem(option, value);
+	}
+
 	calendar_options() {
 		return {
 			// Interface

@@ -43,7 +43,8 @@ def savedocs(doc, action):
 	send_updated_docs(doc)
 
 	add_data_to_monitor(doctype=doc.doctype, action=action)
-	frappe.msgprint(frappe._("Saved"), indicator="green", alert=True)
+	status_message = frappe._("Submitted") if doc.docstatus.is_submitted() else frappe._("Saved")
+	frappe.msgprint(status_message, indicator="green", alert=True)
 
 
 @frappe.whitelist()

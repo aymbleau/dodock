@@ -1,0 +1,129 @@
+.evp-popover {
+	max-width: 450px;
+}
+
+.evp-popover .popover-body {
+	padding: 0;
+}
+
+.evp-root {
+	--evp-row-height: 38px;
+	--evp-swatch-size: 12px;
+
+	display: flex;
+	flex-direction: column;
+
+	color: var(--text-color);
+	font-size: 1.1rem;
+	width: 450px;
+	max-width: 90vw;
+
+	--icon-stroke: currentColor;
+}
+
+.evp-row {
+	display: flex;
+	flex-direction: row;
+	gap: 4px 12px;
+	padding: 0px 16px;
+}
+.evp-row--compact {
+	--evp-row-height: 24px;
+	line-height: 16px;
+}
+.evp-row:nth-child(1 of .evp-row--field) {
+	border-top: 1px solid var(--border-color);
+	margin-top: 8px;
+	padding-top: 8px;
+}
+
+.evp-row > div {
+	flex: 1 1 auto;
+}
+
+.evp-row > div:last-child:not(:first-child) {
+	padding: 4px 0px;
+}
+
+.evp-row > div:first-child:not(:last-child) {
+	flex: 0 0 auto;
+	width: var(--evp-row-height);
+	height: var(--evp-row-height);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.evp-swatch {
+	width: var(--evp-swatch-size);
+	height: var(--evp-swatch-size);
+	border-radius: 4px;
+	background-color: rgba(0, 0, 0, 0.1);
+}
+
+.evp-root [data-key="subject"] {
+	font-size: 1.4em;
+	font-weight: 500;
+}
+
+.evp-root [data-key="timestamp"] {
+	font-size: 1em;
+	opacity: 0.9;
+}
+
+.evp-toolbar {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 2px;
+	margin: 6px;
+}
+
+.evp-inner-toolbar {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 2px;
+	margin: 0px;
+}
+
+.evp-btn {
+	border-radius: 99px;
+	height: 34px;
+	width: 34px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.evp-btn:not(:hover, :focus-visible) {
+	--icon-stroke: var(--text-muted);
+}
+
+.evp-btn:hover,
+.evp-btn:focus-visible {
+	background-color: rgba(128, 128, 128, 0.2);
+	outline: revert;
+}
+
+.evp-scroller {
+	max-height: 350px;
+	overflow-y: auto;
+	padding-bottom: 16px;
+}
+
+.resource-event--main {
+	align-self: flex-start;
+	overflow: hidden;
+	max-height: 100%;
+	--text-color: currentColor;
+}
+
+.evp-backdrop {
+	opacity: 0;
+	inset: 0;
+	position: fixed;
+	z-index: 1050;
+}

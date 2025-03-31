@@ -4,6 +4,7 @@
 import "./resource_dropdown.html";
 import "./resource_header.html";
 import "../calendar/calendar_print";
+import "./resource_event.html";
 import { EventPopupManager } from "../calendar/event_popup.js";
 
 frappe.provide("frappe.views.calendar");
@@ -496,6 +497,7 @@ frappe.views.Planning = class frappePlanning {
 					placement: "auto",
 				});
 
+				me.setupEventContent(info);
 				me.addEventPopup(info);
 			},
 			eventWillUnmount: function (info) {
@@ -779,5 +781,14 @@ frappe.views.Planning = class frappePlanning {
 
 	removeEventPopup(info) {
 		this.eventPopupManager?.removeEventPopup(info);
+	}
+
+	setupEventContent(info) {
+		const el = info.el.querySelector(".fc-event-main");
+		el.classList.add("resource-event--main");
+		el.innerHTML = frappe.render_template("resource_event", {
+			event: info.event,
+			doc: info.event.extendedProps,
+		});
 	}
 };

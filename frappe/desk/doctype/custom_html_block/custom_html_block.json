@@ -33,10 +33,10 @@
    "fieldname": "html",
    "fieldtype": "Code",
    "options": "HTML",
-   "read_only_depends_on": "eval:doc.is_standard"
+   "read_only_depends_on": "eval:doc.is_standard&&!frappe.boot.developer_mode"
   },
   {
-   "depends_on": "eval:!doc.is_standard",
+   "depends_on": "eval:!doc.is_standard&&!frappe.boot.developer_mode",
    "fieldname": "preview_section",
    "fieldtype": "Section Break",
    "label": "Preview"
@@ -56,7 +56,7 @@
    "fieldname": "script",
    "fieldtype": "Code",
    "options": "JS",
-   "read_only_depends_on": "eval:doc.is_standard"
+   "read_only_depends_on": "eval:doc.is_standard&&!frappe.boot.developer_mode"
   },
   {
    "collapsible": 1,
@@ -69,7 +69,7 @@
    "fieldname": "style",
    "fieldtype": "Code",
    "options": "CSS",
-   "read_only_depends_on": "eval:doc.is_standard"
+   "read_only_depends_on": "eval:doc.is_standard&&!frappe.boot.developer_mode"
   },
   {
    "fieldname": "js_message",
@@ -113,7 +113,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-31 10:03:24.898430",
+ "modified": "2025-03-31 10:07:45.926431",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Custom HTML Block",

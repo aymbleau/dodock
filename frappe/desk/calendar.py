@@ -319,7 +319,7 @@ def get_resource_ids(doctype: str, resource: str, filters: str = None):
 
 	B = frappe.qb.DocType(base_doctype)
 	qb_id = B[child_field].as_("id")
-	query = frappe.qb.get_query(B, filters=filters)
+	query = frappe.qb.get_query(B, filters=filters, fields=[child_field])  # Allows correct distinction of rows
 	query = query.select(qb_id).distinct()
 
 	if rsrc_doctype:

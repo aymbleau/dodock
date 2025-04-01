@@ -141,6 +141,7 @@ export class EventPopupManager {
 		body.innerHTML = frappe.render_template("event_popup", {});
 
 		const qs = (selector) => {
+			/** @type {HTMLElement | null} */
 			const element = body.querySelector(selector);
 			if (!element) {
 				console.error(`Calendar View: EventPopupManager: Element '${selector}' not found`);
@@ -175,6 +176,9 @@ export class EventPopupManager {
 				});
 			});
 		});
+		if (!frappe.perm.has_perm("Event", 0, "delete")) {
+			buttons.delete.remove();
+		}
 
 		buttons.edit.title = buttons.edit.ariaLabel = __("Edit");
 		buttons.edit.addEventListener("click", (e) => {

@@ -1,4 +1,5 @@
 @import "../calendar-base";
+@import "./event_popup";
 
 .fc:not(.fc--unstyled) {
 	.fc-toolbar.fc-header-toolbar {
@@ -101,4 +102,9 @@
 		border-radius: 50%;
 		margin-right: 6px;
 	}
+}
+
+.fc-event {
+	max-height: var(--resource-row-height, auto);
+	overflow: hidden;
 }

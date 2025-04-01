@@ -2,6 +2,7 @@
 // MIT License. See license.txt
 
 import "./calendar_print";
+import { EventPopupManager } from "./event_popup.js";
 
 frappe.provide("frappe.views.calendar");
 
@@ -425,9 +426,11 @@ frappe.views.Calendar = class frappeCalendar {
 					placement: "auto",
 					html: true,
 				});
+				me.addEventPopup(info);
 			},
 			eventWillUnmount: function (info) {
 				$(info.el).tooltip("dispose");
+				me.removeEventPopup(info);
 			},
 			slotMinTime: defaults.slots_start_time || "06:00:00",
 			slotMaxTime: defaults.slots_end_time || "22:00:00",
@@ -623,5 +626,21 @@ frappe.views.Calendar = class frappeCalendar {
 				? this.get_system_datetime(moment(event.end).add(1, "day"))
 				: null;
 		}
+	}
+
+	async addEventPopup(info) {
+		if (!this.eventPopupManager) {
+			this.eventPopupManager = new EventPopupManager({
+				doctype: this.doctype,
+				container: this.$wrapper.get(0),
+			});
+			await this.eventPopupManager.setup();
+		}
+
+		this.eventPopupManager.addEventPopup(info);
+	}
+
+	removeEventPopup(info) {
+		this.eventPopupManager?.removeEventPopup(info);
 	}
 };

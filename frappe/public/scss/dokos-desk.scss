@@ -822,11 +822,14 @@
 	}
 
 	// fix: Full height report broken for some reason
+	.datatable {
+		background-color: var(--fg-color);
+	}
+
 	.report-view .result > .datatable-wrapper {
 		&,
 		.datatable {
 			height: 100% !important;
-			background-color: var(--fg-color);
 		}
 		.dt-scrollable {
 			height: calc(100% - 80px) !important;

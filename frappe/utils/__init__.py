@@ -223,6 +223,9 @@ def is_a_noreply_email_address(email_str: str) -> bool:
 	if re.match(r"^(.*[._-])?(do[._-]?not|no)[._-]?reply?([+._-].*)?@", email_str):
 		# https://stackoverflow.com/a/72472668
 		return True
+
+	if "@noreply." in email_str:
+		return True
 	return False
 
 

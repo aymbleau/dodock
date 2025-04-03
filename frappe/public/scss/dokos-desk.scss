@@ -301,11 +301,10 @@
 			height: 16px !important;
 		}
 
-		// style(app-switcher): Disable hover animation, fix width
+		// style(app-switcher): Fix logo alignment
 		.app-switcher-dropdown {
 			left: 8px !important;
 			padding: 0px !important;
-			width: 216px !important;
 		}
 
 		// style(app-switcher): Ensure dropdown fills the available space
@@ -519,7 +518,6 @@
 			text-decoration: underline;
 		}
 	}
-
 
 	// style(navbar): Make navbar smaller
 	--navbar-height: 42px;

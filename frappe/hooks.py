@@ -10,7 +10,7 @@ app_logo_url = "/assets/frappe/images/dodock-logo.png"
 develop_version = "4.x.x-develop"
 app_home = "/app"
 
-add_to_apps_screen = [ # @dokos
+add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,
 		"logo": app_logo_url,
@@ -287,15 +287,13 @@ scheduler_events = {
 		"frappe.desk.form.document_follow.send_daily_updates",
 		"frappe.social.doctype.energy_point_settings.energy_point_settings.allocate_review_points",
 		"frappe.integrations.doctype.google_contacts.google_contacts.sync",
-		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
-		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",
 	],
 	"daily_long": [
 		"frappe.integrations.doctype.dropbox_settings.dropbox_settings.take_backups_daily",
 		"frappe.integrations.doctype.s3_backup_settings.s3_backup_settings.take_backups_daily",
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_daily",
 		"frappe.integrations.doctype.google_drive.google_drive.daily_backup",
-		"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks",
+		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
 	],
 	"weekly_long": [
 		"frappe.integrations.doctype.dropbox_settings.dropbox_settings.take_backups_weekly",

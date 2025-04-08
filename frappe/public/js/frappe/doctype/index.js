@@ -274,4 +274,6 @@ frappe.model.DocTypeController = class DocTypeController extends frappe.ui.form.
 			});
 		});
 	}
+
+	static setup_docfield_configuration = setup_docfield_configuration; // @dokos
 };

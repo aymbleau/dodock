@@ -1207,6 +1207,24 @@
 			}
 		}
 	}
+
+	// feat: Custom style for comment count
+	.list-row .list-row-activity .comment-count {
+		& > .es-icon {
+			margin-left: 5px;
+			margin-right: 3px;
+		}
+		&.unseen {
+			border-radius: 99px;
+			background-color: var(--bg-blue);
+			color: var(--text-on-blue);
+			--icon-stroke: var(--text-on-blue);
+			--icon-fill: var(--bg-blue);
+		}
+		&.zero {
+			opacity: 0.2;
+		}
+	}
 }
 
 // Multioptions Dialog

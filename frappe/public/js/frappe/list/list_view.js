@@ -712,8 +712,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		// @dokos
 		const do_later = window.requestIdleCallback || window.setTimeout;
 		do_later(() => {
-			this.$result.find(".list-row-container").each((i, row) => {
+			this.$result.find(".list-row-container:has(> .list-row)").each((i, row) => {
 				const doc = this.data[i];
+				if (!doc) return;
 				const local_doc = locals?.[this.doctype]?.[doc.name];
 				if (local_doc?.__unsaved) {
 					$(row).addClass("list-row--unsaved");

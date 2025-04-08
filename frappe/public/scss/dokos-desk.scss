@@ -1184,6 +1184,29 @@
 			}
 		}
 	}
+
+	// feat(list): Highlight unsaved documents
+	.list-row-container {
+		&.list-row--unsaved {
+			--list-row-notch-color: var(--alert-text-danger);
+
+			& > .list-row {
+				position: relative;
+
+				&::after {
+					display: block;
+					content: "";
+					position: absolute;
+					top: 0px;
+					left: -3px;
+					bottom: 0px;
+					width: 3px;
+					border-radius: 3px;
+					background-color: var(--list-row-notch-color);
+				}
+			}
+		}
+	}
 }
 
 // Multioptions Dialog

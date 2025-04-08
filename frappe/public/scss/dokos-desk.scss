@@ -1140,6 +1140,50 @@
 		right: 14px;
 		top: 2px;
 	}
+
+	// feat: Increase active form tab contrast
+	.form-tabs-list {
+		.form-tabs {
+			overflow: overlay hidden;
+
+			.nav-item .nav-link {
+				padding: 10px var(--padding-md);
+				margin: 0px 0px;
+				border: 0px solid transparent;
+				font-weight: 500 !important;
+
+				transition-property: background, color, margin, padding, box-shadow;
+				--nav-border-color: transparent;
+				box-shadow: inset 0 -2px 0 0 var(--nav-border-color);
+
+				&:not(.active):is(:focus, :hover) {
+					z-index: 1;
+					--nav-border-color: var(--text-muted);
+				}
+
+				&:focus-visible {
+					outline: none; // Outline is useless because of parent's overflow
+					box-shadow: inset 0 0 0 2px var(--nav-border-color);
+				}
+
+				&.active {
+					--nav-border-color: var(--primary);
+					color: var(--text-neutral);
+					// background gradient color mixing hack to get lighter color
+					background: linear-gradient(
+						0deg,
+						var(--primary) -5000%,
+						var(--fg-color) 1000%
+					);
+				}
+
+				@media (max-width: map-get($grid-breakpoints, "md")) {
+					padding: var(--padding-xs) var(--padding-sm);
+					font-size: var(--text-md);
+				}
+			}
+		}
+	}
 }
 
 // Multioptions Dialog

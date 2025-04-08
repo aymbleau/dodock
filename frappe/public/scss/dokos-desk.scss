@@ -1130,6 +1130,17 @@
 			opacity: 0.8;
 		}
 	}
+
+	// fix: Fix position of input icons for Password and Icon filter fields
+	.standard-filter-section .frappe-control[data-fieldtype="Icon"] .selected-icon {
+		top: 2px;
+		left: 4px;
+	}
+	.standard-filter-section .frappe-control[data-fieldtype="Password"] .toggle-password {
+		position: absolute;
+		right: 14px;
+		top: 2px;
+	}
 }
 
 // Multioptions Dialog

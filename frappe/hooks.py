@@ -100,8 +100,6 @@ gcalendar_integrations = {
 	}
 }
 
-leaderboards = "frappe.desk.leaderboard.get_leaderboards"
-
 # login
 
 on_session_creation = [

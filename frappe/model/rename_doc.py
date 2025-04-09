@@ -199,9 +199,7 @@ def rename_doc(
 
 	rename_versions(doctype, old, new)
 
-	rename_eps_records(doctype, old, new)
-
-	add_renaming_log(doctype, old, new)
+	add_renaming_log(doctype, old, new)  # @dokos
 
 	# call after_rename
 	new_doc = frappe.get_doc(doctype, new)
@@ -328,14 +326,6 @@ def rename_versions(doctype: str, old: str, new: str) -> None:
 
 	frappe.qb.update(Version).set(Version.docname, new).where(
 		(Version.docname == old) & (Version.ref_doctype == doctype)
-	).run()
-
-
-def rename_eps_records(doctype: str, old: str, new: str) -> None:
-	EPL = frappe.qb.DocType("Energy Point Log")
-
-	frappe.qb.update(EPL).set(EPL.reference_name, new).where(
-		(EPL.reference_doctype == doctype) & (EPL.reference_name == old)
 	).run()
 
 

@@ -10,8 +10,9 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		return "Map";
 	}
 
-	async setup_defaults() {
-		await super.setup_defaults();
+	setup_defaults() {
+		this.hide_sort_selector = true;
+		super.setup_defaults();
 		this.page_title = __("{0} Map", [this.page_title]);
 	}
 

@@ -991,7 +991,6 @@
 				pointer-events: all;
 				height: 100%;
 				min-width: 1.6em;
-				background-color: var(--control-bg);
 
 				&.btn-clear {
 					min-width: 1em;
@@ -1128,6 +1127,102 @@
 			pointer-events: none;
 			cursor: default;
 			opacity: 0.8;
+		}
+	}
+
+	// fix: Fix position of input icons for Password and Icon filter fields
+	.standard-filter-section .frappe-control[data-fieldtype="Icon"] .selected-icon {
+		top: 2px;
+		left: 4px;
+	}
+	.standard-filter-section .frappe-control[data-fieldtype="Password"] .toggle-password {
+		position: absolute;
+		right: 14px;
+		top: 2px;
+	}
+
+	// feat: Increase active form tab contrast
+	.form-tabs-list {
+		.form-tabs {
+			overflow: overlay hidden;
+
+			.nav-item .nav-link {
+				padding: 10px var(--padding-md);
+				margin: 0px 0px;
+				border: 0px solid transparent;
+				font-weight: 500 !important;
+
+				transition-property: background, color, margin, padding, box-shadow;
+				--nav-border-color: transparent;
+				box-shadow: inset 0 -2px 0 0 var(--nav-border-color);
+
+				&:not(.active):is(:focus, :hover) {
+					z-index: 1;
+					--nav-border-color: var(--text-muted);
+				}
+
+				&:focus-visible {
+					outline: none; // Outline is useless because of parent's overflow
+					box-shadow: inset 0 0 0 2px var(--nav-border-color);
+				}
+
+				&.active {
+					--nav-border-color: var(--primary);
+					color: var(--text-neutral);
+					// background gradient color mixing hack to get lighter color
+					background: linear-gradient(
+						0deg,
+						var(--primary) -5000%,
+						var(--fg-color) 1000%
+					);
+				}
+
+				@media (max-width: map-get($grid-breakpoints, "md")) {
+					padding: var(--padding-xs) var(--padding-sm);
+					font-size: var(--text-md);
+				}
+			}
+		}
+	}
+
+	// feat(list): Highlight unsaved documents
+	.list-row-container {
+		&.list-row--unsaved {
+			--list-row-notch-color: var(--alert-text-danger);
+
+			& > .list-row {
+				position: relative;
+
+				&::after {
+					display: block;
+					content: "";
+					position: absolute;
+					top: 0px;
+					left: -3px;
+					bottom: 0px;
+					width: 3px;
+					border-radius: 3px;
+					background-color: var(--list-row-notch-color);
+				}
+			}
+		}
+	}
+
+	// feat: Custom style for comment count
+	.list-row .list-row-activity .comment-count {
+		& > .es-icon {
+			margin-left: 5px;
+			margin-right: 3px;
+		}
+		&.unseen {
+			border-radius: 99px;
+			background-color: var(--bg-blue);
+			color: var(--text-on-blue);
+			--icon-stroke: var(--text-on-blue);
+			--icon-fill: var(--bg-blue);
+		}
+		&.zero {
+			opacity: 0.2;
 		}
 	}
 }

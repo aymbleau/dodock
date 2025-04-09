@@ -28,6 +28,8 @@ tests:
       alias: redis_queue
     - name: redis
       alias: redis_cache
+    - name: redis
+      alias: redis_socketio
     - name: rnwood/smtp4dev:3.7.1
       alias: smtp4dev
 

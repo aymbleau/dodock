@@ -1,7 +1,6 @@
 from typing import Literal
 
 import frappe
-from frappe.utils import now
 
 
 def get_print(
@@ -34,6 +33,7 @@ def get_print(
 	"""
 	import copy
 
+	from frappe.utils.data import now  # @dokos
 	from frappe.utils.pdf import get_pdf
 	from frappe.website.serve import get_response_without_exception_handling
 
@@ -67,7 +67,7 @@ def get_print(
 
 	# @dokos: Track each time a document is printed
 	doc = frappe.get_doc(doctype, name)
-	if frappe.get_meta(doctype).track_print == 1 and doc._printed is None:
+	if doc.meta.track_print == 1 and doc._printed is None:
 		doc.db_set("_printed", now(), update_modified=False, commit=True)
 
 	if not as_pdf:
@@ -92,13 +92,13 @@ def get_print(
 			if pdf:
 				return pdf
 
-	return  get_pdf(
-			html,
-			output=output,
-			options=pdf_options,
-			cover=dict( # @dokos: Cover pages
-				front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
-				back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
-			),
-		)
-
+	# @dokos: Cover pages
+	return get_pdf(
+		html,
+		options=pdf_options,
+		output=output,
+		cover=dict(
+			front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
+			back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
+		),
+	)

@@ -103,47 +103,18 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		}).addTo(this.map);
 	}
 
-	bind_leaflet_draw_control() {
-		this.editableLayers = new L.FeatureGroup();
-
-		var options = {
-			position: "topleft",
-			draw: {
-				polyline: {
-					shapeOptions: {
-						color: frappe.ui.color.get("blue"),
-						weight: 5,
-					},
-				},
-				polygon: false,
-				marker: false,
-				circle: false,
-				circlemarker: false,
-				rectangle: false,
-			},
-			edit: {
-				featureGroup: this.editableLayers,
-				remove: false,
-			},
-		};
-
-		// create control and add to map
-		this.drawControl = new L.Control.Draw(options);
-		this.map.addControl(this.drawControl);
-
-		this.map.on("draw:created", (e) => {
-			var type = e.layerType,
-				layer = e.layer;
-			if (type === "marker") {
-				layer.bindPopup("Marker");
-			}
-			this.editableLayers.addLayer(layer);
-		});
-
-		this.map.on("draw:deleted draw:edited", (e) => {
-			var layer = e.layer;
-			this.editableLayers.removeLayer(layer);
-		});
+		L.control.scale().addTo(this.map);
+		if (this.coords.features && this.coords.features.length) {
+			this.coords.features.forEach((coords) =>
+				L.geoJSON(coords)
+					.bindPopup(
+						frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
+					)
+					.addTo(this.map)
+			);
+			let lastCoords = this.coords.features[0].geometry.coordinates.reverse();
+			this.map.panTo(lastCoords, 8);
+		}
 	}
 
 	render_map() {

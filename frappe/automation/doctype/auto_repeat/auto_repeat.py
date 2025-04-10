@@ -426,13 +426,12 @@ def make_auto_repeat_entry(auto_repeat=None):
 	jobs = get_jobs()
 
 	if not jobs or enqueued_method not in jobs[frappe.local.site]:
-		date = getdate(today())
-		data = get_auto_repeat_entries(date)
+		data = get_auto_repeat_entries(auto_repeat=auto_repeat)
 		frappe.enqueue(enqueued_method, data=data, queue="long")
 
 
 
-def create_repeated_entries(data):
+def create_repeated_entries(data): # @dokos
 	for d in data:
 		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)
 
@@ -451,12 +450,8 @@ def create_repeated_entries(data):
 				doc.db_set("disabled", True)
 				doc.db_set("status", "Completed")
 
-		if doc.is_completed():
-			doc.status = "Completed"
-			doc.save()
 
-
-def get_auto_repeat_entries(date=None, auto_repeat=None):
+def get_auto_repeat_entries(date=None, auto_repeat=None):  # @dokos
 	if not date:
 		date = getdate(nowdate())
 

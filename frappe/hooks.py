@@ -10,7 +10,7 @@ app_logo_url = "/assets/frappe/images/dodock-logo.png"
 develop_version = "4.x.x-develop"
 app_home = "/app"
 
-add_to_apps_screen = [ # @dokos
+add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,
 		"logo": app_logo_url,

@@ -289,3 +289,4 @@ frappe.custom.doctype.property_setter.patches.remove_invalid_fetch_from_expressi
 frappe.integrations.doctype.oauth_client.patches.set_default_allowed_role_in_oauth_client
 frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
 frappe.patches.v14_0.fix_user_settings_collation
+frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field

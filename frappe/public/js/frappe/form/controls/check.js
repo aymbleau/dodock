@@ -38,7 +38,6 @@ frappe.ui.form.ControlCheck = class ControlCheck extends frappe.ui.form.ControlD
 		this.value = value;
 		if (this.input) {
 			this.input.checked = value ? 1 : 0;
-			this.$wrapper.attr("aria-checked", value ? true : false) // @dokos
 		}
 		this.set_mandatory(value);
 		this.set_disp_area(value);

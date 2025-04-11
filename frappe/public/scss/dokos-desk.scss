@@ -228,7 +228,11 @@
 	.btn.btn-secondary,
 	.btn.btn-default {
 		background-color: var(--fg-color);
-		border: 1px solid var(--fg-color);
+		border: 0px solid transparent; // Breaks alignment with other button types in btn-group
+	}
+
+	.modal .modal-actions :is(.btn-modal-close, .btn-modal-minimize) :is(.es-icon, .icon) use {
+		stroke: currentColor !important;
 	}
 
 	// style(input): Make checkbox square

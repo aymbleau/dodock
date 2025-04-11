@@ -97,7 +97,7 @@ class DomainSettings(Document):
 					inactive_domain.setup_data()
 					inactive_domain.hide_standard_fields()
 
-			if "properties" or "disabled_properties" in data:
+			if "properties" in data or "disabled_properties" in data:
 				if domain not in active_domains:
 					inactive_domain = frappe.get_doc("Domain", domain)
 					inactive_domain.setup_data()

@@ -273,7 +273,8 @@ frappe.views.InteractionComposer = class InteractionComposer {
 						]),
 						indicator: "green",
 					});
-					if ("assigned_to" in form_values) {
+
+					if (form_values.interaction_type === "Event" && "assigned_to" in form_values) {
 						me.assign_document(r.message, form_values["assigned_to"]);
 					}
 

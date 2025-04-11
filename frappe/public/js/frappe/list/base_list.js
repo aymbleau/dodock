@@ -868,27 +868,34 @@ class FilterArea {
 		);
 
 		fields = fields.concat(
-			standard_filter_fields.map((df) => {
-				let options = df.options;
-				let condition = df.condition || "=";
-				let fieldtype = df.fieldtype;
-				if (
-					[
-						"Text",
-						"Small Text",
-						"Text Editor",
-						"HTML Editor",
-						"Data",
-						"Code",
-						"Phone",
-						"Read Only",
-					].includes(fieldtype)
-				) {
-					fieldtype = "Data";
-					condition = "like";
-				}
-				if (df.fieldtype == "Select" && df.options) {
-					if (typeof df.options == "string") {
+			doctype_fields
+				.filter(
+					(df) =>
+						(df.fieldname === title_field ||
+							(df.in_standard_filter && frappe.model.is_value_type(df.fieldtype))) &&
+						frappe.perm.has_perm(this.list_view.doctype, df.permlevel)
+				)
+				.map((df) => {
+					let options = df.options;
+					let condition = "=";
+					let fieldtype = df.fieldtype;
+					if (
+						[
+							"Text",
+							"Small Text",
+							"Text Editor",
+							"HTML Editor",
+							"Data",
+							"Code",
+							"Phone",
+							"JSON",
+							"Read Only",
+						].includes(fieldtype)
+					) {
+						fieldtype = "Data";
+						condition = "like";
+					}
+					if (df.fieldtype == "Select" && df.options) {
 						options = df.options.split("\n");
 						if (options.length > 0 && options[0] != "") {
 							options.unshift("");

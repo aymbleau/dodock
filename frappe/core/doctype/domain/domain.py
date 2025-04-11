@@ -60,9 +60,11 @@ class Domain(Document):
 					role = frappe.get_doc("Role", role_name)
 					role.disabled = 1
 					role.save()
-
+						
 		self.remove_custom_field()
+		self.setup_disabled_properties()
 		self.remove_properties()
+		self.hide_standard_fields()
 
 	def remove_custom_field(self):
 		"""Remove custom_fields when disabling domain"""

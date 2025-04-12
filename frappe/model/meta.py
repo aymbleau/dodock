@@ -139,7 +139,7 @@ class Meta(Document):
 	standard_set_once_fields = [
 		frappe._dict(fieldname="creation", fieldtype="Datetime"),
 		frappe._dict(fieldname="owner", fieldtype="Data"),
-	]
+	)
 
 	def __init__(self, doctype: "str | DocType"):
 		if isinstance(doctype, Document):

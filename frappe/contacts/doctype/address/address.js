@@ -40,11 +40,9 @@ frappe.ui.form.on("Address", {
 			}
 		}
 
-		frappe.db.get_value("Google Settings", "Google Settings", ["enable", "api_key"], (r) => {
-			if (r.enable !== "1" || !r.api_key) {
-				frm.toggle_display("map_location_section", false);
-			}
-		});
+		if (frappe.boot.is_google_maps_enabled) {
+			frm.toggle_display("map_location_section", false);
+		}
 	},
 	validate: function (frm) {
 		// clear linked customer / supplier / sales partner on saving...

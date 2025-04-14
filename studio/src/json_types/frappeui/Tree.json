@@ -44,8 +44,39 @@
     "indentWidth": {
      "type": "string"
     },
-    "showIndentationGuides": {
-     "type": "boolean"
+    "TreeOptions": {
+     "type": "object",
+     "properties": {
+      "rowHeight": {
+       "type": "string"
+      },
+      "indentWidth": {
+       "type": "string"
+      },
+      "showIndentationGuides": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    "TreeProps": {
+     "type": "object",
+     "properties": {
+      "node": {
+       "$ref": "#/definitions/TreeNode"
+      },
+      "nodeKey": {
+       "type": "string"
+      },
+      "options": {
+       "$ref": "#/definitions/TreeOptions"
+      }
+     },
+     "required": [
+      "node",
+      "nodeKey"
+     ],
+     "additionalProperties": false
     }
    },
    "additionalProperties": false

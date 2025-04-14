@@ -4,6 +4,7 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
+  - Semgrep
   - Test
   - Build
 
@@ -113,3 +114,16 @@ docker:
       - /tmp/docker-build.log
     expire_in: 1 month
   timeout: 2h
+
+
+semgrep:
+  stage: Semgrep
+  image: semgrep/semgrep
+  allow_failure: true
+  before_script:
+    - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
+  script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+
+  rules:
+  - if: $CI_MERGE_REQUEST_IID
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,3 +1,4 @@
+import re
 import json
 
 import frappe
@@ -84,5 +85,16 @@ def extract(fileobj, *args, **kwargs):
 				None,
 				"_",
 				strip_html_tags(item.get("data", {}).get("text")),
+				[f"{item_type.title()} text in the {workspace_name} Workspace"],
+			)
+		if item_type in ("header", "paragraph") and strip_html_tags(item.get("data", {}).get("text")): # @dokos
+			if match := re.search(r"([\u0000-\u007F]+)", strip_html_tags(item.get("data", {}).get("text"))):
+				txt = match[0].strip()
+			else:
+				txt = strip_html_tags(item.get("data", {}).get("text"))
+			yield (
+				None,
+				"_",
+				txt,
 				[f"{item_type.title()} text in the {workspace_name} Workspace"],
 			)

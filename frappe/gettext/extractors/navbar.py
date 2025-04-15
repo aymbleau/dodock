@@ -27,11 +27,16 @@ def extract(fileobj, *args, **kwargs):
 		standard_help_items = getattr(module, "standard_help_items")
 		for help_item in standard_help_items:
 			if label := help_item.get("item_label"):
-				item_type = nav_item.get("item_type")
-				yield None, "_", label, [
-					"Label of a standard help item",
-					f"Type: {item_type}",
-				]
+				item_type = help_item.get("item_type")
+				yield (
+					None,
+					"_",
+					label,
+					[
+						"Label of a standard help item",
+						f"Type: {item_type}",
+					],
+				)
 
 
 def get_module(path):

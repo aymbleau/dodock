@@ -271,13 +271,18 @@ def _get_communications(doctype, name, start=0, limit=100):  # @dokos
 				)
 			)
 
-	frappe.enqueue(
-		_mark_all_comms_as_seen,
-		doctype=doctype,
-		name=name,
-		communications=[(c.name, c.seen) for c in communications],
-		now=frappe.flags.in_test,
-	)  # @dokos
+	if any(not c.seen for c in communications):
+		try:
+			frappe.enqueue(
+				_mark_all_comms_as_seen,
+				doctype=doctype,
+				name=name,
+				communications=[(c.name, c.seen) for c in communications],
+				now=frappe.flags.in_test,
+			)  # @dokos
+		except frappe.exceptions.QueueOverloaded:
+			frappe.log_error()
+
 	return communications
 
 
@@ -314,6 +319,7 @@ def get_communication_data(
 			C._liked_by, C.reference_doctype, C.reference_name,
 			C.read_by_recipient, C.recipients
 		"""
+		fields += ", C.seen\n"  # @dokos
 
 	conditions = ""
 	if after:
@@ -327,8 +333,6 @@ def get_communication_data(
 			AND NOT (C.reference_doctype='User' AND C.communication_type='Communication')
 		"""
 
-	if not fields:
-		fields += ", C.seen\n"  # @dokos
 	conditions += "\nAND not_added_to_reference_timeline = 0\n"  # @dokos
 
 	# communications linked to reference_doctype

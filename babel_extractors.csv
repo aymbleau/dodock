@@ -14,3 +14,4 @@
 **/doctype/*/contextual_translations.txt,frappe.gettext.extractors.contextual_translations.extract
 **/web_form/*/*.json,frappe.gettext.extractors.web_form.extract
 **/web_template/*/*.json,frappe.gettext.extractors.web_template.extract
+**/summary_card/*/*.json,frappe.gettext.extractors.summary_card.extract

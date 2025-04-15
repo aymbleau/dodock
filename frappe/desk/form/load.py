@@ -271,13 +271,18 @@ def _get_communications(doctype, name, start=0, limit=100):  # @dokos
 				)
 			)
 
-	frappe.enqueue(
-		_mark_all_comms_as_seen,
-		doctype=doctype,
-		name=name,
-		communications=[(c.name, c.seen) for c in communications],
-		now=frappe.flags.in_test,
-	)  # @dokos
+	if any(not c.seen for c in communications):
+		try:
+			frappe.enqueue(
+				_mark_all_comms_as_seen,
+				doctype=doctype,
+				name=name,
+				communications=[(c.name, c.seen) for c in communications],
+				now=frappe.flags.in_test,
+			)  # @dokos
+		except frappe.exceptions.QueueOverloaded:
+			frappe.log_error()
+
 	return communications
 
 

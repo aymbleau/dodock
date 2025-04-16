@@ -1,9 +1,11 @@
 import frappe
 from frappe.model import no_value_fields, table_fields
+from frappe.utils.caching import http_cache
 
 
 @frappe.whitelist()
-def get_preview_data(doctype, docname, force=False):
+@http_cache(max_age=60 * 10)
+def get_preview_data(doctype, docname):
 	preview_fields = []
 	meta = frappe.get_meta(doctype)
 	if not meta.show_preview_popup and not force:

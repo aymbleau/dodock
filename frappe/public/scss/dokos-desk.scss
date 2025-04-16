@@ -552,7 +552,7 @@
 		fill: var(--invert-neutral);
 	}
 
-	.es-icon:not(:has(use[href^="#es-line-"])) {
+	.es-icon:not(:has(use[href^="#es-"])) {
 		// Detect incorrect usage of es-icon class
 		fill: transparent;
 		stroke: var(--icon-stroke);

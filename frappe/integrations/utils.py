@@ -33,6 +33,8 @@ def make_request(method: str, url: str, auth=None, headers=None, data=None, json
 		if frappe.flags.integration_request_doc:
 			frappe.flags.integration_request_doc.log_error()
 		else:
+			if (r := frappe.flags.integration_request) is not None:
+				frappe.log_error("Request Error", f"{r.status_code} {r.text}")
 			frappe.log_error()
 		raise exc
 

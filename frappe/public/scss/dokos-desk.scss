@@ -552,6 +552,12 @@
 		fill: var(--invert-neutral);
 	}
 
+	.es-icon:not(:has(use[href^="#es-line-"])) {
+		// Detect incorrect usage of es-icon class
+		fill: transparent;
+		stroke: var(--icon-stroke);
+	}
+
 	.list-row-head {
 		border: 1px solid var(--sidebar-border-color);
 	}

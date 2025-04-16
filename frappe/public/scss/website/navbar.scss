@@ -45,7 +45,7 @@
 	background: $navbar-bg;
 
 	.navbar-toggler .icon {
-		stroke: none;
+		stroke: var(--text-light); // @dokos
 	}
 }
 

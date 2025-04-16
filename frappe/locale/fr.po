@@ -22976,7 +22976,7 @@ msgstr "Tout rafraîchir"
 #. Label of the refresh_google_sheet (Button) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
 msgid "Refresh Google Sheet"
-msgstr "Rafraîchier le document Google Sheets"
+msgstr "Rafraîchir le document Google Sheets"
 
 #. Label of the refresh_token (Data) field in DocType 'Google Calendar'
 #. Label of the refresh_token (Password) field in DocType 'Google Contacts'

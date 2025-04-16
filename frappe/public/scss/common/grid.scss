@@ -512,6 +512,11 @@
 	margin: 0px calc(-1 * var(--margin-md));
 	padding: var(--padding-sm) var(--padding-md);
 	max-width: 865px;
+	position: fixed;
+	top: 5%;
+	left: 50%;
+	transform: translate(-50%, 0%);
+	width: 100%;
 }
 
 .grid-form-heading {

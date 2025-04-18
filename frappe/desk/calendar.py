@@ -181,9 +181,7 @@ def process_recurring_events(event, start, end, starts_on_field, ends_on_field, 
 				)
 				days_diff = new_e.get(starts_on_field) - event.get(starts_on_field)
 				new_e[ends_on_field] = (
-					(event_end + days_diff)
-					if event.get(ends_on_field)
-					else new_e.get(starts_on_field)
+					(event_end + days_diff) if event.get(ends_on_field) else new_e.get(starts_on_field)
 				)
 				new_e["groupId"] = event.get("name")
 				yield new_e
@@ -258,7 +256,7 @@ def get_week_number(dt):
 	dom = dt.day
 	adjusted_dom = dom + first_day.weekday()
 
-	return int(ceil(adjusted_dom / 7.0))
+	return ceil(adjusted_dom / 7.0)
 
 
 @frappe.whitelist()
@@ -317,7 +315,9 @@ def get_resource_ids(doctype: str, resource: str, filters: str | None = None):
 
 	B = frappe.qb.DocType(base_doctype)
 	qb_id = B[child_field].as_("id")
-	query = frappe.qb.get_query(B, filters=filters, fields=[child_field])  # Allows correct distinction of rows
+	query = frappe.qb.get_query(
+		B, filters=filters, fields=[child_field]
+	)  # Allows correct distinction of rows
 	query = query.select(qb_id).distinct()
 
 	if rsrc_doctype:

@@ -6,6 +6,9 @@ import re
 import frappe
 from frappe import _
 
+# check if route is /app or /app/* and not /app1 or /app1/*
+DESK_APP_PATTERN = re.compile(r"^/app(/.*)?$")
+
 
 @frappe.whitelist()
 def get_apps():
@@ -24,11 +27,15 @@ def get_apps():
 						continue
 
 					# @dokos
-					app_logo = app_detail.get("logo") or frappe.get_hooks("app_logo_url", app_name=app) or frappe.get_hooks("app_logo_url", app_name="frappe")
+					app_logo = (
+						app_detail.get("logo")
+						or frappe.get_hooks("app_logo_url", app_name=app)
+						or frappe.get_hooks("app_logo_url", app_name="frappe")
+					)
 					if isinstance(app_logo, list):
 						app_logo = app_logo[0]
 
-					for hidden_app in app_detail.get("hidden_apps", []): # @dokos
+					for hidden_app in app_detail.get("hidden_apps", []):  # @dokos
 						app_list = [ap for ap in app_list if ap["name"] != hidden_app]
 
 					app_list.append(
@@ -52,10 +59,8 @@ def get_route(app_name):
 
 def is_desk_apps(apps):
 	for app in apps:
-		# check if route is /app or /app/* and not /app1 or /app1/*
-		pattern = r"^/app(/.*)?$"
 		route = app.get("route")
-		if route and not re.match(pattern, route):
+		if route and not re.match(DESK_APP_PATTERN, route):
 			return False
 	return True
 
@@ -68,7 +73,7 @@ def get_default_path():
 		return None
 
 	system_default_app = frappe.get_system_settings("default_app")
-	user_default_app = frappe.db.get_value("User", frappe.session.user, "default_app")
+	user_default_app = frappe.get_cached_value("User", frappe.session.user, "default_app")
 	if system_default_app and not user_default_app:
 		return get_route(system_default_app)
 	elif user_default_app:

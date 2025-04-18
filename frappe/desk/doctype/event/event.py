@@ -2,7 +2,7 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeAlias
 from zoneinfo import ZoneInfo
 
 from dateutil import parser
@@ -145,7 +145,7 @@ class Event(WebsiteGenerator):
 		for participant in self.event_participants:
 			if communications := frappe.get_all(
 				"Communication",
-				filters = [
+				filters=[
 					["Communication", "reference_doctype", "=", self.doctype],
 					["Communication", "reference_name", "=", self.name],
 					["Communication Link", "link_doctype", "=", "Contact"],
@@ -156,15 +156,15 @@ class Event(WebsiteGenerator):
 			):
 				for comm in communications:
 					communication = frappe.get_doc("Communication", comm)
-					self.update_communication(self.event_participants, communication) # @dokos
+					self.update_communication(self.event_participants, communication)  # @dokos
 			else:
 				meta = frappe.get_meta("Contact")
 				if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:
-					self.create_communication(self.event_participants) # @dokos
+					self.create_communication(self.event_participants)  # @dokos
 
 	def create_communication(self, participants: "EventParticipants"):
 		communication = frappe.new_doc("Communication")
-		self.update_communication(participants, communication) # @dokos
+		self.update_communication(participants, communication)  # @dokos
 		self.communication = communication.name
 
 	def update_communication(self, participants: "EventParticipants", communication: "Communication"):
@@ -367,7 +367,7 @@ def delete_communication(event, reference_doctype, reference_docname):
 
 	comms = frappe.get_list(
 		"Communication",
-		filters = [
+		filters=[
 			["Communication", "reference_doctype", "=", event.get("doctype")],
 			["Communication", "reference_name", "=", event.get("name")],
 			["Communication Link", "link_doctype", "=", deleted_participant.reference_doctype],
@@ -439,8 +439,9 @@ def get_events(
 	additional_condition=None,
 	ignore_permissions=False,
 ) -> list[frappe._dict]:
-	if not user:
-		user = frappe.session.user
+	user = user or frappe.session.user
+	EventLikeDict: TypeAlias = Event | frappe._dict
+	resolved_events: list[EventLikeDict] = []
 
 	if isinstance(filters, str):
 		filters = json.loads(filters)
@@ -457,7 +458,7 @@ def get_events(
 	if "`tabEvent Participants`" in filter_condition:
 		tables.append("`tabEvent Participants`")
 
-	events = frappe.db.sql(
+	event_candidates: list[EventLikeDict] = frappe.db.sql(
 		"""
 		SELECT `tabEvent`.name,
 				`tabEvent`.subject,
@@ -509,7 +510,7 @@ def get_events(
 			additional_fields=additional_fields,
 			tables=", ".join(tables),
 			filter_condition=filter_condition,
-			reminder_condition="AND coalesce(`tabEvent`.send_reminder, 0)=1" if for_reminder else "",
+			reminder_condition="AND `tabEvent`.send_reminder = 1" if for_reminder else "",
 			limit_condition=f"LIMIT {limit_page_length} OFFSET {limit_start}" if limit_page_length else "",
 			order_by="`tabEvent`.starts_on desc" if limit_page_length else "`tabEvent`.starts_on",
 			additional_condition=additional_condition or "",
@@ -519,28 +520,31 @@ def get_events(
 			"end": end,
 			"user": user,
 		},
-		as_dict=1,
+		as_dict=True,
 	)
 
-	result = []
-	for event in events:
-		if event.get("repeat_this_event"):
+	for event_candidate in event_candidates:
+		if event_candidate.get("repeat_this_event"):
 			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
 			event_end = get_datetime(end).replace(hour=23, minute=59, second=59)
 
 			recurring_events = list(
-				process_recurring_events(event, event_start, event_end, "starts_on", "ends_on", "rrule")
+				process_recurring_events(
+					event_candidate, event_start, event_end, "starts_on", "ends_on", "rrule"
+				)
 			)
 
 			if recurring_events:
-				result.extend(recurring_events)
-			elif event.starts_on <= event_end and (not event.ends_on or event.ends_on >= event_start):
-				result.append(event)
+				resolved_events.extend(recurring_events)
+			elif event_candidate.starts_on <= event_end and (
+				not event_candidate.ends_on or event_candidate.ends_on >= event_start
+			):
+				resolved_events.append(event_candidate)
 
 		else:
-			result.append(event)
+			resolved_events.append(event_candidate)
 
-	return sorted(result, key=lambda d: d["starts_on"])
+	return sorted(resolved_events, key=lambda d: d["starts_on"])
 
 
 # Close events if ends_on or repeat_till is less than now_datetime
@@ -618,18 +622,20 @@ def update_participants_in_event(calendar_event: "Event", google_event: dict):
 		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
 	]
 	in_system_participants = frappe.get_all(
-		"Contact", filters={"email_id": ("in", google_event_participants)}, pluck="email_id" # @dokos
+		"Contact",
+		filters={"email_id": ("in", google_event_participants)},
+		pluck="email_id",  # @dokos
 	)
 
 	existing_calendar_participants = [
 		participant.reference_docname
 		for participant in calendar_event.event_participants
-		if participant.reference_doctype == "Contact" # @dokos
+		if participant.reference_doctype == "Contact"  # @dokos
 	]
 
 	for participant in in_system_participants:
 		if participant not in existing_calendar_participants:
-			calendar_event.add_participant("Contact", participant) # @dokos
+			calendar_event.add_participant("Contact", participant)  # @dokos
 
 	# Add a Guest user to indicate participants not in the system # @dokos
 	# if len(in_system_participants) < len(google_event_participants):
@@ -639,13 +645,15 @@ def update_participants_in_event(calendar_event: "Event", google_event: dict):
 def close_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 
-	if not (event_name := frappe.db.exists(
-		"Event",
-		{
-			"google_calendar_id": account.google_calendar_id,
-			"google_calendar_event_id": event.get("id"),
-		},
-	)):
+	if not (
+		event_name := frappe.db.exists(
+			"Event",
+			{
+				"google_calendar_id": account.google_calendar_id,
+				"google_calendar_event_id": event.get("id"),
+			},
+		)
+	):
 		return
 
 	for key, value in {"send_reminder": 0, "status": "Cancelled"}.items():
@@ -674,7 +682,9 @@ def insert_event_in_google_calendar(doc, method=None):
 	if (
 		not doc.sync_with_google_calendar
 		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
+		or not frappe.db.exists(
+			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
+		)
 	):
 		return
 

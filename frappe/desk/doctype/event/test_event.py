@@ -126,7 +126,7 @@ class TestEvent(IntegrationTestCase):
 		# cleanup
 		ev.delete()
 
-	def test_recurring(self):
+	def test_recurring(self):  # @dokos
 		ev = frappe.get_doc(
 			{
 				"doctype": "Event",

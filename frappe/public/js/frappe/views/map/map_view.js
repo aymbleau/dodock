@@ -20,17 +20,14 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		this.map_id = frappe.dom.get_unique_id();
 		this.$result.html(`<div id="${this.map_id}" class="map-view-container"></div>`);
 
-		L.Icon.Default.imagePath = frappe.utils.map_defaults.image_path;
-		this.map = L.map(this.map_id).setView(
-			frappe.utils.map_defaults.center,
-			frappe.utils.map_defaults.zoom
-		);
+		this.coords.features.forEach((coords) => {
+			const marker = L.geoJSON(coords).bindPopup(
+				frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
+			);
+			this.markerLayer.addLayer(marker);
+		});
 
-		L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
-			attribution:
-				'&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-		}).addTo(this.map);
-	}
+		this.markerLayer.addTo(this.map);
 
 		this.bind_leaflet_locate_control();
 		L.control.scale().addTo(this.map);

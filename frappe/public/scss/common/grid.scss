@@ -508,8 +508,8 @@
 .grid-row-open .form-in-grid {
 	opacity: 1;
 	height: auto;
-	overflow: visible;
-	margin: 0px calc(-1 * var(--margin-md));
+	overflow: auto;
+	margin: auto;
 	padding: var(--padding-sm) var(--padding-md);
 	max-width: 865px;
 	position: fixed;

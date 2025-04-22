@@ -296,4 +296,5 @@ execute:frappe.db.set_single_value("Workspace Settings", "workspace_setup_comple
 frappe.desk.doctype.workspace.patches.update_app
 frappe.patches.v14_0.fix_user_settings_collation
 frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field
-execute:frappe.core.doctype.system_settings.system_settings.sync_system_settings
+execute:frappe.core.doctype.system_settings.system_settings.sync_system_settings 
+frappe.patches.v16_0.remove_deprecated_fields_from_notfication_settings

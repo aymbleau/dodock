@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Framework VERSION\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2024-01-12 01:53+0053\n"
-"PO-Revision-Date: 2024-01-10 16:34+0553\n"
+"POT-Creation-Date: 2025-04-06 09:33+0000\n"
+"PO-Revision-Date: 2025-04-18 21:01\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: developers@frappe.io\n"
 "MIME-Version: 1.0\n"
@@ -34801,22 +34801,6 @@ msgctxt "Company History"
 msgid "Year"
 msgstr "Ano"
 
-#. Label of a Select field in DocType 'Dashboard Chart'
-#: desk/doctype/dashboard_chart/dashboard_chart.json
-msgctxt "Dashboard Chart"
-msgid "Year"
-msgstr "Ano"
-
-#: public/js/frappe/utils/common.js:403
-msgid "Yearly"
-msgstr "Anual"
-
-#. Option for the 'Period' (Select) field in DocType 'Auto Email Report'
-#: email/doctype/auto_email_report/auto_email_report.json
-msgctxt "Auto Email Report"
-msgid "Yearly"
-msgstr "Anual"
-
 #. Option for the 'Frequency' (Select) field in DocType 'Auto Repeat'
 #: automation/doctype/auto_repeat/auto_repeat.json
 msgctxt "Auto Repeat"
@@ -34873,17 +34857,17 @@ msgstr ""
 #: public/js/frappe/views/reports/query_report.js:1513
 #: website/doctype/help_article/templates/help_article.html:25
 msgid "Yes"
-msgstr "sim"
+msgstr "Sim"
 
 #: public/js/frappe/ui/messages.js:32
 msgctxt "Approve confirmation dialog"
 msgid "Yes"
-msgstr "sim"
+msgstr "Sim"
 
 #: public/js/frappe/ui/filters/filter.js:500
 msgctxt "Checkbox is checked"
 msgid "Yes"
-msgstr "sim"
+msgstr "Sim"
 
 #. Option for the 'Require Trusted Certificate' (Select) field in DocType 'LDAP
 #. Settings'
@@ -36554,12 +36538,6 @@ msgstr ""
 msgid "renamed from {0} to {1}"
 msgstr "renomeado de {0} para {1}"
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "repeat"
-msgstr "repetir"
-
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
 #: core/doctype/permission_inspector/permission_inspector.json
@@ -37276,7 +37254,7 @@ msgstr "{0} d"
 
 #: public/js/frappe/utils/pretty_date.js:60
 msgid "{0} days ago"
-msgstr "{0} dias atrás"
+msgstr "há {0} dias"
 
 #: website/doctype/website_settings/website_settings.py:96
 #: website/doctype/website_settings/website_settings.py:116
@@ -37337,7 +37315,7 @@ msgstr "{0} não possui versões controladas."
 
 #: public/js/frappe/utils/pretty_date.js:54
 msgid "{0} hours ago"
-msgstr "{0} horas atrás"
+msgstr "há {0} horas"
 
 #: website/doctype/web_form/templates/web_form.html:145
 msgid "{0} if you are not redirected within {1} seconds"
@@ -37431,7 +37409,7 @@ msgstr "{0} não é um número de telefone válido"
 
 #: model/workflow.py:186
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
-msgstr "{0} não é um estado válido do fluxo de trabalho. Atualize seu fluxo de trabalho e tente novamente."
+msgstr "{0} não é um estado válido do fluxo de trabalho. Atualize o seu fluxo de trabalho e tente novamente."
 
 #: permissions.py:795
 msgid "{0} is not a valid parent DocType for {1}"
@@ -37476,7 +37454,7 @@ msgstr ""
 #: email/doctype/email_account/email_account.py:263 model/naming.py:201
 #: printing/doctype/print_format/print_format.py:93 utils/csvutils.py:131
 msgid "{0} is required"
-msgstr "{0} é necessário"
+msgstr "{0} é obrigatório"
 
 #: public/js/frappe/views/reports/report_view.js:1418
 msgid "{0} is set"
@@ -37489,6 +37467,10 @@ msgstr ""
 #: public/js/frappe/list/list_view.js:1556
 msgid "{0} items selected"
 msgstr "{0} itens selecionados"
+
+#: frappe/core/doctype/user/user.py:1381
+msgid "{0} just impersonated as you. They gave this reason: {1}"
+msgstr ""
 
 #: public/js/frappe/form/footer/form_timeline.js:150
 #: public/js/frappe/form/sidebar/form_sidebar.js:96
@@ -37509,19 +37491,27 @@ msgstr "{0} m"
 
 #: desk/notifications.py:373
 msgid "{0} mentioned you in a comment in {1} {2}"
-msgstr "{0} fez referência a você em um comentário em {1} {2}"
+msgstr "{0} mencionou-o num comentário em {1} {2}"
 
 #: public/js/frappe/utils/pretty_date.js:50
 msgid "{0} minutes ago"
-msgstr "há {0} minutos atrás"
+msgstr "há {0} minutos"
 
 #: public/js/frappe/utils/pretty_date.js:68
 msgid "{0} months ago"
-msgstr "há {0} meses atrás"
+msgstr "há {0} meses"
 
 #: model/document.py:1564
 msgid "{0} must be after {1}"
-msgstr "{0} deve ser depois de {1}"
+msgstr "{0} deve ser posterior a {1}"
+
+#: frappe/model/document.py:1585
+msgid "{0} must be beginning with '{1}'"
+msgstr ""
+
+#: frappe/model/document.py:1587
+msgid "{0} must be equal to '{1}'"
+msgstr ""
 
 #: utils/csvutils.py:136
 msgid "{0} must be one of {1}"
@@ -37533,7 +37523,11 @@ msgstr "{0} deve ser definido primeiro"
 
 #: model/base_document.py:629
 msgid "{0} must be unique"
-msgstr "{0} deve ser exclusivo"
+msgstr "{0} deve ser único"
+
+#: frappe/model/document.py:1589
+msgid "{0} must be {1} {2}"
+msgstr ""
 
 #: core/doctype/language/language.py:42
 msgid ""
@@ -37551,7 +37545,7 @@ msgstr "Não é permitido alterar o nome de {0}"
 
 #: desk/doctype/desktop_icon/desktop_icon.py:371
 msgid "{0} not found"
-msgstr "{0} não encontrado"
+msgstr "{0} não foi encontrado"
 
 #: core/doctype/report/report.py:416 public/js/frappe/list/list_view.js:956
 msgid "{0} of {1}"
@@ -37571,7 +37565,7 @@ msgstr "{0} ou {1}"
 
 #: core/doctype/user_permission/user_permission_list.js:177
 msgid "{0} record deleted"
-msgstr "{0} registro excluído"
+msgstr "{0} registo eliminado"
 
 #: public/js/frappe/logtypes.js:22
 msgid "{0} records are not automatically deleted."
@@ -37583,11 +37577,11 @@ msgstr ""
 
 #: core/doctype/user_permission/user_permission_list.js:179
 msgid "{0} records deleted"
-msgstr "{0} registros excluídos"
+msgstr "{0} registos eliminados"
 
 #: public/js/frappe/data_import/data_exporter.js:225
 msgid "{0} records will be exported"
-msgstr "{0} registros serão exportados"
+msgstr "Vão ser exportados {0} registos"
 
 #: public/js/frappe/form/footer/form_timeline.js:419
 msgctxt "Form timeline"
@@ -37601,21 +37595,25 @@ msgstr ""
 #: social/doctype/energy_point_log/energy_point_log.py:139
 #: social/doctype/energy_point_log/energy_point_log.py:178
 msgid "{0} reverted your point on {1}"
-msgstr "{0} reverteu seu ponto em {1}"
+msgstr "{0} reverteu o seu ponto em {1}"
 
 #: social/doctype/energy_point_log/energy_point_log.py:141
 #: social/doctype/energy_point_log/energy_point_log.py:180
 msgid "{0} reverted your points on {1}"
-msgstr "{0} reverteu seus pontos em {1}"
+msgstr "{0} reverteu os seus pontos em {1}"
 
 #: public/js/frappe/utils/energy_point_utils.js:44
 #: public/js/frappe/utils/energy_point_utils.js:59
 msgid "{0} reverted {1}"
-msgstr "{0} revertido {1}"
+msgstr "{0} reverteu {1}"
+
+#: frappe/public/js/frappe/roles_editor.js:62
+msgid "{0} role does not have permission on any doctype"
+msgstr ""
 
 #: desk/query_report.py:583
 msgid "{0} saved successfully"
-msgstr "{0} salvo com sucesso"
+msgstr "{0} guardado com sucesso"
 
 #: desk/doctype/todo/todo.py:44
 msgid "{0} self assigned this task: {1}"
@@ -37687,7 +37685,7 @@ msgstr "{0} w"
 
 #: public/js/frappe/utils/pretty_date.js:64
 msgid "{0} weeks ago"
-msgstr "há {0} semanas atrás"
+msgstr "há {0} semanas"
 
 #: public/js/frappe/utils/pretty_date.js:39
 msgid "{0} y"
@@ -37695,7 +37693,7 @@ msgstr "{0} a"
 
 #: public/js/frappe/utils/pretty_date.js:72
 msgid "{0} years ago"
-msgstr "{0} anos atrás"
+msgstr "há {0} anos"
 
 #: public/js/frappe/form/link_selector.js:219
 msgid "{0} {1} added"
@@ -37731,7 +37729,7 @@ msgstr "{0} {1} não foi encontrado"
 
 #: model/delete_doc.py:231
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
-msgstr "{0} {1}: O registro enviado não pode ser excluído. Você deve {2} cancelar {3} primeiro."
+msgstr "{0} {1}: O registo submetido não pode ser eliminado. Tem de {2} Cancelar {3} primeiro."
 
 #: model/base_document.py:988
 msgid "{0}, Row {1}"
@@ -37743,7 +37741,7 @@ msgstr "{0}: '{1}' ({3}) vai ficar truncado, pois os caracteres máximos permiti
 
 #: core/doctype/doctype/doctype.py:1741
 msgid "{0}: Cannot set Amend without Cancel"
-msgstr "{0}: Não é possível Alterar sem Cancelar"
+msgstr "{0}: Não é possível Corrigir sem Cancelar"
 
 #: core/doctype/doctype/doctype.py:1759
 msgid "{0}: Cannot set Assign Amend if not Submittable"
@@ -37755,7 +37753,7 @@ msgstr "{0}: Não é possível Atribuir o Envio se não poder ser Enviado"
 
 #: core/doctype/doctype/doctype.py:1736
 msgid "{0}: Cannot set Cancel without Submit"
-msgstr "{0}: Não é possível Cancelar sem Enviar"
+msgstr "{0}: Não é possível Cancelar sem Submeter"
 
 #: core/doctype/doctype/doctype.py:1743
 msgid "{0}: Cannot set Import without Create"
@@ -37775,7 +37773,7 @@ msgstr "{0}: falha ao anexar novo documento recorrente. Para ativar o anexo de d
 
 #: core/doctype/doctype/doctype.py:1377
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
-msgstr "{0}: o campo &#39;{1}&#39; não pode ser definido como Único, pois possui valores não exclusivos"
+msgstr "{0}: O campo '{1}' não pode ser definido como Único, uma vez que possui valores não exclusivos"
 
 #: core/doctype/doctype/doctype.py:1285
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"

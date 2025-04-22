@@ -2,11 +2,7 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from typing import TYPE_CHECKING, TypeAlias
-from zoneinfo import ZoneInfo
-
-from dateutil import parser
-from googleapiclient.errors import HttpError
+from datetime import date, datetime
 
 import frappe
 from frappe import _
@@ -395,7 +391,7 @@ def has_permission(doc, user):
 
 
 def send_event_digest():
-	today = nowdate()
+	today = getdate()
 
 	# select only those users that have event reminder email notifications enabled
 	users = [

@@ -163,7 +163,10 @@ class EmailQueue(Document):
 		return True
 
 	def send(
-		self, smtp_server_instance: SMTPServer = None, frappe_mail_client: FrappeMail = None, force_send=False
+		self,
+		smtp_server_instance: SMTPServer = None,
+		frappe_mail_client: FrappeMail = None,
+		force_send: bool = False,
 	):
 		"""Send emails to recipients."""
 		if not self.can_send_now() and not force_send:
@@ -454,7 +457,7 @@ def retry_sending(queues: str | list[str]):
 
 
 @frappe.whitelist()
-def send_now(name, force_send=False):
+def send_now(name, force_send: bool = False):
 	record = EmailQueue.find(name)
 	if record:
 		record.check_permission()

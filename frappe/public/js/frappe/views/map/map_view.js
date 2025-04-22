@@ -10,140 +10,57 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		return "Map";
 	}
 
-	async setup_defaults() {
-		await super.setup_defaults();
+	setup_defaults() {
+		this.hide_sort_selector = true;
+		super.setup_defaults();
 		this.page_title = __("{0} Map", [this.page_title]);
 	}
 
-	get_fields() {
-		this.gelocation_fields = this.meta.fields
-			.filter((f) => f.fieldtype === "Geolocation")
-			.map((f) => f.fieldname);
-		this.gelocation_fields.forEach((fieldname) => {
-			this.fields.push([fieldname, this.doctype]);
-		});
-		return super.get_fields();
-	}
-
-	get_list_fields() {
-		this.list_fields = this.meta.fields
-			.filter((f) => f.in_list_view === 1 || f.in_preview === 1)
-			.reduce((prev, curr) => {
-				return Object.assign(prev, { [curr.fieldname]: curr.label });
-			}, {});
-	}
-
 	setup_view() {
-		this.sort_selector.wrapper.hide();
-		this.list_sidebar && this.list_sidebar.parent.find(".list-tag-preview").hide();
-	}
+		this.map_id = frappe.dom.get_unique_id();
+		this.$result.html(`<div id="${this.map_id}" class="map-view-container"></div>`);
 
-	prepare_data(data) {
-		super.prepare_data(data);
-		this.get_list_fields();
-	}
+		this.coords.features.forEach((coords) => {
+			const marker = L.geoJSON(coords).bindPopup(
+				frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
+			);
+			this.markerLayer.addLayer(marker);
+		});
 
-	async before_refresh() {
-		await frappe.require(this.required_libs);
-		super.before_refresh();
+		this.markerLayer.addTo(this.map);
+
+		this.bind_leaflet_locate_control();
+		L.control.scale().addTo(this.map);
 	}
 
 	render() {
-		this.make_wrapper();
-		this.bind_leaflet_map();
-		this.bind_leaflet_draw_control();
-		this.render_map();
+		this.get_coords().then(() => {
+			this.render_map_data();
+		});
+		this.$paging_area.find(".level-left").append("<div></div>");
 	}
 
-	make_wrapper() {
-		this.$result.empty();
+	render_map_data() {
+		// Clear existing markers
+		if (this.markerLayer) {
+			this.map.removeLayer(this.markerLayer);
+		}
 
-		this.map_id = frappe.dom.get_unique_id();
-		this.map_area = $(
-			`<div class="map-wrapper border">
-				<div id=${this.map_id} style="min-height: calc(100vh - 284px); z-index: 1; max-width:100%"></div>
-			</div>`
-		);
-		this.map_area.prependTo(this.$result);
-	}
+		if (this.coords.features && this.coords.features.length) {
+			this.markerLayer = L.featureGroup();
 
-	bind_leaflet_map() {
-		var circleToGeoJSON = L.Circle.prototype.toGeoJSON;
-		L.Circle.include({
-			toGeoJSON: function () {
-				var feature = circleToGeoJSON.call(this);
-				feature.properties = {
-					point_type: "circle",
-					radius: this.getRadius(),
-				};
-				return feature;
-			},
-		});
+			this.coords.features.forEach((coords) => {
+				const marker = L.geoJSON(coords).bindPopup(
+					frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
+				);
+				this.markerLayer.addLayer(marker);
+			});
 
-		L.CircleMarker.include({
-			toGeoJSON: function () {
-				var feature = circleToGeoJSON.call(this);
-				feature.properties = {
-					point_type: "circlemarker",
-					radius: this.getRadius(),
-				};
-				return feature;
-			},
-		});
+			this.markerLayer.addTo(this.map);
 
-		L.Icon.Default.imagePath = frappe.utils.map_defaults.image_path;
-		this.map = L.map(this.map_id).setView(
-			frappe.utils.map_defaults.center,
-			frappe.utils.map_defaults.zoom
-		);
-
-		L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
-			attribution:
-				'&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-		}).addTo(this.map);
-	}
-
-	bind_leaflet_draw_control() {
-		this.editableLayers = new L.FeatureGroup();
-
-		var options = {
-			position: "topleft",
-			draw: {
-				polyline: {
-					shapeOptions: {
-						color: frappe.ui.color.get("blue"),
-						weight: 5,
-					},
-				},
-				polygon: false,
-				marker: false,
-				circle: false,
-				circlemarker: false,
-				rectangle: false,
-			},
-			edit: {
-				featureGroup: this.editableLayers,
-				remove: false,
-			},
-		};
-
-		// create control and add to map
-		this.drawControl = new L.Control.Draw(options);
-		this.map.addControl(this.drawControl);
-
-		this.map.on("draw:created", (e) => {
-			var type = e.layerType,
-				layer = e.layer;
-			if (type === "marker") {
-				layer.bindPopup("Marker");
-			}
-			this.editableLayers.addLayer(layer);
-		});
-
-		this.map.on("draw:deleted draw:edited", (e) => {
-			var layer = e.layer;
-			this.editableLayers.removeLayer(layer);
-		});
+			// Fit bounds to show all markers
+			this.map.fitBounds(this.markerLayer.getBounds());
+		}
 	}
 
 	render_map() {
@@ -232,16 +149,9 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		return `<b>${value.name}</b>`;
 	}
 
-	get required_libs() {
-		return [
-			"assets/frappe/js/lib/leaflet_easy_button/easy-button.css",
-			"assets/frappe/js/lib/leaflet_control_locate/L.Control.Locate.css",
-			"assets/frappe/js/lib/leaflet_draw/leaflet.draw.css",
-			"assets/frappe/js/lib/leaflet/leaflet.css",
-			"assets/frappe/js/lib/leaflet/leaflet.js",
-			"assets/frappe/js/lib/leaflet_easy_button/easy-button.js",
-			"assets/frappe/js/lib/leaflet_draw/leaflet.draw.js",
-			"assets/frappe/js/lib/leaflet_control_locate/L.Control.Locate.js",
-		];
+	bind_leaflet_locate_control() {
+		// To request location update and set location, sets current geolocation on load
+		this.locate_control = L.control.locate({ position: "topright" });
+		this.locate_control.addTo(this.map);
 	}
 };

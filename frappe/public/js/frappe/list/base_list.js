@@ -864,7 +864,9 @@ class FilterArea {
 		const standard_filter_fields = doctype_fields.filter(
 			(df) =>
 				df.fieldname === title_field ||
-				(df.in_standard_filter && frappe.model.is_value_type(df.fieldtype))
+				(df.in_standard_filter &&
+					frappe.model.is_value_type(df.fieldtype) &&
+					frappe.perm.has_perm(this.list_view.doctype, df.permlevel))
 		);
 
 		fields = fields.concat(
@@ -881,6 +883,7 @@ class FilterArea {
 						"Data",
 						"Code",
 						"Phone",
+						"JSON",
 						"Read Only",
 					].includes(fieldtype)
 				) {

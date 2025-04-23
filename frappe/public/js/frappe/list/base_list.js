@@ -868,7 +868,7 @@ class FilterArea {
 				if (
 					df.fieldtype == "Link" &&
 					df.options &&
-					frappe.boot.nested_set_doctypes.includes(df.options)
+					(frappe.boot.nested_set_doctypes || frappe.boot.treeviews).includes(df.options)
 				) {
 					condition = "descendants of (inclusive)";
 				}

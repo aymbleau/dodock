@@ -1528,10 +1528,15 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 	}
 
-	add_multioption_dialog(label, options, group) { // @dokos
-		this.add_custom_button(label, () => {
-			new frappe.ui.form.MultiOptionsDialog(options)
-		}, group)
+	add_multioption_dialog(label, options, group) {
+		// @dokos
+		this.add_custom_button(
+			label,
+			() => {
+				new frappe.ui.form.MultiOptionsDialog(options);
+			},
+			group
+		);
 	}
 
 	scroll_to_element() {
@@ -2120,16 +2125,11 @@ frappe.ui.form.Form = class FrappeForm {
 					frappe.model.docinfo[doctype][docname][key].splice(docindex, 1);
 				}
 			}
-			// no need to update timeline of owner of comment
-			// gets handled via comment submit code
-			if (
-				!(
-					["add", "update"].includes(action) &&
-					doc.doctype === "Comment" &&
-					doc.owner === frappe.session.user
-				)
-			) {
-				this.timeline && this.timeline.refresh();
+
+			this.timeline && this.timeline.refresh();
+
+			if (["add", "delete"].includes(action) && doc.doctype === "Comment") {
+				this.footer.refresh_comments_count();
 			}
 		});
 	}

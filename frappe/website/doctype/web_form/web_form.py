@@ -419,7 +419,7 @@ def get_context(context):
 
 		messages.extend(col.get("label") if col else "" for col in self.list_columns)
 
-		for msg in messages:
+		for txt in messages:
 			msgs[txt] = _(txt, context=self.doc_type)
 
 		context.translated_messages.update(msgs)
@@ -688,6 +688,12 @@ def get_context(context):
 				permitted_attachments.append(_add_attachment(attachment))
 
 		return permitted_attachments
+
+	def webform_validate_doc(self, doc) -> None:  # @dokos
+		self.validate_mandatory(doc)
+
+	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
+		return doc.run_method("on_webform_save", webform=self)
 
 
 def get_web_form_module(doc):

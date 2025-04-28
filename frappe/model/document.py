@@ -671,9 +671,7 @@ class Document(BaseDocument, DocRef):
 	def set_new_name(self, draft_name=False, force=False, set_name=None, set_child_names=True):
 		"""Calls `frappe.naming.set_new_name` for parent and child docs."""
 
-		if draft_name and self.flags.draft_name_set and not force and not set_name:
-			return
-		elif not draft_name and self.flags.name_set and not force and not set_name:
+		if (frappe.flags.api_name_set or self.flags.name_set) and not force:
 			return
 
 		autoname = self.meta.autoname or ""

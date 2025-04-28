@@ -91,7 +91,7 @@ def add(args=None, *, ignore_permissions=False):
 					"allocated_to": assign_to,
 					"reference_type": args["doctype"],
 					"reference_name": str(args["name"]),
-					"description": str(description), # @dokos
+					"description": description, # @dokos
 					"priority": args.get("priority", "Medium"),
 					"status": "Open",
 					"date": args.get("date", nowdate()),

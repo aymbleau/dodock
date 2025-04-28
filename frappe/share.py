@@ -156,7 +156,7 @@ def _get_users(doc: "Document") -> list:
 			"owner",
 			"creation",
 		],
-		filters=dict(share_doctype=doc.doctype, share_name=doc.name),
+		filters=dict(share_doctype=doc.doctype, share_name=str(doc.name)),
 	)
 
 

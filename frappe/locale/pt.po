@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Framework VERSION\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2025-04-06 09:33+0000\n"
-"PO-Revision-Date: 2025-04-18 21:01\n"
+"POT-Creation-Date: 2025-04-27 09:33+0000\n"
+"PO-Revision-Date: 2025-04-28 23:59\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: developers@frappe.io\n"
 "MIME-Version: 1.0\n"
@@ -132,51 +132,8 @@ msgctxt "Currency"
 msgid "#,###.###"
 msgstr ""
 
-#. Option for the 'Number Format' (Select) field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
-msgid "#,###.###"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'Currency'
-#: geo/doctype/currency/currency.json
-msgctxt "Currency"
-msgid "#,##,###.##"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
-msgid "#,##,###.##"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'Currency'
-#: geo/doctype/currency/currency.json
-msgctxt "Currency"
-msgid "#.###"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
-msgid "#.###"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'Currency'
-#: geo/doctype/currency/currency.json
-msgctxt "Currency"
-msgid "#.###,##"
-msgstr ""
-
-#. Option for the 'Number Format' (Select) field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
-msgid "#.###,##"
-msgstr ""
-
-#: public/js/frappe/ui/toolbar/tag_utils.js:21
-#: public/js/frappe/ui/toolbar/tag_utils.js:22
-msgid "#{0}"
+#: frappe/model/rename_doc.py:704
+msgid "** Failed: {0} to {1}: {2}"
 msgstr ""
 
 #. Label of a Code field in DocType 'Website Settings'
@@ -250,7 +207,7 @@ msgstr ""
 msgid "1 Google Calendar Event synced."
 msgstr "1 Evento do Google Agenda sincronizado."
 
-#: website/doctype/blog_post/blog_post.py:378
+#: frappe/website/doctype/blog_post/blog_post.py:380
 msgid "1 comment"
 msgstr "1 comentário"
 
@@ -720,7 +677,7 @@ msgstr ""
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr ""
 
-#: website/doctype/blog_post/blog_post.py:93
+#: frappe/website/doctype/blog_post/blog_post.py:92
 msgid "A featured post must have a cover image"
 msgstr "Uma postagem em destaque deve ter uma imagem de capa"
 
@@ -1035,9 +992,20 @@ msgid "Action"
 msgstr "Ação"
 
 #. Option for the 'Item Type' (Select) field in DocType 'Navbar Item'
-#. Label of a Data field in DocType 'Navbar Item'
-#: core/doctype/navbar_item/navbar_item.json
-msgctxt "Navbar Item"
+#. Label of the action (Data) field in DocType 'Navbar Item'
+#. Label of the action (Select) field in DocType 'Onboarding Step'
+#. Label of the action (Select) field in DocType 'Email Flag Queue'
+#. Label of the action (Link) field in DocType 'Workflow Transition'
+#: frappe/core/doctype/amended_document_naming_settings/amended_document_naming_settings.json
+#: frappe/core/doctype/navbar_item/navbar_item.json
+#: frappe/desk/doctype/onboarding_step/onboarding_step.json
+#: frappe/email/doctype/email_flag_queue/email_flag_queue.json
+#: frappe/email/doctype/email_group/email_group.js:34
+#: frappe/email/doctype/email_group/email_group.js:63
+#: frappe/email/doctype/email_group/email_group.js:72
+#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:37
+#: frappe/workflow/doctype/workflow_transition/workflow_transition.json
+#: frappe/workflow/page/workflow_builder/workflow_builder.js:37
 msgid "Action"
 msgstr "Ação"
 
@@ -1195,21 +1163,16 @@ msgctxt "Activity Log"
 msgid "Activity Log"
 msgstr "Registo de Atividade"
 
-#. Linked DocType in User's connections
-#: core/doctype/user/user.json
-msgctxt "User"
-msgid "Activity Log"
-msgstr "Registo de Atividade"
-
-#: core/page/permission_manager/permission_manager.js:465
-#: email/doctype/email_group/email_group.js:60
-#: public/js/frappe/form/grid_row.js:468
-#: public/js/frappe/form/sidebar/assign_to.js:100
-#: public/js/frappe/list/bulk_operations.js:372
-#: public/js/frappe/views/dashboard/dashboard_view.js:440
-#: public/js/frappe/views/reports/query_report.js:265
-#: public/js/frappe/views/reports/query_report.js:293
-#: public/js/frappe/widgets/widget_dialog.js:30
+#: frappe/core/page/permission_manager/permission_manager.js:475
+#: frappe/email/doctype/email_group/email_group.js:60
+#: frappe/public/js/frappe/form/grid_row.js:485
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:101
+#: frappe/public/js/frappe/form/templates/set_sharing.html:68
+#: frappe/public/js/frappe/list/bulk_operations.js:437
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:441
+#: frappe/public/js/frappe/views/reports/query_report.js:267
+#: frappe/public/js/frappe/views/reports/query_report.js:295
+#: frappe/public/js/frappe/widgets/widget_dialog.js:30
 msgid "Add"
 msgstr "Adicionar"
 
@@ -1294,7 +1257,8 @@ msgctxt "Web Page Block"
 msgid "Add Gray Background"
 msgstr "Adicionar fundo cinza"
 
-#: public/js/frappe/ui/group_by/group_by.js:417
+#: frappe/public/js/frappe/ui/group_by/group_by.js:230
+#: frappe/public/js/frappe/ui/group_by/group_by.js:423
 msgid "Add Group"
 msgstr "Adicionar grupo"
 
@@ -1312,11 +1276,7 @@ msgctxt "Email Group"
 msgid "Add Query Parameters"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/review.js:45
-msgid "Add Review"
-msgstr "Adicione uma avaliação"
-
-#: core/doctype/user/user.py:768
+#: frappe/core/doctype/user/user.py:806
 msgid "Add Roles"
 msgstr ""
 
@@ -1420,7 +1380,7 @@ msgstr "Adicionar script para tabela filho"
 msgid "Add to Dashboard"
 msgstr "Adicionar ao painel"
 
-#: public/js/frappe/form/sidebar/assign_to.js:98
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:99
 msgid "Add to ToDo"
 msgstr "Adicionar ao ToDo"
 
@@ -1579,11 +1539,11 @@ msgstr "Administração"
 msgid "Administrator"
 msgstr "Administrador"
 
-#: core/doctype/user/user.py:1180
+#: frappe/core/doctype/user/user.py:1211
 msgid "Administrator Logged In"
 msgstr "Administrador com Sessão Iniciada"
 
-#: core/doctype/user/user.py:1174
+#: frappe/core/doctype/user/user.py:1205
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr "O administrador acedeu {0} em {1} através do Endereço IP {2}."
 
@@ -1790,16 +1750,7 @@ msgctxt "ToDo"
 msgid "Allocated To"
 msgstr "Atribuídos A"
 
-#. Label of a Check field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Allot Points To Assigned Users"
-msgstr "Atribuir pontos aos usuários atribuídos"
-
-#: templates/includes/oauth_confirmation.html:15
-msgid "Allow"
-msgstr "Permitir"
-
+#. Label of the allow (Link) field in DocType 'User Permission'
 #. Option for the 'Sign ups' (Select) field in DocType 'Social Login Key'
 #: integrations/doctype/social_login_key/social_login_key.json
 msgctxt "Social Login Key"
@@ -2155,7 +2106,7 @@ msgstr ""
 msgid "Allowing DocType, DocType. Be careful!"
 msgstr "Está a permitir DocType. Tenha cuidado !"
 
-#: core/doctype/user/user.py:977
+#: frappe/core/doctype/user/user.py:1021
 msgid "Already Registered"
 msgstr "Já Está Registado"
 
@@ -2311,7 +2262,7 @@ msgstr "Anônimo"
 msgid "Another transaction is blocking this one. Please try again in a few seconds."
 msgstr "Outra transação está a bloquear esta. Por favor, tente novamente após alguns segundos."
 
-#: model/rename_doc.py:380
+#: frappe/model/rename_doc.py:379
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "Já existe outro {0} com o nome {1}, Por favor, selecione outro nome"
 
@@ -2399,7 +2350,7 @@ msgstr "App chave secreta"
 msgid "App not found for module: {0}"
 msgstr ""
 
-#: __init__.py:1677
+#: frappe/__init__.py:1447
 msgid "App {0} is not installed"
 msgstr "A app {0} não está instalada"
 
@@ -2493,15 +2444,9 @@ msgstr "Aplicar permissões de documento"
 msgid "Apply Filters"
 msgstr ""
 
-#. Label of a Check field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Apply Only Once"
-msgstr "Aplicar apenas uma vez"
-
-#. Label of a Check field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
+#. Label of the apply_strict_user_permissions (Check) field in DocType 'System
+#. Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
 msgid "Apply Strict User Permissions"
 msgstr "Aplicar permissões de usuário estrito"
 
@@ -2536,32 +2481,15 @@ msgctxt "DocPerm"
 msgid "Apply this rule if the User is the Owner"
 msgstr "Aplicar esta regra se o Utilizador for o Proprietário"
 
-#. Description of the 'Apply Only Once' (Check) field in DocType 'Energy Point
-#. Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Apply this rule only once per document"
-msgstr "Aplique esta regra apenas uma vez por documento"
-
-#: core/doctype/user_permission/user_permission_list.js:75
+#: frappe/core/doctype/user_permission/user_permission_list.js:75
 msgid "Apply to all Documents Types"
 msgstr "Aplicar a todos os tipos de documentos"
 
-#: model/workflow.py:265
+#: frappe/model/workflow.py:266
 msgid "Applying: {0}"
 msgstr "Aplicando: {0}"
 
-#: public/js/frappe/form/sidebar/review.js:62
-msgid "Appreciate"
-msgstr "Apreciar"
-
-#. Option for the 'Type' (Select) field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Appreciation"
-msgstr "Apreciação"
-
-#: website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:111
+#: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:115
 msgid "Approval Required"
 msgstr "Aprovação necessária"
 
@@ -2659,14 +2587,18 @@ msgctxt "Assignment Rule"
 msgid "Assign Condition"
 msgstr "Atribuir condição"
 
-#: public/js/frappe/form/sidebar/assign_to.js:163
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:190
 msgid "Assign To"
 msgstr "Atribuir A"
 
 #: public/js/frappe/list/list_view.js:1804
 msgctxt "Button in list view actions menu"
 msgid "Assign To"
-msgstr "Atribuir A"
+msgstr ""
+
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:181
+msgid "Assign To User Group"
+msgstr ""
 
 #. Label of a Section Break field in DocType 'Assignment Rule'
 #: automation/doctype/assignment_rule/assignment_rule.json
@@ -2674,7 +2606,7 @@ msgctxt "Assignment Rule"
 msgid "Assign To Users"
 msgstr "Atribuir aos usuários"
 
-#: public/js/frappe/form/sidebar/assign_to.js:232
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:260
 msgid "Assign a user"
 msgstr ""
 
@@ -2682,7 +2614,7 @@ msgstr ""
 msgid "Assign one by one, in sequence"
 msgstr "Atribuir um por um, em seqüência"
 
-#: public/js/frappe/form/sidebar/assign_to.js:154
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:174
 msgid "Assign to me"
 msgstr "Atribuir a mim"
 
@@ -2737,7 +2669,7 @@ msgstr "Atribuído A"
 msgid "Assigned To/Owner"
 msgstr "Atribuído A/Proprietário"
 
-#: public/js/frappe/form/sidebar/assign_to.js:241
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:269
 msgid "Assigning..."
 msgstr ""
 
@@ -2814,7 +2746,7 @@ msgctxt "Assignment Rule"
 msgid "Assignment Rules"
 msgstr "Regras de Atribuição"
 
-#: desk/doctype/notification_log/notification_log.py:157
+#: frappe/desk/doctype/notification_log/notification_log.py:152
 msgid "Assignment Update on {0}"
 msgstr "Atualização de atribuição em {0}"
 
@@ -2826,7 +2758,10 @@ msgstr "Atribuição para {0} {1}"
 msgid "Assignment of {0} removed by {1}"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/assign_to.js:227
+#. Label of the enable_email_assignment (Check) field in DocType 'Notification
+#. Settings'
+#: frappe/desk/doctype/notification_settings/notification_settings.json
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:255
 msgid "Assignments"
 msgstr "atribuições"
 
@@ -3170,8 +3105,7 @@ msgstr "Auto"
 
 #. Option for the 'Skip Authorization' (Select) field in DocType 'OAuth
 #. Provider Settings'
-#: integrations/doctype/oauth_provider_settings/oauth_provider_settings.json
-msgctxt "OAuth Provider Settings"
+#: frappe/integrations/doctype/oauth_provider_settings/oauth_provider_settings.json
 msgid "Auto"
 msgstr "Auto"
 
@@ -3371,7 +3305,7 @@ msgctxt "Number Card"
 msgid "Average"
 msgstr "Média"
 
-#: public/js/frappe/ui/group_by/group_by.js:332
+#: frappe/public/js/frappe/ui/group_by/group_by.js:338
 msgid "Average of {0}"
 msgstr "Média de {0}"
 
@@ -3846,11 +3780,11 @@ msgid "Blocked"
 msgstr "Bloqueado"
 
 #. Label of a Card Break in the Website Workspace
-#: website/doctype/blog_post/blog_post.py:239
-#: website/doctype/blog_post/templates/blog_post.html:13
-#: website/doctype/blog_post/templates/blog_post_list.html:2
-#: website/doctype/blog_post/templates/blog_post_list.html:11
-#: website/workspace/website/website.json
+#: frappe/website/doctype/blog_post/blog_post.py:245
+#: frappe/website/doctype/blog_post/templates/blog_post.html:13
+#: frappe/website/doctype/blog_post/templates/blog_post_list.html:2
+#: frappe/website/doctype/blog_post/templates/blog_post_list.html:11
+#: frappe/website/workspace/website/website.json
 msgid "Blog"
 msgstr "Blog"
 
@@ -4162,7 +4096,7 @@ msgctxt "Bulk Update"
 msgid "Bulk Update"
 msgstr "Atualização em Massa"
 
-#: model/workflow.py:253
+#: frappe/model/workflow.py:254
 msgid "Bulk approval only support up to 500 documents."
 msgstr ""
 
@@ -4492,12 +4426,24 @@ msgctxt "User Type"
 msgid "Can only list down the document types which has been linked to the User document type."
 msgstr ""
 
-#: model/rename_doc.py:367
+#: frappe/desk/form/document_follow.py:48
+msgid "Can't follow since changes are not tracked."
+msgstr ""
+
+#: frappe/model/rename_doc.py:366
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr ""
 
-#: core/doctype/doctype/doctype_list.js:113
-#: public/js/frappe/form/reminders.js:54
+#. Label of the cancel (Check) field in DocType 'Custom DocPerm'
+#. Label of the cancel (Check) field in DocType 'DocPerm'
+#. Label of the cancel (Check) field in DocType 'User Document Type'
+#. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/doctype/doctype_list.js:130
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/public/js/frappe/form/reminders.js:54
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4611,7 +4557,7 @@ msgstr "Cancelando documentos"
 msgid "Cancelling {0}"
 msgstr "Cancelando {0}"
 
-#: core/doctype/prepared_report/prepared_report.py:244
+#: frappe/core/doctype/prepared_report/prepared_report.py:260
 msgid "Cannot Download Report due to insufficient permissions"
 msgstr ""
 
@@ -4795,16 +4741,11 @@ msgstr ""
 msgid "Cannot update private workspace of other users"
 msgstr ""
 
-#: desk/doctype/bulk_update/bulk_update.js:26
-#: public/js/frappe/list/bulk_operations.js:301
-msgid "Cannot update {0}"
-msgstr "Não é possível atualizar {0}"
-
-#: model/db_query.py:1125
+#: frappe/model/db_query.py:1117
 msgid "Cannot use sub-query in order by"
 msgstr "não pode usar sub-consulta, a fim de"
 
-#: model/db_query.py:1143
+#: frappe/model/db_query.py:1136
 msgid "Cannot use {0} in order/group by"
 msgstr ""
 
@@ -4924,11 +4865,6 @@ msgstr "Alterar Senha"
 #: public/js/print_format_builder/print_format_builder.bundle.js:27
 msgid "Change Print Format"
 msgstr ""
-
-#: desk/page/user_profile/user_profile_controller.js:51
-#: desk/page/user_profile/user_profile_controller.js:59
-msgid "Change User"
-msgstr "Mudar usuário"
 
 #. Description of the 'Update Series Counter' (Section Break) field in DocType
 #. 'Document Naming Settings'
@@ -5095,7 +5031,7 @@ msgstr "Selecione esta opção se deseja forçar o utilizador a selecionar uma s
 msgid "Checking broken links..."
 msgstr ""
 
-#: public/js/frappe/desk.js:214
+#: frappe/public/js/frappe/desk.js:234
 msgid "Checking one moment"
 msgstr "Verificando um momento"
 
@@ -5729,8 +5665,11 @@ msgid "Comment"
 msgstr "Comente"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
-#: core/doctype/comment/comment.json
-msgctxt "Comment"
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/doctype/version/version_view.html:3
+#: frappe/public/js/frappe/form/controls/comment.js:9
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:237
+#: frappe/templates/includes/comments/comments.html:34
 msgid "Comment"
 msgstr "Comente"
 
@@ -5782,9 +5721,14 @@ msgctxt "Blog Settings"
 msgid "Comment limit per hour"
 msgstr ""
 
-#: model/__init__.py:150 model/meta.py:54 public/js/frappe/model/meta.js:206
-#: public/js/frappe/model/model.js:125
-#: website/doctype/web_form/templates/web_form.html:119
+#: frappe/desk/form/utils.py:75
+msgid "Comment publicity can only be updated by the original author or a System Manager."
+msgstr ""
+
+#: frappe/model/meta.py:57 frappe/public/js/frappe/form/controls/comment.js:9
+#: frappe/public/js/frappe/model/meta.js:209
+#: frappe/public/js/frappe/model/model.js:135
+#: frappe/website/doctype/web_form/templates/web_form.html:122
 msgid "Comments"
 msgstr "Comentários"
 
@@ -5868,10 +5812,6 @@ msgctxt "Communication"
 msgid "Communication Type"
 msgstr "Tipo de Comunicação"
 
-#: desk/page/leaderboard/leaderboard.js:112
-msgid "Company"
-msgstr "Empresa"
-
 #. Name of a DocType
 #: website/doctype/company_history/company_history.json www/about.html:29
 msgid "Company History"
@@ -5913,7 +5853,7 @@ msgctxt "Scheduled Job Log"
 msgid "Complete"
 msgstr "Concluído"
 
-#: public/js/frappe/form/sidebar/assign_to.js:176
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:203
 msgid "Complete By"
 msgstr "Concluído Por"
 
@@ -5983,27 +5923,26 @@ msgctxt "Bulk Update"
 msgid "Condition"
 msgstr "Condição"
 
-#. Label of a Select field in DocType 'Document Naming Rule Condition'
-#: core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
-msgctxt "Document Naming Rule Condition"
-msgid "Condition"
-msgstr "Condição"
-
-#. Label of a Code field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Condition"
-msgstr "Condição"
-
-#. Label of a Code field in DocType 'Notification'
-#: email/doctype/notification/notification.json
-msgctxt "Notification"
-msgid "Condition"
-msgstr "Condição"
-
-#. Label of a Data field in DocType 'Notification Recipient'
-#: email/doctype/notification_recipient/notification_recipient.json
-msgctxt "Notification Recipient"
+#. Label of the condition (Select) field in DocType 'Document Naming Rule
+#. Condition'
+#. Label of the condition (Code) field in DocType 'Navbar Item'
+#. Label of the condition (Small Text) field in DocType 'Bulk Update'
+#. Label of the condition (Code) field in DocType 'Notification'
+#. Label of the condition (Data) field in DocType 'Notification Recipient'
+#. Label of the condition (Small Text) field in DocType 'Webhook'
+#. Label of the condition (Code) field in DocType 'Workflow Transition'
+#: frappe/core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
+#: frappe/core/doctype/navbar_item/navbar_item.json
+#: frappe/desk/doctype/bulk_update/bulk_update.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:305
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:439
+#: frappe/desk/doctype/number_card/number_card.js:205
+#: frappe/desk/doctype/number_card/number_card.js:336
+#: frappe/email/doctype/notification/notification.json
+#: frappe/email/doctype/notification_recipient/notification_recipient.json
+#: frappe/integrations/doctype/webhook/webhook.json
+#: frappe/website/doctype/web_form/web_form.js:197
+#: frappe/workflow/doctype/workflow_transition/workflow_transition.json
 msgid "Condition"
 msgstr "Condição"
 
@@ -6395,7 +6334,15 @@ msgstr ""
 
 #: public/js/frappe/utils/utils.js:1030
 msgid "Copied to clipboard."
-msgstr "Copiado para a área de transferência."
+msgstr ""
+
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:89
+msgid "Copy Link"
+msgstr ""
+
+#: frappe/website/doctype/web_form/web_form.js:29
+msgid "Copy embed code"
+msgstr ""
 
 #: public/js/frappe/request.js:615
 msgid "Copy error to clipboard"
@@ -6448,8 +6395,13 @@ msgid "Count"
 msgstr "Contagem"
 
 #. Option for the 'Function' (Select) field in DocType 'Number Card'
-#: desk/doctype/number_card/number_card.json
-msgctxt "Number Card"
+#. Label of the count (Int) field in DocType 'System Health Report Workers'
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/desk/doctype/system_health_report_workers/system_health_report_workers.json
+#: frappe/public/js/frappe/ui/group_by/group_by.js:19
+#: frappe/public/js/frappe/ui/group_by/group_by.js:321
+#: frappe/workflow/doctype/workflow/workflow.js:162
 msgid "Count"
 msgstr "Contagem"
 
@@ -6697,19 +6649,10 @@ msgstr "Criado Campo Personalizado {0} em {1}"
 msgid "Created On"
 msgstr "Criado Em"
 
-#: public/js/frappe/desk.js:497 public/js/frappe/views/treeview.js:376
+#: frappe/public/js/frappe/desk.js:510
+#: frappe/public/js/frappe/views/treeview.js:393
 msgid "Creating {0}"
 msgstr "Criando {0}"
-
-#. Option for the 'Type' (Select) field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Criticism"
-msgstr "Crítica"
-
-#: public/js/frappe/form/sidebar/review.js:66
-msgid "Criticize"
-msgstr "Criticar"
 
 #. Option for the 'Frequency' (Select) field in DocType 'Scheduled Job Type'
 #: core/doctype/scheduled_job_type/scheduled_job_type.json
@@ -6815,15 +6758,10 @@ msgstr ""
 msgid "Currently Viewing"
 msgstr "Visualização Atual"
 
-#: public/js/frappe/form/sidebar/review.js:77
-msgid "Currently you have {0} review points"
-msgstr "Atualmente você tem {0} pontos de revisão"
-
-#: core/doctype/user_type/user_type_list.js:7
-#: public/js/frappe/form/reminders.js:20
-msgid "Custom"
-msgstr "Personalizado"
-
+#. Label of the custom (Check) field in DocType 'DocType Action'
+#. Label of the custom (Check) field in DocType 'DocType Link'
+#. Label of the custom (Check) field in DocType 'DocType State'
+#. Label of the custom (Check) field in DocType 'Module Def'
 #. Option for the 'Chart Type' (Select) field in DocType 'Dashboard Chart'
 #: desk/doctype/dashboard_chart/dashboard_chart.json
 msgctxt "Dashboard Chart"
@@ -6893,8 +6831,20 @@ msgstr "Personalizado"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
-#: integrations/doctype/social_login_key/social_login_key.json
-msgctxt "Social Login Key"
+#. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
+#: frappe/core/doctype/doctype_action/doctype_action.json
+#: frappe/core/doctype/doctype_link/doctype_link.json
+#: frappe/core/doctype/doctype_state/doctype_state.json
+#: frappe/core/doctype/module_def/module_def.json
+#: frappe/core/doctype/user_type/user_type_list.js:7
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/integrations/doctype/ldap_settings/ldap_settings.json
+#: frappe/integrations/doctype/social_login_key/social_login_key.json
+#: frappe/printing/doctype/print_settings/print_settings.json
+#: frappe/public/js/frappe/form/reminders.js:20
 msgid "Custom"
 msgstr "Personalizado"
 
@@ -7314,8 +7264,19 @@ msgstr "Diário"
 
 #. Option for the 'Backup Frequency' (Select) field in DocType 'S3 Backup
 #. Settings'
-#: integrations/doctype/s3_backup_settings/s3_backup_settings.json
-msgctxt "S3 Backup Settings"
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
+#: frappe/core/doctype/user/user.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/email/doctype/auto_email_report/auto_email_report.json
+#: frappe/integrations/doctype/dropbox_settings/dropbox_settings.json
+#: frappe/integrations/doctype/google_drive/google_drive.json
+#: frappe/integrations/doctype/s3_backup_settings/s3_backup_settings.json
+#: frappe/public/js/frappe/utils/common.js:398
+#: frappe/website/report/website_analytics/website_analytics.js:23
 msgid "Daily"
 msgstr "Diário"
 
@@ -7674,9 +7635,10 @@ msgstr "Formato de Data"
 msgid "Date Range"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'Audit Trail'
-#: core/doctype/audit_trail/audit_trail.json
-msgctxt "Audit Trail"
+#. Label of the section_break_dfrx (Section Break) field in DocType 'Audit
+#. Trail'
+#: frappe/core/doctype/audit_trail/audit_trail.json
+#: frappe/public/js/frappe/widgets/chart_widget.js:237
 msgid "Date Range"
 msgstr ""
 
@@ -8044,14 +8006,22 @@ msgstr ""
 #: core/doctype/communication/communication.json
 msgctxt "Communication"
 msgid "Delayed"
-msgstr "Atrasado"
+msgstr ""
 
-#: core/doctype/user_permission/user_permission_list.js:189
-#: public/js/frappe/form/toolbar.js:423
-#: public/js/frappe/views/reports/report_view.js:1645
-#: public/js/frappe/views/treeview.js:313
-#: public/js/frappe/views/workspace/workspace.js:823
-#: templates/discussions/reply_card.html:35
+#. Label of the delete (Check) field in DocType 'Custom DocPerm'
+#. Label of the delete (Check) field in DocType 'DocPerm'
+#. Label of the delete (Check) field in DocType 'User Document Type'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/core/doctype/user_permission/user_permission_list.js:189
+#: frappe/public/js/frappe/form/footer/form_timeline.js:608
+#: frappe/public/js/frappe/form/grid.js:66
+#: frappe/public/js/frappe/form/toolbar.js:461
+#: frappe/public/js/frappe/views/reports/report_view.js:1704
+#: frappe/public/js/frappe/views/treeview.js:329
+#: frappe/templates/discussions/reply_card.html:35
+#: frappe/templates/discussions/reply_section.html:29
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -8094,7 +8064,12 @@ msgstr ""
 msgid "Delete Workspace"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:696
+#: frappe/public/js/form_builder/components/Section.vue:203
+msgctxt "Button text"
+msgid "Delete column"
+msgstr ""
+
+#: frappe/public/js/frappe/form/footer/form_timeline.js:716
 msgid "Delete comment?"
 msgstr "Deletar comentário?"
 
@@ -8374,32 +8349,37 @@ msgid "Desk Theme"
 msgstr ""
 
 #. Name of a role
-#: automation/doctype/reminder/reminder.json core/doctype/report/report.json
-#: core/doctype/submission_queue/submission_queue.json
-#: core/doctype/user_group/user_group.json
-#: custom/doctype/doctype_layout/doctype_layout.json
-#: desk/doctype/calendar_view/calendar_view.json
-#: desk/doctype/custom_html_block/custom_html_block.json
-#: desk/doctype/dashboard/dashboard.json
-#: desk/doctype/dashboard_chart/dashboard_chart.json
-#: desk/doctype/dashboard_settings/dashboard_settings.json
-#: desk/doctype/form_tour/form_tour.json
-#: desk/doctype/kanban_board/kanban_board.json
-#: desk/doctype/list_filter/list_filter.json
-#: desk/doctype/module_onboarding/module_onboarding.json
-#: desk/doctype/note/note.json desk/doctype/number_card/number_card.json
-#: desk/doctype/onboarding_step/onboarding_step.json
-#: email/doctype/document_follow/document_follow.json
-#: email/doctype/email_template/email_template.json
-#: integrations/doctype/google_calendar/google_calendar.json
-#: integrations/doctype/google_contacts/google_contacts.json
-#: printing/doctype/letter_head/letter_head.json
-#: printing/doctype/network_printer_settings/network_printer_settings.json
-#: printing/doctype/print_format/print_format.json
-#: social/doctype/energy_point_log/energy_point_log.json
-#: website/doctype/marketing_campaign/marketing_campaign.json
-#: workflow/doctype/workflow_action/workflow_action.json
-#: workflow/doctype/workflow_state/workflow_state.json
+#: frappe/automation/doctype/reminder/reminder.json
+#: frappe/core/doctype/report/report.json
+#: frappe/core/doctype/submission_queue/submission_queue.json
+#: frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user_group/user_group.json
+#: frappe/custom/doctype/doctype_layout/doctype_layout.json
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+#: frappe/desk/doctype/custom_html_block/custom_html_block.json
+#: frappe/desk/doctype/dashboard/dashboard.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
+#: frappe/desk/doctype/form_tour/form_tour.json
+#: frappe/desk/doctype/kanban_board/kanban_board.json
+#: frappe/desk/doctype/list_filter/list_filter.json
+#: frappe/desk/doctype/module_onboarding/module_onboarding.json
+#: frappe/desk/doctype/note/note.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/desk/doctype/onboarding_step/onboarding_step.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/email/doctype/document_follow/document_follow.json
+#: frappe/email/doctype/email_template/email_template.json
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+#: frappe/integrations/doctype/google_contacts/google_contacts.json
+#: frappe/printing/doctype/letter_head/letter_head.json
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.json
+#: frappe/printing/doctype/print_format/print_format.json
+#: frappe/website/doctype/utm_campaign/utm_campaign.json
+#: frappe/website/doctype/utm_medium/utm_medium.json
+#: frappe/website/doctype/utm_source/utm_source.json
+#: frappe/workflow/doctype/workflow_action/workflow_action.json
+#: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Desk User"
 msgstr ""
 
@@ -8412,8 +8392,19 @@ msgstr "Ícone do Ambiente de Trabalho"
 msgid "Desktop Icon already exists"
 msgstr "Ícone da área de trabalho já existe"
 
-#: public/js/form_builder/store.js:254 public/js/form_builder/utils.js:38
-#: public/js/frappe/form/layout.js:135 public/js/frappe/views/treeview.js:276
+#. Label of the details_tab (Tab Break) field in DocType 'Module Def'
+#. Label of the details (Code) field in DocType 'Scheduled Job Log'
+#. Label of the details_tab (Tab Break) field in DocType 'Customize Form'
+#. Label of the details (Section Break) field in DocType 'Event'
+#: frappe/core/doctype/module_def/module_def.json
+#: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
+#: frappe/custom/doctype/customize_form/customize_form.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/public/js/form_builder/components/Tabs.vue:92
+#: frappe/public/js/form_builder/store.js:259
+#: frappe/public/js/form_builder/utils.js:38
+#: frappe/public/js/frappe/form/layout.js:153
+#: frappe/public/js/frappe/views/treeview.js:292
 msgid "Details"
 msgstr "Dados"
 
@@ -8655,7 +8646,9 @@ msgstr ""
 msgid "Discussion Topic"
 msgstr ""
 
-#: templates/discussions/reply_card.html:16
+#: frappe/public/js/frappe/form/footer/form_timeline.js:620
+#: frappe/templates/discussions/reply_card.html:16
+#: frappe/templates/discussions/reply_section.html:29
 msgid "Dismiss"
 msgstr "Dispensar"
 
@@ -9403,7 +9396,7 @@ msgstr ""
 msgid "Document not Relinked"
 msgstr ""
 
-#: model/rename_doc.py:230 public/js/frappe/form/toolbar.js:145
+#: frappe/model/rename_doc.py:229 frappe/public/js/frappe/form/toolbar.js:155
 msgid "Document renamed from {0} to {1}"
 msgstr "Documento renomeado de {0} para {1}"
 
@@ -9803,29 +9796,34 @@ msgstr "Rota Dinâmica"
 #: website/doctype/web_page/web_page.json
 msgctxt "Web Page"
 msgid "Dynamic Template"
-msgstr "Modelo dinâmico"
-
-#. Description of the Onboarding Step 'Setup Naming Series'
-#: custom/onboarding_step/naming_series/naming_series.json
-msgid "Each document created in ERPNext can have a unique ID generated for it, using a prefix defined for it. Though each document has some prefix pre-configured, you can further customize it using tools like Naming Series Tool and Document Naming Rule.\n"
 msgstr ""
 
-#: core/page/dashboard_view/dashboard_view.js:169
-#: printing/page/print_format_builder_beta/print_format_builder_beta.js:46
-#: printing/page/print_format_builder_beta/print_format_builder_beta.js:85
-#: public/js/frappe/form/controls/markdown_editor.js:31
-#: public/js/frappe/form/footer/form_timeline.js:638
-#: public/js/frappe/form/toolbar.js:672
-#: public/js/frappe/views/reports/query_report.js:809
-#: public/js/frappe/views/reports/query_report.js:1617
-#: public/js/frappe/views/workspace/workspace.js:448
-#: public/js/frappe/views/workspace/workspace.js:802
-#: public/js/frappe/widgets/base_widget.js:64
-#: public/js/frappe/widgets/chart_widget.js:298
-#: public/js/frappe/widgets/number_card_widget.js:314
-#: templates/discussions/reply_card.html:29
-#: workflow/page/workflow_builder/workflow_builder.js:46
-#: workflow/page/workflow_builder/workflow_builder.js:84
+#: frappe/public/js/frappe/form/grid_row_form.js:42
+msgid "ESC"
+msgstr ""
+
+#. Option for the 'Comment Type' (Select) field in DocType 'Comment'
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/page/dashboard_view/dashboard_view.js:169
+#: frappe/printing/page/print_format_builder/print_format_builder_start.html:8
+#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:46
+#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:85
+#: frappe/public/js/frappe/form/controls/markdown_editor.js:31
+#: frappe/public/js/frappe/form/footer/form_timeline.js:649
+#: frappe/public/js/frappe/form/footer/form_timeline.js:658
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
+#: frappe/public/js/frappe/form/toolbar.js:745
+#: frappe/public/js/frappe/views/reports/query_report.js:818
+#: frappe/public/js/frappe/views/reports/query_report.js:1657
+#: frappe/public/js/frappe/views/workspace/workspace.js:64
+#: frappe/public/js/frappe/widgets/base_widget.js:64
+#: frappe/public/js/frappe/widgets/chart_widget.js:299
+#: frappe/public/js/frappe/widgets/number_card_widget.js:335
+#: frappe/templates/discussions/reply_card.html:29
+#: frappe/templates/discussions/reply_section.html:29
+#: frappe/workflow/page/workflow_builder/workflow_builder.js:46
+#: frappe/workflow/page/workflow_builder/workflow_builder.js:84
 msgid "Edit"
 msgstr "Editar"
 
@@ -9878,7 +9876,7 @@ msgstr "Editar Cabeçalho"
 msgid "Edit Print Format"
 msgstr ""
 
-#: desk/page/user_profile/user_profile_controller.js:273 www/me.html:27
+#: frappe/www/me.html:38
 msgid "Edit Profile"
 msgstr "Editar Perfil"
 
@@ -9999,11 +9997,9 @@ msgctxt "Email Group Member"
 msgid "Email"
 msgstr "O email"
 
-#. Label of a Data field in DocType 'Email Unsubscribe'
-#: email/doctype/email_unsubscribe/email_unsubscribe.json
-msgctxt "Email Unsubscribe"
-msgid "Email"
-msgstr "O email"
+#: frappe/core/doctype/user/user.py:736
+msgid "Email Account added multiple times"
+msgstr ""
 
 #. Label of a Data field in DocType 'Event Participants'
 #: desk/doctype/event_participants/event_participants.json
@@ -10382,7 +10378,25 @@ msgstr "O Email não foi enviado para {0} (inscrição anulada / desativado)"
 
 #: utils/oauth.py:163
 msgid "Email not verified with {0}"
-msgstr "E-mail não verificado com {0}"
+msgstr ""
+
+#: frappe/email/doctype/email_queue/email_queue.js:19
+msgid "Email queue is currently suspended. Resume to automatically send other emails."
+msgstr ""
+
+#. Label of the section_break_udjs (Section Break) field in DocType 'System
+#. Health Report'
+#: frappe/desk/doctype/system_health_report/system_health_report.json
+msgid "Emails"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account.js:206
+msgid "Emails Pulled"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account.py:938
+msgid "Emails are already being pulled from this account."
+msgstr ""
 
 #: email/queue.py:141
 msgid "Emails are muted"
@@ -10612,8 +10626,30 @@ msgctxt "Website Settings"
 msgid "Enable in-app website tracking"
 msgstr ""
 
-#: public/js/frappe/model/indicator.js:106
-#: public/js/frappe/model/indicator.js:117
+#. Label of the enabled (Check) field in DocType 'Language'
+#. Label of the enabled (Check) field in DocType 'User'
+#. Label of the enabled (Check) field in DocType 'Client Script'
+#. Label of the enabled (Check) field in DocType 'Notification Settings'
+#. Label of the enabled (Check) field in DocType 'Auto Email Report'
+#. Label of the enabled (Check) field in DocType 'Notification'
+#. Label of the enabled (Check) field in DocType 'Currency'
+#. Label of the enabled (Check) field in DocType 'Dropbox Settings'
+#. Label of the enabled (Check) field in DocType 'LDAP Settings'
+#. Label of the enabled (Check) field in DocType 'Webhook'
+#. Label of the enabled (Check) field in DocType 'Portal Menu Item'
+#: frappe/core/doctype/language/language.json
+#: frappe/core/doctype/user/user.json
+#: frappe/custom/doctype/client_script/client_script.json
+#: frappe/desk/doctype/notification_settings/notification_settings.json
+#: frappe/email/doctype/auto_email_report/auto_email_report.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/geo/doctype/currency/currency.json
+#: frappe/integrations/doctype/dropbox_settings/dropbox_settings.json
+#: frappe/integrations/doctype/ldap_settings/ldap_settings.json
+#: frappe/integrations/doctype/webhook/webhook.json
+#: frappe/public/js/frappe/model/indicator.js:106
+#: frappe/public/js/frappe/model/indicator.js:117
+#: frappe/website/doctype/portal_menu_item/portal_menu_item.json
 msgid "Enabled"
 msgstr "Ativado"
 
@@ -10821,46 +10857,10 @@ msgctxt "Notification Log"
 msgid "Energy Point"
 msgstr "Ponto de energia"
 
-#. Name of a DocType
-#: social/doctype/energy_point_log/energy_point_log.json
-msgid "Energy Point Log"
-msgstr "Log de ponto de energia"
-
-#. Linked DocType in User's connections
-#: core/doctype/user/user.json
-msgctxt "User"
-msgid "Energy Point Log"
-msgstr "Log de ponto de energia"
-
-#. Name of a DocType
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgid "Energy Point Rule"
-msgstr "Regra do ponto de energia"
-
-#. Linked DocType in DocType's connections
-#: core/doctype/doctype/doctype.json
-msgctxt "DocType"
-msgid "Energy Point Rule"
-msgstr "Regra do ponto de energia"
-
-#. Name of a DocType
-#: social/doctype/energy_point_settings/energy_point_settings.json
-msgid "Energy Point Settings"
-msgstr "Configurações de ponto de energia"
-
-#: desk/doctype/notification_log/notification_log.py:159
-msgid "Energy Point Update on {0}"
-msgstr "Atualização do Energy Point em {0}"
-
-#: templates/emails/energy_points_summary.html:39
-msgid "Energy Points"
-msgstr "Pontos de energia"
-
-#. Label of a Check field in DocType 'Notification Settings'
-#: desk/doctype/notification_settings/notification_settings.json
-msgctxt "Notification Settings"
-msgid "Energy Points"
-msgstr "Pontos de energia"
+#. Label of the enqueued_by (Data) field in DocType 'Submission Queue'
+#: frappe/core/doctype/submission_queue/submission_queue.json
+msgid "Enqueued By"
+msgstr ""
 
 #. Label of a Data field in DocType 'Submission Queue'
 #: core/doctype/submission_queue/submission_queue.json
@@ -11509,7 +11509,7 @@ msgctxt "RQ Worker"
 msgid "Failed Job Count"
 msgstr ""
 
-#: model/workflow.py:305
+#: frappe/model/workflow.py:306
 msgid "Failed Transactions"
 msgstr "Transações com falha"
 
@@ -11574,7 +11574,19 @@ msgstr ""
 msgid "Failed to optimize image: {0}"
 msgstr ""
 
-#: email/doctype/email_queue/email_queue.py:278
+#: frappe/email/doctype/notification/notification.py:116
+msgid "Failed to render message: {}"
+msgstr ""
+
+#: frappe/email/doctype/notification/notification.py:134
+msgid "Failed to render subject: {}"
+msgstr ""
+
+#: frappe/integrations/frappe_providers/frappecloud_billing.py:94
+msgid "Failed to request login to Frappe Cloud"
+msgstr ""
+
+#: frappe/email/doctype/email_queue/email_queue.py:297
 msgid "Failed to send email with subject:"
 msgstr ""
 
@@ -11670,14 +11682,26 @@ msgctxt "DocField"
 msgid "Fetch on Save if Empty"
 msgstr ""
 
-#: desk/doctype/global_search_settings/global_search_settings.py:60
-msgid "Fetching default Global Search documents."
-msgstr "Buscando documentos padrão da Pesquisa Global."
-
-#: desk/page/leaderboard/leaderboard.js:131
-#: public/js/frappe/list/bulk_operations.js:262
-#: public/js/frappe/views/reports/query_report.js:235
-#: public/js/frappe/views/reports/query_report.js:1706
+#. Label of the field (Select) field in DocType 'Assignment Rule'
+#. Label of the field (Select) field in DocType 'Document Naming Rule
+#. Condition'
+#. Label of the field (Select) field in DocType 'Bulk Update'
+#. Label of the report_field (Select) field in DocType 'Number Card'
+#. Label of the field (Select) field in DocType 'Onboarding Step'
+#. Label of the fieldname (Select) field in DocType 'Web Form Field'
+#. Label of the fieldname (Select) field in DocType 'Web Form List Column'
+#: frappe/automation/doctype/assignment_rule/assignment_rule.json
+#: frappe/core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
+#: frappe/core/doctype/permission_log/permission_log.js:12
+#: frappe/desk/doctype/bulk_update/bulk_update.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/desk/doctype/onboarding_step/onboarding_step.json
+#: frappe/public/js/frappe/list/bulk_operations.js:327
+#: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
+#: frappe/public/js/frappe/views/reports/query_report.js:237
+#: frappe/public/js/frappe/views/reports/query_report.js:1751
+#: frappe/website/doctype/web_form_field/web_form_field.json
+#: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
 msgstr "Campo"
 
@@ -11757,15 +11781,9 @@ msgctxt "Property Setter"
 msgid "Field Name"
 msgstr "Nome do Campo"
 
-#. Label of a Select field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Field To Check"
-msgstr "Campo a verificar"
-
-#. Label of a Select field in DocType 'Custom Field'
-#: custom/doctype/custom_field/custom_field.json
-msgctxt "Custom Field"
+#. Label of the fieldtype (Select) field in DocType 'Custom Field'
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/templates/form_grid/fields.html:40
 msgid "Field Type"
 msgstr "Tipo de campo"
 
@@ -12106,11 +12124,17 @@ msgctxt "File"
 msgid "Files"
 msgstr "Ficheiros"
 
-#. Label of a Tab Break field in DocType 'System Settings'
-#: core/doctype/system_settings/system_settings.json
-msgctxt "System Settings"
-msgid "Files"
-msgstr "Ficheiros"
+#: frappe/core/doctype/prepared_report/prepared_report.js:8
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:305
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:439
+#: frappe/desk/doctype/number_card/number_card.js:205
+#: frappe/desk/doctype/number_card/number_card.js:336
+#: frappe/email/doctype/auto_email_report/auto_email_report.js:93
+#: frappe/public/js/frappe/list/base_list.js:919
+#: frappe/public/js/frappe/ui/filters/filter_list.js:134
+#: frappe/website/doctype/web_form/web_form.js:197
+msgid "Filter"
+msgstr ""
 
 #: email/doctype/auto_email_report/auto_email_report.js:90
 #: public/js/frappe/ui/filters/filter_list.js:132
@@ -12169,8 +12193,8 @@ msgstr ""
 msgid "Filtered Records"
 msgstr "Registros Filtrados"
 
-#: website/doctype/blog_post/blog_post.py:262
-#: website/doctype/help_article/help_article.py:91 www/list.py:45
+#: frappe/website/doctype/blog_post/blog_post.py:268
+#: frappe/website/doctype/help_article/help_article.py:91 frappe/www/list.py:45
 msgid "Filtered by \"{0}\""
 msgstr "Filtrados por &quot;{0}&quot;"
 
@@ -12447,11 +12471,16 @@ msgctxt "Print Settings"
 msgid "Folio"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:232
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:106
+#: frappe/public/js/frappe/form/toolbar.js:876
 msgid "Follow"
 msgstr "Segue"
 
-#: email/doctype/auto_email_report/auto_email_report.py:124
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:101
+msgid "Followed by"
+msgstr ""
+
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:130
 msgid "Following Report Filters have missing values:"
 msgstr ""
 
@@ -12623,13 +12652,12 @@ msgctxt "Property Setter"
 msgid "For DocType Link / DocType Action"
 msgstr "Para DocType Link / DocType Action"
 
-#. Label of a Select field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "For Document Event"
-msgstr "Para evento de documento"
+#. Label of the for_document (Dynamic Link) field in DocType 'Permission Log'
+#: frappe/core/doctype/permission_log/permission_log.json
+msgid "For Document"
+msgstr ""
 
-#: core/doctype/user_permission/user_permission_list.js:155
+#: frappe/core/doctype/user_permission/user_permission_list.js:155
 msgid "For Document Type"
 msgstr "Para o tipo de documento"
 
@@ -13125,7 +13153,7 @@ msgstr "Função"
 msgid "Function Based On"
 msgstr "Função baseada em"
 
-#: __init__.py:835
+#: frappe/__init__.py:670
 msgid "Function {0} is not whitelisted."
 msgstr ""
 
@@ -13299,11 +13327,6 @@ msgctxt "Social Login Key"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: social/doctype/energy_point_settings/energy_point_settings.js:7
-#: social/doctype/energy_point_settings/energy_point_settings.js:14
-msgid "Give Review Points"
-msgstr "Dê pontos de revisão"
-
 #. Name of a DocType
 #: desk/doctype/global_search_doctype/global_search_doctype.json
 msgid "Global Search DocType"
@@ -13328,8 +13351,7 @@ msgctxt "Email Unsubscribe"
 msgid "Global Unsubscribe"
 msgstr "Anular Inscrição Global"
 
-#: desk/page/user_profile/user_profile_controller.js:68
-#: public/js/frappe/form/toolbar.js:767
+#: frappe/public/js/frappe/form/toolbar.js:840
 msgid "Go"
 msgstr "Ir"
 
@@ -13699,7 +13721,12 @@ msgctxt "LDAP Settings"
 msgid "Group Object Class"
 msgstr ""
 
-#: public/js/frappe/ui/group_by/group_by.js:415
+#. Description of a Card Break in the Build Workspace
+#: frappe/core/workspace/build/build.json
+msgid "Group your custom doctypes under modules"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/group_by/group_by.js:421
 msgid "Grouped by <span style='font-weight:600;'>{0}</b>"
 msgstr ""
 
@@ -14326,8 +14353,8 @@ msgid "High"
 msgstr "Alto"
 
 #. Option for the 'Priority' (Select) field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgctxt "ToDo"
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:225
 msgid "High"
 msgstr "Alto"
 
@@ -14359,9 +14386,19 @@ msgstr "Dica: Inclua símbolos, números e letras maiúsculas na senha"
 msgid "Home"
 msgstr "Início"
 
-#. Label of a Tab Break field in DocType 'Website Settings'
-#: website/doctype/website_settings/website_settings.json
-msgctxt "Website Settings"
+#. Label of the home_tab (Tab Break) field in DocType 'Website Settings'
+#: frappe/public/js/frappe/file_uploader/FileBrowser.vue:38
+#: frappe/public/js/frappe/views/file/file_view.js:67
+#: frappe/public/js/frappe/views/file/file_view.js:88
+#: frappe/public/js/frappe/views/pageview.js:153 frappe/templates/doc.html:19
+#: frappe/templates/includes/navbar/navbar.html:9
+#: frappe/website/doctype/blog_post/blog_post.py:159
+#: frappe/website/doctype/blog_post/blog_post.py:271
+#: frappe/website/doctype/blog_post/blog_post.py:273
+#: frappe/website/doctype/website_settings/website_settings.json
+#: frappe/website/web_template/primary_navbar/primary_navbar.html:9
+#: frappe/www/contact.py:22 frappe/www/login.html:170 frappe/www/me.html:76
+#: frappe/www/message.html:29
 msgid "Home"
 msgstr "Início"
 
@@ -14736,12 +14773,6 @@ msgctxt "Dashboard Chart"
 msgid "If set, only user with these roles can access this chart. If not set, DocType or Report permissions will be used."
 msgstr ""
 
-#. Description of the 'Condition' (Code) field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "If the condition is satisfied user will be rewarded with the points. eg. doc.status == 'Closed'\n"
-msgstr ""
-
 #. Description of the 'User Type' (Link) field in DocType 'User'
 #: core/doctype/user/user.json
 msgctxt "User"
@@ -14881,7 +14912,8 @@ msgstr "Ilegal acesso token. Por favor, tente novamente"
 msgid "Illegal Document Status for {0}"
 msgstr "Status ilegal do documento para {0}"
 
-#: model/db_query.py:451 model/db_query.py:454 model/db_query.py:1128
+#: frappe/model/db_query.py:451 frappe/model/db_query.py:454
+#: frappe/model/db_query.py:1120
 msgid "Illegal SQL Query"
 msgstr "Consulta SQL ilegal"
 
@@ -15640,9 +15672,8 @@ msgctxt "Print Settings"
 msgid "Inter"
 msgstr ""
 
-#. Label of a Small Text field in DocType 'User'
-#: core/doctype/user/user.json
-msgctxt "User"
+#. Label of the interest (Small Text) field in DocType 'User'
+#: frappe/core/doctype/user/user.json
 msgid "Interests"
 msgstr "Juros"
 
@@ -15654,11 +15685,15 @@ msgstr "Intermediário"
 
 #: public/js/frappe/request.js:232
 msgid "Internal Server Error"
-msgstr "Erro do Servidor Interno"
+msgstr ""
 
-#. Label of a Data field in DocType 'Onboarding Step'
-#: desk/doctype/onboarding_step/onboarding_step.json
-msgctxt "Onboarding Step"
+#. Description of a DocType
+#: frappe/core/doctype/docshare/docshare.json
+msgid "Internal record of document shares"
+msgstr ""
+
+#. Label of the intro_video_url (Data) field in DocType 'Onboarding Step'
+#: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "Intro Video URL"
 msgstr ""
 
@@ -15804,9 +15839,9 @@ msgstr "Formato de saída inválido"
 msgid "Invalid Parameters."
 msgstr ""
 
-#: core/doctype/user/user.py:1195 www/update-password.html:121
-#: www/update-password.html:142 www/update-password.html:144
-#: www/update-password.html:246
+#: frappe/core/doctype/user/user.py:1226 frappe/www/update-password.html:123
+#: frappe/www/update-password.html:144 frappe/www/update-password.html:146
+#: frappe/www/update-password.html:247
 msgid "Invalid Password"
 msgstr "senha inválida"
 
@@ -15888,7 +15923,7 @@ msgstr "Caminho de inclusão inválido"
 msgid "Invalid json added in the custom options: {0}"
 msgstr "JSON inválido adicionado nas opções personalizadas: {0}"
 
-#: model/naming.py:445
+#: frappe/model/naming.py:490
 msgid "Invalid name type (integer) for varchar name column"
 msgstr ""
 
@@ -17009,12 +17044,6 @@ msgctxt "User"
 msgid "Last Password Reset Date"
 msgstr "Data da última redefinição de senha"
 
-#. Label of a Date field in DocType 'Energy Point Settings'
-#: social/doctype/energy_point_settings/energy_point_settings.json
-msgctxt "Energy Point Settings"
-msgid "Last Point Allocation Date"
-msgstr "Última data de alocação de ponto"
-
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: desk/doctype/dashboard_chart/dashboard_chart.json
 msgctxt "Dashboard Chart"
@@ -17079,26 +17108,7 @@ msgstr ""
 msgid "Layout will be reset to standard layout, are you sure you want to do this?"
 msgstr ""
 
-#: desk/page/leaderboard/leaderboard.js:15
-msgid "Leaderboard"
-msgstr "Entre os melhores"
-
-#. Label of an action in the Onboarding Step 'Customize Print Formats'
-#: custom/onboarding_step/print_format/print_format.json
-msgid "Learn about Standard and Custom Print Formats"
-msgstr ""
-
-#. Title of an Onboarding Step
-#: website/onboarding_step/web_page_tour/web_page_tour.json
-msgid "Learn about Web Pages"
-msgstr ""
-
-#. Label of an action in the Onboarding Step 'Create Custom Fields'
-#: custom/onboarding_step/custom_field/custom_field.json
-msgid "Learn how to add Custom Fields"
-msgstr ""
-
-#: website/web_template/section_with_features/section_with_features.html:26
+#: frappe/website/web_template/section_with_features/section_with_features.html:26
 msgid "Learn more"
 msgstr ""
 
@@ -17303,15 +17313,12 @@ msgstr "Nível"
 msgid "Level 0 is for document level permissions, higher levels for field level permissions."
 msgstr "O nível 0 é para permissões de nível de documento, níveis mais altos para permissões de nível de campo."
 
-#. Label of a Data field in DocType 'Review Level'
-#: social/doctype/review_level/review_level.json
-msgctxt "Review Level"
-msgid "Level Name"
-msgstr "Nome do nível"
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:94
+msgid "Library"
+msgstr ""
 
-#. Label of a Markdown Editor field in DocType 'Package'
-#: core/doctype/package/package.json
-msgctxt "Package"
+#. Label of the license (Markdown Editor) field in DocType 'Package'
+#: frappe/core/doctype/package/package.json frappe/www/attribution.html:36
 msgid "License"
 msgstr "Licença"
 
@@ -17772,7 +17779,7 @@ msgstr "Balanceamento de carga"
 msgid "Load More"
 msgstr "Carregue mais"
 
-#: public/js/frappe/form/footer/form_timeline.js:214
+#: frappe/public/js/frappe/form/footer/form_timeline.js:215
 msgctxt "Form timeline"
 msgid "Load More Communications"
 msgstr ""
@@ -17786,11 +17793,18 @@ msgstr "A Carregar"
 msgid "Loading import file..."
 msgstr "Carregando arquivo de importação ..."
 
-#: desk/page/user_profile/user_profile_controller.js:20
-msgid "Loading user profile"
+#: frappe/public/js/frappe/ui/toolbar/about.js:8
+msgid "Loading versions..."
 msgstr ""
 
-#: public/js/frappe/form/sidebar/share.js:51
+#: frappe/public/js/frappe/file_uploader/TreeNode.vue:45
+#: frappe/public/js/frappe/form/sidebar/share.js:51
+#: frappe/public/js/frappe/list/list_sidebar.js:243
+#: frappe/public/js/frappe/list/list_sidebar_group_by.js:125
+#: frappe/public/js/frappe/views/kanban/kanban_board.html:11
+#: frappe/public/js/frappe/widgets/chart_widget.js:50
+#: frappe/public/js/frappe/widgets/number_card_widget.js:174
+#: frappe/public/js/frappe/widgets/quick_list_widget.js:128
 msgid "Loading..."
 msgstr "A Carregar..."
 
@@ -17885,7 +17899,7 @@ msgctxt "User"
 msgid "Login Before"
 msgstr "Iniciar Sessão Antes"
 
-#: public/js/frappe/desk.js:235
+#: frappe/public/js/frappe/desk.js:255
 msgid "Login Failed please try again"
 msgstr ""
 
@@ -18056,8 +18070,8 @@ msgid "Low"
 msgstr "Baixo"
 
 #. Option for the 'Priority' (Select) field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgctxt "ToDo"
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:217
 msgid "Low"
 msgstr "Baixo"
 
@@ -18205,7 +18219,7 @@ msgctxt "DocField"
 msgid "Mandatory Depends On (JS)"
 msgstr ""
 
-#: website/doctype/web_form/web_form.py:412
+#: frappe/website/doctype/web_form/web_form.py:472
 msgid "Mandatory Information missing:"
 msgstr "Informações obrigatórias em falta:"
 
@@ -18430,26 +18444,11 @@ msgctxt "List View Settings"
 msgid "Maximum Number of Fields"
 msgstr "Número Máximo de Campos"
 
-#. Label of a Int field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Maximum Points"
-msgstr "Pontos Máximos"
-
-#: public/js/frappe/form/sidebar/attachments.js:38
+#: frappe/public/js/frappe/form/sidebar/attachments.js:38
 msgid "Maximum attachment limit of {0} has been reached."
 msgstr ""
 
-#. Description of the 'Maximum Points' (Int) field in DocType 'Energy Point
-#. Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid ""
-"Maximum points allowed after multiplying points with the multiplier value\n"
-"(Note: For no limit leave this field empty or set 0)"
-msgstr ""
-
-#: model/rename_doc.py:675
+#: frappe/model/rename_doc.py:690
 msgid "Maximum {0} rows allowed"
 msgstr "É permitido um máximo de {0} linhas"
 
@@ -18464,8 +18463,12 @@ msgid "Medium"
 msgstr "Médio"
 
 #. Option for the 'Priority' (Select) field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgctxt "ToDo"
+#. Label of the medium (Data) field in DocType 'Web Page View'
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:221
+#: frappe/public/js/frappe/utils/utils.js:1737
+#: frappe/website/doctype/web_page_view/web_page_view.json
+#: frappe/website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
 msgstr "Médio"
 
@@ -18768,23 +18771,9 @@ msgctxt "Notification"
 msgid "Method"
 msgstr "Método"
 
-#. Label of a Data field in DocType 'Number Card'
-#: desk/doctype/number_card/number_card.json
-msgctxt "Number Card"
-msgid "Method"
-msgstr "Método"
-
-#. Label of a Select field in DocType 'Recorder'
-#: core/doctype/recorder/recorder.json
-msgctxt "Recorder"
-msgid "Method"
-msgstr "Método"
-
-#. Label of a Data field in DocType 'Scheduled Job Type'
-#: core/doctype/scheduled_job_type/scheduled_job_type.json
-msgctxt "Scheduled Job Type"
-msgid "Method"
-msgstr "Método"
+#: frappe/__init__.py:672
+msgid "Method Not Allowed"
+msgstr ""
 
 #: desk/doctype/number_card/number_card.py:69
 msgid "Method is required to create a number card"
@@ -18914,9 +18903,8 @@ msgctxt "Form Tour Step"
 msgid "Modal Trigger"
 msgstr ""
 
-#. Label of a Card Break in the Build Workspace
-#: core/workspace/build/build.json
-msgid "Models"
+#: frappe/core/report/transaction_log_report/transaction_log_report.py:106
+msgid "Modified By"
 msgstr ""
 
 #: core/report/transaction_log_report/transaction_log_report.py:106
@@ -19250,8 +19238,16 @@ msgstr "Mensal"
 
 #. Option for the 'Backup Frequency' (Select) field in DocType 'S3 Backup
 #. Settings'
-#: integrations/doctype/s3_backup_settings/s3_backup_settings.json
-msgctxt "S3 Backup Settings"
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/email/doctype/auto_email_report/auto_email_report.json
+#: frappe/integrations/doctype/s3_backup_settings/s3_backup_settings.json
+#: frappe/public/js/frappe/utils/common.js:400
+#: frappe/website/report/website_analytics/website_analytics.js:25
 msgid "Monthly"
 msgstr "Mensal"
 
@@ -19273,17 +19269,14 @@ msgctxt "Scheduled Job Type"
 msgid "Monthly Long"
 msgstr "Mensalmente Longo"
 
-#. Option for the 'Event Frequency' (Select) field in DocType 'Server Script'
-#: core/doctype/server_script/server_script.json
-msgctxt "Server Script"
-msgid "Monthly Long"
-msgstr "Mensalmente Longo"
-
-#: public/js/frappe/form/link_selector.js:39
-#: public/js/frappe/form/multi_select_dialog.js:43
-#: public/js/frappe/form/multi_select_dialog.js:70
-#: templates/includes/list/list.html:23
-#: templates/includes/search_template.html:13
+#: frappe/public/js/frappe/form/link_selector.js:39
+#: frappe/public/js/frappe/form/multi_select_dialog.js:45
+#: frappe/public/js/frappe/form/multi_select_dialog.js:72
+#: frappe/public/js/frappe/ui/toolbar/search.js:285
+#: frappe/public/js/frappe/ui/toolbar/search.js:300
+#: frappe/public/js/frappe/widgets/chart_widget.js:689
+#: frappe/templates/includes/list/list.html:25
+#: frappe/templates/includes/search_template.html:13
 msgid "More"
 msgstr "Mais"
 
@@ -19382,12 +19375,6 @@ msgstr ""
 msgid "Multiple root nodes not allowed."
 msgstr "Não são permitidos vários grupos principais"
 
-#. Label of a Select field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Multiplier Field"
-msgstr "Campo Multiplicador"
-
 #. Description of the 'Import from Google Sheets' (Data) field in DocType 'Data
 #. Import'
 #: core/doctype/data_import/data_import.json
@@ -19428,10 +19415,10 @@ msgctxt "User"
 msgid "Mute Sounds"
 msgstr "Sem Som"
 
-#: templates/includes/web_sidebar.html:41
-#: website/doctype/web_form/web_form.py:401
-#: website/doctype/website_settings/website_settings.py:181 www/list.py:21
-#: www/me.html:4 www/me.html:8 www/update_password.py:10
+#: frappe/templates/includes/web_sidebar.html:41
+#: frappe/website/doctype/web_form/web_form.py:461
+#: frappe/website/doctype/website_settings/website_settings.py:181
+#: frappe/www/list.py:21 frappe/www/me.html:8 frappe/www/update_password.py:10
 msgid "My Account"
 msgstr "Minha Conta"
 
@@ -19500,7 +19487,7 @@ msgstr "Nome"
 msgid "Name already taken, please set a new name"
 msgstr ""
 
-#: model/naming.py:460
+#: frappe/model/naming.py:504
 msgid "Name cannot contain special characters like {0}"
 msgstr "O nome não pode conter caracteres especiais como {0}"
 
@@ -19512,7 +19499,7 @@ msgstr "Nome do Tipo de Documento (DocType) que pretende que este campo seja vin
 msgid "Name of the new Print Format"
 msgstr "Nome do novo Formato de Impressão"
 
-#: model/naming.py:454
+#: frappe/model/naming.py:499
 msgid "Name of {0} cannot be {1}"
 msgstr "O nome de {0} não pode ser {1}"
 
@@ -19665,18 +19652,18 @@ msgstr "Erro de conjunto integrado. Por favor, contacte o Administrador."
 msgid "Network Printer Settings"
 msgstr ""
 
-#: core/doctype/success_action/success_action.js:55
-#: core/page/dashboard_view/dashboard_view.js:173 desk/doctype/todo/todo.js:46
-#: public/js/frappe/form/success_action.js:77
-#: public/js/frappe/views/treeview.js:454
-#: website/doctype/web_form/templates/web_list.html:15 www/list.html:19
-msgid "New"
-msgstr "Novo"
-
-#. Option for the 'For Document Event' (Select) field in DocType 'Energy Point
-#. Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
+#. Option for the 'DocType View' (Select) field in DocType 'Workspace Shortcut'
+#. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
+#: frappe/core/doctype/success_action/success_action.js:57
+#: frappe/core/page/dashboard_view/dashboard_view.js:173
+#: frappe/desk/doctype/todo/todo.js:46
+#: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/public/js/frappe/form/success_action.js:77
+#: frappe/public/js/frappe/views/treeview.js:471
+#: frappe/public/js/frappe/views/workspace/workspace.js:64
+#: frappe/website/doctype/web_form/templates/web_list.html:15
+#: frappe/www/list.html:19
 msgid "New"
 msgstr "Novo"
 
@@ -19710,7 +19697,7 @@ msgctxt "Form Tour"
 msgid "New Document Form"
 msgstr ""
 
-#: desk/doctype/notification_log/notification_log.py:158
+#: frappe/desk/doctype/notification_log/notification_log.py:153
 msgid "New Document Shared {0}"
 msgstr "Novo documento compartilhado {0}"
 
@@ -19736,7 +19723,7 @@ msgstr "Nova Pasta"
 msgid "New Kanban Board"
 msgstr "Novo Conselho Kanban"
 
-#: desk/doctype/notification_log/notification_log.py:156
+#: frappe/desk/doctype/notification_log/notification_log.py:151
 msgid "New Mention on {0}"
 msgstr "Nova menção em {0}"
 
@@ -19758,7 +19745,7 @@ msgstr "Novo Nome"
 msgid "New Newsletter"
 msgstr "Nova Newsletter"
 
-#: desk/doctype/notification_log/notification_log.py:155
+#: frappe/desk/doctype/notification_log/notification_log.py:150
 msgid "New Notification"
 msgstr "Nova notificação"
 
@@ -19838,7 +19825,7 @@ msgstr "Novo {0}: {1}"
 msgid "New {} releases for the following apps are available"
 msgstr "Novas {} versões para os seguintes aplicativos estão disponíveis"
 
-#: core/doctype/user/user.py:764
+#: frappe/core/doctype/user/user.py:802
 msgid "Newly created user {0} has no roles enabled."
 msgstr ""
 
@@ -20021,19 +20008,9 @@ msgctxt "Customize Form Field"
 msgid "No Copy"
 msgstr "Nenhuma Cópia"
 
-#. Label of a Check field in DocType 'DocField'
-#: core/doctype/docfield/docfield.json
-msgctxt "DocField"
-msgid "No Copy"
-msgstr "Nenhuma Cópia"
-
-#: core/doctype/data_export/exporter.py:162
-#: email/doctype/auto_email_report/auto_email_report.py:263
-#: public/js/frappe/data_import/import_preview.js:142
-#: public/js/frappe/form/multi_select_dialog.js:223
-#: public/js/frappe/utils/datatable.js:10
-msgid "No Data"
-msgstr "Sem Dados"
+#: frappe/public/js/frappe/widgets/quick_list_widget.js:133
+msgid "No Data..."
+msgstr ""
 
 #: public/js/frappe/views/inbox/inbox_view.js:176
 msgid "No Email Account"
@@ -20059,11 +20036,7 @@ msgstr "Nenhum evento do Google Agenda para sincronizar."
 msgid "No Images"
 msgstr ""
 
-#: desk/page/leaderboard/leaderboard.js:282
-msgid "No Items Found"
-msgstr ""
-
-#: integrations/doctype/ldap_settings/ldap_settings.py:364
+#: frappe/integrations/doctype/ldap_settings/ldap_settings.py:363
 msgid "No LDAP User found for email: {0}"
 msgstr "Nenhum usuário LDAP encontrado para e-mail: {0}"
 
@@ -20073,7 +20046,7 @@ msgstr "Nenhum usuário LDAP encontrado para e-mail: {0}"
 msgid "No Letterhead"
 msgstr ""
 
-#: model/naming.py:436
+#: frappe/model/naming.py:481
 msgid "No Name Specified for {0}"
 msgstr "Nenhum nome especificado para {0}"
 
@@ -20105,7 +20078,7 @@ msgstr "Sem Resultados"
 msgid "No Results found"
 msgstr ""
 
-#: core/doctype/user/user.py:765
+#: frappe/core/doctype/user/user.py:803
 msgid "No Roles Specified"
 msgstr ""
 
@@ -20115,7 +20088,15 @@ msgstr ""
 
 #: desk/reportview.py:565
 msgid "No Tags"
-msgstr "não há tags"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/notifications/notifications.js:442
+msgid "No Upcoming Events"
+msgstr ""
+
+#: frappe/public/js/frappe/form/templates/address_list.html:43
+msgid "No address added yet."
+msgstr ""
 
 #: email/doctype/notification/notification.js:180
 msgid "No alerts for today"
@@ -20133,8 +20114,8 @@ msgstr "Sem alterações no documento"
 msgid "No changes made because old and new name are the same."
 msgstr ""
 
-#: public/js/frappe/views/workspace/workspace.js:1477
-msgid "No changes made on the page"
+#: frappe/model/rename_doc.py:369
+msgid "No changes made because old and new name are the same."
 msgstr ""
 
 #: custom/doctype/doctype_layout/doctype_layout.js:59
@@ -20145,7 +20126,7 @@ msgstr ""
 msgid "No changes to update"
 msgstr ""
 
-#: website/doctype/blog_post/blog_post.py:376
+#: frappe/website/doctype/blog_post/blog_post.py:378
 msgid "No comments yet"
 msgstr "Ainda não há comentários"
 
@@ -20177,7 +20158,7 @@ msgstr "Nenhuma conta de email associada ao usuário. Adicione uma conta em Usu�
 msgid "No file attached"
 msgstr "Não foi anexado nenhum ficheiro"
 
-#: desk/form/utils.py:102
+#: frappe/desk/form/utils.py:111
 msgid "No further records"
 msgstr "Não há mais registos"
 
@@ -20219,7 +20200,7 @@ msgctxt "SMS Log"
 msgid "No of Sent SMS"
 msgstr ""
 
-#: __init__.py:1027 client.py:109 client.py:151
+#: frappe/__init__.py:827 frappe/client.py:109 frappe/client.py:151
 msgid "No permission for {0}"
 msgstr "Sem permissão para {0}"
 
@@ -20228,7 +20209,7 @@ msgctxt "{0} = verb, {1} = object"
 msgid "No permission to '{0}' {1}"
 msgstr "Sem permissão para '{0} ' {1}"
 
-#: model/db_query.py:943
+#: frappe/model/db_query.py:941
 msgid "No permission to read {0}"
 msgstr "Sem permissão para ler {0}"
 
@@ -20309,7 +20290,8 @@ msgctxt "Recorder Query"
 msgid "Normalized Query"
 msgstr ""
 
-#: core/doctype/user/user.py:972 utils/oauth.py:272
+#: frappe/core/doctype/user/user.py:1016
+#: frappe/templates/includes/login/login.js:257 frappe/utils/oauth.py:269
 msgid "Not Allowed"
 msgstr "Não Desejados"
 
@@ -20353,11 +20335,12 @@ msgctxt "DocField"
 msgid "Not Nullable"
 msgstr ""
 
-#: __init__.py:921 app.py:354 desk/calendar.py:26 geo/utils.py:97
-#: public/js/frappe/web_form/webform_script.js:15
-#: website/doctype/web_form/web_form.py:603
-#: website/page_renderers/not_permitted_page.py:20 www/login.py:177
-#: www/qrcode.py:22 www/qrcode.py:25 www/qrcode.py:37
+#: frappe/__init__.py:754 frappe/app.py:367 frappe/desk/calendar.py:26
+#: frappe/public/js/frappe/web_form/webform_script.js:15
+#: frappe/website/doctype/web_form/web_form.py:710
+#: frappe/website/page_renderers/not_permitted_page.py:22
+#: frappe/www/login.py:193 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
+#: frappe/www/qrcode.py:37
 msgid "Not Permitted"
 msgstr "Não Permitido"
 
@@ -20459,14 +20442,15 @@ msgstr "Não Está no Modo de Desenvolvedor"
 
 #: core/doctype/doctype/doctype.py:332
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
-msgstr "Não Está no Modo de Desenvolvedor! Defina em site_config.json ou 'Personalize' o DocType ."
+msgstr ""
 
-#: api/v1.py:88 api/v1.py:93
-#: core/doctype/system_settings/system_settings.py:199 handler.py:109
-#: public/js/frappe/request.js:157 public/js/frappe/request.js:167
-#: public/js/frappe/request.js:172
-#: public/js/frappe/views/kanban/kanban_board.bundle.js:68
-#: website/doctype/web_form/web_form.py:616 website/js/website.js:97
+#: frappe/core/doctype/system_settings/system_settings.py:212
+#: frappe/public/js/frappe/request.js:159
+#: frappe/public/js/frappe/request.js:170
+#: frappe/public/js/frappe/request.js:175
+#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:67
+#: frappe/utils/messages.py:158 frappe/website/doctype/web_form/web_form.py:723
+#: frappe/website/js/website.js:97
 msgid "Not permitted"
 msgstr "Não é permitido"
 
@@ -21024,7 +21008,7 @@ msgstr "Só o Administrador é que pode editar"
 msgid "Only Administrator can save a standard report. Please rename and save."
 msgstr "Só o Administrador pode salvar um relatório padrão. Por favor, altere o nome e salve."
 
-#: recorder.py:234
+#: frappe/recorder.py:316
 msgid "Only Administrator is allowed to use Recorder"
 msgstr "Apenas o administrador tem permissão para usar o gravador"
 
@@ -21094,11 +21078,7 @@ msgstr "Somente DocTypes padrão podem ser personalizados no Custom Form."
 msgid "Only the assignee can complete this to-do."
 msgstr ""
 
-#: public/js/frappe/form/sidebar/review.js:54
-msgid "Only users involved in the document are listed"
-msgstr "Somente usuários envolvidos no documento são listados"
-
-#: email/doctype/auto_email_report/auto_email_report.py:100
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:106
 msgid "Only {0} emailed reports are allowed per user."
 msgstr ""
 
@@ -21144,7 +21124,11 @@ msgstr "Abrir"
 
 #: public/js/frappe/ui/keyboard.js:202
 msgid "Open Awesomebar"
-msgstr "Open Awesomebar"
+msgstr ""
+
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:73
+msgid "Open Communication"
+msgstr ""
 
 #: templates/emails/new_notification.html:10
 msgid "Open Document"
@@ -21193,17 +21177,17 @@ msgstr "Abrir item da lista"
 
 #: www/qrcode.html:13
 msgid "Open your authentication app on your mobile phone."
-msgstr "Abra seu aplicativo de autenticação em seu telefone celular."
+msgstr ""
 
-#: desk/doctype/todo/todo_list.js:23
-#: public/js/frappe/ui/toolbar/search_utils.js:261
-#: public/js/frappe/ui/toolbar/search_utils.js:262
-#: public/js/frappe/ui/toolbar/search_utils.js:273
-#: public/js/frappe/ui/toolbar/search_utils.js:283
-#: public/js/frappe/ui/toolbar/search_utils.js:292
-#: public/js/frappe/ui/toolbar/search_utils.js:310
-#: public/js/frappe/ui/toolbar/search_utils.js:311
-#: social/doctype/energy_point_log/energy_point_log_list.js:23
+#: frappe/desk/doctype/todo/todo_list.js:17
+#: frappe/public/js/frappe/form/templates/form_links.html:18
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:277
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:278
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:289
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:299
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:308
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:326
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:327
 msgid "Open {0}"
 msgstr "Abrir {0}"
 
@@ -21235,7 +21219,9 @@ msgstr "Operação"
 msgid "Operator must be one of {0}"
 msgstr "O operador deve ser um dos {0}"
 
-#: core/doctype/file/file.js:24
+#: frappe/core/doctype/file/file.js:34
+#: frappe/core/report/database_storage_usage_by_tables/database_storage_usage_by_tables.js:8
+#: frappe/public/js/frappe/file_uploader/FilePreview.vue:28
 msgid "Optimize"
 msgstr ""
 
@@ -21442,21 +21428,11 @@ msgctxt "Integration Request"
 msgid "Output"
 msgstr "Saída"
 
-#. Label of a Code field in DocType 'Permission Inspector'
-#: core/doctype/permission_inspector/permission_inspector.json
-#, fuzzy
-msgctxt "Permission Inspector"
-msgid "Output"
-msgstr "Saída"
+#: frappe/public/js/frappe/form/templates/form_dashboard.html:5
+msgid "Overview"
+msgstr ""
 
-#. Label of a Code field in DocType 'System Console'
-#: desk/doctype/system_console/system_console.json
-msgctxt "System Console"
-msgid "Output"
-msgstr "Saída"
-
-#: core/report/transaction_log_report/transaction_log_report.py:100
-#: social/doctype/energy_point_rule/energy_point_rule.js:42
+#: frappe/core/report/transaction_log_report/transaction_log_report.py:100
 msgid "Owner"
 msgstr "Dono"
 
@@ -21469,7 +21445,11 @@ msgstr ""
 #: printing/page/print/print.js:71
 #: public/js/frappe/views/reports/query_report.js:1637
 msgid "PDF"
-msgstr "PDF"
+msgstr ""
+
+#: frappe/utils/print_format.py:147 frappe/utils/print_format.py:191
+msgid "PDF Generation in Progress"
+msgstr ""
 
 #. Label of a Float field in DocType 'Print Settings'
 #: printing/doctype/print_settings/print_settings.json
@@ -21495,7 +21475,7 @@ msgctxt "Print Settings"
 msgid "PDF Settings"
 msgstr "Definições de PDF"
 
-#: utils/print_format.py:177
+#: frappe/utils/print_format.py:289
 msgid "PDF generation failed"
 msgstr "Geração de PDF falhou"
 
@@ -21815,7 +21795,11 @@ msgstr ""
 msgid "Parent is the name of the document to which the data will get added to."
 msgstr "Pai é o nome do documento ao qual os dados serão adicionados."
 
-#: permissions.py:806
+#: frappe/public/js/frappe/ui/group_by/group_by.js:247
+msgid "Parent-to-child or child-to-parent grouping is not allowed."
+msgstr ""
+
+#: frappe/permissions.py:798
 msgid "Parentfield not specified in {0}: {1}"
 msgstr ""
 
@@ -21900,7 +21884,7 @@ msgctxt "Web Form Field"
 msgid "Password"
 msgstr "Senha"
 
-#: core/doctype/user/user.py:1036
+#: frappe/core/doctype/user/user.py:1079
 msgid "Password Email Sent"
 msgstr ""
 
@@ -21932,7 +21916,7 @@ msgstr "Senha para DN de base"
 msgid "Password is required or select Awaiting Password"
 msgstr "Senha é necessária ou selecione Aguardando senha"
 
-#: public/js/frappe/desk.js:191
+#: frappe/public/js/frappe/desk.js:211
 msgid "Password missing in Email Account"
 msgstr ""
 
@@ -21940,9 +21924,9 @@ msgstr ""
 msgid "Password not found for {0} {1} {2}"
 msgstr ""
 
-#: core/doctype/user/user.py:1035
-msgid "Password reset instructions have been sent to your email"
-msgstr "As instruções de redefinição de senha foram enviadas para o seu email"
+#: frappe/core/doctype/user/user.py:1078
+msgid "Password reset instructions have been sent to {}'s email"
+msgstr ""
 
 #: www/update-password.html:164
 msgid "Password set"
@@ -21952,7 +21936,7 @@ msgstr ""
 msgid "Password size exceeded the maximum allowed size"
 msgstr ""
 
-#: core/doctype/user/user.py:828
+#: frappe/core/doctype/user/user.py:869
 msgid "Password size exceeded the maximum allowed size."
 msgstr ""
 
@@ -22403,7 +22387,7 @@ msgstr "Por favor, adicione um assunto ao seu email"
 msgid "Please add a valid comment."
 msgstr "Por favor, adicione um comentário válido."
 
-#: core/doctype/user/user.py:1017
+#: frappe/core/doctype/user/user.py:1061
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Por favor, pergunte ao seu administrador para verificar a sua inscrição"
 
@@ -22435,7 +22419,7 @@ msgstr "Verifique os valores de filtro definidos para o gráfico do painel: {}"
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Verifique o valor de &quot;Buscar de&quot; definido para o campo {0}"
 
-#: core/doctype/user/user.py:1015
+#: frappe/core/doctype/user/user.py:1059
 msgid "Please check your email for verification"
 msgstr "Por favor, verifique seu e-mail para verificação"
 
@@ -22547,7 +22531,7 @@ msgstr ""
 msgid "Please enter the password"
 msgstr "Por favor, insira a senha"
 
-#: public/js/frappe/desk.js:196
+#: frappe/public/js/frappe/desk.js:216
 msgctxt "Email Account"
 msgid "Please enter the password for: <b>{0}</b>"
 msgstr ""
@@ -22596,11 +22580,11 @@ msgstr "Por favor, guarde antes de anexar."
 msgid "Please save the Newsletter before sending"
 msgstr "Por favor, guarde a Newsletter antes de a enviar"
 
-#: public/js/frappe/form/sidebar/assign_to.js:51
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:52
 msgid "Please save the document before assignment"
 msgstr "Por favor, guarde o documento antes da atribuição"
 
-#: public/js/frappe/form/sidebar/assign_to.js:71
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:72
 msgid "Please save the document before removing assignment"
 msgstr "Por favor, guarde o documento antes de remover a atribuição"
 
@@ -22612,11 +22596,7 @@ msgstr "Por favor, salve o primeiro relatório"
 msgid "Please save to edit the template."
 msgstr "Salve para editar o modelo."
 
-#: desk/page/leaderboard/leaderboard.js:244
-msgid "Please select Company"
-msgstr "Por favor, selecione a Empresa"
-
-#: printing/doctype/print_format/print_format.js:30
+#: frappe/printing/doctype/print_format/print_format.js:30
 msgid "Please select DocType first"
 msgstr "Por favor, selecione primeiro o DocType"
 
@@ -22636,7 +22616,7 @@ msgstr ""
 msgid "Please select a file or url"
 msgstr "Por favor, selecione um ficheiro ou um url"
 
-#: model/rename_doc.py:670
+#: frappe/model/rename_doc.py:685
 msgid "Please select a valid csv file with data"
 msgstr "Por favor, selecione um ficheiro csv com dados válidos"
 
@@ -22648,7 +22628,7 @@ msgstr "Selecione um filtro de data válido"
 msgid "Please select applicable Doctypes"
 msgstr "Por favor selecione Doctypes aplicáveis"
 
-#: model/db_query.py:1140
+#: frappe/model/db_query.py:1132
 msgid "Please select atleast 1 column from {0} to sort/group"
 msgstr "Por favor, selecione pelo menos coluna 1 a partir de {0} para classificar / grupo"
 
@@ -22691,7 +22671,7 @@ msgstr "Por favor, defina os filtros"
 msgid "Please set filters value in Report Filter table."
 msgstr "Por favor, definir o valor de filtros na tabela Filtro de Relatório."
 
-#: model/naming.py:533
+#: frappe/model/naming.py:574
 msgid "Please set the document name"
 msgstr ""
 
@@ -22752,31 +22732,15 @@ msgstr ""
 msgid "Please verify your Email Address"
 msgstr "Por favor verifique seu endereço de email"
 
-#. Label of a Select field in DocType 'Energy Point Settings'
-#: social/doctype/energy_point_settings/energy_point_settings.json
-msgctxt "Energy Point Settings"
-msgid "Point Allocation Periodicity"
-msgstr "Periodicidade de alocação de pontos"
+#: frappe/utils/password.py:218
+msgid "Please visit https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key for more information."
+msgstr ""
 
-#: public/js/frappe/form/sidebar/review.js:75
-msgid "Points"
-msgstr "Pontos"
-
-#. Label of a Int field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Points"
-msgstr "Pontos"
-
-#. Label of a Int field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Points"
-msgstr "Pontos"
-
-#: templates/emails/energy_points_summary.html:40
-msgid "Points Given"
-msgstr "Pontos dados"
+#. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
+#. Health Report'
+#: frappe/desk/doctype/system_health_report/system_health_report.json
+msgid "Polling"
+msgstr ""
 
 #. Label of a Check field in DocType 'Form Tour Step'
 #: desk/doctype/form_tour_step/form_tour_step.json
@@ -22872,11 +22836,11 @@ msgctxt "Blog Category"
 msgid "Posts"
 msgstr "Posts"
 
-#: website/doctype/blog_post/blog_post.py:258
+#: frappe/website/doctype/blog_post/blog_post.py:264
 msgid "Posts by {0}"
 msgstr "Posts publicados por {0}"
 
-#: website/doctype/blog_post/blog_post.py:250
+#: frappe/website/doctype/blog_post/blog_post.py:256
 msgid "Posts filed under {0}"
 msgstr "Posts arquivados em {0}"
 
@@ -23365,11 +23329,21 @@ msgstr ""
 msgid "Printing"
 msgstr "Impressão"
 
-#: utils/print_format.py:179
+#: frappe/utils/print_format.py:291
 msgid "Printing failed"
 msgstr "Impressão falhou"
 
-#: desk/report/todo/todo.py:37 public/js/frappe/form/sidebar/assign_to.js:184
+#. Label of the priority (Int) field in DocType 'Assignment Rule'
+#. Label of the priority (Int) field in DocType 'Document Naming Rule'
+#. Label of the priority (Select) field in DocType 'ToDo'
+#. Label of the priority (Int) field in DocType 'Email Queue'
+#. Label of the idx (Int) field in DocType 'Web Page'
+#: frappe/automation/doctype/assignment_rule/assignment_rule.json
+#: frappe/core/doctype/document_naming_rule/document_naming_rule.json
+#: frappe/desk/doctype/todo/todo.json frappe/desk/report/todo/todo.py:37
+#: frappe/email/doctype/email_queue/email_queue.json
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:211
+#: frappe/website/doctype/web_page/web_page.json
 msgid "Priority"
 msgstr "Prioridade"
 
@@ -23414,8 +23388,12 @@ msgid "Private"
 msgstr "Privado"
 
 #. Option for the 'Event Type' (Select) field in DocType 'Event'
-#: desk/doctype/event/event.json
-msgctxt "Event"
+#. Label of the private (Check) field in DocType 'Kanban Board'
+#: frappe/desk/doctype/custom_html_block/custom_html_block.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/kanban_board/kanban_board.json
+#: frappe/desk/doctype/note/note_list.js:8
+#: frappe/public/js/frappe/file_uploader/FilePreview.vue:35
 msgid "Private"
 msgstr "Privado"
 
@@ -23553,8 +23531,11 @@ msgctxt "Workspace"
 msgid "Public"
 msgstr "Público"
 
-#: website/doctype/blog_post/blog_post.js:36
-#: website/doctype/web_form/web_form.js:77
+#. Label of the publish (Check) field in DocType 'Package Release'
+#: frappe/core/doctype/package_release/package_release.json
+#: frappe/public/js/frappe/form/footer/form_timeline.js:614
+#: frappe/website/doctype/blog_post/blog_post.js:36
+#: frappe/website/doctype/web_form/web_form.js:86
 msgid "Publish"
 msgstr "Publicar"
 
@@ -23570,9 +23551,26 @@ msgctxt "Newsletter"
 msgid "Publish as a web page"
 msgstr ""
 
-#: website/doctype/blog_post/blog_post_list.js:5
-#: website/doctype/web_form/web_form_list.js:5
-#: website/doctype/web_page/web_page_list.js:5
+#. Label of the published (Check) field in DocType 'Comment'
+#. Label of the published (Check) field in DocType 'Newsletter'
+#. Label of the published (Check) field in DocType 'Blog Category'
+#. Label of the published (Check) field in DocType 'Blog Post'
+#. Label of the published (Check) field in DocType 'Help Article'
+#. Label of the published (Check) field in DocType 'Help Category'
+#. Label of the published (Check) field in DocType 'Web Form'
+#. Label of the published (Check) field in DocType 'Web Page'
+#: frappe/core/doctype/comment/comment.json
+#: frappe/email/doctype/newsletter/newsletter.json
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:41
+#: frappe/website/doctype/blog_category/blog_category.json
+#: frappe/website/doctype/blog_post/blog_post.json
+#: frappe/website/doctype/blog_post/blog_post_list.js:5
+#: frappe/website/doctype/help_article/help_article.json
+#: frappe/website/doctype/help_category/help_category.json
+#: frappe/website/doctype/web_form/web_form.json
+#: frappe/website/doctype/web_form/web_form_list.js:5
+#: frappe/website/doctype/web_page/web_page.json
+#: frappe/website/doctype/web_page/web_page_list.js:5
 msgid "Published"
 msgstr "Publicado"
 
@@ -23807,10 +23805,13 @@ msgctxt "RQ Job"
 msgid "Queue"
 msgstr ""
 
-#. Label of a Select field in DocType 'RQ Worker'
-#: core/doctype/rq_worker/rq_worker.json
-msgctxt "RQ Worker"
-msgid "Queue Type(s)"
+#: frappe/utils/background_jobs.py:729
+msgid "Queue Overloaded"
+msgstr ""
+
+#. Label of the queue_status (Table) field in DocType 'System Health Report'
+#: frappe/desk/doctype/system_health_report/system_health_report.json
+msgid "Queue Status"
 msgstr ""
 
 #. Label of a Check field in DocType 'Customize Form'
@@ -23825,7 +23826,7 @@ msgctxt "DocType"
 msgid "Queue in Background (BETA)"
 msgstr ""
 
-#: utils/background_jobs.py:473
+#: frappe/utils/background_jobs.py:554
 msgid "Queue should be one of {0}"
 msgstr "A fila deve ser uma de {0}"
 
@@ -23952,13 +23953,9 @@ msgctxt "DocType"
 msgid "Random"
 msgstr ""
 
-#: website/report/website_analytics/website_analytics.js:20
-msgid "Range"
-msgstr "Faixa"
-
-#. Label of a Section Break field in DocType 'Server Script'
-#: core/doctype/server_script/server_script.json
-msgctxt "Server Script"
+#. Label of the rate_limiting_section (Section Break) field in DocType 'Server
+#. Script'
+#: frappe/core/doctype/server_script/server_script.json
 msgid "Rate Limiting"
 msgstr ""
 
@@ -24038,9 +24035,9 @@ msgstr ""
 msgid "Re:"
 msgstr ""
 
-#: core/doctype/communication/communication.js:268
-#: public/js/frappe/form/footer/form_timeline.js:564
-#: public/js/frappe/views/communication.js:257
+#: frappe/core/doctype/communication/communication.js:268
+#: frappe/public/js/frappe/form/footer/form_timeline.js:582
+#: frappe/public/js/frappe/views/communication.js:364
 msgid "Re: {0}"
 msgstr "Re: {0}"
 
@@ -24186,9 +24183,8 @@ msgstr ""
 msgid "Reason"
 msgstr "Motivo"
 
-#. Label of a Text field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
+#. Label of the reason (Long Text) field in DocType 'Unhandled Email'
+#: frappe/email/doctype/unhandled_email/unhandled_email.json
 msgid "Reason"
 msgstr "Motivo"
 
@@ -24242,9 +24238,9 @@ msgstr "Receptor por função"
 #: core/doctype/sms_settings/sms_settings.json
 msgctxt "SMS Settings"
 msgid "Receiver Parameter"
-msgstr "Parâmetro do Recetor"
+msgstr ""
 
-#: utils/password_strength.py:125
+#: frappe/utils/password_strength.py:123
 msgid "Recent years are easy to guess."
 msgstr "Os anos recentes são fáceis de adivinhar."
 
@@ -24479,17 +24475,74 @@ msgctxt "Auto Repeat"
 msgid "Reference Document"
 msgstr "Documento de referência"
 
-#. Label of a Link field in DocType 'Form Tour'
-#: desk/doctype/form_tour/form_tour.json
-msgctxt "Form Tour"
-msgid "Reference Document"
-msgstr "Documento de referência"
+#. Label of the reference_doctype (Link) field in DocType 'Auto Repeat'
+#. Label of the reference_doctype (Link) field in DocType 'Activity Log'
+#. Label of the reference_doctype (Link) field in DocType 'Comment'
+#. Label of the reference_doctype (Link) field in DocType 'Communication'
+#. Label of the parent (Data) field in DocType 'Custom DocPerm'
+#. Label of the ref_doctype (Data) field in DocType 'Custom Role'
+#. Label of the reference_doctype (Link) field in DocType 'Document Share Key'
+#. Label of the reference_doctype (Link) field in DocType 'Server Script'
+#. Label of the ref_doctype (Link) field in DocType 'Success Action'
+#. Label of the reference_doctype (Data) field in DocType 'Transaction Log'
+#. Label of the reference_doctype (Link) field in DocType 'View Log'
+#. Label of the reference_doctype (Link) field in DocType 'Calendar View'
+#. Label of the reference_doctype (Link) field in DocType 'Event Participants'
+#. Label of the reference_doctype (Link) field in DocType 'Kanban Board'
+#. Label of the reference_doctype (Link) field in DocType 'List Filter'
+#. Label of the reference_doctype (Link) field in DocType 'Email Queue'
+#. Label of the reference_doctype (Link) field in DocType 'Email Unsubscribe'
+#. Label of the reference_doctype (Link) field in DocType 'Integration Request'
+#. Label of the reference_doctype (Link) field in DocType 'Portal Menu Item'
+#. Label of the reference_doctype (Link) field in DocType 'Workflow Action'
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/custom_role/custom_role.json
+#: frappe/core/doctype/document_share_key/document_share_key.json
+#: frappe/core/doctype/server_script/server_script.json
+#: frappe/core/doctype/success_action/success_action.json
+#: frappe/core/doctype/transaction_log/transaction_log.json
+#: frappe/core/doctype/view_log/view_log.json
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+#: frappe/desk/doctype/event_participants/event_participants.json
+#: frappe/desk/doctype/kanban_board/kanban_board.json
+#: frappe/desk/doctype/list_filter/list_filter.json
+#: frappe/email/doctype/email_queue/email_queue.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/integrations/doctype/integration_request/integration_request.json
+#: frappe/website/doctype/portal_menu_item/portal_menu_item.json
+#: frappe/workflow/doctype/workflow_action/workflow_action.json
+msgid "Reference Document Type"
+msgstr ""
 
-#. Label of a Link field in DocType 'Onboarding Step'
-#: desk/doctype/onboarding_step/onboarding_step.json
-msgctxt "Onboarding Step"
-msgid "Reference Document"
-msgstr "Documento de referência"
+#. Label of the reference_name (Dynamic Link) field in DocType 'Activity Log'
+#. Label of the reference_name (Dynamic Link) field in DocType 'Comment'
+#. Label of the reference_name (Dynamic Link) field in DocType 'Communication'
+#. Label of the docname (Data) field in DocType 'Data Import Log'
+#. Label of the reference_name (Data) field in DocType 'Error Log'
+#. Label of the reference_docname (Dynamic Link) field in DocType 'Event
+#. Participants'
+#. Label of the reference_name (Dynamic Link) field in DocType 'ToDo'
+#. Label of the reference_name (Dynamic Link) field in DocType 'Email
+#. Unsubscribe'
+#. Label of the reference_name (Dynamic Link) field in DocType 'Workflow
+#. Action'
+#: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/doctype/communication/communication.js:152
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/data_import_log/data_import_log.json
+#: frappe/core/doctype/error_log/error_log.json
+#: frappe/core/report/transaction_log_report/transaction_log_report.py:94
+#: frappe/desk/doctype/event_participants/event_participants.json
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/workflow/doctype/workflow_action/workflow_action.json
+msgid "Reference Name"
+msgstr ""
 
 #. Label of a Data field in DocType 'Webhook Request Log'
 #: integrations/doctype/webhook_request_log/webhook_request_log.json
@@ -24509,244 +24562,10 @@ msgctxt "Integration Request"
 msgid "Reference Document Name"
 msgstr ""
 
-#. Label of a Link field in DocType 'Activity Log'
-#: core/doctype/activity_log/activity_log.json
-msgctxt "Activity Log"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Auto Repeat'
-#: automation/doctype/auto_repeat/auto_repeat.json
-msgctxt "Auto Repeat"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Calendar View'
-#: desk/doctype/calendar_view/calendar_view.json
-msgctxt "Calendar View"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Comment'
-#: core/doctype/comment/comment.json
-msgctxt "Comment"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Communication'
-#: core/doctype/communication/communication.json
-msgctxt "Communication"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Data field in DocType 'Custom DocPerm'
-#: core/doctype/custom_docperm/custom_docperm.json
-msgctxt "Custom DocPerm"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Data field in DocType 'Custom Role'
-#: core/doctype/custom_role/custom_role.json
-msgctxt "Custom Role"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Document Share Key'
-#: core/doctype/document_share_key/document_share_key.json
-msgctxt "Document Share Key"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Email Queue'
-#: email/doctype/email_queue/email_queue.json
-msgctxt "Email Queue"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Email Unsubscribe'
-#: email/doctype/email_unsubscribe/email_unsubscribe.json
-msgctxt "Email Unsubscribe"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Event Participants'
-#: desk/doctype/event_participants/event_participants.json
-msgctxt "Event Participants"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Integration Request'
-#: integrations/doctype/integration_request/integration_request.json
-msgctxt "Integration Request"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Kanban Board'
-#: desk/doctype/kanban_board/kanban_board.json
-msgctxt "Kanban Board"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'List Filter'
-#: desk/doctype/list_filter/list_filter.json
-msgctxt "List Filter"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Portal Menu Item'
-#: website/doctype/portal_menu_item/portal_menu_item.json
-msgctxt "Portal Menu Item"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Server Script'
-#: core/doctype/server_script/server_script.json
-msgctxt "Server Script"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Success Action'
-#: core/doctype/success_action/success_action.json
-msgctxt "Success Action"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Data field in DocType 'Transaction Log'
-#: core/doctype/transaction_log/transaction_log.json
-msgctxt "Transaction Log"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'View Log'
-#: core/doctype/view_log/view_log.json
-msgctxt "View Log"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#. Label of a Link field in DocType 'Workflow Action'
-#: workflow/doctype/workflow_action/workflow_action.json
-msgctxt "Workflow Action"
-msgid "Reference Document Type"
-msgstr "Referência Tipo de Documento"
-
-#: core/doctype/communication/communication.js:152
-#: core/report/transaction_log_report/transaction_log_report.py:94
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Activity Log'
-#: core/doctype/activity_log/activity_log.json
-msgctxt "Activity Log"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Comment'
-#: core/doctype/comment/comment.json
-msgctxt "Comment"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Communication'
-#: core/doctype/communication/communication.json
-msgctxt "Communication"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Data field in DocType 'Data Import Log'
-#: core/doctype/data_import_log/data_import_log.json
-msgctxt "Data Import Log"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Email Unsubscribe'
-#: email/doctype/email_unsubscribe/email_unsubscribe.json
-msgctxt "Email Unsubscribe"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Data field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Data field in DocType 'Error Log'
-#: core/doctype/error_log/error_log.json
-msgctxt "Error Log"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Event Participants'
-#: desk/doctype/event_participants/event_participants.json
-msgctxt "Event Participants"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgctxt "ToDo"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Dynamic Link field in DocType 'Workflow Action'
-#: workflow/doctype/workflow_action/workflow_action.json
-msgctxt "Workflow Action"
-msgid "Reference Name"
-msgstr "nome de referencia"
-
-#. Label of a Read Only field in DocType 'Activity Log'
-#: core/doctype/activity_log/activity_log.json
-msgctxt "Activity Log"
-msgid "Reference Owner"
-msgstr "Dono de Referência"
-
-#. Label of a Data field in DocType 'Comment'
-#: core/doctype/comment/comment.json
-msgctxt "Comment"
-msgid "Reference Owner"
-msgstr "Dono de Referência"
-
-#. Label of a Read Only field in DocType 'Communication'
-#: core/doctype/communication/communication.json
-msgctxt "Communication"
-msgid "Reference Owner"
-msgstr "Dono de Referência"
-
-#. Label of a Data field in DocType 'Auto Email Report'
-#: email/doctype/auto_email_report/auto_email_report.json
-msgctxt "Auto Email Report"
-msgid "Reference Report"
-msgstr "Relatório de referência"
-
-#. Label of a Link field in DocType 'Onboarding Step'
-#: desk/doctype/onboarding_step/onboarding_step.json
-msgctxt "Onboarding Step"
-msgid "Reference Report"
-msgstr "Relatório de referência"
-
-#. Label of a Data field in DocType 'Report'
-#: core/doctype/report/report.json
-msgctxt "Report"
-msgid "Reference Report"
-msgstr "Relatório de referência"
-
-#. Label of a Link field in DocType 'ToDo'
-#: desk/doctype/todo/todo.json
-msgctxt "ToDo"
-msgid "Reference Type"
-msgstr "Tipo de Referência"
+#. Label of the reference_name (Dynamic Link) field in DocType 'View Log'
+#: frappe/core/doctype/view_log/view_log.json
+msgid "Reference name"
+msgstr ""
 
 #: social/doctype/energy_point_rule/energy_point_rule.py:144
 msgid "Reference document has been cancelled"
@@ -24766,18 +24585,16 @@ msgstr "Referência: {0} {1}"
 msgid "Referrer"
 msgstr "Referrer"
 
-#. Label of a Data field in DocType 'Web Page View'
-#: website/doctype/web_page_view/web_page_view.json
-msgctxt "Web Page View"
-msgid "Referrer"
-msgstr "Referrer"
-
-#: printing/page/print/print.js:73 public/js/frappe/desk.js:133
-#: public/js/frappe/form/form.js:1174 public/js/frappe/list/base_list.js:65
-#: public/js/frappe/views/reports/query_report.js:1612
-#: public/js/frappe/views/treeview.js:479
-#: public/js/frappe/widgets/chart_widget.js:290
-#: public/js/frappe/widgets/number_card_widget.js:307
+#: frappe/printing/page/print/print.js:73 frappe/public/js/frappe/desk.js:168
+#: frappe/public/js/frappe/desk.js:543
+#: frappe/public/js/frappe/form/form.js:1201
+#: frappe/public/js/frappe/form/templates/print_layout.html:6
+#: frappe/public/js/frappe/list/base_list.js:66
+#: frappe/public/js/frappe/views/reports/query_report.js:1652
+#: frappe/public/js/frappe/views/treeview.js:496
+#: frappe/public/js/frappe/widgets/chart_widget.js:291
+#: frappe/public/js/frappe/widgets/number_card_widget.js:328
+#: frappe/public/js/print_format_builder/Preview.vue:24
 msgid "Refresh"
 msgstr "Recarregar"
 
@@ -24826,7 +24643,7 @@ msgstr "token de atualização"
 msgid "Refreshing..."
 msgstr "A Recarregar..."
 
-#: core/doctype/user/user.py:979
+#: frappe/core/doctype/user/user.py:1023
 msgid "Registered but disabled"
 msgstr "Registrado, mas desativado"
 
@@ -25035,7 +24852,7 @@ msgstr "Repetições como \"aaa\" são fáceis de adivinhar"
 msgid "Repeats like \"abcabcabc\" are only slightly harder to guess than \"abc\""
 msgstr "Repetições como \"abcabcabc\" são somente um pouco mais difícil de adivinhar que \"abc\""
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:135
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:146
 msgid "Repeats {0}"
 msgstr "Repete {0}"
 
@@ -25051,8 +24868,10 @@ msgctxt "Contact"
 msgid "Replied"
 msgstr "Respondeu"
 
-#: core/doctype/communication/communication.js:57
-#: public/js/frappe/form/footer/form_timeline.js:550
+#. Label of the reply (Text Editor) field in DocType 'Discussion Reply'
+#: frappe/core/doctype/communication/communication.js:57
+#: frappe/public/js/frappe/form/footer/form_timeline.js:545
+#: frappe/website/doctype/discussion_reply/discussion_reply.json
 msgid "Reply"
 msgstr "Responder"
 
@@ -25302,7 +25121,7 @@ msgstr ""
 msgid "Report limit reached"
 msgstr ""
 
-#: core/doctype/prepared_report/prepared_report.py:202
+#: frappe/core/doctype/prepared_report/prepared_report.py:218
 msgid "Report timed out."
 msgstr ""
 
@@ -25700,54 +25519,12 @@ msgstr "Inverter Cor de Ícone"
 msgid "Revert"
 msgstr "Reverter"
 
-#. Option for the 'Type' (Select) field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Revert"
-msgstr "Reverter"
-
-#. Label of a Link field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Revert Of"
-msgstr "Reverter"
-
-#. Label of a Check field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Reverted"
-msgstr "Revertido"
-
-#: database/schema.py:162
+#: frappe/database/schema.py:161
 msgid "Reverting length to {0} for '{1}' in '{2}'. Setting the length as {3} will cause truncation of data."
 msgstr "Revertendo comprimento para {0} para &#39;{1}&#39; em &#39;{2}&#39;. Definir o comprimento como {3} causará o truncamento dos dados."
 
-#. Option for the 'Type' (Select) field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Review"
-msgstr "Reveja"
-
-#. Name of a DocType
-#: social/doctype/review_level/review_level.json
-msgid "Review Level"
-msgstr "Nível de revisão"
-
-#. Label of a Table field in DocType 'Energy Point Settings'
-#: social/doctype/energy_point_settings/energy_point_settings.json
-msgctxt "Energy Point Settings"
-msgid "Review Levels"
-msgstr "Revisar Níveis"
-
-#. Label of a Int field in DocType 'Review Level'
-#: social/doctype/review_level/review_level.json
-msgctxt "Review Level"
-msgid "Review Points"
-msgstr "Pontos de revisão"
-
-#. Label of a Data field in DocType 'Connected App'
-#: integrations/doctype/connected_app/connected_app.json
-msgctxt "Connected App"
+#. Label of the revocation_uri (Data) field in DocType 'Connected App'
+#: frappe/integrations/doctype/connected_app/connected_app.json
 msgid "Revocation URI"
 msgstr ""
 
@@ -25871,8 +25648,26 @@ msgstr "Função"
 
 #. Label of a Link in the Users Workspace
 #. Label of a shortcut in the Users Workspace
-#: core/workspace/users/users.json
-msgctxt "Role"
+#. Label of the role (Link) field in DocType 'Onboarding Permission'
+#. Label of the role (Link) field in DocType 'ToDo'
+#. Label of the role (Link) field in DocType 'OAuth Client Role'
+#. Label of the role (Link) field in DocType 'Portal Menu Item'
+#. Label of the role (Link) field in DocType 'Workflow Action Permitted Role'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/custom_role/custom_role.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/has_role/has_role.json
+#: frappe/core/doctype/role/role.json
+#: frappe/core/doctype/user_type/user_type.json
+#: frappe/core/doctype/user_type/user_type.py:110
+#: frappe/core/page/permission_manager/permission_manager.js:212
+#: frappe/core/page/permission_manager/permission_manager.js:449
+#: frappe/core/workspace/users/users.json
+#: frappe/desk/doctype/onboarding_permission/onboarding_permission.json
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/integrations/doctype/oauth_client_role/oauth_client_role.json
+#: frappe/website/doctype/portal_menu_item/portal_menu_item.json
+#: frappe/workflow/doctype/workflow_action_permitted_role/workflow_action_permitted_role.json
 msgid "Role"
 msgstr "Função"
 
@@ -26241,9 +26036,8 @@ msgctxt "Audit Trail"
 msgid "Rows Removed"
 msgstr "linhas Removido"
 
-#. Label of a Select field in DocType 'Assignment Rule'
-#: automation/doctype/assignment_rule/assignment_rule.json
-msgctxt "Assignment Rule"
+#. Label of the rule (Select) field in DocType 'Assignment Rule'
+#: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Rule"
 msgstr "Regra"
 
@@ -26259,13 +26053,7 @@ msgctxt "Document Naming Rule"
 msgid "Rule Conditions"
 msgstr "Condições da regra"
 
-#. Label of a Data field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Rule Name"
-msgstr "Nome da regra"
-
-#: permissions.py:662
+#: frappe/permissions.py:653
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr ""
 
@@ -26535,8 +26323,27 @@ msgid "Save"
 msgstr "Salvar"
 
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
-#: email/doctype/notification/notification.json
-msgctxt "Notification"
+#: frappe/core/doctype/data_import/data_import.js:113
+#: frappe/email/doctype/notification/notification.json
+#: frappe/printing/page/print/print.js:858
+#: frappe/printing/page/print_format_builder/print_format_builder.js:160
+#: frappe/public/js/frappe/form/footer/form_timeline.js:658
+#: frappe/public/js/frappe/form/quick_entry.js:185
+#: frappe/public/js/frappe/list/list_settings.js:36
+#: frappe/public/js/frappe/list/list_settings.js:247
+#: frappe/public/js/frappe/list/list_sidebar_group_by.js:25
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:333
+#: frappe/public/js/frappe/utils/common.js:443
+#: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
+#: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:342
+#: frappe/public/js/frappe/views/reports/query_report.js:1829
+#: frappe/public/js/frappe/views/reports/report_view.js:1690
+#: frappe/public/js/frappe/views/workspace/workspace.js:335
+#: frappe/public/js/frappe/widgets/base_widget.js:142
+#: frappe/public/js/frappe/widgets/quick_list_widget.js:119
+#: frappe/public/js/print_format_builder/print_format_builder.bundle.js:15
+#: frappe/public/js/workflow_builder/workflow_builder.bundle.js:33
 msgid "Save"
 msgstr "Salvar"
 
@@ -26846,10 +26653,16 @@ msgctxt "Web Form"
 msgid "Scripting / Style"
 msgstr ""
 
-#: public/js/frappe/form/link_selector.js:46
-#: public/js/frappe/ui/toolbar/search.js:49
-#: public/js/frappe/ui/toolbar/search.js:68
-#: templates/includes/search_template.html:26 www/search.py:19
+#. Label of the search_section (Section Break) field in DocType 'System
+#. Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+#: frappe/public/js/frappe/form/link_selector.js:46
+#: frappe/public/js/frappe/list/list_sidebar.html:69
+#: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
+#: frappe/public/js/frappe/ui/toolbar/search.js:49
+#: frappe/public/js/frappe/ui/toolbar/search.js:68
+#: frappe/templates/discussions/search.html:2
+#: frappe/templates/includes/search_template.html:26
 msgid "Search"
 msgstr "Pesquisar"
 
@@ -26985,7 +26798,15 @@ msgstr ""
 msgid "See the document at {0}"
 msgstr "Veja o documento em {0}"
 
-#: core/doctype/error_log/error_log_list.js:5
+#. Label of the seen (Check) field in DocType 'Comment'
+#. Label of the seen (Check) field in DocType 'Communication'
+#. Label of the seen (Check) field in DocType 'Error Log'
+#. Label of the seen (Check) field in DocType 'Notification Settings'
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/error_log/error_log.json
+#: frappe/core/doctype/error_log/error_log_list.js:5
+#: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Seen"
 msgstr "Visto"
 
@@ -27165,7 +26986,12 @@ msgstr "Selecione tipo de documento ou papel para começar."
 
 #: public/js/frappe/doctype/index.js:199 public/js/frappe/form/toolbar.js:762
 msgid "Select Field"
-msgstr "Selecione o campo"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/group_by/group_by.html:35
+#: frappe/public/js/frappe/ui/group_by/group_by.js:141
+msgid "Select Field..."
+msgstr ""
 
 #: public/js/frappe/form/grid_row.js:459
 #: public/js/frappe/list/list_settings.js:233
@@ -28200,8 +28026,12 @@ msgid "Share"
 msgstr "Compartilhar"
 
 #. Option for the 'Type' (Select) field in DocType 'Notification Log'
-#: desk/doctype/notification_log/notification_log.json
-msgctxt "Notification Log"
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/docshare/docshare.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/desk/doctype/notification_log/notification_log.json
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:90
 msgid "Share"
 msgstr "Compartilhar"
 
@@ -28376,12 +28206,15 @@ msgstr ""
 #: printing/doctype/print_format/print_format.json
 msgctxt "Print Format"
 msgid "Show Line Breaks after Sections"
-msgstr "Mostrar quebras de linha após Secções"
+msgstr ""
 
-#. Label of a Check field in DocType 'Web Form'
-#: website/doctype/web_form/web_form.json
-msgctxt "Web Form"
-msgid "Show List"
+#: frappe/public/js/frappe/form/toolbar.js:407
+msgid "Show Links"
+msgstr ""
+
+#. Label of the show_failed_logs (Check) field in DocType 'Data Import'
+#: frappe/core/doctype/data_import/data_import.json
+msgid "Show Only Failed Logs"
 msgstr ""
 
 #. Label of a Check field in DocType 'Number Card'
@@ -28596,7 +28429,7 @@ msgctxt "Email Group"
 msgid "Sign Up and Confirmation"
 msgstr ""
 
-#: core/doctype/user/user.py:972
+#: frappe/core/doctype/user/user.py:1016
 msgid "Sign Up is disabled"
 msgstr "Sign Up é desativado"
 
@@ -29097,12 +28930,10 @@ msgstr "Funções padrão não podem ser renomeados"
 msgid "Standard user type {0} can not be deleted."
 msgstr ""
 
-#: templates/emails/energy_points_summary.html:33
-msgid "Standings"
-msgstr "Classificações"
-
-#: core/doctype/recorder/recorder_list.js:91 printing/page/print/print.js:289
-#: printing/page/print/print.js:336
+#: frappe/core/doctype/recorder/recorder_list.js:87
+#: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:45
+#: frappe/printing/page/print/print.js:296
+#: frappe/printing/page/print/print.js:343
 msgid "Start"
 msgstr "begin"
 
@@ -29266,15 +29097,58 @@ msgctxt "Number Card"
 msgid "Stats Time Interval"
 msgstr "Intervalo de tempo das estatísticas"
 
-#: social/doctype/energy_point_log/energy_point_log.py:391
-msgid "Stats based on last month's performance (from {0} to {1})"
-msgstr "Estatísticas com base no desempenho do último mês (de {0} a {1})"
-
-#: social/doctype/energy_point_log/energy_point_log.py:393
-msgid "Stats based on last week's performance (from {0} to {1})"
-msgstr "Estatísticas com base no desempenho da semana passada (de {0} a {1})"
-
-#: public/js/frappe/views/reports/report_view.js:911
+#. Label of the status (Select) field in DocType 'Auto Repeat'
+#. Label of the status (Select) field in DocType 'Contact'
+#. Label of the status (Select) field in DocType 'Activity Log'
+#. Label of the status_section (Section Break) field in DocType 'Communication'
+#. Label of the status (Select) field in DocType 'Communication'
+#. Label of the status (Select) field in DocType 'Data Import'
+#. Label of the status (Select) field in DocType 'Permission Log'
+#. Label of the status (Select) field in DocType 'Prepared Report'
+#. Label of the status (Select) field in DocType 'RQ Job'
+#. Label of the status (Data) field in DocType 'RQ Worker'
+#. Label of the status (Select) field in DocType 'Scheduled Job Log'
+#. Label of the status_section (Section Break) field in DocType 'Scheduled Job
+#. Type'
+#. Label of the status (Select) field in DocType 'Submission Queue'
+#. Label of the status (Select) field in DocType 'Event'
+#. Label of the status (Select) field in DocType 'Kanban Board Column'
+#. Label of the status (Select) field in DocType 'ToDo'
+#. Label of the status (Select) field in DocType 'Email Queue'
+#. Label of the status (Select) field in DocType 'Email Queue Recipient'
+#. Label of the status_section (Section Break) field in DocType 'Newsletter'
+#. Label of the status (Select) field in DocType 'Integration Request'
+#. Label of the status (Select) field in DocType 'OAuth Bearer Token'
+#. Label of the status (Select) field in DocType 'Personal Data Deletion
+#. Request'
+#. Label of the status (Select) field in DocType 'Personal Data Deletion Step'
+#. Label of the status (Select) field in DocType 'Workflow Action'
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/contacts/doctype/contact/contact.json
+#: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/data_import/data_import.js:483
+#: frappe/core/doctype/data_import/data_import.json
+#: frappe/core/doctype/permission_log/permission_log.json
+#: frappe/core/doctype/prepared_report/prepared_report.json
+#: frappe/core/doctype/rq_job/rq_job.json
+#: frappe/core/doctype/rq_worker/rq_worker.json
+#: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/submission_queue/submission_queue.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/kanban_board_column/kanban_board_column.json
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/email/doctype/email_queue/email_queue.json
+#: frappe/email/doctype/email_queue_recipient/email_queue_recipient.json
+#: frappe/email/doctype/newsletter/newsletter.json
+#: frappe/integrations/doctype/integration_request/integration_request.json
+#: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
+#: frappe/public/js/frappe/list/list_settings.js:359
+#: frappe/public/js/frappe/views/reports/report_view.js:950
+#: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
+#: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
+#: frappe/workflow/doctype/workflow_action/workflow_action.json
 msgid "Status"
 msgstr "Status"
 
@@ -29284,66 +29158,9 @@ msgctxt "Activity Log"
 msgid "Status"
 msgstr "Status"
 
-#. Label of a Select field in DocType 'Auto Repeat'
-#: automation/doctype/auto_repeat/auto_repeat.json
-msgctxt "Auto Repeat"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Section Break field in DocType 'Communication'
-#. Label of a Select field in DocType 'Communication'
-#: core/doctype/communication/communication.json
-msgctxt "Communication"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Contact'
-#: contacts/doctype/contact/contact.json
-msgctxt "Contact"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Data Import'
-#: core/doctype/data_import/data_import.json
-msgctxt "Data Import"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Email Queue'
-#: email/doctype/email_queue/email_queue.json
-msgctxt "Email Queue"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Email Queue Recipient'
-#: email/doctype/email_queue_recipient/email_queue_recipient.json
-msgctxt "Email Queue Recipient"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Event'
-#: desk/doctype/event/event.json
-msgctxt "Event"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Integration Request'
-#: integrations/doctype/integration_request/integration_request.json
-msgctxt "Integration Request"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Select field in DocType 'Kanban Board Column'
-#: desk/doctype/kanban_board_column/kanban_board_column.json
-msgctxt "Kanban Board Column"
-msgid "Status"
-msgstr "Status"
-
-#. Label of a Section Break field in DocType 'Newsletter'
-#: email/doctype/newsletter/newsletter.json
-msgctxt "Newsletter"
-msgid "Status"
-msgstr "Status"
+#: frappe/email/doctype/email_queue/email_queue.js:37
+msgid "Status Updated. The email will be picked up in the next scheduled run."
+msgstr ""
 
 #. Label of a Select field in DocType 'OAuth Bearer Token'
 #: integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
@@ -29614,13 +29431,19 @@ msgstr "O tipo de campo de assunto deve ser Dados, Texto, Texto Longo, Texto Peq
 msgid "Submission Queue"
 msgstr ""
 
-#: core/doctype/user_permission/user_permission_list.js:138
-#: public/js/frappe/form/quick_entry.js:193
-#: public/js/frappe/form/sidebar/review.js:116
-#: public/js/frappe/ui/capture.js:299
-#: social/doctype/energy_point_log/energy_point_log.js:39
-#: social/doctype/energy_point_settings/energy_point_settings.js:47
-#: website/doctype/web_form/templates/web_form.html:44
+#. Label of the submit (Check) field in DocType 'Custom DocPerm'
+#. Label of the submit (Check) field in DocType 'DocPerm'
+#. Label of the submit (Check) field in DocType 'DocShare'
+#. Label of the submit (Check) field in DocType 'User Document Type'
+#. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/docshare/docshare.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/core/doctype/user_permission/user_permission_list.js:138
+#: frappe/email/doctype/notification/notification.json
+#: frappe/public/js/frappe/form/quick_entry.js:225
+#: frappe/public/js/frappe/ui/capture.js:307
 msgid "Submit"
 msgstr "Submeter"
 
@@ -29670,7 +29493,7 @@ msgctxt "Primary action of prompt dialog"
 msgid "Submit"
 msgstr "Submeter"
 
-#: public/js/frappe/desk.js:206
+#: frappe/public/js/frappe/desk.js:226
 msgctxt "Submit password for Email Account"
 msgid "Submit"
 msgstr "Submeter"
@@ -29848,20 +29671,16 @@ msgctxt "RQ Worker"
 msgid "Successful Job Count"
 msgstr ""
 
-#: model/workflow.py:306
+#: frappe/model/workflow.py:307
 msgid "Successful Transactions"
 msgstr "Transações bem-sucedidas"
 
-#: model/rename_doc.py:684
+#: frappe/model/rename_doc.py:699
 msgid "Successful: {0} to {1}"
 msgstr "Bem-sucedida: {0} para {1}"
 
-#: social/doctype/energy_point_settings/energy_point_settings.js:41
-msgid "Successfully Done"
-msgstr "Feito com sucesso"
-
-#: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:100
-#: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:113
+#: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:100
+#: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:113
 msgid "Successfully Updated"
 msgstr "Atualizado com sucesso"
 
@@ -29893,8 +29712,8 @@ msgstr ""
 msgid "Successfully {0} {1} records out of {2}. Click on Export Errored Rows, fix the errors and import again."
 msgstr ""
 
-#: core/doctype/data_import/data_import.js:151
-msgid "Successfully {0} {1} records."
+#: frappe/core/doctype/user/user.py:720
+msgid "Suggested Username: {0}"
 msgstr ""
 
 #: core/doctype/user/user.py:679
@@ -29918,7 +29737,7 @@ msgctxt "Number Card"
 msgid "Sum"
 msgstr "Soma"
 
-#: public/js/frappe/ui/group_by/group_by.js:330
+#: frappe/public/js/frappe/ui/group_by/group_by.js:333
 msgid "Sum of {0}"
 msgstr "Soma de {0}"
 
@@ -29965,7 +29784,8 @@ msgstr "suspender Envio"
 msgid "Switch Camera"
 msgstr ""
 
-#: public/js/frappe/desk.js:50 public/js/frappe/ui/theme_switcher.js:11
+#: frappe/public/js/frappe/desk.js:96
+#: frappe/public/js/frappe/ui/theme_switcher.js:11
 msgid "Switch Theme"
 msgstr ""
 
@@ -30065,133 +29885,152 @@ msgid "System Logs"
 msgstr ""
 
 #. Name of a role
-#: automation/doctype/assignment_rule/assignment_rule.json
-#: automation/doctype/auto_repeat/auto_repeat.json
-#: automation/doctype/milestone/milestone.json
-#: automation/doctype/milestone_tracker/milestone_tracker.json
-#: contacts/doctype/address/address.json
-#: contacts/doctype/address_template/address_template.json
-#: contacts/doctype/contact/contact.json contacts/doctype/gender/gender.json
-#: contacts/doctype/salutation/salutation.json
-#: core/doctype/access_log/access_log.json
-#: core/doctype/activity_log/activity_log.json
-#: core/doctype/audit_trail/audit_trail.json core/doctype/comment/comment.json
-#: core/doctype/communication/communication.json
-#: core/doctype/custom_docperm/custom_docperm.json
-#: core/doctype/custom_role/custom_role.json
-#: core/doctype/data_export/data_export.json
-#: core/doctype/data_import/data_import.json
-#: core/doctype/data_import_log/data_import_log.json
-#: core/doctype/deleted_document/deleted_document.json
-#: core/doctype/docshare/docshare.json core/doctype/doctype/doctype.json
-#: core/doctype/document_naming_rule/document_naming_rule.json
-#: core/doctype/document_naming_settings/document_naming_settings.json
-#: core/doctype/document_share_key/document_share_key.json
-#: core/doctype/domain/domain.json
-#: core/doctype/domain_settings/domain_settings.json
-#: core/doctype/error_log/error_log.json core/doctype/file/file.json
-#: core/doctype/installed_applications/installed_applications.json
-#: core/doctype/language/language.json
-#: core/doctype/log_settings/log_settings.json
-#: core/doctype/module_def/module_def.json
-#: core/doctype/module_profile/module_profile.json
-#: core/doctype/navbar_settings/navbar_settings.json
-#: core/doctype/package/package.json
-#: core/doctype/package_import/package_import.json
-#: core/doctype/package_release/package_release.json
-#: core/doctype/page/page.json core/doctype/patch_log/patch_log.json
-#: core/doctype/permission_inspector/permission_inspector.json
-#: core/doctype/prepared_report/prepared_report.json
-#: core/doctype/report/report.json core/doctype/role/role.json
-#: core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
-#: core/doctype/role_profile/role_profile.json core/doctype/rq_job/rq_job.json
-#: core/doctype/rq_worker/rq_worker.json
-#: core/doctype/scheduled_job_log/scheduled_job_log.json
-#: core/doctype/scheduled_job_type/scheduled_job_type.json
-#: core/doctype/session_default_settings/session_default_settings.json
-#: core/doctype/sms_log/sms_log.json
-#: core/doctype/sms_settings/sms_settings.json
-#: core/doctype/submission_queue/submission_queue.json
-#: core/doctype/success_action/success_action.json
-#: core/doctype/system_settings/system_settings.json
-#: core/doctype/translation/translation.json core/doctype/user/user.json
-#: core/doctype/user_group/user_group.json
-#: core/doctype/user_permission/user_permission.json
-#: core/doctype/user_type/user_type.json core/doctype/version/version.json
-#: core/doctype/view_log/view_log.json
-#: custom/doctype/client_script/client_script.json
-#: custom/doctype/custom_field/custom_field.json
-#: custom/doctype/customize_form/customize_form.json
-#: custom/doctype/doctype_layout/doctype_layout.json
-#: custom/doctype/property_setter/property_setter.json
-#: desk/doctype/bulk_update/bulk_update.json
-#: desk/doctype/calendar_view/calendar_view.json
-#: desk/doctype/console_log/console_log.json
-#: desk/doctype/custom_html_block/custom_html_block.json
-#: desk/doctype/dashboard/dashboard.json
-#: desk/doctype/dashboard_chart/dashboard_chart.json
-#: desk/doctype/dashboard_chart_source/dashboard_chart_source.json
-#: desk/doctype/desktop_icon/desktop_icon.json desk/doctype/event/event.json
-#: desk/doctype/form_tour/form_tour.json
-#: desk/doctype/global_search_settings/global_search_settings.json
-#: desk/doctype/kanban_board/kanban_board.json
-#: desk/doctype/list_view_settings/list_view_settings.json
-#: desk/doctype/module_onboarding/module_onboarding.json
-#: desk/doctype/note/note.json desk/doctype/number_card/number_card.json
-#: desk/doctype/route_history/route_history.json
-#: desk/doctype/system_console/system_console.json desk/doctype/tag/tag.json
-#: desk/doctype/tag_link/tag_link.json desk/doctype/todo/todo.json
-#: email/doctype/auto_email_report/auto_email_report.json
-#: email/doctype/document_follow/document_follow.json
-#: email/doctype/email_account/email_account.json
-#: email/doctype/email_domain/email_domain.json
-#: email/doctype/email_flag_queue/email_flag_queue.json
-#: email/doctype/email_queue/email_queue.json
-#: email/doctype/email_rule/email_rule.json
-#: email/doctype/email_template/email_template.json
-#: email/doctype/email_unsubscribe/email_unsubscribe.json
-#: email/doctype/notification/notification.json
-#: email/doctype/unhandled_email/unhandled_email.json
-#: geo/doctype/country/country.json geo/doctype/currency/currency.json
-#: integrations/doctype/connected_app/connected_app.json
-#: integrations/doctype/dropbox_settings/dropbox_settings.json
-#: integrations/doctype/google_calendar/google_calendar.json
-#: integrations/doctype/google_contacts/google_contacts.json
-#: integrations/doctype/google_drive/google_drive.json
-#: integrations/doctype/google_settings/google_settings.json
-#: integrations/doctype/integration_request/integration_request.json
-#: integrations/doctype/ldap_settings/ldap_settings.json
-#: integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
-#: integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
-#: integrations/doctype/oauth_client/oauth_client.json
-#: integrations/doctype/oauth_provider_settings/oauth_provider_settings.json
-#: integrations/doctype/s3_backup_settings/s3_backup_settings.json
-#: integrations/doctype/slack_webhook_url/slack_webhook_url.json
-#: integrations/doctype/social_login_key/social_login_key.json
-#: integrations/doctype/token_cache/token_cache.json
-#: integrations/doctype/webhook/webhook.json
-#: integrations/doctype/webhook_request_log/webhook_request_log.json
-#: printing/doctype/letter_head/letter_head.json
-#: printing/doctype/network_printer_settings/network_printer_settings.json
-#: printing/doctype/print_format/print_format.json
-#: printing/doctype/print_format_field_template/print_format_field_template.json
-#: printing/doctype/print_heading/print_heading.json
-#: printing/doctype/print_settings/print_settings.json
-#: printing/doctype/print_style/print_style.json
-#: social/doctype/energy_point_log/energy_point_log.json
-#: social/doctype/energy_point_rule/energy_point_rule.json
-#: social/doctype/energy_point_settings/energy_point_settings.json
-#: website/doctype/discussion_reply/discussion_reply.json
-#: website/doctype/discussion_topic/discussion_topic.json
-#: website/doctype/marketing_campaign/marketing_campaign.json
-#: website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
-#: website/doctype/personal_data_download_request/personal_data_download_request.json
-#: website/doctype/web_page_view/web_page_view.json
-#: website/doctype/web_template/web_template.json
-#: website/doctype/website_route_meta/website_route_meta.json
-#: workflow/doctype/workflow/workflow.json
-#: workflow/doctype/workflow_action_master/workflow_action_master.json
-#: workflow/doctype/workflow_state/workflow_state.json
+#: frappe/automation/doctype/assignment_rule/assignment_rule.json
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/automation/doctype/milestone/milestone.json
+#: frappe/automation/doctype/milestone_tracker/milestone_tracker.json
+#: frappe/contacts/doctype/address/address.json
+#: frappe/contacts/doctype/address_template/address_template.json
+#: frappe/contacts/doctype/contact/contact.json
+#: frappe/contacts/doctype/gender/gender.json
+#: frappe/contacts/doctype/salutation/salutation.json
+#: frappe/core/doctype/access_log/access_log.json
+#: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/audit_trail/audit_trail.json
+#: frappe/core/doctype/comment/comment.json
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/custom_role/custom_role.json
+#: frappe/core/doctype/data_export/data_export.json
+#: frappe/core/doctype/data_import/data_import.json
+#: frappe/core/doctype/data_import_log/data_import_log.json
+#: frappe/core/doctype/deleted_document/deleted_document.json
+#: frappe/core/doctype/docshare/docshare.json
+#: frappe/core/doctype/doctype/doctype.json
+#: frappe/core/doctype/document_naming_rule/document_naming_rule.json
+#: frappe/core/doctype/document_naming_settings/document_naming_settings.json
+#: frappe/core/doctype/document_share_key/document_share_key.json
+#: frappe/core/doctype/domain/domain.json
+#: frappe/core/doctype/domain_settings/domain_settings.json
+#: frappe/core/doctype/error_log/error_log.json
+#: frappe/core/doctype/file/file.json
+#: frappe/core/doctype/installed_applications/installed_applications.json
+#: frappe/core/doctype/language/language.json
+#: frappe/core/doctype/log_settings/log_settings.json
+#: frappe/core/doctype/module_def/module_def.json
+#: frappe/core/doctype/module_profile/module_profile.json
+#: frappe/core/doctype/navbar_settings/navbar_settings.json
+#: frappe/core/doctype/package/package.json
+#: frappe/core/doctype/package_import/package_import.json
+#: frappe/core/doctype/package_release/package_release.json
+#: frappe/core/doctype/page/page.json
+#: frappe/core/doctype/patch_log/patch_log.json
+#: frappe/core/doctype/permission_inspector/permission_inspector.json
+#: frappe/core/doctype/permission_log/permission_log.json
+#: frappe/core/doctype/prepared_report/prepared_report.json
+#: frappe/core/doctype/report/report.json frappe/core/doctype/role/role.json
+#: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
+#: frappe/core/doctype/role_profile/role_profile.json
+#: frappe/core/doctype/role_replication/role_replication.json
+#: frappe/core/doctype/rq_job/rq_job.json
+#: frappe/core/doctype/rq_worker/rq_worker.json
+#: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/scheduler_event/scheduler_event.json
+#: frappe/core/doctype/session_default_settings/session_default_settings.json
+#: frappe/core/doctype/sms_log/sms_log.json
+#: frappe/core/doctype/sms_settings/sms_settings.json
+#: frappe/core/doctype/submission_queue/submission_queue.json
+#: frappe/core/doctype/success_action/success_action.json
+#: frappe/core/doctype/system_settings/system_settings.json
+#: frappe/core/doctype/translation/translation.json
+#: frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user_group/user_group.json
+#: frappe/core/doctype/user_permission/user_permission.json
+#: frappe/core/doctype/user_type/user_type.json
+#: frappe/core/doctype/version/version.json
+#: frappe/core/doctype/view_log/view_log.json
+#: frappe/custom/doctype/client_script/client_script.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/customize_form/customize_form.json
+#: frappe/custom/doctype/doctype_layout/doctype_layout.json
+#: frappe/custom/doctype/property_setter/property_setter.json
+#: frappe/desk/doctype/bulk_update/bulk_update.json
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+#: frappe/desk/doctype/changelog_feed/changelog_feed.json
+#: frappe/desk/doctype/console_log/console_log.json
+#: frappe/desk/doctype/custom_html_block/custom_html_block.json
+#: frappe/desk/doctype/dashboard/dashboard.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
+#: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/form_tour/form_tour.json
+#: frappe/desk/doctype/global_search_settings/global_search_settings.json
+#: frappe/desk/doctype/kanban_board/kanban_board.json
+#: frappe/desk/doctype/list_view_settings/list_view_settings.json
+#: frappe/desk/doctype/module_onboarding/module_onboarding.json
+#: frappe/desk/doctype/note/note.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/desk/doctype/route_history/route_history.json
+#: frappe/desk/doctype/system_console/system_console.json
+#: frappe/desk/doctype/system_health_report/system_health_report.json
+#: frappe/desk/doctype/tag/tag.json frappe/desk/doctype/tag_link/tag_link.json
+#: frappe/desk/doctype/todo/todo.json
+#: frappe/desk/doctype/workspace_settings/workspace_settings.json
+#: frappe/email/doctype/auto_email_report/auto_email_report.json
+#: frappe/email/doctype/document_follow/document_follow.json
+#: frappe/email/doctype/email_account/email_account.json
+#: frappe/email/doctype/email_domain/email_domain.json
+#: frappe/email/doctype/email_flag_queue/email_flag_queue.json
+#: frappe/email/doctype/email_queue/email_queue.json
+#: frappe/email/doctype/email_rule/email_rule.json
+#: frappe/email/doctype/email_template/email_template.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/email/doctype/unhandled_email/unhandled_email.json
+#: frappe/geo/doctype/country/country.json
+#: frappe/geo/doctype/currency/currency.json
+#: frappe/integrations/doctype/connected_app/connected_app.json
+#: frappe/integrations/doctype/dropbox_settings/dropbox_settings.json
+#: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+#: frappe/integrations/doctype/google_contacts/google_contacts.json
+#: frappe/integrations/doctype/google_drive/google_drive.json
+#: frappe/integrations/doctype/google_settings/google_settings.json
+#: frappe/integrations/doctype/integration_request/integration_request.json
+#: frappe/integrations/doctype/ldap_settings/ldap_settings.json
+#: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
+#: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
+#: frappe/integrations/doctype/oauth_client/oauth_client.json
+#: frappe/integrations/doctype/oauth_provider_settings/oauth_provider_settings.json
+#: frappe/integrations/doctype/push_notification_settings/push_notification_settings.json
+#: frappe/integrations/doctype/s3_backup_settings/s3_backup_settings.json
+#: frappe/integrations/doctype/slack_webhook_url/slack_webhook_url.json
+#: frappe/integrations/doctype/social_login_key/social_login_key.json
+#: frappe/integrations/doctype/token_cache/token_cache.json
+#: frappe/integrations/doctype/webhook/webhook.json
+#: frappe/integrations/doctype/webhook_request_log/webhook_request_log.json
+#: frappe/printing/doctype/letter_head/letter_head.json
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.json
+#: frappe/printing/doctype/print_format/print_format.json
+#: frappe/printing/doctype/print_format_field_template/print_format_field_template.json
+#: frappe/printing/doctype/print_heading/print_heading.json
+#: frappe/printing/doctype/print_settings/print_settings.json
+#: frappe/printing/doctype/print_style/print_style.json
+#: frappe/website/doctype/discussion_reply/discussion_reply.json
+#: frappe/website/doctype/discussion_topic/discussion_topic.json
+#: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
+#: frappe/website/doctype/personal_data_download_request/personal_data_download_request.json
+#: frappe/website/doctype/utm_campaign/utm_campaign.json
+#: frappe/website/doctype/utm_medium/utm_medium.json
+#: frappe/website/doctype/utm_source/utm_source.json
+#: frappe/website/doctype/web_page_view/web_page_view.json
+#: frappe/website/doctype/web_template/web_template.json
+#: frappe/website/doctype/website_route_meta/website_route_meta.json
+#: frappe/workflow/doctype/workflow/workflow.json
+#: frappe/workflow/doctype/workflow_action_master/workflow_action_master.json
+#: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "System Manager"
 msgstr "System Manager"
 
@@ -30205,15 +30044,8 @@ msgctxt "Notification"
 msgid "System Notification"
 msgstr "Notificação do sistema"
 
-#. Label of a Section Break field in DocType 'Notification Settings'
-#: desk/doctype/notification_settings/notification_settings.json
-msgctxt "Notification Settings"
-msgid "System Notifications"
-msgstr ""
-
-#. Label of a Check field in DocType 'Page'
-#: core/doctype/page/page.json
-msgctxt "Page"
+#. Label of the system_page (Check) field in DocType 'Page'
+#: frappe/core/doctype/page/page.json
 msgid "System Page"
 msgstr "Página do sistema"
 
@@ -30350,11 +30182,15 @@ msgstr "Tag"
 msgid "Tag Link"
 msgstr "Tag Link"
 
-#: model/__init__.py:148 model/meta.py:52
-#: public/js/frappe/list/bulk_operations.js:365
-#: public/js/frappe/list/list_sidebar.js:226 public/js/frappe/model/meta.js:204
-#: public/js/frappe/model/model.js:123
-#: public/js/frappe/ui/toolbar/awesome_bar.js:171
+#: frappe/model/meta.py:55
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:81
+#: frappe/public/js/frappe/list/bulk_operations.js:430
+#: frappe/public/js/frappe/list/list_sidebar.html:48
+#: frappe/public/js/frappe/list/list_sidebar.html:60
+#: frappe/public/js/frappe/list/list_sidebar.js:253
+#: frappe/public/js/frappe/model/meta.js:207
+#: frappe/public/js/frappe/model/model.js:133
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:171
 msgid "Tags"
 msgstr "Tag"
 
@@ -30467,7 +30303,7 @@ msgstr "Avisos do modelo"
 msgid "Templates"
 msgstr ""
 
-#: core/doctype/user/user.py:983
+#: frappe/core/doctype/user/user.py:1027
 msgid "Temporarily Disabled"
 msgstr "Temporariamente desativado"
 
@@ -30604,7 +30440,7 @@ msgstr ""
 msgid "The User record for this request has been auto-deleted due to inactivity by system admins."
 msgstr ""
 
-#: public/js/frappe/desk.js:127
+#: frappe/public/js/frappe/desk.js:162
 msgid "The application has been updated to a new version, please refresh this page"
 msgstr "O aplicativo foi atualizado para uma nova versão, por favor, atualize esta página"
 
@@ -30737,11 +30573,11 @@ msgid ""
 "</a>"
 msgstr ""
 
-#: core/doctype/user/user.py:943
+#: frappe/core/doctype/user/user.py:987
 msgid "The reset password link has been expired"
 msgstr ""
 
-#: core/doctype/user/user.py:945
+#: frappe/core/doctype/user/user.py:989
 msgid "The reset password link has either been used before or is invalid"
 msgstr ""
 
@@ -30769,14 +30605,7 @@ msgstr ""
 msgid "The total number of user document types limit has been crossed."
 msgstr ""
 
-#. Description of the 'User Field' (Select) field in DocType 'Energy Point
-#. Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "The user from this field will be rewarded points"
-msgstr "O usuário deste campo será recompensado pontos"
-
-#: public/js/frappe/form/controls/data.js:24
+#: frappe/public/js/frappe/form/controls/data.js:25
 msgid "The value you pasted was {0} characters long. Max allowed characters is {1}."
 msgstr ""
 
@@ -30872,7 +30701,7 @@ msgstr "Houve erros ao criar o documento. Por favor, tente novamente."
 msgid "There were errors while sending email. Please try again."
 msgstr "Ocorreram erros durante o envio de e-mail. Por favor, tente novamente."
 
-#: model/naming.py:449
+#: frappe/model/naming.py:494
 msgid "There were some errors setting the name, please contact the administrator"
 msgstr "Houve alguns erros de definir o nome, por favor, entre em contato com o administrador"
 
@@ -30907,19 +30736,11 @@ msgstr "Autenticação de Terceiros"
 msgid "This Currency is disabled. Enable to use in transactions"
 msgstr "Deze valuta is uitgeschakeld . In staat om te gebruiken in transacties"
 
-#: geo/utils.py:84
-msgid "This Doctype does not contain latitude and longitude fields"
-msgstr ""
-
-#: geo/utils.py:67
-msgid "This Doctype does not contain location fields"
-msgstr ""
-
-#: public/js/frappe/views/kanban/kanban_view.js:388
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:390
 msgid "This Kanban Board will be private"
 msgstr "Este Conselho Kanban será privado"
 
-#: __init__.py:917
+#: frappe/__init__.py:750
 msgid "This action is only allowed for {}"
 msgstr "Esta ação é permitida apenas para {}"
 
@@ -30943,19 +30764,15 @@ msgstr "Este gráfico estará disponível para todos os usuários se estiver def
 msgid "This document allows you to edit limited fields. For all kinds of workspace customization, use the Edit button located on the workspace page"
 msgstr ""
 
-#: social/doctype/energy_point_log/energy_point_log.py:90
-msgid "This document cannot be reverted"
-msgstr "Este documento não pode ser revertido"
-
-#: www/confirm_workflow_action.html:8
+#: frappe/www/confirm_workflow_action.html:8
 msgid "This document has been modified after the email was sent."
 msgstr "Este documento foi modificado depois que o email foi enviado."
 
-#: social/doctype/energy_point_log/energy_point_log.js:8
-msgid "This document has been reverted"
-msgstr "Este documento foi revertido"
+#: frappe/public/js/frappe/form/form.js:1305
+msgid "This document has unsaved changes which might not appear in final PDF. <br> Consider saving the document before printing."
+msgstr ""
 
-#: public/js/frappe/form/form.js:1075
+#: frappe/public/js/frappe/form/form.js:1102
 msgid "This document is already amended, you cannot ammend it again"
 msgstr "Este documento já foi alterado, você não pode alterá-lo novamente"
 
@@ -30984,7 +30801,15 @@ msgid ""
 "eval:doc.age&gt;18"
 msgstr ""
 
-#: core/doctype/file/file.js:10
+#: frappe/core/doctype/file/file.py:500
+msgid "This file is attached to a protected document and cannot be deleted."
+msgstr ""
+
+#: frappe/public/js/frappe/file_uploader/FilePreview.vue:76
+msgid "This file is public and can be accessed by anyone, even without logging in. Mark it private to limit access."
+msgstr ""
+
+#: frappe/core/doctype/file/file.js:20
 msgid "This file is public. It can be accessed without authentication."
 msgstr ""
 
@@ -31137,7 +30962,7 @@ msgstr ""
 msgid "This will terminate the job immediately and might be dangerous, are you sure? "
 msgstr ""
 
-#: core/doctype/user/user.py:1209
+#: frappe/core/doctype/user/user.py:1240
 msgid "Throttled"
 msgstr "Throttled"
 
@@ -31376,8 +31201,9 @@ msgctxt "Dashboard Chart Source"
 msgid "Timeseries"
 msgstr "Timeseries"
 
-#: desk/page/leaderboard/leaderboard.js:123
-#: public/js/frappe/ui/filters/filter.js:28
+#. Label of the timespan (Select) field in DocType 'Dashboard Chart'
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/public/js/frappe/ui/filters/filter.js:28
 msgid "Timespan"
 msgstr "Intervalo de tempo"
 
@@ -31599,10 +31425,6 @@ msgctxt "ToDo"
 msgid "To Do"
 msgstr "para Fazer"
 
-#: public/js/frappe/form/sidebar/review.js:50
-msgid "To User"
-msgstr "Ao usuário"
-
 #. Description of the 'Subject' (Data) field in DocType 'Auto Repeat'
 #: automation/doctype/auto_repeat/auto_repeat.json
 msgctxt "Auto Repeat"
@@ -31798,7 +31620,8 @@ msgstr ""
 msgid "Token is missing"
 msgstr "Token está ausente"
 
-#: desk/doctype/bulk_update/bulk_update.py:70 model/workflow.py:253
+#: frappe/desk/doctype/bulk_update/bulk_update.py:68
+#: frappe/model/workflow.py:254
 msgid "Too Many Documents"
 msgstr ""
 
@@ -31810,7 +31633,11 @@ msgstr "Muitos pedidos"
 msgid "Too many changes to database in single action."
 msgstr ""
 
-#: core/doctype/user/user.py:984
+#: frappe/utils/background_jobs.py:728
+msgid "Too many queued background jobs ({0}). Please retry after some time."
+msgstr ""
+
+#: frappe/core/doctype/user/user.py:1028
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "Demasiados utilizadores se inscreveram recentemente, de modo que o registro estiver desativado. Por favor volte em uma hora"
 
@@ -31855,14 +31682,6 @@ msgctxt "Print Format"
 msgid "Top Left"
 msgstr ""
 
-#: templates/emails/energy_points_summary.html:3
-msgid "Top Performer"
-msgstr "Top Performer"
-
-#: templates/emails/energy_points_summary.html:18
-msgid "Top Reviewer"
-msgstr "Revisor Superior"
-
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: desk/doctype/form_tour_step/form_tour_step.json
 msgctxt "Form Tour Step"
@@ -31875,13 +31694,8 @@ msgctxt "Print Format"
 msgid "Top Right"
 msgstr ""
 
-#: templates/emails/energy_points_summary.html:33
-msgid "Top {0}"
-msgstr "Top {0}"
-
-#. Label of a Link field in DocType 'Discussion Reply'
-#: website/doctype/discussion_reply/discussion_reply.json
-msgctxt "Discussion Reply"
+#. Label of the topic (Link) field in DocType 'Discussion Reply'
+#: frappe/website/doctype/discussion_reply/discussion_reply.json
 msgid "Topic"
 msgstr "Tema"
 
@@ -32201,85 +32015,40 @@ msgctxt "System Settings"
 msgid "Two Factor Authentication method"
 msgstr "Método de autenticação de dois fatores"
 
-#. Label of a Select field in DocType 'Communication'
-#: core/doctype/communication/communication.json
-msgctxt "Communication"
+#. Label of the communication_medium (Select) field in DocType 'Communication'
+#. Label of the fieldtype (Select) field in DocType 'DocField'
+#. Label of the fieldtype (Select) field in DocType 'Customize Form Field'
+#. Label of the type (Data) field in DocType 'Console Log'
+#. Label of the type (Select) field in DocType 'Dashboard Chart'
+#. Label of the type (Select) field in DocType 'Desktop Icon'
+#. Label of the type (Select) field in DocType 'Notification Log'
+#. Label of the type (Select) field in DocType 'Number Card'
+#. Label of the type (Select) field in DocType 'System Console'
+#. Label of the type (Select) field in DocType 'Workspace'
+#. Label of the type (Select) field in DocType 'Workspace Link'
+#. Label of the type (Select) field in DocType 'Workspace Shortcut'
+#. Label of the type (Select) field in DocType 'Web Template'
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/docfield/docfield.json
+#: frappe/custom/doctype/customize_form_field/customize_form_field.json
+#: frappe/desk/doctype/console_log/console_log.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/notification_log/notification_log.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/desk/doctype/system_console/system_console.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_link/workspace_link.json
+#: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
+#: frappe/public/js/frappe/views/file/file_view.js:337
+#: frappe/public/js/frappe/views/workspace/workspace.js:399
+#: frappe/public/js/frappe/widgets/widget_dialog.js:391
+#: frappe/website/doctype/web_template/web_template.json
+#: frappe/www/attribution.html:35
 msgid "Type"
 msgstr "Tipo"
 
-#. Label of a Data field in DocType 'Console Log'
-#: desk/doctype/console_log/console_log.json
-msgctxt "Console Log"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Customize Form Field'
-#: custom/doctype/customize_form_field/customize_form_field.json
-msgctxt "Customize Form Field"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Dashboard Chart'
-#: desk/doctype/dashboard_chart/dashboard_chart.json
-msgctxt "Dashboard Chart"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Desktop Icon'
-#: desk/doctype/desktop_icon/desktop_icon.json
-msgctxt "Desktop Icon"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'DocField'
-#: core/doctype/docfield/docfield.json
-msgctxt "DocField"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Energy Point Log'
-#: social/doctype/energy_point_log/energy_point_log.json
-msgctxt "Energy Point Log"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Notification Log'
-#: desk/doctype/notification_log/notification_log.json
-msgctxt "Notification Log"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Number Card'
-#: desk/doctype/number_card/number_card.json
-msgctxt "Number Card"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'System Console'
-#: desk/doctype/system_console/system_console.json
-msgctxt "System Console"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Web Template'
-#: website/doctype/web_template/web_template.json
-msgctxt "Web Template"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Workspace Link'
-#: desk/doctype/workspace_link/workspace_link.json
-msgctxt "Workspace Link"
-msgid "Type"
-msgstr "Tipo"
-
-#. Label of a Select field in DocType 'Workspace Shortcut'
-#: desk/doctype/workspace_shortcut/workspace_shortcut.json
-msgctxt "Workspace Shortcut"
-msgid "Type"
-msgstr "Tipo"
-
-#: public/js/frappe/form/controls/comment.js:78
+#: frappe/public/js/frappe/form/controls/comment.js:90
 msgid "Type a reply / comment"
 msgstr ""
 
@@ -32472,7 +32241,8 @@ msgstr ""
 msgid "Undo last action"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/form_sidebar.js:232
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:109
+#: frappe/public/js/frappe/form/toolbar.js:876
 msgid "Unfollow"
 msgstr "Deixar de seguir"
 
@@ -32523,8 +32293,9 @@ msgstr "Onbekend bestand codering . Probeerde UTF-8 , windows- 1250 , windows- 1
 msgid "Unlock Reference Document"
 msgstr ""
 
-#: website/doctype/blog_post/blog_post.js:36
-#: website/doctype/web_form/web_form.js:77
+#: frappe/public/js/frappe/form/footer/form_timeline.js:614
+#: frappe/website/doctype/blog_post/blog_post.js:36
+#: frappe/website/doctype/web_form/web_form.js:86
 msgid "Unpublish"
 msgstr ""
 
@@ -32723,7 +32494,7 @@ msgstr "Atualizado"
 msgid "Updated Successfully"
 msgstr "Atualizado com sucesso"
 
-#: public/js/frappe/desk.js:420
+#: frappe/public/js/frappe/desk.js:442
 msgid "Updated To A New Version 🎉"
 msgstr "Atualizado para uma nova versão 🎉"
 
@@ -32881,7 +32652,12 @@ msgctxt "Email Account"
 msgid "Use different Email ID"
 msgstr ""
 
-#: model/db_query.py:434
+#. Description of the 'Detect CSV type' (Check) field in DocType 'Data Import'
+#: frappe/core/doctype/data_import/data_import.json
+msgid "Use if the default settings don't seem to detect your data correctly"
+msgstr ""
+
+#: frappe/model/db_query.py:434
 msgid "Use of function {0} in field is restricted"
 msgstr ""
 
@@ -33048,8 +32824,48 @@ msgstr "Do utilizador"
 
 #. Label of a Link in the Users Workspace
 #. Label of a shortcut in the Users Workspace
-#: core/workspace/users/users.json
-msgctxt "User"
+#. Label of the user (Link) field in DocType 'Dashboard Settings'
+#. Label of the user (Link) field in DocType 'Note Seen By'
+#. Label of the user (Link) field in DocType 'Notification Settings'
+#. Label of the user (Link) field in DocType 'Route History'
+#. Label of the user (Link) field in DocType 'Document Follow'
+#. Label of the user (Link) field in DocType 'Google Calendar'
+#. Label of the user (Link) field in DocType 'OAuth Authorization Code'
+#. Label of the user (Link) field in DocType 'OAuth Bearer Token'
+#. Label of the user (Link) field in DocType 'OAuth Client'
+#. Label of the user (Link) field in DocType 'Token Cache'
+#. Label of the user (Link) field in DocType 'Webhook Request Log'
+#. Label of the user (Link) field in DocType 'Blogger'
+#. Label of the user (Link) field in DocType 'Personal Data Download Request'
+#. Label of the user (Link) field in DocType 'Workflow Action'
+#: frappe/automation/doctype/assignment_rule_user/assignment_rule_user.json
+#: frappe/automation/doctype/reminder/reminder.json
+#: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/communication/communication.json
+#: frappe/core/doctype/docshare/docshare.json
+#: frappe/core/doctype/log_setting_user/log_setting_user.json
+#: frappe/core/doctype/permission_inspector/permission_inspector.json
+#: frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user_group_member/user_group_member.json
+#: frappe/core/doctype/user_permission/user_permission.json
+#: frappe/core/report/permitted_documents_for_user/permitted_documents_for_user.js:8
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.js:8
+#: frappe/core/workspace/users/users.json
+#: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
+#: frappe/desk/doctype/note_seen_by/note_seen_by.json
+#: frappe/desk/doctype/notification_settings/notification_settings.json
+#: frappe/desk/doctype/route_history/route_history.json
+#: frappe/email/doctype/document_follow/document_follow.json
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+#: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
+#: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
+#: frappe/integrations/doctype/oauth_client/oauth_client.json
+#: frappe/integrations/doctype/token_cache/token_cache.json
+#: frappe/integrations/doctype/webhook_request_log/webhook_request_log.json
+#: frappe/public/js/frappe/form/templates/set_sharing.html:3
+#: frappe/website/doctype/blogger/blogger.json
+#: frappe/website/doctype/personal_data_download_request/personal_data_download_request.json
+#: frappe/workflow/doctype/workflow_action/workflow_action.json
 msgid "User"
 msgstr "Do utilizador"
 
@@ -33113,7 +32929,11 @@ msgstr "Utilizador não pode criar"
 #: core/doctype/doctype/doctype.json
 msgctxt "DocType"
 msgid "User Cannot Search"
-msgstr "O utilizador não pode pesquisar"
+msgstr ""
+
+#: frappe/public/js/frappe/desk.js:541
+msgid "User Changed"
+msgstr ""
 
 #. Label of a Table field in DocType 'User'
 #: core/doctype/user/user.json
@@ -33146,12 +32966,6 @@ msgstr "E-mail do utilizador"
 msgctxt "User"
 msgid "User Emails"
 msgstr "E-mails de utilizadores"
-
-#. Label of a Select field in DocType 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "User Field"
-msgstr "Campo do usuário"
 
 #. Name of a DocType
 #: core/doctype/user_group/user_group.json
@@ -33256,6 +33070,12 @@ msgstr ""
 msgid "User Select Document Type"
 msgstr ""
 
+#. Label of a standard navbar item
+#. Type: Action
+#: frappe/hooks.py
+msgid "User Settings"
+msgstr ""
+
 #. Name of a DocType
 #: core/doctype/user_social_login/user_social_login.json
 msgid "User Social Login"
@@ -33309,9 +33129,9 @@ msgctxt "System Settings"
 msgid "User can login using Email id or User Name"
 msgstr "O usuário pode fazer login usando o ID de e-mail ou o Nome de usuário"
 
-#: desk/page/user_profile/user_profile_controller.js:26
-msgid "User does not exist"
-msgstr "Usuário não existe"
+#: frappe/templates/includes/login/login.js:292
+msgid "User does not exist."
+msgstr ""
 
 #: core/doctype/user_type/user_type.py:82
 msgid "User does not have permission to create the new {0}"
@@ -33351,7 +33171,7 @@ msgstr "O utilizador {0} não pode ser excluído"
 msgid "User {0} cannot be disabled"
 msgstr "O utilizador {0} não pode ser desativado"
 
-#: core/doctype/user/user.py:564
+#: frappe/core/doctype/user/user.py:602
 msgid "User {0} cannot be renamed"
 msgstr "O utilizador {0} não pode ser renomeado"
 
@@ -33366,7 +33186,11 @@ msgstr "O usuário {0} não tem acesso ao tipo de documento via permissão de fu
 #: templates/emails/data_deletion_approval.html:1
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:108
 msgid "User {0} has requested for data deletion"
-msgstr "O usuário {0} solicitou a exclusão de dados"
+msgstr ""
+
+#: frappe/core/doctype/user/user.py:1369
+msgid "User {0} impersonated as {1}"
+msgstr ""
 
 #: utils/oauth.py:272
 msgid "User {0} is disabled"
@@ -33398,7 +33222,7 @@ msgctxt "User Social Login"
 msgid "Username"
 msgstr "Nome do utilizador"
 
-#: core/doctype/user/user.py:644
+#: frappe/core/doctype/user/user.py:687
 msgid "Username {0} already exists"
 msgstr "Nome de utilizador {0} já existe"
 
@@ -33414,14 +33238,7 @@ msgctxt "Assignment Rule"
 msgid "Users"
 msgstr "Utilizadores"
 
-#. Description of the 'Allot Points To Assigned Users' (Check) field in DocType
-#. 'Energy Point Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
-msgid "Users assigned to the reference document will get points."
-msgstr "Os usuários atribuídos ao documento de referência receberão pontos."
-
-#: core/page/permission_manager/permission_manager.js:345
+#: frappe/core/page/permission_manager/permission_manager.js:348
 msgid "Users with role {0}:"
 msgstr "Os utilizadores com papel {0}:"
 
@@ -33429,7 +33246,7 @@ msgstr "Os utilizadores com papel {0}:"
 msgid "Uses system's theme to switch between light and dark mode"
 msgstr ""
 
-#: public/js/frappe/desk.js:112
+#: frappe/public/js/frappe/desk.js:154
 msgid "Using this console may allow attackers to impersonate you and steal your information. Do not enter or paste code that you do not understand."
 msgstr "O uso deste console pode permitir que invasores se façam passar por você e roubem suas informações. Não insira nem cole códigos que você não entende."
 
@@ -33516,10 +33333,8 @@ msgctxt "Dashboard Chart"
 msgid "Value Based On"
 msgstr "Valor Baseado em"
 
-#. Option for the 'For Document Event' (Select) field in DocType 'Energy Point
-#. Rule'
-#: social/doctype/energy_point_rule/energy_point_rule.json
-msgctxt "Energy Point Rule"
+#. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
+#: frappe/email/doctype/notification/notification.json
 msgid "Value Change"
 msgstr "Valor Variação"
 
@@ -33639,7 +33454,7 @@ msgstr "Verifique A Senha"
 msgid "Version"
 msgstr "versão"
 
-#: public/js/frappe/desk.js:131
+#: frappe/public/js/frappe/desk.js:166
 msgid "Version Updated"
 msgstr "Atualização da versão"
 
@@ -33691,10 +33506,6 @@ msgstr "Ver documentos permitidos"
 msgctxt "Notification"
 msgid "View Properties (via Customize Form)"
 msgstr "Exibir propriedades (via Personalizar formulário)"
-
-#: social/doctype/energy_point_log/energy_point_log_list.js:20
-msgid "View Ref"
-msgstr "Visualizar Ref"
 
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: desk/doctype/onboarding_step/onboarding_step.json
@@ -33783,6 +33594,10 @@ msgstr ""
 #: core/doctype/docfield/docfield.json
 msgctxt "DocField"
 msgid "Visibility"
+msgstr ""
+
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:40
+msgid "Visible to website/portal users."
 msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'Communication'
@@ -34328,8 +34143,19 @@ msgstr "Semanal"
 
 #. Option for the 'Backup Frequency' (Select) field in DocType 'S3 Backup
 #. Settings'
-#: integrations/doctype/s3_backup_settings/s3_backup_settings.json
-msgctxt "S3 Backup Settings"
+#: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
+#: frappe/core/doctype/user/user.json
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
+#: frappe/desk/doctype/event/event.json
+#: frappe/desk/doctype/number_card/number_card.json
+#: frappe/email/doctype/auto_email_report/auto_email_report.json
+#: frappe/integrations/doctype/dropbox_settings/dropbox_settings.json
+#: frappe/integrations/doctype/google_drive/google_drive.json
+#: frappe/integrations/doctype/s3_backup_settings/s3_backup_settings.json
+#: frappe/public/js/frappe/utils/common.js:399
+#: frappe/website/report/website_analytics/website_analytics.js:24
 msgid "Weekly"
 msgstr "Semanal"
 
@@ -34628,7 +34454,7 @@ msgstr "Estado do fluxo de trabalho não definido"
 msgid "Workflow State transition not allowed from {0} to {1}"
 msgstr "Transição do estado do fluxo de trabalho não permitida de {0} para {1}"
 
-#: model/workflow.py:327
+#: frappe/model/workflow.py:328
 msgid "Workflow Status"
 msgstr "Status do fluxo de trabalho"
 
@@ -34719,11 +34545,17 @@ msgctxt "Form Tour"
 msgid "Workspaces"
 msgstr ""
 
-#. Label of a Check field in DocType 'Custom DocPerm'
-#: core/doctype/custom_docperm/custom_docperm.json
-msgctxt "Custom DocPerm"
-msgid "Write"
-msgstr "Escrever"
+#: frappe/public/js/frappe/form/footer/form_timeline.js:731
+msgid "Would you like to publish this comment? This means it will become visible to website/portal users."
+msgstr ""
+
+#: frappe/public/js/frappe/form/footer/form_timeline.js:735
+msgid "Would you like to unpublish this comment? This means it will no longer be visible to website/portal users."
+msgstr ""
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:35
+msgid "Wrapping up"
+msgstr ""
 
 #. Label of a Check field in DocType 'DocPerm'
 #: core/doctype/docperm/docperm.json
@@ -34899,7 +34731,7 @@ msgctxt "Name of the current user. For example: You edited this 5 hours ago."
 msgid "You"
 msgstr "Você"
 
-#: public/js/frappe/form/footer/form_timeline.js:462
+#: frappe/public/js/frappe/form/footer/form_timeline.js:463
 msgid "You Liked"
 msgstr ""
 
@@ -34943,7 +34775,7 @@ msgstr "Você não tem permissão para imprimir este relatório"
 msgid "You are not allowed to send emails related to this document"
 msgstr "Você não tem permissão para enviar e-mails relacionados com este documento"
 
-#: website/doctype/web_form/web_form.py:463
+#: frappe/website/doctype/web_form/web_form.py:568
 msgid "You are not allowed to update this Web Form Document"
 msgstr "Você não tem permissão para atualizar esse formulário Documento Web"
 
@@ -34959,7 +34791,7 @@ msgstr ""
 msgid "You are not permitted to access this page."
 msgstr "Você não tem permissão para acessar esta página."
 
-#: __init__.py:834
+#: frappe/__init__.py:669
 msgid "You are not permitted to access this resource."
 msgstr ""
 
@@ -34975,7 +34807,7 @@ msgstr ""
 msgid "You are selecting Sync Option as ALL, It will resync all read as well as unread message from server. This may also cause the duplication of Communication (emails)."
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:413
+#: frappe/public/js/frappe/form/footer/form_timeline.js:414
 msgctxt "Form timeline"
 msgid "You attached {0}"
 msgstr ""
@@ -35058,11 +34890,7 @@ msgstr ""
 msgid "You cannot create a dashboard chart from single DocTypes"
 msgstr "Você não pode criar um gráfico de painel de DocTypes únicos"
 
-#: social/doctype/energy_point_log/energy_point_log.py:44
-msgid "You cannot give review points to yourself"
-msgstr "Você não pode dar pontos de avaliação para si mesmo"
-
-#: custom/doctype/customize_form/customize_form.py:383
+#: frappe/custom/doctype/customize_form/customize_form.py:385
 msgid "You cannot unset 'Read Only' for field {0}"
 msgstr "Você pode não mudar 'Somente leitura' para o campo {0}"
 
@@ -35082,13 +34910,13 @@ msgstr ""
 msgid "You changed the values for {0} {1}"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:442
+#: frappe/public/js/frappe/form/footer/form_timeline.js:443
 msgctxt "Form timeline"
 msgid "You changed {0} to {1}"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:138
-#: public/js/frappe/form/sidebar/form_sidebar.js:106
+#: frappe/public/js/frappe/form/footer/form_timeline.js:140
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:94
 msgid "You created this"
 msgstr ""
 
@@ -35104,16 +34932,8 @@ msgstr "Você não tem permissão para aceder a este recurso. Entre em contato c
 msgid "You do not have enough permissions to complete the action"
 msgstr "Você não tem permissões suficientes para completar a ação"
 
-#: public/js/frappe/form/sidebar/review.js:91
-msgid "You do not have enough points"
-msgstr "Você não tem pontos suficientes"
-
-#: social/doctype/energy_point_log/energy_point_log.py:296
-msgid "You do not have enough review points"
-msgstr "Você não tem pontos de revisão suficientes"
-
-#: www/printview.py:369
-msgid "You do not have permission to view this document"
+#: frappe/desk/query_report.py:831
+msgid "You do not have permission to access {0}: {1}."
 msgstr ""
 
 #: public/js/frappe/form/form.js:979
@@ -35124,7 +34944,7 @@ msgstr "Você não tem permissão para cancelar todos os documentos vinculados."
 msgid "You don't have access to Report: {0}"
 msgstr "Você não tem acesso ao Relatório: {0}"
 
-#: website/doctype/web_form/web_form.py:699
+#: frappe/website/doctype/web_form/web_form.py:771
 msgid "You don't have permission to access the {0} DocType."
 msgstr ""
 
@@ -35140,15 +34960,7 @@ msgstr "Você não tem permissão para obter um relatório sobre: {0}"
 msgid "You don't have the permissions to access this document"
 msgstr "Você não tem as permissões para acessar este documento"
 
-#: social/doctype/energy_point_log/energy_point_log.py:156
-msgid "You gained {0} point"
-msgstr "Você ganhou {0} ponto"
-
-#: social/doctype/energy_point_log/energy_point_log.py:158
-msgid "You gained {0} points"
-msgstr "Você ganhou {0} pontos"
-
-#: templates/emails/new_message.html:1
+#: frappe/templates/emails/new_message.html:1
 msgid "You have a new message from: "
 msgstr "Você tem uma nova mensagem de:"
 
@@ -35188,8 +35000,8 @@ msgstr ""
 msgid "You hit the rate limit because of too many requests. Please try after sometime."
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:149
-#: public/js/frappe/form/sidebar/form_sidebar.js:95
+#: frappe/public/js/frappe/form/footer/form_timeline.js:151
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:103
 msgid "You last edited this"
 msgstr ""
 
@@ -35197,11 +35009,11 @@ msgstr ""
 msgid "You must add atleast one link."
 msgstr ""
 
-#: website/doctype/web_form/web_form.py:669
+#: frappe/website/doctype/web_form/web_form.py:767
 msgid "You must be logged in to use this form."
 msgstr ""
 
-#: website/doctype/web_form/web_form.py:503
+#: frappe/website/doctype/web_form/web_form.py:608
 msgid "You must login to submit this form"
 msgstr "Você deve entrar para enviar este formulário"
 
@@ -35233,7 +35045,7 @@ msgstr "Você precisa habilitar o JavaScript para que seu aplicativo funcione."
 msgid "You need to have \"Share\" permission"
 msgstr "Você precisa ter permissão \"Share\""
 
-#: utils/print_format.py:156
+#: frappe/utils/print_format.py:268
 msgid "You need to install pycups to use this feature!"
 msgstr "Você precisa instalar pycups para usar este recurso!"
 
@@ -35241,15 +35053,19 @@ msgstr "Você precisa instalar pycups para usar este recurso!"
 msgid "You need to set one IMAP folder for {0}"
 msgstr ""
 
-#: model/rename_doc.py:385
-msgid "You need write permission to rename"
-msgstr "Você precisa escrever permissão para renomear"
+#: frappe/model/rename_doc.py:391
+msgid "You need write permission on {0} {1} to merge"
+msgstr ""
+
+#: frappe/model/rename_doc.py:386
+msgid "You need write permission on {0} {1} to rename"
+msgstr ""
 
 #: client.py:458
 msgid "You need {0} permission to fetch values from {1} {2}"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:418
+#: frappe/public/js/frappe/form/footer/form_timeline.js:419
 msgctxt "Form timeline"
 msgid "You removed attachment {0}"
 msgstr ""
@@ -35276,11 +35092,15 @@ msgstr ""
 msgid "You unfollowed this document"
 msgstr "Você deixou de seguir este documento"
 
-#: public/js/frappe/form/footer/form_timeline.js:182
+#: frappe/public/js/frappe/form/footer/form_timeline.js:183
 msgid "You viewed this"
 msgstr ""
 
-#: desk/page/setup_wizard/setup_wizard.js:385
+#: frappe/public/js/frappe/desk.js:538
+msgid "You've logged in as another user from another tab. Refresh this page to continue using system."
+msgstr ""
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:385
 msgid "Your Country"
 msgstr "Seu país"
 
@@ -35380,7 +35200,7 @@ msgctxt "Desktop Icon"
 msgid "_report"
 msgstr "_relatório"
 
-#: utils/background_jobs.py:94
+#: frappe/utils/background_jobs.py:120
 msgid "`job_id` paramater is required for deduplication."
 msgstr ""
 
@@ -35909,70 +35729,6 @@ msgctxt "RQ Job"
 msgid "finished"
 msgstr ""
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "fire"
-msgstr "fogo"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "flag"
-msgstr "bandeira"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "folder-close"
-msgstr "fechar-pasta"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "folder-open"
-msgstr "abrir-pasta"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "font"
-msgstr "tipo de letra"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "forward"
-msgstr "para a frente"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "fullscreen"
-msgstr "ecrã inteiro"
-
-#: public/js/frappe/utils/energy_point_utils.js:61
-msgid "gained by {0} via automatic rule {1}"
-msgstr "ganho por {0} via regra automática {1}"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "gift"
-msgstr "presente"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "glass"
-msgstr "vidro"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "globe"
-msgstr "globo"
-
 #. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
 #: desk/doctype/workspace/workspace.json
 msgctxt "Workspace"
@@ -36184,19 +35940,7 @@ msgctxt "Minutes (Field: Duration)"
 msgid "m"
 msgstr "m"
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "magnet"
-msgstr "íman"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "map-marker"
-msgstr "marcador-de-mapa"
-
-#: model/rename_doc.py:214
+#: frappe/model/rename_doc.py:215
 msgid "merged {0} into {1}"
 msgstr "fundiram {0} em {1}"
 
@@ -36534,7 +36278,7 @@ msgstr "sinal-de-remoção"
 msgid "removed rows for {0}"
 msgstr ""
 
-#: model/rename_doc.py:217
+#: frappe/model/rename_doc.py:217
 msgid "renamed from {0} to {1}"
 msgstr "renomeado de {0} para {1}"
 
@@ -36905,11 +36649,7 @@ msgstr ""
 msgid "via Notification"
 msgstr "via notificação"
 
-#: public/js/frappe/utils/energy_point_utils.js:46
-msgid "via automatic rule {0} on {1}"
-msgstr "via regra automática {0} em {1}"
-
-#: public/js/frappe/form/footer/version_timeline_content_builder.js:17
+#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:17
 msgid "via {0}"
 msgstr "via {0}"
 
@@ -37056,7 +36796,7 @@ msgstr "{0} Eventos do Google Agenda sincronizados."
 msgid "{0} Google Contacts synced."
 msgstr "{0} Contatos do Google sincronizados."
 
-#: public/js/frappe/form/footer/form_timeline.js:463
+#: frappe/public/js/frappe/form/footer/form_timeline.js:464
 msgid "{0} Liked"
 msgstr ""
 
@@ -37069,7 +36809,7 @@ msgstr "{0} Lista"
 msgid "{0} M"
 msgstr "{0} mi"
 
-#: public/js/frappe/views/map/map_view.js:14
+#: frappe/public/js/frappe/views/map/map_view.js:14
 msgid "{0} Map"
 msgstr ""
 
@@ -37099,8 +36839,9 @@ msgstr "{0} Configurações"
 msgid "{0} Tree"
 msgstr "Organograma {0}"
 
-#: public/js/frappe/list/base_list.js:206
-msgid "{0} View"
+#: frappe/public/js/frappe/form/footer/form_timeline.js:128
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:73
+msgid "{0} Web page views"
 msgstr ""
 
 #: public/js/frappe/form/footer/form_timeline.js:126
@@ -37128,33 +36869,7 @@ msgstr "{0} já foi cancelado por {1} {2}"
 msgid "{0} and {1}"
 msgstr "{0} e {1}"
 
-#: public/js/frappe/utils/energy_point_utils.js:38
-msgid "{0} appreciated on {1}"
-msgstr "{0} apreciado em {1}"
-
-#: social/doctype/energy_point_log/energy_point_log.py:126
-#: social/doctype/energy_point_log/energy_point_log.py:163
-msgid "{0} appreciated your work on {1} with {2} point"
-msgstr "{0} apreciou seu trabalho em {1} com {2} ponto"
-
-#: social/doctype/energy_point_log/energy_point_log.py:128
-#: social/doctype/energy_point_log/energy_point_log.py:165
-msgid "{0} appreciated your work on {1} with {2} points"
-msgstr "{0} apreciou seu trabalho em {1} com {2} pontos"
-
-#: public/js/frappe/utils/energy_point_utils.js:53
-msgid "{0} appreciated {1}"
-msgstr "{0} apreciado {1}"
-
-#: public/js/frappe/form/sidebar/review.js:148
-msgid "{0} appreciation point for {1}"
-msgstr ""
-
-#: public/js/frappe/form/sidebar/review.js:150
-msgid "{0} appreciation points for {1}"
-msgstr ""
-
-#: public/js/frappe/form/sidebar/form_sidebar_users.js:72
+#: frappe/public/js/frappe/form/sidebar/form_sidebar_users.js:72
 msgid "{0} are currently {1}"
 msgstr "{0} são atualmente {1}"
 
@@ -37170,7 +36885,7 @@ msgstr "{0} atribuiu uma nova tarefa {1} {2} a você"
 msgid "{0} assigned {1}: {2}"
 msgstr "{0} atribuído {1}: {2}"
 
-#: public/js/frappe/form/footer/form_timeline.js:414
+#: frappe/public/js/frappe/form/footer/form_timeline.js:415
 msgctxt "Form timeline"
 msgid "{0} attached {1}"
 msgstr ""
@@ -37204,12 +36919,12 @@ msgstr ""
 msgid "{0} changed the values for {1} {2}"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:443
+#: frappe/public/js/frappe/form/footer/form_timeline.js:444
 msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr ""
 
-#: website/doctype/blog_post/blog_post.py:380
+#: frappe/website/doctype/blog_post/blog_post.py:382
 msgid "{0} comments"
 msgstr "{0} comentários"
 
@@ -37217,38 +36932,12 @@ msgstr "{0} comentários"
 msgid "{0} created successfully"
 msgstr "{0} criado com sucesso"
 
-#: public/js/frappe/form/footer/form_timeline.js:139
-#: public/js/frappe/form/sidebar/form_sidebar.js:107
+#: frappe/public/js/frappe/form/footer/form_timeline.js:141
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:95
 msgid "{0} created this"
 msgstr ""
 
-#: public/js/frappe/form/sidebar/review.js:154
-msgid "{0} criticism point for {1}"
-msgstr ""
-
-#: public/js/frappe/form/sidebar/review.js:156
-msgid "{0} criticism points for {1}"
-msgstr ""
-
-#: public/js/frappe/utils/energy_point_utils.js:41
-msgid "{0} criticized on {1}"
-msgstr "{0} criticado em {1}"
-
-#: social/doctype/energy_point_log/energy_point_log.py:132
-#: social/doctype/energy_point_log/energy_point_log.py:170
-msgid "{0} criticized your work on {1} with {2} point"
-msgstr "{0} criticou seu trabalho em {1} com {2} ponto"
-
-#: social/doctype/energy_point_log/energy_point_log.py:134
-#: social/doctype/energy_point_log/energy_point_log.py:172
-msgid "{0} criticized your work on {1} with {2} points"
-msgstr "{0} criticou seu trabalho em {1} com {2} pontos"
-
-#: public/js/frappe/utils/energy_point_utils.js:56
-msgid "{0} criticized {1}"
-msgstr "{0} criticou {1}"
-
-#: public/js/frappe/utils/pretty_date.js:33
+#: frappe/public/js/frappe/utils/pretty_date.js:33
 msgid "{0} d"
 msgstr "{0} d"
 
@@ -37277,23 +36966,7 @@ msgstr ""
 msgid "{0} from {1} to {2} in row #{3}"
 msgstr ""
 
-#: social/doctype/energy_point_log/energy_point_log.py:120
-msgid "{0} gained {1} point for {2} {3}"
-msgstr "{0} ganhou {1} ponto por {2} {3}"
-
-#: templates/emails/energy_points_summary.html:8
-msgid "{0} gained {1} points"
-msgstr ""
-
-#: social/doctype/energy_point_log/energy_point_log.py:122
-msgid "{0} gained {1} points for {2} {3}"
-msgstr "{0} ganhou {1} pontos por {2} {3}"
-
-#: templates/emails/energy_points_summary.html:23
-msgid "{0} gave {1} points"
-msgstr ""
-
-#: public/js/frappe/utils/pretty_date.js:29
+#: frappe/public/js/frappe/utils/pretty_date.js:29
 msgid "{0} h"
 msgstr "{0} h"
 
@@ -37468,12 +37141,12 @@ msgstr ""
 msgid "{0} items selected"
 msgstr "{0} itens selecionados"
 
-#: frappe/core/doctype/user/user.py:1381
+#: frappe/core/doctype/user/user.py:1378
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr ""
 
-#: public/js/frappe/form/footer/form_timeline.js:150
-#: public/js/frappe/form/sidebar/form_sidebar.js:96
+#: frappe/public/js/frappe/form/footer/form_timeline.js:152
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:104
 msgid "{0} last edited this"
 msgstr ""
 
@@ -37539,7 +37212,7 @@ msgstr ""
 msgid "{0} not a valid State"
 msgstr "{0} não é um estado válido"
 
-#: model/rename_doc.py:388
+#: frappe/model/rename_doc.py:394
 msgid "{0} not allowed to be renamed"
 msgstr "Não é permitido alterar o nome de {0}"
 
@@ -37583,7 +37256,7 @@ msgstr "{0} registos eliminados"
 msgid "{0} records will be exported"
 msgstr "Vão ser exportados {0} registos"
 
-#: public/js/frappe/form/footer/form_timeline.js:419
+#: frappe/public/js/frappe/form/footer/form_timeline.js:420
 msgctxt "Form timeline"
 msgid "{0} removed attachment {1}"
 msgstr ""
@@ -37591,21 +37264,6 @@ msgstr ""
 #: desk/doctype/todo/todo.py:58
 msgid "{0} removed their assignment."
 msgstr ""
-
-#: social/doctype/energy_point_log/energy_point_log.py:139
-#: social/doctype/energy_point_log/energy_point_log.py:178
-msgid "{0} reverted your point on {1}"
-msgstr "{0} reverteu o seu ponto em {1}"
-
-#: social/doctype/energy_point_log/energy_point_log.py:141
-#: social/doctype/energy_point_log/energy_point_log.py:180
-msgid "{0} reverted your points on {1}"
-msgstr "{0} reverteu os seus pontos em {1}"
-
-#: public/js/frappe/utils/energy_point_utils.js:44
-#: public/js/frappe/utils/energy_point_utils.js:59
-msgid "{0} reverted {1}"
-msgstr "{0} reverteu {1}"
 
 #: frappe/public/js/frappe/roles_editor.js:62
 msgid "{0} role does not have permission on any doctype"
@@ -37675,7 +37333,7 @@ msgstr "{0} atualizado"
 msgid "{0} values selected"
 msgstr "{0} valores selecionados"
 
-#: public/js/frappe/form/footer/form_timeline.js:183
+#: frappe/public/js/frappe/form/footer/form_timeline.js:184
 msgid "{0} viewed this"
 msgstr ""
 
@@ -37715,7 +37373,7 @@ msgstr "{0} {1} não pode ser \"{2}\". Deve ser um dos \"{3}\""
 msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "{0} {1} não pode ser um nó da folha, pois tem subgrupos"
 
-#: model/rename_doc.py:377
+#: frappe/model/rename_doc.py:376
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} não existe, efetue uma nova seleção para unir"
 
@@ -37733,7 +37391,11 @@ msgstr "{0} {1}: O registo submetido não pode ser eliminado. Tem de {2} Cancela
 
 #: model/base_document.py:988
 msgid "{0}, Row {1}"
-msgstr "{0}, Linha {1}"
+msgstr ""
+
+#: frappe/utils/print_format.py:148 frappe/utils/print_format.py:192
+msgid "{0}/{1} complete | Please leave this tab open until completion."
+msgstr ""
 
 #: model/base_document.py:993
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"

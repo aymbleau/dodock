@@ -117,7 +117,7 @@ pdf_footer_html = "frappe.utils.pdf.pdf_footer_html"
 # Domains
 
 domains = {
-	"Social": "frappe.domains.get_data",
+	# "Social": "frappe.domains.get_data",
 }
 
 # permissions

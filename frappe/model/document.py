@@ -673,7 +673,12 @@ class Document(BaseDocument, DocRef):
 
 		if draft_name and self.flags.draft_name_set and not force and not set_name:
 			return
-		elif not draft_name and self.flags.name_set and not force and not set_name:
+		elif (
+			not draft_name
+			and (frappe.flags.api_name_set or self.flags.name_set)
+			and not force
+			and not set_name
+		):
 			return
 
 		autoname = self.meta.autoname or ""

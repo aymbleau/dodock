@@ -103,6 +103,11 @@ class DomainSettings(Document):
 					inactive_domain.setup_data()
 					inactive_domain.setup_disabled_properties()
 					inactive_domain.remove_properties()
+			if "disabled_perm":
+				if domain not in active_domains:
+					inactive_domain = frappe.get_doc("Domain", domain)
+					inactive_domain.setup_data()
+					inactive_domain.setup_disabled_perm()
 
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Page")
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Report")

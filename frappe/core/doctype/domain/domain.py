@@ -37,6 +37,7 @@ class Domain(Document):
 		self.setup_properties()
 		self.set_values()
 		self.show_standard_fields()
+		self.remove_disabled_perm()
 
 		if not cint(frappe.defaults.get_defaults().setup_complete):
 			# if setup not complete, setup desktop etc.
@@ -60,11 +61,54 @@ class Domain(Document):
 					role = frappe.get_doc("Role", role_name)
 					role.disabled = 1
 					role.save()
-						
 		self.remove_custom_field()
 		self.setup_disabled_properties()
 		self.remove_properties()
 		self.hide_standard_fields()
+		self.setup_disabled_perm()
+
+	def setup_disabled_perm(self):
+		"""Add document permissions for specified roles when domain is disabled"""
+		if not self.data.get("disabled_perm"):
+			return
+
+		for perm_setting in self.data.get("disabled_perm"):
+			docperm = {
+				"doctype": "DocPerm",
+				"parenttype": "DocType",
+				"parentfield": "permissions",
+			}
+
+			for field in perm_setting:
+				docperm[field] = perm_setting.get(field)
+
+			try:
+				frappe.get_doc(docperm).insert()
+			except Exception as e:
+				frappe.log_error(f"Failed to add permission for domain {self.name}: {str(e)}")
+
+	def remove_disabled_perm(self):
+		"""Remove document permissions that were added when domain was disabled"""
+		if not self.data.get("disabled_perm"):
+			return
+
+		for perm_setting in self.data.get("disabled_perm"):
+			filters = {
+				"parent": perm_setting.get("parent"),
+				"role": perm_setting.get("role")
+			}
+
+			# Add other specified fields to filters
+			for field in perm_setting:
+				if field not in ["doctype", "role"]:
+					filters[field] = perm_setting.get(field)
+
+			# Find matching permissions
+			docperms = frappe.get_all("DocPerm", filters=filters, fields=["name"])
+
+			# Delete matching permissions
+			for docperm in docperms:
+				frappe.delete_doc("DocPerm", docperm.name)
 
 	def remove_custom_field(self):
 		"""Remove custom_fields when disabling domain"""

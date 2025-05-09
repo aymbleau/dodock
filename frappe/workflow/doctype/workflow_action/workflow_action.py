@@ -477,19 +477,22 @@ def get_common_email_args(doc):
 		else None
 	)
 
+	try:  # @dokos: Handle cases where allow_print_for_draft is not checked
+		attachments = frappe.attach_print(
+			doctype,
+			docname,
+			file_name=docname,
+			doc=doc,
+			lang=lang,
+			print_format=print_format,
+		)
+	except frappe.PermissionError:
+		attachments = []
+
 	return {
 		"template": "workflow_action",
 		"header": "Workflow Action",
-		"attachments": [
-			frappe.attach_print(
-				doctype,
-				docname,
-				file_name=docname,
-				doc=doc,
-				lang=lang,
-				print_format=print_format,
-			)
-		],
+		"attachments": attachments,
 		"subject": subject,
 		"message": response,
 	}

@@ -103,7 +103,6 @@ import "./frappe/desk.js";
 import "./frappe/query_string.js";
 import "./frappe/ui/card_group.js"; // @dokos: TODO: move or deprecate this
 
-import "./frappe/utils/energy_point_utils.js";
 import "./frappe/utils/dashboard_utils.js";
 import "./frappe/ui/chart.js";
 import "./frappe/ui/datatable.js";

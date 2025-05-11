@@ -6,7 +6,6 @@ restricted_fields:
     - google_calendar_event_id
 
 modules:
-  - Social
   - Website
 
 restricted_roles:

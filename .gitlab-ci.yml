@@ -71,8 +71,8 @@ docker:
   services:
     - docker:dind
   variables:
-    NODE_VERSION: "18.16.1"
-    PYTHON_VERSION: "3.10"
+    NODE_VERSION: "18.18.0"
+    PYTHON_VERSION: "3.11"
   script:
     - set -e
     - wget -q https://gitlab.com/dokos/docli/-/raw/develop/compose/ci/utils/build.sh -O /tmp/build.sh

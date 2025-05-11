@@ -195,70 +195,34 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 		this.make_template_editor();
 
 		this.bind_events();
-	}
-
-	make_toolbar_from_template() {
-		// @dokos: Need to provide a HTML toolbar because of tooltips + translations.
-		const show_template = this.df?.options == "Template" ? true : false;
-		return $(
-			frappe.render_template("text_editor", {
-				...this.get_tooltips(),
-				showtemplate: show_template,
-				font_sizes: font_sizes,
-			})
-		)
-			.prependTo(this.input_area)
-			.get(0);
-	}
-
-	get_tooltips() {
-		// @dokos
-		return {
-			header: __("Text Size"),
-			size: __("Font Size"),
-			bold: __("Bold"),
-			italic: __("Add italic text <cmd+i>"),
-			underline: __("Underline"),
-			blockquote: __("Quote"),
-			codeblock: __("Code"),
-			link: __("Link"),
-			image: __("Image"),
-			orderedlist: __("Ordered list"),
-			bulletlist: __("Bullet list"),
-			checklist: __("Check list"),
-			align: __("Align"),
-			indent: __("Indent"),
-			table: __("Add a table"),
-			clean: __("Remove formatting"),
-			templateblot: __("Add a variable"),
-			direction: __("Direction"),
-			strike: __("Strike"),
-		};
-	}
-
-	make_template_editor() {
-		// @dokos: insert template blot
-		// race condition exists with rendering the icons in the blots
-		frappe.model.get_doctype_icons?.();
-
 		const toolbar = this.quill.getModule("toolbar");
-		toolbar.addHandler("template-blot", () => {
-			const inferred_doctype =
-				this.frm?.doc?.ref_doctype ||
-				this.frm?.doc?.reference_doctype ||
-				this.frm?.doc?.ref_dt ||
-				this.frm?.doc?.reference_dt;
-			if (!this.field_selector) {
-				this.field_selector = new TemplateFieldSelector({
-					default_doctype: inferred_doctype,
-					editor: this,
-				});
-			} else {
-				this.field_selector.make_dialog();
-			}
-		});
+		toolbar.addHandler("table", this.handle_table_actions);
 	}
+	handle_table_actions(value) {
+		const table = this.quill.getModule("table");
 
+		if (value === "insert-table") {
+			table.insertTable(2, 2);
+		} else if (value === "insert-row-above") {
+			table.insertRowAbove();
+		} else if (value === "insert-row-below") {
+			table.insertRowBelow();
+		} else if (value === "insert-column-left") {
+			table.insertColumnLeft();
+		} else if (value === "insert-column-right") {
+			table.insertColumnRight();
+		} else if (value === "delete-row") {
+			table.deleteRow();
+		} else if (value === "delete-column") {
+			table.deleteColumn();
+		} else if (value === "delete-table") {
+			table.deleteTable();
+		}
+
+		if (value !== "delete-row") {
+			table.balanceTables();
+		}
+	}
 	bind_events() {
 		this.quill.on(
 			"text-change",
@@ -279,38 +243,6 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 
 		$(this.quill.root).on("drop", (e) => {
 			e.stopPropagation();
-		});
-
-		// table commands
-		this.$wrapper.on("click", ".ql-table .ql-picker-item", (e) => {
-			const $target = $(e.currentTarget);
-			const action = $target.data().value;
-			e.preventDefault();
-
-			const table = this.quill.getModule("table");
-			if (action === "insert-table") {
-				table.insertTable(2, 2);
-			} else if (action === "insert-row-above") {
-				table.insertRowAbove();
-			} else if (action === "insert-row-below") {
-				table.insertRowBelow();
-			} else if (action === "insert-column-left") {
-				table.insertColumnLeft();
-			} else if (action === "insert-column-right") {
-				table.insertColumnRight();
-			} else if (action === "delete-row") {
-				table.deleteRow();
-			} else if (action === "delete-column") {
-				table.deleteColumn();
-			} else if (action === "delete-table") {
-				table.deleteTable();
-			}
-
-			if (action !== "delete-row") {
-				table.balanceTables();
-			}
-
-			e.preventDefault();
 		});
 
 		// font size dropdown

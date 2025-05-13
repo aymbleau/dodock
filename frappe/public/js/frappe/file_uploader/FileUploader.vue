@@ -150,7 +150,7 @@
 						<div>{{ __("Camera") }}</div>
 					</button>
 					<button
-						v-if="google_drive_settings.enabled"
+						v-if="allow_google_drive && google_drive_settings.enabled"
 						class="btn btn-file-upload"
 						@click="show_google_drive_picker"
 					>
@@ -306,6 +306,9 @@ const props = defineProps({
 	allow_toggle_optimize: {
 		default: true,
 	},
+	allow_google_drive: {
+		default: true,
+	},
 });
 
 // variables
@@ -333,7 +336,7 @@ if (props.allow_take_photo) {
 	allow_take_photo.value = window.navigator.mediaDevices;
 }
 
-if (frappe.user_id !== "Guest") {
+if (frappe.user_id !== "Guest" && props.allow_google_drive) {
 	frappe.call({
 		// method only available after login
 		method: "frappe.integrations.doctype.google_settings.google_settings.get_file_picker_settings",

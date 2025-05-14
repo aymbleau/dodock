@@ -198,6 +198,69 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 		const toolbar = this.quill.getModule("toolbar");
 		toolbar.addHandler("table", this.handle_table_actions);
 	}
+
+	make_toolbar_from_template() {
+		// @dokos: Need to provide a HTML toolbar because of tooltips + translations.
+		const show_template = this.df?.options == "Template" ? true : false;
+		return $(
+			frappe.render_template("text_editor", {
+				...this.get_tooltips(),
+				showtemplate: show_template,
+				font_sizes: font_sizes,
+			})
+		)
+			.prependTo(this.input_area)
+			.get(0);
+	}
+
+	get_tooltips() {
+		// @dokos
+		return {
+			header: __("Text Size"),
+			size: __("Font Size"),
+			bold: __("Bold"),
+			italic: __("Add italic text <cmd+i>"),
+			underline: __("Underline"),
+			blockquote: __("Quote"),
+			codeblock: __("Code"),
+			link: __("Link"),
+			image: __("Image"),
+			orderedlist: __("Ordered list"),
+			bulletlist: __("Bullet list"),
+			checklist: __("Check list"),
+			align: __("Align"),
+			indent: __("Indent"),
+			table: __("Add a table"),
+			clean: __("Remove formatting"),
+			templateblot: __("Add a variable"),
+			direction: __("Direction"),
+			strike: __("Strike"),
+		};
+	}
+
+	make_template_editor() {
+		// @dokos: insert template blot
+		// race condition exists with rendering the icons in the blots
+		frappe.model.get_doctype_icons?.();
+
+		const toolbar = this.quill.getModule("toolbar");
+		toolbar.addHandler("template-blot", () => {
+			const inferred_doctype =
+				this.frm?.doc?.ref_doctype ||
+				this.frm?.doc?.reference_doctype ||
+				this.frm?.doc?.ref_dt ||
+				this.frm?.doc?.reference_dt;
+			if (!this.field_selector) {
+				this.field_selector = new TemplateFieldSelector({
+					default_doctype: inferred_doctype,
+					editor: this,
+				});
+			} else {
+				this.field_selector.make_dialog();
+			}
+		});
+	}
+
 	handle_table_actions(value) {
 		const table = this.quill.getModule("table");
 

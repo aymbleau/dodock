@@ -25,10 +25,23 @@ def get_apps():
 				has_permission_path = app_detail.get("has_permission")
 				if has_permission_path and not frappe.get_attr(has_permission_path)():
 					continue
+
+				# @dokos
+				app_logo = (
+					app_detail.get("logo")
+					or frappe.get_hooks("app_logo_url", app_name=app)
+					or frappe.get_hooks("app_logo_url", app_name="frappe")
+				)
+				if isinstance(app_logo, list):
+					app_logo = app_logo[0]
+
+				for hidden_app in app_detail.get("hidden_apps", []):  # @dokos
+					app_list = [ap for ap in app_list if ap["name"] != hidden_app]
+
 				app_list.append(
 					{
 						"name": app,
-						"logo": app_detail.get("logo"),
+						"logo": app_logo,  # @dokos
 						"title": _(app_detail.get("title")),
 						"route": app_detail.get("route"),
 					}

@@ -54,6 +54,7 @@ frappe.PermissionEngine = class PermissionEngine {
 				return {
 					filters: {
 						istable: 0,
+						name: ["in", authorized_doctypes], // @dokos
 					},
 				};
 			},

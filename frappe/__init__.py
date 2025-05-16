@@ -51,7 +51,7 @@ from .utils.jinja import (
 )
 from .utils.lazy_loader import lazy_import
 
-__version__ = "4.57.0"
+__version__ = "4.57.1"
 __title__ = "Dodock Framework"
 
 controllers = {}

@@ -368,7 +368,8 @@ def export_query():
 			if valid_report_name(report_name, suffix):
 				report_name += suffix
 
-	provide_binary_file(report_name, file_extension, content)
+	file_name = form_params.file_name or report_name  # @dokos
+	provide_binary_file(file_name, file_extension, content)  # @dokos
 
 
 def valid_report_name(report_name, suffix):

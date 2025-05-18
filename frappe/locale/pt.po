@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Frappe Framework VERSION\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2025-04-27 09:33+0000\n"
-"PO-Revision-Date: 2025-04-28 23:59\n"
+"PO-Revision-Date: 2025-05-02 00:54\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: developers@frappe.io\n"
 "MIME-Version: 1.0\n"
@@ -35997,7 +35997,7 @@ msgstr "música"
 
 #: public/js/frappe/ui/toolbar/search_utils.js:144
 msgid "new"
-msgstr "Novo"
+msgstr "novo"
 
 #: public/js/frappe/ui/toolbar/awesome_bar.js:158
 msgid "new type of document"
@@ -36029,33 +36029,12 @@ msgstr ""
 msgid "now"
 msgstr "agora"
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "off"
-msgstr "desligado"
+#: frappe/public/js/frappe/form/grid_pagination.js:116
+msgid "of"
+msgstr ""
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "ok"
-msgstr "ok"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "ok-circle"
-msgstr "círculo-ok"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "ok-sign"
-msgstr "sinal-ok"
-
-#. Label of a Data field in DocType 'File'
-#: core/doctype/file/file.json
-msgctxt "File"
+#. Label of the old_parent (Data) field in DocType 'File'
+#: frappe/core/doctype/file/file.json
 msgid "old_parent"
 msgstr "fonte_antiga"
 
@@ -36434,18 +36413,6 @@ msgstr "desde o ano passado"
 msgid "since yesterday"
 msgstr "desde ontem"
 
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "star"
-msgstr "estrela"
-
-#. Option for the 'Icon' (Select) field in DocType 'Workflow State'
-#: workflow/doctype/workflow_state/workflow_state.json
-msgctxt "Workflow State"
-msgid "star-empty"
-msgstr "estrelas vazio"
-
 #. Option for the 'Status' (Select) field in DocType 'RQ Job'
 #: core/doctype/rq_job/rq_job.json
 msgctxt "RQ Job"
@@ -36786,7 +36753,7 @@ msgstr "{0} Dashboard"
 #: public/js/frappe/list/list_settings.js:224
 #: public/js/frappe/views/kanban/kanban_settings.js:178
 msgid "{0} Fields"
-msgstr "{0} campos"
+msgstr "{0} Campos"
 
 #: integrations/doctype/google_calendar/google_calendar.py:360
 msgid "{0} Google Calendar Events synced."
@@ -36807,7 +36774,7 @@ msgstr "{0} Lista"
 
 #: public/js/frappe/utils/pretty_date.js:37
 msgid "{0} M"
-msgstr "{0} mi"
+msgstr "{0} M"
 
 #: frappe/public/js/frappe/views/map/map_view.js:14
 msgid "{0} Map"
@@ -36927,6 +36894,10 @@ msgstr ""
 #: frappe/website/doctype/blog_post/blog_post.py:382
 msgid "{0} comments"
 msgstr "{0} comentários"
+
+#: frappe/core/doctype/doctype/doctype.py:1604
+msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
+msgstr ""
 
 #: public/js/frappe/views/interaction.js:261
 msgid "{0} created successfully"
@@ -37525,7 +37496,7 @@ msgstr "{{{0}}} não é um nome de campo padrão válido. Deverá ser  {{field_n
 
 #: public/js/frappe/form/form.js:553
 msgid "{} Complete"
-msgstr "{} Completo"
+msgstr "{} Concluído"
 
 #: utils/data.py:2418
 msgid "{} Invalid python code on line {}"

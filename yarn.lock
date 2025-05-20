@@ -1814,10 +1814,10 @@ frappe-charts@2.0.0-rc22:
   resolved "https://registry.yarnpkg.com/frappe-charts/-/frappe-charts-2.0.0-rc22.tgz#9a5a747febdc381a1d4d7af96e89cf519dfba8c0"
   integrity sha512-N7f/8979wJCKjusOinaUYfMxB80YnfuVLrSkjpj4LtyqS0BGS6SuJxUnb7Jl4RWUFEIs7zEhideIKnyLeFZF4Q==
 
-frappe-datatable@1.18.3:
-  version "1.18.3"
-  resolved "https://registry.yarnpkg.com/frappe-datatable/-/frappe-datatable-1.18.3.tgz#12291e997519fd99877845782cb304a770aca3e0"
-  integrity sha512-plcLPXTi6AkVYckUWR8stYBkmXvPfqJsG4wksmSU/ZYkvzjbzA/6cqSMCff7cwTvpjcjPFLKVbxM/njfB2cs+w==
+frappe-datatable@1.18.4:
+  version "1.18.4"
+  resolved "https://registry.yarnpkg.com/frappe-datatable/-/frappe-datatable-1.18.4.tgz#320b0fbb5039dd305be8c66f3a4fba73f6627469"
+  integrity sha512-nx8CUROmcb7svSPqtdAmPxcAI9GrOHXiwwz76/pVhsTBSsgqXqWHAyAIQzNDUQai2z2X5f0fYQNcjKZGKTyEqg==
   dependencies:
     hyperlist "^1.0.0-beta"
     lodash "^4.17.5"

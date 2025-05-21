@@ -1374,7 +1374,7 @@ export default class GridRow {
 			});
 		}
 		this.grid_form.render();
-		this.row.toggle(false);
+		// this.row.toggle(false); // @dokos: Don't hide original row
 		// this.form_panel.toggle(true);
 
 		let cannot_add_rows =

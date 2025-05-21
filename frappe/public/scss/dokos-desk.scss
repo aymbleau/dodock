@@ -1236,8 +1236,18 @@
 		}
 	}
 
+	// TODO: Always show sidebar toggle button, even if it's on the left instead of right
 	.page-title .sidebar-toggle-btn {
 		display: block !important;
+	}
+
+	// fix(grid): Don't show scrollbars if not necessary, add shadow
+	.grid-row-open .form-in-grid {
+		box-shadow: var(--shadow-lg);
+
+		.grid-form-body {
+			overflow: auto;
+		}
 	}
 }
 

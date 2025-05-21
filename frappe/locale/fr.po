@@ -15713,13 +15713,13 @@ msgstr "Dernière synchronisation"
 #: frappe/public/js/frappe/model/meta.js:205
 #: frappe/public/js/frappe/model/model.js:131
 msgid "Last Updated By"
-msgstr "Dernière Mise à Jour Par"
+msgstr "Dernière modification par"
 
 #: frappe/model/__init__.py:155 frappe/model/meta.py:54
 #: frappe/public/js/frappe/model/meta.js:204
 #: frappe/public/js/frappe/model/model.js:127
 msgid "Last Updated On"
-msgstr "Dernière Mise à Jour"
+msgstr "Dernière modification"
 
 #. Label of the last_user (Link) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
@@ -17627,7 +17627,7 @@ msgstr "Plus de contenu pour le bas de la page."
 
 #: frappe/public/js/frappe/ui/sort_selector.js:197
 msgid "Most Used"
-msgstr "Plus Utilisé"
+msgstr "Plus utilisé"
 
 #: frappe/utils/password.py:69
 msgid "Most probably your password is too long."

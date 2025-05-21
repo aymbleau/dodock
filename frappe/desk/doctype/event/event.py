@@ -9,6 +9,7 @@ from dateutil import parser
 from googleapiclient.errors import HttpError
 
 import frappe
+import frappe.share
 from frappe import _
 from frappe.desk.calendar import process_recurring_events
 from frappe.desk.doctype.notification_settings.notification_settings import (
@@ -383,8 +384,10 @@ def delete_communication(event, reference_doctype, reference_docname):
 def get_permission_query_conditions(user):
 	if not user:
 		user = frappe.session.user
-
-	return f"""(`tabEvent`.`event_type`='Public' or `tabEvent`.`owner`={frappe.db.escape(user)})"""
+	query = f"""(`tabEvent`.`event_type`='Public' or `tabEvent`.`owner`={frappe.db.escape(user)})"""
+	if shared_events := frappe.share.get_shared("Event", user=user):
+		query += f" or `tabEvent`.`name` in ({', '.join([frappe.db.escape(e) for e in shared_events])})"
+	return query
 
 
 def has_permission(doc, user):

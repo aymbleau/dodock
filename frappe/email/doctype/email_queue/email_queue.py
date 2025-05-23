@@ -734,8 +734,10 @@ class QueueBuilder:
 		if cint(self.read_receipt):
 			mail.msg_root["Disposition-Notification-To"] = self.sender
 		if self.in_reply_to:
-			mail.set_in_reply_to(self.in_reply_to)
-		if self.reply_to and self._add_unsubscribe_link:
+			if message_id := frappe.db.get_value("Communication", self.in_reply_to, "message_id"):
+				mail.set_in_reply_to(get_string_between("<", message_id, ">"))
+
+		if self.reply_to and self._add_unsubscribe_link:  # @dokos
 			mail.msg_root["List-Unsubscribe"] = self.reply_to
 
 		return mail

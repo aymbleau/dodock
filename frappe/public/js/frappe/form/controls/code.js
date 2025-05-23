@@ -242,6 +242,10 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		return this.editor ? this.editor.session.getValue() : "";
 	}
 
+	set_focus() {
+		this.editor?.focus();
+	}
+
 	load_lib() {
 		if (this.library_loaded) return this.library_loaded;
 
@@ -259,10 +263,5 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		});
 
 		return this.library_loaded;
-	}
-
-	set_focus() {
-		// @dokos
-		this.editor && this.editor.focus();
 	}
 };

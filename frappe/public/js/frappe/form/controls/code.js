@@ -264,9 +264,4 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 
 		return this.library_loaded;
 	}
-
-	set_focus() {
-		// @dokos
-		this.editor && this.editor.focus();
-	}
 };

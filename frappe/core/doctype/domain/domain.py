@@ -85,7 +85,7 @@ class Domain(Document):
 			try:
 				frappe.get_doc(docperm).insert()
 			except Exception as e:
-				frappe.log_error(f"Failed to add permission for domain {self.name}: {str(e)}")
+				frappe.log_error(f"Failed to add permission for domain {self.name}: {e!r}")
 
 	def remove_disabled_perm(self):
 		"""Remove document permissions that were added when domain was disabled"""
@@ -93,10 +93,7 @@ class Domain(Document):
 			return
 
 		for perm_setting in self.data.get("disabled_perm"):
-			filters = {
-				"parent": perm_setting.get("parent"),
-				"role": perm_setting.get("role")
-			}
+			filters = {"parent": perm_setting.get("parent"), "role": perm_setting.get("role")}
 
 			# Add other specified fields to filters
 			for field in perm_setting:
@@ -170,7 +167,7 @@ class Domain(Document):
 	def setup_disabled_properties(self):
 		if self.data.disabled_properties:
 			for args in self.data.disabled_properties:
-				frappe.make_property_setter(args)
+				frappe.make_property_setter(args, ignore_validate=True)
 
 	def remove_disabled_properties(self):
 		if self.data.disabled_properties:
@@ -225,7 +222,7 @@ class Domain(Document):
 							property_type="Check",
 						),
 						validate_fields_for_doctype=False,
-						is_system_generated=True
+						is_system_generated=True,
 					)
 
 	def show_standard_fields(self):
@@ -233,6 +230,13 @@ class Domain(Document):
 			for doctype in self.data.restricted_fields:
 				for field in self.data.restricted_fields[doctype]:
 					if property_setter := frappe.db.get_value(
-						"Property Setter", dict(doc_type=doctype, field_name=field, property="hidden", value=1, is_system_generated=1)
+						"Property Setter",
+						dict(
+							doc_type=doctype,
+							field_name=field,
+							property="hidden",
+							value=1,
+							is_system_generated=1,
+						),
 					):
 						frappe.delete_doc("Property Setter", property_setter)

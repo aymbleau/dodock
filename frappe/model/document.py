@@ -1410,12 +1410,14 @@ class Document(BaseDocument, DocRef):
 				update_modified=False,
 			)
 
-	def notify_update(self, all_users=False):
-		"""Publish realtime that the current document is modified
-
-		:param all_users: Updates the list for all users instead of the session user
-		"""
-		if frappe.flags.in_patch:
+	def notify_update(self):
+		"""Publish realtime that the current document is modified"""
+		if (
+			frappe.flags.in_import
+			or frappe.flags.in_patch
+			or frappe.flags.in_migrate
+			or frappe.flags.in_install
+		):
 			return
 
 		frappe.publish_realtime(

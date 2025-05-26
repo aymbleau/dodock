@@ -1984,27 +1984,6 @@ def bulk_insert(
 		for dt, docs in values_map.items():
 			frappe.db.bulk_insert(dt, valid_column_map[dt], docs, ignore_duplicates=ignore_duplicates)
 
-	documents = iter(documents)
-	while document_batch := list(itertools.islice(documents, chunk_size)):
-		values_map = {
-			doctype: _document_values_generator(document_batch, valid_column_map[doctype]),
-		}
-
-		for child_table in child_table_fields:
-			valid_column_map[child_table.options] = frappe.get_meta(child_table.options).get_valid_columns()
-			values_map[child_table.options] = _document_values_generator(
-				[
-					ch_doc
-					for ch_doc in (
-						child_docs for doc in document_batch for child_docs in doc.get(child_table.fieldname)
-					)
-				],
-				valid_column_map[child_table.options],
-			)
-
-		for dt, docs in values_map.items():
-			frappe.db.bulk_insert(dt, valid_column_map[dt], docs, ignore_duplicates=ignore_duplicates)
-
 		if commit_chunks:
 			frappe.db.commit()
 

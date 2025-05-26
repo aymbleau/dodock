@@ -709,7 +709,7 @@ def has_match(
 
 				if match:
 					if not frappe.has_permission(
-						doctype=ref_doctype, ptype="read", throw=False, ignore_share_permissions=True
+						doctype=ref_doctype, ptype="read", throw=False
 					):
 						match = False
 

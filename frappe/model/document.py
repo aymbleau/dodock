@@ -1411,7 +1411,7 @@ class Document(BaseDocument, DocRef):
 				update_modified=False,
 			)
 
-	def notify_update(self):
+	def notify_update(self, all_users=False):
 		"""Publish realtime that the current document is modified"""
 		if (
 			frappe.flags.in_import

@@ -48,7 +48,7 @@ class DomainSettings(Document):
 			domain = frappe.get_doc("Domain", d.domain)
 			domain.setup_domain()
 
-		frappe.clear_cache() # Needed to reload correctly active domains
+		frappe.clear_cache()  # Needed to reload correctly active domains
 
 		self.restrict_roles_and_modules()
 		frappe.clear_cache()
@@ -151,17 +151,17 @@ def get_active_modules():
 
 
 def update_domains():
-	all_domains = frappe.get_all("Domain", pluck="name")
+	active_domains = get_active_domains()
 	domain_settings = frappe.get_single("Domain Settings")
 	added = False
 	for domain in list(frappe.get_hooks("domains") or {}):
-		if domain not in all_domains:
-			domain_data = frappe.get_domain_data(domain)
-			doc = frappe.new_doc("Domain")
-			doc.domain = domain
-			doc.title = domain_data.get("title") or domain
-			doc.insert()
+		domain_data = frappe.get_domain_data(domain)
+		doc = frappe.new_doc("Domain")
+		doc.domain = domain
+		doc.title = domain_data.get("title") or domain
+		doc.insert(ignore_if_duplicate=True)
 
+		if domain not in active_domains:
 			domain_settings.append("active_domains", dict(domain=doc.name))
 			added = True
 

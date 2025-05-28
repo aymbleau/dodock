@@ -1,53 +1,43 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SidebarProps",
   "definitions": {
-    "MenuItem": {
+    "SidebarProps": {
       "type": "object",
       "properties": {
-        "label": {
+        "title": {
           "type": "string"
         },
-        "route_to": {
+        "logoSVG": {
           "type": "string"
         },
-        "featherIcon": {
-          "type": "string"
+        "menuItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "route_to": {
+                "type": "string"
+              },
+              "featherIcon": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
-        "label"
+        "title",
+        "menuItems"
       ],
       "additionalProperties": false
-    },
-    "route_to": {
-     "type": "string"
-    },
-    "selected": {
-     "type": "boolean"
-    },
-    "featherIcon": {
-     "type": "string"
-    }
-   },
-   "required": [
-    "label"
-   ],
-   "additionalProperties": false
-  },
-  "SidebarProps": {
-   "type": "object",
-   "properties": {
-    "title": {
-     "type": "string"
-    },
-    "logoSVG": {
-     "type": "string"
-    },
-    "menuItems": {
-     "type": "array",
-     "items": {
-      "$ref": "#/definitions/MenuItem"
-     }
     }
    },
    "required": [

@@ -27,6 +27,9 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 			`<button
 				class="btn btn-default icon-btn"
 				style="position: absolute; top: 32px; right: 5px;"
+				onmouseover="this.classList.add('btn-default')"
+				onmouseout="this.classList.remove('btn-default')"
+				title="${__("Copy to Clipboard")}"
 			>
 				${frappe.utils.icon("es-line-copy")}
 			</button>`

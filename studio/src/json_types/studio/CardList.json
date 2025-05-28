@@ -45,27 +45,6 @@
     }
    },
    "required": [
-    "cards"
-   ],
-   "additionalProperties": false
-  },
-  "AvatarCardProps": {
-   "type": "object",
-   "properties": {
-    "imageURL": {
-     "type": "string"
-    },
-    "title": {
-     "type": "string"
-    },
-    "subtitle": {
-     "type": "string"
-    },
-    "route": {
-     "type": "string"
-    }
-   },
-   "required": [
     "imageURL",
     "title",
     "subtitle"

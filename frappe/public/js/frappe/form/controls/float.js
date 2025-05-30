@@ -74,7 +74,10 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 	}
 
 	set_formatted_input(value) {
-		super.set_formatted_input(value);
+		if (this.input !== document.activeElement || this.value != value || !this.input?.value) {
+			// Unless the value actually changes, don't change the input while the user is editing it.
+			super.set_formatted_input(value);
+		}
 	}
 
 	set_disp_area(value) {

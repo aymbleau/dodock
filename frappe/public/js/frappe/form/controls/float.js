@@ -25,7 +25,6 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 				opts = { df: { options: null, fieldtype: "Float" } };
 			}
 			this.input.value = this.format_for_input(this.value, opts);
-			this._set_is_formatted(false);
 			this.input.select();
 			return false; // NOTE: maybe useless, cancel bubbling
 		});
@@ -33,7 +32,6 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		// On blur, format the number again.
 		this.input.addEventListener("focusout", (e) => {
 			this.value = this.get_value();
-			this._set_is_formatted(true);
 			this.set_input(this.value);
 
 			if (this.change) {
@@ -75,18 +73,8 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		}
 	}
 
-	get_input_value() {
-		// If the input is not formatted, return the raw value.
-		if (this.input?.dataset.isFormatted === "false") {
-			return this.input.value;
-		}
-		// If the input is formatted, return the stored value.
-		return String(this.value);
-	}
-
 	set_formatted_input(value) {
 		super.set_formatted_input(value);
-		this._set_is_formatted(true);
 	}
 
 	set_disp_area(value) {
@@ -96,17 +84,6 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		} else {
 			super.set_disp_area(value);
 		}
-	}
-
-	/** @param {boolean} is_formatted */
-	_set_is_formatted(is_formatted) {
-		if (!this.input) return;
-		// if (is_formatted) {
-		// 	this.input.removeAttribute("pattern");
-		// } else {
-		// 	this.input.pattern = this.constructor.EXPR_REGEX.source.slice(1, -1);
-		// }
-		this.input.dataset.isFormatted = is_formatted ? "true" : "false";
 	}
 
 	apply_configuration() {

@@ -16,7 +16,7 @@
 
 	// style: Light theme
 	&[data-theme="light"] {
-		--bg-color: var(--blue-gray-100);
+		--bg-color: hsl(45 40% 98%);
 		--card-bg: hsl(220, 0%, 99%);
 		--control-bg: var(--blue-gray-50);
 		--fg-color: hsl(220, 0%, 99%);
@@ -27,6 +27,7 @@
 		--sidebar-item-icon-color: var(--yellow-700);
 		--sidebar-item-icon-border-color: transparent;
 		--sidebar-item-icon-bg-color: transparent;
+		--sidebar-color: hsl(42 38% 95%);
 	}
 
 	// style: Dark theme
@@ -306,10 +307,10 @@
 		}
 
 		// style(app-switcher): Fix logo alignment
-		.app-switcher-dropdown {
-			left: 8px !important;
-			padding: 0px !important;
-		}
+		// .app-switcher-dropdown {
+		// 	left: 8px !important;
+		// 	padding: 0px !important;
+		// }
 
 		// style(app-switcher): Ensure dropdown fills the available space
 		// .app-switcher-menu {
@@ -371,6 +372,13 @@
 					border-color: var(--sidebar-item-icon-border-color);
 					background-color: var(--sidebar-item-icon-bg-color);
 				}
+			}
+		}
+
+		.app-item {
+			&:hover {
+				background-color: var(--bg-color);
+				border-radius: 6px;
 			}
 		}
 

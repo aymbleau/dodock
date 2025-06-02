@@ -83,7 +83,7 @@ body {
 
 .body-sidebar {
 	width: 50px;
-	background: var(--bg-color);
+	background: var(--sidebar-color); // @dokos
 	border-right: 1px solid var(--sidebar-border-color);
 
 	display: flex;

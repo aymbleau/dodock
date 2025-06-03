@@ -14,6 +14,7 @@ DESK_APP_PATTERN = re.compile(r"^/app(/.*)?$")
 def get_apps():
 	apps = frappe.get_installed_apps()
 	app_list = []
+	hidden_apps = []  # @dokos
 	for app in apps:
 		if app == "frappe":
 			continue
@@ -35,8 +36,7 @@ def get_apps():
 				if isinstance(app_logo, list):
 					app_logo = app_logo[0]
 
-				for hidden_app in app_detail.get("hidden_apps", []):  # @dokos
-					app_list = [ap for ap in app_list if ap["name"] != hidden_app]
+				hidden_apps.extend(app_detail.get("hidden_apps", []))  # @dokos
 
 				app_list.append(
 					{
@@ -48,7 +48,13 @@ def get_apps():
 				)
 			except Exception:
 				frappe.log_error(f"Failed to call has_permission hook ({has_permission_path}) for {app}")
-	return app_list
+
+	displayed_apps = []  # @dokos
+	for app in app_list:
+		if app["name"] not in hidden_apps:
+			displayed_apps.append(app)
+
+	return displayed_apps  # @dokos
 
 
 def get_route(app_name):

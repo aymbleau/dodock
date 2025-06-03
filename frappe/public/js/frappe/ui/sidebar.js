@@ -170,7 +170,9 @@ frappe.ui.Sidebar = class Sidebar {
 					public: page.public,
 				};
 				if (!page.app && page.module) {
-					page.app = frappe.boot.module_app[frappe.slug(page.module)];
+					page.app =
+						frappe.boot.workspace_sidebar_app_map[frappe.router.slug(page.module)]; // @dokos
+					// page.app = frappe.boot.module_app[frappe.slug(page.module)];
 				}
 				frappe.workspace_map[page.name] = page;
 				frappe.workspace_list.push(page);

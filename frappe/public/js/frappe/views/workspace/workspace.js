@@ -206,10 +206,17 @@ frappe.views.Workspace = class Workspace {
 			if (!this._page.public) {
 				app = "private";
 			} else {
-				app = this._page.app;
-				if (!app && this._page.module) {
-					app = frappe.boot.module_app[frappe.router.slug(this._page.module)];
+				let sidebar_app = null; // @dokos
+				if (this._page.module) {
+					sidebar_app =
+						frappe.boot.workspace_sidebar_app_map[
+							frappe.router.slug(this._page.module)
+						];
 				}
+				app = sidebar_app || this._page.app;
+				// if (!app && this._page.module) {
+				// 	app = frappe.boot.module_app[frappe.router.slug(this._page.module)]; // @dokos
+				// }
 				if (!app) app = "frappe";
 			}
 

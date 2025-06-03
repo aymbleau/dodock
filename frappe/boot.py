@@ -93,7 +93,14 @@ def get_bootinfo():
 	bootinfo.versions = {k: v["version"] for k, v in get_versions().items()}
 
 	bootinfo.error_report_email = frappe.conf.error_report_email
-	bootinfo.calendars = sorted(list(set(frappe.get_hooks("calendars") + frappe.get_all("DocType", filters={"is_calendar_and_gantt": 1, "istable": 0}, pluck="name")))) # @dokos
+	bootinfo.calendars = sorted(
+		list(
+			set(
+				frappe.get_hooks("calendars")
+				+ frappe.get_all("DocType", filters={"is_calendar_and_gantt": 1, "istable": 0}, pluck="name")
+			)
+		)
+	)  # @dokos
 	bootinfo.default_doctype_views = get_default_doctype_views()  # @dokos
 	bootinfo.fullcalendar_scheduler_licence_key = ""
 	for license_key in frappe.get_hooks("fullcalendar_scheduler_licence_key"):
@@ -160,6 +167,8 @@ def load_desktop_data(bootinfo):
 	bootinfo.module_wise_workspaces = get_controller("Workspace").get_module_wise_workspaces()
 	bootinfo.dashboards = frappe.get_all("Dashboard")
 	bootinfo.app_data = []
+	hidden_apps = []  # @dokos
+	displayed_apps = []  # @dokos
 
 	Workspace = frappe.qb.DocType("Workspace")
 	Module = frappe.qb.DocType("Module Def")
@@ -167,56 +176,67 @@ def load_desktop_data(bootinfo):
 	for app_name in frappe.get_installed_apps():
 		# get app details from app_info (/apps)
 		apps = frappe.get_hooks("add_to_apps_screen", app_name=app_name)
-		app_info = {}
-		if apps:
-			app_info = apps[0]
+		for app_info in apps or {}:  # @dokos
 			has_permission = app_info.get("has_permission")
-			if has_permission and not frappe.get_attr(has_permission)():
-				continue
+			try:  # @dokos: pass more info for more granular permissions check
+				if has_permission and not frappe.get_attr(has_permission)(app_info):
+					continue
+			except TypeError:
+				if has_permission and not frappe.get_attr(has_permission)():
+					continue
 
-		for hidden_app in app_info.get("hidden_apps", []): # @dokos
-			bootinfo.app_data = [app for app in bootinfo.app_data if app["app_name"] != hidden_app]
+			hidden_apps.extend(app_info.get("hidden_apps", []))  # @dokos
 
-		workspaces = frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info) if "workspaces" in app_info else [ # @dokos
-			r[0]
-			for r in (
-				frappe.qb.from_(Workspace)
-				.inner_join(Module)
-				.on(Workspace.module == Module.name)
-				.select(Workspace.name)
-				.where(Module.app_name == app_name)
-				.run()
+			workspaces = (
+				frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info)
+				if "workspaces" in app_info
+				else [  # @dokos
+					r[0]
+					for r in (
+						frappe.qb.from_(Workspace)
+						.inner_join(Module)
+						.on(Workspace.module == Module.name)
+						.select(Workspace.name)
+						.where(Module.app_name == app_name)
+						.run()
+					)
+					if r[0] in allowed_pages
+				]
 			)
-			if r[0] in allowed_pages
-		]
 
-		app_row = dict( # @dokos
-			app_name=app_info.get("name") or app_name,
-			app_title=app_info.get("title")
-			or (
-				(
-					frappe.get_hooks("app_title", app_name=app_name)
-					and frappe.get_hooks("app_title", app_name=app_name)[0]
+			app_row = dict(  # @dokos
+				app_name=app_info.get("name") or app_name,
+				app_title=app_info.get("title")
+				or (
+					(
+						frappe.get_hooks("app_title", app_name=app_name)
+						and frappe.get_hooks("app_title", app_name=app_name)[0]
+					)
+					or ""
 				)
-				or ""
+				or app_name,
+				app_route=app_info.get("route")
+				or (
+					frappe.get_hooks("app_home", app_name=app_name)
+					and frappe.get_hooks("app_home", app_name=app_name)[0]
+				)
+				or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
+				or "",
+				app_logo_url=app_info.get("logo")
+				or frappe.get_hooks("app_logo_url", app_name=app_name)
+				or frappe.get_hooks("app_logo_url", app_name="frappe"),
+				modules=frappe.get_attr(app_info["modules"])(app_info)
+				if "modules" in app_info
+				else [m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))],  # @dokos
+				workspaces=workspaces,
+				display=True,
 			)
-			or app_name,
-			app_route=(
-				frappe.get_hooks("app_home", app_name=app_name)
-				and frappe.get_hooks("app_home", app_name=app_name)[0]
-			)
-			or (workspaces and "/app/" + frappe.utils.slug(workspaces[0]))
-			or "",
-			app_logo_url=app_info.get("logo")
-			or frappe.get_hooks("app_logo_url", app_name=app_name)
-			or frappe.get_hooks("app_logo_url", app_name="frappe"),
-			modules=frappe.get_attr(app_info["modules"])(app_info) if "modules" in app_info else [m.name for m in frappe.get_all("Module Def", dict(app_name=app_name))], # @dokos
-			workspaces=workspaces,
-			display=True
-		)
 
+			displayed_apps.append(app_row)
 
-		bootinfo.app_data.append(app_row) # @dokos
+	for app in displayed_apps:  # @dokos
+		if app["app_name"] not in hidden_apps:
+			bootinfo.app_data.append(app)  # @dokos
 
 
 def get_allowed_pages(cache=False):

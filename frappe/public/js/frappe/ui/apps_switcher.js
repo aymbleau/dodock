@@ -36,8 +36,12 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 	}
 	create_app_data_map() {
 		frappe.boot.app_data_map = {};
+		frappe.boot.workspace_sidebar_app_map = {};
 		for (var app of frappe.boot.app_data) {
 			frappe.boot.app_data_map[app.app_name] = app;
+			app.modules.map((module) => {
+				frappe.boot.workspace_sidebar_app_map[frappe.router.slug(module)] = app.app_name;
+			}); // @dokos
 			if (app.workspaces?.length && app.display) {
 				// @dokos
 				this.add_app_item(app);

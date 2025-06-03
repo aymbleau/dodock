@@ -1918,12 +1918,6 @@ def get_website_settings(key):
 	return local.website_settings.get(key)
 
 
-def get_active_domains():
-	from frappe.core.doctype.domain_settings.domain_settings import get_active_domains
-
-	return get_active_domains()
-
-
 @request_cache
 def is_setup_complete():
 	is_setup_complete = False

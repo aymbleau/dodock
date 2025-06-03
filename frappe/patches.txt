@@ -1,4 +1,5 @@
 [pre_model_sync]
+frappe.patches.v16_0.enable_setup_complete
 frappe.patches.v15_0.remove_implicit_primary_key
 frappe.patches.dokos.v3_0.force_reload_doctype_model
 execute:frappe.reload_doc('core', 'doctype', 'doctype_state', force=True) #2021-12-15

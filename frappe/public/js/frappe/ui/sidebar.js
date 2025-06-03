@@ -95,6 +95,7 @@ frappe.ui.Sidebar = class Sidebar {
 		if (this.is_route_in_sidebar(current_item)) {
 			this.active_item.addClass("active-sidebar");
 		}
+
 		if (this.active_item) {
 			if (this.is_nested_item(this.active_item.parent())) {
 				let current_item = this.active_item.parent();
@@ -171,6 +172,7 @@ frappe.ui.Sidebar = class Sidebar {
 				};
 				if (!page.app && page.module) {
 					page.app = frappe.boot.module_app[frappe.slug(page.module)];
+					console.log(page.module, page.app);
 				}
 				frappe.workspace_map[page.name] = page;
 				frappe.workspace_list.push(page);

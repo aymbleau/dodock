@@ -123,7 +123,6 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 				frappe.set_route(route);
 			} else if (route.startsWith("/app")) {
 				frappe.set_route(route);
-				console.log("ATTR", item.attr("data-app-name"));
 				this.set_current_app(item.attr("data-app-name"));
 			} else {
 				// new page
@@ -156,7 +155,6 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 	}
 
 	set_current_app(app) {
-		console.log("Current APP", app);
 		if (!app) {
 			console.warn("set_current_app: app not defined");
 			return;

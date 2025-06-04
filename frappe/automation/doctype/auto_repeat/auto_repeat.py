@@ -207,6 +207,11 @@ class AutoRepeat(Document):
 		reference_doc = frappe.get_doc(self.reference_doctype, self.reference_document)
 		new_doc = frappe.copy_doc(reference_doc, ignore_no_copy=False)
 		self.update_doc(new_doc, reference_doc)
+		new_doc.flags.updater_reference = {
+			"doctype": self.doctype,
+			"docname": self.name,
+			"label": _("via Auto Repeat"),
+		}
 		new_doc.insert(ignore_permissions=True)
 
 		if self.submit_after_creation and new_doc.meta.is_submittable:
@@ -430,8 +435,7 @@ def make_auto_repeat_entry(auto_repeat=None):
 		frappe.enqueue(enqueued_method, data=data, queue="long")
 
 
-
-def create_repeated_entries(data): # @dokos
+def create_repeated_entries(data):  # @dokos
 	for d in data:
 		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)
 
@@ -457,11 +461,19 @@ def get_auto_repeat_entries(date=None, auto_repeat=None):  # @dokos
 
 	auto_repeat_dt = frappe.qb.DocType("Auto Repeat")
 	query = frappe.qb.from_(auto_repeat_dt)
-	query = query.select(auto_repeat_dt.name, auto_repeat_dt.disabled, auto_repeat_dt.next_schedule_date, auto_repeat_dt.start_date)
+	query = query.select(
+		auto_repeat_dt.name,
+		auto_repeat_dt.disabled,
+		auto_repeat_dt.next_schedule_date,
+		auto_repeat_dt.start_date,
+	)
 	query = query.where(
 		(auto_repeat_dt.next_schedule_date <= date)
 		& (auto_repeat_dt.status == "Active")
-		& ((auto_repeat_dt.end_date >= auto_repeat_dt.next_schedule_date) | (auto_repeat_dt.end_date.isnull()))
+		& (
+			(auto_repeat_dt.end_date >= auto_repeat_dt.next_schedule_date)
+			| (auto_repeat_dt.end_date.isnull())
+		)
 	)
 
 	if auto_repeat:

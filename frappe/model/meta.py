@@ -38,10 +38,12 @@ from frappe.model.base_document import (
 	BaseDocument,
 )
 from frappe.model.document import Document
+from frappe.model.utils import is_single_doctype
 from frappe.model.workflow import get_workflow_name
 from frappe.modules import load_doctype_module
 from frappe.types import DocRef
 from frappe.utils import cached_property, cast, cint, cstr
+from frappe.utils.caching import site_cache
 from frappe.utils.data import add_to_date, get_datetime
 
 DEFAULT_FIELD_LABELS = {
@@ -804,13 +806,6 @@ class Meta(Document):
 #######
 
 
-def is_single(doctype):
-	try:
-		return frappe.db.get_value("DocType", doctype, "issingle")
-	except IndexError:
-		raise Exception("Cannot determine whether {} is single".format(doctype))
-
-
 def get_parent_dt(dt):
 	if not frappe.is_table(dt):
 		return ""
@@ -992,39 +987,5 @@ if typing.TYPE_CHECKING:
 		pass
 
 
-def get_views_of_doctype(doctype):
-	"""List, Report, Dashboard, Kanban, Calendar, Gantt, Tree, Image, Inbox, Map, Planning"""
-
-	meta = frappe.get_meta(doctype)
-
-	if meta.issingle or meta.istable:
-		return []
-
-	views = ["List", "Report", "Dashboard", "Kanban"]
-
-	# NOTE: frappe.views.calendar is only available in JS
-	# So, we need to use this hacky heuristic to determine
-	# if the Calendar view is available.
-	# We would need to check whether Calendar View docs exist
-	# for this doctype but that would be a performance hit.
-	if meta.is_calendar_and_gantt or meta.get("__calendar_js"):
-		views.extend(["Calendar", "Planning"])
-
-	if meta.is_calendar_and_gantt:
-		views.append("Gantt")
-
-	if meta.is_tree:
-		views.append("Tree")
-
-	if meta.image_field:
-		views.append("Image")
-
-	if doctype == "Communication" and frappe.boot.email_accounts.length:
-		views.append("Inbox")
-
-	if meta.has_field("latitude") and meta.has_field("longitude"):
-		views.append("Map")
-	elif meta.has_field("location") and meta.get_field("location").fieldtype == "Geolocation":
-		views.append("Map")
-
-	return views
+# backward compatibility
+is_single = is_single_doctype

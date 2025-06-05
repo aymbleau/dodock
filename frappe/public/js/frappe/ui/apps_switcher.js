@@ -173,7 +173,7 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 			.find(".app-switcher-dropdown .sidebar-item-label")
 			.html(app_data.app_title);
 
-		frappe.frappe_toolbar.set_app_logo(app_data.app_logo_url);
+		frappe.frappe_toolbar.set_app_logo(frappe.boot?.app_logo_url ?? app_data?.app_logo_url); // @dokos
 
 		if (frappe.current_app === app) return;
 		frappe.current_app = app;

@@ -701,7 +701,7 @@ class BaseDocument:
 				SET {values} WHERE `name`=%s""".format(
 					doctype=self.doctype, values=", ".join("`" + c + "`=%s" for c in columns)
 				),
-				list(d.values()) + [name],
+				[*list(d.values()), name],  # @dokos
 			)
 		except Exception as e:
 			if frappe.db.is_unique_key_violation(e):
@@ -864,6 +864,19 @@ class BaseDocument:
 			docname = self.get(df.fieldname)
 			if not docname:
 				continue
+
+			if not isinstance(docname, (str, int)):
+				# @dokos: Validate links have the correct type
+				from frappe.model.document import DocRef
+
+				if not isinstance(docname, DocRef):
+					raise frappe.LinkValidationError(
+						_("Invalid value for {0}, expected {1}, got {2}").format(
+							_(df.label),
+							"str | int | DocRef",
+							repr(type(docname).__name__),
+						)
+					)
 
 			if df.fieldtype == "Link":
 				doctype = df.options

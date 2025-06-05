@@ -25,6 +25,7 @@
   "float_precision",
   "currency_precision",
   "rounding_method",
+  "show_absolute_datetime_in_timeline",
   "permissions",
   "apply_strict_user_permissions",
   "column_break_21",
@@ -706,21 +707,16 @@
    "label": "Max Report Rows"
   },
   {
-   "fieldname": "api_logging_section",
-   "fieldtype": "Section Break",
-   "label": "API Logging"
-  },
-  {
    "default": "0",
-   "fieldname": "log_api_requests",
+   "fieldname": "show_absolute_datetime_in_timeline",
    "fieldtype": "Check",
-   "label": "Log API Requests"
+   "label": "Show Absolute Datetime in Timeline"
   }
  ],
  "icon": "uil uil-setting",
  "issingle": 1,
  "links": [],
- "modified": "2025-05-21 17:03:23.310169",
+ "modified": "2025-06-05 20:54:53.538436",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

@@ -92,13 +92,14 @@
 	padding-right: 15px;
 	background-color: var(--fg-color); // @dokos
 }
-
-.report-view {
-	width: calc(100% - 220px);
-	.result {
-		.dt-row:last-child:not(.dt-row-filter) {
-			.dt-cell {
-				border-bottom: 1px solid var(--border-color);
+@include media-breakpoint-up(sm) {
+	.report-view {
+		width: calc(100% - 220px);
+		.result {
+			.dt-row:last-child:not(.dt-row-filter) {
+				.dt-cell {
+					border-bottom: 1px solid var(--border-color);
+				}
 			}
 		}
 	}

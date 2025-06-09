@@ -1114,7 +1114,7 @@ def sign_up(email: str, first_name: str, last_name: str, redirect_to: str) -> tu
 		user.insert()
 
 		# set default signup role as per Portal Settings
-		default_role = frappe.get_settings("Portal Settings", "default_role")
+		default_role = frappe.get_single_value("Portal Settings", "default_role")
 		if default_role:
 			user.add_roles(default_role)
 

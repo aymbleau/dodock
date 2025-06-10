@@ -376,43 +376,9 @@ def export_query():
 
 	form_params = get_form_params()
 	form_params["limit_page_length"] = None
-	form_params["as_list"] = True
-	csv_params = pop_csv_params(form_params)
-	export_in_background = int(form_params.pop("export_in_background", 0))
 
-	if export_in_background:
-		user = frappe.session.user
-		user_email = frappe.get_cached_value("User", user, "email")
-		frappe.enqueue(
-			"frappe.desk.reportview.run_report_view_export_job",
-			user_email=user_email,
-			form_params=form_params,
-			csv_params=csv_params,
-			queue="long",
-			now=frappe.flags.in_test,
-		)
-
-		frappe.msgprint(
-			_(
-				"Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
-			).format(user_email)
-		)
-		return
-
-	return _export_query(form_params, csv_params)
-
-
-def run_report_view_export_job(user_email, form_params, csv_params):
-	from frappe.desk.utils import send_report_email
-
-	report_name, file_extension, content = _export_query(form_params, csv_params, populate_response=False)
-	send_report_email(user_email, report_name, file_extension, content, attached_to_name=report_name)
-
-
-def _export_query(form_params, csv_params, populate_response=True):
-	from frappe.desk.utils import get_csv_bytes, provide_binary_file
-	from frappe.utils.xlsxutils import handle_html, make_xlsx
-
+	# remove as_list param because key is needed for data masking
+	# form_params["as_list"] = True
 	doctype = form_params.pop("doctype")
 	if isinstance(form_params["fields"], list):
 		form_params["fields"].append("owner")
@@ -454,6 +420,10 @@ def _export_query(form_params, csv_params, populate_response=True):
 	labels = [info["label"] for info in fields_info]
 	data = [[_("Sr"), *labels]]
 	processed_data = []
+
+	# convert ret to a list of lists if it is a list of dicts
+	if isinstance(ret, list) and ret and isinstance(ret[0], dict):
+		ret = [[value for value in row.values()] for row in ret]
 
 	if frappe.local.lang == "en" or not translate_values:
 		data.extend([i + 1, *list(row)] for i, row in enumerate(ret))

@@ -22,6 +22,7 @@ from frappe.model.dynamic_links import invalidate_distinct_link_doctypes
 from frappe.model.naming import set_new_name
 from frappe.model.utils.link_count import notify_link_count
 from frappe.modules import load_doctype_module
+from frappe.types.docref import DocRef
 from frappe.utils import (
 	cached_property,
 	cast_fieldtype,
@@ -865,18 +866,9 @@ class BaseDocument:
 			if not docname:
 				continue
 
-			if not isinstance(docname, (str, int)):
-				# @dokos: Validate links have the correct type
-				from frappe.model.document import DocRef
-
-				if not isinstance(docname, DocRef):
-					raise frappe.LinkValidationError(
-						_("Invalid value for {0}, expected {1}, got {2}").format(
-							_(df.label),
-							"str | int | DocRef",
-							repr(type(docname).__name__),
-						)
-					)
+			assert isinstance(docname, str | int | DocRef) or (
+				isinstance(docname, list | tuple | set) and len(docname) == 1
+			), f"Unexpected value for field {df.fieldname}: {docname}"
 
 			if df.fieldtype == "Link":
 				doctype = df.options

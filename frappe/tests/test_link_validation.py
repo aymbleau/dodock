@@ -72,6 +72,6 @@ class TestBaseDocument(FrappeTestCase):
 				"reference_name": {"name": user},  # Still not a valid link
 			}
 		)
-		self.assertRaises(frappe.LinkValidationError, todo6.insert)
+		self.assertRaises(AssertionError, todo6.insert)
 
 		frappe.flags.validate_links_in_tests = False

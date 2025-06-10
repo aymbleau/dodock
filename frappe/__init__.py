@@ -1934,14 +1934,14 @@ def get_website_settings(key):
 
 @request_cache
 def is_setup_complete():
-	is_setup_complete = False
+	setup_complete = False
 	if not frappe.db.table_exists("Installed Application"):
-		return is_setup_complete
+		return setup_complete
 
 	if all(frappe.get_all("Installed Application", {"has_setup_wizard": 1}, pluck="is_setup_complete")):
-		is_setup_complete = True
+		setup_complete = True
 
-	return is_setup_complete
+	return setup_complete
 
 
 @whitelist(allow_guest=True)

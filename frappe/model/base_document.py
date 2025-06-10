@@ -475,9 +475,6 @@ class BaseDocument:
 				else:
 					value = get_not_null_defaults(df.fieldtype)
 
-			if hasattr(value, "__value__"):
-				value = value.__value__()
-
 			d[fieldname] = value
 
 		return d
@@ -866,7 +863,7 @@ class BaseDocument:
 			if not docname:
 				continue
 
-			assert isinstance(docname, str | int | DocRef) or (
+			assert isinstance(docname, str | int) or (
 				isinstance(docname, list | tuple | set) and len(docname) == 1
 			), f"Unexpected value for field {df.fieldname}: {docname}"
 

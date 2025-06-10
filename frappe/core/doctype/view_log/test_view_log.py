@@ -3,17 +3,7 @@
 
 
 import frappe
-from frappe.custom.doctype.property_setter.property_setter import make_property_setter
-from frappe.tests import IntegrationTestCase, UnitTestCase
-
-
-class UnitTestViewLog(UnitTestCase):
-	"""
-	Unit tests for ViewLog.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+from frappe.tests import IntegrationTestCase
 
 
 class TestViewLog(IntegrationTestCase):

@@ -3,16 +3,7 @@
 
 
 # import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
-
-
-class UnitTestOnboardingPermission(UnitTestCase):
-	"""
-	Unit tests for OnboardingPermission.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+from frappe.tests import IntegrationTestCase
 
 
 class TestOnboardingPermission(IntegrationTestCase):

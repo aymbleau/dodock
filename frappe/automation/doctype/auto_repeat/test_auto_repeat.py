@@ -10,8 +10,8 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 	get_auto_repeat_entries,
 )
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
-from frappe.tests import IntegrationTestCase, UnitTestCase
-from frappe.utils import add_days, add_months, getdate, nowdate, today
+from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, add_months, getdate, today
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -31,19 +31,6 @@ def add_custom_fields() -> "CustomField":
 	return create_custom_field("ToDo", df) or frappe.get_doc(
 		"Custom Field", dict(fieldname=df["fieldname"], dt="ToDo")
 	)
-
-
-def tomorrow():
-	return getdate(add_days(today(), 1))
-
-
-class UnitTestAutoRepeat(UnitTestCase):
-	"""
-	Unit tests for AutoRepeat.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
 
 
 class TestAutoRepeat(IntegrationTestCase):

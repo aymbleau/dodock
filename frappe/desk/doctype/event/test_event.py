@@ -9,18 +9,9 @@ import json
 import frappe
 import frappe.defaults
 from frappe.desk.doctype.event.event import get_events
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import make_test_objects
 from frappe.utils import get_datetime
-
-
-class UnitTestEvent(UnitTestCase):
-	"""
-	Unit tests for Event.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
 
 
 class TestEvent(IntegrationTestCase):

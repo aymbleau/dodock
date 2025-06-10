@@ -3,16 +3,7 @@
 
 
 # import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
-
-
-class UnitTestLogSettingUser(UnitTestCase):
-	"""
-	Unit tests for LogSettingUser.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+from frappe.tests import IntegrationTestCase
 
 
 class TestLogSettingUser(IntegrationTestCase):

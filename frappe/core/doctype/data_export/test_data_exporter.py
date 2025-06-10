@@ -3,16 +3,7 @@
 import frappe
 from frappe import _
 from frappe.core.doctype.data_export.exporter import DataExporter
-from frappe.tests import IntegrationTestCase, UnitTestCase
-
-
-class UnitTestDataExport(UnitTestCase):
-	"""
-	Unit tests for DataExport.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+from frappe.tests import IntegrationTestCase
 
 
 class TestDataExporter(IntegrationTestCase):

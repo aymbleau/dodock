@@ -3,16 +3,7 @@
 
 
 # import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
-
-
-class UnitTestDocumentNamingRuleCondition(UnitTestCase):
-	"""
-	Unit tests for DocumentNamingRuleCondition.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+from frappe.tests import IntegrationTestCase
 
 
 class TestDocumentNamingRuleCondition(IntegrationTestCase):

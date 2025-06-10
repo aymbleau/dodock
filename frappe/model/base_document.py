@@ -22,7 +22,6 @@ from frappe.model.dynamic_links import invalidate_distinct_link_doctypes
 from frappe.model.naming import set_new_name
 from frappe.model.utils.link_count import notify_link_count
 from frappe.modules import load_doctype_module
-from frappe.types.docref import DocRef
 from frappe.utils import (
 	cached_property,
 	cast_fieldtype,

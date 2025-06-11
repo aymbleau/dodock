@@ -760,7 +760,7 @@ class TestLazyDocument(IntegrationTestCase):
 		for method in ("append", "extend", "db_update_all", "get"):
 			compare_signatures(original_class, lazy_class, method)
 
-	def test_append_extend(self):
+	def test_append_extend_update(self):
 		guest = frappe.get_lazy_doc("User", "Guest")
 		_ = guest.append("roles")
 		self.assertEqual(len(guest.roles), 2)

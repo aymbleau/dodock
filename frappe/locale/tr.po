@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2025-05-18 09:33+0000\n"
-"PO-Revision-Date: 2025-06-04 11:43\n"
+"POT-Creation-Date: 2025-06-08 09:34+0000\n"
+"PO-Revision-Date: 2025-06-11 14:05\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Turkish\n"
 "MIME-Version: 1.0\n"
@@ -74,7 +74,7 @@ msgstr "&lt;head&gt; HTML"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "{1} türündeki {0} alanı için 'Genel Arama' seçeneğine izin verilmiyor"
 
-#: frappe/core/doctype/doctype/doctype.py:1353
+#: frappe/core/doctype/doctype/doctype.py:1354
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "{1} satırındaki {0} türü için 'Genel Arama' seçeneğine izin verilmiyor"
 
@@ -94,7 +94,7 @@ msgstr "'Alıcılar' belirtilmemiş"
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' geçerli bir URL değil"
 
-#: frappe/core/doctype/doctype/doctype.py:1347
+#: frappe/core/doctype/doctype/doctype.py:1348
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "'{0}' {2} satırındaki {1} türü için izin verilmiyor"
 
@@ -122,7 +122,7 @@ msgstr "0 - Taslak; 1 - Gönderildi; 2 -İptal Edildi"
 msgid "0 is highest"
 msgstr "0 en yüksek seviyedir"
 
-#: frappe/public/js/frappe/form/grid_row.js:853
+#: frappe/public/js/frappe/form/grid_row.js:876
 msgid "1 = True & 0 = False"
 msgstr "1 = Doğru & 0 = Yanlış"
 
@@ -735,7 +735,7 @@ msgstr ">"
 msgid ">="
 msgstr ">="
 
-#: frappe/core/doctype/doctype/doctype.py:1033
+#: frappe/core/doctype/doctype/doctype.py:1034
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "Bir DocType'ın adı bir harfle başlamalıdır ve yalnızca harfler, sayılar, boşluklar, alt çizgiler ve tire işaretlerinden oluşabilir"
 
@@ -760,7 +760,7 @@ msgstr "Kullanıcı izin verdikten sonra İstemci Uygulamasının erişebileceğ
 msgid "A new account has been created for you at {0}"
 msgstr "{0} adresinde sizin için yeni bir hesap oluşturuldu"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:395
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:400
 msgid "A recurring {0} {1} has been created for you via Auto Repeat {2}."
 msgstr "Otomatik Tekrar {2} aracılığıyla sizin için tekrar eden bir {0} {1} oluşturuldu."
 
@@ -880,10 +880,21 @@ msgstr "Relay Sunucusuyla etkileşim kurmak için API Anahtarı ve Gizli Anahtar
 msgid "API Key cannot be regenerated"
 msgstr "API Anahtarı yeniden oluşturulamaz."
 
+#. Label of the api_logging_section (Section Break) field in DocType 'System
+#. Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "API Logging"
+msgstr ""
+
 #. Label of the api_method (Data) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "API Method"
 msgstr "API Yöntemi"
+
+#. Name of a DocType
+#: frappe/core/doctype/api_request_log/api_request_log.json
+msgid "API Request Log"
+msgstr ""
 
 #. Label of the api_secret (Password) field in DocType 'User'
 #. Label of the api_secret (Password) field in DocType 'Email Account'
@@ -972,7 +983,7 @@ msgstr "Erişim Anahtarı"
 msgid "Access Token URL"
 msgstr "Erişim Token URL'si"
 
-#: frappe/auth.py:490
+#: frappe/auth.py:491
 msgid "Access not allowed from this IP Address"
 msgstr "Bu IP Adresinden erişime izin verilmiyor"
 
@@ -1033,7 +1044,7 @@ msgstr "Aksiyon / Rota"
 msgid "Action Complete"
 msgstr ""
 
-#: frappe/model/document.py:1866
+#: frappe/model/document.py:1872
 msgid "Action Failed"
 msgstr ""
 
@@ -1294,7 +1305,7 @@ msgstr "Abonelere Ekle "
 msgid "Add Tags"
 msgstr "Etiket Ekle"
 
-#: frappe/public/js/frappe/list/list_view.js:2001
+#: frappe/public/js/frappe/list/list_view.js:2004
 msgctxt "Button in list view actions menu"
 msgid "Add Tags"
 msgstr "Etiket Ekle"
@@ -1327,7 +1338,7 @@ msgstr "Kullanıcı İzinleri Ekle"
 msgid "Add Video Conferencing"
 msgstr "Video Konferans Ekle"
 
-#: frappe/public/js/frappe/ui/filters/filter_list.js:298
+#: frappe/public/js/frappe/ui/filters/filter_list.js:299
 msgid "Add a Filter"
 msgstr "Yeni Filtre"
 
@@ -1560,6 +1571,7 @@ msgstr "Yönetim"
 #: frappe/custom/doctype/property_setter/property_setter.json
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
+#: frappe/desk/doctype/system_console/system_console.json
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Administrator"
 msgstr "Yönetici"
@@ -1599,8 +1611,8 @@ msgstr "Gelişmiş Arama"
 msgid "Advanced Settings"
 msgstr "Gelişmiş Ayarlar"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:63
-#: frappe/public/js/frappe/ui/filters/filter.js:69
+#: frappe/public/js/frappe/ui/filters/filter.js:64
+#: frappe/public/js/frappe/ui/filters/filter.js:70
 msgid "After"
 msgstr "Sonra"
 
@@ -1649,7 +1661,7 @@ msgstr "Kaydettikten Sonra"
 msgid "After Submit"
 msgstr "Gönderdikten Sonra"
 
-#: frappe/desk/doctype/number_card/number_card.py:60
+#: frappe/desk/doctype/number_card/number_card.py:62
 msgid "Aggregate Field is required to create a number card"
 msgstr "Bir sayı kartı oluşturmak için Toplam Alan gereklidir"
 
@@ -1882,7 +1894,7 @@ msgid "Allow Print for Cancelled"
 msgstr "İptal Edilenler İçin Yazdırmaya İzin Ver"
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:402
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:407
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "Allow Print for Draft"
 msgstr "Taslak Yazdırmaya İzin Ver"
@@ -2005,13 +2017,17 @@ msgstr "Tabloların içinde sayfa sonuna izin ver"
 msgid "Allow print"
 msgstr "Yazdırmaya izin ver"
 
+#: frappe/desk/page/setup_wizard/setup_wizard.js:431
+msgid "Allow recording my first session to improve user experience"
+msgstr ""
+
 #. Description of the 'Allow incomplete forms' (Check) field in DocType 'Web
 #. Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Allow saving if mandatory fields are not filled"
 msgstr "Zorunlu alanlar doldurulmazsa kaydetmeye izin ver"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:412
+#: frappe/desk/page/setup_wizard/setup_wizard.js:424
 msgid "Allow sending usage data for improving applications"
 msgstr "Uygulamaları iyileştirmek için kullanım verilerinin gönderilmesine izin ver"
 
@@ -2160,7 +2176,7 @@ msgstr "Değiştiriliyor"
 msgid "Amendment Naming Override"
 msgstr "Değişiklik Adlandırma Geçersiz Kılma"
 
-#: frappe/model/document.py:585
+#: frappe/model/document.py:550
 msgid "Amendment Not Allowed"
 msgstr "Değişikliğe İzin Verilmiyor"
 
@@ -2168,7 +2184,7 @@ msgstr "Değişikliğe İzin Verilmiyor"
 msgid "Amendment naming rules updated."
 msgstr "Değişiklik adlandırma kuralları güncellendi."
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:324
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:346
 msgid "An error occurred while setting Session Defaults"
 msgstr "Oturum Varsayılanlarını ayarlarken bir hata oluştu"
 
@@ -2298,7 +2314,7 @@ msgstr "Uygulama Gizli Anahtarı"
 msgid "App not found for module: {0}"
 msgstr "Modül için uygulama bulunamadı: {0}"
 
-#: frappe/__init__.py:1447
+#: frappe/__init__.py:1462
 msgid "App {0} is not installed"
 msgstr "{0} Uygulaması yüklü değil"
 
@@ -2318,7 +2334,7 @@ msgstr "E-postaları Gönderilenler Klasörüne Ekle"
 msgid "Append To"
 msgstr "Sonuna ekle"
 
-#: frappe/email/doctype/email_account/email_account.py:201
+#: frappe/email/doctype/email_account/email_account.py:202
 msgid "Append To can be one of {0}"
 msgstr "Sonuna eklenen {0} değerinden biri olabilir"
 
@@ -2363,12 +2379,12 @@ msgstr "Uygulandı"
 msgid "Apply"
 msgstr "Uygula"
 
-#: frappe/public/js/frappe/list/list_view.js:1986
+#: frappe/public/js/frappe/list/list_view.js:1989
 msgctxt "Button in list view actions menu"
 msgid "Apply Assignment Rule"
 msgstr "Arama Kuralı Uygula"
 
-#: frappe/public/js/frappe/ui/filters/filter_list.js:317
+#: frappe/public/js/frappe/ui/filters/filter_list.js:318
 msgid "Apply Filters"
 msgstr "Filtreleri Uygula"
 
@@ -2444,11 +2460,11 @@ msgstr "Arşivlendi"
 msgid "Archived Columns"
 msgstr "Arşivlenmiş Sütunlar"
 
-#: frappe/public/js/frappe/list/list_view.js:1965
+#: frappe/public/js/frappe/list/list_view.js:1968
 msgid "Are you sure you want to clear the assignments?"
 msgstr "Atamaları temizlemek istediğinizen emin misiniz?"
 
-#: frappe/public/js/frappe/form/grid.js:278
+#: frappe/public/js/frappe/form/grid.js:290
 msgid "Are you sure you want to delete all rows?"
 msgstr "Tüm satırları silmek istediğinizden emin misiniz?"
 
@@ -2552,7 +2568,7 @@ msgstr "Koşulu Ata"
 msgid "Assign To"
 msgstr "Ata"
 
-#: frappe/public/js/frappe/list/list_view.js:1947
+#: frappe/public/js/frappe/list/list_view.js:1950
 msgctxt "Button in list view actions menu"
 msgid "Assign To"
 msgstr "Ata"
@@ -2665,7 +2681,7 @@ msgstr "Atama Kuralına {0} belge türünde izin verilmez"
 msgid "Assignment Rules"
 msgstr "Atama Kuralları"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:152
+#: frappe/desk/doctype/notification_log/notification_log.py:153
 msgid "Assignment Update on {0}"
 msgstr "Görev Güncellemesi {0}"
 
@@ -2859,7 +2875,7 @@ msgstr "Kimlik Doğrulama"
 msgid "Authentication Apps you can use are: "
 msgstr "Kullanabileceğiniz Kimlik Doğrulama Uygulamaları şunlardır: "
 
-#: frappe/email/doctype/email_account/email_account.py:338
+#: frappe/email/doctype/email_account/email_account.py:339
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr "E-posta Hesabından e-postalar alınırken kimlik doğrulama başarısız oldu: {0}."
 
@@ -2977,7 +2993,7 @@ msgstr "Otomatik Tekrar Günü"
 msgid "Auto Repeat Day{0} {1} has been repeated."
 msgstr "Otomatik Tekrarlama Günü {0} {1} tekrarlanmıştır."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:443
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:448
 msgid "Auto Repeat Document Creation Failed"
 msgstr "Otomatik Tekrar Belge Oluşturma Başarısız"
 
@@ -2989,7 +3005,7 @@ msgstr "Otomatik Tekrar Programı"
 msgid "Auto Repeat created for this document"
 msgstr "Bu belge için Otomatik Tekrar oluşturuldu"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:446
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:451
 msgid "Auto Repeat failed for {0}"
 msgstr "{0} için Otomatik Tekrarlama başarısız oldu"
 
@@ -3068,11 +3084,11 @@ msgstr ""
 msgid "Automatic"
 msgstr "Otomatik"
 
-#: frappe/email/doctype/email_account/email_account.py:776
+#: frappe/email/doctype/email_account/email_account.py:774
 msgid "Automatic Linking can be activated only for one Email Account."
 msgstr "Otomatik Bağlama yalnızca bir E-posta Hesabı için etkinleştirilebilir."
 
-#: frappe/email/doctype/email_account/email_account.py:770
+#: frappe/email/doctype/email_account/email_account.py:768
 msgid "Automatic Linking can be activated only if Incoming is enabled."
 msgstr "Otomatik Bağlama yalnızca Gelen etkinleştirildiğinde etkinleştirilebilir."
 
@@ -3237,9 +3253,11 @@ msgstr "Ana Sayfaya Git"
 msgid "Back to Login"
 msgstr "Girişe Geri Dön"
 
+#. Label of the background_color (Color) field in DocType 'Number Card'
 #. Label of the background_color (Color) field in DocType 'Social Link
 #. Settings'
 #. Label of the background_color (Link) field in DocType 'Website Theme'
+#: frappe/desk/doctype/number_card/number_card.json
 #: frappe/website/doctype/social_link_settings/social_link_settings.json
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Background Color"
@@ -3256,7 +3274,7 @@ msgstr "Arkaplan Resmi"
 #. 'System Health Report'
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:180
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:182
 msgid "Background Jobs"
 msgstr "Arkaplan Görevleri"
 
@@ -3446,8 +3464,8 @@ msgstr "Basit"
 msgid "Basic Info"
 msgstr "Temel Bilgiler"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:62
-#: frappe/public/js/frappe/ui/filters/filter.js:68
+#: frappe/public/js/frappe/ui/filters/filter.js:63
+#: frappe/public/js/frappe/ui/filters/filter.js:69
 msgid "Before"
 msgstr "Önce"
 
@@ -3800,7 +3818,7 @@ msgstr "Toplu Silme"
 msgid "Bulk Edit"
 msgstr "Toplu Düzenleme"
 
-#: frappe/public/js/frappe/form/grid.js:1174
+#: frappe/public/js/frappe/form/grid.js:1184
 msgid "Bulk Edit {0}"
 msgstr "Toplu {0} Düzenleme"
 
@@ -4055,7 +4073,7 @@ msgstr "Kamera"
 #. Label of the campaign (Link) field in DocType 'Newsletter'
 #. Label of the campaign (Data) field in DocType 'Web Page View'
 #: frappe/email/doctype/newsletter/newsletter.json
-#: frappe/public/js/frappe/utils/utils.js:1729
+#: frappe/public/js/frappe/utils/utils.js:1726
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
@@ -4091,7 +4109,7 @@ msgstr "Yazma"
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "DocType üzerinde {0} sütunu zaten mevcut olduğu için yeniden adlandırılamıyor."
 
-#: frappe/core/doctype/doctype/doctype.py:1162
+#: frappe/core/doctype/doctype/doctype.py:1163
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr ""
 
@@ -4122,7 +4140,7 @@ msgstr "{0} mevcut olmadığı için {0} adresini {1} olarak yeniden adlandıram
 msgid "Cancel"
 msgstr "İptal"
 
-#: frappe/public/js/frappe/list/list_view.js:2056
+#: frappe/public/js/frappe/list/list_view.js:2059
 msgctxt "Button in list view actions menu"
 msgid "Cancel"
 msgstr "İptal"
@@ -4144,7 +4162,7 @@ msgstr "Tüm Belgeleri İptal Et"
 msgid "Cancel Scheduling"
 msgstr "Programı İptal Et"
 
-#: frappe/public/js/frappe/list/list_view.js:2061
+#: frappe/public/js/frappe/list/list_view.js:2064
 msgctxt "Title of confirmation dialog"
 msgid "Cancel {0} documents?"
 msgstr "{0} belge iptal edilsin mi?"
@@ -4158,7 +4176,7 @@ msgstr "{0} belge iptal edilsin mi?"
 #: frappe/desk/form/save.py:64
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/public/js/frappe/model/indicator.js:78
-#: frappe/public/js/frappe/ui/filters/filter.js:539
+#: frappe/public/js/frappe/ui/filters/filter.js:540
 msgid "Cancelled"
 msgstr "İptal edildi"
 
@@ -4179,7 +4197,7 @@ msgstr "Belgeler İptal Ediliyor"
 msgid "Cancelling {0}"
 msgstr "{0} İptal Ediliyor"
 
-#: frappe/core/doctype/prepared_report/prepared_report.py:260
+#: frappe/core/doctype/prepared_report/prepared_report.py:265
 msgid "Cannot Download Report due to insufficient permissions"
 msgstr "Yetersiz izinler nedeniyle Rapor İndirilemiyor"
 
@@ -4191,7 +4209,7 @@ msgstr "Değerler Getirilemiyor"
 msgid "Cannot Remove"
 msgstr "Kaldırılamıyor"
 
-#: frappe/model/base_document.py:1155
+#: frappe/model/base_document.py:1156
 msgid "Cannot Update After Submit"
 msgstr "Belge Gönderildikten Sonra Güncelleme Yapılamaz"
 
@@ -4211,11 +4229,11 @@ msgstr "Göndermeden önce iptal edilemez. Geçişe bakın {0}"
 msgid "Cannot cancel {0}."
 msgstr "{0} iptal edilemez."
 
-#: frappe/model/document.py:1047
+#: frappe/model/document.py:1012
 msgid "Cannot change docstatus from 0 (Draft) to 2 (Cancelled)"
 msgstr "Docstatus (Doctype Durumu) 0 değerinden (Taslak) 2 değerine (İptal Edildi) değiştirilemiyor"
 
-#: frappe/model/document.py:1061
+#: frappe/model/document.py:1026
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "Docstatus (Doctype Durumu) 1 değerinden (Gönderildi) 0 değerine (Taslak) değiştirilemiyor"
 
@@ -4227,7 +4245,7 @@ msgstr "İptal Edilen Belgenin durumu değiştirilemiyor <b>({0} Durumu)</b>"
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1152
+#: frappe/core/doctype/doctype/doctype.py:1153
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr "Özelleştir Formunda otomatik artırma otomatik adı olarak değiştirilemiyor"
 
@@ -4298,7 +4316,7 @@ msgstr "Standart grafikler düzenlenemez"
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "Standart bir raporu düzenleyemezsiniz. Lütfen bir kopyasını veya yeni bir rapor oluşturun."
 
-#: frappe/model/document.py:1067
+#: frappe/model/document.py:1032
 msgid "Cannot edit cancelled document"
 msgstr "İptal edilen belge düzenlenemez"
 
@@ -4331,7 +4349,11 @@ msgstr "Bir Klasörün dosya içerikleri alınamıyor"
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Tek bir yazdırma biçimine birden fazla yazıcı ile eşleşme yapılamaz."
 
-#: frappe/model/document.py:1135
+#: frappe/public/js/frappe/form/grid.js:1128
+msgid "Cannot import table with more than 5000 rows."
+msgstr ""
+
+#: frappe/model/document.py:1100
 msgid "Cannot link cancelled document: {0}"
 msgstr "İptal edilen belgeye bağlantı verilemiyor: {0}"
 
@@ -4433,7 +4455,7 @@ msgstr "Kategori Açıklaması"
 msgid "Category Name"
 msgstr "Kategori Adı"
 
-#: frappe/utils/data.py:1514
+#: frappe/utils/data.py:1520
 msgid "Cent"
 msgstr "Kuruş"
 
@@ -4610,7 +4632,7 @@ msgstr "Kırık bağlantıları kontrol edin"
 msgid "Check columns to select, drag to set order."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:449
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:454
 msgid "Check the Error Log for more information: {0}"
 msgstr "Daha fazla bilgi için Hata Günlüğünü kontrol edin: {0}"
 
@@ -4624,11 +4646,16 @@ msgstr "Kullanıcıların sitenizde bir hesap için kaydolmasını istemiyorsan�
 msgid "Check this if you want to force the user to select a series before saving. There will be no default if you check this."
 msgstr "Kullanıcıyı kaydetmeden önce bir seri seçmeye zorlamak istiyorsanız bunu işaretleyin. Bunu işaretlerseniz varsayılan olmayacaktır."
 
+#. Description of the 'Show Full Number' (Check) field in DocType 'Number Card'
+#: frappe/desk/doctype/number_card/number_card.json
+msgid "Check to display the full numeric value (e.g., 1,234,567 instead of 1.2M)."
+msgstr ""
+
 #: frappe/email/doctype/newsletter/newsletter.js:20
 msgid "Checking broken links..."
 msgstr "Kırık bağlantılar kontrol ediliyor..."
 
-#: frappe/public/js/frappe/desk.js:234
+#: frappe/public/js/frappe/desk.js:235
 msgid "Checking one moment"
 msgstr "Kontrol ediliyor bekleyin"
 
@@ -4664,7 +4691,7 @@ msgstr "Alt DocType'lara izin verilmiyor"
 msgid "Child Doctype"
 msgstr "Alt DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1646
+#: frappe/core/doctype/doctype/doctype.py:1647
 msgid "Child Table {0} for field {1}"
 msgstr ""
 
@@ -4721,12 +4748,12 @@ msgstr "Temizle ve Şablon Ekle"
 msgid "Clear & Add template"
 msgstr "Temizle ve Şablon Ekle"
 
-#: frappe/public/js/frappe/list/list_view.js:1962
+#: frappe/public/js/frappe/list/list_view.js:1965
 msgctxt "Button in list view actions menu"
 msgid "Clear Assignment"
 msgstr "Atamayı Temizle"
 
-#: frappe/public/js/frappe/ui/keyboard.js:286
+#: frappe/public/js/frappe/ui/keyboard.js:287
 msgid "Clear Cache and Reload"
 msgstr "Önbelleği Temizle ve Yeniden Yükle"
 
@@ -4734,7 +4761,7 @@ msgstr "Önbelleği Temizle ve Yeniden Yükle"
 msgid "Clear Error Logs"
 msgstr "Hata Kayıtlarını Temizle"
 
-#: frappe/public/js/frappe/ui/filters/filter_list.js:298
+#: frappe/public/js/frappe/ui/filters/filter_list.js:299
 msgid "Clear Filters"
 msgstr "Filtreleri Temizle"
 
@@ -4820,7 +4847,7 @@ msgstr "Dinamik Filtreleri Ayarlamak için Tıklayın"
 msgid "Click to Set Filters"
 msgstr "Filtreleri Ayarlamak İçin Tıklayın"
 
-#: frappe/public/js/frappe/list/list_view.js:708
+#: frappe/public/js/frappe/list/list_view.js:711
 msgid "Click to sort by {0}"
 msgstr "Sıralama Yapmak İçin Tıklayın"
 
@@ -4966,7 +4993,7 @@ msgstr ""
 msgid "Collapse"
 msgstr "Daralt"
 
-#: frappe/public/js/frappe/form/controls/code.js:183
+#: frappe/public/js/frappe/form/controls/code.js:184
 msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Daralt"
@@ -5169,7 +5196,7 @@ msgstr "Saatlik yorum limiti"
 msgid "Comment publicity can only be updated by the original author or a System Manager."
 msgstr ""
 
-#: frappe/model/meta.py:57 frappe/public/js/frappe/form/controls/comment.js:9
+#: frappe/model/meta.py:59 frappe/public/js/frappe/form/controls/comment.js:9
 #: frappe/public/js/frappe/model/meta.js:209
 #: frappe/public/js/frappe/model/model.js:135
 #: frappe/website/doctype/web_form/templates/web_form.html:122
@@ -5258,7 +5285,7 @@ msgstr "Şirket Adı"
 msgid "Compare Versions"
 msgstr "Versiyonları Karşılaştır"
 
-#: frappe/core/doctype/server_script/server_script.py:156
+#: frappe/core/doctype/server_script/server_script.py:157
 msgid "Compilation warning"
 msgstr ""
 
@@ -5586,7 +5613,7 @@ msgstr ""
 #: frappe/core/doctype/comment/comment.json frappe/desk/doctype/note/note.json
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/email/doctype/newsletter/newsletter.json
-#: frappe/public/js/frappe/utils/utils.js:1745
+#: frappe/public/js/frappe/utils/utils.js:1742
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/web_page/web_page.json
@@ -5674,7 +5701,7 @@ msgstr ""
 msgid "Copied to clipboard."
 msgstr "Panoya kopyalandı."
 
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:89
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:93
 msgid "Copy Link"
 msgstr "Bağlantıyı Kopyala"
 
@@ -5711,7 +5738,7 @@ msgstr "Doğru versiyon:"
 msgid "Could not connect to outgoing email server"
 msgstr "Giden e-posta sunucusuna bağlanamadı"
 
-#: frappe/model/document.py:1131
+#: frappe/model/document.py:1096
 msgid "Could not find {0}"
 msgstr "{0} bulunamadı."
 
@@ -5719,7 +5746,7 @@ msgstr "{0} bulunamadı."
 msgid "Could not map column {0} to field {1}"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:222
+#: frappe/desk/page/setup_wizard/setup_wizard.js:234
 msgid "Could not start up: "
 msgstr "Başlatılamadı: "
 
@@ -5952,7 +5979,7 @@ msgstr "{0} özel alanı {1} için oluşturuldu."
 msgid "Created On"
 msgstr "Oluşturulma Zamanı"
 
-#: frappe/public/js/frappe/desk.js:510
+#: frappe/public/js/frappe/desk.js:515
 #: frappe/public/js/frappe/views/treeview.js:393
 msgid "Creating {0}"
 msgstr ""
@@ -6013,7 +6040,7 @@ msgstr "Ctrl+Enter ile yorumu gönderin"
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:402
+#: frappe/desk/page/setup_wizard/setup_wizard.js:414
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Currency"
@@ -6292,7 +6319,7 @@ msgstr "<b>{0}</b> için özelleştirmeler şuraya aktarıldı:<br>{1}"
 msgid "Customize"
 msgstr "Özelleştir"
 
-#: frappe/public/js/frappe/list/list_view.js:1799
+#: frappe/public/js/frappe/list/list_view.js:1802
 msgctxt "Button in list view menu"
 msgid "Customize"
 msgstr "Özelleştir"
@@ -6771,7 +6798,7 @@ msgstr "Varsayılan Gelen Kutusu"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:223
+#: frappe/email/doctype/email_account/email_account.py:224
 msgid "Default Incoming"
 msgstr "Varsayılan Gelen Kutusu"
 
@@ -6791,7 +6818,7 @@ msgstr "Varsayılan İsimlendirme"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:231
+#: frappe/email/doctype/email_account/email_account.py:232
 msgid "Default Outgoing"
 msgstr "Varsayılan Giden"
 
@@ -6883,11 +6910,11 @@ msgstr "Varsayılan Çalışma Alanı"
 msgid "Default display currency"
 msgstr "Varsayılan Olarak Görüntülenecek Para Birimi"
 
-#: frappe/core/doctype/doctype/doctype.py:1375
+#: frappe/core/doctype/doctype/doctype.py:1376
 msgid "Default for 'Check' type of field {0} must be either '0' or '1'"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1388
+#: frappe/core/doctype/doctype/doctype.py:1389
 msgid "Default value for {0} must be in the list of options."
 msgstr "{0} için varsayılan değer seçenekler listesinde olmalıdır."
 
@@ -6912,7 +6939,7 @@ msgstr ""
 msgid "Defaults"
 msgstr "Varsayılan Değerler"
 
-#: frappe/email/doctype/email_account/email_account.py:242
+#: frappe/email/doctype/email_account/email_account.py:243
 msgid "Defaults Updated"
 msgstr "Varsayılanlar Güncellendi"
 
@@ -6938,7 +6965,7 @@ msgstr "Gecikti"
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/user_document_type/user_document_type.json
 #: frappe/core/doctype/user_permission/user_permission_list.js:189
-#: frappe/public/js/frappe/form/footer/form_timeline.js:608
+#: frappe/public/js/frappe/form/footer/form_timeline.js:626
 #: frappe/public/js/frappe/form/grid.js:66
 #: frappe/public/js/frappe/form/toolbar.js:461
 #: frappe/public/js/frappe/views/reports/report_view.js:1734
@@ -6948,7 +6975,7 @@ msgstr "Gecikti"
 msgid "Delete"
 msgstr "Sil"
 
-#: frappe/public/js/frappe/list/list_view.js:2024
+#: frappe/public/js/frappe/list/list_view.js:2027
 msgctxt "Button in list view actions menu"
 msgid "Delete"
 msgstr "Sil"
@@ -6993,7 +7020,7 @@ msgctxt "Button text"
 msgid "Delete column"
 msgstr "Sütunu sil"
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:716
+#: frappe/public/js/frappe/form/footer/form_timeline.js:738
 msgid "Delete comment?"
 msgstr ""
 
@@ -7026,12 +7053,12 @@ msgstr "Sekmeyi Sil"
 msgid "Delete this record to allow sending to this email address"
 msgstr "Bu kaydı silin ve bu e-posta adresine gönderilmesine izin verin"
 
-#: frappe/public/js/frappe/list/list_view.js:2029
+#: frappe/public/js/frappe/list/list_view.js:2032
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} item permanently?"
 msgstr "{0} girişi kalıcı olarak silinsin mi?"
 
-#: frappe/public/js/frappe/list/list_view.js:2035
+#: frappe/public/js/frappe/list/list_view.js:2038
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} items permanently?"
 msgstr "{0} öğesini kalıcı olarak sil?"
@@ -7491,7 +7518,7 @@ msgstr "Yanıt"
 msgid "Discussion Topic"
 msgstr "Tartışma Konusu"
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:620
+#: frappe/public/js/frappe/form/footer/form_timeline.js:638
 #: frappe/templates/discussions/reply_card.html:16
 #: frappe/templates/discussions/reply_section.html:29
 msgid "Dismiss"
@@ -7535,7 +7562,7 @@ msgstr "Yeni Kullanıcı Oluşturmayın "
 msgid "Do not create new user if user with email does not exist in the system"
 msgstr "E-postası olan kullanıcı sistemde mevcut değilse yeni kullanıcı oluşturmayın"
 
-#: frappe/public/js/frappe/form/grid.js:1179
+#: frappe/public/js/frappe/form/grid.js:1189
 msgid "Do not edit headers which are preset in the template"
 msgstr "Şablonda önceden ayarlanmış başlıkları düzenlemeyin"
 
@@ -7632,7 +7659,7 @@ msgstr ""
 msgid "DocType"
 msgstr "DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1576
+#: frappe/core/doctype/doctype/doctype.py:1577
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "DocType <b>{0}</b> alanı için sağlanmıştır <b>{1}</b> en az bir Bağlantı alanına sahip olmalıdır"
 
@@ -7679,11 +7706,11 @@ msgstr "DocType Durumu"
 msgid "DocType View"
 msgstr "DocType Görünümü"
 
-#: frappe/core/doctype/doctype/doctype.py:655
+#: frappe/core/doctype/doctype/doctype.py:656
 msgid "DocType can not be merged"
 msgstr "DocType birleştirilemiyor"
 
-#: frappe/core/doctype/doctype/doctype.py:649
+#: frappe/core/doctype/doctype/doctype.py:650
 msgid "DocType can only be renamed by Administrator"
 msgstr "DocType yalnızca Yönetici tarafından yeniden adlandırılabilir"
 
@@ -7725,7 +7752,7 @@ msgstr "DocType {0} mevcut değil."
 msgid "DocType {} not found"
 msgstr "DocType {} bulunamadı"
 
-#: frappe/core/doctype/doctype/doctype.py:1027
+#: frappe/core/doctype/doctype/doctype.py:1028
 msgid "DocType's name should not start or end with whitespace"
 msgstr "DocType adı boşluk ile başlamamalı veya bitmemelidir"
 
@@ -7739,7 +7766,7 @@ msgstr "DocType değiştirelemiyor, lütfen bunun yerine {0} modülünü kullan�
 msgid "Doctype"
 msgstr "BelgeTipi"
 
-#: frappe/core/doctype/doctype/doctype.py:1021
+#: frappe/core/doctype/doctype/doctype.py:1022
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "Doctype adı {0} karakterleriyle sınırlıdır ({1})"
 
@@ -7799,19 +7826,19 @@ msgstr "Belge Bağlama"
 msgid "Document Links"
 msgstr "Döküman Bağlantıları"
 
-#: frappe/core/doctype/doctype/doctype.py:1210
+#: frappe/core/doctype/doctype/doctype.py:1211
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "Belge Bağlantıları Satırı #{0}: {2} DocType'da {1} alanı bulunamadı"
 
-#: frappe/core/doctype/doctype/doctype.py:1230
+#: frappe/core/doctype/doctype/doctype.py:1231
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "Belge Bağlantıları Satırı #{0}: Geçersiz doctype veya alan."
 
-#: frappe/core/doctype/doctype/doctype.py:1193
+#: frappe/core/doctype/doctype/doctype.py:1194
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr "Belge Bağlantıları Satırı #{0}: Dahili bağlantılar için Üst DocType zorunludur"
 
-#: frappe/core/doctype/doctype/doctype.py:1199
+#: frappe/core/doctype/doctype/doctype.py:1200
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr ""
 
@@ -7851,7 +7878,7 @@ msgstr "Adlandırma Kuralı Koşulu"
 msgid "Document Naming Settings"
 msgstr "Belge Adlandırma Ayarları"
 
-#: frappe/model/document.py:510
+#: frappe/model/document.py:477
 msgid "Document Queued"
 msgstr "Belge Kuyruğa Alındı"
 
@@ -7972,7 +7999,7 @@ msgstr "Belge Başlığı"
 msgid "Document Type"
 msgstr "Belge Türü"
 
-#: frappe/desk/doctype/number_card/number_card.py:57
+#: frappe/desk/doctype/number_card/number_card.py:59
 msgid "Document Type and Function are required to create a number card"
 msgstr "Veri Kartı oluşturmak için Belge Türü ve Fonksiyon gereklidir"
 
@@ -8009,7 +8036,7 @@ msgid "Document Types and Permissions"
 msgstr "Belge Türleri ve İzinler"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:1930
+#: frappe/model/document.py:1943
 msgid "Document Unlocked"
 msgstr "Belge Kilidi Açıldı"
 
@@ -8017,15 +8044,15 @@ msgstr "Belge Kilidi Açıldı"
 msgid "Document follow is not enabled for this user."
 msgstr "Bu kullanıcı için belge takibi etkinleştirilmedi."
 
-#: frappe/public/js/frappe/list/list_view.js:1154
+#: frappe/public/js/frappe/list/list_view.js:1157
 msgid "Document has been cancelled"
 msgstr "Belge iptal edildi"
 
-#: frappe/public/js/frappe/list/list_view.js:1153
+#: frappe/public/js/frappe/list/list_view.js:1156
 msgid "Document has been submitted"
 msgstr "Belge Gönderildi"
 
-#: frappe/public/js/frappe/list/list_view.js:1152
+#: frappe/public/js/frappe/list/list_view.js:1155
 msgid "Document is in draft state"
 msgstr "Belge taslak durumundadır"
 
@@ -8215,6 +8242,10 @@ msgstr "Şablonu İndir"
 msgid "Download Your Data"
 msgstr "Verilerinizi İndirin"
 
+#: frappe/core/doctype/prepared_report/prepared_report.js:49
+msgid "Download as CSV"
+msgstr ""
+
 #: frappe/contacts/doctype/contact/contact.js:98
 msgid "Download vCard"
 msgstr "vCard İndir"
@@ -8228,7 +8259,7 @@ msgid "Dr"
 msgstr "Dr"
 
 #: frappe/public/js/frappe/model/indicator.js:73
-#: frappe/public/js/frappe/ui/filters/filter.js:537
+#: frappe/public/js/frappe/ui/filters/filter.js:538
 msgid "Draft"
 msgstr "Taslak"
 
@@ -8318,6 +8349,10 @@ msgstr "Yinelenen Filtre Adı"
 #: frappe/model/base_document.py:666 frappe/model/rename_doc.py:111
 msgid "Duplicate Name"
 msgstr "Çoklu İsim"
+
+#: frappe/public/js/frappe/form/grid.js:66
+msgid "Duplicate Row"
+msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:209
 msgid "Duplicate current row"
@@ -8410,8 +8445,8 @@ msgstr ""
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:46
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:85
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/footer/form_timeline.js:649
-#: frappe/public/js/frappe/form/footer/form_timeline.js:658
+#: frappe/public/js/frappe/form/footer/form_timeline.js:668
+#: frappe/public/js/frappe/form/footer/form_timeline.js:676
 #: frappe/public/js/frappe/form/templates/address_list.html:13
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:745
@@ -8420,7 +8455,7 @@ msgstr ""
 #: frappe/public/js/frappe/views/workspace/workspace.js:64
 #: frappe/public/js/frappe/widgets/base_widget.js:64
 #: frappe/public/js/frappe/widgets/chart_widget.js:299
-#: frappe/public/js/frappe/widgets/number_card_widget.js:338
+#: frappe/public/js/frappe/widgets/number_card_widget.js:347
 #: frappe/templates/discussions/reply_card.html:29
 #: frappe/templates/discussions/reply_section.html:29
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
@@ -8428,7 +8463,7 @@ msgstr ""
 msgid "Edit"
 msgstr "Düzenle"
 
-#: frappe/public/js/frappe/list/list_view.js:2110
+#: frappe/public/js/frappe/list/list_view.js:2113
 msgctxt "Button in list view actions menu"
 msgid "Edit"
 msgstr "Düzenle"
@@ -8467,7 +8502,7 @@ msgstr "HTML Kodunu Düzenle"
 msgid "Edit DocType"
 msgstr "DocType Düzenle"
 
-#: frappe/public/js/frappe/list/list_view.js:1826
+#: frappe/public/js/frappe/list/list_view.js:1829
 msgctxt "Button in list view menu"
 msgid "Edit DocType"
 msgstr "DocType Düzenle"
@@ -8671,7 +8706,7 @@ msgstr "E-posta"
 msgid "Email Account"
 msgstr "E-posta Hesabı"
 
-#: frappe/email/doctype/email_account/email_account.py:342
+#: frappe/email/doctype/email_account/email_account.py:343
 msgid "Email Account Disabled."
 msgstr "E-posta Hesabı Devre Dışı Bırakıldı."
 
@@ -8688,13 +8723,17 @@ msgstr "E-posta Hesabı birden çok kez eklendi"
 msgid "Email Account not setup. Please create a new Email Account from Settings > Email Account"
 msgstr "E-posta Hesabı ayarlanmamış. Lütfen Ayarlar > E-posta Hesabı bölümünden yeni bir E-posta Hesabı oluşturun"
 
+#: frappe/email/doctype/email_account/email_account.py:578
+msgid "Email Account {0} Disabled"
+msgstr ""
+
 #. Label of the email_id (Data) field in DocType 'Address'
 #. Label of the email_id (Data) field in DocType 'Contact'
 #. Label of the email_id (Data) field in DocType 'Email Account'
 #. Label of the email_id (Data) field in DocType 'Google Contacts'
 #: frappe/contacts/doctype/address/address.json
 #: frappe/contacts/doctype/contact/contact.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:462
+#: frappe/desk/page/setup_wizard/setup_wizard.js:485
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/google_contacts/google_contacts.json
 #: frappe/www/complete_signup.html:11 frappe/www/login.html:184
@@ -8910,7 +8949,7 @@ msgstr "E-postalar"
 msgid "Emails Pulled"
 msgstr "E-postalar Çekildi"
 
-#: frappe/email/doctype/email_account/email_account.py:938
+#: frappe/email/doctype/email_account/email_account.py:936
 msgid "Emails are already being pulled from this account."
 msgstr "E-postalar zaten bu hesaptan çekiliyor."
 
@@ -8998,7 +9037,7 @@ msgstr "Google indekslemeyi etkinleştir"
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:224
+#: frappe/email/doctype/email_account/email_account.py:225
 msgid "Enable Incoming"
 msgstr "Geleni Etkinleştir"
 
@@ -9011,7 +9050,7 @@ msgstr "Modül Tanıtımını Aç"
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
 #: frappe/core/doctype/user_email/user_email.json
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:232
+#: frappe/email/doctype/email_account/email_account.py:233
 msgid "Enable Outgoing"
 msgstr "Gideni Etkinleştir"
 
@@ -9144,7 +9183,7 @@ msgstr "Etkin"
 msgid "Enabled Scheduler"
 msgstr "Zamanlayıcıyı Etkinleştir"
 
-#: frappe/email/doctype/email_account/email_account.py:1014
+#: frappe/email/doctype/email_account/email_account.py:1012
 msgid "Enabled email inbox for user {0}"
 msgstr "{0} kullanıcısı için e-posta gelen kutusu etkinleştirildi"
 
@@ -9408,7 +9447,7 @@ msgstr "Hata Bildirimi"
 msgid "Error in print format on line {0}: {1}"
 msgstr "{0} satırındaki yazdırma biçiminde hata: {1}"
 
-#: frappe/email/doctype/email_account/email_account.py:674
+#: frappe/email/doctype/email_account/email_account.py:672
 msgid "Error while connecting to email account {0}"
 msgstr "E-posta hesabına bağlanırken hata oluştu {0}"
 
@@ -9481,7 +9520,7 @@ msgstr "Etkinlik Türü"
 msgid "Events"
 msgstr "Etkinlikler"
 
-#: frappe/desk/doctype/event/event.py:271
+#: frappe/desk/doctype/event/event.py:274
 msgid "Events in Today's Calendar"
 msgstr "Bugünün Takvimindeki Etkinlikler"
 
@@ -9565,6 +9604,10 @@ msgstr "Çalıştır"
 msgid "Execute Console script"
 msgstr "Konsol Betiğini Çalıştır"
 
+#: frappe/public/js/frappe/ui/dropdown_console.js:125
+msgid "Executing Code"
+msgstr ""
+
 #: frappe/desk/doctype/system_console/system_console.js:18
 msgid "Executing..."
 msgstr "Çalıştırılıyor..."
@@ -9590,7 +9633,7 @@ msgstr "Mevcut Rol"
 msgid "Expand"
 msgstr "Genişlet"
 
-#: frappe/public/js/frappe/form/controls/code.js:184
+#: frappe/public/js/frappe/form/controls/code.js:185
 msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Genişlet"
@@ -9654,10 +9697,11 @@ msgstr "QR Kod Resim Sayfasının Sona Erme Süresi"
 #: frappe/public/js/frappe/data_import/data_exporter.js:243
 #: frappe/public/js/frappe/views/reports/query_report.js:1757
 #: frappe/public/js/frappe/views/reports/report_view.js:1621
+#: frappe/public/js/frappe/widgets/chart_widget.js:315
 msgid "Export"
 msgstr "Dışarı Aktar"
 
-#: frappe/public/js/frappe/list/list_view.js:2132
+#: frappe/public/js/frappe/list/list_view.js:2135
 msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "Dışarı Aktar"
@@ -9832,8 +9876,8 @@ msgstr "Kilit alınamadı: {}. Kilit başka bir işlem tarafından tutuluyor ola
 msgid "Failed to change password."
 msgstr "Parola değiştirme başarısız oldu."
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:220
-#: frappe/desk/page/setup_wizard/setup_wizard.py:36
+#: frappe/desk/page/setup_wizard/setup_wizard.js:232
+#: frappe/desk/page/setup_wizard/setup_wizard.py:42
 msgid "Failed to complete setup"
 msgstr "Kurulum tamamlanamadı"
 
@@ -9846,7 +9890,7 @@ msgstr ""
 msgid "Failed to connect to server"
 msgstr "Sunucuya bağlanılamadı"
 
-#: frappe/auth.py:695
+#: frappe/auth.py:698
 msgid "Failed to decode token, please provide a valid base64-encoded token."
 msgstr ""
 
@@ -9915,11 +9959,11 @@ msgstr "Frappe Cloud'da oturum açma isteği başarısız oldu"
 msgid "Failed to send email with subject:"
 msgstr "E-posta Gönderilemedi:"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:42
+#: frappe/desk/doctype/notification_log/notification_log.py:43
 msgid "Failed to send notification email"
 msgstr "Bildirim e-postası gönderilemedi"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.py:23
+#: frappe/desk/page/setup_wizard/setup_wizard.py:24
 msgid "Failed to update global settings"
 msgstr "Genel ayarlar güncellenemedi"
 
@@ -10022,11 +10066,11 @@ msgstr "Varsayılan Global Arama belgeleri getiriliyor."
 msgid "Field"
 msgstr "Alan"
 
-#: frappe/core/doctype/doctype/doctype.py:416
+#: frappe/core/doctype/doctype/doctype.py:417
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "\"Rota\" alanı Web Görünümleri için zorunludur"
 
-#: frappe/core/doctype/doctype/doctype.py:1525
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "\"Web Sitesi Arama Alanı\" ayarlanmışsa \"başlık\" alanı zorunludur."
 
@@ -10039,7 +10083,7 @@ msgstr "\"Değer\" alanı zorunludur. Lütfen güncellenecek değeri belirtin"
 msgid "Field Description"
 msgstr "Alan Açıklaması"
 
-#: frappe/core/doctype/doctype/doctype.py:1076
+#: frappe/core/doctype/doctype/doctype.py:1077
 msgid "Field Missing"
 msgstr "Alan Eksik"
 
@@ -10087,7 +10131,7 @@ msgstr "Takip Edilecek Alan"
 msgid "Field type cannot be changed for {0}"
 msgstr "Alan türü {0} için değiştirilemez"
 
-#: frappe/database/database.py:883
+#: frappe/database/database.py:892
 msgid "Field {0} does not exist on {1}"
 msgstr "{0} alanı {1} üzerinde mevcut değil"
 
@@ -10122,11 +10166,11 @@ msgstr "{1} belgesindeki {0} alanı ne bir Cep telefonu numarası alanı ne de b
 msgid "Fieldname"
 msgstr "Alan"
 
-#: frappe/core/doctype/doctype/doctype.py:269
+#: frappe/core/doctype/doctype/doctype.py:270
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "DocType Alanı  '{0}' {3}içinde {2} adında bir {1} ile çakışıyor"
 
-#: frappe/core/doctype/doctype/doctype.py:1075
+#: frappe/core/doctype/doctype/doctype.py:1076
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "Otomatik adlandırmayı etkinleştirmek için {0} adlı bir alan bulunmalıdır"
 
@@ -10150,11 +10194,11 @@ msgstr ""
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1906
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "Fieldname {0} conflicting with meta object"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:495
+#: frappe/core/doctype/doctype/doctype.py:496
 #: frappe/public/js/form_builder/utils.js:302
 msgid "Fieldname {0} is restricted"
 msgstr "Alan ismi {0} kısıtlanmıştır"
@@ -10332,7 +10376,7 @@ msgstr "Dosyalar"
 #: frappe/desk/doctype/number_card/number_card.js:205
 #: frappe/desk/doctype/number_card/number_card.js:336
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:93
-#: frappe/public/js/frappe/list/base_list.js:919
+#: frappe/public/js/frappe/list/base_list.js:953
 #: frappe/public/js/frappe/ui/filters/filter_list.js:134
 #: frappe/website/doctype/web_form/web_form.js:197
 msgid "Filter"
@@ -10548,11 +10592,11 @@ msgstr "Ondalık Yuvarlama"
 msgid "Fold"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1449
+#: frappe/core/doctype/doctype/doctype.py:1450
 msgid "Fold can not be at the end of the form"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1447
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Fold must come before a Section Break"
 msgstr ""
 
@@ -10596,11 +10640,11 @@ msgstr "Aşağıdaki Rapor Filtrelerindeki değerler eksik:"
 msgid "Following document {0}"
 msgstr ""
 
-#: frappe/website/doctype/web_form/web_form.py:112
+#: frappe/website/doctype/web_form/web_form.py:111
 msgid "Following fields are missing:"
 msgstr "Aşağıdaki alanlar eksik:"
 
-#: frappe/public/js/frappe/ui/field_group.js:135
+#: frappe/public/js/frappe/ui/field_group.js:139
 msgid "Following fields have invalid values:"
 msgstr "Aşağıdaki alanlarda geçersiz değerler bulunmaktadır:"
 
@@ -10608,7 +10652,7 @@ msgstr "Aşağıdaki alanlarda geçersiz değerler bulunmaktadır:"
 msgid "Following fields have missing values"
 msgstr "Aşağıdaki alanlarda eksik değerler bulunuyor"
 
-#: frappe/public/js/frappe/ui/field_group.js:122
+#: frappe/public/js/frappe/ui/field_group.js:126
 msgid "Following fields have missing values:"
 msgstr "Aşağıdaki alanlarda eksik değerler bulunmaktadır:"
 
@@ -10824,7 +10868,7 @@ msgstr "Birden fazla adres için adresi farklı satırlara girin. örneğin test
 msgid "For updating, you can update only selective columns."
 msgstr "Yalnızca seçili sütunları güncelleştirebilirsiniz."
 
-#: frappe/core/doctype/doctype/doctype.py:1750
+#: frappe/core/doctype/doctype/doctype.py:1751
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "{0} için {1} düzeyinde {2} içinde {3} satırında"
 
@@ -10979,7 +11023,7 @@ msgstr "Açık Tema"
 msgid "Frappe Mail"
 msgstr "Frappe Mail"
 
-#: frappe/email/doctype/email_account/email_account.py:548
+#: frappe/email/doctype/email_account/email_account.py:549
 msgid "Frappe Mail OAuth Error"
 msgstr "Frappe Mail OAuth Hatası"
 
@@ -11090,7 +11134,7 @@ msgstr "Tam"
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/user/user.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:456
+#: frappe/desk/page/setup_wizard/setup_wizard.js:479
 #: frappe/templates/signup.html:4
 #: frappe/website/doctype/about_us_team_member/about_us_team_member.json
 #: frappe/website/doctype/blogger/blogger.json
@@ -11192,8 +11236,8 @@ msgstr "Yeni Rapor Oluştur"
 msgid "Generate Random Password"
 msgstr "Rastgele Şifre Oluştur"
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:174
-#: frappe/public/js/frappe/utils/utils.js:1790
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:176
+#: frappe/public/js/frappe/utils/utils.js:1787
 msgid "Generate Tracking URL"
 msgstr "İzleme Bağlantısı Oluştur"
 
@@ -11299,7 +11343,7 @@ msgstr "Global Arama Belge Türlerini Sıfırla."
 msgid "Global Search Settings"
 msgstr "Genel Arama Ayarları"
 
-#: frappe/public/js/frappe/ui/keyboard.js:121
+#: frappe/public/js/frappe/ui/keyboard.js:122
 msgid "Global Shortcuts"
 msgstr "Genel Kısayollar"
 
@@ -11591,7 +11635,7 @@ msgstr ""
 msgid "Grid Page Length"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/keyboard.js:126
+#: frappe/public/js/frappe/ui/keyboard.js:127
 msgid "Grid Shortcuts"
 msgstr "Izgara Kısayolları"
 
@@ -11765,6 +11809,12 @@ msgstr "Sonraki Koşulu Var"
 msgid "Has Role"
 msgstr "Rol"
 
+#. Label of the has_setup_wizard (Check) field in DocType 'Installed
+#. Application'
+#: frappe/core/doctype/installed_application/installed_application.json
+msgid "Has Setup Wizard"
+msgstr ""
+
 #. Label of the has_web_view (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "Has Web View"
@@ -11909,7 +11959,7 @@ msgstr "Helvetica"
 msgid "Helvetica Neue"
 msgstr "Helvetica Neue"
 
-#: frappe/public/js/frappe/utils/utils.js:1787
+#: frappe/public/js/frappe/utils/utils.js:1784
 msgid "Here's your tracking URL"
 msgstr "İzleme Bağlantınız"
 
@@ -12057,7 +12107,7 @@ msgstr "Kenar Çubuğunu, Menüyü ve Yorumları Gizle"
 msgid "Hide Standard Menu"
 msgstr "Standart Menüyü Gizle"
 
-#: frappe/public/js/frappe/list/list_view.js:1701
+#: frappe/public/js/frappe/list/list_view.js:1704
 msgid "Hide Tags"
 msgstr "Etiketleri Gizle"
 
@@ -12307,7 +12357,7 @@ msgstr "Kısıtlı Kullanıcı İzni Uygula işaretliyse ve kullanıcıya bir Do
 msgid "If Checked workflow status will not override status in list view"
 msgstr "İşaretliyse iş akışı durumu liste görünümündeki durumu geçersiz kılmaz"
 
-#: frappe/core/doctype/doctype/doctype.py:1762
+#: frappe/core/doctype/doctype/doctype.py:1763
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
 #: frappe/public/js/frappe/roles_editor.js:66
 msgid "If Owner"
@@ -12601,11 +12651,11 @@ msgstr "Resim Görünümü"
 msgid "Image Width"
 msgstr "Resim Genişliği"
 
-#: frappe/core/doctype/doctype/doctype.py:1505
+#: frappe/core/doctype/doctype/doctype.py:1506
 msgid "Image field must be a valid fieldname"
 msgstr "Resim alanı geçerli bir alan adı olmalıdır"
 
-#: frappe/core/doctype/doctype/doctype.py:1507
+#: frappe/core/doctype/doctype/doctype.py:1508
 msgid "Image field must be of type Attach Image"
 msgstr "Resim alanı iliştirilen resim türünde olmalıdır"
 
@@ -12635,7 +12685,7 @@ msgstr "Yerine Geçir"
 msgid "Impersonate as {0}"
 msgstr "{0} Gibi Kullan"
 
-#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:246
+#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:259
 msgid "Impersonated by {0}"
 msgstr "{0} Olarak Kullandı"
 
@@ -12661,7 +12711,7 @@ msgstr ""
 msgid "Import"
 msgstr "İçe Aktar"
 
-#: frappe/public/js/frappe/list/list_view.js:1763
+#: frappe/public/js/frappe/list/list_view.js:1766
 msgctxt "Button in list view menu"
 msgid "Import"
 msgstr "İçe Aktar"
@@ -12818,7 +12868,7 @@ msgstr "Önizleme"
 msgid "In Progress"
 msgstr "Devam ediyor"
 
-#: frappe/database/database.py:271
+#: frappe/database/database.py:287
 msgid "In Read Only Mode"
 msgstr ""
 
@@ -12960,11 +13010,11 @@ msgstr ""
 msgid "Incorrect Verification code"
 msgstr ""
 
-#: frappe/model/document.py:1576
+#: frappe/model/document.py:1542
 msgid "Incorrect value in row {0}:"
 msgstr "Satırlarda yanlış değer var {0}:"
 
-#: frappe/model/document.py:1578
+#: frappe/model/document.py:1544
 msgid "Incorrect value:"
 msgstr "Geçersiz değer: "
 
@@ -13132,7 +13182,7 @@ msgstr "Raporu silmek için mevcut izinler yetersiz"
 msgid "Insufficient Permissions for editing Report"
 msgstr "Raporu düzenlemek için mevcut izinler yetersiz"
 
-#: frappe/core/doctype/doctype/doctype.py:444
+#: frappe/core/doctype/doctype/doctype.py:445
 msgid "Insufficient attachment limit"
 msgstr "Yetersiz dosya eki limiti"
 
@@ -13270,7 +13320,7 @@ msgstr ""
 msgid "Invalid Credentials"
 msgstr "Geçersiz kimlik bilgileri"
 
-#: frappe/utils/data.py:135 frappe/utils/data.py:298
+#: frappe/utils/data.py:136 frappe/utils/data.py:299
 msgid "Invalid Date"
 msgstr "Geçersiz Tarih"
 
@@ -13282,7 +13332,7 @@ msgstr ""
 msgid "Invalid DocType: {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1271
+#: frappe/core/doctype/doctype/doctype.py:1272
 msgid "Invalid Fieldname"
 msgstr ""
 
@@ -13314,7 +13364,7 @@ msgstr "Geçersiz Oturum Açma Tokenı"
 msgid "Invalid Login. Try again."
 msgstr "Giriş başarısız. Tekrar deneyin."
 
-#: frappe/email/receive.py:110 frappe/email/receive.py:147
+#: frappe/email/receive.py:112 frappe/email/receive.py:149
 msgid "Invalid Mail Server. Please rectify and try again."
 msgstr "Geçersiz Posta Sunucusu. Lütfen düzeltin ve tekrar deneyin."
 
@@ -13326,8 +13376,8 @@ msgstr ""
 msgid "Invalid Operation"
 msgstr "Geçersiz İşlem"
 
-#: frappe/core/doctype/doctype/doctype.py:1640
-#: frappe/core/doctype/doctype/doctype.py:1649
+#: frappe/core/doctype/doctype/doctype.py:1641
+#: frappe/core/doctype/doctype/doctype.py:1650
 msgid "Invalid Option"
 msgstr ""
 
@@ -13366,7 +13416,7 @@ msgstr "Geçersiz İşlem. Lütfen Sayfayı Yenileyin."
 msgid "Invalid Search Field {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1213
+#: frappe/core/doctype/doctype/doctype.py:1214
 msgid "Invalid Table Fieldname"
 msgstr ""
 
@@ -13381,11 +13431,11 @@ msgstr "Geçersiz Geçiş"
 msgid "Invalid URL"
 msgstr "Geçersiz URL"
 
-#: frappe/email/receive.py:155
+#: frappe/email/receive.py:157
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "Geçersiz Kullanıcı Adı veya Destek Şifresi. Lütfen düzeltin ve tekrar deneyin."
 
-#: frappe/public/js/frappe/ui/field_group.js:133
+#: frappe/public/js/frappe/ui/field_group.js:137
 msgid "Invalid Values"
 msgstr "Geçersiz Değerler"
 
@@ -13401,7 +13451,7 @@ msgstr ""
 msgid "Invalid column"
 msgstr ""
 
-#: frappe/model/document.py:1050 frappe/model/document.py:1064
+#: frappe/model/document.py:1015 frappe/model/document.py:1029
 msgid "Invalid docstatus"
 msgstr ""
 
@@ -13413,11 +13463,11 @@ msgstr ""
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr ""
 
-#: frappe/utils/data.py:2180
+#: frappe/utils/data.py:2186
 msgid "Invalid field name {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1084
+#: frappe/core/doctype/doctype/doctype.py:1085
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr ""
 
@@ -13481,7 +13531,7 @@ msgstr "Alanlar için geçersiz değerler:"
 msgid "Invalid wkhtmltopdf version"
 msgstr "Geçersiz wkhtmltopdf sürümü"
 
-#: frappe/core/doctype/doctype/doctype.py:1563
+#: frappe/core/doctype/doctype/doctype.py:1564
 msgid "Invalid {0} condition"
 msgstr "Geçersiz {0} koşulu"
 
@@ -13629,7 +13679,7 @@ msgstr "Herkese Açık"
 msgid "Is Published Field"
 msgstr "Yayınlanmış Alan"
 
-#: frappe/core/doctype/doctype/doctype.py:1514
+#: frappe/core/doctype/doctype/doctype.py:1515
 msgid "Is Published Field must be a valid fieldname"
 msgstr "Yayınlandı Alan geçerli bir alan olmalıdır"
 
@@ -13644,6 +13694,12 @@ msgstr "Sorgu Raporu"
 #: frappe/integrations/doctype/integration_request/integration_request.json
 msgid "Is Remote Request?"
 msgstr "Uzaktan İstek"
+
+#. Label of the is_setup_complete (Check) field in DocType 'Installed
+#. Application'
+#: frappe/core/doctype/installed_application/installed_application.json
+msgid "Is Setup Complete?"
+msgstr ""
 
 #. Label of the issingle (Check) field in DocType 'DocType'
 #. Label of the is_single (Check) field in DocType 'Onboarding Step'
@@ -13926,7 +13982,7 @@ msgstr "Anahtar"
 
 #. Label of a standard help item
 #. Type: Action
-#: frappe/hooks.py frappe/public/js/frappe/ui/keyboard.js:129
+#: frappe/hooks.py frappe/public/js/frappe/ui/keyboard.js:130
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
@@ -14210,23 +14266,23 @@ msgstr "Dil Adı"
 msgid "Last 10 active users"
 msgstr "Son 10 Aktif Kullanıcı"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:627
+#: frappe/public/js/frappe/ui/filters/filter.js:628
 msgid "Last 14 Days"
 msgstr "Son 14 Gün"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:631
+#: frappe/public/js/frappe/ui/filters/filter.js:632
 msgid "Last 30 Days"
 msgstr "Son 30 Gün"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:651
+#: frappe/public/js/frappe/ui/filters/filter.js:652
 msgid "Last 6 Months"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:623
+#: frappe/public/js/frappe/ui/filters/filter.js:624
 msgid "Last 7 Days"
 msgstr "Son 7 Gün"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:635
+#: frappe/public/js/frappe/ui/filters/filter.js:636
 msgid "Last 90 Days"
 msgstr "Son 90 Gün"
 
@@ -14276,7 +14332,7 @@ msgstr "Son Düzenleme"
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:643
+#: frappe/public/js/frappe/ui/filters/filter.js:644
 msgid "Last Month"
 msgstr "Geçen Ay"
 
@@ -14294,7 +14350,7 @@ msgstr "Son Şifre Sıfırlama Tarihi"
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:647
+#: frappe/public/js/frappe/ui/filters/filter.js:648
 msgid "Last Quarter"
 msgstr "Son Çeyrek"
 
@@ -14341,17 +14397,17 @@ msgstr "Son Kullanıcı"
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:639
+#: frappe/public/js/frappe/ui/filters/filter.js:640
 msgid "Last Week"
 msgstr "Geçen Hafta"
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:655
+#: frappe/public/js/frappe/ui/filters/filter.js:656
 msgid "Last Year"
 msgstr "Geçen Yıl"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:713
+#: frappe/public/js/frappe/widgets/chart_widget.js:753
 msgid "Last synced {0}"
 msgstr "Son sekronizasyon {0}"
 
@@ -14373,7 +14429,7 @@ msgid "Leave blank to repeat always"
 msgstr "Her zaman tekrarlamak için boş bırakın"
 
 #: frappe/core/doctype/communication/mixins.py:207
-#: frappe/email/doctype/email_account/email_account.py:724
+#: frappe/email/doctype/email_account/email_account.py:722
 msgid "Leave this conversation"
 msgstr "Bu konuşmadan ayrıl"
 
@@ -14433,7 +14489,7 @@ msgstr "Geçirilen veri dizisinin uzunluğu, izin verilen maksimum etiket noktal
 msgid "Length of {0} should be between 1 and 1000"
 msgstr "{0} uzunluğu 1 ile 1000 arasında olmalıdır"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:689
+#: frappe/public/js/frappe/widgets/chart_widget.js:729
 msgid "Less"
 msgstr "Daha az"
 
@@ -14458,7 +14514,7 @@ msgstr "Haydi Başlayalım"
 msgid "Let's avoid repeated words and characters"
 msgstr "Tekrarlanan kelimelerden ve karakterlerden kaçının"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:451
+#: frappe/desk/page/setup_wizard/setup_wizard.js:474
 msgid "Let's set up your account"
 msgstr ""
 
@@ -14624,7 +14680,7 @@ msgstr "Çizgi"
 #. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
 #. Label of the link (Long Text) field in DocType 'Changelog Feed'
 #. Label of the link (Small Text) field in DocType 'Desktop Icon'
-#. Label of the link (Data) field in DocType 'Notification Log'
+#. Label of the link (Small Text) field in DocType 'Notification Log'
 #. Option for the 'Type' (Select) field in DocType 'Workspace'
 #. Option for the 'Type' (Select) field in DocType 'Workspace Link'
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
@@ -14824,7 +14880,7 @@ msgstr "Filtreyi Listele"
 msgid "List Settings"
 msgstr "Liste Ayarları"
 
-#: frappe/public/js/frappe/list/list_view.js:1843
+#: frappe/public/js/frappe/list/list_view.js:1846
 msgctxt "Button in list view menu"
 msgid "List Settings"
 msgstr "Liste Ayarları"
@@ -14917,7 +14973,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:125
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:11
 #: frappe/public/js/frappe/widgets/chart_widget.js:50
-#: frappe/public/js/frappe/widgets/number_card_widget.js:174
+#: frappe/public/js/frappe/widgets/number_card_widget.js:176
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:129
 msgid "Loading..."
 msgstr "Yükleniyor..."
@@ -14931,6 +14987,11 @@ msgstr "Konum"
 #: frappe/core/doctype/package_import/package_import.json
 msgid "Log"
 msgstr "Kayıt"
+
+#. Label of the log_api_requests (Check) field in DocType 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Log API Requests"
+msgstr ""
 
 #. Label of the log_data_section (Section Break) field in DocType 'Access Log'
 #: frappe/core/doctype/access_log/access_log.json
@@ -15001,11 +15062,11 @@ msgstr "İlk Giriş"
 msgid "Login Before"
 msgstr "Son Giriş"
 
-#: frappe/public/js/frappe/desk.js:255
+#: frappe/public/js/frappe/desk.js:256
 msgid "Login Failed please try again"
 msgstr "Giriş başarısız oldu, lütfen tekrar deneyin"
 
-#: frappe/email/doctype/email_account/email_account.py:143
+#: frappe/email/doctype/email_account/email_account.py:144
 msgid "Login Id is required"
 msgstr "Giriş Kimliği gereklidir"
 
@@ -15288,7 +15349,7 @@ msgstr "Zorunluluk Bağlılığı"
 msgid "Mandatory Depends On (JS)"
 msgstr "Zorunluluk Bağlılığı (JS)"
 
-#: frappe/website/doctype/web_form/web_form.py:474
+#: frappe/website/doctype/web_form/web_form.py:473
 msgid "Mandatory Information missing:"
 msgstr "Zorunlu bilgi eksik:"
 
@@ -15454,6 +15515,11 @@ msgstr "Maksimum Yükseklik"
 msgid "Max Length"
 msgstr "Maksimum Uzunluk"
 
+#. Label of the max_report_rows (Int) field in DocType 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Max Report Rows"
+msgstr ""
+
 #. Label of the max_value (Int) field in DocType 'Web Form Field'
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Max Value"
@@ -15470,7 +15536,7 @@ msgstr "Maksimum ek boyutu"
 msgid "Max auto email report per user"
 msgstr "Kullanıcı başına maksimum otomatik e-posta raporu"
 
-#: frappe/core/doctype/doctype/doctype.py:1341
+#: frappe/core/doctype/doctype/doctype.py:1342
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "Para Birimi türü için maksimum genişlik {0} satırında 100 pikseldir"
 
@@ -15508,7 +15574,7 @@ msgstr "Gönder, İptal Et, Değiştir Anlamı"
 #. Label of the medium (Data) field in DocType 'Web Page View'
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:221
-#: frappe/public/js/frappe/utils/utils.js:1737
+#: frappe/public/js/frappe/utils/utils.js:1734
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
@@ -15644,7 +15710,7 @@ msgstr "Mesaj Türü"
 msgid "Message clipped"
 msgstr "Mesaj kopyalandı"
 
-#: frappe/email/doctype/email_account/email_account.py:343
+#: frappe/email/doctype/email_account/email_account.py:344
 msgid "Message from server: {0}"
 msgstr "Sunucudan mesaj: {0}"
 
@@ -15719,6 +15785,7 @@ msgid "Meta title for SEO"
 msgstr "SEO için meta başlık"
 
 #. Label of the method (Data) field in DocType 'Access Log'
+#. Label of the method (Data) field in DocType 'API Request Log'
 #. Label of the method (Select) field in DocType 'Recorder'
 #. Label of the method (Data) field in DocType 'Scheduled Job Type'
 #. Label of the method (Data) field in DocType 'Scheduler Event'
@@ -15726,6 +15793,7 @@ msgstr "SEO için meta başlık"
 #. Label of the auth_method (Select) field in DocType 'Email Account'
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/core/doctype/access_log/access_log.json
+#: frappe/core/doctype/api_request_log/api_request_log.json
 #: frappe/core/doctype/recorder/recorder.json
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
 #: frappe/core/doctype/scheduler_event/scheduler_event.json
@@ -15739,7 +15807,7 @@ msgstr "Yöntem"
 msgid "Method Not Allowed"
 msgstr "İzin Verilmeyen Method"
 
-#: frappe/desk/doctype/number_card/number_card.py:71
+#: frappe/desk/doctype/number_card/number_card.py:73
 msgid "Method is required to create a number card"
 msgstr "Bir sayı kartı oluşturmak için yöntem gereklidir"
 
@@ -15816,7 +15884,7 @@ msgstr "Bayan"
 msgid "Missing DocType"
 msgstr "Eksik DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1525
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Missing Field"
 msgstr "Eksik Veri"
 
@@ -15836,7 +15904,7 @@ msgstr "Eksik İzin"
 msgid "Missing Value"
 msgstr "Eksik Değer"
 
-#: frappe/public/js/frappe/ui/field_group.js:120
+#: frappe/public/js/frappe/ui/field_group.js:124
 #: frappe/public/js/frappe/widgets/widget_dialog.js:361
 #: frappe/public/js/workflow_builder/store.js:97
 #: frappe/workflow/doctype/workflow/workflow.js:71
@@ -16047,7 +16115,7 @@ msgstr "Aylık Uzun"
 #: frappe/public/js/frappe/form/multi_select_dialog.js:72
 #: frappe/public/js/frappe/ui/toolbar/search.js:285
 #: frappe/public/js/frappe/ui/toolbar/search.js:300
-#: frappe/public/js/frappe/widgets/chart_widget.js:689
+#: frappe/public/js/frappe/widgets/chart_widget.js:729
 #: frappe/templates/includes/list/list.html:25
 #: frappe/templates/includes/search_template.html:13
 msgid "More"
@@ -16201,7 +16269,7 @@ msgid "Mx"
 msgstr "Bayan"
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:463
+#: frappe/website/doctype/web_form/web_form.py:462
 #: frappe/website/doctype/website_settings/website_settings.py:181
 #: frappe/www/list.py:21 frappe/www/me.html:8 frappe/www/update_password.py:10
 msgid "My Account"
@@ -16354,12 +16422,12 @@ msgstr "Gezinti Çubuğu Şablonu"
 msgid "Navbar Template Values"
 msgstr "Gezinme Çubuğu Şablon Değerleri"
 
-#: frappe/public/js/frappe/list/list_view.js:1234
+#: frappe/public/js/frappe/list/list_view.js:1237
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list down"
 msgstr "Listede Aşağı Git"
 
-#: frappe/public/js/frappe/list/list_view.js:1241
+#: frappe/public/js/frappe/list/list_view.js:1244
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list up"
 msgstr "Listede Yukarı git"
@@ -16378,7 +16446,7 @@ msgstr "Gezinme Ayarları"
 msgid "Need Workspace Manager role to edit private workspace of other users"
 msgstr "Diğer kullanıcıların özel çalışma alanlarını düzenlemek için Çalışma Alanı Yöneticisi rolü gerekli."
 
-#: frappe/model/document.py:828
+#: frappe/model/document.py:793
 msgid "Negative Value"
 msgstr "Negatif Değer"
 
@@ -16442,7 +16510,7 @@ msgstr "Yeni Yazdırma Formatı"
 msgid "New Document Form"
 msgstr "Yeni Belge Formu"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:153
+#: frappe/desk/doctype/notification_log/notification_log.py:154
 msgid "New Document Shared {0}"
 msgstr "Yeni Belge Paylaşıldı {0}"
 
@@ -16472,7 +16540,7 @@ msgstr "Yeni Kanban Panosu"
 msgid "New Links"
 msgstr "Yeni Bağlantılar"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:151
+#: frappe/desk/doctype/notification_log/notification_log.py:152
 msgid "New Mention on {0}"
 msgstr "{0} üzerinde Yeni Bahsedilme"
 
@@ -16491,7 +16559,7 @@ msgstr "Yeni İsim"
 msgid "New Newsletter"
 msgstr "Yeni Bülten"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:150
+#: frappe/desk/doctype/notification_log/notification_log.py:151
 msgid "New Notification"
 msgstr "Yeni Bildirim"
 
@@ -16580,7 +16648,7 @@ msgstr "Ayarlanacak yeni değer"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:218
 #: frappe/public/js/frappe/views/treeview.js:366
 #: frappe/public/js/frappe/widgets/widget_dialog.js:72
-#: frappe/website/doctype/web_form/web_form.py:380
+#: frappe/website/doctype/web_form/web_form.py:379
 msgid "New {0}"
 msgstr "Yeni {0}"
 
@@ -16596,7 +16664,7 @@ msgstr "Yeni {0} {1}, {2} Panosuna eklendi."
 msgid "New {0} {1} created"
 msgstr "Yeni {0} {1} oluşturuldu"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:380
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:385
 msgid "New {0}: {1}"
 msgstr "Yeni {0}: {1}"
 
@@ -16665,19 +16733,19 @@ msgctxt "Go to next slide"
 msgid "Next"
 msgstr "Sonraki"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:683
+#: frappe/public/js/frappe/ui/filters/filter.js:684
 msgid "Next 14 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:687
+#: frappe/public/js/frappe/ui/filters/filter.js:688
 msgid "Next 30 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:703
+#: frappe/public/js/frappe/ui/filters/filter.js:704
 msgid "Next 6 Months"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:679
+#: frappe/public/js/frappe/ui/filters/filter.js:680
 msgid "Next 7 Days"
 msgstr ""
 
@@ -16706,11 +16774,11 @@ msgstr "Sonraki Çalıştırma"
 msgid "Next Form Tour"
 msgstr "Sonraki Form Turu"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:695
+#: frappe/public/js/frappe/ui/filters/filter.js:696
 msgid "Next Month"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:699
+#: frappe/public/js/frappe/ui/filters/filter.js:700
 msgid "Next Quarter"
 msgstr ""
 
@@ -16740,11 +16808,11 @@ msgstr "Sonraki Adım Koşulu"
 msgid "Next Sync Token"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:691
+#: frappe/public/js/frappe/ui/filters/filter.js:692
 msgid "Next Week"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:707
+#: frappe/public/js/frappe/ui/filters/filter.js:708
 msgid "Next Year"
 msgstr ""
 
@@ -16775,7 +16843,7 @@ msgstr "Sonraki Tıklamada"
 msgid "No"
 msgstr "Hayır"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:545
+#: frappe/public/js/frappe/ui/filters/filter.js:546
 msgctxt "Checkbox is not checked"
 msgid "No"
 msgstr "Hayır"
@@ -16828,7 +16896,7 @@ msgstr "E-posta Yok"
 msgid "No Entry for the User {0} found within LDAP!"
 msgstr "LDAP içinde {0} Kullanıcısına ait bir Giriş bulunamadı!"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:367
+#: frappe/public/js/frappe/widgets/chart_widget.js:407
 msgid "No Filters Set"
 msgstr "Filtre Ayarlanmadı"
 
@@ -16871,7 +16939,7 @@ msgstr "{0} için İsim Belirtilmemiş"
 msgid "No New notifications"
 msgstr "Yeni Bildirim Yok"
 
-#: frappe/core/doctype/doctype/doctype.py:1742
+#: frappe/core/doctype/doctype/doctype.py:1743
 msgid "No Permissions Specified"
 msgstr "Hiçbir İzin Belirtilmemiş"
 
@@ -16979,7 +17047,7 @@ msgstr "Henüz yorum yok. "
 msgid "No contacts added yet."
 msgstr "Henüz kişi eklenmedi."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:433
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:438
 msgid "No contacts linked to document"
 msgstr "Belgeye bağlı kişi yok"
 
@@ -17015,7 +17083,7 @@ msgstr "Dosya eklenmedi"
 msgid "No filters found"
 msgstr "Filtre bulunamadı"
 
-#: frappe/public/js/frappe/ui/filters/filter_list.js:298
+#: frappe/public/js/frappe/ui/filters/filter_list.js:299
 msgid "No filters selected"
 msgstr "Hiçbir filtre seçilmedi"
 
@@ -17224,7 +17292,7 @@ msgstr "Boş Bırakılamaz"
 
 #: frappe/__init__.py:754 frappe/app.py:367 frappe/desk/calendar.py:26
 #: frappe/public/js/frappe/web_form/webform_script.js:15
-#: frappe/website/doctype/web_form/web_form.py:712
+#: frappe/website/doctype/web_form/web_form.py:711
 #: frappe/website/page_renderers/not_permitted_page.py:22
 #: frappe/www/login.py:193 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
 #: frappe/www/qrcode.py:37
@@ -17267,7 +17335,7 @@ msgstr "Gönderilmedi"
 msgid "Not Set"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:607
+#: frappe/public/js/frappe/ui/filters/filter.js:608
 msgctxt "Field value is not set"
 msgid "Not Set"
 msgstr ""
@@ -17300,7 +17368,7 @@ msgstr "{0} için izin verilmiyor: {1}"
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
 msgstr "{0} belgesinin eklenmesine izin verilmiyor, lütfen Yazdırma Ayarları'nda {0} için Yazdırmaya İzin Ver ayarını etkinleştirin"
 
-#: frappe/core/doctype/doctype/doctype.py:334
+#: frappe/core/doctype/doctype/doctype.py:335
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Özel Sanal DocType oluşturulmasına izin verilmiyor."
 
@@ -17324,16 +17392,16 @@ msgstr "Bulunamadı"
 msgid "Not in Developer Mode"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:329
+#: frappe/core/doctype/doctype/doctype.py:330
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr "Geliştirici Modunda değil! site_config.json dosyasına ayarlayın veya 'Özel' DocType yapın."
 
-#: frappe/core/doctype/system_settings/system_settings.py:212
+#: frappe/core/doctype/system_settings/system_settings.py:214
 #: frappe/public/js/frappe/request.js:159
 #: frappe/public/js/frappe/request.js:169
 #: frappe/public/js/frappe/request.js:174
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:67
-#: frappe/utils/messages.py:158 frappe/website/doctype/web_form/web_form.py:725
+#: frappe/utils/messages.py:158 frappe/website/doctype/web_form/web_form.py:724
 #: frappe/website/js/website.js:97
 msgid "Not permitted"
 msgstr "İzin verilmedi"
@@ -17344,7 +17412,7 @@ msgstr "Görüntülemek için yetkiniz yok: {0}"
 
 #. Label of a Link in the Tools Workspace
 #. Name of a DocType
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:402
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:407
 #: frappe/automation/workspace/tools/tools.json
 #: frappe/desk/doctype/note/note.json
 msgid "Note"
@@ -17460,7 +17528,7 @@ msgstr "Bildirim Ayarları"
 msgid "Notification Subscribed Document"
 msgstr "Bildirim İçin Abone Olunan Belge"
 
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:7
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:8
 msgid "Notification sent to"
 msgstr ""
 
@@ -17590,12 +17658,12 @@ msgstr "Grup Sayısı"
 msgid "Number of Queries"
 msgstr "Sorgu Sayısı"
 
-#: frappe/core/doctype/doctype/doctype.py:441
+#: frappe/core/doctype/doctype/doctype.py:442
 #: frappe/public/js/frappe/doctype/index.js:59
 msgid "Number of attachment fields are more than {}, limit updated to {}."
 msgstr ""
 
-#: frappe/core/doctype/system_settings/system_settings.py:167
+#: frappe/core/doctype/system_settings/system_settings.py:169
 msgid "Number of backups must be greater than zero."
 msgstr "Yedekleme sayısı sıfırdan büyük olmalıdır."
 
@@ -17733,7 +17801,7 @@ msgstr "Ofis"
 msgid "Office 365"
 msgstr "Ofis 365"
 
-#: frappe/core/doctype/server_script/server_script.js:34
+#: frappe/core/doctype/server_script/server_script.js:36
 msgid "Official Documentation"
 msgstr "Resmi Dokümantasyon"
 
@@ -17808,13 +17876,13 @@ msgstr "Ödeme Yapıldığında"
 msgid "On checking this option, URL will be treated like a jinja template string"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:65
-#: frappe/public/js/frappe/ui/filters/filter.js:71
+#: frappe/public/js/frappe/ui/filters/filter.js:66
+#: frappe/public/js/frappe/ui/filters/filter.js:72
 msgid "On or After"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:64
-#: frappe/public/js/frappe/ui/filters/filter.js:70
+#: frappe/public/js/frappe/ui/filters/filter.js:65
+#: frappe/public/js/frappe/ui/filters/filter.js:71
 msgid "On or Before"
 msgstr ""
 
@@ -17903,7 +17971,7 @@ msgstr "Kaydediciyi yalnızca Yönetici kullanabilir"
 msgid "Only Allow Edit For"
 msgstr "Düzenleme Yetkisi"
 
-#: frappe/core/doctype/doctype/doctype.py:1619
+#: frappe/core/doctype/doctype/doctype.py:1620
 msgid "Only Options allowed for Data field are:"
 msgstr "Veri alanı için yalnızca şu Seçeneklere izin verilir:"
 
@@ -17926,7 +17994,7 @@ msgstr "Özelleştirmelerin yalnızca geliştirici modunda dışa aktarılmasın
 msgid "Only change this if you want to use other S3 compatible object storage backends."
 msgstr "Yalnızca diğer S3 uyumlu nesne depolama arka uçlarını kullanmak istiyorsanız bunu değiştirin."
 
-#: frappe/model/document.py:1269
+#: frappe/model/document.py:1232
 msgid "Only draft documents can be discarded"
 msgstr ""
 
@@ -17992,12 +18060,14 @@ msgctxt "Access"
 msgid "Open"
 msgstr "Açık"
 
-#: frappe/public/js/frappe/ui/keyboard.js:206
-#: frappe/public/js/frappe/ui/keyboard.js:216
+#: frappe/public/js/frappe/ui/keyboard.js:207
+#: frappe/public/js/frappe/ui/keyboard.js:217
 msgid "Open Awesomebar"
 msgstr "Arama Çubuğu"
 
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:73
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:75
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:96
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:97
 msgid "Open Communication"
 msgstr "Açık İletişim"
 
@@ -18011,7 +18081,7 @@ msgstr "Açık Belge"
 msgid "Open Documents"
 msgstr "Açık Dökümanlar"
 
-#: frappe/public/js/frappe/ui/keyboard.js:242
+#: frappe/public/js/frappe/ui/keyboard.js:243
 msgid "Open Help"
 msgstr "Yardımı Aç"
 
@@ -18021,7 +18091,7 @@ msgstr "Yardımı Aç"
 msgid "Open Reference Document"
 msgstr "Açık Referans Belgesi"
 
-#: frappe/public/js/frappe/ui/keyboard.js:225
+#: frappe/public/js/frappe/ui/keyboard.js:226
 msgid "Open Settings"
 msgstr "Ayarları Aç"
 
@@ -18043,11 +18113,15 @@ msgstr "Hızlı bir şekilde yeni bir kayıt oluşturmak için zorunlu alanlara 
 msgid "Open a module or tool"
 msgstr "Modüle Git"
 
+#: frappe/public/js/frappe/ui/keyboard.js:366
+msgid "Open console"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/Preview.vue:17
 msgid "Open in a new tab"
 msgstr "Yeni sekmede aç"
 
-#: frappe/public/js/frappe/list/list_view.js:1287
+#: frappe/public/js/frappe/list/list_view.js:1290
 msgctxt "Description of a list view shortcut"
 msgid "Open list item"
 msgstr "Liste Öğesini Aç"
@@ -18092,7 +18166,7 @@ msgstr "Açıldı"
 msgid "Operation"
 msgstr "Operasyon"
 
-#: frappe/utils/data.py:2111
+#: frappe/utils/data.py:2117
 msgid "Operator must be one of {0}"
 msgstr ""
 
@@ -18118,7 +18192,7 @@ msgstr "Seçenek 2"
 msgid "Option 3"
 msgstr "Seçenek 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1637
+#: frappe/core/doctype/doctype/doctype.py:1638
 msgid "Option {0} for field {1} is not a child table"
 msgstr ""
 
@@ -18150,7 +18224,7 @@ msgstr "İsteğe bağlı: Bu ifade doğruysa uyarı gönderilecektir"
 msgid "Options"
 msgstr "Şeçenekler"
 
-#: frappe/core/doctype/doctype/doctype.py:1365
+#: frappe/core/doctype/doctype/doctype.py:1366
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "Seçenekler 'Dinamik Bağlantı' türündeki alan, 'DocType' gibi seçeneklere sahip başka bir Bağlantı Alanına işaret etmelidir"
 
@@ -18159,7 +18233,7 @@ msgstr "Seçenekler 'Dinamik Bağlantı' türündeki alan, 'DocType' gibi seçen
 msgid "Options Help"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1659
+#: frappe/core/doctype/doctype/doctype.py:1660
 msgid "Options for Rating field can range from 3 to 10"
 msgstr ""
 
@@ -18167,7 +18241,7 @@ msgstr ""
 msgid "Options for select. Each option on a new line."
 msgstr "Seçim için seçenekler. Her seçenek yeni bir satırda."
 
-#: frappe/core/doctype/doctype/doctype.py:1382
+#: frappe/core/doctype/doctype/doctype.py:1383
 msgid "Options for {0} must be set before setting the default value."
 msgstr "Varsayılan değeri ayarlamadan önce {0} seçenekleri ayarlanmalıdır."
 
@@ -18175,7 +18249,7 @@ msgstr "Varsayılan değeri ayarlamadan önce {0} seçenekleri ayarlanmalıdır.
 msgid "Options is required for field {0} of type {1}"
 msgstr "{1} türündeki {0} alanı için seçenekler gereklidir"
 
-#: frappe/model/base_document.py:865
+#: frappe/model/base_document.py:870
 msgid "Options not set for link field {0}"
 msgstr "{0} bağlantı alanı için ayarlanmamış seçenekler"
 
@@ -18467,7 +18541,7 @@ msgstr "Sayfa Rotası"
 msgid "Page Settings"
 msgstr "Sayfa Ayarları"
 
-#: frappe/public/js/frappe/ui/keyboard.js:124
+#: frappe/public/js/frappe/ui/keyboard.js:125
 msgid "Page Shortcuts"
 msgstr "Sayfa Kısayolları"
 
@@ -18531,7 +18605,7 @@ msgstr "Ana DocType"
 msgid "Parent Document Type"
 msgstr "Ana Belge Türü"
 
-#: frappe/desk/doctype/number_card/number_card.py:63
+#: frappe/desk/doctype/number_card/number_card.py:65
 msgid "Parent Document Type is required to create a number card"
 msgstr "Numara kartı oluşturmak için Ana Belge Türü gereklidir"
 
@@ -18548,11 +18622,11 @@ msgstr ""
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/doctype/doctype.py:932
+#: frappe/core/doctype/doctype/doctype.py:933
 msgid "Parent Field (Tree)"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:938
+#: frappe/core/doctype/doctype/doctype.py:939
 msgid "Parent Field must be a valid fieldname"
 msgstr ""
 
@@ -18561,7 +18635,7 @@ msgstr ""
 msgid "Parent Label"
 msgstr "Ana Etiket"
 
-#: frappe/core/doctype/doctype/doctype.py:1196
+#: frappe/core/doctype/doctype/doctype.py:1197
 msgid "Parent Missing"
 msgstr ""
 
@@ -18639,7 +18713,7 @@ msgstr "Pasif"
 #: frappe/core/doctype/user/user.js:239
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:470
+#: frappe/desk/page/setup_wizard/setup_wizard.js:493
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/www/login.html:22
@@ -18659,7 +18733,7 @@ msgstr ""
 msgid "Password Reset Link Generation Limit"
 msgstr "Şifre Resetleme için Bağlantı Oluşturma Limiti"
 
-#: frappe/public/js/frappe/form/grid_row.js:857
+#: frappe/public/js/frappe/form/grid_row.js:880
 msgid "Password cannot be filtered"
 msgstr ""
 
@@ -18672,11 +18746,11 @@ msgstr ""
 msgid "Password for Base DN"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:188
+#: frappe/email/doctype/email_account/email_account.py:189
 msgid "Password is required or select Awaiting Password"
 msgstr "Şifre gerekli veya Şifre Bekleniyor'u seçin"
 
-#: frappe/public/js/frappe/desk.js:211
+#: frappe/public/js/frappe/desk.js:212
 msgid "Password missing in Email Account"
 msgstr "E-posta Hesabında Şifre Eksik"
 
@@ -18732,10 +18806,12 @@ msgstr ""
 msgid "Patch type {} not found in patches.txt"
 msgstr "Patches.txt dosyasında {} yama türü bulunamadı"
 
+#. Label of the path (Data) field in DocType 'API Request Log'
 #. Label of the path (Small Text) field in DocType 'Package Release'
 #. Label of the path (Data) field in DocType 'Recorder'
 #. Label of the path (Data) field in DocType 'Onboarding Step'
 #. Label of the path (Data) field in DocType 'Web Page View'
+#: frappe/core/doctype/api_request_log/api_request_log.json
 #: frappe/core/doctype/package_release/package_release.json
 #: frappe/core/doctype/recorder/recorder.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
@@ -18922,8 +18998,8 @@ msgstr ""
 msgid "Permissions"
 msgstr "İzinler"
 
-#: frappe/core/doctype/doctype/doctype.py:1833
-#: frappe/core/doctype/doctype/doctype.py:1843
+#: frappe/core/doctype/doctype/doctype.py:1834
+#: frappe/core/doctype/doctype/doctype.py:1844
 msgid "Permissions Error"
 msgstr ""
 
@@ -19052,7 +19128,7 @@ msgstr "Düz Metin"
 msgid "Plant"
 msgstr "Fabrika"
 
-#: frappe/email/doctype/email_account/email_account.py:545
+#: frappe/email/doctype/email_account/email_account.py:546
 msgid "Please Authorize OAuth for Email Account {0}"
 msgstr "Lütfen E-posta Hesabı için OAuth'u Yetkilendirin {0}"
 
@@ -19076,7 +19152,7 @@ msgstr "Lütfen Tabloyu Ayarlayın"
 msgid "Please Update SMS Settings"
 msgstr "Lütfen SMS Ayarlarını Güncelleyin"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:583
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:582
 msgid "Please add a subject to your email"
 msgstr "Lütfen e-postanıza bir konu ekleyin"
 
@@ -19112,7 +19188,7 @@ msgstr ""
 msgid "Please check the filter values set for Dashboard Chart: {}"
 msgstr "Lütfen Gösterge Tablosu Grafiği için ayarlanan filtre değerlerini kontrol edin: {}"
 
-#: frappe/model/base_document.py:945
+#: frappe/model/base_document.py:946
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr ""
 
@@ -19176,7 +19252,7 @@ msgstr "Lütfen şablon başlıklarını değiştirmeyin."
 msgid "Please duplicate this to make changes"
 msgstr "Lütfen değişiklik yapmak için bunu çoğaltın"
 
-#: frappe/core/doctype/system_settings/system_settings.py:160
+#: frappe/core/doctype/system_settings/system_settings.py:162
 msgid "Please enable atleast one Social Login Key or LDAP or Login With Email Link before disabling username/password based login."
 msgstr "Kullanıcı adı/şifre tabanlı girişi devre dışı bırakmadan önce lütfen en az bir Sosyal Giriş Anahtarını veya LDAP'yi veya E-posta Bağlantısıyla Giriş Yapın'ı etkinleştirin."
 
@@ -19242,7 +19318,7 @@ msgstr "Size geri dönüş yapabilmemiz için lütfen hem e-postanızı hem de m
 msgid "Please enter the password"
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:216
+#: frappe/public/js/frappe/desk.js:217
 msgctxt "Email Account"
 msgid "Please enter the password for: <b>{0}</b>"
 msgstr "Lütfen şifreyi giriniz: <b>{0}</b>"
@@ -19259,7 +19335,7 @@ msgstr ""
 msgid "Please enter your old password."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:408
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:413
 msgid "Please find attached {0}: {1}"
 msgstr "Dosya eki olarak {{ doc.doctype }} #{{ doc.name }} bulunmaktadır."
 
@@ -19271,7 +19347,7 @@ msgstr ""
 msgid "Please make sure the Reference Communication Docs are not circularly linked."
 msgstr ""
 
-#: frappe/model/document.py:1022
+#: frappe/model/document.py:987
 msgid "Please refresh to get the latest document."
 msgstr "En son versiyonu almak için lütfen sayfayı yenileyin."
 
@@ -19311,7 +19387,7 @@ msgstr ""
 msgid "Please select Entity Type first"
 msgstr "Lütfen önce Varlık Türünü seçin"
 
-#: frappe/core/doctype/system_settings/system_settings.py:110
+#: frappe/core/doctype/system_settings/system_settings.py:112
 msgid "Please select Minimum Password Score"
 msgstr ""
 
@@ -19335,7 +19411,7 @@ msgstr ""
 msgid "Please select a valid csv file with data"
 msgstr ""
 
-#: frappe/utils/data.py:298
+#: frappe/utils/data.py:299
 msgid "Please select a valid date filter"
 msgstr ""
 
@@ -19385,7 +19461,7 @@ msgstr "Lütfen filtreleri ayarlayın"
 msgid "Please set filters value in Report Filter table."
 msgstr "Lütfen Rapor Filtresi tablosunda filtre değerini ayarlayın."
 
-#: frappe/model/naming.py:574
+#: frappe/model/naming.py:572
 msgid "Please set the document name"
 msgstr "Lütfen belge adını ayarlayın"
 
@@ -19397,7 +19473,7 @@ msgstr "Lütfen öncelikle bu Gösterge Tablosundaki aşağıdaki belgeleri stan
 msgid "Please set the series to be used."
 msgstr ""
 
-#: frappe/core/doctype/system_settings/system_settings.py:123
+#: frappe/core/doctype/system_settings/system_settings.py:125
 msgid "Please setup SMS before setting it as an authentication method, via SMS Settings"
 msgstr ""
 
@@ -19409,7 +19485,7 @@ msgstr "Lütfen önce bir mesaj ayarlayın"
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Lütfen Ayarlar > E-posta Hesabı bölümünden varsayılan giden E-posta Hesabını ayarlayın"
 
-#: frappe/email/doctype/email_account/email_account.py:433
+#: frappe/email/doctype/email_account/email_account.py:434
 msgid "Please setup default outgoing Email Account from Tools > Email Account"
 msgstr ""
 
@@ -19567,7 +19643,7 @@ msgstr ""
 msgid "Precision"
 msgstr "Kesinlik"
 
-#: frappe/core/doctype/doctype/doctype.py:1399
+#: frappe/core/doctype/doctype/doctype.py:1400
 msgid "Precision should be between 1 and 6"
 msgstr ""
 
@@ -19627,7 +19703,7 @@ msgstr "Rapor Hazırlama"
 msgid "Prepend the template to the email message"
 msgstr "Şablonu e-posta mesajının önüne ekleyin"
 
-#: frappe/public/js/frappe/ui/keyboard.js:138
+#: frappe/public/js/frappe/ui/keyboard.js:139
 msgid "Press Alt Key to trigger additional shortcuts in Menu and Sidebar"
 msgstr "Menü ve Kenar Çubuğunda ek kısayolları tetiklemek için Alt Tuşuna basın"
 
@@ -19774,7 +19850,7 @@ msgstr "{0} belge türünün birincil anahtarı mevcut değerler olduğundan de�
 msgid "Print"
 msgstr "Yazdır"
 
-#: frappe/public/js/frappe/list/list_view.js:2016
+#: frappe/public/js/frappe/list/list_view.js:2019
 msgctxt "Button in list view actions menu"
 msgid "Print"
 msgstr "Yazdır"
@@ -20126,7 +20202,7 @@ msgstr "Genel Dosyalar (MB)"
 
 #. Label of the publish (Check) field in DocType 'Package Release'
 #: frappe/core/doctype/package_release/package_release.json
-#: frappe/public/js/frappe/form/footer/form_timeline.js:614
+#: frappe/public/js/frappe/form/footer/form_timeline.js:632
 #: frappe/website/doctype/blog_post/blog_post.js:36
 #: frappe/website/doctype/web_form/web_form.js:86
 msgid "Publish"
@@ -20148,7 +20224,7 @@ msgstr "Web Sayfası Olarak Yayınla"
 #. Label of the published (Check) field in DocType 'Web Page'
 #: frappe/core/doctype/comment/comment.json
 #: frappe/email/doctype/newsletter/newsletter.json
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:41
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:42
 #: frappe/website/doctype/blog_category/blog_category.json
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/blog_post/blog_post_list.js:5
@@ -20528,12 +20604,12 @@ msgstr ""
 msgid "Re-Run in Console"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:730
+#: frappe/email/doctype/email_account/email_account.py:728
 msgid "Re:"
 msgstr "Cvp:"
 
 #: frappe/core/doctype/communication/communication.js:268
-#: frappe/public/js/frappe/form/footer/form_timeline.js:582
+#: frappe/public/js/frappe/form/footer/form_timeline.js:600
 #: frappe/public/js/frappe/views/communication.js:364
 msgid "Re: {0}"
 msgstr ""
@@ -20715,7 +20791,7 @@ msgstr ""
 msgid "Records for following doctypes will be filtered"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1607
+#: frappe/core/doctype/doctype/doctype.py:1608
 msgid "Recursive Fetch From"
 msgstr ""
 
@@ -20995,14 +21071,14 @@ msgid "Referrer"
 msgstr "Referans Olan"
 
 #: frappe/printing/page/print/print.js:73 frappe/public/js/frappe/desk.js:168
-#: frappe/public/js/frappe/desk.js:543
+#: frappe/public/js/frappe/desk.js:548
 #: frappe/public/js/frappe/form/form.js:1201
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:66
 #: frappe/public/js/frappe/views/reports/query_report.js:1717
 #: frappe/public/js/frappe/views/treeview.js:496
 #: frappe/public/js/frappe/widgets/chart_widget.js:291
-#: frappe/public/js/frappe/widgets/number_card_widget.js:331
+#: frappe/public/js/frappe/widgets/number_card_widget.js:340
 #: frappe/public/js/print_format_builder/Preview.vue:24
 msgid "Refresh"
 msgstr "Yenile"
@@ -21036,7 +21112,7 @@ msgstr "Yenileniyor"
 
 #: frappe/core/doctype/system_settings/system_settings.js:57
 #: frappe/core/doctype/user/user.js:368
-#: frappe/desk/page/setup_wizard/setup_wizard.js:204
+#: frappe/desk/page/setup_wizard/setup_wizard.js:211
 msgid "Refreshing..."
 msgstr "Yenileniyor..."
 
@@ -21221,7 +21297,7 @@ msgstr "Alanı Yeniden Adlandır"
 msgid "Rename {0}"
 msgstr "Yeniden Adlandır"
 
-#: frappe/core/doctype/doctype/doctype.py:697
+#: frappe/core/doctype/doctype/doctype.py:698
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr "Dosyalar yeniden adlandırıldı ve kod değiştirildi, lütfen kontrol edin!"
 
@@ -21307,7 +21383,7 @@ msgstr "Yanıtlandı"
 
 #. Label of the reply (Text Editor) field in DocType 'Discussion Reply'
 #: frappe/core/doctype/communication/communication.js:57
-#: frappe/public/js/frappe/form/footer/form_timeline.js:545
+#: frappe/public/js/frappe/form/footer/form_timeline.js:563
 #: frappe/website/doctype/discussion_reply/discussion_reply.json
 msgid "Reply"
 msgstr "Yanıtla"
@@ -21423,7 +21499,7 @@ msgstr "Rapor Yöneticisi"
 msgid "Report Name"
 msgstr "Rapor İsmi"
 
-#: frappe/desk/doctype/number_card/number_card.py:67
+#: frappe/desk/doctype/number_card/number_card.py:69
 msgid "Report Name, Report Field and Fucntion are required to create a number card"
 msgstr "Numara kartı oluşturmak için Rapor Adı, Rapor Alanı ve Fonksiyon gereklidir"
 
@@ -21457,7 +21533,7 @@ msgstr "Rapor Görünümü"
 msgid "Report bug"
 msgstr "Hata bildir"
 
-#: frappe/core/doctype/doctype/doctype.py:1808
+#: frappe/core/doctype/doctype/doctype.py:1809
 msgid "Report cannot be set for Single types"
 msgstr "Rapor Tek türler için ayarlanamaz"
 
@@ -21479,7 +21555,7 @@ msgstr "Rapor başlatıldı, durumu görüntülemek için tıklayın"
 msgid "Report limit reached"
 msgstr "Rapor sınırına ulaşıldı"
 
-#: frappe/core/doctype/prepared_report/prepared_report.py:218
+#: frappe/core/doctype/prepared_report/prepared_report.py:223
 msgid "Report timed out."
 msgstr "Rapor zaman aşımına uğradı."
 
@@ -21801,7 +21877,7 @@ msgstr "Göndermeye Devam Et"
 
 #. Label of the retry (Int) field in DocType 'Email Queue'
 #: frappe/core/doctype/data_import/data_import.js:110
-#: frappe/desk/page/setup_wizard/setup_wizard.js:285
+#: frappe/desk/page/setup_wizard/setup_wizard.js:297
 #: frappe/email/doctype/email_queue/email_queue.json
 msgid "Retry"
 msgstr "Yeniden Dene"
@@ -21943,7 +22019,7 @@ msgstr ""
 msgid "Role Permissions Manager"
 msgstr "Rol İzinlerini Yönet"
 
-#: frappe/public/js/frappe/list/list_view.js:1785
+#: frappe/public/js/frappe/list/list_view.js:1788
 msgctxt "Button in list view menu"
 msgid "Role Permissions Manager"
 msgstr "Rol İzinlerini Yönet"
@@ -22092,7 +22168,7 @@ msgstr "Rota Yönlendirmeleri"
 msgid "Route: Example \"/app\""
 msgstr "Rota: Örnek \"/app\""
 
-#: frappe/model/base_document.py:851 frappe/model/document.py:813
+#: frappe/model/base_document.py:855 frappe/model/document.py:778
 msgid "Row"
 msgstr "Satır"
 
@@ -22100,16 +22176,16 @@ msgstr "Satır"
 msgid "Row #"
 msgstr "Satır #"
 
-#: frappe/core/doctype/doctype/doctype.py:1830
-#: frappe/core/doctype/doctype/doctype.py:1840
+#: frappe/core/doctype/doctype/doctype.py:1831
+#: frappe/core/doctype/doctype/doctype.py:1841
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr "Satır # {0}: Yönetici olmayan kullanıcı {1} rolünü özel doctype'a ayarlayamaz"
 
-#: frappe/model/base_document.py:976
+#: frappe/model/base_document.py:977
 msgid "Row #{0}:"
 msgstr "Satır #{0}:"
 
-#: frappe/core/doctype/doctype/doctype.py:490
+#: frappe/core/doctype/doctype/doctype.py:491
 msgid "Row #{}: Fieldname is required"
 msgstr ""
 
@@ -22166,6 +22242,11 @@ msgstr "Eklenen Satırlar"
 #: frappe/core/doctype/version/version_view.html:32
 msgid "Rows Removed"
 msgstr "Silinen Satırlar"
+
+#. Label of the rows_threshold_for_grid_search (Int) field in DocType 'DocType'
+#: frappe/core/doctype/doctype/doctype.json
+msgid "Rows Threshold for Grid Search"
+msgstr ""
 
 #. Label of the rule (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
@@ -22279,7 +22360,7 @@ msgstr ""
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "SMS gönderilemedi. Lütfen Yönetici ile iletişime geçin."
 
-#: frappe/email/doctype/email_account/email_account.py:211
+#: frappe/email/doctype/email_account/email_account.py:212
 msgid "SMTP Server is required"
 msgstr "SMTP Sunucusu gereklidir"
 
@@ -22379,12 +22460,12 @@ msgstr "Cumartesi"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/page/print/print.js:858
 #: frappe/printing/page/print_format_builder/print_format_builder.js:160
-#: frappe/public/js/frappe/form/footer/form_timeline.js:658
+#: frappe/public/js/frappe/form/footer/form_timeline.js:676
 #: frappe/public/js/frappe/form/quick_entry.js:185
 #: frappe/public/js/frappe/list/list_settings.js:36
 #: frappe/public/js/frappe/list/list_settings.js:247
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:25
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:334
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:356
 #: frappe/public/js/frappe/utils/common.js:443
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
@@ -22550,7 +22631,7 @@ msgstr "Planlanmış Gönderim"
 msgid "Scheduled To Send"
 msgstr "Gönderilmek Üzere Planlandı"
 
-#: frappe/core/doctype/server_script/server_script.py:147
+#: frappe/core/doctype/server_script/server_script.py:148
 msgid "Scheduled execution for script {0} has updated"
 msgstr "{0} betiği için planlanan yürütme güncellendi"
 
@@ -22713,7 +22794,7 @@ msgstr ""
 msgid "Search by filename or extension"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1466
+#: frappe/core/doctype/doctype/doctype.py:1467
 msgid "Search field {0} is not valid"
 msgstr ""
 
@@ -22897,11 +22978,11 @@ msgstr "Sütun Seç"
 msgid "Select Columns"
 msgstr "Sütunları Seç"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:387
+#: frappe/desk/page/setup_wizard/setup_wizard.js:399
 msgid "Select Country"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:403
+#: frappe/desk/page/setup_wizard/setup_wizard.js:415
 msgid "Select Currency"
 msgstr ""
 
@@ -22986,7 +23067,7 @@ msgstr "Gruplandırma Ölçütü"
 msgid "Select Kanban"
 msgstr "Kanban Seç"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:379
+#: frappe/desk/page/setup_wizard/setup_wizard.js:391
 msgid "Select Language"
 msgstr ""
 
@@ -23031,7 +23112,7 @@ msgstr "Rapor Seçin"
 msgid "Select Table Columns for {0}"
 msgstr "{0} için Tablo Sütunlarını Seçin"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:396
+#: frappe/desk/page/setup_wizard/setup_wizard.js:408
 msgid "Select Time Zone"
 msgstr "Saat Dilimini Seçin"
 
@@ -23072,11 +23153,11 @@ msgstr "Düzenlemek için bir alan seçin."
 msgid "Select a group node first."
 msgstr "Önce bir grup seçin."
 
-#: frappe/core/doctype/doctype/doctype.py:1941
+#: frappe/core/doctype/doctype/doctype.py:1942
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "E-postadan belge oluşturmak için geçerli bir Gönderen Alanı seçin"
 
-#: frappe/core/doctype/doctype/doctype.py:1925
+#: frappe/core/doctype/doctype/doctype.py:1926
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "E-postadan belge oluşturmak için geçerli bir Konu alanı seçin"
 
@@ -23106,13 +23187,13 @@ msgstr "Yazdırmak için en az 1 kayıt seçin"
 msgid "Select atleast 2 actions"
 msgstr "En az 2 eylem seçin"
 
-#: frappe/public/js/frappe/list/list_view.js:1301
+#: frappe/public/js/frappe/list/list_view.js:1304
 msgctxt "Description of a list view shortcut"
 msgid "Select list item"
 msgstr "Liste Öğesini Seç"
 
-#: frappe/public/js/frappe/list/list_view.js:1253
-#: frappe/public/js/frappe/list/list_view.js:1269
+#: frappe/public/js/frappe/list/list_view.js:1256
+#: frappe/public/js/frappe/list/list_view.js:1272
 msgctxt "Description of a list view shortcut"
 msgid "Select multiple list items"
 msgstr "Birden Fazla Öğe Seçin"
@@ -23384,7 +23465,7 @@ msgstr "Gönderen E-postası"
 msgid "Sender Email Field"
 msgstr "Gönderen E-posta Alanı"
 
-#: frappe/core/doctype/doctype/doctype.py:1944
+#: frappe/core/doctype/doctype/doctype.py:1945
 msgid "Sender Field should have Email in options"
 msgstr "Gönderen Alanı seçeneklerinde E-posta olmalıdır"
 
@@ -23491,7 +23572,7 @@ msgstr "Seriler {} İçin Güncellendi"
 msgid "Series counter for {} updated to {} successfully"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1108
+#: frappe/core/doctype/doctype/doctype.py:1109
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 msgid "Series {0} already used in {1}"
 msgstr ""
@@ -23524,7 +23605,7 @@ msgstr "Sunucu Komut Dosyası"
 msgid "Server Scripts are disabled. Please enable server scripts from bench configuration."
 msgstr "Sunucu Komut Dosyaları devre dışı. Lütfen bench yapılandırmasından sunucu komut dosyalarını etkinleştirin."
 
-#: frappe/core/doctype/server_script/server_script.js:37
+#: frappe/core/doctype/server_script/server_script.js:39
 msgid "Server Scripts feature is not available on this site."
 msgstr "Bu sitede Sunucu Scriptleri özelliği bulunmamaktadır."
 
@@ -23559,11 +23640,11 @@ msgstr "Oturum Varsayılanı Ayarları"
 #. Label of the session_defaults (Table) field in DocType 'Session Default
 #. Settings'
 #: frappe/core/doctype/session_default_settings/session_default_settings.json
-#: frappe/hooks.py frappe/public/js/frappe/ui/toolbar/toolbar.js:333
+#: frappe/hooks.py frappe/public/js/frappe/ui/toolbar/toolbar.js:355
 msgid "Session Defaults"
 msgstr "Oturum Varsayılanları"
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:318
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:340
 msgid "Session Defaults Saved"
 msgstr "Oturum Varsayılanları Kaydedildi"
 
@@ -23576,7 +23657,7 @@ msgstr "Oturum Sonlandırıldı"
 msgid "Session Expiry (idle timeout)"
 msgstr "Oturum Sonlanma Süresi"
 
-#: frappe/core/doctype/system_settings/system_settings.py:117
+#: frappe/core/doctype/system_settings/system_settings.py:119
 msgid "Session Expiry must be in format {0}"
 msgstr "Oturum Süresi {0} formatında olmalıdır"
 
@@ -23584,11 +23665,11 @@ msgstr "Oturum Süresi {0} formatında olmalıdır"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:487
 #: frappe/desk/doctype/number_card/number_card.js:295
 #: frappe/desk/doctype/number_card/number_card.js:387
-#: frappe/public/js/frappe/widgets/chart_widget.js:407
+#: frappe/public/js/frappe/widgets/chart_widget.js:447
 msgid "Set"
 msgstr "Ayarla"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:606
+#: frappe/public/js/frappe/ui/filters/filter.js:607
 msgctxt "Field value is set"
 msgid "Set"
 msgstr "Ayarla"
@@ -23620,7 +23701,7 @@ msgstr "Dinamik Filtreleri Ayarla"
 msgid "Set Filters"
 msgstr "Filtreleri Ayarlayın"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:396
+#: frappe/public/js/frappe/widgets/chart_widget.js:436
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:105
 msgid "Set Filters for {0}"
 msgstr "{0} İçin Filtreleri Ayarla"
@@ -23789,7 +23870,7 @@ msgstr ""
 msgid "Setting up Global Search documents."
 msgstr "Global Arama belgelerinin ayarlanması."
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:273
+#: frappe/desk/page/setup_wizard/setup_wizard.js:285
 msgid "Setting up your system"
 msgstr ""
 
@@ -23804,7 +23885,7 @@ msgstr ""
 #: frappe/integrations/workspace/integrations/integrations.json
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/ui/apps_switcher.js:137
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:291
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:313
 #: frappe/public/js/frappe/views/workspace/workspace.js:362
 #: frappe/website/doctype/web_form/web_form.json
 #: frappe/website/doctype/web_page/web_page.json
@@ -23857,7 +23938,7 @@ msgstr "Otomatik E-Postayı Ayarla"
 
 #. Label of the setup_complete (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:204
+#: frappe/desk/page/setup_wizard/setup_wizard.js:211
 msgid "Setup Complete"
 msgstr ""
 
@@ -23867,7 +23948,7 @@ msgstr ""
 msgid "Setup Series for transactions"
 msgstr "İşlemler için Seri Ayarlama"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:224
+#: frappe/desk/page/setup_wizard/setup_wizard.js:236
 msgid "Setup failed"
 msgstr "Kurulum başarısız oldu"
 
@@ -24010,7 +24091,12 @@ msgstr "Tam Hatayı Göster ve Sorunların Geliştiriciye Bildirilmesine İzin V
 msgid "Show Full Form?"
 msgstr "Formun Tamamını Göster?"
 
-#: frappe/public/js/frappe/ui/keyboard.js:233
+#. Label of the show_full_number (Check) field in DocType 'Number Card'
+#: frappe/desk/doctype/number_card/number_card.json
+msgid "Show Full Number"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/keyboard.js:234
 msgid "Show Keyboard Shortcuts"
 msgstr "Klavye Kısayollarını Göster"
 
@@ -24095,7 +24181,7 @@ msgid "Show Sidebar"
 msgstr "Kenar Çubuğunu Göster"
 
 #: frappe/public/js/frappe/list/list_sidebar.html:77
-#: frappe/public/js/frappe/list/list_view.js:1701
+#: frappe/public/js/frappe/list/list_view.js:1704
 msgid "Show Tags"
 msgstr "Etiketleri Göster"
 
@@ -24327,7 +24413,7 @@ msgstr ""
 msgid "Single Types have only one record no tables associated. Values are stored in tabSingles"
 msgstr "Tek DocType Sayfaları ilişkili tabloları olmayan yalnızca tek kayıt alanı olan belgelerdir. Değerler tabSingles içinde saklanır."
 
-#: frappe/database/database.py:268
+#: frappe/database/database.py:284
 msgid "Site is running in read only mode for maintenance or site update, this action can not be performed right now. Please try again later."
 msgstr ""
 
@@ -24573,14 +24659,14 @@ msgstr ""
 msgid "Sort Order"
 msgstr "Sıralama"
 
-#: frappe/core/doctype/doctype/doctype.py:1549
+#: frappe/core/doctype/doctype/doctype.py:1550
 msgid "Sort field {0} must be a valid fieldname"
 msgstr ""
 
 #. Label of the source (Data) field in DocType 'Web Page View'
 #. Label of the source (Small Text) field in DocType 'Website Route Redirect'
 #: frappe/public/js/frappe/ui/toolbar/about.js:8
-#: frappe/public/js/frappe/utils/utils.js:1720
+#: frappe/public/js/frappe/utils/utils.js:1717
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/doctype/website_route_redirect/website_route_redirect.json
 #: frappe/website/report/website_analytics/website_analytics.js:38
@@ -24674,7 +24760,7 @@ msgstr "Standart"
 msgid "Standard DocType can not be deleted."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:227
+#: frappe/core/doctype/doctype/doctype.py:228
 msgid "Standard DocType cannot have default print format, use Customize Form"
 msgstr ""
 
@@ -24791,7 +24877,7 @@ msgstr "Başladı"
 msgid "Started At"
 msgstr "Başlangıç"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:274
+#: frappe/desk/page/setup_wizard/setup_wizard.js:286
 msgid "Starting Frappe ..."
 msgstr ""
 
@@ -25066,7 +25152,7 @@ msgstr "Konu"
 msgid "Subject Field"
 msgstr "Konu"
 
-#: frappe/core/doctype/doctype/doctype.py:1934
+#: frappe/core/doctype/doctype/doctype.py:1935
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr ""
 
@@ -25091,7 +25177,7 @@ msgstr "Gönderim Kuyruğu"
 msgid "Submit"
 msgstr "Gönder"
 
-#: frappe/public/js/frappe/list/list_view.js:2083
+#: frappe/public/js/frappe/list/list_view.js:2086
 msgctxt "Button in list view actions menu"
 msgid "Submit"
 msgstr "Gönder/İşle"
@@ -25111,7 +25197,7 @@ msgctxt "Primary action of prompt dialog"
 msgid "Submit"
 msgstr "Gönder/İşle"
 
-#: frappe/public/js/frappe/desk.js:226
+#: frappe/public/js/frappe/desk.js:227
 msgctxt "Submit password for Email Account"
 msgid "Submit"
 msgstr "Gönder/İşle"
@@ -25149,7 +25235,7 @@ msgstr "Bu adımı tamamlamak için bu belgeyi gönderin."
 msgid "Submit this document to confirm"
 msgstr "Onaylamak için bu belgeyi gönderin"
 
-#: frappe/public/js/frappe/list/list_view.js:2088
+#: frappe/public/js/frappe/list/list_view.js:2091
 msgctxt "Title of confirmation dialog"
 msgid "Submit {0} documents?"
 msgstr "{0} belge gönderilsin mi?"
@@ -25157,7 +25243,7 @@ msgstr "{0} belge gönderilsin mi?"
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 #: frappe/public/js/frappe/model/indicator.js:95
-#: frappe/public/js/frappe/ui/filters/filter.js:538
+#: frappe/public/js/frappe/ui/filters/filter.js:539
 #: frappe/website/doctype/web_form/templates/web_form.html:136
 msgid "Submitted"
 msgstr "İşlendi"
@@ -25201,7 +25287,7 @@ msgstr "Alt Başlık"
 #: frappe/core/doctype/data_import_log/data_import_log.json
 #: frappe/desk/doctype/bulk_update/bulk_update.js:31
 #: frappe/desk/doctype/desktop_icon/desktop_icon.py:446
-#: frappe/public/js/frappe/form/grid.js:1156
+#: frappe/public/js/frappe/form/grid.js:1166
 #: frappe/public/js/frappe/views/translation_manager.js:21
 #: frappe/templates/includes/login/login.js:230
 #: frappe/templates/includes/login/login.js:236
@@ -25420,7 +25506,7 @@ msgstr "Senkronize Ediliyor"
 msgid "Syncing {0} of {1}"
 msgstr "Senkronize Ediliyor {0}/{1}"
 
-#: frappe/utils/data.py:2488
+#: frappe/utils/data.py:2494
 msgid "Syntax Error"
 msgstr "Sözdizimi Hatası"
 
@@ -25431,6 +25517,7 @@ msgstr "Sistem"
 
 #. Name of a DocType
 #: frappe/desk/doctype/system_console/system_console.json
+#: frappe/public/js/frappe/ui/dropdown_console.js:4
 msgid "System Console"
 msgstr "Sistem Konsolu"
 
@@ -25491,6 +25578,7 @@ msgstr "Sistem Günlükleri"
 #: frappe/contacts/doctype/salutation/salutation.json
 #: frappe/core/doctype/access_log/access_log.json
 #: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/api_request_log/api_request_log.json
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/communication/communication.json
@@ -25568,7 +25656,6 @@ msgstr "Sistem Günlükleri"
 #: frappe/desk/doctype/note/note.json
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/route_history/route_history.json
-#: frappe/desk/doctype/system_console/system_console.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 #: frappe/desk/doctype/tag/tag.json frappe/desk/doctype/tag_link/tag_link.json
 #: frappe/desk/doctype/todo/todo.json
@@ -25703,7 +25790,7 @@ msgstr ""
 msgid "Table Fieldname"
 msgstr "Tablo Alan Adı"
 
-#: frappe/core/doctype/doctype/doctype.py:1202
+#: frappe/core/doctype/doctype/doctype.py:1203
 msgid "Table Fieldname Missing"
 msgstr "Tablo Alanı Adı Eksik"
 
@@ -25725,11 +25812,11 @@ msgstr "Tablo Çoklu Seçim"
 msgid "Table Trimmed"
 msgstr "Tablo Temizlendi"
 
-#: frappe/public/js/frappe/form/grid.js:1155
+#: frappe/public/js/frappe/form/grid.js:1165
 msgid "Table updated"
 msgstr "Tablo güncellendi"
 
-#: frappe/model/document.py:1599
+#: frappe/model/document.py:1565
 msgid "Table {0} cannot be empty"
 msgstr "Tablo {0} boş olamaz"
 
@@ -25748,7 +25835,7 @@ msgstr "Etiket"
 msgid "Tag Link"
 msgstr "Etiket Bağlantısı"
 
-#: frappe/model/meta.py:55
+#: frappe/model/meta.py:57
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:81
 #: frappe/public/js/frappe/list/bulk_operations.js:430
 #: frappe/public/js/frappe/list/list_sidebar.html:48
@@ -25950,7 +26037,7 @@ msgstr "Teşekkürler"
 msgid "The Auto Repeat for this document has been disabled."
 msgstr "Bu belge için Otomatik Tekrarlama devre dışı bırakıldı."
 
-#: frappe/public/js/frappe/form/grid.js:1178
+#: frappe/public/js/frappe/form/grid.js:1188
 msgid "The CSV format is case sensitive"
 msgstr ""
 
@@ -26004,7 +26091,7 @@ msgstr "Google Cloud Konsolu'ndan <a href=\"https://console.cloud.google.com/api
 "\"API'ler &amp; Hizmetler\" &gt; \"Kimlik Bilgileri\"\n"
 "</a>altında elde edilen tarayıcı API anahtarı"
 
-#: frappe/database/database.py:456
+#: frappe/database/database.py:475
 msgid "The changes have been reverted."
 msgstr ""
 
@@ -26212,7 +26299,7 @@ msgstr "Aynı filtrelere sahip {0} zaten kuyrukta mevcut:"
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1442
+#: frappe/core/doctype/doctype/doctype.py:1443
 msgid "There can be only one Fold in a form"
 msgstr ""
 
@@ -26299,19 +26386,19 @@ msgstr ""
 msgid "This Kanban Board will be private"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:665
+#: frappe/public/js/frappe/ui/filters/filter.js:666
 msgid "This Month"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:669
+#: frappe/public/js/frappe/ui/filters/filter.js:670
 msgid "This Quarter"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:661
+#: frappe/public/js/frappe/ui/filters/filter.js:662
 msgid "This Week"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:673
+#: frappe/public/js/frappe/ui/filters/filter.js:674
 msgid "This Year"
 msgstr ""
 
@@ -26342,7 +26429,7 @@ msgstr "Bu ayar seçilirse, tüm Kullanıcılar tarafından kullanılabilir olac
 msgid "This doctype has no orphan fields to trim"
 msgstr "Bu dcotype için temizlenecek artık alan yok"
 
-#: frappe/core/doctype/doctype/doctype.py:1053
+#: frappe/core/doctype/doctype/doctype.py:1054
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr ""
 
@@ -26362,7 +26449,7 @@ msgstr ""
 msgid "This document is already amended, you cannot ammend it again"
 msgstr ""
 
-#: frappe/model/document.py:507
+#: frappe/model/document.py:474
 msgid "This document is currently locked and queued for execution. Please try again after some time."
 msgstr ""
 
@@ -26523,6 +26610,12 @@ msgstr "Bu başlık, web sayfasının başlığı ve meta etiketlerinde kullanı
 msgid "This value is fetched from {0}'s {1} field"
 msgstr ""
 
+#. Description of the 'Max Report Rows' (Int) field in DocType 'System
+#. Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "This value specifies the max number of rows that can be rendered in report view. "
+msgstr ""
+
 #: frappe/website/doctype/web_page/web_page.js:85
 msgid "This will be automatically generated when you publish the page, you can also enter a route yourself if you wish"
 msgstr ""
@@ -26635,7 +26728,7 @@ msgstr ""
 #. Label of the time_zone (Data) field in DocType 'Web Page View'
 #: frappe/core/doctype/system_settings/system_settings.json
 #: frappe/core/doctype/user/user.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:395
+#: frappe/desk/page/setup_wizard/setup_wizard.js:407
 #: frappe/website/doctype/web_page_view/web_page_view.json
 msgid "Time Zone"
 msgstr "Zaman Dilimi"
@@ -26705,11 +26798,11 @@ msgstr "Zaman Çizelgesi Bağlantıları"
 msgid "Timeline Name"
 msgstr "Zaman Çizelgesi Adı"
 
-#: frappe/core/doctype/doctype/doctype.py:1537
+#: frappe/core/doctype/doctype/doctype.py:1538
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1533
+#: frappe/core/doctype/doctype/doctype.py:1534
 msgid "Timeline field must be a valid fieldname"
 msgstr ""
 
@@ -26741,6 +26834,10 @@ msgstr "Zaman Aralığında"
 #: frappe/core/report/transaction_log_report/transaction_log_report.py:112
 msgid "Timestamp"
 msgstr "Zaman Bilgisi"
+
+#: frappe/desk/doctype/system_console/system_console.js:41
+msgid "Tip: Try the new dropdown console using"
+msgstr ""
 
 #. Label of the title (Data) field in DocType 'DocType State'
 #. Label of the method (Data) field in DocType 'Error Log'
@@ -26806,7 +26903,7 @@ msgstr "Başlık Alanı"
 msgid "Title Prefix"
 msgstr "Başlık Öneki"
 
-#: frappe/core/doctype/doctype/doctype.py:1474
+#: frappe/core/doctype/doctype/doctype.py:1475
 msgid "Title field must be a valid fieldname"
 msgstr ""
 
@@ -26897,7 +26994,7 @@ msgstr "Otomatik Tekrarı açmak için, {0} bölümünden \"Otomatik Tekrar İzi
 msgid "To enable it follow the instructions in the following link: {0}"
 msgstr "Etkinleştirmek için aşağıdaki bağlantıdaki talimatları izleyin: {0}"
 
-#: frappe/core/doctype/server_script/server_script.js:38
+#: frappe/core/doctype/server_script/server_script.js:40
 msgid "To enable server scripts, read the {0}."
 msgstr "Sunucu Scriptlerini etkinleştirmek için {0} sayfasını inceleyin."
 
@@ -26963,7 +27060,7 @@ msgid "ToDo"
 msgstr "Yapılacaklar"
 
 #: frappe/public/js/frappe/form/controls/date.js:58
-#: frappe/public/js/frappe/ui/filters/filter.js:732
+#: frappe/public/js/frappe/ui/filters/filter.js:733
 #: frappe/public/js/frappe/views/calendar/calendar.js:274
 msgid "Today"
 msgstr "Bugün"
@@ -26988,7 +27085,7 @@ msgstr "Izgara Görünümü"
 msgid "Toggle Sidebar"
 msgstr "Kenar Çubuğunu Aç/Kapat"
 
-#: frappe/public/js/frappe/list/list_view.js:1816
+#: frappe/public/js/frappe/list/list_view.js:1819
 msgctxt "Button in list view menu"
 msgid "Toggle Sidebar"
 msgstr "Kenar Çubuğunu Aç/Kapat"
@@ -27023,7 +27120,7 @@ msgstr ""
 msgid "Token is missing"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:738
+#: frappe/public/js/frappe/ui/filters/filter.js:739
 msgid "Tomorrow"
 msgstr ""
 
@@ -27036,7 +27133,7 @@ msgstr "Çok Fazla Seçim Yapıldı"
 msgid "Too Many Requests"
 msgstr "Çok Fazla İstek"
 
-#: frappe/database/database.py:455
+#: frappe/database/database.py:474
 msgid "Too many changes to database in single action."
 msgstr "Tek bir işlemde veritabanında çok fazla değişiklik yapıldı."
 
@@ -27244,7 +27341,7 @@ msgstr ""
 msgid "Tracking"
 msgstr "İzleme"
 
-#: frappe/public/js/frappe/utils/utils.js:1784
+#: frappe/public/js/frappe/utils/utils.js:1781
 msgid "Tracking URL generated and copied to clipboard"
 msgstr "İzleme bağlantısı oluşturuldu ve panoya kopyalandı"
 
@@ -27354,7 +27451,7 @@ msgstr "Ağaç görünümü {0} için mevcut değil"
 msgid "Trigger Method"
 msgstr "Tetikleme Yöntemi"
 
-#: frappe/public/js/frappe/ui/keyboard.js:195
+#: frappe/public/js/frappe/ui/keyboard.js:196
 msgid "Trigger Primary Action"
 msgstr "Kaydet"
 
@@ -27670,7 +27767,7 @@ msgstr "Bilinmiyor"
 msgid "Unknown Column: {0}"
 msgstr "Bilinmeyen Sütun: {0}"
 
-#: frappe/utils/data.py:1240
+#: frappe/utils/data.py:1246
 msgid "Unknown Rounding Method: {}"
 msgstr "Bilinmeyen Yuvarlama Yöntemi: {}"
 
@@ -27686,7 +27783,7 @@ msgstr ""
 msgid "Unlock Reference Document"
 msgstr "Referans Belgesinin Kilidini Aç"
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:614
+#: frappe/public/js/frappe/form/footer/form_timeline.js:632
 #: frappe/website/doctype/blog_post/blog_post.js:36
 #: frappe/website/doctype/web_form/web_form.js:86
 msgid "Unpublish"
@@ -27757,7 +27854,7 @@ msgstr "Sıkıştırılmamış {0} dosya"
 msgid "Unzipping files..."
 msgstr "Dosyalar açılıyor..."
 
-#: frappe/desk/doctype/event/event.py:266
+#: frappe/desk/doctype/event/event.py:269
 msgid "Upcoming Events for Today"
 msgstr "Bugünün Yaklaşan Etkinlikleri"
 
@@ -27801,7 +27898,7 @@ msgstr ""
 msgid "Update Order"
 msgstr "Siparişi Güncelle"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:471
+#: frappe/desk/page/setup_wizard/setup_wizard.js:494
 msgid "Update Password"
 msgstr "Şifreyi Güncelle"
 
@@ -27855,7 +27952,7 @@ msgstr "Güncellendi"
 msgid "Updated Successfully"
 msgstr "Başarıyla Güncellendi"
 
-#: frappe/public/js/frappe/desk.js:442
+#: frappe/public/js/frappe/desk.js:444
 msgid "Updated To A New Version 🎉"
 msgstr "Yeni Bir Sürüme Güncellendi 🎉"
 
@@ -27880,7 +27977,7 @@ msgstr "E-posta Kuyruğu Durumlarını Güncelleme. E-postalar bir sonraki zaman
 msgid "Updating counter may lead to document name conflicts if not done properly"
 msgstr "Sayacın güncellenmesi düzgün yapılmazsa, belge adı çakışmalarına yol açabilir"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.py:22
+#: frappe/desk/page/setup_wizard/setup_wizard.py:23
 msgid "Updating global settings"
 msgstr "Genel ayarlar güncelleniyor"
 
@@ -28063,6 +28160,7 @@ msgstr "OAuth Kullanıldı"
 #. Label of the user (Link) field in DocType 'Assignment Rule User'
 #. Label of the user (Link) field in DocType 'Reminder'
 #. Label of the user (Link) field in DocType 'Activity Log'
+#. Label of the user (Link) field in DocType 'API Request Log'
 #. Label of the user (Link) field in DocType 'Communication'
 #. Label of the user (Link) field in DocType 'DocShare'
 #. Label of the user (Link) field in DocType 'Log Setting User'
@@ -28089,6 +28187,7 @@ msgstr "OAuth Kullanıldı"
 #: frappe/automation/doctype/assignment_rule_user/assignment_rule_user.json
 #: frappe/automation/doctype/reminder/reminder.json
 #: frappe/core/doctype/activity_log/activity_log.json
+#: frappe/core/doctype/api_request_log/api_request_log.json
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/docshare/docshare.json
 #: frappe/core/doctype/log_setting_user/log_setting_user.json
@@ -28151,7 +28250,7 @@ msgstr "Kullanıcı Oluşturamaz"
 msgid "User Cannot Search"
 msgstr "Kullanıcı Arama Yapamaz"
 
-#: frappe/public/js/frappe/desk.js:541
+#: frappe/public/js/frappe/desk.js:546
 msgid "User Changed"
 msgstr "Kullanıcı Değiştirildi"
 
@@ -28262,7 +28361,7 @@ msgstr "Kullanıcı İzinleri"
 msgid "User Permissions"
 msgstr "Kullanıcı İzinleri"
 
-#: frappe/public/js/frappe/list/list_view.js:1774
+#: frappe/public/js/frappe/list/list_view.js:1777
 msgctxt "Button in list view menu"
 msgid "User Permissions"
 msgstr "Kullanıcı İzinleri"
@@ -28566,15 +28665,15 @@ msgstr "Değer Değişti"
 msgid "Value To Be Set"
 msgstr "Ayarlanacak Değer"
 
-#: frappe/model/base_document.py:1048 frappe/model/document.py:869
+#: frappe/model/base_document.py:1049 frappe/model/document.py:834
 msgid "Value cannot be changed for {0}"
 msgstr "{0} Değeri Değiştirilemez"
 
-#: frappe/model/document.py:815
+#: frappe/model/document.py:780
 msgid "Value cannot be negative for"
 msgstr ""
 
-#: frappe/model/document.py:819
+#: frappe/model/document.py:784
 msgid "Value cannot be negative for {0}: {1}"
 msgstr ""
 
@@ -28605,7 +28704,7 @@ msgstr "{0} değerlerinden biri olmalıdır"
 msgid "Value to Validate"
 msgstr "Doğrulanacak Değer"
 
-#: frappe/model/base_document.py:1118
+#: frappe/model/base_document.py:1119
 msgid "Value too big"
 msgstr "Değer çok büyük"
 
@@ -28613,7 +28712,7 @@ msgstr "Değer çok büyük"
 msgid "Value {0} missing for {1}"
 msgstr "{1} için {0} değeri eksik"
 
-#: frappe/core/doctype/data_import/importer.py:773 frappe/utils/data.py:853
+#: frappe/core/doctype/data_import/importer.py:773 frappe/utils/data.py:859
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "Değer {0} geçerli süre biçiminde olmalıdır: d h m s"
 
@@ -28815,7 +28914,7 @@ msgstr "Sanal DocType {}, {} adlı bir örnek yönteminin geçersiz kılınması
 msgid "Visibility"
 msgstr "Görünürlülük"
 
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:40
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:41
 msgid "Visible to website/portal users."
 msgstr ""
 
@@ -28851,7 +28950,7 @@ msgstr "Uyarı"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr "Uyarı: VERİ KAYBI YAKLAŞIYOR! Devam edilmesi durumunda aşağıdaki veritabanı sütunları {0} DocType'ı için kalıcı olarak silinecektir:"
 
-#: frappe/core/doctype/doctype/doctype.py:1124
+#: frappe/core/doctype/doctype/doctype.py:1125
 msgid "Warning: Naming is not set"
 msgstr "Uyarı: Adlandırma ayarlanmamış"
 
@@ -28937,7 +29036,7 @@ msgstr "Web Sayfası"
 msgid "Web Page Block"
 msgstr "Web Sayfası Bloğu"
 
-#: frappe/public/js/frappe/utils/utils.js:1712
+#: frappe/public/js/frappe/utils/utils.js:1709
 msgid "Web Page URL"
 msgstr "Web Sayfası URL'si"
 
@@ -29102,7 +29201,7 @@ msgstr "Komut Dosyası"
 msgid "Website Search Field"
 msgstr "Web Sitesi Arama Alanı"
 
-#: frappe/core/doctype/doctype/doctype.py:1521
+#: frappe/core/doctype/doctype/doctype.py:1522
 msgid "Website Search Field must be a valid fieldname"
 msgstr "Web Sitesi Arama Alanı geçerli bir alan adı olmalıdır"
 
@@ -29234,7 +29333,7 @@ msgstr "Haftalık"
 msgid "Weekly Long"
 msgstr "Haftalık Uzun"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:372
+#: frappe/desk/page/setup_wizard/setup_wizard.js:384
 msgid "Welcome"
 msgstr "Hoşgeldiniz"
 
@@ -29332,7 +29431,7 @@ msgstr "Sorgudan önce ve sonra \"%\" eklenecek"
 msgid "Will be used in url (usually first name)."
 msgstr "URL'de kullanılacak (genellikle ilk isim)."
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:462
+#: frappe/desk/page/setup_wizard/setup_wizard.js:485
 msgid "Will be your login ID"
 msgstr "Giriş kimliğiniz olacak"
 
@@ -29492,7 +29591,7 @@ msgstr "İş akışı başarıyla güncellendi"
 msgid "Workspace"
 msgstr "Çalışma Alanı"
 
-#: frappe/public/js/frappe/router.js:173
+#: frappe/public/js/frappe/router.js:177
 msgid "Workspace <b>{0}</b> does not exist"
 msgstr "Çalışma Alanı <b>{0}</b> mevcut değil"
 
@@ -29562,15 +29661,15 @@ msgstr "{0} Çalışma Alanı Oluşturuldu"
 msgid "Workspaces"
 msgstr "Çalışma Alanları"
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:731
+#: frappe/public/js/frappe/form/footer/form_timeline.js:753
 msgid "Would you like to publish this comment? This means it will become visible to website/portal users."
 msgstr ""
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:735
+#: frappe/public/js/frappe/form/footer/form_timeline.js:757
 msgid "Would you like to unpublish this comment? This means it will no longer be visible to website/portal users."
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.py:35
+#: frappe/desk/page/setup_wizard/setup_wizard.py:41
 msgid "Wrapping up"
 msgstr "Son dokunuşlar"
 
@@ -29585,7 +29684,7 @@ msgstr "Son dokunuşlar"
 msgid "Write"
 msgstr "Yazma"
 
-#: frappe/model/base_document.py:948
+#: frappe/model/base_document.py:949
 msgid "Wrong Fetch From value"
 msgstr ""
 
@@ -29685,12 +29784,12 @@ msgctxt "Approve confirmation dialog"
 msgid "Yes"
 msgstr "Evet"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:544
+#: frappe/public/js/frappe/ui/filters/filter.js:545
 msgctxt "Checkbox is checked"
 msgid "Yes"
 msgstr "Evet"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:726
+#: frappe/public/js/frappe/ui/filters/filter.js:727
 msgid "Yesterday"
 msgstr ""
 
@@ -29754,7 +29853,7 @@ msgstr "Bu raporu yazdırmanıza izin verilmiyor"
 msgid "You are not allowed to send emails related to this document"
 msgstr "Bu belge ile ilişkili e-posta göndermenize izin verilmiyor"
 
-#: frappe/website/doctype/web_form/web_form.py:570
+#: frappe/website/doctype/web_form/web_form.py:569
 msgid "You are not allowed to update this Web Form Document"
 msgstr "Bu Web Form Belgesini güncelleme izniniz yok"
 
@@ -29771,14 +29870,14 @@ msgid "You are not permitted to access this page."
 msgstr "Bu sayfaya erişim yetkiniz bulunmamaktadır."
 
 #: frappe/__init__.py:669
-msgid "You are not permitted to access this resource."
-msgstr "Bu kaynağa erişim izniniz bulunmamaktadır."
+msgid "You are not permitted to access this resource. Login to access"
+msgstr ""
 
 #: frappe/public/js/frappe/form/sidebar/document_follow.js:131
 msgid "You are now following this document. You will receive daily updates via email. You can change this in User Settings."
 msgstr "Şu anda bu belgeyi takip ediyorsunuz. Günlük güncellemeleri e-posta yoluyla alacaksınız. Bunu Kullanıcı Ayarları'ndan değiştirebilirsiniz."
 
-#: frappe/core/doctype/installed_applications/installed_applications.py:60
+#: frappe/core/doctype/installed_applications/installed_applications.py:82
 msgid "You are only allowed to update order, do not remove or add apps."
 msgstr "Sadece siparişi güncellemenize izin verilir, uygulama ekleme veya kaldırma işlemi yapamazsınız."
 
@@ -29929,6 +30028,11 @@ msgstr "{0} değerini {1} olarak değiştirdiniz"
 msgid "You created this"
 msgstr "Oluşturdunuz"
 
+#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:247
+msgctxt "Form timeline"
+msgid "You created this document {0}"
+msgstr ""
+
 #: frappe/client.py:417
 msgid "You do not have Read or Select Permissions for {}"
 msgstr "{} için Okuma veya Seçme İzniniz yok"
@@ -29953,7 +30057,7 @@ msgstr "Bağlantılı tüm belgeleri iptal etme yetkiniz yok."
 msgid "You don't have access to Report: {0}"
 msgstr "Rapora erişiminiz yok: {0}"
 
-#: frappe/website/doctype/web_form/web_form.py:773
+#: frappe/website/doctype/web_form/web_form.py:772
 msgid "You don't have permission to access the {0} DocType."
 msgstr "{0} isimli DocType erişimi için izniniz yok."
 
@@ -29965,7 +30069,7 @@ msgstr "Bu dosyaya erişmek için gerekli izinlere sahip değilsiniz"
 msgid "You don't have permission to get a report on: {0}"
 msgstr "{0} Raporunu almak için izniniz yok."
 
-#: frappe/website/doctype/web_form/web_form.py:176
+#: frappe/website/doctype/web_form/web_form.py:175
 msgid "You don't have the permissions to access this document"
 msgstr "Bu belgeye erişmek için gerekli izinlere sahip değilsiniz"
 
@@ -30026,15 +30130,15 @@ msgstr "Düzenlediniz"
 msgid "You must add atleast one link."
 msgstr "En az bir bağlantı eklemelisiniz."
 
-#: frappe/website/doctype/web_form/web_form.py:769
+#: frappe/website/doctype/web_form/web_form.py:768
 msgid "You must be logged in to use this form."
 msgstr "Bu formu kullanabilmek için giriş yapmalısınız."
 
-#: frappe/website/doctype/web_form/web_form.py:610
+#: frappe/website/doctype/web_form/web_form.py:609
 msgid "You must login to submit this form"
 msgstr "Bu formu göndermek için giriş yapmalısınız"
 
-#: frappe/model/document.py:389
+#: frappe/model/document.py:357
 msgid "You need the '{0}' permission on {1} {2} to perform this action."
 msgstr ""
 
@@ -30050,7 +30154,7 @@ msgstr "Bu belgeyi düzenlemek için Çalışma Alanı Yöneticisi olmanız gere
 msgid "You need to be a system user to access this page."
 msgstr "Bu sayfaya erişebilmek için sistem kullanıcısı olmanız gerekmektedir."
 
-#: frappe/website/doctype/web_form/web_form.py:95
+#: frappe/website/doctype/web_form/web_form.py:94
 msgid "You need to be in developer mode to edit a Standard Web Form"
 msgstr "Standart Web Formlarını düzenlemeniz için geliştirici modunda olmanız gerekiyor"
 
@@ -30062,7 +30166,7 @@ msgstr "Yedeklemelere erişmek için oturum açmanız ve Sistem Yöneticisi yetk
 msgid "You need to be logged in to access this page"
 msgstr "Bu sayfaya erişmek için giriş yapmanız gerekmektedir"
 
-#: frappe/website/doctype/web_form/web_form.py:165
+#: frappe/website/doctype/web_form/web_form.py:164
 msgid "You need to be logged in to access this {0}."
 msgstr "{0} adresine erişmek için giriş yapmış olmanız gerekiyor."
 
@@ -30086,7 +30190,7 @@ msgstr "Bu özelliği kullanmak için pycups yüklemeniz gerekir!"
 msgid "You need to select indexes you want to add first."
 msgstr "Önce eklemek istediğiniz dizinleri seçmeniz gerekir."
 
-#: frappe/email/doctype/email_account/email_account.py:159
+#: frappe/email/doctype/email_account/email_account.py:160
 msgid "You need to set one IMAP folder for {0}"
 msgstr "{0} için bir IMAP klasörü ayarlamanız gerekir"
 
@@ -30137,15 +30241,19 @@ msgstr "Bu belgeyi takip etmeyi bıraktınız"
 msgid "You viewed this"
 msgstr "Bunu görüntülediniz"
 
-#: frappe/public/js/frappe/desk.js:538
+#: frappe/public/js/frappe/desk.js:543
 msgid "You've logged in as another user from another tab. Refresh this page to continue using system."
 msgstr "Başka bir sekmeden başka bir kullanıcı olarak oturum açtınız. Sistemi kullanmaya devam etmek için bu sayfayı yenileyin."
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:385
+#: frappe/core/doctype/prepared_report/prepared_report.js:57
+msgid "Your CSV file is being generated and will appear in the Attachments section once ready. Additionally, you will get notified when the file is available for download."
+msgstr ""
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:397
 msgid "Your Country"
 msgstr "Ülke"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:377
+#: frappe/desk/page/setup_wizard/setup_wizard.js:389
 msgid "Your Language"
 msgstr "Dil"
 
@@ -30166,7 +30274,7 @@ msgstr "Kısayollar"
 msgid "Your account has been deleted"
 msgstr "Hesabınız silindi"
 
-#: frappe/auth.py:511
+#: frappe/auth.py:514
 msgid "Your account has been locked and will resume after {0} seconds"
 msgstr "Hesabınız kilitlendi ve {0} saniye sonra yeniden erişilebilir olacak"
 
@@ -30228,7 +30336,7 @@ msgstr "Siteniz bakımda veya güncelleniyor."
 msgid "Your verification code is {0}"
 msgstr "Doğrulama kodunuz {0}"
 
-#: frappe/utils/data.py:1541
+#: frappe/utils/data.py:1547
 msgid "Zero"
 msgstr "Sıfır"
 
@@ -30238,7 +30346,7 @@ msgstr "Sıfır"
 msgid "Zero means send records updated at anytime"
 msgstr "Sıfır, herhangi bir zamanda güncellenen kayıtları göndermek anlamına gelir"
 
-#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:252
+#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:265
 msgid "[Action taken by {0}]"
 msgstr ""
 
@@ -30252,7 +30360,7 @@ msgstr ""
 msgid "_report"
 msgstr ""
 
-#: frappe/database/database.py:345
+#: frappe/database/database.py:361
 msgid "`as_iterator` only works with `as_list=True` or `as_dict=True`"
 msgstr ""
 
@@ -30275,7 +30383,7 @@ msgstr ""
 msgid "amend"
 msgstr "değiştir"
 
-#: frappe/public/js/frappe/utils/utils.js:395 frappe/utils/data.py:1547
+#: frappe/public/js/frappe/utils/utils.js:395 frappe/utils/data.py:1553
 msgid "and"
 msgstr "ve"
 
@@ -30317,7 +30425,7 @@ msgstr "i̇ptal Edildi"
 msgid "clear"
 msgstr "temizle"
 
-#: frappe/public/js/frappe/form/templates/timeline_message_box.html:33
+#: frappe/public/js/frappe/form/templates/timeline_message_box.html:34
 msgid "commented"
 msgstr "yorum yaptı"
 
@@ -30799,19 +30907,19 @@ msgstr "paylaş"
 msgid "short"
 msgstr "kısa"
 
-#: frappe/public/js/frappe/widgets/number_card_widget.js:289
+#: frappe/public/js/frappe/widgets/number_card_widget.js:298
 msgid "since last month"
 msgstr "Geçen Aydan Beri"
 
-#: frappe/public/js/frappe/widgets/number_card_widget.js:288
+#: frappe/public/js/frappe/widgets/number_card_widget.js:297
 msgid "since last week"
 msgstr "Geçen Haftadan Beri"
 
-#: frappe/public/js/frappe/widgets/number_card_widget.js:290
+#: frappe/public/js/frappe/widgets/number_card_widget.js:299
 msgid "since last year"
 msgstr "Geçen Yıldan Beri"
 
-#: frappe/public/js/frappe/widgets/number_card_widget.js:287
+#: frappe/public/js/frappe/widgets/number_card_widget.js:296
 msgid "since yesterday"
 msgstr "dünden beri"
 
@@ -30820,7 +30928,7 @@ msgstr "dünden beri"
 msgid "started"
 msgstr "başladı"
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:194
+#: frappe/desk/page/setup_wizard/setup_wizard.js:201
 msgid "starting the setup..."
 msgstr "kurulum başlatılıyor..."
 
@@ -30874,11 +30982,11 @@ msgstr "twitter"
 msgid "updated to {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:360
+#: frappe/public/js/frappe/ui/filters/filter.js:361
 msgid "use % as wildcard"
 msgstr "% işaretini joker olarak kullanın"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:359
+#: frappe/public/js/frappe/ui/filters/filter.js:360
 msgid "values separated by commas"
 msgstr "Değerler virgül ile ayrılır."
 
@@ -30890,6 +30998,10 @@ msgstr ""
 #: frappe/automation/doctype/assignment_rule/assignment_rule.py:382
 msgid "via Assignment Rule"
 msgstr "Atama Kuralı ile"
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:242
+msgid "via Auto Repeat"
+msgstr ""
 
 #: frappe/core/doctype/data_import/importer.py:271
 #: frappe/core/doctype/data_import/importer.py:292
@@ -30961,6 +31073,7 @@ msgid "yyyy-mm-dd"
 msgstr "yyyy-mm-dd"
 
 #: frappe/desk/doctype/event/event.js:87
+#: frappe/public/js/frappe/form/footer/form_timeline.js:547
 msgid "{0}"
 msgstr "{0}"
 
@@ -31025,7 +31138,7 @@ msgstr "{0} Beğendi"
 
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:83
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:84
-#: frappe/public/js/frappe/widgets/chart_widget.js:318 frappe/www/list.html:4
+#: frappe/public/js/frappe/widgets/chart_widget.js:358 frappe/www/list.html:4
 #: frappe/www/list.html:8
 msgid "{0} List"
 msgstr "{0} Listesi"
@@ -31042,13 +31155,13 @@ msgstr "{0} Harita"
 msgid "{0} Name"
 msgstr "{0} İsmi"
 
-#: frappe/model/base_document.py:1148
+#: frappe/model/base_document.py:1149
 msgid "{0} Not allowed to change {1} after submission from {2} to {3}"
 msgstr ""
 
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:95
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:96
-#: frappe/public/js/frappe/widgets/chart_widget.js:326
+#: frappe/public/js/frappe/widgets/chart_widget.js:366
 msgid "{0} Report"
 msgstr "{0} Raporu"
 
@@ -31093,7 +31206,7 @@ msgstr "{0} zaten aboneliği iptal etti"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0}, zaten {1} {2} için abonelikten çıkmış."
 
-#: frappe/utils/data.py:1734
+#: frappe/utils/data.py:1740
 msgid "{0} and {1}"
 msgstr "{0} ve {1}"
 
@@ -31118,7 +31231,7 @@ msgctxt "Form timeline"
 msgid "{0} attached {1}"
 msgstr "{0} {1} dosyasını ekledi."
 
-#: frappe/core/doctype/system_settings/system_settings.py:147
+#: frappe/core/doctype/system_settings/system_settings.py:149
 msgid "{0} can not be more than {1}"
 msgstr "{0} {1} değerinden fazla olamaz"
 
@@ -31131,7 +31244,7 @@ msgctxt "Form timeline"
 msgid "{0} cancelled this document {1}"
 msgstr "{0} bu belgeyi iptal etti {1}"
 
-#: frappe/model/document.py:582
+#: frappe/model/document.py:547
 msgid "{0} cannot be amended because it is not cancelled. Please cancel the document before creating an amendment."
 msgstr "{0} iptal edilmediği için düzeltilemez. Lütfen bir düzeltme yapmadan önce belgeyi iptal edin."
 
@@ -31164,7 +31277,7 @@ msgstr "{0} {1} değerini {2} olarak değiştirdi"
 msgid "{0} comments"
 msgstr "{0} yorum"
 
-#: frappe/core/doctype/doctype/doctype.py:1604
+#: frappe/core/doctype/doctype/doctype.py:1605
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr ""
 
@@ -31176,6 +31289,11 @@ msgstr "{0} başarıyla oluşturuldu"
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:95
 msgid "{0} created this"
 msgstr "{0} oluşturdu."
+
+#: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:250
+msgctxt "Form timeline"
+msgid "{0} created this document {1}"
+msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:33
 msgid "{0} d"
@@ -31235,7 +31353,7 @@ msgstr ""
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:933
+#: frappe/core/doctype/doctype/doctype.py:934
 msgid "{0} is a mandatory field"
 msgstr "{0} zorunlu bir alandır"
 
@@ -31243,7 +31361,7 @@ msgstr "{0} zorunlu bir alandır"
 msgid "{0} is a not a valid zip file"
 msgstr "{0} geçerli bir zip dosyası değil"
 
-#: frappe/core/doctype/doctype/doctype.py:1617
+#: frappe/core/doctype/doctype/doctype.py:1618
 msgid "{0} is an invalid Data field."
 msgstr "{0} geçersiz bir Veri alanıdır."
 
@@ -31284,7 +31402,7 @@ msgstr "{0} değeri {1} değerinden küçüktür"
 msgid "{0} is like {1}"
 msgstr "{0} {1} gibi"
 
-#: frappe/email/doctype/email_account/email_account.py:192
+#: frappe/email/doctype/email_account/email_account.py:193
 msgid "{0} is mandatory"
 msgstr "{0} yaşam alanı"
 
@@ -31369,7 +31487,7 @@ msgstr "{0} artık {1} belge türü için varsayılan yazdırma biçimidir"
 msgid "{0} is one of {1}"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:303
+#: frappe/email/doctype/email_account/email_account.py:304
 #: frappe/model/naming.py:218
 #: frappe/printing/doctype/print_format/print_format.py:92
 #: frappe/utils/csvutils.py:156
@@ -31384,7 +31502,7 @@ msgstr "{0} ayarlandı"
 msgid "{0} is within {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:1691
+#: frappe/public/js/frappe/list/list_view.js:1694
 msgid "{0} items selected"
 msgstr "{0} Kayıt Seçildi"
 
@@ -31421,27 +31539,27 @@ msgstr "{0} dakika önce"
 msgid "{0} months ago"
 msgstr "{0} ay önce"
 
-#: frappe/model/document.py:1786
+#: frappe/model/document.py:1792
 msgid "{0} must be after {1}"
 msgstr ""
 
-#: frappe/model/document.py:1585
+#: frappe/model/document.py:1551
 msgid "{0} must be beginning with '{1}'"
 msgstr "{0} '{1}' ile başlamalıdır"
 
-#: frappe/model/document.py:1587
+#: frappe/model/document.py:1553
 msgid "{0} must be equal to '{1}'"
 msgstr "{0} '{1}' değerine eşit olmalıdır"
 
-#: frappe/model/document.py:1583
+#: frappe/model/document.py:1549
 msgid "{0} must be none of {1}"
 msgstr "{0} hiçbiri {1} olmamalıdır"
 
-#: frappe/model/document.py:1581 frappe/utils/csvutils.py:161
+#: frappe/model/document.py:1547 frappe/utils/csvutils.py:161
 msgid "{0} must be one of {1}"
 msgstr ""
 
-#: frappe/model/base_document.py:869
+#: frappe/model/base_document.py:875
 msgid "{0} must be set first"
 msgstr "{0} önce ayarlanmalıdır"
 
@@ -31449,7 +31567,7 @@ msgstr "{0} önce ayarlanmalıdır"
 msgid "{0} must be unique"
 msgstr "{0} benzersiz olmalıdır"
 
-#: frappe/model/document.py:1589
+#: frappe/model/document.py:1555
 msgid "{0} must be {1} {2}"
 msgstr ""
 
@@ -31470,11 +31588,11 @@ msgid "{0} not found"
 msgstr "{0} bulunamadı"
 
 #: frappe/core/doctype/report/report.py:427
-#: frappe/public/js/frappe/list/list_view.js:1065
+#: frappe/public/js/frappe/list/list_view.js:1068
 msgid "{0} of {1}"
 msgstr "{0}/{1} Kayıt Listeleniyor"
 
-#: frappe/public/js/frappe/list/list_view.js:1067
+#: frappe/public/js/frappe/list/list_view.js:1070
 msgid "{0} of {1} ({2} rows with children)"
 msgstr ""
 
@@ -31482,12 +31600,12 @@ msgstr ""
 msgid "{0} of {1} sent"
 msgstr "{0} / {1} gönderildi"
 
-#: frappe/utils/data.py:1549
+#: frappe/utils/data.py:1555
 msgctxt "Money in words"
 msgid "{0} only."
 msgstr "Sadece {0}."
 
-#: frappe/utils/data.py:1724
+#: frappe/utils/data.py:1730
 msgid "{0} or {1}"
 msgstr "{0} veya {1}"
 
@@ -31524,7 +31642,7 @@ msgstr "{0} atamalarını kaldırdı."
 msgid "{0} role does not have permission on any doctype"
 msgstr "{0} rolünün herhangi bir DocType üzerinde izni yok."
 
-#: frappe/model/document.py:1779
+#: frappe/model/document.py:1785
 msgid "{0} row #{1}: "
 msgstr "{0} satır #{1}: "
 
@@ -31548,7 +31666,7 @@ msgstr "{0} bu belgeyi herkesle paylaştı"
 msgid "{0} shared this document with {1}"
 msgstr "{0} bu belgeyi {1} ile paylaştı"
 
-#: frappe/core/doctype/doctype/doctype.py:315
+#: frappe/core/doctype/doctype/doctype.py:316
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr ""
 
@@ -31624,7 +31742,7 @@ msgstr "<b>{0}</b>: {1}, {2} Panosuna eklendi."
 msgid "{0} {1} already exists"
 msgstr "{0} {1} zaten mevcut."
 
-#: frappe/model/base_document.py:981
+#: frappe/model/base_document.py:982
 msgid "{0} {1} cannot be \"{2}\". It should be one of \"{3}\""
 msgstr ""
 
@@ -31640,7 +31758,7 @@ msgstr "{0} {1} mevcut değil, birleştirmek için yeni bir hedef seçin"
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} önceden kaydedilmiş dökümanlarla bağlantılı: {2}"
 
-#: frappe/model/document.py:295 frappe/permissions.py:558
+#: frappe/model/document.py:260 frappe/permissions.py:558
 msgid "{0} {1} not found"
 msgstr "{0} {1} bulunamadı."
 
@@ -31648,7 +31766,7 @@ msgstr "{0} {1} bulunamadı."
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
 msgstr "{0} {1}: Gönderilen kayıt silinemez. Önce {2} İptal {3} işlemini gerçekleştirin."
 
-#: frappe/model/base_document.py:1109
+#: frappe/model/base_document.py:1110
 msgid "{0}, Row {1}"
 msgstr "{0}, Satır {1}"
 
@@ -31656,79 +31774,79 @@ msgstr "{0}, Satır {1}"
 msgid "{0}/{1} complete | Please leave this tab open until completion."
 msgstr ""
 
-#: frappe/model/base_document.py:1114
+#: frappe/model/base_document.py:1115
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1799
+#: frappe/core/doctype/doctype/doctype.py:1800
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1817
+#: frappe/core/doctype/doctype/doctype.py:1818
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1815
+#: frappe/core/doctype/doctype/doctype.py:1816
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1794
+#: frappe/core/doctype/doctype/doctype.py:1795
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1801
+#: frappe/core/doctype/doctype/doctype.py:1802
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0}: Oluşturmadan İçe Aktarma ayarlanamıyor"
 
-#: frappe/core/doctype/doctype/doctype.py:1797
+#: frappe/core/doctype/doctype/doctype.py:1798
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1821
+#: frappe/core/doctype/doctype/doctype.py:1822
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:400
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:405
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Yeni yinelenen belge eklenemedi. Otomatik tekrarlama bildirim e-postasına belge eklemeyi etkinleştirmek için Yazdırma Ayarları'nda {1} adresini etkinleştirin"
 
-#: frappe/core/doctype/doctype/doctype.py:1425
+#: frappe/core/doctype/doctype/doctype.py:1426
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1333
+#: frappe/core/doctype/doctype/doctype.py:1334
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: {2} satırındaki {1} alanı varsayılan olmadan gizlenemez ve zorunlu olamaz"
 
-#: frappe/core/doctype/doctype/doctype.py:1292
+#: frappe/core/doctype/doctype/doctype.py:1293
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: {2} türündeki {1} alanı zorunlu olamaz"
 
-#: frappe/core/doctype/doctype/doctype.py:1280
+#: frappe/core/doctype/doctype/doctype.py:1281
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1412
+#: frappe/core/doctype/doctype/doctype.py:1413
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1754
+#: frappe/core/doctype/doctype/doctype.py:1755
 msgid "{0}: No basic permissions set"
 msgstr "{0}: Basit izinler ayarlanamadı"
 
-#: frappe/core/doctype/doctype/doctype.py:1768
+#: frappe/core/doctype/doctype/doctype.py:1769
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: Aynı Rol, Seviye ve {1} ile sadece bir kurala izin verilir"
 
-#: frappe/core/doctype/doctype/doctype.py:1314
+#: frappe/core/doctype/doctype/doctype.py:1315
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: Seçenekler, {2} satırındaki {1} alanı için geçerli bir DocType olmalıdır"
 
-#: frappe/core/doctype/doctype/doctype.py:1303
+#: frappe/core/doctype/doctype/doctype.py:1304
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: {1} satırındaki Bağlantı veya Tablo türü alanı {2} için olması gerekli seçenekler"
 
-#: frappe/core/doctype/doctype/doctype.py:1321
+#: frappe/core/doctype/doctype/doctype.py:1322
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: Seçenekler {1} , {3}alanı için doctype adı {2} ile aynı olmalıdır"
 
@@ -31736,7 +31854,7 @@ msgstr "{0}: Seçenekler {1} , {3}alanı için doctype adı {2} ile aynı olmal�
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: Diğer izin kuralları da geçerli olabilir"
 
-#: frappe/core/doctype/doctype/doctype.py:1783
+#: frappe/core/doctype/doctype/doctype.py:1784
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: Daha yüksek seviyeler ayarlanmadan önce seviye 0'daki izin ayarlanmalıdır"
 
@@ -31744,7 +31862,7 @@ msgstr "{0}: Daha yüksek seviyeler ayarlanmadan önce seviye 0'daki izin ayarla
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1267
+#: frappe/core/doctype/doctype/doctype.py:1268
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr ""
 
@@ -31761,7 +31879,7 @@ msgstr ""
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} ile {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1433
+#: frappe/core/doctype/doctype/doctype.py:1434
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr ""
 
@@ -31785,7 +31903,7 @@ msgstr "{count} satır seçildi"
 msgid "{count} rows selected"
 msgstr "{count} satır seçildi"
 
-#: frappe/core/doctype/doctype/doctype.py:1487
+#: frappe/core/doctype/doctype/doctype.py:1488
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr ""
 
@@ -31793,11 +31911,11 @@ msgstr ""
 msgid "{} Complete"
 msgstr "{} Tamamlandı"
 
-#: frappe/utils/data.py:2482
+#: frappe/utils/data.py:2488
 msgid "{} Invalid python code on line {}"
 msgstr ""
 
-#: frappe/utils/data.py:2491
+#: frappe/utils/data.py:2497
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Muhtemelen geçersiz python kodu. <br>{}"
 
@@ -31814,12 +31932,12 @@ msgstr "{} otomatik günlük temizlemeyi desteklemiyor."
 msgid "{} field cannot be empty."
 msgstr "{} alanı boş olamaz."
 
-#: frappe/email/doctype/email_account/email_account.py:222
-#: frappe/email/doctype/email_account/email_account.py:230
+#: frappe/email/doctype/email_account/email_account.py:223
+#: frappe/email/doctype/email_account/email_account.py:231
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} devre dışı bırakılmıştır. Yalnızca {} işaretliyse etkinleştirilebilir."
 
-#: frappe/utils/data.py:134
+#: frappe/utils/data.py:135
 msgid "{} is not a valid date string."
 msgstr "{} geçerli bir tarih dizesi değil."
 

@@ -44,7 +44,7 @@ def create_email_flag_queue(names, action):
 	from frappe.core.doctype.comment.comment import update_comment_in_doc
 
 	def mark_as_seen_unseen(name, action):
-		doc = frappe.get_doc("Communication", name)
+		doc = frappe.get_lazy_doc("Communication", name)
 		if action == "Read":
 			doc.add_seen()
 		else:

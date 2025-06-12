@@ -371,11 +371,20 @@ def get_external_links(doctype, name, links):
 	}
 
 
-def get_doc_count(doctype, filters) -> int | Literal["?"]:
+def get_doc_count(doctype, filters, with_first_name=False) -> int | Literal["?"] | tuple[int, str]:
 	try:
+		# @dokos: Returns the name of the first document if it's the only match
+		# @dokos: to make it easy to directly go to first match
 		docs = frappe.get_all(
-			doctype, filters=filters, limit=100, distinct=True, ignore_ifnull=True, order_by=None
+			doctype,
+			filters=filters,
+			limit=100,
+			distinct=True,
+			ignore_ifnull=True,
+			order_by=None,
 		)
+		if with_first_name:
+			return len(docs), (docs[0].name if len(docs) == 1 else "")  # type: ignore
 		return len(docs)
 	except Exception as e:
 		if frappe.db.is_statement_timeout(e):  # Skip fetching correct count if it's too slow

@@ -227,6 +227,7 @@ class UserPermissions:
 				"last_name",
 				"mute_sounds",
 				"expanded_desk_search",
+				"show_absolute_datetime_in_timeline",
 				"send_me_a_copy",
 				"user_type",
 				"default_workspace",
@@ -342,7 +343,7 @@ def add_system_manager(
 	first_name: str | None = None,
 	last_name: str | None = None,
 	send_welcome_email: bool = False,
-	password: str = None,
+	password: str | None = None,
 ) -> "User":
 	# add user
 	user = frappe.new_doc("User")

@@ -476,7 +476,12 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		});
 
 		$.each(count.external_links_found, function (i, d) {
-			me.frm.dashboard.set_badge_count_for_external_link(d.doctype, d.open_count, d.count);
+			me.frm.dashboard.set_badge_count_for_external_link(
+				d.doctype,
+				d.open_count,
+				d.count,
+				d.docname
+			); // @dokos
 		});
 	}
 

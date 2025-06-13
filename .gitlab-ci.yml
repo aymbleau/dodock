@@ -4,7 +4,6 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
-  - Semgrep
   - Test
   - Build
 
@@ -23,7 +22,7 @@ tests:
     - when: always
 
   services:
-    - name: mariadb:11.3
+    - name: mariadb:11.8
       command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
     - name: redis
       alias: redis_queue
@@ -115,14 +114,14 @@ docker:
     expire_in: 1 month
   timeout: 2h
 
-
 semgrep:
-  stage: Semgrep
+  stage: Test
   image: semgrep/semgrep
   allow_failure: true
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+  needs: []
 
   rules:
   - if: $CI_MERGE_REQUEST_IID

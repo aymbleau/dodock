@@ -82,10 +82,12 @@ class Workspace(Document):
 			if shortcut.type == "Report":
 				shortcut.report_ref_doctype = frappe.get_value("Report", shortcut.link_to, "ref_doctype")
 
-		if not self.module: # @dokos
+		if not self.module:  # @dokos
 			self.module = "Desk"
 
-		if not self.app and self.module and not frappe.db.get_value("Module Def", self.module, "custom"): # @dokos
+		if (
+			not self.app and self.module and not frappe.db.get_value("Module Def", self.module, "custom")
+		):  # @dokos
 			from frappe.modules.utils import get_module_app
 
 			self.app = get_module_app(self.module)
@@ -219,7 +221,7 @@ def disable_saving_as_public():
 		frappe.flags.in_install
 		or frappe.flags.in_uninstall
 		or frappe.flags.in_patch
-		or frappe.flags.in_test
+		or frappe.in_test
 		or frappe.flags.in_fixtures
 		or frappe.flags.in_migrate
 	)

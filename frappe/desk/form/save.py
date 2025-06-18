@@ -12,7 +12,7 @@ from frappe.monitor import add_data_to_monitor
 from frappe.utils.scheduler import is_scheduler_inactive
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST", "PUT"])
 def savedocs(doc, action):
 	"""save / submit / update doclist"""
 	doc = frappe.get_doc(json.loads(doc))
@@ -51,7 +51,7 @@ def savedocs(doc, action):
 	frappe.msgprint(status_message, indicator="green", alert=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST", "PUT"])
 def cancel(doctype=None, name=None, workflow_state_fieldname=None, workflow_state=None):
 	"""cancel a doclist"""
 	doc = frappe.get_doc(doctype, name)
@@ -63,7 +63,7 @@ def cancel(doctype=None, name=None, workflow_state_fieldname=None, workflow_stat
 	frappe.msgprint(frappe._("Cancelled"), indicator="red", alert=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST", "PUT"])
 def discard(doctype: str, name: str | int):
 	"""discard a draft document"""
 	doc = frappe.get_doc(doctype, name)

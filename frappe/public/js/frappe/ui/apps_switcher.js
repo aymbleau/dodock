@@ -168,12 +168,12 @@ frappe.ui.AppsSwitcher = class AppsSwitcher {
 
 		this.sidebar_wrapper
 			.find(".app-switcher-dropdown .sidebar-item-icon img")
-			.attr("src", frappe.boot?.app_logo_url ?? app_data?.app_logo_url); // @dokos
+			.attr("src", app_data?.app_logo_url);
 		this.sidebar_wrapper
 			.find(".app-switcher-dropdown .sidebar-item-label")
 			.html(app_data.app_title);
 
-		frappe.frappe_toolbar.set_app_logo(frappe.boot?.app_logo_url ?? app_data?.app_logo_url); // @dokos
+		frappe.frappe_toolbar.set_app_logo(app_data?.app_logo_url);
 
 		if (frappe.current_app === app) return;
 		frappe.current_app = app;

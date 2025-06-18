@@ -475,7 +475,7 @@ frappe.router = {
 		let workspace =
 			frappe.workspaces[default_workspace] ||
 			frappe.workspaces[private_home] ||
-			frappe.workspaces["home"] ||
+			frappe.workspaces["administration"] || //@dokos
 			Object.values(frappe.workspace_map ?? {}).find((w) => w.app === frappe.current_app) ||
 			Object.values(frappe.workspaces)[0];
 

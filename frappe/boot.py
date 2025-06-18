@@ -198,8 +198,6 @@ def load_desktop_data(bootinfo):
 	bootinfo.module_wise_workspaces = get_controller("Workspace").get_module_wise_workspaces()
 	bootinfo.dashboards = frappe.get_all("Dashboard")
 	bootinfo.app_data = []
-	hidden_apps = []  # @dokos
-	displayed_apps = []  # @dokos
 
 	Workspace = frappe.qb.DocType("Workspace")
 	Module = frappe.qb.DocType("Module Def")
@@ -215,8 +213,6 @@ def load_desktop_data(bootinfo):
 			except TypeError:
 				if has_permission and not frappe.get_attr(has_permission)():
 					continue
-
-			hidden_apps.extend(app_info.get("hidden_apps", []))  # @dokos
 
 			workspaces = (
 				frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info)
@@ -237,7 +233,7 @@ def load_desktop_data(bootinfo):
 
 			app_row = dict(  # @dokos
 				app_name=app_info.get("name") or app_name,
-				app_title=app_info.get("title")
+				app_title=frappe._(app_info.get("title"), context="Application Title")
 				or (
 					(
 						frappe.get_hooks("app_title", app_name=app_name)
@@ -263,11 +259,7 @@ def load_desktop_data(bootinfo):
 				display=True,
 			)
 
-			displayed_apps.append(app_row)
-
-	for app in displayed_apps:  # @dokos
-		if app["app_name"] not in hidden_apps:
-			bootinfo.app_data.append(app)  # @dokos
+			bootinfo.app_data.append(app_row)
 
 
 def get_allowed_pages(cache=False):

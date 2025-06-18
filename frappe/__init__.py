@@ -768,20 +768,6 @@ def only_for(roles: list[str] | tuple[str] | str, message=False):
 		)
 
 
-def get_domain_data(module):
-	try:
-		domain_data = get_hooks("domains")
-		if module in domain_data:
-			return _dict(get_attr(get_hooks("domains")[module][0] + ".data"))
-		else:
-			return _dict()
-	except ImportError:
-		if in_test:
-			return _dict()
-		else:
-			raise
-
-
 def only_has_select_perm(doctype, user=None, ignore_permissions=False):
 	if ignore_permissions:
 		return False

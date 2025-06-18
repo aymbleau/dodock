@@ -45,7 +45,7 @@ def get_dynamic_link_map():
 	}
 	```
 	"""
-	if getattr(frappe.local, "dynamic_link_map", None) is None or frappe.flags.in_test:
+	if getattr(frappe.local, "dynamic_link_map", None) is None or frappe.in_test:
 		# Build from scratch
 		dynamic_link_map = {}
 		all_singles = frappe.cache.get_value("all_single_doctypes", get_all_single_doctypes)
@@ -75,6 +75,7 @@ def get_dynamic_links():
 
 def get_all_single_doctypes() -> set[str]:
 	return set(frappe.get_all("DocType", filters={"issingle": True}, pluck="name"))
+
 
 def _dynamic_link_map_key(doctype, fieldname):
 	return f"dynamic_link_map::{doctype}::{fieldname}"

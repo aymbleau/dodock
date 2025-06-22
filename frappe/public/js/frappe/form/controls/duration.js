@@ -31,6 +31,8 @@ frappe.ui.form.ControlDuration = class ControlDuration extends frappe.ui.form.Co
 	}
 
 	build_numeric_input(name, hidden, max, label) {
+		// For translations @dokos
+		// __("days"), __("hours"), __("minutes"), __("seconds")
 		let $duration_input = $(`
 			<input class="input-sm duration-input" data-duration="${name}" type="number" min="0" value="0">
 		`);

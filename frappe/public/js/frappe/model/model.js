@@ -257,10 +257,10 @@ $.extend(frappe.model, {
 			"__list_js",
 			"__custom_list_js",
 			"__calendar_js",
-			"__map_js",
 			"__tree_js",
-			"__tour_js", // @dokos
+			"__tour_js",
 		]) {
+			// @dokos
 			if (meta[asset_key]) {
 				new Function(meta[asset_key])();
 			}

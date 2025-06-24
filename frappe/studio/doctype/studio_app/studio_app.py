@@ -1,12 +1,5 @@
 # Copyright (c) 2024, Frappe Technologies Pvt Ltd and contributors
 # For license information, please see license.txt
-
-import os
-import subprocess
-
-from studio.api import get_app_components
-from studio.utils import camel_case_to_kebab_case
-
 import frappe
 from frappe.model.document import Document
 from frappe.website.page_renderers.document_page import DocumentPage

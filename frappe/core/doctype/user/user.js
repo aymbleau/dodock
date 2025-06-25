@@ -451,51 +451,10 @@ function get_roles_for_editing_user() {
 	);
 }
 
-function show_api_key_dialog(api_key, api_secret) {
-	const dialog = new frappe.ui.Dialog({
-		title: __("API Keys"),
-		fields: [
-			{
-				label: __("API Key"),
-				fieldname: "api_key",
-				fieldtype: "Code",
-				read_only: 1,
-				default: api_key,
-			},
-			{
-				label: __("API Secret"),
-				fieldname: "api_secret",
-				fieldtype: "Code",
-				read_only: 1,
-				default: api_secret,
-			},
-		],
-		size: "small",
-		primary_action_label: __("Download"),
-		primary_action: () => {
-			frappe.tools.downloadify(
-				[
-					["api_key", "api_secret"],
-					[api_key, api_secret],
-				],
-				"System Manager",
-				"frappe_api_keys"
-			);
-
-			dialog.hide();
-		},
-		secondary_action_label: __("Copy token to clipboard"),
-		secondary_action: () => {
-			const token = `${api_key}:${api_secret}`;
-			frappe.utils.copy_to_clipboard(token);
-			dialog.hide();
-		},
-	});
-
-	dialog.show();
-	dialog.show_message(
-		__("Store the API secret securely. It won't be displayed again."),
-		"yellow",
-		1
-	);
-}
+frappe.ui.form.on("User Session Display", {
+	sign_out(frm, doctype, name) {
+		frappe
+			.xcall("frappe.core.doctype.user.user.clear_session", { sid_hash: name })
+			.then(() => frm.reload_doc());
+	},
+});

@@ -170,11 +170,16 @@ frappe.router = {
 			route = ["Workspaces", frappe.workspaces[route[0]].name];
 		} else if (route[0] == "private") {
 			// private workspace
-			const workspace = frappe.workspaces[route[1]];
-			if (!workspace) {
-				frappe.msgprint(__("Workspace <b>{0}</b> does not exist", [route[1]]));
+			let private_workspace = route[1] && `${route[1]}-${frappe.user.name.toLowerCase()}`;
+			if (!frappe.workspaces[private_workspace]) {
+				frappe.msgprint(
+					__("Workspace <b>{0}</b> does not exist", [
+						frappe.utils.xss_sanitise(route[1]),
+					])
+				);
 				return ["Workspaces"];
 			}
+			const workspace = frappe.workspaces[route[1]]; // @dokos
 			route = ["Workspaces", "private", workspace.name || workspace.title]; // @dokos
 		} else if (this.routes[route[0]]) {
 			// route

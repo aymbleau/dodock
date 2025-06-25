@@ -1661,12 +1661,10 @@ def validate_fields(meta: Meta):
 				title=_("Invalid Option"),
 			)
 
-		if meta.is_virtual != child_doctype_meta.is_virtual:
-			# @dokos: Translate
-			error_msg = _("should be virtual.") if meta.is_virtual else _("cannot be virtual.")
+		if meta.is_virtual and not child_doctype_meta.is_virtual:
 			frappe.throw(
-				_("Child Table {0} for field {1} {2}").format(
-					frappe.bold(_(doctype)), frappe.bold(docfield.fieldname), error_msg
+				_("Cannot put a non-virtual Child Table {0} for field {1} on Virtual parent").format(
+					frappe.bold(doctype), frappe.bold(docfield.fieldname)
 				),
 				title=_("Invalid Option"),
 			)

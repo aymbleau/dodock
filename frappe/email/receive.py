@@ -272,6 +272,11 @@ class EmailServer:
 		except _socket.timeout:
 			# propagate this error to break the loop
 			raise
+		except imaplib.IMAP4.abort:
+			if self.retry_count < self.retry_limit:
+				self.connect()
+				self.retry_count += 1
+				self.get_messages(folder)
 
 		except Exception as e:
 			if self.has_login_limit_exceeded(e):

@@ -179,6 +179,7 @@ frappe.router = {
 				);
 				return ["Workspaces"];
 			}
+			const workspace = frappe.workspaces[route[1]]; // @dokos
 			route = ["Workspaces", "private", workspace.name || workspace.title]; // @dokos
 		} else if (this.routes[route[0]]) {
 			// route

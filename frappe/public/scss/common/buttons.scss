@@ -105,6 +105,7 @@
 	&:focus-visible {
 		background: var(--btn-default-hover-bg);
 		color: var(--text-color);
+		z-index: unset;
 	}
 	.btn-group &.active {
 		box-shadow: 0 0 0 2px var(--btn-primary);

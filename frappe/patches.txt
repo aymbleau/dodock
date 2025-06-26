@@ -210,7 +210,6 @@ frappe.patches.v15_0.copy_disable_prepared_report_to_prepared_report
 execute:frappe.reload_doc("desk", "doctype", "Form Tour")
 execute:frappe.delete_doc('Page', 'recorder', ignore_missing=True, force=True)
 frappe.patches.v14_0.modify_value_column_size_for_singles
-frappe.patches.v15_0.migrate_to_utm
 frappe.integrations.doctype.oauth_bearer_token.patches.clear_old_tokens
 
 # @dokos
@@ -298,4 +297,5 @@ frappe.desk.doctype.workspace.patches.update_app
 frappe.patches.v14_0.fix_user_settings_collation
 frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field
 execute:frappe.call("frappe.core.doctype.system_settings.system_settings.sync_system_settings")
+frappe.patches.v15_0.migrate_to_utm
 frappe.patches.v16_0.add_module_deprecation_warning

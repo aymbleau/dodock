@@ -165,8 +165,8 @@
 
 {% block script %}
 	<script>
-		frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }};
-		frappe._messages = {{ translated_messages }};
+		{# frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }}; #}
+		{# frappe._messages = {{ translated_messages }}; #}
 		frappe.web_form_doc = {{ web_form_doc | json }};
 		frappe.reference_doc = {{ reference_doc | json }};
 		function in_iframe() {

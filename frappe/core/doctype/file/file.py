@@ -26,6 +26,7 @@ from frappe.utils import (
 )
 from frappe.utils.file_manager import is_safe_path
 from frappe.utils.image import optimize_image, strip_exif_data
+from frappe.utils.pdf import is_pdf_safe
 
 from .exceptions import (
 	AttachmentLimitReached,
@@ -137,8 +138,8 @@ class File(Document):
 		self.validate_file_path()
 		self.validate_file_url()
 		self.validate_file_on_disk()
-
 		self.file_size = frappe.form_dict.file_size or self.file_size
+		self.check_for_malicious_content()
 
 	def validate_attachment_references(self):
 		if not self.attached_to_doctype:
@@ -387,6 +388,12 @@ class File(Document):
 				_("File type of {0} is not allowed").format(self.file_type),
 				exc=FileTypeNotAllowed,
 			)
+
+	def check_for_malicious_content(self):
+		file_name = self.file_url.split("/")[-1]
+		print(self.file_type)
+		if self.file_type == "PDF" and not is_pdf_safe(get_files_path(file_name, is_private=self.is_private)):
+			frappe.throw("PDF contains malicious content")
 
 	def validate_duplicate_entry(self):
 		if not self.flags.ignore_duplicate_entry_error and not self.is_folder:

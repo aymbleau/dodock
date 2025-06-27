@@ -75,59 +75,56 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Energy Points",
-   "link_count": 2,
+   "label": "Printing",
+   "link_count": 4,
+   "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
   },
   {
-   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Energy Point Settings",
+   "label": "Print Format Builder",
    "link_count": 0,
-   "link_to": "Energy Point Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Energy Point Rule",
-   "link_count": 0,
-   "link_to": "Energy Point Rule",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Email Template",
-   "link_count": 0,
-   "link_to": "Email Template",
-   "link_type": "DocType",
+   "link_to": "print-format-builder",
+   "link_type": "Page",
    "onboard": 0,
    "type": "Link"
   },
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Email Group",
+   "label": "Print Format Builder (New)",
    "link_count": 0,
-   "link_to": "Email Group",
+   "link_to": "print-format-builder-beta",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Print Settings",
+   "link_count": 0,
+   "link_to": "Print Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   },
   {
-   "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Automation",
+   "label": "Print Heading",
+   "link_count": 0,
+   "link_to": "Print Heading",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Alerts and Notifications",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -169,24 +166,11 @@
    "type": "Link"
   }
  ],
- "modified": "2025-03-05 19:31:42.648519",
+ "modified": "2025-06-27 11:39:44.392114",
  "modified_by": "Administrator",
  "module": "Automation",
  "name": "Tools",
- "number_cards": [
-  {
-   "label": "User Notes",
-   "number_card_name": "User Notes"
-  },
-  {
-   "label": "Open ToDos",
-   "number_card_name": "Open ToDos"
-  },
-  {
-   "label": "Public Files",
-   "number_card_name": "Public Files"
-  }
- ],
+ "number_cards": [],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,

@@ -148,7 +148,6 @@ class MariaDBConnectionUtil:
 				"cert": frappe.conf.db_ssl_cert,
 				"key": frappe.conf.db_ssl_key,
 			}
-
 		return conn_settings
 
 
@@ -176,7 +175,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 			"Code": ("longtext", ""),
 			"Text Editor": ("longtext", ""),
 			"Markdown Editor": ("longtext", ""),
-			"Block Editor": ("json", ""),
+			"Block Editor": ("json", ""),  # @dokos
 			"HTML Editor": ("longtext", ""),
 			"Date": ("date", ""),
 			"Datetime": ("datetime", "6"),
@@ -379,6 +378,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 
 	def get_column_index(self, table_name: str, fieldname: str, unique: bool = False) -> frappe._dict | None:
 		"""Check if column exists for a specific fields in specified order.
+
 		This differs from db.has_index because it doesn't rely on index name but columns inside an
 		index.
 		"""

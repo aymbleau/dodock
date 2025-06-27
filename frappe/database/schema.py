@@ -51,7 +51,7 @@ class DBTable:
 		pass
 
 	def get_column_definitions(self):
-		column_list = [] + frappe.db.DEFAULT_COLUMNS
+		column_list = [*frappe.db.DEFAULT_COLUMNS]
 		ret = []
 		for k in list(self.columns):
 			if k not in column_list:
@@ -88,20 +88,20 @@ class DBTable:
 			if self.meta.get("track_seen"):
 				fields.append({"fieldname": "_seen", "fieldtype": "Text"})
 
-			# add _printed column if track_print
+			# @dokos: add _printed column if track_print
 			if self.meta.get("track_print"):
 				fields.append({"fieldname": "_printed", "fieldtype": "Datetime"})
 
-			# add _submitted and _submitted_by columns if is_submittable
+			# @dokos: add _submitted and _submitted_by columns if is_submittable
 			if self.meta.get("is_submittable"):
 				fields.append({"fieldname": "_submitted", "fieldtype": "Datetime"})
 				fields.append({"fieldname": "_submitted_by", "fieldtype": "Data"})
 
-			# add _seal column if is_sealed
+			# @dokos: add _seal column if is_sealed
 			if self.meta.get("is_sealed"):
 				fields.append({"fieldname": "_seal", "fieldtype": "Data"})
 
-			# add _draft_name column if name_after_submit
+			# @dokos: add _draft_name column if name_after_submit
 			if self.meta.get("name_after_submit"):
 				fields.append({"fieldname": "_draft_name", "fieldtype": "Data"})
 
@@ -175,7 +175,6 @@ class DBTable:
 					if max_length and max_length[0][0] and max_length[0][0] > new_length:
 						if col.fieldname in self.columns:
 							self.columns[col.fieldname].length = current_length
-
 						info_message = _(
 							"Reverting length to {0} for '{1}' in '{2}'. Setting the length as {3} will cause truncation of data."
 						).format(current_length, col.fieldname, self.doctype, new_length)
@@ -290,11 +289,13 @@ class DbColumn:
 					self.table.add_unique.append(self)
 				if self.set_index:
 					self.table.add_index.append(self)
-
 			return
 
 		# type
-		if current_def["type"] != column_type:
+		if current_def["type"] != column_type and not (
+			# XXX: MariaDB JSON is same as longtext and information schema still returns longtext
+			current_def["type"] == "longtext" and column_type == "json" and frappe.db.db_type == "mariadb"
+		):
 			self.table.change_type.append(self)
 
 		# unique
@@ -332,35 +333,45 @@ class DbColumn:
 		else:
 			cur_default = current_def.get("default")
 			new_default = self.default
-			if cur_default == "NULL" or cur_default is None:
+			if cur_default == "NULL":
 				cur_default = None
 			else:
 				# Strip quotes from default value
 				# eg. database returns default value as "'System Manager'"
-				cur_default = cur_default.lstrip("'").rstrip("'")
+				cur_default = cur_default.lstrip("'").rstrip("'").replace("\\\\", "\\")
 
 			fieldtype = self.fieldtype
+			db_field_type = frappe.db.type_map.get(fieldtype)
 			if fieldtype in ["Int", "Check"]:
 				cur_default = cint(cur_default)
 				new_default = cint(new_default)
 			elif fieldtype in ["Currency", "Float", "Percent"]:
 				cur_default = flt(cur_default)
 				new_default = flt(new_default)
+			elif fieldtype == "Time":
+				return self.default_changed_for_time(cur_default, new_default)
+			elif db_field_type and db_field_type[0] in ("varchar", "longtext", "text"):
+				new_default = cstr(new_default)
+				if not current_def.get("not_nullable"):
+					cur_default = cstr(cur_default)
 			return cur_default != new_default
 
 	def default_changed_for_decimal(self, current_def):
+		cur_default = current_def["default"]
+		if cur_default == "NULL":
+			cur_default = None
 		try:
-			if current_def["default"] in ("", None) and self.default in ("", None):
+			if cur_default in ("", None) and self.default in ("", None):
 				return False
 
 			elif (
-				current_def["default"]
-				and float(current_def["default"]) == 0.0
+				cur_default
+				and flt(cur_default) == 0.0
 				and self.default in ("", None, 0.0)
 			):
 				return False
 
-			elif current_def["default"] in ("", None):
+			elif cur_default in ("", None):
 				try:
 					# check if new default value is valid
 					float(self.default)
@@ -374,9 +385,27 @@ class DbColumn:
 
 			else:
 				# NOTE float() raise ValueError when "" or None is passed
-				return float(current_def["default"]) != float(self.default)
+				return float(cur_default) != float(self.default)
 		except TypeError:
 			return True
+
+	def default_changed_for_time(self, cur_default: str, new_default: str):
+		from datetime import datetime
+
+		# Normalize time values to HH:MM:SS.ssssss format, from formats: HH:MM:SS.ssssss, HH:MM:SS, HH:MM
+		def normalize_time(val):
+			if not val:
+				return None
+			for fmt in ("%H:%M:%S.%f", "%H:%M:%S", "%H:%M"):
+				try:
+					return datetime.strptime(val, fmt).time().strftime("%H:%M:%S.%f")
+				except ValueError:
+					continue
+			return val
+
+		cur = normalize_time(cur_default)
+		new = normalize_time(new_default)
+		return cur != new
 
 
 def validate_column_name(n):

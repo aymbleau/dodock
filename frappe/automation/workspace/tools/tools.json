@@ -1,9 +1,8 @@
 {
  "app": "frappe",
  "charts": [],
- "color": "#e9c46a",
- "content": "[{\"id\":\"FdkOmG1V7Y\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open ToDos\",\"col\":4}},{\"id\":\"FUc1qAR0ve\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"User Notes\",\"col\":4}},{\"id\":\"ZidMhGJpEZ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Public Files\",\"col\":4}},{\"id\":\"3rMHTSuiL9\",\"type\":\"header\",\"data\":{\"text\":\"🏃 <span class=\\\"h4\\\"><b>Vos raccourcis</b></span>\",\"col\":12}},{\"id\":\"JH7_qyvW5i\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Communication\",\"col\":3}},{\"id\":\"hOimooAl8S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"ToDo\",\"col\":3}},{\"id\":\"a4ZGKPuaAr\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Note\",\"col\":3}},{\"id\":\"TyIySFTOjN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"File\",\"col\":3}},{\"id\":\"-0NzGsKUkN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Assignment Rule\",\"col\":3}},{\"id\":\"iHkkwVsfA7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Auto Repeat\",\"col\":3}},{\"id\":\"rynFvSlU3k\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"po7A35xbQK\",\"type\":\"header\",\"data\":{\"text\":\"🔧 <span class=\\\"h4\\\"><b>Your Tools</b></span>\",\"col\":12}},{\"id\":\"gcpsr1xgKG\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"x3osWbaGeX\",\"type\":\"card\",\"data\":{\"card_name\":\"Email\",\"col\":4}},{\"id\":\"upPk22MTw0\",\"type\":\"card\",\"data\":{\"card_name\":\"Automatisation\",\"col\":4}},{\"id\":\"sQTQ00b7z_\",\"type\":\"card\",\"data\":{\"card_name\":\"Energy Points\",\"col\":4}}]",
- "creation": "2024-08-16 10:52:54.119618",
+ "content": "[{\"id\":\"sR-UFcO7II\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Import Data\",\"col\":3}},{\"id\":\"IkcVmgWb3z\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"ToDo\",\"col\":3}},{\"id\":\"6wir-jZFRE\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"File\",\"col\":3}},{\"id\":\"45a1jzQkTm\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Assignment Rule\",\"col\":3}},{\"id\":\"EgtURZsoiF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"0yceBIfhHM\",\"type\":\"card\",\"data\":{\"card_name\":\"Data\",\"col\":4}},{\"id\":\"42WbBA9rpj\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"wE9n7TIrAc\",\"type\":\"card\",\"data\":{\"card_name\":\"Alerts and Notifications\",\"col\":4}},{\"id\":\"7_U7_xCOos\",\"type\":\"card\",\"data\":{\"card_name\":\"Email\",\"col\":4}},{\"id\":\"3imoh2oqsJ\",\"type\":\"card\",\"data\":{\"card_name\":\"Printing\",\"col\":4}},{\"id\":\"SlYKJZj5r3\",\"type\":\"card\",\"data\":{\"card_name\":\"Automation\",\"col\":4}}]",
+ "creation": "2020-03-02 14:53:24.980279",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -73,75 +72,58 @@
    "type": "Link"
   },
   {
-   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Energy Points",
-   "link_count": 2,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Energy Point Settings",
-   "link_count": 0,
-   "link_to": "Energy Point Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Energy Point Rule",
-   "link_count": 0,
-   "link_to": "Energy Point Rule",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Email",
-   "link_count": 2,
+   "label": "Printing",
+   "link_count": 4,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
   },
   {
-   "columns": 4,
-   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Newsletter",
+   "label": "Print Format Builder",
    "link_count": 0,
-   "link_to": "Newsletter",
-   "link_type": "DocType",
-   "onboard": 1,
+   "link_to": "print-format-builder",
+   "link_type": "Page",
+   "onboard": 0,
    "type": "Link"
   },
   {
-   "columns": 4,
-   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Email Group",
+   "label": "Print Format Builder (New)",
    "link_count": 0,
-   "link_to": "Email Group",
+   "link_to": "print-format-builder-beta",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Print Settings",
+   "link_count": 0,
+   "link_to": "Print Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   },
   {
-   "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Automation",
+   "label": "Print Heading",
+   "link_count": 0,
+   "link_to": "Print Heading",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Alerts and Notifications",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -181,26 +163,62 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Account",
+   "link_count": 0,
+   "link_to": "Email Account",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Domain",
+   "link_count": 0,
+   "link_to": "Email Domain",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Template",
+   "link_count": 0,
+   "link_to": "Email Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Group",
+   "link_count": 0,
+   "link_to": "Email Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2025-03-05 19:31:42.648519",
+ "modified": "2025-06-27 11:39:44.392114",
  "modified_by": "Administrator",
  "module": "Automation",
  "name": "Tools",
- "number_cards": [
-  {
-   "label": "User Notes",
-   "number_card_name": "User Notes"
-  },
-  {
-   "label": "Open ToDos",
-   "number_card_name": "Open ToDos"
-  },
-  {
-   "label": "Public Files",
-   "number_card_name": "Public Files"
-  }
- ],
+ "number_cards": [],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,

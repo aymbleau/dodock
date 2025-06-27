@@ -51,7 +51,7 @@ class DBTable:
 		pass
 
 	def get_column_definitions(self):
-		column_list = [] + frappe.db.DEFAULT_COLUMNS
+		column_list = [*frappe.db.DEFAULT_COLUMNS]
 		ret = []
 		for k in list(self.columns):
 			if k not in column_list:
@@ -88,20 +88,20 @@ class DBTable:
 			if self.meta.get("track_seen"):
 				fields.append({"fieldname": "_seen", "fieldtype": "Text"})
 
-			# add _printed column if track_print
+			# @dokos: add _printed column if track_print
 			if self.meta.get("track_print"):
 				fields.append({"fieldname": "_printed", "fieldtype": "Datetime"})
 
-			# add _submitted and _submitted_by columns if is_submittable
+			# @dokos: add _submitted and _submitted_by columns if is_submittable
 			if self.meta.get("is_submittable"):
 				fields.append({"fieldname": "_submitted", "fieldtype": "Datetime"})
 				fields.append({"fieldname": "_submitted_by", "fieldtype": "Data"})
 
-			# add _seal column if is_sealed
+			# @dokos: add _seal column if is_sealed
 			if self.meta.get("is_sealed"):
 				fields.append({"fieldname": "_seal", "fieldtype": "Data"})
 
-			# add _draft_name column if name_after_submit
+			# @dokos: add _draft_name column if name_after_submit
 			if self.meta.get("name_after_submit"):
 				fields.append({"fieldname": "_draft_name", "fieldtype": "Data"})
 
@@ -175,7 +175,6 @@ class DBTable:
 					if max_length and max_length[0][0] and max_length[0][0] > new_length:
 						if col.fieldname in self.columns:
 							self.columns[col.fieldname].length = current_length
-
 						info_message = _(
 							"Reverting length to {0} for '{1}' in '{2}'. Setting the length as {3} will cause truncation of data."
 						).format(current_length, col.fieldname, self.doctype, new_length)
@@ -290,7 +289,6 @@ class DbColumn:
 					self.table.add_unique.append(self)
 				if self.set_index:
 					self.table.add_index.append(self)
-
 			return
 
 		# type

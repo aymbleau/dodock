@@ -26,7 +26,7 @@
 	{%- if image -%}
 	{{ frappe.render_template('templates/includes/image_with_blur.html', {
 		"src": image,
-		"alt": "",
+		"alt": alt or "",
 		"class": ["hero-image", "contain-image" if contain_image else ""],
 		"style": "opacity:0.1"
 	}) }}

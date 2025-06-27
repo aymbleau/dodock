@@ -43,7 +43,7 @@
 
 			if (!window.frappe) window.frappe = {};
 
-			frappe.boot = {{ boot | json }};
+			frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }};
 			frappe._messages = {};
 			frappe.csrf_token = "{{ csrf_token }}";
 		</script>

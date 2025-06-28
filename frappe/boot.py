@@ -261,6 +261,7 @@ def load_desktop_data(bootinfo):
 			)
 
 			bootinfo.app_data.append(app_row)
+			bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
 
 
 def get_allowed_pages(cache=False):

@@ -58,7 +58,7 @@ def get_apps():
 			except Exception:
 				frappe.log_error(f"Failed to call has_permission hook ({has_permission_path}) for {app}")
 
-	return app_list
+	return sorted(app_list, key=lambda x: x["title"])  # @dokos
 
 
 def get_route(app_name):

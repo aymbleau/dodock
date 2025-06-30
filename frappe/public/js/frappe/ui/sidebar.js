@@ -211,12 +211,7 @@ frappe.ui.Sidebar = class Sidebar {
 			parent_pages = parent_pages.filter((p) => p.public && app_workspaces.includes(p.name));
 		}
 
-		const sort_key = (ws) => [ws.is_standard, __(ws.title)].join("/"); // @dokos
-		const sorted_parent_pages = parent_pages // @dokos
-			.slice() // @dokos
-			.sort((a, b) => sort_key(a).localeCompare(sort_key(b))); // @dokos
-
-		this.build_sidebar_section("All", sorted_parent_pages); // @dokos
+		this.build_sidebar_section("All", parent_pages); // @dokos
 
 		// Scroll sidebar to selected page if it is not in viewport.
 		this.wrapper.find(".selected").length &&

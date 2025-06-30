@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2025-06-22 09:34+0000\n"
-"PO-Revision-Date: 2025-06-22 16:40\n"
+"POT-Creation-Date: 2025-06-27 08:47+0000\n"
+"PO-Revision-Date: 2025-06-27 17:34\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Chinese Simplified\n"
 "MIME-Version: 1.0\n"
@@ -90,7 +90,7 @@ msgstr "第{1}行类型{0}不允许显示在'列表视图'"
 msgid "'Recipients' not specified"
 msgstr "未指定'收件人'"
 
-#: frappe/utils/__init__.py:253
+#: frappe/utils/__init__.py:256
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' 不是有效的URL"
 
@@ -1035,7 +1035,7 @@ msgstr "操作/路由"
 msgid "Action Complete"
 msgstr "操作完成"
 
-#: frappe/model/document.py:1871
+#: frappe/model/document.py:1873
 msgid "Action Failed"
 msgstr "操作失败"
 
@@ -1678,6 +1678,14 @@ msgstr "警报"
 msgid "Alerts and Notifications"
 msgstr "警报与通知"
 
+#: frappe/database/query.py:1608
+msgid "Alias cannot be a SQL keyword: {0}"
+msgstr ""
+
+#: frappe/database/query.py:1533
+msgid "Alias must be a string"
+msgstr ""
+
 #. Label of the align (Select) field in DocType 'Letter Head'
 #. Label of the footer_align (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
@@ -1718,7 +1726,6 @@ msgstr "数值对齐"
 #: frappe/desk/doctype/todo/todo.json frappe/geo/doctype/country/country.json
 #: frappe/integrations/doctype/connected_app/connected_app.json
 #: frappe/integrations/doctype/token_cache/token_cache.json
-#: frappe/printing/doctype/print_heading/print_heading.json
 #: frappe/website/doctype/personal_data_download_request/personal_data_download_request.json
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "All"
@@ -2164,7 +2171,7 @@ msgstr "不允许修订"
 msgid "Amendment naming rules updated."
 msgstr "修订命名规则已更新。"
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:346
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:345
 msgid "An error occurred while setting Session Defaults"
 msgstr "设置会话默认值时发生错误"
 
@@ -2282,7 +2289,7 @@ msgstr "应用名称"
 msgid "App not found for module: {0}"
 msgstr "未找到模块{0}对应的应用"
 
-#: frappe/__init__.py:1465
+#: frappe/__init__.py:1466
 msgid "App {0} is not installed"
 msgstr "应用{0}未安装"
 
@@ -2495,10 +2502,6 @@ msgstr "确定要重置所有自定义设置吗？"
 #: frappe/workflow/doctype/workflow/workflow.js:125
 msgid "Are you sure you want to save this document?"
 msgstr "确定要保存此文档吗？"
-
-#: frappe/email/doctype/newsletter/newsletter.js:60
-msgid "Are you sure you want to send this newsletter now?"
-msgstr "确定要立即发送此新闻稿吗？"
 
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.js:16
 #: frappe/core/doctype/user_permission/user_permission_list.js:165
@@ -2753,9 +2756,7 @@ msgid "Attached To Name must be a string or an integer"
 msgstr "附加到名称必须是字符串或整数"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
-#. Label of the attachment (Attach) field in DocType 'Newsletter Attachment'
 #: frappe/core/doctype/comment/comment.json
-#: frappe/email/doctype/newsletter_attachment/newsletter_attachment.json
 msgid "Attachment"
 msgstr "附件"
 
@@ -2782,10 +2783,7 @@ msgid "Attachment Removed"
 msgstr "附件已移除"
 
 #. Label of the attachments (Code) field in DocType 'Email Queue'
-#. Label of the attachments (Table) field in DocType 'Newsletter'
 #: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/newsletter/newsletter.json
-#: frappe/email/doctype/newsletter/templates/newsletter.html:47
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:63
 #: frappe/website/doctype/web_form/templates/web_form.html:106
 msgid "Attachments"
@@ -2802,11 +2800,6 @@ msgstr "正在尝试启动QZ Tray..."
 #: frappe/www/attribution.html:9
 msgid "Attribution"
 msgstr "归属"
-
-#. Label of the email_group (Table) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Audience"
-msgstr "受众"
 
 #. Name of a report
 #: frappe/custom/report/audit_system_hooks/audit_system_hooks.json
@@ -3234,7 +3227,7 @@ msgstr "背景图像"
 #. 'System Health Report'
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:182
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:181
 msgid "Background Jobs"
 msgstr "后台作业"
 
@@ -3963,9 +3956,7 @@ msgstr "回调标题"
 msgid "Camera"
 msgstr "摄像头"
 
-#. Label of the campaign (Link) field in DocType 'Newsletter'
 #. Label of the campaign (Data) field in DocType 'Web Page View'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/public/js/frappe/utils/utils.js:1726
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:39
@@ -4050,10 +4041,6 @@ msgstr "全部取消"
 #: frappe/public/js/frappe/form/form.js:966
 msgid "Cancel All Documents"
 msgstr "取消所有文档"
-
-#: frappe/email/doctype/newsletter/newsletter.js:132
-msgid "Cancel Scheduling"
-msgstr "取消调度"
 
 #: frappe/public/js/frappe/list/list_view.js:2064
 msgctxt "Title of confirmation dialog"
@@ -4348,7 +4335,7 @@ msgstr "类别描述"
 msgid "Category Name"
 msgstr "类别名称"
 
-#: frappe/utils/data.py:1520
+#: frappe/utils/data.py:1530
 msgid "Cent"
 msgstr "分"
 
@@ -4517,10 +4504,6 @@ msgstr "检查"
 msgid "Check Request URL"
 msgstr "检查请求URL"
 
-#: frappe/email/doctype/newsletter/newsletter.js:18
-msgid "Check broken links"
-msgstr "检查损坏链接"
-
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:1
 msgid "Check columns to select, drag to set order."
 msgstr "勾选要选择的列，拖拽调整顺序。"
@@ -4543,10 +4526,6 @@ msgstr "勾选此项将强制用户在保存前选择序列。若勾选则无默
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Check to display the full numeric value (e.g., 1,234,567 instead of 1.2M)."
 msgstr ""
-
-#: frappe/email/doctype/newsletter/newsletter.js:20
-msgid "Checking broken links..."
-msgstr "正在检查损坏链接..."
 
 #: frappe/public/js/frappe/desk.js:235
 msgid "Checking one moment"
@@ -4593,6 +4572,10 @@ msgstr "字段{1}的子表{0}"
 #: frappe/core/doctype/doctype/doctype_list.js:52
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "子表在其他文档类型中显示为网格"
+
+#: frappe/database/query.py:660
+msgid "Child query fields for '{0}' must be a list or tuple."
+msgstr ""
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:651
 msgid "Choose Existing Card or create New Card"
@@ -4682,10 +4665,6 @@ msgstr "点击'自定义'添加第一个组件"
 #: frappe/website/doctype/web_form/templates/web_form.html:147
 msgid "Click here"
 msgstr "点击此处"
-
-#: frappe/email/doctype/newsletter/newsletter.py:335
-msgid "Click here to verify"
-msgstr "点击此处验证"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:518
 msgid "Click on a file to select it."
@@ -5028,7 +5007,7 @@ msgstr "列"
 msgid "Columns / Fields"
 msgstr "列/字段"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:396
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:397
 msgid "Columns based on"
 msgstr "基于的列"
 
@@ -5350,17 +5329,12 @@ msgstr "确认密码"
 msgid "Confirm Request"
 msgstr "确认请求"
 
-#: frappe/email/doctype/newsletter/newsletter.py:330
-msgid "Confirm Your Email"
-msgstr "确认您的邮箱"
-
 #. Label of the confirmation_email_template (Link) field in DocType 'Email
 #. Group'
 #: frappe/email/doctype/email_group/email_group.json
 msgid "Confirmation Email Template"
 msgstr "确认邮件模板"
 
-#: frappe/email/doctype/newsletter/newsletter.py:379
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:397
 msgid "Confirmed"
 msgstr "已确认"
@@ -5491,8 +5465,6 @@ msgstr "包含{0}个安全修复"
 #. Label of the content (HTML Editor) field in DocType 'Comment'
 #. Label of the content (Text Editor) field in DocType 'Note'
 #. Label of the content (Long Text) field in DocType 'Workspace'
-#. Label of the newsletter_content (Section Break) field in DocType
-#. 'Newsletter'
 #. Label of the content (Text Editor) field in DocType 'Blog Post'
 #. Label of the content (Text Editor) field in DocType 'Help Article'
 #. Label of the section_title (Tab Break) field in DocType 'Web Page'
@@ -5500,7 +5472,6 @@ msgstr "包含{0}个安全修复"
 #. Label of the content (Data) field in DocType 'Web Page View'
 #: frappe/core/doctype/comment/comment.json frappe/desk/doctype/note/note.json
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/public/js/frappe/utils/utils.js:1742
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/help_article/help_article.json
@@ -5525,10 +5496,8 @@ msgstr "内容(Markdown)"
 msgid "Content Hash"
 msgstr "内容哈希"
 
-#. Label of the content_type (Select) field in DocType 'Newsletter'
 #. Label of the content_type (Select) field in DocType 'Blog Post'
 #. Label of the content_type (Select) field in DocType 'Web Page'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Content Type"
@@ -5634,6 +5603,10 @@ msgstr "未找到{0}"
 msgid "Could not map column {0} to field {1}"
 msgstr "无法映射列{0}到字段{1}"
 
+#: frappe/database/query.py:564
+msgid "Could not parse field: {0}"
+msgstr ""
+
 #: frappe/desk/page/setup_wizard/setup_wizard.js:234
 msgid "Could not start up: "
 msgstr "无法启动："
@@ -5689,7 +5662,7 @@ msgstr "计数器"
 msgid "Country"
 msgstr "国家"
 
-#: frappe/utils/__init__.py:127
+#: frappe/utils/__init__.py:130
 msgid "Country Code Required"
 msgstr "需要国家代码"
 
@@ -5819,11 +5792,6 @@ msgstr "新建{0}"
 #: frappe/www/login.html:162
 msgid "Create a {0} Account"
 msgstr "创建{0}账户"
-
-#. Description of a DocType
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Create and send emails to a specific group of subscribers periodically."
-msgstr "定期创建并发送邮件给特定订阅者群组。"
 
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:34
 msgid "Create or Edit Print Format"
@@ -6173,6 +6141,10 @@ msgstr "自定义翻译"
 msgid "Custom field renamed to {0} successfully."
 msgstr "自定义字段成功重命名为{0}。"
 
+#: frappe/api/v2.py:148
+msgid "Custom get_list method for {0} must return a QueryBuilder object or None, got {1}"
+msgstr ""
+
 #. Label of the custom (Check) field in DocType 'DocType'
 #. Label of the custom (Check) field in DocType 'Website Theme'
 #: frappe/core/doctype/doctype/doctype.json
@@ -6230,7 +6202,7 @@ msgstr "自定义仪表板"
 #: frappe/core/doctype/doctype/doctype.js:61
 #: frappe/core/workspace/build/build.json
 #: frappe/custom/doctype/customize_form/customize_form.json
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:342
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:343
 msgid "Customize Form"
 msgstr "自定义表单"
 
@@ -6523,7 +6495,6 @@ msgstr "数据库版本"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/report/todo/todo.py:38
-#: frappe/email/doctype/newsletter/newsletter.js:109
 #: frappe/public/js/frappe/views/interaction.js:80
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Date"
@@ -6586,6 +6557,11 @@ msgstr "日"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Day of Week"
 msgstr "星期几"
+
+#: frappe/public/js/frappe/form/controls/duration.js:27
+msgctxt "Duration"
+msgid "Days"
+msgstr "天数"
 
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -6854,6 +6830,7 @@ msgstr "延迟"
 #: frappe/public/js/frappe/form/toolbar.js:461
 #: frappe/public/js/frappe/views/reports/report_view.js:1740
 #: frappe/public/js/frappe/views/treeview.js:329
+#: frappe/public/js/frappe/web_form/web_form_list.js:282
 #: frappe/templates/discussions/reply_card.html:35
 #: frappe/templates/discussions/reply_section.html:29
 msgid "Delete"
@@ -7166,6 +7143,7 @@ msgstr "工作台主题"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/network_printer_settings/network_printer_settings.json
 #: frappe/printing/doctype/print_format/print_format.json
+#: frappe/printing/doctype/print_heading/print_heading.json
 #: frappe/website/doctype/utm_campaign/utm_campaign.json
 #: frappe/website/doctype/utm_medium/utm_medium.json
 #: frappe/website/doctype/utm_source/utm_source.json
@@ -7922,7 +7900,7 @@ msgid "Document Types and Permissions"
 msgstr "文档类型与权限"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:1942
+#: frappe/model/document.py:1944
 msgid "Document Unlocked"
 msgstr "文档已解锁"
 
@@ -8540,7 +8518,6 @@ msgstr "元素选择器"
 #: frappe/desk/doctype/event_participants/event_participants.json
 #: frappe/email/doctype/email_group_member/email_group_member.json
 #: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
-#: frappe/email/doctype/newsletter/newsletter.js:156
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/form/success_action.js:85
 #: frappe/public/js/frappe/form/toolbar.js:379
@@ -8634,11 +8611,9 @@ msgstr "邮件页脚地址"
 #. Label of a Link in the Tools Workspace
 #. Name of a DocType
 #. Label of the email_group (Link) field in DocType 'Email Group Member'
-#. Label of the email_group (Link) field in DocType 'Newsletter Email Group'
 #: frappe/automation/workspace/tools/tools.json
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/email/doctype/email_group_member/email_group_member.json
-#: frappe/email/doctype/newsletter_email_group/newsletter_email_group.json
 msgid "Email Group"
 msgstr "电子邮件组"
 
@@ -8711,17 +8686,10 @@ msgstr "电子邮件重试次数限制"
 msgid "Email Rule"
 msgstr "电子邮件规则"
 
-#. Label of the email_sent (Check) field in DocType 'Newsletter'
 #. Label of the email_sent (Check) field in DocType 'Blog Post'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/website/doctype/blog_post/blog_post.json
 msgid "Email Sent"
 msgstr "已发送电子邮件"
-
-#. Label of the email_sent_at (Datetime) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Email Sent At"
-msgstr "电子邮件发送时间"
 
 #. Label of the email_settings_sb (Section Break) field in DocType 'DocType'
 #. Label of the email_settings_section (Section Break) field in DocType
@@ -8829,9 +8797,17 @@ msgstr "电子邮件将随下次工作流操作一并发送"
 msgid "Embed code copied"
 msgstr "嵌入代码已复制"
 
+#: frappe/database/query.py:1537
+msgid "Empty alias is not allowed"
+msgstr ""
+
 #: frappe/public/js/form_builder/components/Section.vue:285
 msgid "Empty column"
 msgstr "空列"
+
+#: frappe/database/query.py:1455
+msgid "Empty string arguments are not allowed"
+msgstr ""
 
 #. Label of the enable (Check) field in DocType 'Google Calendar'
 #. Label of the enable (Check) field in DocType 'Google Contacts'
@@ -9297,6 +9273,14 @@ msgstr "通知错误"
 msgid "Error in print format on line {0}: {1}"
 msgstr "打印格式第{0}行错误：{1}"
 
+#: frappe/api/v2.py:156
+msgid "Error in {0}.get_list: {1}"
+msgstr ""
+
+#: frappe/database/query.py:231
+msgid "Error parsing nested filters: {0}"
+msgstr ""
+
 #: frappe/email/doctype/email_account/email_account.py:670
 msgid "Error while connecting to email account {0}"
 msgstr "连接电子邮件账户{0}时出错"
@@ -9492,6 +9476,10 @@ msgstr "展开"
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Expand All"
 msgstr "全部展开"
+
+#: frappe/database/query.py:352
+msgid "Expected 'and' or 'or' operator, found: {0}"
+msgstr ""
 
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:23
 msgid "Experimental"
@@ -10024,7 +10012,7 @@ msgstr "字段名'{0}'与{3}中的{1} {2}冲突"
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "必须存在名为{0}的字段才能启用自动命名"
 
-#: frappe/database/schema.py:127 frappe/database/schema.py:363
+#: frappe/database/schema.py:127 frappe/database/schema.py:385
 msgid "Fieldname is limited to 64 characters ({0})"
 msgstr "字段名限制为64个字符（{0}）"
 
@@ -10040,7 +10028,7 @@ msgstr "将作为此链接字段文档类型的字段名。"
 msgid "Fieldname {0} appears multiple times"
 msgstr "字段名{0}重复出现"
 
-#: frappe/database/schema.py:353
+#: frappe/database/schema.py:375
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "字段名{0}不能包含{1}等特殊字符"
 
@@ -10091,6 +10079,10 @@ msgstr "文件必须设置`file_name`或`file_url`字段"
 #: frappe/model/db_query.py:146
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "启用as_list时字段必须为列表或元组"
+
+#: frappe/database/query.py:611
+msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
+msgstr ""
 
 #. Description of the 'Search Fields' (Data) field in DocType 'Customize Form'
 #: frappe/custom/doctype/customize_form/customize_form.json
@@ -10256,6 +10248,14 @@ msgstr "过滤器名称"
 #: frappe/core/doctype/prepared_report/prepared_report.json
 msgid "Filter Values"
 msgstr "过滤值"
+
+#: frappe/database/query.py:358
+msgid "Filter condition missing after operator: {0}"
+msgstr ""
+
+#: frappe/database/query.py:425
+msgid "Filter fields cannot contain backticks (`)."
+msgstr ""
 
 #: frappe/printing/page/print_format_builder/print_format_builder_sidebar.html:3
 msgid "Filter..."
@@ -10499,10 +10499,6 @@ msgstr "以下字段缺少值"
 #: frappe/public/js/frappe/ui/field_group.js:126
 msgid "Following fields have missing values:"
 msgstr "以下字段缺少值："
-
-#: frappe/email/doctype/newsletter/newsletter.js:30
-msgid "Following links are broken in the email content: {0}"
-msgstr "邮件内容中存在失效链接：{0}"
 
 #. Label of the font (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -10921,10 +10917,8 @@ msgid "Friday"
 msgstr "星期五"
 
 #. Label of the sender (Data) field in DocType 'Communication'
-#. Label of the from_section (Section Break) field in DocType 'Newsletter'
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/permission_log/permission_log.js:12
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:70
 msgid "From"
 msgstr "从"
@@ -11005,9 +10999,13 @@ msgstr "函数"
 msgid "Function Based On"
 msgstr "函数依据"
 
-#: frappe/__init__.py:677
+#: frappe/__init__.py:678
 msgid "Function {0} is not whitelisted."
 msgstr "函数{0}未在白名单中"
+
+#: frappe/database/query.py:1417
+msgid "Function {0} requires arguments but none were provided"
+msgstr ""
 
 #: frappe/public/js/frappe/views/treeview.js:419
 msgid "Further nodes can be only created under 'Group' type nodes"
@@ -11490,6 +11488,10 @@ msgstr "分组类型"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "创建仪表板图表需要分组依据字段"
 
+#: frappe/database/query.py:750
+msgid "Group By must be a string"
+msgstr ""
+
 #: frappe/public/js/frappe/views/treeview.js:418
 msgid "Group Node"
 msgstr "组节点"
@@ -11538,7 +11540,6 @@ msgstr "HH:mm:ss"
 #. Label of the html_section (Section Break) field in DocType 'Custom HTML
 #. Block'
 #. Option for the 'Format' (Select) field in DocType 'Auto Email Report'
-#. Option for the 'Content Type' (Select) field in DocType 'Newsletter'
 #. Option for the 'Message Type' (Select) field in DocType 'Notification'
 #. Option for the 'Letter Head Based On' (Select) field in DocType 'Letter
 #. Head'
@@ -11552,7 +11553,6 @@ msgstr "HH:mm:ss"
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/custom_html_block/custom_html_block.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
@@ -12060,6 +12060,11 @@ msgstr "按小时维护"
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Hourly rate limit for generating password reset links"
 msgstr "密码重置链接生成速率限制(每小时)"
+
+#: frappe/public/js/frappe/form/controls/duration.js:29
+msgctxt "Duration"
+msgid "Hours"
+msgstr "小时数"
 
 #. Description of the 'Number Format' (Select) field in DocType 'Currency'
 #: frappe/geo/doctype/currency/currency.json
@@ -12826,11 +12831,11 @@ msgstr "用户名或密码错误"
 msgid "Incorrect Verification code"
 msgstr "验证码错误"
 
-#: frappe/model/document.py:1541
+#: frappe/model/document.py:1543
 msgid "Incorrect value in row {0}:"
 msgstr "第{0}行值错误："
 
-#: frappe/model/document.py:1543
+#: frappe/model/document.py:1545
 msgid "Incorrect value:"
 msgstr "错误值："
 
@@ -12982,11 +12987,11 @@ msgstr "操作指南"
 msgid "Instructions Emailed"
 msgstr "已邮件发送操作指南"
 
-#: frappe/permissions.py:827
+#: frappe/permissions.py:840
 msgid "Insufficient Permission Level for {0}"
 msgstr "{0}权限级别不足"
 
-#: frappe/database/query.py:383
+#: frappe/database/query.py:806 frappe/database/query.py:1052
 msgid "Insufficient Permission for {0}"
 msgstr "{0}权限不足"
 
@@ -13136,7 +13141,7 @@ msgstr "无效条件：{}"
 msgid "Invalid Credentials"
 msgstr "凭证无效"
 
-#: frappe/utils/data.py:136 frappe/utils/data.py:299
+#: frappe/utils/data.py:146 frappe/utils/data.py:309
 msgid "Invalid Date"
 msgstr "日期无效"
 
@@ -13144,7 +13149,7 @@ msgstr "日期无效"
 msgid "Invalid DocType"
 msgstr "文档类型无效"
 
-#: frappe/database/query.py:103
+#: frappe/database/query.py:144
 msgid "Invalid DocType: {0}"
 msgstr "无效文档类型：{0}"
 
@@ -13155,6 +13160,11 @@ msgstr "字段名无效"
 #: frappe/core/doctype/file/file.py:209
 msgid "Invalid File URL"
 msgstr "文件URL无效"
+
+#: frappe/database/query.py:427 frappe/database/query.py:454
+#: frappe/database/query.py:464 frappe/database/query.py:487
+msgid "Invalid Filter"
+msgstr ""
 
 #: frappe/public/js/form_builder/store.js:221
 msgid "Invalid Filter Format for field {0} of type {1}. Try using filter icon on the field to set it correctly"
@@ -13220,7 +13230,7 @@ msgstr "参数无效"
 msgid "Invalid Password"
 msgstr "密码无效"
 
-#: frappe/utils/__init__.py:120
+#: frappe/utils/__init__.py:123
 msgid "Invalid Phone Number"
 msgstr "电话号码无效"
 
@@ -13264,9 +13274,37 @@ msgstr "Webhook密钥无效"
 msgid "Invalid aggregate function"
 msgstr "无效聚合函数"
 
+#: frappe/database/query.py:1542
+msgid "Invalid alias format: {0}. Alias must be a simple identifier."
+msgstr ""
+
+#: frappe/database/query.py:1468
+msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
+msgstr ""
+
+#: frappe/database/query.py:1444
+msgid "Invalid argument type: {0}. Only strings, numbers, and None are allowed."
+msgstr ""
+
+#: frappe/database/query.py:460
+msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
+msgstr ""
+
+#: frappe/database/query.py:575
+msgid "Invalid characters in table name: {0}"
+msgstr ""
+
 #: frappe/public/js/frappe/views/reports/report_view.js:399
 msgid "Invalid column"
 msgstr "无效列"
+
+#: frappe/database/query.py:381
+msgid "Invalid condition type in nested filters: {0}"
+msgstr ""
+
+#: frappe/database/query.py:787
+msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
+msgstr ""
 
 #: frappe/model/document.py:1014 frappe/model/document.py:1028
 msgid "Invalid docstatus"
@@ -13280,9 +13318,25 @@ msgstr "过滤器{0}中的表达式无效"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "过滤器{0}({1})中的表达式无效"
 
-#: frappe/utils/data.py:2186
+#: frappe/database/query.py:1301
+msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
+msgstr ""
+
+#: frappe/database/query.py:734
+msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
+msgstr ""
+
+#: frappe/database/query.py:1620
+msgid "Invalid field name in function: {0}. Only simple field names are allowed."
+msgstr ""
+
+#: frappe/utils/data.py:2196
 msgid "Invalid field name {0}"
 msgstr "字段名{0}无效"
+
+#: frappe/database/query.py:668
+msgid "Invalid field type: {0}"
+msgstr ""
 
 #: frappe/core/doctype/doctype/doctype.py:1085
 msgid "Invalid fieldname '{0}' in autoname"
@@ -13292,10 +13346,25 @@ msgstr "自动命名中的字段名'{0}'无效"
 msgid "Invalid file path: {0}"
 msgstr "文件路径无效：{0}"
 
-#: frappe/database/query.py:189
+#: frappe/database/query.py:364
+msgid "Invalid filter condition: {0}. Expected a list or tuple."
+msgstr ""
+
+#: frappe/database/query.py:450
+msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
+msgstr ""
+
 #: frappe/public/js/frappe/ui/filters/filter_list.js:201
 msgid "Invalid filter: {0}"
 msgstr "无效过滤器：{0}"
+
+#: frappe/database/query.py:1422
+msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
+msgstr ""
+
+#: frappe/database/query.py:1383
+msgid "Invalid function dictionary format"
+msgstr ""
 
 #: frappe/desk/doctype/dashboard/dashboard.py:67
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:424
@@ -13318,9 +13387,21 @@ msgstr "导入内容无效或损坏"
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "第{}行重定向正则表达式无效：{}"
 
-#: frappe/app.py:317
+#: frappe/app.py:316
 msgid "Invalid request arguments"
 msgstr "请求参数无效"
+
+#: frappe/database/query.py:410
+msgid "Invalid simple filter format: {0}"
+msgstr ""
+
+#: frappe/database/query.py:341
+msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
+msgstr ""
+
+#: frappe/database/query.py:1489
+msgid "Invalid string literal format: {0}"
+msgstr ""
 
 #: frappe/core/doctype/data_import/importer.py:430
 msgid "Invalid template file for import"
@@ -13763,11 +13844,11 @@ msgstr "看板面板列"
 
 #. Label of the kanban_board_name (Data) field in DocType 'Kanban Board'
 #: frappe/desk/doctype/kanban_board/kanban_board.json
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:387
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:388
 msgid "Kanban Board Name"
 msgstr "看板面板名称"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:264
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:265
 msgctxt "Button in kanban view menu"
 msgid "Kanban Settings"
 msgstr "看板设置"
@@ -14479,6 +14560,10 @@ msgstr "点赞数"
 msgid "Limit"
 msgstr "限制"
 
+#: frappe/database/query.py:116
+msgid "Limit must be a non-negative integer"
+msgstr ""
+
 #. Option for the 'Type' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 msgid "Line"
@@ -14742,6 +14827,7 @@ msgid "Load Balancing"
 msgstr "负载均衡"
 
 #: frappe/public/js/frappe/list/base_list.js:388
+#: frappe/public/js/frappe/web_form/web_form_list.js:305
 #: frappe/website/doctype/blog_post/templates/blog_post_list.html:50
 #: frappe/website/doctype/help_article/templates/help_article_list.html:30
 msgid "Load More"
@@ -15260,11 +15346,9 @@ msgstr "标记为垃圾邮件"
 msgid "Mark as Unread"
 msgstr "标记为未读"
 
-#. Option for the 'Content Type' (Select) field in DocType 'Newsletter'
 #. Option for the 'Message Type' (Select) field in DocType 'Notification'
 #. Option for the 'Content Type' (Select) field in DocType 'Blog Post'
 #. Option for the 'Content Type' (Select) field in DocType 'Web Page'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/web_page/web_page.js:92
@@ -15453,7 +15537,6 @@ msgstr "仅支持组到组或叶子节点到叶子节点合并"
 #. Report'
 #. Label of the description (Text Editor) field in DocType 'Auto Email Report'
 #. Label of the message (Code) field in DocType 'Email Queue'
-#. Label of the message (Text Editor) field in DocType 'Newsletter'
 #. Label of the message_sb (Section Break) field in DocType 'Notification'
 #. Label of the message (Code) field in DocType 'Notification'
 #. Label of the message (Text) field in DocType 'Workflow Document State'
@@ -15466,7 +15549,6 @@ msgstr "仅支持组到组或叶子节点到叶子节点合并"
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.js:201
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/ui/messages.js:175
@@ -15480,16 +15562,6 @@ msgstr "消息"
 msgctxt "Default title of the message dialog"
 msgid "Message"
 msgstr "消息"
-
-#. Label of the message_html (HTML Editor) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Message (HTML)"
-msgstr "消息（HTML）"
-
-#. Label of the message_md (Markdown Editor) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Message (Markdown)"
-msgstr "消息（Markdown）"
 
 #. Label of the message_examples (HTML) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -15614,7 +15686,7 @@ msgstr "SEO元标题"
 msgid "Method"
 msgstr "方法"
 
-#: frappe/__init__.py:679
+#: frappe/__init__.py:680
 msgid "Method Not Allowed"
 msgstr "方法不允许"
 
@@ -15663,6 +15735,11 @@ msgstr "密码最低强度"
 #: frappe/core/doctype/package_release/package_release.json
 msgid "Minor"
 msgstr "次要"
+
+#: frappe/public/js/frappe/form/controls/duration.js:30
+msgctxt "Duration"
+msgid "Minutes"
+msgstr "分钟数"
 
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -16059,7 +16136,7 @@ msgstr "必须用'()'括起来并包含'{0}'作为用户/登录名的占位符�
 msgid "Must be of type \"Attach Image\""
 msgstr "必须为“附加图片”类型"
 
-#: frappe/desk/query_report.py:208
+#: frappe/desk/query_report.py:209
 msgid "Must have report permission to access this report."
 msgstr "需具备报表权限才能访问该报表"
 
@@ -16249,6 +16326,10 @@ msgstr "需具备工作区管理员角色才能编辑其他用户的私有工作
 msgid "Negative Value"
 msgstr "负值"
 
+#: frappe/database/query.py:333
+msgid "Nested filters must be provided as a list or tuple."
+msgstr ""
+
 #: frappe/utils/nestedset.py:94
 msgid "Nested set error. Please contact the Administrator."
 msgstr "嵌套集合错误，请联系管理员"
@@ -16331,7 +16412,7 @@ msgstr "新建事件"
 msgid "New Folder"
 msgstr "新建文件夹"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:343
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:344
 msgid "New Kanban Board"
 msgstr "新建看板"
 
@@ -16475,47 +16556,12 @@ msgstr "以下应用有新版本{}发布"
 msgid "Newly created user {0} has no roles enabled."
 msgstr "新创建用户{0}未启用任何角色"
 
-#. Label of a Card Break in the Tools Workspace
-#. Label of a Link in the Tools Workspace
-#. Name of a DocType
-#: frappe/automation/workspace/tools/tools.json
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Newsletter"
-msgstr "简讯"
-
-#. Name of a DocType
-#: frappe/email/doctype/newsletter_attachment/newsletter_attachment.json
-msgid "Newsletter Attachment"
-msgstr "简讯附件"
-
-#. Name of a DocType
-#: frappe/email/doctype/newsletter_email_group/newsletter_email_group.json
-msgid "Newsletter Email Group"
-msgstr "简讯邮件组"
-
 #. Name of a role
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/email/doctype/email_group_member/email_group_member.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/website/doctype/utm_campaign/utm_campaign.json
 msgid "Newsletter Manager"
 msgstr "简讯管理员"
-
-#: frappe/email/doctype/newsletter/newsletter.py:128
-msgid "Newsletter has already been sent"
-msgstr "简讯已发送"
-
-#: frappe/email/doctype/newsletter/newsletter.py:147
-msgid "Newsletter must be published to send webview link in email"
-msgstr "简讯需发布才能在邮件中发送网页版链接"
-
-#: frappe/email/doctype/newsletter/newsletter.py:135
-msgid "Newsletter should have atleast one recipient"
-msgstr "简讯至少需要一个收件人"
-
-#: frappe/email/doctype/newsletter/newsletter.py:390
-msgid "Newsletters"
-msgstr "简讯列表"
 
 #: frappe/public/js/frappe/form/form_tour.js:14
 #: frappe/public/js/frappe/form/form_tour.js:324
@@ -16778,7 +16824,7 @@ msgstr "未找到结果"
 msgid "No Roles Specified"
 msgstr "未指定角色"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:343
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:344
 msgid "No Select Field Found"
 msgstr "未找到选择字段"
 
@@ -16805,10 +16851,6 @@ msgstr "今日无提醒"
 #: frappe/core/doctype/recorder/recorder.py:178
 msgid "No automatic optimization suggestions available."
 msgstr "暂无自动优化建议"
-
-#: frappe/email/doctype/newsletter/newsletter.js:34
-msgid "No broken links found in the email content"
-msgstr "邮件内容中未发现失效链接"
 
 #: frappe/public/js/frappe/form/save.js:36
 msgid "No changes in document"
@@ -16866,7 +16908,7 @@ msgstr "用户未关联邮件账户，请通过 用户 > 收件箱 添加"
 msgid "No failed logs"
 msgstr "无失败日志"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:370
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:371
 msgid "No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type \"Select\"."
 msgstr "没有找到可用作看板的列的字段。使用自定义表单添加类型“选择”的自定义字段。"
 
@@ -16925,7 +16967,7 @@ msgstr "行数（最多500）"
 msgid "No of Sent SMS"
 msgstr "已发送短信数量"
 
-#: frappe/__init__.py:834 frappe/client.py:109 frappe/client.py:151
+#: frappe/__init__.py:835 frappe/client.py:109 frappe/client.py:151
 msgid "No permission for {0}"
 msgstr "无{0}权限"
 
@@ -17053,7 +17095,7 @@ msgstr "非下级节点"
 msgid "Not Equals"
 msgstr "不等于"
 
-#: frappe/app.py:367 frappe/www/404.html:3
+#: frappe/app.py:366 frappe/www/404.html:3
 msgid "Not Found"
 msgstr "未找到"
 
@@ -17079,7 +17121,7 @@ msgstr "未关联到任何记录"
 msgid "Not Nullable"
 msgstr "不可为空"
 
-#: frappe/__init__.py:761 frappe/app.py:360 frappe/desk/calendar.py:26
+#: frappe/__init__.py:762 frappe/app.py:359 frappe/desk/calendar.py:26
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:708
 #: frappe/website/page_renderers/not_permitted_page.py:22
@@ -17088,7 +17130,7 @@ msgstr "不可为空"
 msgid "Not Permitted"
 msgstr "未经许可"
 
-#: frappe/desk/query_report.py:542
+#: frappe/desk/query_report.py:543
 msgid "Not Permitted to read {0}"
 msgstr "无权限读取{0}"
 
@@ -17116,7 +17158,6 @@ msgstr "未读"
 #. Option for the 'Status' (Select) field in DocType 'Email Queue Recipient'
 #: frappe/email/doctype/email_queue/email_queue.json
 #: frappe/email/doctype/email_queue_recipient/email_queue_recipient.json
-#: frappe/email/doctype/newsletter/newsletter_list.js:9
 msgid "Not Sent"
 msgstr "未发送"
 
@@ -17149,7 +17190,7 @@ msgstr "无效用户"
 msgid "Not active"
 msgstr "未激活"
 
-#: frappe/permissions.py:370
+#: frappe/permissions.py:383
 msgid "Not allowed for {0}: {1}"
 msgstr "{0}不允许：{1}"
 
@@ -17583,6 +17624,10 @@ msgstr "X轴偏移"
 msgid "Offset Y"
 msgstr "Y轴偏移"
 
+#: frappe/database/query.py:121
+msgid "Offset must be a non-negative integer"
+msgstr ""
+
 #: frappe/www/update-password.html:38
 msgid "Old Password"
 msgstr "旧密码"
@@ -17756,7 +17801,7 @@ msgstr "仅工作区管理员可编辑公共工作区"
 msgid "Only allowed to export customizations in developer mode"
 msgstr "仅开发者模式下允许导出自定义项"
 
-#: frappe/model/document.py:1231
+#: frappe/model/document.py:1233
 msgid "Only draft documents can be discarded"
 msgstr "仅草稿文档可丢弃"
 
@@ -17928,7 +17973,7 @@ msgstr "已打开"
 msgid "Operation"
 msgstr "操作"
 
-#: frappe/utils/data.py:2117
+#: frappe/utils/data.py:2127
 msgid "Operator must be one of {0}"
 msgstr "运算符必须是{0}之一"
 
@@ -18026,6 +18071,10 @@ msgstr "橙色"
 #: frappe/desk/doctype/kanban_board_column/kanban_board_column.json
 msgid "Order"
 msgstr "顺序"
+
+#: frappe/database/query.py:767
+msgid "Order By must be a string"
+msgstr ""
 
 #. Label of the sb0 (Section Break) field in DocType 'About Us Settings'
 #. Label of the company_history (Table) field in DocType 'About Us Settings'
@@ -18422,7 +18471,7 @@ msgstr "父项是数据将被添加到的文档名称"
 msgid "Parent-to-child or child-to-parent grouping is not allowed."
 msgstr "禁止父子层级互相嵌套的分组方式。"
 
-#: frappe/permissions.py:807
+#: frappe/permissions.py:820
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "{0}中未指定父字段：{1}"
 
@@ -18543,10 +18592,6 @@ msgstr "密码不匹配"
 #: frappe/core/doctype/user/user.js:205
 msgid "Passwords do not match!"
 msgstr "密码不匹配！"
-
-#: frappe/email/doctype/newsletter/newsletter.py:157
-msgid "Past dates are not allowed for Scheduling."
-msgstr "计划调度不允许使用过去日期"
 
 #: frappe/public/js/frappe/views/file/file_view.js:151
 msgid "Paste"
@@ -18693,7 +18738,7 @@ msgstr "永久提交{0}？"
 msgid "Permanently delete {0}?"
 msgstr "永久删除{0}？"
 
-#: frappe/core/doctype/user_type/user_type.py:84
+#: frappe/core/doctype/user_type/user_type.py:84 frappe/database/query.py:533
 msgid "Permission Error"
 msgstr "权限错误"
 
@@ -18845,7 +18890,7 @@ msgstr "电话"
 msgid "Phone No."
 msgstr "电话号码"
 
-#: frappe/utils/__init__.py:119
+#: frappe/utils/__init__.py:122
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "字段{1}中设置的电话号码{0}无效"
 
@@ -19118,10 +19163,6 @@ msgstr "请在打印机设置中移除打印机映射后重试"
 msgid "Please save before attaching."
 msgstr "附加前请先保存"
 
-#: frappe/email/doctype/newsletter/newsletter.py:131
-msgid "Please save the Newsletter before sending"
-msgstr "发送前请先保存新闻稿"
-
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:52
 msgid "Please save the document before assignment"
 msgstr "分配前请先保存文档"
@@ -19154,7 +19195,7 @@ msgstr "请选择最低密码强度"
 msgid "Please select X and Y fields"
 msgstr "请选择X和Y字段"
 
-#: frappe/utils/__init__.py:126
+#: frappe/utils/__init__.py:129
 msgid "Please select a country code for field {1}."
 msgstr "请为字段{1}选择国家代码"
 
@@ -19170,7 +19211,7 @@ msgstr "请选择文件或URL"
 msgid "Please select a valid csv file with data"
 msgstr "请选择包含数据的有效CSV文件"
 
-#: frappe/utils/data.py:299
+#: frappe/utils/data.py:309
 msgid "Please select a valid date filter"
 msgstr "请选择有效日期过滤器"
 
@@ -19248,7 +19289,7 @@ msgstr "请通过工具 > 邮箱账户配置默认发件账户"
 msgid "Please specify"
 msgstr "请具体说明"
 
-#: frappe/permissions.py:783
+#: frappe/permissions.py:796
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "请为{0}指定有效的父文档类型"
 
@@ -19285,11 +19326,7 @@ msgstr "继续前请更新{}"
 msgid "Please use a valid LDAP search filter"
 msgstr "请使用有效的LDAP搜索过滤器"
 
-#: frappe/email/doctype/newsletter/newsletter.py:333
-msgid "Please verify your Email Address"
-msgstr "请验证邮箱地址"
-
-#: frappe/utils/password.py:208
+#: frappe/utils/password.py:218
 msgid "Please visit https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key for more information."
 msgstr "更多信息请访问https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key"
 
@@ -19382,6 +19419,10 @@ msgstr "{0}发布的文章"
 msgid "Posts filed under {0}"
 msgstr "归类于{0}的文章"
 
+#: frappe/database/query.py:1518
+msgid "Potentially dangerous content in string literal: {0}"
+msgstr ""
+
 #. Label of the precision (Select) field in DocType 'DocField'
 #. Label of the precision (Select) field in DocType 'Custom Field'
 #. Label of the precision (Select) field in DocType 'Customize Form Field'
@@ -19441,7 +19482,7 @@ msgstr "预制报表分析"
 msgid "Prepared Report User"
 msgstr "预制报表用户"
 
-#: frappe/desk/query_report.py:306
+#: frappe/desk/query_report.py:307
 msgid "Prepared report render failed"
 msgstr "预制报表渲染失败"
 
@@ -19470,8 +19511,6 @@ msgstr "按Enter键保存"
 #: frappe/core/doctype/data_import/data_import.json
 #: frappe/core/doctype/file/file.json
 #: frappe/desk/doctype/custom_html_block/custom_html_block.json
-#: frappe/email/doctype/newsletter/newsletter.js:14
-#: frappe/email/doctype/newsletter/newsletter.js:42
 #: frappe/email/doctype/notification/notification.js:190
 #: frappe/integrations/doctype/webhook/webhook.js:90
 #: frappe/printing/doctype/print_style/print_style.json
@@ -19858,7 +19897,7 @@ msgstr "个人资料"
 msgid "Progress"
 msgstr "进度"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:407
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:408
 msgid "Project"
 msgstr "项目"
 
@@ -19953,14 +19992,7 @@ msgstr "公开文件(MB)"
 msgid "Publish"
 msgstr "发布"
 
-#. Label of the publish_as_a_web_page_section (Section Break) field in DocType
-#. 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Publish as a web page"
-msgstr "发布为网页"
-
 #. Label of the published (Check) field in DocType 'Comment'
-#. Label of the published (Check) field in DocType 'Newsletter'
 #. Label of the published (Check) field in DocType 'Blog Category'
 #. Label of the published (Check) field in DocType 'Blog Post'
 #. Label of the published (Check) field in DocType 'Help Article'
@@ -19968,7 +20000,6 @@ msgstr "发布为网页"
 #. Label of the published (Check) field in DocType 'Web Form'
 #. Label of the published (Check) field in DocType 'Web Page'
 #: frappe/core/doctype/comment/comment.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/public/js/frappe/form/templates/timeline_message_box.html:42
 #: frappe/website/doctype/blog_category/blog_category.json
 #: frappe/website/doctype/blog_post/blog_post.json
@@ -20143,7 +20174,7 @@ msgstr "查询报表"
 msgid "Query analysis complete. Check suggested indexes."
 msgstr "查询分析完成，请检查建议索引"
 
-#: frappe/utils/safe_exec.py:495
+#: frappe/utils/safe_exec.py:499
 msgid "Query must be of SELECT or read-only WITH type."
 msgstr "查询必须为SELECT或只读WITH类型"
 
@@ -20189,7 +20220,6 @@ msgstr "队列"
 #. Option for the 'Status' (Select) field in DocType 'Integration Request'
 #: frappe/core/doctype/prepared_report/prepared_report.json
 #: frappe/core/doctype/submission_queue/submission_queue.json
-#: frappe/email/doctype/newsletter/newsletter.js:208
 #: frappe/integrations/doctype/integration_request/integration_request.json
 msgid "Queued"
 msgstr "已排队"
@@ -20212,18 +20242,10 @@ msgstr "已加入提交队列，可通过{0}跟踪进度"
 msgid "Queued for backup. You will receive an email with the download link"
 msgstr "已加入备份队列，下载链接将通过邮件发送"
 
-#: frappe/email/doctype/newsletter/newsletter.js:95
-msgid "Queued {0} emails"
-msgstr "已排队{0}封邮件"
-
 #. Label of the queues (Data) field in DocType 'System Health Report Workers'
 #: frappe/desk/doctype/system_health_report_workers/system_health_report_workers.json
 msgid "Queues"
 msgstr "队列列表"
-
-#: frappe/email/doctype/newsletter/newsletter.js:90
-msgid "Queuing emails..."
-msgstr "正在加入邮件队列..."
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:85
 msgid "Queuing {0} for Submission"
@@ -20425,7 +20447,7 @@ msgstr "收件人阅读时间"
 msgid "Read mode"
 msgstr "阅读模式"
 
-#: frappe/utils/safe_exec.py:95
+#: frappe/utils/safe_exec.py:97
 msgid "Read the documentation to know more"
 msgstr "查阅文档以了解更多"
 
@@ -21296,7 +21318,7 @@ msgstr "达到报表限制"
 msgid "Report timed out."
 msgstr "报表超时"
 
-#: frappe/desk/query_report.py:597
+#: frappe/desk/query_report.py:598
 msgid "Report updated successfully"
 msgstr "报表更新成功"
 
@@ -21317,7 +21339,7 @@ msgstr "报表{0}"
 msgid "Report {0} deleted"
 msgstr "报表{0}已删除"
 
-#: frappe/desk/query_report.py:53
+#: frappe/desk/query_report.py:54
 msgid "Report {0} is disabled"
 msgstr "报表{0}已禁用"
 
@@ -21650,10 +21672,8 @@ msgstr "撤销"
 msgid "Revoked"
 msgstr "已撤销"
 
-#. Option for the 'Content Type' (Select) field in DocType 'Newsletter'
 #. Option for the 'Content Type' (Select) field in DocType 'Blog Post'
 #. Option for the 'Content Type' (Select) field in DocType 'Web Page'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/web_page/web_page.js:92
 #: frappe/website/doctype/web_page/web_page.json
@@ -21864,7 +21884,6 @@ msgstr "舍入方法"
 #. Label of the route (Data) field in DocType 'Navbar Item'
 #. Label of the route (Data) field in DocType 'DocType Layout'
 #. Label of the route (Data) field in DocType 'Route History'
-#. Label of the route (Data) field in DocType 'Newsletter'
 #. Label of the route (Data) field in DocType 'Blog Category'
 #. Label of the route (Data) field in DocType 'Blog Post'
 #. Label of the route (Data) field in DocType 'Help Article'
@@ -21878,7 +21897,6 @@ msgstr "舍入方法"
 #: frappe/core/doctype/navbar_item/navbar_item.json
 #: frappe/custom/doctype/doctype_layout/doctype_layout.json
 #: frappe/desk/doctype/route_history/route_history.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/website/doctype/blog_category/blog_category.json
 #: frappe/website/doctype/blog_post/blog_post.json
 #: frappe/website/doctype/help_article/help_article.json
@@ -21996,7 +22014,7 @@ msgstr "规则"
 msgid "Rule Conditions"
 msgstr "规则条件"
 
-#: frappe/permissions.py:662
+#: frappe/permissions.py:675
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "该文档类型、角色、权限层级和所有者条件的组合规则已存在。"
 
@@ -22185,11 +22203,11 @@ msgstr "周六"
 #: frappe/public/js/frappe/list/list_settings.js:36
 #: frappe/public/js/frappe/list/list_settings.js:247
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:25
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:356
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:355
 #: frappe/public/js/frappe/utils/common.js:443
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:342
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:343
 #: frappe/public/js/frappe/views/reports/query_report.js:1896
 #: frappe/public/js/frappe/views/reports/report_view.js:1726
 #: frappe/public/js/frappe/views/workspace/workspace.js:335
@@ -22281,32 +22299,17 @@ msgstr "扫描二维码并输入显示的验证码。"
 
 #. Label of the section_break_10 (Tab Break) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/email/doctype/newsletter/newsletter.js:125
 msgid "Schedule"
 msgstr "计划"
-
-#: frappe/email/doctype/newsletter/newsletter.js:106
-msgid "Schedule Newsletter"
-msgstr "计划发送新闻稿"
 
 #: frappe/public/js/frappe/views/communication.js:94
 msgid "Schedule Send At"
 msgstr "计划发送时间"
 
-#: frappe/email/doctype/newsletter/newsletter.js:70
-msgid "Schedule sending"
-msgstr "计划发送"
-
-#. Label of the schedule_sending (Check) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Schedule sending at a later time"
-msgstr "稍后计划发送"
-
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #. Option for the 'Status' (Select) field in DocType 'Scheduled Job Log'
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
-#: frappe/email/doctype/newsletter/newsletter_list.js:7
 msgid "Scheduled"
 msgstr "已计划"
 
@@ -22339,17 +22342,6 @@ msgstr "计划作业类型"
 #: frappe/core/workspace/build/build.json
 msgid "Scheduled Jobs Logs"
 msgstr "计划作业日志"
-
-#. Label of the schedule_settings_section (Section Break) field in DocType
-#. 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Scheduled Sending"
-msgstr "计划发送"
-
-#. Label of the scheduled_to_send (Int) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Scheduled To Send"
-msgstr "计划发送"
 
 #: frappe/core/doctype/server_script/server_script.py:148
 msgid "Scheduled execution for script {0} has updated"
@@ -22561,6 +22553,11 @@ msgstr "搜索..."
 #: frappe/public/js/frappe/ui/toolbar/search.js:210
 msgid "Searching ..."
 msgstr "正在搜索..."
+
+#: frappe/public/js/frappe/form/controls/duration.js:35
+msgctxt "Duration"
+msgid "Seconds"
+msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'Web Template'
 #: frappe/public/js/form_builder/components/Section.vue:263
@@ -22951,9 +22948,7 @@ msgstr "选择{0}"
 msgid "Self approval is not allowed"
 msgstr "不允许自我审批"
 
-#: frappe/email/doctype/newsletter/newsletter.js:66
-#: frappe/email/doctype/newsletter/newsletter.js:74
-#: frappe/email/doctype/newsletter/newsletter.js:162 frappe/www/contact.html:41
+#: frappe/www/contact.html:41
 msgid "Send"
 msgstr "发送"
 
@@ -22983,11 +22978,6 @@ msgstr "发送警报于"
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "Send Email Alert"
 msgstr "发送邮件提醒"
-
-#. Label of the schedule_send (Datetime) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Send Email At"
-msgstr "发送邮件于"
 
 #. Label of the send_email (Check) field in DocType 'Workflow Document State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
@@ -23046,37 +23036,15 @@ msgstr "发送已读回执"
 msgid "Send System Notification"
 msgstr "发送系统通知"
 
-#: frappe/email/doctype/newsletter/newsletter.js:153
-msgid "Send Test Email"
-msgstr "发送测试邮件"
-
 #. Label of the send_to_all_assignees (Check) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Send To All Assignees"
 msgstr "发送给所有负责人"
 
-#. Label of the send_unsubscribe_link (Check) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Send Unsubscribe Link"
-msgstr "发送退订链接"
-
-#. Label of the send_webview_link (Check) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Send Web View Link"
-msgstr "发送网页视图链接"
-
 #. Label of the send_welcome_email (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Send Welcome Email"
 msgstr "发送欢迎邮件"
-
-#: frappe/email/doctype/newsletter/newsletter.js:10
-msgid "Send a test email"
-msgstr "发送测试邮件"
-
-#: frappe/email/doctype/newsletter/newsletter.js:166
-msgid "Send again"
-msgstr "重新发送"
 
 #. Description of the 'Reference Date' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -23125,10 +23093,6 @@ msgstr "发送登录链接"
 msgid "Send me a copy"
 msgstr "发送副本给我"
 
-#: frappe/email/doctype/newsletter/newsletter.js:46
-msgid "Send now"
-msgstr "立即发送"
-
 #. Label of the send_if_data (Check) field in DocType 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Send only if there is any data"
@@ -23144,19 +23108,15 @@ msgstr "在邮件中包含退订信息"
 #. Label of the sender (Data) field in DocType 'ToDo'
 #. Label of the sender (Link) field in DocType 'Auto Email Report'
 #. Label of the sender (Data) field in DocType 'Email Queue'
-#. Label of the send_from (Data) field in DocType 'Newsletter'
 #. Label of the sender (Link) field in DocType 'Notification'
 #: frappe/desk/doctype/event/event.json frappe/desk/doctype/todo/todo.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.json
 msgid "Sender"
 msgstr "发件人"
 
-#. Label of the sender_email (Data) field in DocType 'Newsletter'
 #. Label of the sender_email (Data) field in DocType 'Notification'
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.json
 msgid "Sender Email"
 msgstr "发件人邮箱"
@@ -23173,9 +23133,7 @@ msgid "Sender Field should have Email in options"
 msgstr "发件人字段选项中应包含邮箱"
 
 #. Label of the sender_name (Data) field in DocType 'SMS Log'
-#. Label of the sender_name (Data) field in DocType 'Newsletter'
 #: frappe/core/doctype/sms_log/sms_log.json
-#: frappe/email/doctype/newsletter/newsletter.json
 msgid "Sender Name"
 msgstr "发件人名称"
 
@@ -23195,17 +23153,8 @@ msgstr "Sendgrid"
 #. Option for the 'Status' (Select) field in DocType 'Email Queue'
 #: frappe/core/doctype/communication/communication.json
 #: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/newsletter/newsletter.js:201
 msgid "Sending"
 msgstr "正在发送"
-
-#: frappe/email/doctype/newsletter/newsletter.js:203
-msgid "Sending emails"
-msgstr "发送邮件中"
-
-#: frappe/email/doctype/newsletter/newsletter.js:164
-msgid "Sending..."
-msgstr "发送中..."
 
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #. Option for the 'Sent or Received' (Select) field in DocType 'Communication'
@@ -23214,8 +23163,6 @@ msgstr "发送中..."
 #: frappe/core/doctype/communication/communication.json
 #: frappe/email/doctype/email_queue/email_queue.json
 #: frappe/email/doctype/email_queue_recipient/email_queue_recipient.json
-#: frappe/email/doctype/newsletter/newsletter.js:196
-#: frappe/email/doctype/newsletter/newsletter_list.js:5
 msgid "Sent"
 msgstr "已发送"
 
@@ -23285,7 +23232,7 @@ msgstr "序列{0}已在{1}中使用"
 msgid "Server Action"
 msgstr "服务器操作"
 
-#: frappe/app.py:376 frappe/public/js/frappe/request.js:611
+#: frappe/app.py:375 frappe/public/js/frappe/request.js:611
 #: frappe/www/error.html:36 frappe/www/error.py:15
 msgid "Server Error"
 msgstr "服务器错误"
@@ -23304,7 +23251,7 @@ msgstr "服务器IP"
 msgid "Server Script"
 msgstr "服务器脚本"
 
-#: frappe/utils/safe_exec.py:94
+#: frappe/utils/safe_exec.py:96
 msgid "Server Scripts are disabled. Please enable server scripts from bench configuration."
 msgstr "服务器脚本已禁用。请从bench配置启用服务器脚本"
 
@@ -23343,15 +23290,15 @@ msgstr "会话默认设置"
 #. Label of the session_defaults (Table) field in DocType 'Session Default
 #. Settings'
 #: frappe/core/doctype/session_default_settings/session_default_settings.json
-#: frappe/hooks.py frappe/public/js/frappe/ui/toolbar/toolbar.js:355
+#: frappe/hooks.py frappe/public/js/frappe/ui/toolbar/toolbar.js:354
 msgid "Session Defaults"
 msgstr "会话默认值"
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:340
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:339
 msgid "Session Defaults Saved"
 msgstr "会话默认值已保存"
 
-#: frappe/app.py:353
+#: frappe/app.py:352
 msgid "Session Expired"
 msgstr "会话已过期"
 
@@ -23605,7 +23552,7 @@ msgstr "系统设置中"
 #: frappe/integrations/workspace/integrations/integrations.json
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/ui/apps_switcher.js:137
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:313
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:312
 #: frappe/public/js/frappe/views/workspace/workspace.js:362
 #: frappe/website/doctype/web_form/web_form.json
 #: frappe/website/doctype/web_page/web_page.json
@@ -24688,7 +24635,6 @@ msgstr "统计时间间隔"
 #. Label of the status (Select) field in DocType 'ToDo'
 #. Label of the status (Select) field in DocType 'Email Queue'
 #. Label of the status (Select) field in DocType 'Email Queue Recipient'
-#. Label of the status_section (Section Break) field in DocType 'Newsletter'
 #. Label of the status (Select) field in DocType 'Integration Request'
 #. Label of the status (Select) field in DocType 'OAuth Bearer Token'
 #. Label of the status (Select) field in DocType 'Personal Data Deletion
@@ -24713,7 +24659,6 @@ msgstr "统计时间间隔"
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/email/doctype/email_queue/email_queue.json
 #: frappe/email/doctype/email_queue_recipient/email_queue_recipient.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
 #: frappe/public/js/frappe/list/list_settings.js:359
@@ -24854,8 +24799,6 @@ msgstr "子域名"
 #. Label of the subject (Small Text) field in DocType 'Event'
 #. Label of the subject (Text) field in DocType 'Notification Log'
 #. Label of the subject (Data) field in DocType 'Email Template'
-#. Label of the subject (Small Text) field in DocType 'Newsletter'
-#. Label of the subject_section (Section Break) field in DocType 'Newsletter'
 #. Label of the subject (Data) field in DocType 'Notification'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 #: frappe/core/doctype/activity_log/activity_log.json
@@ -24864,7 +24807,6 @@ msgstr "子域名"
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/email_template/email_template.json
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/email/doctype/notification/notification.js:200
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/views/communication.js:116
@@ -25235,7 +25177,7 @@ msgstr "同步中"
 msgid "Syncing {0} of {1}"
 msgstr "正在同步{1}中的{0}"
 
-#: frappe/utils/data.py:2494
+#: frappe/utils/data.py:2528
 msgid "Syntax Error"
 msgstr "语法错误"
 
@@ -25542,7 +25484,7 @@ msgstr "表格已截断"
 msgid "Table updated"
 msgstr "表格已更新"
 
-#: frappe/model/document.py:1564
+#: frappe/model/document.py:1566
 msgid "Table {0} cannot be empty"
 msgstr "表{0}不能为空"
 
@@ -25669,10 +25611,6 @@ msgstr "测试任务ID"
 msgid "Test Spanish"
 msgstr "测试西班牙语"
 
-#: frappe/email/doctype/newsletter/newsletter.py:92
-msgid "Test email sent to {0}"
-msgstr "测试邮件已发送至{0}"
-
 #: frappe/core/doctype/file/test_file.py:379
 msgid "Test_Folder"
 msgstr "测试文件夹"
@@ -25739,10 +25677,6 @@ msgstr "感谢您的邮件"
 #: frappe/website/doctype/help_article/templates/help_article.html:27
 msgid "Thank you for your feedback!"
 msgstr "感谢您的反馈！"
-
-#: frappe/email/doctype/newsletter/newsletter.py:332
-msgid "Thank you for your interest in subscribing to our updates"
-msgstr "感谢您订阅我们的更新"
 
 #: frappe/templates/includes/contact.js:36
 msgid "Thank you for your message"
@@ -25938,7 +25872,7 @@ msgstr "重置密码链接已过期"
 msgid "The reset password link has either been used before or is invalid"
 msgstr "重置密码链接已被使用或无效"
 
-#: frappe/app.py:368 frappe/public/js/frappe/request.js:149
+#: frappe/app.py:367 frappe/public/js/frappe/request.js:149
 msgid "The resource you are looking for is not available"
 msgstr "您请求的资源不可用"
 
@@ -25950,7 +25884,7 @@ msgstr "角色{0}应为自定义角色。"
 msgid "The selected document {0} is not a {1}."
 msgstr "所选文档{0}不是{1}类型。"
 
-#: frappe/utils/response.py:331
+#: frappe/utils/response.py:338
 msgid "The system is being updated. Please refresh again after a few moments."
 msgstr "系统正在更新。请稍后刷新页面。"
 
@@ -26103,7 +26037,7 @@ msgstr "第三方认证"
 msgid "This Currency is disabled. Enable to use in transactions"
 msgstr "此货币已禁用。启用后方可用于交易"
 
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:390
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:391
 msgid "This Kanban Board will be private"
 msgstr "此看板将设为私有"
 
@@ -26127,7 +26061,7 @@ msgstr "本年"
 msgid "This action is irreversible. Do you wish to continue?"
 msgstr "此操作不可逆。是否继续？"
 
-#: frappe/__init__.py:757
+#: frappe/__init__.py:758
 msgid "This action is only allowed for {}"
 msgstr "此操作仅允许{}执行"
 
@@ -26291,14 +26225,6 @@ msgstr "可能分多页打印"
 msgid "This month"
 msgstr "本月"
 
-#: frappe/email/doctype/newsletter/newsletter.js:223
-msgid "This newsletter is scheduled to be sent on {0}"
-msgstr "此简讯计划于{0}发送"
-
-#: frappe/email/doctype/newsletter/newsletter.js:50
-msgid "This newsletter was scheduled to send on a later date. Are you sure you want to send it now?"
-msgstr "此简讯原计划稍后发送。确定要立即发送吗？"
-
 #: frappe/public/js/frappe/views/reports/query_report.js:1035
 msgid "This report contains {0} rows and is too big to display in browser, you can {1} this report instead."
 msgstr "此报告包含{0}行数据，浏览器显示过大，建议{1}此报告。"
@@ -26411,7 +26337,6 @@ msgstr "星期四"
 #: frappe/core/doctype/report_filter/report_filter.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/email/doctype/newsletter/newsletter.js:118
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Time"
 msgstr "时间"
@@ -26637,10 +26562,8 @@ msgid "Title of the page"
 msgstr "页面标题"
 
 #. Label of the recipients (Code) field in DocType 'Communication'
-#. Label of the recipients (Section Break) field in DocType 'Newsletter'
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/permission_log/permission_log.js:12
-#: frappe/email/doctype/newsletter/newsletter.json
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:70
 msgid "To"
 msgstr "至"
@@ -26923,7 +26846,7 @@ msgstr "右上角"
 msgid "Topic"
 msgstr "主题"
 
-#: frappe/desk/query_report.py:533
+#: frappe/desk/query_report.py:534
 #: frappe/public/js/frappe/views/reports/print_grid.html:45
 #: frappe/public/js/frappe/views/reports/query_report.js:1322
 #: frappe/public/js/frappe/views/reports/report_view.js:1551
@@ -26951,16 +26874,8 @@ msgstr "总图片数"
 msgid "Total Outgoing Emails"
 msgstr "总发送邮件数"
 
-#. Label of the total_recipients (Int) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Total Recipients"
-msgstr "总收件人数"
-
 #. Label of the total_subscribers (Int) field in DocType 'Email Group'
-#. Label of the total_subscribers (Read Only) field in DocType 'Newsletter
-#. Email Group'
 #: frappe/email/doctype/email_group/email_group.json
-#: frappe/email/doctype/newsletter_email_group/newsletter_email_group.json
 msgid "Total Subscribers"
 msgstr "总订阅人数"
 
@@ -26968,11 +26883,6 @@ msgstr "总订阅人数"
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Total Users"
 msgstr "总用户数"
-
-#. Label of the total_views (Int) field in DocType 'Newsletter'
-#: frappe/email/doctype/newsletter/newsletter.json
-msgid "Total Views"
-msgstr "总浏览量"
 
 #. Label of the total_working_time (Duration) field in DocType 'RQ Worker'
 #: frappe/core/doctype/rq_worker/rq_worker.json
@@ -27373,23 +27283,17 @@ msgid "URL to go to on clicking the slideshow image"
 msgstr "点击轮播图片后跳转的URL"
 
 #. Name of a DocType
-#. Label of a Link in the Website Workspace
 #: frappe/website/doctype/utm_campaign/utm_campaign.json
-#: frappe/website/workspace/website/website.json
 msgid "UTM Campaign"
 msgstr "UTM活动"
 
 #. Name of a DocType
-#. Label of a Link in the Website Workspace
 #: frappe/website/doctype/utm_medium/utm_medium.json
-#: frappe/website/workspace/website/website.json
 msgid "UTM Medium"
 msgstr "UTM媒介"
 
 #. Name of a DocType
-#. Label of a Link in the Website Workspace
 #: frappe/website/doctype/utm_source/utm_source.json
-#: frappe/website/workspace/website/website.json
 msgid "UTM Source"
 msgstr "UTM来源"
 
@@ -27439,7 +27343,7 @@ msgstr "无法写入{0}的文件格式"
 msgid "Unassign Condition"
 msgstr "取消分配条件"
 
-#: frappe/app.py:376
+#: frappe/app.py:375
 msgid "Uncaught Exception"
 msgstr "未捕获异常"
 
@@ -27454,6 +27358,10 @@ msgstr "撤销"
 #: frappe/public/js/frappe/form/toolbar.js:523
 msgid "Undo last action"
 msgstr "撤销上一步操作"
+
+#: frappe/database/query.py:1495
+msgid "Unescaped quotes in string literal: {0}"
+msgstr ""
 
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:109
 #: frappe/public/js/frappe/form/toolbar.js:876
@@ -27487,7 +27395,7 @@ msgstr "未知"
 msgid "Unknown Column: {0}"
 msgstr "未知列：{0}"
 
-#: frappe/utils/data.py:1246
+#: frappe/utils/data.py:1256
 msgid "Unknown Rounding Method: {}"
 msgstr "未知舍入方法：{}"
 
@@ -27520,7 +27428,7 @@ msgstr "未读"
 msgid "Unread Notification Sent"
 msgstr "已发送未读通知"
 
-#: frappe/utils/safe_exec.py:496
+#: frappe/utils/safe_exec.py:500
 msgid "Unsafe SQL query"
 msgstr "不安全的SQL查询"
 
@@ -27534,7 +27442,7 @@ msgstr "取消全选"
 msgid "Unshared"
 msgstr "取消共享"
 
-#: frappe/email/queue.py:66 frappe/www/unsubscribe.html:32
+#: frappe/email/queue.py:66
 msgid "Unsubscribe"
 msgstr "退订"
 
@@ -27557,6 +27465,11 @@ msgstr "退订参数"
 #: frappe/email/queue.py:122
 msgid "Unsubscribed"
 msgstr "已退订"
+
+#: frappe/database/query.py:653 frappe/database/query.py:1387
+#: frappe/database/query.py:1397
+msgid "Unsupported function or invalid field name: {0}"
+msgstr ""
 
 #: frappe/public/js/frappe/data_import/import_preview.js:72
 msgid "Untitled Column"
@@ -27680,7 +27593,7 @@ msgstr "已更新至新版本🎉"
 msgid "Updated successfully"
 msgstr "更新成功"
 
-#: frappe/utils/response.py:330
+#: frappe/utils/response.py:337
 msgid "Updating"
 msgstr "更新中"
 
@@ -28415,7 +28328,7 @@ msgstr "值过大"
 msgid "Value {0} missing for {1}"
 msgstr "{1}缺少值{0}"
 
-#: frappe/core/doctype/data_import/importer.py:773 frappe/utils/data.py:859
+#: frappe/core/doctype/data_import/importer.py:773 frappe/utils/data.py:869
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "值{0}必须符合有效时长格式：d h m s"
 
@@ -28840,7 +28753,6 @@ msgstr "Webhook URL"
 #. Group in Module Def's connections
 #. Name of a Workspace
 #: frappe/core/doctype/module_def/module_def.json
-#: frappe/email/doctype/newsletter/newsletter.py:457
 #: frappe/public/js/frappe/ui/apps_switcher.js:125
 #: frappe/public/js/frappe/ui/toolbar/about.js:8
 #: frappe/website/workspace/website/website.json
@@ -28848,9 +28760,7 @@ msgid "Website"
 msgstr "网站"
 
 #. Name of a report
-#. Label of a Link in the Website Workspace
 #: frappe/website/report/website_analytics/website_analytics.json
-#: frappe/website/workspace/website/website.json
 msgid "Website Analytics"
 msgstr "网站分析"
 
@@ -29286,7 +29196,7 @@ msgstr "工作流更新成功"
 msgid "Workspace"
 msgstr "工作区"
 
-#: frappe/public/js/frappe/router.js:173
+#: frappe/public/js/frappe/router.js:175
 msgid "Workspace <b>{0}</b> does not exist"
 msgstr "工作区<b>{0}</b>不存在"
 
@@ -29509,11 +29419,11 @@ msgstr "您正在模拟其他用户"
 msgid "You are not allowed to access this resource"
 msgstr "您无权访问此资源"
 
-#: frappe/permissions.py:418
+#: frappe/permissions.py:431
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in field {3}"
 msgstr "您无权访问{0}记录，因其通过字段{3}关联到{1}'{2}'"
 
-#: frappe/permissions.py:407
+#: frappe/permissions.py:420
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in row {3}, field {4}"
 msgstr "您无权访问{0}记录，因其在第{3}行字段{4}关联到{1}'{2}'"
 
@@ -29536,7 +29446,7 @@ msgstr "您无权编辑此报表"
 #: frappe/core/doctype/data_import/exporter.py:121
 #: frappe/core/doctype/data_import/exporter.py:125
 #: frappe/desk/reportview.py:408 frappe/desk/reportview.py:411
-#: frappe/permissions.py:613
+#: frappe/permissions.py:626
 msgid "You are not allowed to export {} doctype"
 msgstr "您无权导出{}文档类型"
 
@@ -29564,7 +29474,7 @@ msgstr "未登录状态下无权访问此页面"
 msgid "You are not permitted to access this page."
 msgstr "您无权访问此页面"
 
-#: frappe/__init__.py:676
+#: frappe/__init__.py:677
 msgid "You are not permitted to access this resource. Login to access"
 msgstr ""
 
@@ -29736,11 +29646,15 @@ msgstr "您对{}无读取或选择权限"
 msgid "You do not have enough permissions to access this resource. Please contact your manager to get access."
 msgstr "权限不足，请联系管理员获取访问权限"
 
-#: frappe/app.py:361
+#: frappe/app.py:360
 msgid "You do not have enough permissions to complete the action"
 msgstr "权限不足无法完成操作"
 
-#: frappe/desk/query_report.py:831
+#: frappe/database/query.py:529
+msgid "You do not have permission to access field: {0}"
+msgstr ""
+
+#: frappe/desk/query_report.py:861
 msgid "You do not have permission to access {0}: {1}."
 msgstr "您无权访问{0}：{1}。"
 
@@ -29748,7 +29662,7 @@ msgstr "您无权访问{0}：{1}。"
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "您无权取消所有关联文档"
 
-#: frappe/desk/query_report.py:42
+#: frappe/desk/query_report.py:43
 msgid "You don't have access to Report: {0}"
 msgstr "您无权访问报表：{0}"
 
@@ -29756,11 +29670,11 @@ msgstr "您无权访问报表：{0}"
 msgid "You don't have permission to access the {0} DocType."
 msgstr "您无权访问{0}文档类型"
 
-#: frappe/utils/response.py:283 frappe/utils/response.py:287
+#: frappe/utils/response.py:290 frappe/utils/response.py:294
 msgid "You don't have permission to access this file"
 msgstr "您无权访问此文件"
 
-#: frappe/desk/query_report.py:48
+#: frappe/desk/query_report.py:49
 msgid "You don't have permission to get a report on: {0}"
 msgstr "您无权获取{0}的报表"
 
@@ -29853,7 +29767,7 @@ msgstr "您需要是系统用户才能访问此页面"
 msgid "You need to be in developer mode to edit a Standard Web Form"
 msgstr "您需要处于开发者模式才能编辑标准Web表单"
 
-#: frappe/utils/response.py:272
+#: frappe/utils/response.py:279
 msgid "You need to be logged in and have System Manager Role to be able to access backups."
 msgstr "您需要登录并具有系统管理员角色才能访问备份"
 
@@ -30019,7 +29933,7 @@ msgstr "用于邮件页脚的组织名称和地址"
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "我们已收到您的查询。我们将尽快回复。如有其他信息，请回复此邮件"
 
-#: frappe/app.py:354
+#: frappe/app.py:353
 msgid "Your session has expired, please login again to continue."
 msgstr "您的会话已过期，请重新登录以继续"
 
@@ -30031,7 +29945,7 @@ msgstr "您的站点正在进行维护或更新"
 msgid "Your verification code is {0}"
 msgstr "您的验证码是{0}"
 
-#: frappe/utils/data.py:1547
+#: frappe/utils/data.py:1557
 msgid "Zero"
 msgstr "零"
 
@@ -30078,7 +29992,7 @@ msgstr "插入后"
 msgid "amend"
 msgstr "修订"
 
-#: frappe/public/js/frappe/utils/utils.js:395 frappe/utils/data.py:1553
+#: frappe/public/js/frappe/utils/utils.js:395 frappe/utils/data.py:1563
 msgid "and"
 msgstr "和"
 
@@ -30135,7 +30049,7 @@ msgstr "创建"
 msgid "cyan"
 msgstr "青色"
 
-#: frappe/public/js/frappe/form/controls/duration.js:208
+#: frappe/public/js/frappe/form/controls/duration.js:218
 #: frappe/public/js/frappe/utils/utils.js:1116
 msgctxt "Days (Field: Duration)"
 msgid "d"
@@ -30250,7 +30164,7 @@ msgstr "电子邮件"
 msgid "email inbox"
 msgstr "电子邮件收件箱"
 
-#: frappe/permissions.py:412 frappe/permissions.py:423
+#: frappe/permissions.py:425 frappe/permissions.py:436
 #: frappe/public/js/frappe/form/controls/link.js:503
 msgid "empty"
 msgstr "空"
@@ -30302,7 +30216,7 @@ msgstr "灰色"
 msgid "gzip not found in PATH! This is required to take a backup."
 msgstr "在PATH中找不到gzip！这是进行备份的必要条件"
 
-#: frappe/public/js/frappe/form/controls/duration.js:209
+#: frappe/public/js/frappe/form/controls/duration.js:219
 #: frappe/public/js/frappe/utils/utils.js:1120
 msgctxt "Hours (Field: Duration)"
 msgid "h"
@@ -30336,7 +30250,7 @@ msgstr "jane@example.com"
 msgid "just now"
 msgstr "刚刚"
 
-#: frappe/desk/desktop.py:255 frappe/desk/query_report.py:289
+#: frappe/desk/desktop.py:255 frappe/desk/query_report.py:290
 msgid "label"
 msgstr "标签"
 
@@ -30376,7 +30290,7 @@ msgstr "需要登录"
 msgid "long"
 msgstr "长整型"
 
-#: frappe/public/js/frappe/form/controls/duration.js:210
+#: frappe/public/js/frappe/form/controls/duration.js:220
 #: frappe/public/js/frappe/utils/utils.js:1124
 msgctxt "Minutes (Field: Duration)"
 msgid "m"
@@ -30566,7 +30480,7 @@ msgstr "响应"
 msgid "restored {0} as {1}"
 msgstr "已将{0}恢复为{1}"
 
-#: frappe/public/js/frappe/form/controls/duration.js:211
+#: frappe/public/js/frappe/form/controls/duration.js:221
 #: frappe/public/js/frappe/utils/utils.js:1128
 msgctxt "Seconds (Field: Duration)"
 msgid "s"
@@ -30901,7 +30815,7 @@ msgstr "{0}已退订"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0}已为{1} {2}退订"
 
-#: frappe/utils/data.py:1740
+#: frappe/utils/data.py:1750
 msgid "{0} and {1}"
 msgstr "{0}和{1}"
 
@@ -31007,6 +30921,10 @@ msgstr "第{1}行不存在{0}"
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
 msgstr "{1}中的{0}字段存在重复值，不能设置为唯一"
 
+#: frappe/database/query.py:708
+msgid "{0} fields cannot contain backticks (`): {1}"
+msgstr ""
+
 #: frappe/core/doctype/data_import/importer.py:1068
 msgid "{0} format could not be determined from the values in this column. Defaulting to {1}."
 msgstr "无法根据此列值确定{0}格式，默认使用{1}"
@@ -31026,10 +30944,6 @@ msgstr "{0}小时"
 #: frappe/core/doctype/user_permission/user_permission.py:77
 msgid "{0} has already assigned default value for {1}."
 msgstr "{0}已为{1}分配默认值"
-
-#: frappe/email/doctype/newsletter/newsletter.py:380
-msgid "{0} has been successfully added to the Email Group."
-msgstr "{0}已成功加入邮件组"
 
 #: frappe/email/queue.py:123
 msgid "{0} has left the conversation in {1} {2}"
@@ -31101,6 +31015,10 @@ msgstr "{0}类似于{1}"
 msgid "{0} is mandatory"
 msgstr "{0}是必填项"
 
+#: frappe/database/query.py:485
+msgid "{0} is not a child table of {1}"
+msgstr ""
+
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.py:50
 msgid "{0} is not a field of doctype {1}"
 msgstr "{0}不是文档类型{1}的字段"
@@ -31122,7 +31040,7 @@ msgid "{0} is not a valid DocType for Dynamic Link"
 msgstr "{0}不是有效的动态链接文档类型"
 
 #: frappe/email/doctype/email_group/email_group.py:131
-#: frappe/utils/__init__.py:200
+#: frappe/utils/__init__.py:203
 msgid "{0} is not a valid Email Address"
 msgstr "{0}不是有效的电子邮箱地址"
 
@@ -31130,11 +31048,11 @@ msgstr "{0}不是有效的电子邮箱地址"
 msgid "{0} is not a valid ISO 3166 ALPHA-2 code."
 msgstr "{0}不是有效的ISO 3166 ALPHA-2代码"
 
-#: frappe/utils/__init__.py:168
+#: frappe/utils/__init__.py:171
 msgid "{0} is not a valid Name"
 msgstr "{0}不是有效的名称"
 
-#: frappe/utils/__init__.py:147
+#: frappe/utils/__init__.py:150
 msgid "{0} is not a valid Phone Number"
 msgstr "{0}不是有效的电话号码"
 
@@ -31142,11 +31060,11 @@ msgstr "{0}不是有效的电话号码"
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
 msgstr "{0}不是有效的工作流状态。请更新工作流后重试"
 
-#: frappe/permissions.py:796
+#: frappe/permissions.py:809
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0}不是{1}的有效父文档类型"
 
-#: frappe/permissions.py:816
+#: frappe/permissions.py:829
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0}不是{1}的有效父字段"
 
@@ -31234,23 +31152,23 @@ msgstr "{0}分钟前"
 msgid "{0} months ago"
 msgstr "{0}个月前"
 
-#: frappe/model/document.py:1791
+#: frappe/model/document.py:1793
 msgid "{0} must be after {1}"
 msgstr "{0}必须在{1}之后"
 
-#: frappe/model/document.py:1550
+#: frappe/model/document.py:1552
 msgid "{0} must be beginning with '{1}'"
 msgstr "{0}必须以'{1}'开头"
 
-#: frappe/model/document.py:1552
+#: frappe/model/document.py:1554
 msgid "{0} must be equal to '{1}'"
 msgstr "{0}必须等于'{1}'"
 
-#: frappe/model/document.py:1548
+#: frappe/model/document.py:1550
 msgid "{0} must be none of {1}"
 msgstr "{0}不能是{1}中的任何一项"
 
-#: frappe/model/document.py:1546 frappe/utils/csvutils.py:161
+#: frappe/model/document.py:1548 frappe/utils/csvutils.py:161
 msgid "{0} must be one of {1}"
 msgstr "{0}必须是{1}中的一项"
 
@@ -31262,7 +31180,7 @@ msgstr "需先设置{0}"
 msgid "{0} must be unique"
 msgstr "{0}必须唯一"
 
-#: frappe/model/document.py:1554
+#: frappe/model/document.py:1556
 msgid "{0} must be {1} {2}"
 msgstr "{0}必须为{1}{2}"
 
@@ -31291,16 +31209,12 @@ msgstr "{1}中的第{0}项"
 msgid "{0} of {1} ({2} rows with children)"
 msgstr "{1}中的第{0}项（含{2}行子项）"
 
-#: frappe/email/doctype/newsletter/newsletter.js:205
-msgid "{0} of {1} sent"
-msgstr "已发送{1}中的{0}"
-
-#: frappe/utils/data.py:1555
+#: frappe/utils/data.py:1565
 msgctxt "Money in words"
 msgid "{0} only."
 msgstr "仅{0}"
 
-#: frappe/utils/data.py:1730
+#: frappe/utils/data.py:1740
 msgid "{0} or {1}"
 msgstr "{0}或{1}"
 
@@ -31337,11 +31251,11 @@ msgstr "{0}移除了其分配"
 msgid "{0} role does not have permission on any doctype"
 msgstr "{0}角色无任何文档类型权限"
 
-#: frappe/model/document.py:1784
+#: frappe/model/document.py:1786
 msgid "{0} row #{1}: "
 msgstr "{0}行#{1}："
 
-#: frappe/desk/query_report.py:612
+#: frappe/desk/query_report.py:613
 msgid "{0} saved successfully"
 msgstr "{0}保存成功"
 
@@ -31453,7 +31367,7 @@ msgstr "{0}{1}不存在，请选择新合并目标"
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0}{1}关联了以下已提交文档：{2}"
 
-#: frappe/model/document.py:256 frappe/permissions.py:567
+#: frappe/model/document.py:256 frappe/permissions.py:580
 msgid "{0} {1} not found"
 msgstr "未找到{0}{1}"
 
@@ -31606,11 +31520,11 @@ msgstr "{{{0}}}不是有效字段名模式，应为{{field_name}}"
 msgid "{} Complete"
 msgstr "已完成{}"
 
-#: frappe/utils/data.py:2488
+#: frappe/utils/data.py:2522
 msgid "{} Invalid python code on line {}"
 msgstr "第{}行存在无效Python代码"
 
-#: frappe/utils/data.py:2497
+#: frappe/utils/data.py:2531
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "可能存在无效Python代码：<br>{}"
 
@@ -31632,7 +31546,7 @@ msgstr "{}字段不能为空"
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{}已被禁用，需勾选{}方可启用"
 
-#: frappe/utils/data.py:135
+#: frappe/utils/data.py:145
 msgid "{} is not a valid date string."
 msgstr "{}不是有效日期字符串"
 

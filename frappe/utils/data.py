@@ -1566,6 +1566,7 @@ def money_in_words(
 
 	if not fraction_currency:
 		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True)
+		fraction_currency = _(fraction_currency, context="money_in_words")  # @dokos
 
 	number_format = get_number_format()
 
@@ -2396,7 +2397,7 @@ def markdown(markdown_text: str) -> Optional["UnicodeWithAttrs"]:
 	return md_to_html(markdown_text)
 
 
-def block_editor_json_to_html(json: str | dict | list, context: dict):
+def block_editor_json_to_html(json: str | dict | list, context: dict):  # noqa: F811
 	from frappe.utils.block_editor import block_editor_json_to_html
 
 	return block_editor_json_to_html(json, context)

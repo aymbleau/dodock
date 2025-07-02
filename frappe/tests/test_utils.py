@@ -273,7 +273,7 @@ class TestMoney(IntegrationTestCase):
 	def test_money_in_words_without_fraction(self):
 		# VND doesn't have fractions
 		words = money_in_words("42.01", "VND")
-		self.assertEqual(words, "VND Forty Two only.")
+		self.assertEqual(words, "Dong Forty Two only.")  # @dokos
 
 
 class TestDataManipulation(IntegrationTestCase):

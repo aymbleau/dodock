@@ -1565,8 +1565,8 @@ def money_in_words(
 		main_currency = d.get("currency", "EUR")
 
 	if not fraction_currency:
-		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True) or "Cent"
-		fraction_currency = _(fraction_currency, context="money_in_words")
+		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True)
+		fraction_currency = _(fraction_currency, context="money_in_words")  # @dokos
 
 	number_format = get_number_format()
 
@@ -1576,7 +1576,10 @@ def money_in_words(
 	symbol_on_right = frappe.db.get_value("Currency", main_currency, "symbol_on_right", cache=True)  # @dokos
 
 	fraction_units = frappe.db.get_value("Currency", main_currency, "fraction_units", cache=True)
-	fraction_length = math.ceil(math.log10(fraction_units)) or number_format.precision
+	if fraction_units:
+		fraction_length = math.ceil(math.log10(fraction_units))
+	elif not fraction_units or not fraction_currency:
+		fraction_units = fraction_length = 0
 
 	n = f"%.{fraction_length}f" % number
 
@@ -2394,7 +2397,7 @@ def markdown(markdown_text: str) -> Optional["UnicodeWithAttrs"]:
 	return md_to_html(markdown_text)
 
 
-def block_editor_json_to_html(json: str | dict | list, context: dict):
+def block_editor_json_to_html(json: str | dict | list, context: dict):  # noqa: F811
 	from frappe.utils.block_editor import block_editor_json_to_html
 
 	return block_editor_json_to_html(json, context)

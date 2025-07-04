@@ -1,5 +1,6 @@
 # Copyright (c) 2019, Frappe Technologies and contributors
 # License: MIT. See LICENSE
+import time  # @dokos
 from urllib.parse import urljoin
 
 import requests
@@ -123,6 +124,8 @@ class TestConnectedApp(IntegrationTestCase):
 		self.assertEqual(resp.json().get("message"), self.user_name)
 
 	def tearDown(self):
+		time.sleep(2)  # @dokos
+
 		def delete_if_exists(attribute):
 			doc = getattr(self, attribute, None)
 			if doc:

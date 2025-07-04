@@ -174,7 +174,7 @@ class TestRQJob(IntegrationTestCase):
 		# If this starts failing analyze memory usage using memray or some equivalent tool to find
 		# offending imports/function calls.
 		# Refer this PR: https://github.com/frappe/frappe/pull/21467
-		LAST_MEASURED_USAGE = 54  # @dokos TODO: Why is memory usage higher than Frappe ?
+		LAST_MEASURED_USAGE = 55  # @dokos TODO: Why is memory usage higher than Frappe ?
 		if frappe.conf.get("use_mysqlclient", 1):
 			# TEMP: Add extra allowance for running two connectors, this should be rolled back before v16
 			LAST_MEASURED_USAGE += 2

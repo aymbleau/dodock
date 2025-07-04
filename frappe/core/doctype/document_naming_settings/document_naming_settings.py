@@ -125,7 +125,7 @@ class DocumentNamingSettings(Document):
 			self.validate_series_name(series)
 
 		if options and self.user_must_always_select:
-			options = [""] + options
+			options = ["", *options]
 
 		default = options[0] if options else ""
 
@@ -165,7 +165,11 @@ class DocumentNamingSettings(Document):
 		options = self.get_options_list(self.naming_series_options)
 		for series in options:
 			if stripped_series(series) in existing_series:
-				frappe.throw(_("Series {0} already used in {1}").format(series, existing_series[series]))
+				frappe.throw(
+					_("Series {0} already used in {1}").format(
+						series, existing_series[stripped_series(series)]
+					)
+				)
 			validate_series(dt, series)
 
 	def validate_series_name(self, series):

@@ -17,7 +17,7 @@ from frappe.core.doctype.communication.email import validate_email
 from frappe.core.doctype.communication.mixins import CommunicationEmailMixin
 from frappe.core.utils import get_parent_doc
 from frappe.model.document import Document
-from frappe.query_builder import DocType, Interval
+from frappe.query_builder import Interval
 from frappe.query_builder.functions import Now
 from frappe.utils import (
 	cint,
@@ -109,14 +109,30 @@ class Communication(Document, CommunicationEmailMixin):
 		if not days:
 			return
 
-		table = DocType("Communication")
-		frappe.db.delete(
-			table,
-			filters=(
+		table = frappe.qb.DocType("Communication")
+		table2 = frappe.qb.DocType("Communication Link")
+
+		comms = (
+			frappe.qb.from_(table)
+			.select(table.name)
+			.where(
 				(table.modified < (Now() - Interval(days=days)))
 				& (table.status == "Open")
 				& (table.sent_or_received == "Received")
 				& (table.reference_name.isnull())
+			)
+		).run(pluck="name")
+
+		if not comms:
+			return
+
+		frappe.db.delete("Communication", comms)
+		frappe.db.delete(
+			"Communication Link",
+			filters=(
+				(table2.parent.isin(comms))
+				& (table2.parenttype == "Communication")
+				& (table2.parentfield == "timeline_links")
 			),
 		)
 

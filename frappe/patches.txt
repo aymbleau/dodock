@@ -276,6 +276,7 @@ execute:frappe.delete_doc_if_exists("Workspace", "build", force=1)
 frappe.patches.dokos.v4_0.set_is_public_for_summary_card
 frappe.patches.dokos.v4_0.rename_home_and_attachments_folders
 frappe.patches.dokos.v4_0.correctly_init_domains
+frappe.patches.dokos.v4_0.delete_orphan_communication_links
 # @dokos
 
 execute:frappe.delete_doc_if_exists("DocType", "Error Snapshot")

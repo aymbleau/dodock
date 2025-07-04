@@ -467,3 +467,64 @@ def create_email_account() -> "EmailAccount":
 			"enable_automatic_linking": 1,
 		}
 	).insert(ignore_permissions=True)
+
+
+class TestCommunicationAutoDelete(FrappeTestCase):
+	def test_clear_old_logs(self):
+		from frappe.core.doctype.communication.communication import Communication
+		from frappe.utils import add_to_date
+
+		Communication.clear_old_logs(1)
+
+		doc: Communication = frappe.new_doc("Communication")  # type: ignore
+		doc.communication_type = "Communication"
+		doc.content = "test: clear_old_logs"
+		doc.sent_or_received = "Received"
+		doc.append(
+			"timeline_links",
+			{
+				"link_doctype": "Contact",
+				"link_name": frappe.db.get_value("Contact", {}),
+			},
+		)
+		doc.insert(ignore_permissions=True)
+		doc.db_set("modified", add_to_date(None, days=-7), update_modified=False)
+
+		# Ensure that expected values are correct before actually testing the feature
+		self.assertLess(str(doc.modified), str(add_to_date(None, days=-1)))
+		self.assertEqual(doc.status, "Open")
+		self.assertEqual(doc.sent_or_received, "Received")
+		self.assertFalse(doc.reference_name)
+
+		# Check that the old comms are fully deleted, including child tables
+		Communication.clear_old_logs(1)
+		self.assertFalse(frappe.db.exists("Communication", doc.name))
+		self.assertFalse(frappe.db.exists("Communication Link", doc.timeline_links[0].name))
+		with self.assertRaises(frappe.DoesNotExistError):
+			doc.reload()
+
+	def test_patch_orphan_communication_links(self):
+		from frappe.core.doctype.communication.communication import Communication
+		from frappe.patches.dokos.v4_0.delete_orphan_communication_links import execute
+
+		doc: Communication = frappe.new_doc("Communication")  # type: ignore
+		doc.communication_type = "Communication"
+		doc.content = "test: clear_old_logs"
+		doc.sent_or_received = "Received"
+		doc.append(
+			"timeline_links",
+			{
+				"link_doctype": "Contact",
+				"link_name": frappe.db.get_value("Contact", {}),
+			},
+		)
+		doc.insert(ignore_permissions=True)
+
+		# Generate the wrong behavior first before actually testing the feature
+		frappe.db.delete("Communication", [doc.name])
+		self.assertFalse(frappe.db.exists("Communication", doc.name))
+		self.assertTrue(frappe.db.exists("Communication Link", doc.timeline_links[0].name))
+
+		# Check that the patch fixes the issue
+		execute()
+		self.assertFalse(frappe.db.exists("Communication Link", doc.timeline_links[0].name))

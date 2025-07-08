@@ -3,6 +3,9 @@
 import json
 import os
 
+from studio.api import get_app_components
+from studio.utils import camel_case_to_kebab_case
+
 import frappe
 from frappe.website.page_renderers.document_page import DocumentPage
 from frappe.website.website_generator import WebsiteGenerator

@@ -150,7 +150,8 @@ ui_tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
   before_script:
     - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - bench init dokos-bench --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - cd dokos-bench
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
@@ -172,7 +173,7 @@ ui_tests:
     # https://docs.cypress.io/guides/getting-started/installing-cypress#Linux-Prerequisites
     - bench --site test_site execute frappe.utils.install.complete_setup_wizard
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
-    # - npx nyc instrument -x 'frappe/public/dist/**' -x 'frappe/public/js/lib/**' -x '**/*.bundle.js' --compact=false --in-place frappe
+    - (cd apps/frappe; npx nyc instrument -x 'frappe/public/dist/**' -x 'frappe/public/js/lib/**' -x '**/*.bundle.js' --compact=false --in-place frappe)
     - /ci-utils/section.sh end ui-setup
   script:
     - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
@@ -184,9 +185,12 @@ ui_tests:
     - for f in ./*.log*; do echo "LOG $f"; cat $f; done
     - wait
     - mkdir -p artifacts/videos artifacts/screenshots
+    - mv cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
+    - mv cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
     - mv apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
     - mv apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
     - mv sites/coverage.xml artifacts/ 2>/dev/null || true
+    - mv artifacts/ ..
   timeout: 2h
   artifacts:
     when: always

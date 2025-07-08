@@ -178,15 +178,22 @@ ui_tests:
     - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
     - kill -s SIGINT $FRAPPE_SERVER_PID
     - sleep 5
-    - ( tail -f /home/runner/frappe-bench/sites/coverage.xml & ) | grep -q "\/coverage"
+    - ( tail -f sites/coverage.xml & ) | grep -q "\/coverage"
     - cat bench_start.log || true
     - cd logs
     - for f in ./*.log*; do echo "LOG $f"; cat $f; done
     - wait
+    - mkdir -p artifacts/videos artifacts/screenshots
+    - mv apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
+    - mv apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
+    - mv sites/coverage.xml artifacts/ 2>/dev/null || true
   timeout: 2h
   artifacts:
     when: always
     paths:
-      - apps/frappe/cypress/videos/**/*.mp4
-      - apps/frappe/cypress/screenshots/**/*.png
+      - artifacts/
     expire_in: 1 day
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: artifacts/coverage.xml

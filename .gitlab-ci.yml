@@ -184,13 +184,13 @@ ui_tests:
     - cd logs
     - for f in ./*.log*; do echo "LOG $f"; cat $f; done
     - wait
+  after_script:
     - mkdir -p artifacts/videos artifacts/screenshots
-    - mv cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
-    - mv cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
-    - mv apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
-    - mv apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
-    - mv sites/coverage.xml artifacts/ 2>/dev/null || true
-    - mv artifacts/ ..
+    - mv dokos-bench/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
+    - mv dokos-bench/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
+    - mv dokos-bench/apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
+    - mv dokos-bench/apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
+    - mv dokos-bench/sites/coverage.xml artifacts/ 2>/dev/null || true
   timeout: 2h
   artifacts:
     when: always

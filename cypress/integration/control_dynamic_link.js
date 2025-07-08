@@ -147,6 +147,8 @@ context("Dynamic Link", () => {
 			scrollBehavior: false,
 		});
 
+		cy.get_field("doc_id").click();
+
 		//Checking if the system throws error
 		cy.get(".modal-title").should("have.text", "Error");
 		cy.get(".msgprint").should(

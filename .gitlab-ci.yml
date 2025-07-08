@@ -126,3 +126,67 @@ semgrep:
   rules:
   - if: $CI_MERGE_REQUEST_IID
   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+ui_tests:
+  image: $DOCLI_IMAGE
+  stage: Test
+  rules:
+    - if: $SKIP_TESTS == "true"
+      when: never
+    - if: $CI_COMMIT_TAG != null
+      allow_failure: true  # Prevent flaky tests from breaking releases
+    - when: always
+  services:
+    - name: mariadb:11.8
+      command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
+    - name: redis
+      alias: redis_queue
+    - name: redis
+      alias: redis_cache
+    - name: rnwood/smtp4dev:3.7.1
+      alias: smtp4dev
+  variables:
+    MYSQL_DATABASE: "test_dodock"
+    MYSQL_ROOT_PASSWORD: "test_dodock"
+  before_script:
+    - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
+    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - /ci-utils/setup-redis.sh v1
+    - /ci-utils/patch-procfile.sh v1
+    - cp -r apps/frappe/test_sites/test_site sites/
+    - bench setup requirements --dev
+    - bench start > bench_start.log &
+    - export FRAPPE_SERVER_PID=$!
+    - bench build --app frappe &
+    - build_pid=$!
+    - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
+    - bench --site test_site add-to-hosts
+    - wait $build_pid
+    - /ci-utils/section.sh end bench-setup
+    - /ci-utils/section.sh collapsed ui-setup "Setting up UI tests"
+    - sudo install -d -m 0755 /etc/apt/keyrings
+    - wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O- | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
+    - echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" | sudo tee -a /etc/apt/sources.list.d/mozilla.list > /dev/null
+    - sudo apt-get update -y
+    - sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb firefox
+    # https://docs.cypress.io/guides/getting-started/installing-cypress#Linux-Prerequisites
+    - bench --site test_site execute frappe.utils.install.complete_setup_wizard
+    - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
+    # - npx nyc instrument -x 'frappe/public/dist/**' -x 'frappe/public/js/lib/**' -x '**/*.bundle.js' --compact=false --in-place frappe
+    - /ci-utils/section.sh end ui-setup
+  script:
+    - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
+    - kill -s SIGINT $FRAPPE_SERVER_PID
+    - sleep 5
+    - ( tail -f /home/runner/frappe-bench/sites/coverage.xml & ) | grep -q "\/coverage"
+    - cat bench_start.log || true
+    - cd logs
+    - for f in ./*.log*; do echo "LOG $f"; cat $f; done
+    - wait
+  timeout: 2h
+  artifacts:
+    when: always
+    paths:
+      - apps/frappe/cypress/videos/**/*.mp4
+      - apps/frappe/cypress/screenshots/**/*.png
+    expire_in: 1 day

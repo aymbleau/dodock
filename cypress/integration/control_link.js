@@ -117,8 +117,7 @@ context("Control Link", () => {
 			cy.wait("@search_link");
 			cy.get("@input").type(todos[0]).blur();
 			cy.wait("@validate_link");
-			cy.get("@input").focus(); // @dokos
-			cy.wait(500); // @dokos
+			cy.get("@input").trigger("mouseover");
 			cy.get(".frappe-control[data-fieldname=link] .btn-open")
 				.should("be.visible")
 				.should("have.attr", "href", `/app/todo/${todos[0]}`);

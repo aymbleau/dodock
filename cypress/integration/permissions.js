@@ -2,6 +2,7 @@ context.skip("Permissions API", () => {
 	before(() => {
 		cy.visit("/login");
 		cy.remove_role("frappe@example.com", "System Manager");
+		cy.visit("/app");
 	});
 
 	it("Checks permissions via `has_perm` for Kanban Board DocType", () => {

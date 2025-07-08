@@ -26,6 +26,7 @@ import "cypress-real-events/support";
 //
 // -- This is will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... });
+
 Cypress.Commands.add("login", (email, password) => {
 	if (!email) {
 		email = Cypress.config("testUser") || "Administrator";
@@ -193,6 +194,9 @@ Cypress.Commands.add("get_field", (fieldname, fieldtype = "Data") => {
 	if (fieldtype === "Code") {
 		selector = `[data-fieldname="${fieldname}"] .ace_text-input`;
 	}
+	if (fieldtype === "Markdown Editor") {
+		selector = `[data-fieldname="${fieldname}"] .ace-editor-target`;
+	}
 
 	return cy.get(selector).first();
 });
@@ -233,7 +237,6 @@ Cypress.Commands.add(
 			selector += ` [data-fieldname="${fieldname}"]`;
 			return cy.get(selector).find(".form-control:visible, .static-area:visible").first();
 		}
-
 		return cy.get(selector);
 	}
 );
@@ -301,10 +304,9 @@ Cypress.Commands.add("save", () => {
 	cy.get(`.page-container:visible button[data-label="Save"]`).click({ force: true });
 	cy.wait("@save_call");
 });
-
 Cypress.Commands.add("hide_dialog", () => {
 	cy.wait(500);
-	cy.get_open_dialog().find(".btn-modal-close").click();
+	cy.get_open_dialog().focus().find(".btn-modal-close").click();
 	cy.get(".modal:visible").should("not.exist");
 });
 

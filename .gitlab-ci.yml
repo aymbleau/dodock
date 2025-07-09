@@ -150,7 +150,8 @@ ui_tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
   before_script:
     - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
-    - bench init /tmp/dokos-bench --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
+    - cp -R "$CI_PROJECT_DIR/" /tmp/frappe
+    - bench init /tmp/dokos-bench --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /tmp/frappe
     - cd /tmp/dokos-bench
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1

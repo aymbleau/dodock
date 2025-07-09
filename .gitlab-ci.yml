@@ -167,10 +167,10 @@ ui_tests:
     - /ci-utils/section.sh end bench-setup
     - /ci-utils/section.sh collapsed ui-setup "Setting up UI tests"
     - sudo install -d -m 0755 /etc/apt/keyrings
-    - wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O- | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
-    - echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" | sudo tee -a /etc/apt/sources.list.d/mozilla.list > /dev/null
+    - wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo tee /etc/apt/keyrings/google.asc >/dev/null
+    - echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google.asc] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee -a /etc/apt/sources.list.d/google.list
     - sudo apt-get update -y
-    - sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb firefox
+    - sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb google-chrome-stable
     # https://docs.cypress.io/guides/getting-started/installing-cypress#Linux-Prerequisites
     - bench --site test_site execute frappe.utils.install.complete_setup_wizard
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
@@ -180,7 +180,7 @@ ui_tests:
   script:
     - cd /tmp/dokos-bench
     - source /tmp/dokos-bench/env/bin/activate
-    - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
+    - bench --site test_site run-ui-tests --browser $(which google-chrome) frappe --with-coverage --headless
     - kill -s SIGINT $FRAPPE_SERVER_PID
     - sleep 5
     - ( tail -f sites/coverage.xml & ) | grep -q "\/coverage"

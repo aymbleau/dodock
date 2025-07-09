@@ -232,7 +232,7 @@
        width="413.26999"
        y="328.95001"
        x="576.35999"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect40"
        transform="rotate(-81.36,453.30439,480.90389)"
@@ -248,7 +248,7 @@
        width="26.5"
        y="477.73001"
        x="627.88"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect44"
        transform="rotate(8.64,1825.9297,-581.4663)"
@@ -272,7 +272,7 @@
        width="213.67"
        y="506.51001"
        x="696.40997"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect50"
        transform="rotate(8.64,1988.0825,-556.83767)"
@@ -280,7 +280,7 @@
        width="213.67"
        y="540.08002"
        x="691.31"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect52"
        transform="rotate(8.64,1982.9658,-523.23444)"
@@ -288,7 +288,7 @@
        width="213.67"
        y="573.65002"
        x="686.21002"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect54"
        transform="rotate(-12.6,-532.71554,857.78722)"
@@ -352,7 +352,7 @@
        width="440"
        y="307.54001"
        x="207.83"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect70"
        transform="rotate(-12.6,-618.68188,1103.7249)"
@@ -368,7 +368,7 @@
        width="28.219999"
        y="499.95999"
        x="309.82999"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect74"
        transform="rotate(-12.6,-611.04126,1135.8323)"
@@ -392,7 +392,7 @@
        width="227.49001"
        y="465.95001"
        x="380.57001"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect80"
        transform="rotate(-12.6,-440.66206,1097.7532)"
@@ -400,7 +400,7 @@
        width="227.49001"
        y="498.56"
        x="387.85999"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect82"
        transform="rotate(-12.6,-433.39847,1130.369)"
@@ -408,7 +408,7 @@
        width="227.49001"
        y="531.16998"
        x="395.14999"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect84"
        height="24"
@@ -461,7 +461,7 @@
        width="499"
        y="85.480003"
        x="200.07001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect100"
        height="29"
@@ -475,7 +475,7 @@
        width="32"
        y="289.48001"
        x="282.57001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect104"
        height="24"
@@ -496,21 +496,21 @@
        width="258"
        y="294.48001"
        x="367.57001"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect110"
        height="14"
        width="258"
        y="335.48001"
        x="367.57001"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect112"
        height="14"
        width="258"
        y="376.48001"
        x="367.57001"
-       style="opacity:0.4;fill:#6195ff" />
+       style="opacity:0.4;fill:#024a70" />
     <rect
        id="rect114"
        height="153"
@@ -536,7 +536,7 @@
        width="174"
        y="369.48001"
        x="372.07001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect122"
        height="142"
@@ -550,7 +550,7 @@
        width="174"
        y="397.48001"
        x="372.07001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <path
        id="path126"
        transform="translate(-152.16,-191.26)"

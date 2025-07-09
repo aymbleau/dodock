@@ -40,6 +40,7 @@ frappe.views.BaseList = class BaseList {
 			// make view
 			this.setup_page,
 			this.setup_side_bar,
+			this.setup_side_overlay, // @dokos
 			this.setup_main_section,
 			this.setup_view,
 			this.setup_view_menu,
@@ -313,6 +314,18 @@ frappe.views.BaseList = class BaseList {
 			parent: this.$page.find(".layout-side-section"),
 			page: this.page,
 			list_view: this,
+		});
+	}
+
+	setup_side_overlay() {
+		// @dokos
+		if (this.page.disable_list_side_overlay) {
+			return;
+		}
+
+		this.list_sidebar = new frappe.views.list_overlay({
+			title: this.overlay_title,
+			parent: this.$page.find(".layout-main"),
 		});
 	}
 

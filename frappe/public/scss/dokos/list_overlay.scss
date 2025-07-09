@@ -1,0 +1,8 @@
+.list-overlay-sidebar {
+	right: 0 !important;
+	background-color: var(--fg-color);
+	transition-property: all;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition-duration: 150ms;
+	z-index: 99;
+}

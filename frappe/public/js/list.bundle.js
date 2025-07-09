@@ -15,6 +15,8 @@ import "./frappe/list/base_list.js";
 import "./frappe/list/list_view.js";
 import "./frappe/list/list_factory.js";
 
+import "./frappe/list/base_overlay.js"; // @dokos
+
 import "./frappe/list/list_view_select.js";
 import "./frappe/list/list_sidebar.js";
 import "./frappe/list/list_sidebar.html";

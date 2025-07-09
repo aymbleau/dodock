@@ -23,23 +23,19 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 	renderCurrentStep() {
 		const stepConfig = this.getCurrentStepConfig();
 		const container = this.content.querySelector(".multioptions-select-container");
-
-		// Clear previous content
 		container.innerHTML = "";
 
-		// Add title
-		const titleDiv = document.createElement("div");
-		titleDiv.className = "title";
-		titleDiv.textContent = stepConfig.title || "";
-		container.appendChild(titleDiv);
+		// Step title and progress
+		const header = document.createElement("div");
+		header.className = "mb-4 w-100";
+		header.innerHTML = `
+			<div class="small text-muted">${__("Step")} ${this.currentStep + 1} ${__("of")} ${
+			this.steps.length
+		}</div>
+			<h3 class="fw-semibold mb-3">${stepConfig.title || ""}</h3>
+		`;
+		container.appendChild(header);
 
-		// Add progress indicator if more than one step
-		if (this.steps.length > 1) {
-			const progressDiv = this.createProgressIndicator();
-			container.appendChild(progressDiv);
-		}
-
-		// Add step content
 		if (stepConfig.type === "options") {
 			const optionsDiv = this.createOptionsStep(stepConfig);
 			container.appendChild(optionsDiv);
@@ -48,46 +44,45 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 			container.appendChild(formDiv);
 		}
 
-		// Add navigation buttons
-		const navDiv = this.createNavigation();
+		const navDiv = this.createNavigation(stepConfig.type);
 		container.appendChild(navDiv);
-	}
-
-	createProgressIndicator() {
-		const progressContainer = document.createElement("div");
-		progressContainer.className = "step-progress";
-		progressContainer.innerHTML = `
-	  <div class="progress-bar">
-		<div class="progress-fill" style="width: ${
-			((this.currentStep + 1) / this.steps.length) * 100
-		}%"></div>
-	  </div>
-	  <div class="step-indicator">
-		Étape ${this.currentStep + 1} sur ${this.steps.length}
-	  </div>
-	`;
-		return progressContainer;
 	}
 
 	createOptionsStep(stepConfig) {
 		const optionsDiv = document.createElement("div");
-		optionsDiv.className = "multioptions-select-options";
+		optionsDiv.className = "w-100 d-flex flex-column gap-3 mb-4";
 
-		const options = stepConfig.options.map((option) =>
-			this.createOptionButton(option, stepConfig)
-		);
-		options.forEach((option) => optionsDiv.appendChild(option));
+		stepConfig.options.forEach((option) => {
+			const optionBtn = document.createElement("button");
+			optionBtn.className =
+				"d-flex align-items-start gap-3 rounded border p-3 text-start bg-white option-tile w-100";
+			optionBtn.innerHTML = `
+				<div class="text-primary fs-4 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #f1f5ff; border-radius: .375rem;">
+					${frappe.utils.icon(option.icon || "file", "md")}
+				</div>
+				<div class="flex-grow-1">
+					<div class="fw-semibold">${option.label}</div>
+					<div class="text-muted small">${option.description || ""}</div>
+				</div>
+			`;
+			optionBtn.addEventListener("click", () => {
+				this.stepData[stepConfig.fieldname] = option.value || option.label;
+				if (option.action) option.action();
+				this.currentStep < this.steps.length - 1 ? this.nextStep() : this.finish();
+			});
+			optionsDiv.appendChild(optionBtn);
+		});
 
 		return optionsDiv;
 	}
 
 	createFormStep(stepConfig) {
 		const formDiv = document.createElement("div");
-		formDiv.className = "multioptions-form-step";
+		formDiv.className = "multioptions-form-step w-100";
 
 		stepConfig.fields.forEach((field) => {
 			const fieldContainer = document.createElement("div");
-			fieldContainer.className = "form-group";
+			fieldContainer.className = "form-group mb-3";
 
 			let control = frappe.ui.form.make_control({
 				df: field,
@@ -95,126 +90,54 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 				render_input: true,
 			});
 
-			if (control.wrapper) {
-				formDiv.appendChild(fieldContainer);
-			}
+			if (control.wrapper) formDiv.appendChild(fieldContainer);
 		});
 
 		return formDiv;
 	}
 
-	setupLinkField(input, field) {
-		// Basic autocomplete setup - you can enhance this with frappe.ui.form.LinkSelector
-		input.addEventListener("input", (e) => {
-			const value = e.target.value;
-			if (value.length > 2 && field.options) {
-				// Here you would typically call frappe.db.get_list or similar
-				// For now, we'll just store the value
-				this.stepData[field.fieldname] = value;
-			}
-		});
-	}
-
-	createNavigation() {
+	createNavigation(step_type) {
 		const navDiv = document.createElement("div");
-		navDiv.className = "step-navigation";
+		navDiv.className = "d-flex justify-content-end w-100 pt-2";
 
-		// Previous button
 		if (this.currentStep > 0) {
 			const prevBtn = document.createElement("button");
-			prevBtn.className = "btn btn-default mr-3";
+			prevBtn.className = "btn btn-default mr-2";
 			prevBtn.textContent = __("Previous");
 			prevBtn.addEventListener("click", () => this.previousStep());
 			navDiv.appendChild(prevBtn);
 		}
 
-		// Next/Finish button
-		const nextBtn = document.createElement("button");
-		nextBtn.className = "btn btn-primary";
-
-		if (this.currentStep === this.steps.length - 1) {
-			nextBtn.textContent = __("Save");
-			nextBtn.addEventListener("click", () => this.finish());
-		} else {
-			nextBtn.textContent = __("Next");
-			nextBtn.addEventListener("click", () => this.nextStep());
+		if (step_type != "options") {
+			const nextBtn = document.createElement("button");
+			nextBtn.className = "btn btn-primary";
+			nextBtn.textContent =
+				this.currentStep === this.steps.length - 1 ? __("Save") : __("Next");
+			nextBtn.addEventListener("click", () => {
+				this.currentStep === this.steps.length - 1 ? this.finish() : this.nextStep();
+			});
+			navDiv.appendChild(nextBtn);
 		}
-
-		navDiv.appendChild(nextBtn);
 
 		return navDiv;
 	}
 
-	createOptionButton(option, stepConfig) {
-		const button = document.createElement("div");
-		button.className = "multioptions-select-button";
-
-		const innerButton = document.createElement("button");
-		innerButton.className =
-			"btn d-flex flex-column justify-content-center align-items-center h-100";
-
-		this.applyButtonStyles(innerButton, option);
-
-		if (option.icon) {
-			const icon = document.createElement("div");
-			icon.innerHTML = frappe.utils.icon(option.icon, "md");
-			innerButton.appendChild(icon);
-		}
-
-		const label = document.createElement("div");
-		label.textContent = option.label || "";
-		innerButton.appendChild(label);
-
-		button.appendChild(innerButton);
-
-		// Handle option selection
-		button.addEventListener("click", () => {
-			this.stepData[stepConfig.fieldname] = option.value || option.label;
-
-			if (option.action) {
-				option.action();
-			}
-
-			// Auto-advance to next step for option selections
-			if (this.currentStep < this.steps.length - 1) {
-				setTimeout(() => this.nextStep(), 300);
-			} else {
-				setTimeout(() => this.finish(), 300);
-			}
-		});
-
-		return button;
-	}
-
-	applyButtonStyles(button, option) {
-		if (option.classes) button.classList.add(option.classes);
-	}
-
 	createContainer() {
 		const container = document.createElement("div");
-		container.className = "container multioptions-select";
-
-		const innerContainer = document.createElement("div");
-		innerContainer.className =
-			"d-flex flex-column justify-content-center align-items-center multioptions-select-container";
-
-		container.appendChild(innerContainer);
+		container.className = "multioptions-select w-100 p-4";
+		const inner = document.createElement("div");
+		inner.className =
+			"multioptions-select-container d-flex flex-column align-items-start w-100";
+		container.appendChild(inner);
 		return container;
 	}
 
 	nextStep() {
-		// Collect form data if current step is a form
 		const currentStepConfig = this.getCurrentStepConfig();
-		if (currentStepConfig.type === "form") {
-			this.collectFormData();
-		}
-
-		// Validate current step
-		if (this.validateCurrentStep()) {
-			if (this.currentStep < this.steps.length - 1) {
-				this.currentStep++;
-				this.renderCurrentStep();
-			}
+		if (currentStepConfig.type === "form") this.collectFormData();
+		if (this.validateCurrentStep() && this.currentStep < this.steps.length - 1) {
+			this.currentStep++;
+			this.renderCurrentStep();
 		}
 	}
 
@@ -226,57 +149,41 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 	}
 
 	collectFormData() {
-		const formInputs = this.content.querySelectorAll("[data-fieldname]");
-		formInputs.forEach((input) => {
-			const fieldname = input.dataset.fieldname;
-			this.stepData[fieldname] = input.value;
+		const inputs = this.content.querySelectorAll("[data-fieldname]");
+		inputs.forEach((input) => {
+			this.stepData[input.dataset.fieldname] = input.value;
 		});
 	}
 
 	validateCurrentStep() {
-		const stepConfig = this.getCurrentStepConfig();
-
-		if (stepConfig.type === "form") {
+		const step = this.getCurrentStepConfig();
+		if (step.type === "form") {
 			this.collectFormData();
-
-			// Check required fields
-			const requiredFields = stepConfig.fields.filter((field) => field.reqd);
-			for (let field of requiredFields) {
-				if (!this.stepData[field.fieldname]) {
-					frappe.msgprint(`Le champ "${field.label}" est requis.`);
-					return false;
-				}
+			const missing = step.fields.filter((f) => f.reqd && !this.stepData[f.fieldname]);
+			if (missing.length > 0) {
+				frappe.msgprint(__("Field {0} is required", [missing[0].label]));
+				return false;
 			}
 		}
-
 		return true;
 	}
 
 	finish() {
 		if (this.validateCurrentStep()) {
 			this.dialog.hide();
-
-			if (this.onComplete) {
-				this.onComplete(this.stepData);
-			}
+			if (this.onComplete) this.onComplete(this.stepData);
 		}
 	}
 
 	createDialog() {
 		this.dialog = new frappe.ui.Dialog({
-			title: this.dialog_title || __("Assistant"),
-			fields: [
-				{
-					fieldtype: "HTML",
-					fieldname: "content",
-				},
-			],
+			fields: [{ fieldtype: "HTML", fieldname: "content" }],
 			size: this.size || "large",
 			onhide: () => {
 				this.dialog.is_visible = false;
 			},
 		});
-
+		this.dialog.header.hide();
 		this.dialog.get_field("content").wrapper.appendChild(this.content);
 		this.dialog.show();
 	}

@@ -175,9 +175,11 @@ ui_tests:
     - bench --site test_site execute frappe.utils.install.complete_setup_wizard
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
     - (cd apps/frappe; npx nyc instrument -x 'frappe/public/dist/**' -x 'frappe/public/js/lib/**' -x '**/*.bundle.js' --compact=false --in-place frappe)
+    - mkdir -p apps/frappe/cypress/screenshots/cypress/integration/ apps/frappe/cypress/videos/cypress/integration/
     - /ci-utils/section.sh end ui-setup
   script:
     - cd /tmp/dokos-bench
+    - source /tmp/dokos-bench/env/bin/activate
     - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
     - kill -s SIGINT $FRAPPE_SERVER_PID
     - sleep 5

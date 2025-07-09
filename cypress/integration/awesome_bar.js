@@ -71,7 +71,7 @@ context("Awesome Bar", () => {
 	it("calculates math expressions", () => {
 		cy.get("@awesome_bar").type("55 + 32");
 		cy.wait(150); // Wait a bit before hitting enter
-		cy.get("@awesome_bar").type("{downarrow}{enter}");
+		cy.get("@awesome_bar").type("{enter}"); // @dokos
 		cy.get(".modal-title").should("contain", "Result");
 		cy.get(".msgprint").should("contain", "55 + 32 = 87");
 	});

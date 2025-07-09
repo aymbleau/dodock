@@ -1,16 +1,10 @@
 /* Variables CSS */
 :root {
-	--multioptions-primary: #4f46e5;
-	--multioptions-secondary: #06b6d4;
-	--multioptions-success: #10b981;
-	--multioptions-warning: #f59e0b;
-	--multioptions-danger: #ef4444;
+	--primary-light: oklch(58.8% 0.158 241.966);
 	--multioptions-surface: #ffffff;
 	--multioptions-background: #f8fafc;
-	--multioptions-text: #0f172a;
-	--multioptions-text-muted: #64748b;
+	--multioptions-text-color: #0f172a;
 	--multioptions-border: #e2e8f0;
-	--multioptions-accent: #8b5cf6;
 	--multioptions-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1);
 	--multioptions-shadow-lg: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 	--multioptions-shadow-xl: 0 1rem 2rem rgba(0, 0, 0, 0.1);
@@ -36,11 +30,11 @@
 .multioptions-select .title {
 	font-size: 1.5rem;
 	font-weight: 600;
-	color: var(--multioptions-text);
+	color: var(--text-color);
 	margin-bottom: 0;
 	text-align: center;
 	letter-spacing: -0.025em;
-	background: linear-gradient(135deg, var(--multioptions-primary), var(--multioptions-accent));
+	background: linear-gradient(135deg, var(--primary-light), var(--primary));
 	padding: 1rem 2rem;
 	border-radius: var(--multioptions-radius);
 	color: white;
@@ -56,8 +50,6 @@
 }
 
 .multioptions-select-button {
-	width: 100%;
-	max-width: 500px;
 	transition: var(--multioptions-transition);
 }
 
@@ -72,7 +64,7 @@
 	border: 2px solid var(--multioptions-border);
 	border-radius: var(--multioptions-radius);
 	background: var(--multioptions-surface);
-	color: var(--multioptions-text);
+	color: var(--text-color);
 	font-weight: 500;
 	font-size: 1rem;
 	gap: 1rem;
@@ -84,31 +76,11 @@
 	text-align: left;
 }
 
-.multioptions-select-button button::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background: linear-gradient(
-		135deg,
-		transparent 0%,
-		rgba(255, 255, 255, 0.1) 50%,
-		transparent 100%
-	);
-	opacity: 0;
-	transition: opacity 0.3s ease;
-}
-
 .multioptions-select-button button:hover {
 	border-color: var(--primary);
+	color: var(--text-color);
 	background: var(--multioptions-background);
 	box-shadow: var(--multioptions-shadow-lg);
-}
-
-.multioptions-select-button button:hover::after {
-	opacity: 0.5;
 }
 
 .multioptions-select-button button:active {
@@ -118,82 +90,6 @@
 .multioptions-select-button button:focus {
 	outline: none;
 	box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
-}
-
-/* Styles des boutons colorés */
-.multioptions-select-button button.btn-primary {
-	background: linear-gradient(135deg, var(--multioptions-primary) 0%, #3730a3 100%);
-	color: white;
-	border-color: var(--multioptions-primary);
-}
-
-.multioptions-select-button button.btn-primary:hover {
-	background: linear-gradient(135deg, #3730a3 0%, var(--multioptions-primary) 100%);
-	border-color: #3730a3;
-}
-
-.multioptions-select-button button.btn-primary:focus {
-	box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.5);
-}
-
-.multioptions-select-button button.btn-secondary {
-	background: linear-gradient(135deg, var(--multioptions-secondary) 0%, #0891b2 100%);
-	color: white;
-	border-color: var(--multioptions-secondary);
-}
-
-.multioptions-select-button button.btn-secondary:hover {
-	background: linear-gradient(135deg, #0891b2 0%, var(--multioptions-secondary) 100%);
-	border-color: #0891b2;
-}
-
-.multioptions-select-button button.btn-secondary:focus {
-	box-shadow: 0 0 0 0.2rem rgba(6, 182, 212, 0.5);
-}
-
-.multioptions-select-button button.btn-success {
-	background: linear-gradient(135deg, var(--multioptions-success) 0%, #059669 100%);
-	color: white;
-	border-color: var(--multioptions-success);
-}
-
-.multioptions-select-button button.btn-success:hover {
-	background: linear-gradient(135deg, #059669 0%, var(--multioptions-success) 100%);
-	border-color: #059669;
-}
-
-.multioptions-select-button button.btn-success:focus {
-	box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.5);
-}
-
-.multioptions-select-button button.btn-warning {
-	background: linear-gradient(135deg, var(--multioptions-warning) 0%, #d97706 100%);
-	color: white;
-	border-color: var(--multioptions-warning);
-}
-
-.multioptions-select-button button.btn-warning:hover {
-	background: linear-gradient(135deg, #d97706 0%, var(--multioptions-warning) 100%);
-	border-color: #d97706;
-}
-
-.multioptions-select-button button.btn-warning:focus {
-	box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.5);
-}
-
-.multioptions-select-button button.btn-danger {
-	background: linear-gradient(135deg, var(--multioptions-danger) 0%, #dc2626 100%);
-	color: white;
-	border-color: var(--multioptions-danger);
-}
-
-.multioptions-select-button button.btn-danger:hover {
-	background: linear-gradient(135deg, #dc2626 0%, var(--multioptions-danger) 100%);
-	border-color: #dc2626;
-}
-
-.multioptions-select-button button.btn-danger:focus {
-	box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.5);
 }
 
 /* Styles des icônes et texte */
@@ -207,47 +103,34 @@
 	width: 40px;
 	height: 40px;
 	border-radius: var(--multioptions-radius-sm);
-	background: rgba(79, 70, 229, 0.1);
-	color: var(--multioptions-primary);
+	background: oklch(95.1% 0.026 236.824);
+	color: var(--primary);
 	transition: var(--multioptions-transition);
 }
 
 .multioptions-select-button button div:last-child {
-	font-size: 1rem;
+	font-size: 1.2rem;
 	font-weight: 500;
 	line-height: 1.2;
 	flex-grow: 1;
-}
 
-/* Couleurs d'icônes pour les différents types */
-.multioptions-select-button button.btn-primary div:first-child {
-	background: rgba(255, 255, 255, 0.2);
-	color: rgba(255, 255, 255, 0.9);
-}
-
-.multioptions-select-button button.btn-secondary div:first-child {
-	background: rgba(255, 255, 255, 0.2);
-	color: rgba(255, 255, 255, 0.9);
-}
-
-.multioptions-select-button button.btn-success div:first-child {
-	background: rgba(255, 255, 255, 0.2);
-	color: rgba(255, 255, 255, 0.9);
-}
-
-.multioptions-select-button button.btn-warning div:first-child {
-	background: rgba(255, 255, 255, 0.2);
-	color: rgba(255, 255, 255, 0.9);
-}
-
-.multioptions-select-button button.btn-danger div:first-child {
-	background: rgba(255, 255, 255, 0.2);
-	color: rgba(255, 255, 255, 0.9);
+	&:hover {
+		font-weight: 600;
+	}
 }
 
 /* Animation d'apparition */
 .multioptions-select {
 	animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Steps */
+.multioptions-select .step-progress {
+	font-weight: 600;
+}
+
+.multioptions-select .multioptions-form-step {
+	width: 100%;
 }
 
 @keyframes fadeInUp {
@@ -328,6 +211,6 @@
 
 	.multioptions-select-button button div:first-child {
 		background: rgba(79, 70, 229, 0.2);
-		color: #a78bfa;
+		color: var(--primary);
 	}
 }

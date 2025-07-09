@@ -208,7 +208,7 @@
        width="156.56"
        y="142.37"
        x="204.49001"
-       style="opacity:0.7;fill:#6195ff" />
+       style="opacity:0.7;fill:#024a70" />
     <rect
        id="rect36"
        height="4.8899999"
@@ -301,13 +301,13 @@
       <polygon
          id="polygon61"
          points="409.98,341.75 195.93,334.41 200.82,322.18 238.74,263.46 254.64,289.15 288.88,253.68 318.24,289.15 343.93,236.56 "
-         style="opacity:0.4;fill:#6195ff" />
+         style="opacity:0.4;fill:#024a70" />
       <circle
          id="circle63"
          r="11.01"
          cy="239"
          cx="230.17"
-         style="opacity:0.4;fill:#6195ff" />
+         style="opacity:0.4;fill:#024a70" />
     </g>
     <g
        id="g69"
@@ -411,7 +411,7 @@
        width="92.959999"
        y="683.46997"
        x="424.60001"
-       style="opacity:0.7;fill:#6195ff" />
+       style="opacity:0.7;fill:#024a70" />
     <rect
        id="rect98"
        transform="rotate(11.24,871.53478,-538.10331)"
@@ -419,7 +419,7 @@
        width="161.45"
        y="209.08"
        x="519.57001"
-       style="opacity:0.7;fill:#6195ff" />
+       style="opacity:0.7;fill:#024a70" />
     <rect
        id="rect100"
        transform="rotate(11.24,929.67152,-497.85638)"
@@ -479,7 +479,7 @@
        width="35.470001"
        y="424.01999"
        x="547.85999"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect116"
        transform="rotate(11.24,895.39486,-234.6321)"
@@ -608,7 +608,7 @@
        width="182.24001"
        y="602.45001"
        x="546.32001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <rect
        id="rect156"
        height="148.73"
@@ -622,7 +622,7 @@
        width="182.24001"
        y="631.77002"
        x="546.32001"
-       style="fill:#6195ff" />
+       style="fill:#024a70" />
     <path
        id="path160"
        transform="translate(-140.93,-67.23)"

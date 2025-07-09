@@ -60,7 +60,7 @@ export default {
 }
 
 .selectable-badge {
-	background-color: #6195ff;
+	background-color: #024a70;
 	color: #fff;
 }
 </style>

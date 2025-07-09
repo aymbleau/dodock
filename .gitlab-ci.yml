@@ -150,8 +150,8 @@ ui_tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
   before_script:
     - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
-    - bench init dokos-bench --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
-    - cd dokos-bench
+    - bench init /tmp/dokos-bench --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
+    - cd /tmp/dokos-bench
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
@@ -176,6 +176,7 @@ ui_tests:
     - (cd apps/frappe; npx nyc instrument -x 'frappe/public/dist/**' -x 'frappe/public/js/lib/**' -x '**/*.bundle.js' --compact=false --in-place frappe)
     - /ci-utils/section.sh end ui-setup
   script:
+    - cd /tmp/dokos-bench
     - bench --site test_site run-ui-tests --browser firefox frappe --with-coverage --headless
     - kill -s SIGINT $FRAPPE_SERVER_PID
     - sleep 5
@@ -186,11 +187,10 @@ ui_tests:
     - wait
   after_script:
     - mkdir -p artifacts/videos artifacts/screenshots
-    - mv dokos-bench/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
-    - mv dokos-bench/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
-    - mv dokos-bench/apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
-    - mv dokos-bench/apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
-    - mv dokos-bench/sites/coverage.xml artifacts/ 2>/dev/null || true
+    - mv /tmp/dokos-bench/apps/frappe/cypress/videos/**/*.mp4 artifacts/videos/ 2>/dev/null || true
+    - mv /tmp/dokos-bench/apps/frappe/cypress/screenshots/**/*.png artifacts/screenshots/ 2>/dev/null || true
+    - mv /tmp/dokos-bench/sites/coverage.xml artifacts/ 2>/dev/null || true
+    - mv /tmp/dokos-bench artifacts/bench 2>/dev/null || true
   timeout: 2h
   artifacts:
     when: always

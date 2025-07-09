@@ -1780,6 +1780,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 		this.update_checkbox();
 		this.toggle_actions_menu_button(this.$checks.length > 0);
+
+		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
 	}
 
 	toggle_tags() {

@@ -48,9 +48,6 @@ class ScheduledJobType(Document):
 		stopped: DF.Check
 	# end: auto-generated types
 
-	def autoname(self):
-		self.name = ".".join(self.method.split(".")[-2:])
-
 	def validate(self):
 		if self.frequency not in ("All", "Cron"):
 			# force logging for all events other than All/Cron

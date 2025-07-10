@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Any, Literal, NoReturn, Optional, TypeAlias, o
 import click
 from werkzeug.local import Local, release_local
 
+import frappe  # noqa: F401 Used in CRM
 from frappe.query_builder import (
 	get_query,
 	get_query_builder,

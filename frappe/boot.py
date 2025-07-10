@@ -142,6 +142,7 @@ def get_bootinfo():
 
 	bootinfo.setup_wizard_completed_apps = get_setup_wizard_completed_apps() or []
 	bootinfo.setup_wizard_not_required_apps = get_setup_wizard_not_required_apps() or []
+	print(bootinfo.setup_wizard_not_required_apps)
 	remove_apps_with_incomplete_dependencies(bootinfo)
 
 	return bootinfo
@@ -155,16 +156,20 @@ def remove_apps_with_incomplete_dependencies(bootinfo):
 			continue
 
 		for required_apps in frappe.get_hooks("required_apps", app_name=app):  # @dokos
+			print(app, required_apps)
 			required_apps = required_apps.split("/")
 			for required_app in required_apps:
 				if required_app in bootinfo.setup_wizard_not_required_apps:  # @dokos
+					print("continue", app)
 					continue
 
 				if required_app not in bootinfo.setup_wizard_completed_apps:
+					print("remove", app)
 					remove_apps.add(app)
 
 	for app in remove_apps:
 		if app in bootinfo.setup_wizard_not_required_apps:
+			print("remove", app)
 			bootinfo.setup_wizard_not_required_apps.remove(app)
 
 

@@ -17,6 +17,15 @@
 	--btn-shadow: var(--shadow-xs), var(--shadow-sm);
 	--navbar-bg: var(--fg-color);
 
+	// Typography
+	// font color
+	--heading-color: oklch(14.1% 0.005 285.823);
+	--text-neutral: oklch(14.1% 0.005 285.823);
+	--text-color: oklch(14.1% 0.005 285.823);
+	--text-muted: oklch(37% 0.013 285.805);
+	--text-light: oklch(44.2% 0.017 285.786);
+	--text-secondary-color: oklch(29.3% 0.066 243.157);
+
 	// style: Light theme
 	&[data-theme="light"] {
 		--bg-color: hsl(45 40% 98%);

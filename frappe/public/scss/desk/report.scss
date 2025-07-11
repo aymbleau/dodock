@@ -8,7 +8,6 @@
 		.form-group {
 			padding: 0px var(--padding-sm);
 			margin: var(--margin-sm) 0px;
-			min-width: 15em;
 		}
 	}
 }
@@ -85,12 +84,10 @@
 	margin-bottom: 10px;
 }
 
-.report-wrapper,
-.datatable-wrapper {
+.report-wrapper {
 	overflow: auto;
 	padding-left: 15px;
 	padding-right: 15px;
-	background-color: var(--fg-color); // @dokos
 }
 @include media-breakpoint-up(sm) {
 	.report-view {
@@ -106,14 +103,7 @@
 }
 
 .group-by-button {
-	// @dokos
 	margin: 5px;
-
-	max-width: 300px;
-	overflow: hidden !important;
-	text-overflow: ellipsis;
-
-	// .button-label { display: inline-flex; max-width: 175px; overflow: hidden; }
 }
 
 .btn {
@@ -151,8 +141,8 @@
 
 		.select-icon .icon {
 			position: absolute;
-			top: 5px;
-			right: 7px;
+			top: 7px;
+			right: 12px;
 			pointer-events: none;
 		}
 	}
@@ -160,7 +150,7 @@
 
 .report-summary {
 	// FORM
-	background-color: var(--white); // @dokos
+	background-color: var(--bg-color);
 	border-radius: var(--border-radius-md, 8px);
 	border-bottom: 1px solid $border-color;
 
@@ -201,7 +191,7 @@
 		// FORM
 		font-size: var(--text-2xl, 20px);
 		font-weight: 600;
-		//line-height: 16px;
+		line-height: 16px;
 		color: var(--text-color);
 		font-feature-settings: "tnum";
 
@@ -273,28 +263,6 @@
 
 .tree-footer {
 	margin-bottom: var(--margin-sm);
-
-	#tree-level {
-		max-width: 5rem;
-	}
-
-	// @dokos
-	.input-group {
-		display: flex;
-		gap: var(--padding-xs);
-	}
-
-	// @dokos
-	// .btn[data-action="set_tree_level"] {
-	// 	border-radius: 0;
-	// }
-
-	// @dokos
-	// .btn[data-action="expand_all_rows"],
-	// .btn[data-action="collapse_all_rows"] {
-	// 	border-top-left-radius: 0;
-	// 	border-bottom-left-radius: 0;
-	// }
 }
 
 // for sm and above

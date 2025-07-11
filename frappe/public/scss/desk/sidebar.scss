@@ -1,6 +1,6 @@
 // clean-this-file
 :root {
-	--sidebar-hover-color: white;
+	--sidebar-hover-color: #f3f3f3;
 	--sidebar-active-color: rgba(255, 255, 255, 1);
 	--sidebar-border-color: #ededed;
 	--surface-modal: rgba(255, 255, 255, 1);
@@ -10,11 +10,10 @@
 }
 [data-theme="dark"] {
 	--sidebar-hover-color: rgba(43, 43, 43, 1);
-	--sidebar-active-color: var(--subtle-accent);
+	--sidebar-active-color: rgba(66, 66, 66, 1);
 	--sidebar-border-color: #232323;
 	--surface-modal: rgb(0, 0, 0);
 	--divider-color: rgba(52, 52, 52, 1);
-	--sidebar-item-label: var(--blue-gray-100);
 }
 .underline-hover {
 	display: initial;
@@ -83,7 +82,7 @@ body {
 
 .body-sidebar {
 	width: 50px;
-	background: var(--sidebar-color); // @dokos
+	background: var(--subtle-accent);
 	border-right: 1px solid var(--sidebar-border-color);
 
 	display: flex;
@@ -94,7 +93,7 @@ body {
 
 	.body-sidebar-top {
 		flex: 1 1;
-		padding: 1px 5px 1px 5px;
+		padding: 1px;
 		width: 34px;
 		display: flex;
 		align-items: flex-start;
@@ -104,17 +103,8 @@ body {
 		gap: 2px;
 		overflow: hidden;
 		position: static;
-		font-size: var(--text-lg);
+		font-size: var(--text-base);
 		// transition: width 200ms;
-
-		.body-sidebar-top-divider {
-			border-top-width: 0.5px;
-			border-style: solid;
-			width: 80%;
-			border-color: var(--gray-200);
-			margin-left: auto;
-			margin-right: auto;
-		}
 	}
 
 	.body-sidebar-bottom {
@@ -162,7 +152,6 @@ body {
 		display: flex;
 		line-height: 0px;
 		padding: 0px;
-		margin-bottom: 2px;
 		.sidebar-item-control {
 			display: none;
 
@@ -186,7 +175,6 @@ body {
 		.sidebar-item-label {
 			display: none;
 			font-size: var(--text-md);
-			color: var(--sidebar-item-label); // @dokos
 		}
 
 		.item-anchor {
@@ -235,7 +223,6 @@ body {
 	.sidebar-item-container {
 		width: 30px;
 		position: relative;
-		margin-bottom: 0.25rem;
 		// &:hover{
 		// 	background-color: #f3f3f3;
 		// 	border-radius: 8px;
@@ -421,7 +408,6 @@ body {
 	background: var(--sidebar-active-color);
 	box-shadow: var(--shadow-sm);
 	border-radius: 8px;
-	font-weight: 600;
 }
 .overlay {
 	display: none;

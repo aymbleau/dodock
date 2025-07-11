@@ -7,6 +7,9 @@
 	--navbar-bg: var(--fg-color);
 	--bg-light-gray: oklch(96.8% 0.007 247.896);
 
+	// Sidebar
+	--sidebar-hover-color: white;
+
 	// style: Light theme
 	&[data-theme="light"] {
 		--bg-color: hsl(48, 33%, 98%);
@@ -45,5 +48,7 @@
 		--sidebar-item-icon-color: var(--yellow-500);
 		--sidebar-item-icon-border-color: var(--yellow-500);
 		--sidebar-item-icon-bg-color: var(--subtle-accent);
+		--sidebar-item-label: var(--blue-gray-100);
+		--sidebar-active-color: var(--subtle-accent);
 	}
 }

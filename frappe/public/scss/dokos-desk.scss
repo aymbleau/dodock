@@ -1,3 +1,4 @@
+@import "dodock/css_variables.scss"; // @dokos
 @import "dodock/controls.scss";
 @import "dodock/global.scss";
 @import "dodock/multi_options_dialog.scss";
@@ -5,6 +6,7 @@
 @import "dodock/link_preview.scss";
 @import "dodock/notification.scss";
 @import "dodock/page.scss";
+@import "dodock/sidebar.scss";
 
 .dodock {
 	// TODO: frappe/public/scss/desk/global.scss

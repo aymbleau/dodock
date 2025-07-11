@@ -35,6 +35,9 @@
 		--text-muted: oklch(37% 0.013 285.805);
 		--text-light: oklch(44.2% 0.017 285.786);
 		--text-secondary-color: oklch(29.3% 0.066 243.157);
+
+		// Datatable
+		--dt-text-color: var(--text-color);
 	}
 
 	// style: Dark theme

@@ -4,7 +4,7 @@
 	--dt-light-red: var(--red-50);
 	--dt-light-yellow: var(--yellow-50);
 	--dt-orange: var(--orange-500);
-	--dt-text-color: var(--text-color); // @dokos
+	--dt-text-color: var(--text-muted);
 	--dt-text-light: var(--text-light);
 	--dt-spacer-1: 0.25rem;
 	--dt-spacer-2: var(--padding-xs);
@@ -52,12 +52,12 @@
 			display: flex !important;
 		}
 		.dt-row-header {
-			background-color: var(--dt-header-cell-bg); // @dokos
+			background-color: var(--subtle-fg);
 		}
 
 		.dt-cell--header .dt-cell__content {
 			font-weight: normal;
-			background-color: var(--dt-header-cell-bg); // @dokos
+			background-color: var(--subtle-fg);
 		}
 	}
 
@@ -134,7 +134,8 @@
 	}
 
 	.dt-scrollable {
-		min-height: 40vh;
+		max-height: calc(100vh - 250px);
+		min-height: 100px;
 		scrollbar-width: thin;
 		border-top: 0 !important;
 	}

@@ -11,53 +11,6 @@
 	// TODO: frappe/public/scss/common/css_variables.scss
 	// TODO: frappe/public/scss/common/grid.scss
 
-	// style: Common to both themes
-	--border-radius: 4px;
-	--btn-height: 28px;
-	--btn-primary: var(--primary);
-	--btn-shadow: var(--shadow-xs), var(--shadow-sm);
-	--navbar-bg: var(--fg-color);
-
-	// style: Light theme
-	&[data-theme="light"] {
-		--bg-color: hsl(48, 33%, 98%);
-		--card-bg: hsl(50, 42%, 99%);
-		--fg-color: hsl(50, 42%, 99%);
-		--input-base-shadow: inset 0 0 0 1px var(--gray-400), 0 1px 0 0px var(--gray-200);
-		--primary: oklch(39.1% 0.09 240.876);
-		--timeline-badge-color: var(--blue-700);
-		--timeline-badge-bg: var(--blue-200);
-		--sidebar-item-icon-color: var(--yellow-700);
-		--sidebar-item-icon-border-color: transparent;
-		--sidebar-item-icon-bg-color: transparent;
-		--sidebar-color: hsl(42 38% 95%);
-		--subtle-fg: hsl(45 40% 98%);
-		--bg-light-gray: oklch(96.8% 0.007 247.896);
-
-		// Controls
-		--control-bg: hsl(42 38% 97%);
-		--disabled-control-bg: hsl(42 38% 95%);
-
-		// Typography
-		--heading-color: oklch(14.1% 0.005 285.823);
-		--text-neutral: oklch(14.1% 0.005 285.823);
-		--text-color: oklch(14.1% 0.005 285.823);
-		--text-muted: oklch(37% 0.013 285.805);
-		--text-light: oklch(44.2% 0.017 285.786);
-		--text-secondary-color: oklch(29.3% 0.066 243.157);
-
-		// Borders
-		--border-color: oklch(87.1% 0.006 286.286);
-		--sidebar-border-color: var(--border-color);
-	}
-
-	// style: Dark theme
-	&[data-theme="dark"] {
-		--sidebar-item-icon-color: var(--yellow-500);
-		--sidebar-item-icon-border-color: var(--yellow-500);
-		--sidebar-item-icon-bg-color: var(--subtle-accent);
-	}
-
 	// fix(form): Fix alignment of custom buttons in the form top bar
 	.custom-actions > div,
 	.custom-actions > button {
@@ -594,12 +547,12 @@
 	.list-row-col {
 		a:hover {
 			text-decoration: none;
-			color: var(--text-on-blue);
+			color: var(--text-muted);
 		}
 
 		& > [data-sort-by]:hover {
 			text-decoration: none;
-			color: var(--text-on-blue);
+			color: var(--text-muted);
 		}
 	}
 
@@ -664,9 +617,8 @@
 
 	// style(navbar): Use shadow instead of border
 	.navbar {
-		box-shadow: var(--shadow-sm);
 		background: var(--navbar-bg);
-		border-bottom: none;
+		border-bottom: 1px solid oklch(92% 0.004 286.32);
 	}
 	.navbar .nav-item {
 		line-height: inherit;

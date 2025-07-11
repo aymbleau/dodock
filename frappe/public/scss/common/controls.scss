@@ -37,11 +37,9 @@
 			position: absolute;
 			top: 0;
 			right: 8px;
-			height: var(--input-height);
+			padding: 3px;
 			z-index: 3;
 			cursor: pointer;
-			display: flex;
-			align-items: center;
 		}
 	}
 }
@@ -59,7 +57,7 @@ select.form-control {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	height: auto !important;
+	height: auto;
 	padding: 10px;
 	padding-bottom: 5px;
 	gap: 6px;
@@ -68,11 +66,11 @@ select.form-control {
 	}
 
 	.tb-selected-value {
-		display: flex;
-		margin-right: var(--margin-xs);
-		margin-bottom: var(--margin-xs);
+		display: inline-block;
+		height: auto;
 		box-shadow: none;
-		border: 1px solid var(--dark-border-color);
+		background-color: var(--bg-color);
+		border: 1px solid var(--border-color);
 	}
 }
 
@@ -84,7 +82,6 @@ select.form-control {
 	padding: 0;
 	margin-bottom: var(--margin-sm);
 	font-size: var(--text-xs);
-	//background-color: var(--control-bg);
 }
 
 .table-multiselect .awesomplete {
@@ -100,8 +97,8 @@ select.form-control {
 /* multiselect list */
 .multiselect-list {
 	.status-text {
-		line-height: 1.2;
-		vertical-align: top;
+		position: absolute;
+		top: 4px;
 	}
 
 	.dropdown-menu {
@@ -141,10 +138,6 @@ select.form-control {
 			margin-left: var(--margin-sm);
 		}
 	}
-
-	.dropdown-toggle::after {
-		float: right;
-	}
 }
 
 .frappe-control {
@@ -181,7 +174,6 @@ select.form-control {
 			padding: var(--padding-sm);
 		}
 	}
-
 	.action-btn {
 		position: absolute;
 		top: 0px;
@@ -202,11 +194,26 @@ select.form-control {
 	}
 }
 
-.frappe-control.has-error {
-	--input-base-shadow: 0 1.5px 0 -0.5px var(--error-border);
-	--input-focus-shadow: 0 0 0 2px var(--error-border);
-	--input-row-base-shadow: 0;
-	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--error-border);
+.frappe-control:not([data-fieldtype="MultiSelectPills"]):not([data-fieldtype="Table MultiSelect"]) {
+	&.has-error {
+		input {
+			border: 1px solid var(--error-border);
+
+			&:focus {
+				box-shadow: 0 0 0 $input-btn-focus-width var(--error-bg);
+			}
+		}
+	}
+}
+
+.frappe-control[data-fieldtype="MultiSelectPills"],
+.frappe-control[data-fieldtype="Table MultiSelect"] {
+	&.has-error {
+		.control-input {
+			border: 1px solid var(--error-border);
+			border-radius: var(--border-radius);
+		}
+	}
 }
 
 .ace_editor {
@@ -228,7 +235,7 @@ select.form-control {
 		background-color: var(--dark-border-color);
 	}
 	.ace_scrollbar {
-		z-index: 4;
+		z-index: 3;
 	}
 }
 
@@ -244,9 +251,9 @@ select.form-control {
 		.es-icon {
 			margin-right: 8px;
 		}
-		// .btn {
-		// 	padding: 0px 8px;
-		// }
+		.btn {
+			padding: 0px 8px;
+		}
 	}
 }
 
@@ -517,22 +524,17 @@ textarea.form-control {
 
 button.data-pill {
 	.icon {
-		margin-left: 0;
+		margin-left: var(--margin-xs);
 		margin-right: 0;
-	}
-	.btn-remove {
-		margin-left: 2px;
-		margin-right: -2px;
 	}
 	display: flex;
 	height: var(--btn-height);
+	background-color: var(--fg-color);
 	border-radius: var(--border-radius);
 	color: var(--text-color);
-	background-color: var(--fg-color);
+	background-color: var(--subtle-fg);
 	justify-content: space-between;
 	align-items: center;
-	line-height: 1;
-	padding: 0px 8px;
 	.pill-label {
 		color: var(--text-color);
 	}
@@ -543,69 +545,4 @@ button.data-pill {
 	top: 0;
 	right: 0;
 	cursor: pointer;
-}
-
-.frappe-control[data-fieldtype="Link"][data-link-icon],
-.frappe-control[data-fieldtype="Dynamic Link"][data-link-icon] {
-	.form-control {
-		padding-left: 1.85em;
-	}
-	.link-icon {
-		position: absolute;
-
-		left: 0.25em;
-		width: calc(1.75em - 0.25em);
-
-		top: 1px;
-		bottom: 1px;
-		height: 100%;
-
-		user-select: none;
-		pointer-events: none;
-
-		color: currentColor;
-		--icon-stroke: currentColor;
-
-		transition: all 0.2s ease;
-		opacity: 0.7;
-
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-	&:has(.input-xs) .link-icon {
-		left: 0.1em;
-	}
-}
-
-.form-control {
-	box-shadow: var(--input-base-shadow);
-	border: 0 !important;
-
-	&:focus-within {
-		box-shadow: var(--input-focus-shadow);
-	}
-	.grid-row > .data-row & {
-		box-shadow: var(--input-row-base-shadow);
-	}
-	.grid-row > .data-row &:focus-within {
-		box-shadow: var(--input-row-focus-shadow);
-	}
-}
-
-.control-with-slider {
-	display: flex;
-	gap: 0.5em;
-	align-items: center;
-
-	& > * {
-		flex: 1;
-	}
-	meter,
-	input[type="range" i] {
-		flex: 3;
-	}
-	.like-disabled-input {
-		margin-bottom: 0px;
-	}
 }

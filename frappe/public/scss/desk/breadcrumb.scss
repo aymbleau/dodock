@@ -6,12 +6,12 @@
 /*! This comment will be included even in compressed mode. */
 #navbar-breadcrumbs {
 	a {
-		margin-right: 5px; // @dokos
+		margin-right: 10px;
 		&:before {
 			// content: #{"/*!rtl:var(--left-arrow-svg);*/"}var(--right-arrow-svg);
 			content: "/";
 			display: inline-block;
-			margin-right: 5px; // @dokos
+			margin-right: 10px;
 		}
 	}
 

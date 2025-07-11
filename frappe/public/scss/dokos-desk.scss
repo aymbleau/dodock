@@ -45,6 +45,10 @@
 		--text-muted: oklch(37% 0.013 285.805);
 		--text-light: oklch(44.2% 0.017 285.786);
 		--text-secondary-color: oklch(29.3% 0.066 243.157);
+
+		// Borders
+		--border-color: oklch(87.1% 0.006 286.286);
+		--sidebar-border-color: var(--border-color);
 	}
 
 	// style: Dark theme
@@ -1194,6 +1198,7 @@
 				&:not(.active):is(:focus, :hover) {
 					z-index: 1;
 					--nav-border-color: var(--text-muted);
+					border: none !important;
 				}
 
 				&:focus-visible {

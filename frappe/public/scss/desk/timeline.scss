@@ -12,12 +12,10 @@ $threshold: 34;
 	top: unquote(
 		"clamp(var(--zero-px), 50% - #{$badge-size}/2, max(var(--zero-px), (#{$threshold}px - (50% - #{$badge-size}/2)) * #{$threshold}))"
 	);
-	left: calc(-0.5 * (#{$badge-size}));
+	left: calc(-1 * (#{$badge-size} / 2));
 	background-color: var(--timeline-badge-bg);
-	// border: 1px solid var(--timeline-badge-color);
 	@extend .center-content;
 	--icon-stroke: var(--timeline-badge-color);
-	--icon-fill: var(--timeline-badge-color);
 }
 
 .new-timeline {
@@ -41,7 +39,7 @@ $threshold: 34;
 	.timeline-dot {
 		@include timeline-badge(16px);
 		left: calc(-1.25 * var(--timeline-item-left-margin) / 2);
-		// background: var(--bg-color);
+		background: var(--bg-color);
 		&:before {
 			content: " ";
 			background: var(--timeline-badge-color);
@@ -61,7 +59,7 @@ $threshold: 34;
 		}
 		min-height: 60px;
 		margin-left: 0px !important;
-		// background-color: var(--bg-color);
+		background-color: var(--bg-color);
 		padding-left: 0px;
 		.timeline-content {
 			padding-left: var(--timeline-item-left-margin);
@@ -104,8 +102,8 @@ $threshold: 34;
 			padding: var(--padding-sm);
 			margin-left: var(--margin-md);
 			&.frappe-card {
-				color: var(--text-color);
-				background-color: var(--fg-color);
+				color: var(--text-neutral);
+				background-color: var(--bg-color);
 				box-shadow: none;
 				border: 1px solid var(--border-color);
 				margin: calc(var(--timeline-item-bottom-margin) + var(--padding-md)) 0;
@@ -160,6 +158,7 @@ $threshold: 34;
 
 			.action-btn {
 				padding: 0;
+				padding-bottom: 0;
 				margin-left: var(--margin-sm);
 				background-color: transparent;
 				--icon-stroke: var(--text-muted);
@@ -179,6 +178,7 @@ $threshold: 34;
 			border: 1px solid var(--border-color);
 			border-radius: var(--border-radius-sm);
 			margin-top: var(--margin-sm);
+			--icon-stroke: var(--text-color);
 		}
 	}
 }

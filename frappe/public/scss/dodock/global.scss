@@ -1,0 +1,42 @@
+.dodock {
+	.frappe-control[data-fieldtype="Select"] .control-input,
+	.frappe-control[data-fieldtype="Select"].form-group {
+		position: relative;
+
+		select {
+			/* for Firefox */
+			-moz-appearance: none;
+			/* for Chrome */
+			-webkit-appearance: none;
+		}
+
+		.select-icon {
+			top: 5px;
+			right: 7px;
+
+			&.xs {
+				top: 2px;
+			}
+
+			.icon {
+				use {
+					stroke: var(--text-muted);
+				}
+			}
+		}
+
+		// .placeholder {
+		// 	padding-left: inherit;
+		// 	padding-right: inherit;
+		// 	position: absolute;
+		// 	pointer-events: none;
+		// 	top: 5px;
+		// 	right: 7px;
+		// 	max-width: 80%;
+
+		// 	&.xs {
+		// 		top: 2px;
+		// 	}
+		// }
+	}
+}

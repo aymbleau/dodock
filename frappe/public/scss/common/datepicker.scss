@@ -57,10 +57,6 @@
 			background: var(--date-range-bg);
 		}
 
-		&.-focus- {
-			background-color: var(--fg-hover-color);
-		}
-
 		&.-selected-,
 		&.-current-.-selected- {
 			color: var(--date-active-text);
@@ -76,6 +72,10 @@
 		&.-in-range-.-focus- {
 			color: var(--date-active-text);
 			background: var(--date-active-bg);
+		}
+
+		&.-focus- {
+			background-color: var(--fg-hover-color);
 		}
 
 		&.-selected-.-focus- {
@@ -110,7 +110,7 @@
 	&--button {
 		color: var(--text-color);
 		&:hover {
-			color: var(--primary-color);
+			color: var(--text-color);
 			background-color: var(--fg-hover-color);
 		}
 	}

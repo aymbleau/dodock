@@ -1,0 +1,13 @@
+.link-preview-popover {
+	position: relative;
+
+	&::before {
+		// extend the hover area above and below
+		display: block;
+		content: "";
+		position: absolute;
+		inset: 0;
+		margin: -1rem 0px;
+		z-index: -1;
+	}
+}

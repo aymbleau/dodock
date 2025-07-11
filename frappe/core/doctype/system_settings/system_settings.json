@@ -103,6 +103,7 @@
   "enable_scheduler",
   "dormant_days",
   "allow_error_traceback",
+  "enable_telemetry",
   "search_section",
   "link_field_results_limit",
   "api_logging_section",
@@ -556,6 +557,13 @@
    "label": "Disable Document Sharing"
   },
   {
+   "default": "0",
+   "fieldname": "enable_telemetry",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Allow Sending Usage Data for Improving Applications"
+  },
+  {
    "fieldname": "welcome_email_template",
    "fieldtype": "Link",
    "label": "Welcome Email Template",
@@ -727,7 +735,7 @@
  "icon": "uil uil-setting",
  "issingle": 1,
  "links": [],
- "modified": "2025-06-05 20:54:53.538436",
+ "modified": "2025-07-11 13:50:23.969082",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

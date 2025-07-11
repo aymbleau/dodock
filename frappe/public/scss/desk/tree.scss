@@ -42,9 +42,6 @@
 .tree-label {
 	margin-left: var(--margin-sm);
 	line-height: 1.4em;
-	.h6 {
-		margin-bottom: 0; // @dokos
-	}
 }
 
 .tree-children {
@@ -74,7 +71,7 @@
 
 .tree-link.active {
 	i {
-		color: var(--blue-500); // @dokos
+		color: var(--indicator-blue);
 	}
 
 	a {

@@ -63,12 +63,8 @@
 
 .gantt-container .popup-wrapper {
 	min-width: 9rem;
-	border-radius: var(--border-radius) !important;
+	border-radius: var(--border-radius);
 	@include get_textstyle("sm", "regular");
-	background-color: rgba(0, 0, 0, 0.8) !important; // @dokos
-	padding: 0.75rem !important;
-	border: 1px solid var(--gray-500);
-	box-shadow: var(--shadow-md);
 
 	.title {
 		color: white;
@@ -81,6 +77,6 @@
 	}
 
 	.pointer {
-		height: 15px !important; // @dokos
+		height: 15px;
 	}
 }

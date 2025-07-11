@@ -72,7 +72,7 @@
 		& .hidden-xs {
 			display: inline-flex;
 			align-items: center;
-			gap: 3px; // @dokos
+			gap: 6px;
 		}
 	}
 	.btn:not(.icon-btn) {
@@ -93,7 +93,7 @@
 }
 
 .layout-main-section-wrapper {
-	flex-grow: 1;
+	width: 100%;
 }
 
 .layout-main-section.frappe-card {
@@ -146,7 +146,7 @@
 	.inner-group-button {
 		display: inline-flex;
 		.icon {
-			margin-right: calc(-1 * var(--margin-xs)); // @dokos
+			margin-right: -var(--margin-xs);
 		}
 	}
 	button {

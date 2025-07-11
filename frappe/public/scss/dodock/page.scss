@@ -1,0 +1,16 @@
+.page-actions {
+	.btn {
+		&,
+		& .hidden-xs {
+			gap: 3px;
+		}
+	}
+}
+
+.form-inner-toolbar {
+	.inner-group-button {
+		.icon {
+			margin-right: calc(-1 * var(--margin-xs));
+		}
+	}
+}

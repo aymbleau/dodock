@@ -1,59 +1,62 @@
-.ql-toolbar.ql-snow {
-	background-color: var(--fg-color);
-	padding-bottom: 4px;
-	--icon-stroke: var(--text-neutral);
-}
-
-.ql-snow .ql-picker {
-	color: var(--text-color);
-}
-
-.ql-formats button,
-.ql-formats [role="button"] {
-	margin-inline: 1px;
-	border-radius: 3px;
-
-	&.ql-active {
-		background: hsla(210, 1000%, 60%, 0.3);
+.dodock {
+	.ql-toolbar.ql-snow {
+		background-color: var(--fg-color);
+		padding-bottom: 4px;
+		--icon-stroke: var(--text-neutral);
 	}
+
+	.ql-snow .ql-picker {
+		color: var(--text-color);
+	}
+
+	.ql-formats button,
+	.ql-formats [role="button"] {
+		margin-inline: 1px;
+		border-radius: 3px;
+
+		&.ql-active {
+			background: hsla(210, 1000%, 60%, 0.3);
+		}
+	}
+
+	// fix: Remove gap between tooltip and arrow
+	.ql-bubble .ql-tooltip.ql-flip .ql-tooltip-arrow {
+		bottom: -4px;
+	}
+
+	// fix: Remove vertical padding
+	.ql-snow .ql-color-picker .ql-picker-label,
+	.ql-snow .ql-icon-picker .ql-picker-label {
+		padding: 0px 4px;
+	}
+
+	// Checkbox
+	.ql-editor li[data-list="unchecked"] > .ql-ui:before,
+	.ql-editor li[data-list="checked"] > .ql-ui:before {
+		--cb-size: 12px;
+
+		content: "\fe0f";
+		color: var(--text-color);
+		opacity: 1;
+
+		border: none;
+		box-shadow: 0 0 0 2px currentColor;
+
+		font-weight: bold;
+		height: var(--cb-size) !important;
+		width: var(--cb-size) !important;
+		font-size: var(--cb-size);
+		line-height: 1;
+		text-align: center;
+		vertical-align: calc(7px var(--cb-size) / 2);
+
+		border-radius: 1px;
+	}
+
+	.ql-editor li[data-list="checked"] > .ql-ui:before {
+		content: "\2713";
+		opacity: 0.6;
+	}
+
+	// Checkbox end
 }
-
-// fix: Remove gap between tooltip and arrow
-.ql-bubble .ql-tooltip.ql-flip .ql-tooltip-arrow {
-	bottom: -4px;
-}
-
-// fix: Remove vertical padding
-.ql-snow .ql-color-picker .ql-picker-label,
-.ql-snow .ql-icon-picker .ql-picker-label {
-	padding: 0px 4px;
-}
-
-// Checkbox
-.ql-editor li[data-list="unchecked"] > .ql-ui:before,
-.ql-editor li[data-list="checked"] > .ql-ui:before {
-	--cb-size: 12px;
-
-	content: "\fe0f";
-	color: var(--text-color);
-	opacity: 1;
-
-	border: none;
-	box-shadow: 0 0 0 2px currentColor;
-
-	font-weight: bold;
-	height: var(--cb-size) !important;
-	width: var(--cb-size) !important;
-	font-size: var(--cb-size);
-	line-height: 1;
-	text-align: center;
-	vertical-align: calc(7px var(--cb-size) / 2);
-
-	border-radius: 1px;
-}
-
-.ql-editor li[data-list="checked"] > .ql-ui:before {
-	content: "\2713";
-	opacity: 0.6;
-}
-// Checkbox end

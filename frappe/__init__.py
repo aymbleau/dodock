@@ -2326,6 +2326,13 @@ def get_website_settings(key):
 
 	return local.website_settings.get(key)
 
+@request_cache
+def is_setup_complete():
+	if not db.table_exists("Installed Application"):
+		return False
+
+	return True
+
 
 def get_system_settings(key: str):
 	"""Return the value associated with the given `key` from System Settings DocType."""

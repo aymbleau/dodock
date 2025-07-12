@@ -287,11 +287,9 @@ frappe.Application = class Application {
 
 			let current_app = localStorage.current_app;
 			if (current_app) {
-				const installed_apps = frappe.boot.app_data?.map((app) => app.app_name); // @dokos
 				frappe.boot.setup_complete =
 					frappe.boot.setup_wizard_not_required_apps?.includes(current_app) ||
-					frappe.boot.setup_wizard_completed_apps?.includes(current_app) ||
-					!installed_apps?.includes(current_app); // @dokos: Avoids setup wizard issue when switching between sites
+					frappe.boot.setup_wizard_completed_apps?.includes(current_app);
 			}
 			frappe.user.name = frappe.boot.user.name;
 			frappe.router.setup();

@@ -1,4 +1,4 @@
-$input-height: 32px;
+$input-height: 28px;
 $disabled-input-height: 22px;
 
 :root,
@@ -13,19 +13,17 @@ $disabled-input-height: 22px;
 	--padding-2xl: 40px;
 
 	--margin-xs: 5px;
-	--margin-sm: 8px;
+	--margin-sm: 10px;
 	--margin-md: 15px;
 	--margin-lg: 20px;
 	--margin-xl: 30px;
 	--margin-2xl: 40px;
 
-	--text-bold: 500; // @dokos: TODO
 	--page-max-width: 900px;
 
 	--modal-shadow: var(--shadow-md);
-	--card-shadow: var(--shadow-md);
-	--btn-shadow: var(--shadow-sm);
-	--btn-shadow-hover: var(--shadow-sm), var(--shadow-md);
+	--card-shadow: var(--shadow-sm);
+	--btn-shadow: var(--shadow-xs);
 
 	// navbar
 	--navbar-height: 48px;
@@ -33,7 +31,7 @@ $disabled-input-height: 22px;
 	// SVG Colors
 	--icon-fill: transparent;
 	--icon-fill-bg: var(--fg-color);
-	--icon-stroke: var(--blue-900);
+	--icon-stroke: var(--gray-800);
 
 	// Background Text Color Pairs
 	--bg-blue: var(--blue-100);
@@ -43,16 +41,14 @@ $disabled-input-height: 22px;
 	--bg-yellow: var(--yellow-100);
 	--bg-orange: var(--orange-100);
 	--bg-red: var(--red-100);
-	--bg-gray: var(--blue-gray-100);
-	--bg-grey: var(--blue-gray-100);
-	--bg-darkgray: var(--dark-gray-200);
-	--bg-light-gray: var(--blue-gray-100);
+	--bg-gray: var(--gray-100);
+	--bg-grey: var(--gray-100);
+	--bg-light-gray: var(--gray-100);
 	--bg-dark-gray: var(--gray-400);
 	--bg-darkgrey: var(--gray-400);
+	--bg-purple: var(--purple-100);
 	--bg-pink: var(--pink-50);
 	--bg-cyan: var(--cyan-50);
-	--bg-purple: var(--purple-100);
-	--bg-lightblue: var(--pacific-blue-100);
 
 	--text-on-blue: var(--blue-700);
 	--text-on-light-blue: var(--blue-600);
@@ -66,8 +62,6 @@ $disabled-input-height: 22px;
 	--text-on-darkgrey: var(--gray-800);
 	--text-on-dark-gray: var(--gray-800);
 	--text-on-light-gray: var(--gray-800);
-	--text-on-darkgray: var(--dark-gray-600);
-	--text-on-lightblue: var(--pacific-blue-600);
 	--text-on-purple: var(--purple-700);
 	--text-on-pink: var(--pink-700);
 	--text-on-cyan: var(--cyan-700);
@@ -83,14 +77,14 @@ $disabled-input-height: 22px;
 	--alert-bg-success: var(--green-100);
 
 	// Layout Colors
-	--bg-color: var(--blue-gray-100);
+	--bg-color: white;
 	--fg-color: white;
 	--subtle-accent: var(--gray-50);
-	--subtle-fg: var(--blue-gray-100); // @dokos
-	--navbar-bg: var(--neutral); // @dokos
-	--fg-hover-color: var(--highlight-color); // @dokos
+	--subtle-fg: var(--gray-100);
+	--navbar-bg: var(--neutral);
+	--fg-hover-color: var(--gray-100);
 	--card-bg: var(--fg-color);
-	--disabled-text-color: var(--gray-700);
+	--disabled-text-color: var(--gray-600);
 	--disabled-control-bg: var(--gray-50);
 	--control-bg: var(--gray-100);
 	--control-bg-on-gray: var(--gray-200);
@@ -99,27 +93,27 @@ $disabled-input-height: 22px;
 	--toast-bg: var(--modal-bg);
 	--popover-bg: white;
 
-	--awesomplete-hover-bg: var(--highlight-color);
+	--awesomplete-hover-bg: var(--control-bg);
 
 	// Button Colors
-	--btn-primary: var(--primary);
-	--btn-default-bg: var(--blue-gray-100);
+	--btn-primary: var(--gray-900);
+	--btn-default-bg: var(--gray-100);
 	--btn-default-hover-bg: var(--gray-300);
 
 	// Border Colors
 	--border-primary: var(--gray-900);
 
 	// Other Colors
-	--sidebar-select-color: var(--blue-gray-200);
+	--sidebar-select-color: var(--gray-100);
 
-	--scrollbar-thumb-color: var(--gray-500);
+	--scrollbar-thumb-color: var(--gray-400);
 	--scrollbar-track-color: var(--gray-200);
 
 	--shadow-inset: inset 0px -1px 0px var(--gray-300);
 	--border-color: var(--gray-200);
 	--dark-border-color: var(--gray-300);
 	--table-border-color: var(--gray-200);
-	--highlight-color: var(--blue-100);
+	--highlight-color: var(--gray-50);
 	--yellow-highlight-color: var(--yellow-50);
 
 	--btn-group-border-color: var(--gray-300);
@@ -128,30 +122,19 @@ $disabled-input-height: 22px;
 
 	--highlight-shadow: 1px 1px 10px var(--blue-50), 0px 0px 4px var(--blue-600);
 
-	--input-base-shadow: inset 0 0 0 0.51px var(--gray-200), 0 1.5px 0 -0.5px var(--gray-400);
-	--input-focus-shadow: 0 0 0 2px var(--gray-400);
-	--input-row-base-shadow: 0;
-	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--blue-600);
-
 	// code block
 	--code-block-bg: var(--gray-900);
 	--code-block-text: var(--gray-400);
 
-	--primary-color: var(--primary);
-	--btn-height: 30px;
+	--primary-color: var(--gray-900);
+	--btn-height: 28px;
 
 	// input
 	--input-height: #{$input-height};
 	--input-disabled-bg: var(--gray-200);
 
-	// date-picker
-	--date-active-text: var(--neutral);
-	--date-active-bg: var(--primary);
-	--date-range-bg: var(--light);
-
 	// Checkbox
 	--checkbox-right-margin: var(--margin-xs);
-	// --checkbox-right-padding: 12px;
 	--checkbox-size: 14px;
 	--checkbox-color: var(--neutral-black);
 
@@ -173,10 +156,7 @@ $disabled-input-height: 22px;
 	--right-arrow-svg: url("data: image/svg+xml;utf8, <svg width='6' height='8' viewBox='0 0 6 8' fill='none' xmlns='http://www.w3.org/2000/svg'><path d='M1.25 7.5L4.75 4L1.25 0.5' stroke='%231F272E' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 	--left-arrow-svg: url("data: image/svg+xml;utf8, <svg width='6' height='8' viewBox='0 0 6 8' fill='none' xmlns='http://www.w3.org/2000/svg'><path d='M7.5 9.5L4 6l3.5-3.5' stroke='%231F272E' stroke-linecap='round' stroke-linejoin='round'></path></svg>");
 
-	// List
-	--list-body-bg: var(--card-bg);
-	--list-header-fg: inherit;
-	--list-header-bg: var(--gray-50);
-	--list-header-shadow-color: var(--dark);
-	--list-header-contrast: white;
+	@include media-breakpoint-down(md) {
+		--checkbox-size: 18px;
+	}
 }

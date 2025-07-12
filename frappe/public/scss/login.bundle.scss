@@ -1,4 +1,5 @@
 @import "./desk/variables";
+@import "dodock/css_variables.scss"; // @dokos
 
 body {
 	@include media-breakpoint-up(sm) {

@@ -1,22 +1,10 @@
 .form-control {
-	// Specificity hack to override bootstrap
-	:root & {
-		background-color: var(--control-bg);
-		color: var(--text-color);
-	}
-	box-shadow: none;
-
+	border: none;
 	height: var(--input-height);
-	font: inherit;
 	@include get_textstyle("base", "regular");
-	border-radius: var(--border-radius);
+	border-radius: var(--border-radius-sm);
 	padding: var(--input-padding);
-
 	position: relative;
-
-	&::placeholder {
-		color: var(--gray-500);
-	}
 }
 
 .form-control.bold {
@@ -28,12 +16,10 @@
 		@include get_textstyle("sm", "regular");
 	}
 	min-height: var(--input-height);
-	// margin-bottom: 7px;
-	// color: var(--disabled-text-color);
-	font-weight: var(--weight-regular);
 	border-radius: var(--border-radius-sm);
 	padding: 4px 8px;
 	cursor: default;
+	color: var(--disabled-text-color);
 	background-color: var(--disabled-control-bg);
 }
 

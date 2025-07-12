@@ -4,45 +4,20 @@
 	align-items: center;
 }
 
-@mixin button-with-outline($outlineColor, $outlineWidthInitial: 0px, $outlineWidthHover: 2px) {
-	--btn-outline-color: #{$outlineColor};
-	--btn-outline-width: #{$outlineWidthInitial};
-	overflow: visible;
-	box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
-	transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-
-	.btn-group & {
-		--btn-outline-width: 1px;
-	}
-
-	&:not(:disabled, .disabled) {
-		&:hover:not(:active),
-		&:focus-visible {
-			--btn-outline-width: #{$outlineWidthHover};
-		}
-
-		&:focus-visible {
-			text-decoration: underline;
-			text-underline-position: below;
-		}
-	}
-}
-
 .btn {
-	background-color: var(--neutral);
-	color: var(--text-color);
 	border: none;
-	&:not(:is(.btn-xs, .btn-sm, .btn-md, .btn-lg)) {
+	&:not(.btn-md):not(.btn-lg) {
 		padding: 4px 8px;
 	}
 	border-radius: var(--border-radius);
-	box-shadow: var(--btn-shadow);
-	--icon-stroke: currentColor;
-	@include get_textstyle("base", "medium");
-	font-feature-settings: inherit;
+	box-shadow: none;
+	@include get_textstyle("base", "regular");
 
 	&:active {
-		--btn-shadow: var(--focus-default);
+		// override #dadada that comes from bootstrap (probably) to support dark theme.
+		color: var(--text-color) !important;
+		background-color: var(--control-bg) !important;
+		box-shadow: var(--focus-default) !important;
 	}
 
 	&.icon-btn {
@@ -53,14 +28,6 @@
 		&.btn-secondary {
 			min-width: 28px;
 		}
-	}
-
-	transition: all 0.2s ease;
-	transition-property: color, background-color, border, opacity, box-shadow;
-
-	&:hover:not(:active),
-	&:focus-visible {
-		--btn-shadow: var(--btn-shadow-hover);
 	}
 }
 
@@ -85,54 +52,65 @@
 	}
 }
 
-.btn.btn-primary-light {
-	color: var(--primary);
-	background-color: var(--neutral-white);
-	--icon-stroke: currentColor;
-	@include button-with-outline(var(--primary), 1px);
+.btn-primary-light {
+	@include button-variant(
+		// not happy with this
+		$background: $gray-300,
+		$border: $gray-800,
+		$hover-background: $gray-200,
+		$hover-border: $gray-300,
+		$active-background: $gray-300,
+		$active-border: $gray-200
+	);
 
-	[data-theme="dark"] & {
-		color: var(--text-color);
-		background-color: var(--bg-dark-blue);
+	color: var(--primary);
+	&:hover,
+	&:active {
+		color: var(--primary);
+	}
+
+	&:focus {
+		box-shadow: var(--focus-default);
 	}
 }
 
-.btn.btn-secondary,
-.btn.btn-default {
-	background-color: var(--fg-color);
+.btn.btn-secondary {
+	background-color: var(--control-bg);
 	color: var(--text-color);
-	&:hover:not(:active),
-	&:focus-visible {
+	&:hover,
+	&:active {
+		background-color: var(--btn-default-hover-bg);
+		color: var(--text-color);
+	}
+}
+
+.btn.btn-default {
+	background-color: var(--control-bg);
+	color: var(--text-color);
+	&:hover,
+	&:active {
 		background: var(--btn-default-hover-bg);
 		color: var(--text-color);
 		z-index: unset;
 	}
-	.btn-group &.active {
-		box-shadow: 0 0 0 2px var(--btn-primary);
-	}
 }
 
 .btn.btn-primary {
-	background-color: var(--btn-primary) !important;
-	color: var(--neutral-white);
+	background-color: var(--btn-primary);
+	color: var(--neutral);
 	white-space: nowrap;
 	--icon-stroke: currentColor;
 	--icon-fill-bg: var(--btn-primary);
-	@include button-with-outline(var(--btn-primary));
+
+	&:active {
+		color: var(--gray-100) !important;
+		background-color: var(--invert-neutral) !important;
+	}
 }
 
 .btn.btn-danger {
 	background-color: var(--danger);
-	color: var(--white);
-	--icon-stroke: currentColor;
-	@include button-with-outline(var(--danger));
-}
-
-.btn.btn-success {
-	background-color: var(--success);
-	color: var(--white);
-	--icon-stroke: currentColor;
-	@include button-with-outline(var(--success));
+	color: $white;
 }
 
 .btn-reset {
@@ -144,32 +122,13 @@
 	text-align: inherit;
 }
 
-@mixin button-text-variant($fg, $bg) {
-	box-shadow: none;
-	border: none;
-	text-decoration: underline;
-
-	background-color: transparent;
-	color: $bg;
-	--icon-stroke: currentColor;
-	font-weight: 600;
-
-	&:hover:not(:active) {
-		background-color: $bg;
-		color: $fg;
+[data-theme="dark"] {
+	.btn-primary-light {
+		background-color: var(--bg-dark-gray);
+		box-shadow: none;
 	}
-
-	& > .icon:first-child {
-		margin-right: 2px;
+	.btn-primary:active {
+		color: var(--gray-900) !important;
+		background-color: var(--invert-neutral) !important;
 	}
-}
-
-.btn.btn-text-primary {
-	@include button-text-variant(var(--white), var(--primary));
-}
-.btn.btn-text-danger {
-	@include button-text-variant(var(--alert-bg-danger), var(--alert-text-danger));
-}
-.btn.btn-text-default {
-	@include button-text-variant(var(--fg-color), var(--text-color));
 }

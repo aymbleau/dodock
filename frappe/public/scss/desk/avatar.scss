@@ -1,7 +1,7 @@
 :root {
-	--avatar-frame-color: var(--blue-500); // @dokos
-	--avatar-frame-bg: var(--blue-200); // @dokos
-	--avatar-frame-border: var(--blue-300); // @dokos
+	--avatar-frame-color: var(--gray-500);
+	--avatar-frame-bg: var(--gray-100);
+	--avatar-frame-border: var(--gray-50);
 
 	--orange-avatar-bg: var(--orange-100);
 	--orange-avatar-color: var(--orange-600);
@@ -89,8 +89,8 @@
 }
 
 .avatar-small {
-	width: 26px; // @dokos
-	height: 26px; // @dokos
+	width: 28px;
+	height: 28px;
 	text-align: center;
 
 	.standard-image {

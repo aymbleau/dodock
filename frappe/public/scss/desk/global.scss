@@ -1,31 +1,19 @@
 html {
 	background-color: var(--bg-color);
-	outline-offset: 2px;
-}
-
-// transition
-// * {
-// 	transition: background-color 0.5s, background 0.5s;
-// }
-
-a,
-.badge {
-	transition: 0.2s;
 }
 
 body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	color: var(--text-color);
+	color: var(--text-muted);
 	font-weight: var(--weight-regular);
 	letter-spacing: 0.02em;
 	background-color: var(--bg-color);
 }
 
 a {
-	color: var(--text-color);
+	color: $text-color;
 	cursor: pointer;
-	text-underline-position: under;
 }
 
 a,
@@ -36,11 +24,7 @@ a:focus,
 .btn:hover,
 .btn:active,
 .btn:focus {
-	outline: 2px solid transparent; // Shown in high contrast mode
-}
-
-a:focus-visible {
-	text-decoration: underline;
+	outline: 0;
 }
 
 a.grey,
@@ -144,20 +128,19 @@ pre {
 	@extend .col-12;
 }
 
-.hidden-xs {
-	@include media-breakpoint-down(xs) {
-		display: none !important;
-	}
+.btn-default {
+	@extend .btn-light;
 }
 
+.hidden-xs,
 .hidden-sm {
-	@include media-breakpoint-down(sm) {
+	@include media-breakpoint-between(xs, sm) {
 		display: none !important;
 	}
 }
 
 .hidden-md {
-	@include media-breakpoint-down(md) {
+	@include media-breakpoint-between(xs, md) {
 		display: none !important;
 	}
 }
@@ -176,12 +159,6 @@ pre {
 
 .visible-xs {
 	@include media-breakpoint-up(sm) {
-		display: none !important;
-	}
-}
-
-.visible-sm {
-	@include media-breakpoint-up(md) {
 		display: none !important;
 	}
 }
@@ -297,10 +274,9 @@ h2 {
 
 .btn-group {
 	.btn {
-		// @dokos
-		box-shadow: 0 0 0 1px var(--btn-group-border-color);
-		&:focus-visible {
-			box-shadow: 0 0 0 2px var(--btn-group-border-color);
+		box-shadow: none;
+		&:nth-child(2) {
+			border-left: 1px solid var(--btn-group-border-color);
 		}
 	}
 }
@@ -338,9 +314,9 @@ h2 {
 	font-size: var(--text-xs);
 }
 
-:root .input-xs {
-	--input-height: 26px;
-	@include get_textstyle("xs", "regular");
+.input-xs {
+	height: 26px;
+	@include get_textstyle("base", "regular");
 }
 
 select.input-xs {
@@ -430,54 +406,9 @@ select.input-xs {
 	}
 }
 
-.frappe-card {
-	@include card();
-}
-
-.frappe-control[data-fieldtype="Select"] .control-input,
-.frappe-control[data-fieldtype="Select"].form-group {
-	position: relative;
-
-	select {
-		/* for Firefox */
-		-moz-appearance: none;
-		/* for Chrome */
-		-webkit-appearance: none;
-	}
-
-	.select-icon {
-		padding-left: inherit;
-		padding-right: inherit;
-		position: absolute;
-		pointer-events: none;
-		top: 5px;
-		right: 7px;
-
-		&.xs {
-			top: 2px;
-		}
-
-		.icon {
-			use {
-				stroke: var(--text-muted);
-			}
-		}
-	}
-
-	.placeholder {
-		padding-left: inherit;
-		padding-right: inherit;
-		position: absolute;
-		pointer-events: none;
-		top: 5px;
-		right: 7px;
-		max-width: 80%;
-
-		&.xs {
-			top: 2px;
-		}
-	}
-}
+// .frappe-card {
+// 	@include card();
+// }
 
 .head-title {
 	@include get_textstyle("lg", "bold");
@@ -520,9 +451,8 @@ kbd {
 	@include get_textstyle("base", "regular");
 
 	.standard-sidebar-section .standard-sidebar-label {
-		padding-bottom: var(--margin-sm);
-		padding-top: var(--margin-sm);
-		text-align: start;
+		margin-bottom: var(--margin-md);
+		margin-top: var(--margin-sm);
 		width: 100%;
 
 		&:focus-visible {
@@ -571,8 +501,7 @@ kbd {
 			}
 		}
 
-		svg,
-		.icon {
+		svg {
 			margin-right: var(--margin-sm);
 		}
 	}
@@ -615,7 +544,6 @@ kbd {
 		right: auto !important;
 		left: 5px;
 	}
-
 	input,
 	textarea {
 		direction: rtl !important;
@@ -765,7 +693,6 @@ details > summary:focus {
 
 .chart-wrapper {
 	padding: 1em;
-	background-color: var(--fg-color); // @dokos
 }
 
 // REDESIGN TODO: Handling of broken images?
@@ -798,7 +725,3 @@ details > summary:focus {
 	direction: ltr;
 }
 */
-
-.cursor-pointer {
-	cursor: pointer !important;
-}

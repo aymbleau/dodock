@@ -160,7 +160,9 @@ frappe.views.Calendar = class frappeCalendar {
 						display_event_time: true,
 						display_event_end: true,
 				  };
-		this.sidebar_menu = this.list_view.list_sidebar?.sidebar.find(".sidebar-menu");
+		this.sidebar_menu =
+			this.list_view.list_sidebar &&
+			$(this.list_view.list_sidebar.sidebar).find(".sidebar-menu");
 
 		this.field_map = this.field_map || {
 			id: "name",

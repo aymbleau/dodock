@@ -89,13 +89,15 @@ class StudioApp(WebsiteGenerator):
 
 	def autoname(self):
 		if not self.name:
-			self.name = f"app-{frappe.generate_hash(length=8)}"
+			self.name = self.app_title.lower().replace(" ", "-")
 
 	def before_insert(self):
 		if not self.app_title:
 			self.app_title = "My App"
 		if not self.route:
-			self.route = f"{camel_case_to_kebab_case(self.app_title, True)}-{frappe.generate_hash(length=4)}"
+			if not self.name:
+				self.autoname()
+			self.route = self.name
 
 	def get_studio_pages(self):
 		return frappe.get_all(

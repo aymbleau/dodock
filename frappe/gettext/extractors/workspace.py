@@ -77,9 +77,10 @@ def extract(fileobj, *args, **kwargs):
 			None,
 			"_",
 			quick_list.get("label"),
-			[f"Label of a quick list in the {workspace_name} Workspace"],
+			[f"Label of a quick_list in the {workspace_name} Workspace"],
 		)
 		for quick_list in data.get("quick_lists", [])
+		if quick_list.get("label")
 	)
 
 	content = json.loads(data.get("content", "[]"))
@@ -93,7 +94,9 @@ def extract(fileobj, *args, **kwargs):
 				[f"{item_type.title()} text in the {workspace_name} Workspace"],
 			)
 
-		if item_type in ("header", "paragraph") and strip_html_tags(item.get("data", {}).get("text")): # @dokos
+		if item_type in ("header", "paragraph") and strip_html_tags(
+			item.get("data", {}).get("text")
+		):  # @dokos
 			if match := re.search(r"([\u0000-\u007F]+)", strip_html_tags(item.get("data", {}).get("text"))):
 				txt = match[0].strip()
 			else:
@@ -101,6 +104,6 @@ def extract(fileobj, *args, **kwargs):
 				yield (
 					None,
 					"_",
-				txt,
+					txt,
 					[f"{item_type.title()} text in the {workspace_name} Workspace"],
 				)

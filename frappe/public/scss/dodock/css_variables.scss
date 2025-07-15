@@ -13,7 +13,7 @@
 	// style: Light theme
 	&[data-theme="light"] {
 		--bg-color: hsl(48, 33%, 98%);
-		--card-bg: hsl(50, 42%, 99%);
+		--card-bg: white;
 		--fg-color: hsl(50, 42%, 99%);
 		--input-base-shadow: inset 0 0 0 1px var(--gray-400), 0 1px 0 0px var(--gray-200);
 		--primary: oklch(39.1% 0.09 240.876);

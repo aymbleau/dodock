@@ -59,14 +59,14 @@ def get_permission_query_conditions(user):
 			or `tabDashboard Chart`.`module` is NULL""".format(allowed_modules=",".join(allowed_modules))
 
 	return f"""
-			((`tabDashboard Chart`.`chart_type` in ('Count', 'Sum', 'Average')
-			and {doctype_condition})
-			or
-			(`tabDashboard Chart`.`chart_type` = 'Report'
-			and {report_condition}))
-			and
-			({module_condition})
-		"""
+		((`tabDashboard Chart`.`chart_type` in ('Count', 'Sum', 'Average', 'Group By')
+		and {doctype_condition})
+		or
+		(`tabDashboard Chart`.`chart_type` = 'Report'
+		and {report_condition}))
+		and
+		({module_condition})
+	"""
 
 
 def has_permission(doc, ptype, user):

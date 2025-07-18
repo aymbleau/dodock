@@ -62,7 +62,7 @@ onMounted(() => store.fetch());
 
 	.form-container {
 		flex: 1;
-		background-color: var(--disabled-control-bg);
+		// background-color: var(--disabled-control-bg); @dokos
 	}
 
 	.form-sidebar {

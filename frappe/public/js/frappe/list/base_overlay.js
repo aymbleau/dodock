@@ -19,7 +19,6 @@ frappe.views.list_overlay = class BaseListOverlay {
 		wrapper.classList.add(
 			"list-overlay-sidebar",
 			"position-fixed",
-			"h-100",
 			"shadow-lg",
 			"transition-all",
 			"overflow-hidden",
@@ -28,6 +27,7 @@ frappe.views.list_overlay = class BaseListOverlay {
 		);
 		wrapper.style.width = 0.0;
 		wrapper.style.transition = "width 0.3s ease";
+		wrapper.style.height = "calc(95vh - var(--navbar-height))";
 
 		this.topSection = document.createElement("div");
 		this.topSection.classList.add(
@@ -38,7 +38,7 @@ frappe.views.list_overlay = class BaseListOverlay {
 			"border-bottom"
 		);
 
-		this.titleSection = document.createElement("h3");
+		this.titleSection = document.createElement("div");
 		this.titleSection.classList.add("mb-0", "list-overlay-title");
 		this.titleSection.innerText = this.title || "";
 
@@ -57,10 +57,13 @@ frappe.views.list_overlay = class BaseListOverlay {
 		wrapper.appendChild(this.topSection);
 
 		this.mainSection = document.createElement("div");
-		this.mainSection.classList.add("flex-grow-1", "overflow-auto", "p-3");
-		this.mainSection.id = "config-options-container";
+		this.mainSection.classList.add("list-overlay-body");
 
 		wrapper.appendChild(this.mainSection);
+
+		this.bottomSection = document.createElement("div");
+		this.bottomSection.classList.add("list-overlay-footer");
+		wrapper.appendChild(this.bottomSection);
 
 		return wrapper;
 	}

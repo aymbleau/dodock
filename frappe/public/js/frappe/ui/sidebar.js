@@ -175,6 +175,13 @@ frappe.ui.Sidebar = class Sidebar {
 						frappe.boot.workspace_sidebar_app_map[frappe.router.slug(page.module)]; // @dokos
 					// page.app = frappe.boot.module_app[frappe.slug(page.module)];
 				}
+				const app = frappe.boot.app_data
+					.filter((f) => f.workspaces.includes(page.name))
+					.map((f) => f.app_name); // @dokos
+				if (app.length) {
+					// @dokos
+					page.app = app[0]; // @dokos
+				} // @dokos
 				frappe.workspace_map[page.name] = page;
 				frappe.workspace_list.push(page);
 			}

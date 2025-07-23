@@ -874,7 +874,7 @@ class BaseDocument:
 				assert df.fieldtype == "Dynamic Link"
 				doctype = self.get(df.options)
 				if not doctype:
-					frappe.throw(_("{0} must be set first").format(self.meta.get_label(df.options)))
+					frappe.throw(_("{0} must be set first").format(_(self.meta.get_label(df.options))))
 				invalidate_distinct_link_doctypes(df.parent, df.options, doctype)
 
 			meta = frappe.get_meta(doctype)

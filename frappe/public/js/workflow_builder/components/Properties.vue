@@ -18,7 +18,7 @@ let properties = computed(() => {
 	if (store.workflow.selected && "action" in store.workflow.selected.data) {
 		title.value = __("Transition Properties");
 		return store.transitionfields.filter((df) =>
-			["action", "allowed", "allow_self_approval", "condition", "transition_tasks"].includes(
+			["action", "allowed", "allow_self_approval", "action_confirm", "condition"].includes(
 				df.fieldname
 			)
 		);

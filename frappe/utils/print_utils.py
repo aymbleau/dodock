@@ -96,7 +96,16 @@ def get_print(
 	for hook in frappe.get_hooks("on_print_pdf"):
 		frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
 
-	return get_pdf(html, options=pdf_options, output=output)
+	# @dokos: Cover pages
+	return get_pdf(
+		html,
+		options=pdf_options,
+		output=output,
+		cover=dict(
+			front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
+			back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
+		),  # type: ignore
+	)
 
 
 def attach_print(

@@ -1,5 +1,6 @@
 .evp-popover {
 	max-width: 450px;
+	z-index: 1039; // Below the "delete" dialog
 }
 
 .evp-popover .popover-body {
@@ -125,5 +126,13 @@
 	opacity: 0;
 	inset: 0;
 	position: fixed;
-	z-index: 1050;
+	z-index: 1038;
+}
+
+.fc-event-main:not(:hover) [data-action="edit"] {
+	opacity: 0;
+}
+
+.fc-event-main:hover [data-action="edit"] {
+	transition: opacity 200ms ease;
 }

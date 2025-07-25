@@ -27,18 +27,11 @@ frappe.ui.form.on("Event", {
 			};
 		});
 	},
-	refresh: function (frm) {
-		frm.trigger("add_repeat_text");
+	refresh(frm) {
+		frappe.RecurrenceFormHandler.refresh(frm);
 	},
-	repeat_this_event: function (frm) {
-		if (frm.doc.repeat_this_event === 1) {
-			new frappe.CalendarRecurrence({ frm: frm, show: true });
-		}
-	},
-	add_repeat_text(frm) {
-		if (frm.doc.rrule) {
-			new frappe.CalendarRecurrence({ frm: frm, show: false });
-		}
+	async before_save(frm) {
+		await frappe.RecurrenceFormHandler.before_save(frm);
 	},
 	sync_with_google_calendar(frm) {
 		frappe.db.get_value("Google Calendar", { user: frappe.session.user }, "name", (r) => {

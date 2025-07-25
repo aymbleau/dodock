@@ -70,6 +70,46 @@ FIELD_MAP = {
 
 
 class Event(WebsiteGenerator):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.desk.doctype.event_participants.event_participants import EventParticipants
+		from frappe.desk.doctype.event_reference.event_reference import EventReference
+		from frappe.types import DF
+
+		all_day: DF.Check
+		color: DF.Color | None
+		description: DF.TextEditor | None
+		display_public_files: DF.Check
+		ends_on: DF.Datetime | None
+		event_category: DF.Literal["Event", "Meeting", "Call", "Sent/Received Email", "Other"]
+		event_participants: DF.TableMultiSelect[EventParticipants]
+		event_references: DF.Table[EventReference]
+		event_type: DF.Literal["Private", "Public"]
+		google_calendar: DF.Link | None
+		google_calendar_event_id: DF.SmallText | None
+		google_calendar_id: DF.Data | None
+		image: DF.AttachImage | None
+		portal_print_format: DF.Link | None
+		published: DF.Check
+		repeat_this_event: DF.Check
+		repeat_till: DF.Date | None
+		role: DF.Link | None
+		route: DF.Data | None
+		rrule: DF.SmallText | None
+		rrule_group: DF.Link | None
+		send_reminder: DF.Check
+		sender: DF.Data | None
+		starts_on: DF.Datetime
+		status: DF.Literal["Confirmed", "Not Confirmed", "Open", "Closed", "Completed", "Cancelled"]
+		subject: DF.SmallText
+		sync_with_google_calendar: DF.Check
+		visible_for: DF.Literal["All", "Role"]
+	# end: auto-generated types
+
 	def validate(self):
 		if not self.starts_on:
 			self.starts_on = now_datetime()
@@ -489,8 +529,7 @@ def get_events(
 					)
 				)
 				OR (
-					date(`tabEvent`.starts_on) <= date(%(start)s)
-					AND `tabEvent`.repeat_this_event=1
+					`tabEvent`.repeat_this_event=1
 					AND coalesce(`tabEvent`.repeat_till, '3000-01-01') > date(%(start)s)
 				)
 			)
@@ -529,8 +568,12 @@ def get_events(
 	for event_candidate in event_candidates:
 		if event_candidate.get("repeat_this_event"):
 			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
-			event_end = get_datetime(end).replace(hour=23, minute=59, second=59)
+			if getdate(end).year >= 9999:
+				event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
+			else:
+				event_end = get_datetime(end).replace(hour=0, minute=0, second=0) + datetime.timedelta(days=1)
 
+			event_candidate["doctype"] = "Event"
 			recurring_events = list(
 				process_recurring_events(
 					event_candidate, event_start, event_end, "starts_on", "ends_on", "rrule"

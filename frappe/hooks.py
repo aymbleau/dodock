@@ -211,8 +211,14 @@ doc_events = {
 	},
 	"Event": {
 		"after_insert": "frappe.desk.doctype.event.event.insert_event_in_google_calendar",
-		"on_update": "frappe.desk.doctype.event.event.update_event_in_google_calendar",
-		"on_trash": "frappe.desk.doctype.event.event.delete_event_in_google_calendar",
+		"on_update": [
+			"frappe.desk.doctype.event.event.update_event_in_google_calendar",
+			"frappe.desk.recurrence.event_on_update",
+		],
+		"on_trash": [
+			"frappe.desk.doctype.event.event.delete_event_in_google_calendar",
+			"frappe.desk.recurrence.event_on_update",
+		],
 	},
 	"Contact": {
 		"after_insert": "frappe.integrations.doctype.google_contacts.google_contacts.insert_contacts_to_google_contacts",

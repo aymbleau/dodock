@@ -11,6 +11,14 @@
 		}
 	}
 
+	.fc-toolbar-title {
+		@media (min-width: 992px) {
+			min-width: 300px;
+			// max-width: 75%;
+			text-align: center;
+		}
+	}
+
 	.fc-event {
 		border: 5px solid;
 		border-right: none;
@@ -107,4 +115,25 @@
 .fc-event {
 	max-height: var(--resource-row-height, auto);
 	overflow: hidden;
+}
+
+.fc.fc--micro {
+	.fc-daygrid-day-number {
+		padding: 2px 2px 0px 2px;
+	}
+	.fc-daygrid-day-top {
+		flex-direction: row;
+	}
+	.fc-toolbar-title {
+		padding: 0px;
+	}
+	.fc-header-toolbar {
+		margin-bottom: 0.2em;
+	}
+	.fc-daygrid-day-events {
+		min-height: 1em;
+	}
+	.fc-col-header-cell.fc-day {
+		padding: 0px;
+	}
 }

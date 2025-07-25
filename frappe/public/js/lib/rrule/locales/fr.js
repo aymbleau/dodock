@@ -11,7 +11,8 @@ const RRULE_DATES = {
 }
 
 const RRULE_STRINGS = {
-	every: 'chaque',
+	once: 'Une seule fois',
+	every: 'Chaque',
 	until: 'jusqu\'au',
 	day: 'jour',
 	days: 'jours',
@@ -26,8 +27,8 @@ const RRULE_STRINGS = {
 	at: 'à',
 	last: 'dernier',
 	'(~ approximate)': '(~ approx.)',
-	times: 'temps',
-	time: 'temps',
+	times: 'fois',
+	time: 'fois',
 	minutes: 'minutes',
 	minute: 'minute',
 	hours: 'heures',

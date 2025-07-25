@@ -68,8 +68,27 @@ export class EventPopupManager {
 	}
 
 	addEventPopup(/** @type {EventApiWithElement} */ info) {
+		const main = info.el.querySelector(".fc-event-main");
+		if (!main) {
+			// In a compact view, don't bother
+			return;
+		}
+
 		info.el.ariaLabel = __("Click to view details");
 		info.el.href = frappe.utils.get_form_link(this.options.doctype, info.event.id);
+		info.el.position = "relative";
+
+		const editBtn = document.createElement("div");
+		editBtn.dataset.action = "edit";
+		editBtn.ariaHidden = "true";
+		editBtn.type = "button";
+		editBtn.classList.add("btn-reset");
+		editBtn.style.position = "absolute";
+		editBtn.style.bottom = "4px";
+		editBtn.style.right = "4px";
+		editBtn.style.setProperty("--icon-stroke", "currentColor");
+		editBtn.innerHTML = frappe.utils.icon("es-line-edit-alt", "sm");
+		main.append(editBtn);
 		// this.showEventPopup(info);
 
 		info.el.addEventListener("click", (event) => {
@@ -81,6 +100,12 @@ export class EventPopupManager {
 				event.button !== 0 ||
 				!event.pointerType
 			) {
+				return;
+			}
+			if (event.target.closest("[data-action=edit]")) {
+				event.preventDefault();
+				event.stopPropagation();
+				frappe.set_route("Form", this.options.doctype, info.event.id);
 				return;
 			}
 
@@ -169,11 +194,9 @@ export class EventPopupManager {
 
 		buttons.delete.title = buttons.delete.ariaLabel = __("Delete");
 		buttons.delete.addEventListener("click", () => {
-			frappe.confirm(__("Are you sure you want to delete this event?"), () => {
+			frappe.model.delete_doc(this.options.doctype, info.event.id, () => {
+				info.event.remove();
 				this.hideEventPopup(info);
-				frappe.model.delete_doc(this.options.doctype, info.event.id, {
-					callback: () => info.event.remove(),
-				});
 			});
 		});
 		if (!frappe.perm.has_perm("Event", 0, "delete")) {
@@ -232,7 +255,12 @@ export class EventPopupManager {
 
 		this.backdrop = document.createElement("div");
 		this.backdrop.classList.add("evp-backdrop");
-		this.backdrop.addEventListener("click", () => this.hideEventPopup(info));
+		this.backdrop.addEventListener("click", (event) => {
+			this.hideEventPopup(info);
+			if (event.target.isConnected) {
+				event.target.remove();
+			}
+		});
 		document.body.append(this.backdrop);
 
 		return true;

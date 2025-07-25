@@ -78,11 +78,17 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 			return;
 		}
 
+		this.$result.css("overflow", "visible");
+
 		this.load_lib
 			.then(() => this.get_calendar_preferences())
 			.then((options) => {
 				this.calendar = new frappe.views.Calendar(options);
 			});
+	}
+
+	render_list() {
+		// noop
 	}
 
 	get_calendar_preferences() {
@@ -347,6 +353,8 @@ frappe.views.Calendar = class frappeCalendar {
 			initialView: defaults.initialView,
 			weekends: defaults.weekends,
 			nowIndicator: true,
+			snapDuration: "00:15:00",
+			slotDuration: "00:30:00",
 			events: function (parameters, callback) {
 				return frappe
 					.xcall(
@@ -356,6 +364,13 @@ frappe.views.Calendar = class frappeCalendar {
 					.then((r) => {
 						let events = r || [];
 						events = me.prepare_events(events);
+						if (!defaults.slots_start_time && !defaults.slots_end_time) {
+							me.set_min_max_times(events, {
+								min: "10:00:00",
+								max: "16:00:00",
+								padHours: 1,
+							});
+						}
 						callback(events);
 					});
 			},
@@ -364,6 +379,11 @@ frappe.views.Calendar = class frappeCalendar {
 				const doctype =
 					info.event.doctype || info.event.extendedProps.doctype || me.doctype;
 				if (frappe.model.can_read(doctype)) {
+					if (info.event.extendedProps.instanceId) {
+						frappe.route_options = {
+							instance_id: info.event.extendedProps.instanceId,
+						};
+					}
 					frappe.set_route("Form", doctype, info.event.id);
 				}
 			},
@@ -617,6 +637,7 @@ frappe.views.Calendar = class frappeCalendar {
 		}
 
 		args.doctype = event.doctype || this.doctype;
+		args.instance_id = event.extendedProps.instanceId;
 
 		return { args: args, field_map: this.field_map };
 	}
@@ -644,5 +665,61 @@ frappe.views.Calendar = class frappeCalendar {
 
 	removeEventPopup(info) {
 		this.eventPopupManager?.removeEventPopup(info);
+	}
+
+	set_min_max_times(events, opts = {}) {
+		const minTimes = [];
+		const maxTimes = [];
+		for (const event of events) {
+			if (!event.allDay) {
+				const a = formatHms(event.start);
+				const b = formatHms(event.end);
+				if (a > b) {
+					minTimes.push("00:00:00");
+					maxTimes.push("24:00:00");
+					break;
+				}
+				minTimes.push(a);
+				maxTimes.push(b);
+			}
+		}
+
+		if (opts.min) {
+			minTimes.push(opts.min);
+		}
+		if (opts.max) {
+			maxTimes.push(opts.max);
+		}
+
+		if (minTimes.length) {
+			let minTime = minTimes.sort()[0];
+			minTime = roundTime(minTime, Math.floor, -(opts.padHours || 0));
+			this.fullcalendar.setOption("slotMinTime", minTime);
+		}
+		if (maxTimes.length) {
+			let maxTime = maxTimes.sort()[maxTimes.length - 1];
+			maxTime = roundTime(maxTime, Math.ceil, opts.padHours || 0);
+			this.fullcalendar.setOption("slotMaxTime", maxTime);
+		}
+
+		function roundTime(time, func = Math.round, incr = 0) {
+			let [hour, minute] = time.split(":").map(Number);
+			minute = func(minute / 15) * 15;
+			if (minute >= 60) {
+				hour++;
+				minute = 0;
+			}
+			hour = Math.min(Math.max(hour + incr, 0), 24);
+			if (hour >= 24) {
+				return "24:00:00";
+			}
+			hour = hour.toString().padStart(2, "0");
+			minute = minute.toString().padStart(2, "0");
+			return `${hour}:${minute}:00`;
+		}
+
+		function formatHms(str) {
+			return new Date(str).toTimeString().slice(0, 8);
+		}
 	}
 };

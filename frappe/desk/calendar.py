@@ -84,6 +84,9 @@ def update_event(args, field_map):
 	if resourceId:
 		w.set(resourceId, args.get(resourceId))
 
+	if instance_id := args.get("instance_id"):
+		w.set("_instance", instance_id)
+
 	w.save()
 
 
@@ -138,6 +141,7 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 		if recurring_events:
 			for recurring_event in recurring_events:
+				recurring_event["doctype"] = doctype
 				events.extend(
 					process_recurring_events(
 						recurring_event, start, end, field_map.start, field_map.end, field_map.rrule
@@ -148,49 +152,9 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 
 def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
-	start = get_datetime(start)
-	end = get_datetime(end)
-	event_start = get_datetime(event.get(starts_on_field))
-	event_end = get_datetime(event.get(ends_on_field))
-	event_duration = event_end - event_start
+	from frappe.desk.recurrence import generate_recurrence_instances
 
-	assert start and end
-	n_results = 0
-	if rrule_field and event.get(rrule_field):
-		try:
-			rrule_r = rrulestr(
-				event.get(rrule_field),
-				dtstart=event.get(starts_on_field),
-				ignoretz=True,
-				cache=False,
-			)
-
-			started = False
-			for r_start in rrule_r:
-				r_end = r_start + event_duration
-
-				if r_start > end:
-					break  # After the end of the range
-				elif not started and r_end < start:
-					continue  # Before the start of the range
-				started = True
-
-				new_e = frappe._dict(event)
-				new_e[starts_on_field] = new_e.get(starts_on_field).replace(
-					year=r_start.year, month=r_start.month, day=r_start.day
-				)
-				days_diff = new_e.get(starts_on_field) - event.get(starts_on_field)
-				new_e[ends_on_field] = (
-					(event_end + days_diff) if event.get(ends_on_field) else new_e.get(starts_on_field)
-				)
-				new_e["groupId"] = event.get("name")
-				yield new_e
-
-				n_results += 1
-				if n_results > 365:
-					break
-		except Exception:
-			frappe.log_error()
+	return generate_recurrence_instances(event, start, end, starts_on_field, ends_on_field, rrule_field)
 
 
 # Keep for legacy

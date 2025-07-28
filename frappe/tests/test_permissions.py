@@ -82,10 +82,10 @@ class TestPermissions(IntegrationTestCase):
 
 	def test_select_permission(self):
 		# grant only select perm to blog post
-		add_permission("Test Blog Post", "Sales User", 0)
-		update_permission_property("Test Blog Post", "Sales User", 0, "select", 1)
-		update_permission_property("Test Blog Post", "Sales User", 0, "read", 0)
-		update_permission_property("Test Blog Post", "Sales User", 0, "write", 0)
+		add_permission("Test Blog Post", "Translator", 0)  # @dokos
+		update_permission_property("Test Blog Post", "Translator", 0, "select", 1)  # @dokos
+		update_permission_property("Test Blog Post", "Translator", 0, "read", 0)  # @dokos
+		update_permission_property("Test Blog Post", "Translator", 0, "write", 0)  # @dokos
 
 		frappe.clear_cache(doctype="Test Blog Post")
 		frappe.set_user("test3@example.com")

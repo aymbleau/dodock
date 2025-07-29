@@ -328,6 +328,7 @@ setup_wizard_exception = [
 
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
+	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
 	"frappe.website.doctype.website_theme.website_theme.after_migrate",
 	"frappe.search.sqlite_search.build_index_in_background",
 ]

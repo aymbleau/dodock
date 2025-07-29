@@ -34,7 +34,7 @@ class TestSMTP(IntegrationTestCase):
 		# lowest preference given to email account with default incoming enabled
 		create_email_account(
 			email_id="default_outgoing_enabled@gmail.com",
-			password="password",
+			password="******",  # @dokos
 			enable_outgoing=1,
 			default_outgoing=1,
 		)
@@ -44,7 +44,7 @@ class TestSMTP(IntegrationTestCase):
 		# highest preference given to email account with append_to matching
 		create_email_account(
 			email_id="append_to@gmail.com",
-			password="password",
+			password="*******",  # @dokos
 			enable_outgoing=1,
 			default_outgoing=1,
 			append_to="Todo",
@@ -70,7 +70,7 @@ def create_email_account(email_id, password, enable_outgoing, default_outgoing=0
 		"default_outgoing": default_outgoing,
 		"enable_incoming": 1,
 		"append_to": append_to,
-		"is_dummy_password": 1,
+		# "is_dummy_password": 1, @dokos
 		"smtp_server": "127.0.0.1",
 		"use_imap": 0,
 	}

@@ -1,12 +1,6 @@
 {
- "charts": [
-  {
-   "chart_name": "Website Analytics",
-   "label": "Website Analytics"
-  }
- ],
- "color": "#84b7c5",
- "content": "[{\"id\":\"OX5LAmgvhp\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Website Analytics\",\"col\":12}},{\"id\":\"0eGx7wOhEK\",\"type\":\"header\",\"data\":{\"text\":\"🏃 <span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"i0TgAE1rKF\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Blog Post\",\"col\":3}},{\"id\":\"wmGitZ-HXd\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Blogger\",\"col\":3}},{\"id\":\"xCXdYeiKQN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Page\",\"col\":3}},{\"id\":\"zDc-rBaZRS\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Form\",\"col\":3}},{\"id\":\"6Q55bw5xOd\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Website Settings\",\"col\":3}},{\"id\":\"2efY--9ubP\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Go to website\",\"col\":3}},{\"id\":\"zNfUOJyVnh\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jQf1MzgmRi\",\"type\":\"header\",\"data\":{\"text\":\"🗃️ <span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"zsCAahmxgA\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}},{\"id\":\"6SWylc_k1c\",\"type\":\"card\",\"data\":{\"card_name\":\"Blog\",\"col\":4}},{\"id\":\"EUpU2ayxwE\",\"type\":\"card\",\"data\":{\"card_name\":\"Web Site\",\"col\":4}},{\"id\":\"bn8BYu2z1A\",\"type\":\"card\",\"data\":{\"card_name\":\"Web Forms\",\"col\":4}},{\"id\":\"n5tnA29gRY\",\"type\":\"card\",\"data\":{\"card_name\":\"Portal\",\"col\":4}},{\"id\":\"H7CNM7M7vX\",\"type\":\"card\",\"data\":{\"card_name\":\"Knowledge Base\",\"col\":4}}]",
+ "charts": [],
+ "content": "[{\"id\":\"yq1JKyNTFg\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Page\",\"col\":3}},{\"id\":\"5GuZo0uP_K\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Form\",\"col\":3}},{\"id\":\"xAkA6ItB7O\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"qEHBG-BEBI\",\"type\":\"card\",\"data\":{\"card_name\":\"Web Site\",\"col\":4}},{\"id\":\"oUox7d-8lQ\",\"type\":\"card\",\"data\":{\"card_name\":\"Knowledge Base\",\"col\":4}},{\"id\":\"96xAe0QVaV\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"ZvrzvEoYtc\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"FVMFcgsiyK\",\"type\":\"card\",\"data\":{\"card_name\":\"Tracking\",\"col\":4}}]",
  "creation": "2020-03-02 14:13:51.089373",
  "custom_blocks": [],
  "docstatus": 0,
@@ -87,28 +81,6 @@
    "link_to": "Contact Us Settings",
    "link_type": "DocType",
    "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "icon": "website",
-   "is_query_report": 0,
-   "label": "Portal",
-   "link_count": 0,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Portal Settings",
-   "link_count": 0,
-   "link_to": "Portal Settings",
-   "link_type": "DocType",
-   "onboard": 1,
    "type": "Link"
   },
   {
@@ -304,32 +276,6 @@
  "roles": [],
  "sequence_id": 28.0,
  "shortcuts": [
-  {
-   "color": "Green",
-   "columns": 0,
-   "format": "{} Published",
-   "label": "Blog Post",
-   "link_to": "Blog Post",
-   "stats_filter": "{\"published\":\"1\"}",
-   "type": "DocType"
-  },
-  {
-   "color": "Gray",
-   "columns": 3,
-   "doc_view": "List",
-   "label": "Go to website",
-   "type": "URL",
-   "url": "/index"
-  },
-  {
-   "color": "Green",
-   "columns": 0,
-   "format": "{} Active",
-   "label": "Blogger",
-   "link_to": "Blogger",
-   "stats_filter": "{\"disabled\": 0}",
-   "type": "DocType"
-  },
   {
    "color": "Green",
    "columns": 0,

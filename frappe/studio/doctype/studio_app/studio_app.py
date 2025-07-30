@@ -4,7 +4,7 @@ import json
 import os
 
 from studio.api import get_app_components
-from studio.export import delete_file, write_document_file
+from studio.export import delete_file, delete_folder, write_document_file
 from studio.utils import camel_case_to_kebab_case
 
 import frappe
@@ -117,7 +117,7 @@ class StudioApp(WebsiteGenerator):
 
 	def delete_app_folder(self):
 		path = self.get_folder_path()
-		delete_file(path)
+		delete_folder(path)
 
 	def get_studio_pages(self):
 		return frappe.get_all(

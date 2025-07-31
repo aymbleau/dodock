@@ -41,7 +41,18 @@ class EmailGroup(Document):
 
 	def import_from(self, doctype, filters=None, auto_update=False):
 		"""Extract Email Addresses from given doctype and add them to the current list"""
-		meta = frappe.get_meta(doctype)
+		self.import_doctype = doctype  # @dokos
+		self.import_filters = filters or "{}"  # @dokos
+		self.auto_update = auto_update  # @dokos
+
+		added = self.import_data()  # @dokos
+
+		self.update_total_subscribers()  # @dokos
+		return added  # @dokos
+
+	def import_data(self):  # @dokos
+		meta = frappe.get_meta(self.import_doctype)  # type: ignore
+
 		email_field = next(
 			(
 				d.fieldname
@@ -52,7 +63,7 @@ class EmailGroup(Document):
 		)
 		if not email_field:
 			frappe.throw(
-				_("No Email field found in {0}").format(doctype),
+				_("No Email field found in {0}").format(self.import_doctype),  # @dokos
 				title=_("Invalid Doctype"),
 			)
 

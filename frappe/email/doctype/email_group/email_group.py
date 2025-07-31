@@ -41,22 +41,32 @@ class EmailGroup(Document):
 
 	def import_from(self, doctype, filters=None, auto_update=False):
 		"""Extract Email Addresses from given doctype and add them to the current list"""
-		self.import_doctype = doctype
-		self.import_filters = filters or "{}"
-		self.auto_update = auto_update
+		self.import_doctype = doctype  # @dokos
+		self.import_filters = filters or "{}"  # @dokos
+		self.auto_update = auto_update  # @dokos
 
-		added = self.import_data()
+		added = self.import_data()  # @dokos
 
-		self.update_total_subscribers()
-		return added
+		self.update_total_subscribers()  # @dokos
+		return added  # @dokos
 
-	def import_data(self):
-		meta = frappe.get_meta(self.import_doctype)
-		email_field = [
-			d.fieldname
-			for d in meta.fields
-			if d.fieldtype in ("Data", "Small Text", "Text", "Code", "Read Only") and d.options == "Email"
-		][0]
+	def import_data(self):  # @dokos
+		meta = frappe.get_meta(self.import_doctype)  # type: ignore
+
+		email_field = next(
+			(
+				d.fieldname
+				for d in meta.fields
+				if d.fieldtype in ("Data", "Small Text", "Text", "Code") and d.options == "Email"
+			),
+			None,
+		)
+		if not email_field:
+			frappe.throw(
+				_("No Email field found in {0}").format(self.import_doctype),  # @dokos
+				title=_("Invalid Doctype"),
+			)
+
 		unsubscribed_field = "unsubscribed" if meta.get_field("unsubscribed") else None
 		emails = set()
 		added = 0

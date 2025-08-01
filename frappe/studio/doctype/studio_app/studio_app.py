@@ -4,7 +4,7 @@ import json
 import os
 
 from studio.api import get_app_components
-from studio.export import delete_file, delete_folder, write_document_file
+from studio.export import can_export, delete_file, delete_folder, write_document_file
 from studio.utils import camel_case_to_kebab_case
 
 import frappe
@@ -108,7 +108,7 @@ class StudioApp(WebsiteGenerator):
 		for page in frappe.get_all("Studio Page", filters={"studio_app": self.name}, pluck="name"):
 			frappe.delete_doc("Studio Page", page, force=True)
 
-		if self.is_standard:
+		if can_export(self):
 			self.delete_app_folder()
 
 	def delete_app_folder(self):
@@ -209,7 +209,7 @@ class StudioApp(WebsiteGenerator):
 		self.save()
 
 	def export_app(self):
-		if frappe.flags.in_import or not frappe.conf.developer_mode or not self.is_standard:
+		if not can_export(self):
 			return
 
 		if not self.frappe_app:

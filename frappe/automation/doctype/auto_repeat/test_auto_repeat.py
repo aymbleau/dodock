@@ -199,7 +199,6 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(len(docnames), months)
 		frappe.flags.current_date = None
 
-	@unittest.skip("Skipped in CI")
 	def test_notification_is_attached(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",

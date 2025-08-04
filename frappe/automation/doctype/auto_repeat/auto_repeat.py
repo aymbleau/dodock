@@ -29,6 +29,15 @@ from frappe.utils.jinja import validate_template
 from frappe.utils.user import get_system_managers
 
 month_map = {"Monthly": 1, "Quarterly": 3, "Half-yearly": 6, "Yearly": 12}
+week_map = {
+	"Monday": 0,
+	"Tuesday": 1,
+	"Wednesday": 2,
+	"Thursday": 3,
+	"Friday": 4,
+	"Saturday": 5,
+	"Sunday": 6,
+}
 
 
 class AutoRepeat(Document):
@@ -533,7 +542,7 @@ def make_auto_repeat_entry(auto_repeat=None):
 
 def create_repeated_entries(data):  # @dokos
 	for d in data:
-		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)
+		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)  # type: ignore
 
 		disabled = doc.disabled
 		current_date = getdate(nowdate())
@@ -652,6 +661,7 @@ class AutoRepeatScheduler:
 			"Quarterly": self.add_quarter,
 			"Half-yearly": self.add_semester,
 			"Yearly": self.add_year,
+			"Fortnightly": self.add_two_weeks,
 		}
 
 	def get_schedule(self):
@@ -684,7 +694,7 @@ class AutoRepeatScheduler:
 			return next_date
 
 	def get_next_date_pure(self, initial_date, offset: int):
-		return self.frequency_map.get(self.auto_repeat.frequency)(initial_date, n=offset)
+		return self.frequency_map.get(self.auto_repeat.frequency)(initial_date, n=offset)  # type: ignore
 
 	def add_day(self, date, n=1):
 		return add_days(date, n)
@@ -703,6 +713,9 @@ class AutoRepeatScheduler:
 
 	def add_year(self, date, n=1):
 		return add_years(date, n)
+
+	def add_two_weeks(self, date, n=1):
+		return add_days(date, 14 * n)
 
 	def get_already_generated(self):
 		return [

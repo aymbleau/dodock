@@ -6,9 +6,12 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.automation.doctype.auto_repeat.auto_repeat import (
+	AutoRepeat,
 	create_repeated_entries,
 	get_auto_repeat_entries,
+	week_map,
 )
+from frappe.core.doctype.communication.mixins import ToDo
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_months, getdate, nowdate, today
@@ -78,8 +81,9 @@ class TestAutoRepeat(IntegrationTestCase):
 			start_date=add_days(today(), -7),
 		)
 
-		self.assertEqual(doc.next_schedule_date, today())
-		data = get_auto_repeat_entries(getdate(today()))
+		self.assertEqual(doc.next_schedule_date, getdate(add_days(today(), 7)))  # @dokos
+		data = get_auto_repeat_entries(getdate(add_days(today(), 7)))  # @dokos
+		frappe.flags.current_date = add_days(today(), 7)  # @dokos
 		create_repeated_entries(data)
 		frappe.db.commit()
 
@@ -91,32 +95,35 @@ class TestAutoRepeat(IntegrationTestCase):
 		new_todo = frappe.get_doc("ToDo", new_todo)
 
 		self.assertEqual(todo.get("description"), new_todo.get("description"))
+		frappe.flags.current_date = nowdate()  # @dokos
 
 	def test_fortnightly_auto_repeat(self):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test fortnightly todo", assigned_by="Administrator"
 		).insert()
 
-		doc = make_auto_repeat(
+		doc: AutoRepeat = make_auto_repeat(
 			reference_doctype="ToDo",
 			frequency="Fortnightly",
 			reference_document=todo.name,
 			start_date=add_days(today(), -14),
-		)
+		)  # type: ignore
 
-		self.assertEqual(doc.next_schedule_date, today())
-		data = get_auto_repeat_entries(getdate(today()))
+		self.assertEqual(doc.next_schedule_date, getdate(add_days(today(), 14)))  # @dokos
+		data = get_auto_repeat_entries(date=getdate(add_days(today(), 14)), auto_repeat=doc.name)  # @dokos
+		frappe.flags.current_date = add_days(today(), 14)  # @dokos
 		create_repeated_entries(data)
 		frappe.db.commit()
 
-		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
-		self.assertEqual(todo.auto_repeat, doc.name)
+		todo: ToDo = frappe.get_doc(doc.reference_doctype, doc.reference_document)  # type: ignore
+		self.assertEqual(todo.auto_repeat, doc.name)  # type: ignore
 
 		new_todo = frappe.db.get_value("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)}, "name")
 
 		new_todo = frappe.get_doc("ToDo", new_todo)
 
 		self.assertEqual(todo.get("description"), new_todo.get("description"))
+		frappe.flags.current_date = nowdate()  # @dokos
 
 	def test_weekly_auto_repeat_with_weekdays(self):
 		todo = frappe.get_doc(

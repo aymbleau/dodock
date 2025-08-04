@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # License: MIT. See LICENSE
 
+from datetime import timedelta
+
 import frappe
 from frappe import _
 from frappe.contacts.doctype.contact.contact import (
@@ -13,6 +15,7 @@ from frappe.model.document import Document
 from frappe.utils import (
 	add_days,
 	add_months,
+	add_to_date,
 	add_years,
 	cint,
 	cstr,
@@ -67,6 +70,7 @@ class AutoRepeat(Document):
 		reference_doctype: DF.Link
 		reference_document: DF.DynamicLink
 		repeat_on_day: DF.Int
+		repeat_on_days: DF.Table[AutoRepeatDay]
 		repeat_on_last_day: DF.Check
 		start_date: DF.Date
 		status: DF.Literal["", "Active", "Disabled", "Completed"]
@@ -365,28 +369,6 @@ class AutoRepeat(Document):
 
 	# 	return days
 
-	# def get_offset_for_weekly_frequency(self, schedule_date):
-	# 	# if weekdays are not set, offset is 7 from current schedule date
-	# 	if not self.repeat_on_days:
-	# 		return 7
-
-	# 	repeat_on_days = self.get_auto_repeat_days()
-	# 	current_schedule_day = getdate(schedule_date).weekday()
-	# 	weekdays = list(week_map.keys())
-
-	# 	# if repeats on more than 1 day or
-	# 	# start date's weekday is not in repeat days, then get next weekday
-	# 	# else offset is 7
-	# 	if len(repeat_on_days) > 1 or weekdays[current_schedule_day] not in repeat_on_days:
-	# 		weekday = get_next_weekday(current_schedule_day, repeat_on_days)
-	# 		next_weekday_number = week_map.get(weekday, 0)
-	# 		# offset for upcoming weekday
-	# 		return timedelta((7 + next_weekday_number - current_schedule_day) % 7).days
-	# 	return 7
-
-	# def get_auto_repeat_days(self):
-	# 	return [d.day for d in self.get("repeat_on_days", [])]
-
 	def send_notification(self, new_doc):
 		"""Notify concerned people about recurring document generation"""
 		subject = self.subject or ""
@@ -656,7 +638,7 @@ class AutoRepeatScheduler:
 		self.current_date = current_date or nowdate()
 		self.frequency_map = {
 			"Daily": self.add_day,
-			"Weekly": self.add_week,
+			"Weekly": self.get_offset_for_weekly_frequency,
 			"Monthly": self.add_month,
 			"Quarterly": self.add_quarter,
 			"Half-yearly": self.add_semester,
@@ -728,6 +710,31 @@ class AutoRepeatScheduler:
 			)
 		]
 
+	def get_offset_for_weekly_frequency(self, schedule_date, n=1):
+		# if weekdays are not set, offset is 7 from current schedule date
+		if not self.auto_repeat.repeat_on_days:
+			return self.add_week(schedule_date, n)
+
+		repeat_on_days = self.get_auto_repeat_days()
+		current_schedule_day = getdate(schedule_date).weekday()
+		weekdays = list(week_map.keys())
+
+		# if repeats on more than 1 day or
+		# start date's weekday is not in repeat days, then get next weekday
+		# else offset is 7
+		if len(repeat_on_days) > 1 or weekdays[current_schedule_day] not in repeat_on_days:
+			weekday = get_next_weekday(current_schedule_day, repeat_on_days)
+			next_weekday_number = week_map.get(weekday, 0)
+			# offset for upcoming weekday
+
+			days_to_add = (7 + next_weekday_number - current_schedule_day) % 7
+			return add_to_date(schedule_date, weeks=n, days=days_to_add)
+
+		return self.add_week(schedule_date, n)
+
+	def get_auto_repeat_days(self):
+		return [d.day for d in self.auto_repeat.get("repeat_on_days", [])]
+
 	def get_next_scheduled_date(self):
 		if self.auto_repeat.end_date and getdate(self.auto_repeat.end_date) < getdate(
 			self.auto_repeat.next_schedule_date
@@ -743,3 +750,15 @@ class AutoRepeatScheduler:
 			if getdate(x) > min_date and getdate(x) not in already_generated
 		)
 		return min(next_dates, default=None)
+
+
+def get_next_weekday(current_schedule_day, weekdays):
+	days = list(week_map.keys())
+	if current_schedule_day > 0:
+		days = days[(current_schedule_day + 1) :] + days[:current_schedule_day]
+	else:
+		days = days[(current_schedule_day + 1) :]
+
+	for entry in days:
+		if entry in weekdays:
+			return entry

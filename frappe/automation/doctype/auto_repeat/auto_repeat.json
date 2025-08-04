@@ -25,11 +25,10 @@
   "repeat_on_last_day",
   "column_break_12",
   "next_schedule_date",
+  "repeat_on_days",
   "section_break_looa",
   "generate_separate_documents_for_each_assignee",
   "assignee",
-  "section_break_16",
-  "repeat_on_days",
   "notification",
   "notify_by_email",
   "recipients",
@@ -215,11 +214,6 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.frequency==='Weekly';",
-   "fieldname": "section_break_16",
-   "fieldtype": "Section Break"
-  },
-  {
    "default": "0",
    "fieldname": "generate_separate_documents_for_each_assignee",
    "fieldtype": "Check",
@@ -234,10 +228,17 @@
    "fieldtype": "Table MultiSelect",
    "label": "Assignee",
    "options": "Auto Repeat User"
+  },
+  {
+   "depends_on": "eval:doc.frequency==='Weekly'",
+   "fieldname": "repeat_on_days",
+   "fieldtype": "Table",
+   "label": "Repeat on Days",
+   "options": "Auto Repeat Day"
   }
  ],
  "links": [],
- "modified": "2025-06-09 18:20:23.775881",
+ "modified": "2025-08-04 10:55:09.714962",
  "modified_by": "Administrator",
  "module": "Automation",
  "name": "Auto Repeat",

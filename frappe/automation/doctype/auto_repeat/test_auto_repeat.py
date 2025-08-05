@@ -50,6 +50,7 @@ class TestAutoRepeat(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
 		frappe.db.delete("Access Log")  # @dokos: causes issues in access log tests if not deleted
+		frappe.db.delete("DocShare")  # @dokos: causes issues in get_permitted_fields
 		super().tearDownClass()
 
 	def test_daily_auto_repeat(self):

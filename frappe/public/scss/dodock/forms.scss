@@ -1,0 +1,34 @@
+.dodock {
+	// feat: Increase active form tab contrast
+	.form-tabs-list {
+		.form-tabs {
+			overflow: overlay hidden;
+
+			.nav-item .nav-link {
+				padding: 10px var(--padding-md);
+				margin: 0px 0px;
+				font-weight: 500 !important;
+
+				transition-property: background, color, margin, padding, box-shadow;
+				--nav-border-color: transparent;
+
+				&:not(.active):is(:focus, :hover) {
+					z-index: 1;
+					--nav-border-color: var(--text-muted);
+					border: none !important;
+				}
+
+				&.active {
+					color: var(--text-neutral);
+					// background gradient color mixing hack to get lighter color
+					background: var(--secondary);
+				}
+
+				@media (max-width: map-get($grid-breakpoints, "md")) {
+					padding: var(--padding-xs) var(--padding-sm);
+					font-size: var(--text-md);
+				}
+			}
+		}
+	}
+}

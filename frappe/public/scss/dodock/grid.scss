@@ -1,0 +1,53 @@
+.dodock {
+	.grid-heading-row {
+		font-weight: var(--weight-medium);
+
+		.filter-row {
+			background-color: var(--subtle-fg);
+		}
+
+		.grid-static-col {
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
+
+	// fix(grid): Increase click-zone of "edit" button
+	.grid-body .btn-open-row {
+		width: 100%;
+		text-align: center;
+	}
+
+	.form-in-grid .btn {
+		box-shadow: var(--btn-shadow);
+	}
+
+	.grid-row.sortable-ghost {
+		box-shadow: var(--highlight-shadow) !important;
+		border-color: transparent;
+	}
+	.grid-row.sortable-drag > .form-in-grid {
+		display: none !important;
+	}
+
+	.grid-footer,
+	.grid-custom-buttons {
+		background-color: transparent;
+	}
+
+	// feat(grid): Improve button formatting
+	.grid-body .grid-static-col[data-fieldtype="Button"] {
+		padding: 0px !important;
+		.field-area,
+		.static-area {
+			margin-top: var(--margin-xs);
+			margin-left: var(--margin-xs);
+			overflow: visible;
+		}
+		.static-area .btn {
+			pointer-events: none;
+			cursor: default;
+			opacity: 0.8;
+		}
+	}
+}

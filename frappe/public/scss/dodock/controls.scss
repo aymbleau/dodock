@@ -36,22 +36,6 @@
 		}
 	}
 
-	.form-control {
-		border: 1px solid oklch(92% 0.004 286.32);
-
-		&:focus-within {
-			border: 1px solid oklch(55.2% 0.016 285.938);
-		}
-
-		.grid-row > .data-row & {
-			border: 1px solid oklch(55.2% 0.016 285.938);
-		}
-
-		.grid-row > .data-row &:focus-within {
-			border: 1px solid oklch(55.2% 0.016 285.938);
-		}
-	}
-
 	.control-with-slider {
 		display: flex;
 		gap: 0.5em;

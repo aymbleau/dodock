@@ -2,26 +2,21 @@
 $color_list: gray, blue, green, red, orange, amber, yellow, cyan, teal, violet, pink, purple,
 	white-overlay, black-overlay;
 
-$gray-50: #f9fafa;
-$gray-100: #f8faff;
-$gray-200: #ebeef0;
-$gray-300: #dce0e3;
-$gray-400: #c0c6cc;
-$gray-500: #98a1a9;
-$gray-600: #687178;
-$gray-700: #505a62;
-$gray-800: #333c44;
-$gray-900: #1f272e;
+$gray-50: #f8f8f8;
+$gray-100: #f3f3f3;
+$gray-200: #ededed;
+$gray-300: #e2e2e2;
+$gray-400: #c7c7c7;
+$gray-500: #999999;
+$gray-600: #7c7c7c;
+$gray-700: #525252;
+$gray-800: #383838;
+$gray-900: #171717;
 
-$primary: #024a70 !default;
-$primary-light: lighten($primary, 42%) !default;
+$primary: $gray-900;
+$primary-light: lighten($primary, 80%) !default;
 
-$black: #000;
-$white: #fff;
-$light: change-color(adjust-color($primary, $hue: -5), $lightness: 50%, $alpha: 0.1) !default;
-
-// $danger: #e03636;
-$danger: #e24c4c;
+$danger: #e03636;
 $light-yellow: #fef4e2;
 
 :root {
@@ -40,17 +35,6 @@ $light-yellow: #fef4e2;
 	--gray-700: #525252;
 	--gray-800: #383838;
 	--gray-900: #171717;
-
-	--blue-gray-50: #f9fafa;
-	--blue-gray-100: #f8faff;
-	--blue-gray-200: #ebeef0;
-	--blue-gray-300: #dce0e3;
-	--blue-gray-400: #c0c6cc;
-	--blue-gray-500: #98a1a9;
-	--blue-gray-600: #687178;
-	--blue-gray-700: #505a62;
-	--blue-gray-800: #333c44;
-	--blue-gray-900: #1f272e;
 
 	--blue-50: #f7fbfd;
 	--blue-100: #edf6fd;
@@ -73,25 +57,6 @@ $light-yellow: #fef4e2;
 	--green-700: #278f5e;
 	--green-800: #16794c;
 	--green-900: #173b2c;
-
-	--dark-green-900: var(--green-900);
-	--dark-green-800: var(--green-800);
-	--dark-green-700: var(--green-700);
-	--dark-green-600: var(--green-600);
-	--dark-green-500: var(--green-500);
-	--dark-green-400: var(--green-400);
-	--dark-green-300: var(--green-300);
-	--dark-green-200: var(--green-200);
-	--dark-green-100: var(--green-100);
-	--dark-green-50: var(--green-50);
-
-	--pacific-blue-600: #148da0;
-	--pacific-blue-500: #1599ad;
-	--pacific-blue-400: #17a2b8;
-	--pacific-blue-300: #19b5cd;
-	--pacific-blue-200: #4dd4e9;
-	--pacific-blue-100: #a6eaf4;
-	--pacific-blue-50: #edfbfd;
 
 	--red-50: #fff7f7;
 	--red-100: #fff0f0;

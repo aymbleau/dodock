@@ -6,9 +6,12 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.automation.doctype.auto_repeat.auto_repeat import (
+	AutoRepeat,
 	create_repeated_entries,
 	get_auto_repeat_entries,
+	week_map,
 )
+from frappe.core.doctype.communication.mixins import ToDo
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_months, getdate, nowdate, today
@@ -44,6 +47,12 @@ class TestAutoRepeat(IntegrationTestCase):
 		cls.addClassCleanup(cls.custom_field.delete)
 		return super().setUpClass()
 
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.delete("Access Log")  # @dokos: causes issues in access log tests if not deleted
+		frappe.db.delete("DocShare")  # @dokos: causes issues in get_permitted_fields
+		super().tearDownClass()
+
 	def test_daily_auto_repeat(self):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test recurring todo", assigned_by="Administrator"
@@ -66,6 +75,89 @@ class TestAutoRepeat(IntegrationTestCase):
 
 		self.assertEqual(todo.get("description"), new_todo.get("description"))
 
+	def test_weekly_auto_repeat(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test weekly todo", assigned_by="Administrator"
+		).insert()
+
+		doc = make_auto_repeat(
+			reference_doctype="ToDo",
+			frequency="Weekly",
+			reference_document=todo.name,
+			start_date=add_days(today(), -7),
+		)
+
+		self.assertEqual(doc.next_schedule_date, getdate(add_days(today(), 7)))  # @dokos
+		data = get_auto_repeat_entries(getdate(add_days(today(), 7)))  # @dokos
+		frappe.flags.current_date = add_days(today(), 7)  # @dokos
+		create_repeated_entries(data)
+		frappe.flags.current_date = None  # @dokos
+		frappe.db.commit()
+
+		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
+		self.assertEqual(todo.auto_repeat, doc.name)
+
+		new_todo = frappe.db.get_value("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)}, "name")
+
+		new_todo = frappe.get_doc("ToDo", new_todo)
+
+		self.assertEqual(todo.get("description"), new_todo.get("description"))
+
+	def test_fortnightly_auto_repeat(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test fortnightly todo", assigned_by="Administrator"
+		).insert()
+
+		doc: AutoRepeat = make_auto_repeat(
+			reference_doctype="ToDo",
+			frequency="Fortnightly",
+			reference_document=todo.name,
+			start_date=add_days(today(), -14),
+		)  # type: ignore
+
+		self.assertEqual(doc.next_schedule_date, getdate(add_days(today(), 14)))  # @dokos
+		data = get_auto_repeat_entries(date=getdate(add_days(today(), 14)), auto_repeat=doc.name)  # @dokos
+		frappe.flags.current_date = add_days(today(), 14)  # @dokos
+		create_repeated_entries(data)
+		frappe.flags.current_date = None  # @dokos
+		frappe.db.commit()
+
+		todo: ToDo = frappe.get_doc(doc.reference_doctype, doc.reference_document)  # type: ignore
+		self.assertEqual(todo.auto_repeat, doc.name)  # type: ignore
+
+		new_todo = frappe.db.get_value("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)}, "name")
+
+		new_todo = frappe.get_doc("ToDo", new_todo)
+
+		self.assertEqual(todo.get("description"), new_todo.get("description"))
+
+	def test_weekly_auto_repeat_with_weekdays(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test auto repeat with weekdays", assigned_by="Administrator"
+		).insert()
+
+		weekdays = list(week_map.keys())
+		current_weekday = getdate().weekday()
+		days = [{"day": weekdays[current_weekday]}, {"day": weekdays[(current_weekday + 2) % 7]}]
+		doc = make_auto_repeat(
+			reference_doctype="ToDo",
+			frequency="Weekly",
+			reference_document=todo.name,
+			start_date=add_days(today(), -7),
+			days=days,
+		)
+
+		self.assertEqual(doc.next_schedule_date, getdate(add_days(today(), 2)))  # @dokos
+		data = get_auto_repeat_entries(getdate(today()))
+		create_repeated_entries(data)
+		frappe.db.commit()
+
+		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
+		self.assertEqual(todo.auto_repeat, doc.name)
+
+		doc.reload()
+		self.assertEqual(doc.next_schedule_date, add_days(getdate(), 2))
+
 	def test_monthly_auto_repeat(self):
 		start_date = today()
 		end_date = add_months(start_date, 12)
@@ -86,7 +178,7 @@ class TestAutoRepeat(IntegrationTestCase):
 			diff = (12 * end.year + end.month) - (12 * start.year + start.month)
 			return diff + 1
 
-		doc = make_auto_repeat(
+		doc: AutoRepeat = make_auto_repeat(
 			reference_doctype=doctype,
 			frequency="Monthly",
 			reference_document=docname,
@@ -102,7 +194,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		docnames = frappe.get_all(doc.reference_doctype, {"auto_repeat": doc.name})
 		self.assertEqual(len(docnames), 1)
 
-		doc = frappe.get_doc("Auto Repeat", doc.name)
+		doc: AutoRepeat = frappe.get_doc("Auto Repeat", doc.name)  # type: ignore
 		doc.db_set("disabled", 0)
 
 		months = get_months(getdate(start_date), getdate(today()))
@@ -113,7 +205,6 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(len(docnames), months)
 		frappe.flags.current_date = None
 
-	@unittest.skip("Skipped in CI")
 	def test_notification_is_attached(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",
@@ -193,6 +284,72 @@ class TestAutoRepeat(IntegrationTestCase):
 		)
 		self.assertEqual(docnames[0].docstatus, 1)
 
+	def test_auto_repeat_assignee(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test assignee todo", assigned_by="Administrator"
+		).insert()
+
+		doc = make_auto_repeat(reference_document=todo.name)
+		doc.update(
+			{
+				"assignee": [
+					{"user": "Administrator"},
+					{"user": "Guest"},
+				]
+			}
+		)
+		doc.save()
+		frappe.flags.current_date = tomorrow()  # @dokos
+		self.assertEqual(doc.next_schedule_date, tomorrow())  # dokos
+		data = get_auto_repeat_entries(tomorrow())  # @dokos
+		create_repeated_entries(data)
+		frappe.flags.current_date = None  # @dokos
+		frappe.db.commit()
+
+		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
+		self.assertEqual(todo.auto_repeat, doc.name)
+
+		new_todo = frappe.db.get_value("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)}, "name")
+
+		new_todo = frappe.get_doc("ToDo", new_todo)
+		self.assertEqual(todo.get("description"), new_todo.get("description"))
+		self.assertListEqual(
+			sorted(list(new_todo.get_assigned_users())),
+			sorted(["Administrator", "Guest"]),
+		)
+
+	def test_auto_repeat_assignee_with_separate_documents(self):
+		todo = frappe.get_doc(
+			doctype="ToDo",
+			description="test assignee todo with multiple doc",
+			assigned_by="Administrator",
+		).insert()
+
+		doc = make_auto_repeat(reference_document=todo.name)
+		doc.update(
+			{
+				"assignee": [
+					{"user": "Administrator"},
+					{"user": "Guest"},
+				],
+				"generate_separate_documents_for_each_assignee": 1,
+			}
+		)
+		doc.save()
+		frappe.flags.current_date = tomorrow()  # @dokos
+		self.assertEqual(doc.next_schedule_date, tomorrow())  # @dokos
+		data = get_auto_repeat_entries(tomorrow())  # @dokos
+		create_repeated_entries(data)
+		frappe.flags.current_date = None  # @dokos
+		frappe.db.commit()
+
+		todo = frappe.get_doc(doc.reference_doctype, doc.reference_document)
+		self.assertEqual(todo.auto_repeat, doc.name)
+
+		new_todo_count = frappe.db.count("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)}, "name")
+
+		self.assertEqual(new_todo_count, 2)
+
 
 def make_auto_repeat(**args):
 	args = frappe._dict(args)
@@ -209,6 +366,7 @@ def make_auto_repeat(**args):
 			"recipients": args.recipients or "",
 			"subject": args.subject or "",
 			"message": args.message or "",
+			"repeat_on_days": args.days or [],
 		}
 	).insert(ignore_permissions=True)
 

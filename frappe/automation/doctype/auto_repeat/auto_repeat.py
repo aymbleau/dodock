@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # License: MIT. See LICENSE
 
+from datetime import timedelta
+
 import frappe
 from frappe import _
 from frappe.contacts.doctype.contact.contact import (
@@ -8,10 +10,12 @@ from frappe.contacts.doctype.contact.contact import (
 	get_contacts_linking_to,
 )
 from frappe.core.doctype.communication.email import make
+from frappe.desk.form.assign_to import add as assign_to
 from frappe.model.document import Document
 from frappe.utils import (
 	add_days,
 	add_months,
+	add_to_date,
 	add_years,
 	cint,
 	cstr,
@@ -28,6 +32,15 @@ from frappe.utils.jinja import validate_template
 from frappe.utils.user import get_system_managers
 
 month_map = {"Monthly": 1, "Quarterly": 3, "Half-yearly": 6, "Yearly": 12}
+week_map = {
+	"Monday": 0,
+	"Tuesday": 1,
+	"Wednesday": 2,
+	"Thursday": 3,
+	"Friday": 4,
+	"Saturday": 5,
+	"Sunday": 6,
+}
 
 
 class AutoRepeat(Document):
@@ -37,12 +50,18 @@ class AutoRepeat(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from frappe.automation.doctype.auto_repeat_day.auto_repeat_day import AutoRepeatDay
+		from frappe.automation.doctype.auto_repeat_user.auto_repeat_user import AutoRepeatUser
 		from frappe.types import DF
 
+		assignee: DF.TableMultiSelect[AutoRepeatUser]
 		disabled: DF.Check
 		document_title: DF.Data | None
 		end_date: DF.Date | None
-		frequency: DF.Literal["Daily", "Weekly", "Monthly", "Quarterly", "Half-yearly", "Yearly"]
+		frequency: DF.Literal[
+			"", "Daily", "Weekly", "Fortnightly", "Monthly", "Quarterly", "Half-yearly", "Yearly"
+		]
+		generate_separate_documents_for_each_assignee: DF.Check
 		message: DF.Text | None
 		next_schedule_date: DF.Date | None
 		notify_by_email: DF.Check
@@ -51,6 +70,7 @@ class AutoRepeat(Document):
 		reference_doctype: DF.Link
 		reference_document: DF.DynamicLink
 		repeat_on_day: DF.Int
+		repeat_on_days: DF.Table[AutoRepeatDay]
 		repeat_on_last_day: DF.Check
 		start_date: DF.Date
 		status: DF.Literal["", "Active", "Disabled", "Completed"]
@@ -189,10 +209,18 @@ class AutoRepeat(Document):
 
 	def create_documents(self):
 		try:
-			new_doc = self.make_new_document()
-			self.add_auto_repeat_log(new_doc)
+			if self.generate_separate_documents_for_each_assignee and self.assignee:
+				new_docs = self.make_new_documents()
+			else:
+				new_docs = self.make_new_document([assignee.user for assignee in self.assignee])
 			if self.notify_by_email and self.recipients:
-				self.send_notification(new_doc)
+				if isinstance(new_docs, list):
+					for new_doc in new_docs:
+						self.send_notification(new_doc)
+						self.add_auto_repeat_log(new_doc)  # @dokos
+				else:
+					self.send_notification(new_docs)
+					self.add_auto_repeat_log(new_docs)  # @dokos
 		except Exception:
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")
@@ -203,7 +231,14 @@ class AutoRepeat(Document):
 			if self.reference_document and not frappe.in_test:
 				self.notify_error_to_user(error_log)
 
-	def make_new_document(self):
+	def make_new_documents(self):
+		docs = []
+		for assignee in self.assignee:
+			new_doc = self.make_new_document(assignee=[assignee.user])
+			docs.append(new_doc)
+		return docs
+
+	def make_new_document(self, assignee=None):
 		reference_doc = frappe.get_doc(self.reference_doctype, self.reference_document)
 		new_doc = frappe.copy_doc(reference_doc, ignore_no_copy=False)
 		self.update_doc(new_doc, reference_doc)
@@ -213,8 +248,15 @@ class AutoRepeat(Document):
 			"label": _("via Auto Repeat"),
 		}
 		new_doc.insert(ignore_permissions=True)
-
-		if self.submit_after_creation and new_doc.meta.is_submittable:
+		if assignee:
+			args = {
+				"assign_to": assignee,
+				"doctype": self.reference_doctype,
+				"name": new_doc.name,
+				"description": new_doc.get_title(),
+			}
+			assign_to(args=args)
+		if self.submit_after_creation and new_doc.meta.is_submittable:  # @dokos
 			new_doc.submit()
 
 		return new_doc
@@ -280,7 +322,52 @@ class AutoRepeat(Document):
 			new_doc.set("from_date", from_date)
 			new_doc.set("to_date", to_date)
 
-	# @dokos
+	# def get_next_schedule_date(self, schedule_date, for_full_schedule=False): # @dokos
+	# 	"""
+	# 	Return the next schedule date for auto repeat after a recurring document has been created.
+	# 	Add required offset to the schedule_date param and return the next schedule date.
+
+	# 	:param schedule_date: The date when the last recurring document was created.
+	# 	:param for_full_schedule: If True, return the immediate next schedule date, else the full schedule.
+	# 	"""
+	# 	if month_map.get(self.frequency):
+	# 		month_count = month_map.get(self.frequency) + month_diff(schedule_date, self.start_date) - 1
+	# 	else:
+	# 		month_count = 0
+
+	# 	day_count = 0
+	# 	if month_count:
+	# 		day_count = 31 if self.repeat_on_last_day else self.repeat_on_day or None
+	# 		next_date = get_next_date(self.start_date, month_count, day_count)
+	# 	else:
+	# 		days = self.get_days(schedule_date)
+	# 		next_date = add_days(schedule_date, days)
+
+	# 	# next schedule date should be after or on current date
+	# 	if not for_full_schedule:
+	# 		while getdate(next_date) < getdate(today()):
+	# 			if month_count:
+	# 				month_count += month_map.get(self.frequency, 0)
+	# 				next_date = get_next_date(self.start_date, month_count, day_count)
+	# 			else:
+	# 				days = self.get_days(next_date)
+	# 				next_date = add_days(next_date, days)
+
+	# 		if self.end_date and getdate(next_date) > getdate(self.end_date):
+	# 			next_date = schedule_date
+
+	# 	return next_date
+
+	# def get_days(self, schedule_date):
+	# 	if self.frequency == "Weekly":
+	# 		days = self.get_offset_for_weekly_frequency(schedule_date)
+	# 	elif self.frequency == "Fortnightly":
+	# 		days = 14
+	# 	else:
+	# 		# daily frequency
+	# 		days = 1
+
+	# 	return days
 
 	def send_notification(self, new_doc):
 		"""Notify concerned people about recurring document generation"""
@@ -437,7 +524,7 @@ def make_auto_repeat_entry(auto_repeat=None):
 
 def create_repeated_entries(data):  # @dokos
 	for d in data:
-		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)
+		doc: AutoRepeat = frappe.get_doc("Auto Repeat", d.name)  # type: ignore
 
 		disabled = doc.disabled
 		current_date = getdate(nowdate())
@@ -551,11 +638,12 @@ class AutoRepeatScheduler:
 		self.current_date = current_date or nowdate()
 		self.frequency_map = {
 			"Daily": self.add_day,
-			"Weekly": self.add_week,
+			"Weekly": self.get_offset_for_weekly_frequency,
 			"Monthly": self.add_month,
 			"Quarterly": self.add_quarter,
 			"Half-yearly": self.add_semester,
 			"Yearly": self.add_year,
+			"Fortnightly": self.add_two_weeks,
 		}
 
 	def get_schedule(self):
@@ -588,7 +676,7 @@ class AutoRepeatScheduler:
 			return next_date
 
 	def get_next_date_pure(self, initial_date, offset: int):
-		return self.frequency_map.get(self.auto_repeat.frequency)(initial_date, n=offset)
+		return self.frequency_map.get(self.auto_repeat.frequency)(initial_date, n=offset)  # type: ignore
 
 	def add_day(self, date, n=1):
 		return add_days(date, n)
@@ -608,6 +696,9 @@ class AutoRepeatScheduler:
 	def add_year(self, date, n=1):
 		return add_years(date, n)
 
+	def add_two_weeks(self, date, n=1):
+		return add_days(date, 14 * n)
+
 	def get_already_generated(self):
 		return [
 			getdate(x.transaction_date)
@@ -618,6 +709,31 @@ class AutoRepeatScheduler:
 				order_by="transaction_date DESC",
 			)
 		]
+
+	def get_offset_for_weekly_frequency(self, schedule_date, n=1):
+		# if weekdays are not set, offset is 7 from current schedule date
+		if not self.auto_repeat.repeat_on_days:
+			return self.add_week(schedule_date, n)
+
+		repeat_on_days = self.get_auto_repeat_days()
+		current_schedule_day = getdate(schedule_date).weekday()
+		weekdays = list(week_map.keys())
+
+		# if repeats on more than 1 day or
+		# start date's weekday is not in repeat days, then get next weekday
+		# else offset is 7
+		if len(repeat_on_days) > 1 or weekdays[current_schedule_day] not in repeat_on_days:
+			weekday = get_next_weekday(current_schedule_day, repeat_on_days)
+			next_weekday_number = week_map.get(weekday, 0)
+			# offset for upcoming weekday
+
+			days_to_add = (7 + next_weekday_number - current_schedule_day) % 7
+			return add_to_date(schedule_date, weeks=n, days=days_to_add)
+
+		return self.add_week(schedule_date, n)
+
+	def get_auto_repeat_days(self):
+		return [d.day for d in self.auto_repeat.get("repeat_on_days", [])]
 
 	def get_next_scheduled_date(self):
 		if self.auto_repeat.end_date and getdate(self.auto_repeat.end_date) < getdate(
@@ -634,3 +750,15 @@ class AutoRepeatScheduler:
 			if getdate(x) > min_date and getdate(x) not in already_generated
 		)
 		return min(next_dates, default=None)
+
+
+def get_next_weekday(current_schedule_day, weekdays):
+	days = list(week_map.keys())
+	if current_schedule_day > 0:
+		days = days[(current_schedule_day + 1) :] + days[:current_schedule_day]
+	else:
+		days = days[(current_schedule_day + 1) :]
+
+	for entry in days:
+		if entry in weekdays:
+			return entry

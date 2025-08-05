@@ -47,6 +47,11 @@ class TestAutoRepeat(IntegrationTestCase):
 		cls.addClassCleanup(cls.custom_field.delete)
 		return super().setUpClass()
 
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.delete("Access Log")  # @dokos: causes issues in access log tests if not deleted
+		super().tearDownClass()
+
 	def test_daily_auto_repeat(self):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test recurring todo", assigned_by="Administrator"

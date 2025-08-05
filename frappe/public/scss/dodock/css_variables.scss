@@ -1,3 +1,6 @@
+$system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+	Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+
 .dodock {
 	// style: Common to both themes
 	--border-radius: 4px;
@@ -7,31 +10,33 @@
 	--navbar-bg: var(--fg-color);
 	--bg-light-gray: oklch(96.8% 0.007 247.896);
 
+	--font-stack: "InterVariable", "Inter", #{$system-font};
 	// Sidebar
 	--sidebar-hover-color: white;
 
 	// style: Light theme
 	&[data-theme="light"] {
-		--bg-color: hsl(48, 33%, 98%);
-		--card-bg: #fff;
-		--fg-color: #fff;
+		--bg-color: #fff;
 		--input-base-shadow: inset 0 0 0 1px var(--gray-400), 0 1px 0 0px var(--gray-200);
 		--primary: oklch(39.1% 0.09 240.876);
+		--secondary: hsl(42 38% 95%);
 		--timeline-badge-color: var(--blue-700);
 		--timeline-badge-bg: var(--blue-200);
 		--sidebar-item-icon-color: var(--yellow-700);
 		--sidebar-item-icon-border-color: transparent;
 		--sidebar-item-icon-bg-color: transparent;
-		--sidebar-color: hsl(42 38% 95%);
+		--sidebar-color: var(--secondary);
 		--subtle-fg: hsl(45 40% 98%);
+		--subtle-accent: hsl(45 40% 99%);
 
-		--highlight-color: hsl(42 38% 95%);
+		--highlight-color: var(--secondary);
 		--fg-hover-color: var(--highlight-color);
 		--awesomplete-hover-bg: var(--highlight-color);
 
 		// Controls
-		--control-bg: hsl(42 38% 97%);
-		--disabled-control-bg: hsl(42 38% 95%);
+		--control-bg: hsl(42 38% 95%);
+		--disabled-control-bg: hsl(42 38% 98%);
+		--input-disabled-bg: hsl(42 38% 98%);
 
 		// Typography
 		--heading-color: oklch(14.1% 0.005 285.823);
@@ -59,5 +64,49 @@
 		--sidebar-item-icon-bg-color: var(--subtle-accent);
 		--sidebar-item-label: var(--blue-gray-100);
 		--sidebar-active-color: var(--subtle-accent);
+
+		--secondary: var(--bg-color);
+	}
+}
+
+:root {
+	--blue-gray-50: #f9fafa;
+	--blue-gray-100: #f8faff;
+	--blue-gray-200: #ebeef0;
+	--blue-gray-300: #dce0e3;
+	--blue-gray-400: #c0c6cc;
+	--blue-gray-500: #98a1a9;
+	--blue-gray-600: #687178;
+	--blue-gray-700: #505a62;
+	--blue-gray-800: #333c44;
+	--blue-gray-900: #1f272e;
+
+	--dark-green-900: var(--green-900);
+	--dark-green-800: var(--green-800);
+	--dark-green-700: var(--green-700);
+	--dark-green-600: var(--green-600);
+	--dark-green-500: var(--green-500);
+	--dark-green-400: var(--green-400);
+	--dark-green-300: var(--green-300);
+	--dark-green-200: var(--green-200);
+	--dark-green-100: var(--green-100);
+	--dark-green-50: var(--green-50);
+
+	--pacific-blue-600: #148da0;
+	--pacific-blue-500: #1599ad;
+	--pacific-blue-400: #17a2b8;
+	--pacific-blue-300: #19b5cd;
+	--pacific-blue-200: #4dd4e9;
+	--pacific-blue-100: #a6eaf4;
+	--pacific-blue-50: #edfbfd;
+
+	@media (max-width: 768px) {
+		--dropdown-padding: 8px 8px;
+	}
+}
+
+@supports (font-variation-settings: normal) {
+	:root {
+		--font-stack: "InterVariable", #{$system-font};
 	}
 }

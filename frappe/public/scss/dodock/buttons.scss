@@ -1,146 +1,146 @@
-.dodock {
-	@mixin button-with-outline($outlineColor, $outlineWidthInitial: 0px, $outlineWidthHover: 2px) {
-		--btn-outline-color: #{$outlineColor};
-		--btn-outline-width: #{$outlineWidthInitial};
-		overflow: visible;
-		box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
-		transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+// .dodock {
+// 	@mixin button-with-outline($outlineColor, $outlineWidthInitial: 0px, $outlineWidthHover: 2px) {
+// 		--btn-outline-color: #{$outlineColor};
+// 		--btn-outline-width: #{$outlineWidthInitial};
+// 		overflow: visible;
+// 		box-shadow: 0 0 0 var(--btn-outline-width) var(--btn-outline-color), var(--btn-shadow) !important;
+// 		transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 
-		.btn-group & {
-			--btn-outline-width: 1px;
-		}
+// 		.btn-group & {
+// 			--btn-outline-width: 1px;
+// 		}
 
-		&:not(:disabled, .disabled) {
-			&:hover:not(:active),
-			&:focus-visible {
-				--btn-outline-width: #{$outlineWidthHover};
-			}
+// 		&:not(:disabled, .disabled) {
+// 			&:hover:not(:active),
+// 			&:focus-visible {
+// 				--btn-outline-width: #{$outlineWidthHover};
+// 			}
 
-			&:focus-visible {
-				text-decoration: underline;
-				text-underline-position: below;
-			}
-		}
-	}
+// 			&:focus-visible {
+// 				text-decoration: underline;
+// 				text-underline-position: below;
+// 			}
+// 		}
+// 	}
 
-	.btn {
-		background-color: var(--neutral);
-		color: var(--text-color);
+// 	.btn {
+// 		background-color: var(--neutral);
+// 		color: var(--text-color);
 
-		&:not(:is(.btn-xs, .btn-sm, .btn-md, .btn-lg)) {
-			padding: 4px 8px;
-		}
+// 		&:not(:is(.btn-xs, .btn-sm, .btn-md, .btn-lg)) {
+// 			padding: 4px 8px;
+// 		}
 
-		box-shadow: var(--btn-shadow);
-		--icon-stroke: currentColor;
-		@include get_textstyle("base", "medium");
-		font-feature-settings: inherit;
+// 		box-shadow: var(--btn-shadow);
+// 		--icon-stroke: currentColor;
+// 		@include get_textstyle("base", "medium");
+// 		font-feature-settings: inherit;
 
-		&:active {
-			--btn-shadow: var(--focus-default);
-		}
+// 		&:active {
+// 			--btn-shadow: var(--focus-default);
+// 		}
 
-		transition: all 0.2s ease;
-		transition-property: color, background-color, border, opacity, box-shadow;
-	}
+// 		transition: all 0.2s ease;
+// 		transition-property: color, background-color, border, opacity, box-shadow;
+// 	}
 
-	.btn-secondary-dark {
-		@include button-variant(
-			$background: $gray-600,
-			$border: $gray-600,
-			$hover-background: lighten($gray-600, 1%),
-			$hover-border: $gray-600,
-			$active-background: lighten($gray-600, 1%),
-			$active-border: darken($gray-600, 12.5%)
-		);
+// 	.btn-secondary-dark {
+// 		@include button-variant(
+// 			$background: $gray-600,
+// 			$border: $gray-600,
+// 			$hover-background: lighten($gray-600, 1%),
+// 			$hover-border: $gray-600,
+// 			$active-background: lighten($gray-600, 1%),
+// 			$active-border: darken($gray-600, 12.5%)
+// 		);
 
-		color: $white;
+// 		color: $white;
 
-		&:hover,
-		&:active,
-		&:focus {
-			color: $white;
-		}
+// 		&:hover,
+// 		&:active,
+// 		&:focus {
+// 			color: $white;
+// 		}
 
-		.icon {
-			--icon-stroke: currentColor;
-		}
-	}
+// 		.icon {
+// 			--icon-stroke: currentColor;
+// 		}
+// 	}
 
-	.btn.btn-primary-light {
-		background-color: var(--neutral-white);
-		--icon-stroke: currentColor;
-		@include button-with-outline(var(--primary), 1px);
+// 	.btn.btn-primary-light {
+// 		background-color: var(--neutral-white);
+// 		--icon-stroke: currentColor;
+// 		@include button-with-outline(var(--primary), 1px);
 
-		[data-theme="dark"] & {
-			color: var(--text-color);
-			background-color: var(--bg-dark-blue);
-		}
-	}
+// 		[data-theme="dark"] & {
+// 			color: var(--text-color);
+// 			background-color: var(--bg-dark-blue);
+// 		}
+// 	}
 
-	.btn.btn-secondary,
-	.btn.btn-default {
-		background-color: var(--fg-color);
+// 	.btn.btn-secondary,
+// 	.btn.btn-default {
+// 		background-color: var(--fg-color);
 
-		&:hover:not(:active),
-		&:focus-visible {
-			background: var(--btn-default-hover-bg);
-			z-index: unset;
-		}
+// 		&:hover:not(:active),
+// 		&:focus-visible {
+// 			background: var(--btn-default-hover-bg);
+// 			z-index: unset;
+// 		}
 
-		.btn-group &.active {
-			box-shadow: 0 0 0 2px var(--btn-primary);
-		}
-	}
+// 		.btn-group &.active {
+// 			box-shadow: 0 0 0 2px var(--btn-primary);
+// 		}
+// 	}
 
-	.btn.btn-primary {
-		background-color: var(--btn-primary) !important;
-		color: var(--neutral-white);
-		@include button-with-outline(var(--btn-primary));
-	}
+// 	.btn.btn-primary {
+// 		background-color: var(--btn-primary) !important;
+// 		color: var(--neutral-white);
+// 		@include button-with-outline(var(--btn-primary));
+// 	}
 
-	.btn.btn-danger {
-		color: var(--white);
-		--icon-stroke: currentColor;
-		@include button-with-outline(var(--danger));
-	}
+// 	.btn.btn-danger {
+// 		color: var(--white);
+// 		--icon-stroke: currentColor;
+// 		@include button-with-outline(var(--danger));
+// 	}
 
-	.btn.btn-success {
-		background-color: var(--success);
-		color: var(--white);
-		--icon-stroke: currentColor;
-		@include button-with-outline(var(--success));
-	}
+// 	.btn.btn-success {
+// 		background-color: var(--success);
+// 		color: var(--white);
+// 		--icon-stroke: currentColor;
+// 		@include button-with-outline(var(--success));
+// 	}
 
-	@mixin button-text-variant($fg, $bg) {
-		box-shadow: none;
-		border: none;
-		text-decoration: underline;
+// 	@mixin button-text-variant($fg, $bg) {
+// 		box-shadow: none;
+// 		border: none;
+// 		text-decoration: underline;
 
-		background-color: transparent;
-		color: $bg;
-		--icon-stroke: currentColor;
-		font-weight: 600;
+// 		background-color: transparent;
+// 		color: $bg;
+// 		--icon-stroke: currentColor;
+// 		font-weight: 600;
 
-		&:hover:not(:active) {
-			background-color: $bg;
-			color: $fg;
-		}
+// 		&:hover:not(:active) {
+// 			background-color: $bg;
+// 			color: $fg;
+// 		}
 
-		& > .icon:first-child {
-			margin-right: 2px;
-		}
-	}
+// 		& > .icon:first-child {
+// 			margin-right: 2px;
+// 		}
+// 	}
 
-	.btn.btn-text-primary {
-		@include button-text-variant(var(--white), var(--primary));
-	}
+// 	.btn.btn-text-primary {
+// 		@include button-text-variant(var(--white), var(--primary));
+// 	}
 
-	.btn.btn-text-danger {
-		@include button-text-variant(var(--alert-bg-danger), var(--alert-text-danger));
-	}
+// 	.btn.btn-text-danger {
+// 		@include button-text-variant(var(--alert-bg-danger), var(--alert-text-danger));
+// 	}
 
-	.btn.btn-text-default {
-		@include button-text-variant(var(--fg-color), var(--text-color));
-	}
-}
+// 	.btn.btn-text-default {
+// 		@include button-text-variant(var(--fg-color), var(--text-color));
+// 	}
+// }

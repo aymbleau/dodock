@@ -555,12 +555,12 @@ class Document(BaseDocument):
 				show_alert=False,
 			)
 
+		self.run_post_save_methods()
+
 		if self._action == "submit":
 			# Add submitted record and seal
 			self.add_submitted_record()
 			self.register_seal()
-
-		self.run_post_save_methods()
 
 		# clear unsaved flag
 		if hasattr(self, "__unsaved"):

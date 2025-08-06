@@ -300,6 +300,9 @@ def save_page(name, public, new_widgets, blocks):
 		frappe.throw(_("Workspace not found"), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("Workspace", name)
+	if not doc.type:
+		doc.type = "Workspace"
+
 	doc.content = blocks
 
 	save_new_widget(doc, name, blocks, new_widgets)

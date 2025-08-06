@@ -1,6 +1,6 @@
 # Copyright (c) 2024, Frappe Technologies Pvt Ltd and contributors
 # For license information, please see license.txt
-from studio.export import can_export, delete_file, write_document_file
+from studio.export import can_export, delete_file, remove_null_fields, write_document_file
 from studio.utils import camel_case_to_kebab_case
 
 import frappe
@@ -152,6 +152,7 @@ class StudioPage(Document):
 
 	def before_export(self, doc):
 		doc.name = self.get_export_docname()
+		remove_null_fields(doc)
 
 	def before_import(self):
 		self.name = self.page_name

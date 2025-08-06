@@ -1104,11 +1104,11 @@ msgstr "Type d'action"
 
 #: core/doctype/submission_queue/submission_queue.py:120
 msgid "Action {0} completed successfully on {1} {2}. View it {3}"
-msgstr "L'action {0} a été éxécutée avec succès pour le·la {0} {2}. Le voir {3}"
+msgstr "L'action {0} a été éxécutée avec succès pour le·la {1} {2}. Consultez-le {3}."
 
 #: core/doctype/submission_queue/submission_queue.py:116
 msgid "Action {0} failed on {1} {2}. View it {3}"
-msgstr "L'action {0} a échoué pour {1} {2}"
+msgstr "L'action {0} a échoué pour {1} {2}. Consultez-le {3}."
 
 #. Label of the actions_section (Section Break) field in DocType 'DocType'
 #. Label of the actions (Table) field in DocType 'DocType'
@@ -2245,7 +2245,7 @@ msgstr "Ajout également du champ de devise dépendante {0}"
 
 #: public/js/frappe/views/reports/report_view.js:888
 msgid "Also adding the status dependency field {0}"
-msgstr "Le champ dont le statut dépend a été également ajouté"
+msgstr "Le champ '{0}' dont le statut dépend a été également ajouté"
 
 #. Label of the login_id (Data) field in DocType 'Email Account'
 #: email/doctype/email_account/email_account.json
@@ -3209,7 +3209,7 @@ msgstr "Mise à jour automatique"
 
 #: automation/doctype/assignment_rule/assignment_rule.py:177
 msgid "Auto assignment failed: {0}"
-msgstr "L'attribution automatique a échoué"
+msgstr "L'attribution automatique a échoué : {0}"
 
 #. Label of the follow_assigned_documents (Check) field in DocType 'User'
 #: core/doctype/user/user.json
@@ -4583,7 +4583,7 @@ msgstr "Il n'est pas possible de donner l'autorisation 'Rapport' si l'autorisati
 
 #: email/doctype/notification/notification.py:204
 msgid "Cannot set Notification with event {0} on Document Type {1}"
-msgstr "Impossible de définir une notification pour le type de document {0}"
+msgstr "Impossible de définir une notification '{0}' pour le type de document {1}"
 
 #: core/doctype/docshare/docshare.py:68
 msgid "Cannot share {0} with submit permission as the doctype {1} is not submittable"
@@ -6751,7 +6751,7 @@ msgstr "Formulaire d'inscription personnalisé"
 
 #: website/doctype/website_settings/website_settings.py:99
 msgid "Custom signup form is missing the following required fields: {0}"
-msgstr "Le formulaire d'inscription personnalisé doit obligatoirement contenir les champs suivants: {O}"
+msgstr "Le formulaire d'inscription personnalisé doit obligatoirement contenir les champs suivants : {0}"
 
 #: website/doctype/website_settings/website_settings.js:161
 msgid "Custom signup webform"
@@ -10452,7 +10452,7 @@ msgstr "Export du rapport: {0}"
 #: public/js/frappe/views/reports/report_utils.js:236
 msgctxt "Export report"
 msgid "Export Report: {0}"
-msgstr "Exporter le rapport"
+msgstr "Exporter le rapport : {0}"
 
 #: public/js/frappe/data_import/data_exporter.js:26
 msgid "Export Type"
@@ -17929,7 +17929,7 @@ msgstr "Ne pas copier la valeur de ce champ lors d'une copie du document"
 
 #: website/doctype/web_form/web_form.js:182
 msgid "No Currency/Float fields in {0}"
-msgstr "Aucun champ de type Devise/Réel dans {1}"
+msgstr "Aucun champ de type Devise/Réel dans {0}"
 
 #: core/doctype/data_export/exporter.py:162
 #: email/doctype/auto_email_report/auto_email_report.py:292
@@ -19882,7 +19882,7 @@ msgstr "Mot de passe non trouvé pour {0} {1} {2}"
 
 #: core/doctype/user/user.py:1168
 msgid "Password reset instructions have been sent to {}'s email"
-msgstr "Les instructions de réinitialisation du mot de passe ont été envoyées à l'adresse email {0}"
+msgstr "Les instructions de réinitialisation du mot de passe ont été envoyées à l'adresse email {}"
 
 #: www/update-password.html:171
 msgid "Password set"
@@ -24071,7 +24071,7 @@ msgstr "Chercher dans la documentation (Appuyer sur / pour démarrer)"
 #: templates/discussions/search.html:2
 msgctxt "Search"
 msgid "Search {0}"
-msgstr "Recherche"
+msgstr "Recherche {0}"
 
 #: public/js/frappe/form/controls/block_editor/messages.js:19
 #: public/js/frappe/form/grid_row.js:842
@@ -27694,7 +27694,7 @@ msgstr "Le script d'en-tête suivant ajoutera la date actuelle à un élément d
 
 #: core/doctype/data_import/importer.py:1049
 msgid "The following values are invalid: {0}. Values must be one of {1}"
-msgstr "Les valeurs suivantes sont invalides: {0}"
+msgstr "Les valeurs suivantes sont invalides : {0}. Doit-être parmi {1}"
 
 #: core/doctype/data_import/importer.py:1006
 msgid "The following values do not exist for {0}: {1}"
@@ -30199,7 +30199,7 @@ msgstr "L'utilisateur {0} n'a pas les autorisations pour accéder au type de doc
 
 #: desk/doctype/workspace/workspace.py:232
 msgid "User {0} does not have the permission to create a Workspace."
-msgstr "L'utilisateur n'a pas l'autorisation de créer un espace de travail."
+msgstr "L'utilisateur {0} n'a pas l'autorisation de créer un espace de travail."
 
 #: templates/emails/data_deletion_approval.html:1
 #: website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:108
@@ -31589,7 +31589,7 @@ msgstr "Vous n'êtes pas autorisé à accéder à ce document {0}, car il est li
 
 #: permissions.py:401
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in row {3}, field {4}"
-msgstr "Vous n'êtes pas autorisé à accéder au document {0} car il est lié à {1} '{2}' à la ligne {3}"
+msgstr "Vous n'êtes pas autorisé à accéder au document {0} car il est lié à {1} '{2}' à la ligne {3}, champ {4}"
 
 #: public/js/frappe/views/kanban/kanban_board.bundle.js:68
 msgid "You are not allowed to create columns"
@@ -33054,7 +33054,7 @@ msgstr "{0} points d'appréciation pour {1}"
 
 #: public/js/frappe/form/sidebar/form_sidebar_users.js:72
 msgid "{0} are currently {1}"
-msgstr "{0} sont en train de {0}"
+msgstr "{0} sont en train de {1}"
 
 #: printing/doctype/print_format/print_format.py:98
 msgid "{0} are required"

@@ -332,7 +332,8 @@ def materialize_recurrence_in_document(
 			copy.insert()
 		except frappe.DuplicateEntryError:
 			frappe.clear_last_message()
-			copy.insert(set_name=f"{copy.name}-{frappe.generate_hash(length=8)}")
+			new_name = f"{(copy.name or '')[:130]}-{frappe.generate_hash(length=8)}"
+			copy.insert(set_name=new_name)
 
 
 def event_on_update(doc: "Event", method="", *args, **kwargs):

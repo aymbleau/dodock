@@ -84,9 +84,6 @@ def update_event(args, field_map):
 	if resourceId:
 		w.set(resourceId, args.get(resourceId))
 
-	if instance_id := args.get("instance_id"):
-		w.set("_instance", instance_id)
-
 	w.save()
 
 

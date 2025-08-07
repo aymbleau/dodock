@@ -1,4 +1,5 @@
 import { RecurrenceButton } from "./RecurrenceButton";
+import { translations } from "./recurrence_translations";
 
 export const RecurrenceFormHandler = {
 	async refresh(frm) {
@@ -46,7 +47,7 @@ export const RecurrenceFormHandler = {
 
 		const sectionLabel = document.createElement("span");
 		sectionLabel.classList.add("ellipsis");
-		sectionLabel.textContent = "Récurrence d'évènement";
+		sectionLabel.textContent = translations.sidebar_section_title();
 
 		sectionLabelWrapper.append(sectionLabel);
 		section.append(sectionLabelWrapper);
@@ -54,12 +55,11 @@ export const RecurrenceFormHandler = {
 		const actions = document.createElement("div");
 		section.append(actions);
 
-		const helpTextDiv = document.createElement("div");
-		helpTextDiv.classList.add("text-sm", "text-muted", "mb-2");
-		helpTextDiv.style.lineHeight = "1.3";
-		helpTextDiv.textContent =
-			"Cliquez sur un élément du calendrier pour effectuer des modifications ponctuelles de l'évènement périodique.";
-		actions.append(helpTextDiv);
+		// const helpTextDiv = document.createElement("div");
+		// helpTextDiv.classList.add("text-sm", "text-muted", "mb-2");
+		// helpTextDiv.style.lineHeight = "1.3";
+		// helpTextDiv.textContent = "Click on the calendar to go to the event recurrence";
+		// actions.append(helpTextDiv);
 
 		const goToList = document.createElement("button");
 		goToList.classList.add("btn", "btn-default", "btn-xs", "mb-2");
@@ -154,21 +154,21 @@ export const RecurrenceFormHandler = {
 		]
 		const options = [
 			{
-				label: __("This event ({0})", translationArgs, "Event Recurrence"),
+				label: translations.edit_event_this(translationArgs),
 				value: "one",
 				action: () => {
 					frm.doc._recurrence_action = "one";
 				},
 			},
 			{
-				label: __("This event and all following events", null, "Event Recurrence"),
+				label: translations.edit_event_next(),
 				value: "next",
 				action: () => {
 					frm.doc._recurrence_action = "next";
 				},
 			},
 			{
-				label: __("All events", null, "Event Recurrence"),
+				label: translations.edit_event_all(),
 				value: "all",
 				action: () => {
 					frm.doc._recurrence_action = "all";
@@ -182,7 +182,7 @@ export const RecurrenceFormHandler = {
 
 		return new Promise((resolve, reject) => {
 			const dialog = new frappe.ui.Dialog({
-				title: "Modifier l'événement périodique",
+				title: translations.edit_event_modal_title(),
 				primary_action_label: "OK",
 				primary_action: () => {
 					const optValue = dialog.body.querySelector("input[type=radio]:checked")?.value;

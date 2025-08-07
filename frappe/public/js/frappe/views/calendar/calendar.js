@@ -379,11 +379,6 @@ frappe.views.Calendar = class frappeCalendar {
 				const doctype =
 					info.event.doctype || info.event.extendedProps.doctype || me.doctype;
 				if (frappe.model.can_read(doctype)) {
-					if (info.event.extendedProps.instanceId) {
-						frappe.route_options = {
-							instance_id: info.event.extendedProps.instanceId,
-						};
-					}
 					frappe.set_route("Form", doctype, info.event.id);
 				}
 			},
@@ -637,7 +632,6 @@ frappe.views.Calendar = class frappeCalendar {
 		}
 
 		args.doctype = event.doctype || this.doctype;
-		args.instance_id = event.extendedProps.instanceId;
 
 		return { args: args, field_map: this.field_map };
 	}

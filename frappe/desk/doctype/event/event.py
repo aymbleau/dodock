@@ -149,6 +149,8 @@ class Event(WebsiteGenerator):
 		if not self.route:
 			self.route = f"events/{self.name}-{self.scrub(self.subject)[:30]}"
 		self.route = self.route.lstrip("/")
+		if len(self.route) >= 140:
+			self.route = self.route[:130] + "-" + frappe.generate_hash(length=8)
 
 	def before_save(self):
 		if self.google_calendar and not self.google_calendar_id:
@@ -529,7 +531,8 @@ def get_events(
 					)
 				)
 				OR (
-					`tabEvent`.repeat_this_event=1
+					date(`tabEvent`.starts_on) <= date(%(start)s)
+					AND `tabEvent`.repeat_this_event=1
 					AND coalesce(`tabEvent`.repeat_till, '3000-01-01') > date(%(start)s)
 				)
 			)
@@ -568,10 +571,9 @@ def get_events(
 	for event_candidate in event_candidates:
 		if event_candidate.get("repeat_this_event"):
 			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
-			if getdate(end).year >= 9999:
-				event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
-			else:
-				event_end = get_datetime(end).replace(hour=0, minute=0, second=0) + datetime.timedelta(days=1)
+			event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
+			if getdate(end).year < 9999:
+				event_end += datetime.timedelta(days=1)
 
 			event_candidate["doctype"] = "Event"
 			recurring_events = list(

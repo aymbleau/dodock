@@ -9282,6 +9282,11 @@ msgctxt "Button in list view menu"
 msgid "Edit DocType"
 msgstr "Modifier le type de document"
 
+#: frappe/public/js/frappe/recurrence/RecurrenceFormHandler.ts
+msgctxt "Event Recurrence"
+msgid "Edit Recurring Event"
+msgstr "Modifier l'événement périodique"
+
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:42
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:42
 msgid "Edit Existing"
@@ -10382,6 +10387,11 @@ msgstr "Fréquence de l'événement"
 #: frappe/desk/doctype/event_participants/event_participants.json
 msgid "Event Participants"
 msgstr "Participants à l'événement"
+
+#: frappe/public/js/frappe/recurrence/RecurrenceFormHandler.ts
+msgctxt "Event Recurrence"
+msgid "Event Recurrences"
+msgstr "Récurrences de l'événement"
 
 #. Name of a DocType
 #: frappe/desk/doctype/event_reference/event_reference.json

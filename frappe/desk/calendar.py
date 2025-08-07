@@ -138,6 +138,7 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 		if recurring_events:
 			for recurring_event in recurring_events:
+				recurring_event["doctype"] = doctype
 				events.extend(
 					process_recurring_events(
 						recurring_event, start, end, field_map.start, field_map.end, field_map.rrule
@@ -148,51 +149,9 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 
 
 def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
-	start = get_datetime(start)
-	end = get_datetime(end)
-	event_start = get_datetime(event.get(starts_on_field))
-	event_end = get_datetime(event.get(ends_on_field))
-	event_duration = event_end - event_start
+	from frappe.desk.recurrence import generate_recurrence_instances
 
-	assert start and end
-	n_results = 0
-	if rrule_field and event.get(rrule_field):
-		try:
-			rrule_r = rrulestr(
-				event.get(rrule_field),
-				dtstart=event.get(starts_on_field),
-				ignoretz=True,
-				cache=False,
-			)
-
-			started = False
-			for r_start in rrule_r:
-				r_end = r_start + event_duration
-
-				if r_start > end:
-					break  # After the end of the range
-				elif not started and r_end < start:
-					continue  # Before the start of the range
-				started = True
-
-				new_e = frappe._dict(event)
-				new_e[starts_on_field] = new_e.get(starts_on_field).replace(
-					year=r_start.year, month=r_start.month, day=r_start.day
-				)
-				days_diff = new_e.get(starts_on_field) - event.get(starts_on_field)
-				new_e[ends_on_field] = (
-					(event_end + days_diff)
-					if event.get(ends_on_field)
-					else new_e.get(starts_on_field)
-				)
-				new_e["groupId"] = event.get("name")
-				yield new_e
-
-				n_results += 1
-				if n_results > 365:
-					break
-		except Exception:
-			frappe.log_error()
+	return generate_recurrence_instances(event, start, end, starts_on_field, ends_on_field, rrule_field)
 
 
 # Keep for legacy
@@ -305,9 +264,7 @@ def get_resource_ids(doctype: str, resource: str, filters: str = None):
 		return query.run(as_dict=True)
 
 	if field.fieldtype == "Select":
-		return [
-			{"id": option, "title": _(option) or _("No value")} for option in field.options.split("\n")
-		]
+		return [{"id": option, "title": _(option) or _("No value")} for option in field.options.split("\n")]
 
 	if field.fieldtype == "Link":
 		rsrc_doctype = field.options
@@ -319,7 +276,9 @@ def get_resource_ids(doctype: str, resource: str, filters: str = None):
 
 	B = frappe.qb.DocType(base_doctype)
 	qb_id = B[child_field].as_("id")
-	query = frappe.qb.get_query(B, filters=filters, fields=[child_field])  # Allows correct distinction of rows
+	query = frappe.qb.get_query(
+		B, filters=filters, fields=[child_field]
+	)  # Allows correct distinction of rows
 	query = query.select(qb_id).distinct()
 
 	if rsrc_doctype:

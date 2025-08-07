@@ -139,7 +139,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-05")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-05")
+						),
 						ev_list,
 					)
 				)
@@ -151,7 +153,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2021-01-20")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2021-01-20")
+						),
 						ev_list1,
 					)
 				)
@@ -163,7 +167,9 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-20")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2020-01-20")
+						),
 						ev_list2,
 					)
 				)
@@ -175,9 +181,193 @@ class TestEvent(FrappeTestCase):
 			bool(
 				list(
 					filter(
-						lambda e: (e.get("name") == ev.name and e.get("starts_on") == get_datetime("2023-01-05")),
+						lambda e: (
+							e.get("name") == ev.name and e.get("starts_on") == get_datetime("2023-01-05")
+						),
 						ev_list3,
 					)
 				)
 			)
 		)
+
+
+class TestRecurringEvents(FrappeTestCase):
+	# @dokos
+	def setUp(self):
+		super().setUp()
+		for name in frappe.get_all("Event", pluck="name"):
+			frappe.delete_doc("Event", name)
+
+	def _make_event(self, **kwargs):
+		from frappe.desk.doctype.event.event import Event
+
+		if kwargs.get("rrule"):
+			# TODO: Automatically set repeat_this_event if rrule is set in controller
+			kwargs["repeat_this_event"] = True
+
+		doc: Event = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Web Event 1",
+				"starts_on": "2025-01-01 10:00:00",
+				"ends_on": "2025-01-01 12:00:00",
+				"event_type": "Public",
+				"published": 1,
+				"visible_for": "All",
+				**kwargs,
+			}
+		)  # type: ignore
+		return doc
+
+	def _get_website_list(self):
+		from frappe.desk.doctype.event.event import get_events_list
+
+		# Result list might include the "Past Events" delimiter
+		res = get_events_list("Event", "", {}, 0, limit_page_length=999)
+		return [x for x in res if x.get("name")]
+
+	def _get_website_list_unmerged(self):
+		from frappe.desk.doctype.event.event import get_prepared_events
+
+		return list(get_prepared_events("1900-01-01", "9999-01-01", 0, 999, merge_recurrences=False))
+
+	def test_basic_website_list(self):
+		self.assertEqual(len(self._get_website_list()), 0)
+
+		ev = self._make_event()
+		ev.insert()
+		self.assertEqual(len(self._get_website_list()), 1)
+
+		ev.delete()
+		self.assertEqual(len(self._get_website_list()), 0)
+
+	def test_unbounded_recurring_events(self):
+		self.assertEqual(frappe.db.count("Event"), 0)
+		ev = self._make_event(rrule="FREQ=DAILY;INTERVAL=1")  # Every day, forever
+		ev.insert()
+
+		# Only one event, cannot be instantiated as it is infinitely repeating
+		self.assertEqual(frappe.db.count("Event"), 1)
+
+		# However it is instantiated for the web list, there is 1 year limit on recurrences
+		self.assertGreaterEqual(len(self._get_website_list_unmerged()), 365)
+
+		ev.delete()
+		self.assertEqual(frappe.db.count("Event"), 0)
+
+	def test_bounded_recurring_events(self):
+		from frappe.utils.data import get_datetime
+
+		self.assertEqual(frappe.db.count("Event"), 0)
+		ev = self._make_event(rrule="FREQ=DAILY;INTERVAL=1;COUNT=17")  # Every day, 17 times
+		ev.insert()
+
+		# Is instantiated as distinct events because it is bounded
+		self.assertEqual(frappe.db.count("Event"), 17)
+		self.assertEqual(len(self._get_website_list()), 17)
+
+		# Check that dates are indeed correct
+		expected_dates = {get_datetime(f"2025-01-{d:02} 10:00:00") for d in range(1, 17 + 1)}
+		actual_dates = set(frappe.get_all("Event", pluck="starts_on"))
+		self.assertSetEqual(actual_dates, expected_dates)
+		del expected_dates, actual_dates
+
+		# Unpublishing "one" event does not change the others
+		ev2 = frappe.get_doc("Event", {"starts_on": "2025-01-05 10:00:00"})  # type: ignore
+		ev2.published = False
+		ev2.save()
+		self.assertEqual(len(self._get_website_list()), 16)
+		del ev2
+
+		# Unpublishing the "next" events
+		ev3 = frappe.get_doc("Event", {"starts_on": "2025-01-10 10:00:00"})  # type: ignore
+		ev3.published = False
+		ev3._recurrence_action = "next"
+		ev3.save()
+		self.assertEqual(len(self._get_website_list()), 8)
+		del ev3
+
+		# Unpublishing "all" events
+		ev4 = frappe.get_doc("Event", {"starts_on": "2025-01-04 10:00:00"})  # type: ignore
+		ev4.published = False
+		ev4._recurrence_action = "all"
+		ev4.save()
+		self.assertEqual(len(self._get_website_list()), 0)
+		del ev4
+
+		# TODO: Delete all events
+		# ev.delete()
+		# ev._recurrence_action = "all"
+		# self.assertEqual(frappe.db.count("Event"), 0)
+
+	def test_updating_recurring_event_rrule(self):
+		self.assertEqual(frappe.db.count("Event"), 0)
+		ev = self._make_event(rrule="FREQ=DAILY;INTERVAL=2;COUNT=6")  # Every 2 days, 6 times
+		ev.insert()
+		# 2025-01-01, 2025-01-03, 2025-01-05, 2025-01-07, 2025-01-09, 2025-01-11
+
+		# Is instantiated as distinct events because it is bounded
+		self.assertEqual(frappe.db.count("Event"), 6)
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-05 10:00:00"}))
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-07 10:00:00"}))
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-09 10:00:00"}))
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-11 10:00:00"}))
+
+		self.assertFalse(frappe.db.exists("Event", {"starts_on": "2025-01-06 10:00:00"}))
+		self.assertFalse(frappe.db.exists("Event", {"starts_on": "2025-01-08 10:00:00"}))
+		self.assertFalse(frappe.db.exists("Event", {"starts_on": "2025-01-10 10:00:00"}))
+
+		# Updating the RRULE should instantiate new events
+		# However the _recurrence_action defaults to "next", which deletes the original events
+		ev2 = frappe.get_doc("Event", {"starts_on": "2025-01-05 10:00:00"})  # type: ignore
+		ev2.starts_on = "2025-01-06 10:00:00"
+		ev2.ends_on = "2025-01-06 12:00:00"
+		ev2.rrule = "FREQ=DAILY;INTERVAL=2;COUNT=3"
+		ev2.repeat_this_event = True
+
+		ev2.save()
+
+		# 2025-01-01, 2025-01-03, 2025-01-06, 2025-01-08, 2025-01-10
+		# \__original_sequence__/ \________updated_sequence________/
+
+		self.assertEqual(frappe.db.count("Event"), 5)
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-06 10:00:00"}))
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-08 10:00:00"}))
+		self.assertTrue(frappe.db.exists("Event", {"starts_on": "2025-01-10 10:00:00"}))
+		self.assertEqual(ev.rrule_group, ev2.rrule_group)  # Still the same Recurrence Group
+		del ev2
+
+	def test_with_bad_naming_rule(self):
+		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+		ps1 = make_property_setter("Event", "", "naming_rule", "By fieldname", "Text", for_doctype=True)
+		self.addCleanup(ps1.delete)
+		ps2 = make_property_setter("Event", "", "autoname", "field:subject", "Text", for_doctype=True)
+		self.addCleanup(ps2.delete)
+
+		self.assertEqual(frappe.db.count("Event"), 0)
+		ev = self._make_event(rrule="FREQ=DAILY;INTERVAL=1;COUNT=3")
+		ev.insert()
+		self.assertEqual(frappe.db.count("Event"), 3)
+
+	def test_with_unique_field(self):
+		self.assertEqual(frappe.db.count("Event"), 0)
+		ev = self._make_event(rrule="FREQ=DAILY;INTERVAL=1;COUNT=3", route="events/my-original-route")
+		ev.insert()
+		self.assertEqual(frappe.db.count("Event"), 3)
+		self.assertEqual(len(set(frappe.get_all("Event", pluck="route"))), 3)
+		self.assertIn("events/my-original-route", set(frappe.get_all("Event", pluck="route")))
+
+		ev._recurrence_action = "all"
+		ev.route = "events/my-event"
+		ev.description = "Test Description"
+		ev.save()
+
+		# Check that the description is updated for all instances.
+		self.assertSetEqual({"Test Description"}, set(frappe.get_all("Event", pluck="description")))
+
+		# Route is no_copy, it should not be updated in instances.
+		self.assertIn("events/my-event", set(frappe.get_all("Event", pluck="route")))
+		self.assertEqual(len(set(frappe.get_all("Event", pluck="route"))), 3)
+
+	# @dokos

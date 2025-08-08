@@ -24,7 +24,7 @@ def get_document_timeline(document, configuration):
 			for f in [*config.get("fields"), config.get("timeline_date"), config.get("timeline_amount")]
 			if meta.has_field(f)
 		]
-		fields_to_fetch = [*fields, "name", "creation"]
+		fields_to_fetch = [*fields, "name", "creation", "docstatus"]
 
 		if meta.has_field("currency"):
 			fields_to_fetch.append("currency")
@@ -34,7 +34,7 @@ def get_document_timeline(document, configuration):
 				{
 					"doctype": doc.get("doctype"),
 					"docname": doc.get("name"),
-					"data": {field: doc.get(field) for field in config.get("fields")},
+					"data": {field: doc.get(field) for field in fields_to_fetch},
 					"date": doc.get(config.get("timeline_date")),
 					"amount": doc.get(config.get("timeline_amount")) if config.get("timeline_amount") else "",
 					"currency": doc.get("currency"),

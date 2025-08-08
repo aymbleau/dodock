@@ -1,5 +1,11 @@
 frappe.provide("frappe.ui");
 
+const default_statuses = {
+	0: "Draft",
+	1: "Submitted",
+	2: "Cancelled",
+};
+
 frappe.ui.document_timeline = class DocumentTimeline {
 	constructor(opts) {
 		Object.assign(this, opts);
@@ -32,8 +38,9 @@ frappe.ui.document_timeline = class DocumentTimeline {
 		const content = this.data.message.map(async (doc) => {
 			await frappe.model.with_doctype(doc.doctype);
 			const linked_doc = await frappe.model.with_doc(doc.doctype, doc.docname);
-
-			const status = __(doc.data.workflow_state || doc.data.status);
+			const status = __(
+				doc.data.workflow_state || doc.data.status || default_statuses[doc.data.docstatus]
+			);
 			const indicator = frappe.get_indicator(
 				linked_doc,
 				doc.doctype,

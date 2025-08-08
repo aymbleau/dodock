@@ -5,7 +5,6 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 	// style: Common to both themes
 	--border-radius: 4px;
 	--btn-height: 28px;
-	--btn-primary: var(--primary);
 	--btn-shadow: var(--shadow-xs), var(--shadow-sm);
 	--navbar-bg: var(--fg-color);
 	--bg-light-gray: oklch(96.8% 0.007 247.896);
@@ -13,6 +12,9 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 	--font-stack: "InterVariable", "Inter", #{$system-font};
 	// Sidebar
 	--sidebar-hover-color: white;
+
+	// Scrollbar
+	--scrollbar-track-color: var(--bg-color);
 
 	// style: Light theme
 	&[data-theme="light"] {
@@ -51,6 +53,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--dt-text-color: var(--text-color);
 
 		// Buttons
+		--btn-primary: var(--primary);
 		--btn-shadow-hover: var(--shadow-sm), var(--shadow-md);
 
 		// Input
@@ -64,8 +67,15 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--sidebar-item-icon-bg-color: var(--subtle-accent);
 		--sidebar-item-label: var(--blue-gray-100);
 		--sidebar-active-color: var(--subtle-accent);
+		--text-secondary-color: oklch(0.8206 0.148 243.157);
 
 		--secondary: var(--bg-color);
+
+		--error-bg: var(--orange-800);
+		--error-border: var(--orange-400);
+
+		--text-on-lightblue: var(--pacific-blue-50);
+		--timeline-badge-color: var(--blue-400);
 	}
 }
 

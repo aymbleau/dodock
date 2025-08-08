@@ -64,28 +64,6 @@
 		background: var(--fg-color);
 	}
 
-	// style(form, list): Increase width of sidebar, add border, add background
-	.layout-main-section-wrapper {
-		min-width: 0px;
-		flex-grow: 1; // Fix report view
-	}
-	.layout-side-section {
-		width: auto !important;
-		min-width: auto !important;
-		border-right: 1px solid var(--border-color);
-		height: auto !important; // Fix double overflow
-		background: var(--fg-color);
-	}
-	.layout-side-section > * {
-		background: var(--fg-color);
-		width: 220px;
-	}
-
-	// style(form): Move sidebar to the right
-	.layout-side-section:has(> .form-sidebar) {
-		order: 3;
-	}
-
 	// style(form): Add overscroll to form page
 	.form-footer {
 		padding-bottom: 33vh;
@@ -622,9 +600,9 @@
 		}
 
 		// Fix for grids
-		.layout-main-section-wrapper {
-			overflow-x: clip;
-		}
+		// .layout-main-section-wrapper {
+		// 	overflow-x: clip;
+		// }
 		.form-grid .row-index {
 			display: none !important;
 		}

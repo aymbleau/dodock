@@ -22,6 +22,11 @@
 			.sidebar-item-label {
 				color: var(--sidebar-item-label);
 			}
+
+			&:hover:not(.active-sidebar) {
+				--sidebar-item-label: var(--gray-900);
+				--icon-stroke: var(--gray-900);
+			}
 		}
 
 		.sidebar-item-container {

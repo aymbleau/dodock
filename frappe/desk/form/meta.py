@@ -101,6 +101,7 @@ class FormMeta(Meta):
 		self._add_code(_get_path(self.name + "_calendar.js"), "__calendar_js")
 		self._add_code(_get_path(self.name + "_tree.js"), "__tree_js")
 		self._add_code(_get_path(self.name + "_tour.js"), "__tour_js")  # @dokos
+		self._add_code(_get_path(self.name + "_timeline.js"), "__timeline_js")  # @dokos
 
 		listview_template = _get_path(self.name + "_list.html")
 		if os.path.exists(listview_template):
@@ -111,6 +112,7 @@ class FormMeta(Meta):
 		self.add_code_via_hook("doctype_list_js", "__list_js")
 		self.add_code_via_hook("doctype_tree_js", "__tree_js")
 		self.add_code_via_hook("doctype_calendar_js", "__calendar_js")
+		self.add_code_via_hook("doctype_timeline_js", "__timeline_js")  # @dokos
 		self.add_html_templates(path)
 		if system_country:  # @dokos
 			self.add_code_via_hook("doctype_regional_js", "__js", system_country)

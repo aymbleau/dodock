@@ -152,41 +152,4 @@
 		background-color: var(--fg-color);
 		outline-color: var(--fg-color);
 	}
-
-	& .dodock-sidebar-divider {
-		display: block;
-		padding: 10px 10px 5px 10px;
-		text-transform: uppercase;
-		color: var(--text-secondary-color);
-		font-weight: 800;
-		line-height: 1.25em;
-		white-space: nowrap;
-
-		&:before {
-			background-color: var(--text-secondary-color);
-			content: "";
-			display: inline-block;
-			height: 3px;
-			position: relative;
-			vertical-align: middle;
-			width: 60%;
-			right: 0.5em;
-			margin-left: -50%;
-		}
-		&.collapsed:before {
-			width: 100%;
-		}
-		&.collapsed > span {
-			visibility: hidden;
-			opacity: 0;
-		}
-		& > span {
-			visibility: visible;
-			opacity: 1;
-			transition: visibility 0s, opacity 0.5s linear;
-		}
-		&.rtl > span {
-			float: left;
-		}
-	}
 }

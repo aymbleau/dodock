@@ -1,0 +1,115 @@
+frappe.provide("frappe.ui");
+
+const default_statuses = {
+	0: "Draft",
+	1: "Submitted",
+	2: "Cancelled",
+};
+
+frappe.ui.document_timeline = class DocumentTimeline {
+	constructor(opts) {
+		Object.assign(this, opts);
+		this.wrapper = null;
+		this.make();
+		this.bind_to_frm();
+	}
+
+	bind_to_frm() {
+		$(this.frm.wrapper).off("render_complete");
+		$(this.frm.wrapper).on("render_complete", () => {
+			this.make();
+		});
+	}
+
+	async get_data() {
+		this.data = await frappe.call({
+			method: "frappe.utils.document_timeline.get_document_timeline",
+			args: {
+				document: this.frm.doc,
+				configuration: this.config,
+			},
+		});
+	}
+
+	async make() {
+		this.wrapper = $(this.frm.sidebar.sidebar).find(".dodock-document-timeline").get(0);
+		await this.get_data();
+
+		const content = this.data.message.map(async (doc) => {
+			await frappe.model.with_doctype(doc.doctype);
+			const linked_doc = await frappe.model.with_doc(doc.doctype, doc.docname);
+			const status = __(
+				doc.data.workflow_state || doc.data.status || default_statuses[doc.data.docstatus]
+			);
+			const indicator = frappe.get_indicator(
+				linked_doc,
+				doc.doctype,
+				doc.data.workflow_state
+			);
+
+			return this.timeline_model(doc, status, indicator[1], this.is_current_doc(doc));
+		});
+
+		const resolved_content = await Promise.all(content);
+
+		const timeline = document.createElement("div");
+		timeline.classList.add("new-timeline");
+		timeline.innerHTML = `<h6 class="text-center">${__("Linked Transactions")}</h6>`;
+
+		const timeline_items = document.createElement("div");
+		timeline_items.classList.add("timeline-items");
+
+		timeline.append(timeline_items);
+
+		timeline_items.innerHTML = resolved_content.join(" ");
+
+		this.wrapper.innerHTML = "";
+		this.wrapper.append(timeline);
+	}
+
+	timeline_model(doc, status, color, current = false) {
+		const timestamp = frappe.datetime.str_to_user(doc.date);
+		const component_wrapper_start = current
+			? "<div>"
+			: `<a href=${frappe.utils.get_form_link(doc.doctype, doc.docname, false)}>`;
+		const component_wrapper = current ? "</div>" : "</a>";
+
+		return `<div class="timeline-item">
+				${component_wrapper_start}
+					<div class="timeline-content frappe-card">
+						<div class="text-muted small">${__(doc.doctype)} <span> · ${timestamp}</span></div>
+						<div class="document-timeline-name ${current ? "active" : ""}">${doc.docname}</div>
+						<div class="d-flex mb-2">
+							<span style="font-size: 12px" class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
+								<span>${status}</span>
+							</span>
+						</div>
+						<div class="d-flex mb-1">${doc.amount && format_currency(doc.amount, doc.currency)}</div>
+					</div>
+				${component_wrapper}
+			</div>`;
+	}
+
+	is_current_doc(doc) {
+		if (doc.doctype == this.frm.doctype && doc.docname == this.frm.doc.name) {
+			return true;
+		}
+
+		return false;
+	}
+};
+
+frappe.get_form_sidebar_extension = () => {
+	return `<div class="dodock-document-timeline"></div>`;
+};
+
+$(document).on("form-refresh", (_event, frm) => {
+	frappe.provide("frappe.ui.document_timeline_settings");
+
+	if (frappe.ui.document_timeline_settings[frm.doctype]) {
+		new frappe.ui.document_timeline({
+			frm: frm,
+			config: frappe.ui.document_timeline_settings[frm.doctype],
+		});
+	}
+});

@@ -1,0 +1,30 @@
+.dodock-document-timeline {
+	--timeline-item-icon-size: var(--sidebar-width);
+	--timeline-item-left-margin: 0px;
+	--timeline-item-bottom-margin: 0px;
+
+	.timeline-item {
+		a:hover {
+			text-decoration: none;
+			.timeline-content {
+				box-shadow: var(--shadow-2xl);
+			}
+		}
+
+		.timeline-content {
+			margin: 20px 6px !important;
+
+			.flow-timeline-name {
+				&.active {
+					color: var(--yellow-500);
+					font-weight: 500;
+				}
+			}
+
+			.frappe-timestamp {
+				font-style: italic;
+				font-size: var(--text-sm);
+			}
+		}
+	}
+}

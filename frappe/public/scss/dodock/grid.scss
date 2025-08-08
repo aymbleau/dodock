@@ -54,18 +54,6 @@
 		text-align: center;
 	}
 
-	.form-in-grid .btn {
-		box-shadow: var(--btn-shadow);
-	}
-
-	.grid-row.sortable-ghost {
-		box-shadow: var(--highlight-shadow) !important;
-		border-color: transparent;
-	}
-	.grid-row.sortable-drag > .form-in-grid {
-		display: none !important;
-	}
-
 	.grid-footer,
 	.grid-custom-buttons {
 		background-color: transparent;

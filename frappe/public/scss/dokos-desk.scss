@@ -16,16 +16,9 @@
 @import "dodock/report.scss";
 @import "dodock/grid.scss";
 @import "dodock/forms.scss";
+@import "dodock/document_timeline.scss";
 
 .dodock {
-	// TODO: frappe/public/scss/desk/global.scss
-	// TODO: frappe/public/scss/desk/frappe_datatable.scss
-	// TODO: frappe/public/scss/common/modal.scss
-	// TODO: frappe/public/scss/common/icons.scss
-	// TODO: frappe/public/scss/common/form.scss
-	// TODO: frappe/public/scss/common/css_variables.scss
-	// TODO: frappe/public/scss/common/grid.scss
-
 	// fix(form): Fix alignment of custom buttons in the form top bar
 	.custom-actions > div,
 	.custom-actions > button {
@@ -203,13 +196,6 @@
 	input[type="checkbox"]:not(:disabled) {
 		box-shadow: 0 1px 0 0px var(--control-bg-on-gray);
 		border-color: var(--gray-600);
-	}
-
-	// style: Change style for frappe-card
-	.frappe-card {
-		border: 0px solid transparent !important;
-		border-radius: 2px !important;
-		box-shadow: var(--shadow-sm) !important;
 	}
 
 	// fix(list): Make sure that empty list is still high enough to avoid clipping Select fields
@@ -670,6 +656,24 @@
 			}
 		}
 	}
+
+	.frappe-control:not([data-fieldtype="MultiSelectPills"]):not([data-fieldtype="Table MultiSelect"]) {
+		&.has-error {
+			input {
+				border: none;
+			}
+		}
+	}
+
+	.frappe-control[data-fieldtype="MultiSelectPills"],
+	.frappe-control[data-fieldtype="Table MultiSelect"] {
+		&.has-error {
+			.control-input {
+				border: none;
+			}
+		}
+	}
+
 	.form-dashboard-section {
 		h6 {
 			color: var(--blue-400);

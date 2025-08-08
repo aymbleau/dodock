@@ -670,6 +670,24 @@
 			}
 		}
 	}
+
+	.frappe-control:not([data-fieldtype="MultiSelectPills"]):not([data-fieldtype="Table MultiSelect"]) {
+		&.has-error {
+			input {
+				border: none;
+			}
+		}
+	}
+
+	.frappe-control[data-fieldtype="MultiSelectPills"],
+	.frappe-control[data-fieldtype="Table MultiSelect"] {
+		&.has-error {
+			.control-input {
+				border: none;
+			}
+		}
+	}
+
 	.form-dashboard-section {
 		h6 {
 			color: var(--blue-400);

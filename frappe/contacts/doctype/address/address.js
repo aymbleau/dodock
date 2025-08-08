@@ -2,6 +2,9 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Address", {
+	setup(frm) {
+		frm._links_table = new frappe.ui.dynamic_links_cards({ frm: frm });
+	},
 	refresh: function (frm) {
 		if (frm.doc.__islocal) {
 			const last_doc = frappe.contacts.get_last_doc(frm);
@@ -43,6 +46,8 @@ frappe.ui.form.on("Address", {
 		if (frappe.boot.is_google_maps_enabled) {
 			frm.toggle_display("map_location_section", false);
 		}
+
+		frm._links_table?.trigger();
 	},
 	validate: function (frm) {
 		// clear linked customer / supplier / sales partner on saving...

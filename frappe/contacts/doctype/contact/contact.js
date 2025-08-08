@@ -2,6 +2,11 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Contact", {
+	setup(frm) {
+		frm._links_table = new frappe.ui.dynamic_links_cards({ frm: frm });
+		frm._emails_table = new EmailsTable({ frm: frm });
+		frm._phones_table = new PhonesTable({ frm: frm });
+	},
 	onload(frm) {
 		frm.email_field = "email_id";
 	},
@@ -104,6 +109,10 @@ frappe.ui.form.on("Contact", {
 				);
 			});
 		}
+
+		frm._links_table?.trigger();
+		frm._emails_table?.trigger();
+		frm._phones_table?.trigger();
 	},
 	validate: function (frm) {
 		// clear linked customer / supplier / sales partner on saving...
@@ -170,3 +179,364 @@ frappe.ui.form.on("Dynamic Link", {
 		}
 	},
 });
+
+class EmailsTable {
+	// @dokos
+	constructor({ frm }) {
+		this.frm = frm;
+		this._wrapper = null;
+		this.hideStandardTable();
+	}
+
+	trigger() {
+		this.renderTable();
+	}
+
+	get wrapper() {
+		return (this._wrapper ??= this.makeWrapper());
+	}
+
+	makeWrapper() {
+		const fieldWrapper = this.frm?.fields_dict.email_ids_html?.wrapper;
+		if (fieldWrapper) return fieldWrapper;
+
+		const stdTable = this.frm?.fields_dict.email_ids?.wrapper;
+		if (stdTable) {
+			const div = document.createElement("div");
+			stdTable.before(div);
+			return div;
+		}
+	}
+
+	hideStandardTable() {
+		if (this.frm?.fields_dict.email_ids) {
+			this.frm.fields_dict.email_ids.wrapper.style.display = "none";
+		}
+	}
+
+	async renderTable() {
+		if (!this.wrapper) return;
+		this.wrapper.innerHTML = "";
+
+		const container = document.createElement("div");
+		container.classList.add("frappe-control", "mb-4");
+
+		const header = document.createElement("div");
+		header.className = "d-flex justify-content-between align-items-center mb-3";
+		header.innerHTML = `
+			<h5 class="m-0">${__("Emails")}</h5>
+			<button class="btn btn-sm btn-primary">
+				${frappe.utils.icon("add", "md")}
+			</button>
+		`;
+		header.querySelector("button").addEventListener("click", () => {
+			this.addNewRow();
+		});
+
+		container.append(header);
+
+		const row = document.createElement("div");
+		row.className = "row";
+		container.append(row);
+
+		const emails = this.frm.doc.email_ids || [];
+		for (const email of emails) {
+			row.append(new EmailCard(email, this).render());
+		}
+
+		this.wrapper.append(container);
+	}
+
+	addNewRow() {
+		frappe.prompt(
+			[
+				{
+					fieldname: "email_id",
+					label: __("Email ID"),
+					fieldtype: "Data",
+					options: "Email",
+					reqd: 1,
+				},
+				{ fieldname: "is_primary", label: __("Is Primary"), fieldtype: "Check" },
+			],
+			(values) => {
+				this.frm.add_child("email_ids", values);
+				this.frm.refresh_field("email_ids");
+				this.trigger();
+			},
+			__("Add a new email"),
+			__("Save")
+		);
+	}
+
+	updateRow(row) {
+		frappe.prompt(
+			[
+				{
+					fieldname: "email_id",
+					label: __("Email ID"),
+					fieldtype: "Data",
+					options: "Email",
+					reqd: 1,
+					default: row.email_id,
+				},
+				{
+					fieldname: "is_primary",
+					label: __("Is Primary"),
+					fieldtype: "Check",
+					default: row.is_primary,
+				},
+			],
+			(values) => {
+				Object.keys(values).forEach((key) => {
+					frappe.model.set_value(row.doctype, row.name, key, values[key]);
+				});
+				this.frm.refresh_field("email_ids");
+				this.trigger();
+			},
+			__("Update this email"),
+			__("Save")
+		);
+	}
+
+	deleteRow(row) {
+		frappe.model.clear_doc(row.doctype, row.name);
+		this.frm.refresh_field("email_ids");
+		this.trigger();
+		this.frm.dirty();
+	}
+}
+
+class EmailCard {
+	// @dokos
+	constructor(email, tableInstance) {
+		this.email = email;
+		this.tableInstance = tableInstance;
+	}
+
+	render() {
+		const col = document.createElement("div");
+		col.className = "col-12 col-md-6 col-lg-4 mb-3";
+
+		const badge = this.email.is_primary
+			? `<span class="badge badge-success">${__("Primary")}</span>`
+			: "";
+
+		col.innerHTML = `
+			<div class="frappe-card position-relative h-100">
+				<button class="btn btn-sm position-absolute" style="top:5px; right:5px;">
+					${frappe.utils.icon("delete", "md")}
+				</button>
+				<div class="card-body d-flex p-3" style="cursor: pointer;">
+					<span class="mr-3">${frappe.utils.icon("mail", "md")}</span>
+					<div style="min-width:0;">
+						<div class="font-weight-bold text-dark text-truncate">${frappe.utils.escape_html(
+							this.email.email_id
+						)}</div>
+						${badge}
+					</div>
+				</div>
+			</div>
+		`;
+
+		col.querySelector("button").addEventListener("click", () => {
+			this.tableInstance.deleteRow(this.email);
+		});
+
+		col.querySelector(".card-body").addEventListener("click", () => {
+			this.tableInstance.updateRow(this.email);
+		});
+
+		return col;
+	}
+}
+
+class PhonesTable {
+	// @dokos
+	constructor({ frm }) {
+		this.frm = frm;
+		this._wrapper = null;
+		this.hideStandardTable();
+	}
+
+	trigger() {
+		this.renderTable();
+	}
+
+	get wrapper() {
+		return (this._wrapper ??= this.makeWrapper());
+	}
+
+	makeWrapper() {
+		const fieldWrapper = this.frm?.fields_dict.phone_nos_html?.wrapper;
+		if (fieldWrapper) return fieldWrapper;
+
+		const stdTable = this.frm?.fields_dict.phone_nos?.wrapper;
+		if (stdTable) {
+			const div = document.createElement("div");
+			stdTable.before(div);
+			return div;
+		}
+	}
+
+	hideStandardTable() {
+		if (this.frm?.fields_dict.phone_nos) {
+			this.frm.fields_dict.phone_nos.wrapper.style.display = "none";
+		}
+	}
+
+	async renderTable() {
+		if (!this.wrapper) return;
+		this.wrapper.innerHTML = "";
+
+		const container = document.createElement("div");
+		container.classList.add("frappe-control", "mb-4");
+
+		const header = document.createElement("div");
+		header.className = "d-flex justify-content-between align-items-center mb-3";
+		header.innerHTML = `
+			<h5 class="m-0">${__("Phones")}</h5>
+			<button class="btn btn-sm btn-primary">
+				${frappe.utils.icon("add", "md")}
+			</button>
+		`;
+		header.querySelector("button").addEventListener("click", () => {
+			this.addNewRow();
+		});
+
+		container.append(header);
+
+		const row = document.createElement("div");
+		row.className = "row";
+		container.append(row);
+
+		const phones = this.frm.doc.phone_nos || [];
+		for (const phone of phones) {
+			row.append(new PhoneCard(phone, this).render());
+		}
+
+		this.wrapper.append(container);
+	}
+
+	addNewRow() {
+		frappe.prompt(
+			[
+				{
+					fieldname: "phone",
+					label: __("Phone"),
+					fieldtype: "Data",
+					options: "Phone",
+					reqd: 1,
+				},
+				{
+					fieldname: "is_primary_phone",
+					label: __("Is Primary Phone"),
+					fieldtype: "Check",
+				},
+				{
+					fieldname: "is_primary_mobile_no",
+					label: __("Is Primary Mobile"),
+					fieldtype: "Check",
+				},
+			],
+			(values) => {
+				this.frm.add_child("phone_nos", values);
+				this.frm.refresh_field("phone_nos");
+				this.trigger();
+			},
+			__("Add a new phone number"),
+			__("Save")
+		);
+	}
+
+	updateRow(row) {
+		frappe.prompt(
+			[
+				{
+					fieldname: "phone",
+					label: __("Phone"),
+					fieldtype: "Data",
+					options: "Phone",
+					reqd: 1,
+					default: row.phone,
+				},
+				{
+					fieldname: "is_primary_phone",
+					label: __("Is Primary Phone"),
+					fieldtype: "Check",
+					default: row.is_primary_phone,
+				},
+				{
+					fieldname: "is_primary_mobile_no",
+					label: __("Is Primary Mobile"),
+					fieldtype: "Check",
+					default: row.is_primary_mobile_no,
+				},
+			],
+			(values) => {
+				Object.keys(values).forEach((key) => {
+					frappe.model.set_value(row.doctype, row.name, key, values[key]);
+				});
+				this.frm.refresh_field("phone_nos");
+				this.trigger();
+			},
+			__("Update this phone number"),
+			__("Save")
+		);
+	}
+
+	deleteRow(row) {
+		frappe.model.clear_doc(row.doctype, row.name);
+		this.frm.refresh_field("phone_nos");
+		this.trigger();
+		this.frm.dirty();
+	}
+}
+
+class PhoneCard {
+	// @dokos
+	constructor(phone, tableInstance) {
+		this.phone = phone;
+		this.tableInstance = tableInstance;
+	}
+
+	render() {
+		const col = document.createElement("div");
+		col.className = "col-12 col-md-6 col-lg-4 mb-3";
+
+		const badges = [];
+		if (this.phone.is_primary_phone) {
+			badges.push(`<span class="badge badge-primary">${__("Primary Phone")}</span>`);
+		}
+		if (this.phone.is_primary_mobile_no) {
+			badges.push(`<span class="badge badge-info">${__("Primary Mobile")}</span>`);
+		}
+
+		col.innerHTML = `
+			<div class="frappe-card position-relative">
+				<button class="btn btn-sm position-absolute" style="top:5px; right:5px;">
+					${frappe.utils.icon("delete", "md")}
+				</button>
+				<div class="card-body d-flex p-3" style="cursor: pointer;">
+					<span class="mr-3">${frappe.utils.icon("call", "md")}</span>
+					<div style="min-width:0;">
+						<div class="font-weight-bold text-dark text-truncate">${frappe.utils.escape_html(
+							this.phone.phone
+						)}</div>
+						${badges.join(" ")}
+					</div>
+				</div>
+			</div>
+		`;
+
+		col.querySelector("button").addEventListener("click", () => {
+			this.tableInstance.deleteRow(this.phone);
+		});
+
+		col.querySelector(".card-body").addEventListener("click", () => {
+			this.tableInstance.updateRow(this.phone);
+		});
+
+		return col;
+	}
+}

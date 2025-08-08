@@ -139,7 +139,7 @@
   {
    "fieldname": "linked_with",
    "fieldtype": "Section Break",
-   "label": "Reference",
+   "label": "References",
    "options": "fa fa-pushpin"
   },
   {
@@ -162,7 +162,7 @@
  "icon": "fa fa-map-marker",
  "idx": 5,
  "links": [],
- "modified": "2024-03-23 16:01:27.068028",
+ "modified": "2025-08-08 17:27:14.527375",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Address",
@@ -195,6 +195,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "country, state",
  "show_preview_popup": 1,
  "sort_field": "creation",

@@ -1,6 +1,7 @@
 .dodock {
 	.grid-heading-row {
 		font-weight: var(--weight-medium);
+		height: 40px;
 
 		.filter-row {
 			background-color: var(--subtle-fg);
@@ -10,7 +11,46 @@
 			white-space: nowrap;
 			text-overflow: ellipsis;
 		}
+
+		.row-index,
+		.row-check,
+		.grid-static-col {
+			height: 40px;
+			display: flex;
+			align-items: center;
+		}
 	}
+
+	.grid-body {
+		border-top: 1px solid var(--table-border-color);
+
+		.data-row {
+			div[data-fieldname="options"],
+			div[data-fieldtype="Text Editor"] {
+				height: 80px;
+			}
+
+			.form-control,
+			.ql-editor {
+				height: 78px;
+			}
+		}
+	}
+
+	.form-grid-container {
+		border-radius: var(--border-radius-md);
+		overflow-y: hidden;
+	}
+
+	.form-grid {
+		min-height: unset;
+		padding-bottom: 7px;
+		background-color: var(--subtle-fg);
+	}
+
+	// .grid-row:last-of-type {
+	// 	border-bottom: none;
+	// }
 
 	// fix(grid): Increase click-zone of "edit" button
 	.grid-body .btn-open-row {
@@ -48,6 +88,12 @@
 			pointer-events: none;
 			cursor: default;
 			opacity: 0.8;
+		}
+	}
+
+	.grid-row > .row {
+		.col {
+			border-right: none;
 		}
 	}
 }

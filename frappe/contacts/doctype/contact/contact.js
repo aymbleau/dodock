@@ -210,7 +210,7 @@ class EmailsTable {
 
 	hideStandardTable() {
 		if (this.frm?.fields_dict.email_ids) {
-			this.frm.toggle_display("email_ids", false);
+			this.frm.fields_dict.email_ids.wrapper.style.display = "none";
 		}
 	}
 
@@ -381,7 +381,7 @@ class PhonesTable {
 
 	hideStandardTable() {
 		if (this.frm?.fields_dict.phone_nos) {
-			this.frm.toggle_display("phone_nos", false);
+			this.frm.fields_dict.phone_nos.wrapper.style.display = "none";
 		}
 	}
 

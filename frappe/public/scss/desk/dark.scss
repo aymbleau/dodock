@@ -2,11 +2,9 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 [data-theme="dark"] {
 	--neutral: var(--neutral-black);
 	--invert-neutral: var(--neutral-white);
-
+	// TODO: Update Pallete for dark mode.
 	--gray-700: #383838;
 	--gray-800: #232323;
-
-	--gray-850: hsl(219, 24%, 19%);
 
 	// Type Colors
 	--text-neutral: var(--gray-50);
@@ -15,30 +13,28 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--text-light: var(--gray-300);
 	--text-color: var(--gray-50);
 	--heading-color: var(--gray-50);
-	--text-secondary-color: var(--blue-50);
 
 	// SVG Colors
 	--icon-fill: transparent;
 	--icon-stroke: var(--gray-300);
 
 	// Error colors
-	--error-bg: var(--orange-800);
-	--error-border: var(--orange-400);
+	--error-bg: var(--red-800);
+	--error-border: var(--red-400);
 
 	// Layout Colors
 	--bg-color: var(--gray-900);
-	--fg-color: var(--gray-900); // @dokos
-	--subtle-accent: var(--gray-700); // @dokos
-	--subtle-fg: var(--gray-800); // @dokos
-	--navbar-bg: var(--gray-900); // @dokos
-	--fg-hover-color: var(--gray-700); // @dokos
+	--fg-color: var(--gray-900);
+	--subtle-accent: var(--gray-800);
+	--subtle-fg: var(--gray-700);
+	--fg-hover-color: var(--gray-800);
 	--card-bg: var(--gray-900);
 	--disabled-text-color: var(--gray-400);
-	--disabled-control-bg: var(--gray-850, var(--gray-800));
+	--disabled-control-bg: var(--gray-800);
 	--control-bg: var(--gray-800);
 	--control-bg-on-gray: var(--gray-800);
 	--awesomebar-focus-bg: var(--control-bg);
-	--awesomplete-hover-bg: var(--highlight-color);
+	--awesomplete-hover-bg: var(--gray-800);
 	--modal-bg: var(--gray-900);
 	--toast-bg: var(--modal-bg);
 	--popover-bg: var(--bg-color);
@@ -46,7 +42,7 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	// Button Colors
 	--btn-default-bg: var(--gray-800);
 	--btn-default-hover-bg: var(--gray-700);
-	--btn-primary: var(--blue-800);
+	--btn-primary: var(--gray-300);
 
 	// Border Colors
 	--border-primary: var(--gray-200);
@@ -79,10 +75,8 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--text-on-grey: var(--gray-50);
 	--text-on-darkgrey: var(--gray-200);
 	--text-on-dark-gray: var(--gray-200);
-	--text-on-darkgray: var(--dark-gray-100);
-	--text-on-purple: var(--purple-100);
-	--text-on-lightblue: var(--pacific-blue-50);
 	--text-on-light-gray: var(--gray-100);
+	--text-on-purple: var(--purple-100);
 	--text-on-pink: var(--pink-100);
 	--text-on-cyan: var(--cyan-100);
 
@@ -98,14 +92,14 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	--sidebar-select-color: var(--gray-800);
 
-	--scrollbar-thumb-color: var(--gray-500);
-	--scrollbar-track-color: var(--gray-800);
+	--scrollbar-thumb-color: var(--gray-600);
+	--scrollbar-track-color: var(--gray-700);
 
-	--timeline-badge-color: var(--blue-400);
-	--timeline-badge-bg: var(--neutral);
+	--timeline-badge-color: var(--gray-500);
+	--timeline-badge-bg: var(--gray-900);
 
 	--shadow-inset: var(--fg-color);
-	--border-color: var(--gray-700);
+	--border-color: var(--gray-800);
 	--dark-border-color: var(--gray-600);
 	--table-border-color: var(--border-color);
 	--highlight-color: var(--gray-700);
@@ -113,20 +107,11 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	--btn-group-border-color: var(--gray-700);
 
-	--highlight-shadow: 1px 1px 10px var(--blue-600), 0px 0px 4px var(--blue-300);
-
-	--input-base-shadow: inset 0 0 0 0.5px var(--gray-600), 0 1.5px 0 -0.5px var(--gray-600);
-	--input-row-focus-shadow: inset 0px 0px 0px 1px var(--blue-100);
-
 	--placeholder-color: var(--gray-700);
 
-	--dark-shadow-highlight: hsla(220, 100%, 90%, 0.8);
-	--shadow-xs: 0px 0px 1px 0px var(--dark-shadow-highlight), 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
-	--shadow-sm: 0px 0px 2px -1px var(--dark-shadow-highlight), 0px 0px 4px rgba(0, 0, 0, 0.2);
-	--shadow-base: 0px 0px 2px 0px var(--dark-shadow-highlight), 0px 0px 4px rgba(0, 0, 0, 0.2);
-	--shadow-md: 0px 0px 3px -1px var(--dark-shadow-highlight), 0px 2px 6px rgba(0, 0, 0, 0.3);
-	--shadow-lg: 0px 0px 4px -2px var(--dark-shadow-highlight), 0px 0.5px 5px rgba(0, 0, 0, 0.3);
-	--btn-shadow-hover: var(--card-shadow);
+	--highlight-shadow: 1px 1px 10px var(--blue-900), 0px 0px 4px var(--blue-500);
+
+	--shadow-base: 0px 4px 8px rgba(114, 176, 233, 0.06), 0px 0px 4px rgba(112, 172, 228, 0.12);
 
 	// "diff" colors
 	--diff-added: var(--green-800);
@@ -145,8 +130,6 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	// input
 	--input-disabled-bg: none;
-
-	color-scheme: dark;
 
 	// checkbox
 	--checkbox-color: var(--neutral-white);
@@ -185,16 +168,16 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	--date-range-bg: var(--subtle-fg);
 
 	// grid
-	// .grid-body .editable-row {
-	// 	--control-bg: var(--gray-900);
-	// 	--input-disabled-bg: var(--gray-800);
-	// }
-
+	.grid-body .editable-row {
+		--control-bg: var(--gray-900);
+		--input-disabled-bg: var(--gray-800);
+	}
 	color-scheme: dark;
 
 	.frappe-card {
 		.btn-default {
-			background-color: var(--bg-color);
+			background-color: var(--control-bg);
+
 			&:hover {
 				background-color: var(--fg-hover-color);
 			}
@@ -249,10 +232,6 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 		--charts-legend-label: var(--charts-label-color);
 	}
 
-	// .form-control:focus {
-	// 	color: white;
-	// }
-
 	// find better fix
 	.heatmap-chart {
 		g > rect[fill="#ebedf0"] {
@@ -270,17 +249,21 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	// skeleton
 	--skeleton-bg: var(--gray-800);
+
 	--right-arrow-svg: url("data: image/svg+xml;utf8, <svg width='6' height='8' viewBox='0 0 6 8' fill='none' xmlns='http://www.w3.org/2000/svg'><path d='M1.25 7.5L4.75 4L1.25 0.5' stroke='white' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+
 	--left-arrow-svg: url("data: image/svg+xml;utf8, <svg width='6' height='8' viewBox='0 0 6 8' fill='none' xmlns='http://www.w3.org/2000/svg'><path d='M7.5 9.5L4 6l3.5-3.5' stroke='white' stroke-linecap='round' stroke-linejoin='round'></path></svg>");
 
-	// ::selection {
-	// 	color: var(--text-color);
-	// 	background: var(--gray-500);
-	// }
+	::selection {
+		color: var(--text-color);
+		background: var(--gray-500);
+	}
 
-	--list-body-bg: var(--card-bg);
-	--list-header-fg: var(--heading-color);
-	--list-header-bg: var(--gray-800);
-	--list-header-shadow-color: transparent;
-	--list-header-contrast: black;
+	$indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
+		light-blue;
+	@each $color in $indicator-colors {
+		.indicator {
+			--indicator-dot-#{"" + $color}: var(--bg-#{$color});
+		}
+	}
 }

@@ -77,10 +77,10 @@ def relink(name, reference_doctype=None, reference_name=None):
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def get_communication_doctype(doctype, txt, searchfield, start, page_len, filters):
-	# @dokos
-	import re
-
-	import frappe.permissions
+	user_perms = frappe.utils.user.UserPermissions(frappe.session.user)
+	user_perms.build_permissions()
+	can_read = user_perms.can_read
+	from frappe import _
 	from frappe.modules import load_doctype_module
 
 	com_doctypes = []
@@ -98,15 +98,15 @@ def get_communication_doctype(doctype, txt, searchfield, start, page_len, filter
 			d[0] for d in frappe.db.get_values("DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0})
 		]
 
-	# @dokos
-	can_read = frappe.permissions.get_doctypes_with_read()
-	filtered_doctypes = tuple(
-		v for v in com_doctypes if re.search(re.escape(txt) + ".*", _(v), re.IGNORECASE)
-	)
+	results = []
+	txt_lower = txt.lower().replace("%", "")
 
-	valid_doctypes = sorted(set(filtered_doctypes).intersection(set(can_read)))
-	valid_doctypes = [[doctype] for doctype in valid_doctypes]
-	return valid_doctypes  # @dokos
+	for dt in com_doctypes:
+		if dt in can_read:
+			if txt_lower in dt.lower() or txt_lower in _(dt).lower():
+				results.append([dt])
+
+	return results
 
 
 def sendmail(

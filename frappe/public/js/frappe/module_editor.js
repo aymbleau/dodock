@@ -1,7 +1,8 @@
 frappe.ModuleEditor = class ModuleEditor {
-	constructor(frm, wrapper) {
+	constructor(frm, wrapper, disable) {
 		this.frm = frm;
 		this.wrapper = wrapper;
+		this.disable = disable;
 		const block_modules = this.frm.doc.block_modules.map((row) => row.module);
 		this.multicheck = frappe.ui.form.make_control({
 			parent: wrapper,
@@ -27,6 +28,11 @@ frappe.ModuleEditor = class ModuleEditor {
 			render_input: true,
 		});
 	}
+	set_enable_disable() {
+		$(this.wrapper)
+			.find('input[type="checkbox"]')
+			.attr("disabled", this.disable ? true : false);
+	}
 
 	show() {
 		const block_modules = this.frm.doc.block_modules.map((row) => row.module);
@@ -35,6 +41,7 @@ frappe.ModuleEditor = class ModuleEditor {
 			.filter((m) => !block_modules.includes(m.name))
 			.map((m) => m.name);
 		this.multicheck.refresh_input();
+		this.set_enable_disable();
 	}
 
 	set_modules_in_table() {

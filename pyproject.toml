@@ -131,7 +131,7 @@ dev = [
 test = [
     "unittest-xml-reporting~=3.2.0",
     "coverage~=7.10.0",
-    "Faker~=18.10.1",
+    "Faker~=26.0.0",
     "hypothesis~=6.77.0",
     "freezegun~=1.5.1",
 ]
@@ -149,8 +149,8 @@ skip_namespaces = [
 
 [tool.bench.dev-dependencies]
 coverage = "~=7.10.0"
-Faker = "~=18.10.1"
-pyngrok = "~=6.0.0"
+Faker = "~=26.0.0"
+pyngrok = "~=7.2.3"
 unittest-xml-reporting = "~=3.2.0"
 watchdog = "~=3.0.0"
 hypothesis = "~=6.77.0"

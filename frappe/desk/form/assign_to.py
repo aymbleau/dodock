@@ -72,7 +72,7 @@ def add(args=None, *, ignore_permissions=False):
 		else:
 			from frappe.utils import format_date, nowdate  # @dokos
 
-			description = str(args.get("description", ""))
+			description = args.get("description") or ""
 			has_content = strip_html(description) or "<img" in description
 			if not has_content:
 				description = _("You have been assigned to {0} {1}").format(
@@ -91,7 +91,7 @@ def add(args=None, *, ignore_permissions=False):
 					"allocated_to": assign_to,
 					"reference_type": args["doctype"],
 					"reference_name": str(args["name"]),
-					"description": description, # @dokos
+					"description": description,  # @dokos
 					"priority": args.get("priority", "Medium"),
 					"status": "Open",
 					"date": args.get("date", nowdate()),

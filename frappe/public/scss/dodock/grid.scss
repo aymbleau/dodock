@@ -35,6 +35,16 @@
 				height: 78px;
 			}
 		}
+		.editable-row {
+			textarea {
+				height: 78px !important;
+			}
+			.frappe-control[data-fieldtype="Select"].form-group {
+				.select-icon {
+					top: 27px;
+				}
+			}
+		}
 	}
 
 	.form-grid-container {

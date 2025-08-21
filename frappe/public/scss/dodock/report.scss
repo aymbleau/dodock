@@ -1,6 +1,16 @@
-.report-summary {
-	&.list-summary {
-		margin: 0 !important;
-		border-radius: 0 !important;
+.dodock {
+	.report-summary {
+		&.list-summary {
+			margin: 0 !important;
+			border-radius: 0 !important;
+		}
+	}
+
+	.datatable {
+		.dt-header {
+			.dt-row-header {
+				background-color: var(--fg-color);
+			}
+		}
 	}
 }

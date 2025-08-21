@@ -138,6 +138,7 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 		if (this.validateCurrentStep() && this.currentStep < this.steps.length - 1) {
 			this.currentStep++;
 			this.renderCurrentStep();
+			this.onNextStep && this.onNextStep(this);
 		}
 	}
 
@@ -145,6 +146,7 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 		if (this.currentStep > 0) {
 			this.currentStep--;
 			this.renderCurrentStep();
+			this.onPreviousStep && this.onPreviousStep(this);
 		}
 	}
 

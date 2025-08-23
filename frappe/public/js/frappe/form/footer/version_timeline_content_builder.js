@@ -166,7 +166,7 @@ function get_version_timeline_content(version_doc, frm) {
 								),
 								format_content_for_timeline(p[1]),
 								format_content_for_timeline(p[2]),
-								row[1],
+								row[1] + 1,
 							])
 						);
 					}

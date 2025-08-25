@@ -68,7 +68,7 @@ class FileUploader {
 			allow_toggle_private,
 			allow_toggle_optimize,
 			allow_google_drive,
-			other_options: this.constructor.UploadOptions.map((k) => ({
+			additional_upload_handlers: this.constructor.UploadOptions.map((k) => ({
 				...k,
 				wrappedAction: () =>
 					k.action({

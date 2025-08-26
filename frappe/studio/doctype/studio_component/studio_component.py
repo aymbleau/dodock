@@ -13,11 +13,14 @@ class StudioComponent(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from studio.studio.doctype.studio_component_input.studio_component_input import StudioComponentInput
+
 		from frappe.types import DF
 
 		blocks: DF.JSON | None
 		component_id: DF.Data | None
 		component_name: DF.Data | None
+		inputs: DF.Table[StudioComponentInput]
 	# end: auto-generated types
 
 	def before_insert(self):

@@ -264,7 +264,8 @@ frappe.views.ListSidebar = class ListSidebar {
 				if (existing) {
 					existing.remove();
 				}
-				if (label == "No Tags") {
+				// @dokos
+				if (label == "No Tags" || label == __("No Tags")) {
 					label = "not set";
 					condition = "is";
 				}

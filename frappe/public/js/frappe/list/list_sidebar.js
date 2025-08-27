@@ -266,8 +266,8 @@ frappe.views.ListSidebar = class ListSidebar {
 				}
 				// @dokos
 				if (label == "No Tags" || label == __("No Tags")) {
-					label = "%,%";
-					condition = "not like";
+					label = "not set";
+					condition = "is";
 				}
 				this.list_view.filter_area.add(this.doctype, fieldname, condition, label);
 			}

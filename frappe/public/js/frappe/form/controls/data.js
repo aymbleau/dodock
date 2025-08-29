@@ -81,6 +81,13 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 		}
 	}
 
+	_setup_label_for_id() {
+		// @dokos
+		this.label_id = `aria:${this.df.fieldname}:${Math.random().toString(36).substring(2, 10)}`;
+		this.$input.attr("id", this.label_id);
+		this.$wrapper.find("label").attr("for", this.label_id);
+	}
+
 	setup_url_field() {
 		this.$wrapper.find(".control-input").append(
 			`<span class="link-btn">

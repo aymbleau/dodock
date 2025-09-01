@@ -19,6 +19,8 @@ class StudioComponent(Document):
 	if TYPE_CHECKING:
 		from studio.studio.doctype.studio_component_input.studio_component_input import StudioComponentInput
 
+		from frappe.types import DF
+
 		block: DF.JSON | None
 		component_id: DF.Data | None
 		component_name: DF.Data | None

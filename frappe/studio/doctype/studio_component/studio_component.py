@@ -1,6 +1,10 @@
 # Copyright (c) 2025, Frappe Technologies Pvt Ltd and contributors
 # For license information, please see license.txt
 
+import os
+
+from studio.export import delete_file
+
 import frappe
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
@@ -26,3 +30,16 @@ class StudioComponent(Document):
 			self.component_id = append_number_if_name_exists(
 				"Studio Component", frappe.scrub(self.component_name)
 			)
+
+	@frappe.whitelist()
+	def delete_component(self, studio_app: str | None = None):
+		self.delete()
+		if not studio_app:
+			return
+
+		app = frappe.db.get_value("Studio App", studio_app, ["frappe_app", "is_standard"], as_dict=True)
+		if app.is_standard:
+			app_path = frappe.get_app_source_path(app.frappe_app, "studio", studio_app, "studio_components")
+			component_path = os.path.join(app_path, f"{self.component_id}.json")
+			print("Deleting component file at:", component_path)
+			delete_file(component_path)

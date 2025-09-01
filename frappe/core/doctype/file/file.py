@@ -350,7 +350,7 @@ class File(Document):
 			self.folder = frappe.db.get_value("File", {"is_attachments_folder": 1})
 
 		elif not self.is_home_folder:
-			self.folder = "Home"
+			self.folder = frappe.db.get_value("File", {"is_home_folder": 1})  # @dokos
 
 	def set_file_type(self):
 		if self.is_folder:
@@ -532,6 +532,19 @@ class File(Document):
 			self.delete_file_data_content()
 		else:
 			self.delete_file_data_content(only_thumbnail=True)
+
+	def folder_delete_children(self, flags=None):  # @dokos
+		"""Delete all children of folder"""
+		if self.is_folder:
+			files = self.get_successors()
+			for f in files:
+				doc = frappe.get_doc("File", f)
+				if flags:
+					doc.flags.update(flags)
+				doc.flags.in_parent_delete = True
+				if doc.is_folder:
+					doc.folder_delete_children(flags=flags)
+				doc.delete()
 
 	def unzip(self) -> list["File"]:
 		"""Unzip current file and replace it by its children"""

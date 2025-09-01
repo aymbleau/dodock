@@ -46,20 +46,20 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		});
 
 		this.streetLayer = L.tileLayer(
-			frappe.utils.map_defaults.tiles.defaultTile.url,
-			frappe.utils.map_defaults.tiles.defaultTile.options
+			frappe.utils.map_defaults.tiles.default_tile.url,
+			frappe.utils.map_defaults.tiles.default_tile.options
 		);
 		this.satelliteLayer = L.tileLayer(
-			frappe.utils.map_defaults.tiles.sattelliteTail.url,
-			frappe.utils.map_defaults.tiles.sattelliteTail.options
+			frappe.utils.map_defaults.tiles.satellite_tile.url,
+			frappe.utils.map_defaults.tiles.satellite_tile.options
 		);
 		this.labelsLayer = L.tileLayer(
-			frappe.utils.map_defaults.tiles.labelsTail.url,
-			frappe.utils.map_defaults.tiles.labelsTail.options
+			frappe.utils.map_defaults.tiles.labels_tail.url,
+			frappe.utils.map_defaults.tiles.labels_tail.options
 		);
 		this.terrainLayer = L.tileLayer(
-			frappe.utils.map_defaults.tiles.terrainLinesTail.url,
-			frappe.utils.map_defaults.tiles.terrainLinesTail.options
+			frappe.utils.map_defaults.tiles.terrain_lines_tail.url,
+			frappe.utils.map_defaults.tiles.terrain_lines_tail.options
 		);
 
 		this.streetLayer.addTo(this.map);
@@ -272,8 +272,8 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 				Object.values(this.map._layers).forEach((layer) => {
 					if (
 						layer instanceof L.TileLayer &&
-						(layer._url === frappe.utils.map_defaults.tiles.labelsTail.url ||
-							layer._url === frappe.utils.map_defaults.tiles.terrainLinesTail.url)
+						(layer._url === frappe.utils.map_defaults.tiles.labels_tail.url ||
+							layer._url === frappe.utils.map_defaults.tiles.terrain_lines_tail.url)
 					) {
 						this.map.removeLayer(layer);
 					}

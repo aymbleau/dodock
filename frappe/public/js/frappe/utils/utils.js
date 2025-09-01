@@ -1242,27 +1242,27 @@ Object.assign(frappe.utils, {
 		center: [48.864716, 2.349014],
 		zoom: 13,
 		tiles: {
-			defaultTile: {
+			default_tile: {
 				url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 				options: {
 					attribution:
 						'&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
 				},
 			},
-			sattelliteTail: {
+			satellite_tile: {
 				url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
 				options: {
 					attribution: "© Esri © OpenStreetMap Contributors",
 				},
 			},
-			labelsTail: {
+			labels_tail: {
 				url: "https://tiles.stadiamaps.com/tiles/stamen_toner_labels/{z}/{x}/{y}{r}.png",
 				options: {
 					attribution:
 						'&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a> &copy; <a href="https://www.stamen.com/" target="_blank">Stamen Design</a> &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a>',
 				},
 			},
-			terrainLinesTail: {
+			terrain_lines_tail: {
 				url: "https://tiles.stadiamaps.com/tiles/stamen_terrain_lines/{z}/{x}/{y}{r}.png",
 				options: {
 					attribution:

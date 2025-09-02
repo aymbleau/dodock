@@ -18,7 +18,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 					${frappe.utils.icon("uil uil-times", "sm")}
 				</button>
 				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-right", "sm")}
+					${frappe.utils.icon("arrow-up-right", "sm")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);

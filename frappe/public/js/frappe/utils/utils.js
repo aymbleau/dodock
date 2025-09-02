@@ -1271,11 +1271,14 @@ Object.assign(frappe.utils, {
 		image_path: "/assets/frappe/images/leaflet/",
 	},
 
-	icon(icon_name, size = "sm", icon_class = "", icon_style = "", svg_class = "") {
-		if (String(icon_name).match(/fa-|uil-/)) {
-			return this.font_icon(icon_name, size, icon_class, icon_style);
-		}
-
+	icon(
+		icon_name,
+		size = "sm",
+		icon_class = "",
+		icon_style = "",
+		svg_class = "",
+		currentColor = false
+	) {
 		let size_class = "";
 
 		if (typeof size == "object") {
@@ -1283,18 +1286,16 @@ Object.assign(frappe.utils, {
 		} else {
 			size_class = `icon-${size}`;
 		}
-
-		if (String(icon_name).startsWith("es-")) {
-			const prefix = icon_name.startsWith("es-solid")
-				? "es-icon es-solid"
-				: "es-icon es-line";
-			return `<svg class="${prefix} ${svg_class} ${size_class}" style="${icon_style}" aria-hidden="true">
-				<use class="${icon_class}" href="#${icon_name}"></use>
-			</svg>`;
-		}
-
-		return `<svg class="icon ${svg_class} ${size_class}" style="${icon_style}" aria-hidden="true">
-			<use class="${icon_class}" href="#icon-${icon_name}"></use>
+		return `<svg class="${
+			is_espresso
+				? icon_name.startsWith("es-solid")
+					? "es-icon es-solid"
+					: "es-icon es-line"
+				: "icon"
+		} ${svg_class} ${size_class}"
+			${currentColor ? 'stroke="currentColor"' : ""}
+			style="${icon_style}" aria-hidden="true">
+			<use class="${icon_class}" href="${icon_name}"></use>
 		</svg>`;
 	},
 

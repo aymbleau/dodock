@@ -6,6 +6,7 @@ import io
 import mimetypes
 import os
 import subprocess
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
 
 import cssutils
@@ -31,6 +32,9 @@ PDF_CONTENT_ERRORS = [
 	"UnknownContentError",
 	"RemoteHostClosedError",
 ]
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.file.file import File
 
 
 def pdf_header_html(soup, head, content, styles, html_id, css, path=None):
@@ -389,7 +393,36 @@ def get_wkhtmltopdf_version():
 	return wkhtmltopdf_version or "0"
 
 
-class CoverPages:
+def pdf_contains_js(file_content):
+	from io import BytesIO
+
+	reader = PdfReader(BytesIO(file_content))
+
+	def has_javascript(obj):
+		if isinstance(obj, dict):
+			for key, value in obj.items():
+				if key in ("/JS", "/JavaScript"):
+					return True
+				if has_javascript(value):
+					return True
+		elif isinstance(obj, list):
+			for item in obj:
+				if has_javascript(item):
+					return True
+		return False
+
+	root = reader.trailer.get("/Root", {})
+	if has_javascript(root):
+		return False
+
+	for page in reader.pages:
+		if has_javascript(page):
+			return False
+
+	return True
+
+
+class CoverPages:  # @dokos
 	from contextlib import contextmanager
 
 	Spec = str | dict[str, list[str | None]] | None
@@ -423,8 +456,8 @@ class CoverPages:
 			return
 
 		with suppress(frappe.DoesNotExistError):
-			file_doc = frappe.get_doc("File", file_name)
-			with open(file_doc.get_full_path(), "rb") as f:
+			file_doc: File = frappe.get_doc("File", file_name)  # type: ignore
+			with open(file_doc.get_full_path(), "rb") as f:  # type: ignore
 				return PdfReader(io.BytesIO(f.read()))
 
 	@contextmanager

@@ -111,7 +111,9 @@ frappe.notification = {
 		let template = "";
 		if (frm.doc.channel === "Email") {
 			template = `<h5>Message Example</h5>
-<pre>&lt;h3&gt;Order Overdue&lt;/h3&gt;
+
+<pre><code class="language-xml">&lt;h3&gt;Order Overdue&lt;/h3&gt;
+
 &lt;p&gt;Transaction {{ doc.name }} has exceeded Due Date. Please take necessary action.&lt;/p&gt;
 &lt;!-- show last comment --&gt;
 {% if comments %}
@@ -122,7 +124,7 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 &lt;li&gt;Customer: {{ doc.customer }}&lt;/li&gt;
 &lt;li&gt;Amount: {{ doc.grand_total }}&lt;/li&gt;
 &lt;/ul&gt;
-</pre>
+</code></pre>
 			`;
 		} else if (
 			["External Collaboration Tool", "System Notification", "SMS"].includes(frm.doc.channel)
@@ -139,14 +141,12 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 • Amount: {{ doc.grand_total }}
 </pre>`;
 		}
-		frm.set_df_property("message_examples", "options", template);
-	},
-	setup_editor_type_select: function (frm) {
-		if (in_list(["Email", "System Notification"], frm.doc.channel)) {
-			frm.set_df_property("message_type", "read_only", 0);
-		} else if (in_list(["External Collaboration Tool", "SMS"], frm.doc.channel)) {
-			frm.set_value("message_type", "Markdown");
-			frm.set_df_property("message_type", "read_only", 1);
+		if (template) {
+			const message_examples_field = frm.get_field("message_examples");
+			message_examples_field.html(template);
+			if (frm.doc.channel === "Email") {
+				frappe.utils.highlight_pre(message_examples_field.$wrapper);
+			}
 		}
 		frm.trigger("message_type");
 	},

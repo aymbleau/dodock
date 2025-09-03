@@ -148,6 +148,14 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 				frappe.utils.highlight_pre(message_examples_field.$wrapper);
 			}
 		}
+	},
+	setup_editor_type_select: function (frm) {
+		if (in_list(["Email", "System Notification"], frm.doc.channel)) {
+			frm.set_df_property("message_type", "read_only", 0);
+		} else if (in_list(["External Collaboration Tool", "SMS"], frm.doc.channel)) {
+			frm.set_value("message_type", "Markdown");
+			frm.set_df_property("message_type", "read_only", 1);
+		}
 		frm.trigger("message_type");
 	},
 };

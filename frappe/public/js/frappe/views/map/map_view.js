@@ -61,6 +61,12 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 			frappe.utils.map_defaults.tiles.terrain_lines_tail.url,
 			frappe.utils.map_defaults.tiles.terrain_lines_tail.options
 		);
+		this.terrainLayer = L.tileLayer(
+			frappe.utils.map_defaults.tiles.terrain_lines_tail.url,
+			frappe.utils.map_defaults.tiles.terrain_lines_tail.options
+		);
+
+		this.streetLayer.addTo(this.map);
 
 		this.streetLayer.addTo(this.map);
 
@@ -69,44 +75,6 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		L.control.scale().addTo(this.map);
 		if (!this.bound_event_listeners) {
 			this.bind_leaflet_event_listeners();
-		}
-	}
-
-	render() {
-		this.get_coords().then(() => {
-			this.render_map_data();
-		});
-		this.$paging_area.find(".level-left").append("<div></div>");
-	}
-
-	render_map_data() {
-		// Clear existing markers
-		if (this.markerLayer) {
-			this.map.removeLayer(this.markerLayer);
-		}
-
-		if (this.coords.features && this.coords.features.length) {
-			this.markerLayer = L.featureGroup();
-
-			this.coords.features.forEach((coords) => {
-				const marker = L.geoJSON(coords).bindPopup(
-					frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
-				);
-				this.markerLayer.addLayer(marker);
-			});
-
-			this.markerLayer.addTo(this.map);
-
-			L.Icon.Default.imagePath = frappe.utils.map_defaults.image_path;
-			this.map = L.map(this.map_id).setView(
-				frappe.utils.map_defaults.center,
-				frappe.utils.map_defaults.zoom
-			);
-
-			L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
-				attribution:
-					'&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-			}).addTo(this.map);
 		}
 	}
 
@@ -222,6 +190,23 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		}
 
 		return text;
+	}
+
+	bind_leaflet_layers_control() {
+		// Add layers control for switching between map types
+		// Define base and overlay layers as properties of the class instance for access in other methods
+
+		const baseLayers = {
+			Default: this.streetLayer,
+			Satellite: this.satelliteLayer,
+		};
+		const overlays = {
+			Labels: this.labelsLayer,
+			Terrain: this.terrainLayer,
+		};
+
+		L.control.layers(baseLayers, overlays).addTo(this.map);
+		this.display_leaflet_overlays_control("none");
 	}
 
 	bind_leaflet_layers_control() {

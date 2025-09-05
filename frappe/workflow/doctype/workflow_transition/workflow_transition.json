@@ -12,7 +12,7 @@
   "allowed",
   "allow_self_approval",
   "send_email_to_creator",
-  "enable_action_confirmation",
+  "transition_tasks",
   "conditions",
   "condition",
   "column_break_7",
@@ -100,13 +100,6 @@
    "fieldname": "send_email_to_creator",
    "fieldtype": "Check",
    "label": "Send Email To Creator"
-  },
-  {
-   "default": "0",
-   "description": "If checked, a confirmation will be required before performing workflow actions.",
-   "fieldname": "enable_action_confirmation",
-   "fieldtype": "Check",
-   "label": "Enable Action Confirmation"
   },
   {
    "fieldname": "transition_tasks",

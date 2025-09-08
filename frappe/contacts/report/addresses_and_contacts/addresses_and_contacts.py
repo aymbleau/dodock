@@ -31,24 +31,22 @@ def execute(filters=None):
 
 
 def get_columns(filters):
+	reference_doctype = filters.get("reference_doctype")
 	return [
-		"{reference_doctype_label}:Link/{reference_doctype}".format(
-			reference_doctype_label=_("{0} name").format(_(filters.get("reference_doctype"))),
-			reference_doctype=filters.get("reference_doctype"),
-		),
+		f"{_(reference_doctype)}:Link/{reference_doctype}",
 		_("Address Line 1"),
 		_("Address Line 2"),
 		_("City"),
 		_("State"),
 		_("Postal Code"),
 		_("Country"),
-		"{}:Check".format(_("Is Primary Address")),
+		f"{_('Is Primary Address')}:Check",
 		_("First Name"),
 		_("Last Name"),
 		_("Address"),
 		_("Phone"),
 		_("Email Id"),
-		"{}:Check".format(_("Is Primary Contact")),
+		f"{_('Is Primary Contact')}:Check",
 	]
 
 

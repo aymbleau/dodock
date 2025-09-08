@@ -15,7 +15,7 @@ def get_coords(doctype, filters, type):
 		coords = return_location(doctype, filters_sql)
 	elif type == "coordinates":
 		coords = return_coordinates(doctype, filters_sql)
-
+	print("coords", coords)
 	return convert_to_geojson(type, coords)
 
 

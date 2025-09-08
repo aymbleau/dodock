@@ -10,10 +10,37 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		return "Map";
 	}
 
+	prepare_data(data) {
+		// @dokos
+		super.prepare_data(data);
+		this.get_list_fields();
+	}
+
+	get_list_fields() {
+		// @dokos
+		this.list_fields = this.meta.fields
+			.filter((f) => f.in_list_view === 1 || f.in_preview === 1)
+			.reduce((prev, curr) => {
+				return Object.assign(prev, { [curr.fieldname]: curr.label });
+			}, {});
+	}
+
 	setup_defaults() {
 		super.setup_defaults();
 		this.page_title = __("{0} Map", [this.page_title]);
 		this.setup_map_type();
+	}
+
+	get_fields() {
+		// @dokos
+		this.gelocation_fields = this.meta.fields
+			.filter((f) => f.fieldtype === "Geolocation")
+			.map((f) => f.fieldname);
+
+		this.gelocation_fields.forEach((fieldname) => {
+			this.fields.push([fieldname, this.doctype]);
+		});
+		return super.get_fields();
 	}
 
 	setup_map_type() {
@@ -35,15 +62,17 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	setup_view() {
+		this.sort_selector.wrapper.hide();
+		this.list_sidebar && this.list_sidebar.parent.find(".list-tag-preview").hide();
+
 		this.map_id = frappe.dom.get_unique_id();
 		this.$result.html(`<div id="${this.map_id}" class="map-view-container"></div>`);
 
-		this.coords.features.forEach((coords) => {
-			const marker = L.geoJSON(coords).bindPopup(
-				frappe.utils.get_form_link(this.doctype, coords.properties.name, true)
-			);
-			this.markerLayer.addLayer(marker);
-		});
+		L.Icon.Default.imagePath = frappe.utils.map_defaults.image_path;
+		this.map = L.map(this.map_id).setView(
+			frappe.utils.map_defaults.center,
+			frappe.utils.map_defaults.zoom
+		);
 
 		this.streetLayer = L.tileLayer(
 			frappe.utils.map_defaults.tiles.default_tile.url,
@@ -61,12 +90,6 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 			frappe.utils.map_defaults.tiles.terrain_lines_tail.url,
 			frappe.utils.map_defaults.tiles.terrain_lines_tail.options
 		);
-		this.terrainLayer = L.tileLayer(
-			frappe.utils.map_defaults.tiles.terrain_lines_tail.url,
-			frappe.utils.map_defaults.tiles.terrain_lines_tail.options
-		);
-
-		this.streetLayer.addTo(this.map);
 
 		this.streetLayer.addTo(this.map);
 
@@ -79,8 +102,8 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	render() {
-		const coords = this.convert_to_geojson(this.data);
-		this.render_map_data(coords);
+		//const coords = this.convert_to_geojson(this.data);
+		this.render_map_data();
 		this.$paging_area.find(".level-left").append("<div></div>");
 	}
 
@@ -105,9 +128,11 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	get_feature_properties(row) {
-		return {
-			name: row.name,
-		};
+		// return { // @dokos
+		// 	name: row.name,
+		// };
+
+		return row;
 	}
 
 	parse_location_field(row) {
@@ -142,28 +167,10 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		};
 	}
 
-	get_popup_content(feature) {
-		return frappe.utils.get_form_link(this.doctype, feature.properties.name, true);
-	}
+	// get_popup_content(feature) { // @dokos
+	// 	return frappe.utils.get_form_link(this.doctype, feature.properties.name, true);
 
-	render_map_data(features) {
-		// Clear existing markers
-		if (this.markerLayer) {
-			this.map.removeLayer(this.markerLayer);
-		}
-		me.editableLayers.addTo(me.map);
-
-		if (features && features.length) {
-			this.markerLayer = L.featureGroup();
-
-			features.forEach((feature) => {
-				const marker = L.geoJSON(feature).bindPopup(this.get_popup_content(feature));
-				this.markerLayer.addLayer(marker);
-			});
-		} else {
-			target_group.addLayer(source_layer);
-		}
-	}
+	// }
 
 	get_popup(value, latlng) {
 		let text = Object.keys(this.list_fields).reduce((prev, f) => {
@@ -192,21 +199,63 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		return text;
 	}
 
-	bind_leaflet_layers_control() {
-		// Add layers control for switching between map types
-		// Define base and overlay layers as properties of the class instance for access in other methods
+	get_tooltip(value) {
+		return `<b>${value.name}</b>`;
+	}
 
-		const baseLayers = {
-			Default: this.streetLayer,
-			Satellite: this.satelliteLayer,
-		};
-		const overlays = {
-			Labels: this.labelsLayer,
-			Terrain: this.terrainLayer,
-		};
+	render_map_data() {
+		const me = this;
+		me.editableLayers = new L.FeatureGroup();
+		me.data.forEach((value) => {
+			me.gelocation_fields.forEach((field) => {
+				const geometry_value = value[field];
+				const data_layers = new L.LayerGroup().addLayer(
+					L.geoJson(JSON.parse(geometry_value), {
+						pointToLayer: function (geoJsonPoint, latlng) {
+							if (geoJsonPoint.properties.point_type == "circle") {
+								return L.circle(latlng, { radius: geoJsonPoint.properties.radius })
+									.bindPopup(me.get_popup(value, latlng))
+									.bindTooltip(me.get_tooltip(value));
+							} else if (geoJsonPoint.properties.point_type == "circlemarker") {
+								return L.circleMarker(latlng, {
+									radius: geoJsonPoint.properties.radius,
+								})
+									.bindPopup(me.get_popup(value, latlng))
+									.bindTooltip(me.get_tooltip(value));
+							} else {
+								return L.marker(latlng)
+									.bindPopup(me.get_popup(value, latlng))
+									.bindTooltip(me.get_tooltip(value));
+							}
+						},
+					})
+				);
+				me.add_non_group_layers(data_layers, me.editableLayers);
+			});
+		});
+		try {
+			me.map.flyToBounds(me.editableLayers.getBounds(), {
+				animate: false,
+				padding: [50, 50],
+			});
+		} catch (err) {
+			// suppress error if layer has a point.
+		}
+		me.editableLayers.addTo(me.map);
 
-		L.control.layers(baseLayers, overlays).addTo(this.map);
-		this.display_leaflet_overlays_control("none");
+		me.map._onResize();
+	}
+
+	add_non_group_layers(source_layer, target_group) {
+		// https://gis.stackexchange.com/a/203773
+		// Would benefit from https://github.com/Leaflet/Leaflet/issues/4461
+		if (source_layer instanceof L.LayerGroup) {
+			source_layer.eachLayer((layer) => {
+				this.add_non_group_layers(layer, target_group);
+			});
+		} else {
+			target_group.addLayer(source_layer);
+		}
 	}
 
 	bind_leaflet_layers_control() {

@@ -44,7 +44,7 @@ frappe.ui.form.on("Address", {
 		}
 
 		if (frappe.boot.is_google_maps_enabled) {
-			frm.toggle_display("map_location_section", false);
+			frm.toggle_display("map_location_section", true);
 		}
 
 		frm._links_table?.trigger();

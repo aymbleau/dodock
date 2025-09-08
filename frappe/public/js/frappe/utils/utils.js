@@ -1279,7 +1279,9 @@ Object.assign(frappe.utils, {
 		}
 
 		let size_class = "";
+		let is_espresso = icon_name.startsWith("es-");
 
+		const icon_ref = is_espresso ? `${"#" + icon_name}` : `${"#icon-" + icon_name}`; // @dokos
 		if (typeof size == "object") {
 			icon_style += ` width: ${size.width}; height: ${size.height}`;
 		} else {
@@ -1292,8 +1294,8 @@ Object.assign(frappe.utils, {
 					: "es-icon es-line"
 				: "icon"
 		} ${svg_class} ${size_class}" style="${icon_style}" aria-hidden="true">
-			<use class="${icon_class}" href="${icon_name}"></use>
-		</svg>`;
+			<use class="${icon_class}" href="${icon_ref}"></use>
+		</svg>`; // @dokos
 	},
 
 	font_icon(icon_name, size = "sm", icon_class = "", icon_style = "") {

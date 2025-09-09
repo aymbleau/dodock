@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Any, Literal, NoReturn, Optional, TypeAlias, o
 
 import click
 from werkzeug.local import Local, release_local
+from werkzeug.datastructures import Headers
 
 import frappe  # noqa: F401 Used in CRM
 from frappe.query_builder import (
@@ -256,6 +257,7 @@ def init(site: str, sites_path: str = ".", new_site: bool = False, force=False) 
 
 	local.request_ip = None
 	local.response = _dict({"docs": []})
+	local.response_headers = Headers()
 	local.task_id = None
 
 	local.conf = _dict(get_site_config())

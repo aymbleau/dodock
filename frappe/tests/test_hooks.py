@@ -86,17 +86,17 @@ class TestHooks(IntegrationTestCase):
 				"subject": "Test Event",
 				"starts_on": "2022-12-21",
 				"event_type": "Public",
-				"event_references": [
+				"links": [
 					{
-						"reference_doctype": "Email Unsubscribe",
-						"reference_docname": email_unsubscribe.name,
+						"link_doctype": "Email Unsubscribe",
+						"link_name": email_unsubscribe.name,
 					}
 				],
 			}
 		).insert()
 		self.assertRaises(frappe.LinkExistsError, email_unsubscribe.delete)
 
-		event.event_references = []
+		event.links = []
 		event.save()
 
 		todo = frappe.get_doc(

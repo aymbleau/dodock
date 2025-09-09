@@ -275,7 +275,7 @@ export class EventPopupManager {
 
 	/** @private */
 	async populateLinks(/** @type {HTMLElement} */ element, /** @type {object} */ doc) {
-		if (!doc?.event_references?.length) {
+		if (!doc?.links?.length) {
 			return;
 		}
 
@@ -286,8 +286,8 @@ export class EventPopupManager {
 		element.appendChild(ul);
 
 		const EXCLUDE_LIST = []; // DocTypes to exclude
-		for (const row of doc.event_references || []) {
-			if (EXCLUDE_LIST.includes(row.reference_doctype)) {
+		for (const row of doc.links || []) {
+			if (EXCLUDE_LIST.includes(row.link_doctype)) {
 				continue;
 			}
 
@@ -297,10 +297,10 @@ export class EventPopupManager {
 			const anchor = document.createElement("a");
 			li.appendChild(anchor);
 
-			const url = frappe.utils.get_form_link(row.reference_doctype, row.reference_docname);
+			const url = frappe.utils.get_form_link(row.link_doctype, row.reference_docname);
 			anchor.href = url;
 			anchor.textContent = row.reference_docname;
-			anchor.title = __("{0}: {1}", [__(row.reference_doctype), row.reference_docname]);
+			anchor.title = __("{0}: {1}", [__(row.link_doctype), row.reference_docname]);
 			anchor.classList.add("underline");
 		}
 	}

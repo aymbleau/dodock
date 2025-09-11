@@ -248,7 +248,7 @@ frappe.views.InteractionComposer = class InteractionComposer {
 		}
 		if (interaction_values["doctype"] == "Event") {
 			interaction_values["event_participants"] = form_values.participants;
-			interaction_values["lien"] = [
+			interaction_values["links"] = [
 				{
 					link_doctype: form_values.reference_doctype,
 					link_name: form_values.reference_document,

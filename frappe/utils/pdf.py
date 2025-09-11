@@ -432,3 +432,49 @@ def pdf_contains_js(file_content: bytes):
 		pass
 
 	return False
+
+
+
+class CoverPages:  # @dokos
+	from contextlib import contextmanager
+
+	Spec = str | dict[str, list[str | None]] | None
+
+	def __init__(self, cover: Spec) -> None:
+		self.front: list[str] = []
+		self.back: list[str] = []
+
+		if isinstance(cover, str):
+			self.front.append(cover)
+		elif isinstance(list, str):
+			self.front.extend(cover)
+		elif isinstance(cover, dict):
+			self.front.extend(cover.get("front", []))
+			self.back.extend(cover.get("back", []))
+
+	def append_all(self, output: PdfWriter, names: list[str]):
+		for cover_page_name in names:
+			if cover_page := self.read(cover_page_name):
+				output.append_pages_from_reader(cover_page)
+
+	def read(self, cover_page_name: str):
+		from contextlib import suppress
+
+		if not cover_page_name or not isinstance(cover_page_name, str):
+			return
+
+		file_url = frappe.db.get_value("Cover Page", cover_page_name, "cover_page")
+		file_name = frappe.db.exists("File", dict(file_url=file_url))
+		if not file_name:
+			return
+
+		with suppress(frappe.DoesNotExistError):
+			file_doc: File = frappe.get_doc("File", file_name)  # type: ignore
+			with open(file_doc.get_full_path(), "rb") as f:  # type: ignore
+				return PdfReader(io.BytesIO(f.read()))
+
+	@contextmanager
+	def apply_to(self, output: PdfWriter):
+		self.append_all(output, self.front)
+		yield  # yield to allow caller to append pages in between the cover pages
+		self.append_all(output, self.back)

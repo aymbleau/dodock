@@ -56,7 +56,7 @@ class TestCustomizeForm(IntegrationTestCase):
 
 		d = self.get_customize_form("Event")
 		self.assertEqual(d.doc_type, "Event")
-		self.assertEqual(len(d.get("fields")), 38)  # @dokos
+		self.assertEqual(len(d.get("fields")), 43)  # @dokos
 
 		d = self.get_customize_form("Event")
 		self.assertEqual(d.doc_type, "Event")

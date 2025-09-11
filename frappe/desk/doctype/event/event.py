@@ -76,8 +76,8 @@ class Event(WebsiteGenerator):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from frappe.core.doctype.dynamic_link.dynamic_link import DynamicLink
 		from frappe.desk.doctype.event_participants.event_participants import EventParticipants
-		from frappe.desk.doctype.event_reference.event_reference import EventReference
 		from frappe.types import DF
 
 		all_day: DF.Check
@@ -87,14 +87,16 @@ class Event(WebsiteGenerator):
 		ends_on: DF.Datetime | None
 		event_category: DF.Literal["Event", "Meeting", "Call", "Sent/Received Email", "Other"]
 		event_participants: DF.TableMultiSelect[EventParticipants]
-		event_references: DF.Table[EventReference]
 		event_type: DF.Literal["Private", "Public"]
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
 		image: DF.AttachImage | None
+		links: DF.Table[DynamicLink]
 		portal_print_format: DF.Link | None
 		published: DF.Check
+		reference_docname: DF.DynamicLink | None
+		reference_doctype: DF.Link | None
 		repeat_this_event: DF.Check
 		repeat_till: DF.Date | None
 		role: DF.Link | None
@@ -295,8 +297,8 @@ class Event(WebsiteGenerator):
 
 	def add_reference(self, reference_doctype, reference_name):
 		self.append(
-			"event_references",
-			{"reference_doctype": reference_doctype, "reference_docname": reference_name},
+			"links",
+			{"link_doctype": reference_doctype, "link_name": reference_name},
 		)
 
 	def get_context(self, context):

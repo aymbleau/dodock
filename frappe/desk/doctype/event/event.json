@@ -45,7 +45,12 @@
   "role",
   "participants",
   "event_participants",
-  "event_references"
+  "section_break_vrfm",
+  "reference_doctype",
+  "column_break_wbfb",
+  "reference_docname",
+  "section_break_mfuj",
+  "links"
  ],
  "fields": [
   {
@@ -179,9 +184,9 @@
    "fieldname": "google_calendar_event_id",
    "fieldtype": "Small Text",
    "label": "Google Calendar Event ID",
+   "length": 320,
    "no_copy": 1,
-   "read_only": 1,
-   "length": 320
+   "read_only": 1
   },
   {
    "default": "0",
@@ -278,12 +283,6 @@
    "label": "Display public files"
   },
   {
-   "fieldname": "event_references",
-   "fieldtype": "Table",
-   "label": "Event References",
-   "options": "Event Reference"
-  },
-  {
    "fieldname": "column_break_37",
    "fieldtype": "Column Break"
   },
@@ -293,6 +292,36 @@
    "hidden": 1,
    "label": "Recurrence Group",
    "options": "Recurrence Group"
+  },
+  {
+   "fieldname": "links",
+   "fieldtype": "Table",
+   "label": "Event References",
+   "options": "Dynamic Link"
+  },
+  {
+   "fieldname": "section_break_vrfm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Document Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "column_break_wbfb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Doc",
+   "options": "reference_doctype"
+  },
+  {
+   "fieldname": "section_break_mfuj",
+   "fieldtype": "Section Break"
   }
  ],
  "has_web_view": 1,
@@ -303,7 +332,7 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2025-07-23 17:46:08.183584",
+ "modified": "2025-09-09 18:51:05.598247",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

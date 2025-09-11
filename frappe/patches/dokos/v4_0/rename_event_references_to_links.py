@@ -9,4 +9,5 @@ def execute():
 		link.link_name = row.reference_docname
 		link.parenttype = "Event"
 		link.parent = row.parent
+		link.parentfield = "links"
 		link.insert()

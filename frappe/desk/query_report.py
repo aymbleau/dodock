@@ -421,7 +421,7 @@ def _export_query(form_params, csv_params, populate_response=True):
 	if not populate_response:
 		return file_name, file_extension, content  # @dokos
 
-	provide_binary_file(file_name, file_extension, content)  # @dokos
+	provide_binary_file(_(report_name), file_extension, content)
 
 
 def valid_report_name(report_name, suffix):

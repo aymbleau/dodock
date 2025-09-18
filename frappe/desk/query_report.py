@@ -928,7 +928,7 @@ def validate_filters_permissions(report_name, filters=None, user=None, js_filter
 			):
 				frappe.throw(
 					_("You do not have permission to access {0}: {1}.").format(
-						linked_doctype, filters[field.get("fieldname")]
+						_(linked_doctype), filters[field.get("fieldname")]
 					)
 				)
 

@@ -328,15 +328,11 @@ frappe.ui.form.on("Web Form", {
 frappe.ui.form.on("Web Form List Column", {
 	fieldname: function (frm, doctype, name) {
 		let doc = frappe.get_doc(doctype, name);
-		if (doc.fieldname == "name") {
-			doc.fieldtype = "Data";
-			doc.label = "Name";
-		} else {
-			let df = frappe.meta.get_docfield(frm.doc.doc_type, doc.fieldname);
-			if (!df) return;
-			doc.fieldtype = df.fieldtype;
-			doc.label = df.label;
-		}
+		let df = frappe.meta.get_docfield(frm.doc.doc_type, doc.fieldname);
+		if (!df) return;
+		doc.fieldtype = df.fieldtype;
+		doc.label = df.label;
+		doc.options = df.options;
 		frm.refresh_field("list_columns");
 	},
 });

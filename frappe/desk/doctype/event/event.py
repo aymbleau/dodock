@@ -77,6 +77,7 @@ class Event(WebsiteGenerator):
 
 	if TYPE_CHECKING:
 		from frappe.core.doctype.dynamic_link.dynamic_link import DynamicLink
+		from frappe.desk.doctype.event_notifications.event_notifications import EventNotifications
 		from frappe.desk.doctype.event_participants.event_participants import EventParticipants
 		from frappe.types import DF
 
@@ -91,10 +92,12 @@ class Event(WebsiteGenerator):
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
-		image: DF.AttachImage | None
+		google_meet_link: DF.SmallText | None
 		links: DF.Table[DynamicLink]
-		portal_print_format: DF.Link | None
-		published: DF.Check
+		location: DF.Data | None
+		monday: DF.Check
+		notifications: DF.Table[EventNotifications]
+		pulled_from_google_calendar: DF.Check
 		reference_docname: DF.DynamicLink | None
 		reference_doctype: DF.Link | None
 		repeat_this_event: DF.Check
@@ -769,7 +772,7 @@ def insert_event_in_google_calendar(doc, method=None):
 			user=frappe.session.user,
 		)
 	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
+		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
 		frappe.throw(
 			_("Google Calendar - Could not insert event in Google Calendar {0}, error code {1}.").format(
 				account.name, err.resp.status
@@ -831,7 +834,7 @@ def update_event_in_google_calendar(doc, method=None):
 			user=frappe.session.user,
 		)
 	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
+		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
 		frappe.throw(
 			_("Google Calendar - Could not update Event {0} in Google Calendar, error code {1}.").format(
 				doc.name, err.resp.status
@@ -869,7 +872,7 @@ def delete_event_in_google_calendar(doc, method=None):
 			calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id, body=event
 		).execute()
 	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
+		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
 		frappe.msgprint(
 			_("Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}.").format(
 				doc.name, err.resp.status

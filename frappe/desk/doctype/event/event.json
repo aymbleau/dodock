@@ -14,7 +14,8 @@
   "event_category",
   "event_type",
   "color",
-  "send_reminder",
+  "repeat_this_event",
+  "location",
   "column_break_4",
   "starts_on",
   "ends_on",
@@ -35,22 +36,33 @@
   "cb_00",
   "google_calendar_id",
   "google_calendar_event_id",
-  "website_section",
-  "published",
-  "route",
-  "portal_print_format",
-  "column_break_37",
-  "display_public_files",
-  "visible_for",
-  "role",
-  "participants",
+  "google_meet_link",
+  "pulled_from_google_calendar",
+  "section_break_13",
+  "repeat_on",
+  "repeat_till",
+  "column_break_16",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "section_break_8",
+  "description",
+  "participants_tab",
   "event_participants",
-  "section_break_vrfm",
+  "links_tab",
+  "section_break_jlqd",
   "reference_doctype",
   "column_break_wbfb",
   "reference_docname",
-  "section_break_mfuj",
-  "links"
+  "section_break_qemp",
+  "links",
+  "notifications_tab",
+  "send_reminder",
+  "notifications"
  ],
  "fields": [
   {
@@ -139,12 +151,6 @@
    "oldfieldtype": "Text",
    "print_width": "300px",
    "width": "300px"
-  },
-  {
-   "fieldname": "participants",
-   "fieldtype": "Tab Break",
-   "label": "Participants and References",
-   "oldfieldtype": "Section Break"
   },
   {
    "fieldname": "event_participants",
@@ -322,6 +328,32 @@
   {
    "fieldname": "section_break_mfuj",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notifications"
+  },
+  {
+   "fieldname": "notifications",
+   "fieldtype": "Table",
+   "label": "Notifications",
+   "options": "Event Notifications"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "participants_tab",
+   "fieldtype": "Tab Break",
+   "label": "Participants"
+  },
+  {
+   "fieldname": "links_tab",
+   "fieldtype": "Tab Break",
+   "label": "Links"
   }
  ],
  "has_web_view": 1,
@@ -332,7 +364,7 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2025-09-09 18:51:05.598247",
+ "modified": "2025-10-01 14:36:42.780094",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

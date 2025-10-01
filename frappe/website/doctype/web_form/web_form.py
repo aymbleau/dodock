@@ -321,76 +321,63 @@ def get_context(context):
 		}
 
 	def load_translations(self, context):
-		from frappe.translate import get_dict
-
-		# Collect translations from the DocType
-		msgs: dict = get_dict("doctype", self.doc_type)
-
-		for df in self.web_form_fields:
-			if df.label:
-				msgs[df.label] = _(df.label, context=self.doc_type)
-
-			if df.fieldtype in ("Link", "Table"):
-				if df.options:
-					msgs.update(get_dict("doctype", df.options))
-
-			if df.fieldtype in ("Select",):
-				if df.options:
-					for option in df.options.split("\n"):
-						msgs[option] = _(option, context=self.doc_type)
-
-		for df in self.meta.get_code_fields():
-			value = context.get(df.fieldname) or self.get(df.fieldname)
-			if value and isinstance(value, str):
-				msgs.update(self.get_translations_from_code(value, context))
-
-		for txt in [
-			"Sr",
-			"Attach",
-			"Next",
-			"Previous",
-			"Discard?",
-			"Cancel",
-			"Discard:Button in web form",
-			"Edit:Button in web form",
-			"See previous responses::Button in web form",
-			"Edit your response::Button in web form",
+		messages = [
+			"{0} if you are not redirected within {1} seconds",
+			"← Back to upload files",
 			"Are you sure you want to discard the changes?",
-			"Mandatory fields required::Error message in web form",
-			"Invalid values for fields::Error message in web form",
-			"Error::Title of error message in web form",
-			"Page {0} of {1}",
-			"Couldn't save, please check the data you have entered",
-			"Validation Error",
-			"No {0} found",
-			"Create a new {0}",
+			"Attach a web link",
+			"Attach",
+			"Attachments",
 			"Camera",
-			"Delete",
+			"Cancel",
+			"Capture",
+			"Click here",
+			"Comments",
+			"Couldn't save, please check the data you have entered",
+			"Create a new {0}",
+			"Delete::Button in web form",
+			"Discard::Button in web form",
+			"Discard?",
 			"Drag and drop files here or upload from",
+			"Drop files here",
+			"Edit your response::Button in web form",
+			"Edit::Button in web form",
+			"Error::Title of error message in web form",
 			"Following fields have missing values::Error message in web form",
+			"Invalid values for fields::Error message in web form",
+			"Link",
 			"Link",
 			"Load More",
+			"Mandatory fields required::Error message in web form",
 			"Message",
-			"Missing Values Required:Error message in web form",
+			"Missing Values Required::Error message in web form",
 			"My Device",
+			"New",
+			"Next",
+			"No {0} found",
 			"No comments yet.",
+			"No Images",
 			"No more items to display",
+			"Not Saved",
+			"Optimize",
+			"Page {0} of {1}",
+			"Preview",
+			"Previous",
+			"Private",
+			"Public",
+			"See previous responses::Button in web form",
 			"Set all private",
 			"Set all public",
+			"Sr",
 			"Start a new discussion",
-			"Upload",
-			"Public",
-			"Private",
-			"Optimize",
-			"Drop files here",
+			"Submit another response::Button in web form",
+			"Submit::Button in web form",
+			"Submitted",
 			"Take Photo",
-			"No Images",
+			"Thank you for spending your valuable time to fill this form",
 			"Total Images",
-			"Preview",
-			"Submit",
-			"Capture",
-			"Attach a web link",
-			"← Back to upload files",
+			"Upload",
+			"Validation Error",
 			self.title,
 			self.introduction_text,
 			self.success_title,

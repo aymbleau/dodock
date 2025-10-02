@@ -21,7 +21,7 @@ inplace_slots = {
 	"+=": "__iadd__",
 	"-=": "__isub__",
 	"*=": "__imul__",
-	"/=": (1 / 2 == 0) and "__idiv__" or "__itruediv__",
+	"/=": ((1 / 2 == 0) and "__idiv__") or "__itruediv__",
 	"//=": "__ifloordiv__",
 	"%=": "__imod__",
 	"**=": "__ipow__",

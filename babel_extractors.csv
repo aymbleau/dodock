@@ -1,8 +1,9 @@
 **/hooks.py,frappe.gettext.extractors.navbar.extract
 **/doctype/*/*.json,frappe.gettext.extractors.doctype.extract
 **/workspace/*/*.json,frappe.gettext.extractors.workspace.extract
-**/number_card/*/*.json,frappe.gettext.extractors.number_card.extract
-**/dashboard_chart/*/*.json,frappe.gettext.extractors.dashboard_chart.extract
+**/web_form/*/*.json,frappe.gettext.extractors.web_form.extract
+**/onboarding_step/*/*.json,frappe.gettext.extractors.onboarding_step.extract
+**/module_onboarding/*/*.json,frappe.gettext.extractors.module_onboarding.extract
 **/report/*/*.json,frappe.gettext.extractors.report.extract
 **.py,frappe.gettext.extractors.python.extract
 **/templates/**.js,frappe.gettext.extractors.html_template.extract

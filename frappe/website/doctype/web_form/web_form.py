@@ -321,6 +321,8 @@ def get_context(context):
 		}
 
 	def load_translations(self, context):
+		from frappe.translate import get_dict  # @dokos
+
 		messages = [
 			"{0} if you are not redirected within {1} seconds",
 			"← Back to upload files",
@@ -393,7 +395,30 @@ def get_context(context):
 			self.button_label,
 			self.meta_title,
 			self.meta_description,
-		]:
+		]
+
+		# Collect translations from the DocType
+		msgs: dict = get_dict("doctype", self.doc_type)  # @dokos
+
+		for df in self.web_form_fields:
+			if df.label:
+				msgs[df.label] = _(df.label, context=self.doc_type)
+
+			if df.fieldtype in ("Link", "Table"):
+				if df.options:
+					msgs.update(get_dict("doctype", df.options))
+
+			if df.fieldtype in ("Select",):
+				if df.options:
+					for option in df.options.split("\n"):
+						msgs[option] = _(option, context=self.doc_type)
+
+		for df in self.meta.get_code_fields():
+			value = context.get(df.fieldname) or self.get(df.fieldname)
+			if value and isinstance(value, str):
+				msgs.update(self.get_translations_from_code(value, context))
+
+		for txt in messages:
 			msgs[txt] = _(txt, context=self.doc_type)
 
 		messages = []
@@ -431,32 +456,36 @@ def get_context(context):
 					"No.",
 				)
 			)
+
 		# Phone Picker
 		if any(field.fieldtype == "Phone" for field in self.web_form_fields):
 			messages.append("Search for countries...")
 
 		# Dates
 		if any(field.fieldtype == "Date" for field in self.web_form_fields):
-			messages.extend(("Now", "Today", "Date {0} must be in format: {1}", "{0} to {1}"))
+			messages.append("Now")
+			messages.append("Today")
+			messages.append("Date {0} must be in format: {1}")
+			messages.append("{0} to {1}")
+
 		# Time
 		if any(field.fieldtype == "Time" for field in self.web_form_fields):
 			messages.append("Now")
 
 		messages.extend(col.get("label") if col else "" for col in self.list_columns)
 
-		translation_dict = {}
-		for key in messages:
-			if not key:
-				continue
+		for txt in messages:
+			msgs[txt] = _(txt, context=self.doc_type)
 
-			if isinstance(key, tuple):
-				msg, ctx = key
-				# Use the original tuple as the key for backward compatibility
-				translation_dict[f"{msg}:{ctx}"] = _(msg, context=ctx)
-			else:
-				translation_dict[key] = _(key)
+		context.translated_messages.update(msgs)  # @dokos
 
-		context.translated_messages = frappe.as_json(translation_dict)
+	def get_translations_from_code(self, text: str, context):  # @dokos
+		from frappe.gettext.extractors.utils import extract_messages_from_code
+		from frappe.translate import make_dict_from_messages
+
+		messages = extract_messages_from_code(text)
+		messages = make_dict_from_messages(messages)
+		return messages
 
 	def load_list_data(self, context):
 		if not self.list_columns:

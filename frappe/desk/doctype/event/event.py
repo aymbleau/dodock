@@ -82,7 +82,6 @@ class Event(WebsiteGenerator):
 		from frappe.types import DF
 
 		all_day: DF.Check
-		attending: DF.Literal["Yes", "No", "Maybe"]
 		color: DF.Color | None
 		description: DF.TextEditor | None
 		display_public_files: DF.Check

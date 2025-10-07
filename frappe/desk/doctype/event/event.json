@@ -22,6 +22,7 @@
   "rrule",
   "status",
   "sender",
+  "attending",
   "all_day",
   "repeat_this_event",
   "repeat",
@@ -354,6 +355,12 @@
    "fieldname": "links_tab",
    "fieldtype": "Tab Break",
    "label": "Links"
+  },
+  {
+   "fieldname": "attending",
+   "fieldtype": "Select",
+   "label": "Attending",
+   "options": "\nYes\nNo\nMaybe"
   }
  ],
  "has_web_view": 1,
@@ -364,8 +371,8 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2025-10-06 14:52:09.583526",
- "modified_by": "Administrator",
+ "modified": "2025-10-07 08:53:24.732646",
+ "modified_by": "shariq@frappe.io",
  "module": "Desk",
  "name": "Event",
  "naming_rule": "Expression (old style)",

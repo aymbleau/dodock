@@ -32,6 +32,7 @@ from frappe.model.rename_doc import rename_doc
 from frappe.modules import scrub
 from frappe.utils.background_jobs import enqueue, get_jobs
 from frappe.utils.caching import site_cache
+from frappe.utils.csvutils import read_csv_content_from_file
 from frappe.utils.inplacevar import protected_inplacevar
 from frappe.utils.number_format import NumberFormat
 from frappe.utils.response import json_handler

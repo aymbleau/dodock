@@ -418,10 +418,6 @@ def get_context(context):
 			if value and isinstance(value, str):
 				msgs.update(self.get_translations_from_code(value, context))
 
-		for txt in messages:
-			msgs[txt] = _(txt, context=self.doc_type)
-
-		messages = []
 		# When at least one field in self.web_form_fields has fieldtype "Table" then add "No data" to messages
 		if any(field.fieldtype == "Table" for field in self.web_form_fields):
 			messages.extend(
@@ -474,8 +470,16 @@ def get_context(context):
 
 		messages.extend(col.get("label") if col else "" for col in self.list_columns)
 
-		for txt in messages:
-			msgs[txt] = _(txt, context=self.doc_type)
+		for key in messages:
+			if not key:
+				continue
+
+			if isinstance(key, tuple):
+				msg, ctx = key
+				# Use the original tuple as the key for backward compatibility
+				msgs[f"{msg}:{ctx}"] = _(msg, context=ctx)
+			else:
+				msgs[key] = _(key, context=self.doc_type)
 
 		context.translated_messages.update(msgs)  # @dokos
 

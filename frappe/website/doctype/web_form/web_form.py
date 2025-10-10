@@ -321,10 +321,84 @@ def get_context(context):
 		}
 
 	def load_translations(self, context):
-		from frappe.translate import get_dict
+		from frappe.translate import get_dict  # @dokos
+
+		messages = [
+			"{0} if you are not redirected within {1} seconds",
+			"← Back to upload files",
+			"Are you sure you want to delete this record?",
+			"Are you sure you want to discard the changes?",
+			"Attach a web link",
+			"Attach",
+			"Attachments",
+			"Camera",
+			"Cancel",
+			"Capture",
+			"Click here",
+			"Comments",
+			("Confirm", "Title of confirmation dialog"),
+			"Couldn't save, please check the data you have entered",
+			"Create a new {0}",
+			("Delete", "Button in web form"),
+			"Deleted!",
+			("Discard", "Button in web form"),
+			"Discard?",
+			"Drag and drop files here or upload from",
+			"Drop files here",
+			("Edit your response", "Button in web form"),
+			("Edit", "Button in web form"),
+			("Error", "Title of error message in web form"),
+			"Following fields have missing values:",
+			("Invalid values for fields", "Error message in web form"),
+			"Link",
+			"Link",
+			"Load More",
+			"Message",
+			"Missing Values Required",
+			"My Device",
+			"New",
+			"Next",
+			"No {0} found",
+			"No comments yet.",
+			"No Images",
+			"No more items to display",
+			("No", "Dismiss confirmation dialog"),
+			"Not Saved",
+			"Optimize",
+			"Page {0} of {1}",
+			"Preview",
+			"Previous",
+			"Private",
+			"Public",
+			("See previous responses", "Button in web form"),
+			"Set all private",
+			"Set all public",
+			"Sr",
+			"Start a new discussion",
+			("Submit another response", "Button in web form"),
+			("Submit", "Button in web form"),
+			"Submitted",
+			"Take Photo",
+			"Thank you for spending your valuable time to fill this form",
+			"Total Images",
+			"Updated",
+			"Upload",
+			"Validation Error",
+			("View your response", "Button in web form"),
+			("Yes", "Approve confirmation dialog"),
+			"Your form has been successfully updated",
+			self.title,
+			self.introduction_text,
+			self.success_title,
+			self.success_message,
+			self.list_title,
+			self.button_label,
+			self.meta_title,
+			self.meta_description,
+		]
 
 		# Collect translations from the DocType
-		msgs: dict = get_dict("doctype", self.doc_type)
+		msgs: dict = get_dict("doctype", self.doc_type)  # @dokos
 
 		for df in self.web_form_fields:
 			if df.label:
@@ -344,95 +418,40 @@ def get_context(context):
 			if value and isinstance(value, str):
 				msgs.update(self.get_translations_from_code(value, context))
 
-		for txt in [
-			"Sr",
-			"Attach",
-			"Next",
-			"Previous",
-			"Discard?",
-			"Cancel",
-			"Discard:Button in web form",
-			"Edit:Button in web form",
-			"See previous responses::Button in web form",
-			"Edit your response::Button in web form",
-			"Are you sure you want to discard the changes?",
-			"Mandatory fields required::Error message in web form",
-			"Invalid values for fields::Error message in web form",
-			"Error:Title of error message in web form",
-			"Page {0} of {1}",
-			"Couldn't save, please check the data you have entered",
-			"Validation Error",
-			"No {0} found",
-			"Create a new {0}",
-			"Camera",
-			"Delete",
-			"Drag and drop files here or upload from",
-			"Following fields have missing values::Error message in web form",
-			"Link",
-			"Load More",
-			"Message",
-			"Missing Values Required:Error message in web form",
-			"My Device",
-			"No comments yet.",
-			"No more items to display",
-			"Set all private",
-			"Set all public",
-			"Start a new discussion",
-			"Upload",
-			"Public",
-			"Private",
-			"Optimize",
-			"Drop files here",
-			"Take Photo",
-			"No Images",
-			"Total Images",
-			"Preview",
-			"Submit",
-			"Capture",
-			"Attach a web link",
-			"← Back to upload files",
-			self.title,
-			self.introduction_text,
-			self.success_title,
-			self.success_message,
-			self.list_title,
-			self.button_label,
-			self.meta_title,
-			self.meta_description,
-		]:
-			msgs[txt] = _(txt, context=self.doc_type)
-
-		messages = []
 		# When at least one field in self.web_form_fields has fieldtype "Table" then add "No data" to messages
 		if any(field.fieldtype == "Table" for field in self.web_form_fields):
-			messages.append("Move")
-			messages.append("Insert Above")
-			messages.append("Insert Below")
-			messages.append("Duplicate")
-			messages.append("Shortcuts")
-			messages.append("Ctrl + Up")
-			messages.append("Ctrl + Down")
-			messages.append("ESC")
-			messages.append("Editing Row")
-			messages.append("Add / Remove Columns")
-			messages.append("Fieldname")
-			messages.append("Column Width")
-			messages.append("Configure Columns")
-			messages.append("Select Fields")
-			messages.append("Select All")
-			messages.append("Update")
-			messages.append("Reset to default")
-			messages.append("No Data")
-			messages.append("Delete")
-			messages.append("Delete All")
-			messages.append("Add Row")
-			messages.append("Add Multiple")
-			messages.append("Download")
-			messages.append("of")
-			messages.append("Upload")
-			messages.append("Last")
-			messages.append("First")
-			messages.append("No.")
+			messages.extend(
+				(
+					"Move",
+					"Insert Above",
+					"Insert Below",
+					"Duplicate",
+					"Shortcuts",
+					"Ctrl + Up",
+					"Ctrl + Down",
+					"ESC",
+					"Editing Row",
+					"Add / Remove Columns",
+					"Fieldname",
+					"Column Width",
+					"Configure Columns",
+					"Select Fields",
+					"Select All",
+					"Update",
+					"Reset to default",
+					"No Data",
+					"Delete",
+					"Delete All",
+					"Add Row",
+					"Add Multiple",
+					"Download",
+					"of",
+					"Upload",
+					"Last",
+					"First",
+					"No.",
+				)
+			)
 
 		# Phone Picker
 		if any(field.fieldtype == "Phone" for field in self.web_form_fields):
@@ -451,12 +470,20 @@ def get_context(context):
 
 		messages.extend(col.get("label") if col else "" for col in self.list_columns)
 
-		for txt in messages:
-			msgs[txt] = _(txt, context=self.doc_type)
+		for key in messages:
+			if not key:
+				continue
 
-		context.translated_messages.update(msgs)
+			if isinstance(key, tuple):
+				msg, ctx = key
+				# Use the original tuple as the key for backward compatibility
+				msgs[f"{msg}:{ctx}"] = _(msg, context=ctx)
+			else:
+				msgs[key] = _(key, context=self.doc_type)
 
-	def get_translations_from_code(self, text: str, context):
+		context.translated_messages.update(msgs)  # @dokos
+
+	def get_translations_from_code(self, text: str, context):  # @dokos
 		from frappe.gettext.extractors.utils import extract_messages_from_code
 		from frappe.translate import make_dict_from_messages
 

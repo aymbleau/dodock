@@ -1664,7 +1664,7 @@ def validate_fields(meta: Meta):
 		if meta.is_virtual and not child_doctype_meta.is_virtual:
 			frappe.throw(
 				_("Child Table {0} for field {1} must be virtual").format(
-					frappe.bold(doctype), frappe.bold(docfield.fieldname)
+					frappe.bold(_(doctype)), frappe.bold(docfield.fieldname)
 				),
 				title=_("Invalid Option"),
 			)

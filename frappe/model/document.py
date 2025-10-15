@@ -555,6 +555,21 @@ class Document(BaseDocument):
 
 		self.update_children()
 		self.reset_computed_child_tables()
+
+		if self._action == "submit" and self.meta.name_after_submit and not self.flags.name_set:  # @dokos
+			self._draft_name = self.name
+			self.set_new_name(set_child_names=False)
+			from frappe.model.rename_doc import rename_doc
+
+			rename_doc(
+				self.doctype,
+				self._draft_name,
+				self.name,
+				ignore_permissions=True,
+				force=True,
+				show_alert=False,
+			)
+
 		self.run_post_save_methods()
 
 		if self._action == "submit":

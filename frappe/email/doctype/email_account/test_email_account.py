@@ -523,9 +523,7 @@ class TestInboundMail(IntegrationTestCase):
 		mail_content = self.get_test_mail(fname="incoming-1.raw")
 		message_id = Email(mail_content).message_id
 		# Create new communication record in DB
-		communication = self.new_communication(
-			message_id=message_id, email_account=email_account.name
-		)  # @dokos
+		communication = self.new_communication(message_id=message_id, sent_or_received="Received")
 
 		inbound_mail = InboundMail(mail_content, email_account, 12345, 1)
 		new_communication = inbound_mail.process()

@@ -489,13 +489,6 @@ export default class Grid {
 
 		this.refresh_remove_rows_button();
 
-		// @dokos: Hide buttons when grid is read-only, handle state change
-		if (this.display_status === "Read") {
-			this.grid_buttons && this.grid_buttons.hide();
-		} else {
-			this.grid_buttons && this.grid_buttons.show();
-		}
-
 		this.wrapper.trigger("change");
 	}
 
@@ -539,20 +532,16 @@ export default class Grid {
 	}
 
 	setup_toolbar() {
-		// @dokos: Smarter toolbar
-		const needs_pagination =
-			this.data.length > this.grid_pagination.page_length && !this.df.allow_bulk_edit;
-		let can_add_rows = false;
+		this.wrapper.find(".grid-footer").toggle(true); // @dokos: Always show buttons to allow navigation
 
 		if (this.is_editable()) {
-			// this.wrapper.find(".grid-footer").toggle(true); // @dokos: See below
+			this.wrapper.find(".grid-footer").toggle(true);
 
 			// show, hide buttons to add rows
 			if (this.cannot_add_rows || (this.df && this.df.cannot_add_rows)) {
 				// add 'hidden' to buttons
 				this.wrapper.find(".grid-add-row, .grid-add-multiple-rows").addClass("hidden");
 			} else {
-				can_add_rows = true; // @dokos
 				// show buttons
 				this.wrapper.find(".grid-add-row").removeClass("hidden");
 
@@ -564,12 +553,8 @@ export default class Grid {
 			this.grid_rows.length < this.grid_pagination.page_length &&
 			!this.df.allow_bulk_edit
 		) {
-			// this.wrapper.find(".grid-footer").toggle(false); // @dokos
+			this.wrapper.find(".grid-footer").toggle(false);
 		}
-
-		// @dokos
-		const show_footer = needs_pagination || can_add_rows;
-		this.wrapper.find(".grid-footer").toggle(show_footer);
 
 		this.wrapper
 			.find(".grid-add-row, .grid-add-multiple-rows, .grid-upload")

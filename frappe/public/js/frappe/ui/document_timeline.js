@@ -99,8 +99,10 @@ frappe.ui.document_timeline = class DocumentTimeline {
 	}
 };
 
+const _get_form_sidebar_extension = frappe.get_form_sidebar_extension;
 frappe.get_form_sidebar_extension = () => {
-	return `<div class="dodock-document-timeline"></div>`;
+	const ext = _get_form_sidebar_extension?.() || "";
+	return `<div class="dodock-document-timeline"></div>${ext}`;
 };
 
 $(document).on("form-refresh", (_event, frm) => {

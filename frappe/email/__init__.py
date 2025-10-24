@@ -105,7 +105,7 @@ def get_communication_doctype(doctype, txt, searchfield, start, page_len, filter
 	results = []
 	txt_lower = txt.lower().replace("%", "")
 
-	for dt in com_doctypes:
+	for dt in list(set(com_doctypes)):
 		if dt in can_read:
 			if re.search(re.escape(txt_lower) + ".*", _(dt), re.IGNORECASE):  # @dokos
 				results.append([dt])

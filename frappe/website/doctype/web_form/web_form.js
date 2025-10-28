@@ -154,11 +154,26 @@ frappe.ui.form.on("Web Form", {
 	set_fields(frm) {
 		let doc = frm.doc;
 
-		let update_options = (options) => {
-			[frm.fields_dict.web_form_fields.grid, frm.fields_dict.list_columns.grid].forEach(
-				(obj) => {
-					obj.update_docfield_property("fieldname", "options", options);
-				}
+		let as_select_option = (df) => ({
+			label: df.label,
+			value: df.fieldname,
+		});
+		let update_options = (fields) => {
+			frm.fields_dict.web_form_fields.grid.update_docfield_property(
+				"fieldname",
+				"options",
+				fields.map(as_select_option)
+			);
+			frm.fields_dict.list_columns.grid.update_docfield_property(
+				"fieldname",
+				"options",
+				fields
+					.filter(
+						(df) =>
+							!frappe.model.no_value_type.includes(df.fieldtype) &&
+							df.is_virtual !== 1
+					)
+					.map(as_select_option)
 			);
 		};
 
@@ -168,38 +183,24 @@ frappe.ui.form.on("Web Form", {
 			return;
 		}
 
-		update_options([`Fetching fields from ${doc.doc_type}...`]);
+		update_options([
+			{ label: __("Fetching fields from {0}...", [doc.doc_type]), fieldname: "" },
+		]);
 
 		get_fields_for_doctype(doc.doc_type).then((fields) => {
-			let as_select_option = (df) => ({
-				label: df.label,
-				value: df.fieldname,
-			});
-			fields.push({ label: "Name", fieldname: "name" });
-			update_options(fields.map(as_select_option));
+			update_options(fields);
 
 			const amount_fields = fields
 				.filter((df) => ["Currency", "Float"].includes(df.fieldtype))
 				.map(as_select_option);
-			if (amount_fields.length === 0) {
-				amount_fields.push({
-					label: __("No Currency/Float fields in {0}", [__(doc.doc_type)], "Web Form"),
-					value: "",
-					disabled: true,
-				});
-			}
-			frm.set_df_property("amount_field", "options", amount_fields);
-
-			const currency_fields = fields
-				.filter((df) => df.fieldtype === "Link")
-				.filter((df) => df.options === "Currency")
-				.map(as_select_option);
-			if (currency_fields.length === 0) {
-				currency_fields.push({
-					label: __("No Link to Currency fields in {0}", [__(doc.doc_type)], "Web Form"),
-					value: "",
-					disabled: true,
-				});
+			if (!currency_fields.length) {
+				currency_fields = [
+					{
+						label: __("No currency fields in {0}", [doc.doc_type]),
+						value: "",
+						disabled: true,
+					},
+				];
 			}
 			frm.set_df_property("currency_field", "options", currency_fields);
 		});

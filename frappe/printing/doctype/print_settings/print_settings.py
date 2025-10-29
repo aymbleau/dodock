@@ -1,6 +1,5 @@
-# Copyright (c) 2021, Frappe Technologies and contributors
+# Copyright (c) 2018, Frappe Technologies and contributors
 # License: MIT. See LICENSE
-
 
 import frappe
 from frappe import _
@@ -22,9 +21,8 @@ class PrintSettings(Document):
 		allow_print_for_cancelled: DF.Check
 		allow_print_for_draft: DF.Check
 		enable_print_server: DF.Check
-		font: DF.Literal[
-			"Default", "Helvetica Neue", "Arial", "Helvetica", "Inter", "Verdana", "Monospace"
-		]
+		enable_raw_printing: DF.Check
+		font: DF.Literal["Default", "Helvetica Neue", "Arial", "Helvetica", "Inter", "Verdana", "Monospace"]
 		font_size: DF.Float
 		pdf_page_height: DF.Float
 		pdf_page_size: DF.Literal[
@@ -65,8 +63,8 @@ class PrintSettings(Document):
 		repeat_header_footer: DF.Check
 		send_print_as_pdf: DF.Check
 		with_letterhead: DF.Check
-	# end: auto-generated types
 
+	# end: auto-generated types
 	def validate(self):
 		if self.pdf_page_size == "Custom" and not (self.pdf_page_height and self.pdf_page_width):
 			frappe.throw(_("Page height and width cannot be zero"))
@@ -77,9 +75,4 @@ class PrintSettings(Document):
 
 @frappe.whitelist()
 def is_print_server_enabled():
-	if not hasattr(frappe.local, "enable_print_server"):
-		frappe.local.enable_print_server = cint(
-			frappe.db.get_single_value("Print Settings", "enable_print_server")
-		)
-
-	return frappe.local.enable_print_server
+	return frappe.get_single_value("Print Settings", "enable_print_server")

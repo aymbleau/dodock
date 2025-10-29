@@ -158,7 +158,7 @@ function change_letterhead() {
 }
 function upload_image() {
 	new frappe.ui.FileUploader({
-		folder: frappe.boot.attachments_folder,
+		folder: "Home/Attachments",
 		on_success: (file_doc) => {
 			get_image_dimensions(file_doc.file_url).then(({ width, height }) => {
 				letterhead.value["image"] = file_doc.file_url;

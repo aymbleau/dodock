@@ -1,11 +1,9 @@
 import frappe
-from frappe import _
 
 
 @frappe.whitelist()
 def get_print_settings_to_show(doctype, docname):
 	doc = frappe.get_doc(doctype, docname)
-
 	print_settings = frappe.get_single("Print Settings")
 
 	if hasattr(doc, "get_print_settings"):
@@ -19,7 +17,6 @@ def get_print_settings_to_show(doctype, docname):
 		if not df:
 			continue
 		df.default = print_settings.get(fieldname)
-		df.label = _(df.label)
 		print_settings_fields.append(df)
 
 	return print_settings_fields

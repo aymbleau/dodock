@@ -1,6 +1,7 @@
-# Copyright (c) 2021, Frappe Technologies and contributors
+# Copyright (c) 2017, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
+import frappe
 from frappe.model.document import Document
 
 
@@ -16,5 +17,4 @@ class PrintHeading(Document):
 		description: DF.SmallText | None
 		print_heading: DF.Data
 	# end: auto-generated types
-
 	pass

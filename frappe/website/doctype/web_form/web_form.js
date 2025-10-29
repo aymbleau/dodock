@@ -190,7 +190,7 @@ frappe.ui.form.on("Web Form", {
 		get_fields_for_doctype(doc.doc_type).then((fields) => {
 			update_options(fields);
 
-			const amount_fields = fields
+			let currency_fields = fields
 				.filter((df) => ["Currency", "Float"].includes(df.fieldtype))
 				.map(as_select_option);
 			if (!currency_fields.length) {

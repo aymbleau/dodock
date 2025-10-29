@@ -840,13 +840,17 @@ def format_duration(seconds: float | int, hide_days: bool = False) -> str:
 	total_duration = []
 
 	if days:
-		total_duration.append(f"{days}d")
+		unit = frappe._("d", context="Days (Field: Duration)")  # @dokos
+		total_duration.append(f"{days}{unit}")  # @dokos
 	if hours:
-		total_duration.append(f"{hours}h")
+		unit = frappe._("h", context="Hours (Field: Duration)")  # @dokos
+		total_duration.append(f"{hours}{unit}")  # @dokos
 	if minutes:
-		total_duration.append(f"{minutes}m")
+		unit = frappe._("m", context="Minutes (Field: Duration)")  # @dokos
+		total_duration.append(f"{minutes}{unit}")  # @dokos
 	if seconds:
-		total_duration.append(f"{seconds}s")
+		unit = frappe._("s", context="Seconds (Field: Duration)")  # @dokos
+		total_duration.append(f"{seconds}{unit}")  # @dokos
 
 	duration = " ".join(total_duration)
 

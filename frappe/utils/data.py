@@ -821,42 +821,41 @@ def format_datetime(
 	return formatted_datetime
 
 
-def format_duration(seconds, hide_days=False, hide_seconds=False):
-	"""Convert the given duration value in float(seconds) to duration format.
+def format_duration(seconds: float | int, hide_days: bool = False) -> str:
+	"""Convert the given duration value in seconds to duration format.
 
-	example: convert 12885 to '3h 34m 45s' where 12885 = seconds in float
+	example:
+	convert 12885 to '3h 34m 45s' where 12885 = seconds in float
+	        -12885 to '-3h 34m 45s'
 	"""
-
 	seconds = cint(seconds)
+	negative = seconds < 0
+	seconds = abs(seconds)
 
-	total_duration = {
-		"days": math.floor(seconds / (3600 * 24)),
-		"hours": math.floor(seconds % (3600 * 24) / 3600),
-		"minutes": math.floor(seconds % 3600 / 60),
-		"seconds": math.floor(seconds % 60),
-	}
+	days = (seconds // (3600 * 24)) if not hide_days else 0
+	hours = ((seconds % (3600 * 24)) // 3600) if not hide_days else (seconds // 3600)
+	minutes = (seconds % 3600) // 60
+	seconds = seconds % 60
 
-	if hide_days:
-		total_duration["hours"] = math.floor(seconds / 3600)
-		total_duration["days"] = 0
+	total_duration = []
 
-	duration = ""
-	if total_duration:
-		if total_duration.get("days"):
-			unit = frappe._("d", context="Days (Field: Duration)")
-			duration += str(total_duration.get("days")) + unit
-		if total_duration.get("hours"):
-			unit = frappe._("h", context="Hours (Field: Duration)")
-			duration += " " if len(duration) else ""
-			duration += str(total_duration.get("hours")) + unit
-		if total_duration.get("minutes"):
-			unit = frappe._("m", context="Minutes (Field: Duration)")
-			duration += " " if len(duration) else ""
-			duration += str(total_duration.get("minutes")) + unit
-		if total_duration.get("seconds") and not hide_seconds:
-			unit = frappe._("s", context="Seconds (Field: Duration)")
-			duration += " " if len(duration) else ""
-			duration += str(total_duration.get("seconds")) + unit
+	if days:
+		unit = frappe._("d", context="Days (Field: Duration)")  # @dokos
+		total_duration.append(f"{days}{unit}")  # @dokos
+	if hours:
+		unit = frappe._("h", context="Hours (Field: Duration)")  # @dokos
+		total_duration.append(f"{hours}{unit}")  # @dokos
+	if minutes:
+		unit = frappe._("m", context="Minutes (Field: Duration)")  # @dokos
+		total_duration.append(f"{minutes}{unit}")  # @dokos
+	if seconds:
+		unit = frappe._("s", context="Seconds (Field: Duration)")  # @dokos
+		total_duration.append(f"{seconds}{unit}")  # @dokos
+
+	duration = " ".join(total_duration)
+
+	if negative and duration:
+		duration = "-" + duration
 
 	return duration
 

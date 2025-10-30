@@ -20,7 +20,6 @@ from frappe.core.doctype.file.utils import find_file_by_url
 from frappe.utils import cstr, scrub_urls
 from frappe.utils.caching import redis_cache
 from frappe.utils.jinja_globals import bundled_asset, is_rtl
-from frappe.utils.logger import pipe_to_log
 
 PDF_CONTENT_ERRORS = [
 	"ContentNotFoundError",
@@ -95,13 +94,7 @@ def get_pdf(html, options=None, output: PdfWriter | None = None, cover: "CoverPa
 		options.update({"disable-smart-shrinking": ""})
 
 	try:
-		# wkhtmltopdf writes the pdf to stdout and errors to stderr
-		# pdfkit v1.0.0 writes the pdf to file or returns it
-		# stderr is written to sys.stdout if verbose=True is supplied
-		# Set filename property to false, so no file is actually created
-		# defaults to redirecting stdout
-		with pipe_to_log(logger.info):
-			filedata = pdfkit.from_string(html, False, options=options or {}, verbose=True)
+		filedata = pdfkit.from_string(html, False, options=options or {}, verbose=True)
 
 		# create in-memory binary streams from filedata and create a PdfReader object
 		reader = PdfReader(io.BytesIO(filedata))

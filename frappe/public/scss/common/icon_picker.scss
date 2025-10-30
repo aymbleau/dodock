@@ -74,11 +74,11 @@
 		}
 	}
 	.horizontal {
-		.selected-icon {
+		&.selected-icon {
 			top: 2px;
 			left: calc(38% + 5px);
 		}
-		.like-disabled-input {
+		&.like-disabled-input {
 			.selected-icon {
 				left: 8px;
 			}

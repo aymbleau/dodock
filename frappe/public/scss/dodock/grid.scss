@@ -1,7 +1,6 @@
 .dodock {
 	.grid-heading-row {
 		font-weight: var(--weight-medium);
-		height: 40px;
 
 		.filter-row {
 			background-color: var(--subtle-fg);
@@ -15,7 +14,6 @@
 		.row-index,
 		.row-check,
 		.grid-static-col {
-			height: 40px;
 			display: flex;
 			align-items: center;
 		}
@@ -23,18 +21,6 @@
 
 	.grid-body {
 		border-top: 1px solid var(--table-border-color);
-
-		.data-row {
-			div[data-fieldname="options"],
-			div[data-fieldtype="Text Editor"] {
-				height: 80px;
-			}
-
-			.form-control,
-			.ql-editor {
-				height: 78px;
-			}
-		}
 	}
 
 	.form-grid-container {

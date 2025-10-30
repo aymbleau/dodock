@@ -323,9 +323,9 @@ frappe.views.BaseList = class BaseList {
 			return;
 		}
 
-		this.list_sidebar = new frappe.views.list_overlay({
+		this.list_sidebar_overlay = new frappe.views.list_overlay({
 			title: this.overlay_title,
-			parent: this.$page.find(".layout-main"),
+			parent: this.$page.find(".page-overlay"),
 		});
 	}
 

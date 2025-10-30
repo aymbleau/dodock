@@ -76,6 +76,7 @@ frappe.ui.dynamic_links_cards = class DynamicLinksTable {
 		});
 		this.frm.refresh_field("links");
 		this.trigger();
+		this.frm.dirty();
 	}
 
 	addNewLink() {

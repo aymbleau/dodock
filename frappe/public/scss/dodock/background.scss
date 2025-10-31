@@ -17,8 +17,9 @@
 			@include background-pattern();
 		}
 
+		.modal-dialog,
 		.form-in-grid .form-layout {
-			background: none; // ou annule le mixin
+			background: none;
 		}
 	}
 

@@ -1,6 +1,12 @@
 {
- "charts": [],
- "content": "[{\"id\":\"yq1JKyNTFg\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Page\",\"col\":3}},{\"id\":\"5GuZo0uP_K\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Web Form\",\"col\":3}},{\"id\":\"xAkA6ItB7O\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"qEHBG-BEBI\",\"type\":\"card\",\"data\":{\"card_name\":\"Web Site\",\"col\":4}},{\"id\":\"oUox7d-8lQ\",\"type\":\"card\",\"data\":{\"card_name\":\"Knowledge Base\",\"col\":4}},{\"id\":\"96xAe0QVaV\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"ZvrzvEoYtc\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"FVMFcgsiyK\",\"type\":\"card\",\"data\":{\"card_name\":\"Tracking\",\"col\":4}}]",
+ "app": "frappe",
+ "charts": [
+  {
+   "chart_name": "Web Page",
+   "label": "Website Visits"
+  }
+ ],
+ "content": "[{\"id\":\"6zVvGE_xaw\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Website Visits\",\"col\":12}},{\"id\":\"_cD8O3c7OX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Published Web Pages\",\"col\":4}},{\"id\":\"7NNFjUlDOJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Published Web Forms\",\"col\":4}}]",
  "creation": "2020-03-02 14:13:51.089373",
  "custom_blocks": [],
  "docstatus": 0,
@@ -84,17 +90,6 @@
    "type": "Link"
   },
   {
-   "columns": 0,
-   "hidden": 0,
-   "icon": "project",
-   "is_query_report": 0,
-   "label": "Knowledge Base",
-   "link_count": 0,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -116,187 +111,30 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Blog",
-   "link_count": 4,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Blog Post",
-   "link_count": 0,
-   "link_to": "Blog Post",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Blogger",
-   "link_count": 0,
-   "link_to": "Blogger",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Blog Category",
-   "link_count": 0,
-   "link_to": "Blog Category",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Blog Settings",
-   "link_count": 0,
-   "link_to": "Blog Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Site",
-   "link_count": 5,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Page",
-   "link_count": 0,
-   "link_to": "Web Page",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Template",
-   "link_count": 0,
-   "link_to": "Web Template",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Website Sidebar",
-   "link_count": 0,
-   "link_to": "Website Sidebar",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Website Slideshow",
-   "link_count": 0,
-   "link_to": "Website Slideshow",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Website Route Meta",
-   "link_count": 0,
-   "link_to": "Website Route Meta",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Forms",
-   "link_count": 3,
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Form",
-   "link_count": 0,
-   "link_to": "Web Form",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2023-12-28 18:46:18.305592",
+ "modified": "2025-09-08 11:23:47.356645",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Website",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Published Web Pages",
+   "number_card_name": "Published Web Pages"
+  },
+  {
+   "label": "Published Web Forms",
+   "number_card_name": "Published Web Forms"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
  "quick_lists": [],
  "restrict_to_domain": "",
  "roles": [],
- "sequence_id": 28.0,
- "shortcuts": [
-  {
-   "color": "Green",
-   "columns": 0,
-   "format": "{} Published",
-   "label": "Web Page",
-   "link_to": "Web Page",
-   "stats_filter": "{ \"published\": 1 }",
-   "type": "DocType"
-  },
-  {
-   "columns": 0,
-   "label": "Web Form",
-   "link_to": "Web Form",
-   "type": "DocType"
-  },
-  {
-   "columns": 0,
-   "label": "Website Settings",
-   "link_to": "Website Settings",
-   "type": "DocType"
-  }
- ],
- "title": "Website"
+ "sequence_id": 14.0,
+ "shortcuts": [],
+ "title": "Website",
+ "type": "Workspace"
 }

@@ -1,0 +1,37 @@
+@mixin background-pattern() {
+	background-color: #f8f9fa;
+	background-image: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.05) 1px, transparent 0);
+	background-size: 24px 24px;
+}
+
+.dodock {
+	body {
+		@include background-pattern();
+	}
+
+	.page-content,
+	.form-layout,
+	.layout-main-section,
+	.dashboard-view {
+		@include background-pattern();
+	}
+
+	.layout-side-section.right {
+		background-color: var(--card-bg);
+	}
+
+	[data-page-route="Workspaces"]
+		.codex-editor
+		.codex-editor__redactor
+		.ce-block
+		.ce-block__content
+		.widget.spacer,
+	.new-timeline .timeline-item,
+	.new-timeline .timeline-items {
+		background-color: unset;
+	}
+
+	.frappe-list:has(.kanban) {
+		background-color: unset;
+	}
+}

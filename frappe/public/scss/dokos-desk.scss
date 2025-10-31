@@ -17,6 +17,7 @@
 @import "dodock/grid.scss";
 @import "dodock/forms.scss";
 @import "dodock/document_timeline.scss";
+@import "dodock/background.scss";
 
 .dodock {
 	// fix(form): Fix alignment of custom buttons in the form top bar
@@ -76,6 +77,10 @@
 	// fix(list): Fix checkboxes appearing above header, keep filter dropdowns above all
 	.frappe-list {
 		background-color: var(--fg-color);
+		margin: unset; // Necessary to avoid the background pattern on list and report views
+		&:not(:has(.dashboard-view)) {
+			padding: var(--padding-xs) var(--padding-md);
+		}
 	}
 
 	// style: Ensure minimal contrast for text

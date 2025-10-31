@@ -1,69 +1,64 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "$ref": "#/definitions/TextEditorProps",
- "definitions": {
-  "TextEditorProps": {
-   "type": "object",
-   "properties": {
-    "content": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "placeholder": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "$comment": "() => string"
-      }
-     ]
-    },
-    "editorClass": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      },
-      {
-       "type": "object"
-      }
-     ]
-    },
-    "editable": {
-     "type": "boolean"
-    },
-    "bubbleMenu": {
-     "type": "boolean"
-    },
-    "bubbleMenuOptions": {
-     "type": "object"
-    },
-    "fixedMenu": {
-     "type": "boolean"
-    },
-    "floatingMenu": {
-     "type": "boolean"
-    },
-    "extensions": {
-     "type": "array",
-     "items": {}
-    },
-    "starterkitOptions": {
-     "type": "object"
-    },
-    "mentions": {
-     "anyOf": [
-      {
-       "type": "object",
-       "properties": {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TextEditorProps",
+  "definitions": {
+    "TextEditorProps": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$comment": "() => string"
+            }
+          ]
+        },
+        "editorClass": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "editable": {
+          "type": "boolean"
+        },
+        "autofocus": {
+          "type": "boolean"
+        },
+        "bubbleMenu": {
+          "type": "boolean"
+        },
+        "bubbleMenuOptions": {
+          "type": "object"
+        },
+        "fixedMenu": {
+          "type": "boolean"
+        },
+        "floatingMenu": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {}
+        },
         "mentions": {
          "type": "array",
          "items": {
@@ -173,15 +168,9 @@
           "webkitRelativePath": {
            "type": "string"
           }
-         },
-         "required": [
-          "lastModified",
-          "name",
-          "size",
-          "type",
-          "webkitRelativePath"
-         ],
-         "additionalProperties": false
+        },
+        "uploadArgs": {
+          "type": "object"
         }
        },
        "required": [

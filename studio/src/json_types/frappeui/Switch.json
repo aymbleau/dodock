@@ -1,32 +1,32 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "$ref": "#/definitions/SwitchProps",
- "definitions": {
-  "SwitchProps": {
-   "type": "object",
-   "properties": {
-    "size": {
-     "type": "string",
-     "enum": [
-      "sm",
-      "md"
-     ]
-    },
-    "label": {
-     "type": "string"
-    },
-    "description": {
-     "type": "string"
-    },
-    "disabled": {
-     "type": "boolean"
-    },
-    "modelValue": {
-     "type": [
-      "boolean",
-      "number",
-      "string"
-     ]
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SwitchProps",
+  "definitions": {
+    "SwitchProps": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "icon": {},
+        "labelClasses": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
    },
    "additionalProperties": false

@@ -9,11 +9,18 @@
 		@include background-pattern();
 	}
 
-	.page-content,
-	.form-layout,
-	.layout-main-section,
-	.dashboard-view {
-		@include background-pattern();
+	#body {
+		.page-content,
+		.form-layout,
+		.layout-main-section,
+		.dashboard-view {
+			@include background-pattern();
+		}
+
+		.modal-dialog,
+		.form-in-grid .form-layout {
+			background: none;
+		}
 	}
 
 	.layout-side-section.right {

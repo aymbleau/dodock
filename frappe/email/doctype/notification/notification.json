@@ -49,7 +49,10 @@
   "print_format",
   "column_break_llcs",
   "attach_files",
-  "from_attach_field"
+  "from_attach_field",
+  "property_section",
+  "set_property_after_alert",
+  "property_value"
  ],
  "fields": [
   {

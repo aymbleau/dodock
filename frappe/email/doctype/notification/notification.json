@@ -47,6 +47,9 @@
   "column_break_25",
   "attach_print",
   "print_format",
+  "column_break_llcs",
+  "attach_files",
+  "from_attach_field",
   "property_section",
   "set_property_after_alert",
   "property_value"
@@ -264,7 +267,7 @@
    "depends_on": "eval:doc.document_type && doc.event",
    "fieldname": "column_break_25",
    "fieldtype": "Section Break",
-   "label": "Attachments"
+   "label": "Attachment Settings"
   },
   {
    "default": "0",
@@ -362,12 +365,34 @@
    "fieldname": "filters_editor",
    "fieldtype": "HTML",
    "label": "Filters Editor"
+  },
+  {
+   "fieldname": "filters_section",
+   "fieldtype": "Section Break",
+   "label": "Filters"
+  },
+  {
+   "fieldname": "column_break_llcs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attach_files",
+   "fieldtype": "Select",
+   "label": "Attach Files",
+   "options": "\nFrom Field\nAll"
+  },
+  {
+   "depends_on": "eval:doc.attach_files === \"From Field\"",
+   "fieldname": "from_attach_field",
+   "fieldtype": "Select",
+   "label": "From Attach Field",
+   "mandatory_depends_on": "eval:doc.attach_files === \"From Field\""
   }
  ],
  "grid_page_length": 50,
  "icon": "fa fa-envelope",
  "links": [],
- "modified": "2025-10-21 18:54:38.454748",
+ "modified": "2025-10-21 23:14:52.345857",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

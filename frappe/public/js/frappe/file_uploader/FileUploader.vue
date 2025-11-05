@@ -13,7 +13,8 @@
 				<div class="text-center">
 					{{ __("Drag and drop files here or upload from") }}
 				</div>
-				<div class="mt-3 text-center">
+				<div class="mt-3 text-center file-upload-buttons">
+					<!--@dokos-->
 					<button class="btn btn-file-upload" @click="browse_files">
 						<svg
 							width="30"

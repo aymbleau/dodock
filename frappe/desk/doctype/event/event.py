@@ -16,11 +16,8 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_email_notifications_enabled_for_type,
 )
 from frappe.desk.reportview import get_filters_cond
-from frappe.integrations.doctype.google_calendar.google_calendar import (
-	format_date_according_to_google_calendar,
-	get_google_calendar_object,
-	get_timezone_naive_datetime,
-)
+from frappe.model.document import Document
+from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.utils import (
 	cint,
 	format_datetime,
@@ -186,6 +183,8 @@ class Event(WebsiteGenerator):
 		)
 		for communication in communications:
 			frappe.delete_doc("Communication", communication, force=True)
+
+		self.remove_event_from_user_settings()
 
 	def sync_communication(self):
 		if not self.event_participants:
@@ -405,6 +404,23 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 
 	title_past = frappe._dict(list_split=True, title=_("Past Events"))
 	return [*future_events, title_past, *past_events]
+
+	def remove_event_from_user_settings(self):
+		user_settings = get_user_settings("Event", for_update=True)
+		if user_settings:
+			user_settings = json.loads(user_settings)
+
+			if "notifications" in user_settings:
+				notifications = user_settings.get("notifications")
+				completedEvents = notifications.get("completedEvents", [])
+				if self.name in completedEvents:
+					completedEvents.remove(self.name)
+					notifications["completedEvents"] = completedEvents
+				updated_notifications = notifications
+				user_settings["notifications"] = updated_notifications
+
+			update_user_settings("Event", json.dumps(user_settings), for_update=True)
+			sync_user_settings()
 
 
 @frappe.whitelist()

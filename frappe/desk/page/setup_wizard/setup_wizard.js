@@ -40,7 +40,7 @@ frappe.pages["setup-wizard"].on_page_load = function (wrapper) {
 	});
 
 	if (frappe.boot.setup_complete) {
-		window.location.href = frappe.boot.apps_data.default_path || "/app";
+		window.location.href = frappe.boot.apps_data.default_path || "/desk";
 	}
 
 	let requires = frappe.boot.setup_wizard_requires || [];
@@ -234,7 +234,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 			localStorage.current_route = "";
 			localStorage.current_app = "";
 
-			window.location.href = current_route || frappe.boot.apps_data.default_path || "/app";
+			window.location.href = current_route || frappe.boot.apps_data.default_path || "/desk";
 		}, 2000);
 	}
 

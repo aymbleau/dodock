@@ -65,11 +65,12 @@ class TestPreparedReport(IntegrationTestCase):
 		self.assertEqual(len(prepared_data["result"]), len(generated_data["result"]))
 		self.assertEqual(len(prepared_data), len(generated_data))
 
-	def test_start_status(self):
+	def test_start_status_and_kill_jobs(self):
 		if frappe.db.db_type == "postgres":
-			return
-
-		with test_report(report_type="Query Report", query="select sleep(5)") as report:
+			query = "select pg_sleep(5)"
+		elif frappe.db.db_type == "mariadb":
+			query = "select sleep(5)"
+		with test_report(report_type="Query Report", query=query) as report:
 			doc = self.create_prepared_report(report.name)
 			self.wait_for_status(doc, "Started")
 

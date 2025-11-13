@@ -25,6 +25,8 @@ app_email = "hello@dokos.io"
 before_install = "frappe.utils.install.before_install"
 after_install = "frappe.utils.install.after_install"
 
+after_app_install = "frappe.utils.install.auto_generate_icons_and_sidebar"
+
 page_js = {"setup-wizard": "public/js/frappe/setup_wizard.js"}
 
 # website

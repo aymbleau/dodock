@@ -121,7 +121,7 @@ context("Control Link", () => {
 			cy.wait(500); // @dokos
 			cy.get(".frappe-control[data-fieldname=link] .btn-open")
 				.should("be.visible")
-				.should("have.attr", "href", `/app/todo/${todos[0]}`);
+				.should("have.attr", "href", `/desk/todo/${todos[0]}`);
 		});
 	});
 
@@ -177,7 +177,7 @@ context("Control Link", () => {
 
 	it("should update dependant fields (via fetch_from)", () => {
 		cy.get("@todos").then((todos) => {
-			cy.visit(`/app/todo/${todos[0]}`);
+			cy.visit(`/desk/todo/${todos[0]}`);
 			cy.intercept("POST", "/api/method/frappe.desk.search.search_link").as("search_link");
 			cy.intercept("/api/method/frappe.client.validate_link*").as("validate_link");
 

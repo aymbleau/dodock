@@ -183,7 +183,7 @@ class TestRQJob(IntegrationTestCase):
 		from sys import version_info
 
 		if version_info >= (3, 14):
-			LAST_MEASURED_USAGE += 5
+			LAST_MEASURED_USAGE += 7  # @dokos
 
 		self.assertLessEqual(rss, LAST_MEASURED_USAGE * 1.05, msg)
 

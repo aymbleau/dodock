@@ -1314,15 +1314,6 @@ Object.assign(frappe.utils, {
 		return $svg;
 	},
 
-	font_icon(icon_name, size = "sm", icon_class = "", icon_style = "") {
-		if (typeof size == "object") {
-			icon_style = `width: ${size.width}; height: ${size.height}; font-size: ${size.height}; ${icon_style}`;
-		} else {
-			icon_class += ` icon-${size}`;
-		}
-		return `<i class="icon ${icon_class} fonticon ${icon_name}" style="${icon_style}" aria-hidden="true"></i>`;
-	},
-
 	flag(country_code) {
 		return `<img loading="lazy" src="https://flagcdn.com/${country_code}.svg" width="20" height="15">`;
 	},

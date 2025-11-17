@@ -370,12 +370,11 @@ class DataExporter:
 		order_by = None
 		table_columns = frappe.db.get_table_columns(self.parent_doctype)
 		if "lft" in table_columns and "rgt" in table_columns:
-			order_by = DocType(self.parent_doctype).lft
-
+			order_by = f"`tab{self.parent_doctype}`.`lft` asc"
 		# get permitted data only
-		self.data = frappe.qb.get_query(
-			self.doctype, fields=["*"], filters=self.filters, order_by=order_by
-		).run(as_dict=True)
+		self.data = frappe.get_list(
+			self.doctype, fields=["*"], filters=self.filters, limit_page_length=None, order_by=order_by
+		)
 
 		selected_tables = (
 			[c for c in self.select_columns if self.select_columns.get(c)] if self.select_columns else []

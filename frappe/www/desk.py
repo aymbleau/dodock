@@ -41,8 +41,8 @@ def get_context(context):
 	app_include_css = hooks.get("app_include_css", []) + frappe.conf.get("app_include_css", [])
 	app_include_icons = hooks.get("app_include_icons", [])
 
-	if frappe.get_system_settings("enable_telemetry") and os.getenv("FRAPPE_SENTRY_DSN"):
-		app_include_js.append("sentry.bundle.js")
+	# if frappe.get_system_settings("enable_telemetry") and os.getenv("FRAPPE_SENTRY_DSN"):
+	# 	app_include_js.append("sentry.bundle.js") @dokos: No telemetry
 
 	context.update(
 		{

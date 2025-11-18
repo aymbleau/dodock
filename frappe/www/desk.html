@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme-mode="{{ desk_theme.lower() }}" data-theme="{{ desk_theme.lower() }}" dir={{ layout_direction }} lang="{{ lang }}">
+<html data-theme-mode="{{ desk_theme.lower() }}" data-theme="{{ desk_theme.lower() }}" dir={{ layout_direction }} lang="{{ lang }}" class="dodock">
 	<head>
 		<meta charset="UTF-8">
 		<!-- Chrome, Firefox OS and Opera -->
@@ -25,18 +25,19 @@
 		{{ include_style(include) }}
 		{%- endfor -%}
 
-		{% if lang == "eo" %}
+		<!-- {% if lang == "eo" %} @dokos
 		<script type="text/javascript">
 			var _jipt = [];
 			_jipt.push(['project', 'frappe']);
 		</script>
 		<script type="text/javascript" src="https://cdn.crowdin.com/jipt/jipt.js"></script>
-		{% endif %}
+		{% endif %} -->
 	</head>
 	<body>
 		{% include "templates/includes/splash_screen.html" %}
 		<div class="main-section">
 			<header></header>
+			<div id="modules-menu"></div>
 			<div id="body"></div>
 			<footer></footer>
 		</div>
@@ -52,7 +53,7 @@
 			if (!window.frappe) window.frappe = {};
 
 			frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }};
-			frappe._messages = frappe.boot["__messages"];
+			frappe._messages = {}; // @dokos
 			frappe.csrf_token = "{{ csrf_token }}";
 
 

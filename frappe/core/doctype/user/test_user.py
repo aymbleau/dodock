@@ -381,6 +381,7 @@ class TestUser(IntegrationTestCase):
 		test_user = frappe.get_doc("User", "testpassword@example.com")
 		key = self.reset_password(test_user)
 		self.assertEqual(update_password(new_password, key=key), "/desk")
+		result = update_password(new_password, key="wrong_key")  # @dokos
 		self.assertEqual(
 			result.message,
 			"The reset password link has either been used before or is invalid",

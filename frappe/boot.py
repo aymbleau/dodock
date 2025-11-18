@@ -568,10 +568,11 @@ def add_subscription_conf():
 
 
 def get_sentry_dsn():
-	if not frappe.get_system_settings("enable_telemetry"):
-		return
+	return
+	# if not frappe.get_system_settings("enable_telemetry"): @dokos
+	# 	return
 
-	return os.getenv("FRAPPE_SENTRY_DSN")
+	# return os.getenv("FRAPPE_SENTRY_DSN")
 
 
 def get_sidebar_items():

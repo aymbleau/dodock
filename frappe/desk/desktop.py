@@ -784,7 +784,7 @@ def update_onboarding_step(name, field, value):
 
 	frappe.db.set_value("Onboarding Step", name, field, value)
 
-	capture(frappe.scrub(name), app="frappe_onboarding", properties={field: value})
+	# capture(frappe.scrub(name), app="frappe_onboarding", properties={field: value}) # @dokos
 
 
 @frappe.whitelist()

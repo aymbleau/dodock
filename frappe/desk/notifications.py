@@ -392,6 +392,7 @@ def get_doc_count(
 		if frappe.db.is_statement_timeout(e):  # Skip fetching correct count if it's too slow
 			if with_first_name:
 				return "?", ""
+			return "?"
 		raise
 
 

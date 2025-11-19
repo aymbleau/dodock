@@ -16,17 +16,15 @@ frappe.ui.form.on("Workspace Settings", {
 		const allowed_workspaces = frappe.boot.allowed_workspaces // @dokos
 			.slice() // @dokos
 			.sort((a, b) => sort_key(a).localeCompare(sort_key(b))); // @dokos
-		for (let page of allowed_workspaces) { // @dokos
+		for (let page of allowed_workspaces) {
+			// @dokos
 			if (page.public) {
 				frm.workspace_map[page.name] = page;
 				cnt++;
 				frm.docfields.push({
 					fieldtype: "Check",
 					fieldname: page.name,
-					hidden: !frappe.boot.app_data_map[frappe.current_app].workspaces.includes(
-						page.name // @dokos
-					),
-					label: page.label + (page.parent_page ? ` (${__(page.parent_page)})` : ""), // @dokos
+					label: page.title + (page.parent_page ? ` (${page.parent_page})` : ""),
 					initial_value: workspace_visibilty[page.name] !== 0, // not set is also visible
 				});
 			}

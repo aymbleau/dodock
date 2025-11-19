@@ -25,6 +25,8 @@ app_email = "hello@dokos.io"
 before_install = "frappe.utils.install.before_install"
 after_install = "frappe.utils.install.after_install"
 
+after_app_install = "frappe.utils.install.auto_generate_icons_and_sidebar"
+
 page_js = {"setup-wizard": "public/js/frappe/setup_wizard.js"}
 
 # website
@@ -44,6 +46,7 @@ app_include_css = [
 app_include_icons = [
 	"/assets/frappe/icons/timeless/icons.svg",
 	"/assets/frappe/icons/espresso/icons.svg",
+	"/assets/frappe/icons/icons.svg",
 ]
 
 doctype_js = {
@@ -64,12 +67,12 @@ website_route_rules = [
 	{"from_route": "/kb", "to_route": "Help Article"},
 	{"from_route": "/kb/<category>", "to_route": "Help Article"},
 	{"from_route": "/profile", "to_route": "me"},
-	{"from_route": "/app/<path:app_path>", "to_route": "app"},
+	{"from_route": "/desk/<path:app_path>", "to_route": "desk"},
 	{"from_route": "/events", "to_route": "Event"},
 ]
 
 website_redirects = [
-	{"source": r"/desk(.*)", "target": r"/app\1"},
+	{"source": r"/app(.*)", "target": r"/desk\1"},
 ]
 
 base_template = "templates/base.html"
@@ -463,6 +466,7 @@ ignore_links_on_delete = [
 	"Route History",
 	"Access Log",
 	"Permission Log",
+	"Desktop Icon",
 ]
 
 # Request Hooks
@@ -616,3 +620,13 @@ user_invitation = {
 		"System Manager": [],
 	},
 }
+
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": app_home,
+	}
+]

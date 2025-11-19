@@ -4,8 +4,6 @@
 
 import getpass
 
-import click
-
 import frappe
 from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.geo.doctype.country.country import import_country_and_currency
@@ -218,4 +216,5 @@ def delete_desktop_icon(app_name):
 	print("Deleting Desktop Icons")
 	for icon in icons_to_be_deleted:
 		frappe.delete_doc_if_exists("Desktop Icon", icon)
-	frappe.db.commit()
+	# Delete icons
+	frappe.db.commit()  # nosemgrep

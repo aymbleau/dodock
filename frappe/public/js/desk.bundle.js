@@ -114,3 +114,6 @@ import "./frappe/scanner";
 import "./frappe/utils/web_template.js"; // @dokos: TODO: move or deprecate this
 import "./frappe/ui/address_autocomplete/autocomplete_dialog.js";
 import "./frappe/ui/desktop_icon.html";
+
+import "./frappe/ui/document_timeline.js"; // @dokos
+import "./frappe/ui/dynamic_links_cards.js"; // @dokos

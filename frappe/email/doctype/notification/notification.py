@@ -439,8 +439,12 @@ def get_context(context):
 				self.send_an_external_collaboration_tool_msg(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
+			elif self.channel == "System Notification":
+				self.create_system_notification(doc, context)
 
-			if self.channel == "System Notification" or self.send_system_notification:  # @dokos
+			# Additionally, if explicitly enabled, create a system notification
+			# even when the primary channel is not "System Notification".
+			if self.send_system_notification and self.channel != "System Notification":
 				self.create_system_notification(doc, context)
 		except Exception:
 			self.log_error("Failed to send Notification")

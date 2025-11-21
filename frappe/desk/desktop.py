@@ -496,17 +496,15 @@ def get_workspace_sidebar_items():
 	blocked_modules.append("Dummy Module")
 
 	# adding None to allowed_domains to include pages without domain restriction
+	allowed_domains = [None, *frappe.get_active_domains()]
+
 	filters = {
-		"restrict_to_domain": ["in", frappe.get_active_domains()],
-		"for_user": ("in", (None, frappe.session.user)),  # @dokos
+		"restrict_to_domain": ["in", allowed_domains],
 		"module": ["not in", blocked_modules],
 	}
 
-	# if has_access:  # @dokos
-	# 	filters = []  # @dokos
-
-	if not frappe.conf.developer_mode:
-		filters["extends_page"] = ("is", "not set")  # @dokos
+	if has_access:
+		filters = []
 
 	# pages sorted based on sequence id
 	order_by = "sequence_id asc"
@@ -519,8 +517,7 @@ def get_workspace_sidebar_items():
 		"public",
 		"module",
 		"icon",
-		"color",  # @dokos
-		"is_standard",  # @dokos
+		# "indicator_color", @dokos
 		"is_hidden",
 		"app",
 		"type",
@@ -547,9 +544,7 @@ def get_workspace_sidebar_items():
 		try:
 			workspace = Workspace(page, True)
 			if has_access or workspace.is_permitted():
-				if workspace.page_name == "Welcome Workspace":
-					continue  # @dokos
-				if page.public and (has_access or not page.is_hidden):
+				if page.public and (has_access or not page.is_hidden) and page.title != "Welcome Workspace":
 					pages.append(page)
 				elif page.for_user == frappe.session.user:
 					private_pages.append(page)

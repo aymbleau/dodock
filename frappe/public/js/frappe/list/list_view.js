@@ -2486,7 +2486,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 										value = item[col.fieldname];
 									}
 								}
-								// Handle null/undefined values
+								// Handle null or undefined values
 								if (value == null) return "";
 								// Convert to string and remove HTML tags if any
 								return String(value).replace(/<[^>]*>/g, "");

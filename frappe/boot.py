@@ -21,8 +21,8 @@ from frappe.email.inbox import get_email_accounts
 # from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
 from frappe.model.base_document import get_controller
 from frappe.permissions import has_permission
-from frappe.query_builder import DocType
-from frappe.query_builder.functions import Count
+from frappe.query_builder import DocType, Field
+from frappe.query_builder.functions import Count, IfNull
 from frappe.query_builder.terms import ParameterizedValueWrapper, SubQuery
 from frappe.utils import add_user_info, cstr, get_system_timezone
 from frappe.utils.change_log import get_versions
@@ -347,10 +347,10 @@ def get_user_pages_or_reports(parent, cache=False):
 		reports = frappe.get_list(
 			"Report",
 			fields=["name", "report_type"],
-			filters={
-				"name": ("in", has_role.keys()),
-				"ifnull(restrict_to_domain, '')": ["in", frappe.get_active_domains()],
-			},
+			filters=[
+				["name", "in", has_role.keys()],
+				[IfNull(Field("restrict_to_domain"), ""), "in", frappe.get_active_domains()],
+			],
 			ignore_ifnull=True,
 		)
 		for report in reports:
@@ -623,8 +623,8 @@ def get_sidebar_items():
 			):
 				sidebar_items[s["name"].lower()]["items"].append(workspace_sidebar)
 
-	old_name = f"my workspaces-{frappe.session.user.lower()}"
-	if old_name in sidebar_items.keys():
+	old_name = f"my workspaces-{frappe.session.user}"
+	if old_name in sidebar_items:
 		sidebar_items["my workspaces"] = sidebar_items.pop(old_name)
 	return sidebar_items
 

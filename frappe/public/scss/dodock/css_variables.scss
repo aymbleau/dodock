@@ -23,7 +23,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--bg-color: #fff;
 		--input-base-shadow: inset 0 0 0 1px var(--gray-400), 0 1px 0 0px var(--gray-200);
 		--primary: oklch(39.1% 0.09 240.876);
-		--secondary: hsl(42 38% 95%);
+		--secondary: hsl(42 38% 93%);
 		--timeline-badge-color: var(--blue-700);
 		--timeline-badge-bg: var(--blue-200);
 		--sidebar-item-icon-color: var(--yellow-700);
@@ -37,7 +37,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--awesomplete-hover-bg: var(--highlight-color);
 
 		// Controls
-		--control-bg: hsl(42 38% 95%);
+		--control-bg: var(--secondary);
 		--disabled-control-bg: hsl(42 38% 98%);
 		--input-disabled-bg: hsl(42 38% 98%);
 
@@ -61,7 +61,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--input-height: 32px;
 
 		// Background pattern
-		--background-pattern-color: #f8f9fa;
+		--background-pattern-color: hsl(42 38% 98%);
 	}
 
 	// style: Dark theme

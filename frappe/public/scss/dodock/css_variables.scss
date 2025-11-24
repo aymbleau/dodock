@@ -37,7 +37,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--awesomplete-hover-bg: var(--highlight-color);
 
 		// Controls
-		--control-bg: hsl(42 38% 95%);
+		--control-bg: var(--secondary);
 		--disabled-control-bg: hsl(42 38% 98%);
 		--input-disabled-bg: hsl(42 38% 98%);
 

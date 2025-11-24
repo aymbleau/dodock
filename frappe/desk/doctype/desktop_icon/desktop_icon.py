@@ -1,5 +1,6 @@
-# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
+# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and contributors
 # License: MIT. See LICENSE
+
 import json
 import os
 import random
@@ -237,17 +238,6 @@ def get_desktop_icons(user=None, bootinfo=None):
 			s for s in permitted_icons if not s.parent_icon or s.parent_icon in permitted_parent_labels
 		]
 
-		for s in user_icons:
-			icon = frappe.get_doc("Desktop Icon", s)
-			if icon.is_permitted():
-				permitted_icons.append(s)
-
-				if not s.parent_icon:
-					permitted_parent_labels.add(s.label)
-
-		user_icons = [
-			s for s in permitted_icons if not s.parent_icon or s.parent_icon in permitted_parent_labels
-		]
 		frappe.cache.hset("desktop_icons", user, user_icons)
 	return user_icons
 
@@ -535,13 +525,7 @@ def sync_from_app(app):
 		else:
 			# new icon
 			desktop_icon = frappe.get_doc(
-				{
-					"doctype": "Desktop Icon",
-					"idx": i,
-					"standard": 1,
-					"app": app,
-					"owner": "Administrator",
-				}
+				{"doctype": "Desktop Icon", "idx": i, "standard": 1, "app": app, "owner": "Administrator"}
 			)
 
 		if "doctype" in m:

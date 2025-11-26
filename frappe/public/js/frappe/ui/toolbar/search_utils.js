@@ -5,6 +5,11 @@ frappe.search.utils = {
 	setup_recent: function () {
 		this.recent = JSON.parse(frappe.boot.user.recent || "[]") || [];
 	},
+	make_icon(name) {
+		return `<span style="padding: 0 3px; margin-right: 5px;">${frappe.utils.icon(
+			name
+		)}</span>`;
+	},
 	results_to_hide: [],
 	get_recent_pages: function (keywords) {
 		if (keywords === null) keywords = "";
@@ -66,10 +71,10 @@ frappe.search.utils = {
 				const doctype = route[1];
 				if (route.length > 2 && doctype !== route[2]) {
 					const docname = route[2];
-					out.label = __(doctype) + " " + docname.bold();
+					out.label = me.make_icon("sticky-note") + __(doctype) + " " + docname.bold();
 					out.value = __(doctype) + " " + docname;
 				} else {
-					out.label = __(doctype).bold();
+					out.label = me.make_icon("sticky-note") + __(doctype).bold();
 					out.value = __(doctype);
 				}
 			} else if (
@@ -78,24 +83,30 @@ frappe.search.utils = {
 			) {
 				const view_type = route[0];
 				const view_name = route[1];
+
+				let icon, labelSuffix;
+
 				switch (view_type) {
 					case "List":
-						out.label = __("{0} List", [__(view_name).bold()]);
-						out.value = __("{0} List", [__(view_name)]);
+						icon = me.make_icon("list");
+						labelSuffix = "List";
 						break;
 					case "Tree":
-						out.label = __("{0} Tree", [__(view_name).bold()]);
-						out.value = __("{0} Tree", [__(view_name)]);
+						icon = me.make_icon("list-tree");
+						labelSuffix = "Tree";
 						break;
 					case "Workspaces":
-						out.label = __("{0} Workspace", [__(view_name).bold()]);
-						out.value = __("{0} Workspace", [__(view_name)]);
+						icon = me.make_icon("wallpaper");
+						labelSuffix = "Workspace";
 						break;
 					case "query-report":
-						out.label = __("{0} Report", [__(view_name).bold()]);
-						out.value = __("{0} Report", [__(view_name)]);
+						icon = me.make_icon("table");
+						labelSuffix = "Report";
 						break;
 				}
+
+				out.label = __("{0} {1} {2}", [icon, __(view_name).bold(), labelSuffix]);
+				out.value = __("{0} {1}", [__(view_name), labelSuffix]);
 			} else if (match[0]) {
 				out.label = frappe.utils.escape_html(__(match[0])).bold();
 				out.value = match[0];
@@ -178,7 +189,10 @@ frappe.search.utils = {
 				if (level) {
 					out.push({
 						type: "New",
-						label: __("New {0}", [search_result.marked_string || __(item)]),
+						label: __("{0} New {1}", [
+							me.make_icon("circle-plus"),
+							search_result.marked_string || __(item),
+						]),
 						value: __("New {0}", [__(item)]),
 						index: 1 + level,
 						match: item,
@@ -198,33 +212,31 @@ frappe.search.utils = {
 			throw new Error(`Missing required fields: ${missing.join(", ")}`);
 		}
 
-		const { type, route, item, search_result, order = 0 } = opts;
-		const { score, marked_string } = search_result ?? {};
-
-		// check to skip extra list in the text
-		// eg. Price List List should be only Price List
-		const skip_list = type === "List" && item.endsWith("List");
-
-		const add_type = opts.add_type ?? !skip_list;
-		let label_format = "{0} <span class='text-muted'>&middot; {1}</span>";
-		if (typeof opts.label_format === "string") {
-			label_format = opts.label_format;
-		} else if (opts.label_format === false) {
-			label_format = "";
-		}
-
-		let label = marked_string || __(item);
-		if (add_type && type && label_format) {
-			label = __(label_format, [label, __(type)]);
-		}
-
-		return {
-			type: type,
-			label: label,
-			value: item,
-			index: score + order,
-			match: item,
-			route: route,
+		var score, marked_string, target;
+		var option = function (type, route, order) {
+			// check to skip extra list in the text
+			// eg. Price List List should be only Price List
+			let skip_list = type === "List" && target.endsWith("List");
+			if (skip_list) {
+				var label = marked_string || __(target);
+			} else {
+				label = __(`{0} ${skip_list ? "" : type}`, [marked_string || __(target)]);
+			}
+			if (type === "List") {
+				label = me.make_icon("list") + label;
+			} else if (type === "Report") {
+				label = me.make_icon("table") + label;
+			} else {
+				label = me.make_icon("search") + label;
+			}
+			return {
+				type: type,
+				label: label,
+				value: __(`{0} ${type}`, [target]),
+				index: score + order,
+				match: target,
+				route: route,
+			};
 		};
 	},
 
@@ -246,31 +258,22 @@ frappe.search.utils = {
 						})
 					);
 				} else if (frappe.boot.user.can_search.includes(item)) {
-					const expanded_results = !!frappe.boot.user.expanded_desk_search;
-
-					const default_view = frappe.boot.default_doctype_views?.[item] ?? "List";
-					if (default_view !== "List") {
-						out.push(
-							me.make_option({
-								search_result,
-								item,
-								type: default_view,
-								route: ["List", item, default_view],
-								order: 0.05,
-								add_type: true,
-							})
-						);
-					} else {
-						out.push(
-							me.make_option({
-								search_result,
-								item,
-								type: "List",
-								route: ["List", item],
-								order: 0.05,
-								add_type: expanded_results,
-							})
-						);
+					// include 'making new' option
+					if (frappe.boot.user.can_create.includes(item)) {
+						var match = item;
+						out.push({
+							type: "New",
+							label: __("{0} New {1}", [
+								me.make_icon("circle-plus"),
+								search_result.marked_string || __(item),
+							]),
+							value: __("New {0}", [__(item)]),
+							index: score + 0.015,
+							match: item,
+							onclick: function () {
+								frappe.new_doc(match, true);
+							},
+						});
 					}
 
 					if (expanded_results) {
@@ -319,15 +322,16 @@ frappe.search.utils = {
 				if (report.report_type == "Report Builder")
 					route = ["List", report.ref_doctype, "Report", item];
 				else route = ["query-report", item];
-				out.push(
-					me.make_option({
-						search_result,
-						item,
-						type: "Report",
-						route: route,
-						label_format: !__(item).includes(__("Report")),
-					})
-				);
+				out.push({
+					type: "Report",
+					label: __("{0} Report {1}", [
+						me.make_icon("grid-3x3"),
+						search_result.marked_string || __(item),
+					]),
+					value: __("Report {0}", [__(item)]),
+					index: level,
+					route: route,
+				});
 			}
 		});
 		return out;
@@ -348,7 +352,10 @@ frappe.search.utils = {
 				var page = me.pages[item];
 				out.push({
 					type: "Page",
-					label: __("Open {0}", [search_result.marked_string || __(item)]),
+					label: __("{0} Open {1}", [
+						me.make_icon("file-text"),
+						search_result.marked_string || __(item),
+					]),
 					value: __("Open {0}", [__(item)]),
 					match: item,
 					index: level,
@@ -356,17 +363,26 @@ frappe.search.utils = {
 				});
 			}
 		});
-
-		const cal = "Calendar"; // __("Calendar")
-		const search_result_calendar = keywords ? me.fuzzy_search(keywords, __(cal)) : null;
-		if (search_result_calendar?.score > 0) {
+		var target = "Calendar";
+		if (__("calendar").indexOf(keywords.toLowerCase()) === 0) {
 			out.push({
-				type: cal,
-				label: __("Open {0}", [search_result_calendar.marked_string || __(cal)]),
-				value: __("Open {0}", [__(cal)]),
-				index: search_result_calendar.score,
-				match: cal,
-				route: ["List", "Event", cal],
+				type: "Calendar",
+				label: __("{0} Open {1}", [me.make_icon("calendar"), __(target)]),
+				value: __("Open {0}", [__(target)]),
+				index: me.fuzzy_search(keywords, "Calendar"),
+				match: target,
+				route: ["List", "Event", target],
+			});
+		}
+		target = "Hub";
+		if (__("hub").indexOf(keywords.toLowerCase()) === 0) {
+			out.push({
+				type: "Hub",
+				label: __("{0} Open {1}", [me.make_icon("earth-lock"), __(target)]),
+				value: __("Open {0}", [__(target)]),
+				index: me.fuzzy_search(keywords, "Hub"),
+				match: target,
+				route: [target, "Item"],
 			});
 		}
 
@@ -375,10 +391,10 @@ frappe.search.utils = {
 		if (search_result_inbox?.score > 0) {
 			out.push({
 				type: "Inbox",
-				label: __("Open {0}", [search_result_calendar.marked_string || __(cal)]),
-				value: __("Open {0}", [__(inb)]),
-				index: me.fuzzy_search(keywords, inb),
-				match: inb,
+				label: __("{0} Open {1}", [me.make_icon("inbox"), __(target)]),
+				value: __("Open {0}", [__("Email Inbox")]),
+				index: me.fuzzy_search(keywords, "email inbox"),
+				match: target,
 				route: ["List", "Communication", "Inbox"],
 			});
 		}
@@ -395,7 +411,10 @@ frappe.search.utils = {
 			if (level > 0) {
 				var ret = {
 					type: "Workspace",
-					label: __("Open {0}", [search_result.marked_string || __(item.name)]),
+					label: __("{0} Open {1}", [
+						me.make_icon("wallpaper"),
+						search_result.marked_string || __(item.name),
+					]),
 					value: __("Open {0}", [__(item.name)]),
 					index: level,
 					route: [frappe.router.slug(item.name)],
@@ -415,7 +434,10 @@ frappe.search.utils = {
 			if (level > 0) {
 				var ret = {
 					type: "Dashboard",
-					label: __("{0} Dashboard", [search_result.marked_string || __(item.name)]),
+					label: __("{0} {1} Dashboard", [
+						me.make_icon("layout-dashboard"),
+						search_result.marked_string || __(item.name),
+					]),
 					value: __("{0} Dashboard", [__(item.name)]),
 					index: level,
 					route: ["dashboard-view", item.name],
@@ -746,7 +768,10 @@ frappe.search.utils = {
 			const search_result = me.fuzzy_search(keywords, item.title, true);
 			if (search_result.score > 0) {
 				var ret = {
-					label: __("Install {0} from Marketplace", [search_result.marked_string]),
+					label: __("{0} Install {1} from Marketplace", [
+						me.make_icon("arrow-down-from-line"),
+						search_result.marked_string,
+					]),
 					value: __("Install {0} from Marketplace", [__(item.title)]),
 					index: search_result.score * 0.8,
 					route: [

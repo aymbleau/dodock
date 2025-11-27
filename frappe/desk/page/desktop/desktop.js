@@ -161,9 +161,7 @@ class DesktopPage {
 		this.handke_route_change();
 	}
 	setup_avatar() {
-		$(".desktop-avatar")
-			.html(frappe.avatar(frappe.session.user, "avatar-medium"))
-			.css("cursor", "pointer");
+		$(".desktop-avatar").html(frappe.avatar(frappe.session.user, "avatar-medium"));
 		$(".desktop-avatar").data("menu", "user-menu");
 		let menu_items = [
 			{

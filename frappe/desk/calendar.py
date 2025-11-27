@@ -9,6 +9,7 @@ from dateutil.rrule import rrulestr
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import IfNull
 from frappe.utils import formatdate, get_datetime, get_weekdays
 
 RRULE_FREQUENCIES = {
@@ -116,8 +117,9 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 		if f in frappe.model.default_fields or doc_meta.has_field(f):
 			fields.append(f)
 
-	start_date = "ifnull({}, '0001-01-01 00:00:00')".format(field_map.start)
-	end_date = "ifnull({}, '2199-12-31 00:00:00')".format(field_map.end)
+	DT = frappe.qb.DocType(doctype)
+	start_date = IfNull(DT.field(field_map.start), "0001-01-01 00:00:00")
+	end_date = IfNull(DT.field(field_map.end), "2199-12-31 00:00:00")
 
 	recurring_filters = list(filters)
 
@@ -132,7 +134,7 @@ def get_events(doctype, start, end, field_map, filters=None, fields=None):
 	if doc_meta.has_field("repeat_this_event") and doc_meta.has_field("repeat_till"):
 		recurring_filters += [
 			[doctype, "repeat_this_event", "!=", 0],
-			[doctype, "ifnull(repeat_till, '3000-01-01 00:00:00')", ">=", start],
+			[doctype, IfNull(DT.repeat_till, "3000-01-01 00:00:00"), ">=", start],
 		]
 		recurring_events = frappe.get_list(doctype, fields=fields, filters=recurring_filters)
 

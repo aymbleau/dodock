@@ -233,7 +233,7 @@ frappe.views.Workspace = class Workspace {
 			} else {
 				app = this._page.app;
 				if (!app && this._page.module) {
-					app = frappe.boot.module_app[frappe.router.slug(this._page.module)]; // @dokos
+					app = frappe.boot.module_app[frappe.router.slug(this._page.module)];
 				}
 				if (!app) app = "frappe";
 			}

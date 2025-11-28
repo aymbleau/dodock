@@ -376,13 +376,6 @@ frappe.Application = class Application {
 		// toolbar
 		if (frappe.boot && frappe.boot.home_page !== "setup-wizard") {
 			frappe.frappe_toolbar = new frappe.ui.toolbar.Toolbar();
-
-			if (frappe.boot.desk_settings.search_bar) {
-				// @dokos
-				frappe.require("quick_access.bundle.js").then(() => {
-					frappe.ui.quick_access_menu = new frappe.ui.QuickAccessMenu();
-				});
-			}
 		}
 	}
 	logout() {

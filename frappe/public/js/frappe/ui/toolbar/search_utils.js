@@ -66,6 +66,7 @@ frappe.search.utils = {
 		find(values, keywords, function (match) {
 			const route = match[1];
 			const out = { route: route };
+			const me = this; // @dokos
 
 			if (route[0] === "Form") {
 				const doctype = route[1];
@@ -205,11 +206,9 @@ frappe.search.utils = {
 		return out;
 	},
 
-	make_option(opts = {}) {
-		const missing = "type,route,search_result,item".split(",").filter((k) => !(k in opts));
-		if (missing.length) {
-			throw new Error(`Missing required fields: ${missing.join(", ")}`);
-		}
+	get_doctypes: function (keywords) {
+		var me = this;
+		var out = [];
 
 		var score, marked_string, target;
 		var option = function (type, route, order) {
@@ -237,25 +236,13 @@ frappe.search.utils = {
 				route: route,
 			};
 		};
-	},
-
-	get_doctypes: function (keywords) {
-		const me = this;
-		const out = [];
-
 		frappe.boot.user.can_read.forEach(function (item) {
 			const search_result = me.fuzzy_search(keywords, item, true);
-			if (search_result.score) {
+			({ score, marked_string } = search_result);
+			if (score) {
+				target = item;
 				if (frappe.boot.single_types.includes(item)) {
-					out.push(
-						me.make_option({
-							search_result,
-							item,
-							type: "",
-							route: ["Form", item, item],
-							order: 0.05,
-						})
-					);
+					out.push(option("", ["Form", item, item], 0.05));
 				} else if (frappe.boot.user.can_search.includes(item)) {
 					// include 'making new' option
 					if (frappe.boot.user.can_create.includes(item)) {
@@ -274,33 +261,9 @@ frappe.search.utils = {
 						});
 					}
 
-					if (expanded_results) {
-						// include 'making new' option
-						if (frappe.boot.user.can_create.includes(item)) {
-							out.push({
-								type: "New",
-								label: __("New {0}", [search_result.marked_string || __(item)]),
-								value: __("New {0}", [__(item)]),
-								index: search_result.score + 0.015,
-								match: item,
-								onclick: function () {
-									frappe.new_doc(item, true);
-								},
-							});
-						}
-
-						if (frappe.model.can_get_report(item)) {
-							out.push(
-								me.make_option({
-									search_result,
-									item,
-									type: "Report",
-									route: ["List", item, "Report"],
-									order: 0.04,
-									add_type: true,
-								})
-							);
-						}
+					out.push(option("List", ["List", item], 0.05));
+					if (frappe.model.can_get_report(item)) {
+						out.push(option("Report", ["List", item, "Report"], 0.04));
 					}
 				}
 			}

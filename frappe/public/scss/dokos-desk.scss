@@ -139,12 +139,6 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	// fix(layout): Add back the max-width constraint on images
-	img {
-		max-width: 100%;
-		height: auto;
-	}
-
 	// fix(form): Keep form action buttons square (e.g. print, prev, next)
 	.page-actions .btn.icon-btn {
 		padding: 4px;

@@ -971,8 +971,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		if (
 			nothing_to_fetch &&
 			value &&
-			!SPECIAL_VALUES.includes(value) &&
-			this.awesomplete.get_item(value)
+			this.awesomplete._list?.find((item) => item.value === value && !item.action)
 		) {
 			// if value is in the suggestion list, must be correct
 			return value;

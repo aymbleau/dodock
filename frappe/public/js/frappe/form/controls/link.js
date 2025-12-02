@@ -6,7 +6,6 @@
 // add_fetches
 import Awesomplete from "awesomplete";
 frappe.ui.form.recent_link_validations = {};
-const SPECIAL_VALUES = ["create_new__link_option", "advanced_search__link_option"];
 
 frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlData {
 	static trigger_change_on_input_event = false;

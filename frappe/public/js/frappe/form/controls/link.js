@@ -431,6 +431,14 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 
 		this.custom_awesomplete_filter && this.custom_awesomplete_filter(this.awesomplete);
 
+		// @dokos
+		const update_list = (e) => this.query_and_update_list(e.target.value);
+		this.$input.on("focus", (e) => {
+			if (!e.target.value) {
+				update_list(e);
+			}
+		});
+
 		this.$input.on(
 			"input",
 			frappe.utils.debounce(function (e) {

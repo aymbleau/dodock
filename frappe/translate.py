@@ -230,14 +230,6 @@ def get_translations_hash(lang: str) -> str:
 	return get_all_translations(lang).get("translations_hash__") or ""
 
 
-@frappe.whitelist(allow_guest=True)
-def get_app_translations():
-	if frappe.session.user != "Guest":
-		language = frappe.db.get_value("User", frappe.session.user, "language")
-	else:
-		language = frappe.db.get_single_value("System Settings", "language")
-
-	return get_all_translations(language)
 
 
 def get_all_translations(lang: str) -> dict[str, str]:

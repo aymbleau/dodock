@@ -871,7 +871,7 @@ class TestDBQuery(IntegrationTestCase):
 			limit=1,
 		)
 
-		self.assertEqual(users_without_last_name[0].first_name, users_without_last_name[0].full_name)
+		self.assertEqual(users_unedited[0].modified, users_unedited[0].creation)
 		self.assertNotEqual(users_edited[0].modified, users_edited[0].creation)
 
 	def test_permlevel_fields(self):

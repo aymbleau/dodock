@@ -242,6 +242,9 @@ frappe.ui.Sidebar = class Sidebar {
 				icon: "search",
 				type: "Button",
 				id: "navbar-modal-search",
+				suffix: {
+					keyboard_shortcut: "CtrlK",
+				},
 				class: "navbar-search-bar hidden",
 			},
 			{

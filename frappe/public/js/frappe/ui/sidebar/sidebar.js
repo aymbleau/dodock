@@ -737,8 +737,6 @@ frappe.ui.Sidebar = class Sidebar {
 				}
 				if (opts && opts.nested) {
 					values.child = 1;
-					console.log("Add it as a nested item");
-					console.log(opts.parent_item);
 					let index = me.new_sidebar_items.findIndex((f) => {
 						return f.label == opts.parent_item.label;
 					});

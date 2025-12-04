@@ -246,21 +246,20 @@ frappe.ui.Sidebar = class Sidebar {
 					keyboard_shortcut: "CtrlK",
 				},
 				class: "navbar-search-bar hidden",
-			},
-			{
-				label: "Notification",
-				icon: "bell",
-				type: "Button",
-				class: "sidebar-notification hidden",
-				onClick: () => {
-					this.wrapper.find(".dropdown-notifications").toggleClass("hidden");
-					if (frappe.is_mobile()) {
-						this.wrapper.removeClass("expanded");
-					}
-				},
-				class: "navbar-search-bar hidden",
 			});
 		}
+		this.standard_items.push({
+			label: "Notification",
+			icon: "bell",
+			type: "Button",
+			class: "sidebar-notification hidden",
+			onClick: () => {
+				this.wrapper.find(".dropdown-notifications").toggleClass("hidden");
+				if (frappe.is_mobile()) {
+					this.wrapper.removeClass("expanded");
+				}
+			},
+		});
 		this.standard_items.forEach((w) => {
 			this.add_item(this.$standard_items_sections, w);
 		});

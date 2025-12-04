@@ -1,40 +1,5 @@
 .dodock {
 	.body-sidebar {
 		background: var(--sidebar-color);
-
-		.body-sidebar-top {
-			padding: 1px 5px 1px 5px;
-			font-size: var(--text-lg);
-
-			.body-sidebar-top-divider {
-				border-top-width: 0.5px;
-				border-style: solid;
-				width: 80%;
-				border-color: var(--gray-200);
-				margin-left: auto;
-				margin-right: auto;
-			}
-		}
-
-		.standard-sidebar-item {
-			margin-bottom: 2px;
-
-			.sidebar-item-label {
-				color: var(--sidebar-item-label);
-			}
-
-			&:hover:not(.active-sidebar) {
-				--sidebar-item-label: var(--gray-900);
-				--icon-stroke: var(--gray-900);
-			}
-		}
-
-		.sidebar-item-container {
-			margin-bottom: 0.25rem;
-		}
-	}
-
-	.active-sidebar {
-		font-weight: 600;
 	}
 }

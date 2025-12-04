@@ -47,7 +47,6 @@ export default class Tab {
 		if (!hide && this.frm && !this.frm.get_perm(this.df.permlevel || 0, "read")) {
 			hide = true;
 		}
-
 		if (!hide) {
 			// show only if there is at least one visible section or control
 			hide = true;

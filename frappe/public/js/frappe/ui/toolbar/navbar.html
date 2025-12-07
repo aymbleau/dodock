@@ -24,52 +24,6 @@
 					</div>
 				{% endif %}
 				<ul class="navbar-nav">
-					<li class="nav-item dropdown dropdown-message dropdown-mobile hidden">
-						<button
-							type="button"
-							class="btn-reset nav-link notifications-icon text-muted"
-							data-toggle="dropdown"
-							aria-haspopup="true"
-							aria-expanded="true"
-						>
-							<span>
-								{{ frappe.utils.icon("es-line-chat-alt") }}
-							</span>
-						</button>
-					</li>
-					<li class="vertical-bar d-none d-md-block"></li>
-					<li class="nav-item dropdown dropdown-help dropdown-mobile d-none d-md-block">
-						<button
-							type="button"
-							class="btn-reset nav-link"
-							data-toggle="dropdown"
-							aria-controls="toolbar-help"
-							aria-label="{{ frappe.utils.escape_html(__("Help Dropdown")) }}"
-							style="line-height:2;"
-						>
-							{{ __("Help") }}
-							{{ frappe.utils.icon("es-line-down", "xs") }}
-						</button>
-						<div class="dropdown-menu dropdown-menu-right" id="toolbar-help" role="menu">
-							<div id="help-links"></div>
-							<div class="dropdown-divider documentation-links"></div>
-							{% for item in navbar_settings.help_dropdown %}
-								{% if (!item.hidden) { %}
-									{% if (item.route) { %}
-										<a class="dropdown-item" href="{{ item.route }}">
-											{%= __(item.item_label) %}
-										</a>
-									{% } else if (item.action) { %}
-										<button type="button" class="btn-reset dropdown-item" onclick="return {{ item.action }}">
-											{%= __(item.item_label) %}
-										</button>
-									{% } else { %}
-										<div class="dropdown-divider"></div>
-									{% } %}
-								{% } %}
-							{% endfor %}
-						</div>
-					</li>
 					<li class="nav-item dropdown dropdown-navbar-user dropdown-mobile">
 						<button
 							type="button"

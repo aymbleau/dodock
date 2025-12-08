@@ -1,8 +1,31 @@
 <!-- Used as Button & Heading Control -->
 <script setup>
 import { computed } from "vue";
+import { useStore } from "../../store"; // @dokos
+import { show_configuration_dialog } from "../../../frappe/doctype/configuration"; // @dokos
 
 const props = defineProps(["df", "value"]);
+
+const isConfigurationButton = computed(() => {
+	// @dokos
+	return (
+		props.df.fieldname == "configuration_button" &&
+		props.df.parent === "DocField" &&
+		props.df.parentfield === "fields"
+	);
+});
+
+const openConfigurationModal = () => {
+	// @dokos
+	const store = useStore();
+	const field = store.form.selected_field;
+	show_configuration_dialog(field, (new_config) => {
+		field.configuration = new_config;
+	});
+	// const store = useStore()
+	// const { doctype, name } = store.form.selected_field;
+	// cur_frm.trigger("configuration_button", doctype, name);
+};
 
 const button_class = computed(() => {
 	const color_map = {

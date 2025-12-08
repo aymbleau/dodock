@@ -835,7 +835,13 @@ class FilterArea {
 						fields_dict[fieldname]?.df?.fieldtype == "Link"))
 			) {
 				// standard filter
-				out.promise = out.promise.then(() => fields_dict[fieldname].set_value(value));
+				out.promise = out.promise.then(() => {
+					// Set match type for fields that support it
+					if (fields_dict[fieldname].df) {
+						fields_dict[fieldname].df.match_type = condition;
+					}
+					return fields_dict[fieldname].set_value(value);
+				});
 			} else {
 				// filter out non standard filters
 				out.non_standard_filters.push(filter);
@@ -895,8 +901,8 @@ class FilterArea {
 		if (!this.list_view.settings.hide_name_filter) {
 			fields.push({
 				fieldtype: "Data",
-				label: __("ID"), // @dokos
-				condition: "like",
+				label: "ID",
+				condition: "=",
 				fieldname: "name",
 				onchange: () => this.debounced_refresh_list_view(),
 			});
@@ -935,28 +941,34 @@ class FilterArea {
 		);
 
 		fields = fields.concat(
-			standard_filter_fields.map((df) => {
-				let options = df.options;
-				let condition = df.condition || "=";
-				let fieldtype = df.fieldtype;
-				if (
-					[
-						"Text",
-						"Small Text",
-						"Text Editor",
-						"HTML Editor",
-						"Data",
-						"Code",
-						"Phone",
-						"JSON",
-						"Read Only",
-					].includes(fieldtype)
-				) {
-					fieldtype = "Data";
-					condition = "like";
-				}
-				if (df.fieldtype == "Select" && df.options) {
-					if (typeof df.options == "string") {
+			doctype_fields
+				.filter(
+					(df) =>
+						(df.fieldname === title_field ||
+							(df.in_standard_filter && frappe.model.is_value_type(df.fieldtype))) &&
+						frappe.perm.has_perm(this.list_view.doctype, df.permlevel)
+				)
+				.map((df) => {
+					let options = df.options;
+					let condition = "=";
+					let fieldtype = df.fieldtype;
+					if (
+						[
+							"Text",
+							"Small Text",
+							"Text Editor",
+							"HTML Editor",
+							"Data",
+							"Code",
+							"Phone",
+							"JSON",
+							"Read Only",
+						].includes(fieldtype)
+					) {
+						fieldtype = "Data";
+						condition = "=";
+					}
+					if (df.fieldtype == "Select" && df.options) {
 						options = df.options.split("\n");
 						if (options.length > 0 && options[0] != "") {
 							options.unshift("");
@@ -991,23 +1003,109 @@ class FilterArea {
 
 		fields.map((df) => {
 			this.list_view.page.add_field(df, this.standard_filters_wrapper);
+
+			const input_fieldtypes = [
+				"Data",
+				"Text",
+				"Small Text",
+				"Long Text",
+				"Code",
+				"Phone",
+				"Read Only",
+				"Barcode",
+			];
+
+			if (input_fieldtypes.includes(df.fieldtype)) {
+				df.match_type = df.condition || "=";
+				this.filter_field_with_match_type(df);
+			}
 		});
 	}
 
+	filter_field_with_match_type(df) {
+		setTimeout(() => {
+			const field = this.list_view.page.fields_dict[df.fieldname];
+			if (!field || !field.$wrapper) return;
+
+			const $input = field.$wrapper.find("input").first();
+			if (!$input.length || $input.closest(".input-group").length) return;
+
+			const getSymbol = (match_type) => (match_type === "=" ? "=" : "≈");
+
+			$input.wrap('<div class="input-group"></div>');
+			const $inputGroup = $input.parent();
+
+			const $dropdown = $(`
+            <div class="input-group-btn">
+                <button type="button"
+                    class="btn btn-default  match-type-dropdown-btn"
+                    data-toggle="dropdown"
+                    aria-haspopup="true"
+                    aria-expanded="false">
+                    ${getSymbol(df.match_type || "=")}
+
+                </button>
+                <ul class="dropdown-menu match-type-dropdown-menu dropdown-menu-right">
+                    <li class="dropdown-item" data-match-type="=">${__("Equals")}</li>
+                    <li class="dropdown-item" data-match-type="like">${__("Like")}</li>
+                </ul>
+            </div>
+        `);
+
+			$inputGroup.append($dropdown);
+
+			$dropdown.find(".dropdown-item").on("click", (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				$dropdown.find("button").dropdown("toggle");
+
+				const new_type = $(e.currentTarget).data("match-type");
+				const current_type = field.df.match_type || "=";
+
+				if (new_type === current_type) return;
+
+				field.df.match_type = new_type;
+				$dropdown.find("button").html(`${getSymbol(new_type)}`);
+
+				let value = field.get_value?.();
+				if (new_type === "=" && value) {
+					field.set_value(value.replace(/^%+|%+$/g, ""));
+				}
+
+				this.debounced_refresh_list_view();
+			});
+		}, 100);
+	}
 	get_standard_filters() {
 		const filters = [];
 		const fields_dict = this.list_view.page.fields_dict;
+
 		for (let key in fields_dict) {
 			let field = fields_dict[key];
 			let value = field.get_value();
 			if (value) {
-				if (field.df.condition === "like" && !value.includes("%")) {
-					value = "%" + value + "%";
+				let match_type = field.df.match_type || "=";
+				let condition;
+
+				if (match_type === "like") {
+					condition = "like";
+					if (typeof value === "string" && !value.includes("%")) {
+						value = "%" + value + "%";
+					}
+				} else if (match_type === "=") {
+					condition = "=";
+					if (typeof value === "string") {
+						value = value.replace(/^%+|%+$/g, "");
+					}
+				} else {
+					// For special conditions like "descendants of (inclusive)"
+					condition = field.df.condition || match_type;
 				}
+
 				filters.push([
 					field.df.doctype || this.list_view.doctype,
 					field.df.fieldname,
-					field.df.condition || "=",
+					condition,
 					value,
 				]);
 			}

@@ -895,7 +895,6 @@ class FilterArea {
 		this.standard_filters_wrapper = this.list_view.page.page_form.find(
 			".standard-filter-section"
 		);
-
 		let fields = [];
 
 		if (!this.list_view.settings.hide_name_filter) {
@@ -931,15 +930,6 @@ class FilterArea {
 		const doctype_fields = this.list_view.meta.fields;
 		const title_field = this.list_view.meta.title_field;
 
-		// @dokos
-		const standard_filter_fields = doctype_fields.filter(
-			(df) =>
-				df.fieldname === title_field ||
-				(df.in_standard_filter &&
-					frappe.model.is_value_type(df.fieldtype) &&
-					frappe.perm.has_perm(this.list_view.doctype, df.permlevel))
-		);
-
 		fields = fields.concat(
 			doctype_fields
 				.filter(
@@ -950,7 +940,7 @@ class FilterArea {
 				)
 				.map((df) => {
 					let options = df.options;
-					let condition = "=";
+					let condition = df.condition || "="; // @dokos
 					let fieldtype = df.fieldtype;
 					if (
 						[
@@ -969,36 +959,37 @@ class FilterArea {
 						condition = "=";
 					}
 					if (df.fieldtype == "Select" && df.options) {
-						options = df.options.split("\n");
-						if (options.length > 0 && options[0] != "") {
-							options.unshift("");
-							options = options.join("\n");
-						}
-					} else if (typeof options == "object") {
-						if (options.length > 0 && options[0].value) {
-							options.unshift({ value: "", label: "" });
+						if (typeof df.options == "string") { // @dokos
+							options = df.options.split("\n");
+							if (options.length > 0 && options[0] != "") {
+								options.unshift("");
+								options = options.join("\n");
+							}
+						} else if (typeof options == "object") {
+							if (options.length > 0 && options[0].value) {
+								options.unshift({ value: "", label: "" });
+							}
 						}
 					}
-				}
-				if (
-					df.fieldtype == "Link" &&
-					df.options &&
-					(frappe.boot.nested_set_doctypes || frappe.boot.treeviews).includes(df.options)
-				) {
-					condition = "descendants of (inclusive)";
-				}
+					if (
+						df.fieldtype == "Link" &&
+						df.options &&
+						(frappe.boot.nested_set_doctypes || frappe.boot.treeviews).includes(df.options) // @dokos
+					) {
+						condition = "descendants of (inclusive)";
+					}
 
-				return {
-					fieldtype: fieldtype,
-					label: __(df.label, null, df.parent),
-					options: options,
-					fieldname: df.fieldname,
-					condition: condition,
-					onchange: () => this.debounced_refresh_list_view(),
-					ignore_link_validation: fieldtype === "Dynamic Link",
-					is_filter: 1,
-				};
-			})
+					return {
+						fieldtype: fieldtype,
+						label: __(df.label, null, df.parent),
+						options: options,
+						fieldname: df.fieldname,
+						condition: condition,
+						onchange: () => this.debounced_refresh_list_view(),
+						ignore_link_validation: fieldtype === "Dynamic Link",
+						is_filter: 1,
+					};
+				})
 		);
 
 		fields.map((df) => {

@@ -190,9 +190,9 @@ frappe.views.BaseList = class BaseList {
 	}
 
 	setup_page_head() {
+		this.set_breadcrumbs();
 		this.set_title();
 		this.set_menu_items();
-		this.set_breadcrumbs();
 	}
 
 	set_title() {
@@ -959,7 +959,8 @@ class FilterArea {
 						condition = "=";
 					}
 					if (df.fieldtype == "Select" && df.options) {
-						if (typeof df.options == "string") { // @dokos
+						if (typeof df.options == "string") {
+							// @dokos
 							options = df.options.split("\n");
 							if (options.length > 0 && options[0] != "") {
 								options.unshift("");
@@ -974,7 +975,9 @@ class FilterArea {
 					if (
 						df.fieldtype == "Link" &&
 						df.options &&
-						(frappe.boot.nested_set_doctypes || frappe.boot.treeviews).includes(df.options) // @dokos
+						(frappe.boot.nested_set_doctypes || frappe.boot.treeviews).includes(
+							df.options
+						) // @dokos
 					) {
 						condition = "descendants of (inclusive)";
 					}

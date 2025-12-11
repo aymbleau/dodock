@@ -89,18 +89,22 @@ class FileUploader {
 			this.uploader.wrapper_ready = true;
 		}
 
-		watch(
-			() => this.uploader.files,
-			(files) => {
-				let all_private = files.every((file) => file.private);
-				if (this.dialog && this.can_toggle_private) {
-					this.dialog.set_secondary_action_label(
-						all_private ? __("Set all public") : __("Set all private")
-					);
-				}
-			},
-			{ deep: true }
-		);
+		if (this.dialog && forced_file_visibility) {
+			this.dialog.get_secondary_btn().hide();
+		} else {
+			watch(
+				() => this.uploader.files,
+				(files) => {
+					let all_private = files.every((file) => file.private);
+					if (this.dialog && this.can_toggle_private) {
+						this.dialog.set_secondary_action_label(
+							all_private ? __("Set all public") : __("Set all private")
+						);
+					}
+				},
+				{ deep: true }
+			);
+		}
 
 		watch(
 			() => this.uploader.trigger_upload,

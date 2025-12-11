@@ -1272,6 +1272,15 @@ def get_cached_value(doctype: str, name: str, fieldname: str = "name", as_dict: 
 	return values
 
 
+def get_single_value(setting: str, fieldname: str, /, *, as_dict: bool = False):
+	"""Return the cached value associated with the given fieldname from single DocType.
+
+	Usage:
+		telemetry_enabled = frappe.get_single_value("System Settings", "telemetry_enabled")
+	"""
+	return get_cached_value(setting, setting, fieldname=fieldname, as_dict=as_dict)
+
+
 _SingleDocument: TypeAlias = "Document"
 _NewDocument: TypeAlias = "Document"
 

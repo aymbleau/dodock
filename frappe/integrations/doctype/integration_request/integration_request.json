@@ -137,6 +137,39 @@
    "read_only": 1
   },
   {
+   "fieldname": "payment_gateway_controller",
+   "fieldtype": "Data",
+   "label": "Payment Gateway Controller",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "service_document",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Service Document Type",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_id",
+   "fieldtype": "Data",
+   "label": "Service Document ID",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Service Status",
+   "read_only": 1
+  },
+  {
    "fieldname": "response_headers",
    "fieldtype": "Code",
    "label": "Response Headers",

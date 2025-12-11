@@ -29,7 +29,10 @@ class IntegrationRequest(Document):
 		request_headers: DF.Code | None
 		request_id: DF.Data | None
 		response_headers: DF.Code | None
-		status: DF.Literal["", "Queued", "Authorized", "Completed", "Cancelled", "Failed"]
+		service_document: DF.Data | None
+		service_id: DF.Data | None
+		service_status: DF.Data | None
+		status: DF.Literal["", "Queued", "Authorized", "Completed", "Cancelled", "Failed", "Not Handled"]
 		url: DF.SmallText | None
 	# end: auto-generated types
 

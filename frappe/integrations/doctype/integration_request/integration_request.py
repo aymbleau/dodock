@@ -28,6 +28,7 @@ class IntegrationRequest(Document):
 		request_description: DF.Data | None
 		request_headers: DF.Code | None
 		request_id: DF.Data | None
+		response_headers: DF.Code | None
 		service_document: DF.Data | None
 		service_id: DF.Data | None
 		service_status: DF.Data | None

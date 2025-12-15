@@ -225,3 +225,20 @@ def get_website_rules():
 def validate_path(path: str):
 	if not PathResolver(path).is_valid_path():
 		frappe.throw(frappe._("Path {0} it not a valid path").format(frappe.bold(path)))
+
+
+def add_portal_redirect():
+	redirects = []
+	menu_items = frappe.get_single("Portal Settings").menu
+
+	for item in menu_items:
+		if check_if_webform_exists(item.route):
+			continue
+		redirects.append(
+			{
+				"source": item.route,
+				"target": f"/portal{item.route}",
+				"forward_query_parameters": True,
+			}
+		)
+	return redirects

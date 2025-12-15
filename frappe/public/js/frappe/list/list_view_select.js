@@ -73,7 +73,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 							action: () => frappe.set_route("report"),
 						};
 					}
-					this.setup_dropdown_in_sidebar("Report", reports, default_action);
+					this.setup_dropdown_in_navbar("Report", reports, default_action);
 				},
 			},
 			Dashboard: {
@@ -84,29 +84,8 @@ frappe.views.ListViewSelect = class ListViewSelect {
 				condition: available_views.includes("Calendar"),
 				action: () => this.set_route("calendar"),
 				current_view_handler: () => {
-					this.get_calendars("calendar").then((calendars) => {
-						let default_action;
-						if (this.list_view?.calendar_name === "default") {
-							if (frappe.model.can_create("Calendar View")) {
-								default_action = {
-									label: __("New {0}", [__("Calendar View")]),
-									action: () => frappe.set_route("Form", "Calendar View", "new"),
-								};
-							}
-						} else {
-							if (frappe.model.can_write("Calendar View")) {
-								default_action = {
-									label: __("Edit"),
-									action: () =>
-										frappe.set_route(
-											"Form",
-											"Calendar View",
-											this.list_view?.calendar_name
-										),
-								};
-							}
-						}
-						this.setup_dropdown_in_sidebar("Calendar", calendars, default_action);
+					this.get_calendars().then((calendars) => {
+						this.setup_dropdown_in_navbar("Calendar", calendars);
 					});
 				},
 			},
@@ -126,7 +105,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 							action: () => frappe.new_doc("Email Account"),
 						};
 					}
-					this.setup_dropdown_in_sidebar("Inbox", accounts, default_action);
+					this.setup_dropdown_in_navbar("Inbox", accounts, default_action);
 				},
 			},
 			Image: {
@@ -183,7 +162,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 		});
 	}
 
-	setup_dropdown_in_sidebar(view, items, default_action) {
+	setup_dropdown_in_navbar(view, items, default_action) {
 		let placeholder = __("Select {0}", [__(view)]);
 
 		if (items && items.length) {

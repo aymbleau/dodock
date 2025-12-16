@@ -41,6 +41,7 @@ frappe.views.BaseList = class BaseList {
 			this.setup_fields,
 			// make view
 			this.setup_page,
+			this.setup_side_overlay, // @dokos
 			this.setup_main_section,
 			this.setup_view,
 			this.setup_view_menu,
@@ -248,8 +249,8 @@ frappe.views.BaseList = class BaseList {
 				parent: this.views_menu,
 				page: this.page,
 				list_view: this,
-				icon_map: icon_map,
-				label_map: label_map,
+				icon_map: BaseList.icon_map, // @dokos
+				label_map: short_label_map, // @dokos
 			});
 		}
 	}
@@ -300,6 +301,18 @@ frappe.views.BaseList = class BaseList {
 
 	set_breadcrumbs() {
 		frappe.breadcrumbs.add(this.meta.module, this.doctype);
+	}
+
+	setup_side_overlay() {
+		// @dokos
+		if (this.page.disable_list_side_overlay) {
+			return;
+		}
+
+		this.list_sidebar_overlay = new frappe.views.list_overlay({
+			title: this.overlay_title,
+			parent: this.$page.find(".page-overlay"),
+		});
 	}
 
 	show_or_hide_sidebar() {

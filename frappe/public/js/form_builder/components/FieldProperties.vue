@@ -50,13 +50,9 @@ let docfield_df = computed(() => {
 					args.value.is_table_field = 1;
 				}
 			}
-
-			if (
-				String(store.form.selected_field.fieldtype).match(
-					/^(Button|Check|Currency|Int|Float|Fold|Percentage)$/
-				)
-			) {
-				df.max_height = "36px";
+			if (store.form.selected_field.fieldtype === "Data") {
+				df.fieldtype = "Select";
+				df.options = "\nEmail\nName\nPhone\nURL\nBarcode\nIBAN";
 			}
 		}
 

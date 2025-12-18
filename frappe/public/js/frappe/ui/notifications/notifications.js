@@ -254,7 +254,7 @@ class NotificationsView extends BaseNotificationsView {
 		if (this.container.find(".activity-status")) {
 			this.container.find(".activity-status").replaceWith(
 				`<a class="recent-item text-center text-muted"
-					href="/app/List/Notification Log">
+					href="/desk/List/Notification Log">
 					<div class="full-log-btn">${__("View Full Log")}</div>
 				</a>`
 			);
@@ -345,7 +345,7 @@ class NotificationsView extends BaseNotificationsView {
 					this.container.append(this.get_dropdown_item_html(notification_log));
 				});
 				this.container.append(`<a class="list-footer"
-					href="/app/List/Notification Log">
+					href="/desk/List/Notification Log">
 						<div class="full-log-btn">${__("See all Activity")}</div>
 					</a>`);
 			} else {
@@ -483,10 +483,8 @@ class EventsView extends BaseNotificationsView {
 					participants = frappe.avatar_group(event.participants, 3);
 				}
 
-				return `<a class="recent-item event" href="/app/${frappe.router.slug(
-					this.calendar
-				)}/${event.name}">
-					<div class="event-border" style="border-color: ${color}"></div>
+				return `<a class="recent-item event" href="/desk/event/${event.name}">
+					<div class="event-border" style="border-color: ${event.color}"></div>
 					<div class="event-item">
 						<div class="event-subject">${event.title || event[field_map["title"]]}</div>
 						<div class="event-time">${time}</div>

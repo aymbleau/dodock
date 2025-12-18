@@ -588,6 +588,18 @@ standard_help_items = [
 		"action": "frappe.ui.toolbar.show_shortcuts(event)",
 		"is_standard": 1,
 	},
+	{
+		"item_label": "System Health",
+		"item_type": "Route",
+		"route": "/desk/system-health-report",
+		"is_standard": 1,
+	},
+	{
+		"item_label": "Frappe Support",
+		"item_type": "Route",
+		"route": "https://frappe.io/support",
+		"is_standard": 1,
+	},
 ]
 
 # log doctype cleanups to automatically add in log settings

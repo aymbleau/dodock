@@ -61,21 +61,11 @@ frappe.views.FileView = class FileView extends frappe.views.ListView {
 		const last_folder = route[route.length - 1];
 		if (last_folder === "File") return;
 
-		const home_index = route.indexOf(frappe.boot.home_folder);
-		const new_route = home_index ? route.slice(home_index + 1) : [];
-		if (last_folder !== "File" && new_route.length) {
-			frappe.breadcrumbs.add({
-				type: "Custom",
-				label: __(last_folder),
-				route: `/app/file/view/${frappe.boot.home_folder}/${new_route.join("/")}`,
-			});
-		} else {
-			frappe.breadcrumbs.add({
-				type: "Custom",
-				label: __("Home"),
-				route: `/app/file/view/${frappe.boot.home_folder}`,
-			});
-		}
+		frappe.breadcrumbs.add({
+			type: "Custom",
+			label: __("Home"),
+			route: "/desk/List/File/Home",
+		});
 	}
 
 	setup_defaults() {
@@ -360,7 +350,7 @@ frappe.views.FileView = class FileView extends frappe.views.ListView {
 						acc += "/" + curr;
 					}
 					return acc;
-				}, "/app/file/view");
+				}, "/desk/file/view");
 
 				return `<a href="${route}">${title}</a>`;
 			})
@@ -400,7 +390,7 @@ frappe.views.FileView = class FileView extends frappe.views.ListView {
 	}
 
 	get_route_url(file) {
-		return file.is_folder ? "/app/file/view/" + file.name : this.get_form_link(file);
+		return file.is_folder ? "/desk/List/File/" + file.name : this.get_form_link(file);
 	}
 
 	get_creation_date(file) {

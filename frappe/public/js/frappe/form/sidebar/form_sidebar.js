@@ -44,6 +44,17 @@ frappe.ui.form.Sidebar = class {
 		this.refresh();
 	}
 
+	bind_skip_link() {
+		// @dokos
+		this.skip_link.on("click", (event) => {
+			event.preventDefault();
+			const main = this.frm.body.get(0);
+			main.setAttribute("tabindex", -1);
+			main.focus();
+			main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+		});
+	}
+
 	set_form_indicator() {
 		let indicator = frappe.get_indicator(this.frm.doc);
 		if (indicator) {

@@ -61,11 +61,21 @@ frappe.views.FileView = class FileView extends frappe.views.ListView {
 		const last_folder = route[route.length - 1];
 		if (last_folder === "File") return;
 
-		frappe.breadcrumbs.add({
-			type: "Custom",
-			label: __("Home"),
-			route: "/desk/List/File/Home",
-		});
+		const home_index = route.indexOf(frappe.boot.home_folder); // @dokos
+		const new_route = home_index ? route.slice(home_index + 1) : [];
+		if (last_folder !== "File" && new_route.length) {
+			frappe.breadcrumbs.add({
+				type: "Custom",
+				label: __(last_folder),
+				route: `/desk/file/view/${frappe.boot.home_folder}/${new_route.join("/")}`,
+			});
+		} else {
+			frappe.breadcrumbs.add({
+				type: "Custom",
+				label: __("Home"),
+				route: `/desk/file/view/${frappe.boot.home_folder}`,
+			});
+		}
 	}
 
 	setup_defaults() {

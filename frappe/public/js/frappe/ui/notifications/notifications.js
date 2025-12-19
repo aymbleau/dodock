@@ -482,8 +482,10 @@ class EventsView extends BaseNotificationsView {
 				if (event.participants) {
 					participants = frappe.avatar_group(event.participants, 3);
 				}
-
-				return `<a class="recent-item event" href="/desk/event/${event.name}">
+				// @dokos
+				return `<a class="recent-item event" href="/desk/${frappe.router.slug(
+					this.calendar
+				)}/${event.name}">
 					<div class="event-border" style="border-color: ${event.color}"></div>
 					<div class="event-item">
 						<div class="event-subject">${event.title || event[field_map["title"]]}</div>

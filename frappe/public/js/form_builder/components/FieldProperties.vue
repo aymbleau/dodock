@@ -42,7 +42,11 @@ let docfield_df = computed(() => {
 			df.max_height = "";
 			args.value = {};
 
-			if (["Table", "Link"].includes(store.form.selected_field.fieldtype)) {
+			if (
+				["Table MultiSelect", "Table", "Link"].includes(
+					store.form.selected_field.fieldtype
+				)
+			) {
 				df.fieldtype = "Link";
 				df.options = "DocType";
 

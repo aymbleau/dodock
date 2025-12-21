@@ -246,6 +246,6 @@ def sendmail(
 	# build email queue and send the email if send_now is True.
 
 	q = builder.process(send_now=False)
-	if now:
+	if q and now:  # @dokos
 		frappe.db.after_commit.add(q.send)
 	return q

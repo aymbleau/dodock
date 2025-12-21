@@ -36,10 +36,10 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 								"style": "primary",
 								"text": "Go to the document",
 								"type": "button",
-								"url": f"{TEST_SITE}/app/user/Administrator",
+								"url": f"{TEST_SITE}/desk/user/Administrator",
 							}
 						],
-						"fallback": f"See the document at {TEST_SITE}/app/user/Administrator",
+						"fallback": f"See the document at {TEST_SITE}/desk/user/Administrator",
 					}
 				],
 				"text": "Test",
@@ -52,7 +52,7 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 				"attachments": [
 					{
 						"title": "Document link",
-						"title_link": f"{TEST_SITE}/app/user/Administrator",
+						"title_link": f"{TEST_SITE}/desk/user/Administrator",
 					}
 				],
 				"text": "Test",
@@ -61,12 +61,12 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 
 		self.assertDictEqual(
 			GoogleChatParameters(**args).get_data(),
-			{"text": f"Test\n<{TEST_SITE}/app/user/Administrator|Document link>"},
+			{"text": f"Test\n<{TEST_SITE}/desk/user/Administrator|Document link>"},
 		)
 
 		self.assertDictEqual(
 			MattermostParameters(**args).get_data(),
-			{"text": f"Test\n<{TEST_SITE}/app/user/Administrator|Document link>"},
+			{"text": f"Test\n<{TEST_SITE}/desk/user/Administrator|Document link>"},
 		)
 
 		self.assertDictEqual(
@@ -74,7 +74,7 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 			{
 				"avatar_url": f"{TEST_SITE}/assets/frappe/images/dokos-logo-round.png",
 				"content": "Test",
-				"embeds": [{"title": "Document link", "url": f"{TEST_SITE}/app/user/Administrator"}],
+				"embeds": [{"title": "Document link", "url": f"{TEST_SITE}/desk/user/Administrator"}],
 				"username": "Dodock",
 			},
 		)

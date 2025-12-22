@@ -190,7 +190,7 @@ ignore = [
     "UP030", # Use implicit references for positional format fields (translations)
     "UP031", # Use format specifiers instead of percent format
     "UP032", # Use f-string instead of `format` call (translations)
-    "UP038", # instanceof call with tuple argument
+    "UP037", # quoted annotations
 ]
 typing-modules = ["frappe.types.DF"]
 

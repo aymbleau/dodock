@@ -16,7 +16,11 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_email_notifications_enabled_for_type,
 )
 from frappe.desk.reportview import get_filters_cond
-from frappe.model.document import Document
+from frappe.integrations.doctype.google_calendar.google_calendar import (
+	format_date_according_to_google_calendar,
+	get_google_calendar_object,
+	get_timezone_naive_datetime,
+)
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.utils import (
 	cint,
@@ -90,12 +94,12 @@ class Event(WebsiteGenerator):
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
-		google_meet_link: DF.SmallText | None
+		image: DF.AttachImage | None
 		links: DF.Table[DynamicLink]
 		location: DF.Data | None
-		monday: DF.Check
 		notifications: DF.Table[EventNotifications]
-		pulled_from_google_calendar: DF.Check
+		portal_print_format: DF.Link | None
+		published: DF.Check
 		reference_docname: DF.DynamicLink | None
 		reference_doctype: DF.Link | None
 		repeat_this_event: DF.Check

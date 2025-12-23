@@ -26,17 +26,55 @@
         "items": {
          "type": "string"
         },
-        "minItems": 2,
-        "maxItems": 2
-       }
-      ]
-     }
-    },
-    "required": {
-     "type": "boolean"
-    },
-    "allowCreate": {
-     "type": "boolean"
+        "variant": {
+          "type": "string",
+          "enum": [
+            "subtle",
+            "outline",
+            "ghost"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "filters": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "allowCreate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "doctype"
+      ],
+      "additionalProperties": false
     }
    },
    "required": [

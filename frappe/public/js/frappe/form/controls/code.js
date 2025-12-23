@@ -100,31 +100,35 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 		}, 300);
 
 		// setup autocompletion when it is set the first time
-		Object.defineProperty(this.df, "autocompletions", {
-			configurable: true,
-			get() {
-				return this._autocompletions || [];
-			},
-			set: (value) => {
-				let getter = value;
-				if (typeof getter !== "function") {
-					getter = () => value;
-				}
-				if (!this._autocompletions) {
-					this._autocompletions = [];
-				}
 
-				if (value.length > 0) {
-					this._autocompletions.push(getter);
-					this.setup_autocompletion();
-				} else {
-					this.editor.setOptions({
-						enableBasicAutocompletion: false,
-						enableLiveAutocompletion: false,
-					});
-				}
-			},
-		});
+		if (!("autocompletions" in this.df)) {
+			// @dokos
+			Object.defineProperty(this.df, "autocompletions", {
+				configurable: true,
+				get() {
+					return this._autocompletions || [];
+				},
+				set: (value) => {
+					let getter = value;
+					if (typeof getter !== "function") {
+						getter = () => value;
+					}
+					if (!this._autocompletions) {
+						this._autocompletions = [];
+					}
+
+					if (value.length > 0) {
+						this._autocompletions.push(getter);
+						this.setup_autocompletion();
+					} else {
+						this.editor.setOptions({
+							enableBasicAutocompletion: false,
+							enableLiveAutocompletion: false,
+						});
+					}
+				},
+			});
+		}
 	}
 
 	setup_autocompletion(customGetCompletions) {

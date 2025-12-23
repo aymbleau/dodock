@@ -202,6 +202,17 @@ frappe.views.BaseList = class BaseList {
 
 	setup_view_menu() {
 		if (frappe.boot.desk_settings.view_switcher && !this.meta.force_re_route_to_default_view) {
+			const icon_map = {
+				Image: "image",
+				List: "list",
+				Report: "sheet",
+				Calendar: "calendar",
+				Gantt: "gantt",
+				Kanban: "kanban",
+				Dashboard: "dashboard",
+				Map: "map",
+			};
+
 			const label_map = {
 				List: __("List View"),
 				Report: __("Report View"),

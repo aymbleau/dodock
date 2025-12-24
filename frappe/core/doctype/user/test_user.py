@@ -308,6 +308,8 @@ class TestUser(IntegrationTestCase):
 		user.flags.create_contact_immediately = True
 		user.insert(ignore_permissions=True, ignore_if_duplicate=True)
 
+		time.sleep(5)  # @dokos: trying to avoid deadlock in db
+
 		frappe.rename_doc("User", user.name, new_name)
 		self.assertTrue(frappe.db.exists("Notification Settings", new_name))
 

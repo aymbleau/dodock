@@ -254,8 +254,8 @@ def get_doc_path(module: str, doctype: str, name: str) -> str:
 
 def reload_doc(
 	module: str,
-	dt: str = None,
-	dn: str = None,
+	dt: str | None = None,
+	dn: str | None = None,
 	force: bool = False,
 	reset_permissions: bool = False,
 ):
@@ -344,11 +344,8 @@ def get_app_publisher(module: str) -> str:
 
 
 def make_boilerplate(
-	template: str,
-	doc: Union["Document", "frappe._dict"],
-	opts: Union[dict, "frappe._dict"] = None,
-	module: str = "core",
-):
+	template: str, doc: "Document" | "frappe._dict", opts: dict | "frappe._dict" = None, module: str = "core"
+):  # @dokos
 	target_path = get_doc_path(doc.module, doc.doctype, doc.name)
 	template_name = template.replace("controller", scrub(doc.name))
 	if template_name.endswith("._py"):

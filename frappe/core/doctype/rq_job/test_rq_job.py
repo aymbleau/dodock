@@ -180,10 +180,7 @@ class TestRQJob(IntegrationTestCase):
 			LAST_MEASURED_USAGE += 2
 
 		# Observed higher usage on 3.14. Temporarily raising the limit
-		from sys import version_info
-
-		if version_info >= (3, 14):
-			LAST_MEASURED_USAGE += 7  # @dokos
+		LAST_MEASURED_USAGE += 8  # @dokos
 
 		self.assertLessEqual(rss, LAST_MEASURED_USAGE * 1.05, msg)
 

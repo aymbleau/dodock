@@ -403,7 +403,7 @@ class Email:
 		if self.mail["Date"]:
 			try:
 				utc = email.utils.mktime_tz(email.utils.parsedate_tz(self.mail["Date"]))
-				utc_dt = datetime.datetime.fromtimestamp(utc, tz=datetime.timezone.utc)
+				utc_dt = datetime.datetime.fromtimestamp(utc, tz=datetime.UTC)
 				self.date = convert_utc_to_system_timezone(utc_dt).strftime("%Y-%m-%d %H:%M:%S")
 			except Exception:
 				self.date = now()
@@ -735,7 +735,10 @@ class InboundMail(Email):
 			return
 
 		return Communication.find_one_by_filters(
-			message_id=self.message_id, email_account=self.email_account.name, sent_or_received="Received", order_by="creation DESC"
+			message_id=self.message_id,
+			email_account=self.email_account.name,
+			sent_or_received="Received",
+			order_by="creation DESC",
 		)
 
 	def is_sender_same_as_receiver(self):
@@ -784,7 +787,7 @@ class InboundMail(Email):
 
 		communication = Communication.find_one_by_filters(
 			message_id=self.in_reply_to, order_by="creation DESC"
-		) # @dokos
+		)  # @dokos
 		if not communication:
 			if self.parent_email_queue() and self.parent_email_queue().communication:
 				communication = Communication.find(self.parent_email_queue().communication, ignore_error=True)

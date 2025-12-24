@@ -361,6 +361,23 @@ class Event(WebsiteGenerator):
 	def show_permission_error(self):
 		frappe.throw(_("This event is not publicly available"), frappe.PermissionError)
 
+	def remove_event_from_user_settings(self):
+		user_settings = get_user_settings("Event", for_update=True)
+		if user_settings:
+			user_settings = json.loads(user_settings)
+
+			if "notifications" in user_settings:
+				notifications = user_settings.get("notifications")
+				completedEvents = notifications.get("completedEvents", [])
+				if self.name in completedEvents:
+					completedEvents.remove(self.name)
+					notifications["completedEvents"] = completedEvents
+				updated_notifications = notifications
+				user_settings["notifications"] = updated_notifications
+
+			update_user_settings("Event", json.dumps(user_settings), for_update=True)
+			sync_user_settings()
+
 
 def get_list_context(context=None):
 	context.update(
@@ -408,23 +425,6 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 
 	title_past = frappe._dict(list_split=True, title=_("Past Events"))
 	return [*future_events, title_past, *past_events]
-
-	def remove_event_from_user_settings(self):
-		user_settings = get_user_settings("Event", for_update=True)
-		if user_settings:
-			user_settings = json.loads(user_settings)
-
-			if "notifications" in user_settings:
-				notifications = user_settings.get("notifications")
-				completedEvents = notifications.get("completedEvents", [])
-				if self.name in completedEvents:
-					completedEvents.remove(self.name)
-					notifications["completedEvents"] = completedEvents
-				updated_notifications = notifications
-				user_settings["notifications"] = updated_notifications
-
-			update_user_settings("Event", json.dumps(user_settings), for_update=True)
-			sync_user_settings()
 
 
 @frappe.whitelist()

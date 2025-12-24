@@ -304,7 +304,9 @@ class TestUser(IntegrationTestCase):
 				"new_password": "Eastern_43A1W",
 				"roles": [{"doctype": "Has Role", "parentfield": "roles", "role": "System Manager"}],
 			}
-		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+		)
+		user.flags.create_contact_immediately = True
+		user.insert(ignore_permissions=True, ignore_if_duplicate=True)
 
 		frappe.rename_doc("User", user.name, new_name)
 		self.assertTrue(frappe.db.exists("Notification Settings", new_name))

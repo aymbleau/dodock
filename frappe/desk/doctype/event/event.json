@@ -14,13 +14,14 @@
   "event_category",
   "event_type",
   "color",
-  "send_reminder",
+  "location",
   "column_break_4",
   "starts_on",
   "ends_on",
   "rrule",
   "status",
   "sender",
+  "attending",
   "all_day",
   "repeat_this_event",
   "repeat",
@@ -43,14 +44,17 @@
   "display_public_files",
   "visible_for",
   "role",
-  "participants",
+  "participants_tab",
   "event_participants",
   "section_break_vrfm",
   "reference_doctype",
   "column_break_wbfb",
   "reference_docname",
   "section_break_mfuj",
-  "links"
+  "links",
+  "notifications_tab",
+  "send_reminder",
+  "notifications"
  ],
  "fields": [
   {
@@ -141,10 +145,9 @@
    "width": "300px"
   },
   {
-   "fieldname": "participants",
+   "fieldname": "participants_tab",
    "fieldtype": "Tab Break",
-   "label": "Participants and References",
-   "oldfieldtype": "Section Break"
+   "label": "Participants and References"
   },
   {
    "fieldname": "event_participants",
@@ -322,6 +325,28 @@
   {
    "fieldname": "section_break_mfuj",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notifications"
+  },
+  {
+   "fieldname": "notifications",
+   "fieldtype": "Table",
+   "label": "Notifications",
+   "options": "Event Notifications"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "attending",
+   "fieldtype": "Select",
+   "label": "Attending",
+   "options": "\nYes\nNo\nMaybe"
   }
  ],
  "has_web_view": 1,
@@ -332,11 +357,11 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2025-09-09 18:51:05.598247",
+ "modified": "2025-12-23 21:27:09.289616",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",
- "naming_rule": "Expression (old style)",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {

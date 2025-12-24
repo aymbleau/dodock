@@ -21,6 +21,7 @@ from frappe.integrations.doctype.google_calendar.google_calendar import (
 	get_google_calendar_object,
 	get_timezone_naive_datetime,
 )
+from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.utils import (
 	cint,
 	format_datetime,
@@ -77,10 +78,12 @@ class Event(WebsiteGenerator):
 
 	if TYPE_CHECKING:
 		from frappe.core.doctype.dynamic_link.dynamic_link import DynamicLink
+		from frappe.desk.doctype.event_notifications.event_notifications import EventNotifications
 		from frappe.desk.doctype.event_participants.event_participants import EventParticipants
 		from frappe.types import DF
 
 		all_day: DF.Check
+		attending: DF.Literal["", "Yes", "No", "Maybe"]
 		color: DF.Color | None
 		description: DF.TextEditor | None
 		display_public_files: DF.Check
@@ -93,6 +96,8 @@ class Event(WebsiteGenerator):
 		google_calendar_id: DF.Data | None
 		image: DF.AttachImage | None
 		links: DF.Table[DynamicLink]
+		location: DF.Data | None
+		notifications: DF.Table[EventNotifications]
 		portal_print_format: DF.Link | None
 		published: DF.Check
 		reference_docname: DF.DynamicLink | None
@@ -182,6 +187,8 @@ class Event(WebsiteGenerator):
 		)
 		for communication in communications:
 			frappe.delete_doc("Communication", communication, force=True)
+
+		self.remove_event_from_user_settings()
 
 	def sync_communication(self):
 		if not self.event_participants:
@@ -354,6 +361,23 @@ class Event(WebsiteGenerator):
 	def show_permission_error(self):
 		frappe.throw(_("This event is not publicly available"), frappe.PermissionError)
 
+	def remove_event_from_user_settings(self):
+		user_settings = get_user_settings("Event", for_update=True)
+		if user_settings:
+			user_settings = json.loads(user_settings)
+
+			if "notifications" in user_settings:
+				notifications = user_settings.get("notifications")
+				completedEvents = notifications.get("completedEvents", [])
+				if self.name in completedEvents:
+					completedEvents.remove(self.name)
+					notifications["completedEvents"] = completedEvents
+				updated_notifications = notifications
+				user_settings["notifications"] = updated_notifications
+
+			update_user_settings("Event", json.dumps(user_settings), for_update=True)
+			sync_user_settings()
+
 
 def get_list_context(context=None):
 	context.update(
@@ -404,6 +428,23 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 
 
 @frappe.whitelist()
+def update_attending_status(event_name, attendee, status):
+	event_doc = frappe.get_doc("Event", event_name)
+
+	if event_doc.owner == attendee == frappe.session.user:
+		frappe.db.set_value("Event", event_name, "attending", status)
+		return
+
+	for participant in event_doc.event_participants:
+		if participant.email == attendee:
+			frappe.db.set_value("Event Participants", participant.name, "attending", status)
+			return
+
+	if not has_permission(event_doc, user=attendee):
+		frappe.throw(_("You are not allowed to update the status of this event."))
+
+
+@frappe.whitelist()
 def delete_communication(event, reference_doctype, reference_docname):
 	if isinstance(event, str):
 		event = json.loads(event)
@@ -431,12 +472,21 @@ def get_permission_query_conditions(user):
 	query = f"""(`tabEvent`.`event_type`='Public' or `tabEvent`.`owner`={frappe.db.escape(user)})"""
 	if shared_events := frappe.share.get_shared("Event", user=user):
 		query += f" or `tabEvent`.`name` in ({', '.join([frappe.db.escape(e) for e in shared_events])})"
+
+	query += f" or exists (select 'x' from `tabEvent Participants` ep where ep.parent=`tabEvent`.name and ep.email={frappe.db.escape(user)})"
+
 	return query
 
 
-def has_permission(doc, user):
+def has_permission(doc, ptype=None, user=None):
 	if doc.event_type == "Public" or doc.owner == user:
 		return True
+
+	for participant in doc.event_participants:
+		if participant.email == user:
+			if ptype in ["write", "create", "delete"]:
+				return False
+			return True
 
 	return False
 

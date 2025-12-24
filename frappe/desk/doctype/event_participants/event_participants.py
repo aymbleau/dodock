@@ -14,6 +14,8 @@ class EventParticipants(Document):
 		from frappe.types import DF
 
 		contact: DF.Link
+		attending: DF.Literal["", "Yes", "No", "Maybe"]
+		email: DF.Data | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data

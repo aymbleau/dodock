@@ -28,6 +28,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				<div id="heatmap-${frappe.model.scrub(this.frm.doctype)}" class="heatmap"></div>
 				<div class="text-muted small heatmap-message hidden"></div>
 			`,
+			fieldname: "form_dashboard_heatmap",
 		});
 
 		this.chart_area = this.make_section({
@@ -36,6 +37,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			hidden: 1,
 			collapsible: 1,
 			is_dashboard_section: 1,
+			fieldname: "form_dashboard_chart",
 		});
 
 		this.stats_area_row = $(`<div class="row"></div>`);
@@ -46,17 +48,19 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			collapsible: 1,
 			is_dashboard_section: 1,
 			body_html: this.stats_area_row,
+			fieldname: "form_dashboard_stats",
 		});
 
 		this.transactions_area = $(`<div class="transactions"></div>`);
 
 		this.links_area = this.make_section({
 			label: __("Connections"),
-			hide_label: true,
 			css_class: "form-links",
 			hidden: 1,
+			collapsible: 1,
 			is_dashboard_section: 1,
 			body_html: this.transactions_area,
+			fieldname: "form_dashboard_links",
 		});
 	}
 

@@ -13,14 +13,32 @@
      "items": {
       "type": "object",
       "properties": {
-       "label": {
+       "as": {
         "type": "string"
        },
-       "icon": {
-        "type": "string"
+       "tabs": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "icon": {
+           "type": "string"
+          },
+          "route": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "label"
+         ],
+         "additionalProperties": false
+        }
        },
-       "route": {
-        "type": "string"
+       "vertical": {
+        "type": "boolean"
        }
       },
       "required": [

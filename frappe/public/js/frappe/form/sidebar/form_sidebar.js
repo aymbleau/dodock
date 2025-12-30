@@ -47,6 +47,17 @@ frappe.ui.form.Sidebar = class {
 		this.toolbar.setup_editable_title(form_sidebar_text);
 	}
 
+	bind_skip_link() {
+		// @dokos
+		this.skip_link.on("click", (event) => {
+			event.preventDefault();
+			const main = this.frm.body.get(0);
+			main.setAttribute("tabindex", -1);
+			main.focus();
+			main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+		});
+	}
+
 	setup_keyboard_shortcuts() {
 		// add assignment shortcut
 		let assignment_link = this.sidebar.find(".add-assignment");

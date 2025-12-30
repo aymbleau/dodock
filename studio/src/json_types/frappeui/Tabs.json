@@ -13,32 +13,14 @@
      "items": {
       "type": "object",
       "properties": {
-       "as": {
+       "label": {
         "type": "string"
        },
-       "tabs": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "label": {
-           "type": "string"
-          },
-          "icon": {
-           "type": "string"
-          },
-          "route": {
-           "type": "string"
-          }
-         },
-         "required": [
-          "label"
-         ],
-         "additionalProperties": false
-        }
+       "icon": {
+        "type": "string"
        },
-       "vertical": {
-        "type": "boolean"
+       "route": {
+        "type": "string"
        }
       },
       "required": [
@@ -48,8 +30,7 @@
      }
     },
     "vertical": {
-     "type": "object",
-     "additionalProperties": false
+     "type": "boolean"
     }
    },
    "required": [

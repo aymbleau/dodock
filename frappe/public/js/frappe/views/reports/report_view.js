@@ -254,8 +254,6 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 			return;
 		}
 		this.setup_datatable(this.data);
-		this.datatable.bodyScrollable.style.removeProperty("height"); // @dokos
-		this.datatable.bodyScrollable.style.height = Math.max(this.data.length, 40) + "vw"; // @dokos
 	}
 
 	get_count_element() {
@@ -333,7 +331,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 
 	setup_datatable(values) {
 		this.$datatable_wrapper.empty();
-		this.datatable = new window.DataTable(this.$datatable_wrapper[0], {
+		this.datatable = new DataTable(this.$datatable_wrapper[0], {
 			columns: this.columns,
 			data: this.get_data(values),
 			getEditor: this.get_editing_object.bind(this),

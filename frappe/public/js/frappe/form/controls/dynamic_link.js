@@ -14,10 +14,10 @@ frappe.ui.form.ControlDynamicLink = class ControlDynamicLink extends frappe.ui.f
 			options = cur_page.page?.page?.get_form_values()?.[this.df.options];
 			if (!options) {
 				const selector = `input[data-fieldname="${this.df.options}"]`;
-				const input = $(cur_page.page).find(selector);
-				if (input) {
-					options = input.val();
-				}
+				let input = $(cur_page.page).find(selector);
+				options = input.length
+					? input.val()
+					: frappe.model.get_value(this.df.parent, this.docname, this.df.options);
 			}
 		}
 

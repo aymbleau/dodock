@@ -393,7 +393,7 @@ export default class ChartWidget extends Widget {
 
 		this.filter_button = $(
 			`<div class="filter-chart btn btn-xs pull-right">
-				${frappe.utils.icon("filter", "sm")}
+				${frappe.utils.icon("funnel", "sm")}
 			</div>`
 		);
 
@@ -527,7 +527,7 @@ export default class ChartWidget extends Widget {
 				class="btn btn-xs btn-secondary chart-menu"
 			>
 				<svg class="icon icon-sm">
-					<use href="#icon-dot-horizontal">
+					<use href="#icon-ellipsis">
 					</use>
 				</svg>
 			</button>

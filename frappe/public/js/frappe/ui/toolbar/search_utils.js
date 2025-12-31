@@ -66,7 +66,6 @@ frappe.search.utils = {
 		find(values, keywords, function (match) {
 			const route = match[1];
 			const out = { route: route };
-			const me = this; // @dokos
 
 			if (route[0] === "Form") {
 				const doctype = route[1];

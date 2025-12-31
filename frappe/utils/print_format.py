@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.translate import print_language
-from frappe.utils import scrub_urls
+from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
 no_cache = 1
@@ -262,55 +262,44 @@ def report_to_pdf(html, orientation="Landscape"):
 
 
 @frappe.whitelist()
-def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docname=None):
-	html = get_formatted_letter(title, html, letterhead)
-	pdf = get_pdf(html)
+def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str | None = None) -> dict:
+	"""Render letterhead HTML (header/footer) with Jinja for report printing."""
 
-	if attach:
+	if not frappe.has_permission("Letter Head", "read"):
+		return {}
+
+	if isinstance(doc, str):
 		try:
-			private_files = frappe.get_site_path("private", "files")
-			fname = os.path.join(private_files, f"{title}-{frappe.generate_hash(length=6)}.pdf")
-			with open(fname, "wb") as f:
-				f.write(pdf)
-
-			new_file = frappe.get_doc(
-				{
-					"doctype": "File",
-					"file_name": title,
-					"attached_to_doctype": doctype,
-					"attached_to_name": docname,
-					"is_private": 1,
-					"file_url": "/private/files/" + fname.split("/private/files/")[1],
-				}
-			)
-			new_file.insert()
+			doc = json.loads(doc)
 		except Exception:
-			frappe.log_error("Letter error", frappe.get_traceback())
+			doc = {}
 
-	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
-	frappe.local.response.filecontent = pdf
-	frappe.local.response.type = "pdf"
-
-
-def get_formatted_letter(title, message, letterhead=None):
-	no_letterhead = True
-
-	if letterhead:
-		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")
-		no_letterhead = False
-
-	rendered_letter = frappe.get_template("templates/letters/standard.html").render(
-		{
-			"content": message,
-			"title": title,
-			"letter_head": letter_head,
-			"no_letterhead": no_letterhead,
-		}
+	letter_head = frappe._dict(
+		frappe.db.get_value(
+			"Letter Head",
+			letterhead or {"is_default": 1},
+			["content", "footer", "header_script", "footer_script"],
+			as_dict=True,
+		)
+		or {}
 	)
 
-	html = scrub_urls(rendered_letter)
+	context_doc = frappe._dict(doc or {})
+	rendered = {}
 
-	return html
+	if letter_head.content:
+		header = render_template(letter_head.content, {"doc": context_doc})
+		if letter_head.header_script:
+			header += f"\n<script>\n{letter_head.header_script}\n</script>\n"
+		rendered["header"] = header
+
+	if letter_head.footer:
+		footer = render_template(letter_head.footer, {"doc": context_doc})
+		if letter_head.footer_script:
+			footer += f"\n<script>\n{letter_head.footer_script}\n</script>\n"
+		rendered["footer"] = footer
+
+	return rendered
 
 
 @frappe.whitelist()

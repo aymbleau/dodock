@@ -1774,8 +1774,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 	}
 
 	get_applied_filters(filters) {
-		// Return filters which are not hidden_due_to_dependency
-		// Filters with Label as key and Value as value
 		const applied_filters = {};
 
 		for (const [key, value] of Object.entries(filters)) {

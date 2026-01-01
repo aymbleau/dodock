@@ -185,4 +185,9 @@
 			min-width: 1em; // Make buttons smaller
 		}
 	}
+
+	.multiselect-list .dropdown-toggle::after {
+		float: right;
+		margin-top: 0.4em;
+	}
 }

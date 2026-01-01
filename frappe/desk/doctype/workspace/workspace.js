@@ -23,7 +23,6 @@ frappe.ui.form.on("Workspace", {
 		let message = __("Please click Edit on the Workspace for best results");
 
 		frm.set_df_property("is_standard", "read_only", !frappe.boot.developer_mode); // @dokos
-		frm.set_df_property("extends_page", "read_only", !frappe.boot.developer_mode); // @dokos
 		if (
 			(frm.doc.for_user && frm.doc.for_user !== frappe.session.user) ||
 			(frm.doc.public && !frappe.user.has_role("Workspace Manager"))

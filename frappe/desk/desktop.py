@@ -31,23 +31,6 @@ def handle_not_exist(fn):
 	return wrapper
 
 
-@request_cache
-def get_workspace_extensions():
-	# @dokos(function)
-	out: dict[str, list[str]] = {}
-
-	if frappe.conf.developer_mode:
-		return out
-
-	items = frappe.get_all(
-		"Workspace", fields=["extends_page", "name"], filters={"extends_page": ("is", "set")}, as_list=True
-	)
-	for k, v in items:
-		out[k] = out.get(k) or []
-		out[k].append(v)
-	return out
-
-
 class Workspace:
 	def __init__(self, page, minimal=False):
 		self.page_name = page.get("name")
@@ -60,7 +43,6 @@ class Workspace:
 		self.allowed_modules = self.get_cached("user_allowed_modules", self.get_allowed_modules)
 
 		self.doc = frappe.get_cached_doc("Workspace", self.page_name)
-		self.doc.extensions = get_workspace_extensions().get(self.page_name) or []  # @dokos
 
 		if (
 			self.doc
@@ -299,9 +281,6 @@ class Workspace:
 				new_card["original_label"] = new_card["label"]  # @dokos
 				new_card["label"] = _(new_card["label"])
 
-				if new_card.get("parent") in self.doc.extensions:
-					new_card["extension"] = True  # @dokos
-
 				new_data.append(new_card)
 
 		return new_data
@@ -311,9 +290,6 @@ class Workspace:
 		all_charts = []
 		if frappe.has_permission("Dashboard Chart", throw=False):
 			charts = self.doc.charts
-
-			for extension in self.doc.extensions:
-				charts.extend(frappe.get_cached_doc("Workspace", extension).charts)  # @dokos
 
 			for chart in charts:
 				if frappe.has_permission("Dashboard Chart", doc=chart.chart_name):
@@ -337,9 +313,6 @@ class Workspace:
 		items = []
 		shortcuts = self.doc.shortcuts
 
-		for extension in self.doc.extensions:
-			shortcuts.extend(frappe.get_cached_doc("Workspace", extension).shortcuts)  # @dokos
-
 		for item in shortcuts:
 			new_item = item.as_dict().copy()
 			if self.is_item_allowed(item.link_to, item.type) and _in_active_domains(item):
@@ -354,9 +327,6 @@ class Workspace:
 				new_item["original_label"] = item.label if item.label else item.link_to  # @dokos
 				new_item["label"] = _(item.label) if item.label else _(item.link_to)
 
-				if new_item.get("parent") in self.doc.extensions:
-					new_item["extension"] = True  # @dokos
-
 				items.append(new_item)
 
 		return items
@@ -366,15 +336,9 @@ class Workspace:
 		items = []
 		quick_lists = self.doc.quick_lists
 
-		for extension in self.doc.extensions:
-			quick_lists.extend(frappe.get_cached_doc("Workspace", extension).quick_lists)  # @dokos
-
 		for item in quick_lists:
 			if self.is_item_allowed(item.document_type, "doctype"):
 				new_item = item.as_dict().copy()
-
-				if new_item.get("parent") in self.doc.extensions:
-					new_item["extension"] = True  # @dokos
 
 				# Translate label
 				new_item["original_label"] = item.label if item.label else item.document_type  # @dokos

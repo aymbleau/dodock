@@ -3,7 +3,6 @@ frappe.ui.form.on("User", {
 		frm.set_query("default_workspace", () => {
 			return {
 				filters: {
-					extends_page: ["is", "not set"],
 					is_hidden: 0,
 					for_user: ["in", [null, frappe.session.user]],
 					title: ["!=", "Welcome Workspace"],

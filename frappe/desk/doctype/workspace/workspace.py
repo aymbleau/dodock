@@ -37,7 +37,6 @@ class Workspace(Document):
 		color: DF.Color | None
 		content: DF.LongText | None
 		custom_blocks: DF.Table[WorkspaceCustomBlock]
-		extends_page: DF.Link | None
 		external_link: DF.Data | None
 		for_user: DF.Data | None
 		hide_custom: DF.Check

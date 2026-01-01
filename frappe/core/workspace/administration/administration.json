@@ -7,7 +7,7 @@
   }
  ],
  "color": "",
- "content": "[{\"id\":\"-1ToNvKtPt\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Administration</span>\",\"col\":12}},{\"id\":\"ZttYudRrbU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Nombre total d'utilisateurs actifs\",\"col\":4}},{\"id\":\"lznW170H4R\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Connexions en échecs des 30 derniers jours\",\"col\":4}},{\"id\":\"KPwdH-4ztr\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"7xaWzRQncz\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Connections by User Type\",\"col\":12}},{\"id\":\"Z3oc50l4DK\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PBgLGi2IPe\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Error Log\",\"col\":4}},{\"id\":\"JlMdZQJOlB\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queued and Failed Integration Requests\",\"col\":4}},{\"id\":\"Y4ie_hMdq5\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Derniers échecs de connexion\",\"col\":4}},{\"id\":\"BfGbrNtwKX\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"leDm_4HG2V\",\"type\":\"card\",\"data\":{\"card_name\":\"Tâches de fond\",\"col\":4}},{\"id\":\"WqAwJLcC3d\",\"type\":\"card\",\"data\":{\"card_name\":\"System Logs\",\"col\":4}}]",
+ "content": "[{\"id\":\"-1ToNvKtPt\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Administration</span>\",\"col\":12}},{\"id\":\"ZttYudRrbU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Enabled Users\",\"col\":4}},{\"id\":\"lznW170H4R\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Failed Login over 30 days\",\"col\":4}},{\"id\":\"KPwdH-4ztr\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"7xaWzRQncz\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Connections by User Type\",\"col\":12}},{\"id\":\"Z3oc50l4DK\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PBgLGi2IPe\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Error Log\",\"col\":4}},{\"id\":\"JlMdZQJOlB\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Queued and Failed Integration Requests\",\"col\":4}},{\"id\":\"Y4ie_hMdq5\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Latest Failed Login\",\"col\":4}},{\"id\":\"BfGbrNtwKX\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"leDm_4HG2V\",\"type\":\"card\",\"data\":{\"card_name\":\"Background Jobs\",\"col\":4}},{\"id\":\"WqAwJLcC3d\",\"type\":\"card\",\"data\":{\"card_name\":\"System Logs\",\"col\":4}}]",
  "creation": "2023-04-07 23:21:57.230511",
  "custom_blocks": [],
  "docstatus": 0,
@@ -44,7 +44,7 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Tâches de fond",
+   "label": "Background Jobs",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -54,7 +54,7 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Tâches de fond",
+   "label": "Background Jobs",
    "link_count": 0,
    "link_to": "RQ Job",
    "link_type": "DocType",
@@ -65,7 +65,7 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Journal des tâches de fonds programmées",
+   "label": "Scheduled Job Logs",
    "link_count": 0,
    "link_to": "Scheduled Job Log",
    "link_type": "DocType",
@@ -76,7 +76,7 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Type de tâche de fond programmée",
+   "label": "Scheduled Job Types",
    "link_count": 0,
    "link_to": "Scheduled Job Type",
    "link_type": "DocType",
@@ -84,17 +84,17 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-01 17:59:05.589293",
+ "modified": "2026-01-01 20:40:52.074450",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Administration",
  "number_cards": [
   {
-   "label": "Nombre total d'utilisateurs actifs",
+   "label": "Total Enabled Users",
    "number_card_name": "Total Enabled Users"
   },
   {
-   "label": "Connexions en échecs des 30 derniers jours",
+   "label": "Failed Login over 30 days",
    "number_card_name": "Failed Login over 30 days"
   }
  ],
@@ -104,7 +104,7 @@
  "quick_lists": [
   {
    "document_type": "Activity Log",
-   "label": "Derniers échecs de connexion",
+   "label": "Latest Failed Login",
    "quick_list_filter": "[[\"Activity Log\",\"operation\",\"=\",\"Login\"],[\"Activity Log\",\"status\",\"=\",\"Failed\"]]"
   },
   {

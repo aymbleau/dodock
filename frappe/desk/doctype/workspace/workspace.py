@@ -37,7 +37,6 @@ class Workspace(Document):
 		color: DF.Color | None
 		content: DF.LongText | None
 		custom_blocks: DF.Table[WorkspaceCustomBlock]
-		extends_page: DF.Link | None
 		external_link: DF.Data | None
 		for_user: DF.Data | None
 		hide_custom: DF.Check
@@ -179,15 +178,11 @@ class Workspace(Document):
 	def get_link_groups(self):
 		cards = []
 
-		extended_links = []
-		for extension in self.extensions:
-			extended_links.extend(frappe.get_doc("Workspace", extension).links)
-
 		card_labels = defaultdict(dict)
 		card_links = defaultdict(list)
 		current_card = None
 
-		for link in self.links + extended_links:
+		for link in self.links:
 			if link.type == "Card Break":
 				if not link.get("hidden"):
 					card_labels[link.label] = link.as_dict()

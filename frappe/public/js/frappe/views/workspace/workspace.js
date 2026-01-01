@@ -299,11 +299,6 @@ frappe.views.Workspace = class Workspace {
 
 			this.setup_actions(page);
 
-			// @dokos
-			this.merge_extended_cards();
-			this.merge_extended_shortcuts();
-			this.merge_extended_quick_lists();
-
 			this.prepare_editorjs();
 			$(".item-anchor").removeClass("disable-click");
 
@@ -332,46 +327,6 @@ frappe.views.Workspace = class Workspace {
 			this.content.splice(index + 2, 0, {
 				type: "card",
 				data: { card_name: "Custom Reports", col: 4 },
-			});
-		}
-	}
-
-	// @dokos: Possibility to merge standard workspaces
-	merge_extended_cards() {
-		this.merge_extended_item("card", 4);
-	}
-
-	merge_extended_shortcuts() {
-		this.merge_extended_item("shortcut", 3);
-	}
-
-	merge_extended_quick_lists() {
-		this.merge_extended_item("quick_list", 4);
-	}
-
-	merge_extended_item(item_type, default_columns = 4) {
-		const extended_shortcuts = this.page_data[`${item_type}s`]
-			? this.page_data[`${item_type}s`].items.filter((f) => f.extension)
-			: [];
-		if (extended_shortcuts.length) {
-			const existing_cards = this.content
-				.filter((f) => f.type == item_type)
-				.map((f) => f.data)
-				.map((f) => f[`${item_type}_name`]);
-			const last_index =
-				(this.content || []).map((f) => f.type).lastIndexOf(item_type) ||
-				this.content.length;
-			extended_shortcuts.map((s, i) => {
-				if (existing_cards.includes(s.original_label || s.label)) {
-					return;
-				}
-				this.content.splice(last_index + i, 0, {
-					type: item_type,
-					data: {
-						[`${item_type}_name`]: s.original_label || s.label,
-						col: s.columns || default_columns,
-					},
-				});
 			});
 		}
 	}

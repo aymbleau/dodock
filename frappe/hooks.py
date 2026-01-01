@@ -10,16 +10,6 @@ app_logo_url = "/assets/frappe/images/dodock-logo.svg"
 develop_version = "4.x.x-develop"
 app_home = "/app"
 
-add_to_apps_screen = [  # @dokos
-	{
-		"name": app_name,
-		"logo": app_logo_url,
-		"title": "Administration",
-		"route": "/app",
-		"has_permission": "frappe.utils.desk.check_app_permission",
-	}
-]
-
 app_email = "hello@dokos.io"
 
 before_install = "frappe.utils.install.before_install"
@@ -581,11 +571,12 @@ user_invitation = {
 }
 
 
-add_to_apps_screen = [
+add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,
 		"logo": app_logo_url,
-		"title": app_title,
-		"route": app_home,
+		"title": "Administration",
+		"route": "/desk",
+		"has_permission": "frappe.utils.desk.check_app_permission",
 	}
 ]

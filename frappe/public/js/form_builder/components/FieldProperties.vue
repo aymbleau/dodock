@@ -42,7 +42,11 @@ let docfield_df = computed(() => {
 			df.max_height = "";
 			args.value = {};
 
-			if (["Table", "Link"].includes(store.form.selected_field.fieldtype)) {
+			if (
+				["Table MultiSelect", "Table", "Link"].includes(
+					store.form.selected_field.fieldtype
+				)
+			) {
 				df.fieldtype = "Link";
 				df.options = "DocType";
 
@@ -50,13 +54,15 @@ let docfield_df = computed(() => {
 					args.value.is_table_field = 1;
 				}
 			}
+			if (store.form.selected_field.fieldtype === "Data") {
+				df.fieldtype = "Select";
+				df.options = ["", "Email", "Name", "Phone", "URL", "Barcode", "IBAN"];
+			}
 
-			if (
-				String(store.form.selected_field.fieldtype).match(
-					/^(Button|Check|Currency|Int|Float|Fold|Percentage)$/
-				)
-			) {
-				df.max_height = "36px";
+			if (store.form.selected_field.fieldtype === "Select") {
+				df.description = __("Enter list of Options, each on a new line.");
+			} else {
+				df.description = "";
 			}
 		}
 

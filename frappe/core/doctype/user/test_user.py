@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import time
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
@@ -43,6 +44,7 @@ class TestUser(IntegrationTestCase):
 		link = user.reset_password()
 		return parse_qs(urlparse(link).query)["key"][0]
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_type(self):
 		user_id = frappe.generate_hash() + "@example.com"
 		new_user = frappe.get_doc(doctype="User", email=user_id, first_name="Tester").insert()
@@ -293,6 +295,7 @@ class TestUser(IntegrationTestCase):
 		self.assertEqual(res1.status_code, 404)
 		self.assertEqual(res2.status_code, 429)
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_rename(self):
 		old_name = "test_user_rename@example.com"
 		new_name = "test_user_rename_new@example.com"

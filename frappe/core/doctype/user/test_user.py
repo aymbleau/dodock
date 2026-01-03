@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import time
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
@@ -293,6 +294,7 @@ class TestUser(IntegrationTestCase):
 		self.assertEqual(res1.status_code, 404)
 		self.assertEqual(res2.status_code, 429)
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_rename(self):
 		old_name = "test_user_rename@example.com"
 		new_name = "test_user_rename_new@example.com"

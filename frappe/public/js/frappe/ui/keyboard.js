@@ -1,6 +1,5 @@
 import "./alt_keyboard_shortcuts";
 import { DropdownConsole } from "./dropdown_console";
-import { DesktopPage } from "frappe/public/js/frappe/ui/desktop/desktop.js";
 
 frappe.provide("frappe.ui.keys.handlers");
 
@@ -209,51 +208,14 @@ frappe.ui.keys.add_shortcut({
 });
 
 frappe.ui.keys.add_shortcut({
+	// @dokos
 	shortcut: "ctrl+g",
 	action: function (e) {
-		if (frappe.ui.keys.is_desktop_dialog_shown) {
-			cur_dialog.hide();
-			return false;
-		}
-
-		let dialog = new frappe.ui.Dialog({
-			title: __("Desktop"),
-			size: "extra-large",
-			on_hide() {
-				frappe.ui.keys.is_desktop_dialog_shown = false;
-			},
-		});
-
-		dialog.$body.addClass("desktop-dialog-body");
-		dialog.$body.css({
-			"min-height": "400px",
-			"overflow-y": "auto",
-		});
-		let wrapper = dialog.$body;
-
-		// Mock the page object that DesktopPage expects
-		let mock_page = {
-			body: wrapper,
-			page_head: {
-				hide: () => {},
-			},
-		};
-
-		if (window.DesktopPage) {
-			new DesktopPage(mock_page);
-		} else {
-			// Load the desktop page components if not already available
-			frappe.model.with_doctype("Desktop Icon", () => {
-				new DesktopPage(mock_page);
-			});
-		}
-
-		dialog.show();
-		frappe.ui.keys.is_desktop_dialog_shown = true;
 		e.preventDefault();
+		frappe.desktop_launcher.toggle();
 		return false;
 	},
-	description: __("Show Desktop"),
+	description: __("Toggle Launcher"),
 });
 
 frappe.ui.keys.add_shortcut({

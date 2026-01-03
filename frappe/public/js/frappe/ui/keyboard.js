@@ -208,13 +208,14 @@ frappe.ui.keys.add_shortcut({
 });
 
 frappe.ui.keys.add_shortcut({
+	// @dokos
 	shortcut: "ctrl+g",
 	action: function (e) {
-		$("#navbar-modal-search").click();
 		e.preventDefault();
+		frappe.desktop_launcher.toggle();
 		return false;
 	},
-	description: __("Open Awesomebar"),
+	description: __("Toggle Launcher"),
 });
 
 frappe.ui.keys.add_shortcut({

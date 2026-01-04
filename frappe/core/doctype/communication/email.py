@@ -52,6 +52,7 @@ def make(
 	print_language=None,
 	now=False,
 	raw_html=False,
+	add_css=True,
 	**kwargs,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
@@ -72,6 +73,7 @@ def make(
 	:param email_template: Template which is used to compose mail .
 	:param send_after: Send after the given datetime.
 	:param raw_html: Whether to use html version of email template
+	:param add_css: Add default CSS from hooks/email_css to the email template (default **True**)
 	"""
 	from frappe.utils.commands import warn
 
@@ -121,6 +123,7 @@ def make(
 		print_language=print_language,
 		now=now,
 		raw_html=raw_html,
+		add_css=add_css,
 	)
 
 
@@ -150,6 +153,7 @@ def _make(
 	print_language=None,
 	now=False,
 	raw_html=False,
+	add_css=True,
 ) -> dict[str, str]:
 	"""Internal method to make a new communication that ignores Permission checks."""
 	sender = sender or get_formatted_email(frappe.session.user)
@@ -212,6 +216,7 @@ def _make(
 			print_language=print_language,
 			now=now,
 			raw_html=raw_html,
+			add_css=add_css,
 		)
 
 	emails_not_sent_to = comm.exclude_emails_list(include_sender=send_me_a_copy)

@@ -290,7 +290,7 @@ frappe.breadcrumbs = {
 		desk_icon.addEventListener("click", (e) => {
 			// @dokos
 			e.preventDefault();
-			frappe.desktop_launchpad.toggle();
+			frappe.desktop_launcher.toggle();
 			return false;
 		});
 	},

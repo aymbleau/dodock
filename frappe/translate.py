@@ -230,8 +230,6 @@ def get_translations_hash(lang: str) -> str:
 	return get_all_translations(lang).get("translations_hash__") or ""
 
 
-
-
 def get_all_translations(lang: str) -> dict[str, str]:
 	"""Load and return the entire translations dictionary for a language from apps + user translations.
 
@@ -309,8 +307,10 @@ def get_translation_dict_from_file(path, lang, app, throw=False) -> dict[str, st
 		csv_content = read_csv_file(path)
 
 		for item in csv_content:
-			item[0] = item[0].replace("\\n", "\n")
-			item[1] = item[1].replace("\\n", "\n")
+			if len(item) in [2, 3]:
+				item[0] = item[0].replace("\\n", "\n")
+				item[1] = item[1].replace("\\n", "\n")
+
 			if len(item) == 3 and item[2]:
 				key = item[0] + ":::" + item[2]
 				translation_map[key] = strip(item[1])

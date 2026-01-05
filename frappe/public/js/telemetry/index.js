@@ -1,11 +1,11 @@
 import { posthog_provider } from "./posthog.js";
 import { pulse_provider } from "./pulse.js";
 
-class TelemetryManager {
+class MockTelemetryManager {
 	constructor() {
-		this.enabled = frappe.boot.enable_telemetry || false;
-		this.posthog_available = Boolean(frappe.boot.telemetry_provider?.includes("posthog"));
-		this.pulse_available = Boolean(frappe.boot.telemetry_provider?.includes("pulse"));
+		this.enabled = false; // @dokos
+		this.posthog_available = false; // @dokos
+		this.pulse_available = false; // @dokos
 
 		this.init_providers();
 	}
@@ -14,29 +14,18 @@ class TelemetryManager {
 		this.providers = [];
 
 		// Initialize posthog provider
-		posthog_provider.init();
-		if (posthog_provider.enabled) {
-			this.providers.push(posthog_provider);
-		}
+		// posthog_provider.init(); // @dokos
+		// if (posthog_provider.enabled) {
+		// 	this.providers.push(posthog_provider);
+		// }
 
 		// Initialize pulse provider
-		pulse_provider.init();
-		if (pulse_provider.enabled) {
-			this.providers.push(pulse_provider);
-		}
+		// pulse_provider.init(); // @dokos
+		// if (pulse_provider.enabled) {
+		// 	this.providers.push(pulse_provider);
+		// }
 	}
 
-	capture(event, app, props) {
-		if (!this.enabled) return;
-
-		for (let provider of this.providers) {
-			provider.capture(event, app, props);
-		}
-	}
-	constructor() {
-		this.enabled = false;
-		this.providers = [];
-	}
 	initialize() {}
 	capture() {}
 	disable() {}
@@ -46,4 +35,4 @@ class TelemetryManager {
 	}
 }
 
-frappe.telemetry = new TelemetryManager();
+frappe.telemetry = new MockTelemetryManager();

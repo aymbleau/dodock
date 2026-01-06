@@ -3,9 +3,10 @@ frappe.ui.form.ControlAttachImage = class ControlAttachImage extends frappe.ui.f
 		super.make_input();
 
 		let $file_link = this.$value.find(".attached-file-link");
+		// Changing placement from top to bottom to avoid flickering. Fix with better solution
 		$file_link.popover({
 			trigger: "hover",
-			placement: "auto",
+			placement: "bottom",
 			content: () => {
 				const escapedSrc = this.get_value().replace('"', "&quot;");
 				return `<img src="${escapedSrc}" style="object-fit: contain;" width="100%" height="auto" />`;

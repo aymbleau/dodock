@@ -36,7 +36,7 @@ export default class Tab {
 					role="tab"
 					aria-controls="${id}">
 						${
-							ICON_MAP[this.label] || this.df.icon
+							ICON_MAP[this.label] || this.df.icon // @dokos
 								? frappe.utils.icon(this.df.icon || ICON_MAP[this.label])
 								: ""
 						}

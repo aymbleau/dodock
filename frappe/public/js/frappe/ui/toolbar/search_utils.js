@@ -6,6 +6,7 @@ frappe.search.utils = {
 		this.recent = JSON.parse(frappe.boot.user.recent || "[]") || [];
 	},
 	make_icon(name) {
+		// @dokos
 		return `<span style="padding: 0 3px; margin-right: 5px;">${frappe.utils.icon(
 			name
 		)}</span>`;
@@ -71,10 +72,10 @@ frappe.search.utils = {
 				const doctype = route[1];
 				if (route.length > 2 && doctype !== route[2]) {
 					const docname = route[2];
-					out.label = me.make_icon("sticky-note") + __(doctype) + " " + docname.bold();
+					out.label = me.make_icon("sticky-note") + __(doctype) + " " + docname.bold(); // @dokos
 					out.value = __(doctype) + " " + docname;
 				} else {
-					out.label = me.make_icon("sticky-note") + __(doctype).bold();
+					out.label = me.make_icon("sticky-note") + __(doctype).bold(); // @dokos
 					out.value = __(doctype);
 				}
 			} else if (
@@ -84,32 +85,32 @@ frappe.search.utils = {
 				const view_type = route[0];
 				const view_name = route[1];
 
-				let icon, labelSuffix;
+				let icon, labelSuffix; // @dokos
 
 				switch (view_type) {
 					case "List":
-						icon = me.make_icon("list");
+						icon = me.make_icon("list"); // @dokos
 						labelSuffix = __("List");
 						break;
 					case "Tree":
-						icon = me.make_icon("list-tree");
+						icon = me.make_icon("list-tree"); // @dokos
 						labelSuffix = __("Tree");
 						break;
 					case "Workspaces":
-						icon = me.make_icon("wallpaper");
+						icon = me.make_icon("wallpaper"); // @dokos
 						labelSuffix = __("Workspace");
 						break;
 					case "query-report":
-						icon = me.make_icon("table");
+						icon = me.make_icon("table"); // @dokos
 						labelSuffix = __("Report");
 						break;
 				}
 
-				out.label = icon + __(view_name.bold()) + " " + labelSuffix;
+				out.label = icon + __(view_name.bold()) + " " + labelSuffix; // @dokos
 				out.value = __(view_name) + " " + labelSuffix;
 			} else if (match[0]) {
 				out.label =
-					me.make_icon(me.recent ? "circle-dashed" : "file-text") +
+					me.make_icon(me.recent ? "circle-dashed" : "file-text") + // @dokos
 					frappe.utils.escape_html(match[0]).bold();
 				out.value = match[0];
 			} else {
@@ -192,7 +193,7 @@ frappe.search.utils = {
 					out.push({
 						type: "New",
 						label:
-							me.make_icon("circle-plus") +
+							me.make_icon("circle-plus") + // @dokos
 							__("New {0}", [search_result.marked_string || __(item)]),
 						value: __("New {0}", [__(item)]),
 						index: 1 + level,
@@ -222,11 +223,11 @@ frappe.search.utils = {
 				label = __(`{0} ${skip_list ? "" : type}`, [marked_string || __(target)]);
 			}
 			if (type === "List") {
-				label = me.make_icon("list") + label;
+				label = me.make_icon("list") + label; // @dokos
 			} else if (type === "Report") {
-				label = me.make_icon("table") + label;
+				label = me.make_icon("table") + label; // @dokos
 			} else {
-				label = me.make_icon("search") + label;
+				label = me.make_icon("search") + label; // @dokos
 			}
 			return {
 				type: type,
@@ -251,7 +252,7 @@ frappe.search.utils = {
 						out.push({
 							type: "New",
 							label:
-								me.make_icon("circle-plus") +
+								me.make_icon("circle-plus") + // @dokos
 								__("New {0}", [search_result.marked_string || __(item)]),
 							value: __("New {0}", [__(item)]),
 							index: score + 0.015,
@@ -287,7 +288,7 @@ frappe.search.utils = {
 				out.push({
 					type: "Report",
 					label:
-						me.make_icon("grid-3x3") +
+						me.make_icon("grid-3x3") + // @dokos
 						__("Report {0}", [search_result.marked_string || __(item)]),
 					value: __("Report {0}", [__(item)]),
 					index: level,
@@ -314,7 +315,7 @@ frappe.search.utils = {
 				out.push({
 					type: "Page",
 					label:
-						me.make_icon("file-text") +
+						me.make_icon("file-text") + // @dokos
 						__("Open {0}", [search_result.marked_string || __(item)]),
 					value: __("Open {0}", [__(item)]),
 					match: item,
@@ -327,7 +328,7 @@ frappe.search.utils = {
 		if (__("calendar").indexOf(keywords.toLowerCase()) === 0) {
 			out.push({
 				type: "Calendar",
-				label: me.make_icon("calendar") + __("Open {0}", [__(target)]),
+				label: me.make_icon("calendar") + __("Open {0}", [__(target)]), // @dokos
 				value: __("Open {0}", [__(target)]),
 				index: me.fuzzy_search(keywords, "Calendar"),
 				match: target,
@@ -338,7 +339,7 @@ frappe.search.utils = {
 		if (__("hub").indexOf(keywords.toLowerCase()) === 0) {
 			out.push({
 				type: "Hub",
-				label: me.make_icon("earth-lock") + __("Open {0}", [__(target)]),
+				label: me.make_icon("earth-lock") + __("Open {0}", [__(target)]), // @dokos
 				value: __("Open {0}", [__(target)]),
 				index: me.fuzzy_search(keywords, "Hub"),
 				match: target,
@@ -351,7 +352,7 @@ frappe.search.utils = {
 		if (search_result_inbox?.score > 0) {
 			out.push({
 				type: "Inbox",
-				label: me.make_icon("inbox") + __("Open {0}", [__("Email Inbox")]),
+				label: me.make_icon("inbox") + __("Open {0}", [__("Email Inbox")]), // @dokos
 				value: __("Open {0}", [__("Email Inbox")]),
 				index: me.fuzzy_search(keywords, "email inbox"),
 				match: target,
@@ -372,7 +373,7 @@ frappe.search.utils = {
 				var ret = {
 					type: "Workspace",
 					label:
-						me.make_icon("wallpaper") +
+						me.make_icon("wallpaper") + // @dokos
 						__("Open {0}", [search_result.marked_string || __(item.name)]),
 					value: __("Open {0}", [__(item.name)]),
 					index: level,
@@ -394,7 +395,7 @@ frappe.search.utils = {
 				var ret = {
 					type: "Dashboard",
 					label:
-						me.make_icon("layout-dashboard") +
+						me.make_icon("layout-dashboard") + // @dokos
 						__("{0} Dashboard", [search_result.marked_string || __(item.name)]),
 					value: __("{0} Dashboard", [__(item.name)]),
 					index: level,

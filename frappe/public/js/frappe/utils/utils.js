@@ -960,18 +960,18 @@ Object.assign(frappe.utils, {
 
 		if (route[2] === "Report" || route[0] === "query-report") {
 			return (
-				frappe.search.utils.make_icon("table") +
+				frappe.search.utils.make_icon("table") + // @dokos
 				(__(route[3]) || __(route[1])).bold() +
 				" " +
 				__("Report")
 			);
 		}
 		if (route[0] === "List") {
-			return frappe.search.utils.make_icon("list") + __(route[1]).bold() + " " + __("List");
+			return frappe.search.utils.make_icon("list") + __(route[1]).bold() + " " + __("List"); // @dokos
 		}
 		if (route[0] === "modules") {
 			return (
-				frappe.search.utils.make_icon("component") +
+				frappe.search.utils.make_icon("component") + // @dokos
 				__(route[1]).bold() +
 				" " +
 				__("Module")
@@ -979,7 +979,7 @@ Object.assign(frappe.utils, {
 		}
 		if (route[0] === "Workspaces") {
 			return (
-				frappe.search.utils.make_icon("wallpaper") +
+				frappe.search.utils.make_icon("wallpaper") + // @dokos
 				__(route[1]).bold() +
 				" " +
 				__("Workspace")
@@ -991,14 +991,14 @@ Object.assign(frappe.utils, {
 		}
 		if (route[0] === "dashboard") {
 			return (
-				frappe.search.utils.make_icon("dashboard") +
+				frappe.search.utils.make_icon("dashboard") + // @dokos
 				__(route[1]).bold() +
 				" " +
 				__("Dashboard")
 			);
 		}
 		return (
-			frappe.search.utils.make_icon("file-text") +
+			frappe.search.utils.make_icon("file-text") + // @dokos
 			__(frappe.utils.to_title_case(__(route[0]), true))
 		);
 	},

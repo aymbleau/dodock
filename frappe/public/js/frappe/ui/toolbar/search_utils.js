@@ -372,7 +372,9 @@ frappe.search.utils = {
 			if (level > 0) {
 				var ret = {
 					type: "Desktop Icon",
-					label: __("Open {0}", [search_result.marked_string || __(item.label)]),
+					label:
+						me.make_icon("wallpaper") + // @dokos
+						__("Open {0}", [search_result.marked_string || __(item.label)]),
 					value: __("Open {0}", [__(item.label)]),
 					index: level,
 					icon_data: item,

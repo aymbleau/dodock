@@ -294,7 +294,13 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		this.append_breadcrumb_element("/desk", frappe.utils.icon("monitor"));
+		const desk_icon = this.append_breadcrumb_element("#", frappe.utils.icon("monitor"));
+		desk_icon.addEventListener("click", (e) => {
+			// @dokos
+			e.preventDefault();
+			frappe.desktop_launcher.toggle();
+			return false;
+		});
 	},
 
 	toggle(show) {

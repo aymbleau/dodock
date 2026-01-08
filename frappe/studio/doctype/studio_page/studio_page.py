@@ -25,9 +25,9 @@ class StudioPage(Document):
 
 		from frappe.types import DF
 
-		blocks: DF.JSON | None
+		blocks: DF.LongText | None
 		client_scripts: DF.TableMultiSelect[StudioPageClientScript]
-		draft_blocks: DF.JSON | None
+		draft_blocks: DF.LongText | None
 		frappe_app: DF.Literal[None]
 		is_standard: DF.Check
 		page_name: DF.Data | None

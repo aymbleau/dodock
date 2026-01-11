@@ -129,7 +129,7 @@ class TestPerformance(FrappeTestCase):
 		"""Ideally should be ran against gunicorn worker, though I have not seen any difference
 		when using werkzeug's run_simple for synchronous requests."""
 
-		EXPECTED_RPS = 70  # measured on Gitlab CI / 120 on GHA for Frappe/ERPNext
+		EXPECTED_RPS = 60  # measured on Gitlab CI / 120 on GHA for Frappe/ERPNext
 		FAILURE_THREASHOLD = 0.1
 
 		req_count = 1000

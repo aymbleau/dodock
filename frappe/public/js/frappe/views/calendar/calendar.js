@@ -282,9 +282,9 @@ frappe.views.Calendar = class frappeCalendar {
 
 	bind() {
 		const me = this;
-		const btn_group = me.$wrapper.find(".fc-button-group");
-		btn_group.on("click", ".fc-button", function () {
-			const value = $(this).hasClass("fc-timeGridWeek-button")
+		let btn_group = me.$wrapper.find(".fc-button-group");
+		btn_group.on("click", ".btn", function () {
+			let value = $(this).hasClass("fc-timeGridWeek-button")
 				? "timeGridWeek"
 				: $(this).hasClass("fc-timeGridDay-button")
 				? "timeGridDay"

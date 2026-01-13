@@ -299,31 +299,44 @@ frappe.views.Calendar = class frappeCalendar {
 			me.setup_view_mode_button(me.cal_options);
 		});
 	}
+	set_css() {
+		const viewButtons =
+			".fc-dayGridMonth-button, .fc-timeGridWeek-button, .fc-timeGridDay-button, .fc-today-button";
+		const fcViewButtonClasses = "fc-button fc-button-primary fc-button-active";
 
-	show_secondary_status_legend() {
-		if (!this.sidebar_menu) return;
-		frappe.model.with_doctype(this.doctype, () => {
-			const meta = frappe.get_meta(this.doctype);
-			const status_colors = Object.keys(this.secondary_status_color)
-				.map((f) => {
-					return `
-					<div><span class="flex align-items-center status-color ${this.secondary_status_color[f]}">${__(
-						f
-					)}</span></div>
-				`;
-				})
-				.join("");
-			this.sidebar_menu.find(".calendar-status-section").remove();
-			this.sidebar_menu.append(`
-				<div class="calendar-status-section">
-					<li class="sidebar-label">${__(
-						meta.fields.filter(
-							(f) => f.fieldname == this.field_map.secondary_status
-						)[0].label
-					)}</li>
-					<div>${status_colors}</div>
-				</div>
-			`);
+		// remove fc-button styles
+		this.$wrapper
+			.find("button.fc-button")
+			.removeClass(fcViewButtonClasses)
+			.addClass("btn btn-default");
+
+		// group all view buttons
+		this.$wrapper.find(viewButtons).wrapAll('<div class="btn-group" />');
+
+		// add icons
+		this.$wrapper
+			.find(`.fc-prev-button span`)
+			.attr("class", "")
+			.html(frappe.utils.icon("left"));
+		this.$wrapper
+			.find(`.fc-next-button span`)
+			.attr("class", "")
+			.html(frappe.utils.icon("right"));
+		if (this.$wrapper.find(".fc-today-button svg").length == 0)
+			this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
+
+		// v6.x of fc has weird behaviour which removes all the custom classes
+		// on header buttons on click, event below re-adds all the classes
+		var btn_group = this.$wrapper.find(".fc-button-group");
+		btn_group.find(".fc-button-active").addClass("active");
+
+		btn_group.find(".btn").on("click", function () {
+			btn_group
+				.find(viewButtons)
+				.removeClass(`active ${fcViewButtonClasses}`)
+				.addClass("btn btn-default");
+
+			$(this).addClass("active");
 		});
 	}
 
@@ -336,12 +349,14 @@ frappe.views.Calendar = class frappeCalendar {
 		const me = this;
 
 		this.cal_options = {
-			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
-			plugins: frappe.FullCalendar.LimitedPlugins,
+			plugins: frappe.FullCalendar.Plugins,
+			initialView: defaults.initialView || "timeGridWeek",
+			locale: frappe.boot.lang,
+			firstDay: 1,
 			headerToolbar: {
-				left: "dayGridMonth,timeGridWeek,timeGridDay",
-				center: "prev,title,next",
-				right: "today",
+				left: "prev,title,next",
+				center: "",
+				right: "today,dayGridMonth,timeGridWeek,timeGridDay",
 			},
 			height: "auto",
 			editable: true,

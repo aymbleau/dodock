@@ -350,7 +350,7 @@ frappe.views.Calendar = class frappeCalendar {
 
 		this.cal_options = {
 			plugins: frappe.FullCalendar.Plugins,
-			initialView: defaults.initialView || "timeGridWeek",
+			initialView: defaults.initialView || "dayGridMonth",
 			locale: frappe.boot.lang,
 			firstDay: 1,
 			headerToolbar: {

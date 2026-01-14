@@ -282,9 +282,9 @@ frappe.views.Calendar = class frappeCalendar {
 
 	bind() {
 		const me = this;
-		const btn_group = me.$wrapper.find(".fc-button-group");
-		btn_group.on("click", ".fc-button", function () {
-			const value = $(this).hasClass("fc-timeGridWeek-button")
+		let btn_group = me.$wrapper.find(".fc-button-group");
+		btn_group.on("click", ".btn", function () {
+			let value = $(this).hasClass("fc-timeGridWeek-button")
 				? "timeGridWeek"
 				: $(this).hasClass("fc-timeGridDay-button")
 				? "timeGridDay"
@@ -300,7 +300,49 @@ frappe.views.Calendar = class frappeCalendar {
 		});
 	}
 
+	/* set_css() { @dokos
+		const viewButtons =
+			".fc-dayGridMonth-button, .fc-timeGridWeek-button, .fc-timeGridDay-button, .fc-today-button";
+		const fcViewButtonClasses = "fc-button fc-button-primary fc-button-active";
+
+		// remove fc-button styles
+		this.$wrapper
+			.find("button.fc-button")
+			.removeClass(fcViewButtonClasses)
+			.addClass("btn btn-default");
+
+		// group all view buttons
+		this.$wrapper.find(viewButtons).wrapAll('<div class="btn-group" />');
+
+		// add icons
+		this.$wrapper
+			.find(`.fc-prev-button span`)
+			.attr("class", "")
+			.html(frappe.utils.icon("left"));
+		this.$wrapper
+			.find(`.fc-next-button span`)
+			.attr("class", "")
+			.html(frappe.utils.icon("right"));
+		if (this.$wrapper.find(".fc-today-button svg").length == 0)
+			this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
+
+		// v6.x of fc has weird behaviour which removes all the custom classes
+		// on header buttons on click, event below re-adds all the classes
+		var btn_group = this.$wrapper.find(".fc-button-group");
+		btn_group.find(".fc-button-active").addClass("active");
+
+		btn_group.find(".btn").on("click", function () {
+			btn_group
+				.find(viewButtons)
+				.removeClass(`active ${fcViewButtonClasses}`)
+				.addClass("btn btn-default");
+
+			$(this).addClass("active");
+		});
+	} */
+
 	show_secondary_status_legend() {
+		// @dokos
 		if (!this.sidebar_menu) return;
 		frappe.model.with_doctype(this.doctype, () => {
 			const meta = frappe.get_meta(this.doctype);

@@ -299,7 +299,8 @@ frappe.views.Calendar = class frappeCalendar {
 			me.setup_view_mode_button(me.cal_options);
 		});
 	}
-	set_css() {
+
+	/* set_css() { @dokos
 		const viewButtons =
 			".fc-dayGridMonth-button, .fc-timeGridWeek-button, .fc-timeGridDay-button, .fc-today-button";
 		const fcViewButtonClasses = "fc-button fc-button-primary fc-button-active";
@@ -338,6 +339,34 @@ frappe.views.Calendar = class frappeCalendar {
 
 			$(this).addClass("active");
 		});
+	} */
+
+	show_secondary_status_legend() {
+		// @dokos
+		if (!this.sidebar_menu) return;
+		frappe.model.with_doctype(this.doctype, () => {
+			const meta = frappe.get_meta(this.doctype);
+			const status_colors = Object.keys(this.secondary_status_color)
+				.map((f) => {
+					return `
+					<div><span class="flex align-items-center status-color ${this.secondary_status_color[f]}">${__(
+						f
+					)}</span></div>
+				`;
+				})
+				.join("");
+			this.sidebar_menu.find(".calendar-status-section").remove();
+			this.sidebar_menu.append(`
+				<div class="calendar-status-section">
+					<li class="sidebar-label">${__(
+						meta.fields.filter(
+							(f) => f.fieldname == this.field_map.secondary_status
+						)[0].label
+					)}</li>
+					<div>${status_colors}</div>
+				</div>
+			`);
+		});
 	}
 
 	get_system_datetime(date) {
@@ -349,14 +378,12 @@ frappe.views.Calendar = class frappeCalendar {
 		const me = this;
 
 		this.cal_options = {
-			plugins: frappe.FullCalendar.Plugins,
-			initialView: defaults.initialView || "dayGridMonth",
-			locale: frappe.boot.lang,
-			firstDay: 1,
+			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
+			plugins: frappe.FullCalendar.LimitedPlugins,
 			headerToolbar: {
-				left: "prev,title,next",
-				center: "",
-				right: "today,dayGridMonth,timeGridWeek,timeGridDay",
+				left: "dayGridMonth,timeGridWeek,timeGridDay",
+				center: "prev,title,next",
+				right: "today",
 			},
 			height: "auto",
 			editable: true,

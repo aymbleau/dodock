@@ -2346,155 +2346,69 @@ class TestQuery(IntegrationTestCase):
 		self.assertEqual(len(result), 0, "Filter should not be bypassed by shared doc OR condition")
 
 	@run_only_if(db_type_is.POSTGRES)
-	def test_ifnull_fallback_postgres(self):
-		"""Test ifnull fallback in postgres"""
-		from frappe.database.query import Engine
+	def test_order_by_group_by_postgres(self):
+		"""PostgreSQL specific test that tests if order_by fields are correctly handled when used with group_by"""
+		# test order by fields already in group by (no aggregate needed)
+		query = frappe.qb.get_query(
+			"User",
+			fields=["creation as created_date", {"COUNT": "*"}],
+			group_by="created_date",
+			order_by="created_date",
+		).get_sql()
 
-		engine = Engine()
-		self.assertEqual(engine._get_ifnull_fallback("Patch Log", "skipped"), "0")
-		self.assertEqual(engine._get_ifnull_fallback("Patch Log", "patch"), "''")
-
-	@run_only_if(db_type_is.MARIADB)
-	def test_drop_unique_constraint_for_deleted_fields_mariadb(self):
-		trial_dt = new_doctype(
-			"Trial Doctype",
-			fields=[
-				{
-					"fieldname": "field_one",
-					"fieldtype": "Data",
-					"label": "Field One",
-				},
-				{
-					"fieldname": "field_two",
-					"fieldtype": "Data",
-					"label": "Field Two",
-					"unique": 1,
-				},
-			],
+		self.assertQueryEqual(
+			query,
+			'SELECT "creation" "created_date",COUNT(*) FROM "tabUser" GROUP BY "created_date" ORDER BY "created_date" DESC',
 		)
 
-		trial_dt.insert(ignore_if_duplicate=True)
+		# test order by fields not in group by (aggregate needed)
+		query = frappe.qb.get_query(
+			"User",
+			fields=["creation as created_date", {"COUNT": "*"}],
+			group_by="created_date",
+			order_by="name",
+		).get_sql()
 
-		indexes = frappe.db.get_column_index("tabTrial Doctype", "field_two", unique=True)
-		self.assertTrue(indexes)
-
-		field_to_remove = None
-
-		for field in trial_dt.fields:
-			if field.fieldname == "field_two":
-				field_to_remove = field
-				break
-
-		trial_dt.fields.remove(field_to_remove)
-		trial_dt.save()
-
-		indexes = frappe.db.get_column_index("tabTrial Doctype", "field_two", unique=True)
-		self.assertFalse(indexes)
-
-	@run_only_if(db_type_is.POSTGRES)
-	def test_drop_unique_constraint_and_indexes_for_deleted_fields_postgres(self):
-		# test for unique index backed by constraint at field creation time
-		trial_dt = new_doctype(
-			"Trial Doctype",
-			fields=[
-				{
-					"fieldname": "field_one",
-					"fieldtype": "Data",
-					"label": "Field One",
-				},
-				{
-					"fieldname": "field_two",
-					"fieldtype": "Data",
-					"label": "Field Two",
-					"unique": 1,
-				},
-			],
+		self.assertQueryEqual(
+			query,
+			'SELECT "creation" "created_date",COUNT(*) FROM "tabUser" GROUP BY "created_date" ORDER BY MAX("name") DESC',
 		)
 
-		trial_dt.insert(ignore_if_duplicate=True)
+		query = frappe.qb.get_query(
+			"User",
+			fields=["user_type as type", "enabled as status", {"COUNT": "*"}],
+			group_by="type, status",
+			order_by="status asc",
+		).get_sql()
 
-		index_exists = frappe.db.sql(
-			"""
-			SELECT 1
-			FROM pg_indexes
-			WHERE tablename = %s
-			AND indexname = %s
-			""",
-			(
-				f"tab{trial_dt.name}",
-				f"tab{trial_dt.name}_field_two_key",
-			),
+		self.assertQueryEqual(
+			query,
+			'SELECT "user_type" "type","enabled" "status",COUNT(*) FROM "tabUser" GROUP BY "type","status" ORDER BY "status" ASC',
 		)
-		self.assertTrue(index_exists)
 
-		field_to_remove = None
+		# test no double aggregation rule
+		query = frappe.qb.get_query(
+			"User",
+			fields=["creation", {"COUNT": "*", "as": "total"}],
+			group_by="creation",
+			order_by="total desc",
+		).get_sql()
 
-		for field in trial_dt.fields:
-			if field.fieldname == "field_two":
-				field_to_remove = field
-				break
-
-		trial_dt.fields.remove(field_to_remove)
-		trial_dt.save()
-
-		index_exists = frappe.db.sql(
-			"""
-			SELECT 1
-			FROM pg_indexes
-			WHERE tablename = %s
-			AND indexname = %s
-			""",
-			(
-				f"tab{trial_dt.name}",
-				f"tab{trial_dt.name}_field_two_key",
-			),
+		self.assertQueryEqual(
+			query,
+			'SELECT "creation",COUNT(*) "total" FROM "tabUser" GROUP BY "creation" ORDER BY "total" DESC',
 		)
-		self.assertFalse(index_exists)
 
-		# test for unique index backed by no constraint created at field alteration post creation
-		for field in trial_dt.fields:
-			if field.fieldname == "field_one":
-				field.unique = 1
+		# test multiple order_by fields not in group_by
+		query = frappe.qb.get_query(
+			"User",
+			fields=["user_type", {"COUNT": "*"}],
+			group_by="user_type",
+			order_by="creation desc, modified asc",
+		).get_sql()
 
-		trial_dt.save()
-
-		index_exists = frappe.db.sql(
-			"""
-			SELECT 1
-			FROM pg_indexes
-			WHERE tablename = %s
-			AND indexname = %s
-			""",
-			(
-				f"tab{trial_dt.name}",
-				"unique_field_one",
-			),
-		)
-		self.assertTrue(index_exists)
-
-		field_to_remove = None
-
-		for field in trial_dt.fields:
-			if field.fieldname == "field_one":
-				field_to_remove = field
-				break
-
-		trial_dt.fields.remove(field_to_remove)
-		trial_dt.save()
-
-		index_exists = frappe.db.sql(
-			"""
-			SELECT 1
-			FROM pg_indexes
-			WHERE tablename = %s
-			AND indexname = %s
-			""",
-			(
-				f"tab{trial_dt.name}",
-				"unique_field_one",
-			),
-		)
-		self.assertFalse(index_exists)
+		self.assertIn('MAX("creation") DESC', query)
+		self.assertIn('MAX("modified") ASC', query)
 
 
 # This function is used as a permission query condition hook

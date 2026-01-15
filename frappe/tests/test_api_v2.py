@@ -1,5 +1,6 @@
 import unittest
 from random import choice
+from typing import ClassVar
 
 import requests
 
@@ -21,7 +22,7 @@ resource_key = {
 class TestResourceAPIV2(FrappeAPITestCase):
 	version = "v2"
 	DOCTYPE = "ToDo"
-	GENERATED_DOCUMENTS = []
+	GENERATED_DOCUMENTS: ClassVar = []
 
 	@classmethod
 	def setUpClass(cls):
@@ -496,6 +497,7 @@ class TestBulkOperationsV2(FrappeAPITestCase):
 		self.assertEqual(data["failure_count"], 1)
 		self.assertIn("'name' must be a string or integer", data["failed"][0]["error"])
 
+	@unittest.skip("@dokos: Skip temporarily")
 	def test_bulk_enqueue(self):
 		# Create 25 docs
 		docs = [

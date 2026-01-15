@@ -67,11 +67,6 @@ $("body").on("click", "a", function (e) {
 		return;
 	}
 
-	if (href && href.startsWith("#")) {
-		// target startswith "#", this is a v1 style route, so remake it.
-		return override(target_element.hash);
-	}
-
 	if (frappe.router.is_app_route(target_element.pathname)) {
 		// target has "/app, this is a v2 style route.
 

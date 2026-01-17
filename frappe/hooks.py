@@ -580,5 +580,3 @@ add_to_apps_screen = [  # @dokos
 		"has_permission": "frappe.utils.desk.check_app_permission",
 	}
 ]
-
-sync_user_settings = {"Desktop Icon": "frappe.desk.doctype.desktop_icon.desktop_icon.create_user_icons"}

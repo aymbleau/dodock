@@ -27,7 +27,7 @@ frappe.views.list_overlay = class BaseListOverlay {
 		);
 		wrapper.style.width = 0.0;
 		wrapper.style.transition = "width 0.3s ease";
-		wrapper.style.height = "calc(95vh - var(--navbar-height))";
+		wrapper.style.height = "calc(100vh - var(--navbar-height))";
 
 		this.topSection = document.createElement("div");
 		this.topSection.classList.add(

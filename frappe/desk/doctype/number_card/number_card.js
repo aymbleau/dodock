@@ -22,10 +22,9 @@ frappe.ui.form.on("Number Card", {
 		}
 
 		if (frm.doc.type == "Custom") {
-			frm.filters = eval(frm.doc.filters_config);
+			frm.filters = eval(frm.doc.filters_config) || []; // @dokos
 			frm.trigger("render_filters_table");
 		}
-
 		frm.trigger("set_parent_document_type");
 		frm.trigger("set_document_type_description");
 
@@ -91,7 +90,7 @@ frappe.ui.form.on("Number Card", {
 	},
 
 	filters_config: function (frm) {
-		frm.filters = eval(frm.doc.filters_config);
+		frm.filters = eval(frm.doc.filters_config) || []; // @dokos
 		const filter_values = frappe.report_utils.get_filter_values(frm.filters);
 		frm.set_value("filters_json", JSON.stringify(filter_values));
 		frm.trigger("render_filters_table");
@@ -125,6 +124,11 @@ frappe.ui.form.on("Number Card", {
 			frappe.model.with_doctype(doctype, () => {
 				frappe.get_meta(doctype).fields.map((df) => {
 					if (frappe.model.numeric_fieldtypes.includes(df.fieldtype)) {
+						if (df.fieldtype == "Currency") {
+							if (!df.options || df.options !== "Company:company:default_currency") {
+								return;
+							}
+						}
 						aggregate_based_on_fields.push({ label: df.label, value: df.fieldname });
 					}
 				});
@@ -361,6 +365,7 @@ frappe.ui.form.on("Number Card", {
 		frm.trigger("set_dynamic_filters_in_table");
 
 		let filters = JSON.parse(frm.doc.filters_json || "[]");
+
 		let fields = frappe.dashboard_utils.get_fields_for_dynamic_filter_dialog(
 			is_document_type,
 			filters,

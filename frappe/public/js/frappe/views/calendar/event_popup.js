@@ -84,7 +84,7 @@ export class EventPopupManager {
 		editBtn.type = "button";
 		editBtn.classList.add("btn-reset");
 		editBtn.style.position = "absolute";
-		editBtn.style.bottom = "4px";
+		editBtn.style.bottom = "1px";
 		editBtn.style.right = "4px";
 		editBtn.style.setProperty("--icon-stroke", "currentColor");
 		editBtn.innerHTML = frappe.utils.icon("es-line-edit-alt", "sm");
@@ -219,10 +219,15 @@ export class EventPopupManager {
 			elements.subject.textContent = info.event.title;
 		}
 
-		const formatter = new Intl.DateTimeFormat(frappe.boot.lang, {
+		const timeFormatOptions = {
 			dateStyle: "medium",
-			timeStyle: info.event.allDay ? null : "short",
-		});
+		};
+
+		if (!info.event.allDay) {
+			timeFormatOptions.timeStyle = "short";
+		}
+
+		const formatter = new Intl.DateTimeFormat(frappe.boot.lang, timeFormatOptions);
 		elements.timestamp.textContent = formatter.formatRange(info.event.start, info.event.end);
 
 		if (strip_html(info.event.extendedProps.description).trim()) {

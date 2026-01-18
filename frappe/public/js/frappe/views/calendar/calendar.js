@@ -166,9 +166,7 @@ frappe.views.Calendar = class frappeCalendar {
 						display_event_time: true,
 						display_event_end: true,
 				  };
-		this.sidebar_menu =
-			this.list_view.list_sidebar &&
-			$(this.list_view.list_sidebar.sidebar).find(".sidebar-menu");
+		this.add_header();
 
 		this.field_map = this.field_map || {
 			id: "name",
@@ -341,31 +339,64 @@ frappe.views.Calendar = class frappeCalendar {
 		});
 	} */
 
+	add_header() {
+		// @dokos
+		console.log(this.list_view);
+		this.custom_header = document.createElement("div");
+		this.custom_header.className = "calendar-view-header flex flex-between p-3";
+
+		this.legendContainer = document.createElement("div");
+		this.legendContainer.className = "pm-legend-container flex align-center";
+		this.custom_header.appendChild(this.legendContainer);
+
+		this.list_view.$result[0].parentNode.insertBefore(
+			this.custom_header,
+			this.list_view.$result[0]
+		);
+	}
+
 	show_secondary_status_legend() {
 		// @dokos
-		if (!this.sidebar_menu) return;
+		if (!this.legendContainer || !this.field_map.secondary_status) return;
+
 		frappe.model.with_doctype(this.doctype, () => {
 			const meta = frappe.get_meta(this.doctype);
-			const status_colors = Object.keys(this.secondary_status_color)
-				.map((f) => {
-					return `
-					<div><span class="flex align-items-center status-color ${this.secondary_status_color[f]}">${__(
-						f
-					)}</span></div>
+			const statusField = meta.fields.find(
+				(f) => f.fieldname === this.field_map.secondary_status
+			);
+
+			if (!statusField) return;
+
+			// Clear existing content to prevent duplicates on refresh
+			this.legendContainer.innerHTML = "";
+
+			// Create Label Section
+			const label = document.createElement("span");
+			label.className = "legend-label text-muted mr-3 text-small font-weight-bold";
+			label.innerText = `${__(statusField.label)}:`;
+			this.legendContainer.appendChild(label);
+
+			// Create List Wrapper
+			const statusList = document.createElement("div");
+			statusList.className = "flex align-center";
+			statusList.style.gap = "2px";
+
+			// Generate Legend Items
+			Object.keys(this.secondary_status_color).forEach((status) => {
+				const colorClass = this.secondary_status_color[status];
+				const item = document.createElement("div");
+				item.className = "legend-item flex align-center";
+
+				// Note: Use standard Dokos/Frappe indicator classes for consistency
+				item.innerHTML = `
+					<span class="indicator-pill ${colorClass} text-xs">
+						${__(status)}
+					</span>
 				`;
-				})
-				.join("");
-			this.sidebar_menu.find(".calendar-status-section").remove();
-			this.sidebar_menu.append(`
-				<div class="calendar-status-section">
-					<li class="sidebar-label">${__(
-						meta.fields.filter(
-							(f) => f.fieldname == this.field_map.secondary_status
-						)[0].label
-					)}</li>
-					<div>${status_colors}</div>
-				</div>
-			`);
+				statusList.appendChild(item);
+			});
+
+			this.legendContainer.appendChild(statusList);
 		});
 	}
 

@@ -5,7 +5,7 @@ frappe.desktop_icons_objects = [];
 function get_route(desktop_icon) {
 	let route;
 	if (!desktop_icon) return;
-
+	let item = {};
 	if (desktop_icon.link_type == "External" && desktop_icon.link) {
 		route = window.location.origin + desktop_icon.link;
 	} else {
@@ -29,10 +29,12 @@ function get_route(desktop_icon) {
 					route = frappe.utils.generate_route(args);
 				} else if (first_link.link_type == "Workspace") {
 					let workspaces = frappe.workspaces[frappe.router.slug(first_link.link_to)];
-					if (workspaces.public) {
-						route = "/desk/" + frappe.router.slug(first_link.link_to);
-					} else {
-						route = "/desk/private/" + frappe.router.slug(workspaces.title);
+					if (workspaces) {
+						if (workspaces.public) {
+							route = "/desk/" + frappe.router.slug(first_link.link_to);
+						} else {
+							route = "/desk/private/" + frappe.router.slug(workspaces.title);
+						}
 					}
 
 					if (first_link.route) {

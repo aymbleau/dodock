@@ -252,7 +252,6 @@ frappe.views.Planning = class frappePlanning {
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
 				? this.calendar_defaults
 				: {};
-		this.sidebar_menu = this.list_view.list_sidebar?.sidebar.find(".sidebar-menu");
 
 		this.get_default_options();
 

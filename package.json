@@ -69,7 +69,7 @@
   "frappe-gantt": "^0.6.0",
   "frappe-quill-image-resize": "^3.0.9",
   "gemoji": "^8.1.0",
-  "highlight.js": "^10.4.1",
+  "highlight.js": "^11.11.1",
   "html5-qrcode": "^2.3.8",
   "jquery": "3.7.0",
   "js-sha256": "^0.9.0",

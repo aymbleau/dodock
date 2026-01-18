@@ -137,7 +137,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 				action: () => this.set_route("planning"),
 				current_view_handler: () => {
 					this.get_calendars("planning").then((calendars) => {
-						this.setup_dropdown_in_sidebar("Planning", calendars);
+						this.setup_dropdown_in_navbar("Planning", calendars);
 					});
 				},
 			},

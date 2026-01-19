@@ -314,12 +314,15 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 
 	process_after_insert(r) {
 		// delete the old doc
-		frappe.model.clear_doc(this.dialog.doc.doctype, this.dialog.doc.name);
-		this.dialog.doc = r.message;
-		if (this.script_manager?.has_handler("after_save")) {
-			return this.script_manager?.trigger("after_save");
-		} else if (frappe._from_link) {
-			frappe.ui.form.update_calling_link(this.dialog.doc);
+		frappe.model.clear_doc(this.doc.doctype, this.doc.name);
+		this.doc = r.message;
+
+		if (this.script_manager.has_handler("after_save")) {
+			this.script_manager.trigger("after_save");
+		}
+
+		if (frappe._from_link) {
+			frappe.ui.form.update_calling_link(this.doc);
 		} else if (this.after_insert) {
 			this.after_insert(this.dialog.doc);
 		} else {

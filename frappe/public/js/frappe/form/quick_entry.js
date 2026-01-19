@@ -204,7 +204,9 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 
 			if (data) {
 				me.dialog.working = true;
-				me.script_manager.trigger("validate").then(() => {
+
+				const callback = () => {
+					// @dokos: Optional script_manager
 					if (me.skip_insert) {
 						// Skip insert mode - just update the doc and trigger callbacks
 						me.update_doc();
@@ -236,7 +238,13 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 							}, 500);
 						});
 					}
-				});
+				};
+				if (me.script_manager) {
+					// @dokos: Optional script_manager
+					me.script_manager.trigger("validate").then(callback);
+				} else {
+					callback();
+				}
 			}
 		});
 	}

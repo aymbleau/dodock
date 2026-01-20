@@ -7,7 +7,7 @@ app_description = "Full stack web framework with Python, Javascript, MariaDB, Re
 source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
 app_logo_url = "/assets/frappe/images/dodock-logo.svg"
-develop_version = "4.x.x-develop"
+develop_version = "5.x.x-develop"
 app_home = "/app"
 
 app_email = "hello@dokos.io"

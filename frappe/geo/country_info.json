@@ -2394,7 +2394,7 @@
   "currency_fraction": "Halala",
   "currency_fraction_units": 100,
   "currency_name": "Saudi Riyal",
-  "currency_symbol": "⃁",
+  "currency_symbol": "ر.س",
   "number_format": "#,###.##",
   "timezones": [
    "Asia/Riyadh"

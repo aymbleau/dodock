@@ -2303,7 +2303,7 @@ frappe.ui.form.Form = class FrappeForm {
 						secondary = `
 						</div>
 						<div class="col-md-6">
-							<a href='/app/submission-queue?ref_doctype=${encodeURIComponent(
+							<a href='/desk/submission-queue?ref_doctype=${encodeURIComponent(
 								this.doctype
 							)}&ref_docname=${encodeURIComponent(this.docname)}'>${__(
 							"All Submissions"

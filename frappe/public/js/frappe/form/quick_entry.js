@@ -204,7 +204,6 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 
 			if (data) {
 				me.dialog.working = true;
-
 				const callback = () => {
 					// @dokos: Optional script_manager
 					if (me.skip_insert) {

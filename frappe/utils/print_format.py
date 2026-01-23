@@ -11,7 +11,8 @@ import frappe
 from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.translate import print_language
-from frappe.utils import scrub_urls
+from frappe.utils import scrub_urls  # @dokos
+from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
 no_cache = 1
@@ -262,7 +263,48 @@ def report_to_pdf(html, orientation="Landscape"):
 
 
 @frappe.whitelist()
-def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docname=None):
+def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str | None = None) -> dict:
+	"""Render letterhead HTML (header/footer) with Jinja for report printing."""
+
+	if not frappe.has_permission("Letter Head", "read"):
+		return {}
+
+	if isinstance(doc, str):
+		try:
+			doc = json.loads(doc)
+		except Exception:
+			doc = {}
+
+	letter_head = frappe._dict(
+		frappe.db.get_value(
+			"Letter Head",
+			letterhead or {"is_default": 1},
+			["content", "footer", "header_script", "footer_script"],
+			as_dict=True,
+		)
+		or {}
+	)
+
+	context_doc = frappe._dict(doc or {})
+	rendered = {}
+
+	if letter_head.content:
+		header = render_template(letter_head.content, {"doc": context_doc})
+		if letter_head.header_script:
+			header += f"\n<script>\n{letter_head.header_script}\n</script>\n"
+		rendered["header"] = header
+
+	if letter_head.footer:
+		footer = render_template(letter_head.footer, {"doc": context_doc})
+		if letter_head.footer_script:
+			footer += f"\n<script>\n{letter_head.footer_script}\n</script>\n"
+		rendered["footer"] = footer
+
+	return rendered
+
+
+@frappe.whitelist()
+def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docname=None):  # @dokos
 	html = get_formatted_letter(title, html, letterhead)
 	pdf = get_pdf(html)
 
@@ -292,7 +334,7 @@ def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docn
 	frappe.local.response.type = "pdf"
 
 
-def get_formatted_letter(title, message, letterhead=None):
+def get_formatted_letter(title, message, letterhead=None):  # @dokos
 	no_letterhead = True
 
 	if letterhead:

@@ -11,6 +11,7 @@ import frappe
 from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.translate import print_language
+from frappe.utils import scrub_urls  # @dokos
 from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
@@ -300,6 +301,58 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 		rendered["footer"] = footer
 
 	return rendered
+
+
+@frappe.whitelist()
+def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docname=None):  # @dokos
+	html = get_formatted_letter(title, html, letterhead)
+	pdf = get_pdf(html)
+
+	if attach:
+		try:
+			private_files = frappe.get_site_path("private", "files")
+			fname = os.path.join(private_files, f"{title}-{frappe.generate_hash(length=6)}.pdf")
+			with open(fname, "wb") as f:
+				f.write(pdf)
+
+			new_file = frappe.get_doc(
+				{
+					"doctype": "File",
+					"file_name": title,
+					"attached_to_doctype": doctype,
+					"attached_to_name": docname,
+					"is_private": 1,
+					"file_url": "/private/files/" + fname.split("/private/files/")[1],
+				}
+			)
+			new_file.insert()
+		except Exception:
+			frappe.log_error("Letter error", frappe.get_traceback())
+
+	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
+	frappe.local.response.filecontent = pdf
+	frappe.local.response.type = "pdf"
+
+
+def get_formatted_letter(title, message, letterhead=None):  # @dokos
+	no_letterhead = True
+
+	if letterhead:
+		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")
+		no_letterhead = False
+
+	rendered_letter = frappe.get_template("templates/letters/standard.html").render(
+		{
+			"content": message,
+			"title": title,
+			"letter_head": letter_head,
+			"no_letterhead": no_letterhead,
+		}
+	)
+
+	html = scrub_urls(rendered_letter)
+
+	return html
 
 
 @frappe.whitelist()

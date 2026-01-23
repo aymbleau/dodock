@@ -362,6 +362,7 @@ frappe.ui.form.on("User", {
 			[doc.language, boot.user.language, boot.sysdefaults.language],
 			[doc.time_zone, boot.time_zone.user, boot.time_zone.system],
 			[doc.desk_theme, boot.user.desk_theme], // No system default.
+			[doc.ui_style, boot.ui_style], // No system default.
 		];
 
 		if (doc.name === frappe.session.user && attr_tuples.some(has_effectively_changed)) {

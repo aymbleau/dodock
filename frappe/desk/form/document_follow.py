@@ -24,7 +24,7 @@ def update_follow(doctype: str, doc_name: str, following: bool):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str, user: str) -> Document | bool:
+def follow_document(doctype: str, doc_name: str, user: str, throw: bool = False) -> Document | bool: # @dokos
 	"""
 	param:
 	Doctype name

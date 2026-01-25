@@ -318,6 +318,18 @@ frappe.views.BaseList = class BaseList {
 		$(document.body).toggleClass("no-list-sidebar", true);
 	}
 
+	setup_side_overlay() {
+		// @dokos
+		if (this.page.disable_list_side_overlay) {
+			return;
+		}
+
+		this.list_sidebar_overlay = new frappe.views.list_overlay({
+			title: this.overlay_title,
+			parent: this.$page.find(".page-overlay"),
+		});
+	}
+
 	setup_main_section() {
 		return frappe.run_serially(
 			[

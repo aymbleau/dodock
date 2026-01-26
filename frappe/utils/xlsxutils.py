@@ -14,6 +14,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook.child import INVALID_TITLE_REGEX
 
 import frappe
+from frappe import _
 from frappe.core.utils import html2text
 from frappe.utils.html_utils import unescape_html
 

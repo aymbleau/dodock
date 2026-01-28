@@ -607,7 +607,7 @@ export default class GridRow {
 							</div>
 							<div class='col-1 p-0'>
 								<a class='text-muted remove-field' data-fieldname='${docfield.fieldname}'>
-									<i class='uil uil-trash-alt' aria-hidden='true'></i>
+									${frappe.utils.icon("trash", "xs")}
 								</a>
 							</div>
 						</div>

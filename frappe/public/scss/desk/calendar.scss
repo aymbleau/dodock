@@ -138,3 +138,15 @@
 		padding: 0px;
 	}
 }
+
+#fc-calendar-wrapper .btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	line-height: 1.4;
+
+	svg {
+		width: 14px;
+		height: 14px;
+	}
+}

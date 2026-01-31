@@ -12,6 +12,7 @@ export default class ListFilter {
 	}
 
 	refresh_list_filter() {
+		if (frappe.is_mobile()) return;
 		this.get_list_filters().then(() => {
 			this.render_saved_filters();
 		});
@@ -82,9 +83,10 @@ export default class ListFilter {
 	}
 
 	append_create_new_item($menu) {
+		// @dokos For translations: __("Save Current Filter")
 		const new_filter = {
 			name: "create_new",
-			filter_name: "Create New",
+			filter_name: "Save Current Filter",
 		};
 
 		const $create_item = this.filter_template(new_filter, true);

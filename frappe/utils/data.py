@@ -1606,17 +1606,14 @@ def money_in_words(
 	elif main == "0":
 		out = f"{fraction_in_words()} {fraction_currency}"
 	else:
-		if main_currency == "DZD":
-			# Use Dinars for Algerian Compliance
-			out = in_words(main, in_million).title() + " " + _("Dinars", context="Currency")
+		if symbol_on_right:
+			out = in_words(main, in_million).title() + " " + _(currency_title, context="Currency")
 		else:
-			out = _(main_currency, context="Currency") + " " + in_words(main, in_million).title()
+			out = _(currency_title, context="Currency") + " " + in_words(main, in_million).title()
 		if cint(fraction):
 			out = out + " " + _("and") + " " + fraction_in_words() + " " + fraction_currency
 
-	if main_currency == "DZD":
-		return _("{0}.", context="Money in words").format(out)
-	return _("{0} only.", context="Money in words").format(out)
+	return _("{0}.", context="Money in words").format(out)
 
 
 #
@@ -2488,7 +2485,7 @@ def markdown(markdown_text: str) -> "UnicodeWithAttrs" | None:
 	return md_to_html(markdown_text)
 
 
-def block_editor_json_to_html(json: str | dict | list, context: dict):  # noqa: F811
+def block_editor_json_to_html(json: str | dict | list, context: dict):
 	from frappe.utils.block_editor import block_editor_json_to_html
 
 	return block_editor_json_to_html(json, context)

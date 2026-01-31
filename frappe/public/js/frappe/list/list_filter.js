@@ -83,6 +83,7 @@ export default class ListFilter {
 	}
 
 	append_create_new_item($menu) {
+		// @dokos For translations: __("Save Current Filter")
 		const new_filter = {
 			name: "create_new",
 			filter_name: "Save Current Filter",

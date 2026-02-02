@@ -357,25 +357,25 @@ class TestMoney(IntegrationTestCase):
 	def test_money_in_words(self):
 		test_cases = {
 			"BHD": [
-				(5000, "Bahraini Dinar Five Thousand only."),
-				(5000.0, "Bahraini Dinar Five Thousand only."),
-				(0.1, "One Hundred Fils only."),
-				(0, "Bahraini Dinar Zero only."),
+				(5000, "Bahraini Dinar Five Thousand."),  # @dokos
+				(5000.0, "Bahraini Dinar Five Thousand."),  # @dokos
+				(0.1, "One Hundred Fils."),  # @dokos
+				(0, "Bahraini Dinar Zero."),  # @dokos
 				("Fail", ""),
 			],
 			"NGN": [
-				(5000, "Naira Five Thousand only."),
-				(5000.0, "Naira Five Thousand only."),
-				(0.1, "Ten Kobo only."),
-				(0, "Naira Zero only."),
+				(5000, "Naira Five Thousand."),  # @dokos
+				(5000.0, "Naira Five Thousand."),  # @dokos
+				(0.1, "Ten Kobo."),  # @dokos
+				(0, "Naira Zero."),  # @dokos
 				("Fail", ""),
 			],
 			"MRO": [
-				(5000, "Ouguiya Five Thousand only."),
-				(5000.0, "Ouguiya Five Thousand only."),
-				(1.4, "Ouguiya One and Two Khoums only."),
-				(0.2, "One Khoums only."),
-				(0, "Ouguiya Zero only."),
+				(5000, "Ouguiya Five Thousand."),  # @dokos
+				(5000.0, "Ouguiya Five Thousand."),  # @dokos
+				(1.4, "Ouguiya One and Two Khoums."),  # @dokos
+				(0.2, "One Khoums."),  # @dokos
+				(0, "Ouguiya Zero."),  # @dokos
 				("Fail", ""),
 			],
 		}
@@ -392,7 +392,7 @@ class TestMoney(IntegrationTestCase):
 	def test_money_in_words_without_fraction(self):
 		# VND doesn't have fractions
 		words = money_in_words("42.01", "VND")
-		self.assertEqual(words, "Dong Forty Two only.")  # @dokos
+		self.assertEqual(words, "Dong Forty Two.")  # @dokos
 
 
 class TestDataManipulation(IntegrationTestCase):

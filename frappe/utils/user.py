@@ -43,6 +43,7 @@ class UserPermissions:
 		self.can_email = []
 		self.can_set_user_permissions = []
 		self.allow_modules = []
+		self.permitted_modules = []
 		self.in_create = []
 		self.setup_user()
 
@@ -144,7 +145,8 @@ class UserPermissions:
 						no_list_view_link.append(dt)
 					else:
 						self.can_read.append(dt)
-
+						if dtp["module"] not in self.permitted_modules:
+							self.permitted_modules.append(dtp["module"])
 			if p.get("submit"):
 				self.can_submit.append(dt)
 
@@ -270,7 +272,7 @@ class UserPermissions:
 			"can_import",
 			"can_print",
 			"can_email",
-			"can_set_user_permissions",
+			"permitted_modules",
 		):
 			d[key] = list(set(getattr(self, key)))
 

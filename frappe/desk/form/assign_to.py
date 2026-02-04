@@ -149,7 +149,10 @@ def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = 
 
 
 @frappe.whitelist()
-def add_multiple(args: dict[str, Any] | None = None):
+def add_multiple(args=None):
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
+
 	if not args:
 		args = frappe.local.form_dict
 
@@ -188,7 +191,10 @@ def remove(doctype: str, name: str | int, assign_to: str, ignore_permissions: bo
 
 
 @frappe.whitelist()
-def remove_multiple(doctype: str, names: str, ignore_permissions: bool | int = False):
+def remove_multiple(doctype, names, ignore_permissions=False):
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
+
 	docname_list = json.loads(names)
 
 	for name in docname_list:

@@ -221,10 +221,8 @@ export default class Grid {
 
 	setup_check() {
 		this.wrapper.on("click touchend", ".grid-row-check", (e) => {
-			if (e.type === "touchend") {
-				e.stopPropagation();
-				return;
-			}
+			e.stopPropagation();
+			if (e.type === "touchend") return;
 
 			const $check = $(e.currentTarget);
 			const checked = $check.prop("checked");

@@ -37,7 +37,7 @@ dependencies = [
     "cryptography~=46.0.3",
     "cssutils~=2.11.1",
     "email-reply-parser~=0.5.12",
-    "Faker~=18.10.1",
+    "Faker~=26.0.0",
     "gunicorn @ git+https://github.com/frappe/gunicorn@bb554053bb87218120d76ab6676af7015680e8b6",
     "googlemaps~=4.10.0", # @dokos
     "html5lib~=1.1",

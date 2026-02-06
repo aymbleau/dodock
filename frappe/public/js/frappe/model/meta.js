@@ -335,7 +335,8 @@ $.extend(frappe.meta, {
 				cint(frappe.defaults.get_default("currency_precision")) ||
 				cint(frappe.boot.sysdefaults.float_precision); // @dokos
 			if (!precision) {
-				var number_format = get_number_format();
+				var currency = frappe.meta.get_field_currency(df, doc);
+				var number_format = get_number_format(currency);
 				var number_format_info = get_number_format_info(number_format);
 				precision = number_format_info.precision;
 			}

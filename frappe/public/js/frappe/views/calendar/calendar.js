@@ -409,15 +409,8 @@ frappe.views.Calendar = class frappeCalendar {
 		const me = this;
 
 		this.cal_options = {
-			plugins: frappe.FullCalendar.Plugins,
-			initialView: defaults.initialView || "dayGridMonth",
-			locale: frappe.boot.lang,
-			eventTimeFormat: {
-				hour: "numeric",
-				minute: "2-digit",
-				hour12: true,
-			},
-			firstDay: 1,
+			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
+			plugins: frappe.FullCalendar.LimitedPlugins,
 			eventDisplay: "block",
 			headerToolbar: {
 				left: "dayGridMonth,timeGridWeek,timeGridDay",

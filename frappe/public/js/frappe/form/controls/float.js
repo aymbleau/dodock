@@ -8,56 +8,16 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return /([\d\s,._']*)/g;
 	}
 
-	make_input() {
-		super.make_input();
-
-		this.apply_configuration();
-
-		// this.input.setAttribute("inputmode", "numeric");
-
-		this._set_placeholder();
-
-		// On focus, convert the value to a valid JS float number, and select the input.
-		this.input.addEventListener("focus", (e) => {
-			// this.input.value = this.value ?? "";
-			let opts = null;
-			if (this.df?.fieldtype?.match(/Currency|Percent/)) {
-				opts = { df: { options: null, fieldtype: "Float" } };
-			}
-			this.input.value = this.format_for_input(this.value, opts);
-			this.input.select();
-			return false; // NOTE: maybe useless, cancel bubbling
-		});
-
-		// On blur, format the number again.
-		this.input.addEventListener("focusout", (e) => {
-			this.value = this.get_value();
-			this.set_input(this.value);
-
-			if (this.change) {
-				this.change(e);
-			}
-		});
-
-		// The `change` event is also triggered when the user presses Enter.
-		this.input.addEventListener("change", (e) => {
-			// Blur the input because the user is done editing it.
-			this.input.blur();
-		});
-	}
-
-	_set_placeholder() {
-		const placeholder = this._get_placeholder();
-		if (placeholder) {
-			this.input.setAttribute("placeholder", placeholder);
-		} else {
-			this.input.removeAttribute("placeholder");
+	eval_expression(value) {
+		if (typeof value === "string") {
+			return frappe.utils.eval_expression(value, this.get_number_format());
 		}
+		return value;
 	}
 
-	_get_placeholder() {
-		if (this.df.placeholder) {
-			return this.df.placeholder;
+	format_for_input(value) {
+		if (value === null || value === undefined || isNaN(Number(value))) {
+			return "";
 		}
 
 		if (typeof this.df.min === "number") {

@@ -411,6 +411,7 @@ frappe.views.Calendar = class frappeCalendar {
 		this.cal_options = {
 			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
 			plugins: frappe.FullCalendar.LimitedPlugins,
+			eventDisplay: "block",
 			headerToolbar: {
 				left: "dayGridMonth,timeGridWeek,timeGridDay",
 				center: "prev,title,next",

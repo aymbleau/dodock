@@ -60,6 +60,20 @@
 			border-color: var(--orange-500) !important;
 		}
 	}
+}
+
+.fc-event {
+	background-color: rgb(237, 246, 253);
+	border: none !important;
+}
+
+.fc-event-main-frame {
+	flex-direction: column;
+}
+
+.fc-time-grid-event {
+	border: none !important;
+}
 
 	.fc-daygrid-event.wrapped-title .fc-event-title {
 		white-space: normal !important;

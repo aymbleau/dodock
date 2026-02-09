@@ -760,6 +760,10 @@ class QueueBuilder:
 			if message_id := frappe.db.get_value("Communication", self.in_reply_to, "message_id"):
 				message_id = message_id.strip("<> \t\n")
 				mail.set_in_reply_to(f"<{message_id}>")
+
+		if self.reply_to and self._add_unsubscribe_link:  # @dokos
+			mail.msg_root["List-Unsubscribe"] = self.reply_to
+
 		return mail
 
 	def process(self, send_now=False) -> EmailQueue | None:

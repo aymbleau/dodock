@@ -19,7 +19,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 	setup_defaults() {
 		super.setup_defaults();
 		if (!frappe.is_mobile()) {
-			this.page_title = __("Report:") + " " + this.page_title;
+			this.page_title = __("Report: {0}", [this.page_title]); // @dokos
 		}
 		this.view = "Report";
 

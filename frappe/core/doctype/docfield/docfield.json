@@ -649,6 +649,12 @@
    "options": "\nDefault\nPrimary\nInfo\nSuccess\nWarning\nDanger"
   },
   {
+   "depends_on": "eval: doc.fieldtype == \"Tab Break\"",
+   "fieldname": "icon",
+   "fieldtype": "Icon",
+   "label": "Icon"
+  },
+  {
    "default": "0",
    "fieldname": "show_description_on_click",
    "fieldtype": "Check",

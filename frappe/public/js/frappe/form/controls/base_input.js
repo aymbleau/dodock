@@ -195,6 +195,20 @@ frappe.ui.form.ControlInput = class ControlInput extends frappe.ui.form.Control 
 
 		if (this.only_input || this.df.label == this._label) return;
 
+		// @dokos
+		const translated_label = __(this.df.label, null, this.df.parent);
+		const icon_html = this.df.icon ? frappe.utils.icon(this.df.icon) + " " : "";
+
+		// Set icon as HTML but label as text
+		if (icon_html || translated_label) {
+			this.label_span.innerHTML = icon_html;
+			this.label_span.innerHTML += translated_label;
+		} else {
+			this.label_span.innerHTML = "&nbsp;";
+		}
+
+		this.show_description_on_click();
+
 		var icon = "";
 		this.label_span.innerHTML =
 			(icon ? '<i class="' + icon + '"></i> ' : "") +

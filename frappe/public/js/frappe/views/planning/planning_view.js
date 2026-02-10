@@ -322,7 +322,9 @@ frappe.views.Planning = class frappePlanning {
 			this.$wrapper,
 			__("Select or drag across time slots to create a new event.")
 		);
-		this.footnote_area.css({ "border-top": "0px" });
+		this.footnote_area.addClass("px-4 pb-4").css({
+			"border-top": "0px",
+		});
 
 		this.fullcalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
 		this.fullcalendar.render();

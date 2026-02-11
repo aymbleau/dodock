@@ -50,6 +50,7 @@
   "mute_sounds",
   "expanded_desk_search",
   "desk_theme",
+  "ui_style",
   "code_editor_type",
   "banner_image",
   "navigation_settings_section",
@@ -647,6 +648,13 @@
    "fieldtype": "Select",
    "label": "Desk Theme",
    "options": "Light\nDark\nAutomatic"
+  },
+  {
+   "default": "Dodock",
+   "fieldname": "ui_style",
+   "fieldtype": "Select",
+   "label": "UI Style",
+   "options": "Dodock\nFrappe"
   },
   {
    "fieldname": "module_profile",

@@ -30807,6 +30807,11 @@ msgstr "Type :"
 msgid "UI Tour"
 msgstr "Tour de l'interface utilisateur"
 
+#. Label of the ui_style (Select) field in DocType 'User'
+#: frappe/core/doctype/user/user.json
+msgid "UI Style"
+msgstr "Style d'interface"
+
 #. Label of the uid (Int) field in DocType 'Communication'
 #. Label of the uid (Data) field in DocType 'Email Flag Queue'
 #. Label of the uid (Data) field in DocType 'Unhandled Email'

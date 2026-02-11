@@ -54,6 +54,7 @@ def get_context(context):
 			"sounds": hooks["sounds"],
 			"boot": boot,
 			"desk_theme": boot.get("desk_theme") or "Light",
+			"ui_style": boot.get("ui_style") or "Dodock",
 			"csrf_token": csrf_token,
 			"google_analytics_id": frappe.conf.get("google_analytics_id"),
 			"google_analytics_anonymize_ip": frappe.conf.get("google_analytics_anonymize_ip"),

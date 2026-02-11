@@ -140,6 +140,7 @@ class User(Document):
 		thread_notify: DF.Check
 		time_zone: DF.Autocomplete | None
 		timeline: DF.Check
+		ui_style: DF.Literal["Dodock", "Frappe"]
 		unsubscribed: DF.Check
 		user_emails: DF.Table[UserEmail]
 		user_image: DF.AttachImage | None

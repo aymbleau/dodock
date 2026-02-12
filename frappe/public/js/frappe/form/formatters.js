@@ -398,7 +398,7 @@ frappe.form.formatters = {
 		}
 		const text = this._fileSizeFormatter.format(value);
 		const title = format_number(value, null, 0);
-		return `<span class="text-nowrap" title="${title}">${text}</span>`;
+		return text;
 	},
 	TableMultiSelect: function (rows, df, options) {
 		rows = rows || [];

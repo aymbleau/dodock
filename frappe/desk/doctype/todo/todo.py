@@ -34,6 +34,7 @@ class ToDo(Document):
 		role: DF.Link | None
 		sender: DF.Data | None
 		status: DF.Literal["Open", "Closed", "Cancelled"]
+		test: DF.Data | None
 	# end: auto-generated types
 
 	DocType = "ToDo"

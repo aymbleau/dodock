@@ -2,8 +2,8 @@ import json
 
 
 def extract(fileobj, *args, **kwargs):
-	"""
-	Extract messages from DocType JSON files. To be used to babel extractor
+	"""Extract messages from Workspace Sidebar JSON files. To be used by babel extractor.
+
 	:param fileobj: the file-like object the messages should be extracted from
 	:rtype: `iterator`
 	"""
@@ -12,14 +12,15 @@ def extract(fileobj, *args, **kwargs):
 	if isinstance(data, list):
 		return
 
-	if data.get("doctype") != "Workspace Sidebar":
-		return
+	# Extract the title field (main translatable field for Workspace Sidebar)
+	title = data.get("title")
+	if title:
+		yield None, "_", title, ["Title of a Workspace Sidebar"]
 
-	workspace_name = data.get("title")  # @dokos
-
-	yield None, "_", workspace_name, ["Name of a Workspace"]
-	yield from (
-		(None, "_", item.get("label"), [f"Label of an item in the {workspace_name} Workspace"])
-		for item in data.get("items", [])
-		if item.get("label")
-	)
+	# Extract labels from items list
+	items = data.get("items", [])
+	if isinstance(items, list):
+		for item in items:
+			label = item.get("label")
+			if label:
+				yield None, "_", label, ["Label of a Workspace Sidebar Item"]

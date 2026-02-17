@@ -1050,7 +1050,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 			const label = df.label || frappe.unscrub(df.fieldname);
 
 			dialog_fields.push({
-				label: __(label) + ` (${__(cdt)})`,
+				label: __(label, null, df.parent) + ` (${__(cdt)})`, // @dokos
 				fieldname: df.options,
 				fieldtype: "MultiCheck",
 				columns: 2,

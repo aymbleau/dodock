@@ -81,10 +81,12 @@ def relink(name: str, reference_doctype: str | None = None, reference_name: str 
 def get_communication_doctype(
 	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: str | list | dict
 ):
-	user_perms = frappe.utils.user.UserPermissions(frappe.session.user)
-	user_perms.build_permissions()
-	can_read = user_perms.can_read
-	from frappe import _
+	# user_perms = frappe.utils.user.UserPermissions(frappe.session.user)
+	# user_perms.build_permissions()
+	# can_read = user_perms.can_read
+	import re  # @dokos
+
+	import frappe.permissions  # @dokos
 	from frappe.modules import load_doctype_module
 
 	com_doctypes = []

@@ -5,6 +5,9 @@ const DEFAULT_FIELD_MAP = {
 	end: "end",
 	id: "name",
 	progress: "progress",
+	color: "color",
+	is_milestone: "is_milestone",
+	depends_on: "depends_on_tasks",
 };
 
 frappe.views.GanttView = class GanttView extends frappe.views.ListView {
@@ -38,15 +41,6 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 	}
 
 	setup_view() {}
-
-	set_result_height() {
-		// @dokos: constrain the gantt result area so the paging bar stays pinned at the bottom
-		if (frappe.is_mobile()) return;
-		const pagingHeight = this.$paging_area.get(0).offsetHeight;
-		const resultTop = this.$result.get(0).offsetTop;
-		const height = window.innerHeight - pagingHeight - resultTop;
-		this.$result.css({ height: height + "px", overflow: "auto" });
-	}
 
 	get_fields() {
 		// Add necessary fields for Gantt
@@ -85,8 +79,19 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		var me = this;
 		var meta = this.meta;
 		let field_map = this.calendar_settings.field_map || DEFAULT_FIELD_MAP;
+
 		if (!this.data[0]?.[field_map.progress]) {
 			this.progress_disabled = true;
+		}
+
+		if (!this.meta.fields.find((k) => k.fieldname === field_map.start)) {
+			frappe.msgprint({
+				title: __("Incorrect configuration"),
+				message: __(
+					"Please configure the start field for this Doctype in the controller file."
+				),
+				indicator: "red",
+			});
 		}
 		this.tasks = this.data.map(function (item) {
 			// set progress
@@ -108,15 +113,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 			} else {
 				label = item["name"];
 			}
-			if (!item[field_map.start]) {
-				frappe.msgprint({
-					title: __("Incorrect configuration"),
-					message: __(
-						"Please configure the start field for this Doctype in the controller file."
-					),
-					indicator: "red",
-				});
-			}
+
 			const r = {
 				start: item[field_map.start],
 				end: item[field_map.end] || item[field_map.start],
@@ -168,7 +165,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 			date_format: "YYYY-MM-DD",
 			readonly: !me.can_write,
 			readonly_progress: this.progress_disabled,
-			fixed_duration: field_map.start == field_map.end,
+			fixed_duration: field_map.start === field_map.end,
 			on_double_click: (task) => {
 				frappe.set_route("Form", task.doctype, task.id);
 			},

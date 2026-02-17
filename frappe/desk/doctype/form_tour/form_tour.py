@@ -75,20 +75,24 @@ class FormTour(Document):
 
 
 @frappe.whitelist()
-def reset_tour(tour_name):
-	frappe.only_for("System Manager")
-	for user in frappe.get_all("User"):
-		user_doc = frappe.get_doc("User", user.name)
-		onboarding_status = frappe.parse_json(user_doc.onboarding_status) or {}  # @dokos
-		if onboarding_status:  # @dokos
-			onboarding_status.pop(tour_name, None)
-		user_doc.onboarding_status = frappe.as_json(onboarding_status)
-		user_doc.save(ignore_permissions=True)
+def reset_tour(tour_name: str):
+	for user in frappe.get_all("User", pluck="name"):
+		onboarding_status = frappe.parse_json(frappe.db.get_value("User", user, "onboarding_status"))
+		onboarding_status.pop(tour_name, None)
+		frappe.db.set_value(
+			"User", user, "onboarding_status", frappe.as_json(onboarding_status), update_modified=False
+		)
+		frappe.cache.hdel("bootinfo", user)
+
+	frappe.msgprint(_("Successfully reset onboarding status for all users."), alert=True)
 
 
 @frappe.whitelist()
-def update_user_status(value, step):
-	# @dokos: No telemetry
+def update_user_status(value: str, step: str):
+	from frappe.utils.telemetry import capture
+
+	step = frappe.parse_json(step)
+	tour = frappe.parse_json(value)
 
 	frappe.db.set_value("User", frappe.session.user, "onboarding_status", value, update_modified=False)
 

@@ -14,11 +14,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
-				<button type="button" tabIndex='-1' class="btn-clear btn-reset">
-					${frappe.utils.icon("uil uil-times", "sm")}
-				</button>
-				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-up-right", "sm")}
+				<a class="btn-open" tabIndex='-1' style="display: inline-flex;" title="${__("Open Link")}">
+					${frappe.utils.icon("arrow-right", "xs")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);

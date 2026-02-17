@@ -239,6 +239,8 @@ def run(
 				dn = ""
 			result = get_prepared_report_result(report, filters, dn, user)
 		else:
+			if isinstance(custom_columns, str):  # @dokos
+				custom_columns = frappe.parse_json(custom_columns)  # @dokos
 			result = generate_report_result(
 				report, filters, user, custom_columns, is_tree, parent_field, skip_total_calculation
 			)

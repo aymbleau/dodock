@@ -15,7 +15,8 @@ export default class GridPagination {
 	render_pagination() {
 		const pagination = this.wrapper.find(".grid-pagination");
 		pagination.empty();
-		if (this.grid.data.length > this.page_length) { // @dokos
+		if (this.grid.data.length > this.page_length) {
+			// @dokos
 			pagination.append(this.get_pagination_elements()); // @dokos
 			this.prev_page_button = this.wrapper.find(".prev-page");
 			this.next_page_button = this.wrapper.find(".next-page");
@@ -112,7 +113,8 @@ export default class GridPagination {
 		}
 	}
 
-	get_pagination_elements() { // @dokos
+	get_pagination_elements() {
+		// @dokos
 		const page_indicator = $(`<div class="page-text">
 			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
 			<span>${__("of")}</span>
@@ -136,7 +138,8 @@ export default class GridPagination {
 		return $.makeArray([first_button, prev_button, page_indicator, next_button, last_button]);
 	}
 
-	update_pagination_buttons() { // @dokos
+	update_pagination_buttons() {
+		// @dokos
 		if (!this.first_page_button) return;
 		const can_go_prev = this.page_index > 1; // can go left = can go to first page
 		const can_go_next = this.page_index < this.total_pages; // can go left = can go to first page
@@ -176,10 +179,21 @@ export default class GridPagination {
 
 		this.update_page_numbers();
 		if (!from_refresh) {
+			this.update_select_all_checkbox();
 			this.grid.scroll_to_top();
 		}
 
 		this.grid.wrapper.trigger("page_change"); // @dokos
+	}
+
+	update_select_all_checkbox() {
+		const start_index = (this.page_index - 1) * this.page_length;
+		const result_length = this.get_result_length();
+		const all_selected =
+			result_length > 0 &&
+			this.grid.data.slice(start_index, result_length).every((row) => row.__checked);
+
+		this.wrapper.find(".grid-heading-row .grid-row-check").prop("checked", all_selected);
 	}
 
 	go_to_last_page_to_add_row() {

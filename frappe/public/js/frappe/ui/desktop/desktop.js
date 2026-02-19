@@ -167,7 +167,7 @@ class DesktopIconGrid {
 			return a.idx - b.idx;
 		});
 
-		const page_size = 16; // 4x4 grid
+		const page_size = 24; // 6x4 grid
 		this.total_pages = Math.ceil(this.icons_data.length / page_size) || 1;
 		this.icons_data_by_page = [];
 		for (let i = 0; i < this.total_pages; i++) {

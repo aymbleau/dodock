@@ -93,7 +93,7 @@ class Role(Document):
 				frappe.delete_doc("Custom DocPerm", permission.name)
 
 		for permission in frappe.get_all("Custom DocPerm", filters={"role": self.name}):
-				frappe.delete_doc("Custom DocPerm", permission.name)
+			frappe.delete_doc("Custom DocPerm", permission.name)
 
 	@frappe.whitelist()
 	def duplicate_with_permissions(self, new_role_name):
@@ -139,7 +139,9 @@ def get_users(role):
 # searches for active employees
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def role_query(doctype, txt, searchfield, start, page_len, filters):
+def role_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: list | dict | str
+):
 	return frappe.get_all(
 		"Role",
 		limit_start=start,

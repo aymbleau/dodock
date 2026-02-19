@@ -159,12 +159,16 @@ def update_domains():
 	added = False
 	for domain in list(frappe.get_hooks("domains") or {}):
 		domain_data = frappe.get_domain_data(domain)
+
+		is_new = not frappe.db.exists("Domain", domain)
+
 		doc = frappe.new_doc("Domain")
 		doc.domain = domain
 		doc.title = domain_data.get("title") or domain
 		doc.insert(ignore_if_duplicate=True)
 
-		if domain not in active_domains:
+		# Only auto-activate newly created domains; respect user's choice for existing ones
+		if is_new and domain not in active_domains:
 			domain_settings.append("active_domains", dict(domain=doc.name))
 			added = True
 

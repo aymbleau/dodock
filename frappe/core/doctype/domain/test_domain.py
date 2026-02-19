@@ -74,6 +74,27 @@ class TestDomain(IntegrationTestCase):
 				for field in data["restricted_fields"][dt]:
 					self.assertEqual(meta.get_field(field).hidden, 1)
 
+	def test_update_domains_respects_deactivation(self):
+		"""Deactivated domains must not be re-added by update_domains (called after migrate)."""
+		frappe.db.delete("Domain")
+		with self.patch_hooks(PATCHED_HOOKS):
+			# First run: new domain gets created and auto-activated
+			update_domains()
+			frappe.clear_cache()
+			self.assertIn("TestDomain", frappe.get_active_domains())
+
+			# User deactivates the domain
+			domain_settings = frappe.get_single("Domain Settings")
+			domain_settings.active_domains = []
+			domain_settings.save()
+			frappe.clear_cache()
+			self.assertNotIn("TestDomain", frappe.get_active_domains())
+
+			# Second run (simulates migrate): domain already exists, should NOT be re-added
+			update_domains()
+			frappe.clear_cache()
+			self.assertNotIn("TestDomain", frappe.get_active_domains())
+
 
 def get_test_domain_data(domain):
 	from frappe.domains import get_data

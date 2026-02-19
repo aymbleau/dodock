@@ -600,6 +600,7 @@ export default class Grid {
 	}
 
 	setup_toolbar() {
+		this.wrapper.find(".grid-footer").removeClass("hidden"); // @dokos: Always show buttons to allow navigation
 		const is_editable = this.is_editable();
 		if (is_editable) {
 			this.wrapper.find(".grid-footer").removeClass("hidden");

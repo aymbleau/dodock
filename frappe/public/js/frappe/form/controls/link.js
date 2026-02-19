@@ -15,7 +15,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
 				<button type="button" tabIndex='-1' class="btn-clear btn-reset">
-					${frappe.utils.icon("uil uil-times", "sm")}
+					${frappe.utils.icon("x", "sm")}
 				</button>
 				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
 					${frappe.utils.icon("arrow-up-right", "sm")}

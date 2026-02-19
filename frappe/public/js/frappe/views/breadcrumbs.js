@@ -55,6 +55,7 @@ frappe.breadcrumbs = {
 	update() {
 		var breadcrumbs = this.all[frappe.breadcrumbs.current_page()];
 
+		this.setup_desk_icon_handler();
 		this.clear();
 		if (!breadcrumbs) return this.toggle(false);
 		if (breadcrumbs.type === "Custom") {
@@ -287,13 +288,20 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		const desk_icon = this.append_breadcrumb_element("#", frappe.utils.icon("monitor"));
-		desk_icon.addEventListener("click", (e) => {
-			// @dokos
-			e.preventDefault();
-			frappe.desktop_launcher.toggle();
-			return false;
+		this.append_breadcrumb_element(null, frappe.utils.icon("monitor"), "desk-icon"); // @dokos
+	},
+
+	setup_desk_icon_handler() {
+		// @dokos
+		if (this.desk_icon_handler_setup) return;
+		document.addEventListener("click", (e) => {
+			const link = e.target.closest(".desk-icon");
+			if (link) {
+				e.preventDefault();
+				frappe.desktop_launcher.toggle();
+			}
 		});
+		this.desk_icon_handler_setup = true;
 	},
 
 	toggle(show) {

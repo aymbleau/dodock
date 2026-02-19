@@ -63,7 +63,7 @@ frappe.desktop_launcher = {
 		// Style the dialog body
 		dialog.$body.addClass("desktop-dialog-body");
 		dialog.$body.css({
-			"min-height": "450px",
+			height: "650px",
 			overflow: "hidden",
 			padding: "0",
 		});

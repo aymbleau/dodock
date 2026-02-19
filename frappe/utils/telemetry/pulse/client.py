@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 from typing import Any
+=======
+import time
+from contextlib import suppress
+from typing import Any
+
+from orjson import JSONDecodeError
+>>>>>>> 08793c57f7 (fix: force type check in whitelisted methods 2 (#37086))
 
 import frappe
 
@@ -20,6 +28,7 @@ def is_enabled() -> bool:
 	return bool(not frappe.conf.get("developer_mode", 0) and frappe.get_system_settings("enable_telemetry"))
 
 
+<<<<<<< HEAD
 @frappe.whitelist(allow_guest=True)
 def boot_config() -> dict:
 	"""Direct-mode config for the browser client.
@@ -68,6 +77,17 @@ def capture(
 	interval: int | str | None = None,
 	*,
 	site: str | None = None,
+=======
+@frappe.whitelist()
+def capture(
+	event_name: str,
+	site: str | None = None,
+	app: str | None = None,
+	user: str | None = None,
+	captured_at: str | None = None,
+	properties: dict[str, Any] | None = None,
+	interval: int | str | None = None,
+>>>>>>> 08793c57f7 (fix: force type check in whitelisted methods 2 (#37086))
 ):
 	if not is_enabled():
 		return
@@ -93,15 +113,22 @@ def capture(
 		frappe.logger("pulse").error(f"pulse-client - capture failed: {e!s}")
 
 
-def identify(user: str, properties: str | dict[str, Any] | None = None):
-	"""Attach attributes to a user — upserts its Pulse Person profile.
+<<<<<<< HEAD
+def identify(properties: str | dict[str, Any] | None = None):
+	"""Attach attributes to the account team — upserts its Pulse profile.
 
 	Server-side only (not whitelisted): press calls this in Python when a person's
 	attributes change (e.g. setting an FC user's persona at signup/payment). Posted
 	directly rather than queued: it's low-frequency, and a missed call self-heals on
 	the next change. Telemetry never raises to the caller.
 	"""
-	if not is_enabled() or not user:
+	team = frappe.conf.get("fc_team")
+	if not is_enabled() or not team:
+=======
+@frappe.whitelist()
+def bulk_capture(events: str | list[dict[str, Any]]):
+	if not is_enabled():
+>>>>>>> 08793c57f7 (fix: force type check in whitelisted methods 2 (#37086))
 		return
 
 	if isinstance(properties, str):

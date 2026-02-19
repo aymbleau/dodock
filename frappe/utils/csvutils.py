@@ -8,6 +8,8 @@ from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, Sniffer
 from io import StringIO
 from typing import Any
 
+import requests
+
 import frappe
 from frappe import _, msgprint
 from frappe.utils import cint, comma_or, cstr, flt

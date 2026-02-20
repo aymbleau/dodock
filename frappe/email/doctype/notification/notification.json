@@ -77,15 +77,6 @@
    "set_only_once": 1
   },
   {
-   "depends_on": "eval:doc.channel=='Slack'",
-   "description": "To use Slack Channel, add a <a href=\"#List/Slack%20Webhook%20URL/List\" rel=\"noopener noreferrer\">Slack Webhook URL</a>.",
-   "fieldname": "slack_webhook_url",
-   "fieldtype": "Link",
-   "label": "Slack Channel",
-   "mandatory_depends_on": "eval:doc.channel=='Slack'",
-   "options": "Slack Webhook URL"
-  },
-  {
    "fieldname": "filters",
    "fieldtype": "Code",
    "hidden": 1,

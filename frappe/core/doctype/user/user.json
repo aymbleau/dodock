@@ -830,7 +830,8 @@
    "default": "1",
    "fieldname": "bulk_actions",
    "fieldtype": "Check",
-   "label": "Bulk Actions"
+   "label": "Bulk Actions",
+   "permlevel": 1
   },
   {
    "default": "1",
@@ -947,7 +948,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-02-22 21:36:19.340244",
+ "modified": "2026-02-20 19:47:59.211390",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

@@ -929,7 +929,13 @@ def delete_event_in_google_calendar(doc, method=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_prepared_events(start, end, limit_start=None, limit_page_length=None, merge_recurrences=False):
+def get_prepared_events(
+	start: str | datetime.date,
+	end: str | datetime.date,
+	limit_start: int | None = None,
+	limit_page_length: int | None = None,
+	merge_recurrences: bool = False,
+) -> list[frappe._dict]:
 	roles = frappe.get_roles(frappe.session.user)
 	roles_string = ", ".join(['"%s"'] * len(roles)) % tuple(roles)
 	events = get_events(

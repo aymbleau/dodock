@@ -180,10 +180,9 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		// }
 
 		const icon = await this.get_icon_for_doctype(doctype);
-		if (icon) {
+		if (icon && !(icon.startsWith("fa") || icon.startsWith("uil"))) {
 			return this.set_icon(icon, doctype);
 		} else {
-			// return this.set_icon("uil uil-arrow-up-right", doctype);
 			return this.clear_icon();
 		}
 	}

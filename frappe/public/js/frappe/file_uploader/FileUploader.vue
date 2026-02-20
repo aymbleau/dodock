@@ -532,7 +532,23 @@ function check_restrictions(file) {
 
 	return is_correct_type && valid_file_size;
 }
+
+function set_loading_state(dialog, loading) {
+	let $btn = dialog?.get_primary_btn();
+	if (loading) {
+		$btn?.css("width", $btn.outerWidth());
+		$btn?.html(`<i class="fa fa-spinner fa-spin"></i>`);
+		$btn?.prop("disabled", true);
+		dialog?.get_secondary_btn().prop("disabled", true);
+	} else {
+		$btn?.css("width", "");
+		$btn?.html(__("Upload"));
+		$btn?.prop("disabled", false);
+		dialog?.get_secondary_btn().prop("disabled", false);
+	}
+}
 function upload_files(dialog) {
+	set_loading_state(dialog, true);
 	if (show_file_browser.value) {
 		promise = upload_via_file_browser();
 	} else if (show_web_link.value) {
@@ -545,7 +561,7 @@ function upload_files(dialog) {
 	} else {
 		promise = frappe.run_serially(files.value.map((file, i) => () => upload_file(file, i)));
 	}
-	return promise;
+	return promise.finally(() => set_loading_state(dialog, false));
 }
 function upload_via_file_browser() {
 	let selected_file = file_browser.value.selected_node;
@@ -589,7 +605,39 @@ function return_as_dataurl() {
 async function upload_file(file, i) {
 	currently_uploading.value = i;
 
-	const CHUNK_SIZE = frappe.boot.file_chunk_size || 25 * 1024 * 1024;
+	return new Promise((resolve, reject) => {
+		let xhr = new XMLHttpRequest();
+		xhr.upload.addEventListener("loadstart", (e) => {
+			file.uploading = true;
+		});
+		xhr.upload.addEventListener("progress", (e) => {
+			if (e.lengthComputable) {
+				file.progress = e.loaded;
+				file.total = e.total;
+			}
+		});
+		xhr.upload.addEventListener("load", (e) => {
+			file.uploading = false;
+		});
+		xhr.addEventListener("error", (e) => {
+			file.failed = true;
+			reject();
+		});
+		xhr.onreadystatechange = () => {
+			if (xhr.readyState == XMLHttpRequest.DONE) {
+				if (xhr.status === 200) {
+					resolve();
+					file.request_succeeded = true;
+					let r = null;
+					let file_doc = null;
+					try {
+						r = JSON.parse(xhr.responseText);
+						if (r.message.doctype === "File") {
+							file_doc = r.message;
+						}
+					} catch (e) {
+						r = xhr.responseText;
+					}
 
 	const use_chunks = file.file_obj && file.file_obj.size > CHUNK_SIZE;
 	const total_chunks = use_chunks ? Math.ceil(file.file_obj.size / CHUNK_SIZE) : 1;
@@ -646,6 +694,9 @@ async function upload_file(file, i) {
 						) {
 							close_dialog.value = true;
 						}
+					}
+					if (show_web_link.value && file.file_url) {
+						close_dialog.value = true;
 					}
 				} else if (xhr.status === 403) {
 					reject();

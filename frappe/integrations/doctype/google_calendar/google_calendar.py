@@ -33,6 +33,7 @@ SCOPES = "https://www.googleapis.com/auth/calendar"
 
 allow_google_calendar_label = _lt("Allow Google Calendar Access")
 
+
 class GoogleCalendar(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -132,7 +133,6 @@ def authorize_access(g_calendar: str, reauthorize: bool = False):
 		"grant_type": "authorization_code",
 	}
 
-
 	try:
 		r = requests.post(GoogleOAuth.OAUTH_URL, data=data).json()
 	except Exception as e:
@@ -157,7 +157,7 @@ def get_authentication_url(client_id=None, redirect_uri=None):
 
 
 @frappe.whitelist()
-def google_callback(code=None):
+def google_callback(code: str | None = None):
 	"""
 	Authorization code is sent to callback as per the API configuration
 	"""
@@ -228,7 +228,7 @@ def check_google_calendar(account: GoogleCalendar, google_calendar):
 	try:
 		created_calendar = google_calendar.calendars().insert(body=calendar).execute()
 	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
+		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
 		frappe.throw(
 			_("Google Calendar - Could not create Calendar for {0}, error code {1}.").format(
 				account.name, err.resp.status
@@ -269,10 +269,9 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 				.execute()
 			)
 		except HttpError as err:
-			msg = _("Google Calendar - Could not fetch event from Google Calendar, error code {0}: {1}").format(
-				err.resp.status,
-				json.loads(err.content).get('error', {}).get("message")
-			)
+			msg = _(
+				"Google Calendar - Could not fetch event from Google Calendar, error code {0}: {1}"
+			).format(err.resp.status, json.loads(err.content).get("error", {}).get("message"))
 
 			if err.resp.status == 410:
 				set_encrypted_password("Google Calendar", account.name, "", "next_sync_token")

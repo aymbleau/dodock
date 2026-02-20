@@ -2,8 +2,6 @@
 # License: MIT. See LICENSE
 
 import json
-import re  # @dokos
-from collections import Counter  # @dokos
 from datetime import datetime
 from typing import Any
 

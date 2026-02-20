@@ -41,7 +41,7 @@ def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None
 
 
 @frappe.whitelist()
-def get_children(doctype: str, parent: str = "", include_disabled: str | int | bool = False, **filters: Any):
+def get_children(doctype: str, parent: str = "", include_disabled: str | int | bool = False, **filters):
 	if isinstance(include_disabled, str):
 		include_disabled = frappe.sbool(include_disabled)
 	return _get_children(doctype, parent, include_disabled=include_disabled)

@@ -3,7 +3,7 @@
 
 
 import json
-from datetime import date, datetime
+from datetime import date
 
 import frappe
 from frappe import _

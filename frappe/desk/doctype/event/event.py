@@ -2,8 +2,12 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from datetime import date, datetime
-from typing import Any
+from datetime import date
+from typing import TYPE_CHECKING, Any
+from zoneinfo import ZoneInfo
+
+from dateutil import parser
+from googleapiclient.errors import HttpError
 
 import frappe
 import frappe.share
@@ -521,12 +525,17 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(
-	start: date,
-	end: date,
+def get_events(  # @dokos
+	start: str | date,
+	end: str | date,
 	user: str | None = None,
 	for_reminder: bool = False,
 	filters: str | list | dict[str, Any] | None = None,
+	field_map: str | dict | None = None,
+	limit_start: int | None = 0,
+	limit_page_length: int | None = None,
+	additional_condition: str | None = None,
+	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
 	user = user or frappe.session.user
 	type EventLikeDict = Event | frappe._dict

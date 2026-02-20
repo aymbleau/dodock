@@ -137,3 +137,8 @@ def set_seen_value(value: int, user: str):
 		return
 
 	frappe.db.set_value("Notification Settings", frappe.session.user, "seen", value, update_modified=False)
+
+
+@frappe.whitelist()
+def get_calendar_options():  # @dokos
+	return [x for x in frappe.get_hooks("calendars")]

@@ -261,6 +261,8 @@ def add_custom_column_data(custom_columns, result):
 					link_field = frappe._dict({"fieldname": link_field, "names": []})
 
 				row_reference = row.get(link_field.get("fieldname"))
+				print("link_field", link_field)
+				print("row_reference", row_reference)
 				# possible if the row is empty
 				if not row_reference:
 					continue

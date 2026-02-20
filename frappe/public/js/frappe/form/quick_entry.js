@@ -211,38 +211,23 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 						me.update_doc();
 						me.dialog.animation_speed = "slow";
 						me.dialog.hide();
+						if (frappe.route_hooks.after_save) {
+							let route_callback = frappe.route_hooks.after_save;
+							delete frappe.route_hooks.after_save;
 
-						// Trigger after_save event
-						if (me.script_manager.has_handler("after_save")) {
-							me.script_manager.trigger("after_save").then(() => {
-								me.handle_after_callbacks();
-							});
-						} else {
-							me.handle_after_callbacks();
+							route_callback(me);
 						}
-					} else {
-						// Normal insert mode
-						me.insert().then(() => {
-							let messagetxt = __("{1} saved", [__(me.doctype), me.doc.name.bold()]);
-							me.dialog.animation_speed = "slow";
-							me.dialog.hide();
-							setTimeout(function () {
-								frappe.show_alert(
-									{
-										message: messagetxt,
-										indicator: "green",
-									},
-									3
-								);
-							}, 500);
-						});
-					}
-				};
-				if (me.script_manager) {
-					// @dokos: Optional script_manager
-					me.script_manager.trigger("validate").then(callback);
-				} else {
-					callback();
+
+						setTimeout(function () {
+							frappe.show_alert(
+								{
+									message: messagetxt,
+									indicator: "green",
+								},
+								3
+							);
+						}, 500);
+					});
 				}
 			}
 		});

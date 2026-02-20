@@ -111,6 +111,7 @@ import "./frappe/utils/dashboard_utils.js";
 import "./frappe/ui/chart.js";
 import "./frappe/ui/datatable.js";
 import "./frappe/ui/driver.js";
+import "./frappe/ui/user_onboarding/user_onboarding.bundle.js";
 import "./frappe/scanner";
 
 import "./frappe/utils/web_template.js"; // @dokos: TODO: move or deprecate this

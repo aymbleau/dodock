@@ -29,7 +29,7 @@ def add(
 	share: str | bool | int = 0,
 	everyone: str | bool | int = 0,
 	notify: str | bool | int = 0,
-	**kwargs: Any,
+	**kwargs,
 ):
 	"""Expose function without flags to the client-side"""
 	return add_docshare(

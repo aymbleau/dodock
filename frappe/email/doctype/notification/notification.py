@@ -56,7 +56,6 @@ class Notification(Document):
 			"Minutes Before",
 			"Value Change",
 			"Method",
-			"Custom",
 		]
 		incoming_webhook_url: DF.Link | None
 		filters: DF.Code | None

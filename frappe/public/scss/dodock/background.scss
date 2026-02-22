@@ -1,22 +1,5 @@
-@mixin background-pattern() {
-	background-color: var(--background-pattern-color);
-	background-image: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.05) 1px, transparent 0);
-	background-size: 24px 24px;
-}
-
 .dodock {
-	body {
-		@include background-pattern();
-	}
-
 	#body {
-		.page-content,
-		.form-layout,
-		.layout-main-section,
-		.dashboard-view {
-			@include background-pattern();
-		}
-
 		.modal-dialog,
 		.form-in-grid .form-layout {
 			background: none;

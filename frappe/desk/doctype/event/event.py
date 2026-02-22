@@ -2,7 +2,8 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from typing import TYPE_CHECKING, TypeAlias
+from datetime import date
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from dateutil import parser
@@ -428,7 +429,7 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 
 
 @frappe.whitelist()
-def update_attending_status(event_name, attendee, status):
+def update_attending_status(event_name: str, attendee: str, status: str):
 	event_doc = frappe.get_doc("Event", event_name)
 
 	if event_doc.owner == attendee == frappe.session.user:
@@ -445,7 +446,7 @@ def update_attending_status(event_name, attendee, status):
 
 
 @frappe.whitelist()
-def delete_communication(event, reference_doctype, reference_docname):
+def delete_communication(event: str | dict[str, Any], reference_doctype: str, reference_docname: str | int):
 	if isinstance(event, str):
 		event = json.loads(event)
 
@@ -524,17 +525,17 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(
-	start: str | datetime.date,
-	end: str | datetime.date,
-	user=None,
-	for_reminder=False,
-	filters=None,
-	field_map=None,
-	limit_start=0,
-	limit_page_length=None,
-	additional_condition=None,
-	ignore_permissions=False,
+def get_events(  # @dokos
+	start: str | date,
+	end: str | date,
+	user: str | None = None,
+	for_reminder: bool = False,
+	filters: str | list | dict[str, Any] | None = None,
+	field_map: str | dict | None = None,
+	limit_start: int | None = 0,
+	limit_page_length: int | None = None,
+	additional_condition: str | None = None,
+	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
 	user = user or frappe.session.user
 	type EventLikeDict = Event | frappe._dict
@@ -928,7 +929,13 @@ def delete_event_in_google_calendar(doc, method=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_prepared_events(start, end, limit_start=None, limit_page_length=None, merge_recurrences=False):
+def get_prepared_events(
+	start: str | datetime.date,
+	end: str | datetime.date,
+	limit_start: int | None = None,
+	limit_page_length: int | None = None,
+	merge_recurrences: bool = False,
+) -> list[frappe._dict]:
 	roles = frappe.get_roles(frappe.session.user)
 	roles_string = ", ".join(['"%s"'] * len(roles)) % tuple(roles)
 	events = get_events(

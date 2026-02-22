@@ -279,15 +279,11 @@ frappe.get_cookies = function getCookies() {
 };
 
 frappe.is_mobile = function () {
-	return (
-		typeof window.orientation !== "undefined" ||
-		navigator.userAgent.indexOf("IEMobile") !== -1 ||
-		$(document).width() < 768
-	);
+	return window.innerWidth < 768;
 };
 
 frappe.is_large_screen = function () {
-	return $(document).width() > 1920;
+	return window.innerHeight > 1180;
 };
 
 frappe.utils.xss_sanitise = function (string, options) {

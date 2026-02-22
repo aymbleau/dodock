@@ -471,9 +471,9 @@ class DesktopPage {
 			},
 			{
 				icon: "support",
-				label: "Frappe Support",
+				label: "Community Support",
 				onClick: function () {
-					window.open("https://support.frappe.io/help", "_blank");
+					window.open("https://community.dokos.io/", "_blank");
 				},
 			},
 			{

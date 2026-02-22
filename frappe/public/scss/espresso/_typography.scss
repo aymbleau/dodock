@@ -96,7 +96,7 @@ $letter-space-heavy: (
 @mixin get_textstyle($name, $weight) {
 	font-size: var(--text-#{$name});
 	font-weight: var(--weight-#{$weight});
-	letter-spacing: get_letterspacing($name, $weight);
+	// letter-spacing: get_letterspacing($name, $weight); //@dokos
 	@if $name == "tiny" {
 		text-transform: "uppercase";
 	}

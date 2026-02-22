@@ -108,7 +108,7 @@ def get_versions():
 
 	        {
 	                "frappe": {
-	                        "title": "Frappe Framework",
+	                        "title": "Dodock Framework",
 	                        "version": "5.0.0"
 	                }
 	        }"""

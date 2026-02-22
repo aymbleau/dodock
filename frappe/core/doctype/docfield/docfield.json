@@ -86,7 +86,9 @@
   "placeholder",
   "oldfieldname",
   "oldfieldtype",
-  "show_description_on_click"
+  "show_description_on_click",
+  "data_retention_section",
+  "is_personal_identification_data"
  ],
  "fields": [
   {
@@ -659,6 +661,19 @@
    "fieldname": "show_description_on_click",
    "fieldtype": "Check",
    "label": "Show Description on Click"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:[\"Select\", \"Phone\", \"Link\", \"Data\", \"Date\", \"Small Text\", \"Long Text\", \"Text\", \"Markdown\", \"HTML Editor\", \"Autocomplete\", \"Text Editor\", \"Signature\", \"Read Only\"].includes(doc.fieldtype)",
+   "fieldname": "is_personal_identification_data",
+   "fieldtype": "Check",
+   "label": "Is Personal Identification Data",
+   "options": "\n"
+  },
+  {
+   "fieldname": "data_retention_section",
+   "fieldtype": "Section Break",
+   "label": "Data Retention"
   }
  ],
  "grid_page_length": 50,
@@ -666,7 +681,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-02-06 15:13:03.688027",
+ "modified": "2026-02-22 17:21:09.664630",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "DocField",
@@ -674,6 +689,7 @@
  "owner": "Administrator",
  "permissions": [],
  "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "ASC",
  "states": []

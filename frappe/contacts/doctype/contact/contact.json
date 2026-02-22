@@ -51,6 +51,7 @@
    "fieldname": "first_name",
    "fieldtype": "Data",
    "in_global_search": 1,
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "oldfieldname": "first_name",
    "oldfieldtype": "Data"
@@ -59,6 +60,7 @@
    "bold": 1,
    "fieldname": "last_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Last Name",
    "oldfieldname": "last_name",
    "oldfieldtype": "Data"
@@ -69,6 +71,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Email Address",
    "oldfieldname": "email_id",
    "oldfieldtype": "Data",
@@ -80,6 +83,7 @@
    "fieldname": "user",
    "fieldtype": "Link",
    "in_global_search": 1,
+   "is_personal_identification_data": 1,
    "label": "User Id",
    "options": "User"
   },
@@ -90,12 +94,14 @@
   {
    "fieldname": "salutation",
    "fieldtype": "Link",
+   "is_personal_identification_data": 1,
    "label": "Salutation",
    "options": "Salutation"
   },
   {
    "fieldname": "gender",
    "fieldtype": "Link",
+   "is_personal_identification_data": 1,
    "label": "Gender",
    "options": "Gender"
   },
@@ -104,6 +110,7 @@
    "fieldname": "phone",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Phone",
    "oldfieldname": "contact_no",
    "oldfieldtype": "Data",
@@ -147,11 +154,13 @@
   {
    "fieldname": "department",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Department"
   },
   {
    "fieldname": "designation",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Designation"
   },
   {
@@ -163,6 +172,7 @@
   {
    "fieldname": "middle_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Middle Name"
   },
   {
@@ -193,6 +203,7 @@
   {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "options": "Phone",
    "read_only": 1
@@ -240,6 +251,7 @@
    "fieldname": "full_name",
    "fieldtype": "Data",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name",
    "read_only": 1
   },
@@ -253,7 +265,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-08 17:30:49.354895",
+ "modified": "2026-02-22 21:37:36.720376",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Contact",

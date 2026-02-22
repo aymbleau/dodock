@@ -6,12 +6,14 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "dashboard_html",
   "section_break_gmvs",
   "doc_type",
   "data_retention_period",
   "column_break_zsyu",
   "action_type",
   "reference_date",
+  "custom_reference_date",
   "section_break_lkop",
   "filters",
   "exclusions",
@@ -69,7 +71,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Reference Date",
-   "options": "\nDocument Creation\nDocument Last Modification",
+   "options": "\nDocument Creation\nDocument Last Modification\nOther Document Date Field",
    "reqd": 1
   },
   {
@@ -98,13 +100,24 @@
    "fieldtype": "Code",
    "hidden": 1,
    "label": "Exclusions"
+  },
+  {
+   "fieldname": "dashboard_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "depends_on": "eval:doc.reference_date==\"Other Document Date Field\"",
+   "fieldname": "custom_reference_date",
+   "fieldtype": "Select",
+   "label": "Custom Reference Date",
+   "mandatory_depends_on": "eval:doc.reference_date==\"Other Document Date Field\""
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-22 17:41:42.875786",
+ "modified": "2026-02-22 21:51:50.466971",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Data Retention Policy",

@@ -22,11 +22,14 @@ class DataRetentionPolicy(Document):
 
 		action_type: DF.Literal["Delete", "Anonymize"]
 		amended_from: DF.Link | None
+		custom_reference_date: DF.Literal[None]
 		data_retention_period: DF.Int
 		doc_type: DF.Link
 		exclusions: DF.Code | None
 		naming_series: DF.Literal["RET-RULE-.YYYY.-"]
-		reference_date: DF.Literal["", "Document Creation", "Document Last Modification"]
+		reference_date: DF.Literal[
+			"", "Document Creation", "Document Last Modification", "Other Document Date Field"
+		]
 	# end: auto-generated types
 
 	def execute_policy(self):
@@ -59,7 +62,7 @@ class DataRetentionPolicy(Document):
 		period_unit = "modified" if self.reference_date == "Document Last Modification" else "creation"
 		filters = {period_unit: ["<", cutoff_date]}
 
-		records = frappe.get_all(self.doc_type, filters=filters, fields=["name"], debug=True)
+		records = frappe.get_all(self.doc_type, filters=filters, fields=["name"])
 
 		if self.exclusions:
 			records = self.apply_exclusions(records)
@@ -141,7 +144,7 @@ class DataAnonymizer:
 		pii_fields = self.get_pii_fields(doctype)
 
 		for field_config in pii_fields:
-			field_name = field_config.field_name
+			field_name = field_config.fieldname
 			fieldtype = field_config.fieldtype
 
 			if hasattr(doc, field_name):
@@ -150,13 +153,7 @@ class DataAnonymizer:
 					continue
 
 				anonymized_value = self.get_anonymized_value(original_value, fieldtype)
-				doc.set(field_name, anonymized_value)
-
-		doc.flags.ignore_permissions = True
-		doc.flags.ignore_mandatory = True
-		doc.flags.ignore_links = True
-		doc.flags.ignore_validate = True
-		doc.save()
+				frappe.db.set_value(doctype, name, field_name, anonymized_value)
 
 		self._log_anonymization(doctype, name)
 

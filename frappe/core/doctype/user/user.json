@@ -136,6 +136,7 @@
   {
    "fieldname": "email",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Email",
    "no_copy": 1,
    "oldfieldname": "email",
@@ -146,6 +147,7 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "oldfieldname": "first_name",
    "oldfieldtype": "Data",
@@ -154,6 +156,7 @@
   {
    "fieldname": "middle_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Middle Name",
    "oldfieldname": "middle_name",
    "oldfieldtype": "Data"
@@ -163,6 +166,7 @@
    "bold": 1,
    "fieldname": "last_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Last Name",
    "oldfieldname": "last_name",
    "oldfieldtype": "Data"
@@ -172,6 +176,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_standard_filter": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name",
    "read_only": 1
   },
@@ -269,6 +274,7 @@
   {
    "fieldname": "gender",
    "fieldtype": "Link",
+   "is_personal_identification_data": 1,
    "label": "Gender",
    "oldfieldname": "gender",
    "oldfieldtype": "Select",
@@ -277,12 +283,14 @@
   {
    "fieldname": "phone",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Phone",
    "options": "Phone"
   },
   {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "options": "Phone",
    "unique": 1
@@ -290,6 +298,7 @@
   {
    "fieldname": "birth_date",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Birth Date",
    "no_copy": 1,
    "oldfieldname": "birth_date",
@@ -298,6 +307,7 @@
   {
    "fieldname": "location",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Location",
    "no_copy": 1
   },
@@ -308,11 +318,13 @@
   {
    "fieldname": "interest",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Interests"
   },
   {
    "fieldname": "bio",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Bio",
    "no_copy": 1
   },
@@ -608,7 +620,7 @@
    "unique": 1
   },
   {
-   "description": "<a href=\"https://docs.frappe.io/framework/user/en/api/rest#1-token-based-authentication\" target=\"_blank\">\n  Click here to learn about token-based authentication\n</a>",
+   "description": "<a href=\"https://docs.frappe.io/framework/user/en/api/rest#1-token-based-authentication\" target=\"_blank\" rel=\"noopener noreferrer\">\n  Click here to learn about token-based authentication\n</a>",
    "fieldname": "generate_keys",
    "fieldtype": "Button",
    "label": "Generate Keys",
@@ -659,6 +671,7 @@
   {
    "fieldname": "website",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Website"
   },
   {
@@ -934,7 +947,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-01-12 16:04:21.542524",
+ "modified": "2026-02-22 21:36:19.340244",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

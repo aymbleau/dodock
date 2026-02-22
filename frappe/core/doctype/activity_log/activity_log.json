@@ -34,6 +34,7 @@
    "fieldname": "subject",
    "fieldtype": "Small Text",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Subject",
    "reqd": 1
   },
@@ -44,6 +45,7 @@
   {
    "fieldname": "content",
    "fieldtype": "Text Editor",
+   "is_personal_identification_data": 1,
    "label": "Message",
    "width": "400"
   },
@@ -139,6 +141,7 @@
    "fieldname": "user",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
+   "is_personal_identification_data": 1,
    "label": "User",
    "options": "User",
    "read_only": 1
@@ -147,6 +150,7 @@
    "fieldname": "full_name",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name"
   },
   {
@@ -158,7 +162,7 @@
  "icon": "fa fa-comment",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-23 16:01:26.898094",
+ "modified": "2026-02-22 21:43:24.950750",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Activity Log",
@@ -172,6 +176,7 @@
    "share": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "subject",
  "sort_field": "creation",
  "sort_order": "DESC",

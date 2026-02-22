@@ -547,7 +547,7 @@ def get_user_info_for_viewers(users: str):
 
 
 @frappe.whitelist()
-def get_doctype_icons(last_updated=None) -> dict[str, str]:
+def get_doctype_icons(last_updated: str | None = None) -> dict[str, str]:  # @dokos
 	"""Returns a dict of all icons in the system. @dokos"""
 	filters = {"icon": ["!=", ""]}
 	if last_updated:

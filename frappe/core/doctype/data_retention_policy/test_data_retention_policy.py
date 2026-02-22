@@ -18,12 +18,12 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		frappe.db.delete("Data Retention Policy")
 		frappe.db.delete("Data Retention Log")
 
-	def create_policy(self, doctype, period=365):
+	def create_policy(self, doctype, action_type="Anonymize", period=365):
 		policy = frappe.get_doc(
 			{
 				"doctype": "Data Retention Policy",
 				"doc_type": doctype,
-				"action_type": "Anonymize",
+				"action_type": action_type,
 				"data_retention_period": period,
 				"reference_date": "Document Creation",
 			}
@@ -92,54 +92,58 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		self.assertNotEqual(contact.email_id, "jane.smith@example.com")
 		self.assertNotEqual(contact.phone, "0123456789")
 
-	def test_customer_anonymization(self):
-		if not frappe.db.exists("DocType", "Customer"):
-			return
-
-		customer = frappe.get_doc(
+	def test_activity_log_anonymization(self):
+		log = frappe.get_doc(
 			{
-				"doctype": "Customer",
-				"customer_name": "Test Customer",
-				"customer_type": "Individual",
-				"email_id": "customer@example.com",
-				"mobile_no": "0987654321",
+				"doctype": "Activity Log",
+				"operation": "Login",
+				"subject": "User Login",
+				"content": "User test@example.com logged in",
 			}
 		).insert(ignore_permissions=True)
 
-		self.set_pii_fields("Customer", ["customer_name", "email_id", "mobile_no"])
+		self.set_pii_fields("Activity Log", ["subject", "content"])
 
-		frappe.db.set_value("Customer", customer.name, "creation", add_days(nowdate(), -400))
+		frappe.db.set_value("Activity Log", log.name, "creation", add_days(nowdate(), -400))
 
-		policy: "DataRetentionPolicy" = self.create_policy("Customer")
+		policy: "DataRetentionPolicy" = self.create_policy("Activity Log")
 		policy.execute_policy()
 
-		customer.reload()
-		self.assertNotEqual(customer.customer_name, "Test Customer")
-		self.assertNotEqual(customer.email_id, "customer@example.com")
-		self.assertNotEqual(customer.mobile_no, "0987654321")
+		log.reload()
+		self.assertNotEqual(log.subject, "User Login")
+		self.assertNotEqual(log.content, "User test@example.com logged in")
 
-	def test_supplier_anonymization(self):
-		if not frappe.db.exists("DocType", "Supplier"):
-			return
-
-		supplier = frappe.get_doc(
+	def test_access_log_deletion(self):
+		log = frappe.get_doc(
 			{
-				"doctype": "Supplier",
-				"supplier_name": "Test Supplier",
-				"supplier_type": "Individual",
-				"email_id": "supplier@example.com",
-				"mobile_no": "0555555555",
+				"doctype": "Access Log",
+				"user": "Administrator",
+				"method": "GET",
+				"page": "Dashboard",
 			}
 		).insert(ignore_permissions=True)
 
-		self.set_pii_fields("Supplier", ["supplier_name", "email_id", "mobile_no"])
+		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
 
-		frappe.db.set_value("Supplier", supplier.name, "creation", add_days(nowdate(), -400))
-
-		policy: "DataRetentionPolicy" = self.create_policy("Supplier")
+		policy: "DataRetentionPolicy" = self.create_policy("Access Log", action_type="Delete")
 		policy.execute_policy()
 
-		supplier.reload()
-		self.assertNotEqual(supplier.supplier_name, "Test Supplier")
-		self.assertNotEqual(supplier.email_id, "supplier@example.com")
-		self.assertNotEqual(supplier.mobile_no, "0555555555")
+		self.assertFalse(frappe.db.exists("Access Log", log.name))
+
+	def test_communication_deletion(self):
+		comm = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"sender": "test@example.com",
+				"subject": "Test Communication",
+				"content": "This is a test communication",
+			}
+		).insert(ignore_permissions=True)
+
+		frappe.db.set_value("Communication", comm.name, "creation", add_days(nowdate(), -400))
+
+		policy: "DataRetentionPolicy" = self.create_policy("Communication", action_type="Delete")
+		policy.execute_policy()
+
+		self.assertFalse(frappe.db.exists("Communication", comm.name))

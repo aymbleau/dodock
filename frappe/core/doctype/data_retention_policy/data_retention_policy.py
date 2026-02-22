@@ -106,7 +106,7 @@ class DataRetentionPolicy(Document):
 def execute_all_policies():
 	"""Exécute toutes les politiques actives"""
 	policies = frappe.get_all(
-		"Data Retention Rule",
+		"Data Retention Policy",
 		filters={"docstatus": 1},
 		fields=["data_retention_period", "doc_type", "action_type", "reference_date"],
 	)

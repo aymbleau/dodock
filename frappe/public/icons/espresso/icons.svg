@@ -1585,7 +1585,8 @@
     </symbol>
     <symbol id="es-solid-doc" viewBox="0 0 16 16">
       <g class="es-solid-doc">
-        <path fill="#0289F7" fill-rule="evenodd" d="M4 1a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V4a3 3 0 0 0-3-3H4Zm.5 4h7v1h-7V5Zm0 2.5h7v1h-7v-1Zm0 2.5h5v1h-5v-1Z" class="Subtract" clip-rule="evenodd"/>
+         <!-- @dokos -->
+        <path fill="#024a70" fill-rule="evenodd" d="M4 1a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V4a3 3 0 0 0-3-3H4Zm.5 4h7v1h-7V5Zm0 2.5h7v1h-7v-1Zm0 2.5h5v1h-5v-1Z" class="Subtract" clip-rule="evenodd"/>
       </g>
     </symbol>
     <symbol id="es-solid-image" viewBox="0 0 16 16">

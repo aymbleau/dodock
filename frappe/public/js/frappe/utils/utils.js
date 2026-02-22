@@ -1441,7 +1441,7 @@ Object.assign(frappe.utils, {
 		return icon_html.get(0).outerHTML;
 	},
 	desktop_pallete: {
-		blue: "#0289F7",
+		blue: "#024a70", // @dokos
 		gray: "#7B808A",
 	},
 	icon(

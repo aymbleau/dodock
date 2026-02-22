@@ -20,6 +20,42 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 		return this.steps[this.currentStep];
 	}
 
+	getNextStepIndex() {
+		let next = this.currentStep + 1;
+		while (next < this.steps.length) {
+			const nextStep = this.steps[next];
+			if (!nextStep.condition || nextStep.condition(this.stepData)) {
+				return next;
+			}
+			next++;
+		}
+		return -1;
+	}
+
+	getPreviousStepIndex() {
+		let prev = this.currentStep - 1;
+		while (prev >= 0) {
+			const prevStep = this.steps[prev];
+			if (!prevStep.condition || prevStep.condition(this.stepData)) {
+				return prev;
+			}
+			prev--;
+		}
+		return -1;
+	}
+
+	getDisplayStepNumber() {
+		return this.steps.slice(0, this.currentStep + 1).filter((step) => {
+			return !step.condition || step.condition(this.stepData);
+		}).length;
+	}
+
+	getVisibleStepsCount() {
+		return this.steps.filter((step) => {
+			return !step.condition || step.condition(this.stepData);
+		}).length;
+	}
+
 	renderCurrentStep() {
 		const stepConfig = this.getCurrentStepConfig();
 		const container = this.content.querySelector(".multioptions-select-container");
@@ -28,10 +64,11 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 		// Step title and progress
 		const header = document.createElement("div");
 		header.className = "mb-4 w-100";
+
 		header.innerHTML = `
-			<div class="small text-muted">${__("Step")} ${this.currentStep + 1} ${__("of")} ${
-			this.steps.length
-		}</div>
+			<div class="small text-muted">${__("Step")} ${this.getDisplayStepNumber()} ${__(
+			"of"
+		)} ${this.getVisibleStepsCount()}</div>
 			<h3 class="fw-semibold mb-3">${stepConfig.title || ""}</h3>
 		`;
 		container.appendChild(header);
@@ -68,7 +105,7 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 			optionBtn.addEventListener("click", () => {
 				this.stepData[stepConfig.fieldname] = option.value || option.label;
 				if (option.action) option.action();
-				this.currentStep < this.steps.length - 1 ? this.nextStep() : this.finish();
+				this.getNextStepIndex() !== -1 ? this.nextStep() : this.finish();
 			});
 			optionsDiv.appendChild(optionBtn);
 		});
@@ -79,6 +116,7 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 	createFormStep(stepConfig) {
 		const formDiv = document.createElement("div");
 		formDiv.className = "multioptions-form-step w-100";
+		this.step_controls = {};
 
 		stepConfig.fields.forEach((field) => {
 			const fieldContainer = document.createElement("div");
@@ -90,7 +128,18 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 				render_input: true,
 			});
 
-			if (control.wrapper) formDiv.appendChild(fieldContainer);
+			if (control.wrapper) {
+				formDiv.appendChild(fieldContainer);
+				this.step_controls[field.fieldname] = control;
+
+				let value =
+					this.stepData[field.fieldname] !== undefined
+						? this.stepData[field.fieldname]
+						: field.default;
+				if (value !== undefined) {
+					control.set_value(value);
+				}
+			}
 		});
 
 		return formDiv;
@@ -111,10 +160,10 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 		if (step_type != "options") {
 			const nextBtn = document.createElement("button");
 			nextBtn.className = "btn btn-primary";
-			nextBtn.textContent =
-				this.currentStep === this.steps.length - 1 ? __("Save") : __("Next");
+			const nextStepIndex = this.getNextStepIndex();
+			nextBtn.textContent = nextStepIndex === -1 ? __("Save") : __("Next");
 			nextBtn.addEventListener("click", () => {
-				this.currentStep === this.steps.length - 1 ? this.finish() : this.nextStep();
+				nextStepIndex === -1 ? this.finish() : this.nextStep();
 			});
 			navDiv.appendChild(nextBtn);
 		}
@@ -135,25 +184,36 @@ frappe.ui.form.MultiStepOptionsDialog = class MultiStepOptionsDialog {
 	nextStep() {
 		const currentStepConfig = this.getCurrentStepConfig();
 		if (currentStepConfig.type === "form") this.collectFormData();
-		if (this.validateCurrentStep() && this.currentStep < this.steps.length - 1) {
-			this.currentStep++;
+
+		const nextStepIndex = this.getNextStepIndex();
+		if (this.validateCurrentStep() && nextStepIndex !== -1) {
+			this.currentStep = nextStepIndex;
 			this.renderCurrentStep();
 			this.onStepChange?.();
 		}
 	}
 
 	previousStep() {
-		if (this.currentStep > 0) {
-			this.currentStep--;
+		const prevStepIndex = this.getPreviousStepIndex();
+		if (prevStepIndex !== -1) {
+			this.currentStep = prevStepIndex;
 			this.renderCurrentStep();
 			this.onStepChange?.();
 		}
 	}
 
 	collectFormData() {
+		if (this.step_controls) {
+			Object.keys(this.step_controls).forEach((fieldname) => {
+				this.stepData[fieldname] = this.step_controls[fieldname].get_value();
+			});
+		}
+
 		const inputs = this.content.querySelectorAll("[data-fieldname]");
 		inputs.forEach((input) => {
-			this.stepData[input.dataset.fieldname] = input.value;
+			if (this.stepData[input.dataset.fieldname] === undefined) {
+				this.stepData[input.dataset.fieldname] = input.value;
+			}
 		});
 	}
 

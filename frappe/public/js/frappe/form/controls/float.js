@@ -148,13 +148,12 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return value;
 	}
 
-	/** @param {number | null} value */
-	format_for_input(value, opts = {}) {
-		if (value == null || Number.isNaN(Number.parseFloat(value))) {
+	format_for_input(value) {
+		if (value === null || value === undefined || isNaN(Number(value))) {
 			return "";
 		}
-		const df = opts?.df ? { ...this.df, ...opts.df } : this.df;
-		return frappe.format(value, df, { inline: true, ...opts, df: undefined }, this.get_doc());
+
+		return format_number(value, this.get_number_format(), this.get_precision());
 	}
 
 	eval_expression(value) {

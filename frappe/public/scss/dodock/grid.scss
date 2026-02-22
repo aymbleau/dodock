@@ -21,6 +21,11 @@
 
 	.grid-body {
 		border-top: 1px solid var(--table-border-color);
+
+		.form-control,
+		.ql-editor {
+			padding-bottom: calc(var(--padding-md) - 6px);
+		}
 	}
 
 	.form-grid-container {

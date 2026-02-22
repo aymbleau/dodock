@@ -9,7 +9,30 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 	--navbar-bg: var(--fg-color);
 	--bg-light-gray: oklch(96.8% 0.007 247.896);
 
-	--font-stack: "InterVariable", "Inter", #{$system-font};
+	// font stack
+	--font-stack: "Hanken Grotesk", "InterVariable", "Inter", #{$system-font};
+	--weight-regular: 400;
+
+	// font size
+	--text-tiny: 0.7rem;
+	--text-2xs: 0.8rem;
+	--text-xs: 0.8rem;
+	--text-sm: 0.9rem;
+	--text-md: 1rem;
+	--text-base: 1rem;
+	--text-lg: 1rem;
+	--text-xl: 1.25rem;
+	--text-2xl: 1.5rem;
+	--text-3xl: 1.75rem;
+	--text-4xl: 2rem;
+	--text-5xl: 2.25rem;
+	--text-6xl: 2.5rem;
+	--text-7xl: 2.75rem;
+	--text-8xl: 3rem;
+	--text-9xl: 3.25rem;
+	--text-10xl: 3.5rem;
+	--text-11xl: 3.75rem;
+	--text-12xl: 4.25rem;
 
 	// Sidebar
 	--sidebar-hover-color: white;
@@ -120,6 +143,6 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 
 @supports (font-variation-settings: normal) {
 	:root {
-		--font-stack: "InterVariable", #{$system-font};
+		--font-stack: "Hanken Grotesk", "InterVariable", #{$system-font};
 	}
 }

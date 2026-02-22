@@ -10,11 +10,11 @@
  "label": "Automation",
  "link_to": "Automation",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-01 20:07:01.577056",
+ "modified": "2026-02-22 10:37:56.847048",
  "modified_by": "Administrator",
  "name": "Automation",
  "owner": "Administrator",
- "parent_icon": "Framework",
+ "parent_icon": "Administration",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1

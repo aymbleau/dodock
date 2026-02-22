@@ -370,7 +370,7 @@
    "label": "Expiry time of QR Code Image Page"
   },
   {
-   "default": "Dodock Framework",
+   "default": "Dokos",
    "depends_on": "enable_two_factor_auth",
    "fieldname": "otp_issuer_name",
    "fieldtype": "Data",

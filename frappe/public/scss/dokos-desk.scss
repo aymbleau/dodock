@@ -1,3 +1,4 @@
+@import "dodock/fonts.scss";
 @import "dodock/css_variables.scss"; // @dokos
 @import "dodock/controls.scss";
 @import "dodock/global.scss";
@@ -178,7 +179,6 @@
 		.h4 {
 			@include get_textstyle("lg", "regular");
 			font-weight: var(--weight-semibold);
-			letter-spacing: 0.01em;
 		}
 		.h5 {
 			font-weight: normal;
@@ -419,6 +419,7 @@
 	html,
 	body {
 		font-feature-settings: "cv02", "cv03", "cv04", "cv05", "cv07", "cv10";
+		letter-spacing: 0px;
 	}
 
 	.pull-left {
@@ -427,7 +428,6 @@
 
 	.tabular-nums {
 		font-variant-numeric: tabular-nums;
-		letter-spacing: 0px;
 	}
 
 	.awesomplete {

@@ -765,6 +765,14 @@ def process_link_field(field, web_form_name):
 	return field
 
 
+def process_link_field(field, web_form_name):
+	field.fieldtype = "Autocomplete"
+	field.options = get_link_options(
+		web_form_name, field.options, getattr(field, "allow_read_on_all_link_options", False)
+	)
+	return field
+
+
 def get_web_form_module(doc):
 	if doc.is_standard:
 		return get_doc_module(doc.module, doc.doctype, doc.name)

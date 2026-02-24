@@ -17,6 +17,7 @@ import "./frappe/ui/sidebar/sidebar.js";
 import "./frappe/ui/sidebar/sidebar_card.html";
 import "./frappe/ui/sidebar/sidebar_card.js";
 import "./frappe/ui/link_preview.js";
+import "./frappe/ui/list_dashboard.js"; // @dokos
 
 import "./frappe/request.js";
 import "./frappe/socketio_client.js";

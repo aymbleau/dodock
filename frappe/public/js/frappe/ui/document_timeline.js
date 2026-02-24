@@ -54,14 +54,14 @@ frappe.ui.document_timeline = class DocumentTimeline {
 
 		const timeline = document.createElement("div");
 		timeline.classList.add("new-timeline");
-		timeline.innerHTML = `<h6 class="text-center">${__("Linked Transactions")}</h6>`;
+		timeline.innerHTML = `<h6 class="timeline-title">${__("Linked Transactions")}</h6>`;
 
 		const timeline_items = document.createElement("div");
 		timeline_items.classList.add("timeline-items");
 
 		timeline.append(timeline_items);
 
-		timeline_items.innerHTML = resolved_content.join(" ");
+		timeline_items.innerHTML = resolved_content.join("");
 
 		this.wrapper.innerHTML = "";
 		this.wrapper.append(timeline);
@@ -71,20 +71,27 @@ frappe.ui.document_timeline = class DocumentTimeline {
 		const timestamp = frappe.datetime.str_to_user(doc.date);
 		const component_wrapper_start = current
 			? "<div>"
-			: `<a href=${frappe.utils.get_form_link(doc.doctype, doc.docname, false)}>`;
+			: `<a href="${frappe.utils.get_form_link(doc.doctype, doc.docname, false)}">`;
 		const component_wrapper = current ? "</div>" : "</a>";
 
-		return `<div class="timeline-item">
+		return `<div class="timeline-item ${current ? "is-current" : ""}">
 				${component_wrapper_start}
 					<div class="timeline-content frappe-card">
-						<div class="text-muted small">${__(doc.doctype)} <span> · ${timestamp}</span></div>
-						<div class="document-timeline-name ${current ? "active" : ""}">${doc.docname}</div>
-						<div class="d-flex mb-2">
-							<span style="font-size: 12px" class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
-								<span>${status}</span>
-							</span>
+						<div class="timeline-item-header">
+							<div class="text-muted small">${__(doc.doctype)}</div>
+							<div class="text-muted small">${timestamp}</div>
 						</div>
-						<div class="d-flex mb-1">${doc.amount && format_currency(doc.amount, doc.currency)}</div>
+						<div class="timeline-item-title">${doc.docname}</div>
+						<div class="timeline-item-body">
+							<div class="d-flex align-items-center justify-content-between">
+								<span class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
+									<span>${status}</span>
+								</span>
+								<div class="timeline-item-amount font-weight-bold">
+									${doc.amount ? format_currency(doc.amount, doc.currency) : ""}
+								</div>
+							</div>
+						</div>
 					</div>
 				${component_wrapper}
 			</div>`;

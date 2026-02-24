@@ -50,7 +50,7 @@ def get_notifications():
 
 
 @frappe.whitelist()
-def get_notifications_for_doctypes(config, notification_count):
+def get_notifications_for_doctypes(config: frappe._dict, notification_count: dict) -> dict:
 	"""Notifications for DocTypes"""
 	can_read = frappe.get_user().get_can_read()
 	open_count_doctype = {}
@@ -90,10 +90,10 @@ def get_notifications_for_doctypes(config, notification_count):
 
 @frappe.whitelist()
 @frappe.read_only()
-def get_notification_for_doctype(doctype):
+def get_notification_for_doctype(doctype: str) -> str:
 	if doctype in get_notification_config().for_doctype:
 		return get_notifications_for_doctypes(
-			frappe._dict(for_doctype={doctype: get_notification_config().for_doctype.get(doctype, {})}),
+			frappe._dict(for_doctype={doctype: get_notification_config().for_doctype.get(doctype, {})}),  # type: ignore
 			{},
 		).get(doctype)
 
@@ -215,7 +215,7 @@ def get_notification_info():
 	return out
 
 
-def get_notification_config():
+def get_notification_config() -> frappe._dict:
 	user = frappe.session.user or "Guest"
 
 	def _get():

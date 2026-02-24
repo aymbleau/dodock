@@ -161,6 +161,24 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 			this.$input?.toggle(true);
 			this.$value?.toggle(false);
 		}
+
+		if (this.value) {
+			// @dokos
+			if (this.$value) {
+				this.$value
+					.find(".attached-file-preview")
+					.attr("src", dataurl || this.value)
+					.attr("alt", filename || this.value);
+			} else if (!this.disabled_preview_section) {
+				this.disabled_preview_section = this.$wrapper
+					.find(".control-input-wrapper")
+					.append(this.get_preview_section());
+				this.disabled_preview_section
+					.find(".attached-file-preview")
+					.attr("src", dataurl || this.value)
+					.attr("alt", filename || this.value);
+			}
+		}
 	}
 
 	get_value() {

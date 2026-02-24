@@ -212,6 +212,13 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 						me.dialog.animation_speed = "slow";
 						me.dialog.hide();
 
+						if (frappe.route_hooks.after_save) {
+							let route_callback = frappe.route_hooks.after_save;
+							delete frappe.route_hooks.after_save;
+
+							route_callback(me);
+						}
+
 						// Trigger after_save event
 						if (me.script_manager.has_handler("after_save")) {
 							me.script_manager.trigger("after_save").then(() => {

@@ -1,29 +1,174 @@
 .dodock-document-timeline {
-	--timeline-item-icon-size: var(--sidebar-width);
+	--timeline-item-icon-size: 0px;
 	--timeline-item-left-margin: 0px;
 	--timeline-item-bottom-margin: 0px;
 
-	.timeline-item {
-		a:hover {
-			text-decoration: none;
-			.timeline-content {
-				box-shadow: var(--shadow-2xl);
-			}
+	padding: 1rem 0;
+	width: 100%;
+
+	.new-timeline {
+		padding-top: 0 !important;
+		border-top: 1px solid var(--border-color) !important;
+
+		&:before {
+			display: none !important;
 		}
 
-		.timeline-content {
-			margin: 20px 6px !important;
+		.timeline-title {
+			font-size: var(--text-sm);
+			font-weight: var(--weight-regular);
+			margin-bottom: 1rem;
+			padding: var(--padding-md) var(--padding-md) 0;
+		}
 
-			.flow-timeline-name {
-				&.active {
-					color: var(--yellow-500);
-					font-weight: 500;
+		.timeline-item {
+			padding: 0 !important;
+			margin: 0 !important;
+			position: relative;
+			z-index: 1; // Stay above the link line
+
+			&::before,
+			&::after {
+				display: none !important;
+			}
+
+			a {
+				display: block;
+				text-decoration: none !important;
+				color: inherit;
+			}
+
+			.timeline-content {
+				padding: 0.65rem 0.75rem !important;
+				border: 1px solid var(--border-color);
+				border-radius: var(--border-radius-md);
+				background-color: var(--card-bg);
+				transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+				// Center the card
+				margin: 0 auto;
+				width: 100%;
+
+				&:hover {
+					border-color: var(--primary-color);
+					box-shadow: var(--shadow-md);
+					transform: translateY(-2px);
+				}
+
+				.timeline-item-header {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					margin-bottom: 0.35rem;
+
+					.text-muted {
+						font-size: 10px;
+						font-weight: 600;
+						text-transform: uppercase;
+						letter-spacing: 0.025em;
+					}
+				}
+
+				.timeline-item-title {
+					font-weight: 600;
+					font-size: var(--text-sm);
+					color: var(--heading-color);
+					margin-bottom: 0.5rem;
+					line-height: 1.4;
+					word-break: break-word;
+					text-align: left;
+				}
+
+				.timeline-item-body {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+
+					.indicator-pill {
+						font-size: 10px;
+						padding: 2px 8px;
+						font-weight: 700;
+						height: auto;
+						line-height: 1;
+						text-transform: uppercase;
+						letter-spacing: 0.02em;
+						border: none;
+						margin-right: 0.8rem;
+					}
+
+					.timeline-item-amount {
+						font-size: var(--text-xs);
+						color: var(--text-color);
+						font-weight: 700;
+					}
 				}
 			}
 
-			.frappe-timestamp {
-				font-style: italic;
-				font-size: var(--text-sm);
+			&.is-current {
+				.timeline-content {
+					border-color: var(--primary-color);
+					background-color: var(--fg-color);
+					box-shadow: 0 4px 12px rgba(var(--primary-color-rgb, 82, 110, 236), 0.1);
+
+					// Optional: subtle dot to show connection to the line
+					&::before {
+						content: "";
+						position: absolute;
+						top: -6px;
+						left: 50%;
+						transform: translateX(-50%);
+						width: 10px;
+						height: 10px;
+						background: var(--primary-color);
+						border-radius: 50%;
+						border: 2px solid var(--card-bg);
+						z-index: 2;
+						display: none; // Keep it clean for now
+					}
+				}
+			}
+		}
+	}
+
+	.timeline-items {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		position: relative;
+		padding: 0 0.75rem;
+
+		// The light link between documents
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: 50%;
+			width: 1px;
+			background-color: var(--border-color);
+			transform: translateX(-50%);
+			z-index: 0;
+		}
+	}
+}
+
+// Dark Mode Support
+[data-theme="dark"] {
+	.dodock-document-timeline {
+		.timeline-items::before {
+			background-color: var(--gray-700);
+		}
+
+		.timeline-item {
+			.timeline-content {
+				border-color: var(--gray-700);
+
+				&:hover {
+					border-color: var(--primary-color);
+				}
+			}
+
+			&.is-current .timeline-content {
+				border: 1px solid var(--gray-700);
 			}
 		}
 	}

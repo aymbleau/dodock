@@ -60,7 +60,10 @@ class Workspace:
 		if not minimal:
 			if self.doc.content:
 				self.onboarding_list = [
-					x["data"]["onboarding_name"] for x in loads(self.doc.content) if x["type"] == "onboarding"
+					# @dokos: More robust
+					x.get("data", {}).get("onboarding_name")
+					for x in loads(self.doc.content)
+					if x.get("type") == "onboarding"
 				]
 
 			self.table_counts = get_table_with_counts()

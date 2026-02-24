@@ -10,6 +10,8 @@
   "module",
   "column_break_4",
   "allow_roles",
+  "language",
+  "reference_module_onboarding",
   "is_complete",
   "section_break_6",
   "steps"

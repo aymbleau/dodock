@@ -9436,6 +9436,11 @@ msgstr ""
 msgid "Enabled System Notification"
 msgstr ""
 
+#. Label of the enabled (Check) field in DocType 'Notification Settings'
+#: frappe/desk/doctype/notification_settings/notification_settings.json
+msgid "Enabled System Notification"
+msgstr ""
+
 #: frappe/email/doctype/email_account/email_account.py:1101
 msgid "Enabled email inbox for user {0}"
 msgstr "Bandeja de entrada de correo electrónico habilitada para el usuario {0}"

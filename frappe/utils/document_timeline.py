@@ -42,6 +42,64 @@ def get_document_timeline(document: str, configuration: str) -> list:
 				}
 			)
 
+		elif (link_field_doctype := config.get("link_field_doctype")) and (
+			link_source_doctype := config.get("link_source_doctype")
+		):
+			parent_dt = frappe.qb.DocType(config.get("doctype"))
+			child_dt = frappe.qb.DocType(link_field_doctype)
+			source_child_dt = frappe.qb.DocType(link_source_doctype)
+
+			if config.get("link_direction") == "reverse":
+				query = (
+					frappe.qb.from_(parent_dt)
+					.inner_join(child_dt)
+					.on(parent_dt.name == child_dt[config.get("link_source_field")])
+					.inner_join(source_child_dt)
+					.on(child_dt.parent == source_child_dt[config.get("link_field")])
+					.where(source_child_dt.parent == doc.get("name"))
+				)
+			else:
+				query = (
+					frappe.qb.from_(parent_dt)
+					.inner_join(child_dt)
+					.on(parent_dt.name == child_dt.parent)
+					.inner_join(source_child_dt)
+					.on(source_child_dt.parent == child_dt[config.get("link_field")])
+					.where(source_child_dt[config.get("link_source_field")] == doc.get("name"))
+				)
+
+			query = (
+				query.select(parent_dt.name, parent_dt.creation)
+				.select(parent_dt[config.get("timeline_date")])
+				.select(parent_dt.name.as_("docname"))
+			)
+
+			if config.get("doctype") == "Sales Invoice":
+				query = query.select(child_dt.parenttype, child_dt.parent)
+			else:
+				# General case for getting parent
+				query = query.select(parent_dt.name.as_("parent"))
+
+			for field in fields_to_fetch:
+				query = query.select(parent_dt[field])
+
+			linked_docs = query.run(as_dict=True)
+
+			for linked_doc in linked_docs:
+				timeline.append(
+					{
+						"doctype": linked_doc.get("parenttype") or config.get("doctype"),
+						"docname": linked_doc.get("docname"),
+						"data": linked_doc,
+						"date": linked_doc.get(config.get("timeline_date")),
+						"amount": linked_doc.get(config.get("timeline_amount"))
+						if config.get("timeline_amount")
+						else "",
+						"currency": doc.get("currency"),
+						"creation": linked_doc.get("creation"),
+					}
+				)
+
 		elif link_field_doctype := config.get("link_field_doctype"):
 			if link_field_doctype in doctype_child_tables_names:
 				child_table_field_obj = next(

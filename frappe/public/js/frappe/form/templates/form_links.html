@@ -8,13 +8,15 @@
 				{% for (let j=0; j < transactions[i].items.length; j++) { %}
 					{% let doctype = transactions[i].items[j]; %}
 					{% let fieldname = (transactions[i].fieldnames && transactions[i].fieldnames[doctype]) || transactions[i].fieldname; %}
-					{% let sf = transactions[i].summary_fields && transactions[i].summary_fields[doctype]; %}
-					<div class="connection-card" data-doctype="{{ doctype }}">
-						<div class="connection-card-header">
-							<div class="document-link-badge" data-doctype="{{ doctype }}" data-fieldname="{{ fieldname }}">
-								<a class="badge-link">{{ __(doctype) }}</a>
-							</div>
-							{% if (!internal_links[doctype]) { %}
+					<div class="document-link" data-doctype="{{ doctype }}">
+						<div class="document-link-badge" data-doctype="{{ doctype }}" data-fieldname="{{ fieldname }}">
+							<a class="badge-link">{{ __(doctype) }}</a>
+							<span class="count hidden"></span>
+						</div>
+						<span class="open-notification hidden"
+							title="{{ __("Open {0}", [__(doctype)])}}">
+						</span>
+						{% if !internal_links[doctype] %}
 							<button class="btn btn-new btn-secondary btn-xs icon-btn hidden"
 								data-doctype="{{ doctype }}"
 								data-fieldname="{{ fieldname }}">

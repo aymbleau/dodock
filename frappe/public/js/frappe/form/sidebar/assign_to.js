@@ -292,8 +292,8 @@ frappe.ui.form.AssignmentClass = class AssignmentClass {
 		const row = $(`
 			<div class="dialog-assignment-row" data-user="${assignment}">
 				<div class="assignee">
-					${frappe.avatar(assignment)}
-					${frappe.user.full_name(assignment)}
+					${frappe.avatar(assignment, "avatar-smaller")}
+					<span>${frappe.user.full_name(assignment)}</span>
 				</div>
 				<div class="btn-group btn-group-sm" role="group" aria-label="Actions">
 				</div>
@@ -304,8 +304,8 @@ frappe.ui.form.AssignmentClass = class AssignmentClass {
 
 		if (assignment === frappe.session.user) {
 			btn_group.append(`
-				<button type="button" class="btn complete-btn" title="${__("Done")}">
-					${frappe.utils.icon("tick", "xs")}
+				<button type="button" class="btn btn-xs complete-btn" title="${__("Done")}">
+					${frappe.utils.icon("check")}
 				</button>
 			`);
 			btn_group.find(".complete-btn").click(() => {
@@ -331,7 +331,7 @@ frappe.ui.form.AssignmentClass = class AssignmentClass {
 
 		if (assignment === frappe.session.user || this.frm.perm[0].write) {
 			btn_group.append(`
-				<button type="button" class="btn remove-btn" title="${__("Cancel")}">
+				<button type="button" class="btn btn-xs remove-btn" title="${__("Cancel")}">
 				${frappe.utils.icon("x")}
 				</button>
 			`);

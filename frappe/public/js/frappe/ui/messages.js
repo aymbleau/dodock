@@ -444,8 +444,9 @@ frappe.show_alert = frappe.toast = function (message, seconds = 7, actions = {})
 				<div class="alert-subtitle">${message.subtitle || ""}</div>
 			</div>
 			<div class="alert-body" style="display: none"></div>
-			<a class="close">${frappe.utils.icon("close-alt")}</a>
-		</div>`);
+			<a class="close">${frappe.utils.icon("x")}</a>
+		</div>
+	`);
 
 	div.hide().appendTo("#alert-container").show();
 

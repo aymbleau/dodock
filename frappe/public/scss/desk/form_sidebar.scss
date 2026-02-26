@@ -73,7 +73,7 @@
 			padding: 4px 8px;
 			margin-left: -6px;
 			margin-right: -8px;
-			border-radius: var(--radius-md);
+			border-radius: var(--border-radius-md);
 			transition: background-color 120ms ease;
 
 			&:hover,
@@ -260,12 +260,10 @@
 	.form-title-text {
 		// to match the actions button height for center alignment
 		line-height: 28px;
-		cursor: copy;
 	}
 
 	.form-stats-likes {
 		gap: 2px;
-
 		.form-print {
 			button:hover {
 				background: var(--btn-default-hover-bg);
@@ -475,9 +473,7 @@ body[data-route^="Form"] {
 .attachment-row,
 .form-tag-row {
 	margin: 4px 0;
-}
 
-.attachment-row {
 	.data-pill {
 		@include get_textstyle("sm", "regular");
 		justify-content: space-between;
@@ -505,7 +501,7 @@ body[data-route^="Form"] {
 		display: flex;
 		align-items: center;
 		height: 28px;
-		border-radius: var(--radius-md);
+		border-radius: var(--border-radius-md);
 		padding: 0px 6px !important;
 		background-color: unset;
 		box-shadow: none;
@@ -586,6 +582,50 @@ body[data-route^="Form"] {
 	// without affecting empty state
 	.attachments-actions + .attachment-row {
 		margin-top: 8px;
+	}
+}
+
+.form-tags {
+	// to add gap between tag section label and tags
+	// without affecting empty state
+	:not(.form-tag-row) + .form-tag-row {
+		margin-top: 8px;
+	}
+}
+
+.form-assignments,
+.form-shared {
+	.assignments,
+	.shares {
+		margin-top: 8px;
+
+		.dialog-assignment-row {
+			display: flex;
+			align-items: center;
+			height: 28px;
+			border-radius: var(--border-radius-md);
+			padding: 0px 6px;
+			margin-left: -8px;
+			margin-right: 0px;
+
+			&:hover,
+			&:focus-within {
+				background-color: var(--subtle-fg);
+			}
+
+			&:not(:last-child) {
+				margin-bottom: 4px;
+			}
+
+			.btn-group {
+				margin-right: -4px;
+			}
+		}
+
+		.view-all-assignment {
+			display: block;
+			margin-top: var(--padding-xs);
+		}
 	}
 }
 
@@ -781,19 +821,17 @@ body[data-route^="Form"] .attachment-preview {
 	}
 }
 
-.form-stats-likes {
-	.liked-by {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 28px;
-		height: 28px;
-	}
+.liked-by {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
 }
 
 .liked-by-popover {
 	max-width: 240px;
-	border-radius: var(--radius-md);
+	border-radius: var(--border-radius-md);
 	box-shadow: var(--shadow-md);
 	overflow: hidden;
 
@@ -818,7 +856,7 @@ body[data-route^="Form"] .attachment-preview {
 				gap: var(--padding-xs);
 				padding: var(--padding-xs);
 				margin: 0;
-				border-radius: var(--radius);
+				border-radius: var(--border-radius-sm);
 				cursor: pointer;
 
 				&:hover {

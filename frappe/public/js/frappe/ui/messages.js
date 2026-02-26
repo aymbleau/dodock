@@ -426,14 +426,32 @@ frappe.show_alert = frappe.toast = function (message, seconds = 7, actions = {})
 		message = { message: message };
 	}
 
-	const type_map = {
-		green: "success",
-		red: "error",
-		orange: "warning",
-		yellow: "warning",
-		blue: "info",
-	};
-	const indicator = (message.indicator || "blue").toLowerCase();
+	if (!$("#dialog-container").length) {
+		$('<div id="dialog-container"><div id="alert-container"></div></div>').appendTo("body");
+	}
+
+	let icon;
+	if (message.indicator) {
+		icon = indicator_icon_map[message.indicator.toLowerCase()] || "solid-" + message.indicator;
+	} else {
+		icon = "solid-info";
+	}
+
+	const indicator = message.indicator || "blue";
+
+	const div = $(`
+		<div class="alert desk-alert ${indicator}" role="alert">
+			<div class="alert-message-container">
+				<div class="alert-title-container">
+					<div>${frappe.utils.icon(icon, "lg")}</div>
+					<div class="alert-message">${message.message}</div>
+				</div>
+				<div class="alert-subtitle">${message.subtitle || ""}</div>
+			</div>
+			<div class="alert-body" style="display: none"></div>
+			<a class="close">${frappe.utils.icon("x")}</a>
+		</div>
+	`);
 
 	const handle = frappe.ui.toast({
 		type: type_map[indicator] || "info",

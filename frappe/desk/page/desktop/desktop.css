@@ -19,9 +19,171 @@
     --folder-icon-background-color: #2b2b2b;
 }
 
-[data-theme="dark"] body.desktop-page .desktop-edit{
-	background-color: var(--surface-gray-3);
-	opacity: 1;
+.desktop-search-wrapper span {
+    color: var(--text-light);
+}
+
+.desktop-navbar-modal-search {
+    background-color: var(--control-bg);
+    border-radius: var(--border-radius-sm);
+    height: 32px;
+    padding: 0px 10px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-right: 0px;
+}
+#brand-logo{
+    width: auto;
+}
+.desktop-search-icon > .icon {
+    stroke-width: 1px;
+    margin-bottom: 2px;
+}
+
+.desktop-container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    .icons-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.icon-stroke{
+    stroke-width: 1.5px;
+}
+.icons-container{
+    margin-top: 60px;
+    padding: 20px;
+}
+.icons-container:has(.sidebar-card){
+    margin-top: 20px;
+    .sidebar-card{
+        gap: 6px;
+    }
+}
+.modal
+.modal-body .icons-container, .folder-icon .icons-container {
+    padding:0px;
+    margin: 0px;
+    height: 100%;
+    overflow: auto;
+}
+
+.folder-icon .icons-container {
+    overflow: hidden;
+}
+
+.icons{
+	gap: 16px;
+	display: grid;
+	justify-items: center;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+}
+.desktop-icon{
+    display: flex;
+    height: 126px;
+    width: 127px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px 12px 16px;
+    position: relative;
+    border-radius: 20px;
+    border-width: 1px;
+    border-style: dashed;
+    border-color: transparent;
+}
+.desktop-icon.desktop-edit-mode .hide-button {
+    display: flex;
+}
+.icon-container:has(.app-logo) {
+    padding: 0;
+    background-color: unset;
+}
+.icon-container img{
+    width: var(--desktop-icon-dimension);
+    height: var(--desktop-icon-dimension);
+    -webkit-user-drag: none;
+    user-select: none;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+}
+.icon-container{
+    padding: 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--desktop-icon-dimension);
+    height: var(--desktop-icon-dimension);
+}
+.icon-container:has(.icon){
+    background-color: var(--surface-gray-3);
+}
+.icon-container:hover{
+	transform: scale(1.05);
+    transition: transform 0.1s;
+}
+.icon-caption{
+    text-align: center;
+    text-wrap: nowrap;
+    display: flex;
+    justify-content: space-between;
+    height: 35px;
+    flex-direction: column;
+}
+.icon-title{
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-md);
+    overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+    line-height: var(--desktop-icon-line-height);
+}
+.icon-subtitle{
+    font-weight: var(--weight-regular);
+    font-size: var(--text-xs);
+    color: var(--ink-gray-5);
+    line-height: var(--desktop-icon-line-height);
+}
+.timeless-style{
+    width: 100vw;
+    max-width: 600px;
+}
+.timeless-style input::placeholder{
+    text-align: center;
+}
+.apps-search{
+    align-items: center;
+    justify-content: space-between;
+    margin-left: 20px;
+}
+.small-margin{
+    margin-top: 30px;
+}
+.desktop-modal{
+    backdrop-filter: var(--desktop-blur);
+    display: flex !important;
+    justify-content: center;
+    & .modal-dialog{
+        & .modal-content {
+            top: 120px;
+            border-radius: var(--desktop-modal-radius);
+        }
+    }
+}
+
+#desktop-modal{
+    transform: none;
+    transition: none;
 }
 
 [data-theme="dark"] body.desktop-page .desktop-edit:hover{
@@ -29,134 +191,53 @@
 	transition: opacity 0.3s;
 }
 
-body.desktop-page .desktop-wrapper {
-  max-width: 100%;
-  width: 100%;
-  margin-right: auto;
-  margin-left: auto;
-  padding: 0px;
+.folder-icon {
+    border-radius: 16px;
+    background-color: var(--folder-icon-background-color) !important;
+    box-shadow: 0px 0px 1px 0px rgba(0, 0, 0, 0.14);
+    padding: 7px;
+    align-items: normal;
+    /* box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.14); */
+    & .icons{
+        gap: 2.1px;
+        margin-top: 0px;
+        & .desktop-icon {
+            width: fit-content;
+            height: fit-content;
+            pointer-events: none;
+            padding: 0px;
+            & .icon-container{
+                height: var(--folder-thumbnail-icon-height);
+                width: var(--folder-thumbnail-icon-height);
+                padding: 0px;
+                border-radius: 4px;
+                & .icon{
+                    width: 5px;
+                    height: 5px;
+                }
+                & img{
+                    width: 9px;
+                    height: 9px;
+                }
+            }
+
+        }
+    }
 }
-body.desktop-page .navbar-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 12px;
-  box-sizing: border-box;
-  height: var(--desktop-navbar-height);
-  position: sticky;
-  top: 0px;
-  z-index: 1030;
-  border-bottom: 1px solid var(--border-color);
+.page-indicator-container{
+    display: flex;
+    justify-content: center;
+    gap: 5px;
 }
-body.desktop-page #brand-logo {
-  width: auto;
+.active-page{
+    background: black !important;
 }
-body.desktop-page .desktop-cloud-settings {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-md);
-  color: var(--ink-gray-7);
-}
-body.desktop-page .desktop-cloud-settings:hover {
-  background: var(--surface-gray-2);
-}
-body.desktop-page .desktop-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: row;
-}
-body.desktop-page .desktop-container .icons-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-body.desktop-page .icon-stroke {
-  stroke-width: 1.5px;
-}
-body.desktop-page .icons-container {
-  margin-top: 60px;
-  padding: 20px;
-}
-body.desktop-page .icons-container:has(.frappe-card) {
-  margin-top: 20px;
-}
-body.desktop-page .modal .modal-body .icons-container, body.desktop-page .folder-icon .icons-container {
-  padding: 0px;
-  margin: 0px;
-  height: 100%;
-  overflow: auto;
-}
-body.desktop-page .folder-icon .icons-container {
-  overflow: hidden;
-}
-body.desktop-page .icons {
-  gap: 16px;
-  display: grid;
-  justify-items: center;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-}
-body.desktop-page .desktop-icon {
-  display: flex;
-  height: 126px;
-  width: 127px;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 16px 12px 16px;
-  position: relative;
-  border-radius: 20px;
-  border-width: 1px;
-  border-style: dashed;
-  border-color: transparent;
-}
-body.desktop-page .desktop-icon.desktop-edit-mode .hide-button {
-  display: flex;
-}
-body.desktop-page .icon-container:has(.app-logo) {
-  padding: 0;
-  background-color: unset;
-}
-body.desktop-page .icon-container img {
-  width: var(--desktop-icon-dimension);
-  height: var(--desktop-icon-dimension);
-  -webkit-user-drag: none;
-  user-select: none;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-}
-body.desktop-page .icon-container {
-  padding: 10px;
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--desktop-icon-dimension);
-  height: var(--desktop-icon-dimension);
-}
-body.desktop-page .icon-container:has(.icon) {
-  background-color: var(--surface-gray-3);
-}
-body.desktop-page .icon-container:hover {
-  transform: scale(1.05);
-  transition: transform 0.1s;
-}
-body.desktop-page .icon-caption {
-  text-align: center;
-  text-wrap: nowrap;
-  display: flex;
-  justify-content: space-between;
-  height: 35px;
-  flex-direction: column;
-  width: 100%;
+.page-indicator{
+    background: var(--gray-300);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
 }
 body.desktop-page .icon-title {
   font-weight: var(--weight-semibold);
@@ -355,33 +436,37 @@ body.desktop-page .bounce {
     transform: translateY(-15px);
   }
 }
-body.desktop-page .hide-button {
-  display: none;
-  background-color: var(--surface-gray-2);
-  position: absolute;
-  border-radius: 67px;
-  width: 24px;
-  height: 24px;
-  padding: 4px;
-  text-align: center;
-  vertical-align: center;
-  align-items: center;
-  top: -5px;
-  left: 108px;
+
+.hide-button{
+    display: none;
+    background-color: var(--surface-gray-2);
+    position: absolute;
+    border-radius: 67px;
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    text-align: center;
+    vertical-align: center;
+    align-items: center;
+    top: -5px;
+    left: 108px;
 }
-body.desktop-page .desktop-edit-mode {
-  border-color: var(--outline-gray-2);
+
+.desktop-edit-mode{
+    border-color: var(--outline-gray-2);
 }
-body.desktop-page .edit-mode-buttons {
-  display: none;
-  gap: 4px;
+.edit-mode-buttons{
+    display: none;
+    gap: 4px;
 }
-body.desktop-page .desktop-wrapper[data-mode=Edit] .edit-mode-buttons {
-  display: flex;
-  justify-content: flex-end;
-  position: absolute;
-  bottom: 5%;
-  right: 5%;
+.desktop-wrapper[data-mode="Edit"]{
+    .edit-mode-buttons{
+        display: flex;
+        justify-content: flex-end;
+        position: absolute;
+        bottom: 5%;
+        right: 5%;
+    }
 }
 @media screen and (max-width: 570px) {
   :root {
@@ -402,13 +487,23 @@ body.desktop-page .desktop-wrapper[data-mode=Edit] .edit-mode-buttons {
     row-gap: 12px;
   }
 }
-@media screen and (max-width: 570px) and (max-width: 380px) {
-  body.desktop-page .desktop-container > .icons-container > .icons {
-    --desktop-icon-container: 100px;
-  }
-  body.desktop-page .desktop-container > .icons-container > .icons .folder-icon > .icons {
-    grid-template-columns: repeat(2, 1fr) !important;
-  }
+
+.icons-container {
+    > .icons-container {
+        padding: 0px;
+    }
+}
+
+.desktop-edit{
+    width: 36px;
+    height: 36px;
+    background-color: var(--surface-gray-7);
+    position: absolute;
+    bottom: 4%;
+    right: 4%;
+    z-index: 100;
+    opacity: 6%;
+    border-radius: 10px;
 }
 @media screen and (max-width: 570px) {
   body.desktop-page .desktop-container > .icons-container > .icons > .desktop-icon {

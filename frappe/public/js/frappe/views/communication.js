@@ -536,6 +536,20 @@ frappe.views.CommunicationComposer = class {
 				ignore_validation: true,
 			},
 			{
+				fieldtype: "Button",
+				label: frappe.utils.icon("down", "xs"),
+				title: __("More Options"),
+				fieldname: "option_toggle_button",
+				click: () => {
+					this.toggle_more_options();
+				},
+			},
+			{
+				fieldtype: "Section Break",
+				hidden: 1,
+				fieldname: "more_options",
+			},
+			{
 				label: __("CC", null, "Email Recipients"),
 				fieldtype: "MultiSelect Pills",
 				fieldname: "cc",
@@ -1189,6 +1203,63 @@ frappe.views.CommunicationComposer = class {
 		if (this.frm && !this.recipients) {
 			this.recipients = this.frm.doc[this.frm.email_field];
 		}
+	}
+
+	setup_email_template() {
+		const me = this;
+
+		const fields = this.dialog.fields_dict;
+		const clear_and_add_template = $(fields.clear_and_add_template.wrapper);
+
+		function add_template() {
+			const email_template = me.dialog.fields_dict.email_template.get_value();
+			if (!email_template) return;
+
+			function prepend_reply(reply) {
+				const content_field = me.get_content_field();
+				const subject_field = me.dialog.fields_dict.subject;
+
+				let content = content_field.get_value() || "";
+
+				content_field.set_value(reply.message + content);
+				subject_field.set_value(reply.subject);
+			}
+
+			frappe.call({
+				method: "frappe.email.doctype.email_template.email_template.get_email_template",
+				args: {
+					template_name: email_template,
+					doc: me.doc,
+					sender: me.dialog.get_value("sender") || "",
+				},
+				callback(r) {
+					prepend_reply(r.message);
+				},
+			});
+		}
+
+		let email_template_actions = [
+			{
+				label: __("Add Template"),
+				description: __("Prepend the template to the email message"),
+				action: () => add_template(),
+			},
+			{
+				label: __("Clear & Add Template"),
+				description: __("Clear the email message and add the template"),
+				action: () => {
+					me.set_email_content("");
+					add_template();
+				},
+			},
+		];
+
+		frappe.utils.add_select_group_button(
+			clear_and_add_template,
+			email_template_actions,
+			"btn-default"
+		);
+		$(fields.use_html.wrapper).addClass("mt-2 text-center").appendTo(clear_and_add_template);
 	}
 
 	setup_last_edited_communication() {

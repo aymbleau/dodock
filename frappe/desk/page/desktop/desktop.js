@@ -348,5 +348,722 @@ class DesktopPage {
 	}
 }
 
-// The Desktop Icons grid in desktop_icons.bundle.js extends this page, so both modes share it.
-frappe.ui.DesktopPage = DesktopPage;
+class DesktopIconGrid {
+	constructor(opts) {
+		$.extend(this, opts);
+		this.init();
+	}
+	static folder_count = 0;
+	init() {
+		this.icons = [];
+		this.icons_html = [];
+		// this.page_size = {
+		// 	col: opts.page_size?.col || 4,
+		// 	row: opts.page_size?.row || 3,
+		// 	total: function () {
+		// 		return this.col * this.row;
+		// 	},
+		// };
+		this.grids = [];
+		this.prepare();
+		this.make();
+		frappe.desktop_grids.push(this);
+	}
+	add_folder() {
+		DesktopIconGrid.folder_count++;
+		let icon = frappe.model.get_new_doc("Desktop Icon");
+		icon.icon_type = "Folder";
+		icon.label = `Untitled ${DesktopIconGrid.folder_count}`;
+		icon.idx = 100000;
+		frappe.new_desktop_icons.push(icon);
+		frappe.new_icons.push(icon);
+		return icon;
+	}
+	prepare() {
+		this.total_pages = 1;
+		this.icons_data = this.icons_data.sort((a, b) => {
+			if (a.idx === b.idx) {
+				return a.label.localeCompare(b.label); // sort by label if idx is the same
+			}
+			return a.idx - b.idx; // sort by idx
+		});
+		this.icons_data_by_page =
+			this.icons_data || this.split_data(this.icons_data, this.page_size.total());
+	}
+	make() {
+		const me = this;
+		this.icons_container = $(`<div class="icons-container"></div>`).appendTo(this.wrapper);
+		if (this.compact) {
+			this.icons_container.css("margin-top", "0px");
+		}
+		for (let i = 0; i < this.total_pages; i++) {
+			let template = `<div class="icons"></div>`;
+
+			if (this.row_size) {
+				template = `<div class="icons" style="display: none; grid-template-columns: repeat(${this.row_size}, 1fr)"></div>`;
+			}
+			if (frappe.is_mobile()) {
+				template = `<div class="icons" style="display: none; grid-template-columns: repeat(3, 1fr)"></div>`;
+			}
+			this.grids.push($(template).appendTo(this.icons_container));
+			this.make_icons(this.icons_data_by_page, this.grids[i]);
+		}
+		if (!this.in_folder && this.total_pages > 1) {
+			this.add_page_indicators();
+			this.setup_arrows();
+			this.setup_pagination();
+			this.setup_swipe_gesture();
+		} else {
+			this.grids[0] && this.grids[0].css("display", "grid");
+		}
+	}
+	setup_arrows() {
+		if (this.in_modal) {
+			const me = this;
+			this.wrapper
+				.parent()
+				.parent()
+				.parent()
+				.on("shown.bs.modal", function () {
+					me.add_arrows();
+				});
+		} else {
+			this.add_arrows(this.wrapper.find(".icons"));
+		}
+	}
+	setup_swipe_gesture() {
+		const me = this;
+		this.grids.forEach((grid) => {
+			$(grid).on("wheel", function (event) {
+				if (event.originalEvent) {
+					event = event.originalEvent; // for jQuery or wrapped events
+				}
+
+				if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+					event.preventDefault();
+					if (event.deltaX > 0) {
+						if (me.current_page != me.total_pages - 1) me.current_page++;
+						me.change_to_page(me.current_page);
+					} else {
+						if (me.current_page != 0) me.current_page--;
+						me.change_to_page(me.current_page);
+					}
+				}
+			});
+		});
+	}
+	add_arrows(element) {
+		if (!element) element = this.wrapper;
+		const me = this;
+		let stroke_color = "black";
+		let horizontal_movement = 0;
+		if (this.in_modal) {
+			stroke_color = "white";
+			horizontal_movement = "-40px";
+		}
+		this.left_arrow = $(
+			frappe.utils.icon("chevron-left", "lg", "", "", "left-page-arrow", "", stroke_color)
+		);
+		this.right_arrow = $(
+			frappe.utils.icon("chevron-right", "lg", "", "", "right-page-arrow", "", stroke_color)
+		);
+
+		this.icons_container.before(this.left_arrow);
+		this.icons_container.after(this.right_arrow);
+
+		let wrapper_style = getComputedStyle(element.get(0));
+		let total_height = parseInt(wrapper_style.height) - 2 * parseInt(wrapper_style.paddingTop);
+
+		this.left_arrow.css("top", `${total_height / 2}px`);
+		this.right_arrow.css("top", `${total_height / 2}px`);
+		if (horizontal_movement) {
+			this.left_arrow.css("left", horizontal_movement);
+			this.right_arrow.css("right", horizontal_movement);
+			this.left_arrow.css("position", "absolute");
+			this.right_arrow.css("position", "absolute");
+		}
+		this.left_arrow.on("click", function () {
+			if (me.current_page != 0) me.current_page--;
+			me.change_to_page(me.current_page);
+		});
+		this.right_arrow.on("click", function () {
+			if (me.current_page != me.total_pages - 1) me.current_page++;
+			me.change_to_page(me.current_page);
+		});
+	}
+	add_page_indicators(tempplate) {
+		this.page_indicators = [];
+		if (this.total_pages > 1) {
+			this.pagination_indicator = $(`<div class='page-indicator-container'></div>`).appendTo(
+				this.icons_container
+			);
+			for (let i = 0; i < this.total_pages; i++) {
+				this.page_indicators.push(
+					$("<div class='page-indicator'></div>").appendTo(this.pagination_indicator)
+				);
+			}
+		}
+	}
+	setup_pagination() {
+		this.current_page = this.old_index = 0;
+		this.change_to_page(this.current_page);
+	}
+	change_to_page(index) {
+		this.grids.forEach((g) => $(g).css("display", "none"));
+		this.grids[index].css("display", "grid");
+
+		if (this.page_indicators.length) {
+			this.page_indicators[this.old_index].removeClass("active-page");
+			this.page_indicators[this.current_page].addClass("active-page");
+		}
+		this.current_page = index;
+		this.old_index = index;
+	}
+
+	split_data(icons, size) {
+		const result = [];
+
+		for (let i = 0; i < icons.length; i += size) {
+			result.push(icons.slice(i, i + size));
+		}
+
+		return result;
+	}
+	make_icons(icons_data, grid) {
+		icons_data.forEach((icon) => {
+			let icon_obj = new DesktopIcon(icon, this.in_folder, this);
+			let icon_html = icon_obj.get_desktop_icon_html();
+			this.icons.push(icon_obj);
+			this.icons_html.push(icon_html);
+			this.setup_actions_on_icon(icon_obj);
+			grid.append(icon_html);
+		});
+		this.setup_tooltip();
+	}
+	setup_actions_on_icon(icon) {
+		if (this.edit_mode) {
+			icon.edit_mode = true;
+		}
+		if (this.is_pane) {
+			icon.in_pane = true;
+		}
+	}
+	setup_tooltip() {
+		$('[data-toggle="tooltip"]').tooltip({
+			placement: "bottom",
+		});
+	}
+	remove_label_tooltip() {
+		$('[data-toggle="tooltip"]').tooltip("disable");
+	}
+	setup_reordering(grid) {
+		const me = this;
+		this.hoverTarget = null;
+		this.hoverTimer = null;
+		if (!frappe.is_mobile()) {
+			this.sortable = new Sortable($(grid).get(0), {
+				swapThreshold: 0.09,
+				desktop: true,
+				animation: 150,
+				sort: true, // keep sorting normally
+				dragoverBubble: true,
+				group: {
+					name: this.name || "desktop",
+					put: true,
+					pull: true,
+				},
+				onAdd(evt) {
+					if (Sortable.get(evt.from).option("group").name == "hidden-icons-grid") {
+						let icon_name = $(evt.item).attr("data-id");
+						let icon = get_desktop_icon_by_label(icon_name, {}, true);
+						icon.index = evt.newIndex;
+						icon.hidden = 0;
+						frappe.new_desktop_icons.push(icon);
+						let hidden_icons = frappe.pages.desktop.desktop_page.hidden_icons;
+						let added_icon_index = hidden_icons.findIndex((d) => d.label == icon_name);
+						hidden_icons.splice(added_icon_index, 1);
+					}
+				},
+				onStart(evt) {
+					frappe.desktop_utils.dragged_item = evt.item;
+				},
+				setData: function (/** DataTransfer */ dataTransfer, /** HTMLElement*/ dragEl) {
+					let title = $(dragEl).find(".icon-title").text();
+					let icon = me.icons.find((d) => {
+						return d.icon_title === title;
+					});
+					dataTransfer.setData("text/plain", JSON.stringify(icon.icon_data)); // `dataTransfer` object of HTML5 DragEvent
+				},
+				onEnd: function (evt) {
+					if (frappe.desktop_utils.in_folder_creation) return;
+					if (evt.oldIndex !== evt.newIndex) {
+						if (evt.to.parentElement == evt.from.parentElement) {
+							let reordered_icons = me.sortable.toArray();
+							let filters = {
+								parent_icon: me.parent_icon?.icon_data.label || "" || null,
+							};
+							me.reorder_icons(reordered_icons, filters);
+							me.parent_icon?.render_folder_thumbnail();
+						} else {
+							let from = $(evt.from.parentElement);
+							let to = $(evt.to.parentElement);
+							let title = $(evt.item).find(".icon-title").text();
+							let selected_icon = get_desktop_icon_by_label(title);
+							if ($(to.get(0).parentElement)) {
+								me.reorder_icons(me.sortable.toArray());
+								me.reorder_icons(
+									frappe.pages[
+										"desktop"
+									].desktop_page.icon_grid.sortable.toArray()
+								);
+								selected_icon.idx = evt.newIndex;
+								selected_icon.parent_icon = null;
+							}
+						}
+					}
+					// save_desktop();
+				},
+			});
+		}
+	}
+	update_grid(icons) {
+		this.wrapper.empty();
+		this.init();
+	}
+	reorder_icons(reordered_icons, filters) {
+		reordered_icons.forEach((d, idx) => {
+			let icon = get_desktop_icon_by_label(d);
+			if (icon) {
+				icon.idx = idx;
+			}
+		});
+		frappe.desktop_icons.sort((a, b) => a.idx - b.idx);
+	}
+	add_to_main_screen(title) {
+		let icon = get_desktop_icon_by_label(title);
+		icon.parent_icon = null;
+	}
+}
+class DesktopIcon {
+	constructor(icon, in_folder, grid_obj) {
+		this.icon_data = icon;
+		this.icon_title = this.icon_data.label;
+		this.icon_subtitle = "";
+		this.icon_type = this.icon_data.icon_type;
+		this.in_folder = in_folder;
+		this.icon_data.in_folder = in_folder;
+		this.link_type = this.icon_data.link_type;
+		this._edit_mode = false;
+		this.in_pane = false;
+		if (this.icon_type != "Folder" && !this.icon_data.sidebar) {
+			this.icon_route = get_route(this.icon_data);
+		}
+		if (this.icon_data.child_icons) {
+			this.child_icons = this.get_child_icons_data();
+		}
+		let render = this.validate_icon();
+		if (render) {
+			this.icon = $(
+				frappe.render_template("desktop_icon", {
+					icon: this.icon_data,
+					in_folder: in_folder,
+				})
+			);
+			this.icon_caption_area = $(this.icon.get(0).children[1]);
+			this.parent_icon = this.icon_data.icon;
+			this.setup_click();
+			this.render_folder_thumbnail();
+			this.grid = grid_obj;
+			Object.defineProperty(this, "edit_mode", {
+				get: function () {
+					return this._edit_mode;
+				},
+				set: function (value) {
+					if (value) {
+						this.icon.addClass("desktop-edit-mode");
+						if (this.in_folder) {
+							this.icon.removeClass("desktop-edit-mode");
+						}
+						this.grid.remove_label_tooltip();
+						this.setup_dragging();
+						this.setup_edit_menu();
+						this.setup_hide_button();
+						this.icon.removeAttr("href");
+					} else {
+						this.icon.addClass("desktop-edit-mode");
+						this.setup_click();
+					}
+					this._edit_mode = value;
+				},
+			});
+			Object.defineProperty(this, "in_pane", {
+				get: function () {
+					return this._in_pane;
+				},
+				set: function (value) {
+					this._in_pane = value;
+					if (value) {
+						this.icon.find(".hide-button").html(frappe.utils.icon("plus"));
+						this.icon.find(".hide-button").attr("data-mode", "add");
+						this.setup_hide_button();
+					} else {
+						this.icon.find(".hide-button").html(frappe.utils.icon("x"));
+						this.icon.find(".hide-button").attr("data-mode", "hide");
+					}
+				},
+			});
+			frappe.desktop_icons_objects.push(this);
+		}
+
+		// this.child_icons = this.get_desktop_icon(this.icon_title).child_icons;
+		// this.child_icons_data = this.get_child_icons_data();
+	}
+	setup_hide_button() {
+		this.icon.find(".hide-button").on("click", function (event) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			let desktop_label = event.currentTarget.parentElement.dataset.id;
+			let desktop_icon = get_desktop_icon_by_label(desktop_label);
+			if (event.target.parentElement.dataset.mode == "hide") {
+				desktop_icon.hidden = 1;
+			} else {
+				desktop_icon.hidden = 0;
+			}
+			frappe.pages["desktop"].desktop_page.update();
+		});
+	}
+	validate_icon() {
+		// validate if my workspaces are empty
+		if (this.icon_data.label == "My Workspaces") {
+			if (frappe.boot.workspace_sidebar_item["my workspaces"].items.length == 0)
+				return false;
+		}
+		if (this.icon_type == "Folder") {
+			if (this.icon_data.child_icons.length == 0) return false;
+		}
+		return true;
+	}
+	get_child_icons_data() {
+		return this.icon_data.child_icons.sort((a, b) => a.idx - b.idx);
+	}
+	get_desktop_icon_html() {
+		return this.icon;
+	}
+	setup_edit_menu() {
+		const me = frappe.pages["desktop"].desktop_page;
+		let icon_data = this.icon_data;
+		const icon = this;
+		frappe.ui.create_menu({
+			parent: this.icon,
+			right_click: true,
+			menu_items: [
+				{
+					label: "Edit",
+					icon: "edit",
+					condition: function () {
+						return icon_data.standard != 1;
+					},
+					onClick: function () {
+						frappe.ui.form.make_quick_entry(
+							"Desktop Icon",
+							function (icon) {
+								let old_index = frappe.new_desktop_icons.findIndex(
+									(d_icon) => d_icon.label == icon.label
+								);
+								if (old_index !== -1) {
+									frappe.new_desktop_icons.splice(old_index, 1);
+								}
+								frappe.new_desktop_icons.push(icon);
+								frappe.new_icons.push(icon.name);
+								frappe.pages["desktop"].desktop_page.update();
+							},
+							function (dialog) {
+								dialog.set_df_property("label", "read_only", 1);
+								dialog.fields.forEach((field) => {
+									field.default = icon_data[field.fieldname];
+								});
+								dialog.script_manager.trigger("refresh");
+							},
+							icon_data,
+							null
+						);
+					},
+				},
+				{
+					label: "Create Folder",
+					icon: "folder",
+					onClick: function () {
+						let folder = me.icon_grid.add_folder();
+						add_icons_to_folder(folder.label, [icon_data.label]);
+					},
+				},
+				{
+					label: "Add To Folder",
+					icon: "folder-open",
+					condition: function () {
+						return me.folders.length > 0;
+					},
+					items: me.folders.map((name) => {
+						return {
+							label: name,
+							onClick: function () {
+								add_icons_to_folder(this.label, [icon_data.label]);
+							},
+						};
+					}),
+				},
+			],
+		});
+	}
+
+	setup_click() {
+		const me = this;
+		if (this.child_icons?.length && (this.icon_type == "App" || this.icon_type == "Folder")) {
+			$(this.icon).on("click", () => {
+				let modal = frappe.desktop_utils.create_desktop_modal(me);
+				modal.setup(me.icon_title, me.child_icons, 4);
+				let $title = modal.modal.find(".modal-title");
+				let title = new InlineEditor($title, this.icon_data.label, function (
+					old_value,
+					new_value
+				) {
+					let icon = get_desktop_icon_by_label(old_value);
+					let folder_icons = frappe.desktop_utils.get_folder_icons(old_value);
+					if (icon) {
+						icon.label = new_value;
+					}
+					add_icons_to_folder(new_value, folder_icons);
+
+					frappe.pages["desktop"].desktop_page.update();
+				});
+				modal.show();
+			});
+			if (this.icon_type == "App") {
+				let content = `${this.child_icons.length} Workspaces`;
+				$($(this.icon_caption_area).children()[1]).html(__(content));
+			}
+		} else {
+			if (this.icon_route && this.icon_route.startsWith("http")) {
+				this.icon.attr("target", "_blank");
+			}
+			if (this.icon_route) {
+				this.icon.attr("href", this.icon_route);
+			} else {
+				this.icon.on("click", function (event) {
+					frappe.msgprint(
+						__(
+							"Icon is not correctly configured please check the workspace sidebar to it"
+						)
+					);
+				});
+			}
+		}
+	}
+
+	render_folder_thumbnail() {
+		if (this.icon_type == "Folder") {
+			if (!this.folder_wrapper) this.folder_wrapper = this.icon.find(".icon-container");
+			this.folder_wrapper.html("");
+			this.folder_grid = new DesktopIconGrid({
+				wrapper: this.folder_wrapper,
+				icons_data: this.child_icons,
+				in_folder: true,
+				in_modal: false,
+				no_dragging: true,
+			});
+			if (this.icon_type == "App") {
+				this.folder_wrapper.addClass("folder-icon");
+			}
+		}
+	}
+
+	setup_dragging() {
+		if (!frappe.pages["desktop"].desktop_page.edit_mode) return;
+		this.icon.on("drag", (event) => {
+			const mouse_x = event.clientX;
+			const mouse_y = event.clientY;
+			if (frappe.desktop_utils.modal) {
+				let modal = frappe.desktop_utils.modal.modal
+					.find(".modal-content")
+					.get(0)
+					.getBoundingClientRect();
+				if (
+					mouse_x > modal.right ||
+					mouse_x < modal.left ||
+					mouse_y > modal.bottom ||
+					mouse_y < modal.top
+				) {
+					frappe.desktop_utils.close_desktop_modal();
+				}
+			}
+		});
+	}
+}
+
+class DesktopModal {
+	constructor(icon) {
+		this.parent_icon_obj = icon;
+	}
+	setup(icon_title, child_icons_data, grid_row_size) {
+		const me = this;
+		this.make_modal(icon_title);
+
+		// Check if we're in edit mode
+		const is_edit_mode = frappe.pages["desktop"].desktop_page.edit_mode;
+
+		this.child_icon_grid = new DesktopIconGrid({
+			wrapper: this.$child_icons_wrapper,
+			icons_data: child_icons_data,
+			row_size: grid_row_size,
+			in_folder: false,
+			in_modal: true,
+			parent_icon: this.parent_icon_obj,
+			edit_mode: is_edit_mode, // Pass edit mode state
+		});
+
+		// If in edit mode, setup reordering for the modal icons
+		if (is_edit_mode) {
+			this.child_icon_grid.grids.forEach((grid) => {
+				this.child_icon_grid.setup_reordering(grid);
+			});
+		}
+
+		this.modal.on("hidden.bs.modal", function () {
+			me.modal.remove();
+			frappe.desktop_utils.modal = null;
+			frappe.desktop_utils.modal_stack = [];
+		});
+	}
+	make_modal(icon_title) {
+		if ($(".desktop-modal").length == 0) {
+			this.modal = new frappe.get_modal(__(icon_title), "");
+			this.modal.find(".modal-header").addClass("desktop-modal-heading");
+			this.modal.addClass("desktop-modal");
+			this.modal.find(".modal-dialog").attr("id", "desktop-modal");
+			this.modal.find(".modal-body").addClass("desktop-modal-body");
+			this.$child_icons_wrapper = this.modal.find(".desktop-modal-body");
+		} else {
+			this.modal.find(".modal-title").text(icon_title);
+			$(this.modal.find(".modal-body")).empty();
+			if (frappe.desktop_utils.modal_stack.length == 1) {
+				this.title_section.find(".icon").remove();
+			} else {
+				this.add_back_button();
+			}
+		}
+	}
+	add_back_button() {
+		const me = this;
+		this.title_section = this.modal.find(".title-section").find(".modal-title");
+		$(this.title_section).prepend(
+			frappe.utils.icon("chevron-left", "md", "", "", "", "", "white")
+		);
+		$(this.title_section)
+			.find(".icon")
+			.on("click", function () {
+				const [prev] = frappe.desktop_utils.modal_stack.splice(-1, 1);
+				let icon =
+					frappe.desktop_utils.modal_stack[frappe.desktop_utils.modal_stack.length - 1];
+				if (icon) {
+					me.setup(icon.icon_title, icon.child_icons, 4);
+					me.show();
+				}
+			});
+	}
+	show() {
+		this.modal.modal("show");
+	}
+	hide() {
+		this.modal.modal("hide");
+	}
+}
+
+class IconsPane {
+	constructor() {
+		this.wrapper = $($(".desktop-container .icons-container").get(0));
+	}
+	show() {
+		this.wrapper.removeClass("hidden");
+		if (this.grid) {
+			this.grid.icons_data = frappe.pages.desktop.desktop_page.hidden_icons;
+			this.grid.update_grid();
+			return;
+		}
+		this.wrapper.append(
+			"<span style='margin-top: 10px; margin-bottom: 20px'>Removed Icons</span>"
+		);
+		this.grid = new DesktopIconGrid({
+			name: "hidden-icons-grid",
+			wrapper: this.wrapper,
+			icons_data: frappe.pages.desktop.desktop_page.hidden_icons,
+			row_size: 6,
+			edit_mode: true,
+			compact: true,
+			is_pane: true,
+		});
+		this.setup();
+	}
+	hide() {
+		this.wrapper.addClass("hidden");
+	}
+	setup() {
+		this.setup_close_button();
+	}
+	setup_close_button() {
+		const me = this;
+		this.wrapper.find(".close-button").on("click", function () {
+			me.hide();
+		});
+	}
+}
+
+class InlineEditor {
+	constructor(container, initialValue = "", onRename = () => {}) {
+		this.container = container;
+		this.initialValue = initialValue;
+		this.onRename = onRename;
+
+		this.render();
+		this.bindEvents();
+	}
+
+	render() {
+		this.container.html(`
+			<div class="title-widget">
+				<div class="title-input-label">
+					<span>${__(this.initialValue)}</span>
+				</div>
+				<div class="title-input-wrapper">
+					<input class="title-input">
+				</div>
+			</div>
+		`);
+
+		this.input = this.container.find(".title-input");
+		this.label = this.container.find(".title-input-label");
+	}
+
+	bindEvents() {
+		this.container.on("click", () => {
+			if (frappe.pages["desktop"].desktop_page.edit_mode) {
+				this.label.css("visibility", "hidden");
+				this.input.focus().select();
+			}
+		});
+
+		this.input.on("keydown", (event) => {
+			if (event.key === "Enter") {
+				const newValue = this.input.val().trim();
+				this.input.css("display", "none");
+				this.label.css("visibility", "visible");
+				this.label.find("span").text(newValue);
+
+				this.onRename(this.initialValue, newValue, this);
+			}
+		});
+
+		this.input.on("blur", () => {
+			this.label.css("visibility", "visible");
+		});
+	}
+}

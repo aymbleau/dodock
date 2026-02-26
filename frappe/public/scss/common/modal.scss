@@ -252,6 +252,26 @@ body.modal-open[style^="padding-right"] {
 			}
 
 			flex: 1;
+			.control-input-wrapper {
+				width: 60%;
+			}
+		}
+		.frappe-control:last-child {
+			margin-left: 10px;
+		}
+	}
+}
+
+.modal [data-fieldname="email_template_section_break"] {
+	form {
+		display: flex;
+		align-items: center;
+
+		.frappe-control:first-child {
+			&[data-fieldname="email_template"] {
+				margin-right: 10px;
+			}
+			flex: 1;
 
 			.control-input-wrapper {
 				width: 60%;
@@ -259,7 +279,19 @@ body.modal-open[style^="padding-right"] {
 		}
 
 		.frappe-control:last-child {
-			margin-left: 10px;
+			margin-top: 10px;
+		}
+	}
+}
+
+.modal .frappe-control[data-fieldname="option_toggle_button"] {
+	margin-top: 10px;
+	.form-group {
+		margin-bottom: 0;
+
+		button {
+			width: 28px;
+			height: 28px;
 		}
 	}
 }

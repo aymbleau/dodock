@@ -36,11 +36,14 @@ $(document).ready(function () {
 			!frappe.is_mobile() &&
 			frappe.user.has_role("System Manager");
 		if (visiblity_condition && isFCUser) {
-			let chat_bubble_visiblity = false;
-			if (chat_bubble_visiblity && site_info.trial_end_date && trial_end_date > new Date()) {
-				addChatBubble();
-				toggleChatBubble(true);
-			}
+			frappe.router.on("change", function () {
+				if (frappe.get_route()[0] == "") {
+					addChatBubble();
+					toggleChatBubble(true);
+				} else {
+					toggleChatBubble(false);
+				}
+			});
 		}
 		if (isFCUser) {
 			$.extend(card_args, {
@@ -111,6 +114,7 @@ function addChatBubble() {
 	const apps_allowed = desk_apps.some((app) => all_apps.includes(app));
 	if (apps_allowed) {
 		let chat_banner = document.createElement("script");
+		chat_banner.setAttribute("id", "chat_widget_trigger");
 		chat_banner.innerHTML =
 			'window.chatwootSettings = {"position":"right","launcherTitle":"Chat with us", darkMode: "auto"}; (function(d,t){var BASE_URL="https://chat.frappe.cloud";var g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=BASE_URL+"/packs/js/sdk.js";g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSDK.run({websiteToken:"LdmfJzftdJGEcFjoTqk8CrSq",baseUrl:BASE_URL})}})(document,"script");';
 		document.body.append(chat_banner);
@@ -123,6 +127,16 @@ function addChatBubble() {
 		if (main_section) {
 			main_section[0].style.paddingBottom = "90px";
 		}
+	}
+}
+
+function toggleChatBubble(toggle) {
+	if (toggle) {
+		$(".woot-widget-holder").show();
+		$("#cw-bubble-holder").show();
+	} else {
+		$(".woot-widget-holder").hide();
+		$("#cw-bubble-holder").hide();
 	}
 }
 

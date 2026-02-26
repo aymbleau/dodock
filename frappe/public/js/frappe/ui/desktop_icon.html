@@ -12,9 +12,13 @@
         {% } %}
     </a>
     <div class="icon-caption">
-        <a class="icon-title" href="#" data-toggle="tooltip" data-original-title="{{ frappe.utils.escape_html(__(icon.label)) }}">{{ frappe.utils.escape_html(__(icon.label)) }}</a>
-        {% if (icon.desk_route) { %}
-        <a class="icon-subtitle" href="{{ frappe.utils.escape_html(icon.desk_route) }}">{{ frappe.utils.escape_html(__("Open in Desk")) }}</a>
-        {% } %}
+        <div class="icon-title" data-toggle="tooltip" data-original-title="{{ __(icon.label) }}">{{ __(icon.label) }}</div>
+        <!-- <div class="icon-subtitle"></div> -->
     </div>
-</div>
+    {% } %}
+    {% if(!icon.in_folder && !icon.restrict_removal) { %}
+    <div class="hide-button" data-mode="hide">
+        {%= frappe.utils.icon("x") %}
+    </div>
+    {% } %}
+</a>

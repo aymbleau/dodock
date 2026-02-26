@@ -4,8 +4,6 @@
 .indicator-pill-round {
 	display: inline-flex;
 	align-items: center;
-	--icon-stroke: currentColor;
-	--indicator-color: transparent;
 }
 
 .indicator::before {
@@ -14,7 +12,6 @@
 	width: 8px;
 	border-radius: var(--border-radius);
 	margin: 0px 8px 0px 0px;
-	background: var(--indicator-color, transparent);
 }
 .indicator-pill,
 .indicator-pill-right {
@@ -53,28 +50,28 @@
 }
 
 $indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
-	light-blue, darkgray;
+	light-blue;
 @each $color in $indicator-colors {
+	.indicator.#{"" + $color} {
+		&::before,
+		&::after {
+			background: var(--indicator-dot-#{$color});
+		}
+	}
+
 	.indicator-pill.#{"" + $color},
 	.indicator-pill-right.#{"" + $color},
 	.indicator-pill-round.#{"" + $color} {
 		background: var(--bg-#{$color});
 		color: var(--text-on-#{$color});
-		--indicator-color: var(--text-on-#{$color});
+		&::before,
+		&::after {
+			background: var(--text-on-#{$color});
+		}
 	}
-
-	.indicator.#{"" + $color} {
-		--indicator-color: var(--text-on-#{$color});
+	.indicator {
+		--indicator-dot-#{"" + $color}: var(--text-on-#{$color});
 	}
-	[data-theme="dark"] .indicator.#{"" + $color} {
-		--indicator-color: var(--bg-#{$color});
-	}
-}
-
-.indicator-pill.primary {
-	background: var(--primary);
-	color: white;
-	--indicator-color: currentColor;
 }
 
 .indicator.blink {
@@ -85,12 +82,4 @@ $indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, dar
 	50% {
 		opacity: 0.5;
 	}
-}
-
-.indicator-pill:empty {
-	display: none;
-}
-
-.indicator-pill {
-	box-shadow: inset 0px 0px 4px -3px currentColor;
 }

@@ -3,7 +3,7 @@
 
 
 import json
-from datetime import date
+from datetime import date, datetime
 
 import frappe
 from frappe import _
@@ -298,7 +298,7 @@ def get_resource_ids(doctype: str, resource: str, filters: str | None = None):
 
 
 @frappe.whitelist()
-def get_resources_for_doctype(doctype):
+def get_resources_for_doctype(doctype: str):
 	meta = frappe.get_meta(doctype)
 
 	excluded_fields = ["amended_from"]

@@ -63,6 +63,11 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 
 	setup_view() {
 		this.sort_selector.wrapper.hide();
+		this.settings.onload && this.settings.onload(this);
+	}
+
+	get_view_settings() {
+		return {};
 	}
 
 	before_render() {

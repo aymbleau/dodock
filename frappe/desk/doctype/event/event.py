@@ -547,7 +547,7 @@ def get_events(  # @dokos
 	additional_fields = ""
 	if field_map:
 		additional_fields = ", " + ", ".join(
-			[f"`tabEvent`.{f}" for f in frappe.parse_json(field_map).values()]
+			[f"`tabEvent`.{f}" for f in frappe.parse_json(field_map).values() if f]
 		)
 
 	filter_condition = get_filters_cond("Event", filters, [], ignore_permissions=ignore_permissions)

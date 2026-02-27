@@ -61,8 +61,8 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 
 		// Controls
 		--control-bg: var(--secondary);
-		--disabled-control-bg: hsl(42 38% 98%);
-		--input-disabled-bg: hsl(42 38% 98%);
+		--disabled-control-bg: hsla(40 33.3% 90%/100%);
+		--input-disabled-bg: hsla(40 33.3% 90%/100%);
 
 		// Typography
 		--heading-color: oklch(14.1% 0.005 285.823);
@@ -77,11 +77,12 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--dt-text-color: var(--text-color);
 
 		// Buttons
-		--btn-primary: var(--primary);
+		--btn-primary: oklch(39.1% 0.09 240.876);
+		--btn-color-primary: white;
 		--btn-shadow-hover: var(--shadow-sm), var(--shadow-md);
 
 		// Background pattern
-		--background-pattern-color: hsl(42 38% 98%);
+		--background-pattern-color: hsla(40 33.3% 90%/100%);
 	}
 
 	// style: Dark theme

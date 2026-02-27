@@ -158,7 +158,8 @@ pre {
 }
 
 .visible-xs {
-	@include media-breakpoint-up(sm) {
+	@include media-breakpoint-up(xs) {
+		// @dokos
 		display: none !important;
 	}
 }

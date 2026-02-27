@@ -1,0 +1,69 @@
+.dodock {
+	// Override indicator pill badge style
+	.indicator-pill,
+	.indicator-pill-right,
+	.indicator-pill-round {
+		display: inline-block;
+		padding: 4px 10px;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		height: unset;
+	}
+
+	// Override indicator colors
+	.indicator-pill.blue,
+	.indicator-pill-right.blue,
+	.indicator-pill-round.blue {
+		background: oklch(50% 0.09 240.876 / 10%);
+		color: oklch(39.1% 0.09 240.876);
+		&::before,
+		&::after {
+			background: oklch(39.1% 0.09 240.876);
+		}
+	}
+
+	.indicator-pill.green,
+	.indicator-pill-right.green,
+	.indicator-pill-round.green {
+		background: rgba(22, 163, 74, 0.1);
+		color: oklch(37.8% 0.077 168.94);
+		&::before,
+		&::after {
+			background: oklch(37.8% 0.077 168.94);
+		}
+	}
+
+	.indicator-pill.red,
+	.indicator-pill-right.red,
+	.indicator-pill-round.red {
+		background: oklch(96.9% 0.015 12.422);
+		color: oklch(41% 0.159 10.272);
+		&::before,
+		&::after {
+			background: oklch(41% 0.159 10.272);
+		}
+	}
+
+	.indicator-pill.orange,
+	.indicator-pill-right.orange,
+	.indicator-pill-round.orange {
+		background: hsla(17, 88%, 39%, 7%);
+		color: hsla(17, 88%, 39%, 100%);
+		&::before,
+		&::after {
+			background: hsla(17, 88%, 39%, 100%);
+		}
+	}
+
+	.indicator-pill.gray,
+	.indicator-pill-right.gray,
+	.indicator-pill-round.gray {
+		background: #f3f3f3;
+		color: #525252;
+		&::before,
+		&::after {
+			background: #525252;
+		}
+	}
+}

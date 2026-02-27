@@ -167,7 +167,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 	}
 
 	setup_dropdown_in_navbar(view, items, default_action) {
-		let placeholder = __("Select {0}", [__(view)]);
+		let placeholder = __(view); // @dokos
 
 		if (items && items.length) {
 			items.map((item) => {

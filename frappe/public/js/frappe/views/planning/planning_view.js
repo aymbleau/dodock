@@ -57,6 +57,10 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 		this.setup_resources();
 	}
 
+	get_view_settings() {
+		return {};
+	}
+
 	setup_resources() {
 		frappe
 			.call({

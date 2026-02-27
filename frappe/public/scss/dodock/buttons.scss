@@ -1,3 +1,52 @@
 .dodock {
-	//
+	.btn {
+		font-family: var(--font-family);
+		padding: 4px 10px;
+		border-radius: 0.4rem;
+		font-weight: 500;
+		border: none;
+		cursor: pointer;
+		transition: 0.2s ease;
+		font-size: 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+	}
+
+	.btn.btn-primary {
+		box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
+
+		&.disabled {
+			opacity: 0.35;
+			cursor: not-allowed;
+		}
+
+		&:hover:not(:disabled) {
+			background: oklch(35% 0.09 240.876);
+		}
+	}
+
+	.btn.btn-secondary {
+		background: transparent;
+		border: 1.5px solid hsl(30 3.3% 11.8%/8%);
+		-webkit-box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
+		box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
+		outline: 2px solid transparent;
+		&:hover:not(:disabled) {
+			background: hsl(42 38% 93%);
+			-webkit-box-shadow: 0px 4px 8px 0px hsla(42 30% 93%/80%);
+			box-shadow: 0px 4px 8px 0px hsla(42 30% 93%/80%);
+			border: 1.5px solid hsla(30 3.3% 11.8%/5%);
+		}
+	}
+
+	.btn.btn-default {
+		background: transparent;
+		color: hsl(60 2.6% 7.6%);
+		outline: 2px solid transparent;
+		&:hover:not(:disabled) {
+			background: hsl(42 38% 93%);
+		}
+	}
 }

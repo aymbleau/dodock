@@ -113,11 +113,11 @@ export default class Grid {
 						<div class="grid-bulk-actions text-right">
 							<button type="button" class="grid-download btn btn-xs btn-default hidden">
 								<span class="d-none d-sm-inline">${__("Download")}</span>
-								${frappe.utils.icon("uil uil-download-alt")}
+								${frappe.utils.icon("download")}
 							</button>
 							<button type="button" class="grid-upload btn btn-xs btn-default hidden">
 								<span class="d-none d-sm-inline">${__("Upload")}</span>
-								${frappe.utils.icon("uil uil-upload-alt")}
+								${frappe.utils.icon("upload")}
 							</button>
 						</div>
 					</div>

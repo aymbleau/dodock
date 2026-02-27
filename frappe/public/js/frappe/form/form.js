@@ -1293,7 +1293,12 @@ frappe.ui.form.Form = class FrappeForm {
 
 	show_report_bug_link() {
 		if (this.meta.beta) {
-			this.add_web_link("https://gitlab.com/dokos/dokos/issues/new", __("Report bug"));
+			this.add_web_link(
+				"https://github.com/frappe/" +
+					frappe.boot.module_app[frappe.scrub(this.meta.module)] +
+					"/issues/new",
+				__("Report bug")
+			);
 		}
 	}
 
@@ -2128,7 +2133,7 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 
 		// scroll to input
-		frappe.utils.scroll_to($el, true, 15);
+		frappe.utils.scroll_to($el, true, 15, $(".main-section"));
 
 		// focus if text field
 		if (focus) {

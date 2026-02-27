@@ -38,7 +38,7 @@ const DEFAULT_SWATCHES = [
 
 frappe.ui.form.ControlColor = class ControlColor extends frappe.ui.form.ControlData {
 	make_input() {
-		this.df.placeholder = this.df.placeholder || __("Choose a color");
+		this.df.placeholder = __(this.df.placeholder) || __("Choose a color");
 		super.make_input();
 
 		/** Colors selected in the picker during this session */

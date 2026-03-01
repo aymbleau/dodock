@@ -1,28 +1,45 @@
 .dodock {
-	.frappe-control[data-fieldtype="Select"] .control-input,
-	.frappe-control[data-fieldtype="Select"].form-group {
-		position: relative;
+	// ── Typography Utilities ──────────────────────────────────────────────────
 
-		select {
-			/* for Firefox */
-			-moz-appearance: none;
-			/* for Chrome */
-			-webkit-appearance: none;
-		}
-
-		.select-icon {
-			top: 2px;
-			right: 7px;
-
-			&.xs {
-				top: 2px;
-			}
-
-			// .icon {
-			// 	use {
-			// 		stroke: var(--text-muted);
-			// 	}
-			// }
-		}
+	// style: Ensure minimal contrast for text
+	.text-extra-muted {
+		color: var(--text-light) !important;
 	}
+
+	// style: Tabular numerals
+	.tabular-nums {
+		font-variant-numeric: tabular-nums;
+	}
+
+	// style: Float utility
+	.pull-left {
+		float: left;
+	}
+
+	// style: Tooltip display
+	.tooltip-content {
+		font-weight: bold;
+		display: block !important;
+		user-select: none;
+	}
+
+	// ── Font Features ─────────────────────────────────────────────────────────
+
+	html,
+	body {
+		font-feature-settings: "cv02", "cv03", "cv04", "cv05", "cv07", "cv10";
+		letter-spacing: 0px;
+	}
+
+	// ── UI Fixes ──────────────────────────────────────────────────────────────
+
+	// style: Don't show duplicate context menu dividers
+	.dropdown-divider + .dropdown-divider {
+		display: none;
+	}
+}
+
+// fix: Disable clicks on modal backdrop if not shown
+body > .modal-backdrop:not(.show) {
+	pointer-events: none;
 }

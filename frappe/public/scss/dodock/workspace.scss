@@ -1,0 +1,105 @@
+.dodock {
+	// ── Widget Layout ─────────────────────────────────────────────────────────
+
+	// style(workspace): Stretch widgets to fill their column
+	.widget .widget-head {
+		max-width: 100%;
+	}
+
+	// fix(workspace): Summary card border contrast
+	.widget.summary-card {
+		border-color: var(--border-color);
+	}
+
+	// style(workspace): Widget footer and subtitle typography
+	.widget-footer {
+		@include get_textstyle("sm", "regular");
+	}
+
+	.widget-subtitle {
+		@include get_textstyle("xs", "regular");
+	}
+
+	// ── Workspace Editor ──────────────────────────────────────────────────────
+
+	// style(workspace): Hide arrow icon after every link, too noisy
+	.codex-editor
+		.widget:is(.shortcut-widget-box, .links-widget-box)
+		svg:has(> use[href="#icon-arrow-up-right"]),
+	.codex-editor
+		.widget:is(.shortcut-widget-box, .links-widget-box)
+		svg:has(> use[href="#es-line-arrow-up-right"]) {
+		display: none;
+	}
+
+	// fix(workspace): Inherit font in dashboard charts made with frappe-charts
+	.chart-container {
+		font-family: inherit;
+	}
+
+	// fix(workspace): Don't add stroke to graphs
+	.codex-editor .frappe-chart path {
+		stroke: none;
+	}
+
+	// fix(workspace): Ensure minimal height
+	[data-page-route="Workspaces"] .codex-editor {
+		min-height: calc(100vh - 300px);
+	}
+
+	// fix(workspace): Ensure proper height for widget head in edit mode
+	[data-page-route="Workspaces"] .codex-editor .widget.edit-mode .widget-head {
+		height: auto !important;
+	}
+
+	// style(workspace): Add overscroll to workspace page
+	[data-page-route="Workspaces"] {
+		.layout-main-section-wrapper::after {
+			content: "";
+			display: block;
+			height: var(--page-bottom-margin);
+			width: 100%;
+			opacity: 0;
+		}
+	}
+
+	// style(workspace): Adjust typography and text color in blocks
+	[data-page-route="Workspaces"] .ce-block {
+		.ce-header b {
+			font-weight: var(--weight-regular) !important;
+		}
+
+		.h4 {
+			@include get_textstyle("lg", "regular");
+			font-weight: var(--weight-semibold);
+		}
+
+		.h5 {
+			font-weight: normal;
+		}
+	}
+
+	// ── Workspace Widgets ─────────────────────────────────────────────────────
+
+	// style(workspace): Change style of check mark for completed onboarding steps
+	.onboarding-widget-box {
+		.step-index {
+			&.step-complete {
+				.icon use {
+					stroke: var(--fg-color);
+				}
+			}
+		}
+	}
+
+	// style(workspace): Add hover style to link widget, make text bolder
+	.links-widget-box {
+		.widget-head .widget-label .widget-title {
+			@include get_textstyle("base", "bold");
+		}
+
+		.link-item:hover {
+			background-color: var(--fg-hover-color);
+		}
+	}
+}

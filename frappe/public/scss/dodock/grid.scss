@@ -1,4 +1,6 @@
 .dodock {
+	// ── Grid Heading ──────────────────────────────────────────────────────────
+
 	.grid-heading-row {
 		font-weight: var(--weight-medium);
 
@@ -19,6 +21,8 @@
 		}
 	}
 
+	// ── Grid Body ─────────────────────────────────────────────────────────────
+
 	.grid-body {
 		border-top: 1px solid var(--table-border-color);
 
@@ -27,6 +31,8 @@
 			padding-bottom: calc(var(--padding-md) - 6px);
 		}
 	}
+
+	// ── Grid Layout ───────────────────────────────────────────────────────────
 
 	.form-grid-container {
 		border-radius: var(--border-radius-md);
@@ -39,31 +45,13 @@
 		background-color: var(--subtle-fg);
 	}
 
-	// fix(grid): Increase click-zone of "edit" button
-	.grid-body .btn-open-row {
-		width: 100%;
-		text-align: center;
-	}
-
 	.grid-footer,
 	.grid-custom-buttons {
 		background-color: transparent;
 	}
 
-	// feat(grid): Improve button formatting
-	.grid-body .grid-static-col[data-fieldtype="Button"] {
-		padding: 0px !important;
-		.field-area,
-		.static-area {
-			margin-top: var(--margin-xs);
-			margin-left: var(--margin-xs);
-			overflow: visible;
-		}
-		.static-area .btn {
-			pointer-events: none;
-			cursor: default;
-			opacity: 0.8;
-		}
+	.grid-empty {
+		height: unset;
 	}
 
 	.grid-row > .row {
@@ -72,7 +60,40 @@
 		}
 	}
 
-	.grid-empty {
-		height: unset;
+	// ── Grid Buttons ──────────────────────────────────────────────────────────
+
+	// fix(grid): Increase click-zone of "edit" button
+	.grid-body .btn-open-row {
+		width: 100%;
+		text-align: center;
+	}
+
+	// feat(grid): Improve button formatting
+	.grid-body .grid-static-col[data-fieldtype="Button"] {
+		padding: 0px !important;
+
+		.field-area,
+		.static-area {
+			margin-top: var(--margin-xs);
+			margin-left: var(--margin-xs);
+			overflow: visible;
+		}
+
+		.static-area .btn {
+			pointer-events: none;
+			cursor: default;
+			opacity: 0.8;
+		}
+	}
+
+	// ── Open Row Form ─────────────────────────────────────────────────────────
+
+	// fix(grid): Don't show scrollbars if not necessary, add shadow
+	.grid-row-open .form-in-grid {
+		box-shadow: var(--shadow-lg);
+
+		.grid-form-body {
+			overflow: auto;
+		}
 	}
 }

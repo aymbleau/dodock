@@ -1,10 +1,75 @@
 .dodock {
+	// ── Icon Sizes ────────────────────────────────────────────────────────────
+
+	$icon-sizes: (
+		"xs": 12px,
+		"sm": 16px,
+		"base": 20px,
+		"md": 20px,
+		"lg": 24px,
+		"xl": 40px,
+	);
+
+	// .icon-xs, .icon-sm, .icon-base, .icon-md, .icon-lg, .icon-xl
+	@each $size, $value in $icon-sizes {
+		.icon-#{$size} {
+			width: $value !important;
+			height: $value !important;
+		}
+	}
+
+	// ── ES Icons ──────────────────────────────────────────────────────────────
+
 	.es-icon {
 		// stroke-width: unset !important;
 		&.es-line {
 			stroke-width: 0 !important;
 		}
 	}
+
+	// Detect incorrect usage of es-icon class (icon without an es- prefixed href)
+	.es-icon:not(:has(use[href^="#es-"])) {
+		fill: transparent;
+		stroke: var(--icon-stroke);
+	}
+
+	// ── Fonticon ──────────────────────────────────────────────────────────────
+
+	.fonticon {
+		color: var(--icon-stroke, var(--icon-fill, transparent));
+
+		text-align: center;
+		line-height: 1;
+		transform: scale(0.8);
+
+		@each $size, $value in $icon-sizes {
+			&.icon-#{$size} {
+				font-size: $value;
+				line-height: $value;
+			}
+		}
+
+		&.uil::before {
+			margin: 0px !important;
+			transform: scale(1.2); // Adjust optical size
+		}
+	}
+
+	i.icon {
+		font-style: normal !important;
+	}
+
+	// ── SVG Symbol Overrides ──────────────────────────────────────────────────
+
+	// style(icons): Make "close" icon thinner
+	#icon-close,
+	#icon-close-alt {
+		stroke-width: 0.25px;
+		stroke: var(--invert-neutral);
+		fill: var(--invert-neutral);
+	}
+
+	// ── Like Icon ─────────────────────────────────────────────────────────────
 
 	/* like icon @dokos */
 	use.like-icon {
@@ -29,46 +94,5 @@
 			--icon-stroke: var(--gray-500);
 			--icon-fill: var(--gray-700);
 		}
-	}
-
-	$icon-sizes: (
-		"xs": 12px,
-		"sm": 16px,
-		"base": 20px,
-		"md": 20px,
-		"lg": 24px,
-		"xl": 40px,
-	);
-
-	// .icon-xs, .icon-sm, .icon-base, .icon-md, .icon-lg, .icon-xl
-	@each $size, $value in $icon-sizes {
-		.icon-#{$size} {
-			width: $value !important;
-			height: $value !important;
-		}
-	}
-
-	.fonticon {
-		color: var(--icon-stroke, var(--icon-fill, transparent));
-
-		text-align: center;
-		line-height: 1;
-		transform: scale(0.8);
-
-		@each $size, $value in $icon-sizes {
-			&.icon-#{$size} {
-				font-size: $value;
-				line-height: $value;
-			}
-		}
-
-		&.uil::before {
-			margin: 0px !important;
-			transform: scale(1.2); // Adjust optical size
-		}
-	}
-
-	i.icon {
-		font-style: normal !important;
 	}
 }

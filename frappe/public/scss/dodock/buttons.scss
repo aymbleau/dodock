@@ -37,7 +37,6 @@
 
 		&:focus-visible {
 			outline: 2px solid oklch(39.1% 0.09 240.876 / 30%);
-			outline-offset: 2px;
 		}
 	}
 
@@ -61,7 +60,6 @@
 
 		&:focus-visible {
 			outline: 2px solid hsla(30 3.3% 11.8%/10%);
-			outline-offset: 2px;
 		}
 	}
 
@@ -82,7 +80,6 @@
 
 		&:focus-visible {
 			outline: 2px solid hsla(30 3.3% 11.8%/10%);
-			outline-offset: 2px;
 		}
 	}
 

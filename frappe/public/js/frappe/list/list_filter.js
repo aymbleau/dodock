@@ -13,14 +13,15 @@ export default class ListFilter {
 
 	refresh_list_filter() {
 		if (frappe.is_mobile()) return;
-		this.get_list_filters().then(() => {
-			this.render_saved_filters();
-		});
 		this.saved_filters_btn = this.list_view.page.add_inner_button(
 			__("Filters"),
 			[],
 			__("Saved Filters")
 		);
+
+		this.get_list_filters().then(() => {
+			this.render_saved_filters();
+		});
 
 		// Clear active filter on clicking 'x' button
 		const filter_x_btn = $(".filter-x-button");

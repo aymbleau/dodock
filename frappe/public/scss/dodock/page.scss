@@ -1,4 +1,6 @@
 .dodock {
+	// ── Page Actions ──────────────────────────────────────────────────────────
+
 	.page-actions {
 		.btn {
 			&,
@@ -6,7 +8,32 @@
 				gap: 3px;
 			}
 		}
+
+		// fix(page): Copy style from .standard-actions and .custom-actions on page
+		.view-actions,
+		.standard-actions,
+		.custom-actions {
+			display: flex;
+			align-items: center;
+		}
 	}
+
+	// fix(page): Reduce padding for mobile
+	.page-actions.col {
+		padding-inline-start: 0px;
+		flex-grow: 0;
+	}
+
+	.page-title.col {
+		padding-inline-end: 0px;
+	}
+
+	// style(page): Don't need to truncate more because of .ellipsis
+	.page-title .title-area .title-text {
+		max-width: 48vw;
+	}
+
+	// ── Toolbar ───────────────────────────────────────────────────────────────
 
 	.form-inner-toolbar {
 		.inner-group-button {
@@ -14,5 +41,85 @@
 				margin-right: calc(-1 * var(--margin-xs));
 			}
 		}
+	}
+
+	.custom-actions,
+	.inner-group-button {
+		button {
+			padding: 0.2rem 0.5rem;
+		}
+	}
+
+	// ── Modals ────────────────────────────────────────────────────────────────
+
+	.modal .modal-actions :is(.btn-modal-close, .btn-modal-minimize) :is(.es-icon, .icon) use {
+		stroke: currentColor !important;
+	}
+
+	// ── Page Layout ───────────────────────────────────────────────────────────
+
+	// style: Add "A4 page" style shadow and sizing, unless full-width/small screen
+	@media (min-width: 992px) {
+		--page-max-width: 1100px;
+
+		[data-page-route="Workspaces"] .layout-main-section {
+			border-radius: 3px !important;
+			margin: var(--padding-xl) auto;
+			max-width: var(--page-max-width);
+		}
+
+		body:not(.full-width) .std-form-layout > .form-layout > .form-page {
+			border-radius: 3px !important;
+			margin: var(--padding-xl) auto;
+			max-width: var(--page-max-width);
+		}
+
+		body:not(.full-width)
+			.form-tabs-list:not(.form-tabs-sticky-up)
+			.nav-item:first-child
+			> .nav-link {
+			border-top-left-radius: 3px !important;
+		}
+
+		body:not(.full-width)
+			.form-tabs-list:not(.form-tabs-sticky-up)
+			.nav-item:last-child
+			> .nav-link {
+			border-top-right-radius: 3px !important;
+		}
+	}
+
+	// ── Responsive ────────────────────────────────────────────────────────────
+
+	@include media-breakpoint-down(md) {
+		--checkbox-size: 16px;
+	}
+
+	@media (max-width: 767px) {
+		// Tighter design for mobile
+		.layout-main-section {
+			border-left-color: transparent !important;
+			border-right-color: transparent !important;
+		}
+
+		.form-section {
+			padding-inline: 0px;
+		}
+
+		// Fix for grids
+		.form-grid .row-index {
+			display: none !important;
+		}
+
+		.layout-side-section {
+			max-width: 0px;
+		}
+	}
+
+	// ── Print ─────────────────────────────────────────────────────────────────
+
+	// style: Hide Print Designer CTA
+	#page-print .page-actions > .custom-actions > span > a[href^="/app/print-designer"] {
+		display: none;
 	}
 }

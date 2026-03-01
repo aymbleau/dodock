@@ -1,19 +1,24 @@
 .dodock {
+	// ── Form Controls ─────────────────────────────────────────────────────────
+
 	.form-control {
 		font-weight: 400;
 		padding: 4px 8px;
 		border-radius: 0.4rem;
 		border: 1px solid hsla(30 3.3% 11.8%/10%);
-		background-color: hsla(40 35% 97%/100%);
+		background-color: var(--control-bg);
 		font-size: 0.9rem;
 		transition: 0.2s ease;
 		outline: 2px solid transparent;
-		outline-offset: 2px;
 		font-family: var(--font-family);
 		letter-spacing: 0.3%;
 
 		&:hover {
 			border: 1px solid hsla(30 3.3% 11.8%/30%);
+		}
+
+		&:focus {
+			outline: 2px solid oklch(39.1% 0.09 240.876 / 85%);
 		}
 	}
 
@@ -30,10 +35,35 @@
 		}
 	}
 
+	// ── Checkbox ──────────────────────────────────────────────────────────────
+
 	input[type="checkbox"] {
-		// border: 1px solid hsla(30 3.3% 11.8%/10%);
-		background-color: hsla(40 33.3% 97.1%/100%);
+		background-color: var(--checkbox-bg);
 	}
+
+	// ── Select Field ──────────────────────────────────────────────────────────
+
+	.frappe-control[data-fieldtype="Select"] .control-input,
+	.frappe-control[data-fieldtype="Select"].form-group {
+		position: relative;
+
+		select {
+			appearance: none;
+			-moz-appearance: none;
+			-webkit-appearance: none;
+		}
+
+		.select-icon {
+			top: 2px;
+			right: 7px;
+
+			&.xs {
+				top: 2px;
+			}
+		}
+	}
+
+	// ── Link Fields ───────────────────────────────────────────────────────────
 
 	.frappe-control[data-fieldtype="Link"][data-link-icon],
 	.frappe-control[data-fieldtype="Dynamic Link"][data-link-icon] {
@@ -72,6 +102,8 @@
 		}
 	}
 
+	// ── Slider Control ────────────────────────────────────────────────────────
+
 	.control-with-slider {
 		display: flex;
 		gap: 0.5em;
@@ -90,6 +122,8 @@
 			margin-bottom: 0px;
 		}
 	}
+
+	// ── Text Editor ───────────────────────────────────────────────────────────
 
 	// style(input): Replace border with common input shadow for Text Editor fields
 	.frappe-control[data-fieldtype="Text Editor"]
@@ -110,6 +144,8 @@
 			border-right-color: transparent;
 		}
 	}
+
+	// ── Error States ──────────────────────────────────────────────────────────
 
 	.frappe-control.has-error {
 		.form-control {
@@ -138,6 +174,8 @@
 		}
 	}
 
+	// ── Control Labels ────────────────────────────────────────────────────────
+
 	.control-label {
 		margin-bottom: 4px;
 	}
@@ -145,6 +183,14 @@
 	.column-label {
 		font-weight: 500;
 	}
+
+	// ── Tags Input ────────────────────────────────────────────────────────────
+
+	.tags-input {
+		background-color: inherit !important;
+	}
+
+	// ── Link Button ───────────────────────────────────────────────────────────
 
 	.frappe-control {
 		.link-btn {
@@ -222,8 +268,63 @@
 		}
 	}
 
+	// ── MultiSelect ───────────────────────────────────────────────────────────
+
 	.multiselect-list .dropdown-toggle::after {
 		float: right;
 		margin-top: 0.4em;
+	}
+
+	// ── Awesomplete ───────────────────────────────────────────────────────────
+
+	.awesomplete {
+		& > [role="listbox"] {
+			background-color: var(--fg-color);
+			z-index: 1051;
+			transition-duration: 100ms;
+		}
+	}
+
+	// style: Bigger awesomplete to show more results, more compact rows
+	.awesomplete > [role="listbox"] {
+		max-height: min(60vh, 450px);
+
+		& > [role="option"] {
+			padding: 5px 6px !important;
+			line-height: 1.35 !important;
+		}
+	}
+
+	// ── Duration Picker ───────────────────────────────────────────────────────
+
+	// fix: Compact duration picker
+	.duration-picker .picker-row {
+		margin: 0 var(--margin-sm);
+	}
+
+	// ── Dark Theme Overrides ──────────────────────────────────────────────────
+
+	// style: Dark theme input overrides
+	&[data-theme="dark"] {
+		.form-control {
+			border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+			color: #fff;
+
+			&::placeholder {
+				color: rgba(255, 255, 255, 0.7);
+			}
+
+			&:hover {
+				border-color: hsla(33.3, 5.4%, 32.7%, 0.8);
+			}
+		}
+
+		.like-disabled-input {
+			border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+
+			&:hover {
+				border-color: hsla(33.3, 5.4%, 32.7%, 0.8);
+			}
+		}
 	}
 }

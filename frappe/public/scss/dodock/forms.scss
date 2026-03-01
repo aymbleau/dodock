@@ -1,4 +1,6 @@
 .dodock {
+	// ── Form Tabs ─────────────────────────────────────────────────────────────
+
 	// feat: Increase active form tab contrast
 	.form-tabs-list {
 		.form-tabs {
@@ -30,5 +32,100 @@
 				}
 			}
 		}
+	}
+
+	// ── Form Layout ───────────────────────────────────────────────────────────
+
+	// style(form): Add overscroll to form page
+	.form-footer {
+		padding-bottom: 33vh;
+	}
+
+	.form-section-description {
+		margin: unset !important;
+	}
+
+	// ── Form Labels ───────────────────────────────────────────────────────────
+
+	// style(input): Increase font weight for labels
+	.control-label {
+		font-weight: var(--weight-medium);
+	}
+
+	.checkbox .label-area {
+		font-weight: var(--weight-medium);
+	}
+
+	// style(input): Increase asterisk contrast on required inputs
+	.frappe-control .control-label.reqd::after,
+	.grid-heading-row .static-area.reqd::after {
+		content: " ∗";
+		font-weight: bold !important;
+		color: var(--red-500);
+	}
+
+	// ── Form Actions ──────────────────────────────────────────────────────────
+
+	// style(form): Avoid size change of the like counter when liking a document
+	.like-action {
+		font-variant-numeric: tabular-nums;
+	}
+
+	// style(form): Make user action text bolder
+	.user-action-row {
+		@include get_textstyle("sm", "bold");
+	}
+
+	// ── Inline Graph ──────────────────────────────────────────────────────────
+
+	.inline-graph {
+		.inline-graph-half {
+			.inline-graph-bar-inner.warn {
+				background-color: var(--orange-500);
+			}
+		}
+	}
+
+	// ── Comment Box ───────────────────────────────────────────────────────────
+
+	.comment-box {
+		.comment-input-container {
+			.frappe-control {
+				.ql-editor {
+					background-color: var(--fg-color) !important;
+				}
+			}
+		}
+
+		.btn-comment {
+			margin-top: 0px;
+		}
+
+		.btn-comment:is(.disabled, [disabled]) + span {
+			opacity: 0;
+		}
+	}
+
+	// ── Filter Section Input Fixes ────────────────────────────────────────────
+
+	// fix: Fix position of input icons for Password and Icon filter fields
+	.standard-filter-section .frappe-control[data-fieldtype="Icon"] .selected-icon {
+		top: 2px;
+		left: 4px;
+	}
+
+	.standard-filter-section .frappe-control[data-fieldtype="Password"] .toggle-password {
+		position: absolute;
+		right: 14px;
+		top: 2px;
+	}
+
+	// ── Misc ──────────────────────────────────────────────────────────────────
+
+	.comparison-message {
+		color: var(--text-light);
+		margin-left: var(--margin-sm);
+		line-height: 1;
+		@include get_textstyle("xs", "regular");
 	}
 }

@@ -1,4 +1,6 @@
 .dodock {
+	// ── Base ──────────────────────────────────────────────────────────────────
+
 	.btn {
 		font-family: var(--font-family);
 		padding: 4px 10px;
@@ -12,41 +14,117 @@
 		align-items: center;
 		justify-content: center;
 		gap: 1rem;
-	}
 
-	.btn.btn-primary {
-		box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
-
+		&:disabled,
 		&.disabled {
 			opacity: 0.35;
 			cursor: not-allowed;
 		}
+	}
 
-		&:hover:not(:disabled) {
+	// ── Primary ───────────────────────────────────────────────────────────────
+
+	.btn.btn-primary {
+		box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
+
+		&:hover:not(:disabled):not(.disabled) {
 			background: oklch(35% 0.09 240.876);
 		}
+
+		&:active:not(:disabled):not(.disabled) {
+			background: oklch(30% 0.09 240.876);
+		}
+
+		&:focus-visible {
+			outline: 2px solid oklch(39.1% 0.09 240.876 / 30%);
+		}
 	}
+
+	// ── Secondary ─────────────────────────────────────────────────────────────
 
 	.btn.btn-secondary {
 		background: transparent;
 		border: 1.5px solid hsl(30 3.3% 11.8%/8%);
-		-webkit-box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
 		box-shadow: 0px 4px 4px 0px hsla(42 20% 93%/70%);
 		outline: 2px solid transparent;
-		&:hover:not(:disabled) {
+
+		&:hover:not(:disabled):not(.disabled) {
 			background: hsl(42 38% 93%);
-			-webkit-box-shadow: 0px 4px 8px 0px hsla(42 30% 93%/80%);
 			box-shadow: 0px 4px 8px 0px hsla(42 30% 93%/80%);
 			border: 1.5px solid hsla(30 3.3% 11.8%/5%);
 		}
+
+		&:active:not(:disabled):not(.disabled) {
+			background: hsl(42 38% 85%);
+		}
+
+		&:focus-visible {
+			outline: 2px solid hsla(30 3.3% 11.8%/10%);
+		}
 	}
+
+	// ── Default (Tertiary) ────────────────────────────────────────────────────
 
 	.btn.btn-default {
 		background: transparent;
 		color: hsl(60 2.6% 7.6%);
 		outline: 2px solid transparent;
-		&:hover:not(:disabled) {
+
+		&:hover:not(:disabled):not(.disabled) {
 			background: hsl(42 38% 93%);
+		}
+
+		&:active:not(:disabled):not(.disabled) {
+			background: hsl(42 38% 85%);
+		}
+
+		&:focus-visible {
+			outline: 2px solid hsla(30 3.3% 11.8%/10%);
+		}
+	}
+
+	// ── Dark Theme ────────────────────────────────────────────────────────────
+
+	&[data-theme="dark"] {
+		.btn {
+			&:disabled,
+			&.disabled {
+				opacity: 0.5;
+			}
+		}
+
+		.btn.btn-primary {
+			background: hsl(42 38% 93%);
+			color: hsl(60 2.6% 7.6%);
+			box-shadow: 0px 4px 4px 0px hsla(0, 0%, 0%, 1);
+
+			&:hover:not(:disabled):not(.disabled) {
+				background: hsl(42.9 22.6% 100%);
+			}
+
+			&:active:not(:disabled):not(.disabled) {
+				background: hsl(42 38% 85%);
+				color: hsl(60 2.6% 7.6%);
+			}
+		}
+
+		.btn.btn-secondary {
+			color: #fff;
+			border: 1px solid hsla(33.3, 5.4%, 32.7%, 0.7);
+			box-shadow: none;
+
+			&:hover:not(:disabled):not(.disabled) {
+				border-color: hsla(33.3, 5.4%, 32.7%, 1);
+				background: #000;
+			}
+		}
+
+		.btn.btn-default {
+			color: #fff;
+
+			&:hover:not(:disabled):not(.disabled) {
+				background: #232323;
+			}
 		}
 	}
 }

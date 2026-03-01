@@ -1,0 +1,169 @@
+.dodock {
+	// ── List Head ─────────────────────────────────────────────────────────────
+
+	.list-row-head {
+		background-color: var(--sidebar-color);
+
+		.level-right {
+			background-color: var(--sidebar-color);
+		}
+	}
+
+	.list-row .level-right {
+		border-left: none;
+	}
+
+	// ── List Rows ─────────────────────────────────────────────────────────────
+
+	.list-row-col {
+		a:hover {
+			text-decoration: none;
+			color: var(--text-muted);
+		}
+
+		& > [data-sort-by]:hover {
+			text-decoration: none;
+			color: var(--text-muted);
+		}
+	}
+
+	input.list-row-checkbox,
+	input.list-header-checkbox {
+		z-index: auto;
+	}
+
+	// feat: Highlight unsaved documents
+	.list-row-container {
+		&.list-row--unsaved {
+			--list-row-notch-color: var(--alert-text-danger);
+
+			& > .list-row {
+				position: relative;
+
+				&::after {
+					display: block;
+					content: "";
+					position: absolute;
+					top: 0px;
+					left: -3px;
+					bottom: 0px;
+					width: 3px;
+					border-radius: 3px;
+					background-color: var(--list-row-notch-color);
+				}
+			}
+		}
+	}
+
+	// ── List Row Actions ──────────────────────────────────────────────────────
+
+	.list-liked-by-me,
+	.list-row-like {
+		margin-bottom: 0px;
+		padding-right: var(--padding-sm);
+
+		& :is(.icon, .es-icon) {
+			margin-top: -2px;
+		}
+	}
+
+	.list-selection-buttons {
+		display: flex;
+		gap: 0.5em;
+	}
+
+	// ── List Row Activity ─────────────────────────────────────────────────────
+
+	// feat: Custom style for comment count
+	.list-row .list-row-activity .comment-count {
+		& > .es-icon {
+			margin-left: 5px;
+			margin-right: 3px;
+		}
+
+		&.unseen {
+			border-radius: 99px;
+			background-color: var(--bg-blue);
+			color: var(--text-on-blue);
+			--icon-stroke: var(--text-on-blue);
+			--icon-fill: var(--bg-blue);
+		}
+
+		&.zero {
+			opacity: 0.2;
+		}
+	}
+
+	// ── List Filters ──────────────────────────────────────────────────────────
+
+	.page-form .standard-filter-section {
+		.form-control {
+			&::placeholder {
+				color: var(--gray-500);
+			}
+		}
+
+		.filter-button.btn-primary-light {
+			--btn-shadow: 0 0 0 0px transparent !important;
+		}
+	}
+
+	// ── List View Actions ─────────────────────────────────────────────────────
+
+	// fix(list): Align icons in list view
+	.view-actions .dropdown-menu {
+		margin-inline-start: -4px;
+
+		.menu-item-label {
+			font-weight: 500;
+		}
+
+		.menu-item-icon {
+			margin-inline-end: 1px;
+		}
+	}
+
+	// ── List Pagination ───────────────────────────────────────────────────────
+
+	// style(list): Add standard button shadow to "page length"/"more" buttons
+	.list-paging-area .btn-group,
+	.footnote-area .btn-group {
+		border-width: 0px;
+		box-shadow: var(--btn-shadow);
+	}
+
+	// style(list): Remove extra padding in footer
+	.layout-main-list .list-paging-area,
+	.layout-main-list .footnote-area {
+		padding: var(--padding-sm);
+	}
+
+	// style(list): Make "page length"/"more" buttons smaller
+	.list-paging-area .btn {
+		padding: 0.25em 0.5em;
+		@include get_textstyle("sm", "medium");
+	}
+
+	// ── Progress Bar ──────────────────────────────────────────────────────────
+
+	// style(list): Make progress bar round
+	.progress {
+		border-radius: 999px;
+	}
+
+	// ── Avatar Groups ─────────────────────────────────────────────────────────
+
+	.avatar-group {
+		&.overlap {
+			.avatar-small + .avatar-small {
+				margin-left: -12px;
+			}
+		}
+
+		&:hover.overlap {
+			.avatar:not(:first-child) {
+				margin-left: var(--margin-xs);
+			}
+		}
+	}
+}

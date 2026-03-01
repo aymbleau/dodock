@@ -1,0 +1,13 @@
+.dodock {
+	.list-row-head {
+		background-color: var(--sidebar-color);
+
+		.level-right {
+			background-color: var(--sidebar-color);
+		}
+	}
+
+	.list-row .level-right {
+		border-left: none;
+	}
+}

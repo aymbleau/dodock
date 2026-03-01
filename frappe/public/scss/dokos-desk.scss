@@ -22,6 +22,7 @@
 @import "dodock/desktop.scss";
 @import "dodock/list_dashboard";
 @import "dodock/indicator";
+@import "dodock/list";
 
 .dodock {
 	// style(workspace): Stretch widgets to fill their column
@@ -375,24 +376,24 @@
 	}
 
 	.form-links {
+		// style: count as a prominent blue number
 		.document-link {
-			.document-link-badge,
-			.report-link-badge {
-				border-radius: var(--border-radius);
+			.count {
+				color: var(--blue-500);
+			}
 
-				.count {
-					color: var(--blue-500);
+			// style: tint the top border for cards with open items using orange
+			&.has-open {
+				border-top-color: var(--orange-500);
+
+				.document-link-bar-fill {
+					background-color: var(--orange-500);
 				}
 			}
-			.btn-new,
-			.open-notification {
-				border: 1px solid var(--border-color);
-				background-color: transparent;
-			}
-			.btn-new {
-				&:hover {
-					background-color: var(--bg-color);
-				}
+
+			// style: tint the top border for fully-linked cards using the group accent
+			&.has-count {
+				border-top-color: var(--group-accent, var(--primary-color));
 			}
 		}
 	}

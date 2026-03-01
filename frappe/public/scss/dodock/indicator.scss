@@ -66,4 +66,62 @@
 			background: #525252;
 		}
 	}
+
+	// style: Dark theme badge overrides
+	&[data-theme="dark"] {
+		.indicator-pill.blue,
+		.indicator-pill-right.blue,
+		.indicator-pill-round.blue {
+			background: oklch(39.1% 0.09 240.876);
+			color: oklch(80% 0.09 240.876);
+			&::before,
+			&::after {
+				background: oklch(80% 0.09 240.876);
+			}
+		}
+
+		.indicator-pill.green,
+		.indicator-pill-right.green,
+		.indicator-pill-round.green {
+			background: oklch(32% 0.051 172.552);
+			color: oklch(84.5% 0.143 164.978);
+			&::before,
+			&::after {
+				background: oklch(84.5% 0.143 164.978);
+			}
+		}
+
+		.indicator-pill.red,
+		.indicator-pill-right.red,
+		.indicator-pill-round.red {
+			background: oklch(28% 0.105 12.094);
+			color: oklch(81% 0.117 11.638);
+			&::before,
+			&::after {
+				background: oklch(81% 0.117 11.638);
+			}
+		}
+
+		.indicator-pill.orange,
+		.indicator-pill-right.orange,
+		.indicator-pill-round.orange {
+			background: oklch(27% 0.079 36.259);
+			color: oklch(83.7% 0.128 66.29);
+			&::before,
+			&::after {
+				background: oklch(83.7% 0.128 66.29);
+			}
+		}
+
+		.indicator-pill.gray,
+		.indicator-pill-right.gray,
+		.indicator-pill-round.gray {
+			background: oklch(0.3 0 0);
+			color: rgba(255, 255, 255, 0.9);
+			&::before,
+			&::after {
+				background: rgba(255, 255, 255, 0.9);
+			}
+		}
+	}
 }

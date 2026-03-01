@@ -4,7 +4,7 @@
 		padding: 4px 8px;
 		border-radius: 0.4rem;
 		border: 1px solid hsla(30 3.3% 11.8%/10%);
-		background-color: hsla(40 35% 97%/100%);
+		background-color: var(--control-bg);
 		font-size: 0.9rem;
 		transition: 0.2s ease;
 		outline: 2px solid transparent;
@@ -14,6 +14,11 @@
 
 		&:hover {
 			border: 1px solid hsla(30 3.3% 11.8%/30%);
+		}
+
+		&:focus {
+			outline: 2px solid oklch(39.1% 0.09 240.876 / 85%);
+			outline-offset: 2px;
 		}
 	}
 
@@ -225,5 +230,29 @@
 	.multiselect-list .dropdown-toggle::after {
 		float: right;
 		margin-top: 0.4em;
+	}
+
+	// style: Dark theme input overrides
+	&[data-theme="dark"] {
+		.form-control {
+			border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+			color: #fff;
+
+			&::placeholder {
+				color: rgba(255, 255, 255, 0.7);
+			}
+
+			&:hover {
+				border-color: hsla(33.3, 5.4%, 32.7%, 0.8);
+			}
+		}
+
+		.like-disabled-input {
+			border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+
+			&:hover {
+				border-color: hsla(33.3, 5.4%, 32.7%, 0.8);
+			}
+		}
 	}
 }

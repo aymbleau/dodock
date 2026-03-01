@@ -60,7 +60,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--awesomplete-hover-bg: var(--highlight-color);
 
 		// Controls
-		--control-bg: var(--secondary);
+		--control-bg: hsla(40 35% 97%/100%);
 		--disabled-control-bg: hsla(40 33.3% 90%/100%);
 		--input-disabled-bg: hsla(40 33.3% 90%/100%);
 
@@ -103,6 +103,11 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--timeline-badge-color: var(--blue-400);
 
 		--background-pattern-color: #2a2a2a;
+
+		// Controls
+		--control-bg: #000;
+		--disabled-control-bg: oklch(18% 0 0);
+		--input-disabled-bg: oklch(18% 0 0);
 	}
 
 	@supports (font-variation-settings: normal) {

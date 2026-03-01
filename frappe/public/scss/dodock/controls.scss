@@ -40,7 +40,7 @@
 	// ── Checkbox ──────────────────────────────────────────────────────────────
 
 	input[type="checkbox"] {
-		background-color: hsla(40 33.3% 97.1%/100%);
+		background-color: var(--checkbox-bg);
 	}
 
 	// ── Select Field ──────────────────────────────────────────────────────────

@@ -63,6 +63,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--control-bg: hsla(40 35% 97%/100%);
 		--disabled-control-bg: hsla(40 33.3% 90%/100%);
 		--input-disabled-bg: hsla(40 33.3% 90%/100%);
+		--checkbox-bg: hsla(40 33.3% 97.1%/100%);
 
 		// Typography
 		--heading-color: oklch(14.1% 0.005 285.823);
@@ -85,29 +86,123 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--background-pattern-color: hsla(40 33.3% 90%/100%);
 	}
 
-	// style: Dark theme
+	// ── Dark theme ────────────────────────────────────────────────────────────
+	// Inspired by VSCode Default Dark+ color scheme
 	&[data-theme="dark"] {
+		// ── Backgrounds ───────────────────────────────────────────────────────
+		// Layered surface hierarchy: editor < panel < hover
+		--bg-color: #252526;
+		--fg-color: #252526;
+		--card-bg: #252526;
+		--modal-bg: #252526;
+		--popover-bg: #252526;
+		--toast-bg: #252526;
+		--subtle-fg: #2d2d2d;
+		--subtle-accent: #252526;
+		--fg-hover-color: #2a2d2e;
+		--awesomebar-focus-bg: var(--bg-color);
+		--awesomplete-hover-bg: #2a2d2e;
+		--secondary: #252526;
+
+		// ── Borders ───────────────────────────────────────────────────────────
+		--border-color: #3c3c3c;
+		--dark-border-color: #474747;
+		--table-border-color: #3c3c3c;
+		--shadow-inset: inset 0 -1px 0 #3c3c3c;
+		--btn-group-border-color: #3c3c3c;
+		--highlight-color: #2a2d2e;
+		--yellow-highlight-color: #3a3120;
+		--highlight-shadow: 1px 1px 10px rgba(14, 99, 156, 0.2), 0px 0px 4px rgba(14, 99, 156, 0.4);
+
+		// ── Typography ────────────────────────────────────────────────────────
+		--text-color: #d4d4d4;
+		--text-neutral: #d4d4d4;
+		--heading-color: #cccccc;
+		--text-muted: #8e8e8e;
+		--text-light: #6e6e6e;
+		--text-secondary-color: oklch(0.8206 0.148 243.157);
+		--disabled-text-color: #6e6e6e;
+		--dt-text-color: #d4d4d4;
+
+		// ── Icons ─────────────────────────────────────────────────────────────
+		--icon-fill: transparent;
+		--icon-stroke: #c8c8c8;
+		--invert-neutral: var(--neutral-white);
+
+		// ── Scrollbar ─────────────────────────────────────────────────────────
+		--scrollbar-thumb-color: #424242;
+		--scrollbar-track-color: var(--bg-color);
+
+		// ── Controls ──────────────────────────────────────────────────────────
+		--checkbox-bg: #3c3c3c;
+
+		// ── Sidebar ───────────────────────────────────────────────────────────
+		--sidebar-select-color: #37373d;
 		--sidebar-item-icon-color: var(--yellow-500);
 		--sidebar-item-icon-border-color: var(--yellow-500);
 		--sidebar-item-icon-bg-color: var(--subtle-accent);
-		--sidebar-item-label: var(--blue-gray-100);
+		--sidebar-item-label: #cccccc;
 		--sidebar-active-color: var(--subtle-accent);
-		--text-secondary-color: oklch(0.8206 0.148 243.157);
 
-		--secondary: var(--bg-color);
+		// ── Alerts ────────────────────────────────────────────────────────────
+		--alert-text-danger: var(--red-300);
+		--alert-text-warning: var(--yellow-300);
+		--alert-text-info: var(--blue-300);
+		--alert-text-success: var(--green-300);
+		--alert-bg-danger: var(--red-900);
+		--alert-bg-warning: var(--yellow-900);
+		--alert-bg-info: var(--blue-900);
+		--alert-bg-success: var(--green-900);
 
+		// ── Errors ────────────────────────────────────────────────────────────
 		--error-bg: var(--orange-800);
 		--error-border: var(--orange-400);
 
+		// ── Background / text color pairs ─────────────────────────────────────
+		--bg-blue: var(--blue-600);
+		--bg-light-blue: var(--blue-700);
+		--bg-dark-blue: var(--blue-900);
+		--bg-green: var(--green-900);
+		--bg-yellow: var(--yellow-700);
+		--bg-orange: var(--orange-700);
+		--bg-red: var(--red-600);
+		--bg-gray: #424242;
+		--bg-grey: #424242;
+		--bg-light-gray: #2d2d2d;
+		--bg-dark-gray: #555555;
+		--bg-purple: var(--purple-700);
+		--bg-pink: var(--pink-700);
+		--bg-cyan: var(--cyan-800);
+
+		--text-on-blue: var(--blue-50);
+		--text-on-light-blue: var(--blue-100);
+		--text-on-dark-blue: var(--blue-300);
+		--text-on-green: var(--green-100);
+		--text-on-yellow: var(--yellow-50);
+		--text-on-orange: var(--orange-100);
+		--text-on-red: var(--red-50);
+		--text-on-gray: #d4d4d4;
+		--text-on-grey: #d4d4d4;
 		--text-on-lightblue: var(--pacific-blue-50);
+		--text-on-dark-gray: #cccccc;
+		--text-on-light-gray: #cccccc;
+		--text-on-purple: var(--purple-100);
+		--text-on-pink: var(--pink-100);
+		--text-on-cyan: var(--cyan-100);
+
+		// ── Timeline ──────────────────────────────────────────────────────────
 		--timeline-badge-color: var(--blue-400);
+		--timeline-badge-bg: #2d2d2d;
 
+		// ── Diff ──────────────────────────────────────────────────────────────
+		--diff-added: var(--green-800);
+		--diff-removed: var(--red-800);
+		--diff-changed: var(--blue-800);
+
+		// ── Misc ──────────────────────────────────────────────────────────────
 		--background-pattern-color: #2a2a2a;
-
-		// Controls
-		--control-bg: #000;
-		--disabled-control-bg: oklch(18% 0 0);
-		--input-disabled-bg: oklch(18% 0 0);
+		--skeleton-bg: #2d2d2d;
+		--switch-bg: #6b6b6b;
 	}
 
 	@supports (font-variation-settings: normal) {

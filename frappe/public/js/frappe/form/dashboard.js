@@ -80,7 +80,10 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		this.chart_area.hide();
 
 		// clear links
-		this.links_area.body.find(".count, .open-notification").addClass("hidden");
+		// @dokos: reset connection-card-stats visibility
+		this.links_area.body
+			.find(".count, .open-notification, .connection-stat-open, .connection-card-stats")
+			.addClass("hidden");
 		this.links_area.hide();
 
 		// clear stats
@@ -209,6 +212,13 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		}
 
 		this._fetched_counts = false;
+		if (this.frm.dashboard_data) {
+			this.update_badges(this.frm.dashboard_data.count);
+			if (this.frm.dashboard_data.timeline_data) {
+				this.update_heatmap(this.frm.dashboard_data.timeline_data);
+			}
+			this._fetched_counts = true;
+		}
 
 		if (this.data.heatmap) {
 			this.render_heatmap();
@@ -335,13 +345,15 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		this.render_report_links();
 
 		// bind links
+		// @dokos: use .connection-card as the link container (replaces .document-link)
 		transactions_area_body.find(".badge-link").on("click", function () {
-			me.open_document_list($(this).closest(".document-link"));
+			me.open_document_list($(this).closest(".connection-card"));
 		});
 
 		// bind open notifications
+		// @dokos: use closest .connection-card instead of .parent()
 		transactions_area_body.find(".open-notification").on("click", function () {
-			me.open_document_list($(this).parent(), true);
+			me.open_document_list($(this).closest(".connection-card"), true);
 		});
 
 		// bind new
@@ -379,8 +391,8 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 	open_document_list($link, show_open) {
 		// @dokos: don't use set_route if href is set
-		if ($link.find("a").attr("href")) {
-			return;
+		if ($link.find(".badge-link").attr("href")) {
+			return (window.location = $link.find(".badge-link").attr("href"));
 		}
 
 		// show document list with filters
@@ -495,26 +507,29 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				d.open_count,
 				d.count,
-				d.docname
-			); // @dokos
+				d.docname,
+				d // @dokos: pass full data for summary fields
+			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, docname) {
-		// @dokos: Immediately click if only one document
+	set_badge_count_for_external_link(doctype, open_count, count, docname, extra) {
+		// @dokos: Immediately click if only one document; pass extra summary data
 		this.set_badge_count_for_internal_link(
 			doctype,
 			open_count,
 			count,
-			docname ? [docname] : null
+			docname ? [docname] : null,
+			extra // @dokos
 		);
 	}
 
-	set_badge_count_for_internal_link(doctype, open_count, count, names) {
+	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {
+		// @dokos: selector updated from .document-link to .connection-card
 		let $link = $(this.transactions_area).find(
-			'.document-link[data-doctype="' + doctype + '"]'
+			'.connection-card[data-doctype="' + doctype + '"]'
 		);
-		const $a = $link.find("a");
+		const $a = $link.find(".badge-link");
 
 		this.set_badge_count_common(open_count, count, $link);
 
@@ -534,27 +549,69 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		} else {
 			$a.attr("disabled", true);
 		}
+
+		// @dokos: update financial summary when available
+		if (extra) {
+			this.update_connection_summary($link, extra);
+		}
 	}
 
 	set_badge_count_common(open_count, count, $link) {
-		if (open_count) {
-			$link
-				.find(".open-notification")
-				.removeClass("hidden")
-				.html(cint(open_count) > 99 ? "99+" : open_count);
+		if (count > 0 || open_count > 0) {
+			$link.find(".connection-card-stats").removeClass("hidden");
 		}
 
-		if (count) {
+		if (open_count > 0) {
+			$link.find(".connection-stat-open").removeClass("hidden");
+		}
+
+		$link
+			.find(".open-notification")
+			.toggleClass("hidden", !open_count && !count)
+			.addClass(open_count > 0 ? "orange" : "")
+			.html(cint(open_count) > 99 ? "99+" : cint(open_count) || "—");
+
+		$link
+			.find(".count")
+			.toggleClass("hidden", !count)
+			.text(cint(count) > 99 ? "99+" : cint(count) || "—")
+			.attr(
+				"title",
+				count != "?"
+					? __("Count of linked documents")
+					: __("Accurate count can not be fetched, click here to view all documents")
+			);
+	}
+
+	// @dokos: display financial summary amounts on connection cards
+	update_connection_summary($link, data) {
+		const format_val = (value, fieldtype) => {
+			return frappe.format(
+				value || 0,
+				{
+					fieldtype: fieldtype || "Float",
+					precision: 2,
+				},
+				{
+					only_value: true,
+				}
+			);
+		};
+
+		if (data.total_sum !== undefined) {
 			$link
-				.find(".count")
-				.removeClass("hidden")
-				.text(cint(count) > 99 ? "99+" : count)
-				.attr(
-					"title",
-					count != "?"
-						? __("Count of linked documents")
-						: __("Accurate count can not be fetched, click here to view all documents")
-				);
+				.find(".summary-total-value")
+				.text(format_val(data.total_sum, data.total_sum_fieldtype));
+			$link.find(".summary-total").removeClass("hidden");
+		}
+
+		if (data.open_sum !== undefined) {
+			$link
+				.find(".summary-open-value")
+				.text(format_val(data.open_sum, data.open_sum_fieldtype));
+			$link.find(".summary-open").removeClass("hidden");
+			// also reveal the open column when there is a configured open sum
+			$link.find(".connection-stat-open").removeClass("hidden");
 		}
 	}
 

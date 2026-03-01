@@ -41,6 +41,10 @@
 		padding-bottom: 33vh;
 	}
 
+	.form-section-description {
+		margin: unset !important;
+	}
+
 	// ── Form Labels ───────────────────────────────────────────────────────────
 
 	// style(input): Increase font weight for labels
@@ -70,61 +74,6 @@
 	// style(form): Make user action text bolder
 	.user-action-row {
 		@include get_textstyle("sm", "bold");
-	}
-
-	// ── Form Dashboard ────────────────────────────────────────────────────────
-
-	.form-dashboard-section {
-		border-bottom: none;
-
-		h6 {
-			color: var(--blue-400);
-		}
-
-		.btn-new {
-			--icon-stroke: var(--yellow-500);
-		}
-
-		.section-head {
-			color: var(--yellow-500);
-		}
-	}
-
-	.explore-link {
-		margin-top: 0px;
-	}
-
-	.show-all-btn {
-		margin-bottom: var(--margin-sm);
-	}
-
-	.card-stats {
-		align-items: baseline;
-	}
-
-	// ── Document Links ────────────────────────────────────────────────────────
-
-	.form-links {
-		// style: count as a prominent blue number
-		.document-link {
-			.count {
-				color: var(--blue-500);
-			}
-
-			// style: tint the top border for cards with open items using orange
-			&.has-open {
-				border-top-color: var(--orange-500);
-
-				.document-link-bar-fill {
-					background-color: var(--orange-500);
-				}
-			}
-
-			// style: tint the top border for fully-linked cards using the group accent
-			&.has-count {
-				border-top-color: var(--group-accent, var(--primary-color));
-			}
-		}
 	}
 
 	// ── Inline Graph ──────────────────────────────────────────────────────────

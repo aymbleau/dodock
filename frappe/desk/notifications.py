@@ -279,6 +279,13 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	meta = doc.meta
 	links = meta.get_dashboard_data()
 
+	# @dokos: build a mapping of doctype -> summary_fields from the transactions config
+	summary_fields_map = {}
+	for group in links.get("transactions", []):
+		if isinstance(group, dict) and group.get("summary_fields"):
+			for dt_name, sf_config in group["summary_fields"].items():
+				summary_fields_map[dt_name] = sf_config
+
 	# compile all items in a list
 	if items is None:
 		items = []
@@ -294,6 +301,7 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	}
 
 	for d in items:
+		summary_fields = summary_fields_map.get(d)  # @dokos
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
 		).get(d)
@@ -303,12 +311,12 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				out["internal_links_found"].append(internal_links_data_for_d)
 			else:
 				try:
-					external_links_data_for_d = get_external_links(d, name, links)
+					external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
 					out["external_links_found"].append(external_links_data_for_d)
 				except Exception:
 					out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
-			external_links_data_for_d = get_external_links(d, name, links)
+			external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
 			out["external_links_found"].append(external_links_data_for_d)
 
 	out = {
@@ -347,27 +355,48 @@ def get_internal_links(doc, link, link_doctype):
 	return data
 
 
-def get_external_links(doctype, name, links):
+def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 	fieldname = links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
-	filters = {fieldname: name}
+	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
 
 	# updating filters based on dynamic_links
 	if dynamic_link_filters := get_dynamic_link_filters(doctype, links, fieldname):
-		filters.update(dynamic_link_filters)
+		base_filters.update(dynamic_link_filters)
 
-	total_count, first_doc_name = get_doc_count(doctype, filters, with_first_name=True)  # @dokos
+	total_count, first_doc_name = get_doc_count(doctype, base_filters, with_first_name=True)  # @dokos
 
+	# @dokos: capture open_filters separately to avoid mutating base_filters
+	open_filters = None
 	open_count = 0
 	if open_count_filters := get_filters_for(doctype):
-		filters.update(open_count_filters)
-		open_count = get_doc_count(doctype, filters)
+		open_filters = {**base_filters, **open_count_filters}
+		open_count = get_doc_count(doctype, open_filters)
 
-	return {
+	result = {
 		"doctype": doctype,
 		"count": total_count,
 		"open_count": open_count,
 		"docname": first_doc_name,  # @dokos: Directly go to link if only link
 	}
+
+	# @dokos: compute field sums when summary_fields is configured
+	if summary_fields:
+		if field := summary_fields.get("field"):
+			result["total_sum"] = get_field_sum(doctype, base_filters, field)
+			result["total_sum_label"] = summary_fields.get("label") or field
+			result["total_sum_fieldtype"] = summary_fields.get("fieldtype", "Float")
+
+		if open_field := summary_fields.get("open_field"):
+			# custom open_filters always override standard notification filters
+			if custom_open_filters := summary_fields.get("open_filters"):
+				open_sum_filters = {**base_filters, **custom_open_filters}
+			else:
+				open_sum_filters = open_filters or base_filters
+			result["open_sum"] = get_field_sum(doctype, open_sum_filters, open_field)
+			result["open_sum_label"] = summary_fields.get("open_label") or open_field
+			result["open_sum_fieldtype"] = summary_fields.get("fieldtype", "Float")
+
+	return result
 
 
 def get_doc_count(
@@ -393,6 +422,23 @@ def get_doc_count(
 				return "?", ""
 			return "?"
 		raise
+
+
+def get_field_sum(doctype: str, filters: dict, fieldname: str) -> float:  # @dokos
+	"""Get the sum of a numeric field for documents matching the given filters."""
+	from frappe.utils import flt
+
+	try:
+		result = frappe.get_all(
+			doctype,
+			filters=filters,
+			fields=[{"SUM": fieldname, "as": "total"}],
+			limit=1,
+			ignore_ifnull=True,
+		)
+		return flt(result[0].total) if result and result[0].total is not None else 0.0
+	except Exception:
+		return 0.0
 
 
 def get_dynamic_link_filters(doctype, links, fieldname):

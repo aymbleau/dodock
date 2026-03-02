@@ -8,22 +8,20 @@
 // ── Connection Groups ──────────────────────────────────────────────────────
 
 .form-connections {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(250px, 1fr));
 	gap: 1.5rem;
 
+	@media (max-width: 991px) {
+		grid-template-columns: repeat(2, minmax(250px, 1fr));
+	}
+
+	@media (max-width: 767px) {
+		grid-template-columns: 1fr;
+	}
+
 	.connection-group {
-		flex: 1 1 calc(33.33% - 1rem);
-		min-width: 250px;
 		margin-bottom: 0;
-
-		@media (max-width: 991px) {
-			flex: 1 1 calc(50% - 0.75rem);
-		}
-
-		@media (max-width: 767px) {
-			flex: 1 1 100%;
-		}
 
 		.connection-group-label {
 			@include get_textstyle("xs", "medium");

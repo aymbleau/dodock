@@ -311,5 +311,3 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		}
 	}
 };
-
-frappe.ui.form.ControlPercent = frappe.ui.form.ControlFloat;

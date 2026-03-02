@@ -3,7 +3,7 @@
 
 import json
 import os
-from typing import Any
+from typing import Literal
 
 import frappe
 from frappe import _, scrub
@@ -755,14 +755,6 @@ def get_context(context):
 
 	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
 		return doc.run_method("on_webform_save", webform=self)
-
-
-def process_link_field(field, web_form_name):
-	field.fieldtype = "Autocomplete"
-	field.options = get_link_options(
-		web_form_name, field.options, getattr(field, "allow_read_on_all_link_options", False)
-	)
-	return field
 
 
 def process_link_field(field, web_form_name):

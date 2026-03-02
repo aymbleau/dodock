@@ -504,7 +504,7 @@ frappe.ui.form.on("Number Card", {
 					<td class="text-center">
 						<a class="remove-filter text-muted" style="cursor: pointer;">
 							<svg class="icon icon-sm">
-								<use href="#icon-x" class="close"></use>
+								<use href="#icon-close" class="close"></use>
 							</svg>
 						</a>
 					</td>
@@ -523,14 +523,23 @@ frappe.ui.form.on("Number Card", {
 				},
 			});
 
-			dialog.show();
-			if (frm.dynamic_filters) {
-				let filter_values = {};
-				frm.dynamic_filters.forEach((f) => {
-					filter_values[f[0] + ":" + f[1]] = f[3];
-				});
-				dialog.set_values(filter_values);
+			if (fieldname) {
+				field_select.set_value(doctype_or_report, fieldname);
+				$row.data("selected_fieldname", fieldname);
 			}
+
+			$row.find(".filter-expression").val(expression);
+			$row.data("field_select", field_select);
+			$filter_area.find(".filter-rows").append($row);
+		};
+
+		$filter_area.on("click", ".add-filter", () => add_filter_row());
+		$filter_area.on("click", ".remove-filter", function () {
+			$(this).closest("tr").remove();
+		});
+		$filter_area.on("click", ".clear-filters", () => {
+			$filter_area.find(".filter-rows").empty();
+			add_filter_row();
 		});
 
 		return add_filter_row;

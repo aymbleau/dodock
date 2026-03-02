@@ -2,6 +2,7 @@ import "./base_control";
 import "./base_input";
 import "./data";
 import "./float";
+import "./int";
 import "./percent";
 import "./currency";
 import "./date";

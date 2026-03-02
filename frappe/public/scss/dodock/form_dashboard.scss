@@ -1,191 +1,197 @@
 // @dokos — Revamped form connections dashboard
 // Replaces the old .document-link card styles with the new .connection-card layout.
 
-.dodock {
-	.form-links {
-		padding-bottom: 1rem;
+.form-links {
+	padding-bottom: 1rem;
+}
+
+// ── Connection Groups ──────────────────────────────────────────────────────
+
+.form-connections {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+
+	.connection-group {
+		flex: 1 1 calc(33.33% - 1rem);
+		min-width: 250px;
+		margin-bottom: 0;
+
+		@media (max-width: 991px) {
+			flex: 1 1 calc(50% - 0.75rem);
+		}
+
+		@media (max-width: 767px) {
+			flex: 1 1 100%;
+		}
+
+		.connection-group-label {
+			@include get_textstyle("xs", "medium");
+			text-transform: uppercase;
+			letter-spacing: 0.07em;
+			color: var(--text-light);
+			margin-bottom: 10px;
+		}
+
+		// align-items: flex-start so each card keeps its natural height —
+		// avoids awkward empty space when adjacent cards have different content
+		.connection-group-items {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			align-items: stretch;
+		}
 	}
 
-	// ── Connection Groups ──────────────────────────────────────────────────────
+	// ── Connection Card ────────────────────────────────────────────────────
 
-	.form-connections {
-		.connection-group {
-			margin-bottom: var(--margin-md);
+	.connection-card {
+		background-color: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-md);
+		width: 100%;
+		overflow: hidden;
+		transition: box-shadow 0.15s ease, border-color 0.15s ease;
 
-			&:last-child {
-				margin-bottom: 0;
+		&:hover {
+			border-color: var(--dark-border-color);
+			box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.07);
+		}
+
+		// ── Card Header ────────────────────────────────────────────────────
+
+		.connection-card-header {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			padding: 8px 10px 7px;
+			background-color: var(--secondary);
+
+			.document-link-badge {
+				flex: 1;
+				min-width: 0;
+
+				.badge-link {
+					@include get_textstyle("sm", "medium");
+					color: var(--text-color);
+					display: block;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+
+					&:hover:not([disabled="disabled"]) {
+						text-decoration: underline;
+					}
+
+					&[disabled="disabled"] {
+						color: var(--text-muted);
+					}
+				}
 			}
 
-			.connection-group-label {
-				@include get_textstyle("xs", "medium");
-				text-transform: uppercase;
-				letter-spacing: 0.07em;
-				color: var(--text-light);
-				margin-bottom: 6px;
-			}
+			// Yellow borderless icon button — targeted overrides only,
+			// no all:unset so SVG rendering and event handling stay intact
+			.btn-new {
+				border: none !important;
+				box-shadow: none !important;
+				background-color: transparent !important;
+				width: 20px;
+				height: 20px;
+				min-width: 20px;
+				padding: 0;
+				margin-left: 0;
+				flex-shrink: 0;
+				--icon-stroke: var(--yellow-500);
 
-			// align-items: flex-start so each card keeps its natural height —
-			// avoids awkward empty space when adjacent cards have different content
-			.connection-group-items {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 8px;
-				align-items: flex-start;
+				&:hover,
+				&:active,
+				&:focus {
+					border: none !important;
+					box-shadow: none !important;
+					background-color: var(--text-neutral) !important;
+					outline: none;
+				}
+
+				[data-theme="dark"] &:hover {
+					background-color: rgba(255, 255, 255, 0.08) !important;
+				}
 			}
 		}
 
-		// ── Connection Card ────────────────────────────────────────────────────
+		// ── Stats Row ──────────────────────────────────────────────────────
 
-		.connection-card {
-			background-color: var(--card-bg);
-			border: 1px solid var(--border-color);
-			border-radius: var(--border-radius-md);
-			min-width: 140px;
-			max-width: 210px;
-			flex: 1;
-			overflow: hidden;
-			transition: box-shadow 0.15s ease, border-color 0.15s ease;
+		.connection-card-stats {
+			display: flex;
+			border-top: 1px solid var(--border-color);
+			// Minimum height covers count + label even before JS data arrives
+			min-height: 50px;
 
-			&:hover {
-				border-color: var(--dark-border-color);
-				box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.07);
-			}
+			.connection-stat {
+				flex: 1;
+				padding: 8px 10px;
+				min-width: 0;
 
-			// ── Card Header ────────────────────────────────────────────────────
+				// Open column — warm amber tint signals items needing attention
+				&.connection-stat-open {
+					border-left: 1px solid var(--border-color);
+					//background-color: var(--surface-amber-1, rgba(245, 158, 11, 0.05));
 
-			.connection-card-header {
-				display: flex;
-				align-items: center;
-				gap: 4px;
-				padding: 8px 10px 7px;
-				background-color: var(--secondary);
+					[data-theme="dark"] & {
+						background-color: rgba(245, 158, 11, 0.08);
+					}
+				}
 
-				.document-link-badge {
-					flex: 1;
-					min-width: 0;
+				// Primary count — large and bold, dashboard-style
+				.connection-stat-value {
+					font-size: 18px;
+					font-weight: var(--weight-bold);
+					line-height: 1;
+					color: var(--text-color);
+					// Reserve space so the count placeholder "—" doesn't
+					// shift layout when the real number arrives
+					min-height: 18px;
 
-					.badge-link {
-						@include get_textstyle("sm", "medium");
-						color: var(--text-color);
-						display: block;
-						white-space: nowrap;
-						overflow: hidden;
-						text-overflow: ellipsis;
+					// Open count: amber to signal action required
+					.open-notification {
+						font-size: 18px;
+						font-weight: var(--weight-bold);
+						background: none;
+						padding: 0;
+						border-radius: 0;
+						line-height: 1;
 
-						&:hover:not([disabled="disabled"]) {
+						&.orange {
+							color: var(--orange-500);
+							cursor: pointer;
+						}
+
+						&:hover {
 							text-decoration: underline;
 						}
 
-						&[disabled="disabled"] {
-							color: var(--text-muted);
-						}
-					}
-				}
-
-				// Yellow borderless icon button — targeted overrides only,
-				// no all:unset so SVG rendering and event handling stay intact
-				.btn-new {
-					border: none !important;
-					box-shadow: none !important;
-					background-color: transparent !important;
-					width: 20px;
-					height: 20px;
-					min-width: 20px;
-					padding: 0;
-					margin-left: 0;
-					flex-shrink: 0;
-					--icon-stroke: var(--yellow-500);
-
-					&:hover,
-					&:active,
-					&:focus {
-						border: none !important;
-						box-shadow: none !important;
-						background-color: var(--text-neutral) !important;
-						outline: none;
-					}
-
-					[data-theme="dark"] &:hover {
-						background-color: rgba(255, 255, 255, 0.08) !important;
-					}
-				}
-			}
-
-			// ── Stats Row ──────────────────────────────────────────────────────
-
-			.connection-card-stats {
-				display: flex;
-				border-top: 1px solid var(--border-color);
-				// Minimum height covers count + label even before JS data arrives
-				min-height: 50px;
-
-				.connection-stat {
-					flex: 1;
-					padding: 8px 10px;
-					min-width: 0;
-
-					// Open column — warm amber tint signals items needing attention
-					&.connection-stat-open {
-						border-left: 1px solid var(--border-color);
-						//background-color: var(--surface-amber-1, rgba(245, 158, 11, 0.05));
-
 						[data-theme="dark"] & {
-							background-color: rgba(245, 158, 11, 0.08);
+							color: var(--orange-400, var(--orange-500));
 						}
 					}
+				}
 
-					// Primary count — large and bold, dashboard-style
-					.connection-stat-value {
-						font-size: 18px;
-						font-weight: var(--weight-bold);
-						line-height: 1;
-						color: var(--text-color);
-						// Reserve space so the count placeholder "—" doesn't
-						// shift layout when the real number arrives
-						min-height: 18px;
+				// "Total" / "Open" descriptor below the count
+				.connection-stat-label {
+					@include get_textstyle("xs", "regular");
+					color: var(--text-muted);
+					margin-top: 3px;
+				}
 
-						// Open count: amber to signal action required
-						.open-notification {
-							font-size: 18px;
-							font-weight: var(--weight-bold);
-							background: none;
-							padding: 0;
-							border-radius: 0;
-							line-height: 1;
-
-							&.orange {
-								color: var(--orange-500);
-								cursor: pointer;
-							}
-
-							&:hover {
-								text-decoration: underline;
-							}
-
-							[data-theme="dark"] & {
-								color: var(--orange-400, var(--orange-500));
-							}
-						}
-					}
-
-					// "Total" / "Open" descriptor below the count
-					.connection-stat-label {
-						@include get_textstyle("xs", "regular");
-						color: var(--text-muted);
-						margin-top: 3px;
-					}
-
-					// Financial amount — hairline above, shown only when data exists
-					.connection-stat-summary {
-						margin-top: 6px;
-						padding-top: 5px;
-						border-top: 1px solid var(--border-color);
-						@include get_textstyle("xs", "medium");
-						color: var(--text-light);
-						white-space: nowrap;
-						overflow: hidden;
-						text-overflow: ellipsis;
-					}
+				// Financial amount — hairline above, shown only when data exists
+				.connection-stat-summary {
+					margin-top: 6px;
+					padding-top: 5px;
+					border-top: 1px solid var(--border-color);
+					@include get_textstyle("xs", "medium");
+					color: var(--text-light);
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 			}
 		}

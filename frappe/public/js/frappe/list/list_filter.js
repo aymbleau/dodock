@@ -65,7 +65,7 @@ export default class ListFilter {
 	}
 
 	update_active_filter_label(label) {
-		$(`.inner-group-button[data-label="${encodeURIComponent("Saved Filters")}"] button`)
+		$(`.inner-group-button[data-label="${encodeURIComponent(__("Saved Filters"))}"] button`) // @dokos
 			.contents()
 			.first()[0].textContent = label;
 	}
@@ -84,7 +84,8 @@ export default class ListFilter {
 	}
 
 	append_create_new_item($menu) {
-		// @dokos For translations: __("Save Current Filter")
+		__("Save Current Filter"); // @dokos: keep for translations
+
 		const new_filter = {
 			name: "create_new",
 			filter_name: "Save Current Filter",

@@ -18,7 +18,9 @@ class NavbarSettings(Document):
 		from frappe.types import DF
 
 		announcement_widget: DF.TextEditor | None
+		announcement_widget_color: DF.Color | None
 		app_logo: DF.AttachImage | None
+		dismissible_announcement_widget: DF.Check
 		help_dropdown: DF.Table[NavbarItem]
 		settings_dropdown: DF.Table[NavbarItem]
 	# end: auto-generated types
@@ -55,7 +57,7 @@ def get_app_logo():
 	if not app_logo:
 		logos = frappe.get_hooks("app_logo_url")
 		app_logo = logos[0]
-		if len(logos) >= 2: # @dokos: Hardcoded for Dokos. Maybe there is a better way ?
+		if len(logos) >= 2:  # @dokos: Hardcoded for Dokos. Maybe there is a better way ?
 			app_logo = logos[1]
 
 	return app_logo

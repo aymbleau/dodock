@@ -27301,7 +27301,7 @@ msgstr "Afficher le journal"
 #. Description of the 'Title Prefix' (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Show title in browser window as \"Prefix - title\""
-msgstr "Afficher le titre dans la fenêtre du navigateur comme &quot;Prefix - titre&quot;"
+msgstr "Afficher le titre dans la fenêtre du navigateur comme &quot;Préfixe - titre&quot;"
 
 #: frappe/public/js/frappe/form/toolbar.js:654
 #: frappe/public/js/frappe/form/toolbar.js:669

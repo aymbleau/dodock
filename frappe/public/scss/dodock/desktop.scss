@@ -13,6 +13,14 @@
 		--folder-icon-background-color: #2b2b2b;
 	}
 
+	.desktop-modal-body {
+		.icons-container {
+			.icon-title {
+				white-space: wrap;
+			}
+		}
+	}
+
 	/* All styles scoped to .desktop-modal-wrapper */
 	.desktop-modal-wrapper {
 		display: flex;
@@ -70,8 +78,8 @@
 
 		.desktop-icon {
 			display: flex;
-			height: 100px;
-			width: 80px;
+			height: 126px;
+			width: 127px;
 			flex-direction: column;
 			align-items: center;
 			justify-content: flex-start;
@@ -118,7 +126,7 @@
 		.icon-title {
 			font-weight: var(--weight-medium);
 			font-size: var(--text-md);
-			white-space: nowrap;
+			white-space: wrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			line-height: 1.2;

@@ -45,6 +45,7 @@ frappe.ui.form.on("Summary Card", {
 		if (!views?.length) {
 			return;
 		}
+		__("No button"); // @dokos: keep for translations
 		frm.set_df_property("button_view", "options", ["", ...views, "New", "No button"]);
 	},
 

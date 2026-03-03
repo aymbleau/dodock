@@ -46,7 +46,8 @@ frappe.ui.form.on("Server Script", {
 
 	setup_help(frm) {
 		const help_field = frm.get_field("help_html");
-		help_field.html(`
+		help_field.html(
+			__(`
 <h4>DocType Event</h4>
 <p>Add logic for standard doctype events like Before Insert, After Submit, etc.</p>
 <pre><code class="language-python">
@@ -145,7 +146,8 @@ customer = frappe.new_doc("Customer")
 customer.customer_name = doc.first_name + " " + doc.last_name # we get this doc from the workflow action
 customer.customer_type = "Company"
 customer.save()
-</code></pre>`);
+</code></pre>`)
+		);
 		frappe.utils.highlight_pre(help_field.$wrapper);
 	},
 });

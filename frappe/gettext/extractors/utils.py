@@ -136,3 +136,10 @@ def extract_messages_from_links(doctype: str, links: list[dict]):
 	for link in links:
 		if group := link.get("group"):
 			yield group, f"Group in {doctype}'s connections"
+
+
+def extract_messages_from_actions(doctype: str, actions: list[dict]):  # @dokos
+	"""Extract translatable strings from a list of link definitions."""
+	for action in actions:
+		if label := action.get("label"):
+			yield label, f"Label in {doctype}'s actions"

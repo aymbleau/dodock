@@ -3422,7 +3422,7 @@ msgstr "Auto"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/workspace_sidebar/automation.json
 msgid "Auto Email Report"
-msgstr "Rapport par Email Automatique"
+msgstr "Envoi programmé de rapports"
 
 #. Label of the autoname (Data) field in DocType 'DocType'
 #. Label of the autoname (Data) field in DocType 'Customize Form'
@@ -6840,7 +6840,7 @@ msgstr "Consulte actuellement"
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/public/js/frappe/form/reminders.js:20
 msgid "Custom"
-msgstr "Personnalisé"
+msgstr "Personnalisation"
 
 #. Label of the custom_base_url (Check) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
@@ -24310,7 +24310,7 @@ msgstr "Numéros demandés"
 #. Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 msgid "Require Trusted Certificate"
-msgstr "Requiert un certificate d'authentification"
+msgstr "Requiert un certificat d'authentification"
 
 #. Description of the 'LDAP search path for Groups' (Data) field in DocType
 #. 'LDAP Settings'

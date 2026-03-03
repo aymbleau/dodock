@@ -1,10 +1,23 @@
-.dodock {
-	.list-overlay-sidebar {
-		right: 0 !important;
-		transition-property: all;
-		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-		transition-duration: 150ms;
-		z-index: 5; // Can conflict with actions menu
-		padding: 0.5rem 0;
+.list-overlay-sidebar {
+	right: 0 !important;
+	transition-property: all;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition-duration: 150ms;
+	z-index: 5; // Can conflict with actions menu
+	padding: 0;
+}
+
+// Backdrop for slide-mode overlays (e.g. form view panels) // @dokos
+.list-overlay-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0);
+	z-index: 1040;
+	pointer-events: none;
+	transition: background 0.25s ease;
+
+	&--visible {
+		background: rgba(0, 0, 0, 0.18);
+		pointer-events: auto;
 	}
 }

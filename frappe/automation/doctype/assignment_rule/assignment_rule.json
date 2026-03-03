@@ -127,8 +127,7 @@
   },
   {
    "fieldname": "sb",
-   "fieldtype": "Section Break",
-   "label": "Assignment Days"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "assignment_days",

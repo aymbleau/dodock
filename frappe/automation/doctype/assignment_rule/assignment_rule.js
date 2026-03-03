@@ -24,7 +24,10 @@ frappe.ui.form.on("Assignment Rule", {
 	},
 
 	setup_assignment_days_buttons: function (frm) {
-		// Keep for translations: __("Weekends") __("Weekdays") __("All Days")
+		__("Weekends"); // @dokos: Keep for translations:
+		__("Weekdays"); // @dokos: Keep for translations:
+		__("All Days"); // @dokos: Keep for translations:
+
 		const labels = ["Weekends", "Weekdays", "All Days"];
 		let get_days = (label) => {
 			const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];

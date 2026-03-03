@@ -45,14 +45,27 @@ frappe.ui.FieldGroup = class FieldGroup extends frappe.ui.form.Layout {
 			super.make();
 			this.refresh();
 
+			let defaults = {};
+
+			$.each(this.fields_list, function (i, field) {
+				let def_value = field.df["default"];
+				// loose equality check matches undefined also
+				if (
+					def_value == null ||
+					(!def_value && !frappe.model.is_numeric_field(field.df.fieldtype))
+				)
+					return;
+
 				if (["Date", "Datetime", "Time"].includes(field.df.fieldtype)) {
 					def_value = me.resolve_date_default_keywords(def_value, field.df.fieldtype);
 				}
 
-				this.set_values(defaults).then(() => {
-					me.refresh_dependency();
-				});
-			}
+				defaults[field.df.fieldname] = def_value;
+			});
+
+			this.set_values(defaults).then(() => {
+				me.refresh_dependency();
+			});
 
 			if (!this.no_submit_on_enter) {
 				this.catch_enter_as_submit();

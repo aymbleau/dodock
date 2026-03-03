@@ -9902,12 +9902,12 @@ msgstr "Pied de Page Email"
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/email/doctype/email_group_member/email_group_member.json
 msgid "Email Group"
-msgstr "Groupe Email"
+msgstr "Liste de diffusion"
 
 #. Name of a DocType
 #: frappe/email/doctype/email_group_member/email_group_member.json
 msgid "Email Group Member"
-msgstr "Membre du Groupe Email"
+msgstr "Membre de la liste de diffusion"
 
 #. Label of the email_header (Data) field in DocType 'Notification Log'
 #: frappe/desk/doctype/notification_log/notification_log.json

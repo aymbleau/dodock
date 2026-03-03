@@ -32,6 +32,15 @@ SYSTEM_CHROME_PATHS = {
 }
 
 
+try:
+	from certification_caisse import sas_hook_get_print
+except ImportError:
+
+	def sas_hook_get_print(func):
+		return func  # no-op decorator if the import fails
+
+
+@sas_hook_get_print  # @sas
 def get_print(
 	doctype=None,
 	name=None,

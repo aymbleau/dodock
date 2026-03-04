@@ -110,7 +110,7 @@ frappe.ui.form.on('${doctype}', {
 	},
 });
 
-const SAMPLE_HTML = `<h3>Client Script Help</h3>
+const SAMPLE_HTML = __(`<h3>Client Script Help</h3>
 <p>Client Scripts are executed only on the client-side (i.e. in Forms). Here are some examples to get you started</p>
 <pre><code class="language-javascript">
 // fetch local_tax_no on selection of customer
@@ -155,4 +155,4 @@ frappe.ui.form.on("Sales Invoice",  {
         frm.doc.total_incentive = total_incentive;
     }
 })
-</code></pre>`;
+</code></pre>`);

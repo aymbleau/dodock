@@ -646,7 +646,7 @@ def delete_bulk(doctype, items):
 		)
 	else:
 		frappe.msgprint(
-			_(f"Deleted {len(items)} records from {doctype} doctype"),
+			_("Deleted {} records from {} doctype").format(len(items), _(doctype)),  # @dokos
 			realtime=True,
 			title=_("Bulk Operation Successful"),
 		)

@@ -130,9 +130,19 @@ def extract_messages_from_docfield(doctype: str, field: dict):
 		elif fieldtype == "HTML":
 			yield message, f"Content of the '{_label}' ({fieldtype}) field in DocType '{doctype}'"
 
+	if default := field.get("default"):  # @dokos
+		yield default, f"Default value of the {fieldname} ({fieldtype}) field in DocType '{doctype}'"
+
 
 def extract_messages_from_links(doctype: str, links: list[dict]):
 	"""Extract translatable strings from a list of link definitions."""
 	for link in links:
 		if group := link.get("group"):
 			yield group, f"Group in {doctype}'s connections"
+
+
+def extract_messages_from_actions(doctype: str, actions: list[dict]):  # @dokos
+	"""Extract translatable strings from a list of link definitions."""
+	for action in actions:
+		if label := action.get("label"):
+			yield label, f"Label in {doctype}'s actions"

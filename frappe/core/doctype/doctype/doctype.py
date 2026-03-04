@@ -220,6 +220,7 @@ class DocType(Document):
 		self.validate_virtual_doctype_methods()
 		self.ensure_minimum_max_attachment_limit()
 		self.patch_old_naming_expressions()
+		self.deduplicate_document_links()
 		validate_links_table_fieldnames(self)
 
 		if not self.is_new():
@@ -1089,16 +1090,29 @@ class DocType(Document):
 			)
 			return True
 
-	@frappe.whitelist()
-	def trim_table(self):
-		from frappe.model.meta import trim_table
+	def deduplicate_document_links(self):
+		"""Remove duplicate document links from the links child table."""
 
-		"""Removes database fields that don't exist in the doctype.
+		seen_links = set()
+		unique_links = []
 
-		This may be needed as maintenance since removing a field in a DocType
-		doesn't automatically delete the db field.
-		"""
-		trim_table(self.name, dry_run=False)
+		for link in self.links or []:
+			if link.is_child_table:
+				link_tuple = (
+					link.link_doctype,
+					link.link_fieldname,
+					link.parent_doctype or "",
+					link.table_fieldname or "",
+				)
+			else:
+				link_tuple = (link.link_doctype, link.link_fieldname)
+
+			if link_tuple not in seen_links:
+				seen_links.add(link_tuple)
+				unique_links.append(link)
+
+		if len(unique_links) < len(self.links or []):
+			self.links = unique_links
 
 
 def validate_series(dt, autoname=None, name=None):

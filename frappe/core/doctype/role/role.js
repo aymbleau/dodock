@@ -23,47 +23,72 @@ frappe.ui.form.on("Role", {
 				frappe.route_options = { role: frm.doc.name };
 				frappe.set_route("permission-manager");
 			},
-			__("Permissions")
+			__("View")
 		);
-
-		frm.add_custom_button(__("Show Users"), function () {
-			frappe.route_options = { role: frm.doc.name };
-			frappe.set_route("List", "User", "Report");
-		});
 
 		frm.add_custom_button(
-			__("Duplicate with permissions"),
+			__("Show Users"),
 			function () {
-				frappe.prompt(
-					{
-						label: __("New Role Name"),
-						fieldname: "new_role_name",
-						fieldtype: "Data",
-					},
-					(values) => {
-						frappe
-							.call({
-								method: "duplicate_with_permissions",
-								doc: frm.doc,
-								args: {
-									new_role_name: values.new_role_name,
-								},
-								freeze: true,
-								freeze_message: __("Role creation in progress"),
-							})
-							.then((r) => {
-								if (r.message) {
-									frappe.set_route("Form", "Role", r.message);
-									frappe.show_alert({
-										message: __("Permissions duplication in progress. They should be ready in a moment."),
-										indicator: "green"
-									})
-								}
-							});
-					}
-				);
+				frappe.route_options = { role: frm.doc.name };
+				frappe.set_route("List", "User", "Report");
 			},
-			__("Permissions")
+			__("View")
 		);
+
+		if (frappe.user.has_role("System Manager")) {
+			frm.add_custom_button(
+				__("Replicate Role"),
+				function () {
+					replicate_role(frm);
+				},
+				__("Action")
+			);
+		}
 	},
 });
+
+function replicate_role(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Replicate Role"),
+		fields: [
+			{
+				label: __("New Role Name"),
+				fieldname: "new_role_name",
+				fieldtype: "Data",
+				default: frm.doc.name,
+				reqd: 1,
+			},
+		],
+		freeze: true,
+		freeze_message: __("Replicating Role..."),
+		primary_action_label: __("Replicate"),
+		primary_action: function (values) {
+			dialog.hide();
+			frappe.call({
+				method: "replicate_role",
+				doc: frm.doc,
+				args: {
+					cur_role: frm.doc.name,
+					new_role: values.new_role_name,
+				},
+				callback: function (r) {
+					if (r.message) {
+						frappe.set_route("Form", "Role", r.message);
+						frappe.show_alert({
+							message: __("New role created successfully."),
+							indicator: "green",
+						});
+					} else if (r.exc) {
+						JSON.parse(r.exc).forEach((err) => {
+							frappe.show_alert({
+								message: __(err),
+								indicator: "red",
+							});
+						});
+					}
+				},
+			});
+		},
+	});
+	dialog.show();
+}

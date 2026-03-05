@@ -40,9 +40,9 @@
 		}
 	}
 
-	// ── Default (Secondary) ───────────────────────────────────────────────────
+	// ── Secondary ───────────────────────────────────────────────────
 
-	.btn.btn-default {
+	.btn.btn-secondary {
 		background: hsl(42 38% 100%);
 		border: 1.5px solid hsl(30 3.3% 11.8%/8%);
 		box-shadow: 0px 4px 4px 0px hsla(48 100% 17%/6%);
@@ -50,7 +50,6 @@
 
 		&:hover:not(:disabled):not(.disabled) {
 			background: hsl(42 38% 93%);
-			box-shadow: 0px 4px 8px 0px hsla(40, 100%, 24%/7%);
 			border: 1.5px solid hsla(30 3.3% 11.8%/5%);
 		}
 
@@ -63,9 +62,9 @@
 		}
 	}
 
-	// ── Tertiary ──────────────────────────────────────────────────────────────
+	// ── Tertiary (default) ──────────────────────────────────────────────────────────────
 
-	.btn.btn-secondary {
+	.btn.btn-default {
 		background: transparent;
 		color: hsl(60 2.6% 7.6%);
 		outline: 2px solid transparent;
@@ -80,6 +79,13 @@
 
 		&:focus-visible {
 			outline: 2px solid hsla(30 3.3% 11.8%/10%);
+		}
+	}
+
+	.input-group-btn {
+		.btn.btn-default {
+			border-left: 0 !important;
+			border: 1px solid rgba(31, 30, 29, 0.1);
 		}
 	}
 

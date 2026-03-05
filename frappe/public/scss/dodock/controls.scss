@@ -19,8 +19,18 @@
 		}
 
 		&:focus {
-			outline: 2px solid oklch(39.1% 0.09 240.876 / 85%);
+			outline-color: oklch(39.1% 0.09 240.876 / 85%);
 		}
+	}
+
+	.grid-body .editable-row .form-control {
+		outline-width: 1px;
+		outline-offset: -2px;
+	}
+
+	.grid-body .editable-row .form-control:hover {
+		border-width: 0px;
+		box-shadow: 1px 0 0 0 1px oklch(39.1% 0.09 240.876 / 85%);
 	}
 
 	.like-disabled-input {

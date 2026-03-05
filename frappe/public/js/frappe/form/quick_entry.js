@@ -323,7 +323,7 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 		frappe.model.clear_doc(this.doc.doctype, this.doc.name);
 		this.doc = r.message;
 
-		if (this.script_manager.has_handler("after_save")) {
+		if (this.script_manager?.has_handler("after_save")) {
 			this.script_manager.trigger("after_save");
 		}
 

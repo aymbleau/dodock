@@ -56,13 +56,16 @@ frappe.ui.sidebar_item.TypeLink = class SidebarItem {
 					name: this.item.link_to,
 					tab: this.item.tab,
 				};
+				if (this.item.doc_view) {
+					args.doc_view = this.item.doc_view;
+				}
 				if (this.item.filters) {
 					let filters_json = JSON.parse(
 						frappe.utils.get_filter_as_json(JSON.parse(this.item.filters))
 					);
 					filters_json = this.transform_filters(filters_json);
 					if (this.item.link_type == "DocType") {
-						args.doc_view = "List";
+						args.doc_view = args.doc_view || "List";
 						args.route_options = filters_json;
 					}
 				}

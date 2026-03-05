@@ -109,6 +109,7 @@
 		}
 
 		.btn.btn-default {
+			background: transparent;
 			color: #fff;
 			border: 1px solid hsla(33.3, 5.4%, 32.7%, 0.7);
 			box-shadow: none;
@@ -120,6 +121,7 @@
 		}
 
 		.btn.btn-secondary {
+			background: transparent;
 			color: #fff;
 
 			&:hover:not(:disabled):not(.disabled) {

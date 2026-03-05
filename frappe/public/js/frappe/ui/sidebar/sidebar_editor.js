@@ -328,6 +328,14 @@ export class SidebarEditor {
 				},
 			},
 			{
+				depends_on: 'eval: doc.type == "Link" && doc.link_type == "DocType"',
+				fieldname: "doc_view",
+				fieldtype: "Select",
+				label: "View",
+				options:
+					"\nList\nCalendar\nPlanning\nImage\nKanban\nTree\nReport Builder\nMap\nDashboard\nNew",
+			},
+			{
 				depends_on: 'eval: doc.link_type == "URL"',
 				fieldname: "url",
 				fieldtype: "Data",

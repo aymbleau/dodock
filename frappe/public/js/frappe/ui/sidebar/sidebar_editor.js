@@ -328,7 +328,7 @@ export class SidebarEditor {
 				},
 			},
 			{
-				depends_on: 'eval: doc.link_type == "DocType"',
+				depends_on: 'eval: doc.type == "Link" && doc.link_type == "DocType"',
 				fieldname: "doc_view",
 				fieldtype: "Select",
 				label: "View",

@@ -369,6 +369,7 @@ frappe.ui.Sidebar = class Sidebar {
 
 	is_route_in_sidebar() {
 		let match = false;
+		let best_length = -1;
 		const that = this;
 		$(".item-anchor").each(function () {
 			let href = decodeURIComponent($(this).attr("href")?.split("?")[0].split("#")[0]);
@@ -381,7 +382,8 @@ frappe.ui.Sidebar = class Sidebar {
 
 			const isActive = clean_path === clean_href || clean_path.startsWith(clean_href + "/");
 
-			if (href && isActive) {
+			if (href && isActive && clean_href.length > best_length) {
+				best_length = clean_href.length;
 				match = true;
 				if (that.active_item) that.active_item.removeClass("active-sidebar");
 				that.active_item = $(this).parent();

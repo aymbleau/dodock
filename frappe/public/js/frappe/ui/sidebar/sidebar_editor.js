@@ -323,6 +323,7 @@ export class SidebarEditor {
 						let doctype = this.get_value();
 						if (doctype) {
 							me.setup_filter(d, doctype);
+							me.update_view_options(d, doctype);
 						}
 					}
 				},
@@ -332,8 +333,7 @@ export class SidebarEditor {
 				fieldname: "doc_view",
 				fieldtype: "Select",
 				label: "View",
-				options:
-					"\nList\nCalendar\nPlanning\nImage\nKanban\nTree\nReport Builder\nMap\nDashboard\nNew",
+				options: "\nList\nNew",
 			},
 			{
 				depends_on: 'eval: doc.link_type == "URL"',
@@ -481,6 +481,11 @@ export class SidebarEditor {
 			},
 		});
 
+		// If editing an existing item with a DocType link, populate view options
+		if (opts?.item?.link_type === "DocType" && opts.item.link_to) {
+			this.update_view_options(d, opts.item.link_to);
+		}
+
 		return d;
 	}
 	setup_filter(d, doctype) {
@@ -505,6 +510,17 @@ export class SidebarEditor {
 		frappe.model.with_doctype(doctype, () => {
 			this.filter_group.add_filters_to_filter_group(this.filters);
 		});
+	}
+
+	async update_view_options(d, doctype) {
+		const views = await frappe.model.get_views_of_doctype(doctype);
+		// "Report Builder" maps to the "Report" view mode, "New" is always available
+		const options = ["", ...views.filter((v) => v !== "Report"), "Report Builder", "New"];
+		const current = d.get_value("doc_view");
+		d.set_df_property("doc_view", "options", options.join("\n"));
+		if (current && options.includes(current)) {
+			d.set_value("doc_view", current);
+		}
 	}
 
 	show_new_dialog(opts) {

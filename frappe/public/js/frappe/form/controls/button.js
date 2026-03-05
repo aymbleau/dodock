@@ -6,7 +6,7 @@ frappe.ui.form.ControlButton = class ControlButton extends frappe.ui.form.Contro
 
 	make_input() {
 		var me = this;
-		let btn_type = "btn-default";
+		let btn_type = "btn-secondary"; // @dokos
 		if (this.df.button_color) {
 			const color_map = {
 				Default: "btn-default",
@@ -16,7 +16,7 @@ frappe.ui.form.ControlButton = class ControlButton extends frappe.ui.form.Contro
 				Warning: "btn-warning",
 				Danger: "btn-danger",
 			};
-			btn_type = color_map[this.df.button_color] || "btn-default";
+			btn_type = color_map[this.df.button_color] || "btn-secondary"; // @dokos
 		} else if (this.df.primary) {
 			btn_type = "btn-primary";
 		}

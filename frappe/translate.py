@@ -1124,7 +1124,7 @@ def write_translations_file(app, lang, full_dict=None, app_messages=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_required_file_messages(file):
+def get_required_file_messages(file: str):  # @dokos
 	filepath = file[1:]
 	translations = get_dict("jsfile", filepath)
 	send_translations(translations)
@@ -1281,7 +1281,7 @@ def get_code_files_via_hooks(hook, name):
 
 @functools.total_ordering
 class LazyTranslate:
-	__slots__ = ("msg", "lang", "context")
+	__slots__ = ("context", "lang", "msg")
 
 	def __init__(self, msg: str, lang: str | None = None, context: str | None = None) -> None:
 		self.msg = msg

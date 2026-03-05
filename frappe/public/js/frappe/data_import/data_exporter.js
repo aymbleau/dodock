@@ -209,6 +209,11 @@ frappe.data_import.DataExporter = class DataExporter {
 
 	update_record_count_message() {
 		let export_records = this.dialog.get_value("export_records");
+		if (!export_records) {
+			// @dokos
+			return;
+		}
+
 		let count_method = {
 			all: () => frappe.db.count(this.doctype),
 			by_filter: () =>

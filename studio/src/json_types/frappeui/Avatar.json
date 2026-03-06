@@ -1,34 +1,41 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "$ref": "#/definitions/AvatarProps",
- "definitions": {
-  "AvatarProps": {
-   "type": "object",
-   "properties": {
-    "image": {
-     "type": "string"
-    },
-    "label": {
-     "type": "string"
-    },
-    "size": {
-     "type": "string",
-     "enum": [
-      "xs",
-      "sm",
-      "md",
-      "lg",
-      "xl",
-      "2xl",
-      "3xl"
-     ]
-    },
-    "shape": {
-     "type": "string",
-     "enum": [
-      "circle",
-      "square"
-     ]
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AvatarProps",
+  "definitions": {
+    "AvatarProps": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "string",
+          "description": "Image URL used for the avatar"
+        },
+        "label": {
+          "type": "string",
+          "description": "Fallback text shown when the image is missing"
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "description": "Controls the overall size of the avatar"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "square"
+          ],
+          "description": "Defines the avatar shape"
+        }
+      },
+      "additionalProperties": false
     }
    },
    "additionalProperties": false

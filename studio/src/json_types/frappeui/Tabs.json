@@ -13,14 +13,38 @@
      "items": {
       "type": "object",
       "properties": {
-       "label": {
-        "type": "string"
+       "as": {
+        "type": "string",
+        "description": "Element/component used to render the tab container"
        },
-       "icon": {
-        "type": "string"
+       "tabs": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string",
+           "description": "Text shown for the tab"
+          },
+          "icon": {
+           "type": "string",
+           "description": "Optional icon name displayed with the label"
+          },
+          "route": {
+           "type": "string",
+           "description": "Optional route to navigate to when the tab is clicked"
+          }
+         },
+         "required": [
+          "label"
+         ],
+         "additionalProperties": false
+        },
+        "description": "List of tabs to render"
        },
-       "route": {
-        "type": "string"
+       "vertical": {
+        "type": "boolean",
+        "description": "Renders tabs vertically instead of horizontally"
        }
       },
       "required": [

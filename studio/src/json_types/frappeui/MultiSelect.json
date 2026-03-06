@@ -13,14 +13,95 @@
      "items": {
       "type": "object",
       "properties": {
-       "label": {
-        "type": "string"
+       "placeholder": {
+        "type": "string",
+        "description": "Placeholder text shown when no item is selected"
        },
-       "value": {
-        "type": "string"
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "value": {
+           "type": "string"
+          },
+          "disabled": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "label",
+          "value"
+         ],
+         "additionalProperties": false
+        },
+        "description": "Options available to select from"
        },
-       "disabled": {
-        "type": "boolean"
+       "hideSearch": {
+        "type": "boolean",
+        "description": "Hides the search input if true"
+       },
+       "loading": {
+        "type": "boolean",
+        "description": "Shows a loading state"
+       },
+       "compareFn": {
+        "$comment": "(a: MultiSelectOption, b: MultiSelectOption) => boolean",
+        "type": "object",
+        "properties": {
+         "namedArgs": {
+          "type": "object",
+          "properties": {
+           "a": {
+            "type": "object",
+            "properties": {
+             "label": {
+              "type": "string"
+             },
+             "value": {
+              "type": "string"
+             },
+             "disabled": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "label",
+             "value"
+            ],
+            "additionalProperties": false
+           },
+           "b": {
+            "type": "object",
+            "properties": {
+             "label": {
+              "type": "string"
+             },
+             "value": {
+              "type": "string"
+             },
+             "disabled": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "label",
+             "value"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "a",
+           "b"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "description": "Custom comparison function to check equality of options"
        }
       },
       "required": [

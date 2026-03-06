@@ -17,10 +17,31 @@
          "type": "string"
         },
         "message": {
-         "type": "string"
-        },
-        "stack": {
-         "type": "string"
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "stack": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "name",
+            "message"
+           ],
+           "additionalProperties": false
+          }
+         ],
+         "description": "The error message to display. Can be a string or an Error object"
         }
        },
        "required": [

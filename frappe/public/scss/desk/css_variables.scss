@@ -16,8 +16,8 @@
 	--criticism-bg: var(--red-100);
 
 	// Error colors
-	--error-bg: var(--orange-100); // @dokos
-	--error-border: var(--orange-400); // @dokos
+	--error-bg: var(--red-50);
+	--error-border: var(--red-400);
 
 	// page
 	--page-head-height: 45px;
@@ -36,17 +36,17 @@
 	--timeline-item-icon-size: 30px;
 	--timeline-item-left-margin: var(--margin-lg);
 	--timeline-item-bottom-margin: var(--margin-sm);
-	--timeline-content-max-width: unset; // @dokos
+	--timeline-content-max-width: 700px;
 	--timeline-left-padding: calc(var(--padding-xl) + var(--timeline-item-icon-size) / 2);
-	--timeline-badge-color: var(--blue-700); // @dokos
-	--timeline-badge-bg: var(--neutral); // @dokos
+	--timeline-badge-color: var(--gray-900);
+	--timeline-badge-bg: var(--gray-100);
 
 	// mentions
 	--user-mention-bg-color: var(--fg-color);
 	--group-mention-bg-color: var(--bg-purple);
 
 	// skeleton
-	--skeleton-bg: white; // @dokos
+	--skeleton-bg: var(--gray-100);
 
 	// progress bar
 	--progress-bar-bg: var(--primary);
@@ -55,7 +55,7 @@
 	--list-row-height: 30px;
 	--list-checkbox-padding: calc((var(--list-row-height) - var(--checkbox-size)) / 2);
 
-	// @include media-breakpoint-down(md) {
-	// 	--checkbox-size: 18px;
-	// }
+	@include media-breakpoint-down(md) {
+		--checkbox-size: 18px;
+	}
 }

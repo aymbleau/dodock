@@ -158,30 +158,26 @@
 
 	// ── Error States ──────────────────────────────────────────────────────────
 
-	.frappe-control.has-error {
+	// In grid: signal the error with a small red star and suppress the red border.
+	// Outside grid: leave Frappe's default has-error styling untouched.
+	.grid-body .frappe-control.has-error {
+		position: relative;
+
+		&::after {
+			content: "∗";
+			position: absolute;
+			top: 0;
+			right: 4px;
+			font-size: 10px;
+			font-weight: bold;
+			color: var(--red-500);
+			line-height: 1;
+			pointer-events: none;
+			z-index: 1;
+		}
+
 		.form-control {
-			border-color: var(--error-border);
-			background-color: var(--error-bg);
-			.input-with-feedback {
-				background-color: var(--error-bg);
-			}
-		}
-	}
-
-	.frappe-control:not([data-fieldtype="MultiSelectPills"]):not([data-fieldtype="Table MultiSelect"]) {
-		&.has-error {
-			input {
-				border: none;
-			}
-		}
-	}
-
-	.frappe-control[data-fieldtype="MultiSelectPills"],
-	.frappe-control[data-fieldtype="Table MultiSelect"] {
-		&.has-error {
-			.control-input {
-				border: none;
-			}
+			border: none;
 		}
 	}
 

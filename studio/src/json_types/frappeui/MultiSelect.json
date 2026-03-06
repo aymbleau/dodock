@@ -13,30 +13,8 @@
      "items": {
       "type": "object",
       "properties": {
-       "placeholder": {
-        "type": "string",
-        "description": "Placeholder text shown when no item is selected"
-       },
-       "options": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "label": {
-           "type": "string"
-          },
-          "value": {
-           "type": "string"
-          },
-          "disabled": {
-           "type": "boolean"
-          }
-         },
-         "required": [
-          "label",
-          "value"
-         ],
-         "additionalProperties": false
+        "placeholder": {
+          "type": "string"
         },
         "description": "Options available to select from"
        },
@@ -73,36 +51,68 @@
              "value"
             ],
             "additionalProperties": false
-           },
-           "b": {
-            "type": "object",
-            "properties": {
-             "label": {
-              "type": "string"
-             },
-             "value": {
-              "type": "string"
-             },
-             "disabled": {
-              "type": "boolean"
-             }
-            },
-            "required": [
-             "label",
-             "value"
-            ],
-            "additionalProperties": false
-           }
-          },
-          "required": [
-           "a",
-           "b"
-          ],
-          "additionalProperties": false
-         }
+          }
         },
-        "description": "Custom comparison function to check equality of options"
-       }
+        "hideSearch": {
+          "type": "boolean"
+        },
+        "loading": {
+          "type": "boolean"
+        },
+        "compareFn": {
+          "$comment": "(a: MultiSelectOption, b: MultiSelectOption) => boolean",
+          "type": "object",
+          "properties": {
+            "namedArgs": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "b": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "a",
+                "b"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
       },
       "required": [
        "label",

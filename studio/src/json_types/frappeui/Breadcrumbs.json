@@ -13,37 +13,32 @@
        "items": {
         "type": "array",
         "items": {
-         "type": "object",
-         "properties": {
-          "label": {
-           "type": "string",
-           "description": "Text shown for the breadcrumb item"
-          },
-          "route": {
-           "anyOf": [
-            {
-             "type": "string"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "route": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              },
+              "onClick": {
+                "$comment": "() => void"
+              }
             },
-            {
-             "type": "object"
-            }
-           ],
-           "description": "Route location used when the item is a link"
-          },
-          "onClick": {
-           "$comment": "() => void",
-           "description": "Click handler for non-router breadcrumb items"
+            "required": [
+              "label"
+            ]
           }
-         },
-         "required": [
-          "label"
-         ],
-         "additionalProperties": {
-          "description": "Allows passing additional custom fields"
-         }
-        },
-        "description": "Ordered list of breadcrumb items"
-       }
+        }
       },
       "required": [
        "label"

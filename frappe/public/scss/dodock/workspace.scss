@@ -6,11 +6,6 @@
 		max-width: 100%;
 	}
 
-	// fix(workspace): Summary card border contrast
-	.widget.summary-card {
-		border-color: var(--border-color);
-	}
-
 	// style(workspace): Widget footer and subtitle typography
 	.widget-footer {
 		@include get_textstyle("sm", "regular");

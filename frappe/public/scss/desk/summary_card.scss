@@ -2,7 +2,7 @@
 	display: flex;
 	flex-direction: column;
 
-	border: 2px solid var(--bg-color);
+	border: 1px solid var(--border-color);
 	overflow: hidden;
 	overflow: clip;
 	height: auto !important;
@@ -28,7 +28,8 @@
 		box-shadow: var(--shadow-xs);
 	}
 
-	/* Freeze message */
+	// ── Freeze / loading overlay ───────────────────────────────────────────
+
 	.summary-card__freeze {
 		padding: 1em;
 	}
@@ -53,7 +54,7 @@
 			color: var(--text-muted);
 			text-shadow: 1px 0 2px var(--fg-color);
 			z-index: 1;
-			font-weight: bold;
+			font-weight: var(--weight-bold);
 
 			&::before {
 				content: "";
@@ -77,7 +78,7 @@
 			}
 		}
 
-		/* hide skeleton for a moment */
+		// Delay appearance to avoid flash on fast loads
 		animation: loading 0.5s;
 	}
 }
@@ -102,7 +103,7 @@
 	align-items: center;
 }
 
-/* SCArrow */
+// ── Arrow & Icon ───────────────────────────────────────────────────────────
 
 .sc-arrow,
 .sc-icon {
@@ -131,7 +132,7 @@
 	transform: rotate(-90deg);
 }
 
-/* SCBadge */
+// ── Badge ──────────────────────────────────────────────────────────────────
 
 .sc-badge {
 	margin: 4px;
@@ -140,7 +141,7 @@
 	line-height: 1;
 
 	font-variant-numeric: proportional-nums;
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 	color: var(--sc-color, var(--alert-text-info));
 
 	text-align: center;
@@ -160,44 +161,32 @@
 	opacity: 0.2;
 }
 
-/* SCButton */
+// ── Button ─────────────────────────────────────────────────────────────────
 
 .summary-card .sc-button {
-	/* spacing and rounding */
 	line-height: 1;
-	padding: 0.25em 0.5em;
+	padding: 0.25em 0.5em !important;
 	border-radius: 99px;
 
-	/* colors */
-	background-color: var(--alert-text-info);
+	background-color: var(--btn-primary);
 	color: var(--bg-color);
 	--icon-stroke: currentColor;
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 	stroke-width: 1.5;
 
-	/* button */
 	cursor: pointer;
 	user-select: none;
 	text-decoration: none !important;
 
-	/* container for icon and label */
 	display: flex;
 	flex-direction: row;
 	gap: 0.25em;
 	position: relative;
 
-	/* transition */
-	transition: all 0.25s ease;
+	transition: all 0.2s ease;
 }
 
-.sc-button:hover,
-.sc-button:focus-visible {
-	background-color: var(--primary);
-	box-shadow: var(--shadow-md);
-	stroke-width: 2;
-}
-
-/* _SCHeader */
+// ── Header ─────────────────────────────────────────────────────────────────
 
 .sc-header {
 	background-color: var(--bg-color);
@@ -206,7 +195,7 @@
 
 .sc-header .sc-label {
 	font-size: 1.1em;
-	font-weight: 600;
+	font-weight: var(--weight-semibold);
 	user-select: none;
 }
 a.sc-label {
@@ -226,40 +215,35 @@ a.sc-label {
 	display: none;
 }
 
-/* SCPill */
+// ── Link Pill ──────────────────────────────────────────────────────────────
 
 .sc-link-pill {
-	/* spacing and rounding */
 	line-height: 1;
 	padding: 0.25em 0.5em;
 	border-radius: 99px;
 
-	/* border and text color */
 	border: 1px solid currentColor;
 	color: var(--text-color);
 	--icon-stroke: currentColor;
 	background-color: var(--fg-color);
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 	stroke-width: 1.5;
 
-	/* button */
 	cursor: pointer;
 	user-select: none;
 	text-decoration: none !important;
 
-	/* container for icon and label */
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	gap: 4px;
 	position: relative;
 
-	/* transition */
-	transition: all 0.25s ease;
+	transition: all 0.2s ease;
 }
 
 .sc-link-pill::before {
-	/* background color on hover */
+	// background color on hover
 	position: absolute;
 	display: block;
 	content: "";
@@ -284,7 +268,6 @@ a.sc-label {
 
 .sc-link-pill[data-count="0"] {
 	display: none;
-	/* note: the backend doesn't return pills with 0 count */
 }
 
 .sc-link-pill:hover,
@@ -325,7 +308,7 @@ a.sc-label {
 	}
 }
 
-/* _SCSection */
+// ── Section ────────────────────────────────────────────────────────────────
 
 .sc-row {
 	display: flex;
@@ -336,9 +319,6 @@ a.sc-label {
 }
 
 .sc-row > div {
-	// display: flex;
-	// flex-direction: row;
-	// align-items: center;
 	flex-shrink: 0;
 }
 
@@ -346,7 +326,7 @@ a.sc-label {
 	flex-shrink: 1;
 	flex-grow: 1;
 
-	/* required for ellipsis */
+	// required for ellipsis
 	min-width: 0;
 	white-space: nowrap;
 	overflow: hidden;
@@ -364,7 +344,7 @@ a.sc-label {
 
 	font-size: 1em;
 	height: 1.5em;
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 
 	cursor: pointer;
 	background: var(--bg-color);
@@ -413,10 +393,10 @@ button.sc-section__header {
 
 .sc-link.sc-icon-first {
 	flex-flow: row-reverse;
-	/* padding-left: 0.5em; */
 }
 
-/* for you */
+// ── For You ────────────────────────────────────────────────────────────────
+
 .sc-foryou > .sc-row {
 	display: flex;
 	flex-direction: row;

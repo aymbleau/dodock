@@ -27,6 +27,7 @@ class DataRetentionPolicy(Document):
 		doc_type: DF.Link
 		exclusions: DF.Code | None
 		is_standard: DF.Check
+		module: DF.Link | None
 		naming_series: DF.Literal["RET-RULE-.YYYY.-"]
 		reference_date: DF.Literal[
 			"", "Document Creation", "Document Last Modification", "Other Document Date Field"
@@ -81,7 +82,7 @@ class DataRetentionPolicy(Document):
 	def export_doc(self):
 		from frappe.modules.utils import export_module_json
 
-		export_module_json(self, self.is_standard, "Core")
+		export_module_json(self, self.is_standard, self.module or "Core")
 
 	def execute_policy(self):
 		"""Exécute une politique spécifique"""

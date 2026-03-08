@@ -375,3 +375,89 @@
 		}
 	}
 }
+
+:is(.widget.dashboard-widget-box, .widget.number-widget-box) {
+	--_tw-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+	--_tw-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+	border: none;
+	transition: box-shadow 0.2s ease;
+}
+
+.widget.dashboard-widget-box {
+	box-shadow: var(--_tw-shadow);
+
+	&:hover {
+		box-shadow: var(--_tw-shadow-hover);
+	}
+}
+
+.widget.number-widget-box {
+	position: relative;
+	box-shadow: var(--_tw-shadow);
+
+	&:hover {
+		box-shadow: var(--_tw-shadow-hover);
+	}
+
+	&[style*="background-color"] {
+		border: none;
+
+		&::after {
+			content: "";
+			position: absolute;
+			top: -20px;
+			right: -20px;
+			width: 100px;
+			height: 100px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.15);
+			pointer-events: none;
+		}
+
+		.widget-body::after {
+			content: "";
+			position: absolute;
+			bottom: -28px;
+			right: 18px;
+			width: 64px;
+			height: 64px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.08);
+			pointer-events: none;
+		}
+
+		.widget-head .widget-title {
+			color: rgba(255, 255, 255, 0.75) !important;
+		}
+
+		.widget-content {
+			.number {
+				color: #fff !important;
+				text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+			}
+
+			.number-text {
+				color: rgba(255, 255, 255, 0.68) !important;
+			}
+
+			.stat-period {
+				color: rgba(255, 255, 255, 0.65) !important;
+			}
+
+			.green-stat,
+			.red-stat,
+			.grey-stat {
+				color: rgba(255, 255, 255, 0.9) !important;
+			}
+
+			.indicator-pill-round {
+				background: rgba(255, 255, 255, 0.2) !important;
+				border-color: transparent !important;
+
+				use {
+					stroke: #fff !important;
+				}
+			}
+		}
+	}
+}

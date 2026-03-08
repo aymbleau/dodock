@@ -327,7 +327,7 @@ def get_module_info(module_name):
 def choose_top_doctypes(doctype_names):
 	from frappe.model.utils import is_single_doctype
 
-	doctype_limit = 3
+	doctype_limit = 10  # @doctype
 	if len(doctype_names) > doctype_limit:
 		try:
 			doctype_count_map = {}

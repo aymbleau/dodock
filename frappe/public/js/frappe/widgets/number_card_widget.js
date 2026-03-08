@@ -171,6 +171,10 @@ export default class NumberCardWidget extends Widget {
 		this.set_title();
 		this.card_doc?.background_color &&
 			this.widget.css("background-color", this.card_doc.background_color);
+		// @dokos — expose the card's number color as a CSS variable on the root
+		// so the top-bar inset shadow in desktop.scss can use it
+		this.card_doc?.color &&
+			this.widget[0].style.setProperty("--card-color", this.card_doc.color);
 		this.set_loading_state();
 
 		if (!this.card_doc.type) {

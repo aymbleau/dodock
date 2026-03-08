@@ -2,6 +2,7 @@
  "action_type": "Delete",
  "data_retention_period": 1095,
  "doc_type": "Personal Data Deletion Request",
+ "disabled": 1,
  "docstatus": 1,
  "doctype": "Data Retention Policy",
  "is_standard": 1,

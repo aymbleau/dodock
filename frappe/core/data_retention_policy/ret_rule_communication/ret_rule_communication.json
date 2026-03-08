@@ -2,6 +2,7 @@
  "action_type": "Anonymize",
  "data_retention_period": 1095,
  "doc_type": "Communication",
+ "disabled": 1,
  "docstatus": 1,
  "doctype": "Data Retention Policy",
  "is_standard": 1,

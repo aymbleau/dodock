@@ -2,6 +2,7 @@
  "action_type": "Anonymize",
  "data_retention_period": 730,
  "doc_type": "Comment",
+ "disabled": 1,
  "docstatus": 1,
  "doctype": "Data Retention Policy",
  "is_standard": 1,

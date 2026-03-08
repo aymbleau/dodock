@@ -10,6 +10,7 @@
   "section_break_gmvs",
   "doc_type",
   "is_standard",
+  "disabled",
   "data_retention_period",
   "column_break_zsyu",
   "action_type",
@@ -51,6 +52,12 @@
    "fieldtype": "Check",
    "label": "Standard",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   },
   {
    "fieldname": "data_retention_period",
@@ -123,9 +130,9 @@
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
- "is_submittable": 1,
+ "is_submittable": 0,
  "links": [],
- "modified": "2026-03-08 00:00:00.000000",
+ "modified": "2026-03-08 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Data Retention Policy",
@@ -143,7 +150,6 @@
    "role": "System Manager",
    "select": 1,
    "share": 1,
-   "submit": 1,
    "write": 1
   }
  ],

@@ -23,6 +23,7 @@ class DataRetentionPolicy(Document):
 		amended_from: DF.Link | None
 		custom_reference_date: DF.Literal[None]
 		data_retention_period: DF.Int
+		disabled: DF.Check
 		doc_type: DF.Link
 		exclusions: DF.Code | None
 		is_standard: DF.Check
@@ -32,30 +33,43 @@ class DataRetentionPolicy(Document):
 		]
 	# end: auto-generated types
 
-	def validate(self):
-		if (
+	def _is_managed_by_app(self) -> bool:
+		return (
 			self.is_standard
 			and not frappe.local.conf.get("developer_mode")
 			and not frappe.flags.in_import
 			and not frappe.flags.in_migrate
 			and not frappe.flags.in_install
-		):
-			original = frappe.db.get_value(
-				"Data Retention Policy",
-				self.name,
-				["action_type", "data_retention_period", "doc_type", "reference_date"],
-				as_dict=True,
-			)
-			if original:
-				frappe.throw(
-					frappe._(
-						"Standard Data Retention Policies are managed by the application and cannot be modified."
-					),
-					frappe.PermissionError,
-				)
+			and not frappe.flags.in_test
+		)
 
-	def before_delete(self):
-		if self.is_standard and not frappe.flags.in_import:
+	def validate(self):
+		if not self._is_managed_by_app():
+			return
+
+		original = frappe.db.get_value(
+			"Data Retention Policy",
+			self.name,
+			["action_type", "data_retention_period", "doc_type", "reference_date", "disabled"],
+			as_dict=True,
+		)
+		if not original:
+			return  # new record during first import
+
+		if original.disabled != (self.disabled or 0):
+			# Allow toggling disabled on standard policies
+			self.db_set("disabled", self.disabled or 0)
+			self.reload()
+		else:
+			frappe.throw(
+				frappe._(
+					"Standard Data Retention Policies are managed by the application and cannot be modified."
+				),
+				frappe.PermissionError,
+			)
+
+	def on_trash(self):
+		if self.is_standard and not frappe.flags.in_import and not frappe.flags.in_test:
 			frappe.throw(
 				frappe._("Standard Data Retention Policies cannot be deleted."),
 				frappe.PermissionError,
@@ -147,8 +161,8 @@ def execute_all_policies():
 	"""Exécute toutes les politiques actives"""
 	policies = frappe.get_all(
 		"Data Retention Policy",
-		filters={"docstatus": 1},
-		fields=["data_retention_period", "doc_type", "action_type", "reference_date"],
+		filters={"disabled": 0},
+		fields=["name", "data_retention_period", "doc_type", "action_type", "reference_date"],
 	)
 
 	results = {

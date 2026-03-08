@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+import json
+import os
 from typing import TYPE_CHECKING
 
 import frappe
@@ -17,13 +19,87 @@ if TYPE_CHECKING:
 	)
 	from frappe.core.doctype.user.user import User
 
+# Expected configuration for every standard policy shipped with frappe.
+STANDARD_POLICIES = [
+	{
+		"name": "RET-RULE-USER",
+		"doc_type": "User",
+		"action_type": "Anonymize",
+		"data_retention_period": 1825,
+		"reference_date": "Document Last Modification",
+	},
+	{
+		"name": "RET-RULE-CONTACT",
+		"doc_type": "Contact",
+		"action_type": "Anonymize",
+		"data_retention_period": 1095,
+		"reference_date": "Document Last Modification",
+	},
+	{
+		"name": "RET-RULE-ADDRESS",
+		"doc_type": "Address",
+		"action_type": "Anonymize",
+		"data_retention_period": 1095,
+		"reference_date": "Document Last Modification",
+	},
+	{
+		"name": "RET-RULE-COMMUNICATION",
+		"doc_type": "Communication",
+		"action_type": "Anonymize",
+		"data_retention_period": 1095,
+		"reference_date": "Document Creation",
+	},
+	{
+		"name": "RET-RULE-COMMENT",
+		"doc_type": "Comment",
+		"action_type": "Anonymize",
+		"data_retention_period": 730,
+		"reference_date": "Document Creation",
+	},
+	{
+		"name": "RET-RULE-ACCESS-LOG",
+		"doc_type": "Access Log",
+		"action_type": "Delete",
+		"data_retention_period": 365,
+		"reference_date": "Document Creation",
+	},
+	{
+		"name": "RET-RULE-ACTIVITY-LOG",
+		"doc_type": "Activity Log",
+		"action_type": "Delete",
+		"data_retention_period": 365,
+		"reference_date": "Document Creation",
+	},
+	{
+		"name": "RET-RULE-EMAIL-GROUP-MEMBER",
+		"doc_type": "Email Group Member",
+		"action_type": "Delete",
+		"data_retention_period": 1095,
+		"reference_date": "Document Last Modification",
+	},
+	{
+		"name": "RET-RULE-EMAIL-UNSUBSCRIBE",
+		"doc_type": "Email Unsubscribe",
+		"action_type": "Delete",
+		"data_retention_period": 1825,
+		"reference_date": "Document Creation",
+	},
+	{
+		"name": "RET-RULE-PD-DELETION-REQUEST",
+		"doc_type": "Personal Data Deletion Request",
+		"action_type": "Delete",
+		"data_retention_period": 1095,
+		"reference_date": "Document Creation",
+	},
+]
+
 
 class TestDataRetentionPolicy(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("Data Retention Policy")
 		frappe.db.delete("Data Retention Log")
 
-	def create_policy(self, doctype, action_type="Anonymize", period=365) -> DataRetentionPolicy:
+	def create_policy(self, doctype, action_type="Anonymize", period=365) -> "DataRetentionPolicy":
 		policy: DataRetentionPolicy = frappe.get_doc(
 			{
 				"doctype": "Data Retention Policy",
@@ -139,3 +215,226 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		policy.execute_policy()
 
 		self.assertFalse(frappe.db.exists("Communication", comm.name))
+
+	def test_disabled_policy_not_executed(self):
+		"""A disabled policy must be skipped by execute_all_policies."""
+		from frappe.core.doctype.data_retention_policy.data_retention_policy import execute_all_policies
+
+		log: AccessLog = frappe.get_doc(
+			{
+				"doctype": "Access Log",
+				"user": "Administrator",
+				"method": "GET",
+				"page": "Dashboard",
+			}
+		).insert(ignore_permissions=True)  # type: ignore
+		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
+
+		policy = self.create_policy("Access Log", action_type="Delete")
+		frappe.db.set_value("Data Retention Policy", policy.name, "disabled", 1)
+
+		execute_all_policies()
+
+		self.assertTrue(
+			frappe.db.exists("Access Log", log.name),
+			"Disabled policy must not process records",
+		)
+
+	def test_not_yet_expired_records_are_skipped(self):
+		"""Records within the retention window must not be processed."""
+		log: AccessLog = frappe.get_doc(
+			{
+				"doctype": "Access Log",
+				"user": "Administrator",
+				"method": "GET",
+				"page": "Dashboard",
+			}
+		).insert(ignore_permissions=True)  # type: ignore
+		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -1))
+
+		policy = self.create_policy("Access Log", action_type="Delete", period=365)
+		policy.execute_policy()
+
+		self.assertTrue(
+			frappe.db.exists("Access Log", log.name),
+			"Record within retention window must not be deleted",
+		)
+
+
+class TestStandardDataRetentionPolicies(IntegrationTestCase):
+	"""Tests for the standard policy JSON files and their protection."""
+
+	def setUp(self):
+		frappe.db.delete("Data Retention Policy")
+		frappe.db.delete("Data Retention Log")
+
+	# ------------------------------------------------------------------ #
+	# Helpers                                                              #
+	# ------------------------------------------------------------------ #
+
+	def _standard_policy_path(self, policy_name: str) -> str:
+		scrubbed = frappe.scrub(policy_name)
+		return frappe.get_app_path("frappe", "core", "data_retention_policy", scrubbed, f"{scrubbed}.json")
+
+	def _load_policy_file(self, policy_name: str) -> dict:
+		path = self._standard_policy_path(policy_name)
+		self.assertTrue(os.path.exists(path), f"Standard policy file missing: {path}")
+		with open(path) as f:
+			return json.load(f)
+
+	def _insert_standard_policy(self, spec: dict) -> "DataRetentionPolicy":
+		"""Insert a standard policy record, bypassing the import-only guard via in_import."""
+		frappe.flags.in_import = True
+		try:
+			doc = frappe.get_doc(
+				{
+					"doctype": "Data Retention Policy",
+					"name": spec["name"],
+					"doc_type": spec["doc_type"],
+					"action_type": spec["action_type"],
+					"data_retention_period": spec["data_retention_period"],
+					"reference_date": spec["reference_date"],
+					"is_standard": 1,
+				}
+			)
+			doc.flags.ignore_permissions = True
+			doc.insert()
+		finally:
+			frappe.flags.in_import = False
+		return doc  # type: ignore
+
+	def _with_production_mode(self):
+		"""Context manager that disables developer_mode and in_test."""
+
+		class _Ctx:
+			def __init__(self_):
+				self_._prev_dev = frappe.local.conf.get("developer_mode")
+
+			def __enter__(self_):
+				frappe.local.conf["developer_mode"] = 0
+				frappe.flags.in_test = False
+				return self_
+
+			def __exit__(self_, *_):
+				if self_._prev_dev:
+					frappe.local.conf["developer_mode"] = self_._prev_dev
+				else:
+					frappe.local.conf.pop("developer_mode", None)
+				frappe.flags.in_test = True
+
+		return _Ctx()
+
+	# ------------------------------------------------------------------ #
+	# File-level tests                                                     #
+	# ------------------------------------------------------------------ #
+
+	def test_standard_policy_files_exist(self):
+		"""Every standard policy must have a JSON file in the right location."""
+		for spec in STANDARD_POLICIES:
+			with self.subTest(policy=spec["name"]):
+				path = self._standard_policy_path(spec["name"])
+				self.assertTrue(os.path.exists(path), f"Missing: {path}")
+
+	def test_standard_policy_file_content(self):
+		"""Each JSON file must carry the expected field values."""
+		for spec in STANDARD_POLICIES:
+			with self.subTest(policy=spec["name"]):
+				data = self._load_policy_file(spec["name"])
+				self.assertEqual(data.get("is_standard"), 1, "is_standard must be 1")
+				self.assertEqual(data.get("doc_type"), spec["doc_type"])
+				self.assertEqual(data.get("action_type"), spec["action_type"])
+				self.assertEqual(data.get("data_retention_period"), spec["data_retention_period"])
+				self.assertEqual(data.get("reference_date"), spec["reference_date"])
+
+	def test_importable_doctypes_hook_registered(self):
+		"""'Data Retention Policy' must appear in the importable_doctypes hook."""
+		self.assertIn(
+			"Data Retention Policy",
+			frappe.get_hooks("importable_doctypes"),
+			"'Data Retention Policy' must be listed in importable_doctypes",
+		)
+
+	# ------------------------------------------------------------------ #
+	# Protection tests                                                     #
+	# ------------------------------------------------------------------ #
+
+	def test_standard_policy_cannot_be_modified_in_production(self):
+		"""Saving a standard policy in production (non-developer, non-import) must raise PermissionError."""
+		doc = self._insert_standard_policy(STANDARD_POLICIES[0])
+
+		with self._with_production_mode():
+			doc.data_retention_period = 9999
+			with self.assertRaises(frappe.PermissionError):
+				doc.save()
+
+	def test_standard_policy_disabled_toggle_is_allowed_in_production(self):
+		"""Toggling 'disabled' must be the one change permitted on a standard policy in production."""
+		doc = self._insert_standard_policy(STANDARD_POLICIES[1])
+
+		with self._with_production_mode():
+			doc.disabled = 1
+			doc.save()  # must NOT raise
+
+		self.assertEqual(
+			frappe.db.get_value("Data Retention Policy", doc.name, "disabled"),
+			1,
+		)
+
+	def test_standard_policy_cannot_be_deleted_in_production(self):
+		"""frappe.delete_doc on a standard policy must raise PermissionError in production."""
+		doc = self._insert_standard_policy(STANDARD_POLICIES[2])
+
+		try:
+			with self._with_production_mode():
+				with self.assertRaises(frappe.PermissionError):
+					frappe.delete_doc("Data Retention Policy", doc.name, force=True)
+		finally:
+			frappe.db.delete("Data Retention Policy", {"name": doc.name})
+
+	def test_import_flag_bypasses_deletion_guard(self):
+		"""frappe.flags.in_import must allow deleting a standard policy (for sync re-import)."""
+		doc = self._insert_standard_policy(STANDARD_POLICIES[3])
+
+		frappe.flags.in_import = True
+		try:
+			frappe.delete_doc("Data Retention Policy", doc.name, force=True)
+		finally:
+			frappe.flags.in_import = False
+
+		self.assertFalse(frappe.db.exists("Data Retention Policy", doc.name))
+
+	# ------------------------------------------------------------------ #
+	# execute_all_policies interaction                                     #
+	# ------------------------------------------------------------------ #
+
+	def test_disabled_standard_policy_not_executed(self):
+		"""A disabled standard policy must be skipped by execute_all_policies."""
+		from frappe.core.doctype.data_retention_policy.data_retention_policy import execute_all_policies
+
+		log: AccessLog = frappe.get_doc(
+			{
+				"doctype": "Access Log",
+				"user": "Administrator",
+				"method": "GET",
+				"page": "Dashboard",
+			}
+		).insert(ignore_permissions=True)  # type: ignore
+		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
+
+		doc = self._insert_standard_policy(
+			{
+				"name": "RET-RULE-ACCESS-LOG",
+				"doc_type": "Access Log",
+				"action_type": "Delete",
+				"data_retention_period": 365,
+				"reference_date": "Document Creation",
+			}
+		)
+		frappe.db.set_value("Data Retention Policy", doc.name, "disabled", 1)
+
+		execute_all_policies()
+
+		self.assertTrue(
+			frappe.db.exists("Access Log", log.name),
+			"Disabled standard policy must not process records",
+		)

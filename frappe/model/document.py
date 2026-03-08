@@ -1092,6 +1092,7 @@ class Document(BaseDocument):
 			)
 
 		if not self.meta.issingle and self._action != "discard":
+			print(self.docstatus, previous.docstatus)
 			self.check_docstatus_transition(previous.docstatus)
 
 	def check_docstatus_transition(self, to_docstatus):

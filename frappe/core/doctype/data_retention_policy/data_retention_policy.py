@@ -3,7 +3,6 @@
 
 import hashlib
 import random
-import string
 
 import frappe
 from frappe.model import attachment_fieldtypes, datetime_fields, numeric_fieldtypes
@@ -26,11 +25,49 @@ class DataRetentionPolicy(Document):
 		data_retention_period: DF.Int
 		doc_type: DF.Link
 		exclusions: DF.Code | None
+		is_standard: DF.Check
 		naming_series: DF.Literal["RET-RULE-.YYYY.-"]
 		reference_date: DF.Literal[
 			"", "Document Creation", "Document Last Modification", "Other Document Date Field"
 		]
 	# end: auto-generated types
+
+	def validate(self):
+		if (
+			self.is_standard
+			and not frappe.local.conf.get("developer_mode")
+			and not frappe.flags.in_import
+			and not frappe.flags.in_migrate
+			and not frappe.flags.in_install
+		):
+			original = frappe.db.get_value(
+				"Data Retention Policy",
+				self.name,
+				["action_type", "data_retention_period", "doc_type", "reference_date"],
+				as_dict=True,
+			)
+			if original:
+				frappe.throw(
+					frappe._(
+						"Standard Data Retention Policies are managed by the application and cannot be modified."
+					),
+					frappe.PermissionError,
+				)
+
+	def before_delete(self):
+		if self.is_standard and not frappe.flags.in_import:
+			frappe.throw(
+				frappe._("Standard Data Retention Policies cannot be deleted."),
+				frappe.PermissionError,
+			)
+
+	def on_update(self):
+		self.export_doc()
+
+	def export_doc(self):
+		from frappe.modules.utils import export_module_json
+
+		export_module_json(self, self.is_standard, "Core")
 
 	def execute_policy(self):
 		"""Exécute une politique spécifique"""

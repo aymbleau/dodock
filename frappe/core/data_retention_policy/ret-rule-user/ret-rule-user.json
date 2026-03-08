@@ -1,0 +1,14 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 1825,
+ "doc_type": "User",
+ "docstatus": 1,
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "modified": "2026-03-08 00:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "RET-RULE-USER",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "owner": "Administrator",
+ "reference_date": "Document Last Modification"
+}

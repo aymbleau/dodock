@@ -32,6 +32,7 @@
    "fieldname": "comment_email",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Comment Email"
   },
   {
@@ -43,6 +44,7 @@
    "fieldname": "comment_by",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Comment By"
   },
   {
@@ -96,11 +98,12 @@
    "fieldname": "ip_address",
    "fieldtype": "Data",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "IP Address"
   }
  ],
  "links": [],
- "modified": "2024-11-20 13:54:26.203970",
+ "modified": "2026-03-08 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Comment",

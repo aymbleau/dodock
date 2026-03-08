@@ -1,4 +1,4 @@
-frappe.views.list_overlay = class BaseListOverlay {
+frappe.views.dodock_drawer = class BaseDrawer {
 	// @dokos
 	/**
 	 * @param {string} title - The title of the overlay.

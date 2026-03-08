@@ -324,7 +324,7 @@ frappe.views.BaseList = class BaseList {
 			return;
 		}
 
-		this.list_sidebar_overlay = new frappe.views.list_overlay({
+		this.list_sidebar_overlay = new frappe.views.dodock_drawer({
 			title: this.overlay_title,
 			parent: this.$page.find(".page-overlay"),
 		});

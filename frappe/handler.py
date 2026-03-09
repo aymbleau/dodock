@@ -235,7 +235,6 @@ def upload_file():
 		is_whitelisted(method)
 		return method()
 	else:
-		# @dokos: Add tags on import
 		doc = frappe.get_doc(
 			{
 				"doctype": "File",
@@ -249,13 +248,10 @@ def upload_file():
 				"content": content,
 			}
 		)
+		funcs = frappe.get_hooks("after_upload_file")
+		for func in funcs:
+			doc = frappe.call(func, doc=doc)
 		doc.save(ignore_permissions=ignore_permissions)
-
-		if isinstance(tags, list):
-			for tag in tags:
-				doc.add_tag(tag)
-
-		return doc
 
 
 def check_write_permission(doctype: str | None = None, name: str | None = None):

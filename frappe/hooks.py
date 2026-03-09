@@ -561,6 +561,9 @@ user_invitation = {
 }
 
 
+importable_doctypes = ["Data Retention Policy"]
+
+
 add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,

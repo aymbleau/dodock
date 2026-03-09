@@ -38,6 +38,7 @@
   {
    "fieldname": "address_title",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Address Title"
   },
   {
@@ -52,6 +53,7 @@
   {
    "fieldname": "address_line1",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Address Line 1",
    "length": 240,
    "reqd": 1
@@ -59,6 +61,7 @@
   {
    "fieldname": "address_line2",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Address Line 2",
    "length": 240
   },
@@ -67,6 +70,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "City/Town",
    "reqd": 1,
    "search_index": 1
@@ -74,11 +78,13 @@
   {
    "fieldname": "county",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "County"
   },
   {
    "fieldname": "state",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "State/Province"
   },
   {
@@ -94,6 +100,7 @@
   {
    "fieldname": "pincode",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Postal Code",
    "search_index": 1
   },
@@ -105,18 +112,21 @@
   {
    "fieldname": "email_id",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Email Address",
    "options": "Email"
   },
   {
    "fieldname": "phone",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Phone",
    "options": "Phone"
   },
   {
    "fieldname": "fax",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Fax"
   },
   {
@@ -157,13 +167,14 @@
   {
    "fieldname": "map_location",
    "fieldtype": "Geolocation",
+   "is_personal_identification_data": 1,
    "label": "Geolocation"
   }
  ],
  "icon": "fa fa-map-marker",
  "idx": 5,
  "links": [],
- "modified": "2025-08-08 17:27:14.527375",
+ "modified": "2026-03-08 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Address",

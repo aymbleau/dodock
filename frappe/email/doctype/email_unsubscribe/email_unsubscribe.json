@@ -15,6 +15,7 @@
    "fieldname": "email",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Email",
    "reqd": 1,
    "search_index": 1
@@ -43,7 +44,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-23 16:03:24.894291",
+ "modified": "2026-03-08 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Unsubscribe",

@@ -3,6 +3,7 @@
 
 frappe.ui.form.on("Data Retention Policy", {
 	refresh(frm) {
+		frm.trigger("handle_standard_policy");
 		frm.trigger("render_filters_table");
 		frm.trigger("show_deletion_warning");
 		frm.trigger("set_custom_reference_date_options");
@@ -26,10 +27,38 @@ frappe.ui.form.on("Data Retention Policy", {
 		frm.trigger("render_dashboard");
 	},
 
+	doc_type(frm) {
+		frm.set_value("exclusions", "[]");
+		frm.trigger("render_filters_table");
+		frm.trigger("set_custom_reference_date_options");
+		frm.trigger("render_dashboard");
+	},
+
+	handle_standard_policy(frm) {
+		if (!frm.doc.is_standard) return;
+
+		frm.set_intro(
+			__(
+				"This is a standard policy provided by the application. Only the <b>Disabled</b> field can be modified."
+			),
+			"blue"
+		);
+
+		const readonly_fields = [
+			"doc_type",
+			"module",
+			"data_retention_period",
+			"action_type",
+			"reference_date",
+			"custom_reference_date",
+		];
+		readonly_fields.forEach((fieldname) => {
+			frm.set_df_property(fieldname, "read_only", 1);
+		});
+	},
+
 	show_deletion_warning(frm) {
-		if (frm.doc.docstatus != 1) {
-			return;
-		}
+		if (frm.doc.is_standard) return;
 
 		frm.set_intro(null);
 		if (frm.doc.action_type === "Delete") {
@@ -40,13 +69,6 @@ frappe.ui.form.on("Data Retention Policy", {
 				"blue"
 			);
 		}
-	},
-
-	doc_type(frm) {
-		frm.set_value("exclusions", "[]");
-		frm.trigger("render_filters_table");
-		frm.trigger("set_custom_reference_date_options");
-		frm.trigger("render_dashboard");
 	},
 
 	set_custom_reference_date_options(frm) {
@@ -131,7 +153,7 @@ frappe.ui.form.on("Data Retention Policy", {
 			table.find("tbody").append(filter_row);
 		}
 
-		if (frm.doc.docstatus == 0) {
+		if (frm.doc.docstatus == 0 && !frm.doc.is_standard) {
 			table.on("click", () => {
 				if (!frm.doc.doc_type) {
 					frappe.msgprint(__("Please select DocType first"));

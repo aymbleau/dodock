@@ -1,376 +1,374 @@
-.dodock {
-	:root {
-		--desktop-blur: blur(10.2px);
-		--desktop-modal-width: 590px;
-		--desktop-modal-height: 450px;
-		--folder-thumbnail-icon-height: 12px;
-		--folder-icon-background-color: var(--surface-gray-1);
-		--desktop-modal-radius: 30px;
-		--desktop-icon-line-height: 115%;
-	}
+:root {
+	--desktop-blur: blur(10.2px);
+	--desktop-modal-width: 590px;
+	--desktop-modal-height: 450px;
+	--folder-thumbnail-icon-height: 12px;
+	--folder-icon-background-color: var(--surface-gray-1);
+	--desktop-modal-radius: 30px;
+	--desktop-icon-line-height: 115%;
+}
 
-	[data-theme="dark"] {
-		--folder-icon-background-color: #2b2b2b;
-	}
+[data-theme="dark"] {
+	--folder-icon-background-color: #2b2b2b;
+}
 
-	.desktop-modal-body {
-		.icons-container {
-			.icon-title {
-				white-space: wrap;
-			}
+.desktop-modal-body {
+	.icons-container {
+		.icon-title {
+			white-space: wrap;
 		}
 	}
+}
 
-	/* All styles scoped to .desktop-modal-wrapper */
-	.desktop-modal-wrapper {
+/* All styles scoped to .desktop-modal-wrapper */
+.desktop-modal-wrapper {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+
+	// Always hide buttons with hide-button class
+	.hide-button {
+		display: none !important;
+	}
+
+	.desktop-modal-desktop-wrapper {
+		max-width: 100%;
+		width: 100%;
+		flex: 1;
 		display: flex;
-		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.desktop-modal-desktop-container {
+		width: 100%;
 		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+	}
 
-		// Always hide buttons with hide-button class
-		.hide-button {
-			display: none !important;
+	.desktop-modal-icons-container {
+		display: flex;
+		flex-direction: row;
+		width: 100%;
+		height: 100%;
+		transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		will-change: transform;
+	}
+
+	.desktop-modal-icons {
+		min-width: 100%;
+		height: 100%;
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		grid-template-rows: repeat(4, 1fr);
+		gap: 10px;
+		padding: 20px 5%;
+		justify-items: center;
+		align-items: center;
+		box-sizing: border-box;
+		align-content: center;
+		justify-content: center;
+	}
+
+	.desktop-icon {
+		display: flex;
+		height: unset;
+		width: 127px;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		position: relative;
+		text-decoration: none !important;
+		color: inherit;
+		transition: transform 0.2s;
+
+		&:hover {
+			transform: scale(1.05);
+		}
+	}
+
+	.icon-container {
+		width: 60px;
+		height: 60px;
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--surface-gray-3);
+		overflow: hidden;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		flex-shrink: 0;
+
+		img {
+			width: 60px;
+			height: 60px;
+			object-fit: cover;
 		}
 
-		.desktop-modal-desktop-wrapper {
-			max-width: 100%;
-			width: 100%;
-			flex: 1;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			overflow: hidden;
-			position: relative;
+		.icon {
+			width: 32px !important;
+			height: 32px !important;
+		}
+	}
+
+	.icon-caption {
+		text-align: center;
+		width: 100%;
+	}
+
+	.icon-title {
+		font-weight: var(--weight-medium);
+		font-size: var(--text-md);
+		white-space: wrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 1.2;
+	}
+
+	.icon-subtitle {
+		display: none;
+	}
+
+	/* Nav Arrows */
+	.desktop-nav-arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 50px;
+		height: 50px;
+		background: rgba(255, 255, 255, 0.3);
+		backdrop-filter: blur(10px);
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		z-index: 100;
+		transition: all 0.2s ease;
+		color: var(--text-color);
+		opacity: 1;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+
+		&:hover {
+			background: rgba(255, 255, 255, 0.5);
+			transform: translateY(-50%) scale(1.1);
 		}
 
-		.desktop-modal-desktop-container {
-			width: 100%;
-			height: 100%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			position: relative;
+		&.disabled {
+			opacity: 0.2;
+			cursor: not-allowed;
+			pointer-events: none;
 		}
 
-		.desktop-modal-icons-container {
-			display: flex;
-			flex-direction: row;
-			width: 100%;
-			height: 100%;
-			transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-			will-change: transform;
+		&.left-arrow {
+			left: 30px;
 		}
 
-		.desktop-modal-icons {
-			min-width: 100%;
-			height: 100%;
-			display: grid;
-			grid-template-columns: repeat(6, 1fr);
-			grid-template-rows: repeat(4, 1fr);
-			gap: 10px;
-			padding: 20px 5%;
-			justify-items: center;
-			align-items: center;
-			box-sizing: border-box;
-			align-content: center;
-			justify-content: center;
+		&.right-arrow {
+			right: 30px;
+		}
+
+		svg {
+			width: 26px;
+			height: 26px;
+		}
+	}
+
+	/* Back Button */
+	.desktop-back-button {
+		position: absolute;
+		top: 0px;
+		left: 10px;
+		cursor: pointer;
+		padding: 8px;
+		border-radius: 50%;
+		background: var(--surface-gray-2);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 110;
+		transition: background 0.2s;
+	}
+
+	.desktop-back-button:hover {
+		background: var(--surface-gray-4);
+	}
+
+	/* Légende du raccourci en bas */
+	.desktop-shortcut-legend {
+		padding: 10px;
+		display: flex;
+		justify-content: center;
+		opacity: 0.6;
+		flex-shrink: 0;
+	}
+
+	.desktop-shortcut-legend table {
+		font-size: var(--text-xs);
+		border-collapse: collapse;
+	}
+
+	.desktop-shortcut-legend kbd {
+		background-color: var(--control-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 3px;
+		padding: 2px 4px;
+		font-family: monospace;
+	}
+
+	/* Page Indicators */
+	.page-indicator-container {
+		position: absolute;
+		bottom: 30px;
+		width: 100%;
+		display: flex;
+		justify-content: center;
+		gap: 12px;
+		z-index: 100;
+	}
+
+	.page-indicator {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.2);
+		transition: background 0.3s, transform 0.2s;
+		cursor: pointer;
+
+		&.active-page {
+			background: rgba(0, 0, 0, 0.6);
+			transform: scale(1.3);
+		}
+	}
+
+	/* Folder Thumbnails - Fixed */
+	.folder-icon {
+		background-color: var(--folder-icon-background-color) !important;
+		padding: 6px !important;
+		border-radius: 18px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+
+		.icons-container {
+			width: 100% !important;
+			height: 100% !important;
+		}
+
+		.icons {
+			display: grid !important;
+			grid-template-columns: repeat(3, 1fr) !important;
+			grid-template-rows: repeat(3, 1fr) !important;
+			gap: 3px !important;
+			padding: 0 !important;
+			min-width: unset !important;
+			width: 100% !important;
+			height: 100% !important;
+			min-height: unset !important;
 		}
 
 		.desktop-icon {
-			display: flex;
-			height: unset;
-			width: 127px;
-			flex-direction: column;
-			align-items: center;
-			justify-content: flex-start;
-			gap: 8px;
-			position: relative;
-			text-decoration: none !important;
-			color: inherit;
-			transition: transform 0.2s;
+			width: 100% !important;
+			height: 100% !important;
+			padding: 0 !important;
+			gap: 0 !important;
+			min-height: unset !important;
+			max-height: 20px !important;
+
+			.icon-container {
+				width: 20px !important;
+				height: 20px !important;
+				min-width: 20px !important;
+				min-height: 20px !important;
+				border-radius: 4px !important;
+				box-shadow: none !important;
+				background: rgba(255, 255, 255, 0.5) !important;
+
+				img {
+					width: 100% !important;
+					height: 100% !important;
+					object-fit: cover !important;
+				}
+
+				.icon {
+					width: 12px !important;
+					height: 12px !important;
+				}
+			}
+
+			.icon-caption {
+				display: none !important;
+			}
 
 			&:hover {
-				transform: scale(1.05);
+				transform: none !important;
 			}
 		}
 
-		.icon-container {
-			width: 60px;
-			height: 60px;
-			border-radius: 12px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			background-color: var(--surface-gray-3);
-			overflow: hidden;
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-			flex-shrink: 0;
+		// Hide navigation elements in folder thumbnails
+		.desktop-nav-arrow,
+		.page-indicator-container,
+		.desktop-back-button {
+			display: none !important;
+		}
+	}
 
-			img {
-				width: 60px;
-				height: 60px;
-				object-fit: cover;
-			}
-
-			.icon {
-				width: 32px !important;
-				height: 32px !important;
-			}
+	/* Mobile */
+	@media screen and (max-width: 768px) {
+		.icons {
+			grid-template-columns: repeat(3, 1fr);
+			grid-template-rows: repeat(4, 1fr);
+			padding: 30px 5%;
+			gap: 10px;
 		}
 
-		.icon-caption {
-			text-align: center;
-			width: 100%;
+		.desktop-icon {
+			width: 90px;
+			height: 110px;
+			--desktop-icon-dimension: 65px;
+			gap: 8px;
 		}
 
-		.icon-title {
-			font-weight: var(--weight-medium);
-			font-size: var(--text-md);
-			white-space: wrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			line-height: 1.2;
-		}
-
-		.icon-subtitle {
+		.desktop-nav-arrow {
 			display: none;
 		}
 
-		/* Nav Arrows */
+		.page-indicator-container {
+			bottom: 20px;
+		}
+	}
+
+	/* Tablet */
+	@media screen and (min-width: 769px) and (max-width: 1024px) {
+		.icons {
+			padding: 35px 8%;
+			gap: 12px;
+		}
+
 		.desktop-nav-arrow {
-			position: absolute;
-			top: 50%;
-			transform: translateY(-50%);
-			width: 50px;
-			height: 50px;
-			background: rgba(255, 255, 255, 0.3);
-			backdrop-filter: blur(10px);
-			border-radius: 50%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			cursor: pointer;
-			z-index: 100;
-			transition: all 0.2s ease;
-			color: var(--text-color);
-			opacity: 1;
-			border: 1px solid rgba(255, 255, 255, 0.2);
-
-			&:hover {
-				background: rgba(255, 255, 255, 0.5);
-				transform: translateY(-50%) scale(1.1);
-			}
-
-			&.disabled {
-				opacity: 0.2;
-				cursor: not-allowed;
-				pointer-events: none;
-			}
-
 			&.left-arrow {
-				left: 30px;
+				left: 20px;
 			}
 
 			&.right-arrow {
-				right: 30px;
-			}
-
-			svg {
-				width: 26px;
-				height: 26px;
+				right: 20px;
 			}
 		}
+	}
 
-		/* Back Button */
-		.desktop-back-button {
-			position: absolute;
-			top: 0px;
-			left: 10px;
-			cursor: pointer;
-			padding: 8px;
-			border-radius: 50%;
-			background: var(--surface-gray-2);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			z-index: 110;
-			transition: background 0.2s;
-		}
-
-		.desktop-back-button:hover {
-			background: var(--surface-gray-4);
-		}
-
-		/* Légende du raccourci en bas */
-		.desktop-shortcut-legend {
-			padding: 10px;
-			display: flex;
-			justify-content: center;
-			opacity: 0.6;
-			flex-shrink: 0;
-		}
-
-		.desktop-shortcut-legend table {
-			font-size: var(--text-xs);
-			border-collapse: collapse;
-		}
-
-		.desktop-shortcut-legend kbd {
-			background-color: var(--control-bg);
-			border: 1px solid var(--border-color);
-			border-radius: 3px;
-			padding: 2px 4px;
-			font-family: monospace;
-		}
-
-		/* Page Indicators */
-		.page-indicator-container {
-			position: absolute;
-			bottom: 30px;
-			width: 100%;
-			display: flex;
-			justify-content: center;
-			gap: 12px;
-			z-index: 100;
-		}
-
-		.page-indicator {
-			width: 8px;
-			height: 8px;
-			border-radius: 50%;
-			background: rgba(0, 0, 0, 0.2);
-			transition: background 0.3s, transform 0.2s;
-			cursor: pointer;
-
-			&.active-page {
-				background: rgba(0, 0, 0, 0.6);
-				transform: scale(1.3);
-			}
-		}
-
-		/* Folder Thumbnails - Fixed */
-		.folder-icon {
-			background-color: var(--folder-icon-background-color) !important;
-			padding: 6px !important;
-			border-radius: 18px;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
-
-			.icons-container {
-				width: 100% !important;
-				height: 100% !important;
+	/* Large Desktop */
+	@media screen and (min-width: 1400px) {
+		.desktop-nav-arrow {
+			&.left-arrow {
+				left: 50px;
 			}
 
-			.icons {
-				display: grid !important;
-				grid-template-columns: repeat(3, 1fr) !important;
-				grid-template-rows: repeat(3, 1fr) !important;
-				gap: 3px !important;
-				padding: 0 !important;
-				min-width: unset !important;
-				width: 100% !important;
-				height: 100% !important;
-				min-height: unset !important;
-			}
-
-			.desktop-icon {
-				width: 100% !important;
-				height: 100% !important;
-				padding: 0 !important;
-				gap: 0 !important;
-				min-height: unset !important;
-				max-height: 20px !important;
-
-				.icon-container {
-					width: 20px !important;
-					height: 20px !important;
-					min-width: 20px !important;
-					min-height: 20px !important;
-					border-radius: 4px !important;
-					box-shadow: none !important;
-					background: rgba(255, 255, 255, 0.5) !important;
-
-					img {
-						width: 100% !important;
-						height: 100% !important;
-						object-fit: cover !important;
-					}
-
-					.icon {
-						width: 12px !important;
-						height: 12px !important;
-					}
-				}
-
-				.icon-caption {
-					display: none !important;
-				}
-
-				&:hover {
-					transform: none !important;
-				}
-			}
-
-			// Hide navigation elements in folder thumbnails
-			.desktop-nav-arrow,
-			.page-indicator-container,
-			.desktop-back-button {
-				display: none !important;
-			}
-		}
-
-		/* Mobile */
-		@media screen and (max-width: 768px) {
-			.icons {
-				grid-template-columns: repeat(3, 1fr);
-				grid-template-rows: repeat(4, 1fr);
-				padding: 30px 5%;
-				gap: 10px;
-			}
-
-			.desktop-icon {
-				width: 90px;
-				height: 110px;
-				--desktop-icon-dimension: 65px;
-				gap: 8px;
-			}
-
-			.desktop-nav-arrow {
-				display: none;
-			}
-
-			.page-indicator-container {
-				bottom: 20px;
-			}
-		}
-
-		/* Tablet */
-		@media screen and (min-width: 769px) and (max-width: 1024px) {
-			.icons {
-				padding: 35px 8%;
-				gap: 12px;
-			}
-
-			.desktop-nav-arrow {
-				&.left-arrow {
-					left: 20px;
-				}
-
-				&.right-arrow {
-					right: 20px;
-				}
-			}
-		}
-
-		/* Large Desktop */
-		@media screen and (min-width: 1400px) {
-			.desktop-nav-arrow {
-				&.left-arrow {
-					left: 50px;
-				}
-
-				&.right-arrow {
-					right: 50px;
-				}
+			&.right-arrow {
+				right: 50px;
 			}
 		}
 	}

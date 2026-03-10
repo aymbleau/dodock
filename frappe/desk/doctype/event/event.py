@@ -196,7 +196,7 @@ class Event(WebsiteGenerator):
 			return
 
 		for participant in self.event_participants:
-			if communications := frappe.get_all(
+			if communications := frappe.get_docs(
 				"Communication",
 				filters=[
 					["Communication", "reference_doctype", "=", self.doctype],
@@ -204,12 +204,10 @@ class Event(WebsiteGenerator):
 					["Communication Link", "link_doctype", "=", "Contact"],
 					["Communication Link", "link_name", "=", participant.contact],
 				],
-				pluck="name",
 				distinct=True,
 			):
-				for comm in communications:
-					communication = frappe.get_doc("Communication", comm)
-					self.update_communication(self.event_participants, communication)  # @dokos
+				for communication in communications:
+					self.update_communication(participant, communication)
 			else:
 				meta = frappe.get_meta("Contact")
 				if hasattr(meta, "allow_events_in_timeline") and meta.allow_events_in_timeline == 1:

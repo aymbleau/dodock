@@ -6,17 +6,20 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "dashboard_html",
   "section_break_gmvs",
   "doc_type",
   "is_standard",
   "module",
-  "disabled",
-  "data_retention_period",
   "column_break_zsyu",
-  "action_type",
+  "disabled",
+  "section_break_rules",
+  "data_retention_period",
   "reference_date",
   "custom_reference_date",
+  "column_break_action",
+  "action_type",
+  "section_break_summary",
+  "dashboard_html",
   "section_break_lkop",
   "filters",
   "exclusions",
@@ -28,16 +31,6 @@
   {
    "fieldname": "section_break_gmvs",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Data Retention Policy",
-   "print_hide": 1,
-   "read_only": 1,
-   "search_index": 1
   },
   {
    "fieldname": "doc_type",
@@ -58,13 +51,23 @@
    "fieldname": "module",
    "fieldtype": "Link",
    "label": "Module",
-   "options": "Module Def"
+   "options": "Module Def",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_zsyu",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "section_break_rules",
+   "fieldtype": "Section Break",
+   "label": "Retention Settings"
   },
   {
    "fieldname": "data_retention_period",
@@ -75,7 +78,23 @@
    "reqd": 1
   },
   {
-   "fieldname": "column_break_zsyu",
+   "default": "Document Creation",
+   "fieldname": "reference_date",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Reference Date",
+   "options": "\nDocument Creation\nDocument Last Modification\nOther Document Date Field",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.reference_date==\"Other Document Date Field\"",
+   "fieldname": "custom_reference_date",
+   "fieldtype": "Select",
+   "label": "Custom Reference Date",
+   "mandatory_depends_on": "eval:doc.reference_date==\"Other Document Date Field\""
+  },
+  {
+   "fieldname": "column_break_action",
    "fieldtype": "Column Break"
   },
   {
@@ -88,13 +107,28 @@
    "reqd": 1
   },
   {
-   "default": "Document Creation",
-   "fieldname": "reference_date",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Reference Date",
-   "options": "\nDocument Creation\nDocument Last Modification\nOther Document Date Field",
-   "reqd": 1
+   "fieldname": "section_break_summary",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "dashboard_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "section_break_lkop",
+   "fieldtype": "Section Break",
+   "label": "Exclusion Filters"
+  },
+  {
+   "fieldname": "filters",
+   "fieldtype": "HTML",
+   "label": "Filters"
+  },
+  {
+   "fieldname": "exclusions",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Exclusions"
   },
   {
    "fieldname": "section_break_ojeb",
@@ -109,37 +143,21 @@
    "options": "RET-RULE-.YYYY.-"
   },
   {
-   "fieldname": "section_break_lkop",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "filters",
-   "fieldtype": "HTML",
-   "label": "Filters"
-  },
-  {
-   "fieldname": "exclusions",
-   "fieldtype": "Code",
-   "hidden": 1,
-   "label": "Exclusions"
-  },
-  {
-   "fieldname": "dashboard_html",
-   "fieldtype": "HTML"
-  },
-  {
-   "depends_on": "eval:doc.reference_date==\"Other Document Date Field\"",
-   "fieldname": "custom_reference_date",
-   "fieldtype": "Select",
-   "label": "Custom Reference Date",
-   "mandatory_depends_on": "eval:doc.reference_date==\"Other Document Date Field\""
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Data Retention Policy",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 0,
  "links": [],
- "modified": "2026-03-08 12:00:00.000000",
+ "modified": "2026-03-09 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Data Retention Policy",

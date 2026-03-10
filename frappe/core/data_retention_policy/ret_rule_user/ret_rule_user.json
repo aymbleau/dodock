@@ -12,5 +12,6 @@
  "name": "RET-RULE-USER",
  "naming_series": "RET-RULE-.YYYY.-",
  "owner": "Administrator",
- "reference_date": "Document Last Modification"
+ "custom_reference_date": "last_active",
+ "reference_date": "Other Document Date Field"
 }

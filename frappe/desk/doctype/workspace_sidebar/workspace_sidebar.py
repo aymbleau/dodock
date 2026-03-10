@@ -56,10 +56,73 @@ class WorkspaceSidebar(Document):
 		if frappe.flags.in_migrate or frappe.flags.in_patch or frappe.flags.in_install:
 			return
 
-		frappe.throw(
-			_(
-				"{0} is an archive of the previous navigation and can no longer be edited. "
-				"Customize the module's sidebar instead."
-			).format(frappe.bold(self.name or self._DOCTYPE_NAME)),
-			title=_("Not Editable"),
+		sidebar_name = f"My Workspaces-{workspace.for_user}"
+		existing_sidebar = frappe.db.exists("Workspace Sidebar", sidebar_name)
+
+		if existing_sidebar:
+			private_sidebar = frappe.get_doc("Workspace Sidebar", existing_sidebar)
+		else:
+			# clone sidebar
+			base_sidebar = frappe.get_doc("Workspace Sidebar", "My Workspaces")
+			private_sidebar = frappe.copy_doc(base_sidebar)
+			private_sidebar.title = sidebar_name
+			private_sidebar.for_user = workspace.for_user
+			private_sidebar.owner = workspace.for_user
+			private_sidebar.items = []
+
+		sidebar_item = {
+			"label": workspace.title,
+			"type": "Link",
+			"link_to": f"{workspace.title}-{workspace.for_user}",
+			"link_type": "Workspace",
+			"icon": workspace.icon,
+		}
+
+		private_sidebar.append("items", sidebar_item)
+
+		if existing_sidebar:
+			private_sidebar.save()
+		else:
+			private_sidebar.insert()
+
+	except Exception as e:
+		frappe.log_error(title="Error in Adding Private Workspaces", message=e)
+
+
+@site_cache()
+def auto_generate_sidebar_from_module():
+	"""Auto generate sidebar from module"""
+	sidebars = []
+	for module in frappe.get_all("Module Def", pluck="name"):
+		if not (
+			frappe.db.exists("Workspace Sidebar", {"module": module, "for_user": None})
+			or frappe.db.exists("Workspace Sidebar", {"name": module, "for_user": None})
+		):
+			module_info = get_module_info(module)
+			sidebar_items = create_sidebar_items(module_info)
+			sidebar = frappe.new_doc("Workspace Sidebar")
+			sidebar.title = module
+			sidebar.items = sidebar_items
+			sidebar.module = module
+			sidebar.header_icon = "hammer"
+			sidebars.append(sidebar)
+	return sidebars
+
+
+def get_module_info(module_name):
+	entities = ["Workspace", "Dashboard", "DocType", "Report", "Page"]
+	module_info = {}
+
+	for entity in entities:
+		module_info[entity] = {}
+		filters = [{"module": module_name}]
+		pluck = "name"
+		fieldnames = ["name"]
+		if entity.lower() == "doctype":
+			filters.append({"istable": 0})
+		if entity.lower() == "page":
+			fieldnames.append("title")
+			pluck = None
+		module_info[entity] = frappe.get_all(
+			entity, filters=filters, fields=fieldnames, pluck=pluck, order_by="creation asc"
 		)

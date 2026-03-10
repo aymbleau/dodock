@@ -84,67 +84,97 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 			},
 			{ group: "", options: this.system_items() },
 		];
-	}
-
-	// Where a Navbar Settings row or a help link points, as menu-row fields.
-	//
-	// Both kinds are rows the site authored, and either may name a page inside the site or a page
-	// outside it. An in-site path stays a plain link: the panel's rows are real anchors, and the
-	// desk's own click handler turns a desk path into a route without a reload. Anything on
-	// another origin opens in a new tab, which is where these rows have always sent you, and
-	// leaves the desk where it was.
-	link_fields(url) {
-		const external = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(url);
-		return external ? { href: url, target: "_blank" } : { href: url };
-	}
-
-	// Everything Navbar Settings contributes: its settings rows flat in the menu, and its help
-	// rows nested under one "Help" row, the shape the old header dropdown had. The whole block,
-	// and the rule above it, is absent when a site has neither.
-	//
-	// The help row is read afresh on every open because part of it is the help links for the page
-	// you are on, and those change with every navigation.
-	system_items() {
-		const navbar = this.navbar_items();
-		// Two sections, either of which may be empty; the row is worth offering only if something
-		// is under it.
-		const help = this.get_help_siblings();
-		if (help.some((section) => section.options.length)) {
-			navbar.push({
-				name: "help",
-				label: __("Help"),
-				icon: "info",
-				submenu: help,
-			});
-		}
-		return navbar;
-	}
-
-	// The rows a site put on its own menu, read from `Navbar Settings.settings_dropdown`: the
-	// standard items an app ships through the `standard_navbar_items` hook, plus anything a user
-	// added by hand. This is where they used to sit, before the header lost its dropdown; for a
-	// while after that they hung off the user menu at the foot of the sidebar instead.
-	//
-	// An item is a route or an action, the two kinds Navbar Settings offers. Its `condition` is a
-	// stored expression rather than a function, so it is wrapped in one the menu can call: the
-	// menu re-reads conditions on every open, and an item that only applies to some sites stays
-	// hidden on the rest.
-	navbar_items() {
-		return (frappe.boot.navbar_settings?.settings_dropdown || [])
-			.filter((item) => !item.hidden)
-			.map((item) => {
-				const row = {
-					name: item.name,
-					label: __(item.item_label),
-					icon: item.icon,
-				};
-				if (item.condition) {
-					row.condition = () => frappe.utils.eval(item.condition);
+		if (frappe.boot.desk_settings.notifications) {
+			let is_dark = frappe.ui.get_current_theme() === "dark";
+			this.dropdown_items.push(
+				{
+					label: "Session Defaults",
+					action: "frappe.ui.toolbar.setup_session_defaults()",
+					is_standard: 1,
+					icon: "sliders-horizontal",
+				},
+				{
+					label: "Reload",
+					action: "frappe.ui.toolbar.clear_cache()",
+					is_standard: 1,
+					icon: "rotate-ccw",
+				},
+				{
+					label: "Toggle Full Width",
+					action: "frappe.ui.toolbar.toggle_full_width()",
+					is_standard: 1,
+					icon: "maximize",
+				},
+				{
+					label: "Toggle Theme",
+					action: "new frappe.ui.ThemeSwitcher().show()",
+					is_standard: 1,
+					icon: is_dark ? "sun" : "moon",
+				},
+				{
+					name: "help",
+					label: "Help",
+					icon: "info",
+					items: this.get_help_siblings(),
+				},
+				{
+					name: "logout",
+					label: "Logout",
+					icon: "logout",
+					onClick: function () {
+						return frappe.app.logout();
+					},
 				}
-				if (item.item_type === "Route") {
-					Object.assign(row, this.link_fields(item.route));
-				} else if (item.item_type === "Action") {
-					row.onclick = () => frappe.utils.eval(item.action);
+			);
+		}
+		this.add_navbar_items();
+		this.make();
+		this.setup_app_switcher();
+		this.populate_dropdown_menu();
+		this.setup_select_options();
+	}
+	add_navbar_items() {
+		frappe.boot.navbar_settings.settings_dropdown.forEach((item) => {
+			item.label = item.item_label;
+			this.dropdown_items.push(item);
+		});
+	}
+	fetch_related_icons() {
+		let sibling_workspaces = [];
+		let workspaces_not_to_show = ["My Workspaces"];
+		if (frappe.current_app) {
+			let desktop_icons = [...frappe.boot.desktop_icons];
+			desktop_icons.splice(
+				desktop_icons.indexOf(frappe.utils.get_desktop_icon_by_label(this.title)),
+				1
+			);
+			let { folder_map, sibling_icons } = this.build_folder_map(desktop_icons);
+			sibling_icons.forEach((icon) => {
+				if (folder_map[icon.parent_icon]) return;
+				if (!workspaces_not_to_show.includes(icon.label)) {
+					let item = {
+						name: icon.label.toLowerCase(),
+						label: icon.label,
+						url: frappe.utils.get_route_for_icon(icon),
+					};
+					if (icon.icon_type == "Folder") {
+						let nested_items = folder_map[item.label];
+						nested_items.forEach((item) => {
+							this.get_icon_for_menu_item(item, item);
+						});
+						item.items = nested_items;
+					}
+					if (
+						frappe.utils.get_desktop_icon(icon.label, frappe.boot.desktop_icon_style)
+					) {
+						item.icon_url = frappe.utils.get_desktop_icon(
+							icon.label,
+							frappe.boot.desktop_icon_style
+						);
+					} else {
+						item.icon_html = frappe.utils.desktop_icon(icon.label, "gray", "sm");
+					}
+					sibling_workspaces.push(item);
 				}
 				return row;
 			});

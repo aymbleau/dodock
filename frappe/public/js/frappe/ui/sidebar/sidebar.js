@@ -83,9 +83,50 @@ frappe.ui.Sidebar = class Sidebar {
 			console.log(e);
 		}
 	}
-	// A companion app's rail is its host's (`Dock.mount_on`).
-	rail_host_for(app_name) {
-		return (frappe.boot.app_rail_host && frappe.boot.app_rail_host[app_name]) || app_name;
+	build_sidebar_module_map() {
+		for (const [key, value] of Object.entries(frappe.boot.workspace_sidebar_item)) {
+			if (value.module && !value.label.includes("My Workspaces")) {
+				if (!this.sidebar_module_map[value.module]) {
+					this.sidebar_module_map[value.module] = [];
+				}
+				this.sidebar_module_map[value.module].push(value.label);
+			}
+		}
+	}
+	choose_app_name() {
+		if (frappe.boot.app_name_style === "Default") return;
+
+		for (const app of frappe.boot.app_data) {
+			if (
+				app.workspaces.includes(this.sidebar_title) ||
+				(frappe.boot.workspace_sidebar_item[this.workspace_title] &&
+					app.app_name == frappe.boot.workspace_sidebar_item[this.workspace_title].app)
+			) {
+				this.header_subtitle = app.app_title;
+				frappe.current_app = app;
+				this.app_logo_url = app.app_logo_url;
+				return;
+			} else {
+				let app_name = frappe.boot.module_app[this.workspace_title];
+				if (app_name) {
+					let app_title = frappe.boot.app_data.find((f) => {
+						return f.app_name == app_name;
+					}).app_title;
+					this.header_subtitle = app_title;
+				} else {
+					this.header_subtitle = frappe.session.user;
+				}
+			}
+		}
+
+		const icon = frappe.boot.desktop_icons.find((i) => i.label === this.sidebar_title);
+		if (icon) {
+			this.header_subtitle = icon.parent_icon;
+		}
+
+		if (this.sidebar_title == "My Workspaces") {
+			this.header_subtitle = frappe.session.user;
+		}
 	}
 
 	setup_promotional_banners() {
@@ -811,10 +852,55 @@ frappe.ui.Sidebar = class Sidebar {
 	// Pick the sidebar for the route (see shell_for_route). highlight_active_item lights the row.
 	set_workspace_sidebar() {
 		try {
-			const route = frappe.get_route();
-			const target = this.shell_for_current_route(route);
+			let route = frappe.get_route();
+			let view, entity_name;
+			switch (route.length) {
+				case 1:
+					view = "Page";
+					entity_name = route[0];
+					break;
+				case 2:
+					view = route[0];
+					entity_name = route[1];
 
-			if (target && target !== this.current_module) this.select_shell(target);
+					if (frappe.boot.workspace_sidebar_item[entity_name.toLowerCase()]) {
+						frappe.app.sidebar.setup(entity_name);
+						return;
+					}
+					break;
+				case 3:
+					view = route[0];
+					entity_name = route[1];
+					if (route[0] == "Workspaces" && route[1] == "private") {
+						entity_name = route[2];
+					}
+					break;
+				default:
+					entity_name = route[1];
+			}
+			let sidebars = this.get_workspace_sidebars(entity_name);
+			this.preferred_sidebars = sidebars;
+			let module = router?.meta?.module;
+			if (this.sidebar_title && sidebars.includes(this.sidebar_title)) {
+				this.set_active_workspace_item();
+				return;
+			}
+			if (module) {
+				sidebars = this.filter_sidebars_from_app(
+					sidebars,
+					frappe.boot.module_app[module.toLowerCase()]
+				);
+			}
+			if (sidebars.length == 1) {
+				frappe.app.sidebar.setup(sidebars[0]);
+			} else if (sidebars.length > 1) {
+				let sidebar = this.get_workspace_for_module(module);
+				if (sidebars.includes(this.get_workspace_for_module(module))) {
+					frappe.app.sidebar.setup(sidebar);
+				}
+			} else if (module) {
+				this.show_sidebar_for_module(module);
+			}
 		} catch (e) {
 			console.error(e);
 		}

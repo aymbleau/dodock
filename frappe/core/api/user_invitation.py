@@ -8,7 +8,7 @@ from frappe.core.doctype.user_invitation.user_invitation import UserInvitation
 
 @frappe.whitelist(methods=["POST"])
 def invite_by_email(
-	emails: str, roles: list[str], redirect_to_path: str, app_name: str = "frappe", **kwargs: Any
+	emails: str, roles: list[str], redirect_to_path: str, app_name: str = "frappe", **kwargs
 ) -> dict[str, list[str]]:
 	UserInvitation.validate_role(app_name)
 

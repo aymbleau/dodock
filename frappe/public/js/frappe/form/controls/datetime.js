@@ -13,33 +13,16 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		} else if (value.toLowerCase() === "now") {
 			value = frappe.datetime.now_datetime();
 		}
-
-		// show the value in the user's format/timezone
-		const user_value = this.format_for_input(value);
-		this.$input && this.$input.val(user_value);
-
-		// @dokos: keep the datepicker's internal selection in sync with the actual value.
-		// The control (and its datepicker) is reused across documents, so a stale
-		// selection from a previously-opened doc can otherwise persist even though
-		// the input text is correct (e.g. calendar slot -> Back -> new slot). Compare
-		// against the value in the *user* timezone (user_to_obj(user_value)); the raw
-		// system `value` would be mis-converted. See fix(datetime): sync datepicker
-		// selection with field value (bd357fbf43).
-		const date_obj = frappe.datetime.user_to_obj(user_value);
-		let should_refresh = false;
-		if (this.datepicker.selectedDates.length > 0) {
-			const selected_date = this.datepicker.selectedDates[0];
-			should_refresh = Math.abs(selected_date - date_obj) > 0;
-		} else {
-			should_refresh = true;
-		}
-
+		const raw_value = value;
+		let should_refresh = this.last_value && this.last_value !== value;
+		value = this.format_for_input(value);
+		this.$input && this.$input.val(value);
 		if (should_refresh) {
-			// @dokos: guard the programmatic selectDate so onSelect doesn't fire a
-			// spurious "change" event (it would dirty the form and re-run handlers).
-			this._suppress_change = true;
-			this.datepicker.selectDate(date_obj);
-			this._suppress_change = false;
+			this.datepicker.selectDate(frappe.datetime.user_to_obj(value));
+		} else if (value && !this.datepicker.selectedDates.length) {
+			const date_obj = frappe.datetime.str_to_obj(raw_value);
+			this.datepicker.selectedDates = [date_obj];
+			this.datepicker.viewDate = date_obj;
 		}
 	}
 

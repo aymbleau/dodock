@@ -155,9 +155,34 @@ class DesktopPage {
 		$button.off("mouseenter.cloud-settings").on("mouseenter.cloud-settings", () => {
 			this.prefetch_cloud_settings_bundle(settings.bundle);
 		});
-
-		$button.off("click.cloud-settings").on("click.cloud-settings", () => {
-			this.open_cloud_settings(settings);
+	}
+	setup_context_menu() {
+		const me = this;
+		let menu_items = [
+			{
+				label: "Edit Layout",
+				icon: "edit",
+				condition: function () {
+					return !me.edit_mode;
+				},
+				onClick: function () {
+					frappe.new_desktop_icons = JSON.parse(JSON.stringify(frappe.desktop_icons));
+					me.start_editing_layout();
+				},
+			},
+			{
+				label: "Reset Layout",
+				icon: "rotate-ccw",
+				onClick: function () {
+					reset_to_default();
+					me.update();
+				},
+			},
+		];
+		frappe.ui.create_menu({
+			parent: this.wrapper,
+			menu_items: menu_items,
+			right_click: true,
 		});
 	}
 

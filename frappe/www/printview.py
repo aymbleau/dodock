@@ -104,7 +104,7 @@ def get_context(context) -> PrintContext:
 		body = get_html(
 			doctype=frappe.form_dict.doctype,
 			name=frappe.form_dict.name,
-			print_format=print_format,
+			print_format=print_format.name,
 			letterhead=letterhead,
 		)
 		body += trigger_print_script

@@ -26,7 +26,8 @@ STANDARD_POLICIES = [
 		"doc_type": "User",
 		"action_type": "Anonymize",
 		"data_retention_period": 1825,
-		"reference_date": "Document Last Modification",
+		"custom_reference_date": "last_active",
+		"reference_date": "Other Document Date Field",
 	},
 	{
 		"name": "RET-RULE-CONTACT",

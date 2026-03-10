@@ -709,7 +709,13 @@ async function upload_file(file, i) {
 				form_data.append("file", chunk_blob, file.name);
 			}
 
-			form_data.append("is_private", +file.private);
+			// @dokos
+			let is_private = +file.private;
+			if (props.forced_file_visibility) {
+				is_private = props.forced_file_visibility === "Private" ? 1 : 0;
+			}
+
+			form_data.append("is_private", is_private);
 			form_data.append("folder", props.folder);
 			form_data.append("total_file_size", file.file_obj?.size ?? 0);
 
@@ -729,6 +735,10 @@ async function upload_file(file, i) {
 			if (props.fieldname) form_data.append("fieldname", props.fieldname);
 			if (props.method) form_data.append("method", props.method);
 			if (file.optimize) form_data.append("optimize", true);
+			if (Array.isArray(file.tags)) {
+				// @dokos
+				form_data.append("tags", JSON.stringify(file.tags));
+			}
 			if (props.attach_doc_image) {
 				form_data.append("max_width", 200);
 				form_data.append("max_height", 200);

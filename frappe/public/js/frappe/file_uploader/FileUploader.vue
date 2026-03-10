@@ -605,39 +605,7 @@ function return_as_dataurl() {
 async function upload_file(file, i) {
 	currently_uploading.value = i;
 
-	return new Promise((resolve, reject) => {
-		let xhr = new XMLHttpRequest();
-		xhr.upload.addEventListener("loadstart", (e) => {
-			file.uploading = true;
-		});
-		xhr.upload.addEventListener("progress", (e) => {
-			if (e.lengthComputable) {
-				file.progress = e.loaded;
-				file.total = e.total;
-			}
-		});
-		xhr.upload.addEventListener("load", (e) => {
-			file.uploading = false;
-		});
-		xhr.addEventListener("error", (e) => {
-			file.failed = true;
-			reject();
-		});
-		xhr.onreadystatechange = () => {
-			if (xhr.readyState == XMLHttpRequest.DONE) {
-				if (xhr.status === 200) {
-					resolve();
-					file.request_succeeded = true;
-					let r = null;
-					let file_doc = null;
-					try {
-						r = JSON.parse(xhr.responseText);
-						if (r.message.doctype === "File") {
-							file_doc = r.message;
-						}
-					} catch (e) {
-						r = xhr.responseText;
-					}
+	const CHUNK_SIZE = frappe.boot.file_chunk_size;
 
 	const use_chunks = file.file_obj && file.file_obj.size > CHUNK_SIZE;
 	const total_chunks = use_chunks ? Math.ceil(file.file_obj.size / CHUNK_SIZE) : 1;
@@ -695,9 +663,6 @@ async function upload_file(file, i) {
 							close_dialog.value = true;
 						}
 					}
-					if (show_web_link.value && file.file_url) {
-						close_dialog.value = true;
-					}
 				} else if (xhr.status === 403) {
 					reject();
 					file.failed = true;
@@ -754,17 +719,12 @@ async function upload_file(file, i) {
 			xhr.setRequestHeader("X-Frappe-CSRF-Token", frappe.csrf_token);
 
 			let form_data = new FormData();
+
 			if (chunk_blob) {
 				form_data.append("file", chunk_blob, file.name);
 			}
 
-			// @dokos
-			let is_private = +file.private;
-			if (props.forced_file_visibility) {
-				is_private = props.forced_file_visibility === "Private" ? 1 : 0;
-			}
-
-			form_data.append("is_private", is_private);
+			form_data.append("is_private", +file.private);
 			form_data.append("folder", props.folder);
 			form_data.append("total_file_size", file.file_obj?.size ?? 0);
 
@@ -784,10 +744,6 @@ async function upload_file(file, i) {
 			if (props.fieldname) form_data.append("fieldname", props.fieldname);
 			if (props.method) form_data.append("method", props.method);
 			if (file.optimize) form_data.append("optimize", true);
-			if (Array.isArray(file.tags)) {
-				// @dokos
-				form_data.append("tags", JSON.stringify(file.tags));
-			}
 			if (props.attach_doc_image) {
 				form_data.append("max_width", 200);
 				form_data.append("max_height", 200);

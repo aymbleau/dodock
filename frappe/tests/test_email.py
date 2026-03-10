@@ -60,8 +60,10 @@ class TestEmail(IntegrationTestCase):
 	def test_send_after(self):
 		self.test_email_queue(send_after=1)
 		from frappe.email.queue import flush
+		from frappe.utils import add_to_date, now_datetime
 
-		flush()
+		with self.freeze_time(add_to_date(now_datetime(), seconds=12)):
+			flush()
 		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 0)
 
@@ -69,8 +71,10 @@ class TestEmail(IntegrationTestCase):
 		frappe.flags.mute_emails = False
 		self.test_email_queue()
 		from frappe.email.queue import flush
+		from frappe.utils import add_to_date, now_datetime
 
-		flush()
+		with self.freeze_time(add_to_date(now_datetime(), seconds=12)):
+			flush()
 		email_queue = frappe.db.sql("""select name from `tabEmail Queue` where status='Sent'""", as_dict=1)
 		self.assertEqual(len(email_queue), 1)
 		queue_recipients = [

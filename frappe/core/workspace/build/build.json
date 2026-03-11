@@ -11,9 +11,11 @@
  "icon": "hammer",
  "idx": 1,
  "is_hidden": 0,
+ "is_standard": 1,
  "label": "Build",
  "links": [
   {
+   "columns": 0,
    "description": "Customize properties, naming, fields and more for standard doctypes",
    "hidden": 0,
    "is_query_report": 0,
@@ -24,6 +26,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Customize Form",
@@ -34,6 +37,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Custom Field",
@@ -44,6 +48,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Custom Translation",
@@ -54,6 +59,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Navbar Settings",
@@ -64,6 +70,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "description": "Group your custom doctypes under modules",
    "hidden": 0,
    "is_query_report": 0,
@@ -74,6 +81,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Module Def",
@@ -85,6 +93,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Module Onboarding",
@@ -96,6 +105,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "description": "Packages are lightweight apps (collection of Module Defs) that can be created, imported, or released right from the UI",
    "hidden": 0,
    "is_query_report": 0,
@@ -106,6 +116,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Package",
@@ -116,6 +127,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Package Import",
@@ -126,6 +138,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "description": "Automate processes and extend standard functionality using scripts and background jobs",
    "hidden": 0,
    "is_query_report": 0,
@@ -136,6 +149,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Server Script",
@@ -147,6 +161,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Client Script",
@@ -158,6 +173,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Scheduled Job Type",
@@ -169,6 +185,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "description": "Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation",
    "hidden": 0,
    "is_query_report": 0,
@@ -179,6 +196,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Report",
@@ -190,6 +208,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Dashboard",
@@ -201,6 +220,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Print Format",
@@ -212,6 +232,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Page",
@@ -222,6 +243,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Workspace",
@@ -232,6 +254,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Dashboard Chart",
@@ -242,6 +265,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "description": "Monitor logs for errors, background jobs, communications, and user activity",
    "hidden": 0,
    "is_query_report": 0,
@@ -252,6 +276,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Background Jobs",
@@ -262,6 +287,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Scheduled Jobs Logs",
@@ -272,6 +298,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Error Logs",
@@ -282,6 +309,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Activity Log",
@@ -292,6 +320,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Communication Logs",
@@ -302,6 +331,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Webhook Request Log",
@@ -312,8 +342,8 @@
    "type": "Link"
   }
  ],
- "modified": "2024-09-30 17:39:36.060170",
- "modified_by": "Administrator",
+ "modified": "2026-03-11 15:00:10.778937",
+ "modified_by": "thierry@dokos.io",
  "module": "Core",
  "name": "Build",
  "number_cards": [],

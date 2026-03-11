@@ -819,11 +819,6 @@ frappe.ui.form.Layout = class Layout {
 		} else if (expression.substr(0, 5) == "eval:") {
 			try {
 				out = frappe.utils.eval(expression.substr(5), { doc, parent });
-				// Rule to display "allow_on_submit" in children of submittable doctypes
-				if (parent && parent.istable && expression.includes("parent.is_submittable")) {
-					// @dokos
-					out = true;
-				}
 			} catch (e) {
 				frappe.throw(__('Invalid "depends_on" expression'));
 			}

@@ -25,7 +25,7 @@ export class RecurrenceButton {
 
 		this.button = document.createElement("button");
 		this.button.classList.add("btn", "btn-default");
-		this.button.innerHTML = frappe.utils.icon("uil uil-repeat");
+		this.button.innerHTML = frappe.utils.icon("calendar-sync", "sm");
 		this.button.append(" ", this.buttonText);
 		this.buttonText.textContent = __("Loading...");
 		this.button.addEventListener("click", this.click.bind(this));

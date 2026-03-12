@@ -2,6 +2,11 @@
 @import "./event_popup";
 
 .fc:not(.fc--unstyled) {
+	// style: Taller time slots (Google Calendar density — 40px per 30 min)
+	.fc-timegrid-slot {
+		height: 2.5rem;
+	}
+
 	.fc-toolbar.fc-header-toolbar {
 		margin: 1em 0px;
 		padding: 0 1.5em;
@@ -20,44 +25,15 @@
 	}
 
 	.fc-event {
-		border: 5px solid;
-		border-right: none;
-		border-top: none;
-		border-bottom: none;
-		border-color: transparent;
+		border: none !important;
 		border-radius: 4px;
+		box-shadow: none;
+		margin: 1px 0;
+		padding: 2px 4px;
+		transition: box-shadow 0.1s ease;
 
-		box-shadow: 0 0 0 1px var(--neutral);
-		margin: 2px 0px;
-		padding: 2px;
-
-		&.green {
-			border-color: var(--dark-green-500) !important;
-		}
-
-		&.blue {
-			border-color: var(--blue-600) !important;
-		}
-
-		&.yellow {
-			border-color: var(--yellow-500) !important;
-		}
-
-		&.grey {
-			border-color: var(--gray-600) !important;
-		}
-
-		&.darkgray,
-		&.darkgrey {
-			border-color: var(--dark-gray-600) !important;
-		}
-
-		&.red {
-			border-color: var(--red-500) !important;
-		}
-
-		&.orange {
-			border-color: var(--orange-500) !important;
+		&:hover {
+			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 		}
 	}
 

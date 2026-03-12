@@ -348,7 +348,6 @@ frappe.views.Calendar = class frappeCalendar {
 
 	add_header() {
 		// @dokos
-		console.log(this.list_view);
 		this.custom_header = document.createElement("div");
 		this.custom_header.className = "calendar-view-header flex flex-between p-3";
 
@@ -424,7 +423,7 @@ frappe.views.Calendar = class frappeCalendar {
 				center: "prev,title,next",
 				right: "today",
 			},
-			height: "auto",
+			height: "calc(100svh - 220px)",
 			editable: true,
 			selectable: true,
 			selectMirror: true,
@@ -633,9 +632,10 @@ frappe.views.Calendar = class frappeCalendar {
 				color_name = frappe.ui.color.validate_hex(color_name) ? color_name : "blue";
 			}
 
-			d.backgroundColor = frappe.ui.color.get(color_name, "extra-light");
-			d.borderColor = frappe.ui.color.get(color_name, "extra-light");
-			d.textColor = frappe.ui.color.get(color_name, "dark");
+			const bg = frappe.ui.color.get(color_name, "default");
+			d.backgroundColor = bg;
+			d.borderColor = "transparent";
+			d.textColor = frappe.ui.color.get_contrast_color(bg);
 		} else {
 			color = d.color;
 			if (!frappe.ui.color.validate_hex(color) || !color) {

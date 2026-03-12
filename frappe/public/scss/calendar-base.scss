@@ -21,10 +21,31 @@
 	}
 
 	th.fc-col-header-cell.fc-day {
-		text-align: right;
-		padding: 4px 12px 4px 0;
+		text-align: center;
+		padding: 8px 4px 6px;
 		text-transform: uppercase;
 		font-size: 0.8em;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	th.fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+		color: var(--primary);
+		font-weight: 600;
+	}
+
+	// style: Circular highlight on today's date number (Google Calendar style)
+	.fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+		background-color: var(--primary);
+		color: #fff !important;
+		border-radius: 50%;
+		width: 24px;
+		height: 24px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 600;
+		padding: 0;
 	}
 
 	.fc-button,
@@ -79,8 +100,15 @@
 		border-color: var(--primary) !important;
 	}
 
+	// style: Circle dot at the start of the now indicator line (Google Calendar style)
 	.fc-now-indicator-arrow {
-		display: none !important;
+		display: block !important;
+		border: none !important;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: var(--primary);
+		margin-top: -4px;
 	}
 
 	.fc-today-button:disabled,
@@ -274,11 +302,24 @@
 :root {
 	--fc-page-bg-color: var(--bg-color);
 	--fc-neutral-text-color: var(--text-muted);
-	--fc-button-bg-color: var(--fg-color);
+	--fc-border-color: hsla(30 3.3% 11.8%/8%);
+	--fc-today-bg-color: oklch(97% 0.015 240 / 50%);
+	--fc-event-border-color: transparent;
+	--fc-button-bg-color: transparent;
 	--fc-button-text-color: var(--text-color);
-	--fc-button-border-color: var(--gray-500);
-	--fc-button-active-bg-color: var(--bg-blue);
-	--fc-button-active-border-color: var(--text-on-blue);
-	--fc-button-hover-bg-color: var(--bg-color);
-	--fc-button-hover-border-color: var(--text-color);
+	--fc-button-border-color: hsla(30 3.3% 11.8%/15%);
+	--fc-button-active-bg-color: var(--highlight-color);
+	--fc-button-active-border-color: hsla(30 3.3% 11.8%/15%);
+	--fc-button-hover-bg-color: var(--highlight-color);
+	--fc-button-hover-border-color: hsla(30 3.3% 11.8%/15%);
+}
+
+[data-theme="dark"] {
+	--fc-border-color: hsla(33.3, 5.4%, 32.7%, 0.3);
+	--fc-today-bg-color: rgba(99, 102, 241, 0.08);
+	--fc-neutral-bg-color: #2d2d2d;
+	--fc-list-event-hover-bg-color: #2a2d2e;
+	--fc-button-border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+	--fc-button-active-bg-color: #2a2d2e;
+	--fc-button-hover-bg-color: #2a2d2e;
 }

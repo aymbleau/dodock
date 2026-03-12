@@ -38,8 +38,8 @@ export const RecurrenceFormHandler = {
 		const section = document.createElement("div");
 		section.classList.add("sidebar-section", "recurrence-calendar-section");
 
-		const imageSection = frm.sidebar.sidebar.find(".sidebar-image-section").get(0);
-		imageSection.after(section);
+		const timelineSection = frm.sidebar.sidebar.find(".dodock-document-timeline").get(0);
+		timelineSection.after(section);
 
 		const sectionLabelWrapper = document.createElement("div");
 		sectionLabelWrapper.classList.add("sidebar-label", "ellipsis");

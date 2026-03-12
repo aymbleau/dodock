@@ -82,17 +82,7 @@
 		stroke-linejoin: round;
 
 		&:hover {
-			--icon-fill: var(--red-500);
-		}
-
-		.liked & {
-			--icon-stroke: var(--red-500);
-			--icon-fill: var(--red-700);
-		}
-
-		.liked.list-liked-by-me & {
-			--icon-stroke: var(--gray-500);
-			--icon-fill: var(--gray-700);
+			--icon-fill: var(--invert-neutral);
 		}
 	}
 }

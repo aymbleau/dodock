@@ -31,11 +31,36 @@
 		letter-spacing: 0px;
 	}
 
+	// ── kbd ───────────────────────────────────────────────────────────────────
+
+	kbd {
+		background-color: var(--control-bg);
+		border: 1px solid hsla(30 3.3% 11.8%/10%);
+		border-bottom: 2px solid hsla(30 3.3% 11.8%/15%);
+		border-radius: 0.4rem;
+		padding: 2px 6px;
+		font-family: var(--font-family);
+		font-size: var(--text-xs);
+		color: var(--text-color);
+		line-height: 1.4;
+		height: auto;
+	}
+
+	&[data-theme="dark"] kbd {
+		border-color: hsla(33.3, 5.4%, 32.7%, 0.5);
+		border-bottom-color: hsla(33.3, 5.4%, 32.7%, 0.8);
+	}
+
 	// ── UI Fixes ──────────────────────────────────────────────────────────────
 
 	// style: Don't show duplicate context menu dividers
 	.dropdown-divider + .dropdown-divider {
 		display: none;
+	}
+
+	.btn-file-upload {
+		justify-content: flex-start !important;
+		gap: 0.5rem !important;
 	}
 }
 

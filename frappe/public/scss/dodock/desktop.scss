@@ -215,11 +215,7 @@
 	}
 
 	.desktop-shortcut-legend kbd {
-		background-color: var(--control-bg);
-		border: 1px solid var(--border-color);
-		border-radius: 3px;
-		padding: 2px 4px;
-		font-family: monospace;
+		display: inline-block;
 	}
 
 	/* Page Indicators */

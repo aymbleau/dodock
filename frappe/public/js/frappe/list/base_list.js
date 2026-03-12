@@ -420,6 +420,11 @@ frappe.views.BaseList = class BaseList {
 		this.$paging_area = $(
 			`<div class="list-paging-area level">
 				<div class="level-left">
+					<button class="btn btn-default btn-more btn-sm">
+						${__("Load More")}
+					</button>
+				</div>
+				<div class="level-right">
 					<div class="btn-group">
 						${paging_values
 							.map(
@@ -432,11 +437,6 @@ frappe.views.BaseList = class BaseList {
 							)
 							.join("")}
 					</div>
-				</div>
-				<div class="level-right">
-					<button class="btn btn-default btn-more btn-sm">
-						${__("Load More")}
-					</button>
 				</div>
 			</div>`
 		).hide();

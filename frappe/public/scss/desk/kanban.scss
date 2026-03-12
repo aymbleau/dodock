@@ -41,8 +41,8 @@
 			@include flex(flex, center, center, null);
 			@include transition();
 
-			color: var(--text-light);
-			background-color: var(--bg-color);
+			// color: var(--text-light); @dokos
+			// background-color: var(--bg-color); @dokos
 			height: 27px;
 			font-size: var(--text-md);
 			margin-bottom: var(--margin-sm);
@@ -184,11 +184,41 @@
 						cursor: grab;
 						padding: var(--padding-md);
 
+						&:active {
+							// @dokos
+							cursor: grabbing;
+						}
+
+						&:hover .kanban-drag-handle {
+							opacity: 1 !important;
+						}
+
 						.kanban-title-area {
 							margin-bottom: 12px;
 							max-width: 90%;
 							font-size: var(--text-md);
 							font-weight: 500;
+
+							.kanban-title-row {
+								display: flex;
+								align-items: center;
+								gap: 4px;
+								min-width: 0;
+
+								.kanban-drag-handle {
+									flex-shrink: 0;
+									display: flex;
+									align-items: center;
+									opacity: 0;
+									transition: opacity 0.15s ease;
+									color: var(--text-muted);
+								}
+
+								.kanban-title-link {
+									flex: 1;
+									min-width: 0;
+								}
+							}
 
 							.kanban-card-doc {
 								.text-muted div {

@@ -7,11 +7,14 @@
 		{% } %}
 		<div class="kanban-card-body">
 			<div class="kanban-title-area">
-				<a href="{{ form_link }}">
-					<div class="kanban-card-title ellipsis" title="{{title}}">
-						{{ title }}
-					</div>
-				</a>
+				<div class="kanban-title-row">
+					<a href="{{ form_link }}" class="kanban-title-link">
+						<div class="kanban-card-title ellipsis" title="{{title}}">
+							{{ title }}
+						</div>
+					</a>
+					<span class="kanban-drag-handle">{{ drag_icon }}</span>
+				</div>
 				<br>
 				<div class="kanban-card-doc text-muted">
 					{{ doc_content }}

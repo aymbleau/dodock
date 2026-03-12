@@ -74,8 +74,12 @@
 	// style(form): Avoid size change of the like counter when liking a document
 	.like-action {
 		font-variant-numeric: tabular-nums;
-		border: 1.5px solid hsl(30 3.3% 11.8% / 8%);
-		border-radius: 0.4rem;
+	}
+
+	.form-stats-likes {
+		.icon-btn {
+			border: none;
+		}
 	}
 
 	// style(form): Make user action text bolder
@@ -99,7 +103,43 @@
 		.comment-input-container {
 			.frappe-control {
 				.ql-editor {
-					background-color: var(--fg-color) !important;
+					background-color: var(--control-bg) !important;
+					border: 1px solid hsla(30 3.3% 11.8%/10%) !important;
+					border-radius: 0.4rem;
+					padding: 6px 8px;
+					font-family: var(--font-family);
+					font-size: var(--text-sm);
+					transition: border-color 0.2s ease, outline-color 0.2s ease;
+					outline: 2px solid transparent;
+					outline-offset: 2px;
+
+					&:hover {
+						border-color: hsla(30 3.3% 11.8%/30%) !important;
+					}
+
+					&.ql-focus {
+						outline-color: oklch(39.1% 0.09 240.876 / 85%);
+					}
+
+					&.ql-blank::before {
+						color: hsla(51 3.1% 43.7%/100%);
+						font-style: normal;
+					}
+				}
+			}
+		}
+
+		&[data-theme="dark"],
+		[data-theme="dark"] & {
+			.comment-input-container .frappe-control .ql-editor {
+				border-color: hsla(33.3, 5.4%, 32.7%, 0.5) !important;
+
+				&:hover {
+					border-color: hsla(33.3, 5.4%, 32.7%, 0.8) !important;
+				}
+
+				&.ql-blank::before {
+					color: rgba(255, 255, 255, 0.7);
 				}
 			}
 		}

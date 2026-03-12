@@ -440,17 +440,17 @@ export default class GridRow {
 		$(`
 			<div class='form-group'>
 				<div class='row' style='margin-bottom:10px;'>
-					<div class='col-1 p-0 ellipsis'></div>
-					<div class='col-6 p-0 ellipsis'>
+					<div class='col-1'></div>
+					<div class='col-5' style='padding-left:20px;'>
 						${__("Fieldname").bold()}
 					</div>
-					<div class='col-3 p-0 ellipsis'>
+					<div class='col-3'>
 						${__("Column Width").bold()}
 					</div>
-					<div class='col-2 p-0 ellipsis'>
+					<div class='col-2'>
 						${__("Sticky").bold()}
 					</div>
-					<div class='col-1 p-0 ellipsis'></div>
+					<div class='col-1'></div>
 				</div>
 				<div class='control-input-wrapper selected-fields'>
 				</div>
@@ -583,14 +583,14 @@ export default class GridRow {
 						}'
 						data-label='${docfield.label}' data-type='${docfield.fieldtype}'>
 
-						<div class='flex align-center'>
-							<div class='col-1 p-0'>
+						<div class='row'>
+							<div class='col-1' style='padding-top: 4px;'>
 								<a style='cursor: grabbing;'>${frappe.utils.icon("drag", "xs")}</a>
 							</div>
-							<div class='col-6 p-0'>
+							<div class='col-5' style='padding-top: 5px;'>
 								${__(docfield.label, null, docfield.parent)}
 							</div>
-							<div class='col-3 p-0' title='${__("Columns")}'>
+							<div class='col-3' style='padding-top: 2px; margin-top:-2px;' title='${__("Columns")}'>
 								<input class='form-control column-width my-1 input-xs text-right'
 								style='height: 24px; max-width: 80px; background: var(--bg-color);'
 									value='${cint(d.columns) || docfield.columns}'
@@ -601,7 +601,7 @@ export default class GridRow {
 									${d.sticky ? "checked" : ""}
 									data-fieldname='${d.fieldname}' style='background-color: var(--modal-bg); display: inline'>
 							</div>
-							<div class='col-1 p-0'>
+							<div class='col-1' style='padding-top: 3px;'>
 								<a class='text-muted remove-field' data-fieldname='${docfield.fieldname}'>
 									${frappe.utils.icon("trash", "xs")}
 								</a>

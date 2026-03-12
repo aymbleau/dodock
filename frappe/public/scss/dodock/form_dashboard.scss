@@ -63,7 +63,8 @@
 			align-items: center;
 			gap: 4px;
 			padding: 8px 10px 7px;
-			background-color: var(--secondary);
+			background-color: var(--subtle-fg);
+			border-bottom: 1px solid hsla(30 3.3% 11.8%/8%);
 
 			.document-link-badge {
 				flex: 1;

@@ -720,6 +720,7 @@ frappe.provide("frappe.views");
 				doc_content: get_doc_content(card),
 				image_url: cur_list.get_image_url(card),
 				form_link: frappe.utils.get_form_link(card.doctype, card.name),
+				drag_icon: frappe.utils.icon("drag", "sm"),
 			};
 
 			self.$card = $(frappe.render_template("kanban_card", opts)).appendTo(wrapper);
@@ -861,7 +862,7 @@ frappe.provide("frappe.views");
 				title: col.column_name,
 				status: col.status,
 				order: col.order,
-				indicator: col.indicator || "gray",
+				indicator: col.indicator || "beige", // @dokos
 			};
 		});
 	}

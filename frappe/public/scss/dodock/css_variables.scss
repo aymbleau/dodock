@@ -47,6 +47,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--sidebar-item-icon-bg-color: transparent;
 		--subtle-fg: hsl(45 40% 98%);
 		--subtle-accent: hsl(45 40% 99%);
+		--bg-beige: hsl(42 38% 93%);
 
 		--highlight-color: var(--secondary);
 		--fg-hover-color: var(--highlight-color);
@@ -169,6 +170,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--bg-purple: var(--purple-700);
 		--bg-pink: var(--pink-700);
 		--bg-cyan: var(--cyan-800);
+		--bg-beige: #424242;
 
 		--text-on-blue: var(--blue-50);
 		--text-on-light-blue: var(--blue-100);

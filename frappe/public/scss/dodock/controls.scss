@@ -1,7 +1,7 @@
 .dodock {
 	// ── Form Controls ─────────────────────────────────────────────────────────
 
-	.form-control {
+	.form-control:not([type="checkbox"]) {
 		font-weight: 400;
 		border-radius: 0.4rem;
 		border: 1px solid hsla(30 3.3% 11.8%/10%);
@@ -285,7 +285,7 @@
 
 	// ── Awesomplete ───────────────────────────────────────────────────────────
 
-	.awesomplete {
+	.awesomplete:not(.modal *) {
 		& > [role="listbox"] {
 			background-color: var(--fg-color);
 			z-index: 1051;

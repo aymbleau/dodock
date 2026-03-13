@@ -210,6 +210,45 @@ class TestClient(IntegrationTestCase):
 		self.assertEqual(result.get("name"), child_row.name)
 		self.assertEqual(result.get("module"), "Setup")
 
+	def test_validate_link_and_fetch_translated_doctype_with_custom_query(self):
+		"""
+		Test validate_link_and_fetch retries with untranslated docname when the translated
+		search text doesn't match a custom query result.
+
+		Number Card has translated_doctype=1 and a custom search query (get_cards_for_user)
+		that searches with LIKE against the DB name. When the user's language translates
+		the card name, the LIKE search may not find it — the fix retries with the original name.
+		"""
+		from frappe.client import validate_link_and_fetch
+		from frappe.tests.test_search import custom_translation, use_language
+
+		self.addCleanup(frappe.db.rollback)
+
+		card = frappe.get_doc(
+			doctype="Number Card",
+			label="Test Translated Card",
+			document_type="User",
+			function="Count",
+			is_public=1,
+			is_standard=0,
+		).insert()
+
+		custom_query = "frappe.desk.doctype.number_card.number_card.get_cards_for_user"
+
+		# Without translation: validation works
+		result = validate_link_and_fetch(
+			"Number Card", card.name, query=custom_query, filters={"document_type": "User"}
+		)
+		self.assertEqual(result.get("name"), card.name)
+
+		# With a translation that changes the name: the translated text won't match
+		# via LIKE, but the retry with the original name should succeed
+		with custom_translation("fr", card.name, "Carte de test traduite"), use_language("fr"):
+			result = validate_link_and_fetch(
+				"Number Card", card.name, query=custom_query, filters={"document_type": "User"}
+			)
+			self.assertEqual(result.get("name"), card.name)
+
 	def test_client_insert(self):
 		from frappe.client import insert
 

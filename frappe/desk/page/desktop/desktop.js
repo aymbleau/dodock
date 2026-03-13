@@ -594,10 +594,7 @@ class DesktopIconGrid {
 	prepare() {
 		this.total_pages = 1;
 		this.icons_data = this.icons_data.sort((a, b) => {
-			if (a.idx === b.idx) {
-				return a.label.localeCompare(b.label); // sort by label if idx is the same
-			}
-			return a.idx - b.idx; // sort by idx
+			return __(a.label).localeCompare(__(b.label)); // @dokos: only sort by label not by idx
 		});
 		this.icons_data_by_page =
 			this.icons_data || this.split_data(this.icons_data, this.page_size.total());

@@ -139,11 +139,6 @@ frappe.views.ListViewSelect = class ListViewSelect {
 			Planning: {
 				condition: available_views.includes("Planning"),
 				action: () => this.set_route("planning"),
-				current_view_handler: () => {
-					this.get_calendars("planning").then((calendars) => {
-						this.setup_dropdown_in_navbar("Planning", calendars);
-					});
-				},
 			},
 		};
 

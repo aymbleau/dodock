@@ -51,18 +51,18 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 		this.page_title = __("{0} Planning", [this.page_title]);
 		this.calendar_settings = frappe.views.calendar[this.doctype] || {};
 		this.calendar_name = frappe.get_route()[3];
-		this.resource_section = null;
+		this._resources_dropdown_setup = false;
 		this.resource = null;
 		this.resource_label = null;
-		this.setup_resources();
+		this.get_resources_method = this.calendar_settings.get_resources_method || null;
 	}
 
 	get_view_settings() {
 		return {};
 	}
 
-	setup_resources() {
-		frappe
+	async setup_resources() {
+		return frappe
 			.call({
 				method: "frappe.desk.calendar.get_resources_for_doctype",
 				args: {
@@ -91,12 +91,15 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 						this.resource_label = resources[0].title;
 					}
 				}
-				this.setup_dropdown_for_resources(resources);
+				return this.setup_dropdown_for_resources(resources);
 			});
 	}
 
 	before_refresh() {
 		super.before_refresh();
+
+		this.setup_resources();
+
 		if (
 			this.calendar_settings.filters &&
 			this.calendar_settings.filters.length > 0 &&
@@ -186,61 +189,27 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 	}
 
 	setup_dropdown_for_resources(resources) {
-		if (!this.list_sidebar || this.resource_section) return;
+		if (this._resources_dropdown_setup || !resources || !resources.length) return;
+		this._resources_dropdown_setup = true;
 
-		const views_wrapper = this.list_sidebar.sidebar.find(".views-section");
-
-		this.resource_section = $(`<div class="sidebar-section resource-section">
-			<li class="sidebar-label">${__("Group Planning By")}</li>
-			<div class="current-resources">
-				<li class="list-link">
-					<a class="btn btn-default btn-xs list-sidebar-button"
-						data-toggle="dropdown"
-						aria-haspopup="true"
-						aria-expanded="false"
-						href="#"
-					>
-						<span class="selected-resource ellipsis">${__("Select a Resource")}</span>
-						<span>
-							<svg class="icon icon-xs">
-								<use href="#icon-select"></use>
-							</svg>
-						</span>
-					</a>
-					<ul class="dropdown-menu list-resources-dropdown" role="menu">
-						<div class="dropdown-search">
-							<input type="text" placeholder=${__("Search")} data-element="search" class="form-control input-xs">
-						</div>
-						<div class="resources-result">
-						</div>
-					</ul>
-				</li>
-			</div>
-		</div>`).insertAfter(views_wrapper);
-
-		const resources_list = $(
-			frappe.render_template("resource_dropdown", { resources: resources })
-		).on("click", ".resources-link", (e) => {
-			const value = $(e.currentTarget).attr("data-value");
-			const label = $(e.currentTarget).attr("data-label");
-			this.resource_section.find(".selected-resource").html(__(label));
-			this.resource = value;
-			this.resource_label = label;
-			this.calendar.fullcalendar.setOption(
-				"resourceAreaColumns",
-				this.calendar.get_resource_area_columns()
+		const placeholder = __("Group Planning By");
+		resources.forEach((r) => {
+			this.page.add_inner_button(
+				r.title,
+				() => {
+					this.resource = r.id;
+					this.resource_label = r.title;
+					if (this.calendar) {
+						this.calendar.fullcalendar.setOption(
+							"resourceAreaColumns",
+							this.calendar.get_resource_area_columns()
+						);
+						this.calendar.refresh();
+					}
+				},
+				placeholder
 			);
-			this.calendar.refresh();
 		});
-
-		this.resource_section
-			.find(".list-resources-dropdown .resources-result")
-			.html(resources_list);
-		frappe.utils.setup_search(
-			this.resource_section.find(".list-resources-dropdown"),
-			".resources-link",
-			".resources-label"
-		);
 	}
 };
 

@@ -34,7 +34,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 		translated_string = ""
 
 		if context:
-			string_key = f"{msg}:{context}"
+			string_key = f"{msg}:::{context}"  # @dokos
 			translated_string = all_translations.get(string_key)
 
 		if not translated_string:

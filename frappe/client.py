@@ -444,14 +444,13 @@ def validate_link_and_fetch(
 	# Use search_widget to validate - ensures filters/custom queries are respected
 	# in addition to standard permission checks
 	# we match the exact docname for non-custom queries and rely on txt for custom queries
+	translated_txt = _(docname) if (query and meta.translated_doctype) else None
 	search_args.update(
 		as_dict=False,
 		# when relying on txt (custom queries), we want to match "A" with "A" only and not "A1", "BA" etc.
 		# so we set page_length to a conservative value within which exact match is expected to appear
 		page_length=PAGE_LENGTH_FOR_LINK_VALIDATION,
-		# translated doctypes are expected to be searchable with translated values, even for custom queries
-		# for non-custom queries, docname is always matched exactly so we don't translate it
-		txt=_(docname) if (query and meta.translated_doctype) else docname,
+		txt=translated_txt or docname,
 		for_link_validation=True,
 	)
 
@@ -462,6 +461,19 @@ def validate_link_and_fetch(
 		filters=filters,
 		**search_args,
 	)
+
+	# For translated doctypes with custom queries, the translated txt may not match
+	# the original name stored in the database (e.g. custom Number Card names).
+	# Retry with the untranslated docname.
+	if not search_result and translated_txt and translated_txt != docname:
+		search_args["txt"] = docname
+		search_result = frappe.call(
+			search_widget,
+			doctype=doctype,
+			query=query,
+			filters=filters,
+			**search_args,
+		)
 
 	if not search_result:
 		return {}  # Either the record does not exist or was excluded by link_filters

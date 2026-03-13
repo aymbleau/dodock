@@ -83,13 +83,19 @@ class BaseTimeline {
 
 	add_timeline_items_based_on_creation(items) {
 		items.forEach((item) => {
-			this.timeline_items_wrapper.find(".timeline-item").each((i, el) => {
+			let inserted = false; // @dokos
+			this.timeline_items_wrapper.find(".timeline-item").each((_i, el) => {
 				let creation = $(el).attr("data-timestamp");
 				if (creation && new Date(creation) < new Date(item.creation)) {
 					$(el).before(this.get_timeline_item(item));
+					inserted = true; // @dokos
 					return false;
 				}
 			});
+			if (!inserted) {
+				// @dokos
+				this.timeline_items_wrapper.append(this.get_timeline_item(item));
+			}
 		});
 	}
 

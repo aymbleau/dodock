@@ -1,0 +1,83 @@
+.dodock {
+	// ── Leaf nodes: small-file icon, muted ────────────────────────────────────
+
+	.node-leaf {
+		display: inline-flex;
+		align-items: center;
+		color: var(--text-muted);
+		opacity: 0.6;
+
+		svg {
+			width: 14px;
+			height: 14px;
+		}
+	}
+
+	// ── Toolbar: block below the group label, visible on hover ─────────────────
+
+	.tree-node-toolbar {
+		display: none;
+		flex-wrap: wrap;
+		gap: var(--margin-xs);
+		padding: var(--padding-xs) 0 var(--padding-xs) 1.75rem; // align with label text
+
+		.btn {
+			font-size: var(--text-xs);
+			padding: 2px 8px;
+			box-shadow: none;
+			outline: 1px solid var(--btn-group-border-color);
+			background: var(--fg-color);
+		}
+	}
+
+	// Show toolbar on hover of the containing tree-node or tree root
+	.tree-node:hover > .tree-node-toolbar,
+	.tree > .tree-node-toolbar {
+		display: flex;
+	}
+
+	// ── Background highlight via CSS :hover (replaces JS hover-active) ─────────
+
+	.tree-node:hover {
+		background-color: var(--fg-hover-color);
+		border-radius: var(--border-radius-sm);
+	}
+
+	// ── Spacing and dividers between sibling groups ────────────────────────────
+
+	// Root-level groups: prominent divider + extra space
+	.tree > ul.tree-children > li.is-group + li.is-group {
+		margin-top: var(--margin-lg);
+		padding-top: var(--margin-lg);
+		border-top: 1px solid var(--border-color);
+	}
+
+	// Deeper nesting: just a little extra space
+	.tree-children .tree-children > li.tree-node + li.tree-node {
+		margin-top: var(--margin-sm);
+	}
+
+	// ── Drag and drop ──────────────────────────────────────────────────────────
+
+	// Node being dragged: fade it out
+	.tree-node.is-dragging {
+		opacity: 0.4;
+	}
+
+	// Valid drop target highlight on the tree-link
+	.tree-link.drag-over {
+		outline: 2px dashed var(--primary);
+		outline-offset: 2px;
+		border-radius: var(--border-radius-sm);
+		background-color: var(
+			--blue-highlight-color,
+			color-mix(in srgb, var(--primary) 10%, transparent)
+		);
+	}
+
+	// ── "New {doctype}" button at the bottom of the tree ──────────────────────
+
+	.tree-new-action {
+		padding: var(--padding-md) var(--padding-sm) var(--padding-sm);
+	}
+}

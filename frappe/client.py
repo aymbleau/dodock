@@ -444,13 +444,13 @@ def validate_link_and_fetch(
 	# Use search_widget to validate - ensures filters/custom queries are respected
 	# in addition to standard permission checks
 	# we match the exact docname for non-custom queries and rely on txt for custom queries
-	translated_txt = _(docname) if (query and meta.translated_doctype) else None
+	translated_txt = _(docname) if (query and meta.translated_doctype) else None  # @dokos
 	search_args.update(
 		as_dict=False,
 		# when relying on txt (custom queries), we want to match "A" with "A" only and not "A1", "BA" etc.
 		# so we set page_length to a conservative value within which exact match is expected to appear
 		page_length=PAGE_LENGTH_FOR_LINK_VALIDATION,
-		txt=translated_txt or docname,
+		txt=translated_txt or docname,  # @dokos
 		for_link_validation=True,
 	)
 
@@ -462,7 +462,7 @@ def validate_link_and_fetch(
 		**search_args,
 	)
 
-	# For translated doctypes with custom queries, the translated txt may not match
+	# @dokos: For translated doctypes with custom queries, the translated txt may not match
 	# the original name stored in the database (e.g. custom Number Card names).
 	# Retry with the untranslated docname.
 	if not search_result and translated_txt and translated_txt != docname:

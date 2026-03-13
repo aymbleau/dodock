@@ -19,6 +19,7 @@ frappe.ui.Tree = class {
 		on_render,
 		on_click,
 		on_node_render,
+		on_drop, // @dokos
 	}) {
 		$.extend(this, arguments[0]);
 		if (root_value == null) {
@@ -33,7 +34,7 @@ frappe.ui.Tree = class {
 			this.icon_set = {
 				open: frappe.utils.icon("folder-open", "md"),
 				closed: frappe.utils.icon("folder-normal", "md"),
-				leaf: frappe.utils.icon("primitive-dot", "xs"),
+				leaf: frappe.utils.icon("drag", "sm"), // @dokos
 			};
 		}
 
@@ -125,10 +126,79 @@ frappe.ui.Tree = class {
 		if (this.toolbar) {
 			node.$toolbar = this.get_toolbar(node).insertAfter(node.$tree_link);
 		}
+		if (this.on_drop) {
+			this.setup_drag(node); // @dokos
+		}
+	}
+
+	// @dokos: HTML5 drag-and-drop support for reparenting tree nodes
+	setup_drag(node) {
+		// Draggable source — every non-root node
+		if (!node.is_root) {
+			node.$tree_link.attr("draggable", "true");
+			node.$tree_link[0].addEventListener("dragstart", (e) => {
+				e.dataTransfer.setData("text/plain", node.label);
+				e.dataTransfer.effectAllowed = "move";
+				this._dragging_node = node;
+				$(node.parent).addClass("is-dragging");
+			});
+			node.$tree_link[0].addEventListener("dragend", () => {
+				$(node.parent).removeClass("is-dragging");
+				this._clear_drag_over();
+				this._dragging_node = null;
+			});
+		}
+
+		// Drop target — group nodes and root
+		if (node.expandable || node.is_root) {
+			// For root, only the link itself; for groups, the whole <li> so
+			// children list is included in the hot zone
+			const $dropZone = node.is_root ? node.$tree_link : $(node.parent);
+
+			$dropZone[0].addEventListener("dragover", (e) => {
+				if (!this._dragging_node) return;
+				e.preventDefault();
+				e.stopPropagation();
+				e.dataTransfer.dropEffect = "move";
+				if (this._drag_target !== node) {
+					this._clear_drag_over();
+					this._drag_target = node;
+					node.$tree_link.addClass("drag-over");
+				}
+			});
+
+			$dropZone[0].addEventListener("dragleave", (e) => {
+				if (!$dropZone[0].contains(e.relatedTarget)) {
+					if (this._drag_target === node) {
+						node.$tree_link.removeClass("drag-over");
+						this._drag_target = null;
+					}
+				}
+			});
+
+			$dropZone[0].addEventListener("drop", (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				this._clear_drag_over();
+				const draggedLabel = e.dataTransfer.getData("text/plain");
+				const draggedNode = this.nodes[draggedLabel];
+				if (draggedNode && draggedNode.label !== node.label) {
+					this.on_drop(draggedNode, node);
+				}
+			});
+		}
+	}
+
+	_clear_drag_over() {
+		if (this._drag_target) {
+			this._drag_target.$tree_link.removeClass("drag-over");
+			this._drag_target = null;
+		}
 	}
 
 	add_node(node, data) {
 		var $li = $('<li class="tree-node">');
+		if (data.expandable) $li.addClass("is-group"); // @dokos
 
 		return new this.TreeNode({
 			parent: $li.appendTo(node.$ul),
@@ -198,7 +268,7 @@ frappe.ui.Tree = class {
 	on_node_click(node) {
 		this.expand_node(node);
 		frappe.dom.activate(this.wrapper, node.$tree_link, "tree-link");
-		if (node.$toolbar) this.show_toolbar(node);
+		// @dokos: toolbar visibility handled by CSS :hover on .tree-node
 	}
 
 	expand_node(node, click = true) {
@@ -271,7 +341,7 @@ frappe.ui.Tree = class {
 			if (node.expandable) {
 				icon_html = `<span class="node-parent">${this.icon_set.closed}</span>`;
 			} else {
-				icon_html = `<span>${this.icon_set.leaf}</span>`;
+				icon_html = `<span class="node-leaf">${this.icon_set.leaf}</span>`; // @dokos: add node-leaf class
 			}
 		}
 
@@ -299,7 +369,8 @@ frappe.ui.Tree = class {
 	}
 
 	get_toolbar(node) {
-		let $toolbar = $('<span class="tree-node-toolbar btn-group"></span>').hide();
+		// @dokos: block div below the label; visibility handled by CSS :hover
+		let $toolbar = $('<div class="tree-node-toolbar"></div>');
 
 		Object.keys(this.toolbar).map((key) => {
 			let obj = this.toolbar[key];

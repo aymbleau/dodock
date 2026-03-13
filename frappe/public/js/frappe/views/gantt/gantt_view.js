@@ -42,6 +42,15 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 
 	setup_view() {}
 
+	set_result_height() {
+		// @dokos: constrain the gantt result area so the paging bar stays pinned at the bottom
+		if (frappe.is_mobile()) return;
+		const pagingHeight = this.$paging_area.get(0).offsetHeight;
+		const resultTop = this.$result.get(0).offsetTop;
+		const height = window.innerHeight - pagingHeight - resultTop;
+		this.$result.css({ height: height + "px", overflow: "auto" });
+	}
+
 	get_fields() {
 		// Add necessary fields for Gantt
 		let fields = super.get_fields();
@@ -156,6 +165,10 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		const field_map = this.calendar_settings.field_map;
 		const date_format = "YYYY-MM-DD";
 
+		const pagingHeight = this.$paging_area.get(0).offsetHeight; // @dokos
+		const resultTop = this.$result.get(0).offsetTop; // @dokos
+		const height = window.innerHeight - pagingHeight - resultTop; // @dokos
+
 		this.$result.empty();
 		this.gantt = new Gantt(this.$result[0], this.tasks, {
 			bar_height: 35,
@@ -166,6 +179,8 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 			readonly: !me.can_write,
 			readonly_progress: this.progress_disabled,
 			fixed_duration: field_map.start === field_map.end,
+			language: frappe.boot.lang,
+			container_height: height, // @dokos
 			on_double_click: (task) => {
 				frappe.set_route("Form", task.doctype, task.id);
 			},
@@ -218,6 +233,14 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				return '<div class="details-container">' + html + "</div>";
 			},
 		});
+
+		const todayButton = this.gantt.$today_button; // @dokos
+
+		if (todayButton) {
+			todayButton.textContent = __("Today"); // @dokos
+			todayButton.classList.add("btn");
+			todayButton.classList.add("btn-default");
+		}
 		this.setup_view_mode_buttons();
 		this.set_colors();
 	}

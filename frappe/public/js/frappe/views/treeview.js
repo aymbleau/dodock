@@ -251,11 +251,22 @@ frappe.views.TreeView = class TreeView {
 			on_click: (node) => {
 				this.select_node(node);
 			},
+			// @dokos: reparent a node via drag-and-drop
+			on_drop: this.can_write ? (node, target) => this.move_node(node, target) : null,
 		});
 
 		cur_tree = this.tree;
 		cur_tree.view_name = "Tree";
 		this.post_render();
+	}
+
+	// @dokos: reparent a dragged node into a target group
+	move_node(node, target) {
+		const parentField =
+			"parent_" + this.doctype.toLowerCase().replace(/ /g, "_").replace(/-/g, "_");
+		frappe.db
+			.set_value(this.doctype, node.label, parentField, target.label)
+			.then(() => this.make_tree());
 	}
 
 	before_render() {
@@ -264,7 +275,7 @@ frappe.views.TreeView = class TreeView {
 	}
 
 	toggle_label() {
-		console.log("hello");
+		//
 	}
 	rebuild_tree() {
 		let me = this;
@@ -351,6 +362,38 @@ frappe.views.TreeView = class TreeView {
 					frappe.model.delete_doc(me.doctype, node.label, function () {
 						node.parent.remove();
 					});
+				},
+				btnClass: "hidden-xs",
+			},
+			// @dokos: convert leaf → group
+			{
+				label: __("Convert to Group"),
+				condition: function (node) {
+					return !node.is_root && !node.expandable && me.can_write;
+				},
+				click: function (node) {
+					frappe.db
+						.set_value(me.doctype, node.label, "is_group", 1)
+						.then(() => me.make_tree());
+				},
+				btnClass: "hidden-xs",
+			},
+			// @dokos: convert group → leaf (only when expanded and has no children)
+			{
+				label: __("Convert to Leaf"),
+				condition: function (node) {
+					return (
+						!node.is_root &&
+						node.expandable &&
+						me.can_write &&
+						node.loaded &&
+						node.$ul.children().length === 0
+					);
+				},
+				click: function (node) {
+					frappe.db
+						.set_value(me.doctype, node.label, "is_group", 0)
+						.then(() => me.make_tree());
 				},
 				btnClass: "hidden-xs",
 			},

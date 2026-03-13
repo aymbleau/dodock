@@ -164,7 +164,9 @@ def create_workspace_sidebar_for_workspaces():
 
 	existing_sidebars = frappe.get_all("Workspace Sidebar", pluck="title")
 	for workspace in all_workspaces:
-		if workspace not in existing_sidebars:
+		if workspace not in existing_sidebars and not frappe.db.exists(
+			"Workspace Sidebar Item", dict(link_type="Workspace", link_to=workspace)
+		):
 			workspace_doc = frappe.get_doc("Workspace", workspace)
 			sidebar = frappe.new_doc("Workspace Sidebar")
 			sidebar.title = workspace

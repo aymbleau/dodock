@@ -90,25 +90,6 @@
 	margin: 0px;
 }
 
-.evp-btn {
-	border-radius: 99px;
-	height: 34px;
-	width: 34px;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-.evp-btn:not(:hover, :focus-visible) {
-	--icon-stroke: var(--text-muted);
-}
-
-.evp-btn:hover,
-.evp-btn:focus-visible {
-	background-color: rgba(128, 128, 128, 0.2);
-	outline: revert;
-}
-
 .evp-scroller {
 	max-height: 350px;
 	overflow-y: auto;

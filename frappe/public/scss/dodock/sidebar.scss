@@ -2,4 +2,10 @@
 	.body-sidebar {
 		background: var(--sidebar-color);
 	}
+
+	.body-sidebar-bottom {
+		.dropdown-navbar-user:hover {
+			background-color: unset !important;
+		}
+	}
 }

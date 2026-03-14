@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-03-13 18:14+0009\n"
+"POT-Creation-Date: 2026-03-14 18:00+0009\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language: fr\n"
@@ -127,19 +127,19 @@ msgstr ""
 "<pre><code class=\"language-python\">\n"
 "# définir une propriété\n"
 "if \"test\" in doc.description:\n"
-"	doc.status = 'Closed'\n"
+"\tdoc.status = 'Closed'\n"
 "\n"
 "# valider\n"
 "if \"validate\" in doc.description:\n"
-"	raise frappe.ValidationError\n"
+"\traise frappe.ValidationError\n"
 "\n"
 "# créer automatiquement un autre document\n"
 "if doc.allocated_to:\n"
-"	frappe.get_doc(dict(\n"
-"		doctype = 'ToDo'\n"
-"		owner = doc.allocated_to,\n"
-"		description = doc.subject\n"
-"	)).insert()\n"
+"\tfrappe.get_doc(dict(\n"
+"\t\tdoctype = 'ToDo'\n"
+"\t\towner = doc.allocated_to,\n"
+"\t\tdescription = doc.subject\n"
+"\t)).insert()\n"
 "</code></pre>\n"
 "\n"
 "<h5>Traitement des paiements</h5>\n"
@@ -149,25 +149,25 @@ msgstr ""
 "ps = doc.flags.payment_session\n"
 "\n"
 "if ps.is_success:\n"
-"	if ps.changed: # peut être une exécution idempotente\n"
-"		doc.set_as_paid()\n"
-"	# valeurs de retour de traitement personnalisées\n"
-"	doc.flags.payment_session.result = {\n"
-"		\"message\": \"Thank you for your payment\",\n"
-"		\"action\": {\n"
-"			\"href\": \"https://shop.example.com\",\n"
-"			\"label\": \"Return to shop\"\n"
-"		}\n"
-"	}\n"
+"\tif ps.changed: # peut être une exécution idempotente\n"
+"\t\tdoc.set_as_paid()\n"
+"\t# valeurs de retour de traitement personnalisées\n"
+"\tdoc.flags.payment_session.result = {\n"
+"\t\t\"message\": \"Thank you for your payment\",\n"
+"\t\t\"action\": {\n"
+"\t\t\t\"href\": \"https://shop.example.com\",\n"
+"\t\t\t\"label\": \"Return to shop\"\n"
+"\t\t}\n"
+"\t}\n"
 "if ps.is_pre_authorized:\n"
-"	if ps.changed: # peut être une exécution idempotente\n"
-"		...\n"
+"\tif ps.changed: # peut être une exécution idempotente\n"
+"\t\t...\n"
 "if ps.is_processing:\n"
-"	if ps.changed: # peut être une exécution idempotente\n"
-"		...\n"
+"\tif ps.changed: # peut être une exécution idempotente\n"
+"\t\t...\n"
 "if ps.is_declined:\n"
-"	if ps.changed: # peut être une exécution idempotente\n"
-"		...\n"
+"\tif ps.changed: # peut être une exécution idempotente\n"
+"\t\t...\n"
 "</code></pre>\n"
 "\n"
 "<p>L'événement <i>On Payment Failed</i> (<code>on_payment_failed</code>) transporte uniquement le message d'erreur que l'implémentation du contrôleur a extrait de la transaction.</p>\n"
@@ -185,9 +185,9 @@ msgstr ""
 "# répondre à l'API\n"
 "\n"
 "if frappe.form_dict.message == \"ping\":\n"
-"	frappe.response['message'] = \"pong\"\n"
+"\tfrappe.response['message'] = \"pong\"\n"
 "else:\n"
-"	frappe.response['message'] = \"ok\"\n"
+"\tfrappe.response['message'] = \"ok\"\n"
 "</code></pre>\n"
 "\n"
 "<hr>\n"
@@ -332,753 +332,7 @@ msgstr "+ Ajouter / Supprimer un champ"
 #. Default value of the delimiter_options (Data) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
 msgid ",;\\t|"
-msgstr ",;\\	|"
-
-#. Default value of the disabled (Check) field in DocType 'Assignment Rule'
-#. Default value of the disabled (Check) field in DocType 'Auto Repeat'
-#. Default value of the notify_by_email (Check) field in DocType 'Auto Repeat'
-#. Default value of the repeat_on_last_day (Check) field in DocType 'Auto
-#. Repeat'
-#. Default value of the submit_after_creation (Check) field in DocType 'Auto
-#. Default value of the generate_separate_documents_for_each_assignee (Check)
-#. field in DocType 'Auto Repeat'
-#. Default value of the disabled (Check) field in DocType 'Milestone Tracker'
-#. Default value of the notified (Check) field in DocType 'Reminder'
-#. Default value of the is_primary_address (Check) field in DocType 'Address'
-#. Default value of the is_shipping_address (Check) field in DocType 'Address'
-#. Default value of the disabled (Check) field in DocType 'Address'
-#. Default value of the is_default (Check) field in DocType 'Address Template'
-#. Default value of the is_primary_contact (Check) field in DocType 'Contact'
-#. Default value of the unsubscribed (Check) field in DocType 'Contact'
-#. Default value of the pulled_from_google_contacts (Check) field in DocType
-#. 'Contact'
-#. Default value of the sync_with_google_contacts (Check) field in DocType
-#. Default value of the is_primary (Check) field in DocType 'Contact Email'
-#. Default value of the is_primary_phone (Check) field in DocType 'Contact
-#. Phone'
-#. Default value of the is_primary_mobile_no (Check) field in DocType 'Contact
-#. Default value of the published (Check) field in DocType 'Comment'
-#. Default value of the seen (Check) field in DocType 'Comment'
-#. Default value of the read_receipt (Check) field in DocType 'Communication'
-#. Default value of the read_by_recipient (Check) field in DocType
-#. 'Communication'
-#. Default value of the unread_notification_sent (Check) field in DocType
-#. Default value of the seen (Check) field in DocType 'Communication'
-#. Default value of the has_attachment (Check) field in DocType 'Communication'
-#. Default value of the not_added_to_reference_timeline (Check) field in
-#. DocType 'Communication'
-#. Default value of the if_owner (Check) field in DocType 'Custom DocPerm'
-#. Default value of the permlevel (Int) field in DocType 'Custom DocPerm'
-#. Default value of the write (Check) field in DocType 'Custom DocPerm'
-#. Default value of the create (Check) field in DocType 'Custom DocPerm'
-#. Default value of the delete (Check) field in DocType 'Custom DocPerm'
-#. Default value of the submit (Check) field in DocType 'Custom DocPerm'
-#. Default value of the cancel (Check) field in DocType 'Custom DocPerm'
-#. Default value of the amend (Check) field in DocType 'Custom DocPerm'
-#. Default value of the mask (Check) field in DocType 'Custom DocPerm'
-#. Default value of the report (Check) field in DocType 'Custom DocPerm'
-#. Default value of the import (Check) field in DocType 'Custom DocPerm'
-#. Default value of the set_user_permissions (Check) field in DocType 'Custom
-#. DocPerm'
-#. Default value of the share (Check) field in DocType 'Custom DocPerm'
-#. Default value of the print (Check) field in DocType 'Custom DocPerm'
-#. Default value of the email (Check) field in DocType 'Custom DocPerm'
-#. Default value of the select (Check) field in DocType 'Custom DocPerm'
-#. Default value of the submit_after_import (Check) field in DocType 'Data
-#. Import'
-#. Default value of the show_failed_logs (Check) field in DocType 'Data Import'
-#. Default value of the custom_delimiters (Check) field in DocType 'Data
-#. Default value of the use_csv_sniffer (Check) field in DocType 'Data Import'
-#. Default value of the success (Check) field in DocType 'Data Import Log'
-#. Default value of the is_standard (Check) field in DocType 'Data Retention
-#. Policy'
-#. Default value of the disabled (Check) field in DocType 'Data Retention
-#. Default value of the restored (Check) field in DocType 'Deleted Document'
-#. Default value of the reqd (Check) field in DocType 'DocField'
-#. Default value of the search_index (Check) field in DocType 'DocField'
-#. Default value of the in_list_view (Check) field in DocType 'DocField'
-#. Default value of the in_standard_filter (Check) field in DocType 'DocField'
-#. Default value of the in_global_search (Check) field in DocType 'DocField'
-#. Default value of the in_preview (Check) field in DocType 'DocField'
-#. Default value of the allow_in_quick_entry (Check) field in DocType
-#. 'DocField'
-#. Default value of the bold (Check) field in DocType 'DocField'
-#. Default value of the translatable (Check) field in DocType 'DocField'
-#. Default value of the collapsible (Check) field in DocType 'DocField'
-#. Default value of the fetch_if_empty (Check) field in DocType 'DocField'
-#. Default value of the hidden (Check) field in DocType 'DocField'
-#. Default value of the read_only (Check) field in DocType 'DocField'
-#. Default value of the unique (Check) field in DocType 'DocField'
-#. Default value of the set_only_once (Check) field in DocType 'DocField'
-#. Default value of the allow_bulk_edit (Check) field in DocType 'DocField'
-#. Default value of the permlevel (Int) field in DocType 'DocField'
-#. Default value of the ignore_user_permissions (Check) field in DocType
-#. Default value of the allow_on_submit (Check) field in DocType 'DocField'
-#. Default value of the report_hide (Check) field in DocType 'DocField'
-#. Default value of the remember_last_selected_value (Check) field in DocType
-#. Default value of the ignore_xss_filter (Check) field in DocType 'DocField'
-#. Default value of the in_filter (Check) field in DocType 'DocField'
-#. Default value of the no_copy (Check) field in DocType 'DocField'
-#. Default value of the print_hide (Check) field in DocType 'DocField'
-#. Default value of the print_hide_if_no_value (Check) field in DocType
-#. Default value of the hide_days (Check) field in DocType 'DocField'
-#. Default value of the hide_seconds (Check) field in DocType 'DocField'
-#. Default value of the hide_border (Check) field in DocType 'DocField'
-#. Default value of the non_negative (Check) field in DocType 'DocField'
-#. Default value of the show_dashboard (Check) field in DocType 'DocField'
-#. Default value of the is_virtual (Check) field in DocType 'DocField'
-#. Default value of the sort_options (Check) field in DocType 'DocField'
-#. Default value of the not_nullable (Check) field in DocType 'DocField'
-#. Default value of the show_on_timeline (Check) field in DocType 'DocField'
-#. Default value of the make_attachment_public (Check) field in DocType
-#. Default value of the sticky (Check) field in DocType 'DocField'
-#. Default value of the mask (Check) field in DocType 'DocField'
-#. Default value of the show_description_on_click (Check) field in DocType
-#. Default value of the is_personal_identification_data (Check) field in
-#. DocType 'DocField'
-#. Default value of the if_owner (Check) field in DocType 'DocPerm'
-#. Default value of the permlevel (Int) field in DocType 'DocPerm'
-#. Default value of the submit (Check) field in DocType 'DocPerm'
-#. Default value of the cancel (Check) field in DocType 'DocPerm'
-#. Default value of the amend (Check) field in DocType 'DocPerm'
-#. Default value of the import (Check) field in DocType 'DocPerm'
-#. Default value of the set_user_permissions (Check) field in DocType 'DocPerm'
-#. Default value of the mask (Check) field in DocType 'DocPerm'
-#. Default value of the read (Check) field in DocType 'DocShare'
-#. Default value of the write (Check) field in DocType 'DocShare'
-#. Default value of the share (Check) field in DocType 'DocShare'
-#. Default value of the everyone (Check) field in DocType 'DocShare'
-#. Default value of the submit (Check) field in DocType 'DocShare'
-#. Default value of the is_submittable (Check) field in DocType 'DocType'
-#. Default value of the name_after_submit (Check) field in DocType 'DocType'
-#. Default value of the is_sealed (Check) field in DocType 'DocType'
-#. Default value of the istable (Check) field in DocType 'DocType'
-#. Default value of the issingle (Check) field in DocType 'DocType'
-#. Default value of the quick_entry (Check) field in DocType 'DocType'
-#. Default value of the track_changes (Check) field in DocType 'DocType'
-#. Default value of the track_seen (Check) field in DocType 'DocType'
-#. Default value of the track_views (Check) field in DocType 'DocType'
-#. Default value of the track_print (Check) field in DocType 'DocType'
-#. Default value of the custom (Check) field in DocType 'DocType'
-#. Default value of the beta (Check) field in DocType 'DocType'
-#. Default value of the hide_toolbar (Check) field in DocType 'DocType'
-#. Default value of the allow_copy (Check) field in DocType 'DocType'
-#. Default value of the allow_import (Check) field in DocType 'DocType'
-#. Default value of the allow_events_in_timeline (Check) field in DocType
-#. 'DocType'
-#. Default value of the allow_auto_repeat (Check) field in DocType 'DocType'
-#. Default value of the show_preview_popup (Check) field in DocType 'DocType'
-#. Default value of the show_name_in_global_search (Check) field in DocType
-#. Default value of the read_only (Check) field in DocType 'DocType'
-#. Default value of the in_create (Check) field in DocType 'DocType'
-#. Default value of the has_web_view (Check) field in DocType 'DocType'
-#. Default value of the allow_guest_to_view (Check) field in DocType 'DocType'
-#. Default value of the is_tree (Check) field in DocType 'DocType'
-#. Default value of the email_append_to (Check) field in DocType 'DocType'
-#. Default value of the is_virtual (Check) field in DocType 'DocType'
-#. Default value of the show_title_field_in_link (Check) field in DocType
-#. Default value of the translated_doctype (Check) field in DocType 'DocType'
-#. Default value of the make_attachments_public (Check) field in DocType
-#. Default value of the queue_in_background (Check) field in DocType 'DocType'
-#. Default value of the force_re_route_to_default_view (Check) field in DocType
-#. Default value of the is_calendar_and_gantt (Check) field in DocType
-#. Default value of the protect_attached_files (Check) field in DocType
-#. Default value of the hidden (Check) field in DocType 'DocType Action'
-#. Default value of the custom (Check) field in DocType 'DocType Action'
-#. Default value of the hidden (Check) field in DocType 'DocType Link'
-#. Default value of the custom (Check) field in DocType 'DocType Link'
-#. Default value of the is_child_table (Check) field in DocType 'DocType Link'
-#. Default value of the custom (Check) field in DocType 'DocType State'
-#. Default value of the disabled (Check) field in DocType 'Document Naming
-#. Rule'
-#. Default value of the counter (Int) field in DocType 'Document Naming Rule'
-#. Default value of the user_must_always_select (Check) field in DocType
-#. 'Document Naming Settings'
-#. Default value of the seen (Check) field in DocType 'Error Log'
-#. Default value of the is_private (Check) field in DocType 'File'
-#. Default value of the is_home_folder (Check) field in DocType 'File'
-#. Default value of the is_attachments_folder (Check) field in DocType 'File'
-#. Default value of the is_folder (Check) field in DocType 'File'
-#. Default value of the uploaded_to_dropbox (Check) field in DocType 'File'
-#. Default value of the uploaded_to_google_drive (Check) field in DocType
-#. 'File'
-#. Default value of the has_setup_wizard (Check) field in DocType 'Installed
-#. Application'
-#. Default value of the is_setup_complete (Check) field in DocType 'Installed
-#. Default value of the custom (Check) field in DocType 'Module Def'
-#. Default value of the hidden (Check) field in DocType 'Navbar Item'
-#. Default value of the is_standard (Check) field in DocType 'Navbar Item'
-#. Default value of the activate (Check) field in DocType 'Package Import'
-#. Default value of the force (Check) field in DocType 'Package Import'
-#. Default value of the publish (Check) field in DocType 'Package Release'
-#. Default value of the system_page (Check) field in DocType 'Page'
-#. Default value of the skipped (Check) field in DocType 'Patch Log'
-#. Default value of the add_total_row (Check) field in DocType 'Report'
-#. Default value of the disabled (Check) field in DocType 'Report'
-#. Default value of the prepared_report (Check) field in DocType 'Report'
-#. Default value of the use_tabulator (Check) field in DocType 'Report'
-#. Default value of the add_translate_data (Check) field in DocType 'Report'
-#. Default value of the mandatory (Check) field in DocType 'Report Filter'
-#. Default value of the wildcard_filter (Check) field in DocType 'Report
-#. Filter'
-#. Default value of the disabled (Check) field in DocType 'Role'
-#. Default value of the two_factor_auth (Check) field in DocType 'Role'
-#. Default value of the is_custom (Check) field in DocType 'Role'
-#. Default value of the enable_prepared_report (Check) field in DocType 'Role
-#. Permission for Page and Report'
-#. Default value of the stopped (Check) field in DocType 'Scheduled Job Type'
-#. Default value of the create_log (Check) field in DocType 'Scheduled Job
-#. Type'
-#. Default value of the allow_guest (Check) field in DocType 'Server Script'
-#. Default value of the disabled (Check) field in DocType 'Server Script'
-#. Default value of the enable_rate_limit (Check) field in DocType 'Server
-#. Script'
-#. Default value of the use_post (Check) field in DocType 'SMS Settings'
-#. Default value of the setup_complete (Check) field in DocType 'System
-#. Settings'
-#. Default value of the enable_scheduler (Check) field in DocType 'System
-#. Default value of the apply_strict_user_permissions (Check) field in DocType
-#. 'System Settings'
-#. Default value of the deny_multiple_sessions (Check) field in DocType 'System
-#. Default value of the allow_login_using_mobile_number (Check) field in
-#. DocType 'System Settings'
-#. Default value of the allow_login_using_user_name (Check) field in DocType
-#. Default value of the enable_two_factor_auth (Check) field in DocType 'System
-#. Default value of the bypass_2fa_for_retricted_ip_users (Check) field in
-#. Default value of the bypass_restrict_ip_check_if_2fa_enabled (Check) field
-#. in DocType 'System Settings'
-#. Default value of the disable_standard_email_footer (Check) field in DocType
-#. Default value of the hide_footer_in_auto_email_reports (Check) field in
-#. Default value of the allow_guests_to_upload_files (Check) field in DocType
-#. Default value of the enable_onboarding (Check) field in DocType 'System
-#. Default value of the encrypt_backup (Check) field in DocType 'System
-#. Default value of the disable_system_update_notification (Check) field in
-#. Default value of the update_document_timestamp_on_send (Check) field in
-#. Default value of the disable_change_log_notification (Check) field in
-#. Default value of the disable_user_pass_login (Check) field in DocType
-#. Default value of the disable_document_sharing (Check) field in DocType
-#. Default value of the enable_telemetry (Check) field in DocType 'System
-#. Default value of the force_web_capture_mode_for_uploads (Check) field in
-#. Default value of the use_number_format_from_currency (Check) field in
-#. Default value of the show_absolute_datetime_in_timeline (Check) field in
-#. Default value of the log_api_requests (Check) field in DocType 'System
-#. Default value of the disable_product_suggestion (Check) field in DocType
-#. Default value of the only_allow_system_managers_to_upload_public_files
-#. (Check) field in DocType 'System Settings'
-#. Default value of the unsubscribed (Check) field in DocType 'User'
-#. Default value of the mute_sounds (Check) field in DocType 'User'
-#. Default value of the expanded_desk_search (Check) field in DocType 'User'
-#. Default value of the document_follow_notify (Check) field in DocType 'User'
-#. Default value of the send_me_a_copy (Check) field in DocType 'User'
-#. in DocType 'User'
-#. Default value of the follow_created_documents (Check) field in DocType
-#. 'User'
-#. Default value of the follow_commented_documents (Check) field in DocType
-#. Default value of the follow_liked_documents (Check) field in DocType 'User'
-#. Default value of the follow_shared_documents (Check) field in DocType 'User'
-#. Default value of the follow_assigned_documents (Check) field in DocType
-#. DocType 'User'
-#. Default value of the form_navigation_buttons (Check) field in DocType 'User'
-#. Default value of the write (Check) field in DocType 'User Document Type'
-#. Default value of the create (Check) field in DocType 'User Document Type'
-#. Default value of the is_custom (Check) field in DocType 'User Document Type'
-#. Default value of the submit (Check) field in DocType 'User Document Type'
-#. Default value of the cancel (Check) field in DocType 'User Document Type'
-#. Default value of the amend (Check) field in DocType 'User Document Type'
-#. Default value of the delete (Check) field in DocType 'User Document Type'
-#. Default value of the awaiting_password (Check) field in DocType 'User Email'
-#. Default value of the enable_outgoing (Check) field in DocType 'User Email'
-#. Default value of the used_oauth (Check) field in DocType 'User Email'
-#. Default value of the is_default (Check) field in DocType 'User Permission'
-#. Default value of the hide_descendants (Check) field in DocType 'User
-#. Permission'
-#. Default value of the is_current (Check) field in DocType 'User Session
-#. Display'
-#. Default value of the is_standard (Check) field in DocType 'User Type'
-#. Default value of the enabled (Check) field in DocType 'Client Script'
-#. Default value of the fetch_if_empty (Check) field in DocType 'Custom Field'
-#. Default value of the collapsible (Check) field in DocType 'Custom Field'
-#. Default value of the permlevel (Int) field in DocType 'Custom Field'
-#. Default value of the reqd (Check) field in DocType 'Custom Field'
-#. Default value of the unique (Check) field in DocType 'Custom Field'
-#. Default value of the is_virtual (Check) field in DocType 'Custom Field'
-#. Default value of the read_only (Check) field in DocType 'Custom Field'
-#. 'Custom Field'
-#. Default value of the hidden (Check) field in DocType 'Custom Field'
-#. Default value of the print_hide (Check) field in DocType 'Custom Field'
-#. Default value of the print_hide_if_no_value (Check) field in DocType 'Custom
-#. Field'
-#. Default value of the no_copy (Check) field in DocType 'Custom Field'
-#. Default value of the allow_on_submit (Check) field in DocType 'Custom Field'
-#. Default value of the in_list_view (Check) field in DocType 'Custom Field'
-#. Default value of the in_standard_filter (Check) field in DocType 'Custom
-#. Default value of the in_global_search (Check) field in DocType 'Custom
-#. Default value of the bold (Check) field in DocType 'Custom Field'
-#. Default value of the report_hide (Check) field in DocType 'Custom Field'
-#. Default value of the search_index (Check) field in DocType 'Custom Field'
-#. Default value of the ignore_xss_filter (Check) field in DocType 'Custom
-#. Default value of the translatable (Check) field in DocType 'Custom Field'
-#. Default value of the allow_in_quick_entry (Check) field in DocType 'Custom
-#. Default value of the in_preview (Check) field in DocType 'Custom Field'
-#. Default value of the hide_seconds (Check) field in DocType 'Custom Field'
-#. Default value of the hide_days (Check) field in DocType 'Custom Field'
-#. Default value of the hide_border (Check) field in DocType 'Custom Field'
-#. Default value of the non_negative (Check) field in DocType 'Custom Field'
-#. Default value of the is_system_generated (Check) field in DocType 'Custom
-#. Default value of the sort_options (Check) field in DocType 'Custom Field'
-#. Default value of the show_dashboard (Check) field in DocType 'Custom Field'
-#. Default value of the hide_toolbar (Check) field in DocType 'Customize Form'
-#. Default value of the allow_copy (Check) field in DocType 'Customize Form'
-#. Default value of the istable (Check) field in DocType 'Customize Form'
-#. Default value of the editable_grid (Check) field in DocType 'Customize Form'
-#. Default value of the track_changes (Check) field in DocType 'Customize Form'
-#. Default value of the track_views (Check) field in DocType 'Customize Form'
-#. Default value of the allow_auto_repeat (Check) field in DocType 'Customize
-#. Form'
-#. Default value of the allow_import (Check) field in DocType 'Customize Form'
-#. Default value of the email_append_to (Check) field in DocType 'Customize
-#. Default value of the show_preview_popup (Check) field in DocType 'Customize
-#. 'Customize Form'
-#. Default value of the translated_doctype (Check) field in DocType 'Customize
-#. Default value of the queue_in_background (Check) field in DocType 'Customize
-#. Default value of the reqd (Check) field in DocType 'Customize Form Field'
-#. Default value of the unique (Check) field in DocType 'Customize Form Field'
-#. Default value of the is_virtual (Check) field in DocType 'Customize Form
-#. Default value of the in_list_view (Check) field in DocType 'Customize Form
-#. Default value of the in_standard_filter (Check) field in DocType 'Customize
-#. Form Field'
-#. Default value of the in_global_search (Check) field in DocType 'Customize
-#. Default value of the bold (Check) field in DocType 'Customize Form Field'
-#. Default value of the fetch_if_empty (Check) field in DocType 'Customize Form
-#. Default value of the permlevel (Int) field in DocType 'Customize Form Field'
-#. Default value of the hidden (Check) field in DocType 'Customize Form Field'
-#. Default value of the read_only (Check) field in DocType 'Customize Form
-#. Default value of the collapsible (Check) field in DocType 'Customize Form
-#. Default value of the allow_bulk_edit (Check) field in DocType 'Customize
-#. 'Customize Form Field'
-#. Default value of the allow_on_submit (Check) field in DocType 'Customize
-#. Default value of the report_hide (Check) field in DocType 'Customize Form
-#. Default value of the in_filter (Check) field in DocType 'Customize Form
-#. Default value of the print_hide (Check) field in DocType 'Customize Form
-#. Default value of the is_custom_field (Check) field in DocType 'Customize
-#. Default value of the in_preview (Check) field in DocType 'Customize Form
-#. Default value of the hide_days (Check) field in DocType 'Customize Form
-#. Default value of the hide_seconds (Check) field in DocType 'Customize Form
-#. Default value of the hide_border (Check) field in DocType 'Customize Form
-#. Default value of the non_negative (Check) field in DocType 'Customize Form
-#. Default value of the show_dashboard (Check) field in DocType 'Customize Form
-#. Default value of the no_copy (Check) field in DocType 'Customize Form Field'
-#. Default value of the is_system_generated (Check) field in DocType 'Customize
-#. Default value of the ignore_xss_filter (Check) field in DocType 'Customize
-#. Default value of the sort_options (Check) field in DocType 'Customize Form
-#. Default value of the mask (Check) field in DocType 'Customize Form Field'
-#. DocType 'Customize Form Field'
-#. Default value of the is_system_generated (Check) field in DocType 'Property
-#. Setter'
-#. Default value of the committed (Check) field in DocType 'Console Log'
-#. Default value of the private (Check) field in DocType 'Custom HTML Block'
-#. Default value of the is_standard (Check) field in DocType 'Custom HTML
-#. Block'
-#. Default value of the is_default (Check) field in DocType 'Dashboard'
-#. Default value of the is_standard (Check) field in DocType 'Dashboard'
-#. Default value of the timeseries (Check) field in DocType 'Dashboard Chart'
-#. Default value of the is_public (Check) field in DocType 'Dashboard Chart'
-#. Default value of the is_standard (Check) field in DocType 'Dashboard Chart'
-#. Default value of the use_report_chart (Check) field in DocType 'Dashboard
-#. Chart'
-#. Default value of the show_values_over_chart (Check) field in DocType
-#. 'Dashboard Chart'
-#. Default value of the timeseries (Check) field in DocType 'Dashboard Chart
-#. Source'
-#. Default value of the standard (Check) field in DocType 'Desktop Icon'
-#. Default value of the hidden (Check) field in DocType 'Desktop Icon'
-#. Default value of the restrict_removal (Check) field in DocType 'Desktop
-#. Icon'
-#. Default value of the repeat_this_event (Check) field in DocType 'Event'
-#. Default value of the all_day (Check) field in DocType 'Event'
-#. Default value of the sync_with_google_calendar (Check) field in DocType
-#. 'Event'
-#. Default value of the published (Check) field in DocType 'Event'
-#. Default value of the display_public_files (Check) field in DocType 'Event'
-#. Default value of the save_on_complete (Check) field in DocType 'Form Tour'
-#. Default value of the is_standard (Check) field in DocType 'Form Tour'
-#. Default value of the first_document (Check) field in DocType 'Form Tour'
-#. Default value of the include_name_field (Check) field in DocType 'Form Tour'
-#. Default value of the ui_tour (Check) field in DocType 'Form Tour'
-#. Default value of the track_steps (Check) field in DocType 'Form Tour'
-#. Default value of the new_document_form (Check) field in DocType 'Form Tour'
-#. Default value of the has_next_condition (Check) field in DocType 'Form Tour
-#. Step'
-#. Default value of the fieldtype (Data) field in DocType 'Form Tour Step'
-#. Default value of the is_table_field (Check) field in DocType 'Form Tour
-#. Default value of the ui_tour (Check) field in DocType 'Form Tour Step'
-#. Default value of the hide_buttons (Check) field in DocType 'Form Tour Step'
-#. Default value of the next_on_click (Check) field in DocType 'Form Tour Step'
-#. Default value of the popover_element (Check) field in DocType 'Form Tour
-#. Default value of the offset_x (Int) field in DocType 'Form Tour Step'
-#. Default value of the offset_y (Int) field in DocType 'Form Tour Step'
-#. Default value of the modal_trigger (Check) field in DocType 'Form Tour Step'
-#. Default value of the private (Check) field in DocType 'Kanban Board'
-#. Default value of the show_labels (Check) field in DocType 'Kanban Board'
-#. Default value of the disable_count (Check) field in DocType 'List View
-#. Default value of the disable_sidebar_stats (Check) field in DocType 'List
-#. View Settings'
-#. Default value of the disable_auto_refresh (Check) field in DocType 'List
-#. Default value of the disable_comment_count (Check) field in DocType 'List
-#. Default value of the allow_edit (Check) field in DocType 'List View
-#. Default value of the disable_automatic_recency_filters (Check) field in
-#. DocType 'List View Settings'
-#. Default value of the disable_scrolling (Check) field in DocType 'List View
-#. Default value of the show_tags (Check) field in DocType 'List View Settings'
-#. Default value of the is_complete (Check) field in DocType 'Module
-#. Onboarding'
-#. Default value of the public (Check) field in DocType 'Note'
-#. Default value of the notify_on_login (Check) field in DocType 'Note'
-#. Default value of the notify_on_every_login (Check) field in DocType 'Note'
-#. Default value of the read (Check) field in DocType 'Notification Log'
-#. Default value of the seen (Check) field in DocType 'Notification Settings'
-#. Default value of the is_public (Check) field in DocType 'Number Card'
-#. Default value of the is_standard (Check) field in DocType 'Number Card'
-#. Default value of the show_full_number (Check) field in DocType 'Number Card'
-#. Default value of the is_complete (Check) field in DocType 'Onboarding Step'
-#. Default value of the is_skipped (Check) field in DocType 'Onboarding Step'
-#. Default value of the is_single (Check) field in DocType 'Onboarding Step'
-#. Default value of the show_full_form (Check) field in DocType 'Onboarding
-#. Default value of the show_form_tour (Check) field in DocType 'Onboarding
-#. Default value of the is_standard (Check) field in DocType 'Summary Card'
-#. Default value of the is_public (Check) field in DocType 'Summary Card'
-#. Default value of the icon_first (Check) field in DocType 'Summary Card Row'
-#. Default value of the commit (Check) field in DocType 'System Console'
-#. Default value of the show_processlist (Check) field in DocType 'System
-#. Console'
-#. Default value of the hide_custom (Check) field in DocType 'Workspace'
-#. Default value of the public (Check) field in DocType 'Workspace'
-#. Default value of the is_hidden (Check) field in DocType 'Workspace'
-#. Default value of the is_standard (Check) field in DocType 'Workspace'
-#. Default value of the hidden (Check) field in DocType 'Workspace Link'
-#. Default value of the onboard (Check) field in DocType 'Workspace Link'
-#. Default value of the is_query_report (Check) field in DocType 'Workspace
-#. Link'
-#. Default value of the standard (Check) field in DocType 'Workspace Sidebar'
-#. Default value of the child (Check) field in DocType 'Workspace Sidebar Item'
-#. Default value of the indent (Check) field in DocType 'Workspace Sidebar
-#. Item'
-#. Default value of the keep_closed (Check) field in DocType 'Workspace Sidebar
-#. Default value of the show_arrow (Check) field in DocType 'Workspace Sidebar
-#. Default value of the use_first_day_of_period (Check) field in DocType 'Auto
-#. Email Report'
-#. Default value of the login_id_is_different (Check) field in DocType 'Email
-#. Account'
-#. Default value of the awaiting_password (Check) field in DocType 'Email
-#. Default value of the ascii_encode_password (Check) field in DocType 'Email
-#. Default value of the enable_incoming (Check) field in DocType 'Email
-#. Default value of the use_imap (Check) field in DocType 'Email Account'
-#. Default value of the use_ssl (Check) field in DocType 'Email Account'
-#. Default value of the default_incoming (Check) field in DocType 'Email
-#. Default value of the notify_if_unreplied (Check) field in DocType 'Email
-#. Default value of the enable_outgoing (Check) field in DocType 'Email
-#. Default value of the use_tls (Check) field in DocType 'Email Account'
-#. Default value of the default_outgoing (Check) field in DocType 'Email
-#. Default value of the always_use_account_email_id_as_sender (Check) field in
-#. DocType 'Email Account'
-#. Default value of the always_use_account_name_as_sender_name (Check) field in
-#. Default value of the no_smtp_authentication (Check) field in DocType 'Email
-#. Default value of the add_signature (Check) field in DocType 'Email Account'
-#. Default value of the enable_auto_reply (Check) field in DocType 'Email
-#. Default value of the enable_automatic_linking (Check) field in DocType
-#. 'Email Account'
-#. Default value of the append_emails_to_sent_folder (Check) field in DocType
-#. Default value of the use_ssl_for_outgoing (Check) field in DocType 'Email
-#. Default value of the use_starttls (Check) field in DocType 'Email Account'
-#. Default value of the backend_app_flow (Check) field in DocType 'Email
-#. Default value of the use_imap (Check) field in DocType 'Email Domain'
-#. Default value of the use_ssl (Check) field in DocType 'Email Domain'
-#. Default value of the use_starttls (Check) field in DocType 'Email Domain'
-#. Default value of the use_tls (Check) field in DocType 'Email Domain'
-#. 'Email Domain'
-#. Domain'
-#. Default value of the is_completed (Check) field in DocType 'Email Flag
-#. Queue'
-#. Default value of the total_subscribers (Int) field in DocType 'Email Group'
-#. Default value of the add_query_parameters (Check) field in DocType 'Email
-#. Group'
-#. Default value of the auto_update (Check) field in DocType 'Email Group'
-#. Default value of the unsubscribed (Check) field in DocType 'Email Group
-#. Member'
-#. Default value of the retry (Int) field in DocType 'Email Queue'
-#. Default value of the raw_html (Check) field in DocType 'Email Queue'
-#. Default value of the is_spam (Check) field in DocType 'Email Rule'
-#. Default value of the use_html (Check) field in DocType 'Email Template'
-#. Default value of the global_unsubscribe (Check) field in DocType 'Email
-#. Unsubscribe'
-#. Default value of the is_standard (Check) field in DocType 'Notification'
-#. Default value of the days_in_advance (Int) field in DocType 'Notification'
-#. Default value of the attach_print (Check) field in DocType 'Notification'
-#. Default value of the send_system_notification (Check) field in DocType
-#. 'Notification'
-#. Default value of the send_to_all_assignees (Check) field in DocType
-#. Default value of the minutes_offset (Int) field in DocType 'Notification'
-#. Default value of the enabled (Check) field in DocType 'Currency'
-#. Default value of the symbol_on_right (Check) field in DocType 'Currency'
-#. Default value of the enable_address_autocompletion (Check) field in DocType
-#. 'Geolocation Settings'
-#. Default value of the sync_as_public (Check) field in DocType 'Google
-#. Calendar'
-#. Default value of the enable (Check) field in DocType 'Google Contacts'
-#. Default value of the pull_from_google_contacts (Check) field in DocType
-#. 'Google Contacts'
-#. Default value of the push_to_google_contacts (Check) field in DocType
-#. Default value of the enable (Check) field in DocType 'Google Settings'
-#. Default value of the google_drive_picker_enabled (Check) field in DocType
-#. 'Google Settings'
-#. Default value of the is_remote_request (Check) field in DocType 'Integration
-#. Request'
-#. Default value of the enabled (Check) field in DocType 'LDAP Settings'
-#. Default value of the do_not_create_new_user (Check) field in DocType 'LDAP
-#. Default value of the skip_authorization (Check) field in DocType 'OAuth
-#. Client'
-#. Default value of the show_social_login_key_as_authorization_server (Check)
-#. field in DocType 'OAuth Settings'
-#. Default value of the enable_push_notification_relay (Check) field in DocType
-#. 'Push Notification Settings'
-#. Default value of the enable_social_login (Check) field in DocType 'Social
-#. Login Key'
-#. Default value of the custom_base_url (Check) field in DocType 'Social Login
-#. Key'
-#. Default value of the enable_security (Check) field in DocType 'Webhook'
-#. Default value of the is_dynamic_url (Check) field in DocType 'Webhook'
-#. Default value of the disabled (Check) field in DocType 'Letter Head'
-#. Default value of the is_default (Check) field in DocType 'Letter Head'
-#. Default value of the disabled (Check) field in DocType 'Print Format'
-#. Default value of the custom_format (Check) field in DocType 'Print Format'
-#. Default value of the raw_printing (Check) field in DocType 'Print Format'
-#. Default value of the align_labels_right (Check) field in DocType 'Print
-#. Format'
-#. Default value of the show_section_headings (Check) field in DocType 'Print
-#. Default value of the line_breaks (Check) field in DocType 'Print Format'
-#. Default value of the print_format_builder (Check) field in DocType 'Print
-#. Default value of the absolute_value (Check) field in DocType 'Print Format'
-#. Default value of the print_format_builder_beta (Check) field in DocType
-#. 'Print Format'
-#. Default value of the standard (Check) field in DocType 'Print Format Field
-#. Template'
-#. Default value of the allow_page_break_inside_tables (Check) field in DocType
-#. 'Print Settings'
-#. Default value of the allow_print_for_cancelled (Check) field in DocType
-#. Default value of the enable_print_server (Check) field in DocType 'Print
-#. Default value of the enable_raw_printing (Check) field in DocType 'Print
-#. Default value of the disabled (Check) field in DocType 'Print Style'
-#. Default value of the standard (Check) field in DocType 'Print Style'
-#. Default value of the is_disabled (Check) field in DocType 'About Us
-#. Default value of the is_disabled (Check) field in DocType 'Contact Us
-#. Default value of the published (Check) field in DocType 'Help Article'
-#. Default value of the login_required (Check) field in DocType 'Help Article'
-#. Default value of the helpful (Int) field in DocType 'Help Article'
-#. Default value of the not_helpful (Int) field in DocType 'Help Article'
-#. Default value of the published (Check) field in DocType 'Help Category'
-#. Default value of the login_required (Check) field in DocType 'Help Category'
-#. Default value of the partial (Check) field in DocType 'Personal Data
-#. Deletion Step'
-#. Default value of the enabled (Check) field in DocType 'Portal Menu Item'
-#. Default value of the hide_standard_menu (Check) field in DocType 'Portal
-#. Default value of the open_in_new_tab (Check) field in DocType 'Top Bar Item'
-#. Default value of the login_required (Check) field in DocType 'Top Bar Item'
-#. Default value of the is_standard (Check) field in DocType 'Web Form'
-#. Default value of the published (Check) field in DocType 'Web Form'
-#. Default value of the login_required (Check) field in DocType 'Web Form'
-#. Default value of the allow_edit (Check) field in DocType 'Web Form'
-#. Default value of the allow_multiple (Check) field in DocType 'Web Form'
-#. Default value of the allow_delete (Check) field in DocType 'Web Form'
-#. Default value of the allow_print (Check) field in DocType 'Web Form'
-#. Default value of the allow_comments (Check) field in DocType 'Web Form'
-#. Default value of the show_attachments (Check) field in DocType 'Web Form'
-#. Default value of the allow_incomplete (Check) field in DocType 'Web Form'
-#. Default value of the show_sidebar (Check) field in DocType 'Web Form'
-#. Default value of the apply_document_permissions (Check) field in DocType
-#. 'Web Form'
-#. Default value of the show_list (Check) field in DocType 'Web Form'
-#. Default value of the anonymous (Check) field in DocType 'Web Form'
-#. Default value of the hide_navbar (Check) field in DocType 'Web Form'
-#. Default value of the hide_footer (Check) field in DocType 'Web Form'
-#. Default value of the allow_read_on_all_link_options (Check) field in DocType
-#. 'Web Form Field'
-#. Default value of the reqd (Check) field in DocType 'Web Form Field'
-#. Default value of the read_only (Check) field in DocType 'Web Form Field'
-#. Default value of the show_in_filter (Check) field in DocType 'Web Form
-#. Default value of the hidden (Check) field in DocType 'Web Form Field'
-#. Default value of the show_title (Check) field in DocType 'Web Page'
-#. Default value of the insert_style (Check) field in DocType 'Web Page'
-#. Default value of the show_sidebar (Check) field in DocType 'Web Page'
-#. Default value of the enable_comments (Check) field in DocType 'Web Page'
-#. Default value of the dynamic_template (Check) field in DocType 'Web Page'
-#. Default value of the dynamic_route (Check) field in DocType 'Web Page'
-#. Default value of the login_required (Check) field in DocType 'Web Page'
-#. Default value of the add_shade (Check) field in DocType 'Web Page Block'
-#. Default value of the hide_block (Check) field in DocType 'Web Page Block'
-#. Default value of the add_border_at_top (Check) field in DocType 'Web Page
-#. Default value of the add_border_at_bottom (Check) field in DocType 'Web Page
-#. Default value of the add_background_image (Check) field in DocType 'Web Page
-#. Default value of the standard (Check) field in DocType 'Web Template'
-#. Default value of the reqd (Check) field in DocType 'Web Template Field'
-#. Default value of the dynamic_template (Check) field in DocType 'Web Template
-#. Default value of the forward_query_parameters (Check) field in DocType
-#. 'Website Route Redirect'
-#. Default value of the navbar_search (Check) field in DocType 'Website
-#. Default value of the hide_footer_signup (Check) field in DocType 'Website
-#. Default value of the enable_google_indexing (Check) field in DocType
-#. 'Website Settings'
-#. Default value of the enable_view_tracking (Check) field in DocType 'Website
-#. Default value of the hide_login (Check) field in DocType 'Website Settings'
-#. Default value of the show_language_picker (Check) field in DocType 'Website
-#. Default value of the show_account_deletion_link (Check) field in DocType
-#. Default value of the show_footer_on_login (Check) field in DocType 'Website
-#. Default value of the button_shadows (Check) field in DocType 'Website Theme'
-#. Default value of the button_gradients (Check) field in DocType 'Website
-#. Theme'
-#. Default value of the is_active (Check) field in DocType 'Workflow'
-#. Default value of the override_status (Check) field in DocType 'Workflow'
-#. Default value of the send_email_alert (Check) field in DocType 'Workflow'
-#. Default value of the enable_action_confirmation (Check) field in DocType
-#. 'Workflow'
-#. Default value of the doc_status (Select) field in DocType 'Workflow Document
-#. State'
-#. Default value of the is_optional_state (Check) field in DocType 'Workflow
-#. Document State'
-#. Default value of the avoid_status_override (Check) field in DocType
-#. 'Workflow Document State'
-#. Default value of the evaluate_as_expression (Check) field in DocType
-#. Default value of the send_email_to_creator (Check) field in DocType
-#. 'Workflow Transition'
-#. Default value of the asynchronous (Check) field in DocType 'Workflow
-#. Transition Task'
-#: frappe/automation/doctype/assignment_rule/assignment_rule.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/milestone_tracker/milestone_tracker.json
-#: frappe/automation/doctype/reminder/reminder.json
-#: frappe/contacts/doctype/address/address.json
-#: frappe/contacts/doctype/address_template/address_template.json
-#: frappe/contacts/doctype/contact/contact.json
-#: frappe/contacts/doctype/contact_email/contact_email.json
-#: frappe/contacts/doctype/contact_phone/contact_phone.json
-#: frappe/core/doctype/comment/comment.json
-#: frappe/core/doctype/communication/communication.json
-#: frappe/core/doctype/custom_docperm/custom_docperm.json
-#: frappe/core/doctype/data_import/data_import.json
-#: frappe/core/doctype/data_import_log/data_import_log.json
-#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
-#: frappe/core/doctype/deleted_document/deleted_document.json
-#: frappe/core/doctype/docfield/docfield.json
-#: frappe/core/doctype/docperm/docperm.json
-#: frappe/core/doctype/docshare/docshare.json
-#: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/doctype_action/doctype_action.json
-#: frappe/core/doctype/doctype_link/doctype_link.json
-#: frappe/core/doctype/doctype_state/doctype_state.json
-#: frappe/core/doctype/document_naming_rule/document_naming_rule.json
-#: frappe/core/doctype/document_naming_settings/document_naming_settings.json
-#: frappe/core/doctype/error_log/error_log.json
-#: frappe/core/doctype/file/file.json
-#: frappe/core/doctype/installed_application/installed_application.json
-#: frappe/core/doctype/module_def/module_def.json
-#: frappe/core/doctype/navbar_item/navbar_item.json
-#: frappe/core/doctype/package_import/package_import.json
-#: frappe/core/doctype/package_release/package_release.json
-#: frappe/core/doctype/page/page.json
-#: frappe/core/doctype/patch_log/patch_log.json
-#: frappe/core/doctype/report/report.json
-#: frappe/core/doctype/report_filter/report_filter.json
-#: frappe/core/doctype/role/role.json
-#: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
-#: frappe/core/doctype/server_script/server_script.json
-#: frappe/core/doctype/sms_settings/sms_settings.json
-#: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.json
-#: frappe/core/doctype/user_document_type/user_document_type.json
-#: frappe/core/doctype/user_email/user_email.json
-#: frappe/core/doctype/user_permission/user_permission.json
-#: frappe/core/doctype/user_session_display/user_session_display.json
-#: frappe/core/doctype/user_type/user_type.json
-#: frappe/custom/doctype/client_script/client_script.json
-#: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/custom/doctype/customize_form/customize_form.json
-#: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/custom/doctype/property_setter/property_setter.json
-#: frappe/desk/doctype/console_log/console_log.json
-#: frappe/desk/doctype/custom_html_block/custom_html_block.json
-#: frappe/desk/doctype/dashboard/dashboard.json
-#: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
-#: frappe/desk/doctype/desktop_icon/desktop_icon.json
-#: frappe/desk/doctype/event/event.json
-#: frappe/desk/doctype/form_tour/form_tour.json
-#: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/desk/doctype/kanban_board/kanban_board.json
-#: frappe/desk/doctype/list_view_settings/list_view_settings.json
-#: frappe/desk/doctype/module_onboarding/module_onboarding.json
-#: frappe/desk/doctype/note/note.json
-#: frappe/desk/doctype/notification_log/notification_log.json
-#: frappe/desk/doctype/notification_settings/notification_settings.json
-#: frappe/desk/doctype/number_card/number_card.json
-#: frappe/desk/doctype/onboarding_step/onboarding_step.json
-#: frappe/desk/doctype/summary_card/summary_card.json
-#: frappe/desk/doctype/summary_card_row/summary_card_row.json
-#: frappe/desk/doctype/system_console/system_console.json
-#: frappe/desk/doctype/workspace/workspace.json
-#: frappe/desk/doctype/workspace_link/workspace_link.json
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
-#: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/email/doctype/auto_email_report/auto_email_report.json
-#: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_domain/email_domain.json
-#: frappe/email/doctype/email_flag_queue/email_flag_queue.json
-#: frappe/email/doctype/email_group/email_group.json
-#: frappe/email/doctype/email_group_member/email_group_member.json
-#: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/email_rule/email_rule.json
-#: frappe/email/doctype/email_template/email_template.json
-#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
-#: frappe/email/doctype/notification/notification.json
-#: frappe/geo/doctype/currency/currency.json
-#: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
-#: frappe/integrations/doctype/google_calendar/google_calendar.json
-#: frappe/integrations/doctype/google_contacts/google_contacts.json
-#: frappe/integrations/doctype/google_settings/google_settings.json
-#: frappe/integrations/doctype/integration_request/integration_request.json
-#: frappe/integrations/doctype/ldap_settings/ldap_settings.json
-#: frappe/integrations/doctype/oauth_client/oauth_client.json
-#: frappe/integrations/doctype/oauth_settings/oauth_settings.json
-#: frappe/integrations/doctype/push_notification_settings/push_notification_settings.json
-#: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/integrations/doctype/webhook/webhook.json
-#: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/printing/doctype/print_format/print_format.json
-#: frappe/printing/doctype/print_format_field_template/print_format_field_template.json
-#: frappe/printing/doctype/print_settings/print_settings.json
-#: frappe/printing/doctype/print_style/print_style.json
-#: frappe/website/doctype/about_us_settings/about_us_settings.json
-#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
-#: frappe/website/doctype/help_article/help_article.json
-#: frappe/website/doctype/help_category/help_category.json
-#: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
-#: frappe/website/doctype/portal_menu_item/portal_menu_item.json
-#: frappe/website/doctype/portal_settings/portal_settings.json
-#: frappe/website/doctype/top_bar_item/top_bar_item.json
-#: frappe/website/doctype/web_form/web_form.json
-#: frappe/website/doctype/web_form_field/web_form_field.json
-#: frappe/website/doctype/web_page/web_page.json
-#: frappe/website/doctype/web_page_block/web_page_block.json
-#: frappe/website/doctype/web_template/web_template.json
-#: frappe/website/doctype/web_template_field/web_template_field.json
-#: frappe/website/doctype/website_route_redirect/website_route_redirect.json
-#: frappe/website/doctype/website_settings/website_settings.json
-#: frappe/website/doctype/website_theme/website_theme.json
-#: frappe/workflow/doctype/workflow/workflow.json
-#: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
-#: frappe/workflow/doctype/workflow_transition/workflow_transition.json
-#: frappe/workflow/doctype/workflow_transition_task/workflow_transition_task.json
-msgid "0"
-msgstr "0"
+msgstr ",;\\\t|"
 
 #. Description of the 'Doc Status' (Select) field in DocType 'Workflow Document
 #. State'
@@ -1120,190 +374,6 @@ msgstr "0 est le plus élevé"
 #: frappe/desk/doctype/calendar_view/calendar_view.json
 msgid "06:00"
 msgstr "06:00"
-
-#. Default value of the weight (Int) field in DocType 'Assignment Rule User'
-#. Default value of the read (Check) field in DocType 'Custom DocPerm'
-#. Default value of the export (Check) field in DocType 'Custom DocPerm'
-#. Default value of the export_without_main_header (Check) field in DocType
-#. 'Data Export'
-#. Default value of the mute_emails (Check) field in DocType 'Data Import'
-#. Default value of the read (Check) field in DocType 'DocPerm'
-#. Default value of the write (Check) field in DocType 'DocPerm'
-#. Default value of the create (Check) field in DocType 'DocPerm'
-#. Default value of the delete (Check) field in DocType 'DocPerm'
-#. Default value of the report (Check) field in DocType 'DocPerm'
-#. Default value of the export (Check) field in DocType 'DocPerm'
-#. Default value of the share (Check) field in DocType 'DocPerm'
-#. Default value of the print (Check) field in DocType 'DocPerm'
-#. Default value of the email (Check) field in DocType 'DocPerm'
-#. Default value of the select (Check) field in DocType 'DocPerm'
-#. Default value of the notify_by_email (Check) field in DocType 'DocShare'
-#. Default value of the editable_grid (Check) field in DocType 'DocType'
-#. Default value of the allow_rename (Check) field in DocType 'DocType'
-#. Default value of the index_web_pages_for_search (Check) field in DocType
-#. 'DocType'
-#. Default value of the enabled (Check) field in DocType 'Language'
-#. Default value of the dismissible_announcement_widget (Check) field in
-#. DocType 'Navbar Settings'
-#. Default value of the desk_access (Check) field in DocType 'Role'
-#. Default value of the allow_error_traceback (Check) field in DocType 'System
-#. Settings'
-#. Default value of the enable_password_policy (Check) field in DocType 'System
-#. Default value of the logout_on_password_reset (Check) field in DocType
-#. 'System Settings'
-#. Default value of the attach_view_link (Check) field in DocType 'System
-#. Default value of the strip_exif_metadata_from_uploaded_images (Check) field
-#. in DocType 'System Settings'
-#. Default value of the login_with_email_link (Check) field in DocType 'System
-#. Default value of the store_attached_pdf_document (Check) field in DocType
-#. Default value of the hide_empty_read_only_fields (Check) field in DocType
-#. Default value of the enabled (Check) field in DocType 'User'
-#. Default value of the send_welcome_email (Check) field in DocType 'User'
-#. Default value of the logout_all_sessions (Check) field in DocType 'User'
-#. Default value of the thread_notify (Check) field in DocType 'User'
-#. Default value of the allowed_in_mentions (Check) field in DocType 'User'
-#. Default value of the search_bar (Check) field in DocType 'User'
-#. Default value of the notifications (Check) field in DocType 'User'
-#. Default value of the list_sidebar (Check) field in DocType 'User'
-#. Default value of the bulk_actions (Check) field in DocType 'User'
-#. Default value of the view_switcher (Check) field in DocType 'User'
-#. Default value of the form_sidebar (Check) field in DocType 'User'
-#. Default value of the timeline (Check) field in DocType 'User'
-#. Default value of the dashboard (Check) field in DocType 'User'
-#. Default value of the read (Check) field in DocType 'User Document Type'
-#. Default value of the email (Check) field in DocType 'User Document Type'
-#. Default value of the share (Check) field in DocType 'User Document Type'
-#. Default value of the print (Check) field in DocType 'User Document Type'
-#. Default value of the apply_to_all_doctypes (Check) field in DocType 'User
-#. Permission'
-#. Default value of the quick_entry (Check) field in DocType 'Customize Form'
-#. Default value of the translatable (Check) field in DocType 'Customize Form
-#. Field'
-#. Default value of the display_event_time (Check) field in DocType 'Calendar
-#. View'
-#. Default value of the display_event_end (Check) field in DocType 'Calendar
-#. Default value of the send_reminder (Check) field in DocType 'Event'
-#. Default value of the enabled (Check) field in DocType 'Notification
-#. Default value of the enable_email_notifications (Check) field in DocType
-#. 'Notification Settings'
-#. Default value of the enable_email_mention (Check) field in DocType
-#. Default value of the enable_email_assignment (Check) field in DocType
-#. Default value of the enable_email_share (Check) field in DocType
-#. Default value of the enable_email_event_reminders (Check) field in DocType
-#. Default value of the enable_email_threads_on_assigned_document (Check) field
-#. in DocType 'Notification Settings'
-#. Default value of the show_percentage_stats (Check) field in DocType 'Number
-#. Card'
-#. Default value of the validate_action (Check) field in DocType 'Onboarding
-#. Step'
-#. Default value of the show_liked_by_me (Check) field in DocType 'Summary
-#. Default value of the show_assigned_to_me (Check) field in DocType 'Summary
-#. Default value of the collapsible (Check) field in DocType 'Summary Card Row'
-#. Default value of the collapsible (Check) field in DocType 'Workspace Sidebar
-#. Item'
-#. Default value of the enabled (Check) field in DocType 'Auto Email Report'
-#. Default value of the send_if_data (Check) field in DocType 'Auto Email
-#. Report'
-#. Default value of the send_unsubscribe_message (Check) field in DocType
-#. 'Email Account'
-#. Default value of the track_email_status (Check) field in DocType 'Email
-#. Account'
-#. Default value of the create_contact (Check) field in DocType 'Email Account'
-#. Default value of the validate_ssl_certificate (Check) field in DocType
-#. Default value of the add_x_original_from (Check) field in DocType 'Email
-#. Default value of the add_reply_to_header (Check) field in DocType 'Email
-#. 'Email Domain'
-#. Default value of the validate_ssl_certificate_for_outgoing (Check) field in
-#. DocType 'Email Domain'
-#. Default value of the priority (Int) field in DocType 'Email Queue'
-#. Default value of the add_unsubscribe_link (Check) field in DocType 'Email
-#. Queue'
-#. Default value of the enabled (Check) field in DocType 'Notification'
-#. Default value of the enable (Check) field in DocType 'Google Calendar'
-#. Default value of the pull_from_google_calendar (Check) field in DocType
-#. 'Google Calendar'
-#. Default value of the push_to_google_calendar (Check) field in DocType
-#. Default value of the add_document_link (Check) field in DocType 'Incoming
-#. Webhook URL'
-#. Default value of the show_auth_server_metadata (Check) field in DocType
-#. 'OAuth Settings'
-#. Default value of the show_protected_resource_metadata (Check) field in
-#. DocType 'OAuth Settings'
-#. Default value of the enable_dynamic_client_registration (Check) field in
-#. Default value of the show_in_resource_metadata (Check) field in DocType
-#. 'Social Login Key'
-#. Default value of the enabled (Check) field in DocType 'Webhook'
-#. Default value of the send_print_as_pdf (Check) field in DocType 'Print
-#. Default value of the repeat_header_footer (Check) field in DocType 'Print
-#. Default value of the with_letterhead (Check) field in DocType 'Print
-#. Default value of the allow_print_for_draft (Check) field in DocType 'Print
-#. Default value of the add_draft_heading (Check) field in DocType 'Print
-#. Default value of the right (Check) field in DocType 'Top Bar Item'
-#. Default value of the published (Check) field in DocType 'Web Page'
-#. Default value of the full_width (Check) field in DocType 'Web Page'
-#. Default value of the allow_guest_to_comment (Check) field in DocType 'Web
-#. Page'
-#. Default value of the add_container (Check) field in DocType 'Web Page Block'
-#. Default value of the add_top_padding (Check) field in DocType 'Web Page
-#. Block'
-#. Default value of the add_bottom_padding (Check) field in DocType 'Web Page
-#. Default value of the disable_signup (Check) field in DocType 'Website
-#. Default value of the google_analytics_anonymize_ip (Check) field in DocType
-#. 'Website Settings'
-#. Default value of the custom (Check) field in DocType 'Website Theme'
-#. Default value of the button_rounded_corners (Check) field in DocType
-#. 'Website Theme'
-#. Default value of the send_email (Check) field in DocType 'Workflow Document
-#. State'
-#. Default value of the allow_self_approval (Check) field in DocType 'Workflow
-#. Transition'
-#. Default value of the enabled (Check) field in DocType 'Workflow Transition
-#. Task'
-#: frappe/automation/doctype/assignment_rule_user/assignment_rule_user.json
-#: frappe/core/doctype/custom_docperm/custom_docperm.json
-#: frappe/core/doctype/data_export/data_export.json
-#: frappe/core/doctype/data_import/data_import.json
-#: frappe/core/doctype/docperm/docperm.json
-#: frappe/core/doctype/docshare/docshare.json
-#: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/language/language.json
-#: frappe/core/doctype/navbar_settings/navbar_settings.json
-#: frappe/core/doctype/role/role.json
-#: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.json
-#: frappe/core/doctype/user_document_type/user_document_type.json
-#: frappe/core/doctype/user_permission/user_permission.json
-#: frappe/custom/doctype/customize_form/customize_form.json
-#: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/desk/doctype/calendar_view/calendar_view.json
-#: frappe/desk/doctype/event/event.json
-#: frappe/desk/doctype/notification_settings/notification_settings.json
-#: frappe/desk/doctype/number_card/number_card.json
-#: frappe/desk/doctype/onboarding_step/onboarding_step.json
-#: frappe/desk/doctype/summary_card/summary_card.json
-#: frappe/desk/doctype/summary_card_row/summary_card_row.json
-#: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/email/doctype/auto_email_report/auto_email_report.json
-#: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_domain/email_domain.json
-#: frappe/email/doctype/email_queue/email_queue.json
-#: frappe/email/doctype/notification/notification.json
-#: frappe/integrations/doctype/google_calendar/google_calendar.json
-#: frappe/integrations/doctype/incoming_webhook_url/incoming_webhook_url.json
-#: frappe/integrations/doctype/oauth_settings/oauth_settings.json
-#: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/integrations/doctype/webhook/webhook.json
-#: frappe/printing/doctype/print_settings/print_settings.json
-#: frappe/website/doctype/top_bar_item/top_bar_item.json
-#: frappe/website/doctype/web_page/web_page.json
-#: frappe/website/doctype/web_page_block/web_page_block.json
-#: frappe/website/doctype/website_settings/website_settings.json
-#: frappe/website/doctype/website_theme/website_theme.json
-#: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
-#: frappe/workflow/doctype/workflow_transition/workflow_transition.json
-#: frappe/workflow/doctype/workflow_transition_task/workflow_transition_task.json
-msgid "1"
-msgstr "1"
 
 #: frappe/public/js/frappe/form/grid_row.js:883
 msgid "1 = True & 0 = False"
@@ -2707,6 +1777,16 @@ msgstr "Activer"
 msgid "Active"
 msgstr "Actif"
 
+#. Name of the Number Card'Active Auto Repeats'
+#: frappe/automation/number_card/active_auto_repeats/active_auto_repeats.json
+msgid "Active Auto Repeats"
+msgstr "Répétitions automatiques actives"
+
+#. Name of the Number Card'Active Client Scripts'
+#: frappe/custom/number_card/active_client_scripts/active_client_scripts.json
+msgid "Active Client Scripts"
+msgstr "Scripts clients actifs"
+
 #. Option for the 'Directory Server' (Select) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 msgid "Active Directory"
@@ -2719,6 +1799,26 @@ msgstr "Active Directory"
 msgid "Active Domains"
 msgstr "Domaines Actifs"
 
+#. Name of the Number Card'Active Google Calendar Connections'
+#: frappe/desk/number_card/active_google_calendar_connections/active_google_calendar_connections.json
+msgid "Active Google Calendar Connections"
+msgstr "Connexions Google Agenda actives"
+
+#. Name of the Number Card'Active RQ Worker'
+#: frappe/core/number_card/active_rq_worker/active_rq_worker.json
+msgid "Active RQ Worker"
+msgstr "Travailleur RQ actif"
+
+#. Name of the Number Card'Active Reports'
+#: frappe/core/number_card/active_reports/active_reports.json
+msgid "Active Reports"
+msgstr "Rapports actifs"
+
+#. Name of the Number Card'Active Server Scripts'
+#: frappe/core/number_card/active_server_scripts/active_server_scripts.json
+msgid "Active Server Scripts"
+msgstr "Scripts serveur actifs"
+
 #. Label of the active_sessions (Table) field in DocType 'User'
 #. Label of the active_sessions (Int) field in DocType 'System Health Report'
 #: frappe/core/doctype/user/user.json
@@ -2726,6 +1826,26 @@ msgstr "Domaines Actifs"
 #: frappe/www/third_party_apps.html:34
 msgid "Active Sessions"
 msgstr "Sessions Actives"
+
+#. Name of the Number Card'Active Social Login Connections'
+#: frappe/integrations/number_card/active_social_login_connections/active_social_login_connections.json
+msgid "Active Social Login Connections"
+msgstr "Connexions de connexion sociale actives"
+
+#. Name of the Number Card'Active System Users'
+#: frappe/core/number_card/active_system_users/active_system_users.json
+msgid "Active System Users"
+msgstr "Utilisateurs système actifs"
+
+#. Name of the Number Card'Active Website Users'
+#: frappe/core/number_card/active_website_users/active_website_users.json
+msgid "Active Website Users"
+msgstr "Utilisateurs du site web actifs"
+
+#. Name of the Number Card'Active Workflows'
+#: frappe/workflow/number_card/active_workflows/active_workflows.json
+msgid "Active Workflows"
+msgstr "Flux de travail actifs"
 
 #. Group in User's connections
 #: frappe/core/doctype/user/user.json
@@ -5193,6 +4313,11 @@ msgstr "Image d'arrière-plan"
 msgid "Background Job"
 msgstr "Tâche d'arrière-plan"
 
+#. Name of the Dashboard Chart'Background Job Activity'
+#: frappe/core/dashboard_chart/background_job_activity/background_job_activity.json
+msgid "Background Job Activity"
+msgstr "Activité des tâches en arrière-plan"
+
 #. Label of a Link in the Build Workspace
 #. Label of the background_jobs_section (Section Break) field in DocType
 #. 'System Health Report'
@@ -7652,6 +6777,11 @@ msgstr "Connexion perdue. Certaines fonctionnalités peuvent ne pas fonctionner.
 msgid "Connections"
 msgstr "Liens"
 
+#. Name of the Dashboard Chart'Connections by User Type'
+#: frappe/core/dashboard_chart/connections_by_user_type/connections_by_user_type.json
+msgid "Connections by User Type"
+msgstr "Connexions par type d'utilisateur"
+
 #. Label of the console (Code) field in DocType 'System Console'
 #: frappe/desk/doctype/system_console/system_console.json
 msgid "Console"
@@ -8391,6 +7521,11 @@ msgstr "Champ personnalisé"
 #: frappe/custom/doctype/custom_field/custom_field.py:222
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peut être supprimé que via le compte Administrateur"
+
+#. Name of the Number Card'Custom Fields'
+#: frappe/custom/number_card/custom_fields/custom_fields.json
+msgid "Custom Fields"
+msgstr "Champs personnalisés"
 
 #: frappe/custom/doctype/custom_field/custom_field.py:279
 msgid "Custom Fields can only be added to a standard DocType."
@@ -11374,6 +10509,11 @@ msgstr "Compte email non configuré. Veuillez créer un nouveau compte email via
 msgid "Email Account {0} Disabled"
 msgstr "Compte e-mail {0} désactivé"
 
+#. Name of the Dashboard Chart'Email Activity'
+#: frappe/desk/dashboard_chart/email_activity/email_activity.json
+msgid "Email Activity"
+msgstr "Activité e-mail"
+
 #. Label of the email_id (Data) field in DocType 'Address'
 #. Label of the email_id (Data) field in DocType 'Contact'
 #. Label of the email_id (Data) field in DocType 'Email Account'
@@ -12095,7 +11235,9 @@ msgstr "Erreur"
 msgid "Error Log"
 msgstr "Journal des Erreurs"
 
+#. Name of the Number Card'Error Logs'
 #. Label of a Link in the Build Workspace
+#: frappe/core/number_card/error_logs/error_logs.json
 #: frappe/core/workspace/build/build.json
 msgid "Error Logs"
 msgstr "Journaux d'erreurs"
@@ -12699,9 +11841,16 @@ msgid "Failed Jobs"
 msgstr "Tâches de fond en erreur"
 
 #. Label of a number card in the Users Workspace
+#. Name of the Number Card'Failed Login Attempts'
 #: frappe/core/workspace/users/users.json
+#: frappe/desk/number_card/failed_login_attempts/failed_login_attempts.json
 msgid "Failed Login Attempts"
 msgstr "Tentatives de connexion échouées"
+
+#. Name of the Number Card'Failed Login over 30 days'
+#: frappe/core/number_card/failed_login_over_30_days/failed_login_over_30_days.json
+msgid "Failed Login over 30 days"
+msgstr "Connexions échouées depuis plus de 30 jours"
 
 #. Label of the failed_logins (Int) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -16166,6 +15315,11 @@ msgstr "Entrant"
 msgid "Incoming (POP/IMAP) Settings"
 msgstr "Paramètres de réception (POP/IMAP)"
 
+#. Name of the Number Card'Incoming Email Accounts'
+#: frappe/email/number_card/incoming_email_accounts/incoming_email_accounts.json
+msgid "Incoming Email Accounts"
+msgstr "Comptes e-mail entrants"
+
 #. Label of the incoming_emails_last_7_days_column (Column Break) field in
 #. DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -17323,9 +16477,7 @@ msgstr "JavaScript"
 #. Description of the 'Javascript' (Code) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json
 msgid "JavaScript Format: frappe.query_reports['REPORTNAME'] = {}"
-msgstr ""
-"Format JavaScript : frappe.query_reports['REPORTNAME'] = {}Format JavaScript : frappe.query_reports['NOMRAPPORT'] = {}Format JavaScript : frappe.query_reports['REPORTNAME'] = {}\"Format JavaScript :\n"
-"frappe.query_reports [' NOMDURAPPORT '] = {}\""
+msgstr "Format JavaScript : frappe.query_reports['NOMDURAPPORT'] = {}"
 
 #. Label of the javascript (Code) field in DocType 'Report'
 #. Label of the javascript_section (Section Break) field in DocType 'Custom
@@ -18674,8 +17826,10 @@ msgstr "Déconnecté"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #. Label of the security_tab (Tab Break) field in DocType 'System Settings'
+#. Name of the Dashboard Chart'Login'
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/system_settings/system_settings.json
+#: frappe/desk/dashboard_chart/login/login.json
 #: frappe/public/js/frappe/web_form/webform_script.js:16
 #: frappe/templates/discussions/discussions_section.html:60
 #: frappe/templates/discussions/reply_section.html:44
@@ -18688,7 +17842,9 @@ msgid "Login"
 msgstr "Connexion"
 
 #. Label of a chart in the Users Workspace
+#. Name of the Dashboard Chart'Login Activity'
 #: frappe/core/workspace/users/users.json
+#: frappe/desk/dashboard_chart/login_activity/login_activity.json
 msgid "Login Activity"
 msgstr "Activité de connexion"
 
@@ -21424,6 +20580,11 @@ msgstr "Notification: l'utilisateur {0} n'a pas de numéro de mobile"
 msgid "Notifications"
 msgstr "Notifications"
 
+#. Name of the Dashboard Chart'Notifications By Type'
+#: frappe/core/dashboard_chart/notifications_by_type/notifications_by_type.json
+msgid "Notifications By Type"
+msgstr "Notifications par type"
+
 #: frappe/public/js/frappe/ui/notifications/notifications.js:342
 msgid "Notifications Disabled"
 msgstr "Notifications désactivées"
@@ -21599,6 +20760,11 @@ msgstr "ID du client OAuth"
 #: frappe/integrations/doctype/oauth_client_role/oauth_client_role.json
 msgid "OAuth Client Role"
 msgstr "Role de client OAuth"
+
+#. Name of the Number Card'OAuth Connected Applications'
+#: frappe/integrations/number_card/oauth_connected_applications/oauth_connected_applications.json
+msgid "OAuth Connected Applications"
+msgstr "Applications OAuth connectées"
 
 #: frappe/email/oauth.py:30
 msgid "OAuth Error"
@@ -22030,6 +21196,11 @@ msgstr "Ouvrir les paramètres"
 msgid "Open Source Applications for the Web"
 msgstr "Applications open source pour le web"
 
+#. Name of the Number Card'Open ToDos'
+#: frappe/desk/number_card/open_todos/open_todos.json
+msgid "Open ToDos"
+msgstr "Tâches à faire ouvertes"
+
 #. Label of the open_in_new_tab (Check) field in DocType 'Top Bar Item'
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
 msgid "Open URL in a New Tab"
@@ -22290,6 +21461,11 @@ msgstr "Sortant"
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Outgoing (SMTP) Settings"
 msgstr "Paramètres des messages sortants (SMTP)"
+
+#. Name of the Number Card'Outgoing Email Accounts'
+#: frappe/email/number_card/outgoing_email_accounts/outgoing_email_accounts.json
+msgid "Outgoing Email Accounts"
+msgstr "Comptes e-mail sortants"
 
 #. Label of the outgoing_emails_column (Column Break) field in DocType 'System
 #. Health Report'
@@ -24404,6 +23580,11 @@ msgstr "Nom du fournisseur"
 msgid "Public"
 msgstr "Public"
 
+#. Name of the Number Card'Public Files'
+#: frappe/core/number_card/public_files/public_files.json
+msgid "Public Files"
+msgstr "Fichiers publics"
+
 #. Label of the public_files_size (Float) field in DocType 'System Health
 #. Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -24443,12 +23624,16 @@ msgstr "Publier"
 msgid "Published"
 msgstr "Publié"
 
+#. Name of the Number Card'Published Web Forms'
 #. Label of a number card in the Website Workspace
+#: frappe/desk/number_card/published_web_forms/published_web_forms.json
 #: frappe/website/workspace/website/website.json
 msgid "Published Web Forms"
 msgstr "Formulaires web publiés"
 
+#. Name of the Number Card'Published Web Pages'
 #. Label of a number card in the Website Workspace
+#: frappe/desk/number_card/published_web_pages/published_web_pages.json
 #: frappe/website/workspace/website/website.json
 msgid "Published Web Pages"
 msgstr "Pages web publiées"
@@ -27049,6 +26234,11 @@ msgstr "Journal des tâches de fonds programmées"
 #: frappe/workspace_sidebar/system.json
 msgid "Scheduled Job Type"
 msgstr "Type de tâche de fond programmée"
+
+#. Name of the Number Card'Scheduled Jobs'
+#: frappe/core/number_card/scheduled_jobs/scheduled_jobs.json
+msgid "Scheduled Jobs"
+msgstr "Tâches planifiées"
 
 #. Label of a Link in the Build Workspace
 #: frappe/core/workspace/build/build.json
@@ -32325,10 +31515,6 @@ msgstr "ToDo"
 msgid "ToDo Due Date"
 msgstr "Date d'échéance"
 
-#. Default value of the start_date (Date) field in DocType 'Auto Repeat'
-#. Default value of the date (Date) field in DocType 'ToDo'
-#: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/desk/doctype/todo/todo.json
 #: frappe/public/js/frappe/form/controls/date.js:65
 #: frappe/public/js/frappe/ui/filters/filter.js:743
 #: frappe/public/js/frappe/ui/web_calendar.js:206
@@ -32493,6 +31679,16 @@ msgstr "Total"
 msgid "Total Background Workers"
 msgstr "Nombre total de workers d'arrière plan"
 
+#. Name of the Number Card'Total Doctypes'
+#: frappe/core/number_card/total_doctypes/total_doctypes.json
+msgid "Total Doctypes"
+msgstr "Total des types de documents"
+
+#. Name of the Number Card'Total Enabled Users'
+#: frappe/core/number_card/total_enabled_users/total_enabled_users.json
+msgid "Total Enabled Users"
+msgstr "Total des utilisateurs activés"
+
 #. Label of the total_errors (Int) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Total Errors (last 1 day)"
@@ -32525,6 +31721,11 @@ msgstr "Nombre total d'utilisateurs"
 #: frappe/website/report/website_analytics/website_analytics.py:168
 msgid "Total Views"
 msgstr "Nombre total de vues"
+
+#. Name of the Number Card'Total Website Users'
+#: frappe/desk/number_card/total_website_users/total_website_users.json
+msgid "Total Website Users"
+msgstr "Total des utilisateurs du site web"
 
 #. Label of the total_working_time (Duration) field in DocType 'RQ Worker'
 #: frappe/core/doctype/rq_worker/rq_worker.json
@@ -33797,6 +32998,11 @@ msgstr "Menu utilisateur"
 msgid "User Name"
 msgstr "Nom d'utilisateur"
 
+#. Name of the Number Card'User Notes'
+#: frappe/desk/number_card/user_notes/user_notes.json
+msgid "User Notes"
+msgstr "Notes de l'utilisateur"
+
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
 #: frappe/core/doctype/user_permission/user_permission.json
@@ -33993,6 +33199,7 @@ msgstr "Nom d'Utilisateur {0} existe déjà"
 #. Name of a Workspace
 #. Label of the users_section (Section Break) field in DocType 'System Health
 #. Report'
+#. Name of the Number Card'Users'
 #. Name of the Summary Card'Users'
 #. Label of the Summary Card'Users'
 #. Label of a Desktop Icon
@@ -34002,6 +33209,7 @@ msgstr "Nom d'Utilisateur {0} existe déjà"
 #: frappe/core/page/permission_manager/permission_manager.js:417
 #: frappe/core/workspace/users/users.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
+#: frappe/desk/number_card/users/users.json
 #: frappe/desk/summary_card/users/users.json frappe/desktop_icon/users.json
 #: frappe/workspace_sidebar/users.json
 msgid "Users"
@@ -34666,6 +33874,11 @@ msgstr "Déclencheur du webhook"
 msgid "Webhook URL"
 msgstr "URL du webhook"
 
+#. Name of the Dashboard Chart'Webpage Views'
+#: frappe/website/dashboard_chart/webpage_views/webpage_views.json
+msgid "Webpage Views"
+msgstr "Vues de pages web"
+
 #. Group in Module Def's connections
 #. Label of the website (Data) field in DocType 'User'
 #. Label of a field in the edit-profile Web Form
@@ -34686,7 +33899,9 @@ msgstr "URL du webhook"
 msgid "Website"
 msgstr "Site web"
 
+#. Name of the Dashboard Chart'Website Analytics'
 #. Name of a report
+#: frappe/website/dashboard_chart/website_analytics/website_analytics.json
 #: frappe/website/report/website_analytics/website_analytics.json
 msgid "Website Analytics"
 msgstr "Analyse du site web"
@@ -34801,7 +34016,9 @@ msgstr "Image du Thème du Site Web"
 msgid "Website Theme image link"
 msgstr "Lien vers l'image du thème du site web"
 
+#. Name of the Number Card'Website Themes Available'
 #. Label of a number card in the Website Workspace
+#: frappe/website/number_card/website_themes_available/website_themes_available.json
 #: frappe/website/workspace/website/website.json
 msgid "Website Themes Available"
 msgstr "Thèmes de site web disponibles"
@@ -36081,24 +35298,6 @@ msgstr "Zone"
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:361
 msgid "[Action taken by {0}]"
 msgstr "[Action effectuée par {0}]"
-
-#. Default value of the content (Long Text) field in DocType 'Workspace'
-#: frappe/desk/doctype/workspace/workspace.json
-msgid "[]"
-msgstr "[]"
-
-#. Default value of the user (Link) field in DocType 'Reminder'
-#. Default value of the user (Link) field in DocType 'Activity Log'
-#. Default value of the user (Link) field in DocType 'Communication'
-#. Default value of the user (Link) field in DocType 'Data Retention Log'
-#. Default value of the user (Link) field in DocType 'Notification Settings'
-#: frappe/automation/doctype/reminder/reminder.json
-#: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/core/doctype/communication/communication.json
-#: frappe/core/doctype/data_retention_log/data_retention_log.json
-#: frappe/desk/doctype/notification_settings/notification_settings.json
-msgid "__user"
-msgstr "__user"
 
 #: frappe/database/database.py:369
 msgid "`as_iterator` only works with `as_list=True` or `as_dict=True`"
@@ -37955,11 +37154,6 @@ msgstr "{count} lignes sélectionnées"
 #: frappe/core/doctype/doctype/doctype.py:1557
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} n'est pas un motif de nom de champ valide. Il devrait être {{field_name}}."
-
-#. Default value of the onboarding_status (Small Text) field in DocType 'User'
-#: frappe/core/doctype/user/user.json
-msgid "{}"
-msgstr "{}"
 
 #: frappe/public/js/frappe/form/form.js:533
 msgid "{} Complete"

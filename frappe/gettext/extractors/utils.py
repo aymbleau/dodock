@@ -3,6 +3,8 @@ import re
 import frappe
 from frappe.model.utils import InvalidIncludePath, render_include
 
+NOT_TRANSLATED_DEFAULT_VALUES = ["0", "1", "Today", "__user", "[]", "{}"]  # @dokos
+
 TRANSLATE_PATTERN = re.compile(
 	r"_\(\s*"  # starts with literal `_(`, ignore following whitespace/newlines
 	# BEGIN: message search
@@ -130,7 +132,9 @@ def extract_messages_from_docfield(doctype: str, field: dict):
 		elif fieldtype == "HTML":
 			yield message, f"Content of the '{_label}' ({fieldtype}) field in DocType '{doctype}'"
 
-	if default := field.get("default"):  # @dokos
+	if (default := field.get("default")) and field.get(
+		"default"
+	) not in NOT_TRANSLATED_DEFAULT_VALUES:  # @dokos
 		yield default, f"Default value of the {fieldname} ({fieldtype}) field in DocType '{doctype}'"
 
 

@@ -73,13 +73,7 @@
 			gap: var(--margin-sm);
 
 			&::before {
-				// @dokos
-				content: "";
-				align-self: center;
-				@include size(4px, 4px);
-				border-radius: 99px;
 				margin-left: var(--margin-xs);
-				flex-shrink: 0;
 			}
 		}
 

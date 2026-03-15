@@ -200,25 +200,16 @@
 							font-size: var(--text-md);
 							font-weight: 500;
 
-							.kanban-title-row {
-								display: flex;
-								align-items: center;
-								gap: 4px;
-								min-width: 0;
-
-								.kanban-drag-handle {
-									flex-shrink: 0;
-									display: flex;
-									align-items: center;
-									opacity: 0;
-									transition: opacity 0.15s ease;
-									color: var(--text-muted);
-								}
-
-								.kanban-title-link {
-									flex: 1;
-									min-width: 0;
-								}
+							.kanban-card-title,
+							.kanban-card-doc {
+								white-space: normal !important;
+								display: -webkit-box;
+								-webkit-box-orient: vertical;
+								-webkit-line-clamp: 2;
+								line-clamp: 2;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-word;
 							}
 
 							.kanban-card-doc {

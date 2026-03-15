@@ -170,6 +170,7 @@ frappe.router = {
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/event/view/calendar/default = ["List", "Event", "Calendar", "Default"]
+		this.meta = null; // @dokos
 		if (frappe.workspaces[route[0]]) {
 			// public workspace
 			route = ["Workspaces", frappe.workspaces[route[0]].name];

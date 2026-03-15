@@ -625,6 +625,7 @@ frappe.ui.Sidebar = class Sidebar {
 		try {
 			let route = frappe.get_route();
 			let view, entity_name;
+
 			switch (route.length) {
 				case 1:
 					view = "Page";
@@ -662,14 +663,17 @@ frappe.ui.Sidebar = class Sidebar {
 					frappe.boot.module_app[module.toLowerCase()]
 				);
 			}
+
 			if (sidebars.length == 1) {
 				frappe.app.sidebar.setup(sidebars[0]);
 			} else if (sidebars.length > 1) {
 				let sidebar = this.get_workspace_for_module(module);
 				if (sidebars.includes(this.get_workspace_for_module(module))) {
 					frappe.app.sidebar.setup(sidebar);
-				} else {
+				} else if (frappe.boot.workspace_sidebar_item[module?.toLowerCase()]) {
 					frappe.app.sidebar.setup(module);
+				} else {
+					frappe.app.sidebar.setup(sidebars[0]); // @dokos
 				}
 			} else if (module) {
 				this.show_sidebar_for_module(module);

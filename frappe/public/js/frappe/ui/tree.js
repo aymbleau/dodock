@@ -268,7 +268,7 @@ frappe.ui.Tree = class {
 	on_node_click(node) {
 		this.expand_node(node);
 		frappe.dom.activate(this.wrapper, node.$tree_link, "tree-link");
-		// @dokos: toolbar visibility handled by CSS :hover on .tree-node
+		if (node.$toolbar) this.show_toolbar(node);
 	}
 
 	expand_node(node, click = true) {
@@ -369,8 +369,7 @@ frappe.ui.Tree = class {
 	}
 
 	get_toolbar(node) {
-		// @dokos: block div below the label; visibility handled by CSS :hover
-		let $toolbar = $('<div class="tree-node-toolbar"></div>');
+		let $toolbar = $('<span class="tree-node-toolbar btn-group"></span>').hide();
 
 		Object.keys(this.toolbar).map((key) => {
 			let obj = this.toolbar[key];

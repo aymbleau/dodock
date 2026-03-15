@@ -161,10 +161,7 @@ class DesktopIconGrid {
 
 	prepare() {
 		this.icons_data = this.icons_data.sort((a, b) => {
-			if (a.idx === b.idx) {
-				return a.label.localeCompare(b.label);
-			}
-			return a.idx - b.idx;
+			return __(a.label).localeCompare(__(b.label)); // @dokos: only sort by label not by idx
 		});
 
 		const page_size = 24; // 6x4 grid

@@ -2,8 +2,6 @@
 	// ── Leaf nodes: small-file icon, muted ────────────────────────────────────
 
 	.node-leaf {
-		display: inline-flex;
-		align-items: center;
 		color: var(--text-muted);
 		opacity: 0.6;
 
@@ -13,42 +11,22 @@
 		}
 	}
 
-	// ── Toolbar: block below the group label, visible on hover ─────────────────
-
-	.tree-node-toolbar {
-		display: none;
-		flex-wrap: wrap;
-		gap: var(--margin-xs);
-		padding: var(--padding-xs) 0 var(--padding-xs) 1.75rem; // align with label text
-
-		.btn {
-			font-size: var(--text-xs);
-			padding: 2px 8px;
-			box-shadow: none;
-			outline: 1px solid var(--btn-group-border-color);
-			background: var(--fg-color);
+	.tree-children {
+		.hover-active {
+			.btn-group {
+				.btn-default {
+					background-color: var(--fg-color);
+				}
+			}
 		}
-	}
-
-	// Show toolbar on hover of the containing tree-node or tree root
-	.tree-node:hover > .tree-node-toolbar,
-	.tree > .tree-node-toolbar {
-		display: flex;
-	}
-
-	// ── Background highlight via CSS :hover (replaces JS hover-active) ─────────
-
-	.tree-node:hover {
-		background-color: var(--fg-hover-color);
-		border-radius: var(--border-radius-sm);
 	}
 
 	// ── Spacing and dividers between sibling groups ────────────────────────────
 
 	// Root-level groups: prominent divider + extra space
 	.tree > ul.tree-children > li.is-group + li.is-group {
-		margin-top: var(--margin-lg);
-		padding-top: var(--margin-lg);
+		margin-top: var(--margin-md);
+		padding-top: var(--margin-md);
 		border-top: 1px solid var(--border-color);
 	}
 

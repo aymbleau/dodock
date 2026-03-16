@@ -30,6 +30,9 @@ class CustomNoteWithoutProperty(Note):
 
 
 class TestDocument(IntegrationTestCase):
+	def tearDown(self):  # @dokos
+		frappe.db.rollback()
+
 	def test_get_return_empty_list_for_table_field_if_none(self):
 		d = frappe.get_doc({"doctype": "User"})
 		self.assertEqual(d.get("roles"), [])

@@ -72,7 +72,7 @@ class TestDocument(IntegrationTestCase):
 		return d
 
 	def test_submittable_insert(self):
-		if not (dt := frappe.db.exists("DocType", "Test Submittable Doctype")):  # @dokos
+		if not frappe.db.exists("DocType", "Test Submittable Doctype"):  # @dokos
 			dt = frappe.get_doc(
 				{
 					"doctype": "DocType",
@@ -86,6 +86,8 @@ class TestDocument(IntegrationTestCase):
 					],
 				}
 			).insert(ignore_if_duplicate=True)
+		else:
+			dt = frappe.get_doc("DocType", "Test Submittable Doctype")  # @dokos
 
 		d = frappe.get_doc({"doctype": dt.name, "test_field": "test"}).insert()
 		return d

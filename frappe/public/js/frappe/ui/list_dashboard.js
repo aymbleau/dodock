@@ -10,6 +10,7 @@ frappe.ui.ListDashboard = class ListDashboard {
 		}
 		this.page_toolbar = page_toolbars[0];
 		this.data = {};
+		this.active_card_id = null;
 	}
 
 	refresh() {
@@ -25,12 +26,17 @@ frappe.ui.ListDashboard = class ListDashboard {
 		this.page_toolbar.appendChild(dashboard_container);
 
 		this.settings.cards.forEach((card_settings) => {
-			const status_data = this.data[card_settings.id || card_settings.value] || {
+			const card_id = card_settings.id || card_settings.value;
+			const status_data = this.data[card_id] || {
 				count: 0,
 				total: 0,
 			};
 			const card = document.createElement("div");
 			card.classList.add("dashboard-card");
+
+			if (this.active_card_id === card_id) {
+				card.classList.add("active");
+			}
 
 			const color = card_settings.color_map?.[card_settings.value] || card_settings.color;
 			const bg = card_settings.bg_map?.[card_settings.value] || card_settings.bg;
@@ -39,15 +45,25 @@ frappe.ui.ListDashboard = class ListDashboard {
 			if (bg) card.style.setProperty("--card-bg-color", bg);
 
 			card.onclick = () => {
-				if (card_settings.filters) {
-					this.list_view.filter_area.add(card_settings.filters);
+				if (this.active_card_id === card_id) {
+					// Toggle off: clear filters
+					this.active_card_id = null;
+					this._clear_card_filters();
 				} else {
-					this.list_view.filter_area.add(
-						this.list_view.doctype,
-						card_settings.field,
-						"=",
-						card_settings.value
-					);
+					// Switch to this card
+					this.active_card_id = card_id;
+					this._clear_card_filters().then(() => {
+						if (card_settings.filters) {
+							this.list_view.filter_area.add(card_settings.filters);
+						} else {
+							this.list_view.filter_area.add(
+								this.list_view.doctype,
+								card_settings.field,
+								"=",
+								card_settings.value
+							);
+						}
+					});
 				}
 			};
 
@@ -101,17 +117,43 @@ frappe.ui.ListDashboard = class ListDashboard {
 		this.page_toolbar.classList.remove("hide");
 	}
 
+	_get_all_card_fieldnames() {
+		const fields = new Set();
+		for (const card of this.settings.cards) {
+			if (card.field) fields.add(card.field);
+			for (const f of card.filters || []) {
+				if (Array.isArray(f) && f.length >= 2) fields.add(f[1]);
+			}
+		}
+		return fields;
+	}
+
+	_clear_card_filters() {
+		const fieldnames = this._get_all_card_fieldnames();
+		const promises = [];
+		for (const fieldname of fieldnames) {
+			promises.push(this.list_view.filter_area.remove(fieldname));
+		}
+		return Promise.all(promises);
+	}
+
 	async get_data() {
 		if (this.settings.get_data) {
 			this.data = await this.settings.get_data(this.list_view);
 			return;
 		}
 
+		// Exclude card-managed filters so dashboard totals stay independent
+		const card_fields = this._get_all_card_fieldnames();
+		const filters = this.list_view
+			.get_filters_for_args()
+			.filter((f) => !card_fields.has(f[1]));
+
 		return frappe.call({
 			method: this.settings.method,
 			args: {
 				...this.settings.args,
-				filters: this.list_view.get_filters_for_args(),
+				filters,
 				cards: this.settings.cards,
 			},
 			callback: (response) => {

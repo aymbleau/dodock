@@ -378,17 +378,8 @@ def get_user_pages_or_reports(parent, cache=False):
 	return has_role
 
 
-def load_translations(bootinfo, only_hash=False):
-	from frappe.translate import get_messages_for_boot, get_translations_hash
-
+def load_translations(bootinfo):
 	bootinfo["lang"] = frappe.lang
-
-	if only_hash:
-		# @dokos
-		bootinfo["translations_hash"] = get_translations_hash(lang=frappe.local.lang)
-		return
-
-	bootinfo["__messages"] = get_messages_for_boot()
 
 
 def get_user_info():

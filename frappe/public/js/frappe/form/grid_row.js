@@ -330,8 +330,8 @@ export default class GridRow {
 		if (this.doc && !this.grid.df.in_place_edit) {
 			if (!this.open_form_button) {
 				this.open_form_button = $('<div class="col"></div>').appendTo(this.row);
-				this.open_form_button.on("click", () => {
-					this.toggle_view();
+				this.open_form_button.on("click", function (e) {
+					me.toggle_view();
 					return false;
 				});
 

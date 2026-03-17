@@ -333,7 +333,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 		this.translate_buttons();
 		this.update_values();
-		const welcome_slide = frappe.setup.get_slide_settings().find((s) => s.name === "welcome");
+		const welcome_slide = frappe.setup.slides_settings.find((s) => s.name === "welcome");
 		if (welcome_slide && this.values.language) {
 			const lang_field = welcome_slide.fields.find((f) => f.fieldname === "language");
 			if (lang_field) {
@@ -627,7 +627,7 @@ frappe.setup.get_slide_settings = () => [
 				let session_language =
 					current_selection ||
 					frappe.setup.utils.get_language_name_from_code(
-						frappe.setup.utils.get_browser_language() || frappe.boot.lang
+						frappe.boot.lang || navigator.language
 					) ||
 					"English";
 				let language_field = slide.get_field("language");

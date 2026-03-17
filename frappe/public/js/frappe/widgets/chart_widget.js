@@ -84,7 +84,7 @@ export default class ChartWidget extends Widget {
 		this.empty.hide().appendTo(this.body);
 
 		this.error_state = $(
-			`<div class="chart-error-state" style="height: ${this.height}px;"></div>`
+			`<div class="chart-loading-state text-danger" style="height: ${this.height}px;"></div>`
 		);
 		this.error_state.hide().appendTo(this.body);
 
@@ -607,35 +607,16 @@ export default class ChartWidget extends Widget {
 		}
 		return frappe.xcall(method, args, undefined, {
 			silent: true,
-			error: (err) => this.show_error(err),
+			error: (err) => {
+				const message = JSON.parse(JSON.parse(err._server_messages)[0])?.message;
+				this.chart_wrapper.hide();
+				this.loading.hide();
+				this.$summary && this.$summary.hide();
+				this.empty.hide();
+				this.error_state.text(message);
+				this.error_state.show();
+			},
 		});
-	}
-
-	// Mostly a chart that is not set up yet, like Bank Balance before an account is chosen, so it
-	// reads as a warning with the server's reason rather than a failure.
-	show_error(err) {
-		let message;
-		try {
-			message = JSON.parse(JSON.parse(err._server_messages)[0]).message;
-		} catch {
-			// a network failure carries no server message
-		}
-
-		this.chart_wrapper.hide();
-		this.loading.hide();
-		this.$summary && this.$summary.hide();
-		this.empty.hide();
-		this.error_state
-			.empty()
-			.append(
-				frappe.ui.alert({
-					theme: "yellow",
-					title: message
-						? frappe.utils.html2text(message)
-						: __("This chart couldn't load"),
-				})
-			)
-			.show();
 	}
 
 	async get_source_doctype() {
@@ -670,8 +651,8 @@ export default class ChartWidget extends Widget {
 			this.chart_wrapper.hide();
 			this.loading.hide();
 			this.$summary && this.$summary.hide();
+			this.empty.show();
 			this.error_state.hide();
-			this.show_empty_state();
 		} else {
 			this.loading.hide();
 			this.empty.hide();

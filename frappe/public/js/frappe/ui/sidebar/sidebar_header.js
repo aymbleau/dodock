@@ -2,85 +2,55 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 	constructor(sidebar) {
 		this.sidebar = sidebar;
 		this.sidebar_wrapper = $(".body-sidebar");
-		this.make();
-		this.setup_menu();
-	}
-
-	// The module on screen changed, so the header names a different one. The node stays put and
-	// only its text is rewritten: the dropdown binds to the element it is given, so a header
-	// rebuilt on every navigation would leave its menu pointing at a detached node.
-	// `Sidebar.refresh_header` keeps one header for the life of the desk, and this is all it has
-	// to change between modules.
-	refresh() {
-		this.title = this.get_display_title();
-		this.set_header_icon();
-		this.$header_title.text(__(this.title));
-		// The mark is replaced along with the title. Before the header drew one, set_header_icon's
-		// result was only ever read by the onboarding widget and a stale icon here could not be
-		// seen. Which mark it is depends on whether there is a rail (see get_header_logo), and
-		// that can change from one module to the next, so it is re-resolved here too.
-		this.$header_logo.html(this.get_header_logo());
-		this.setup_menu();
-	}
-
-	// What the header's own menu offers.
-	//
-	// On a docked app it offers what concerns the sidebar in front of you, over the way out to the
-	// apps screen. Switching between sidebars belongs to the rail while there is one, and arranging
-	// the rail belongs to the user menu, so both switcher rows are absent.
-	//
-	// On a dock-less app there is no rail to switch with, so the header carries the switcher. Two
-	// nested rows and nothing more:
-	//
-	//     Modules  >   the app's navigable modules
-	//     Apps     >   every app on the desktop screen, then All apps
-	//     ---------
-	//     Edit Sidebar
-	//     ---------
-	//     whatever Navbar Settings holds
-	//     Help     >   this page's help links, then the site's help items
-	//
-	// Nesting both axes keeps it short: the menu stays four rows tall whether the app has two
-	// modules or twenty-two. Nothing new was added to the menu component for it, since nesting
-	// and sections both existed.
-	//
-	// The rules between the three blocks are the sections' own: `frappe.ui.Dropdown` draws one
-	// between neighbouring groups and drops a group whose rows are all hidden, rule included, so
-	// nothing here has to count what is left before placing a divider.
-	menu_items() {
-		return [
-			{ group: "", options: this.switcher_items() },
+		this.drop_down_expanded = false;
+		this.title = this.sidebar.sidebar_title;
+		const me = this;
+		this.sibling_workspaces = this.fetch_related_icons();
+		this.dropdown_items = [
 			{
-				group: "",
-				options: [
-					{
-						name: "edit-sidebar",
-						label: __("Edit Sidebar"),
-						icon: "pencil",
-						// Re-run on every open, so it tracks the sidebar you are looking at
-						// rather than the one the menu was built in, which is why the header
-						// keeps one menu instead of one per module.
-						condition: () => !!this.sidebar.current_module,
-						// The editor is not in the desk bundle, so load it on click and then
-						// open this module's sidebar in it.
-						onclick: () =>
-							frappe
-								.require("arrangement_editor.bundle.js")
-								.then(() => new frappe.ui.SidebarManager())
-								.catch((e) => {
-									console.error(
-										"SidebarHeader: failed to load arrangement_editor.bundle.js",
-										e
-									);
-									frappe.ui.toast({
-										message: __(
-											"Could not open the sidebar editor. Please refresh the page."
-										),
-										type: "error",
-									});
-								}),
-					},
-				],
+				name: "desktop",
+				label: __("Desktop"),
+				icon: "layout-grid",
+				onClick: function (el) {
+					frappe.set_route("/desk");
+				},
+			},
+			{
+				name: "workspaces",
+				label: "Workspaces",
+				icon: "wallpaper",
+				condition: function () {
+					return me.sibling_workspaces && me.sibling_workspaces.length > 0;
+				},
+				items: this.sibling_workspaces,
+			},
+			{
+				name: "website",
+				label: __("Website"),
+				icon: "web",
+				onClick: function () {
+					window.open(window.location.origin);
+				},
+			},
+			{
+				is_divider: true,
+			},
+			{
+				name: "edit-sidebar",
+				label: __("Edit Sidebar"),
+				icon: "edit",
+				condition: function () {
+					return frappe.boot.developer_mode;
+				},
+				onClick: function () {
+					me.sidebar.editor.toggle();
+				},
+			},
+			{
+				is_divider: true,
+				condition: function () {
+					return frappe.boot.developer_mode;
+				},
 			},
 			{ group: "", options: this.system_items() },
 		];
@@ -116,6 +86,9 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 					label: "Help",
 					icon: "info",
 					items: this.get_help_siblings(),
+				},
+				{
+					is_divider: true,
 				},
 				{
 					name: "logout",

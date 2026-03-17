@@ -27,6 +27,8 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 
 	non_translated_string = msg
 
+	non_translated_string = msg
+
 	# msg should always be unicode
 	msg = frappe.as_unicode(msg).strip()
 
@@ -37,7 +39,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 		translated_string = ""
 
 		if context:
-			string_key = f"{msg}:::{context}"  # @dokos
+			string_key = f"{msg}:{context}"
 			translated_string = all_translations.get(string_key)
 
 		if not translated_string:

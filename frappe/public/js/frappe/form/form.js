@@ -1422,13 +1422,8 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.router.slug(this.doctype)
 		)}/${encodeURIComponent(name)}`;
 
-		// Skip routing only when the document is created from a Form view's Link field,
-		if (
-			!frappe._from_link?.field_obj?.frm &&
-			!frappe.ui?.form?.dont_update_route_after_rename
-		) {
-			// @dokos
-			frappe.route_flags.replace_route = true;
+		// Skip routing only when the document is created from a Form view's Link field
+		if (!frappe._from_link?.field_obj?.frm) {
 			frappe.set_route("Form", this.doctype, name);
 		}
 	}

@@ -1238,7 +1238,8 @@ frappe.views.Workspace = class Workspace {
 				let blocks = [
 					{
 						type: "header",
-						data: { text: __("Welcome to the {0} workspace", [values.title]) },
+
+						data: { text: values.title },
 					},
 				];
 				if (this.has_access) {

@@ -313,30 +313,7 @@ def validate_ignore_user_permissions(form_doctype, link_fieldname, link_doctype)
 	):
 		return
 
-	matched_child_field = None
-	for table_field in meta.get_table_fields():
-		if not frappe.db.exists("DocType", table_field.options):
-			continue
-
-		child_field = frappe.get_meta(table_field.options).get_field(link_fieldname)
-		if not child_field or child_field.fieldtype not in ("Link", "Dynamic Link"):
-			continue
-
-		if child_field.fieldtype == "Link" and child_field.options != link_doctype:
-			continue
-
-		if child_field.ignore_user_permissions:
-			return
-
-		matched_child_field = child_field
-
 	link_field = meta.get_field(link_fieldname)
-	field_doctype = form_doctype
-
-	if not link_field and matched_child_field:
-		link_field = matched_child_field
-		field_doctype = matched_child_field.parent
-
 	if not link_field:
 		_throw(
 			_("Field <code>{0}</code> not found in {1}").format(

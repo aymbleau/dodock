@@ -9,7 +9,7 @@ from frappe.query_builder import functions
 
 
 @frappe.whitelist()
-def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None, **filters: Any):
+def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None, **filters):
 	"""Recursively gets all data from tree nodes"""
 
 	filters.pop("cmd", None)

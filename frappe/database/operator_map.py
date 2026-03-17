@@ -8,6 +8,7 @@ import frappe
 from frappe.database.utils import NestedSetHierarchy
 from frappe.model.db_query import get_timespan_date_range
 from frappe.query_builder import Field
+from frappe.query_builder.functions import Coalesce
 from frappe.utils import cstr
 
 

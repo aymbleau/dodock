@@ -191,8 +191,9 @@ frappe.breadcrumbs = {
 		let docname_title;
 		if (docname.startsWith("new-" + doctype.toLowerCase().replace(/ /g, "-"))) {
 			docname_title = __("New {0}", [__(doctype)]);
-		} else if (doc) {
-			const title = frappe.model.get_doc_title(doc);
+			is_new_doc = true;
+		} else {
+			let title = frappe.model.get_doc_title(doc);
 			docname_title = __(title) || __(doc.name);
 			if (frappe.utils.is_html(docname_title)) {
 				docname_title = strip_html(docname_title);

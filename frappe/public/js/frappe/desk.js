@@ -31,8 +31,8 @@ frappe.Application = class Application {
 	}
 
 	async startup() {
-		await new TranslationsLoader().initSafe();
-
+		// Wait for translations to be loaded before rendering any UI
+		if (frappe._translations_loaded) await frappe._translations_loaded;
 		frappe.realtime.init();
 		frappe.model.init();
 

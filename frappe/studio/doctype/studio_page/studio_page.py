@@ -1,6 +1,6 @@
 # Copyright (c) 2024, Frappe Technologies Pvt Ltd and contributors
 # For license information, please see license.txt
-from studio.export import can_export, delete_file, remove_null_fields, write_document_file
+from studio.export import can_export, delete_file, parse_json, remove_null_fields, write_document_file
 from studio.utils import camel_case_to_kebab_case
 
 import frappe
@@ -203,9 +203,8 @@ class StudioPage(Document):
 
 	def before_export(self, doc):
 		doc.name = self.get_export_docname()
-		for field in ("blocks", "draft_blocks"):
-			if doc.get(field) and isinstance(doc[field], str):
-				doc[field] = frappe.parse_json(doc[field])
+		doc.blocks = parse_json(doc.blocks)
+		doc.draft_blocks = parse_json(doc.draft_blocks)
 
 		remove_null_fields(doc)
 

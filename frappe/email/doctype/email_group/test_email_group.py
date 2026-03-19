@@ -1,11 +1,93 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
+import json
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import validate_url
 
 
 class TestEmailGroup(IntegrationTestCase):
+	def test_import_with_filters(self):
+		"""Import should only fetch records matching the stored filters."""
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Filtered Import"}).insert()
+
+		filters = [["User", "user_type", "=", "Website User"]]
+		email_group.import_from("User", json.dumps(filters), auto_update=False)
+
+		members = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
+		)
+		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		all_users = frappe.get_all("User", pluck="email")
+
+		self.assertEqual(sorted(members), sorted(website_users))
+		# Filters must have excluded some users
+		self.assertLess(len(members), len(all_users))
+
+	def test_import_without_filters(self):
+		"""Import without filters should fetch all records."""
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Unfiltered Import"}).insert()
+
+		email_group.import_from("User")
+		members = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
+		)
+		all_user_emails = frappe.get_all("User", filters=[["email", "!=", ""]], pluck="email")
+		self.assertEqual(set(members), set(all_user_emails))
+
+	def test_import_stores_config_for_auto_update(self):
+		"""import_from should persist doctype, filters, and auto_update flag."""
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Auto Update Config"}).insert()
+
+		filters = [["User", "user_type", "=", "System User"]]
+		email_group.import_from("User", json.dumps(filters), auto_update=True)
+
+		email_group.reload()
+		self.assertEqual(email_group.import_doctype, "User")
+		self.assertEqual(json.loads(email_group.import_filters), filters)
+		self.assertTrue(email_group.auto_update)
+
+	def test_auto_update_applies_filters(self):
+		"""auto_update_email_groups should respect stored filters."""
+		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
+
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Auto Update Test"}).insert()
+
+		filters = [["User", "user_type", "=", "Website User"]]
+		email_group.import_from("User", json.dumps(filters), auto_update=True)
+
+		# Clear members and re-run auto update
+		frappe.db.delete("Email Group Member", {"email_group": email_group.name})
+		auto_update_email_groups()
+
+		members = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
+		)
+		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		self.assertEqual(sorted(members), sorted(website_users))
+
+	def test_reimport_removes_non_matching_members(self):
+		"""Re-importing with narrower filters should remove members that no longer match."""
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Cleanup Test"}).insert()
+
+		# Import all users first
+		email_group.import_from("User")
+		all_members = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
+		)
+
+		# Re-import with a filter — members outside the filter should be removed
+		filters = [["User", "user_type", "=", "Website User"]]
+		email_group.import_from("User", json.dumps(filters))
+
+		remaining = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
+		)
+		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		self.assertEqual(sorted(remaining), sorted(website_users))
+		self.assertLess(len(remaining), len(all_members))
+
 	def test_welcome_url(self):
 		email_group = frappe.new_doc("Email Group")
 		email_group.title = "Test"

@@ -104,11 +104,7 @@ class EmailGroup(Document):
 		return self.total_subscribers
 
 	def get_total_subscribers(self):
-		return frappe.db.sql(
-			"""select count(*) from `tabEmail Group Member`
-			where email_group=%s""",
-			self.name,
-		)[0][0]
+		return frappe.db.count("Email Group Member", {"email_group": self.name})
 
 	@frappe.whitelist()
 	def preview_welcome_url(self, email: str | None = None) -> str | None:

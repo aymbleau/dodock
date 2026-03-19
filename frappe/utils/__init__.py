@@ -1220,7 +1220,13 @@ cached_property = functools.cached_property
 
 
 def get_frappe_version() -> str:
-	return getattr(frappe, "__version__", "unknown")
+	# @dokos: offset major version by +11 to return the Dodock version (Frappe 15 → Dodock 26)
+	version = getattr(frappe, "__version__", "unknown")
+	try:
+		major, minor, patch = version.split(".")
+		return f"{int(major) + 11}.{minor}.{patch}"
+	except Exception:
+		return version
 
 
 def get_app_version(app_name: str) -> str:

@@ -8,7 +8,7 @@ from frappe.utils import validate_url
 
 
 class TestEmailGroup(IntegrationTestCase):
-	def test_import_with_filters(self):
+	def test_import_with_filters(self):  # @dokos
 		"""Import should only fetch records matching the stored filters."""
 		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Filtered Import"}).insert()
 
@@ -25,7 +25,7 @@ class TestEmailGroup(IntegrationTestCase):
 		# Filters must have excluded some users
 		self.assertLess(len(members), len(all_users))
 
-	def test_import_without_filters(self):
+	def test_import_without_filters(self):  # @dokos
 		"""Import without filters should fetch all records."""
 		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Unfiltered Import"}).insert()
 
@@ -36,7 +36,7 @@ class TestEmailGroup(IntegrationTestCase):
 		all_user_emails = frappe.get_all("User", filters=[["email", "!=", ""]], pluck="email")
 		self.assertEqual(set(members), set(all_user_emails))
 
-	def test_import_stores_config_for_auto_update(self):
+	def test_import_stores_config_for_auto_update(self):  # @dokos
 		"""import_from should persist doctype, filters, and auto_update flag."""
 		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Auto Update Config"}).insert()
 
@@ -48,7 +48,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(json.loads(email_group.import_filters), filters)
 		self.assertTrue(email_group.auto_update)
 
-	def test_auto_update_applies_filters(self):
+	def test_auto_update_applies_filters(self):  # @dokos
 		"""auto_update_email_groups should respect stored filters."""
 		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
 
@@ -67,7 +67,7 @@ class TestEmailGroup(IntegrationTestCase):
 		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
 		self.assertEqual(sorted(members), sorted(website_users))
 
-	def test_reimport_removes_non_matching_members(self):
+	def test_reimport_removes_non_matching_members(self):  # @dokos
 		"""Re-importing with narrower filters should remove members that no longer match."""
 		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Cleanup Test"}).insert()
 

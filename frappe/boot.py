@@ -62,7 +62,11 @@ def get_bootinfo():
 	bootinfo.desktop_icons = get_desktop_icons(bootinfo=bootinfo)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = frappe.get_all("Domain", pluck="name")
+	bootinfo.all_domains = [  # @dokos
+		{"name": d.get("name"), "title": d.get("title")}
+		for d in frappe.get_all("Domain", fields=["name", "title"])
+	]
+
 	add_layouts(bootinfo)
 
 	bootinfo.module_app = frappe.local.module_app
@@ -242,7 +246,9 @@ def load_desktop_data(bootinfo):
 				app_logo_url=app_info.get("logo")
 				or frappe.get_hooks("app_logo_url", app_name=app_name)
 				or frappe.get_hooks("app_logo_url", app_name="frappe"),
-				modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),
+				modules=frappe.get_attr(app_info["modules"])(app_info)
+				if "modules" in app_info
+				else frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),  # @dokos
 				workspaces=workspaces,
 				display=True,
 			)

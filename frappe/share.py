@@ -1,7 +1,7 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe import _
@@ -29,7 +29,7 @@ def add(
 	share: str | bool | int = 0,
 	everyone: str | bool | int = 0,
 	notify: str | bool | int = 0,
-	**kwargs,
+	**kwargs: Any,
 ):
 	"""Expose function without flags to the client-side"""
 	return add_docshare(

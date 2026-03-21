@@ -430,7 +430,7 @@ def validate_link_and_fetch(
 	# search_widget parameters
 	query: str | None = None,
 	filters: dict | list | str | None = None,
-	**search_args,
+	**search_args: Any,
 ):
 	if not docname:
 		frappe.throw(_("Document Name must not be empty"))
@@ -483,7 +483,7 @@ def validate_link_and_fetch(
 	if is_virtual_dt:
 		try:
 			doc = frappe.get_doc(doctype, docname)
-			doc.check_permission("select" if frappe.only_has_select_perm(doctype) else "read")
+			doc.check_permission("select")
 			values = {"name": doc.name}
 
 		except frappe.DoesNotExistError:

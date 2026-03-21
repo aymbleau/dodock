@@ -12,6 +12,7 @@ import typing
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import sqlparse
 
@@ -320,7 +321,7 @@ def administrator_only(function):
 @frappe.whitelist()
 @do_not_record
 @administrator_only
-def status(*args, **kwargs):
+def status(*args: Any, **kwargs: Any):
 	return bool(frappe.cache.get_value(RECORDER_INTERCEPT_FLAG))
 
 
@@ -336,8 +337,8 @@ def start(
 	explain: bool = True,
 	request_filter: str = "/",
 	jobs_filter: str = "",
-	*args,
-	**kwargs,
+	*args: Any,
+	**kwargs: Any,
 ):
 	RecorderConfig(
 		record_requests=int(record_requests),
@@ -356,7 +357,7 @@ def start(
 @frappe.whitelist()
 @do_not_record
 @administrator_only
-def stop(*args, **kwargs):
+def stop(*args: Any, **kwargs: Any):
 	frappe.client_cache.set_value(RECORDER_INTERCEPT_FLAG, False)
 	frappe.enqueue(post_process, now=frappe.in_test)
 
@@ -364,7 +365,7 @@ def stop(*args, **kwargs):
 @frappe.whitelist()
 @do_not_record
 @administrator_only
-def get(uuid: str | None = None, *args, **kwargs):
+def get(uuid: str | None = None, *args: Any, **kwargs: Any):
 	if uuid:
 		result = frappe.cache.hget(RECORDER_REQUEST_HASH, uuid)
 	else:
@@ -375,14 +376,14 @@ def get(uuid: str | None = None, *args, **kwargs):
 @frappe.whitelist()
 @do_not_record
 @administrator_only
-def export_data(*args, **kwargs):
+def export_data(*args: Any, **kwargs: Any):
 	return list(frappe.cache.hgetall(RECORDER_REQUEST_HASH).values())
 
 
 @frappe.whitelist()
 @do_not_record
 @administrator_only
-def delete(*args, **kwargs):
+def delete(*args: Any, **kwargs: Any):
 	frappe.cache.delete_value(RECORDER_REQUEST_SPARSE_HASH)
 	frappe.cache.delete_value(RECORDER_REQUEST_HASH)
 

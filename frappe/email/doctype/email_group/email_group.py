@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import contextlib
+from typing import Any
 
 import frappe
 from frappe import _
@@ -128,7 +129,7 @@ class EmailGroup(Document):
 
 
 @frappe.whitelist()
-def import_from(name: str | int, doctype: str, filters=None, auto_update=False):  # @dokos
+def import_from(name: str | int, doctype: str, filters: Any = None, auto_update: bool = False):  # @dokos
 	nlist = frappe.get_doc("Email Group", name)
 	if nlist.has_permission("write"):
 		return nlist.import_from(doctype, filters, auto_update)  # @dokos

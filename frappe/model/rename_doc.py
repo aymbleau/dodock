@@ -1,7 +1,7 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 from types import NoneType
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import frappe
 import frappe.permissions
@@ -29,7 +29,7 @@ def update_document_title(
 	name: str | None = None,
 	merge: bool = False,
 	enqueue: bool = False,
-	**kwargs,
+	**kwargs: Any,
 ) -> str:
 	"""
 	Update the name or title of a document. Return `name` if document was renamed, `docname` if renaming operation was queued.
@@ -127,7 +127,7 @@ def rename_doc(
 	ignore_if_exists: bool = False,
 	show_alert: bool = True,
 	rebuild_search: bool = True,
-	doc: Optional["Document"] = None,
+	doc: "Document | None" = None,
 	validate: bool = True,
 ) -> str:
 	"""Rename a doc(dt, old) to doc(dt, new) and update all linked fields of type "Link".
@@ -411,7 +411,7 @@ def validate_rename(
 
 def rename_doctype(doctype: str, old: str, new: str) -> None:
 	# change options for fieldtype Table, Table MultiSelect and Link
-	fields_with_options = ("Link",) + frappe.model.table_fields
+	fields_with_options = ("Link", *frappe.model.table_fields)  # @dokos
 
 	for fieldtype in fields_with_options:
 		update_options_for_fieldtype(fieldtype, old, new)

@@ -2,6 +2,8 @@
 # License: MIT. See LICENSE
 
 
+from typing import Any
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -113,7 +115,7 @@ class DomainSettings(Document):
 		frappe.enqueue("frappe.utils.global_search.rebuild_for_doctype", doctype="Report")
 
 	@frappe.whitelist()
-	def get_domain_description(self, domain):
+	def get_domain_description(self, domain: Any):
 		if not domain:
 			return
 

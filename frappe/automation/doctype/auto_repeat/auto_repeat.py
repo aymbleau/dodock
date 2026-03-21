@@ -516,7 +516,7 @@ class AutoRepeat(Document):
 
 # called through hooks
 @frappe.whitelist()
-def make_auto_repeat_entry(auto_repeat=None):
+def make_auto_repeat_entry(auto_repeat: str | None = None):
 	enqueued_method = "frappe.automation.doctype.auto_repeat.auto_repeat.create_repeated_entries"
 	jobs = get_jobs()
 

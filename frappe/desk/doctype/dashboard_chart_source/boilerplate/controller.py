@@ -1,23 +1,24 @@
 # Copyright (c) {year}, {app_publisher} and contributors
 # For license information, please see license.txt
 
+from datetime import datetime
+from typing import Any
 
 import frappe
 from frappe.utils.dashboard import cache_source
-from typing import Any
 
 
 @frappe.whitelist()
 @cache_source
 def get(
-	chart_name: Any=None,
-	chart: Any=None,
-	no_cache: Any=None,
-	filters: Any=None,
-	from_date: Any=None,
-	to_date: Any=None,
-	timespan: Any=None,
-	time_interval: Any=None,
-	heatmap_year: Any=None,
+	chart_name: str | None = None,
+	chart: str | dict[str, Any] | None = None,
+	no_cache: bool | int | None = None,
+	filters: str | list | dict[str, Any] | None = None,
+	from_date: str | datetime | None = None,
+	to_date: str | datetime | None = None,
+	timespan: str | None = None,
+	time_interval: str | None = None,
+	heatmap_year: str | int | None = None,
 ):
 	labels, datapoints = [], []

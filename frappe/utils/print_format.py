@@ -321,12 +321,12 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 
 @frappe.whitelist()
 def letter_to_pdf(
-	html: Any,
-	title: Any,
-	letterhead: Any = None,
-	attach: Any = False,
-	doctype: Any = None,
-	docname: Any = None,
+	html: str,
+	title: str,
+	letterhead: str | None = None,
+	attach: bool = False,
+	doctype: str | None = None,
+	docname: str | None = None,
 ):  # @dokos
 	html = get_formatted_letter(title, html, letterhead)
 	pdf = get_pdf(html)

@@ -1,8 +1,6 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-from typing import Any
-
 import frappe
 from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
 from frappe.model.document import Document
@@ -98,7 +96,7 @@ class Role(Document):
 			frappe.delete_doc("Custom DocPerm", permission.name)
 
 	@frappe.whitelist()
-	def duplicate_with_permissions(self, new_role_name: Any):
+	def duplicate_with_permissions(self, new_role_name: str):
 		new_role = frappe.copy_doc(self)
 		new_role.role_name = new_role_name
 		new_role.insert()

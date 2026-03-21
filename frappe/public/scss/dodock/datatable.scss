@@ -4,4 +4,20 @@
 			--dt-cell-bg: var(--highlight-color);
 		}
 	}
+
+	.dt-row:nth-child(odd) .dt-cell {
+		background-color: #f5f7fa !important;
+	}
+	.dt-row:nth-child(even) .dt-cell {
+		background-color: #ffffff !important;
+	}
+
+	&[data-theme="dark"] {
+		.dt-row:nth-child(odd) .dt-cell {
+			background-color: var(--bg-color) !important;
+		}
+		.dt-row:nth-child(even) .dt-cell {
+			background-color: var(--card-bg) !important;
+		}
+	}
 }

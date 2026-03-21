@@ -3,6 +3,7 @@
 import os
 from base64 import b32encode, b64encode
 from io import BytesIO
+from typing import Any
 
 import pyotp
 
@@ -442,7 +443,7 @@ def disable():
 
 
 @frappe.whitelist()
-def reset_otp_secret(user):
+def reset_otp_secret(user: Any):
 	if frappe.session.user != user:
 		frappe.only_for("System Manager", message=True)
 

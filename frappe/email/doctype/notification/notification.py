@@ -4,6 +4,7 @@ import json
 import os
 from collections import namedtuple
 from functools import partial
+from typing import Any
 
 import frappe
 from frappe import _
@@ -881,7 +882,7 @@ def get_context(doc):
 
 
 @frappe.whitelist()
-def send_test_notification(notification, document):
+def send_test_notification(notification: Any, document: Any):
 	alert: Notification = frappe.get_doc("Notification", notification)
 	doc = frappe.get_doc(alert.document_type, document)
 	alert.send(doc)

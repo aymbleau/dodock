@@ -1,13 +1,15 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
+from typing import Any
+
 import frappe
 from frappe import _
 from frappe.query_builder import Field, functions
 
 
 @frappe.whitelist()
-def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None, **filters):
+def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None, **filters: Any):
 	"""Recursively gets all data from tree nodes"""
 
 	filters.pop("cmd", None)
@@ -39,7 +41,7 @@ def get_all_nodes(doctype: str, label: str, parent: str, tree_method: str | None
 
 
 @frappe.whitelist()
-def get_children(doctype: str, parent: str = "", include_disabled: str | int | bool = False, **filters):
+def get_children(doctype: str, parent: str = "", include_disabled: str | int | bool = False, **filters: Any):
 	if isinstance(include_disabled, str):
 		include_disabled = frappe.sbool(include_disabled)
 	return _get_children(doctype, parent, include_disabled=include_disabled)

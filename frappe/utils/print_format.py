@@ -3,7 +3,7 @@ import json
 import os
 import uuid
 from io import BytesIO
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from pypdf import PdfWriter
@@ -320,7 +320,14 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 
 
 @frappe.whitelist()
-def letter_to_pdf(html, title, letterhead=None, attach=False, doctype=None, docname=None):  # @dokos
+def letter_to_pdf(
+	html: Any,
+	title: Any,
+	letterhead: Any = None,
+	attach: Any = False,
+	doctype: Any = None,
+	docname: Any = None,
+):  # @dokos
 	html = get_formatted_letter(title, html, letterhead)
 	pdf = get_pdf(html)
 

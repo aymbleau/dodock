@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 from collections import defaultdict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -18,7 +19,6 @@ def get_data(filters=None):
 	if filters is None:
 		return []
 
-	doctype = filters.get("doctype")
 	archives_list = get_archives(filters)
 	archives = get_archives_dict(archives_list)
 	documents = get_documents(filters)
@@ -156,7 +156,9 @@ def get_columns(filters=None):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def query_doctypes(doctype, txt, searchfield, start, page_len, filters):
+def query_doctypes(
+	doctype: str, txt: str, searchfield: str, start: str, page_len: str, filters: str | list | dict
+):
 	user = frappe.session.user
 	user_perms = frappe.utils.user.UserPermissions(user)
 	user_perms.build_permissions()

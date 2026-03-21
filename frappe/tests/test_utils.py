@@ -10,6 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 from enum import Enum
 from io import StringIO
 from mimetypes import guess_type
+from typing import Any
 from unittest.mock import patch
 
 from hypothesis import given
@@ -1335,14 +1336,14 @@ class TestTypingValidations(IntegrationTestCase):
 			forced_types(1)
 
 		@frappe.whitelist(force_types=True)
-		def func(a: int, b=None, **kwargs):
+		def func(a: int, b: Any = None, **kwargs: Any):
 			pass
 
 		with self.assertRaises(frappe.FrappeTypeError):
 			func(1)
 
 		@frappe.whitelist(force_types=True)
-		def func(a: int, b: int | None = None, **kwargs):
+		def func(a: int, b: int | None = None, **kwargs: Any):
 			pass
 
 		func(1)  # should run without error

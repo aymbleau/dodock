@@ -4,19 +4,20 @@
 
 import frappe
 from frappe.utils.dashboard import cache_source
+from typing import Any
 
 
 @frappe.whitelist()
 @cache_source
 def get(
-	chart_name=None,
-	chart=None,
-	no_cache=None,
-	filters=None,
-	from_date=None,
-	to_date=None,
-	timespan=None,
-	time_interval=None,
-	heatmap_year=None,
+	chart_name: Any=None,
+	chart: Any=None,
+	no_cache: Any=None,
+	filters: Any=None,
+	from_date: Any=None,
+	to_date: Any=None,
+	timespan: Any=None,
+	time_interval: Any=None,
+	heatmap_year: Any=None,
 ):
 	labels, datapoints = [], []

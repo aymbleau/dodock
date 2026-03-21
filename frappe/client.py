@@ -430,7 +430,7 @@ def validate_link_and_fetch(
 	# search_widget parameters
 	query: str | None = None,
 	filters: dict | list | str | None = None,
-	**search_args,
+	**search_args: Any,
 ):
 	if not docname:
 		frappe.throw(_("Document Name must not be empty"))

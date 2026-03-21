@@ -20,7 +20,9 @@ JOB_COLORS = {
 
 
 @frappe.whitelist()
-def get_info(view=None, queue_timeout=None, job_status=None) -> list[dict]:
+def get_info(
+	view: str | None = None, queue_timeout: str | None = None, job_status: str | None = None
+) -> list[dict]:
 	jobs = []
 
 	def add_job(job: "Job", queue: str) -> None:

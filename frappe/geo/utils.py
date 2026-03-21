@@ -1,12 +1,14 @@
 # Copyright (c) 2020, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
+from typing import Any
+
 import frappe
 from frappe.utils.data import flt
 
 
 @frappe.whitelist()
-def get_coords(doctype, filters, type):
+def get_coords(doctype: str, filters: Any, type: str):
 	"""Get a geojson dict representing a doctype."""
 	filters_sql = get_coords_conditions(doctype, filters)[4:]
 
@@ -15,7 +17,7 @@ def get_coords(doctype, filters, type):
 		coords = return_location(doctype, filters_sql)
 	elif type == "coordinates":
 		coords = return_coordinates(doctype, filters_sql)
-	print("coords", coords)
+
 	return convert_to_geojson(type, coords)
 
 

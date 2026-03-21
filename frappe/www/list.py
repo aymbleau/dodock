@@ -3,6 +3,7 @@
 
 
 import json
+from typing import Any
 
 import frappe
 from frappe import _
@@ -22,7 +23,7 @@ def get_list_data(
 	cmd: str | None = None,
 	limit: int = 20,
 	web_form_name: str | None = None,
-	**kwargs,
+	**kwargs: Any,
 ):
 	"""Return processed HTML page for a standard listing."""
 	limit_start = cint(limit_start)

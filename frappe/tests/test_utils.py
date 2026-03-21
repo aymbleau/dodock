@@ -10,7 +10,6 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 from enum import Enum
 from io import StringIO
 from mimetypes import guess_type
-from typing import Any
 from unittest.mock import patch
 
 from hypothesis import given

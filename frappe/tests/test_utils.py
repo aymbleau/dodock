@@ -1336,14 +1336,14 @@ class TestTypingValidations(IntegrationTestCase):
 			forced_types(1)
 
 		@frappe.whitelist(force_types=True)
-		def func(a: int, b: Any = None, **kwargs: Any):
+		def func(a: int, b=None, **kwargs):
 			pass
 
 		with self.assertRaises(frappe.FrappeTypeError):
 			func(1)
 
 		@frappe.whitelist(force_types=True)
-		def func(a: int, b: int | None = None, **kwargs: Any):
+		def func(a: int, b: int | None = None, **kwargs):
 			pass
 
 		func(1)  # should run without error

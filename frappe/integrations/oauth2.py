@@ -1,6 +1,6 @@
 import datetime
 import json
-from typing import Literal, cast
+from typing import Any, Literal, cast
 from urllib.parse import quote, urlencode, urlparse
 
 from oauthlib.oauth2 import FatalClientError, OAuth2Error
@@ -63,7 +63,7 @@ def encode_params(params):
 
 
 @frappe.whitelist()
-def approve(*args, **kwargs):
+def approve(*args: Any, **kwargs: Any):
 	r = frappe.request
 
 	try:
@@ -90,7 +90,7 @@ def approve(*args, **kwargs):
 
 
 @frappe.whitelist(allow_guest=True)
-def authorize(**kwargs):
+def authorize(**kwargs: Any):
 	success_url = "/api/method/frappe.integrations.oauth2.approve?" + encode_params(sanitize_kwargs(kwargs))
 	failure_url = frappe.form_dict.get("redirect_uri", "") + "?error=access_denied"
 
@@ -141,7 +141,7 @@ def authorize(**kwargs):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_token(*args, **kwargs):
+def get_token(*args: Any, **kwargs: Any):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_token_response(
@@ -162,7 +162,7 @@ def get_token(*args, **kwargs):
 
 
 @frappe.whitelist(allow_guest=True)
-def revoke_token(*args, **kwargs):
+def revoke_token(*args: Any, **kwargs: Any):
 	try:
 		r = frappe.request
 		_headers, _body, status = get_oauth_server().create_revocation_response(
@@ -181,7 +181,7 @@ def revoke_token(*args, **kwargs):
 
 
 @frappe.whitelist()
-def openid_profile(*args, **kwargs):
+def openid_profile(*args: Any, **kwargs: Any):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_userinfo_response(

@@ -96,7 +96,7 @@ class Role(Document):
 			frappe.delete_doc("Custom DocPerm", permission.name)
 
 	@frappe.whitelist()
-	def duplicate_with_permissions(self, new_role_name):
+	def duplicate_with_permissions(self, new_role_name: str):
 		new_role = frappe.copy_doc(self)
 		new_role.role_name = new_role_name
 		new_role.insert()

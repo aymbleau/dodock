@@ -1,7 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils import convert_utc_to_system_timezone
@@ -20,7 +20,9 @@ JOB_COLORS = {
 
 
 @frappe.whitelist()
-def get_info(view: Any = None, queue_timeout: Any = None, job_status: Any = None) -> list[dict]:
+def get_info(
+	view: str | None = None, queue_timeout: str | None = None, job_status: str | None = None
+) -> list[dict]:
 	jobs = []
 
 	def add_job(job: "Job", queue: str) -> None:

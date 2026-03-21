@@ -443,7 +443,7 @@ def disable():
 
 
 @frappe.whitelist()
-def reset_otp_secret(user: Any):
+def reset_otp_secret(user: str):
 	if frappe.session.user != user:
 		frappe.only_for("System Manager", message=True)
 

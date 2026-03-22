@@ -22,6 +22,7 @@
   "in_preview",
   "bold",
   "no_copy",
+  "set_only_once",
   "allow_in_quick_entry",
   "translatable",
   "mask",
@@ -526,16 +527,10 @@
    "label": "Mask"
   },
   {
-   "fieldname": "data_retention_section",
-   "fieldtype": "Section Break",
-   "label": "Data Retention"
-  },
-  {
    "default": "0",
-   "depends_on": "eval:[\"Select\", \"Phone\", \"Link\", \"Data\", \"Date\", \"Small Text\", \"Long Text\", \"Text\", \"Markdown\", \"HTML Editor\", \"Autocomplete\", \"Text Editor\", \"Signature\", \"Read Only\"].includes(doc.fieldtype)",
-   "fieldname": "is_personal_identification_data",
+   "fieldname": "set_only_once",
    "fieldtype": "Check",
-   "label": "Is Personal Identification Data"
+   "label": "Set only once"
   }
  ],
  "grid_page_length": 50,
@@ -543,7 +538,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-02-22 17:16:14.388768",
+ "modified": "2026-03-22 10:36:12.968197",
  "modified_by": "Administrator",
  "module": "Custom",
  "name": "Customize Form Field",

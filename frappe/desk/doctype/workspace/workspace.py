@@ -370,7 +370,7 @@ def update_page(name: str, title: str, icon: str, indicator_color: str, parent: 
 		child_docs = frappe.get_all("Workspace", filters={"parent_page": doc.title, "public": doc.public})
 		doc.title = title
 		doc.icon = icon
-		doc.color = color
+		# doc.indicator_color = indicator_color @dokos
 		doc.parent_page = parent
 		if doc.public != public:
 			doc.sequence_id = frappe.db.count("Workspace", {"public": public}, cache=True)

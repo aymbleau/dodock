@@ -338,7 +338,12 @@ frappe.ui.form.Form = class FrappeForm {
 
 		frappe.realtime.on("doc_rename", (data) => {
 			// the current form has been renamed by some backend process
-			if (data.doctype == this.doctype && data.old == this.docname) {
+			if (
+				data.doctype == this.doctype &&
+				data.old == this.docname &&
+				!frappe.ui?.form?.dont_update_route_after_rename
+			) {
+				// @dokos
 				// the current form does not exist anymore, route to the new one
 				frappe.set_route("Form", this.doctype, data.new);
 			}
@@ -1339,6 +1344,7 @@ frappe.ui.form.Form = class FrappeForm {
 	// notify this form of renamed records
 	rename_notify(dt, old, name) {
 		// from form
+
 		if (this.meta.istable) return;
 
 		if (this.docname == old) this.docname = name;
@@ -1362,8 +1368,11 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.router.slug(this.doctype)
 		)}/${encodeURIComponent(name)}`;
 
-		// Skip routing only when the document is created from a Form view's Link field
-		if (!frappe._from_link?.field_obj?.frm) {
+		// Skip routing only when the document is created from a Form view's Link field,
+		if (
+			!frappe._from_link?.field_obj?.frm &&
+			!frappe.ui?.form?.dont_update_route_after_rename
+		) {
 			// @dokos
 			frappe.route_flags.replace_route = true;
 			frappe.set_route("Form", this.doctype, name);

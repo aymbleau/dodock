@@ -13,6 +13,7 @@ import ssl
 from contextlib import suppress
 from email.errors import HeaderParseError
 from email.header import decode_header
+from typing import TYPE_CHECKING
 from urllib.parse import unquote
 
 import chardet
@@ -49,6 +50,10 @@ WORDS_PATTERN = re.compile(r"\w+")
 ALTERNATE_CHARSET_MAP = {
 	"windows-874": "cp874",
 }
+
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.communication.communication import Communication
 
 
 class EmailSizeExceededError(frappe.ValidationError):
@@ -732,16 +737,20 @@ class InboundMail(Email):
 		if self.seen_status:
 			data["_seen"] = json.dumps(self.get_users_linked_to_account(self.email_account))
 
-		communication = frappe.get_doc(data)
+		communication: Communication = frappe.get_doc(data)
 		communication.flags.in_receive = True
 		communication.insert(ignore_permissions=True)
 
 		# Communication might have been modified by some hooks, reload before saving
-		communication.reload()
+		# communication.reload() @dokos
 
-		# save attachments
-		communication._attachments = self.save_attachments_in_doc(communication)
-		communication.content = sanitize_html(self.replace_inline_images(communication._attachments))
+		# save attachments @dokos
+		attachments = self.save_attachments_in_doc(communication)
+		# Saving attachments triggers add_comment on the communication, updating its
+		# modified timestamp in the DB. Reload to avoid TimestampMismatchError on save.
+		communication.reload()  # @dokos
+		communication._attachments = attachments  # @dokos
+		communication.content = sanitize_html(self.replace_inline_images(attachments))
 		communication.save()
 		return communication
 

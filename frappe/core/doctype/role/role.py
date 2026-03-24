@@ -2,7 +2,7 @@
 # License: MIT. See LICENSE
 
 import frappe
-from frappe.core.page.permission_manager.permission_manager import add, get_permissions, update
+from frappe.core.page.permission_manager.permission_manager import get_permissions
 from frappe.model.document import Document
 from frappe.website.path_resolver import validate_path
 from frappe.website.router import clear_routing_cache
@@ -87,23 +87,31 @@ class Role(Document):
 			if user_type != user.user_type:
 				user.save()
 
-	def on_trash(self):
-		if self.is_custom:
-			for permission in frappe.get_all("Custom DocPerm", filters={"role": self.name}):
-				frappe.delete_doc("Custom DocPerm", permission.name)
-
-		for permission in frappe.get_all("Custom DocPerm", filters={"role": self.name}):
-			frappe.delete_doc("Custom DocPerm", permission.name)
-
 	@frappe.whitelist()
-	def duplicate_with_permissions(self, new_role_name: str):
-		new_role = frappe.copy_doc(self)
-		new_role.role_name = new_role_name
-		new_role.insert()
+	def replicate_role(self, cur_role: str, new_role: str) -> str:
+		frappe.only_for("System Manager")
 
-		frappe.enqueue(duplicate_permissions_for_role, old_role=self, new_role=new_role, queue="long")
+		if frappe.db.get_value("Role", new_role, "name"):
+			return frappe.errprint(f"Role {new_role} already exist.")
 
-		return new_role.name
+		new_role = frappe.get_doc({"doctype": "Role", "role_name": new_role}).insert().name
+
+		perms = get_permissions(role=cur_role)
+		for perm in perms:
+			perm.update(
+				{
+					"name": None,
+					"creation": None,
+					"modified": None,
+					"modified_by": None,
+					"owner": None,
+					"linked_doctypes": None,
+					"role": new_role,
+				}
+			)
+			frappe.get_doc({"doctype": "Custom DocPerm", **perm}).insert()
+
+		return new_role
 
 
 def get_info_based_on_role(role, field="email", ignore_permissions=False):

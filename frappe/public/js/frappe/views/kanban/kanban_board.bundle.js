@@ -1166,7 +1166,6 @@ if (frappe.views.KanbanView) {
 				group: "cards",
 				animation: 150,
 				dataIdAttr: "data-name",
-				filter: ".kanban-virtual-spacer",
 				onStart: function () {
 					virt_state.virtualization_disabled = true;
 					capture_all_drag_list_offsets();
@@ -1176,69 +1175,16 @@ if (frappe.views.KanbanView) {
 					}
 				},
 				onEnd: function (e) {
-					const $from = $(e.from);
-					const $to = $(e.to);
-					const from_colname = $from.parents(".kanban-column").attr("data-column-value");
-					const to_colname = $to.parents(".kanban-column").attr("data-column-value");
-					const card_name = decodeURIComponent($(e.item).attr("data-name"));
-					// Target column keeps virtualizing during drag; recompute offset at drop.
-					refresh_drag_list_offsets_for($from);
-					refresh_drag_list_offsets_for($to);
-					const old_index = get_sortable_full_index($from, e.oldIndex);
-					const new_index = get_sortable_full_index($to, e.newIndex);
-
-					const enable_virtualization = function () {
-						virt_state.virtualization_disabled = false;
-						clear_drag_list_offsets();
-						const list = store.cur_list;
-						if (list) {
-							list.kanban_drag_in_progress = false;
-						}
-					};
-
-					if (from_colname === to_colname && old_index === new_index) {
-						enable_virtualization();
-						return;
-					}
-
-					const move = {
-						name: card_name,
-						from_colname,
-						to_colname,
-						old_index,
-						new_index,
-						optimistic: true,
-						$from,
-						$to,
-					};
-					const snapshot = capture_drag_snapshot();
-					const cur_list = store.cur_list;
-
-					suppress_cards_watch = true;
-					if (cur_list) {
-						cur_list.disable_list_update = true;
-						// Scope realtime suppression to this drag request lifecycle.
-						cur_list.begin_kanban_local_drag_sync?.();
-					}
-
-					// Keep virtual scrolling off until drag is saved.
-					const orders = apply_card_move(move);
-					move.from_order = orders.from_order;
-					move.to_order = orders.to_order;
-
-					// Wrap in a promise; call sites still use .done/.fail/.always.
-					const request = Promise.resolve(store.update_order_for_single_card(move));
-					const affected_columns =
-						from_colname === to_colname ? [from_colname] : [from_colname, to_colname];
-
-					const reset_drag_controls = function () {
-						suppress_cards_watch = false;
-						if (cur_list) {
-							cur_list.disable_list_update = false;
-							// Re-enable realtime only when local drag save has fully settled.
-							cur_list.end_kanban_local_drag_sync?.();
-						}
-						enable_virtualization();
+					wrapper.find(".kanban-card.add-card").fadeIn(100);
+					wrapper.find(".kanban-cards").height("auto");
+					const args = {
+						name: decodeURIComponent($(e.item).attr("data-name")),
+						from_colname: $(e.from)
+							.parents(".kanban-column")
+							.attr("data-column-value"),
+						to_colname: $(e.to).parents(".kanban-column").attr("data-column-value"),
+						old_index: e.oldIndex,
+						new_index: e.newIndex,
 					};
 
 					const refresh_affected_columns = function () {
@@ -1285,7 +1231,6 @@ if (frappe.views.KanbanView) {
 						refresh_affected_columns();
 					}
 				},
-				onAdd: function () {},
 			});
 		}
 
@@ -1496,11 +1441,26 @@ if (frappe.views.KanbanView) {
 		}
 
 		function get_tags_html(card) {
-			return card.tags
-				? `<div class="kanban-tags">
-					${cur_list.get_tags_html(card.tags, 3, true)}
-				</div>`
-				: "";
+			if (!card.tags) return "";
+			const tags_array = card.tags.split(",");
+			const limit = 3; // cap. at 3 tags
+			const visible_tags = tags_array.slice(0, limit).join(",");
+			const hidden_tags = tags_array.slice(limit).join(",");
+			const hidden_tags_html = cur_list.get_tags_html(hidden_tags, null, true);
+			const hidden_count = tags_array.length - limit;
+			let html = `<div class="kanban-tags">
+				${cur_list.get_tags_html(visible_tags, null, true)}`;
+
+			if (hidden_count > 0) {
+				html += `
+					<span class="tag-pill more-tags">
+						+${hidden_count}
+						<span class="hidden-tags">${hidden_tags_html}</span>
+					</span>`;
+			}
+
+			html += `</div>`;
+			return html;
 		}
 
 		function render_card_meta() {

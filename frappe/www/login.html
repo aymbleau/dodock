@@ -1,10 +1,6 @@
 {% from "templates/includes/login/macros.html" import alert_banner %}
 {% extends "templates/web.html" %}
-{% block navbar %}
-{% if show_language_picker %}
-    {{ super() }}
-{% endif %}
-{% endblock %}
+
 {% macro email_login_body() -%}
 {% if not disable_user_pass_login or (ldap_settings and ldap_settings.enabled) %}
 <div class="page-card-body flex flex-col gap-4">

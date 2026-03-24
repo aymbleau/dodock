@@ -427,17 +427,15 @@ frappe.Application = class Application {
 	logout() {
 		var me = this;
 		me.logged_out = true;
-		frappe.confirm(__("Are you sure you want to log out?"), function () {
-			return frappe.call({
-				method: "logout",
-				callback: function (r) {
-					if (r.exc) {
-						return;
-					}
+		return frappe.call({
+			method: "logout",
+			callback: function (r) {
+				if (r.exc) {
+					return;
+				}
 
-					me.redirect_to_login();
-				},
-			});
+				me.redirect_to_login();
+			},
 		});
 	}
 	handle_session_expired() {

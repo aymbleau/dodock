@@ -592,28 +592,18 @@ def format_fields(data: frappe._dict, file_format_type: str | None = None) -> No
 				val = row.get(index) if isinstance(row, dict) else row[index]
 				if val:
 					row[index] = round(val, col.get("precision"))
-		elif col.get("fieldtype") == "Date" and stringify_dates:
+		elif col.get("fieldtype") == "Date":
 			for row in data.result:
 				index = col.get("fieldname") if isinstance(row, dict) else i
 				val = row.get(index) if isinstance(row, dict) else row[index]
 				if val:
 					row[index] = formatdate(val)
-		elif col.get("fieldtype") == "Datetime" and stringify_dates:
+		elif col.get("fieldtype") == "Datetime":
 			for row in data.result:
 				index = col.get("fieldname") if isinstance(row, dict) else i
 				val = row.get(index) if isinstance(row, dict) else row[index]
 				if val:
 					row[index] = format_datetime(val)
-		elif col.get("fieldtype") in ("Link", "Dynamic Link"):
-			for row in data.result:
-				index = col.get("fieldname") if isinstance(row, dict) else i
-				val = row.get(index) if isinstance(row, dict) else row[index]
-				if isinstance(val, str) and val.startswith("'") and val.endswith("'"):
-					row[index] = val[1:-1]
-
-
-def format_filter_value(value):
-	return ", ".join([cstr(x) for x in value]) if isinstance(value, list) else cstr(value)
 
 
 def build_xlsx_data(

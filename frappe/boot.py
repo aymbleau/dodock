@@ -26,8 +26,9 @@ from frappe.email.inbox import get_email_accounts
 # from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
 from frappe.model.base_document import get_controller
 from frappe.query_builder import DocType
-from frappe.query_builder.terms import ParameterizedValueWrapper
-from frappe.utils import add_user_info, get_system_timezone
+from frappe.query_builder.functions import Count
+from frappe.query_builder.terms import ParameterizedValueWrapper, SubQuery
+from frappe.utils import add_user_info, cstr, get_system_timezone
 from frappe.utils.caching import redis_cache
 from frappe.utils.change_log import get_versions
 from frappe.website.doctype.web_page_view.web_page_view import is_tracking_enabled
@@ -62,22 +63,10 @@ def get_bootinfo():
 	load_desktop_data(bootinfo, desk_views)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = [  # @dokos
-		{"name": d.get("name"), "title": d.get("title")}
-		for d in frappe.get_all("Domain", fields=["name", "title"])
-	]
-
+	bootinfo.all_domains = frappe.get_all("Domain", pluck="name")
 	add_layouts(bootinfo)
 
-	# module_app is keyed by scrubbed module name
-	bootinfo.module_app = get_boot_module_app()
-	# Where a code-only module's navigation went, so the desk can resolve an entity whose own
-	# module ships none. Unfiltered on purpose: the client already checks each heir against
-	# `module_sidebars`, the per-user payload, so filtering here would repeat that. Keyed by real
-	# module name, unlike module_app above.
-	from frappe.utils.modules import get_code_only_module_heirs
-
-	bootinfo.code_only_module_heirs = get_code_only_module_heirs()
+	bootinfo.module_app = frappe.local.module_app
 	bootinfo.single_types = frappe.get_all("DocType", {"issingle": 1}, pluck="name")
 	bootinfo.nested_set_doctypes = frappe.get_all("DocField", {"fieldname": "lft"}, pluck="parent")
 	bootinfo.tree_view_doctypes = get_tree_view_doctypes()
@@ -298,6 +287,44 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 
 	bootinfo.app_data = get_app_data()
 
+		workspaces = [
+			r[0]
+			for r in (
+				frappe.qb.from_(Workspace)
+				.inner_join(Module)
+				.on(Workspace.module == Module.name)
+				.select(Workspace.name)
+				.where(Module.app_name == app_name)
+				.run()
+			)
+			if r[0] in allowed_pages
+		]
+
+		bootinfo.app_data.append(
+			dict(
+				app_name=app_info.get("name") or app_name,
+				app_title=app_info.get("title")
+				or (
+					(
+						frappe.get_hooks("app_title", app_name=app_name)
+						and frappe.get_hooks("app_title", app_name=app_name)[0]
+					)
+					or ""
+				)
+				or app_name,
+				app_route=(
+					frappe.get_hooks("app_home", app_name=app_name)
+					and frappe.get_hooks("app_home", app_name=app_name)[0]
+				)
+				or (workspaces and "/desk/" + frappe.utils.slug(workspaces[0]))
+				or "",
+				app_logo_url=app_info.get("logo")
+				or frappe.get_hooks("app_logo_url", app_name=app_name)
+				or frappe.get_hooks("app_logo_url", app_name="frappe"),
+				modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),
+				workspaces=workspaces,
+			)
+		)
 
 def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
 	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
@@ -647,6 +674,11 @@ def get_default_doctype_views() -> dict[str, str]:  # @dokos
 	filters = [("default_view", "not in", (None, "List", ""))]
 	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
 	return dict(results)
+
+
+@redis_cache
+def get_tree_view_doctypes():
+	return frappe.get_all("DocType", {"default_view": "Tree"}, pluck="name")
 
 
 @redis_cache

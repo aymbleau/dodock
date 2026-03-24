@@ -196,30 +196,27 @@
 						// Kept as a wrapper for backward compatibility (customizations
 						// hook onto it); stays layout-neutral.
 						.kanban-title-area {
-							display: flex;
-							flex-direction: column;
-							gap: var(--margin-xs);
-							min-width: 0;
-						}
+							margin-bottom: 12px;
+							width: 100%;
+							max-width: 100%;
+							font-size: var(--text-md);
+							font-weight: 500;
 
-						.kanban-card-header {
-							display: flex;
-							align-items: flex-start;
-							gap: var(--margin-sm);
-							height: 42px;
-							overflow: hidden;
-
-							.es-avatar {
-								flex: 0 0 auto;
+							.kanban-card-title,
+							.kanban-card-doc {
+								white-space: normal !important;
+								display: -webkit-box;
+								-webkit-box-orient: vertical;
+								-webkit-line-clamp: 2;
+								line-clamp: 2;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-word;
 							}
 
-							.kanban-card-title-link {
-								flex: 1 1 auto;
-								min-width: 0;
-								color: var(--text-color);
-
-								&:hover {
-									text-decoration: none;
+							.kanban-card-doc {
+								.text-muted div {
+									display: inline;
 								}
 							}
 
@@ -421,7 +418,7 @@
 			background: var(--card-bg);
 			border: 1px solid var(--border-color);
 			padding: 10px;
-			border-radius: var(--radius-md);
+			border-radius: var(--border-radius-md);
 			box-shadow: var(--shadow-lg);
 
 			display: flex;

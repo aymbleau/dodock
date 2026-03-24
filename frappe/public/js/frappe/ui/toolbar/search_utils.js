@@ -288,18 +288,13 @@ frappe.search.utils = {
 					}
 
 					const isTree = (frappe.boot.tree_view_doctypes || []).includes(item);
-					let option_data = option(
-						isTree ? "Tree" : "List",
-						isTree ? ["Tree", item] : ["List", item],
-						0.05
+					out.push(
+						option(
+							isTree ? "Tree" : "List",
+							isTree ? ["Tree", item] : ["List", item],
+							0.05
+						)
 					);
-					// A doctype reachable from several sidebars used to get one row per
-					// sidebar, each pinning its own through `route_options`. They all
-					// shared a single `value`, though, and Awesomplete resolves a selection
-					// by value through a rotating cursor, so the sidebar you landed on was
-					// never reliably the one you clicked -- and a sidebar naming the doctype
-					// twice bought two rows that could not differ at all.
-					out.push(option_data);
 					if (frappe.model.can_get_report(item)) {
 						out.push(option("Report", ["List", item, "Report"], 0.04));
 					}

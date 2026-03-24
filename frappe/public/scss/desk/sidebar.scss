@@ -371,6 +371,11 @@
 			.item-anchor {
 				color: var(--ink-gray-8);
 			}
+
+			.sidebar-user-button {
+				padding: var(--padding-sm);
+				border-radius: var(--border-radius-sm);
+			}
 		}
 
 		// A panel opened from the rail lands against the rail, not against the panel it replaced.

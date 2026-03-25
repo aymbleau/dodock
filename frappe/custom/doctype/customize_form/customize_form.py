@@ -807,6 +807,7 @@ docfield_properties = {
 	"button_color": "Select",
 	"mask": "Check",
 	"is_personal_data": "Check",
+	"set_only_once": "Check",
 }
 
 doctype_link_properties = {

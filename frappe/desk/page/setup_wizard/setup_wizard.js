@@ -462,13 +462,13 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
-			{
-				fieldname: "enable_telemetry",
-				label: __("Allow sending usage data for improving applications"),
-				fieldtype: "Check",
-				default: cint(frappe.telemetry.can_enable()),
-				depends_on: "eval:frappe.telemetry.can_enable()",
-			},
+			// {
+			// 	fieldname: "enable_telemetry", // @dokos
+			// 	label: __("Allow sending usage data for improving applications"),
+			// 	fieldtype: "Check",
+			// 	default: cint(frappe.telemetry.can_enable()),
+			// 	depends_on: "eval:frappe.telemetry.can_enable()",
+			// },
 		],
 
 		onload: function (slide) {

@@ -58,7 +58,7 @@ from .utils.jinja import (
 	render_template,
 )
 
-__version__ = "5.1.2"
+__version__ = "5.1.3"
 __title__ = "Dodock Framework"
 
 if TYPE_CHECKING:  # pragma: no cover

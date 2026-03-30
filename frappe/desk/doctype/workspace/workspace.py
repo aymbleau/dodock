@@ -64,18 +64,6 @@ class Workspace(Document):
 
 		if self.public and not is_workspace_manager() and not disable_saving_as_public():
 			frappe.throw(_("You need to be Workspace Manager to edit this document"))
-
-		if (
-			not self.public
-			and self.for_user
-			and self.for_user != frappe.session.user
-			and not is_workspace_manager()
-		):
-			frappe.throw(
-				_("You are not allowed to edit this workspace"),
-				frappe.PermissionError,
-			)
-
 		if self.has_value_changed("title"):
 			validate_route_conflict(self.doctype, self.title)
 		else:
@@ -104,6 +92,14 @@ class Workspace(Document):
 			from frappe.modules.utils import get_module_app
 
 			self.app = get_module_app(self.module)
+
+	def before_rename(self, old_name, new_name, merge=False):
+		if self.public and not is_workspace_manager() and not disable_saving_as_public():
+			frappe.throw(
+				_("You need to be {0} to rename this document").format(frappe.bold("Workspace Manager")),
+				frappe.PermissionError,
+				title=_("Permission Error"),
+			)
 
 	def clear_cache(self):
 		super().clear_cache()
@@ -362,7 +358,7 @@ def update_page(name: str, title: str, icon: str, indicator_color: str, parent: 
 		child_docs = frappe.get_all("Workspace", filters={"parent_page": doc.title, "public": doc.public})
 		doc.title = title
 		doc.icon = icon
-		doc.color = color
+		# doc.indicator_color = indicator_color @dokos
 		doc.parent_page = parent
 		if doc.public != public:
 			doc.sequence_id = frappe.db.count("Workspace", {"public": public}, cache=True)

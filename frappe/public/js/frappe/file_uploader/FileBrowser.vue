@@ -182,12 +182,14 @@ defineExpose({ selected_node });
 
 const teams = ref({});
 const is_drive_installed = frappe.utils.get_installed_apps().includes("drive");
+
+let updateRoot;
 if (is_drive_installed) {
 	frappe
 		.call("drive.api.permissions.get_teams", { details: 1, exclude_personal: 0 })
 		.then((k) => (teams.value = k.message));
 
-	const updateRoot = (root) => {
+	updateRoot = (root) => {
 		node.value.value = root;
 		if (root === "Home") {
 			node.value.label = __("Home");

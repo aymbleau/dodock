@@ -23,8 +23,6 @@ no_cache = True
 
 
 def get_context(context):
-	# from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
-
 	redirect_to = frappe.local.request.args.get("redirect-to")
 	redirect_to = sanitize_redirect(redirect_to)
 
@@ -121,11 +119,7 @@ def get_context(context):
 	context["login_label"] = f" {_('or')} ".join(login_label)
 
 	context["login_with_email_link"] = frappe.get_system_settings("login_with_email_link")
-	# context["login_with_frappe_cloud_url"] = ( @dokos
-	#	f"{get_site_login_url()}?redirect=/dashboard/sites/{frappe.local.site}/insights/overview"
-	#	if on_frappecloud() and frappe.conf.get("fc_communication_secret")
-	#	else None
-	# )
+	# context["login_with_frappe_cloud_url"] = None @dokos
 
 	return context
 

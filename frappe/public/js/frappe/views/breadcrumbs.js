@@ -288,20 +288,7 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		this.append_breadcrumb_element(null, frappe.utils.icon("monitor"), "desk-icon"); // @dokos
-	},
-
-	setup_desk_icon_handler() {
-		// @dokos
-		if (this.desk_icon_handler_setup) return;
-		document.addEventListener("click", (e) => {
-			const link = e.target.closest(".desk-icon");
-			if (link) {
-				e.preventDefault();
-				frappe.desktop_launcher.toggle();
-			}
-		});
-		this.desk_icon_handler_setup = true;
+		this.append_breadcrumb_element("/desk", frappe.utils.icon("home"));
 	},
 
 	toggle(show) {

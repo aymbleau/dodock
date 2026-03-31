@@ -226,18 +226,13 @@ class NotificationsView extends BaseNotificationsView {
 			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
 
 		this.setup_notification_listeners();
-		this.get_notifications_list(this.max_length).then((r) => {
-			if (!r.message) return;
-			this.dropdown_items = r.message.notification_logs;
-			frappe.update_user_info(r.message.user_info);
-			this.render_notifications_dropdown();
-			if (this.settings.seen == 0 && this.dropdown_items.length > 0) {
-				this.toggle_notification_icon(false);
-			}
-			if (this.dropdown_items.some((item) => !item.read)) {
-				this.toggle_notification_icon(false);
-			}
-		});
+
+		this.dropdown_items = [];
+		this.notifications_fetched = false;
+
+		if (this.settings && this.settings.seen == 0) {
+			this.toggle_notification_icon(false);
+		}
 	}
 
 	update_dropdown() {
@@ -416,6 +411,21 @@ class NotificationsView extends BaseNotificationsView {
 		});
 
 		this.parent.on("show.bs.dropdown", () => {
+			if (!this.notifications_fetched) {
+				this.container.html(`<div class="notification-null-state">
+					<div class="text-center">
+						<div class="spinner-border spinner-border-sm text-muted"></div>
+					</div>
+				</div>`);
+				this.get_notifications_list(this.max_length).then((r) => {
+					if (!r.message) return;
+					this.dropdown_items = r.message.notification_logs;
+					frappe.update_user_info(r.message.user_info);
+					this.render_notifications_dropdown();
+					this.notifications_fetched = true;
+				});
+			}
+
 			this.toggle_seen(true);
 			if (this.notifications_icon.find(".notifications-unseen").is(":visible")) {
 				this.toggle_notification_icon(true);
@@ -429,36 +439,31 @@ class NotificationsView extends BaseNotificationsView {
 
 class EventsView extends BaseNotificationsView {
 	make() {
-		this.calendar = this.settings.default_calendar || "Event";
-		let today = frappe.datetime.get_today();
-		frappe.model.with_doctype(this.calendar, () => {
-			// @dokos
-			const meta = frappe.get_meta(this.calendar);
-			const calendar_options = eval(meta.__calendar_js);
-			const events_method =
-				calendar_options.get_events_method || "frappe.desk.calendar.get_events";
-			const fields_map = calendar_options.field_map;
-			const end_date =
-				events_method == "frappe.desk.calendar.get_events"
-					? frappe.datetime.add_days(today, 1)
-					: today;
+		this.events_fetched = false;
 
+		this.parent.on("show.bs.dropdown", () => {
+			if (this.events_fetched) return;
+
+			this.container.html(`<div class="notification-null-state">
+				<div class="text-center">
+					<div class="spinner-border spinner-border-sm text-muted"></div>
+				</div>
+			</div>`);
+
+			let today = frappe.datetime.get_today();
 			frappe
 				.xcall(
-					events_method,
+					"frappe.desk.doctype.event.event.get_events",
 					{
-						doctype: this.calendar,
 						start: today,
-						end: end_date,
-						field_map: fields_map,
-						user: frappe.session.user,
-						filters: [],
+						end: today,
 					},
 					"GET",
 					{ cache: true }
 				)
 				.then((event_list) => {
-					this.render_events_html(event_list, fields_map);
+					this.render_events_html(event_list);
+					this.events_fetched = true;
 				});
 		});
 	}

@@ -93,7 +93,10 @@ frappe.ui.dynamic_links_cards = class DynamicLinksTable {
 							query: "frappe.contacts.address_and_contact.filter_dynamic_link_doctypes",
 							filters: {
 								fieldtype: "HTML",
-								fieldname: "contact_html",
+								fieldname:
+									this.frm.doctype == "Contact"
+										? "contact_html"
+										: "address_html",
 							},
 						};
 					},

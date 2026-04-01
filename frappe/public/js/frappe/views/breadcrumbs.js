@@ -288,7 +288,7 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		this.append_breadcrumb_element(null, frappe.utils.icon("monitor"), "desk-icon"); // @dokos
+		this.append_breadcrumb_element(null, frappe.utils.icon("home"), "desk-icon"); // @dokos
 	},
 
 	setup_desk_icon_handler() {

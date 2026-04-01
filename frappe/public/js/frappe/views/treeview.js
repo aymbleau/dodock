@@ -403,12 +403,7 @@ frappe.views.TreeView = class TreeView {
 			get_label: this.opts.get_label,
 			on_render: this.opts.onrender,
 			on_get_node: this.opts.on_get_node,
-			on_node_render: (node, deep) => {
-				this.hide_tree_skeleton();
-				this.restore_expanded_nodes();
-				this.update_tree_empty_state();
-				this.opts.on_node_render && this.opts.on_node_render(node, deep);
-			},
+			on_node_render: this.opts.on_node_render,
 			on_click: (node) => {
 				this.select_node(node);
 			},

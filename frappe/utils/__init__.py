@@ -318,6 +318,9 @@ def random_string(length: int) -> str:
 	alphabet = string.ascii_letters + string.digits
 	return "".join(secrets.choice(alphabet) for i in range(length))
 
+	alphabet = string.ascii_letters + string.digits
+	return "".join(secrets.choice(alphabet) for i in range(length))
+
 
 def get_identicon(email: str) -> str:
 	# @dokos: dokos keeps get_identicon as the canonical avatar helper (upstream renamed it

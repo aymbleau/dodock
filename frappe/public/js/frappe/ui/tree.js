@@ -27,7 +27,6 @@ frappe.ui.Tree = class {
 		on_render,
 		on_click,
 		on_node_render,
-		on_drop, // @dokos
 	}) {
 		$.extend(this, arguments[0]);
 		if (root_value == null) {

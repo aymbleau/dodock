@@ -63,10 +63,6 @@ frappe.pages["setup-wizard"].on_page_load = function (wrapper) {
 							frappe.setup.data.first_name = r.message.full_name.split(" ")[0];
 						}
 
-						// apps opt into the intro with `setup_wizard_text` on their add_to_apps_screen entry
-						frappe.setup.intro_apps = (frappe.boot.apps_data?.apps || []).filter(
-							(app) => app.logo && app.setup_wizard_text
-						);
 						frappe.setup.run_event("before_load");
 						var wizard_settings = {
 							parent: wrapper,
@@ -559,11 +555,7 @@ frappe.setup.get_slide_settings = () => [
 	{
 		// Welcome (language) slide
 		name: "welcome",
-		title: () =>
-			frappe.setup.data.first_name
-				? __("Hi {0}, let's get the basics right", [frappe.setup.data.first_name])
-				: __("Let's get the basics right"),
-		help: __("These set how dates, numbers and money look across the app."),
+		title: () => __("Welcome") + " " + (frappe.setup.data.first_name || ""),
 
 		fields: [
 			{
@@ -598,13 +590,13 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
-			// {
-			// 	fieldname: "enable_telemetry", // @dokos: no telemetry opt-in in Dokos
-			// 	label: __("Share usage data to help us improve"),
-			// 	fieldtype: "Check",
-			// 	default: cint(frappe.telemetry.can_enable()),
-			// 	depends_on: "eval:frappe.telemetry.can_enable()",
-			// },
+			{
+				fieldname: "enable_telemetry",
+				label: __("Allow sending usage data for improving applications"),
+				fieldtype: "Check",
+				default: cint(frappe.telemetry.can_enable()),
+				depends_on: "eval:frappe.telemetry.can_enable()",
+			},
 		],
 
 		onload: function (slide) {

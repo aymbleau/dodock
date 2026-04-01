@@ -71,17 +71,7 @@ class Workspace(Document, DeskViews):
 	def validate(self):
 		self.title = strip_html(self.title)
 
-		# `with_module` marks a page a module brought with it rather than one a user published. A
-		# module added on the site creates the page it opens on (`ModuleDef.after_insert`), and
-		# that is guarded by the right to create a module, which is a higher bar than this one and
-		# held by a different role. Checking again here would let someone create a module and then
-		# be refused a page for it, leaving a module nobody can reach.
-		if (
-			self.public
-			and not self.flags.with_module
-			and not is_workspace_manager()
-			and not disable_saving_as_public()
-		):
+		if self.public and not is_workspace_manager() and not disable_saving_as_public():
 			frappe.throw(_("You need to be Workspace Manager to edit this document"))
 		if self.has_value_changed("title"):
 			validate_route_conflict(self.doctype, self.title)

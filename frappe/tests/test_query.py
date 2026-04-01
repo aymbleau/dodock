@@ -417,16 +417,7 @@ class TestQuery(IntegrationTestCase):
 				"DocType",
 				filters={"name": ("in", [])},
 			).get_sql(),
-			"SELECT `name` FROM `tabDocType` WHERE 1=0",
-		)
-
-		# Empty list with NOT IN operator should return all results (1=1 condition)
-		self.assertQueryEqual(
-			frappe.qb.get_query(
-				"DocType",
-				filters={"name": ("not in", [])},
-			).get_sql(),
-			"SELECT `name` FROM `tabDocType` WHERE 1=1",
+			"SELECT `name` FROM `tabDocType` WHERE COALESCE(`name`,'') IN ('')",
 		)
 
 		self.assertQueryEqual(

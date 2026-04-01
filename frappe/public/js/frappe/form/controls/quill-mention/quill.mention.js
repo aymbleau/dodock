@@ -162,10 +162,10 @@ class Mention {
 		return {
 			id: node.dataset.id,
 			value: itemLink
-				? `<a class="mention-link" href="${frappe.utils.escape_html(
-						itemLink
-				  )}" target="_blank">${label}</a>`
-				: label,
+				? `<a class="mention-link" href="${itemLink}" target="_blank">${
+						this.mentionList.childNodes[this.itemIndex].dataset.value
+				  }`
+				: this.mentionList.childNodes[this.itemIndex].dataset.value,
 			link: itemLink || null,
 			denotationChar: node.dataset.denotationChar,
 			isGroup: node.dataset.isGroup,

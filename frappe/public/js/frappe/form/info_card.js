@@ -10,13 +10,7 @@ export class InfoCard {
 	}
 	make_toggle_button() {
 		$(
-			`${frappe.utils.icon(
-				"info",
-				"xs",
-				"",
-				"",
-				"cursor-pointer m-0 info-trigger card-icons"
-			)}`
+			`${frappe.utils.icon("info", "xs", "", "", "cursor-pointer m-0 info-trigger")}`
 		).appendTo($(this.label_span));
 		$(this.label_span).find("svg").attr("role", "button");
 		$(this.label_area).css({

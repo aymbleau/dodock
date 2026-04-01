@@ -240,16 +240,18 @@ frappe.breadcrumbs.all = new Proxy(registry, {
 		}
 		return true;
 	},
-});
 
-// `$breadcrumbs` was the node callers appended markup to. It answers with the live list of the
-// page on screen, which `render_breadcrumbs()` refills rather than replaces, so a held reference
-// stays good. Whatever is appended here survives until the next paint, exactly as it did when
-// `update()` wiped it.
-Object.defineProperty(frappe.breadcrumbs, "$breadcrumbs", {
-	get() {
-		deprecated("$breadcrumbs", "`page.set_breadcrumbs(items)`.");
-		return frappe.get_current_page()?.$breadcrumbs || $("<ol>");
+	rename(doctype, old_name, new_name) {
+		var old_route_str = ["Form", doctype, old_name].join("/");
+		var new_route_str = ["Form", doctype, new_name].join("/");
+		this.all[new_route_str] = this.all[old_route_str];
+		delete frappe.breadcrumbs.all[old_route_str];
+		this.update();
+	},
+
+	clear() {
+		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
+		this.append_breadcrumb_element("/desk", frappe.utils.icon("home"));
 	},
 });
 

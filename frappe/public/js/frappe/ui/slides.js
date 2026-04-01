@@ -91,8 +91,8 @@ frappe.ui.Slide = class Slide {
 		}
 
 		this.$body = $(`<div class="slide-body">
-			<div class="content">
-				<h1 class="title slide-title m-0 text-3xl-semibold text-ink-gray-9">${__(title)}</h1>
+			<div class="content text-center">
+				<h1 class="title slide-title">${__(title)}</h1>
 			</div>
 			<div class="form-wrapper mt-6">
 				<div class="form"></div>

@@ -50,7 +50,7 @@ def func_in(key: Field, value: list | tuple) -> frappe.qb:
 
 	value = ["" if v is None else v for v in value]
 	if "" in value:
-		return key.isin(value) | key.isnull()
+		return Coalesce(key, "").isin(value)
 	return key.isin(value)
 
 

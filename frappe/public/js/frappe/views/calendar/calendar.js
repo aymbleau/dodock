@@ -608,11 +608,10 @@ frappe.views.Calendar = class frappeCalendar {
 				d.end = frappe.datetime.add_days(d.start, 1);
 			}
 
-			if ((d.secondary_status || d.status) && me.secondary_status_color) {
-				d.classNames.push(me.secondary_status_color[d.secondary_status || d.status] || "");
+			if (d.allDay && d.end) {
+				d.end = frappe.datetime.add_days(d.end, 1);
 			}
 
-			me.fix_end_date_for_event_render(d);
 			me.prepare_colors(d);
 
 			d.title = frappe.utils.html2text(d.title);

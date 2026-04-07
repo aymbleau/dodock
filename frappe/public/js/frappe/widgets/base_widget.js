@@ -4,6 +4,7 @@ export default class Widget {
 	constructor(opts) {
 		Object.assign(this, opts);
 		this.make();
+		this.apply_hidden_state();
 	}
 
 	refresh() {
@@ -101,11 +102,15 @@ export default class Widget {
 		// @dokos
 		if (this.icon) {
 			let icon = frappe.utils.icon(this.icon, "sm");
-			this.title_field[0].innerHTML = `${icon} <span class="ellipsis" title="${__(title)}">${__(title)}</span>`;
+			this.title_field[0].innerHTML = `${icon} <span class="ellipsis" title="${__(
+				title
+			)}">${__(title)}</span>`;
 		} else {
-			this.title_field[0].innerHTML = `<span class="ellipsis" title="${__(title)}">${__(title)}</span>`;
+			this.title_field[0].innerHTML = `<span class="ellipsis" title="${__(title)}">${__(
+				title
+			)}</span>`;
 			if (max_chars) {
-				this.title_field[0].setAttribute("title", __(this.title || this.label))
+				this.title_field[0].setAttribute("title", __(this.title || this.label));
 			}
 		}
 		this.subtitle && this.subtitle_field.html(this.subtitle);
@@ -200,5 +205,11 @@ export default class Widget {
 
 	set_footer() {
 		//
+	}
+
+	apply_hidden_state() {
+		const is_hidden = Boolean(this.hidden);
+		const show_for_customize = is_hidden && this.in_customize_mode;
+		this.widget.toggleClass("hidden", is_hidden && !show_for_customize);
 	}
 }

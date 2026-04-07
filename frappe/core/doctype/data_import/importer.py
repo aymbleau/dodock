@@ -16,8 +16,6 @@ from frappe.model import no_value_fields
 from frappe.utils import cint, cstr, duration_to_seconds, flt, update_progress_bar
 from frappe.utils.csvutils import get_csv_content_from_google_sheets, read_csv_content
 from frappe.utils.data import escape_html
-from frappe.utils.html_utils import clean_html
-from frappe.utils.number_format import NumberFormat
 from frappe.utils.xlsxutils import (
 	read_xls_file_from_attached_file,
 	read_xlsx_file_from_attached_file,
@@ -1616,15 +1614,21 @@ class Row:
 		if frappe.flags.in_import:
 			from frappe.core.doctype.data_import.value_mapping import resolve_import_value
 
-			value = resolve_import_value(
-				value, col.df, self.header.reference_doctype, self.header.value_lookup
-			)
-		df = col.df
-		if df.fieldtype in ("Select", "Link"):
-			# Invalid values are reported once per column as a value_mapping warning, with their
-			# rows, and that warning blocks the import until they are mapped or skipped.
-			return value
-		if df.fieldtype == "Date":
+		elif df.fieldtype == "Link":
+			exists = self.link_exists(value, df)
+			if not exists:
+				msg = _("Value {0} missing for {1}").format(
+					frappe.bold(escape_html(cstr(value))), frappe.bold(df.options)
+				)
+				self.warnings.append(
+					{
+						"row": self.row_number,
+						"field": df_as_json(df),
+						"message": msg,
+					}
+				)
+				return
+		elif df.fieldtype == "Date":
 			value = self.get_date(value, col)
 			if isinstance(value, str):
 				# value was not parsed as datetime object
@@ -1633,7 +1637,7 @@ class Row:
 						"row": self.row_number,
 						"col": col.column_number,
 						"field": df_as_json(df),
-						"message": _('"{0}" is not a valid date. Use {1}').format(
+						"message": _("Value {0} must in {1} format").format(
 							frappe.bold(escape_html(cstr(value))),
 							frappe.bold(get_user_format(col.date_format)),
 						),
@@ -1649,7 +1653,7 @@ class Row:
 						"row": self.row_number,
 						"col": col.column_number,
 						"field": df_as_json(df),
-						"message": _('"{0}" is not a valid datetime. Use {1}').format(
+						"message": _("Value {0} must in {1} format").format(
 							frappe.bold(escape_html(cstr(value))),
 							frappe.bold(get_user_format(col.date_format)),
 						),
@@ -1663,7 +1667,7 @@ class Row:
 						"row": self.row_number,
 						"col": col.column_number,
 						"field": df_as_json(df),
-						"message": _('"{0}" is not valid. Use duration format: d h m s').format(
+						"message": _("Value {0} must be in the valid duration format: d h m s").format(
 							frappe.bold(escape_html(cstr(value)))
 						),
 					}
@@ -1978,10 +1982,24 @@ class Column:
 		if not any(self.column_values):
 			return
 
-		if self.df.fieldtype in ("Link", "Select"):
-			from frappe.core.doctype.data_import.value_mapping import warn_invalid_link_select_values
-
-			warn_invalid_link_select_values(self)
+		if self.df.fieldtype == "Link":
+			# find all values that dont exist
+			transform = (lambda v: cstr(v).lower()) if frappe.db.db_type == "mariadb" else cstr
+			values = list({transform(v) for v in self.column_values if v})
+			exists = [
+				transform(d.name) for d in frappe.get_all(self.df.options, filters={"name": ("in", values)})
+			]
+			not_exists = list(set(values) - set(exists))
+			if not_exists:
+				missing_values = ", ".join(escape_html(v) for v in not_exists)
+				message = _("The following values do not exist for {0}: {1}")
+				self.warnings.append(
+					{
+						"col": self.column_number,
+						"message": message.format(self.df.options, missing_values),
+						"type": "warning",
+					}
+				)
 		elif self.df.fieldtype in ("Date", "Time", "Datetime"):
 			self.date_format = self.date_format_override or self.guess_date_format_for_column()
 
@@ -2003,6 +2021,21 @@ class Column:
 						"type": "info",
 					}
 				)
+		elif self.df.fieldtype == "Select":
+			options = get_select_options(self.df)
+			if options:
+				values = {cstr(v) for v in self.column_values if v}
+				invalid = values - set(options)
+				if invalid:
+					valid_values = ", ".join(frappe.bold(o) for o in options)
+					invalid_values = ", ".join(frappe.bold(escape_html(i)) for i in invalid)
+					message = _("The following values are invalid: {0}. Values must be one of {1}")
+					self.warnings.append(
+						{
+							"col": self.column_number,
+							"message": message.format(invalid_values, valid_values),
+						}
+					)
 
 	def as_dict(self):
 		d = frappe._dict()

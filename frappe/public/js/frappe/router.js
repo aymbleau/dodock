@@ -202,33 +202,13 @@ frappe.router = {
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/event/view/calendar/default = ["List", "Event", "Calendar", "Default"]
-		switch (this.segment_kind(route[0])) {
-			case "workspace":
-				return ["Workspaces", frappe.workspaces[route[0]].name];
-
-			case "private": {
-				// `/desk/private` on its own is the Private shell with no page named. The desk
-				// opens the first page in it, or draws its empty state when there is none.
-				if (!route[1]) return ["Workspaces", "private"];
-
-				const page = this.private_workspace(route[1]);
-				if (page) return ["Workspaces", "private", page.name];
-
-				// Not one of this user's pages, so `private` is being read the other way it can
-				// be: as the Private shell's own slug, with an ordinary route inside it.
-				// `/desk/private/query-report/General Ledger` is that report, shown in the
-				// sidebar of the person looking at it, the same as `/desk/accounts/query-report/
-				// General Ledger` is that report in Accounts.
-				//
-				// The shell is adopted here rather than in `take_shell_from`, which would have to
-				// strip the segment before knowing which of the two meanings it has, and would
-				// have turned `/desk/private/settings` into the public workspace called Settings.
-				// A page of this user's wins, which is why it is asked first.
-				if (this.route_names_something(route[1])) {
-					this.current_shell = frappe.ui.PRIVATE_SHELL;
-					return await this.convert_to_standard_route(route.slice(1));
-				}
-
+		if (frappe.workspaces[route[0]]) {
+			// public workspace
+			route = ["Workspaces", frappe.workspaces[route[0]].name];
+		} else if (route[0] == "private") {
+			// private workspace
+			let private_workspace = route[1] && frappe.router.slug(`${route[1]}`);
+			if (!frappe.workspaces[private_workspace]) {
 				frappe.msgprint(
 					__("Workspace <b>{0}</b> does not exist", [
 						frappe.utils.xss_sanitise(route[1]),

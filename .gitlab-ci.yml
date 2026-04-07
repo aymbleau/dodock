@@ -13,6 +13,7 @@ variables:
 tests:
   image: $DOCLI_IMAGE
   stage: Test
+  parallel: 2
 
   rules:
     - if: $SKIP_TESTS == "true"
@@ -49,7 +50,7 @@ tests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app frappe
+    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
 
   after_script:
     - bench generate-pot-file --app frappe

@@ -43,6 +43,7 @@
   "print_hide",
   "print_hide_if_no_value",
   "report_hide",
+  "include_in_import_template",
   "column_break_28",
   "depends_on",
   "collapsible",
@@ -664,16 +665,10 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:[\"Select\", \"Phone\", \"Link\", \"Data\", \"Date\", \"Small Text\", \"Long Text\", \"Text\", \"Markdown\", \"HTML Editor\", \"Autocomplete\", \"Text Editor\", \"Signature\", \"Read Only\"].includes(doc.fieldtype)",
-   "fieldname": "is_personal_identification_data",
+   "description": "Enable this option to include the field in the data import template",
+   "fieldname": "include_in_import_template",
    "fieldtype": "Check",
-   "label": "Is Personal Identification Data",
-   "options": "\n"
-  },
-  {
-   "fieldname": "data_retention_section",
-   "fieldtype": "Section Break",
-   "label": "Data Retention"
+   "label": "Include in Import Template"
   }
  ],
  "grid_page_length": 50,
@@ -681,7 +676,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-03-10 21:39:58.400441",
+ "modified": "2026-04-07 15:23:18.264098",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "DocField",

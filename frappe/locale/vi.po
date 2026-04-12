@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-03-29 09:44+0000\n"
-"PO-Revision-Date: 2026-03-30 13:47\n"
+"POT-Creation-Date: 2026-04-05 09:44+0000\n"
+"PO-Revision-Date: 2026-04-05 14:45\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Vietnamese\n"
 "MIME-Version: 1.0\n"
@@ -257,10 +257,6 @@ msgstr "5 bản ghi"
 #: frappe/tests/test_utils.py:907
 msgid "5 days ago"
 msgstr "5 ngày trước"
-
-#: frappe/desk/doctype/bulk_update/bulk_update.py:38
-msgid "; not allowed in condition"
-msgstr "; không được phép có trong điều kiện"
 
 #. Option for the 'Condition' (Select) field in DocType 'Document Naming Rule
 #. Condition'
@@ -1227,7 +1223,7 @@ msgstr "Thêm Người Đăng Ký"
 msgid "Add Tags"
 msgstr "Thêm Thẻ"
 
-#: frappe/public/js/frappe/list/list_view.js:2261
+#: frappe/public/js/frappe/list/list_view.js:2266
 msgctxt "Button in list view actions menu"
 msgid "Add Tags"
 msgstr "Thêm Thẻ"
@@ -2422,7 +2418,7 @@ msgstr ""
 msgid "Apply"
 msgstr "Áp dụng"
 
-#: frappe/public/js/frappe/list/list_view.js:2246
+#: frappe/public/js/frappe/list/list_view.js:2251
 msgctxt "Button in list view actions menu"
 msgid "Apply Assignment Rule"
 msgstr "Áp dụng Quy tắc Chỉ định"
@@ -2509,7 +2505,7 @@ msgstr "Các Cột đã Lưu trữ"
 msgid "Are you sure you want to cancel the invitation?"
 msgstr "Bạn có chắc chắn muốn hủy lời mời không?"
 
-#: frappe/public/js/frappe/list/list_view.js:2225
+#: frappe/public/js/frappe/list/list_view.js:2230
 msgid "Are you sure you want to clear the assignments?"
 msgstr "Bạn có chắc chắn muốn xóa bài tập không?"
 
@@ -2631,7 +2627,7 @@ msgstr "Gán điều kiện"
 msgid "Assign To"
 msgstr "Giao cho"
 
-#: frappe/public/js/frappe/list/list_view.js:2207
+#: frappe/public/js/frappe/list/list_view.js:2212
 msgctxt "Button in list view actions menu"
 msgid "Assign To"
 msgstr "Giao cho"
@@ -3809,11 +3805,11 @@ msgstr "Cập nhật hàng loạt"
 msgid "Bulk approval only support up to 500 documents."
 msgstr "Phê duyệt hàng loạt chỉ hỗ trợ tối đa 500 tài liệu."
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:67
+#: frappe/desk/doctype/bulk_update/bulk_update.py:68
 msgid "Bulk operation is enqueued in background."
 msgstr "Hoạt động hàng loạt được xếp hàng đợi trong nền."
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:79
+#: frappe/desk/doctype/bulk_update/bulk_update.py:80
 msgid "Bulk operations only support up to 500 documents."
 msgstr "Hoạt động hàng loạt chỉ hỗ trợ tối đa 500 tài liệu."
 
@@ -4070,7 +4066,7 @@ msgstr "Không thể đổi tên {0} thành {1} vì {0} không tồn tại."
 msgid "Cancel"
 msgstr "Hủy"
 
-#: frappe/public/js/frappe/list/list_view.js:2316
+#: frappe/public/js/frappe/list/list_view.js:2321
 msgctxt "Button in list view actions menu"
 msgid "Cancel"
 msgstr "Hủy"
@@ -4096,7 +4092,7 @@ msgstr "Hủy nhập"
 msgid "Cancel Prepared Report"
 msgstr "Hủy Báo cáo đã chuẩn bị"
 
-#: frappe/public/js/frappe/list/list_view.js:2321
+#: frappe/public/js/frappe/list/list_view.js:2326
 msgctxt "Title of confirmation dialog"
 msgid "Cancel {0} documents?"
 msgstr "Hủy {0} tài liệu?"
@@ -4129,7 +4125,7 @@ msgstr "Đang hủy"
 msgid "Cancelling documents"
 msgstr "Hủy tài liệu"
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:103
+#: frappe/desk/doctype/bulk_update/bulk_update.py:104
 msgid "Cancelling {0}"
 msgstr "Đang hủy {0}"
 
@@ -4687,7 +4683,7 @@ msgstr "Xóa & Thêm mẫu"
 msgid "Clear All"
 msgstr "Xóa hết"
 
-#: frappe/public/js/frappe/list/list_view.js:2222
+#: frappe/public/js/frappe/list/list_view.js:2227
 msgctxt "Button in list view actions menu"
 msgid "Clear Assignment"
 msgstr "Xóa nhiệm vụ"
@@ -4916,7 +4912,7 @@ msgstr "Đóng"
 msgid "Close Condition"
 msgstr "Đóng điều kiện"
 
-#: frappe/public/js/form_builder/components/FieldProperties.vue:96
+#: frappe/public/js/form_builder/components/FieldProperties.vue:99
 msgid "Close properties"
 msgstr "Đóng thuộc tính"
 
@@ -5681,7 +5677,7 @@ msgstr ""
 msgid "Copied to clipboard."
 msgstr "Đã sao chép vào bảng nhớ tạm."
 
-#: frappe/public/js/frappe/list/list_view.js:2540
+#: frappe/public/js/frappe/list/list_view.js:2545
 msgid "Copied {0} {1} to clipboard"
 msgstr "Đã sao chép {0} {1} vào khay nhớ tạm"
 
@@ -5707,7 +5703,7 @@ msgstr ""
 
 #: frappe/public/js/frappe/form/controls/code.js:32
 #: frappe/public/js/frappe/form/toolbar.js:543
-#: frappe/public/js/frappe/list/list_view.js:2424
+#: frappe/public/js/frappe/list/list_view.js:2429
 msgid "Copy to Clipboard"
 msgstr "Sao chép vào Khay nhớ tạm"
 
@@ -5748,7 +5744,7 @@ msgstr "Không thể ánh xạ cột {0} tới trường {1}"
 msgid "Could not parse field: {0}"
 msgstr "Không thể phân tích trường: {0}"
 
-#: frappe/utils/pdf_generator/chrome_pdf_generator.py:165
+#: frappe/utils/pdf_generator/chrome_pdf_generator.py:168
 msgid "Could not start Chromium. Check logs for details."
 msgstr ""
 
@@ -6352,7 +6348,7 @@ msgstr "Các tùy chỉnh cho <b>{0}</b> được xuất sang:<br>{1}"
 msgid "Customize"
 msgstr "Tùy chỉnh"
 
-#: frappe/public/js/frappe/list/list_view.js:1983
+#: frappe/public/js/frappe/list/list_view.js:1988
 msgctxt "Button in list view menu"
 msgid "Customize"
 msgstr "Tùy chỉnh"
@@ -6386,7 +6382,7 @@ msgstr "Tùy chỉnh biểu mẫu - {0}"
 msgid "Customize Form Field"
 msgstr "Tùy chỉnh trường biểu mẫu"
 
-#: frappe/public/js/frappe/list/list_view.js:2009
+#: frappe/public/js/frappe/list/list_view.js:2014
 msgctxt "Customize qucik filters of List View"
 msgid "Customize Quick Filters"
 msgstr "Tùy chỉnh bộ lọc nhanh"
@@ -7049,7 +7045,7 @@ msgstr "Bị trì hoãn"
 msgid "Delete"
 msgstr "Đã cập nhật giá trị mặc định"
 
-#: frappe/public/js/frappe/list/list_view.js:2284
+#: frappe/public/js/frappe/list/list_view.js:2289
 msgctxt "Button in list view actions menu"
 msgid "Delete"
 msgstr "Xóa"
@@ -7146,12 +7142,12 @@ msgstr ""
 msgid "Delete this record to allow sending to this email address"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:2289
+#: frappe/public/js/frappe/list/list_view.js:2294
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} item permanently?"
 msgstr "Xóa mục {0} vĩnh viễn?"
 
-#: frappe/public/js/frappe/list/list_view.js:2295
+#: frappe/public/js/frappe/list/list_view.js:2300
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} items permanently?"
 msgstr "Xóa vĩnh viễn {0} mục?"
@@ -7688,7 +7684,7 @@ msgstr ""
 msgid "Do not edit headers which are preset in the template"
 msgstr "Không chỉnh sửa các tiêu đề được đặt trước trong mẫu"
 
-#: frappe/public/js/frappe/router.js:630
+#: frappe/public/js/frappe/router.js:629
 msgid "Do not warn me again about {0}"
 msgstr "Đừng cảnh báo lại tôi về {0}"
 
@@ -8126,7 +8122,7 @@ msgstr "Tiêu đề tài liệu"
 #: frappe/desk/doctype/tag_link/tag_link.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format_field_template/print_format_field_template.json
-#: frappe/public/js/frappe/roles_editor.js:76
+#: frappe/public/js/frappe/roles_editor.js:101
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "Document Type"
@@ -8181,15 +8177,15 @@ msgstr "Không thể sử dụng tài liệu làm giá trị bộ lọc"
 msgid "Document follow is not enabled for this user."
 msgstr "Theo dõi tài liệu không được bật cho người dùng này."
 
-#: frappe/public/js/frappe/list/list_view.js:1346
+#: frappe/public/js/frappe/list/list_view.js:1351
 msgid "Document has been cancelled"
 msgstr "Tài liệu đã bị hủy"
 
-#: frappe/public/js/frappe/list/list_view.js:1345
+#: frappe/public/js/frappe/list/list_view.js:1350
 msgid "Document has been submitted"
 msgstr "Tài liệu đã được gửi"
 
-#: frappe/public/js/frappe/list/list_view.js:1344
+#: frappe/public/js/frappe/list/list_view.js:1349
 msgid "Document is in draft state"
 msgstr "Tài liệu đang ở trạng thái dự thảo"
 
@@ -8591,7 +8587,7 @@ msgstr "ESC"
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
-#: frappe/public/js/frappe/list/list_view.js:2370
+#: frappe/public/js/frappe/list/list_view.js:2375
 msgctxt "Button in list view actions menu"
 msgid "Edit"
 msgstr "Chỉnh sửa"
@@ -8630,7 +8626,7 @@ msgstr "Chỉnh sửa HTML tùy chỉnh"
 msgid "Edit DocType"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:2002
+#: frappe/public/js/frappe/list/list_view.js:2007
 msgctxt "Button in list view menu"
 msgid "Edit DocType"
 msgstr ""
@@ -8832,7 +8828,7 @@ msgstr "Bộ chọn phần tử"
 #: frappe/website/web_form/request_data/request_data.json
 #: frappe/website/web_form/request_to_delete_data/request_to_delete_data.json
 #: frappe/workspace_sidebar/email.json frappe/www/login.html:7
-#: frappe/www/login.py:104
+#: frappe/www/login.py:101
 msgid "Email"
 msgstr ""
 
@@ -9486,6 +9482,10 @@ msgstr "Nhập danh sách Tùy chọn, mỗi tùy chọn trên một dòng mới
 msgid "Enter static url parameters here (Eg. sender=ERPNext, username=ERPNext, password=1234 etc.)"
 msgstr ""
 
+#: frappe/public/js/form_builder/components/FieldProperties.vue:66
+msgid "Enter the fieldname of the currency field or a cached value (e.g. Company:company:default_currency)."
+msgstr ""
+
 #. Description of the 'Message Parameter' (Data) field in DocType 'SMS
 #. Settings'
 #: frappe/core/doctype/sms_settings/sms_settings.json
@@ -9889,7 +9889,7 @@ msgstr "Thời gian hết hạn của Trang Hình Ảnh Mã QR"
 msgid "Export"
 msgstr "Xuất"
 
-#: frappe/public/js/frappe/list/list_view.js:2412
+#: frappe/public/js/frappe/list/list_view.js:2417
 msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "Xuất"
@@ -11252,8 +11252,8 @@ msgstr ""
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/www/login.html:63 frappe/www/login.html:161 frappe/www/login.py:53
-#: frappe/www/login.py:153
+#: frappe/www/login.html:63 frappe/www/login.html:161 frappe/www/login.py:50
+#: frappe/www/login.py:146
 msgid "Frappe"
 msgstr "sinh tố"
 
@@ -12135,7 +12135,7 @@ msgstr "Tập lệnh Đầu trang/Chân trang có thể được sử dụng đ�
 msgid "Headers"
 msgstr "Tiêu đề"
 
-#: frappe/email/email_body.py:343
+#: frappe/email/email_body.py:354
 msgid "Headers must be a dictionary"
 msgstr ""
 
@@ -12531,7 +12531,7 @@ msgstr "Tôi đoán bạn chưa có quyền truy cập vào bất kỳ không gi
 #: frappe/public/js/frappe/list/list_settings.js:340
 #: frappe/public/js/frappe/list/list_view.js:408
 #: frappe/public/js/frappe/list/list_view.js:472
-#: frappe/public/js/frappe/list/list_view.js:2462
+#: frappe/public/js/frappe/list/list_view.js:2467
 #: frappe/public/js/frappe/model/meta.js:208
 #: frappe/public/js/frappe/model/model.js:122
 msgid "ID"
@@ -12674,7 +12674,7 @@ msgstr "Nếu trạng thái quy trình công việc đã kiểm tra sẽ không 
 
 #: frappe/core/doctype/doctype/doctype.py:1846
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
-#: frappe/public/js/frappe/roles_editor.js:78
+#: frappe/public/js/frappe/roles_editor.js:103
 msgid "If Owner"
 msgstr "Nếu chủ sở hữu"
 
@@ -13045,7 +13045,7 @@ msgstr "Tiềm ẩn"
 msgid "Import"
 msgstr "Nhập dữ liệu"
 
-#: frappe/public/js/frappe/list/list_view.js:1947
+#: frappe/public/js/frappe/list/list_view.js:1952
 msgctxt "Button in list view menu"
 msgid "Import"
 msgstr "Nhập khẩu"
@@ -13727,7 +13727,7 @@ msgstr "Trang chủ không hợp lệ"
 msgid "Invalid Link"
 msgstr "Liên kết không hợp lệ"
 
-#: frappe/www/login.py:128
+#: frappe/www/login.py:121
 msgid "Invalid Login Token"
 msgstr "Mã thông báo đăng nhập không hợp lệ"
 
@@ -13781,7 +13781,7 @@ msgid "Invalid Phone Number"
 msgstr "Số điện thoại không hợp lệ"
 
 #: frappe/auth.py:97 frappe/utils/oauth.py:214 frappe/utils/oauth.py:223
-#: frappe/www/login.py:128
+#: frappe/www/login.py:121
 msgid "Invalid Request"
 msgstr "Yêu cầu không hợp lệ"
 
@@ -14997,7 +14997,7 @@ msgstr "Tìm hiểu thêm"
 msgid "Leave blank to repeat always"
 msgstr "Để trống để lặp lại luôn"
 
-#: frappe/core/doctype/communication/mixins.py:207
+#: frappe/core/doctype/communication/mixins.py:223
 #: frappe/email/doctype/email_account/email_account.py:816
 msgid "Leave this conversation"
 msgstr "Rời khỏi cuộc trò chuyện này"
@@ -15155,7 +15155,7 @@ msgstr "Tiêu đề thư trong HTML"
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/page/permission_manager/permission_manager.js:150
 #: frappe/core/page/permission_manager/permission_manager.js:226
-#: frappe/public/js/frappe/roles_editor.js:77
+#: frappe/public/js/frappe/roles_editor.js:102
 #: frappe/website/doctype/help_article/help_article.json
 msgid "Level"
 msgstr "Cấp độ"
@@ -15475,7 +15475,7 @@ msgstr "Bộ lọc danh sách"
 msgid "List Settings"
 msgstr "Cài đặt danh sách"
 
-#: frappe/public/js/frappe/list/list_view.js:2100
+#: frappe/public/js/frappe/list/list_view.js:2105
 msgctxt "Button in list view menu"
 msgid "List Settings"
 msgstr "Cài đặt danh sách"
@@ -15685,7 +15685,7 @@ msgstr "Phương thức đăng nhập"
 msgid "Login Page"
 msgstr "Trang đăng nhập"
 
-#: frappe/www/login.py:156
+#: frappe/www/login.py:149
 msgid "Login To {0}"
 msgstr "Đăng nhập vào {0}"
 
@@ -16545,7 +16545,7 @@ msgstr "Thiếu giá trị"
 msgid "Missing Values Required"
 msgstr "Thiếu giá trị bắt buộc"
 
-#: frappe/www/login.py:107
+#: frappe/www/login.py:104
 msgid "Mobile"
 msgstr "Điện thoại di động"
 
@@ -17070,12 +17070,12 @@ msgstr "Mẫu thanh điều hướng"
 msgid "Navbar Template Values"
 msgstr "Giá trị mẫu thanh điều hướng"
 
-#: frappe/public/js/frappe/list/list_view.js:1421
+#: frappe/public/js/frappe/list/list_view.js:1426
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list down"
 msgstr "Điều hướng danh sách xuống"
 
-#: frappe/public/js/frappe/list/list_view.js:1428
+#: frappe/public/js/frappe/list/list_view.js:1433
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list up"
 msgstr "Điều hướng danh sách lên"
@@ -17845,7 +17845,7 @@ msgstr "Sẽ không có bản ghi nào được xuất"
 msgid "No rows"
 msgstr "Không có hàng"
 
-#: frappe/public/js/frappe/list/list_view.js:2429
+#: frappe/public/js/frappe/list/list_view.js:2434
 msgid "No rows selected"
 msgstr "Không có hàng nào được chọn"
 
@@ -17861,7 +17861,7 @@ msgstr "Không tìm thấy mẫu tại đường dẫn: {0}"
 msgid "No user has the role <strong>{0}</strong>"
 msgstr "Không có người dùng nào có vai trò <strong>{0}</strong>"
 
-#: frappe/public/js/frappe/form/controls/multiselect_list.js:276
+#: frappe/public/js/frappe/form/controls/multiselect_list.js:277
 #: frappe/public/js/frappe/utils/utils.js:1024
 msgid "No values to show"
 msgstr "Không có giá trị nào để hiển thị"
@@ -17977,7 +17977,7 @@ msgstr "Không thể rỗng"
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:786
 #: frappe/website/page_renderers/not_permitted_page.py:22
-#: frappe/www/login.py:193 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
+#: frappe/www/login.py:186 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
 #: frappe/www/qrcode.py:37
 msgid "Not Permitted"
 msgstr "Không được phép"
@@ -18165,7 +18165,7 @@ msgstr "Không có gì để cập nhật"
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/core/doctype/communication/mixins.py:142
+#: frappe/core/doctype/communication/mixins.py:158
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:471
@@ -18844,7 +18844,7 @@ msgstr ""
 msgid "Open in new tab"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:1474
+#: frappe/public/js/frappe/list/list_view.js:1479
 msgctxt "Description of a list view shortcut"
 msgid "Open list item"
 msgstr "Mở mục danh sách"
@@ -20653,7 +20653,7 @@ msgstr "Không thể thay đổi khóa chính của loại tài liệu {0} vì c
 msgid "Print"
 msgstr "In"
 
-#: frappe/public/js/frappe/list/list_view.js:2276
+#: frappe/public/js/frappe/list/list_view.js:2281
 msgctxt "Button in list view actions menu"
 msgid "Print"
 msgstr "In"
@@ -21290,7 +21290,7 @@ msgstr ""
 msgid "Queues"
 msgstr "Hàng đợi"
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:97
+#: frappe/desk/doctype/bulk_update/bulk_update.py:98
 msgid "Queuing {0} for Submission"
 msgstr "Đang xếp hàng {0} để gửi bài"
 
@@ -22571,12 +22571,12 @@ msgstr ""
 #: frappe/desk/doctype/form_tour/form_tour.js:101
 #: frappe/desk/doctype/global_search_settings/global_search_settings.js:19
 #: frappe/desk/doctype/module_onboarding/module_onboarding.js:17
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:346
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:347
 #: frappe/website/doctype/portal_settings/portal_settings.js:19
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:267
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:269
 msgid "Reset All"
 msgstr ""
 
@@ -22915,7 +22915,7 @@ msgstr ""
 #. Label of the permissions_section (Section Break) field in DocType 'User
 #. Document Type'
 #: frappe/core/doctype/user_document_type/user_document_type.json
-#: frappe/public/js/frappe/roles_editor.js:117
+#: frappe/public/js/frappe/roles_editor.js:142
 msgid "Role Permissions"
 msgstr "Quyền của vai trò"
 
@@ -22930,7 +22930,7 @@ msgstr ""
 msgid "Role Permissions Manager"
 msgstr "Trình quản lý quyền của vai trò"
 
-#: frappe/public/js/frappe/list/list_view.js:1969
+#: frappe/public/js/frappe/list/list_view.js:1974
 msgctxt "Button in list view menu"
 msgid "Role Permissions Manager"
 msgstr "Quản lý vai trò"
@@ -23262,8 +23262,8 @@ msgstr "SQL"
 
 #. Description of the 'Condition' (Small Text) field in DocType 'Bulk Update'
 #: frappe/desk/doctype/bulk_update/bulk_update.json
-msgid "SQL Conditions. Example: status=\"Open\""
-msgstr "Điều kiện SQL. Ví dụ: trạng thái=\"Mở\""
+msgid "SQL Conditions. Example: {\"status\" : \"open\", \"priority\" : \"medium\"}"
+msgstr ""
 
 #. Label of the sql_explain_html (HTML) field in DocType 'Recorder Query'
 #: frappe/core/doctype/recorder/recorder.js:85
@@ -23383,7 +23383,7 @@ msgstr "Thứ Bảy"
 #: frappe/public/js/frappe/form/quick_entry.js:186
 #: frappe/public/js/frappe/list/list_settings.js:37
 #: frappe/public/js/frappe/list/list_settings.js:250
-#: frappe/public/js/frappe/list/list_view.js:2031
+#: frappe/public/js/frappe/list/list_view.js:2036
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:336
 #: frappe/public/js/frappe/utils/common.js:452
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
@@ -23452,7 +23452,7 @@ msgctxt "Freeze message while saving a document"
 msgid "Saving"
 msgstr "Tiết kiệm"
 
-#: frappe/public/js/frappe/list/list_view.js:2042
+#: frappe/public/js/frappe/list/list_view.js:2047
 msgid "Saving Changes..."
 msgstr "Đang lưu thay đổi..."
 
@@ -23672,7 +23672,7 @@ msgstr "Kịch bản"
 #: frappe/public/js/frappe/list/base_list.js:921
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:141
 #: frappe/public/js/frappe/list/list_sidebar_stat.html:4
-#: frappe/public/js/frappe/list/list_view.js:2051
+#: frappe/public/js/frappe/list/list_view.js:2056
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:459
 #: frappe/public/js/frappe/ui/toolbar/search.js:49
@@ -23990,7 +23990,7 @@ msgstr "Chọn trường để chèn"
 msgid "Select Fields To Update"
 msgstr "Chọn trường để cập nhật"
 
-#: frappe/public/js/frappe/list/list_view.js:2027
+#: frappe/public/js/frappe/list/list_view.js:2032
 msgid "Select Filters"
 msgstr "Chọn Bộ lọc"
 
@@ -24120,13 +24120,13 @@ msgstr "Chọn ít nhất 1 bản ghi để in"
 msgid "Select atleast 2 actions"
 msgstr "Chọn ít nhất 2 hành động"
 
-#: frappe/public/js/frappe/list/list_view.js:1488
+#: frappe/public/js/frappe/list/list_view.js:1493
 msgctxt "Description of a list view shortcut"
 msgid "Select list item"
 msgstr "Chọn mục danh sách"
 
-#: frappe/public/js/frappe/list/list_view.js:1440
-#: frappe/public/js/frappe/list/list_view.js:1456
+#: frappe/public/js/frappe/list/list_view.js:1445
+#: frappe/public/js/frappe/list/list_view.js:1461
 msgctxt "Description of a list view shortcut"
 msgid "Select multiple list items"
 msgstr "Chọn nhiều mục danh sách"
@@ -25416,13 +25416,13 @@ msgstr "Kích thước (MB)"
 msgid "Size exceeds the maximum allowed file size."
 msgstr "Kích thước vượt quá kích thước tệp tối đa cho phép."
 
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:330
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:332
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:82
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:18
 msgid "Skip"
 msgstr "Bỏ qua"
 
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:270
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:273
 msgid "Skip All"
 msgstr ""
 
@@ -26016,7 +26016,7 @@ msgstr "Khoảng thời gian thống kê"
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
 #: frappe/public/js/frappe/list/list_settings.js:362
-#: frappe/public/js/frappe/list/list_view.js:2468
+#: frappe/public/js/frappe/list/list_view.js:2473
 #: frappe/public/js/frappe/views/reports/report_view.js:1049
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
@@ -26211,7 +26211,7 @@ msgstr "Hàng đợi gửi"
 msgid "Submit"
 msgstr "Gửi"
 
-#: frappe/public/js/frappe/list/list_view.js:2343
+#: frappe/public/js/frappe/list/list_view.js:2348
 msgctxt "Button in list view actions menu"
 msgid "Submit"
 msgstr "Gửi"
@@ -26269,7 +26269,7 @@ msgstr "Gửi tài liệu này để hoàn thành bước này."
 msgid "Submit this document to confirm"
 msgstr "Gửi tài liệu này để xác nhận"
 
-#: frappe/public/js/frappe/list/list_view.js:2348
+#: frappe/public/js/frappe/list/list_view.js:2353
 msgctxt "Title of confirmation dialog"
 msgid "Submit {0} documents?"
 msgstr "Gửi tài liệu {0}?"
@@ -26295,7 +26295,7 @@ msgctxt "Freeze message while submitting a document"
 msgid "Submitting"
 msgstr "Đang gửi"
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:100
+#: frappe/desk/doctype/bulk_update/bulk_update.py:101
 msgid "Submitting {0}"
 msgstr "Đang gửi {0}"
 
@@ -27104,6 +27104,10 @@ msgstr ""
 msgid "The Auto Repeat for this document has been disabled."
 msgstr "Tính năng Tự động lặp lại cho tài liệu này đã bị tắt."
 
+#: frappe/desk/doctype/bulk_update/bulk_update.py:43
+msgid "The Bulk Update could not happen due to <b>{0}</b>"
+msgstr ""
+
 #: frappe/public/js/frappe/form/grid.js:1310
 msgid "The CSV format is case sensitive"
 msgstr "Định dạng CSV phân biệt chữ hoa chữ thường"
@@ -27250,7 +27254,7 @@ msgstr ""
 msgid "The link will expire in {0} minutes"
 msgstr "Liên kết sẽ hết hạn sau {0} phút"
 
-#: frappe/www/login.py:194
+#: frappe/www/login.py:187
 msgid "The link you trying to login is invalid or expired."
 msgstr "Liên kết bạn đang cố đăng nhập không hợp lệ hoặc đã hết hạn."
 
@@ -28214,7 +28218,7 @@ msgstr "Mã thông báo bị thiếu"
 msgid "Tomorrow"
 msgstr "Ngày mai"
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:79
+#: frappe/desk/doctype/bulk_update/bulk_update.py:80
 #: frappe/model/workflow.py:335
 msgid "Too Many Documents"
 msgstr "Quá Nhiều Tài Liệu"
@@ -29120,7 +29124,7 @@ msgstr "Cập nhật tùy chọn chuỗi đặt tên"
 msgid "Updating related fields..."
 msgstr "Đang cập nhật các lĩnh vực liên quan..."
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:128
+#: frappe/desk/doctype/bulk_update/bulk_update.py:129
 msgid "Updating {0}"
 msgstr "Đang cập nhật {0}"
 
@@ -29486,7 +29490,7 @@ msgstr "Quyền của người dùng"
 msgid "User Permissions"
 msgstr "Quyền của người dùng"
 
-#: frappe/public/js/frappe/list/list_view.js:1958
+#: frappe/public/js/frappe/list/list_view.js:1963
 msgctxt "Button in list view menu"
 msgid "User Permissions"
 msgstr "Quyền hạn người dùng"
@@ -29588,7 +29592,7 @@ msgstr "Người dùng phải luôn chọn"
 msgid "User permission already exists"
 msgstr "Quyền của người dùng đã tồn tại"
 
-#: frappe/www/login.py:171
+#: frappe/www/login.py:164
 msgid "User with email address {0} does not exist"
 msgstr ""
 
@@ -29654,7 +29658,7 @@ msgstr "URI thông tin người dùng"
 #. Label of the username (Data) field in DocType 'User Social Login'
 #: frappe/core/doctype/user/user.json
 #: frappe/core/doctype/user_social_login/user_social_login.json
-#: frappe/www/login.py:110
+#: frappe/www/login.py:107
 msgid "Username"
 msgstr "Tên người dùng"
 
@@ -30115,7 +30119,7 @@ msgstr "Kho hàng"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/router.js:619
+#: frappe/public/js/frappe/router.js:618
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Warning"
 msgstr "Cảnh báo"
@@ -30807,7 +30811,7 @@ msgstr "Quy trình làm việc được cập nhật thành công"
 msgid "Workspace"
 msgstr "Không gian làm việc"
 
-#: frappe/public/js/frappe/router.js:181
+#: frappe/public/js/frappe/router.js:180
 msgid "Workspace <b>{0}</b> does not exist"
 msgstr "Không gian làm việc <b>{0}</b> không tồn tại"
 
@@ -31034,7 +31038,7 @@ msgstr "Bạn đã thêm 1 hàng vào {0}"
 msgid "You added {0} rows to {1}"
 msgstr "Bạn đã thêm {0} hàng vào {1}"
 
-#: frappe/public/js/frappe/router.js:648
+#: frappe/public/js/frappe/router.js:647
 msgid "You are about to open an external link. To confirm, click the link again."
 msgstr "Bạn sắp mở một liên kết bên ngoài. Để xác nhận, hãy nhấp vào liên kết một lần nữa."
 
@@ -31087,7 +31091,7 @@ msgstr "Bạn không được phép xuất {} doctype"
 msgid "You are not allowed to perform bulk actions"
 msgstr ""
 
-#: frappe/desk/doctype/bulk_update/bulk_update.py:59
+#: frappe/desk/doctype/bulk_update/bulk_update.py:60
 #: frappe/desk/reportview.py:601 frappe/utils/print_format.py:40
 msgid "You are not allowed to perform bulk actions."
 msgstr ""
@@ -31507,7 +31511,7 @@ msgstr "Bạn đã hủy theo dõi tài liệu này"
 msgid "You viewed this"
 msgstr "Bạn đã xem cái này"
 
-#: frappe/public/js/frappe/router.js:659
+#: frappe/public/js/frappe/router.js:658
 msgid "You will be redirected to:"
 msgstr "Bạn sẽ được chuyển hướng đến:"
 
@@ -31714,8 +31718,8 @@ msgstr ""
 msgid "commented"
 msgstr "đã bình luận"
 
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:258
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:262
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:259
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:263
 msgid "completed"
 msgstr ""
 
@@ -32076,7 +32080,7 @@ msgstr "on_update_after_submit"
 
 #: frappe/public/js/frappe/utils/utils.js:427
 #: frappe/website/doctype/web_form/web_form.js:355 frappe/www/login.html:89
-#: frappe/www/login.py:112
+#: frappe/www/login.py:109
 msgid "or"
 msgstr "hoặc"
 
@@ -32208,7 +32212,7 @@ msgstr "bắt đầu"
 msgid "starting the setup..."
 msgstr "bắt đầu thiết lập..."
 
-#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:252
+#: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:253
 msgid "steps completed"
 msgstr ""
 
@@ -32877,7 +32881,7 @@ msgstr "{0} nằm trong {1}"
 msgid "{0} is {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:1877
+#: frappe/public/js/frappe/list/list_view.js:1882
 msgid "{0} items selected"
 msgstr "{0} mục đã chọn"
 
@@ -32958,11 +32962,11 @@ msgid "{0} not allowed to be renamed"
 msgstr "{0} không được phép đổi tên"
 
 #: frappe/core/doctype/report/report.py:451
-#: frappe/public/js/frappe/list/list_view.js:1257
+#: frappe/public/js/frappe/list/list_view.js:1262
 msgid "{0} of {1}"
 msgstr "{0} trong số {1}"
 
-#: frappe/public/js/frappe/list/list_view.js:1259
+#: frappe/public/js/frappe/list/list_view.js:1264
 msgid "{0} of {1} ({2} rows with children)"
 msgstr "{0} trong số {1} ({2} hàng có con)"
 
@@ -33024,7 +33028,7 @@ msgstr ""
 msgid "{0} restricted documents"
 msgstr ""
 
-#: frappe/public/js/frappe/roles_editor.js:68
+#: frappe/public/js/frappe/roles_editor.js:93
 msgid "{0} role does not have permission on any doctype"
 msgstr "Vai trò {0} không có quyền đối với bất kỳ loại tài liệu nào"
 
@@ -33102,7 +33106,7 @@ msgstr "{0} đã hủy chia sẻ tài liệu này với {1}"
 msgid "{0} updated"
 msgstr "{0} đã cập nhật"
 
-#: frappe/public/js/frappe/form/controls/multiselect_list.js:212
+#: frappe/public/js/frappe/form/controls/multiselect_list.js:213
 msgid "{0} values selected"
 msgstr "Đã chọn giá trị {0}"
 

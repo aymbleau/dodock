@@ -31,7 +31,8 @@ frappe.confirm = function (
 	confirm_action,
 	reject_action,
 	primary_label,
-	secondary_label
+	secondary_label,
+	opts // @dokos
 ) {
 	var d = new frappe.ui.Dialog({
 		title: __("Confirm", null, "Title of confirmation dialog"),

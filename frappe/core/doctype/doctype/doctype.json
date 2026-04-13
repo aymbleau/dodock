@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_rename": 1,
  "autoname": "Prompt",
  "creation": "2013-02-18 13:36:19",
@@ -36,6 +37,7 @@
   "quick_entry",
   "grid_page_length",
   "rows_threshold_for_grid_search",
+  "allow_bulk_edit",
   "cb01",
   "track_changes",
   "track_seen",
@@ -743,6 +745,14 @@
    "fieldname": "recipient_account_field",
    "fieldtype": "Data",
    "label": "Recipient Account Field"
+  },
+  {
+   "default": "1",
+   "depends_on": "istable",
+   "description": "Enable bulk update of this field across child table rows.",
+   "fieldname": "allow_bulk_edit",
+   "fieldtype": "Check",
+   "label": "Allow Bulk Edit"
   }
  ],
  "grid_page_length": 50,
@@ -821,7 +831,7 @@
    "link_fieldname": "document_type"
   }
  ],
- "modified": "2026-04-20 16:06:57.212832",
+ "modified": "2026-04-13 21:50:34.942938",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "DocType",

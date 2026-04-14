@@ -246,7 +246,68 @@ frappe.ui.Sidebar = class Sidebar {
 		});
 	}
 
-	nest_section_items() {
+	remove_onboarding_wrapper() {
+		this.$onboarding.empty();
+		this.wrapper.find(".onboarding-sidebar").removeClass("hidden");
+
+		if (!this.sidebar_data?.module_onboarding) {
+			this.wrapper.find(".onboarding-sidebar").addClass("hidden");
+		}
+	}
+
+	setup_onboarding() {
+		let me = this;
+		this.$onboarding = this.wrapper.find(".user-onboarding");
+
+		if (!this.sidebar_data || !this.sidebar_data.module_onboarding) {
+			this.remove_onboarding_wrapper();
+			return;
+		}
+
+		let module_name = this.sidebar_data.module_onboarding;
+
+		if (this?.onboarding_widget[module_name]) {
+			return;
+		}
+
+		this.remove_onboarding_wrapper();
+		if (module_name && !frappe.is_mobile()) {
+			if (
+				this?.onboarding_widget[module_name] &&
+				this.onboarding_widget[module_name].hide_panel
+			) {
+				return;
+			}
+
+			return frappe
+				.call({
+					method: "frappe.desk.desktop.get_onboarding_data",
+					args: {
+						// send sorted min requirements to increase chance of cache hit
+						module: module_name,
+					},
+					type: "GET",
+				})
+				.then((data) => {
+					if (data.message?.length > 0) {
+						let onboarding_data = data.message[0];
+						me.onboarding_widget = {};
+						me.onboarding_widget[module_name] = new frappe.ui.UserOnboarding({
+							title: onboarding_data.title,
+							steps: onboarding_data.items,
+							wrapper: me.$onboarding,
+							header_icon: me.sidebar_header.header_icon,
+						});
+					} else {
+						this.wrapper.find(".onboarding-sidebar").addClass("hidden");
+					}
+				});
+		} else {
+			this.wrapper.find(".onboarding-sidebar").addClass("hidden");
+		}
+	}
+
+	find_nested_items() {
 		const me = this;
 		let currentSection = null;
 		const updated_items = [];
@@ -431,7 +492,9 @@ frappe.ui.Sidebar = class Sidebar {
 			.prependTo("body");
 		this.$sidebar = this.wrapper.find(".sidebar-items");
 
-		this.wrapper.find(".sidebar-edge").on("click", () => this.toggle_width());
+		this.wrapper.find(".body-sidebar .sidebar-resize-handle").on("click", () => {
+			this.toggle_width();
+		});
 
 		this.wrapper.find(".overlay").on("click", () => {
 			this.close();
@@ -654,7 +717,11 @@ frappe.ui.Sidebar = class Sidebar {
 	}
 	make_sidebar() {
 		this.empty();
-		this.create_sidebar(this.sidebar_items);
+		if (this.editor.edit_mode) {
+			this.create_sidebar(this.editor.new_sidebar_items);
+		} else {
+			this.create_sidebar(this.workspace_sidebar_items);
+		}
 
 		// Scroll sidebar to selected page if it is not in viewport.
 		this.wrapper.find(".selected").length &&
@@ -755,48 +822,25 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 	}
 
-	// Beside a pinned dock a collapsed sidebar hides instead of folding to the rail, so CSS alone
-	// slides it shut.
-	hides_when_collapsed() {
-		if (frappe.is_mobile()) return false;
-		// Until the dock knows the page, go by the saved preference, or a reload draws the rail
-		// first.
-		return this.dock?.resolved
-			? this.dock.is_pinned
-			: frappe.boot.desk_settings?.dock_mode !== "Floating";
-	}
-
-	// Redraws a collapsed sidebar whose form no longer fits. Nobody collapsed anything, so it does
-	// not animate.
-	refit_collapsed_sidebar() {
-		if (!this.wrapper || this.sidebar_expanded) return;
-		if (this.hides_when_collapsed() === this.wrapper.hasClass("sidebar-hidden")) return;
-
-		this.wrapper.addClass("no-transition");
-		this.apply_expanded_state();
-		this.wrapper[0].offsetWidth; // apply the new width before transitions come back
-		this.wrapper.removeClass("no-transition");
-	}
-
-	apply_expanded_state() {
-		const hidden = !this.sidebar_expanded && this.hides_when_collapsed();
-		const rail = !this.sidebar_expanded && !hidden;
-		this.wrapper.toggleClass("sidebar-hidden", hidden);
-		this.wrapper.find(".body-sidebar").prop("inert", hidden);
-
-		if (!rail) {
+	expand_sidebar() {
+		if (this.sidebar_expanded) {
 			this.wrapper.addClass("expanded");
+			$('[data-toggle="tooltip"]').tooltip("dispose");
 			this.wrapper.find(".avatar-name-email").show();
 			this.wrapper.find(".promotional-banner-title").show();
 		} else {
 			this.wrapper.removeClass("expanded");
+			$('[data-toggle="tooltip"]').tooltip({
+				boundary: "window",
+				container: "body",
+				trigger: "hover",
+			});
 			this.wrapper.find(".avatar-name-email").hide();
 			this.wrapper.find(".promotional-banner-title").hide();
 		}
 
-		this.sidebar_header?.toggle_width(!rail);
-		this.label_rail_rows();
-		$("body").toggleClass("sidebar-collapsed", !this.sidebar_expanded);
+		localStorage.setItem("sidebar-expanded", this.sidebar_expanded);
+		this.sidebar_header.toggle_width(this.sidebar_expanded);
 		$(document).trigger("sidebar-expand", {
 			sidebar_expand: !rail,
 		});
@@ -888,7 +932,7 @@ frappe.ui.Sidebar = class Sidebar {
 			if (module) {
 				sidebars = this.filter_sidebars_from_app(
 					sidebars,
-					frappe.boot.module_app[module.toLowerCase()]
+					frappe.boot.module_app[module.toLowerCase().replace(/[ -]/g, "_")]
 				);
 			}
 			if (sidebars.length == 1) {

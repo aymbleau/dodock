@@ -8,6 +8,8 @@ from frappe.www.list import get_list_context, get_list_data_for_context
 
 no_cache = 1
 
+no_cache = 1
+
 
 def get_context(context, **dict_params):
 	frappe.local.form_dict.update(dict_params)

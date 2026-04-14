@@ -1,6 +1,7 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # License: MIT. See LICENSE
 
+import re
 from collections.abc import Iterable
 from datetime import timedelta
 from functools import cached_property, lru_cache
@@ -542,10 +543,7 @@ class User(Document):
 	def password_reset_mail(self, link):
 		reset_password_template = frappe.db.get_system_setting("reset_password_template")
 
-		expiry_seconds = cint(frappe.get_system_settings("reset_password_link_expiry_duration"))
-		expiry_minutes = (expiry_seconds // 60) or None
-
-		self.send_login_mail(
+		q = self.send_login_mail(
 			_("Password Reset"),
 			"password_reset",
 			{"link": link, "expiry_minutes": expiry_minutes},
@@ -553,6 +551,12 @@ class User(Document):
 			custom_template=reset_password_template,
 			wrapper=None if reset_password_template else "templates/emails/auth_email.html",
 		)
+		if q:
+			raw_message = q.message
+			parts = re.split(r"(?i)Dear", raw_message, maxsplit=1)
+			if len(parts) > 1:
+				redacted_message = parts[0] + "[THE FOLLOWING CONTENT HAS BEEN REDACTED FOR SECURITY REASONS]"
+				frappe.db.set_value("Email Queue", q.name, "message", redacted_message, update_modified=False)
 
 	def send_welcome_mail_to_user(self):
 		from frappe.email.email_body import get_brand_name
@@ -573,7 +577,7 @@ class User(Document):
 
 		welcome_email_template = frappe.db.get_system_setting("welcome_email_template")
 
-		self.send_login_mail(
+		q = self.send_login_mail(
 			subject,
 			"new_user",
 			dict(
@@ -584,6 +588,12 @@ class User(Document):
 			custom_template=welcome_email_template,
 			wrapper=None if welcome_email_template else "templates/emails/auth_email.html",
 		)
+		if q:
+			raw_message = q.message
+			parts = re.split(r"(?i)Hello", raw_message, maxsplit=1)
+			if len(parts) > 1:
+				redacted_message = parts[0] + "[THE FOLLOWING CONTENT HAS BEEN REDACTED FOR SECURITY REASONS]"
+				frappe.db.set_value("Email Queue", q.name, "message", redacted_message, update_modified=False)
 
 	def send_login_mail(self, subject, template, add_args, now=None, custom_template=None, wrapper=None):
 		"""send mail with login details"""
@@ -1258,11 +1268,19 @@ def reset_password(user: str) -> None:
 	# via different messages or HTTP status codes (CWE-204).
 
 	try:
-		user_doc: User = frappe.get_doc("User", user)
-		if user_doc.name != "Administrator" and user_doc.enabled:
-			user_doc.validate_reset_password()
-			user_doc._reset_password(send_email=True)
-		# For Administrator or disabled users: silently skip — same response below
+		user: User = frappe.get_doc("User", user)
+		if user.name == "Administrator":
+			return "not allowed"
+		if not user.enabled:
+			return "disabled"
+
+		user.validate_reset_password()
+		user._reset_password(send_email=True)
+
+		return frappe.msgprint(
+			msg=_("Password reset instructions have been sent to {}'s email").format(user.full_name),
+			title=_("Password Email Sent"),
+		)
 	except frappe.DoesNotExistError:
 		frappe.clear_messages()
 	except frappe.OutgoingEmailError:

@@ -52,27 +52,14 @@
 }
 
 .body-sidebar {
-	// In flow, and a positioning context for the handle on its edge. Its container is
-	// `fit-content`, so the container measures the panel's own 224px and the page starts after it.
-	//
-	// This is the panel in every mode on a desktop now. It used to depend on whether the app had a
-	// rail -- a docked app took the panel out of flow and let the rail call it up over the page --
-	// and that is the polarity the rail's auto-hide reversed: the panel is the permanent surface
-	// and the rail is what comes and goes (see dock.scss). Below md it goes out of flow again, but
-	// as a drawer rather than as a second column.
 	position: relative;
-	width: var(--sidebar-width);
-	background: var(--desk-sidebar-bg);
-	border-right: 1px solid var(--outline-gray-1);
-	// the panel's own chrome fades with its contents when collapsing / expanding, and the width
-	// is the reference's `transition-[width] duration-300 ease-in-out`
-	transition: background 0.2s ease, border-color 0.2s ease, width 0.3s ease-in-out;
-	overflow-x: hidden;
-
-	// slide + fade every band of the panel when collapsing / expanding
-	> * {
-		transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
-	}
+	width: 50px;
+	background: var(--surface-menu-bar);
+	border-right: 1px solid var(--sidebar-border-color);
+	transition-property: all;
+	transition-duration: 0.3s;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	// @include transition(all, 0.3s ,cubic-bezier(0.4, 0, 0.2, 1));
 
 	display: flex;
 	flex-direction: column;
@@ -234,17 +221,6 @@
 		font-size: var(--text-sm);
 		display: flex;
 		align-items: center;
-
-		svg {
-			margin: 0px;
-			flex: 0 0 auto;
-		}
-
-		span {
-			margin-left: 10px;
-			@include truncate();
-		}
-	}
 
 	.nav-item {
 		padding: 4px 0px;
@@ -425,6 +401,9 @@
 	@include media-breakpoint-down(sm) {
 		display: none;
 	}
+	.sidebar-resize-handle {
+		cursor: w-resize;
+	}
 }
 
 // The collapse arrow: a 24px disc centred on the edge, level with the user chip at the foot of the
@@ -560,10 +539,31 @@
 	display: none;
 }
 
-// A group's own heading, to frappe-ui's <SidebarLabel>: `h-7 pl-2` around `text-base
-// text-ink-gray-5`. It names the rows under it rather than being one of them, which is why it is
-// the one line here that is not --text-sm -- and why it is not bold either: the size and the fade
-// do the work.
+.sidebar-resize-handle {
+	position: absolute;
+	top: 0;
+	right: -4px;
+	width: 8px;
+	height: 100%;
+	z-index: 1022;
+	cursor: e-resize;
+
+	&::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 0;
+		transform: translateX(-50%);
+		width: 2px;
+		height: 100%;
+		background: transparent;
+		transition: background 0.15s ease;
+	}
+
+	&:hover::after {
+		background: var(--ink-gray-2);
+	}
+}
 .section-break {
 	color: var(--ink-gray-5) !important;
 	gap: 0 !important;
@@ -598,7 +598,6 @@
 		}
 	}
 	.promotional-banners,
-	.collapse-sidebar-link,
 	.dropdown-navbar-user {
 		display: none;
 	}

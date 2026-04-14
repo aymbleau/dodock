@@ -62,12 +62,8 @@ def save_layout(user: str, layout: str, new_icons: str | None = None):
 				new_workspace = frappe.new_doc("Workspace")
 				new_workspace.update(workspace)
 				new_workspace.title = new_workspace.label
-				# The grid's create dialog collects a label and a visibility, and `Workspace.module`
-				# is mandatory, so without this every workspace created from the icon grid failed to
-				# save. The desk's own dialog asks which module; the grid has nowhere to ask, so the
-				# workspace goes to the site's triage module and a workspace manager moves it later.
-				if not new_workspace.module:
-					new_workspace.module = triage_module(new_workspace.for_user)
+				if not new_workspace.public:
+					new_workspace.for_user = frappe.session.user
 				new_workspace.save()
 				add_workspace_to_desktop(new_workspace.name)
 				workspace_modules[new_workspace.name] = new_workspace.module

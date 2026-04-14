@@ -7,7 +7,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 	        _('Change')
 	        _('Change', context='Coins')
 	"""
-	from frappe.translate import get_all_translations, get_user_lang
+	from frappe.translate import get_all_translations
 
 	if not hasattr(frappe.local, "lang"):
 		# @dokos: Fix language detection for request
@@ -24,8 +24,6 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 		lang = frappe.local.lang
 
 	all_translations = get_all_translations(lang)
-
-	non_translated_string = msg
 
 	non_translated_string = msg
 

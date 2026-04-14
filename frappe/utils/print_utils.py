@@ -219,6 +219,37 @@ def get_print(
 	finally:
 		local.form_dict = original_form_dict
 
+	if not as_pdf:
+		return html
+
+	if local.form_dict.pdf_generator != "wkhtmltopdf":
+		hook_func = frappe.get_hooks("pdf_generator")
+		for hook in hook_func:
+			"""
+			check pdf_generator value in your hook function.
+			if it matches run and return pdf else return None
+			"""
+			pdf = frappe.call(
+				hook,
+				print_format=print_format,
+				html=html,
+				options=pdf_options,
+				output=output,
+				pdf_generator=local.form_dict.pdf_generator,
+			)
+			# if hook returns a value, assume it was the correct pdf_generator and return it
+			if pdf:
+				if output and isinstance(pdf, bytes):
+					from io import BytesIO
+
+					from pypdf import PdfReader
+
+					reader = PdfReader(BytesIO(pdf))
+					for page in reader.pages:
+						output.add_page(page)
+					return output
+				return pdf
+
 
 def _render_builder_pdf(print_format, doc, letterhead, no_letterhead, password=None, style=None):
 	"""PDF of a builder format through its own renderer, which applies the format's margins."""

@@ -1240,7 +1240,7 @@ def reset_password(user: str) -> None:
 
 	frappe.msgprint(
 		msg=_(
-			"If this email is registered with us, we’ve sent password reset instructions to it. Please check your inbox."
+			"If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 		),
 		title=_("Password Reset"),
 	)

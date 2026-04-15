@@ -1559,6 +1559,7 @@ from frappe.core.doctype.domain_settings.domain_settings import get_active_domai
 from frappe.core.doctype.system_settings.system_settings import get_system_settings
 from frappe.model.document import (
 	get_doc,
+	get_docs,
 	get_lazy_doc,
 	copy_doc,
 	new_doc,

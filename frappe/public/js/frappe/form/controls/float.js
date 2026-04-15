@@ -1,5 +1,6 @@
 frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlData {
 	static trigger_change_on_input_event = false;
+	static trigger_dirty_on_input_event = true; // mark dirty without reformatting
 
 	/** NOTE: do not include the comma (,) as it is the sequence operator in JavaScript */
 	static EXPR_REGEX = /^[\d+\-\/*\.\(\)\s_]+$/;

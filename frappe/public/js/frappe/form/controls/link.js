@@ -26,10 +26,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.$input = this.$input_area.find("input");
 		this.$link = this.$input_area.find(".link-btn");
 		this.$link_clear = this.$input_area.find(".btn-clear");
-		// this.$link_clear.on("click", function () { // @dokos
-		// 	me.$link.toggle(false);
-		// 	me.$input.val("").focus();
-		// });
 		this.$link_open = this.$link.find(".btn-open");
 		this.set_input_attributes();
 
@@ -84,8 +80,14 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		// 	const name = this.get_input_value();
 		// 	this.$link.toggle(true);
 		// 	this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
+		//  this.$link_clear.toggle(this.is_clear_button_enabled());
 		// 	this.$link_clear.toggle(true);
 		// }
+	}
+
+	is_clear_button_enabled() {
+		return true; // @dokos
+		// return cint(frappe.boot?.sysdefaults?.allow_clearing_link_fields);
 	}
 
 	hide_link_and_clear_buttons() {

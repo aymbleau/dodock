@@ -14,11 +14,11 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
-				<a class="btn-clear" style="display: inline-block;" title="${__("Clear Link")}">
-					${frappe.utils.icon("close", "xs", "es-icon")}
-				</a>
-				<a class="btn-open" style="display: inline-flex;" title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-right", "xs")}
+				<button type="button" tabIndex='-1' class="btn-clear btn-reset">
+					${frappe.utils.icon("x", "sm")}
+				</button>
+				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
+					${frappe.utils.icon("arrow-up-right", "sm")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);
@@ -30,10 +30,11 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.set_input_attributes();
 
 		this.$link_clear.on("click", function () {
+			// @dokos(function)
 			me.$link.toggle(false);
-			me.$input.val("").focus();
+			me.set_value("");
+			me.validate();
 		});
-
 		this.$input.on("focus", function () {
 			// @dokos(function)
 			me.update_arrow();
@@ -73,22 +74,26 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 	}
 
 	show_link_and_clear_buttons() {
-		if (this.$input.val() && this.get_options()) {
-			const doctype = this.get_options();
-			const name = this.get_input_value();
-			this.$link.toggle(true);
-			this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
-			this.$link_clear.toggle(this.is_clear_button_enabled());
-		}
+		// @dokos
+		// if (this.$input.val() && this.get_options()) {
+		// 	const doctype = this.get_options();
+		// 	const name = this.get_input_value();
+		// 	this.$link.toggle(true);
+		// 	this.$link_open.attr("href", frappe.utils.get_form_link(doctype, name));
+		//  this.$link_clear.toggle(this.is_clear_button_enabled());
+		// 	this.$link_clear.toggle(true);
+		// }
 	}
 
 	is_clear_button_enabled() {
-		return cint(frappe.boot?.sysdefaults?.allow_clearing_link_fields);
+		return true; // @dokos
+		// return cint(frappe.boot?.sysdefaults?.allow_clearing_link_fields);
 	}
 
 	hide_link_and_clear_buttons() {
-		this.$link.toggle(false);
-		this.$link_clear.toggle(false);
+		// @dokos
+		// this.$link.toggle(false);
+		// this.$link_clear.toggle(false);
 	}
 
 	get_options() {

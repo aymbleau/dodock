@@ -84,6 +84,9 @@ def get_bootinfo():
 	bootinfo.attachments_folder = frappe.db.get_value("File", {"is_attachments_folder": 1})  # @dokos
 	bootinfo.navbar_settings = get_navbar_settings()
 	bootinfo.notification_settings = get_notification_settings()
+	bootinfo.notification_unread_count = frappe.db.count(
+		"Notification Log", {"read": 0, "for_user": frappe.session.user}
+	)
 	bootinfo.onboarding_tours = get_onboarding_ui_tours()
 	set_time_zone(bootinfo)
 

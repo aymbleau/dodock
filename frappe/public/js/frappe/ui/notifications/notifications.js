@@ -131,6 +131,7 @@ frappe.ui.Notifications = class Notifications {
 		e.stopImmediatePropagation();
 		this.dropdown_list.find(".unread").removeClass("unread");
 		frappe.call("frappe.desk.doctype.notification_log.notification_log.mark_all_as_read");
+		this.tabs.notifications?.update_count_badge(0);
 	}
 
 	setup_dropdown_events() {
@@ -229,10 +230,12 @@ class NotificationsView extends BaseNotificationsView {
 
 		this.dropdown_items = [];
 		this.notifications_fetched = false;
+		this.unread_count = 0;
 
 		if (this.settings && this.settings.seen == 0) {
 			this.toggle_notification_icon(false);
 		}
+		this.fetch_unread_count();
 	}
 
 	update_dropdown() {
@@ -268,6 +271,7 @@ class NotificationsView extends BaseNotificationsView {
 			})
 			.then(() => {
 				$el.removeClass("unread");
+				this.update_count_badge(Math.max(this.unread_count - 1, 0));
 			});
 	}
 
@@ -389,6 +393,20 @@ class NotificationsView extends BaseNotificationsView {
 		this.notifications_icon.find(".notifications-unseen").toggle(!seen);
 	}
 
+	update_count_badge(count) {
+		this.unread_count = count;
+		const $suffix = this.parent
+			.closest(".body-sidebar")
+			?.find(".sidebar-notification .sidebar-notification-count");
+		if (!$suffix?.length) return;
+
+		if (count > 0) {
+			$suffix.text(count > 99 ? "99+" : count).removeClass("hidden");
+		} else {
+			$suffix.addClass("hidden");
+		}
+	}
+
 	toggle_seen(flag) {
 		frappe.call(
 			"frappe.desk.doctype.notification_settings.notification_settings.set_seen_value",
@@ -399,10 +417,21 @@ class NotificationsView extends BaseNotificationsView {
 		);
 	}
 
+	fetch_unread_count() {
+		frappe
+			.call("frappe.desk.doctype.notification_log.notification_log.get_unread_count")
+			.then((r) => {
+				const count = r.message || 0;
+				this.unread_count = count;
+				this.update_count_badge(count);
+			});
+	}
+
 	setup_notification_listeners() {
 		// REDESIGN-TODO: toggle icon indicator
 		frappe.realtime.on("notification", () => {
 			this.toggle_notification_icon(false);
+			this.update_count_badge(this.unread_count + 1);
 			this.update_dropdown();
 		});
 

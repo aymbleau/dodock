@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-12 09:45+0000\n"
-"PO-Revision-Date: 2026-04-14 16:28\n"
+"PO-Revision-Date: 2026-04-15 16:26\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Serbian (Cyrillic)\n"
 "MIME-Version: 1.0\n"
@@ -2300,7 +2300,7 @@ msgstr "Већ регистрован"
 
 #: frappe/public/js/frappe/form/toolbar.js:742
 msgid "Already amended as {0}"
-msgstr ""
+msgstr "Већ је измењено као {0}"
 
 #: frappe/desk/form/assign_to.py:138
 msgid "Already in the following Users ToDo list:{0}"
@@ -4337,7 +4337,7 @@ msgstr "Није могуће приступити путањи фајла {0}"
 
 #: frappe/core/doctype/file/file.py:150
 msgid "Cannot attach a folder to a document"
-msgstr ""
+msgstr "Није могуће приложити датотеку документу"
 
 #: frappe/public/js/workflow_builder/utils.js:183
 msgid "Cannot cancel before submitting while transitioning from <b>{0} State</b> to <b>{1} State</b>"
@@ -10754,7 +10754,7 @@ msgstr "URL фајла"
 
 #: frappe/core/doctype/file/file.py:123
 msgid "File URL is required when copying an existing attachment."
-msgstr ""
+msgstr "URL фајла је обавезан приликом копирања постојећег прилога."
 
 #: frappe/desk/page/backups/backups.py:107
 msgid "File backup is ready"
@@ -12987,7 +12987,7 @@ msgstr "Уколико је остављено празно, подразуме�
 
 #: frappe/public/js/frappe/form/print_utils.js:36
 msgid "If no Print Format is selected, the default template for this report will be used."
-msgstr ""
+msgstr "Уколико није изабран формат штампе, биће коришћен подразумевани шаблон за овај извештај."
 
 #. Description of the 'Port' (Data) field in DocType 'Email Domain'
 #: frappe/email/doctype/email_domain/email_domain.json
@@ -24032,11 +24032,11 @@ msgstr "Безбедносно упозорење: Неко се предста�
 
 #: frappe/core/doctype/user/user.py:394
 msgid "Security Alert: Your password has been changed."
-msgstr ""
+msgstr "Безбедносно упозорење: Ваша лозинка је промењена."
 
 #: frappe/model/utils/__init__.py:77
 msgid "Security Error: The Path provided is not safe."
-msgstr ""
+msgstr "Безбедносна грешка: Наведена путања није безбедна."
 
 #. Label of the sb3 (Section Break) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -24389,7 +24389,7 @@ msgstr "Изаберите {0}"
 
 #: frappe/core/doctype/report/report.py:430
 msgid "Selected Print Format is invalid for this Report."
-msgstr ""
+msgstr "Изабрани формат штампе није важећи за овај извештај."
 
 #: frappe/model/workflow.py:138
 msgid "Self approval is not allowed"
@@ -30907,7 +30907,7 @@ msgstr "Планирани задаци ће се извршавати само 
 
 #: frappe/public/js/frappe/form/print_utils.js:51
 msgid "With Letter Head"
-msgstr ""
+msgstr "Са заглављем"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'
@@ -31890,7 +31890,7 @@ msgstr "Назив и адреса Ваше организације за под
 
 #: frappe/core/doctype/user/user.py:388
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
-msgstr ""
+msgstr "Ваша лозинка је промењена и можда сте одјављени са свих система.<br>Молимо Вас да контактирате администратора за даљу помоћ."
 
 #: frappe/templates/emails/auto_reply.html:2
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-12 09:45+0000\n"
-"PO-Revision-Date: 2026-04-14 16:28\n"
+"PO-Revision-Date: 2026-04-15 16:26\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -294,17 +294,17 @@ msgstr "<b>{0}</b> یک URL معتبر نیست"
 #. Content of the 'Help' (HTML) field in DocType 'Property Setter'
 #: frappe/custom/doctype/property_setter/property_setter.json
 msgid "<div class=\"alert\">Please don't update it as it can mess up your form. Use the Customize Form View and Custom Fields to set properties!</div>"
-msgstr ""
+msgstr "<div class=\"alert\">لطفاً این را به‌روزرسانی نکنید زیرا ممکن است فرم شما را خراب کند. از نمای سفارشی‌سازی فرم و فیلدهای سفارشی برای تنظیم ویژگی‌ها استفاده کنید!</div>"
 
 #. Introduction text of the request-data Web Form
 #: frappe/website/web_form/request_data/request_data.json
 msgid "<div class=\"ql-editor read-mode\"><p>Request a file containing your personally identifiable information (PII) that is saved on our system. The file will be in JSON format and is sent to you by email. If you would like to have your PII deleted from our system, please make a <a href=\"/request-to-delete-data\" rel=\"noopener noreferrer\">request to delete data</a>.</p></div>"
-msgstr ""
+msgstr "<div class=\"ql-editor read-mode\"><p>درخواست فایلی حاوی اطلاعات قابل شناسایی شخصی (PII) شما که در سیستم ما ذخیره شده است. فایل در قالب JSON خواهد بود و از طریق ایمیل برای شما ارسال می‌شود. اگر می‌خواهید اطلاعات شخصی شما از سیستم ما حذف شود، لطفاً یک <a href=\"/request-to-delete-data\" rel=\"noopener noreferrer\">درخواست حذف داده‌ها</a> ارسال کنید.</p></div>"
 
 #. Introduction text of the request-to-delete-data Web Form
 #: frappe/website/web_form/request_to_delete_data/request_to_delete_data.json
 msgid "<div class=\"ql-editor read-mode\"><p>Send a request to delete your account and personally identifiable information (PII) that is stored on our system. You will receive an email to verify your request. Once the request is verified we will take care of deleting your PII. If you just want to check what PII we have stored, you can <a href=\"/request-data\" rel=\"noopener noreferrer\">request your data</a>.</p></div>"
-msgstr ""
+msgstr "<div class=\"ql-editor read-mode\"><p>درخواست حذف حساب کاربری و اطلاعات قابل شناسایی شخصی (PII) خود را که در سیستم ما ذخیره شده است ارسال کنید. یک ایمیل برای تأیید درخواست شما ارسال خواهد شد. پس از تأیید درخواست، اطلاعات شخصی شما را حذف خواهیم کرد. اگر فقط می‌خواهید بررسی کنید چه اطلاعات شخصی از شما ذخیره کرده‌ایم، می‌توانید <a href=\"/request-data\" rel=\"noopener noreferrer\">داده‌های خود را درخواست کنید</a>.</p></div>"
 
 #. Content of the 'Help HTML' (HTML) field in DocType 'Document Naming
 #. Settings'
@@ -348,7 +348,45 @@ msgid "<div class=\"well\">\n"
 "    </ul>\n"
 "</div>\n"
 "<br>\n"
-msgstr ""
+msgstr "<div class=\"well\">\n"
+"    لیست سری‌ها را در کادر ویرایش کنید. قوانین:\n"
+"    <ul>\n"
+"        <li>هر پیشوند سری در یک خط جدید.</li>\n"
+"        <li>کاراکترهای خاص مجاز \"/\" و \"-\" هستند</li>\n"
+"        <li>\n"
+"            به‌صورت اختیاری، تعداد ارقام سری را با استفاده از نقطه (.)\n"
+"            و سپس علامت‌های (#) تنظیم کنید. به‌عنوان مثال، \".####\" به این معنی است که سری\n"
+"            چهار رقم خواهد داشت. پیش‌فرض پنج رقم است.\n"
+"        </li>\n"
+"        <li>\n"
+"            همچنین می‌توانید از متغیرها در نام سری با قرار دادن آن‌ها\n"
+"            بین (.) نقاط استفاده کنید\n"
+"            <br>\n"
+"            متغیرهای پشتیبانی شده:\n"
+"            <ul>\n"
+"                <li><code>.YYYY.</code> - سال در 4 رقم</li>\n"
+"                <li><code>.YY.</code> - سال در 2 رقم</li>\n"
+"                <li><code>.MM.</code> - ماه</li>\n"
+"                <li><code>.DD.</code> - روز ماه</li>\n"
+"                <li><code>.WW.</code> - هفته سال</li>\n"
+"                <li>\n"
+"                    <code>.{fieldname}.</code> - نام فیلد در سند مثلاً\n"
+"                    <code>branch</code>\n"
+"                </li>\n"
+"                <li><code>.FY.</code> - سال مالی (نیاز به نصب ERPNext دارد)</li>\n"
+"                <li><code>.ABBR.</code> - مخفف شرکت (نیاز به نصب ERPNext دارد)</li>\n"
+"            </ul>\n"
+"        </li>\n"
+"    </ul>\n"
+"    مثال‌ها:\n"
+"    <ul>\n"
+"        <li>INV-</li>\n"
+"        <li>INV-10-</li>\n"
+"        <li>INVK-</li>\n"
+"        <li>INV-.YYYY.-.{branch}.-.MM.-.####</li>\n"
+"    </ul>\n"
+"</div>\n"
+"<br>\n"
 
 #. Content of the 'Custom HTML Help' (HTML) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
@@ -616,7 +654,7 @@ msgstr "نام DocType باید با یک حرف شروع شود و فقط شا�
 #. Description of a DocType
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "A Frappe Framework instance can function as an OAuth Client, Resource, or Authorization server. This DocType contains settings related to all three."
-msgstr ""
+msgstr "یک نمونه چارچوب Frappe می‌تواند به عنوان مشتری OAuth، منبع یا سرور مجوزدهی عمل کند. این Doctype شامل تنظیمات مربوط به هر سه مورد است."
 
 #. Success message of the request-data Web Form
 #: frappe/website/web_form/request_data/request_data.json
@@ -634,7 +672,7 @@ msgstr "فایلی با همین نام {} از قبل وجود دارد"
 #. Description of the 'Scopes' (Text) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "A list of resources which the Client App will have access to after the user allows it.<br> e.g. project"
-msgstr ""
+msgstr "لیستی از منابعی که برنامه مشتری پس از اجازه کاربر به آن‌ها دسترسی خواهد داشت.<br> مثلاً پروژه"
 
 #: frappe/templates/emails/new_user.html:5
 msgid "A new account has been created for you at {0}"
@@ -658,7 +696,9 @@ msgstr "یک الگو از قبل برای فیلد {0} از {1} وجود دار
 msgid "A version identifier string for the client software.\n"
 "<br>\n"
 "The value of the should change on any update of the client software with the same Software ID."
-msgstr ""
+msgstr "یک رشته شناسه نسخه برای نرم‌افزار مشتری.\n"
+"<br>\n"
+"مقدار آن باید در هر به‌روزرسانی نرم‌افزار مشتری با همان شناسه نرم‌افزار تغییر کند."
 
 #: frappe/utils/password_strength.py:169
 msgid "A word by itself is easy to guess."
@@ -741,7 +781,7 @@ msgstr "API Endpoint Args"
 
 #: frappe/integrations/doctype/social_login_key/social_login_key.py:102
 msgid "API Endpoint Args should be valid JSON"
-msgstr ""
+msgstr "API Endpoint Args باید JSON معتبر باشد"
 
 #. Label of the api_key (Data) field in DocType 'User'
 #. Label of the api_key (Data) field in DocType 'Email Account'
@@ -761,7 +801,7 @@ msgstr "کلید API"
 #. Notification Settings'
 #: frappe/integrations/doctype/push_notification_settings/push_notification_settings.json
 msgid "API Key and Secret to interact with the relay server. These will be auto-generated when the first push notification is sent from any of the apps installed on this site."
-msgstr ""
+msgstr "کلید API و API Secret برای تعامل با سرور رله. این موارد به صورت خودکار هنگام ارسال اولین اعلان فشاری از هر یک از برنامه‌های نصب شده در این سایت تولید می‌شوند."
 
 #. Description of the 'API Key' (Data) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -788,7 +828,7 @@ msgstr "متد API"
 #: frappe/core/doctype/api_request_log/api_request_log.json
 #: frappe/workspace_sidebar/system.json
 msgid "API Request Log"
-msgstr ""
+msgstr "گزارش درخواست API"
 
 #. Label of the api_secret (Password) field in DocType 'User'
 #. Label of the api_secret (Password) field in DocType 'Email Account'
@@ -889,7 +929,7 @@ msgstr "دسترسی از این آدرس IP مجاز نیست"
 #. Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Account"
-msgstr ""
+msgstr "حساب"
 
 #. Label of the account_deletion_settings_section (Section Break) field in
 #. DocType 'Website Settings'
@@ -910,11 +950,11 @@ msgstr "مدیر حسابداری"
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/geo/doctype/currency/currency.json
 msgid "Accounts User"
-msgstr ""
+msgstr "کاربر حسابداری"
 
 #: frappe/public/js/frappe/form/dashboard.js:521
 msgid "Accurate count can not be fetched, click here to view all documents"
-msgstr ""
+msgstr "تعداد دقیق قابل دریافت نیست، برای مشاهده همه اسناد اینجا کلیک کنید"
 
 #. Label of the action (Select) field in DocType 'Amended Document Naming
 #. Settings'
@@ -1062,7 +1102,7 @@ msgstr "لاگ فعالیت"
 
 #: frappe/core/page/permission_manager/permission_manager.js:610
 msgid "Activity Log for {0}"
-msgstr ""
+msgstr "لاگ فعالیت برای {0}"
 
 #: frappe/core/page/permission_manager/permission_manager.js:539
 #: frappe/email/doctype/email_group/email_group.js:60
@@ -1179,7 +1219,7 @@ msgstr "افزودن شاخص‌ها"
 
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:32
 msgid "Add New"
-msgstr ""
+msgstr "افزودن جدید"
 
 #: frappe/core/page/permission_manager/permission_manager.js:502
 msgid "Add New Permission Rule"
@@ -1197,7 +1237,7 @@ msgstr "افزودن پارامترهای پرسمان"
 #. Label of the add_reply_to_header (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Add Reply-To header"
-msgstr ""
+msgstr "افزودن سرآیند Reply-To"
 
 #: frappe/core/doctype/user/user.py:882
 msgid "Add Roles"
@@ -1264,7 +1304,7 @@ msgstr "افزودن ویدئو کنفرانس"
 #. Label of the add_x_original_from (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Add X-Original-From header"
-msgstr ""
+msgstr "افزودن سرآیند X-Original-From"
 
 #: frappe/public/js/frappe/ui/filters/filter_list.js:309
 msgid "Add a Filter"
@@ -1320,7 +1360,7 @@ msgstr "افزودن فیلد"
 
 #: frappe/public/js/frappe/form/grid.js:103
 msgid "Add multiple"
-msgstr ""
+msgstr "افزودن چندگانه"
 
 #: frappe/public/js/form_builder/components/Sidebar.vue:46
 #: frappe/public/js/form_builder/components/Tabs.vue:153
@@ -1363,7 +1403,7 @@ msgstr "افزودن به داشبورد"
 
 #: frappe/desk/doctype/workspace/workspace.js:49
 msgid "Add to Desktop"
-msgstr ""
+msgstr "افزودن به دسکتاپ"
 
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:110
 msgid "Add to ToDo"
@@ -1388,22 +1428,22 @@ msgstr "افزودن {0}"
 
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:67
 msgid "Add/Update Filter"
-msgstr ""
+msgstr "افزودن/به‌روزرسانی فیلتر"
 
 #. Option for the 'Status' (Select) field in DocType 'Permission Log'
 #: frappe/core/doctype/permission_log/permission_log.json
 msgid "Added"
-msgstr ""
+msgstr "اضافه شد"
 
 #. Description of the '&lt;head&gt; HTML' (Code) field in DocType 'Website
 #. Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Added HTML in the &lt;head&gt; section of the web page, primarily used for website verification and SEO"
-msgstr ""
+msgstr "HTML اضافه‌شده در بخش &lt;head&gt; صفحه وب، عمدتاً برای تأیید وب‌سایت و سئو استفاده می‌شود"
 
 #: frappe/core/doctype/log_settings/log_settings.py:81
 msgid "Added default log doctypes: {}"
-msgstr ""
+msgstr "انواع سند گزارش پیش‌فرض اضافه شد: {}"
 
 #: frappe/public/js/frappe/form/link_selector.js:189
 #: frappe/public/js/frappe/form/link_selector.js:211
@@ -1475,7 +1515,7 @@ msgstr "نوع آدرس"
 #. Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Address and other legal information you may want to put in the footer."
-msgstr ""
+msgstr "آدرس و سایر اطلاعات حقوقی که ممکن است بخواهید در پاورقی قرار دهید."
 
 #: frappe/contacts/doctype/address/address.py:207
 msgid "Addresses"
@@ -1490,7 +1530,7 @@ msgstr "آدرس ها و مخاطبین"
 #. Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Addresses added here will be used as the Reply-To header for outgoing emails sent from this account."
-msgstr ""
+msgstr "آدرس‌هایی که اینجا اضافه می‌شوند به عنوان سرصفحه Reply-To برای ایمیل‌های خروجی ارسال‌شده از این حساب استفاده خواهند شد."
 
 #. Description of a DocType
 #: frappe/custom/doctype/client_script/client_script.json
@@ -1539,7 +1579,7 @@ msgstr "ادمین از طریق آدرس IP {2} به {0} در {1} دسترسی 
 
 #: frappe/desk/form/document_follow.py:58
 msgid "Administrator can't follow"
-msgstr ""
+msgstr "مدیر سیستم نمی‌تواند دنبال کند"
 
 #. Label of the advanced (Section Break) field in DocType 'DocType'
 #. Label of the advanced_tab (Tab Break) field in DocType 'System Settings'
@@ -1582,7 +1622,7 @@ msgstr "پس از حذف"
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "After Discard"
-msgstr ""
+msgstr "پس از کنارگذاشتن"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
@@ -1737,7 +1777,7 @@ msgstr "حدس زدن حروف بزرگ تقریباً به راحتی حروف 
 #. Label of the allocated_to (Link) field in DocType 'ToDo'
 #: frappe/desk/doctype/todo/todo.json
 msgid "Allocated To"
-msgstr ""
+msgstr "تخصیص داده شده به"
 
 #. Label of the allow (Link) field in DocType 'User Permission'
 #. Option for the 'Sign ups' (Select) field in DocType 'Social Login Key'
@@ -1787,7 +1827,7 @@ msgstr "اجازه دسترسی به Google Contacts"
 #. Label of the allow_guest (Check) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Allow Guest"
-msgstr ""
+msgstr "اجازه مهمان"
 
 #. Label of the allow_guest_to_view (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -1827,7 +1867,7 @@ msgstr "اجازه ورود با استفاده از نام کاربری"
 #. Label of the sb_allow_modules (Section Break) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allow Modules"
-msgstr ""
+msgstr "اجازه ماژول‌ها"
 
 #. Label of the allow_print_for_cancelled (Check) field in DocType 'Print
 #. Settings'
@@ -1845,7 +1885,7 @@ msgstr "اجازه چاپ برای پیش‌نویس"
 #. Form Field'
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Allow Read On All Link Options"
-msgstr ""
+msgstr "اجازه خواندن تمام گزینه‌های پیوند"
 
 #. Label of the allow_rename (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -1859,18 +1899,18 @@ msgstr "اجازه تغییر نام"
 #: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.json
 #: frappe/desk/doctype/module_onboarding/module_onboarding.json
 msgid "Allow Roles"
-msgstr ""
+msgstr "نقش‌های مجاز"
 
 #. Label of the allow_self_approval (Check) field in DocType 'Workflow
 #. Transition'
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
 msgid "Allow Self Approval"
-msgstr ""
+msgstr "اجازه تصویب شخصی"
 
 #. Label of the enable_telemetry (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Allow Sending Usage Data for Improving Applications"
-msgstr ""
+msgstr "اجازه ارسال داده‌های استفاده برای بهبود برنامه‌ها"
 
 #. Description of the 'Allow Self Approval' (Check) field in DocType 'Workflow
 #. Transition'
@@ -1881,7 +1921,7 @@ msgstr "اجازه تأیید برای ایجاد کننده سند"
 #. Label of the bulk_actions (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allow bulk actions"
-msgstr ""
+msgstr "اجازه اقدامات دسته‌جمعی"
 
 #. Label of the allow_comments (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -1916,7 +1956,7 @@ msgstr "حتی اگر doctype دارای گردش کار تنظیم شده با�
 #. Label of the allow_events_in_timeline (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "Allow events in timeline"
-msgstr ""
+msgstr "اجازه رویدادها در جدول زمانی"
 
 #. Label of the allow_in_quick_entry (Check) field in DocType 'DocField'
 #. Label of the allow_in_quick_entry (Check) field in DocType 'Custom Field'
@@ -1926,22 +1966,22 @@ msgstr ""
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "Allow in Quick Entry"
-msgstr ""
+msgstr "اجازه در ثبت سریع"
 
 #. Label of the allow_incomplete (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Allow incomplete forms"
-msgstr ""
+msgstr "اجازه فرم‌های ناقص"
 
 #. Label of the allow_multiple (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Allow multiple responses"
-msgstr ""
+msgstr "اجازه پاسخ‌های متعدد"
 
 #. Label of the notifications (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allow notifications"
-msgstr ""
+msgstr "اجازه اعلان‌ها"
 
 #. Label of the allow_on_submit (Check) field in DocType 'DocField'
 #. Label of the allow_on_submit (Check) field in DocType 'Custom Field'
@@ -1950,7 +1990,7 @@ msgstr ""
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "Allow on Submit"
-msgstr ""
+msgstr "اجازه پس از ارسال"
 
 #. Label of the deny_multiple_sessions (Check) field in DocType 'System
 #. Settings'
@@ -1973,7 +2013,7 @@ msgstr "اجازه چاپ"
 #. Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Allow saving if mandatory fields are not filled"
-msgstr ""
+msgstr "اجازه ذخیره در صورت پر نشدن فیلدهای اجباری"
 
 #: frappe/desk/page/setup_wizard/setup_wizard.js:437
 msgid "Allow sending usage data for improving applications"
@@ -1982,12 +2022,12 @@ msgstr "اجازه ارسال داده‌های استفاده برای بهبو
 #. Description of the 'Login After' (Int) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allow user to login only after this hour (0-24)"
-msgstr ""
+msgstr "اجازه ورود کاربر فقط بعد از این ساعت (0-24)"
 
 #. Description of the 'Login Before' (Int) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allow user to login only before this hour (0-24)"
-msgstr ""
+msgstr "اجازه ورود کاربر فقط قبل از این ساعت (0-24)"
 
 #. Description of the 'Login with email link' (Check) field in DocType 'System
 #. Settings'
@@ -2009,7 +2049,7 @@ msgstr "پسوندهای فایل مجاز"
 #. Label of the allowed_in_mentions (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Allowed In Mentions"
-msgstr ""
+msgstr "مجاز در اشاره‌ها"
 
 #. Label of the allowed_modules_section (Section Break) field in DocType 'User
 #. Type'
@@ -2021,7 +2061,7 @@ msgstr "ماژول‌های مجاز"
 #. 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allowed Public Client Origins"
-msgstr ""
+msgstr "مبداهای مجاز مشتری عمومی"
 
 #. Label of the allowed_roles (Table MultiSelect) field in DocType 'OAuth
 #. Client'
@@ -2033,7 +2073,7 @@ msgstr "نقش‌های مجاز"
 #. Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Allowed embedding domains"
-msgstr ""
+msgstr "دامنه‌های مجاز جاسازی"
 
 #: frappe/public/js/frappe/form/form.js:1317
 msgid "Allowing DocType, DocType. Be careful!"
@@ -2043,31 +2083,31 @@ msgstr "اجازه دادن به DocType، DocType. مراقب باش!"
 #. 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allows clients to fetch metadata from the <code>/.well-known/oauth-authorization-server</code> endpoint. Reference: <a href=\"https://datatracker.ietf.org/doc/html/rfc8414\">RFC8414</a>"
-msgstr ""
+msgstr "به مشتریان اجازه می‌دهد متادیتا را از نقطه پایانی <code>/.well-known/oauth-authorization-server</code> دریافت کنند. مرجع: <a href=\"https://datatracker.ietf.org/doc/html/rfc8414\">RFC8414</a>"
 
 #. Description of the 'Show Protected Resource Metadata' (Check) field in
 #. DocType 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allows clients to fetch metadata from the <code>/.well-known/oauth-protected-resource</code> endpoint. Reference: <a href=\"https://datatracker.ietf.org/doc/html/rfc9728#name-protected-resource-metadata\">RFC9728</a>"
-msgstr ""
+msgstr "به مشتریان اجازه می‌دهد متادیتا را از نقطه پایانی <code>/.well-known/oauth-protected-resource</code> دریافت کنند. مرجع: <a href=\"https://datatracker.ietf.org/doc/html/rfc9728#name-protected-resource-metadata\">RFC9728</a>"
 
 #. Description of the 'Enable Dynamic Client Registration' (Check) field in
 #. DocType 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allows clients to register themselves without manual intervention. Registration creates a <b>OAuth Client</b> entry. Reference: <a href=\"https://datatracker.ietf.org/doc/html/rfc7591\">RFC7591</a>"
-msgstr ""
+msgstr "به مشتریان اجازه می‌دهد بدون مداخله دستی خود را ثبت‌نام کنند. ثبت‌نام یک ورودی <b>مشتری OAuth</b> ایجاد می‌کند. مرجع: <a href=\"https://datatracker.ietf.org/doc/html/rfc7591\">RFC7591</a>"
 
 #. Description of the 'Show in Resource Metadata' (Check) field in DocType
 #. 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Allows clients to view this as an Authorization Server when querying the <code>/.well-known/oauth-protected-resource</code> end point."
-msgstr ""
+msgstr "به مشتریان اجازه می‌دهد هنگام پرس‌وجو از نقطه پایانی <code>/.well-known/oauth-protected-resource</code>، این را به عنوان سرور مجوزدهی مشاهده کنند."
 
 #. Description of the 'Show Social Login Key as Authorization Server' (Check)
 #. field in DocType 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allows enabled Social Login Key Base URL to be shown as authorization server."
-msgstr ""
+msgstr "اجازه می‌دهد URL پایه فعال شده کلید ورود اجتماعی به عنوان سرور مجوزدهی نمایش داده شود."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:52
 msgid "Allows printing or PDF download of documents."
@@ -2081,7 +2121,7 @@ msgstr ""
 #. Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Allows skipping authorization if a user has active tokens."
-msgstr ""
+msgstr "در صورتی که کاربر توکن‌های فعال داشته باشد، امکان رد شدن از مرحله مجوزدهی را فراهم می‌کند."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:62
 msgid "Allows the user to access reports related to the document."
@@ -2129,7 +2169,7 @@ msgstr "قبلا ثبت شده است"
 
 #: frappe/public/js/frappe/form/toolbar.js:742
 msgid "Already amended as {0}"
-msgstr ""
+msgstr "قبلاً اصلاح شده به عنوان {0}"
 
 #: frappe/desk/form/assign_to.py:138
 msgid "Already in the following Users ToDo list:{0}"
@@ -2157,24 +2197,24 @@ msgstr "همیشه"
 #. Label of the always_bcc (Data) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Always BCC Address"
-msgstr ""
+msgstr "آدرس رونوشت مخفی همیشگی"
 
 #. Label of the add_draft_heading (Check) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "Always add \"Draft\" Heading for printing draft documents"
-msgstr ""
+msgstr "همیشه عنوان «پیش‌نویس» را هنگام چاپ اسناد پیش‌نویس اضافه کنید"
 
 #. Label of the always_use_account_email_id_as_sender (Check) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Always use this email address as sender address"
-msgstr ""
+msgstr "همیشه از این آدرس ایمیل به عنوان آدرس فرستنده استفاده شود"
 
 #. Label of the always_use_account_name_as_sender_name (Check) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Always use this name as sender name"
-msgstr ""
+msgstr "همیشه از این نام به عنوان نام فرستنده استفاده شود"
 
 #. Label of the amend (Check) field in DocType 'Custom DocPerm'
 #. Label of the amend (Check) field in DocType 'DocPerm'
@@ -2221,7 +2261,7 @@ msgstr "اصلاح کننده"
 #. Settings'
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Amendment Naming Override"
-msgstr ""
+msgstr "بازنویسی نام‌گذاری اصلاحیه"
 
 #: frappe/model/document.py:585
 msgid "Amendment Not Allowed"
@@ -2243,7 +2283,7 @@ msgstr "هنگام تنظیم پیش‌فرض‌های نشست خطایی رو�
 #. Description of the 'FavIcon' (Attach) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "An icon file with .ico extension. Should be 16 x 16 px. Generated using a favicon generator. [favicon-generator.org]"
-msgstr ""
+msgstr "یک فایل آیکون با پسوند .ico. باید 16 × 16 پیکسل باشد. با استفاده از یک تولیدکننده فاوآیکون ایجاد می‌شود. [favicon-generator.org]"
 
 #: frappe/templates/includes/oauth_confirmation.html:38
 msgid "An unexpected error occurred while authorizing {}."
@@ -2263,13 +2303,13 @@ msgstr "بالادست‌های"
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Announcement Widget"
-msgstr ""
+msgstr "ابزارک اطلاعیه"
 
 #. Label of the announcements_section (Section Break) field in DocType 'Navbar
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Announcements"
-msgstr ""
+msgstr "اطلاعیه‌ها"
 
 #. Option for the 'Frequency' (Select) field in DocType 'Scheduled Job Type'
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
@@ -2280,7 +2320,7 @@ msgstr "سالانه"
 #. Deletion Request'
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 msgid "Anonymization Matrix"
-msgstr ""
+msgstr "ماتریس ناشناس‌سازی"
 
 #. Label of the anonymous (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -2298,7 +2338,7 @@ msgstr "{0} دیگری با نام {1} وجود دارد، نام دیگری ر�
 #. Description of the 'Raw Commands' (Code) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Any string-based printer languages can be used. Writing raw commands requires knowledge of the printer's native language provided by the printer manufacturer. Please refer to the developer manual provided by the printer manufacturer on how to write their native commands. These commands are rendered on the server side using the Jinja Templating Language."
-msgstr ""
+msgstr "هر زبان چاپگر مبتنی بر رشته قابل استفاده است. نوشتن دستورات خام نیاز به دانش زبان بومی چاپگر دارد که توسط سازنده ارائه شده است. لطفاً به راهنمای توسعه‌دهنده ارائه شده توسط سازنده چاپگر مراجعه کنید. این دستورات در سمت سرور با استفاده از Jinja Templating Language پردازش می‌شوند."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:103
 msgid "Apart from System Manager, roles with Set User Permissions right can set permissions for other users for that Document Type."
@@ -2348,7 +2388,7 @@ msgstr "نام برنامه"
 #. Label of the app_name (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "App Name (Client Name)"
-msgstr ""
+msgstr "نام برنامه (نام کلاینت)"
 
 #: frappe/modules/utils.py:343
 msgid "App not found for module: {0}"
@@ -2365,14 +2405,14 @@ msgstr "برنامه {0} نصب نشده است"
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_domain/email_domain.json
 msgid "Append Emails to Sent Folder"
-msgstr ""
+msgstr "افزودن ایمیل‌ها به پوشه ارسال‌شده"
 
 #. Label of the append_to (Link) field in DocType 'Email Account'
 #. Label of the append_to (Link) field in DocType 'IMAP Folder'
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/imap_folder/imap_folder.json
 msgid "Append To"
-msgstr ""
+msgstr "الحاق به"
 
 #: frappe/email/doctype/email_account/email_account.py:172
 msgid "Append To can be one of {0}"
@@ -2381,7 +2421,7 @@ msgstr "افزودن به می‌تواند یکی از {0} باشد"
 #. Description of the 'Append To' (Link) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Append as communication against this DocType (must have fields: \"Sender\" and \"Subject\"). These fields can be defined in the email settings section of the appended doctype."
-msgstr ""
+msgstr "به عنوان ارتباط به این DocType الحاق کنید (باید دارای فیلدهای \"فرستنده\" و \"موضوع\" باشد). این فیلدها را می‌توان در بخش تنظیمات ایمیل doctype الحاق شده تعریف کرد."
 
 #: frappe/core/doctype/user_permission/user_permission_list.js:105
 msgid "Applicable Document Types"
@@ -2403,7 +2443,7 @@ msgstr "لوگوی برنامه"
 #: frappe/core/doctype/installed_application/installed_application.json
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Application Name"
-msgstr ""
+msgstr "نام برنامه"
 
 #. Label of the app_version (Data) field in DocType 'Installed Application'
 #: frappe/core/doctype/installed_application/installed_application.json
@@ -2412,12 +2452,12 @@ msgstr "نسخه برنامه"
 
 #: frappe/core/doctype/user_invitation/user_invitation.py:195
 msgid "Application is not installed"
-msgstr ""
+msgstr "برنامه نصب نشده است"
 
 #. Label of the doctype_or_field (Select) field in DocType 'Property Setter'
 #: frappe/custom/doctype/property_setter/property_setter.json
 msgid "Applied On"
-msgstr ""
+msgstr "اعمال شده بر"
 
 #. Label of the doc_type (Link) field in DocType 'Permission Type'
 #: frappe/core/doctype/permission_type/permission_type.json
@@ -2426,7 +2466,7 @@ msgstr "اعمال می‌شود به (DocType)"
 
 #: frappe/public/js/form_builder/components/Field.vue:100
 msgid "Apply"
-msgstr ""
+msgstr "اعمال"
 
 #: frappe/public/js/frappe/list/list_view.js:2251
 msgctxt "Button in list view actions menu"
@@ -2439,7 +2479,7 @@ msgstr "اعمال فیلترها"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:284
 msgid "Apply Module Export Filter"
-msgstr ""
+msgstr "اعمال فیلتر صادرات ماژول"
 
 #. Label of the apply_strict_user_permissions (Check) field in DocType 'System
 #. Settings'
@@ -2450,18 +2490,18 @@ msgstr "اعمال مجوزهای سختگیرانه برای کاربران"
 #. Label of the view (Select) field in DocType 'Client Script'
 #: frappe/custom/doctype/client_script/client_script.json
 msgid "Apply To"
-msgstr ""
+msgstr "اعمال بر"
 
 #. Label of the apply_to_all_doctypes (Check) field in DocType 'User
 #. Permission'
 #: frappe/core/doctype/user_permission/user_permission.json
 msgid "Apply To All Document Types"
-msgstr ""
+msgstr "اعمال بر تمام انواع سند"
 
 #. Label of the apply_user_permission_on (Link) field in DocType 'User Type'
 #: frappe/core/doctype/user_type/user_type.json
 msgid "Apply User Permission On"
-msgstr ""
+msgstr "اعمال مجوز کاربر بر"
 
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -2474,7 +2514,7 @@ msgstr "اعمال مجوزهای سند"
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
 #: frappe/core/doctype/docperm/docperm.json
 msgid "Apply this rule if the User is the Owner"
-msgstr ""
+msgstr "اعمال این قانون اگر کاربر مالک باشد"
 
 #: frappe/core/doctype/user_permission/user_permission_list.js:75
 msgid "Apply to all Documents Types"
@@ -2505,7 +2545,7 @@ msgstr "بایگانی"
 #. Option for the 'Status' (Select) field in DocType 'Kanban Board Column'
 #: frappe/desk/doctype/kanban_board_column/kanban_board_column.json
 msgid "Archived"
-msgstr ""
+msgstr "بایگانی شده"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:494
 msgid "Archived Columns"
@@ -2521,7 +2561,7 @@ msgstr "آیا مطمئن هستید که می‌خواهید واگذاری ه�
 
 #: frappe/public/js/frappe/form/grid.js:337
 msgid "Are you sure you want to delete all {0} rows?"
-msgstr ""
+msgstr "آیا مطمئن هستید که می‌خواهید تمام {0} ردیف را حذف کنید؟"
 
 #: frappe/public/js/frappe/form/controls/attach.js:36
 #: frappe/public/js/frappe/form/sidebar/attachments.js:135
@@ -2545,7 +2585,7 @@ msgstr ""
 
 #: frappe/public/js/frappe/web_form/web_form.js:199
 msgid "Are you sure you want to delete this record?"
-msgstr ""
+msgstr "آیا مطمئن هستید که می‌خواهید این رکورد را حذف کنید؟"
 
 #: frappe/public/js/frappe/web_form/web_form.js:187
 msgid "Are you sure you want to discard the changes?"
@@ -2603,7 +2643,7 @@ msgstr "مطمئنی؟"
 #. Label of the arguments (Code) field in DocType 'RQ Job'
 #: frappe/core/doctype/rq_job/rq_job.json
 msgid "Arguments"
-msgstr ""
+msgstr "آرگومان‌ها"
 
 #. Option for the 'Font' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -2635,7 +2675,7 @@ msgstr "اختصاص دادن"
 #. Label of the assign_condition (Code) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Assign Condition"
-msgstr ""
+msgstr "شرط اختصاص"
 
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:189
 msgid "Assign To"
@@ -2654,7 +2694,7 @@ msgstr "اختصاص به گروه کاربر"
 #. 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Assign To Users"
-msgstr ""
+msgstr "اختصاص به کاربران"
 
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:370
 msgid "Assign a user"
@@ -2679,7 +2719,7 @@ msgstr "در این فیلد به مجموعه کاربر اختصاص دهید"
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 msgid "Assigned"
-msgstr ""
+msgstr "اختصاص داده شده"
 
 #. Label of the assigned_by (Link) field in DocType 'ToDo'
 #: frappe/desk/doctype/todo/todo.json frappe/desk/report/todo/todo.py:41
@@ -2706,7 +2746,7 @@ msgstr "اختصاص داده شده به / مالک"
 #. Label of the assignee (Table MultiSelect) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid "Assignee"
-msgstr ""
+msgstr "گیرنده تخصیص"
 
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:379
 msgid "Assigning..."
@@ -2715,12 +2755,12 @@ msgstr "در حال واگذاری..."
 #. Option for the 'Type' (Select) field in DocType 'Notification Log'
 #: frappe/desk/doctype/notification_log/notification_log.json
 msgid "Assignment"
-msgstr ""
+msgstr "تخصیص"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 msgid "Assignment Completed"
-msgstr ""
+msgstr "تخصیص تکمیل شده"
 
 #. Label of the sb (Section Break) field in DocType 'Assignment Rule'
 #. Label of the assignment_days (Table) field in DocType 'Assignment Rule'
@@ -2754,7 +2794,7 @@ msgstr "قانون تخصیص در نوع سند {0} مجاز نیست"
 #. 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Assignment Rules"
-msgstr ""
+msgstr "قوانین تخصیص"
 
 #: frappe/desk/doctype/notification_log/notification_log.py:153
 msgid "Assignment Update on {0}"
@@ -2890,7 +2930,7 @@ msgstr "به محدودیت پیوست رسید"
 #. Label of the attachment_link (HTML) field in DocType 'Notification Log'
 #: frappe/desk/doctype/notification_log/notification_log.json
 msgid "Attachment Link"
-msgstr ""
+msgstr "پیوند پیوست"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -2926,7 +2966,7 @@ msgstr ""
 
 #: frappe/www/attribution.html:9
 msgid "Attribution"
-msgstr ""
+msgstr "انتساب"
 
 #. Name of a report
 #: frappe/custom/report/audit_system_hooks/audit_system_hooks.json
@@ -2941,21 +2981,21 @@ msgstr "مسیر حسابرسی"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/users.json
 msgid "Audits"
-msgstr ""
+msgstr "حسابرسی‌ها"
 
 #. Label of the auth_url_data (Code) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Auth URL Data"
-msgstr ""
+msgstr "داده‌های URL احراز هویت"
 
 #: frappe/integrations/doctype/social_login_key/social_login_key.py:96
 msgid "Auth URL data should be valid JSON"
-msgstr ""
+msgstr "داده‌های URL احراز هویت باید JSON معتبر باشد"
 
 #. Label of the backend_app_flow (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Authenticate as Service Principal"
-msgstr ""
+msgstr "احراز هویت به عنوان سرویس اصلی"
 
 #. Label of the authentication_column (Section Break) field in DocType 'Email
 #. Account'
@@ -2981,12 +3021,12 @@ msgstr "هنگام دریافت ایمیل از حساب ایمیل، احراز
 #. Label of the author (Data) field in DocType 'Help Article'
 #: frappe/website/doctype/help_article/help_article.json
 msgid "Author"
-msgstr ""
+msgstr "نویسنده"
 
 #. Label of the authorization_tab (Tab Break) field in DocType 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Authorization"
-msgstr ""
+msgstr "مجوز"
 
 #. Label of the authorization_code (Password) field in DocType 'Google
 #. Calendar'
@@ -3000,12 +3040,12 @@ msgstr ""
 #: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "Authorization Code"
-msgstr ""
+msgstr "کد مجوز"
 
 #. Label of the authorization_uri (Small Text) field in DocType 'Connected App'
 #: frappe/integrations/doctype/connected_app/connected_app.json
 msgid "Authorization URI"
-msgstr ""
+msgstr "URI مجوز"
 
 #: frappe/templates/includes/oauth_confirmation.html:35
 msgid "Authorization error for {}."
@@ -3014,35 +3054,35 @@ msgstr "خطای مجوز برای {}."
 #. Label of the authorize_api_access (Button) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Authorize API Access"
-msgstr ""
+msgstr "مجوز دسترسی به API"
 
 #. Label of the authorize_api_indexing_access (Button) field in DocType
 #. 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Authorize API Indexing  Access"
-msgstr ""
+msgstr "مجوز دسترسی به ایندکس‌سازی API"
 
 #. Label of the authorize_google_calendar_access (Button) field in DocType
 #. 'Google Calendar'
 #: frappe/integrations/doctype/google_calendar/google_calendar.json
 msgid "Authorize Google Calendar Access"
-msgstr ""
+msgstr "مجوز دسترسی به تقویم Google"
 
 #. Label of the authorize_google_contacts_access (Button) field in DocType
 #. 'Google Contacts'
 #: frappe/integrations/doctype/google_contacts/google_contacts.json
 msgid "Authorize Google Contacts Access"
-msgstr ""
+msgstr "مجوز دسترسی به مخاطبین Google"
 
 #. Label of the authorize_url (Data) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Authorize URL"
-msgstr ""
+msgstr "URL مجوز"
 
 #. Option for the 'Status' (Select) field in DocType 'Integration Request'
 #: frappe/integrations/doctype/integration_request/integration_request.json
 msgid "Authorized"
-msgstr ""
+msgstr "مجاز"
 
 #: frappe/www/attribution.html:20
 msgid "Authors"
@@ -3070,7 +3110,7 @@ msgstr "گزارش خودکار ایمیل"
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Auto Name"
-msgstr ""
+msgstr "نام خودکار"
 
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
@@ -3100,7 +3140,7 @@ msgstr "زمان‌بندی تکرار خودکار"
 #. Name of a DocType
 #: frappe/automation/doctype/auto_repeat_user/auto_repeat_user.json
 msgid "Auto Repeat User"
-msgstr ""
+msgstr "کاربر تکرار خودکار"
 
 #: frappe/public/js/frappe/utils/common.js:443
 msgid "Auto Repeat created for this document"
@@ -3209,7 +3249,7 @@ msgstr "به طور خودکار فیلتری برای داده‌های اخی�
 #. Label of the auto_account_deletion (Int) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Automatically delete account within (hours)"
-msgstr ""
+msgstr "حذف خودکار حساب ظرف (ساعت)"
 
 #. Label of a Desktop Icon
 #. Title of a Workspace Sidebar
@@ -3375,7 +3415,7 @@ msgstr "تصویر پس‌زمینه"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/system.json
 msgid "Background Job"
-msgstr ""
+msgstr "کار پس‌زمینه"
 
 #. Label of a Link in the Build Workspace
 #. Label of the background_jobs_section (Section Break) field in DocType
@@ -3390,12 +3430,12 @@ msgstr "کارهای پس‌زمینه"
 #. Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Background Jobs Check"
-msgstr ""
+msgstr "بررسی کارهای پس‌زمینه"
 
 #. Label of the background_jobs_queue (Autocomplete) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
 msgid "Background Jobs Queue"
-msgstr ""
+msgstr "صف کارهای پس‌زمینه"
 
 #: frappe/public/js/frappe/list/bulk_operations.js:87
 msgid "Background Print (required for >25 documents)"
@@ -3426,7 +3466,7 @@ msgstr "کار پشتیبان گیری از قبل در صف است. یک ایم
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 #: frappe/workspace_sidebar/data.json
 msgid "Backups"
-msgstr ""
+msgstr "پشتیبان‌گیری‌ها"
 
 #. Label of the backups_size (Float) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -3440,32 +3480,32 @@ msgstr "عبارت Cron بد"
 #. Option for the 'Rounding Method' (Select) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Banker's Rounding"
-msgstr ""
+msgstr "گرد کردن بانکی"
 
 #. Option for the 'Rounding Method' (Select) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Banker's Rounding (legacy)"
-msgstr ""
+msgstr "گرد کردن بانکی (قدیمی)"
 
 #. Label of the banner (Section Break) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Banner"
-msgstr ""
+msgstr "بنر"
 
 #. Label of the banner_html (Code) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Banner HTML"
-msgstr ""
+msgstr "بنر HTML"
 
 #. Label of the banner_image (Attach Image) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Banner Image"
-msgstr ""
+msgstr "تصویر بنر"
 
 #. Description of the 'Banner HTML' (Code) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Banner is above the Top Menu Bar."
-msgstr ""
+msgstr "بنر بالای نوار منوی بالا قرار دارد."
 
 #. Option for the 'Type' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -3484,7 +3524,7 @@ msgstr "بارکد"
 #. Label of the base_dn (Data) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 msgid "Base Distinguished Name (DN)"
-msgstr ""
+msgstr "نام متمایز پایه (DN)"
 
 #. Label of the base_url (Data) field in DocType 'Geolocation Settings'
 #. Label of the base_url (Data) field in DocType 'Social Login Key'
@@ -3508,12 +3548,12 @@ msgstr "بر اساس فیلد"
 #. Label of the user (Link) field in DocType 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Based on Permissions For User"
-msgstr ""
+msgstr "بر اساس مجوزهای کاربر"
 
 #. Option for the 'Method' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Basic"
-msgstr ""
+msgstr "پایه"
 
 #. Label of the section_break_3 (Section Break) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -3540,7 +3580,7 @@ msgstr "قبل از حذف"
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Before Discard"
-msgstr ""
+msgstr "قبل از دور انداختن"
 
 #. Option for the 'DocType Event' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
@@ -3602,7 +3642,7 @@ msgstr "بین"
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
 msgid "Billing"
-msgstr ""
+msgstr "صورتحساب"
 
 #: frappe/public/js/frappe/form/templates/contact_list.html:27
 msgid "Billing Contact"
@@ -3611,14 +3651,14 @@ msgstr "مخاطب صورتحساب"
 #. Label of the binary_logging (Data) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Binary Logging"
-msgstr ""
+msgstr "ثبت رخداد باینری"
 
 #. Label of the bio (Small Text) field in DocType 'User'
 #. Label of the bio (Small Text) field in DocType 'About Us Team Member'
 #: frappe/core/doctype/user/user.json
 #: frappe/website/doctype/about_us_team_member/about_us_team_member.json
 msgid "Bio"
-msgstr ""
+msgstr "بیوگرافی"
 
 #. Label of the birth_date (Date) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -3639,7 +3679,7 @@ msgstr "بلوک ماژول"
 #: frappe/core/doctype/module_profile/module_profile.json
 #: frappe/core/doctype/user/user.json
 msgid "Block Modules"
-msgstr ""
+msgstr "بلوک ماژول‌ها"
 
 #. Option for the 'Color' (Select) field in DocType 'DocType State'
 #. Option for the 'Indicator' (Select) field in DocType 'Kanban Board Column'
@@ -3702,7 +3742,7 @@ msgstr "پایین سمت راست"
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json
 msgid "Bounced"
-msgstr ""
+msgstr "برگشت خورده"
 
 #. Label of the brand (Section Break) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -3712,7 +3752,7 @@ msgstr "برند"
 #. Label of the brand_html (Code) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Brand HTML"
-msgstr ""
+msgstr "HTML برند"
 
 #. Label of the banner_image (Attach Image) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -3762,7 +3802,7 @@ msgstr "Brute Force Security"
 #. Label of the bufferpool_size (Data) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Bufferpool Size"
-msgstr ""
+msgstr "اندازه بافرپول"
 
 #. Name of a Workspace
 #. Label of a Desktop Icon
@@ -3853,12 +3893,12 @@ msgstr "رنگ دکمه"
 #. Label of the button_gradients (Check) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Button Gradients"
-msgstr ""
+msgstr "گرادیان دکمه‌ها"
 
 #. Label of the button_rounded_corners (Check) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Button Rounded Corners"
-msgstr ""
+msgstr "گوشه‌های گرد دکمه‌ها"
 
 #. Label of the button_shadows (Check) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
@@ -3889,25 +3929,25 @@ msgstr "بر اساس نام فیلد"
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "By script"
-msgstr ""
+msgstr "توسط اسکریپت"
 
 #. Label of the bypass_restrict_ip_check_if_2fa_enabled (Check) field in
 #. DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Bypass Restricted IP Address Check If Two Factor Auth Enabled"
-msgstr ""
+msgstr "عبور از بررسی آدرس IP محدود شده در صورت فعال بودن احراز هویت دو مرحله‌ای"
 
 #. Label of the bypass_2fa_for_retricted_ip_users (Check) field in DocType
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Bypass Two Factor Auth for users who login from restricted IP Address"
-msgstr ""
+msgstr "عبور از احراز هویت دو مرحله‌ای برای کاربرانی که از آدرس IP محدود شده وارد می‌شوند"
 
 #. Label of the bypass_restrict_ip_check_if_2fa_enabled (Check) field in
 #. DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Bypass restricted IP Address check If Two Factor Auth Enabled"
-msgstr ""
+msgstr "عبور از بررسی آدرس IP محدود شده در صورت فعال بودن احراز هویت دو مرحله‌ای"
 
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -3958,7 +3998,7 @@ msgstr "کلاس CSS"
 #. Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 msgid "CSS selector for the element you want to highlight."
-msgstr ""
+msgstr "انتخابگر CSS برای عنصری که می‌خواهید برجسته کنید."
 
 #. Option for the 'File Type' (Select) field in DocType 'Data Export'
 #. Option for the 'Format' (Select) field in DocType 'Auto Email Report'
@@ -4008,23 +4048,23 @@ msgstr "زنگ زدن"
 #. Label of the call_to_action (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Call To Action"
-msgstr ""
+msgstr "فراخوان اقدام"
 
 #. Label of the call_to_action_url (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Call To Action URL"
-msgstr ""
+msgstr "آدرس فراخوان اقدام"
 
 #. Label of the callback_message (Small Text) field in DocType 'Onboarding
 #. Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "Callback Message"
-msgstr ""
+msgstr "پیام بازخوانی"
 
 #. Label of the callback_title (Data) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "Callback Title"
-msgstr ""
+msgstr "عنوان بازخوانی"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:150
 #: frappe/public/js/frappe/ui/capture.js:335
@@ -4042,7 +4082,7 @@ msgstr "کمپین"
 #. Campaign'
 #: frappe/website/doctype/utm_campaign/utm_campaign.json
 msgid "Campaign Description (Optional)"
-msgstr ""
+msgstr "توضیحات کمپین (اختیاری)"
 
 #: frappe/custom/doctype/custom_field/custom_field.py:413
 msgid "Can not rename as column {0} is already present on DocType."
@@ -4056,11 +4096,11 @@ msgstr "فقط زمانی می‌تواند به قانون نام‌گذاری 
 #. Type'
 #: frappe/core/doctype/user_type/user_type.json
 msgid "Can only list down the document types which has been linked to the User document type."
-msgstr ""
+msgstr "فقط انواع سندهایی قابل نمایش هستند که به نوع سند کاربر متصل شده‌اند."
 
 #: frappe/desk/form/document_follow.py:54
 msgid "Can't follow since changes are not tracked."
-msgstr ""
+msgstr "امکان دنبال کردن وجود ندارد زیرا تغییرات ردیابی نمی‌شوند."
 
 #: frappe/model/rename_doc.py:366
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
@@ -4166,7 +4206,7 @@ msgstr "دسترسی به مسیر فایل {0} امکان پذیر نیست"
 
 #: frappe/core/doctype/file/file.py:150
 msgid "Cannot attach a folder to a document"
-msgstr ""
+msgstr "امکان پیوست کردن پوشه به سند وجود ندارد"
 
 #: frappe/public/js/workflow_builder/utils.js:183
 msgid "Cannot cancel before submitting while transitioning from <b>{0} State</b> to <b>{1} State</b>"
@@ -4187,6 +4227,10 @@ msgstr "نمی‌توان وضعیت docstatus را از 0 (پیش‌نویس) �
 #: frappe/model/document.py:1076
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "نمی‌توان وضعیت docstatus را از 1 (ارائه شده) به 0 (پیش‌نویس) تغییر داد"
+
+#: frappe/model/document.py:1064
+msgid "Cannot change docstatus of non submittable doctype {0}"
+msgstr "امکان تغییر docstatus برای Doctype غیرقابل ارسال {0} وجود ندارد"
 
 #: frappe/public/js/workflow_builder/utils.js:170
 msgid "Cannot change state of Cancelled Document <b>({0} State)</b>"
@@ -4210,7 +4254,7 @@ msgstr "نمی‌توان محیط کار خصوصی از سایر کاربرا�
 
 #: frappe/desk/doctype/desktop_icon/desktop_icon.py:55
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
-msgstr ""
+msgstr "امکان حذف آیکون دسکتاپ '{0}' وجود ندارد زیرا محدود شده است"
 
 #: frappe/core/doctype/file/file.py:209
 msgid "Cannot delete Home and Attachments folders"
@@ -4237,7 +4281,7 @@ msgstr "نمی‌توان فیلد استاندارد <strong>{0}</strong> را 
 #: frappe/public/js/form_builder/components/Section.vue:190
 #: frappe/public/js/form_builder/components/Tabs.vue:56
 msgid "Cannot delete standard field. You can hide it if you want"
-msgstr ""
+msgstr "امکان حذف فیلد استاندارد وجود ندارد. در صورت تمایل می‌توانید آن را مخفی کنید"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:370
 msgid "Cannot delete standard link. You can hide it if you want"
@@ -4338,7 +4382,7 @@ msgstr "اگر مجوز «فقط در صورتی که سازنده» تنظیم 
 
 #: frappe/email/doctype/notification/notification.py:239
 msgid "Cannot set Notification with event {0} on Document Type {1}"
-msgstr ""
+msgstr "امکان تنظیم اعلان با رویداد {0} بر روی نوع سند {1} وجود ندارد"
 
 #: frappe/core/doctype/docshare/docshare.py:67
 msgid "Cannot share {0} with submit permission as the doctype {1} is not submittable"
@@ -4376,7 +4420,7 @@ msgstr "گرفتن"
 #. Label of the card (Link) field in DocType 'Number Card Link'
 #: frappe/desk/doctype/number_card_link/number_card_link.json
 msgid "Card"
-msgstr ""
+msgstr "کارت"
 
 #. Option for the 'Type' (Select) field in DocType 'Workspace Link'
 #: frappe/desk/doctype/workspace_link/workspace_link.json
@@ -4394,7 +4438,7 @@ msgstr "پیوندهای کارت"
 #. Label of the cards (Table) field in DocType 'Dashboard'
 #: frappe/desk/doctype/dashboard/dashboard.json
 msgid "Cards"
-msgstr ""
+msgstr "کارت‌ها"
 
 #. Label of the category (Link) field in DocType 'Help Article'
 #: frappe/public/js/frappe/views/interaction.js:72
@@ -4405,12 +4449,12 @@ msgstr "دسته‌بندی"
 #. Label of the category_description (Text) field in DocType 'Help Category'
 #: frappe/website/doctype/help_category/help_category.json
 msgid "Category Description"
-msgstr ""
+msgstr "توضیحات دسته‌بندی"
 
 #. Label of the category_name (Data) field in DocType 'Help Category'
 #: frappe/website/doctype/help_category/help_category.json
 msgid "Category Name"
-msgstr ""
+msgstr "نام دسته‌بندی"
 
 #. Option for the 'Alignment' (Select) field in DocType 'DocField'
 #. Option for the 'Alignment' (Select) field in DocType 'Custom Field'
@@ -4442,7 +4486,7 @@ msgstr "تغییر تصویر"
 #. Label of the label (Data) field in DocType 'Customize Form'
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Change Label (via Custom Translation)"
-msgstr ""
+msgstr "تغییر برچسب (از طریق ترجمه سفارشی)"
 
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:45
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:141
@@ -4498,7 +4542,7 @@ msgstr "تغییر روش گرد کردن در سایت با داده‌ها م�
 #. Label of the channel (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Channel"
-msgstr ""
+msgstr "کانال"
 
 #. Label of the chart (Link) field in DocType 'Dashboard Chart Link'
 #: frappe/desk/doctype/dashboard_chart_link/dashboard_chart_link.json
@@ -4565,7 +4609,7 @@ msgstr "چت"
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_template_field/web_template_field.json
 msgid "Check"
-msgstr ""
+msgstr "چک‌باکس"
 
 #: frappe/integrations/doctype/webhook/webhook.py:99
 msgid "Check Request URL"
@@ -4583,7 +4627,7 @@ msgstr "برای اطلاعات بیشتر، لاگ خطا را بررسی کن�
 #. 'Workflow Document State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
 msgid "Check this if the Update Value is a formula or expression (e.g. doc.amount * 2). Leave unchecked for plain text values."
-msgstr ""
+msgstr "اگر مقدار به‌روزرسانی یک فرمول یا عبارت است (مثلاً doc.amount * 2) این گزینه را علامت بزنید. برای مقادیر متنی ساده علامت نزنید."
 
 #: frappe/website/doctype/website_settings/website_settings.js:176
 msgid "Check this if you don't want users to sign up for an account on your site. Users won't get desk access unless you explicitly provide it."
@@ -4593,12 +4637,12 @@ msgstr "اگر نمی‌خواهید کاربران برای یک حساب کا�
 #. 'Document Naming Settings'
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Check this if you want to force the user to select a series before saving. There will be no default if you check this."
-msgstr ""
+msgstr "اگر می‌خواهید کاربر قبل از ذخیره‌سازی یک سری انتخاب کند، این گزینه را علامت بزنید. در صورت علامت‌گذاری، مقدار پیش‌فرضی وجود نخواهد داشت."
 
 #. Description of the 'Show Full Number' (Check) field in DocType 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Check to display the full numeric value (e.g., 1,234,567 instead of 1.2M)."
-msgstr ""
+msgstr "برای نمایش مقدار عددی کامل (مثلاً 1,234,567 به جای 1.2M) علامت بزنید."
 
 #: frappe/public/js/frappe/desk.js:237
 msgid "Checking one moment"
@@ -4612,7 +4656,7 @@ msgstr "بررسی این مورد، ردیابی بازدیدهای صفحه ر
 #. DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
 msgid "Checking this will hide custom doctypes and reports cards in Links section"
-msgstr ""
+msgstr "علامت‌گذاری این گزینه، doctypeها و کارت‌های گزارش سفارشی را در بخش لینک‌ها پنهان می‌کند"
 
 #: frappe/website/doctype/web_page/web_page.js:78
 msgid "Checking this will publish the page on your website and it'll be visible to everyone."
@@ -4629,7 +4673,7 @@ msgstr "Child DocType مجاز نیست"
 #. Label of the child_doctype (Data) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 msgid "Child Doctype"
-msgstr ""
+msgstr "DocType فرزند"
 
 #. Label of the child (Check) field in DocType 'Workspace Sidebar Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
@@ -4648,7 +4692,7 @@ msgstr "جداول فرزند در سایر DocTypeها به صورت Grid نم�
 
 #: frappe/database/query.py:1185
 msgid "Child query fields for '{0}' must be a list or tuple."
-msgstr ""
+msgstr "فیلدهای کوئری فرزند برای '{0}' باید یک لیست یا تاپل باشند."
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:651
 msgid "Choose Existing Card or create New Card"
@@ -4672,7 +4716,7 @@ msgstr "یک تصویر انتخاب کن"
 #. DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Choose authentication method to be used by all users"
-msgstr ""
+msgstr "روش احراز هویتی را انتخاب کنید که توسط همه کاربران استفاده شود"
 
 #. Label of the city (Data) field in DocType 'Contact Us Settings'
 #: frappe/contacts/report/addresses_and_contacts/addresses_and_contacts.py:39
@@ -4723,7 +4767,7 @@ msgstr "پاک کردن فیلترها"
 #. Label of the days (Int) field in DocType 'Logs To Clear'
 #: frappe/core/doctype/logs_to_clear/logs_to_clear.json
 msgid "Clear Logs After (days)"
-msgstr ""
+msgstr "پاک کردن گزارش‌ها پس از (روز)"
 
 #: frappe/core/doctype/user_permission/user_permission_list.js:144
 msgid "Clear User Permissions"
@@ -4779,7 +4823,7 @@ msgstr "برای تأیید درخواست خود روی لینک زیر کلی�
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:699
 msgid "Click on {0} to edit"
-msgstr ""
+msgstr "برای ویرایش روی {0} کلیک کنید"
 
 #: frappe/integrations/doctype/google_calendar/google_calendar.py:118
 #: frappe/integrations/doctype/google_contacts/google_contacts.py:41
@@ -4809,7 +4853,7 @@ msgstr "برای تنظیم فیلترها کلیک کنید"
 
 #: frappe/desk/page/desktop/desktop.js:1253
 msgid "Click to edit"
-msgstr ""
+msgstr "برای ویرایش کلیک کنید"
 
 #: frappe/public/js/frappe/list/list_view.js:744
 #: frappe/public/js/frappe/list/list_view.js:764
@@ -4831,7 +4875,7 @@ msgstr "کلاینت"
 #. Label of the client_code_section (Section Break) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json
 msgid "Client Code"
-msgstr ""
+msgstr "کد کلاینت"
 
 #. Label of the sb_client_credentials_section (Section Break) field in DocType
 #. 'Connected App'
@@ -4840,7 +4884,7 @@ msgstr ""
 #: frappe/integrations/doctype/connected_app/connected_app.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Client Credentials"
-msgstr ""
+msgstr "اعتبارنامه‌های کلاینت"
 
 #. Label of the client_id (Data) field in DocType 'Google Settings'
 #. Label of the client_id (Data) field in DocType 'OAuth Client'
@@ -4849,24 +4893,24 @@ msgstr ""
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Client ID"
-msgstr ""
+msgstr "شناسه کلاینت"
 
 #. Label of the client_id (Data) field in DocType 'Connected App'
 #: frappe/integrations/doctype/connected_app/connected_app.json
 msgid "Client Id"
-msgstr ""
+msgstr "شناسه کلاینت"
 
 #. Label of the client_information (Section Break) field in DocType 'Social
 #. Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Client Information"
-msgstr ""
+msgstr "اطلاعات کلاینت"
 
 #. Label of the client_metadata_section (Section Break) field in DocType 'OAuth
 #. Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "Client Metadata"
-msgstr ""
+msgstr "متادیتای کلاینت"
 
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
@@ -4889,7 +4933,7 @@ msgstr "اسکریپت کلاینت"
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Client Secret"
-msgstr ""
+msgstr "سیکرت کلاینت"
 
 #. Option for the 'Token Endpoint Auth Method' (Select) field in DocType 'OAuth
 #. Client'
@@ -4906,12 +4950,12 @@ msgstr ""
 #. Label of the client_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "Client URI"
-msgstr ""
+msgstr "URI کلاینت"
 
 #. Label of the client_urls (Section Break) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Client URLs"
-msgstr ""
+msgstr "URL‌های کلاینت"
 
 #. Label of the client_script (Code) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -4929,11 +4973,11 @@ msgstr "بستن"
 #. Label of the close_condition (Code) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Close Condition"
-msgstr ""
+msgstr "شرط بستن"
 
 #: frappe/public/js/form_builder/components/FieldProperties.vue:99
 msgid "Close properties"
-msgstr ""
+msgstr "بستن ویژگی‌ها"
 
 #. Option for the 'Status' (Select) field in DocType 'Activity Log'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -4943,7 +4987,7 @@ msgstr ""
 #: frappe/core/doctype/communication/communication.json
 #: frappe/desk/doctype/event/event.json frappe/desk/doctype/todo/todo.json
 msgid "Closed"
-msgstr ""
+msgstr "بسته شده"
 
 #: frappe/templates/discussions/comment_box.html:25
 #: frappe/templates/discussions/reply_section.html:53
@@ -4968,7 +5012,7 @@ msgstr "کد"
 #. Code'
 #: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
 msgid "Code Challenge"
-msgstr ""
+msgstr "چالش کد"
 
 #. Label of the code_editor_type (Select) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -4979,7 +5023,7 @@ msgstr "نوع ویرایشگر کد"
 #. Authorization Code'
 #: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json
 msgid "Code challenge method"
-msgstr ""
+msgstr "روش چالش کد"
 
 #: frappe/public/js/frappe/form/form_tour.js:276
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:52
@@ -5089,7 +5133,7 @@ msgstr "ستون <b>{0}</b> از قبل وجود دارد."
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_template_field/web_template_field.json
 msgid "Column Break"
-msgstr ""
+msgstr "شکست ستون"
 
 #: frappe/core/doctype/data_export/exporter.py:141
 msgid "Column Labels:"
@@ -5143,7 +5187,7 @@ msgstr "ستون‌ها بر اساس"
 
 #: frappe/integrations/doctype/oauth_client/oauth_client.py:57
 msgid "Combination of Grant Type (<code>{0}</code>) and Response Type (<code>{1}</code>) not allowed"
-msgstr ""
+msgstr "ترکیب نوع مجوز (<code>{0}</code>) و نوع پاسخ (<code>{1}</code>) مجاز نیست"
 
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -5163,17 +5207,17 @@ msgstr "دیدگاه"
 #. Label of the comment_by (Data) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 msgid "Comment By"
-msgstr ""
+msgstr "نظر توسط"
 
 #. Label of the comment_email (Data) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 msgid "Comment Email"
-msgstr ""
+msgstr "ایمیل نظر"
 
 #. Label of the comment_type (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 msgid "Comment Type"
-msgstr ""
+msgstr "نوع نظر"
 
 #: frappe/desk/form/utils.py:57
 msgid "Comment can only be edited by the owner"
@@ -5181,7 +5225,7 @@ msgstr "نظر فقط توسط مالک قابل ویرایش است"
 
 #: frappe/desk/form/utils.py:73
 msgid "Comment publicity can only be updated by the original author or a System Manager."
-msgstr ""
+msgstr "انتشار نظر فقط توسط نویسنده اصلی یا مدیر سیستم قابل به‌روزرسانی است."
 
 #: frappe/model/meta.py:61 frappe/public/js/frappe/form/controls/comment.js:13
 #: frappe/public/js/frappe/model/meta.js:217
@@ -5193,7 +5237,7 @@ msgstr "دیدگاه‌ها"
 #. Description of the 'Timeline Field' (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "Comments and Communications will be associated with this linked document"
-msgstr ""
+msgstr "نظرات و ارتباطات با این سند مرتبط مرتبط خواهند شد"
 
 #: frappe/templates/includes/comments/comments.py:51
 msgid "Comments cannot have links or email addresses"
@@ -5207,12 +5251,12 @@ msgstr "گرد کردن تجاری"
 #. Label of the commit (Check) field in DocType 'System Console'
 #: frappe/desk/doctype/system_console/system_console.json
 msgid "Commit"
-msgstr ""
+msgstr "تأیید"
 
 #. Label of the committed (Check) field in DocType 'Console Log'
 #: frappe/desk/doctype/console_log/console_log.json
 msgid "Committed"
-msgstr ""
+msgstr "تأیید شده"
 
 #: frappe/utils/password_strength.py:176
 msgid "Common names and surnames are easy to guess."
@@ -5255,11 +5299,11 @@ msgstr "لاگ‌های ارتباطی"
 #. Label of the communication_type (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json
 msgid "Communication Type"
-msgstr ""
+msgstr "نوع ارتباط"
 
 #: frappe/integrations/frappe_providers/frappecloud_billing.py:34
 msgid "Communication secret not set"
-msgstr ""
+msgstr "رمز ارتباط تنظیم نشده است"
 
 #. Name of a DocType
 #: frappe/website/doctype/company_history/company_history.json
@@ -5330,17 +5374,17 @@ msgstr "تکمیل شده"
 #. Label of the completed_by_role (Link) field in DocType 'Workflow Action'
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
 msgid "Completed By Role"
-msgstr ""
+msgstr "تکمیل شده توسط نقش"
 
 #. Label of the completed_by (Link) field in DocType 'Workflow Action'
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
 msgid "Completed By User"
-msgstr ""
+msgstr "تکمیل شده توسط کاربر"
 
 #. Option for the 'Type' (Select) field in DocType 'Web Template'
 #: frappe/website/doctype/web_template/web_template.json
 msgid "Component"
-msgstr ""
+msgstr "مؤلفه"
 
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:184
 msgid "Compose Email"
@@ -5377,7 +5421,7 @@ msgstr "شرط"
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Condition JSON"
-msgstr ""
+msgstr "شرط JSON"
 
 #. Label of the condition_type (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -5395,7 +5439,7 @@ msgstr "توضیحات شرط"
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
 msgid "Conditions"
-msgstr ""
+msgstr "شرایط"
 
 #. Label of the config_section (Section Break) field in DocType 'OAuth
 #. Settings'
@@ -5438,7 +5482,7 @@ msgstr "نحوه نامگذاری اسناد اصلاح‌شده را پیکرب
 #. Description of a DocType
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Configure various aspects of how document naming works like naming series, current counter."
-msgstr ""
+msgstr "جنبه‌های مختلف نحوه نام‌گذاری اسناد مانند سری‌های نام‌گذاری و شمارنده فعلی را پیکربندی کنید."
 
 #: frappe/core/doctype/user/user.js:411 frappe/public/js/frappe/dom.js:366
 #: frappe/www/update-password.html:66
@@ -5704,11 +5748,11 @@ msgstr "{0} {1} در کلیپ‌بورد کپی شد"
 
 #: frappe/public/js/frappe/ui/toolbar/about.js:69
 msgid "Copy Apps Version"
-msgstr ""
+msgstr "کپی نسخه برنامه‌ها"
 
 #: frappe/public/js/frappe/views/file/file_view.js:299
 msgid "Copy File URL"
-msgstr ""
+msgstr "کپی آدرس فایل"
 
 #: frappe/public/js/frappe/form/templates/timeline_message_box.html:93
 msgid "Copy Link"
@@ -5716,7 +5760,7 @@ msgstr "کپی کردن لینک"
 
 #: frappe/website/doctype/web_form/web_form.js:29
 msgid "Copy embed code"
-msgstr ""
+msgstr "کپی کد جاسازی"
 
 #: frappe/public/js/frappe/request.js:622
 msgid "Copy error to clipboard"
@@ -5735,7 +5779,7 @@ msgstr "کپی کردن توکن در کلیپ بورد"
 #. Label of the copyright (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Copyright"
-msgstr ""
+msgstr "حق نشر"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:125
 msgid "Core DocTypes cannot be customized."
@@ -5747,7 +5791,7 @@ msgstr "ماژول‌های اصلی {0} را نمی‌توان در جستجو�
 
 #: frappe/printing/page/print/print.js:681
 msgid "Correct version :"
-msgstr ""
+msgstr "نسخه صحیح:"
 
 #: frappe/email/smtp.py:80
 msgid "Could not connect to outgoing email server"
@@ -5763,7 +5807,7 @@ msgstr "ستون {0} به فیلد {1} نگاشت نشد"
 
 #: frappe/database/query.py:1088
 msgid "Could not parse field: {0}"
-msgstr ""
+msgstr "تجزیه فیلد امکان‌پذیر نیست: {0}"
 
 #: frappe/utils/pdf_generator/chrome_pdf_generator.py:168
 msgid "Could not start Chromium. Check logs for details."
@@ -5804,7 +5848,7 @@ msgstr "فیلتر شمارش"
 
 #: frappe/public/js/frappe/form/dashboard.js:520
 msgid "Count of linked documents"
-msgstr ""
+msgstr "تعداد اسناد مرتبط"
 
 #. Label of the counter (Int) field in DocType 'Document Naming Rule'
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
@@ -5886,12 +5930,12 @@ msgstr "نمودار ایجاد کنید"
 
 #: frappe/public/js/form_builder/components/controls/TableControl.vue:62
 msgid "Create Child Doctype"
-msgstr ""
+msgstr "ایجاد نوع سند فرعی"
 
 #. Label of the create_contact (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Create Contacts from Incoming Emails"
-msgstr ""
+msgstr "ایجاد مخاطبین از ایمیل‌های دریافتی"
 
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
@@ -5901,7 +5945,7 @@ msgstr "ایجاد ثبت"
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:59
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:195
 msgid "Create Letter Head"
-msgstr ""
+msgstr "ایجاد سربرگ"
 
 #. Label of the create_log (Check) field in DocType 'Scheduled Job Type'
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
@@ -5999,11 +6043,11 @@ msgstr "ایجاد شده توسط"
 
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:172
 msgid "Created By You"
-msgstr ""
+msgstr "ایجاد شده توسط شما"
 
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:173
 msgid "Created By {0}"
-msgstr ""
+msgstr "ایجاد شده توسط {0}"
 
 #: frappe/workflow/doctype/workflow/workflow.py:65
 msgid "Created Custom Field {0} in {1}"
@@ -6039,11 +6083,11 @@ msgstr ""
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Cron Format"
-msgstr ""
+msgstr "فرمت Cron"
 
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:62
 msgid "Cron format is required for job types with Cron frequency."
-msgstr ""
+msgstr "فرمت Cron برای انواع وظایف با فرکانس Cron الزامی است."
 
 #: frappe/public/js/frappe/file_uploader/ImageCropper.vue:34
 msgid "Crop"
@@ -6088,22 +6132,22 @@ msgstr "واحد پول"
 #. Label of the currency_name (Data) field in DocType 'Currency'
 #: frappe/geo/doctype/currency/currency.json
 msgid "Currency Name"
-msgstr ""
+msgstr "نام واحد پول"
 
 #. Label of the currency_precision (Select) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Currency Precision"
-msgstr ""
+msgstr "دقت واحد پول"
 
 #. Description of a DocType
 #: frappe/geo/doctype/currency/currency.json
 msgid "Currency list stores the currency value, its symbol and fraction unit"
-msgstr ""
+msgstr "فهرست واحد پول، مقدار واحد پول، نماد و واحد کسری آن را ذخیره می‌کند"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
 msgid "Current"
-msgstr ""
+msgstr "فعلی"
 
 #. Label of the current_index (Int) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
@@ -6113,7 +6157,7 @@ msgstr "شاخص فعلی"
 #. Label of the current_job_id (Link) field in DocType 'RQ Worker'
 #: frappe/core/doctype/rq_worker/rq_worker.json
 msgid "Current Job ID"
-msgstr ""
+msgstr "شناسه کار فعلی"
 
 #. Label of the current_value (Int) field in DocType 'Document Naming Settings'
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
@@ -6155,19 +6199,19 @@ msgstr "سفارشی"
 #. Label of the custom_base_url (Check) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Custom Base URL"
-msgstr ""
+msgstr "URL پایه سفارشی"
 
 #. Label of the custom_block_name (Link) field in DocType 'Workspace Custom
 #. Block'
 #: frappe/desk/doctype/workspace_custom_block/workspace_custom_block.json
 msgid "Custom Block Name"
-msgstr ""
+msgstr "نام بلوک سفارشی"
 
 #. Label of the custom_blocks_tab (Tab Break) field in DocType 'Workspace'
 #. Label of the custom_blocks (Table) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
 msgid "Custom Blocks"
-msgstr ""
+msgstr "بلوک‌های سفارشی"
 
 #. Label of the css (Code) field in DocType 'Print Format'
 #. Label of the custom_css (Code) field in DocType 'Web Form'
@@ -6180,7 +6224,7 @@ msgstr "CSS سفارشی"
 #. 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Custom Configuration"
-msgstr ""
+msgstr "پیکربندی سفارشی"
 
 #. Label of the custom_delimiters (Check) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
@@ -6195,7 +6239,7 @@ msgstr "سفارشی DocPerm"
 #. Label of the custom_select_doctypes (Table) field in DocType 'User Type'
 #: frappe/core/doctype/user_type/user_type.json
 msgid "Custom Document Types (Select Permission)"
-msgstr ""
+msgstr "انواع سند سفارشی (مجوز انتخاب)"
 
 #: frappe/core/doctype/user_type/user_type.py:106
 msgid "Custom Document Types Limit Exceeded"
@@ -6230,18 +6274,18 @@ msgstr "فیلدهای سفارشی را نمی‌توان به DocType های �
 #. Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Custom Footer"
-msgstr ""
+msgstr "پاورقی سفارشی"
 
 #. Label of the custom_format (Check) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Custom Format"
-msgstr ""
+msgstr "قالب سفارشی"
 
 #. Label of the ldap_custom_group_search (Data) field in DocType 'LDAP
 #. Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 msgid "Custom Group Search"
-msgstr ""
+msgstr "جستجوی گروهی سفارشی"
 
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.py:122
 msgid "Custom Group Search if filled needs to contain the user placeholder {0}, eg uid={0},ou=users,dc=example,dc=com"
@@ -6277,7 +6321,7 @@ msgstr "برچسب سفارشی"
 #. Label of the custom_menu (Table) field in DocType 'Portal Settings'
 #: frappe/website/doctype/portal_settings/portal_settings.json
 msgid "Custom Menu Items"
-msgstr ""
+msgstr "موارد منوی سفارشی"
 
 #. Label of the custom_options (Code) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -6287,7 +6331,7 @@ msgstr "گزینه‌های سفارشی"
 #. Label of the custom_overrides (Code) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Custom Overrides"
-msgstr ""
+msgstr "بازنویسی‌های سفارشی"
 
 #. Option for the 'Report Type' (Select) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json
@@ -6306,13 +6350,13 @@ msgstr "نقش سفارشی"
 #. Label of the custom_scss (Code) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Custom SCSS"
-msgstr ""
+msgstr "SCSS سفارشی"
 
 #. Label of the custom_sidebar_menu (Section Break) field in DocType 'Portal
 #. Settings'
 #: frappe/website/doctype/portal_settings/portal_settings.json
 msgid "Custom Sidebar Menu"
-msgstr ""
+msgstr "منوی نوار کناری سفارشی"
 
 #. Label of a Link in the Build Workspace
 #: frappe/core/workspace/build/build.json
@@ -6325,7 +6369,7 @@ msgstr "فیلد سفارشی با موفقیت به {0} تغییر نام دا�
 
 #: frappe/api/v2.py:172
 msgid "Custom get_list method for {0} must return a QueryBuilder object or None, got {1}"
-msgstr ""
+msgstr "متد سفارشی get_list برای {0} باید یک شیء QueryBuilder یا None برگرداند، {1} دریافت شد"
 
 #. Label of the custom (Check) field in DocType 'DocType'
 #. Label of the custom (Check) field in DocType 'Website Theme'
@@ -6428,7 +6472,7 @@ msgstr "فیروزه‌ای"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "DELAY"
-msgstr ""
+msgstr "تأخیر"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #. Option for the 'Request Method' (Select) field in DocType 'Webhook'
@@ -6488,7 +6532,7 @@ msgstr "رویدادهای روزانه باید در همان روز به پا�
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Daily Long"
-msgstr ""
+msgstr "روزانه بلند"
 
 #. Option for the 'Frequency' (Select) field in DocType 'Scheduled Job Type'
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
@@ -6583,7 +6627,7 @@ msgstr "تنظیمات داشبورد"
 
 #: frappe/public/js/frappe/list/base_list.js:205
 msgid "Dashboard View"
-msgstr ""
+msgstr "نمای داشبورد"
 
 #. Label of the tab_break_2 (Tab Break) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
@@ -6783,17 +6827,17 @@ msgstr "روزها"
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Days After"
-msgstr ""
+msgstr "روز بعد"
 
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Days Before"
-msgstr ""
+msgstr "روز قبل"
 
 #. Label of the days_in_advance (Int) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Days Before or After"
-msgstr ""
+msgstr "روز قبل یا بعد"
 
 #: frappe/public/js/frappe/request.js:253
 msgid "Deadlock Occurred"
@@ -6819,11 +6863,11 @@ msgstr "{0} عزیز"
 #. Label of the debug_log (Code) field in DocType 'Scheduled Job Log'
 #: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
 msgid "Debug Log"
-msgstr ""
+msgstr "گزارش اشکال‌زدایی"
 
 #: frappe/public/js/frappe/views/reports/report_utils.js:318
 msgid "Decimal Separator must be '.' when Quoting is set to Non-numeric"
-msgstr ""
+msgstr "جداکننده اعشار باید '.' باشد وقتی نقل‌قول روی غیرعددی تنظیم شده است"
 
 #: frappe/public/js/frappe/views/reports/report_utils.js:310
 msgid "Decimal Separator must be a single character"
@@ -6858,7 +6902,7 @@ msgstr "الگوی آدرس پیش‌فرض را نمی‌توان حذف کرد
 #. Settings'
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Default Amendment Naming"
-msgstr ""
+msgstr "نام‌گذاری پیش‌فرض اصلاحیه"
 
 #. Label of the default_app (Select) field in DocType 'System Settings'
 #. Label of the default_app (Select) field in DocType 'User'
@@ -6872,7 +6916,7 @@ msgstr "برنامه پیش‌فرض"
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Default Email Template"
-msgstr ""
+msgstr "الگوی ایمیل پیش‌فرض"
 
 #: frappe/email/doctype/email_account/email_account_list.js:13
 msgid "Default Inbox"
@@ -6898,7 +6942,7 @@ msgstr "سربرگ پیش‌فرض"
 #: frappe/core/doctype/amended_document_naming_settings/amended_document_naming_settings.json
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Default Naming"
-msgstr ""
+msgstr "نام‌گذاری پیش‌فرض"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
@@ -6909,7 +6953,7 @@ msgstr "خروجی پیش‌فرض"
 #. Label of the default_portal_home (Data) field in DocType 'Portal Settings'
 #: frappe/website/doctype/portal_settings/portal_settings.json
 msgid "Default Portal Home"
-msgstr ""
+msgstr "صفحه اصلی پورتال پیش‌فرض"
 
 #. Label of the default_print_format (Data) field in DocType 'DocType'
 #. Label of the default_print_format (Link) field in DocType 'Report'
@@ -6918,22 +6962,22 @@ msgstr ""
 #: frappe/core/doctype/report/report.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Default Print Format"
-msgstr ""
+msgstr "قالب چاپ پیش‌فرض"
 
 #. Label of the default_print_language (Link) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Default Print Language"
-msgstr ""
+msgstr "زبان چاپ پیش‌فرض"
 
 #. Label of the default_redirect_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "Default Redirect URI"
-msgstr ""
+msgstr "URI تغییر مسیر پیش‌فرض"
 
 #. Label of the default_role (Link) field in DocType 'Portal Settings'
 #: frappe/website/doctype/portal_settings/portal_settings.json
 msgid "Default Role at Time of Signup"
-msgstr ""
+msgstr "نقش پیش‌فرض هنگام ثبت‌نام"
 
 #: frappe/email/doctype/email_account/email_account_list.js:16
 msgid "Default Sending"
@@ -7119,7 +7163,7 @@ msgstr "حذف همه"
 
 #: frappe/public/js/frappe/form/grid.js:385
 msgid "Delete all {0} rows"
-msgstr ""
+msgstr "حذف همه {0} ردیف"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:978
 msgid "Delete and Generate New"
@@ -7151,7 +7195,7 @@ msgstr ""
 
 #: frappe/public/js/frappe/form/grid.js:255
 msgid "Delete row"
-msgstr ""
+msgstr "حذف ردیف"
 
 #: frappe/public/js/form_builder/components/Section.vue:132
 msgctxt "Button text"
@@ -7179,7 +7223,7 @@ msgstr "{0} آیتم برای همیشه حذف شود؟"
 
 #: frappe/public/js/frappe/form/grid.js:258
 msgid "Delete {0} rows"
-msgstr ""
+msgstr "حذف {0} ردیف"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #. Option for the 'Status' (Select) field in DocType 'Personal Data Deletion
@@ -7244,7 +7288,7 @@ msgstr "گزینه‌های جداکننده"
 
 #: frappe/utils/csvutils.py:77
 msgid "Delimiter detection failed. Try to enable custom delimiters and adjust the delimiter options as per your data."
-msgstr ""
+msgstr "تشخیص جداکننده ناموفق بود. سعی کنید جداکننده‌های سفارشی را فعال کرده و گزینه‌های جداکننده را مطابق با داده‌های خود تنظیم کنید."
 
 #: frappe/public/js/frappe/views/reports/report_utils.js:306
 msgid "Delimiter must be a single character"
@@ -7258,7 +7302,7 @@ msgstr "وضعیت تحویل"
 #. Label of the dsn_notify_type (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Delivery Status Notification Type"
-msgstr ""
+msgstr "نوع اعلان وضعیت تحویل"
 
 #. Option for the 'Sign ups' (Select) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
@@ -7345,7 +7389,7 @@ msgstr "شرح"
 #. 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "Description to inform the user about any action that is going to be performed"
-msgstr ""
+msgstr "توضیحاتی برای اطلاع‌رسانی به کاربر درباره هر عملیاتی که قرار است انجام شود"
 
 #. Label of the designation (Data) field in DocType 'Contact'
 #: frappe/contacts/doctype/contact/contact.json
@@ -7637,12 +7681,12 @@ msgstr "دور انداختن؟"
 
 #: frappe/desk/form/save.py:85
 msgid "Discarded"
-msgstr ""
+msgstr "دور انداخته شد"
 
 #. Description of the 'Suggested Indexes' (Table) field in DocType 'Recorder'
 #: frappe/core/doctype/recorder/recorder.json
 msgid "Disclaimer: These indexes are suggested based on data and queries performed during this recording. These suggestions may or may not help."
-msgstr ""
+msgstr "سلب مسئولیت: این شاخص‌ها بر اساس داده‌ها و پرس‌وجوهای انجام‌شده در طول این ضبط پیشنهاد شده‌اند. این پیشنهادات ممکن است مفید باشند یا نباشند."
 
 #. Name of a DocType
 #: frappe/website/doctype/discussion_reply/discussion_reply.json
@@ -7675,12 +7719,12 @@ msgstr "رد"
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Display"
-msgstr ""
+msgstr "نمایش"
 
 #. Label of the depends_on (Code) field in DocType 'Web Form Field'
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Display Depends On"
-msgstr ""
+msgstr "نمایش بستگی دارد به"
 
 #. Label of the depends_on (Code) field in DocType 'DocField'
 #. Label of the display_depends_on (Code) field in DocType 'Workspace Sidebar
@@ -7703,7 +7747,7 @@ msgstr "کاربر جدید ایجاد نکنید"
 #. Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 msgid "Do not create new user if user with email does not exist in the system"
-msgstr ""
+msgstr "در صورتی که کاربری با این ایمیل در سیستم وجود نداشته باشد، کاربر جدید ایجاد نکنید"
 
 #: frappe/public/js/frappe/form/grid.js:1311
 msgid "Do not edit headers which are preset in the template"
@@ -7724,12 +7768,12 @@ msgstr "آیا می‌خواهید همه اسناد پیوند شده را لغ
 #. Label of the webhook_docevent (Select) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
 msgid "Doc Event"
-msgstr ""
+msgstr "رویداد سند"
 
 #. Label of the sb_doc_events (Section Break) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
 msgid "Doc Events"
-msgstr ""
+msgstr "رویدادهای سند"
 
 #. Label of the doc_status (Select) field in DocType 'Workflow Document State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
@@ -7739,7 +7783,7 @@ msgstr "وضعیت سند"
 #: frappe/public/js/workflow_builder/store.js:165
 #: frappe/workflow/doctype/workflow/workflow.js:141
 msgid "Doc Status Reset"
-msgstr ""
+msgstr "بازنشانی وضعیت سند"
 
 #. Name of a DocType
 #. Option for the 'Applied On' (Select) field in DocType 'Property Setter'
@@ -7763,7 +7807,10 @@ msgid "DocStatus of the following states have changed:<br><strong>{0}</strong><b
 "\t\t\t\tDo you want to update the docstatus of existing documents in those states?<br>\n"
 "\t\t\t\tThis does not undo any effect bought in by the document's existing docstatus.\n"
 "\t\t\t\t"
-msgstr ""
+msgstr "وضعیت سند (DocStatus) حالت‌های زیر تغییر کرده است:<br><strong>{0}</strong><br>\n"
+"\t\t\t\tآیا می‌خواهید وضعیت سند (docstatus) اسناد موجود در آن حالت‌ها را به‌روزرسانی کنید؟<br>\n"
+"\t\t\t\tاین کار هیچ اثری که توسط وضعیت سند فعلی ایجاد شده است را بازگردانی نمی‌کند.\n"
+"\t\t\t\t"
 
 #. Label of the document_type (Link) field in DocType 'Amended Document Naming
 #. Settings'
@@ -7829,7 +7876,7 @@ msgstr "DocType Action"
 #. Label of the doctype_event (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "DocType Event"
-msgstr ""
+msgstr "رویداد DocType"
 
 #. Name of a DocType
 #: frappe/custom/doctype/doctype_layout/doctype_layout.json
@@ -7850,7 +7897,7 @@ msgstr "پیوند DocType"
 
 #: frappe/public/js/form_builder/components/Field.vue:159
 msgid "DocType Missing"
-msgstr ""
+msgstr "DocType موجود نیست"
 
 #. Name of a DocType
 #. Option for the 'Applied On' (Select) field in DocType 'Property Setter'
@@ -7863,7 +7910,7 @@ msgstr "حالت DocType"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/public/js/frappe/widgets/widget_dialog.js:479
 msgid "DocType View"
-msgstr ""
+msgstr "نمای DocType"
 
 #: frappe/core/doctype/doctype/doctype.py:671
 msgid "DocType can not be merged"
@@ -8016,7 +8063,7 @@ msgstr "نام سند"
 
 #: frappe/client.py:437
 msgid "Document Name must not be empty"
-msgstr ""
+msgstr "نام سند نباید خالی باشد"
 
 #. Name of a DocType
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
@@ -8067,7 +8114,7 @@ msgstr "کلید اشتراک سند"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Document Share Key Expiry (in Days)"
-msgstr ""
+msgstr "انقضای کلید اشتراک سند (به روز)"
 
 #. Name of a report
 #. Label of a Link in the Users Workspace
@@ -8084,7 +8131,7 @@ msgstr "گزارش اشتراک سند"
 #: frappe/custom/doctype/customize_form/customize_form.json
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "Document States"
-msgstr ""
+msgstr "وضعیت‌های سند"
 
 #: frappe/model/meta.py:54 frappe/public/js/frappe/model/meta.js:210
 #: frappe/public/js/frappe/model/model.js:137
@@ -8094,7 +8141,7 @@ msgstr "وضعیت سند"
 #. Label of the tag (Link) field in DocType 'Tag Link'
 #: frappe/desk/doctype/tag_link/tag_link.json
 msgid "Document Tag"
-msgstr ""
+msgstr "برچسب سند"
 
 #. Label of the title (Data) field in DocType 'Tag Link'
 #: frappe/desk/doctype/tag_link/tag_link.json
@@ -8187,7 +8234,7 @@ msgstr "انواع سند (فقط مجوزها را انتخاب کنید)"
 #. Label of the section_break_2 (Section Break) field in DocType 'User Type'
 #: frappe/core/doctype/user_type/user_type.json
 msgid "Document Types and Permissions"
-msgstr ""
+msgstr "انواع سند و مجوزها"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
 #: frappe/model/document.py:2154
@@ -8443,7 +8490,7 @@ msgstr "برای افزودن عناصر را از نوار کناری بکشی�
 
 #: frappe/public/js/workflow_builder/WorkflowBuilder.vue:296
 msgid "Drag to add state"
-msgstr ""
+msgstr "برای افزودن حالت بکشید"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:189
 msgid "Drop files here"
@@ -8453,17 +8500,17 @@ msgstr "فایل‌ها را اینجا رها کنید"
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Dropdowns"
-msgstr ""
+msgstr "منوهای کشویی"
 
 #. Label of the date (Date) field in DocType 'ToDo'
 #: frappe/desk/doctype/todo/todo.json
 msgid "Due Date"
-msgstr ""
+msgstr "تاریخ سررسید"
 
 #. Label of the due_date_based_on (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Due Date Based On"
-msgstr ""
+msgstr "تاریخ سررسید بر اساس"
 
 #: frappe/public/js/frappe/form/grid_row_form.js:56
 #: frappe/public/js/frappe/form/toolbar.js:445
@@ -8488,19 +8535,19 @@ msgstr "ردیف فعلی تکراری"
 
 #: frappe/public/js/form_builder/components/Field.vue:250
 msgid "Duplicate field"
-msgstr ""
+msgstr "تکرار فیلد"
 
 #: frappe/public/js/frappe/form/grid.js:256
 msgid "Duplicate row"
-msgstr ""
+msgstr "تکرار ردیف"
 
 #: frappe/public/js/frappe/form/grid.js:96
 msgid "Duplicate rows"
-msgstr ""
+msgstr "تکرار ردیف‌ها"
 
 #: frappe/public/js/frappe/form/grid.js:259
 msgid "Duplicate {0} rows"
-msgstr ""
+msgstr "تکرار {0} ردیف"
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Label of the duration (Float) field in DocType 'Recorder'
@@ -8526,7 +8573,7 @@ msgstr "پویا"
 
 #: frappe/www/list.py:232
 msgid "Dynamic Filter Error"
-msgstr ""
+msgstr "خطای فیلتر پویا"
 
 #. Label of the dynamic_filters_section (Section Break) field in DocType
 #. 'Dashboard Chart'
@@ -8535,7 +8582,7 @@ msgstr ""
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Dynamic Filters"
-msgstr ""
+msgstr "فیلترهای پویا"
 
 #. Label of the dynamic_filters_json (Code) field in DocType 'Dashboard Chart'
 #. Label of the dynamic_filters_json (Code) field in DocType 'Number Card'
@@ -8544,13 +8591,13 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Dynamic Filters JSON"
-msgstr ""
+msgstr "فیلترهای پویا JSON"
 
 #. Label of the dynamic_filters_section (Section Break) field in DocType
 #. 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Dynamic Filters Section"
-msgstr ""
+msgstr "بخش فیلترهای پویا"
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Name of a DocType
@@ -8571,17 +8618,17 @@ msgstr "لینک پویا"
 #. 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Dynamic Report Filters"
-msgstr ""
+msgstr "فیلترهای گزارش پویا"
 
 #. Label of the dynamic_route (Check) field in DocType 'Web Page'
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Dynamic Route"
-msgstr ""
+msgstr "مسیر پویا"
 
 #. Label of the dynamic_template (Check) field in DocType 'Web Page'
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Dynamic Template"
-msgstr ""
+msgstr "قالب پویا"
 
 #: frappe/public/js/frappe/form/grid_row_form.js:72
 msgid "ESC"

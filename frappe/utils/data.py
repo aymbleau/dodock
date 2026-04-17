@@ -1604,14 +1604,22 @@ def money_in_words(
 			else _(currency_title, context="Currency") + " " + _("Zero")
 		)
 	elif main == "0":
-		out = f"{fraction_in_words()} {fraction_currency}"
+		out = f"{fraction_in_words()} {_(fraction_currency, context='Currency')}"
 	else:
 		if symbol_on_right:
 			out = in_words(main, in_million).title() + " " + _(currency_title, context="Currency")
 		else:
 			out = _(currency_title, context="Currency") + " " + in_words(main, in_million).title()
 		if cint(fraction):
-			out = out + " " + _("and") + " " + fraction_in_words() + " " + fraction_currency
+			out = (
+				out
+				+ " "
+				+ _("and")
+				+ " "
+				+ fraction_in_words()
+				+ " "
+				+ _(fraction_currency, context="Currency")
+			)
 
 	return _("{0}.", context="Money in words").format(out)
 

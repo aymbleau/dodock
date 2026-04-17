@@ -983,7 +983,7 @@ def get_perm_info(role: str):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def update_password(
-	new_password: str, logout_all_sessions: int = 0, key: str = None, old_password: str = None
+	new_password: str, logout_all_sessions: int = 0, key: str | None = None, old_password: str | None = None
 ):
 	"""Update password for the current user.
 	Args:
@@ -1227,7 +1227,7 @@ def reset_password(user: str) -> None:
 		user_doc: User = frappe.get_doc("User", user)
 		if user_doc.name != "Administrator" and user_doc.enabled:
 			user_doc.validate_reset_password()
-			user_doc.reset_password(send_email=True)
+			user_doc._reset_password(send_email=True)
 		# For Administrator or disabled users: silently skip — same response below
 	except frappe.DoesNotExistError:
 		frappe.clear_messages()

@@ -34,6 +34,10 @@ class CustomHTMLBlock(Document):
 		if not has_common(frappe.get_roles(), ["Administrator", "System Manager", "Workspace Manager"]):
 			self.private = 1
 
+	def on_update(self):
+		if frappe.conf.developer_mode and self.is_standard:
+			export_to_files(record_list=[["Custom HTML Block", self.name]], record_module=self.module)
+
 
 @frappe.whitelist()
 def get_custom_blocks_for_user(

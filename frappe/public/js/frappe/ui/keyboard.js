@@ -205,6 +205,7 @@ frappe.ui.keys.add_shortcut({
 		return false;
 	},
 	description: __("Open Awesomebar"),
+	ignore_inputs: true,
 });
 
 frappe.ui.keys.add_shortcut({
@@ -215,7 +216,8 @@ frappe.ui.keys.add_shortcut({
 		frappe.desktop_launcher.toggle();
 		return false;
 	},
-	description: __("Toggle Launcher"),
+	description: __("Open Awesomebar"),
+	ignore_inputs: true,
 });
 
 frappe.ui.keys.add_shortcut({

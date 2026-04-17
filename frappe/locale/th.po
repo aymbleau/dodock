@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-12 09:45+0000\n"
-"PO-Revision-Date: 2026-04-15 16:26\n"
+"PO-Revision-Date: 2026-04-16 16:38\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Thai\n"
 "MIME-Version: 1.0\n"
@@ -4443,7 +4443,7 @@ msgstr "ไม่สามารถแก้ไขเอกสารที่ถ
 
 #: frappe/website/doctype/web_form/web_form.js:367
 msgid "Cannot edit filters for standard Web Forms"
-msgstr ""
+msgstr "ไม่สามารถแก้ไขฟิลเตอร์สำหรับเว็บฟอร์มมาตรฐานได้"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:378
 msgid "Cannot edit filters for standard charts"
@@ -9271,11 +9271,15 @@ msgstr "คิวอีเมลถูกระงับชั่วคราว
 
 #: frappe/public/js/frappe/views/communication.js:955
 msgid "Email sending undone"
-msgstr ""
+msgstr "เลิกทำการส่งอีเมลแล้ว"
 
 #: frappe/email/doctype/email_queue/email_queue.py:199
 msgid "Email size {0:.2f} MB exceeds the maximum allowed size of {1:.2f} MB"
-msgstr ""
+msgstr "ขนาดอีเมล {0:.2f} MB เกินขนาดสูงสุดที่อนุญาต {1:.2f} MB"
+
+#: frappe/core/doctype/communication/email.py:349
+msgid "Email undo window is over. Cannot undo email."
+msgstr "หมดเวลาเลิกทำอีเมลแล้ว ไม่สามารถเลิกทำอีเมลได้"
 
 #. Label of the section_break_udjs (Section Break) field in DocType 'System
 #. Health Report'
@@ -9682,7 +9686,7 @@ msgstr "ป้อนพารามิเตอร์ URL แบบคงที�
 
 #: frappe/public/js/form_builder/components/FieldProperties.vue:66
 msgid "Enter the fieldname of the currency field or a cached value (e.g. Company:company:default_currency)."
-msgstr ""
+msgstr "ป้อนชื่อฟิลด์ของฟิลด์สกุลเงินหรือค่าที่แคชไว้ (เช่น Company:company:default_currency)"
 
 #. Description of the 'Message Parameter' (Data) field in DocType 'SMS
 #. Settings'
@@ -10223,7 +10227,7 @@ msgstr "พารามิเตอร์เพิ่มเติม"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "FAILURE"
-msgstr ""
+msgstr "ล้มเหลว"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
@@ -10308,6 +10312,10 @@ msgstr "ไม่สามารถถอดรหัสโทเค็นได
 msgid "Failed to decrypt key {0}"
 msgstr "ไม่สามารถถอดรหัสกุญแจได้ {0}"
 
+#: frappe/core/doctype/communication/email.py:344
+msgid "Failed to delete communication"
+msgstr "ไม่สามารถลบการสื่อสารได้"
+
 #: frappe/desk/reportview.py:642
 msgid "Failed to delete {0} documents: {1}"
 msgstr "ไม่สามารถลบเอกสาร {0} ได้: {1}"
@@ -10363,7 +10371,7 @@ msgstr "ล้มเหลวในการร้องขอเข้าสู
 
 #: frappe/email/doctype/email_account/email_account.py:236
 msgid "Failed to retrieve the list of IMAP folders from the server. Please ensure the mailbox is accessible and the account has permission to list folders."
-msgstr ""
+msgstr "ไม่สามารถดึงรายการโฟลเดอร์ IMAP จากเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่ากล่องจดหมายสามารถเข้าถึงได้และบัญชีมีการอนุญาตในการแสดงรายการโฟลเดอร์"
 
 #: frappe/email/doctype/email_queue/email_queue.py:347
 msgid "Failed to send email with subject:"
@@ -10749,7 +10757,7 @@ msgstr "ไฟล์ URL"
 
 #: frappe/core/doctype/file/file.py:123
 msgid "File URL is required when copying an existing attachment."
-msgstr ""
+msgstr "ต้องระบุ URL ของไฟล์เมื่อคัดลอกเอกสารแนบที่มีอยู่"
 
 #: frappe/desk/page/backups/backups.py:107
 msgid "File backup is ready"
@@ -10926,7 +10934,7 @@ msgstr "บันทึกตัวกรอง"
 #. Description of the 'Script' (Code) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json
 msgid "Filters will be accessible via <code>filters</code>. <br><br>Send output as <code>result = [result]</code>, or for old style <code>data = [columns], [result]</code>"
-msgstr ""
+msgstr "ตัวกรองจะสามารถเข้าถึงได้ผ่าน <code>filters</code> <br><br>ส่งผลลัพธ์เป็น <code>result = [result]</code> หรือในรูปแบบเก่า <code>data = [columns], [result]</code>"
 
 #: frappe/public/js/frappe/ui/filters/filter_list.js:133
 msgid "Filters {0}"
@@ -10959,7 +10967,7 @@ msgstr "เสร็จสิ้น ณ"
 
 #: frappe/public/js/frappe/form/grid_pagination.js:123
 msgid "First"
-msgstr ""
+msgstr "แรก"
 
 #. Label of the first_day_of_the_week (Select) field in DocType 'Language'
 #. Label of the first_day_of_the_week (Select) field in DocType 'System
@@ -11087,7 +11095,7 @@ msgstr "เอกสารต่อไปนี้ {0}"
 
 #: frappe/public/js/frappe/form/linked_with.js:56
 msgid "Following documents are linked with {0}"
-msgstr ""
+msgstr "เอกสารต่อไปนี้เชื่อมโยงกับ {0}"
 
 #: frappe/website/doctype/web_form/web_form.py:111
 msgid "Following fields are missing:"
@@ -11266,7 +11274,8 @@ msgstr "สำหรับหัวข้อที่มีการเปลี
 #: frappe/public/js/frappe/views/reports/report_view.js:435
 msgid "For comparison, use >5, <10 or =324.\n"
 "For ranges, use 5:10 (for values between 5 & 10)."
-msgstr ""
+msgstr "สำหรับการเปรียบเทียบ ใช้ >5, <10 หรือ =324\n"
+"สำหรับช่วง ใช้ 5:10 (สำหรับค่าระหว่าง 5 ถึง 10)"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2293
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
@@ -11449,7 +11458,7 @@ msgstr "หน่วยเศษส่วน"
 #. Label of a Desktop Icon
 #: frappe/desktop_icon/framework.json
 msgid "Framework"
-msgstr ""
+msgstr "เฟรมเวิร์ก"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
@@ -11784,7 +11793,7 @@ msgstr "รับอวาตาร์ที่ได้รับการยอ
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:47
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:238
 msgid "Getting Started"
-msgstr ""
+msgstr "เริ่มต้นใช้งาน"
 
 #. Label of the git_branch (Data) field in DocType 'Installed Application'
 #: frappe/core/doctype/installed_application/installed_application.json
@@ -12250,7 +12259,7 @@ msgstr "มีไฟล์แนบ"
 
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:102
 msgid "Has Attachments"
-msgstr ""
+msgstr "มีไฟล์แนบ"
 
 #. Name of a DocType
 #: frappe/core/doctype/has_domain/has_domain.json
@@ -12358,7 +12367,7 @@ msgstr "หัวข้อ"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/system.json
 msgid "Health Report"
-msgstr ""
+msgstr "รายงานสถานะ"
 
 #. Option for the 'Type' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -12776,16 +12785,16 @@ msgstr "โฟลเดอร์ IMAP"
 
 #: frappe/email/doctype/email_account/email_account.py:275
 msgid "IMAP Folder Not Found"
-msgstr ""
+msgstr "ไม่พบโฟลเดอร์ IMAP"
 
 #: frappe/email/doctype/email_account/email_account.py:239
 #: frappe/email/doctype/email_account/email_account.py:247
 msgid "IMAP Folder Validation Failed"
-msgstr ""
+msgstr "การตรวจสอบโฟลเดอร์ IMAP ล้มเหลว"
 
 #: frappe/email/doctype/email_account/email_account.py:255
 msgid "IMAP Folder name cannot be empty."
-msgstr ""
+msgstr "ชื่อโฟลเดอร์ IMAP ไม่สามารถเว้นว่างได้"
 
 #. Label of the ip_address (Data) field in DocType 'Activity Log'
 #. Label of the ip_address (Data) field in DocType 'Comment'
@@ -12981,7 +12990,7 @@ msgstr "หากเว้นว่างไว้ พื้นที่ทำ�
 
 #: frappe/public/js/frappe/form/print_utils.js:36
 msgid "If no Print Format is selected, the default template for this report will be used."
-msgstr ""
+msgstr "หากไม่ได้เลือกรูปแบบการพิมพ์ จะใช้แม่แบบเริ่มต้นสำหรับรายงานนี้"
 
 #. Description of the 'Port' (Data) field in DocType 'Email Domain'
 #: frappe/email/doctype/email_domain/email_domain.json
@@ -13173,7 +13182,7 @@ msgstr "ฟิลด์ภาพ"
 #. Label of the footer_image_height (Float) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 msgid "Image Height (px)"
-msgstr ""
+msgstr "ความสูงของรูปภาพ (px)"
 
 #. Label of the image_link (Attach) field in DocType 'About Us Team Member'
 #: frappe/website/doctype/about_us_team_member/about_us_team_member.json
@@ -13188,7 +13197,7 @@ msgstr "มุมมองภาพ"
 #. Label of the footer_image_width (Float) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 msgid "Image Width (px)"
-msgstr ""
+msgstr "ความกว้างของรูปภาพ (px)"
 
 #: frappe/core/doctype/doctype/doctype.py:1569
 msgid "Image field must be a valid fieldname"
@@ -13551,7 +13560,7 @@ msgstr "รหัสยืนยันไม่ถูกต้อง"
 
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:88
 msgid "Incorrect configuration"
-msgstr ""
+msgstr "การกำหนดค่าไม่ถูกต้อง"
 
 #: frappe/model/document.py:1734
 msgid "Incorrect value in row {0}:"
@@ -14064,7 +14073,7 @@ msgstr "สถานะเอกสารไม่ถูกต้อง"
 
 #: frappe/www/list.py:231
 msgid "Invalid expression in Web Form Dynamic Filter for {0}: {1}"
-msgstr ""
+msgstr "นิพจน์ไม่ถูกต้องในตัวกรองแบบไดนามิกของ Web Form สำหรับ {0}: {1}"
 
 #: frappe/model/workflow.py:112
 msgid "Invalid expression in Workflow Update Value: {0}"
@@ -14323,7 +14332,7 @@ msgstr "ค่าเริ่มต้น"
 #. 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Is Dismissible"
-msgstr ""
+msgstr "สามารถปิดได้"
 
 #. Label of the is_dynamic_url (Check) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
@@ -14518,6 +14527,10 @@ msgstr "เป็นมาตรฐาน"
 #: frappe/core/doctype/file/utils.py:157 frappe/utils/file_manager.py:311
 msgid "It is risky to delete this file: {0}. Please contact your System Manager."
 msgstr "การลบไฟล์นี้: {0} มีความเสี่ยง โปรดติดต่อผู้จัดการระบบของคุณ"
+
+#: frappe/core/doctype/communication/email.py:359
+msgid "It is too late to undo this email. It is already being sent."
+msgstr "สายเกินไปที่จะเลิกทำอีเมลนี้ กำลังส่งอยู่แล้ว"
 
 #. Label of the item_label (Data) field in DocType 'Navbar Item'
 #: frappe/core/doctype/navbar_item/navbar_item.json
@@ -15422,11 +15435,11 @@ msgstr "ถูกใจโดย"
 
 #: frappe/public/js/frappe/list/list_view.js:785
 msgid "Liked by me"
-msgstr ""
+msgstr "ที่ฉันถูกใจ"
 
 #: frappe/public/js/frappe/ui/like.js:117
 msgid "Liked by {0} people"
-msgstr ""
+msgstr "ถูกใจโดย {0} คน"
 
 #. Label of the likes (Int) field in DocType 'Help Article'
 #: frappe/website/doctype/help_article/help_article.json
@@ -15614,7 +15627,7 @@ msgstr "ลิงก์แล้ว"
 
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:109
 msgid "Linked with {0}"
-msgstr ""
+msgstr "เชื่อมโยงกับ {0}"
 
 #: frappe/public/js/frappe/ui/toolbar/about.js:40
 msgid "LinkedIn"
@@ -15780,7 +15793,7 @@ msgstr "กำลังโหลด..."
 
 #: frappe/core/page/permission_manager/permission_manager.js:615
 msgid "Loading…"
-msgstr ""
+msgstr "กำลังโหลด…"
 
 #. Label of the location (Data) field in DocType 'User'
 #. Label of the location (Data) field in DocType 'Event'
@@ -17148,7 +17161,7 @@ msgstr "ไม่มี"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "NEVER"
-msgstr ""
+msgstr "ไม่เลย"
 
 #: frappe/workflow/doctype/workflow/workflow.js:19
 msgid "NOTE: If you add states or transitions in the table, it will be reflected in the Workflow Builder but you will have to position them manually. Also Workflow Builder is currently in <b>BETA</b>."
@@ -17451,7 +17464,7 @@ msgstr "ชื่อรายงานใหม่"
 
 #: frappe/core/doctype/role/role.js:55
 msgid "New Role Name"
-msgstr ""
+msgstr "ชื่อบทบาทใหม่"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:60
 msgid "New Shortcut"
@@ -17502,11 +17515,11 @@ msgstr "รหัสผ่านใหม่ต้องไม่เหมือ
 
 #: frappe/core/doctype/user/user.py:962
 msgid "New password cannot be the same as your current password. Please choose a different password."
-msgstr ""
+msgstr "รหัสผ่านใหม่ไม่สามารถเหมือนกับรหัสผ่านปัจจุบันของคุณได้ กรุณาเลือกรหัสผ่านอื่น"
 
 #: frappe/core/doctype/role/role.js:78
 msgid "New role created successfully."
-msgstr ""
+msgstr "สร้างบทบาทใหม่สำเร็จแล้ว"
 
 #: frappe/utils/change_log.py:389
 msgid "New updates are available"
@@ -17774,7 +17787,7 @@ msgstr "ไม่มีกิจกรรมใน Google Calendar ที่จ�
 
 #: frappe/email/doctype/email_account/email_account.py:244
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
-msgstr ""
+msgstr "ไม่พบโฟลเดอร์ IMAP บนเซิร์ฟเวอร์ กรุณาตรวจสอบการตั้งค่าบัญชีอีเมลและตรวจสอบให้แน่ใจว่ากล่องจดหมายมีโฟลเดอร์"
 
 #: frappe/public/js/frappe/ui/capture.js:263
 msgid "No Images"
@@ -17873,7 +17886,7 @@ msgstr "ไม่มีกิจกรรมที่กำลังจะมา
 
 #: frappe/core/page/permission_manager/permission_manager.js:630
 msgid "No activity recorded yet."
-msgstr ""
+msgstr "ยังไม่มีกิจกรรมที่บันทึกไว้"
 
 #: frappe/public/js/frappe/form/templates/address_list.html:43
 msgid "No address added yet."
@@ -17978,7 +17991,7 @@ msgstr "ไม่มีบันทึกเพิ่มเติม"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:327
 msgid "No matching entries in the current results"
-msgstr ""
+msgstr "ไม่พบรายการที่ตรงกันในผลลัพธ์ปัจจุบัน"
 
 #: frappe/templates/includes/search_template.html:49
 msgid "No matching records. Search something new"
@@ -18606,7 +18619,7 @@ msgstr "ข้อผิดพลาด OAuth"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/integrations.json
 msgid "OAuth Provider"
-msgstr ""
+msgstr "ผู้ให้บริการ OAuth"
 
 #. Name of a DocType
 #. Label of a Link in the Integrations Workspace
@@ -18875,7 +18888,7 @@ msgstr "อนุญาตให้แก้ไขเฉพาะสำหรั
 
 #: frappe/core/doctype/module_def/module_def.py:95
 msgid "Only Custom Modules can be renamed."
-msgstr ""
+msgstr "สามารถเปลี่ยนชื่อได้เฉพาะโมดูลที่กำหนดเองเท่านั้น"
 
 #: frappe/core/doctype/doctype/doctype.py:1683
 msgid "Only Options allowed for Data field are:"
@@ -19000,7 +19013,7 @@ msgstr "เปิดความช่วยเหลือ"
 #: frappe/public/js/frappe/form/controls/data.js:84
 #: frappe/public/js/frappe/form/controls/link.js:17
 msgid "Open Link"
-msgstr ""
+msgstr "เปิดลิงก์"
 
 #. Label of the open_reference_document (Button) field in DocType 'Notification
 #. Log'
@@ -19018,7 +19031,7 @@ msgstr "แอปพลิเคชันโอเพนซอร์สสำห
 
 #: frappe/public/js/frappe/form/controls/base_control.js:165
 msgid "Open Translation"
-msgstr ""
+msgstr "เปิดการแปล"
 
 #. Label of the open_in_new_tab (Check) field in DocType 'Top Bar Item'
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
@@ -19042,7 +19055,7 @@ msgstr "เปิดคอนโซล"
 #. Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Open in New Tab"
-msgstr ""
+msgstr "เปิดในแท็บใหม่"
 
 #: frappe/public/js/print_format_builder/Preview.vue:17
 msgid "Open in a new tab"
@@ -20162,7 +20175,7 @@ msgstr "โปรดเพิ่มความคิดเห็นที่ถ
 
 #: frappe/public/js/frappe/views/reports/query_report.js:1560
 msgid "Please adjust filters to include some data"
-msgstr ""
+msgstr "กรุณาปรับตัวกรองเพื่อรวมข้อมูลบางส่วน"
 
 #: frappe/core/doctype/user/user.py:1152
 msgid "Please ask your administrator to verify your sign-up"

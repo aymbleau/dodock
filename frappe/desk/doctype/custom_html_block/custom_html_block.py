@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.modules.export_file import export_to_files
 from frappe.query_builder.utils import DocType
+from frappe.utils import has_common
 
 
 class CustomHTMLBlock(Document):
@@ -26,7 +27,14 @@ class CustomHTMLBlock(Document):
 		style: DF.Code | None
 	# end: auto-generated types
 
-	def on_update(self):
+	def validate(self):
+		self.validate_private()
+
+	def validate_private(self):
+		if not has_common(frappe.get_roles(), ["Administrator", "System Manager", "Workspace Manager"]):
+			self.private = 1
+
+	def on_update(self):  # @dokos
 		if frappe.conf.developer_mode and self.is_standard:
 			export_to_files(record_list=[["Custom HTML Block", self.name]], record_module=self.module)
 

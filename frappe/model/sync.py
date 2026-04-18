@@ -46,6 +46,7 @@ IMPORTABLE_DOCTYPES = [
 	("custom", "custom_field"),
 	("custom", "property_setter"),
 	("printing", "letter_head"),
+	("desk", "custom_html_block"),  # @dokos
 ]
 
 

@@ -56,7 +56,16 @@ frappe.confirm = function (message, confirm_action, reject_action, opts = {}) {
 	return d;
 };
 
-frappe.confirm_danger = (m, a, r = null) => frappe.confirm(m, a, r, { indicator: "red" });
+frappe.confirm_danger = (
+	message,
+	confirm_action,
+	reject_action = null,
+	primary_label = null,
+	secondary_label = null
+) =>
+	frappe.confirm(message, confirm_action, reject_action, primary_label, secondary_label, {
+		indicator: "red",
+	});
 
 frappe.warn = function (title, message_html, proceed_action, primary_label, is_minimizable) {
 	const d = new frappe.ui.Dialog({

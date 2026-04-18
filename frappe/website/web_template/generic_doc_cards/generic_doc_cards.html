@@ -1,6 +1,6 @@
 {%- set meta = frappe.get_meta(reference_doctype) -%}
 
-{%- set primary_action = primary_action or meta.route -%}
+{%- set primary_action = primary_action -%}
 {%- set primary_action_label = primary_action_label or _("View List") -%}
 {%- set published_field = meta.is_published_field or "published" -%}
 {%- set sort_field = sort_field or meta.sort_field -%}

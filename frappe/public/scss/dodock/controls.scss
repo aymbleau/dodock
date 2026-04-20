@@ -81,34 +81,9 @@
 
 	.frappe-control[data-fieldtype="Link"][data-link-icon],
 	.frappe-control[data-fieldtype="Dynamic Link"][data-link-icon] {
-		.form-control {
-			padding-left: 1.85em;
-		}
-
 		.link-icon {
-			position: absolute;
-
-			left: 0.25em;
-
-			left: 0.25em;
-			width: calc(1.75em 0.25em);
-
-			top: 1px;
-			bottom: 1px;
-			height: 100%;
-
-			user-select: none;
-			pointer-events: none;
-
-			color: currentColor;
-			--icon-stroke: currentColor;
-
 			transition: all 0.2s ease;
 			opacity: 0.7;
-
-			display: flex;
-			align-items: center;
-			justify-content: center;
 		}
 
 		&:has(.input-xs) .link-icon {
@@ -338,5 +313,39 @@
 				border-color: hsla(33.3, 5.4%, 32.7%, 0.8);
 			}
 		}
+	}
+}
+
+// ── Link Fields (@dokos — unscoped so the icon/button layout applies in both themes) ──
+
+.frappe-control[data-fieldtype="Link"],
+.frappe-control[data-fieldtype="Dynamic Link"] {
+	.control-input {
+		position: relative;
+	}
+
+	.link-btn {
+		display: flex;
+	}
+}
+
+.frappe-control[data-fieldtype="Link"][data-link-icon],
+.frappe-control[data-fieldtype="Dynamic Link"][data-link-icon] {
+	.form-control {
+		padding-left: 1.85em;
+	}
+
+	.link-icon {
+		position: absolute;
+		left: 0.25em;
+		top: 1px;
+		bottom: 1px;
+		height: 100%;
+		user-select: none;
+		pointer-events: none;
+		color: currentColor;
+		--icon-stroke: currentColor;
+		display: flex;
+		align-items: center;
 	}
 }

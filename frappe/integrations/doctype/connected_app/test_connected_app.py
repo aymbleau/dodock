@@ -123,6 +123,19 @@ class TestConnectedApp(IntegrationTestCase):
 		resp = oauth2_session.get(urljoin(self.base_url, "/api/method/frappe.auth.get_logged_user"))
 		self.assertEqual(resp.json().get("message"), self.user_name)
 
+	def test_get_active_token_no_refresh(self):
+		self.token_cache = frappe.new_doc("Token Cache")
+		self.token_cache.user = self.user_name
+		self.token_cache.connected_app = self.connected_app.name
+		self.token_cache.access_token = "fake_access_token"
+		self.token_cache.refresh_token = ""
+		self.token_cache.expires_in = -100
+		self.token_cache.token_type = "Bearer"
+		self.token_cache.insert(ignore_permissions=True)
+
+		active_token = self.connected_app.get_active_token(user=self.user_name)
+		self.assertIsNone(active_token)
+
 	def tearDown(self):
 		time.sleep(2)  # @dokos
 

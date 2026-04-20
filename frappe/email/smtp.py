@@ -81,6 +81,7 @@ class SMTPServer:
 				)
 
 			self.secure_session(_session)
+			_session.ehlo_or_helo_if_needed()
 
 			if self.use_oauth:
 				Oauth(_session, self.email_account, self.login, self.access_token).connect()
@@ -91,6 +92,9 @@ class SMTPServer:
 				# check if logged correctly
 				if res[0] != 235:
 					frappe.msgprint(res[1], raise_exception=frappe.OutgoingEmailError)
+
+			# Re-issue EHLO after AUTH to refresh server capabilities
+			_session.ehlo()
 
 			self._session = _session
 			self._enqueue_connection_closure()

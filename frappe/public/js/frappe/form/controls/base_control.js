@@ -36,7 +36,7 @@ frappe.ui.form.Control = class BaseControl {
 		this.wrapper = this.$wrapper.get(0);
 		this.wrapper.fieldobj = this; // reference for event handlers
 		this.tooltip = $(
-			`<span class="tooltip-content" style="display: none;">${this.df.fieldname}</span>`
+			`<span class="tooltip-content">${this.df.fieldname}</span>`
 		);
 		this.$wrapper.append(this.tooltip);
 

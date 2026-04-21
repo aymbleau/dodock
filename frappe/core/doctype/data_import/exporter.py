@@ -105,7 +105,7 @@ class Exporter:
 		fields = [df for df in fields if is_exportable(df)]
 
 		if "name" in fieldnames:
-			fields = [name_field] + fields
+			fields = [name_field, *fields]
 
 		return fields or []
 
@@ -186,9 +186,13 @@ class Exporter:
 				continue
 			child_table_df = self.meta.get_field(key)
 			child_table_doctype = child_table_df.options
-			child_fields = ["name", "idx", "parent", "parentfield"] + list(
-				{format_column_name(df) for df in self.fields if df.parent == child_table_doctype}
-			)
+			child_fields = [
+				"name",
+				"idx",
+				"parent",
+				"parentfield",
+				*list({format_column_name(df) for df in self.fields if df.parent == child_table_doctype}),
+			]
 			data = frappe.get_all(
 				child_table_doctype,
 				filters={
@@ -247,7 +251,7 @@ class Exporter:
 
 	def build_response(self):
 		if self.file_type == "CSV":
-			self.build_csv_response()
+			build_csv_response(self.get_csv_array_for_export(), _(self.doctype))
 		elif self.file_type == "Excel":
 			data = self.get_csv_array_for_export()
 			styles = get_default_xlsx_styles(

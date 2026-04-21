@@ -142,11 +142,15 @@ class ConnectedApp(Document):
 		if token_cache and token_cache.is_expired():
 			oauth_session = self.get_oauth2_session(user)
 
+			refresh_token = token_cache.get_password("refresh_token", False)
+			if not refresh_token:
+				return None
+
 			try:
 				token = oauth_session.refresh_token(
-					body=f"redirect_uri={self.redirect_uri}",
 					token_url=self.token_uri,
-					refresh_token=token_cache.get_password("refresh_token", False),
+					refresh_token=refresh_token,
+					redirect_uri=self.redirect_uri,
 				)
 			except Exception:
 				self.log_error("Token Refresh Error")

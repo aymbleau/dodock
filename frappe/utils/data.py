@@ -2106,10 +2106,11 @@ def get_link_to_form(doctype: str, name: str | None = None, label: str | None = 
 
 
 def get_url_to_workspace(workspace: str, is_public: bool):
-	from frappe.desk.utils import slug
-
-	url_prefix = "/desk/" if is_public else "/desk/private/"
-	return url_prefix + slug(workspace)
+	url_prefix = "/desk/"
+	if not is_public:
+		workspace_url = "/desk/private/"
+	workspace_url = url_prefix + workspace.lower()
+	return workspace_url
 
 
 def get_link_to_report(
@@ -2696,9 +2697,6 @@ def guess_date_format(date_string: str) -> str:
 		r"%d.%m.%y",
 		r"%m.%d.%y",
 		r"%y.%m.%d",
-		r"%d %b %Y",
-		r"%d %B %Y",
-		r"%d-%b-%Y",
 	]
 
 	TIME_FORMATS = [

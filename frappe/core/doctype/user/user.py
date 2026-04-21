@@ -305,7 +305,7 @@ class User(Document):
 		"""This handles old role_profile_name field if programatically set.
 
 		This behaviour will be removed in future versions."""
-		if not self.role_profile_name or not self.has_value_changed("role_profile_name"):
+		if not self.role_profile_name:
 			return
 
 		current_role_profiles = {r.role_profile for r in self.role_profiles}
@@ -1268,19 +1268,11 @@ def reset_password(user: str) -> None:
 	# via different messages or HTTP status codes (CWE-204).
 
 	try:
-		user: User = frappe.get_doc("User", user)
-		if user.name == "Administrator":
-			return "not allowed"
-		if not user.enabled:
-			return "disabled"
-
-		user.validate_reset_password()
-		user._reset_password(send_email=True)
-
-		return frappe.msgprint(
-			msg=_("Password reset instructions have been sent to {}'s email").format(user.full_name),
-			title=_("Password Email Sent"),
-		)
+		user_doc: User = frappe.get_doc("User", user)
+		if user_doc.name != "Administrator" and user_doc.enabled:
+			user_doc.validate_reset_password()
+			user_doc._reset_password(send_email=True)
+		# For Administrator or disabled users: silently skip — same response below
 	except frappe.DoesNotExistError:
 		frappe.clear_messages()
 	except frappe.OutgoingEmailError:
@@ -1296,15 +1288,6 @@ def reset_password(user: str) -> None:
 		),
 		title=_("Password Reset"),
 	)
-
-
-@frappe.whitelist(methods=["POST"])
-def change_password(user: str, new_password: str, logout_all_sessions: int = 1) -> None:
-	user_doc: User = frappe.get_doc("User", user)
-	user_doc.check_permission("write")
-	user_doc.new_password = new_password
-	user_doc.logout_all_sessions = logout_all_sessions
-	user_doc.save()
 
 
 @frappe.whitelist()

@@ -232,8 +232,17 @@ frappe.ui.keys.add_shortcut({
 		frappe.desktop_launcher.toggle();
 		return false;
 	},
-	description: __("Toggle Launcher"),
+	description: __("Open Awesomebar"),
 	ignore_inputs: true,
+});
+
+frappe.ui.keys.add_shortcut({
+	shortcut: "alt+s",
+	action: function (e) {
+		e.preventDefault();
+		$(".dropdown-navbar-user button").eq(0).click();
+	},
+	description: __("Open Settings"),
 });
 
 frappe.ui.keys.add_shortcut({

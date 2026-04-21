@@ -344,12 +344,22 @@ class DesktopPage {
 
 		if (frappe.boot.desk_settings.search_bar) {
 			let awesome_bar = new frappe.search.AwesomeBar();
-			awesome_bar.setup(".search-widget-wrapper #search-widget-button");
+			awesome_bar.setup(".desktop-search-wrapper #desktop-navbar-modal-search");
 
+			frappe.ui.keys.add_shortcut({
+				shortcut: "ctrl+g",
+				action: function (e) {
+					$(".desktop-search-wrapper #desktop-navbar-modal-search").click();
+					e.preventDefault();
+					return false;
+				},
+				description: __("Open Awesomebar"),
+				ignore_inputs: true,
+			});
 			frappe.ui.keys.add_shortcut({
 				shortcut: "ctrl+k",
 				action: function (e) {
-					$(".search-widget-wrapper #search-widget-button").click();
+					$(".desktop-search-wrapper #desktop-navbar-modal-search").click();
 					e.preventDefault();
 					return false;
 				},

@@ -163,8 +163,7 @@ export default class WebForm extends frappe.ui.FieldGroup {
 		}
 		let values = frappe.utils.get_query_params();
 		delete values.new;
-		delete values.web_form_request_key;
-		Object.assign(defaults, this.doc, values);
+		Object.assign(defaults, values);
 		this.set_values(defaults);
 	}
 

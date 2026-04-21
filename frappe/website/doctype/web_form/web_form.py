@@ -120,22 +120,6 @@ class WebForm(WebsiteGenerator):
 			self.validate_fields()
 
 		self.validate_hidden_and_mandatory()
-		self.validate_guest_key_link_fields()
-
-	def validate_guest_key_link_fields(self):
-		if not is_guest_key_web_form(self):
-			return
-
-		for field in self.web_form_fields:
-			if field.fieldtype != "Link" or not field.options:
-				continue
-
-			if not frappe.has_permission(field.options, "read", user="Guest"):
-				frappe.throw(
-					_("{0}: Link field cannot reference DocType {1} without Guest read permission").format(
-						field.label, field.options
-					)
-				)
 
 	def validate_fields(self):
 		"""Validate all fields are present"""

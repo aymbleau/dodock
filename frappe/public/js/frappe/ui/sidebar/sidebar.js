@@ -366,6 +366,12 @@ frappe.ui.Sidebar = class Sidebar {
 			action: () => me.toggle_width(),
 			description: __("Toggle sidebar"),
 		});
+
+		frappe.ui.keys.add_shortcut({
+			shortcut: "ctrl+/",
+			action: () => me.toggle_width(),
+			description: __("Toggle sidebar"),
+		});
 	}
 
 	// One header for the life of the desk, since its menu is bound to the element it was given.

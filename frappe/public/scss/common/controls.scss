@@ -239,14 +239,12 @@ select.form-control {
 		border-radius: var(--radius);
 		height: 100%;
 		white-space: nowrap;
-
 		a {
 			display: inline-flex;
 			height: 100%;
 			align-items: center;
 			vertical-align: middle;
 		}
-
 		.btn-clear {
 			&:hover {
 				color: var(--error-color);

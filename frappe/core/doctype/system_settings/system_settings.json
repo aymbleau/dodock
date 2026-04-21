@@ -811,64 +811,17 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "1",
+   "default": "0",
    "description": "Adds a clear (×) button to Link fields, allowing users to quickly remove the selected value.",
    "fieldname": "allow_clearing_link_fields",
    "fieldtype": "Check",
    "label": "Allow Clearing Link Fields"
-  },
-  {
-   "depends_on": "eval:doc.allow_guests_to_upload_files == 1",
-   "description": "Provide a list of allowed Doctypes for file uploads. Each line should contain one allowed Doctype. If unset, uploads to all doctypes are allowed. Example: <br>User<br>Item<br>Quotation",
-   "fieldname": "allowed_doctypes_for_guest_uploads",
-   "fieldtype": "Small Text",
-   "label": "Allowed Doctypes for Guest Uploads"
-  },
-  {
-   "default": "Daily",
-   "depends_on": "eval: doc.enable_snapshot_reports",
-   "fieldname": "frequency",
-   "fieldtype": "Select",
-   "label": "Frequency",
-   "options": "Hourly\nDaily"
-  },
-  {
-   "depends_on": "eval: doc.enable_snapshot_reports",
-   "fieldname": "sync_timeout",
-   "fieldtype": "Int",
-   "label": "Sync Timeout (Seconds)"
-  },
-  {
-   "fieldname": "snapshot_reports_section",
-   "fieldtype": "Section Break",
-   "label": "Snapshot Reports"
-  },
-  {
-   "default": "0",
-   "documentation_url": "https://docs.frappe.io/framework/user/en/desk/reports/script-report#snapshot-reports",
-   "fieldname": "enable_snapshot_reports",
-   "fieldtype": "Check",
-   "label": "Enable Snapshot Reports"
-  },
-  {
-   "default": "1",
-   "depends_on": "eval: doc.enable_snapshot_reports",
-   "fieldname": "sync_in_batch",
-   "fieldtype": "Check",
-   "label": "Sync In Batches"
-  },
-  {
-   "description": "Maximum total size a ZIP archive is allowed to expand to when extracted.",
-   "fieldname": "max_zip_extract_size",
-   "fieldtype": "Int",
-   "label": "Max Zip Extract Size (MB)",
-   "non_negative": 1
   }
  ],
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2026-03-28 23:46:03.614749",
+ "modified": "2026-04-14 16:26:19.634212",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

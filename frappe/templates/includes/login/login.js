@@ -344,8 +344,7 @@ login.login_handlers = (function () {
 			} else if (window.location.hash === '#forgot') {
 				// Always show the same message regardless of whether the account
 				// exists or not, to prevent username enumeration (CWE-204).
-				login.set_status({{ _("Sent") | tojson }}, 'green');
-				$("section:visible .login-success-banner").removeClass("hidden");
+				login.set_status({{ _("Instructions Emailed") | tojson }}, 'green');
 			} else if (window.location.hash === '#signup') {
 				if (cint(data.message[0]) == 0) {
 					login.hide_loading();

@@ -725,65 +725,66 @@ def get_module_sidebars():
 		get_navigable_modules,
 		resolve_sidebar,
 	)
+	module_sidebars = auto_generate_sidebar_from_module()
+	workspace_sidebars.extend(module_sidebars)
+	sidebar_items = {}
 
-	modules = get_navigable_modules()
-	if not modules:
-		return {}
-
-	user = frappe.session.user
-	context = SidebarContext.for_modules(modules, user)
-
-	payload = {}
-	for shell in context.bases:
-		resolved = resolve_sidebar(shell, user, context)
-		if resolved:
-			payload[shell] = resolved.as_boot_entry()
-
-	return payload
-
-
-def build_entity_module_map(module_sidebars):
-	"""Map each entity (`link_to`) to the shell whose sidebar owns it.
-
-	This replaces `default_workspace_map`. It is built from the already-filtered payload and keyed
-	the same way, so it can never name a shell or an entity the user cannot see, and what it
-	returns indexes straight back into the payload.
-
-	When two sidebars claim the same entity, the last-installed app wins, and two claims from the
-	same app are ordered by shell name ascending. Install order follows dependency order wherever
-	a dependency exists, since the installer refuses to install an app before its `required_apps`,
-	so a claim from the app built on top beats the one underneath, which is how `hrms` claims
-	`Employee`. The rule stops here: the desk's `get_modules_linking` orders curations and does
-	not use it.
-
-	Two consequences are not visible in the loop below:
-
-	1. Ownership is per-user. The payload is permission-filtered before it gets here, so the
-	   winner is the last-installed app among the claims this user can see. Two users may
-	   correctly resolve one entity to different shells, and a user who cannot see the winning
-	   shell falls to the next claim rather than to nothing.
-	2. The losing claim is not reported anywhere: no log, no report, no `after_migrate` line. The
-	   problem with the last-write-wins this replaces was that it was arbitrary, over a dict
-	   ordered by module name, not that it was quiet. A rule an author can predict from their own
-	   install order needs no warning, so please do not add one.
-	"""
-	# A module placed by `get_module_placement` rather than by a shipped document can name an app
-	# that is not installed here, so an unknown app ranks below every installed one instead of
-	# raising. Ownership is not worth a broken boot.
-	install_index = {app: index for index, app in enumerate(frappe.get_installed_apps())}
-
-	claims = {}
-	for shell, sidebar in module_sidebars.items():
-		claim = (install_index.get(sidebar.get("app"), -1), shell)
-		for item in sidebar["items"]:
-			if item.get("link_to") and item.get("is_default_module"):
-				claims.setdefault(item["link_to"], []).append(claim)
-
-	# The comparator, in one place: highest install index, then lowest shell name.
-	return {
-		entity: min(entity_claims, key=lambda claim: (-claim[0], claim[1]))[1]
-		for entity, entity_claims in claims.items()
-	}
+	for sidebar in workspace_sidebars:
+		sidebar_title = sidebar.get("name")
+		sidebar_doc = None
+		if sidebar_title:
+			sidebar_doc = frappe.get_doc("Workspace Sidebar", sidebar_title)
+		else:
+			sidebar_title = sidebar.title
+			sidebar_doc = sidebar
+		if (
+			frappe.session.user == "Administrator"
+			or sidebar_title == "My Workspaces"
+			or not sidebar_doc.module
+			or sidebar_doc.module in sidebar_doc.user.allow_modules
+		):
+			sidebar_items[sidebar_title.lower()] = {
+				"label": sidebar_title,
+				"items": [],
+				"header_icon": sidebar.get("header_icon"),
+				"module_onboarding": sidebar.get("module_onboarding"),
+				"module": sidebar_doc.module,
+				"app": sidebar_doc.app,
+			}
+			for item in sidebar_doc.items:
+				workspace_sidebar = {
+					"label": _(item.label),
+					"link_to": item.link_to,
+					"link_type": item.link_type,
+					"type": item.type,
+					"icon": item.icon,
+					"child": item.child,
+					"collapsible": item.collapsible,
+					"indent": item.indent,
+					"keep_closed": item.keep_closed,
+					"display_depends_on": item.display_depends_on,
+					"url": item.url,
+					"show_arrow": item.show_arrow,
+					"filters": item.filters,
+					"route_options": item.route_options,
+					"tab": item.navigate_to_tab,
+				}
+				if item.link_type == "Report" and item.link_to and frappe.db.exists("Report", item.link_to):
+					report_type, ref_doctype = frappe.db.get_value(
+						"Report", item.link_to, ["report_type", "ref_doctype"]
+					)
+					workspace_sidebar["report"] = {
+						"report_type": report_type,
+						"ref_doctype": ref_doctype,
+					}
+				if (
+					"My Workspaces" in sidebar_title
+					or item.type == "Section Break"
+					or sidebar_doc.is_item_allowed(item.link_to, item.link_type, allowed_workspaces)
+				):
+					sidebar_items[sidebar_title.lower()]["items"].append(workspace_sidebar)
+	add_user_specific_sidebar(sidebar_items)
+	return sidebar_items
 
 
 def get_desktop_icon_urls():

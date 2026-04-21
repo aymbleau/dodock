@@ -86,34 +86,22 @@ class PreparedReport(Document):
 			at_front_when_starved=True,
 		)
 
-	def get_prepared_data(self, with_file_name=False, format="json"):
+	def get_prepared_data(self, with_file_name=False):
 		attachments = get_attachments(self.doctype, self.name)
 		if not attachments:
 			frappe.throw(_("No attachment found for the prepared report"), title=_("Attachment Not Found"))
 
 		attachment = None
-		is_format_json = format == "json"
-
-		def check_attachment_condition(f, is_format_json=is_format_json):
-			if is_format_json:
-				return f.file_name.endswith(".gz")
-			return f.file_name.startswith("csv_") and f.file_name.endswith(".csv")
-
 		for f in attachments or []:
-			if check_attachment_condition(f, is_format_json):
+			if f.file_url.endswith(".gz"):
 				attachment = f
 				break
 
 		attached_file = frappe.get_doc("File", attachment.name)
-		file_to_send = None
-		if is_format_json:
-			file_to_send = gzip.decompress(attached_file.get_content())
-		else:
-			file_to_send = attached_file.get_content()
 
 		if with_file_name:
-			return (file_to_send, attachment.file_name)
-		return file_to_send
+			return (gzip.decompress(attached_file.get_content()), attachment.file_name)
+		return gzip.decompress(attached_file.get_content())
 
 
 def generate_report(prepared_report):

@@ -64,9 +64,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			.addClass("cool-awesomebar-modal-footer")
 			.html(search_modal_footer);
 
-		$(document).on("click", element, () => {
-			if (this.is_open()) {
-				this.close();
+		$search_element.on("click", () => {
+			if ($(search_modal).hasClass("show")) {
+				search_modal.modal("hide");
 				return;
 			}
 			search_modal.modal("show");

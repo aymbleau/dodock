@@ -37627,3 +37627,15 @@ msgstr "la limite ne peut pas être None lorsque limit_start est utilisé"
 
 msgid "{0} unread notifications"
 msgstr "{0} notifications non lues"
+
+msgid "Cannot register an empty XLSX style"
+msgstr "Impossible d'enregistrer un style XLSX vide"
+
+msgid "Invalid backup path"
+msgstr "Chemin de sauvegarde invalide"
+
+msgid "Only CSV and Excel formats are supported for export"
+msgstr "Seuls les formats CSV et Excel sont pris en charge pour l'export"
+
+msgid "Unsupported file format: {0}"
+msgstr "Format de fichier non pris en charge : {0}"

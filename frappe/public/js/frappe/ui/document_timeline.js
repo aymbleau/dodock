@@ -79,7 +79,7 @@ frappe.ui.document_timeline = class DocumentTimeline {
 				<img src="${encodeURI(doc.image)}" alt="" loading="lazy">
 			</div>`
 			: "";
-		const title_html = frappe.utils.escape_html(doc.title || doc.docname);
+		const title_html = frappe.utils.escape_html(doc.title);
 
 		return `<div class="timeline-item ${current ? "is-current" : ""}">
 				${component_wrapper_start}

@@ -8,7 +8,7 @@ def get_document_timeline(document: str, configuration: str) -> list:
 	timeline = []
 
 	doc = frappe.parse_json(document)
-	parsed_configuration = frappe.parse_json(configuration)
+	parsed_configuration: list = frappe.parse_json(configuration)
 	doc_meta = frappe.get_meta(doc.get("doctype"))
 	doctype_child_tables = get_child_tables_of_doctypes([doc.get("doctype")])
 
@@ -230,63 +230,52 @@ def get_document_timeline(document: str, configuration: str) -> list:
 		reverse=True,
 	)
 
-	_resolve_timeline_extras(sorted_timeline, parsed_configuration)
+	for config in parsed_configuration:
+		if title_field := config.get("timeline_title"):
+			for entry in sorted_timeline:
+				if entry["doctype"] == config.get("doctype"):
+					entry["title"] = entry["data"].get(title_field)
+
+	_resolve_timeline_images(sorted_timeline, parsed_configuration)
 
 	return sorted_timeline
 
 
-def _resolve_timeline_extras(timeline: list, configuration: list) -> None:
-	"""Resolve timeline_image and timeline_title configs on timeline entries."""
-	configs_by_doctype = {}
+def _resolve_timeline_images(timeline: list, configuration: list) -> None:
+	"""Resolve timeline_image configs into image URLs, batching lookups per doctype."""
 	for config in configuration:
-		if config.get("timeline_image") or config.get("timeline_title"):
-			configs_by_doctype[config["doctype"]] = config
-
-	if not configs_by_doctype:
-		return
-
-	for doctype, config in configs_by_doctype.items():
-		entries = [e for e in timeline if e["doctype"] == doctype]
-		if not entries:
-			continue
-
-		# Resolve timeline_title (direct field only, e.g. "booking_resource")
-		if title_field := config.get("timeline_title"):
-			for entry in entries:
-				if title_value := entry["data"].get(title_field):
-					entry["title"] = title_value
-
-		# Resolve timeline_image
 		image_spec = config.get("timeline_image")
 		if not image_spec:
 			continue
 
-		if "." in image_spec:
-			link_field, target_field = image_spec.split(".", 1)
-			link_field_meta = frappe.get_meta(doctype).get_field(link_field)
-			if not link_field_meta or link_field_meta.fieldtype != "Link":
-				continue
+		entries = [e for e in timeline if e["doctype"] == config.get("doctype")]
+		if not entries:
+			continue
 
-			link_values = {
-				e["data"].get(link_field) for e in entries if e["data"].get(link_field)
-			}
-			if not link_values:
-				continue
-
-			images = {
-				row.name: row.get(target_field)
-				for row in frappe.get_all(
-					link_field_meta.options,
-					filters={"name": ["in", list(link_values)]},
-					fields=["name", target_field],
-				)
-			}
-
-			for entry in entries:
-				link_value = entry["data"].get(link_field)
-				if link_value and images.get(link_value):
-					entry["image"] = images[link_value]
-		else:
+		if "." not in image_spec:
 			for entry in entries:
 				if image_value := entry["data"].get(image_spec):
 					entry["image"] = image_value
+			continue
+
+		link_field, target_field = image_spec.split(".", 1)
+		link_field_meta = frappe.get_meta(config["doctype"]).get_field(link_field)
+		if not link_field_meta or link_field_meta.fieldtype != "Link":
+			continue
+
+		link_values = {e["data"].get(link_field) for e in entries if e["data"].get(link_field)}
+		if not link_values:
+			continue
+
+		images = {
+			row.name: row.get(target_field)
+			for row in frappe.get_all(
+				link_field_meta.options,
+				filters={"name": ["in", list(link_values)]},
+				fields=["name", target_field],
+			)
+		}
+
+		for entry in entries:
+			if image_value := images.get(entry["data"].get(link_field)):
+				entry["image"] = image_value

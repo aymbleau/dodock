@@ -230,11 +230,14 @@ def get_document_timeline(document: str, configuration: str) -> list:
 		reverse=True,
 	)
 
-	for config in parsed_configuration:
-		if title_field := config.get("timeline_title"):
-			for entry in sorted_timeline:
-				if entry["doctype"] == config.get("doctype"):
-					entry["title"] = entry["data"].get(title_field)
+	title_fields = {
+		c["doctype"]: c["timeline_title"]
+		for c in parsed_configuration
+		if c.get("timeline_title")
+	}
+	for entry in sorted_timeline:
+		title_field = title_fields.get(entry["doctype"])
+		entry["title"] = (title_field and entry["data"].get(title_field)) or entry["docname"]
 
 	_resolve_timeline_images(sorted_timeline, parsed_configuration)
 

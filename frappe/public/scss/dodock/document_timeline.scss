@@ -68,6 +68,33 @@
 					}
 				}
 
+				.timeline-item-inner {
+					&.has-image {
+						display: flex;
+						gap: 0.65rem;
+						align-items: center;
+					}
+				}
+
+				.timeline-item-image {
+					flex-shrink: 0;
+					width: 40px;
+					height: 40px;
+					border-radius: var(--border-radius);
+					overflow: hidden;
+
+					img {
+						width: 100%;
+						height: 100%;
+						object-fit: cover;
+					}
+				}
+
+				.timeline-item-details {
+					flex: 1;
+					min-width: 0;
+				}
+
 				.timeline-item-title {
 					font-weight: 600;
 					font-size: var(--text-sm);

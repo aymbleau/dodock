@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-19 09:45+0000\n"
-"PO-Revision-Date: 2026-04-21 17:26\n"
+"PO-Revision-Date: 2026-04-22 18:04\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Chinese Simplified\n"
 "MIME-Version: 1.0\n"
@@ -1671,7 +1671,7 @@ msgstr "此处添加的地址将用作从该账户发送的外发邮件的 Reply
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Adds a clear (×) button to Link fields, allowing users to quickly remove the selected value."
-msgstr ""
+msgstr "在链接字段中添加清除 (×) 按钮，允许用户快速移除已选择的值。"
 
 #. Description of a DocType
 #: frappe/custom/doctype/client_script/client_script.json
@@ -1955,7 +1955,7 @@ msgstr "启用批量编辑"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Allow Clearing Link Fields"
-msgstr ""
+msgstr "允许清除链接字段"
 
 #. Label of the allow_consecutive_login_attempts (Int) field in DocType 'System
 #. Settings'
@@ -3081,7 +3081,7 @@ msgstr "附件链接"
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "Attachment Not Found"
-msgstr ""
+msgstr "未找到附件"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -6608,7 +6608,7 @@ msgstr "定制表单字段"
 #: frappe/public/js/frappe/list/list_view.js:2014
 msgctxt "Customize qucik filters of List View"
 msgid "Customize Quick Filters"
-msgstr ""
+msgstr "自定义快速筛选"
 
 #. Description of a Card Break in the Build Workspace
 #: frappe/core/workspace/build/build.json
@@ -6852,7 +6852,7 @@ msgstr "数据导入模板"
 
 #: frappe/core/doctype/data_import/data_import.py:77
 msgid "Data Import is not allowed for {0}. Enable 'Allow Import' in DocType settings."
-msgstr ""
+msgstr "不允许对 {0} 进行数据导入。请在单据类型设置中启用“允许导入”。"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:623
 msgid "Data Too Long"
@@ -6938,7 +6938,7 @@ msgstr "日期范围"
 #. Description of the 'Expires' (Datetime) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Date after which this security.txt should be considered stale. Expires timestamp is converted to UTC."
-msgstr ""
+msgstr "此 security.txt 在该日期之后应被视为过期。过期时间戳将转换为 UTC。"
 
 #. Label of the date_and_number_format (Section Break) field in DocType 'System
 #. Settings'
@@ -7004,7 +7004,7 @@ msgstr "天数(前或后)"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:13
 msgid "Days Remaining"
-msgstr ""
+msgstr "剩余天数"
 
 #: frappe/public/js/frappe/request.js:253
 msgid "Deadlock Occurred"
@@ -7244,7 +7244,7 @@ msgstr "默认设置已更新"
 #. 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Defaults to `en`"
-msgstr ""
+msgstr "默认值为 `en`"
 
 #. Description of a DocType
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
@@ -7694,7 +7694,7 @@ msgstr "数字"
 #: frappe/utils/data.py:1563
 msgctxt "Currency"
 msgid "Dinars"
-msgstr ""
+msgstr "第纳尔"
 
 #. Label of the ldap_directory_server (Select) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -7740,7 +7740,7 @@ msgstr "禁用单据表单/详情界面左侧栏分享功能"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Disable Product Suggestion"
-msgstr ""
+msgstr "禁用产品建议"
 
 #: frappe/core/doctype/report/report.js:39
 msgid "Disable Report"
@@ -9517,7 +9517,7 @@ msgstr "启用社交登录"
 #. Label of the enabled (Check) field in DocType 'Notification Settings'
 #: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Enable System Notification"
-msgstr ""
+msgstr "启用系统通知"
 
 #: frappe/website/doctype/website_settings/website_settings.js:168
 msgid "Enable Tracking Page Views"
@@ -9700,7 +9700,7 @@ msgstr "输入OTP应用中显示的验证码。"
 
 #: frappe/public/js/frappe/views/communication.js:854
 msgid "Enter Email Recipient(s) in the To, CC, or BCC fields"
-msgstr ""
+msgstr "请在收件人、抄送或暗送字段中输入电子邮件收件人"
 
 #. Label of the doc_type (Link) field in DocType 'Customize Form'
 #: frappe/custom/doctype/customize_form/customize_form.json
@@ -9723,7 +9723,7 @@ msgstr "输入默认值字段（键）和值。如果为字段添加多个值，
 
 #: frappe/desk/doctype/number_card/number_card.js:459
 msgid "Enter expressions that will be evaluated when the card is displayed. For example:"
-msgstr ""
+msgstr "输入在卡片显示时将被计算的表达式。例如："
 
 #: frappe/public/js/frappe/views/file/file_view.js:111
 msgid "Enter folder name"
@@ -9731,7 +9731,7 @@ msgstr "输入文件夹名称"
 
 #: frappe/public/js/form_builder/components/FieldProperties.vue:65
 msgid "Enter list of Options, each on a new line."
-msgstr ""
+msgstr "输入选项列表，每个选项占一行。"
 
 #. Description of the 'Static Parameters' (Table) field in DocType 'SMS
 #. Settings'
@@ -9868,7 +9868,7 @@ msgstr "{0}.get_list中发生错误：{1}"
 
 #: frappe/database/query.py:459
 msgid "Error parsing nested filters: {0}. {1}"
-msgstr ""
+msgstr "解析嵌套过滤条件时出错：{0}。{1}"
 
 #: frappe/desk/search.py:258
 msgid "Error validating \"Ignore User Permissions\""
@@ -9884,7 +9884,7 @@ msgstr "评估通知{0}时出错。请修复您的模板。"
 
 #: frappe/email/frappemail.py:173
 msgid "Error {0}: {1}"
-msgstr ""
+msgstr "错误 {0}：{1}"
 
 #: frappe/model/base_document.py:971
 msgid "Error: Data missing in table {0}"
@@ -10096,7 +10096,7 @@ msgstr "专家"
 
 #: frappe/core/doctype/security_settings/security_settings.py:122
 msgid "Expiration date must be in the future"
-msgstr ""
+msgstr "过期日期必须在未来"
 
 #. Label of the expiration_time (Datetime) field in DocType 'OAuth
 #. Authorization Code'
@@ -10123,7 +10123,7 @@ msgstr "已过期"
 #: frappe/core/doctype/security_settings/security_settings.json
 #: frappe/templates/emails/security_txt_expiry_alert.html:9
 msgid "Expires"
-msgstr ""
+msgstr "过期时间"
 
 #. Label of the expires_in (Int) field in DocType 'OAuth Bearer Token'
 #. Label of the expires_in (Int) field in DocType 'Token Cache'
@@ -11909,7 +11909,7 @@ msgstr "返回"
 
 #: frappe/website/doctype/web_form/web_form.js:490
 msgid "Go to Login Required field"
-msgstr ""
+msgstr "转到需要登录字段"
 
 #: frappe/desk/doctype/notification_settings/notification_settings.js:17
 msgid "Go to Notification Settings List"
@@ -12217,7 +12217,7 @@ msgstr "按<span style='font-weight:600;'>{0}</b>分组"
 #. Description of the 'Policy' (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Guidelines and policies on vulnerability reporting. Defaults to `https://frappe.io/security`"
-msgstr ""
+msgstr "关于漏洞报告的指南和策略。默认值为 `https://frappe.io/security`"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #: frappe/core/doctype/recorder/recorder.json
@@ -13109,7 +13109,7 @@ msgstr "如果这些说明没有帮助，请在Github提交你的建议。"
 
 #: frappe/core/doctype/user/user.py:1181
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
-msgstr ""
+msgstr "如果此邮箱已在我们这里注册，我们已向其发送了密码重置说明。请检查您的收件箱。"
 
 #: frappe/templates/emails/user_invitation_cancelled.html:8
 msgid "If this was a mistake or you need access again, please reach out to your team."
@@ -15420,7 +15420,7 @@ msgstr "表头类型"
 #. Label of the letter_head_for (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 msgid "Letter Head For"
-msgstr ""
+msgstr "打印表头用于"
 
 #. Label of the letter_head_image_section (Section Break) field in DocType
 #. 'Letter Head'
@@ -16971,7 +16971,7 @@ msgstr "模块集合名称"
 
 #: frappe/printing/doctype/letter_head/letter_head.py:155
 msgid "Module is required when Standard is set to 'Yes'"
-msgstr ""
+msgstr "当标准设置为'是'时，模块为必填项"
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.py:70
 msgid "Module onboarding progress reset"
@@ -17988,7 +17988,7 @@ msgstr "今天无预警通知"
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "No attachment found for the prepared report"
-msgstr ""
+msgstr "未找到已准备报表的附件"
 
 #: frappe/core/doctype/recorder/recorder.py:178
 msgid "No automatic optimization suggestions available."
@@ -18028,7 +18028,7 @@ msgstr "文档未关联联系人"
 
 #: frappe/website/doctype/web_form/web_form.js:181
 msgid "No currency fields in {0}"
-msgstr ""
+msgstr "{0} 中没有货币字段"
 
 #: frappe/desk/query_report.py:408
 msgid "No data to export"
@@ -18036,7 +18036,7 @@ msgstr "没有要导出的数据"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:1559
 msgid "No data to perform this action"
-msgstr ""
+msgstr "没有数据来执行此操作"
 
 #: frappe/contacts/doctype/address/address.py:247
 msgid "No default Address Template found. Please create a new one from Setup > Printing and Branding > Address Template."
@@ -18068,7 +18068,7 @@ msgstr "文件未添加"
 
 #: frappe/desk/doctype/number_card/number_card.js:379
 msgid "No filters available for this report"
-msgstr ""
+msgstr "此报表没有可用的过滤条件"
 
 #: frappe/public/js/frappe/list/base_list.js:1078
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:101
@@ -18399,7 +18399,7 @@ msgstr "没有权限查看{0}"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:627
 msgid "Not permitted. {0}."
-msgstr ""
+msgstr "不允许。{0}。"
 
 #. Name of a DocType
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:438
@@ -19466,7 +19466,7 @@ msgstr "进程ID"
 
 #: frappe/email/oauth.py:75
 msgid "POP3 OAuth authentication failed for Email Account {0}"
-msgstr ""
+msgstr "电子邮箱帐号 {0} 的 POP3 OAuth（开放授权协议）认证失败"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #. Option for the 'Request Method' (Select) field in DocType 'Webhook'
@@ -20313,7 +20313,7 @@ msgstr "请点击以下链接来设置新密码"
 
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:89
 msgid "Please configure the start field for this Doctype in the controller file."
-msgstr ""
+msgstr "请在控制器文件中为此单据类型配置开始字段。"
 
 #: frappe/www/confirm_workflow_action.html:4
 msgid "Please confirm your action to {0} this document."
@@ -20465,7 +20465,7 @@ msgstr "请删除分派之前保存的单据"
 
 #: frappe/automation/doctype/auto_repeat/auto_repeat.js:89
 msgid "Please save the form before previewing the message"
-msgstr ""
+msgstr "请在预览消息之前保存表单"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1823
 msgid "Please save the report first"
@@ -20493,15 +20493,15 @@ msgstr "请选择X和Y轴字段"
 
 #: frappe/public/js/form_builder/components/Field.vue:158
 msgid "Please select a DocType in options before setting filters"
-msgstr ""
+msgstr "请在设置过滤条件之前先在选项中选择一个单据类型"
 
 #: frappe/desk/doctype/number_card/number_card.js:365
 msgid "Please select a Document Type first"
-msgstr ""
+msgstr "请先选择一个单据类型"
 
 #: frappe/desk/doctype/number_card/number_card.js:375
 msgid "Please select a Report first"
-msgstr ""
+msgstr "请先选择一个报表"
 
 #: frappe/utils/__init__.py:122
 msgid "Please select a country code for field {1}."
@@ -20632,7 +20632,7 @@ msgstr "请再试一次"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:19
 msgid "Please update your security settings from desk."
-msgstr ""
+msgstr "请从工作台更新您的安全设置。"
 
 #: frappe/integrations/google_oauth.py:58
 msgid "Please update {} before continuing."
@@ -20653,7 +20653,7 @@ msgstr "更多信息请访问https://frappecloud.com/docs/sites/migrate-an-exist
 #. Label of the public_policy (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Policy"
-msgstr ""
+msgstr "策略"
 
 #. Label of the policy_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -20782,7 +20782,7 @@ msgstr "首选开票地址"
 #. Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Preferred Language"
-msgstr ""
+msgstr "首选语言"
 
 #. Label of the is_shipping_address (Check) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
@@ -21347,7 +21347,7 @@ msgstr "公共文件备份："
 
 #: frappe/core/doctype/security_settings/security_settings.py:102
 msgid "Public Policy URL must start with https://"
-msgstr ""
+msgstr "公共策略 URL 必须以 https:// 开头"
 
 #. Label of the publish (Check) field in DocType 'Package Release'
 #: frappe/core/doctype/package_release/package_release.json
@@ -21375,12 +21375,12 @@ msgstr "已发"
 #. Label of a number card in the Website Workspace
 #: frappe/website/workspace/website/website.json
 msgid "Published Web Forms"
-msgstr ""
+msgstr "已发布的 Web 表单"
 
 #. Label of a number card in the Website Workspace
 #: frappe/website/workspace/website/website.json
 msgid "Published Web Pages"
-msgstr ""
+msgstr "已发布的网页"
 
 #. Label of the publishing_dates_section (Section Break) field in DocType 'Web
 #. Page'
@@ -21445,7 +21445,7 @@ msgstr "紫色"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/integrations.json
 msgid "Push Notification"
-msgstr ""
+msgstr "推送通知"
 
 #. Name of a DocType
 #. Label of a Link in the Integrations Workspace
@@ -21603,7 +21603,7 @@ msgstr "排队备份。您将收到一封包含下载链接的电子邮件"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:186
 msgid "Queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "已加入 {0} 队列。您可以通过 {1} 跟踪进展。"
 
 #. Label of the queues (Data) field in DocType 'System Health Report Workers'
 #: frappe/desk/doctype/system_health_report_workers/system_health_report_workers.json
@@ -21712,7 +21712,7 @@ msgstr ""
 #. Description of the 'Send As Raw HTML' (Check) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json
 msgid "Raw HTML emails are rendered as complete Jinja templates. Otherwise, emails are wrapped in the standard.html email template, which inserts brand_logo, header and footer."
-msgstr ""
+msgstr "原始 HTML 邮件将作为完整的 Jinja 模板进行渲染。否则，邮件将被包装在 standard.html 邮件模板中，该模板会插入 brand_logo、页眉和页脚。"
 
 #. Label of the raw_printing (Check) field in DocType 'Print Format'
 #. Label of the raw_printing_section (Section Break) field in DocType 'Print
@@ -21819,7 +21819,7 @@ msgstr "查阅文档以了解更多"
 
 #: frappe/utils/safe_exec.py:494
 msgid "Read-Only queries are allowed"
-msgstr ""
+msgstr "仅允许只读查询"
 
 #. Label of the readme (Markdown Editor) field in DocType 'Package'
 #: frappe/core/doctype/package/package.json
@@ -22243,7 +22243,7 @@ msgstr "刷新Google表格"
 
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:53
 msgid "Refresh List"
-msgstr ""
+msgstr "刷新列表"
 
 #: frappe/printing/page/print/print.js:382
 msgid "Refresh Print Preview"
@@ -22384,7 +22384,7 @@ msgstr "删除字段"
 
 #: frappe/public/js/frappe/ui/filters/filter.js:404
 msgid "Remove Filter"
-msgstr ""
+msgstr "移除过滤条件"
 
 #: frappe/printing/page/print_format_builder/print_format_builder.js:429
 msgid "Remove Section"
@@ -22432,7 +22432,7 @@ msgstr "已移除"
 
 #: frappe/desk/page/desktop/desktop.js:1213
 msgid "Removed Icons"
-msgstr ""
+msgstr "已移除的图标"
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
 #: frappe/public/js/frappe/form/toolbar.js:282
@@ -22522,11 +22522,11 @@ msgstr "复制"
 
 #: frappe/core/doctype/role/role.js:40 frappe/core/doctype/role/role.js:52
 msgid "Replicate Role"
-msgstr ""
+msgstr "复制角色"
 
 #: frappe/core/doctype/role/role.js:63
 msgid "Replicating Role..."
-msgstr ""
+msgstr "正在复制角色..."
 
 #. Option for the 'Status' (Select) field in DocType 'Contact'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -22549,16 +22549,16 @@ msgstr "全部回复"
 #. Name of a DocType
 #: frappe/email/doctype/reply_to_address/reply_to_address.json
 msgid "Reply To Address"
-msgstr ""
+msgstr "回复地址"
 
 #: frappe/email/doctype/email_account/email_account.py:290
 msgid "Reply To email is required"
-msgstr ""
+msgstr "回复邮箱地址为必填项"
 
 #. Label of the reply_to_addresses (Table) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Reply-To Addresses"
-msgstr ""
+msgstr "回复地址"
 
 #. Label of the report (Check) field in DocType 'Custom DocPerm'
 #. Label of the report (Link) field in DocType 'Custom Role'
@@ -22900,7 +22900,7 @@ msgstr "重置"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:269
 msgid "Reset All"
-msgstr ""
+msgstr "全部重置"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:145
 msgid "Reset All Customizations"
@@ -23021,7 +23021,7 @@ msgstr "响应"
 #. Label of the response_headers (Code) field in DocType 'Integration Request'
 #: frappe/integrations/doctype/integration_request/integration_request.json
 msgid "Response Headers"
-msgstr ""
+msgstr "回复标题"
 
 #. Label of the response_type (Select) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -23052,7 +23052,7 @@ msgstr "恢复"
 
 #: frappe/core/page/permission_manager/permission_manager.js:651
 msgid "Restored to standard permissions"
-msgstr ""
+msgstr "已恢复为标准权限"
 
 #: frappe/core/doctype/deleted_document/deleted_document.py:74
 msgid "Restoring Deleted Document"
@@ -23066,7 +23066,7 @@ msgstr "限制IP"
 #. Label of the restrict_removal (Check) field in DocType 'Desktop Icon'
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 msgid "Restrict Removal"
-msgstr ""
+msgstr "限制移除"
 
 #. Label of the restrict_to_domain (Link) field in DocType 'DocType'
 #. Label of the restrict_to_domain (Link) field in DocType 'Module Def'
@@ -23243,7 +23243,7 @@ msgstr "角色权限"
 
 #: frappe/core/page/permission_manager/permission_manager.js:611
 msgid "Role Permissions Activity Log"
-msgstr ""
+msgstr "角色权限活动日志"
 
 #. Label of a Link in the Users Workspace
 #: frappe/core/doctype/role/role.js:21
@@ -23388,7 +23388,7 @@ msgstr "网址路径浏览历史"
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Route Options"
-msgstr ""
+msgstr "路由选项"
 
 #. Label of the route_redirects (Table) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -23398,7 +23398,7 @@ msgstr "网址重定向"
 #. Description of the 'Home Page' (Data) field in DocType 'Role'
 #: frappe/core/doctype/role/role.json
 msgid "Route: Example \"/desk\""
-msgstr ""
+msgstr "路由：示例 \"/desk\""
 
 #: frappe/model/base_document.py:1024 frappe/model/document.py:980
 msgid "Row"
@@ -23411,7 +23411,7 @@ msgstr "行＃"
 #: frappe/core/doctype/doctype/doctype.py:1964
 #: frappe/core/doctype/doctype/doctype.py:1974
 msgid "Row # {0}: Non-administrator users cannot add the role {1} to a custom DocType."
-msgstr ""
+msgstr "行 # {0}：非管理员用户无法将角色 {1} 添加到自定义单据类型。"
 
 #: frappe/model/base_document.py:1174
 msgid "Row #{0}:"
@@ -23585,7 +23585,7 @@ msgstr "SQL"
 #. Description of the 'Condition' (Small Text) field in DocType 'Bulk Update'
 #: frappe/desk/doctype/bulk_update/bulk_update.json
 msgid "SQL Conditions. Example: {\"status\" : \"open\", \"priority\" : \"medium\"}"
-msgstr ""
+msgstr "SQL 条件。示例：{\"status\" : \"open\", \"priority\" : \"medium\"}"
 
 #. Label of the sql_explain_html (HTML) field in DocType 'Recorder Query'
 #: frappe/core/doctype/recorder/recorder.js:85
@@ -23605,7 +23605,7 @@ msgstr "SQL查询"
 
 #: frappe/database/query.py:2175
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
-msgstr ""
+msgstr "不允许在 SELECT 中使用字符串形式的 SQL 函数：{0}。请改用 dict 语法，如 {{'COUNT': '*'}}。"
 
 #. Label of the ssl_tls_mode (Select) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -23616,19 +23616,19 @@ msgstr "SSL / TLS模式"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS"
-msgstr ""
+msgstr "成功"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE"
-msgstr ""
+msgstr "成功,失败"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE,DELAY"
-msgstr ""
+msgstr "成功,失败,延迟"
 
 #: frappe/public/js/frappe/color_picker/color_picker.js:23
 msgid "SWATCHES"
@@ -23653,7 +23653,7 @@ msgstr "销售员"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "销售管理无复杂性、无锁定、无按用户收费。免费试用！"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
@@ -23776,7 +23776,7 @@ msgstr "正在保存"
 
 #: frappe/public/js/frappe/list/list_view.js:2047
 msgid "Saving Changes..."
-msgstr ""
+msgstr "正在保存更改..."
 
 #: frappe/custom/doctype/customize_form/customize_form.js:434
 msgid "Saving Customization..."
@@ -23784,7 +23784,7 @@ msgstr "正在保存自定义..."
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_editor.js:58
 msgid "Saving Sidebar"
-msgstr ""
+msgstr "正在保存侧边栏"
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.js:8
 msgid "Saving this will export this document as well as the steps linked here as json."
@@ -23798,7 +23798,7 @@ msgstr "保存..."
 
 #: frappe/public/js/frappe/form/controls/data.js:149
 msgid "Scan"
-msgstr ""
+msgstr "扫描"
 
 #: frappe/public/js/frappe/scanner/index.js:72
 msgid "Scan QRCode"
@@ -24049,11 +24049,11 @@ msgstr "搜索任何内容"
 
 #: frappe/public/js/frappe/phone_picker/phone_picker.js:20
 msgid "Search for countries..."
-msgstr ""
+msgstr "搜索国家..."
 
 #: frappe/public/js/frappe/icon_picker/icon_picker.js:20
 msgid "Search for icons..."
-msgstr ""
+msgstr "搜索图标..."
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:354
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:358
@@ -24078,7 +24078,7 @@ msgstr "搜索..."
 
 #: frappe/website/js/website.js:440
 msgid "Search the docs (Press / to focus)"
-msgstr ""
+msgstr "搜索文档（按 / 聚焦）"
 
 #: frappe/templates/includes/navbar/navbar_search.html:6
 #: frappe/templates/includes/search_box.html:2
@@ -24137,15 +24137,15 @@ msgstr "段至少须包括一栏"
 
 #: frappe/core/doctype/user/user.py:1511
 msgid "Security Alert: Your account is being impersonated"
-msgstr ""
+msgstr "安全警报：您的科目正被模拟登录"
 
 #: frappe/core/doctype/user/user.py:399
 msgid "Security Alert: Your password has been changed."
-msgstr ""
+msgstr "安全警报：您的密码已被更改。"
 
 #: frappe/model/utils/__init__.py:77
 msgid "Security Error: The Path provided is not safe."
-msgstr ""
+msgstr "安全错误：提供的路径不安全。"
 
 #. Name of a DocType
 #. Label of the sb3 (Section Break) field in DocType 'User'
@@ -24157,12 +24157,12 @@ msgstr "安全设置"
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_contact/security_settings_contact.json
 msgid "Security Settings Contact"
-msgstr ""
+msgstr "安全设置联系人"
 
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_language/security_settings_language.json
 msgid "Security Settings Language"
-msgstr ""
+msgstr "安全设置语言"
 
 #. Label of the securitytxt_section (Section Break) field in DocType 'Security
 #. Settings'
@@ -24172,11 +24172,11 @@ msgstr ""
 
 #: frappe/core/doctype/security_settings/security_settings.js:13
 msgid "Security.txt will be served only under HTTPS."
-msgstr ""
+msgstr "Security.txt 仅通过 HTTPS 提供服务。"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:1
 msgid "Security.txt will expire soon!"
-msgstr ""
+msgstr "Security.txt 即将过期！"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:355
 msgid "See all Activity"
@@ -24512,7 +24512,7 @@ msgstr "选择两个版本比较差异"
 #. DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Select which delivery events should trigger a delivery status notification (DSN) from the SMTP server."
-msgstr ""
+msgstr "选择哪些投递事件应触发来自 SMTP 服务器的投递状态通知 (DSN)。"
 
 #: frappe/public/js/frappe/form/link_selector.js:24
 #: frappe/public/js/frappe/form/multi_select_dialog.js:80
@@ -24524,11 +24524,11 @@ msgstr "选择{0}"
 
 #: frappe/core/doctype/report/report.py:444
 msgid "Selected Letter Head is invalid for this Report."
-msgstr ""
+msgstr "所选打印表头对此报表无效。"
 
 #: frappe/core/doctype/report/report.py:428
 msgid "Selected Print Format is invalid for this Report."
-msgstr ""
+msgstr "所选打印格式对此报表无效。"
 
 #: frappe/model/workflow.py:138
 msgid "Self approval is not allowed"
@@ -24563,7 +24563,7 @@ msgstr "通知发送时机"
 #. Label of the raw_html (Check) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json
 msgid "Send As Raw HTML"
-msgstr ""
+msgstr "以原始 HTML 发送"
 
 #. Label of the send_email_alert (Check) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -24853,7 +24853,7 @@ msgstr "此站点未启用服务器脚本功能"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:658
 msgid "Server error during upload. The file might be corrupted."
-msgstr ""
+msgstr "上传过程中发生服务器错误。文件可能已损坏。"
 
 #: frappe/public/js/frappe/request.js:255
 msgid "Server failed to process this request because of a concurrent conflicting request. Please try again."
@@ -25051,7 +25051,7 @@ msgstr "用户输入"
 
 #: frappe/website/doctype/web_form/web_form.js:353
 msgid "Set dynamic filter values as Python expressions."
-msgstr ""
+msgstr "将动态筛选值设置为 Python 表达式。"
 
 #: frappe/public/js/frappe/utils/dashboard_utils.js:163
 msgid "Set dynamic filter values in JavaScript for the required fields here."
@@ -25147,7 +25147,7 @@ msgstr "将路径设置为白名单函数，该函数将以以下格式返回数
 
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:201
 msgid "Setting"
-msgstr ""
+msgstr "设置"
 
 #: frappe/contacts/doctype/address_template/address_template.py:33
 msgid "Setting this Address Template as default as there is no other default"
@@ -25321,7 +25321,7 @@ msgstr "显示全部"
 #. Label of the show_arrow (Check) field in DocType 'Workspace Sidebar Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Show Arrow"
-msgstr ""
+msgstr "显示箭头"
 
 #. Label of the show_auth_server_metadata (Check) field in DocType 'OAuth
 #. Settings'
@@ -25351,7 +25351,7 @@ msgstr "显示数据面板"
 #. Label of the show_description_on_click (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
 msgid "Show Description on Click"
-msgstr ""
+msgstr "点击时显示描述"
 
 #. Label of the show_document (Button) field in DocType 'Access Log'
 #: frappe/core/doctype/access_log/access_log.json
@@ -25522,7 +25522,7 @@ msgstr "显示回溯信息"
 
 #: frappe/core/doctype/role/role.js:30
 msgid "Show Users"
-msgstr ""
+msgstr "显示用户"
 
 #. Label of the show_values_over_chart (Check) field in DocType 'Dashboard
 #. Chart'
@@ -25542,7 +25542,7 @@ msgstr "显示周末"
 #. 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show absolute datetime in timeline"
-msgstr ""
+msgstr "在时间线中显示绝对日期时间"
 
 #. Label of the show_account_deletion_link (Check) field in DocType 'Website
 #. Settings'
@@ -25571,7 +25571,7 @@ msgstr "显示附件"
 #. Label of the dashboard (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show dashboard"
-msgstr ""
+msgstr "显示数据面板"
 
 #. Label of the show_footer_on_login (Check) field in DocType 'Website
 #. Settings'
@@ -25619,7 +25619,7 @@ msgstr "显示更多详情"
 #. Label of the form_navigation_buttons (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show navigation buttons"
-msgstr ""
+msgstr "显示导航按钮"
 
 #. Label of the show_on_timeline (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
@@ -25635,7 +25635,7 @@ msgstr "根据此频率显示百分比差异"
 #. Label of the search_bar (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show search bar"
-msgstr ""
+msgstr "显示搜索栏"
 
 #. Label of the list_sidebar (Check) field in DocType 'User'
 #. Label of the form_sidebar (Check) field in DocType 'User'
@@ -25648,7 +25648,7 @@ msgstr "显示侧边栏"
 #. Label of the timeline (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show timeline"
-msgstr ""
+msgstr "显示时间线"
 
 #. Description of the 'Title Prefix' (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -25658,7 +25658,7 @@ msgstr "标题显示在浏览器窗口中的“前缀 - 标题”"
 #. Label of the view_switcher (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show view switcher"
-msgstr ""
+msgstr "显示视图切换器"
 
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:150
 msgid "Show {0} List"
@@ -25684,12 +25684,12 @@ msgstr "侧边栏"
 #: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Sidebar Item Group"
-msgstr ""
+msgstr "侧边栏项目组"
 
 #. Name of a DocType
 #: frappe/desk/doctype/sidebar_item_group_link/sidebar_item_group_link.json
 msgid "Sidebar Item Group Link"
-msgstr ""
+msgstr "侧边栏项目组链接"
 
 #. Label of the sidebar_items (Table) field in DocType 'Website Sidebar'
 #: frappe/website/doctype/website_sidebar/website_sidebar.json
@@ -25779,7 +25779,7 @@ msgstr "并发会话"
 
 #: frappe/model/document.py:196
 msgid "Single DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "Single DocType {0} 无法批量获取。"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:129
 msgid "Single DocTypes cannot be customized."
@@ -25793,7 +25793,7 @@ msgstr "单笔记录单据类型只有一条记录，适用于存储系统或模
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:5
 msgid "Site"
-msgstr ""
+msgstr "站点"
 
 #: frappe/database/database.py:287
 msgid "Site is running in read only mode for maintenance or site update, this action can not be performed right now. Please try again later."
@@ -25810,7 +25810,7 @@ msgstr "大小（MB）"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:634
 msgid "Size exceeds the maximum allowed file size."
-msgstr ""
+msgstr "大小超过了允许的最大文件大小。"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:332
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:82
@@ -25820,7 +25820,7 @@ msgstr "跳过"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:273
 msgid "Skip All"
-msgstr ""
+msgstr "全部跳过"
 
 #. Label of the skip_authorization (Check) field in DocType 'OAuth Client'
 #. Label of the skip_authorization (Select) field in DocType 'OAuth Provider
@@ -26007,7 +26007,7 @@ msgstr "软件版本"
 #. Option for the 'Icon Style' (Select) field in DocType 'Desktop Settings'
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json
 msgid "Solid"
-msgstr ""
+msgstr "实心"
 
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:4
 msgid "Some columns might get cut off when printing to PDF. Try to keep number of columns under 10."
@@ -26191,7 +26191,7 @@ msgstr "不能为标准DocType设置默认打印格式，请使用定制表单�
 
 #: frappe/printing/doctype/letter_head/letter_head.py:152
 msgid "Standard Letter Head can be updated in Developer Mode only."
-msgstr ""
+msgstr "标准打印表头只能在开发者模式下更新。"
 
 #: frappe/desk/doctype/dashboard/dashboard.py:58
 msgid "Standard Not Set"
@@ -26709,7 +26709,7 @@ msgstr "分支机构"
 #. Option for the 'Icon Style' (Select) field in DocType 'Desktop Settings'
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json
 msgid "Subtle"
-msgstr ""
+msgstr "柔和"
 
 #. Option for the 'Status' (Select) field in DocType 'Activity Log'
 #. Option for the 'Status' (Select) field in DocType 'Data Import'
@@ -26858,7 +26858,7 @@ msgstr "星期天"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:132
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "支持服务无复杂性、无锁定、无按用户收费。免费试用！"
 
 #: frappe/email/doctype/email_queue/email_queue_list.js:27
 msgid "Suspend Sending"
@@ -26879,11 +26879,11 @@ msgstr "切换到主页（桌面）"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
 msgid "Switch to Frappe CRM"
-msgstr ""
+msgstr "切换到 Frappe CRM"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:131
 msgid "Switch to Helpdesk"
-msgstr ""
+msgstr "切换到服务台"
 
 #: frappe/public/js/frappe/ui/capture.js:282
 msgid "Switching Camera"
@@ -27189,7 +27189,7 @@ msgstr "系统设置"
 #. Label of a number card in the Users Workspace
 #: frappe/core/workspace/users/users.json
 msgid "System Users"
-msgstr ""
+msgstr "系统用户"
 
 #. Description of the 'Allow Roles' (Table MultiSelect) field in DocType
 #. 'Module Onboarding'
@@ -27211,7 +27211,7 @@ msgstr "服务条款URI"
 #. Sidebar Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Tab"
-msgstr ""
+msgstr "标签页"
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
@@ -27277,7 +27277,7 @@ msgstr "表-多选"
 
 #: frappe/desk/search.py:286
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
-msgstr ""
+msgstr "Table MultiSelect 需要一个至少包含一个链接字段的表，但在 {0} 中未找到"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:242
 msgid "Table Trimmed"
@@ -27497,11 +27497,11 @@ msgstr "谢谢"
 
 #: frappe/workflow/doctype/workflow/workflow.js:142
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>0</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "由于 <strong>{0}</strong> 不可提交，所有状态的<strong>单据状态</strong>已重置为 <strong>0</strong>"
 
 #: frappe/public/js/workflow_builder/store.js:166
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>Draft</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "由于 <strong>{0}</strong> 不可提交，所有状态的<strong>单据状态</strong>已重置为<strong>草稿</strong>"
 
 #: frappe/templates/emails/auto_repeat_fail.html:3
 msgid "The Auto Repeat for this document has been disabled."
@@ -27509,7 +27509,7 @@ msgstr "此文档的自动重复功能已禁用。"
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:43
 msgid "The Bulk Update could not happen due to <b>{0}</b>"
-msgstr ""
+msgstr "批量更新无法执行，原因是 <b>{0}</b>"
 
 #: frappe/public/js/frappe/form/grid.js:1310
 msgid "The CSV format is case sensitive"
@@ -27581,7 +27581,7 @@ msgstr "评论内容不能为空"
 
 #: frappe/email/doctype/email_account/email_account.py:302
 msgid "The configured SMTP server does not support DSN (Delivery Status Notification)."
-msgstr ""
+msgstr "已配置的 SMTP 服务器不支持 DSN（投递状态通知）。"
 
 #: frappe/templates/emails/workflow_action.html:9
 msgid "The contents of this email are strictly confidential. Please do not forward this email to anyone."
@@ -27619,11 +27619,11 @@ msgstr ""
 
 #: frappe/desk/search.py:299
 msgid "The field {0} in {1} does not allow ignoring user permissions"
-msgstr ""
+msgstr "字段 {0} 在 {1} 中不允许忽略用户权限"
 
 #: frappe/desk/search.py:314
 msgid "The field {0} in {1} links to {2} and not {3}"
-msgstr ""
+msgstr "字段 {0} 在 {1} 中链接到 {2} 而不是 {3}"
 
 #: frappe/core/doctype/user_type/user_type.py:111
 msgid "The field {0} is mandatory"
@@ -27643,7 +27643,7 @@ msgstr "以下页眉脚本将当前日期添加至类名为'header-content'的�
 
 #: frappe/email/doctype/email_account/email_account.py:268
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
-msgstr ""
+msgstr "以下已配置的 IMAP 收件箱目录在服务器上未找到或无法访问：<br><ul>{0}</ul>请验证目录名称与服务器上显示的完全一致，并确保该科目有权访问它们。"
 
 #: frappe/core/doctype/data_import/importer.py:1097
 msgid "The following values are invalid: {0}. Values must be one of {1}"
@@ -27779,7 +27779,7 @@ msgstr ""
 
 #: frappe/model/base_document.py:865
 msgid "The value of the field {0} is too long in the {1} document. To resolve this issue, please reduce the value length or change the {0} field Type to Long Text using customize form, and then try again."
-msgstr ""
+msgstr "字段 {0} 的值在单据 {1} 中过长。要解决此问题，请缩短值的长度或使用定制表单将 {0} 的字段类型更改为长文本，然后重试。"
 
 #: frappe/public/js/frappe/form/controls/data.js:25
 msgid "The value you pasted was {0} characters long. Max allowed characters is {1}."
@@ -27899,7 +27899,7 @@ msgstr "设置名称时出现错误，请与管理员联系"
 #. 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "These announcements will appear inside an alert below the Navbar."
-msgstr ""
+msgstr "这些公告将显示在导航栏下方的警报中。"
 
 #. Description of the 'Metadata' (Section Break) field in DocType 'OAuth
 #. Settings'
@@ -27998,7 +27998,7 @@ msgstr "此文档正被其他用户修改，暂时无法删除。请稍后重试
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:171
 msgid "This document has already been queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "此单据已排入 {0} 队列。您可以通过 {1} 跟踪进展。"
 
 #: frappe/www/confirm_workflow_action.html:8
 msgid "This document has been modified after the email was sent."
@@ -28592,7 +28592,7 @@ msgstr "今天"
 
 #: frappe/desk/page/desktop/desktop.js:543
 msgid "Toggle Awesomebar"
-msgstr ""
+msgstr "切换 Awesomebar"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1667
 msgid "Toggle Chart"
@@ -28608,7 +28608,7 @@ msgstr "切换侧边栏"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:319
 msgid "Toggle sidebar"
-msgstr ""
+msgstr "切换侧边栏"
 
 #. Option for the 'Response Type' (Select) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -28917,7 +28917,7 @@ msgstr "翻译"
 
 #: frappe/core/doctype/translation/translation.js:7
 msgid "Translations can be viewed by guests, avoid storing private details in translations."
-msgstr ""
+msgstr "翻译内容可被访客查看，请避免在翻译中存储私密信息。"
 
 #. Name of a role
 #: frappe/core/doctype/translation/translation.json
@@ -29147,7 +29147,7 @@ msgstr "网址"
 
 #: frappe/core/doctype/security_settings/security_settings.py:114
 msgid "URL contact must start with https://"
-msgstr ""
+msgstr "URL 联系方式必须以 https:// 开头"
 
 #. Description of the 'Documentation Link' (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -29397,11 +29397,11 @@ msgstr "已退订"
 
 #: frappe/database/query.py:1178
 msgid "Unsupported function or operator: {0}"
-msgstr ""
+msgstr "不支持的函数或操作符：{0}"
 
 #: frappe/database/query.py:2266
 msgid "Unsupported {0}: {1}"
-msgstr ""
+msgstr "不支持的 {0}：{1}"
 
 #: frappe/public/js/frappe/data_import/import_preview.js:72
 msgid "Untitled Column"
@@ -29576,7 +29576,7 @@ msgstr "上传"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:648
 msgid "Upload Failed"
-msgstr ""
+msgstr "上传失败"
 
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:93
 msgid "Upload Image"
@@ -29676,7 +29676,7 @@ msgstr "使用TLS"
 
 #: frappe/utils/password_strength.py:191
 msgid "Use a few uncommon words together."
-msgstr ""
+msgstr "将几个不常见的词组合在一起使用。"
 
 #: frappe/utils/password_strength.py:44
 msgid "Use a few words, avoid common phrases."
@@ -30063,7 +30063,7 @@ msgstr "用户{0}已请求数据删除"
 
 #: frappe/core/doctype/user/user.py:1505
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
-msgstr ""
+msgstr "用户 {0} 已开始以您的身份进行模拟登录。<br><br><b>提供的原因：</b>{1}"
 
 #: frappe/core/doctype/user/user.py:1488
 msgid "User {0} impersonated as {1}"
@@ -30237,7 +30237,7 @@ msgstr "字段值"
 
 #: frappe/model/base_document.py:868
 msgid "Value Too Long"
-msgstr ""
+msgstr "值过长"
 
 #: frappe/model/base_document.py:1250 frappe/model/document.py:1036
 msgid "Value cannot be changed for {0}"
@@ -30288,7 +30288,7 @@ msgstr "待验证的值"
 #. State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
 msgid "Value to set when this workflow state is applied. Use plain text (e.g. Approved) or an expression if “Evaluate as Expression” is enabled."
-msgstr ""
+msgstr "应用此工作流状态时要设置的值。使用纯文本（例如 Approved）或公式（如果“求值为公式”已启用）。"
 
 #: frappe/model/base_document.py:1320
 msgid "Value too big"
@@ -30376,7 +30376,7 @@ msgstr "查看"
 
 #: frappe/core/page/permission_manager/permission_manager.js:76
 msgid "View Activity Log"
-msgstr ""
+msgstr "查看活动日志"
 
 #: frappe/core/doctype/success_action/success_action.js:60
 #: frappe/public/js/frappe/form/success_action.js:89
@@ -30390,7 +30390,7 @@ msgstr "查看审计跟踪"
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "View Docs"
-msgstr ""
+msgstr "查看单据"
 
 #: frappe/core/doctype/user/user.js:152
 msgid "View Doctype Permissions"
@@ -30441,7 +30441,7 @@ msgstr "视图设置"
 
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:11
 msgid "View Sidebar"
-msgstr ""
+msgstr "查看侧边栏"
 
 #: frappe/website/doctype/website_settings/website_settings.js:16
 msgid "View Website"
@@ -30449,7 +30449,7 @@ msgstr "查看网站"
 
 #: frappe/core/page/permission_manager/permission_manager.js:405
 msgid "View all {0} users"
-msgstr ""
+msgstr "查看全部 {0} 个用户"
 
 #: frappe/www/confirm_workflow_action.html:12
 msgid "View document"
@@ -30457,7 +30457,7 @@ msgstr "查看单据"
 
 #: frappe/core/page/permission_manager/permission_manager.js:723
 msgid "View full log"
-msgstr ""
+msgstr "查看完整日志"
 
 #: frappe/templates/emails/auto_email_report.html:60
 msgid "View report in your browser"
@@ -30497,7 +30497,7 @@ msgstr "虚拟"
 
 #: frappe/model/document.py:191
 msgid "Virtual DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "虚拟 DocType {0} 无法批量获取。"
 
 #: frappe/model/virtual_doctype.py:76
 msgid "Virtual DocType {} requires a static method called {} found {}"
@@ -30527,7 +30527,7 @@ msgstr "拜访"
 
 #: frappe/desk/doctype/desktop_settings/desktop_settings.js:6
 msgid "Visit Desktop"
-msgstr ""
+msgstr "访问桌面"
 
 #: frappe/website/doctype/website_route_meta/website_route_meta.js:7
 msgid "Visit Web Page"
@@ -30579,7 +30579,7 @@ msgstr "警告：不当更新计数器可能导致文档名称冲突"
 
 #: frappe/core/doctype/doctype/doctype.py:459
 msgid "Warning: Usage of 'format:' is discouraged."
-msgstr ""
+msgstr "警告：不建议使用 'format:'。"
 
 #: frappe/website/doctype/help_article/templates/help_article.html:24
 msgid "Was this article helpful?"
@@ -30874,22 +30874,22 @@ msgstr "网站主题图片链接"
 #. Label of a number card in the Website Workspace
 #: frappe/website/workspace/website/website.json
 msgid "Website Themes Available"
-msgstr ""
+msgstr "可用的网站主题"
 
 #. Label of a number card in the Users Workspace
 #: frappe/core/workspace/users/users.json
 msgid "Website Users"
-msgstr ""
+msgstr "网站用户"
 
 #. Label of a chart in the Website Workspace
 #: frappe/website/workspace/website/website.json
 msgid "Website Visits"
-msgstr ""
+msgstr "网站访问量"
 
 #. Description of the 'Contact' (Table) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Website, email or phone where vulnerabilities can be reported. Defaults to `https://security.frappe.io`"
-msgstr ""
+msgstr "可报告漏洞的网站、电子邮件或电话。默认为 `https://security.frappe.io`"
 
 #. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
 #. Health Report'
@@ -30959,7 +30959,7 @@ msgstr "重量"
 #. Option for the 'Rule' (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Weighted Distribution"
-msgstr ""
+msgstr "加权分配"
 
 #: frappe/desk/page/setup_wizard/setup_wizard.js:403
 msgid "Welcome"
@@ -30989,11 +30989,11 @@ msgstr "欢迎电子邮件已发送"
 
 #: frappe/public/js/frappe/ui/user_onboarding/user_onboarding.bundle.js:17
 msgid "Welcome to Frappe!"
-msgstr ""
+msgstr "欢迎使用 Frappe！"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:688
 msgid "Welcome to the {0} workspace"
-msgstr ""
+msgstr "欢迎来到 {0} 工作区"
 
 #: frappe/core/doctype/user/user.py:539
 msgid "Welcome to {0}"
@@ -31032,7 +31032,7 @@ msgstr "此快捷方式应跳转至关联文档类型的哪个视图？"
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Widget Color"
-msgstr ""
+msgstr "小部件颜色"
 
 #. Label of the width (Data) field in DocType 'DocField'
 #. Label of the width (Int) field in DocType 'Report Column'
@@ -31080,7 +31080,7 @@ msgstr "非活跃站点每天仅运行一次定时任务，设为0禁用此功�
 
 #: frappe/public/js/frappe/form/print_utils.js:51
 msgid "With Letter Head"
-msgstr ""
+msgstr "带打印表头"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'
@@ -31151,7 +31151,7 @@ msgstr "工作流构建器ID"
 
 #: frappe/workflow/doctype/workflow/workflow.js:11
 msgid "Workflow Builder allows you to create workflows visually. You can drag and drop states and link them to create transitions. Also you can update their properties from the sidebar."
-msgstr ""
+msgstr "工作流设计器允许您以可视化方式创建工作流。您可以拖拽状态并将其链接以创建状态转换。您还可以从侧边栏更新其属性。"
 
 #. Label of the workflow_data (JSON) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -31169,7 +31169,7 @@ msgstr "工作流单据状态"
 
 #: frappe/model/workflow.py:113
 msgid "Workflow Evaluation Error"
-msgstr ""
+msgstr "工作流评估错误"
 
 #. Label of the workflow_name (Data) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -31185,7 +31185,7 @@ msgstr "工作流状态"
 
 #: frappe/workflow/doctype/workflow/workflow.py:100
 msgid "Workflow State '{0}' has Document Status {1}, but DocType '{2}' is not submittable. Only Document Status 0 (Draft) is allowed for non-submittable DocTypes."
-msgstr ""
+msgstr "工作流状态 '{0}' 的单据状态为 {1}，但单据类型 '{2}' 不可提交。不可提交的 DocTypes 仅允许单据状态 0（草稿）。"
 
 #. Label of the workflow_state_field (Data) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -31300,16 +31300,16 @@ msgstr "工作区捷径"
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 msgid "Workspace Sidebar"
-msgstr ""
+msgstr "工作区侧边栏"
 
 #. Name of a DocType
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Workspace Sidebar Item"
-msgstr ""
+msgstr "工作区侧边栏项目"
 
 #: frappe/desk/doctype/workspace/workspace.js:58
 msgid "Workspace added to desktop"
-msgstr ""
+msgstr "工作区已添加到桌面"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:567
 msgid "Workspace {0} created"
@@ -31365,7 +31365,7 @@ msgstr "XLSX"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:661
 msgid "XMLHttpRequest Error"
-msgstr ""
+msgstr "XMLHttpRequest 错误"
 
 #. Label of the y_axis (Table) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -31513,7 +31513,7 @@ msgstr "您无权删除标准报表"
 
 #: frappe/email/doctype/notification/notification.py:728
 msgid "You are not allowed to delete a standard Notification. You can disable it instead."
-msgstr ""
+msgstr "您不被允许删除标准通知。您可以改为禁用它。"
 
 #: frappe/website/doctype/website_theme/website_theme.py:73
 msgid "You are not allowed to delete a standard Website Theme"
@@ -31534,12 +31534,12 @@ msgstr "未被授权导出单据类型{}"
 #: frappe/desk/doctype/tag/tag.py:49 frappe/desk/form/assign_to.py:146
 #: frappe/desk/form/assign_to.py:187 frappe/utils/print_format.py:58
 msgid "You are not allowed to perform bulk actions"
-msgstr ""
+msgstr "您不被允许执行批量操作"
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:60
 #: frappe/desk/reportview.py:607 frappe/utils/print_format.py:40
 msgid "You are not allowed to perform bulk actions."
-msgstr ""
+msgstr "您不被允许执行批量操作。"
 
 #: frappe/public/js/frappe/views/treeview.js:459
 msgid "You are not allowed to print this report"
@@ -31556,6 +31556,10 @@ msgstr ""
 #: frappe/website/doctype/web_form/web_form.py:640
 msgid "You are not allowed to update this Web Form Document"
 msgstr "你不允许更新此Web表单"
+
+#: frappe/core/doctype/communication/email.py:341
+msgid "You are not authorized to undo this email"
+msgstr "您无权撤销此邮件"
 
 #: frappe/public/js/frappe/request.js:37
 msgid "You are not connected to Internet. Retry after sometime."
@@ -31648,7 +31652,7 @@ msgstr "文档类型表中仅可设置3个自定义文档类型"
 
 #: frappe/handler.py:184
 msgid "You can only upload JPG, PNG, GIF, PDF, TXT, CSV or Microsoft documents."
-msgstr ""
+msgstr "您只能上传 JPG、PNG、GIF、PDF、TXT、CSV 或 Microsoft 文档。"
 
 #: frappe/core/doctype/data_export/exporter.py:200
 msgid "You can only upload upto 5000 records in one go. (may be less in some cases)"
@@ -31682,7 +31686,7 @@ msgstr "您无法为字段{0}设置“可翻译”"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:405
 msgid "You can't set standard field {0} as virtual"
-msgstr ""
+msgstr "无法将标准字段 {0} 设为虚拟"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:74
 msgctxt "Form timeline"
@@ -31700,7 +31704,7 @@ msgstr "不能为单记录单据类型创建统计图表"
 
 #: frappe/share.py:259
 msgid "You cannot share `{0}` on {1} `{2}` as you do not have `{0}` permission on `{1}`"
-msgstr ""
+msgstr "您无法在 {1} `{2}` 上共享 `{0}`，因为您没有 `{1}` 的 `{0}` 权限"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:390
 msgid "You cannot unset 'Read Only' for field {0}"
@@ -31746,11 +31750,11 @@ msgstr "您未被授权完成此操作"
 
 #: frappe/core/doctype/data_import/data_import.py:84
 msgid "You do not have import permission for {0}"
-msgstr ""
+msgstr "您没有 {0} 的导入权限"
 
 #: frappe/database/query.py:989
 msgid "You do not have permission to access child table field: {0}"
-msgstr ""
+msgstr "您没有权限访问子表字段：{0}"
 
 #: frappe/database/query.py:1002
 msgid "You do not have permission to access field: {0}"
@@ -31875,7 +31879,7 @@ msgstr "您需要登录才能访问此{0}。"
 
 #: frappe/desk/doctype/workspace/workspace.py:106
 msgid "You need to be {0} to rename this document"
-msgstr ""
+msgstr "您需要是 {0} 才能重命名此单据"
 
 #: frappe/public/js/frappe/widgets/links_widget.js:68
 msgid "You need to create these first:"
@@ -32065,7 +32069,7 @@ msgstr "电子邮件页脚上您的组织名称和地址。"
 
 #: frappe/core/doctype/user/user.py:393
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
-msgstr ""
+msgstr "您的密码已更改，您可能已从所有系统中注销。<br>请联系管理员以获取进一步帮助。"
 
 #: frappe/templates/emails/auto_reply.html:2
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
@@ -32254,7 +32258,7 @@ msgstr "例如“支持“，”销售“，”杨杰“"
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:234
 msgid "e.g. (55 + 434) / 4"
-msgstr ""
+msgstr "例如 (55 + 434) / 4"
 
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Account'
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Domain'
@@ -32382,14 +32386,14 @@ msgstr "导入"
 #: frappe/public/js/frappe/form/controls/link.js:679
 #: frappe/public/js/frappe/form/controls/link.js:686
 msgid "is disabled"
-msgstr ""
+msgstr "已禁用"
 
 #: frappe/public/js/frappe/form/controls/link.js:660
 #: frappe/public/js/frappe/form/controls/link.js:667
 #: frappe/public/js/frappe/form/controls/link.js:680
 #: frappe/public/js/frappe/form/controls/link.js:685
 msgid "is enabled"
-msgstr ""
+msgstr "已启用"
 
 #: frappe/templates/signup.html:11 frappe/www/login.html:14
 msgid "jane@example.com"
@@ -32410,7 +32414,7 @@ msgstr "浅蓝色"
 
 #: frappe/model/document.py:199
 msgid "limit cannot be None when limit_start is used"
-msgstr ""
+msgstr "使用 limit_start 时 limit 不能为 None"
 
 #. Option for the 'Social Link Type' (Select) field in DocType 'Social Link
 #. Settings'
@@ -32663,7 +32667,7 @@ msgstr "正在启动设置..."
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:253
 msgid "steps completed"
-msgstr ""
+msgstr "步骤已完成"
 
 #. Description of the 'Group Object Class' (Data) field in DocType 'LDAP
 #. Settings'
@@ -32707,15 +32711,15 @@ msgstr "这不应中断"
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:53
 msgid "to close"
-msgstr ""
+msgstr "关闭"
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:45
 msgid "to navigate"
-msgstr ""
+msgstr "导航"
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:49
 msgid "to select"
-msgstr ""
+msgstr "选择"
 
 #: frappe/templates/emails/download_data.html:9
 msgid "to your browser"
@@ -33034,7 +33038,7 @@ msgstr "{0}包含无效的Fetch From表达式，不能自我引用"
 
 #: frappe/public/js/frappe/form/controls/link.js:699
 msgid "{0} contains {1}"
-msgstr ""
+msgstr "{0} 包含 {1}"
 
 #: frappe/public/js/frappe/views/interaction.js:261
 msgid "{0} created successfully"
@@ -33059,7 +33063,7 @@ msgstr "{0}天前"
 
 #: frappe/public/js/frappe/form/controls/link.js:701
 msgid "{0} does not contain {1}"
-msgstr ""
+msgstr "{0} 不包含 {1}"
 
 #: frappe/website/doctype/website_settings/website_settings.py:96
 #: frappe/website/doctype/website_settings/website_settings.py:116
@@ -33068,7 +33072,7 @@ msgstr "{0}不存在于第{1}行中"
 
 #: frappe/public/js/frappe/form/controls/link.js:674
 msgid "{0} equals {1}"
-msgstr ""
+msgstr "{0} 等于 {1}"
 
 #: frappe/database/mariadb/schema.py:172 frappe/database/postgres/schema.py:258
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
@@ -33096,7 +33100,7 @@ msgstr "{0}已为{1}分派了默认值。"
 
 #: frappe/database/query.py:1313
 msgid "{0} has invalid backtick notation: {1}"
-msgstr ""
+msgstr "{0} 具有无效的反引号标记：{1}"
 
 #: frappe/email/queue.py:124
 msgid "{0} has left the conversation in {1} {2}"
@@ -33117,7 +33121,7 @@ msgstr "行{1}中的{0}不能同时有URL和子项"
 
 #: frappe/public/js/frappe/form/controls/link.js:740
 msgid "{0} is a descendant of {1}"
-msgstr ""
+msgstr "{0} 是 {1} 的下级"
 
 #: frappe/core/doctype/doctype/doctype.py:956
 msgid "{0} is a mandatory field"
@@ -33129,11 +33133,11 @@ msgstr "{0}不是有效的zip文件"
 
 #: frappe/public/js/frappe/form/controls/link.js:704
 msgid "{0} is after {1}"
-msgstr ""
+msgstr "{0} 晚于 {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:742
 msgid "{0} is an ancestor of {1}"
-msgstr ""
+msgstr "{0} 是 {1} 的上级节点"
 
 #: frappe/core/doctype/doctype/doctype.py:1681
 msgid "{0} is an invalid Data field."
@@ -33145,11 +33149,11 @@ msgstr "{0}是“收件人”中的无效电子邮件地址"
 
 #: frappe/public/js/frappe/form/controls/link.js:709
 msgid "{0} is before {1}"
-msgstr ""
+msgstr "{0} 早于 {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:738
 msgid "{0} is between {1}"
-msgstr ""
+msgstr "{0} 介于 {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:735
 #: frappe/public/js/frappe/views/reports/report_view.js:1564
@@ -33164,12 +33168,12 @@ msgstr "{0}当前状态为{1}"
 #: frappe/public/js/frappe/form/controls/link.js:672
 #: frappe/public/js/frappe/form/controls/link.js:690
 msgid "{0} is disabled"
-msgstr ""
+msgstr "{0}已禁用"
 
 #: frappe/public/js/frappe/form/controls/link.js:671
 #: frappe/public/js/frappe/form/controls/link.js:691
 msgid "{0} is enabled"
-msgstr ""
+msgstr "{0} 已启用"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1533
 msgid "{0} is equal to {1}"
@@ -33205,7 +33209,7 @@ msgstr "{0}是必填项"
 
 #: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is not a descendant of {1}"
-msgstr ""
+msgstr "{0} 不是 {1} 的下级"
 
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.py:50
 msgid "{0} is not a field of doctype {1}"
@@ -33270,7 +33274,7 @@ msgstr "{0}不是{1}的允许角色"
 
 #: frappe/public/js/frappe/form/controls/link.js:746
 msgid "{0} is not an ancestor of {1}"
-msgstr ""
+msgstr "{0} 不是 {1} 的上级节点"
 
 #: frappe/public/js/frappe/form/controls/link.js:693
 #: frappe/public/js/frappe/views/reports/report_view.js:1538
@@ -33297,11 +33301,11 @@ msgstr "{0}现在是{1}类型的默认打印格式"
 
 #: frappe/public/js/frappe/form/controls/link.js:714
 msgid "{0} is on or after {1}"
-msgstr ""
+msgstr "{0} 在 {1} 当天或之后"
 
 #: frappe/public/js/frappe/form/controls/link.js:719
 msgid "{0} is on or before {1}"
-msgstr ""
+msgstr "{0} 在 {1} 当天或之前"
 
 #: frappe/public/js/frappe/form/controls/link.js:695
 #: frappe/public/js/frappe/views/reports/report_view.js:1572
@@ -33328,7 +33332,7 @@ msgstr "{0}在{1}范围内"
 
 #: frappe/public/js/frappe/form/controls/link.js:729
 msgid "{0} is {1}"
-msgstr ""
+msgstr "{0} 是 {1}"
 
 #: frappe/public/js/frappe/list/list_view.js:1882
 msgid "{0} items selected"
@@ -33421,7 +33425,7 @@ msgstr "{0} / {1} ({2} 行有子记录)"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:491
 msgid "{0} of {1} records match (filtered on visible rows only)"
-msgstr ""
+msgstr "{1} 条记录中有 {0} 条匹配（仅在可见行上筛选）"
 
 #: frappe/utils/data.py:1579
 msgctxt "Money in words"
@@ -33471,11 +33475,11 @@ msgstr "{0}从{2}移除了{1}行"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted document"
-msgstr ""
+msgstr "{0} 个受限单据"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted documents"
-msgstr ""
+msgstr "{0} 个受限单据"
 
 #: frappe/public/js/frappe/roles_editor.js:93
 msgid "{0} role does not have permission on any doctype"
@@ -33553,7 +33557,7 @@ msgstr "{0}关闭了此单据对{1}的分享"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:407
 msgid "{0} unread notifications"
-msgstr ""
+msgstr "{0} 条未读通知"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:257
 msgid "{0} updated"
@@ -33577,7 +33581,7 @@ msgstr "{0}周前"
 
 #: frappe/core/page/permission_manager/permission_manager.js:385
 msgid "{0} with the role <strong>{1}</strong>"
-msgstr ""
+msgstr "{0} 具有角色 <strong>{1}</strong>"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:41
 msgid "{0} y"
@@ -33694,43 +33698,43 @@ msgstr "{0} ：更高级别的权限设置前请先设置0级权限"
 
 #: frappe/core/doctype/doctype/doctype.py:1944
 msgid "{0}: The 'Amend' permission cannot be granted for a non-submittable DocType."
-msgstr ""
+msgstr "{0}: 不可提交的单据类型无法授予“修订”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1892
 msgid "{0}: The 'Amend' permission cannot be granted without the 'Create' permission."
-msgstr ""
+msgstr "{0}: 没有“创建”权限，无法授予“修订”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1879
 msgid "{0}: The 'Cancel' permission cannot be granted without the 'Submit' permission."
-msgstr ""
+msgstr "{0}: 没有“提交”权限，无法授予“取消”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1926
 msgid "{0}: The 'Export' permission was removed because it cannot be granted for a 'single' DocType."
-msgstr ""
+msgstr "{0}：'导出'权限已被移除，因为它无法授予 'single' 单据类型。"
 
 #: frappe/core/doctype/doctype/doctype.py:1952
 msgid "{0}: The 'Import' permission cannot be granted for a non-importable DocType."
-msgstr ""
+msgstr "{0}: 不可导入的单据类型无法授予“导入”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1898
 msgid "{0}: The 'Import' permission cannot be granted without the 'Create' permission."
-msgstr ""
+msgstr "{0}: 没有“创建”权限，无法授予“导入”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1918
 msgid "{0}: The 'Import' permission was removed because it cannot be granted for a 'single' DocType."
-msgstr ""
+msgstr "{0}：'导入'权限已被移除，因为它无法授予 'single' 单据类型。"
 
 #: frappe/core/doctype/doctype/doctype.py:1910
 msgid "{0}: The 'Report' permission was removed because it cannot be granted for a 'single' DocType."
-msgstr ""
+msgstr "{0}：'报表'权限已被移除，因为它无法授予 'single' 单据类型。"
 
 #: frappe/core/doctype/doctype/doctype.py:1937
 msgid "{0}: The 'Submit' permission cannot be granted for a non-submittable DocType."
-msgstr ""
+msgstr "{0}: 不可提交的单据类型无法授予“提交”权限。"
 
 #: frappe/core/doctype/doctype/doctype.py:1886
 msgid "{0}: The 'Submit', 'Cancel', and 'Amend' permissions cannot be granted without the 'Write' permission."
-msgstr ""
+msgstr "{0}：'提交'、'取消'和'修订'权限不能在没有'写'权限的情况下授予。"
 
 #: frappe/public/js/frappe/form/controls/data.js:51
 msgid "{0}: You can increase the limit for the field if required via {1}"
@@ -33738,7 +33742,7 @@ msgstr "{0}：可通过{1}按需调整字段限制"
 
 #: frappe/core/doctype/doctype/doctype.py:1331
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
-msgstr ""
+msgstr "{0}：字段名称不能设置为单据类型中的保留字段 {1}"
 
 #: frappe/core/doctype/doctype/doctype.py:1322
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
@@ -33751,7 +33755,7 @@ msgstr "{0}：{1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:970
 msgid "{0}: {1} did not match any results."
-msgstr ""
+msgstr "{0}：{1} 未匹配到任何结果。"
 
 #: frappe/workflow/doctype/workflow_action/workflow_action.py:181
 msgid "{0}: {1} is set to state {2}"

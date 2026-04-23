@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-19 09:45+0000\n"
-"PO-Revision-Date: 2026-04-21 17:26\n"
+"PO-Revision-Date: 2026-04-22 18:04\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Thai\n"
 "MIME-Version: 1.0\n"
@@ -628,7 +628,19 @@ msgid "<h5>Message Example</h5>\n\n"
 "&lt;li&gt;Amount: {{ doc.grand_total }}\n"
 "&lt;/ul&gt;\n"
 "</pre>"
-msgstr ""
+msgstr "<h5>ตัวอย่างข้อความ</h5>\n\n"
+"<pre>&lt;h3&gt;คำสั่งซื้อเกินกำหนด&lt;/h3&gt;\n\n"
+"&lt;p&gt;ธุรกรรม {{ doc.name }} เกินวันที่ครบกำหนดแล้ว กรุณาดำเนินการที่จำเป็น&lt;/p&gt;\n\n"
+"&lt;!-- แสดงความคิดเห็นล่าสุด --&gt;\n"
+"{% if comments %}\n"
+"ความคิดเห็นล่าสุด: {{ comments[-1].comment }} โดย {{ comments[-1].by }}\n"
+"{% endif %}\n\n"
+"&lt;h4&gt;รายละเอียด&lt;/h4&gt;\n\n"
+"&lt;ul&gt;\n"
+"&lt;li&gt;ลูกค้า: {{ doc.customer }}\n"
+"&lt;li&gt;จำนวนเงิน: {{ doc.grand_total }}\n"
+"&lt;/ul&gt;\n"
+"</pre>"
 
 #. Content of the 'html_7' (HTML) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -1658,7 +1670,7 @@ msgstr "ที่อยู่ที่เพิ่มที่นี่จะถ
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Adds a clear (×) button to Link fields, allowing users to quickly remove the selected value."
-msgstr ""
+msgstr "เพิ่มปุ่มล้าง (×) ในฟิลด์ลิงก์ ช่วยให้ผู้ใช้สามารถลบค่าที่เลือกได้อย่างรวดเร็ว"
 
 #. Description of a DocType
 #: frappe/custom/doctype/client_script/client_script.json
@@ -1942,7 +1954,7 @@ msgstr "อนุญาตให้แก้ไขแบบกลุ่ม"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Allow Clearing Link Fields"
-msgstr ""
+msgstr "อนุญาตให้ล้างฟิลด์ลิงก์"
 
 #. Label of the allow_consecutive_login_attempts (Int) field in DocType 'System
 #. Settings'
@@ -3068,7 +3080,7 @@ msgstr "ลิงก์แนบ"
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "Attachment Not Found"
-msgstr ""
+msgstr "ไม่พบเอกสารแนบ"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -6925,7 +6937,7 @@ msgstr "ช่วงวันที่"
 #. Description of the 'Expires' (Datetime) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Date after which this security.txt should be considered stale. Expires timestamp is converted to UTC."
-msgstr ""
+msgstr "วันที่หลังจากนั้น security.txt นี้ควรถือว่าล้าสมัย ค่าเวลาประทับของวันหมดอายุจะถูกแปลงเป็น UTC"
 
 #. Label of the date_and_number_format (Section Break) field in DocType 'System
 #. Settings'
@@ -6991,7 +7003,7 @@ msgstr "วันก่อนหรือหลัง"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:13
 msgid "Days Remaining"
-msgstr ""
+msgstr "จำนวนวันที่เหลือ"
 
 #: frappe/public/js/frappe/request.js:253
 msgid "Deadlock Occurred"
@@ -7231,7 +7243,7 @@ msgstr "อัปเดตค่าเริ่มต้นแล้ว"
 #. 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Defaults to `en`"
-msgstr ""
+msgstr "ค่าเริ่มต้นเป็น `en`"
 
 #. Description of a DocType
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
@@ -9504,7 +9516,7 @@ msgstr "เปิดใช้งานการเข้าสู่ระบบ
 #. Label of the enabled (Check) field in DocType 'Notification Settings'
 #: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Enable System Notification"
-msgstr ""
+msgstr "เปิดใช้งานการแจ้งเตือนระบบ"
 
 #: frappe/website/doctype/website_settings/website_settings.js:168
 msgid "Enable Tracking Page Views"
@@ -9710,7 +9722,7 @@ msgstr "กรอกค่าเริ่มต้นในช่อง (คี�
 
 #: frappe/desk/doctype/number_card/number_card.js:459
 msgid "Enter expressions that will be evaluated when the card is displayed. For example:"
-msgstr ""
+msgstr "ป้อนนิพจน์ที่จะถูกประเมินเมื่อบัตรถูกแสดง ตัวอย่างเช่น:"
 
 #: frappe/public/js/frappe/views/file/file_view.js:111
 msgid "Enter folder name"
@@ -10083,7 +10095,7 @@ msgstr "ผู้เชี่ยวชาญ"
 
 #: frappe/core/doctype/security_settings/security_settings.py:122
 msgid "Expiration date must be in the future"
-msgstr ""
+msgstr "วันหมดอายุต้องเป็นวันในอนาคต"
 
 #. Label of the expiration_time (Datetime) field in DocType 'OAuth
 #. Authorization Code'
@@ -10110,7 +10122,7 @@ msgstr "หมดอายุ"
 #: frappe/core/doctype/security_settings/security_settings.json
 #: frappe/templates/emails/security_txt_expiry_alert.html:9
 msgid "Expires"
-msgstr ""
+msgstr "หมดอายุ"
 
 #. Label of the expires_in (Int) field in DocType 'OAuth Bearer Token'
 #. Label of the expires_in (Int) field in DocType 'Token Cache'
@@ -11896,7 +11908,7 @@ msgstr "กลับไปที่"
 
 #: frappe/website/doctype/web_form/web_form.js:490
 msgid "Go to Login Required field"
-msgstr ""
+msgstr "ไปที่ฟิลด์ต้องเข้าสู่ระบบ"
 
 #: frappe/desk/doctype/notification_settings/notification_settings.js:17
 msgid "Go to Notification Settings List"
@@ -12204,7 +12216,7 @@ msgstr "จัดกลุ่มตาม <span style='font-weight:600;'>{0}</b>
 #. Description of the 'Policy' (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Guidelines and policies on vulnerability reporting. Defaults to `https://frappe.io/security`"
-msgstr ""
+msgstr "แนวทางและนโยบายเกี่ยวกับการรายงานช่องโหว่ ค่าเริ่มต้นเป็น `https://frappe.io/security`"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #: frappe/core/doctype/recorder/recorder.json
@@ -13096,7 +13108,7 @@ msgstr "หากคำแนะนำเหล่านี้ไม่เป็
 
 #: frappe/core/doctype/user/user.py:1181
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
-msgstr ""
+msgstr "หากอีเมลนี้ลงทะเบียนกับเรา เราได้ส่งคำแนะนำในการรีเซ็ตรหัสผ่านไปแล้ว กรุณาตรวจสอบกล่องจดหมายของคุณ"
 
 #: frappe/templates/emails/user_invitation_cancelled.html:8
 msgid "If this was a mistake or you need access again, please reach out to your team."
@@ -15407,7 +15419,7 @@ msgstr "หัวจดหมายตาม"
 #. Label of the letter_head_for (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 msgid "Letter Head For"
-msgstr ""
+msgstr "หัวจดหมายสำหรับ"
 
 #. Label of the letter_head_image_section (Section Break) field in DocType
 #. 'Letter Head'
@@ -16958,7 +16970,7 @@ msgstr "ชื่อโปรไฟล์โมดูล"
 
 #: frappe/printing/doctype/letter_head/letter_head.py:155
 msgid "Module is required when Standard is set to 'Yes'"
-msgstr ""
+msgstr "ต้องระบุโมดูลเมื่อตั้งค่ามาตรฐานเป็น 'ใช่'"
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.py:70
 msgid "Module onboarding progress reset"
@@ -17975,7 +17987,7 @@ msgstr "ไม่มีแจ้งเตือนสำหรับวันน
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "No attachment found for the prepared report"
-msgstr ""
+msgstr "ไม่พบเอกสารแนบสำหรับรายงานที่เตรียมไว้"
 
 #: frappe/core/doctype/recorder/recorder.py:178
 msgid "No automatic optimization suggestions available."
@@ -18023,7 +18035,7 @@ msgstr "ไม่มีข้อมูลสำหรับส่งออก"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:1559
 msgid "No data to perform this action"
-msgstr ""
+msgstr "ไม่มีข้อมูลสำหรับดำเนินการนี้"
 
 #: frappe/contacts/doctype/address/address.py:247
 msgid "No default Address Template found. Please create a new one from Setup > Printing and Branding > Address Template."
@@ -18055,7 +18067,7 @@ msgstr "ไม่มีไฟล์แนบ"
 
 #: frappe/desk/doctype/number_card/number_card.js:379
 msgid "No filters available for this report"
-msgstr ""
+msgstr "ไม่มีตัวกรองสำหรับรายงานนี้"
 
 #: frappe/public/js/frappe/list/base_list.js:1078
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:101
@@ -20300,7 +20312,7 @@ msgstr "โปรดคลิกที่ลิงก์ต่อไปนี้
 
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:89
 msgid "Please configure the start field for this Doctype in the controller file."
-msgstr ""
+msgstr "กรุณากำหนดค่าฟิลด์เริ่มต้นสำหรับประเภทเอกสารนี้ในไฟล์ controller"
 
 #: frappe/www/confirm_workflow_action.html:4
 msgid "Please confirm your action to {0} this document."
@@ -20484,11 +20496,11 @@ msgstr "กรุณาเลือกประเภทเอกสาร (DocT
 
 #: frappe/desk/doctype/number_card/number_card.js:365
 msgid "Please select a Document Type first"
-msgstr ""
+msgstr "กรุณาเลือกประเภทเอกสารก่อน"
 
 #: frappe/desk/doctype/number_card/number_card.js:375
 msgid "Please select a Report first"
-msgstr ""
+msgstr "กรุณาเลือกรายงานก่อน"
 
 #: frappe/utils/__init__.py:122
 msgid "Please select a country code for field {1}."
@@ -20619,7 +20631,7 @@ msgstr "โปรดลองอีกครั้ง"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:19
 msgid "Please update your security settings from desk."
-msgstr ""
+msgstr "กรุณาอัปเดตการตั้งค่าความปลอดภัยของคุณจากเดสก์"
 
 #: frappe/integrations/google_oauth.py:58
 msgid "Please update {} before continuing."
@@ -20640,7 +20652,7 @@ msgstr "กรุณาเยี่ยมชม https://frappecloud.com/docs/sit
 #. Label of the public_policy (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Policy"
-msgstr ""
+msgstr "นโยบาย"
 
 #. Label of the policy_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -20769,7 +20781,7 @@ msgstr "ที่อยู่สำหรับการเรียกเก็
 #. Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Preferred Language"
-msgstr ""
+msgstr "ภาษาที่ต้องการ"
 
 #. Label of the is_shipping_address (Check) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
@@ -21334,7 +21346,7 @@ msgstr "การสำรองไฟล์สาธารณะ:"
 
 #: frappe/core/doctype/security_settings/security_settings.py:102
 msgid "Public Policy URL must start with https://"
-msgstr ""
+msgstr "URL ของนโยบายสาธารณะต้องขึ้นต้นด้วย https://"
 
 #. Label of the publish (Check) field in DocType 'Package Release'
 #: frappe/core/doctype/package_release/package_release.json
@@ -21432,7 +21444,7 @@ msgstr "สีม่วง"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/integrations.json
 msgid "Push Notification"
-msgstr ""
+msgstr "การแจ้งเตือนแบบพุช"
 
 #. Name of a DocType
 #. Label of a Link in the Integrations Workspace
@@ -21590,7 +21602,7 @@ msgstr "อยู่ในคิวสำหรับการสำรองข
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:186
 msgid "Queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "อยู่ในคิวสำหรับ {0} คุณสามารถติดตามความคืบหน้าได้ที่ {1}"
 
 #. Label of the queues (Data) field in DocType 'System Health Report Workers'
 #: frappe/desk/doctype/system_health_report_workers/system_health_report_workers.json
@@ -22230,7 +22242,7 @@ msgstr "รีเฟรช Google Sheet"
 
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:53
 msgid "Refresh List"
-msgstr ""
+msgstr "รีเฟรชรายการ"
 
 #: frappe/printing/page/print/print.js:382
 msgid "Refresh Print Preview"
@@ -22371,7 +22383,7 @@ msgstr "ลบฟิลด์"
 
 #: frappe/public/js/frappe/ui/filters/filter.js:404
 msgid "Remove Filter"
-msgstr ""
+msgstr "ลบตัวกรอง"
 
 #: frappe/printing/page/print_format_builder/print_format_builder.js:429
 msgid "Remove Section"
@@ -22419,7 +22431,7 @@ msgstr "ลบแล้ว"
 
 #: frappe/desk/page/desktop/desktop.js:1213
 msgid "Removed Icons"
-msgstr ""
+msgstr "ไอคอนที่ถูกลบ"
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
 #: frappe/public/js/frappe/form/toolbar.js:282
@@ -22509,11 +22521,11 @@ msgstr "ทำซ้ำ"
 
 #: frappe/core/doctype/role/role.js:40 frappe/core/doctype/role/role.js:52
 msgid "Replicate Role"
-msgstr ""
+msgstr "ทำซ้ำบทบาท"
 
 #: frappe/core/doctype/role/role.js:63
 msgid "Replicating Role..."
-msgstr ""
+msgstr "กำลังทำซ้ำบทบาท..."
 
 #. Option for the 'Status' (Select) field in DocType 'Contact'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -22536,16 +22548,16 @@ msgstr "ตอบกลับทั้งหมด"
 #. Name of a DocType
 #: frappe/email/doctype/reply_to_address/reply_to_address.json
 msgid "Reply To Address"
-msgstr ""
+msgstr "ที่อยู่สำหรับตอบกลับ"
 
 #: frappe/email/doctype/email_account/email_account.py:290
 msgid "Reply To email is required"
-msgstr ""
+msgstr "ต้องระบุอีเมลตอบกลับ"
 
 #. Label of the reply_to_addresses (Table) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Reply-To Addresses"
-msgstr ""
+msgstr "ที่อยู่สำหรับตอบกลับ"
 
 #. Label of the report (Check) field in DocType 'Custom DocPerm'
 #. Label of the report (Link) field in DocType 'Custom Role'
@@ -22887,7 +22899,7 @@ msgstr "เริ่มใหม่"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:269
 msgid "Reset All"
-msgstr ""
+msgstr "รีเซ็ตทั้งหมด"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:145
 msgid "Reset All Customizations"
@@ -23039,7 +23051,7 @@ msgstr "กู้คืนแล้ว"
 
 #: frappe/core/page/permission_manager/permission_manager.js:651
 msgid "Restored to standard permissions"
-msgstr ""
+msgstr "กู้คืนแล้วเป็นสิทธิ์มาตรฐาน"
 
 #: frappe/core/doctype/deleted_document/deleted_document.py:74
 msgid "Restoring Deleted Document"
@@ -23230,7 +23242,7 @@ msgstr "สิทธิ์บทบาท"
 
 #: frappe/core/page/permission_manager/permission_manager.js:611
 msgid "Role Permissions Activity Log"
-msgstr ""
+msgstr "บันทึกกิจกรรมสิทธิ์ตามบทบาท"
 
 #. Label of a Link in the Users Workspace
 #: frappe/core/doctype/role/role.js:21
@@ -23572,7 +23584,7 @@ msgstr "SQL"
 #. Description of the 'Condition' (Small Text) field in DocType 'Bulk Update'
 #: frappe/desk/doctype/bulk_update/bulk_update.json
 msgid "SQL Conditions. Example: {\"status\" : \"open\", \"priority\" : \"medium\"}"
-msgstr ""
+msgstr "เงื่อนไข SQL ตัวอย่าง: {\"status\" : \"open\", \"priority\" : \"medium\"}"
 
 #. Label of the sql_explain_html (HTML) field in DocType 'Recorder Query'
 #: frappe/core/doctype/recorder/recorder.js:85
@@ -23603,19 +23615,19 @@ msgstr "โหมด SSL/TLS"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS"
-msgstr ""
+msgstr "สำเร็จ"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE"
-msgstr ""
+msgstr "สำเร็จ,ล้มเหลว"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE,DELAY"
-msgstr ""
+msgstr "สำเร็จ,ล้มเหลว,ล่าช้า"
 
 #: frappe/public/js/frappe/color_picker/color_picker.js:23
 msgid "SWATCHES"
@@ -23640,7 +23652,7 @@ msgstr "ผู้ใช้การขาย"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "การขายที่ไม่ซับซ้อน ไม่ผูกมัด และไม่มีค่าใช้จ่ายต่อผู้ใช้ ทดลองใช้ฟรี!"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
@@ -23785,7 +23797,7 @@ msgstr "กำลังบันทึก..."
 
 #: frappe/public/js/frappe/form/controls/data.js:149
 msgid "Scan"
-msgstr ""
+msgstr "สแกน"
 
 #: frappe/public/js/frappe/scanner/index.js:72
 msgid "Scan QRCode"
@@ -24036,11 +24048,11 @@ msgstr "ค้นหาอะไรก็ได้"
 
 #: frappe/public/js/frappe/phone_picker/phone_picker.js:20
 msgid "Search for countries..."
-msgstr ""
+msgstr "ค้นหาประเทศ..."
 
 #: frappe/public/js/frappe/icon_picker/icon_picker.js:20
 msgid "Search for icons..."
-msgstr ""
+msgstr "ค้นหาไอคอน..."
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:354
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:358
@@ -24053,7 +24065,7 @@ msgstr "ค้นหาในประเภทเอกสาร"
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:35
 msgid "Search or type a command"
-msgstr ""
+msgstr "การค้นหาหรือพิมพ์คำสั่ง"
 
 #: frappe/public/js/form_builder/components/SearchBox.vue:8
 msgid "Search properties..."
@@ -24065,7 +24077,7 @@ msgstr "ผลการค้นหาสำหรับ"
 
 #: frappe/website/js/website.js:440
 msgid "Search the docs (Press / to focus)"
-msgstr ""
+msgstr "ค้นหาในเอกสาร (กด / เพื่อโฟกัส)"
 
 #: frappe/templates/includes/navbar/navbar_search.html:6
 #: frappe/templates/includes/search_box.html:2
@@ -24128,11 +24140,11 @@ msgstr "แจ้งเตือนความปลอดภัย: บัญ�
 
 #: frappe/core/doctype/user/user.py:399
 msgid "Security Alert: Your password has been changed."
-msgstr ""
+msgstr "การแจ้งเตือนความปลอดภัย: รหัสผ่านของคุณถูกเปลี่ยนแล้ว"
 
 #: frappe/model/utils/__init__.py:77
 msgid "Security Error: The Path provided is not safe."
-msgstr ""
+msgstr "ข้อผิดพลาดด้านความปลอดภัย: เส้นทางที่ระบุไม่ปลอดภัย"
 
 #. Name of a DocType
 #. Label of the sb3 (Section Break) field in DocType 'User'
@@ -24144,12 +24156,12 @@ msgstr "การตั้งค่าความปลอดภัย"
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_contact/security_settings_contact.json
 msgid "Security Settings Contact"
-msgstr ""
+msgstr "ผู้ติดต่อการตั้งค่าความปลอดภัย"
 
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_language/security_settings_language.json
 msgid "Security Settings Language"
-msgstr ""
+msgstr "ภาษาการตั้งค่าความปลอดภัย"
 
 #. Label of the securitytxt_section (Section Break) field in DocType 'Security
 #. Settings'
@@ -24159,11 +24171,11 @@ msgstr ""
 
 #: frappe/core/doctype/security_settings/security_settings.js:13
 msgid "Security.txt will be served only under HTTPS."
-msgstr ""
+msgstr "Security.txt จะให้บริการผ่าน HTTPS เท่านั้น"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:1
 msgid "Security.txt will expire soon!"
-msgstr ""
+msgstr "Security.txt จะหมดอายุเร็วๆ นี้!"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:355
 msgid "See all Activity"
@@ -24499,7 +24511,7 @@ msgstr "เลือกสองเวอร์ชันเพื่อดูค
 #. DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Select which delivery events should trigger a delivery status notification (DSN) from the SMTP server."
-msgstr ""
+msgstr "เลือกเหตุการณ์การจัดส่งที่ควรทริกเกอร์การแจ้งสถานะการจัดส่ง (DSN) จากเซิร์ฟเวอร์ SMTP"
 
 #: frappe/public/js/frappe/form/link_selector.js:24
 #: frappe/public/js/frappe/form/multi_select_dialog.js:80
@@ -24511,11 +24523,11 @@ msgstr "เลือก {0}"
 
 #: frappe/core/doctype/report/report.py:444
 msgid "Selected Letter Head is invalid for this Report."
-msgstr ""
+msgstr "หัวจดหมายที่เลือกไม่ถูกต้องสำหรับรายงานนี้"
 
 #: frappe/core/doctype/report/report.py:428
 msgid "Selected Print Format is invalid for this Report."
-msgstr ""
+msgstr "รูปแบบการพิมพ์ที่เลือกไม่ถูกต้องสำหรับรายงานนี้"
 
 #: frappe/model/workflow.py:138
 msgid "Self approval is not allowed"
@@ -25038,7 +25050,7 @@ msgstr "ตั้งค่าโดยผู้ใช้"
 
 #: frappe/website/doctype/web_form/web_form.js:353
 msgid "Set dynamic filter values as Python expressions."
-msgstr ""
+msgstr "ตั้งค่าตัวกรองแบบไดนามิกเป็นนิพจน์ Python"
 
 #: frappe/public/js/frappe/utils/dashboard_utils.js:163
 msgid "Set dynamic filter values in JavaScript for the required fields here."
@@ -25134,7 +25146,7 @@ msgstr "ตั้งค่าเส้นทางไปยังฟังก์
 
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:201
 msgid "Setting"
-msgstr ""
+msgstr "ตั้งค่า"
 
 #: frappe/contacts/doctype/address_template/address_template.py:33
 msgid "Setting this Address Template as default as there is no other default"
@@ -25509,7 +25521,7 @@ msgstr "แสดงการติดตามข้อผิดพลาด"
 
 #: frappe/core/doctype/role/role.js:30
 msgid "Show Users"
-msgstr ""
+msgstr "แสดงผู้ใช้"
 
 #. Label of the show_values_over_chart (Check) field in DocType 'Dashboard
 #. Chart'
@@ -25529,7 +25541,7 @@ msgstr "แสดงวันหยุดสุดสัปดาห์"
 #. 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show absolute datetime in timeline"
-msgstr ""
+msgstr "แสดงวันที่และเวลาแบบสัมบูรณ์ในไทม์ไลน์"
 
 #. Label of the show_account_deletion_link (Check) field in DocType 'Website
 #. Settings'
@@ -25558,7 +25570,7 @@ msgstr "แสดงไฟล์แนบ"
 #. Label of the dashboard (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show dashboard"
-msgstr ""
+msgstr "แสดงแดชบอร์ด"
 
 #. Label of the show_footer_on_login (Check) field in DocType 'Website
 #. Settings'
@@ -25606,7 +25618,7 @@ msgstr "แสดงรายละเอียดเพิ่มเติม"
 #. Label of the form_navigation_buttons (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show navigation buttons"
-msgstr ""
+msgstr "แสดงปุ่มนำทาง"
 
 #. Label of the show_on_timeline (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
@@ -25622,7 +25634,7 @@ msgstr "แสดงความแตกต่างของเปอร์เ
 #. Label of the search_bar (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show search bar"
-msgstr ""
+msgstr "แสดงแถบค้นหา"
 
 #. Label of the list_sidebar (Check) field in DocType 'User'
 #. Label of the form_sidebar (Check) field in DocType 'User'
@@ -25635,7 +25647,7 @@ msgstr "แสดงแถบด้านข้าง"
 #. Label of the timeline (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show timeline"
-msgstr ""
+msgstr "แสดงไทม์ไลน์"
 
 #. Description of the 'Title Prefix' (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -25645,7 +25657,7 @@ msgstr "แสดงชื่อเรื่องในหน้าต่าง
 #. Label of the view_switcher (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show view switcher"
-msgstr ""
+msgstr "แสดงตัวสลับมุมมอง"
 
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:150
 msgid "Show {0} List"
@@ -25766,7 +25778,7 @@ msgstr "เซสชันพร้อมกัน"
 
 #: frappe/model/document.py:196
 msgid "Single DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "Single DocType {0} ไม่สามารถดึงข้อมูลเป็นจำนวนมากได้"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:129
 msgid "Single DocTypes cannot be customized."
@@ -25780,7 +25792,7 @@ msgstr "ประเภทเดี่ยวมีเพียงหนึ่ง
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:5
 msgid "Site"
-msgstr ""
+msgstr "ไซต์"
 
 #: frappe/database/database.py:287
 msgid "Site is running in read only mode for maintenance or site update, this action can not be performed right now. Please try again later."
@@ -25807,7 +25819,7 @@ msgstr "ข้าม"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:273
 msgid "Skip All"
-msgstr ""
+msgstr "ข้ามทั้งหมด"
 
 #. Label of the skip_authorization (Check) field in DocType 'OAuth Client'
 #. Label of the skip_authorization (Select) field in DocType 'OAuth Provider
@@ -26178,7 +26190,7 @@ msgstr "ประเภทเอกสารมาตรฐานไม่สา
 
 #: frappe/printing/doctype/letter_head/letter_head.py:152
 msgid "Standard Letter Head can be updated in Developer Mode only."
-msgstr ""
+msgstr "หัวจดหมายมาตรฐานสามารถอัปเดตได้เฉพาะในโหมดนักพัฒนาเท่านั้น"
 
 #: frappe/desk/doctype/dashboard/dashboard.py:58
 msgid "Standard Not Set"
@@ -26845,7 +26857,7 @@ msgstr "วันอาทิตย์"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:132
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "การสนับสนุนที่ไม่ซับซ้อน ไม่ผูกมัด และไม่มีค่าใช้จ่ายต่อผู้ใช้ ทดลองใช้ฟรี!"
 
 #: frappe/email/doctype/email_queue/email_queue_list.js:27
 msgid "Suspend Sending"
@@ -26866,11 +26878,11 @@ msgstr "สลับไปที่เดสก์"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
 msgid "Switch to Frappe CRM"
-msgstr ""
+msgstr "สลับไปยัง Frappe CRM"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:131
 msgid "Switch to Helpdesk"
-msgstr ""
+msgstr "สลับไปยัง Helpdesk"
 
 #: frappe/public/js/frappe/ui/capture.js:282
 msgid "Switching Camera"
@@ -27484,11 +27496,11 @@ msgstr "ขอบคุณ"
 
 #: frappe/workflow/doctype/workflow/workflow.js:142
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>0</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "<strong>สถานะเอกสาร</strong>สำหรับทุกสถานะถูกรีเซ็ตเป็น <strong>0</strong> เนื่องจาก <strong>{0}</strong> ไม่สามารถส่งได้"
 
 #: frappe/public/js/workflow_builder/store.js:166
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>Draft</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "<strong>สถานะเอกสาร</strong>สำหรับทุกสถานะถูกรีเซ็ตเป็น <strong>ร่าง</strong> เนื่องจาก <strong>{0}</strong> ไม่สามารถส่งได้"
 
 #: frappe/templates/emails/auto_repeat_fail.html:3
 msgid "The Auto Repeat for this document has been disabled."
@@ -27496,7 +27508,7 @@ msgstr "การซ้ำอัตโนมัติสำหรับเอก
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:43
 msgid "The Bulk Update could not happen due to <b>{0}</b>"
-msgstr ""
+msgstr "การอัปเดตเป็นกลุ่มไม่สามารถดำเนินการได้เนื่องจาก <b>{0}</b>"
 
 #: frappe/public/js/frappe/form/grid.js:1310
 msgid "The CSV format is case sensitive"
@@ -27568,7 +27580,7 @@ msgstr "ความคิดเห็นต้องไม่ว่างเป
 
 #: frappe/email/doctype/email_account/email_account.py:302
 msgid "The configured SMTP server does not support DSN (Delivery Status Notification)."
-msgstr ""
+msgstr "เซิร์ฟเวอร์ SMTP ที่กำหนดค่าไว้ไม่รองรับ DSN (การแจ้งสถานะการจัดส่ง)"
 
 #: frappe/templates/emails/workflow_action.html:9
 msgid "The contents of this email are strictly confidential. Please do not forward this email to anyone."
@@ -27630,7 +27642,7 @@ msgstr "สคริปต์ส่วนหัวต่อไปนี้จะ
 
 #: frappe/email/doctype/email_account/email_account.py:268
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
-msgstr ""
+msgstr "โฟลเดอร์ IMAP ที่กำหนดค่าแล้วต่อไปนี้ไม่พบหรือไม่สามารถเข้าถึงได้บนเซิร์ฟเวอร์:<br><ul>{0}</ul>กรุณาตรวจสอบชื่อโฟลเดอร์ให้ตรงกับที่แสดงบนเซิร์ฟเวอร์ และตรวจสอบให้แน่ใจว่าบัญชีสามารถเข้าถึงโฟลเดอร์เหล่านั้นได้"
 
 #: frappe/core/doctype/data_import/importer.py:1097
 msgid "The following values are invalid: {0}. Values must be one of {1}"
@@ -27886,7 +27898,7 @@ msgstr "เกิดข้อผิดพลาดบางอย่างใน
 #. 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "These announcements will appear inside an alert below the Navbar."
-msgstr ""
+msgstr "ประกาศเหล่านี้จะแสดงภายในการแจ้งเตือนด้านล่างแถบนำทาง"
 
 #. Description of the 'Metadata' (Section Break) field in DocType 'OAuth
 #. Settings'
@@ -27985,7 +27997,7 @@ msgstr "ไม่สามารถลบเอกสารนี้ได้ใ
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:171
 msgid "This document has already been queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "เอกสารนี้อยู่ในคิวสำหรับ {0} แล้ว คุณสามารถติดตามความคืบหน้าได้ที่ {1}"
 
 #: frappe/www/confirm_workflow_action.html:8
 msgid "This document has been modified after the email was sent."
@@ -28558,7 +28570,7 @@ msgstr "เพื่อใช้ Google Indexing ให้เปิด<a href=\"
 #. Description of the 'Slack Channel' (Link) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "To use Slack Channel, add a <a href=\"#List/Slack%20Webhook%20URL/List\" rel=\"noopener noreferrer\">Slack Webhook URL</a>."
-msgstr ""
+msgstr "หากต้องการใช้ช่อง Slack ให้เพิ่ม <a href=\"#List/Slack%20Webhook%20URL/List\" rel=\"noopener noreferrer\">URL Webhook ของ Slack</a>"
 
 #: frappe/public/js/frappe/utils/diffview.js:44
 msgid "To version"
@@ -28579,7 +28591,7 @@ msgstr "วันนี้"
 
 #: frappe/desk/page/desktop/desktop.js:543
 msgid "Toggle Awesomebar"
-msgstr ""
+msgstr "สลับ Awesomebar"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1667
 msgid "Toggle Chart"
@@ -28595,7 +28607,7 @@ msgstr "สลับแถบด้านข้าง"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:319
 msgid "Toggle sidebar"
-msgstr ""
+msgstr "สลับแถบด้านข้าง"
 
 #. Option for the 'Response Type' (Select) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -28904,7 +28916,7 @@ msgstr "การแปล"
 
 #: frappe/core/doctype/translation/translation.js:7
 msgid "Translations can be viewed by guests, avoid storing private details in translations."
-msgstr ""
+msgstr "การแปลสามารถดูได้โดยผู้เยี่ยมชม หลีกเลี่ยงการจัดเก็บข้อมูลส่วนตัวในการแปล"
 
 #. Name of a role
 #: frappe/core/doctype/translation/translation.json
@@ -29134,7 +29146,7 @@ msgstr "URL"
 
 #: frappe/core/doctype/security_settings/security_settings.py:114
 msgid "URL contact must start with https://"
-msgstr ""
+msgstr "URL ติดต่อต้องเริ่มต้นด้วย https://"
 
 #. Description of the 'Documentation Link' (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -29565,7 +29577,7 @@ msgstr "อัปโหลด"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:648
 msgid "Upload Failed"
-msgstr ""
+msgstr "อัปโหลดล้มเหลว"
 
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:93
 msgid "Upload Image"
@@ -30365,7 +30377,7 @@ msgstr "ดู"
 
 #: frappe/core/page/permission_manager/permission_manager.js:76
 msgid "View Activity Log"
-msgstr ""
+msgstr "ดูบันทึกกิจกรรม"
 
 #: frappe/core/doctype/success_action/success_action.js:60
 #: frappe/public/js/frappe/form/success_action.js:89
@@ -30379,7 +30391,7 @@ msgstr "ดูเส้นทางการตรวจสอบ"
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "View Docs"
-msgstr ""
+msgstr "ดูเอกสาร"
 
 #: frappe/core/doctype/user/user.js:152
 msgid "View Doctype Permissions"
@@ -30446,7 +30458,7 @@ msgstr "ดูเอกสาร"
 
 #: frappe/core/page/permission_manager/permission_manager.js:723
 msgid "View full log"
-msgstr ""
+msgstr "ดูบันทึกทั้งหมด"
 
 #: frappe/templates/emails/auto_email_report.html:60
 msgid "View report in your browser"
@@ -30486,7 +30498,7 @@ msgstr "เสมือน"
 
 #: frappe/model/document.py:191
 msgid "Virtual DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "DocType เสมือน {0} ไม่สามารถดึงข้อมูลเป็นจำนวนมากได้"
 
 #: frappe/model/virtual_doctype.py:76
 msgid "Virtual DocType {} requires a static method called {} found {}"
@@ -30878,7 +30890,7 @@ msgstr "การเยี่ยมชมเว็บไซต์"
 #. Description of the 'Contact' (Table) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Website, email or phone where vulnerabilities can be reported. Defaults to `https://security.frappe.io`"
-msgstr ""
+msgstr "เว็บไซต์ อีเมล หรือโทรศัพท์สำหรับรายงานช่องโหว่ ค่าเริ่มต้นคือ `https://security.frappe.io`"
 
 #. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
 #. Health Report'
@@ -30948,7 +30960,7 @@ msgstr "น้ำหนัก"
 #. Option for the 'Rule' (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Weighted Distribution"
-msgstr ""
+msgstr "การแจกแจงแบบถ่วงน้ำหนัก"
 
 #: frappe/desk/page/setup_wizard/setup_wizard.js:403
 msgid "Welcome"
@@ -30978,11 +30990,11 @@ msgstr "ส่งอีเมลต้อนรับแล้ว"
 
 #: frappe/public/js/frappe/ui/user_onboarding/user_onboarding.bundle.js:17
 msgid "Welcome to Frappe!"
-msgstr ""
+msgstr "ยินดีต้อนรับสู่ Frappe!"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:688
 msgid "Welcome to the {0} workspace"
-msgstr ""
+msgstr "ยินดีต้อนรับสู่พื้นที่ทำงาน {0}"
 
 #: frappe/core/doctype/user/user.py:539
 msgid "Welcome to {0}"
@@ -31021,7 +31033,7 @@ msgstr "มุมมองใดของ DocType ที่เกี่ยวข
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Widget Color"
-msgstr ""
+msgstr "สีวิดเจ็ต"
 
 #. Label of the width (Data) field in DocType 'DocField'
 #. Label of the width (Int) field in DocType 'Report Column'
@@ -31069,7 +31081,7 @@ msgstr "จะรันงานตามกำหนดเวลาเพีย
 
 #: frappe/public/js/frappe/form/print_utils.js:51
 msgid "With Letter Head"
-msgstr ""
+msgstr "พร้อมหัวจดหมาย"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'
@@ -31174,7 +31186,7 @@ msgstr "สถานะเวิร์กโฟลว์"
 
 #: frappe/workflow/doctype/workflow/workflow.py:100
 msgid "Workflow State '{0}' has Document Status {1}, but DocType '{2}' is not submittable. Only Document Status 0 (Draft) is allowed for non-submittable DocTypes."
-msgstr ""
+msgstr "สถานะเวิร์กโฟลว์ '{0}' มีสถานะเอกสาร {1} แต่ประเภทเอกสาร '{2}' ไม่สามารถส่งได้ อนุญาตเฉพาะสถานะเอกสาร 0 (ร่าง) สำหรับ DocTypes ที่ไม่สามารถส่งได้"
 
 #. Label of the workflow_state_field (Data) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -31298,7 +31310,7 @@ msgstr "รายการแถบด้านข้างของพื้น
 
 #: frappe/desk/doctype/workspace/workspace.js:58
 msgid "Workspace added to desktop"
-msgstr ""
+msgstr "เพิ่มพื้นที่ทำงานไปยังเดสก์ท็อปแล้ว"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:567
 msgid "Workspace {0} created"
@@ -31502,7 +31514,7 @@ msgstr "คุณไม่ได้รับอนุญาตให้ลบร
 
 #: frappe/email/doctype/notification/notification.py:728
 msgid "You are not allowed to delete a standard Notification. You can disable it instead."
-msgstr ""
+msgstr "คุณไม่ได้รับอนุญาตให้ลบการแจ้งเตือนมาตรฐาน คุณสามารถปิดการใช้งานแทนได้"
 
 #: frappe/website/doctype/website_theme/website_theme.py:73
 msgid "You are not allowed to delete a standard Website Theme"
@@ -31523,12 +31535,12 @@ msgstr "คุณไม่ได้รับอนุญาตให้นำอ
 #: frappe/desk/doctype/tag/tag.py:49 frappe/desk/form/assign_to.py:146
 #: frappe/desk/form/assign_to.py:187 frappe/utils/print_format.py:58
 msgid "You are not allowed to perform bulk actions"
-msgstr ""
+msgstr "คุณไม่ได้รับอนุญาตให้ดำเนินการจำนวนมาก"
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:60
 #: frappe/desk/reportview.py:607 frappe/utils/print_format.py:40
 msgid "You are not allowed to perform bulk actions."
-msgstr ""
+msgstr "คุณไม่ได้รับอนุญาตให้ดำเนินการจำนวนมาก"
 
 #: frappe/public/js/frappe/views/treeview.js:459
 msgid "You are not allowed to print this report"
@@ -31545,6 +31557,10 @@ msgstr "คุณไม่ได้รับอนุญาตให้อัป
 #: frappe/website/doctype/web_form/web_form.py:640
 msgid "You are not allowed to update this Web Form Document"
 msgstr "คุณไม่ได้รับอนุญาตให้อัปเดตเอกสารฟอร์มเว็บนี้"
+
+#: frappe/core/doctype/communication/email.py:341
+msgid "You are not authorized to undo this email"
+msgstr "คุณไม่ได้รับอนุญาตให้เลิกทำอีเมลนี้"
 
 #: frappe/public/js/frappe/request.js:37
 msgid "You are not connected to Internet. Retry after sometime."
@@ -31671,7 +31687,7 @@ msgstr "คุณไม่สามารถตั้งค่า 'แปลไ�
 
 #: frappe/custom/doctype/customize_form/customize_form.py:405
 msgid "You can't set standard field {0} as virtual"
-msgstr ""
+msgstr "ไม่สามารถตั้งค่าฟิลด์มาตรฐาน {0} เป็นเสมือนได้"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:74
 msgctxt "Form timeline"
@@ -31864,7 +31880,7 @@ msgstr "คุณต้องเข้าสู่ระบบเพื่อเ
 
 #: frappe/desk/doctype/workspace/workspace.py:106
 msgid "You need to be {0} to rename this document"
-msgstr ""
+msgstr "คุณต้องเป็น {0} เพื่อเปลี่ยนชื่อเอกสารนี้"
 
 #: frappe/public/js/frappe/widgets/links_widget.js:68
 msgid "You need to create these first:"
@@ -32054,7 +32070,7 @@ msgstr "ชื่อและที่อยู่ขององค์กรข
 
 #: frappe/core/doctype/user/user.py:393
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
-msgstr ""
+msgstr "รหัสผ่านของคุณถูกเปลี่ยนแล้ว และคุณอาจถูกออกจากระบบทั้งหมด<br>กรุณาติดต่อผู้ดูแลระบบเพื่อขอความช่วยเหลือเพิ่มเติม"
 
 #: frappe/templates/emails/auto_reply.html:2
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
@@ -32243,7 +32259,7 @@ msgstr "เช่น \"สนับสนุน\", \"ขาย\", \"เจอร
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:234
 msgid "e.g. (55 + 434) / 4"
-msgstr ""
+msgstr "เช่น (55 + 434) / 4"
 
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Account'
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Domain'
@@ -32399,7 +32415,7 @@ msgstr "สีฟ้าอ่อน"
 
 #: frappe/model/document.py:199
 msgid "limit cannot be None when limit_start is used"
-msgstr ""
+msgstr "limit ไม่สามารถเป็น None เมื่อใช้ limit_start"
 
 #. Option for the 'Social Link Type' (Select) field in DocType 'Social Link
 #. Settings'
@@ -32652,7 +32668,7 @@ msgstr "กำลังเริ่มการตั้งค่า..."
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:253
 msgid "steps completed"
-msgstr ""
+msgstr "ขั้นตอนเสร็จสมบูรณ์"
 
 #. Description of the 'Group Object Class' (Data) field in DocType 'LDAP
 #. Settings'
@@ -33410,7 +33426,7 @@ msgstr "{0} ของ {1} ({2} แถวที่มีลูก)"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:491
 msgid "{0} of {1} records match (filtered on visible rows only)"
-msgstr ""
+msgstr "{0} จาก {1} รายการตรงกัน (กรองเฉพาะแถวที่มองเห็นเท่านั้น)"
 
 #: frappe/utils/data.py:1579
 msgctxt "Money in words"
@@ -33460,11 +33476,11 @@ msgstr "{0} ลบ {1} แถวจาก {2}"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted document"
-msgstr ""
+msgstr "{0} เอกสารที่ถูกจำกัด"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted documents"
-msgstr ""
+msgstr "{0} เอกสารที่ถูกจำกัด"
 
 #: frappe/public/js/frappe/roles_editor.js:93
 msgid "{0} role does not have permission on any doctype"
@@ -33542,7 +33558,7 @@ msgstr "{0} ยกเลิกการแชร์เอกสารนี้�
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:407
 msgid "{0} unread notifications"
-msgstr ""
+msgstr "{0} การแจ้งเตือนที่ยังไม่ได้อ่าน"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:257
 msgid "{0} updated"
@@ -33740,7 +33756,7 @@ msgstr "{0}: {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:970
 msgid "{0}: {1} did not match any results."
-msgstr ""
+msgstr "{0}: {1} ไม่ตรงกับผลลัพธ์ใด ๆ"
 
 #: frappe/workflow/doctype/workflow_action/workflow_action.py:181
 msgid "{0}: {1} is set to state {2}"

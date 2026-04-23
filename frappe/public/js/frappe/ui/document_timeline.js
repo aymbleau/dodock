@@ -74,21 +74,33 @@ frappe.ui.document_timeline = class DocumentTimeline {
 			: `<a href="${frappe.utils.get_form_link(doc.doctype, doc.docname, false)}">`;
 		const component_wrapper = current ? "</div>" : "</a>";
 
+		const image_html = doc.image
+			? `<div class="timeline-item-image">
+				<img src="${encodeURI(doc.image)}" alt="" loading="lazy">
+			</div>`
+			: "";
+		const title_html = frappe.utils.escape_html(doc.title);
+
 		return `<div class="timeline-item ${current ? "is-current" : ""}">
 				${component_wrapper_start}
 					<div class="timeline-content frappe-card">
-						<div class="timeline-item-header">
-							<div class="text-muted small">${__(doc.doctype)}</div>
-							<div class="text-muted small">${timestamp}</div>
-						</div>
-						<div class="timeline-item-title">${doc.docname}</div>
-						<div class="timeline-item-body">
-							<div class="d-flex align-items-center justify-content-between">
-								<span class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
-									<span>${status}</span>
-								</span>
-								<div class="timeline-item-amount font-weight-bold">
-									${doc.amount ? format_currency(doc.amount, doc.currency) : ""}
+						<div class="timeline-item-inner ${doc.image ? "has-image" : ""}">
+							${image_html}
+							<div class="timeline-item-details">
+								<div class="timeline-item-header">
+									<div class="text-muted small">${__(doc.doctype)}</div>
+									<div class="text-muted small">${timestamp}</div>
+								</div>
+								<div class="timeline-item-title">${title_html}</div>
+								<div class="timeline-item-body">
+									<div class="d-flex align-items-center justify-content-between">
+										<span class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
+											<span>${status}</span>
+										</span>
+										<div class="timeline-item-amount font-weight-bold">
+											${doc.amount ? format_currency(doc.amount, doc.currency) : ""}
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-04-19 09:45+0000\n"
-"PO-Revision-Date: 2026-04-21 17:25\n"
+"PO-Revision-Date: 2026-04-22 18:03\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Arabic\n"
 "MIME-Version: 1.0\n"
@@ -488,7 +488,72 @@ msgid "<h3>Print Format Help</h3>\n"
 "\t\t</tr>\n"
 "\t</tbody>\n"
 "</table>\n"
-msgstr ""
+msgstr "<h3>مساعدة تنسيق الطباعة</h3>\n"
+"<hr>\n"
+"<h4>مقدمة</h4>\n"
+"<p>يتم عرض تنسيقات الطباعة على جانب الخادم باستخدام لغة قوالب Jinja. جميع النماذج لديها إمكانية الوصول إلى كائن <code>doc</code> الذي يحتوي على معلومات حول المستند الذي يتم تنسيقه. يمكنك أيضًا الوصول إلى الأدوات المساعدة الشائعة عبر وحدة <code>frappe</code>.</p>\n"
+"<p>للتنسيق، يتم توفير إطار عمل Bootstrap CSS ويمكنك الاستفادة من مجموعة الفئات الكاملة.</p>\n"
+"<hr>\n"
+"<h4>المراجع</h4>\n"
+"<ol>\n"
+"\t<li><a href=\"http://jinja.pocoo.org/docs/templates/\" target=\"_blank\">لغة قوالب Jinja</a></li>\n"
+"\t<li><a href=\"http://getbootstrap.com\" target=\"_blank\">إطار عمل Bootstrap CSS</a></li>\n"
+"</ol>\n"
+"<hr>\n"
+"<h4>مثال</h4>\n"
+"<pre><code>&lt;h3&gt;{{ doc.select_print_heading or \"فاتورة\" }}&lt;/h3&gt;\n"
+"&lt;div class=\"row\"&gt;\n"
+"\t&lt;div class=\"col-md-3 text-right\"&gt;اسم العميل&lt;/div&gt;\n"
+"\t&lt;div class=\"col-md-9\"&gt;{{ doc.customer_name }}&lt;/div&gt;\n"
+"&lt;/div&gt;\n"
+"&lt;div class=\"row\"&gt;\n"
+"\t&lt;div class=\"col-md-3 text-right\"&gt;التاريخ&lt;/div&gt;\n"
+"\t&lt;div class=\"col-md-9\"&gt;{{ doc.get_formatted(\"invoice_date\") }}&lt;/div&gt;\n"
+"&lt;/div&gt;\n"
+"&lt;table class=\"table table-bordered\"&gt;\n"
+"\t&lt;tbody&gt;\n"
+"\t\t&lt;tr&gt;\n"
+"\t\t\t&lt;th&gt;م&lt;/th&gt;\n"
+"\t\t\t&lt;th&gt;اسم السلعة&lt;/th&gt;\n"
+"\t\t\t&lt;th&gt;الوصف&lt;/th&gt;\n"
+"\t\t\t&lt;th class=\"text-right\"&gt;الكمية&lt;/th&gt;\n"
+"\t\t\t&lt;th class=\"text-right\"&gt;السعر&lt;/th&gt;\n"
+"\t\t\t&lt;th class=\"text-right\"&gt;المبلغ&lt;/th&gt;\n"
+"\t\t&lt;/tr&gt;\n"
+"\t\t{%- for row in doc.items -%}\n"
+"\t\t&lt;tr&gt;\n"
+"\t\t\t&lt;td style=\"width: 3%;\"&gt;{{ row.idx }}&lt;/td&gt;\n"
+"\t\t\t&lt;td style=\"width: 20%;\"&gt;\n"
+"\t\t\t\t{{ row.item_name }}\n"
+"\t\t\t\t{% if row.item_code != row.item_name -%}\n"
+"\t\t\t\t&lt;br&gt;رمز السلعة: {{ row.item_code}}\n"
+"\t\t\t\t{%- endif %}\n"
+"\t\t\t&lt;/td&gt;\n"
+"\t\t\t&lt;td style=\"width: 37%;\"&gt;\n"
+"\t\t\t\t&lt;div style=\"border: 0px;\"&gt;{{ row.description }}&lt;/div&gt;&lt;/td&gt;\n"
+"\t\t\t&lt;td style=\"width: 10%; text-align: right;\"&gt;{{ row.qty }} {{ row.uom or row.stock_uom }}&lt;/td&gt;\n"
+"\t\t\t&lt;td style=\"width: 15%; text-align: right;\"&gt;{{\n"
+"\t\t\t\trow.get_formatted(\"rate\", doc) }}&lt;/td&gt;\n"
+"\t\t\t&lt;td style=\"width: 15%; text-align: right;\"&gt;{{\n"
+"\t\t\t\trow.get_formatted(\"amount\", doc) }}&lt;/td&gt;\n"
+"\t\t&lt;/tr&gt;\n"
+"\t\t{%- endfor -%}\n"
+"\t&lt;/tbody&gt;\n"
+"&lt;/table&gt;</code></pre>\n"
+"<hr>\n"
+"<h4>الدوال الشائعة</h4>\n"
+"<table class=\"table table-bordered\">\n"
+"\t<tbody>\n"
+"\t\t<tr>\n"
+"\t\t\t<td style=\"width: 30%;\"><code>doc.get_formatted(\"[fieldname]\", [parent_doc])</code></td>\n"
+"\t\t\t<td>الحصول على قيمة المستند منسقة كتاريخ أو عملة وما إلى ذلك. مرر المستند الأصلي <code>doc</code> لحقول نوع العملة.</td>\n"
+"\t\t</tr>\n"
+"\t\t<tr>\n"
+"\t\t\t<td style=\"width: 30%;\"><code>frappe.db.get_value(\"[doctype]\", \"[name]\", \"fieldname\")</code></td>\n"
+"\t\t\t<td>الحصول على قيمة من مستند آخر.</td>\n"
+"\t\t</tr>\n"
+"\t</tbody>\n"
+"</table>\n"
 
 #. Description of the 'Template' (Code) field in DocType 'Address Template'
 #: frappe/contacts/doctype/address_template/address_template.json
@@ -505,7 +570,18 @@ msgid "<h4>Default Template</h4>\n"
 "{% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}\n"
 "{% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}\n"
 "</code></pre>"
-msgstr ""
+msgstr "<h4>القالب الافتراضي</h4>\n"
+"<p>يستخدم <a href=\"http://jinja.pocoo.org/docs/templates/\">قوالب جينجا</a> وستكون جميع حقول العنوان (بما في ذلك الحقول المخصصة إن وجدت) متاحة</p>\n"
+"<pre><code>{{ address_line1 }}&lt;br&gt;\n"
+"{% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}\n"
+"{{ city }}&lt;br&gt;\n"
+"{% if state %}{{ state }}&lt;br&gt;{% endif -%}\n"
+"{% if pincode %} الرمز البريدي:  {{ pincode }}&lt;br&gt;{% endif -%}\n"
+"{{ country }}&lt;br&gt;\n"
+"{% if phone %}هاتف: {{ phone }}&lt;br&gt;{% endif -%}\n"
+"{% if fax %}فاكس: {{ fax }}&lt;br&gt;{% endif -%}\n"
+"{% if email_id %}البريد الإلكتروني: {{ email_id }}&lt;br&gt;{% endif -%}\n"
+"</code></pre>"
 
 #. Content of the 'Email Reply Help' (HTML) field in DocType 'Email Template'
 #: frappe/email/doctype/email_template/email_template.json
@@ -535,7 +611,7 @@ msgstr "<h4>مثال على رد البريد الإلكتروني</h4>\n\n"
 #. Content of the 'html_5' (HTML) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
 msgid "<h5 class=\"text-muted uppercase\">Or</h5>"
-msgstr ""
+msgstr "<h5 class=\"text-muted uppercase\">أو</h5>"
 
 #. Content of the 'Message Examples' (HTML) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -581,14 +657,18 @@ msgstr "<p><strong>أمثلة على الشروط:</strong></p>\n"
 msgid "<p><strong>Condition Examples:</strong></p>\n"
 "<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</pre>"
-msgstr ""
+msgstr "<p><strong>أمثلة الشرط:</strong></p>\n"
+"<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
+"</pre>"
 
 #. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "<p>Multiple webforms can be created for a single doctype. Add filters specific to this webform to display correct record after submission.</p><p>For Example:</p>\n"
 "<p>If you create a separate webform every year to capture feedback from employees add a \n"
 " field named year in doctype and add a filter <b>year = 2023</b></p>\n"
-msgstr ""
+msgstr "<p>يمكن إنشاء نماذج ويب متعددة لنوع مستند واحد. أضف فلاتر خاصة بنموذج الويب هذا لعرض السجل الصحيح بعد الإرسال.</p><p>مثال:</p>\n"
+"<p>إذا قمت بإنشاء نموذج ويب منفصل كل عام لجمع ملاحظات الموظفين، أضف\n"
+" حقلاً باسم year في نوع المستند وأضف فلتر <b>year = 2023</b></p>\n"
 
 #. Description of the 'Context Script' (Code) field in DocType 'Web Page'
 #: frappe/website/doctype/web_page/web_page.json
@@ -596,7 +676,10 @@ msgid "<p>Set context before rendering a template. Example:</p><p>\n"
 "</p><div><pre><code>\n"
 "context.project = frappe.get_doc(\"Project\", frappe.form_dict.name)\n"
 "</code></pre></div>"
-msgstr ""
+msgstr "<p>قم بتعيين السياق قبل عرض القالب. مثال:</p><p>\n"
+"</p><div><pre><code>\n"
+"context.project = frappe.get_doc(\"Project\", frappe.form_dict.name)\n"
+"</code></pre></div>"
 
 #. Content of the 'JS Message' (HTML) field in DocType 'Custom HTML Block'
 #: frappe/desk/doctype/custom_html_block/custom_html_block.json
@@ -604,7 +687,10 @@ msgid "<p>To interact with above HTML you will have to use `root_element` as a p
 "let some_class_element = root_element.querySelector('.some-class');\n"
 "some_class_element.textContent = \"New content\";\n"
 "</code></pre>"
-msgstr ""
+msgstr "<p>للتفاعل مع HTML أعلاه، ستحتاج إلى استخدام `root_element` كمحدد أصل.</p><p>على سبيل المثال:</p><pre class=\"p-3 bg-gray-100 border-radius rounded-sm mb-0\" style=\"width: fit-content;\"><code>// هنا يتم توفير root_element بشكل افتراضي\n"
+"let some_class_element = root_element.querySelector('.some-class');\n"
+"some_class_element.textContent = \"New content\";\n"
+"</code></pre>"
 
 #: frappe/twofactor.py:460
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
@@ -655,7 +741,19 @@ msgid "<pre><code>doc.grand_total &gt; 0</code></pre>\n\n"
 "<li>frappe.utils.now</li>\n"
 "</ul>\n"
 "<p>Example: </p><pre><code>doc.creation &gt; frappe.utils.add_to_date(frappe.utils.now_datetime(), days=-5, as_string=True, as_datetime=True) </code></pre><p></p>"
-msgstr ""
+msgstr "<pre><code>doc.grand_total &gt; 0</code></pre>\n\n"
+"<p>يجب كتابة الشروط بلغة Python بسيطة. يرجى استخدام الخصائص المتاحة في النموذج فقط.</p>\n"
+"<p>الدوال المسموح بها:\n"
+"</p><ul>\n"
+"<li>frappe.db.get_value</li>\n"
+"<li>frappe.db.get_list</li>\n"
+"<li>frappe.session</li>\n"
+"<li>frappe.utils.now_datetime</li>\n"
+"<li>frappe.utils.get_datetime</li>\n"
+"<li>frappe.utils.add_to_date</li>\n"
+"<li>frappe.utils.now</li>\n"
+"</ul>\n"
+"<p>مثال: </p><pre><code>doc.creation &gt; frappe.utils.add_to_date(frappe.utils.now_datetime(), days=-5, as_string=True, as_datetime=True) </code></pre><p></p>"
 
 #. Header text in the Welcome Workspace Workspace
 #: frappe/core/workspace/welcome_workspace/welcome_workspace.json
@@ -1573,7 +1671,7 @@ msgstr "سيتم استخدام العناوين المضافة هنا كرأس 
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Adds a clear (×) button to Link fields, allowing users to quickly remove the selected value."
-msgstr ""
+msgstr "يضيف زر مسح (×) إلى حقول الروابط، مما يتيح للمستخدمين إزالة القيمة المحددة بسرعة."
 
 #. Description of a DocType
 #: frappe/custom/doctype/client_script/client_script.json
@@ -1857,7 +1955,7 @@ msgstr "السماح بالتحرير الجماعي"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Allow Clearing Link Fields"
-msgstr ""
+msgstr "السماح بمسح حقول الروابط"
 
 #. Label of the allow_consecutive_login_attempts (Int) field in DocType 'System
 #. Settings'
@@ -2983,7 +3081,7 @@ msgstr "رابط المرفقات"
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "Attachment Not Found"
-msgstr ""
+msgstr "المرفق غير موجود"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -6510,7 +6608,7 @@ msgstr "تخصيص حقل نموذج"
 #: frappe/public/js/frappe/list/list_view.js:2014
 msgctxt "Customize qucik filters of List View"
 msgid "Customize Quick Filters"
-msgstr ""
+msgstr "تخصيص الفلاتر السريعة"
 
 #. Description of a Card Break in the Build Workspace
 #: frappe/core/workspace/build/build.json
@@ -6840,7 +6938,7 @@ msgstr "نطاق التاريخ"
 #. Description of the 'Expires' (Datetime) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Date after which this security.txt should be considered stale. Expires timestamp is converted to UTC."
-msgstr ""
+msgstr "التاريخ الذي يُعتبر بعده ملف security.txt قديمًا. يتم تحويل الطابع الزمني لتاريخ الانتهاء إلى UTC."
 
 #. Label of the date_and_number_format (Section Break) field in DocType 'System
 #. Settings'
@@ -6906,7 +7004,7 @@ msgstr "أيام قبل أو بعد"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:13
 msgid "Days Remaining"
-msgstr ""
+msgstr "الأيام المتبقية"
 
 #: frappe/public/js/frappe/request.js:253
 msgid "Deadlock Occurred"
@@ -7146,7 +7244,7 @@ msgstr "تم تحديث الإعدادات الافتراضية"
 #. 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Defaults to `en`"
-msgstr ""
+msgstr "القيمة الافتراضية `en`"
 
 #. Description of a DocType
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
@@ -7596,7 +7694,7 @@ msgstr "أرقام"
 #: frappe/utils/data.py:1563
 msgctxt "Currency"
 msgid "Dinars"
-msgstr ""
+msgstr "دينار"
 
 #. Label of the ldap_directory_server (Select) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -9423,7 +9521,7 @@ msgstr "تمكين تسجيل الدخول الاجتماعي"
 #. Label of the enabled (Check) field in DocType 'Notification Settings'
 #: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Enable System Notification"
-msgstr ""
+msgstr "تفعيل إعلام النظام"
 
 #: frappe/website/doctype/website_settings/website_settings.js:168
 msgid "Enable Tracking Page Views"
@@ -9629,7 +9727,7 @@ msgstr "إدخال الحقول القيمة الافتراضية (مفاتيح)
 
 #: frappe/desk/doctype/number_card/number_card.js:459
 msgid "Enter expressions that will be evaluated when the card is displayed. For example:"
-msgstr ""
+msgstr "أدخل التعبيرات التي سيتم تقييمها عند عرض البطاقة. على سبيل المثال:"
 
 #: frappe/public/js/frappe/views/file/file_view.js:111
 msgid "Enter folder name"
@@ -10002,7 +10100,7 @@ msgstr "خبير"
 
 #: frappe/core/doctype/security_settings/security_settings.py:122
 msgid "Expiration date must be in the future"
-msgstr ""
+msgstr "يجب أن يكون تاريخ الانتهاء في المستقبل"
 
 #. Label of the expiration_time (Datetime) field in DocType 'OAuth
 #. Authorization Code'
@@ -10029,7 +10127,7 @@ msgstr "انتهى"
 #: frappe/core/doctype/security_settings/security_settings.json
 #: frappe/templates/emails/security_txt_expiry_alert.html:9
 msgid "Expires"
-msgstr ""
+msgstr "تاريخ الانتهاء"
 
 #. Label of the expires_in (Int) field in DocType 'OAuth Bearer Token'
 #. Label of the expires_in (Int) field in DocType 'Token Cache'
@@ -11815,7 +11913,7 @@ msgstr "عد"
 
 #: frappe/website/doctype/web_form/web_form.js:490
 msgid "Go to Login Required field"
-msgstr ""
+msgstr "انتقل إلى حقل تسجيل الدخول مطلوب"
 
 #: frappe/desk/doctype/notification_settings/notification_settings.js:17
 msgid "Go to Notification Settings List"
@@ -12123,7 +12221,7 @@ msgstr "مجمّع حسب <span style='font-weight:600;'>{0}</b>"
 #. Description of the 'Policy' (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Guidelines and policies on vulnerability reporting. Defaults to `https://frappe.io/security`"
-msgstr ""
+msgstr "إرشادات وسياسات الإبلاغ عن الثغرات الأمنية. القيمة الافتراضية `https://frappe.io/security`"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #: frappe/core/doctype/recorder/recorder.json
@@ -13015,7 +13113,7 @@ msgstr "إذا لم تكن هذه التعليمات مفيدة، فيرجى إ�
 
 #: frappe/core/doctype/user/user.py:1181
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
-msgstr ""
+msgstr "إذا كان هذا البريد الإلكتروني مسجلاً لدينا، فقد أرسلنا إليه تعليمات إعادة تعيين كلمة المرور. يرجى التحقق من صندوق الوارد الخاص بك."
 
 #: frappe/templates/emails/user_invitation_cancelled.html:8
 msgid "If this was a mistake or you need access again, please reach out to your team."
@@ -15326,7 +15424,7 @@ msgstr "رسالة رئيس بناء على"
 #. Label of the letter_head_for (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 msgid "Letter Head For"
-msgstr ""
+msgstr "ترئيس الرسالة لـ"
 
 #. Label of the letter_head_image_section (Section Break) field in DocType
 #. 'Letter Head'
@@ -16877,7 +16975,7 @@ msgstr "اسم ملف تعريف الوحدة"
 
 #: frappe/printing/doctype/letter_head/letter_head.py:155
 msgid "Module is required when Standard is set to 'Yes'"
-msgstr ""
+msgstr "الوحدة مطلوبة عندما يتم تعيين القياسي إلى 'نعم'"
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.py:70
 msgid "Module onboarding progress reset"
@@ -17894,7 +17992,7 @@ msgstr "لا تنبيهات لهذا اليوم"
 
 #: frappe/core/doctype/prepared_report/prepared_report.py:92
 msgid "No attachment found for the prepared report"
-msgstr ""
+msgstr "لم يتم العثور على مرفق للتقرير المُعد"
 
 #: frappe/core/doctype/recorder/recorder.py:178
 msgid "No automatic optimization suggestions available."
@@ -17942,7 +18040,7 @@ msgstr "لا توجد بيانات للتصدير"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:1559
 msgid "No data to perform this action"
-msgstr ""
+msgstr "لا توجد بيانات لتنفيذ هذا الإجراء"
 
 #: frappe/contacts/doctype/address/address.py:247
 msgid "No default Address Template found. Please create a new one from Setup > Printing and Branding > Address Template."
@@ -17974,7 +18072,7 @@ msgstr "أي ملف مرفق"
 
 #: frappe/desk/doctype/number_card/number_card.js:379
 msgid "No filters available for this report"
-msgstr ""
+msgstr "لا توجد فلاتر متاحة لهذا التقرير"
 
 #: frappe/public/js/frappe/list/base_list.js:1078
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:101
@@ -19372,7 +19470,7 @@ msgstr "PID"
 
 #: frappe/email/oauth.py:75
 msgid "POP3 OAuth authentication failed for Email Account {0}"
-msgstr ""
+msgstr "فشلت مصادقة POP3 OAuth لحساب البريد الإلكتروني {0}"
 
 #. Option for the 'Method' (Select) field in DocType 'Recorder'
 #. Option for the 'Request Method' (Select) field in DocType 'Webhook'
@@ -20219,7 +20317,7 @@ msgstr "الرجاء الضغط على الرابط التالي لتعيين ك
 
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:89
 msgid "Please configure the start field for this Doctype in the controller file."
-msgstr ""
+msgstr "يرجى تكوين حقل البداية لهذا الـ DOCTYPE في ملف المتحكم."
 
 #: frappe/www/confirm_workflow_action.html:4
 msgid "Please confirm your action to {0} this document."
@@ -20323,7 +20421,7 @@ msgstr "الرجاء إدخال كلمة المرور"
 #: frappe/public/js/frappe/desk.js:219
 msgctxt "Email Account"
 msgid "Please enter the password for: <b>{0}</b>"
-msgstr ""
+msgstr "يرجى إدخال كلمة المرور لـ: <b>{0}</b>"
 
 #: frappe/core/doctype/sms_settings/sms_settings.py:43
 msgid "Please enter valid mobile nos"
@@ -20403,11 +20501,11 @@ msgstr "يرجى تحديد نوع المستند في الخيارات قبل �
 
 #: frappe/desk/doctype/number_card/number_card.js:365
 msgid "Please select a Document Type first"
-msgstr ""
+msgstr "يرجى اختيار نوع الوثيقة أولاً"
 
 #: frappe/desk/doctype/number_card/number_card.js:375
 msgid "Please select a Report first"
-msgstr ""
+msgstr "يرجى اختيار تقرير أولاً"
 
 #: frappe/utils/__init__.py:122
 msgid "Please select a country code for field {1}."
@@ -20538,7 +20636,7 @@ msgstr "حاول مرة اخرى"
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:19
 msgid "Please update your security settings from desk."
-msgstr ""
+msgstr "يرجى تحديث إعدادات الأمان الخاصة بك من المكتب."
 
 #: frappe/integrations/google_oauth.py:58
 msgid "Please update {} before continuing."
@@ -20559,7 +20657,7 @@ msgstr "يرجى زيارة https://frappecloud.com/docs/sites/migrate-an-existi
 #. Label of the public_policy (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Policy"
-msgstr ""
+msgstr "سياسة"
 
 #. Label of the policy_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -20688,7 +20786,7 @@ msgstr "عنوان الفواتير المفضل"
 #. Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Preferred Language"
-msgstr ""
+msgstr "اللغة المفضلة"
 
 #. Label of the is_shipping_address (Check) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
@@ -21117,7 +21215,7 @@ msgstr "نسخ احتياطي للملفات الخاصة:"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "ProTip: Add <code>Reference: {{ reference_doctype }} {{ reference_name }}</code> to send document reference"
-msgstr ""
+msgstr "نصيحة: أضف <code>Reference: {{ reference_doctype }} {{ reference_name }}</code> لإرسال مرجع المستند"
 
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.js:22
 msgid "Proceed"
@@ -21212,7 +21310,7 @@ msgstr "ملف محمي"
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Provide a list of allowed file extensions for file uploads. Each line should contain one allowed file type. If unset, all file extensions are allowed. Example: <br>CSV<br>JPG<br>PNG"
-msgstr ""
+msgstr "قدم قائمة بامتدادات الملفات المسموح بها لرفع الملفات. يجب أن يحتوي كل سطر على نوع ملف واحد مسموح به. إذا لم يتم التعيين، فسيتم السماح بجميع امتدادات الملفات. مثال: <br>CSV<br>JPG<br>PNG"
 
 #. Label of the provider (Data) field in DocType 'User Social Login'
 #. Label of the provider (Select) field in DocType 'Geolocation Settings'
@@ -21253,7 +21351,7 @@ msgstr "النسخ الاحتياطي للملفات العامة:"
 
 #: frappe/core/doctype/security_settings/security_settings.py:102
 msgid "Public Policy URL must start with https://"
-msgstr ""
+msgstr "يجب أن يبدأ عنوان URL للسياسة العامة بـ https://"
 
 #. Label of the publish (Check) field in DocType 'Package Release'
 #: frappe/core/doctype/package_release/package_release.json
@@ -21351,7 +21449,7 @@ msgstr "أرجواني"
 #. Label of a Workspace Sidebar Item
 #: frappe/workspace_sidebar/integrations.json
 msgid "Push Notification"
-msgstr ""
+msgstr "إشعار فوري"
 
 #. Name of a DocType
 #. Label of a Link in the Integrations Workspace
@@ -21509,7 +21607,7 @@ msgstr "قائمة الانتظار للنسخ الاحتياطي. سوف تتل
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:186
 msgid "Queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "في قائمة الانتظار لـ {0}. يمكنك تتبع التقدم عبر {1}."
 
 #. Label of the queues (Data) field in DocType 'System Health Report Workers'
 #: frappe/desk/doctype/system_health_report_workers/system_health_report_workers.json
@@ -21725,7 +21823,7 @@ msgstr "اقرأ الوثائق لمعرفة المزيد"
 
 #: frappe/utils/safe_exec.py:494
 msgid "Read-Only queries are allowed"
-msgstr ""
+msgstr "يُسمح فقط باستعلامات القراءة فقط"
 
 #. Label of the readme (Markdown Editor) field in DocType 'Package'
 #: frappe/core/doctype/package/package.json
@@ -22149,7 +22247,7 @@ msgstr "قم بتحديث ورقة Google"
 
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:53
 msgid "Refresh List"
-msgstr ""
+msgstr "تحديث القائمة"
 
 #: frappe/printing/page/print/print.js:382
 msgid "Refresh Print Preview"
@@ -22290,7 +22388,7 @@ msgstr "إزالة الميدان"
 
 #: frappe/public/js/frappe/ui/filters/filter.js:404
 msgid "Remove Filter"
-msgstr ""
+msgstr "إزالة المنقي"
 
 #: frappe/printing/page/print_format_builder/print_format_builder.js:429
 msgid "Remove Section"
@@ -22338,7 +22436,7 @@ msgstr "تمت إزالته"
 
 #: frappe/desk/page/desktop/desktop.js:1213
 msgid "Removed Icons"
-msgstr ""
+msgstr "الأيقونات المُزالة"
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
 #: frappe/public/js/frappe/form/toolbar.js:282
@@ -22428,11 +22526,11 @@ msgstr "تكرار"
 
 #: frappe/core/doctype/role/role.js:40 frappe/core/doctype/role/role.js:52
 msgid "Replicate Role"
-msgstr ""
+msgstr "تكرار الدور"
 
 #: frappe/core/doctype/role/role.js:63
 msgid "Replicating Role..."
-msgstr ""
+msgstr "جارٍ تكرار الدور..."
 
 #. Option for the 'Status' (Select) field in DocType 'Contact'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -22455,16 +22553,16 @@ msgstr "الرد على الجميع"
 #. Name of a DocType
 #: frappe/email/doctype/reply_to_address/reply_to_address.json
 msgid "Reply To Address"
-msgstr ""
+msgstr "عنوان الرد"
 
 #: frappe/email/doctype/email_account/email_account.py:290
 msgid "Reply To email is required"
-msgstr ""
+msgstr "عنوان البريد الإلكتروني للرد مطلوب"
 
 #. Label of the reply_to_addresses (Table) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Reply-To Addresses"
-msgstr ""
+msgstr "عناوين الرد"
 
 #. Label of the report (Check) field in DocType 'Custom DocPerm'
 #. Label of the report (Link) field in DocType 'Custom Role'
@@ -22806,7 +22904,7 @@ msgstr "إعادة تعيين"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:269
 msgid "Reset All"
-msgstr ""
+msgstr "إعادة تعيين الكل"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:145
 msgid "Reset All Customizations"
@@ -22958,7 +23056,7 @@ msgstr "رمم"
 
 #: frappe/core/page/permission_manager/permission_manager.js:651
 msgid "Restored to standard permissions"
-msgstr ""
+msgstr "تمت الاستعادة إلى الأذونات القياسية"
 
 #: frappe/core/doctype/deleted_document/deleted_document.py:74
 msgid "Restoring Deleted Document"
@@ -23149,7 +23247,7 @@ msgstr "اذونات الصلاحيات"
 
 #: frappe/core/page/permission_manager/permission_manager.js:611
 msgid "Role Permissions Activity Log"
-msgstr ""
+msgstr "سجل نشاط أذونات الأدوار"
 
 #. Label of a Link in the Users Workspace
 #: frappe/core/doctype/role/role.js:21
@@ -23491,7 +23589,7 @@ msgstr "SQL"
 #. Description of the 'Condition' (Small Text) field in DocType 'Bulk Update'
 #: frappe/desk/doctype/bulk_update/bulk_update.json
 msgid "SQL Conditions. Example: {\"status\" : \"open\", \"priority\" : \"medium\"}"
-msgstr ""
+msgstr "شروط SQL. مثال: {\"status\" : \"open\", \"priority\" : \"medium\"}"
 
 #. Label of the sql_explain_html (HTML) field in DocType 'Recorder Query'
 #: frappe/core/doctype/recorder/recorder.js:85
@@ -23522,19 +23620,19 @@ msgstr "وضع SSL / TLS"
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS"
-msgstr ""
+msgstr "نجاح"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE"
-msgstr ""
+msgstr "نجاح,فشل"
 
 #. Option for the 'Delivery Status Notification Type' (Select) field in DocType
 #. 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "SUCCESS,FAILURE,DELAY"
-msgstr ""
+msgstr "نجاح,فشل,تأخير"
 
 #: frappe/public/js/frappe/color_picker/color_picker.js:23
 msgid "SWATCHES"
@@ -23559,7 +23657,7 @@ msgstr "عضو المبيعات"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "مبيعات بدون تعقيد أو تقييد أو تكاليف لكل مستخدم. جرّبه مجانًا!"
 
 #. Option for the 'Social Login Provider' (Select) field in DocType 'Social
 #. Login Key'
@@ -23704,7 +23802,7 @@ msgstr "إنقاذ..."
 
 #: frappe/public/js/frappe/form/controls/data.js:149
 msgid "Scan"
-msgstr ""
+msgstr "مسح"
 
 #: frappe/public/js/frappe/scanner/index.js:72
 msgid "Scan QRCode"
@@ -23955,11 +24053,11 @@ msgstr "البحث عن أي شيء"
 
 #: frappe/public/js/frappe/phone_picker/phone_picker.js:20
 msgid "Search for countries..."
-msgstr ""
+msgstr "البحث عن الدول..."
 
 #: frappe/public/js/frappe/icon_picker/icon_picker.js:20
 msgid "Search for icons..."
-msgstr ""
+msgstr "البحث عن الأيقونات..."
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:354
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:358
@@ -23984,7 +24082,7 @@ msgstr "نتائج البحث عن"
 
 #: frappe/website/js/website.js:440
 msgid "Search the docs (Press / to focus)"
-msgstr ""
+msgstr "البحث في المستندات (اضغط / للتركيز)"
 
 #: frappe/templates/includes/navbar/navbar_search.html:6
 #: frappe/templates/includes/search_box.html:2
@@ -24043,15 +24141,15 @@ msgstr "يجب أن يحتوي القسم على عمود واحد على الأ
 
 #: frappe/core/doctype/user/user.py:1511
 msgid "Security Alert: Your account is being impersonated"
-msgstr ""
+msgstr "تنبيه أمني: يتم انتحال هوية حسابك"
 
 #: frappe/core/doctype/user/user.py:399
 msgid "Security Alert: Your password has been changed."
-msgstr ""
+msgstr "تنبيه أمني: تم تغيير كلمة المرور الخاصة بك."
 
 #: frappe/model/utils/__init__.py:77
 msgid "Security Error: The Path provided is not safe."
-msgstr ""
+msgstr "خطأ أمني: المسار المقدم غير آمن."
 
 #. Name of a DocType
 #. Label of the sb3 (Section Break) field in DocType 'User'
@@ -24063,12 +24161,12 @@ msgstr "إعدادات الأمان"
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_contact/security_settings_contact.json
 msgid "Security Settings Contact"
-msgstr ""
+msgstr "جهة اتصال إعدادات الأمان"
 
 #. Name of a DocType
 #: frappe/core/doctype/security_settings_language/security_settings_language.json
 msgid "Security Settings Language"
-msgstr ""
+msgstr "لغة إعدادات الأمان"
 
 #. Label of the securitytxt_section (Section Break) field in DocType 'Security
 #. Settings'
@@ -24078,11 +24176,11 @@ msgstr ""
 
 #: frappe/core/doctype/security_settings/security_settings.js:13
 msgid "Security.txt will be served only under HTTPS."
-msgstr ""
+msgstr "سيتم تقديم Security.txt فقط عبر HTTPS."
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:1
 msgid "Security.txt will expire soon!"
-msgstr ""
+msgstr "Security.txt على وشك الانتهاء!"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:355
 msgid "See all Activity"
@@ -24418,7 +24516,7 @@ msgstr "اختر نسختين لعرض الفرق."
 #. DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Select which delivery events should trigger a delivery status notification (DSN) from the SMTP server."
-msgstr ""
+msgstr "حدد أحداث التسليم التي يجب أن تطلق إشعار حالة التسليم (DSN) من خادم SMTP."
 
 #: frappe/public/js/frappe/form/link_selector.js:24
 #: frappe/public/js/frappe/form/multi_select_dialog.js:80
@@ -24430,11 +24528,11 @@ msgstr "حدد {0}"
 
 #: frappe/core/doctype/report/report.py:444
 msgid "Selected Letter Head is invalid for this Report."
-msgstr ""
+msgstr "ترئيس الرسالة المحدد غير صالح لهذا التقرير."
 
 #: frappe/core/doctype/report/report.py:428
 msgid "Selected Print Format is invalid for this Report."
-msgstr ""
+msgstr "تنسيق الطباعة المحدد غير صالح لهذا التقرير."
 
 #: frappe/model/workflow.py:138
 msgid "Self approval is not allowed"
@@ -24452,7 +24550,7 @@ msgstr "إرسال"
 #. Description of the 'Minutes Offset' (Int) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Send <b>at the earliest</b> this number of minutes before or after the reference datetime. The actual sending may be delayed by up to 5 minutes due to the scheduler's trigger cadence."
-msgstr ""
+msgstr "أرسل <b>في أقرب وقت</b> هذا العدد من الدقائق قبل أو بعد التاريخ والوقت المرجعيين. قد يتأخر الإرسال الفعلي بما يصل إلى 5 دقائق بسبب وتيرة تشغيل المجدول."
 
 #. Label of the send_after (Datetime) field in DocType 'Communication'
 #. Label of the send_after (Datetime) field in DocType 'Email Queue'
@@ -24957,7 +25055,7 @@ msgstr "يتم تعيينه بواسطة المستخدم"
 
 #: frappe/website/doctype/web_form/web_form.js:353
 msgid "Set dynamic filter values as Python expressions."
-msgstr ""
+msgstr "قم بتعيين قيم الفلتر الديناميكي كتعبيرات Python."
 
 #: frappe/public/js/frappe/utils/dashboard_utils.js:163
 msgid "Set dynamic filter values in JavaScript for the required fields here."
@@ -25013,7 +25111,24 @@ msgid "Set the filters here. For example:\n"
 "\treqd: 1\n"
 "}]\n"
 "</code></pre>"
-msgstr ""
+msgstr "قم بتعيين الفلاتر هنا. على سبيل المثال:\n"
+"<pre class=\"small text-muted\"><code>\n"
+"[{\n"
+"\tfieldname: \"company\",\n"
+"\tlabel: __(\"Company\"),\n"
+"\tfieldtype: \"Link\",\n"
+"\toptions: \"Company\",\n"
+"\tdefault: frappe.defaults.get_user_default(\"Company\"),\n"
+"\treqd: 1\n"
+"},\n"
+"{\n"
+"\tfieldname: \"account\",\n"
+"\tlabel: __(\"Account\"),\n"
+"\tfieldtype: \"Link\",\n"
+"\toptions: \"Account\",\n"
+"\treqd: 1\n"
+"}]\n"
+"</code></pre>"
 
 #. Description of the 'Method' (Data) field in DocType 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
@@ -25025,11 +25140,18 @@ msgid "Set the path to a whitelisted function that will return the data for the 
 "\t\"route_options\": {\"from_date\": \"2023-05-23\"},\n"
 "\t\"route\": [\"query-report\", \"Permitted Documents For User\"]\n"
 "}</code></pre>"
-msgstr ""
+msgstr "قم بتعيين المسار إلى دالة مدرجة في القائمة البيضاء ستُرجع البيانات لبطاقة الأرقام بالتنسيق التالي:\n\n"
+"<pre class=\"small text-muted\"><code>\n"
+"{\n"
+"\t\"value\": value,\n"
+"\t\"fieldtype\": \"Currency\",\n"
+"\t\"route_options\": {\"from_date\": \"2023-05-23\"},\n"
+"\t\"route\": [\"query-report\", \"Permitted Documents For User\"]\n"
+"}</code></pre>"
 
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:201
 msgid "Setting"
-msgstr ""
+msgstr "إعداد"
 
 #: frappe/contacts/doctype/address_template/address_template.py:33
 msgid "Setting this Address Template as default as there is no other default"
@@ -25233,7 +25355,7 @@ msgstr "عرض لوحة القيادة"
 #. Label of the show_description_on_click (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
 msgid "Show Description on Click"
-msgstr ""
+msgstr "إظهار الوصف عند النقر"
 
 #. Label of the show_document (Button) field in DocType 'Access Log'
 #: frappe/core/doctype/access_log/access_log.json
@@ -25404,7 +25526,7 @@ msgstr "عرض تتبع الأخطاء"
 
 #: frappe/core/doctype/role/role.js:30
 msgid "Show Users"
-msgstr ""
+msgstr "عرض المستخدمين"
 
 #. Label of the show_values_over_chart (Check) field in DocType 'Dashboard
 #. Chart'
@@ -25424,7 +25546,7 @@ msgstr "عرض عطلة نهاية الاسبوع"
 #. 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show absolute datetime in timeline"
-msgstr ""
+msgstr "عرض التاريخ والوقت المطلق في الجدول الزمني"
 
 #. Label of the show_account_deletion_link (Check) field in DocType 'Website
 #. Settings'
@@ -25453,7 +25575,7 @@ msgstr "عرض المرفقات"
 #. Label of the dashboard (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show dashboard"
-msgstr ""
+msgstr "عرض لوحة القيادة"
 
 #. Label of the show_footer_on_login (Check) field in DocType 'Website
 #. Settings'
@@ -25501,7 +25623,7 @@ msgstr "إظهار مزيد من التفاصيل"
 #. Label of the form_navigation_buttons (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show navigation buttons"
-msgstr ""
+msgstr "عرض أزرار التنقل"
 
 #. Label of the show_on_timeline (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
@@ -25517,7 +25639,7 @@ msgstr "إظهار فرق النسبة المئوية وفقًا لهذا الف
 #. Label of the search_bar (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show search bar"
-msgstr ""
+msgstr "عرض شريط البحث"
 
 #. Label of the list_sidebar (Check) field in DocType 'User'
 #. Label of the form_sidebar (Check) field in DocType 'User'
@@ -25530,7 +25652,7 @@ msgstr "إظهار الشريط الجانبي"
 #. Label of the timeline (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show timeline"
-msgstr ""
+msgstr "عرض الجدول الزمني"
 
 #. Description of the 'Title Prefix' (Data) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -25540,7 +25662,7 @@ msgstr "اظهار العنوان في نافذة المتصفح كما \"باد
 #. Label of the view_switcher (Check) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
 msgid "Show view switcher"
-msgstr ""
+msgstr "عرض مبدّل العرض"
 
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:150
 msgid "Show {0} List"
@@ -25640,19 +25762,19 @@ msgstr "تم تعطيل الاشتراكات لهذا الموقع."
 #. Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Simple Python Expression, Example: <code class=\"language-python\">status == \"Invalid\"</code>"
-msgstr ""
+msgstr "تعبير Python بسيط، مثال: <code class=\"language-python\">status == \"Invalid\"</code>"
 
 #. Description of the 'Assign Condition' (Code) field in DocType 'Assignment
 #. Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Simple Python Expression, Example: <code class=\"language-python\">status == 'Open' and issue_type == 'Bug'</code>"
-msgstr ""
+msgstr "تعبير Python بسيط، مثال: <code class=\"language-python\">status == 'Open' and issue_type == 'Bug'</code>"
 
 #. Description of the 'Unassign Condition' (Code) field in DocType 'Assignment
 #. Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Simple Python Expression, Example: <code class=\"language-python\">status in (\"Closed\", \"Cancelled\")</code>"
-msgstr ""
+msgstr "تعبير Python بسيط، مثال: <code class=\"language-python\">status in (\"Closed\", \"Cancelled\")</code>"
 
 #. Label of the simultaneous_sessions (Int) field in DocType 'User'
 #: frappe/core/doctype/user/user.json
@@ -25661,7 +25783,7 @@ msgstr "جلسات متزامنة"
 
 #: frappe/model/document.py:196
 msgid "Single DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "لا يمكن جلب Single DocType {0} بشكل مجمّع."
 
 #: frappe/custom/doctype/customize_form/customize_form.py:129
 msgid "Single DocTypes cannot be customized."
@@ -25675,7 +25797,7 @@ msgstr "أنواع واحد يكون سجل واحد فقط لا الجداول 
 
 #: frappe/templates/emails/security_txt_expiry_alert.html:5
 msgid "Site"
-msgstr ""
+msgstr "الموقع"
 
 #: frappe/database/database.py:287
 msgid "Site is running in read only mode for maintenance or site update, this action can not be performed right now. Please try again later."
@@ -25702,7 +25824,7 @@ msgstr "تخطى"
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:273
 msgid "Skip All"
-msgstr ""
+msgstr "تخطي الكل"
 
 #. Label of the skip_authorization (Check) field in DocType 'OAuth Client'
 #. Label of the skip_authorization (Select) field in DocType 'OAuth Provider
@@ -26073,7 +26195,7 @@ msgstr "لا يمكن أن يكون تنسيق دوكتيب القياسي تن�
 
 #: frappe/printing/doctype/letter_head/letter_head.py:152
 msgid "Standard Letter Head can be updated in Developer Mode only."
-msgstr ""
+msgstr "يمكن تحديث ترئيس الرسالة الاساسي فقط في وضع المطوّر."
 
 #: frappe/desk/doctype/dashboard/dashboard.py:58
 msgid "Standard Not Set"
@@ -26572,7 +26694,7 @@ msgstr "الوثيقة المسجلة لا يمكن تحويلها إلى مسو
 
 #: frappe/public/js/workflow_builder/utils.js:176
 msgid "Submitted document cannot be converted back to draft while transitioning from <b>{0} State</b> to <b>{1} State</b>"
-msgstr ""
+msgstr "لا يمكن تحويل المستند المُقدَّم مرة أخرى إلى مشروع أثناء الانتقال من <b>حالة {0}</b> إلى <b>حالة {1}</b>"
 
 #: frappe/public/js/frappe/form/save.js:10
 msgctxt "Freeze message while submitting a document"
@@ -26740,7 +26862,7 @@ msgstr "الأحد"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:132
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
-msgstr ""
+msgstr "دعم بدون تعقيد أو تقييد أو تكاليف لكل مستخدم. جرّبه مجانًا!"
 
 #: frappe/email/doctype/email_queue/email_queue_list.js:27
 msgid "Suspend Sending"
@@ -26761,11 +26883,11 @@ msgstr "التبديل إلى مكتب"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
 msgid "Switch to Frappe CRM"
-msgstr ""
+msgstr "التبديل إلى Frappe CRM"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:131
 msgid "Switch to Helpdesk"
-msgstr ""
+msgstr "التبديل إلى Helpdesk"
 
 #: frappe/public/js/frappe/ui/capture.js:282
 msgid "Switching Camera"
@@ -27379,11 +27501,11 @@ msgstr "شكرًا"
 
 #: frappe/workflow/doctype/workflow/workflow.js:142
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>0</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "تمت إعادة تعيين <strong>حالة الوثيقة</strong> لجميع الحالات إلى <strong>0</strong> لأن <strong>{0}</strong> غير قابل للتقديم"
 
 #: frappe/public/js/workflow_builder/store.js:166
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>Draft</strong> because <strong>{0}</strong> is not submittable"
-msgstr ""
+msgstr "تمت إعادة تعيين <strong>حالة الوثيقة</strong> لجميع الحالات إلى <strong>مشروع</strong> لأن <strong>{0}</strong> غير قابل للتقديم"
 
 #: frappe/templates/emails/auto_repeat_fail.html:3
 msgid "The Auto Repeat for this document has been disabled."
@@ -27391,7 +27513,7 @@ msgstr "تم تعطيل التكرار التلقائي لهذا المستند.
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:43
 msgid "The Bulk Update could not happen due to <b>{0}</b>"
-msgstr ""
+msgstr "تعذر إجراء التحديث بالجملة بسبب <b>{0}</b>"
 
 #: frappe/public/js/frappe/form/grid.js:1310
 msgid "The CSV format is case sensitive"
@@ -27402,7 +27524,9 @@ msgstr "تنسيق كسف حساس لحالة الأحرف"
 msgid "The Client ID obtained from the Google Cloud Console under <a href=\"https://console.cloud.google.com/apis/credentials\">\n"
 "\"APIs &amp; Services\" &gt; \"Credentials\"\n"
 "</a>"
-msgstr ""
+msgstr "معرف العميل الذي تم الحصول عليه من Google Cloud Console ضمن <a href=\"https://console.cloud.google.com/apis/credentials\">\n"
+"\"APIs &amp; Services\" &gt; \"Credentials\"\n"
+"</a>"
 
 #: frappe/email/doctype/notification/notification.py:223
 msgid "The Condition '{0}' is invalid"
@@ -27443,7 +27567,9 @@ msgstr "لا يمكن ربط المرفقات بشكل صحيح مع المست�
 msgid "The browser API key obtained from the Google Cloud Console under <a href=\"https://console.cloud.google.com/apis/credentials\">\n"
 "\"APIs &amp; Services\" &gt; \"Credentials\"\n"
 "</a>"
-msgstr ""
+msgstr "مفتاح API للمتصفح الذي تم الحصول عليه من Google Cloud Console ضمن <a href=\"https://console.cloud.google.com/apis/credentials\">\n"
+"\"APIs &amp; Services\" &gt; \"Credentials\"\n"
+"</a>"
 
 #: frappe/database/database.py:486
 msgid "The changes have been reverted."
@@ -27459,7 +27585,7 @@ msgstr "لا يمكن أن يكون التعليق فارغًا"
 
 #: frappe/email/doctype/email_account/email_account.py:302
 msgid "The configured SMTP server does not support DSN (Delivery Status Notification)."
-msgstr ""
+msgstr "خادم SMTP المكوّن لا يدعم DSN (إشعار حالة التسليم)."
 
 #: frappe/templates/emails/workflow_action.html:9
 msgid "The contents of this email are strictly confidential. Please do not forward this email to anyone."
@@ -27521,7 +27647,7 @@ msgstr "سيضيف نص رأس الصفحة التالي التاريخ الحا
 
 #: frappe/email/doctype/email_account/email_account.py:268
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
-msgstr ""
+msgstr "لم يتم العثور على مجلد(ات) IMAP التالية التي تم تكوينها أو لا يمكن الوصول إليها على الخادم:<br><ul>{0}</ul>يرجى التحقق من أسماء المجلدات تمامًا كما تظهر على الخادم والتأكد من أن الحساب لديه حق الوصول إليها."
 
 #: frappe/core/doctype/data_import/importer.py:1097
 msgid "The following values are invalid: {0}. Values must be one of {1}"
@@ -27583,11 +27709,13 @@ msgstr "بدأت عملية حذف البيانات {0} المرتبطة {1}."
 msgid "The project number obtained from Google Cloud Console under <a href=\"https://console.cloud.google.com/iam-admin/settings\">\n"
 "\"IAM &amp; Admin\" &gt; \"Settings\"\n"
 "</a>"
-msgstr ""
+msgstr "رقم المشروع الذي تم الحصول عليه من Google Cloud Console ضمن <a href=\"https://console.cloud.google.com/iam-admin/settings\">\n"
+"\"IAM &amp; Admin\" &gt; \"Settings\"\n"
+"</a>"
 
 #: frappe/desk/utils.py:106
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
-msgstr ""
+msgstr "تم إنشاء التقرير الذي طلبته.<br><br>انقر هنا للتحميل:<br><a href='{0}'>{0}</a><br><br>ستنتهي صلاحية هذا الرابط خلال {1} ساعة."
 
 #: frappe/core/doctype/user/user.py:1079
 msgid "The reset password link has been expired"
@@ -27775,7 +27903,7 @@ msgstr "كانت هناك بعض الأخطاء التي تحدد الاسم، �
 #. 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "These announcements will appear inside an alert below the Navbar."
-msgstr ""
+msgstr "ستظهر هذه الإعلانات داخل تنبيه أسفل شريط التنقل."
 
 #. Description of the 'Metadata' (Section Break) field in DocType 'OAuth
 #. Settings'
@@ -27874,7 +28002,7 @@ msgstr "لا يمكن حذف هذا المستند الآن لأنه قيد ال
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:171
 msgid "This document has already been queued for {0}. You can track the progress over {1}."
-msgstr ""
+msgstr "تم بالفعل وضع هذا المستند في قائمة الانتظار لـ {0}. يمكنك تتبع التقدم عبر {1}."
 
 #: frappe/www/confirm_workflow_action.html:8
 msgid "This document has been modified after the email was sent."
@@ -27882,7 +28010,7 @@ msgstr "تم تعديل هذا المستند بعد إرسال البريد ا�
 
 #: frappe/public/js/frappe/form/form.js:1366
 msgid "This document has unsaved changes which might not appear in final PDF. <br> Consider saving the document before printing."
-msgstr ""
+msgstr "يحتوي هذا المستند على تغييرات غير محفوظة قد لا تظهر في ملف PDF النهائي. <br> يُرجى حفظ المستند قبل الطباعة."
 
 #: frappe/public/js/frappe/form/form.js:1143
 msgid "This document is already amended, you cannot ammend it again"
@@ -28186,7 +28314,7 @@ msgstr "الوقت في الاستعلامات"
 #. DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Time in seconds to retain QR code image on server. Min:<strong>240</strong>"
-msgstr ""
+msgstr "الوقت بالثواني للاحتفاظ بصورة رمز الاستجابة السريعة على الخادم. الحد الأدنى:<strong>240</strong>"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:416
 msgid "Time series based on is required to create a dashboard chart"
@@ -28365,7 +28493,8 @@ msgstr "قائمة المهام"
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid "To add dynamic subject, use jinja tags like\n\n"
 "<div><pre><code>New {{ doc.doctype }} #{{ doc.name }}</code></pre></div>"
-msgstr ""
+msgstr "لإضافة موضوع ديناميكي، استخدم وسوم جينجا مثل\n\n"
+"<div><pre><code>جديد {{ doc.doctype }} #{{ doc.name }}</code></pre></div>"
 
 #. Description of the 'JSON Request Body' (Code) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
@@ -28374,7 +28503,11 @@ msgid "To add dynamic values from the document, use jinja tags like\n\n"
 "<pre><code>{ \"id\": \"{{ doc.name }}\" }</code>\n"
 "</pre>\n"
 "</div>"
-msgstr ""
+msgstr "لإضافة قيم ديناميكية من المستند، استخدم علامات jinja مثل\n\n"
+"<div>\n"
+"<pre><code>{ \"id\": \"{{ doc.name }}\" }</code>\n"
+"</pre>\n"
+"</div>"
 
 #: frappe/email/doctype/auto_email_report/auto_email_report.py:109
 msgid "To allow more reports update limit in System Settings."
@@ -28419,7 +28552,7 @@ msgstr "للمزيد من المعلومات، انقر {0}"
 #. Description of the 'Console' (Code) field in DocType 'System Console'
 #: frappe/desk/doctype/system_console/system_console.json
 msgid "To print output use <code>print(text)</code>"
-msgstr ""
+msgstr "لطباعة الناتج استخدم <code>print(text)</code>"
 
 #: frappe/core/doctype/user_type/user_type.py:294
 msgid "To set the role {0} in the user {1}, kindly set the {2} field as {3} in one of the {4} record."
@@ -28437,12 +28570,12 @@ msgstr "لاستخدام جهات اتصال Google ، قم بتمكين {0}."
 #. 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "To use Google Indexing, enable <a href=\"/desk/google-settings\">Google Settings</a>."
-msgstr ""
+msgstr "لاستخدام فهرسة Google، قم بتفعيل <a href=\"/desk/google-settings\">إعدادات جوجل</a>."
 
 #. Description of the 'Slack Channel' (Link) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "To use Slack Channel, add a <a href=\"#List/Slack%20Webhook%20URL/List\" rel=\"noopener noreferrer\">Slack Webhook URL</a>."
-msgstr ""
+msgstr "لاستخدام قناة سلاك، أضف <a href=\"#List/Slack%20Webhook%20URL/List\" rel=\"noopener noreferrer\">رابط ويب هوك سلاك</a>."
 
 #: frappe/public/js/frappe/utils/diffview.js:44
 msgid "To version"
@@ -28463,7 +28596,7 @@ msgstr "اليوم"
 
 #: frappe/desk/page/desktop/desktop.js:543
 msgid "Toggle Awesomebar"
-msgstr ""
+msgstr "تبديل شريط البحث"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1667
 msgid "Toggle Chart"
@@ -28479,7 +28612,7 @@ msgstr "تبديل الشريط الجانبي"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:319
 msgid "Toggle sidebar"
-msgstr ""
+msgstr "تبديل الشريط الجانبي"
 
 #. Option for the 'Response Type' (Select) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -28708,7 +28841,9 @@ msgstr "طرق العرض المسار"
 msgid "Track if your email has been opened by the recipient.\n"
 "<br>\n"
 "Note: If you're sending to multiple recipients, even if 1 recipient reads the email, it'll be considered \"Opened\""
-msgstr ""
+msgstr "تتبع ما إذا تم فتح بريدك الإلكتروني من قبل المستلم.\n"
+"<br>\n"
+"ملاحظة: إذا كنت ترسل إلى عدة مستلمين، حتى لو قرأ مستلم واحد البريد الإلكتروني، فسيُعتبر \"مفتوح\""
 
 #. Description of a DocType
 #: frappe/automation/doctype/milestone_tracker/milestone_tracker.json
@@ -28786,7 +28921,7 @@ msgstr "ترجمة"
 
 #: frappe/core/doctype/translation/translation.js:7
 msgid "Translations can be viewed by guests, avoid storing private details in translations."
-msgstr ""
+msgstr "يمكن للزوار عرض الترجمات، تجنّب تخزين تفاصيل خاصة في الترجمات."
 
 #. Name of a role
 #: frappe/core/doctype/translation/translation.json
@@ -28990,7 +29125,8 @@ msgstr "غير مرئي"
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "URIs for receiving authorization code once the user allows access, as well as failure responses. Typically a REST endpoint exposed by the Client App.\n"
 "<br>e.g. http://hostname/api/method/frappe.integrations.oauth2_logins.login_via_facebook"
-msgstr ""
+msgstr "عناوين URI لاستقبال رمز الترخيص بمجرد سماح المستخدم بالوصول، وكذلك استجابات الفشل. عادةً ما تكون نقطة نهاية REST يوفرها تطبيق العميل.\n"
+"<br>مثال: http://hostname/api/method/frappe.integrations.oauth2_logins.login_via_facebook"
 
 #. Option for the 'Type' (Select) field in DocType 'Workspace'
 #. Option for the 'Type' (Select) field in DocType 'Workspace Shortcut'
@@ -29015,7 +29151,7 @@ msgstr "رابط الانترنت"
 
 #: frappe/core/doctype/security_settings/security_settings.py:114
 msgid "URL contact must start with https://"
-msgstr ""
+msgstr "يجب أن يبدأ رابط الاتصال بـ https://"
 
 #. Description of the 'Documentation Link' (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -29181,7 +29317,9 @@ msgstr "فريد من نوعه"
 msgid "Unique ID assigned by the client developer used to identify the client software to be dynamically registered.\n"
 "<br>\n"
 "<b>Should remain same</b> across multiple versions or updates of the software."
-msgstr ""
+msgstr "معرّف فريد يتم تعيينه بواسطة مطوّر العميل ويُستخدم لتحديد برنامج العميل المراد تسجيله ديناميكيًا.\n"
+"<br>\n"
+"<b>يجب أن يبقى كما هو</b> عبر الإصدارات أو التحديثات المتعددة للبرنامج."
 
 #: frappe/website/report/website_analytics/website_analytics.js:60
 msgid "Unknown"
@@ -29444,7 +29582,7 @@ msgstr "تحميل"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:648
 msgid "Upload Failed"
-msgstr ""
+msgstr "فشل الرفع"
 
 #: frappe/public/js/print_format_builder/LetterHeadEditor.vue:93
 msgid "Upload Image"
@@ -29931,7 +30069,7 @@ msgstr "طلب المستخدم {0} حذف البيانات"
 
 #: frappe/core/doctype/user/user.py:1505
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
-msgstr ""
+msgstr "المستعمل {0} بدأ جلسة انتحال هوية باسمك. <br><br><b>السبب المقدم:</b> {1}"
 
 #: frappe/core/doctype/user/user.py:1488
 msgid "User {0} impersonated as {1}"
@@ -30244,7 +30382,7 @@ msgstr "عرض"
 
 #: frappe/core/page/permission_manager/permission_manager.js:76
 msgid "View Activity Log"
-msgstr ""
+msgstr "عرض سجل النشاط"
 
 #: frappe/core/doctype/success_action/success_action.js:60
 #: frappe/public/js/frappe/form/success_action.js:89
@@ -30258,7 +30396,7 @@ msgstr "عرض سجل التدقيق"
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 msgid "View Docs"
-msgstr ""
+msgstr "عرض المستندات"
 
 #: frappe/core/doctype/user/user.js:152
 msgid "View Doctype Permissions"
@@ -30325,7 +30463,7 @@ msgstr "عرض المستند"
 
 #: frappe/core/page/permission_manager/permission_manager.js:723
 msgid "View full log"
-msgstr ""
+msgstr "عرض السجل الكامل"
 
 #: frappe/templates/emails/auto_email_report.html:60
 msgid "View report in your browser"
@@ -30365,7 +30503,7 @@ msgstr "افتراضي"
 
 #: frappe/model/document.py:191
 msgid "Virtual DocType {0} cannot be fetched in bulk."
-msgstr ""
+msgstr "لا يمكن جلب DocType الافتراضي {0} بشكل مجمّع."
 
 #: frappe/model/virtual_doctype.py:76
 msgid "Virtual DocType {} requires a static method called {} found {}"
@@ -30757,7 +30895,7 @@ msgstr "زيارات الموقع الإلكتروني"
 #. Description of the 'Contact' (Table) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
 msgid "Website, email or phone where vulnerabilities can be reported. Defaults to `https://security.frappe.io`"
-msgstr ""
+msgstr "موقع ويب أو بريد إلكتروني أو هاتف يمكن من خلاله الإبلاغ عن الثغرات الأمنية. القيمة الافتراضية هي `https://security.frappe.io`"
 
 #. Option for the 'SocketIO Transport Mode' (Select) field in DocType 'System
 #. Health Report'
@@ -30827,7 +30965,7 @@ msgstr "وزن"
 #. Option for the 'Rule' (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 msgid "Weighted Distribution"
-msgstr ""
+msgstr "التوزيع الموزون"
 
 #: frappe/desk/page/setup_wizard/setup_wizard.js:403
 msgid "Welcome"
@@ -30857,11 +30995,11 @@ msgstr "رسالة الترحيب تم أرسالها"
 
 #: frappe/public/js/frappe/ui/user_onboarding/user_onboarding.bundle.js:17
 msgid "Welcome to Frappe!"
-msgstr ""
+msgstr "مرحبًا بك في Frappe!"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:688
 msgid "Welcome to the {0} workspace"
-msgstr ""
+msgstr "مرحبًا بك في محيط عمل {0}"
 
 #: frappe/core/doctype/user/user.py:539
 msgid "Welcome to {0}"
@@ -30900,7 +31038,7 @@ msgstr "ما هي طريقة عرض DocType المرتبطة التي يجب أ�
 #. Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json
 msgid "Widget Color"
-msgstr ""
+msgstr "لون الأداة"
 
 #. Label of the width (Data) field in DocType 'DocField'
 #. Label of the width (Int) field in DocType 'Report Column'
@@ -30948,7 +31086,7 @@ msgstr "سيتم تشغيل المهام المجدولة مرة واحدة فق
 
 #: frappe/public/js/frappe/form/print_utils.js:51
 msgid "With Letter Head"
-msgstr ""
+msgstr "مع ترئيس الرسالة"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'
@@ -31053,7 +31191,7 @@ msgstr "حالة سير العمل"
 
 #: frappe/workflow/doctype/workflow/workflow.py:100
 msgid "Workflow State '{0}' has Document Status {1}, but DocType '{2}' is not submittable. Only Document Status 0 (Draft) is allowed for non-submittable DocTypes."
-msgstr ""
+msgstr "حالة سير العمل '{0}' لها حالة مستند {1}، لكن نوع المستند '{2}' غير قابل للتقديم. يُسمح فقط بحالة المستند 0 (مشروع) لأنواع المستندات غير القابلة للتقديم."
 
 #. Label of the workflow_state_field (Data) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
@@ -31124,7 +31262,7 @@ msgstr "مساحة العمل"
 
 #: frappe/public/js/frappe/router.js:180
 msgid "Workspace <b>{0}</b> does not exist"
-msgstr ""
+msgstr "مساحة العمل <b>{0}</b> غير موجودة"
 
 #. Name of a DocType
 #: frappe/desk/doctype/workspace_chart/workspace_chart.json
@@ -31177,7 +31315,7 @@ msgstr "عنصر الشريط الجانبي لمساحة العمل"
 
 #: frappe/desk/doctype/workspace/workspace.js:58
 msgid "Workspace added to desktop"
-msgstr ""
+msgstr "تمت إضافة محيط العمل إلى سطح المكتب"
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:567
 msgid "Workspace {0} created"
@@ -31381,7 +31519,7 @@ msgstr "لا يُسمح لك بحذف التقرير القياسي"
 
 #: frappe/email/doctype/notification/notification.py:728
 msgid "You are not allowed to delete a standard Notification. You can disable it instead."
-msgstr ""
+msgstr "غير مسموح لك بحذف إشعار قياسي. يمكنك تعطيله بدلاً من ذلك."
 
 #: frappe/website/doctype/website_theme/website_theme.py:73
 msgid "You are not allowed to delete a standard Website Theme"
@@ -31402,12 +31540,12 @@ msgstr "غير مسموح لك بتصدير النمط {}"
 #: frappe/desk/doctype/tag/tag.py:49 frappe/desk/form/assign_to.py:146
 #: frappe/desk/form/assign_to.py:187 frappe/utils/print_format.py:58
 msgid "You are not allowed to perform bulk actions"
-msgstr ""
+msgstr "غير مسموح لك بتنفيذ إجراءات مجمعة"
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:60
 #: frappe/desk/reportview.py:607 frappe/utils/print_format.py:40
 msgid "You are not allowed to perform bulk actions."
-msgstr ""
+msgstr "غير مسموح لك بتنفيذ إجراءات مجمعة."
 
 #: frappe/public/js/frappe/views/treeview.js:459
 msgid "You are not allowed to print this report"
@@ -31424,6 +31562,10 @@ msgstr ""
 #: frappe/website/doctype/web_form/web_form.py:640
 msgid "You are not allowed to update this Web Form Document"
 msgstr "لا يسمح لك بتحديث الوثيقة نموذج الويب هذه"
+
+#: frappe/core/doctype/communication/email.py:341
+msgid "You are not authorized to undo this email"
+msgstr "أنت غير مفوَّض للتراجع عن هذا البريد الإلكتروني"
 
 #: frappe/public/js/frappe/request.js:37
 msgid "You are not connected to Internet. Retry after sometime."
@@ -31550,7 +31692,7 @@ msgstr "لا يمكنك تعيين &#39;ترانزلاتابل&#39; للحقل {
 
 #: frappe/custom/doctype/customize_form/customize_form.py:405
 msgid "You can't set standard field {0} as virtual"
-msgstr ""
+msgstr "لا يمكنك تعيين الحقل القياسي {0} كحقل افتراضي"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:74
 msgctxt "Form timeline"
@@ -31743,7 +31885,7 @@ msgstr "تحتاج إلى تسجيل الدخول للوصول إلى هذه {0}
 
 #: frappe/desk/doctype/workspace/workspace.py:106
 msgid "You need to be {0} to rename this document"
-msgstr ""
+msgstr "يجب أن تكون {0} لإعادة تسمية هذا المستند"
 
 #: frappe/public/js/frappe/widgets/links_widget.js:68
 msgid "You need to create these first:"
@@ -31933,7 +32075,7 @@ msgstr "اسم المؤسسة وعنوانك لتذييل البريد الإل�
 
 #: frappe/core/doctype/user/user.py:393
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
-msgstr ""
+msgstr "تم تغيير كلمة المرور الخاصة بك وربما تم تسجيل خروجك من جميع الأنظمة.<br>يرجى الاتصال بالمدير للحصول على مزيد من المساعدة."
 
 #: frappe/templates/emails/auto_reply.html:2
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
@@ -32122,7 +32264,7 @@ msgstr "على سبيل المثال، \"الدعم \"،\" المبيعات \"،
 
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:234
 msgid "e.g. (55 + 434) / 4"
-msgstr ""
+msgstr "مثال: (55 + 434) / 4"
 
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Account'
 #. Description of the 'Incoming Server' (Data) field in DocType 'Email Domain'
@@ -32278,7 +32420,7 @@ msgstr "أزرق فاتح"
 
 #: frappe/model/document.py:199
 msgid "limit cannot be None when limit_start is used"
-msgstr ""
+msgstr "لا يمكن أن يكون limit فارغًا (None) عند استخدام limit_start"
 
 #. Option for the 'Social Link Type' (Select) field in DocType 'Social Link
 #. Settings'
@@ -32531,7 +32673,7 @@ msgstr "بدء الإعداد..."
 
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:253
 msgid "steps completed"
-msgstr ""
+msgstr "خطوات مكتملة"
 
 #. Description of the 'Group Object Class' (Data) field in DocType 'LDAP
 #. Settings'
@@ -32815,7 +32957,7 @@ msgstr "تمت إضافة صف واحد إلى {1}{0}"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:251
 msgid "{0} added {1} rows to {2}"
-msgstr ""
+msgstr "أضاف {0} {1} صفوف إلى {2}"
 
 #: frappe/public/js/frappe/form/controls/data.js:221
 msgid "{0} already exists. Select another name"
@@ -33289,7 +33431,7 @@ msgstr "{0} من {1} ({2} صفوف تحتوي على أطفال)"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:491
 msgid "{0} of {1} records match (filtered on visible rows only)"
-msgstr ""
+msgstr "{0} من {1} سجل متطابق (تمت التصفية على الصفوف المرئية فقط)"
 
 #: frappe/utils/data.py:1579
 msgctxt "Money in words"
@@ -33339,11 +33481,11 @@ msgstr "{0} حذف {1} صفًا من {2}"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted document"
-msgstr ""
+msgstr "{0} مستند مقيد"
 
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted documents"
-msgstr ""
+msgstr "{0} مستندات مقيدة"
 
 #: frappe/public/js/frappe/roles_editor.js:93
 msgid "{0} role does not have permission on any doctype"
@@ -33421,7 +33563,7 @@ msgstr "{0} الغى مشاركة هذه الوثيقة مع {1}"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:407
 msgid "{0} unread notifications"
-msgstr ""
+msgstr "{0} إشعارات غير مقروءة"
 
 #: frappe/custom/doctype/customize_form/customize_form.py:257
 msgid "{0} updated"
@@ -33445,7 +33587,7 @@ msgstr "قبل {0} أسبوع /أسابيع"
 
 #: frappe/core/page/permission_manager/permission_manager.js:385
 msgid "{0} with the role <strong>{1}</strong>"
-msgstr ""
+msgstr "{0} بالدور <strong>{1}</strong>"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:41
 msgid "{0} y"
@@ -33619,7 +33761,7 @@ msgstr "{0}: {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:970
 msgid "{0}: {1} did not match any results."
-msgstr ""
+msgstr "{0}: {1} لم يتطابق مع أي نتائج."
 
 #: frappe/workflow/doctype/workflow_action/workflow_action.py:181
 msgid "{0}: {1} is set to state {2}"
@@ -33667,7 +33809,7 @@ msgstr "{} كود بايثون غير صالح في السطر {}"
 
 #: frappe/utils/data.py:2640
 msgid "{} Possibly invalid python code. <br>{}"
-msgstr ""
+msgstr "{} ربما رمز Python غير صالح. <br>{}"
 
 #: frappe/core/doctype/log_settings/log_settings.py:54
 msgid "{} does not support automated log clearing."

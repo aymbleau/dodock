@@ -37639,3 +37639,15 @@ msgstr "Seuls les formats CSV et Excel sont pris en charge pour l'export"
 
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
+
+msgid "Attendee not found in this event."
+msgstr "Participant introuvable dans cet événement."
+
+msgid "Server is busy. Please try again in a few seconds."
+msgstr "Le serveur est occupé. Veuillez réessayer dans quelques secondes."
+
+msgid "You are not allowed to update attendance for another user."
+msgstr "Vous n'êtes pas autorisé à mettre à jour la présence pour un autre utilisateur."
+
+msgid "You are not allowed to view events for another user."
+msgstr "Vous n'êtes pas autorisé à consulter les événements d'un autre utilisateur."

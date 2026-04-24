@@ -416,7 +416,7 @@ frappe.PrintFormatBuilder = class PrintFormatBuilder {
 
 			// new dialog
 			var d = new frappe.ui.Dialog({
-				title: __("Edit Section"), // @dokos
+				title: __("Edit Section"),
 				fields: [
 					{
 						label: __("No of Columns"),

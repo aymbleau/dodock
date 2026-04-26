@@ -542,3 +542,38 @@ def get_contact_display_list(doctype: str, name: str) -> list[dict]:
 			contact["address"] = get_condensed_address(address)
 
 	return contact_list
+
+
+@frappe.whitelist()
+def get_email_groups_for_contact(contact: str):
+	# get all emails from Contact Email child table (not just primary)
+	emails = frappe.get_all(
+		"Contact Email", filters={"parent": contact, "parenttype": "Contact"}, pluck="email_id"
+	)
+	return frappe.get_all(
+		"Email Group Member",
+		filters={"email": ["in", emails]},
+		fields=["name", "email_group", "email", "unsubscribed"],
+	)
+
+
+@frappe.whitelist()
+def add_to_email_group(contact: str, email_group: str, email: str):
+	# validate email belongs to contact, then call add_subscribers
+	frappe.has_permission("Email Group Member", "write", throw=True)
+	# verify email belongs to this contact
+	if not frappe.db.exists("Contact Email", {"parent": contact, "email_id": email}):
+		frappe.throw(_("Email does not belong to this contact"))
+	from frappe.email.doctype.email_group.email_group import add_subscribers
+
+	add_subscribers(email_group, [email])
+
+
+@frappe.whitelist()
+def remove_from_email_group(member_name: str, contact: str):
+	# validate the member's email belongs to this contact
+	frappe.has_permission("Email Group Member", "write", throw=True)
+	member = frappe.get_doc("Email Group Member", member_name)
+	if not frappe.db.exists("Contact Email", {"parent": contact, "email_id": member.email}):
+		frappe.throw(_("This member does not belong to this contact"))
+	member.delete()

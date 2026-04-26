@@ -34,6 +34,8 @@
   "sb_01",
   "email_ids",
   "phone_nos",
+  "email_groups_section",
+  "email_groups_html",
   "contact_details",
   "links",
   "more_info",
@@ -199,6 +201,16 @@
    "fieldtype": "Table",
    "label": "Contact Numbers",
    "options": "Contact Phone"
+  },
+  {
+   "fieldname": "email_groups_section",
+   "fieldtype": "Section Break",
+   "label": "Email Groups"
+  },
+  {
+   "fieldname": "email_groups_html",
+   "fieldtype": "HTML",
+   "label": "Email Groups"
   },
   {
    "fieldname": "mobile_no",

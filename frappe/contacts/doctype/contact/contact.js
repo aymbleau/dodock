@@ -6,6 +6,7 @@ frappe.ui.form.on("Contact", {
 		frm._links_table = new frappe.ui.dynamic_links_cards({ frm: frm });
 		frm._emails_table = new EmailsTable({ frm: frm });
 		frm._phones_table = new PhonesTable({ frm: frm });
+		frm._email_groups_table = new EmailGroupsTable({ frm: frm });
 	},
 	onload(frm) {
 		frm.email_field = "email_id";
@@ -113,6 +114,7 @@ frappe.ui.form.on("Contact", {
 		frm._links_table?.trigger();
 		frm._emails_table?.trigger();
 		frm._phones_table?.trigger();
+		frm._email_groups_table?.trigger();
 	},
 	validate: function (frm) {
 		// clear linked customer / supplier / sales partner on saving...
@@ -539,6 +541,173 @@ class PhoneCard {
 
 		col.querySelector(".card-body").addEventListener("click", () => {
 			this.tableInstance.updateRow(this.phone);
+		});
+
+		return col;
+	}
+}
+
+class EmailGroupsTable {
+	constructor({ frm }) {
+		this.frm = frm;
+	}
+
+	trigger() {
+		this.renderTable();
+	}
+
+	get wrapper() {
+		return this.frm.fields_dict.email_groups_html?.wrapper;
+	}
+
+	async renderTable() {
+		if (!this.wrapper) return;
+		this.wrapper.innerHTML = "";
+
+		if (this.frm.is_new()) {
+			this.wrapper.innerHTML = `<div class="text-muted p-3 text-center">
+				${__("Save the contact first to manage email group memberships.")}
+			</div>`;
+			return;
+		}
+
+		const container = document.createElement("div");
+		container.classList.add("frappe-control", "mb-4");
+
+		const header = document.createElement("div");
+		header.className = "d-flex justify-content-between align-items-center mb-3";
+		header.innerHTML = `
+			<h5 class="m-0">${__("Email Groups")}</h5>
+			<button class="btn btn-sm btn-primary">
+				${frappe.utils.icon("add", "md")}
+			</button>
+		`;
+		header.querySelector("button").addEventListener("click", () => {
+			this.addToGroup();
+		});
+
+		container.append(header);
+
+		const row = document.createElement("div");
+		row.className = "row";
+		container.append(row);
+
+		const response = await frappe.call({
+			method: "frappe.contacts.doctype.contact.contact.get_email_groups_for_contact",
+			args: { contact: this.frm.doc.name },
+		});
+
+		const memberships = response.message || [];
+		if (memberships.length === 0) {
+			row.innerHTML = `<div class="text-muted p-3 w-100 text-center">
+				${__("Not subscribed to any email groups")}
+			</div>`;
+		} else {
+			for (const membership of memberships) {
+				row.append(new EmailGroupCard(membership, this).render());
+			}
+		}
+
+		this.wrapper.append(container);
+	}
+
+	addToGroup() {
+		const emails = (this.frm.doc.email_ids || []).map((d) => d.email_id);
+		if (emails.length === 0) {
+			frappe.msgprint(__("Please add an email address to this contact first."));
+			return;
+		}
+
+		frappe.prompt(
+			[
+				{
+					fieldname: "email_group",
+					label: __("Email Group"),
+					fieldtype: "Link",
+					options: "Email Group",
+					reqd: 1,
+				},
+				{
+					fieldname: "email",
+					label: __("Email Address"),
+					fieldtype: "Select",
+					options: emails,
+					default: emails[0],
+					reqd: 1,
+				},
+			],
+			(values) => {
+				frappe.call({
+					method: "frappe.contacts.doctype.contact.contact.add_to_email_group",
+					args: {
+						contact: this.frm.doc.name,
+						email_group: values.email_group,
+						email: values.email,
+					},
+					callback: () => this.trigger(),
+				});
+			},
+			__("Add to Email Group"),
+			__("Add")
+		);
+	}
+
+	removeFromGroup(member_name) {
+		frappe.confirm(
+			__("Are you sure you want to remove this contact from the email group?"),
+			() => {
+				frappe.call({
+					method: "frappe.contacts.doctype.contact.contact.remove_from_email_group",
+					args: {
+						member_name: member_name,
+						contact: this.frm.doc.name,
+					},
+					callback: () => this.trigger(),
+				});
+			}
+		);
+	}
+}
+
+class EmailGroupCard {
+	constructor(membership, tableInstance) {
+		this.membership = membership;
+		this.tableInstance = tableInstance;
+	}
+
+	render() {
+		const col = document.createElement("div");
+		col.className = "col-12 col-md-6 col-lg-4 mb-3";
+
+		const badge_class = this.membership.unsubscribed ? "badge-danger" : "badge-success";
+		const badge_label = this.membership.unsubscribed ? __("Unsubscribed") : __("Subscribed");
+
+		col.innerHTML = `
+			<div class="frappe-card position-relative h-100">
+				<button class="btn btn-sm position-absolute" style="top:5px; right:5px;">
+					${frappe.utils.icon("delete", "md")}
+				</button>
+				<div class="card-body d-flex p-3">
+					<span class="mr-3">${frappe.utils.icon("mail", "md")}</span>
+					<div style="min-width:0;">
+						<div class="font-weight-bold text-dark text-truncate email-group-name" style="cursor: pointer;">
+							${frappe.utils.escape_html(this.membership.email_group)}
+						</div>
+						<div class="text-muted text-truncate small">${frappe.utils.escape_html(
+							this.membership.email
+						)}</div>
+						<span class="badge ${badge_class}">${badge_label}</span>
+					</div>
+				</div>
+			</div>
+		`;
+
+		col.querySelector("button").addEventListener("click", () => {
+			this.tableInstance.removeFromGroup(this.membership.name);
+		});
+
+		col.querySelector(".email-group-name").addEventListener("click", () => {
+			frappe.set_route("Form", "Email Group", this.membership.email_group);
 		});
 
 		return col;

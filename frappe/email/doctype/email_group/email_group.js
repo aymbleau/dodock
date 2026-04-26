@@ -5,14 +5,6 @@ frappe.ui.form.on("Email Group", {
 	refresh: function (frm) {
 		if (!frm.is_new()) {
 			frm.add_custom_button(
-				__("Import Subscribers"),
-				function () {
-					new SubscriberImportDialog({ frm: frm });
-				},
-				__("Action")
-			);
-
-			frm.add_custom_button(
 				__("Add Subscribers"),
 				function () {
 					frappe.prompt(
@@ -40,16 +32,96 @@ frappe.ui.form.on("Email Group", {
 				},
 				__("Action")
 			);
+
+			if (frm.doc.import_doctype) {
+				frm.add_custom_button(
+					__("Run Import Now"),
+					function () {
+						frappe.call({
+							method: "frappe.email.doctype.email_group.email_group.run_import_now",
+							args: { name: frm.doc.name },
+							callback: function (r) {
+								frappe.show_alert({
+									message: __("{0} emails imported/updated", [r.message]),
+									indicator: "green",
+								});
+								frm.reload_doc();
+							},
+						});
+					},
+					__("Action")
+				);
+			}
 		}
 
+		if (frm.doc.auto_update && frm.doc.import_doctype) {
+			frm.set_intro(
+				__("Auto-update is enabled: members are re-imported daily from {0}.", [
+					__(frm.doc.import_doctype),
+				]),
+				"blue"
+			);
+		}
+
+		frm.trigger("render_filter_widget");
 		frm.trigger("preview_welcome_url");
 	},
+
+	import_doctype(frm) {
+		// Clear stale filters from the previous doctype before re-rendering
+		if (frm._filter_group_doctype && frm._filter_group_doctype !== frm.doc.import_doctype) {
+			frm.set_value("import_filters", "[]");
+		}
+		frm.trigger("render_filter_widget");
+	},
+
+	auto_update(frm) {
+		frm.trigger("render_filter_widget");
+	},
+
+	render_filter_widget(frm) {
+		if (!frm.doc.auto_update || !frm.doc.import_doctype) {
+			if (frm._filter_group) {
+				frm._filter_group.wrapper.empty();
+				delete frm._filter_group;
+				delete frm._filter_group_doctype;
+			}
+			return;
+		}
+
+		// Skip re-render if the same doctype is already rendered
+		if (frm._filter_group && frm._filter_group_doctype === frm.doc.import_doctype) {
+			return;
+		}
+
+		const $wrap = frm.fields_dict.import_filters_display.$wrapper;
+		$wrap.empty();
+
+		frm._filter_group_doctype = frm.doc.import_doctype;
+		frm._filter_group = new frappe.ui.FilterGroup({
+			parent: $wrap,
+			doctype: frm.doc.import_doctype,
+			on_change: () => {
+				frm.set_value("import_filters", JSON.stringify(frm._filter_group.get_filters()));
+			},
+		});
+
+		frm._filter_group.wrapper.find(".apply-filters").hide();
+
+		frappe.model.with_doctype(frm.doc.import_doctype, () => {
+			const saved = JSON.parse(frm.doc.import_filters || "[]");
+			frm._filter_group.add_filters_to_filter_group(saved);
+		});
+	},
+
 	welcome_url(frm) {
 		frm.trigger("preview_welcome_url");
 	},
+
 	add_query_parameters: function (frm) {
 		frm.trigger("preview_welcome_url");
 	},
+
 	preview_welcome_url: function (frm) {
 		if (frm.doc.add_query_parameters && frm.doc.welcome_url) {
 			frm.call("preview_welcome_url", { email: "mail@example.org" }).then((r) => {
@@ -64,119 +136,3 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
-
-class SubscriberImportDialog {
-	constructor(opts) {
-		Object.assign(this, opts);
-		this.create_dialog();
-	}
-
-	create_dialog() {
-		this.dialog = new frappe.ui.Dialog({
-			title: __("Import Subscribers"),
-			fields: this.get_fields(),
-			primary_action: (data) => {
-				data = this.process_data(data);
-				frappe
-					.call({
-						method: "frappe.email.doctype.email_group.email_group.import_from",
-						args: {
-							name: this.frm.doc.name,
-							doctype: data.doctype,
-							filters: data.filters,
-							auto_update: data.auto_update,
-						},
-					})
-					.then((r) => {
-						frappe.show_alert({
-							message: __("{0} emails added to this group", [r.message]),
-							indicator: "green",
-						});
-						this.frm.refresh_fields();
-					});
-
-				this.dialog.hide();
-			},
-			primary_action_label: __("Import"),
-		});
-		this.frm.doc.import_doctype && this.setup_filters(this.frm.doc.import_doctype);
-		this.dialog.show();
-	}
-
-	get_fields() {
-		return [
-			{
-				fieldtype: "Autocomplete",
-				options: this.frm.doc.__onload.import_types,
-				label: __("Import Email From"),
-				fieldname: "doctype",
-				default: this.frm.doc.import_doctype,
-				reqd: 1,
-				onchange: () => {
-					this.setup_filters(this.dialog.get_value("doctype"));
-				},
-			},
-			{
-				fieldtype: "HTML",
-				fieldname: "filter_area_loading",
-			},
-			{
-				fieldtype: "HTML",
-				fieldname: "filter_area",
-				hidden: 1,
-			},
-			{
-				fieldtype: "Check",
-				fieldname: "auto_update",
-				label: __("Automatically update this email group"),
-				default: this.frm.doc.auto_update,
-			},
-		];
-	}
-
-	setup_filters(doctype) {
-		if (this.filter_group) {
-			this.filter_group.wrapper.empty();
-			delete this.filter_group;
-		}
-
-		let $loading = this.dialog.get_field("filter_area_loading").$wrapper;
-		$(`<span class="text-muted">${__("Loading Filters...")}</span>`).appendTo($loading);
-
-		this.filters = [];
-
-		if (doctype == this.frm.doc.import_doctype) {
-			this.filters = JSON.parse(this.frm.doc.import_filters);
-		}
-
-		this.filter_group = new frappe.ui.FilterGroup({
-			parent: this.dialog.get_field("filter_area").$wrapper,
-			doctype: doctype,
-			on_change: () => {},
-		});
-
-		this.filter_group.wrapper.find(".apply-filters").hide();
-
-		frappe.model.with_doctype(doctype, () => {
-			this.filter_group.add_filters_to_filter_group(this.filters);
-			this.hide_field("filter_area_loading");
-			this.show_field("filter_area");
-		});
-	}
-
-	process_data(data) {
-		if (this.filter_group) {
-			data.filters = JSON.stringify(this.filter_group.get_filters());
-		}
-
-		return data;
-	}
-
-	hide_field(fieldname) {
-		this.dialog.set_df_property(fieldname, "hidden", true);
-	}
-
-	show_field(fieldname) {
-		this.dialog.set_df_property(fieldname, "hidden", false);
-	}
-}

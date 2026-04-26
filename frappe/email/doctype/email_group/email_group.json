@@ -15,10 +15,12 @@
   "welcome_email_template",
   "welcome_url",
   "add_query_parameters",
-  "section_break_5",
+  "automatic_update_rules_tab",
+  "auto_update_section",
+  "auto_update",
   "import_doctype",
   "import_filters",
-  "auto_update"
+  "import_filters_display"
  ],
  "fields": [
   {
@@ -69,13 +71,9 @@
    "label": "Add Query Parameters"
   },
   {
-   "fieldname": "section_break_5",
-   "fieldtype": "Section Break"
-  },
-  {
+   "depends_on": "auto_update",
    "fieldname": "import_doctype",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Import DocType",
    "options": "DocType"
   },
@@ -86,11 +84,25 @@
    "label": "Import Filters"
   },
   {
+   "depends_on": "eval:doc.auto_update && doc.import_doctype",
+   "fieldname": "import_filters_display",
+   "fieldtype": "HTML",
+   "label": "Import Filters"
+  },
+  {
    "default": "0",
    "fieldname": "auto_update",
    "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Auto Update"
+   "label": "Auto Update Daily"
+  },
+  {
+   "fieldname": "automatic_update_rules_tab",
+   "fieldtype": "Tab Break",
+   "label": "Automatic Update Rules"
+  },
+  {
+   "fieldname": "auto_update_section",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -101,7 +113,7 @@
    "link_fieldname": "email_group"
   }
  ],
- "modified": "2024-09-25 15:24:37.576084",
+ "modified": "2026-04-26 11:29:07.635534",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",
@@ -123,6 +135,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

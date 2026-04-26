@@ -199,3 +199,14 @@ def auto_update_email_groups():
 		doc = frappe.get_doc("Email Group", email_group)
 		doc.import_data()
 		doc.update_total_subscribers()
+
+
+@frappe.whitelist()
+def run_import_now(name):
+	frappe.has_permission("Email Group", "write", doc=name, throw=True)
+	nlist = frappe.get_doc("Email Group", name)
+	if not nlist.import_doctype:
+		frappe.throw(_("No import source configured"))
+	count = nlist.import_data()
+	nlist.update_total_subscribers()
+	return count

@@ -9,6 +9,8 @@
  "field_order": [
   "email_group",
   "email",
+  "contact",
+  "user",
   "unsubscribed"
  ],
  "fields": [
@@ -31,6 +33,21 @@
    "label": "Email",
    "options": "Email",
    "reqd": 1
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Contact",
+   "options": "Contact",
+   "read_only": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "read_only": 1
   },
   {
    "default": "0",

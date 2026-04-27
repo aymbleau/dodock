@@ -81,7 +81,6 @@ class SMTPServer:
 				)
 
 			self.secure_session(_session)
-			_session.ehlo_or_helo_if_needed()
 
 			if self.use_oauth:
 				Oauth(_session, self.email_account, self.login, self.access_token).connect()

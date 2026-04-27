@@ -37669,3 +37669,52 @@ msgstr ""
 "<p><strong>{{ __(\"Condition Examples\") }}:</strong></p>\n"
 "<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</pre>"
+
+msgid "Add to Email Group"
+msgstr "Ajouter au groupe d'e-mails"
+
+msgid "Are you sure you want to remove this contact from the email group?"
+msgstr "Êtes-vous sûr de vouloir retirer ce contact du groupe d'e-mails ?"
+
+msgid "Auto Update Daily"
+msgstr "Mise à jour automatique quotidienne"
+
+msgid "Auto-update is enabled: members are re-imported daily from {0}."
+msgstr "La mise à jour automatique est activée : les membres sont réimportés quotidiennement depuis {0}."
+
+msgid "Automatic Update Rules"
+msgstr "Règles de mise à jour automatique"
+
+msgctxt "Description of a list view shortcut"
+msgid "Create a new document"
+msgstr "Créer un nouveau document"
+
+msgid "Email Groups"
+msgstr "Groupes d'e-mails"
+
+msgid "Email does not belong to this contact"
+msgstr "L'e-mail n'appartient pas à ce contact"
+
+msgid "No import source configured"
+msgstr "Aucune source d'import configurée"
+
+msgid "Not subscribed to any email groups"
+msgstr "Non inscrit à aucun groupe d'e-mails"
+
+msgid "Please add an email address to this contact first."
+msgstr "Veuillez d'abord ajouter une adresse e-mail à ce contact."
+
+msgid "Run Import Now"
+msgstr "Lancer l'import maintenant"
+
+msgid "Save the contact first to manage email group memberships."
+msgstr "Enregistrez le contact d'abord pour gérer les abonnements aux groupes d'e-mails."
+
+msgid "Subscribed"
+msgstr "Abonné"
+
+msgid "This member does not belong to this contact"
+msgstr "Ce membre n'appartient pas à ce contact"
+
+msgid "{0} emails imported/updated"
+msgstr "{0} e-mails importés/mis à jour"

@@ -456,6 +456,10 @@ frappe.ui.form.Form = class FrappeForm {
 			// do setup
 			if (!this.setup_done) {
 				this.setup();
+			} else {
+				// Refresh states and footer @dokos
+				this.states?.refresh();
+				this.footer?.refresh();
 			}
 
 			// load the record for the first time, if not loaded (call 'onload')

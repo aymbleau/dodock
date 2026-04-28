@@ -19,6 +19,9 @@ def get_document_timeline(document: str, configuration: str) -> list:
 	)
 
 	for config in parsed_configuration:
+		if not frappe.has_permission(config.get("doctype"), "read"):
+			continue
+
 		meta = frappe.get_meta(config.get("doctype"))
 		fields = [
 			f
@@ -231,9 +234,7 @@ def get_document_timeline(document: str, configuration: str) -> list:
 	)
 
 	title_fields = {
-		c["doctype"]: c["timeline_title"]
-		for c in parsed_configuration
-		if c.get("timeline_title")
+		c["doctype"]: c["timeline_title"] for c in parsed_configuration if c.get("timeline_title")
 	}
 	for entry in sorted_timeline:
 		title_field = title_fields.get(entry["doctype"])

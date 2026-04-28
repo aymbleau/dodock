@@ -37718,3 +37718,48 @@ msgstr "Ce membre n'appartient pas à ce contact"
 
 msgid "{0} emails imported/updated"
 msgstr "{0} e-mails importés/mis à jour"
+
+msgid "Autoname: {0}"
+msgstr "Nommage automatique : {0}"
+
+msgid "Condition based field"
+msgstr "Champ basé sur une condition"
+
+msgid "Depends on: {0}"
+msgstr "Dépend de : {0}"
+
+msgid "Edit row"
+msgstr "Modifier la ligne"
+
+msgid "Edit {0} rows"
+msgstr "Modifier {0} lignes"
+
+msgid "Enable bulk edit for child table fields in Form view."
+msgstr "Activer la modification en masse des champs de table enfant en vue Formulaire."
+
+msgid "Enable bulk update of this field across child table rows."
+msgstr "Activer la mise à jour en masse de ce champ sur les lignes de la table enfant."
+
+msgid "Enable this option to include the field in the data import template"
+msgstr "Activer cette option pour inclure le champ dans le modèle d'import de données"
+
+msgid "Include in Import Template"
+msgstr "Inclure dans le modèle d'import"
+
+msgid "No editable fields available for bulk edit."
+msgstr "Aucun champ modifiable disponible pour la modification en masse."
+
+msgid "Update {0} rows"
+msgstr "Mettre à jour {0} lignes"
+
+msgid "Updated {0} selected {1}. Save the form to keep changes."
+msgstr "{0} {1} sélectionné(s) mis à jour. Enregistrez le formulaire pour conserver les modifications."
+
+msgid "`doctype` and `fieldname` are required for deleting property setters."
+msgstr "`doctype` et `fieldname` sont requis pour supprimer les modificateurs de propriété."
+
+msgid "row"
+msgstr "ligne"
+
+msgid "rows"
+msgstr "lignes"

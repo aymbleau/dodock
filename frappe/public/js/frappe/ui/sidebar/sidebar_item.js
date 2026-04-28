@@ -188,8 +188,54 @@ frappe.ui.sidebar_item.TypeLink = class SidebarItem {
 		}
 	}
 	get_shortcut_html(shortcut) {
-		shortcut = frappe.ui.keys.get_shortcut_label(shortcut);
+		if (frappe.utils.is_mac()) {
+			shortcut = shortcut.replace("Ctrl+", "⌘");
+		}
 		return `<span class="keyboard-shortcut">${shortcut}</span>`;
+	}
+	setup_editing_controls() {
+		this.menu_items = this.get_menu_items();
+		this.$edit_menu = this.wrapper.find(".edit-menu");
+		this.$sidebar_container = this.$edit_menu.parent();
+		frappe.ui.create_menu({
+			parent: this.$edit_menu,
+			menu_items: this.menu_items,
+		});
+	}
+	get_menu_items() {
+		let me = this;
+		let menu_items = [
+			{
+				label: "Edit Item",
+				icon: "pen",
+				onClick: () => {
+					frappe.app.sidebar.editor.perform_action("edit", me.item);
+				},
+			},
+			{
+				label: "Add Item Below",
+				icon: "add",
+				onClick: () => {
+					frappe.app.sidebar.editor.perform_action("add_below", me.item);
+				},
+			},
+			{
+				label: "Duplicate",
+				icon: "copy",
+				onClick: () => {
+					frappe.app.sidebar.editor.perform_action("duplicate", me.item);
+				},
+			},
+			{
+				label: "Delete",
+				icon: "trash-2",
+				onClick: () => {
+					console.log(me.item);
+					frappe.app.sidebar.editor.perform_action("delete", me.item);
+				},
+			},
+		];
+		return menu_items;
 	}
 };
 

@@ -14,14 +14,14 @@
 					</span>
 				</button>
 				<div class="flex title-area ellipsis">
-					<nav class="es-breadcrumbs navbar-breadcrumbs {{frappe.is_mobile() ? "mobile-no-divider" : ""}}" aria-label="{{ __("Breadcrumb") }}"><ol></ol></nav>
+					<ul class="nav d-sm-flex navbar-breadcrumbs ellipsis {{frappe.is_mobile() ? "mobile-no-divider" : ""}}  "></ul>
 					<button class="btn btn-default more-button hide">
 						<svg class="icon icon-sm">
 							<use href="#icon-ellipsis">
 							</use>
 						</svg>
 					</button>
-					<span class="es-badge page-indicator-pill hide" data-testid="page-status"></span>
+					<span class="indicator-pill whitespace-nowrap page-indicator-pill"></span>
 				</div>
 			</div>
 			<div class="align-center flex standard-items-section">

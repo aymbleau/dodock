@@ -498,7 +498,7 @@ def _export_query(form_params, csv_params, populate_response=True):
 
 	format_fields(data)
 
-	xlsx_data, column_widths, header_index = build_xlsx_data(
+	xlsx_data, column_widths, styles = build_xlsx_data(
 		data,
 		include_indentation=include_indentation,
 		include_filters=include_filters,
@@ -581,6 +581,10 @@ def format_fields(data: frappe._dict, file_format_type: str | None = None) -> No
 					row[index] = format_datetime(val)
 
 
+def format_filter_value(value):
+	return ", ".join([cstr(x) for x in value]) if isinstance(value, list) else cstr(value)
+
+
 def build_xlsx_data(
 	data: frappe._dict,
 	visible_idx: list[int] | None = None,
@@ -595,7 +599,7 @@ def build_xlsx_data(
 	Build Excel data structure from report data with proper formatting.
 
 	Args:
-		data: Report data containing columns, result, and filters
+		data: Report data containing columns, result, filters, applied_filters, report_name etc.
 		visible_idx: Deprecated (v17). Row indices to include.
 		include_indentation: Whether to include indentation for tree-like data
 		include_filters: Whether to include filter rows at the top of the Excel sheet
@@ -737,6 +741,23 @@ def build_xlsx_data(
 		result.append(row_data)
 
 	return result, column_widths, get_xlsx_styles(metadata, data.report_name) if build_styles else None
+
+
+def get_xlsx_styles(metadata: XLSXMetadata, report_name: str | None = None) -> dict | None:
+	"""
+	Returns styles for XLSX export.
+
+	If report_name is provided, it tries to fetch styles defined in the report's module.
+	"""
+	styles = None
+	if report_name:
+		report = frappe.get_doc("Report", report_name)
+		styles = report.get_xlsx_styles_from_module(metadata)
+
+	if not styles:
+		styles = XLSXStyleBuilder(metadata).result
+
+	return styles
 
 
 def add_total_row(

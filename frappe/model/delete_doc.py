@@ -148,7 +148,7 @@ def delete_doc(
 			):
 				try:
 					delete_controllers(name, doc.module)
-				except (OSError, KeyError):
+				except OSError, KeyError:
 					# in case a doctype doesnt have any controller code  nor any app and module
 					pass
 
@@ -158,7 +158,7 @@ def delete_doc(
 			# Lock the doc without waiting
 			try:
 				frappe.db.get_value(doctype, name, for_update=True, wait=False)
-			except (frappe.QueryTimeoutError, frappe.QueryDeadlockError):
+			except frappe.QueryTimeoutError, frappe.QueryDeadlockError:
 				frappe.throw(
 					_(
 						"This document can not be deleted right now as it's being modified by another user. Please try again after some time."
@@ -454,8 +454,6 @@ def get_dynamic_linked_docs(doc, method="Delete") -> list[dict]:
 				.where(RefDoc[df.options] == doc.doctype)
 				.where(RefDoc[df.fieldname] == doc.name)
 			)
-			if df.parent == "Submission Queue" and method == "Delete":
-				query = query.where(RefDoc.status == "Queued")
 			for refdoc in query.run(as_dict=True):
 				# linked to an non-cancelled doc when deleting
 				# or linked to a submitted doc when cancelling

@@ -17,8 +17,6 @@ import frappe
 from frappe import _
 from frappe.core.utils import html2text
 from frappe.utils import cint
-from frappe.utils.csvutils import FORMULA_TRIGGER_CHARS
-from frappe.utils.data import get_currency_precision
 from frappe.utils.html_utils import unescape_html
 
 ILLEGAL_CHARACTERS_RE = re.compile(
@@ -111,9 +109,8 @@ class XLSXStyleBuilder:
 		self.metadata = metadata
 
 		# column fieldname -> index mapping
-		# !NOTE: use .get() — columns may be DocField objects
 		self.field_index_map = {
-			col.get("fieldname"): idx for idx, col in self.metadata.column_map.items() if col.get("fieldname")
+			col["fieldname"]: idx for idx, col in self.metadata.column_map.items() if col.get("fieldname")
 		}
 
 		self.styles: list[dict] = []
@@ -275,7 +272,7 @@ class XLSXStyleBuilder:
 				continue
 
 			if indent := row.get(field):
-				style_cell(row_idx, col_idx, register_indent_style(cint(indent)))
+				style_cell(row_idx, col_idx, register_indent_style(indent))
 
 		return self
 
@@ -368,7 +365,7 @@ class XLSXStyleBuilder:
 
 	@staticmethod
 	def _get_currency_symbol_info(currency: str | None) -> tuple[str, bool]:
-		if not currency or frappe.db.get_default("hide_currency_symbol") in ("1", "Yes"):
+		if not currency or frappe.db.get_default("hide_currency_symbol") == "Yes":
 			return "", False
 
 		symbol, on_right = frappe.db.get_value("Currency", currency, ["symbol", "symbol_on_right"])
@@ -405,16 +402,13 @@ class XLSXStyleBuilder:
 		precision = number_format.precision
 
 		if fieldtype == "Currency":
-			currency_precision = get_currency_precision()
-			precision = currency_precision if currency_precision is not None else precision
+			precision = cint(frappe.db.get_default("currency_precision")) or precision
 			format_str = XLSXStyleBuilder._build_number_format(thousands_sep, precision)
 			currency_symbol, symbol_on_right = XLSXStyleBuilder._get_currency_symbol_info(currency)
 			return XLSXStyleBuilder._build_currency_format(format_str, currency_symbol, symbol_on_right)
 
 		elif fieldtype in ("Float", "Percent"):
-			float_precision = frappe.db.get_default("float_precision")
-			if float_precision is not None and float_precision != "":  # @dokos
-				precision = cint(float_precision)
+			precision = cint(frappe.db.get_default("float_precision")) or precision
 			format_str = XLSXStyleBuilder._build_number_format(thousands_sep, precision)
 			return f'{format_str}"%" ' if fieldtype == "Percent" else format_str
 
@@ -589,14 +583,11 @@ def make_xlsx(
 	illegal_chars_sub = ILLEGAL_CHARACTERS_RE.sub
 
 	write = ws.write
-	write_string = ws.write_string
 	has_cell_formats = bool(cell_formats)
 	get_cell_format = cell_formats.get
 
 	for row_idx, row in enumerate(data):
 		for col_idx, value in enumerate(row):
-			is_formula_like = False
-
 			if isinstance(value, str):
 				if handle_html_content:
 					value = handle_html(value)
@@ -604,15 +595,8 @@ def make_xlsx(
 				if illegal_chars_search(value):
 					value = illegal_chars_sub("", value)
 
-				is_formula_like = value.startswith(FORMULA_TRIGGER_CHARS)
-
 			cell_format = get_cell_format((row_idx, col_idx)) if has_cell_formats else None
-
-			if is_formula_like:
-				# force literal text so the cell isn't parsed as a formula
-				write_string(row_idx, col_idx, value, cell_format)
-			else:
-				write(row_idx, col_idx, value, cell_format)
+			write(row_idx, col_idx, value, cell_format)
 
 	if not created_wb:
 		return

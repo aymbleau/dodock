@@ -661,11 +661,12 @@ def get_field_info(fields, parent_doctype):
 			doctype, fieldname = parse_field(field)
 		except ValueError:
 			# handles aggregate functions
-			parenttype = doctype
-			if isinstance(key, dict):
-				fieldname = next(k for k in key if k != "as")
+			if isinstance(field, dict):
+				# Eg: {"COUNT": "name", "as": "count_name"} -> "COUNT"
+				fieldname = next(f for f in field if f != "as")
 			else:
-				fieldname = key.split("(", 1)[0]
+				# Eg: "count(name)" -> "count"
+				fieldname = field.split("(", 1)[0]
 			fieldname = fieldname.capitalize()
 
 		doctype = doctype or parent_doctype
@@ -734,7 +735,14 @@ def handle_duration_fieldtype_values(parent_doctype, data, fields):
 
 
 def parse_field(field: str | dict) -> tuple[str | None, str]:
-	"""Parse a field into parenttype and fieldname."""
+	"""
+	Parse a field into doctype and fieldname.
+
+	:param field: The field string to parse.
+	:returns: A tuple of (doctype, fieldname). Doctype is None if not specified.
+
+	:raises ValueError: If the field contains aggregate functions.
+	"""
 	if isinstance(field, dict):  # for aggregates via qb
 		raise ValueError
 
@@ -840,7 +848,7 @@ def get_stats(stats: str, doctype: str, filters: str | None = None):
 
 	try:
 		db_columns = frappe.db.get_table_columns(doctype)
-	except (frappe.db.InternalError, frappe.db.ProgrammingError):
+	except frappe.db.InternalError, frappe.db.ProgrammingError:
 		# raised when _user_tags column is added on the fly
 		# raised if its a virtual doctype
 		db_columns = []

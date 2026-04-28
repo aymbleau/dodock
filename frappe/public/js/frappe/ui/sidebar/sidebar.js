@@ -487,8 +487,8 @@ frappe.ui.Sidebar = class Sidebar {
 		const hidden = !this.sidebar_expanded && this.hides_when_collapsed();
 		this.wrapper = $(
 			frappe.render_template("sidebar", {
-				expanded: this.sidebar_expanded || hidden,
-				avatar: frappe.avatar(frappe.session.user, "avatar-medium"),
+				expanded: this.sidebar_expanded,
+				avatar: frappe.avatar(frappe.session.user, "avatar-medium-2"),
 				navbar_settings: frappe.boot.navbar_settings,
 			})
 		)
@@ -500,6 +500,14 @@ frappe.ui.Sidebar = class Sidebar {
 
 		this.wrapper.find(".body-sidebar .sidebar-resize-handle").on("click", () => {
 			this.toggle_width();
+		});
+
+		this.wrapper.find(".body-sidebar .collapse-sidebar-link").on("click", () => {
+			this.toggle_width();
+		});
+
+		this.wrapper.find(".body-sidebar .about-sidebar-link").on("click", () => {
+			frappe.ui.toolbar.show_about();
 		});
 
 		this.wrapper.find(".overlay").on("click", () => {
@@ -723,6 +731,8 @@ frappe.ui.Sidebar = class Sidebar {
 	}
 	make_sidebar() {
 		this.empty();
+		this.wrapper.find(".collapse-sidebar-link").removeClass("hidden");
+		this.wrapper.find(".about-sidebar-link").removeClass("hidden");
 		if (this.editor.edit_mode) {
 			this.create_sidebar(this.editor.new_sidebar_items);
 		} else {
@@ -748,6 +758,8 @@ frappe.ui.Sidebar = class Sidebar {
 				"<div class='flex' style='padding: 30px'> No Sidebar Items </div>"
 			);
 			this.wrapper.find(".sidebar-items").append(no_items_message);
+			this.wrapper.find(".collapse-sidebar-link").addClass("hidden");
+			this.wrapper.find(".about-sidebar-link").addClass("hidden");
 		}
 	}
 	// Search, notifications and background tasks, as rows in a band under the header.
@@ -829,23 +841,33 @@ frappe.ui.Sidebar = class Sidebar {
 	}
 
 	expand_sidebar() {
+		let direction;
+		const is_rtl = frappe.utils.is_rtl();
 		if (this.sidebar_expanded) {
 			this.wrapper.addClass("expanded");
+			direction = is_rtl ? "left" : "right";
 			$('[data-toggle="tooltip"]').tooltip("dispose");
 			this.wrapper.find(".avatar-name-email").show();
-			this.wrapper.find(".promotional-banner-title").show();
+			this.wrapper.find(".about-sidebar-link").show();
+			this.wrapper.find(".onboarding-sidebar span").show();
 		} else {
 			this.wrapper.removeClass("expanded");
+			direction = is_rtl ? "right" : "left";
 			$('[data-toggle="tooltip"]').tooltip({
 				boundary: "window",
 				container: "body",
 				trigger: "hover",
 			});
 			this.wrapper.find(".avatar-name-email").hide();
-			this.wrapper.find(".promotional-banner-title").hide();
+			this.wrapper.find(".about-sidebar-link").hide();
+			this.wrapper.find(".onboarding-sidebar span").hide();
 		}
 
 		localStorage.setItem("sidebar-expanded", this.sidebar_expanded);
+		this.wrapper
+			.find(".body-sidebar .collapse-sidebar-link")
+			.find("use")
+			.attr("href", `#icon-panel-${direction}-open`);
 		this.sidebar_header.toggle_width(this.sidebar_expanded);
 		$(document).trigger("sidebar-expand", {
 			sidebar_expand: !rail,

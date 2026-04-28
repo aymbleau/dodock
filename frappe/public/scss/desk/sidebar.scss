@@ -113,9 +113,7 @@
 	}
 
 	.body-sidebar-bottom {
-		// The user chip is the header's row drawn again -- a 40px trigger around a 28px mark --
-		// so it takes the header's 4px gutter rather than the rows' 8px.
-		padding: 0 4px 4px;
+		padding: 0px;
 		width: 100%;
 	}
 
@@ -226,28 +224,11 @@
 		padding: 4px 0px;
 	}
 
-	// `text-base-medium text-ink-gray-8` over `text-sm text-ink-gray-6`, the pair the header's
-	// title and subtitle are. Set here rather than left to the Bootstrap classes the markup used
-	// to carry, each of which was a size or a grey from another system.
-	.sidebar-user-button .avatar-name-email {
-		// `flex-1`, the way the header's own title block fills the row
-		flex: 1 1 0%;
-		min-width: 0;
-
-		span {
-			font-size: var(--text-md);
-			line-height: 1.15;
-			font-weight: var(--font-weight-medium);
-			letter-spacing: 0.015em;
-			color: var(--ink-gray-8);
-		}
-
-		span + span {
-			font-size: var(--text-sm);
-			font-weight: var(--font-weight-regular);
-			letter-spacing: 0.02em;
-			color: var(--ink-gray-6);
-			margin-top: 2px;
+	.standard-items-sections {
+		.dropdown-notifications {
+			.notifications-list {
+				left: 100%;
+			}
 		}
 	}
 }
@@ -257,20 +238,20 @@
 		// make it an overlay on hover
 		width: var(--sidebar-width);
 
-		// The user chip is the header's trigger drawn at the other end of the panel: a 40px row
-		// around a 28px mark, `px-1.5` inside it, `ml-2` to the text. The hover surface is the
-		// trigger itself rather than the box around it, which is a hover 8px taller than the row
-		// it lights up.
-		.dropdown-navbar-user {
-			.sidebar-user-button {
-				border-radius: var(--radius);
-				padding: 0 6px;
-
-				&:hover,
-				&.user-menu-active {
-					@include hover-mixin();
-				}
+		.collapse-sidebar-link {
+			text-decoration: none;
+			font-size: var(--text-sm);
+			display: flex;
+			align-items: center;
+			svg {
+				margin: 0px;
+				flex: 0 0 auto;
 			}
+			span {
+				margin-left: 10px;
+				@include truncate();
+			}
+			@include transition(all, 0.3s, cubic-bezier(0.4, 0, 0.2, 1));
 		}
 	}
 }
@@ -320,18 +301,8 @@
 				padding: 0 6px;
 				border-radius: var(--radius);
 
-				&:hover,
-				&.user-menu-active {
-					@include hover-mixin();
-				}
-			}
-
-			// A group that stays open in the rail shows its rows at the rail's own inset, not
-			// behind the rule an expanded group draws down its left.
-			.indent + .nested-container {
-				margin-left: 0;
-				border-left: none;
-			}
+		.nav-item {
+			padding: 4px 8px;
 		}
 
 		// The rail folds every nested group (see SidebarItem.toggle_on_collapse), and the row you
@@ -349,7 +320,6 @@
 			}
 
 			.sidebar-user-button {
-				padding: var(--padding-sm);
 				border-radius: var(--border-radius-sm);
 			}
 		}
@@ -642,9 +612,7 @@
 	display: flex;
 	align-items: center;
 	margin-left: auto;
-	margin-right: 8px;
-	padding: 0;
-
+	padding: 7px;
 	.keyboard-shortcut {
 		color: var(--ink-gray-4);
 		font-size: var(--text-sm);

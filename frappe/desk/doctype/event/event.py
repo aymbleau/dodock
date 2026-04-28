@@ -559,17 +559,14 @@ def get_events(  # @dokos
 	limit_page_length: int | None = None,
 	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
-	return _get_events(
-		start,
-		end,
-		user=user,
-		for_reminder=for_reminder,
-		filters=filters,
-		field_map=field_map,
-		limit_start=limit_start,
-		limit_page_length=limit_page_length,
-		ignore_permissions=ignore_permissions,
-	)
+	caller = frappe.session.user
+	target_user = user or caller
+
+	if user and user != caller:
+		if not frappe.has_permission("Event", ptype="read"):
+			frappe.throw(_("You are not allowed to view events for another user."), frappe.PermissionError)
+	type EventLikeDict = Event | frappe._dict
+	resolved_events: list[EventLikeDict] = []
 
 
 EVENT_FIELDS = (
@@ -723,60 +720,18 @@ def _get_events(
 					"excluded_occurrences",
 				)
 			)
-
-			if recurring_events:
-				resolved_events.extend(recurring_events)
-			elif (
-				event_candidate.starts_on <= event_end
-				and (not event_candidate.ends_on or event_candidate.ends_on >= event_start)
-				# @dokos: the expansion yielding nothing may mean "every occurrence in the
-				# window was cancelled upstream". Falling back to the raw master would put
-				# the cancelled occurrence straight back into the digest.
-				and get_datetime(event_candidate.starts_on).strftime(INSTANCE_ID_FORMAT)
-				not in parse_excluded_occurrences(event_candidate.get("excluded_occurrences"))
-			):
-				resolved_events.append(event_candidate)
-
-		else:
-			resolved_events.append(event_candidate)
-
-	return sorted(resolved_events, key=lambda d: d["starts_on"])
-
-
-def set_status_of_events(batch_size: int = 5000):
-	"""Close Open events that are definitively over.
-
-	A repeating event is only over once its ``repeat_till`` has passed: its ``ends_on`` is
-	the end of the *first* occurrence and says nothing about the series. Events pulled from
-	Google Calendar carry an ``rrule`` but no ``repeat_till`` at all, so keying on
-	``ends_on`` would close every one of them on the first run. @dokos
-	"""
-	today = getdate(nowdate())
-	events = frappe.get_list(
-		"Event",
-		filters={"status": "Open"},
-		fields=["name", "ends_on", "repeat_till", "repeat_this_event", "rrule"],
-		order_by="modified asc",
-		limit=batch_size,
-	)
-	for event in events:
-		if event.repeat_this_event or event.rrule:
-			is_over = bool(event.repeat_till) and getdate(event.repeat_till) < today
-		else:
-			is_over = bool(event.ends_on) and getdate(event.ends_on) < today
-
-		if is_over:
-			frappe.db.set_value("Event", event.name, "status", "Closed", update_modified=False)
-
-
-def update_participants_in_event(calendar_event: "Event", google_event: dict):
-	google_event_participants = [
-		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
-	]
-	in_system_participants = frappe.get_all(
-		"Contact",
-		filters={"email_id": ("in", google_event_participants)},
-		pluck="email_id",  # @dokos
+		AND `tabEvent`.status='Open'
+		ORDER BY `tabEvent`.starts_on""".format(
+			tables=", ".join(tables),
+			filter_condition=filter_condition,
+			reminder_condition="AND `tabEvent`.send_reminder = 1" if for_reminder else "",
+		),
+		{
+			"start": start,
+			"end": end,
+			"user": target_user,
+		},
+		as_dict=True,
 	)
 
 	existing_calendar_participants = [

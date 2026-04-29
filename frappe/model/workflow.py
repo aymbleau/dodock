@@ -140,7 +140,7 @@ def apply_workflow(doc: Document | str | dict, action: str):
 	doc.set(workflow.workflow_state_field, transition.next_state)
 
 	# find settings for the next state
-	next_state = [d for d in workflow.states if d.state == transition.next_state][0]
+	next_state = next(d for d in workflow.states if d.state == transition.next_state)  # @dokos
 
 	# update any additional field
 	if next_state.update_field:
@@ -256,7 +256,9 @@ def validate_workflow(doc):
 		current_state = doc._doc_before_save.get(workflow.workflow_state_field)
 	next_state = doc.get(workflow.workflow_state_field)
 
-	if not next_state:
+	is_new_amendment = getattr(doc, "amended_from", None) and not getattr(doc, "_doc_before_save", None)
+
+	if not next_state or is_new_amendment:
 		next_state = workflow.states[0].state
 		doc.set(workflow.workflow_state_field, next_state)
 

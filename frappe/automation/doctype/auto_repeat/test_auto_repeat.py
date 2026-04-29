@@ -248,7 +248,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		# next_schedule_date is set as on or after current date
 		# it should not be a previous month's date
 		self.assertGreaterEqual(doc.next_schedule_date, current_date)
-		self.assertEqual(getdate(doc.next_schedule_date), add_months(current_date, 1))
+		self.assertEqual(getdate(doc.next_schedule_date), getdate(add_months(doc.start_date, 3)))
 
 	def test_next_schedule_date2(self):
 		todo = frappe.get_doc(

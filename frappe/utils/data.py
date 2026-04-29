@@ -1564,8 +1564,7 @@ def money_in_words(
 		main_currency = d.get("currency", "EUR")
 
 	if not fraction_currency:
-		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True)
-		fraction_currency = _(fraction_currency, context="money_in_words")  # @dokos
+		fraction_currency = frappe.db.get_value("Currency", main_currency, "fraction", cache=True) or ""
 
 	number_format = get_number_format()
 

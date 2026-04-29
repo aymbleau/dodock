@@ -458,7 +458,7 @@ frappe.ui.form.Form = class FrappeForm {
 				this.setup();
 			} else {
 				// Refresh states and footer @dokos
-				this.states?.refresh();
+				this.states?.state_fieldname && this.states?.refresh();
 				this.footer?.refresh();
 			}
 

@@ -37763,3 +37763,6 @@ msgstr "ligne"
 
 msgid "rows"
 msgstr "lignes"
+
+msgid "You can only edit your own replies."
+msgstr "Vous ne pouvez modifier que vos propres réponses."

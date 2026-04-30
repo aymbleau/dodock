@@ -280,6 +280,14 @@ $.extend(frappe.model, {
 
 	copy_doc: function (doc, from_amend, parent_doc, parentfield) {
 		let no_copy_list = ["name", "amended_from", "amendment_date", "cancel_reason"];
+
+		if (frappe.workflow && frappe.workflow.get_state_fieldname) {
+			let workflow_state_fieldname = frappe.workflow.get_state_fieldname(doc.doctype);
+			if (workflow_state_fieldname) {
+				no_copy_list.push(workflow_state_fieldname);
+			}
+		}
+
 		let newdoc = frappe.model.get_new_doc(doc.doctype, parent_doc, parentfield);
 
 		for (let key in doc) {

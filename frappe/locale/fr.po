@@ -37781,3 +37781,6 @@ msgstr "Vous ne pouvez vous désabonner de documents que pour vous-même."
 
 msgid "You do not have permission to access this file"
 msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
+
+msgid "App {} is not installed"
+msgstr "L'application {} n'est pas installée"

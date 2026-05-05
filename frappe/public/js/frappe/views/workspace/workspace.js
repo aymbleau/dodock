@@ -1279,12 +1279,23 @@ frappe.views.Workspace = class Workspace {
 				if (new_page.type !== "Workspace") {
 					this.create_page(new_page);
 				} else {
-					// Create then navigate to the new workspace in view (read-only) mode. We don't
-					// set up the edit-mode customization buttons or toggle the editor here,
-					// because the route change re-renders the workspace read-only.
-					this.create_page(new_page).then(() => {
-						frappe.set_route(this.route_to(new_page));
-					});
+					this.editor
+						.render({
+							blocks: blocks,
+						})
+						.then(async () => {
+							if (this.editor.configuration.readOnly) {
+								this.is_read_only = false;
+								await this.editor.readOnly.toggle();
+							}
+
+							this.create_page(new_page).then(() => {
+								let route = frappe.router.slug(
+									new_page.public ? new_page.name : "private/" + new_page.name
+								);
+								frappe.set_route(route);
+							});
+						});
 				}
 			},
 		});
@@ -1526,13 +1537,9 @@ frappe.views.Workspace = class Workspace {
 								indicator: "green",
 							});
 							if (page.public) {
-								frappe.set_route("desk", frappe.router.slug(page.title));
+								frappe.set_route("desk", frappe.router.slug(page.name));
 							} else {
-								frappe.set_route(
-									"desk",
-									"private",
-									frappe.router.slug(page.title)
-								);
+								frappe.set_route("desk", "private", frappe.router.slug(page.name));
 							}
 						}
 					},

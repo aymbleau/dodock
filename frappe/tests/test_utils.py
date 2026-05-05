@@ -358,6 +358,7 @@ class TestFilters(IntegrationTestCase):
 		self.assertEqual(get_safe_filters("1E5"), "1E5")
 		self.assertEqual(get_safe_filters("2e10"), "2e10")
 		self.assertEqual(get_safe_filters("1.5"), "1.5")
+		self.assertEqual(get_safe_filters("0"), "0")
 		self.assertEqual(get_safe_filters("Infinity"), "Infinity")
 		self.assertEqual(get_safe_filters("NaN"), "NaN")
 

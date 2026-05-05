@@ -84,6 +84,9 @@ def _follow_document(
 	if not frappe.has_permission(doctype, "read", doc=doc_name, user=user):
 		return False
 
+	if user != frappe.session.user and not frappe.has_permission("Document Follow", "write"):
+		frappe.throw(_("You can only follow documents for yourself."), frappe.PermissionError)
+
 	if not frappe.db.get_value("User", user, "document_follow_notify", ignore=True, cache=True):
 		if throw:
 			# @dokos
@@ -108,7 +111,7 @@ def _follow_document(
 
 
 @frappe.whitelist()
-def unfollow_document(doctype: str, doc_name: str, user: str) -> bool:
+def unfollow_document(doctype, doc_name, user):
 	if user != frappe.session.user and not frappe.has_permission("Document Follow", "write"):
 		frappe.throw(_("You can only unfollow documents for yourself."), frappe.PermissionError)
 

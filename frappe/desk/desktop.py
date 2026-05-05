@@ -755,6 +755,7 @@ def update_onboarding_step(name: str | int, field: str, value: int | str):
 	allowed_fields = ["is_skipped", "is_complete"]
 	if field not in allowed_fields:
 		return
+	frappe.db.set_value("Onboarding Step", name, field, value)
 
 	if not can_update_step(name):
 		frappe.throw(_("You are not allowed to update this onboarding step"), frappe.PermissionError)

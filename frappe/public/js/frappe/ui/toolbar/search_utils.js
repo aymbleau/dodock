@@ -585,7 +585,8 @@ frappe.search.utils = {
 			const label = part.slice(0, idx).trim();
 			const value = part.slice(idx + sep.length).trim();
 			if (!label.length || /^name$/i.test(label)) continue;
-			fields[label] = fields[label] ? fields[label] + "," + value : value;
+			if (!fields[label]) fields[label] = [];
+			fields[label].push(value);
 		}
 		return fields;
 	},
@@ -627,101 +628,6 @@ frappe.search.utils = {
 		} catch (e) {
 			return frappe.utils.escape_html(s);
 		}
-	},
-
-	get_nav_results: function (keywords) {
-		function sort_uniques(options) {
-			// @see deduplicate in frappe/ui/toolbar/awesome_bar.js
-			var out = [],
-				routes = [];
-			options.forEach(function (option) {
-				if (option.route) {
-					let str_route =
-						typeof option.route === "string" ? option.route : option.route.join("/");
-					if (
-						option.route[0] === "List" &&
-						option.route[2] !== "Report" &&
-						option.route[2] !== "Inbox"
-					) {
-						str_route = option.route.slice(0, 2).join("/");
-					}
-
-					if (routes.indexOf(str_route) === -1) {
-						out.push(option);
-						routes.push(str_route);
-					} else {
-						var old = routes.indexOf(str_route);
-						if (out[old].index < option.index && !option.recent) {
-							out[old] = option;
-						}
-					}
-				} else {
-					out.push(option);
-					// routes.push("");
-				}
-			});
-			return out.sort(function (a, b) {
-				return b.index - a.index;
-			});
-		}
-		var lists = [],
-			setup = [];
-		var all_doctypes = sort_uniques(this.get_doctypes(keywords));
-		all_doctypes.forEach(function (d) {
-			if (d.type === "") {
-				setup.push(d);
-			} else {
-				lists.push(d);
-			}
-		});
-		var in_keyword = keywords.split(" in ")[0];
-		return [
-			{
-				title: __("Recents"),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_recent_pages(keywords)),
-			},
-			{
-				title: __("Create a new ..."),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_creatables(keywords)),
-			},
-			{
-				title: __("Lists"),
-				fetch_type: "Nav",
-				results: lists,
-			},
-			{
-				title: __("Reports"),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_reports(keywords)),
-			},
-			{
-				title: __("Administration"),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_pages(keywords)),
-			},
-			{
-				title: __("Desktop Icon"),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_desktop_icons(keywords)),
-			},
-			{
-				title: __("Dashboard"),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_dashboards(keywords)),
-			},
-			{
-				title: __("Setup"),
-				fetch_type: "Nav",
-				results: setup,
-			},
-			{
-				title: __("Find '{0}' in ... ", [in_keyword]),
-				fetch_type: "Nav",
-				results: sort_uniques(this.get_search_in_list(keywords)),
-			},
-		];
 	},
 
 	fuzzy_search: function (keywords = "", _item = "", return_marked_string = false) {

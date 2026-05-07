@@ -37784,3 +37784,6 @@ msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
 
 msgid "App {} is not installed"
 msgstr "L'application {} n'est pas installée"
+
+msgid "Are you sure you want to relink this communication?"
+msgstr "Êtes-vous sûr de vouloir relier cette communication ?"

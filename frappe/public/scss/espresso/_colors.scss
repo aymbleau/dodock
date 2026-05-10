@@ -13,11 +13,11 @@ $gray-700: #525252;
 $gray-800: #383838;
 $gray-900: #171717;
 
-$primary: $gray-900;
+$primary: $gray-900 !default; // @dokos
 $primary-light: lighten($primary, 80%) !default;
 
-$danger: #e03636;
-$light-yellow: #fef4e2;
+$danger: #e03636 !default; // @dokos
+$light-yellow: #fef4e2 !default; // @dokos
 
 :root {
 	--neutral-white: #ffffff;

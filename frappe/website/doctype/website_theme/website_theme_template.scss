@@ -16,7 +16,11 @@ $font-family-sans-serif: "{{ google_font }}", "InterVariable", "Inter", -apple-s
 {% if primary_color %}$primary: {{ frappe.db.get_value('Color', primary_color, 'color') }};{% endif -%}
 {% if light_color %}$light: {{ frappe.db.get_value('Color', light_color, 'color') }};{% endif -%}
 {% if dark_color %}$dark: {{ frappe.db.get_value('Color', dark_color, 'color') }};{% endif -%}
-{% if text_color %}$body-text-color: {{ frappe.db.get_value('Color', text_color, 'color') }};{% endif -%}
+{% if text_color -%}
+$body-text-color: {{ frappe.db.get_value('Color', text_color, 'color') }};
+$text-color: $body-text-color;
+$body-color: $body-text-color;
+{% endif -%}
 {% if background_color %}$body-bg: {{ frappe.db.get_value('Color', background_color, 'color') }};{% endif -%}
 {% if sidebar_color %}$sidebar-bg: {{ frappe.db.get_value('Color', sidebar_color, 'color') }};{% endif -%}
 

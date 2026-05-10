@@ -76,6 +76,7 @@ class FormTour(Document):
 
 @frappe.whitelist()
 def reset_tour(tour_name: str):
+	frappe.only_for("System Manager")
 	for user in frappe.get_all("User", pluck="name"):
 		user_doc = frappe.get_doc("User", user.name)
 		onboarding_status = frappe.parse_json(user_doc.onboarding_status) or {}  # @dokos

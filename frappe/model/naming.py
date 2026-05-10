@@ -291,7 +291,9 @@ def set_name_by_naming_series(doc):
 	if not doc.naming_series:
 		doc.naming_series = get_default_naming_series(doc.doctype)
 
-	if not doc.naming_series:
+	if not doc.naming_series or not isinstance(
+		doc.naming_series, str
+	):  # @dokos: Sometimes the front-end sends a dict with the naming_series options
 		frappe.throw(frappe._("Naming Series mandatory"))
 
 	doc.name = make_autoname(doc.naming_series + ".#####", "", doc)

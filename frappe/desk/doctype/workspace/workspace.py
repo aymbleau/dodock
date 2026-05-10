@@ -333,6 +333,9 @@ def save_page(name: str, public: str | int, new_widgets: str, blocks: str):
 		frappe.throw(_("Workspace not found"), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("Workspace", name)
+	if not (is_workspace_manager() and doc.for_user == frappe.session.user):
+		return
+
 	if not doc.type:
 		doc.type = "Workspace"
 

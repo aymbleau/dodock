@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-04-19 09:45+0000\n"
-"PO-Revision-Date: 2026-04-22 18:04\n"
+"POT-Creation-Date: 2026-04-26 09:46+0000\n"
+"PO-Revision-Date: 2026-04-26 19:08\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Burmese\n"
 "MIME-Version: 1.0\n"
@@ -70,7 +70,7 @@ msgstr "&copy; Frappe Technologies Pvt. Ltd. နှင့် ပူးပေါ�
 msgid "&lt;head&gt; HTML"
 msgstr "&lt;head&gt; HTML ကို"
 
-#: frappe/database/query.py:2399
+#: frappe/database/query.py:2405
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' ကို {0} SQL function(များ) တွင်သာ ခွင့်ပြုပါသည်"
 
@@ -78,7 +78,7 @@ msgstr "'*' ကို {0} SQL function(များ) တွင်သာ ခွ�
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "'Global Search တွင်' သည် {1} အမျိုးအစား၏ {0} အကွက်အတွက် ခွင့်မပြုပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1417
+#: frappe/core/doctype/doctype/doctype.py:1426
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "'Global Search တွင်' သည် အတန်း {1} ရှိ {0} အမျိုးအစားအတွက် ခွင့်မပြုပါ"
 
@@ -102,7 +102,7 @@ msgstr "'{0}' သည် မှန်ကန်သော IBAN မဟုတ်ပ�
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' သည် မှန်ကန်သော URL မဟုတ်ပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1411
+#: frappe/core/doctype/doctype/doctype.py:1420
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "'{0}' သည် အတန်း {2} ရှိ {1} အမျိုးအစားအတွက် ခွင့်မပြုပါ"
 
@@ -171,7 +171,7 @@ msgstr "၁ ရက်"
 msgid "1 Google Calendar Event synced."
 msgstr "Google ပြက္ခဒိန် ပွဲ 1 ခု တစ်ပြိုင်တည်းချိတ်ဆက်ပြီးပါပြီ။"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:995
+#: frappe/public/js/frappe/views/reports/query_report.js:996
 msgid "1 Report"
 msgstr "၁ အစီရင်ခံစာ"
 
@@ -645,21 +645,17 @@ msgstr "<h5>မက်ဆေ့ချ် ဥပမာ</h5>\n\n"
 
 #. Content of the 'html_7' (HTML) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
-msgid "<p><strong>Condition Examples:</strong></p>\n"
+msgid "<p><strong>{{ __(\"Condition Examples\") }}:</strong></p>\n"
 "<pre><code class=\"language-python\">doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</code></pre>\n"
-msgstr "<p><strong>အခြေအနေ ဥပမာများ:</strong></p>\n"
-"<pre><code class=\"language-python\">doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
-"</code></pre>\n"
+msgstr ""
 
 #. Content of the 'html_condition' (HTML) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
-msgid "<p><strong>Condition Examples:</strong></p>\n"
+msgid "<p><strong>{{ __(\"Condition Examples\") }}:</strong></p>\n"
 "<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
 "</pre>"
-msgstr "<p><strong>အခြေအနေ ဥပမာများ:</strong></p>\n"
-"<pre>doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n"
-"</pre>"
+msgstr ""
 
 #. Content of the 'Condition description' (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -782,7 +778,7 @@ msgstr ""
 msgid ">="
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1062
+#: frappe/core/doctype/doctype/doctype.py:1071
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "DocType ၏ အမည်သည် အက္ခရာဖြင့် စတင်ရမည်ဖြစ်ပြီး အက္ခရာများ၊ ဂဏန်းများ၊ နေရာလွတ်များ၊ အောက်မျဉ်းများနှင့် ဆက်သည့်မျဉ်းများသာ ပါဝင်နိုင်ပါသည်"
 
@@ -924,7 +920,7 @@ msgstr "API အဆုံးမှတ် အကြောင်းပြချက�
 #. Label of the api_key (Data) field in DocType 'Google Settings'
 #. Label of the sb_01 (Section Break) field in DocType 'Google Settings'
 #. Label of the api_key (Data) field in DocType 'Push Notification Settings'
-#: frappe/core/doctype/user/user.js:474 frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user/user.js:476 frappe/core/doctype/user/user.json
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
 #: frappe/integrations/doctype/google_settings/google_settings.json
@@ -943,7 +939,7 @@ msgstr "Relay ဆာဗာနှင့် ဆက်သွယ်ရန် API သ
 msgid "API Key cannot be regenerated"
 msgstr "API သော့ကို ပြန်လည်ဖန်တီး၍ မရပါ"
 
-#: frappe/core/doctype/user/user.js:471
+#: frappe/core/doctype/user/user.js:473
 msgid "API Keys"
 msgstr "API သော့များ"
 
@@ -969,7 +965,7 @@ msgstr "API တောင်းဆိုမှု မှတ်တမ်း"
 #. Label of the api_secret (Password) field in DocType 'Email Account'
 #. Label of the api_secret (Password) field in DocType 'Push Notification
 #. Settings'
-#: frappe/core/doctype/user/user.js:481 frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user/user.js:483 frappe/core/doctype/user/user.json
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/push_notification_settings/push_notification_settings.json
 msgid "API Secret"
@@ -1122,7 +1118,7 @@ msgstr "လုပ်ဆောင်ချက် / လမ်းကြောင်
 msgid "Action Complete"
 msgstr "လုပ်ဆောင်ချက် ပြီးဆုံးပါပြီ"
 
-#: frappe/model/document.py:2241
+#: frappe/model/document.py:2244
 msgid "Action Failed"
 msgstr "လုပ်ဆောင်ချက် မအောင်မြင်ပါ"
 
@@ -1177,7 +1173,7 @@ msgstr "လုပ်ဆောင်ချက် {0} သည် {1} {2} တွင�
 #: frappe/public/js/frappe/views/reports/query_report.js:192
 #: frappe/public/js/frappe/views/reports/query_report.js:205
 #: frappe/public/js/frappe/views/reports/query_report.js:215
-#: frappe/public/js/frappe/views/reports/query_report.js:897
+#: frappe/public/js/frappe/views/reports/query_report.js:898
 msgid "Actions"
 msgstr "လုပ်ဆောင်ချက်များ"
 
@@ -1191,7 +1187,7 @@ msgstr "အသက်သွင်းရန်"
 #. Option for the 'Status' (Select) field in DocType 'OAuth Bearer Token'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 #: frappe/core/doctype/recorder/recorder_list.js:207
-#: frappe/core/doctype/user/user_list.js:12
+#: frappe/core/doctype/user/user_list.js:15
 #: frappe/desk/doctype/kanban_board_column/kanban_board_column.json
 #: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
 #: frappe/workflow/doctype/workflow/workflow_list.js:5
@@ -1244,9 +1240,9 @@ msgstr "{0} အတွက် လှုပ်ရှားမှု မှတ်တ
 #: frappe/public/js/frappe/form/grid_row.js:487
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:112
 #: frappe/public/js/frappe/form/templates/set_sharing.html:82
-#: frappe/public/js/frappe/list/bulk_operations.js:451
-#: frappe/public/js/frappe/list/list_view.js:307
-#: frappe/public/js/frappe/list/list_view.js:322
+#: frappe/public/js/frappe/list/bulk_operations.js:453
+#: frappe/public/js/frappe/list/list_view.js:319
+#: frappe/public/js/frappe/list/list_view.js:335
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:441
 #: frappe/public/js/frappe/views/reports/query_report.js:267
 #: frappe/public/js/frappe/views/reports/query_report.js:295
@@ -1303,8 +1299,8 @@ msgid "Add Child"
 msgstr "ကလေးအချက် ထည့်ပါ"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:1984
-#: frappe/public/js/frappe/views/reports/query_report.js:1987
+#: frappe/public/js/frappe/views/reports/query_report.js:1980
+#: frappe/public/js/frappe/views/reports/query_report.js:1983
 #: frappe/public/js/frappe/views/reports/report_view.js:367
 #: frappe/public/js/frappe/views/reports/report_view.js:392
 #: frappe/public/js/print_format_builder/Field.vue:112
@@ -1403,7 +1399,7 @@ msgstr "စာရင်းသွင်းသူများ ထည့်ရန�
 msgid "Add Tags"
 msgstr "တဂ်များ ထည့်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2266
+#: frappe/public/js/frappe/list/list_view.js:2285
 msgctxt "Button in list view actions menu"
 msgid "Add Tags"
 msgstr "တဂ်များ ထည့်ရန်"
@@ -1710,11 +1706,11 @@ msgstr "စီမံခန့်ခွဲမှု"
 msgid "Administrator"
 msgstr "စီမံခန့်ခွဲသူ"
 
-#: frappe/core/doctype/user/user.py:1312
+#: frappe/core/doctype/user/user.py:1320
 msgid "Administrator Logged In"
 msgstr "စီမံခန့်ခွဲသူ ဝင်ရောက်ထားသည်"
 
-#: frappe/core/doctype/user/user.py:1306
+#: frappe/core/doctype/user/user.py:1314
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr "စီမံခန့်ခွဲသူသည် {1} တွင် IP လိပ်စာ {2} မှတဆင့် {0} ကို ဝင်ရောက်ခဲ့သည်။"
 
@@ -1817,7 +1813,7 @@ msgstr "ဒက်ရှ်ဘုတ်ဇယားဖန်တီးရန် �
 msgid "Alert"
 msgstr "သတိပေးချက်"
 
-#: frappe/database/query.py:2448
+#: frappe/database/query.py:2454
 msgid "Alias must be a string"
 msgstr "Alias သည် စာသားဖြစ်ရပါမည်"
 
@@ -2310,7 +2306,7 @@ msgstr ""
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1113
+#: frappe/core/doctype/user/user.py:1121
 msgid "Already Registered"
 msgstr "ပြီးသား မှတ်ပုံတင်ထားပြီး"
 
@@ -2322,11 +2318,11 @@ msgstr "{0} အဖြစ် ပြင်ဆင်ပြီးဖြစ်သည�
 msgid "Already in the following Users ToDo list:{0}"
 msgstr "အောက်ပါ အသုံးပြုသူများ၏ လုပ်ဆောင်ရန် စာရင်းတွင် ပြီးသား ပါဝင်ပြီး:{0}"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:996
+#: frappe/public/js/frappe/views/reports/report_view.js:997
 msgid "Also adding the dependent currency field {0}"
 msgstr "မှီခိုငွေကြေးအကွက် {0} ကိုလည်း ထည့်သွင်းနေသည်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1009
+#: frappe/public/js/frappe/views/reports/report_view.js:1010
 msgid "Also adding the status dependency field {0}"
 msgstr "အခြေအနေ မှီခိုမှုအကွက် {0} ကိုလည်း ထည့်သွင်းနေသည်"
 
@@ -2615,7 +2611,7 @@ msgstr "သက်ဆိုင်သည် (DocType)"
 msgid "Apply"
 msgstr "အသုံးပြုမည်"
 
-#: frappe/public/js/frappe/list/list_view.js:2251
+#: frappe/public/js/frappe/list/list_view.js:2270
 msgctxt "Button in list view actions menu"
 msgid "Apply Assignment Rule"
 msgstr "တာဝန်ပေးခြင်း စည်းမျဉ်းကို အသုံးပြုမည်"
@@ -2702,7 +2698,7 @@ msgstr "မှတ်တမ်းတင်ထားသော ကော်လံ�
 msgid "Are you sure you want to cancel the invitation?"
 msgstr "ဖိတ်ကြားစာကို ပယ်ဖျက်လိုသည်မှာ သေချာပါသလား?"
 
-#: frappe/public/js/frappe/list/list_view.js:2230
+#: frappe/public/js/frappe/list/list_view.js:2249
 msgid "Are you sure you want to clear the assignments?"
 msgstr "တာဝန်ပေးအပ်မှုများကို ရှင်းလင်းလိုသည်မှာ သေချာပါသလား?"
 
@@ -2738,7 +2734,7 @@ msgstr "ဤမှတ်တမ်းကို ဖျက်လိုသည်မ�
 msgid "Are you sure you want to discard the changes?"
 msgstr "ပြောင်းလဲမှုများကို ပယ်ဖျက်လိုသည်မှာ သေချာပါသလား?"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1011
+#: frappe/public/js/frappe/views/reports/query_report.js:1012
 msgid "Are you sure you want to generate a new report?"
 msgstr "အစီရင်ခံစာအသစ် ထုတ်လိုသည်မှာ သေချာပါသလား?"
 
@@ -2828,7 +2824,7 @@ msgstr "တာဝန်ပေးရန် အခြေအနေ"
 msgid "Assign To"
 msgstr "တာဝန်ပေးရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2212
+#: frappe/public/js/frappe/list/list_view.js:2231
 msgctxt "Button in list view actions menu"
 msgid "Assign To"
 msgstr "တာဝန်ပေးရန်"
@@ -3107,6 +3103,10 @@ msgstr "QZ Tray သို့ ချိတ်ဆက်ရန် ကြိုး�
 #: frappe/public/js/frappe/form/print_utils.js:169
 msgid "Attempting to launch QZ Tray..."
 msgstr "QZ Tray ကို စတင်ရန် ကြိုးစားနေသည်..."
+
+#: frappe/desk/doctype/event/event.py:256
+msgid "Attendee not found in this event."
+msgstr ""
 
 #. Label of the attending (Select) field in DocType 'Event'
 #. Label of the attending (Select) field in DocType 'Event Participants'
@@ -3573,7 +3573,7 @@ msgstr "နောက်ခံလုပ်ငန်း"
 #. 'System Health Report'
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:529
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:543
 msgid "Background Jobs"
 msgstr "နောက်ခံလုပ်ငန်းများ"
 
@@ -3782,7 +3782,7 @@ msgstr "ဖြင့်စတင်သည်"
 msgid "Beta"
 msgstr "ဘီတာ"
 
-#: frappe/core/doctype/user/user.py:1329 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1337 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "စာလုံးအနည်းငယ် သို့မဟုတ် အခြားစကားလုံးတစ်လုံး ထပ်ထည့်ပါ"
 
@@ -3988,11 +3988,11 @@ msgstr "အစုလိုက် တည်းဖြတ်"
 msgid "Bulk Edit {0}"
 msgstr "အစုလိုက် တည်းဖြတ် {0}"
 
-#: frappe/desk/reportview.py:650
+#: frappe/desk/reportview.py:695
 msgid "Bulk Operation Failed"
 msgstr "အစုလိုက် လုပ်ဆောင်မှု မအောင်မြင်ပါ"
 
-#: frappe/desk/reportview.py:656
+#: frappe/desk/reportview.py:701
 msgid "Bulk Operation Successful"
 msgstr "အစုလိုက် လုပ်ဆောင်မှု အောင်မြင်ပါသည်"
 
@@ -4239,7 +4239,7 @@ msgstr "ကမ်ပိန်း ဖော်ပြချက် (ရွေးခ
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "ကော်လံ {0} သည် DocType တွင် ရှိပြီးဖြစ်သောကြောင့် အမည်ပြောင်း၍ မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1215
+#: frappe/core/doctype/doctype/doctype.py:1224
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr "doctype တွင် ဒေတာမရှိသည့်အခါမှသာ Autoincrement အမည်ပေးခြင်း စည်းမျဉ်းသို့/မှ ပြောင်းလဲနိုင်ပါသည်"
 
@@ -4272,7 +4272,7 @@ msgstr "{0} သည် မရှိသောကြောင့် {0} ကို {
 msgid "Cancel"
 msgstr "မလုပ်တော့ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:2321
+#: frappe/public/js/frappe/list/list_view.js:2340
 msgctxt "Button in list view actions menu"
 msgid "Cancel"
 msgstr "မလုပ်တော့ပါ"
@@ -4298,7 +4298,7 @@ msgstr "တင်သွင်းမှုကို ပယ်ဖျက်ရန�
 msgid "Cancel Prepared Report"
 msgstr "ပြင်ဆင်ထားသော အစီရင်ခံစာကို ပယ်ဖျက်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2326
+#: frappe/public/js/frappe/list/list_view.js:2345
 msgctxt "Title of confirmation dialog"
 msgid "Cancel {0} documents?"
 msgstr "{0} စာရွက်စာတမ်းများကို ပယ်ဖျက်မလား?"
@@ -4371,15 +4371,15 @@ msgstr "တင်သွင်းခြင်းမပြုမီ ပယ်ဖ�
 msgid "Cannot cancel {0}."
 msgstr "{0} ကို ပယ်ဖျက်၍ မရပါ။"
 
-#: frappe/model/document.py:1229
+#: frappe/model/document.py:1232
 msgid "Cannot change docstatus from 0 (Draft) to 2 (Cancelled)"
 msgstr "docstatus ကို 0 (မူကြမ်း) မှ 2 (ပယ်ဖျက်ခဲ့သည်။) သို့ ပြောင်း၍ မရပါ"
 
-#: frappe/model/document.py:1243
+#: frappe/model/document.py:1246
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "docstatus ကို 1 (တင်သွင်းပြီး) မှ 0 (မူကြမ်း) သို့ ပြောင်း၍ မရပါ"
 
-#: frappe/model/document.py:1222
+#: frappe/model/document.py:1225
 msgid "Cannot change docstatus of non submittable doctype {0}"
 msgstr "တင်သွင်း၍မရသော DocType {0} ၏ docstatus ကို ပြောင်း၍ မရပါ"
 
@@ -4391,7 +4391,7 @@ msgstr "ပယ်ဖျက်ထားသော စာရွက်စာတမ�
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "ပယ်ဖျက်ထားသော စာရွက်စာတမ်း၏ အခြေအနေကို ပြောင်း၍ မရပါ။ ကူးပြောင်းမှုအတန်း {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1205
+#: frappe/core/doctype/doctype/doctype.py:1214
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr "ပုံစံ စိတ်ကြိုက်ပြင်ဆင်ခြင်းတွင် autoincrement autoname သို့/မှ ပြောင်း၍ မရပါ"
 
@@ -4411,7 +4411,7 @@ msgstr "'{0}' Desktop Icon ကို ကန့်သတ်ထားသောက�
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Home နှင့် ပူးတွဲဖိုင်များ ဖိုဒါများကို ဖျက်၍ မရပါ"
 
-#: frappe/model/delete_doc.py:421
+#: frappe/model/delete_doc.py:477
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "{0} {1} သည် {2} {3} {4} နှင့် ချိတ်ဆက်ထားသောကြောင့် ဖျက်၍ သို့မဟုတ် ပယ်ဖျက်၍ မရပါ"
 
@@ -4462,11 +4462,11 @@ msgstr "စံအကြောင်းကြားစာကို တည်း�
 msgid "Cannot edit Standard charts"
 msgstr "စံဇယားများကို တည်းဖြတ်၍မရပါ"
 
-#: frappe/core/doctype/report/report.py:73
+#: frappe/core/doctype/report/report.py:74
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "စံအစီရင်ခံစာကို တည်းဖြတ်၍မရပါ။ ပွားယူပြီး အစီရင်ခံစာအသစ်ဖန်တီးပါ"
 
-#: frappe/model/document.py:1249
+#: frappe/model/document.py:1252
 msgid "Cannot edit cancelled document"
 msgstr "ပယ်ဖျက်ထားသော စာရွက်စာတမ်းကို တည်းဖြတ်၍ မရပါ"
 
@@ -4507,7 +4507,7 @@ msgstr "ပုံနှိပ်ပုံစံတစ်ခုတည်းသိ
 msgid "Cannot import table with more than 5000 rows."
 msgstr "အတန်း 5000 ကျော်ပါသော ဇယားကို တင်သွင်း၍ မရပါ။"
 
-#: frappe/model/document.py:1447
+#: frappe/model/document.py:1450
 msgid "Cannot link cancelled document: {0}"
 msgstr "ပယ်ဖျက်ထားသော စာရွက်စာတမ်းကို ချိတ်ဆက်၍ မရပါ: {0}"
 
@@ -4523,7 +4523,11 @@ msgstr "ကော်လံ {0} ကို မည်သည့်အကွက်န
 msgid "Cannot move row"
 msgstr "အတန်းကို ရွှေ့၍မရပါ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1021
+#: frappe/utils/xlsxutils.py:150
+msgid "Cannot register an empty XLSX style"
+msgstr ""
+
+#: frappe/public/js/frappe/views/reports/report_view.js:1022
 msgid "Cannot remove ID field"
 msgstr "ID အကွက်ကို ဖယ်ရှား၍မရပါ"
 
@@ -4729,7 +4733,7 @@ msgstr "ဇယားပုံ အရင်းအမြစ်"
 
 #. Label of the chart_type (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/reports/report_view.js:584
+#: frappe/public/js/frappe/views/reports/report_view.js:585
 msgid "Chart Type"
 msgstr "ဇယားပုံ အမျိုးအစား"
 
@@ -4831,7 +4835,7 @@ msgstr ""
 msgid "Child Item"
 msgstr "ကလေးအကြောင်းအရာ"
 
-#: frappe/core/doctype/doctype/doctype.py:1709
+#: frappe/core/doctype/doctype/doctype.py:1718
 msgid "Child Table {0} for field {1} must be virtual"
 msgstr "အကွက် {1} အတွက် Child Table {0} သည် virtual ဖြစ်ရပါမည်"
 
@@ -4849,7 +4853,7 @@ msgstr "'{0}' အတွက် child query fields များသည် list သ�
 msgid "Choose Existing Card or create New Card"
 msgstr "ရှိပြီးသား ကတ်ကို ရွေးချယ်ပါ သို့မဟုတ် ကတ်အသစ် ဖန်တီးပါ"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:630
+#: frappe/public/js/frappe/views/workspace/workspace.js:625
 msgid "Choose a block or continue typing"
 msgstr "ဘလောက်တစ်ခုကို ရွေးချယ်ပါ သို့မဟုတ် ဆက်လက်ရိုက်ထည့်ပါ"
 
@@ -4897,7 +4901,7 @@ msgstr "ရှင်းလင်းပြီး ပုံစံခွက် ထ�
 msgid "Clear All"
 msgstr "အားလုံးရှင်းလင်းမည်"
 
-#: frappe/public/js/frappe/list/list_view.js:2227
+#: frappe/public/js/frappe/list/list_view.js:2246
 msgctxt "Button in list view actions menu"
 msgid "Clear Assignment"
 msgstr "တာဝန်ပေးမှု ရှင်းလင်းမည်"
@@ -4976,7 +4980,7 @@ msgstr "သင်၏ဒေတာကို ဒေါင်းလုဒ်လု�
 msgid "Click on the link below to verify your request"
 msgstr "သင်၏တောင်းဆိုချက်ကို အတည်ပြုရန် အောက်ပါလင့်ခ်ကို နှိပ်ပါ"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:699
+#: frappe/public/js/frappe/views/workspace/workspace.js:694
 msgid "Click on {0} to edit"
 msgstr "တည်းဖြတ်ရန် {0} ကို နှိပ်ပါ"
 
@@ -5010,8 +5014,8 @@ msgstr "Filters သတ်မှတ်ရန် နှိပ်ပါ"
 msgid "Click to edit"
 msgstr "တည်းဖြတ်ရန် နှိပ်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:744
-#: frappe/public/js/frappe/list/list_view.js:764
+#: frappe/public/js/frappe/list/list_view.js:763
+#: frappe/public/js/frappe/list/list_view.js:783
 msgid "Click to sort by {0}"
 msgstr "{0} ဖြင့် စီစဉ်ရန် နှိပ်ပါ"
 
@@ -5190,7 +5194,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "ခေါက်သိမ်းရန်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2280
+#: frappe/public/js/frappe/views/reports/query_report.js:2276
 #: frappe/public/js/frappe/views/treeview.js:124
 msgid "Collapse All"
 msgstr "အားလုံးခေါက်သိမ်းရန်"
@@ -5247,7 +5251,7 @@ msgstr "ခေါက်သိမ်းနိုင်မှု မူတည်�
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1292
+#: frappe/public/js/frappe/views/reports/query_report.js:1293
 #: frappe/public/js/frappe/widgets/widget_dialog.js:546
 #: frappe/public/js/frappe/widgets/widget_dialog.js:694
 #: frappe/website/doctype/color/color.json
@@ -5638,7 +5642,7 @@ msgstr "ပြင်ဆင်ထားသော စာရွက်စာတမ�
 msgid "Configure various aspects of how document naming works like naming series, current counter."
 msgstr "အမည်ပေးခြင်း စီးရီးများ၊ လက်ရှိ ကောင်တာ ကဲ့သို့သော စာရွက်စာတမ်း အမည်ပေးခြင်း အလုပ်လုပ်ပုံ၏ အမျိုးမျိုးသော ကိစ္စရပ်များကို ပြင်ဆင်ပါ။"
 
-#: frappe/core/doctype/user/user.js:411 frappe/public/js/frappe/dom.js:366
+#: frappe/core/doctype/user/user.js:413 frappe/public/js/frappe/dom.js:366
 #: frappe/www/update-password.html:66
 msgid "Confirm"
 msgstr "အတည်ပြုပါ"
@@ -5657,7 +5661,7 @@ msgstr "ဝင်ရောက်ခွင့်ကို အတည်ပြု�
 msgid "Confirm Deletion of Account"
 msgstr "အကောင့်ဖျက်ခြင်းကို အတည်ပြုပါ"
 
-#: frappe/core/doctype/user/user.js:192
+#: frappe/core/doctype/user/user.js:194
 msgid "Confirm New Password"
 msgstr "စကားဝှက်အသစ်ကို အတည်ပြုပါ"
 
@@ -5900,7 +5904,7 @@ msgstr "အသစ်အသုံးပြုသူများသည် ဤဆ�
 msgid "Copied to clipboard."
 msgstr "ကလစ်ဘုတ်သို့ ကူးယူပြီးပါပြီ။"
 
-#: frappe/public/js/frappe/list/list_view.js:2545
+#: frappe/public/js/frappe/list/list_view.js:2564
 msgid "Copied {0} {1} to clipboard"
 msgstr "{0} {1} ကို ကလစ်ဘုတ်သို့ ကူးယူပြီးပါပြီ"
 
@@ -5926,11 +5930,11 @@ msgstr "အမှားကို ကလစ်ဘုတ်သို့ ကူး�
 
 #: frappe/public/js/frappe/form/controls/code.js:32
 #: frappe/public/js/frappe/form/toolbar.js:543
-#: frappe/public/js/frappe/list/list_view.js:2429
+#: frappe/public/js/frappe/list/list_view.js:2448
 msgid "Copy to Clipboard"
 msgstr ""
 
-#: frappe/core/doctype/user/user.js:502
+#: frappe/core/doctype/user/user.js:504
 msgid "Copy token to clipboard"
 msgstr "တိုကင်ကို ကလစ်ဘုတ်သို့ ကူးယူရန်"
 
@@ -5955,7 +5959,7 @@ msgstr "မှန်ကန်သော ဗားရှင်း:"
 msgid "Could not connect to outgoing email server"
 msgstr "အထွက်အီးမေးလ်ဆာဗာသို့ ချိတ်ဆက်၍မရပါ"
 
-#: frappe/model/document.py:1443
+#: frappe/model/document.py:1446
 msgid "Could not find {0}"
 msgstr "{0} ကို ရှာမတွေ့ပါ"
 
@@ -5975,7 +5979,7 @@ msgstr "Chromium ကို စတင်၍မရပါ။ အသေးစိတ�
 msgid "Could not start up:"
 msgstr "စတင်၍မရပါ:"
 
-#: frappe/public/js/frappe/web_form/web_form.js:379
+#: frappe/public/js/frappe/web_form/web_form.js:381
 msgid "Couldn't save, please check the data you have entered"
 msgstr "သိမ်းဆည်း၍မရပါ၊ ထည့်သွင်းထားသော အချက်အလက်များကို စစ်ဆေးပါ"
 
@@ -6062,8 +6066,8 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_filter.js:121
 #: frappe/public/js/frappe/views/file/file_view.js:112
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1324
-#: frappe/public/js/frappe/views/workspace/workspace.js:495
+#: frappe/public/js/frappe/views/reports/query_report.js:1325
+#: frappe/public/js/frappe/views/workspace/workspace.js:490
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "ဖန်တီးရန်"
@@ -6082,7 +6086,7 @@ msgid "Create Card"
 msgstr "ကတ် ဖန်တီးရန်"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:286
-#: frappe/public/js/frappe/views/reports/query_report.js:1251
+#: frappe/public/js/frappe/views/reports/query_report.js:1252
 msgid "Create Chart"
 msgstr "ဇယား ဖန်တီးရန်"
 
@@ -6116,7 +6120,7 @@ msgstr "မှတ်တမ်း ဖန်တီးရန်"
 msgid "Create New"
 msgstr "အသစ် ဖန်တီးရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:539
+#: frappe/public/js/frappe/list/list_view.js:558
 msgctxt "Create a new document from list view"
 msgid "Create New"
 msgstr "အသစ် ဖန်တီးရန်"
@@ -6133,7 +6137,7 @@ msgstr "Kanban Board အသစ်ဖန်တီးရန်"
 msgid "Create Saved Filter"
 msgstr "သိမ်းဆည်းထားသော စစ်ထုတ်မှု ဖန်တီးရန်"
 
-#: frappe/core/doctype/user/user.js:275
+#: frappe/core/doctype/user/user.js:277
 msgid "Create User Email"
 msgstr "အသုံးပြုသူ အီးမေးလ် ဖန်တီးရန်"
 
@@ -6149,6 +6153,11 @@ msgstr "သတိပေးချက် ဖန်တီးရန်"
 msgid "Create a new ..."
 msgstr "အသစ်ဖန်တီးရန် ..."
 
+#: frappe/public/js/frappe/list/list_view.js:311
+msgctxt "Description of a list view shortcut"
+msgid "Create a new document"
+msgstr ""
+
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:228
 msgid "Create a new record"
 msgstr "မှတ်တမ်းအသစ် ဖန်တီးရန်"
@@ -6156,7 +6165,7 @@ msgstr "မှတ်တမ်းအသစ် ဖန်တီးရန်"
 #: frappe/public/js/frappe/form/controls/link.js:505
 #: frappe/public/js/frappe/form/controls/link.js:507
 #: frappe/public/js/frappe/form/link_selector.js:146
-#: frappe/public/js/frappe/list/list_view.js:528
+#: frappe/public/js/frappe/list/list_view.js:547
 #: frappe/public/js/frappe/web_form/web_form_list.js:230
 msgid "Create a new {0}"
 msgstr "{0} အသစ်ဖန်တီးရန်"
@@ -6173,7 +6182,7 @@ msgstr "ပုံနှိပ်ပုံစံ ဖန်တီးရန် သ�
 msgid "Create or Edit Workflow"
 msgstr "Workflow ဖန်တီးရန် သို့မဟုတ် တည်းဖြတ်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:537
+#: frappe/public/js/frappe/list/list_view.js:550
 msgid "Create your first {0}"
 msgstr "သင်၏ ပထမ {0} ကို ဖန်တီးပါ"
 
@@ -6199,11 +6208,11 @@ msgstr "ဖန်တီးသည့်အချိန်"
 msgid "Created By"
 msgstr "ဖန်တီးသူ"
 
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:172
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:174
 msgid "Created By You"
 msgstr "သင်ဖန်တီးထားသည်"
 
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:173
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:175
 msgid "Created By {0}"
 msgstr "{0} မှ ဖန်တီးထားသည်"
 
@@ -6550,7 +6559,7 @@ msgstr "စိတ်ကြိုက်?"
 msgid "Customization"
 msgstr "စိတ်ကြိုက်ပြင်ဆင်ခြင်း"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:383
+#: frappe/public/js/frappe/views/workspace/workspace.js:378
 msgid "Customizations Discarded"
 msgstr "စိတ်ကြိုက်ပြင်ဆင်မှုများ ပယ်ဖျက်ပြီး"
 
@@ -6571,7 +6580,7 @@ msgstr "<b>{0}</b> အတွက် စိတ်ကြိုက်ပြင်ဆ
 msgid "Customize"
 msgstr "စိတ်ကြိုက်ပြင်ဆင်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:1988
+#: frappe/public/js/frappe/list/list_view.js:2007
 msgctxt "Button in list view menu"
 msgid "Customize"
 msgstr "စိတ်ကြိုက်ပြင်ဆင်ရန်"
@@ -6605,7 +6614,7 @@ msgstr "ပုံစံကို စိတ်ကြိုက်ပြင်ဆ�
 msgid "Customize Form Field"
 msgstr "ပုံစံအကွက်ကို စိတ်ကြိုက်ပြင်ဆင်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2014
+#: frappe/public/js/frappe/list/list_view.js:2033
 msgctxt "Customize qucik filters of List View"
 msgid "Customize Quick Filters"
 msgstr "အမြန်စစ်ထုတ်မှုများကို စိတ်ကြိုက်ပြင်ဆင်ရန်"
@@ -7207,11 +7216,11 @@ msgstr "ပုံသေ လုပ်ငန်းခွင်"
 msgid "Default display currency"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1439
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Default for 'Check' type of field {0} must be either '0' or '1'"
 msgstr "'အမှန်ခြစ်' အမျိုးအစားအကွက် {0} ၏ မူရင်းတန်ဖိုးသည် '0' သို့မဟုတ် '1' ဖြစ်ရပါမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1452
+#: frappe/core/doctype/doctype/doctype.py:1461
 msgid "Default value for {0} must be in the list of options."
 msgstr "{0} အတွက် မူရင်းတန်ဖိုးသည် ရွေးချယ်စရာများစာရင်းတွင် ပါဝင်ရမည်။"
 
@@ -7279,7 +7288,7 @@ msgstr "နှောင့်နှေးနေသည်"
 #: frappe/public/js/frappe/form/grid.js:88
 #: frappe/public/js/frappe/form/grid_row_form.js:62
 #: frappe/public/js/frappe/form/toolbar.js:500
-#: frappe/public/js/frappe/views/reports/report_view.js:1854
+#: frappe/public/js/frappe/views/reports/report_view.js:1855
 #: frappe/public/js/frappe/views/treeview.js:338
 #: frappe/public/js/frappe/web_form/web_form_list.js:283
 #: frappe/templates/discussions/reply_card.html:35
@@ -7287,7 +7296,7 @@ msgstr "နှောင့်နှေးနေသည်"
 msgid "Delete"
 msgstr "ဖျက်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2289
+#: frappe/public/js/frappe/list/list_view.js:2308
 msgctxt "Button in list view actions menu"
 msgid "Delete"
 msgstr "ဖျက်ရန်"
@@ -7338,7 +7347,7 @@ msgstr "အားလုံး ဖျက်ပါ"
 msgid "Delete all {0} rows"
 msgstr "အတန်း {0} ခုအားလုံး ဖျက်ပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:978
+#: frappe/public/js/frappe/views/reports/query_report.js:979
 msgid "Delete and Generate New"
 msgstr "ဖျက်ပြီး အသစ်ထုတ်ပါ"
 
@@ -7384,12 +7393,12 @@ msgstr "တပ်ကို ဖျက်ရန်"
 msgid "Delete this record to allow sending to this email address"
 msgstr "ဤအီးမေးလ်လိပ်စာသို့ ပေးပို့ခွင့်ပြုရန် ဤမှတ်တမ်းကို ဖျက်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:2294
+#: frappe/public/js/frappe/list/list_view.js:2313
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} item permanently?"
 msgstr "{0} ခုကို အပြီးအပိုင် ဖျက်မှာလား?"
 
-#: frappe/public/js/frappe/list/list_view.js:2300
+#: frappe/public/js/frappe/list/list_view.js:2319
 msgctxt "Title of confirmation dialog"
 msgid "Delete {0} items permanently?"
 msgstr "{0} အရာများကို အပြီးအပိုင် ဖျက်မလား?"
@@ -7430,7 +7439,7 @@ msgstr "ဖျက်ထားသော အမည်"
 msgid "Deleted!"
 msgstr "ဖျက်ပြီးပါပြီ!"
 
-#: frappe/desk/reportview.py:631
+#: frappe/desk/reportview.py:676
 msgid "Deleting {0}"
 msgstr "{0} ကို ဖျက်နေသည်"
 
@@ -7810,7 +7819,7 @@ msgstr "အကောင့်ဖွင့်ခြင်းများကို
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
 #: frappe/core/doctype/report/report.json frappe/core/doctype/role/role.json
 #: frappe/core/doctype/server_script/server_script.json
-#: frappe/core/doctype/user/user_list.js:14
+#: frappe/core/doctype/user/user_list.js:17
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_style/print_style.json
@@ -7829,7 +7838,7 @@ msgstr "အလိုအလျောက်ပြန်ကြားခြင်း
 #: frappe/desk/page/desktop/desktop.html:62
 #: frappe/public/js/frappe/form/toolbar.js:392
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
-#: frappe/public/js/frappe/views/workspace/workspace.js:376
+#: frappe/public/js/frappe/views/workspace/workspace.js:371
 #: frappe/public/js/frappe/web_form/web_form.js:189
 msgid "Discard"
 msgstr "ပယ်ရန်"
@@ -7926,7 +7935,7 @@ msgstr "အီးမေးလ်ဖြင့် အသုံးပြုသူ�
 msgid "Do not edit headers which are preset in the template"
 msgstr "ပုံစံခွက်တွင် ကြိုတင်သတ်မှတ်ထားသော ခေါင်းစီးများကို မတည်းဖြတ်ပါနှင့်"
 
-#: frappe/public/js/frappe/router.js:629
+#: frappe/public/js/frappe/router.js:612
 msgid "Do not warn me again about {0}"
 msgstr "{0} အကြောင်း ထပ်မသတိပေးပါနှင့်"
 
@@ -8036,7 +8045,7 @@ msgstr "အောက်ပါ အခြေအနေများ၏ DocStatus ပ
 msgid "DocType"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1640
+#: frappe/core/doctype/doctype/doctype.py:1649
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "အကွက် <b>{1}</b> အတွက် ပေးထားသော DocType <b>{0}</b> တွင် Link အကွက် အနည်းဆုံး တစ်ခု ပါရှိရမည်"
 
@@ -8087,11 +8096,11 @@ msgstr "DocType အခြေအနေ"
 msgid "DocType View"
 msgstr "DocType မြင်ကွင်း"
 
-#: frappe/core/doctype/doctype/doctype.py:671
+#: frappe/core/doctype/doctype/doctype.py:680
 msgid "DocType can not be merged"
 msgstr "DocType ကို ပေါင်းစည်း၍မရပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:665
+#: frappe/core/doctype/doctype/doctype.py:674
 msgid "DocType can only be renamed by Administrator"
 msgstr "DocType ကို Administrator သာ အမည်ပြောင်းနိုင်ပါသည်"
 
@@ -8129,7 +8138,7 @@ msgstr "DocType {0} မရှိပါ။"
 msgid "DocType {} not found"
 msgstr "DocType {} ရှာမတွေ့ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1056
+#: frappe/core/doctype/doctype/doctype.py:1065
 msgid "DocType's name should not start or end with whitespace"
 msgstr "DocType ၏အမည်သည် နေရာလွတ်ဖြင့် စတင်ခြင်း သို့မဟုတ် အဆုံးသတ်ခြင်း မဖြစ်သင့်ပါ"
 
@@ -8143,7 +8152,7 @@ msgstr "DocType များကို ပြင်ဆင်၍မရပါ၊ �
 msgid "Doctype"
 msgstr "DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1050
+#: frappe/core/doctype/doctype/doctype.py:1059
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "DocType အမည်သည် {0} စာလုံးအထိ ကန့်သတ်ထားသည် ({1})"
 
@@ -8205,19 +8214,19 @@ msgstr "စာရွက်စာတမ်း ချိတ်ဆက်ခြင�
 msgid "Document Links"
 msgstr "စာရွက်စာတမ်း လင့်ခ်များ"
 
-#: frappe/core/doctype/doctype/doctype.py:1263
+#: frappe/core/doctype/doctype/doctype.py:1272
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "စာရွက်စာတမ်း လင့်ခ်များ အတန်း #{0}: {2} DocType တွင် အကွက် {1} ကို ရှာမတွေ့ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1283
+#: frappe/core/doctype/doctype/doctype.py:1292
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "စာရွက်စာတမ်း လင့်ခ်များ အတန်း #{0}: DocType သို့မဟုတ် အကွက်အမည် မမှန်ကန်ပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1246
+#: frappe/core/doctype/doctype/doctype.py:1255
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr "စာရွက်စာတမ်း လင့်ခ်များ အတန်း #{0}: အတွင်းပိုင်း လင့်ခ်များအတွက် မိဘ DocType လိုအပ်သည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1252
+#: frappe/core/doctype/doctype/doctype.py:1261
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr "စာရွက်စာတမ်း လင့်ခ်များ အတန်း #{0}: အတွင်းပိုင်း လင့်ခ်များအတွက် ဇယားအကွက်အမည် မဖြစ်မနေ လိုအပ်ပါသည်"
 
@@ -8412,7 +8421,7 @@ msgid "Document Types and Permissions"
 msgstr "စာရွက်စာတမ်းအမျိုးအစားများနှင့် ခွင့်ပြုချက်များ"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:2312
+#: frappe/model/document.py:2315
 msgid "Document Unlocked"
 msgstr "စာရွက်စာတမ်း လော့ခ်ဖွင့်ပြီး"
 
@@ -8424,15 +8433,15 @@ msgstr "စာရွက်စာတမ်းကို စစ်ထုတ်မ�
 msgid "Document follow is not enabled for this user."
 msgstr "ဤအသုံးပြုသူအတွက် စာရွက်စာတမ်းခြေရာခံခြင်း ဖွင့်ထားခြင်းမရှိပါ။"
 
-#: frappe/public/js/frappe/list/list_view.js:1351
+#: frappe/public/js/frappe/list/list_view.js:1370
 msgid "Document has been cancelled"
 msgstr "စာရွက်စာတမ်း ပယ်ဖျက်ပြီးပါပြီ"
 
-#: frappe/public/js/frappe/list/list_view.js:1350
+#: frappe/public/js/frappe/list/list_view.js:1369
 msgid "Document has been submitted"
 msgstr "စာရွက်စာတမ်း တင်သွင်းပြီးပါပြီ"
 
-#: frappe/public/js/frappe/list/list_view.js:1349
+#: frappe/public/js/frappe/list/list_view.js:1368
 msgid "Document is in draft state"
 msgstr "စာရွက်စာတမ်းသည် မူကြမ်းအခြေအနေတွင် ရှိသည်"
 
@@ -8573,7 +8582,7 @@ msgstr "ဒိုးနပ်"
 msgid "Double click to edit label"
 msgstr "အညွှန်းကို ပြင်ဆင်ရန် နှစ်ချက်နှိပ်ပါ"
 
-#: frappe/core/doctype/file/file.js:17 frappe/core/doctype/user/user.js:489
+#: frappe/core/doctype/file/file.js:17 frappe/core/doctype/user/user.js:491
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:8
 #: frappe/public/js/frappe/form/grid.js:110
 msgid "Download"
@@ -8604,7 +8613,7 @@ msgstr "ဒေါင်းလုဒ်လင့်ခ်"
 msgid "Download PDF"
 msgstr "PDF ဒေါင်းလုဒ်လုပ်ပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:887
+#: frappe/public/js/frappe/views/reports/query_report.js:888
 msgid "Download Report"
 msgstr "အစီရင်ခံစာ ဒေါင်းလုဒ်လုပ်ပါ"
 
@@ -8822,8 +8831,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:214
 #: frappe/public/js/frappe/form/toolbar.js:791
-#: frappe/public/js/frappe/views/reports/query_report.js:913
-#: frappe/public/js/frappe/views/reports/query_report.js:1928
+#: frappe/public/js/frappe/views/reports/query_report.js:914
+#: frappe/public/js/frappe/views/reports/query_report.js:1924
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:304
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -8834,7 +8843,7 @@ msgstr ""
 msgid "Edit"
 msgstr "တည်းဖြတ်"
 
-#: frappe/public/js/frappe/list/list_view.js:2375
+#: frappe/public/js/frappe/list/list_view.js:2394
 msgctxt "Button in list view actions menu"
 msgid "Edit"
 msgstr "တည်းဖြတ်"
@@ -8873,7 +8882,7 @@ msgstr "စိတ်ကြိုက် HTML တည်းဖြတ်ရန်"
 msgid "Edit DocType"
 msgstr "DocType တည်းဖြတ်ရန်"
 
-#: frappe/public/js/frappe/list/list_view.js:2007
+#: frappe/public/js/frappe/list/list_view.js:2026
 msgctxt "Button in list view menu"
 msgid "Edit DocType"
 msgstr "DocType တည်းဖြတ်ရန်"
@@ -8953,6 +8962,10 @@ msgstr "ဂုဏ်သတ္တိများတည်းဖြတ်ရန်
 msgid "Edit Quick List"
 msgstr "အမြန်စာရင်းတည်းဖြတ်ရန်"
 
+#: frappe/printing/page/print_format_builder/print_format_builder.js:414
+msgid "Edit Section"
+msgstr ""
+
 #: frappe/public/js/frappe/widgets/widget_dialog.js:40
 msgid "Edit Shortcut"
 msgstr "ဖြတ်လမ်းတည်းဖြတ်ရန်"
@@ -8984,7 +8997,7 @@ msgstr "{0} DocType ကိုတည်းဖြတ်ရန်"
 msgid "Edit to add content"
 msgstr "အကြောင်းအရာထည့်ရန် တည်းဖြတ်ပါ"
 
-#: frappe/public/js/frappe/web_form/web_form.js:468
+#: frappe/public/js/frappe/web_form/web_form.js:470
 msgctxt "Button in web form"
 msgid "Edit your response"
 msgstr "သင့်တုံ့ပြန်မှုကို တည်းဖြတ်ရန်"
@@ -8993,7 +9006,7 @@ msgstr "သင့်တုံ့ပြန်မှုကို တည်းဖ�
 msgid "Edit your workflow visually using the Workflow Builder."
 msgstr "Workflow Builder ကို အသုံးပြု၍ သင့် workflow ကို မြင်သာအောင် တည်းဖြတ်ပါ။"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:775
+#: frappe/public/js/frappe/views/reports/report_view.js:776
 #: frappe/public/js/frappe/widgets/widget_dialog.js:52
 msgid "Edit {0}"
 msgstr "{0} ကို တည်းဖြတ်ပါ"
@@ -9308,7 +9321,7 @@ msgstr "အီးမေးလ်ကို spam အဖြစ် အမှတ်�
 msgid "Email has been moved to trash"
 msgstr "အီးမေးလ်ကို အမှိုက်ပုံးသို့ ရွှေ့ထားသည်"
 
-#: frappe/core/doctype/user/user.js:277
+#: frappe/core/doctype/user/user.js:279
 msgid "Email is mandatory to create User Email"
 msgstr "အသုံးပြုသူ အီးမေးလ် ဖန်တီးရန် အီးမေးလ် မဖြစ်မနေ လိုအပ်သည်"
 
@@ -9363,7 +9376,7 @@ msgstr "အီးမေးလ်များကို လုပ်ငန်း�
 msgid "Embed code copied"
 msgstr "ထည့်သွင်းကုဒ် ကူးယူပြီးပါပြီ"
 
-#: frappe/database/query.py:2452
+#: frappe/database/query.py:2458
 msgid "Empty alias is not allowed"
 msgstr "အလွတ် alias ခွင့်ပြုမထားပါ"
 
@@ -9371,7 +9384,7 @@ msgstr "အလွတ် alias ခွင့်ပြုမထားပါ"
 msgid "Empty column"
 msgstr "ကော်လံအလွတ်"
 
-#: frappe/database/query.py:2393
+#: frappe/database/query.py:2399
 msgid "Empty string arguments are not allowed"
 msgstr "အလွတ် string arguments ခွင့်ပြုမထားပါ"
 
@@ -9802,7 +9815,7 @@ msgstr "ညီမျှ"
 msgid "Error"
 msgstr "အမှား"
 
-#: frappe/public/js/frappe/web_form/web_form.js:260
+#: frappe/public/js/frappe/web_form/web_form.js:262
 msgctxt "Title of error message in web form"
 msgid "Error"
 msgstr "အမှား"
@@ -9858,7 +9871,7 @@ msgstr "Header/Footer Script တွင် အမှား"
 msgid "Error in Notification"
 msgstr "အသိပေးချက်တွင် အမှား"
 
-#: frappe/utils/pdf.py:60
+#: frappe/utils/pdf.py:79
 msgid "Error in print format on line {0}: {1}"
 msgstr "ပရင့်ပုံစံတွင် စာကြောင်း {0} ၌ အမှား: {1}"
 
@@ -9962,7 +9975,7 @@ msgstr "ဖြစ်ရပ် အမျိုးအစား"
 msgid "Events"
 msgstr "ဖြစ်ရပ်များ"
 
-#: frappe/desk/doctype/event/event.py:327
+#: frappe/desk/doctype/event/event.py:333
 msgid "Events in Today's Calendar"
 msgstr "ယနေ့ ပြက္ခဒိန်ရှိ ဖြစ်ရပ်များ"
 
@@ -10055,7 +10068,7 @@ msgstr "ကုဒ် လုပ်ဆောင်နေသည်"
 msgid "Executing..."
 msgstr "လုပ်ဆောင်နေသည်..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2296
+#: frappe/public/js/frappe/views/reports/query_report.js:2292
 msgid "Execution Time: {0} sec"
 msgstr "လုပ်ဆောင်ချိန်: {0} စက္ကန့်"
 
@@ -10076,7 +10089,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "ချဲ့ရန်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2278
+#: frappe/public/js/frappe/views/reports/query_report.js:2274
 #: frappe/public/js/frappe/views/treeview.js:134
 msgid "Expand All"
 msgstr "အားလုံးချဲ့ရန်"
@@ -10150,13 +10163,13 @@ msgstr "QR Code ပုံ စာမျက်နှာ သက်တမ်းက�
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1972
-#: frappe/public/js/frappe/views/reports/report_view.js:1734
+#: frappe/public/js/frappe/views/reports/query_report.js:1968
+#: frappe/public/js/frappe/views/reports/report_view.js:1735
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
 msgstr "ထုတ်ယူမည်"
 
-#: frappe/public/js/frappe/list/list_view.js:2417
+#: frappe/public/js/frappe/list/list_view.js:2436
 msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "ထုတ်ယူမည်"
@@ -10200,11 +10213,11 @@ msgstr "အစီရင်ခံစာ တင်ပို့ရန်: {0}"
 msgid "Export Type"
 msgstr "ထုတ်ယူမှုအမျိုးအစား"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1745
+#: frappe/public/js/frappe/views/reports/report_view.js:1746
 msgid "Export all matching rows?"
 msgstr "ကိုက်ညီသောအတန်းအားလုံးကို ထုတ်ယူမလား?"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1755
+#: frappe/public/js/frappe/views/reports/report_view.js:1756
 msgid "Export all {0} rows?"
 msgstr "အတန်း {0} ခုလုံးကို ထုတ်ယူမလား?"
 
@@ -10278,7 +10291,7 @@ msgstr "ပြင်ပ"
 
 #. Label of the external_link (Data) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:452
+#: frappe/public/js/frappe/views/workspace/workspace.js:447
 msgid "External Link"
 msgstr "ပြင်ပ လင့်ခ်"
 
@@ -10381,7 +10394,7 @@ msgstr "သော့ {0} ကုဒ်ဖြေရန် မအောင်မြ
 msgid "Failed to delete communication"
 msgstr "ဆက်သွယ်မှုကို ဖျက်ရန် မအောင်မြင်ပါ"
 
-#: frappe/desk/reportview.py:648
+#: frappe/desk/reportview.py:693
 msgid "Failed to delete {0} documents: {1}"
 msgstr "စာရွက်စာတမ်း {0} ခုကို ဖျက်ရန် မအောင်မြင်ပါ: {1}"
 
@@ -10542,7 +10555,7 @@ msgstr "{0} မှ အကွက်များကို ရယူနေသည်
 #: frappe/public/js/frappe/list/bulk_operations.js:327
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2031
+#: frappe/public/js/frappe/views/reports/query_report.js:2027
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -10552,7 +10565,7 @@ msgstr "အကွက်"
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "\"route\" အကွက်သည် ဝဘ်မြင်ကွင်းများအတွက် မဖြစ်မနေ လိုအပ်ပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1589
+#: frappe/core/doctype/doctype/doctype.py:1598
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "\"Website Search Field\" သတ်မှတ်ထားပါက \"title\" အကွက်သည် မဖြစ်မနေ ဖြည့်ရမည်။"
 
@@ -10569,7 +10582,7 @@ msgstr "<code>{0}</code> အကွက်ကို {1} တွင် ရှာမ�
 msgid "Field Description"
 msgstr "အကွက်ဖော်ပြချက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1129
+#: frappe/core/doctype/doctype/doctype.py:1138
 msgid "Field Missing"
 msgstr "အကွက်ပျောက်ဆုံးနေသည်"
 
@@ -10625,7 +10638,7 @@ msgstr "အကွက် {0} သည် {1} တွင် မရှိပါ"
 msgid "Field {0} is referring to non-existing doctype {1}."
 msgstr "အကွက် {0} သည် မရှိသော DocType {1} ကို ရည်ညွှန်းနေပါသည်။"
 
-#: frappe/core/doctype/doctype/doctype.py:1717
+#: frappe/core/doctype/doctype/doctype.py:1726
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "အကွက် {0} သည် virtual DocType ကို ပံ့ပိုးရန် virtual အကွက်ဖြစ်ရမည်။"
 
@@ -10660,7 +10673,7 @@ msgstr "အကွက်အမည်"
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "အကွက်အမည် '{0}' သည် {3} ရှိ {2} အမည်ရှိ {1} နှင့် ပဋိပက္ခဖြစ်နေပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1128
+#: frappe/core/doctype/doctype/doctype.py:1137
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "အလိုအလျောက်အမည်ပေးခြင်းကို ဖွင့်ရန် {0} ဟုခေါ်သော အကွက်အမည် ရှိရပါမည်"
 
@@ -10684,7 +10697,7 @@ msgstr "အကွက်အမည် {0} အကြိမ်များစွာ 
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "အကွက်အမည် {0} တွင် {1} ကဲ့သို့ အထူးအက္ခရာများ ပါဝင်၍မရပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:2040
+#: frappe/core/doctype/doctype/doctype.py:2049
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "အကွက်အမည် {0} သည် meta အရာဝတ္ထုနှင့် ပဋိပက္ခဖြစ်နေပါသည်"
 
@@ -11005,7 +11018,7 @@ msgstr "စစ်ထုတ်မှုများကို <code>filters</code>
 msgid "Filters {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1523
+#: frappe/public/js/frappe/views/reports/report_view.js:1524
 msgid "Filters:"
 msgstr "စစ်ထုတ်မှုများ:"
 
@@ -11108,11 +11121,11 @@ msgstr "ဒဿမ တိကျမှု"
 msgid "Fold"
 msgstr "ခေါက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1513
+#: frappe/core/doctype/doctype/doctype.py:1522
 msgid "Fold can not be at the end of the form"
 msgstr "ခေါက်သည် ဖောင်၏အဆုံးတွင် မရှိနိုင်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1511
+#: frappe/core/doctype/doctype/doctype.py:1520
 msgid "Fold must come before a Section Break"
 msgstr "ခေါက်သည် အပိုင်းခွဲခြင်း မတိုင်မီ ရှိရမည်"
 
@@ -11162,11 +11175,11 @@ msgstr "စာရွက်စာတမ်း {0} ကို စောင့်က
 msgid "Following documents are linked with {0}"
 msgstr "အောက်ပါ စာရွက်စာတမ်းများသည် {0} နှင့် ချိတ်ဆက်ထားသည်"
 
-#: frappe/website/doctype/web_form/web_form.py:111
+#: frappe/website/doctype/web_form/web_form.py:114
 msgid "Following fields are missing:"
 msgstr "အောက်ပါ အကွက်များ ပျောက်ဆုံးနေသည်-"
 
-#: frappe/public/js/frappe/ui/field_group.js:181
+#: frappe/public/js/frappe/ui/field_group.js:184
 msgid "Following fields have invalid values:"
 msgstr "အောက်ပါ အကွက်များတွင် မမှန်ကန်သော တန်ဖိုးများ ရှိသည်-"
 
@@ -11174,7 +11187,7 @@ msgstr "အောက်ပါ အကွက်များတွင် မမှ�
 msgid "Following fields have missing values"
 msgstr "အောက်ပါ အကွက်များတွင် တန်ဖိုးများ ပျောက်ဆုံးနေသည်"
 
-#: frappe/public/js/frappe/ui/field_group.js:168
+#: frappe/public/js/frappe/ui/field_group.js:171
 msgid "Following fields have missing values:"
 msgstr "အောက်ပါ အကွက်များတွင် တန်ဖိုးများ ပျောက်ဆုံးနေသည်-"
 
@@ -11342,7 +11355,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 msgstr "နှိုင်းယှဉ်ရန် >5, <10 သို့မဟုတ် =324 ကို အသုံးပြုပါ။\n"
 "အပိုင်းအခြားများအတွက် 5:10 ကို အသုံးပြုပါ (5 နှင့် 10 ကြားရှိ တန်ဖိုးများအတွက်)။"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2293
+#: frappe/public/js/frappe/views/reports/query_report.js:2289
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "နှိုင်းယှဉ်ရန် >5, <10 သို့မဟုတ် =324 ကို အသုံးပြုပါ။ အပိုင်းအခြားများအတွက် 5:10 ကို အသုံးပြုပါ (5 နှင့် 10 ကြားရှိ တန်ဖိုးများအတွက်)။"
 
@@ -11379,7 +11392,7 @@ msgstr "လိပ်စာအများအတွက်၊ လိပ်စာ�
 msgid "For updating, you can update only selective columns."
 msgstr "အပ်ဒိတ်လုပ်ရန်အတွက်၊ ရွေးချယ်ထားသော ကော်လံများကိုသာ အပ်ဒိတ်လုပ်နိုင်ပါသည်။"
 
-#: frappe/core/doctype/doctype/doctype.py:1834
+#: frappe/core/doctype/doctype/doctype.py:1843
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "{2} ရှိ {3} အတန်းတွင် {1} အဆင့်၌ {0} အတွက်"
 
@@ -11529,7 +11542,7 @@ msgstr "မူဘောင်"
 #. Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 #: frappe/www/login.html:67 frappe/www/login.html:166 frappe/www/login.py:50
-#: frappe/www/login.py:146
+#: frappe/www/login.py:147
 msgid "Frappe"
 msgstr ""
 
@@ -11635,7 +11648,7 @@ msgstr "ရက်စွဲမှ"
 msgid "From Date Field"
 msgstr "ရက်စွဲအကွက်မှ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1992
+#: frappe/public/js/frappe/views/reports/query_report.js:1988
 msgid "From Document Type"
 msgstr "စာရွက်စာတမ်းအမျိုးအစားမှ"
 
@@ -11702,7 +11715,7 @@ msgstr "လုပ်ဆောင်ချက် အခြေခံ၍"
 msgid "Function {0} is not whitelisted."
 msgstr "လုပ်ဆောင်ချက် {0} သည် ခွင့်ပြုစာရင်းတွင် မပါဝင်ပါ။"
 
-#: frappe/database/query.py:2297
+#: frappe/database/query.py:2303
 msgid "Function {0} requires arguments but none were provided"
 msgstr "လုပ်ဆောင်ချက် {0} သည် အချက်အလက်များ လိုအပ်သော်လည်း မည်သည့်အရာမျှ ပေးမထားပါ"
 
@@ -11767,7 +11780,7 @@ msgstr "အထွေထွေ"
 msgid "Generate Keys"
 msgstr "သော့များ ထုတ်လုပ်ရန်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:907
+#: frappe/public/js/frappe/views/reports/query_report.js:908
 msgid "Generate New Report"
 msgstr "အစီရင်ခံစာ အသစ်ထုတ်မည်"
 
@@ -11781,7 +11794,7 @@ msgstr "ကျပန်း စကားဝှက် ထုတ်လုပ်ရ�
 msgid "Generate Separate Documents For Each Assignee"
 msgstr "တာဝန်ပေးအပ်ခံရသူတစ်ဦးစီအတွက် သီးခြားစာရွက်စာတမ်းများ ထုတ်လုပ်ပါ"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:524
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:538
 #: frappe/public/js/frappe/utils/utils.js:2109
 msgid "Generate Tracking URL"
 msgstr "ခြေရာခံ URL ဖန်တီးရန်"
@@ -12549,7 +12562,7 @@ msgstr "ဝှက်ထားသော"
 msgid "Hidden Fields"
 msgstr "ဝှက်ထားသော အကွက်များ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1777
+#: frappe/public/js/frappe/views/reports/query_report.js:1774
 msgid "Hidden columns include: <br> {0}"
 msgstr "ဝှက်ထားသော ကော်လံများတွင် ပါဝင်သည်: <br> {0}"
 
@@ -12810,16 +12823,16 @@ msgstr ""
 #: frappe/public/js/frappe/data_import/data_exporter.js:371
 #: frappe/public/js/frappe/data_import/data_exporter.js:386
 #: frappe/public/js/frappe/list/list_settings.js:340
-#: frappe/public/js/frappe/list/list_view.js:408
-#: frappe/public/js/frappe/list/list_view.js:472
-#: frappe/public/js/frappe/list/list_view.js:2467
+#: frappe/public/js/frappe/list/list_view.js:427
+#: frappe/public/js/frappe/list/list_view.js:491
+#: frappe/public/js/frappe/list/list_view.js:2486
 #: frappe/public/js/frappe/model/meta.js:208
 #: frappe/public/js/frappe/model/model.js:122
 msgid "ID"
 msgstr ""
 
-#: frappe/desk/reportview.py:533
-#: frappe/public/js/frappe/views/reports/report_view.js:1078
+#: frappe/desk/reportview.py:564
+#: frappe/public/js/frappe/views/reports/report_view.js:1079
 msgctxt "Label of name column in report"
 msgid "ID"
 msgstr ""
@@ -12898,7 +12911,8 @@ msgstr "IP လိပ်စာ"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:484
+#: frappe/public/js/frappe/views/workspace/workspace.js:479
+#: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Icon"
 msgstr "အိုင်ကွန်"
@@ -12953,7 +12967,7 @@ msgstr "တင်းကျပ်သော အသုံးပြုသူ ခွ�
 msgid "If Checked workflow status will not override status in list view"
 msgstr "အမှန်ခြစ်ထားပါက လုပ်ငန်းစဉ်အခြေအနေသည် စာရင်းမြင်ကွင်းရှိ အခြေအနေကို အစားထိုးမည်မဟုတ်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1846
+#: frappe/core/doctype/doctype/doctype.py:1855
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
 #: frappe/public/js/frappe/roles_editor.js:103
 msgid "If Owner"
@@ -13107,7 +13121,7 @@ msgstr "အသုံးပြုသူတွင် အခန်းကဏ္ဍ�
 msgid "If these instructions where not helpful, please add in your suggestions on GitHub Issues."
 msgstr "ဤညွှန်ကြားချက်များ အသုံးဝင်ခြင်းမရှိပါက GitHub Issues တွင် သင့်အကြံပြုချက်များကို ထည့်သွင်းပါ။"
 
-#: frappe/core/doctype/user/user.py:1181
+#: frappe/core/doctype/user/user.py:1189
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "ဤအီးမေးလ်သည် ကျွန်ုပ်တို့ထံတွင် မှတ်ပုံတင်ထားပါက စကားဝှက်ပြန်လည်သတ်မှတ်ခြင်း ညွှန်ကြားချက်များကို ပို့ပြီးဖြစ်ပါသည်။ သင်၏ Inbox ကို စစ်ဆေးပါ။"
 
@@ -13273,11 +13287,11 @@ msgstr "ပုံမြင်ကွင်း"
 msgid "Image Width (px)"
 msgstr "ပုံအကျယ် (px)"
 
-#: frappe/core/doctype/doctype/doctype.py:1569
+#: frappe/core/doctype/doctype/doctype.py:1578
 msgid "Image field must be a valid fieldname"
 msgstr "ပုံအကွက်သည် မှန်ကန်သော အကွက်အမည်ဖြစ်ရပါမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1571
+#: frappe/core/doctype/doctype/doctype.py:1580
 msgid "Image field must be of type Attach Image"
 msgstr "ပုံအကွက်သည် ပုံပူးတွဲရန် အမျိုးအစားဖြစ်ရပါမည်"
 
@@ -13299,11 +13313,11 @@ msgstr "ပုံများ"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/core/doctype/user/user.js:383
+#: frappe/core/doctype/user/user.js:385
 msgid "Impersonate"
 msgstr "အယောင်ဆောင်ရန်"
 
-#: frappe/core/doctype/user/user.js:410
+#: frappe/core/doctype/user/user.js:412
 msgid "Impersonate as {0}"
 msgstr "{0} အဖြစ် အယောင်ဆောင်ရန်"
 
@@ -13334,7 +13348,7 @@ msgstr "သွယ်ဝိုက်"
 msgid "Import"
 msgstr "တင်သွင်း"
 
-#: frappe/public/js/frappe/list/list_view.js:1952
+#: frappe/public/js/frappe/list/list_view.js:1971
 msgctxt "Button in list view menu"
 msgid "Import"
 msgstr "တင်သွင်း"
@@ -13557,15 +13571,15 @@ msgid "Include Web View Link in Email"
 msgstr "အီးမေးလ်တွင် ဝဘ်ကြည့်ရှုမှု လင့်ခ်ပါဝင်စေရန်"
 
 #: frappe/public/js/frappe/form/print_utils.js:73
-#: frappe/public/js/frappe/views/reports/query_report.js:1751
+#: frappe/public/js/frappe/views/reports/query_report.js:1748
 msgid "Include filters"
 msgstr "စစ်ထုတ်မှုများ ပါဝင်စေရန်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1773
+#: frappe/public/js/frappe/views/reports/query_report.js:1770
 msgid "Include hidden columns"
 msgstr "ဝှက်ထားသော ကော်လံများ ပါဝင်စေရန်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1743
+#: frappe/public/js/frappe/views/reports/query_report.js:1740
 msgid "Include indentation"
 msgstr "အကွက်ချခြင်း ပါဝင်စေရန်"
 
@@ -13616,7 +13630,7 @@ msgstr "Virtual Doctype အကောင်အထည်ဖော်မှု မ�
 msgid "Incomplete login details"
 msgstr "ဝင်ရောက်ရန် အသေးစိတ်အချက်အလက် မပြည့်စုံပါ"
 
-#: frappe/email/smtp.py:109
+#: frappe/email/smtp.py:110
 msgid "Incorrect Configuration"
 msgstr "မမှန်ကန်သော ပြင်ဆင်သတ်မှတ်မှု"
 
@@ -13636,11 +13650,11 @@ msgstr "မမှန်ကန်သော အတည်ပြုကုဒ်"
 msgid "Incorrect configuration"
 msgstr "မမှန်ကန်သော ပြင်ဆင်သတ်မှတ်မှု"
 
-#: frappe/model/document.py:1901
+#: frappe/model/document.py:1904
 msgid "Incorrect value in row {0}:"
 msgstr ""
 
-#: frappe/model/document.py:1903
+#: frappe/model/document.py:1906
 msgid "Incorrect value:"
 msgstr ""
 
@@ -13657,7 +13671,7 @@ msgstr "အစွန်အနား"
 #: frappe/custom/doctype/custom_field/custom_field.json frappe/model/meta.py:55
 #: frappe/public/js/frappe/model/meta.js:211
 #: frappe/public/js/frappe/model/model.js:124
-#: frappe/public/js/frappe/views/reports/report_view.js:1099
+#: frappe/public/js/frappe/views/reports/report_view.js:1100
 msgid "Index"
 msgstr "အညွှန်း"
 
@@ -13692,7 +13706,7 @@ msgstr "ညွှန်ပြချက်"
 msgid "Indicator Color"
 msgstr "ညွှန်ပြချက် အရောင်"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:489
+#: frappe/public/js/frappe/views/workspace/workspace.js:484
 msgid "Indicator color"
 msgstr "ညွှန်ပြချက် အရောင်"
 
@@ -13734,7 +13748,7 @@ msgstr "အပေါ်တွင် ထည့်သွင်းပါ"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2037
+#: frappe/public/js/frappe/views/reports/query_report.js:2033
 msgid "Insert After"
 msgstr "နောက်တွင် ထည့်သွင်းပါ"
 
@@ -13934,7 +13948,7 @@ msgstr "မမှန်ကန်ပါ"
 #: frappe/public/js/form_builder/utils.js:218
 #: frappe/public/js/frappe/form/grid_row.js:840
 #: frappe/public/js/frappe/form/layout.js:806
-#: frappe/public/js/frappe/views/reports/report_view.js:810
+#: frappe/public/js/frappe/views/reports/report_view.js:811
 msgid "Invalid \"depends_on\" expression"
 msgstr "\"depends_on\" ဖော်ပြချက် မမှန်ကန်ပါ"
 
@@ -13962,11 +13976,11 @@ msgstr "ကုဒ် မမှန်ကန်ပါ။ ထပ်မံကြိ�
 msgid "Invalid Condition: {}"
 msgstr "အခြေအနေ မမှန်ကန်ပါ: {}"
 
-#: frappe/email/smtp.py:141
+#: frappe/email/smtp.py:142
 msgid "Invalid Credentials"
 msgstr "အထောက်အထားများ မမှန်ကန်ပါ"
 
-#: frappe/email/smtp.py:143
+#: frappe/email/smtp.py:144
 msgid "Invalid Credentials for Email Account: {0}"
 msgstr "အီးမေးလ်အကောင့်အတွက် အထောက်အထားများ မမှန်ကန်ပါ: {0}"
 
@@ -13986,8 +14000,8 @@ msgstr "မမှန်ကန်သော DocType: {0}"
 msgid "Invalid Doctype"
 msgstr "မမှန်ကန်သော Doctype"
 
-#: frappe/core/doctype/doctype/doctype.py:1326
 #: frappe/core/doctype/doctype/doctype.py:1335
+#: frappe/core/doctype/doctype/doctype.py:1344
 msgid "Invalid Fieldname"
 msgstr "မမှန်ကန်သော အကွက်အမည်"
 
@@ -14039,16 +14053,16 @@ msgstr "မမှန်ကန်သော အမည်ပေးခြင်း �
 msgid "Invalid Operation"
 msgstr "မမှန်ကန်သော လုပ်ဆောင်ချက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1704
-#: frappe/core/doctype/doctype/doctype.py:1712
+#: frappe/core/doctype/doctype/doctype.py:1713
+#: frappe/core/doctype/doctype/doctype.py:1721
 msgid "Invalid Option"
 msgstr "မမှန်ကန်သော ရွေးချယ်စရာ"
 
-#: frappe/email/smtp.py:108
+#: frappe/email/smtp.py:109
 msgid "Invalid Outgoing Mail Server or Port: {0}"
 msgstr "မမှန်ကန်သော အထွက်မေးလ်ဆာဗာ သို့မဟုတ် ပို့တ်: {0}"
 
-#: frappe/email/doctype/auto_email_report/auto_email_report.py:208
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:210
 msgid "Invalid Output Format"
 msgstr "မမှန်ကန်သော အထွက်ပုံစံ"
 
@@ -14060,7 +14074,7 @@ msgstr "မမှန်ကန်သော အစားထိုးခြင်�
 msgid "Invalid Parameters."
 msgstr "ဘောင်များ မမှန်ကန်ပါ။"
 
-#: frappe/core/doctype/user/user.py:968 frappe/www/update-password.html:148
+#: frappe/core/doctype/user/user.py:973 frappe/www/update-password.html:148
 #: frappe/www/update-password.html:169 frappe/www/update-password.html:171
 #: frappe/www/update-password.html:272
 msgid "Invalid Password"
@@ -14079,7 +14093,7 @@ msgstr "တောင်းဆိုချက် မမှန်ကန်ပါ"
 msgid "Invalid Search Field {0}"
 msgstr "ရှာဖွေရေး အကွက် {0} မမှန်ကန်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1266
+#: frappe/core/doctype/doctype/doctype.py:1275
 msgid "Invalid Table Fieldname"
 msgstr "ဇယား အကွက်အမည် မမှန်ကန်ပါ"
 
@@ -14097,7 +14111,7 @@ msgstr "မမှန်ကန်သော URL"
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "အသုံးပြုသူအမည် သို့မဟုတ် Support စကားဝှက် မမှန်ကန်ပါ။ ပြင်ဆင်၍ ထပ်မံကြိုးစားပါ။"
 
-#: frappe/public/js/frappe/ui/field_group.js:179
+#: frappe/public/js/frappe/ui/field_group.js:182
 msgid "Invalid Values"
 msgstr "တန်ဖိုးများ မမှန်ကန်ပါ"
 
@@ -14109,7 +14123,7 @@ msgstr "Webhook Secret မမှန်ကန်ပါ"
 msgid "Invalid aggregate function"
 msgstr "စုစည်းမှုလုပ်ဆောင်ချက် မမှန်ကန်ပါ"
 
-#: frappe/database/query.py:2458
+#: frappe/database/query.py:2464
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Alias ပုံစံ မမှန်ကန်ပါ: {0}။ Alias သည် ရိုးရှင်းသော identifier ဖြစ်ရပါမည်။"
 
@@ -14117,13 +14131,17 @@ msgstr "Alias ပုံစံ မမှန်ကန်ပါ: {0}။ Alias သ�
 msgid "Invalid app"
 msgstr "အက်ပ် မမှန်ကန်ပါ"
 
-#: frappe/database/query.py:2418 frappe/database/query.py:2434
+#: frappe/database/query.py:2424 frappe/database/query.py:2440
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Argument ပုံစံ မမှန်ကန်ပါ: {0}။ ကိုးကားထားသော string literal များ သို့မဟုတ် ရိုးရှင်းသော အကွက်အမည်များသာ ခွင့်ပြုပါသည်။"
 
-#: frappe/database/query.py:2382
+#: frappe/database/query.py:2388
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Argument အမျိုးအစား မမှန်ကန်ပါ: {0}။ string များ၊ ကိန်းဂဏန်းများ၊ dict များနှင့် None သာ ခွင့်ပြုပါသည်။"
+
+#: frappe/utils/response.py:289
+msgid "Invalid backup path"
+msgstr ""
 
 #: frappe/database/query.py:867
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
@@ -14141,7 +14159,7 @@ msgstr "အဆင့်ဆင့် စစ်ထုတ်မှုများ�
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "စီရန်တွင် လမ်းကြောင်း မမှန်ကန်ပါ: {0}။ 'ASC' သို့မဟုတ် 'DESC' ဖြစ်ရပါမည်။"
 
-#: frappe/model/document.py:1232 frappe/model/document.py:1246
+#: frappe/model/document.py:1235 frappe/model/document.py:1249
 msgid "Invalid docstatus"
 msgstr "docstatus မမှန်ကန်ပါ"
 
@@ -14157,7 +14175,7 @@ msgstr "Workflow Update Value တွင် မမှန်ကန်သော ဖ
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "စစ်ထုတ်မှု {0} ({1}) တွင် မမှန်ကန်သော ဖော်ပြချက် သတ်မှတ်ထားသည်"
 
-#: frappe/database/query.py:2185
+#: frappe/database/query.py:2191
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "ရွေးချယ် အတွက် မမှန်ကန်သော အကွက်ပုံစံ: {0}။ အကွက်အမည်များသည် ရိုးရှင်း၊ backtick ပါသော၊ table-qualified၊ aliased သို့မဟုတ် '*' ဖြစ်ရမည်။"
 
@@ -14165,7 +14183,7 @@ msgstr "ရွေးချယ် အတွက် မမှန်ကန်သေ�
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "{0} တွင် မမှန်ကန်သော အကွက်ပုံစံ: {1}။ 'field'၊ 'link_field.field' သို့မဟုတ် 'child_table.field' ကို အသုံးပြုပါ။"
 
-#: frappe/utils/data.py:2302
+#: frappe/utils/data.py:2310
 msgid "Invalid field name {0}"
 msgstr "အကွက်အမည် မမှန်ကန်ပါ {0}"
 
@@ -14173,7 +14191,7 @@ msgstr "အကွက်အမည် မမှန်ကန်ပါ {0}"
 msgid "Invalid field type: {0}"
 msgstr "အကွက်အမျိုးအစား မမှန်ကန်ပါ: {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1137
+#: frappe/core/doctype/doctype/doctype.py:1146
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "autoname တွင် မမှန်ကန်သော အကွက်အမည် '{0}'"
 
@@ -14193,7 +14211,7 @@ msgstr "စစ်ထုတ်မှု အကွက်ပုံစံ မမှ�
 msgid "Invalid filter: {0}"
 msgstr "စစ်ထုတ်မှု မမှန်ကန်ပါ: {0}"
 
-#: frappe/database/query.py:2302
+#: frappe/database/query.py:2308
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "လုပ်ဆောင်ချက် အငြင်းအမျိုးအစား မမှန်ကန်ပါ: {0}။ strings, numbers, lists နှင့် None သာ ခွင့်ပြုထားသည်။"
 
@@ -14222,7 +14240,7 @@ msgstr "အမည်ပေးစနစ် မမှန်ကန်ပါ {}: အ
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "အမည်ပေးစနစ် မမှန်ကန်ပါ {}: ကိန်းဂဏန်းနေရာယူများ၏ ရှေ့တွင် အစက် (.) ပျောက်ဆုံးနေသည်။ <b>ABCD.#####</b> ကဲ့သို့ ပုံစံကို အသုံးပြုပါ။"
 
-#: frappe/database/query.py:2374
+#: frappe/database/query.py:2380
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "မမှန်ကန်သော အထပ်ထပ် ဖော်ပြချက်: အဘိဓာန်သည် လုပ်ဆောင်ချက် သို့မဟုတ် အော်ပရေတာကို ကိုယ်စားပြုရမည်"
 
@@ -14271,7 +14289,7 @@ msgstr "အသုံးပြုသူအမည် သို့မဟုတ် �
 msgid "Invalid value specified for UUID: {}"
 msgstr "UUID အတွက် မမှန်ကန်သော တန်ဖိုး သတ်မှတ်ထားသည်: {}"
 
-#: frappe/public/js/frappe/web_form/web_form.js:249
+#: frappe/public/js/frappe/web_form/web_form.js:251
 msgctxt "Error message in web form"
 msgid "Invalid values for fields:"
 msgstr "အကွက်များအတွက် မမှန်ကန်သော တန်ဖိုးများ-"
@@ -14280,11 +14298,11 @@ msgstr "အကွက်များအတွက် မမှန်ကန်သ�
 msgid "Invalid wkhtmltopdf version"
 msgstr "wkhtmltopdf ဗားရှင်း မမှန်ကန်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1627
+#: frappe/core/doctype/doctype/doctype.py:1636
 msgid "Invalid {0} condition"
 msgstr "{0} အခြေအနေ မမှန်ကန်ပါ"
 
-#: frappe/database/query.py:2263
+#: frappe/database/query.py:2269
 msgid "Invalid {0} dictionary format"
 msgstr "{0} အဘိဓာန် ပုံစံ မမှန်ကန်ပါ"
 
@@ -14489,7 +14507,7 @@ msgstr "အများသုံးဖြစ်သည်"
 msgid "Is Published Field"
 msgstr "ထုတ်ဝေထားသောအကွက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1578
+#: frappe/core/doctype/doctype/doctype.py:1587
 msgid "Is Published Field must be a valid fieldname"
 msgstr "ထုတ်ဝေထားသောအကွက်သည် တရားဝင်အကွက်အမည်ဖြစ်ရပါမည်"
 
@@ -15139,11 +15157,11 @@ msgstr "နောက်ဆုံး ရက် 90 ရက်"
 msgid "Last Active"
 msgstr "နောက်ဆုံး တက်ကြွချိန်"
 
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:161
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:163
 msgid "Last Edited by You"
 msgstr "သင်နောက်ဆုံးတည်းဖြတ်ခဲ့သည်"
 
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:162
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:164
 msgid "Last Edited by {0}"
 msgstr "{0} မှ နောက်ဆုံးတည်းဖြတ်ခဲ့သည်"
 
@@ -15515,7 +15533,7 @@ msgstr "နှစ်သက်သည်"
 msgid "Liked By"
 msgstr "နှစ်သက်သူ"
 
-#: frappe/public/js/frappe/list/list_view.js:785
+#: frappe/public/js/frappe/list/list_view.js:804
 msgid "Liked by me"
 msgstr "ကျွန်ုပ်နှစ်သက်သော"
 
@@ -15659,7 +15677,7 @@ msgstr "လင့်ခ် ခေါင်းစဉ်"
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:444
+#: frappe/public/js/frappe/views/workspace/workspace.js:439
 #: frappe/public/js/frappe/widgets/widget_dialog.js:281
 #: frappe/public/js/frappe/widgets/widget_dialog.js:427
 msgid "Link To"
@@ -15677,7 +15695,7 @@ msgstr "အတန်းတွင် လင့်ခ် သို့"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:436
+#: frappe/public/js/frappe/views/workspace/workspace.js:431
 #: frappe/public/js/frappe/widgets/widget_dialog.js:273
 msgid "Link Type"
 msgstr "လင့်ခ် အမျိုးအစား"
@@ -15775,7 +15793,7 @@ msgstr "စာရင်းစစ်ထုတ်မှု"
 msgid "List Settings"
 msgstr "စာရင်းဆက်တင်များ"
 
-#: frappe/public/js/frappe/list/list_view.js:2105
+#: frappe/public/js/frappe/list/list_view.js:2124
 msgctxt "Button in list view menu"
 msgid "List Settings"
 msgstr "စာရင်းဆက်တင်များ"
@@ -15844,9 +15862,9 @@ msgstr "နောက်ထပ်ဖွင့်ရန်"
 #: frappe/public/js/frappe/form/controls/multicheck.js:13
 #: frappe/public/js/frappe/form/linked_with.js:14
 #: frappe/public/js/frappe/list/base_list.js:509
-#: frappe/public/js/frappe/list/list_view.js:386
+#: frappe/public/js/frappe/list/list_view.js:405
 #: frappe/public/js/frappe/ui/listing.html:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1152
+#: frappe/public/js/frappe/views/reports/query_report.js:1153
 msgid "Loading"
 msgstr "ဖွင့်နေသည်"
 
@@ -15932,7 +15950,7 @@ msgstr "ဤစာမျက်နှာကို ဝင်ရောက်ကြ�
 msgid "Log out"
 msgstr "ထွက်ရန်"
 
-#: frappe/handler.py:120
+#: frappe/handler.py:125
 msgid "Logged Out"
 msgstr "ထွက်ပြီးပါပြီ"
 
@@ -15985,7 +16003,7 @@ msgstr "ဝင်ရောက်နည်းများ"
 msgid "Login Page"
 msgstr "ဝင်ရောက်ရန် စာမျက်နှာ"
 
-#: frappe/www/login.py:149
+#: frappe/www/login.py:150
 msgid "Login To {0}"
 msgstr "{0} သို့ ဝင်ရောက်ရန်"
 
@@ -16085,7 +16103,7 @@ msgstr "လိုဂို URL"
 msgid "Logout"
 msgstr "ထွက်ရန်"
 
-#: frappe/core/doctype/user/user.js:198
+#: frappe/core/doctype/user/user.js:200
 msgid "Logout All Sessions"
 msgstr "ဆက်ရှင်အားလုံးမှ ထွက်ရန်"
 
@@ -16267,7 +16285,7 @@ msgstr "မဖြစ်မနေ မှီခိုမှု"
 msgid "Mandatory Depends On (JS)"
 msgstr "မဖြစ်မနေ မှီခိုမှု (JS)"
 
-#: frappe/website/doctype/web_form/web_form.py:536
+#: frappe/website/doctype/web_form/web_form.py:551
 msgid "Mandatory Information missing:"
 msgstr "မဖြစ်မနေ အချက်အလက် ပျက်ကွက်နေသည်:"
 
@@ -16287,7 +16305,7 @@ msgstr "ဇယား {0}၊ အတန်း {1} တွင် မဖြစ်မ�
 msgid "Mandatory fields required in {0}"
 msgstr "{0} တွင် မဖြစ်မနေအကွက်များ လိုအပ်ပါသည်"
 
-#: frappe/public/js/frappe/web_form/web_form.js:254
+#: frappe/public/js/frappe/web_form/web_form.js:256
 msgctxt "Error message in web form"
 msgid "Mandatory fields required:"
 msgstr "မဖြစ်မနေ အကွက်များ လိုအပ်ပါသည်-"
@@ -16469,7 +16487,7 @@ msgstr "အသုံးပြုသူတစ်ဦးလျှင် အမျ�
 msgid "Max signups allowed per hour"
 msgstr "တစ်နာရီလျှင် ခွင့်ပြုထားသည့် အများဆုံးအကောင့်ဖွင့်မှုအရေအတွက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1405
+#: frappe/core/doctype/doctype/doctype.py:1414
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "ငွေကြေးအမျိုးအစားအတွက် အများဆုံးအကျယ်သည် အတန်း {0} တွင် 100px ဖြစ်သည်"
 
@@ -16818,7 +16836,7 @@ msgstr ""
 msgid "Missing DocType"
 msgstr "ပျောက်ဆုံးနေသော DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1589
+#: frappe/core/doctype/doctype/doctype.py:1598
 msgid "Missing Field"
 msgstr "ပျောက်ဆုံးနေသော အကွက်"
 
@@ -16838,7 +16856,7 @@ msgstr "ခွင့်ပြုချက် ပျောက်ဆုံးန�
 msgid "Missing Value"
 msgstr "ပျောက်ဆုံးနေသော တန်ဖိုး"
 
-#: frappe/public/js/frappe/ui/field_group.js:166
+#: frappe/public/js/frappe/ui/field_group.js:169
 #: frappe/public/js/frappe/widgets/widget_dialog.js:374
 #: frappe/public/js/workflow_builder/store.js:101
 #: frappe/workflow/doctype/workflow/workflow.js:71
@@ -17200,11 +17218,11 @@ msgstr "'()' ဖြင့်ပတ်ထားပြီး အသုံးပြ
 msgid "Must be of type \"Attach Image\""
 msgstr "\"ပုံပူးတွဲရန်\" အမျိုးအစားဖြစ်ရမည်"
 
-#: frappe/desk/query_report.py:219
+#: frappe/desk/query_report.py:218
 msgid "Must have report permission to access this report."
 msgstr "ဤအစီရင်ခံစာကို ဝင်ရောက်ရန် အစီရင်ခံစာခွင့်ပြုချက် ရှိရပါမည်။"
 
-#: frappe/core/doctype/report/report.py:174
+#: frappe/core/doctype/report/report.py:175
 msgid "Must specify a Query to run"
 msgstr "လုပ်ဆောင်ရန် မေးမြန်းချက်တစ်ခု သတ်မှတ်ရပါမည်"
 
@@ -17218,7 +17236,7 @@ msgid "Mx"
 msgstr ""
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:525
+#: frappe/website/doctype/web_form/web_form.py:540
 #: frappe/website/doctype/website_settings/website_settings.py:181
 #: frappe/www/me.html:8 frappe/www/update_password.py:10
 msgid "My Account"
@@ -17378,12 +17396,12 @@ msgstr "လမ်းညွှန်ဘား ပုံစံခွက်"
 msgid "Navbar Template Values"
 msgstr "လမ်းညွှန်ဘား ပုံစံခွက် တန်ဖိုးများ"
 
-#: frappe/public/js/frappe/list/list_view.js:1426
+#: frappe/public/js/frappe/list/list_view.js:1445
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list down"
 msgstr "စာရင်းတွင် အောက်သို့သွားပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:1433
+#: frappe/public/js/frappe/list/list_view.js:1452
 msgctxt "Description of a list view shortcut"
 msgid "Navigate list up"
 msgstr "စာရင်းတွင် အထက်သို့သွားပါ"
@@ -17398,7 +17416,7 @@ msgstr "အဓိကအကြောင်းအရာသို့ သွား�
 msgid "Navigation Settings"
 msgstr "လမ်းညွှန်ဆက်တင်များ"
 
-#: frappe/public/js/frappe/list/list_view.js:509
+#: frappe/public/js/frappe/list/list_view.js:528
 msgid "Need Help?"
 msgstr "အကူအညီ လိုပါသလား?"
 
@@ -17406,7 +17424,7 @@ msgstr "အကူအညီ လိုပါသလား?"
 msgid "Need Workspace Manager role to edit private workspace of other users"
 msgstr "အခြားအသုံးပြုသူများ၏ ကိုယ်ပိုင်အလုပ်ခွင်ကို တည်းဖြတ်ရန် Workspace Manager အခန်းကဏ္ဍ လိုအပ်ပါသည်"
 
-#: frappe/model/document.py:995
+#: frappe/model/document.py:998
 msgid "Negative Value"
 msgstr "အနုတ်တန်ဖိုး"
 
@@ -17532,7 +17550,7 @@ msgstr "နံပါတ်ကတ်အသစ်"
 msgid "New Onboarding"
 msgstr "စတင်သတ်မှတ်ခြင်းအသစ်"
 
-#: frappe/core/doctype/user/user.js:186 frappe/www/update-password.html:43
+#: frappe/core/doctype/user/user.js:188 frappe/www/update-password.html:43
 msgid "New Password"
 msgstr "စကားဝှက်အသစ်"
 
@@ -17546,7 +17564,7 @@ msgstr "ပုံနှိပ်ပုံစံအသစ် အမည်"
 msgid "New Quick List"
 msgstr "အမြန်စာရင်းအသစ်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1480
+#: frappe/public/js/frappe/views/reports/report_view.js:1481
 msgid "New Report name"
 msgstr "အစီရင်ခံစာအသစ် အမည်"
 
@@ -17572,7 +17590,7 @@ msgstr "တန်ဖိုးအသစ်"
 msgid "New Workflow Name"
 msgstr "လုပ်ငန်းစဉ်အသစ် အမည်"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:416
+#: frappe/public/js/frappe/views/workspace/workspace.js:411
 msgid "New Workspace"
 msgstr "အလုပ်ခွင်အသစ်"
 
@@ -17601,7 +17619,7 @@ msgstr "ဤကလိုင်းယင့်အတွက် တာဝန်ရ�
 msgid "New password cannot be same as old password"
 msgstr "စကားဝှက်အသစ်သည် စကားဝှက်အဟောင်းနှင့် တူညီ၍မရပါ"
 
-#: frappe/core/doctype/user/user.py:965
+#: frappe/core/doctype/user/user.py:970
 msgid "New password cannot be the same as your current password. Please choose a different password."
 msgstr "စကားဝှက်အသစ်သည် သင်၏လက်ရှိစကားဝှက်နှင့် တူညီ၍မရပါ။ ကျေးဇူးပြု၍ အခြားစကားဝှက်တစ်ခု ရွေးချယ်ပါ။"
 
@@ -17638,7 +17656,7 @@ msgstr "သတ်မှတ်ရမည့် တန်ဖိုးအသစ်"
 #: frappe/public/js/frappe/views/breadcrumbs.js:232
 #: frappe/public/js/frappe/views/treeview.js:375
 #: frappe/public/js/frappe/widgets/widget_dialog.js:72
-#: frappe/website/doctype/web_form/web_form.py:441
+#: frappe/website/doctype/web_form/web_form.py:456
 msgid "New {0}"
 msgstr "{0} အသစ်"
 
@@ -17678,7 +17696,7 @@ msgstr "သတင်းလွှာမန်နေဂျာ"
 #: frappe/public/js/frappe/web_form/web_form.js:94
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:15
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:240
-#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:262
+#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:267
 #: frappe/website/web_template/slideshow/slideshow.html:44
 msgid "Next"
 msgstr "နောက်"
@@ -17834,7 +17852,7 @@ msgid "No Copy"
 msgstr "ကူးယူမှုမပြုပါ"
 
 #: frappe/core/doctype/data_export/exporter.py:163
-#: frappe/email/doctype/auto_email_report/auto_email_report.py:309
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:311
 #: frappe/public/js/form_builder/components/controls/TableControl.vue:64
 #: frappe/public/js/frappe/data_import/import_preview.js:146
 #: frappe/public/js/frappe/form/multi_select_dialog.js:224
@@ -17914,7 +17932,7 @@ msgstr "{0} အတွက် အမည် သတ်မှတ်ထားခြင
 msgid "No New notifications"
 msgstr "အကြောင်းကြားချက်အသစ် မရှိပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1826
+#: frappe/core/doctype/doctype/doctype.py:1835
 msgid "No Permissions Specified"
 msgstr "ခွင့်ပြုချက်များ သတ်မှတ်မထားပါ"
 
@@ -17966,7 +17984,7 @@ msgstr "ရွေးချယ်မှုအကွက် ရှာမတွေ�
 msgid "No Suggestions"
 msgstr "အကြံပြုချက်များ မရှိပါ"
 
-#: frappe/desk/reportview.py:723
+#: frappe/desk/reportview.py:768 frappe/public/js/frappe/list/base_list.js:1051
 msgid "No Tags"
 msgstr "တဂ်များ မရှိပါ"
 
@@ -17998,7 +18016,7 @@ msgstr "အလိုအလျောက် ပိုမိုကောင်း�
 msgid "No changes in document"
 msgstr "စာရွက်စာတမ်းတွင် ပြောင်းလဲမှုများ မရှိပါ"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:740
+#: frappe/public/js/frappe/views/workspace/workspace.js:735
 msgid "No changes made"
 msgstr "ပြောင်းလဲမှုများ မပြုလုပ်ပါ"
 
@@ -18030,11 +18048,11 @@ msgstr "စာရွက်စာတမ်းနှင့် ချိတ်ဆ�
 msgid "No currency fields in {0}"
 msgstr "{0} တွင် ငွေကြေးအကွက်များ မရှိပါ"
 
-#: frappe/desk/query_report.py:408
+#: frappe/desk/query_report.py:400
 msgid "No data to export"
 msgstr "တင်ပို့ရန် ဒေတာ မရှိပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1559
+#: frappe/public/js/frappe/views/reports/query_report.js:1556
 msgid "No data to perform this action"
 msgstr "ဤလုပ်ဆောင်ချက်ကို လုပ်ဆောင်ရန် ဒေတာမရှိပါ"
 
@@ -18159,7 +18177,7 @@ msgstr "မှတ်တမ်းများ ထုတ်ယူမည် မဟ�
 msgid "No rows"
 msgstr "အတန်းများ မရှိပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:2434
+#: frappe/public/js/frappe/list/list_view.js:2453
 msgid "No rows selected"
 msgstr "အတန်းများ ရွေးချယ်ထားခြင်း မရှိပါ"
 
@@ -18188,7 +18206,7 @@ msgstr "{0} မရှိပါ"
 msgid "No {0} found"
 msgstr "{0} ရှာမတွေ့ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:527
+#: frappe/public/js/frappe/list/list_view.js:540
 msgid "No {0} found with matching filters. Clear filters to see all {0}."
 msgstr "ကိုက်ညီသော စစ်ထုတ်မှုများဖြင့် {0} ရှာမတွေ့ပါ။ {0} အားလုံးကို ကြည့်ရန် စစ်ထုတ်မှုများကို ရှင်းပါ။"
 
@@ -18240,7 +18258,7 @@ msgstr "ပုံမှန်ပြုလုပ်ထားသော မိတ�
 msgid "Normalized Query"
 msgstr "ပုံမှန်ပြုလုပ်ထားသော မေးခွန်း"
 
-#: frappe/core/doctype/user/user.py:1108 frappe/utils/oauth.py:301
+#: frappe/core/doctype/user/user.py:1116 frappe/utils/oauth.py:301
 msgid "Not Allowed"
 msgstr "ခွင့်မပြု"
 
@@ -18284,14 +18302,14 @@ msgstr "ကျွတ်လွတ်ခွင့်မရှိ"
 
 #: frappe/__init__.py:554 frappe/app.py:389 frappe/desk/calendar.py:29
 #: frappe/public/js/frappe/web_form/webform_script.js:15
-#: frappe/website/doctype/web_form/web_form.py:786
+#: frappe/website/doctype/web_form/web_form.py:801
 #: frappe/website/page_renderers/not_permitted_page.py:22
-#: frappe/www/login.py:186 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
+#: frappe/www/login.py:195 frappe/www/qrcode.py:22 frappe/www/qrcode.py:25
 #: frappe/www/qrcode.py:37
 msgid "Not Permitted"
 msgstr "ခွင့်မပြုပါ"
 
-#: frappe/desk/query_report.py:708
+#: frappe/desk/query_report.py:764
 msgid "Not Permitted to read {0}"
 msgstr "{0} ကို ဖတ်ရန် ခွင့်မပြုပါ"
 
@@ -18388,7 +18406,7 @@ msgstr "Developer mode တွင် မဟုတ်ပါ! site_config.json တ�
 #: frappe/public/js/frappe/request.js:171
 #: frappe/public/js/frappe/request.js:176
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:67
-#: frappe/utils/messages.py:173 frappe/website/doctype/web_form/web_form.py:799
+#: frappe/utils/messages.py:173 frappe/website/doctype/web_form/web_form.py:814
 #: frappe/website/js/website.js:97
 msgid "Not permitted"
 msgstr "ခွင့်မပြုပါ"
@@ -18430,7 +18448,7 @@ msgstr "မှတ်ချက်: Etc အချိန်ဇုန်များ
 msgid "Note: For best results,  images must be of the same size and width must be greater than height."
 msgstr "မှတ်ချက်: အကောင်းဆုံးရလဒ်များအတွက်  ပုံများသည် အရွယ်အစားတူရမည်ဖြစ်ပြီး အကျယ်သည် အမြင့်ထက် ကြီးရပါမည်။"
 
-#: frappe/core/doctype/user/user.js:398
+#: frappe/core/doctype/user/user.js:400
 msgid "Note: This will be shared with user."
 msgstr "မှတ်ချက်: ဤအရာကို အသုံးပြုသူနှင့် မျှဝေပါမည်။"
 
@@ -18473,7 +18491,7 @@ msgstr "အပ်ဒိတ်လုပ်စရာ မရှိပါ"
 #: frappe/core/doctype/communication/mixins.py:158
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:485
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:499
 #: frappe/workspace_sidebar/system.json
 msgid "Notification"
 msgstr "အသိပေးချက်"
@@ -18568,7 +18586,7 @@ msgstr "မဖြေကြားပါက အကြောင်းကြား�
 msgid "Notify users with a popup when they log in"
 msgstr "အသုံးပြုသူများ အကောင့်ဝင်သည့်အခါ ပေါ့ပ်အပ်ဖြင့် အကြောင်းကြားရန်"
 
-#: frappe/public/js/frappe/form/controls/datetime.js:33
+#: frappe/public/js/frappe/form/controls/datetime.js:34
 #: frappe/public/js/frappe/form/controls/time.js:37
 msgid "Now"
 msgstr "ယခု"
@@ -18958,7 +18976,7 @@ msgstr "စီမံခန့်ခွဲသူသာလျှင် အီး�
 msgid "Only Administrator can edit"
 msgstr "စီမံခန့်ခွဲသူသာ တည်းဖြတ်နိုင်သည်"
 
-#: frappe/core/doctype/report/report.py:77
+#: frappe/core/doctype/report/report.py:78
 msgid "Only Administrator can save a standard report. Please rename and save."
 msgstr "စီမံခန့်ခွဲသူသာ စံအစီရင်ခံစာကို သိမ်းဆည်းနိုင်သည်။ ကျေးဇူးပြု၍ အမည်ပြောင်းပြီး သိမ်းဆည်းပါ။"
 
@@ -18971,11 +18989,15 @@ msgstr "စီမံခန့်ခွဲသူသာ အသံဖမ်းစ�
 msgid "Only Allow Edit For"
 msgstr "တည်းဖြတ်ခွင့်ပြုရန် အတွက်သာ"
 
+#: frappe/desk/query_report.py:448
+msgid "Only CSV and Excel formats are supported for export"
+msgstr ""
+
 #: frappe/core/doctype/module_def/module_def.py:95
 msgid "Only Custom Modules can be renamed."
 msgstr "စိတ်ကြိုက်မော်ဂျူးများသာ အမည်ပြောင်းနိုင်သည်။"
 
-#: frappe/core/doctype/doctype/doctype.py:1683
+#: frappe/core/doctype/doctype/doctype.py:1692
 msgid "Only Options allowed for Data field are:"
 msgstr "ဒေတာအကွက်အတွက် ခွင့်ပြုထားသော ရွေးချယ်စရာများမှာ:"
 
@@ -19002,7 +19024,7 @@ msgstr "စနစ်မန်နေဂျာများကိုသာ အမ�
 msgid "Only allowed to export customizations in developer mode"
 msgstr "Developer mode တွင်သာ စိတ်ကြိုက်ပြင်ဆင်ချက်များကို ထုတ်ယူခွင့်ရှိသည်"
 
-#: frappe/model/document.py:1585
+#: frappe/model/document.py:1588
 msgid "Only draft documents can be discarded"
 msgstr "မူကြမ်းစာရွက်စာတမ်းများကိုသာ ဖယ်ရှားနိုင်သည်"
 
@@ -19033,7 +19055,7 @@ msgstr "အစီရင်ခံစာတည်ဆောက်သူ အမျ�
 msgid "Only standard DocTypes are allowed to be customized from Customize Form."
 msgstr "စံ DocType များကိုသာ ဖောင်ပုံစံပြင်ဆင်ရန် မှ စိတ်ကြိုက်ပြင်ဆင်ခွင့်ရှိသည်။"
 
-#: frappe/model/delete_doc.py:283
+#: frappe/model/delete_doc.py:284
 msgid "Only the Administrator can delete a standard DocType."
 msgstr "စီမံခန့်ခွဲသူသာ စံ DocType ကို ဖျက်နိုင်သည်။"
 
@@ -19149,7 +19171,7 @@ msgstr "တပ်အသစ်တွင် ဖွင့်"
 msgid "Open in new tab"
 msgstr "တပ်အသစ်တွင်ဖွင့်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:1479
+#: frappe/public/js/frappe/list/list_view.js:1498
 msgctxt "Description of a list view shortcut"
 msgid "Open list item"
 msgstr "စာရင်းပစ္စည်းကို ဖွင့်ပါ"
@@ -19201,11 +19223,11 @@ msgstr "ဖွင့်ပြီး"
 msgid "Operation"
 msgstr "လုပ်ဆောင်ချက်"
 
-#: frappe/utils/data.py:2233
+#: frappe/utils/data.py:2241
 msgid "Operator must be one of {0}"
 msgstr "အော်ပရေတာသည် {0} ထဲမှ တစ်ခုဖြစ်ရပါမည်"
 
-#: frappe/database/query.py:2330
+#: frappe/database/query.py:2336
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "အော်ပရေတာ {0} သည် အငြင်းအခုံ 2 ခု (ဘယ်နှင့် ညာ operand) အတိအကျ လိုအပ်ပါသည်"
 
@@ -19231,7 +19253,7 @@ msgstr "ရွေးချယ်စရာ 2"
 msgid "Option 3"
 msgstr "ရွေးချယ်စရာ 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1701
+#: frappe/core/doctype/doctype/doctype.py:1710
 msgid "Option {0} for field {1} is not a child table"
 msgstr "အကွက် {1} အတွက် ရွေးချယ်စရာ {0} သည် ကလေးဇယား မဟုတ်ပါ"
 
@@ -19265,7 +19287,7 @@ msgstr "ရွေးချယ်နိုင်သည်: ဤဖော်ပြ�
 msgid "Options"
 msgstr "ရွေးချယ်စရာများ"
 
-#: frappe/core/doctype/doctype/doctype.py:1429
+#: frappe/core/doctype/doctype/doctype.py:1438
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "'Dynamic Link' အမျိုးအစား အကွက်၏ ရွေးချယ်စရာများသည် 'DocType' ရွေးချယ်စရာရှိသော အခြား Link အကွက်ကို ညွှန်ပြရမည်"
 
@@ -19274,7 +19296,7 @@ msgstr "'Dynamic Link' အမျိုးအစား အကွက်၏ ရွ�
 msgid "Options Help"
 msgstr "ရွေးချယ်စရာများ အကူအညီ"
 
-#: frappe/core/doctype/doctype/doctype.py:1730
+#: frappe/core/doctype/doctype/doctype.py:1739
 msgid "Options for Rating field can range from 3 to 10"
 msgstr "အဆင့်သတ်မှတ်ခြင်း အကွက်အတွက် ရွေးချယ်စရာများသည် 3 မှ 10 အထိ ဖြစ်နိုင်သည်"
 
@@ -19282,7 +19304,7 @@ msgstr "အဆင့်သတ်မှတ်ခြင်း အကွက်အ�
 msgid "Options for select. Each option on a new line."
 msgstr "ရွေးချယ်ရန် ရွေးချယ်စရာများ။ ရွေးချယ်စရာတစ်ခုစီကို စာကြောင်းအသစ်တွင် ထားပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1446
+#: frappe/core/doctype/doctype/doctype.py:1455
 msgid "Options for {0} must be set before setting the default value."
 msgstr "မူရင်းတန်ဖိုးသတ်မှတ်ခြင်းမပြုမီ {0} အတွက် ရွေးချယ်စရာများကို သတ်မှတ်ရပါမည်။"
 
@@ -19408,7 +19430,7 @@ msgstr ""
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/printing/page/print/print.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:1954
+#: frappe/public/js/frappe/views/reports/query_report.js:1950
 msgid "PDF"
 msgstr ""
 
@@ -19447,7 +19469,7 @@ msgstr "PDF ဆက်တင်များ"
 msgid "PDF generation failed"
 msgstr "PDF ဖန်တီးခြင်း မအောင်မြင်ပါ"
 
-#: frappe/utils/pdf.py:107
+#: frappe/utils/pdf.py:126
 msgid "PDF generation failed because of broken image links"
 msgstr "ပျက်စီးနေသော ပုံလင့်ခ်များကြောင့် PDF ဖန်တီးခြင်း မအောင်မြင်ပါ"
 
@@ -19636,7 +19658,7 @@ msgstr "ဝဘ်ဆိုက်တွင်ပြသမည့်စာမျက
 
 #: frappe/public/html/print_template.html:38
 #: frappe/public/js/frappe/views/reports/print_tree.html:89
-#: frappe/public/js/frappe/web_form/web_form.js:284
+#: frappe/public/js/frappe/web_form/web_form.js:286
 #: frappe/templates/print_formats/standard.html:34
 msgid "Page {0} of {1}"
 msgstr "စာမျက်နှာ {0} / {1}"
@@ -19647,7 +19669,7 @@ msgid "Parameter"
 msgstr "ကန့်သတ်ချက်"
 
 #: frappe/public/js/frappe/model/model.js:142
-#: frappe/public/js/frappe/views/workspace/workspace.js:460
+#: frappe/public/js/frappe/views/workspace/workspace.js:455
 msgid "Parent"
 msgstr "မူရင်း"
 
@@ -19680,11 +19702,11 @@ msgstr "မူရင်းအကွက်"
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/doctype/doctype.py:955
+#: frappe/core/doctype/doctype/doctype.py:964
 msgid "Parent Field (Tree)"
 msgstr "မူရင်းအကွက် (သစ်ပင်)"
 
-#: frappe/core/doctype/doctype/doctype.py:961
+#: frappe/core/doctype/doctype/doctype.py:970
 msgid "Parent Field must be a valid fieldname"
 msgstr "မူရင်းအကွက်သည် မှန်ကန်သော အကွက်အမည်ဖြစ်ရမည်"
 
@@ -19698,7 +19720,7 @@ msgstr "မူရင်းသင်္ကေတ"
 msgid "Parent Label"
 msgstr "မူရင်းအညွှန်း"
 
-#: frappe/core/doctype/doctype/doctype.py:1249
+#: frappe/core/doctype/doctype/doctype.py:1258
 msgid "Parent Missing"
 msgstr "မိဘ ပျောက်ဆုံးနေသည်"
 
@@ -19772,8 +19794,8 @@ msgstr "ထိတွေ့မှုမရှိ"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.js:173 frappe/core/doctype/user/user.js:221
-#: frappe/core/doctype/user/user.js:241
+#: frappe/core/doctype/user/user.js:175 frappe/core/doctype/user/user.js:223
+#: frappe/core/doctype/user/user.js:243
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/page/setup_wizard/setup_wizard.js:506
@@ -19783,7 +19805,7 @@ msgstr "ထိတွေ့မှုမရှိ"
 msgid "Password"
 msgstr "စကားဝှက်"
 
-#: frappe/core/doctype/user/user.py:515 frappe/core/doctype/user/user.py:1184
+#: frappe/core/doctype/user/user.py:515 frappe/core/doctype/user/user.py:1192
 msgid "Password Reset"
 msgstr "စကားဝှက်ပြန်လည်သတ်မှတ်ခြင်း"
 
@@ -19821,7 +19843,7 @@ msgstr "အီးမေးလ် အကောင့်တွင် စကား�
 msgid "Password not found for {0} {1} {2}"
 msgstr "{0} {1} {2} အတွက် စကားဝှက် ရှာမတွေ့ပါ"
 
-#: frappe/core/doctype/user/user.py:1346
+#: frappe/core/doctype/user/user.py:1354
 msgid "Password requirements not met"
 msgstr "စကားဝှက် လိုအပ်ချက်များ ပြည့်မီခြင်း မရှိပါ"
 
@@ -19833,7 +19855,7 @@ msgstr "စကားဝှက် သတ်မှတ်ပြီးပါပြ�
 msgid "Password size exceeded the maximum allowed size"
 msgstr "စကားဝှက် အရွယ်အစားသည် ခွင့်ပြုထားသည့် အများဆုံး အရွယ်အစားထက် ကျော်လွန်သွားပါပြီ"
 
-#: frappe/core/doctype/user/user.py:948
+#: frappe/core/doctype/user/user.py:953
 msgid "Password size exceeded the maximum allowed size."
 msgstr "စကားဝှက် အရွယ်အစားသည် ခွင့်ပြုထားသည့် အများဆုံး အရွယ်အစားထက် ကျော်လွန်သွားပါပြီ။"
 
@@ -19841,7 +19863,7 @@ msgstr "စကားဝှက် အရွယ်အစားသည် ခွင�
 msgid "Passwords do not match"
 msgstr "စကားဝှက်များ မတူညီပါ"
 
-#: frappe/core/doctype/user/user.js:205
+#: frappe/core/doctype/user/user.js:207
 msgid "Passwords do not match!"
 msgstr "စကားဝှက်များ မတူညီပါ!"
 
@@ -20074,16 +20096,16 @@ msgstr "ခွင့်ပြုချက်အမျိုးအစား '{0}'
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.js:139 frappe/core/doctype/user/user.js:148
-#: frappe/core/doctype/user/user.js:157
+#: frappe/core/doctype/user/user.js:141 frappe/core/doctype/user/user.js:150
+#: frappe/core/doctype/user/user.js:159
 #: frappe/core/page/permission_manager/permission_manager.js:227
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/workspace_sidebar/users.json
 msgid "Permissions"
 msgstr "ခွင့်ပြုချက်များ"
 
-#: frappe/core/doctype/doctype/doctype.py:1967
-#: frappe/core/doctype/doctype/doctype.py:1977
+#: frappe/core/doctype/doctype/doctype.py:1976
+#: frappe/core/doctype/doctype/doctype.py:1986
 msgid "Permissions Error"
 msgstr "ခွင့်ပြုချက်အမှား"
 
@@ -20176,8 +20198,8 @@ msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "အကွက် {1} တွင် သတ်မှတ်ထားသော ဖုန်းနံပါတ် {0} သည် မမှန်ကန်ပါ။"
 
 #: frappe/public/js/frappe/form/print_utils.js:83
-#: frappe/public/js/frappe/views/reports/report_view.js:1671
-#: frappe/public/js/frappe/views/reports/report_view.js:1674
+#: frappe/public/js/frappe/views/reports/report_view.js:1672
+#: frappe/public/js/frappe/views/reports/report_view.js:1675
 msgid "Pick Columns"
 msgstr "ကော်လံများရွေးချယ်ရန်"
 
@@ -20251,11 +20273,11 @@ msgstr "သင့်အီးမေးလ်တွင် ခေါင်းစ�
 msgid "Please add a valid comment."
 msgstr "ခိုင်လုံသော မှတ်ချက်တစ်ခု ထည့်သွင်းပါ။"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1560
+#: frappe/public/js/frappe/views/reports/query_report.js:1557
 msgid "Please adjust filters to include some data"
 msgstr "ဒေတာအချို့ပါဝင်ရန် စစ်ထုတ်မှုများကို ချိန်ညှိပါ"
 
-#: frappe/core/doctype/user/user.py:1155
+#: frappe/core/doctype/user/user.py:1163
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "သင်၏ အကောင့်ဖွင့်ခြင်းကို အတည်ပြုရန် သင်၏ စီမံခန့်ခွဲသူအား မေးမြန်းပါ"
 
@@ -20283,11 +20305,11 @@ msgstr "ဒက်ရှ်ဘုတ်ဇယားအတွက် သတ်မ�
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "အကွက် {0} အတွက် သတ်မှတ်ထားသော \"မှရယူခြင်း\" ၏ တန်ဖိုးကို စစ်ဆေးပါ"
 
-#: frappe/core/doctype/user/user.py:1153
+#: frappe/core/doctype/user/user.py:1161
 msgid "Please check your email for verification"
 msgstr "အတည်ပြုရန် သင့်အီးမေးလ်ကို စစ်ဆေးပါ"
 
-#: frappe/email/smtp.py:139
+#: frappe/email/smtp.py:140
 msgid "Please check your email login credentials."
 msgstr "သင့်အီးမေးလ် ဝင်ရောက်မှု အထောက်အထားများကို စစ်ဆေးပါ။"
 
@@ -20443,7 +20465,7 @@ msgstr "မှတ်ချက်တစ်ခု ပို့စ်တင်ရ�
 msgid "Please make sure the Reference Communication Docs are not circularly linked."
 msgstr "Reference Communication စာရွက်စာတမ်းများ လည်ပတ်ချိတ်ဆက်မှု မရှိကြောင်း သေချာပါစေ။"
 
-#: frappe/model/document.py:1195
+#: frappe/model/document.py:1198
 msgid "Please refresh to get the latest document."
 msgstr "နောက်ဆုံးစာရွက်စာတမ်းကို ရယူရန် စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။"
 
@@ -20467,7 +20489,7 @@ msgstr "တာဝန်ဖယ်ရှားမတိုင်မီ စာရ�
 msgid "Please save the form before previewing the message"
 msgstr "မက်ဆေ့ချ်ကို အစမ်းကြည့်ခြင်းမပြုမီ ဖောင်ကို သိမ်းဆည်းပါ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1823
+#: frappe/public/js/frappe/views/reports/report_view.js:1824
 msgid "Please save the report first"
 msgstr "ကျေးဇူးပြု၍ အစီရင်ခံစာကို အရင်သိမ်းဆည်းပါ"
 
@@ -20487,7 +20509,7 @@ msgstr "ကျေးဇူးပြု၍ အဖွဲ့အစည်းအမ�
 msgid "Please select Minimum Password Score"
 msgstr "ကျေးဇူးပြု၍ အနည်းဆုံး စကားဝှက်အမှတ်ကို ရွေးချယ်ပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1245
+#: frappe/public/js/frappe/views/reports/query_report.js:1246
 msgid "Please select X and Y fields"
 msgstr "X နှင့် Y အကွက်များကို ရွေးချယ်ပါ"
 
@@ -20557,11 +20579,11 @@ msgstr "အီးမေးလ်လိပ်စာ သတ်မှတ်ပါ"
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "ဤပရင့်ပုံစံအတွက် ပရင်တာဆက်တင်များတွင် ပရင်တာမြေပုံရေးဆွဲမှုကို သတ်မှတ်ပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1467
+#: frappe/public/js/frappe/views/reports/query_report.js:1468
 msgid "Please set filters"
 msgstr "စစ်ထုတ်မှုများ သတ်မှတ်ပါ"
 
-#: frappe/email/doctype/auto_email_report/auto_email_report.py:271
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:273
 msgid "Please set filters value in Report Filter table."
 msgstr "အစီရင်ခံစာ စစ်ထုတ်မှု ဇယားတွင် စစ်ထုတ်မှု တန်ဖိုးများ သတ်မှတ်ပါ။"
 
@@ -20757,11 +20779,11 @@ msgstr "ပို့စ်တင်ချိန်အချိန်တံဆိ
 msgid "Precision"
 msgstr "တိကျမှု"
 
-#: frappe/core/doctype/doctype/doctype.py:1739
+#: frappe/core/doctype/doctype/doctype.py:1748
 msgid "Precision ({0}) for {1} cannot be greater than its length ({2})."
 msgstr "{1} အတွက် တိကျမှု ({0}) သည် ၎င်း၏ အရှည် ({2}) ထက် ကြီးနိုင်မည်မဟုတ်ပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1463
+#: frappe/core/doctype/doctype/doctype.py:1472
 msgid "Precision should be between 1 and 6"
 msgstr "တိကျမှုသည် 1 နှင့် 6 ကြား ဖြစ်ရပါမည်"
 
@@ -20815,7 +20837,7 @@ msgstr "ပြင်ဆင်ထားသော အစီရင်ခံစာ �
 msgid "Prepared Report User"
 msgstr "ပြင်ဆင်ထားသော အစီရင်ခံစာ အသုံးပြုသူ"
 
-#: frappe/desk/query_report.py:326
+#: frappe/desk/query_report.py:318
 msgid "Prepared report render failed"
 msgstr "ပြင်ဆင်ထားသော အစီရင်ခံစာ ပြသခြင်း မအောင်မြင်ပါ"
 
@@ -20959,17 +20981,17 @@ msgstr "DocType {0} ၏ အဓိက သော့ကို ပြောင်း
 #: frappe/core/doctype/user_document_type/user_document_type.json
 #: frappe/core/page/permission_manager/permission_manager_help.html:51
 #: frappe/printing/page/print/print.js:85
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:107
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:109
 #: frappe/public/js/frappe/form/success_action.js:81
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:1934
-#: frappe/public/js/frappe/views/reports/report_view.js:1633
+#: frappe/public/js/frappe/views/reports/query_report.js:1930
+#: frappe/public/js/frappe/views/reports/report_view.js:1634
 #: frappe/public/js/frappe/views/treeview.js:501 frappe/www/printview.html:19
 msgid "Print"
 msgstr "ပရင့်ထုတ်"
 
-#: frappe/public/js/frappe/list/list_view.js:2281
+#: frappe/public/js/frappe/list/list_view.js:2300
 msgctxt "Button in list view actions menu"
 msgid "Print"
 msgstr "ပရင့်ထုတ်"
@@ -21013,7 +21035,7 @@ msgstr "ပုံနှိပ်ပုံစံ တည်ဆောက်သူ"
 msgid "Print Format Builder Beta"
 msgstr "ပုံနှိပ်ပုံစံတည်ဆောက်သူ ဘီတာ"
 
-#: frappe/utils/pdf.py:64
+#: frappe/utils/pdf.py:83
 msgid "Print Format Error"
 msgstr "ပရင့်ပုံစံ အမှား"
 
@@ -21037,7 +21059,7 @@ msgstr "ပရင့်ပုံစံ အကူအညီ"
 msgid "Print Format Type"
 msgstr "ပရင့်ပုံစံ အမျိုးအစား"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1679
+#: frappe/public/js/frappe/views/reports/query_report.js:1676
 msgid "Print Format not found"
 msgstr "ပရင့်ပုံစံ မတွေ့ပါ"
 
@@ -21217,11 +21239,11 @@ msgstr "ProTip: စာရွက်စာတမ်းရည်ညွှန်း�
 msgid "Proceed"
 msgstr "ဆက်လက်လုပ်ဆောင်ပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:972
+#: frappe/public/js/frappe/views/reports/query_report.js:973
 msgid "Proceed Anyway"
 msgstr "မည်သို့ပင်ဖြစ်စေ ဆက်လက်လုပ်ဆောင်ပါ"
 
-#: frappe/public/js/frappe/form/controls/table.js:104
+#: frappe/public/js/frappe/form/controls/table.js:100
 msgid "Processing"
 msgstr "လုပ်ဆောင်နေသည်"
 
@@ -21331,7 +21353,7 @@ msgstr "ဝန်ဆောင်မှုပေးသူအမည်"
 #: frappe/desk/doctype/note/note_list.js:6
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/public/js/frappe/views/interaction.js:78
-#: frappe/public/js/frappe/views/workspace/workspace.js:466
+#: frappe/public/js/frappe/views/workspace/workspace.js:461
 msgid "Public"
 msgstr "အများသူငှာ"
 
@@ -21837,7 +21859,7 @@ msgstr "အချိန်နှင့်တစ်ပြေးညီ (SocketIO)"
 msgid "Reason"
 msgstr "အကြောင်းပြချက်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:926
+#: frappe/public/js/frappe/views/reports/query_report.js:927
 msgid "Rebuild"
 msgstr "ပြန်လည်တည်ဆောက်ပါ"
 
@@ -21932,7 +21954,7 @@ msgstr "မှတ်တမ်းတင်ကိရိယာ အကြံပြ�
 msgid "Records for following doctypes will be filtered"
 msgstr "အောက်ပါ DocTypes များအတွက် မှတ်တမ်းများကို စစ်ထုတ်ပါမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1671
+#: frappe/core/doctype/doctype/doctype.py:1680
 msgid "Recursive Fetch From"
 msgstr "ထပ်ခါတလဲလဲ ရယူခြင်း"
 
@@ -22224,7 +22246,7 @@ msgstr "ရည်ညွှန်းသူ"
 #: frappe/public/js/frappe/form/form.js:1251
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:67
-#: frappe/public/js/frappe/views/reports/query_report.js:1923
+#: frappe/public/js/frappe/views/reports/query_report.js:1919
 #: frappe/public/js/frappe/views/treeview.js:507
 #: frappe/public/js/frappe/widgets/chart_widget.js:296
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
@@ -22260,18 +22282,18 @@ msgstr "ပရင့်ထုတ် အကြိုကြည့်ရှုခ�
 msgid "Refresh Token"
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_view.js:564
+#: frappe/public/js/frappe/list/list_view.js:577
 msgctxt "Document count in list view"
 msgid "Refreshing"
 msgstr "ပြန်လည်ဖတ်ရှုနေသည်"
 
 #: frappe/core/doctype/system_settings/system_settings.js:57
-#: frappe/core/doctype/user/user.js:373
+#: frappe/core/doctype/user/user.js:375
 #: frappe/desk/page/setup_wizard/setup_wizard.js:230
 msgid "Refreshing..."
 msgstr "ပြန်လည်ဖတ်ရှုနေသည်..."
 
-#: frappe/core/doctype/user/user.py:1115
+#: frappe/core/doctype/user/user.py:1123
 msgid "Registered but disabled"
 msgstr "မှတ်ပုံတင်ထားသော်လည်း ပိတ်ထား"
 
@@ -22452,7 +22474,7 @@ msgstr "အကွက်အမည် ပြောင်းရန်"
 msgid "Rename {0}"
 msgstr "{0} အမည်ပြောင်းရန်"
 
-#: frappe/core/doctype/doctype/doctype.py:713
+#: frappe/core/doctype/doctype/doctype.py:722
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr "ဖိုင်များကို အမည်ပြောင်းပြီး ကွန်ထရိုလာများတွင် ကုဒ်ကို အစားထိုးပြီးပါပြီ၊ ကျေးဇူးပြု၍ စစ်ဆေးပါ!"
 
@@ -22512,7 +22534,7 @@ msgstr "\"aaa\" ကဲ့သို့ ထပ်ခါတလဲလဲများ
 msgid "Repeats like \"abcabcabc\" are only slightly harder to guess than \"abc\""
 msgstr "\"abcabcabc\" ကဲ့သို့ ထပ်ခါတလဲလဲများသည် \"abc\" ထက် ခန့်မှန်းရ အနည်းငယ်သာ ခက်ခဲသည်"
 
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:194
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:196
 msgid "Repeats {0}"
 msgstr "{0} ထပ်ခါထပ်ခါ လုပ်ဆောင်သည်"
 
@@ -22631,7 +22653,7 @@ msgstr "အစီရင်ခံစာ ကော်လံ"
 msgid "Report Description"
 msgstr "အစီရင်ခံစာ ဖော်ပြချက်"
 
-#: frappe/core/doctype/report/report.py:174
+#: frappe/core/doctype/report/report.py:175
 msgid "Report Document Error"
 msgstr "အစီရင်ခံစာ စာရွက်စာတမ်း အမှား"
 
@@ -22678,7 +22700,7 @@ msgstr "အစီရင်ခံစာ မန်နေဂျာ"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2121
+#: frappe/public/js/frappe/views/reports/query_report.js:2117
 msgid "Report Name"
 msgstr "အစီရင်ခံစာ အမည်"
 
@@ -22726,7 +22748,7 @@ msgstr "အစီရင်ခံစာတွင် ဒေတာမရှိပ�
 msgid "Report has no numeric fields, please change the Report Name"
 msgstr "အစီရင်ခံစာတွင် ကိန်းဂဏန်းအကွက်များ မရှိပါ၊ အစီရင်ခံစာ အမည်ကို ပြောင်းလဲပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1053
+#: frappe/public/js/frappe/views/reports/query_report.js:1054
 msgid "Report initiated, click to view status"
 msgstr "အစီရင်ခံစာ စတင်ပြီး၊ အခြေအနေကြည့်ရန် နှိပ်ပါ"
 
@@ -22738,15 +22760,15 @@ msgstr "အစီရင်ခံစာ ကန့်သတ်ချက် ပြ�
 msgid "Report timed out."
 msgstr "အစီရင်ခံစာ အချိန်ကုန်သွားပါပြီ။"
 
-#: frappe/desk/query_report.py:766
+#: frappe/desk/query_report.py:822
 msgid "Report updated successfully"
 msgstr "အစီရင်ခံစာ အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီးပါပြီ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1453
+#: frappe/public/js/frappe/views/reports/report_view.js:1454
 msgid "Report was not saved (there were errors)"
 msgstr "အစီရင်ခံစာကို သိမ်းဆည်းမထားပါ (အမှားများရှိခဲ့သည်)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2159
+#: frappe/public/js/frappe/views/reports/query_report.js:2155
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "ကော်လံ ၁၀ ခုထက်ပိုသော အစီရင်ခံစာသည် အလျားလိုက်မုဒ်တွင် ပိုမိုကောင်းမွန်စွာ မြင်ရပါသည်။"
 
@@ -22759,7 +22781,7 @@ msgstr "အစီရင်ခံစာ {0}"
 msgid "Report {0} deleted"
 msgstr "အစီရင်ခံစာ {0} ဖျက်ပြီး"
 
-#: frappe/desk/query_report.py:55
+#: frappe/desk/query_report.py:56
 msgid "Report {0} is disabled"
 msgstr "အစီရင်ခံစာ {0} ကို ပိတ်ထားသည်"
 
@@ -22782,7 +22804,7 @@ msgstr "အစီရင်ခံစာများ"
 msgid "Reports & Masters"
 msgstr "အစီရင်ခံစာများနှင့် မာစတာဒေတာများ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:969
+#: frappe/public/js/frappe/views/reports/query_report.js:970
 msgid "Reports already in Queue"
 msgstr "အစီရင်ခံစာများ စီတန်းတွင် ရှိနေပြီးဖြစ်သည်"
 
@@ -22923,7 +22945,7 @@ msgstr "ဒက်ရှ်ဘုတ် စိတ်ကြိုက်ပြင�
 msgid "Reset Fields"
 msgstr "အကွက်များ ပြန်လည်သတ်မှတ်ပါ"
 
-#: frappe/core/doctype/user/user.js:180 frappe/core/doctype/user/user.js:183
+#: frappe/core/doctype/user/user.js:182 frappe/core/doctype/user/user.js:185
 msgid "Reset LDAP Password"
 msgstr "LDAP စကားဝှက်ကို ပြန်လည်သတ်မှတ်ပါ"
 
@@ -22931,11 +22953,11 @@ msgstr "LDAP စကားဝှက်ကို ပြန်လည်သတ်မ
 msgid "Reset Layout"
 msgstr "အပြင်အဆင်ကို ပြန်လည်သတ်မှတ်ရန်"
 
-#: frappe/core/doctype/user/user.js:232
+#: frappe/core/doctype/user/user.js:234
 msgid "Reset OTP Secret"
 msgstr "OTP လျှို့ဝှက်ကုဒ်ကို ပြန်လည်သတ်မှတ်"
 
-#: frappe/core/doctype/user/user.js:164 frappe/www/login.html:198
+#: frappe/core/doctype/user/user.js:166 frappe/www/login.html:198
 #: frappe/www/me.html:48 frappe/www/update-password.html:3
 #: frappe/www/update-password.html:32
 msgid "Reset Password"
@@ -23252,7 +23274,7 @@ msgstr "အခန်းကဏ္ဍ ခွင့်ပြုချက်မျ�
 msgid "Role Permissions Manager"
 msgstr "အခန်းကဏ္ဍခွင့်ပြုချက်များ စီမံခန့်ခွဲသူ"
 
-#: frappe/public/js/frappe/list/list_view.js:1974
+#: frappe/public/js/frappe/list/list_view.js:1993
 msgctxt "Button in list view menu"
 msgid "Role Permissions Manager"
 msgstr "အခန်းကဏ္ဍခွင့်ပြုချက်များ စီမံခန့်ခွဲသူ"
@@ -23400,7 +23422,7 @@ msgstr "လမ်းကြောင်း ပြန်ညွှန်မှု�
 msgid "Route: Example \"/desk\""
 msgstr "လမ်းကြောင်း: ဥပမာ \"/desk\""
 
-#: frappe/model/base_document.py:1024 frappe/model/document.py:980
+#: frappe/model/base_document.py:1024 frappe/model/document.py:983
 msgid "Row"
 msgstr "အတန်း"
 
@@ -23408,8 +23430,8 @@ msgstr "အတန်း"
 msgid "Row #"
 msgstr "အတန်း #"
 
-#: frappe/core/doctype/doctype/doctype.py:1964
-#: frappe/core/doctype/doctype/doctype.py:1974
+#: frappe/core/doctype/doctype/doctype.py:1973
+#: frappe/core/doctype/doctype/doctype.py:1983
 msgid "Row # {0}: Non-administrator users cannot add the role {1} to a custom DocType."
 msgstr "အတန်း # {0}: စီမံခန့်ခွဲသူ မဟုတ်သော အသုံးပြုသူများသည် စိတ်ကြိုက် DocType တွင် အခန်းကဏ္ဍ {1} ကို ထည့်သွင်း၍ မရပါ။"
 
@@ -23603,7 +23625,7 @@ msgstr "SQL ရလဒ်"
 msgid "SQL Queries"
 msgstr "SQL မေးခွန်းများ"
 
-#: frappe/database/query.py:2175
+#: frappe/database/query.py:2181
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "SQL လုပ်ဆောင်ချက်များကို SELECT တွင် စာကြောင်းများအဖြစ် ခွင့်မပြုပါ: {0}။ {{'COUNT': '*'}} ကဲ့သို့ dict syntax ကို အသုံးပြုပါ။"
 
@@ -23705,15 +23727,15 @@ msgstr "စနေနေ့"
 #: frappe/public/js/frappe/form/quick_entry.js:186
 #: frappe/public/js/frappe/list/list_settings.js:37
 #: frappe/public/js/frappe/list/list_settings.js:250
-#: frappe/public/js/frappe/list/list_view.js:2036
+#: frappe/public/js/frappe/list/list_view.js:2055
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:336
 #: frappe/public/js/frappe/utils/common.js:452
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:380
-#: frappe/public/js/frappe/views/reports/query_report.js:2113
-#: frappe/public/js/frappe/views/reports/report_view.js:1840
-#: frappe/public/js/frappe/views/workspace/workspace.js:361
+#: frappe/public/js/frappe/views/reports/query_report.js:2109
+#: frappe/public/js/frappe/views/reports/report_view.js:1841
+#: frappe/public/js/frappe/views/workspace/workspace.js:356
 #: frappe/public/js/frappe/widgets/base_widget.js:143
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -23725,8 +23747,8 @@ msgstr "သိမ်းမည်။"
 msgid "Save Anyway"
 msgstr "မည်သို့ပင်ဖြစ်စေ သိမ်းဆည်းပါ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1484
-#: frappe/public/js/frappe/views/reports/report_view.js:1847
+#: frappe/public/js/frappe/views/reports/report_view.js:1485
+#: frappe/public/js/frappe/views/reports/report_view.js:1848
 msgid "Save As"
 msgstr "အဖြစ် သိမ်းဆည်းရန်"
 
@@ -23734,7 +23756,7 @@ msgstr "အဖြစ် သိမ်းဆည်းရန်"
 msgid "Save Customizations"
 msgstr "စိတ်ကြိုက်ပြင်ဆင်မှုများကို သိမ်းဆည်းပါ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2116
+#: frappe/public/js/frappe/views/reports/query_report.js:2112
 msgid "Save Report"
 msgstr "အစီရင်ခံစာ သိမ်းဆည်းပါ"
 
@@ -23755,7 +23777,7 @@ msgstr "စာရွက်စာတမ်းကို သိမ်းဆည်�
 #: frappe/printing/page/print_format_builder/print_format_builder.js:894
 #: frappe/public/js/frappe/form/toolbar.js:315
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:932
-#: frappe/public/js/frappe/views/workspace/workspace.js:762
+#: frappe/public/js/frappe/views/workspace/workspace.js:757
 msgid "Saved"
 msgstr "သိမ်းပြီးပြီ။"
 
@@ -23765,7 +23787,7 @@ msgstr "သိမ်းဆည်းထားသော စစ်ထုတ်မ�
 
 #: frappe/public/js/frappe/list/list_settings.js:41
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:47
-#: frappe/public/js/frappe/views/workspace/workspace.js:373
+#: frappe/public/js/frappe/views/workspace/workspace.js:368
 msgid "Saving"
 msgstr "သိမ်းဆည်းနေသည်"
 
@@ -23774,7 +23796,7 @@ msgctxt "Freeze message while saving a document"
 msgid "Saving"
 msgstr "သိမ်းဆည်းနေပါပြီ။"
 
-#: frappe/public/js/frappe/list/list_view.js:2047
+#: frappe/public/js/frappe/list/list_view.js:2066
 msgid "Saving Changes..."
 msgstr "ပြောင်းလဲမှုများ သိမ်းဆည်းနေသည်..."
 
@@ -23994,12 +24016,12 @@ msgstr "စကရစ်များ"
 #: frappe/public/js/frappe/list/base_list.js:921
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:141
 #: frappe/public/js/frappe/list/list_sidebar_stat.html:4
-#: frappe/public/js/frappe/list/list_view.js:2056
+#: frappe/public/js/frappe/list/list_view.js:2075
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:473
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:487
 #: frappe/public/js/frappe/ui/toolbar/search.js:49
 #: frappe/public/js/frappe/ui/toolbar/search.js:68
-#: frappe/public/js/frappe/views/reports/report_view.js:1720
+#: frappe/public/js/frappe/views/reports/report_view.js:1721
 #: frappe/templates/discussions/search.html:2
 #: frappe/templates/includes/search_template.html:26
 msgid "Search"
@@ -24030,7 +24052,7 @@ msgstr "ရှာဖွေမှု ရလဒ်များ"
 msgid "Search by filename or extension"
 msgstr "ဖိုင်အမည် သို့မဟုတ် အမျိုးအစားဖြင့် ရှာဖွေပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1530
+#: frappe/core/doctype/doctype/doctype.py:1539
 msgid "Search field {0} is not valid"
 msgstr "ရှာဖွေရေး အကွက် {0} သည် မမှန်ကန်ပါ"
 
@@ -24135,7 +24157,7 @@ msgstr "အပိုင်းခေါင်းစဉ်"
 msgid "Section must have at least one column"
 msgstr "အပိုင်းတွင် အနည်းဆုံး ကော်လံတစ်ခု ရှိရမည်"
 
-#: frappe/core/doctype/user/user.py:1511
+#: frappe/core/doctype/user/user.py:1519
 msgid "Security Alert: Your account is being impersonated"
 msgstr "လုံခြုံရေးသတိပေးချက်: သင့်အကောင့်ကို အယောင်ဆောင်နေပါသည်"
 
@@ -24246,10 +24268,10 @@ msgstr "ရွေးချယ်ပါ"
 #: frappe/public/js/frappe/form/controls/multicheck.js:182
 #: frappe/public/js/frappe/form/controls/multiselect_list.js:19
 #: frappe/public/js/frappe/form/grid_row.js:483
-#: frappe/public/js/frappe/list/list_view.js:741
-#: frappe/public/js/frappe/list/list_view.js:806
+#: frappe/public/js/frappe/list/list_view.js:760
+#: frappe/public/js/frappe/list/list_view.js:825
 #: frappe/public/js/frappe/views/file/file_view.js:363
-#: frappe/public/js/frappe/views/reports/report_view.js:1708
+#: frappe/public/js/frappe/views/reports/report_view.js:1709
 msgid "Select All"
 msgstr "အားလုံးရွေးချယ်ပါ"
 
@@ -24346,7 +24368,7 @@ msgstr "ထည့်သွင်းရန် အကွက်များ ရွ�
 msgid "Select Fields To Update"
 msgstr "အပ်ဒိတ်လုပ်ရန် အကွက်များ ရွေးချယ်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:2032
+#: frappe/public/js/frappe/list/list_view.js:2051
 msgid "Select Filters"
 msgstr "စစ်ထုတ်မှုများ ရွေးချယ်ပါ"
 
@@ -24446,11 +24468,11 @@ msgstr "ဂုဏ်သတ္တိများကို တည်းဖြတ�
 msgid "Select a group {0} first."
 msgstr "အရင် အုပ်စု {0} ကို ရွေးချယ်ပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:2075
+#: frappe/core/doctype/doctype/doctype.py:2084
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "အီးမေးလ်မှ စာရွက်စာတမ်းများ ဖန်တီးရန် မှန်ကန်သော ပေးပို့သူ အကွက်ကို ရွေးချယ်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:2059
+#: frappe/core/doctype/doctype/doctype.py:2068
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "အီးမေးလ်မှ စာရွက်စာတမ်းများ ဖန်တီးရန် မှန်ကန်သော အကြောင်းအရာ အကွက်ကို ရွေးချယ်ပါ"
 
@@ -24476,13 +24498,13 @@ msgstr "ပရင့်ထုတ်ရန် အနည်းဆုံး မှ�
 msgid "Select atleast 2 actions"
 msgstr "အနည်းဆုံး လုပ်ဆောင်ချက် ၂ ခု ရွေးချယ်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:1493
+#: frappe/public/js/frappe/list/list_view.js:1512
 msgctxt "Description of a list view shortcut"
 msgid "Select list item"
 msgstr "စာရင်းပစ္စည်းကို ရွေးချယ်ပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:1445
-#: frappe/public/js/frappe/list/list_view.js:1461
+#: frappe/public/js/frappe/list/list_view.js:1464
+#: frappe/public/js/frappe/list/list_view.js:1480
 msgctxt "Description of a list view shortcut"
 msgid "Select multiple list items"
 msgstr "စာရင်းအရာများ အများအပြား ရွေးချယ်ပါ"
@@ -24522,11 +24544,11 @@ msgstr "SMTP ဆာဗာမှ ပို့ဆောင်မှုအခြေ
 msgid "Select {0}"
 msgstr "{0} ရွေးချယ်ပါ"
 
-#: frappe/core/doctype/report/report.py:444
-msgid "Selected Letter Head is invalid for this Report."
-msgstr "ရွေးချယ်ထားသော စာခေါင်းစီးသည် ဤအစီရင်ခံစာအတွက် မမှန်ကန်ပါ။"
+#: frappe/core/doctype/report/report.py:450
+msgid "Selected Letter Head '{0}' is invalid for '{1}' Report."
+msgstr ""
 
-#: frappe/core/doctype/report/report.py:428
+#: frappe/core/doctype/report/report.py:430
 msgid "Selected Print Format is invalid for this Report."
 msgstr "ရွေးချယ်ထားသော ပရင့်ပုံစံသည် ဤအစီရင်ခံစာအတွက် မမှန်ကန်ပါ။"
 
@@ -24719,7 +24741,7 @@ msgstr "ပေးပို့သူ အီးမေးလ်"
 msgid "Sender Email Field"
 msgstr "ပေးပို့သူ အီးမေးလ် အကွက်"
 
-#: frappe/core/doctype/doctype/doctype.py:2078
+#: frappe/core/doctype/doctype/doctype.py:2087
 msgid "Sender Field should have Email in options"
 msgstr "ပေးပို့သူ အကွက်တွင် ရွေးချယ်စရာများ၌ အီးမေးလ် ပါရှိရမည်"
 
@@ -24813,7 +24835,7 @@ msgstr "{} အတွက် စီးရီးကို အပ်ဒိတ်လ�
 msgid "Series counter for {} updated to {} successfully"
 msgstr "{} အတွက် စီးရီးကောင်တာကို {} သို့ အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီးပါပြီ"
 
-#: frappe/core/doctype/doctype/doctype.py:1161
+#: frappe/core/doctype/doctype/doctype.py:1170
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 msgid "Series {0} already used in {1}"
 msgstr "စီးရီး {0} သည် {1} တွင် အသုံးပြုပြီးဖြစ်သည်"
@@ -24858,6 +24880,10 @@ msgstr "အပ်လုဒ်တင်နေစဉ် ဆာဗာအမှာ�
 #: frappe/public/js/frappe/request.js:255
 msgid "Server failed to process this request because of a concurrent conflicting request. Please try again."
 msgstr "တစ်ချိန်တည်း ကွဲလွဲနေသော တောင်းဆိုမှုကြောင့် ဆာဗာက ဤတောင်းဆိုမှုကို လုပ်ဆောင်ရန် မအောင်မြင်ပါ။ ကျေးဇူးပြု၍ ထပ်မံကြိုးစားပါ။"
+
+#: frappe/concurrency_limiter.py:103
+msgid "Server is busy. Please try again in a few seconds."
+msgstr ""
 
 #: frappe/public/js/frappe/request.js:247
 msgid "Server was too busy to process this request. Please try again."
@@ -24961,7 +24987,7 @@ msgstr "စစ်ထုတ်မှုများ သတ်မှတ်မည�
 msgid "Set Filters for {0}"
 msgstr "{0} အတွက် စစ်ထုတ်မှုများ သတ်မှတ်မည်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2276
+#: frappe/public/js/frappe/views/reports/query_report.js:2272
 msgid "Set Level"
 msgstr "အဆင့် သတ်မှတ်ရန်"
 
@@ -25015,7 +25041,7 @@ msgstr "အရေအတွက် သတ်မှတ်ပါ"
 msgid "Set Role For"
 msgstr "အခန်းကဏ္ဍ သတ်မှတ်ရန်"
 
-#: frappe/core/doctype/user/user.js:132
+#: frappe/core/doctype/user/user.js:134
 #: frappe/core/page/permission_manager/permission_manager.js:72
 msgid "Set User Permissions"
 msgstr "အသုံးပြုသူ ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း"
@@ -25172,7 +25198,7 @@ msgstr "သင့်စနစ်ကို တပ်ဆင်နေပါသည�
 #: frappe/integrations/workspace/integrations/integrations.json
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:299
-#: frappe/public/js/frappe/views/workspace/workspace.js:387
+#: frappe/public/js/frappe/views/workspace/workspace.js:382
 #: frappe/website/doctype/web_form/web_form.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/workspace_sidebar/website.json frappe/www/me.html:20
@@ -25212,8 +25238,8 @@ msgstr "တပ်ဆင်မှု > အသုံးပြုသူ"
 msgid "Setup > User Permissions"
 msgstr "တပ်ဆင်မှု > အသုံးပြုသူခွင့်ပြုချက်များ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1978
-#: frappe/public/js/frappe/views/reports/report_view.js:1818
+#: frappe/public/js/frappe/views/reports/query_report.js:1974
+#: frappe/public/js/frappe/views/reports/report_view.js:1819
 msgid "Setup Auto Email"
 msgstr "အလိုအလျောက် အီးမေးလ် တပ်ဆင်မှု"
 
@@ -25508,7 +25534,7 @@ msgstr "ခေါင်းစဉ် ပြသရန်"
 msgid "Show Title in Link Fields"
 msgstr "လင့်ခ်ကွက်များတွင် ခေါင်းစဉ်ပြသရန်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1623
+#: frappe/public/js/frappe/views/reports/report_view.js:1624
 msgid "Show Totals"
 msgstr "စုစုပေါင်းများ ပြပါ"
 
@@ -25717,7 +25743,7 @@ msgstr "ထွက်ရန်"
 msgid "Sign Up and Confirmation"
 msgstr "အကောင့်ဖွင့်ခြင်း နှင့် အတည်ပြုချက်"
 
-#: frappe/core/doctype/user/user.py:1108
+#: frappe/core/doctype/user/user.py:1116
 msgid "Sign Up is disabled"
 msgstr "အကောင့်ဖွင့်ခြင်းကို ပိတ်ထားသည်"
 
@@ -26069,7 +26095,7 @@ msgstr "စီစဥ်မှု ရွေးချယ်စရာများ"
 msgid "Sort Order"
 msgstr "စီစဉ်မှုအစီအစဉ်"
 
-#: frappe/core/doctype/doctype/doctype.py:1613
+#: frappe/core/doctype/doctype/doctype.py:1622
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "အစီအစဉ်ကွက် {0} သည် တရားဝင်အကွက်အမည်ဖြစ်ရမည်"
 
@@ -26144,7 +26170,8 @@ msgstr "ဤဖောင်ကို မြှုပ်နှံရန် ခွ�
 msgid "Splash Image"
 msgstr "မျက်နှာဖုံးပုံ"
 
-#: frappe/desk/reportview.py:459
+#: frappe/desk/reportview.py:460
+#: frappe/email/doctype/auto_email_report/auto_email_report.py:162
 #: frappe/public/js/frappe/web_form/web_form_list.js:182
 #: frappe/templates/print_formats/standard_macros.html:44
 msgid "Sr"
@@ -26181,7 +26208,7 @@ msgstr ""
 msgid "Standard"
 msgstr "စံ"
 
-#: frappe/model/delete_doc.py:116
+#: frappe/model/delete_doc.py:117
 msgid "Standard DocType can not be deleted."
 msgstr "စံ DocType ကို ဖျက်၍မရပါ။"
 
@@ -26418,8 +26445,8 @@ msgstr "စာရင်းအင်းအချိန်ကြား"
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
 #: frappe/public/js/frappe/list/list_settings.js:362
-#: frappe/public/js/frappe/list/list_view.js:2473
-#: frappe/public/js/frappe/views/reports/report_view.js:1069
+#: frappe/public/js/frappe/list/list_view.js:2492
+#: frappe/public/js/frappe/views/reports/report_view.js:1070
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
@@ -26487,7 +26514,7 @@ msgstr "ဇယားအလိုက် သိုလှောင်မှုအ�
 msgid "Store Attached PDF Document"
 msgstr "ပူးတွဲ PDF စာရွက်စာတမ်းကို သိမ်းဆည်းပါ"
 
-#: frappe/core/doctype/user/user.js:512
+#: frappe/core/doctype/user/user.js:514
 msgid "Store the API secret securely. It won't be displayed again."
 msgstr "API လျှို့ဝှက်ချက်ကို လုံခြုံစွာ သိမ်းဆည်းပါ။ ၎င်းကို ထပ်မံပြသမည်မဟုတ်ပါ။"
 
@@ -26585,7 +26612,7 @@ msgstr "အကြောင်းအရာ"
 msgid "Subject Field"
 msgstr "အကြောင်းအရာ အကွက်"
 
-#: frappe/core/doctype/doctype/doctype.py:2068
+#: frappe/core/doctype/doctype/doctype.py:2077
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "အကြောင်းအရာ အကွက်အမျိုးအစားသည် ဒေတာ၊ စာသား၊ စာသားရှည်၊ စာသားတို၊ စာသားတည်းဖြတ်စနစ် ဖြစ်ရပါမည်"
 
@@ -26613,7 +26640,7 @@ msgstr "တင်သွင်းမှုတန်းစီ"
 msgid "Submit"
 msgstr "အတည်ပြုမည်။"
 
-#: frappe/public/js/frappe/list/list_view.js:2348
+#: frappe/public/js/frappe/list/list_view.js:2367
 msgctxt "Button in list view actions menu"
 msgid "Submit"
 msgstr "အတည်ပြုမည်။"
@@ -26671,7 +26698,7 @@ msgstr "ဤအဆင့်ကို ပြီးမြောက်ရန် ဤ�
 msgid "Submit this document to confirm"
 msgstr "အတည်ပြုရန် ဤစာရွက်စာတမ်းကို တင်သွင်းပါ"
 
-#: frappe/public/js/frappe/list/list_view.js:2353
+#: frappe/public/js/frappe/list/list_view.js:2372
 msgctxt "Title of confirmation dialog"
 msgid "Submit {0} documents?"
 msgstr "စာရွက်စာတမ်း {0} ခု တင်သွင်းမလား?"
@@ -26794,7 +26821,7 @@ msgstr "မှတ်တမ်း {1} ခုအနက် {0} ခုကို အ�
 msgid "Successfully reset onboarding status for all users."
 msgstr "အသုံးပြုသူများ အားလုံး အတွက် စတင်သတ်မှတ်ခြင်း အခြေအနေကို အောင်မြင်စွာ ပြန်လည်သတ်မှတ်ပြီးပါပြီ။"
 
-#: frappe/core/doctype/user/user.py:1530
+#: frappe/core/doctype/user/user.py:1538
 msgid "Successfully signed out"
 msgstr "အောင်မြင်စွာ ထွက်ပြီးပါပြီ"
 
@@ -26949,7 +26976,7 @@ msgstr "ထပ်တူညှိနေသည်"
 msgid "Syncing {0} of {1}"
 msgstr "{1} အနက် {0} ကို ထပ်တူညှိနေသည်"
 
-#: frappe/utils/data.py:2637
+#: frappe/utils/data.py:2645
 msgid "Syntax Error"
 msgstr "စာလုံးပေါင်းသတ်ပုံ အမှား"
 
@@ -27257,7 +27284,7 @@ msgstr "ဇယားအကွက်"
 msgid "Table Fieldname"
 msgstr "ဇယားကွက်အမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1255
+#: frappe/core/doctype/doctype/doctype.py:1264
 msgid "Table Fieldname Missing"
 msgstr "ဇယားအကွက်အမည် ပျောက်ဆုံးနေသည်"
 
@@ -27287,7 +27314,7 @@ msgstr "ဇယား ချုံ့ပြီးပါပြီ"
 msgid "Table updated"
 msgstr "ဇယား အပ်ဒိတ်လုပ်ပြီးပါပြီ"
 
-#: frappe/model/document.py:1924
+#: frappe/model/document.py:1927
 msgid "Table {0} cannot be empty"
 msgstr "ဇယား {0} သည် ဗလာမဖြစ်ရပါ"
 
@@ -27401,7 +27428,7 @@ msgstr "ပုံစံခွက်သတိပေးချက်များ"
 msgid "Templates"
 msgstr "ပုံစံခွက်များ"
 
-#: frappe/core/doctype/user/user.py:1121
+#: frappe/core/doctype/user/user.py:1129
 msgid "Temporarily Disabled"
 msgstr "ယာယီ ပိတ်ထားသည်"
 
@@ -27587,7 +27614,7 @@ msgstr "ပြင်ဆင်သတ်မှတ်ထားသော SMTP ဆာ
 msgid "The contents of this email are strictly confidential. Please do not forward this email to anyone."
 msgstr "ဤအီးမေးလ်၏ အကြောင်းအရာများသည် လျှို့ဝှက်ချက်အဆင့်မြင့်ဖြစ်ပါသည်။ ကျေးဇူးပြု၍ ဤအီးမေးလ်ကို မည်သူ့ထံမျှ ထပ်ဆင့်မပို့ပါနှင့်။"
 
-#: frappe/public/js/frappe/list/list_view.js:711
+#: frappe/public/js/frappe/list/list_view.js:730
 msgid "The count shown is an estimated count. Click here to see the accurate count."
 msgstr "ပြသထားသော အရေအတွက်သည် ခန့်မှန်းအရေအတွက်ဖြစ်သည်။ တိကျသော အရေအတွက်ကို ကြည့်ရန် ဤနေရာကို နှိပ်ပါ။"
 
@@ -27661,7 +27688,7 @@ msgstr "အသုံးပြုသူအမျိုးအစား {0} အတ�
 msgid "The link will expire in {0} minutes"
 msgstr "လင့်ခ်သည် {0} မိနစ်အတွင်း သက်တမ်းကုန်သွားပါမည်"
 
-#: frappe/www/login.py:187
+#: frappe/www/login.py:196
 msgid "The link you trying to login is invalid or expired."
 msgstr "သင်ဝင်ရောက်ရန် ကြိုးစားနေသော လင့်ခ်သည် မမှန်ကန်ပါ သို့မဟုတ် သက်တမ်းကုန်သွားပါပြီ။"
 
@@ -27713,11 +27740,11 @@ msgstr "Google Cloud Console ရှိ <a href=\"https://console.cloud.google.co
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr "သင်တောင်းဆိုထားသော အစီရင်ခံစာကို ထုတ်လုပ်ပြီးပါပြီ။<br><br>ဒေါင်းလုဒ်လုပ်ရန် ဤနေရာကို နှိပ်ပါ:<br><a href='{0}'>{0}</a><br><br>ဤလင့်ခ်သည် {1} နာရီအတွင်း သက်တမ်းကုန်ဆုံးပါမည်။"
 
-#: frappe/core/doctype/user/user.py:1079
+#: frappe/core/doctype/user/user.py:1087
 msgid "The reset password link has been expired"
 msgstr "စကားဝှက် ပြန်လည်သတ်မှတ်ခြင်း လင့်ခ်သည် သက်တမ်းကုန်သွားပါပြီ"
 
-#: frappe/core/doctype/user/user.py:1081
+#: frappe/core/doctype/user/user.py:1089
 msgid "The reset password link has either been used before or is invalid"
 msgstr "စကားဝှက် ပြန်လည်သတ်မှတ်ခြင်း လင့်ခ်ကို အရင်က သုံးပြီးသား ဖြစ်နေပါသည် သို့မဟုတ် မမှန်ကန်ပါ"
 
@@ -27733,7 +27760,7 @@ msgstr "အခန်းကဏ္ဍ {0} သည် စိတ်ကြိုက်
 msgid "The selected document {0} is not a {1}."
 msgstr "ရွေးချယ်ထားသော စာရွက်စာတမ်း {0} သည် {1} မဟုတ်ပါ။"
 
-#: frappe/utils/response.py:343
+#: frappe/utils/response.py:351
 msgid "The system is being updated. Please refresh again after a few moments."
 msgstr "စနစ်ကို အပ်ဒိတ်လုပ်နေပါသည်။ ခဏကြာပြီးနောက် ပြန်လည်ဖွင့်ပါ။"
 
@@ -27830,7 +27857,7 @@ msgstr "သင့်အတွက် လာမည့်ဖြစ်ရပ်မ�
 msgid "There are no {0} for this {1}, why don't you start one!"
 msgstr "ဤ {1} အတွက် {0} မရှိပါ၊ တစ်ခု စတင်ကြည့်ပါ!"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1005
+#: frappe/public/js/frappe/views/reports/query_report.js:1006
 msgid "There are {0} with the same filters already in the queue:"
 msgstr "တူညီသော စစ်ထုတ်မှုများဖြင့် {0} သည် တန်းစီတွင် ရှိနေပြီးဖြစ်သည်:"
 
@@ -27839,7 +27866,7 @@ msgstr "တူညီသော စစ်ထုတ်မှုများဖြ�
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr "ဝဘ်ပုံစံတစ်ခုတွင် စာမျက်နှာခွဲခြားမှု အကွက် ၉ ခုသာ ရှိနိုင်ပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1506
+#: frappe/core/doctype/doctype/doctype.py:1515
 msgid "There can be only one Fold in a form"
 msgstr "ဖောင်တစ်ခုတွင် ခေါက်တစ်ခုသာ ရှိနိုင်သည်"
 
@@ -27863,7 +27890,7 @@ msgstr "ယခုအချိန်တွင် သင့်ကို ပြသ�
 msgid "There is some problem with the file url: {0}"
 msgstr "ဖိုင် URL တွင် ပြဿနာတစ်ခုရှိနေသည်: {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1002
+#: frappe/public/js/frappe/views/reports/query_report.js:1003
 msgid "There is {0} with the same filters already in the queue:"
 msgstr "တူညီသော စစ်ထုတ်မှုများဖြင့် {0} သည် တန်းစီတွင် ရှိနေပြီးဖြစ်သည်:"
 
@@ -27988,11 +28015,11 @@ msgstr "ဤသတ်မှတ်ချက်ကို သတ်မှတ်ထ�
 msgid "This doctype has no orphan fields to trim"
 msgstr "ဤ DocType တွင် ဖယ်ရှားရန် မိဘမဲ့အကွက်များ မရှိပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1082
+#: frappe/core/doctype/doctype/doctype.py:1091
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr "ဤ doctype တွင် ဆောင်ရွက်ဆဲ ပြောင်းရွှေ့မှုများ ရှိနေပါသည်၊ ပြောင်းလဲမှုများ ဆုံးရှုံးခြင်းမှ ရှောင်ရှားရန် doctype ကို ပြင်ဆင်မှု မပြုလုပ်မီ 'bench migrate' ကို လုပ်ဆောင်ပါ။"
 
-#: frappe/model/delete_doc.py:152
+#: frappe/model/delete_doc.py:153
 msgid "This document can not be deleted right now as it's being modified by another user. Please try again after some time."
 msgstr "ဤစာရွက်စာတမ်းကို အခြားအသုံးပြုသူတစ်ဦးက ပြင်ဆင်နေသောကြောင့် ယခုအချိန်တွင် ဖျက်၍မရပါ။ ခဏကြာပြီးနောက် ထပ်မံကြိုးစားပါ။"
 
@@ -28077,7 +28104,7 @@ msgstr "ဤတည်နေရာပြ ဝန်ဆောင်မှုပေ�
 msgid "This goes above the slideshow."
 msgstr "ဤအရာသည် ဆလိုက်ရှိုးအပေါ်တွင် ပေါ်လာမည်ဖြစ်သည်။"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2353
+#: frappe/public/js/frappe/views/reports/query_report.js:2349
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "ဤအရာသည် နောက်ခံအစီရင်ခံစာဖြစ်သည်။ သင့်လျော်သော စစ်ထုတ်မှုများကို သတ်မှတ်ပြီး အသစ်တစ်ခု ထုတ်ပါ။"
 
@@ -28127,7 +28154,7 @@ msgstr "ဤအရာကို စာမျက်နှာများစွာ�
 msgid "This month"
 msgstr "ဤလ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1081
+#: frappe/public/js/frappe/views/reports/query_report.js:1082
 msgid "This report contains {0} rows and is too big to display in browser, you can {1} this report instead."
 msgstr "ဤအစီရင်ခံစာတွင် {0} အတန်းများပါဝင်ပြီး ဘရောက်ဆာတွင်ပြသရန် အလွန်ကြီးပါသည်၊ ယင်းအစား ဤအစီရင်ခံစာကို {1} နိုင်ပါသည်။"
 
@@ -28135,7 +28162,7 @@ msgstr "ဤအစီရင်ခံစာတွင် {0} အတန်းမျ�
 msgid "This report was generated on {0}"
 msgstr "ဤအစီရင်ခံစာကို {0} တွင် ထုတ်ပြန်ခဲ့သည်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:789
+#: frappe/public/js/frappe/views/reports/query_report.js:790
 msgid "This report was generated {0}."
 msgstr "ဤအစီရင်ခံစာကို {0} ထုတ်လုပ်ခဲ့သည်။"
 
@@ -28203,7 +28230,7 @@ msgstr "ဤသည် ဤလမ်းညွှန်ကို ပြန်လည�
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "ဤလုပ်ဆောင်ချက်သည် အလုပ်ကို ချက်ချင်းရပ်တန့်စေမည်ဖြစ်ပြီး အန္တရာယ်ရှိနိုင်ပါသည်၊ သေချာပါသလား?"
 
-#: frappe/core/doctype/user/user.py:1361
+#: frappe/core/doctype/user/user.py:1369
 msgid "Throttled"
 msgstr "ကန့်သတ်ထားသည်"
 
@@ -28351,11 +28378,11 @@ msgstr "အချိန်စဉ် လင့်ခ်များ"
 msgid "Timeline Name"
 msgstr "အချိန်မျဉ်းအမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1601
+#: frappe/core/doctype/doctype/doctype.py:1610
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "အချိန်စာရင်း အကွက်သည် လင့်ခ် သို့မဟုတ် Dynamic Link ဖြစ်ရမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1597
+#: frappe/core/doctype/doctype/doctype.py:1606
 msgid "Timeline field must be a valid fieldname"
 msgstr "အချိန်စာရင်း အကွက်သည် မှန်ကန်သော အကွက်အမည် ဖြစ်ရမည်"
 
@@ -28427,7 +28454,7 @@ msgstr "အကြံပြုချက်: dropdown ကွန်ဆိုးလ�
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 #: frappe/email/doctype/email_group/email_group.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:419
+#: frappe/public/js/frappe/views/workspace/workspace.js:414
 #: frappe/website/doctype/discussion_topic/discussion_topic.json
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
@@ -28450,7 +28477,7 @@ msgstr "ခေါင်းစဉ် အကွက်"
 msgid "Title Prefix"
 msgstr "ခေါင်းစဉ် ရှေ့ဆက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1538
+#: frappe/core/doctype/doctype/doctype.py:1547
 msgid "Title field must be a valid fieldname"
 msgstr "ခေါင်းစဉ် အကွက်သည် မှန်ကန်သော အကွက်အမည် ဖြစ်ရမည်"
 
@@ -28594,7 +28621,7 @@ msgstr "ယနေ့"
 msgid "Toggle Awesomebar"
 msgstr "Awesomebar ဖွင့်/ပိတ်ရန်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1667
+#: frappe/public/js/frappe/views/reports/report_view.js:1668
 msgid "Toggle Chart"
 msgstr "ဇယားပြောင်းရန်"
 
@@ -28606,7 +28633,7 @@ msgstr "ဂရစ်မြင်ကွင်းပြောင်းရန်"
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:319
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:321
 msgid "Toggle sidebar"
 msgstr "ဘေးဘားကို ဖွင့်/ပိတ်ရန်"
 
@@ -28665,7 +28692,7 @@ msgstr "တန်းစီနေသော နောက်ခံလုပ်င�
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1122
+#: frappe/core/doctype/user/user.py:1130
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "မကြာသေးမီက အသုံးပြုသူ အများအပြား စာရင်းသွင်းခဲ့သောကြောင့် မှတ်ပုံတင်ခြင်းကို ပိတ်ထားပါသည်။ တစ်နာရီအကြာတွင် ထပ်မံကြိုးစားကြည့်ပါ"
 
@@ -28726,10 +28753,10 @@ msgstr "အပေါ် ညာ"
 msgid "Topic"
 msgstr "ခေါင်းစဉ်"
 
-#: frappe/desk/query_report.py:699
+#: frappe/desk/query_report.py:755
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1383
-#: frappe/public/js/frappe/views/reports/report_view.js:1648
+#: frappe/public/js/frappe/views/reports/query_report.js:1384
+#: frappe/public/js/frappe/views/reports/report_view.js:1649
 msgid "Total"
 msgstr "စုစုပေါင်း"
 
@@ -28779,11 +28806,11 @@ msgstr "ကနဦးချိတ်ဆက်ခြင်းလုပ်ငန်
 msgid "Total:"
 msgstr "စုစုပေါင်း:"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1348
+#: frappe/public/js/frappe/views/reports/report_view.js:1349
 msgid "Totals"
 msgstr "စုစုပေါင်းများ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1323
+#: frappe/public/js/frappe/views/reports/report_view.js:1324
 msgid "Totals Row"
 msgstr "စုစုပေါင်း အတန်း"
 
@@ -28882,7 +28909,7 @@ msgstr "ကူးပြောင်းမှုများ"
 msgid "Translatable"
 msgstr "ဘာသာပြန်နိုင်သော"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2414
+#: frappe/public/js/frappe/views/reports/query_report.js:2410
 msgid "Translate Data"
 msgstr "ဒေတာကို ဘာသာပြန်ပါ"
 
@@ -28893,7 +28920,7 @@ msgstr "ဒေတာကို ဘာသာပြန်ပါ"
 msgid "Translate Link Fields"
 msgstr "လင့်ခ်အကွက်များကို ဘာသာပြန်ပါ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1763
+#: frappe/public/js/frappe/views/reports/report_view.js:1764
 msgid "Translate values"
 msgstr "တန်ဖိုးများကို ဘာသာပြန်ပါ"
 
@@ -29053,7 +29080,7 @@ msgstr "အချက်နှစ်ချက် အတည်ပြုခြင�
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/file/file_view.js:373
-#: frappe/public/js/frappe/views/workspace/workspace.js:425
+#: frappe/public/js/frappe/views/workspace/workspace.js:420
 #: frappe/public/js/frappe/widgets/widget_dialog.js:404
 #: frappe/website/doctype/web_template/web_template.json
 #: frappe/www/attribution.html:35
@@ -29364,7 +29391,7 @@ msgstr "မလုံခြုံသော SQL မေးခွန်း"
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:9
 #: frappe/public/js/frappe/data_import/data_exporter.js:164
 #: frappe/public/js/frappe/form/controls/multicheck.js:185
-#: frappe/public/js/frappe/views/reports/report_view.js:1709
+#: frappe/public/js/frappe/views/reports/report_view.js:1710
 msgid "Unselect All"
 msgstr "အားလုံး ရွေးချယ်မှုဖြုတ်ရန်"
 
@@ -29397,11 +29424,15 @@ msgstr "စာရင်းပယ်ဖျက်ခြင်း ကန့်သ�
 msgid "Unsubscribed"
 msgstr "စာရင်းမှ ပယ်ဖျက်ထား"
 
+#: frappe/desk/query_report.py:447
+msgid "Unsupported file format: {0}"
+msgstr ""
+
 #: frappe/database/query.py:1178
 msgid "Unsupported function or operator: {0}"
 msgstr "ပံ့ပိုးမထားသော လုပ်ဆောင်ချက် သို့မဟုတ် အော်ပရေတာ: {0}"
 
-#: frappe/database/query.py:2266
+#: frappe/database/query.py:2272
 msgid "Unsupported {0}: {1}"
 msgstr "ပံ့ပိုးမထားသော {0}: {1}"
 
@@ -29421,7 +29452,7 @@ msgstr "ဖိုင် {0} ခုကို ဖြည်ပြီးပါပြ
 msgid "Unzipping files..."
 msgstr "ဖိုင်များကို ဖြည်နေသည်..."
 
-#: frappe/desk/doctype/event/event.py:322
+#: frappe/desk/doctype/event/event.py:328
 msgid "Upcoming Events for Today"
 msgstr "ယနေ့အတွက် လာမည့်ဖြစ်ရပ်များ"
 
@@ -29516,7 +29547,7 @@ msgstr "{0} မှတ်တမ်းများကို အပ်ဒိတ်�
 #. Option for the 'Status' (Select) field in DocType 'Permission Log'
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/permission_log/permission_log.json
-#: frappe/public/js/frappe/web_form/web_form.js:447
+#: frappe/public/js/frappe/web_form/web_form.js:449
 msgid "Updated"
 msgstr "အပ်ဒိတ်လုပ်ပြီး"
 
@@ -29532,7 +29563,7 @@ msgstr "ဗားရှင်းအသစ်သို့ အပ်ဒိတ်�
 msgid "Updated successfully"
 msgstr "အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီးပါပြီ"
 
-#: frappe/utils/response.py:342
+#: frappe/utils/response.py:350
 msgid "Updating"
 msgstr "အပ်ဒိတ်လုပ်နေသည်"
 
@@ -29923,12 +29954,12 @@ msgstr "အသုံးပြုသူခွင့်ပြုချက်"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2100
-#: frappe/public/js/frappe/views/reports/report_view.js:1866
+#: frappe/public/js/frappe/views/reports/query_report.js:2096
+#: frappe/public/js/frappe/views/reports/report_view.js:1867
 msgid "User Permissions"
 msgstr "အသုံးပြုသူခွင့်ပြုချက်များ"
 
-#: frappe/public/js/frappe/list/list_view.js:1963
+#: frappe/public/js/frappe/list/list_view.js:1982
 msgctxt "Button in list view menu"
 msgid "User Permissions"
 msgstr "အသုံးပြုသူခွင့်ပြုချက်များ"
@@ -30026,7 +30057,7 @@ msgstr "အသုံးပြုသူသည် အမြဲတမ်း ရွ�
 msgid "User permission already exists"
 msgstr "အသုံးပြုသူ ခွင့်ပြုချက် ရှိပြီးသားဖြစ်သည်"
 
-#: frappe/www/login.py:164
+#: frappe/www/login.py:173
 msgid "User with email address {0} does not exist"
 msgstr "အီးမေးလ်လိပ်စာ {0} ရှိ အသုံးပြုသူ မရှိပါ"
 
@@ -30063,11 +30094,11 @@ msgstr "အသုံးပြုသူ {0} တွင် လုပ်ငန်း
 msgid "User {0} has requested for data deletion"
 msgstr "အသုံးပြုသူ {0} သည် ဒေတာဖျက်ရန် တောင်းဆိုထားသည်"
 
-#: frappe/core/doctype/user/user.py:1505
+#: frappe/core/doctype/user/user.py:1513
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "အသုံးပြုသူ {0} သည် သင့်အဖြစ် အယောင်ဆောင်ဆက်ရှင်တစ်ခုကို စတင်ပြီးပါပြီ။ <br><br><b>ပေးထားသော အကြောင်းပြချက်:</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1488
+#: frappe/core/doctype/user/user.py:1496
 msgid "User {0} impersonated as {1}"
 msgstr "အသုံးပြုသူ {0} သည် {1} အဖြစ် ပုံဆောင်ဝင်ရောက်ခဲ့သည်"
 
@@ -30181,7 +30212,7 @@ msgstr "Frappe မေးလ် ဆက်တင်များကို အတည
 msgid "Validate SSL Certificate"
 msgstr "SSL လက်မှတ်ကို အတည်ပြုပါ"
 
-#: frappe/public/js/frappe/web_form/web_form.js:380
+#: frappe/public/js/frappe/web_form/web_form.js:382
 msgid "Validation Error"
 msgstr "အတည်ပြုခြင်း အမှား"
 
@@ -30241,15 +30272,15 @@ msgstr "သတ်မှတ်ရမည့် တန်ဖိုး"
 msgid "Value Too Long"
 msgstr "တန်ဖိုး အရမ်းရှည်လွန်းသည်"
 
-#: frappe/model/base_document.py:1250 frappe/model/document.py:1036
+#: frappe/model/base_document.py:1250 frappe/model/document.py:1039
 msgid "Value cannot be changed for {0}"
 msgstr "{0} အတွက် တန်ဖိုးကို ပြောင်းလဲ၍မရပါ"
 
-#: frappe/model/document.py:982
+#: frappe/model/document.py:985
 msgid "Value cannot be negative for"
 msgstr "တန်ဖိုးသည် အနုတ်မဖြစ်နိုင်ပါ"
 
-#: frappe/model/document.py:986
+#: frappe/model/document.py:989
 msgid "Value cannot be negative for {0}: {1}"
 msgstr "တန်ဖိုးသည် {0}: {1} အတွက် အနုတ်မဖြစ်နိုင်ပါ"
 
@@ -30394,7 +30425,7 @@ msgstr "စာရင်းစစ်ခြေရာကို ကြည့်ရ�
 msgid "View Docs"
 msgstr "စာရွက်စာတမ်းများ ကြည့်ရန်"
 
-#: frappe/core/doctype/user/user.js:152
+#: frappe/core/doctype/user/user.js:154
 msgid "View Doctype Permissions"
 msgstr "DocType ခွင့်ပြုချက်များ ကြည့်ရှုရန်"
 
@@ -30418,7 +30449,7 @@ msgstr "စာရင်းကြည့်ရန်"
 msgid "View Log"
 msgstr "ကြည့်ရှုမှတ်တမ်း"
 
-#: frappe/core/doctype/user/user.js:143
+#: frappe/core/doctype/user/user.js:145
 #: frappe/core/doctype/user_permission/user_permission.js:26
 msgid "View Permitted Documents"
 msgstr "ခွင့်ပြုထားသော စာရွက်စာတမ်းများကို ကြည့်ရှုရန်"
@@ -30469,7 +30500,7 @@ msgstr "သင့်ဘရောက်ဆာတွင် အစီရင်ခ�
 msgid "View this in your browser"
 msgstr "သင့်ဘရောက်ဆာတွင် ကြည့်ရန်"
 
-#: frappe/public/js/frappe/web_form/web_form.js:476
+#: frappe/public/js/frappe/web_form/web_form.js:478
 msgctxt "Button in web form"
 msgid "View your response"
 msgstr "သင့်တုံ့ပြန်မှုကို ကြည့်ရှုရန်"
@@ -30509,7 +30540,7 @@ msgstr "Virtual DocType {} သည် {} ဟုခေါ်သော static metho
 msgid "Virtual DocType {} requires overriding an instance method called {} found {}"
 msgstr "Virtual DocType {} သည် {} ဟုခေါ်သော instance method ကို override လုပ်ရန် လိုအပ်သည် {} တွေ့ရှိသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1720
+#: frappe/core/doctype/doctype/doctype.py:1729
 msgid "Virtual tables must be virtual fields"
 msgstr "Virtual table များသည် virtual field များဖြစ်ရမည်"
 
@@ -30557,7 +30588,7 @@ msgstr "ဂိုဒေါင်"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/router.js:618
+#: frappe/public/js/frappe/router.js:601
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Warning"
 msgstr "သတိပေးချက်"
@@ -30566,7 +30597,7 @@ msgstr "သတိပေးချက်"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr "သတိပေးချက်: ဒေတာဆုံးရှုံးမှု ကျရောက်တော့မည်! ဆက်လက်လုပ်ဆောင်ပါက အောက်ပါ ဒေတာဘေ့စ် ကော်လံများကို စာရွက်စာတမ်းအမျိုးအစား {0} မှ အပြီးအပိုင် ဖျက်ပစ်ပါမည်-"
 
-#: frappe/core/doctype/doctype/doctype.py:1177
+#: frappe/core/doctype/doctype/doctype.py:1186
 msgid "Warning: Naming is not set"
 msgstr "သတိပေးချက်: အမည်ပေးခြင်း သတ်မှတ်မထားပါ"
 
@@ -30811,7 +30842,7 @@ msgstr "ဝဘ်ဆိုက်စကရစ်"
 msgid "Website Search Field"
 msgstr "ဝဘ်ဆိုက်ရှာဖွေမှုအကွက်"
 
-#: frappe/core/doctype/doctype/doctype.py:1585
+#: frappe/core/doctype/doctype/doctype.py:1594
 msgid "Website Search Field must be a valid fieldname"
 msgstr "ဝဘ်ဆိုက်ရှာဖွေမှုအကွက်သည် မှန်ကန်သော အကွက်အမည်ဖြစ်ရမည်"
 
@@ -30993,7 +31024,7 @@ msgstr "ကြိုဆိုရေး အီးမေးလ် ပေးပိ�
 msgid "Welcome to Frappe!"
 msgstr "Frappe သို့ ကြိုဆိုပါသည်!"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:688
+#: frappe/public/js/frappe/views/workspace/workspace.js:683
 msgid "Welcome to the {0} workspace"
 msgstr "{0} အလုပ်ခွင်သို့ ကြိုဆိုပါသည်"
 
@@ -31313,7 +31344,7 @@ msgstr "အလုပ်ခွင် ဘေးဘက်ဘား အရာ"
 msgid "Workspace added to desktop"
 msgstr "အလုပ်ခွင်ကို ဒက်စ်တော့သို့ ထည့်ပြီးပါပြီ"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:567
+#: frappe/public/js/frappe/views/workspace/workspace.js:562
 msgid "Workspace {0} created"
 msgstr "အလုပ်ခွင် {0} ဖန်တီးပြီး"
 
@@ -31380,7 +31411,7 @@ msgstr "Y ဝင်ရိုးအကွက်များ"
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1284
+#: frappe/public/js/frappe/views/reports/query_report.js:1285
 msgid "Y Field"
 msgstr "Y အကွက်"
 
@@ -31485,7 +31516,7 @@ msgstr "သင်သည် {0} တွင် အတန်း ၁ ခု ထည့
 msgid "You added {0} rows to {1}"
 msgstr "သင်သည် {1} တွင် အတန်း {0} ခု ထည့်ခဲ့သည်"
 
-#: frappe/public/js/frappe/router.js:647
+#: frappe/public/js/frappe/router.js:630
 msgid "You are about to open an external link. To confirm, click the link again."
 msgstr "သင်သည် ပြင်ပလင့်ခ်တစ်ခုကို ဖွင့်တော့မည်ဖြစ်သည်။ အတည်ပြုရန် လင့်ခ်ကို ထပ်မံနှိပ်ပါ။"
 
@@ -31509,7 +31540,7 @@ msgstr "ဤ {0} မှတ်တမ်းကို ဝင်ရောက်ကြ
 msgid "You are not allowed to create columns"
 msgstr "ကော်လံများ ဖန်တီးခွင့် မရှိပါ"
 
-#: frappe/core/doctype/report/report.py:104
+#: frappe/core/doctype/report/report.py:105
 msgid "You are not allowed to delete Standard Report"
 msgstr "စံအစီရင်ခံစာကို ဖျက်ရန် ခွင့်မပြုပါ"
 
@@ -31521,13 +31552,13 @@ msgstr "စံသတ်မှတ်ချက်ကို ဖျက်ရန် �
 msgid "You are not allowed to delete a standard Website Theme"
 msgstr "စံ ဝဘ်ဆိုက်အပြင်အဆင်ကို ဖျက်ခွင့်မရှိပါ"
 
-#: frappe/core/doctype/report/report.py:449
+#: frappe/core/doctype/report/report.py:458
 msgid "You are not allowed to edit the report."
 msgstr "အစီရင်ခံစာကို တည်းဖြတ်ခွင့်မရှိပါ။"
 
 #: frappe/core/doctype/data_import/exporter.py:121
 #: frappe/core/doctype/data_import/exporter.py:125
-#: frappe/desk/reportview.py:448 frappe/desk/reportview.py:451
+#: frappe/desk/reportview.py:449 frappe/desk/reportview.py:452
 #: frappe/permissions.py:651
 msgid "You are not allowed to export {} doctype"
 msgstr "DocType {} ကို တင်ပို့ရန် ခွင့်မပြုပါ"
@@ -31539,7 +31570,7 @@ msgid "You are not allowed to perform bulk actions"
 msgstr "အစုလိုက်လုပ်ဆောင်ချက်များ ပြုလုပ်ရန် ခွင့်မပြုပါ"
 
 #: frappe/desk/doctype/bulk_update/bulk_update.py:60
-#: frappe/desk/reportview.py:607 frappe/utils/print_format.py:40
+#: frappe/desk/reportview.py:652 frappe/utils/print_format.py:40
 msgid "You are not allowed to perform bulk actions."
 msgstr "အစုလိုက်လုပ်ဆောင်ချက်များ ပြုလုပ်ရန် ခွင့်မပြုပါ။"
 
@@ -31551,13 +31582,17 @@ msgstr "ဤအစီရင်ခံစာကို ပရင့်ထုတ်�
 msgid "You are not allowed to send emails related to this document"
 msgstr "ဤစာရွက်စာတမ်းနှင့် ဆက်စပ်သော အီးမေးလ်များ ပို့ခွင့် မရှိပါ"
 
-#: frappe/desk/doctype/event/event.py:250
-msgid "You are not allowed to update the status of this event."
+#: frappe/desk/doctype/event/event.py:244
+msgid "You are not allowed to update attendance for another user."
 msgstr ""
 
-#: frappe/website/doctype/web_form/web_form.py:640
+#: frappe/website/doctype/web_form/web_form.py:655
 msgid "You are not allowed to update this Web Form Document"
 msgstr "ဤ ဝဘ်ပုံစံ စာရွက်စာတမ်းကို အပ်ဒိတ်လုပ်ခွင့် မရှိပါ"
+
+#: frappe/desk/doctype/event/event.py:351
+msgid "You are not allowed to view events for another user."
+msgstr ""
 
 #: frappe/core/doctype/communication/email.py:341
 msgid "You are not authorized to undo this email"
@@ -31628,7 +31663,7 @@ msgstr "သိမ်းဆည်းမှု မူဝါဒကို {0} မှ
 msgid "You can continue with the onboarding after exploring this page"
 msgstr "ဤစာမျက်နှာကို လေ့လာပြီးနောက် စတင်သတ်မှတ်ခြင်းကို ဆက်လက်လုပ်ဆောင်နိုင်ပါသည်"
 
-#: frappe/model/delete_doc.py:176
+#: frappe/model/delete_doc.py:177
 msgid "You can disable this {0} instead of deleting it."
 msgstr "ဤ {0} ကို ဖျက်မည့်အစား ပိတ်ထားနိုင်ပါသည်။"
 
@@ -31652,7 +31687,7 @@ msgstr "တစ်ကြိမ်လျှင် စာရွက်စာတမ�
 msgid "You can only set the 3 custom doctypes in the Document Types table."
 msgstr "စာရွက်စာတမ်းအမျိုးအစားများ ဇယားတွင် စိတ်ကြိုက် doctypes ၃ ခုသာ သတ်မှတ်နိုင်သည်။"
 
-#: frappe/handler.py:184
+#: frappe/handler.py:207
 msgid "You can only upload JPG, PNG, GIF, PDF, TXT, CSV or Microsoft documents."
 msgstr "JPG, PNG, GIF, PDF, TXT, CSV သို့မဟုတ် Microsoft စာရွက်စာတမ်းများကိုသာ အပ်လုဒ်တင်နိုင်ပါသည်။"
 
@@ -31670,7 +31705,7 @@ msgstr "အောက်ပါတို့မှ တစ်ခုကို ရွ�
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr ""
 
-#: frappe/desk/query_report.py:409
+#: frappe/desk/query_report.py:401
 msgid "You can try changing the filters of your report."
 msgstr "သင့်အစီရင်ခံစာ၏ စစ်ထုတ်မှုများကို ပြောင်းလဲကြည့်နိုင်ပါသည်။"
 
@@ -31762,7 +31797,7 @@ msgstr "ကလေးဇယား အကွက်ကို ဝင်ရောက�
 msgid "You do not have permission to access field: {0}"
 msgstr "အကွက် {0} ကို ဝင်ရောက်ကြည့်ရှုရန် ခွင့်ပြုချက်မရှိပါ"
 
-#: frappe/desk/query_report.py:1049
+#: frappe/desk/query_report.py:1105
 msgid "You do not have permission to access {0}: {1}."
 msgstr "{0} ကို ဝင်ရောက်ကြည့်ရှုရန် ခွင့်ပြုချက် မရှိပါ: {1}။"
 
@@ -31770,23 +31805,23 @@ msgstr "{0} ကို ဝင်ရောက်ကြည့်ရှုရန် 
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "ချိတ်ဆက်ထားသော စာရွက်စာတမ်းများအားလုံးကို ပယ်ဖျက်ရန် ခွင့်ပြုချက်များ မရှိပါ။"
 
-#: frappe/desk/query_report.py:44
+#: frappe/desk/query_report.py:45
 msgid "You don't have access to Report: {0}"
 msgstr "အစီရင်ခံစာ: {0} ကို ဝင်ရောက်ခွင့် မရှိပါ"
 
-#: frappe/website/doctype/web_form/web_form.py:865
+#: frappe/website/doctype/web_form/web_form.py:880
 msgid "You don't have permission to access the {0} DocType."
 msgstr "{0} DocType ကို ဝင်ရောက်ကြည့်ရှုရန် ခွင့်ပြုချက် မရှိပါ။"
 
-#: frappe/utils/response.py:291 frappe/utils/response.py:295
+#: frappe/utils/response.py:299 frappe/utils/response.py:303
 msgid "You don't have permission to access this file"
 msgstr "ဤဖိုင်ကို ဝင်ရောက်ခွင့် မရှိပါ"
 
-#: frappe/desk/query_report.py:50
+#: frappe/desk/query_report.py:51
 msgid "You don't have permission to get a report on: {0}"
 msgstr "{0} အကြောင်း အစီရင်ခံစာ ရယူခွင့် မရှိပါ"
 
-#: frappe/website/doctype/web_form/web_form.py:178
+#: frappe/website/doctype/web_form/web_form.py:193
 msgid "You don't have the permissions to access this document"
 msgstr "ဤစာရွက်စာတမ်းကို ဝင်ရောက်ရန် ခွင့်ပြုချက်များ မရှိပါ"
 
@@ -31794,7 +31829,7 @@ msgstr "ဤစာရွက်စာတမ်းကို ဝင်ရောက�
 msgid "You have a new message from:"
 msgstr "သင့်ထံ မက်ဆေ့ချ်အသစ် ရောက်ရှိလာပါသည်၊ ပေးပို့သူ -"
 
-#: frappe/handler.py:120
+#: frappe/handler.py:125
 msgid "You have been successfully logged out"
 msgstr "အောင်မြင်စွာ ထွက်ပြီးပါပြီ"
 
@@ -31822,7 +31857,7 @@ msgstr "မဖတ်ရသေးသော {0} ရှိပါသည်"
 msgid "You haven't added any Dashboard Charts or Number Cards yet."
 msgstr "သင်သည် Dashboard Charts သို့မဟုတ် Number Cards များကို မထည့်သွင်းရသေးပါ။"
 
-#: frappe/public/js/frappe/list/list_view.js:531
+#: frappe/public/js/frappe/list/list_view.js:544
 msgid "You haven't created a {0} yet"
 msgstr "{0} တစ်ခုမှ ဖန်တီးခဲ့ခြင်း မရှိသေးပါ"
 
@@ -31838,11 +31873,11 @@ msgstr "သင်သည် ဤအရာကို နောက်ဆုံးတ�
 msgid "You must add atleast one link."
 msgstr "အနည်းဆုံး လင့်ခ် တစ်ခု ထည့်သွင်းရန် လိုအပ်ပါသည်။"
 
-#: frappe/website/doctype/web_form/web_form.py:861
+#: frappe/website/doctype/web_form/web_form.py:876
 msgid "You must be logged in to use this form."
 msgstr "ဤဖောင်ကို အသုံးပြုရန် ဝင်ရောက်ထားရပါမည်။"
 
-#: frappe/website/doctype/web_form/web_form.py:684
+#: frappe/website/doctype/web_form/web_form.py:699
 msgid "You must login to submit this form"
 msgstr "ဤဖောင်ကို တင်သွင်းရန် ဝင်ရောက်ရန် လိုအပ်ပါသည်"
 
@@ -31863,11 +31898,11 @@ msgstr "ဤစာရွက်စာတမ်းကို တည်းဖြတ�
 msgid "You need to be a system user to access this page."
 msgstr "ဤစာမျက်နှာကို ဝင်ရောက်ကြည့်ရှုရန် စနစ်အသုံးပြုသူ ဖြစ်ရပါမည်။"
 
-#: frappe/website/doctype/web_form/web_form.py:94
+#: frappe/website/doctype/web_form/web_form.py:95
 msgid "You need to be in developer mode to edit a Standard Web Form"
 msgstr "Standard ဝဘ်ပုံစံကို တည်းဖြတ်ရန် Developer mode တွင် ရှိရပါမည်"
 
-#: frappe/utils/response.py:280
+#: frappe/utils/response.py:281
 msgid "You need to be logged in and have System Manager Role to be able to access backups."
 msgstr "အရန်သိမ်းဆည်းမှုများကို ဝင်ရောက်ကြည့်ရှုရန် စနစ်စီမံခန့်ခွဲသူ အခန်းကဏ္ဍဖြင့် အကောင့်ဝင်ထားရပါမည်။"
 
@@ -31875,7 +31910,7 @@ msgstr "အရန်သိမ်းဆည်းမှုများကို �
 msgid "You need to be logged in to access this page"
 msgstr "ဤစာမျက်နှာကို ဝင်ရောက်ရန် အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်"
 
-#: frappe/website/doctype/web_form/web_form.py:167
+#: frappe/website/doctype/web_form/web_form.py:182
 msgid "You need to be logged in to access this {0}."
 msgstr "ဤ {0} ကို ဝင်ရောက်ရန် အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်။"
 
@@ -31962,7 +31997,7 @@ msgstr "ဤစာရွက်စာတမ်းကို စောင့်က�
 msgid "You viewed this"
 msgstr "သင်သည် ၎င်းကို ကြည့်ရှုခဲ့သည်"
 
-#: frappe/public/js/frappe/router.js:658
+#: frappe/public/js/frappe/router.js:641
 msgid "You will be redirected to:"
 msgstr "သင့်ကို ဤသို့ ပြန်ညွှန်းပါမည်:"
 
@@ -32039,7 +32074,7 @@ msgstr "သင်၏ အီးမေးလ် လိပ်စာ"
 msgid "Your exported report: {0}"
 msgstr "သင်၏ ထုတ်ယူထားသော အစီရင်ခံစာ: {0}"
 
-#: frappe/public/js/frappe/web_form/web_form.js:448
+#: frappe/public/js/frappe/web_form/web_form.js:450
 msgid "Your form has been successfully updated"
 msgstr "သင်၏ ဖောင်ကို အောင်မြင်စွာ မွမ်းမံပြီးပါပြီ"
 
@@ -32077,7 +32112,7 @@ msgstr "သင့်စကားဝှက်ကို ပြောင်းလ�
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "သင့်မေးမြန်းချက်ကို လက်ခံရရှိပါပြီ။ မကြာမီ ပြန်လည်ဖြေကြားပေးပါမည်။ အပိုအချက်အလက်များရှိပါက ဤမေးလ်သို့ ပြန်လည်ဖြေကြားပေးပါ။"
 
-#: frappe/desk/query_report.py:360 frappe/desk/reportview.py:400
+#: frappe/desk/query_report.py:352 frappe/desk/reportview.py:400
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "သင့်အစီရင်ခံစာကို နောက်ခံတွင် ထုတ်လုပ်နေပါသည်။ အဆင်သင့်ဖြစ်သည်နှင့် ဒေါင်းလုဒ်လင့်ခ်ပါသော အီးမေးလ်ကို {0} သို့ ရရှိပါမည်။"
 
@@ -32405,7 +32440,7 @@ msgstr ""
 msgid "just now"
 msgstr "ယခုလေးတင်"
 
-#: frappe/desk/desktop.py:254 frappe/desk/query_report.py:309
+#: frappe/desk/desktop.py:254 frappe/desk/query_report.py:301
 msgid "label"
 msgstr "အညွှန်း"
 
@@ -32869,7 +32904,7 @@ msgstr ""
 msgid "{0} Calendar"
 msgstr "{0} ပြက္ခဒိန်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:649
+#: frappe/public/js/frappe/views/reports/report_view.js:650
 msgid "{0} Chart"
 msgstr "{0} ဇယားပုံ"
 
@@ -32926,7 +32961,7 @@ msgstr "{0} {2} မှ {3} သို့ တင်သွင်းပြီးန�
 msgid "{0} Report"
 msgstr "{0} အစီရင်ခံစာ"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:996
+#: frappe/public/js/frappe/views/reports/query_report.js:997
 msgid "{0} Reports"
 msgstr "{0} အစီရင်ခံစာများ"
 
@@ -32938,8 +32973,8 @@ msgstr "{0} ဆက်တင်များ"
 msgid "{0} Tree"
 msgstr "{0} သစ်ပင်"
 
-#: frappe/public/js/frappe/form/footer/form_timeline.js:128
-#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:150
+#: frappe/public/js/frappe/form/footer/form_timeline.js:133
+#: frappe/public/js/frappe/form/sidebar/form_sidebar.js:152
 msgid "{0} Web page views"
 msgstr "ဝဘ်စာမျက်နှာ ကြည့်ရှုမှု {0} ခု"
 
@@ -33034,7 +33069,7 @@ msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr "{0} သည် {1} ကို {2} သို့ ပြောင်းလဲခဲ့သည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1668
+#: frappe/core/doctype/doctype/doctype.py:1677
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr "{0} တွင် မမှန်ကန်သော မှရယူခြင်း ဖော်ပြချက်ပါဝင်သည်၊ မှရယူခြင်း သည် ကိုယ့်ကိုကိုယ် ကိုးကားလို့မရပါ။"
 
@@ -33125,7 +33160,7 @@ msgstr "အတန်း {1} ရှိ {0} တွင် URL နှင့် က�
 msgid "{0} is a descendant of {1}"
 msgstr "{0} သည် {1} ၏ မျိုးဆက်ဖြစ်သည်"
 
-#: frappe/core/doctype/doctype/doctype.py:956
+#: frappe/core/doctype/doctype/doctype.py:965
 msgid "{0} is a mandatory field"
 msgstr "{0} သည် မဖြစ်မနေအကွက်ဖြစ်သည်"
 
@@ -33141,7 +33176,7 @@ msgstr "{0} သည် {1} နောက်တွင်ဖြစ်သည်"
 msgid "{0} is an ancestor of {1}"
 msgstr "{0} သည် {1} ၏ ဘိုးဘွား ဖြစ်သည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1681
+#: frappe/core/doctype/doctype/doctype.py:1690
 msgid "{0} is an invalid Data field."
 msgstr "{0} သည် မမှန်ကန်သော ဒေတာအကွက်ဖြစ်သည်။"
 
@@ -33158,7 +33193,7 @@ msgid "{0} is between {1}"
 msgstr "{0} သည် {1} ကြားတွင်ရှိသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:735
-#: frappe/public/js/frappe/views/reports/report_view.js:1564
+#: frappe/public/js/frappe/views/reports/report_view.js:1565
 msgid "{0} is between {1} and {2}"
 msgstr "{0} သည် {1} နှင့် {2} ကြား ဖြစ်သည်"
 
@@ -33177,31 +33212,31 @@ msgstr "{0} ပိတ်ထားသည်"
 msgid "{0} is enabled"
 msgstr "{0} ဖွင့်ထားသည်"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1533
+#: frappe/public/js/frappe/views/reports/report_view.js:1534
 msgid "{0} is equal to {1}"
 msgstr "{0} သည် {1} နှင့် ညီမျှသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:716
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
+#: frappe/public/js/frappe/views/reports/report_view.js:1554
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} သည် {1} ထက်ကြီးသည် သို့မဟုတ် ညီမျှသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:706
-#: frappe/public/js/frappe/views/reports/report_view.js:1543
+#: frappe/public/js/frappe/views/reports/report_view.js:1544
 msgid "{0} is greater than {1}"
 msgstr "{0} သည် {1} ထက်ကြီးသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:721
-#: frappe/public/js/frappe/views/reports/report_view.js:1558
+#: frappe/public/js/frappe/views/reports/report_view.js:1559
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} သည် {1} ထက်နည်းသို့မဟုတ်ညီမျှ"
 
 #: frappe/public/js/frappe/form/controls/link.js:711
-#: frappe/public/js/frappe/views/reports/report_view.js:1548
+#: frappe/public/js/frappe/views/reports/report_view.js:1549
 msgid "{0} is less than {1}"
 msgstr "{0} သည် {1} ထက်နည်း"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1583
+#: frappe/public/js/frappe/views/reports/report_view.js:1584
 msgid "{0} is like {1}"
 msgstr "{0} သည် {1} နှင့် ဆင်တူသည်"
 
@@ -33279,21 +33314,21 @@ msgid "{0} is not an ancestor of {1}"
 msgstr "{0} သည် {1} ၏ ဘိုးဘွားမဟုတ်ပါ"
 
 #: frappe/public/js/frappe/form/controls/link.js:693
-#: frappe/public/js/frappe/views/reports/report_view.js:1538
+#: frappe/public/js/frappe/views/reports/report_view.js:1539
 msgid "{0} is not equal to {1}"
 msgstr "{0} သည် {1} နှင့် မညီမျှပါ"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1585
+#: frappe/public/js/frappe/views/reports/report_view.js:1586
 msgid "{0} is not like {1}"
 msgstr "{0} သည် {1} နှင့် မဆင်တူပါ"
 
 #: frappe/public/js/frappe/form/controls/link.js:697
-#: frappe/public/js/frappe/views/reports/report_view.js:1579
+#: frappe/public/js/frappe/views/reports/report_view.js:1580
 msgid "{0} is not one of {1}"
 msgstr "{0} သည် {1} ထဲမှ တစ်ခု မဟုတ်ပါ"
 
 #: frappe/public/js/frappe/form/controls/link.js:727
-#: frappe/public/js/frappe/views/reports/report_view.js:1589
+#: frappe/public/js/frappe/views/reports/report_view.js:1590
 msgid "{0} is not set"
 msgstr "{0} သတ်မှတ်မထားပါ"
 
@@ -33310,7 +33345,7 @@ msgid "{0} is on or before {1}"
 msgstr "{0} သည် {1} တွင် သို့မဟုတ် မတိုင်မီ ဖြစ်သည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:695
-#: frappe/public/js/frappe/views/reports/report_view.js:1572
+#: frappe/public/js/frappe/views/reports/report_view.js:1573
 msgid "{0} is one of {1}"
 msgstr "{0} သည် {1} ထဲမှ တစ်ခု ဖြစ်သည်"
 
@@ -33323,12 +33358,12 @@ msgid "{0} is required"
 msgstr "{0} လိုအပ်ပါသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:724
-#: frappe/public/js/frappe/views/reports/report_view.js:1588
+#: frappe/public/js/frappe/views/reports/report_view.js:1589
 msgid "{0} is set"
 msgstr "{0} သတ်မှတ်ထားသည်"
 
 #: frappe/public/js/frappe/form/controls/link.js:748
-#: frappe/public/js/frappe/views/reports/report_view.js:1567
+#: frappe/public/js/frappe/views/reports/report_view.js:1568
 msgid "{0} is within {1}"
 msgstr "{0} သည် {1} အတွင်း ဖြစ်သည်"
 
@@ -33336,11 +33371,11 @@ msgstr "{0} သည် {1} အတွင်း ဖြစ်သည်"
 msgid "{0} is {1}"
 msgstr "{0} သည် {1} ဖြစ်သည်"
 
-#: frappe/public/js/frappe/list/list_view.js:1882
+#: frappe/public/js/frappe/list/list_view.js:1901
 msgid "{0} items selected"
 msgstr "{0} အရာများ ရွေးချယ်ပြီး"
 
-#: frappe/core/doctype/user/user.py:1497
+#: frappe/core/doctype/user/user.py:1505
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} သည် သင့်အနေဖြင့် အယောင်ဆောင်ခဲ့သည်။ သူတို့ ဤအကြောင်းပြချက်ကို ပေးခဲ့သည်: {1}"
 
@@ -33372,23 +33407,23 @@ msgstr "{0} မိနစ်အကြာက"
 msgid "{0} months ago"
 msgstr "{0} လ အကြာက"
 
-#: frappe/model/document.py:2161
+#: frappe/model/document.py:2164
 msgid "{0} must be after {1}"
 msgstr "{0} သည် {1} နောက်တွင် ဖြစ်ရမည်"
 
-#: frappe/model/document.py:1910
+#: frappe/model/document.py:1913
 msgid "{0} must be beginning with '{1}'"
 msgstr ""
 
-#: frappe/model/document.py:1912
+#: frappe/model/document.py:1915
 msgid "{0} must be equal to '{1}'"
 msgstr ""
 
-#: frappe/model/document.py:1908
+#: frappe/model/document.py:1911
 msgid "{0} must be none of {1}"
 msgstr ""
 
-#: frappe/model/document.py:1906 frappe/utils/csvutils.py:162
+#: frappe/model/document.py:1909 frappe/utils/csvutils.py:162
 msgid "{0} must be one of {1}"
 msgstr "{0} သည် {1} ထဲမှ တစ်ခုဖြစ်ရမည်"
 
@@ -33400,7 +33435,7 @@ msgstr "{0} ကို အရင်သတ်မှတ်ရပါမည်"
 msgid "{0} must be unique"
 msgstr "{0} သည် ထူးခြားရပါမည်"
 
-#: frappe/model/document.py:1914
+#: frappe/model/document.py:1917
 msgid "{0} must be {1} {2}"
 msgstr ""
 
@@ -33416,12 +33451,12 @@ msgstr "{0} သည် မှန်ကန်သော အခြေအနေ မ�
 msgid "{0} not allowed to be renamed"
 msgstr "{0} ကို အမည်ပြောင်းခွင့်မပြုပါ"
 
-#: frappe/core/doctype/report/report.py:486
-#: frappe/public/js/frappe/list/list_view.js:1262
+#: frappe/core/doctype/report/report.py:507
+#: frappe/public/js/frappe/list/list_view.js:1281
 msgid "{0} of {1}"
 msgstr "{1} အနက် {0}"
 
-#: frappe/public/js/frappe/list/list_view.js:1264
+#: frappe/public/js/frappe/list/list_view.js:1283
 msgid "{0} of {1} ({2} rows with children)"
 msgstr "{1} အနက် {0} ({2} အတန်းများ ကလေးများနှင့်)"
 
@@ -33487,7 +33522,7 @@ msgstr "ကန့်သတ်ထားသည့် စာရွက်စာတ�
 msgid "{0} role does not have permission on any doctype"
 msgstr "{0} အခန်းကဏ္ဍတွင် မည်သည့် DocType တွင်မျှ ခွင့်ပြုချက်မရှိပါ"
 
-#: frappe/model/document.py:2152
+#: frappe/model/document.py:2155
 msgid "{0} row #{1}:"
 msgstr "{0} အတန်း #{1}:"
 
@@ -33501,7 +33536,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{1} သို့ အတန်းများ {0} ခု"
 
-#: frappe/desk/query_report.py:781
+#: frappe/desk/query_report.py:837
 msgid "{0} saved successfully"
 msgstr "{0} အောင်မြင်စွာ သိမ်းဆည်းပြီး"
 
@@ -33625,7 +33660,7 @@ msgstr "{0} {1} သည် အောက်ပါ တင်သွင်းပြ�
 msgid "{0} {1} not found"
 msgstr "{0} {1} မတွေ့ပါ"
 
-#: frappe/model/delete_doc.py:290
+#: frappe/model/delete_doc.py:291
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
 msgstr "{0} {1}: တင်သွင်းပြီးသော မှတ်တမ်းကို ဖျက်၍မရပါ။ အရင် {2} ပယ်ဖျက် {3} ရပါမည်။"
 
@@ -33650,43 +33685,44 @@ msgstr "{0}: '{1}' ({3}) သည် ခွင့်ပြုထားသော �
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: ထပ်ခါထပ်ခါ စာရွက်စာတမ်းအသစ် ပူးတွဲခြင်း မအောင်မြင်ပါ။ အလိုအလျောက် ထပ်လုပ်ခြင်း အသိပေးချက် အီးမေးလ်တွင် စာရွက်စာတမ်း ပူးတွဲခြင်းကို ဖွင့်ရန် ပုံနှိပ် ဆက်တင်များတွင် {1} ကို ဖွင့်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1489
+#: frappe/core/doctype/doctype/doctype.py:1498
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: အကွက် '{1}' ကို unique အဖြစ် သတ်မှတ်၍မရပါ၊ unique မဟုတ်သော တန်ဖိုးများ ရှိနေသောကြောင့် ဖြစ်သည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1397
+#: frappe/core/doctype/doctype/doctype.py:1406
+#: frappe/website/doctype/web_form/web_form.py:122
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: အတန်း {2} ရှိ အကွက် {1} ကို မူရင်းတန်ဖိုးမရှိဘဲ ဝှက်ထားပြီး မဖြစ်မနေ သတ်မှတ်၍ မရပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1356
+#: frappe/core/doctype/doctype/doctype.py:1365
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: အမျိုးအစား {2} ၏ အကွက် {1} သည် မဖြစ်မနေ ဖြစ်၍မရပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1344
+#: frappe/core/doctype/doctype/doctype.py:1353
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: အကွက်အမည် {1} သည် အတန်းများ {2} တွင် အကြိမ်ကြိမ်ပေါ်နေပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1476
+#: frappe/core/doctype/doctype/doctype.py:1485
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: {2} အတွက် အကွက်အမျိုးအစား {1} သည် unique ဖြစ်နိုင်မည်မဟုတ်ပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1838
+#: frappe/core/doctype/doctype/doctype.py:1847
 msgid "{0}: No basic permissions set"
 msgstr "{0}: အခြေခံခွင့်ပြုချက်များ သတ်မှတ်ထားခြင်း မရှိပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1852
+#: frappe/core/doctype/doctype/doctype.py:1861
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: တူညီသော အခန်းကဏ္ဍ၊ အဆင့်နှင့် {1} ဖြင့် စည်းမျဉ်းတစ်ခုသာ ခွင့်ပြုထားသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1378
+#: frappe/core/doctype/doctype/doctype.py:1387
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: အတန်း {2} ရှိ အကွက် {1} အတွက် ရွေးချယ်စရာများသည် တရားဝင် DocType ဖြစ်ရပါမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1367
+#: frappe/core/doctype/doctype/doctype.py:1376
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: အတန်း {2} ရှိ လင့်ခ် သို့မဟုတ် ဇယားအမျိုးအစား အကွက် {1} အတွက် ရွေးချယ်စရာများ လိုအပ်ပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1385
+#: frappe/core/doctype/doctype/doctype.py:1394
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: အကွက် {3} အတွက် ရွေးချယ်စရာများ {1} သည် DocType အမည် {2} နှင့် တူညီရပါမည်"
 
@@ -33694,47 +33730,47 @@ msgstr "{0}: အကွက် {3} အတွက် ရွေးချယ်စရ�
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: အခြားခွင့်ပြုချက်စည်းမျဉ်းများလည်း သက်ဆိုင်နိုင်ပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1867
+#: frappe/core/doctype/doctype/doctype.py:1876
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: အဆင့်မြင့်များ သတ်မှတ်မီ အဆင့် 0 တွင် ခွင့်ပြုချက်ကို သတ်မှတ်ထားရပါမည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1944
+#: frappe/core/doctype/doctype/doctype.py:1953
 msgid "{0}: The 'Amend' permission cannot be granted for a non-submittable DocType."
 msgstr "{0}: တင်သွင်းနိုင်ခြင်းမရှိသော DocType အတွက် 'ပြင်ဆင်' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1892
+#: frappe/core/doctype/doctype/doctype.py:1901
 msgid "{0}: The 'Amend' permission cannot be granted without the 'Create' permission."
 msgstr "{0}: 'ဖန်တီး' ခွင့်ပြုချက်မရှိဘဲ 'ပြင်ဆင်' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1879
+#: frappe/core/doctype/doctype/doctype.py:1888
 msgid "{0}: The 'Cancel' permission cannot be granted without the 'Submit' permission."
 msgstr "{0}: 'တင်သွင်းရန်' ခွင့်ပြုချက်မရှိဘဲ 'ပယ်ဖျက်' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1926
+#: frappe/core/doctype/doctype/doctype.py:1935
 msgid "{0}: The 'Export' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0}: 'တင်ပို့ရန်' ခွင့်ပြုချက်ကို ဖယ်ရှားလိုက်ပါပြီ၊ အကြောင်းမှာ ၎င်းကို 'single' DocType အတွက် ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1952
+#: frappe/core/doctype/doctype/doctype.py:1961
 msgid "{0}: The 'Import' permission cannot be granted for a non-importable DocType."
 msgstr "{0}: ထည့်သွင်းနိုင်ခြင်းမရှိသော DocType အတွက် 'ထည့်သွင်း' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1898
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "{0}: The 'Import' permission cannot be granted without the 'Create' permission."
 msgstr "{0}: 'ဖန်တီး' ခွင့်ပြုချက်မရှိဘဲ 'ထည့်သွင်း' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1918
+#: frappe/core/doctype/doctype/doctype.py:1927
 msgid "{0}: The 'Import' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0}: 'တင်သွင်းရန်' ခွင့်ပြုချက်ကို ဖယ်ရှားလိုက်ပါပြီ၊ အကြောင်းမှာ ၎င်းကို 'single' DocType အတွက် ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1910
+#: frappe/core/doctype/doctype/doctype.py:1919
 msgid "{0}: The 'Report' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0}: 'အစီရင်ခံစာ' ခွင့်ပြုချက်ကို ဖယ်ရှားလိုက်ပါပြီ၊ အကြောင်းမှာ ၎င်းကို 'single' DocType အတွက် ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1937
+#: frappe/core/doctype/doctype/doctype.py:1946
 msgid "{0}: The 'Submit' permission cannot be granted for a non-submittable DocType."
 msgstr "{0}: တင်သွင်းနိုင်ခြင်းမရှိသော DocType အတွက် 'တင်သွင်းရန်' ခွင့်ပြုချက်ကို ပေးအပ်၍မရပါ။"
 
-#: frappe/core/doctype/doctype/doctype.py:1886
+#: frappe/core/doctype/doctype/doctype.py:1895
 msgid "{0}: The 'Submit', 'Cancel', and 'Amend' permissions cannot be granted without the 'Write' permission."
 msgstr "{0}: 'တင်သွင်းရန်'၊ 'ပယ်ဖျက်' နှင့် 'ပြင်ဆင်' ခွင့်ပြုချက်များကို 'ရေးသားခွင့်' ခွင့်ပြုချက်မပါဘဲ ပေးအပ်၍မရပါ။"
 
@@ -33742,11 +33778,11 @@ msgstr "{0}: 'တင်သွင်းရန်'၊ 'ပယ်ဖျက်' န�
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr "{0}: လိုအပ်ပါက အကွက်အတွက် ကန့်သတ်ချက်ကို {1} မှတစ်ဆင့် တိုးမြှင့်နိုင်ပါသည်"
 
-#: frappe/core/doctype/doctype/doctype.py:1331
+#: frappe/core/doctype/doctype/doctype.py:1340
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
 msgstr "{0}: အကွက်အမည်ကို DocType တွင် သီးသန့်အကွက် {1} အဖြစ် သတ်မှတ်၍မရပါ"
 
-#: frappe/core/doctype/doctype/doctype.py:1322
+#: frappe/core/doctype/doctype/doctype.py:1331
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr "{0}: အကွက်အမည်ကို သီးသန့်သော့ချက်စာလုံး {1} အဖြစ် သတ်မှတ်၍မရပါ"
 
@@ -33763,11 +33799,11 @@ msgstr "{0}: {1} ရလဒ်များနှင့် ကိုက်ညီ�
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0}: {1} သည် အခြေအနေ {2} သို့ သတ်မှတ်ထားသည်"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1342
+#: frappe/public/js/frappe/views/reports/query_report.js:1343
 msgid "{0}: {1} vs {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1497
+#: frappe/core/doctype/doctype/doctype.py:1506
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}:{2} အတွက် အကွက်အမျိုးအစား {1} ကို index ပြုလုပ်၍ မရနိုင်ပါ"
 
@@ -33791,7 +33827,7 @@ msgstr "{count} အတန်း ရွေးချယ်ပြီး"
 msgid "{count} rows selected"
 msgstr "{count} အတန်းများ ရွေးချယ်ပြီး"
 
-#: frappe/core/doctype/doctype/doctype.py:1551
+#: frappe/core/doctype/doctype/doctype.py:1560
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} သည် မှန်ကန်သော အကွက်အမည်ပုံစံ မဟုတ်ပါ။ {{field_name}} ဖြစ်သင့်သည်။"
 
@@ -33799,11 +33835,11 @@ msgstr "{{{0}}} သည် မှန်ကန်သော အကွက်အမ�
 msgid "{} Complete"
 msgstr "{} ပြီးဆုံးပြီ"
 
-#: frappe/utils/data.py:2631
+#: frappe/utils/data.py:2639
 msgid "{} Invalid python code on line {}"
 msgstr "{} စာကြောင်း {} တွင် မမှန်ကန်သော Python ကုဒ်"
 
-#: frappe/utils/data.py:2640
+#: frappe/utils/data.py:2648
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Python ကုဒ် မမှန်ကန်နိုင်ပါ။ <br>{}"
 

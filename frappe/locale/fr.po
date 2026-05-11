@@ -37787,3 +37787,12 @@ msgstr "L'application {} n'est pas installée"
 
 msgid "Are you sure you want to relink this communication?"
 msgstr "Êtes-vous sûr de vouloir relier cette communication ?"
+
+msgid "Last Edited By You"
+msgstr "Dernière modification par vous"
+
+msgid "Last Edited By {0}"
+msgstr "Dernière modification par {0}"
+
+msgid "View Documentation"
+msgstr "Voir la documentation"

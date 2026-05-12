@@ -918,23 +918,8 @@ def save_page(name: str, public: str | int, new_widgets: str | dict, blocks: str
 		frappe.throw(_("Workspace not found"), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("Workspace", name)
-	can_edit = can_edit_workspace(doc)
-	if not can_edit:
-		frappe.throw(
-			_("You need the Workspace Manager role to edit this workspace."),
-			frappe.PermissionError,
-		)
-
-	# A standard (app-shipped) workspace is never edited in place on a site. The site's layout
-	# changes are stored as a delta on top of the live base, so app updates keep arriving. In
-	# developer mode the app author edits the base itself so it exports to JSON.
-	if doc.standard and not frappe.conf.developer_mode:
-		from frappe.desk.doctype.custom_workspace.custom_workspace import (
-			upsert_content_customization,
-		)
-
-		upsert_content_customization(name, frappe.parse_json(blocks), frappe.parse_json(new_widgets or "{}"))
-		return {"name": name, "public": public, "label": doc.label}
+	if not (is_workspace_manager() and doc.for_user == frappe.session.user):
+		return
 
 	if not doc.type:
 		doc.type = "Workspace"

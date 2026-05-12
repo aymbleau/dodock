@@ -958,7 +958,28 @@ class TestAddNewUser(BaseTestCommands):
 		self.assertEqual(self.returncode, 0)
 		user = frappe.get_doc("User", "test@gmail.com")
 		roles = {r.role for r in user.roles}
-		self.assertEqual({"Translator", "Website Manager"}, roles)
+		self.assertEqual({"Accounts User", "Sales User"}, roles)
+
+
+class TestBenchBuild(IntegrationTestCase):
+	def test_build_assets_size_check(self):
+		CURRENT_SIZE = 3.41  # MB
+		JS_ASSET_THRESHOLD = 0.01
+
+		hooks = frappe.get_hooks()
+		default_bundle = hooks["app_include_js"]
+
+		default_bundle_size = 0.0
+
+		for chunk in default_bundle:
+			abs_path = Path.cwd() / frappe.local.sites_path / bundled_asset(chunk)[1:]
+			default_bundle_size += abs_path.stat().st_size
+
+		self.assertLessEqual(
+			default_bundle_size / (1024 * 1024),
+			CURRENT_SIZE * (1 + JS_ASSET_THRESHOLD),
+			f"Default JS bundle size increased by {JS_ASSET_THRESHOLD:.2%} or more",
+		)
 
 
 class TestDBUtils(BaseTestCommands):

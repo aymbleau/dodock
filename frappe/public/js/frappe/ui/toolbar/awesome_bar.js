@@ -259,19 +259,6 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		});
 	}
 
-	create_options_with_descriptions(options) {
-		let options_with_desc = {};
-		options.forEach((opt) => {
-			if (opt.description) {
-				if (!options_with_desc[opt.value]) {
-					options_with_desc[opt.value] = [];
-				}
-				options_with_desc[opt.value].push(opt);
-			}
-		});
-		return options_with_desc;
-	}
-
 	set_specifics(txt, end_txt) {
 		var me = this;
 		// @dokos: unranked, they are merged into the full query's results, which are ranked there.

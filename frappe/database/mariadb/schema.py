@@ -1,7 +1,6 @@
 import frappe
 from frappe import _
 from frappe.database.schema import DbColumn, DBTable
-from frappe.query_builder.functions import Trim
 from frappe.utils.defaults import get_not_null_defaults
 
 

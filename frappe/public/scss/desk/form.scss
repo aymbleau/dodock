@@ -587,7 +587,6 @@ body.full-width {
 
 .form-tabs-sticky-down {
 	top: calc(var(--navbar-height));
-
 	&.show-navbar {
 		top: calc(var(--navbar-height) + var(--page-head-height) - 1px);
 	}

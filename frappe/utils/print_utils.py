@@ -288,7 +288,10 @@ def attach_print(
 
 	frappe.local.flags.ignore_print_permissions = True
 
-	pf_doc = _print_format_doc_or_none(print_format)
+	is_weasyprint_print_format = False
+	if print_format and print_format != "Standard":
+		print_format_doc = frappe.get_cached_doc("Print Format", print_format)
+		is_weasyprint_print_format = print_format_doc.get("print_format_builder_beta")
 
 	try:
 		with print_language(lang):

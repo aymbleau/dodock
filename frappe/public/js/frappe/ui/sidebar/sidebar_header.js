@@ -58,6 +58,12 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 			let is_dark = frappe.ui.get_current_theme() === "dark";
 			this.dropdown_items.push(
 				{
+					name: "display",
+					label: "Display",
+					icon: "monitor",
+					items: this.get_display_siblings(is_dark),
+				},
+				{
 					label: "Session Defaults",
 					action: "frappe.ui.toolbar.setup_session_defaults()",
 					is_standard: 1,
@@ -71,18 +77,6 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 					action: "frappe.ui.toolbar.clear_cache()",
 					is_standard: 1,
 					icon: "rotate-ccw",
-				},
-				{
-					label: "Toggle Full Width",
-					action: "frappe.ui.toolbar.toggle_full_width()",
-					is_standard: 1,
-					icon: "maximize",
-				},
-				{
-					label: "Toggle Theme",
-					action: "new frappe.ui.ThemeSwitcher().show()",
-					is_standard: 1,
-					icon: is_dark ? "sun" : "moon",
 				},
 				{
 					name: "help",
@@ -257,18 +251,22 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 		this.menu = this.attach_menu(this.wrapper);
 	}
 
-	// Hang this header's menu on an element. The rail's header calls it for a copy of its own.
-	//
-	// Each element gets its own dropdown, created once and never rebuilt: it binds to the node it
-	// is given, and takes its rows from a function it calls on every open, so one dropdown per
-	// element covers every module the desk goes on to show.
-	attach_menu(wrapper) {
-		const $wrapper = $(wrapper);
-		const menu = new frappe.ui.Dropdown({
-			trigger: $wrapper,
-			options: () => this.menu_items(),
-			on_open: () => this.toggle_active($wrapper, true),
-			on_close: () => this.toggle_active($wrapper, false),
+		navbar_settings.help_dropdown.forEach((element) => {
+			if (element.hidden) return;
+			if (element.condition && !frappe.utils.eval(element.condition)) return;
+			let dropdown_children = {
+				name: element.name,
+				label: element.item_label,
+			};
+			if (element.item_type === "Route") {
+				dropdown_children.url = element.route;
+			}
+			if (element.item_type === "Action") {
+				dropdown_children.onClick = function () {
+					frappe.utils.eval(element.action);
+				};
+			}
+			help_dropdown_items.push(dropdown_children);
 		});
 		return menu;
 	}
@@ -313,6 +311,36 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 		return [
 			{ group: "", options: this.get_custom_help_links() },
 			{ group: "", options: site_items },
+		];
+	}
+
+	get_display_siblings(is_dark) {
+		const sidebar = this.sidebar;
+		return [
+			{
+				name: "toggle-theme",
+				label: __("Toggle Theme"),
+				icon: is_dark ? "sun" : "moon",
+				onClick: function () {
+					new frappe.ui.ThemeSwitcher().show();
+				},
+			},
+			{
+				name: "toggle-full-width",
+				label: __("Toggle Full Width"),
+				icon: "maximize",
+				onClick: function () {
+					frappe.ui.toolbar.toggle_full_width();
+				},
+			},
+			{
+				name: "toggle-sidebar",
+				label: __("Toggle Sidebar"),
+				icon: "panel-right-open",
+				onClick: function () {
+					sidebar.toggle_width();
+				},
+			},
 		];
 	}
 

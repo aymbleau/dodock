@@ -163,21 +163,23 @@ class Workspace(DeskViews):
 
 		return doc
 
-	def get_onboardings(self):
-		from frappe.desk.doctype.onboarding_step.onboarding_step import get_step_details
+	def is_item_allowed(self, name, item_type):
+		item_type = item_type.lower()
 
-		onboardings = []
-		for name in self.onboarding_list:
-			doc = self.get_onboarding_doc(name)
-			if doc:
-				onboardings.append(
-					{
-						"label": name,
-						"title": _(doc.title),
-						"items": [get_step_details(row.step, row.is_optional) for row in doc.steps],
-					}
-				)
-		return onboardings
+		if item_type == "doctype":
+			return name in (self.can_read or []) and name in (self.restricted_doctypes or [])
+		if item_type == "page":
+			return name in self.allowed_pages and name in self.restricted_pages
+		if item_type == "report":
+			return not frappe.db.get_value("Report", name, "disabled") and name in self.allowed_reports
+		if item_type == "help":
+			return True
+		if item_type == "dashboard":
+			return True
+		if item_type == "url":
+			return True
+
+		return False
 
 	def build_workspace(self):
 		self.cards = {"items": self.get_links()}

@@ -83,7 +83,7 @@ class AssignmentRule(Document):
 		if not user or not frappe.db.exists("User", user):
 			return False
 
-		assign_to._add(
+		assign_to.add(
 			dict(
 				assign_to=[user],
 				doctype=doc.get("doctype"),

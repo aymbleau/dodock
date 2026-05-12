@@ -19,6 +19,7 @@
   "add_total_row",
   "disabled",
   "prepared_report",
+  "generate_csv",
   "add_translate_data",
   "use_tabulator",
   "timeout",

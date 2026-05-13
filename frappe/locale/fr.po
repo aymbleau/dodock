@@ -37796,3 +37796,6 @@ msgstr "Dernière modification par {0}"
 
 msgid "View Documentation"
 msgstr "Voir la documentation"
+
+msgid "Toggle Theme"
+msgstr "Changer de thème"

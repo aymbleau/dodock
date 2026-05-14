@@ -379,6 +379,9 @@ def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
 def get_timezone_naive_datetime(gcalendar_date_object):
 	import pytz
 
+	if not gcalendar_date_object.get("dateTime"):
+		return None
+
 	if aware_dt := get_datetime(gcalendar_date_object.get("dateTime")):
 		naive_dt = aware_dt.astimezone(pytz.utc).replace(tzinfo=None)
 		local_dt = convert_utc_to_system_timezone(naive_dt)

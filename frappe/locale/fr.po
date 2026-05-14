@@ -37799,3 +37799,9 @@ msgstr "Voir la documentation"
 
 msgid "Toggle Theme"
 msgstr "Changer de thème"
+
+msgid "Invalid Package Name"
+msgstr "Nom de paquet invalide"
+
+msgid "Package contains disallowed path entry"
+msgstr "Le paquet contient une entrée de chemin non autorisée"

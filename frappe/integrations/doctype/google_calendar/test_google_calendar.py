@@ -140,13 +140,14 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 
 	def test_parse_gcal_datetimes_empty_start_object_returns_none(self):
 		event = {"start": {}, "end": {"dateTime": "2024-01-15T11:00:00Z"}}
-		starts_on, _ends_on = self.sync.parse_gcal_datetimes(event)
+		starts_on, ends_on = self.sync.parse_gcal_datetimes(event)
 		self.assertIsNone(starts_on)
+		self.assertIsNone(ends_on)
 
 	def test_parse_gcal_datetimes_empty_end_object_returns_none(self):
 		event = {"start": {"dateTime": "2024-01-15T10:00:00Z"}, "end": {}}
 		starts_on, ends_on = self.sync.parse_gcal_datetimes(event)
-		self.assertIsNotNone(starts_on)
+		self.assertIsNone(starts_on)
 		self.assertIsNone(ends_on)
 
 	def test_parse_gcal_datetimes_preserves_date_precision(self):

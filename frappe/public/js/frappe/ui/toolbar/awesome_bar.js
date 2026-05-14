@@ -292,8 +292,6 @@ frappe.search.AwesomeBar = class AwesomeBar {
 					str_route = option.route.slice(0, 2).join("/");
 				}
 
-				var str_route =
-					typeof option.route === "string" ? option.route : option.route.join("/");
 				if (option.description || routes.indexOf(str_route) === -1) {
 					out.push(option);
 					routes.push(str_route);

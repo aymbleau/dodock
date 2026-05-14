@@ -145,6 +145,10 @@ class GoogleCalendarSyncController:
 
 		starts_on = get_datetime(start["date"]) if start.get("date") else get_timezone_naive_datetime(start)
 		ends_on = get_datetime(end["date"]) if end.get("date") else get_timezone_naive_datetime(end)
+
+		if not starts_on or not ends_on:
+			return None, None
+
 		return starts_on, ends_on
 
 	# ------------------------------------------------------------------

@@ -192,16 +192,16 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		doc.flags.pulled_from_google_calendar = False
 		self.assertFalse(self.sync.should_push(doc))
 
-	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.db")
-	def test_should_push_blocked_when_calendar_has_no_push_enabled(self, mock_db):
-		mock_db.exists.return_value = None
+	@patch.object(frappe.db, "exists")
+	def test_should_push_blocked_when_calendar_has_no_push_enabled(self, mock_exists):
+		mock_exists.return_value = None
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="test-cal")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertFalse(self.sync.should_push(doc))
 
-	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.db")
-	def test_should_push_returns_true_for_valid_doc(self, mock_db):
-		mock_db.exists.return_value = "test-cal"
+	@patch.object(frappe.db, "exists")
+	def test_should_push_returns_true_for_valid_doc(self, mock_exists):
+		mock_exists.return_value = "test-cal"
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="test-cal")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertTrue(self.sync.should_push(doc))
@@ -350,10 +350,10 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 			self.sync.push_delete(doc)
 			mock_get_cal.assert_not_called()
 
-	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.db")
+	@patch.object(frappe.db, "exists")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
-	def test_push_delete_cancels_event_in_google_calendar(self, mock_get_cal, mock_db):
-		mock_db.exists.return_value = "test-cal"
+	def test_push_delete_cancels_event_in_google_calendar(self, mock_get_cal, mock_exists):
+		mock_exists.return_value = "test-cal"
 		mock_gcal = MagicMock()
 		mock_get_cal.return_value = (mock_gcal, MagicMock())
 		mock_gcal.events.return_value.get.return_value.execute.return_value = {
@@ -370,10 +370,10 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		self.sync.push_delete(doc)
 		mock_gcal.events.return_value.update.assert_called_once()
 
-	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.db")
+	@patch.object(frappe.db, "exists")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
-	def test_push_delete_skips_when_calendar_has_no_push_enabled(self, mock_get_cal, mock_db):
-		mock_db.exists.return_value = None
+	def test_push_delete_skips_when_calendar_has_no_push_enabled(self, mock_get_cal, mock_exists):
+		mock_exists.return_value = None
 		doc = _MockDoc(
 			google_calendar_event_id="evt_001",
 			sync_with_google_calendar=1,

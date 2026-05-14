@@ -336,11 +336,18 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 
 def call_calendar_hook(hook, **kwargs):
 	reference_document = kwargs.get("account", {}).get("reference_document")
-	if reference_document:
-		hook_method = frappe.get_hooks("gcalendar_integrations").get(reference_document, {}).get(hook, [])[-1]
-		if hook_method:
-			method = frappe.get_attr(hook_method)
-			frappe.call(method, **kwargs)
+	if not reference_document:
+		return
+	controller_path = frappe.get_hooks("gcalendar_integrations").get(reference_document)
+	if not controller_path:
+		return
+	if isinstance(controller_path, list):
+		controller_path = controller_path[-1]
+	controller_cls = frappe.get_attr(controller_path)
+	controller = controller_cls()
+	method = getattr(controller, hook, None)
+	if callable(method):
+		method(**kwargs)
 
 
 def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
@@ -371,6 +378,9 @@ def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
 
 def get_timezone_naive_datetime(gcalendar_date_object):
 	import pytz
+
+	if not gcalendar_date_object.get("dateTime"):
+		return None
 
 	if aware_dt := get_datetime(gcalendar_date_object.get("dateTime")):
 		naive_dt = aware_dt.astimezone(pytz.utc).replace(tzinfo=None)

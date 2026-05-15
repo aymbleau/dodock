@@ -37805,3 +37805,18 @@ msgstr "Nom de paquet invalide"
 
 msgid "Package contains disallowed path entry"
 msgstr "Le paquet contient une entrée de chemin non autorisée"
+
+msgid "Event deleted from Google Calendar."
+msgstr "Événement supprimé de Google Agenda."
+
+msgid "Google Calendar - Could not sync Event {0} in Google Calendar {1}, error code {2}."
+msgstr "Google Agenda - Impossible de synchroniser l'événement {0} dans Google Agenda {1}, code d'erreur {2}."
+
+msgid "Google Calendar - Failed to process event {0}"
+msgstr "Google Agenda - Échec du traitement de l'événement {0}"
+
+msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
+msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
+
+msgid "Sync token was invalid and has been reset. Retry syncing."
+msgstr "Le jeton de synchronisation était invalide et a été réinitialisé. Veuillez relancer la synchronisation."

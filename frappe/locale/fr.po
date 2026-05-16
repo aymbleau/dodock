@@ -37820,3 +37820,15 @@ msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin
 
 msgid "Sync token was invalid and has been reset. Retry syncing."
 msgstr "Le jeton de synchronisation était invalide et a été réinitialisé. Veuillez relancer la synchronisation."
+
+msgid "Clear cache and reload"
+msgstr "Vider le cache et recharger"
+
+msgid "Show keyboard shortcuts"
+msgstr "Afficher les raccourcis clavier"
+
+msgid "Switch theme"
+msgstr "Changer de thème"
+
+msgid "Trigger primary action"
+msgstr "Déclencher l'action principale"

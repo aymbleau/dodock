@@ -1995,7 +1995,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		if (only_docnames) return docnames;
 
-		return this.data.filter((d) => docnames.includes(d.name));
+		return this.data.filter((d) => docnames.includes(cstr(d.name)));
 	}
 
 	clear_checked_items() {

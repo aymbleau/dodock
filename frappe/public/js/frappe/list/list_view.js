@@ -381,6 +381,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		return super.refresh().then(() => {
 			this.render_header(refresh_header);
 			this.render_count();
+			this.dashboard?.refresh(); // @dokos
 			this.update_checkbox();
 			this.update_url_with_filters();
 			this.setup_realtime_updates();

@@ -1,7 +1,8 @@
 # Copyright (c) 2025, Frappe Technologies and Contributors
 # See license.txt
 
-# import frappe
+import frappe
+from frappe.boot import get_sidebar_items
 from frappe.tests import IntegrationTestCase
 
 # On IntegrationTestCase, the doctype test records and all
@@ -12,9 +13,28 @@ IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 
 class IntegrationTestWorkspaceSidebar(IntegrationTestCase):
-	"""
-	Integration tests for WorkspaceSidebar.
-	Use this class for testing interactions between multiple components.
-	"""
+	def test_get_sidebar_items_propagates_doc_view(self):  # @dokos
+		# doc_view drives which DocType view (Calendar, Planning, Kanban...) opens
+		# when the sidebar link is clicked, so it must round-trip to the client.
+		title = "Test Doc View Sidebar"
+		sidebar = frappe.get_doc(
+			{
+				"doctype": "Workspace Sidebar",
+				"title": title,
+				"standard": 0,
+				"items": [
+					{
+						"label": "Calendar",
+						"type": "Link",
+						"link_type": "DocType",
+						"link_to": "ToDo",
+						"doc_view": "Calendar",
+					},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Workspace Sidebar", sidebar.name, force=True)
 
-	pass
+		sidebar_items = get_sidebar_items(allowed_workspaces=[])
+		item = next(i for i in sidebar_items[title.lower()]["items"] if i["label"] == "Calendar")
+		self.assertEqual(item["doc_view"], "Calendar")

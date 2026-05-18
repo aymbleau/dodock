@@ -637,6 +637,7 @@ def get_sidebar_items(allowed_workspaces):
 					"collapsible": item.collapsible,
 					"indent": item.indent,
 					"keep_closed": item.keep_closed,
+					"doc_view": item.get("doc_view"),  # @dokos
 					"url": item.url,
 					"show_arrow": item.show_arrow,
 					"filters": item.filters,

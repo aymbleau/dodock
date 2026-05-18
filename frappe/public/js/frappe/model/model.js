@@ -180,6 +180,8 @@ $.extend(frappe.model, {
 			}
 		});
 
+		this.get_doctype_icons(); // @dokos: Refresh doctype icons once
+
 		frappe.realtime.on("doctype_update", function (data) {
 			if (frappe.get_route()[0] !== "Form") return;
 			if (!cur_frm || cur_frm.doctype !== data.doctype) return;

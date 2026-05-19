@@ -122,17 +122,96 @@
          "name": {
           "type": "string"
          },
-         "color": {
-          "type": "string"
+         "colors": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
          },
-         "axis": {
+         "dir": {
           "type": "string",
           "enum": [
-           "y",
-           "y2"
+           "rtl",
+           "ltr"
           ]
          },
-         "showDataLabels": {
+         "xAxis": {
+          "type": "object",
+          "properties": {
+           "key": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string",
+            "enum": [
+             "category",
+             "time",
+             "value"
+            ]
+           },
+           "timeGrain": {
+            "type": "string",
+            "enum": [
+             "second",
+             "minute",
+             "hour",
+             "day",
+             "week",
+             "month",
+             "quarter",
+             "year"
+            ]
+           },
+           "title": {
+            "type": "string"
+           },
+           "echartOptions": {
+            "type": "object"
+           }
+          },
+          "required": [
+           "key",
+           "type"
+          ],
+          "additionalProperties": false
+         },
+         "yAxis": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           },
+           "yMin": {
+            "type": "number"
+           },
+           "yMax": {
+            "type": "number"
+           },
+           "echartOptions": {
+            "type": "object"
+           }
+          },
+          "additionalProperties": false
+         },
+         "y2Axis": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           },
+           "yMin": {
+            "type": "number"
+           },
+           "yMax": {
+            "type": "number"
+           },
+           "echartOptions": {
+            "type": "object"
+           }
+          },
+          "additionalProperties": false
+         },
+         "swapXY": {
           "type": "boolean"
          },
          "echartOptions": {

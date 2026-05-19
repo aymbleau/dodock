@@ -19,31 +19,125 @@
      "items": {
       "type": "object",
       "properties": {
-       "value": {
-        "type": "string"
-       },
-       "modelValue": {
-        "type": "string"
-       },
-       "interval": {
-        "type": "number"
-       },
-       "options": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "value": {
-           "type": "string"
-          },
-          "label": {
-           "type": "string"
+        "modelValue": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "number"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
           }
-         },
-         "required": [
-          "value"
-         ],
-         "additionalProperties": false
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "bottom-start",
+            "top-start",
+            "top-end",
+            "bottom-end",
+            "right-start",
+            "right-end",
+            "left-start",
+            "left-end"
+          ]
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "subtle"
+          ]
+        },
+        "typeable": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "allowCustom": {
+          "type": "boolean"
+        },
+        "keepOpen": {
+          "type": "boolean"
+        },
+        "autoClose": {
+          "type": "boolean"
+        },
+        "use12Hour": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "openOnFocus": {
+          "type": "boolean"
+        },
+        "openOnClick": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "string"
+        },
+        "max": {
+          "type": "string"
+        },
+        "minTime": {
+          "type": "string"
+        },
+        "maxTime": {
+          "type": "string"
+        },
+        "scrollMode": {
+          "type": "string",
+          "enum": [
+            "center",
+            "start",
+            "nearest"
+          ]
         }
        },
        "placement": {

@@ -1004,21 +1004,19 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 	}
 
 	apply_link_field_filters() {
-		// @dokos
-		if (!this.df.link_filters || this.df.get_query) {
-			return; // Don't override custom query
+		let filters = this.parse_filters(JSON.parse(this.df.link_filters));
+		// take filters from the link field and add to the query
+
+		const query_filters = this.get_query?.()?.filters || {};
+		if (query_filters) {
+			filters = { ...filters, ...query_filters };
 		}
 
-		let link_filters = this.df.link_filters;
-		if (typeof link_filters == "string") {
-			link_filters = JSON.parse(link_filters);
-		}
-
-		let filters = this.parse_filters(link_filters);
-		if (filters?.length) {
-			// take filters from the link field and add to the query
-			this.get_query = () => ({ filters });
-		}
+		this.get_query = function () {
+			return {
+				filters,
+			};
+		};
 	}
 
 	parse_filters(link_filters) {

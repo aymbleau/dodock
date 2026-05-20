@@ -106,12 +106,6 @@ def include_script(path: str, preload=True):
 	if preload:
 		frappe.local.preload_assets["script"].append(path)
 
-	if hasattr(frappe.local, "web_translations") and path.startswith("/assets"):
-		from frappe.translate import get_dict
-
-		messages = get_dict("jsfile", "." + path)
-		frappe.local.web_translations.update(messages)
-
 	return f'<script type="text/javascript" src="{path}"></script>'
 
 

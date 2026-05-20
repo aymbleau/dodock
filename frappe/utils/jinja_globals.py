@@ -106,7 +106,7 @@ def include_script(path: str, preload=True):
 	if preload:
 		frappe.local.preload_assets["script"].append(path)
 
-	return f'<script type="text/javascript" src="{path}" defer></script>'
+	return f'<script type="text/javascript" src="{path}"></script>'
 
 
 def include_icons(path: str, preload=True):

@@ -130,29 +130,19 @@ def search_widget(
 
 	if query:  # Query = custom search query i.e. python function
 		meta = frappe.get_meta(doctype)
-		# For translated doctypes, pass empty txt, no offset and a large page_length so the custom
-		# query returns all records without SQL-level text filtering or paging; Python-level
-		# filtering against translated values and paging are applied below.
+		# For translated doctypes, pass empty txt and a large page_length so the custom query
+		# returns all records without SQL-level text filtering; Python-level filtering against
+		# translated values is applied below.
 		query_txt = "" if meta.translated_doctype else txt
-		query_start = 0 if meta.translated_doctype else start
 		query_page_length = PAGE_LENGTH_FOR_LINK_VALIDATION if meta.translated_doctype else page_length
-
-		if sbool(query_filters_as_dict) and isinstance(filters, list):
-			filters = make_dict_from_filter_list(filters)
-
-		if ignore_user_permissions:
-			frappe.flags.ignore_user_permissions_for_doctype = doctype
-
 		try:
 			is_whitelisted(frappe.get_attr(query))
-			# guarded by is_whitelisted above
-			# nosemgrep: frappe-semgrep-rules.rules.security.frappe-codeinjection-eval
 			values = frappe.call(
 				query,
 				doctype,
 				query_txt,
 				searchfield,
-				query_start,
+				start,
 				query_page_length,
 				filters,
 				as_dict=as_dict,
@@ -179,6 +169,14 @@ def search_widget(
 				values = filter_translated(values, txt, as_dict)
 				values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
 				values = values[start : start + page_length]
+
+		return values
+
+		if not for_link_validation:
+			if meta.translated_doctype:
+				values = filter_translated(values, txt, as_dict)
+				values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+				values = values[:page_length]
 
 		return values
 
@@ -445,9 +443,6 @@ def filter_translated(values, txt: str, as_dict: bool) -> list:
 			for value in (result.values() if as_dict else result)
 		)
 	]
-
-
-MAX_MENTIONS_PAGE_LENGTH = 20
 
 
 @frappe.whitelist()

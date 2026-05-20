@@ -548,11 +548,7 @@ def get_context(context):
 
 	def load_list_data(self, context):
 		if not self.list_columns:
-			self.list_columns = get_in_list_view_fields(
-				self.doc_type,
-				self.name,
-				web_form_request_key=context.get("web_form_request_key"),
-			)
+			self.list_columns = get_in_list_view_fields(self.doc_type, self.name)
 			context.web_form_doc.list_columns = self.list_columns
 
 	def redirect_to(self, path: str):
@@ -625,12 +621,10 @@ def get_context(context):
 		# For Table fields, server-side processing for meta
 		for field in context.web_form_doc.web_form_fields:
 			if field.fieldtype == "Table":
-				field.fields = get_in_list_view_fields(
-					field.options, self.name, web_form_request_key, docname
-				)
+				field.fields = get_in_list_view_fields(field.options, self.name)
 
 			if field.fieldtype == "Link":
-				process_link_field(field, self.name, web_form_request_key, docname)
+				process_link_field(field, self.name)
 
 		context.reference_doc = {}
 		if web_form_request and frappe.form_dict.is_new:
@@ -950,6 +944,14 @@ def process_link_field(field, web_form_name, web_form_request_key=None, docname=
 		getattr(field, "allow_read_on_all_link_options", False),
 		web_form_request_key=web_form_request_key,
 		docname=docname,
+	)
+	return field
+
+
+def process_link_field(field, web_form_name):
+	field.fieldtype = "Autocomplete"
+	field.options = get_link_options(
+		web_form_name, field.options, getattr(field, "allow_read_on_all_link_options", False)
 	)
 	return field
 
@@ -1293,33 +1295,16 @@ def get_form_data(
 	# For Table fields, server-side processing for meta
 	for field in out.web_form.web_form_fields:
 		if field.fieldtype == "Table":
-			field.fields = get_in_list_view_fields(
-				field.options, web_form_name, web_form_request_key, docname
-			)
+			field.fields = get_in_list_view_fields(field.options, web_form_name)
 			out.update({field.fieldname: field.fields})
 
 		if field.fieldtype == "Link":
-			process_link_field(field, web_form_name, web_form_request_key, docname)
+			process_link_field(field, web_form_name)
 
 	return out
 
 
-def get_web_form_list_fields(web_form_doc: "WebForm", web_form_request_key: str | None = None) -> list[str]:
-	if web_form_doc.list_columns:
-		fields = [col.fieldname for col in web_form_doc.list_columns]
-	else:
-		fields = [
-			col["fieldname"]
-			for col in get_in_list_view_fields(web_form_doc.doc_type, web_form_doc.name, web_form_request_key)
-		]
-
-	if "name" not in fields:
-		fields.insert(0, "name")
-
-	return fields
-
-
-def get_in_list_view_fields(doctype, web_form_name=None, web_form_request_key=None, docname=None):
+def get_in_list_view_fields(doctype, web_form_name=None):
 	meta = frappe.get_meta(doctype)
 	fields = []
 
@@ -1339,25 +1324,10 @@ def get_in_list_view_fields(doctype, web_form_name=None, web_form_request_key=No
 
 		df = meta.get_field(fieldname).as_dict()
 		if df.get("options") and df.get("fieldtype") == "Link":
-			process_link_field(df, web_form_name, web_form_request_key, docname)
+			process_link_field(df, web_form_name)
 		return df
 
 	return [get_field_df(f) for f in fields]
-
-
-def is_guest_key_web_form(web_form):
-	return cint(web_form.key_required) and not cint(web_form.login_required)
-
-
-def ensure_guest_key_link_doctype_allowed(web_form, link_doctype):
-	if not is_guest_key_web_form(web_form):
-		return
-
-	if not frappe.has_permission(link_doctype, "read", user="Guest"):
-		frappe.throw(
-			_("You don't have permission to access the {0} DocType.").format(link_doctype),
-			frappe.PermissionError,
-		)
 
 
 def has_link_option(fields, doctype):
@@ -1378,14 +1348,8 @@ def has_link_option(fields, doctype):
 	return False
 
 
-def get_link_options(
-	web_form_name,
-	doctype,
-	allow_read_on_all_link_options=False,
-	web_form_request_key=None,
-	docname=None,
-):
-	web_form: WebForm = frappe.get_cached_doc("Web Form", web_form_name)
+def get_link_options(web_form_name, doctype, allow_read_on_all_link_options=False):
+	web_form: WebForm = frappe.get_lazy_doc("Web Form", web_form_name)
 
 	if web_form.login_required and frappe.session.user == "Guest":
 		frappe.throw(_("You must be logged in to use this form."), frappe.PermissionError)

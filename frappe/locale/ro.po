@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-05-03 09:54+0000\n"
-"PO-Revision-Date: 2026-05-03 09:54+0000\n"
+"POT-Creation-Date: 2026-05-10 09:57+0000\n"
+"PO-Revision-Date: 2026-05-10 09:57+0000\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Romanian\n"
 "MIME-Version: 1.0\n"
@@ -70,7 +70,7 @@ msgstr ""
 msgid "&lt;head&gt; HTML"
 msgstr ""
 
-#: frappe/database/query.py:2355
+#: frappe/database/query.py:2356
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr ""
 
@@ -162,11 +162,11 @@ msgstr ""
 msgid "1 Google Calendar Event synced."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:996
+#: frappe/public/js/frappe/views/reports/query_report.js:997
 msgid "1 Report"
 msgstr ""
 
-#: frappe/tests/test_utils.py:975
+#: frappe/tests/test_utils.py:930
 msgid "1 day ago"
 msgstr ""
 
@@ -175,17 +175,17 @@ msgid "1 hour"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:904
+#: frappe/tests/test_utils.py:928
 msgid "1 hour ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:902
+#: frappe/tests/test_utils.py:926
 msgid "1 minute ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:910
+#: frappe/tests/test_utils.py:934
 msgid "1 month ago"
 msgstr ""
 
@@ -207,37 +207,37 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr ""
 
-#: frappe/tests/test_utils.py:970
+#: frappe/tests/test_utils.py:925
 msgid "1 second ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:908
+#: frappe/tests/test_utils.py:932
 msgid "1 week ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:912
+#: frappe/tests/test_utils.py:936
 msgid "1 year ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:974
+#: frappe/tests/test_utils.py:929
 msgid "2 hours ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:980
+#: frappe/tests/test_utils.py:935
 msgid "2 months ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:978
+#: frappe/tests/test_utils.py:933
 msgid "2 weeks ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:982
+#: frappe/tests/test_utils.py:937
 msgid "2 years ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:972
+#: frappe/tests/test_utils.py:927
 msgid "3 minutes ago"
 msgstr ""
 
@@ -253,7 +253,7 @@ msgstr ""
 msgid "5 Records"
 msgstr ""
 
-#: frappe/tests/test_utils.py:976
+#: frappe/tests/test_utils.py:931
 msgid "5 days ago"
 msgstr ""
 
@@ -982,7 +982,7 @@ msgstr ""
 #: frappe/public/js/frappe/views/reports/query_report.js:192
 #: frappe/public/js/frappe/views/reports/query_report.js:205
 #: frappe/public/js/frappe/views/reports/query_report.js:215
-#: frappe/public/js/frappe/views/reports/query_report.js:898
+#: frappe/public/js/frappe/views/reports/query_report.js:899
 msgid "Actions"
 msgstr ""
 
@@ -1105,8 +1105,8 @@ msgid "Add Child"
 msgstr ""
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:1978
-#: frappe/public/js/frappe/views/reports/query_report.js:1981
+#: frappe/public/js/frappe/views/reports/query_report.js:1979
+#: frappe/public/js/frappe/views/reports/query_report.js:1982
 #: frappe/public/js/frappe/views/reports/report_view.js:367
 #: frappe/public/js/frappe/views/reports/report_view.js:392
 #: frappe/public/js/print_format_builder/Field.vue:112
@@ -1172,7 +1172,7 @@ msgstr ""
 msgid "Add Reply-To header"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:890
+#: frappe/core/doctype/user/user.py:894
 msgid "Add Roles"
 msgstr ""
 
@@ -1512,11 +1512,11 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1316
+#: frappe/core/doctype/user/user.py:1320
 msgid "Administrator Logged In"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1310
+#: frappe/core/doctype/user/user.py:1314
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr ""
 
@@ -1619,7 +1619,7 @@ msgstr ""
 msgid "Alert"
 msgstr ""
 
-#: frappe/database/query.py:2404
+#: frappe/database/query.py:2405
 msgid "Alias must be a string"
 msgstr ""
 
@@ -2114,7 +2114,7 @@ msgstr ""
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1117
+#: frappe/core/doctype/user/user.py:1121
 msgid "Already Registered"
 msgstr ""
 
@@ -2566,7 +2566,7 @@ msgstr ""
 msgid "Are you sure you want to discard the changes?"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1012
+#: frappe/public/js/frappe/views/reports/query_report.js:1013
 msgid "Are you sure you want to generate a new report?"
 msgstr ""
 
@@ -3627,7 +3627,7 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1333 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1337 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr ""
 
@@ -4710,7 +4710,7 @@ msgstr ""
 msgid "Choose Existing Card or create New Card"
 msgstr ""
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:652
+#: frappe/public/js/frappe/views/workspace/workspace.js:653
 msgid "Choose a block or continue typing"
 msgstr ""
 
@@ -4832,7 +4832,7 @@ msgstr ""
 msgid "Click on the link below to verify your request"
 msgstr ""
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:721
+#: frappe/public/js/frappe/views/workspace/workspace.js:722
 msgid "Click on {0} to edit"
 msgstr ""
 
@@ -5045,7 +5045,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2274
+#: frappe/public/js/frappe/views/reports/query_report.js:2275
 #: frappe/public/js/frappe/views/treeview.js:124
 msgid "Collapse All"
 msgstr ""
@@ -5102,7 +5102,7 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1293
+#: frappe/public/js/frappe/views/reports/query_report.js:1294
 #: frappe/public/js/frappe/widgets/widget_dialog.js:546
 #: frappe/public/js/frappe/widgets/widget_dialog.js:694
 #: frappe/website/doctype/color/color.json
@@ -5358,7 +5358,7 @@ msgstr ""
 msgid "Complete By"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:544
+#: frappe/core/doctype/user/user.py:548
 #: frappe/templates/emails/new_user.html:10
 msgid "Complete Registration"
 msgstr ""
@@ -5926,7 +5926,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_filter.js:121
 #: frappe/public/js/frappe/views/file/file_view.js:118
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1325
+#: frappe/public/js/frappe/views/reports/query_report.js:1326
 #: frappe/public/js/frappe/views/workspace/workspace.js:517
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
@@ -5950,7 +5950,7 @@ msgid "Create Card"
 msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:286
-#: frappe/public/js/frappe/views/reports/query_report.js:1252
+#: frappe/public/js/frappe/views/reports/query_report.js:1253
 msgid "Create Chart"
 msgstr ""
 
@@ -6279,7 +6279,7 @@ msgstr ""
 msgid "Custom Document Types (Select Permission)"
 msgstr ""
 
-#: frappe/desk/desktop.py:479
+#: frappe/desk/desktop.py:476
 msgid "Custom Documents"
 msgstr ""
 
@@ -6372,7 +6372,7 @@ msgstr ""
 msgid "Custom Report"
 msgstr ""
 
-#: frappe/desk/desktop.py:480
+#: frappe/desk/desktop.py:477
 msgid "Custom Reports"
 msgstr ""
 
@@ -7223,7 +7223,7 @@ msgstr ""
 msgid "Delete all {0} rows"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:979
+#: frappe/public/js/frappe/views/reports/query_report.js:980
 msgid "Delete and Generate New"
 msgstr ""
 
@@ -8381,10 +8381,6 @@ msgstr ""
 msgid "Document {0} has been set to state {1} by {2}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/base_input.js:232
-msgid "Documentation"
-msgstr ""
-
 #. Label of the documentation (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "Documentation Link"
@@ -8525,7 +8521,7 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:888
+#: frappe/public/js/frappe/views/reports/query_report.js:889
 msgid "Download Report"
 msgstr ""
 
@@ -8750,8 +8746,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:214
 #: frappe/public/js/frappe/form/toolbar.js:790
-#: frappe/public/js/frappe/views/reports/query_report.js:914
-#: frappe/public/js/frappe/views/reports/query_report.js:1924
+#: frappe/public/js/frappe/views/reports/query_report.js:915
+#: frappe/public/js/frappe/views/reports/query_report.js:1925
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:304
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -9047,7 +9043,7 @@ msgstr ""
 msgid "Email Account Name"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:820
+#: frappe/core/doctype/user/user.py:824
 msgid "Email Account added multiple times"
 msgstr ""
 
@@ -9243,10 +9239,6 @@ msgstr ""
 msgid "Email Unsubscribe"
 msgstr ""
 
-#: frappe/desk/doctype/notification_type/notification_type.js:16
-msgid "Email everyone for <b>{0}</b> notifications? This adds it to every user's email preferences. Users can still opt out individually afterwards."
-msgstr ""
-
 #: frappe/core/doctype/communication/communication.js:345
 msgid "Email has been marked as spam"
 msgstr ""
@@ -9310,7 +9302,7 @@ msgstr ""
 msgid "Embed code copied"
 msgstr ""
 
-#: frappe/database/query.py:2408
+#: frappe/database/query.py:2409
 msgid "Empty alias is not allowed"
 msgstr ""
 
@@ -9318,7 +9310,7 @@ msgstr ""
 msgid "Empty column"
 msgstr ""
 
-#: frappe/database/query.py:2349
+#: frappe/database/query.py:2350
 msgid "Empty string arguments are not allowed"
 msgstr ""
 
@@ -10026,7 +10018,7 @@ msgstr ""
 msgid "Executing..."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2290
+#: frappe/public/js/frappe/views/reports/query_report.js:2291
 msgid "Execution Time: {0} sec"
 msgstr ""
 
@@ -10060,7 +10052,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2272
+#: frappe/public/js/frappe/views/reports/query_report.js:2273
 #: frappe/public/js/frappe/views/treeview.js:134
 msgid "Expand All"
 msgstr ""
@@ -10137,7 +10129,7 @@ msgstr ""
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1966
+#: frappe/public/js/frappe/views/reports/query_report.js:1967
 #: frappe/public/js/frappe/views/reports/report_view.js:1731
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
@@ -10527,7 +10519,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2025
+#: frappe/public/js/frappe/views/reports/query_report.js:2026
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -11354,7 +11346,7 @@ msgid ""
 "For ranges, use 5:10 (for values between 5 & 10)."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2287
+#: frappe/public/js/frappe/views/reports/query_report.js:2288
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr ""
 
@@ -11656,7 +11648,7 @@ msgstr ""
 msgid "From Date Field"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1986
+#: frappe/public/js/frappe/views/reports/query_report.js:1987
 msgid "From Document Type"
 msgstr ""
 
@@ -11727,7 +11719,7 @@ msgstr ""
 msgid "Function {0} is not whitelisted."
 msgstr ""
 
-#: frappe/database/query.py:2253
+#: frappe/database/query.py:2254
 msgid "Function {0} requires arguments but none were provided"
 msgstr ""
 
@@ -11792,7 +11784,7 @@ msgstr ""
 msgid "Generate Keys"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:908
+#: frappe/public/js/frappe/views/reports/query_report.js:909
 msgid "Generate New Report"
 msgstr ""
 
@@ -12609,7 +12601,7 @@ msgstr ""
 msgid "Hidden Fields"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1774
+#: frappe/public/js/frappe/views/reports/query_report.js:1775
 msgid "Hidden columns include: <br> {0}"
 msgstr ""
 
@@ -13173,7 +13165,7 @@ msgstr ""
 msgid "If these instructions where not helpful, please add in your suggestions on GitHub Issues."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1185
+#: frappe/core/doctype/user/user.py:1189
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr ""
 
@@ -13651,15 +13643,15 @@ msgid "Include Web View Link in Email"
 msgstr ""
 
 #: frappe/public/js/frappe/form/print_utils.js:60
-#: frappe/public/js/frappe/views/reports/query_report.js:1748
+#: frappe/public/js/frappe/views/reports/query_report.js:1749
 msgid "Include filters"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1770
+#: frappe/public/js/frappe/views/reports/query_report.js:1771
 msgid "Include hidden columns"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1740
+#: frappe/public/js/frappe/views/reports/query_report.js:1741
 msgid "Include indentation"
 msgstr ""
 
@@ -13833,7 +13825,7 @@ msgstr ""
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2031
+#: frappe/public/js/frappe/views/reports/query_report.js:2032
 msgid "Insert After"
 msgstr ""
 
@@ -13907,7 +13899,7 @@ msgstr ""
 msgid "Insufficient Permission Level for {0}"
 msgstr ""
 
-#: frappe/database/query.py:1368
+#: frappe/database/query.py:1369
 msgid "Insufficient Permission for {0}"
 msgstr ""
 
@@ -14233,7 +14225,7 @@ msgstr ""
 msgid "Invalid aggregate function"
 msgstr ""
 
-#: frappe/database/query.py:2414
+#: frappe/database/query.py:2415
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr ""
 
@@ -14241,11 +14233,11 @@ msgstr ""
 msgid "Invalid app"
 msgstr ""
 
-#: frappe/database/query.py:2374 frappe/database/query.py:2390
+#: frappe/database/query.py:2375 frappe/database/query.py:2391
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr ""
 
-#: frappe/database/query.py:2338
+#: frappe/database/query.py:2339
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr ""
 
@@ -14281,7 +14273,7 @@ msgstr ""
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr ""
 
-#: frappe/database/query.py:2141
+#: frappe/database/query.py:2142
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr ""
 
@@ -14321,7 +14313,7 @@ msgstr ""
 msgid "Invalid filter: {0}"
 msgstr ""
 
-#: frappe/database/query.py:2258
+#: frappe/database/query.py:2259
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr ""
 
@@ -14346,7 +14338,7 @@ msgstr ""
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr ""
 
-#: frappe/database/query.py:2330
+#: frappe/database/query.py:2331
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr ""
 
@@ -14412,7 +14404,7 @@ msgstr ""
 msgid "Invalid {0} condition"
 msgstr ""
 
-#: frappe/database/query.py:2219
+#: frappe/database/query.py:2220
 msgid "Invalid {0} dictionary format"
 msgstr ""
 
@@ -15282,11 +15274,11 @@ msgid "Last Active"
 msgstr ""
 
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:163
-msgid "Last Edited by You"
+msgid "Last Edited By You"
 msgstr ""
 
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:164
-msgid "Last Edited by {0}"
+msgid "Last Edited By {0}"
 msgstr ""
 
 #. Label of the last_execution (Datetime) field in DocType 'Scheduled Job Type'
@@ -15994,7 +15986,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/base_list.js:509
 #: frappe/public/js/frappe/list/list_view.js:405
 #: frappe/public/js/frappe/ui/listing.html:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1153
+#: frappe/public/js/frappe/views/reports/query_report.js:1154
 msgid "Loading"
 msgstr ""
 
@@ -17255,8 +17247,8 @@ msgid "Most probably your password is too long."
 msgstr ""
 
 #: frappe/core/doctype/communication/communication.js:86
-#: frappe/core/doctype/communication/communication.js:194
-#: frappe/core/doctype/communication/communication.js:212
+#: frappe/core/doctype/communication/communication.js:197
+#: frappe/core/doctype/communication/communication.js:215
 #: frappe/public/js/frappe/form/grid_row_form.js:53
 msgid "Move"
 msgstr ""
@@ -17552,7 +17544,7 @@ msgstr ""
 msgid "Need Help?"
 msgstr ""
 
-#: frappe/desk/doctype/workspace/workspace.py:360
+#: frappe/desk/doctype/workspace/workspace.py:363
 msgid "Need Workspace Manager role to edit private workspace of other users"
 msgstr ""
 
@@ -17803,7 +17795,7 @@ msgstr ""
 msgid "New {} releases for the following apps are available"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:886
+#: frappe/core/doctype/user/user.py:890
 msgid "Newly created user {0} has no roles enabled."
 msgstr ""
 
@@ -18085,7 +18077,7 @@ msgstr ""
 msgid "No Results found"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:887
+#: frappe/core/doctype/user/user.py:891
 msgid "No Roles Specified"
 msgstr ""
 
@@ -18125,7 +18117,7 @@ msgstr ""
 msgid "No changes in document"
 msgstr ""
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:762
+#: frappe/public/js/frappe/views/workspace/workspace.js:763
 msgid "No changes made"
 msgstr ""
 
@@ -18161,7 +18153,7 @@ msgstr ""
 msgid "No data to export"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1556
+#: frappe/public/js/frappe/views/reports/query_report.js:1557
 msgid "No data to perform this action"
 msgstr ""
 
@@ -18383,7 +18375,7 @@ msgstr ""
 msgid "Normalized Query"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1112 frappe/utils/oauth.py:301
+#: frappe/core/doctype/user/user.py:1116 frappe/utils/oauth.py:301
 msgid "Not Allowed"
 msgstr ""
 
@@ -18482,7 +18474,7 @@ msgstr ""
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:316
+#: frappe/core/doctype/user/user.py:320
 msgid "Not a valid User Image."
 msgstr ""
 
@@ -19404,7 +19396,7 @@ msgstr ""
 msgid "Operator must be one of {0}"
 msgstr ""
 
-#: frappe/database/query.py:2286
+#: frappe/database/query.py:2287
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr ""
 
@@ -19627,7 +19619,7 @@ msgstr ""
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/printing/page/print/print.js:90
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:1948
+#: frappe/public/js/frappe/views/reports/query_report.js:1949
 msgid "PDF"
 msgstr ""
 
@@ -20006,7 +19998,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:518 frappe/core/doctype/user/user.py:1188
+#: frappe/core/doctype/user/user.py:522 frappe/core/doctype/user/user.py:1192
 msgid "Password Reset"
 msgstr ""
 
@@ -20044,7 +20036,7 @@ msgstr ""
 msgid "Password not found for {0} {1} {2}"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1350
+#: frappe/core/doctype/user/user.py:1354
 msgid "Password requirements not met"
 msgstr ""
 
@@ -20056,7 +20048,7 @@ msgstr ""
 msgid "Password size exceeded the maximum allowed size"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:959
+#: frappe/core/doctype/user/user.py:963
 msgid "Password size exceeded the maximum allowed size."
 msgstr ""
 
@@ -20225,7 +20217,8 @@ msgstr ""
 msgid "Permission"
 msgstr ""
 
-#: frappe/database/query.py:993 frappe/desk/doctype/workspace/workspace.py:108
+#: frappe/database/query.py:993 frappe/database/query.py:1368
+#: frappe/desk/doctype/workspace/workspace.py:108
 msgid "Permission Error"
 msgstr ""
 
@@ -20482,11 +20475,11 @@ msgstr ""
 msgid "Please add a valid comment."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1557
+#: frappe/public/js/frappe/views/reports/query_report.js:1558
 msgid "Please adjust filters to include some data"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1159
+#: frappe/core/doctype/user/user.py:1163
 msgid "Please ask your administrator to verify your sign-up"
 msgstr ""
 
@@ -20514,7 +20507,7 @@ msgstr ""
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1157
+#: frappe/core/doctype/user/user.py:1161
 msgid "Please check your email for verification"
 msgstr ""
 
@@ -20725,7 +20718,7 @@ msgstr ""
 msgid "Please select Minimum Password Score"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1246
+#: frappe/public/js/frappe/views/reports/query_report.js:1247
 msgid "Please select X and Y fields"
 msgstr ""
 
@@ -20791,7 +20784,7 @@ msgstr ""
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1468
+#: frappe/public/js/frappe/views/reports/query_report.js:1469
 msgid "Please set filters"
 msgstr ""
 
@@ -20819,7 +20812,7 @@ msgstr ""
 msgid "Please setup a message first"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:483
+#: frappe/core/doctype/user/user.py:487
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr ""
 
@@ -21184,7 +21177,7 @@ msgstr ""
 msgid "Primary Phone"
 msgstr ""
 
-#: frappe/database/mariadb/schema.py:193 frappe/database/postgres/schema.py:273
+#: frappe/database/mariadb/schema.py:187 frappe/database/postgres/schema.py:273
 #: frappe/database/sqlite/schema.py:141
 msgid "Primary key of doctype {0} can not be changed as there are existing values."
 msgstr ""
@@ -21203,7 +21196,7 @@ msgstr ""
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/form/toolbar.js:465
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:1930
+#: frappe/public/js/frappe/views/reports/query_report.js:1931
 #: frappe/public/js/frappe/views/reports/report_view.js:1630
 #: frappe/public/js/frappe/views/treeview.js:501 frappe/www/printview.html:18
 msgid "Print"
@@ -21277,7 +21270,7 @@ msgstr ""
 msgid "Print Format Type"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1676
+#: frappe/public/js/frappe/views/reports/query_report.js:1677
 msgid "Print Format not found"
 msgstr ""
 
@@ -21457,7 +21450,7 @@ msgstr ""
 msgid "Proceed"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:973
+#: frappe/public/js/frappe/views/reports/query_report.js:974
 msgid "Proceed Anyway"
 msgstr ""
 
@@ -22093,7 +22086,7 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:927
+#: frappe/public/js/frappe/views/reports/query_report.js:928
 msgid "Rebuild"
 msgstr ""
 
@@ -22511,7 +22504,7 @@ msgstr ""
 #: frappe/public/js/frappe/form/form.js:1250
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:67
-#: frappe/public/js/frappe/views/reports/query_report.js:1919
+#: frappe/public/js/frappe/views/reports/query_report.js:1920
 #: frappe/public/js/frappe/views/treeview.js:507
 #: frappe/public/js/frappe/widgets/chart_widget.js:296
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
@@ -22558,7 +22551,7 @@ msgstr ""
 msgid "Refreshing..."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1119
+#: frappe/core/doctype/user/user.py:1123
 msgid "Registered but disabled"
 msgstr ""
 
@@ -22726,7 +22719,7 @@ msgstr ""
 msgid "Removed"
 msgstr ""
 
-#: frappe/desk/page/desktop/desktop.js:1197
+#: frappe/desk/page/desktop/desktop.js:1202
 msgid "Removed Icons"
 msgstr ""
 
@@ -22983,7 +22976,7 @@ msgstr ""
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2115
+#: frappe/public/js/frappe/views/reports/query_report.js:2116
 msgid "Report Name"
 msgstr ""
 
@@ -23035,7 +23028,7 @@ msgstr ""
 msgid "Report has no numeric fields, please change the Report Name"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1054
+#: frappe/public/js/frappe/views/reports/query_report.js:1055
 msgid "Report initiated, click to view status"
 msgstr ""
 
@@ -23055,7 +23048,7 @@ msgstr ""
 msgid "Report was not saved (there were errors)"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2153
+#: frappe/public/js/frappe/views/reports/query_report.js:2154
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr ""
 
@@ -23091,7 +23084,7 @@ msgstr ""
 msgid "Reports & Masters"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:970
+#: frappe/public/js/frappe/views/reports/query_report.js:971
 msgid "Reports already in Queue"
 msgstr ""
 
@@ -23591,7 +23584,7 @@ msgstr ""
 msgid "Role and Level"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:432
+#: frappe/core/doctype/user/user.py:436
 msgid "Role has been set as per the user type {0}"
 msgstr ""
 
@@ -23919,7 +23912,7 @@ msgstr ""
 msgid "SQL Queries"
 msgstr ""
 
-#: frappe/database/query.py:2131
+#: frappe/database/query.py:2132
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr ""
 
@@ -24029,7 +24022,7 @@ msgstr ""
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:358
-#: frappe/public/js/frappe/views/reports/query_report.js:2107
+#: frappe/public/js/frappe/views/reports/query_report.js:2108
 #: frappe/public/js/frappe/views/reports/report_view.js:1837
 #: frappe/public/js/frappe/views/workspace/workspace.js:384
 #: frappe/public/js/frappe/widgets/base_widget.js:143
@@ -24052,7 +24045,7 @@ msgstr ""
 msgid "Save Customizations"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2110
+#: frappe/public/js/frappe/views/reports/query_report.js:2111
 msgid "Save Report"
 msgstr ""
 
@@ -24073,7 +24066,7 @@ msgstr ""
 #: frappe/printing/page/print_format_builder/print_format_builder.js:860
 #: frappe/public/js/frappe/form/toolbar.js:315
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:928
-#: frappe/public/js/frappe/views/workspace/workspace.js:784
+#: frappe/public/js/frappe/views/workspace/workspace.js:785
 msgid "Saved"
 msgstr ""
 
@@ -24464,11 +24457,11 @@ msgstr ""
 msgid "Section must have at least one column"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1515
+#: frappe/core/doctype/user/user.py:1519
 msgid "Security Alert: Your account is being impersonated"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:402
+#: frappe/core/doctype/user/user.py:406
 msgid "Security Alert: Your password has been changed."
 msgstr ""
 
@@ -25313,7 +25306,7 @@ msgstr ""
 msgid "Set Filters for {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2270
+#: frappe/public/js/frappe/views/reports/query_report.js:2271
 msgid "Set Level"
 msgstr ""
 
@@ -25532,7 +25525,7 @@ msgstr ""
 msgid "Setup > User Permissions"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1972
+#: frappe/public/js/frappe/views/reports/query_report.js:1973
 #: frappe/public/js/frappe/views/reports/report_view.js:1815
 msgid "Setup Auto Email"
 msgstr ""
@@ -26021,7 +26014,7 @@ msgstr ""
 msgid "Sign Up and Confirmation"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1112
+#: frappe/core/doctype/user/user.py:1116
 msgid "Sign Up is disabled"
 msgstr ""
 
@@ -27085,7 +27078,7 @@ msgstr ""
 msgid "Successfully reset onboarding status for all users."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1534
+#: frappe/core/doctype/user/user.py:1538
 msgid "Successfully signed out"
 msgstr ""
 
@@ -27110,7 +27103,7 @@ msgstr ""
 msgid "Suggested Indexes"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:804
+#: frappe/core/doctype/user/user.py:808
 msgid "Suggested Username: {0}"
 msgstr ""
 
@@ -27719,7 +27712,7 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1125
+#: frappe/core/doctype/user/user.py:1129
 msgid "Temporarily Disabled"
 msgstr ""
 
@@ -28009,11 +28002,11 @@ msgstr ""
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1083
+#: frappe/core/doctype/user/user.py:1087
 msgid "The reset password link has been expired"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1085
+#: frappe/core/doctype/user/user.py:1089
 msgid "The reset password link has either been used before or is invalid"
 msgstr ""
 
@@ -28122,7 +28115,7 @@ msgstr ""
 msgid "There are no {0} for this {1}, why don't you start one!"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1006
+#: frappe/public/js/frappe/views/reports/query_report.js:1007
 msgid "There are {0} with the same filters already in the queue:"
 msgstr ""
 
@@ -28155,7 +28148,7 @@ msgstr ""
 msgid "There is some problem with the file url: {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1003
+#: frappe/public/js/frappe/views/reports/query_report.js:1004
 msgid "There is {0} with the same filters already in the queue:"
 msgstr ""
 
@@ -28365,7 +28358,7 @@ msgstr ""
 msgid "This goes above the slideshow."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2347
+#: frappe/public/js/frappe/views/reports/query_report.js:2348
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr ""
 
@@ -28419,7 +28412,7 @@ msgstr ""
 msgid "This month"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1082
+#: frappe/public/js/frappe/views/reports/query_report.js:1083
 msgid "This report contains {0} rows and is too big to display in browser, you can {1} this report instead."
 msgstr ""
 
@@ -28427,7 +28420,7 @@ msgstr ""
 msgid "This report was generated on {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:790
+#: frappe/public/js/frappe/views/reports/query_report.js:791
 msgid "This report was generated {0}."
 msgstr ""
 
@@ -28495,7 +28488,7 @@ msgstr ""
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1365
+#: frappe/core/doctype/user/user.py:1369
 msgid "Throttled"
 msgstr ""
 
@@ -28968,7 +28961,7 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1126
+#: frappe/core/doctype/user/user.py:1130
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr ""
 
@@ -29031,7 +29024,7 @@ msgstr ""
 
 #: frappe/desk/query_report.py:756
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1384
+#: frappe/public/js/frappe/views/reports/query_report.js:1385
 #: frappe/public/js/frappe/views/reports/report_view.js:1645
 msgid "Total"
 msgstr ""
@@ -29187,7 +29180,7 @@ msgstr ""
 msgid "Translatable"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2408
+#: frappe/public/js/frappe/views/reports/query_report.js:2409
 msgid "Translate Data"
 msgstr ""
 
@@ -29704,7 +29697,7 @@ msgstr ""
 msgid "Unsupported function or operator: {0}"
 msgstr ""
 
-#: frappe/database/query.py:2222
+#: frappe/database/query.py:2223
 msgid "Unsupported {0}: {1}"
 msgstr ""
 
@@ -30231,7 +30224,7 @@ msgstr ""
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2094
+#: frappe/public/js/frappe/views/reports/query_report.js:2095
 #: frappe/public/js/frappe/views/reports/report_view.js:1863
 msgid "User Permissions"
 msgstr ""
@@ -30333,15 +30326,15 @@ msgstr ""
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:609
+#: frappe/core/doctype/user/user.py:613
 msgid "User {0} cannot be deleted"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:378
+#: frappe/core/doctype/user/user.py:382
 msgid "User {0} cannot be disabled"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:682
+#: frappe/core/doctype/user/user.py:686
 msgid "User {0} cannot be renamed"
 msgstr ""
 
@@ -30362,11 +30355,11 @@ msgstr ""
 msgid "User {0} has requested for data deletion"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1509
+#: frappe/core/doctype/user/user.py:1513
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1492
+#: frappe/core/doctype/user/user.py:1496
 msgid "User {0} impersonated as {1}"
 msgstr ""
 
@@ -30395,7 +30388,7 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:771
+#: frappe/core/doctype/user/user.py:775
 msgid "Username {0} already exists"
 msgstr ""
 
@@ -30683,7 +30676,7 @@ msgstr ""
 msgid "View Doctype Permissions"
 msgstr ""
 
-#: frappe/public/js/frappe/form/info_card.js:50
+#: frappe/public/js/frappe/form/info_card.js:48
 msgid "View Documentation"
 msgstr ""
 
@@ -31295,7 +31288,7 @@ msgstr ""
 msgid "Welcome Workspace"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:475
+#: frappe/core/doctype/user/user.py:479
 msgid "Welcome email sent"
 msgstr ""
 
@@ -31303,11 +31296,11 @@ msgstr ""
 msgid "Welcome to Frappe!"
 msgstr ""
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:710
+#: frappe/public/js/frappe/views/workspace/workspace.js:711
 msgid "Welcome to the {0} workspace"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:542
+#: frappe/core/doctype/user/user.py:546
 msgid "Welcome to {0}"
 msgstr ""
 
@@ -31624,7 +31617,7 @@ msgstr ""
 msgid "Workspace added to desktop"
 msgstr ""
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:589
+#: frappe/public/js/frappe/views/workspace/workspace.js:590
 msgid "Workspace {0} created"
 msgstr ""
 
@@ -31691,7 +31684,7 @@ msgstr ""
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1285
+#: frappe/public/js/frappe/views/reports/query_report.js:1286
 msgid "Y Field"
 msgstr ""
 
@@ -32407,7 +32400,7 @@ msgstr ""
 msgid "Your organization name and address for the email footer."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:396
+#: frappe/core/doctype/user/user.py:400
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr ""
 
@@ -32779,7 +32772,7 @@ msgstr ""
 msgid "just now"
 msgstr ""
 
-#: frappe/desk/desktop.py:254 frappe/desk/query_report.py:301
+#: frappe/desk/desktop.py:251 frappe/desk/query_report.py:301
 msgid "label"
 msgstr ""
 
@@ -33334,7 +33327,7 @@ msgstr ""
 msgid "{0} Report"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:997
+#: frappe/public/js/frappe/views/reports/query_report.js:998
 msgid "{0} Reports"
 msgstr ""
 
@@ -33492,7 +33485,7 @@ msgstr ""
 msgid "{0} equals {1}"
 msgstr ""
 
-#: frappe/database/mariadb/schema.py:170 frappe/database/postgres/schema.py:258
+#: frappe/database/mariadb/schema.py:172 frappe/database/postgres/schema.py:258
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
 msgstr ""
 
@@ -33756,7 +33749,7 @@ msgstr ""
 msgid "{0} items selected"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1501
+#: frappe/core/doctype/user/user.py:1505
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr ""
 
@@ -34169,7 +34162,7 @@ msgstr ""
 msgid "{0}: {1} is set to state {2}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1343
+#: frappe/public/js/frappe/views/reports/query_report.js:1344
 msgid "{0}: {1} vs {2}"
 msgstr ""
 

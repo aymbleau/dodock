@@ -97,11 +97,12 @@ frappe.ui.keys.get_shortcut_groups = () => {
 	];
 };
 
-frappe.ui.keys.generate_shortcuts_html = (shortcuts, heading) => {
-	if (!shortcuts.length) return "";
-
-	const deduped = [];
-	const seen = {};
+function generate_shortcuts_html(shortcuts, heading) {
+	if (!shortcuts.length) {
+		return "";
+	}
+	let deduped = [];
+	let seen = {};
 	shortcuts
 		.filter((s) => (s.condition ? s.condition() : true))
 		.filter((s) => !!s.description)
@@ -113,31 +114,32 @@ frappe.ui.keys.generate_shortcuts_html = (shortcuts, heading) => {
 				deduped.push({ ...shortcut, keys: [shortcut.shortcut] });
 			}
 		});
-
-	const rows = deduped
+	let html = deduped
 		.map((shortcut) => {
-			const shortcut_label = shortcut.keys
-				.map(
-					(k) =>
-						`<kbd>${frappe.utils.escape_html(
-							frappe.ui.keys.get_shortcut_label(k)
-						)}</kbd>`
-				)
+			let shortcut_label = shortcut.keys
+				.map((k) => {
+					let label = k.split("+").map(frappe.utils.to_title_case).join("+");
+					if (frappe.utils.is_mac()) {
+						label = label.replace("Ctrl", "⌘").replace("Alt", "⌥");
+					}
+					label = label.replace("Shift", "⇧");
+					return `<kbd>${label}</kbd>`;
+				})
 				.join(" / ");
-			const description = frappe.utils.escape_html(shortcut.description || "");
 			return `<tr>
-				<td width="40%">${shortcut_label}</td>
-				<td width="60%">${description}</td>
-			</tr>`;
+					<td width="40%">${shortcut_label}</td>
+					<td width="60%">${shortcut.description || ""}</td>
+				</tr>`;
 		})
 		.join("");
-	if (!rows) return "";
+	if (!html) return "";
 
-	return `<h5 style="margin: 0;">${heading}</h5>
-		<table style="margin-top: 10px;" class="table table-bordered">
-			${rows}
-		</table>`;
-};
+	html = `<h5 style="margin: 0;">${heading}</h5>
+			<table style="margin-top: 10px;" class="table table-bordered">
+				${html}
+			</table>`;
+	return html;
+}
 
 frappe.ui.keys.show_keyboard_shortcut_dialog = () => {
 	if (frappe.ui.keys.is_dialog_shown) return;
@@ -234,15 +236,6 @@ frappe.ui.keys.add_shortcut({
 	},
 	description: __("Open Awesomebar"),
 	ignore_inputs: true,
-});
-
-frappe.ui.keys.add_shortcut({
-	shortcut: "alt+s",
-	action: function (e) {
-		e.preventDefault();
-		$(".dropdown-navbar-user button").eq(0).click();
-	},
-	description: __("Open Settings"),
 });
 
 frappe.ui.keys.add_shortcut({

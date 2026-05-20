@@ -261,28 +261,9 @@ def remove_orphan_doctypes():
 	print()
 
 
-# What the reaper walks: a standard record here whose file has gone is an orphan and is
-# deleted. `Workspace Sidebar` has left this list, because the archive's files are going away with
-# this release, so keeping it here would delete the rows the conversion reads. Icon fixtures
-# stay: their files are staying, and an icon has no computed base to absorb the loss.
-ORPHANABLE_ENTITIES = [
-	"Workspace",
-	"Dashboard",
-	"Page",
-	"Report",
-	"Notification",
-	"Sidebar",
-	"Dock",
-	"List Filter",
-	"Kanban Board",
-]
-# Retiring with the icon-grid batch, together with the fixture import it mirrors; see
-# `frappe/desk/RETIRING.md`.
-APP_LEVEL_ENTITIES = ["Desktop Icon"]
-
-
 def remove_orphan_entities(entity_types=None):
-	entities = list(ORPHANABLE_ENTITIES)
+	entities = ["Workspace", "Dashboard", "Page", "Report", "Notification"]
+	app_level_entities = ["Workspace Sidebar", "Desktop Icon"]
 	entity_filter_map = {
 		# only a standard workspace is backed by a file in an app; a site's own public workspace
 		# is never an orphan. This used to read `app is set`, back when a workspace carried its
@@ -304,13 +285,12 @@ def remove_orphan_entities(entity_types=None):
 		"List Filter": {"is_standard": 1},
 		"Kanban Board": {"is_standard": "Yes"},
 	}
-	if entity_types:
-		entities = entity_types if isinstance(entity_types, list) else [entity_types]
-
-	# Built from the entities actually being walked. Built from the default list instead, a
-	# caller naming anything outside it got an empty map, and an empty map makes every row look
-	# like an orphan, so asking to reap one entity deleted all of another.
 	entity_file_map = create_entity_file_map(entities)
+	if entity_types:
+		if isinstance(entity_types, list):
+			entities = entity_types
+		else:
+			entities = [entity_types]
 
 	for entity in entities:
 		print(f"Removing orphan {entity}s")
@@ -334,9 +314,9 @@ def remove_orphan_entities(entity_types=None):
 		# save the deleted icons
 		frappe.db.commit()  # nosemgrep
 	#  Remove app level entities
-	if entity_types and not set(entity_types).issubset(set(APP_LEVEL_ENTITIES)):
+	if entity_types and not set(entity_types).issubset(set(app_level_entities)):
 		return
-	for app_entity in APP_LEVEL_ENTITIES:
+	for app_entity in app_level_entities:
 		print(f"Removing orphan {app_entity}s")
 		all_enitities = frappe.get_all(
 			app_entity, filters=entity_filter_map.get(app_entity), fields=["name", "app"]

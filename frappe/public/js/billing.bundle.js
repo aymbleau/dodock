@@ -36,7 +36,8 @@ $(document).ready(function () {
 			!frappe.is_mobile() &&
 			frappe.user.has_role("System Manager");
 		if (visiblity_condition && isFCUser) {
-			if (site_info.trial_end_date && trial_end_date > new Date()) {
+			let chat_bubble_visiblity = false;
+			if (chat_bubble_visiblity && site_info.trial_end_date && trial_end_date > new Date()) {
 				addChatBubble();
 				toggleChatBubble(true);
 			}

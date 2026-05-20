@@ -1,15 +1,15 @@
 {
  "content": null,
- "creation": "2021-07-10 12:22:16.138485",
+ "creation": "2015-01-27 04:35:43.872918",
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2021-07-10 12:22:16.138485",
+ "modified": "2017-05-03 05:59:33.702308",
  "modified_by": "Administrator",
  "module": "Printing",
- "name": "print-format-builder-beta",
+ "name": "print-format-builder-classic",
  "owner": "Administrator",
- "page_name": "Print Format Builder Beta",
+ "page_name": "print-format-builder-classic",
  "roles": [
   {
    "role": "System Manager"
@@ -18,5 +18,6 @@
  "script": null,
  "standard": "Yes",
  "style": null,
- "system_page": 0
+ "system_page": 0,
+ "title": "Print Format Builder (Classic)"
 }

@@ -118,14 +118,7 @@ export class DesktopLauncher {
 				<div class="desktop-modal-desktop-container">
 				</div>
 			</div>
-			<div class="desktop-shortcut-legend">
-				<table>
-					<tr>
-						<td class="shortcut-key"><kbd>Ctrl+G</kbd></td>
-						<td class="shortcut-desc">Toggle Desktop Icons</td>
-					</tr>
-				</table>
-			</div>
+			<div class="desktop-shortcut-legend"></div>
 		</div>`).appendTo(this.wrapper);
 
 		this.container = this.wrapper.find(".desktop-modal-desktop-container");

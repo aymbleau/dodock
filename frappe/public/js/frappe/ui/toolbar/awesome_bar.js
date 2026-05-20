@@ -52,6 +52,10 @@ frappe.search.AwesomeBar = class AwesomeBar {
 					<span class="help-item help-item-escape">${frappe.utils.is_mac() ? "⌘K" : "Ctrl+K"}</span>
 					<span>${__("to close")}</span>
 				</span>
+				<span class="help-item-navigate">
+					<span class="help-item help-item-escape">${frappe.utils.is_mac() ? "⌘G" : "Ctrl+G"}</span>
+					<span>${__("to open Global Search")}</span>
+				</span>
 			</div>
 		</div>`;
 
@@ -367,11 +371,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 	make_search_in_current(txt) {
 		var route = frappe.get_route();
-		if (
-			route[0] === "List" &&
-			txt.indexOf(" in") === -1 &&
-			frappe.container.page.list_view?.doctype
-		) {
+		if (route[0] === "List" && txt.indexOf(" in") === -1) {
 			// search in title field
 			const doctype = frappe.container.page?.list_view?.doctype;
 			if (!doctype) return;
@@ -380,12 +380,10 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			var options = {};
 			options[search_field] = ["like", "%" + txt + "%"];
 			this.options.push({
-				label:
-					frappe.search.utils.make_icon("search") + // @dokos
-					__("Find {0} in {1}", [
-						frappe.utils.xss_sanitise(txt).bold(),
-						__(route[1]).bold(),
-					]),
+				label: __("Find {0} in {1}", [
+					frappe.utils.xss_sanitise(txt).bold(),
+					__(route[1]).bold(),
+				]),
 				value: __("Find {0} in {1}", [frappe.utils.xss_sanitise(txt), __(route[1])]),
 				route_options: options,
 				onclick: function () {

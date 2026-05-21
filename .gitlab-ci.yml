@@ -118,10 +118,11 @@ docker:
         > /tmp/docker-build.log 2>&1 || (cat /tmp/docker-build.log && false)
     - head -n 100 /tmp/docker-build.log
     - tail -n 100 /tmp/docker-build.log
+    - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log
   artifacts:
     paths:
-      - /tmp/docker-build.log
-    expire_in: 1 month
+      - docker-build.log
+    expire_in: 1 week
   timeout: 2h
 
 semgrep:

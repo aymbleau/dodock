@@ -4,6 +4,7 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
+  - Semgrep
   - Test
   - Build
 
@@ -42,11 +43,11 @@ tests:
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
     - bench setup requirements --dev
-    - bench start > bench_start.log &
+    - bench --site test_site add-to-hosts
+    - bench start &> bench_start.log &
     - bench build --app frappe &
     - build_pid=$!
     - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
-    - bench --site test_site add-to-hosts
     - wait $build_pid
 
   script:
@@ -66,13 +67,13 @@ docker:
   stage: Build
   rules:
     - if: $CI_COMMIT_TAG != null
-    - if: $BUILD_DOCKER == "true"
+    - if: $DO_BUILD_DOCKER == "true"
   image: docker:git
   services:
     - docker:dind
   variables:
-    NODE_VERSION: "18.18.0"
-    PYTHON_VERSION: "3.11"
+    NODE_VERSION: "24.13.0"
+    PYTHON_VERSION: "3.14.2"
   script:
     - set -e
     - wget -q https://gitlab.com/dokos/docli/-/raw/develop/compose/ci/utils/build.sh -O /tmp/build.sh
@@ -82,6 +83,14 @@ docker:
     - export BUILD_PLATFORMS="linux/amd64,linux/arm64"
 
     - BUILD_TAGS="--tag=$IMAGE_NAME"
+
+    # Push major version tag if the commit is tagged with a semver tag
+    - |
+      MAJOR_VERSION=$(echo "$CI_COMMIT_TAG" | sed -nE 's/^v([0-9]+)\.[0-9]+\.[0-9]+$/v\1/p')
+      if [ -n "$MAJOR_VERSION" ]; then
+        N=$(/tmp/build.sh get-image-name "$MAJOR_VERSION");
+        BUILD_TAGS="$BUILD_TAGS --tag=$N";
+      fi
 
     # Push 'latest' tag if the commit is tagged and is the latest release (across all major versions)
     - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
@@ -109,14 +118,15 @@ docker:
         > /tmp/docker-build.log 2>&1 || (cat /tmp/docker-build.log && false)
     - head -n 100 /tmp/docker-build.log
     - tail -n 100 /tmp/docker-build.log
+    - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log
   artifacts:
     paths:
-      - /tmp/docker-build.log
-    expire_in: 1 month
+      - docker-build.log
+    expire_in: 1 week
   timeout: 2h
 
 semgrep:
-  stage: Test
+  stage: Semgrep
   image: semgrep/semgrep
   allow_failure: true
   before_script:

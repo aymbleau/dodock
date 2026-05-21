@@ -62,9 +62,17 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	setup_view() {
-		this.sort_selector.wrapper.hide();
-		this.list_sidebar && this.list_sidebar.parent.find(".list-tag-preview").hide();
+		return this.load_lib().then(() => this.setup_map());
+	}
 
+	load_lib() {
+		return Promise.all([
+			frappe.require("leaflet.bundle.js"),
+			frappe.require("leaflet.bundle.css"),
+		]);
+	}
+
+	setup_map() {
 		this.map_id = frappe.dom.get_unique_id();
 		this.$result.html(`<div id="${this.map_id}" class="map-view-container"></div>`);
 

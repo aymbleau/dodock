@@ -6,4 +6,6 @@
 @import "~plyr/dist/plyr";
 @import "./desk/index";
 
-@import "frappe/public/node_modules/highlight.js/styles/tomorrow.css";
+@import "frappe/public/node_modules/highlight.js/styles/tomorrow-night-blue.css"; // @dokos
+
+@import "./dokos-desk.scss"; // @dokos

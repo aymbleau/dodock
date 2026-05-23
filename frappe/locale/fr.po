@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-21 02:48+0000\n"
+"POT-Creation-Date: 2026-05-23 03:17+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -5312,7 +5312,7 @@ msgstr "Annuler {0} documents ?"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: frappe/core/doctype/deleted_document/deleted_document.py:53
+#: frappe/core/doctype/deleted_document/deleted_document.py:68
 msgid "Cancelled Document restored as Draft"
 msgstr "Le document annulé a été restauré en tant que brouillon"
 
@@ -9924,7 +9924,7 @@ msgstr "Document en Attente"
 msgid "Document Restoration Summary"
 msgstr "Récapitulatif de la restauration des documents"
 
-#: frappe/core/doctype/deleted_document/deleted_document.py:69
+#: frappe/core/doctype/deleted_document/deleted_document.py:97
 msgid "Document Restored"
 msgstr "Document Restauré"
 
@@ -10140,7 +10140,7 @@ msgstr "Le type de document est requis pour créer un graphie de tableau de bord
 msgid "Document update failed"
 msgstr "La mise à jour du document a échoué"
 
-#: frappe/core/doctype/deleted_document/deleted_document.py:46
+#: frappe/core/doctype/deleted_document/deleted_document.py:47
 #, python-brace-format
 msgid "Document {0} Already Restored"
 msgstr "Le document {0} a déjà été restoré"
@@ -17774,7 +17774,7 @@ msgstr "Année dernière"
 msgid "Last synced {0}"
 msgstr "Dernière synchronisation: {0}"
 
-#: frappe/public/js/frappe/form/controls/geolocation.js:344
+#: frappe/public/js/frappe/form/controls/geolocation.js:353
 msgid "Latitude and longitude could not be found for this address"
 msgstr "La latitude et la longitude n'ont pas pu être trouvées pour cette adresse"
 
@@ -18257,7 +18257,7 @@ msgstr "Document lié"
 msgid "Linked Documents"
 msgstr "Documents liés"
 
-#: frappe/public/js/frappe/ui/document_timeline.js:57
+#: frappe/public/js/frappe/ui/document_timeline.js:74
 msgid "Linked Transactions"
 msgstr "Transactions liées"
 
@@ -19875,7 +19875,7 @@ msgstr "Doit être entouré de '()' et inclure '{0}', qui est un espace réserv�
 msgid "Must be of type \"Attach Image\""
 msgstr "Doit être de type \"Joindre une image\""
 
-#: frappe/desk/query_report.py:218
+#: frappe/desk/query_report.py:223
 msgid "Must have report permission to access this report."
 msgstr "Doit avoir l'autorisation d'accéder aux rapport dont celui-ci."
 
@@ -20752,7 +20752,7 @@ msgstr "Aucun contacts liés à ce document"
 msgid "No currency fields in {0}"
 msgstr "Aucun champ de devise dans {0}"
 
-#: frappe/desk/query_report.py:402
+#: frappe/desk/query_report.py:407
 msgid "No data to export"
 msgstr "Aucune donnée à exporter"
 
@@ -21088,7 +21088,7 @@ msgstr "Ne pas être nul"
 msgid "Not Permitted"
 msgstr "Non autorisé"
 
-#: frappe/desk/query_report.py:769
+#: frappe/desk/query_report.py:774
 #, python-brace-format
 msgid "Not Permitted to read {0}"
 msgstr "Vous n'êtes pas autorisé à lire {0}"
@@ -21848,7 +21848,7 @@ msgstr "Seul l'Administrateur est autorisé à utiliser l'Enregistreur"
 msgid "Only Allow Edit For"
 msgstr "Autoriser la modification uniquement pour"
 
-#: frappe/desk/query_report.py:450
+#: frappe/desk/query_report.py:455
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "Seuls les formats CSV et Excel sont pris en charge pour l'export"
 
@@ -22019,8 +22019,8 @@ msgstr "Ouvrez un popup avec les champs obligatoire pour créer une nouvelle ent
 msgid "Open console"
 msgstr "Ouvrir la console"
 
-#: frappe/public/js/frappe/form/controls/geolocation.js:351
-#: frappe/public/js/frappe/views/map/map_view.js:185
+#: frappe/public/js/frappe/form/controls/geolocation.js:360
+#: frappe/public/js/frappe/views/map/map_view.js:193
 msgid "Open in Google Maps"
 msgstr "Ouvrir dans Google Maps"
 
@@ -22030,8 +22030,8 @@ msgstr "Ouvrir dans Google Maps"
 msgid "Open in New Tab"
 msgstr "Ouvrir dans un nouvel onglet"
 
-#: frappe/public/js/frappe/form/controls/geolocation.js:354
-#: frappe/public/js/frappe/views/map/map_view.js:188
+#: frappe/public/js/frappe/form/controls/geolocation.js:363
+#: frappe/public/js/frappe/views/map/map_view.js:196
 msgid "Open in OpenStreetMap"
 msgstr "Ouvrir dans OpenStreetMap"
 
@@ -23880,7 +23880,7 @@ msgstr "Analyse des rapports préparés"
 msgid "Prepared Report User"
 msgstr "Utilisateur de rapport préparé"
 
-#: frappe/desk/query_report.py:320
+#: frappe/desk/query_report.py:325
 msgid "Prepared report render failed"
 msgstr "La génération du rapport préparé a échoué"
 
@@ -25978,7 +25978,7 @@ msgstr "Limite de rapport atteinte"
 msgid "Report timed out."
 msgstr "Le rapport a expiré"
 
-#: frappe/desk/query_report.py:829
+#: frappe/desk/query_report.py:834
 msgid "Report updated successfully"
 msgstr "Rapport mis à jour avec succès"
 
@@ -26312,7 +26312,7 @@ msgstr "Restauré"
 msgid "Restored to standard permissions"
 msgstr "Restauré aux permissions standard"
 
-#: frappe/core/doctype/deleted_document/deleted_document.py:75
+#: frappe/core/doctype/deleted_document/deleted_document.py:104
 msgid "Restoring Deleted Document"
 msgstr "Restauration des documents supprimés en cours"
 
@@ -32845,7 +32845,7 @@ msgstr "En haut à droite"
 msgid "Topic"
 msgstr "Sujet"
 
-#: frappe/desk/query_report.py:760
+#: frappe/desk/query_report.py:765
 #: frappe/public/js/frappe/form/templates/form_links.html:28
 #: frappe/public/js/frappe/views/reports/print_grid.html:52
 #: frappe/public/js/frappe/views/reports/query_report.js:1406
@@ -33641,7 +33641,7 @@ msgstr "Désinscrit"
 msgid "Unsubscribed from Newsletter"
 msgstr "Désabonné de la newsletter"
 
-#: frappe/desk/query_report.py:449
+#: frappe/desk/query_report.py:454
 #, python-brace-format
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
@@ -36181,7 +36181,7 @@ msgstr "Vous pouvez choisir l'une des options suivantes,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Vous pouvez définir une valeur élevée ici si plusieurs utilisateurs se connectent depuis le même réseau (même adresse IP)."
 
-#: frappe/desk/query_report.py:403
+#: frappe/desk/query_report.py:408
 msgid "You can try changing the filters of your report."
 msgstr "Vous pouvez essayer de modifier les filtres de votre rapport"
 
@@ -36292,10 +36292,19 @@ msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
 msgid "You do not have permission to access this file"
 msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
 
-#: frappe/desk/query_report.py:1112
+#: frappe/desk/query_report.py:1117
 #, python-brace-format
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Vous n'avez pas les autorisations pour accéder au document {0}: {1}."
+
+#: frappe/core/doctype/deleted_document/deleted_document.py:53
+#, python-brace-format
+msgid "You do not have permission to create or restore documents of type {0}."
+msgstr "Vous n'avez pas la permission de créer ou de restaurer des documents de type {0}."
+
+#: frappe/core/doctype/deleted_document/deleted_document.py:58
+msgid "You do not have permission to restore this document."
+msgstr "Vous n'avez pas la permission de restaurer ce document."
 
 #: frappe/public/js/frappe/form/form.js:1018
 msgid "You do not have permissions to cancel all linked documents."
@@ -36652,7 +36661,7 @@ msgstr "Votre mot de passe a été modifié et vous avez peut-être été décon
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Votre requête a été reçue. Nous vous répondrons au plus vite. Si vous avez des informations supplémentaires, veuillez répondre à cet email."
 
-#: frappe/desk/query_report.py:355
+#: frappe/desk/query_report.py:360
 #: frappe/desk/reportview.py:408
 #, python-brace-format
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
@@ -37078,7 +37087,7 @@ msgid "just now"
 msgstr "il y a quelques secondes"
 
 #: frappe/desk/desktop.py:278
-#: frappe/desk/query_report.py:303
+#: frappe/desk/query_report.py:308
 msgid "label"
 msgstr "libellé"
 
@@ -37274,7 +37283,7 @@ msgstr "rapport"
 msgid "response"
 msgstr "réponse"
 
-#: frappe/core/doctype/deleted_document/deleted_document.py:62
+#: frappe/core/doctype/deleted_document/deleted_document.py:90
 #, python-brace-format
 msgid "restored {0} as {1}"
 msgstr "restauré(e) {0} comme {1}"
@@ -38451,7 +38460,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{0} lignes à {1}"
 
-#: frappe/desk/query_report.py:844
+#: frappe/desk/query_report.py:849
 #, python-brace-format
 msgid "{0} saved successfully"
 msgstr "{0} enregistré avec succès"

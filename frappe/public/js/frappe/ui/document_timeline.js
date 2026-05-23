@@ -15,8 +15,8 @@ frappe.ui.document_timeline = class DocumentTimeline {
 	}
 
 	bind_to_frm() {
-		$(this.frm.wrapper).off("render_complete");
-		$(this.frm.wrapper).on("render_complete", () => {
+		$(this.frm.wrapper).off("render_complete.document_timeline");
+		$(this.frm.wrapper).on("render_complete.document_timeline", () => {
 			this.make();
 		});
 	}
@@ -33,38 +33,60 @@ frappe.ui.document_timeline = class DocumentTimeline {
 
 	async make() {
 		this.wrapper = $(this.frm.sidebar.sidebar).find(".dodock-document-timeline").get(0);
-		await this.get_data();
+		if (!this.wrapper) return;
 
-		const content = this.data.message.map(async (doc) => {
-			await frappe.model.with_doctype(doc.doctype);
-			const linked_doc = await frappe.model.with_doc(doc.doctype, doc.docname);
-			const status = __(
-				doc.data.workflow_state || doc.data.status || default_statuses[doc.data.docstatus]
-			);
-			const indicator = frappe.get_indicator(
-				linked_doc,
-				doc.doctype,
-				doc.data.workflow_state
-			);
+		const current_docname = this.frm.doc?.name;
+		if (!current_docname) return;
 
-			return this.timeline_model(doc, status, indicator[1], this.is_current_doc(doc));
-		});
+		if (this.loading_docname === current_docname) {
+			return;
+		}
 
-		const resolved_content = await Promise.all(content);
+		try {
+			this.loading_docname = current_docname;
+			await this.get_data();
 
-		const timeline = document.createElement("div");
-		timeline.classList.add("new-timeline");
-		timeline.innerHTML = `<h6 class="timeline-title">${__("Linked Transactions")}</h6>`;
+			if (this.frm.doc?.name !== current_docname) return;
 
-		const timeline_items = document.createElement("div");
-		timeline_items.classList.add("timeline-items");
+			const content = this.data.message.map(async (doc) => {
+				await frappe.model.with_doctype(doc.doctype);
+				const linked_doc = await frappe.model.with_doc(doc.doctype, doc.docname);
+				const status = __(
+					doc.data.workflow_state ||
+						doc.data.status ||
+						default_statuses[doc.data.docstatus]
+				);
+				const indicator = frappe.get_indicator(
+					linked_doc,
+					doc.doctype,
+					doc.data.workflow_state
+				);
 
-		timeline.append(timeline_items);
+				return this.timeline_model(doc, status, indicator[1], this.is_current_doc(doc));
+			});
 
-		timeline_items.innerHTML = resolved_content.join("");
+			const resolved_content = await Promise.all(content);
 
-		this.wrapper.innerHTML = "";
-		this.wrapper.append(timeline);
+			if (this.frm.doc?.name !== current_docname) return;
+
+			const timeline = document.createElement("div");
+			timeline.classList.add("new-timeline");
+			timeline.innerHTML = `<h6 class="timeline-title">${__("Linked Transactions")}</h6>`;
+
+			const timeline_items = document.createElement("div");
+			timeline_items.classList.add("timeline-items");
+
+			timeline.append(timeline_items);
+
+			timeline_items.innerHTML = resolved_content.join("");
+
+			this.wrapper.innerHTML = "";
+			this.wrapper.append(timeline);
+		} finally {
+			if (this.loading_docname === current_docname) {
+				this.loading_docname = null;
+			}
+		}
 	}
 
 	timeline_model(doc, status, color, current = false) {
@@ -128,9 +150,14 @@ $(document).on("form-refresh", (_event, frm) => {
 	frappe.provide("frappe.ui.document_timeline_settings");
 
 	if (frappe.ui.document_timeline_settings[frm.doctype]) {
-		new frappe.ui.document_timeline({
-			frm: frm,
-			config: frappe.ui.document_timeline_settings[frm.doctype],
-		});
+		if (!frm.document_timeline) {
+			frm.document_timeline = new frappe.ui.document_timeline({
+				frm: frm,
+				config: frappe.ui.document_timeline_settings[frm.doctype],
+			});
+		} else {
+			frm.document_timeline.config = frappe.ui.document_timeline_settings[frm.doctype];
+			frm.document_timeline.make();
+		}
 	}
 });

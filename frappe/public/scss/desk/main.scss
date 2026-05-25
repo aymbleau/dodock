@@ -37,9 +37,9 @@ body {
 .main-section {
 	width: 100%;
 	height: 100vh;
-	overflow: scroll;
 	overflow-x: hidden;
-	overflow-y: visible;
+	overflow-y: auto; // @dokos: was overflow-y: visible — broken on Safari iOS
+	-webkit-overflow-scrolling: touch; // @dokos
 	scrollbar-gutter: stable;
 }
 .sticky-top {

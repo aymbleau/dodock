@@ -98,6 +98,7 @@ def format_value(value, df=None, doc=None, currency=None, translated=False, form
 		return f"{flt(value, 2)}%"
 
 	elif df.get("fieldtype") in ("Text", "Small Text"):
+		value = cstr(value)  # @dokos
 		if not BLOCK_TAGS_PATTERN.search(value):
 			return frappe.safe_decode(value).replace("\n", "<br>")
 
@@ -110,7 +111,7 @@ def format_value(value, df=None, doc=None, currency=None, translated=False, form
 	elif df.get("fieldtype") == "Table MultiSelect":
 		values = []
 		meta = frappe.get_meta(df.options)
-		link_field = [df for df in meta.fields if df.fieldtype == "Link"][0]
+		link_field = next(df for df in meta.fields if df.fieldtype == "Link")  # @dokos
 		for v in value:
 			v.update({"__link_titles": doc.get("__link_titles")})
 			formatted_value = format_value(v.get(link_field.fieldname, ""), link_field, v)

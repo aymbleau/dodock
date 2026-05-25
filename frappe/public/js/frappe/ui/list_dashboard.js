@@ -15,6 +15,7 @@ frappe.ui.ListDashboard = class ListDashboard {
 	}
 
 	refresh() {
+		if (frappe.is_mobile()) return; // @dokos: hide list dashboard on mobile
 		this.build();
 	}
 

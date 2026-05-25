@@ -25,7 +25,7 @@
 				</div>
 			</div>
 			<div class="align-center flex standard-items-section">
-				{% if frappe.is_mobile() %}
+				{% if frappe.is_mobile() %} {# @dokos: single search bar (removed duplicate) #}
 					<div class="search-bar text-muted hidden">
 						<div
 							class="navbar-modal-search-mobile"
@@ -86,18 +86,6 @@
 					</div>
 				</div>
 			</div>
-			{% if frappe.is_mobile() %}
-				<div class="search-bar text-muted hidden ml-2 mr-3">
-					<div
-						class="navbar-modal-search-mobile"
-						placeholder="Search for type a command"
-					>
-						<span class="search-icon">
-							<svg class="icon icon-sm"><use href="#icon-search"></use></svg>
-						</span>
-					</div>
-				</div>
-			{% endif %}
 		</div>
 	</div>
 </div>

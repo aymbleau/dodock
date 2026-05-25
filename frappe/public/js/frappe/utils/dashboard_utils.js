@@ -27,11 +27,9 @@ frappe.dashboard_utils = {
 					.map(
 						(option, i) =>
 							`<li>
-						<a class="dropdown-item" data-fieldname="${filter.fieldnames[i]}" data-value="${
-								option.value || option
-							}" data-option="${encodeURIComponent(option.value || option)}">${__(
-								option.label || option
-							)}</a>
+						<a class="dropdown-item" data-fieldname="${
+							filter.fieldnames[i]
+						}" data-option="${encodeURIComponent(option)}">${__(option)}</a>
 					</li>`
 					)
 					.join("");
@@ -39,11 +37,9 @@ frappe.dashboard_utils = {
 				options_html = filter.options
 					.map(
 						(option) =>
-							`<li><a class="dropdown-item" data-value="${
-								option.value || option
-							}" data-option="${encodeURIComponent(option.label || option)}">${__(
-								option.label || option
-							)}</a></li>`
+							`<li><a class="dropdown-item" data-option="${encodeURIComponent(
+								option
+							)}">${__(option)}</a></li>`
 					)
 					.join("");
 			}
@@ -64,10 +60,6 @@ frappe.dashboard_utils = {
 				}
 
 				let selected_item = decodeURIComponent($el.data("option"));
-				if ($el.attr("data-value")) {
-					selected_item = $el.attr("data-value");
-				}
-				const selected_label = $el.text();
 				$el.parents(`.${button_class}`).find(".filter-label").html(__(selected_item));
 				filter.action(selected_item, fieldname);
 			});
@@ -249,42 +241,8 @@ frappe.dashboard_utils = {
 			filters = [...filters, ...dynamic_filters];
 		} else {
 			dynamic_filters.forEach((f) => {
-				try {
-					f[3] = eval(f[3]);
-				} catch (e) {
-					frappe.throw(__("Invalid expression set in filter {0} ({1})", [f[1], f[0]]));
-				}
+				filters[f[1]] = f[3];
 			});
-
-			if (!filters) {
-				filters = dynamic_filters;
-			} else if (Array.isArray(filters)) {
-				filters = [...filters, ...dynamic_filters];
-			} else {
-				dynamic_filters.forEach((f) => {
-					filters[f[1]] = f[3];
-				});
-			}
-		} else {
-			// @dokos: handle dynamic_filters as object
-			for (let key of Object.keys(dynamic_filters)) {
-				try {
-					dynamic_filters[key] = eval(dynamic_filters[key]);
-				} catch (e) {
-					frappe.throw(__("Invalid expression set in filter {0}", [key]));
-				}
-			}
-
-			if (!filters) {
-				filters = dynamic_filters;
-			} else if (Array.isArray(filters)) {
-				filters = [
-					...filters,
-					...Object.entries(dynamic_filters).map(([k, v]) => [null, k, "=", v]),
-				];
-			} else {
-				filters = { ...filters, ...dynamic_filters };
-			}
 		}
 
 		return filters;
@@ -322,7 +280,7 @@ frappe.dashboard_utils = {
 				return frappe.xcall(method, { args: values }).then(() => {
 					let dashboard_route_html = `<a href = "/desk/dashboard/${values.dashboard}">${values.dashboard}</a>`;
 					let message = __("{0} {1} added to Dashboard {2}", [
-						__(doctype),
+						doctype,
 						values.name,
 						dashboard_route_html,
 					]);

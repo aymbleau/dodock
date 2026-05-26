@@ -1206,12 +1206,7 @@ class Document(BaseDocument):
 			return
 
 		mask_fields = self.meta.get_masked_fields()
-		child_mask_fields = {
-			table_field.fieldname: masked
-			for table_field in self.meta.get_table_fields()
-			if (masked := frappe.get_meta(table_field.options).get_masked_fields())
-		}
-		if not mask_fields and not child_mask_fields:
+		if not mask_fields:
 			return
 
 		# frappe.db.get_value() goes through the query builder which re-masks results for
@@ -1220,16 +1215,6 @@ class Document(BaseDocument):
 		db_doc = frappe.get_doc(self.doctype, self.name)
 		for df in mask_fields:
 			self.set(df.fieldname, db_doc.get(df.fieldname))
-
-		for fieldname, masked in child_mask_fields.items():
-			db_rows = {row.name: row for row in db_doc.get(fieldname)}
-			for row in self.get(fieldname) or []:
-				db_row = db_rows.get(row.name)
-				# new rows have no DB counterpart — nothing to restore
-				if not db_row:
-					continue
-				for df in masked:
-					row.set(df.fieldname, db_row.get(df.fieldname))
 
 	def validate_higher_perm_levels(self):
 		"""If the user does not have permissions at permlevel > 0, then reset the values to original / default"""

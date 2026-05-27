@@ -233,7 +233,7 @@ frappe.ui.Sidebar = class Sidebar {
 		this.promotional_banners.forEach((banner) => {
 			const target = banner.is_internal ? "" : ` target="_blank"`;
 			let banner_html = $(`
-				<a class="promotional-banner px-2"${target} title="${banner.message}">
+				<a href="${banner.link}" class="promotional-banner px-2" target="_blank" title="${banner.message}">
 					<span class="promotional-banner-title">${banner.title}</span>
 				</a>
 			`);
@@ -337,6 +337,16 @@ frappe.ui.Sidebar = class Sidebar {
 		this.make_sidebar();
 		this.add_sidebar_cards();
 		this.setup_promotional_banners();
+		this.setup_onboarding();
+
+		this.wrapper.find(".onboarding-sidebar").click(() => {
+			if (this.sidebar_data?.module_onboarding) {
+				delete this.onboarding_widget[this.sidebar_data.module_onboarding];
+			}
+
+			this.setup_onboarding();
+		});
+		this.store_last_show_sidebar_for_item();
 	}
 	add_card(card) {
 		if (this.cards && this.cards.find((i) => i.title === card.title)) return;
@@ -354,11 +364,17 @@ frappe.ui.Sidebar = class Sidebar {
 
 	setup_events() {
 		const me = this;
-		frappe.router.on("change", function () {
-			frappe.app.sidebar.set_workspace_sidebar();
-			// setup() is skipped when the sidebar did not change, so the header is refreshed here.
-			frappe.app.sidebar.refresh_header();
-			frappe.app.sidebar.refresh_dock();
+		this.setup_reload();
+		frappe.router.on("change", function (router) {
+			if (frappe.route_options.sidebar) {
+				frappe.app.sidebar.setup(frappe.route_options.sidebar);
+				frappe.route_options = null;
+			} else {
+				frappe.app.sidebar.set_workspace_sidebar(router);
+			}
+		});
+		$(document).on("page-change", function () {
+			frappe.app.sidebar.toggle();
 		});
 
 		frappe.ui.keys.add_shortcut({
@@ -843,6 +859,7 @@ frappe.ui.Sidebar = class Sidebar {
 			$('[data-toggle="tooltip"]').tooltip("dispose");
 			this.wrapper.find(".avatar-name-email").show();
 			this.wrapper.find(".onboarding-sidebar span").show();
+			this.wrapper.find(".promotional-banner-title").show();
 		} else {
 			this.wrapper.removeClass("expanded");
 			direction = is_rtl ? "right" : "left";
@@ -853,6 +870,7 @@ frappe.ui.Sidebar = class Sidebar {
 			});
 			this.wrapper.find(".avatar-name-email").hide();
 			this.wrapper.find(".onboarding-sidebar span").hide();
+			this.wrapper.find(".promotional-banner-title").hide();
 		}
 
 		localStorage.setItem("sidebar-expanded", this.sidebar_expanded);
@@ -918,6 +936,7 @@ frappe.ui.Sidebar = class Sidebar {
 		try {
 			let route = frappe.get_route();
 			let view, entity_name;
+			let sidebar_item_map = JSON.parse(localStorage.getItem("sidebar_item_map"));
 			switch (route.length) {
 				case 1:
 					view = "Page";
@@ -949,6 +968,14 @@ frappe.ui.Sidebar = class Sidebar {
 				this.set_active_workspace_item();
 				return;
 			}
+			if (sidebar_item_map[entity_name]) {
+				this.setup(sidebar_item_map[entity_name][0]);
+				return;
+			}
+			if (this.sidebar_title && sidebars.includes(this.sidebar_title)) {
+				this.set_active_workspace_item();
+				return;
+			}
 			if (module) {
 				sidebars = this.filter_sidebars_from_app(
 					sidebars,
@@ -961,6 +988,8 @@ frappe.ui.Sidebar = class Sidebar {
 				let sidebar = this.get_workspace_for_module(module);
 				if (sidebars.includes(this.get_workspace_for_module(module))) {
 					frappe.app.sidebar.setup(sidebar);
+				} else {
+					frappe.app.sidebar.setup(module);
 				}
 			} else if (module) {
 				this.show_sidebar_for_module(module);
@@ -1318,5 +1347,23 @@ frappe.ui.Sidebar = class Sidebar {
 	module_for_entity(link_to) {
 		const map = frappe.boot.entity_module || {};
 		return link_to ? map[link_to] : undefined;
+	}
+	setup_reload() {
+		const me = this;
+		this.item_sidebar_map = {};
+		$(window).on("beforeunload", function () {
+			me.store_last_show_sidebar_for_item();
+		});
+	}
+	store_last_show_sidebar_for_item() {
+		const me = this;
+		if (frappe.app.sidebar.active_item) {
+			let active_item = frappe.app.sidebar.active_item.parent().data("id");
+			if (!me.item_sidebar_map[active_item]) {
+				me.item_sidebar_map[active_item] = [];
+			}
+			me.item_sidebar_map[active_item].push(me.sidebar_title);
+			localStorage.setItem("sidebar_item_map", JSON.stringify(me.item_sidebar_map));
+		}
 	}
 };

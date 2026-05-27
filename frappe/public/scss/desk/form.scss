@@ -33,7 +33,7 @@
 
 	.form-section-description {
 		max-width: var(--page-max-width);
-		margin-left: 0;
+		margin: auto;
 		margin-bottom: 10px;
 		@include get_textstyle("base", "regular");
 		color: var(--text-light);

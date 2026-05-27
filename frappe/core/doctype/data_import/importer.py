@@ -1870,7 +1870,17 @@ class Column:
 
 		if self.map_to_field and self.map_to_field != "Don't Import":
 			df = get_df_for_column_header(self.doctype, self.map_to_field)
-			if not df:
+			if df:
+				self.warnings.append(
+					{
+						"message": _("Mapping column {0} to field {1}").format(
+							frappe.bold(escape_html(header_title) or "<i>Untitled Column</i>"),
+							frappe.bold(df.label),
+						),
+						"type": "info",
+					}
+				)
+			else:
 				self.warnings.append(
 					{
 						"message": _("Could not map column {0} to field {1}").format(
@@ -1913,10 +1923,9 @@ class Column:
 			self.warnings.append(
 				{
 					"col": column_number,
-					"message": _(
-						'"{0}" does not match any field. Map it in the Preview step, otherwise it will be ignored.'
-					).format(frappe.bold(escape_html(header_title))),
-					"code": "unknown_column",
+					"message": _("Cannot match column {0} with any field").format(
+						frappe.bold(escape_html(header_title))
+					),
 					"type": "info",
 				}
 			)

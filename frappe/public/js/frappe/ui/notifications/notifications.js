@@ -4,12 +4,9 @@ frappe.ui.Notifications = class Notifications {
 	constructor(opts) {
 		this.tabs = {};
 		this.notification_settings = frappe.boot.notification_settings;
-		// Two hosts. The sidebar bell opens a frappe.ui.SidebarPanel; the desk bell opens
-		// a popover, which brings its own surface and its own dismissal. The heading and
-		// the tab bodies below are the same either way.
-		this.as_popover = opts?.popover || false;
+		this.full_height = opts?.full_height || false;
 
-		this.wrapper = opts?.wrapper || $(".body-sidebar");
+		this.wrapper = opts?.wrapper || $(".standard-items-sections");
 		this.make();
 	}
 
@@ -133,13 +130,17 @@ frappe.ui.Notifications = class Notifications {
 			},
 		});
 
-		add_action({
-			css_class: "mark-all-read",
-			icon: "check-check",
-			title: __("Mark all as read"),
-			on_click: (e) => this.mark_all_as_read(e),
-		});
-	}
+		$(`<span class="close-notification-dialogue pull-right">
+			${frappe.utils.icon("x")}
+		</span>`)
+			.on("click", (e) => {
+				if (this.full_height) {
+					this.dropdown.addClass("hidden");
+				} else {
+					this.dropdown_list.addClass("hidden");
+				}
+			})
+			.appendTo(this.header_actions);
 
 	setup_tabs() {
 		this.categories = [

@@ -2395,10 +2395,13 @@ frappe.ui.form.on("Data Import", {
 				let column_number = __("Column {0}", [warning.col]);
 				let header = column_number;
 				if (columns && warning.col) {
-					let column_header = columns[warning.col]?.header_title
-						? frappe.utils.escape_html(columns[warning.col].header_title)
-						: "";
-					header = column_header ? `${column_header} (${column_number})` : header;
+					let column_number = `<span class="text-uppercase">${__("Column {0}", [
+						warning.col,
+					])}</span>`;
+					let column_header = frappe.utils.escape_html(
+						columns[warning.col].header_title
+					);
+					header = `${column_number} (${column_header})`;
 				}
 				return `
 					<div class="warning relative m-0 p-0 border-0 bg-transparent" data-col="${warning.col}">

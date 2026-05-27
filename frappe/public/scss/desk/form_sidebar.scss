@@ -216,7 +216,7 @@
 				align-items: center;
 				justify-content: center;
 				background: color-mix(in srgb, var(--gray-900) 15%, transparent);
-				border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+				border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
 				color: var(--text-color);
 				line-height: 0;
 				pointer-events: none;
@@ -228,7 +228,7 @@
 				right: 0;
 				transform: translate(50%, -50%);
 				background: var(--bg-color);
-				border-radius: var(--radius-full);
+				border-radius: var(--border-radius-full);
 				padding: 2px;
 				line-height: 0;
 				display: flex;

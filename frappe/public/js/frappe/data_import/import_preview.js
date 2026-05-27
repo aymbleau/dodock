@@ -139,19 +139,23 @@ frappe.data_import.ImportPreview = class ImportPreview {
 				};
 			}
 
-			if (col.skip_import || !df) {
-				const title =
-					frappe.utils.escape_html(col.header_title) ||
-					`<i>${__("Untitled Column")}</i>`;
-				let column_title = `<span class="diw-preview-col-header diw-preview-col-header--skipped inline-flex items-center gap-2 min-w-0">
-					<span class="diw-preview-col-title truncate">${title}</span>
+			if (col.skip_import) {
+				let show_warnings_button = `<button class="btn btn-xs" data-action="show_column_warning" data-col="${i}">
+					<i class="octicon octicon-stop"></i></button>`;
+				if (!col.df) {
+					// increase column width for unidentified columns
+					column_width += 50;
+				}
+				let column_title = `<span class="indicator red">
+					${frappe.utils.escape_html(col.header_title) || `<i>${__("Untitled Column")}</i>`}
+					${!col.df ? show_warnings_button : ""}
 				</span>`;
 				return {
-					id: `skipped-${i}`,
+					id: frappe.utils.get_random(6),
 					name:
 						frappe.utils.escape_html(col.header_title) ||
 						(df ? df.label : "Untitled Column"),
-					content: `<span class="diw-col-map-field block min-w-0 w-full" data-col-index="${i}"></span>`,
+					content: column_title,
 					skip_import: true,
 					editable: false,
 					focusable: false,
@@ -166,27 +170,27 @@ frappe.data_import.ImportPreview = class ImportPreview {
 				};
 			}
 
-			const is_date = DATE_FIELDTYPES.includes(df.fieldtype);
-			if (is_date) {
-				column_width = Math.max(column_width, 200);
-			}
+			let date_format = col.date_format
+				? col.date_format
+						.replace("%Y", "yyyy")
+						.replace("%y", "yy")
+						.replace("%m", "mm")
+						.replace("%d", "dd")
+						.replace("%H", "HH")
+						.replace("%M", "mm")
+						.replace("%S", "ss")
+						.replace("%b", "Mon")
+				: null;
 
-			// Sheet title; date columns get a calendar format pill.
-			let column_title = `<span class="diw-preview-col-header inline-flex items-center gap-2 min-w-0 w-full">
-				<span class="diw-preview-col-title truncate min-w-0">${
-					frappe.utils.escape_html(col.header_title) || df.label
-				}</span>
-				${
-					is_date
-						? `<span class="diw-col-map-fmt-mount ms-auto shrink-0 inline-flex" data-col-index="${i}"></span>`
-						: ""
-				}
+			let column_title = `<span class="indicator green">
+				${frappe.utils.escape_html(col.header_title) || df.label}
+				${date_format ? `(${date_format})` : ""}
 			</span>`;
 
 			return {
 				id: df.fieldname,
 				name: frappe.utils.escape_html(col.header_title),
-				content: `<span class="diw-col-map-field block min-w-0 w-full" data-col-index="${i}"></span>`,
+				content: column_title,
 				df: df,
 				editable: false,
 				align: "left",

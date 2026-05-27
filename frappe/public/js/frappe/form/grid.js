@@ -302,8 +302,13 @@ export default class Grid {
 			this.wrapper.find(".grid-add-row").toggleClass("hidden", should_hide_add_buttons);
 
 			this.wrapper
-				.find(".grid-add-multiple-rows")
-				.toggleClass("hidden", should_hide_add_buttons || !this.multiple_set);
+				.find(".grid-add-row, .grid-add-multiple-rows")
+				.toggleClass(
+					"hidden",
+					num_selected_rows > 0 ||
+						this.cannot_add_rows ||
+						(this.df && this.df.cannot_add_rows)
+				);
 
 			// update "Delete" and "Duplicate" button labels
 			if (num_selected_rows == 1) {
@@ -328,7 +333,28 @@ export default class Grid {
 			this.refresh_remove_rows_button();
 			this.refresh_edit_rows_button();
 			this.refresh_duplicate_rows_button();
+			this.update_selection_banner();
 		});
+	}
+
+	update_selection_banner() {
+		const num_selected_rows = this.get_selected_children().length;
+
+		let $container = this.wrapper.find(".form-grid-container");
+		let $toast = this.wrapper.find("> .grid-selection-toast");
+		if (num_selected_rows > 0) {
+			if (!$toast.length) {
+				$toast = $(
+					`<div class="grid-selection-toast"><span class="grid-selection-toast__message"></span></div>`
+				).insertAfter($container);
+			}
+			$toast
+				.find(".grid-selection-toast__message")
+				.text(__("{0} row(s) selected", [num_selected_rows]));
+			$toast.show();
+		} else if ($toast.length) {
+			$toast.hide();
+		}
 	}
 
 	/**
@@ -357,6 +383,7 @@ export default class Grid {
 			this.add_new_row(null, null, false, doc, false);
 			this.check_range(doc.name, doc.name, false);
 		});
+		this.update_selection_banner();
 	}
 
 	delete_rows() {
@@ -714,6 +741,7 @@ export default class Grid {
 		this.refresh_duplicate_rows_button();
 
 		this.wrapper.trigger("change");
+		this.update_selection_banner();
 	}
 
 	render_result_rows($rows) {

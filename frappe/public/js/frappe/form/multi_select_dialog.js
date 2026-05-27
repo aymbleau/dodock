@@ -572,9 +572,9 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 
 		if ($.isArray(this.setters)) {
 			for (let df of this.setters) {
-				let value =
+				filters[df.fieldname] =
 					me.dialog.fields_dict[df.fieldname].get_value() || df.default || undefined;
-				me.args[df.fieldname] = value;
+				me.args[df.fieldname] = filters[df.fieldname];
 				filter_fields.push(df.fieldname);
 				if (value != null) {
 					filters_list.push([me.doctype, df.fieldname, "=", value]);

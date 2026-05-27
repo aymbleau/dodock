@@ -35,7 +35,6 @@ class Picker {
 		}
 	}
 	setup_emojis() {
-		// setup tab
 		this.setup_tab();
 		this.setup_emoji_container();
 		this.emoji_wrapper = this.icon_picker_wrapper.find(".emojis");

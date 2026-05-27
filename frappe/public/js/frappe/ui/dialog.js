@@ -172,10 +172,6 @@ frappe.ui.Dialog = class Dialog extends frappe.ui.FieldGroup {
 		);
 	}
 
-	get $backdrop() {
-		return $(this.$wrapper.data("bs.modal")?._backdrop);
-	}
-
 	set_modal_size() {
 		if (!this.fields) {
 			this.size = "";

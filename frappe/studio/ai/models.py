@@ -1,3 +1,5 @@
+from studio.utils import has_page_write_perm
+
 import frappe
 
 
@@ -38,5 +40,6 @@ class ModelRegistry:
 
 
 @frappe.whitelist()
+@has_page_write_perm()
 def get_ai_models() -> list:
 	return ModelRegistry.list_all()

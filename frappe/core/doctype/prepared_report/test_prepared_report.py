@@ -73,6 +73,12 @@ class TestPreparedReport(IntegrationTestCase):
 		with test_report(report_type="Query Report", query=query) as report:
 			doc = self.create_prepared_report(report.name)
 			self.wait_for_status(doc, "Started")
+			job_id = doc.job_id
+
+			doc.delete()
+			time.sleep(1)
+			job = frappe.get_doc("RQ Job", job_id)
+			self.assertEqual(job.status, "stopped")
 
 
 @contextmanager

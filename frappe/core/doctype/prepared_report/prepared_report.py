@@ -137,7 +137,6 @@ def generate_report(prepared_report):
 					report.custom_columns = data["columns"]
 
 		result = generate_report_result(report=report, filters=instance.filters, user=instance.owner)
-
 		create_json_gz_file(result, instance.doctype, instance.name, instance.report_name)
 
 		if report.generate_csv:
@@ -150,6 +149,7 @@ def generate_report(prepared_report):
 				"doctype": "Notification Log",
 				"subject": f"{instance.report_name} report is ready.",
 				"for_user": frappe.session.user,
+				"type": "Alert",
 				"document_type": "Report",
 				"document_name": report.name,
 				"link": f"/desk/query-report/{report.name}?prepared_report_name={instance.name}",

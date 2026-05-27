@@ -1,8 +1,8 @@
 import logging
 
 import litellm
-from studio.ai_block_codec import BlockCodec
-from studio.ai_models import ModelRegistry
+from studio.ai.block_codec import BlockCodec
+from studio.ai.models import ModelRegistry
 
 from frappe import _
 

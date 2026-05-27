@@ -525,9 +525,9 @@ standard_help_items = [
 		"is_standard": 1,
 	},
 	{
-		"item_label": "Frappe Support",
+		"item_label": "Community Support",
 		"item_type": "Route",
-		"route": "https://frappe.io/support",
+		"route": "https://community.dokos.io",
 		"is_standard": 1,
 	},
 ]

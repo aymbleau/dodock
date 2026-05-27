@@ -47,15 +47,6 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 		if (frappe.boot.desk_settings.notifications) {
 			this.dropdown_items.push(
 				{
-					label: "Session Defaults",
-					action: "frappe.ui.toolbar.setup_session_defaults()",
-					is_standard: 1,
-					condition: function () {
-						return frappe.boot.session_defaults.length != 0;
-					},
-					icon: "sliders-horizontal",
-				},
-				{
 					label: "Reload",
 					action: "frappe.ui.toolbar.clear_cache()",
 					is_standard: 1,

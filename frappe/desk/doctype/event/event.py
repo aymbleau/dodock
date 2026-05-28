@@ -66,6 +66,8 @@ FIELD_MAP = {
 
 
 class Event(WebsiteGenerator):
+	_DOCTYPE_NAME = "Event"
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 

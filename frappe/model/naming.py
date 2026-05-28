@@ -183,12 +183,16 @@ def set_new_name(doc, draft_name=False):
 				frappe.throw(_("Invalid value specified for UUID: {}").format(doc.name), InvalidUUIDValue)
 		return
 
-	if getattr(doc, "amended_from", None):
+	if getattr(doc, "amended_from", None) and not getattr(meta, "name_after_submit", False):
 		_set_amended_name(doc)
 		if doc.name:
 			return
 
-	if getattr(doc, "amended_from", None) and not meta.is_sealed:
+	if (
+		getattr(doc, "amended_from", None)
+		and not meta.is_sealed
+		and not getattr(meta, "name_after_submit", False)
+	):
 		_set_amended_name(doc)
 		if doc.name:
 			return

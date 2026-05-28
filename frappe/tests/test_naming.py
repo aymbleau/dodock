@@ -308,6 +308,42 @@ class TestNaming(IntegrationTestCase):
 
 		submittable_doctype.delete()
 
+	def test_name_after_submit_amended_doc_gets_new_name(self):
+		"""Amended docs with name_after_submit should get a new name on submit, not original_name-1."""
+		submittable_doctype = frappe.get_doc(
+			{
+				"doctype": "DocType",
+				"module": "Core",
+				"custom": 1,
+				"is_submittable": 1,
+				"name_after_submit": 1,
+				"permissions": [{"role": "System Manager", "read": 1}],
+				"name": "NAS Submittable Doctype",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		doc = frappe.new_doc("NAS Submittable Doctype")
+		doc.save()
+		self.assertTrue(doc.name.startswith("("), "Draft name should be a hash")
+
+		doc.submit()
+		original_name = doc.name
+		self.assertFalse(original_name.startswith("("), "Submitted name should not be a hash")
+
+		doc.cancel()
+
+		amended_doc = frappe.copy_doc(doc)
+		amended_doc.docstatus = 0
+		amended_doc.amended_from = doc.name
+		amended_doc.save()
+		self.assertTrue(amended_doc.name.startswith("("), "Amended draft name should be a hash")
+
+		amended_doc.submit()
+		self.assertNotEqual(amended_doc.name, f"{original_name}-1", "Amended doc must not use suffix naming")
+		self.assertFalse(amended_doc.name.startswith("("), "Submitted amended name should not be a hash")
+
+		submittable_doctype.delete()
+
 	def test_determine_consecutive_week_number(self):
 		from datetime import datetime
 
@@ -385,7 +421,7 @@ class TestNaming(IntegrationTestCase):
 	def test_naming_series_validation(self):
 		dns = frappe.get_doc("Document Naming Settings")
 		existing_series = dns.get_transactions_and_prefixes()["prefixes"]
-		valid = ["SINV-", "SI-.{field}.", "SI-#.###", ""] + existing_series
+		valid = [*["SINV-", "SI-.{field}.", "SI-#.###", ""], *existing_series]
 		invalid = ["$INV-", r"WINDOWS\NAMING"]
 
 		for series in valid:

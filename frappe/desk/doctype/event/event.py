@@ -65,7 +65,7 @@ FIELD_MAP = {
 }
 
 
-class Event(Document):
+class Event(WebsiteGenerator):
 	_DOCTYPE_NAME = "Event"
 
 	# begin: auto-generated types

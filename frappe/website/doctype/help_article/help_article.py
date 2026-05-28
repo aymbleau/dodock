@@ -12,6 +12,8 @@ from frappe.www.list import get_list
 
 
 class HelpArticle(WebsiteGenerator):
+	_DOCTYPE_NAME = "Help Article"
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 

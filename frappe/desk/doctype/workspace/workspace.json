@@ -1,8 +1,8 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_rename": 1,
  "autoname": "field:label",
- "beta": 1,
  "creation": "2020-01-23 13:45:59.470592",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -268,7 +268,7 @@
  "grid_page_length": 50,
  "in_create": 1,
  "links": [],
- "modified": "2026-01-01 11:16:59.789661",
+ "modified": "2026-05-30 23:29:46.848382",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Workspace",
@@ -301,10 +301,8 @@
   }
  ],
  "row_format": "Dynamic",
- "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "translated_doctype": 1
+ "track_changes": 1
 }

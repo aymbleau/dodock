@@ -14,14 +14,16 @@ sass.render(
 	function (err, result) {
 		if (err) {
 			console.error(err.formatted);
+			process.exitCode = 1;
 			return;
 		}
 
 		fs.writeFile(output_path, result.css, function (err) {
-			if (!err) {
-				console.log(output_path);
-			} else {
+			if (err) {
 				console.error(err);
+				process.exitCode = 1;
+			} else {
+				console.log(output_path);
 			}
 		});
 	}

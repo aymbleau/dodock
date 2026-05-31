@@ -116,7 +116,9 @@ class WebsiteTheme(Document):
 
 		stderr = process.communicate()[1]
 
-		if stderr:
+		# Sass emits deprecation warnings to stderr even on a successful compile,
+		# so rely on the process exit code to detect real failures.
+		if process.returncode:
 			stderr = frappe.safe_decode(stderr)
 			stderr = stderr.replace("\n", "<br>")
 			frappe.throw(f'<div style="font-family: monospace;">{stderr}</div>')

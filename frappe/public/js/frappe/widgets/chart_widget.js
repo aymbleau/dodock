@@ -428,11 +428,11 @@ export default class ChartWidget extends Widget {
 								fields = filters
 									.filter((df) => df.fieldname)
 									.map((df) => {
-										if (df.get_query) {
+										if (df.get_query && typeof df.get_query === "function") {
 											// @dokos
 											df.get_query = df.get_query.bind(this);
 										}
-										if (df.on_change) {
+										if (df.on_change && typeof df.on_change === "function") {
 											// @dokos
 											df.on_change = df.on_change.bind(this);
 										}

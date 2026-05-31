@@ -19,7 +19,6 @@
 		{{ render_margin_text(page_number_position, _('{0} of {1}').format('counter(page) "', '" counter(pages)')) }}
 	{% endif %}
 	{% endif %}
-	{% endif %}
 }
 
 html, body {

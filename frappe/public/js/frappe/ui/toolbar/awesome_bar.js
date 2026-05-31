@@ -81,6 +81,15 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		this.setup_event_listeners(modal);
 	}
 
+	close() {
+		if (!this.is_open()) return;
+		this.search_modal.modal("hide");
+	}
+
+	is_open() {
+		return Boolean(this.search_modal?.hasClass("show"));
+	}
+
 	setup_event_listeners(search_modal) {
 		// Listeners and the Awesomplete dropdown only need to be set up once.
 		// Re-running this on every open creates duplicate dropdowns and shows results twice.

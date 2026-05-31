@@ -137,6 +137,10 @@ body {
 }
 
 @media (max-width: 767px) {
+	.page-form {
+		touch-action: pan-y; // @dokos: allow vertical scroll on filter cards on iOS Safari
+	}
+
 	body[data-route^="Form"] {
 		.page-title {
 			.title-text {

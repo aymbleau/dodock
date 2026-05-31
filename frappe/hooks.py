@@ -87,11 +87,7 @@ calendars = ["Event"]
 fullcalendar_scheduler_licence_key = ""
 
 gcalendar_integrations = {
-	"Event": {
-		"pull_insert": "frappe.desk.doctype.event.event.insert_event_to_calendar",
-		"pull_update": "frappe.desk.doctype.event.event.update_event_in_calendar",
-		"pull_delete": "frappe.desk.doctype.event.event.close_event_in_calendar",
-	}
+	"Event": "frappe.desk.doctype.event.event.EventGCalSync",
 }
 
 # login
@@ -523,9 +519,15 @@ standard_help_items = [
 		"is_standard": 1,
 	},
 	{
-		"item_label": "Keyboard Shortcuts",
-		"item_type": "Action",
-		"action": "frappe.ui.toolbar.show_shortcuts(event)",
+		"item_label": "System Health",
+		"item_type": "Route",
+		"route": "/desk/system-health-report",
+		"is_standard": 1,
+	},
+	{
+		"item_label": "Community Support",
+		"item_type": "Route",
+		"route": "https://community.dokos.io",
 		"is_standard": 1,
 	},
 ]

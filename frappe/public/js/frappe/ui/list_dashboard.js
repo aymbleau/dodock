@@ -11,14 +11,22 @@ frappe.ui.ListDashboard = class ListDashboard {
 		this.page_toolbar = page_toolbars[0];
 		this.data = {};
 		this.active_card_id = null;
+		this.request_id = 0;
 	}
 
 	refresh() {
+		if (frappe.is_mobile()) return; // @dokos: hide list dashboard on mobile
 		this.build();
 	}
 
 	async build() {
+		const request_id = ++this.request_id;
 		await this.get_data();
+
+		if (request_id !== this.request_id) {
+			return;
+		}
+
 		this.page_toolbar.innerHTML = "";
 
 		const dashboard_container = document.createElement("div");
@@ -122,7 +130,10 @@ frappe.ui.ListDashboard = class ListDashboard {
 		for (const card of this.settings.cards) {
 			if (card.field) fields.add(card.field);
 			for (const f of card.filters || []) {
-				if (Array.isArray(f) && f.length >= 2) fields.add(f[1]);
+				if (Array.isArray(f)) {
+					if (f.length === 3) fields.add(f[0]);
+					else if (f.length === 4) fields.add(f[1]);
+				}
 			}
 		}
 		return fields;
@@ -143,11 +154,7 @@ frappe.ui.ListDashboard = class ListDashboard {
 			return;
 		}
 
-		// Exclude card-managed filters so dashboard totals stay independent
-		const card_fields = this._get_all_card_fieldnames();
-		const filters = this.list_view
-			.get_filters_for_args()
-			.filter((f) => !card_fields.has(f[1]));
+		const filters = this.list_view.get_filters_for_args();
 
 		return frappe.call({
 			method: this.settings.method,

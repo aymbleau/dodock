@@ -87,7 +87,7 @@ class GoogleCalendar(Document):
 
 		try:
 			r = requests.post(GoogleOAuth.OAUTH_URL, data=data).json()
-		except requests.exceptions.HTTPError:
+		except (requests.exceptions.HTTPError, ValueError):
 			frappe.throw(
 				_(
 					"Something went wrong during the token generation. Click on {0} to generate a new one."
@@ -200,7 +200,8 @@ def get_google_calendar_object(g_calendar):
 		serviceName="calendar", version="v3", credentials=credentials, static_discovery=False
 	)
 
-	check_google_calendar(account.reload(), google_calendar)
+	account.reload()
+	check_google_calendar(account, google_calendar)
 
 	return google_calendar, account.reload()
 
@@ -274,10 +275,12 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 			).format(err.resp.status, json.loads(err.content).get("error", {}).get("message"))
 
 			if err.resp.status == 410:
+				sync_token = None
 				set_encrypted_password("Google Calendar", account.name, "", "next_sync_token")
 				frappe.db.commit()
-				msg += " " + _("Sync token was invalid and has been resetted, Retry syncing.")
+				msg += " " + _("Sync token was invalid and has been reset. Retry syncing.")
 				frappe.msgprint(msg, title="Invalid Sync Token", indicator="blue")
+				break
 			else:
 				frappe.throw(msg)
 
@@ -294,31 +297,34 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 			user=frappe.session.user,
 		)
 
-		# If Google Calendar Event if confirmed, then create an Event
-		if event.get("status") == "confirmed":
-			recurrence = None
-			if event.get("recurrence"):
-				with suppress(IndexError):
-					recurrence = event.get("recurrence")[0]
+		try:
+			# If Google Calendar Event if confirmed, then create an Event
+			if event.get("status") == "confirmed":
+				recurrence = None
+				if event.get("recurrence"):
+					with suppress(IndexError):
+						recurrence = event.get("recurrence")[0]
 
-			if not frappe.db.exists(
-				account.reference_document, {"google_calendar_event_id": event.get("id")}
-			):
-				call_calendar_hook(
-					"pull_insert", **{"account": account, "event": event, "recurrence": recurrence}
-				)
-			elif (get_datetime(event.get("updated")) - get_datetime(event.get("created"))) < timedelta(
-				seconds=2
-			):
-				continue
-			else:
-				call_calendar_hook(
-					"pull_update", **{"account": account, "event": event, "recurrence": recurrence}
-				)
-		elif event.get("status") == "cancelled":
-			call_calendar_hook("pull_delete", **{"account": account, "event": event})
-		else:
-			pass
+				if not frappe.db.exists(
+					account.reference_document, {"google_calendar_event_id": event.get("id")}
+				):
+					call_calendar_hook(
+						"pull_insert", **{"account": account, "event": event, "recurrence": recurrence}
+					)
+				elif (get_datetime(event.get("updated")) - get_datetime(event.get("created"))) < timedelta(
+					seconds=2
+				):
+					continue
+				else:
+					call_calendar_hook(
+						"pull_update", **{"account": account, "event": event, "recurrence": recurrence}
+					)
+			elif event.get("status") == "cancelled":
+				call_calendar_hook("pull_delete", **{"account": account, "event": event})
+		except Exception:
+			frappe.log_error(
+				title=_("Google Calendar - Failed to process event {0}").format(event.get("id")),
+			)
 
 	if not results:
 		return _("No Google Calendar Event to sync.")
@@ -330,11 +336,18 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 
 def call_calendar_hook(hook, **kwargs):
 	reference_document = kwargs.get("account", {}).get("reference_document")
-	if reference_document:
-		hook_method = frappe.get_hooks("gcalendar_integrations").get(reference_document, {}).get(hook, [])[-1]
-		if hook_method:
-			method = frappe.get_attr(hook_method)
-			frappe.call(method, **kwargs)
+	if not reference_document:
+		return
+	controller_path = frappe.get_hooks("gcalendar_integrations").get(reference_document)
+	if not controller_path:
+		return
+	if isinstance(controller_path, list):
+		controller_path = controller_path[-1]
+	controller_cls = frappe.get_attr(controller_path)
+	controller = controller_cls()
+	method = getattr(controller, hook, None)
+	if callable(method):
+		method(**kwargs)
 
 
 def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
@@ -365,6 +378,9 @@ def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
 
 def get_timezone_naive_datetime(gcalendar_date_object):
 	import pytz
+
+	if not gcalendar_date_object.get("dateTime"):
+		return None
 
 	if aware_dt := get_datetime(gcalendar_date_object.get("dateTime")):
 		naive_dt = aware_dt.astimezone(pytz.utc).replace(tzinfo=None)

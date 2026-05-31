@@ -4,10 +4,6 @@ import datetime
 import json
 from datetime import date
 from typing import TYPE_CHECKING, Any
-from zoneinfo import ZoneInfo
-
-from dateutil import parser
-from googleapiclient.errors import HttpError
 
 import frappe
 import frappe.share
@@ -17,10 +13,8 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_email_notifications_enabled_for_type,
 )
 from frappe.desk.reportview import get_filters_cond
-from frappe.integrations.doctype.google_calendar.google_calendar import (
-	format_date_according_to_google_calendar,
-	get_google_calendar_object,
-	get_timezone_naive_datetime,
+from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+	GoogleCalendarSyncController,
 )
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.utils import (
@@ -667,66 +661,6 @@ def set_status_of_events():
 			frappe.db.set_value("Event", event.name, "status", "Closed")
 
 
-def parse_google_calendar_date(dt):
-	if dt.get("date"):
-		return get_datetime(dt.get("date"))
-	return parser.parse(dt.get("dateTime")).astimezone(ZoneInfo(get_system_timezone())).replace(tzinfo=None)
-
-
-def insert_event_to_calendar(account, event, recurrence=None):
-	"""
-	Inserts event in Frappe Calendar during Sync
-	"""
-	start = event.get("start")
-	end = event.get("end")
-
-	calendar_event = {
-		"doctype": "Event",
-		"subject": event.get("summary") or _("No Subject"),
-		"description": event.get("description"),
-		"sync_with_google_calendar": 1,
-		"google_calendar": account.name,
-		"google_calendar_id": account.google_calendar_id,
-		"google_calendar_event_id": event.get("id"),
-		"rrule": recurrence,
-		"starts_on": parse_google_calendar_date(start),
-		"ends_on": parse_google_calendar_date(end),
-		"all_day": 1 if start.get("date") else 0,
-		"repeat_this_event": 1 if recurrence else 0,
-		"event_type": "Public" if account.sync_as_public else "Private",
-	}
-
-	e: Event = frappe.get_doc(calendar_event)
-	e.flags.pulled_from_google_calendar = True
-	update_participants_in_event(calendar_event=e, google_event=event)
-	e.insert(ignore_permissions=True)
-	e.db_set("owner", account.user, update_modified=False)
-
-
-def update_event_in_calendar(account, event, recurrence=None):
-	"""
-	Updates Event in Frappe Calendar if any existing Google Calendar Event is updated
-	"""
-	start = event.get("start")
-	end = event.get("end")
-
-	calendar_event = frappe.get_doc("Event", {"google_calendar_event_id": event.get("id")})
-	calendar_event.subject = event.get("summary") or _("No Subject")
-	calendar_event.description = event.get("description")
-	calendar_event.rrule = recurrence
-	calendar_event.starts_on = (
-		get_datetime(start.get("date")) if start.get("date") else get_timezone_naive_datetime(start)
-	)
-	calendar_event.ends_on = (
-		get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end)
-	)
-	calendar_event.all_day = 1 if start.get("date") else 0
-	calendar_event.repeat_this_event = 1 if recurrence else 0
-	calendar_event.flags.pulled_from_google_calendar = True
-	update_participants_in_event(calendar_event, event)
-	calendar_event.save(ignore_permissions=True)
-
-
 def update_participants_in_event(calendar_event: "Event", google_event: dict):
 	google_event_participants = [
 		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
@@ -747,194 +681,89 @@ def update_participants_in_event(calendar_event: "Event", google_event: dict):
 		if participant not in existing_calendar_participants:
 			calendar_event.add_participant("Contact", participant)  # @dokos
 
-	# Add a Guest user to indicate participants not in the system # @dokos
-	# if len(in_system_participants) < len(google_event_participants):
-	# 	calendar_event.add_participant("User", "Guest")
 
+class EventGCalSync(GoogleCalendarSyncController):
+	doctype = "Event"
 
-def close_event_in_calendar(account, event):
-	# If any synced Google Calendar Event is cancelled, then close the Event
+	def get_frappe_doc(self, event):
+		name = frappe.db.exists("Event", {"google_calendar_event_id": event.get("id")})
+		return frappe.get_doc("Event", name) if name else None
 
-	if not (
-		event_name := frappe.db.exists(
-			"Event",
-			{
-				"google_calendar_id": account.google_calendar_id,
-				"google_calendar_event_id": event.get("id"),
-			},
-		)
-	):
-		return
-
-	for key, value in {"send_reminder": 0, "status": "Cancelled"}.items():
-		frappe.db.set_value(
-			"Event",
-			event_name,
-			key,
-			value,
-		)
-
-	frappe.get_doc(
-		{
-			"doctype": "Comment",
-			"comment_type": "Info",
-			"reference_doctype": "Event",
-			"reference_name": event_name,
-			"content": " - Event deleted from Google Calendar.",
+	def build_frappe_doc_fields(self, account, event, recurrence):
+		starts_on, ends_on = self.parse_gcal_datetimes(event)
+		if not starts_on or not ends_on:
+			frappe.log_error(
+				title=_("Google Calendar - Skipping event {0}: missing start or end datetime").format(
+					event.get("id")
+				)
+			)
+			return None
+		start = event.get("start") or {}
+		return {
+			"subject": event.get("summary") or _("No Subject"),
+			"description": event.get("description"),
+			"sync_with_google_calendar": 1,
+			"google_calendar": account.name,
+			"google_calendar_id": account.google_calendar_id,
+			"google_calendar_event_id": event.get("id"),
+			"rrule": recurrence,
+			"starts_on": starts_on,
+			"ends_on": ends_on,
+			"all_day": 1 if start.get("date") else 0,
+			"repeat_this_event": 1 if recurrence else 0,
+			"event_type": "Public" if account.sync_as_public else "Private",
 		}
-	).insert(ignore_permissions=True)
+
+	def build_gcal_event_body(self, doc):
+		return {
+			"summary": doc.subject,
+			"description": doc.description,
+			"recurrence": [doc.rrule] if doc.rrule else None,
+		}
+
+	def cancel_or_delete(self, doc):
+		frappe.db.set_value("Event", doc.name, {"send_reminder": 0, "status": "Cancelled"})
+		frappe.get_doc(
+			{
+				"doctype": "Comment",
+				"comment_type": "Info",
+				"reference_doctype": "Event",
+				"reference_name": doc.name,
+				"content": _("Event deleted from Google Calendar."),
+			}
+		).insert(ignore_permissions=True)
+
+	def _after_pull_insert(self, doc, google_event):
+		update_participants_in_event(calendar_event=doc, google_event=google_event)
+		account_user = frappe.db.get_value("Google Calendar", doc.google_calendar, "user")
+		if account_user:
+			doc.db_set("owner", account_user, update_modified=False)
+
+	def _after_pull_update(self, doc, google_event):
+		update_participants_in_event(calendar_event=doc, google_event=google_event)
+
+	def _get_extra_push_params(self):
+		return {"sendUpdates": "all"}
+
+	def _apply_gcal_status(self, gcal_event, doc):
+		if doc.event_type == "Cancelled" or doc.status == "Closed":
+			gcal_event["status"] = "cancelled"
+		# Otherwise preserve the existing GCal status
+
+
+_gcal_sync = EventGCalSync()
 
 
 def insert_event_in_google_calendar(doc, method=None):
-	"""
-	Insert Events in Google Calendar if sync_with_google_calendar is checked.
-	"""
-	if (
-		not doc.sync_with_google_calendar
-		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists(
-			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
-		)
-	):
-		return
-
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	event = {
-		"summary": doc.subject,
-		"description": doc.description,
-		"sync_with_google_calendar": 1,
-		"recurrence": [doc.rrule] if doc.rrule else None,
-	}
-	event.update(
-		format_date_according_to_google_calendar(
-			doc.all_day, get_datetime(doc.starts_on), get_datetime(doc.ends_on)
-		)
-	)
-
-	try:
-		event = (
-			google_calendar.events()
-			.insert(
-				calendarId=doc.google_calendar_id,
-				body=event,
-				sendUpdates="all",
-			)
-			.execute()
-		)
-		doc.db_set("google_calendar_event_id", event.get("id"), update_modified=False)
-		frappe.publish_realtime(
-			"event_synced",
-			{"message": _("Event Synced with Google Calendar.")},
-			user=frappe.session.user,
-		)
-	except HttpError as err:
-		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
-		frappe.throw(
-			_("Google Calendar - Could not insert event in Google Calendar {0}, error code {1}.").format(
-				account.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_insert(doc)
 
 
 def update_event_in_google_calendar(doc, method=None):
-	"""
-	Updates Events in Google Calendar if any existing event is modified in Frappe Calendar
-	"""
-	# Workaround to avoid triggering updation when Event is being inserted since
-	# creation and modified are same when inserting doc
-	if (
-		not doc.sync_with_google_calendar
-		or doc.modified == doc.creation
-		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
-	):
-		return
-
-	if doc.sync_with_google_calendar and not doc.google_calendar_event_id:
-		# If sync_with_google_calendar is checked later, then insert the event rather than updating it.
-		insert_event_in_google_calendar(doc)
-		return
-
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	if not account.push_to_google_calendar:
-		return
-
-	try:
-		event = (
-			google_calendar.events()
-			.get(calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id)
-			.execute()
-		)
-		event["summary"] = doc.subject
-		event["description"] = doc.description
-		event["recurrence"] = [doc.rrule] if doc.rrule else None
-		event["status"] = (
-			"cancelled" if doc.event_type == "Cancelled" or doc.status == "Closed" else event.get("status")
-		)
-		event.update(
-			format_date_according_to_google_calendar(
-				doc.all_day, get_datetime(doc.starts_on), get_datetime(doc.ends_on)
-			)
-		)
-
-		google_calendar.events().update(
-			calendarId=doc.google_calendar_id,
-			eventId=doc.google_calendar_event_id,
-			body=event,
-			sendUpdates="all",
-		).execute()
-		frappe.publish_realtime(
-			"event_synced",
-			{"message": _("Event Synced with Google Calendar.")},
-			user=frappe.session.user,
-		)
-	except HttpError as err:
-		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
-		frappe.throw(
-			_("Google Calendar - Could not update Event {0} in Google Calendar, error code {1}.").format(
-				doc.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_update(doc)
 
 
 def delete_event_in_google_calendar(doc, method=None):
-	"""
-	Delete Events from Google Calendar if Frappe Event is deleted.
-	"""
-
-	if (
-		not doc.google_calendar_event_id
-		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
-	):
-		return
-
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	if not account.push_to_google_calendar:
-		return
-
-	try:
-		event = (
-			google_calendar.events()
-			.get(calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id)
-			.execute()
-		)
-		event["recurrence"] = None
-		event["status"] = "cancelled"
-
-		google_calendar.events().update(
-			calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id, body=event
-		).execute()
-	except HttpError as err:
-		frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
-		frappe.msgprint(
-			_("Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}.").format(
-				doc.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_delete(doc)
 
 
 @frappe.whitelist(allow_guest=True)

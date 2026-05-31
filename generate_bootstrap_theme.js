@@ -9,6 +9,11 @@ sass.render(
 	{
 		data: scss_content,
 		outputStyle: "compressed",
+		// Silence Sass deprecation warnings (e.g. legacy-js-api, @import).
+		// They are written to stderr and would otherwise be treated as a
+		// compilation failure by the Python caller. Real errors still surface
+		// through the `err` callback below.
+		logger: sass.Logger.silent,
 		...sass_options,
 	},
 	function (err, result) {

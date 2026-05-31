@@ -105,11 +105,11 @@ frappe.router = {
 
 	is_app_route(path) {
 		if (!path) return;
-		// desk paths must begin with /app or doctype route
+		// desk paths must begin with /desk or legacy /app prefix
 		if (path.substr(0, 1) === "/") path = path.substr(1);
 		path = path.split("/");
 		if (path[0]) {
-			return path[0] === "desk";
+			return path[0] === "desk" || path[0] === "app"; // @dokos: handle legacy /app/ links
 		}
 	},
 

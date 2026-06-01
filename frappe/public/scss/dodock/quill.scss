@@ -48,7 +48,7 @@
 		font-size: var(--cb-size);
 		line-height: 1;
 		text-align: center;
-		vertical-align: calc(7px var(--cb-size) / 2);
+		vertical-align: calc(7px - var(--cb-size) / 2);
 
 		border-radius: 1px;
 	}

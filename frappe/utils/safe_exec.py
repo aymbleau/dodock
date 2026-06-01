@@ -122,7 +122,7 @@ def safe_exec(
 	if script_filename:
 		filename += f": {frappe.scrub(script_filename)}"
 
-	with safe_exec_flags(script), patched_qb():
+	with safe_exec_flags(script):  # @dokos
 		# execute script compiled by RestrictedPython
 		exec(_compile_code(script, filename=filename), exec_globals, _locals)
 
@@ -160,7 +160,7 @@ def _validate_safe_eval_syntax(code):
 
 
 @contextmanager
-def safe_exec_flags(script):
+def safe_exec_flags(script):  # @dokos
 	if not frappe.flags.in_safe_exec:
 		frappe.flags.safe_exec_stack = []
 
@@ -438,19 +438,6 @@ def call_with_form_dict(function, kwargs):
 		return function()
 	finally:
 		frappe.local.form_dict = form_dict
-
-
-@contextmanager
-def patched_qb():
-	require_patching = isinstance(frappe.qb.terms, types.ModuleType)
-	try:
-		if require_patching:
-			_terms = frappe.qb.terms
-			frappe.qb.terms = _flatten(frappe.qb.terms)
-		yield
-	finally:
-		if require_patching:
-			frappe.qb.terms = _terms
 
 
 @lru_cache

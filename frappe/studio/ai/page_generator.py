@@ -8,6 +8,7 @@ from studio.ai.prompts import MODIFY_SYSTEM_PROMPT, SYSTEM_PROMPT
 from studio.ai.session import AISession
 from studio.utils import has_page_write_perm
 
+import frappe
 from frappe import _
 
 litellm.drop_params = True

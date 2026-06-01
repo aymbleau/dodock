@@ -114,6 +114,10 @@ const sidebarMenu = [
 		label: "AI Assistant",
 		icon: "zap",
 	},
+	{
+		label: "AI Assistant",
+		icon: "zap",
+	},
 ]
 const store = useStudioStore()
 const canvasStore = useCanvasStore()

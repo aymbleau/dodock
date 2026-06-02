@@ -11,6 +11,7 @@
   "reference_report",
   "is_standard",
   "module",
+  "restrict_to_domain",
   "documentation_url",
   "column_break_4",
   "report_type",

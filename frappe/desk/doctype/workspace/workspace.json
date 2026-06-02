@@ -282,7 +282,7 @@
  "icon": "layout-grid",
  "in_create": 1,
  "links": [],
- "modified": "2026-08-12 06:00:00.000000",
+ "modified": "2026-05-30 23:29:46.848382",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Workspace",
@@ -318,6 +318,5 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "translated_doctype": 1
+ "track_changes": 1
 }

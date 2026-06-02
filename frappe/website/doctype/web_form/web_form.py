@@ -25,10 +25,6 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, cstr, dict_with_keys, now_datetime, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import escape_html
-from frappe.website.doctype.web_form_request.web_form_request import (
-	get_web_form_request,
-	get_web_form_request_query,
-)
 from frappe.website.utils import get_boot_data, get_comment_list, get_sidebar_items
 from frappe.website.website_generator import WebsiteGenerator
 

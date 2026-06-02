@@ -54,13 +54,10 @@ context("Global Search Settings — configure search fields", () => {
 		cy.get('.frappe-control[data-fieldname="allowed_in_global_search"]')
 			.find(".grid-add-row")
 			.click();
-		// A Button cell renders twice in a Dodock grid: the live control under
-		// `.field-area` and a hidden duplicate under `.static-area`. Only the
-		// former is clickable, so scope to it or `.click()` sees two elements.
 		cy.get(
 			'.frappe-control[data-fieldname="allowed_in_global_search"] .grid-body .grid-row:last'
 		)
-			.find('[data-fieldname="configure"] .field-area button')
+			.find('[data-fieldname="configure"] button')
 			.click();
 		cy.get(".msgprint").should("contain", "Please select Document Type first");
 	});
@@ -71,7 +68,7 @@ context("Global Search Settings — configure search fields", () => {
 		activate_document_type_cell();
 		select_document_type_link("@row", "ToDo");
 
-		cy.get("@row").find('[data-fieldname="configure"] .field-area button').click();
+		cy.get("@row").find('[data-fieldname="configure"] button').click();
 
 		cy.get_open_dialog().find(".modal-title").should("contain", "Configure search fields");
 		cy.get_open_dialog().should("contain", "ToDo");
@@ -107,14 +104,14 @@ context("Global Search Settings — configure search fields", () => {
 		// Must not be a Core module DocType — API rejects those (no toast; server error).
 		select_document_type_link("@row", "ToDo");
 
-		cy.get("@row").find('[data-fieldname="configure"] .field-area button').click();
+		cy.get("@row").find('[data-fieldname="configure"] button').click();
 
 		cy.get_open_dialog()
 			.find('.checkbox-options input[type="checkbox"][data-unit="name"]')
 			.should("exist");
 
 		cy.get_open_dialog()
-			.find(".modal-footer .standard-actions .btn-modal-primary")
+			.find(".modal-footer .standard-actions .btn-primary")
 			.contains("Save")
 			.click({ force: true });
 
@@ -124,7 +121,7 @@ context("Global Search Settings — configure search fields", () => {
 			expect(response.body.message?.success).to.eq(true);
 		});
 
-		cy.get(".es-toast .es-toast__message", { timeout: 25000 }).should(
+		cy.get('[role="alert"].desk-alert .alert-message', { timeout: 25000 }).should(
 			"contain",
 			"Search fields updated."
 		);

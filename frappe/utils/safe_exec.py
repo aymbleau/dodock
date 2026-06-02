@@ -128,7 +128,7 @@ def safe_exec(
 	if script_filename:
 		filename += f": {frappe.scrub(script_filename)}"
 
-	with safe_exec_flags(script):  # @dokos
+	with safe_exec_flags():
 		# execute script compiled by RestrictedPython
 		exec(_compile_code(script, filename=filename), exec_globals, _locals)
 

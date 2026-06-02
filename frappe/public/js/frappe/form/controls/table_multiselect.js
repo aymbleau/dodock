@@ -43,13 +43,15 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 			const $target = $(e.currentTarget);
 			const $value = $target.closest(".tb-selected-value");
 
-			const index = this.$input_area.find(".tb-selected-value").index($value);
+			const value = decodeURIComponent($value.data().value);
+			const link_field = this.get_link_field();
 			const current_rows = this._get_rows() || [];
-			const removed_row = current_rows[index];
-			const rows = current_rows.filter((_, row_index) => row_index !== index);
+			const removed_row = current_rows.find((row) => row[link_field.fieldname] === value);
+			const rows = current_rows.filter((row) => row[link_field.fieldname] !== value);
 
 			if (!this.frm) {
-				this.set_model_value(rows).then(() => this.awesomplete.evaluate());
+				this._update_rows(rows);
+				this.set_model_value(rows);
 				return;
 			}
 
@@ -62,9 +64,8 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 							removed_row.name
 						);
 					},
-					async () => {
+					() => {
 						frappe.model.clear_doc(this.df.options, removed_row.name);
-						await this.set_model_value(rows);
 
 						this.frm?.dirty();
 						this.refresh();

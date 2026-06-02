@@ -1691,6 +1691,74 @@ class TestRounding(IntegrationTestCase):
 			ctx.rounding = ROUND_HALF_UP
 			self.assertEqual(Decimal(str(flt(float(number), precision))), round(number, precision))
 
+	def test_bankers_rounding(self):
+		rounding_method = "Banker's Rounding"
+
+		self.assertEqual(rounded(0, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(rounded(5.551115123125783e-17, 2, rounding_method=rounding_method), 0.0)
+
+		self.assertEqual(flt("0.5", 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt("0.3", rounding_method=rounding_method), 0.3)
+
+		self.assertEqual(flt("1.5", 0, rounding_method=rounding_method), 2)
+
+		# positive rounding to integers
+		self.assertEqual(flt(0.4, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt(0.5, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt(1.455, 0, rounding_method=rounding_method), 1)
+		self.assertEqual(flt(1.5, 0, rounding_method=rounding_method), 2)
+
+		# negative rounding to integers
+		self.assertEqual(flt(-0.5, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt(-1.5, 0, rounding_method=rounding_method), -2)
+
+		# negative precision i.e. round to nearest 10th
+		self.assertEqual(flt(123, -1, rounding_method=rounding_method), 120)
+		self.assertEqual(flt(125, -1, rounding_method=rounding_method), 120)
+		self.assertEqual(flt(134.45, -1, rounding_method=rounding_method), 130)
+		self.assertEqual(flt(135, -1, rounding_method=rounding_method), 140)
+
+		# positive multiple digit rounding
+		self.assertEqual(flt(1.25, 1, rounding_method=rounding_method), 1.2)
+		self.assertEqual(flt(0.15, 1, rounding_method=rounding_method), 0.2)
+		self.assertEqual(flt(2.675, 2, rounding_method=rounding_method), 2.68)
+		self.assertEqual(flt(-2.675, 2, rounding_method=rounding_method), -2.68)
+
+		# negative multiple digit rounding
+		self.assertEqual(flt(-1.25, 1, rounding_method=rounding_method), -1.2)
+		self.assertEqual(flt(-0.15, 1, rounding_method=rounding_method), -0.2)
+
+		# Nearest number and not even (the default behaviour)
+		self.assertEqual(flt(0.5, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt(1.5, 0, rounding_method=rounding_method), 2)
+		self.assertEqual(flt(2.5, 0, rounding_method=rounding_method), 2)
+		self.assertEqual(flt(3.5, 0, rounding_method=rounding_method), 4)
+
+		self.assertEqual(flt(0.05, 1, rounding_method=rounding_method), 0.0)
+		self.assertEqual(flt(1.15, 1, rounding_method=rounding_method), 1.2)
+		self.assertEqual(flt(2.25, 1, rounding_method=rounding_method), 2.2)
+		self.assertEqual(flt(3.35, 1, rounding_method=rounding_method), 3.4)
+
+		self.assertEqual(flt(-0.5, 0, rounding_method=rounding_method), 0)
+		self.assertEqual(flt(-1.5, 0, rounding_method=rounding_method), -2)
+		self.assertEqual(flt(-2.5, 0, rounding_method=rounding_method), -2)
+		self.assertEqual(flt(-3.5, 0, rounding_method=rounding_method), -4)
+
+		self.assertEqual(flt(-0.05, 1, rounding_method=rounding_method), 0.0)
+		self.assertEqual(flt(-1.15, 1, rounding_method=rounding_method), -1.2)
+		self.assertEqual(flt(-2.25, 1, rounding_method=rounding_method), -2.2)
+		self.assertEqual(flt(-3.35, 1, rounding_method=rounding_method), -3.4)
+
+		# Sign-symmetry regression.
+		for value, expected in [
+			(647.325, 647.32),
+			(647.315, 647.32),
+			(0.125, 0.12),
+			(0.135, 0.14),
+		]:
+			self.assertEqual(flt(value, 2, rounding_method=rounding_method), expected)
+			self.assertEqual(flt(-value, 2, rounding_method=rounding_method), -expected)
+
 	@IntegrationTestCase.change_settings("System Settings", {"rounding_method": "Banker's Rounding"})
 	@given(
 		st.decimals(min_value=-1e8, max_value=1e8),

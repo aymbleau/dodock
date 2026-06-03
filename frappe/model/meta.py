@@ -916,13 +916,21 @@ def get_field_precision(df, doc=None, currency=None):
 		precision = cint(df.precision)
 
 	elif df.fieldtype == "Currency":
-		precision = cint(frappe.db.get_default("currency_precision")) or cint(
-			frappe.db.get_default("float_precision")
-		)
-		if not precision:
-			precision = get_precision_from_currency_format(currency or get_field_currency(df, doc))
+		currency_precision = frappe.db.get_default("currency_precision")
+		if currency_precision is not None and currency_precision != "":
+			precision = cint(currency_precision)
+		else:
+			float_precision = frappe.db.get_default("float_precision")
+			if float_precision is not None and float_precision != "":
+				precision = cint(float_precision)
+			else:
+				precision = get_precision_from_currency_format(currency or get_field_currency(df, doc))
 	else:
-		precision = cint(frappe.db.get_default("float_precision")) or 3
+		float_precision = frappe.db.get_default("float_precision")
+		if float_precision is not None and float_precision != "":
+			precision = cint(float_precision)
+		else:
+			precision = 3
 
 	return precision
 

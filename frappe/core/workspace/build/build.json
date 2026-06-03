@@ -40,6 +40,16 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
+   "label": "DocType Layout",
+   "link_count": 0,
+   "link_to": "DocType Layout",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Custom Field",
    "link_count": 0,
    "link_to": "Custom Field",
@@ -342,8 +352,8 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-11 15:00:10.778937",
- "modified_by": "thierry@dokos.io",
+ "modified": "2026-04-11 12:00:00.000000",
+ "modified_by": "Administrator",
  "module": "Core",
  "name": "Build",
  "number_cards": [],

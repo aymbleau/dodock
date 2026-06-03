@@ -380,7 +380,6 @@ frappe.ui.form.Toolbar = class Toolbar {
 		this.add_auto_repeat();
 		this.page.add_divider();
 		this.make_customize_buttons();
-		this.add_form_tour_menu_btn();
 	}
 
 	add_discard() {

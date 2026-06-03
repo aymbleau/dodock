@@ -61,6 +61,10 @@ export default class Grid {
 			this.meta = frappe.get_meta(this.doctype);
 		}
 		this.fields_map = {};
+		// per-grid column visibility overrides set via `set_column_disp`. Kept
+		// grid-local (rather than mutating the shared meta docfield) so two grids
+		// of the same child doctype on the same form don't affect each other.
+		this.column_disp_overrides = {};
 		this.template = null;
 		this.multiple_set = false;
 		if (
@@ -867,25 +871,10 @@ export default class Grid {
 			this.docfields = this.df.fields;
 		}
 
-		this._apply_layout_child_overrides();
 		this._apply_column_disp_overrides();
-		this._apply_mask_overrides();
 
 		this.docfields.forEach((df) => {
 			this.fields_map[df.fieldname] = df;
-		});
-	}
-
-	_apply_mask_overrides() {
-		const masked_fields = frappe.get_meta(this.doctype)?.masked_fields || [];
-		if (!masked_fields.length) return;
-
-		// Shallow copy so the shared `frappe.meta` docfield is not mutated. Render masked
-		// child fields as read-only Data so the grid shows the XXXXXXXX placeholder and the
-		// cell can't be edited inline, matching the form view (layout.init_field).
-		this.docfields = this.docfields.map((df) => {
-			if (!masked_fields.includes(df.fieldname)) return df;
-			return Object.assign({}, df, { read_only: 1, fieldtype: "Data" });
 		});
 	}
 
@@ -900,49 +889,6 @@ export default class Grid {
 		this.docfields = this.docfields.map((df) => {
 			if (!(df.fieldname in this.column_disp_overrides)) return df;
 			return Object.assign({}, df, { hidden: this.column_disp_overrides[df.fieldname] });
-		});
-	}
-
-	_apply_layout_child_overrides() {
-		const layout = this.frm?.doctype_layout;
-		if (!layout?.child_tables?.length || !this.df?.fieldname) return;
-
-		const table_fn = this.df.fieldname;
-		const entry = layout.child_tables.find((r) => r.table_fieldname === table_fn);
-		if (!entry?.child_layout) return;
-
-		const child_layout = frappe.get_doc("DocType Layout", entry.child_layout);
-		if (!child_layout?.fields?.length) return;
-
-		const OVERRIDE_PROPS = [
-			"hidden",
-			"reqd",
-			"read_only",
-			"bold",
-			"allow_in_quick_entry",
-			"in_list_view",
-			"in_standard_filter",
-			"default",
-			"description",
-			"depends_on",
-			"mandatory_depends_on",
-			"read_only_depends_on",
-		];
-		const override_map = Object.fromEntries(child_layout.fields.map((f) => [f.fieldname, f]));
-
-		this.docfields = this.docfields.map((df) => {
-			const o = override_map[df.fieldname];
-			if (!o) return df;
-			const copy = Object.assign({}, df);
-			if (o.label) copy.label = o.label;
-			for (const prop of OVERRIDE_PROPS) {
-				// Use truthy check so Check fields defaulting to 0 in the layout row
-				// don't accidentally override the base field's value (e.g. in_list_view: 1).
-				if (o[prop]) {
-					copy[prop] = o[prop];
-				}
-			}
-			return copy;
 		});
 	}
 
@@ -1108,7 +1054,16 @@ export default class Grid {
 			this.column_disp_overrides[field] = show ? 0 : 1;
 		}
 
-		this._teardown_column_layout();
+		// Tear down the cached column layout and the rendered rows so the new
+		// column set is rebuilt with consistent widths. Just clearing
+		// `visible_columns` is not enough: the header is rebuilt with redistributed
+		// `col-N` widths while already-rendered rows keep their old widths, leaving
+		// the grid misaligned. This mirrors `reset_grid()` (also used by the
+		// Configure Columns dialog).
+		this.visible_columns = [];
+		this.grid_rows = [];
+		$(this.parent).find(".grid-body .grid-row").remove();
+
 		this.debounced_refresh();
 	}
 

@@ -72,7 +72,7 @@ frappe.search.utils = {
 				const doctype = route[1];
 				if (route.length > 2 && doctype !== route[2]) {
 					const docname = route[2];
-					out.label = me.make_icon("sticky-note") + __(doctype) + " " + docname.bold(); // @dokos
+					out.label = __(doctype) + " " + frappe.utils.bold(docname);
 					out.value = __(doctype) + " " + docname;
 				} else {
 					out.label = me.make_icon("sticky-note") + __(doctype).bold(); // @dokos

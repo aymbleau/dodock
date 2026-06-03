@@ -8,9 +8,6 @@ from flow.assistant import (
 )
 from flow.tools.builtins import BUILTIN_TOOLS
 
-import frappe
-from frappe.tests import IntegrationTestCase
-
 
 class TestSyncBuiltinAssistant(IntegrationTestCase):
 	def setUp(self):

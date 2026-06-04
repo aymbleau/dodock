@@ -11,18 +11,18 @@ frappe.ui.misc.about = function () {
 	$(dialog.body).html(
 		`<div class="about-body">
 			<div class="about-frappe-section">
-			<img src="/assets/frappe/images/frappe-comp-logo.svg" alt="Frappe" class="about-frappe-wordmark">
-				<p class="about-tagline">${__("Open Source applications for the web.")}</p>
+			<img src="/assets/frappe/images/dodock-logo.svg" alt="Frappe" class="about-frappe-wordmark">
+				<p class="about-tagline">${__("Open Source applications adapated from the Frappe ecosystem.")}</p>
 				<div class="about-social-btns">
-					<a href="https://frappe.io/" target="_blank" class="about-icon-btn"
+					<a href="https://dokos.io/" target="_blank" class="about-icon-btn"
 						title="${__("Website")}">
 						${frappe.utils.icon("globe", "sm")}
 					</a>
-					<a href="https://github.com/frappe" target="_blank" class="about-icon-btn"
+					<a href="https://gitlab.com/dokos" target="_blank" class="about-icon-btn"
 						title="${__("Source Code")}">
 						${frappe.utils.icon("github", "sm")}
 					</a>
-					<a href="https://discuss.frappe.io" target="_blank" class="about-icon-btn"
+					<a href="https://community.dokos.io" target="_blank" class="about-icon-btn"
 						title="${__("Forum")}">
 						${frappe.utils.icon("message-circle", "sm")}
 					</a>
@@ -32,7 +32,7 @@ frappe.ui.misc.about = function () {
 			<div class="about-info-rows">
 				<div class="about-info-row">
 					<div class="about-info-content">
-						<div class="about-info-title">${__("Frappe Framework Version")}</div>
+						<div class="about-info-title">${__("Dodock Framework Version")}</div>
 						<div class="about-info-sub" id="about-framework-version">
 							${__("Loading...")}
 						</div>
@@ -65,7 +65,7 @@ frappe.ui.misc.about = function () {
 		.removeClass("hide")
 		.prepend(
 			`<div class="about-footer">
-			${__("&copy; Frappe Technologies Pvt. Ltd. and contributors")}
+			${__("&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors")}
 		</div>`
 		);
 

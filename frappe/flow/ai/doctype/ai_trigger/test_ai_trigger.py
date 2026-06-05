@@ -9,7 +9,6 @@ from flow.tools.builtins import sync_builtin_tools
 
 import frappe
 from flow import triggers
-from frappe.tests import IntegrationTestCase
 
 
 def _final(text: str = "done") -> ChatResponse:

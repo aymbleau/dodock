@@ -3,6 +3,7 @@
 
 from typing import Any
 
+from flow.lib.model import Model
 from flow.model import Model
 
 import frappe

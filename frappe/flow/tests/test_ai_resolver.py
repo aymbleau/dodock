@@ -4,8 +4,8 @@
 from typing import Any
 from unittest.mock import patch
 
-from flow.resolver import schema_from_code
-from flow.tool import Tool, tool
+from flow.lib.resolver import schema_from_code
+from flow.lib.tool import Tool, tool
 
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase

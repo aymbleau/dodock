@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import patch
 
 from flow.api import resume_run, start_run
-from flow.model import ChatResponse, Model, ToolCall
+from flow.lib.model import ChatResponse, Model, ToolCall
 from flow.tools.builtins import sync_builtin_tools
 from werkzeug.wrappers import Response
 

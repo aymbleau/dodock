@@ -4,7 +4,7 @@
 from typing import Any
 from unittest.mock import patch
 
-from flow.model import ChatResponse, Model
+from flow.lib.model import ChatResponse, Model
 from flow.tools.builtins import sync_builtin_tools
 
 import frappe

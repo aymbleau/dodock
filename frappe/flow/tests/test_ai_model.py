@@ -4,7 +4,7 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from flow.model import ChatResponse, Model, ToolCall
+from flow.lib.model import ChatResponse, Model, ToolCall
 
 from frappe.tests import UnitTestCase
 

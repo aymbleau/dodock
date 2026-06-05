@@ -4,7 +4,7 @@
 import json
 from typing import Any
 
-from flow.agent import (
+from flow.lib.agent import (
 	Agent,
 	Done,
 	Question,
@@ -13,8 +13,8 @@ from flow.agent import (
 	ToolEnded,
 	ToolStarted,
 )
-from flow.model import ChatResponse, ToolCall
-from flow.tool import tool
+from flow.lib.model import ChatResponse, ToolCall
+from flow.lib.tool import tool
 
 from frappe.tests import UnitTestCase
 

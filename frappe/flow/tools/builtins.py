@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from flow.lib.tool import Tool, tool
 from flow.tool import Tool, tool
 
 import frappe

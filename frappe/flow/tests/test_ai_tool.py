@@ -4,10 +4,9 @@
 from enum import Enum
 from typing import Annotated, Literal
 
+from flow.lib.tool import Tool, build_schema, tool
 from flow.tool import Tool, build_schema, tool
 from pydantic import BaseModel, Field, ValidationError
-
-from frappe.tests import UnitTestCase
 
 
 class TestToolDecorator(UnitTestCase):

@@ -46,12 +46,7 @@ def read_csv_content_from_attached_file(doc):
 		)
 
 
-def read_csv_content(fcontent, use_sniffer: bool = False, delimiter=None):
-	from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
-
-	if delimiter:
-		frappe.flags.delimiter_options = delimiter
-
+def read_csv_content(fcontent, use_sniffer: bool = False, delimiter: str | None = None):
 	if not isinstance(fcontent, str):
 		decoded = False
 		for encoding in FILE_ENCODING_OPTIONS:
@@ -72,7 +67,10 @@ def read_csv_content(fcontent, use_sniffer: bool = False, delimiter=None):
 	content = [frappe.safe_decode(line) for line in fcontent.splitlines(True)]
 	dialect = csv.get_dialect("excel")
 
-	if use_sniffer:
+	if delimiter:
+		dialect = csv.excel()
+		dialect.delimiter = delimiter
+	elif use_sniffer:
 		sniffer = Sniffer()
 		# Don't need to use whole csv, if more than 20 rows, use just first 20
 		sample_content = content[:20] if len(content) > 20 else content

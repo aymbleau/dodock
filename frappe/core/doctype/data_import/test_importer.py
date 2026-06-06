@@ -20,6 +20,7 @@ class TestImporter(IntegrationTestCase):
 		create_doctype_if_not_exists(
 			doctype_name,
 		)
+		create_contact_status_field()
 
 	def test_data_import_from_file(self):
 		import_file = get_import_file("sample_import_file")
@@ -404,6 +405,24 @@ class TestImporter(IntegrationTestCase):
 		frappe.db.commit()  # nosemgrep
 
 		return data_import
+
+
+def create_contact_status_field():
+	"""Tests below rely on a Select ``status`` field on Contact (present upstream, absent in Dokos)."""
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+
+	if not frappe.get_meta("Contact").get_field("status"):
+		create_custom_field(
+			"Contact",
+			{
+				"fieldname": "status",
+				"label": "Status",
+				"fieldtype": "Select",
+				"options": "Open\nReplied\nPassive",
+			},
+		)
+		# Drop the cached column-header map so the new field is matched during import.
+		frappe.cache.hdel("data_import_column_header_map", "Contact")
 
 
 def create_doctype_if_not_exists(doctype_name, force=False):

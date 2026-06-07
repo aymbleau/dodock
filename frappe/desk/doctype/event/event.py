@@ -630,8 +630,8 @@ def get_events(  # @dokos
 
 	for event_candidate in event_candidates:
 		if event_candidate.get("repeat_this_event"):
-			event_start = start
-			event_end = end
+			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
+			event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
 			if getdate(end).year < 9999:
 				event_end += datetime.timedelta(days=1)
 

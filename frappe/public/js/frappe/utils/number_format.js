@@ -150,10 +150,29 @@ function format_currency(v, currency, decimals) {
 		frappe.model.get_value(":Currency", currency, "symbol_on_right") ?? false;
 
 	if (decimals === undefined) {
-		decimals =
-			frappe.boot.sysdefaults.currency_precision ||
-			frappe.boot.sysdefaults.float_precision ||
-			null;
+		var currency_precision =
+			frappe.boot && frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency_precision;
+		if (
+			currency_precision !== null &&
+			currency_precision !== undefined &&
+			currency_precision !== ""
+		) {
+			// @dokos
+			decimals = cint(currency_precision);
+		} else {
+			var float_precision =
+				frappe.boot && frappe.boot.sysdefaults && frappe.boot.sysdefaults.float_precision;
+			if (
+				float_precision !== null &&
+				float_precision !== undefined &&
+				float_precision !== ""
+			) {
+				// @dokos
+				decimals = cint(float_precision);
+			} else {
+				decimals = null;
+			}
+		}
 	}
 
 	if (symbol) {

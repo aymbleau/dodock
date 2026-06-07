@@ -523,7 +523,7 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(
+def get_events(  # @dokos
 	start: str | date,
 	end: str | date,
 	user: str | None = None,
@@ -628,8 +628,8 @@ def get_events(
 
 	for event_candidate in event_candidates:
 		if event_candidate.get("repeat_this_event"):
-			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
-			event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
+			event_start = start
+			event_end = end
 			if getdate(end).year < 9999:
 				event_end += datetime.timedelta(days=1)
 

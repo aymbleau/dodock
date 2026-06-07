@@ -6,8 +6,9 @@ import json
 import frappe
 import frappe.defaults
 from frappe.desk.doctype.event.event import get_events
-from frappe.tests import IntegrationTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.tests.utils import make_test_objects, toggle_test_mode
+from frappe.utils import get_datetime
 
 
 class TestEvent(IntegrationTestCase):

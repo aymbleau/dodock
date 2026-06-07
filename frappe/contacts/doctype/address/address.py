@@ -80,8 +80,13 @@ class Address(Document):
 		self.get_coordinates()
 
 	def link_address(self):
-		"""Link address based on owner"""
+		"""Link address based on owner (portal context only)"""
 		if not self.links:
+			# Auto-link via owner contact is only safe for portal (Website User) context.
+			# System Users manage addresses for many parties; silently linking to their
+			# personal contact's parties would attach the address to the wrong party.
+			if frappe.db.get_value("User", self.owner, "user_type") == "System User":
+				return False
 			contact_name = frappe.db.get_value("Contact", {"email_id": self.owner})
 			if contact_name:
 				contact = frappe.get_cached_doc("Contact", contact_name)

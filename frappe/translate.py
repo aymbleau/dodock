@@ -536,6 +536,8 @@ def get_messages_from_doctype(name, context=True):
 			messages.extend(get_messages_from_file(doctype_regional_file_path + ".js"))
 			messages.extend(get_messages_from_file(doctype_regional_file_path + "_list.js"))
 
+		from frappe.desk.form.meta import get_code_files_via_hooks
+
 		for hook in [
 			"doctype_js",
 			"doctype_list_js",
@@ -1271,74 +1273,20 @@ def print_language(language: str):
 
 	# remember original values
 	_lang = frappe.local.lang
-	_jenv = frappe.local.jenv
+	_jenv_restricted = getattr(frappe.local, "jenv_restricted", None)
+	_jenv_unrestricted = getattr(frappe.local, "jenv_unrestricted", None)
 
 	# set language, empty any existing lang_full_dict and jenv
 	frappe.local.lang = language
-	frappe.local.jenv = None
+	frappe.local.jenv_restricted = None
+	frappe.local.jenv_unrestricted = None
 
 	yield
 
 	# restore original values
 	frappe.local.lang = _lang
-	frappe.local.jenv = _jenv
-
-
-# TODO: Commonify with function in frappe.desk.form.meta
-def get_code_files_via_hooks(hook, name):
-	code_files = []
-	for app_name in frappe.get_installed_apps():
-		code_hook = frappe.get_hooks(hook, default={}, app_name=app_name)
-		if not code_hook:
-			continue
-
-		files = code_hook.get(name, [])
-		if not isinstance(files, list):
-			files = [files]
-
-		for file in files:
-			path = frappe.get_app_path(app_name, *file.strip("/").split("/"))
-			code_files.append(path)
-
-	return code_files
-
-
-@functools.total_ordering
-class LazyTranslate:
-	__slots__ = ("context", "lang", "msg")
-
-	def __init__(self, msg: str, lang: str | None = None, context: str | None = None) -> None:
-		self.msg = msg
-		self.lang = lang
-		self.context = context
-
-	@property
-	def value(self) -> str:
-		return frappe._(str(self.msg), self.lang, self.context)
-
-	def __str__(self):
-		return self.value
-
-	def __add__(self, other):
-		if isinstance(other, (str, LazyTranslate)):
-			return self.value + str(other)
-		raise NotImplementedError
-
-	def __radd__(self, other):
-		if isinstance(other, (str, LazyTranslate)):
-			return str(other) + self.value
-		return NotImplementedError
-
-	def __repr__(self) -> str:
-		return f"'{self.value}'"
-
-	# NOTE: it's required to override these methods and raise error as default behaviour will
-	# return `False` in all cases.
-	def __eq__(self, other):
-		raise NotImplementedError
-
-	def __lt__(self, other):
-		raise NotImplementedError
+	frappe.local.jenv_restricted = _jenv_restricted
+	frappe.local.jenv_unrestricted = _jenv_unrestricted
 
 
 # Backward compatibility

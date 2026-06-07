@@ -403,13 +403,17 @@ class XLSXStyleBuilder:
 		precision = number_format.precision
 
 		if fieldtype == "Currency":
-			precision = cint(frappe.db.get_default("currency_precision")) or precision
+			currency_precision = frappe.db.get_default("currency_precision")
+			if currency_precision is not None and currency_precision != "":  # @dokos
+				precision = cint(currency_precision)
 			format_str = XLSXStyleBuilder._build_number_format(thousands_sep, precision)
 			currency_symbol, symbol_on_right = XLSXStyleBuilder._get_currency_symbol_info(currency)
 			return XLSXStyleBuilder._build_currency_format(format_str, currency_symbol, symbol_on_right)
 
 		elif fieldtype in ("Float", "Percent"):
-			precision = cint(frappe.db.get_default("float_precision")) or precision
+			float_precision = frappe.db.get_default("float_precision")
+			if float_precision is not None and float_precision != "":  # @dokos
+				precision = cint(float_precision)
 			format_str = XLSXStyleBuilder._build_number_format(thousands_sep, precision)
 			return f'{format_str}"%" ' if fieldtype == "Percent" else format_str
 

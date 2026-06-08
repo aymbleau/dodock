@@ -577,8 +577,8 @@ add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,
 		"logo": app_logo_url,
-		"title": "Administration",
-		"route": "/desk",
-		"has_permission": "frappe.utils.desk.check_app_permission",
+		"title": app_title,
+		"route": app_home,
+		"has_permission": "frappe.permissions.check_app_permission",
 	}
 ]

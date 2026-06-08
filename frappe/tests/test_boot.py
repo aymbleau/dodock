@@ -106,6 +106,8 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 
 		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
 		app_titles = [app["app_title"] for app in bootinfo.app_data]
-		# the frappe app registers itself on the apps screen via the add_to_apps_screen hook
-		self.assertIn("Administration", app_titles)
+		# the frappe app registers itself on the apps screen via the add_to_apps_screen hook,
+		# using the app_title hook ("Dodock") as its title
+		frappe_app_title = frappe.get_hooks("app_title", app_name="frappe")[0]
+		self.assertIn(frappe_app_title, app_titles)
 		self.assertEqual(app_titles, sorted(app_titles), "app_data must be sorted by app_title")

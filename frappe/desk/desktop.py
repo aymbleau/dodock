@@ -9,6 +9,7 @@ import frappe
 from frappe import DoesNotExistError, ValidationError, _, _dict
 from frappe.cache_manager import build_table_count_cache
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
+from frappe.desk.desk_views import DeskViews
 from frappe.desk.notifications import get_notification_for_doctype  # @dokos
 from frappe.utils.caching import request_cache  # @dokos
 

@@ -82,6 +82,7 @@ import ComponentLayers from "@/components/ComponentLayers.vue"
 import DataPanel from "@/components/DataPanel.vue"
 import CodePanel from "@/components/CodePanel.vue"
 import IconButton from "@/components/IconButton.vue"
+import LucideChevronsLeft from "~icons/lucide/chevrons-left"
 import AIChatPanel from "@/components/AIChatPanel.vue"
 
 import Block from "@/utils/block"
@@ -113,10 +114,6 @@ const sidebarMenu = [
 	{
 		label: "AI Assistant",
 		icon: "lucide-sparkle",
-	},
-	{
-		label: "AI Assistant",
-		icon: "zap",
 	},
 ]
 const store = useStudioStore()

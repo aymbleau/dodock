@@ -516,6 +516,7 @@ def get_sidebar_items(allowed_workspaces):
 				"route_options": item.route_options,
 				"tab": item.navigate_to_tab,
 				"open_in_new_tab": item.open_in_new_tab,
+				"doc_view": item.doc_view,
 			}
 			if (
 				item.link_type == "Report"

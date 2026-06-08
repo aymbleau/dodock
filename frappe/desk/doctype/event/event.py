@@ -537,6 +537,8 @@ def get_events(  # @dokos
 	additional_condition: str | None = None,
 	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
+	start, end = getdate(start), getdate(end)
+
 	caller = frappe.session.user
 	target_user = user or caller
 

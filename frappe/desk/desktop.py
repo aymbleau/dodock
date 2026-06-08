@@ -376,7 +376,7 @@ def get_desktop_page(page: str):
 
 
 @frappe.whitelist()
-def get_workspace_sidebar_items():
+def get_workspaces():
 	"""Get list of sidebar items for desk"""
 
 	from frappe.modules.utils import get_module_app

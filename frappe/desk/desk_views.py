@@ -5,8 +5,8 @@ from functools import cached_property
 
 import frappe
 from frappe.permissions import has_permission
-from frappe.query_builder import DocType
-from frappe.query_builder.functions import Count
+from frappe.query_builder import DocType, Field
+from frappe.query_builder.functions import Count, IfNull
 from frappe.query_builder.terms import SubQuery
 from frappe.utils.data import cstr
 
@@ -244,7 +244,12 @@ class DeskViews:
 			reports = frappe.get_list(
 				"Report",
 				fields=["name", "report_type"],
-				filters={"name": ("in", has_role.keys())},
+				filters=[
+					["name", "in", has_role.keys()],
+					# @dokos: keep reports filtered by the user's active domains (dropped during the
+					# desk-entity extraction); without this, reports of inactive domains leak into boot.
+					[IfNull(Field("restrict_to_domain"), ""), "in", frappe.get_active_domains()],
+				],
 				ignore_ifnull=True,
 				user=user,
 			)

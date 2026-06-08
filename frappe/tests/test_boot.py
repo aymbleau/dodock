@@ -1,5 +1,6 @@
 import frappe
-from frappe.boot import get_user_pages_or_reports
+from frappe.boot import load_desktop_data
+from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.note.note import _get_unseen_notes, get_unseen_notes, mark_as_seen
 from frappe.tests import IntegrationTestCase
 
@@ -74,9 +75,37 @@ class TestPermissionQueries(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		get_user_pages_or_reports("Report")
+		DeskViews.get_user_pages_or_reports("Report")
 		allowed_reports = frappe.cache.get_value("has_role:Report", user=frappe.session.user)
 
 		# Test user must not see admin user's report
 		self.assertNotIn("Test Admin Report", allowed_reports)
 		self.assertIn("Test User Report", allowed_reports)
+
+
+class TestDeskViewsDokosSpecificities(IntegrationTestCase):
+	"""@dokos: guards for the desk-entity extraction (PR #39785).
+
+	The refactor that introduced ``DeskViews`` silently dropped two dokos behaviours:
+	- ``bootinfo.app_data.append(app_row)`` + the ``# @dokos`` sort in ``load_desktop_data``,
+	  which left ``app_data`` permanently empty and broke the app switcher / sidebar.
+	"""
+
+	def tearDown(self) -> None:
+		frappe.set_user("Administrator")
+
+	def test_app_data_is_populated_and_sorted(self):
+		"""@dokos: load_desktop_data must fill bootinfo.app_data (sorted by app_title)."""
+		frappe.set_user("Administrator")
+
+		bootinfo = frappe._dict()
+		desk_views = DeskViews()
+		desk_views.build_entities()
+		desk_views.add_to_boot(bootinfo)
+		load_desktop_data(bootinfo)
+
+		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
+		app_titles = [app["app_title"] for app in bootinfo.app_data]
+		# the frappe app registers itself on the apps screen via the add_to_apps_screen hook
+		self.assertIn("Administration", app_titles)
+		self.assertEqual(app_titles, sorted(app_titles), "app_data must be sorted by app_title")

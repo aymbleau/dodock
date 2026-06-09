@@ -146,7 +146,7 @@ def __getattr__(name: str):
 
 
 __version__ = "6.0.0-dev"
-__title__ = "Frappe Framework"
+__title__ = "Dodock Framework"
 
 if TYPE_CHECKING:  # pragma: no cover
 	from logging import Logger

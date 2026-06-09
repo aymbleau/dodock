@@ -497,7 +497,11 @@ def get_pymodule_path(modulename, *joins):
 	"""Return path of given Python module name."""
 	from os.path import abspath, dirname, join
 
-	if "public" not in joins:
+	# @dokos: do not scrub `www/` paths. scrub() lowercases and turns spaces/hyphens into
+	# underscores, which mangles website file paths whose slugs legitimately contain hyphens
+	# or uppercase (e.g. `www/My-Page.html`). Upstream's `if "public" not in joins` drops this
+	# guard and breaks such paths. The `joins and` guard protects the `joins[0]` access.
+	if joins and "public" not in joins and "www" not in joins[0]:
 		joins = [scrub(part) for part in joins]
 
 	return abspath(join(dirname(get_module(scrub(modulename)).__file__ or ""), *joins))

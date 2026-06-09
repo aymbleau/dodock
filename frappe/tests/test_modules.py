@@ -210,6 +210,34 @@ class TestUtils(IntegrationTestCase):
 			self.assertTrue(os.path.exists(path))
 
 
+class TestDokosPymodulePath(unittest.TestCase):
+	"""@dokos: get_pymodule_path must NOT scrub `www/` paths.
+
+	scrub() lowercases and replaces spaces/hyphens with underscores. Website files served
+	from a `www/` folder commonly have slugs with hyphens or uppercase (e.g. `My-Page.html`),
+	so scrubbing them yields the wrong filesystem path. Dokos guards this with
+	`"www" not in joins[0]`; upstream's `if "public" not in joins` drops the guard.
+	Regression guard for the PR #39807 refactor that moved this helper out of frappe/__init__.py.
+	"""
+
+	def test_www_path_is_not_scrubbed(self):
+		path = frappe.get_pymodule_path("frappe", "www", "My-Page.html")
+		self.assertTrue(path.endswith(os.path.join("www", "My-Page.html")), path)
+		self.assertNotIn("my_page.html", path)
+
+	def test_public_path_is_not_scrubbed(self):
+		path = frappe.get_pymodule_path("frappe", "public", "My-Asset.js")
+		self.assertTrue(path.endswith(os.path.join("public", "My-Asset.js")), path)
+
+	def test_regular_path_is_still_scrubbed(self):
+		path = frappe.get_pymodule_path("frappe", "Core Module", "My-Doc")
+		self.assertTrue(path.endswith(os.path.join("core_module", "my_doc")), path)
+
+	def test_empty_joins_does_not_raise(self):
+		# the `joins and` guard protects the `joins[0]` access
+		self.assertTrue(frappe.get_pymodule_path("frappe").endswith("frappe"))
+
+
 @contextmanager
 def temp_doctype():
 	try:

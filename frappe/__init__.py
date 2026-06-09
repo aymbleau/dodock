@@ -62,6 +62,9 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
 	"get_site_config": ("frappe.config", "get_site_config"),
 	# frappe.core.doctype.system_settings.system_settings
 	"get_system_settings": ("frappe.core.doctype.system_settings.system_settings", "get_system_settings"),
+	# frappe.core.doctype.domain_settings.domain_settings  # dokos
+	"get_active_domains": ("frappe.core.doctype.domain_settings.domain_settings", "get_active_domains"),
+	"get_domain_data": ("frappe.core.doctype.domain_settings.domain_settings", "get_domain_data"),
 	# frappe.model.document
 	"get_doc": ("frappe.model.document", "get_doc"),
 	"get_docs": ("frappe.model.document", "get_docs"),
@@ -142,7 +145,7 @@ def __getattr__(name: str):
 	raise AttributeError(f"module 'frappe' has no attribute {name!r}")
 
 
-__version__ = "17.0.0-dev"
+__version__ = "6.0.0-dev"
 __title__ = "Frappe Framework"
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -155,6 +158,10 @@ if TYPE_CHECKING:  # pragma: no cover
 	from frappe.cache_manager import clear_cache, reset_metadata_version
 	from frappe.concurrency_limiter import concurrent_limit
 	from frappe.config import get_common_site_config, get_conf, get_site_config
+	from frappe.core.doctype.domain_settings.domain_settings import (  # dokos
+		get_active_domains,
+		get_domain_data,
+	)
 	from frappe.core.doctype.system_settings.system_settings import get_system_settings
 	from frappe.database.mariadb.database import MariaDBDatabase as PyMariaDBDatabase
 	from frappe.database.mariadb.mysqlclient import MariaDBDatabase
@@ -699,22 +706,6 @@ def only_for(roles: list[str] | tuple[str] | str, message=False):
 			PermissionError,
 			_("Not Permitted"),
 		)
-
-
-def get_domain_data(module):
-	from frappe.utils import get_attr
-
-	try:
-		domain_data = get_hooks("domains")
-		if module in domain_data:
-			return _dict(get_attr(get_hooks("domains")[module][0] + ".data"))
-		else:
-			return _dict()
-	except ImportError:
-		if in_test:
-			return _dict()
-		else:
-			raise
 
 
 def only_has_select_perm(doctype, user=None, ignore_permissions=False):

@@ -340,6 +340,7 @@ after_migrate = [
 	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
 	"frappe.website.doctype.website_theme.website_theme.after_migrate",
 	"frappe.search.sqlite_search.build_index_in_background",
+	"frappe.desk.doctype.notification_type.notification_type.install_notification_types",
 ]
 
 otp_methods = ["OTP App", "Email", "SMS"]

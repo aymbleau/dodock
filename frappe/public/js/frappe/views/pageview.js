@@ -138,8 +138,7 @@ frappe.show_not_permitted = function (page_name) {
 	frappe.show_message_page({
 		page_name: page_name,
 		message: __("Sorry! You are not permitted to view this page."),
-		img: `/assets/frappe/images/ui/${notPermitted}`,
-		// icon: "octicon octicon-circle-slash"
+		img: "/assets/frappe/images/ui/bubble-tea-sorry.svg",
 	});
 };
 

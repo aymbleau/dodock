@@ -668,14 +668,27 @@ def get_visible_columns(data: list, table_meta: "Meta", df: "DocField") -> list[
 			return False
 		return is_visible(col_df, doc) and column_has_value(data, col_df.get("fieldname"), col_df)
 
+	def get_table_docfield(fieldname):
+		# @dokos: table_meta may be a Meta object or a plain dict when rendered in
+		# the sandboxed print environment (safer_get_meta returns meta.as_dict()),
+		# which has no get_field method. A frappe._dict never raises on attribute
+		# access, so check for a callable get_field rather than using hasattr.
+		if callable(getattr(table_meta, "get_field", None)):
+			return table_meta.get_field(fieldname)
+		for f in table_meta.get("fields") or []:
+			if f.get("fieldname") == fieldname:
+				return frappe._dict(f)
+		return None
+
 	if df.get("visible_columns"):
 		# columns specified by column builder
 		for col_df in df.get("visible_columns"):
 			# load default docfield properties
-			docfield = table_meta.get_field(col_df.get("fieldname"))
+			docfield = get_table_docfield(col_df.get("fieldname"))
 			if not docfield:
 				continue
-			newdf = docfield.as_dict().copy()
+			as_dict = getattr(docfield, "as_dict", None)
+			newdf = (as_dict() if callable(as_dict) else frappe._dict(docfield)).copy()
 			newdf.update(col_df)
 			if add_column(newdf):
 				columns.append(newdf)

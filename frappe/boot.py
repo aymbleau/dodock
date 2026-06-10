@@ -259,7 +259,10 @@ def load_desktop_data(bootinfo):
 				]
 			)
 
-			app_row = dict(  # @dokos
+		bootinfo.app_data.append(
+			dict(
+				# whether the app opts into the apps screen via the add_to_apps_screen hook
+				on_apps_screen=bool(apps),
 				app_name=app_info.get("name") or app_name,
 				app_title=frappe._(app_info.get("title"), context="Application Title")
 				or (

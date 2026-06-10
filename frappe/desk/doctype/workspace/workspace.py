@@ -6,9 +6,9 @@ from json import dumps, loads
 
 import frappe
 from frappe import _
-from frappe.desk.desk_views import DeskViews
+from frappe.boot import get_sidebar_items
 from frappe.desk.desktop import get_workspaces, save_new_widget
-from frappe.desk.doctype.desktop_settings.desktop_settings import is_desktop_icons_page
+from frappe.desk.doctype.workspace_sidebar.workspace_sidebar import add_to_my_workspace
 from frappe.desk.utils import validate_route_conflict
 from frappe.model.document import Document
 from frappe.model.rename_doc import rename_doc
@@ -680,11 +680,8 @@ def get_report_type(report):
 
 
 @frappe.whitelist()
-def new_page(new_page: dict):
-	# frappe auto-parses JSON-looking string args back into objects before this runs, so
-	# `new_page` may already be a dict; only `loads` it when it's still a string.
-	page = frappe.parse_json(new_page)
-	if not page:
+def new_page(new_page: str):
+	if not loads(new_page):
 		return
 
 	# Sharing a page, with everyone or with a group of roles, is the Workspace Manager's job.
@@ -729,176 +726,11 @@ def new_page(new_page: dict):
 	doc.sequence_id = last_sequence_id(doc) + 1
 	doc.insert(ignore_permissions=True, ignore_if_duplicate=True)
 
-	# A workspace no longer owns a sidebar; its module does. So instead of seeding a
-	# self-referencing item on the workspace, add a link to it in the module's sidebar, which is
-	# where it is navigated from.
-	#
-	# Shared pages only: a private one wrote its rows in `after_insert`, wherever it was made from,
-	# and asking again here reads its owner's layers a second time to find the rows already there.
-	if doc.public:
-		add_to_sidebar(doc)
-
-	return workspace_payload()
-
-
-# Where a workspace goes when nothing says where it belongs. Both are custom modules the site
-# owns rather than modules any app ships, so an app's uninstall cannot take the site's workspaces
-# with it. `backfill_workspace_module` sorts existing rows into them; `triage_module` is what a
-# create path uses when it has no module to offer.
-PRIVATE_MODULE = "Private"
-CUSTOM_MODULE = "Custom Workspaces"
-
-
-def ensure_module(module: str) -> None:
-	"""Create one of the triage modules if the site does not have it yet."""
-	if frappe.db.exists("Module Def", module):
-		return
-
-	frappe.get_doc({"doctype": "Module Def", "module_name": module, "custom": 1}).insert(
-		ignore_permissions=True
-	)
-
-
-def triage_module(for_user: str | None = None) -> str:
-	"""Return the module a workspace goes to when its creator was never asked for one.
-
-	`Workspace.module` is mandatory, and the desk's own dialog asks for it. A caller that cannot
-	ask -- the icon grid's create dialog collects a label and a visibility and nothing else --
-	needs an answer that is not a guess, so it gets the same triage module the upgrade uses. A
-	workspace manager sorts it out later, and the workspace is reachable in the meantime, which
-	is the whole point: before this, saving it raised a mandatory-field error.
-	"""
-	module = PRIVATE_MODULE if for_user else CUSTOM_MODULE
-	ensure_module(module)
-	return module
-
-
-def get_workspace_app(doc) -> str | None:
-	"""Return the app a workspace belongs to, which is its module's app.
-
-	There is no `Workspace.app` any more. It was a second, hand-set answer to a question the
-	module already answers, and the two could disagree.
-	"""
-	if not doc.module:
-		return None
-	return frappe.db.get_value("Module Def", doc.module, "app_name")
-
-
-def first_module_of_app(app: str | None) -> str | None:
-	if not app:
-		return None
-	modules = frappe.get_module_list(app)
-	return modules[0] if modules else None
-
-
-def add_to_sidebar(workspace):
-	"""Give a shared workspace a way in, from its module's sidebar.
-
-	A link is all it adds. A workspace used to also be able to become the module's home page on
-	insert, which was a second, silent way of being reachable. Now the module opens on the first
-	item of its sidebar, so appearing in that list is the only way in, and the most recently added
-	item is correctly not the landing page.
-
-	The link goes in the site's customization layer, never in the sidebar document. The document
-	is app content, and on a non-developer-mode site nothing may write to it, while a workspace
-	someone created here is site intent. Writing it into the base would make the base unsafe for
-	an app to overwrite on update.
-
-	A private page takes the other branch, `add_private_to_sidebar`: its rows go in its owner's
-	own layer, never in the site's, because they are about a page nobody else can open.
-
-	This runs on every write that can leave a workspace shared, not only on insert, since a page
-	that has just been made public needs the link its private form did not store.
-
-	It only reaches modules that have a sidebar document, which is now the minority. For the rest
-	the base is computed, and a public workspace appears in it on its own, because
-	`get_module_contents` reads them.
-
-	The link is appended, and an append lands at the end of the sidebar (`frappe/desk/layers.py`).
-	That is what keeps the most recently added item from becoming the module's landing page.
-	"""
-	from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
-		add_site_sidebar_item,
-	)
-
-	# A Link or URL workspace is a shortcut to somewhere the sidebar already lists, so only a page
-	# of its own gets a link. `type` is empty on pages that predate the field, and those are
-	# ordinary workspaces, the same reading `sidebar.get_private_workspaces` uses.
-	if workspace.type and workspace.type != "Workspace":
-		return
-
-	if not workspace.public:
-		add_private_to_sidebar(workspace)
-		return
-
-	if not workspace.module:
-		return
-
-	# Matched the way `get_sidebar_bases` matches, on the module column rather than the name. A
-	# sidebar renamed away from its module still answers for that module, so the module has a
-	# document base and no computed one -- and asking for a document *named* after the module
-	# found nothing, took the computed branch's exit, and left the workspace in no sidebar at all.
-	#
-	# The computed branch is still the common one, and it needs no link: `get_module_contents`
-	# reads public workspaces, so a workspace appears in a computed base on its own.
-	shells = frappe.get_all("Sidebar", filters={"module": workspace.module}, pluck="name")
-	if not shells:
-		return
-
-	# Already listed by a shipped sidebar, in any of the module's shells.
-	for shell in shells:
-		sidebar = frappe.get_cached_doc("Sidebar", shell)
-		if any(item.link_type == "Workspace" and item.link_to == workspace.name for item in sidebar.items):
-			return
-
-	add_site_sidebar_item(
-		workspace.module,
-		{
-			"type": "Link",
-			"label": workspace.title,
-			"link_type": "Workspace",
-			"link_to": workspace.name,
-			"icon": workspace.icon,
-		},
-	)
-
-
-def add_private_to_sidebar(workspace):
-	"""Give a private page its rows: one in its owner's Private layer, one in its module's.
-
-	A page used to reach its owner's sidebar derived on read, so nothing stored said it was there
-	and the owner could not arrange it or hide it from a module's sidebar. A row says it outright.
-
-	Two rows, because a private page is in two places: the Private shell, which is its home and is
-	where every page its owner made appears, and the sidebar of the module it was filed under,
-	where it is a guest. A page filed under `Private` is only at home, so it gets one row.
-
-	Both go in the owner's own layer. That is the one layer allowed to hold them
-	(`CustomSidebar.drop_private_workspaces`), because a row here is about a page nobody else can
-	open, and the site's layer is a document the whole site shares.
-
-	A page made before this wrote rows has none, and still reaches its owner's sidebars derived on
-	read. Nothing backfills, so the two ways coexist: a row where there is one, the derivation
-	where there is not.
-	"""
-	from frappe.desk.doctype.custom_sidebar.custom_sidebar import add_user_sidebar_item
-
-	if not workspace.for_user or not workspace.module:
-		return
-
-	# The shell is drawn from the pages their owner made, so it has to exist before the first of
-	# them is filed anywhere else.
-	ensure_module(PRIVATE_MODULE)
-
-	row = {
-		"type": "Link",
-		"label": workspace.title,
-		"link_type": "Workspace",
-		"link_to": workspace.name,
-		"icon": workspace.icon,
-	}
-	for module in dict.fromkeys([PRIVATE_MODULE, workspace.module]):
-		add_user_sidebar_item(module, workspace.for_user, row)
+	# add to workspace sidebar items
+	if not doc.public:
+		add_to_my_workspace(doc)
+	workspaces = get_workspaces()
+	return {"workspace_pages": workspaces, "sidebar_items": get_sidebar_items(workspaces)}
 
 
 @frappe.whitelist()
@@ -918,8 +750,12 @@ def save_page(name: str, public: str | int, new_widgets: str | dict, blocks: str
 		frappe.throw(_("Workspace not found"), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("Workspace", name)
-	if not is_workspace_manager() or (not doc.public and doc.for_user != frappe.session.user):
-		return
+	can_edit = is_workspace_manager() or (not doc.public and doc.for_user == frappe.session.user)
+	if not can_edit:
+		frappe.throw(
+			_("You need the Workspace Manager role to edit this workspace."),
+			frappe.PermissionError,
+		)
 
 	if not doc.type:
 		doc.type = "Workspace"

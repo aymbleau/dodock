@@ -83,16 +83,6 @@ frappe.ui.Sidebar = class Sidebar {
 			console.log(e);
 		}
 	}
-	build_sidebar_module_map() {
-		for (const [key, value] of Object.entries(frappe.boot.workspace_sidebar_item)) {
-			if (value.module && !value.label.includes("My Workspaces")) {
-				if (!this.sidebar_module_map[value.module]) {
-					this.sidebar_module_map[value.module] = [];
-				}
-				this.sidebar_module_map[value.module].push(value.label);
-			}
-		}
-	}
 	choose_app_name() {
 		if (frappe.boot.app_name_style === "Default") return;
 
@@ -366,22 +356,13 @@ frappe.ui.Sidebar = class Sidebar {
 		const me = this;
 		this.setup_reload();
 		frappe.router.on("change", function (router) {
-			if (frappe.route_options.sidebar) {
+			if (frappe.route_options && frappe.route_options.sidebar) {
 				frappe.app.sidebar.setup(frappe.route_options.sidebar);
 				frappe.route_options = null;
 			} else {
 				frappe.app.sidebar.set_workspace_sidebar(router);
 			}
 		});
-		$(document).on("page-change", function () {
-			frappe.app.sidebar.toggle();
-		});
-
-		frappe.ui.keys.add_shortcut({
-			shortcut: "ctrl+/",
-			action: () => me.toggle_width(),
-			description: __("Toggle sidebar"),
-		});
 
 		frappe.ui.keys.add_shortcut({
 			shortcut: "ctrl+/",
@@ -390,59 +371,24 @@ frappe.ui.Sidebar = class Sidebar {
 		});
 	}
 
-	// One header for the life of the desk, since its menu is bound to the element it was given.
-	refresh_header() {
-		if (!this.current_module) return;
-
-		if (this.sidebar_header) {
-			this.sidebar_header.refresh();
-		} else {
-			this.sidebar_header = new frappe.ui.SidebarHeader(this);
+	// Fired on page-change / form-refresh. Handles visibility, then runs the
+	// same resolver as the router so every navigation event picks a sidebar.
+	// set_workspace_sidebar is idempotent, so re-running it here is a no-op
+	// unless the route actually warrants a different sidebar.
+	refresh() {
+		if (!frappe.container.page.page) return;
+		if (frappe.container.page.page.hide_sidebar) {
+			this.wrapper.hide();
+			return;
 		}
+		this.wrapper.show();
+		this.set_workspace_sidebar();
 	}
-
-	// The app that owns the sidebar on screen, read from the sidebar's own `app` rather than the
-	// route.
-	get_sidebar_app() {
-		if (!this.current_module) return null;
-		const sidebar = frappe.boot.module_sidebars[this.current_module];
-		const app_name = sidebar && sidebar.app;
-		return app_name
-			? frappe.boot.app_data.find((a) => a.app_name === this.rail_host_for(app_name))
-			: null;
-	}
-
-	// The app a shell belongs to, by name, or null for a shell in no app.
-	app_for_sidebar(shell) {
-		const sidebar = shell && frappe.boot.module_sidebars?.[shell];
-		const app_name = sidebar && sidebar.app;
-		return app_name ? this.rail_host_for(app_name) : null;
-	}
-
-	// Whether moving to `entity_shell` leaves the app `shell` belongs to. The shell on screen does
-	// not survive that.
-	crosses_app(shell, entity_shell) {
-		if (!entity_shell || entity_shell === shell) return false;
-		const here = this.app_for_sidebar(shell);
-		const there = this.app_for_sidebar(entity_shell);
-		return !!here && !!there && here !== there;
-	}
-
-	// The real Module Def behind the shell on screen, which is named after its sidebar.
-	current_module_def() {
-		if (!this.current_module) return null;
-		const sidebar = frappe.boot.module_sidebars[this.current_module];
-		return (sidebar && sidebar.module) || this.current_module;
-	}
-
-	// Whether there is a rail to draw. An app with no permitted entries gets none.
-	dock_enabled() {
-		return this.collect_dock_entries(this.get_sidebar_app()).length > 0;
-	}
-
-	refresh_dock() {
-		if (!this.dock) {
-			this.dock = new frappe.ui.Dock(this);
+	toggle(hide) {
+		if (hide) {
+			this.wrapper.hide();
+		} else {
+			this.wrapper.show();
 		}
 		this.dock.refresh();
 	}
@@ -802,6 +748,22 @@ frappe.ui.Sidebar = class Sidebar {
 		this.setup_notifications();
 		this.standard_items_setup = true;
 	}
+	setup_awesomebar() {
+		if (frappe.boot.desk_settings.search_bar) {
+			let awesome_bar = new frappe.search.AwesomeBar();
+			awesome_bar.setup("#navbar-modal-search");
+
+			frappe.search.utils.make_function_searchable(
+				frappe.utils.generate_tracking_url,
+				__("Generate Tracking URL")
+			);
+			if (frappe.model.can_read("RQ Job")) {
+				frappe.search.utils.make_function_searchable(function () {
+					frappe.set_route("List", "RQ Job");
+				}, __("Background Jobs"));
+			}
+		}
+	}
 	setup_notifications() {
 		if (frappe.boot.desk_settings.notifications && frappe.session.user !== "Guest") {
 			this.notifications = new frappe.ui.Notifications();
@@ -938,321 +900,103 @@ frappe.ui.Sidebar = class Sidebar {
 	// Pick the sidebar for the route (see shell_for_route). highlight_active_item lights the row.
 	set_workspace_sidebar() {
 		try {
-			let route = frappe.get_route();
-			let view, entity_name;
-			let sidebar_item_map = JSON.parse(localStorage.getItem("sidebar_item_map"));
-			switch (route.length) {
-				case 1:
-					view = "Page";
-					entity_name = route[0];
-					break;
-				case 2:
-					view = route[0];
-					entity_name = route[1];
+			const route = frappe.get_route();
+			let target;
 
-					if (frappe.boot.workspace_sidebar_item[entity_name.toLowerCase()]) {
-						frappe.app.sidebar.setup(entity_name);
-						return;
-					}
-					break;
-				case 3:
-					view = route[0];
-					entity_name = route[1];
-					if (route[0] == "Workspaces" && route[1] == "private") {
-						entity_name = route[2];
-					}
-					break;
-				default:
-					entity_name = route[1];
+			if (route.length === 2 && frappe.boot.workspace_sidebar_item[route[1].toLowerCase()]) {
+				// route points directly at a workspace, e.g. List/<Workspace>
+				target = route[1];
+			} else {
+				const entity = this.entity_from_route(route);
+				const module = router?.meta?.module;
+				target = this.resolve_sidebar(entity, module);
 			}
-			let sidebars = this.get_workspace_sidebars(entity_name);
-			this.preferred_sidebars = sidebars;
-			let module = router?.meta?.module;
-			if (this.sidebar_title && sidebars.includes(this.sidebar_title)) {
-				this.set_active_workspace_item();
-				return;
-			}
-			if (sidebar_item_map[entity_name]) {
-				this.setup(sidebar_item_map[entity_name][0]);
-				return;
-			}
-			if (this.sidebar_title && sidebars.includes(this.sidebar_title)) {
-				this.set_active_workspace_item();
-				return;
-			}
-			if (module) {
-				sidebars = this.filter_sidebars_from_app(
-					sidebars,
-					frappe.boot.module_app[module.toLowerCase().replace(/[ -]/g, "_")]
-				);
-			}
-			if (sidebars.length == 1) {
-				frappe.app.sidebar.setup(sidebars[0]);
-			} else if (sidebars.length > 1) {
-				let sidebar = this.get_workspace_for_module(module);
-				if (sidebars.includes(this.get_workspace_for_module(module))) {
-					frappe.app.sidebar.setup(sidebar);
-				} else {
-					frappe.app.sidebar.setup(module);
-				}
-			} else if (module) {
-				this.show_sidebar_for_module(module);
+
+			// only rebuild when the target differs from the current sidebar, so
+			// this stays a cheap no-op when re-run by page-change / form-refresh
+			if (target && target !== this.sidebar_title) {
+				frappe.app.sidebar.setup(target);
 			}
 		} catch (e) {
 			console.error(e);
 		}
 
-		this.highlight_active_item();
+		this.set_active_workspace_item();
 	}
 
-	shell_for_current_route(route) {
-		// `/desk` alone names nothing, so the user's default shell answers.
-		if (!route.length) return this.default_shell();
-
-		// A route the server's map does not know keeps the sidebar on screen.
-		//
-		// @dokos: the two fallbacks are the fork's own invariant (origin 95d92d79ac, "fix:
-		// navigation issues"): the desk never finishes a route with no sidebar at all. Upstream
-		// has converged on it -- `build_canonical_shells` places every readable entity, and this
-		// line catches what it could not -- so keep both `||` arms when this method is rewritten.
-		// Guarded by TestDokosSidebarAlwaysResolvesAShell.
-		return this.shell_for_route(route) || this.current_module || this.default_shell();
-	}
-
-	// Worked out on the server (`home_shell` in sidebar.py).
-	default_shell() {
-		return frappe.boot.home_shell || Object.keys(frappe.boot.module_sidebars || {})[0] || null;
-	}
-
-	// The shell the URL names, if it can show this route. Otherwise the URL is corrected.
-	shell_from_url(route) {
-		const shell = frappe.router.current_shell;
-		if (!shell) return null;
-
-		return this.shell_can_show(shell, route) ? shell : null;
-	}
-
-	// A shell can show a route if it lists the entity, or belongs to the same app as the entity's
-	// own shell.
-	shell_can_show(shell, route) {
-		if (!shell || !frappe.boot.module_sidebars?.[shell]) return false;
-
-		const entity = this.entity_from_route(route);
-		if (!entity) return false;
-
-		const kind = this.link_type_from_route(route);
-		if (this.get_modules_linking(entity, kind).includes(shell)) return true;
-
-		const canonical = this.canonical_shell_for(route, entity);
-		return !!canonical && !this.crosses_app(shell, canonical);
-	}
-
-	// The shell a URL for this route should name: the URL's own if it can show the route, then the
-	// one on screen, then the server's map.
-	shell_for_route(route) {
-		// A private page's shell is its owner's, whatever module it is filed under.
-		if (route[0] === "Workspaces" && route[1] === "private") {
-			const name = route[2];
-			const stated = frappe.router.current_shell;
-			if (stated && this.shell_lists_workspace(stated, name)) return stated;
-
-			const in_view = this.current_module;
-			if (in_view && this.shell_lists_workspace(in_view, name)) return in_view;
-
-			return frappe.boot.module_sidebars?.[frappe.ui.PRIVATE_SHELL]
-				? frappe.ui.PRIVATE_SHELL
-				: null;
-		}
-
-		// A workspace route is answered by the shell that stores it.
-		if (route[0] === "Workspaces" && route.length >= 2) {
-			return this.module_for_workspace(route[route.length - 1]);
-		}
-
-		const stated = this.shell_from_url(route);
-		if (stated) return stated;
-
-		const on_screen = this.current_module;
-		if (on_screen && this.shell_can_show(on_screen, route)) return on_screen;
-
-		return this.canonical_shell_for(route);
-	}
-
-	// Where an entity opens, from the server's map. Keyed by kind, since names repeat across
-	// kinds.
-	canonical_shell_for(route, entity = null) {
-		entity = entity || this.entity_from_route(route);
-		if (!entity) return null;
-
-		return frappe.boot.canonical_shell?.[this.link_type_from_route(route)]?.[entity] || null;
-	}
-
-	select_shell(module) {
-		if (module && module !== this.current_module) {
-			frappe.app.sidebar.setup(module);
+	entity_from_route(route) {
+		switch (route.length) {
+			case 1:
+				return route[0];
+			case 3:
+				return route[0] === "Workspaces" && route[1] === "private" ? route[2] : route[1];
+			default:
+				return route[0];
 		}
 	}
 
-	// Switch to a shell and open its landing page.
-	open_module(module) {
-		let sidebar = frappe.boot.module_sidebars[module];
-		if (!sidebar) return;
+	// Pick which workspace sidebar to show for the current route.
+	// Returns a workspace title (or null). Rules are ordered by priority:
+	// the first one that yields a sidebar wins.
+	resolve_sidebar(entity, module) {
+		let candidates = this.get_workspace_sidebars(entity);
+		this.preferred_sidebars = candidates;
 
-		this.select_shell(module);
-		this.open_landing(module);
-	}
+		const remembered = JSON.parse(localStorage.getItem("sidebar_item_map") || "{}");
 
-	// Open a shell's landing page. A landing outside the desk opens in a new tab with `noopener`.
-	// Returns whether the desk navigated.
-	open_landing(module, { replace = false } = {}) {
-		const route = this.module_landing_route(module);
-		if (!route) return false;
+		let sidebar_name = null;
 
-		if (!route.startsWith("/desk/")) {
-			window.open(route, "_blank", "noopener");
-			return false;
+		if (this.sidebar_title && candidates.includes(this.sidebar_title)) {
+			// 1. current sidebar already links to this entity -> keep it
+			sidebar_name = this.sidebar_title;
+		} else if (remembered[entity]?.length) {
+			// 2. previously remembered choice for this entity
+			sidebar_name = remembered[entity][0];
+		} else {
+			// 3. narrow candidates to the active app
+			if (module) {
+				candidates = this.filter_sidebars_from_app(
+					candidates,
+					frappe.boot.module_app[module.toLowerCase().replace(/[ -]/g, "_")]
+				);
+			}
+
+			// 4. resolve by what is left
+			if (candidates.length === 1) {
+				sidebar_name = candidates[0];
+			} else if (candidates.length > 1) {
+				sidebar_name = candidates.find((c) => c.toLowerCase() === module?.toLowerCase());
+			} else if (module) {
+				sidebar_name = this.resolve_module_sidebar(module);
+			}
 		}
-
-		if (replace) frappe.route_flags.replace_route = true;
-		frappe.set_route(route);
-		return true;
-	}
-
-	// Open a workspace by name, in the shell that lists it.
-	open_workspace(name) {
-		if (!name) return;
-
-		const shell = this.get_modules_linking(name, "Workspace")[0];
-		if (shell) this.select_shell(shell);
-
-		const route = frappe.ui.sidebar_item.get_route(
-			{ type: "Link", link_type: "Workspace", link_to: name },
-			false,
-			shell
-		);
-		if (route) frappe.set_route(route);
-	}
-
-	// An app's dock entries, resolved for the rail. A module in no app yields none.
-	collect_dock_entries(app) {
-		const entries = ((app && app.dock) || [])
-			.map((row) => this.dock_entry(row))
-			.filter(Boolean);
-
-		return this.apply_dock_arrangement(entries, app).filter(Boolean);
-	}
-
-	// Resolve a stored dock row into a label, icon, shell and route. A row that resolves to
-	// nothing is dropped.
-	dock_entry(row) {
-		if (!row) return null;
-
-		const page =
-			row.link_type === "Workspace"
-				? (frappe.boot.workspaces?.pages || []).find((p) => p.name === row.link_to)
-				: null;
-		if (row.link_type === "Workspace" && !page) return null;
-		if (row.link_type === "URL" && !row.url) return null;
-
-		const module =
-			row.link_type === "Sidebar"
-				? row.link_to
-				: page
-				? this.module_for_workspace(page.name) || page.module
-				: null;
-		const sidebar = module ? frappe.boot.module_sidebars[module] : null;
-		if (module && !sidebar) return null;
-		if (!row.link_type) return null;
-
-		return {
-			link_type: row.link_type || null,
-			link_to: row.link_to || null,
-			url: row.url || null,
-			module,
-			// The row's own label and icon win, then what it opens, then its shell.
-			label: row.title || page?.title || sidebar?.label || row.link_to || row.url,
-			icon: row.icon || page?.icon || frappe.get_module_icon(module),
-			page,
-		};
-	}
-
-	// The server has already merged the app's dock with the site's and the user's layers; only
-	// hidden entries are dropped here.
-	apply_dock_arrangement(entries, app) {
-		const app_name = app && app.app_name;
-		const arrangement = (frappe.boot.dock || {})[app_name];
-		if (!arrangement) return entries;
-
-		return arrangement.filter((row) => !row.hidden).map((row) => this.dock_entry(row));
-	}
-
-	open_dock_entry(entry) {
-		if (!entry) return;
-
-		// Select the shell first, so the sidebar is right when the route lands.
-		if (entry.module) this.select_shell(entry.module);
-		this.open();
-
-		const route = this.dock_entry_route(entry);
-		if (route) frappe.set_route(route);
-	}
-
-	// Never the label, so relabelling cannot detach a row. Matches `dock_key` on the server.
-	dock_entry_key(entry) {
-		return ["link_type", "link_to", "url"].map((f) => entry[f] || "").join("|");
-	}
-
-	// Where an app's icon leads: its declared route, else its first rail entry, else its first
-	// navigable module.
-	app_landing_route(app) {
-		if (!app) return null;
-		if (app.app_route) return app.app_route;
-
-		const [entry] = this.collect_dock_entries(app);
-		if (entry) return this.dock_entry_route(entry);
-
-		return this.module_landing_route(this.first_navigable_module(app));
-	}
-
-	// One definition, so the icon and the button cannot disagree.
-	dock_entry_route(entry) {
-		if (!entry) return null;
-		if (entry.link_type === "Sidebar") return this.module_landing_route(entry.module);
-		return frappe.ui.sidebar_item.get_route(
-			{
-				type: "Link",
-				link_type: entry.link_type,
-				link_to: entry.link_to,
-				url: entry.url,
-			},
-			false,
-			entry.module
-		);
-	}
-
-	// The app's navigable modules in order, from the permission-filtered payload.
-	navigable_app_modules(app) {
-		if (!app) return [];
-		const app_name = app.app_name;
-		return Object.values(frappe.boot.module_sidebars || {})
-			.filter((sidebar) => sidebar.app === app_name)
-			.map((sidebar) => sidebar.name);
-	}
-
-	first_navigable_module(app) {
-		return this.navigable_app_modules(app)[0];
-	}
-
-	// A shell's home: the first navigable item in its sidebar.
-	module_landing_route(module) {
-		const sidebar = frappe.boot.module_sidebars[module];
-		if (!sidebar) return null;
-
-		for (const item of sidebar.items || []) {
-			const route = frappe.ui.sidebar_item.get_route(item, false, module);
-			if (route) return route;
+		if (!sidebar_name && candidates.length > 0) {
+			sidebar_name = candidates[0];
 		}
-		return null;
+		return sidebar_name;
+	}
+	filter_sidebars_from_app(sidebars, app) {
+		let filter_sidebars = [];
+		sidebars.forEach((sidebar) => {
+			const config = frappe.boot.workspace_sidebar_item[sidebar.toLowerCase()];
+			if (config && config.app === app && !filter_sidebars.includes(sidebar)) {
+				filter_sidebars.push(sidebar);
+			}
+		});
+		return filter_sidebars;
+	}
+	// Public entry point used by page/report views to switch the sidebar
+	// to the one for a module. Resolution itself lives in resolve_module_sidebar.
+	show_sidebar_for_module(module) {
+		if (this.sidebar_title && this.preferred_sidebars.includes(this.sidebar_title)) {
+			this.set_active_workspace_item();
+			return;
+		}
+		const target = this.resolve_module_sidebar(module);
+		if (target) frappe.app.sidebar.setup(target);
+	}
+	resolve_module_sidebar(module) {
+		return frappe.boot.workspace_sidebar_item[module.toLowerCase()] ? module : null;
 	}
 
 	// A workspace row is active only on that workspace, a shell row while its shell shows, a URL

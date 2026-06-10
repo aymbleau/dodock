@@ -135,6 +135,10 @@ def search_widget(
 		# translated values is applied below.
 		query_txt = "" if meta.translated_doctype else txt
 		query_page_length = PAGE_LENGTH_FOR_LINK_VALIDATION if meta.translated_doctype else page_length
+
+		if sbool(query_filters_as_dict) and isinstance(filters, list):
+			filters = make_dict_from_filter_list(filters)
+
 		try:
 			is_whitelisted(frappe.get_attr(query))
 			values = frappe.call(

@@ -572,9 +572,9 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 
 		if ($.isArray(this.setters)) {
 			for (let df of this.setters) {
-				filters[df.fieldname] =
+				let value =
 					me.dialog.fields_dict[df.fieldname].get_value() || df.default || undefined;
-				me.args[df.fieldname] = filters[df.fieldname];
+				me.args[df.fieldname] = value;
 				filter_fields.push(df.fieldname);
 				if (value != null) {
 					filters_list.push([me.doctype, df.fieldname, "=", value]);
@@ -582,7 +582,7 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 			}
 		} else {
 			Object.keys(this.setters).forEach(function (setter) {
-				var value = me.dialog.fields_dict[setter].get_value() || me.setters[setter];
+				let value = me.dialog.fields_dict[setter].get_value() || me.setters[setter];
 				if (me.dialog.fields_dict[setter].df.fieldtype == "Data" && value) {
 					filters_list.push([me.doctype, setter, "like", "%" + value + "%"]);
 				} else {

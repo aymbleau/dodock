@@ -100,19 +100,8 @@ class DesktopIcon(Document):
 		if os.path.exists(file_path):
 			os.remove(file_path)
 
-	# def is_permitted(self):
-	# 	"""Return True if `Has Role` is not set or the user is allowed."""
-	# 	from frappe.utils import has_common
-
-	# 	allowed = [d.role for d in frappe.get_all("Has Role", fields=["role"], filters={"parent": self.name})]
-
-	# 	if not allowed:
-	# 		return True
-
-	# 	roles = frappe.get_roles()
-
-	# 	if has_common(roles, allowed):
-	# 		return True
+	def after_insert(self):
+		clear_desktop_icons_cache()
 
 
 def delete_desktop_icon_file(app, label):
@@ -129,119 +118,19 @@ def get_workspace_names(workspaces):
 	return workspace_list
 
 
-def is_icon_permitted(icon, bootinfo, roles: list[str], icon_module: str | None) -> bool:
-	"""Return whether `icon` belongs on this user's desktop.
-
-	It takes a plain icon row rather than a Document, plus the two things the check needs: the
-	icon's `Has Role` rows and, for a workspace link, that workspace's module. That lets
-	`get_desktop_icons` fetch both for the whole grid in one query each instead of loading every
-	icon to reach them.
-	"""
-	from frappe.desk.doctype.sidebar.sidebar import sidebar_for_module
-	from frappe.utils.modules import is_module_visible
-
-	# module permission check
-	if icon_module and not is_module_visible(icon_module):
-		return False
-
-	# perform a permission check based on roles table (desktop icons)
-	if roles and not set(roles).intersection(frappe.get_roles()):
-		return False
-
-	if icon.icon_type == "Folder":
-		return True
-	elif icon.icon_type == "App":
-		return _has_app_permission(icon)
-	else:
-		# Carrying the shell is the whole test: `resolve_sidebar` already applied the module gate
-		# and dropped a shell with nothing this user can open. Re-testing the items here would
-		# restate that rule and could drift from it.
-		#
-		# An icon names a module and the payload is keyed by shell, so the module has to be
-		# resolved to the shell it leads to. `sidebar_for_module` covers a renamed sidebar.
-		sidebar = sidebar_for_module(bootinfo.module_sidebars or {}, icon_module or icon.label)
-		return bool(sidebar)
-
-
-def _has_app_permission(icon) -> bool:
+def check_app_permission(label, app):
 	for a in frappe.get_installed_apps():
-		# An app need not declare `app_title`. Asking for the hook by name returns [] instead of
-		# raising, so one such app cannot abort the whole grid's permission check.
-		app_title = (frappe.get_hooks("app_title", app_name=a) or [None])[0]
-		if app_title == icon.label or icon.app == a:
+		if frappe.get_hooks(app_name=a)["app_title"][0] == label or app == a:
 			app_detail = frappe.get_hooks("add_to_apps_screen", app_name=a)
 			if len(app_detail) != 0:
 				permission_method = app_detail[0].get("has_permission", None)
 				if permission_method:
-					return frappe.get_attr(permission_method)()
+					return frappe.call(permission_method)
 				else:
 					return True
 			else:
 				# App hooks.py doesn't have add_to_apps_screen
 				return True
-
-	# No installed app matches this icon's app or label, for example a leftover icon for an
-	# uninstalled app. Return an explicit bool rather than falling through to None, which
-	# is_icon_permitted would read the same way but is easy to misread as unset.
-	return False
-
-
-def get_roles_by_icon(icons: list[dict]) -> dict[str, list[str]]:
-	"""Return the `Has Role` rows of `icons`, as icon name to the roles it is restricted to."""
-	if not icons:
-		return {}
-
-	roles_by_icon = {}
-	for row in frappe.get_all(
-		"Has Role",
-		filters={"parenttype": "Desktop Icon", "parent": ("in", [icon.name for icon in icons])},
-		fields=["parent", "role"],
-	):
-		roles_by_icon.setdefault(row.parent, []).append(row.role)
-
-	return roles_by_icon
-
-
-def get_linked_workspace_modules(icons: list[dict]) -> dict[str, str]:
-	"""Return the module of the workspace each icon links to, as icon name to module.
-
-	Only a `Link` icon resolves a workspace, so nothing else gets a module. An icon of another
-	type whose `link_to` happens to name a workspace is left alone, as it was when this was looked
-	up per icon.
-	"""
-	linked = {icon.name: icon.link_to for icon in icons if icon.icon_type == "Link" and icon.link_to}
-	if not linked:
-		return {}
-
-	modules = dict(
-		frappe.get_all(
-			"Workspace",
-			filters={"name": ("in", list(set(linked.values())))},
-			fields=["name", "module"],
-			as_list=True,
-		)
-	)
-
-	return {name: modules.get(workspace) for name, workspace in linked.items()}
-
-
-def is_shared_icon(icon, private_workspaces: set[str]) -> bool:
-	"""Whether a custom icon another user made can reach this user's grid.
-
-	A link is checked for permission like any other icon, so it is shared. A folder or an app icon
-	only arranges its maker's grid. A link to a private workspace stays with its owner, since the
-	permission check looks at the module, not at who the workspace belongs to.
-	"""
-	return icon.icon_type == "Link" and icon.link_to not in private_workspaces
-
-
-def get_private_workspaces(icons: list[dict]) -> set[str]:
-	"""The workspaces among `icons`' links that are not public."""
-	linked = {icon.link_to for icon in icons if icon.icon_type == "Link" and icon.link_to}
-	if not linked:
-		return set()
-
-	return set(frappe.get_all("Workspace", filters={"name": ("in", list(linked)), "public": 0}, pluck="name"))
 
 
 def get_desktop_icons(user=None, bootinfo=None):
@@ -294,16 +183,17 @@ def get_desktop_icons(user=None, bootinfo=None):
 			modules_by_icon = get_linked_workspace_modules(user_icons)
 
 			for s in user_icons:
-				icon_module = modules_by_icon.get(s.name)
-				if is_icon_permitted(
-					s,
-					bootinfo,
-					roles=roles_by_icon.get(s.name, []),
-					icon_module=icon_module,
-				):
-					# carried into the payload so the client resolves the icon's route through
-					# the module-keyed sidebar payload instead of guessing from its label
-					s.module = icon_module
+				if s.icon_type == "Folder":
+					permitted = True
+				elif s.icon_type == "App":
+					permitted = check_app_permission(s.label, s.app)
+				else:
+					# Workspace Sidebar link: present in the boot map ⇒ user can see at least
+					# one item in it (get_sidebar_items already enforces this).
+					sidebar = bootinfo.workspace_sidebar_item.get(s.label.lower())
+					permitted = bool(sidebar and sidebar["items"])
+
+				if permitted:
 					permitted_icons.append(s)
 
 					if not s.parent_icon:

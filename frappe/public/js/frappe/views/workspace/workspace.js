@@ -122,6 +122,10 @@ frappe.views.Workspace = class Workspace {
 		this.$page = $(`<div class="editor-js-container"></div>`).appendTo(this.body);
 	}
 
+	get_workspaces() {
+		return frappe.xcall("frappe.desk.desktop.get_workspaces", null, "GET");
+	}
+
 	show() {
 		if (!this.workspaces) {
 			// pages not yet loaded, call again after a bit
@@ -1555,9 +1559,12 @@ frappe.views.Workspace = class Workspace {
 	reload() {
 		delete this.pages[this._page.name];
 		this._page = null;
-		this.setup_pages(frappe.boot.workspaces.pages);
-		this.show();
-		if (this.undo) this.undo.readOnly = true;
+		return this.get_workspaces().then((r) => {
+			frappe.boot.workspaces = r;
+			this.setup_pages(frappe.boot.workspaces.pages);
+			this.show();
+			if (this.undo) this.undo.readOnly = true;
+		});
 	}
 
 	get_parent_pages(page) {

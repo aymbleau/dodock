@@ -277,13 +277,14 @@ def mark_as_read(docname: str):
 	if frappe.flags.read_only or not docname:
 		return
 
-	frappe.db.set_value(
-		"Notification Log",
-		{"name": str(docname), "for_user": frappe.session.user, "read": 0},
-		"read",
-		1,
-		update_modified=False,
-	)
+	if docname:
+		frappe.db.set_value(
+			"Notification Log",
+			{"name": str(docname), "for_user": frappe.session.user},
+			"read",
+			1,
+			update_modified=False,
+		)
 
 
 @frappe.whitelist()

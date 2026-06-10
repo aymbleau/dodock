@@ -312,27 +312,4 @@ execute:frappe.db.set_value("Email Account", {}, "add_x_original_from", 1)
 frappe.patches.v16_0.fix_myanmar_language_name
 execute:frappe.db.set_value("Email Account", {}, "add_reply_to_header", 1)
 frappe.patches.v16_0.set_reply_to_header
-frappe.patches.v16_0.populate_email_group_member_contact_user
-frappe.patches.v16_0.remove_empty_navbar_settings
-frappe.patches.v16_0.trim_contact_email_ids
-frappe.patches.v16_0.backfill_notification_log_title_description
-frappe.patches.v16_0.backfill_notification_email_type_preferences
-frappe.patches.v16_0.backfill_notification_log_app
-frappe.patches.v16_0.seed_sms_settings_allowed_roles
-frappe.patches.v16_0.backfill_list_layout_route_signature
-frappe.desk.doctype.workspace.patches.set_standard_flag
-frappe.patches.v16_0.backfill_workspace_module
-frappe.patches.v16_0.convert_sidebars
-frappe.patches.v16_0.notify_apps_to_convert_sidebar_fixtures
-frappe.patches.v16_0.keep_existing_sites_on_desktop_icons
-frappe.patches.v16_0.rename_lucide_workspace_icons
-frappe.patches.v16_0.backfill_print_settings_bulk_export_limits
-frappe.patches.v16_0.set_weasyprint_generator_for_beta_formats
-frappe.patches.v16_0.wrap_string_zones_in_beta_layouts
-frappe.patches.v16_0.set_print_format_for_doctype
-
-# @dokos
-frappe.patches.dokos.v5_0.migrate_legacy_email_groups
-execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
-frappe.patches.dokos.v5_0.delete_communication_versions
-# @dokos
+frappe.patches.v16_0.sync_installed_apps_to_site_config

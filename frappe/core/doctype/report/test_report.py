@@ -411,28 +411,6 @@ result = [
 		import frappe.sessions
 		from frappe.utils import set_request
 
-		report = frappe.get_doc(
-			{
-				"doctype": "Report",
-				"ref_doctype": "User",
-				"report_name": "Enabled Users List",
-				"report_type": "Query Report",
-				"is_standard": "No",
-				"query": cte_query,
-			}
-		).insert()
-
-		if frappe.db.db_type == "mariadb":
-			col, rows = report.execute_query_report(filters={})
-			self.assertEqual(col[0], "name")
-			self.assertGreaterEqual(len(rows), 1)
-		elif frappe.db.db_type == "postgres":
-			self.assertRaises(frappe.PermissionError, report.execute_query_report, filters={})
-
-	def test_report_cache_invalidation(self):
-		import frappe.sessions
-		from frappe.utils import set_request
-
 		frappe.set_user("test@example.com")
 		set_request(method="GET", path="/app")
 

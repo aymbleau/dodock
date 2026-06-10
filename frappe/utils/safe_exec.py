@@ -457,105 +457,130 @@ def validate_request_url(url: str):
 	if not hostname:
 		raise BlockedRequest("Invalid URL: no hostname")
 
-	try:
-		port = parsed.port or (443 if parsed.scheme == "https" else 80)
-	except ValueError:
-		raise BlockedRequest("Invalid URL: bad port")
 
-	try:
-		addr_info = socket.getaddrinfo(hostname, port, proto=socket.IPPROTO_TCP)
-	except socket.gaierror:
-		raise BlockedRequest(f"Could not resolve host: {hostname}")
-
-	if not addr_info:
-		raise BlockedRequest(f"Could not resolve host: {hostname}")
-
-	for record in addr_info:
-		validate_request_address(record[4][0])
+def get_doc_as_dict(doctype, name):
+	assert isinstance(doctype, str)
+	assert isinstance(name, (str, int))
+	return frappe.get_doc(doctype, name).as_dict()
 
 
-@cache
-def _get_ssrf_guarded_adapter_class():
-	"""Validate at two layers, because checking the URL string once covers neither
-	redirects (the guard never sees hop 1..n) nor DNS rebinding (the name is resolved
-	again, independently, when the socket is opened)."""
-	from requests.adapters import HTTPAdapter
-	from urllib3.connection import HTTPConnection, HTTPSConnection
-	from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
-
-	def guarded_connection(base):
-		class GuardedConnection(base):
-			# TODO: pin the already-resolved IP here, keeping server_hostname for TLS.
-			def _new_conn(self):
-				sock = super()._new_conn()
-				try:
-					validate_request_address(sock.getpeername()[0])
-				except Exception:
-					sock.close()
-					raise
-				return sock
-
-		return GuardedConnection
-
-	class GuardedHTTPConnectionPool(HTTPConnectionPool):
-		ConnectionCls = guarded_connection(HTTPConnection)
-
-	class GuardedHTTPSConnectionPool(HTTPSConnectionPool):
-		ConnectionCls = guarded_connection(HTTPSConnection)
-
-	class SSRFGuardedAdapter(HTTPAdapter):
-		def init_poolmanager(self, *args, **kwargs):
-			super().init_poolmanager(*args, **kwargs)
-			self.poolmanager.pool_classes_by_scheme = {
-				"http": GuardedHTTPConnectionPool,
-				"https": GuardedHTTPSConnectionPool,
-			}
-
-		def send(self, request, **kwargs):
-			# Called once per hop, so redirect targets are validated too.
-			if kwargs.get("proxies"):
-				raise BlockedRequest("Proxied requests are not permitted")
-			validate_request_url(request.url)
-			return super().send(request, **kwargs)
-
-	return SSRFGuardedAdapter
+def safer_get_last_doc(*args, **kwargs):
+	return frappe.get_last_doc(*args, **kwargs).as_dict()
 
 
-def get_safe_request_session():
-	from requests.adapters import Retry
-
-	adapter = _get_ssrf_guarded_adapter_class()(max_retries=Retry(total=5, status_forcelist=[500]))
-	session = frappe.utils.get_request_session(adapter=adapter)
-	# Env-configured proxies would send the request somewhere the guard can't see.
-	session.trust_env = False
-	return session
+def safer_get_cached_doc(*args, **kwargs):
+	return frappe.get_cached_doc(*args, **kwargs).as_dict()
 
 
-def make_safe_request(method: str, url: str, **kwargs):
-	validate_request_url(url)
-	if kwargs.get("timeout") is None:
-		kwargs["timeout"] = SAFE_REQUEST_TIMEOUT
-	return frappe.integrations.utils.make_request(method, url, session=get_safe_request_session(), **kwargs)
+def remove_unsafe_fields(fields):
+	return [f for f in fields if "(" not in f]
+
+
+def safe_get_list(*args, **kwargs):
+	if args and len(args) > 1 and isinstance(args[1], list):
+		args = list(args)
+		args[1] = remove_unsafe_fields(args[1])
+
+	kwargs["run"] = True
+	fields = kwargs.get("fields", [])
+	if fields:
+		kwargs["fields"] = remove_unsafe_fields(fields)
+
+	return frappe.db.get_list(
+		*args,
+		**kwargs,
+	)
+
+
+def safe_get_all(*args, **kwargs):
+	kwargs["ignore_permissions"] = True
+	if "limit_page_length" not in kwargs:
+		kwargs["limit_page_length"] = 0
+
+	return safe_get_list(*args, **kwargs)
+
+
+def safer_get_meta(doctype, cached=True):
+	assert isinstance(doctype, str)
+	assert isinstance(cached, bool)
+
+	doc = frappe.get_meta(doctype, cached=cached)
+	return doc.as_dict() if doc else None
+
+
+def safer_log_error(
+	title=None, message=None, reference_doctype=None, reference_name=None, *, defer_insert=False
+):
+	assert isinstance(title, (str, type(None)))
+	assert isinstance(message, (str, type(None)))
+	assert isinstance(reference_doctype, (str, type(None)))
+	assert isinstance(reference_name, (str, int, type(None)))
+	assert isinstance(defer_insert, bool)
+
+	frappe.log_error(
+		title=title,
+		message=message,
+		reference_doctype=reference_doctype,
+		reference_name=reference_name,
+		defer_insert=defer_insert,
+	)
+	return {}
+
+
+def safer_get_visible_columns(*args, **kwargs):
+	cols = get_visible_columns(*args, **kwargs)
+	if cols is None:
+		return None
+	return [c if isinstance(c, dict) else c.as_dict() for c in cols]
+
+
+def safe_get_value(*args, **kwargs):
+	kwargs["run"] = True
+	return frappe.db.get_value(*args, **kwargs)
+
+
+def safe_get_single_value(*args, **kwargs):
+	kwargs["run"] = True
+	return frappe.db.get_single_value(*args, **kwargs)
+
+
+def safe_render_template(*args, **kwargs):
+	kwargs.pop("restrict_globals", None)
+	return frappe.render_template(*args, restrict_globals=True, **kwargs)
+
+
+ALLOWED_SCHEMES = frozenset({"http", "https"})
 
 
 def make_safe_get_request(url: str, **kwargs):
-	return make_safe_request("GET", url, **kwargs)
+	import ipaddress
+	import socket
+	from urllib.parse import urlparse
 
+	parsed = urlparse(url)
 
-def make_safe_post_request(url: str, **kwargs):
-	return make_safe_request("POST", url, **kwargs)
+	if parsed.scheme not in ALLOWED_SCHEMES:
+		frappe.throw(f"URL scheme '{parsed.scheme}' is not permitted")
 
+	hostname = parsed.hostname
+	if not hostname:
+		frappe.throw("Invalid URL: no hostname")
 
-def make_safe_put_request(url: str, **kwargs):
-	return make_safe_request("PUT", url, **kwargs)
+	try:
+		addr_info = socket.getaddrinfo(hostname, None)
+	except socket.gaierror:
+		frappe.throw(f"Could not resolve host: {hostname}")
 
+	for record in addr_info:
+		try:
+			addr = ipaddress.ip_address(record[4][0])
+		except (ValueError, IndexError):
+			continue
 
-def make_safe_patch_request(url: str, **kwargs):
-	return make_safe_request("PATCH", url, **kwargs)
+		if not addr.is_global:
+			frappe.throw("Requests to internal network addresses are not permitted")
 
-
-def make_safe_delete_request(url: str, **kwargs):
-	return make_safe_request("DELETE", url, **kwargs)
+	return frappe.integrations.utils.make_get_request(url, **kwargs)
 
 
 def render_safe_globals():
@@ -626,9 +651,6 @@ def render_safe_globals():
 				csrf_token=frappe.local.session.data.csrf_token
 				if getattr(frappe.local, "session", None) and getattr(frappe.local.session, "data", None)
 				else "",
-			),
-			request=frappe._dict(
-				path=frappe.local.request.path if getattr(frappe.local, "request", None) else "",
 			),
 			make_get_request=make_safe_get_request,
 			socketio_port=frappe.conf.socketio_port,
@@ -709,12 +731,11 @@ def exec_safe_globals():
 			sendmail=frappe.sendmail,
 			get_print=frappe.get_print,
 			attach_print=frappe.attach_print,
-			# make_get_request is inherited from render_safe_globals; re-listing the same
-			# object here would trip _update_namespace's identity assert.
-			make_post_request=make_safe_post_request,
-			make_put_request=make_safe_put_request,
-			make_patch_request=make_safe_patch_request,
-			make_delete_request=make_safe_delete_request,
+			make_get_request=frappe.integrations.utils.make_get_request,
+			make_post_request=frappe.integrations.utils.make_post_request,
+			make_put_request=frappe.integrations.utils.make_put_request,
+			make_patch_request=frappe.integrations.utils.make_patch_request,
+			make_delete_request=frappe.integrations.utils.make_delete_request,
 			log_error=frappe.log_error,
 			get_list=frappe.get_list,
 			get_all=frappe.get_all,
@@ -723,9 +744,6 @@ def exec_safe_globals():
 			render_template=frappe.render_template,
 			enqueue=safe_enqueue,
 			is_job_queued=is_job_queued,
-			# @dokos: server scripts rely on redirect_to_message to end a web-form/portal
-			# flow on a rendered message page; upstream never exposed it, so keep it here.
-			redirect_to_message=frappe.redirect_to_message,  # @dokos
 		)
 	)
 	out.frappe.db.update(
@@ -916,9 +934,7 @@ def check_safe_sql_query(query: str, throw: bool = True) -> bool:
 			)
 		return False
 
-	if query.startswith(whitelisted_statements) or (
-		query.startswith("with") and frappe.db.db_type == "mariadb"
-	):
+	if query.startswith(whitelisted_statements):
 		return True
 
 	if throw:

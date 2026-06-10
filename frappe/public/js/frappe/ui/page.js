@@ -566,7 +566,7 @@ frappe.ui.Page = class Page {
 				<li>
 					<a class="grey-link dropdown-item" href="#" onClick="return false;">
 						${$icon}
-						<span class="menu-item-label" data-label="${data_label}">${label}</span>
+						<span class="menu-item-label">${label}</span>
 						<span class="menu-item-shortcut">${shortcut_obj.shortcut_label}</span>
 					</a>
 				</li>

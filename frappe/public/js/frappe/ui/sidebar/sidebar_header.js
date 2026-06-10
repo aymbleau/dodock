@@ -77,6 +77,7 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 					action: "frappe.ui.toolbar.clear_cache()",
 					is_standard: 1,
 					icon: "rotate-ccw",
+					shortcut: "Shift+Ctrl+R",
 				},
 				{
 					name: "help",
@@ -258,6 +259,9 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 				name: element.name,
 				label: element.item_label,
 			};
+			if (element.action?.includes("frappe.ui.toolbar.show_shortcuts")) {
+				dropdown_children.shortcut = "Shift+/";
+			}
 			if (element.item_type === "Route") {
 				dropdown_children.url = element.route;
 			}
@@ -321,6 +325,7 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 				name: "toggle-theme",
 				label: __("Toggle Theme"),
 				icon: is_dark ? "sun" : "moon",
+				shortcut: "Shift+Ctrl+G",
 				onClick: function () {
 					new frappe.ui.ThemeSwitcher().show();
 				},
@@ -337,6 +342,7 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 				name: "toggle-sidebar",
 				label: __("Toggle Sidebar"),
 				icon: "panel-right-open",
+				shortcut: "Ctrl+/",
 				onClick: function () {
 					sidebar.toggle_width();
 				},
@@ -394,13 +400,59 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 			this.sidebar.get_sidebar_app()?.app_title
 		);
 	}
-	// The same icon as the module's dock tile, otherwise a letter icon from its title.
-	set_header_icon() {
-		const sidebar = this.sidebar.sidebar_data;
-		const icon = frappe.get_module_icon(this.sidebar.current_module) || sidebar?.header_icon;
-		this.header_icon = icon
-			? frappe.utils.icon(icon, "md")
-			: frappe.utils.desktop_icon(this.title || "", "gray", "sm");
+
+	setup_app_switcher() {
+		frappe.ui.create_menu({
+			parent: this.wrapper,
+			menu_items: this.dropdown_items,
+			onShow: this.toggle_active,
+			onHide: this.toggle_active,
+			onItemClick: this.toggle_active,
+		});
+	}
+
+	populate_dropdown_menu() {
+		const me = this;
+		this.dropdown_items.forEach((d) => {
+			me.add_app_item(d);
+		});
+	}
+
+	add_app_item(item) {
+		$(`<div class="dropdown-menu-item" data-name="${item.name}"
+			data-app-route="${item.route}">
+			<a ${item.href ? `href="${item.href}"` : ""}>
+				<div class="sidebar-item-icon">
+					${
+						item.icon
+							? frappe.utils.icon(item.icon)
+							: `<img
+							class="logo"
+							src="${item.icon_url}"
+						>`
+					}
+				</div>
+				<span class="menu-item-title">${item.label}</span>
+				${
+					item.shortcut
+						? `<span class="menu-item-shortcut">${frappe.ui.keys.get_shortcut_label(
+								item.shortcut
+						  )}</span>`
+						: ""
+				}
+			</a>
+		</div>`).appendTo(this.dropdown_menu);
+	}
+
+	setup_select_options() {
+		this.dropdown_menu.find(".dropdown-menu-item").on("click", (e) => {
+			let item = $(e.delegateTarget);
+			let name = item.attr("data-name");
+			let current_item = this.dropdown_items.find((f) => f.name == name);
+			this.dropdown_menu.toggleClass("hidden");
+			this.toggle_active();
+			current_item.onClick(item);
+		});
 	}
 
 	// The mark the header draws.

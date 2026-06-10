@@ -2,10 +2,8 @@
 # License: MIT. See LICENSE
 import datetime
 import json
-from datetime import date
-from typing import TYPE_CHECKING, Any
-
-from pypika.terms import ExistsCriterion
+from datetime import date, datetime
+from typing import Any
 
 import frappe
 import frappe.share
@@ -548,17 +546,15 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(  # @dokos
+def get_events(
 	start: str | date,
 	end: str | date,
 	user: str | None = None,
 	for_reminder: bool = False,
 	filters: str | list | dict[str, Any] | None = None,
-	field_map: str | dict | None = None,
-	limit_start: int | None = 0,
-	limit_page_length: int | None = None,
-	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
+	start, end = getdate(start), getdate(end)
+
 	caller = frappe.session.user
 	target_user = user or caller
 

@@ -10,14 +10,6 @@ from frappe import DoesNotExistError, ValidationError, _, _dict
 from frappe.cache_manager import build_table_count_cache
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
 from frappe.desk.desk_views import DeskViews
-from frappe.desk.doctype.custom_workspace.custom_workspace import (
-	apply_customization,
-	get_customization,
-)
-from frappe.desk.notifications import get_notification_for_doctype  # @dokos
-from frappe.desk.utils import is_item_allowed
-from frappe.utils import cint
-from frappe.utils.caching import request_cache
 
 
 def handle_not_exist(fn):
@@ -55,10 +47,8 @@ class Workspace(DeskViews):
 		self.can_read = self.get_cached("user_perm_can_read", self.get_can_read_items)
 		self.onboarding_list = []
 
-		# `allowed_pages`, `allowed_reports`, `restricted_doctypes` and `restricted_pages` are
-		# inherited from DeskViews as lazy cached properties. `restricted_reports` is gone: it
-		# was never read, and reports are domain-filtered inside
-		# DeskViews._build_user_pages_or_reports instead.
+		self.allowed_pages = DeskViews.get_allowed_pages(cache=True)
+		self.allowed_reports = DeskViews.get_allowed_reports(cache=True)
 
 		if not minimal:
 			if self.doc.content:
@@ -162,24 +152,6 @@ class Workspace(DeskViews):
 			return None
 
 		return doc
-
-	def is_item_allowed(self, name, item_type):
-		item_type = item_type.lower()
-
-		if item_type == "doctype":
-			return name in (self.can_read or []) and name in (self.restricted_doctypes or [])
-		if item_type == "page":
-			return name in self.allowed_pages and name in self.restricted_pages
-		if item_type == "report":
-			return not frappe.db.get_value("Report", name, "disabled") and name in self.allowed_reports
-		if item_type == "help":
-			return True
-		if item_type == "dashboard":
-			return True
-		if item_type == "url":
-			return True
-
-		return False
 
 	def build_workspace(self):
 		self.cards = {"items": self.get_links()}
@@ -424,53 +396,9 @@ def get_desktop_page(page: str):
 		return {}
 
 
-def _overlay_customization_properties(pages: list) -> bool:
-	"""Apply each site customization's property facet onto the listed page dict.
-
-	Returns whether any `sequence_id` was overridden (so the caller knows to re-sort).
-	"""
-	resequenced = False
-	for page in pages:
-		customization = get_customization(page.name)
-		if not customization:
-			continue
-		page["is_customized"] = True
-		# the frontend renders the editor.js layout from this `content`; show the site's
-		# saved snapshot verbatim (get_desktop_page applies the same on the doc).
-		if customization.content:
-			page["content"] = customization.content
-			# the layout is a snapshot, so this workspace has stopped receiving the app's
-			# layout changes. The desk warns before the save that causes it, and this is
-			# what tells it the warning has already been earned.
-			page["is_layout_customized"] = 1
-		if customization.visibility == "Hidden":
-			# Hidden for regular users; like the soft `is_hidden` flag, a Workspace Manager
-			# still sees it (the workspace shows an in-page "hidden" banner) so it stays
-			# discoverable and manageable.
-			page["is_hidden"] = 1
-		elif customization.visibility == "Visible":
-			page["is_hidden"] = 0
-		if customization.icon:
-			page["icon"] = customization.icon
-		if customization.indicator_color:
-			page["indicator_color"] = customization.indicator_color
-		if customization.override_sequence:
-			page["sequence_id"] = customization.sequence_id
-			resequenced = True
-	return resequenced
-
-
-@request_cache
+@frappe.whitelist()
 def get_workspaces():
-	"""Get list of sidebar items for desk.
-
-	Cached per-request: a single boot resolves the visible workspaces several times
-	(`DeskViews.build_entities`, `get_workspaces_with_sidebar`, and the lazy
-	`DeskViews.allowed_workspaces` permission context), and each pass runs a
-	`get_all("Workspace")` query plus a `Workspace()` build per page. Memoising for the
-	life of the request collapses those into one enumeration without leaking across
-	requests (the cache clears when the request ends).
-	"""
+	"""Get list of sidebar items for desk"""
 
 	from frappe.utils.modules import get_module_placement
 

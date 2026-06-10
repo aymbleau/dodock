@@ -41,7 +41,7 @@ def get(args=None):
 
 
 @frappe.whitelist()
-def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = False):  # @dokos
+def add(args=None):
 	"""add in someone's to do list
 	args = {
 	        "assign_to": [],
@@ -52,15 +52,10 @@ def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = 
 	}
 
 	"""
-	# @dokos `ignore_permissions` must never be controllable by a web caller: over the
-	# API it would arrive via form_dict. Only trust it for server-side (Python) callers,
-	# while keeping the kwarg for upstream API compatibility (e.g. CRM's assign()).
-	if frappe.request and "ignore_permissions" in frappe.local.form_dict:
-		ignore_permissions = False
-	return _add(args, ignore_permissions=ignore_permissions)
+	return _add(args, ignore_permissions=False)
 
 
-def _add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = False):
+def _add(args=None, *, ignore_permissions=False):
 	if not args:
 		args = frappe.local.form_dict
 
@@ -195,19 +190,16 @@ def close_all_assignments(doctype, name, ignore_permissions=False):
 
 
 @frappe.whitelist()
-def remove(doctype: str, name: str | int, assign_to: str):
+def remove(doctype, name, assign_to):
 	return _remove(doctype, name, assign_to, ignore_permissions=False)
 
 
-def _remove(doctype: str, name: str | int, assign_to: str, ignore_permissions: bool | int = False):
+def _remove(doctype, name, assign_to, ignore_permissions=False):
 	return set_status(doctype, name, "", assign_to, status="Cancelled", ignore_permissions=ignore_permissions)
 
 
 @frappe.whitelist()
-def remove_multiple(doctype: str, names: str):
-	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
-		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
-
+def remove_multiple(doctype, names):
 	docname_list = json.loads(names)
 
 	for name in docname_list:
@@ -221,7 +213,7 @@ def remove_multiple(doctype: str, names: str):
 
 
 @frappe.whitelist()
-def close(doctype: str, name: str, assign_to: str):
+def close(doctype, name, assign_to):
 	if assign_to != frappe.session.user:
 		frappe.throw(_("Only the assignee can complete this to-do."))
 

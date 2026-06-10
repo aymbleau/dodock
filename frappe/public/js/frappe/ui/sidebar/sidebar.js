@@ -782,8 +782,11 @@ frappe.ui.Sidebar = class Sidebar {
 				sidebar_name = this.resolve_module_sidebar(module);
 			}
 		}
+		// @dokos: never leave the sidebar unresolved when candidates exist — fall
+		// back to the first one. Dropping this re-introduces the navigation bug fixed
+		// in 95d92d79ac ("fix: navigation issues"); keep it through future refactors.
 		if (!sidebar_name && candidates.length > 0) {
-			sidebar_name = candidates[0];
+			sidebar_name = candidates[0]; // @dokos
 		}
 		return sidebar_name;
 	}

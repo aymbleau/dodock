@@ -68,6 +68,8 @@ class StudioApp(WebsiteGenerator):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from studio.studio.doctype.studio_module_import.studio_module_import import StudioModuleImport
+
 		from frappe.types import DF
 
 		app_home: DF.Link | None
@@ -75,6 +77,7 @@ class StudioApp(WebsiteGenerator):
 		app_title: DF.Data
 		frappe_app: DF.Literal[None]
 		is_standard: DF.Check
+		modules: DF.Table[StudioModuleImport]
 		published: DF.Check
 		route: DF.Data | None
 	# end: auto-generated types

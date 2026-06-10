@@ -26,6 +26,7 @@ class AIAgent(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from flow.ai.doctype.ai_agent_knowledge_base.ai_agent_knowledge_base import AIAgentKnowledgeBase
 		from flow.ai.doctype.ai_agent_tool.ai_agent_tool import AIAgentTool
 
 		from frappe.types import DF
@@ -33,6 +34,7 @@ class AIAgent(Document):
 		enabled: DF.Check
 		instructions: DF.LongText
 		is_system_generated: DF.Check
+		knowledge_bases: DF.TableMultiSelect[AIAgentKnowledgeBase]
 		max_iterations: DF.Int
 		model: DF.Link
 		title: DF.Data

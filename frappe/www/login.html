@@ -7,6 +7,12 @@
 {% macro email_login_body() -%}
 {% if not disable_user_pass_login or (ldap_settings and ldap_settings.enabled) %}
 <div class="page-card-body">
+	<div class="login-error-banner">
+		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<use href="#es-line-alert-triangle"></use>
+		</svg>
+		<span></span>
+	</div>
 	<div class="form-group">
 		<label class="form-label" for="login_email">{{ login_label or _("Email")}}</label>
 		<div class="email-field">
@@ -18,6 +24,7 @@
 				<path fill="var(--icon-stroke,currentColor)" fill-rule="evenodd" d="M3.5 2A2.5 2.5 0 0 0 1 4.5v7A2.5 2.5 0 0 0 3.5 14h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 12.5 2h-9ZM14 5.169V4.5A1.5 1.5 0 0 0 12.5 3h-9A1.5 1.5 0 0 0 2 4.5v.669l5.805 2.456a.5.5 0 0 0 .39 0L14 5.169ZM2 6.254V11.5A1.5 1.5 0 0 0 3.5 13h9a1.5 1.5 0 0 0 1.5-1.5V6.254L8.584 8.546a1.5 1.5 0 0 1-1.168 0L2 6.254Z" clip-rule="evenodd"/>
 			</svg>
 		</div>
+		<p class="field-error"></p>
 	</div>
 
 	<div class="form-group">
@@ -33,6 +40,7 @@
 					<use href="#es-line-preview"></use>
 				</svg>
 		</div>
+		<p class="field-error"></p>
 		{% if not disable_user_pass_login %}
 		<p class="forgot-password-message">
 			<a href="#forgot">{{ _("Forgot password?") }}</a>
@@ -124,7 +132,7 @@
 	<section class='for-login'>
 		<div class="login-content page-card">
 			{{ logo_section(_('Sign In'), _('Welcome! Please sign in to continue.')) }}
-			<form class="form-signin form-login" role="form">
+			<form class="form-signin form-login" role="form" novalidate>
 				{{ email_login_body() }}
 			</form>
 			{%- if not disable_signup and not disable_user_pass_login -%}
@@ -140,7 +148,7 @@
 	<section class='for-email-login'>
 		<div class="login-content page-card">
 			{{ logo_section(_('Sign In'), _('Welcome! Please sign in to continue.')) }}
-			<form class="form-signin form-login" role="form">
+			<form class="form-signin form-login" role="form" novalidate>
 			{{ email_login_body() }}
 			</form>
 			{%- if not disable_signup and not disable_user_pass_login -%}

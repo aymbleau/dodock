@@ -21,8 +21,9 @@ def get_context(context):
 	if doc.query_options:
 		query_options = [opt.strip() for opt in doc.query_options.replace(",", "\n").split("\n") if opt]
 
-	out = {"query_options": query_options, "parents": [{"name": _("Home"), "route": "/"}]}
+	out = {}
 	out.update(doc.as_dict())
+	out.update({"query_options": query_options, "parents": [{"name": _("Home"), "route": "/"}]})
 
 	return out
 

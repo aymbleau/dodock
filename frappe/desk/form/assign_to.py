@@ -41,7 +41,7 @@ def get(args=None):
 
 
 @frappe.whitelist()
-def add(args: dict[str, Any] | None = None):
+def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = False):  # @dokos
 	"""add in someone's to do list
 	args = {
 	        "assign_to": [],
@@ -52,7 +52,12 @@ def add(args: dict[str, Any] | None = None):
 	}
 
 	"""
-	return _add(args, ignore_permissions=False)
+	# @dokos `ignore_permissions` must never be controllable by a web caller: over the
+	# API it would arrive via form_dict. Only trust it for server-side (Python) callers,
+	# while keeping the kwarg for upstream API compatibility (e.g. CRM's assign()).
+	if frappe.request and "ignore_permissions" in frappe.local.form_dict:
+		ignore_permissions = False
+	return _add(args, ignore_permissions=ignore_permissions)
 
 
 def _add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = False):

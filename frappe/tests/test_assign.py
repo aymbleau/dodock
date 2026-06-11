@@ -1,5 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
+from unittest.mock import patch
+
 import frappe
 import frappe.desk.form.assign_to
 from frappe.automation.doctype.assignment_rule.test_assignment_rule import (
@@ -87,6 +89,39 @@ class TestAssign(IntegrationTestCase):
 		self.assertEqual(data["test_assign2@example.com"], 2)
 
 		frappe.db.rollback()
+
+	def test_ignore_permissions_honoured_for_server_side_call(self):
+		# @dokos A trusted (Python) caller may pass `ignore_permissions=True` to the
+		# public `add()` so downstream apps (e.g. CRM) keep working after the
+		# add/_add split. See assign_to.add.
+		args = {"assign_to": [], "doctype": "ToDo", "name": "dummy"}
+		with patch.object(frappe.desk.form.assign_to, "_add") as mock_add:
+			frappe.desk.form.assign_to.add(args, ignore_permissions=True)
+
+		mock_add.assert_called_once()
+		self.assertTrue(mock_add.call_args.kwargs["ignore_permissions"])
+
+	def test_ignore_permissions_blocked_for_web_request(self):
+		# @dokos `ignore_permissions` must never be controllable by a web caller:
+		# when it arrives via form_dict during a request it is forced to False,
+		# preventing a permission-check bypass over the API.
+		args = {"assign_to": [], "doctype": "ToDo", "name": "dummy"}
+		had_request = hasattr(frappe.local, "request")
+		previous_request = getattr(frappe.local, "request", None)
+		frappe.local.request = object()
+		frappe.local.form_dict["ignore_permissions"] = 1
+		try:
+			with patch.object(frappe.desk.form.assign_to, "_add") as mock_add:
+				frappe.desk.form.assign_to.add(args, ignore_permissions=True)
+		finally:
+			frappe.local.form_dict.pop("ignore_permissions", None)
+			if had_request:
+				frappe.local.request = previous_request
+			else:
+				del frappe.local.request
+
+		mock_add.assert_called_once()
+		self.assertFalse(mock_add.call_args.kwargs["ignore_permissions"])
 
 	def test_assignment_removal(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "test"}).insert()

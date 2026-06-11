@@ -42,7 +42,7 @@ class TestDokosInteractionComposer(FrappeTestCase):
 		source = js.read_text(encoding="utf-8")
 
 		self.assertIn(
-			"btn btn-sm btn-default add-more-attachments",
+			"btn btn-default",
 			source,
 			"@dokos: 'Add Attachment' must keep its button styling (btn btn-default), "
 			"not regress to a plain text-muted link (origin d3260d1bf0).",

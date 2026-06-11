@@ -19,6 +19,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		let $search_element = $(element);
 
 		let search_modal = new frappe.get_modal("Search", "");
+		this.search_modal = search_modal;
 
 		search_modal.removeClass("fade");
 		search_modal.on("shown.bs.modal", () => {
@@ -149,6 +150,8 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 		// Added to aid UI testing of global search
 		input.awesomplete = awesomplete;
+		// Record the instance so the guard above makes re-entry idempotent
+		this.awesomplete = awesomplete;
 
 		$input.on(
 			"input",

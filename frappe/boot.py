@@ -150,8 +150,8 @@ def get_bootinfo():
 	bootinfo.setup_wizard_completed_apps = get_setup_wizard_completed_apps() or []
 	bootinfo.desktop_icon_urls = get_desktop_icon_urls()
 	bootinfo.desktop_icon_style = get_icon_style() or "Subtle"
-	if bootinfo.is_fc_site:
-		bootinfo.site_info = current_site_info()
+	# if bootinfo.is_fc_site: @dokos
+	# 	bootinfo.site_info = current_site_info()
 	return bootinfo
 
 

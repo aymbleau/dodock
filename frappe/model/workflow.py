@@ -140,7 +140,7 @@ def apply_workflow(doc: Document | str | dict, action: str):
 	doc.set(workflow.workflow_state_field, transition.next_state)
 
 	# find settings for the next state
-	next_state = next(d for d in workflow.states if d.state == transition.next_state)
+	next_state = next(d for d in workflow.states if d.state == transition.next_state)  # @dokos
 
 	# update any additional field
 	if next_state.update_field:

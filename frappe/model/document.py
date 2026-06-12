@@ -1012,8 +1012,31 @@ class Document(BaseDocument):
 			for d in self.get_all_children():
 				set_new_name(d)
 
-		self.flags.name_set = True
+		if draft_name and not set_name:  # @dokos: name_after_submit keeps a draft name until submit
+			self.flags.draft_name_set = True
+		else:
+			self.flags.name_set = True
 		assert self.name, "document name must be set after set_new_name"
+
+	def add_submitted_record(
+		self,
+	):  # @dokos: data integrity — record submission date/user (origin a6fe991ba7)
+		if self.meta.is_submittable:
+			self._submitted = now()
+			self._submitted_by = frappe.session.user
+			frappe.db.set_value(self.doctype, self.name, "_submitted", self._submitted, update_modified=False)
+			frappe.db.set_value(
+				self.doctype, self.name, "_submitted_by", self._submitted_by, update_modified=False
+			)
+
+	def register_seal(self):  # @dokos: NF203 document sealing/archiving (origin 03200521f9)
+		if self.meta.is_submittable and self.meta.is_sealed:
+			frappe.enqueue(
+				"frappe.core.doctype.archived_document.archived_document.create_archive",
+				doc=self,
+				queue="long",
+				enqueue_after_commit=True,
+			)
 
 	def get_title(self):
 		"""Get the document title based on title_field or `title` or `name`"""

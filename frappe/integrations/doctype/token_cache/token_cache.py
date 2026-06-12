@@ -56,7 +56,9 @@ class TokenCache(Document):
 		self.access_token = cstr(data.get("access_token", ""))
 		self.expires_in = cint(data.get("expires_in", 0))
 
-		if "refresh_token" in data:
+		# Providers (e.g. Google) omit refresh_token on refresh responses; treat an
+		# empty value as "no change" so a valid stored token is never wiped.
+		if data.get("refresh_token"):  # @dokos
 			self.refresh_token = cstr(data.get("refresh_token"))
 
 		new_scopes = data.get("scope")

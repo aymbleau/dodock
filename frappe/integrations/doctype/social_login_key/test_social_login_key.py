@@ -104,7 +104,7 @@ def make_social_login_key(**kwargs):
 def create_or_update_social_login_key():
 	# used in other tests (connected app, oauth20)
 	try:
-		social_login_key = frappe.get_doc("Social Login Key", "frappe")
+		social_login_key = frappe.get_doc("Social Login Key", "dodock")
 	except frappe.DoesNotExistError:
 		social_login_key = frappe.new_doc("Social Login Key")
 	social_login_key.get_social_login_provider("Dodock", initialize=True)

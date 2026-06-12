@@ -2,7 +2,7 @@
 # License: MIT. See LICENSE
 
 import os
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode, urljoin, urlparse
 
 from oauthlib.oauth2 import BackendApplicationClient
 from requests_oauthlib import OAuth2Session
@@ -62,6 +62,27 @@ class ConnectedApp(Document):
 			"/api/method/frappe.integrations.doctype.connected_app.connected_app.callback/" + self.name
 		)
 		self.redirect_uri = urljoin(base_url, callback_path)
+		self.ensure_google_offline_access()  # @dokos
+
+	def ensure_google_offline_access(self):  # @dokos
+		"""Google issues a refresh_token only when access_type=offline (and
+		prompt=consent to re-issue it) is requested. Default these in for Google
+		Connected Apps so the connection stays long-lasting."""
+		if not self.authorization_uri:
+			return
+		if urlparse(self.authorization_uri).netloc != "accounts.google.com":
+			return
+
+		existing = {param.key for param in self.query_parameters}
+		for key, value in (("access_type", "offline"), ("prompt", "consent")):
+			if key not in existing:
+				self.append("query_parameters", {"key": key, "value": value})
+				frappe.msgprint(
+					_("Added query parameter {0}={1} required for a long-lasting Google connection.").format(
+						key, value
+					),
+					alert=True,
+				)
 
 	def get_oauth2_session(self, user=None, init=False):
 		"""Return an auto-refreshing OAuth2 session which is an extension of a requests.Session()"""
@@ -142,13 +163,24 @@ class ConnectedApp(Document):
 		user = user if user is not None else frappe.session.user
 		token_cache = self.get_token_cache(user)
 		if token_cache and token_cache.is_expired():
+			refresh_token = token_cache.get_password("refresh_token", False)
+			if not refresh_token:  # @dokos
+				self.log_error("Token Refresh Error: no refresh token stored")
+				frappe.throw(
+					_(
+						"No refresh token is stored for Connected App {0}. Re-authorize it with "
+						"offline access (access_type=offline) so a refresh token is issued."
+					).format(self.name),
+					title=_("OAuth Error"),
+				)
+
 			oauth_session = self.get_oauth2_session(user)
 
 			try:
 				token = oauth_session.refresh_token(
 					body=f"redirect_uri={self.redirect_uri}",
 					token_url=self.token_uri,
-					refresh_token=token_cache.get_password("refresh_token", False),
+					refresh_token=refresh_token,
 				)
 			except Exception:
 				self.log_error("Token Refresh Error")

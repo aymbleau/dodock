@@ -72,6 +72,9 @@ class FakeSio:
 		self.emits: list[dict] = []
 		self.manager = self
 
+	def is_connected(self, sid: str, namespace: str | None = None) -> bool:
+		return sid in self.sessions or sid in self.rooms
+
 	def enter_room(self, sid: str, room: str, namespace: str | None = None) -> None:
 		self.rooms.setdefault(sid, set()).add(room)
 

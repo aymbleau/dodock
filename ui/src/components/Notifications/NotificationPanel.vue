@@ -27,6 +27,7 @@ const {
 	notifications,
 	unreadCount,
 	hasNextPage,
+	loading,
 	markAsRead,
 	markAllAsRead,
 	markSeen,
@@ -36,6 +37,7 @@ const {
 	fields: props.fields,
 	pageLength: props.pageLength,
 	appName: props.appName,
+	currentUser: props.currentUser,
 	socket: props.socket,
 });
 
@@ -90,8 +92,8 @@ function onMarkAll() {
 	<div class="flex flex-col bg-surface-white text-ink-gray-9 w-full h-full">
 		<!-- header -->
 		<slot name="header" :unread-count="unreadCount">
-			<div class="flex items-center gap-2 px-4 py-2 border-b">
-				<span class="font-medium mr-auto">{{ title }}</span>
+			<div class="flex items-center gap-2 px-4 py-2 pt-4">
+				<span class="text-lg font-medium mr-auto">{{ title }}</span>
 				<Button
 					v-if="showMarkAllRead"
 					variant="ghost"
@@ -122,13 +124,14 @@ function onMarkAll() {
 		<!-- body -->
 		<div class="flex-1 overflow-y-auto">
 			<template v-if="visibleNotifications.length">
-				<template v-for="n in visibleNotifications" :key="n.name">
+				<template v-for="(n, i) in visibleNotifications" :key="n.name">
 					<!-- fully custom row -->
 					<div v-if="$slots.item" @click="onItemClick(n)">
 						<slot name="item" :notification="n" />
 					</div>
 					<!-- default row -->
 					<NotificationItem
+						:class="i === visibleNotifications.length - 1 ? '' : 'border-b'"
 						v-else
 						:notification="n"
 						:icon="icon?.(n)"
@@ -141,8 +144,10 @@ function onMarkAll() {
 				</div>
 			</template>
 
-			<slot v-else name="empty">
-				<div class="py-12 text-center text-sm text-ink-gray-5">
+			<!-- only show the empty state once a load has settled, so a cold first fetch doesn't
+			     flash "No notifications" before rows arrive (reopens render cached rows instantly) -->
+			<slot v-else-if="!loading" name="empty">
+				<div class="py-12 text-center text-p-sm text-ink-gray-5">
 					No notifications to show
 				</div>
 			</slot>

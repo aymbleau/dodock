@@ -8,6 +8,7 @@ const props = defineProps<{
 	notification: NotificationLog;
 	/** lucide/feather icon name (string) or a Component; omitted => sender avatar */
 	icon?: NotificationIcon;
+	class?: string;
 }>();
 
 const emit = defineEmits<{
@@ -35,12 +36,15 @@ const timeAgo = computed(() => dayjs(props.notification.creation as string).from
 
 <template>
 	<div
-		class="flex gap-3 p-3 border-b last:border-0 cursor-pointer hover:bg-surface-gray-1"
-		:class="{ 'bg-surface-gray-1/40': isUnread }"
+		class="flex items-start gap-2.5 p-3 cursor-pointer hover:bg-surface-gray-1"
+		:class="[isUnread ? 'bg-surface-gray-1/40' : '', props.class]"
 		@click="emit('click', notification)"
 	>
-		<!-- leading visual: sender avatar by default; icon string/Component overrides it -->
-		<div class="relative mt-0.5 flex-shrink-0">
+		<!-- active indicator + leading visual: a black dot sits to the left of the avatar,
+         grouped with it in a flex (mirrors frappe/crm's Notifications.vue). The dot is
+         transparent when read so the avatar keeps its position. -->
+		<div class="mt-1 flex flex-shrink-0 items-center gap-2.5">
+			<span class="size-[6px] rounded-full" :class="{ 'bg-gray-800': isUnread }" />
 			<component :is="iconComponent" v-if="iconComponent" :notification="notification" />
 			<div
 				v-else-if="iconName"
@@ -49,24 +53,19 @@ const timeAgo = computed(() => dayjs(props.notification.creation as string).from
 				<FeatherIcon :name="iconName" class="size-4" />
 			</div>
 			<Avatar v-else :image="notification.from_user_image" :label="avatarLabel" size="lg" />
-			<span
-				v-if="isUnread"
-				class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-surface-blue-3 ring-2 ring-surface-white"
-			/>
 		</div>
 
 		<!-- body -->
 		<div class="min-w-0 flex-1">
-			<div
-				class="text-base leading-snug text-ink-gray-8 [&_b]:font-semibold"
-				v-html="title"
-			/>
+			<!-- text-p-* are frappe-ui's paragraph sizes; they carry the design system's
+           comfortable line-heights (1.5–1.6) instead of the tight 1.15 of plain text-*. -->
+			<div class="text-p-base text-ink-gray-8 [&_b]:font-semibold" v-html="title" />
 			<div
 				v-if="description"
-				class="mt-0.5 text-sm leading-snug text-ink-gray-6 line-clamp-2"
+				class="mt-1 text-p-sm text-ink-gray-6 line-clamp-2"
 				v-html="description"
 			/>
-			<div class="mt-1 text-xs text-ink-gray-5">{{ timeAgo }}</div>
+			<div class="mt-1 text-p-xs text-ink-gray-5">{{ timeAgo }}</div>
 		</div>
 	</div>
 </template>

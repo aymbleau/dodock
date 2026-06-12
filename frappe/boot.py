@@ -4,6 +4,7 @@
 bootstrap client session
 """
 
+import inspect
 import os
 
 import frappe
@@ -186,6 +187,29 @@ def load_conf_settings(bootinfo):
 			bootinfo[key] = frappe.conf.get(key)
 
 
+def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
+	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
+
+	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
+	the argument is passed only when the callback's signature actually accepts one
+	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
+	mask genuine ``TypeError``s raised inside the callback).
+
+	A broken callback in a third-party app must never abort the whole desk boot, so any
+	failure is logged and treated as "no permission" for that app only.
+	"""
+	try:
+		method = frappe.get_attr(has_permission)
+		try:
+			accepts_argument = bool(inspect.signature(method).parameters)
+		except (TypeError, ValueError):
+			accepts_argument = False
+		return bool(method(app_info) if accepts_argument else method())
+	except Exception:
+		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
+		return False
+
+
 def load_desktop_data(bootinfo):
 	from frappe.desk.desktop import get_workspace_sidebar_items
 
@@ -204,12 +228,8 @@ def load_desktop_data(bootinfo):
 		apps = frappe.get_hooks("add_to_apps_screen", app_name=app_name)
 		for app_info in apps or {}:  # @dokos
 			has_permission = app_info.get("has_permission")
-			try:  # @dokos: pass more info for more granular permissions check
-				if has_permission and not frappe.get_attr(has_permission)(app_info):
-					continue
-			except TypeError:
-				if has_permission and not frappe.get_attr(has_permission)():
-					continue
+			if has_permission and not _has_app_screen_permission(has_permission, app_info):
+				continue
 
 			workspaces = (
 				frappe.get_attr(app_info["workspaces"])(allowed_pages, app_info)

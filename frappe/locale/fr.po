@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-11 01:36+0000\n"
+"POT-Creation-Date: 2026-06-12 06:03+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -2101,7 +2101,7 @@ msgstr "Ajouter des paramètres de requête"
 msgid "Add Reply-To header"
 msgstr "Ajouter l'en-tête Reply-To"
 
-#: frappe/core/doctype/user/user.py:949
+#: frappe/core/doctype/user/user.py:952
 msgid "Add Roles"
 msgstr "Ajouter des rôles"
 
@@ -2481,11 +2481,11 @@ msgstr "Administration"
 msgid "Administrator"
 msgstr "Administrateur"
 
-#: frappe/core/doctype/user/user.py:1404
+#: frappe/core/doctype/user/user.py:1407
 msgid "Administrator Logged In"
 msgstr "Administrateur Connecté"
 
-#: frappe/core/doctype/user/user.py:1398
+#: frappe/core/doctype/user/user.py:1401
 #, python-brace-format
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr "L'administrateur a accedé à {0} sur {1} avec l'Adresse IP {2}."
@@ -3175,7 +3175,7 @@ msgstr "Permet à l'utilisateur de consulter le document."
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr "Permet aux utilisateurs d'activer la propriété de masquage pour n'importe quel champ du doctype respectif."
 
-#: frappe/core/doctype/user/user.py:1195
+#: frappe/core/doctype/user/user.py:1198
 msgid "Already Registered"
 msgstr "Déjà Inscrit"
 
@@ -3184,7 +3184,7 @@ msgstr "Déjà Inscrit"
 msgid "Already amended as {0}"
 msgstr "Déjà modifié en {0}"
 
-#: frappe/desk/form/assign_to.py:150
+#: frappe/desk/form/assign_to.py:155
 #, python-brace-format
 msgid "Already in the following Users ToDo list:{0}"
 msgstr "Déjà dans la ToDo list des utilisateurs suivants: {0}"
@@ -3731,7 +3731,7 @@ msgstr "Arial"
 msgid "As a best practice, do not assign the same set of permission rule to different Roles. Instead, set multiple Roles to the same User."
 msgstr "La meilleure pratique est de ne pas attribuer le même ensemble de règle d'autorisation pour différents Rôles. Définissez plutôt plusieurs Rôles à un même utilisateur."
 
-#: frappe/desk/form/assign_to.py:121
+#: frappe/desk/form/assign_to.py:126
 msgid "As document sharing is disabled, please give them the required permissions before assigning."
 msgstr "Le partage de document est désactivé, veuillez donner les bonnes autorisations avant d'assigner quelqu'un."
 
@@ -4838,7 +4838,7 @@ msgstr "Beige"
 msgid "Beta"
 msgstr "Bêta"
 
-#: frappe/core/doctype/user/user.py:1421
+#: frappe/core/doctype/user/user.py:1424
 #: frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "Veuillez ajouter quelques lettres ou un autre mot"
@@ -6179,7 +6179,7 @@ msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un t
 msgid "Choose Existing Card or create New Card"
 msgstr "Sélectionner une carte existante ou créer une nouvelle carte"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:630
+#: frappe/public/js/frappe/views/workspace/workspace.js:631
 msgid "Choose a block or continue typing"
 msgstr "Sélectionnez un bloc ou continuez à écrire"
 
@@ -6339,7 +6339,7 @@ msgstr "Veuillez cliquer sur le lien ci-dessous pour télécharger vos données"
 msgid "Click on the link below to verify your request"
 msgstr "Cliquez sur le lien ci-dessous pour valider vos demande"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:700
+#: frappe/public/js/frappe/views/workspace/workspace.js:701
 #, python-brace-format
 msgid "Click on {0} to edit"
 msgstr "Cliquez sur {0} pour modifier"
@@ -6656,7 +6656,7 @@ msgstr "Le réductible dépend de (JS)"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/public/js/frappe/views/reports/query_report.js:1319
-#: frappe/public/js/frappe/views/workspace/workspace.js:489
+#: frappe/public/js/frappe/views/workspace/workspace.js:490
 #: frappe/public/js/frappe/widgets/widget_dialog.js:561
 #: frappe/public/js/frappe/widgets/widget_dialog.js:709
 #: frappe/website/doctype/color/color.json
@@ -7635,7 +7635,7 @@ msgstr "Cr"
 #: frappe/public/js/frappe/views/file/file_view.js:127
 #: frappe/public/js/frappe/views/interaction.js:20
 #: frappe/public/js/frappe/views/reports/query_report.js:1351
-#: frappe/public/js/frappe/views/workspace/workspace.js:494
+#: frappe/public/js/frappe/views/workspace/workspace.js:495
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "Créer"
@@ -10723,7 +10723,7 @@ msgstr "Déposez-le ici"
 msgid "Dropdowns"
 msgstr "Menus déroulants"
 
-#: frappe/desk/form/assign_to.py:88
+#: frappe/desk/form/assign_to.py:93
 msgctxt "ToDo"
 msgid "Due Date"
 msgstr "Date d'échéance"
@@ -11202,7 +11202,7 @@ msgstr "Compte email désactivé"
 msgid "Email Account Name"
 msgstr "Nom du compte email"
 
-#: frappe/core/doctype/user/user.py:860
+#: frappe/core/doctype/user/user.py:863
 msgid "Email Account added multiple times"
 msgstr "Compte Email ajouté plusieurs fois"
 
@@ -12576,7 +12576,7 @@ msgstr "Outil de collaboration externe"
 
 #. Label of the external_link (Data) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:453
+#: frappe/public/js/frappe/views/workspace/workspace.js:454
 msgid "External Link"
 msgstr "Lien externe"
 
@@ -15327,7 +15327,7 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
 #: frappe/workspace_sidebar/website.json
-#: frappe/www/contact.py:24
+#: frappe/www/contact.py:26
 #: frappe/www/login.html:157
 #: frappe/www/me.html:76
 #: frappe/www/message.html:29
@@ -15520,7 +15520,7 @@ msgstr "Adresse IP"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:484
+#: frappe/public/js/frappe/views/workspace/workspace.js:485
 #: frappe/public/js/frappe/widgets/widget_dialog.js:278
 #: frappe/public/js/frappe/widgets/widget_dialog.js:329
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
@@ -15756,7 +15756,7 @@ msgstr "Si l'utilisateur a accès à Employé et que Rapport est activé, il peu
 msgid "If the user has any role checked, then the user becomes a \"System User\". \"System User\" has access to the desktop"
 msgstr "Si l'utilisateur a un rôle donnant accès au bureau, alors il devient un 'Utilisateur Système'. Les 'Utilisateurs Système' ont accès au bureau."
 
-#: frappe/core/doctype/user/user.py:1265
+#: frappe/core/doctype/user/user.py:1268
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "Si cette adresse e-mail est enregistrée chez nous, nous lui avons envoyé les instructions de réinitialisation du mot de passe. Veuillez vérifier votre boîte de réception."
 
@@ -16862,7 +16862,7 @@ msgstr "Nom de paquet invalide"
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
-#: frappe/core/doctype/user/user.py:1037
+#: frappe/core/doctype/user/user.py:1040
 #: frappe/www/update-password.html:148
 #: frappe/www/update-password.html:169
 #: frappe/www/update-password.html:171
@@ -17029,6 +17029,11 @@ msgstr "Format de champ de filtre invalide : {0}. Utilisez 'fieldname' ou 'link_
 #, python-brace-format
 msgid "Invalid filter: {0}"
 msgstr "Filtre invalide: {0}"
+
+#: frappe/utils/preview.py:34
+#, python-brace-format
+msgid "Invalid format. Supported formats are {0}"
+msgstr "Format invalide. Les formats pris en charge sont {0}"
 
 #: frappe/database/query.py:2314
 #, python-brace-format
@@ -18683,7 +18688,7 @@ msgstr "Titre du Lien"
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:445
+#: frappe/public/js/frappe/views/workspace/workspace.js:446
 #: frappe/public/js/frappe/widgets/widget_dialog.js:292
 #: frappe/public/js/frappe/widgets/widget_dialog.js:438
 msgid "Link To"
@@ -18701,7 +18706,7 @@ msgstr "'Lié à' à la ligne"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:437
+#: frappe/public/js/frappe/views/workspace/workspace.js:438
 #: frappe/public/js/frappe/widgets/widget_dialog.js:284
 msgid "Link Type"
 msgstr "Type de lien"
@@ -19940,7 +19945,7 @@ msgstr "Champs Manquants"
 msgid "Missing Filters Required"
 msgstr "Filtres manquants obligatoires"
 
-#: frappe/desk/form/assign_to.py:123
+#: frappe/desk/form/assign_to.py:128
 msgid "Missing Permission"
 msgstr "Autorisations manquantes"
 
@@ -20717,7 +20722,7 @@ msgstr "Nouveaux liens"
 msgid "New Mention on {0}"
 msgstr "Nouvelle mention sur {0}"
 
-#: frappe/www/contact.py:67
+#: frappe/www/contact.py:68
 msgid "New Message from Website Contact Page"
 msgstr "Nouveau Message depuis la Page Contact du Site Web"
 
@@ -20783,7 +20788,7 @@ msgstr "Nouvelle valeur"
 msgid "New Workflow Name"
 msgstr "Nom du nouveau circuit de validation"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:417
+#: frappe/public/js/frappe/views/workspace/workspace.js:418
 msgid "New Workspace"
 msgstr "Nouvel espace de travail"
 
@@ -20814,7 +20819,7 @@ msgstr "Liste de chaînes séparées par des sauts de ligne représentant les mo
 msgid "New password cannot be same as old password"
 msgstr "Le nouveau mot de passe ne peut pas être identique au précédent mot de passe"
 
-#: frappe/core/doctype/user/user.py:1035
+#: frappe/core/doctype/user/user.py:1038
 msgid "New password cannot be the same as your current password. Please choose a different password."
 msgstr "Le nouveau mot de passe ne peut pas être identique à votre mot de passe actuel. Veuillez choisir un mot de passe différent."
 
@@ -20881,7 +20886,7 @@ msgstr "Nouveau {0} : {1}"
 msgid "New {} releases for the following apps are available"
 msgstr "De nouvelles {} versions pour les applications suivantes sont disponibles"
 
-#: frappe/core/doctype/user/user.py:945
+#: frappe/core/doctype/user/user.py:948
 #, python-brace-format
 msgid "Newly created user {0} has no roles enabled."
 msgstr "Le nouvel utilisateur {0} n'a aucun rôle activé."
@@ -21192,7 +21197,7 @@ msgstr "Aucun Résultat"
 msgid "No Results found"
 msgstr "Aucun résultat trouvé"
 
-#: frappe/core/doctype/user/user.py:946
+#: frappe/core/doctype/user/user.py:949
 msgid "No Roles Specified"
 msgstr "Aucun rôle attribué"
 
@@ -21212,6 +21217,11 @@ msgstr "Aucune suggestion"
 #: frappe/public/js/frappe/list/base_list.js:1103
 msgid "No Tags"
 msgstr "Aucune étiquette"
+
+#: frappe/www/login.py:183
+#, python-brace-format
+msgid "No active user found with email address {0}"
+msgstr "Aucun utilisateur actif trouvé avec l'adresse e-mail {0}"
 
 #: frappe/core/page/permission_manager/permission_manager.js:636
 msgid "No activity recorded yet."
@@ -21245,7 +21255,7 @@ msgstr "Aucun bouton"
 msgid "No changes in document"
 msgstr "Document inchangé"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:741
+#: frappe/public/js/frappe/views/workspace/workspace.js:742
 msgid "No changes made"
 msgstr "Aucun changement effectué"
 
@@ -21599,7 +21609,7 @@ msgstr "Copies normalisées"
 msgid "Normalized Query"
 msgstr "Requête normalisée"
 
-#: frappe/core/doctype/user/user.py:1190
+#: frappe/core/doctype/user/user.py:1193
 #: frappe/utils/oauth.py:305
 msgid "Not Allowed"
 msgstr "Non Autorisé"
@@ -22524,7 +22534,7 @@ msgstr "Seuls les types de documents standards peuvent être personnalisés depu
 msgid "Only the Administrator can delete a standard DocType."
 msgstr "Seul l'administrateur peut supprimer un type de document standard."
 
-#: frappe/desk/form/assign_to.py:219
+#: frappe/desk/form/assign_to.py:224
 msgid "Only the assignee can complete this to-do."
 msgstr "Seul la personne assignée peut compléter cette to-do."
 
@@ -23227,7 +23237,7 @@ msgstr "Paramètres"
 
 #: frappe/public/js/frappe/model/model.js:143
 #: frappe/public/js/frappe/ui/filters/field_select.js:103
-#: frappe/public/js/frappe/views/workspace/workspace.js:461
+#: frappe/public/js/frappe/views/workspace/workspace.js:462
 msgid "Parent"
 msgstr "Parent"
 
@@ -23374,7 +23384,7 @@ msgid "Password"
 msgstr "Mot de passe"
 
 #: frappe/core/doctype/user/user.py:549
-#: frappe/core/doctype/user/user.py:1267
+#: frappe/core/doctype/user/user.py:1270
 msgid "Password Reset"
 msgstr "Réinitialisation du Mot de Passe"
 
@@ -23417,7 +23427,7 @@ msgstr "Mot de passe manquant dans le compte email"
 msgid "Password not found for {0} {1} {2}"
 msgstr "Mot de passe non trouvé pour {0} {1} {2}"
 
-#: frappe/core/doctype/user/user.py:1438
+#: frappe/core/doctype/user/user.py:1441
 msgid "Password requirements not met"
 msgstr "Exigences de mot de passe non satisfaites"
 
@@ -23429,7 +23439,7 @@ msgstr "Mot de passe défini"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "La taille du mot de passe dépasse la taille maximum autorisée"
 
-#: frappe/core/doctype/user/user.py:1016
+#: frappe/core/doctype/user/user.py:1019
 msgid "Password size exceeded the maximum allowed size."
 msgstr "La taille du mot de passe dépasse la taille maximum autorisée."
 
@@ -23944,7 +23954,7 @@ msgstr "Veuillez d'abord ajouter une adresse e-mail à ce contact."
 msgid "Please adjust filters to include some data"
 msgstr "Veuillez ajuster les filtres pour inclure des données"
 
-#: frappe/core/doctype/user/user.py:1238
+#: frappe/core/doctype/user/user.py:1241
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Veuillez demander à votre administrateur de vérifier votre inscription"
 
@@ -23974,7 +23984,7 @@ msgstr "Veuillez vérifier les valeurs des filtres définis pour le graphique du
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Veuillez vérifier la valeur de \"Récupérer depuis le champ\" définie pour le champ {0}"
 
-#: frappe/core/doctype/user/user.py:1236
+#: frappe/core/doctype/user/user.py:1239
 msgid "Please check your email for verification"
 msgstr "Veuillez vérifier votre email pour validation"
 
@@ -24979,7 +24989,7 @@ msgstr "L'impression a échoué"
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
 #: frappe/desk/doctype/todo/todo.json
-#: frappe/desk/form/assign_to.py:91
+#: frappe/desk/form/assign_to.py:96
 #: frappe/desk/report/todo/todo.py:38
 #: frappe/email/doctype/email_queue/email_queue.json
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:224
@@ -25143,7 +25153,7 @@ msgstr "Nom du fournisseur"
 #: frappe/desk/doctype/note/note_list.js:6
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/public/js/frappe/views/interaction.js:88
-#: frappe/public/js/frappe/views/workspace/workspace.js:467
+#: frappe/public/js/frappe/views/workspace/workspace.js:468
 msgid "Public"
 msgstr "Public"
 
@@ -25681,8 +25691,8 @@ msgstr "Mode lecture"
 msgid "Read the documentation to know more"
 msgstr "Lisez la documentation pour en savoir plus"
 
-#: frappe/utils/safe_exec.py:667
-#: frappe/utils/safe_exec.py:678
+#: frappe/utils/safe_exec.py:665
+#: frappe/utils/safe_exec.py:676
 msgid "Read-Only queries are allowed"
 msgstr "Seules les requêtes en lecture seule sont autorisées"
 
@@ -26202,7 +26212,7 @@ msgstr "Actualisation"
 msgid "Refreshing..."
 msgstr "Actualisation..."
 
-#: frappe/core/doctype/user/user.py:1197
+#: frappe/core/doctype/user/user.py:1200
 msgid "Registered but disabled"
 msgstr "Enregistré mais Désactivé"
 
@@ -27867,7 +27877,7 @@ msgstr "Enregistrer le document"
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_classic.js:902
 #: frappe/public/js/frappe/form/toolbar.js:320
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:933
-#: frappe/public/js/frappe/views/workspace/workspace.js:763
+#: frappe/public/js/frappe/views/workspace/workspace.js:764
 #: frappe/public/js/print_format_builder/stores/index.js:168
 msgid "Saved"
 msgstr "Enregistré"
@@ -28366,7 +28376,7 @@ msgstr "Section avec vidéos"
 msgid "Section:"
 msgstr "Section :"
 
-#: frappe/core/doctype/user/user.py:1603
+#: frappe/core/doctype/user/user.py:1606
 msgid "Security Alert: Your account is being impersonated"
 msgstr "Alerte de sécurité : Votre compte fait l'objet d'une usurpation d'identité"
 
@@ -28979,7 +28989,7 @@ msgstr "Envoyer un lien de connexion"
 msgid "Send me a copy"
 msgstr "M'envoyer une copie"
 
-#: frappe/core/doctype/user/user.py:1156
+#: frappe/core/doctype/user/user.py:1159
 msgid "Send me a new link"
 msgstr "Envoyer un nouveau lien"
 
@@ -29646,7 +29656,7 @@ msgstr "Partager {0} avec"
 msgid "Shared"
 msgstr "Partagé"
 
-#: frappe/desk/form/assign_to.py:145
+#: frappe/desk/form/assign_to.py:150
 #, python-brace-format
 msgid "Shared with the following Users with Read access:{0}"
 msgstr "Partagé avec les utilisateurs suivants en lecture seule: {0}"
@@ -30178,7 +30188,7 @@ msgstr "S'inscrire"
 msgid "Sign Up and Confirmation"
 msgstr "Inscription et confirmation"
 
-#: frappe/core/doctype/user/user.py:1190
+#: frappe/core/doctype/user/user.py:1193
 msgid "Sign Up is disabled"
 msgstr "L'inscription est désactivée"
 
@@ -31429,7 +31439,7 @@ msgstr "{0} importé avec succès"
 msgid "Successfully imported {0} out of {1} records."
 msgstr "{0} documents sur {1} importés avec succès."
 
-#: frappe/core/doctype/user/user.py:1622
+#: frappe/core/doctype/user/user.py:1625
 msgid "Successfully signed out"
 msgstr "Déconnexion réussie"
 
@@ -31456,7 +31466,7 @@ msgstr "Suggérer des optimisations"
 msgid "Suggested Indexes"
 msgstr "Indexes suggérés"
 
-#: frappe/core/doctype/user/user.py:841
+#: frappe/core/doctype/user/user.py:844
 #, python-brace-format
 msgid "Suggested Username: {0}"
 msgstr "Nom d'Utilisateur Suggéré : {0}"
@@ -32224,7 +32234,7 @@ msgstr "Modèle introuvable"
 msgid "Templates"
 msgstr "Modèles"
 
-#: frappe/core/doctype/user/user.py:1203
+#: frappe/core/doctype/user/user.py:1206
 msgid "Temporarily Disabled"
 msgstr "Désactivé temporairement"
 
@@ -32312,7 +32322,7 @@ msgstr "Taille du texte"
 msgid "Thank you"
 msgstr "Merci"
 
-#: frappe/www/contact.py:46
+#: frappe/www/contact.py:47
 #, python-brace-format
 msgid ""
 "Thank you for reaching out to us. We will get back to you at the earliest.\n"
@@ -32592,11 +32602,11 @@ msgstr ""
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr "Le rapport que vous avez demandé a été généré.<br><br>Cliquez ici pour télécharger :<br><a href='{0}'>{0}</a><br><br>Ce lien expirera dans {1} heures."
 
-#: frappe/core/doctype/user/user.py:1161
+#: frappe/core/doctype/user/user.py:1164
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Le lien de réinitialisation du mot de passe a déjà été utilisé ou n'est pas valide."
 
-#: frappe/core/doctype/user/user.py:1153
+#: frappe/core/doctype/user/user.py:1156
 msgid "The reset password link has expired"
 msgstr "Le lien de réinitialisation du mot de passe a expiré"
 
@@ -33205,7 +33215,7 @@ msgstr "Cette action réinitialisera ce tour et l'affichera pour tous les utilis
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "Cela mettra fin à la tâche immédiatement et pourrait être dangereux, êtes-vous sûr ?"
 
-#: frappe/core/doctype/user/user.py:1453
+#: frappe/core/doctype/user/user.py:1456
 msgid "Throttled"
 msgstr "Limité"
 
@@ -33471,7 +33481,7 @@ msgstr "Astuce : Essayez la nouvelle console déroulante en utilisant"
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/public/js/frappe/views/letter.js:40
-#: frappe/public/js/frappe/views/workspace/workspace.js:420
+#: frappe/public/js/frappe/views/workspace/workspace.js:421
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:91
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:351
 #: frappe/website/doctype/discussion_topic/discussion_topic.json
@@ -33782,7 +33792,7 @@ msgstr "Trop de tâches en arrière-plan en file d'attente ({0}). Veuillez rées
 msgid "Too many requests. Please try again later."
 msgstr "Trop de requêtes. Veuillez réessayer plus tard."
 
-#: frappe/core/doctype/user/user.py:1205
+#: frappe/core/doctype/user/user.py:1208
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "Trop d'utilisateurs se sont inscrits récemment, du coup l'inscription est désactivée. Veuillez essayer à nouveau dans une heure"
 
@@ -34228,7 +34238,7 @@ msgstr "Méthode d'Authentification à Double Facteur"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/file/file_view.js:391
-#: frappe/public/js/frappe/views/workspace/workspace.js:426
+#: frappe/public/js/frappe/views/workspace/workspace.js:427
 #: frappe/public/js/frappe/widgets/widget_dialog.js:415
 #: frappe/website/doctype/web_template/web_template.json
 #: frappe/www/attribution.html:35
@@ -34607,8 +34617,8 @@ msgstr "Non Lus"
 msgid "Unread Notification Sent"
 msgstr "Notification pour 'non lu' envoyée"
 
-#: frappe/utils/safe_exec.py:668
-#: frappe/utils/safe_exec.py:679
+#: frappe/utils/safe_exec.py:666
+#: frappe/utils/safe_exec.py:677
 msgid "Unsafe SQL query"
 msgstr "Requête SQL non sécurisée"
 
@@ -35378,17 +35388,12 @@ msgstr "Forcer l'utilisateur à choisir un masque de numérotation"
 msgid "User permission already exists"
 msgstr "La Restriction utilisateur existe déjà"
 
-#: frappe/www/login.py:183
-#, python-brace-format
-msgid "User with email address {0} does not exist"
-msgstr "L'utilisateur avec l'adresse email {0} n'existe pas"
-
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.py:228
 #, python-brace-format
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "Utilisateur avec email: {0} n'existe pas dans le système. Veuillez demander à votre 'Administrateur système' de créer cet utilisateur pour vous."
 
-#: frappe/core/doctype/user/user.py:642
+#: frappe/core/doctype/user/user.py:645
 #, python-brace-format
 msgid "User {0} cannot be deleted"
 msgstr "Utilisateur {0} ne peut pas être supprimé"
@@ -35398,7 +35403,7 @@ msgstr "Utilisateur {0} ne peut pas être supprimé"
 msgid "User {0} cannot be disabled"
 msgstr "Utilisateur {0} ne peut pas être désactivé"
 
-#: frappe/core/doctype/user/user.py:713
+#: frappe/core/doctype/user/user.py:716
 #, python-brace-format
 msgid "User {0} cannot be renamed"
 msgstr "Utilisateur {0} ne peut pas être renommé"
@@ -35424,12 +35429,12 @@ msgstr "L'utilisateur {0} n'a pas l'autorisation de créer un espace de travail.
 msgid "User {0} has requested for data deletion"
 msgstr "L'utilisateur {0} a demandé la suppression de ses données"
 
-#: frappe/core/doctype/user/user.py:1598
+#: frappe/core/doctype/user/user.py:1601
 #, python-brace-format
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "L'utilisateur {0} a commencé une session d'usurpation d'identité en tant que vous. <br><br><b>Raison fournie :</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1580
+#: frappe/core/doctype/user/user.py:1583
 #, python-brace-format
 msgid "User {0} impersonated as {1}"
 msgstr "Emprunt d'identité : {0} s'est connecté⋅e en tant que {1}"
@@ -35445,7 +35450,7 @@ msgstr "Utilisateur {0} est désactivé"
 msgid "User {0} is disabled. Please contact your System Manager."
 msgstr "L'utilisateur {0} est désactivé. Veuillez contacter votre responsable système."
 
-#: frappe/desk/form/assign_to.py:117
+#: frappe/desk/form/assign_to.py:122
 #, python-brace-format
 msgid "User {0} is not permitted to access this document."
 msgstr "L'utilisateur {0} n'est pas autorisé à accéder à ce document."
@@ -35463,7 +35468,7 @@ msgstr "URI des informations utilisateur"
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: frappe/core/doctype/user/user.py:802
+#: frappe/core/doctype/user/user.py:805
 #, python-brace-format
 msgid "Username {0} already exists"
 msgstr "Nom d'Utilisateur {0} existe déjà"
@@ -36052,7 +36057,7 @@ msgstr "Nous avons reçu votre demande de téléchargement des données associé
 msgid "We would like to thank the authors of these packages for their contribution."
 msgstr "Nous remercions les auteurs de ces paquets pour leurs contributions."
 
-#: frappe/www/contact.py:56
+#: frappe/www/contact.py:57
 msgid "We've received your query!"
 msgstr "Nous avons bien reçu votre demande"
 
@@ -36482,7 +36487,7 @@ msgstr "Email de bienvenue envoyé"
 msgid "Welcome to Frappe!"
 msgstr "Bienvenue sur Frappe !"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:689
+#: frappe/public/js/frappe/views/workspace/workspace.js:690
 #, python-brace-format
 msgid "Welcome to the {0} workspace"
 msgstr "Bienvenue dans l'espace de travail {0}"
@@ -36846,7 +36851,7 @@ msgstr "Espace de travail ajouté au bureau"
 msgid "Workspace not found"
 msgstr "Espace de travail introuvable"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:567
+#: frappe/public/js/frappe/views/workspace/workspace.js:568
 #, python-brace-format
 msgid "Workspace {0} created"
 msgstr "L'espace de travail {0} a été créé"
@@ -37083,8 +37088,8 @@ msgstr "Vous n'êtes pas autorisé à exporter le doctype {}"
 
 #: frappe/automation/doctype/assignment_rule/assignment_rule.py:235
 #: frappe/desk/doctype/tag/tag.py:51
-#: frappe/desk/form/assign_to.py:158
-#: frappe/desk/form/assign_to.py:202
+#: frappe/desk/form/assign_to.py:163
+#: frappe/desk/form/assign_to.py:207
 #: frappe/utils/print_format.py:59
 msgid "You are not allowed to perform bulk actions"
 msgstr "Vous n'êtes pas autorisé à effectuer des actions groupées"
@@ -37419,7 +37424,7 @@ msgstr "Vous n'avez pas l'autorisation d'accéder à ce document"
 msgid "You have a new message from:"
 msgstr "Vous avez un nouveau message de :"
 
-#: frappe/desk/form/assign_to.py:83
+#: frappe/desk/form/assign_to.py:88
 #, python-brace-format
 msgid "You have been assigned to {0} {1}"
 msgstr "Le document {0} {1} vous a été attribué"
@@ -37667,7 +37672,7 @@ msgstr "Votre compte à été effacé."
 msgid "Your account has been locked and will resume after {0} seconds"
 msgstr "Votre compte a été verrouillé et reprendra après {0} secondes"
 
-#: frappe/desk/form/assign_to.py:300
+#: frappe/desk/form/assign_to.py:305
 #, python-brace-format
 msgid "Your assignment on {0} {1} has been removed by {2}"
 msgstr "Votre attribution au document {1} ({0}) a été supprimée par {2}"
@@ -37978,7 +37983,7 @@ msgstr "supprimer"
 msgid "descending"
 msgstr "descendant"
 
-#: frappe/desk/form/assign_to.py:84
+#: frappe/desk/form/assign_to.py:89
 msgid "doctype"
 msgstr "type de document"
 
@@ -38562,7 +38567,7 @@ msgstr "Twitter"
 msgid "use % as wildcard"
 msgstr "utilisez % comme joker"
 
-#: frappe/core/doctype/user/user.py:606
+#: frappe/core/doctype/user/user.py:609
 msgid "user"
 msgstr "utilisateur"
 
@@ -38883,7 +38888,7 @@ msgstr "{0} sont requises"
 msgid "{0} assigned"
 msgstr "{0} assigné(s)"
 
-#: frappe/desk/form/assign_to.py:307
+#: frappe/desk/form/assign_to.py:312
 #, python-brace-format
 msgid "{0} assigned a new task {1} {2} to you"
 msgstr "{0} vous a attribué la tâche {1} {2}"
@@ -39375,7 +39380,7 @@ msgstr "{0} est {1}"
 msgid "{0} items selected"
 msgstr "{0} éléments sélectionnés"
 
-#: frappe/core/doctype/user/user.py:1589
+#: frappe/core/doctype/user/user.py:1592
 #, python-brace-format
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"

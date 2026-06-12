@@ -19,6 +19,18 @@ Formatters
   (origin ccffcea380; the marker was dropped by upstream port #39892 which
   replaced the block with escape_html(safe_decode(value)).replace — a non-str
   value flows through both unchanged and crashes on .replace).
+
+Server Scripts / safe_exec
+- exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
+  (the `# @dokos` line was dropped by the render/exec separation refactor #39891
+  which rebuilt the exec namespace from a fresh literal; server scripts calling
+  frappe.redirect_to_message break with AttributeError on the safe namespace).
+
+Document lifecycle (data integrity / NF203 sealing)
+- Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
+  (origin a6fe991ba7); Document.register_seal() archives sealed submittables
+  (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
+  method bodies while leaving the call sites -> AttributeError on every submit.
 """
 
 from pathlib import Path
@@ -80,3 +92,59 @@ class TestDokosFormatValueResilience(FrappeTestCase):
 	def test_html_is_escaped(self):
 		# Upstream #39892 escaping (XSS hardening) must be preserved.
 		self.assertEqual(format_value("<b>x</b>", {"fieldtype": "Text"}), "&lt;b&gt;x&lt;/b&gt;")
+
+
+class TestDokosSafeExecNamespace(FrappeTestCase):
+	"""@dokos: server scripts must keep access to frappe.redirect_to_message in safe_exec.
+
+	The exec namespace exposes ``frappe.redirect_to_message`` (``# @dokos``) so that
+	server scripts can redirect with a message. The render/exec separation refactor
+	(#39891) rebuilt ``exec_safe_globals`` from a fresh ``NamespaceDict`` literal and
+	dropped the line. Server scripts calling ``frappe.redirect_to_message(...)`` then
+	raise ``AttributeError`` on the restricted namespace. This guard fails if the
+	exposure is dropped again.
+	"""
+
+	def test_redirect_to_message_exposed_in_exec_namespace(self):
+		from frappe.utils.safe_exec import exec_safe_globals
+
+		safe_globals = exec_safe_globals()
+		self.assertIn(
+			"redirect_to_message",
+			safe_globals.frappe,
+			"@dokos: frappe.redirect_to_message must stay exposed to server scripts (exec_safe_globals).",
+		)
+		self.assertIs(safe_globals.frappe.redirect_to_message, frappe.redirect_to_message)
+
+
+class TestDokosSubmitLifecycle(FrappeTestCase):
+	"""@dokos: submit must record submission metadata and seal sealed submittables.
+
+	``Document.add_submitted_record`` (origin a6fe991ba7) writes ``_submitted`` /
+	``_submitted_by`` on submit; ``Document.register_seal`` (origin 03200521f9) enqueues
+	archiving for sealed submittables. Both are invoked from ``_save`` on submit. The
+	render/exec separation branch (#39891) deleted both method bodies but left the call
+	sites, so every submit of a submittable doctype raised ``AttributeError``. This guard
+	fails if either method is dropped again.
+	"""
+
+	def test_submit_lifecycle_methods_exist(self):
+		from frappe.model.document import Document
+
+		self.assertTrue(
+			hasattr(Document, "add_submitted_record"),
+			"@dokos: Document.add_submitted_record() was dropped — submit will crash "
+			"(call site in _save remains).",
+		)
+		self.assertTrue(
+			hasattr(Document, "register_seal"),
+			"@dokos: Document.register_seal() was dropped — submit will crash (call site in _save remains).",
+		)
+
+	def test_add_submitted_record_is_noop_for_non_submittable(self):
+		# A non-submittable doc must pass through without raising — proving the method
+		# exists and guards on is_submittable rather than crashing the call site.
+		doc = frappe.new_doc("ToDo")
+		doc.description = "guard"
+		doc.add_submitted_record()
+		doc.register_seal()

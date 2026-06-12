@@ -552,6 +552,8 @@ class Document(BaseDocument):
 			super().__init__(d)
 		self.flags.pop("ignore_children", None)
 
+		assert self.name, "document must have a name after loading from db"
+
 		self.load_children_from_db()
 
 		# sometimes __setup__ can depend on child values, hence calling again at the end
@@ -1010,12 +1012,15 @@ class Document(BaseDocument):
 			for d in self.get_all_children():
 				set_new_name(d)
 
-		if draft_name and not set_name:
+		if draft_name and not set_name:  # @dokos: name_after_submit keeps a draft name until submit
 			self.flags.draft_name_set = True
 		else:
 			self.flags.name_set = True
+		assert self.name, "document name must be set after set_new_name"
 
-	def add_submitted_record(self):
+	def add_submitted_record(
+		self,
+	):  # @dokos: data integrity — record submission date/user (origin a6fe991ba7)
 		if self.meta.is_submittable:
 			self._submitted = now()
 			self._submitted_by = frappe.session.user
@@ -1024,7 +1029,7 @@ class Document(BaseDocument):
 				self.doctype, self.name, "_submitted_by", self._submitted_by, update_modified=False
 			)
 
-	def register_seal(self):
+	def register_seal(self):  # @dokos: NF203 document sealing/archiving (origin 03200521f9)
 		if self.meta.is_submittable and self.meta.is_sealed:
 			frappe.enqueue(
 				"frappe.core.doctype.archived_document.archived_document.create_archive",
@@ -1393,6 +1398,12 @@ class Document(BaseDocument):
 		- Submit (1) > Cancel (2)
 
 		"""
+		assert from_docstatus in (
+			DocStatus.DRAFT,
+			DocStatus.SUBMITTED,
+			DocStatus.CANCELLED,
+		), "from_docstatus must be a valid docstatus (0, 1, or 2)"
+
 		if self.flags.skip_docstatus_validation:
 			return
 
@@ -2581,8 +2592,8 @@ class LazyChildTable:
 		fieldname = self.fieldname
 		__dict = doc.__dict__
 		assert fieldname not in __dict, "Descriptor should not override existing values"
-		children = doc._load_child_table_from_db(fieldname, self.doctype) or []
 		__dict[fieldname] = []
+		children = doc._load_child_table_from_db(fieldname, self.doctype) or []
 		# Update __dict__ and convert to Document objects
 		doc.extend(fieldname, children)
 		return __dict[fieldname]

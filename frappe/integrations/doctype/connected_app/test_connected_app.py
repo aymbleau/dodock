@@ -123,6 +123,35 @@ class TestConnectedApp(IntegrationTestCase):
 		resp = oauth2_session.get(urljoin(self.base_url, "/api/method/frappe.auth.get_logged_user"))
 		self.assertEqual(resp.json().get("message"), self.user_name)
 
+	def test_google_offline_access_defaults(self):  # @dokos
+		"""A Connected App targeting Google must auto-add the offline-access params."""
+		self.connected_app.query_parameters = []
+		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
+		self.connected_app.save()
+
+		params = {param.key: param.value for param in self.connected_app.query_parameters}
+		self.assertEqual(params.get("access_type"), "offline")
+		self.assertEqual(params.get("prompt"), "consent")
+
+		# Re-saving must not duplicate them
+		self.connected_app.save()
+		access_type_params = [p for p in self.connected_app.query_parameters if p.key == "access_type"]
+		self.assertEqual(len(access_type_params), 1)
+
+	def test_get_active_token_without_refresh_token(self):  # @dokos
+		"""An expired token with no stored refresh_token surfaces an actionable error."""
+		token_cache = frappe.new_doc("Token Cache")
+		token_cache.user = self.user_name
+		token_cache.connected_app = self.connected_app.name
+		token_cache.update_data(
+			{"access_token": "expired-access-token", "token_type": "bearer", "expires_in": -100}
+		)
+		self.token_cache = token_cache
+
+		self.assertTrue(token_cache.is_expired())
+		with self.assertRaises(frappe.ValidationError):
+			self.connected_app.get_active_token(self.user_name)
+
 	def tearDown(self):
 		time.sleep(2)  # @dokos
 

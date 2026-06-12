@@ -28,6 +28,34 @@ class TestTokenCache(IntegrationTestCase):
 			}
 		)
 
+	def test_update_data_keeps_refresh_token_when_omitted(self):  # @dokos
+		"""A refresh response without a refresh_token (e.g. Google) must not wipe the stored one."""
+		self.token_cache.update_data(
+			{
+				"access_token": "initial-access-token",
+				"refresh_token": "stored-refresh-token",
+				"token_type": "bearer",
+				"expires_in": 2000,
+			}
+		)
+
+		# Refresh response omitting the refresh_token entirely
+		self.token_cache.update_data(
+			{"access_token": "refreshed-access-token", "token_type": "bearer", "expires_in": 2000}
+		)
+		self.assertEqual(self.token_cache.get_password("refresh_token"), "stored-refresh-token")
+
+		# Refresh response carrying an empty refresh_token
+		self.token_cache.update_data(
+			{
+				"access_token": "refreshed-access-token-2",
+				"refresh_token": None,
+				"token_type": "bearer",
+				"expires_in": 2000,
+			}
+		)
+		self.assertEqual(self.token_cache.get_password("refresh_token"), "stored-refresh-token")
+
 	def test_get_expires_in(self):
 		self.token_cache.get_expires_in()
 

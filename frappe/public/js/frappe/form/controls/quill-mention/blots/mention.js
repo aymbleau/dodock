@@ -10,6 +10,10 @@ class MentionBlot extends Embed {
 		denotationChar.innerHTML = data.denotationChar;
 		node.appendChild(denotationChar);
 		const valueSpan = document.createElement("span");
+		// `data.value` is trusted, pre-escaped HTML built in QuillMention.getItemData()
+		// (it may wrap the label in a <a class="mention-link"> for linked mentions).
+		// Do not switch this to textContent — it would break link rendering. The
+		// untrusted parts (display name, href) are HTML-escaped at the source.
 		valueSpan.innerHTML = data.value;
 		node.appendChild(valueSpan);
 		if (data.isGroup === "true") {

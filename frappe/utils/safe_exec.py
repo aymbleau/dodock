@@ -157,7 +157,7 @@ def safe_eval(code, eval_globals=None, eval_locals=None):
 
 
 def _validate_safe_eval_syntax(code):
-	BLOCKED_NODES = (ast.NamedExpr,)
+	BLOCKED_NODES = (ast.NamedExpr, ast.Lambda)
 
 	tree = ast.parse(code, mode="eval")
 	for node in ast.walk(tree):
@@ -193,10 +193,8 @@ def safe_exec_flags(script):  # @dokos
 			frappe.flags.in_safe_exec = False
 
 
-def get_doc_as_dict(doctype, name):
-	assert isinstance(doctype, str)
-	assert isinstance(name, (str, int))
-	return frappe.get_doc(doctype, name).as_dict()
+def get_doc_as_dict(*args, **kwargs):
+	return frappe.get_doc(*args, **kwargs).as_dict()
 
 
 def safer_get_last_doc(*args, **kwargs):
@@ -235,12 +233,44 @@ def safe_get_all(*args, **kwargs):
 	return safe_get_list(*args, **kwargs)
 
 
+class DehydratedMeta(frappe._dict):  # @dokos
+	"""Read-only, dict-backed stand-in for ``Meta`` returned to the sandbox.
+
+	``frappe.get_meta()`` is dehydrated to plain data in the safe namespace so a
+	live ``Meta`` object (with methods that reach into the system) is never
+	exposed to server scripts / jinja. Templates such as print formats still
+	legitimately call ``meta.get_field(...)``, so we re-expose the common
+	read-only field lookups over the already-dehydrated data.
+	"""
+
+	def get_field(self, fieldname):
+		return next((df for df in self.get("fields") or [] if df.get("fieldname") == fieldname), None)
+
+	def has_field(self, fieldname):
+		return self.get_field(fieldname) is not None
+
+	def get_options(self, fieldname):
+		df = self.get_field(fieldname)
+		return df.get("options") if df else None
+
+	def get_label(self, fieldname):
+		from frappe.model.meta import DEFAULT_FIELD_LABELS
+
+		if df := self.get_field(fieldname):
+			return df.get("label")
+
+		if fieldname in DEFAULT_FIELD_LABELS:
+			return str(DEFAULT_FIELD_LABELS[fieldname])
+
+		return "No Label"
+
+
 def safer_get_meta(doctype, cached=True):
 	assert isinstance(doctype, str)
 	assert isinstance(cached, bool)
 
 	doc = frappe.get_meta(doctype, cached=cached)
-	return doc.as_dict() if doc else None
+	return DehydratedMeta(doc.as_dict()) if doc else None  # @dokos: keep meta.get_field() usable in templates
 
 
 def safer_log_error(
@@ -377,6 +407,7 @@ def render_safe_globals():
 			user=user,
 			get_fullname=frappe.utils.get_fullname,
 			get_gravatar=frappe.utils.get_gravatar_url,
+			get_identicon=frappe.utils.get_identicon,
 			full_name=frappe.local.session.data.full_name
 			if getattr(frappe.local, "session", None) and getattr(frappe.local.session, "data", None)
 			else "Guest",

@@ -154,17 +154,21 @@ class Mention {
 	}
 
 	getItemData() {
-		const itemLink = this.mentionList.childNodes[this.itemIndex].dataset.link;
+		const node = this.mentionList.childNodes[this.itemIndex];
+		const itemLink = node.dataset.link;
+		// The mention blot renders `value` as innerHTML, so any data interpolated
+		// here must be HTML-escaped to prevent stored XSS via crafted names/links.
+		const label = frappe.utils.escape_html(node.dataset.value);
 		return {
-			id: this.mentionList.childNodes[this.itemIndex].dataset.id,
+			id: node.dataset.id,
 			value: itemLink
-				? `<a class="mention-link" href="${itemLink}" target="_blank">${
-						this.mentionList.childNodes[this.itemIndex].dataset.value
-				  }`
-				: this.mentionList.childNodes[this.itemIndex].dataset.value,
+				? `<a class="mention-link" href="${frappe.utils.escape_html(
+						itemLink
+				  )}" target="_blank">${label}</a>`
+				: label,
 			link: itemLink || null,
-			denotationChar: this.mentionList.childNodes[this.itemIndex].dataset.denotationChar,
-			isGroup: this.mentionList.childNodes[this.itemIndex].dataset.isGroup,
+			denotationChar: node.dataset.denotationChar,
+			isGroup: node.dataset.isGroup,
 		};
 	}
 

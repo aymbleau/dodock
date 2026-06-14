@@ -31,8 +31,18 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin a6fe991ba7); Document.register_seal() archives sealed submittables
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
+
+Build / dependency manifest (package.json)
+- package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
+  dependencies that upstream frappe does not ship: the full @editorjs/* plugin
+  suite (block editor), @fullcalendar/resource*/adaptive (calendar resource views),
+  tabulator-tables (query report grid), and the "**/sass" resolution / pinned
+  versions. The datatable bump #39963 replaced the whole file with upstream's
+  package.json, dropping every one of these (the deps are still imported by
+  calendar.bundle.js, block_editor.bundle.js and report.bundle.js -> broken build).
 """
 
+import json
 from pathlib import Path
 
 import frappe
@@ -148,3 +158,58 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc.description = "guard"
 		doc.add_submitted_record()
 		doc.register_seal()
+
+
+class TestDokosPackageJson(FrappeTestCase):
+	"""@dokos: package.json keeps the Dodock identity and fork-specific frontend deps.
+
+	The datatable bump #39963 replaced the entire ``package.json`` with upstream
+	frappe's file, reverting the package name to ``frappe-framework`` and dropping
+	dependencies that the fork's bundles still import:
+	  - the ``@editorjs/*`` plugin suite -> ``block_editor.bundle.js``
+	  - ``@fullcalendar/resource*`` / ``@fullcalendar/adaptive`` -> ``calendar.bundle.js``
+	  - ``tabulator-tables`` -> ``report.bundle.js`` / query report grid
+	  - the ``**/sass`` resolution (pinned sass across the dep tree)
+	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
+	guard fails if any of those fork specificities are dropped again.
+	"""
+
+	@classmethod
+	def _load_package_json(cls):
+		pkg = Path(frappe.get_app_path("frappe")).parent / "package.json"
+		return json.loads(pkg.read_text(encoding="utf-8"))
+
+	def test_package_keeps_dodock_identity(self):
+		pkg = self._load_package_json()
+		self.assertEqual(
+			pkg.get("name"),
+			"dodock",
+			"@dokos: package.json 'name' must stay 'dodock' — a value of 'frappe-framework' "
+			"means the whole manifest was clobbered with upstream's package.json.",
+		)
+
+	def test_fork_specific_dependencies_present(self):
+		pkg = self._load_package_json()
+		deps = pkg.get("dependencies", {})
+		for dep, used_by in (
+			("@fullcalendar/resource", "calendar.bundle.js"),
+			("@fullcalendar/adaptive", "calendar.bundle.js"),
+			("@editorjs/table", "block_editor.bundle.js"),
+			("@editorjs/header", "block_editor.bundle.js"),
+			("tabulator-tables", "report.bundle.js"),
+		):
+			self.assertIn(
+				dep,
+				deps,
+				f"@dokos: dependency '{dep}' (imported by {used_by}) was dropped from "
+				"package.json — the fork build will break.",
+			)
+
+	def test_sass_resolution_present(self):
+		pkg = self._load_package_json()
+		self.assertIn(
+			"**/sass",
+			pkg.get("resolutions", {}),
+			"@dokos: the '**/sass' resolution must stay in package.json (pins sass across "
+			"the dependency tree); dropped when the manifest was clobbered with upstream's.",
+		)

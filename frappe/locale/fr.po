@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-13 16:48+0000\n"
+"POT-Creation-Date: 2026-06-14 01:36+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -357,12 +357,12 @@ msgstr "'Ajouter une colonne pour ce champ dans la vue en liste n'est pas permis
 msgid "'Recipients' not specified"
 msgstr "'Destinataires' non spécifiés"
 
-#: frappe/utils/__init__.py:275
+#: frappe/utils/__init__.py:282
 #, python-brace-format
 msgid "'{0}' is not a valid IBAN"
 msgstr "'{0}' n'est pas un IBAN valide"
 
-#: frappe/utils/__init__.py:265
+#: frappe/utils/__init__.py:272
 #, python-brace-format
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' n'est pas une URL valide"
@@ -488,7 +488,7 @@ msgstr "1 sur 2"
 msgid "1 record will be exported"
 msgstr "1 entrée sera exportée"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:179
+#: frappe/public/js/frappe/data_import/import_preview.js:182
 msgid "1 row"
 msgstr "1 ligne"
 
@@ -3435,7 +3435,7 @@ msgstr "Nom de l'application (Nom du client)"
 msgid "App not found for module: {0}"
 msgstr "Application non trouvée pour le module: {0}"
 
-#: frappe/utils/__init__.py:1277
+#: frappe/utils/__init__.py:1274
 #, python-brace-format
 msgid "App {0} is not installed"
 msgstr "App {0} n'est pas installée"
@@ -7584,7 +7584,7 @@ msgstr "Compteur"
 msgid "Country"
 msgstr "Pays"
 
-#: frappe/utils/__init__.py:125
+#: frappe/utils/__init__.py:132
 msgid "Country Code Required"
 msgstr "Code pays requis"
 
@@ -10555,7 +10555,7 @@ msgstr "Domaines HTML"
 msgid "Don't HTML Encode HTML tags like &lt;script&gt; or just characters like &lt; or &gt;, as they could be intentionally used in this field"
 msgstr "Ne pas encoder les balises HTML en HTML comme &lt;script&gt; ou tout simplement des caractères comme &lt; ou &gt;, car ils pourraient être utilisés intentionnellement dans ce champ"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:290
+#: frappe/public/js/frappe/data_import/import_preview.js:295
 msgid "Don't Import"
 msgstr "Ne pas importer"
 
@@ -12478,7 +12478,7 @@ msgid "Export Data"
 msgstr "Exporter des données"
 
 #: frappe/core/doctype/data_import/data_import.js:265
-#: frappe/public/js/frappe/data_import/import_preview.js:215
+#: frappe/public/js/frappe/data_import/import_preview.js:218
 msgid "Export Errored Rows"
 msgstr "Exporter les lignes en erreur"
 
@@ -16881,7 +16881,7 @@ msgstr "Paramètres invalides"
 msgid "Invalid Password"
 msgstr "Mot de Passe Invalide"
 
-#: frappe/utils/__init__.py:118
+#: frappe/utils/__init__.py:125
 msgid "Invalid Phone Number"
 msgstr "Numéro de mobile invalide"
 
@@ -19398,8 +19398,8 @@ msgstr "Obligatoire :"
 msgid "Map"
 msgstr "Carte"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:210
-#: frappe/public/js/frappe/data_import/import_preview.js:324
+#: frappe/public/js/frappe/data_import/import_preview.js:213
+#: frappe/public/js/frappe/data_import/import_preview.js:329
 msgid "Map Columns"
 msgstr "Mapper les colonnes"
 
@@ -19418,7 +19418,7 @@ msgstr "Mapper vers"
 msgid "Map View"
 msgstr "Vue carte"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:314
+#: frappe/public/js/frappe/data_import/import_preview.js:319
 #, python-brace-format
 msgid "Map columns from {0} to fields in {1}"
 msgstr "Mapper les colonnes de {0} aux champs de {1}"
@@ -21082,7 +21082,7 @@ msgstr "Ne pas copier la valeur de ce champ lors d'une copie du document"
 #: frappe/core/doctype/data_export/exporter.py:163
 #: frappe/email/doctype/auto_email_report/auto_email_report.py:317
 #: frappe/public/js/form_builder/components/controls/TableControl.vue:64
-#: frappe/public/js/frappe/data_import/import_preview.js:148
+#: frappe/public/js/frappe/data_import/import_preview.js:151
 #: frappe/public/js/frappe/form/multi_select_dialog.js:225
 #: frappe/public/js/frappe/utils/datatable.js:10
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/summary_card_render.js:205
@@ -23844,7 +23844,7 @@ msgstr "Téléphone"
 msgid "Phone No."
 msgstr "N° de Téléphone."
 
-#: frappe/utils/__init__.py:117
+#: frappe/utils/__init__.py:124
 #, python-brace-format
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "Le numéro de téléphone {0} indiqué dans le champ {1} n'est pas valide."
@@ -24283,7 +24283,7 @@ msgstr "Veuillez d'abord sélectionner un type de document"
 msgid "Please select a Report first"
 msgstr "Veuillez d'abord sélectionner un rapport"
 
-#: frappe/utils/__init__.py:124
+#: frappe/utils/__init__.py:131
 #, python-brace-format
 msgid "Please select a country code for field {1}."
 msgstr "Veuillez sélectionner un code de pays pour le champ {1}."
@@ -25730,8 +25730,8 @@ msgstr "Mode lecture"
 msgid "Read the documentation to know more"
 msgstr "Lisez la documentation pour en savoir plus"
 
-#: frappe/utils/safe_exec.py:679
-#: frappe/utils/safe_exec.py:690
+#: frappe/utils/safe_exec.py:680
+#: frappe/utils/safe_exec.py:691
 msgid "Read-Only queries are allowed"
 msgstr "Seules les requêtes en lecture seule sont autorisées"
 
@@ -30003,7 +30003,7 @@ msgstr "Afficher les utilisateurs"
 msgid "Show Values over Chart"
 msgstr "Afficher les valeurs sur le graphique"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:220
+#: frappe/public/js/frappe/data_import/import_preview.js:223
 msgid "Show Warnings"
 msgstr "Afficher les avertissements"
 
@@ -30155,7 +30155,7 @@ msgstr "Afficher le sélecteur de vue"
 msgid "Show {0} List"
 msgstr "Voir la liste de {0}"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:179
+#: frappe/public/js/frappe/data_import/import_preview.js:182
 #, python-brace-format
 msgid "Showing all {0} rows"
 msgstr "Affichage des {0} lignes"
@@ -30164,7 +30164,7 @@ msgstr "Affichage des {0} lignes"
 msgid "Showing only Numeric fields from Report"
 msgstr "Afficher uniquement les champs numériques du rapport"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:177
+#: frappe/public/js/frappe/data_import/import_preview.js:180
 #, python-brace-format
 msgid "Showing only first {0} rows out of {1}"
 msgstr "Affichage des {0} premières lignes sur {1}"
@@ -30722,6 +30722,13 @@ msgstr "N°"
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:794
 msgid "Sr No."
 msgstr "Numéro de série"
+
+#: frappe/core/doctype/data_import/importer.py:565
+#: frappe/public/js/frappe/data_import/import_preview.js:53
+#: frappe/public/js/frappe/data_import/import_preview.js:55
+#: frappe/public/js/frappe/data_import/import_preview.js:264
+msgid "Sr. No"
+msgstr "N° de ligne"
 
 #. Label of the stack_html (HTML) field in DocType 'Recorder Query'
 #: frappe/core/doctype/recorder/recorder.js:82
@@ -34676,8 +34683,8 @@ msgstr "Non Lus"
 msgid "Unread Notification Sent"
 msgstr "Notification pour 'non lu' envoyée"
 
-#: frappe/utils/safe_exec.py:680
-#: frappe/utils/safe_exec.py:691
+#: frappe/utils/safe_exec.py:681
+#: frappe/utils/safe_exec.py:692
 msgid "Unsafe SQL query"
 msgstr "Requête SQL non sécurisée"
 
@@ -34740,7 +34747,7 @@ msgstr "{0} non pris en charge : {1}"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:72
+#: frappe/public/js/frappe/data_import/import_preview.js:75
 msgid "Untitled Column"
 msgstr "Colonne sans titre"
 
@@ -39303,8 +39310,8 @@ msgid "{0} is not a valid DocType for Dynamic Link"
 msgstr "{0} n'est pas un type de document valide pour un lien dynamique"
 
 #: frappe/email/doctype/email_group/email_group.py:165
-#: frappe/utils/__init__.py:191
-#: frappe/utils/__init__.py:206
+#: frappe/utils/__init__.py:198
+#: frappe/utils/__init__.py:213
 #, python-brace-format
 msgid "{0} is not a valid Email Address"
 msgstr "{0} n'est pas une Adresse email valide"
@@ -39314,12 +39321,12 @@ msgstr "{0} n'est pas une Adresse email valide"
 msgid "{0} is not a valid ISO 3166 ALPHA-2 code."
 msgstr "{0} n'est pas un code ISO 3166 ALPHA-2 valide."
 
-#: frappe/utils/__init__.py:169
+#: frappe/utils/__init__.py:176
 #, python-brace-format
 msgid "{0} is not a valid Name"
 msgstr "{0} n'est pas un nom valide"
 
-#: frappe/utils/__init__.py:148
+#: frappe/utils/__init__.py:155
 #, python-brace-format
 msgid "{0} is not a valid Phone Number"
 msgstr "{0} n'est pas un numéro de téléphone valide"

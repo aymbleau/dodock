@@ -65,7 +65,7 @@
   "fast-deep-equal": "^2.0.1",
   "fast-glob": "^3.2.5",
   "frappe-charts": "2.0.0-rc27",
-  "frappe-datatable": "1.20.4",
+  "frappe-datatable": "1.20.5",
   "frappe-gantt": "^1.2.1",
   "frappe-quill-image-resize": "^3.0.9",
   "highlight.js": "^11.11.1",
@@ -79,23 +79,23 @@
   "moment": "^2.29.4",
   "moment-timezone": "^0.5.35",
   "photoswipe": "^5.4.3",
-  "pinia": "^2.0.23",
-  "plyr": "^3.7.8",
+  "pinia": "2.1.7",
+  "plyr": "3.7.8",
   "popper.js": "^1.16.0",
   "postcss": "8",
   "quill": "2.0.3",
   "quill-magic-url": "^3.0.0",
   "qz-tray": "^2.2.3",
   "rtlcss": "^4.0.0",
-  "sass": "^1.63.0",
+  "sass": "1.69.5",
   "showdown": "^2.1.0",
   "socket.io": "^4.7.1",
   "socket.io-client": "^4.7.1",
   "sortablejs": "^1.15.0",
   "tabulator-tables": "^5.5.1",
   "touch": "^3.1.0",
-  "vue": "^3.3.0",
-  "vue-router": "^4.1.5",
+  "vue": "3.3.9",
+  "vue-router": "4.2.5",
   "vuedraggable": "^4.1.0",
   "vuex": "4.0.2",
   "yargs": "^17.5.1"
@@ -106,5 +106,9 @@
  "optionalDependencies": {
   "bufferutil": "^4.0.8",
   "utf-8-validate": "^6.0.3"
+ },
+ "resolutions": {
+  "esbuild-plugin-vue3/esbuild": "^0.28.0",
+  "**/sass": "1.69.5"
  }
 }

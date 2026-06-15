@@ -35,8 +35,9 @@ dependencies = [
     "cryptography~=46.0.3",
     "cssutils~=2.11.1",
     "email-reply-parser~=0.5.12",
-    "Faker~=18.10.1",
+    "Faker~=26.0.0", # @dokos: pinned newer than upstream (origin 2a6e47d377); keep the marker — gunicorn bumps repeatedly clobber this back to upstream's 18.10.1
     "gunicorn @ git+https://github.com/frappe/gunicorn@f189de0ec3143581d8826f707343fa36c3fb0184",
+    "googlemaps~=4.10.0", # @dokos: required by Address.get_coordinates() geolocation; upstream doesn't ship it (re-dropped by gunicorn bumps — see fix e84c866e20)
     "html5lib~=1.1",
     "ipython~=8.37.0",
     "ldap3~=2.9.1",

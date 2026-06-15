@@ -40,9 +40,19 @@ Build / dependency manifest (package.json)
   versions. The datatable bump #39963 replaced the whole file with upstream's
   package.json, dropping every one of these (the deps are still imported by
   calendar.bundle.js, block_editor.bundle.js and report.bundle.js -> broken build).
+
+Build / dependency manifest (pyproject.toml)
+- pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
+  does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
+  Address.get_coordinates()) and "Faker~=26.0.0" (# @dokos, upstream ships 18.10.1).
+  Every gunicorn bump is written against upstream's pyproject.toml and re-clobbers
+  both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
+  Google Settings geolocation path runs) and downgraded Faker, exactly as the two
+  prior bumps did (restored by fixes 500337439d and e84c866e20).
 """
 
 import json
+import re
 from pathlib import Path
 
 import frappe
@@ -212,4 +222,44 @@ class TestDokosPackageJson(FrappeTestCase):
 			pkg.get("resolutions", {}),
 			"@dokos: the '**/sass' resolution must stay in package.json (pins sass across "
 			"the dependency tree); dropped when the manifest was clobbered with upstream's.",
+		)
+
+
+class TestDokosPyprojectToml(FrappeTestCase):
+	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
+
+	Upstream frappe does not ship ``googlemaps`` and pins ``Faker`` at ``18.10.1``. The
+	fork adds ``googlemaps~=4.10.0`` (``# @dokos``, imported by ``Address.get_coordinates()``)
+	and bumps ``Faker`` to ``26.0.0`` (``# @dokos``). Every gunicorn bump is written
+	against upstream's manifest and re-clobbers both: #39978 removed googlemaps outright
+	(``ImportError`` once the Google Settings geolocation path runs) and downgraded Faker —
+	the same regression already fixed twice before (500337439d, e84c866e20). This guard
+	fails if either specificity is dropped again.
+	"""
+
+	@classmethod
+	def _read_pyproject(cls):
+		toml = Path(frappe.get_app_path("frappe")).parent / "pyproject.toml"
+		return toml.read_text(encoding="utf-8")
+
+	def test_googlemaps_dependency_present(self):
+		# googlemaps is imported by frappe/contacts/doctype/address/address.py
+		# (Address.get_coordinates); removing the dep is an ImportError at runtime.
+		self.assertRegex(
+			self._read_pyproject(),
+			r'"googlemaps~=[\d.]+",\s*#\s*@dokos',
+			"@dokos: 'googlemaps' (imported by Address.get_coordinates) was dropped from "
+			"pyproject.toml — geolocation raises ImportError. Gunicorn bumps keep clobbering "
+			"it; keep the '# @dokos' marker.",
+		)
+
+	def test_faker_pinned_to_dokos_version(self):
+		# The fork pins Faker newer than upstream's 18.10.1 (origin 2a6e47d377).
+		match = re.search(r'"Faker~=(\d+)', self._read_pyproject())
+		self.assertIsNotNone(match, "@dokos: 'Faker' dependency missing from pyproject.toml.")
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			26,
+			"@dokos: 'Faker' was downgraded below the fork's pinned 26.x — a gunicorn bump "
+			"clobbered it back to upstream's 18.10.1.",
 		)

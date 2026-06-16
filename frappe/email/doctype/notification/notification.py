@@ -119,6 +119,7 @@ class Notification(Document):
 	def preview_message(self, preview_document: str | int):
 		try:
 			doc = frappe.get_cached_doc(self.document_type, preview_document)
+<<<<<<< HEAD
 			template_content = self.get_email_template_content(doc)
 			if template_content:
 				msg = template_content["message"]
@@ -128,6 +129,15 @@ class Notification(Document):
 				if self.is_standard:
 					self.load_standard_properties(context)
 				msg = frappe.render_template(self.message, context)
+=======
+			context = get_context(doc)
+			context.update({"alert": self, "comments": None})
+			if doc.get("_comments"):
+				context["comments"] = json.loads(doc.get("_comments"))
+			if self.is_standard:
+				self.load_standard_properties(context)
+			msg = frappe.render_template(self.message, context, restrict_globals=True)
+>>>>>>> 3780f48 (fix: force restrict_globals mode in multiple places)
 			if self.channel == "SMS":
 				return frappe.utils.strip_html_tags(msg)
 			return msg
@@ -148,7 +158,7 @@ class Notification(Document):
 			if not self.subject:
 				return _("No subject")
 			if "{" in self.subject:
-				return frappe.render_template(self.subject, context)
+				return frappe.render_template(self.subject, context, restrict_globals=True)
 			return self.subject
 		except Exception as e:
 			return _("Failed to render subject: {}").format(str(e))
@@ -470,6 +480,7 @@ def get_context(context):
 		except Exception:
 			self.log_error("Failed to send Notification")
 
+<<<<<<< HEAD
 	def get_email_template_content(self, doc):
 		"""Return {"subject", "message"} from `email_template`, or None.
 
@@ -509,6 +520,12 @@ def get_context(context):
 		else:
 			subject = _render(self.subject)
 			email_content = _render(self.message)
+=======
+	def create_system_notification(self, doc, context):
+		subject = self.subject
+		if "{" in subject:
+			subject = frappe.render_template(self.subject, context, restrict_globals=True)
+>>>>>>> 3780f48 (fix: force restrict_globals mode in multiple places)
 
 		attachments = self.get_attachment(doc)
 
@@ -531,6 +548,10 @@ def get_context(context):
 			"subject": subject,
 			"email_content": email_content,
 			"from_user": doc.modified_by or doc.owner,
+<<<<<<< HEAD
+=======
+			"email_content": frappe.render_template(self.message, context, restrict_globals=True),
+>>>>>>> 3780f48 (fix: force restrict_globals mode in multiple places)
 			"attached_file": json.dumps(attachments) if attachments else None,
 		}
 		enqueue_create_notification(users, notification_doc)
@@ -540,6 +561,7 @@ def get_context(context):
 
 		from frappe.core.doctype.communication.email import _make as make_communication
 
+<<<<<<< HEAD
 		if template_content is None:
 			template_content = self.get_email_template_content(doc)
 		if template_content:
@@ -548,9 +570,12 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context)
-			# @dokos: go through render() so the Message keeps its restrict_globals sandbox
-			# (upstream PR #39999 intent) and its Block Editor branch
-			message = self.render(context)
+			message = frappe.render_template(self.message, context)
+=======
+		subject = self.subject
+		if "{" in subject:
+			subject = frappe.render_template(self.subject, context, restrict_globals=True)
+>>>>>>> 3780f48 (fix: force restrict_globals mode in multiple places)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)
@@ -558,6 +583,10 @@ def get_context(context):
 			return
 
 		sender = None
+<<<<<<< HEAD
+=======
+		message = frappe.render_template(self.message, context, restrict_globals=True)
+>>>>>>> 3780f48 (fix: force restrict_globals mode in multiple places)
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
@@ -605,27 +634,20 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
-		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
-		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
-		# field and dispatched on channel "External Collaboration Tool". Upstream
-		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
-		# send_slack_message()/self.slack_webhook_url, neither of which exists in
-		# the fork, while send_notification_by_channel() still calls this method by
-		# name. render() is reused so Block Editor messages render correctly.
-		try:
-			frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
-				message=self.render(context),
-				reference_doctype=get_reference_doctype(doc),
-				reference_name=get_reference_name(doc),
-			)
-		except Exception:
-			self.log_error("Failed to send Notification")
+	def send_a_slack_msg(self, doc, context):
+		send_slack_message(
+			webhook_url=self.slack_webhook_url,
+			message=frappe.render_template(self.message, context, restrict_globals=True),
+			reference_doctype=get_reference_doctype(doc),
+			reference_name=get_reference_name(doc),
+		)
 
 	def send_sms(self, doc, context):
 		send_via_sms_gateway(
 			receiver_list=self.get_receiver_list(doc, context, "mobile_no", self.get_mobile_no),
-			msg=frappe.utils.strip_html_tags(frappe.render_template(self.message, context)),
+			msg=frappe.utils.strip_html_tags(
+				frappe.render_template(self.message, context, restrict_globals=True)
+			),
 		)
 
 	@staticmethod
@@ -1018,7 +1040,7 @@ def get_emails_from_template(template, context):
 	if not template:
 		return ()
 
-	emails = frappe.render_template(template, context) if "{" in template else template
+	emails = frappe.render_template(template, context, restrict_globals=True) if "{" in template else template
 	return filter(None, emails.replace(",", "\n").split("\n"))
 
 

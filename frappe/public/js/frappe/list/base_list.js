@@ -509,22 +509,25 @@ frappe.views.BaseList = class BaseList {
 			);
 	}
 
+	setup_resize_handler() {
+		$(window)
+			.off("resize.list-view")
+			.on(
+				"resize.list-view",
+				frappe.utils.debounce(() => {
+					if (cur_list?.$result?.is(":visible")) {
+						cur_list.set_result_height();
+					}
+				}, 300)
+			);
+	}
+
 	set_result_height() {
 		if (this.view !== "List") return;
 		this.$result[0].style.removeProperty("height");
 		// place it at the footer of the page
 
 		let $result_container = this.$result.parent(".result-container");
-
-		// On mobile a fixed height makes the container a second scroller and
-		// the page double-scrolls (the browser bar resizing the viewport
-		// leaves the pixel height stale). Let rows flow instead — except in
-		// virtual mode, which needs a scrollbox to window rows.
-		if (frappe.is_mobile() && !this.virtualization_state?.enabled) {
-			$result_container.css("height", "");
-			return;
-		}
-
 		let main_rect = $(".main-section").get(0).getBoundingClientRect();
 		let result_top = $result_container.get(0).getBoundingClientRect().top - main_rect.top;
 		let resultContainerHeight = Math.floor(

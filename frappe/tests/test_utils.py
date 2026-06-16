@@ -1387,7 +1387,6 @@ class TestLazyLoader(IntegrationTestCase):
 
 class TestIdenticon(IntegrationTestCase):
 	def test_get_identicon(self):
-		# get_identicon always returns an identicon (base64 string) now that Gravatar is gone
 		identicon_url = get_identicon("developers@frappe.io")
 		self.assertIsInstance(identicon_url, str)
 		self.assertTrue(identicon_url.startswith("data:image/png;base64,"))

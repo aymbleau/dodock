@@ -223,13 +223,14 @@ frappe.ui.Sidebar = class Sidebar {
 		this.promotional_banners.forEach((banner) => {
 			const target = banner.is_internal ? "" : ` target="_blank"`;
 			let banner_html = $(`
-				<a href="${banner.link}" class="promotional-banner px-2" target="_blank" title="${banner.message}">
+				<a class="promotional-banner px-2"${target} title="${banner.message}">
 					<span class="promotional-banner-title">${banner.title}</span>
 				</a>
 			`);
 
-			// Via .attr(): banner.link can be server-derived, and interpolating it risks
-			// injection.
+			// Set href via .attr() rather than template interpolation: banner.link can be
+			// a server-derived route (apps_data), so interpolating it risks attribute
+			// breakout / javascript: injection.
 			banner_html.attr("href", banner.link);
 			banner_html.prepend(banner.icon);
 			me.$promotional_banners.append(banner_html);
@@ -930,6 +931,10 @@ frappe.ui.Sidebar = class Sidebar {
 				return route[0];
 			case 3:
 				return route[0] === "Workspaces" && route[1] === "private" ? route[2] : route[1];
+			case 2:
+				// view-type routes like ["List", "Customer"] or
+				// ["query-report", "Balance Sheet"] -> entity is the second element
+				return route[1];
 			default:
 				return route[0];
 		}

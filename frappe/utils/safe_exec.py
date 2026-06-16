@@ -458,10 +458,8 @@ def validate_request_url(url: str):
 		raise BlockedRequest("Invalid URL: no hostname")
 
 
-def get_doc_as_dict(doctype, name):
-	assert isinstance(doctype, str)
-	assert isinstance(name, (str, int))
-	return frappe.get_doc(doctype, name).as_dict()
+def get_doc_as_dict(*args, **kwargs):
+	return frappe.get_doc(*args, **kwargs).as_dict()
 
 
 def safer_get_last_doc(*args, **kwargs):
@@ -920,6 +918,7 @@ def check_safe_sql_query(query: str, throw: bool = True) -> bool:
 
 	Safe queries:
 	        1. Read only 'select' or 'explain' queries
+			2. CTE on mariadb where writes are not allowed.
 	"""
 
 	query = query.strip().lower()
@@ -934,7 +933,9 @@ def check_safe_sql_query(query: str, throw: bool = True) -> bool:
 			)
 		return False
 
-	if query.startswith(whitelisted_statements):
+	if query.startswith(whitelisted_statements) or (
+		query.startswith("with") and frappe.db.db_type == "mariadb"
+	):
 		return True
 
 	if throw:

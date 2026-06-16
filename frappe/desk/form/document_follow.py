@@ -87,6 +87,9 @@ def _follow_document(
 	if user != frappe.session.user and not frappe.has_permission("Document Follow", "write"):
 		frappe.throw(_("You can only follow documents for yourself."), frappe.PermissionError)
 
+	if not frappe.has_permission(doctype, "read", doc=doc_name, user=user):
+		frappe.throw(_("You do not have permission to access this document."), frappe.PermissionError)
+
 	if not frappe.db.get_value("User", user, "document_follow_notify", ignore=True, cache=True):
 		if throw:
 			# @dokos
@@ -296,6 +299,13 @@ def get_comments(doctype, doc_name, frequency, user):
 def is_document_followed(doctype, doc_name, user):
 	return frappe.db.exists(
 		"Document Follow", {"ref_doctype": doctype, "ref_docname": str(doc_name), "user": user}
+	)
+
+
+@frappe.whitelist()
+def get_follow_users(doctype, doc_name):
+	return frappe.get_all(
+		"Document Follow", filters={"ref_doctype": doctype, "ref_docname": doc_name}, fields=["user"]
 	)
 
 

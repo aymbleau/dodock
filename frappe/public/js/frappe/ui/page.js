@@ -845,14 +845,11 @@ frappe.ui.Page = class Page {
 	}
 
 	btn_disable_enable(btn, response) {
-		// aria-busy, not disabled: disabling ejects keyboard focus, busy shows
-		// the es-button spinner/loading-label and blocks clicks. Direct
-		// .prop("disabled") pokes from outside still work (es-button styles
-		// :disabled) — this only changes what the page does on its own.
-		const busy = (on) => (on ? btn.attr("aria-busy", "true") : btn.removeAttr("aria-busy"));
-		if (response && response.finally) {
-			busy(true);
-			response.finally(() => busy(false));
+		if (response && response.then) {
+			btn.prop("disabled", true);
+			response.finally(() => {
+				btn.prop("disabled", false);
+			});
 		} else if (response && response.always) {
 			busy(true);
 			response.always(() => busy(false));

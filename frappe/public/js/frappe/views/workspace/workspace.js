@@ -1071,32 +1071,7 @@ frappe.views.Workspace = class Workspace {
 				frappe.set_route(`workspace/${page.name}`);
 			});
 		}
-		// @dokos: remove the read-mode ellipsis button on entering edit mode so a fresh one is
-		// created on next render — avoids duplicate ellipsis buttons on repeated edit→save.
-		$(this.workspace_actions_button).remove();
 		this.add_workspace_controls = false;
-	}
-
-	// A standard workspace's layout is stored as a snapshot, so saving one stops the app's later
-	// layout changes from reaching this site, while its roles, icon and visibility keep updating,
-	// because those are stored as a diff. Warn at the point the user causes it, and only the first
-	// time: once the snapshot exists there is nothing left to warn about.
-	confirm_layout_freeze(page) {
-		const freezes = page.standard && !page.is_layout_customized && !frappe.boot.developer_mode;
-		if (!freezes) return Promise.resolve(true);
-
-		return new Promise((resolve) => {
-			frappe.confirm(
-				__(
-					"<b>{0}</b> is shipped by its app. Saving this layout keeps your arrangement, and the app's later changes to this page's layout will stop showing up here. Its roles, icon and visibility keep following the app either way, and <b>Reset to Standard</b> undoes this.",
-					[__(page.title)]
-				),
-				() => resolve(true),
-				() => resolve(false),
-				__("Save Layout"),
-				__("Cancel")
-			);
-		});
 	}
 
 	make_blocks_sortable() {

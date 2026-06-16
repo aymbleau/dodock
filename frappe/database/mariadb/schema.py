@@ -168,8 +168,12 @@ class MariaDBTable(DBTable):
 		query = f"ALTER TABLE `{self.table_name}` {', '.join(query_parts)}"
 
 		try:
-			# nosemgrep
-			frappe.db.sql_ddl(query)
+			for query_parts in [add_column_query, drop_index_query, modify_column_query, add_index_query]:
+				if query_parts:
+					query_body = ", ".join(query_parts)
+					query = f"ALTER TABLE `{self.table_name}` {query_body}"
+					# nosemgrep
+					frappe.db.sql_ddl(query)
 
 		except Exception as e:
 			print(f"Failed to alter schema using query: {query}")

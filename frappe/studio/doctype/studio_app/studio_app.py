@@ -96,7 +96,9 @@ class StudioApp(WebsiteGenerator):
 		context.app_title = self.app_title
 		context.frappe_app = self.frappe_app or ""
 		context.base_url = frappe.utils.get_url(self.route)
-		context.app_pages = self.get_studio_pages()
+		context.app_pages = frappe.get_all(
+			"Studio Page", dict(studio_app=self.name, published=1), ["name", "page_title", "route"]
+		)
 		context.is_developer_mode = frappe.utils.cint(frappe.conf.developer_mode)
 		context.site_name = frappe.local.site
 		context.vite_dev_server_port = get_vite_dev_server_port()
@@ -108,6 +110,16 @@ class StudioApp(WebsiteGenerator):
 	@property
 	def is_published(self):
 		return frappe.db.exists("Studio Page", dict(studio_app=self.name, published=1))
+
+	@property
+	def pages(self):
+		return frappe.get_all("Studio Page", filters={"studio_app": self.name}, pluck="name")
+
+	@property
+	def standard_pages(self):
+		return frappe.get_all(
+			"Studio Page", filters={"studio_app": self.name, "is_standard": 1}, pluck="name"
+		)
 
 	def before_insert(self):
 		if not self.app_title:
@@ -126,7 +138,7 @@ class StudioApp(WebsiteGenerator):
 		remove_null_fields(doc)
 
 	def on_trash(self):
-		for page in frappe.get_all("Studio Page", filters={"studio_app": self.name}, pluck="name"):
+		for page in self.pages:
 			frappe.delete_doc("Studio Page", page, force=True)
 
 		if can_export(self):
@@ -144,11 +156,6 @@ class StudioApp(WebsiteGenerator):
 		old_path = self.get_folder_path(old)
 		delete_folder(old_path)
 
-	def get_studio_pages(self):
-		return frappe.get_all(
-			"Studio Page", dict(studio_app=self.name, published=1), ["name", "page_title", "route"]
-		)
-
 	@frappe.whitelist()
 	def generate_app_build(self):
 		if not frappe.has_permission("Studio App", ptype="write"):
@@ -165,9 +172,8 @@ class StudioApp(WebsiteGenerator):
 
 	@frappe.whitelist()
 	def publish_app(self):
-		pages = frappe.get_all("Studio Page", filters={"studio_app": self.name}, pluck="name")
-		for page_name in pages:
-			page_doc = frappe.get_doc("Studio Page", page_name)
+		for page in self.pages:
+			page_doc = frappe.get_doc("Studio Page", page)
 			page_doc.publish()
 
 		try:
@@ -175,13 +181,12 @@ class StudioApp(WebsiteGenerator):
 		except Exception:
 			pass
 
-		return {"published_pages": len(pages)}
+		return {"published_pages": len(self.pages)}
 
 	@frappe.whitelist()
 	def unpublish_app(self):
-		pages = frappe.get_all("Studio Page", filters={"studio_app": self.name}, pluck="name")
-		for page_name in pages:
-			page_doc = frappe.get_doc("Studio Page", page_name)
+		for page in self.pages:
+			page_doc = frappe.get_doc("Studio Page", page)
 			page_doc.unpublish()
 
 	def get_assets_from_manifest(self):
@@ -250,8 +255,14 @@ class StudioApp(WebsiteGenerator):
 		self.frappe_app = target_app
 		self.save()
 
+		for page_name in self.standard_pages:
+			frappe.get_doc("Studio Page", page_name).export_script_to_file()
+
 	@frappe.whitelist()
 	def disable_app_export(self):
+		for page_name in self.standard_pages:
+			frappe.get_doc("Studio Page", page_name).restore_script_from_file()
+
 		frappe.db.set_value("Studio Page", {"studio_app": self.name}, "is_standard", 0)
 
 		self.is_standard = 0
@@ -298,9 +309,7 @@ class StudioApp(WebsiteGenerator):
 		page_folder_path = os.path.join(app_path, "studio_page")
 		frappe.create_folder(page_folder_path)
 
-		for page in frappe.get_all(
-			"Studio Page", filters={"studio_app": self.name, "is_standard": 1}, pluck="name"
-		):
+		for page in self.pages:
 			page_doc = frappe.get_doc("Studio Page", page)
 			page_doc.export_page()
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-15 01:36+0000\n"
+"POT-Creation-Date: 2026-06-16 01:37+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -257,7 +257,7 @@ msgstr "\"Membres de l'Équipe\" ou \"Management\""
 msgid "\"amended_from\" field must be present to do an amendment."
 msgstr "Le champs \"amended_from\" doit être présent pour faire une modification"
 
-#: frappe/core/doctype/data_import/importer.py:1640
+#: frappe/core/doctype/data_import/importer.py:1661
 #, python-brace-format
 msgid "\"{0}\" does not match any field — map it in the preview"
 msgstr "\"{0}\" ne correspond à aucun champ — mappez-le dans l'aperçu"
@@ -267,17 +267,17 @@ msgstr "\"{0}\" ne correspond à aucun champ — mappez-le dans l'aperçu"
 msgid "\"{0}\" is not a valid Google Sheets URL"
 msgstr "\"{0}\" n'est pas une URL Google Sheets valide"
 
-#: frappe/core/doctype/data_import/importer.py:1386
+#: frappe/core/doctype/data_import/importer.py:1407
 #, python-brace-format
 msgid "\"{0}\" is not a valid date. Use {1}"
 msgstr "\"{0}\" n'est pas une date valide. Utilisez {1}"
 
-#: frappe/core/doctype/data_import/importer.py:1402
+#: frappe/core/doctype/data_import/importer.py:1423
 #, python-brace-format
 msgid "\"{0}\" is not a valid datetime. Use {1}"
 msgstr "\"{0}\" n'est pas une date/heure valide. Utilisez {1}"
 
-#: frappe/core/doctype/data_import/importer.py:1366
+#: frappe/core/doctype/data_import/importer.py:1387
 #, python-brace-format
 msgid "\"{0}\" is not a valid {1}"
 msgstr "\"{0}\" n'est pas un(e) {1} valide"
@@ -292,12 +292,12 @@ msgstr "\"{0}\" n'est pas un(e) {1} valide — {2}"
 msgid "\"{0}\" is not valid — {1}"
 msgstr "\"{0}\" n'est pas valide — {1}"
 
-#: frappe/core/doctype/data_import/importer.py:1348
+#: frappe/core/doctype/data_import/importer.py:1369
 #, python-brace-format
 msgid "\"{0}\" is not valid. Allowed: {1}"
 msgstr "\"{0}\" n'est pas valide. Valeurs autorisées : {1}"
 
-#: frappe/core/doctype/data_import/importer.py:1416
+#: frappe/core/doctype/data_import/importer.py:1437
 #, python-brace-format
 msgid "\"{0}\" is not valid. Use duration format: d h m s"
 msgstr "\"{0}\" n'est pas valide. Utilisez le format de durée : j h m s"
@@ -372,7 +372,7 @@ msgstr "'{0}' n'est pas une URL valide"
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "'{0}' n'est pas autorisé pour le type de champ {1} à la ligne {2}"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:344
+#: frappe/public/js/frappe/data_import/data_exporter.js:353
 msgid "(Mandatory)"
 msgstr "(Obligatoire)"
 
@@ -488,7 +488,7 @@ msgstr "1 nœud"
 msgid "1 of 2"
 msgstr "1 sur 2"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:239
+#: frappe/public/js/frappe/data_import/data_exporter.js:248
 msgid "1 record will be exported"
 msgstr "1 entrée sera exportée"
 
@@ -683,7 +683,7 @@ msgstr "48"
 msgid "5"
 msgstr "5"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:38
+#: frappe/public/js/frappe/data_import/data_exporter.js:46
 msgid "5 Records"
 msgstr "5 entrées"
 
@@ -1451,7 +1451,7 @@ msgstr "Une chaîne scellée sera calculée pour tous les documents"
 msgid "A download link with your data will be sent to the email address associated with your account."
 msgstr "Un lien de téléchargement avec vos données sera envoyé à l'adresse e-mail associée à votre compte."
 
-#: frappe/custom/doctype/custom_field/custom_field.py:179
+#: frappe/custom/doctype/custom_field/custom_field.py:180
 #, python-brace-format
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Un champ portant le nom {0} existe déjà dans {1}"
@@ -1684,17 +1684,17 @@ msgstr "Paramétrages de la page 'À Propos'"
 msgid "About Us Team Member"
 msgstr "À propos du Membre de l'équipe"
 
-#: frappe/core/doctype/data_import/data_import.js:143
+#: frappe/core/doctype/data_import/data_import.js:191
 #, python-brace-format
 msgid "About {0} minute remaining"
 msgstr "Environ {0} minute restante"
 
-#: frappe/core/doctype/data_import/data_import.js:144
+#: frappe/core/doctype/data_import/data_import.js:192
 #, python-brace-format
 msgid "About {0} minutes remaining"
 msgstr "Environ {0} minutes restantes"
 
-#: frappe/core/doctype/data_import/data_import.js:141
+#: frappe/core/doctype/data_import/data_import.js:189
 #, python-brace-format
 msgid "About {0} seconds remaining"
 msgstr "Environ {0} secondes restantes"
@@ -2721,7 +2721,7 @@ msgstr "Tous les événements"
 msgid "All Images attached to Website Slideshow should be public"
 msgstr "Toutes les images jointes au diaporama du site Web doivent être publiques"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:30
+#: frappe/public/js/frappe/data_import/data_exporter.js:38
 msgid "All Records"
 msgstr "Toutes les données"
 
@@ -2785,10 +2785,12 @@ msgstr "Autoriser les répétitions automatiques"
 
 #. Label of the allow_bulk_edit (Check) field in DocType 'DocField'
 #. Label of the allow_bulk_edit (Check) field in DocType 'DocType'
+#. Label of the allow_bulk_edit (Check) field in DocType 'Custom Field'
 #. Label of the allow_bulk_edit (Check) field in DocType 'Customize Form'
 #. Label of the allow_bulk_edit (Check) field in DocType 'Customize Form Field'
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/core/doctype/doctype/doctype.json
+#: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "Allow Bulk Edit"
@@ -4406,7 +4408,7 @@ msgstr "Supprimer automatiquement le compte au bout de (heures)"
 msgid "Automation"
 msgstr "Automatisation"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:319
+#: frappe/public/js/frappe/data_import/data_exporter.js:328
 #, python-brace-format
 msgid "Autoname: {0}"
 msgstr "Nommage automatique : {0}"
@@ -4634,7 +4636,7 @@ msgid "Background Task {0} not found"
 msgstr "Tâche en arrière-plan {0} introuvable"
 
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:36
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:605
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:641
 msgid "Background Tasks"
 msgstr "Tâches en arrière-plan"
 
@@ -4893,7 +4895,7 @@ msgstr "Biographie"
 msgid "Birth Date"
 msgstr "Date de Naissance"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:46
+#: frappe/public/js/frappe/data_import/data_exporter.js:54
 msgid "Blank Template"
 msgstr "Modèle vide"
 
@@ -5411,7 +5413,7 @@ msgstr "Campagne"
 msgid "Campaign Description (Optional)"
 msgstr "Description de la campagne (Optionnel)"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:415
+#: frappe/custom/doctype/custom_field/custom_field.py:416
 #, python-brace-format
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Impossible de renommer car la colonne {0} est déjà présente dans ce type de document."
@@ -5466,7 +5468,7 @@ msgstr "Tout annuler"
 msgid "Cancel All Documents"
 msgstr "Annuler tous les documents"
 
-#: frappe/core/doctype/data_import/data_import.js:326
+#: frappe/core/doctype/data_import/data_import.js:370
 msgid "Cancel Import"
 msgstr "Annuler l'importation"
 
@@ -6224,7 +6226,7 @@ msgstr "Choisissez la date de fin de l'évenement. Indiquez la date et l'heure."
 msgid "Choose the start date of the event. Select the day and time."
 msgstr "Choisissez la date de début de l'événement. Indiquez la date et l'heure."
 
-#: frappe/core/doctype/data_import/importer.py:1072
+#: frappe/core/doctype/data_import/importer.py:1093
 #, python-brace-format
 msgid "Circular parent reference for {0}"
 msgstr "Référence parente circulaire pour {0}"
@@ -6750,7 +6752,7 @@ msgstr "Largeur de colonne"
 msgid "Column width cannot be zero."
 msgstr "La largeur des colonnes ne peut être nulle."
 
-#: frappe/core/doctype/data_import/data_import.js:826
+#: frappe/core/doctype/data_import/data_import.js:870
 #: frappe/core/doctype/data_import/value_mapping.py:291
 #: frappe/public/js/frappe/form/controls/block_editor/tools/columns.js:16
 #, python-brace-format
@@ -7519,7 +7521,7 @@ msgstr "Impossible de se connecter au serveur de messagerie sortant"
 msgid "Could not find {0}"
 msgstr "Impossible de trouver {0}"
 
-#: frappe/core/doctype/data_import/importer.py:1600
+#: frappe/core/doctype/data_import/importer.py:1621
 #, python-brace-format
 msgid "Could not map column {0} to field {1}"
 msgstr "Impossible de mapper la colonne {0} avec le champ {1}"
@@ -8036,7 +8038,7 @@ msgstr "Documents personnalisés"
 msgid "Custom Field"
 msgstr "Champ personnalisé"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:226
+#: frappe/custom/doctype/custom_field/custom_field.py:227
 #, python-brace-format
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peut être supprimé que via le compte Administrateur"
@@ -8046,11 +8048,11 @@ msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peu
 msgid "Custom Fields"
 msgstr "Champs personnalisés"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:282
+#: frappe/custom/doctype/custom_field/custom_field.py:283
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "Les champs personnalisés ne peuvent être ajoutés qu'aux types de document standards"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:279
+#: frappe/custom/doctype/custom_field/custom_field.py:280
 msgid "Custom Fields cannot be added to core DocTypes."
 msgstr "Les champs personnalisés ne peuvent pas être ajoutés aux types de document centraux"
 
@@ -8166,7 +8168,7 @@ msgstr "Traduction personnalisée"
 msgid "Custom block"
 msgstr "Bloc personnalisé"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:428
+#: frappe/custom/doctype/custom_field/custom_field.py:429
 #, python-brace-format
 msgid "Custom field renamed to {0} successfully."
 msgstr "Le champ personalisé a été renommé en {0}."
@@ -8559,7 +8561,7 @@ msgstr "Modèle d'import de données"
 msgid "Data Import Value Mapping"
 msgstr "Correspondance de valeurs d'import de données"
 
-#: frappe/core/doctype/data_import/data_import.py:108
+#: frappe/core/doctype/data_import/data_import.py:110
 #, python-brace-format
 msgid "Data Import is not allowed for {0}. Enable 'Allow Import' in DocType settings."
 msgstr "L'importation de données n'est pas autorisée pour {0}. Activez 'Autoriser l'importation' dans les paramètres du DocType."
@@ -8601,7 +8603,7 @@ msgstr "Politique de rétention des données"
 msgid "Data Too Long"
 msgstr "La donnée est trop longue"
 
-#: frappe/core/doctype/data_import/data_import.py:234
+#: frappe/core/doctype/data_import/data_import.py:236
 msgid "Data import failed"
 msgstr "Échec de l'import de données"
 
@@ -9269,7 +9271,7 @@ msgid "Deletion Steps"
 msgstr "Etapes de suppression"
 
 #: frappe/core/doctype/page/page.py:112
-#: frappe/core/doctype/permission_type/permission_type.py:106
+#: frappe/core/doctype/permission_type/permission_type.py:115
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.py:52
 msgid "Deletion of this document is only permitted in developer mode."
 msgstr "La suppression de ce document est seulement autorisé en Mode Développeur"
@@ -9330,7 +9332,7 @@ msgstr "Dépendances"
 msgid "Depends On"
 msgstr "Afficher si les conditions suivantes sont vraies"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:316
+#: frappe/public/js/frappe/data_import/data_exporter.js:325
 #, python-brace-format
 msgid "Depends on: {0}"
 msgstr "Dépend de : {0}"
@@ -10662,7 +10664,7 @@ msgstr "Télécharger le rapport"
 msgid "Download Report as CSV"
 msgstr "Télécharger le rapport en CSV"
 
-#: frappe/core/doctype/data_import/data_import.js:310
+#: frappe/core/doctype/data_import/data_import.js:354
 msgid "Download Skipped Rows"
 msgstr "Télécharger les lignes ignorées"
 
@@ -10771,7 +10773,7 @@ msgstr "Entrée en double"
 msgid "Duplicate Filter Name"
 msgstr "Nom du filtre en double"
 
-#: frappe/core/doctype/data_import/importer.py:1057
+#: frappe/core/doctype/data_import/importer.py:1078
 #, python-brace-format
 msgid "Duplicate ID {0} in rows {1}"
 msgstr "ID en double {0} dans les lignes {1}"
@@ -12468,8 +12470,8 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/recorder/recorder_list.js:37
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
-#: frappe/public/js/frappe/data_import/data_exporter.js:100
-#: frappe/public/js/frappe/data_import/data_exporter.js:255
+#: frappe/public/js/frappe/data_import/data_exporter.js:108
+#: frappe/public/js/frappe/data_import/data_exporter.js:264
 #: frappe/public/js/frappe/views/reports/query_report.js:1998
 #: frappe/public/js/frappe/views/reports/report_view.js:1758
 #: frappe/public/js/frappe/widgets/chart_widget.js:332
@@ -12481,7 +12483,7 @@ msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "Exporter"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:257
+#: frappe/public/js/frappe/data_import/data_exporter.js:266
 msgid "Export 1 record"
 msgstr "Exporter 1 entrée"
 
@@ -12493,11 +12495,11 @@ msgstr "Exporter les autorisations personnalisées"
 msgid "Export Customizations"
 msgstr "Exporter les personnalisations"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:15
+#: frappe/public/js/frappe/data_import/data_exporter.js:23
 msgid "Export Data"
 msgstr "Exporter des données"
 
-#: frappe/core/doctype/data_import/data_import.js:299
+#: frappe/core/doctype/data_import/data_import.js:343
 #: frappe/public/js/frappe/data_import/import_preview.js:238
 msgid "Export Errored Rows"
 msgstr "Exporter les lignes en erreur"
@@ -12507,7 +12509,7 @@ msgstr "Exporter les lignes en erreur"
 msgid "Export From"
 msgstr "Document exporté"
 
-#: frappe/core/doctype/data_import/data_import.js:1030
+#: frappe/core/doctype/data_import/data_import.js:1099
 msgid "Export Import Log"
 msgstr "Journal d'export et d'import"
 
@@ -12517,7 +12519,7 @@ msgctxt "Export report"
 msgid "Export Report: {0}"
 msgstr "Exporter le rapport : {0}"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:27
+#: frappe/public/js/frappe/data_import/data_exporter.js:35
 msgid "Export Type"
 msgstr "Type d'export"
 
@@ -12559,7 +12561,7 @@ msgstr "Exporter les données sans notes d'en-tête et descriptions de colonnes"
 msgid "Export without main header"
 msgstr "Exporter sans l'en-tête principal"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:259
+#: frappe/public/js/frappe/data_import/data_exporter.js:268
 #, python-brace-format
 msgid "Export {0} records"
 msgstr "Exporter {0} entrées"
@@ -12814,7 +12816,7 @@ msgstr "Erreur lors de l'appel à l'API {0}"
 msgid "Failing Scheduled Jobs (last 7 days)"
 msgstr "Tâches de fond programmées en échec (7 derniers jours)"
 
-#: frappe/core/doctype/data_import/data_import.js:971
+#: frappe/core/doctype/data_import/data_import.js:1003
 msgid "Failure"
 msgstr "Echec"
 
@@ -13071,7 +13073,7 @@ msgstr "Le nom de champ appelé {0} doit exister pour permettre l'attribution au
 msgid "Fieldname is limited to 64 characters ({0})"
 msgstr "Le Nom du champ est limité à 64 caractères ({0})"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:201
+#: frappe/custom/doctype/custom_field/custom_field.py:202
 msgid "Fieldname not set for Custom Field"
 msgstr "Nom du Champ n'a pas été défini pour un Champ Personnalisé"
 
@@ -13167,7 +13169,7 @@ msgstr "Les champs séparés par une virgule (,) seront inclus dans la liste \"R
 msgid "Fieldtype"
 msgstr "Type de champ"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:197
+#: frappe/custom/doctype/custom_field/custom_field.py:198
 #, python-brace-format
 msgid "Fieldtype cannot be changed from {0} to {1}"
 msgstr "Le type de champ ne peut pas être changé de {0} à {1}"
@@ -13226,7 +13228,7 @@ msgstr "Stockage de fichiers"
 #: frappe/core/doctype/access_log/access_log.json
 #: frappe/core/doctype/data_export/data_export.json
 #: frappe/core/doctype/file/file.json
-#: frappe/public/js/frappe/data_import/data_exporter.js:20
+#: frappe/public/js/frappe/data_import/data_exporter.js:28
 msgid "File Type"
 msgstr "Type de fichier"
 
@@ -13352,7 +13354,7 @@ msgstr "Filtre ..."
 msgid "Filtered By"
 msgstr "Filtré par"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:34
+#: frappe/public/js/frappe/data_import/data_exporter.js:42
 msgid "Filtered Records"
 msgstr "Données filtrées"
 
@@ -14470,7 +14472,7 @@ msgstr "Allez à cette URL après avoir rempli le formulaire"
 msgid "Go to {0}"
 msgstr "Voir {0}"
 
-#: frappe/core/doctype/data_import/data_import.js:214
+#: frappe/core/doctype/data_import/data_import.js:263
 #: frappe/core/doctype/doctype/doctype.js:64
 #: frappe/core/doctype/doctype_layout/doctype_layout.js:72
 #: frappe/custom/doctype/customize_form/customize_form.js:112
@@ -15443,16 +15445,16 @@ msgid "I guess you don't have access to any workspace yet, but you can create on
 msgstr "Vous n'avez accès à aucun espace de travail, mais vous pouvez en créer un pour vous-même. Cliquez sur le bouton Créer un espace de travail pour commencer."
 
 #. Label of the id (Data) field in DocType 'User Session Display'
-#: frappe/core/doctype/data_import/importer.py:1818
-#: frappe/core/doctype/data_import/importer.py:1824
-#: frappe/core/doctype/data_import/importer.py:1889
-#: frappe/core/doctype/data_import/importer.py:1892
+#: frappe/core/doctype/data_import/importer.py:1839
+#: frappe/core/doctype/data_import/importer.py:1845
+#: frappe/core/doctype/data_import/importer.py:1910
+#: frappe/core/doctype/data_import/importer.py:1913
 #: frappe/core/doctype/user_session_display/user_session_display.json
 #: frappe/desk/report/todo/todo.py:37
 #: frappe/model/__init__.py:145
 #: frappe/model/meta.py:52
-#: frappe/public/js/frappe/data_import/data_exporter.js:395
-#: frappe/public/js/frappe/data_import/data_exporter.js:410
+#: frappe/public/js/frappe/data_import/data_exporter.js:404
+#: frappe/public/js/frappe/data_import/data_exporter.js:419
 #: frappe/public/js/frappe/list/list_settings.js:394
 #: frappe/public/js/frappe/list/list_view.js:464
 #: frappe/public/js/frappe/list/list_view.js:516
@@ -16072,6 +16074,11 @@ msgctxt "Button in list view menu"
 msgid "Import"
 msgstr "Importer"
 
+#. Label of the import_action (Select) field in DocType 'Data Import Log'
+#: frappe/core/doctype/data_import_log/data_import_log.json
+msgid "Import Action"
+msgstr "Action d'importation"
+
 #. Label of the import_doctype (Link) field in DocType 'Email Group'
 #: frappe/email/doctype/email_group/email_group.json
 msgid "Import DocType"
@@ -16109,7 +16116,7 @@ msgstr "Prévisualisation du journal d'import"
 msgid "Import Preview"
 msgstr "Aperçu de l'import"
 
-#: frappe/core/doctype/data_import/data_import.js:157
+#: frappe/core/doctype/data_import/data_import.js:206
 msgid "Import Progress"
 msgstr "Etat de l'import"
 
@@ -16127,7 +16134,7 @@ msgstr "Avertissements pour l'import"
 msgid "Import Zip"
 msgstr "Importer un zip"
 
-#: frappe/core/doctype/data_import/data_import.js:123
+#: frappe/core/doctype/data_import/data_import.js:171
 msgid "Import could not start. Please resolve the errors in the import file."
 msgstr "L'import n'a pas pu démarrer. Veuillez corriger les erreurs dans le fichier d'import."
 
@@ -16136,19 +16143,24 @@ msgstr "L'import n'a pas pu démarrer. Veuillez corriger les erreurs dans le fic
 msgid "Import from Google Sheets"
 msgstr "Importer depuis Google Sheets"
 
-#: frappe/core/doctype/data_import/importer.py:823
+#: frappe/core/doctype/data_import/importer.py:844
 msgid "Import template should be of type .csv, .xlsx or .xls"
 msgstr "Le modèle d'import doit être de type .csv, .xlsx ou .xls"
 
-#: frappe/core/doctype/data_import/importer.py:639
+#: frappe/core/doctype/data_import/importer.py:660
 msgid "Import template should contain a Header and atleast one row."
 msgstr "Le modèle d'import doit contenir un en-tête et au moins une ligne."
 
-#: frappe/core/doctype/data_import/data_import.js:317
+#: frappe/core/doctype/data_import/data_import.js:361
 msgid "Import timed out, please re-try."
 msgstr "L'import a expiré, veuillez réessayer"
 
-#: frappe/core/doctype/data_import/data_import.py:103
+#: frappe/core/doctype/data_import/data_import.js:19
+#, python-brace-format
+msgid "Importing or updating {0} of {1}, {2}"
+msgstr "Importation ou mise à jour de {0} sur {1}, {2}"
+
+#: frappe/core/doctype/data_import/data_import.py:105
 #, python-brace-format
 msgid "Importing {0} is not allowed."
 msgstr "L'import de {0} n'est pas autorisé"
@@ -16158,7 +16170,7 @@ msgstr "L'import de {0} n'est pas autorisé"
 msgid "Importing {0} of {1}"
 msgstr "Import de {0} sur {1}"
 
-#: frappe/core/doctype/data_import/data_import.js:151
+#: frappe/core/doctype/data_import/data_import.js:21
 #, python-brace-format
 msgid "Importing {0} of {1}, {2}"
 msgstr "Import de {0} sur {1}, {2}"
@@ -16224,7 +16236,7 @@ msgstr "En minutes"
 msgid "In Preview"
 msgstr "Prévisualisation"
 
-#: frappe/core/doctype/data_import/data_import.js:158
+#: frappe/core/doctype/data_import/data_import.js:207
 msgid "In Progress"
 msgstr "En cours"
 
@@ -16530,7 +16542,9 @@ msgstr "Nombre d'emails à récupérer lors de la synchronisation initiale"
 msgid "InnoDB"
 msgstr "InnoDB"
 
+#. Option for the 'Import Action' (Select) field in DocType 'Data Import Log'
 #: frappe/core/doctype/data_import/data_import_list.js:35
+#: frappe/core/doctype/data_import_log/data_import_log.json
 msgid "Insert"
 msgstr "Insérer"
 
@@ -16544,12 +16558,12 @@ msgstr "Insérer au-dessus"
 msgid "Insert After"
 msgstr "Insérer après"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:256
+#: frappe/custom/doctype/custom_field/custom_field.py:257
 #, python-brace-format
 msgid "Insert After cannot be set as {0}"
 msgstr "Insérer après ne peut être défini en tant que {0}"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:250
+#: frappe/custom/doctype/custom_field/custom_field.py:251
 #, python-brace-format
 msgid "Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist"
 msgstr "Insérer Après le champ '{0}' mentionné dans un Champ Personnalisé '{1}', avec l'étiquette '{2}', n'existe pas"
@@ -16577,6 +16591,16 @@ msgstr "Insérer des nouvelles données"
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Insert Style"
 msgstr "Insérer du style"
+
+#. Option for the 'Import Type' (Select) field in DocType 'Data Import'
+#: frappe/core/doctype/data_import/data_import.json
+msgid "Insert or Update Records"
+msgstr "Insérer ou mettre à jour des enregistrements"
+
+#: frappe/core/doctype/data_import/data_import.js:1029
+#, python-brace-format
+msgid "Inserted {0}, Updated {1}"
+msgstr "Inséré {0}, mis à jour {1}"
 
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:18
 msgid "Inspector"
@@ -16860,7 +16884,7 @@ msgstr "Serveur Mail Invalide. Veuillez corriger et réesayer"
 msgid "Invalid Naming Series"
 msgstr "Masque de numérotation invalide"
 
-#: frappe/core/doctype/data_import/data_import.py:212
+#: frappe/core/doctype/data_import/data_import.py:214
 #: frappe/core/doctype/prepared_report/prepared_report.py:236
 #: frappe/core/doctype/rq_job/rq_job.py:115
 #: frappe/core/doctype/rq_job/rq_job.py:124
@@ -17099,7 +17123,7 @@ msgstr "Série de nommage invalide {} : le point (.) est manquant avant les espa
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Expression imbriquée invalide : le dictionnaire doit représenter une fonction ou un opérateur"
 
-#: frappe/core/doctype/data_import/importer.py:593
+#: frappe/core/doctype/data_import/importer.py:614
 msgid "Invalid or corrupted content for import"
 msgstr "Contenu invalide ou corrompu pour l'import"
 
@@ -17134,7 +17158,7 @@ msgstr "Format de filtre simple invalide : {0}"
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attendu."
 
-#: frappe/core/doctype/data_import/importer.py:570
+#: frappe/core/doctype/data_import/importer.py:591
 msgid "Invalid template file for import"
 msgstr "Fichier modèle invalide pour l'import"
 
@@ -17683,7 +17707,7 @@ msgstr "Nom de la tâche"
 msgid "Job Status"
 msgstr "Statut du travail"
 
-#: frappe/core/doctype/data_import/data_import.js:337
+#: frappe/core/doctype/data_import/data_import.js:381
 #: frappe/core/doctype/rq_job/rq_job.js:24
 msgid "Job Stopped Successfully"
 msgstr "La tâche s'est arrêté avec succès"
@@ -17693,7 +17717,7 @@ msgstr "La tâche s'est arrêté avec succès"
 msgid "Job is in {0} state and can't be cancelled"
 msgstr "La tâche est dans l'état {0} et ne peut pas être annulée"
 
-#: frappe/core/doctype/data_import/data_import.py:212
+#: frappe/core/doctype/data_import/data_import.py:214
 #: frappe/core/doctype/prepared_report/prepared_report.py:236
 #: frappe/core/doctype/rq_job/rq_job.py:115
 msgid "Job is not running."
@@ -17791,7 +17815,7 @@ msgid "Key"
 msgstr "Clé"
 
 #: frappe/public/js/frappe/ui/keyboard.js:144
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:396
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:432
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
@@ -18050,7 +18074,7 @@ msgstr "Étiquette et type"
 msgid "Label case"
 msgstr "Casse du libellé"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:149
+#: frappe/custom/doctype/custom_field/custom_field.py:150
 msgid "Label is mandatory"
 msgstr "L'Étiquette est obligatoire"
 
@@ -18935,7 +18959,7 @@ msgstr "Chargement"
 msgid "Loading Filters..."
 msgstr "Chargement des filtres"
 
-#: frappe/core/doctype/data_import/data_import.js:578
+#: frappe/core/doctype/data_import/data_import.js:622
 msgid "Loading import file..."
 msgstr "Chargement du fichier d'import..."
 
@@ -19192,7 +19216,7 @@ msgstr "URL du logo"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:423
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:459
 #: frappe/www/me.html:91
 msgid "Logout"
 msgstr "Déconnexion"
@@ -19726,7 +19750,7 @@ msgstr "La combinaison n'est possible que de Groupe à Groupe ou Nœud-Feuille �
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/communication/communication.json
-#: frappe/core/doctype/data_import/data_import.js:1000
+#: frappe/core/doctype/data_import/data_import.js:1041
 #: frappe/core/doctype/sms_log/sms_log.json
 #: frappe/core/doctype/success_action/success_action.json
 #: frappe/desk/doctype/notification_log/notification_log.json
@@ -20446,7 +20470,7 @@ msgstr "Mon compte"
 msgid "My Device"
 msgstr "Cet appareil"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:377
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:413
 msgid "My Profile"
 msgstr "Mon profil"
 
@@ -21302,7 +21326,7 @@ msgstr "Aucun changement effectué car l'ancien et le nouveau nom sont les même
 msgid "No changes to sync"
 msgstr "Aucun changement à synchroniser"
 
-#: frappe/core/doctype/data_import/importer.py:408
+#: frappe/core/doctype/data_import/importer.py:428
 msgid "No changes to update"
 msgstr "Aucun changement à signaler"
 
@@ -21372,7 +21396,7 @@ msgstr "Aucune adresse e-mail à inviter"
 msgid "No events to display"
 msgstr "Aucun événement à afficher"
 
-#: frappe/core/doctype/data_import/data_import.js:991
+#: frappe/core/doctype/data_import/data_import.js:1023
 msgid "No failed logs"
 msgstr "Aucun journal d'erreur"
 
@@ -21506,7 +21530,7 @@ msgstr "Aucune entrée supprimée"
 msgid "No records tagged."
 msgstr "Aucun enregistrement étiqueté."
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:237
+#: frappe/public/js/frappe/data_import/data_exporter.js:246
 msgid "No records will be exported"
 msgstr "Aucune donnée ne sera exportée"
 
@@ -21941,7 +21965,7 @@ msgstr "Rien à mettre à jour"
 #: frappe/core/doctype/communication/mixins.py:158
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:586
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:622
 #: frappe/workspace_sidebar/system.json
 msgid "Notification"
 msgstr "Notification"
@@ -22016,7 +22040,7 @@ msgstr "Notifications par type"
 msgid "Notifications Disabled"
 msgstr "Notifications désactivées"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:414
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:450
 msgid "Notifications Settings"
 msgstr "Paramètres des notifications"
 
@@ -22327,7 +22351,7 @@ msgstr "Le décalage doit être un entier non négatif"
 msgid "Old Password"
 msgstr "Ancien Mot De Passe"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:417
+#: frappe/custom/doctype/custom_field/custom_field.py:418
 msgid "Old and new fieldnames are same."
 msgstr "Les anciens et nouveaux noms de champs sont les mêmes"
 
@@ -22636,6 +22660,14 @@ msgstr "Ouvrir le document"
 #: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Open Documents"
 msgstr "Documents ouverts"
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
+msgid "Open Frappe CRM"
+msgstr "Ouvrir Frappe CRM"
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:149
+msgid "Open Frappe Helpdesk"
+msgstr "Ouvrir Frappe Helpdesk"
 
 #: frappe/public/js/frappe/ui/keyboard.js:229
 msgid "Open Global Search"
@@ -23375,7 +23407,7 @@ msgstr "Le type de document Parent est requis pour créer une carte de tableau d
 msgid "Parent is the name of the document to which the data will get added to."
 msgstr "Parent est le nom du document auquel les données seront ajoutées."
 
-#: frappe/core/doctype/data_import/importer.py:1098
+#: frappe/core/doctype/data_import/importer.py:1119
 #, python-brace-format
 msgid "Parent {0} not found in file"
 msgstr "Parent {0} introuvable dans le fichier"
@@ -24063,11 +24095,11 @@ msgstr "Vérifiez votre adresse e-mail enregistrée pour obtenir des instruction
 msgid "Please click Edit on the Workspace for best results"
 msgstr "Veuillez cliquer sur le bouton Modifier de l'espace de travail pour l'éditer"
 
-#: frappe/core/doctype/data_import/data_import.js:307
+#: frappe/core/doctype/data_import/data_import.js:351
 msgid "Please click on 'Download Skipped Rows' to export rows that were skipped during import."
 msgstr "Veuillez cliquer sur « Télécharger les lignes ignorées » pour exporter les lignes qui ont été ignorées lors de l'import."
 
-#: frappe/core/doctype/data_import/data_import.js:296
+#: frappe/core/doctype/data_import/data_import.js:340
 msgid "Please click on 'Export Errored Rows', fix the errors and import again."
 msgstr "Veuillez cliquer sur \"Exporter les lignes en erreur\", corriger les erreurs et importez à nouveau le fichier."
 
@@ -24381,7 +24413,7 @@ msgstr "Veuillez définir la valeur des filtres dans le Tableau des Filtres de R
 msgid "Please set the document name"
 msgstr "Veuillez définir le nom du document"
 
-#: frappe/desk/doctype/dashboard/dashboard.py:123
+#: frappe/desk/doctype/dashboard/dashboard.py:135
 msgid "Please set the following documents in this Dashboard as standard first."
 msgstr "Veuillez d'abord définir les documents suivants dans ce tableau de bord comme étant standard."
 
@@ -25759,8 +25791,8 @@ msgstr "Mode lecture"
 msgid "Read the documentation to know more"
 msgstr "Lisez la documentation pour en savoir plus"
 
-#: frappe/utils/safe_exec.py:712
-#: frappe/utils/safe_exec.py:723
+#: frappe/utils/safe_exec.py:715
+#: frappe/utils/safe_exec.py:726
 msgid "Read-Only queries are allowed"
 msgstr "Seules les requêtes en lecture seule sont autorisées"
 
@@ -27211,7 +27243,7 @@ msgid "Retention Settings"
 msgstr "Paramètres de rétention"
 
 #. Label of the retry (Int) field in DocType 'Email Queue'
-#: frappe/core/doctype/data_import/data_import.js:243
+#: frappe/core/doctype/data_import/data_import.js:292
 #: frappe/desk/page/setup_wizard/setup_wizard.js:337
 #: frappe/email/doctype/email_queue/email_queue.json
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:276
@@ -27586,7 +27618,7 @@ msgid "Row Name"
 msgstr "Nom de la ligne"
 
 #. Label of the row_number (Int) field in DocType 'Data Import Skipped Row'
-#: frappe/core/doctype/data_import/data_import.js:998
+#: frappe/core/doctype/data_import/data_import.js:1039
 #: frappe/core/doctype/data_import_skipped_row/data_import_skipped_row.json
 msgid "Row Number"
 msgstr "Numéro de ligne"
@@ -27600,7 +27632,7 @@ msgstr "Numéros de ligne"
 msgid "Row Values Changed"
 msgstr "Valeurs de Lignes Modifiées"
 
-#: frappe/core/doctype/data_import/data_import.js:813
+#: frappe/core/doctype/data_import/data_import.js:857
 #, python-brace-format
 msgid "Row {0}"
 msgstr "Ligne {0}"
@@ -27804,7 +27836,7 @@ msgstr "SUCCÈS,ÉCHEC,RETARD"
 msgid "SWATCHES"
 msgstr "Nuancier"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:110
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:124
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
 msgstr "Des ventes sans complexité, sans engagement et sans coût par utilisateur. Essayez gratuitement !"
 
@@ -27857,8 +27889,8 @@ msgstr "Samedi"
 #: frappe/contacts/doctype/contact/contact.js:304
 #: frappe/contacts/doctype/contact/contact.js:454
 #: frappe/contacts/doctype/contact/contact.js:490
-#: frappe/core/doctype/data_import/data_import.js:231
-#: frappe/core/doctype/data_import/data_import.js:251
+#: frappe/core/doctype/data_import/data_import.js:280
+#: frappe/core/doctype/data_import/data_import.js:300
 #: frappe/core/web_form/edit_profile/edit_profile.json
 #: frappe/desk/doctype/global_search_settings/global_search_settings.js:31
 #: frappe/desk/page/desktop/desktop.html:65
@@ -28086,7 +28118,7 @@ msgstr "Planificateur"
 msgid "Scheduler Event"
 msgstr "Evénément programmé"
 
-#: frappe/core/doctype/data_import/data_import.py:151
+#: frappe/core/doctype/data_import/data_import.py:153
 msgid "Scheduler Inactive"
 msgstr "Planificateur inactif"
 
@@ -28099,7 +28131,7 @@ msgstr "Statut du planificateur"
 msgid "Scheduler can not be re-enabled when maintenance mode is active."
 msgstr "Le planificateur ne peut pas être réactivé quand le mode maintenance est actif."
 
-#: frappe/core/doctype/data_import/data_import.py:151
+#: frappe/core/doctype/data_import/data_import.py:153
 msgid "Scheduler is inactive. Cannot import data."
 msgstr "Le planificateur est inactif. Le système ne peut pas importer les données."
 
@@ -28197,7 +28229,7 @@ msgstr "Les documents scellés ne peuvent pas être supprimés"
 #: frappe/core/doctype/system_settings/system_settings.json
 #: frappe/desk/doctype/global_search_settings/global_search_settings.js:65
 #: frappe/desk/page/desktop/desktop.html:19
-#: frappe/public/js/frappe/data_import/data_exporter.js:359
+#: frappe/public/js/frappe/data_import/data_exporter.js:368
 #: frappe/public/js/frappe/form/link_selector.js:46
 #: frappe/public/js/frappe/list/base_list.js:989
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:141
@@ -28570,7 +28602,7 @@ msgid "Select"
 msgstr "Sélectionner"
 
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_column_selector.html:8
-#: frappe/public/js/frappe/data_import/data_exporter.js:162
+#: frappe/public/js/frappe/data_import/data_exporter.js:170
 #: frappe/public/js/frappe/form/controls/multicheck.js:191
 #: frappe/public/js/frappe/form/controls/multiselect_list.js:19
 #: frappe/public/js/frappe/form/grid_row.js:485
@@ -28668,11 +28700,11 @@ msgstr "Sélectionner les champs"
 msgid "Select Fields (Up to {0})"
 msgstr "Sélectionner les champs (jusqu'à {0})"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:156
+#: frappe/public/js/frappe/data_import/data_exporter.js:164
 msgid "Select Fields To Insert"
 msgstr "Sélectionnez les champs à insérer"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:157
+#: frappe/public/js/frappe/data_import/data_exporter.js:165
 msgid "Select Fields To Update"
 msgstr "Sélectionner les champs à mettre à jour"
 
@@ -28713,7 +28745,7 @@ msgstr "Sélectionner un en-tête de lettre"
 msgid "Select List View"
 msgstr "Sélectionner la vue en liste"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:167
+#: frappe/public/js/frappe/data_import/data_exporter.js:175
 msgid "Select Mandatory"
 msgstr "Sélectionner les champs obligatoires"
 
@@ -29315,7 +29347,7 @@ msgstr "Paramètres des Valeurs par défaut de la session"
 #. Label of the session_defaults (Table) field in DocType 'Session Default
 #. Settings'
 #: frappe/core/doctype/session_default_settings/session_default_settings.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:385
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:421
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:323
 msgid "Session Defaults"
 msgstr "Valeurs par défaut de la session"
@@ -30022,7 +30054,7 @@ msgstr "Afficher les Totaux"
 msgid "Show Tour"
 msgstr "Afficher la visite"
 
-#: frappe/core/doctype/data_import/data_import.js:962
+#: frappe/core/doctype/data_import/data_import.js:994
 msgid "Show Traceback"
 msgstr "Voir les traces d'erreur"
 
@@ -30409,7 +30441,7 @@ msgstr "Ne pas demander d'autorisation"
 msgid "Skip Next Execution"
 msgstr "Ignorer la prochaine exécution"
 
-#: frappe/core/doctype/data_import/data_import.js:808
+#: frappe/core/doctype/data_import/data_import.js:852
 msgid "Skip Row"
 msgstr "Ignorer la ligne"
 
@@ -30428,16 +30460,16 @@ msgstr "Ignoré"
 msgid "Skipped Rows"
 msgstr "Lignes ignorées"
 
-#: frappe/core/doctype/data_import/importer.py:1619
+#: frappe/core/doctype/data_import/importer.py:1640
 #, python-brace-format
 msgid "Skipping Duplicate Column {0}"
 msgstr "Sauter la colonne en double {0}"
 
-#: frappe/core/doctype/data_import/importer.py:1648
+#: frappe/core/doctype/data_import/importer.py:1669
 msgid "Skipping Untitled Column"
 msgstr "Omission de la colonne sans titre"
 
-#: frappe/core/doctype/data_import/importer.py:1632
+#: frappe/core/doctype/data_import/importer.py:1653
 #, python-brace-format
 msgid "Skipping column {0}"
 msgstr "Omission de la colonne {0}"
@@ -30447,7 +30479,7 @@ msgstr "Omission de la colonne {0}"
 msgid "Skipping fixture syncing for doctype {0} from file {1}"
 msgstr "La synchronisation des données du type de document {0} depuis le fichier {1} a été annulée"
 
-#: frappe/core/doctype/data_import/data_import.js:155
+#: frappe/core/doctype/data_import/data_import.js:204
 #, python-brace-format
 msgid "Skipping {0} of {1}, {2}"
 msgstr "Omission de {0} sur {1}, {2}"
@@ -30756,7 +30788,7 @@ msgstr "N°"
 msgid "Sr No."
 msgstr "Numéro de série"
 
-#: frappe/core/doctype/data_import/importer.py:677
+#: frappe/core/doctype/data_import/importer.py:698
 #: frappe/public/js/frappe/data_import/import_preview.js:53
 #: frappe/public/js/frappe/data_import/import_preview.js:55
 #: frappe/public/js/frappe/data_import/import_preview.js:284
@@ -30913,7 +30945,7 @@ msgstr "Date de début"
 msgid "Start Date Field"
 msgstr "Date de début"
 
-#: frappe/core/doctype/data_import/data_import.js:243
+#: frappe/core/doctype/data_import/data_import.js:292
 msgid "Start Import"
 msgstr "Démarrer l'import"
 
@@ -31051,7 +31083,7 @@ msgstr "Intervale de temps"
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/background_task/background_task.json
 #: frappe/core/doctype/communication/communication.json
-#: frappe/core/doctype/data_import/data_import.js:999
+#: frappe/core/doctype/data_import/data_import.js:1040
 #: frappe/core/doctype/data_import/data_import.json
 #: frappe/core/doctype/permission_log/permission_log.json
 #: frappe/core/doctype/prepared_report/prepared_report.json
@@ -31460,7 +31492,7 @@ msgstr "Subtil"
 #. Field'
 #. Option for the 'Style' (Select) field in DocType 'Workflow State'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/core/doctype/data_import/data_import.js:971
+#: frappe/core/doctype/data_import/data_import.js:1003
 #: frappe/core/doctype/data_import/data_import.json
 #: frappe/core/doctype/data_import_log/data_import_log.json
 #: frappe/core/doctype/docfield/docfield.json
@@ -31528,15 +31560,25 @@ msgstr "Mis à Jour avec Succès"
 msgid "Successfully created"
 msgstr "Créé avec succès"
 
-#: frappe/core/doctype/data_import/data_import.js:935
+#: frappe/core/doctype/data_import/data_import.js:49
 #, python-brace-format
 msgid "Successfully imported {0}"
 msgstr "{0} importé avec succès"
 
-#: frappe/core/doctype/data_import/data_import.js:282
+#: frappe/core/doctype/data_import/data_import.js:36
 #, python-brace-format
 msgid "Successfully imported {0} out of {1} records."
 msgstr "{0} documents sur {1} importés avec succès."
+
+#: frappe/core/doctype/data_import/data_import.js:44
+#, python-brace-format
+msgid "Successfully inserted {0}"
+msgstr "{0} inséré(s) avec succès"
+
+#: frappe/core/doctype/data_import/data_import.js:30
+#, python-brace-format
+msgid "Successfully inserted {0} and updated {1} out of {2} records."
+msgstr "{0} inséré(s) et {1} mis à jour avec succès sur {2} enregistrements."
 
 #: frappe/core/doctype/user/user.py:1613
 msgid "Successfully signed out"
@@ -31546,12 +31588,13 @@ msgstr "Déconnexion réussie"
 msgid "Successfully updated translations"
 msgstr "Traductions mises à jour avec succès"
 
-#: frappe/core/doctype/data_import/data_import.js:943
+#: frappe/core/doctype/data_import/data_import.js:43
+#: frappe/core/doctype/data_import/data_import.js:47
 #, python-brace-format
 msgid "Successfully updated {0}"
 msgstr "{0} mis à jour avec succès."
 
-#: frappe/core/doctype/data_import/data_import.js:287
+#: frappe/core/doctype/data_import/data_import.js:27
 #, python-brace-format
 msgid "Successfully updated {0} out of {1} records."
 msgstr "{0} documents sur {1} mis à jours avec succès."
@@ -31623,7 +31666,7 @@ msgstr "Ligne de carte de résumé"
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:130
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:161
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
 msgstr "Un support sans complexité, sans engagement et sans coût par utilisateur. Essayez gratuitement !"
 
@@ -31648,11 +31691,16 @@ msgstr "Passer au bureau"
 msgid "Switch theme"
 msgstr "Changer de thème"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:109
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
+msgid "Switch to CRM"
+msgstr "Passer au CRM"
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:123
 msgid "Switch to Frappe CRM"
 msgstr "Passer à Frappe CRM"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:129
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:148
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:160
 msgid "Switch to Helpdesk"
 msgstr "Passer à Helpdesk"
 
@@ -31747,7 +31795,7 @@ msgstr "Système"
 msgid "System Console"
 msgstr "Console système"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:413
+#: frappe/custom/doctype/custom_field/custom_field.py:414
 msgid "System Generated Fields can not be renamed"
 msgstr "Les champs générés par le système ne peuvent pas être renommés"
 
@@ -32282,8 +32330,8 @@ msgstr "Modèle <strong>{0}</strong> enregistré"
 msgid "Template <strong>{0}</strong> updated"
 msgstr "Modèle <strong>{0}</strong> mis à jour"
 
-#: frappe/core/doctype/data_import/importer.py:640
-#: frappe/core/doctype/data_import/importer.py:821
+#: frappe/core/doctype/data_import/importer.py:661
+#: frappe/core/doctype/data_import/importer.py:842
 msgid "Template Error"
 msgstr "Erreur de modèle"
 
@@ -32551,7 +32599,7 @@ msgstr ""
 msgid "The changes have been reverted."
 msgstr "Les changements ont été annulés."
 
-#: frappe/core/doctype/data_import/importer.py:1680
+#: frappe/core/doctype/data_import/importer.py:1701
 #, python-brace-format
 msgid "The column {0} has {1} different date formats. Automatically setting {2} as the default format as it is the most common. Please change other values in this column to this format."
 msgstr "La colonnne {0} a {1} formats de date différents. Le format {2} sera considéré comme le format par défaut car c'est le plus courant. Veuillez changer les autres valeurs dans cette colonne pour les mettre dans ce format."
@@ -32792,7 +32840,7 @@ msgstr "{0} est déjà dans la répétition automatique {1}"
 #. Settings'
 #. Label of the theme (Data) field in DocType 'Website Theme'
 #. Label of the theme_scss (Code) field in DocType 'Website Theme'
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:359
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:395
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Theme"
@@ -33239,11 +33287,11 @@ msgstr "Cette demande n'a pas encore été validée par l'utilisateur"
 msgid "This role update User Permissions for a user"
 msgstr "Ce rôle met à jour les Autorisations Utilisateur pour un utilisateur"
 
-#: frappe/core/doctype/data_import/importer.py:1266
+#: frappe/core/doctype/data_import/importer.py:1287
 msgid "This row has fewer cells than the header — check for missing commas or columns"
 msgstr "Cette ligne a moins de cellules que l'en-tête — vérifiez les virgules ou colonnes manquantes"
 
-#: frappe/core/doctype/data_import/importer.py:1268
+#: frappe/core/doctype/data_import/importer.py:1289
 msgid "This row has more cells than the header — check for extra commas or columns"
 msgstr "Cette ligne a plus de cellules que l'en-tête — vérifiez les virgules ou colonnes en trop"
 
@@ -33308,7 +33356,7 @@ msgstr "Cette action supprimera vos données définitivement"
 msgid "This will reset this tour and show it to all users. Are you sure?"
 msgstr "Cette action réinitialisera ce tour et l'affichera pour tous les utilisateur. Voulez-vous continuer ?"
 
-#: frappe/core/doctype/data_import/data_import.js:328
+#: frappe/core/doctype/data_import/data_import.js:372
 #: frappe/core/doctype/prepared_report/prepared_report.js:68
 #: frappe/core/doctype/rq_job/rq_job.js:15
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
@@ -33802,7 +33850,7 @@ msgstr "Afficher/Cacher le graphique"
 
 #: frappe/patches/v13_0/add_toggle_width_in_navbar_settings.py:8
 #: frappe/patches/v13_0/add_toggle_width_in_navbar_settings.py:17
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:406
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:442
 msgid "Toggle Full Width"
 msgstr "Plein écran / Ecran réduit"
 
@@ -33831,7 +33879,7 @@ msgstr "Afficher/Cacher la section"
 msgid "Toggle Sidebar"
 msgstr "Afficher/Cacher la barre latérale"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:303
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:339
 msgid "Toggle sidebar"
 msgstr "Afficher/masquer la barre latérale"
 
@@ -34623,7 +34671,7 @@ msgstr "Souligner"
 msgid "Undo"
 msgstr "Défaire"
 
-#: frappe/core/doctype/data_import/data_import.js:808
+#: frappe/core/doctype/data_import/data_import.js:852
 msgid "Undo Skip"
 msgstr "Annuler l'exclusion"
 
@@ -34728,13 +34776,13 @@ msgstr "Non Lus"
 msgid "Unread Notification Sent"
 msgstr "Notification pour 'non lu' envoyée"
 
-#: frappe/utils/safe_exec.py:713
-#: frappe/utils/safe_exec.py:724
+#: frappe/utils/safe_exec.py:716
+#: frappe/utils/safe_exec.py:727
 msgid "Unsafe SQL query"
 msgstr "Requête SQL non sécurisée"
 
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_column_selector.html:9
-#: frappe/public/js/frappe/data_import/data_exporter.js:172
+#: frappe/public/js/frappe/data_import/data_exporter.js:180
 #: frappe/public/js/frappe/form/controls/multicheck.js:194
 #: frappe/public/js/frappe/views/reports/report_view.js:1733
 msgid "Unselect All"
@@ -34823,8 +34871,10 @@ msgstr "Evénements à venir"
 msgid "Upcoming Events for Today"
 msgstr "Événements du jour"
 
+#. Option for the 'Import Action' (Select) field in DocType 'Data Import Log'
 #. Label of the update (Button) field in DocType 'Document Naming Settings'
 #: frappe/core/doctype/data_import/data_import_list.js:36
+#: frappe/core/doctype/data_import_log/data_import_log.json
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 #: frappe/core/doctype/role_permission_for_page_and_report/role_permission_for_page_and_report.js:23
 #: frappe/custom/doctype/customize_form/customize_form.js:439
@@ -35004,7 +35054,7 @@ msgstr "Mise à jour de l'index de recherche"
 msgid "Updating {0}"
 msgstr "Mise à jour de {0}"
 
-#: frappe/core/doctype/data_import/data_import.js:152
+#: frappe/core/doctype/data_import/data_import.js:16
 #, python-brace-format
 msgid "Updating {0} of {1}, {2}"
 msgstr "Mise à jour de {0} sur {1}, {2}"
@@ -35045,6 +35095,10 @@ msgstr "Téléchargé sur Google Drive"
 #: frappe/public/js/frappe/file_uploader/file_uploader.bundle.js:160
 msgid "Uploading"
 msgstr "Téléchargement en cours"
+
+#: frappe/core/doctype/data_import/data_import_list.js:37
+msgid "Upsert"
+msgstr "Insérer ou mettre à jour"
 
 #. Description of the 'Value to Validate' (Data) field in DocType 'Onboarding
 #. Step'
@@ -37456,7 +37510,7 @@ msgstr "Vous ne disposez pas de suffisamment d'autorisations pour accéder à ce
 msgid "You do not have enough permissions to complete the action"
 msgstr "Vous ne disposez pas de suffisamment d'autorisations pour compléter l'action"
 
-#: frappe/core/doctype/data_import/data_import.py:115
+#: frappe/core/doctype/data_import/data_import.py:117
 #, python-brace-format
 msgid "You do not have import permission for {0}"
 msgstr "Vous n'avez pas la permission d'importation pour {0}"
@@ -38708,8 +38762,8 @@ msgstr "via une règle d'attribution"
 msgid "via Auto Repeat"
 msgstr "via Répétition automatique"
 
-#: frappe/core/doctype/data_import/importer.py:353
-#: frappe/core/doctype/data_import/importer.py:402
+#: frappe/core/doctype/data_import/importer.py:374
+#: frappe/core/doctype/data_import/importer.py:422
 msgid "via Data Import"
 msgstr "via l'outil d'import de données"
 
@@ -38814,13 +38868,13 @@ msgid "{0} ${type}"
 msgstr "{0} ${type}"
 
 #: frappe/desk/page/setup_wizard/setup_wizard.js:529
-#: frappe/public/js/frappe/data_import/data_exporter.js:88
+#: frappe/public/js/frappe/data_import/data_exporter.js:96
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:121
 #, python-brace-format
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:85
+#: frappe/public/js/frappe/data_import/data_exporter.js:93
 #, python-brace-format
 msgid "{0} ({1}) (1 row mandatory)"
 msgstr "{0} ({1}) (1 ligne obligatoire)"
@@ -39167,7 +39221,7 @@ msgstr "{0} filtre"
 msgid "{0} filters"
 msgstr "{0} filtres"
 
-#: frappe/core/doctype/data_import/importer.py:1730
+#: frappe/core/doctype/data_import/importer.py:1751
 #, python-brace-format
 msgid "{0} format could not be determined from the values in this column. Defaulting to {1}."
 msgstr "Le format {0} n'a pas pu être déterminé sur la base des valeurs de cette colonne. Le format utilisé sera {1}."
@@ -39192,7 +39246,7 @@ msgstr "{0} h"
 msgid "{0} has already assigned default value for {1}."
 msgstr "{0} a déjà une valeur par défaut pour {1}"
 
-#: frappe/core/doctype/data_import/importer.py:1129
+#: frappe/core/doctype/data_import/importer.py:1150
 #, python-brace-format
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "{0} a des enfants mais Est un groupe vaut 0 — le parent doit être un nœud groupe"
@@ -39654,7 +39708,7 @@ msgstr "Les document de {0} sont conservées pendant {1} jours."
 msgid "{0} records deleted"
 msgstr "{0} entré(es) supprimé(es)"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:241
+#: frappe/public/js/frappe/data_import/data_exporter.js:250
 #, python-brace-format
 msgid "{0} records will be exported"
 msgstr "{0} entrées seront exportées"

@@ -26,6 +26,7 @@ from frappe.core.utils import html2text
 from frappe.frappeclient import FrappeClient
 from frappe.handler import execute_cmd
 from frappe.locale import get_date_format, get_number_format, get_time_format
+from frappe.model.base_document import BaseDocument
 from frappe.model.delete_doc import delete_doc
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.rename_doc import rename_doc
@@ -293,10 +294,23 @@ def safer_log_error(
 
 
 def safer_get_visible_columns(data, _table_meta, df):
-	if not df.get("options"):
+	options = df.get("options")
+	if not options:
 		return []
-	real_meta = frappe.get_meta(df.get("options"))
-	cols = get_visible_columns(data, real_meta, df)
+
+	real_meta = frappe.get_meta(options)
+
+	# In the sandbox the rows may arrive as plain dicts (the dehydrated table_meta
+	# passed in is ignored; see above). get_visible_columns -> is_visible calls
+	# Document methods such as is_print_hide/has_permlevel_access_to, which a
+	# frappe._dict resolves to None (then None() raises). Rehydrate any non-Document
+	# row into a real child document of df.options so those calls work.
+	rows = [
+		row if isinstance(row, BaseDocument) else frappe.get_doc({"doctype": options, **dict(row)})
+		for row in (data or [])
+	]
+
+	cols = get_visible_columns(rows, real_meta, df)
 	if cols is None:
 		return None
 	return [c if isinstance(c, dict) else c.as_dict() for c in cols]

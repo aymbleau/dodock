@@ -50,7 +50,17 @@ _POSITIONAL_PARAM_KINDS = frozenset(
 @functools.cache
 def _accepts_method_argument(f: Callable) -> bool:
 	"""Return True if the doc event handler expects the `method` argument."""
-	signature = inspect.signature(f)
+	# @dokos: We only inspect parameter kinds/names here, never annotation values.
+	# On Python 3.14+ inspect.signature() eagerly evaluates annotations (PEP 649),
+	# which raises NameError for handlers that reference TYPE_CHECKING-only types in
+	# their signature (e.g. `def handler(doc: SalesInvoice, method=None)`). Request
+	# non-evaluated annotations where the option exists so inspection never crashes.
+	try:
+		from annotationlib import Format
+
+		signature = inspect.signature(f, annotation_format=Format.FORWARDREF)
+	except ImportError:
+		signature = inspect.signature(f)
 	kinds = [p.kind for p in signature.parameters.values()]
 	if any(kind == inspect.Parameter.VAR_POSITIONAL for kind in kinds):
 		return True

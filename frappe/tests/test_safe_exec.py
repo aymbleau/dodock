@@ -174,3 +174,27 @@ class TestJinjaGlobals(IntegrationTestCase):
 		self.assertIsNot(jenv_restricted.globals, jenv_unrestricted.globals)
 		self.assertIs(get_jenv(restrict_globals=True), jenv_restricted)
 		self.assertIs(get_jenv(restrict_globals=False), jenv_unrestricted)
+
+
+class TestSaferGetVisibleColumns(IntegrationTestCase):
+	def test_ignores_dehydrated_table_meta(self):
+		"""safer_get_visible_columns must re-fetch a real Meta from df.options and not rely on
+		the dehydrated (dict) table_meta the sandbox passes in. Passing a plain dict used to
+		raise "'NoneType' object is not callable" via table_meta.get_field()."""
+		from frappe.utils.safe_exec import safer_get_visible_columns
+
+		# "Has Role" is the child table of User.roles
+		df = frappe._dict(options="Has Role", fieldname="roles")
+		data = [frappe._dict(role="System Manager")]
+		dehydrated_meta = frappe.get_meta("Has Role").as_dict()  # what the sandbox passes
+		self.assertIsInstance(dehydrated_meta, dict)
+		self.assertFalse(callable(getattr(dehydrated_meta, "get_field", None)))
+
+		cols = safer_get_visible_columns(data, dehydrated_meta, df)
+		self.assertIsInstance(cols, list)
+		self.assertTrue(all(isinstance(c, dict) for c in cols))
+
+	def test_returns_empty_without_options(self):
+		from frappe.utils.safe_exec import safer_get_visible_columns
+
+		self.assertEqual(safer_get_visible_columns([], {}, frappe._dict()), [])

@@ -20,6 +20,14 @@ Formatters
   replaced the block with escape_html(safe_decode(value)).replace — a non-str
   value flows through both unchanged and crashes on .replace).
 
+Desk UI / Setup Wizard
+- SetupWizard.translate_buttons() translates the wizard nav buttons                  -> HERE (TestDokosSetupWizardTranslateButtons)
+  (Complete Setup / Next / Previous); upstream has no such method (origin
+  f6196bcfd3, "fix: translations in setup wizard"). The telemetry-opt-out port
+  #40036 replaced the method body wholesale with sync_telemetry_preference() while
+  leaving the call site in refresh_slides() -> TypeError: this.translate_buttons is
+  not a function on every slide refresh, plus lost FR button i18n.
+
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
@@ -84,6 +92,57 @@ class TestDokosInteractionComposer(FrappeTestCase):
 			source,
 			"@dokos marker for the 'Add Attachment' button styling was dropped — "
 			"the next refactor will silently remove the customization.",
+		)
+
+
+class TestDokosSetupWizardTranslateButtons(FrappeTestCase):
+	"""@dokos: SetupWizard.translate_buttons() must stay defined while it is called.
+
+	``translate_buttons()`` translates the wizard navigation buttons (Complete Setup /
+	Next / Previous) and is a fork addition — upstream frappe has no such method (origin
+	f6196bcfd3, "fix: translations in setup wizard", for the FR market). The telemetry
+	opt-out port #40036 replaced the method body wholesale with
+	``sync_telemetry_preference()`` while leaving its call site in ``refresh_slides()``.
+	That is a runtime ``TypeError: this.translate_buttons is not a function`` on every
+	slide refresh / language change, and silently drops the button i18n. This guard fails
+	if the method is dropped while the call site remains (or vice versa).
+	"""
+
+	@classmethod
+	def _source(cls):
+		js = Path(frappe.get_app_path("frappe")) / "desk/page/setup_wizard/setup_wizard.js"
+		return js.read_text(encoding="utf-8")
+
+	def test_translate_buttons_defined_and_called(self):
+		source = self._source()
+		self.assertIn(
+			"translate_buttons() {",
+			source,
+			"@dokos: SetupWizard.translate_buttons() definition was dropped — refresh_slides() "
+			"still calls it (origin f6196bcfd3). Setup wizard crashes with TypeError.",
+		)
+		self.assertIn(
+			"this.translate_buttons();",
+			source,
+			"The translate_buttons() call site disappeared — button i18n no longer runs.",
+		)
+
+	def test_translate_buttons_keeps_button_i18n(self):
+		# The method must keep translating the three nav buttons (FR market).
+		source = self._source()
+		for label in ('__("Complete Setup")', '__("Next")', '__("Previous")'):
+			self.assertIn(
+				label,
+				source,
+				f"@dokos: setup wizard nav button translation {label} was dropped.",
+			)
+
+	def test_translate_buttons_marker_present(self):
+		self.assertIn(
+			"@dokos",
+			self._source(),
+			"@dokos marker for translate_buttons() was dropped — the next refactor will "
+			"silently remove the customization again.",
 		)
 
 

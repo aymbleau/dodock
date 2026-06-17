@@ -167,6 +167,19 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		}
 	}
 
+	// @dokos: translate the wizard nav buttons — upstream has no such method.
+	// Added in f6196bcfd3 ("fix: translations in setup wizard") for the FR market.
+	// Still called from refresh_slides(); do not drop it during telemetry refactors.
+	translate_buttons() {
+		this.text_complete_btn = __("Complete Setup");
+		this.text_next_btn = __("Next");
+		this.text_prev_btn = __("Previous");
+
+		this.$complete_btn.text(this.text_complete_btn);
+		this.$next_btn.text(this.text_next_btn);
+		this.$prev_btn.text(this.text_prev_btn);
+	}
+
 	show_hide_prev_next(id) {
 		// NOTE: Do not override
 		super.show_hide_prev_next(id);

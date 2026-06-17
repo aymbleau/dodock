@@ -31,7 +31,6 @@ from frappe.utils import (
 	format_datetime,
 	get_formatted_email,
 	get_system_timezone,
-	has_gravatar,
 	now_datetime,
 	today,
 )
@@ -342,6 +341,10 @@ class User(Document):
 		frappe.clear_cache(user=self.name)
 		now = frappe.in_test or frappe.flags.in_install
 		self.send_password_notification(self.__new_password)
+		# @dokos: allow synchronous Contact creation + ignore_links (not in upstream).
+		# create_contact_immediately is used by the User rename flow so the linked Contact
+		# exists before the rename runs (avoids the rename/contact-creation race & deadlock,
+		# see test_user.test_user_rename). Do not collapse back to the upstream enqueue-only form.
 		if self.flags.create_contact_immediately:
 			create_contact(user=self, ignore_mandatory=True, ignore_links=True)
 		else:
@@ -350,13 +353,6 @@ class User(Document):
 				user=self,
 				ignore_mandatory=True,
 				ignore_links=True,
-				now=now,
-				enqueue_after_commit=True,
-			)
-		if self.name not in STANDARD_USERS and not self.user_image:
-			frappe.enqueue(
-				"frappe.core.doctype.user.user.update_gravatar",
-				name=self.name,
 				now=now,
 				enqueue_after_commit=True,
 			)
@@ -1438,12 +1434,6 @@ def handle_password_test_fail(feedback: dict):
 		msg="".join(message_parts),
 		title=_("Password requirements not met"),
 	)
-
-
-def update_gravatar(name):
-	gravatar = has_gravatar(name)
-	if gravatar:
-		frappe.db.set_value("User", name, "user_image", gravatar)
 
 
 def throttle_user_creation():

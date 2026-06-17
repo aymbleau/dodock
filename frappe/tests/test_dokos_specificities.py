@@ -32,6 +32,22 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
 
+Avatars / identicon helper
+- frappe.utils.get_identicon is the canonical avatar helper in the fork (upstream         -> HERE (TestDokosIdenticonHelper)
+  renamed it to get_gravatar). It is wired into safe_exec (server-script sandbox,
+  `get_identicon=frappe.utils.get_identicon`) and the deprecated get_gravatar shim in
+  deprecation_dumpster (`from frappe.utils import get_identicon`). The Gravatar-removal
+  port (#39931) renamed get_identicon -> get_gravatar and redefined the deprecated stubs
+  locally, so frappe.utils.get_identicon vanished -> AttributeError when building the
+  server-script namespace + ImportError in the get_gravatar shim.
+
+User lifecycle (Contact creation)
+- User.on_update honours the fork-only `flags.create_contact_immediately` to create the    -> HERE (TestDokosUserContactImmediately)
+  linked Contact synchronously (with ignore_links=True), instead of always enqueuing.
+  Used by the User rename flow so the Contact exists before rename (test_user_rename).
+  Upstream has neither the flag nor ignore_links; the #39931 port collapsed the branch
+  to the upstream enqueue-only form, silently dropping both.
+
 Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
@@ -158,6 +174,79 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc.description = "guard"
 		doc.add_submitted_record()
 		doc.register_seal()
+
+
+class TestDokosIdenticonHelper(FrappeTestCase):
+	"""@dokos: frappe.utils.get_identicon is the canonical avatar helper and must stay wired.
+
+	Upstream frappe renamed this helper to ``get_gravatar``; dokos keeps ``get_identicon`` and
+	references it from ``frappe.utils.safe_exec`` (server-script sandbox) and the deprecated
+	``get_gravatar`` shim in ``deprecation_dumpster``. The Gravatar-removal port (#39931)
+	renamed ``get_identicon`` -> ``get_gravatar`` and redefined the deprecated stubs locally,
+	so ``frappe.utils.get_identicon`` disappeared. That breaks ``exec_safe_globals`` (which
+	does ``get_identicon=frappe.utils.get_identicon`` -> ``AttributeError``) and the
+	``get_gravatar`` shim (``from frappe.utils import get_identicon`` -> ``ImportError``).
+	This guard fails if ``get_identicon`` is renamed/dropped again.
+	"""
+
+	def test_get_identicon_exists_and_returns_base64(self):
+		from frappe.utils import get_identicon
+
+		url = get_identicon("developers@frappe.io")
+		self.assertIsInstance(url, str)
+		self.assertTrue(
+			url.startswith("data:image/png;base64,"),
+			"@dokos: frappe.utils.get_identicon must return a base64 identicon.",
+		)
+
+	def test_get_identicon_wired_into_safe_exec(self):
+		from frappe.utils.safe_exec import render_safe_globals
+
+		# Without frappe.utils.get_identicon this raises AttributeError while building the namespace.
+		safe_globals = render_safe_globals()
+		self.assertIn(
+			"get_identicon",
+			safe_globals.frappe,
+			"@dokos: frappe.get_identicon must stay exposed to server scripts (render_safe_globals).",
+		)
+		self.assertIs(safe_globals.frappe.get_identicon, frappe.utils.get_identicon)
+
+	def test_get_gravatar_shim_resolves(self):
+		# The deprecated dumpster shim must still resolve get_identicon.
+		from frappe.utils import get_gravatar
+
+		url = get_gravatar("developers@frappe.io")
+		self.assertTrue(url.startswith("data:image/png;base64,"))
+
+
+class TestDokosUserContactImmediately(FrappeTestCase):
+	"""@dokos: User.on_update honours flags.create_contact_immediately + ignore_links.
+
+	Dokos creates the linked Contact synchronously (with ``ignore_links=True``) when
+	``flags.create_contact_immediately`` is set, instead of always enqueuing — used by the
+	User rename flow so the Contact exists before the rename runs (see
+	``test_user.test_user_rename``). Upstream frappe has neither the flag nor ``ignore_links``
+	in that call. The Gravatar-removal port (#39931) collapsed the branch to the upstream
+	enqueue-only form, dropping both. This guard fails if the fork branch is removed again.
+	"""
+
+	def test_on_update_keeps_create_contact_immediately_branch(self):
+		import inspect
+
+		from frappe.core.doctype.user.user import User
+
+		source = inspect.getsource(User.on_update)
+		self.assertIn(
+			"create_contact_immediately",
+			source,
+			"@dokos: User.on_update must honour flags.create_contact_immediately "
+			"(synchronous Contact creation for the rename flow).",
+		)
+		self.assertIn(
+			"ignore_links=True",
+			source,
+			"@dokos: User.on_update must pass ignore_links=True when creating the Contact.",
+		)
 
 
 class TestDokosPackageJson(FrappeTestCase):

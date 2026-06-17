@@ -43,13 +43,19 @@ login.bind_events = function () {
 		args.cmd = "frappe.core.doctype.user.user.sign_up";
 		args.email = ($("#signup_email").val() || "").trim();
 		args.redirect_to = frappe.utils.sanitise_redirect(frappe.utils.get_url_arg("redirect-to"));
-		args.full_name = frappe.utils.xss_sanitise(($("#signup_fullname").val() || "").trim());
+		// @dokos: dokos sign_up requires separate first_name and last_name, not a single full_name.
+		args.first_name = frappe.utils.xss_sanitise(($("#signup_firstname").val() || "").trim());
+		args.last_name = frappe.utils.xss_sanitise(($("#signup_lastname").val() || "").trim());
 		if (!args.email || !validate_email(args.email)) {
 			login.show_field_error("signup_email", {{ _("Please enter a valid email.") | tojson }});
 			return false;
 		}
-		if (!args.full_name) {
-			login.show_field_error("signup_fullname", {{ _("Full name is required.") | tojson }});
+		if (!args.first_name) {
+			login.show_field_error("signup_firstname", {{ _("First name is required.") | tojson }});
+			return false;
+		}
+		if (!args.last_name) {
+			login.show_field_error("signup_lastname", {{ _("Last name is required.") | tojson }});
 			return false;
 		}
 		login.call(args);
@@ -93,10 +99,12 @@ login.bind_events = function () {
 		return false;
 	});
 
-	$("#signup_fullname, #signup_email").on("input", function () {
-		var name = $("#signup_fullname").val().trim();
+	// @dokos: enable the signup button only when first name, last name and email are all filled.
+	$("#signup_firstname, #signup_lastname, #signup_email").on("input", function () {
+		var first_name = $("#signup_firstname").val().trim();
+		var last_name = $("#signup_lastname").val().trim();
 		var email = $("#signup_email").val().trim();
-		$(".btn-signup").prop("disabled", !(name && email));
+		$(".btn-signup").prop("disabled", !(first_name && last_name && email));
 	});
 
 	$(".btn-resend-link").on("click", function (e) {
@@ -205,7 +213,7 @@ login.signup = function () {
 
 	login.reset_sections();
 	$(".for-signup").toggle(true);
-	$("#signup_fullname").focus();
+	$("#signup_firstname").focus();
 }
 
 

@@ -233,6 +233,7 @@ frappe.core.doctype.role.patches.dokos_v3_26_fix_desk_properties
 frappe.patches.dokos.v4_0.rename_custom_email_column
 frappe.patches.dokos.v3_0.set_owner_for_google_calendar_events
 frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type
+frappe.patches.dokos.v5_0.remove_vestigial_impersonate_perm
 # @dokos
 
 

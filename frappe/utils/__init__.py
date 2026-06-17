@@ -320,10 +320,15 @@ def random_string(length: int) -> str:
 
 
 def get_identicon(email: str) -> str:
+	# @dokos: dokos keeps get_identicon as the canonical avatar helper (upstream renamed it
+	# to get_gravatar). It is referenced by frappe.utils.safe_exec (server-script sandbox)
+	# and by the deprecated get_gravatar shim in deprecation_dumpster. has_gravatar /
+	# get_gravatar / get_gravatar_url remain deprecated stubs imported from the dumpster
+	# above (Gravatar integration removed) — do not redefine them here.
 	"""Return an identicon image (base64) for the given email."""
 	from frappe.utils.identicon import Identicon
 
-	return has_gravatar(email) or Identicon(email).base64()
+	return Identicon(email).base64()
 
 
 def get_traceback(with_context: bool = False) -> str:

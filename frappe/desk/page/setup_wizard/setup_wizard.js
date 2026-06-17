@@ -150,13 +150,26 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	show_slide(id) {
+		if (id === this.slides.length) {
+			return;
+		}
 		super.show_slide(id);
-		if (id != this.current_id) {
-			// current_id is now updated
-			frappe.set_route(this.page_name, cstr(this.current_id));
+		frappe.set_route(this.page_name, cstr(id));
+	}
+
+	sync_telemetry_preference() {
+		// Apply the opt-out from the final committed values, not on each checkbox
+		// change, so toggling within a slide stays reversible — disable() is one-way.
+		// Called from action_on_complete *after* initated_client_side is captured,
+		// so the funnel event still fires for users who opted out.
+		if (frappe.telemetry.enabled && !this.values.enable_telemetry) {
+			frappe.telemetry.disable();
 		}
 	}
 
+	// @dokos: translate the wizard nav buttons — upstream has no such method.
+	// Added in f6196bcfd3 ("fix: translations in setup wizard") for the FR market.
+	// Still called from refresh_slides(); do not drop it during telemetry refactors.
 	translate_buttons() {
 		this.text_complete_btn = __("Complete Setup");
 		this.text_next_btn = __("Next");
@@ -221,6 +234,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	on_complete() {
 		if (this.current_slide.has_errors()) return;
 		this.update_values();
+		this.sync_telemetry_preference();
 		this.show_working_state();
 		this.disable_keyboard_nav();
 		this.listen_for_setup_stages();
@@ -418,6 +432,16 @@ frappe.setup.SetupWizardSlide = class SetupWizardSlide extends frappe.ui.Slide {
 				}
 			});
 		}
+	}
+
+	setup_telemetry_events() {
+		let me = this;
+		this.fields.filter(frappe.model.is_value_type).forEach((field) => {
+			field.fieldname &&
+				me.get_input(field.fieldname)?.on?.("change", function () {
+					frappe.telemetry.capture(`${field.fieldname}_set`, "setup");
+				});
+		});
 	}
 };
 

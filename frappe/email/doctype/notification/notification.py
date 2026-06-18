@@ -117,7 +117,7 @@ class Notification(Document):
 				context["comments"] = json.loads(doc.get("_comments"))
 			if self.is_standard:
 				self.load_standard_properties(context)
-			msg = frappe.render_template(self.message, context)
+			msg = frappe.render_template(self.message, context, restrict_globals=True)
 			if self.channel == "SMS":
 				return frappe.utils.strip_html_tags(msg)
 			return msg
@@ -137,7 +137,7 @@ class Notification(Document):
 			if not self.subject:
 				return _("No subject")
 			if "{" in self.subject:
-				return frappe.render_template(self.subject, context)
+				return frappe.render_template(self.subject, context, restrict_globals=True)
 			return self.subject
 		except Exception as e:
 			return _("Failed to render subject: {}").format(str(e))
@@ -454,7 +454,7 @@ def get_context(context):
 	def create_system_notification(self, doc, context):
 		subject = self.subject
 		if "{" in subject:
-			subject = frappe.render_template(self.subject, context)
+			subject = frappe.render_template(self.subject, context, restrict_globals=True)
 
 		attachments = self.get_attachment(doc)
 
@@ -471,7 +471,7 @@ def get_context(context):
 			"document_name": get_reference_name(doc),
 			"subject": subject,
 			"from_user": doc.modified_by or doc.owner,
-			"email_content": frappe.render_template(self.message, context),
+			"email_content": frappe.render_template(self.message, context, restrict_globals=True),
 			"attached_file": json.dumps(attachments) if attachments else None,
 		}
 		enqueue_create_notification(users, notification_doc)
@@ -483,7 +483,7 @@ def get_context(context):
 
 		subject = self.subject
 		if "{" in subject:
-			subject = frappe.render_template(self.subject, context)
+			subject = frappe.render_template(self.subject, context, restrict_globals=True)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)
@@ -491,7 +491,7 @@ def get_context(context):
 			return
 
 		sender = None
-		message = self.render(context)
+		message = self.render(context)  # @dokos: render() preserves Block Editor message_type handling
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
@@ -539,17 +539,26 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_an_external_collaboration_tool_msg(self, doc, context):
+	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
+		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
+		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
+		# field and dispatched on channel "External Collaboration Tool". Upstream
+		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
+		# send_slack_message()/self.slack_webhook_url, neither of which exists in
+		# the fork, while send_notification_by_channel() still calls this method by
+		# name. render() is reused so Block Editor messages render correctly.
 		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
 			message=self.render(context),
-			reference_doctype=doc.doctype,
-			reference_name=doc.name,
+			reference_doctype=get_reference_doctype(doc),
+			reference_name=get_reference_name(doc),
 		)
 
 	def send_sms(self, doc, context):
 		send_sms(
 			receiver_list=self.get_receiver_list(doc, context, "mobile_no", self.get_mobile_no),
-			msg=frappe.utils.strip_html_tags(frappe.render_template(self.message, context)),
+			msg=frappe.utils.strip_html_tags(
+				frappe.render_template(self.message, context, restrict_globals=True)
+			),
 		)
 
 	@staticmethod
@@ -711,7 +720,9 @@ def get_context(context):
 
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
-		return frappe.render_template(self.message, context)
+		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
+		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)
@@ -905,7 +916,7 @@ def get_emails_from_template(template, context):
 	if not template:
 		return ()
 
-	emails = frappe.render_template(template, context) if "{" in template else template
+	emails = frappe.render_template(template, context, restrict_globals=True) if "{" in template else template
 	return filter(None, emails.replace(",", "\n").split("\n"))
 
 

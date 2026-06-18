@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import get_request_session
 
-from .utils import pulse_host
+from .utils import ensure_http
 
 
 class PulseHTTP:
@@ -14,7 +14,7 @@ class PulseHTTP:
 
 	def __init__(self):
 		self.api_key = frappe.conf.get("pulse_api_key")
-		self.host = pulse_host()
+		self.host = frappe.conf.get("pulse_host") or "https://pulse.m.frappe.cloud"
 
 	def _session(self):
 		session = get_request_session()
@@ -27,7 +27,8 @@ class PulseHTTP:
 		return session
 
 	def _url(self, endpoint: str) -> str:
-		return f"{self.host}/{endpoint.lstrip('/')}"
+		host = ensure_http(self.host).rstrip("/")
+		return f"{host}/{endpoint.lstrip('/')}"
 
 	def post(self, endpoint: str, payload: dict, label: str | None = None, raise_on_error: bool = False):
 		"""POST a JSON payload to an endpoint on the pulse host.

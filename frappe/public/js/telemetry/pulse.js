@@ -1,14 +1,9 @@
-// The pulse client lives in one place — pulse's CDN — and desk loads it at
-// runtime, same as frappe-ui apps. There's no bundled framework copy to keep in
-// sync. Telemetry already depends on pulse being reachable (that's where events
-// POST), so loading the client from there adds no new failure mode.
-const DEFAULT_PULSE_CLIENT_URL = "https://pulse.m.frappe.cloud/assets/pulse/js/pulse_client.js";
+import { PulseClient } from "./pulse_client.js";
 
 class PulseProvider {
 	constructor() {
 		this.enabled = false;
 		this.client = null;
-		this.pending = [];
 	}
 
 	is_enabled() {
@@ -19,14 +14,10 @@ class PulseProvider {
 		if (!this.is_enabled()) return;
 		this.enabled = true;
 
-		// Attach synchronously so route changes during the async client load aren't
-		// missed; the captured events are buffered until the client is ready.
-		this.register_pageview_handler();
-
 		try {
-			this.client = await this.load_client();
+			this.client = new PulseClient({ enabled: true });
 			this.client.init();
-			this.flush_pending();
+			this.register_pageview_handler();
 		} catch (error) {
 			// Remote client failed to load: stop buffering and drop the provider.
 			this.enabled = false;
@@ -84,11 +75,7 @@ class PulseProvider {
 
 	capture(event, app, props) {
 		if (!this.enabled) return;
-		if (this.client) {
-			this.client.capture(event, app, props);
-		} else {
-			this.pending.push([event, app, props]);
-		}
+		this.client?.capture(event, app, props);
 	}
 }
 

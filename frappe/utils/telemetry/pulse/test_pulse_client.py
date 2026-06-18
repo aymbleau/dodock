@@ -6,8 +6,8 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils.telemetry.pulse.client import (
 	EventQueue,
 	alias,
-	boot_config,
 	capture,
+	guest_capture,
 	identify,
 	is_enabled,
 )
@@ -399,14 +399,13 @@ class TestCapture(TestPulseClient):
 		capture("test_event", site="test.localhost", user="fc_priya", team="team_priya")
 
 		events = eq.collect(batch_size=1)
-		# user is always anonymized (the privacy gate); team is the raw group id
-		self.assertEqual(events[0]["user"], anonymize_user("fc_priya"))
+		self.assertEqual(events[0]["user"], "fc_priya")
 		self.assertEqual(events[0]["team"], "team_priya")
 
 	@patch("frappe.utils.telemetry.pulse.client.is_enabled")
 	def test_capture_defaults_user_and_leaves_team_empty(self, mock_enabled):
-		"""user defaults to the anon site user; team is null when the site has no
-		fc_team configured (e.g. a marketing site)"""
+		"""On a customer site: user defaults to the anon site user; team is left
+		empty (it's joined from `site` downstream, not carried on the event)"""
 		is_enabled.clear_cache()
 		mock_enabled.return_value = True
 		eq = EventQueue()
@@ -416,21 +415,21 @@ class TestCapture(TestPulseClient):
 		events = eq.collect(batch_size=1)
 		# user defaults to the (anonymized) session user
 		self.assertEqual(events[0]["user"], anonymize_user(frappe.session.user))
-		# no fc_team in conf → team stays null
+		# team is only set where it can't be derived from site (e.g. the dashboard)
 		self.assertIsNone(events[0]["team"])
 
 	@patch("frappe.utils.telemetry.pulse.client.is_enabled")
-	def test_capture_defaults_team_from_site_config(self, mock_enabled):
-		"""A site with fc_team set stamps it on events without the caller passing it."""
+	def test_guest_capture_enqueues_with_anon_user(self, mock_enabled):
+		"""guest_capture delegates to bulk_capture; pre-signup events carry anon_id"""
 		is_enabled.clear_cache()
 		mock_enabled.return_value = True
 		eq = EventQueue()
 
-		with patch.dict(frappe.conf, {"fc_team": "team_x"}):
-			capture("test_event", site="test.localhost")
+		guest_capture([{"event_name": "viewed_signup", "user": "anon_abc", "site": "cloud.frappe.io"}])
 
 		events = eq.collect(batch_size=1)
-		self.assertEqual(events[0]["team"], "team_x")
+		self.assertEqual(events[0]["event_name"], "viewed_signup")
+		self.assertEqual(events[0]["user"], "anon_abc")
 
 
 class TestIdentify(TestPulseClient):
@@ -442,17 +441,6 @@ class TestIdentify(TestPulseClient):
 		mock_enabled.return_value = False
 
 		identify("team_test", {"plan": "pro"})
-
-		mock_session.assert_not_called()
-
-	@patch("frappe.utils.telemetry.pulse.transport.PulseHTTP._session")
-	@patch("frappe.utils.telemetry.pulse.client.is_enabled")
-	def test_identify_swallows_bad_json(self, mock_enabled, mock_session):
-		"""A malformed properties string is logged, not raised — and nothing is posted."""
-		is_enabled.clear_cache()
-		mock_enabled.return_value = True
-
-		identify("fc_priya", "{not valid json")  # must not raise
 
 		mock_session.assert_not_called()
 

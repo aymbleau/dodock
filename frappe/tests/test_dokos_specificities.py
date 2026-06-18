@@ -52,7 +52,7 @@ Build / dependency manifest (package.json)
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
   does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
-  Address.get_coordinates()) and "Faker~=26.0.0" (# @dokos, upstream ships 18.10.1).
+  Address.get_coordinates()) and "Faker~=40.23.0" (# @dokos, upstream ships 18.10.1).
   Every gunicorn bump is written against upstream's pyproject.toml and re-clobbers
   both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
   Google Settings geolocation path runs) and downgraded Faker, exactly as the two
@@ -338,11 +338,13 @@ class TestDokosPyprojectToml(FrappeTestCase):
 
 	Upstream frappe does not ship ``googlemaps`` and pins ``Faker`` at ``18.10.1``. The
 	fork adds ``googlemaps~=4.10.0`` (``# @dokos``, imported by ``Address.get_coordinates()``)
-	and bumps ``Faker`` to ``26.0.0`` (``# @dokos``). Every gunicorn bump is written
+	and bumps ``Faker`` to ``40.23.0`` (``# @dokos``). Every gunicorn bump is written
 	against upstream's manifest and re-clobbers both: #39978 removed googlemaps outright
 	(``ImportError`` once the Google Settings geolocation path runs) and downgraded Faker —
-	the same regression already fixed twice before (500337439d, e84c866e20). This guard
-	fails if either specificity is dropped again.
+	the same regression already fixed twice before (500337439d, e84c866e20). Deps bump
+	#40072 kept the Faker version but stripped its ``# @dokos`` marker, so this guard now
+	asserts the marker too. It fails if either specificity (dep, version, or marker) is
+	dropped again.
 	"""
 
 	@classmethod
@@ -363,12 +365,22 @@ class TestDokosPyprojectToml(FrappeTestCase):
 
 	def test_faker_pinned_to_dokos_version(self):
 		# The fork pins Faker newer than upstream's 18.10.1 (origin 2a6e47d377).
-		match = re.search(r'"Faker~=(\d+)', self._read_pyproject())
+		# The '# @dokos' marker must survive too: deps bump #40072 kept the version
+		# (40.x) but stripped the marker, so the next gunicorn bump (written against
+		# upstream's manifest) would silently revert Faker to 18.10.1 with no warning.
+		pyproject = self._read_pyproject()
+		self.assertRegex(
+			pyproject,
+			r'"Faker~=[\d.]+",\s*#\s*@dokos',
+			"@dokos: the '# @dokos' marker on the 'Faker' pin was dropped — gunicorn bumps "
+			"keep clobbering it back to upstream's 18.10.1; keep the marker as the warning.",
+		)
+		match = re.search(r'"Faker~=(\d+)', pyproject)
 		self.assertIsNotNone(match, "@dokos: 'Faker' dependency missing from pyproject.toml.")
 		self.assertGreaterEqual(
 			int(match.group(1)),
-			26,
-			"@dokos: 'Faker' was downgraded below the fork's pinned 26.x — a gunicorn bump "
+			40,
+			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
 			"clobbered it back to upstream's 18.10.1.",
 		)
 

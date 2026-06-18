@@ -6,11 +6,6 @@ from frappe.utils.data import cint, cstr
 
 # Chromium download/setup helpers were moved to `frappe.utils.chromium.download`.
 
-
-try:
-	from certification_caisse import sas_hook_get_print
-except ImportError:
-
 	def sas_hook_get_print(func):
 		return func  # no-op decorator if the import fails
 

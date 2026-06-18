@@ -32,6 +32,7 @@ execute:frappe.reload_doc('core', 'doctype', 'deleted_document')
 execute:frappe.reload_doc('core', 'doctype', 'domain_settings')
 execute:frappe.reload_doc('core', 'doctype', 'Renamed Document')
 frappe.patches.v13_0.rename_custom_client_script
+frappe.patches.v16_0.rename_list_filter_to_list_layout
 execute:frappe.reload_doc('core', 'doctype', 'role') #2017-05-23
 execute:frappe.reload_doc('core', 'doctype', 'user') #2017-10-27
 execute:frappe.reload_doc('core', 'doctype', 'report_column')
@@ -322,3 +323,4 @@ frappe.patches.v16_0.populate_email_group_member_contact_user
 frappe.patches.v16_0.remove_empty_navbar_settings
 frappe.patches.v16_0.rename_print_format_builder_beta_route
 frappe.patches.v16_0.sync_installed_apps_to_site_config
+frappe.patches.v16_0.backfill_list_layout_route_signature

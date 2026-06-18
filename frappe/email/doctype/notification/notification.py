@@ -491,7 +491,7 @@ def get_context(context):
 			return
 
 		sender = None
-		message = frappe.render_template(self.message, context, restrict_globals=True)
+		message = self.render(context)  # @dokos: render() preserves Block Editor message_type handling
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
@@ -539,10 +539,16 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_a_slack_msg(self, doc, context):
-		send_slack_message(
-			webhook_url=self.slack_webhook_url,
-			message=frappe.render_template(self.message, context, restrict_globals=True),
+	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
+		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
+		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
+		# field and dispatched on channel "External Collaboration Tool". Upstream
+		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
+		# send_slack_message()/self.slack_webhook_url, neither of which exists in
+		# the fork, while send_notification_by_channel() still calls this method by
+		# name. render() is reused so Block Editor messages render correctly.
+		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
+			message=self.render(context),
 			reference_doctype=get_reference_doctype(doc),
 			reference_name=get_reference_name(doc),
 		)
@@ -714,7 +720,9 @@ def get_context(context):
 
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
-		return frappe.render_template(self.message, context)
+		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
+		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)

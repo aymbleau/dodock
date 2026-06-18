@@ -47,6 +47,8 @@ def update_event(args: str, field_map: str):
 		end = end.replace(tzinfo=None)
 
 	resourceId = field_map.get("resourceId")
+	# @dokos: PlanningView treats `_assign` as a calendar resource, so dragging an event
+	# onto a user's resource row reassigns the underlying ToDo (introduced in bf774a1b8f).
 	if resourceId == "_assign" and resourceId in args:
 		from frappe.desk.form.assign_to import add, remove
 

@@ -1,6 +1,5 @@
-from frappe.desk.doctype.list_layout.list_layout import compute_route_signature
-
 import frappe
+from frappe.desk.doctype.list_layout.list_layout import compute_route_signature
 
 
 def execute():
@@ -11,17 +10,23 @@ def execute():
 	if not frappe.db.has_column("List Layout", "route_signature"):
 		return
 
-	for row in frappe.get_all(
-		"List Layout",
-		fields=["name", "reference_doctype", "filters", "route_signature"],
-		filters={"route_signature": ["in", ["", None]]},
-	):
-		signature = compute_route_signature(row.reference_doctype, row.filters)
-		if signature:
-			frappe.db.set_value(
-				"List Layout",
-				row.name,
-				"route_signature",
-				signature,
-				update_modified=False,
-			)
+	while True:
+		rows = frappe.get_all(
+			"List Layout",
+			fields=["name", "reference_doctype", "filters"],
+			filters={"route_signature": ["in", ["", None]]},
+			limit=500,
+		)
+		if not rows:
+			break
+
+		for row in rows:
+			signature = compute_route_signature(row.reference_doctype, row.filters)
+			if signature:
+				frappe.db.set_value(
+					"List Layout",
+					row.name,
+					"route_signature",
+					signature,
+					update_modified=False,
+				)

@@ -6,6 +6,14 @@ from frappe.utils.data import cint, cstr
 
 # Chromium download/setup helpers were moved to `frappe.utils.chromium.download`.
 
+# @sas: fiscal print-certification hook (NF525 / certification_caisse). The certification
+# app is an optional dependency; when it isn't installed, fall back to a no-op decorator so
+# get_print stays importable. The #40089 Chromium extraction dropped this try/except wrapper
+# and left the fallback def dangling, which made this whole module fail to import.
+try:
+	from certification_caisse import sas_hook_get_print
+except ImportError:
+
 	def sas_hook_get_print(func):
 		return func  # no-op decorator if the import fails
 

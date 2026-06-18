@@ -1,18 +1,19 @@
 {
- "extends": "../../tsconfig.json",
+ "extends": "../tsconfig.json",
  "compilerOptions": {
+  "baseUrl": ".",
   "types": [
    "cypress",
-   "node"
+   "node",
+   "vite/client"
   ],
   "paths": {
    "@/*": [
-    "../../src/*"
+    "../src/*"
    ]
   }
  },
  "include": [
-  "**/*.ts",
-  "../component/**/*.ts"
+  "**/*.ts"
  ]
 }

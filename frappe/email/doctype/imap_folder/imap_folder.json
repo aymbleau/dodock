@@ -8,7 +8,8 @@
   "folder_name",
   "append_to",
   "uidvalidity",
-  "uidnext"
+  "uidnext",
+  "last_synced_uid"
  ],
  "fields": [
   {
@@ -36,6 +37,12 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "UIDNEXT"
+  },
+  {
+   "fieldname": "last_synced_uid",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Last Synced UID"
   }
  ],
  "index_web_pages_for_search": 1,

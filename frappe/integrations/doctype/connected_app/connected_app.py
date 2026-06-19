@@ -62,17 +62,25 @@ class ConnectedApp(Document):
 		self.redirect_uri = urljoin(base_url, callback_path)
 		self.ensure_google_offline_access()  # @dokos
 
+	# Query params Google requires to issue (and re-issue) a refresh_token:
+	# access_type=offline asks for one, prompt=consent forces it even when the
+	# user already granted access to the OAuth client.
+	GOOGLE_OFFLINE_PARAMS = (("access_type", "offline"), ("prompt", "consent"))  # @dokos
+
+	def is_google_app(self):  # @dokos
+		return (
+			bool(self.authorization_uri) and urlparse(self.authorization_uri).netloc == "accounts.google.com"
+		)
+
 	def ensure_google_offline_access(self):  # @dokos
 		"""Google issues a refresh_token only when access_type=offline (and
 		prompt=consent to re-issue it) is requested. Default these in for Google
 		Connected Apps so the connection stays long-lasting."""
-		if not self.authorization_uri:
-			return
-		if urlparse(self.authorization_uri).netloc != "accounts.google.com":
+		if not self.is_google_app():
 			return
 
 		existing = {param.key for param in self.query_parameters}
-		for key, value in (("access_type", "offline"), ("prompt", "consent")):
+		for key, value in self.GOOGLE_OFFLINE_PARAMS:
 			if key not in existing:
 				self.append("query_parameters", {"key": key, "value": value})
 				frappe.msgprint(
@@ -113,7 +121,7 @@ class ConnectedApp(Document):
 		"""Return an authorization URL for the user. Save state in Token Cache."""
 		user = user or frappe.session.user
 		oauth = self.get_oauth2_session(user, init=True)
-		query_params = self.get_query_params()
+		query_params = self.get_authorization_query_params()
 		authorization_url, state = oauth.authorization_url(self.authorization_uri, **query_params)
 		token_cache = self.get_token_cache(user)
 
@@ -157,20 +165,36 @@ class ConnectedApp(Document):
 	def get_query_params(self):
 		return {param.key: param.value for param in self.query_parameters}
 
+	def get_authorization_query_params(self):  # @dokos
+		"""Query params for the authorization URL: the configured ones, plus the
+		Google offline-access defaults injected at request time so re-authorizing
+		always asks Google for a refresh_token even if the doc was never re-saved.
+		These are authorization-endpoint params and must not leak into the token
+		exchange, so callback() keeps using get_query_params()."""
+		params = self.get_query_params()
+		if self.is_google_app():
+			for key, value in self.GOOGLE_OFFLINE_PARAMS:
+				params.setdefault(key, value)
+		return params
+
 	def get_active_token(self, user=None):
 		user = user if user is not None else frappe.session.user
 		token_cache = self.get_token_cache(user)
 		if token_cache and token_cache.is_expired():
 			refresh_token = token_cache.get_password("refresh_token", False)
 			if not refresh_token:  # @dokos
-				self.log_error("Token Refresh Error: no refresh token stored")
-				frappe.throw(
-					_(
+				# No refresh token: the access token can't be renewed. Degrade
+				# gracefully (return None) instead of throwing, so the email
+				# scheduler's connection handler can auto-disable the account and
+				# notify the System Manager rather than repeating tracebacks.
+				self.log_error(
+					title="Token Refresh Error: no refresh token stored",
+					message=_(
 						"No refresh token is stored for Connected App {0}. Re-authorize it with "
-						"offline access (access_type=offline) so a refresh token is issued."
+						"offline access (access_type=offline, prompt=consent) so a refresh token is issued."
 					).format(self.name),
-					title=_("OAuth Error"),
 				)
+				return None
 
 			oauth_session = self.get_oauth2_session(user)
 

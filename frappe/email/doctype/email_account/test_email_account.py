@@ -433,6 +433,68 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertEqual(inbox_mails, 2)
 		self.assertEqual(test_folder_mails, 1)
 
+	def test_imap_sync_rule_is_per_folder(self):
+		# In ALL mode the fetch range must come from each folder's own UID cursor, not an
+		# account-wide MAX(uid). Otherwise a low-UID folder (e.g. "Factures") sitting next
+		# to a high-UID INBOX gets an impossibly high floor and silently fetches nothing.
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.use_imap = 1
+		email_account.email_sync_option = "ALL"
+
+		low_uid_folder = frappe._dict(last_synced_uid=3)
+		fresh_folder = frappe._dict(last_synced_uid=0)
+
+		self.assertEqual(email_account.build_email_sync_rule(low_uid_folder), "UID 4:*")
+		self.assertEqual(email_account.build_email_sync_rule(fresh_folder), "UID 1:*")
+
+	def test_update_folder_sync_cursor(self):
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.email_sync_option = "ALL"
+
+		# advances to the highest retrieved UID
+		folder = frappe._dict(name="f1", last_synced_uid=5)
+		with patch("frappe.db.set_value") as set_value:
+			email_account.update_folder_sync_cursor(
+				folder, {"uid_list": [6, 7, 8], "latest_messages": ["a", "b", "c"]}
+			)
+		self.assertEqual(folder.last_synced_uid, 8)
+		set_value.assert_called_once()
+
+		# only advances over the retrieved subset, so a backlog above the fetch cap is not skipped
+		capped = frappe._dict(name="f2", last_synced_uid=0)
+		with patch("frappe.db.set_value"):
+			email_account.update_folder_sync_cursor(
+				capped, {"uid_list": [1, 2, 3, 4, 5], "latest_messages": ["a", "b"]}
+			)
+		self.assertEqual(capped.last_synced_uid, 2)
+
+		# does not move backwards in a stable UID epoch
+		stable = frappe._dict(name="f3", last_synced_uid=100)
+		with patch("frappe.db.set_value") as set_value:
+			email_account.update_folder_sync_cursor(
+				stable, {"uid_list": [6, 7], "latest_messages": ["a", "b"]}
+			)
+		self.assertEqual(stable.last_synced_uid, 100)
+		set_value.assert_not_called()
+
+		# UIDVALIDITY change resets the cursor to the new epoch even if it is lower
+		reindexed = frappe._dict(name="f4", last_synced_uid=500)
+		with patch("frappe.db.set_value"):
+			email_account.update_folder_sync_cursor(
+				reindexed,
+				{"uid_list": [1, 2, 3], "latest_messages": ["a", "b", "c"], "uid_reindexed": True},
+			)
+		self.assertEqual(reindexed.last_synced_uid, 3)
+
+		# UNSEEN accounts never use the cursor
+		unseen_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		unseen_account.email_sync_option = "UNSEEN"
+		untouched = frappe._dict(name="f5", last_synced_uid=5)
+		with patch("frappe.db.set_value") as set_value:
+			unseen_account.update_folder_sync_cursor(untouched, {"uid_list": [9], "latest_messages": ["a"]})
+		self.assertEqual(untouched.last_synced_uid, 5)
+		set_value.assert_not_called()
+
 	@patch("frappe.email.receive.EmailServer.select_imap_folder", return_value=True)
 	@patch("frappe.email.receive.EmailServer.logout", side_effect=lambda: None)
 	def mocked_get_inbound_mails(

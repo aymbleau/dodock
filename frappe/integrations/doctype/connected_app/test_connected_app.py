@@ -139,7 +139,9 @@ class TestConnectedApp(IntegrationTestCase):
 		self.assertEqual(len(access_type_params), 1)
 
 	def test_get_active_token_without_refresh_token(self):  # @dokos
-		"""An expired token with no stored refresh_token surfaces an actionable error."""
+		"""An expired token with no stored refresh_token degrades gracefully (returns
+		None and logs) instead of throwing, so the email scheduler's connection
+		handler can auto-disable the account rather than repeating tracebacks."""
 		token_cache = frappe.new_doc("Token Cache")
 		token_cache.user = self.user_name
 		token_cache.connected_app = self.connected_app.name
@@ -149,8 +151,21 @@ class TestConnectedApp(IntegrationTestCase):
 		self.token_cache = token_cache
 
 		self.assertTrue(token_cache.is_expired())
-		with self.assertRaises(frappe.ValidationError):
-			self.connected_app.get_active_token(self.user_name)
+
+		error_log_before = frappe.db.count("Error Log")
+		token = self.connected_app.get_active_token(self.user_name)
+		self.assertIsNone(token)
+		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+
+	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
+		"""Offline-access params must be requested at authorization time even when
+		query_parameters is empty / the doc was never re-saved."""
+		self.connected_app.query_parameters = []
+		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
+
+		params = self.connected_app.get_authorization_query_params()
+		self.assertEqual(params.get("access_type"), "offline")
+		self.assertEqual(params.get("prompt"), "consent")
 
 	def tearDown(self):
 		time.sleep(2)  # @dokos

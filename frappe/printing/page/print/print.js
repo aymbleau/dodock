@@ -585,10 +585,13 @@ frappe.ui.form.PrintView = class {
 	}
 
 	go_to_form_view() {
-		frappe.route_options = {
-			frm: this,
-		};
-		frappe.set_route("Form", this.frm.doctype, this.frm.docname);
+		// Derive the target from the live route rather than the singleton's
+		// (possibly stale) this.frm, and avoid pushing a circular object into
+		// frappe.route_options. See print_view "show" handler above.
+		const route = frappe.get_route();
+		const doctype = route[1];
+		const docname = route.slice(2).join("/");
+		frappe.set_route("Form", doctype, docname);
 	}
 
 	show_footer() {

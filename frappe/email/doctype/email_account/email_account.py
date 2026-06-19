@@ -765,12 +765,12 @@ class EmailAccount(Document):
 					for folder in self.imap_folder:
 						if email_server.select_imap_folder(folder.folder_name):
 							email_server.settings["uid_validity"] = folder.uidvalidity
-							# IMAP UIDs are per-folder, so the fetch range must be built from
-							# this folder's own cursor rather than an account-wide UID floor.
+							# @dokos: IMAP UIDs are per-folder, so the fetch range must be built
+							# from this folder's own cursor rather than an account-wide UID floor.
 							email_server.settings["email_sync_rule"] = self.build_email_sync_rule(folder)
 							messages = email_server.get_messages(folder=f'"{folder.folder_name}"') or {}
 							process_mail(messages, folder.append_to)
-							self.update_folder_sync_cursor(folder, messages)
+							self.update_folder_sync_cursor(folder, messages)  # @dokos
 				else:
 					# process the pop3 account
 					messages = email_server.get_messages() or {}
@@ -874,7 +874,7 @@ class EmailAccount(Document):
 
 		if self.email_sync_option == "ALL":
 			if folder is not None:
-				# IMAP UIDs are scoped to a single folder, so each folder keeps its own
+				# @dokos: IMAP UIDs are scoped to a single folder, so each folder keeps its own
 				# incremental cursor. Using an account-wide MAX(uid) here would set an
 				# impossibly high floor for low-UID folders (e.g. a "Factures" folder next
 				# to a high-UID INBOX) and silently fetch nothing from them.
@@ -887,7 +887,7 @@ class EmailAccount(Document):
 		else:
 			return self.email_sync_option or "UNSEEN"
 
-	def update_folder_sync_cursor(self, folder, messages):
+	def update_folder_sync_cursor(self, folder, messages):  # @dokos
 		"""Advance the per-folder UID cursor after a successful sync.
 
 		Only the UIDs actually retrieved in this run (``latest_messages``) advance the

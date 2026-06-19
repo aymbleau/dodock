@@ -321,4 +321,4 @@ frappe.patches.v16_0.populate_email_group_member_contact_user
 frappe.patches.v16_0.remove_empty_navbar_settings
 frappe.patches.v16_0.rename_print_format_builder_beta_route
 frappe.patches.v16_0.sync_installed_apps_to_site_config
-frappe.patches.v16_0.set_imap_folder_sync_cursor
+frappe.patches.v16_0.set_imap_folder_sync_cursor # @dokos

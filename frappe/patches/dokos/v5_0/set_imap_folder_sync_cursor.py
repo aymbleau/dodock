@@ -1,4 +1,3 @@
-# @dokos: per-folder IMAP UID cursor backfill (no upstream equivalent)
 import frappe
 from frappe.email.doctype.email_account.email_account import get_max_email_uid
 from frappe.utils import cint

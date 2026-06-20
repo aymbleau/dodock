@@ -35,6 +35,7 @@
 			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 		}
 	}
+}
 
 .fc-daygrid-day-top {
 	margin: 5px 0 0 10px;
@@ -63,6 +64,29 @@
 	.yellow {
 		@include status-color(var(--yellow-500));
 	}
+
+	.darkgray,
+	.darkgrey {
+		@include status-color(var(--dark-gray-600));
+	}
+
+	.red {
+		@include status-color(var(--red-500));
+	}
+
+	.orange {
+		@include status-color(var(--orange-500));
+	}
+
+	.status-color::before {
+		content: "";
+		display: inline-table;
+		height: 4px;
+		width: 4px;
+		border-radius: 50%;
+		margin-right: 6px;
+	}
+}
 
 .fc-right button {
 	min-width: 64px;
@@ -140,28 +164,6 @@
 		use {
 			stroke-width: 0.9;
 		}
-	}
-
-	.darkgray,
-	.darkgrey {
-		@include status-color(var(--dark-gray-600));
-	}
-
-	.red {
-		@include status-color(var(--red-500));
-	}
-
-	.orange {
-		@include status-color(var(--orange-500));
-	}
-
-	.status-color::before {
-		content: "";
-		display: inline-table;
-		height: 4px;
-		width: 4px;
-		border-radius: 50%;
-		margin-right: 6px;
 	}
 }
 

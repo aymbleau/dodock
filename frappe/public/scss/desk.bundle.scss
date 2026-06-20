@@ -8,7 +8,9 @@
 /* Espresso components (.es-* classes) — one aggregator, add new components there. */
 @import "./espresso_components";
 
-@import "frappe/public/node_modules/highlight.js/styles/tomorrow.css";
+// @dokos: highlight.js v11 dropped the light `tomorrow.css` the Espresso
+// migration (#40139) switched to; restore the dokos code-highlight theme.
+@import "frappe/public/node_modules/highlight.js/styles/tomorrow-night-blue.css"; // @dokos
 
 // @dokos: dokos desk theme (33 dodock/* partials: fonts, controls, sidebar,
 // navbar, workspace, forms, grid, report…). Imported LAST so it overlays the

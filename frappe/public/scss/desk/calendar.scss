@@ -16,12 +16,12 @@
 		}
 	}
 
-	.fc-toolbar-title {
-		@media (min-width: 992px) {
-			min-width: 300px;
-			// max-width: 75%;
-			text-align: center;
-		}
+.fc-daygrid-day-top {
+	margin: 5px 0 0 10px;
+	flex-direction: row !important;
+
+	.fc-daygrid-day-number {
+		float: left !important;
 	}
 
 	.fc-event {
@@ -96,13 +96,27 @@
 		}
 	}
 
-	.fc-event.fc-status-darkgray .fc-event-main-frame::before {
-		background: var(--text-on-darkgrey);
-	}
+.fc-dayGridMonth-button {
+	border-top-left-radius: var(--radius) !important;
+	border-bottom-left-radius: var(--radius) !important;
+}
 
-	.fc-list-event.fc-status-darkgray .fc-list-event-dot {
-		border-color: var(--text-on-darkgrey) !important;
-	}
+.fc-dayGridDay-button {
+	border-top-right-radius: var(--radius) !important;
+	border-bottom-right-radius: var(--radius) !important;
+}
+
+.fc-prev-button {
+	margin-right: 10px !important;
+}
+
+.fc-next-button {
+	margin-left: 10px;
+}
+
+.fc-today-button {
+	margin-right: 10px;
+	border-radius: var(--radius) !important;
 }
 
 @mixin status-color($color) {

@@ -26,5 +26,10 @@ $gray-900: #171717;
 $primary: $gray-900 !default; // @dokos
 $primary-light: lighten($primary, 80%) !default;
 
-$danger: #e03636;
-$light-yellow: #fef4e2;
+// @dokos: dokos-specific Bootstrap bridge values (danger red, light-yellow tint)
+// kept distinct from upstream Espresso defaults; consumed by desk/variables.scss
+// ("danger" theme color) and desk/list.scss (button-variant). The markers were
+// dropped during the Espresso CSS-token migration (#40139) while the values
+// survived — re-tagged so the next refactor doesn't "simplify" them away.
+$danger: #e03636 !default; // @dokos
+$light-yellow: #fef4e2 !default; // @dokos

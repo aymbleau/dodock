@@ -23,7 +23,6 @@ def is_enabled() -> bool:
 	return bool(
 		not frappe.conf.get("developer_mode", 0)
 		and frappe.conf.get("pulse_api_key")
-		and on_frappecloud()
 		and frappe.get_system_settings("enable_telemetry")
 	)
 

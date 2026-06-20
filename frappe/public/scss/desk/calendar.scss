@@ -36,9 +36,12 @@
 		}
 	}
 
-	.fc-daygrid-event.wrapped-title .fc-event-title {
-		white-space: normal !important;
-		align-items: normal !important;
+.fc-daygrid-day-top {
+	margin: 5px 0 0 10px;
+	flex-direction: row !important;
+
+	.fc-daygrid-day-number {
+		float: left !important;
 	}
 }
 
@@ -61,8 +64,82 @@
 		@include status-color(var(--yellow-500));
 	}
 
-	.grey {
-		@include status-color(var(--gray-600));
+.fc-right button {
+	min-width: 64px;
+}
+
+.fc-left button {
+	width: 80px;
+}
+
+.fc-button-active {
+	box-shadow: none !important;
+	background: var(--gray-500) !important;
+	color: var(--fg-color) !important;
+	z-index: 0 !important;
+}
+
+//override default and fc-button styles
+.fc-dayGridMonth-button,
+.fc-dayGridWeek-button,
+.fc-dayGridDay-button {
+	border: none !important;
+	border-radius: 0;
+	background-color: var(--control-bg);
+	color: var(--text-color);
+}
+
+.fc-dayGridMonth-button {
+	border-top-left-radius: var(--radius) !important;
+	border-bottom-left-radius: var(--radius) !important;
+}
+
+.fc-dayGridDay-button {
+	border-top-right-radius: var(--radius) !important;
+	border-bottom-right-radius: var(--radius) !important;
+}
+
+.fc-prev-button {
+	margin-right: 10px !important;
+}
+
+.fc-next-button {
+	margin-left: 10px;
+}
+
+.fc-today-button {
+	margin-right: 10px;
+	border-radius: var(--radius) !important;
+}
+
+.fc-daygrid-event {
+	border: none !important;
+	margin: 5px 4px 0 !important;
+	padding: 1px 5px !important;
+}
+
+.fc-time-grid .fc-slats .fc-minor td {
+	border-top-style: none !important;
+}
+
+.fc-highlight {
+	background: var(--blue-100) !important;
+}
+
+.fc-left {
+	.fc-prev-button,
+	.fc-next-button {
+		width: 28px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		background: var(--gray-100);
+		box-shadow: none;
+		border: none;
+
+		use {
+			stroke-width: 0.9;
+		}
 	}
 
 	.darkgray,

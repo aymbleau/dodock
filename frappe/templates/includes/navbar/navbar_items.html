@@ -88,6 +88,16 @@
 	</div>
 	{% endif %}
 
+	{% if read_only_mode %}
+		<div
+			class="es-badge align-self-center"
+			data-theme="amber"
+			title="{{ _("This site is in read only mode, full functionality will be restored soon.") }}"
+		>
+			{{ _("Read Only Mode") }}
+		</div>
+	{% endif %}
+
 	{% include "templates/includes/navbar/navbar_login.html" %}
 
 </ul>

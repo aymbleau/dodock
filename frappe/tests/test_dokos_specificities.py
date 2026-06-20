@@ -15,10 +15,12 @@ Desk UI
   #39836 but the marker was stripped and re-added).
 
 Formatters
-- format_value() coerces Text/Small Text values to str before HTML escaping          -> HERE (TestDokosFormatValueResilience)
-  (origin ccffcea380; the marker was dropped by upstream port #39892 which
-  replaced the block with escape_html(safe_decode(value)).replace — a non-str
-  value flows through both unchanged and crashes on .replace).
+- format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
+  (origin ccffcea380). The marker has been dropped by two successive upstream ports:
+  #39892 replaced the block with escape_html(safe_decode(value)).replace, and the
+  rich-text port #40140 replaced it again with a BLOCK_TAGS_PATTERN.search(value)
+  branch (no escaping). Either way a non-str value flows through unchanged and crashes
+  — now even earlier, on re.search with TypeError, then on .replace with AttributeError.
 
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
@@ -94,30 +96,34 @@ class TestDokosInteractionComposer(FrappeTestCase):
 
 
 class TestDokosFormatValueResilience(FrappeTestCase):
-	"""@dokos: format_value() must coerce Text/Small Text values to str before escaping.
+	"""@dokos: format_value() must coerce Text/Small Text/Long Text values to str.
 
 	Origin ccffcea380 ("resilient fix to make sure the value is always converted to
-	string") added ``value = cstr(value)`` to the Text/Small Text branch. Upstream port
-	#39892 ("render line breaks in Text fields when printing") rewrote the branch as
-	``escape_html(safe_decode(value)).replace("\\n", "<br>")`` and dropped the coercion.
-	A non-str value (e.g. an int) passes through both ``safe_decode`` and ``escape_html``
-	unchanged — both short-circuit on non-str — and then crashes on ``.replace`` with
+	string") added ``value = cstr(value)`` to the Text/Small Text branch. Two successive
+	upstream ports rewrote this branch and dropped the coercion: #39892
+	(``escape_html(safe_decode(value)).replace``) and the rich-text port #40140
+	(``if not BLOCK_TAGS_PATTERN.search(value): return safe_decode(value).replace(...)``,
+	now also covering Long Text). A non-str value (e.g. an int) is even more fragile under
+	#40140: ``re.search`` raises ``TypeError`` immediately, and if it slipped past,
+	``safe_decode`` returns the non-bytes value unchanged and ``.replace`` raises
 	``AttributeError``. This guard fails if the coercion is dropped again.
 	"""
 
 	def test_non_string_text_value_does_not_crash(self):
-		for fieldtype in ("Text", "Small Text"):
-			# Without the @dokos cstr() coercion this raises AttributeError.
+		for fieldtype in ("Text", "Small Text", "Long Text"):
+			# Without the @dokos cstr() coercion this raises TypeError (re.search) /
+			# AttributeError (.replace) on a non-str value.
 			result = format_value(12345, {"fieldtype": fieldtype})
 			self.assertEqual(result, "12345")
 
 	def test_line_breaks_still_rendered(self):
-		# Upstream #39892 behaviour must be preserved alongside the @dokos coercion.
+		# Plain text (no block tags) keeps the \n -> <br> conversion, alongside the coercion.
 		self.assertEqual(format_value("a\nb", {"fieldtype": "Text"}), "a<br>b")
 
-	def test_html_is_escaped(self):
-		# Upstream #39892 escaping (XSS hardening) must be preserved.
-		self.assertEqual(format_value("<b>x</b>", {"fieldtype": "Text"}), "&lt;b&gt;x&lt;/b&gt;")
+	def test_block_tag_html_rendered_as_rich_text(self):
+		# Rich-text port #40140 intent: a value already carrying block HTML is returned
+		# as-is rather than escaped, so it renders as rich text.
+		self.assertEqual(format_value("<p>hello</p>", {"fieldtype": "Long Text"}), "<p>hello</p>")
 
 
 class TestDokosSafeExecNamespace(FrappeTestCase):

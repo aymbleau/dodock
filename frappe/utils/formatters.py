@@ -98,6 +98,11 @@ def format_value(value, df=None, doc=None, currency=None, translated=False, form
 		return f"{flt(value, 2)}%"
 
 	elif df.get("fieldtype") in ("Text", "Small Text", "Long Text"):
+		# @dokos: value is not guaranteed to be a string here (origin ccffcea380); without this
+		# coercion a non-str value crashes BLOCK_TAGS_PATTERN.search with TypeError, and (when it
+		# slips past) the trailing `.replace` with AttributeError, since safe_decode passes
+		# non-bytes through unchanged.
+		value = cstr(value)
 		if not BLOCK_TAGS_PATTERN.search(value):
 			return frappe.safe_decode(value).replace("\n", "<br>")
 

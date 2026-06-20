@@ -116,6 +116,22 @@ Printing (NF525 fiscal print certification)
   (commit b833181456) replaced that try/except wrapper with a comment but left the
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
+
+Desk theme (Espresso migration / SCSS bundle)
+- desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
+  partials (fonts, controls, sidebar, navbar, workspace, forms, grid, report…). The
+  Espresso migration #40139 replaced only the badge components (espresso_components.scss)
+  but dropped `@import "./dokos-desk.scss"`, orphaning the whole dokos desk theme while
+  the dodock partials stayed on disk (login.bundle.scss still uses dodock/css_variables,
+  so the theme was NOT retired — the drop was collateral). Restored + re-tagged inline.
+- $danger (#e03636) / $light-yellow (#fef4e2) Bootstrap-bridge values kept distinct        -> HERE (TestDokosDeskTheme)
+  from upstream Espresso, consumed by desk/variables.scss ("danger") and desk/list.scss
+  (button-variant). #40139 stripped their `// @dokos` markers while the values survived;
+  re-tagged inline in espresso/_colors.scss.
+- #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
+  override (desk/desktop.scss) that dokos had deliberately disabled, and switched the        (kept Espresso); no longer
+  highlight.js code theme tomorrow-night-blue -> tomorrow. Maintainer accepted these as      a tracked dokos specificity
+  intended Espresso behaviour — recorded here so the decision is auditable, not guarded.
 """
 
 import json
@@ -832,4 +848,59 @@ class TestDokosPrintCertificationHook(FrappeTestCase):
 			source,
 			"@sas: the certification hook must be resolved from certification_caisse inside a "
 			"try/except ImportError; #40089 dropped this wrapper and broke module import.",
+		)
+
+
+class TestDokosDeskTheme(FrappeTestCase):
+	"""@dokos: the desk bundle must keep loading the dokos (dodock) desk theme.
+
+	The Espresso migration (#40139) replaced only the badge components via
+	espresso_components.scss but dropped ``@import "./dokos-desk.scss"`` from the desk
+	bundle, orphaning all 33 ``dodock/*`` partials (fonts, controls, sidebar, navbar,
+	workspace, forms, grid, report…). The dodock theme is not retired (login.bundle.scss
+	still uses ``dodock/css_variables``), so the import must stay. The same PR also stripped
+	the ``// @dokos`` markers off the ``$danger`` / ``$light-yellow`` Bootstrap-bridge values
+	in espresso/_colors.scss while keeping the values; both are consumed by desk SCSS. This
+	guard fails if the desk theme is dropped or those bridge values change again.
+	"""
+
+	@property
+	def _scss_dir(self) -> Path:
+		return Path(frappe.get_app_path("frappe")) / "public/scss"
+
+	def test_desk_bundle_imports_dokos_desk(self):
+		bundle = (self._scss_dir / "desk.bundle.scss").read_text(encoding="utf-8")
+		self.assertIn(
+			"dokos-desk.scss",
+			bundle,
+			"@dokos: desk.bundle.scss must import dokos-desk.scss (the dokos/dodock desk theme). "
+			"The Espresso migration #40139 dropped it, orphaning all 33 dodock/* partials.",
+		)
+
+	def test_dokos_desk_aggregates_functional_dodock_partials(self):
+		dokos_desk = self._scss_dir / "dokos-desk.scss"
+		self.assertTrue(dokos_desk.exists(), "@dokos: dokos-desk.scss is missing.")
+		content = dokos_desk.read_text(encoding="utf-8")
+		# A spread of *functional* partials (not pure branding) Espresso does not replace.
+		for partial in ("dodock/sidebar", "dodock/navbar", "dodock/workspace", "dodock/forms", "dodock/grid"):
+			self.assertIn(
+				partial,
+				content,
+				f"@dokos: dokos-desk.scss must aggregate {partial} (dokos desk styling Espresso "
+				"does not replace).",
+			)
+
+	def test_bridge_colors_keep_dokos_values(self):
+		colors = (self._scss_dir / "espresso/_colors.scss").read_text(encoding="utf-8")
+		self.assertIn(
+			"$danger: #e03636",
+			colors,
+			"@dokos: the $danger bridge value (#e03636) must stay distinct from upstream Espresso "
+			"— it is consumed by desk/variables.scss ('danger' theme color).",
+		)
+		self.assertIn(
+			"$light-yellow: #fef4e2",
+			colors,
+			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
+			"desk/list.scss (button-variant).",
 		)

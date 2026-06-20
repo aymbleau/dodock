@@ -3,6 +3,7 @@
 
 
 import datetime
+import re
 
 from dateutil.parser import ParserError
 
@@ -19,6 +20,8 @@ from frappe.utils import (
 	format_timedelta,
 	formatdate,
 )
+
+BLOCK_TAGS_PATTERN = re.compile(r"(<br|<div|<p)")
 
 
 def format_value(value, df=None, doc=None, currency=None, translated=False, format=None):
@@ -94,12 +97,9 @@ def format_value(value, df=None, doc=None, currency=None, translated=False, form
 	elif df.get("fieldtype") == "Percent":
 		return f"{flt(value, 2)}%"
 
-	elif df.get("fieldtype") in ("Text", "Small Text"):
-		# @dokos: value is not guaranteed to be a string here (origin ccffcea380); without this
-		# coercion a non-str value flows through safe_decode/escape_html unchanged and crashes on
-		# `.replace` with AttributeError.
-		value = cstr(value)
-		return frappe.utils.escape_html(frappe.safe_decode(value)).replace("\n", "<br>")
+	elif df.get("fieldtype") in ("Text", "Small Text", "Long Text"):
+		if not BLOCK_TAGS_PATTERN.search(value):
+			return frappe.safe_decode(value).replace("\n", "<br>")
 
 	elif df.get("fieldtype") == "Markdown Editor":
 		return frappe.utils.markdown(value)

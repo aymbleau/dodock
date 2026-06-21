@@ -15,6 +15,11 @@ frappe.ui.form.ControlTableMultiSelect = class ControlTableMultiSelect extends (
 		this.$input_area.addClass("form-control table-multiselect");
 		this.$input.removeClass("form-control");
 
+		// nudge users to click the (otherwise empty) input row to add a value
+		if (!this.df.placeholder) {
+			this.$input.attr("placeholder", __("Add a value..."));
+		}
+
 		this.$input.on("awesomplete-selectcomplete", () => {
 			this.$input.val("").focus();
 		});

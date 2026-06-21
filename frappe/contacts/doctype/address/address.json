@@ -39,6 +39,7 @@
    "allow_in_quick_entry": 1,
    "fieldname": "address_title",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Address Title",
    "mandatory_depends_on": "eval:!doc.links?.length"
   },

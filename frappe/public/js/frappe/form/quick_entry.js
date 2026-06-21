@@ -288,6 +288,10 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 							},
 						]);
 					}
+
+					// @dokos: keep process_after_insert so navigation, calling-link
+					// auto-set and after_insert/after_save callbacks still fire
+					me.process_after_insert(r);
 					resolve(me.dialog.doc);
 				},
 				error: function () {

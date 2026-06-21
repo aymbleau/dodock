@@ -1412,6 +1412,9 @@ export default class GridRow {
 
 		$("body").addClass("grid-sidebar-open");
 		if (this.frm) this.frm.cur_grid = this;
+		// @dokos: keep the original grid row visible while its sidebar is open — upstream's
+		// modal flow hid the row (this.row.toggle(false)); dokos keeps it in place for context
+		// and row-to-row navigation. Don't reintroduce row-hiding here.
 		this.wrapper.addClass("grid-row-open");
 
 		if (

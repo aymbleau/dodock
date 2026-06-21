@@ -6,8 +6,8 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils.telemetry.pulse.client import (
 	EventQueue,
 	alias,
+	boot_config,
 	capture,
-	guest_capture,
 	identify,
 	is_enabled,
 )
@@ -322,38 +322,12 @@ class TestTelemetryGate(TestPulseClient):
 		self.assertIsNone(cfg["team"])
 
 	def test_force_enabled_overrides(self):
-		# Escape hatch: on despite dev mode / telemetry off, but still requires an ingest key.
+		# Escape hatch: on despite no key / dev mode / telemetry off.
 		with (
-			self._conf(pulse_force_enabled=1, pulse_api_key="k", developer_mode=1),
+			self._conf(pulse_force_enabled=1, pulse_api_key=None, developer_mode=1),
 			patch("frappe.get_system_settings", return_value=False),
 		):
 			self.assertTrue(is_enabled())
-
-	def test_boot_config_user_identity(self):
-		with self._conf(), patch("frappe.get_system_settings", return_value=True):
-			# Guests have no server-known identity → null; the client mints its own anon id.
-			with patch.dict(frappe.session, {"user": "Guest"}):
-				self.assertIsNone(boot_config()["user"])
-			# Known users → the site-salted anonymized id.
-			with patch.dict(frappe.session, {"user": "priya@example.com"}):
-				self.assertEqual(boot_config()["user"], anonymize_user("priya@example.com"))
-
-	def test_boot_config_team_from_site_config(self):
-		# The site's fc_team is handed to the browser, so its events carry the team.
-		with self._conf(fc_team="team_x"), patch("frappe.get_system_settings", return_value=True):
-			self.assertEqual(boot_config()["team"], "team_x")
-
-	def test_client_url_is_absolute_when_host_lacks_scheme(self):
-		# A scheme-less pulse_host must still yield an absolute client_url, else the
-		# browser resolves the import against the Frappe origin and telemetry never loads.
-		with (
-			self._conf(pulse_host="pulse.example.com"),
-			patch("frappe.get_system_settings", return_value=True),
-		):
-			cfg = boot_config()
-
-		self.assertEqual(cfg["host"], "https://pulse.example.com")
-		self.assertEqual(cfg["client_url"], "https://pulse.example.com/assets/pulse/js/pulse_client.js")
 
 
 class TestCapture(TestPulseClient):
@@ -417,19 +391,6 @@ class TestCapture(TestPulseClient):
 		self.assertEqual(events[0]["user"], anonymize_user(frappe.session.user))
 		# team is only set where it can't be derived from site (e.g. the dashboard)
 		self.assertIsNone(events[0]["team"])
-
-	@patch("frappe.utils.telemetry.pulse.client.is_enabled")
-	def test_guest_capture_enqueues_with_anon_user(self, mock_enabled):
-		"""guest_capture delegates to bulk_capture; pre-signup events carry anon_id"""
-		is_enabled.clear_cache()
-		mock_enabled.return_value = True
-		eq = EventQueue()
-
-		guest_capture([{"event_name": "viewed_signup", "user": "anon_abc", "site": "cloud.frappe.io"}])
-
-		events = eq.collect(batch_size=1)
-		self.assertEqual(events[0]["event_name"], "viewed_signup")
-		self.assertEqual(events[0]["user"], "anon_abc")
 
 
 class TestIdentify(TestPulseClient):

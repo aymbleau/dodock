@@ -28,41 +28,26 @@
       "import": "./src/*"
     }
   },
-  "./FormLayout": {
-   "import": "./src/components/FormLayout/index.ts",
-   "types": "./src/components/FormLayout/index.ts"
+  "files": [
+    "src",
+    "vite"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frappe/frappe.git"
   },
-  "./FileUpload": {
-   "import": "./src/components/FileUpload/index.ts",
-   "types": "./src/components/FileUpload/index.ts"
+  "author": "Frappe Technologies Pvt. Ltd.",
+  "license": "MIT",
+  "dependencies": {
+    "cropperjs": "^2.1.1",
+    "leaflet": "^1.9.4",
+    "leaflet-draw": "^1.0.4",
+    "leaflet.locatecontrol": "^0.89.0",
+    "vuedraggable": "^4.1.0"
   },
-  "./vite": {
-   "import": "./vite/index.js"
-  },
-  "./*": {
-   "import": "./src/*"
+  "peerDependencies": {
+    "frappe-ui": "*",
+    "vue": ">=3.3.0",
+    "vue-router": "^4.1.5"
   }
- },
- "files": [
-  "src",
-  "vite"
- ],
- "repository": {
-  "type": "git",
-  "url": "git+https://github.com/frappe/frappe.git"
- },
- "author": "Frappe Technologies Pvt. Ltd.",
- "license": "MIT",
- "dependencies": {
-  "cropperjs": "^2.1.1",
-  "leaflet": "^1.9.4",
-  "leaflet-draw": "^1.0.4",
-  "leaflet.locatecontrol": "^0.89.0",
-  "vuedraggable": "^4.1.0"
- },
- "peerDependencies": {
-  "frappe-ui": "*",
-  "vue": ">=3.3.0",
-  "vue-router": "^4.1.5"
- }
 }

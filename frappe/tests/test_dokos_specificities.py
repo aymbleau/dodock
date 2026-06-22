@@ -151,6 +151,7 @@ Desk theme / SCSS (recorded, not all guarded)
 """
 
 import json
+import re
 from pathlib import Path
 from typing import ClassVar
 

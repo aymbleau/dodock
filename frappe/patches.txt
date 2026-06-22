@@ -327,9 +327,4 @@ frappe.patches.v16_0.backfill_notification_log_title_description
 frappe.patches.v16_0.backfill_notification_email_type_preferences
 frappe.patches.v16_0.backfill_notification_log_app
 frappe.patches.v16_0.seed_sms_settings_allowed_roles
-
-# @dokos
-frappe.patches.dokos.v5_0.migrate_legacy_email_groups
-execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
-frappe.patches.dokos.v5_0.delete_communication_versions
-# @dokos
+frappe.patches.v16_0.backfill_list_layout_route_signature

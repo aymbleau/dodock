@@ -410,6 +410,10 @@ export const ListFilterMenu = {
 	},
 
 	/** Set Saved Layouts button text to the active layout name. */
+	// @dokos: dokos renders the saved layouts menu as a page inner-group-button and
+	// reflects the active layout name in that button label. Preserve this label-sync
+	// (originally tagged on the `Saved Filters` selector in list_filter.js before the
+	// List Layout refactor) so a future simplification doesn't drop it.
 	update_active_filter_label() {
 		if (!this.layout_menu_group) return;
 

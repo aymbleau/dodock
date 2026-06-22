@@ -36,10 +36,12 @@
    "options": "fa fa-map-marker"
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "address_title",
    "fieldtype": "Data",
    "is_personal_identification_data": 1,
-   "label": "Address Title"
+   "label": "Address Title",
+   "mandatory_depends_on": "eval:!doc.links?.length"
   },
   {
    "fieldname": "address_type",
@@ -174,7 +176,7 @@
  "icon": "fa fa-map-marker",
  "idx": 5,
  "links": [],
- "modified": "2026-03-08 00:00:00.000000",
+ "modified": "2026-06-20 16:01:27.068028",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Address",

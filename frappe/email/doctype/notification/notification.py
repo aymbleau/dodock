@@ -709,7 +709,9 @@ def get_context(context):
 
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
-		return frappe.render_template(self.message, context)
+		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
+		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)

@@ -14,6 +14,18 @@ Desk UI
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
 
+Grid (table field) UI — JS, no runtime Python test
+- Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> inline // @dokos in public/js/frappe/form/grid_row.js
+  stays commented out (origin b001f6b096, "Don't hide row when opening it").
+- Web-form grids set `frappe.web_form.cur_grid` on open (origin c7a2348002): the         -> inline // @dokos in public/js/frappe/form/grid_row.js
+  dom.js freeze-backdrop click handler reads it to close the open grid row, so
+  dropping the assignment breaks closing a grid row in a web form.
+- The grid footer toolbar is hidden in read-only grids alongside row-actions             -> inline // @dokos in public/js/frappe/form/grid_row_form.js
+  (toggle_add_delete_button_display).
+  All three were silently dropped by the imperfect revert of the grid-sidebar feature
+  in branch ft-pr-40178 (#40178); the markers were not restored. Re-tagged with
+  why-comments + origin commits so the next grid refactor cannot re-drop them.
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:
@@ -958,4 +970,58 @@ class TestDokosAddressPIIFields(FrappeTestCase):
 			f"{sorted(missing)}. DataRetentionPolicy.get_pii_fields() will no longer anonymize "
 			"them (GDPR leak). Re-add the flag — a DocType JSON re-import dropped it (origin "
 			"731e76a5f4, data retention policies).",
+		)
+
+
+class TestDokosGridRowSpecificities(FrappeTestCase):
+	"""@dokos: grid (table field) row-open behaviour the fork customizes in JS.
+
+	Three small `@dokos` lines in the grid JS were silently dropped by the imperfect
+	revert of the grid-sidebar feature (branch ft-pr-40178 / #40178). They compile away
+	with no error but break fork behaviour, so this guard reads the source on disk:
+
+	1. grid_row.js keeps ``this.row.toggle(false)`` *commented out* (origin b001f6b096,
+	   "Don't hide row when opening it") — opening a row must not hide the original row.
+	2. grid_row.js sets ``frappe.web_form.cur_grid`` on open (origin c7a2348002) — the
+	   dom.js freeze-backdrop click handler reads it to close an open grid row inside a
+	   web form; without the assignment the row cannot be closed by clicking the backdrop.
+	3. grid_row_form.js hides ``.grid-footer-toolbar`` in read-only grids alongside the
+	   row-actions (toggle_add_delete_button_display).
+	"""
+
+	def _grid_row_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/grid_row.js"
+		return path.read_text(encoding="utf-8")
+
+	def _grid_row_form_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/grid_row_form.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_open_row_does_not_hide_original_row(self):
+		source = self._grid_row_js()
+		self.assertRegex(
+			source,
+			r"//\s*this\.row\.toggle\(false\);.*@dokos",
+			"@dokos: `this.row.toggle(false)` must stay commented out in grid_row.js so "
+			"opening a grid row does not hide the original row (origin b001f6b096). The "
+			"grid-sidebar revert (#40178) re-enabled it.",
+		)
+
+	def test_web_form_cur_grid_assignment_present(self):
+		source = self._grid_row_js()
+		self.assertIn(
+			"frappe.web_form.cur_grid = this",
+			source,
+			"@dokos: grid_row.js must set `frappe.web_form.cur_grid` on open (origin "
+			"c7a2348002). dom.js reads it to close an open grid row in a web form; the "
+			"grid-sidebar revert (#40178) dropped the assignment.",
+		)
+
+	def test_footer_toolbar_toggled_with_editability(self):
+		source = self._grid_row_form_js()
+		self.assertRegex(
+			source,
+			r'\.grid-footer-toolbar"\)\.toggle\(this\.row\.grid\.is_editable\(\)\)',
+			"@dokos: grid_row_form.js must hide `.grid-footer-toolbar` in read-only grids "
+			"(toggle_add_delete_button_display); the grid-sidebar revert (#40178) dropped it.",
 		)

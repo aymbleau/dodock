@@ -154,12 +154,15 @@ Migrations (patches.txt fork patch block)
   deleting the entire dokos block -> a fresh install / migrate silently skips every dokos
   pre_model_sync migration. Restored verbatim from the PR head.
 
-List view (Saved Layouts inner-button label)
-- The Saved Layouts menu is rendered as a page inner-group-button whose label reflects     -> inline // @dokos in
-  the active layout name (update_active_filter_label). The List Layout refactor #40105        public/js/frappe/list/list_filter/
-  split list_filter.js into list_filter/ and dropped the `// @dokos` marker that tagged       list_filter_menu.js
-  the old `Saved Filters` selector; behaviour survived (generalized via
-  saved_layout_group_label). Re-tagged inline so a future simplification keeps it.
+List view (saved layouts dropdown) — JS, guarded via source-read test
+- The Saved Layouts inner-button shows the *active layout name* rather than the static    -> HERE (TestDokosListLayoutActiveLabel)
+  group label: update_active_filter_label() rewrites the button text through the
+  `.inner-group-button[data-label=...] button` selector (origin 4b61cd0357, "show active
+  filter label on btn when applying saved filter"). The whole method is a dokos addition —
+  upstream leaves the button showing the group label. The List Filter -> List Layout
+  rewrite (#40105) split list_filter.js into list_filter/* service files; the behaviour
+  survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
+  stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
 
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
@@ -1092,4 +1095,48 @@ class TestDokosPatchesTxt(FrappeTestCase):
 			"@dokos: patches.txt lost one or more '# @dokos' section markers (expected the "
 			"pre_model_sync block's open/close pair plus the post_model_sync pair). A merge "
 			"resolution likely deleted a tagged block — restore it verbatim.",
+		)
+
+
+class TestDokosListLayoutActiveLabel(FrappeTestCase):
+	"""@dokos: the Saved Layouts dropdown button shows the active layout name.
+
+	``update_active_filter_label()`` rewrites the inner-button text to the active layout
+	label through the ``.inner-group-button[data-label=...] button`` selector (origin
+	4b61cd0357, "show active filter label on btn when applying saved filter"). The whole
+	method is a fork addition — upstream leaves the button showing the static group label.
+
+	The List Filter -> List Layout rewrite (#40105) split ``list_filter.js`` into the
+	``list_filter/*`` service files; the behaviour survived in ``list_filter_menu.js`` but
+	its ``// @dokos`` marker was stripped (Mode A "survived by luck"). This guard reads the
+	JS on disk and fails if the method, the label-writing selector, or the marker is dropped.
+	"""
+
+	def _menu_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_filter/list_filter_menu.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_update_active_filter_label_defined(self):
+		self.assertIn(
+			"update_active_filter_label()",
+			self._menu_js(),
+			"@dokos: update_active_filter_label() (writes the active layout name into the "
+			"Saved Layouts button) was dropped — origin 4b61cd0357.",
+		)
+
+	def test_label_written_via_inner_group_button_selector(self):
+		self.assertIn(
+			".inner-group-button[data-label=",
+			self._menu_js(),
+			"@dokos: the Saved Layouts button label must be rewritten via the "
+			"`.inner-group-button[data-label=...] button` selector so it shows the active "
+			"layout name, not the static group label.",
+		)
+
+	def test_active_label_selector_keeps_dokos_marker(self):
+		self.assertRegex(
+			self._menu_js(),
+			r"inner-group-button\[data-label=[\s\S]{0,200}@dokos",
+			"@dokos marker on the active-layout-label selector was dropped — the next "
+			"refactor will silently remove the customization (origin 4b61cd0357).",
 		)

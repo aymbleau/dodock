@@ -409,11 +409,13 @@ export const ListFilterMenu = {
 			.then(finish, finish);
 	},
 
-	/** Set Saved Layouts button text to the active layout name. */
 	// @dokos: dokos renders the saved layouts menu as a page inner-group-button and
-	// reflects the active layout name in that button label. Preserve this label-sync
-	// (originally tagged on the `Saved Filters` selector in list_filter.js before the
-	// List Layout refactor) so a future simplification doesn't drop it.
+	// reflects the active layout name in that button label instead of the static group
+	// label (origin 4b61cd0357 "show active filter label on btn"). This whole method is a
+	// dokos addition — upstream leaves the button showing the group label. The label-sync
+	// was originally tagged on the `Saved Filters` selector in list_filter.js before the
+	// List Layout refactor; don't "simplify" it away in a future refactor.
+	/** Set Saved Layouts button text to the active layout name. */
 	update_active_filter_label() {
 		if (!this.layout_menu_group) return;
 
@@ -421,7 +423,7 @@ export const ListFilterMenu = {
 		const label_node = $(
 			`.inner-group-button[data-label="${encodeURIComponent(
 				this.saved_layout_group_label
-			)}"] button`
+			)}"] button` // @dokos
 		)
 			.contents()
 			.first()[0];

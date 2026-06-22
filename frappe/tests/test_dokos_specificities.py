@@ -147,6 +147,23 @@ Data protection (GDPR / data retention)
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
 
+Migrations (patches.txt fork patch block)
+- patches.txt keeps the dokos [pre_model_sync] block (21 frappe.patches.dokos.* entries     -> HERE (TestDokosPatchesTxt)
+  wrapped in `# @dokos` markers). The List Layout port #40105 added two rename_list_*
+  patches right above the block; its merge commit d4e735367d resolved the conflict by
+  deleting the entire dokos block -> a fresh install / migrate silently skips every dokos
+  pre_model_sync migration. Restored verbatim from the PR head.
+
+List view (saved layouts dropdown) — JS, guarded via source-read test
+- The Saved Layouts inner-button shows the *active layout name* rather than the static    -> HERE (TestDokosListLayoutActiveLabel)
+  group label: update_active_filter_label() rewrites the button text through the
+  `.inner-group-button[data-label=...] button` selector (origin 4b61cd0357, "show active
+  filter label on btn when applying saved filter"). The whole method is a dokos addition —
+  upstream leaves the button showing the group label. The List Filter -> List Layout
+  rewrite (#40105) split list_filter.js into list_filter/* service files; the behaviour
+  survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
+  stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
+
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
   override (desk/desktop.scss) that dokos had deliberately disabled, and switched the        (kept Espresso); no longer
@@ -1024,4 +1041,102 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 			r'\.grid-footer-toolbar"\)\.toggle\(this\.row\.grid\.is_editable\(\)\)',
 			"@dokos: grid_row_form.js must hide `.grid-footer-toolbar` in read-only grids "
 			"(toggle_add_delete_button_display); the grid-sidebar revert (#40178) dropped it.",
+		)
+
+
+class TestDokosPatchesTxt(FrappeTestCase):
+	"""@dokos: patches.txt keeps the fork-specific ``[pre_model_sync]`` patch block.
+
+	The fork ships a block of ``frappe.patches.dokos.*`` patches wrapped in ``# @dokos``
+	markers in the ``[pre_model_sync]`` section. The List Layout port (#40105) added two
+	``rename_list_*`` patches immediately above that block; its merge commit (d4e735367d)
+	resolved the patches.txt conflict by deleting the *entire* dokos block — 21 patch
+	entries. The deletion compiles and existing sites (which already recorded these in the
+	Patch Log) are unaffected, so it passes every upstream test — but a fresh install or a
+	fresh ``bench migrate`` will silently skip every dokos pre_model_sync migration
+	(auto_repeat non-submittable, rrule events, social provider rename, desk shortcuts,
+	workspace masters, comment seen reset, navbar links, …). This guard fails if the block
+	or its markers are dropped again.
+	"""
+
+	# A representative sample of the dokos [pre_model_sync] patches that must run on a
+	# fresh migrate. Not exhaustive — enough to discriminate a wholesale block deletion.
+	_REQUIRED_PRE_MODEL_SYNC_PATCHES: ClassVar[tuple[str, ...]] = (
+		"frappe.patches.dokos.v1_0.make_auto_repeat_non_submittable",
+		"frappe.patches.dokos.v1_2.add_rrule_to_events",
+		"frappe.patches.dokos.v2_0.rename_frappe_social_provider",
+		"frappe.patches.dokos.v2_0.add_masters_to_custom_workspaces",
+		"frappe.patches.dokos.v3_0.correct_links_in_navbar",
+		"frappe.core.doctype.role.patches.dokos_v3_26_fix_desk_properties",
+		"frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type",
+	)
+
+	@classmethod
+	def _read_patches_txt(cls):
+		return (Path(frappe.get_app_path("frappe")) / "patches.txt").read_text(encoding="utf-8")
+
+	def test_dokos_pre_model_sync_block_present(self):
+		txt = self._read_patches_txt()
+		pre_model_sync = txt.split("[post_model_sync]", 1)[0]
+		missing = [p for p in self._REQUIRED_PRE_MODEL_SYNC_PATCHES if p not in pre_model_sync]
+		self.assertFalse(
+			missing,
+			"@dokos: these dokos [pre_model_sync] patches were dropped from patches.txt: "
+			f"{missing}. They will not run on a fresh install / migrate. A merge resolution "
+			"likely deleted the '# @dokos' block wedged next to upstream patches — restore it "
+			"verbatim (origin: List Layout port #40105 merge d4e735367d clobbered it).",
+		)
+
+	def test_dokos_patch_markers_present(self):
+		txt = self._read_patches_txt()
+		self.assertGreaterEqual(
+			txt.count("# @dokos"),
+			4,
+			"@dokos: patches.txt lost one or more '# @dokos' section markers (expected the "
+			"pre_model_sync block's open/close pair plus the post_model_sync pair). A merge "
+			"resolution likely deleted a tagged block — restore it verbatim.",
+		)
+
+
+class TestDokosListLayoutActiveLabel(FrappeTestCase):
+	"""@dokos: the Saved Layouts dropdown button shows the active layout name.
+
+	``update_active_filter_label()`` rewrites the inner-button text to the active layout
+	label through the ``.inner-group-button[data-label=...] button`` selector (origin
+	4b61cd0357, "show active filter label on btn when applying saved filter"). The whole
+	method is a fork addition — upstream leaves the button showing the static group label.
+
+	The List Filter -> List Layout rewrite (#40105) split ``list_filter.js`` into the
+	``list_filter/*`` service files; the behaviour survived in ``list_filter_menu.js`` but
+	its ``// @dokos`` marker was stripped (Mode A "survived by luck"). This guard reads the
+	JS on disk and fails if the method, the label-writing selector, or the marker is dropped.
+	"""
+
+	def _menu_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_filter/list_filter_menu.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_update_active_filter_label_defined(self):
+		self.assertIn(
+			"update_active_filter_label()",
+			self._menu_js(),
+			"@dokos: update_active_filter_label() (writes the active layout name into the "
+			"Saved Layouts button) was dropped — origin 4b61cd0357.",
+		)
+
+	def test_label_written_via_inner_group_button_selector(self):
+		self.assertIn(
+			".inner-group-button[data-label=",
+			self._menu_js(),
+			"@dokos: the Saved Layouts button label must be rewritten via the "
+			"`.inner-group-button[data-label=...] button` selector so it shows the active "
+			"layout name, not the static group label.",
+		)
+
+	def test_active_label_selector_keeps_dokos_marker(self):
+		self.assertRegex(
+			self._menu_js(),
+			r"inner-group-button\[data-label=[\s\S]{0,200}@dokos",
+			"@dokos marker on the active-layout-label selector was dropped — the next "
+			"refactor will silently remove the customization (origin 4b61cd0357).",
 		)

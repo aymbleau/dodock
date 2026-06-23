@@ -158,6 +158,7 @@ function make_file_node(file) {
 onMounted(() => {
 	toggle_node(node.value);
 });
+
 defineExpose({ selected_node });
 </script>
 

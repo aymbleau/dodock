@@ -1,3 +1,4 @@
+import frappe
 from frappe.desk.doctype.list_layout.list_layout import compute_route_signature
 
 BATCH_SIZE = 500

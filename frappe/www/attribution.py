@@ -101,46 +101,33 @@ def get_js_deps(app: str) -> list[dict]:
 		for name in packages:
 			if name in seen:
 				continue
-			seen.add(name)
 
-			# Initialize with basic info
-			package_info = {"name": name, "type": "JavaScript", "license": "Unknown", "author": "Unknown"}
+			# Extract license info
+			license_info = pkg_data.get("license")
+			if isinstance(license_info, dict):
+				license_info = license_info.get("type")
 
-			# Try to find package.json in node_modules
-			package_json_path = node_modules_path / name / "package.json"
-			if package_json_path.exists():
-				pkg_data = None
-				with contextlib.suppress(json.JSONDecodeError):
-					pkg_data = json.loads(package_json_path.read_text())
-				if not pkg_data:
-					continue
+			if license_info:
+				package_info["license"] = license_info
 
-				# Extract license info
-				license_info = pkg_data.get("license")
-				if isinstance(license_info, dict):
-					license_info = license_info.get("type")
+			# Extract author info
+			author = pkg_data.get("author")
+			if isinstance(author, dict):
+				author = author.get("name")
+			if not author:
+				maintainers = pkg_data.get("maintainers", [])
+				names = []
+				for m in maintainers:
+					if isinstance(m, dict):
+						m = m.get("name")
+					if m and isinstance(m, str):
+						names.append(m)
+				if names:
+					author = ", ".join(names)
+			if author:
+				package_info["author"] = author
 
-				if license_info:
-					package_info["license"] = license_info
-
-				# Extract author info
-				author = pkg_data.get("author")
-				if isinstance(author, dict):
-					author = author.get("name")
-				if not author:
-					maintainers = pkg_data.get("maintainers", [])
-					names = []
-					for m in maintainers:
-						if isinstance(m, dict):
-							m = m.get("name")
-						if m and isinstance(m, str):
-							names.append(m)
-					if names:
-						author = ", ".join(names)
-				if author:
-					package_info["author"] = author
-
-			result.append(package_info)
+		result.append(package_info)
 
 	return result
 

@@ -51,7 +51,10 @@ def new_language(context: CliCtxObj, lang_code, app):
 
 @click.command("get-untranslated")
 @click.argument("lang")
-@click.argument("untranslated_file")
+@click.argument(
+	"untranslated_file",
+	type=click.Path(dir_okay=False, file_okay=True, resolve_path=True),
+)
 @click.option("--all", default=False, is_flag=True, help="Get all message strings")
 @click.option("--app", default=None, help="Selected application")
 @pass_context
@@ -70,8 +73,14 @@ def get_untranslated(context: CliCtxObj, lang, untranslated_file, app="_ALL_APPS
 
 @click.command("update-translations")
 @click.argument("lang")
-@click.argument("translated-file")
-@click.argument("app")
+@click.argument(
+	"untranslated_file",
+	type=click.Path(exists=True, dir_okay=False, resolve_path=True),
+)
+@click.argument(
+	"translated-file",
+	type=click.Path(exists=True, dir_okay=False, resolve_path=True),
+)
 @pass_context
 def update_translations(context: CliCtxObj, lang, untranslated_file, translated_file, app="_ALL_APPS"):
 	"Update translated strings"
@@ -86,11 +95,17 @@ def update_translations(context: CliCtxObj, lang, untranslated_file, translated_
 		frappe.destroy()
 
 
+# @dokos: keep `cleanup-translations` a distinct command from the deprecated
+# `import-translations` stub below. Upstream PR #40202 (click.Path port) clobbered this
+# decorator into a second `@click.command("import-translations")`, which silently
+# overwrote the stub in the name-keyed command registry (bench_helper.get_app_commands)
+# and removed `cleanup-translations` from the CLI. The `apps`/`langs` options and the
+# APP_MAPPING translation of fork app names (dokos->erpnext, dodock->frappe) are dodock-specific.
 @click.command("cleanup-translations")
 @click.option("--app", "apps", type=(str), multiple=True)
 @click.option("--lang", "langs", type=(str), multiple=True)
 @pass_context
-def cleanup_translations(context: CliCtxObj, lang, path):
+def cleanup_translations(context: CliCtxObj, apps, langs):
 	"Cleanup translation files"
 	import frappe.translate
 

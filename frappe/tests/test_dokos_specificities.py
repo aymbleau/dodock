@@ -173,6 +173,15 @@ List view (saved layouts dropdown) — JS, guarded via source-read test
   survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
   stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
 
+Bench CLI commands (translate)
+- frappe.commands.translate keeps `cleanup-translations` (--app/--lang, APP_MAPPING       -> HERE (TestDokosTranslateCommands)
+  fork app-name mapping) distinct from the deprecated `import-translations` stub. The
+  click.Path argument port #40202 clobbered the cleanup_translations decorator into a
+  second `@click.command("import-translations")`; since bench keys commands by name
+  (bench_helper.get_app_commands: ret[command.name] = command), the duplicate silently
+  overwrote the stub and removed `cleanup-translations` from the CLI. Re-tagged inline
+  with a why-comment in frappe/commands/translate.py.
+
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
   override (desk/desktop.scss) that dokos had deliberately disabled, and switched the        (kept Espresso); no longer
@@ -187,6 +196,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
+  cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   notifications.py     -> TestDokosNotificationExternalCollaboration
   calendar_events.py   -> TestDokosCalendarUpdateEvent
@@ -206,6 +216,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPyprojectToml,
 )
 from frappe.tests.dokos_specificities.calendar_events import TestDokosCalendarUpdateEvent
+from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDeskTheme,
@@ -241,5 +252,6 @@ __all__ = [
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
+	"TestDokosTranslateCommands",
 	"TestDokosUpdatePasswordExpiredLink",
 ]

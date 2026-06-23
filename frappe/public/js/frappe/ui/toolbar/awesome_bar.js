@@ -174,6 +174,8 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 		// Added to aid UI testing of global search
 		input.awesomplete = awesomplete;
+		// Mark setup as done so the guard above prevents re-binding (and duplicate dropdowns) on reopen.
+		this.awesomplete = awesomplete;
 
 		$input.on(
 			"input",

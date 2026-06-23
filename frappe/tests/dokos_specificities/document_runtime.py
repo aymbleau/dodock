@@ -1,0 +1,98 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — core document & server-side runtime.
+
+Formatters, server-script safe_exec namespace, and the submit lifecycle (NF203 sealing).
+See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils.formatters import format_value
+
+
+class TestDokosFormatValueResilience(FrappeTestCase):
+	"""@dokos: format_value() must coerce Text/Small Text/Long Text values to str.
+
+	Origin ccffcea380 ("resilient fix to make sure the value is always converted to
+	string") added ``value = cstr(value)`` to the Text/Small Text branch. Two successive
+	upstream ports rewrote this branch and dropped the coercion: #39892
+	(``escape_html(safe_decode(value)).replace``) and the rich-text port #40140
+	(``if not BLOCK_TAGS_PATTERN.search(value): return safe_decode(value).replace(...)``,
+	now also covering Long Text). A non-str value (e.g. an int) is even more fragile under
+	#40140: ``re.search`` raises ``TypeError`` immediately, and if it slipped past,
+	``safe_decode`` returns the non-bytes value unchanged and ``.replace`` raises
+	``AttributeError``. This guard fails if the coercion is dropped again.
+	"""
+
+	def test_non_string_text_value_does_not_crash(self):
+		for fieldtype in ("Text", "Small Text", "Long Text"):
+			# Without the @dokos cstr() coercion this raises TypeError (re.search) /
+			# AttributeError (.replace) on a non-str value.
+			result = format_value(12345, {"fieldtype": fieldtype})
+			self.assertEqual(result, "12345")
+
+	def test_line_breaks_still_rendered(self):
+		# Plain text (no block tags) keeps the \n -> <br> conversion, alongside the coercion.
+		self.assertEqual(format_value("a\nb", {"fieldtype": "Text"}), "a<br>b")
+
+	def test_block_tag_html_rendered_as_rich_text(self):
+		# Rich-text port #40140 intent: a value already carrying block HTML is returned
+		# as-is rather than escaped, so it renders as rich text.
+		self.assertEqual(format_value("<p>hello</p>", {"fieldtype": "Long Text"}), "<p>hello</p>")
+
+
+class TestDokosSafeExecNamespace(FrappeTestCase):
+	"""@dokos: server scripts must keep access to frappe.redirect_to_message in safe_exec.
+
+	The exec namespace exposes ``frappe.redirect_to_message`` (``# @dokos``) so that
+	server scripts can redirect with a message. The render/exec separation refactor
+	(#39891) rebuilt ``exec_safe_globals`` from a fresh ``NamespaceDict`` literal and
+	dropped the line. Server scripts calling ``frappe.redirect_to_message(...)`` then
+	raise ``AttributeError`` on the restricted namespace. This guard fails if the
+	exposure is dropped again.
+	"""
+
+	def test_redirect_to_message_exposed_in_exec_namespace(self):
+		from frappe.utils.safe_exec import exec_safe_globals
+
+		safe_globals = exec_safe_globals()
+		self.assertIn(
+			"redirect_to_message",
+			safe_globals.frappe,
+			"@dokos: frappe.redirect_to_message must stay exposed to server scripts (exec_safe_globals).",
+		)
+		self.assertIs(safe_globals.frappe.redirect_to_message, frappe.redirect_to_message)
+
+
+class TestDokosSubmitLifecycle(FrappeTestCase):
+	"""@dokos: submit must record submission metadata and seal sealed submittables.
+
+	``Document.add_submitted_record`` (origin a6fe991ba7) writes ``_submitted`` /
+	``_submitted_by`` on submit; ``Document.register_seal`` (origin 03200521f9) enqueues
+	archiving for sealed submittables. Both are invoked from ``_save`` on submit. The
+	render/exec separation branch (#39891) deleted both method bodies but left the call
+	sites, so every submit of a submittable doctype raised ``AttributeError``. This guard
+	fails if either method is dropped again.
+	"""
+
+	def test_submit_lifecycle_methods_exist(self):
+		from frappe.model.document import Document
+
+		self.assertTrue(
+			hasattr(Document, "add_submitted_record"),
+			"@dokos: Document.add_submitted_record() was dropped — submit will crash "
+			"(call site in _save remains).",
+		)
+		self.assertTrue(
+			hasattr(Document, "register_seal"),
+			"@dokos: Document.register_seal() was dropped — submit will crash (call site in _save remains).",
+		)
+
+	def test_add_submitted_record_is_noop_for_non_submittable(self):
+		# A non-submittable doc must pass through without raising — proving the method
+		# exists and guards on is_submittable rather than crashing the call site.
+		doc = frappe.new_doc("ToDo")
+		doc.description = "guard"
+		doc.add_submitted_record()
+		doc.register_seal()

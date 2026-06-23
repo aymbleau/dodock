@@ -95,14 +95,17 @@ def update_translations(context: CliCtxObj, lang, untranslated_file, translated_
 		frappe.destroy()
 
 
-@click.command("import-translations")
-@click.argument("lang")
-@click.argument(
-	"path",
-	type=click.Path(exists=True, dir_okay=False, resolve_path=True),
-)
+# @dokos: keep `cleanup-translations` a distinct command from the deprecated
+# `import-translations` stub below. Upstream PR #40202 (click.Path port) clobbered this
+# decorator into a second `@click.command("import-translations")`, which silently
+# overwrote the stub in the name-keyed command registry (bench_helper.get_app_commands)
+# and removed `cleanup-translations` from the CLI. The `apps`/`langs` options and the
+# APP_MAPPING translation of fork app names (dokos->erpnext, dodock->frappe) are dodock-specific.
+@click.command("cleanup-translations")
+@click.option("--app", "apps", type=(str), multiple=True)
+@click.option("--lang", "langs", type=(str), multiple=True)
 @pass_context
-def cleanup_translations(context: CliCtxObj, lang, path):
+def cleanup_translations(context: CliCtxObj, apps, langs):
 	"Cleanup translation files"
 	import frappe.translate
 

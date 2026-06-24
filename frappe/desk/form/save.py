@@ -16,7 +16,6 @@ from frappe.utils.scheduler import is_scheduler_inactive
 def savedocs(doc: str | dict, action: str):
 	"""save / submit / update doclist"""
 	doc = frappe.get_doc(frappe.parse_json(doc))
-	capture_doc(doc, action)
 	if doc.get("__islocal") and doc.name.startswith("new-" + doc.doctype.lower().replace(" ", "-")):
 		# required to relink missing attachments if they exist.
 		doc.__temporary_name = doc.name

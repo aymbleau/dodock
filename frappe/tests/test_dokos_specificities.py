@@ -149,6 +149,14 @@ Desk theme (Espresso migration / SCSS bundle)
   (button-variant). #40139 stripped their `// @dokos` markers while the values survived;
   re-tagged inline in espresso/_colors.scss.
 
+Contacts (Address portal web list)
+- get_address_list appends a `disabled = 0` filter so the portal Address list never        -> HERE (TestDokosAddressListHidesDisabled)
+  shows a customer's disabled addresses (origin 1e78ac35ba). Upstream frappe has no
+  `disabled` field, so the portal-list rewrite #40180 ("reuse address templates in
+  portal list") silently dropped the filter (no @dokos marker). Both the list-filter
+  and dict-filter branches of the rewrite must apply the exclusion. Re-tagged inline
+  with a why-comment + origin in contacts/doctype/address/address.py.
+
 Data protection (GDPR / data retention)
 - Address personal-data fields keep is_personal_identification_data so                -> HERE (TestDokosAddressPIIFields)
   DataRetentionPolicy.get_pii_fields() anonymizes them (origin 731e76a5f4, data
@@ -202,6 +210,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   calendar_events.py   -> TestDokosCalendarUpdateEvent
   printing.py          -> TestDokosPrintCertificationHook
   data_protection.py   -> TestDokosAddressPIIFields
+  contacts.py          -> TestDokosAddressListHidesDisabled
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -217,6 +226,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 )
 from frappe.tests.dokos_specificities.calendar_events import TestDokosCalendarUpdateEvent
 from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
+from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDeskTheme,
@@ -235,6 +245,7 @@ from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificatio
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 
 __all__ = [
+	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",

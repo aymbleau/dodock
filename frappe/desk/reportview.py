@@ -787,6 +787,65 @@ def get_stats(stats: str | list, doctype: str, filters: str | list | dict | None
 
 
 @frappe.whitelist()
+def get_list_dashboard_data(  # @dokos: endpoint for the "List dashboards" feature (added in 98ed93ecf0)
+	doctype: str,
+	group_by: str,
+	aggregate_function: str | None = "SUM",
+	aggregate_field: str | None = None,
+	filters: str | None = None,
+	cards: str | None = None,
+):
+	# @dokos: powers frappe/public/js/frappe/ui/list_dashboard.js and is called by string method
+	# name from erpnext list views (sales_invoice/purchase_invoice/payment_entry/sales_order/
+	# quotation _list.js). The upstream JSON-body refactor (#40237) deleted this whole function;
+	# without it those list views raise "Method not found" at runtime. Do not remove on re-port.
+	if filters:
+		filters = frappe.parse_json(filters)
+
+	fields = [group_by, {"COUNT": "*", "as": "count"}]
+	if aggregate_field:
+		fields.append({aggregate_function: aggregate_field, "as": "total"})
+
+	data = frappe.get_all(
+		doctype,
+		filters=filters,
+		fields=fields,
+		group_by=group_by,
+	)
+
+	results = {d[group_by]: d for d in data}
+
+	if cards:
+		cards = frappe.parse_json(cards)
+		for card in cards:
+			if card.get("filters"):
+				card_filters = card.get("filters")
+				# Merge global filters with card filters
+				combined_filters = []
+				if filters:
+					if isinstance(filters, list):
+						combined_filters.extend(filters)
+					else:
+						combined_filters.append(filters)
+
+				if isinstance(card_filters, list):
+					combined_filters.extend(card_filters)
+				else:
+					combined_filters.append(card_filters)
+
+				# Get count and total for specific filters
+				card_data = frappe.get_all(
+					doctype,
+					filters=combined_filters,
+					fields=fields[1:],  # COUNT and total
+				)
+				if card_data:
+					results[card.get("id") or card.get("value")] = card_data[0]
+
+	return results
+
+
+@frappe.whitelist()
 def get_filter_dashboard_data(stats: str | list, doctype: str, filters: str | list | dict | None = None):
 	"""get tags info"""
 	tags = frappe.parse_json(stats)

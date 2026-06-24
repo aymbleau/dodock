@@ -35,9 +35,54 @@ def update_event(args: str | dict, field_map: str | dict):
 	"""Updates Event (called via calendar) based on passed `field_map`"""
 	args = frappe._dict(frappe.parse_json(args))
 	field_map = frappe._dict(frappe.parse_json(field_map))
-	w = frappe.get_doc(args.doctype, args.name)
-	w.set(field_map.start, args[field_map.start])
-	w.set(field_map.end, args.get(field_map.end))
+
+	start = args[field_map.start]
+	end = args.get(field_map.end)
+
+	resourceId = field_map.get("resourceId")
+	# @dokos: PlanningView treats `_assign` as a calendar resource, so dragging an event
+	# onto a user's resource row reassigns the underlying ToDo (introduced in bf774a1b8f).
+	# The upstream JSON-body refactor (#40237) rewrote update_event and dropped the whole
+	# resourceId branch; without it, drag-to-reassign (_assign) and drag-between-resource-
+	# rows (generic resourceId set below) silently stop persisting. Re-tagged so the next
+	# refactor doesn't simplify it away again (already lost once in #39974, restored in 744381df8e).
+	if resourceId == "_assign" and resourceId in args:
+		from frappe.desk.form.assign_to import add, remove
+
+		resourceValue = args.get(resourceId)
+
+		# Remove all the old ToDo
+		todos = frappe.get_all(
+			"ToDo",
+			pluck="allocated_to",
+			filters={
+				"reference_type": args.doctype,
+				"reference_name": args.name,
+				"status": "Open",
+			},
+		)
+		for assign_to in todos:
+			remove(args.doctype, args.name, assign_to=assign_to)
+
+		# Create a ToDo for the selected user
+		if resourceValue:
+			add(
+				{
+					"doctype": args.doctype,
+					"name": args.name,
+					"date": frappe.utils.getdate(start),
+					"assign_to": [resourceValue],
+				}
+			)
+
+	w = frappe.get_doc(args.doctype, args.name, for_update=True)  # @dokos: lock the row before reschedule
+
+	w.set(field_map.start, start)
+	w.set(field_map.end, end)
+
+	if resourceId:  # @dokos: persist resource change when dragging between resource rows
+		w.set(resourceId, args.get(resourceId))
+
 	w.save()
 
 

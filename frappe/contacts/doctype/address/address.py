@@ -272,8 +272,12 @@ def get_address_list(doctype, txt, filters, limit_start, limit_page_length=20, o
 		filters = []
 	try:
 		filters["owner"] = user
+		# @dokos: don't list disabled addresses in the portal (origin 1e78ac35ba).
+		# Upstream PR #40180 has no `disabled` field, so the rewrite dropped this filter.
+		filters["disabled"] = 0
 	except TypeError:
 		filters.append(("Address", "owner", "=", user))
+		filters.append(("Address", "disabled", "=", 0))  # @dokos: see above
 
 	addresses = get_list(doctype, txt, filters, limit_start, limit_page_length)
 	address_templates, default_template = get_address_template_map(addresses)

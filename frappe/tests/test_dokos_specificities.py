@@ -127,7 +127,31 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   (commit ad8af38b03), meant only to move ERPNext-only qb helpers out of frappe,
   over-deleted the *entire* body of this whitelisted endpoint while the JS calendar
   kept POSTing to it on every drag -> a silent no-op: reschedules/reassignments looked
-  fine but were never written.
+  fine but were never written. Dropped a *third* time by the JSON-request-body port #40237
+  (commit 79816368e2 rewrote update_event to a bare get_doc/set/save, losing the resourceId
+  branch and for_update lock); restored + re-tagged inline.
+- update_event() normalizes the posted start/end through get_datetime() +                  -> HERE (TestDokosCalendarUpdateEvent)
+  .replace(tzinfo=None) so FullCalendar/PlanningView tz-aware ISO datetimes are stored
+  naive (Frappe stores Datetime fields naive). The #40237 restore collapsed this to raw
+  string values, which would shift every drag-reschedule by the client's UTC offset.
+  Re-tagged inline with a why-comment.
+
+Calendar / Events feed (field_map extra columns)
+- frappe.desk.doctype.event.get_events() (a `# @dokos` endpoint) builds `additional_fields`    -> HERE (TestDokosGetEventsFieldMap)
+  from its field_map arg and the SQL consumes it via the `{additional_fields}` placeholder +
+  `.format(additional_fields=...)`. The JSON-request-body port #40237 dropped the
+  `additional_fields` assignment while leaving both consumers -> NameError on *every*
+  get_events() call. Both the website events feed and the calendar/PlanningView pass
+  field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
+
+Report view (List dashboards feature)
+- frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
+  "List dashboards" feature (origin 98ed93ecf0): it powers
+  frappe/public/js/frappe/ui/list_dashboard.js and is called by *string* method name from
+  ERPNext list views (sales_invoice / purchase_invoice / payment_entry / sales_order /
+  quotation _list.js). The JSON-request-body port #40237 (commit 79816368e2) deleted the
+  whole function; because callers reference it by string, nothing broke at import time but the
+  list dashboards raise "Method not found" at runtime. Restored + re-tagged inline.
 
 Printing (NF525 fiscal print certification)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
@@ -207,7 +231,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   notifications.py     -> TestDokosNotificationExternalCollaboration
-  calendar_events.py   -> TestDokosCalendarUpdateEvent
+  calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
+  reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
   data_protection.py   -> TestDokosAddressPIIFields
   contacts.py          -> TestDokosAddressListHidesDisabled
@@ -224,7 +249,10 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
 )
-from frappe.tests.dokos_specificities.calendar_events import TestDokosCalendarUpdateEvent
+from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarUpdateEvent,
+	TestDokosGetEventsFieldMap,
+)
 from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
@@ -243,6 +271,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 from frappe.tests.dokos_specificities.notifications import TestDokosNotificationExternalCollaboration
 from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificationHook
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
+from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
 
 __all__ = [
 	"TestDokosAddressListHidesDisabled",
@@ -250,8 +279,10 @@ __all__ = [
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
 	"TestDokosFormatValueResilience",
+	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
+	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",

@@ -727,8 +727,82 @@ export default class Grid {
 			this.docfields = this.df.fields;
 		}
 
+		this._apply_layout_child_overrides();
+		this._apply_column_disp_overrides();
+		this._apply_mask_overrides();
+
 		this.docfields.forEach((df) => {
 			this.fields_map[df.fieldname] = df;
+		});
+	}
+
+	_apply_mask_overrides() {
+		const masked_fields = frappe.get_meta(this.doctype)?.masked_fields || [];
+		if (!masked_fields.length) return;
+
+		// Shallow copy so the shared `frappe.meta` docfield is not mutated. Render masked
+		// child fields as read-only Data so the grid shows the XXXXXXXX placeholder and the
+		// cell can't be edited inline, matching the form view (layout.init_field).
+		this.docfields = this.docfields.map((df) => {
+			if (!masked_fields.includes(df.fieldname)) return df;
+			return Object.assign({}, df, { read_only: 1, fieldtype: "Data" });
+		});
+	}
+
+	_apply_column_disp_overrides() {
+		const fieldnames = Object.keys(this.column_disp_overrides || {});
+		if (!fieldnames.length) return;
+
+		// Replace overridden fields with a shallow copy carrying the grid-local
+		// `hidden` value. The base docfield comes from `frappe.meta` and is shared
+		// across every grid of the same child doctype on this form, so it must not
+		// be mutated in place.
+		this.docfields = this.docfields.map((df) => {
+			if (!(df.fieldname in this.column_disp_overrides)) return df;
+			return Object.assign({}, df, { hidden: this.column_disp_overrides[df.fieldname] });
+		});
+	}
+
+	_apply_layout_child_overrides() {
+		const layout = this.frm?.doctype_layout;
+		if (!layout?.child_tables?.length || !this.df?.fieldname) return;
+
+		const table_fn = this.df.fieldname;
+		const entry = layout.child_tables.find((r) => r.table_fieldname === table_fn);
+		if (!entry?.child_layout) return;
+
+		const child_layout = frappe.get_doc("DocType Layout", entry.child_layout);
+		if (!child_layout?.fields?.length) return;
+
+		const OVERRIDE_PROPS = [
+			"hidden",
+			"reqd",
+			"read_only",
+			"bold",
+			"allow_in_quick_entry",
+			"in_list_view",
+			"in_standard_filter",
+			"default",
+			"description",
+			"depends_on",
+			"mandatory_depends_on",
+			"read_only_depends_on",
+		];
+		const override_map = Object.fromEntries(child_layout.fields.map((f) => [f.fieldname, f]));
+
+		this.docfields = this.docfields.map((df) => {
+			const o = override_map[df.fieldname];
+			if (!o) return df;
+			const copy = Object.assign({}, df);
+			if (o.label) copy.label = o.label;
+			for (const prop of OVERRIDE_PROPS) {
+				// Use truthy check so Check fields defaulting to 0 in the layout row
+				// don't accidentally override the base field's value (e.g. in_list_view: 1).
+				if (o[prop]) {
+					copy[prop] = o[prop];
+				}
+			}
+			return copy;
 		});
 	}
 

@@ -3113,9 +3113,10 @@ frappe.ui.form.on("Data Import", {
 		frm._wizard_progress_counts_last_fetch = now;
 		frm._wizard_progress_counts_inflight = true;
 		frappe.call({
-			method: "frappe.core.doctype.data_import.data_import.get_import_status",
+			method: "frappe.core.doctype.data_import.data_import.get_import_log_count",
+			type: "GET",
 			args: {
-				data_import_name: frm.doc.name,
+				data_import: frm.doc.name,
 			},
 			callback: function (r) {
 				const m = r.message || {};

@@ -194,32 +194,9 @@ frappe.ui.Page = class Page {
 			.on("click mousedown", function () {
 				$(this).tooltip("hide");
 			});
-		frappe.ui.keys.get_shortcut_group(this.page_actions[0]).add(menu_btn);
-
-		// The Menu / Actions dropdowns are espresso menus. The old bootstrap
-		// ULs stay in the DOM as hidden item stores: add_dropdown_item keeps
-		// writing <li><a> markup there (the returned jQuery is public API and
-		// callers mutate it), and every open snapshots the store into rows —
-		// so .text() / .toggle() / .addClass("disabled") all keep working.
-		this.menu_dropdown = new frappe.ui.Dropdown({
-			trigger: menu_btn,
-			align: "end",
-			options: () => this.build_dropdown_options(this.menu),
-		});
-		this.actions_dropdown = new frappe.ui.Dropdown({
-			trigger: this.actions_btn_group.find("button"),
-			align: "end",
-			options: () => this.build_dropdown_options(this.actions),
-		});
-		// the menus body-portal, so one left open would float over the next
-		// page — the container fires "hide" on the page element on switch
-		this.wrapper.on("hide", () => {
-			this.menu_dropdown.close("owner");
-			this.actions_dropdown.close("owner");
-			this.wrapper.find(".inner-group-button, .custom-btn-group").each((_, group) => {
-				$(group).data("es_dropdown")?.close("owner");
-			});
-		});
+		frappe.ui.keys
+			.get_shortcut_group(this.page_actions[0])
+			.add(menu_btn, menu_btn.find(".menu-btn-group-label"));
 
 		// desktop shows "Actions" + chevron; mobile keeps just the chevron.
 		// actions-btn-group-label stays as the legacy hook name for the span.

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-06-14 10:33+0000\n"
-"PO-Revision-Date: 2026-06-14 10:33+0000\n"
+"POT-Creation-Date: 2026-06-21 10:41+0000\n"
+"PO-Revision-Date: 2026-06-21 10:41+0000\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Romanian\n"
 "MIME-Version: 1.0\n"
@@ -70,7 +70,7 @@ msgstr ""
 msgid "&lt;head&gt; HTML"
 msgstr ""
 
-#: frappe/database/query.py:2358
+#: frappe/database/query.py:2359
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr ""
 
@@ -1615,7 +1615,7 @@ msgstr ""
 msgid "Alert"
 msgstr ""
 
-#: frappe/database/query.py:2407
+#: frappe/database/query.py:2408
 msgid "Alias must be a string"
 msgstr ""
 
@@ -1954,7 +1954,7 @@ msgstr ""
 msgid "Allow saving if mandatory fields are not filled"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:437
+#: frappe/desk/page/setup_wizard/setup_wizard.js:442
 msgid "Allow sending usage data for improving applications"
 msgstr ""
 
@@ -2559,7 +2559,7 @@ msgstr ""
 msgid "Are you sure you want to generate a new report?"
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:381
+#: frappe/public/js/frappe/desk.js:390
 msgid "Are you sure you want to log out?"
 msgstr ""
 
@@ -2923,11 +2923,11 @@ msgstr ""
 msgid "Attachments"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:160
+#: frappe/public/js/frappe/form/print_utils.js:140
 msgid "Attempting Connection to QZ Tray..."
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:176
+#: frappe/public/js/frappe/form/print_utils.js:156
 msgid "Attempting to launch QZ Tray..."
 msgstr ""
 
@@ -3405,7 +3405,7 @@ msgstr ""
 #. 'System Health Report'
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:515
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:551
 msgid "Background Jobs"
 msgstr ""
 
@@ -3826,11 +3826,11 @@ msgstr ""
 msgid "Bulk Edit {0}"
 msgstr ""
 
-#: frappe/desk/reportview.py:698
+#: frappe/desk/reportview.py:701
 msgid "Bulk Operation Failed"
 msgstr ""
 
-#: frappe/desk/reportview.py:702
+#: frappe/desk/reportview.py:705
 msgid "Bulk Operation Successful"
 msgstr ""
 
@@ -4148,7 +4148,7 @@ msgstr ""
 #: frappe/desk/form/save.py:64
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/public/js/frappe/model/indicator.js:78
-#: frappe/public/js/frappe/ui/filters/filter.js:549
+#: frappe/public/js/frappe/ui/filters/filter.js:552
 msgid "Cancelled"
 msgstr ""
 
@@ -4686,7 +4686,7 @@ msgstr ""
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr ""
 
-#: frappe/database/query.py:1174
+#: frappe/database/query.py:1175
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr ""
 
@@ -5500,6 +5500,11 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
+#: frappe/public/js/frappe/legacy_gravatar_cleanup.js:45
+msgctxt "Confirm gravatar deletion prompt"
+msgid "Confirm"
+msgstr ""
+
 #: frappe/public/js/frappe/ui/messages.js:37
 msgctxt "Title of confirmation dialog"
 msgid "Confirm"
@@ -5557,8 +5562,8 @@ msgstr ""
 msgid "Connected User"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:166
-#: frappe/public/js/frappe/form/print_utils.js:190
+#: frappe/public/js/frappe/form/print_utils.js:146
+#: frappe/public/js/frappe/form/print_utils.js:170
 msgid "Connected to QZ Tray!"
 msgstr ""
 
@@ -5812,7 +5817,7 @@ msgstr ""
 msgid "Could not map column {0} to field {1}"
 msgstr ""
 
-#: frappe/database/query.py:1077
+#: frappe/database/query.py:1078
 msgid "Could not parse field: {0}"
 msgstr ""
 
@@ -5820,7 +5825,7 @@ msgstr ""
 msgid "Could not start Chromium. Check logs for details."
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:253
+#: frappe/desk/page/setup_wizard/setup_wizard.js:264
 msgid "Could not start up:"
 msgstr ""
 
@@ -6069,7 +6074,7 @@ msgstr ""
 msgid "Created On"
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:520
+#: frappe/public/js/frappe/desk.js:529
 #: frappe/public/js/frappe/views/treeview.js:402
 msgid "Creating {0}"
 msgstr ""
@@ -6132,7 +6137,7 @@ msgstr ""
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:430
+#: frappe/desk/page/setup_wizard/setup_wizard.js:435
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Currency"
@@ -7177,6 +7182,11 @@ msgstr ""
 msgid "Delete Data"
 msgstr ""
 
+#: frappe/public/js/frappe/legacy_gravatar_cleanup.js:13
+#: frappe/public/js/frappe/legacy_gravatar_cleanup.js:39
+msgid "Delete Gravatar URLs"
+msgstr ""
+
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:117
 msgid "Delete Kanban Board"
 msgstr ""
@@ -7287,7 +7297,7 @@ msgstr ""
 msgid "Deleted Name"
 msgstr ""
 
-#: frappe/desk/reportview.py:702
+#: frappe/desk/reportview.py:705
 msgid "Deleted all documents successfully"
 msgstr ""
 
@@ -7295,7 +7305,7 @@ msgstr ""
 msgid "Deleted!"
 msgstr ""
 
-#: frappe/desk/reportview.py:679
+#: frappe/desk/reportview.py:682
 msgid "Deleting {0}"
 msgstr ""
 
@@ -7314,7 +7324,7 @@ msgid "Deletion Steps"
 msgstr ""
 
 #: frappe/core/doctype/page/page.py:110
-#: frappe/core/doctype/permission_type/permission_type.py:115
+#: frappe/core/doctype/permission_type/permission_type.py:113
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.py:47
 msgid "Deletion of this document is only permitted in developer mode."
 msgstr ""
@@ -7801,7 +7811,7 @@ msgstr ""
 msgid "Do not edit headers which are preset in the template"
 msgstr ""
 
-#: frappe/public/js/frappe/router.js:612
+#: frappe/public/js/frappe/router.js:617
 msgid "Do not warn me again about {0}"
 msgstr ""
 
@@ -8060,7 +8070,7 @@ msgstr ""
 msgid "Document Follow"
 msgstr ""
 
-#: frappe/desk/form/document_follow.py:103
+#: frappe/desk/form/document_follow.py:106
 msgid "Document Follow Notification"
 msgstr ""
 
@@ -8304,11 +8314,11 @@ msgstr ""
 msgid "Document Unlocked"
 msgstr ""
 
-#: frappe/database/query.py:574
+#: frappe/database/query.py:575
 msgid "Document cannot be used as a filter value"
 msgstr ""
 
-#: frappe/desk/form/document_follow.py:62
+#: frappe/desk/form/document_follow.py:65
 msgid "Document follow is not enabled for this user."
 msgstr ""
 
@@ -8524,7 +8534,7 @@ msgid "Dr"
 msgstr ""
 
 #: frappe/public/js/frappe/model/indicator.js:73
-#: frappe/public/js/frappe/ui/filters/filter.js:547
+#: frappe/public/js/frappe/ui/filters/filter.js:550
 msgid "Draft"
 msgstr ""
 
@@ -9036,7 +9046,7 @@ msgstr ""
 #. Label of the email_id (Data) field in DocType 'Google Contacts'
 #: frappe/contacts/doctype/address/address.json
 #: frappe/contacts/doctype/contact/contact.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:498
+#: frappe/desk/page/setup_wizard/setup_wizard.js:503
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/google_contacts/google_contacts.json
 #: frappe/www/complete_signup.html:11 frappe/www/login.html:188
@@ -9277,7 +9287,7 @@ msgstr ""
 msgid "Embed code copied"
 msgstr ""
 
-#: frappe/database/query.py:2411
+#: frappe/database/query.py:2412
 msgid "Empty alias is not allowed"
 msgstr ""
 
@@ -9285,7 +9295,7 @@ msgstr ""
 msgid "Empty column"
 msgstr ""
 
-#: frappe/database/query.py:2352
+#: frappe/database/query.py:2353
 msgid "Empty string arguments are not allowed"
 msgstr ""
 
@@ -9758,7 +9768,7 @@ msgstr ""
 msgid "Error Message"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:197
+#: frappe/public/js/frappe/form/print_utils.js:177
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr ""
 
@@ -9800,7 +9810,7 @@ msgstr ""
 msgid "Error in {0}.get_list: {1}"
 msgstr ""
 
-#: frappe/database/query.py:460
+#: frappe/database/query.py:461
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr ""
 
@@ -10032,7 +10042,7 @@ msgstr ""
 msgid "Expand All"
 msgstr ""
 
-#: frappe/database/query.py:728
+#: frappe/database/query.py:729
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr ""
 
@@ -10307,7 +10317,7 @@ msgstr ""
 msgid "Failed to change password."
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:251
+#: frappe/desk/page/setup_wizard/setup_wizard.js:262
 #: frappe/desk/page/setup_wizard/setup_wizard.py:43
 msgid "Failed to complete setup"
 msgstr ""
@@ -10333,7 +10343,7 @@ msgstr ""
 msgid "Failed to delete communication"
 msgstr ""
 
-#: frappe/desk/reportview.py:696
+#: frappe/desk/reportview.py:699
 msgid "Failed to delete {0} documents: {1}"
 msgstr ""
 
@@ -10684,7 +10694,7 @@ msgstr ""
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr ""
 
-#: frappe/database/query.py:1123
+#: frappe/database/query.py:1124
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr ""
 
@@ -10863,11 +10873,11 @@ msgstr ""
 msgid "Filter Values"
 msgstr ""
 
-#: frappe/database/query.py:734
+#: frappe/database/query.py:735
 msgid "Filter condition missing after operator: {0}"
 msgstr ""
 
-#: frappe/database/query.py:821
+#: frappe/database/query.py:822
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr ""
 
@@ -11129,7 +11139,7 @@ msgstr ""
 msgid "Following Report Filters have missing values:"
 msgstr ""
 
-#: frappe/desk/form/document_follow.py:69
+#: frappe/desk/form/document_follow.py:72
 msgid "Following document {0}"
 msgstr ""
 
@@ -11543,6 +11553,10 @@ msgstr ""
 msgid "Frappe Support"
 msgstr ""
 
+#: frappe/public/js/frappe/legacy_gravatar_cleanup.js:18
+msgid "Frappe no longer uses Gravatar because it can disclose hashed email addresses to a third-party service. To fully stop this behavior, existing Gravatar image URLs must be deleted."
+msgstr ""
+
 #: frappe/website/doctype/web_page/web_page.js:97
 msgid "Frappe page builder using components"
 msgstr ""
@@ -11646,7 +11660,7 @@ msgstr ""
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/user/user.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:492
+#: frappe/desk/page/setup_wizard/setup_wizard.js:497
 #: frappe/templates/signup.html:4
 #: frappe/website/doctype/about_us_team_member/about_us_team_member.json
 msgid "Full Name"
@@ -11682,7 +11696,7 @@ msgstr ""
 msgid "Function {0} is not whitelisted."
 msgstr ""
 
-#: frappe/database/query.py:2256
+#: frappe/database/query.py:2257
 msgid "Function {0} requires arguments but none were provided"
 msgstr ""
 
@@ -11761,7 +11775,7 @@ msgstr ""
 msgid "Generate Separate Documents For Each Assignee"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:510
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:546
 #: frappe/public/js/frappe/utils/utils.js:2090
 msgid "Generate Tracking URL"
 msgstr ""
@@ -12199,7 +12213,7 @@ msgstr ""
 msgid "Group By field is required to create a dashboard chart"
 msgstr ""
 
-#: frappe/database/query.py:1311
+#: frappe/database/query.py:1312
 msgid "Group By must be a string"
 msgstr ""
 
@@ -12836,7 +12850,7 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
-#: frappe/desk/reportview.py:570
+#: frappe/desk/reportview.py:573
 #: frappe/public/js/frappe/views/reports/report_view.js:1079
 msgctxt "Label of name column in report"
 msgid "ID"
@@ -13862,11 +13876,11 @@ msgstr ""
 msgid "Insufficient Permission Level for {0}"
 msgstr ""
 
-#: frappe/database/query.py:1371
+#: frappe/database/query.py:1372
 msgid "Insufficient Permission for {0}"
 msgstr ""
 
-#: frappe/desk/reportview.py:370
+#: frappe/desk/reportview.py:373
 msgid "Insufficient Permissions for deleting Report"
 msgstr ""
 
@@ -14049,8 +14063,8 @@ msgstr ""
 msgid "Invalid File URL"
 msgstr ""
 
-#: frappe/database/query.py:823 frappe/database/query.py:850
-#: frappe/database/query.py:860
+#: frappe/database/query.py:824 frappe/database/query.py:851
+#: frappe/database/query.py:861
 msgid "Invalid Filter"
 msgstr ""
 
@@ -14094,7 +14108,7 @@ msgstr ""
 msgid "Invalid Naming Series: {}"
 msgstr ""
 
-#: frappe/core/doctype/data_import/data_import.py:182
+#: frappe/core/doctype/data_import/data_import.py:183
 #: frappe/core/doctype/prepared_report/prepared_report.py:219
 #: frappe/core/doctype/rq_job/rq_job.py:113
 #: frappe/core/doctype/rq_job/rq_job.py:122
@@ -14122,7 +14136,7 @@ msgstr ""
 msgid "Invalid Package Name"
 msgstr ""
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:213
+#: frappe/integrations/doctype/connected_app/connected_app.py:202
 msgid "Invalid Parameters."
 msgstr ""
 
@@ -14188,7 +14202,7 @@ msgstr ""
 msgid "Invalid aggregate function"
 msgstr ""
 
-#: frappe/database/query.py:2417
+#: frappe/database/query.py:2418
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr ""
 
@@ -14196,11 +14210,11 @@ msgstr ""
 msgid "Invalid app"
 msgstr ""
 
-#: frappe/database/query.py:2377 frappe/database/query.py:2393
+#: frappe/database/query.py:2378 frappe/database/query.py:2394
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr ""
 
-#: frappe/database/query.py:2341
+#: frappe/database/query.py:2342
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr ""
 
@@ -14208,7 +14222,7 @@ msgstr ""
 msgid "Invalid backup path"
 msgstr ""
 
-#: frappe/database/query.py:856
+#: frappe/database/query.py:857
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr ""
 
@@ -14216,11 +14230,11 @@ msgstr ""
 msgid "Invalid column"
 msgstr ""
 
-#: frappe/database/query.py:757
+#: frappe/database/query.py:758
 msgid "Invalid condition type in nested filters: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1355
+#: frappe/database/query.py:1356
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr ""
 
@@ -14240,11 +14254,11 @@ msgstr ""
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr ""
 
-#: frappe/database/query.py:2144
+#: frappe/database/query.py:2145
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr ""
 
-#: frappe/database/query.py:1296
+#: frappe/database/query.py:1297
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr ""
 
@@ -14252,7 +14266,7 @@ msgstr ""
 msgid "Invalid field name {0}"
 msgstr ""
 
-#: frappe/database/query.py:1182
+#: frappe/database/query.py:1183
 msgid "Invalid field type: {0}"
 msgstr ""
 
@@ -14268,11 +14282,11 @@ msgstr ""
 msgid "Invalid file path: {0}"
 msgstr ""
 
-#: frappe/database/query.py:740
+#: frappe/database/query.py:741
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr ""
 
-#: frappe/database/query.py:846
+#: frappe/database/query.py:847
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr ""
 
@@ -14284,7 +14298,7 @@ msgstr ""
 msgid "Invalid format. Supported formats are {0}"
 msgstr ""
 
-#: frappe/database/query.py:2261
+#: frappe/database/query.py:2262
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr ""
 
@@ -14309,7 +14323,7 @@ msgstr ""
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr ""
 
-#: frappe/database/query.py:2333
+#: frappe/database/query.py:2334
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr ""
 
@@ -14337,11 +14351,11 @@ msgstr ""
 msgid "Invalid role"
 msgstr ""
 
-#: frappe/database/query.py:797
+#: frappe/database/query.py:798
 msgid "Invalid simple filter format: {0}"
 msgstr ""
 
-#: frappe/database/query.py:717
+#: frappe/database/query.py:718
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr ""
 
@@ -14375,7 +14389,7 @@ msgstr ""
 msgid "Invalid {0} condition"
 msgstr ""
 
-#: frappe/database/query.py:2222
+#: frappe/database/query.py:2223
 msgid "Invalid {0} dictionary format"
 msgstr ""
 
@@ -14814,7 +14828,7 @@ msgstr ""
 msgid "Job is in {0} state and can't be cancelled"
 msgstr ""
 
-#: frappe/core/doctype/data_import/data_import.py:182
+#: frappe/core/doctype/data_import/data_import.py:183
 #: frappe/core/doctype/prepared_report/prepared_report.py:219
 #: frappe/core/doctype/rq_job/rq_job.py:113
 msgid "Job is not running."
@@ -15219,23 +15233,23 @@ msgstr ""
 msgid "Last 10 active users"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:637
+#: frappe/public/js/frappe/ui/filters/filter.js:640
 msgid "Last 14 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:641
+#: frappe/public/js/frappe/ui/filters/filter.js:644
 msgid "Last 30 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:661
+#: frappe/public/js/frappe/ui/filters/filter.js:664
 msgid "Last 6 Months"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:633
+#: frappe/public/js/frappe/ui/filters/filter.js:636
 msgid "Last 7 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:645
+#: frappe/public/js/frappe/ui/filters/filter.js:648
 msgid "Last 90 Days"
 msgstr ""
 
@@ -15288,7 +15302,7 @@ msgstr ""
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:653
+#: frappe/public/js/frappe/ui/filters/filter.js:656
 msgid "Last Month"
 msgstr ""
 
@@ -15310,7 +15324,7 @@ msgstr ""
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:657
+#: frappe/public/js/frappe/ui/filters/filter.js:660
 msgid "Last Quarter"
 msgstr ""
 
@@ -15366,13 +15380,13 @@ msgstr ""
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:649
+#: frappe/public/js/frappe/ui/filters/filter.js:652
 msgid "Last Week"
 msgstr ""
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/ui/filters/filter.js:665
+#: frappe/public/js/frappe/ui/filters/filter.js:668
 msgid "Last Year"
 msgstr ""
 
@@ -15394,6 +15408,7 @@ msgid "Layout will be reset to standard layout, are you sure you want to do this
 msgstr ""
 
 #: frappe/core/doctype/security_settings/security_settings.js:14
+#: frappe/public/js/frappe/legacy_gravatar_cleanup.js:20
 #: frappe/website/web_template/section_with_features/section_with_features.html:26
 msgid "Learn more"
 msgstr ""
@@ -15495,7 +15510,7 @@ msgstr ""
 msgid "Let's avoid repeated words and characters"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:487
+#: frappe/desk/page/setup_wizard/setup_wizard.js:492
 msgid "Let's set up your account"
 msgstr ""
 
@@ -15643,7 +15658,7 @@ msgstr ""
 msgid "Limit"
 msgstr ""
 
-#: frappe/database/query.py:297
+#: frappe/database/query.py:298
 msgid "Limit must be a non-negative integer"
 msgstr ""
 
@@ -17501,7 +17516,7 @@ msgstr ""
 msgid "Negative Value"
 msgstr ""
 
-#: frappe/database/query.py:709
+#: frappe/database/query.py:710
 msgid "Nested filters must be provided as a list or tuple."
 msgstr ""
 
@@ -17770,19 +17785,19 @@ msgctxt "Go to next slide"
 msgid "Next"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:693
+#: frappe/public/js/frappe/ui/filters/filter.js:696
 msgid "Next 14 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:697
+#: frappe/public/js/frappe/ui/filters/filter.js:700
 msgid "Next 30 Days"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:713
+#: frappe/public/js/frappe/ui/filters/filter.js:716
 msgid "Next 6 Months"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:689
+#: frappe/public/js/frappe/ui/filters/filter.js:692
 msgid "Next 7 Days"
 msgstr ""
 
@@ -17815,11 +17830,11 @@ msgstr ""
 msgid "Next Form Tour"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:705
+#: frappe/public/js/frappe/ui/filters/filter.js:708
 msgid "Next Month"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:709
+#: frappe/public/js/frappe/ui/filters/filter.js:712
 msgid "Next Quarter"
 msgstr ""
 
@@ -17849,11 +17864,11 @@ msgstr ""
 msgid "Next Sync Token"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:701
+#: frappe/public/js/frappe/ui/filters/filter.js:704
 msgid "Next Week"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:717
+#: frappe/public/js/frappe/ui/filters/filter.js:720
 msgid "Next Year"
 msgstr ""
 
@@ -17890,7 +17905,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:555
+#: frappe/public/js/frappe/ui/filters/filter.js:558
 msgctxt "Checkbox is not checked"
 msgid "No"
 msgstr ""
@@ -18038,7 +18053,7 @@ msgstr ""
 msgid "No Suggestions"
 msgstr ""
 
-#: frappe/desk/reportview.py:767 frappe/public/js/frappe/list/base_list.js:1067
+#: frappe/desk/reportview.py:770 frappe/public/js/frappe/list/base_list.js:1067
 msgid "No Tags"
 msgstr ""
 
@@ -18411,7 +18426,7 @@ msgstr ""
 msgid "Not Set"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:617
+#: frappe/public/js/frappe/ui/filters/filter.js:620
 msgctxt "Field value is not set"
 msgid "Not Set"
 msgstr ""
@@ -18476,7 +18491,7 @@ msgstr ""
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr ""
 
-#: frappe/core/doctype/system_settings/system_settings.py:236
+#: frappe/core/doctype/system_settings/system_settings.py:241
 #: frappe/public/js/frappe/request.js:157
 #: frappe/public/js/frappe/request.js:168
 #: frappe/public/js/frappe/request.js:173
@@ -18575,7 +18590,7 @@ msgstr ""
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:484
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:520
 #: frappe/workspace_sidebar/system.json
 msgid "Notification"
 msgstr ""
@@ -18929,7 +18944,7 @@ msgstr ""
 msgid "Offset Y"
 msgstr ""
 
-#: frappe/database/query.py:302
+#: frappe/database/query.py:303
 msgid "Offset must be a non-negative integer"
 msgstr ""
 
@@ -19143,7 +19158,7 @@ msgstr ""
 msgid "Only one {0} can be set as primary."
 msgstr ""
 
-#: frappe/desk/reportview.py:367
+#: frappe/desk/reportview.py:370
 msgid "Only reports of type Report Builder can be deleted"
 msgstr ""
 
@@ -19208,6 +19223,14 @@ msgstr ""
 #. 'Notification Settings'
 #: frappe/desk/doctype/notification_settings/notification_settings.json
 msgid "Open Documents"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
+msgid "Open Frappe CRM"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:149
+msgid "Open Frappe Helpdesk"
 msgstr ""
 
 #: frappe/public/js/frappe/ui/keyboard.js:228
@@ -19307,7 +19330,7 @@ msgstr ""
 msgid "Operator must be one of {0}"
 msgstr ""
 
-#: frappe/database/query.py:2289
+#: frappe/database/query.py:2290
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr ""
 
@@ -19422,7 +19445,7 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
-#: frappe/database/query.py:1327
+#: frappe/database/query.py:1328
 msgid "Order By must be a string"
 msgstr ""
 
@@ -19902,7 +19925,7 @@ msgstr ""
 #: frappe/core/doctype/user/user.js:239
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:506
+#: frappe/desk/page/setup_wizard/setup_wizard.js:511
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/www/login.html:25
@@ -20128,7 +20151,7 @@ msgstr ""
 msgid "Permission"
 msgstr ""
 
-#: frappe/database/query.py:995 frappe/database/query.py:1370
+#: frappe/database/query.py:996 frappe/database/query.py:1371
 #: frappe/desk/doctype/workspace/workspace.py:108
 msgid "Permission Error"
 msgstr ""
@@ -20301,7 +20324,7 @@ msgstr ""
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:69
+#: frappe/public/js/frappe/form/print_utils.js:70
 #: frappe/public/js/frappe/views/reports/report_view.js:1668
 #: frappe/public/js/frappe/views/reports/report_view.js:1671
 msgid "Pick Columns"
@@ -21217,7 +21240,7 @@ msgstr ""
 msgid "Print Language"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:266
+#: frappe/public/js/frappe/form/print_utils.js:246
 msgid "Print Sent to the printer!"
 msgstr ""
 
@@ -21232,7 +21255,7 @@ msgstr ""
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
 #: frappe/printing/page/print/print.js:181
-#: frappe/public/js/frappe/form/print_utils.js:119
+#: frappe/public/js/frappe/form/print_utils.js:120
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 #: frappe/workspace_sidebar/printing.json
 msgid "Print Settings"
@@ -21637,7 +21660,7 @@ msgstr ""
 msgid "QR Code for Login Verification"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:275
+#: frappe/public/js/frappe/form/print_utils.js:255
 msgid "QZ Tray Failed:"
 msgstr ""
 
@@ -21974,7 +21997,7 @@ msgstr ""
 msgid "Read the documentation to know more"
 msgstr ""
 
-#: frappe/utils/safe_exec.py:644 frappe/utils/safe_exec.py:655
+#: frappe/utils/safe_exec.py:645 frappe/utils/safe_exec.py:658
 msgid "Read-Only queries are allowed"
 msgstr ""
 
@@ -22170,7 +22193,7 @@ msgstr ""
 msgid "Redirects"
 msgstr ""
 
-#: frappe/sessions.py:151
+#: frappe/sessions.py:152
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr ""
 
@@ -22403,8 +22426,8 @@ msgstr ""
 msgid "Referrer"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:92 frappe/public/js/frappe/desk.js:168
-#: frappe/public/js/frappe/desk.js:555
+#: frappe/printing/page/print/print.js:92 frappe/public/js/frappe/desk.js:177
+#: frappe/public/js/frappe/desk.js:564
 #: frappe/public/js/frappe/form/form.js:1250
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:68
@@ -22451,7 +22474,7 @@ msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.js:57
 #: frappe/core/doctype/user/user.js:371
-#: frappe/desk/page/setup_wizard/setup_wizard.js:230
+#: frappe/desk/page/setup_wizard/setup_wizard.js:241
 msgid "Refreshing..."
 msgstr ""
 
@@ -22960,7 +22983,7 @@ msgstr ""
 msgid "Report {0}"
 msgstr ""
 
-#: frappe/desk/reportview.py:374
+#: frappe/desk/reportview.py:377
 msgid "Report {0} deleted"
 msgstr ""
 
@@ -22968,7 +22991,7 @@ msgstr ""
 msgid "Report {0} is disabled"
 msgstr ""
 
-#: frappe/desk/reportview.py:351
+#: frappe/desk/reportview.py:354
 msgid "Report {0} saved"
 msgstr ""
 
@@ -23313,7 +23336,7 @@ msgstr ""
 
 #. Label of the retry (Int) field in DocType 'Email Queue'
 #: frappe/core/doctype/data_import/data_import.js:111
-#: frappe/desk/page/setup_wizard/setup_wizard.js:316
+#: frappe/desk/page/setup_wizard/setup_wizard.js:327
 #: frappe/email/doctype/email_queue/email_queue.json
 msgid "Retry"
 msgstr ""
@@ -23814,7 +23837,7 @@ msgstr ""
 msgid "SQL Queries"
 msgstr ""
 
-#: frappe/database/query.py:2134
+#: frappe/database/query.py:2135
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr ""
 
@@ -23863,7 +23886,7 @@ msgstr ""
 msgid "Sales User"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:110
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:124
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
 msgstr ""
 
@@ -24210,7 +24233,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_sidebar_stat.html:4
 #: frappe/public/js/frappe/list/list_view.js:2078
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:472
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:508
 #: frappe/public/js/frappe/ui/toolbar/search.js:96
 #: frappe/public/js/frappe/ui/toolbar/search.js:106
 #: frappe/public/js/frappe/views/reports/report_view.js:1717
@@ -24355,7 +24378,7 @@ msgstr ""
 msgid "Security Alert: Your account is being impersonated"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:397
+#: frappe/core/doctype/user/user.py:400
 msgid "Security Alert: Your password has been changed."
 msgstr ""
 
@@ -24485,15 +24508,15 @@ msgid "Select Column"
 msgstr ""
 
 #: frappe/printing/page/print_format_builder/print_format_builder_field.html:42
-#: frappe/public/js/frappe/form/print_utils.js:90
+#: frappe/public/js/frappe/form/print_utils.js:76
 msgid "Select Columns"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:418
+#: frappe/desk/page/setup_wizard/setup_wizard.js:423
 msgid "Select Country"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:431
+#: frappe/desk/page/setup_wizard/setup_wizard.js:436
 msgid "Select Currency"
 msgstr ""
 
@@ -24581,7 +24604,7 @@ msgstr ""
 msgid "Select Kanban"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:410
+#: frappe/desk/page/setup_wizard/setup_wizard.js:415
 msgid "Select Language"
 msgstr ""
 
@@ -24626,7 +24649,7 @@ msgstr ""
 msgid "Select Table Columns for {0}"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:424
+#: frappe/desk/page/setup_wizard/setup_wizard.js:429
 msgid "Select Time Zone"
 msgstr ""
 
@@ -25163,7 +25186,7 @@ msgstr ""
 msgid "Set"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:616
+#: frappe/public/js/frappe/ui/filters/filter.js:619
 msgctxt "Field value is set"
 msgid "Set"
 msgstr ""
@@ -25364,7 +25387,7 @@ msgstr ""
 msgid "Setting up Global Search documents."
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:304
+#: frappe/desk/page/setup_wizard/setup_wizard.js:315
 msgid "Setting up your system"
 msgstr ""
 
@@ -25425,7 +25448,7 @@ msgstr ""
 
 #. Label of the setup_complete (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:230
+#: frappe/desk/page/setup_wizard/setup_wizard.js:241
 msgid "Setup Complete"
 msgstr ""
 
@@ -25435,7 +25458,7 @@ msgstr ""
 msgid "Setup Series for transactions"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:255
+#: frappe/desk/page/setup_wizard/setup_wizard.js:266
 msgid "Setup failed"
 msgstr ""
 
@@ -26330,7 +26353,7 @@ msgstr ""
 msgid "Splash Image"
 msgstr ""
 
-#: frappe/desk/reportview.py:466
+#: frappe/desk/reportview.py:469
 #: frappe/email/doctype/auto_email_report/auto_email_report.py:162
 #: frappe/public/js/frappe/web_form/web_form_list.js:182
 #: frappe/templates/print_formats/standard_macros.html:44
@@ -26390,7 +26413,7 @@ msgstr ""
 msgid "Standard Print Style cannot be changed. Please duplicate to edit."
 msgstr ""
 
-#: frappe/desk/reportview.py:364
+#: frappe/desk/reportview.py:367
 msgid "Standard Reports cannot be deleted"
 msgstr ""
 
@@ -26491,7 +26514,7 @@ msgstr ""
 msgid "Started At"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:305
+#: frappe/desk/page/setup_wizard/setup_wizard.js:316
 msgid "Starting Frappe ..."
 msgstr ""
 
@@ -26860,7 +26883,7 @@ msgstr ""
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
 #: frappe/public/js/frappe/model/indicator.js:95
-#: frappe/public/js/frappe/ui/filters/filter.js:548
+#: frappe/public/js/frappe/ui/filters/filter.js:551
 #: frappe/website/doctype/web_form/templates/web_form.html:152
 msgid "Submitted"
 msgstr ""
@@ -27037,7 +27060,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:130
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:161
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
 msgstr ""
 
@@ -27061,11 +27084,16 @@ msgstr ""
 msgid "Switch theme"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:109
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
+msgid "Switch to CRM"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:123
 msgid "Switch to Frappe CRM"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:129
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:148
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:160
 msgid "Switch to Helpdesk"
 msgstr ""
 
@@ -28127,7 +28155,7 @@ msgstr ""
 msgid "This Kanban Board will be private"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:675
+#: frappe/public/js/frappe/ui/filters/filter.js:678
 msgid "This Month"
 msgstr ""
 
@@ -28135,15 +28163,15 @@ msgstr ""
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:679
+#: frappe/public/js/frappe/ui/filters/filter.js:682
 msgid "This Quarter"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:671
+#: frappe/public/js/frappe/ui/filters/filter.js:674
 msgid "This Week"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:683
+#: frappe/public/js/frappe/ui/filters/filter.js:686
 msgid "This Year"
 msgstr ""
 
@@ -28477,7 +28505,7 @@ msgstr ""
 #: frappe/core/doctype/system_settings/system_settings.json
 #: frappe/core/doctype/user/user.json
 #: frappe/core/web_form/edit_profile/edit_profile.json
-#: frappe/desk/page/setup_wizard/setup_wizard.js:423
+#: frappe/desk/page/setup_wizard/setup_wizard.js:428
 #: frappe/website/doctype/web_page_view/web_page_view.json
 msgid "Time Zone"
 msgstr ""
@@ -28781,7 +28809,7 @@ msgid "ToDo"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/date.js:58
-#: frappe/public/js/frappe/ui/filters/filter.js:742
+#: frappe/public/js/frappe/ui/filters/filter.js:745
 #: frappe/public/js/frappe/views/calendar/calendar.js:281
 msgid "Today"
 msgstr ""
@@ -28812,7 +28840,7 @@ msgstr ""
 msgid "Toggle Theme"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:303
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:339
 msgid "Toggle sidebar"
 msgstr ""
 
@@ -28846,7 +28874,7 @@ msgstr ""
 msgid "Token is missing"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:748
+#: frappe/public/js/frappe/ui/filters/filter.js:751
 msgid "Tomorrow"
 msgstr ""
 
@@ -29433,7 +29461,7 @@ msgstr ""
 msgid "UUID"
 msgstr ""
 
-#: frappe/desk/form/document_follow.py:88
+#: frappe/desk/form/document_follow.py:91
 msgid "Un-following document {0}"
 msgstr ""
 
@@ -29569,7 +29597,7 @@ msgstr ""
 msgid "Unread Notification Sent"
 msgstr ""
 
-#: frappe/utils/safe_exec.py:645 frappe/utils/safe_exec.py:656
+#: frappe/utils/safe_exec.py:646 frappe/utils/safe_exec.py:659
 msgid "Unsafe SQL query"
 msgstr ""
 
@@ -29612,11 +29640,11 @@ msgstr ""
 msgid "Unsupported file format: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1167
+#: frappe/database/query.py:1168
 msgid "Unsupported function or operator: {0}"
 msgstr ""
 
-#: frappe/database/query.py:2225
+#: frappe/database/query.py:2226
 msgid "Unsupported {0}: {1}"
 msgstr ""
 
@@ -29684,7 +29712,7 @@ msgstr ""
 msgid "Update Order"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:507
+#: frappe/desk/page/setup_wizard/setup_wizard.js:512
 msgid "Update Password"
 msgstr ""
 
@@ -29745,7 +29773,7 @@ msgstr ""
 msgid "Updated Successfully"
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:449
+#: frappe/public/js/frappe/desk.js:458
 msgid "Updated To A New Version 🎉"
 msgstr ""
 
@@ -30042,7 +30070,7 @@ msgstr ""
 msgid "User Cannot Search"
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:553
+#: frappe/public/js/frappe/desk.js:562
 msgid "User Changed"
 msgstr ""
 
@@ -30252,7 +30280,7 @@ msgstr ""
 msgid "User {0} cannot be deleted"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:373
+#: frappe/core/doctype/user/user.py:376
 msgid "User {0} cannot be disabled"
 msgstr ""
 
@@ -30289,7 +30317,7 @@ msgstr ""
 msgid "User {0} is disabled"
 msgstr ""
 
-#: frappe/sessions.py:246
+#: frappe/sessions.py:247
 msgid "User {0} is disabled. Please contact your System Manager."
 msgstr ""
 
@@ -30764,7 +30792,7 @@ msgstr ""
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/router.js:601
+#: frappe/public/js/frappe/router.js:606
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Warning"
 msgstr ""
@@ -31200,7 +31228,7 @@ msgstr ""
 msgid "Weighted Distribution"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:403
+#: frappe/desk/page/setup_wizard/setup_wizard.js:408
 msgid "Welcome"
 msgstr ""
 
@@ -31297,7 +31325,7 @@ msgstr ""
 msgid "Will add \"%\" before and after the query"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:498
+#: frappe/desk/page/setup_wizard/setup_wizard.js:503
 msgid "Will be your login ID"
 msgstr ""
 
@@ -31692,12 +31720,12 @@ msgctxt "Approve confirmation dialog"
 msgid "Yes"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:554
+#: frappe/public/js/frappe/ui/filters/filter.js:557
 msgctxt "Checkbox is checked"
 msgid "Yes"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/filters/filter.js:736
+#: frappe/public/js/frappe/ui/filters/filter.js:739
 msgid "Yesterday"
 msgstr ""
 
@@ -31718,7 +31746,7 @@ msgstr ""
 msgid "You added {0} rows to {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/router.js:630
+#: frappe/public/js/frappe/router.js:635
 msgid "You are about to open an external link. To confirm, click the link again."
 msgstr ""
 
@@ -31758,9 +31786,9 @@ msgstr ""
 msgid "You are not allowed to edit the report."
 msgstr ""
 
-#: frappe/core/doctype/data_import/exporter.py:121
-#: frappe/core/doctype/data_import/exporter.py:125
-#: frappe/desk/reportview.py:455 frappe/desk/reportview.py:458
+#: frappe/core/doctype/data_import/exporter.py:123
+#: frappe/core/doctype/data_import/exporter.py:127
+#: frappe/desk/reportview.py:458 frappe/desk/reportview.py:461
 #: frappe/permissions.py:651
 msgid "You are not allowed to export {} doctype"
 msgstr ""
@@ -31882,7 +31910,7 @@ msgstr ""
 msgid "You can only print upto {0} documents at a time"
 msgstr ""
 
-#: frappe/desk/form/document_follow.py:78
+#: frappe/desk/form/document_follow.py:81
 msgid "You can only unfollow documents for yourself."
 msgstr ""
 
@@ -31996,12 +32024,16 @@ msgstr ""
 msgid "You do not have import permission for {0}"
 msgstr ""
 
-#: frappe/database/query.py:978
+#: frappe/database/query.py:979
 msgid "You do not have permission to access child table field: {0}"
 msgstr ""
 
-#: frappe/database/query.py:991
+#: frappe/database/query.py:992
 msgid "You do not have permission to access field: {0}"
+msgstr ""
+
+#: frappe/desk/form/document_follow.py:62
+msgid "You do not have permission to access this document."
 msgstr ""
 
 #: frappe/core/doctype/file/file.py:232
@@ -32036,11 +32068,11 @@ msgstr ""
 msgid "You don't have permission to access this file"
 msgstr ""
 
-#: frappe/desk/reportview.py:337
+#: frappe/desk/reportview.py:340
 msgid "You don't have permission to create Report records."
 msgstr ""
 
-#: frappe/desk/reportview.py:340
+#: frappe/desk/reportview.py:343
 msgid "You don't have permission to create report for {0}"
 msgstr ""
 
@@ -32237,7 +32269,7 @@ msgstr ""
 msgid "You viewed this"
 msgstr ""
 
-#: frappe/public/js/frappe/router.js:641
+#: frappe/public/js/frappe/router.js:646
 msgid "You will be redirected to:"
 msgstr ""
 
@@ -32249,7 +32281,7 @@ msgstr ""
 msgid "You've been invited to join {0}."
 msgstr ""
 
-#: frappe/public/js/frappe/desk.js:550
+#: frappe/public/js/frappe/desk.js:559
 msgid "You've logged in as another user from another tab. Refresh this page to continue using system."
 msgstr ""
 
@@ -32257,11 +32289,11 @@ msgstr ""
 msgid "Your CSV file is being generated and will appear in the Attachments section once ready. Additionally, you will get notified when the file is available for download."
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:416
+#: frappe/desk/page/setup_wizard/setup_wizard.js:421
 msgid "Your Country"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:408
+#: frappe/desk/page/setup_wizard/setup_wizard.js:413
 msgid "Your Language"
 msgstr ""
 
@@ -32344,7 +32376,7 @@ msgstr ""
 msgid "Your organization name and address for the email footer."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:391
+#: frappe/core/doctype/user/user.py:394
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr ""
 
@@ -32352,7 +32384,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr ""
 
-#: frappe/desk/query_report.py:357 frappe/desk/reportview.py:406
+#: frappe/desk/query_report.py:357 frappe/desk/reportview.py:409
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr ""
 
@@ -32985,7 +33017,7 @@ msgstr ""
 msgid "started"
 msgstr ""
 
-#: frappe/desk/page/setup_wizard/setup_wizard.js:220
+#: frappe/desk/page/setup_wizard/setup_wizard.js:231
 msgid "starting the setup..."
 msgstr ""
 
@@ -33430,7 +33462,7 @@ msgstr ""
 msgid "{0} has already assigned default value for {1}."
 msgstr ""
 
-#: frappe/database/query.py:1271
+#: frappe/database/query.py:1272
 msgid "{0} has invalid backtick notation: {1}"
 msgstr ""
 
@@ -33887,7 +33919,7 @@ msgstr ""
 
 #: frappe/public/js/frappe/form/controls/date_range.js:55
 #: frappe/public/js/frappe/form/controls/date_range.js:71
-#: frappe/public/js/frappe/form/formatters.js:240
+#: frappe/public/js/frappe/form/formatters.js:242
 msgid "{0} to {1}"
 msgstr ""
 

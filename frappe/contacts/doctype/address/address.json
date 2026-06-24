@@ -41,8 +41,6 @@
    "allow_in_quick_entry": 1,
    "fieldname": "address_title",
    "fieldtype": "Data",
-   "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Address Title",
    "mandatory_depends_on": "eval:!doc.links?.length"
   },
@@ -189,7 +187,7 @@
  "icon": "map-pin-house",
  "idx": 5,
  "links": [],
- "modified": "2026-07-31 16:01:27.068028",
+ "modified": "2026-06-20 16:01:27.068028",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Address",

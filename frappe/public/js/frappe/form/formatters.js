@@ -101,9 +101,7 @@ frappe.form.formatters = {
 			return "";
 		}
 
-		const [mantissa, exponent] = cstr(value).toLowerCase().split("e");
-		const valuePrecision = Math.max((mantissa.split(".")[1]?.length || 0) - cint(exponent), 0);
-
+		const valuePrecision = value?.toString().split(".")[1]?.length || 0;
 		const precision =
 			docfield.precision ||
 			cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.float_precision) ||

@@ -2,8 +2,6 @@ import os
 import re
 from typing import Literal
 
-import click
-
 import frappe
 from frappe.utils.data import cint, cstr
 
@@ -341,8 +339,9 @@ def attach_print(
 
 def setup_chromium():
 	"""Setup Chromium at the bench level."""
-	# Load Chromium version from common_site_config.json or use default
+	import click
 
+	# Load Chromium version from common_site_config.json or use default
 	try:
 		executable = find_or_download_chromium_executable()
 		click.echo(f"Chromium is already set up at {executable}")
@@ -357,6 +356,8 @@ def find_or_download_chromium_executable():
 	import platform
 	import shutil
 	from pathlib import Path
+
+	import click
 
 	if chromium_path := shutil.which(frappe.get_common_site_config().get("chromium_path", "")):
 		return chromium_path
@@ -391,6 +392,7 @@ def download_chromium():
 	import shutil
 	import zipfile
 
+	import click
 	import requests
 
 	bench_path = frappe.utils.get_bench_path()
@@ -540,6 +542,8 @@ def get_chromium_download_url():
 
 def make_chromium_executable(executable):
 	"""Make the Chromium executable."""
+	import click
+
 	if os.path.exists(executable):
 		# check if the file is executable
 		if os.access(executable, os.X_OK):

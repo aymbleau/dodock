@@ -130,15 +130,13 @@ def process_setup_stages(stages, user_input, is_background_task=False):
 					enable_setup_wizard_complete("frappe")
 	except Exception:
 		handle_setup_exception(user_input)
-		message = current_task.get("fail_msg") if current_task else _("We couldn't finish setting things up")
+		message = current_task.get("fail_msg") if current_task else "Failed to complete setup"
 		capture(
 			"setup_failed",
 			"setup",
 			properties={
 				"telemetry_enabled": telemetry_enabled,
-				# function name, not the message: messages are translated and reworded
-				"stage": current_task["fn"].__name__ if current_task else None,
-				"app": current_task.get("app_name") if current_task else None,
+				"stage": message,
 			},
 		)
 		frappe.log_error(title=f"Setup failed: {message}")
@@ -152,6 +150,13 @@ def process_setup_stages(stages, user_input, is_background_task=False):
 		)
 	else:
 		run_setup_success(user_input)
+		capture(
+			"completed_server_side",
+			"setup",
+			properties={
+				"telemetry_enabled": telemetry_enabled,
+			},
+		)
 		if not is_background_task:
 			return {"status": "ok"}
 		frappe.publish_realtime("setup_task", {"status": "ok"}, user=frappe.session.user)

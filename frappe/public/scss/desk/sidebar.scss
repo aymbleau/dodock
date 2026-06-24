@@ -186,8 +186,6 @@
 			align-items: center;
 			flex: 1;
 			height: 28px;
-			padding: 0 0 0 8px;
-			border-radius: var(--radius);
 			color: var(--ink-gray-6);
 			text-decoration: none;
 			@include transition(all, 0.3s, cubic-bezier(0.4, 0, 0.2, 1));

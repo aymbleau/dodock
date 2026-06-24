@@ -312,6 +312,16 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		this.text_prev_btn = __("Previous");
 	}
 
+	sync_telemetry_preference() {
+		// Apply the opt-out from the final committed values, not on each checkbox
+		// change, so toggling within a slide stays reversible — disable() is one-way.
+		// Called from action_on_complete *after* initated_client_side is captured,
+		// so the funnel event still fires for users who opted out.
+		if (frappe.telemetry.enabled && !this.values.enable_telemetry) {
+			frappe.telemetry.disable();
+		}
+	}
+
 	show_hide_prev_next(id) {
 		// NOTE: Do not override
 		// @dokos: the fork Slides engine already toggles next/complete and binds
@@ -546,6 +556,16 @@ frappe.setup.SetupWizardSlide = class SetupWizardSlide extends frappe.ui.Slide {
 				}
 			});
 		}
+	}
+
+	setup_telemetry_events() {
+		let me = this;
+		this.fields.filter(frappe.model.is_value_type).forEach((field) => {
+			field.fieldname &&
+				me.get_input(field.fieldname)?.on?.("change", function () {
+					frappe.telemetry.capture(`${field.fieldname}_set`, "setup");
+				});
+		});
 	}
 };
 

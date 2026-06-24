@@ -36,8 +36,16 @@ def update_event(args: str | dict, field_map: str | dict):
 	args = frappe._dict(frappe.parse_json(args))
 	field_map = frappe._dict(frappe.parse_json(field_map))
 
-	start = args[field_map.start]
-	end = args.get(field_map.end)
+	# @dokos: FullCalendar / PlanningView posts tz-aware ISO datetimes on drag; normalize to
+	# naive datetimes (Frappe stores Datetime fields naive) so the reschedule doesn't shift by
+	# the client's UTC offset. The JSON-body port (#40237) collapsed this to raw string values.
+	start = get_datetime(args[field_map.start])
+	if start:
+		start = start.replace(tzinfo=None)
+
+	end = get_datetime(args.get(field_map.end))
+	if end:
+		end = end.replace(tzinfo=None)
 
 	resourceId = field_map.get("resourceId")
 	# @dokos: PlanningView treats `_assign` as a calendar resource, so dragging an event

@@ -130,6 +130,19 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   fine but were never written. Dropped a *third* time by the JSON-request-body port #40237
   (commit 79816368e2 rewrote update_event to a bare get_doc/set/save, losing the resourceId
   branch and for_update lock); restored + re-tagged inline.
+- update_event() normalizes the posted start/end through get_datetime() +                  -> HERE (TestDokosCalendarUpdateEvent)
+  .replace(tzinfo=None) so FullCalendar/PlanningView tz-aware ISO datetimes are stored
+  naive (Frappe stores Datetime fields naive). The #40237 restore collapsed this to raw
+  string values, which would shift every drag-reschedule by the client's UTC offset.
+  Re-tagged inline with a why-comment.
+
+Calendar / Events feed (field_map extra columns)
+- frappe.desk.doctype.event.get_events() (a `# @dokos` endpoint) builds `additional_fields`    -> HERE (TestDokosGetEventsFieldMap)
+  from its field_map arg and the SQL consumes it via the `{additional_fields}` placeholder +
+  `.format(additional_fields=...)`. The JSON-request-body port #40237 dropped the
+  `additional_fields` assignment while leaving both consumers -> NameError on *every*
+  get_events() call. Both the website events feed and the calendar/PlanningView pass
+  field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
 
 Report view (List dashboards feature)
 - frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
@@ -218,7 +231,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   notifications.py     -> TestDokosNotificationExternalCollaboration
-  calendar_events.py   -> TestDokosCalendarUpdateEvent
+  calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
   data_protection.py   -> TestDokosAddressPIIFields
@@ -236,7 +249,10 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
 )
-from frappe.tests.dokos_specificities.calendar_events import TestDokosCalendarUpdateEvent
+from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarUpdateEvent,
+	TestDokosGetEventsFieldMap,
+)
 from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
@@ -263,6 +279,7 @@ __all__ = [
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
 	"TestDokosFormatValueResilience",
+	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
 	"TestDokosListDashboardData",

@@ -1,6 +1,5 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
-import json
 
 import frappe
 from frappe import _
@@ -53,9 +52,9 @@ class OnboardingStep(Document):
 
 
 @frappe.whitelist()
-def get_onboarding_steps(ob_steps: str):
+def get_onboarding_steps(ob_steps: str | list):
 	steps = []
-	for s in json.loads(ob_steps):
+	for s in frappe.parse_json(ob_steps):
 		doc = frappe.get_doc("Onboarding Step", s.get("step"))
 		step = doc.as_dict().copy()
 		step.label = _(doc.title)

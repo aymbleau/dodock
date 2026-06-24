@@ -1,9 +1,7 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-
-import json
-from datetime import date, datetime
+from datetime import date
 
 import frappe
 from frappe import _
@@ -33,59 +31,13 @@ FRAMEWORK_DAYS = {v: k for k, v in RRULE_DAYS.items()}
 
 
 @frappe.whitelist()
-def update_event(args: str, field_map: str):
+def update_event(args: str | dict, field_map: str | dict):
 	"""Updates Event (called via calendar) based on passed `field_map`"""
-	args = frappe._dict(json.loads(args))
-	field_map = frappe._dict(json.loads(field_map))
-
-	start = get_datetime(args[field_map.start])
-	if isinstance(start, datetime):
-		start = start.replace(tzinfo=None)
-
-	end = get_datetime(args.get(field_map.end))
-	if isinstance(end, datetime):
-		end = end.replace(tzinfo=None)
-
-	resourceId = field_map.get("resourceId")
-	# @dokos: PlanningView treats `_assign` as a calendar resource, so dragging an event
-	# onto a user's resource row reassigns the underlying ToDo (introduced in bf774a1b8f).
-	if resourceId == "_assign" and resourceId in args:
-		from frappe.desk.form.assign_to import add, remove
-
-		resourceValue = args.get(resourceId)
-
-		# Remove all the old ToDo
-		todos = frappe.get_all(
-			"ToDo",
-			pluck="allocated_to",
-			filters={
-				"reference_type": args.doctype,
-				"reference_name": args.name,
-				"status": "Open",
-			},
-		)
-		for assign_to in todos:
-			remove(args.doctype, args.name, assign_to=assign_to)
-
-		# Create a ToDo for the selected user
-		if resourceValue:
-			add(
-				{
-					"doctype": args.doctype,
-					"name": args.name,
-					"date": frappe.utils.getdate(start),
-					"assign_to": [resourceValue],
-				}
-			)
-
-	w = frappe.get_doc(args.doctype, args.name, for_update=True)
-
-	w.set(field_map.start, start)
-	w.set(field_map.end, end)
-
-	if resourceId:
-		w.set(resourceId, args.get(resourceId))
-
+	args = frappe._dict(frappe.parse_json(args))
+	field_map = frappe._dict(frappe.parse_json(field_map))
+	w = frappe.get_doc(args.doctype, args.name)
+	w.set(field_map.start, args[field_map.start])
+	w.set(field_map.end, args.get(field_map.end))
 	w.save()
 
 
@@ -104,11 +56,11 @@ def get_events(
 	doctype: str,
 	start: date,
 	end: date,
-	field_map: str,
-	filters: str | None = None,
+	field_map: str | dict,
+	filters: str | list | dict | None = None,
 	fields: str | list[str] | None = None,
 ):
-	field_map = frappe._dict(json.loads(field_map))
+	field_map = frappe._dict(frappe.parse_json(field_map))
 	fields = frappe.parse_json(fields)
 
 	doc_meta = frappe.get_meta(doctype)
@@ -116,7 +68,7 @@ def get_events(
 		if d.fieldtype == "Color":
 			field_map.update({"color": d.fieldname})
 
-	filters = json.loads(filters) if filters else []
+	filters = frappe.parse_json(filters) or []
 
 	if not fields:
 		fields = [field_map.start, field_map.end, field_map.title, "name"]

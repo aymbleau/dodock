@@ -137,9 +137,13 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	bootinfo.doctype_ptype_map = get_doctype_ptype_map()
-	bootinfo.subscription_conf = add_subscription_conf()
-	bootinfo.marketplace_apps = get_marketplace_apps()
-	bootinfo.is_fc_site = is_fc_site()
+	# @dokos: these are Frappe Cloud / marketplace features absent from Dodock; the
+	# `is_fc_site` import is commented out (see top of file), so enabling these lines
+	# crashes get_bootinfo() with a NameError on every desk boot. Upstream PR #40251
+	# only adds doctype_ptype_map above — do not re-enable the FC lines when porting.
+	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
+	# bootinfo.marketplace_apps = get_marketplace_apps() # @dokos
+	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.changelog_feed = get_changelog_feed_items()
 	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
 		"Google Settings", "enable"

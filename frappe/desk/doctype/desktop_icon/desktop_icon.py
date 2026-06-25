@@ -203,6 +203,10 @@ def get_desktop_icons(user=None, bootinfo=None):
 				if permitted and icon_roles_map.get(s.name):
 					permitted = bool(icon_roles_map[s.name] & user_roles)
 
+				# if the icon restricts by role, the user must have at least one of them
+				if permitted and icon_roles_map.get(s.name):
+					permitted = bool(icon_roles_map[s.name] & user_roles)
+
 				if permitted:
 					permitted_icons.append(s)
 

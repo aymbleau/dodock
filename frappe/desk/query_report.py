@@ -262,6 +262,11 @@ def run(
 			result = get_prepared_report_result(report, filters, dn, user)
 			result["attachments"] = get_attachments("Prepared Report", dn)
 		else:
+			# @dokos: custom_columns arrives as a JSON string over the whitelisted HTTP
+			# call; parse it before generate_report_result iterates it (else it walks the
+			# string char-by-char and raises TypeError). Origin: f287559a15 / 4a97703a73.
+			if isinstance(custom_columns, str):  # @dokos
+				custom_columns = frappe.parse_json(custom_columns)  # @dokos
 			result = generate_report_result(report, filters, user, custom_columns, is_tree, parent_field)
 			add_data_to_monitor(report=report.reference_report or report.name)
 	except Exception:

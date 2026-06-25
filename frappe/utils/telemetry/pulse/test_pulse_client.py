@@ -385,7 +385,8 @@ class TestCapture(TestPulseClient):
 		capture("test_event", site="test.localhost", user="fc_priya", team="team_priya")
 
 		events = eq.collect(batch_size=1)
-		self.assertEqual(events[0]["user"], "fc_priya")
+		# user is always anonymized (the privacy gate); team is the raw group id
+		self.assertEqual(events[0]["user"], anonymize_user("fc_priya"))
 		self.assertEqual(events[0]["team"], "team_priya")
 
 	@patch("frappe.utils.telemetry.pulse.client.is_enabled")

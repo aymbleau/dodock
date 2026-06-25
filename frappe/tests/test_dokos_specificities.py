@@ -34,6 +34,14 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
 
+Desk boot (Frappe Cloud / marketplace features disabled)
+- get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
+  commented out (`# @dokos`) — they are Frappe Cloud / marketplace features absent from
+  Dodock, and the `is_fc_site` import is commented out too. The custom-permission-types
+  port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
+  FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
+  NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
+
 Avatars / identicon helper
 - frappe.utils.get_identicon is the canonical avatar helper in the fork (upstream         -> HERE (TestDokosIdenticonHelper)
   renamed it to get_gravatar). It is wired into safe_exec (server-script sandbox,
@@ -272,6 +280,79 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc.description = "guard"
 		doc.add_submitted_record()
 		doc.register_seal()
+
+
+class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
+	"""@dokos: get_bootinfo() must keep the Frappe Cloud / marketplace lines disabled.
+
+	``subscription_conf`` / ``marketplace_apps`` / ``is_fc_site`` are Frappe Cloud and
+	marketplace features absent from Dodock, so the fork comments out their three
+	``bootinfo.*`` assignments (``# @dokos``) *and* the ``is_fc_site`` import at the top of
+	frappe/boot.py. The custom-permission-types port (#40251) only meant to add
+	``bootinfo.doctype_ptype_map = get_doctype_ptype_map()`` but re-enabled all three FC
+	lines while their import stayed commented out — ``bootinfo.is_fc_site = is_fc_site()``
+	then raises ``NameError`` on *every* desk boot. This guard fails if any of the three is
+	re-enabled.
+
+	The same #40251 port also dragged in an upstream ``from frappe.desk.desk_views import
+	DeskViews`` — a module that does not exist in the fork, with the symbol unused — which
+	made ``frappe.boot`` (hence every site init / desk boot / bench command) unimportable.
+	``test_boot_imports_without_phantom_upstream_imports`` guards against that.
+	"""
+
+	def test_fc_lines_stay_commented_in_get_bootinfo(self):
+		import inspect
+
+		import frappe.boot
+
+		source = inspect.getsource(frappe.boot.get_bootinfo)
+		for name in ("subscription_conf", "marketplace_apps", "is_fc_site"):
+			active = [
+				line.strip() for line in source.splitlines() if line.strip().startswith(f"bootinfo.{name}")
+			]
+			self.assertEqual(
+				active,
+				[],
+				f"@dokos: bootinfo.{name} must stay disabled in get_bootinfo() — it is a "
+				f"Frappe Cloud / marketplace feature absent from Dodock (re-enabling is_fc_site "
+				f"NameErrors on every desk boot).",
+			)
+
+	def test_is_fc_site_not_in_boot_namespace(self):
+		# The `is_fc_site` import stays commented out (# @dokos), so the name is absent from
+		# the boot module — proof that re-enabling `bootinfo.is_fc_site = is_fc_site()` would
+		# crash get_bootinfo() with NameError.
+		import frappe.boot
+
+		self.assertFalse(
+			hasattr(frappe.boot, "is_fc_site"),
+			"@dokos: is_fc_site must not be imported into frappe.boot — its import is "
+			"intentionally commented out; a re-enabled call site would NameError on desk boot.",
+		)
+
+	def test_boot_imports_without_phantom_upstream_imports(self):
+		# The #40251 port added `from frappe.desk.desk_views import DeskViews`, a module that
+		# does not exist in the fork (and DeskViews is unused), making frappe.boot — and thus
+		# every site init / bench command — crash with ModuleNotFoundError. The fact that this
+		# test module imported at all already proves boot is importable; we additionally assert
+		# the phantom module is absent so the regression is named explicitly.
+		import importlib.util
+
+		self.assertIsNone(
+			importlib.util.find_spec("frappe.desk.desk_views"),
+			"frappe.desk.desk_views does not exist in the fork.",
+		)
+
+		import inspect
+
+		import frappe.boot
+
+		self.assertNotIn(
+			"desk_views",
+			inspect.getsource(frappe.boot),
+			"boot.py must not import the non-existent frappe.desk.desk_views — it is an unused "
+			"upstream import (#40251) that makes frappe.boot unimportable and breaks every site init.",
+		)
 
 
 class TestDokosIdenticonHelper(FrappeTestCase):

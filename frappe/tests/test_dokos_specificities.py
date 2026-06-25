@@ -152,6 +152,15 @@ Calendar / Events feed (field_map extra columns)
   get_events() call. Both the website events feed and the calendar/PlanningView pass
   field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
 
+Query report (unsaved custom columns over HTTP)
+- frappe.desk.query_report.run() parses a JSON-string `custom_columns` via frappe.parse_json    -> HERE (TestDokosRunCustomColumnsParsing)
+  before passing it to generate_report_result (origins f287559a15 "keep Dokos columns parsing",
+  4a97703a73 "keep Dokos customization"). run() is whitelisted with `custom_columns: str | list`,
+  so the desk posts unsaved custom columns as a JSON *string*; generate_report_result iterates
+  the value (`for c in custom_columns: c["fieldname"]`), so an unparsed string is walked
+  char-by-char -> TypeError on every run with custom columns. The DuckDB-sync work (commit
+  87f2d3bbdb) dropped both `# @dokos` lines; restored + re-tagged inline with a why-comment.
+
 Report view (List dashboards feature)
 - frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
   "List dashboards" feature (origin 98ed93ecf0): it powers
@@ -238,6 +247,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
+  query_report.py      -> TestDokosRunCustomColumnsParsing
   notifications.py     -> TestDokosNotificationExternalCollaboration
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
@@ -280,6 +290,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 from frappe.tests.dokos_specificities.notifications import TestDokosNotificationExternalCollaboration
 from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificationHook
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
+from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
 from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
 
 __all__ = [
@@ -300,6 +311,7 @@ __all__ = [
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
+	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",

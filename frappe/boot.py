@@ -14,6 +14,7 @@ from frappe.core.doctype.installed_applications.installed_applications import (
 	get_setup_wizard_completed_apps,
 )
 from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo, get_navbar_settings
+from frappe.core.doctype.permission_type.permission_type import get_doctype_ptype_map
 from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.changelog_feed.changelog_feed import get_changelog_feed_items
 from frappe.desk.doctype.desktop_icon.desktop_icon import get_desktop_icons
@@ -133,6 +134,11 @@ def get_bootinfo():
 	bootinfo.app_logo_url = get_app_logo()
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
+	bootinfo.doctype_ptype_map = get_doctype_ptype_map()
+	# @dokos: these are Frappe Cloud / marketplace features absent from Dodock; the
+	# `is_fc_site` import is commented out (see top of file), so enabling these lines
+	# crashes get_bootinfo() with a NameError on every desk boot. Upstream PR #40251
+	# only adds doctype_ptype_map above — do not re-enable the FC lines when porting.
 	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
 	# bootinfo.marketplace_apps = get_marketplace_apps() # @dokos
 	# bootinfo.is_fc_site = is_fc_site() # @dokos

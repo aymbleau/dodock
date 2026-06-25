@@ -96,3 +96,47 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc.description = "guard"
 		doc.add_submitted_record()
 		doc.register_seal()
+
+
+class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
+	"""@dokos: get_bootinfo() must keep the Frappe Cloud / marketplace lines disabled.
+
+	``subscription_conf`` / ``marketplace_apps`` / ``is_fc_site`` are Frappe Cloud and
+	marketplace features absent from Dodock, so the fork comments out their three
+	``bootinfo.*`` assignments (``# @dokos``) *and* the ``is_fc_site`` import at the top of
+	frappe/boot.py. The custom-permission-types port (#40251) only meant to add
+	``bootinfo.doctype_ptype_map = get_doctype_ptype_map()`` but re-enabled all three FC
+	lines while their import stayed commented out — ``bootinfo.is_fc_site = is_fc_site()``
+	then raises ``NameError`` on *every* desk boot. This guard fails if any of the three is
+	re-enabled.
+	"""
+
+	def test_fc_lines_stay_commented_in_get_bootinfo(self):
+		import inspect
+
+		import frappe.boot
+
+		source = inspect.getsource(frappe.boot.get_bootinfo)
+		for name in ("subscription_conf", "marketplace_apps", "is_fc_site"):
+			active = [
+				line.strip() for line in source.splitlines() if line.strip().startswith(f"bootinfo.{name}")
+			]
+			self.assertEqual(
+				active,
+				[],
+				f"@dokos: bootinfo.{name} must stay disabled in get_bootinfo() — it is a "
+				f"Frappe Cloud / marketplace feature absent from Dodock (re-enabling is_fc_site "
+				f"NameErrors on every desk boot).",
+			)
+
+	def test_is_fc_site_not_in_boot_namespace(self):
+		# The `is_fc_site` import stays commented out (# @dokos), so the name is absent from
+		# the boot module — proof that re-enabling `bootinfo.is_fc_site = is_fc_site()` would
+		# crash get_bootinfo() with NameError.
+		import frappe.boot
+
+		self.assertFalse(
+			hasattr(frappe.boot, "is_fc_site"),
+			"@dokos: is_fc_site must not be imported into frappe.boot — its import is "
+			"intentionally commented out; a re-enabled call site would NameError on desk boot.",
+		)

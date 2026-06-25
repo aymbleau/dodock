@@ -139,6 +139,11 @@ frappe.search.AwesomeBar = class AwesomeBar {
 						)
 					);
 				}
+				if (d.type == "sidebar") {
+					d.route_options = {
+						sidebar: d.description,
+					};
+				}
 				if (d.type == "Desktop Icon") {
 					target = frappe.utils.get_route_for_icon(d.icon_data);
 					d.route = target;
@@ -261,6 +266,19 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		});
 	}
 
+	create_options_with_descriptions(options) {
+		let options_with_desc = {};
+		options.forEach((opt) => {
+			if (opt.description) {
+				if (!options_with_desc[opt.value]) {
+					options_with_desc[opt.value] = [];
+				}
+				options_with_desc[opt.value].push(opt);
+			}
+		});
+		return options_with_desc;
+	}
+
 	set_specifics(txt, end_txt) {
 		var me = this;
 		var results = this.build_options(txt);
@@ -315,7 +333,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 					str_route = option.route.slice(0, 2).join("/");
 				}
 
-				if (routes.indexOf(str_route) === -1) {
+				if (option.description || routes.indexOf(str_route) === -1) {
 					out.push(option);
 					routes.push(str_route);
 				} else {

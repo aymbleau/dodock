@@ -1,9 +1,7 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
-
-import json
-from datetime import date, datetime
+from datetime import date
 
 import frappe
 from frappe import _
@@ -33,22 +31,29 @@ FRAMEWORK_DAYS = {v: k for k, v in RRULE_DAYS.items()}
 
 
 @frappe.whitelist()
-def update_event(args: str, field_map: str):
+def update_event(args: str | dict, field_map: str | dict):
 	"""Updates Event (called via calendar) based on passed `field_map`"""
-	args = frappe._dict(json.loads(args))
-	field_map = frappe._dict(json.loads(field_map))
+	args = frappe._dict(frappe.parse_json(args))
+	field_map = frappe._dict(frappe.parse_json(field_map))
 
+	# @dokos: FullCalendar / PlanningView posts tz-aware ISO datetimes on drag; normalize to
+	# naive datetimes (Frappe stores Datetime fields naive) so the reschedule doesn't shift by
+	# the client's UTC offset. The JSON-body port (#40237) collapsed this to raw string values.
 	start = get_datetime(args[field_map.start])
-	if isinstance(start, datetime):
+	if start:
 		start = start.replace(tzinfo=None)
 
 	end = get_datetime(args.get(field_map.end))
-	if isinstance(end, datetime):
+	if end:
 		end = end.replace(tzinfo=None)
 
 	resourceId = field_map.get("resourceId")
 	# @dokos: PlanningView treats `_assign` as a calendar resource, so dragging an event
 	# onto a user's resource row reassigns the underlying ToDo (introduced in bf774a1b8f).
+	# The upstream JSON-body refactor (#40237) rewrote update_event and dropped the whole
+	# resourceId branch; without it, drag-to-reassign (_assign) and drag-between-resource-
+	# rows (generic resourceId set below) silently stop persisting. Re-tagged so the next
+	# refactor doesn't simplify it away again (already lost once in #39974, restored in 744381df8e).
 	if resourceId == "_assign" and resourceId in args:
 		from frappe.desk.form.assign_to import add, remove
 
@@ -78,12 +83,12 @@ def update_event(args: str, field_map: str):
 				}
 			)
 
-	w = frappe.get_doc(args.doctype, args.name, for_update=True)
+	w = frappe.get_doc(args.doctype, args.name, for_update=True)  # @dokos: lock the row before reschedule
 
 	w.set(field_map.start, start)
 	w.set(field_map.end, end)
 
-	if resourceId:
+	if resourceId:  # @dokos: persist resource change when dragging between resource rows
 		w.set(resourceId, args.get(resourceId))
 
 	w.save()
@@ -104,11 +109,11 @@ def get_events(
 	doctype: str,
 	start: date,
 	end: date,
-	field_map: str,
-	filters: str | None = None,
+	field_map: str | dict,
+	filters: str | list | dict | None = None,
 	fields: str | list[str] | None = None,
 ):
-	field_map = frappe._dict(json.loads(field_map))
+	field_map = frappe._dict(frappe.parse_json(field_map))
 	fields = frappe.parse_json(fields)
 
 	doc_meta = frappe.get_meta(doctype)
@@ -116,7 +121,7 @@ def get_events(
 		if d.fieldtype == "Color":
 			field_map.update({"color": d.fieldname})
 
-	filters = json.loads(filters) if filters else []
+	filters = frappe.parse_json(filters) or []
 
 	if not fields:
 		fields = [field_map.start, field_map.end, field_map.title, "name"]

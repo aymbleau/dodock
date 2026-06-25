@@ -8,6 +8,7 @@ class PulseProvider {
 	constructor() {
 		this.enabled = false;
 		this.client = null;
+		this.pending = [];
 	}
 
 	is_enabled() {
@@ -18,21 +19,14 @@ class PulseProvider {
 		if (!this.is_enabled()) return;
 		this.enabled = true;
 
+		// Attach synchronously so route changes during the async client load aren't
+		// missed; the captured events are buffered until the client is ready.
+		this.register_pageview_handler();
+
 		try {
-			const t = frappe.boot.telemetry || {};
-			// A runtime variable (not a string literal) so the bundler leaves this as
-			// a real runtime import of the remote module instead of trying to bundle it.
-			const url = t.client_url || DEFAULT_PULSE_CLIENT_URL;
-			const mod = await import(url);
-			this.client = new mod.PulseClient({
-				host: t.host,
-				apiKey: t.key,
-				site: t.site,
-				enabled: t.enabled,
-				// user/team come from boot.telemetry via the client's default context
-			});
+			this.client = await this.load_client();
 			this.client.init();
-			this.register_pageview_handler();
+			this.flush_pending();
 		} catch (error) {
 			// Remote client failed to load: stop buffering and drop the provider.
 			this.enabled = false;
@@ -51,9 +45,7 @@ class PulseProvider {
 			apiKey: t.key,
 			site: t.site,
 			enabled: t.enabled,
-			// default context the client stamps onto every event
-			user: t.user,
-			team: t.team,
+			// user/team come from boot.telemetry via the client's default context
 		});
 	}
 
@@ -90,7 +82,11 @@ class PulseProvider {
 
 	capture(event, app, props) {
 		if (!this.enabled) return;
-		this.client?.capture(event, app, props);
+		if (this.client) {
+			this.client.capture(event, app, props);
+		} else {
+			this.pending.push([event, app, props]);
+		}
 	}
 }
 

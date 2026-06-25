@@ -50,6 +50,14 @@ Desk UI / Setup Wizard
   leaving the call site in refresh_slides() -> TypeError: this.translate_buttons is
   not a function on every slide refresh, plus lost FR button i18n.
 
+Desk boot (Frappe Cloud / marketplace features disabled)
+- get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
+  commented out (`# @dokos`) — they are Frappe Cloud / marketplace features absent from
+  Dodock, and the `is_fc_site` import is commented out too. The custom-permission-types
+  port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
+  FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
+  NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
+
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
@@ -226,7 +234,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDeskTheme
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
-                          TestDokosSubmitLifecycle
+                          TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
@@ -264,6 +272,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTranslateButtons,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosBootFCFeaturesDisabled,
 	TestDokosFormatValueResilience,
 	TestDokosSafeExecNamespace,
 	TestDokosSubmitLifecycle,
@@ -276,6 +285,7 @@ from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardDa
 __all__ = [
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
 	"TestDokosFormatValueResilience",

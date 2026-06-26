@@ -159,6 +159,11 @@ class Notification(Document):
 		if self.notification_message:
 			validate_template(self.notification_message)
 
+		if self.notification_title:
+			validate_template(self.notification_title)
+		if self.notification_message:
+			validate_template(self.notification_message)
+
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
 

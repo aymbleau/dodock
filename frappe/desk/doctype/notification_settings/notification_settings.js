@@ -21,17 +21,6 @@ frappe.ui.form.on("Notification Settings", {
 		}
 		setup_email_types_editor(frm);
 	},
-
-	setup_calendar_options(frm) {
-		frappe
-			.xcall(
-				"frappe.desk.doctype.notification_settings.notification_settings.get_calendar_options"
-			)
-			.then((r) => {
-				frm.fields_dict.default_calendar.df.options = r;
-				frm.refresh_field("default_calendar");
-			});
-	},
 });
 
 function setup_email_types_editor(frm) {

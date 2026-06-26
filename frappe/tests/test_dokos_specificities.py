@@ -127,6 +127,26 @@ Notifications (generalized external collaboration webhook + Block Editor)
   -> AttributeError on every "External Collaboration Tool" notification; it also
   replaced send_an_email's self.render(context) with a direct render_template of
   self.message, dropping Block Editor handling.
+- create_system_notification() renders the System Notification subject/title/description    -> HERE (TestDokosNotificationExternalCollaboration)
+  templates with restrict_globals=True, like every other render_template in the controller
+  (PR #39999 intent). The unified-notification port #39930 added an inner _render() helper
+  that called render_template WITHOUT restrict_globals, re-opening the SSTI surface the fork
+  closes; restored + re-tagged with a # @dokos why-comment.
+
+Notification Settings (per-user default displayed calendar)
+- Notification Settings keeps the `default_calendar` Select (origin: dokos calendar feature),    -> HERE (TestDokosNotificationDefaultCalendar)
+  populated from the `calendars` hook via get_calendar_options() (# @dokos) and consumed by
+  notifications.js EventsView (`settings.default_calendar || "Event"`). The unified-notification
+  port #39930 rebuilt the settings form (email-types grid) and dropped `default_calendar` from
+  field_order + deleted the setup_calendar_options JS handler while leaving its frm.trigger
+  dangling -> the control vanished and get_calendar_options became dead code. Restored + re-tagged.
+
+Portal (Events portal menu)
+- hooks.py keeps the `standard_portal_menu_items` Events entry (/events, role Customer;            -> HERE (TestDokosEventsPortalMenu)
+  origin "feat: Event portal" 7749a516da). Upstream has no such entry; portal_settings.py
+  consumes it via frappe.get_hooks. The unified-notification port #39930 removed the whole hook
+  block inside an unrelated notification commit (no @dokos marker, added 2020) -> the Events
+  portal page disappeared from Portal Settings. Restored + re-tagged with a # @dokos why-comment.
 
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
@@ -248,7 +268,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
-  notifications.py     -> TestDokosNotificationExternalCollaboration
+  notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
+                          TestDokosEventsPortalMenu
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
@@ -287,7 +308,11 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecNamespace,
 	TestDokosSubmitLifecycle,
 )
-from frappe.tests.dokos_specificities.notifications import TestDokosNotificationExternalCollaboration
+from frappe.tests.dokos_specificities.notifications import (
+	TestDokosEventsPortalMenu,
+	TestDokosNotificationDefaultCalendar,
+	TestDokosNotificationExternalCollaboration,
+)
 from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificationHook
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
@@ -299,12 +324,14 @@ __all__ = [
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
+	"TestDokosEventsPortalMenu",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
+	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",

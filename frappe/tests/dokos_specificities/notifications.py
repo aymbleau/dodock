@@ -94,6 +94,31 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"the Email / External Collaboration Tool render path stays sandboxed.",
 		)
 
+	def test_create_system_notification_renders_with_restrict_globals(self):
+		"""@dokos: every render_template in create_system_notification keeps restrict_globals.
+
+		The unified-notification port (#39930) introduced an inner ``_render`` helper for the
+		System Notification subject/title/description templates and rendered them *without*
+		``restrict_globals=True`` — re-opening the SSTI surface that every other render_template
+		call in this controller closes. The fix forces the kwarg; this guard fails the moment a
+		future port drops it from any render path in the method.
+		"""
+		source = self._method_source("create_system_notification")
+		render_calls = source.count("render_template(")
+		self.assertGreater(
+			render_calls,
+			0,
+			"create_system_notification() no longer renders any template — the guard's "
+			"assumption changed; revisit this test.",
+		)
+		self.assertEqual(
+			render_calls,
+			source.count("restrict_globals=True"),
+			"@dokos: every frappe.render_template() in create_system_notification() must pass "
+			"restrict_globals=True (matching the rest of this controller — PR #39999 intent). "
+			"A render path without it lets a System Notification template reach Jinja globals.",
+		)
+
 	def test_notification_channel_options_are_dokos(self):
 		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
 		meta = json.loads(path.read_text(encoding="utf-8"))
@@ -108,4 +133,80 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			any(f.get("fieldname") == "incoming_webhook_url" for f in meta["fields"]),
 			"@dokos: the Notification doctype must keep the 'incoming_webhook_url' field "
 			"(Link to 'Incoming Webhook URL'), not Slack's 'slack_webhook_url'.",
+		)
+
+
+class TestDokosNotificationDefaultCalendar(FrappeTestCase):
+	"""@dokos: Notification Settings keeps the per-user "Default displayed calendar" control.
+
+	dokos lets each user choose which calendar doctype the notification bell's Events tab
+	shows: the ``default_calendar`` Select field, populated from the ``calendars`` hook via
+	``get_calendar_options()`` (``# @dokos``) and consumed by notifications.js
+	(``EventsView``: ``this.settings.default_calendar || "Event"``). Upstream frappe has no
+	such field.
+
+	The unified-notification refactor (#39930) rebuilt the Notification Settings form to add
+	the email-types grid and, in doing so, dropped ``default_calendar`` from ``field_order``
+	and deleted the ``setup_calendar_options`` form handler — orphaning the whitelisted
+	endpoint and the JS reader (the ``frm.trigger("setup_calendar_options")`` call was left
+	dangling). This guard fails if any leg of the feature regresses.
+	"""
+
+	@staticmethod
+	def _settings_path(filename):
+		return Path(frappe.get_app_path("frappe")) / "desk/doctype/notification_settings" / filename
+
+	def test_default_calendar_in_field_order(self):
+		meta = json.loads(self._settings_path("notification_settings.json").read_text(encoding="utf-8"))
+		self.assertIn(
+			"default_calendar",
+			meta["field_order"],
+			"@dokos: 'default_calendar' must stay in Notification Settings field_order — "
+			"dropping it hides the per-user 'Default displayed calendar' control while "
+			"notifications.js still reads settings.default_calendar.",
+		)
+
+	def test_settings_js_wires_calendar_options(self):
+		js = self._settings_path("notification_settings.js").read_text(encoding="utf-8")
+		self.assertIn(
+			"setup_calendar_options(frm)",
+			js,
+			"@dokos: the 'setup_calendar_options' handler must exist (not just be triggered) — "
+			"it populates the default_calendar Select from get_calendar_options.",
+		)
+		self.assertIn(
+			"get_calendar_options",
+			js,
+			"@dokos: notification_settings.js must load the calendar options from the "
+			"get_calendar_options endpoint.",
+		)
+
+	def test_get_calendar_options_endpoint_exists(self):
+		from frappe.desk.doctype.notification_settings.notification_settings import get_calendar_options
+
+		self.assertTrue(
+			callable(get_calendar_options),
+			"@dokos: get_calendar_options() is the whitelisted source of the default_calendar "
+			"options and must not be removed as dead code.",
+		)
+
+
+class TestDokosEventsPortalMenu(FrappeTestCase):
+	"""@dokos: the Events portal menu item (standard_portal_menu_items hook) is preserved.
+
+	dokos ships an Events portal page (``/events``, "feat: Event portal" 7749a516da) and
+	surfaces it in Portal Settings via the ``standard_portal_menu_items`` hook (consumed by
+	portal_settings.py). Upstream frappe has no such entry. The unified-notification port
+	(#39930) removed the whole hook block inside an unrelated notification commit; this guard
+	fails if it is dropped again.
+	"""
+
+	def test_events_portal_menu_item_present(self):
+		items = frappe.get_hooks("standard_portal_menu_items") or []
+		routes = [item.get("route") for item in items if isinstance(item, dict)]
+		self.assertIn(
+			"/events",
+			routes,
+			"@dokos: the '/events' standard_portal_menu_items entry must stay in hooks.py — "
+			"without it the dokos Events portal page disappears from Portal Settings.",
 		)

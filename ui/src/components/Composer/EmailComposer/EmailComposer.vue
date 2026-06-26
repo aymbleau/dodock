@@ -13,28 +13,12 @@
 		<template #header="{ mode, float, dock }">
 			<ComposerHeader
 				class="px-2.5"
-				:title="channelLabel"
+				title="Email"
 				:expandable="expandable"
 				:floating="mode !== 'docked'"
 				@expand="mode === 'docked' ? float() : dock()"
 			>
-				<!-- Channel switcher: turns the title into an Email/Comment dropdown. -->
-				<template v-if="switchable" #title>
-					<div class="flex gap-[4px] items-center">
-						<span class="text-ink-gray-5 text-base">Via</span>
-						<Dropdown :options="channelOptions" placement="bottom-start">
-							<button
-								class="flex items-center gap-1 rounded px-1.5 py-0.5 text-base text-ink-gray-7 hover:bg-surface-gray-2"
-							>
-								{{ channelLabel }}
-								<FeatherIcon name="chevron-down" class="h-4 w-4 text-ink-gray-5" />
-							</button>
-						</Dropdown>
-					</div>
-				</template>
-
-				<!-- Cc/Bcc toggles only apply to email; hidden in comment mode. -->
-				<template v-if="channel === 'email'" #actions>
+				<template #actions>
 					<!-- Reveal the optional Cc/Bcc recipient rows. Which toggles appear
 					 is set by `fields`; To/Subject are prop-driven, not toggled. -->
 					<Button
@@ -59,9 +43,9 @@
 			ref="composer"
 			:storage-key="storageKey"
 			:placeholder="placeholder"
-			:label="submitLabel"
+			:label="label"
 			:upload-function="uploadFunction"
-			:signature="channel === 'comment' ? undefined : signature"
+			:signature="signature"
 			:mentions="mentions"
 			v-model:body="body"
 			:on-submit="handleSubmit"
@@ -70,19 +54,16 @@
 			@remove-attachment="emit('remove-attachment', $event)"
 		>
 			<template #top>
-				<!-- Email-only: the host's From picker and the recipient rows.
-					 Comment mode is just the editing core, so they're hidden. -->
-				<template v-if="channel === 'email'">
-					<slot name="from" />
-					<RecipientFields
-						v-model="recipients"
-						v-model:subject="subject"
-						:show-subject="showSubject"
-						:show-cc="showCc"
-						:show-bcc="showBcc"
-						:search="searchRecipients"
-					/>
-				</template>
+				<!-- The host's From picker, above the recipient rows. -->
+				<slot name="from" />
+				<RecipientFields
+					v-model="recipients"
+					v-model:subject="subject"
+					:show-subject="showSubject"
+					:show-cc="showCc"
+					:show-bcc="showBcc"
+					:search="searchRecipients"
+				/>
 			</template>
 
 			<!-- Attachments, canned-response pickers, etc. are host-supplied: wire a
@@ -96,22 +77,15 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Button, Dropdown, FeatherIcon, FloatingWindow, toast, type WindowMode } from "frappe-ui";
+import { Button, FloatingWindow, toast, type WindowMode } from "frappe-ui";
 import Composer from "../Composer.vue";
 import ComposerHeader from "../ComposerHeader.vue";
 import RecipientFields from "./RecipientFields.vue";
-import type {
-	Channel,
-	CoreSubmitPayload,
-	EmailComposerProps,
-	Recipients,
-	UploadedFile,
-} from "../types";
+import type { CoreSubmitPayload, EmailComposerProps, Recipients, UploadedFile } from "../types";
 
 const props = withDefaults(defineProps<EmailComposerProps>(), {
 	fields: () => ["cc", "bcc"],
 	expandable: true,
-	switchable: false,
 });
 
 const emit = defineEmits<{
@@ -122,16 +96,6 @@ const emit = defineEmits<{
 // The window state, host-observable via `v-model:mode`. The composer owns its
 // own FloatingWindow now, so the float/dock control lives in its header.
 const windowMode = defineModel<WindowMode>("mode", { default: "docked" });
-
-// The active channel, host-observable via `v-model:channel`. Only switchable
-// when `switchable` is on; otherwise it stays "email".
-const channel = defineModel<Channel>("channel", { default: "email" });
-const channelLabel = computed(() => (channel.value === "comment" ? "Comment" : "Email"));
-const submitLabel = computed(() => (channel.value === "comment" ? "Comment" : props.label));
-const channelOptions = [
-	{ label: "Email", onClick: () => (channel.value = "email") },
-	{ label: "Comment", onClick: () => (channel.value = "comment") },
-];
 
 // Two-way state, host-owned. Seed and observe via v-models; defaults make them
 // optional. (Attachments stay owned by the base — see `remove-attachment`.)
@@ -157,11 +121,6 @@ function hasRecipients() {
 // The base hands us the body + attachments; we guard recipients, add the email
 // envelope, and pass it on. Throwing aborts the submit and keeps the draft.
 async function handleSubmit({ body: message, attachments }: CoreSubmitPayload) {
-	// Comment mode carries no recipients — hand the body straight to onComment.
-	if (channel.value === "comment") {
-		await props.onComment?.({ body: message, attachments });
-		return;
-	}
 	if (!hasRecipients()) {
 		toast.warning("Add at least one recipient before sending.");
 		throw new Error("EmailComposer: no recipients");

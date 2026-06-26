@@ -212,6 +212,10 @@ Web Form (submission validation hook)
   frappe.utils, used in get_full_route_string) while their call sites stayed -> F821 /
   NameError. A bare `render_template` call (pre-existing) was also qualified to
   frappe.render_template. Imports restored.
+- The @dokos load_translations() merges web-form strings into                              -> HERE (TestDokosLoadTranslationsSeedsContext)
+  context.translated_messages, normally seeded by the website render pipeline. #39194
+  added tests calling get_context() directly (no pipeline) -> the merge target was None ->
+  AttributeError on .update(). Seed translated_messages to {} when absent before merging.
 
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
@@ -288,7 +292,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
-  web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports
+  web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
+                          TestDokosLoadTranslationsSeedsContext
   data_protection.py   -> TestDokosAddressPIIFields
   contacts.py          -> TestDokosAddressListHidesDisabled
 """
@@ -334,6 +339,7 @@ from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDate
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
 from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
 from frappe.tests.dokos_specificities.web_form import (
+	TestDokosLoadTranslationsSeedsContext,
 	TestDokosWebFormValidateHook,
 	TestWebFormModuleImports,
 )
@@ -352,6 +358,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosNotificationDefaultCalendar",
+	"TestDokosLoadTranslationsSeedsContext",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",

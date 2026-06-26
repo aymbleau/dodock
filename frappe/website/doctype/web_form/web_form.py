@@ -544,6 +544,11 @@ def get_context(context):
 			else:
 				msgs[key] = _(key, context=self.doc_type)
 
+		# @dokos: translated_messages is normally seeded by the website render pipeline
+		# (website_settings.get_website_context); fall back to {} when get_context is called
+		# directly (tests / programmatic rendering) so merging web-form strings never crashes.
+		if context.translated_messages is None:
+			context.translated_messages = {}
 		context.translated_messages.update(msgs)  # @dokos
 
 	def get_translations_from_code(self, text: str, context):  # @dokos

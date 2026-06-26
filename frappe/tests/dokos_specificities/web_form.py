@@ -77,3 +77,24 @@ class TestWebFormModuleImports(FrappeTestCase):
 			source,
 			"web_form.py must call frappe.render_template (bare render_template is undefined here).",
 		)
+
+
+class TestDokosLoadTranslationsSeedsContext(FrappeTestCase):
+	"""The ``@dokos`` load_translations() merges web-form strings into
+	``context.translated_messages``, a dict normally seeded by the website render pipeline
+	(website_settings.get_website_context). When get_context() is called directly (tests /
+	programmatic rendering) that dict is absent, so the merge must seed it first instead of
+	crashing with ``AttributeError: 'NoneType' object has no attribute 'update'``. The full
+	behavioural coverage lives in test_web_form.py (get_context called directly under a key).
+	"""
+
+	def test_load_translations_guards_missing_translated_messages(self):
+		from frappe.website.doctype.web_form.web_form import WebForm
+
+		source = inspect.getsource(WebForm.load_translations)
+		self.assertIn(
+			"context.translated_messages is None",
+			source,
+			"@dokos: load_translations must seed context.translated_messages when absent before "
+			"updating it, so a direct get_context() call doesn't crash on a None merge target.",
+		)

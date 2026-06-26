@@ -3,7 +3,7 @@
 
 import json
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe import _, scrub
@@ -18,7 +18,7 @@ from frappe.modules import load_doctype_module
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.permissions import check_doctype_permission
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint, dict_with_keys, now_datetime, strip_html
+from frappe.utils import cint, cstr, dict_with_keys, now_datetime, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import escape_html
 from frappe.website.doctype.web_form_request.web_form_request import (
@@ -361,7 +361,7 @@ def get_context(context):
 		for key in ("introduction_text", "footer_text"):
 			text = str(self.get(key) or "")
 			if "{" in text and "}" in text:
-				context[key] = render_template(text, context)
+				context[key] = frappe.render_template(text, context)
 			else:
 				context[key] = _(text)
 
@@ -950,6 +950,12 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		for fieldname, value in web_form_request.get_doc_values().items():
 			if meta.has_field(fieldname):
 				doc.set(fieldname, value)
+
+	# @dokos: dokos validation hook — runs validate_mandatory and is overridden by
+	# the payments fork (sets payment_gateway + runs validate_payment). Must run on
+	# every submission after all values are set and before save/insert. Do not drop:
+	# its only call site is here, the upstream rewrite removed it once already.
+	web_form.webform_validate_doc(doc=doc)
 
 	if doc.name:
 		if web_form_request:

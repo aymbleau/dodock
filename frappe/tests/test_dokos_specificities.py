@@ -198,6 +198,25 @@ Printing (NF525 fiscal print certification)
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
 
+Web Form (submission validation hook)
+- accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> HERE (TestDokosWebFormValidateHook)
+  values and before save/insert. The base hook runs validate_mandatory(doc); the
+  **payments fork** overrides it (payment_webform.py) to set payment_gateway + run
+  validate_payment. The one-time-link port #39194 (commit 06dce5be73) rewrote accept()
+  and dropped `web_form.webform_validate_doc(doc=doc)` while leaving the method defined ->
+  web-form mandatory validation skipped, and paid web forms insert without their payment
+  gateway while webform_accept_doc still redirects to payment. Restored + re-tagged with a
+  why-comment in web_form.py.
+- The same #39194 rewrite reworked web_form.py's imports and dropped `Literal`            -> HERE (TestWebFormModuleImports)
+  (from typing, used in the @dokos webform_accept_doc annotation) and `cstr` (from
+  frappe.utils, used in get_full_route_string) while their call sites stayed -> F821 /
+  NameError. A bare `render_template` call (pre-existing) was also qualified to
+  frappe.render_template. Imports restored.
+- The @dokos load_translations() merges web-form strings into                              -> HERE (TestDokosLoadTranslationsSeedsContext)
+  context.translated_messages, normally seeded by the website render pipeline. #39194
+  added tests calling get_context() directly (no pipeline) -> the merge target was None ->
+  AttributeError on .update(). Seed translated_messages to {} when absent before merging.
+
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
   partials (fonts, controls, sidebar, navbar, workspace, forms, grid, report…). The
@@ -273,6 +292,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
+  web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
+                          TestDokosLoadTranslationsSeedsContext
   data_protection.py   -> TestDokosAddressPIIFields
   contacts.py          -> TestDokosAddressListHidesDisabled
 """
@@ -317,6 +338,11 @@ from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificatio
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
 from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
+from frappe.tests.dokos_specificities.web_form import (
+	TestDokosLoadTranslationsSeedsContext,
+	TestDokosWebFormValidateHook,
+	TestWebFormModuleImports,
+)
 
 __all__ = [
 	"TestDokosAddressListHidesDisabled",
@@ -332,6 +358,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosNotificationDefaultCalendar",
+	"TestDokosLoadTranslationsSeedsContext",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
@@ -345,4 +372,6 @@ __all__ = [
 	"TestDokosSubmitLifecycle",
 	"TestDokosTranslateCommands",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosWebFormValidateHook",
+	"TestWebFormModuleImports",
 ]

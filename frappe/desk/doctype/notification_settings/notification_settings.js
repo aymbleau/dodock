@@ -21,6 +21,22 @@ frappe.ui.form.on("Notification Settings", {
 		}
 		setup_email_types_editor(frm);
 	},
+
+	// @dokos: dokos lets each user pick which calendar doctype the notification bell's Events
+	// tab shows (the `default_calendar` field). It is populated from the `calendars` hook via
+	// get_calendar_options and consumed by notifications.js (EventsView: `this.settings
+	// .default_calendar || "Event"`). Upstream has no such field, so the unified-notification
+	// refactor dropped this handler and `default_calendar` from field_order — restored & tagged.
+	setup_calendar_options(frm) {
+		frappe
+			.xcall(
+				"frappe.desk.doctype.notification_settings.notification_settings.get_calendar_options"
+			)
+			.then((r) => {
+				frm.fields_dict.default_calendar.df.options = r;
+				frm.refresh_field("default_calendar");
+			});
+	},
 });
 
 function setup_email_types_editor(frm) {

@@ -159,11 +159,6 @@ class Notification(Document):
 		if self.notification_message:
 			validate_template(self.notification_message)
 
-		if self.notification_title:
-			validate_template(self.notification_title)
-		if self.notification_message:
-			validate_template(self.notification_message)
-
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
 
@@ -468,12 +463,16 @@ def get_context(context):
 	def create_system_notification(self, doc, context):
 		def _render(template):
 			# Templates (subject / notification_title / notification_message) come from the
-			# System Notification rule, authored by System Managers — the same trusted source as
-			# the other render_template calls in this controller.
+			# System Notification rule, authored by System Managers.
+			# @dokos: force restrict_globals here, exactly like every other render_template call in
+			# this controller (see set_enabled / send_an_email / the # @dokos restrict_globals block
+			# below — upstream PR #39999 intent). Upstream's unified-notification refactor renders
+			# these without restrict_globals; dropping it here would re-open the SSTI surface the
+			# fork deliberately closes, so keep the kwarg whenever this code is ported again.
 			if not (template and "{" in template):
 				return template
 			return frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
-				template, context
+				template, context, restrict_globals=True
 			)
 
 		# Title falls back to the email Subject so existing rules keep their headline.

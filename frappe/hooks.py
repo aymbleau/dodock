@@ -163,6 +163,19 @@ has_permission = {
 	"Document Template": "frappe.desk.doctype.document_template.document_template.has_permission",
 }
 
+# @dokos: dokos ships an Events portal page (/events, see "feat: Event portal" 7749a516da).
+# This menu item is what surfaces it in Portal Settings (consumed by portal_settings.py via
+# frappe.get_hooks("standard_portal_menu_items")). Upstream has no such entry, so a port that
+# rebuilds hooks.py drops it silently — keep it tagged so the next refactor doesn't.
+standard_portal_menu_items = [
+	{
+		"title": "Events",
+		"route": "/events",
+		"reference_doctype": "Event",
+		"role": "Customer",
+	}
+]
+
 has_website_permission = {"Address": "frappe.contacts.doctype.address.address.has_website_permission"}
 
 jinja = {

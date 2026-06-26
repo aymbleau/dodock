@@ -91,7 +91,7 @@ class Notification(Document):
 	# START: PreviewRenderer API
 
 	@frappe.whitelist()
-	def preview_meets_condition(self, preview_document: str):
+	def preview_meets_condition(self, preview_document: str | int):
 		if not self.condition and not self.filters:
 			return _("Yes")
 		try:
@@ -106,7 +106,7 @@ class Notification(Document):
 			return _("Failed to evaluate conditions: {}").format(str(e))
 
 	@frappe.whitelist()
-	def preview_message(self, preview_document: str):
+	def preview_message(self, preview_document: str | int):
 		try:
 			doc = frappe.get_cached_doc(self.document_type, preview_document)
 			context = get_context(doc)
@@ -123,7 +123,7 @@ class Notification(Document):
 			return _("Failed to render message: {}").format(str(e))
 
 	@frappe.whitelist()
-	def preview_subject(self, preview_document: str):
+	def preview_subject(self, preview_document: str | int):
 		try:
 			doc = frappe.get_cached_doc(self.document_type, preview_document)
 			context = get_context(doc)
@@ -709,7 +709,9 @@ def get_context(context):
 
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
-		return frappe.render_template(self.message, context)
+		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
+		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)

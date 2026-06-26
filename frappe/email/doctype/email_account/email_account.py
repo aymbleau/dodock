@@ -43,14 +43,14 @@ def cache_email_account(cache_name):
 				setattr(frappe.local, cache_name, {})
 
 			cached_accounts = getattr(frappe.local, cache_name)
-			match_by = list(kwargs.values()) + ["default"]
+			match_by = [*kwargs.values(), "default"]
 			matched_accounts = list(filter(None, [cached_accounts.get(key) for key in match_by]))
 			if matched_accounts:
 				return matched_accounts[0]
 
 			matched_accounts = func(*args, **kwargs)
 			cached_accounts.update(matched_accounts or {})
-			return matched_accounts and list(matched_accounts.values())[0]
+			return matched_accounts and next(iter(matched_accounts.values()))
 
 		return wrapper_cache_email_account
 
@@ -412,6 +412,9 @@ class EmailAccount(Document):
 
 	def check_email_server_connection(self, email_server, in_receive):
 		# tries to connect to email server and handles failure
+		# in_receive is also set during save validation; only a real background fetch
+		# should auto-disable the account, a failed save must surface the error
+		is_background_receive = in_receive and not bool(self.flags.validate_imap_pop_connection)
 		try:
 			email_server.connect()
 
@@ -432,7 +435,7 @@ class EmailAccount(Document):
 
 			all_error_codes = auth_error_codes + other_error_codes
 
-			if in_receive and any(map(lambda t: t in message, all_error_codes)):
+			if is_background_receive and any(t in message for t in all_error_codes):
 				# if called via self.receive and it leads to authentication error,
 				# disable incoming and send email to System Manager
 				error_message = _(
@@ -444,13 +447,13 @@ class EmailAccount(Document):
 				self.handle_incoming_connect_error(description=error_message)
 				return None
 
-			elif not in_receive and any(map(lambda t: t in message, auth_error_codes)):
+			elif not is_background_receive and any(t in message for t in auth_error_codes):
 				SMTPServer.throw_invalid_credentials_exception()
 			else:
 				frappe.throw(cstr(e))
 
 		except OSError:
-			if in_receive:
+			if is_background_receive:
 				# timeout while connecting, see receive.py connect method
 				description = frappe.message_log.pop() if frappe.message_log else "Socket Error"
 				self.db_set("no_failed", self.no_failed + 1)
@@ -763,8 +766,12 @@ class EmailAccount(Document):
 					for folder in self.imap_folder:
 						if email_server.select_imap_folder(folder.folder_name):
 							email_server.settings["uid_validity"] = folder.uidvalidity
+							# @dokos: IMAP UIDs are per-folder, so the fetch range must be built
+							# from this folder's own cursor rather than an account-wide UID floor.
+							email_server.settings["email_sync_rule"] = self.build_email_sync_rule(folder)
 							messages = email_server.get_messages(folder=f'"{folder.folder_name}"') or {}
 							process_mail(messages, folder.append_to)
+							self.update_folder_sync_cursor(folder, messages)  # @dokos
 				else:
 					# process the pop3 account
 					messages = email_server.get_messages() or {}
@@ -860,16 +867,55 @@ class EmailAccount(Document):
 	def after_rename(self, old, new, merge=False):
 		frappe.db.set_value("Email Account", new, "email_account_name", new)
 
-	def build_email_sync_rule(self):
+	def build_email_sync_rule(self, folder=None):
 		if not self.use_imap:
 			return "UNSEEN"
 
 		if self.email_sync_option == "ALL":
+			if folder is not None:
+				# @dokos: IMAP UIDs are scoped to a single folder, so each folder keeps its own
+				# incremental cursor. Using an account-wide MAX(uid) here would set an
+				# impossibly high floor for low-UID folders (e.g. a "Factures" folder next
+				# to a high-UID INBOX) and silently fetch nothing from them.
+				last_uid = cint(folder.last_synced_uid)
+				return f"UID {last_uid + 1}:*"
+
 			max_uid = get_max_email_uid(self.name)
 			last_uid = max_uid + int(self.initial_sync_count or 100) if max_uid == 1 else "*"
 			return f"UID {max_uid or 1}:{last_uid}"
 		else:
 			return self.email_sync_option or "UNSEEN"
+
+	def update_folder_sync_cursor(self, folder, messages):  # @dokos
+		"""Advance the per-folder UID cursor after a successful sync.
+
+		Only the UIDs actually retrieved in this run (``latest_messages``) advance the
+		cursor, so a backlog larger than the per-sync fetch cap is drained over several
+		runs instead of being skipped. The cursor is only used in ``ALL`` mode; in other
+		modes the IMAP search itself (e.g. ``UNSEEN``) decides what to fetch.
+		"""
+		if self.email_sync_option != "ALL":
+			return
+
+		uid_list = messages.get("uid_list") or []
+		retrieved_count = len(messages.get("latest_messages") or [])
+		retrieved_uids = [cint(uid) for uid in uid_list[:retrieved_count] if cint(uid) > 0]
+		high_water = max(retrieved_uids) if retrieved_uids else 0
+
+		if messages.get("uid_reindexed"):
+			# UIDVALIDITY changed: the previous cursor belongs to an old UID epoch and is
+			# discarded, otherwise a now-lower UID range would be wrongly suppressed.
+			new_cursor = high_water
+		elif high_water > cint(folder.last_synced_uid):
+			new_cursor = high_water
+		else:
+			return
+
+		if new_cursor != cint(folder.last_synced_uid):
+			folder.last_synced_uid = new_cursor
+			frappe.db.set_value(
+				"IMAP Folder", folder.name, "last_synced_uid", new_cursor, update_modified=False
+			)
 
 	def check_automatic_linking_email_account(self):
 		if self.enable_automatic_linking:

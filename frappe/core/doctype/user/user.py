@@ -31,7 +31,6 @@ from frappe.utils import (
 	format_datetime,
 	get_formatted_email,
 	get_system_timezone,
-	has_gravatar,
 	now_datetime,
 	today,
 )
@@ -342,6 +341,10 @@ class User(Document):
 		frappe.clear_cache(user=self.name)
 		now = frappe.in_test or frappe.flags.in_install
 		self.send_password_notification(self.__new_password)
+		# @dokos: allow synchronous Contact creation + ignore_links (not in upstream).
+		# create_contact_immediately is used by the User rename flow so the linked Contact
+		# exists before the rename runs (avoids the rename/contact-creation race & deadlock,
+		# see test_user.test_user_rename). Do not collapse back to the upstream enqueue-only form.
 		if self.flags.create_contact_immediately:
 			create_contact(user=self, ignore_mandatory=True, ignore_links=True)
 		else:
@@ -350,13 +353,6 @@ class User(Document):
 				user=self,
 				ignore_mandatory=True,
 				ignore_links=True,
-				now=now,
-				enqueue_after_commit=True,
-			)
-		if self.name not in STANDARD_USERS and not self.user_image:
-			frappe.enqueue(
-				"frappe.core.doctype.user.user.update_gravatar",
-				name=self.name,
 				now=now,
 				enqueue_after_commit=True,
 			)
@@ -382,6 +378,9 @@ class User(Document):
 			frappe.cache.delete_key("enabled_users")
 		elif self.has_value_changed("allow_in_mentions") or self.has_value_changed("user_type"):
 			frappe.cache.delete_key("users_for_mentions")
+
+		if self.has_value_changed("user_type"):
+			clear_sessions(user=self.name, force=True)
 
 	def has_website_permission(self, ptype, user, verbose=False):
 		"""Return True if current user is the session user."""
@@ -438,9 +437,6 @@ class User(Document):
 		else:
 			"""Set as System User if any of the given roles has desk_access"""
 			self.user_type = "System User" if self.has_desk_access() else "Website User"
-
-		if self.has_value_changed("user_type"):
-			clear_sessions(user=self.name, force=True)
 
 	def set_roles_and_modules_based_on_user_type(self):
 		user_type_doc = frappe.get_cached_doc("User Type", self.user_type)
@@ -1438,12 +1434,6 @@ def handle_password_test_fail(feedback: dict):
 		msg="".join(message_parts),
 		title=_("Password requirements not met"),
 	)
-
-
-def update_gravatar(name):
-	gravatar = has_gravatar(name)
-	if gravatar:
-		frappe.db.set_value("User", name, "user_image", gravatar)
 
 
 def throttle_user_creation():

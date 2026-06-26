@@ -2,9 +2,10 @@
 # License: MIT. See LICENSE
 
 import email
+import imaplib
 import os
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.core.doctype.communication.email import make
@@ -379,6 +380,42 @@ class TestEmailAccount(IntegrationTestCase):
 		with self.assertRaises(Exception):
 			email_account.validate()
 
+	def test_validation_surfaces_imap_auth_error(self):
+		# auth failure on save must raise, not swallow and leak a NONAUTH LIST error
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.flags.validate_imap_pop_connection = True
+
+		server = MagicMock()
+		server.connect.side_effect = imaplib.IMAP4.error("[AUTHENTICATIONFAILED] Invalid credentials")
+
+		with self.assertRaises(frappe.ValidationError):
+			email_account.check_email_server_connection(server, in_receive=True)
+
+	def test_validation_surfaces_imap_connection_error(self):
+		# a connection/timeout failure on save must raise too, not swallow into a NONAUTH leak
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.flags.validate_imap_pop_connection = True
+
+		server = MagicMock()
+		server.connect.side_effect = OSError("timed out")
+
+		with self.assertRaises(OSError):
+			email_account.check_email_server_connection(server, in_receive=True)
+
+	def test_background_receive_auth_error_disables_account(self):
+		# auth failure during background receive disables incoming instead of raising
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.flags.validate_imap_pop_connection = False
+
+		server = MagicMock()
+		server.connect.side_effect = imaplib.IMAP4.error("[AUTHENTICATIONFAILED] Invalid credentials")
+
+		with patch.object(email_account, "handle_incoming_connect_error") as mocked_handler:
+			result = email_account.check_email_server_connection(server, in_receive=True)
+
+		self.assertIsNone(result)
+		mocked_handler.assert_called_once()
+
 	def test_append_to(self):
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		mail_content = self.get_test_mail(fname="incoming-2.raw")
@@ -432,6 +469,68 @@ class TestEmailAccount(IntegrationTestCase):
 
 		self.assertEqual(inbox_mails, 2)
 		self.assertEqual(test_folder_mails, 1)
+
+	def test_imap_sync_rule_is_per_folder(self):
+		# In ALL mode the fetch range must come from each folder's own UID cursor, not an
+		# account-wide MAX(uid). Otherwise a low-UID folder (e.g. "Factures") sitting next
+		# to a high-UID INBOX gets an impossibly high floor and silently fetches nothing.
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.use_imap = 1
+		email_account.email_sync_option = "ALL"
+
+		low_uid_folder = frappe._dict(last_synced_uid=3)
+		fresh_folder = frappe._dict(last_synced_uid=0)
+
+		self.assertEqual(email_account.build_email_sync_rule(low_uid_folder), "UID 4:*")
+		self.assertEqual(email_account.build_email_sync_rule(fresh_folder), "UID 1:*")
+
+	def test_update_folder_sync_cursor(self):
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.email_sync_option = "ALL"
+
+		# advances to the highest retrieved UID
+		folder = frappe._dict(name="f1", last_synced_uid=5)
+		with patch("frappe.db.set_value") as set_value:
+			email_account.update_folder_sync_cursor(
+				folder, {"uid_list": [6, 7, 8], "latest_messages": ["a", "b", "c"]}
+			)
+		self.assertEqual(folder.last_synced_uid, 8)
+		set_value.assert_called_once()
+
+		# only advances over the retrieved subset, so a backlog above the fetch cap is not skipped
+		capped = frappe._dict(name="f2", last_synced_uid=0)
+		with patch("frappe.db.set_value"):
+			email_account.update_folder_sync_cursor(
+				capped, {"uid_list": [1, 2, 3, 4, 5], "latest_messages": ["a", "b"]}
+			)
+		self.assertEqual(capped.last_synced_uid, 2)
+
+		# does not move backwards in a stable UID epoch
+		stable = frappe._dict(name="f3", last_synced_uid=100)
+		with patch("frappe.db.set_value") as set_value:
+			email_account.update_folder_sync_cursor(
+				stable, {"uid_list": [6, 7], "latest_messages": ["a", "b"]}
+			)
+		self.assertEqual(stable.last_synced_uid, 100)
+		set_value.assert_not_called()
+
+		# UIDVALIDITY change resets the cursor to the new epoch even if it is lower
+		reindexed = frappe._dict(name="f4", last_synced_uid=500)
+		with patch("frappe.db.set_value"):
+			email_account.update_folder_sync_cursor(
+				reindexed,
+				{"uid_list": [1, 2, 3], "latest_messages": ["a", "b", "c"], "uid_reindexed": True},
+			)
+		self.assertEqual(reindexed.last_synced_uid, 3)
+
+		# UNSEEN accounts never use the cursor
+		unseen_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		unseen_account.email_sync_option = "UNSEEN"
+		untouched = frappe._dict(name="f5", last_synced_uid=5)
+		with patch("frappe.db.set_value") as set_value:
+			unseen_account.update_folder_sync_cursor(untouched, {"uid_list": [9], "latest_messages": ["a"]})
+		self.assertEqual(untouched.last_synced_uid, 5)
+		set_value.assert_not_called()
 
 	@patch("frappe.email.receive.EmailServer.select_imap_folder", return_value=True)
 	@patch("frappe.email.receive.EmailServer.logout", side_effect=lambda: None)
@@ -637,6 +736,32 @@ class TestInboundMail(IntegrationTestCase):
 		inbound_mail = InboundMail(mail_content, email_account, 12345, 1)
 		reference_doc = inbound_mail.reference_document()
 		self.assertEqual(todo.name, reference_doc.name)
+
+	def test_subject_match_when_append_to_doctype_has_no_subject_field(self):
+		"""Inbound mail must not raise when the `Append To` doctype has no subject_field configured."""
+		mail_content = self.get_test_mail(fname="incoming-subject-placeholder.raw").replace(
+			"{{ subject }}", "RE: An unmatched subject line"
+		)
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		inbound_mail = InboundMail(mail_content, email_account, 12345, 1)
+
+		no_subject_fields = frappe._dict(subject_field=None, sender_field=None)
+		with patch.object(InboundMail, "get_email_fields", return_value=no_subject_fields):
+			# Should return None instead of raising an exception
+			self.assertIsNone(inbound_mail.match_record_by_subject_and_sender("ToDo"))
+
+	def test_subject_match_when_append_to_doctype_has_no_sender_field(self):
+		"""Subject matching must skip the sender filter (not crash) when sender_field is absent."""
+		mail_content = self.get_test_mail(fname="incoming-subject-placeholder.raw").replace(
+			"{{ subject }}", "RE: An unmatched subject line"
+		)
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		inbound_mail = InboundMail(mail_content, email_account, 12345, 1)
+
+		# subject_field set, sender_field absent: must build the subject filter and skip the sender one.
+		no_sender_field = frappe._dict(subject_field="description", sender_field=None)
+		with patch.object(InboundMail, "get_email_fields", return_value=no_sender_field):
+			self.assertIsNone(inbound_mail.match_record_by_subject_and_sender("ToDo"))
 
 	def test_reference_document_by_subject_match_with_accents(self):
 		subject = "Nouvelle tâche à faire 😃"

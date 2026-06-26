@@ -2,7 +2,7 @@
 	<!-- Subject and To are shown when enabled by props; Cc/Bcc are revealed by
 		 the header toggles. The To row rides along so the sender can see and edit
 		 who the reply goes to. -->
-	<div>
+	<div class="px-2.5">
 		<Row v-if="showSubject || subject" label="Subject">
 			<input
 				v-model="subject"
@@ -13,20 +13,15 @@
 		</Row>
 
 		<Row label="To">
-			<RecipientSelect v-model="model.to" class="flex-1" placeholder="To" :search="search" />
+			<RecipientSelect v-model="model.to" class="flex-1" :search="search" />
 		</Row>
 
 		<Row v-if="showCc || model.cc.length" label="CC">
-			<RecipientSelect v-model="model.cc" class="flex-1" placeholder="CC" :search="search" />
+			<RecipientSelect v-model="model.cc" class="flex-1" :search="search" />
 		</Row>
 
 		<Row v-if="showBcc || model.bcc.length" label="BCC">
-			<RecipientSelect
-				v-model="model.bcc"
-				class="flex-1"
-				placeholder="BCC"
-				:search="search"
-			/>
+			<RecipientSelect v-model="model.bcc" class="flex-1" :search="search" />
 		</Row>
 	</div>
 </template>

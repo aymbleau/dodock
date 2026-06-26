@@ -38,14 +38,14 @@
 			<!-- The editor area takes the slack and scrolls, so #bottom stays
 				 pinned to the container's bottom edge. -->
 			<template #editor="{ editor: editorInstance }">
-				<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+				<div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5">
 					<TextEditorContent :editor="editorInstance" class="min-h-0 flex-1" />
 					<!-- Collapsible quoted reply: the original message being
 						 replied to, kept out of the editor body and appended
 						 back on send. -->
 					<details v-if="quotedContent" class="mb-2 mt-auto" :open="isQuoteExpanded">
 						<summary
-							class="w-fit cursor-pointer select-none rounded px-1 text-ink-gray-5 hover:bg-surface-gray-2"
+							class="w-fit cursor-pointer select-none rounded px-1 text-sm leading-none text-ink-gray-5 bg-surface-gray-2 list-none [&::-webkit-details-marker]:hidden"
 						>
 							•••
 						</summary>
@@ -78,7 +78,7 @@
 					</Button>
 				</div>
 
-				<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center justify-between gap-2 px-2.5 pb-2.5">
 					<!-- Utilities scroll horizontally so Discard/Send stay visible
 						 in a narrow window. Wrappers fill this (attach, etc). -->
 					<div class="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto">

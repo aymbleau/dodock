@@ -145,96 +145,12 @@ frappe.search.SearchDialog = class {
 
 		// Summary more links
 		this.$body.on("click", ".section-more", (e) => {
-			e.preventDefault();
-			const $btn = $(e.currentTarget);
-			const type = $btn.attr("data-category");
-			if ($btn.attr("data-fetch-type") === "Global") {
-				const $section = $btn.closest(".result-section.global-summary");
-				const $list = $section.find(".global-search-results-list").first();
-				const current_count = Math.max(
-					0,
-					$list.children(".list-row-container").length - 1
-				);
-				frappe.search.utils
-					.get_global_results(
-						this.current_keyword,
-						current_count,
-						this.more_count,
-						type || ""
-					)
-					.then(
-						(doctype_results) => {
-							if (doctype_results.length) {
-								this.add_more_global_table_rows(
-									type,
-									doctype_results,
-									$btn,
-									$list
-								);
-								const total = Math.max(
-									0,
-									$list.children(".list-row-container").length - 1
-								);
-								const word = total === 1 ? __("result") : __("results");
-								$section
-									.find(".result-title")
-									.text(__(type) + " (" + total + " " + word + ")");
-							} else {
-								$btn.hide();
-							}
-						},
-						(err) => console.error(err)
-					);
-				return;
-			}
-			this.$body.find(".search-sidebar").find(`*[data-category="${type}"]`).trigger("click");
-		});
-
-		/** DocType filter pills: apply DocType filter and show its results. */
-		this.$body.on("click", ".global-search-filter-pill", (e) => {
-			e.stopPropagation();
-			this.apply_global_doctype_filter($(e.currentTarget).attr("data-doctype") || "");
-		});
-
-		this.$wrapper.on("click", (e) => {
-			if (!$(e.target).closest(".global-search-more-dropdown-wrap").length)
-				this.close_global_search_more_menus();
-		});
-
-		this.$body.on("click", ".global-search-more-trigger", (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			const $trigger = $(e.currentTarget);
-			const $dd = $trigger.siblings(".global-search-more-dropdown");
-			const opening = !$dd.hasClass("menu-open");
-			this.close_global_search_more_menus();
-			if (opening) {
-				$dd.addClass("menu-open");
-				this.align_global_search_more_dropdown($dd, $trigger);
-			}
-		});
-
-		this.$body.on("click", ".global-search-more-dropdown", (e) => e.stopPropagation());
-
-		/** DocType selection from “More” dropdown: apply DocType filter and close dropdown. */
-		this.$body.on("click", ".global-search-dd-pick-doctype", (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.close_global_search_more_menus();
-			this.apply_global_doctype_filter($(e.currentTarget).attr("data-doctype") || "");
-		});
-
-		/** DocType pin buttons: toggle DocType pin state and sync filter bar. */
-		this.$body.on("click", ".global-search-pin-btn", (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			const $btn = $(e.currentTarget);
-			const dt = $btn.attr("data-doctype");
-			const action = $btn.attr("data-pin-action") || "";
-			if (!dt) return;
-			if (action === "remove") this.remove_global_search_pin(dt);
-			else if (action === "add") this.add_global_search_pin(dt);
-			this.sync_global_search_filter_bar();
+			const $section = $(e.currentTarget);
+			const type = $section.attr("data-category");
+			this.$body
+				.find(".search-sidebar")
+				.find('*[data-category="' + type + '"]')
+				.trigger("click");
 		});
 
 		// Back-links (mobile-view)
@@ -256,16 +172,7 @@ frappe.search.SearchDialog = class {
 					.get_global_results(this.current_keyword, current_count, this.more_count, type)
 					.then(
 						(doctype_results) => {
-							if (doctype_results.length) {
-								this.add_more_global_table_rows(
-									type,
-									doctype_results,
-									$trigger,
-									$list
-								);
-							} else {
-								$trigger.hide();
-							}
+							doctype_results.length && this.add_more_results(doctype_results);
 						},
 						(err) => {
 							console.error(err);
@@ -367,27 +274,9 @@ frappe.search.SearchDialog = class {
 			</div>
 		</div>`);
 
-		if (fetch_type === "Global") {
-			const $panel = this.build_global_search_table_panel(
-				type,
-				results,
-				this.current_keyword,
-				{
-					max_rows: max_length,
-				}
-			);
-			$results_list.find(".result-body").append($panel);
-			if (results.length > 0) {
-				const cat_esc = frappe.utils.escape_html(type || "");
-				$(`<button type="button" class="btn btn-default btn-xs mt-2 list-more" data-search="Global" data-category="${cat_esc}">
-					${__("More")}
-				</button>`).appendTo($panel);
-			}
-		} else {
-			results.slice(0, max_length).forEach((result) => {
-				$results_list.find(".result-body").append(this.render_result(type, result));
-			});
-		}
+		results.slice(0, max_length).forEach((result) => {
+			$results_list.find(".result-body").append(this.render_result(type, result));
+		});
 
 		if (results.length > 0) {
 			if (fetch_type === "Nav") this.nav_lists[type] = results;
@@ -402,42 +291,7 @@ frappe.search.SearchDialog = class {
 		return $results_list;
 	}
 
-	/** Adds a section to the summary: shows the results in a table. */
-	add_section_to_summary(type, results, fetch_type) {
-		if (fetch_type === "Global") {
-			const results_word = results.length === 1 ? __("result") : __("results");
-			let title_row = __(type) + " (" + results.length + " " + results_word + ")";
-			let $result_section =
-				$(`<div class="col-sm-12 result-section global-summary" data-type="${type || ""}">
-				<div class="result-title">${title_row}</div>
-				<div class="result-body">
-				</div>
-			</div>`).appendTo(this.full_lists["All Results"]);
-
-			const $panel = this.build_global_search_table_panel(
-				type,
-				results,
-				this.current_keyword,
-				{}
-			);
-			$result_section.find(".result-body").append($panel);
-
-			const min_show = GLOBAL_SEARCH_SUMMARY_SHOW_MORE_MIN;
-			if (results.length >= min_show) {
-				const dt_esc = frappe.utils.escape_html(type || "");
-				const $btn = $("<button>", {
-					type: "button",
-					class: "btn btn-default btn-xs section-more mt-2",
-				})
-					.attr("data-fetch-type", "Global")
-					.attr("data-category", dt_esc)
-					.text(__("Show more"));
-				const $wrap = $('<div class="global-search-summary-show-more">').append($btn);
-				$result_section.find(".result-body").append($wrap);
-			}
-			return;
-		}
-
+	add_section_to_summary(type, results) {
 		let section_length = 4;
 		let more_html = "";
 		let get_result_html = (result) => this.render_result(type, result);

@@ -397,8 +397,6 @@ class Report(Document):
 		return order_by, group_by, group_by_args
 
 	def build_standard_report_columns(self, columns, group_by_args):
-		from frappe.model.meta import get_default_df
-
 		report_columns = []
 
 		for fieldname, doctype in columns:
@@ -411,7 +409,7 @@ class Report(Document):
 			else:
 				field = frappe._dict(fieldname=fieldname, label=meta.get_label(fieldname))
 
-			report_columns.append(column)
+			report_columns.append(field)
 
 		return report_columns
 

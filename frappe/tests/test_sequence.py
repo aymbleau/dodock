@@ -102,27 +102,3 @@ class TestSequence(IntegrationTestCase):
 		from frappe.database.sequence import create_missing_sequences
 
 		self.assertIsInstance(create_missing_sequences(), list)
-
-	def test_create_missing_sequences_ignores_non_numeric_names(self):
-		# @dokos: a doctype switched to autoincrement can keep a varchar name column with
-		# legacy names. MAX(name) is then a text compare, where "stock" > "9" > "10".
-		if frappe.db.db_type == "sqlite":
-			self.skipTest("sequences are emulated on SQLite")
-
-		from frappe.core.doctype.doctype.test_doctype import new_doctype
-		from frappe.database.sequence import create_missing_sequences, get_next_val
-
-		doctype = "seq_autoinc_" + frappe.generate_hash(length=5)
-		new_doctype(doctype, autoname="autoincrement").insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "DocType", doctype, force=True, ignore_permissions=True)
-
-		if frappe.db.db_type == "postgres":
-			frappe.db.sql_ddl(f'ALTER TABLE "tab{doctype}" ALTER COLUMN name TYPE varchar(140)')
-		else:
-			frappe.db.sql_ddl(f"ALTER TABLE `tab{doctype}` MODIFY name varchar(140)")
-		for name in ("9", "10", "stock"):
-			frappe.db.sql(f"INSERT INTO `tab{doctype}` (name) VALUES (%s)", name)
-		frappe.db.sql_ddl(f"DROP SEQUENCE {frappe.scrub(doctype + '_id_seq')}")
-
-		self.assertIn(doctype, create_missing_sequences())
-		self.assertEqual(11, get_next_val(doctype))

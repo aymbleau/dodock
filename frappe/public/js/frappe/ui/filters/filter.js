@@ -408,14 +408,6 @@ frappe.ui.Filter = class {
 		return this.utils.get_selected_label(this.field);
 	}
 
-	add_condition_help(condition) {
-		const description = ["in", "not in"].includes(condition)
-			? __("values separated by commas")
-			: __("use % as wildcard");
-
-		this.filter_edit_area.find(".filter-description").html(description);
-	}
-
 	get_condition() {
 		return this.filter_edit_area.find(".condition").val();
 	}

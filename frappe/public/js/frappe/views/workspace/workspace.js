@@ -1,6 +1,10 @@
 import EditorJS from "@editorjs/editorjs";
 import Undo from "editorjs-undo";
 
+// sentinel class on the injected "this workspace is hidden" notice block, so it can be
+// rendered for Workspace Managers but stripped before the content is saved.
+const HIDDEN_NOTICE_MARKER = "workspace-hidden-notice";
+
 frappe.standard_pages["Workspaces"] = function () {
 	var wrapper = frappe.container.add_page("Workspaces");
 
@@ -76,10 +80,6 @@ frappe.views.Workspace = class Workspace {
 	prepare_container() {
 		this.body = this.wrapper.find(".layout-main-section");
 		this.$page = $(`<div class="editor-js-container"></div>`).appendTo(this.body);
-	}
-
-	get_workspaces() {
-		return frappe.xcall("frappe.desk.desktop.get_workspaces", null, "GET");
 	}
 
 	show() {
@@ -264,6 +264,7 @@ frappe.views.Workspace = class Workspace {
 
 			this.content = current_page.content;
 			this.content && this.add_custom_cards_in_content();
+			this.content && this.add_hidden_notice_in_content(current_page);
 
 			$(".item-anchor").addClass("disable-click");
 
@@ -1033,6 +1034,15 @@ frappe.views.Workspace = class Workspace {
 							item.data.card_name !== "Custom Reports")
 				);
 
+				// never persist the display-only "workspace is hidden" notice
+				blocks = blocks.filter(
+					(item) =>
+						!(
+							item.type == "paragraph" &&
+							item.data?.text?.includes(HIDDEN_NOTICE_MARKER)
+						)
+				);
+
 				if (
 					page.content == JSON.stringify(blocks) &&
 					Object.keys(new_widgets).length === 0
@@ -1082,12 +1092,9 @@ frappe.views.Workspace = class Workspace {
 	reload() {
 		delete this.pages[this._page.name];
 		this._page = null;
-		return this.get_workspaces().then((r) => {
-			frappe.boot.workspaces = r;
-			this.setup_pages(frappe.boot.workspaces.pages);
-			this.show();
-			if (this.undo) this.undo.readOnly = true;
-		});
+		this.setup_pages(frappe.boot.workspaces.pages);
+		this.show();
+		if (this.undo) this.undo.readOnly = true;
 	}
 
 	get_parent_pages(page) {

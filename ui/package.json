@@ -23,15 +23,10 @@
    "leaflet.locatecontrol": "^0.89.0",
    "vuedraggable": "^4.1.0"
   },
-  "./utils": {
-   "import": "./src/utils/index.ts",
-   "types": "./src/utils/index.ts"
-  },
-  "./vite": {
-   "import": "./vite/index.js"
-  },
-  "./*": {
-   "import": "./src/*"
+  "peerDependencies": {
+   "frappe-ui": ">=1.0.0-beta.16",
+   "vue": ">=3.3.0",
+   "vue-router": "^4.1.5"
   }
  },
  "files": [

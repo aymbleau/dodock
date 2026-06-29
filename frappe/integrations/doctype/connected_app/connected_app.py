@@ -11,6 +11,7 @@ import frappe
 from frappe import _
 from frappe.integrations.utils import make_get_request
 from frappe.model.document import Document
+from frappe.utils.synchronization import filelock
 
 if any((os.getenv("CI"), frappe.conf.developer_mode, frappe.conf.allow_tests)):
 	# Disable mandatory TLS in developer mode and tests
@@ -183,34 +184,24 @@ class ConnectedApp(Document):
 		user = user if user is not None else frappe.session.user
 		token_cache = self.get_token_cache(user)
 		if token_cache and token_cache.is_expired():
-			refresh_token = token_cache.get_password("refresh_token", False)
-			if not refresh_token:  # @dokos
-				# No refresh token: the access token can't be renewed. Degrade
-				# gracefully (return None) instead of throwing, so the email
-				# scheduler's connection handler can auto-disable the account and
-				# notify the System Manager rather than repeating tracebacks.
-				self.log_error(
-					title="Token Refresh Error: no refresh token stored",
-					message=_(
-						"No refresh token is stored for Connected App {0}. Re-authorize it with "
-						"offline access (access_type=offline, prompt=consent) so a refresh token is issued."
-					).format(self.name),
-				)
-				return None
+			with filelock(f"token_cache_{token_cache.name}"):
+				# Another worker may have refreshed while we waited for the lock.
+				token_cache.reload()
+				if not token_cache.is_expired():
+					return token_cache
 
-			oauth_session = self.get_oauth2_session(user)
+				oauth_session = self.get_oauth2_session(user)
 
-			try:
-				token = oauth_session.refresh_token(
-					body=f"redirect_uri={self.redirect_uri}",
-					token_url=self.token_uri,
-					refresh_token=refresh_token,
-				)
-			except Exception:
-				self.log_error("Token Refresh Error")
-				return None
+				try:
+					token = oauth_session.refresh_token(
+						body=f"redirect_uri={self.redirect_uri}",
+						token_url=self.token_uri,
+					)
+				except Exception:
+					self.log_error("Token Refresh Error")
+					return None
 
-			token_cache.update_data(token)
+				token_cache.update_data(token)
 
 		return token_cache
 

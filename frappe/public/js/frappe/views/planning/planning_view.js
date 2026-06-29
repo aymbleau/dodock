@@ -505,6 +505,8 @@ frappe.views.Planning = class frappePlanning {
 	}
 
 	refresh() {
+		this.fullcalendar.unselect();
+		this.fullcalendar.updateSize();
 		this.fullcalendar.refetchResources();
 		this.fullcalendar.refetchEvents();
 	}

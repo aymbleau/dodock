@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-27 06:38+0000\n"
+"POT-Creation-Date: 2026-06-29 01:37+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1394,7 +1394,7 @@ msgstr "Une chaîne scellée sera calculée pour tous les documents"
 msgid "A download link with your data will be sent to the email address associated with your account."
 msgstr "Un lien de téléchargement avec vos données sera envoyé à l'adresse e-mail associée à votre compte."
 
-#: frappe/custom/doctype/custom_field/custom_field.py:177
+#: frappe/custom/doctype/custom_field/custom_field.py:178
 #, python-brace-format
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Un champ portant le nom {0} existe déjà dans {1}"
@@ -5255,7 +5255,7 @@ msgstr "Campagne"
 msgid "Campaign Description (Optional)"
 msgstr "Description de la campagne (Optionnel)"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:413
+#: frappe/custom/doctype/custom_field/custom_field.py:414
 #, python-brace-format
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Impossible de renommer car la colonne {0} est déjà présente dans ce type de document."
@@ -5406,6 +5406,11 @@ msgstr "Impossible de changer le statut du document de 0 (brouillon) à 2 (annul
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "Impossible de changer le statut du document de 1 (soumis) à 0 (brouillon)."
 
+#: frappe/database/mariadb/schema.py:178
+#, python-brace-format
+msgid "Cannot change field type in {0}: some existing values cannot be converted to the new type"
+msgstr "Impossible de modifier le type de champ dans {0} : certaines valeurs existantes ne peuvent pas être converties vers le nouveau type"
+
 #: frappe/public/js/workflow_builder/utils.js:170
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document <b>({0} State)</b>"
@@ -5546,7 +5551,7 @@ msgstr "Impossible d'importer un tableau avec plus de 5000 lignes."
 msgid "Cannot link cancelled document: {0}"
 msgstr "Impossible de lier le document annulé : {0}"
 
-#: frappe/model/mapper.py:180
+#: frappe/model/mapper.py:183
 msgid "Cannot map because following condition fails:"
 msgstr "Impossible de faire le mapping car la condition suivante échoue :"
 
@@ -6084,7 +6089,7 @@ msgstr "Supprimer les logs après (jours)"
 msgid "Clear User Permissions"
 msgstr "Réinitialiser les Restrictions utilisateur"
 
-#: frappe/public/js/frappe/list/base_list.js:1454
+#: frappe/public/js/frappe/list/base_list.js:1464
 msgid "Clear all filters"
 msgstr "Effacer tous les filtres"
 
@@ -7797,7 +7802,7 @@ msgstr "Documents personnalisés"
 msgid "Custom Field"
 msgstr "Champ personnalisé"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:224
+#: frappe/custom/doctype/custom_field/custom_field.py:225
 #, python-brace-format
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peut être supprimé que via le compte Administrateur"
@@ -7807,11 +7812,11 @@ msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peu
 msgid "Custom Fields"
 msgstr "Champs personnalisés"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:280
+#: frappe/custom/doctype/custom_field/custom_field.py:281
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "Les champs personnalisés ne peuvent être ajoutés qu'aux types de document standards"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:277
+#: frappe/custom/doctype/custom_field/custom_field.py:278
 msgid "Custom Fields cannot be added to core DocTypes."
 msgstr "Les champs personnalisés ne peuvent pas être ajoutés aux types de document centraux"
 
@@ -7924,7 +7929,7 @@ msgstr "Barre Latérale Personnalisée"
 msgid "Custom Translation"
 msgstr "Traduction personnalisée"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:426
+#: frappe/custom/doctype/custom_field/custom_field.py:427
 #, python-brace-format
 msgid "Custom field renamed to {0} successfully."
 msgstr "Le champ personalisé a été renommé en {0}."
@@ -11625,7 +11630,7 @@ msgstr "Nom de l'entité"
 msgid "Entity Type"
 msgstr "Type d'entité"
 
-#: frappe/public/js/frappe/list/base_list.js:1372
+#: frappe/public/js/frappe/list/base_list.js:1375
 #: frappe/public/js/frappe/ui/filters/filter.js:16
 msgid "Equals"
 msgstr "Égal à"
@@ -12720,7 +12725,7 @@ msgstr "Le nom de champ appelé {0} doit exister pour permettre l'attribution au
 msgid "Fieldname is limited to 64 characters ({0})"
 msgstr "Le Nom du champ est limité à 64 caractères ({0})"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:199
+#: frappe/custom/doctype/custom_field/custom_field.py:200
 msgid "Fieldname not set for Custom Field"
 msgstr "Nom du Champ n'a pas été défini pour un Champ Personnalisé"
 
@@ -12812,7 +12817,7 @@ msgstr "Les champs séparés par une virgule (,) seront inclus dans la liste \"R
 msgid "Fieldtype"
 msgstr "Type de champ"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:195
+#: frappe/custom/doctype/custom_field/custom_field.py:196
 #, python-brace-format
 msgid "Fieldtype cannot be changed from {0} to {1}"
 msgstr "Le type de champ ne peut pas être changé de {0} à {1}"
@@ -12938,7 +12943,7 @@ msgstr "Fichiers"
 #: frappe/desk/doctype/number_card/number_card.js:207
 #: frappe/desk/doctype/number_card/number_card.js:334
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:93
-#: frappe/public/js/frappe/list/base_list.js:1451
+#: frappe/public/js/frappe/list/base_list.js:1461
 #: frappe/public/js/frappe/ui/filters/filter_list.js:135
 #: frappe/website/doctype/web_form/web_form.js:264
 msgid "Filter"
@@ -16018,6 +16023,10 @@ msgstr "URL de webhook entrant"
 msgid "Incoming email account not correct"
 msgstr "Compte Email entrant incorrect"
 
+#: frappe/database/mariadb/schema.py:180
+msgid "Incompatible Values"
+msgstr "Valeurs incompatibles"
+
 #: frappe/model/virtual_doctype.py:77
 #: frappe/model/virtual_doctype.py:90
 msgid "Incomplete Virtual Doctype Implementation"
@@ -16156,12 +16165,12 @@ msgstr "Insérer au-dessus"
 msgid "Insert After"
 msgstr "Insérer après"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:254
+#: frappe/custom/doctype/custom_field/custom_field.py:255
 #, python-brace-format
 msgid "Insert After cannot be set as {0}"
 msgstr "Insérer après ne peut être défini en tant que {0}"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:248
+#: frappe/custom/doctype/custom_field/custom_field.py:249
 #, python-brace-format
 msgid "Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist"
 msgstr "Insérer Après le champ '{0}' mentionné dans un Champ Personnalisé '{1}', avec l'étiquette '{2}', n'existe pas"
@@ -17644,7 +17653,7 @@ msgstr "Aide d'étiquette"
 msgid "Label and Type"
 msgstr "Étiquette et type"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:147
+#: frappe/custom/doctype/custom_field/custom_field.py:148
 msgid "Label is mandatory"
 msgstr "L'Étiquette est obligatoire"
 
@@ -18122,7 +18131,7 @@ msgstr "Thème clair"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
-#: frappe/public/js/frappe/list/base_list.js:1373
+#: frappe/public/js/frappe/list/base_list.js:1376
 #: frappe/public/js/frappe/ui/filters/filter.js:18
 msgid "Like"
 msgstr "Comme"
@@ -19095,11 +19104,13 @@ msgstr "Responsable Marketing"
 #. Label of the mask (Check) field in DocType 'Custom DocPerm'
 #. Label of the mask (Check) field in DocType 'DocField'
 #. Label of the mask (Check) field in DocType 'DocPerm'
+#. Label of the mask (Check) field in DocType 'Custom Field'
 #. Label of the mask (Check) field in DocType 'Customize Form Field'
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/page/permission_manager/permission_manager_help.html:81
+#: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "Mask"
 msgstr "Masque"
@@ -19813,9 +19824,8 @@ msgstr "Tous les mois le {0} {1}"
 #: frappe/public/js/frappe/form/link_selector.js:39
 #: frappe/public/js/frappe/form/multi_select_dialog.js:46
 #: frappe/public/js/frappe/form/multi_select_dialog.js:73
-#: frappe/public/js/frappe/ui/toolbar/search.js:383
-#: frappe/public/js/frappe/ui/toolbar/search.js:398
-#: frappe/public/js/frappe/ui/toolbar/search.js:447
+#: frappe/public/js/frappe/ui/toolbar/search.js:287
+#: frappe/public/js/frappe/ui/toolbar/search.js:301
 #: frappe/public/js/frappe/widgets/chart_widget.js:792
 #: frappe/templates/includes/list/list.html:27
 #: frappe/templates/includes/search_template.html:13
@@ -21801,7 +21811,7 @@ msgstr "Le décalage doit être un entier non négatif"
 msgid "Old Password"
 msgstr "Ancien Mot De Passe"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:415
+#: frappe/custom/doctype/custom_field/custom_field.py:416
 msgid "Old and new fieldnames are same."
 msgstr "Les anciens et nouveaux noms de champs sont les mêmes"
 
@@ -24185,7 +24195,7 @@ msgstr "Barre de navigation principale"
 msgid "Primary Phone"
 msgstr "Téléphone principal"
 
-#: frappe/database/mariadb/schema.py:185
+#: frappe/database/mariadb/schema.py:193
 #: frappe/database/postgres/schema.py:274
 #: frappe/database/sqlite/schema.py:141
 #, python-brace-format
@@ -27571,7 +27581,7 @@ msgstr "Recherche {0}"
 msgid "Search..."
 msgstr "Rechercher..."
 
-#: frappe/public/js/frappe/ui/toolbar/search.js:303
+#: frappe/public/js/frappe/ui/toolbar/search.js:210
 msgid "Searching ..."
 msgstr "Recherche ..."
 
@@ -29341,10 +29351,6 @@ msgstr "Afficher les raccourcis clavier"
 msgid "Show list"
 msgstr "Afficher la liste"
 
-#: frappe/public/js/frappe/ui/toolbar/search.js:434
-msgid "Show more"
-msgstr "Afficher plus"
-
 #: frappe/public/js/frappe/form/layout.js:286
 #: frappe/public/js/frappe/form/layout.js:301
 msgid "Show more details"
@@ -30910,7 +30916,7 @@ msgstr "Système"
 msgid "System Console"
 msgstr "Console système"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:411
+#: frappe/custom/doctype/custom_field/custom_field.py:412
 msgid "System Generated Fields can not be renamed"
 msgstr "Les champs générés par le système ne peuvent pas être renommés"
 
@@ -37481,16 +37487,6 @@ msgstr "réponse"
 #, python-brace-format
 msgid "restored {0} as {1}"
 msgstr "restauré(e) {0} comme {1}"
-
-#: frappe/public/js/frappe/ui/toolbar/search.js:178
-#: frappe/public/js/frappe/ui/toolbar/search.js:408
-msgid "result"
-msgstr "résultat"
-
-#: frappe/public/js/frappe/ui/toolbar/search.js:178
-#: frappe/public/js/frappe/ui/toolbar/search.js:408
-msgid "results"
-msgstr "résultats"
 
 #. Label of the rgt (Int) field in DocType 'File'
 #: frappe/core/doctype/file/file.json

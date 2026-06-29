@@ -2,7 +2,7 @@
 	<!-- Subject and To are shown when enabled by props; Cc/Bcc are revealed by
 		 the header toggles. The To row rides along so the sender can see and edit
 		 who the reply goes to. -->
-	<div class="px-2.5">
+	<div class="px-2.5 last:border-b">
 		<Row v-if="showSubject || subject" label="Subject">
 			<input
 				v-model="subject"

@@ -168,6 +168,13 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   were the now-dead `is_permitted`/`check_app_permission(self)` methods) -> NameError on
   every desk boot (boot.py calls get_desktop_icons(bootinfo=bootinfo)) as soon as an
   App-type icon is processed. Restored the module-level helper + removed the dead methods.
+- get_desktop_icons() hides a Workspace Sidebar icon whose sidebar exposes only Section     -> HERE (TestDokosDesktopIconSidebarVisibility)
+  Break items (the user is allowed none of the real links). get_sidebar_items always
+  appends Section Break items, so a non-empty items list is NOT proof the user can see
+  anything — DesktopIcon.is_permitted's original rule was "items empty OR all Section
+  Break => hide". The "respect roles for desktop icons" port (830033e179) reduced this to
+  `bool(items)`, surfacing icons that open effectively-empty sidebars for role-restricted
+  users. Restored + re-tagged inline (`# @dokos`) in get_desktop_icons.
 """
 
 import json
@@ -1147,4 +1154,56 @@ class TestDokosDesktopIconAppPermission(FrappeTestCase):
 			source,
 			"@dokos: get_desktop_icons() must resolve App-type icons through "
 			"check_app_permission(); if this call site disappears the App permission check is lost.",
+		)
+
+
+class TestDokosDesktopIconSidebarVisibility(FrappeTestCase):
+	"""get_desktop_icons() hides Workspace Sidebar icons that expose no real item.
+
+	get_sidebar_items always appends Section Break items to a sidebar's `items`, even when
+	the user is allowed none of the actual links. DesktopIcon.is_permitted's original rule
+	was therefore "items empty OR all Section Break => hide". The "respect roles for desktop
+	icons" refactor (830033e179) reduced the Workspace Sidebar branch to ``bool(items)``, so
+	a sidebar containing only Section Breaks surfaced a desktop icon opening an effectively
+	empty sidebar for role-restricted users. This guard pins the original behaviour.
+	"""
+
+	def _make_icon(self, label, **kwargs):
+		frappe.delete_doc("Desktop Icon", label, force=True, ignore_missing=True)
+		doc = frappe.get_doc({"doctype": "Desktop Icon", "label": label, "standard": 0, **kwargs})
+		doc.owner = frappe.session.user
+		doc.insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Desktop Icon", label, force=True, ignore_missing=True)
+		self.addCleanup(self._clear_cache)
+		return doc
+
+	def _clear_cache(self):
+		from frappe.desk.doctype.desktop_icon.desktop_icon import clear_desktop_icons_cache
+
+		clear_desktop_icons_cache(frappe.session.user)
+
+	def _icons(self, label, items):
+		from frappe.desk.doctype.desktop_icon.desktop_icon import get_desktop_icons
+
+		self._clear_cache()
+		bootinfo = frappe._dict(workspace_sidebar_item={label.lower(): {"items": items}})
+		return [i.name for i in get_desktop_icons(user=frappe.session.user, bootinfo=bootinfo)]
+
+	def test_sidebar_with_only_section_breaks_is_hidden(self):
+		label = "Test Dokos Section Break Only"
+		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
+		self.assertNotIn(
+			label,
+			self._icons(label, [{"type": "Section Break"}]),
+			"@dokos: a Workspace Sidebar exposing only Section Breaks (no permitted link) must "
+			"stay hidden; the role refactor reduced the check to bool(items) and surfaced it.",
+		)
+
+	def test_sidebar_with_a_real_item_is_shown(self):
+		label = "Test Dokos Real Item Sidebar"
+		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
+		self.assertIn(
+			label,
+			self._icons(label, [{"type": "Link"}, {"type": "Section Break"}]),
+			"a sidebar with at least one real item must still surface its desktop icon.",
 		)

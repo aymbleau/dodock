@@ -189,10 +189,15 @@ def get_desktop_icons(user=None, bootinfo=None):
 				elif s.icon_type == "App":
 					permitted = check_app_permission(s.label, s.app)
 				else:
-					# Workspace Sidebar link: present in the boot map ⇒ user can see at least
-					# one item in it (get_sidebar_items already enforces this).
+					# Workspace Sidebar link: show the icon only if the sidebar exposes at
+					# least one *real* item the user may see.
+					# @dokos: get_sidebar_items always appends Section Break items, even when
+					# the user is allowed none of the actual links, so a non-empty items list
+					# is NOT sufficient — mirror DesktopIcon.is_permitted's original
+					# "items empty OR all Section Break ⇒ hide" rule (lost in the role refactor).
 					sidebar = bootinfo.workspace_sidebar_item.get(s.label.lower())
-					permitted = bool(sidebar and sidebar["items"])
+					items = sidebar["items"] if sidebar else []
+					permitted = bool(items) and not all(item["type"] == "Section Break" for item in items)
 
 				# if the icon restricts by role, the user must have at least one of them
 				if permitted and icon_roles_map.get(s.name):

@@ -569,6 +569,8 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	refresh() {
+		this.fullcalendar.unselect();
+		this.fullcalendar.updateSize();
 		this.fullcalendar.refetchEvents();
 	}
 

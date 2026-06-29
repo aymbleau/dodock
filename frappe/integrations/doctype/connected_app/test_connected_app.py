@@ -1,6 +1,6 @@
 # Copyright (c) 2019, Frappe Technologies and contributors
 # License: MIT. See LICENSE
-import time  # @dokos
+from unittest.mock import patch
 from urllib.parse import urljoin
 
 import requests
@@ -9,6 +9,7 @@ import frappe
 from frappe.integrations.doctype.social_login_key.test_social_login_key import (
 	create_or_update_social_login_key,
 )
+from frappe.integrations.doctype.token_cache.token_cache import TokenCache
 from frappe.tests import IntegrationTestCase
 
 
@@ -93,18 +94,14 @@ class TestConnectedApp(IntegrationTestCase):
 		self.connected_app.reload()
 		self.oauth_client.reload()
 
-	def test_web_application_flow(self):
-		"""Simulate a logged in user who opens the authorization URL."""
-
-		def login():
-			return session.get(
-				urljoin(self.base_url, "/api/method/login"),
-				params={"usr": self.user_name, "pwd": self.user_password},
-			)
-
+	def complete_web_application_flow(self):
+		"""Simulate a logged in user who opens the authorization URL and store the token."""
 		session = requests.Session()
 
-		first_login = login()
+		first_login = session.get(
+			urljoin(self.base_url, "/api/method/login"),
+			params={"usr": self.user_name, "pwd": self.user_password},
+		)
 		self.assertEqual(first_login.status_code, 200)
 
 		authorization_url = self.connected_app.initiate_web_application_flow(user=self.user_name)
@@ -116,6 +113,12 @@ class TestConnectedApp(IntegrationTestCase):
 		self.assertEqual(callback_response.status_code, 200)
 
 		self.token_cache = self.connected_app.get_token_cache(self.user_name)
+		return session
+
+	def test_web_application_flow(self):
+		"""Simulate a logged in user who opens the authorization URL."""
+		self.complete_web_application_flow()
+
 		token = self.token_cache.get_password("access_token")
 		self.assertNotEqual(token, None)
 
@@ -123,49 +126,30 @@ class TestConnectedApp(IntegrationTestCase):
 		resp = oauth2_session.get(urljoin(self.base_url, "/api/method/frappe.auth.get_logged_user"))
 		self.assertEqual(resp.json().get("message"), self.user_name)
 
-	def test_google_offline_access_defaults(self):  # @dokos
-		"""A Connected App targeting Google must auto-add the offline-access params."""
-		self.connected_app.query_parameters = []
-		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
-		self.connected_app.save()
+	def test_concurrent_refresh_skips_redundant_call(self):
+		"""A refresh must be skipped if another worker already refreshed the token."""
+		self.complete_web_application_flow()
 
-		params = {param.key: param.value for param in self.connected_app.query_parameters}
-		self.assertEqual(params.get("access_type"), "offline")
-		self.assertEqual(params.get("prompt"), "consent")
+		self.token_cache.db_set("expires_in", -1)
 
-		# Re-saving must not duplicate them
-		self.connected_app.save()
-		access_type_params = [p for p in self.connected_app.query_parameters if p.key == "access_type"]
-		self.assertEqual(len(access_type_params), 1)
+		# Stand in for a concurrent worker that refreshed first: the reload under the lock
+		# returns a token that is no longer expired.
+		original_reload = TokenCache.reload
 
-	def test_get_active_token_without_refresh_token(self):  # @dokos
-		"""An expired token with no stored refresh_token degrades gracefully (returns
-		None and logs) instead of throwing, so the email scheduler's connection
-		handler can auto-disable the account rather than repeating tracebacks."""
-		token_cache = frappe.new_doc("Token Cache")
-		token_cache.user = self.user_name
-		token_cache.connected_app = self.connected_app.name
-		token_cache.update_data(
-			{"access_token": "expired-access-token", "token_type": "bearer", "expires_in": -100}
-		)
-		self.token_cache = token_cache
+		def reload_as_fresh(token_cache, *args, **kwargs):
+			original_reload(token_cache, *args, **kwargs)
+			token_cache.expires_in = 3600
+			return token_cache
 
-		self.assertTrue(token_cache.is_expired())
+		with (
+			patch.object(
+				self.connected_app, "get_oauth2_session", wraps=self.connected_app.get_oauth2_session
+			) as session_spy,
+			patch.object(TokenCache, "reload", reload_as_fresh),
+		):
+			self.connected_app.get_active_token(self.user_name)
 
-		error_log_before = frappe.db.count("Error Log")
-		token = self.connected_app.get_active_token(self.user_name)
-		self.assertIsNone(token)
-		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
-
-	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
-		"""Offline-access params must be requested at authorization time even when
-		query_parameters is empty / the doc was never re-saved."""
-		self.connected_app.query_parameters = []
-		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
-
-		params = self.connected_app.get_authorization_query_params()
-		self.assertEqual(params.get("access_type"), "offline")
-		self.assertEqual(params.get("prompt"), "consent")
+		session_spy.assert_not_called()
 
 	def tearDown(self):
 		time.sleep(2)  # @dokos

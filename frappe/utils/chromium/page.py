@@ -133,6 +133,7 @@ class Page:
 
 				if url.startswith(get_host_url()):
 					path = url.replace(get_host_url(), "").split("?v", 1)[0]
+					path = path.split("?fid", 1)[0]  # @dokos: Temporary fix waiting for better URL parsing
 					clean_path = urllib.parse.unquote(path)
 
 					if clean_path.startswith("assets/"):

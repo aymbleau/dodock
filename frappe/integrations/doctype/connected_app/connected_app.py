@@ -191,10 +191,28 @@ class ConnectedApp(Document):
 					if not token_cache.is_expired():
 						return token_cache
 
+					refresh_token = token_cache.get_password("refresh_token", False)
+					if not refresh_token:  # @dokos
+						# No refresh token: the access token can't be renewed. Degrade
+						# gracefully (return None) with an actionable log instead of
+						# letting oauthlib raise an opaque MissingTokenError, so the
+						# email scheduler's connection handler can auto-disable the
+						# account and notify the System Manager rather than repeating
+						# generic tracebacks.
+						self.log_error(
+							title="Token Refresh Error: no refresh token stored",
+							message=_(
+								"No refresh token is stored for Connected App {0}. Re-authorize it with "
+								"offline access (access_type=offline, prompt=consent) so a refresh token is issued."
+							).format(self.name),
+						)
+						return None
+
 					oauth_session = self.get_oauth2_session(user)
 					token = oauth_session.refresh_token(
 						body=f"redirect_uri={self.redirect_uri}",
 						token_url=self.token_uri,
+						refresh_token=refresh_token,
 					)
 					token_cache.update_data(token)
 			except Exception:

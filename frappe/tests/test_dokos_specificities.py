@@ -270,6 +270,24 @@ Bench CLI commands (translate)
   overwrote the stub and removed `cleanup-translations` from the CLI. Re-tagged inline
   with a why-comment in frappe/commands/translate.py.
 
+Connected App / OAuth (token refresh resilience + Google offline access)
+- ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py
+  no stored refresh_token: it logs the actionable title "Token Refresh Error: no          (TestConnectedApp,
+  refresh token stored" and returns None instead of letting oauthlib raise, so the         integrations/doctype/
+  email scheduler's connection handler can auto-disable the account (origin: dokos          connected_app/)
+  graceful-degradation feature). The concurrency port #40399 wrapped the refresh in a
+  filelock and dropped the whole `if not refresh_token:  # @dokos` block; a bare except
+  still returned None but logged only a generic "Token Refresh Error" traceback, losing
+  the actionable guidance. Restored inside the lock + re-tagged; guarded by
+  test_get_active_token_without_refresh_token (asserts the specific Error Log title,
+  scoped to the app's per-test name so a stale log can't pass it).
+- The Google offline-access defaults (access_type=offline / prompt=consent injected      -> test_connected_app.py
+  for Google Connected Apps, in validate() and get_authorization_query_params(); # @dokos)  (test_google_offline_*,
+  survive in connected_app.py, but #40399 deleted their two regression tests. Restored.     test_authorization_*)
+- tearDown's `time.sleep(2)  # @dokos` (lets the live OAuth server settle between tests)  -> test_connected_app.py
+  survived but #40399 removed its `import time` -> NameError in *every* test in the file.    (inline import time # @dokos)
+  Restored the import.
+
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
   override (desk/desktop.scss) that dokos had deliberately disabled, and switched the        (kept Espresso); no longer
@@ -357,8 +375,8 @@ __all__ = [
 	"TestDokosInteractionComposer",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
-	"TestDokosNotificationDefaultCalendar",
 	"TestDokosLoadTranslationsSeedsContext",
+	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",

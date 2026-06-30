@@ -375,11 +375,22 @@ frappe.ui.Sidebar = class Sidebar {
 					},
 				},
 				{
-					name: "workspace-selector",
-					label: __("Manage Workspaces"),
-					icon: "monitor",
+					name: "my-workspaces",
+					label: __("My Workspaces"),
+					icon: "grid",
 					onClick: function () {
 						new frappe.ui.WorkspacePicker();
+					},
+				},
+				{
+					name: "session-defaults",
+					label: __("Session Defaults"),
+					icon: "sliders-horizontal",
+					condition: function () {
+						return frappe.boot.session_defaults.length != 0;
+					},
+					onClick: function () {
+						frappe.ui.toolbar.setup_session_defaults();
 					},
 				},
 				...frappe.boot.navbar_settings.settings_dropdown.map((item) => ({

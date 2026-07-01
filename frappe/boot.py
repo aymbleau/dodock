@@ -133,8 +133,15 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	bootinfo.doctype_ptype_map = get_doctype_ptype_map()
-	bootinfo.subscription_conf = add_subscription_conf()
-	bootinfo.is_fc_site = is_fc_site()
+	# @dokos: these are Frappe Cloud features absent from Dodock; the `is_fc_site`
+	# import is commented out (see top of file), so enabling these lines crashes
+	# get_bootinfo() with a NameError on every desk boot. Do not re-enable the FC
+	# lines when porting upstream boot.py changes.
+	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
+	# bootinfo.is_fc_site = is_fc_site() # @dokos
+	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
+		"Google Settings", "enable"
+	) and frappe.db.get_single_value("Google Settings", "api_key")  # @dokos
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"
 	)
@@ -451,6 +458,14 @@ def load_currency_docs(bootinfo):
 	)
 
 	bootinfo.docs += currency_docs
+
+
+def get_default_doctype_views() -> dict[str, str]:  # @dokos
+	"""Returns a mapping from a DocType to its default view, if it is not List.
+	Note: Uses frappe.get_list() so returns partial results if some DocTypes are not accessible."""
+	filters = [("default_view", "not in", (None, "List", ""))]
+	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
+	return dict(results)
 
 
 @redis_cache

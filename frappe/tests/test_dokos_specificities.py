@@ -49,6 +49,12 @@ Desk UI / Setup Wizard
   #40036 replaced the method body wholesale with sync_telemetry_preference() while
   leaving the call site in refresh_slides() -> TypeError: this.translate_buttons is
   not a function on every slide refresh, plus lost FR button i18n.
+- set_timezone() also applies the chosen time zone to the initial System Manager           -> HERE (TestDokosSetupWizardTimezone)
+  identified by `email` (`# @dokos` block, on top of STANDARD_USERS). The enqueue port
+  frappe#40488 reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued
+  it, leaving the @dokos block referencing the now-removed `args` AND mis-indented ->
+  IndentationError made the whole setup_wizard module unimportable. Threaded `email`
+  through the signature + the enqueue call; restored + re-tagged with a why-comment.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -302,8 +308,8 @@ Desk theme / SCSS (recorded, not all guarded)
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosInteractionComposer, TestDokosSetupWizardTranslateButtons,
-                          TestDokosGridRowSpecificities, TestDokosListLayoutActiveLabel,
-                          TestDokosDeskTheme
+                          TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
+                          TestDokosListLayoutActiveLabel, TestDokosDeskTheme
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled
@@ -345,6 +351,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosGridRowSpecificities,
 	TestDokosInteractionComposer,
 	TestDokosListLayoutActiveLabel,
+	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
@@ -392,6 +399,7 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
+	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",

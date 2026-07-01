@@ -565,9 +565,13 @@ frappe.views.Workspace = class Workspace {
 	}
 
 	workspace_manager_item(page) {
+		// a manager may see private workspaces owned by other users -- label whose they are
+		const owned_by_other =
+			!page.public && page.for_user && page.for_user !== frappe.session.user;
+		const label = owned_by_other ? `${__(page.title)} (${page.for_user})` : __(page.title);
 		return {
 			id: page.name,
-			label: __(page.title),
+			label,
 			icon: page.icon || "grid",
 			render: (panel) => this.render_workspace_manager_panel(panel, page),
 		};

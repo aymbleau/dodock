@@ -57,6 +57,12 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
   FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
   NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
+- get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> HERE (TestDokosBootDodockFeatures)
+  (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
+  The marketplace/what's-new removal port #40472 was written against upstream boot.py and
+  deleted the get_default_doctype_views() definition (leaving its call site -> NameError on
+  desk boot) and the is_google_maps_enabled assignment (silently killing the Google Maps
+  integration read by address.js / geolocation.js / map_view.js). Restored + re-tagged.
 
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
@@ -342,6 +348,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTranslateButtons,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosFormatValueResilience,
 	TestDokosSafeExecNamespace,

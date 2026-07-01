@@ -92,6 +92,8 @@ def log_error(
 		error_log.insert(ignore_permissions=True)
 
 	# Capture exception data if telemetry is enabled
+	from frappe.utils.sentry import capture_exception
+
 	capture_exception(message=f"{title}\n{traceback}")
 
 	return error_log

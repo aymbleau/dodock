@@ -94,10 +94,10 @@ export function getStore(print_format_name) {
 						.map((df) => {
 							if (df.table_columns) {
 								df.table_columns = df.table_columns.map((tf) => {
-									// Drop an empty merged list so plain columns stay clean
+									// A single (base-only) merge is just a plain column — drop it
 									if (
 										Array.isArray(tf.merged_fields) &&
-										!tf.merged_fields.length
+										tf.merged_fields.length < 2
 									) {
 										delete tf.merged_fields;
 									}

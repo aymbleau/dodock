@@ -187,10 +187,6 @@ class MariaDBTable(DBTable):
 				)
 
 			if frappe.db.is_data_truncated(e):
-				if frappe.flags.in_migrate and coerce_blanks and self.set_blank_values_to_default():
-					self.run_alter(query_parts, coerce_blanks=False)
-					return
-
 				frappe.throw(
 					_(
 						"Cannot change field type in {0}: some existing values cannot be converted to the new type"

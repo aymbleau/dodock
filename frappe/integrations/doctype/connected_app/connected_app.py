@@ -12,7 +12,6 @@ from frappe import _
 from frappe.integrations.utils import make_get_request
 from frappe.model.document import Document
 from frappe.utils.synchronization import filelock
-from frappe.www.login import sanitize_redirect
 
 if any((os.getenv("CI"), frappe.conf.developer_mode, frappe.conf.allow_tests)):
 	# Disable mandatory TLS in developer mode and tests
@@ -195,26 +194,10 @@ class ConnectedApp(Document):
 					if not token_cache.is_expired():
 						return token_cache
 
-					refresh_token = token_cache.get_password("refresh_token", False)
-					if not refresh_token:  # @dokos
-						# No refresh token: the access token can't be renewed. Degrade
-						# gracefully (return None) instead of throwing, so the email
-						# scheduler's connection handler can auto-disable the account and
-						# notify the System Manager rather than repeating tracebacks.
-						self.log_error(
-							title="Token Refresh Error: no refresh token stored",
-							message=_(
-								"No refresh token is stored for Connected App {0}. Re-authorize it with "
-								"offline access (access_type=offline, prompt=consent) so a refresh token is issued."
-							).format(self.name),
-						)
-						return None
-
 					oauth_session = self.get_oauth2_session(user)
 					token = oauth_session.refresh_token(
 						body=f"redirect_uri={self.redirect_uri}",
 						token_url=self.token_uri,
-						refresh_token=refresh_token,
 					)
 					token_cache.update_data(token)
 			except Exception:

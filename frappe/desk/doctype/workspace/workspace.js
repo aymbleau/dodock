@@ -20,7 +20,12 @@ frappe.ui.form.on("Workspace", {
 			.attr("target", "_blank");
 
 		frm.layout.message.empty();
-		let message = __("Please click Edit on the Workspace for best results");
+		// Steer users to configure the workspace in-place (three dots -> Manage) instead of
+		// editing this form directly.
+		let message = __(
+			"Please {0}, click on the three dots (⋯) and select Manage to configure it.",
+			[`<a href="${url}">${__("visit the workspace")}</a>`]
+		);
 
 		frm.set_df_property("is_standard", "read_only", !frappe.boot.developer_mode); // @dokos
 		if (
@@ -32,9 +37,7 @@ frappe.ui.form.on("Workspace", {
 			if (frm.doc.public) {
 				message = __("Only Workspace Manager can edit public workspaces");
 			} else {
-				message = __(
-					"We do not allow editing of this document. Simply click the Edit button on the workspace page to make your workspace editable and customize it as you wish"
-				);
+				message = __("We do not allow editing of this document.");
 			}
 		}
 

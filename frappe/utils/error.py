@@ -75,6 +75,9 @@ def log_error(title=None, message=None, reference_doctype=None, reference_name=N
 	else:
 		return error_log.insert(ignore_permissions=True)
 
+	# Capture exception data if telemetry is enabled
+	capture_exception(message=f"{title}\n{traceback}")
+
 
 def get_error_metadata() -> str:
 	"""

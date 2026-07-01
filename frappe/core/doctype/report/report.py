@@ -57,7 +57,7 @@ class Report(Document):
 		report_type: DF.Literal["Report Builder", "Query Report", "Script Report", "Custom Report"]
 		restrict_to_domain: DF.Link | None
 		roles: DF.Table[HasRole]
-		synced_report: DF.Check
+		snapshot_report: DF.Check
 		timeout: DF.Int
 		use_tabulator: DF.Check
 	# end: auto-generated types
@@ -209,7 +209,7 @@ class Report(Document):
 		# The JOB
 		try:
 			if self.is_standard == "Yes":
-				if self.synced_report:
+				if self.snapshot_report:
 					res = self.execute_snapshot_report(filters)
 				else:
 					res = self.execute_module(filters)

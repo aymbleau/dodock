@@ -310,7 +310,8 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		this.append_breadcrumb_element("/desk", frappe.utils.icon("home"));
+		// @dokos: always lead the breadcrumb trail with a home icon linking to /desk.
+		this.append_breadcrumb_element("/desk", frappe.utils.icon("home")); // @dokos
 	},
 
 	toggle(show) {

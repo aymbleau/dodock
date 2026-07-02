@@ -325,10 +325,6 @@ def set_timezone(timezone=None):
 		return
 	frappe.db.set_value("User", {"name": ("in", frappe.STANDARD_USERS)}, "time_zone", timezone)
 
-		# @dokos: Setup time zone for initial System Manager
-		if args.get("email"):
-			frappe.db.set_value("User", args.get("email"), "time_zone", args.get("timezone"))
-
 
 def parse_args(args):  # nosemgrep
 	if not args:

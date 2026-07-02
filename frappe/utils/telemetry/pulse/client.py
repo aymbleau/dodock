@@ -18,9 +18,6 @@ def is_enabled() -> bool:
 
 	return bool(not frappe.conf.get("developer_mode", 0) and frappe.get_system_settings("enable_telemetry"))
 
-	if frappe.conf.get("pulse_force_enabled"):
-		return True
-
 
 @frappe.whitelist(allow_guest=True)
 def boot_config() -> dict:

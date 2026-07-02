@@ -46,18 +46,11 @@ def is_item_allowed(name, item_type, ctx):
 	item_type = item_type.lower()
 
 	if item_type == "doctype":
-		try:
-			return (
-				name in (ctx.can_read or [])
-				and name in (ctx.restricted_doctypes or [])
-				and frappe.has_permission(name)
-			)
-		except frappe.DoesNotExistError:
-			# An orphan item: the sidebar/workspace still links a DocType whose definition was
-			# deleted, so `has_permission` -> `get_meta` raises. Hide the item instead of
-			# crashing the desk boot.
-			frappe.clear_last_message()
-			return False
+		return (
+			name in (ctx.can_read or [])
+			and name in (ctx.restricted_doctypes or [])
+			and frappe.has_permission(name)
+		)
 	if item_type == "page":
 		return name in ctx.allowed_pages and name in ctx.restricted_pages
 	if item_type == "report":

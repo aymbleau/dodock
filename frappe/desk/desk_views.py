@@ -82,9 +82,9 @@ class DeskViews:
 	def allowed_workspaces(self):
 		"""Names of the workspaces the session user may see. Built lazily, like the other
 		permission caches above."""
-		from frappe.desk.desktop import get_workspace_sidebar_items  # @dokos: see build_entities
+		from frappe.desk.desktop import get_workspaces
 
-		return [page.name for page in get_workspace_sidebar_items()["pages"]]
+		return [page.name for page in get_workspaces()["pages"]]
 
 	@classmethod
 	def get_allowed_pages(cls, cache=False, user: str | None = None):

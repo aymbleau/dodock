@@ -89,6 +89,74 @@ class TestDokosSetupWizardTranslateButtons(FrappeTestCase):
 		)
 
 
+class TestDokosSetupWizardTimezone(FrappeTestCase):
+	"""@dokos: set_timezone() must also apply the chosen tz to the initial System Manager.
+
+	The fork carries a ``# @dokos`` block inside ``set_timezone`` that, on top of the
+	STANDARD_USERS, sets the time zone of the initial admin identified by ``email`` (so the
+	person who runs the setup wizard lands in the right tz). The upstream port (frappe#40488)
+	reshaped ``set_timezone(args)`` into ``set_timezone(timezone=None)`` and enqueued it, but
+	left the ``@dokos`` block referencing the now-removed ``args`` *and* mis-indented — an
+	``IndentationError`` that made the whole setup_wizard module unimportable. The fix threads
+	``email`` through the signature and the ``frappe.enqueue`` call. This guard fails if the
+	``email`` path is dropped, the enqueue stops forwarding the email, or the marker is stripped.
+	"""
+
+	def test_set_timezone_applies_to_admin_email(self):
+		# The module must import (the broken port raised IndentationError here) and the
+		# function must accept and honour `email`.
+		import inspect
+
+		from frappe.desk.page.setup_wizard.setup_wizard import set_timezone
+
+		self.assertIn(
+			"email",
+			inspect.signature(set_timezone).parameters,
+			"@dokos: set_timezone() lost its `email` parameter — the initial admin no longer "
+			"gets the chosen time zone (port frappe#40488).",
+		)
+
+		email = "test_setup_wizard_tz@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{"doctype": "User", "email": email, "first_name": "Setup TZ"}
+			).insert(ignore_permissions=True)
+		frappe.db.set_value("User", email, "time_zone", "")
+
+		set_timezone(timezone="Europe/Paris", email=email)
+
+		self.assertEqual(
+			frappe.db.get_value("User", email, "time_zone"),
+			"Europe/Paris",
+			"@dokos: set_timezone() no longer applies the tz to the initial System Manager "
+			"identified by email (port frappe#40488).",
+		)
+
+	def test_set_timezone_no_email_is_noop_on_admin(self):
+		# Called without email (the STANDARD_USERS-only path) it must not raise.
+		from frappe.desk.page.setup_wizard.setup_wizard import set_timezone
+
+		set_timezone(timezone="Europe/Paris")
+		self.assertEqual(frappe.db.get_value("User", "Administrator", "time_zone"), "Europe/Paris")
+
+	def test_set_timezone_marker_and_enqueue_wiring(self):
+		source = (
+			Path(frappe.get_app_path("frappe")) / "desk/page/setup_wizard/setup_wizard.py"
+		).read_text(encoding="utf-8")
+		self.assertIn(
+			"@dokos: Setup time zone for the initial System Manager",
+			source,
+			"@dokos marker for the initial-admin timezone block was dropped — the next "
+			"refactor will silently remove the customization again.",
+		)
+		self.assertIn(
+			'set_timezone, timezone=args.get("timezone"), email=args.get("email")',
+			source,
+			"@dokos: update_global_settings() no longer forwards the admin email to the "
+			"enqueued set_timezone — the initial admin's tz is never set (port frappe#40488).",
+		)
+
+
 class TestDokosGridRowSpecificities(FrappeTestCase):
 	"""@dokos: grid (table field) row-open behaviour the fork customizes in JS.
 

@@ -380,12 +380,25 @@
 								<span class="pfb-insp-label">{{
 									__("Column {0}", [ci + 1])
 								}}</span>
-								<button
-									class="btn btn-xs btn-icon"
-									:title="__('Remove column')"
-									@click="remove_repeater_column(ci)"
-									v-html="frappe.utils.icon('x', 'xs')"
-								></button>
+								<div class="pfb-rep-col-head-actions">
+									<input
+										class="pfb-col-width-input"
+										type="number"
+										min="5"
+										max="100"
+										v-model.number="col.width"
+										@blur="clamp_repeater_width(col)"
+										:placeholder="__('auto')"
+										:title="__('Width %')"
+									/>
+									<span class="pfb-col-width-unit">%</span>
+									<button
+										class="btn btn-xs btn-icon"
+										:title="__('Remove column')"
+										@click="remove_repeater_column(ci)"
+										v-html="frappe.utils.icon('x', 'xs')"
+									></button>
+								</div>
 							</div>
 							<TemplateInput v-model="col.template" :fields="repeater_field_opts" />
 							<SegmentedRow
@@ -1034,6 +1047,82 @@ function clamp_width(col) {
 	col.width = Math.max(5, Math.min(100, parseInt(col.width) || 10));
 }
 
+function clamp_repeater_width(col) {
+	if (col.width === "" || col.width == null || isNaN(parseInt(col.width))) {
+		delete col.width;
+		return;
+	}
+	col.width = Math.max(5, Math.min(100, parseInt(col.width)));
+}
+
+// ── Per-column merged fields ───────────────────────────────
+// A column can merge several child fields into one cell. If one of the
+// merged fields is an image, it renders on the left (see Field.vue /
+// Table.html); the rest stack as styled text lines.
+let expanded_col = ref(null);
+
+// Fieldtypes that store an image URL directly, so they can float left.
+const IMAGE_COL_FIELDTYPES = new Set(["Attach Image", "Attach"]);
+
+// Text style per merged line (drives the cell-line--* class in Field.vue / Table.html).
+const merge_style_opts = [
+	{ value: "primary", label: __("Primary") },
+	{ value: "secondary", label: __("Secondary") },
+	{ value: "mono-sm", label: __("Code") },
+	{ value: "muted-sm", label: __("Muted") },
+];
+
+function find_field(fieldname) {
+	return child_value_fields.value.find((f) => f.fieldname === fieldname);
+}
+
+function merge_field_label(mf) {
+	return find_field(mf.fieldname)?.label || mf.fieldname;
+}
+
+// Child fields not yet merged into this column (the column's own field is
+// always the implicit primary line, so it's excluded here too) — for the
+// "Add field..." autocomplete.
+function merge_field_opts(col) {
+	const used = new Set([col.fieldname, ...(col.merged_fields || []).map((m) => m.fieldname)]);
+	return to_field_opts(child_value_fields.value.filter((f) => !used.has(f.fieldname)));
+}
+
+function is_image_merge(mf) {
+	return IMAGE_COL_FIELDTYPES.has(mf.fieldtype);
+}
+
+function ensure_merged(col) {
+	if (!Array.isArray(col.merged_fields)) col.merged_fields = [];
+	return col.merged_fields;
+}
+
+// First added field defaults to Secondary (own field is already primary), rest Muted.
+function add_merged_field(col, fieldname) {
+	const f = find_field(fieldname);
+	const mf = ensure_merged(col);
+	if (f)
+		mf.push({
+			fieldname: f.fieldname,
+			fieldtype: f.fieldtype,
+			style: mf.length ? "muted-sm" : "secondary",
+		});
+}
+
+function remove_merged_field(col, mi) {
+	col.merged_fields.splice(mi, 1);
+}
+
+// Image size (px) — same stepper pattern as table Radius / section Gap, clamped 16–200
+function adjust_image_size(col, delta) {
+	col.image_size = Math.max(16, Math.min(200, (col.image_size || 40) + delta));
+}
+
+function set_image_size(col, value) {
+	const v = parseInt(value);
+	col.image_size = isNaN(v) ? 40 : Math.max(16, Math.min(200, v));
+}
+
 // ── Section helpers ────────────────────────────────────────
 let section_orientation = computed(() => selected_section.value?.field_orientation ?? "");
 let section_gap = computed(() => selected_section.value?.gap ?? 20);
@@ -1532,5 +1621,10 @@ function toggle_field_borders(on) {
 	align-items: center;
 	justify-content: space-between;
 	margin-bottom: 6px;
+}
+.pfb-rep-col-head-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
 }
 </style>

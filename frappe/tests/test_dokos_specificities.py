@@ -56,6 +56,20 @@ Desk UI / Setup Wizard
   IndentationError made the whole setup_wizard module unimportable. Threaded `email`
   through the signature + the enqueue call; restored + re-tagged with a why-comment.
 
+Desk navigation (sidebar / desktop / workspace) — port frappe PR#39927
+- desktop.py keeps the `get_notification_for_doctype` import so DocType cards show      -> HERE (TestDokosDesktopDocTypeOpenCount)
+  an open_count (`# @dokos` in DeskViews._prepare_item); #39927 dropped the import
+  while leaving the call site -> NameError preparing any DocType card.
+- load_desktop_data keeps the custom modules-resolver branch of the apps screen        -> HERE (TestDokosAppDataModulesResolver)
+  (`frappe.get_attr(app_info["modules"])(app_info) if "modules" in app_info`, `# @dokos`);
+  #39927 reflowed the block and always used Module Defs, ignoring downstream resolvers.
+- new_page() preserves the workspace color (`doc.color = page.get("color")`, `# @dokos`); -> HERE (TestDokosNewWorkspaceKeepsColor)
+  #39927 swapped the dialog color picker for roles and dropped the assignment while the
+  Workspace `color` field (icons/badges) still exists.
+- sidebar resolver keeps the first-available fallback so a sidebar is never left        -> inline // @dokos in frappe/public/js/frappe/ui/sidebar/sidebar.js
+  unresolved when candidates exist (origin 95d92d79ac / PR#39819); survived #39927 in
+  the generalized resolve_initial_sidebar, re-tagged with a why-comment.
+
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
   commented out (`# @dokos`) — they are Frappe Cloud / marketplace features absent from
@@ -361,6 +375,11 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecNamespace,
 	TestDokosSubmitLifecycle,
 )
+from frappe.tests.dokos_specificities.navigation import (
+	TestDokosAppDataModulesResolver,
+	TestDokosDesktopDocTypeOpenCount,
+	TestDokosNewWorkspaceKeepsColor,
+)
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
 	TestDokosNotificationDefaultCalendar,
@@ -379,9 +398,11 @@ from frappe.tests.dokos_specificities.web_form import (
 __all__ = [
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosAppDataModulesResolver",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
+	"TestDokosDesktopDocTypeOpenCount",
 	"TestDokosEventsPortalMenu",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
@@ -390,6 +411,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosLoadTranslationsSeedsContext",
+	"TestDokosNewWorkspaceKeepsColor",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",

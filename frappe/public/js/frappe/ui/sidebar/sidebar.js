@@ -973,6 +973,8 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 
 		// 4. first available
+		// @dokos: never leave the sidebar unresolved when candidates exist — fall back to the
+		// first available sidebar (origin: 95d92d79ac / frappe PR#39819). Keep this net when refactoring.
 		const first = Object.values(all)[0];
 		return {
 			sidebar: first && first.label,

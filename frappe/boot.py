@@ -227,7 +227,6 @@ def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
 def load_desktop_data(bootinfo):
 	from frappe.desk.desktop import get_user_workspaces
 
-	allowed_pages = [d.name for d in bootinfo.workspaces.get("pages")]
 	# The user's curated workspace selection (`User.workspaces`), ordered. Kept separate from
 	# `bootinfo.workspaces` (which holds every permitted workspace link) so the workspace selector
 	# can prefer it when set, without it affecting the full workspace listing.
@@ -284,6 +283,7 @@ def load_desktop_data(bootinfo):
 				)
 				.run()
 			)
+		]
 
 		bootinfo.app_data.append(
 			dict(
@@ -311,13 +311,17 @@ def load_desktop_data(bootinfo):
 				app_logo_url=app_info.get("logo")
 				or frappe.get_hooks("app_logo_url", app_name=app_name)
 				or None,
-				modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),
+				# @dokos: let an app supply a custom modules resolver via the add_to_apps_screen
+				# hook's `modules` key; fall back to the app's Module Defs otherwise.
+				modules=frappe.get_attr(app_info["modules"])(app_info)
+				if "modules" in app_info
+				else frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),
 				workspaces=workspaces,
 				display=True,
 			)
+		)
 
-			bootinfo.app_data.append(app_row)
-			bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
+	bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
 
 
 def load_translations(bootinfo):

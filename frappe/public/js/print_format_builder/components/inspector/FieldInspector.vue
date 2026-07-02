@@ -167,34 +167,119 @@
 							class="pfb-col-list"
 						>
 							<template #item="{ element: col, index: ci }">
-								<div class="pfb-col-row">
-									<span
-										class="pfb-col-drag"
-										v-html="frappe.utils.icon('drag', 'xs')"
-									></span>
-									<input
-										class="pfb-col-label-input"
-										type="text"
-										v-model="col.label"
-										:placeholder="col.fieldname"
-										:title="col.fieldname"
-									/>
-									<input
-										class="pfb-col-width-input"
-										type="number"
-										min="5"
-										max="100"
-										v-model.number="col.width"
-										@blur="clamp_width(col)"
-										:title="__('Width %')"
-									/>
-									<span class="pfb-col-width-unit">%</span>
-									<button
-										class="pfb-col-remove"
-										@click="remove_table_column(ci)"
-										:title="__('Remove column')"
-										v-html="frappe.utils.icon('x', 'xs')"
-									></button>
+								<div class="pfb-col-item">
+									<div class="pfb-col-row">
+										<span
+											class="pfb-col-drag"
+											v-html="frappe.utils.icon('drag', 'xs')"
+										></span>
+										<input
+											class="pfb-col-label-input"
+											type="text"
+											v-model="col.label"
+											:placeholder="col.fieldname"
+											:title="col.fieldname"
+										/>
+										<button
+											class="pfb-col-config"
+											:class="{
+												active:
+													col.merged_fields &&
+													col.merged_fields.length > 0,
+												open: expanded_col === ci,
+											}"
+											@click="expanded_col = expanded_col === ci ? null : ci"
+											:title="__('Merge fields')"
+											v-html="frappe.utils.icon('settings-2', 'xs')"
+										></button>
+										<input
+											class="pfb-col-width-input"
+											type="number"
+											min="5"
+											max="100"
+											v-model.number="col.width"
+											@blur="clamp_width(col)"
+											:title="__('Width %')"
+										/>
+										<span class="pfb-col-width-unit">%</span>
+										<button
+											class="pfb-col-remove"
+											@click="remove_table_column(ci)"
+											:title="__('Remove column')"
+											v-html="frappe.utils.icon('x', 'xs')"
+										></button>
+									</div>
+
+									<!-- Per-column merged-fields editor: reuses inspector primitives -->
+									<div v-if="expanded_col === ci" class="pfb-col-editor">
+										<draggable
+											:list="col.merged_fields"
+											handle=".pfb-merge-drag"
+											:animation="150"
+											item-key="fieldname"
+											class="pfb-col-list"
+										>
+											<template #item="{ element: mf, index: mi }">
+												<div class="pfb-col-row">
+													<span
+														class="pfb-merge-drag"
+														v-html="frappe.utils.icon('drag', 'xs')"
+													></span>
+													<span
+														class="pfb-insp-label"
+														style="
+															flex: 1;
+															min-width: 0;
+															color: var(--text-color);
+														"
+														>{{ merge_field_label(mf) }}</span
+													>
+													<select
+														v-if="!is_image_merge(mf)"
+														class="pfb-insp-select"
+														style="width: 104px; flex: none"
+														v-model="mf.style"
+														:title="__('Text style')"
+													>
+														<option
+															v-for="s in merge_style_opts"
+															:key="s.value"
+															:value="s.value"
+														>
+															{{ s.label }}
+														</option>
+													</select>
+													<div v-else :title="__('Image size')">
+														<Stepper
+															sm
+															:min="16"
+															:value="col.image_size || 40"
+															unit="px"
+															@decrement="adjust_image_size(col, -4)"
+															@increment="adjust_image_size(col, 4)"
+															@input="(v) => set_image_size(col, v)"
+														/>
+													</div>
+													<button
+														class="pfb-col-remove"
+														@click="remove_merged_field(col, mi)"
+														:title="__('Remove field')"
+														v-html="frappe.utils.icon('x', 'xs')"
+													></button>
+												</div>
+											</template>
+										</draggable>
+										<div
+											class="pfb-col-add-row"
+											v-if="merge_field_opts(col).length"
+										>
+											<Autocomplete
+												:options="merge_field_opts(col)"
+												:placeholder="__('Add field...')"
+												@select="(opt) => add_merged_field(col, opt.value)"
+											/>
+										</div>
+									</div>
 								</div>
 							</template>
 						</draggable>
@@ -626,6 +711,7 @@ import LabelField from "./LabelField.vue";
 import SegmentedRow from "./SegmentedRow.vue";
 import StepperRow from "./StepperRow.vue";
 import PaddingGrid from "./PaddingGrid.vue";
+import Stepper from "./Stepper.vue";
 
 let store = inject("$store");
 let { letterhead, layout, meta } = useStore();

@@ -19,9 +19,6 @@ export * from "./components/Grid";
 export * from "./components/Phone";
 export * from "./components/TableMultiSelect";
 export * from "./components/Notifications";
-<<<<<<< HEAD
 export * from './components/ActivityTimeline'
 export * from './components/Link'
-=======
 export * from "./components/InviteUser";
->>>>>>> a3053888f0 (feat(user_invitation): add InviteUser UI block and grantable-roles endpoint)

@@ -501,6 +501,19 @@ frappe.ui.Sidebar = class Sidebar {
 				})),
 				{ is_divider: true },
 				{
+					name: "desktop",
+					label: __("Desktop"),
+					icon: "home",
+					onClick: function () {
+						frappe.set_route("/desk");
+					},
+				},
+				...frappe.boot.navbar_settings.settings_dropdown.map((item) => ({
+					...item,
+					label: item.item_label,
+				})),
+				{ is_divider: true },
+				{
 					name: "logout",
 					label: __("Logout"),
 					icon: "logout",

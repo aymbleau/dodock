@@ -104,7 +104,7 @@ class DesktopPage {
 				icon: "support",
 				label: "Community Support",
 				onClick: function () {
-					window.open("https://community.dokos.io/", "_blank");
+					window.open("https://support.frappe.io/help", "_blank");
 				},
 			},
 			{

@@ -1,11 +1,11 @@
-# Copyright (c) 2022, Dokos SAS and contributors
+# Copyright (c) 2026, Frappe Technologies and contributors
 # For license information, please see license.txt
 
 # import frappe
 from frappe.model.document import Document
 
 
-class EventReference(Document):
+class UserWorkspaces(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -18,8 +18,7 @@ class EventReference(Document):
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		reference_docname: DF.DynamicLink
-		reference_doctype: DF.Link
+		workspace: DF.Link | None
 	# end: auto-generated types
 
-	pass
+	_DOCTYPE_NAME = "User Workspaces"

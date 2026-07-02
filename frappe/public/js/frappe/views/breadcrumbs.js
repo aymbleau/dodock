@@ -314,20 +314,6 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
-		this.append_breadcrumb_element(null, frappe.utils.icon("house"), "desk-icon"); // @dokos: home breadcrumb toggles the desktop launcher instead of navigating to /desk
-	},
-
-	setup_desk_icon_handler() {
-		// @dokos: clicking the home/desk breadcrumb icon opens the desktop launcher overlay
-		if (this.desk_icon_handler_setup) return;
-		document.addEventListener("click", (e) => {
-			const link = e.target.closest(".desk-icon");
-			if (link) {
-				e.preventDefault();
-				frappe.desktop_launcher.toggle();
-			}
-		});
-		this.desk_icon_handler_setup = true;
 	},
 
 	toggle(show) {

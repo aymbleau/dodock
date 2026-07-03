@@ -386,73 +386,33 @@ frappe.ui.Sidebar = class Sidebar {
 	}
 
 	setup_user_menu() {
-		const me = this;
 		const $btn = this.wrapper.find(".sidebar-user-button");
 		const $container = this.wrapper.find(".dropdown-navbar-user");
-
-		const theme_item = {
-			name: "toggle-theme",
-			label: __("Theme"),
-			icon: frappe.ui.get_current_theme() === "dark" ? "sun" : "moon",
-			shortcut: "Shift+Ctrl+G",
-			onClick: function () {
-				new frappe.ui.ThemeSwitcher().show();
-			},
-		};
-
-		$container.on("click", function () {
-			theme_item.icon = frappe.ui.get_current_theme() === "dark" ? "sun" : "moon";
-		});
 
 		frappe.ui.create_menu({
 			parent: $container,
 			open_on_top: true,
 			menu_items: [
 				{
-					name: "my-profile",
-					label: __("My Profile"),
-					icon: "user",
+					name: "settings",
+					label: __("Settings"),
+					icon: "settings",
 					onClick: function () {
-						frappe.ui.toolbar.route_to_user();
+						frappe.ui.show_user_settings("profile");
 					},
 				},
 				{
-					name: "session-defaults",
-					label: __("Session Defaults"),
-					icon: "sliders-horizontal",
-					condition: function () {
-						return frappe.boot.session_defaults.length != 0;
-					},
+					name: "workspace-selector",
+					label: __("Manage Workspaces"),
+					icon: "monitor",
 					onClick: function () {
-						frappe.ui.toolbar.setup_session_defaults();
+						new frappe.ui.WorkspacePicker();
 					},
 				},
-				{
-					name: "keyboard-shortcuts",
-					label: __("Keyboard Shortcuts"),
-					icon: "keyboard",
-					shortcut: "Shift+/",
-					onClick: function () {
-						frappe.ui.keys.show_keyboard_shortcut_dialog();
-					},
-				},
-				theme_item,
-				{
-					name: "toggle-full-width",
-					label: __("Toggle Full Width"),
-					icon: "maximize",
-					onClick: function () {
-						frappe.ui.toolbar.toggle_full_width();
-					},
-				},
-				{
-					name: "Notifications Settings",
-					label: __("Notifications Settings"),
-					icon: "bell",
-					onClick: function () {
-						frappe.set_route("Form", "Notification Settings", frappe.session.user);
-					},
-				},
+				...frappe.boot.navbar_settings.settings_dropdown.map((item) => ({
+					...item,
+					label: item.item_label,
+				})),
 				{ is_divider: true },
 				{
 					name: "logout",

@@ -9,10 +9,10 @@
 				{% if (doc.reqd) { %}<span class="text-danger">{% } %}
 				{% if (doc.bold) { %}<b>{% } %}
 				{% if (doc.hidden) { %}
-					<span class="text-muted"><i class="uil uil-eye-slash"></i>{% } %}
-					{% if(doc.fieldtype==="Link") { %}<i class="uil uil-link"></i>{% } %}
-					{% if(doc.in_list_view) { %} <i class="uil uil-list-ui-alt"></i>{% } %}
-					{% if(doc.fieldtype==="Table") { %}<i class="uil uil-table"></i>{% } %}
+					<span class="text-muted">{%= frappe.utils.icon("eye-off", "xs") %}{% } %}
+					{% if(doc.fieldtype==="Link") { %}{%= frappe.utils.icon("link", "xs") %}{% } %}
+                    {% if(doc.in_list_view) { %} {%= frappe.utils.icon("list", "xs") %}{% } %}
+					{% if(doc.fieldtype==="Table") { %}{%= frappe.utils.icon("table", "xs") %}{% } %}
 					{%= doc.label %}
 				{% if (doc.hidden) { %}</span>{% } %}
 				{% if (doc.reqd) { %}</span>{% } %}

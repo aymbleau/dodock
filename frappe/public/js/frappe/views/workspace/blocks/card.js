@@ -2,8 +2,8 @@ import Block from "./block.js";
 export default class Card extends Block {
 	static get toolbox() {
 		return {
-			title: __("Card"),
-			icon: frappe.utils.icon("card", "sm"),
+			title: "Card",
+			icon: frappe.utils.icon("sticky-note", "sm"),
 		};
 	}
 

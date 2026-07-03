@@ -118,7 +118,10 @@ frappe.views.InboxView = class InboxView extends frappe.views.ListView {
 
 	get_meta_html(email) {
 		const attachment = email.has_attachment
-			? `<span class="uil uil-paperclip" title="${__("Has Attachments")}"></span>`
+			? `<span title="${__("Has Attachments")}">${frappe.utils.icon(
+					"paperclip",
+					"sm"
+			  )}</span>`
 			: "";
 
 		let link = "";
@@ -126,24 +129,16 @@ frappe.views.InboxView = class InboxView extends frappe.views.ListView {
 			link = `<a class="text-muted grey"
 				href="${frappe.utils.get_form_link(email.reference_doctype, email.reference_name)}"
 				title="${__("Linked with {0}", [email.reference_doctype])}">
-				<i class="fa fa-link fa-large"></i>
+				${frappe.utils.icon("link", "sm")}
 			</a>`;
 		}
 
 		const communication_date = comment_when(email.communication_date, true);
 		let status =
 			email.status == "Closed"
-				? `<span class="fas fa-check fa-large" title="${__(email.status)}"></span>`
+				? `<span title="${__(email.status)}">${frappe.utils.icon("check", "sm")}</span>`
 				: email.status == "Replied"
-				? `<span class="fas fa-reply fa-large" title="${__(email.status)}"></span>`
-				: email.status == "Open"
-				? `<span class="list-actions">
-					<button class="btn btn-action btn-default btn-xs"
-						data-name="${email.name}" data-idx="${email._idx}"
-						title="${__("Close Email")}">
-						${__("Close")}
-					</button>
-				</span>`
+				? `<span title="${__(email.status)}">${frappe.utils.icon("reply", "sm")}</span>`
 				: "";
 
 		return `

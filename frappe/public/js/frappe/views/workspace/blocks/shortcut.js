@@ -2,8 +2,8 @@ import Block from "./block.js";
 export default class Shortcut extends Block {
 	static get toolbox() {
 		return {
-			title: __("Shortcut"),
-			icon: frappe.utils.icon("shortcut", "sm"),
+			title: "Shortcut",
+			icon: frappe.utils.icon("square-arrow-up-right", "sm"),
 		};
 	}
 

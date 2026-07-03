@@ -12,8 +12,8 @@
 					autocomplete="off"
 					@click.stop
 				/>
-				<button class="clear-button btn-reset px-3" @click="clear_search">
-					<div v-html="frappe.utils.icon('close', 'sm')" />
+				<button class="clear-button btn btn-sm" @click="clear_search">
+					<div v-html="frappe.utils.icon('x', 'sm')" />
 				</button>
 			</div>
 			<div class="combo-box-items">

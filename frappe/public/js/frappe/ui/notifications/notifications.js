@@ -539,10 +539,14 @@ class EventsView extends BaseNotificationsView {
 				// @dokos
 				return `<a class="recent-item event" href="/desk/${frappe.router.slug(
 					this.calendar
-				)}/${event.name}">
-					<div class="event-border" style="border-color: ${event.color}"></div>
+				)}/${frappe.utils.escape_html(event.name)}">
+					<div class="event-border" style="border-color: ${frappe.utils.escape_html(
+						event.color
+					)}"></div>
 					<div class="event-item">
-						<div class="event-subject">${event.title || event[field_map["title"]]}</div>
+						<div class="event-subject">${frappe.utils.escape_html(
+							event.title || event[field_map["title"]]
+						)}</div>
 						<div class="event-time">${time}</div>
 						${participants}
 					</div>

@@ -268,25 +268,25 @@ def load_desktop_data(bootinfo):
 				)
 				continue
 
-		# A workspace belongs to this app if its module is the app's (standard, app-shipped
-		# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
-		# left join so module-less custom workspaces aren't dropped, and keep only public ones --
-		# private workspaces are surfaced separately by the selector's private listing.
-		workspaces = [
-			r[0]
-			for r in (
-				frappe.qb.from_(Workspace)
-				.left_join(Module)
-				.on(Workspace.module == Module.name)
-				.select(Workspace.name)
-				.where(
-					((Module.app_name == app_name) | (Workspace.app == app_name)) & (Workspace.public == 1)
+			# A workspace belongs to this app if its module is the app's (standard, app-shipped
+			# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
+			# left join so module-less custom workspaces aren't dropped, and keep only public ones --
+			# private workspaces are surfaced separately by the selector's private listing.
+			workspaces = [
+				r[0]
+				for r in (
+					frappe.qb.from_(Workspace)
+					.left_join(Module)
+					.on(Workspace.module == Module.name)
+					.select(Workspace.name)
+					.where(
+						((Module.app_name == app_name) | (Workspace.app == app_name)) & (Workspace.public == 1)
+					)
+					.run()
 				)
-				.run()
-			)
+			]
 
-		bootinfo.app_data.append(
-			dict(
+			app_row = dict(  # @dokos
 				# whether the app opts into the apps screen via the add_to_apps_screen hook
 				on_apps_screen=bool(apps),
 				app_name=app_info.get("name") or app_name,

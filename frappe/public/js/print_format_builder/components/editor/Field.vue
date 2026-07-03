@@ -434,6 +434,77 @@ function format_cell(row, col) {
 	}
 }
 
+// ── Merged cell helpers ────────────────────────────────────
+// Image fieldtypes that store a URL directly, so they can float left.
+const MERGE_IMAGE_FIELDTYPES = new Set(["Attach Image", "Attach"]);
+
+// The column's own field is always the implicit first (primary) line;
+// col.merged_fields holds only the extra fields merged in beside it.
+function merged_fields(col) {
+	const extra = (col.merged_fields || []).filter((mf) => mf && mf.fieldname);
+	if (!extra.length) return [];
+	return [{ fieldname: col.fieldname, fieldtype: col.fieldtype, style: "primary" }, ...extra];
+}
+
+function has_merge(col) {
+	return (col.merged_fields || []).length > 0;
+}
+
+// The first merged field that is an image — rendered on the left.
+function image_merge(col) {
+	return merged_fields(col).find((mf) => MERGE_IMAGE_FIELDTYPES.has(mf.fieldtype)) || null;
+}
+
+// Remaining fields render as stacked text lines.
+function text_merges(col) {
+	const img = image_merge(col);
+	return merged_fields(col).filter((mf) => mf.fieldname !== img?.fieldname);
+}
+
+// Format a merged sub-field using its own child docfield definition.
+// Merged lines are plain text, so strip any HTML kept for rich-text
+// fields (Text Editor / Long Text) down to its text content.
+function format_merged(row, fieldname) {
+	const dcol = frappe.meta.get_docfield(props.df.options, fieldname) || {
+		fieldname,
+		fieldtype: "Data",
+	};
+	const val = format_cell(row, dcol);
+	if (typeof val === "string" && val.includes("<")) {
+		const tmp = document.createElement("div");
+		tmp.innerHTML = val;
+		return (tmp.textContent || tmp.innerText || "").trim();
+	}
+	return val;
+}
+
+function cell_image(col, row) {
+	const img = image_merge(col);
+	const v = img ? row[img.fieldname] : null;
+	return typeof v === "string" && v ? v : null;
+}
+
+function thumb_box(col) {
+	const s = (col.image_size || 40) + "px";
+	return { width: s, height: s };
+}
+
+// Initials fallback (abbr + coloured box) when an image field is merged
+// but the row has no image. Colour keyed off the first text field.
+function thumb(col, row) {
+	const raw = String(row[text_merges(col)[0]?.fieldname] ?? "");
+	const hue = thumb_hue(raw);
+	return {
+		abbr: frappe.get_abbr(raw) || "?",
+		style: {
+			...thumb_box(col),
+			fontSize: Math.round((col.image_size || 40) * 0.4) + "px",
+			background: `hsl(${hue}, 65%, 92%)`,
+			color: `hsl(${hue}, 55%, 35%)`,
+		},
+	};
+}
+
 function select_field() {
 	store.selected_field.value = props.df;
 	store.selected_letterhead.value = false;

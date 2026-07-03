@@ -1423,13 +1423,13 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			has_comments ? "" : "zero",
 		].join(" ");
 		const comment_icon = has_unseen_communications
-			? "es-line-discussions"
-			: "es-line-chat-alt";
+			? "message-circle-more"
+			: "message-circle"; // @dokos: distinct icon when there are unseen communications
 
 		let comment_count = null;
 		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
-			comment_count = `<span class="comment-count d-flex align-items-center">
-				${frappe.utils.icon("message-circle")}
+			comment_count = `<span class="comment-count d-flex align-items-center ${comment_classes_dokos}">
+				${frappe.utils.icon(comment_icon /*@dokos*/)}
 				${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}
 			</span>`;
 		}

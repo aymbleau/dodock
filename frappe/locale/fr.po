@@ -18131,10 +18131,19 @@ msgstr "Thème clair"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
-#: frappe/public/js/frappe/list/base_list.js:1376
-#: frappe/public/js/frappe/ui/filters/filter.js:18
 msgid "Like"
 msgstr "Comme"
+
+#: frappe/public/js/frappe/list/base_list.js:1384
+#: frappe/public/js/frappe/ui/filters/filter.js:18
+msgctxt "Filter operator"
+msgid "Like"
+msgstr "Contient"
+
+#: frappe/public/js/frappe/ui/filters/filter.js:19
+msgctxt "Filter operator"
+msgid "Not Like"
+msgstr "Ne contient pas"
 
 #: frappe/desk/like.py:95
 msgid "Liked"

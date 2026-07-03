@@ -21,3 +21,4 @@ export * from "./components/TableMultiSelect";
 export * from "./components/Notifications";
 export * from './components/ActivityTimeline'
 export * from './components/Link'
+export * from "./components/InviteUser";

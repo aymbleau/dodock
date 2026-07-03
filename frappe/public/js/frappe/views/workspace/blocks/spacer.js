@@ -2,8 +2,8 @@ import Block from "./block.js";
 export default class Spacer extends Block {
 	static get toolbox() {
 		return {
-			title: __("Spacer"),
-			icon: frappe.utils.icon("spacer", "sm"),
+			title: "Spacer",
+			icon: frappe.utils.icon("separator-horizontal", "sm"),
 		};
 	}
 
@@ -38,7 +38,7 @@ export default class Spacer extends Block {
 			this.add_new_block_button();
 
 			frappe.utils.add_custom_button(
-				frappe.utils.icon("drag", "xs"),
+				frappe.utils.icon("grip", "xs"),
 				null,
 				"drag-handle",
 				__("Drag"),

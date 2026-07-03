@@ -113,40 +113,22 @@ export default class GridPagination {
 		}
 	}
 
-	get_pagination_elements() {
-		// @dokos
-		const page_indicator = $(`<div class="page-text">
-			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
-			<span>${__("of")}</span>
-			<span class="total-page-number page-number">${this.total_pages}</span>
-		</div>`);
-		const first_button = $(`<button class="btn btn-secondary btn-xs first-page">
-			<span class="first-page-icon">&laquo;</span>
-			<span>${__("First")}</span>
-		</button>`);
-		const prev_button = $(`<button class="btn btn-secondary btn-xs prev-page">
-			${frappe.utils.icon("left", "xs")}
-		</button>`);
-		const next_button = $(`<button class="btn btn-secondary btn-xs next-page">
-			${frappe.utils.icon("right", "xs")}
-		</button>`);
-		const last_button = $(`<button class="btn btn-secondary btn-xs last-page">
-			<span>${__("Last")}</span>
-			<span class="last-page-icon">&raquo;</span>
-		</button>`);
+	get_pagination_html() {
+		let page_text_html = `<div class="page-text">
+				<input class="current-page-number page-number" type="text" value="${__(this.page_index)}"/>
+				<span>${__("of")}</span>
+				<span class="total-page-number page-number"> ${__(this.total_pages)} </span>
+			</div>`;
 
-		return $.makeArray([first_button, prev_button, page_indicator, next_button, last_button]);
-	}
-
-	update_pagination_buttons() {
-		// @dokos
-		if (!this.first_page_button) return;
-		const can_go_prev = this.page_index > 1; // can go left = can go to first page
-		const can_go_next = this.page_index < this.total_pages; // can go left = can go to first page
-		this.first_page_button.prop("disabled", !can_go_prev);
-		this.prev_page_button.prop("disabled", !can_go_prev);
-		this.next_page_button.prop("disabled", !can_go_next);
-		this.last_page_button.prop("disabled", !can_go_next);
+		return $(`<button class="btn btn-secondary btn-xs first-page"">
+				<span>${__("First")}</span>
+			</button>
+			<button class="btn btn-secondary btn-xs prev-page">${frappe.utils.icon("chevron-left")}</button>
+			${page_text_html}
+			<button class="btn btn-secondary btn-xs next-page">${frappe.utils.icon("chevron-right")}</button>
+			<button class="btn btn-secondary btn-xs last-page">
+				<span>${__("Last")}</span>
+			</button>`);
 	}
 
 	render_next_page() {

@@ -570,11 +570,11 @@ frappe.ui.Slides = class Slides {
 			return;
 		}
 
-		const shouldRemakeAll =
-			this.$slide_progress.find(".slide-step").length !== this.slide_instances.length;
-		if (shouldRemakeAll) {
-			this.$slide_progress.empty();
-		}
+		this.slides.map((slide, id) => {
+			let $dot = $(`<div class="slide-step">
+				<div class="slide-step-indicator"></div>
+				<div class="slide-step-complete">${frappe.utils.icon("check", "xs")}</div>
+			</div>`).attr({ "data-step-id": id });
 
 		const states = [];
 		const counts = {

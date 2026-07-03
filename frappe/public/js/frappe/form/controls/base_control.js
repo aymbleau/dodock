@@ -35,9 +35,7 @@ frappe.ui.form.Control = class BaseControl {
 			.attr("data-fieldname", this.df.fieldname);
 		this.wrapper = this.$wrapper.get(0);
 		this.wrapper.fieldobj = this; // reference for event handlers
-		this.tooltip = $(
-			`<span class="tooltip-content">${this.df.fieldname}</span>`
-		);
+		this.tooltip = $(`<span class="tooltip-content">${this.df.fieldname}</span>`);
 		this.$wrapper.append(this.tooltip);
 
 		this.tooltip.on("click", (e) => {
@@ -188,7 +186,7 @@ frappe.ui.form.Control = class BaseControl {
 		const translation_btn = `<a class="btn-translation no-decoration text-muted" title="${__(
 			"Open Translation"
 		)}">
-				<i class="uil uil-globe"></i>
+				${frappe.utils.icon("globe", "sm")}
 			</a>`;
 
 		$(translation_btn)

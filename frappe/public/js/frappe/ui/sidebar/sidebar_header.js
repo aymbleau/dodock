@@ -157,8 +157,10 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 		});
 
 		return {
-			folder_map: folder_map,
-			sibling_icons: sibling_icons,
+			name: "apps",
+			label: __("Apps"),
+			icon: "layout-grid",
+			items,
 		};
 	}
 	sort_icons(desktop_icons) {

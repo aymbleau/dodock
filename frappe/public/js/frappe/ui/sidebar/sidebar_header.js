@@ -234,6 +234,7 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 		this.dropdown_menu = this.wrapper.find(".sidebar-header-menu");
 		this.$header_title = this.wrapper.find(".header-title");
 		this.$drop_icon = this.wrapper.find(".drop-icon");
+		this.toggle_width(this.sidebar.sidebar_expanded);
 	}
 	set_header_icon() {
 		let desktop_icon = this.get_desktop_icon_by_label(this.sidebar.sidebar_title);

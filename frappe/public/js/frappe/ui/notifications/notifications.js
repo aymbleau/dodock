@@ -509,20 +509,20 @@ class EventsView extends BaseNotificationsView {
 
 				const color = event.color || event[field_map["color"]] || "#024a70";
 
-				// REDESIGN-TODO: Add Participants to get_events query
-				let participants = "";
-				if (event.participants) {
-					participants = frappe.avatar_group(event.participants, 3);
+				// REDESIGN-TODO: Add location to calendar field
+				let location = "";
+				if (event.location) {
+					location = `, ${frappe.utils.escape_html(event.location)}`;
 				}
-				// @dokos
-				return `<a class="recent-item event" href="/desk/${frappe.router.slug(
-					this.calendar
-				)}/${event.name}">
-					<div class="event-border" style="border-color: ${event.color}"></div>
+
+				return `<a class="recent-item event" href="/desk/event/${frappe.utils.escape_html(
+					event.name
+				)}">
+					<div class="event-border" style="border-color: ${frappe.utils.escape_html(event.color)}"></div>
 					<div class="event-item">
-						<div class="event-subject">${event.title || event[field_map["title"]]}</div>
-						<div class="event-time">${time}</div>
-						${participants}
+						<div class="event-subject">${frappe.utils.escape_html(event.subject)}</div>
+						<div class="event-time">${time}${location}</div>
+						${particpants}
 					</div>
 				</a>`;
 			};

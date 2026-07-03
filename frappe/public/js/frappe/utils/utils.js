@@ -262,7 +262,7 @@ Object.assign(frappe.utils, {
 	},
 
 	escape_html: function (txt) {
-		if (!txt) return "";
+		if (txt == null) return ""; // null or undefined, but keep 0 / false
 		let escape_html_mapping = {
 			"&": "&amp;",
 			"<": "&lt;",
@@ -1422,6 +1422,8 @@ Object.assign(frappe.utils, {
 		},
 		image_path: "/assets/frappe/images/leaflet/",
 	},
+	// @dokos: Workspace Sidebar routing — dokos-only helper used by sidebar_header,
+	// awesome_bar and breadcrumbs. Do not drop when porting upstream utils.js.
 	get_route_for_icon(desktop_icon) {
 		let route;
 		if (!desktop_icon) return;
@@ -1481,7 +1483,7 @@ Object.assign(frappe.utils, {
 		return route;
 	},
 	desktop_icon(label, color, size) {
-		let letter = label.charAt(0).toUpperCase();
+		let letter = frappe.utils.escape_html(label.charAt(0).toUpperCase());
 		let icon_size = size ? size : "md";
 		let opacity_hex = "1A";
 		let icon_html = $(`

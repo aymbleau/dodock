@@ -156,9 +156,6 @@ class Event(WebsiteGenerator):
 		if len(self.route) >= 140:
 			self.route = self.route[:130] + "-" + frappe.generate_hash(length=8)
 
-		if self.google_meet_link and not self.google_meet_link.startswith("https://"):
-			self.google_meet_link = ""
-
 	def before_save(self):
 		if self.google_calendar and not self.google_calendar_id:
 			self.google_calendar_id = frappe.db.get_value(

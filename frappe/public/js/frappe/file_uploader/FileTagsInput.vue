@@ -39,7 +39,7 @@ onMounted(() => {
 			const el = $("<li></li>").data("item.autocomplete", item).get(0);
 			el.append(item.label);
 			if (editor.tagsList.includes(item.value)) {
-				el.innerHTML += " " + frappe.utils.icon("tick");
+				el.innerHTML += " " + frappe.utils.icon("check");
 			}
 			return el;
 		},

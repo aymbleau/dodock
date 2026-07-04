@@ -279,7 +279,8 @@ def load_desktop_data(bootinfo):
 					.on(Workspace.module == Module.name)
 					.select(Workspace.name)
 					.where(
-						((Module.app_name == app_name) | (Workspace.app == app_name)) & (Workspace.public == 1)
+						((Module.app_name == app_name) | (Workspace.app == app_name))
+						& (Workspace.public == 1)
 					)
 					.run()
 				)
@@ -539,6 +540,7 @@ def get_authored_sidebar_items(workspace_names):
 			"label",
 			"link_type",
 			"link_to",
+			"doc_view",  # @dokos
 			"icon",
 			"child",
 			"indent",
@@ -698,6 +700,7 @@ def add_sidebar_entry(
 			"label": _(item.label),
 			"link_to": item.link_to,
 			"link_type": item.link_type,
+			"doc_view": item.doc_view,  # @dokos
 			"type": item.type,
 			"icon": item.icon,
 			"child": item.child,

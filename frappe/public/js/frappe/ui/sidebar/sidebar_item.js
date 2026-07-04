@@ -48,6 +48,11 @@ frappe.ui.sidebar_item.get_route = function (item, edit_mode = false) {
 			name: item.link_to,
 			tab: item.tab,
 		};
+		if (item.doc_view) {
+			// @dokos: doc_view drives which DocType view (Calendar, Planning, Kanban...)
+			// the link opens; preserve it over the "List" fallbacks below.
+			args.doc_view = item.doc_view;
+		}
 		if (item.filters) {
 			let filters_json = JSON.parse(
 				frappe.utils.get_filter_as_json(JSON.parse(item.filters))
@@ -58,11 +63,11 @@ frappe.ui.sidebar_item.get_route = function (item, edit_mode = false) {
 				}
 			}
 			if (item.link_type == "DocType") {
-				args.doc_view = "List";
+				args.doc_view = args.doc_view || "List";
 				args.route_options = filters_json;
 			}
 		} else if (item.route_options && item.link_type == "DocType") {
-			args.doc_view = "List";
+			args.doc_view = args.doc_view || "List";
 			args.route_options = JSON.parse(item.route_options);
 		}
 		path = frappe.utils.generate_route(args);

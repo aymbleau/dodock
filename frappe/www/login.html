@@ -8,9 +8,11 @@
 {% if not disable_user_pass_login or (ldap_settings and ldap_settings.enabled) %}
 <div class="page-card-body">
 	<div class="login-error-banner">
-		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-			<use href="#es-line-alert-triangle"></use>
-		</svg>
+		<div class="flex align-items-center justify-content-center">
+			<svg class="icon icon-sm" xmlns="http://www.w3.org/2000/svg">
+				<use href="#icon-triangle-alert"></use>
+			</svg>
+		</div>
 		<span></span>
 	</div>
 	<div class="form-group">
@@ -19,9 +21,8 @@
 			<input type="text" id="login_email" class="form-control"
 				placeholder="{% if login_name_placeholder %}{{ login_name_placeholder  }}{% else %}{{ _('jane@example.com') }}{% endif %}"
 				required autofocus autocomplete="username">
-
-			<svg class="field-icon email-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path fill="var(--icon-stroke,currentColor)" fill-rule="evenodd" d="M3.5 2A2.5 2.5 0 0 0 1 4.5v7A2.5 2.5 0 0 0 3.5 14h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 12.5 2h-9ZM14 5.169V4.5A1.5 1.5 0 0 0 12.5 3h-9A1.5 1.5 0 0 0 2 4.5v.669l5.805 2.456a.5.5 0 0 0 .39 0L14 5.169ZM2 6.254V11.5A1.5 1.5 0 0 0 3.5 13h9a1.5 1.5 0 0 0 1.5-1.5V6.254L8.584 8.546a1.5 1.5 0 0 1-1.168 0L2 6.254Z" clip-rule="evenodd"/>
+			<svg class="icon icon-sm field-icon email-icon" xmlns="http://www.w3.org/2000/svg">
+				<use href="#icon-mail"></use>
 			</svg>
 		</div>
 		<p class="field-error"></p>
@@ -33,11 +34,12 @@
 			<input type="password" id="login_password" class="form-control" placeholder="•••••"
 				autocomplete="current-password" required>
 
-			<svg class="field-icon password-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path fill="var(--icon-stroke,currentColor)" fill-rule="evenodd" d="M10 4v1H6V4a2 2 0 1 1 4 0ZM5 5V4a3 3 0 0 1 6 0v1h1a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 12 15H4a2.5 2.5 0 0 1-2.5-2.5v-5A2.5 2.5 0 0 1 4 5h1Zm6 1H4a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12 6h-1Z" clip-rule="evenodd"/>
+			<svg class="icon icon-sm field-icon password-icon"
+				xmlns="http://www.w3.org/2000/svg">
+					<use href="#icon-lock"></use>
 			</svg>
-			<svg toggle="#login_password" class="toggle-password" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<use href="#es-line-preview"></use>
+			<svg toggle="#login_password" class="icon icon-sm toggle-password" xmlns="http://www.w3.org/2000/svg">
+					<use href="#icon-eye"></use>
 				</svg>
 		</div>
 		<p class="field-error"></p>
@@ -171,9 +173,9 @@
 						<div class="email-field">
 							<input type="email" id="forgot_email" class="form-control"
 								placeholder="{{ _('jane@example.com') }}" required autofocus autocomplete="username">
-							<svg class="field-icon email-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
+							<svg class="icon icon-sm field-icon email-icon"
 								xmlns="http://www.w3.org/2000/svg">
-								<use class="es-lock" href="#es-line-email"></use>
+								<use href="#icon-mail"></use>
 							</svg>
 						</div>
 						<p class="field-error"></p>
@@ -196,8 +198,8 @@
 			<form class="form-signin form-login-with-email-link hide" role="form" novalidate>
 				<div class="page-card-body">
 					<div class="login-success-banner">
-						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<use href="#es-line-alert-circle"></use>
+						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm">
+							<use href="#icon-circle-alert"></use>
 						</svg>
 						<span>{{ _("Please check your email.") }}</span>
 					</div>
@@ -206,9 +208,9 @@
 						<div class="email-field">
 							<input type="email" id="login_with_email_link_email" class="form-control"
 								placeholder="{{ _('jane@example.com') }}" required autofocus autocomplete="username">
-							<svg class="field-icon email-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
+							<svg class="icon icon-sm field-icon email-icon"
 								xmlns="http://www.w3.org/2000/svg">
-								<use class="es-lock" href="#es-line-email"></use>
+								<use href="#icon-mail"></use>
 							</svg>
 						</div>
 						<p class="field-error"></p>

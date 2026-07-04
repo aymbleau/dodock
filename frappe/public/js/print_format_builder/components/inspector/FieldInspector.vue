@@ -47,7 +47,7 @@
 			class="pfb-inspector-empty"
 		>
 			<svg class="icon icon-md text-muted" style="margin-bottom: 8px">
-				<use href="#icon-cursor-text"></use>
+				<use href="#icon-text-cursor"></use>
 			</svg>
 			<p class="text-muted">{{ __("Click a field to edit its properties") }}</p>
 		</div>

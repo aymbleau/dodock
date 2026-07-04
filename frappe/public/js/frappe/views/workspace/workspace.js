@@ -194,7 +194,7 @@ frappe.views.Workspace = class Workspace {
 					menu_items: [
 						{
 							label: "Edit",
-							icon: "edit",
+							icon: "pencil",
 							onClick: async () => {
 								if (!this.editor || !this.editor.readOnly) return;
 								this.is_read_only = false;
@@ -214,6 +214,24 @@ frappe.views.Workspace = class Workspace {
 							onClick: () => this.initialize_new_page(),
 							condition: () => {
 								return this.has_create_access;
+							},
+						},
+						{
+							label: "Manage",
+							icon: "settings",
+							onClick: () => this.open_workspace_manager(current_page),
+							condition: () => {
+								// available whenever the user can manage at least one workspace
+								// (a Workspace Manager, or anyone with their own private pages)
+								return this.workspaces.some((p) => p.is_editable);
+							},
+						},
+						{
+							label: "Reset to Standard",
+							icon: "rotate-ccw",
+							onClick: () => this.reset_workspace_customization(current_page),
+							condition: () => {
+								return current_page.is_customized && this.has_access;
 							},
 						},
 					],
@@ -264,7 +282,7 @@ frappe.views.Workspace = class Workspace {
 			this.wrapper.find(".workspace-title").html(__(this._page.title));
 			this.wrapper
 				.find(".workspace-icon")
-				.html(frappe.utils.icon(this._page.icon || "folder-normal", "md"));
+				.html(frappe.utils.icon(this._page.icon || "folder", "md"));
 
 			localStorage.current_page = current_page.name;
 			localStorage.is_current_page_public = current_page.public ? "true" : "false";
@@ -326,6 +344,287 @@ frappe.views.Workspace = class Workspace {
 		} else {
 			this.body.find(".btn-new-workspace").addClass("hide");
 		}
+	}
+
+	add_hidden_notice_in_content(page) {
+		// A hidden workspace is dropped from everyone else's sidebar; a Workspace Manager
+		// still sees it. Prepend a display-only text block explaining why. The sentinel
+		// span lets save_page() strip it so it is never persisted into the workspace.
+		if (!page.is_hidden || !this.has_access) return;
+		if (
+			this.content.some(
+				(b) => b.type == "paragraph" && b.data?.text?.includes(HIDDEN_NOTICE_MARKER)
+			)
+		) {
+			return;
+		}
+		this.content.unshift({
+			type: "paragraph",
+			data: {
+				text: `<span class="${HIDDEN_NOTICE_MARKER}">${__(
+					"This workspace is hidden from other users. You can see it because you're a Workspace Manager."
+				)}</span>`,
+				col: "12",
+			},
+		});
+	}
+
+	open_workspace_manager(current_page) {
+		// Two-pane manager: the list of workspaces the user can manage on the left, the
+		// selected workspace's access / appearance settings on the right. Replaces the
+		// old "route to the Workspace / Workspace Customization form" flow.
+		//
+		// The list comes from the server, not `frappe.boot.workspaces`: the bootinfo only
+		// carries the user's *own* private workspaces, but a Workspace Manager manages every
+		// workspace (including other users' private ones).
+		frappe
+			.call({
+				method: "frappe.desk.doctype.workspace.workspace.get_manageable_workspaces",
+			})
+			.then((r) => {
+				const manageable = r.message || [];
+				if (!manageable.length) return;
+
+				// Standard = public app-shipped, Custom = public but user-created,
+				// Private = per-user workspaces.
+				const groups = [
+					{ label: __("Standard"), filter: (p) => p.public && p.standard },
+					{ label: __("Custom"), filter: (p) => p.public && !p.standard },
+					{ label: __("Private"), filter: (p) => !p.public },
+				];
+				const tabs = [];
+				groups.forEach(({ label, filter }) => {
+					const pages = manageable.filter(filter);
+					if (pages.length) {
+						tabs.push({
+							group: label,
+							items: pages.map((p) => this.workspace_manager_item(p)),
+						});
+					}
+				});
+
+				const has_current =
+					current_page && manageable.some((p) => p.name === current_page.name);
+				this.workspace_manager = new frappe.ui.SettingsDialog({
+					title: __("Manage Workspaces"),
+					tabs,
+					default_tab: has_current ? current_page.name : undefined,
+				});
+				this.workspace_manager.show();
+			});
+	}
+
+	workspace_manager_item(page) {
+		// a manager may see private workspaces owned by other users -- label whose they are
+		const owned_by_other =
+			!page.public && page.for_user && page.for_user !== frappe.session.user;
+		const label = owned_by_other ? `${__(page.title)} (${page.for_user})` : __(page.title);
+		return {
+			id: page.name,
+			label,
+			icon: page.icon || "layout-grid",
+			render: (panel) => this.render_workspace_manager_panel(panel, page),
+		};
+	}
+
+	render_workspace_manager_panel(panel, page) {
+		panel.set_header({ title: __(page.title) });
+		panel.body.html(`<div class="text-muted">${__("Loading...")}</div>`);
+
+		frappe
+			.call({
+				method: "frappe.desk.doctype.workspace.workspace.get_workspace_settings",
+				args: { name: page.name },
+			})
+			.then((r) => {
+				const settings = r.message;
+				if (!settings) return;
+
+				const actions = [];
+				if (!settings.standard) {
+					actions.push({
+						label: __("Delete"),
+						class: "btn-danger",
+						click: () => this.delete_workspace_from_manager(page),
+					});
+				}
+				actions.push({
+					label: __("Save"),
+					primary: true,
+					click: (p) => this.save_workspace_from_manager(p, settings),
+				});
+
+				panel.set_view({
+					title: __(settings.title),
+					description: settings.standard
+						? __(
+								"A standard workspace is shipped by the app; changes are saved as customizations."
+						  )
+						: __("Control who can see this workspace and how it appears."),
+					actions,
+					fields: this.workspace_manager_fields(settings),
+				});
+			});
+	}
+
+	workspace_manager_fields(settings) {
+		const access_to_label = {
+			private: ACCESS_PRIVATE,
+			group: ACCESS_GROUP,
+			public: ACCESS_PUBLIC,
+		};
+		// A standard workspace's `public` flag is app-owned, so it can only ever be shared
+		// (open to everyone or gated to a group). Custom workspaces get the full range, but
+		// only a Workspace Manager may make one public.
+		let access_options;
+		if (settings.standard) {
+			access_options = [ACCESS_GROUP, ACCESS_PUBLIC];
+		} else if (this.has_access) {
+			access_options = [ACCESS_PRIVATE, ACCESS_GROUP, ACCESS_PUBLIC];
+		} else {
+			access_options = [ACCESS_PRIVATE];
+		}
+
+		const role_rows = (settings.roles || []).map((role) => ({ role }));
+
+		return [
+			{
+				label: __("Title"),
+				fieldname: "title",
+				fieldtype: "Data",
+				default: settings.title,
+				reqd: 1,
+				read_only: settings.standard ? 1 : 0,
+				description: settings.standard
+					? __("The title of a standard workspace is managed by the app.")
+					: "",
+			},
+			{
+				label: __("Icon"),
+				fieldname: "icon",
+				fieldtype: "Icon",
+				default: settings.icon,
+			},
+			{
+				label: __("Access"),
+				fieldname: "access",
+				fieldtype: "Select",
+				options: access_options,
+				default: access_to_label[settings.access] || access_options[0],
+				reqd: 1,
+				description: __("Who can see this workspace"),
+			},
+			{
+				label: __("Roles"),
+				fieldname: "roles",
+				fieldtype: "Table",
+				depends_on: `eval:doc.access=='${ACCESS_GROUP}'`,
+				description: __("Users with any of these roles can see this workspace"),
+				data: role_rows,
+				get_data: () => role_rows,
+				fields: [
+					{
+						label: __("Role"),
+						fieldname: "role",
+						fieldtype: "Link",
+						options: "Role",
+						in_list_view: 1,
+						reqd: 1,
+					},
+				],
+			},
+		];
+	}
+
+	save_workspace_from_manager(panel, settings) {
+		const values = panel.get_values();
+		if (!values) return;
+
+		const label_to_access = {
+			[ACCESS_PRIVATE]: "private",
+			[ACCESS_GROUP]: "group",
+			[ACCESS_PUBLIC]: "public",
+		};
+		const access = label_to_access[values.access];
+		const roles =
+			access === "group" ? (values.roles || []).map((r) => r.role).filter(Boolean) : [];
+
+		frappe.call({
+			method: "frappe.desk.doctype.workspace.workspace.update_workspace_settings",
+			args: {
+				name: settings.name,
+				title: values.title,
+				icon: values.icon,
+				access,
+				roles,
+			},
+			freeze: true,
+			callback: (r) => {
+				if (!r.message) return;
+				this.apply_manager_changes(r.message);
+				frappe.show_alert({ message: __("Workspace updated"), indicator: "green" });
+				this.workspace_manager && this.workspace_manager.hide();
+			},
+		});
+	}
+
+	delete_workspace_from_manager(page) {
+		frappe.confirm(
+			__("Delete the <b>{0}</b> workspace? This cannot be undone.", [__(page.title)]),
+			() => {
+				frappe.call({
+					method: "frappe.desk.doctype.workspace.workspace.delete_page",
+					args: { name: page.name },
+					freeze: true,
+					callback: (r) => {
+						if (!r.message) return;
+						this.apply_manager_changes(r.message);
+						frappe.show_alert({
+							message: __("Workspace {0} deleted", [__(page.title)]),
+							indicator: "green",
+						});
+						this.workspace_manager && this.workspace_manager.hide();
+					},
+				});
+			}
+		);
+	}
+
+	apply_manager_changes(message) {
+		// Refresh the cached workspace + sidebar payloads and re-render, mirroring create_page.
+		frappe.boot.workspaces = message.workspace_pages;
+		this.workspaces = frappe.boot.workspaces.pages;
+		this.setup_pages(frappe.boot.workspaces.pages);
+		frappe.boot.workspace_sidebar_item = message.sidebar_items;
+		this.reload();
+		// reload() re-derives the current page synchronously; re-render its sidebar so a rename
+		// or visibility change is reflected in the shell.
+		if (frappe.app.sidebar && this._page) {
+			frappe.app.sidebar.setup(this._page.name);
+		}
+	}
+
+	reset_workspace_customization(page) {
+		frappe.confirm(
+			__(
+				"Reset <b>{0}</b> to the standard, app-shipped version? This removes all site customizations.",
+				[__(page.title)]
+			),
+			() => {
+				frappe.call({
+					method: "frappe.desk.doctype.workspace_customization.workspace_customization.reset_workspace_customization",
+					args: { workspace: page.name },
+					freeze: true,
+					callback: () => {
+						frappe.show_alert({
+							message: __("Workspace reset to standard"),
+							indicator: "green",
+						});
+						this.reload();
+					},
+				});
+			}
+		);
 	}
 
 	initialize_editorjs_undo() {

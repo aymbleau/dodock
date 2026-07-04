@@ -114,7 +114,7 @@ export default class GridPagination {
 	}
 
 	get_pagination_elements() {
-		// @dokos
+		// @dokos: dokos ships First/Last page navigation for grids
 		const page_indicator = $(`<div class="page-text">
 			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
 			<span>${__("of")}</span>
@@ -125,10 +125,10 @@ export default class GridPagination {
 			<span>${__("First")}</span>
 		</button>`);
 		const prev_button = $(`<button class="btn btn-secondary btn-xs prev-page">
-			${frappe.utils.icon("left", "xs")}
+			${frappe.utils.icon("chevron-left", "xs")}
 		</button>`);
 		const next_button = $(`<button class="btn btn-secondary btn-xs next-page">
-			${frappe.utils.icon("right", "xs")}
+			${frappe.utils.icon("chevron-right", "xs")}
 		</button>`);
 		const last_button = $(`<button class="btn btn-secondary btn-xs last-page">
 			<span>${__("Last")}</span>
@@ -141,8 +141,8 @@ export default class GridPagination {
 	update_pagination_buttons() {
 		// @dokos
 		if (!this.first_page_button) return;
-		const can_go_prev = this.page_index > 1; // can go left = can go to first page
-		const can_go_next = this.page_index < this.total_pages; // can go left = can go to first page
+		const can_go_prev = this.page_index > 1;
+		const can_go_next = this.page_index < this.total_pages;
 		this.first_page_button.prop("disabled", !can_go_prev);
 		this.prev_page_button.prop("disabled", !can_go_prev);
 		this.next_page_button.prop("disabled", !can_go_next);

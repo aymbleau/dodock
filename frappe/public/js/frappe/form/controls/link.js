@@ -14,11 +14,11 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
-				<button type="button" tabIndex='-1' class="btn-clear btn-reset">
-					${frappe.utils.icon("x", "sm")}
-				</button>
-				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-up-right", "sm")}
+				<a class="btn-clear" style="display: inline-flex;" title="${__("Clear Link")}">
+					${frappe.utils.icon("x", "xs")}
+				</a>
+				<a class="btn-open" style="display: inline-flex;" title="${__("Open Link")}">
+					${frappe.utils.icon("arrow-right", "xs")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);
@@ -657,7 +657,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 						r.message.push({
 							html:
 								"<span class='link-option'>" +
-								"<i class='fa fa-plus' style='margin-right: 5px;'></i> " +
+								frappe.utils.icon("plus", "sm", "", "margin-right: 5px;") +
+								" " +
 								__("Create a new {0}", [__(this.get_options())]) +
 								"</span>",
 							label: __("Create a new {0}", [__(this.get_options())]),
@@ -681,7 +682,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 						r.message.push({
 							html:
 								"<span class='link-option'>" +
-								"<i class='fa fa-search' style='margin-right: 5px;'></i> " +
+								frappe.utils.icon("search", "sm", "", "margin-right: 5px;") +
+								" " +
 								__("Advanced Search") +
 								"</span>",
 							label: __("Advanced Search"),

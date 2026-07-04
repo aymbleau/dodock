@@ -283,7 +283,7 @@ class NotificationsView extends BaseNotificationsView {
 		let user_avatar = frappe.avatar(user, "avatar-medium user-avatar");
 
 		let mark_as_read_btn = `<div class="mark-as-read" title="${__("Mark as Read")}">
-			${frappe.utils.icon("tick", "xs")}
+			${frappe.utils.icon("check", "xs")}
 		</div>`;
 		let item_html = $(`<a class="recent-item notification-item ${read_class}"
 				href="${doc_link}"

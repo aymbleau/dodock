@@ -205,7 +205,7 @@
 			<div class="field-preview-actions">
 				<div
 					class="drag-handle field-drag-handle"
-					v-html="frappe.utils.icon('drag', 'xs')"
+					v-html="frappe.utils.icon('grip', 'xs')"
 				></div>
 				<button
 					class="es-button"
@@ -228,7 +228,7 @@
 			>
 				<div
 					class="drag-handle field-drag-handle"
-					v-html="frappe.utils.icon('drag', 'xs')"
+					v-html="frappe.utils.icon('grip', 'xs')"
 				></div>
 				<div class="field-body">
 					<div class="field-content">
@@ -263,7 +263,7 @@
 								data-variant="ghost"
 								data-icon-button="true"
 								@click.stop="edit_html"
-								v-html="frappe.utils.icon('edit', 'sm')"
+								v-html="frappe.utils.icon('pencil', 'sm')"
 							></button>
 							<button
 								class="es-button"

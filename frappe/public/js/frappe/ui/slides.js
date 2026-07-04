@@ -595,7 +595,7 @@ frappe.ui.Slides = class Slides {
 			if (!$dot || $dot.length === 0) {
 				$dot = $(`<div class="slide-step">
 					<div class="slide-step-indicator"></div>
-					<div class="slide-step-complete">${frappe.utils.icon("tick", "xs")}</div>
+					<div class="slide-step-complete">${frappe.utils.icon("check", "xs")}</div>
 				</div>`).attr({ "data-step-id": id });
 				this.$slide_progress.append($dot);
 			}

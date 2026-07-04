@@ -3,8 +3,8 @@ import Block from "./block.js";
 export default class Onboarding extends Block {
 	static get toolbox() {
 		return {
-			title: __("Onboarding"), // @dokos
-			icon: frappe.utils.icon("onboarding", "sm"),
+			title: __("Onboarding"), // @dokos: keep i18n for the FR market
+			icon: frappe.utils.icon("list-checks", "sm"),
 		};
 	}
 

@@ -540,7 +540,6 @@ frappe.setup.get_slide_settings = () => [
 		// Profile slide
 		name: "user",
 		title: __("Let's set up your account"),
-		icon: "fa fa-user",
 		fields: [
 			{
 				fieldname: "full_name",

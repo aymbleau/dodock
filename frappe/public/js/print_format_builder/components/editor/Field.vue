@@ -102,21 +102,52 @@
 											: {}
 									"
 								>
-									<img
-										v-if="
-											is_image_field(col, row[col.fieldname]) &&
-											row[col.fieldname]
-										"
-										:src="row[col.fieldname]"
-										class="preview-table-img"
-										:alt="col.label || col.fieldname"
-									/>
-									<div
-										v-else-if="is_html_content_field(col)"
-										class="preview-table-html"
-										v-html="format_cell(row, col)"
-									></div>
-									<span v-else>{{ format_cell(row, col) }}</span>
+									<!-- Merged cell: image (if any) floats left, text lines stack -->
+									<div v-if="has_merge(col)" class="pf-cell-merged">
+										<template v-if="image_merge(col)">
+											<img
+												v-if="cell_image(col, row)"
+												:src="cell_image(col, row)"
+												class="pf-cell-thumb-img"
+												:style="thumb_box(col)"
+												:alt="col.label || col.fieldname"
+											/>
+											<span
+												v-else
+												class="pf-cell-thumb"
+												:style="thumb(col, row).style"
+												>{{ thumb(col, row).abbr }}</span
+											>
+										</template>
+										<div class="pf-cell-lines">
+											<div
+												v-for="(mf, mi) in text_merges(col)"
+												:key="mi"
+												class="pf-merge-line"
+												:class="`pf-merge--${mf.style || 'primary'}`"
+											>
+												{{ format_merged(row, mf.fieldname) }}
+											</div>
+										</div>
+									</div>
+									<!-- Single (default) -->
+									<template v-else>
+										<img
+											v-if="
+												is_image_field(col, row[col.fieldname]) &&
+												row[col.fieldname]
+											"
+											:src="row[col.fieldname]"
+											class="preview-table-img"
+											:alt="col.label || col.fieldname"
+										/>
+										<div
+											v-else-if="is_html_content_field(col)"
+											class="preview-table-html"
+											v-html="format_cell(row, col)"
+										></div>
+										<span v-else>{{ format_cell(row, col) }}</span>
+									</template>
 								</td>
 							</tr>
 							<tr v-if="!preview_doc[df.fieldname]?.length">
@@ -1105,5 +1136,60 @@ watch(
 	object-fit: contain;
 	border-radius: var(--radius);
 	display: block;
+}
+/* ── Merged cells ────────────────────── */
+/* text-align: left wins over .col-numeric so merged content on numeric
+   columns stays left-aligned, matching the PDF (.column-value--merged). */
+.pf-cell-merged {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	text-align: left;
+}
+
+/* size comes from an inline style (col.image_size) */
+.pf-cell-thumb-img,
+.pf-cell-thumb {
+	border-radius: 6px;
+	flex-shrink: 0;
+}
+
+.pf-cell-thumb-img {
+	object-fit: cover;
+}
+
+.pf-cell-thumb {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: var(--weight-semibold);
+	text-transform: uppercase;
+	line-height: 1;
+}
+
+.pf-cell-lines {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.pf-merge-line {
+	word-break: break-word;
+}
+.pf-merge--primary,
+.pf-merge--secondary {
+	color: var(--text-color);
+}
+.pf-merge--primary {
+	font-weight: var(--weight-semibold);
+}
+.pf-merge--mono-sm,
+.pf-merge--muted-sm {
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+.pf-merge--mono-sm {
+	font-family: var(--monospace-font-family, monospace);
 }
 </style>

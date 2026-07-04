@@ -428,7 +428,6 @@ export default class WebForm extends frappe.ui.FieldGroup {
 				data: this.doc,
 				web_form: this.name,
 				web_form_request_key: this.web_form_request_key,
-				for_payment,
 			},
 			btn: $("btn-primary"),
 			freeze: true,

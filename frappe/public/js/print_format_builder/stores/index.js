@@ -51,6 +51,9 @@ export function getStore(print_format_name) {
 						: Promise.resolve((letterhead.value = null));
 
 					load_lh.then(() => {
+						history = [];
+						redo_stack = [];
+						last_snap = JSON.stringify(layout.value);
 						nextTick(() => (dirty.value = false));
 						resolve();
 					});
@@ -124,6 +127,7 @@ export function getStore(print_format_name) {
 								"label_justify",
 								"label_gap",
 								"visible_if",
+								"custom_style",
 							]);
 						});
 					return column;
@@ -150,6 +154,7 @@ export function getStore(print_format_name) {
 			"label_justify",
 			"label_gap",
 			"visible_if",
+			"custom_style",
 		];
 		function clean_zone(zone) {
 			if (!zone || !zone.columns) return zone;
@@ -231,6 +236,45 @@ export function getStore(print_format_name) {
 		});
 	}
 
+	// ── Undo history (Ctrl/Cmd+Z) ──────────────────────────
+	let history = [];
+	let redo_stack = [];
+	let restoring = false;
+	let last_snap = null;
+	function take_snapshot() {
+		const snap = JSON.stringify(layout.value);
+		if (snap === last_snap) return;
+		if (last_snap !== null) history.push(last_snap);
+		if (history.length > 50) history.shift();
+		last_snap = snap;
+		redo_stack = [];
+	}
+	const record_history = frappe.utils.debounce(take_snapshot, 400);
+
+	function restore(snap) {
+		restoring = true;
+		last_snap = snap;
+		layout.value = JSON.parse(snap);
+		selected_field.value = null;
+		selected_section.value = null;
+	}
+
+	function undo() {
+		record_history.cancel();
+		take_snapshot();
+		if (!history.length) return;
+		redo_stack.push(last_snap);
+		restore(history.pop());
+	}
+
+	function redo() {
+		record_history.cancel();
+		take_snapshot();
+		if (!redo_stack.length) return;
+		history.push(last_snap);
+		restore(redo_stack.pop());
+	}
+
 	// watch
 	watch(layout, () => {
 		dirty.value = true;
@@ -263,6 +307,8 @@ export function getStore(print_format_name) {
 		get_layout,
 		get_default_layout,
 		change_letterhead,
+		undo,
+		redo,
 	};
 }
 

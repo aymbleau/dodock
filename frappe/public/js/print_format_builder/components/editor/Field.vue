@@ -1091,7 +1091,6 @@ watch(
 
 .preview-table--plain th {
 	background-color: transparent;
-	border-bottom: 2px solid var(--gray-300);
 }
 
 .preview-table--plain tr.odd td,
@@ -1114,7 +1113,6 @@ watch(
 /* ── Plain header variant ───────────────────────────── */
 .preview-table--plain-header th {
 	background-color: transparent;
-	border-bottom: 2px solid var(--gray-300);
 }
 
 .preview-table-img {

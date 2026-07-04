@@ -923,9 +923,13 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 
 		// 4. first available
+		// @dokos: never leave the sidebar unresolved when any candidate exists — this
+		// final fallback (together with step 1's candidates[0]) guarantees a sidebar is
+		// always picked. Dropping it re-introduces the navigation bug fixed in 95d92d79ac
+		// ("fix: navigation issues"); keep it through future resolver refactors.
 		const first = Object.values(all)[0];
 		return {
-			sidebar: first && first.label,
+			sidebar: first && first.label, // @dokos
 			reason: `fallback to the first available sidebar (route entity "${entity}" matched none)`,
 		};
 	}

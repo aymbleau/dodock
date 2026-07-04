@@ -14,6 +14,7 @@ from frappe.desk.doctype.workspace_customization.workspace_customization import 
 	apply_customization,
 	get_customization,
 )
+from frappe.desk.notifications import get_notification_for_doctype  # @dokos
 from frappe.desk.utils import is_item_allowed
 from frappe.utils.caching import request_cache
 

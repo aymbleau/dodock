@@ -37,7 +37,6 @@ class Workspace(Document, DeskViews):
 
 		app: DF.Data | None
 		charts: DF.Table[WorkspaceChart]
-		color: DF.Color | None
 		content: DF.LongText | None
 		custom_blocks: DF.Table[WorkspaceCustomBlock]
 		external_link: DF.Data | None

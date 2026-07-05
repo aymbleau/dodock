@@ -78,6 +78,7 @@ from frappe.utils.data import (
 	map_trackers,
 	now_datetime,
 	nowtime,
+	orjson_dumps,
 	pretty_date,
 	rounded,
 	sha256_hash,
@@ -1087,6 +1088,18 @@ class TestResponse(IntegrationTestCase):
 		self.assertIsInstance(processed_object["string"], str)
 		with self.assertRaises(TypeError):
 			json.dumps(BAD_OBJECT, default=json_handler)
+
+	def test_orjson_dumps_large_integers(self):
+		# orjson can only serialize ints in [-2^63, 2^64-1]; larger values must not crash
+		payload = {"big": 2**64, "bigger": 10**30, "neg": -(2**70)}
+		self.assertEqual(json.loads(orjson_dumps(payload)), payload)
+
+		# in-range values keep the fast orjson path and compact output
+		self.assertEqual(orjson_dumps({"x": 1, "y": [2, 3]}), '{"x":1,"y":[2,3]}')
+
+		# the fallback must not swallow genuinely unserializable objects
+		with self.assertRaises(TypeError):
+			orjson_dumps({"e": object()}, default=json_handler)
 
 
 class TestTimeDeltaUtils(IntegrationTestCase):

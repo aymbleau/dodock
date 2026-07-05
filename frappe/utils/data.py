@@ -2731,7 +2731,16 @@ def orjson_dumps(obj, default=None, option=None, decode=True):
 	else:
 		option = DEFAULT_ORJSON_OPTIONS
 
-	value = orjson.dumps(obj, default, option)
+	try:
+		value = orjson.dumps(obj, default, option)
+	except TypeError as e:
+		# orjson cannot serialize integers outside [-2^63, 2^64-1] and, unlike other
+		# unsupported types, does NOT route them through `default`. Fall back to the
+		# stdlib json module, which handles arbitrary-precision ints as JSON numbers.
+		if "64-bit range" not in str(e):
+			raise
+		value = json.dumps(obj, default=default, separators=(",", ":"), ensure_ascii=False).encode()
+
 	return value.decode() if decode else value
 
 

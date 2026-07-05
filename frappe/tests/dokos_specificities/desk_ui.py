@@ -118,9 +118,9 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 
 		email = "test_setup_wizard_tz@example.com"
 		if not frappe.db.exists("User", email):
-			frappe.get_doc(
-				{"doctype": "User", "email": email, "first_name": "Setup TZ"}
-			).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "User", "email": email, "first_name": "Setup TZ"}).insert(
+				ignore_permissions=True
+			)
 		frappe.db.set_value("User", email, "time_zone", "")
 
 		set_timezone(timezone="Europe/Paris", email=email)
@@ -140,9 +140,9 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("User", "Administrator", "time_zone"), "Europe/Paris")
 
 	def test_set_timezone_marker_and_enqueue_wiring(self):
-		source = (
-			Path(frappe.get_app_path("frappe")) / "desk/page/setup_wizard/setup_wizard.py"
-		).read_text(encoding="utf-8")
+		source = (Path(frappe.get_app_path("frappe")) / "desk/page/setup_wizard/setup_wizard.py").read_text(
+			encoding="utf-8"
+		)
 		self.assertIn(
 			"@dokos: Setup time zone for the initial System Manager",
 			source,
@@ -307,4 +307,55 @@ class TestDokosDeskTheme(FrappeTestCase):
 			colors,
 			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
 			"desk/list.scss (button-variant).",
+		)
+
+
+class TestDokosDesktopOpenCount(FrappeTestCase):
+	"""@dokos: Workspace._prepare_item() attaches an ``open_count`` to DocType items.
+
+	The ``# @dokos`` block in ``desk/desktop.py`` (``if item.link_type == "DocType":
+	item["open_count"] = get_notification_for_doctype(name)``) relies on a module-level
+	``from frappe.desk.notifications import get_notification_for_doctype  # @dokos`` import.
+	The workspace/sidebar redesign (branch ft-pr-39927) rewrote the import block and dropped
+	that import while leaving the call site in place -> ``NameError`` the moment a desktop /
+	onboarding item of ``link_type == "DocType"`` is prepared. Restored + re-tagged; this
+	guard exercises the exact path so the next import-block cleanup cannot re-drop it.
+	"""
+
+	def test_prepare_item_computes_open_count_for_doctype(self):
+		from types import SimpleNamespace
+
+		from frappe.desk.desktop import Workspace
+
+		# dependencies=None and onboard=0 mean _prepare_item never touches `self`, so a bare
+		# object is enough — this isolates the get_notification_for_doctype() call (line ~182).
+		item = frappe._dict(
+			{
+				"dependencies": None,
+				"link_type": "DocType",
+				"link_to": "User",
+				"onboard": 0,
+				"label": "User",
+				"name": "User",
+			}
+		)
+
+		# Would raise NameError if the `# @dokos` import were dropped again.
+		Workspace._prepare_item(SimpleNamespace(), item)
+
+		self.assertIn(
+			"open_count",
+			item,
+			"@dokos: DocType desktop items must get an open_count via "
+			"get_notification_for_doctype() — the import was dropped by the ft-pr-39927 redesign.",
+		)
+
+	def test_get_notification_import_present_and_tagged(self):
+		desktop = Path(frappe.get_app_path("frappe")) / "desk/desktop.py"
+		source = desktop.read_text(encoding="utf-8")
+		self.assertIn(
+			"from frappe.desk.notifications import get_notification_for_doctype",
+			source,
+			"@dokos: the get_notification_for_doctype import must stay — its call site in "
+			"_prepare_item() NameErrors without it.",
 		)

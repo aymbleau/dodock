@@ -1,6 +1,19 @@
 import EditorJS from "@editorjs/editorjs";
 import Undo from "editorjs-undo";
 
+// sentinel class on the injected "this workspace is hidden" notice block, so it can be
+// rendered for Workspace Managers but stripped before the content is saved.
+const HIDDEN_NOTICE_MARKER = "workspace-hidden-notice";
+
+// "Access" options in the New Workspace dialog -- a virtual field that maps to the
+// underlying `public` / `for_user` / `roles` fields:
+//   private -> personal (public=0, for_user=current user)
+//   group   -> public but role-gated (public=1, roles=[...])
+//   public  -> visible to everyone (public=1, no roles)
+const ACCESS_PRIVATE = __("Only to you");
+const ACCESS_GROUP = __("To a group of users");
+const ACCESS_PUBLIC = __("To everyone");
+
 frappe.standard_pages["Workspaces"] = function () {
 	var wrapper = frappe.container.add_page("Workspaces");
 
@@ -34,21 +47,6 @@ frappe.views.Workspace = class Workspace {
 			public: {},
 			private: {},
 		};
-		this.indicator_colors = [
-			"green",
-			"cyan",
-			"blue",
-			"orange",
-			"yellow",
-			"gray",
-			"grey",
-			"red",
-			"pink",
-			"darkgrey",
-			"purple",
-			"light-blue",
-		];
-
 		this.prepare_container();
 		this.sidebar = frappe.app.sidebar;
 		this.cached_pages = $.extend(true, {}, frappe.boot.workspaces);
@@ -76,10 +74,6 @@ frappe.views.Workspace = class Workspace {
 	prepare_container() {
 		this.body = this.wrapper.find(".layout-main-section");
 		this.$page = $(`<div class="editor-js-container"></div>`).appendTo(this.body);
-	}
-
-	get_workspaces() {
-		return frappe.xcall("frappe.desk.desktop.get_workspaces", null, "GET");
 	}
 
 	show() {
@@ -176,7 +170,8 @@ frappe.views.Workspace = class Workspace {
 			let current_page = this.workspaces.find((p) => p.name == page.name);
 			this._page = current_page;
 			const me = this;
-			let header_dropdown = `${__(this._page.name)}`;
+			// private workspaces are stored as `${title}-${for_user}`; show just the title
+			let header_dropdown = `${__(this._page.title)}`;
 			frappe.breadcrumbs.add({
 				type: "Custom",
 				label: header_dropdown,
@@ -210,7 +205,7 @@ frappe.views.Workspace = class Workspace {
 						},
 						{
 							label: "New",
-							icon: "add",
+							icon: "plus",
 							onClick: () => this.initialize_new_page(),
 							condition: () => {
 								return this.has_create_access;
@@ -264,6 +259,7 @@ frappe.views.Workspace = class Workspace {
 
 			this.content = current_page.content;
 			this.content && this.add_custom_cards_in_content();
+			this.content && this.add_hidden_notice_in_content(current_page);
 
 			$(".item-anchor").addClass("disable-click");
 
@@ -727,6 +723,7 @@ frappe.views.Workspace = class Workspace {
 					fieldtype: "Select",
 					fieldname: "type",
 					options: ["Workspace", "Link", "URL"],
+					default: "Workspace",
 					reqd: 1,
 					onchange: function () {
 						d.set_df_property("link_type", "hidden", this.get_value() != "Link");
@@ -758,27 +755,26 @@ frappe.views.Workspace = class Workspace {
 					options: "URL",
 				},
 				{
-					label: __("Parent"),
+					label: __("Access"),
 					fieldtype: "Select",
-					fieldname: "parent",
-					options: this.private_parent_pages,
-				},
-				{
-					label: __("Public"),
-					fieldtype: "Check",
-					fieldname: "is_public",
-					depends_on: `eval:${this.has_access}`,
+					fieldname: "access",
+					reqd: 1,
+					default: ACCESS_PRIVATE,
+					options: this.access_options(),
+					description: __("Who can see this workspace"),
 					onchange: function () {
+						let is_private = this.get_value() === ACCESS_PRIVATE;
 						d.set_df_property(
 							"parent",
 							"options",
-							this.get_value() ? me.public_parent_pages : me.private_parent_pages
+							is_private ? me.private_parent_pages : me.public_parent_pages
 						);
-						// @dokos: Don't hide fields
+						d.set_df_property(
+							"roles",
+							"hidden",
+							this.get_value() !== ACCESS_GROUP ? 1 : 0
+						);
 					},
-				},
-				{
-					fieldtype: "Column Break",
 				},
 				{
 					label: __("Icon"),
@@ -786,9 +782,28 @@ frappe.views.Workspace = class Workspace {
 					fieldname: "icon",
 				},
 				{
-					label: __("Color"), // @dokos
-					fieldtype: "Color",
-					fieldname: "color",
+					label: __("Roles"),
+					fieldtype: "Table",
+					fieldname: "roles",
+					hidden: 1,
+					description: __("Users with any of these roles can see this workspace"),
+					fields: [
+						{
+							label: __("Role"),
+							fieldtype: "Link",
+							fieldname: "role",
+							options: "Role",
+							in_list_view: 1,
+							reqd: 1,
+						},
+					],
+				},
+				{
+					label: __("Parent"),
+					fieldtype: "Select",
+					fieldname: "parent",
+					options: this.private_parent_pages,
+					hidden: 1,
 				},
 			],
 			primary_action_label: __("Create"),
@@ -796,58 +811,55 @@ frappe.views.Workspace = class Workspace {
 				values.title = strip_html(values.title);
 				d.hide();
 
-				let name = values.title + (values.is_public ? "" : "-" + frappe.session.user);
+				let is_public = values.access !== ACCESS_PRIVATE;
+				let name = values.title + (is_public ? "" : "-" + frappe.session.user);
+				// seed the new workspace with the welcome blocks (header + edit hint) so it opens
+				// with guidance instead of a bare title
 				let blocks = [
 					{
 						type: "header",
-
-						data: { text: values.title },
+						data: { text: __("Welcome to the {0} workspace", [values.title]) },
 					},
 				];
+				if (this.has_access) {
+					blocks.push({
+						type: "paragraph",
+						data: {
+							text: __("Click on {0} to edit", [frappe.utils.icon("ellipsis")]),
+						},
+					});
+				}
 
 				let new_page = {
 					content: JSON.stringify(blocks),
 					name: name,
 					label: name,
 					title: values.title,
-					public: values.is_public || 0,
-					for_user: values.is_public ? "" : frappe.session.user,
+					public: is_public ? 1 : 0,
+					for_user: is_public ? "" : frappe.session.user,
 					icon: values.icon,
-					color: values.color, // @dokos
+					roles: values.access === ACCESS_GROUP ? values.roles || [] : [],
 					parent_page: values.parent || "",
 					is_editable: true,
 					selected: true,
-					app: frappe.current_app?.app_name,
 					type: values.type,
 					link_type: values.link_type,
 					link_to: values.link_to,
 					external_link: values.external_link,
 				};
 
-				if (values.type === "Workspace") {
-					this.setup_customization_buttons(new_page);
-				}
-
 				if (new_page.type !== "Workspace") {
 					this.create_page(new_page);
 				} else {
-					this.editor
-						.render({
-							blocks: blocks,
-						})
-						.then(async () => {
-							if (this.editor.configuration.readOnly) {
-								this.is_read_only = false;
-								await this.editor.readOnly.toggle();
-							}
-
-							this.create_page(new_page).then(() => {
-								let route = frappe.router.slug(
-									new_page.public ? new_page.name : "private/" + new_page.name
-								);
-								frappe.set_route(route);
-							});
-						});
+					// Create then navigate to the new workspace in view (read-only) mode. We don't
+					// set up the edit-mode customization buttons or toggle the editor here -- the
+					// route change re-renders the workspace read-only.
+					this.create_page(new_page).then(() => {
+						let route = frappe.router.slug(
+							new_page.public ? new_page.name : "private/" + new_page.name
+						);
+						frappe.set_route(route);
+					});
 				}
 			},
 		});
@@ -878,7 +890,24 @@ frappe.views.Workspace = class Workspace {
 							frappe.boot.workspace_sidebar_item = r.message.sidebar_items;
 						}
 
-						if (new_page.public === 0) {
+						// Surface the new workspace in the selector right away (the boot.py fix
+						// makes it durable across reloads). Public ones are listed via their app's
+						// workspace list; private ones are auto-listed from frappe.workspaces.
+						if (new_page.public && new_page.app) {
+							let app = (frappe.boot.app_data || []).find(
+								(a) => a.app_name === new_page.app
+							);
+							if (app && !app.workspaces.includes(new_page.name)) {
+								app.workspaces.push(new_page.name);
+							}
+						}
+
+						// A new Workspace seeds a sidebar item linking to itself (see new_page),
+						// so it now has its own entry in the sidebar payload -- switch the sidebar
+						// to it so the shell reflects the just-created workspace.
+						if (frappe.boot.workspace_sidebar_item[new_page.name.toLowerCase()]) {
+							frappe.app.sidebar.setup(new_page.name);
+						} else if (new_page.public === 0) {
 							frappe.app.sidebar.setup("private");
 						}
 
@@ -902,13 +931,12 @@ frappe.views.Workspace = class Workspace {
 			frappe.workspace_list = [];
 			frappe.workspace_map = {};
 			for (let page of all_pages) {
-				frappe.workspaces[frappe.router.slug(page.name)] = {
-					name: page.name,
-					public: page.public,
-				};
 				if (!page.app && page.module) {
 					page.app = frappe.boot.module_app[frappe.slug(page.module)];
 				}
+				// store the full page (matching desk.js setup_workspaces) so consumers like the
+				// sidebar header have title/icon/for_user, not just name/public
+				frappe.workspaces[frappe.router.slug(page.name)] = page;
 				frappe.workspace_map[page.name] = page;
 				frappe.workspace_list.push(page);
 			}
@@ -1033,6 +1061,15 @@ frappe.views.Workspace = class Workspace {
 							item.data.card_name !== "Custom Reports")
 				);
 
+				// never persist the display-only "workspace is hidden" notice
+				blocks = blocks.filter(
+					(item) =>
+						!(
+							item.type == "paragraph" &&
+							item.data?.text?.includes(HIDDEN_NOTICE_MARKER)
+						)
+				);
+
 				if (
 					page.content == JSON.stringify(blocks) &&
 					Object.keys(new_widgets).length === 0
@@ -1082,12 +1119,9 @@ frappe.views.Workspace = class Workspace {
 	reload() {
 		delete this.pages[this._page.name];
 		this._page = null;
-		return this.get_workspaces().then((r) => {
-			frappe.boot.workspaces = r;
-			this.setup_pages(frappe.boot.workspaces.pages);
-			this.show();
-			if (this.undo) this.undo.readOnly = true;
-		});
+		this.setup_pages(frappe.boot.workspaces.pages);
+		this.show();
+		if (this.undo) this.undo.readOnly = true;
 	}
 
 	get_parent_pages(page) {
@@ -1111,6 +1145,17 @@ frappe.views.Workspace = class Workspace {
 		if (page) {
 			return page.public ? this.public_parent_pages : this.private_parent_pages;
 		}
+	}
+
+	// "Access" choices for the New Workspace dialog. Creating a public workspace (whether
+	// role-gated or open to everyone) requires the Workspace Manager role, so users without
+	// it can only ever create a private "Only to you" workspace.
+	access_options() {
+		let options = [ACCESS_PRIVATE];
+		if (this.has_access) {
+			options.push(ACCESS_GROUP, ACCESS_PUBLIC);
+		}
+		return options;
 	}
 
 	create_page_skeleton() {

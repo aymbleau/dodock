@@ -21,6 +21,17 @@ Desk UI
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
+- Workspace._prepare_item() attaches `open_count` to DocType desktop items via         -> HERE (TestDokosDesktopOpenCount)
+  get_notification_for_doctype() (`# @dokos`). The workspace/sidebar redesign
+  (ft-pr-39927) rewrote desktop.py's import block and dropped the
+  `from frappe.desk.notifications import get_notification_for_doctype` import while
+  leaving the call site -> NameError on preparing any DocType desktop/onboarding item.
+  Restored + re-tagged the import.
+- Sidebar cold-entry resolver always resolves to a sidebar when any candidate exists    -> inline // @dokos in
+  (never leaves it unresolved), guarding the navigation bug fixed in 95d92d79ac.            public/js/frappe/ui/sidebar/sidebar.js
+  The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
+  via step 1 (candidates[0]) + step 4 (first available) but stripped the `// @dokos`
+  marker and its provenance comment; re-tagged on the step-4 fallback.
 
 Grid (table field) UI — JS, no runtime Python test
 - Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> HERE (TestDokosGridRowSpecificities)
@@ -348,6 +359,7 @@ from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesD
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDeskTheme,
+	TestDokosDesktopOpenCount,
 	TestDokosGridRowSpecificities,
 	TestDokosInteractionComposer,
 	TestDokosListLayoutActiveLabel,
@@ -382,6 +394,7 @@ __all__ = [
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
+	"TestDokosDesktopOpenCount",
 	"TestDokosEventsPortalMenu",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",

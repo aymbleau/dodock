@@ -136,6 +136,72 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 		)
 
 
+class TestDokosExternalLinkSummaryFields(FrappeTestCase):
+	"""@dokos: get_external_links() keeps the summary_fields feature + base_filters naming.
+
+	The fork extends the form-dashboard "external links" counts with per-doctype field
+	sums: ``_get_linked_document_counts()`` builds a ``doctype -> summary_fields`` map from
+	the transactions config (``# @dokos``) and threads ``summary_fields`` into *every*
+	``get_external_links()`` call, which then computes ``total_sum`` / ``open_sum`` via
+	``get_field_sum()`` (``# @dokos``). The body also renames its filter dict to
+	``base_filters`` (``# @dokos: avoid mutation``) so open-count filters never leak into the
+	count query.
+
+	Upstream PR #40585 refactored ``get_external_links()`` into a 3-arg
+	``(doctype, name, links)`` helper and extracted ``has_external_link_field()``. Merged
+	naively this dropped the ``summary_fields`` parameter and renamed the local dict to
+	``filters`` on the assignment line *only*, while the body still referenced
+	``base_filters`` and ``summary_fields`` -> ``NameError`` on every external-link probe
+	(form-dashboard counts for any doctype) and ``TypeError`` at the 4-arg call sites. It
+	also dropped ``summary_fields`` from the new ``has_external_link_field`` branch. This
+	guard fails if any leg regresses.
+	"""
+
+	def test_signature_keeps_summary_fields(self):
+		import inspect
+
+		from frappe.desk.notifications import get_external_links
+
+		self.assertIn(
+			"summary_fields",
+			inspect.signature(get_external_links).parameters,
+			"@dokos: get_external_links() must accept summary_fields — "
+			"_get_linked_document_counts() calls it with 4 args to compute field sums.",
+		)
+
+	def test_external_link_probe_computes_summary_without_crashing(self):
+		from frappe.desk.notifications import get_external_links
+
+		# A well-formed links config + summary_fields must run end-to-end. On the botched
+		# #40585 merge this raised NameError('base_filters') / NameError('summary_fields').
+		result = get_external_links(
+			"ToDo",
+			"dokos-nonexistent-ref",
+			{"fieldname": "reference_name"},
+			summary_fields={"field": "reference_name", "label": "Ref"},
+		)
+		self.assertIn(
+			"total_sum",
+			result,
+			"@dokos: summary_fields must yield a total_sum — the field-sum feature "
+			"(get_field_sum) was dropped from get_external_links().",
+		)
+
+	def test_both_external_call_sites_thread_summary_fields(self):
+		import inspect
+
+		from frappe.desk import notifications
+
+		source = inspect.getsource(notifications._get_linked_document_counts)
+		self.assertEqual(
+			source.count("get_external_links("),
+			source.count("get_external_links(d, name, links, summary_fields"),
+			"@dokos: every get_external_links() call in _get_linked_document_counts() must "
+			"thread summary_fields — the has_external_link_field() branch added by PR #40585 "
+			"must not silently drop it.",
+		)
+
+
 class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 	"""@dokos: Notification Settings keeps the per-user "Default displayed calendar" control.
 

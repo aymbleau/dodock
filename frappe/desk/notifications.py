@@ -309,12 +309,13 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 			internal_links_data_for_d = get_internal_links(doc, internal_link_for_doctype, d)
 			if internal_links_data_for_d["count"]:
 				out["internal_links_found"].append(internal_links_data_for_d)
+			elif has_external_link_field(d, links):
+				# pairs can be linked from either side, e.g. a Sales Invoice made
+				# from a Delivery Note (internal) vs one a Delivery Note was made
+				# from (external), so probe the other direction too
+				out["external_links_found"].append(get_external_links(d, name, links))
 			else:
-				try:
-					external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
-					out["external_links_found"].append(external_links_data_for_d)
-				except Exception:
-					out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
+				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
 			external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
 			out["external_links_found"].append(external_links_data_for_d)
@@ -370,18 +371,9 @@ def has_external_link_field(doctype, links):
 	)
 
 
-def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
+def get_external_links(doctype, name, links):
 	fieldname = get_external_link_fieldname(doctype, links)
-
-	# @dokos: guard here rather than only at the internal-links fallback call site, so the plain
-	# external branch and direct callers are covered too. The dashboard-wide default fieldname
-	# reaches items that never declared one (override_doctype_dashboards hooks, client-side
-	# dashboard.js add_transactions(), a mistyped Connections row); probing a column the target
-	# doctype lacks raises "Unknown column ... in 'WHERE'" and 500s the whole Connections tab.
-	if not has_external_link_field(doctype, links):
-		return {"doctype": doctype, "count": 0, "open_count": 0}
-
-	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
+	filters = {fieldname: name}
 
 	# updating filters based on dynamic_links
 	if dynamic_link_filters := get_dynamic_link_filters(doctype, links, fieldname):

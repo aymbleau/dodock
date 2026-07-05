@@ -313,7 +313,9 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				# pairs can be linked from either side, e.g. a Sales Invoice made
 				# from a Delivery Note (internal) vs one a Delivery Note was made
 				# from (external), so probe the other direction too
-				out["external_links_found"].append(get_external_links(d, name, links))
+				out["external_links_found"].append(
+					get_external_links(d, name, links, summary_fields)  # @dokos: carry summary_fields
+				)
 			else:
 				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
@@ -371,9 +373,9 @@ def has_external_link_field(doctype, links):
 	)
 
 
-def get_external_links(doctype, name, links):
+def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 	fieldname = get_external_link_fieldname(doctype, links)
-	filters = {fieldname: name}
+	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
 
 	# updating filters based on dynamic_links
 	if dynamic_link_filters := get_dynamic_link_filters(doctype, links, fieldname):

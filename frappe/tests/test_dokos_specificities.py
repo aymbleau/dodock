@@ -145,6 +145,16 @@ Notifications (generalized external collaboration webhook + Block Editor)
   that called render_template WITHOUT restrict_globals, re-opening the SSTI surface the fork
   closes; restored + re-tagged with a # @dokos why-comment.
 
+Form dashboard external-link counts (per-doctype field sums)
+- get_external_links() keeps its `summary_fields` param + `base_filters` naming so the       -> HERE (TestDokosExternalLinkSummaryFields)
+  form-dashboard external-link counts can compute total_sum/open_sum via get_field_sum()
+  (# @dokos); _get_linked_document_counts() threads summary_fields into every call. The
+  external-link-probe refactor PR #40585 (has_external_link_field extraction) reduced
+  get_external_links() to a 3-arg helper and renamed the filter dict to `filters` on the
+  assignment line only, while the body still referenced `base_filters`/`summary_fields`
+  -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
+  has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+
 Notification Settings (per-user default displayed calendar)
 - Notification Settings keeps the `default_calendar` Select (origin: dokos calendar feature),    -> HERE (TestDokosNotificationDefaultCalendar)
   populated from the `calendars` hook via get_calendar_options() (# @dokos) and consumed by
@@ -318,7 +328,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
-                          TestDokosEventsPortalMenu
+                          TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook
@@ -363,6 +373,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 )
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
+	TestDokosExternalLinkSummaryFields,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 )
@@ -383,6 +394,7 @@ __all__ = [
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosDeskTheme",
 	"TestDokosEventsPortalMenu",
+	"TestDokosExternalLinkSummaryFields",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",

@@ -10,17 +10,28 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		} else if (value.toLowerCase() === "now") {
 			value = frappe.datetime.now_datetime();
 		}
-		const raw_value = value;
-		let should_refresh = this.last_value && this.last_value !== value;
-		value = this.format_for_input(value);
-		this.$input && this.$input.val(value);
+
+		// show the value in the user's format/timezone
+		const user_value = this.format_for_input(value);
+		this.$input && this.$input.val(user_value);
+
+		// Keep the datepicker's internal selection in sync with the actual value.
+		// The control (and its datepicker) is reused across documents, so a stale
+		// selection from a previously-opened doc can otherwise persist even though
+		// the input text is correct (e.g. calendar slot -> Back -> new slot).
+		const date_obj = frappe.datetime.user_to_obj(user_value);
+		let should_refresh = false;
+		if (this.datepicker.selectedDates.length > 0) {
+			const selected_date = this.datepicker.selectedDates[0];
+			should_refresh = Math.abs(selected_date - date_obj) > 0;
+		} else {
+			should_refresh = true;
+		}
+
 		if (should_refresh) {
-			this.datepicker.selectDate(frappe.datetime.user_to_obj(value));
-		} else if (value && !this.datepicker.selectedDates.length) {
-			const date_obj = frappe.datetime.str_to_obj(raw_value);
-			this.datepicker.selectedDates = [date_obj];
-			this.datepicker.viewDate = date_obj;
-			this.datepicker.lastSelectedDate = date_obj;
+			this._suppress_change = true;
+			this.datepicker.selectDate(date_obj);
+			this._suppress_change = false;
 		}
 	}
 

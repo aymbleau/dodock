@@ -39,6 +39,13 @@ class IntegrationTestWorkspaceSidebar(IntegrationTestCase):
 		).insert(ignore_permissions=True, ignore_if_duplicate=True)
 		self.addCleanup(frappe.delete_doc, "Workspace", workspace.name, force=True)
 
+		# `get_workspaces()` (reached via `get_sidebar_items`) is `@request_cache`-memoised.
+		# A live boot always starts with a fresh cache, but the test runner reuses one request
+		# across methods, so an earlier test may have cached a workspace list that predates the
+		# one just inserted. Clear it so the sidebar payload reflects the workspace under test.
+		if getattr(frappe.local, "request_cache", None):
+			frappe.local.request_cache.clear()
+
 		sidebar_items = get_sidebar_items()
 		item = next(i for i in sidebar_items[title.lower()]["items"] if i["label"] == "Calendar")
 		self.assertEqual(item["doc_view"], "Calendar")

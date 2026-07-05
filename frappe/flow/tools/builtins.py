@@ -6,9 +6,6 @@ from __future__ import annotations
 import json
 from typing import Any, Literal
 
-from flow.lib.tool import Tool, tool
-from flow.tool import Tool, tool
-
 import frappe
 from frappe import _
 from frappe.utils.safe_exec import safe_exec

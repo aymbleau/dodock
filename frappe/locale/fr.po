@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-05 01:37+0000\n"
+"POT-Creation-Date: 2026-07-06 01:36+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -328,7 +328,7 @@ msgstr "&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors"
 msgid "&lt;head&gt; HTML"
 msgstr "HTML du &lt;head&gt;"
 
-#: frappe/database/query.py:2468
+#: frappe/database/query.py:2469
 #, python-brace-format
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' n'est autorisé que dans la ou les fonction(s) SQL {0}"
@@ -458,7 +458,7 @@ msgstr "1 événement Google Agenda synchronisé"
 msgid "1 Report"
 msgstr "1 rapport"
 
-#: frappe/tests/test_utils.py:1003
+#: frappe/tests/test_utils.py:1004
 msgid "1 day ago"
 msgstr "Il y a 1 jour"
 
@@ -467,17 +467,17 @@ msgid "1 hour"
 msgstr "1 Heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:1001
+#: frappe/tests/test_utils.py:1002
 msgid "1 hour ago"
 msgstr "Il y a 1 heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:999
+#: frappe/tests/test_utils.py:1000
 msgid "1 minute ago"
 msgstr "Il y a 1 minute"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:66
-#: frappe/tests/test_utils.py:1007
+#: frappe/tests/test_utils.py:1008
 msgid "1 month ago"
 msgstr "Il y a 1 mois"
 
@@ -509,7 +509,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 ligne à {0}"
 
-#: frappe/tests/test_utils.py:998
+#: frappe/tests/test_utils.py:999
 msgid "1 second ago"
 msgstr "Il y a 1 seconde"
 
@@ -517,12 +517,12 @@ msgstr "Il y a 1 seconde"
 msgid "1 tree structure warning found."
 msgstr "1 avertissement de structure arborescente trouvé."
 
-#: frappe/tests/test_utils.py:1005
+#: frappe/tests/test_utils.py:1006
 msgid "1 week ago"
 msgstr "Il y a une semaine"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:70
-#: frappe/tests/test_utils.py:1009
+#: frappe/tests/test_utils.py:1010
 msgid "1 year ago"
 msgstr "Il y a 1 an"
 
@@ -580,19 +580,19 @@ msgstr "170:00"
 msgid "2"
 msgstr "2"
 
-#: frappe/tests/test_utils.py:1002
+#: frappe/tests/test_utils.py:1003
 msgid "2 hours ago"
 msgstr "Il y a 2 heures"
 
-#: frappe/tests/test_utils.py:1008
+#: frappe/tests/test_utils.py:1009
 msgid "2 months ago"
 msgstr "Il y a 2 mois"
 
-#: frappe/tests/test_utils.py:1006
+#: frappe/tests/test_utils.py:1007
 msgid "2 weeks ago"
 msgstr "Il y a 2 semaines"
 
-#: frappe/tests/test_utils.py:1010
+#: frappe/tests/test_utils.py:1011
 msgid "2 years ago"
 msgstr "Il y a 2 ans"
 
@@ -626,7 +626,7 @@ msgstr "250"
 msgid "3"
 msgstr "3"
 
-#: frappe/tests/test_utils.py:1000
+#: frappe/tests/test_utils.py:1001
 msgid "3 minutes ago"
 msgstr "Il y a 3 minutes"
 
@@ -688,7 +688,7 @@ msgstr "5"
 msgid "5 Records"
 msgstr "5 entrées"
 
-#: frappe/tests/test_utils.py:1004
+#: frappe/tests/test_utils.py:1005
 msgid "5 days ago"
 msgstr "Il y a 5 jours"
 
@@ -1497,7 +1497,7 @@ msgstr "Un modèle public nommé {0} existe déjà pour {1}"
 msgid "A recurring {0} {1} has been created for you via Auto Repeat {2}."
 msgstr "Un {0} {1} récurrent a été créé pour vous via la répétition automatique {2}"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:460
+#: frappe/public/js/frappe/views/workspace/workspace.js:456
 msgid "A standard workspace is shipped by the app; changes are saved as customizations."
 msgstr "Un espace de travail standard est fourni avec l'application ; les modifications sont enregistrées sous forme de personnalisations."
 
@@ -1623,7 +1623,7 @@ msgstr "Les arguments de l'API Endpoint doivent être un JSON valide"
 #. Label of the api_key (Data) field in DocType 'Google Settings'
 #. Label of the sb_01 (Section Break) field in DocType 'Google Settings'
 #. Label of the api_key (Data) field in DocType 'Push Notification Settings'
-#: frappe/core/doctype/user/user.js:487
+#: frappe/core/doctype/user/user.js:496
 #: frappe/core/doctype/user/user.json
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
@@ -1643,7 +1643,7 @@ msgstr "Clé et secret API pour interagir avec le serveur relais. Ces clés sero
 msgid "API Key cannot be regenerated"
 msgstr "Les clés API ne peuvent pas être regénérées"
 
-#: frappe/core/doctype/user/user.js:484
+#: frappe/core/doctype/user/user.js:493
 msgid "API Keys"
 msgstr "Clés API"
 
@@ -1667,12 +1667,16 @@ msgstr "Journal des requêtes API"
 #. Label of the api_secret (Password) field in DocType 'Email Account'
 #. Label of the api_secret (Password) field in DocType 'Push Notification
 #. Settings'
-#: frappe/core/doctype/user/user.js:494
+#: frappe/core/doctype/user/user.js:503
 #: frappe/core/doctype/user/user.json
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/integrations/doctype/push_notification_settings/push_notification_settings.json
 msgid "API Secret"
 msgstr "Secret API"
+
+#: frappe/api/discovery.py:152
+msgid "API discovery cache is being generated. Please try again in a few seconds."
+msgstr "La découverte de l'API est en cours de génération. Veuillez réessayer dans quelques secondes."
 
 #. Option for the 'Default Sort Order' (Select) field in DocType 'DocType'
 #. Option for the 'Sort Order' (Select) field in DocType 'Customize Form'
@@ -1731,7 +1735,8 @@ msgstr "Accepté"
 msgid "Accepted At"
 msgstr "Accepté le"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:509
+#: frappe/public/js/frappe/views/workspace/workspace.js:505
+#: frappe/public/js/frappe/views/workspace/workspace.js:758
 msgid "Access"
 msgstr "Accès"
 
@@ -2084,7 +2089,7 @@ msgstr "Ajouter une Sous-Catégorie"
 #: frappe/public/js/frappe/views/reports/query_report.js:2029
 #: frappe/public/js/frappe/views/reports/report_view.js:378
 #: frappe/public/js/frappe/views/reports/report_view.js:403
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:652
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:751
 msgid "Add Column"
 msgstr "Ajouter une Colonne"
 
@@ -2164,7 +2169,7 @@ msgstr "Ajouter l'en-tête Reply-To"
 msgid "Add Report"
 msgstr "Ajouter un rapport"
 
-#: frappe/core/doctype/user/user.py:946
+#: frappe/core/doctype/user/user.py:947
 msgid "Add Roles"
 msgstr "Ajouter des rôles"
 
@@ -2391,10 +2396,6 @@ msgstr "Ajouter un onglet"
 msgid "Add to Dashboard"
 msgstr "Ajouter au tableau de bord"
 
-#: frappe/desk/doctype/workspace/workspace.js:50
-msgid "Add to Desktop"
-msgstr "Ajouter au bureau"
-
 #: frappe/contacts/doctype/contact/contact.js:650
 msgid "Add to Email Group"
 msgstr "Ajouter au groupe d'e-mails"
@@ -2453,6 +2454,16 @@ msgstr "Ajouté"
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Added HTML in the &lt;head&gt; section of the web page, primarily used for website verification and SEO"
 msgstr "HTML ajouté dans la section   de la page web, utilisé principalement pour la vérification de site et le référencement"
+
+#. Label of the added_roles (Table) field in DocType 'Workspace Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Added Roles"
+msgstr "Rôles ajoutés"
+
+#. Label of the widgets (Long Text) field in DocType 'Workspace Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Added Widgets"
+msgstr "Widgets ajoutés"
 
 #: frappe/core/doctype/log_settings/log_settings.py:83
 #, python-brace-format
@@ -2602,11 +2613,11 @@ msgstr "Administration"
 msgid "Administrator"
 msgstr "Administrateur"
 
-#: frappe/core/doctype/user/user.py:1401
+#: frappe/core/doctype/user/user.py:1402
 msgid "Administrator Logged In"
 msgstr "Administrateur Connecté"
 
-#: frappe/core/doctype/user/user.py:1395
+#: frappe/core/doctype/user/user.py:1396
 #, python-brace-format
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr "L'administrateur a accedé à {0} sur {1} avec l'Adresse IP {2}."
@@ -2711,7 +2722,7 @@ msgstr "Le champ 'Fonction agrégée' est obligatoire pour créer un graphique d
 msgid "Alert"
 msgstr "Alerte"
 
-#: frappe/database/query.py:2517
+#: frappe/database/query.py:2518
 msgid "Alias must be a string"
 msgstr "L'alias doit être une chaîne de caractères"
 
@@ -2723,7 +2734,9 @@ msgstr "L'alias doit être une chaîne de caractères"
 #. Label of a field in the Section with Image web template
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/public/js/frappe/form/controls/text_editor.js:257
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:37
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:45
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:110
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:126
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:71
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:57
 #: frappe/website/web_template/hero/hero.json
@@ -2865,6 +2878,10 @@ msgstr "Tous les champs sont nécessaires pour valider le commentaire"
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "All possible Workflow States and roles of the workflow. Docstatus Options: 0 is \"Saved\", 1 is \"Submitted\" and 2 is \"Cancelled\""
 msgstr "Tous les États et Rôles possibles du Circuit de Validation. Options de Statut du Document : 0 est \"Enregistré\", 1 est \"Soumis\" et 2 est \"Annulé\""
+
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:64
+msgid "All workspaces"
+msgstr "Tous les espaces de travail"
 
 #: frappe/utils/password_strength.py:186
 msgid "All-uppercase is almost as easy to guess as all-lowercase."
@@ -3356,7 +3373,7 @@ msgstr "Permet à l'utilisateur de consulter la valeur d'un champ masqué dans l
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr "Permet aux utilisateurs d'activer la propriété de masquage pour n'importe quel champ du doctype respectif."
 
-#: frappe/core/doctype/user/user.py:1192
+#: frappe/core/doctype/user/user.py:1193
 msgid "Already Registered"
 msgstr "Déjà Inscrit"
 
@@ -3571,7 +3588,6 @@ msgstr "En dehors du Responsable Système, les rôles avec le droit \"Définir d
 #. Option for the 'Icon Type' (Select) field in DocType 'Desktop Icon'
 #. Label of the app (Autocomplete) field in DocType 'Desktop Icon'
 #. Label of the app (Select) field in DocType 'Notification Log'
-#. Label of the app (Autocomplete) field in DocType 'Sidebar Item Group'
 #. Label of the app (Data) field in DocType 'Workspace'
 #. Label of the app (Autocomplete) field in DocType 'Workspace Sidebar'
 #. Label of the app (Data) field in DocType 'Website Theme Ignore App'
@@ -3581,7 +3597,6 @@ msgstr "En dehors du Responsable Système, les rôles avec le droit \"Définir d
 #: frappe/core/report/postgres_query_stats/postgres_query_stats.py:18
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 #: frappe/desk/doctype/notification_log/notification_log.json
-#: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 #: frappe/website/doctype/website_theme_ignore_app/website_theme_ignore_app.json
@@ -3634,6 +3649,15 @@ msgstr "App {0} n'est pas installée"
 msgid "App {} is not installed"
 msgstr "L'application {} n'est pas installée"
 
+#. Description of the 'Removed Roles' (Table) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "App-shipped roles whose access is revoked on this site."
+msgstr "Rôles fournis par l'application dont l'accès est révoqué sur ce site."
+
+#. Label of the appearance_section (Section Break) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:312
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:314
 msgid "Appearance"
@@ -3787,7 +3811,7 @@ msgstr "Mise à jour : {0}"
 msgid "Approval Required"
 msgstr "Validation requise"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:161
+#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:50
 #: frappe/templates/includes/navbar/navbar_login.html:18
 #: frappe/website/js/website.js:647
 msgid "Apps"
@@ -4587,6 +4611,11 @@ msgstr "Filtre automatiquement appliqué pour les données récentes. Vous pouve
 msgid "Automatically delete account within (hours)"
 msgstr "Supprimer automatiquement le compte au bout de (heures)"
 
+#. Name of a Workspace
+#: frappe/automation/workspace/automation/automation.json
+msgid "Automation"
+msgstr "Automatisation"
+
 #: frappe/public/js/frappe/data_import/data_exporter.js:328
 #, python-brace-format
 msgid "Autoname: {0}"
@@ -4816,7 +4845,7 @@ msgid "Background Task {0} not found"
 msgstr "Tâche en arrière-plan {0} introuvable"
 
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:36
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:601
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:643
 msgid "Background Tasks"
 msgstr "Tâches en arrière-plan"
 
@@ -4898,9 +4927,14 @@ msgstr "Colonne"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:345
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Barcode"
 msgstr "Code barre"
+
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:350
+msgid "Barcode or QR code from a field or static value"
+msgstr "Code-barres ou QR code depuis un champ ou une valeur statique"
 
 #. Label of the base_dn (Data) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -4918,8 +4952,8 @@ msgstr "URL de base"
 #. Label of the based_on (Link) field in DocType 'Language'
 #: frappe/core/doctype/doctype_layout/doctype_layout.json
 #: frappe/core/doctype/language/language.json
-#: frappe/printing/page/print/print.js:300
-#: frappe/printing/page/print/print.js:391
+#: frappe/printing/page/print/print.js:301
+#: frappe/printing/page/print/print.js:392
 msgid "Based On"
 msgstr "Basé Sur"
 
@@ -5031,7 +5065,7 @@ msgstr "Beige"
 msgid "Beta"
 msgstr "Bêta"
 
-#: frappe/core/doctype/user/user.py:1418
+#: frappe/core/doctype/user/user.py:1419
 #: frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "Veuillez ajouter quelques lettres ou un autre mot"
@@ -5162,7 +5196,7 @@ msgstr "Un login et un mot de passe sont requis"
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #. Default value of the position (Select) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:585
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:615
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:30
 msgid "Bottom"
 msgstr "Bas"
@@ -5171,13 +5205,13 @@ msgstr "Bas"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:596
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:626
 msgid "Bottom Center"
 msgstr "En bas au centre"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:595
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:625
 msgid "Bottom Left"
 msgstr "En bas à gauche"
 
@@ -5185,7 +5219,7 @@ msgstr "En bas à gauche"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:597
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:627
 msgid "Bottom Right"
 msgstr "En bas à droite"
 
@@ -5588,7 +5622,7 @@ msgid "Camera"
 msgstr "Caméra"
 
 #. Label of the campaign (Data) field in DocType 'Web Page View'
-#: frappe/public/js/frappe/utils/utils.js:2153
+#: frappe/public/js/frappe/utils/utils.js:2064
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
@@ -5795,14 +5829,9 @@ msgstr "Impossible de configurer les DocTypes principaux pour la Recherche Globa
 msgid "Cannot create a {0} against a child document: {1}"
 msgstr "Création impossible d'un {0} pour un document enfant: {1}"
 
-#: frappe/desk/doctype/workspace/workspace.py:288
+#: frappe/desk/doctype/workspace/workspace.py:294
 msgid "Cannot create private workspace of other users"
 msgstr "Vous ne pouvez pas créer des espaces de travail privés pour d'autres utilisateurs"
-
-#: frappe/desk/doctype/desktop_icon/desktop_icon.py:57
-#, python-brace-format
-msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
-msgstr "Impossible de supprimer l'icône de bureau '{0}' car elle est restreinte"
 
 #: frappe/core/doctype/file/file.py:245
 msgid "Cannot delete Home and Attachments folders"
@@ -5907,7 +5936,7 @@ msgstr "Impossible de trouver le fichier {} sur le disque"
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
-#: frappe/printing/page/print/print.js:985
+#: frappe/printing/page/print/print.js:986
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format d'impression"
 
@@ -6115,7 +6144,7 @@ msgctxt "Coins"
 msgid "Change"
 msgstr "Monnaie"
 
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:97
+#: frappe/public/js/print_format_builder/components/inspector/ImageUploadControl.vue:9
 msgid "Change Image"
 msgstr "Modifier l'image"
 
@@ -6130,12 +6159,12 @@ msgid "Change Language"
 msgstr "Changer de langue"
 
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:25
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:325
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:324
 msgid "Change Letter Head"
 msgstr "Modifier l'en-tête d'impression"
 
 #. Label of the change_password (Section Break) field in DocType 'User'
-#: frappe/core/doctype/user/user.js:169
+#: frappe/core/doctype/user/user.js:178
 #: frappe/core/doctype/user/user.json
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:193
 #: frappe/public/js/frappe/utils/user.js:29
@@ -6393,7 +6422,7 @@ msgstr "La table enfant {0} pour le champ {1} doit être virtuelle"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents."
 
-#: frappe/database/query.py:1241
+#: frappe/database/query.py:1242
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un tuple."
@@ -6402,7 +6431,7 @@ msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un t
 msgid "Choose Existing Card or create New Card"
 msgstr "Sélectionner une carte existante ou créer une nouvelle carte"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:930
+#: frappe/public/js/frappe/views/workspace/workspace.js:958
 msgid "Choose a block or continue typing"
 msgstr "Sélectionnez un bloc ou continuez à écrire"
 
@@ -6464,6 +6493,8 @@ msgstr "Ville"
 
 #: frappe/core/doctype/recorder/recorder_list.js:12
 #: frappe/public/js/frappe/form/controls/attach.js:22
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:58
+#: frappe/public/js/print_format_builder/components/inspector/ImageUploadControl.vue:19
 msgid "Clear"
 msgstr "Réinitialiser"
 
@@ -6583,7 +6614,8 @@ msgstr "Veuillez cliquer sur le lien ci-dessous pour télécharger vos données"
 msgid "Click on the link below to verify your request"
 msgstr "Cliquez sur le lien ci-dessous pour valider vos demande"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:1000
+#: frappe/public/js/frappe/views/workspace/workspace.js:828
+#: frappe/public/js/frappe/views/workspace/workspace.js:1028
 #, python-brace-format
 msgid "Click on {0} to edit"
 msgstr "Cliquez sur {0} pour modifier"
@@ -6622,10 +6654,6 @@ msgstr "Cliquez pour définir des exclusions"
 #: frappe/website/doctype/web_form/web_form.js:301
 msgid "Click to Set Filters"
 msgstr "Cliquer pour définir des filtres"
-
-#: frappe/desk/page/desktop/desktop.js:1285
-msgid "Click to edit"
-msgstr "Cliquer pour modifier"
 
 #: frappe/public/js/frappe/list/list_view.js:1027
 #: frappe/public/js/frappe/list/list_view.js:1046
@@ -6875,7 +6903,6 @@ msgstr "Le réductible dépend de (JS)"
 #. Label of the color (Color) field in DocType 'Number Card'
 #. Label of the color (Color) field in DocType 'Summary Card Row'
 #. Label of the color (Color) field in DocType 'ToDo'
-#. Label of the color (Color) field in DocType 'Workspace'
 #. Label of the color (Color) field in DocType 'Workspace Shortcut'
 #. Name of a DocType
 #. Label of the color (Color) field in DocType 'Color'
@@ -6893,10 +6920,8 @@ msgstr "Le réductible dépend de (JS)"
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/summary_card_row/summary_card_row.json
 #: frappe/desk/doctype/todo/todo.json
-#: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/public/js/frappe/views/reports/query_report.js:1335
-#: frappe/public/js/frappe/views/workspace/workspace.js:789
 #: frappe/public/js/frappe/widgets/widget_dialog.js:561
 #: frappe/public/js/frappe/widgets/widget_dialog.js:709
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:63
@@ -7192,7 +7217,7 @@ msgstr "Terminé"
 msgid "Complete By"
 msgstr "Date d'échéance"
 
-#: frappe/core/doctype/user/user.py:564
+#: frappe/core/doctype/user/user.py:565
 #: frappe/templates/emails/new_user.html:10
 msgid "Complete Registration"
 msgstr "Terminer l'Inscription"
@@ -7334,7 +7359,7 @@ msgid "Configure Chart"
 msgstr "Configurer le graphique"
 
 #: frappe/public/js/frappe/form/grid_row.js:389
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:332
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:378
 msgid "Configure Columns"
 msgstr "Configurer les colonnes"
 
@@ -7342,7 +7367,7 @@ msgstr "Configurer les colonnes"
 msgid "Configure Recorder"
 msgstr "Configurer l'enregistreur"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:646
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:745
 #, python-brace-format
 msgid "Configure columns for {0}"
 msgstr "Configurer les colonnes pour {0}"
@@ -7417,7 +7442,7 @@ msgstr "Configurer vos paramètres d'email."
 msgid "Configure {0}"
 msgstr "Configurer {0}"
 
-#: frappe/core/doctype/user/user.js:424
+#: frappe/core/doctype/user/user.js:433
 #: frappe/public/js/frappe/dom.js:373
 #: frappe/public/js/frappe/form/controls/block_editor/messages.js:55
 #: frappe/www/update-password.html:87
@@ -7443,7 +7468,7 @@ msgstr "Confirmer l'accès"
 msgid "Confirm Deletion of Account"
 msgstr "Confirmer la suppression du compte"
 
-#: frappe/core/doctype/user/user.js:207
+#: frappe/core/doctype/user/user.js:216
 #: frappe/www/update-password.html:69
 msgid "Confirm New Password"
 msgstr "Confirmer le nouveau mot de passe"
@@ -7630,6 +7655,9 @@ msgstr "Contient {0} correctifs de sécurité"
 #. Label of the content (HTML Editor) field in DocType 'Comment'
 #. Label of the content (Text Editor) field in DocType 'Note'
 #. Label of the content (Long Text) field in DocType 'Workspace'
+#. Label of the content_section (Section Break) field in DocType 'Workspace
+#. Customization'
+#. Label of the content (Long Text) field in DocType 'Workspace Customization'
 #. Label of the content (Text Editor) field in DocType 'Help Article'
 #. Label of the section_title (Tab Break) field in DocType 'Web Page'
 #. Label of the sb1 (Section Break) field in DocType 'Web Page'
@@ -7645,7 +7673,8 @@ msgstr "Contient {0} correctifs de sécurité"
 #: frappe/core/doctype/comment/comment.json
 #: frappe/desk/doctype/note/note.json
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/utils/utils.js:2169
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+#: frappe/public/js/frappe/utils/utils.js:2080
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:81
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/web_page/web_page.json
@@ -7672,7 +7701,7 @@ msgstr "Hash du Contenu"
 msgid "Content Type"
 msgstr "Type de Contenu"
 
-#: frappe/desk/doctype/workspace/workspace.py:78
+#: frappe/desk/doctype/workspace/workspace.py:81
 msgid "Content data shoud be a list"
 msgstr "Les données du contenu devraient être une liste"
 
@@ -7709,7 +7738,7 @@ msgstr "Continuer"
 msgid "Control who can access {0}."
 msgstr "Contrôler qui peut accéder à {0}."
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:463
+#: frappe/public/js/frappe/views/workspace/workspace.js:459
 msgid "Control who can see this workspace and how it appears."
 msgstr "Contrôler qui peut voir cet espace de travail et comment il apparaît."
 
@@ -7767,7 +7796,7 @@ msgstr "Copier l'URL du fichier dans le presse-papiers"
 msgid "Copy to Clipboard"
 msgstr "Copier dans le presse-papier"
 
-#: frappe/core/doctype/user/user.js:515
+#: frappe/core/doctype/user/user.js:524
 msgid "Copy token to clipboard"
 msgstr "Copier le jeton dans le presse-papiers"
 
@@ -7785,7 +7814,7 @@ msgstr "Les types de documents centraux ne peuvent pas être personnalisés"
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "Les modules centraux {0} ne peuvent pas être ajoutés à la recherche globale"
 
-#: frappe/printing/page/print/print.js:750
+#: frappe/printing/page/print/print.js:751
 msgid "Correct version :"
 msgstr "Version correcte:"
 
@@ -7808,12 +7837,12 @@ msgstr "Impossible de charger cet onglet."
 msgid "Could not map column {0} to field {1}"
 msgstr "Impossible de mapper la colonne {0} avec le champ {1}"
 
-#: frappe/database/query.py:1144
+#: frappe/database/query.py:1145
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Impossible d'analyser le champ : {0}"
 
-#: frappe/desk/desktop.py:564
+#: frappe/desk/desktop.py:671
 msgid "Could not save customization"
 msgstr "La personnalisation n'a pas pu être enregistrée"
 
@@ -7951,7 +7980,7 @@ msgstr "Cr"
 #: frappe/public/js/frappe/views/file/file_view.js:127
 #: frappe/public/js/frappe/views/interaction.js:20
 #: frappe/public/js/frappe/views/reports/query_report.js:1367
-#: frappe/public/js/frappe/views/workspace/workspace.js:794
+#: frappe/public/js/frappe/views/workspace/workspace.js:809
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "Créer"
@@ -8002,7 +8031,7 @@ msgid "Create Layout"
 msgstr "Créer une disposition"
 
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:33
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:344
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:343
 msgid "Create Letter Head"
 msgstr "Créer un en-tête de lettre"
 
@@ -8030,7 +8059,7 @@ msgstr "Créer un nouveau type de document"
 msgid "Create New Kanban Board"
 msgstr "Créer un nouveau tableau Kanban"
 
-#: frappe/core/doctype/user/user.js:287
+#: frappe/core/doctype/user/user.js:296
 msgid "Create User Email"
 msgstr "Créer un compte email pour l'utilisateur"
 
@@ -8309,7 +8338,8 @@ msgstr "Actuellement visible"
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:123
 #: frappe/public/js/frappe/form/reminders.js:20
-#: frappe/public/js/frappe/views/workspace/workspace.js:392
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:110
+#: frappe/public/js/frappe/views/workspace/workspace.js:388
 msgid "Custom"
 msgstr "Personnalisation"
 
@@ -8364,7 +8394,7 @@ msgstr "Permission de Document Personnalisé"
 msgid "Custom Document Types (Select Permission)"
 msgstr "Types de documents personnalisés (Autorisation de sélectionner)"
 
-#: frappe/desk/desktop.py:479
+#: frappe/desk/desktop.py:586
 msgid "Custom Documents"
 msgstr "Documents personnalisés"
 
@@ -8477,7 +8507,7 @@ msgstr "Date de référence personnalisée"
 msgid "Custom Report"
 msgstr "Rapport personnalisé"
 
-#: frappe/desk/desktop.py:480
+#: frappe/desk/desktop.py:587
 msgid "Custom Reports"
 msgstr "Rapports personnalisés"
 
@@ -8511,7 +8541,7 @@ msgstr "Bloc personnalisé"
 msgid "Custom field renamed to {0} successfully."
 msgstr "Le champ personalisé a été renommé en {0}."
 
-#: frappe/api/v2.py:173
+#: frappe/api/v2.py:174
 #, python-brace-format
 msgid "Custom get_list method for {0} must return a QueryBuilder object or None, got {1}"
 msgstr "La méthode get_list personnalisée pour {0} doit retourner un objet QueryBuilder ou None, a reçu {1}"
@@ -8550,7 +8580,7 @@ msgstr "Type de document personnalisé"
 msgid "Customization"
 msgstr "Personnalisations"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:683
+#: frappe/public/js/frappe/views/workspace/workspace.js:679
 msgid "Customizations Discarded"
 msgstr "Personnalisations annulées"
 
@@ -8563,7 +8593,7 @@ msgstr "Réinitialiser les personnalisations"
 msgid "Customizations for <b>{0}</b> exported to:<br>{1}"
 msgstr "Personnalisations pour <b>{0}</b> exportées vers: <br> {1}"
 
-#: frappe/printing/page/print/print.js:196
+#: frappe/printing/page/print/print.js:197
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
 #: frappe/public/js/frappe/form/toolbar.js:719
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:201
@@ -8829,6 +8859,7 @@ msgstr "Tableaux de bord"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Report Column'
 #. Option for the 'Fieldtype' (Select) field in DocType 'Report Filter'
 #. Label of the data (Code) field in DocType 'Version'
+#. Name of a Workspace
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
 #. Default value of the fieldtype (Select) field in DocType 'Custom Field'
 #. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
@@ -8847,6 +8878,7 @@ msgstr "Tableaux de bord"
 #: frappe/core/doctype/report_column/report_column.json
 #: frappe/core/doctype/report_filter/report_filter.json
 #: frappe/core/doctype/version/version.json
+#: frappe/core/workspace/data/data.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/document_template/document_template.json
@@ -9310,7 +9342,10 @@ msgid "Default View"
 msgstr "Vue par défaut"
 
 #. Label of the default_workspace (Link) field in DocType 'User'
+#. Label of the default_workspace (Check) field in DocType 'Workspace Sidebar
+#. Item'
 #: frappe/core/doctype/user/user.json
+#: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Default Workspace"
 msgstr "Espace de travail par défaut"
 
@@ -9425,7 +9460,7 @@ msgstr "Différé"
 #: frappe/public/js/frappe/views/calendar/event_popup.js:195
 #: frappe/public/js/frappe/views/reports/report_view.js:1882
 #: frappe/public/js/frappe/views/treeview.js:366
-#: frappe/public/js/frappe/views/workspace/workspace.js:446
+#: frappe/public/js/frappe/views/workspace/workspace.js:442
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
 #: frappe/templates/discussions/reply_card.html:35
 msgid "Delete"
@@ -9554,7 +9589,7 @@ msgstr "Supprimer le modèle"
 msgid "Delete template <strong>{0}</strong>?"
 msgstr "Supprimer le modèle <strong>{0}</strong> ?"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:573
+#: frappe/public/js/frappe/views/workspace/workspace.js:569
 #, python-brace-format
 msgid "Delete the <b>{0}</b> workspace? This cannot be undone."
 msgstr "Supprimer l'espace de travail <b>{0}</b> ? Cette action est irréversible."
@@ -9864,7 +9899,7 @@ msgid "Desk User"
 msgstr "Utilisateur du bureau"
 
 #: frappe/public/js/frappe/ui/desktop/launchpad.js:52
-#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:12
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:455
 #: frappe/www/me.html:86
 msgid "Desktop"
 msgstr "Bureau"
@@ -10098,9 +10133,8 @@ msgstr "Réponse automatique désactivée"
 
 #: frappe/desk/page/desktop/desktop.html:61
 #: frappe/public/js/frappe/form/toolbar.js:405
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:45
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:74
-#: frappe/public/js/frappe/views/workspace/workspace.js:675
+#: frappe/public/js/frappe/views/workspace/workspace.js:671
 #: frappe/public/js/frappe/web_form/web_form.js:191
 msgid "Discard"
 msgstr "Ignorer"
@@ -10888,7 +10922,7 @@ msgstr "Types de documents et autorisations"
 msgid "Document Unlocked"
 msgstr "Document déverouillé"
 
-#: frappe/database/query.py:588
+#: frappe/database/query.py:589
 msgid "Document cannot be used as a filter value"
 msgstr "Le document ne peut pas être utilisé comme valeur de filtre"
 
@@ -11092,7 +11126,7 @@ msgid "Double click to edit label"
 msgstr "Double-cliquez pour modifier le libellé"
 
 #: frappe/core/doctype/file/file.js:17
-#: frappe/core/doctype/user/user.js:502
+#: frappe/core/doctype/user/user.js:511
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:8
 #: frappe/public/js/frappe/form/grid.js:149
 msgid "Download"
@@ -11198,6 +11232,10 @@ msgstr "Déplacez pour ajouter un état"
 #: frappe/public/js/layout_builder/components/FieldRow.vue:54
 msgid "Drag to reorder"
 msgstr "Glisser pour réorganiser"
+
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:147
+msgid "Drag workspaces here"
+msgstr "Glissez-déposez les espaces de travail ici"
 
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:126
 msgid "Drop fields here"
@@ -11474,9 +11512,9 @@ msgid "Edit Full Form"
 msgstr "Formulaire complet"
 
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_field.html:27
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:632
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:731
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:24
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:189
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:320
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:56
 msgid "Edit HTML"
 msgstr "Modifier le code HTML"
@@ -11486,11 +11524,11 @@ msgstr "Modifier le code HTML"
 msgid "Edit Heading"
 msgstr "Modifier l'en-tête"
 
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:312
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:311
 msgid "Edit Letter Head Footer"
 msgstr "Modifier le pied de page de l'en-tête de lettre"
 
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:312
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:311
 msgid "Edit Letter Head HTML"
 msgstr "Modifier le HTML de l'en-tête de lettre"
 
@@ -11538,10 +11576,6 @@ msgstr "Modifier la série"
 #: frappe/public/js/frappe/widgets/widget_dialog.js:40
 msgid "Edit Shortcut"
 msgstr "Modifier le raccourci"
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:40
-msgid "Edit Sidebar"
-msgstr "Modifier la barre latérale"
 
 #. Label of the edit_values (Button) field in DocType 'Web Page Block'
 #. Label of the edit_navbar_template_values (Button) field in DocType 'Website
@@ -11667,6 +11701,7 @@ msgstr "Sélecteur d'élément"
 #. Option for the 'Channel' (Select) field in DocType 'Notification'
 #. Default value of the channel (Select) field in DocType 'Notification'
 #. Label of the email (Data) field in DocType 'Reply To Address'
+#. Name of a Workspace
 #. Label of the email (Data) field in DocType 'Personal Data Deletion Request'
 #. Label of a field in the request-data Web Form
 #. Label of a field in the request-to-delete-data Web Form
@@ -11688,6 +11723,7 @@ msgstr "Sélecteur d'élément"
 #: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/email/doctype/reply_to_address/reply_to_address.json
+#: frappe/email/workspace/email/email.json
 #: frappe/public/js/frappe/form/success_action.js:85
 #: frappe/public/js/frappe/form/toolbar.js:418
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:264
@@ -11729,7 +11765,7 @@ msgstr "Compte email désactivé"
 msgid "Email Account Name"
 msgstr "Nom du compte email"
 
-#: frappe/core/doctype/user/user.py:857
+#: frappe/core/doctype/user/user.py:858
 msgid "Email Account added multiple times"
 msgstr "Compte Email ajouté plusieurs fois"
 
@@ -11958,7 +11994,7 @@ msgstr "L'email a été marqué comme étant un spam"
 msgid "Email has been moved to trash"
 msgstr "L'email a été déplacé dans la corbeille"
 
-#: frappe/core/doctype/user/user.js:289
+#: frappe/core/doctype/user/user.js:298
 msgid "Email is mandatory to create User Email"
 msgstr "L'adresse email est obligatoire pour créer un email utilisateur"
 
@@ -12038,7 +12074,7 @@ msgstr "Code d'intégration copié"
 msgid "Empty"
 msgstr "Vide"
 
-#: frappe/database/query.py:2521
+#: frappe/database/query.py:2522
 msgid "Empty alias is not allowed"
 msgstr "Un alias vide n'est pas autorisé"
 
@@ -12050,7 +12086,7 @@ msgstr "Canevas vide. Glissez et déposez des champs pour construire depuis zér
 msgid "Empty column"
 msgstr "Colonne vide"
 
-#: frappe/database/query.py:2462
+#: frappe/database/query.py:2463
 msgid "Empty string arguments are not allowed"
 msgstr "Les arguments de chaîne vide ne sont pas autorisés"
 
@@ -12627,12 +12663,12 @@ msgstr "Erreur dans le format d'impression à la ligne {0} : {1}"
 msgid "Error in row {0}"
 msgstr "Erreur à la ligne {0}"
 
-#: frappe/api/v2.py:180
+#: frappe/api/v2.py:181
 #, python-brace-format
 msgid "Error in {0}.get_list: {1}"
 msgstr "Erreur dans {0}.get_list : {1}"
 
-#: frappe/database/query.py:474
+#: frappe/database/query.py:475
 #, python-brace-format
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Erreur lors de l'analyse des filtres imbriqués : {0}. {1}"
@@ -12954,7 +12990,7 @@ msgstr "Tout développer"
 msgid "Expanded results in search bar"
 msgstr "Résultats étendus dans la barre de recherche"
 
-#: frappe/database/query.py:795
+#: frappe/database/query.py:796
 #, python-brace-format
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Opérateur 'and' ou 'or' attendu, trouvé : {0}"
@@ -13164,7 +13200,7 @@ msgstr "Outil de collaboration externe"
 
 #. Label of the external_link (Data) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:753
+#: frappe/public/js/frappe/views/workspace/workspace.js:750
 msgid "External Link"
 msgstr "Lien externe"
 
@@ -13323,7 +13359,7 @@ msgstr "Erreur lors de la génération de la prévisualisation de la série"
 msgid "Failed to get method for command {0} with {1}"
 msgstr "Échec de l'obtention de la méthode pour la commande {0} avec {1}"
 
-#: frappe/api/v2.py:61
+#: frappe/api/v2.py:62
 #, python-brace-format
 msgid "Failed to get method {0} with {1}"
 msgstr "L'éxecution de la méthode {0} a déclenché l'erreur suivante: {1}"
@@ -13557,7 +13593,7 @@ msgstr "Modèles de champs"
 msgid "Field Type"
 msgstr "Type de champ"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:31
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:120
 msgid "Field label"
 msgstr "Libellé du champ"
 
@@ -13733,7 +13769,7 @@ msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Le paramètres 'champs' doit être une liste ou un tuple lorsque l'option as_list est activée."
 
-#: frappe/database/query.py:1190
+#: frappe/database/query.py:1191
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Les champs doivent être une chaîne, une liste, un tuple, un champ pypika ou une fonction pypika"
 
@@ -13928,12 +13964,12 @@ msgstr "Nom du filtre"
 msgid "Filter Values"
 msgstr "Valeurs du filtre"
 
-#: frappe/database/query.py:801
+#: frappe/database/query.py:802
 #, python-brace-format
 msgid "Filter condition missing after operator: {0}"
 msgstr "Condition de filtre manquante après l'opérateur : {0}"
 
-#: frappe/database/query.py:888
+#: frappe/database/query.py:889
 #, python-brace-format
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr "Les champs de filtre ont une notation de backtick invalide : {0}"
@@ -14042,8 +14078,8 @@ msgstr "Les filtres seront accessibles via <code>filtres</code>. <br><br>Envoyez
 msgid "Filters:"
 msgstr "Filtres:"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:426
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:428
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:414
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:416
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:168
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:171
 #, python-brace-format
@@ -14359,7 +14395,7 @@ msgstr "Modèle de pied de page"
 msgid "Footer Template Values"
 msgstr "Valeurs de modèle de pied de page"
 
-#: frappe/printing/page/print/print.js:139
+#: frappe/printing/page/print/print.js:140
 #, python-brace-format
 msgid "Footer might not be visible as {0} option is disabled</div>"
 msgstr "Le pied de page peut ne pas être visible car l'option {0} est désactivée<div>"
@@ -14525,8 +14561,8 @@ msgstr "Mot de passe oublié ?"
 #: frappe/custom/doctype/client_script/client_script.json
 #: frappe/custom/doctype/customize_form/customize_form.json
 #: frappe/desk/doctype/form_tour/form_tour.json
-#: frappe/printing/page/print/print.js:97
-#: frappe/printing/page/print/print.js:101
+#: frappe/printing/page/print/print.js:98
+#: frappe/printing/page/print/print.js:102
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Form"
 msgstr "Formulaire"
@@ -14584,6 +14620,7 @@ msgstr "Formulaire encodé en URL"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/public/js/frappe/widgets/widget_dialog.js:580
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:296
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:76
 msgid "Format"
 msgstr "Format"
 
@@ -14779,7 +14816,7 @@ msgstr "Complet"
 msgid "Full Name"
 msgstr "Nom Complet"
 
-#: frappe/printing/page/print/print.js:86
+#: frappe/printing/page/print/print.js:87
 #: frappe/public/js/frappe/form/templates/print_layout.html:42
 msgid "Full Page"
 msgstr "Pleine Page"
@@ -14808,12 +14845,12 @@ msgstr "Fonction"
 msgid "Function Based On"
 msgstr "Fonction basée sur"
 
-#: frappe/__init__.py:638
+#: frappe/__init__.py:642
 #, python-brace-format
 msgid "Function {0} is not whitelisted."
 msgstr "La fonction {0} n'est pas en liste blanche (whitelist)"
 
-#: frappe/database/query.py:2365
+#: frappe/database/query.py:2366
 #, python-brace-format
 msgid "Function {0} requires arguments but none were provided"
 msgstr "La fonction {0} nécessite des arguments mais aucun n'a été fourni"
@@ -14892,7 +14929,7 @@ msgstr "Générer des clés"
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:485
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:473
 msgid "Generate Random Password"
 msgstr "Générer un mot de passe aléatoire"
 
@@ -14903,7 +14940,7 @@ msgid "Generate Separate Documents For Each Assignee"
 msgstr "Générer des documents séparés pour chaque assigné"
 
 #: frappe/public/js/frappe/ui/page.js:58
-#: frappe/public/js/frappe/utils/utils.js:2214
+#: frappe/public/js/frappe/utils/utils.js:2125
 msgid "Generate Tracking URL"
 msgstr "Générer une URL de suivi"
 
@@ -15016,7 +15053,7 @@ msgstr "Recevez une notification lorsqu'une nouvelle réponse est ajoutée à un
 msgid "Get your globally recognized avatar from Gravatar.com"
 msgstr "Obtenir votre avatar mondialement reconnu depuis Gravatar.com"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:55
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:37
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:235
 msgid "Getting Started"
 msgstr "Prise en main"
@@ -15414,7 +15451,7 @@ msgstr "Grouper par type"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Le champ 'Grouper' est obligatoire pour créer un graphique du tableau de bord"
 
-#: frappe/database/query.py:1409
+#: frappe/database/query.py:1410
 msgid "Group By must be a string"
 msgstr "Group By doit être une chaîne"
 
@@ -15494,11 +15531,11 @@ msgstr "HH:mm:ss"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_format/print_format.py:124
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:633
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:133
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:732
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:264
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:44
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:232
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:231
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_page/web_page.js:104
 #: frappe/website/doctype/web_page/web_page.json
@@ -15785,7 +15822,7 @@ msgstr "Helvetica"
 msgid "Helvetica Neue"
 msgstr "Helvetica Neue"
 
-#: frappe/public/js/frappe/utils/utils.js:2211
+#: frappe/public/js/frappe/utils/utils.js:2122
 msgid "Here's your tracking URL"
 msgstr "Voici votre URL de suivi"
 
@@ -15822,6 +15859,8 @@ msgstr "Bonjour,"
 #. Label of the hidden (Check) field in DocType 'Custom Field'
 #. Label of the hidden (Check) field in DocType 'Customize Form Field'
 #. Label of the hidden (Check) field in DocType 'Desktop Icon'
+#. Option for the 'Visibility' (Select) field in DocType 'Workspace
+#. Customization'
 #. Label of the hidden (Check) field in DocType 'Workspace Link'
 #. Label of the hidden (Check) field in DocType 'Web Form Field'
 #: frappe/core/doctype/docfield/docfield.json
@@ -15832,6 +15871,7 @@ msgstr "Bonjour,"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_field.html:3
 #: frappe/public/js/layout_builder/components/FieldRow.vue:72
@@ -15856,7 +15896,7 @@ msgstr "Les colonnes masquées incluent : <br> {0}"
 #: frappe/public/js/frappe/widgets/base_widget.js:48
 #: frappe/public/js/frappe/widgets/base_widget.js:187
 #: frappe/public/js/layout_builder/components/FieldRow.vue:96
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:591
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:621
 #: frappe/public/js/print_format_builder/components/inspector/LabelField.vue:39
 msgid "Hide"
 msgstr "Cacher"
@@ -16144,7 +16184,8 @@ msgctxt "Label of name column in report"
 msgid "ID"
 msgstr "ID"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:484
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:514
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:201
 msgid "ID (name)"
 msgstr "ID (nom)"
 
@@ -16205,6 +16246,7 @@ msgstr "Adresse IP"
 #. Label of the icon (Icon) field in DocType 'Summary Card'
 #. Label of the icon (Icon) field in DocType 'Summary Card Row'
 #. Label of the icon (Icon) field in DocType 'Workspace'
+#. Label of the icon (Data) field in DocType 'Workspace Customization'
 #. Label of the icon (Data) field in DocType 'Workspace Link'
 #. Label of the icon (Data) field in DocType 'Workspace Shortcut'
 #. Label of the icon (Icon) field in DocType 'Workspace Sidebar Item'
@@ -16222,12 +16264,13 @@ msgstr "Adresse IP"
 #: frappe/desk/doctype/summary_card/summary_card.json
 #: frappe/desk/doctype/summary_card_row/summary_card_row.json
 #: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:503
-#: frappe/public/js/frappe/views/workspace/workspace.js:784
+#: frappe/public/js/frappe/views/workspace/workspace.js:499
+#: frappe/public/js/frappe/views/workspace/workspace.js:780
 #: frappe/public/js/frappe/widgets/widget_dialog.js:278
 #: frappe/public/js/frappe/widgets/widget_dialog.js:329
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
@@ -16241,10 +16284,6 @@ msgstr "Icône"
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 msgid "Icon Image"
 msgstr "Image d'icône"
-
-#: frappe/desk/page/desktop/desktop.js:1098
-msgid "Icon Not Configured"
-msgstr "Icône non configurée"
 
 #. Label of the icon_style (Select) field in DocType 'Desktop Settings'
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json
@@ -16468,7 +16507,7 @@ msgstr "Si l'utilisateur a accès à Employé et que Rapport est activé, il peu
 msgid "If the user has any role checked, then the user becomes a \"System User\". \"System User\" has access to the desktop"
 msgstr "Si l'utilisateur a un rôle donnant accès au bureau, alors il devient un 'Utilisateur Système'. Les 'Utilisateurs Système' ont accès au bureau."
 
-#: frappe/core/doctype/user/user.py:1262
+#: frappe/core/doctype/user/user.py:1263
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "Si cette adresse e-mail est enregistrée chez nous, nous lui avons envoyé les instructions de réinitialisation du mot de passe. Veuillez vérifier votre boîte de réception."
 
@@ -16607,6 +16646,7 @@ msgstr "Modèle illégal"
 #: frappe/public/js/frappe/form/controls/block_editor/messages.js:34
 #: frappe/public/js/frappe/form/controls/text_editor.js:253
 #: frappe/public/js/frappe/list/base_list.js:239
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:335
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:16
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:67
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -16719,11 +16759,11 @@ msgstr "Images"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/core/doctype/user/user.js:396
+#: frappe/core/doctype/user/user.js:405
 msgid "Impersonate"
 msgstr "Emprunter l'identité"
 
-#: frappe/core/doctype/user/user.js:423
+#: frappe/core/doctype/user/user.js:432
 #, python-brace-format
 msgid "Impersonate as {0}"
 msgstr "Emprunter l'identité de {0}"
@@ -17209,6 +17249,14 @@ msgstr "Indique le statut de l'événement. Cet événement peut être 'Confirm�
 msgid "Indicator"
 msgstr "Indicateur"
 
+#. Label of the indicator_color (Select) field in DocType 'Workspace'
+#. Label of the indicator_color (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Indicator Color"
+msgstr "Couleur de l'indicateur"
+
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #. Option for the 'Button Color' (Select) field in DocType 'DocField'
 #. Option for the 'Button Color' (Select) field in DocType 'Custom Field'
@@ -17226,6 +17274,14 @@ msgstr "Info"
 #: frappe/core/doctype/data_export/exporter.py:145
 msgid "Info:"
 msgstr "Info :"
+
+#. Option for the 'Visibility' (Select) field in DocType 'Workspace
+#. Customization'
+#. Default value of the visibility (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Inherit"
+msgstr "Hériter"
 
 #. Description of the 'Based On' (Link) field in DocType 'DocType Layout'
 #: frappe/core/doctype/doctype_layout/doctype_layout.json
@@ -17334,7 +17390,7 @@ msgstr "Instructions"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
 
-#: frappe/database/query.py:1471
+#: frappe/database/query.py:1472
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "Vous n'avez pas les autorisations suffisantes pour accéder au document {0}"
@@ -17532,9 +17588,9 @@ msgstr "Nom du champ invalide"
 msgid "Invalid File URL"
 msgstr "URL de fichier invalide"
 
-#: frappe/database/query.py:890
-#: frappe/database/query.py:917
-#: frappe/database/query.py:927
+#: frappe/database/query.py:891
+#: frappe/database/query.py:918
+#: frappe/database/query.py:928
 msgid "Invalid Filter"
 msgstr "Filtre invalide"
 
@@ -17612,7 +17668,7 @@ msgstr "Nom de paquet invalide"
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
-#: frappe/core/doctype/user/user.py:1034
+#: frappe/core/doctype/user/user.py:1035
 #: frappe/www/update-password.html:156
 #: frappe/www/update-password.html:178
 msgid "Invalid Password"
@@ -17675,7 +17731,7 @@ msgstr "Action invalide"
 msgid "Invalid aggregate function"
 msgstr "Function d'agrégation invalide"
 
-#: frappe/database/query.py:2527
+#: frappe/database/query.py:2528
 #, python-brace-format
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple."
@@ -17684,13 +17740,13 @@ msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple.
 msgid "Invalid app"
 msgstr "Application invalide"
 
-#: frappe/database/query.py:2488
-#: frappe/database/query.py:2504
+#: frappe/database/query.py:2489
+#: frappe/database/query.py:2505
 #, python-brace-format
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Format d'argument invalide : {0}. Seules les chaînes littérales entre guillemets ou les noms de champs simples sont autorisés."
 
-#: frappe/database/query.py:2451
+#: frappe/database/query.py:2452
 #, python-brace-format
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnaires et None sont autorisés."
@@ -17699,7 +17755,7 @@ msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnair
 msgid "Invalid backup path"
 msgstr "Chemin de sauvegarde invalide"
 
-#: frappe/database/query.py:924
+#: frappe/database/query.py:925
 #, python-brace-format
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, chiffres et underscores sont autorisés."
@@ -17708,7 +17764,7 @@ msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, ch
 msgid "Invalid column"
 msgstr "Colonne incorrecte"
 
-#: frappe/database/query.py:824
+#: frappe/database/query.py:825
 #, python-brace-format
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
@@ -17717,7 +17773,7 @@ msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
 msgid "Invalid credentials, try again."
 msgstr "Identifiants incorrects, veuillez réessayer."
 
-#: frappe/database/query.py:1455
+#: frappe/database/query.py:1456
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Direction invalide dans Order By : {0}. Doit être 'ASC' ou 'DESC'."
@@ -17747,12 +17803,12 @@ msgstr "Expression invalide dans le filtre {0}"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "Expression invalide dans le filtre {0} ({1})"
 
-#: frappe/database/query.py:2254
+#: frappe/database/query.py:2255
 #, python-brace-format
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent être simples, entre backticks, qualifiés par table, avec alias, ou '*'."
 
-#: frappe/database/query.py:1395
+#: frappe/database/query.py:1396
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
@@ -17762,7 +17818,7 @@ msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.f
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
 
-#: frappe/database/query.py:1249
+#: frappe/database/query.py:1250
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Type de champ invalide : {0}"
@@ -17777,12 +17833,12 @@ msgstr "Champ invalide '{0}' dans nom automatique"
 msgid "Invalid file path: {0}"
 msgstr "Chemin de fichier invalide : {0}"
 
-#: frappe/database/query.py:807
+#: frappe/database/query.py:808
 #, python-brace-format
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr "Condition de filtre invalide : {0}. Liste ou tuple attendu."
 
-#: frappe/database/query.py:914
+#: frappe/database/query.py:915
 #, python-brace-format
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr "Format de champ de filtre invalide : {0}. Utilisez 'fieldname' ou 'link_fieldname.target_fieldname'."
@@ -17797,7 +17853,7 @@ msgstr "Filtre invalide: {0}"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "Format invalide. Les formats pris en charge sont {0}"
 
-#: frappe/database/query.py:2371
+#: frappe/database/query.py:2372
 #, python-brace-format
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Type d'argument de fonction invalide : {0}. Seuls les chaînes, nombres, listes et None sont autorisés."
@@ -17826,7 +17882,7 @@ msgstr "Masque de numérotation invalide {}: point (.) manquant"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Série de nommage invalide {} : le point (.) est manquant avant les espaces réservés numériques. Veuillez utiliser un format comme <b>ABCD.#####</b>."
 
-#: frappe/database/query.py:2443
+#: frappe/database/query.py:2444
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Expression imbriquée invalide : le dictionnaire doit représenter une fonction ou un opérateur"
 
@@ -17855,12 +17911,12 @@ msgstr "Corps de requête invalide"
 msgid "Invalid role"
 msgstr "Rôle invalide"
 
-#: frappe/database/query.py:864
+#: frappe/database/query.py:865
 #, python-brace-format
 msgid "Invalid simple filter format: {0}"
 msgstr "Format de filtre simple invalide : {0}"
 
-#: frappe/database/query.py:784
+#: frappe/database/query.py:785
 #, python-brace-format
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attendu."
@@ -17882,6 +17938,11 @@ msgstr "Nom d'utilisateur invalide"
 msgid "Invalid username or password"
 msgstr "Mot de passe ou nom d'utilisateur invalide"
 
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:59
+#, python-brace-format
+msgid "Invalid value for {0}"
+msgstr "Valeur invalide pour {0}"
+
 #: frappe/model/naming.py:186
 #, python-brace-format
 msgid "Invalid value specified for UUID: {}"
@@ -17892,7 +17953,7 @@ msgctxt "Web Form"
 msgid "Invalid values for fields"
 msgstr "Valeurs invalides pour les champs"
 
-#: frappe/printing/page/print/print.js:744
+#: frappe/printing/page/print/print.js:745
 msgid "Invalid wkhtmltopdf version"
 msgstr "Version de wkhtmltopdf invalide"
 
@@ -17901,7 +17962,7 @@ msgstr "Version de wkhtmltopdf invalide"
 msgid "Invalid {0} condition"
 msgstr "Condition {0} invalide"
 
-#: frappe/database/query.py:2331
+#: frappe/database/query.py:2332
 #, python-brace-format
 msgid "Invalid {0} dictionary format"
 msgstr "Format de dictionnaire {0} invalide"
@@ -18313,6 +18374,12 @@ msgstr "Type d'élément"
 #: frappe/utils/nestedset.py:233
 msgid "Item cannot be added to its own descendants"
 msgstr "L'élément ne peut être ajouté à ses propres descendants"
+
+#. Description of the 'Added Widgets' (Long Text) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Item definitions (shortcuts / charts / cards ...) backing blocks the site added, so they can be rendered. Managed by the workspace editor."
+msgstr "Définitions des éléments (raccourcis / graphiques / cartes ...) sous-jacents aux blocs ajoutés par le site, afin qu'ils puissent être rendus. Géré par l'éditeur d'espace de travail."
 
 #. Label of the items (Table) field in DocType 'Workspace Sidebar'
 #. Label of a field in the Section with Collapsible Content web template
@@ -18784,8 +18851,8 @@ msgstr "Paramètres LDAP incorrects. La réponse de validation était : {0}"
 #: frappe/public/js/frappe/widgets/widget_dialog.js:480
 #: frappe/public/js/frappe/widgets/widget_dialog.js:658
 #: frappe/public/js/frappe/widgets/widget_dialog.js:691
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:279
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:30
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:325
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:119
 #: frappe/public/js/print_format_builder/components/inspector/LabelField.vue:28
 #: frappe/templates/form_grid/fields.html:37
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
@@ -18796,7 +18863,7 @@ msgstr "Étiquette"
 
 #. Label of the label_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:350
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:373
 msgid "Label Color"
 msgstr "Couleur de l'étiquette"
 
@@ -18811,7 +18878,7 @@ msgstr "Aide d'étiquette"
 msgid "Label and Type"
 msgstr "Étiquette et type"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:58
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:147
 msgid "Label gap"
 msgstr "Espacement des étiquettes"
 
@@ -18855,7 +18922,7 @@ msgstr "Paysage"
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/module_onboarding/module_onboarding.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
-#: frappe/printing/page/print/print.js:127
+#: frappe/printing/page/print/print.js:128
 #: frappe/public/js/frappe/form/templates/print_layout.html:11
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:447
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:455
@@ -19121,6 +19188,17 @@ msgstr "En savoir plus"
 msgid "Leave blank to always show. Reference fields with"
 msgstr "Laisser vide pour toujours afficher. Champs de référence avec"
 
+#. Description of the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Leave blank to inherit the app-shipped color."
+msgstr "Laissez vide pour hériter de la couleur fournie par l'application."
+
+#. Description of the 'Icon' (Data) field in DocType 'Workspace Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Leave blank to inherit the app-shipped icon."
+msgstr "Laissez vide pour hériter de l'icône fournie par l'application."
+
 #. Description of the 'Document Type' (Link) field in DocType 'Print Format
 #. Field Template'
 #: frappe/printing/doctype/print_format_field_template/print_format_field_template.json
@@ -19161,7 +19239,7 @@ msgid "Left"
 msgstr "Gauche"
 
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_classic.js:493
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:586
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:616
 msgctxt "alignment"
 msgid "Left"
 msgstr "Gauche"
@@ -19251,14 +19329,14 @@ msgstr "Lettre"
 
 #. Name of a DocType
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/printing/page/print/print.js:150
+#: frappe/printing/page/print/print.js:151
 #: frappe/public/js/frappe/form/print_utils.js:60
 #: frappe/public/js/frappe/form/templates/print_layout.html:16
 #: frappe/public/js/frappe/list/bulk_operations.js:52
 #: frappe/public/js/frappe/views/communication.js:197
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:100
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:101
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:328
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:327
 msgid "Letter Head"
 msgstr "En-Tête"
 
@@ -19284,7 +19362,7 @@ msgstr "Image d'en-tête"
 
 #. Label of the letter_head_name (Data) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:345
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:344
 msgid "Letter Head Name"
 msgstr "Nom de l'En-Tête"
 
@@ -19550,7 +19628,7 @@ msgstr "Titre du Lien"
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:745
+#: frappe/public/js/frappe/views/workspace/workspace.js:742
 #: frappe/public/js/frappe/widgets/widget_dialog.js:292
 #: frappe/public/js/frappe/widgets/widget_dialog.js:438
 msgid "Link To"
@@ -19568,7 +19646,7 @@ msgstr "'Lié à' à la ligne"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:737
+#: frappe/public/js/frappe/views/workspace/workspace.js:734
 #: frappe/public/js/frappe/widgets/widget_dialog.js:284
 msgid "Link Type"
 msgstr "Type de lien"
@@ -19632,7 +19710,6 @@ msgstr "Lié à {0}"
 #. Label of the links (Table) field in DocType 'Contact'
 #. Label of the links_section (Tab Break) field in DocType 'DocType'
 #. Label of the links (Table) field in DocType 'Customize Form'
-#. Label of the links (Table) field in DocType 'Sidebar Item Group'
 #. Label of the links (Table) field in DocType 'Workspace'
 #: frappe/contacts/doctype/address/address.js:41
 #: frappe/contacts/doctype/address/address.json
@@ -19640,7 +19717,6 @@ msgstr "Lié à {0}"
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/custom/doctype/customize_form/customize_form.json
-#: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/public/js/frappe/form/linked_with.js:23
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:80
@@ -19809,7 +19885,7 @@ msgstr "Chargement de l'aperçu..."
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:11
 #: frappe/public/js/frappe/views/reports/tabulator.js:272
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/summary_card_render.js:218
-#: frappe/public/js/frappe/views/workspace/workspace.js:432
+#: frappe/public/js/frappe/views/workspace/workspace.js:428
 #: frappe/public/js/frappe/widgets/chart_widget.js:52
 #: frappe/public/js/frappe/widgets/number_card_widget.js:193
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:129
@@ -20050,12 +20126,12 @@ msgstr "URL du logo"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:419
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:468
 #: frappe/www/me.html:91
 msgid "Logout"
 msgstr "Déconnexion"
 
-#: frappe/core/doctype/user/user.js:213
+#: frappe/core/doctype/user/user.js:222
 msgid "Logout All Sessions"
 msgstr "Déconnecter toutes les sessions"
 
@@ -20221,8 +20297,7 @@ msgstr "Gérer la facturation"
 msgid "Manage Layouts"
 msgstr "Gérer les dispositions"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:406
-#: frappe/public/js/frappe/views/workspace/workspace.js:409
+#: frappe/public/js/frappe/views/workspace/workspace.js:405
 msgid "Manage Workspaces"
 msgstr "Gérer les espaces de travail"
 
@@ -20541,7 +20616,7 @@ msgstr "Signification des différents types de permissions"
 #. Label of the medium (Data) field in DocType 'Web Page View'
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:234
-#: frappe/public/js/frappe/utils/utils.js:2161
+#: frappe/public/js/frappe/utils/utils.js:2072
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
@@ -20589,6 +20664,10 @@ msgstr "Menu"
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:111
 msgid "Merge fields"
 msgstr "Fusionner les champs"
+
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:23
+msgid "Merge this sidebar's items into the matching Workspace?"
+msgstr "Fusionner les éléments de cette barre latérale avec l'espace de travail correspondant ?"
 
 #: frappe/public/js/frappe/form/toolbar.js:281
 #: frappe/public/js/frappe/model/model.js:754
@@ -20763,13 +20842,19 @@ msgstr "Métadonnées"
 msgid "Method"
 msgstr "Méthode"
 
-#: frappe/__init__.py:640
+#: frappe/__init__.py:644
 msgid "Method Not Allowed"
 msgstr "Méthode non autorisée"
 
 #: frappe/desk/doctype/number_card/number_card.py:79
 msgid "Method is required to create a number card"
 msgstr "La méthode est requise pour créer une carte numérique"
+
+#: frappe/api/discovery.py:73
+#: frappe/api/discovery.py:86
+#, python-brace-format
+msgid "Method {0} is not available for discovery"
+msgstr "La méthode {0} n'est pas disponible pour la découverte"
 
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
@@ -20788,6 +20873,15 @@ msgstr "Deuxième prénom"
 #: frappe/core/web_form/edit_profile/edit_profile.json
 msgid "Middle Name (Optional)"
 msgstr "Deuxième Prénom (Optionnel)"
+
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:21
+msgid "Migrate to Workspace"
+msgstr "Migrer vers l'espace de travail"
+
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:28
+#, python-brace-format
+msgid "Migrated to Workspace {0}"
+msgstr "Migé vers l'espace de travail {0}"
 
 #. Name of a DocType
 #: frappe/automation/doctype/milestone/milestone.json
@@ -21018,9 +21112,11 @@ msgstr "Nom du Module"
 
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
+#. Label of the module_onboarding (Link) field in DocType 'Workspace'
 #. Label of the module_onboarding (Link) field in DocType 'Workspace Sidebar'
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/module_onboarding/module_onboarding.json
+#: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 msgid "Module Onboarding"
 msgstr "Onboarding par module"
@@ -21365,13 +21461,6 @@ msgstr "Mon compte"
 msgid "My Device"
 msgstr "Cet appareil"
 
-#. Label of a Desktop Icon
-#. Title of a Workspace Sidebar
-#: frappe/desktop_icon/my_workspaces.json
-#: frappe/workspace_sidebar/my_workspaces.json
-msgid "My Workspaces"
-msgstr "Mes espaces de travail"
-
 #. Option for the 'Database Engine' (Select) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "MyISAM"
@@ -21563,11 +21652,11 @@ msgstr "Paramètres de navigation"
 msgid "Need Help?"
 msgstr "Besoin d'aide ?"
 
-#: frappe/desk/doctype/workspace/workspace.py:363
+#: frappe/desk/doctype/workspace/workspace.py:395
 msgid "Need Workspace Manager role to edit private workspace of other users."
 msgstr "Le rôle Gestionnaire d'espace de travail est requis pour modifier l'espace de travail privé d'autres utilisateurs."
 
-#: frappe/desk/doctype/workspace/workspace.py:360
+#: frappe/desk/doctype/workspace/workspace.py:392
 msgid "Need Workspace Manager role to edit public workspaces."
 msgstr "Le rôle Gestionnaire d'espace de travail est requis pour modifier les espaces de travail publics."
 
@@ -21575,7 +21664,7 @@ msgstr "Le rôle Gestionnaire d'espace de travail est requis pour modifier les e
 msgid "Negative Value"
 msgstr "Valeur négative"
 
-#: frappe/database/query.py:776
+#: frappe/database/query.py:777
 msgid "Nested filters must be provided as a list or tuple."
 msgstr "Les filtres imbriqués doivent être fournis sous forme de liste ou de tuple."
 
@@ -21640,8 +21729,8 @@ msgstr "Nouveau contact"
 msgid "New Custom Block"
 msgstr "Nouveau bloc personnalisé"
 
-#: frappe/printing/page/print/print.js:332
-#: frappe/printing/page/print/print.js:422
+#: frappe/printing/page/print/print.js:333
+#: frappe/printing/page/print/print.js:423
 msgid "New Custom Print Format"
 msgstr "Nouveau format d'impression personnalisé"
 
@@ -21716,7 +21805,7 @@ msgstr "Nouvelle carte statistique"
 msgid "New Onboarding"
 msgstr "Nouvelle carte d'accueil"
 
-#: frappe/core/doctype/user/user.js:201
+#: frappe/core/doctype/user/user.js:210
 #: frappe/www/update-password.html:40
 msgid "New Password"
 msgstr "Nouveau mot de passe"
@@ -21726,8 +21815,8 @@ msgstr "Nouveau mot de passe"
 msgid "New Print Format"
 msgstr "Nouveau format d'impression"
 
-#: frappe/printing/page/print/print.js:294
-#: frappe/printing/page/print/print.js:385
+#: frappe/printing/page/print/print.js:295
+#: frappe/printing/page/print/print.js:386
 #: frappe/printing/page/print_format_builder/print_format_builder.js:84
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:16
 msgid "New Print Format Name"
@@ -21771,7 +21860,7 @@ msgstr "Nouveau flux de travail"
 msgid "New Workflow Name"
 msgstr "Nom du nouveau circuit de validation"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:717
+#: frappe/public/js/frappe/views/workspace/workspace.js:713
 msgid "New Workspace"
 msgstr "Nouvel espace de travail"
 
@@ -21802,7 +21891,7 @@ msgstr "Liste de chaînes séparées par des sauts de ligne représentant les mo
 msgid "New password cannot be same as old password"
 msgstr "Le nouveau mot de passe ne peut pas être identique au précédent mot de passe"
 
-#: frappe/core/doctype/user/user.py:1032
+#: frappe/core/doctype/user/user.py:1033
 msgid "New password cannot be the same as your current password. Please choose a different password."
 msgstr "Le nouveau mot de passe ne peut pas être identique à votre mot de passe actuel. Veuillez choisir un mot de passe différent."
 
@@ -21840,7 +21929,7 @@ msgstr "Nouvelle valeur à définir"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:202
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:260
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:261
-#: frappe/public/js/frappe/views/breadcrumbs.js:258
+#: frappe/public/js/frappe/views/breadcrumbs.js:251
 #: frappe/public/js/frappe/views/treeview.js:435
 #: frappe/public/js/frappe/widgets/widget_dialog.js:72
 #: frappe/website/doctype/web_form/web_form.py:623
@@ -21873,7 +21962,7 @@ msgstr "Nouveau {0} : {1}"
 msgid "New {} releases for the following apps are available"
 msgstr "De nouvelles {} versions pour les applications suivantes sont disponibles"
 
-#: frappe/core/doctype/user/user.py:942
+#: frappe/core/doctype/user/user.py:943
 #, python-brace-format
 msgid "Newly created user {0} has no roles enabled."
 msgstr "Le nouvel utilisateur {0} n'a aucun rôle activé."
@@ -22024,8 +22113,8 @@ msgstr "Suivant : {0}"
 #: frappe/public/js/frappe/list/base_list.js:1026
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/views/reports/query_report.js:49
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:439
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:507
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:536
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:604
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:38
 #: frappe/templates/print_format/macros/Check.html:4
 #: frappe/website/doctype/help_article/templates/help_article.html:30
@@ -22130,7 +22219,7 @@ msgstr "Aucune utilisateur LDAP n'a été trouvé pour cet email: {0}"
 #: frappe/public/js/form_builder/components/EditableInput.vue:14
 #: frappe/public/js/form_builder/components/Field.vue:207
 #: frappe/public/js/form_builder/components/controls/FetchFromControl.vue:55
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:285
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:331
 #: frappe/public/js/workflow_builder/components/ActionNode.vue:53
 #: frappe/public/js/workflow_builder/components/StateNode.vue:47
 #: frappe/public/js/workflow_builder/store.js:52
@@ -22147,11 +22236,11 @@ msgstr "Aucun pied de page d'en-tête de lettre — cliquez pour en ajouter un"
 msgid "No Letter Head — click to add"
 msgstr "Aucun en-tête de lettre — cliquez pour en ajouter un"
 
-#: frappe/printing/page/print/print.js:850
-#: frappe/printing/page/print/print.js:925
+#: frappe/printing/page/print/print.js:851
+#: frappe/printing/page/print/print.js:926
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
-#: frappe/utils/print_format_generator.py:59
+#: frappe/utils/print_format_generator.py:72
 msgid "No Letterhead"
 msgstr "Sans en-tête"
 
@@ -22172,7 +22261,7 @@ msgstr "Aucune Autorisations définies pour ce critère."
 msgid "No Preview"
 msgstr "Pas de Prévisualisation"
 
-#: frappe/printing/page/print/print.js:855
+#: frappe/printing/page/print/print.js:856
 msgid "No Preview Available"
 msgstr "Aperçu non disponible"
 
@@ -22180,7 +22269,7 @@ msgstr "Aperçu non disponible"
 msgid "No Print Formats found"
 msgstr "Aucun format d'impression trouvé"
 
-#: frappe/printing/page/print/print.js:1003
+#: frappe/printing/page/print/print.js:1004
 msgid "No Printer is Available."
 msgstr "Aucun imprimante disponible"
 
@@ -22204,7 +22293,7 @@ msgstr "Aucun résultat trouvé"
 msgid "No Role Profiles include this role."
 msgstr "Aucun profil de rôle n'inclut ce rôle."
 
-#: frappe/core/doctype/user/user.py:943
+#: frappe/core/doctype/user/user.py:944
 msgid "No Roles Specified"
 msgstr "Aucun rôle attribué"
 
@@ -22258,6 +22347,10 @@ msgstr "Aucune suggestion d'optimisation automatique n'est disponible."
 msgid "No background tasks"
 msgstr "Aucune tâche en arrière-plan"
 
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:62
+msgid "No barcode value — set one in the panel"
+msgstr "Aucune valeur de code-barres — définissez-en une dans le panneau"
+
 #: frappe/desk/doctype/summary_card/summary_card.js:48
 msgid "No button"
 msgstr "Aucun bouton"
@@ -22266,7 +22359,7 @@ msgstr "Aucun bouton"
 msgid "No changes in document"
 msgstr "Document inchangé"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:1041
+#: frappe/public/js/frappe/views/workspace/workspace.js:1078
 msgid "No changes made"
 msgstr "Aucun changement effectué"
 
@@ -22282,7 +22375,7 @@ msgstr "Aucun changement à synchroniser"
 msgid "No changes to update"
 msgstr "Aucun changement à signaler"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:327
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:373
 msgid "No columns configured"
 msgstr "Aucune colonne configurée"
 
@@ -22393,13 +22486,17 @@ msgstr "Aucun filtre sélectionné"
 msgid "No further records"
 msgstr "Pas d'autre enregistrements"
 
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:37
+msgid "No image — set one in the panel"
+msgstr "Aucune image — définissez-en une dans le panneau"
+
 #: frappe/email/doctype/email_group/email_group.py:211
 msgid "No import source configured"
 msgstr "Aucune source d'import configurée"
 
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:30
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:61
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:103
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:101
 msgid "No letter head selected."
 msgstr "Aucun en-tête de lettre sélectionné."
 
@@ -22458,7 +22555,7 @@ msgstr "Nombre de SMS envoyés"
 msgid "No other document types."
 msgstr "Aucun autre type de document."
 
-#: frappe/__init__.py:781
+#: frappe/__init__.py:786
 #: frappe/client.py:135
 #: frappe/client.py:177
 #, python-brace-format
@@ -22528,8 +22625,8 @@ msgid "No roles have access yet."
 msgstr "Aucun rôle n'a encore accès."
 
 #: frappe/public/js/frappe/form/grid.js:113
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:159
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:199
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:239
 msgid "No rows"
 msgstr "Aucune lignes"
 
@@ -22563,7 +22660,7 @@ msgstr "Aucun paramètre de session par défaut n'est configuré."
 msgid "No settings from other areas are linked to {0}."
 msgstr "Aucun paramètre d'autres zones n'est lié à {0}."
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:339
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:385
 msgid "No source table selected"
 msgstr "Aucune table source sélectionnée"
 
@@ -22601,11 +22698,6 @@ msgstr "Aucune valeur"
 #: frappe/public/js/frappe/utils/utils.js:1107
 msgid "No values to show"
 msgstr "Aucune valeur à afficher"
-
-#: frappe/desk/page/desktop/desktop.js:970
-#, python-brace-format
-msgid "No workspace sidebar named '{0}' was found."
-msgstr "Aucune barre latérale de l'espace de travail nommée '{0}' n'a été trouvée."
 
 #: frappe/website/web_template/discussions/discussions.html:2
 #, python-brace-format
@@ -22669,7 +22761,7 @@ msgid "None: End of Workflow"
 msgstr "Aucun : fin de circuit de validation"
 
 #: frappe/public/js/frappe/form/controls/text_editor.html:7
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:49
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:138
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:73
 msgid "Normal"
 msgstr "Normal"
@@ -22684,7 +22776,7 @@ msgstr "Copies normalisées"
 msgid "Normalized Query"
 msgstr "Requête normalisée"
 
-#: frappe/core/doctype/user/user.py:1187
+#: frappe/core/doctype/user/user.py:1188
 #: frappe/utils/oauth.py:305
 #: frappe/website/doctype/web_form/web_form.py:1054
 #: frappe/website/doctype/web_form/web_form.py:1071
@@ -22743,7 +22835,7 @@ msgstr "Lié à aucun enregistrement"
 msgid "Not Nullable"
 msgstr "Ne pas être nul"
 
-#: frappe/__init__.py:722
+#: frappe/__init__.py:727
 #: frappe/app.py:392
 #: frappe/desk/calendar.py:102
 #: frappe/geo/utils.py:105
@@ -22813,7 +22905,7 @@ msgstr "Non utilisé"
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Valeurs Séparées par des Virgules non valides (Fichier CSV)"
 
-#: frappe/core/doctype/user/user.py:337
+#: frappe/core/doctype/user/user.py:338
 msgid "Not a valid User Image."
 msgstr "Image utilisateur non valide."
 
@@ -22925,7 +23017,7 @@ msgstr "Remarque:"
 msgid "Note: Changing the Page Name will break previous URL to this page."
 msgstr "Remarque : Changer le Nom de la Page va détruire le précédent lien URL vers cette page."
 
-#: frappe/core/doctype/user/user.js:36
+#: frappe/core/doctype/user/user.js:45
 msgid "Note: Etc timezones have their signs reversed."
 msgstr "Note: Les fuseaux horaires Etc ont un signe inversé"
 
@@ -22935,7 +23027,7 @@ msgstr "Note: Les fuseaux horaires Etc ont un signe inversé"
 msgid "Note: For best results,  images must be of the same size and width must be greater than height."
 msgstr "Note: Pour un résultat optimal, les images doivent être de la même taille et la largeur doit être supérieure à la hauteur."
 
-#: frappe/core/doctype/user/user.js:411
+#: frappe/core/doctype/user/user.js:420
 msgid "Note: This will be shared with user."
 msgstr "Note: Cette action sera notifiée à l'utilisateur"
 
@@ -22986,7 +23078,7 @@ msgstr "Rien à mettre à jour"
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:582
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:624
 msgid "Notification"
 msgstr "Notification"
 
@@ -23586,7 +23678,7 @@ msgstr "Envoyer uniquement les enregistrements mis à jour au cours des X derni�
 msgid "Only System Managers can make this file public."
 msgstr "Seuls les gestionnaires système peuvent rendre ce fichier public."
 
-#: frappe/desk/doctype/workspace/workspace.js:33
+#: frappe/desk/doctype/workspace/workspace.js:38
 msgid "Only Workspace Manager can edit public workspaces"
 msgstr "Seul le gestionnaire d'espace de travail peut modifier un espace de travail public"
 
@@ -23650,6 +23742,10 @@ msgstr "Seuls les rapports de type Editeur de rapport peuvent être supprimés."
 msgid "Only reports of type Report Builder can be edited"
 msgstr "Seuls les rapports de type Editeur de rapport peuvent être édités."
 
+#: frappe/desk/doctype/workspace_customization/workspace_customization.py:65
+msgid "Only standard (app-shipped) workspaces can be customized."
+msgstr "Seuls les espaces de travail standard (fournis par l'application) peuvent être personnalisés."
+
 #: frappe/custom/doctype/customize_form/customize_form.py:135
 msgid "Only standard DocTypes are allowed to be customized from Customize Form."
 msgstr "Seuls les types de documents standards peuvent être personnalisés depuis l'outil de personnalisation"
@@ -23665,6 +23761,10 @@ msgstr "Seul la personne assignée peut compléter cette to-do."
 #: frappe/desk/doctype/document_template/document_template.py:102
 msgid "Only the owner can convert a private template to public"
 msgstr "Seul le propriétaire peut convertir un modèle privé en modèle public"
+
+#: frappe/public/js/frappe/views/workspace/workspace.js:13
+msgid "Only to you"
+msgstr "Uniquement pour vous"
 
 #: frappe/email/doctype/auto_email_report/auto_email_report.py:110
 #, python-brace-format
@@ -23711,11 +23811,11 @@ msgstr "Ouvrir le document"
 msgid "Open Documents"
 msgstr "Documents ouverts"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:112
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:129
 msgid "Open Frappe CRM"
 msgstr "Ouvrir Frappe CRM"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:149
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:166
 msgid "Open Frappe Helpdesk"
 msgstr "Ouvrir Frappe Helpdesk"
 
@@ -23817,19 +23917,23 @@ msgstr "Ouvrez votre application d'authentification sur votre téléphone portab
 
 #: frappe/desk/doctype/todo/todo_list.js:17
 #: frappe/public/js/frappe/form/templates/form_links.html:38
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:378
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:379
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:390
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:391
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:364
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:365
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:376
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:377
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:387
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:388
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:400
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:401
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:402
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:414
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:415
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:436
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:437
 #, python-brace-format
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
+
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:422
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:423
+#, python-brace-format
+msgid "Open {0} Workspace"
+msgstr "Ouvrir l'espace de travail {0}"
 
 #. Label of the openid_configuration (Data) field in DocType 'Connected App'
 #: frappe/integrations/doctype/connected_app/connected_app.json
@@ -23860,7 +23964,7 @@ msgstr "Opération"
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
 
-#: frappe/database/query.py:2398
+#: frappe/database/query.py:2399
 #, python-brace-format
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "L'opérateur {0} nécessite exactement 2 arguments (opérandes gauche et droit)"
@@ -23981,7 +24085,7 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Commande"
 
-#: frappe/database/query.py:1425
+#: frappe/database/query.py:1426
 msgid "Order By must be a string"
 msgstr "Order By doit être une chaîne"
 
@@ -24095,6 +24199,18 @@ msgstr "Outlook.com"
 msgid "Output"
 msgstr "Résultat"
 
+#. Label of the override_sequence (Check) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Override Sidebar Position"
+msgstr "Remplacer la position de la barre latérale"
+
+#. Description of the 'Visibility' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Override whether the standard workspace is shown. \"Inherit\" keeps the app-shipped value."
+msgstr "Remplacer si l'espace de travail standard doit être affiché. \"Hériter\" conserve la valeur fournie par l'application."
+
 #: frappe/public/js/frappe/form/templates/form_dashboard.html:5
 msgid "Overview"
 msgstr "Vue d'ensemble"
@@ -24110,7 +24226,7 @@ msgstr "PATCH"
 
 #. Option for the 'Format' (Select) field in DocType 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
-#: frappe/printing/page/print/print.js:90
+#: frappe/printing/page/print/print.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
 #: frappe/public/js/frappe/views/reports/query_report.js:1996
 msgid "PDF"
@@ -24156,11 +24272,11 @@ msgstr "La génération de PDF a échoué"
 msgid "PDF generation failed because of broken image links"
 msgstr "La génération du PDF a échoué en raison de liens invalides vers une/des image(s)"
 
-#: frappe/printing/page/print/print.js:746
+#: frappe/printing/page/print/print.js:747
 msgid "PDF generation may not work as expected."
 msgstr "La génération de PDF peut ne pas fonctionner comme attendu."
 
-#: frappe/printing/page/print/print.js:664
+#: frappe/printing/page/print/print.js:665
 msgid "PDF printing via \"Raw Print\" is not supported."
 msgstr "L'impression de PDF via \"Impression brute\" n'est pas supportée"
 
@@ -24399,7 +24515,7 @@ msgstr "Paramètres"
 
 #: frappe/public/js/frappe/model/model.js:143
 #: frappe/public/js/frappe/ui/filters/field_select.js:104
-#: frappe/public/js/frappe/views/workspace/workspace.js:761
+#: frappe/public/js/frappe/views/workspace/workspace.js:802
 msgid "Parent"
 msgstr "Parent"
 
@@ -24537,10 +24653,10 @@ msgstr "Réussite"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.js:174
-#: frappe/core/doctype/user/user.js:188
-#: frappe/core/doctype/user/user.js:236
-#: frappe/core/doctype/user/user.js:253
+#: frappe/core/doctype/user/user.js:183
+#: frappe/core/doctype/user/user.js:197
+#: frappe/core/doctype/user/user.js:245
+#: frappe/core/doctype/user/user.js:262
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/page/setup_wizard/setup_wizard.js:560
@@ -24550,8 +24666,8 @@ msgstr "Réussite"
 msgid "Password"
 msgstr "Mot de passe"
 
-#: frappe/core/doctype/user/user.py:537
-#: frappe/core/doctype/user/user.py:1264
+#: frappe/core/doctype/user/user.py:538
+#: frappe/core/doctype/user/user.py:1265
 msgid "Password Reset"
 msgstr "Réinitialisation du Mot de Passe"
 
@@ -24594,7 +24710,7 @@ msgstr "Mot de passe manquant dans le compte email"
 msgid "Password not found for {0} {1} {2}"
 msgstr "Mot de passe non trouvé pour {0} {1} {2}"
 
-#: frappe/core/doctype/user/user.py:1435
+#: frappe/core/doctype/user/user.py:1436
 msgid "Password requirements not met"
 msgstr "Exigences de mot de passe non satisfaites"
 
@@ -24606,7 +24722,7 @@ msgstr "Mot de passe défini"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "La taille du mot de passe dépasse la taille maximum autorisée"
 
-#: frappe/core/doctype/user/user.py:1013
+#: frappe/core/doctype/user/user.py:1014
 msgid "Password size exceeded the maximum allowed size."
 msgstr "La taille du mot de passe dépasse la taille maximum autorisée."
 
@@ -24614,7 +24730,7 @@ msgstr "La taille du mot de passe dépasse la taille maximum autorisée."
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: frappe/core/doctype/user/user.js:220
+#: frappe/core/doctype/user/user.js:229
 msgid "Passwords do not match!"
 msgstr "Les mots de passe ne correspondent pas"
 
@@ -24805,9 +24921,9 @@ msgstr "Validez-vous la suppression du document {0} ?"
 msgid "Permission"
 msgstr "Permission"
 
-#: frappe/database/query.py:1062
-#: frappe/database/query.py:1470
-#: frappe/desk/doctype/workspace/workspace.py:103
+#: frappe/database/query.py:1063
+#: frappe/database/query.py:1471
+#: frappe/desk/doctype/workspace/workspace.py:116
 msgid "Permission Error"
 msgstr "Erreur d'autorisation"
 
@@ -24893,9 +25009,9 @@ msgstr "Permission mise à jour."
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/core/doctype/user/user.js:143
 #: frappe/core/doctype/user/user.js:152
 #: frappe/core/doctype/user/user.js:161
+#: frappe/core/doctype/user/user.js:170
 #: frappe/core/page/permission_manager/permission_manager.js:229
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:131
@@ -25024,7 +25140,7 @@ msgstr "Choisir des colonnes"
 msgid "Pick a record to see real values"
 msgstr "Sélectionnez un enregistrement pour voir les valeurs réelles"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:199
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:239
 msgid "Pick a source table"
 msgstr "Choisir une table source"
 
@@ -25157,7 +25273,7 @@ msgstr "Veuillez ajouter au moins une série de nomination."
 msgid "Please adjust filters to include some data"
 msgstr "Veuillez ajuster les filtres pour inclure des données"
 
-#: frappe/core/doctype/user/user.py:1235
+#: frappe/core/doctype/user/user.py:1236
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Veuillez demander à votre administrateur de vérifier votre inscription"
 
@@ -25187,7 +25303,7 @@ msgstr "Veuillez vérifier les valeurs des filtres définis pour le graphique du
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Veuillez vérifier la valeur de \"Récupérer depuis le champ\" définie pour le champ {0}"
 
-#: frappe/core/doctype/user/user.py:1233
+#: frappe/core/doctype/user/user.py:1234
 msgid "Please check your email for verification"
 msgstr "Veuillez vérifier votre email pour validation"
 
@@ -25202,10 +25318,6 @@ msgstr "Veuillez vérifier votre boîte e-mail."
 #: frappe/twofactor.py:245
 msgid "Please check your registered email address for instructions on how to proceed. Do not close this window as you will have to return to it."
 msgstr "Vérifiez votre adresse e-mail enregistrée pour obtenir des instructions sur la procédure à suivre. Ne fermez pas cette fenêtre car vous devrez y retourner."
-
-#: frappe/desk/doctype/workspace/workspace.js:23
-msgid "Please click Edit on the Workspace for best results"
-msgstr "Veuillez cliquer sur le bouton Modifier de l'espace de travail pour l'éditer"
 
 #: frappe/core/doctype/data_import/data_import.js:351
 msgid "Please click on 'Download Skipped Rows' to export rows that were skipped during import."
@@ -25237,7 +25349,7 @@ msgstr "Veuillez confirmer votre action sur {0} ce document."
 msgid "Please contact your system administrator to enable this feature."
 msgstr "Veuillez contacter votre administrateur système pour activer cette fonctionnalité."
 
-#: frappe/printing/page/print/print.js:748
+#: frappe/printing/page/print/print.js:749
 msgid "Please contact your system manager to install correct version."
 msgstr "Veuillez contacter votre responsable système pour plus d'informations."
 
@@ -25273,10 +25385,10 @@ msgstr "Veuillez activer les notifications pour les documents suivis dans vos pa
 
 #: frappe/desk/doctype/notification_log/notification_log.js:51
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:770
-#: frappe/printing/page/print/print.js:815
+#: frappe/printing/page/print/print.js:771
+#: frappe/printing/page/print/print.js:816
 #: frappe/public/js/frappe/list/bulk_operations.js:161
-#: frappe/public/js/frappe/utils/utils.js:1841
+#: frappe/public/js/frappe/utils/utils.js:1752
 msgid "Please enable pop-ups"
 msgstr "Veuillez autoriser les pop-ups"
 
@@ -25399,7 +25511,7 @@ msgstr "Assurez-vous que les documents de communication de référence ne sont p
 msgid "Please refresh to get the latest document."
 msgstr "Veuillez actualiser pour obtenir la dernière version du document."
 
-#: frappe/printing/page/print/print.js:665
+#: frappe/printing/page/print/print.js:666
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "Veuillez supprimer le mapping d'imprimantes dans les paramètres d'impression et essayer à nouveau"
 
@@ -25521,7 +25633,7 @@ msgstr "Veuillez sélectionner {0}"
 msgid "Please set Email Address"
 msgstr "Veuillez définir une Adresse email"
 
-#: frappe/printing/page/print/print.js:679
+#: frappe/printing/page/print/print.js:680
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Veuillez définir une correspondance avec les imprimantes dans les paramètres d'imprimante"
 
@@ -25557,7 +25669,7 @@ msgstr "Veuillez d'abord configurer un message"
 msgid "Please setup default outgoing Email Account from Administration > Settings > Email Account"
 msgstr "Veuillez configurer le compte e-mail sortant par défaut depuis Administration > Paramètres > Compte e-mail"
 
-#: frappe/core/doctype/user/user.py:502
+#: frappe/core/doctype/user/user.py:503
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Veuillez définir un compte d'envoi d'emails par défaut depuis les Paramètres > Compte Email"
 
@@ -25619,6 +25731,11 @@ msgstr "Veuillez utiliser les liens suivants pour télécharger la sauvegarde du
 #: frappe/utils/password.py:234
 msgid "Please visit https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key for more information."
 msgstr "Veuillez visiter https://frappecloud.com/docs/sites/migrate-an-existing-site#encryption-key pour plus d'informations."
+
+#: frappe/desk/doctype/workspace/workspace.js:25
+#, python-brace-format
+msgid "Please {0}, click on the three dots (⋯) and select Manage to configure it."
+msgstr "Veuillez {0}, cliquez sur les trois points (⋯) et sélectionnez Gérer pour le configurer."
 
 #. Label of the public_policy (Data) field in DocType 'Security Settings'
 #: frappe/core/doctype/security_settings/security_settings.json
@@ -25840,8 +25957,8 @@ msgstr "Appuyer sur ALT pour accéder aux raccourcis du menu et la barre latéra
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
 #: frappe/public/js/frappe/ui/capture.js:242
 #: frappe/public/js/frappe/ui/naming_series.js:48
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:138
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:237
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:269
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:236
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -26008,7 +26125,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/core/doctype/success_action/success_action.js:58
 #: frappe/core/doctype/user_document_type/user_document_type.json
 #: frappe/core/page/permission_manager/permission_manager_help.html:51
-#: frappe/printing/page/print/print.js:84
+#: frappe/printing/page/print/print.js:85
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:121
 #: frappe/public/js/frappe/form/success_action.js:81
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
@@ -26039,8 +26156,8 @@ msgstr "Imprimer des documents"
 #: frappe/core/workspace/build/build.json
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/printing/page/print/print.js:112
-#: frappe/printing/page/print/print.js:962
+#: frappe/printing/page/print/print.js:113
+#: frappe/printing/page/print/print.js:963
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:39
 #: frappe/public/js/frappe/form/print_utils.js:36
 #: frappe/public/js/frappe/list/bulk_operations.js:59
@@ -26141,7 +26258,7 @@ msgstr "Serveur d'impression"
 #. Name of a DocType
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
-#: frappe/printing/page/print/print.js:185
+#: frappe/printing/page/print/print.js:186
 #: frappe/public/js/frappe/form/print_utils.js:138
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
@@ -26199,11 +26316,11 @@ msgstr "Format d'impression à utiliser pour la vue sur le portail"
 msgid "Print with letterhead"
 msgstr "Imprimer avec un en-tête"
 
-#: frappe/printing/page/print/print.js:971
+#: frappe/printing/page/print/print.js:972
 msgid "Printer"
 msgstr "Imprimante"
 
-#: frappe/printing/page/print/print.js:948
+#: frappe/printing/page/print/print.js:949
 msgid "Printer Mapping"
 msgstr "Correspondance des imprimantes"
 
@@ -26213,13 +26330,18 @@ msgstr "Correspondance des imprimantes"
 msgid "Printer Name"
 msgstr "Nom de l'imprimante"
 
-#: frappe/printing/page/print/print.js:940
+#: frappe/printing/page/print/print.js:941
 msgid "Printer Settings"
 msgstr "Paramètres d'imprimante"
 
-#: frappe/printing/page/print/print.js:678
+#: frappe/printing/page/print/print.js:679
 msgid "Printer mapping not set."
 msgstr "Mapping d'impression non configuré."
+
+#. Name of a Workspace
+#: frappe/printing/workspace/printing/printing.json
+msgid "Printing"
+msgstr "Impression"
 
 #: frappe/utils/print_format.py:464
 msgid "Printing failed"
@@ -26253,7 +26375,8 @@ msgstr "Priorité"
 #: frappe/desk/doctype/note/note_list.js:8
 #: frappe/public/js/frappe/file_uploader/FilePreview.vue:42
 #: frappe/public/js/frappe/form/template_manager.js:84
-#: frappe/public/js/frappe/views/workspace/workspace.js:393
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:117
+#: frappe/public/js/frappe/views/workspace/workspace.js:389
 msgid "Private"
 msgstr "Privé"
 
@@ -26399,7 +26522,6 @@ msgstr "Nom du fournisseur"
 #: frappe/desk/doctype/note/note_list.js:6
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/public/js/frappe/views/interaction.js:88
-#: frappe/public/js/frappe/views/workspace/workspace.js:767
 msgid "Public"
 msgstr "Public"
 
@@ -26831,7 +26953,7 @@ msgstr "HTML brut ou modèle Jinja"
 msgid "Raw Printing"
 msgstr "Impression brute"
 
-#: frappe/printing/page/print/print.js:190
+#: frappe/printing/page/print/print.js:191
 msgid "Raw Printing Setting"
 msgstr "Paramètres d'impression brute"
 
@@ -26955,7 +27077,7 @@ msgstr "Temps réel (SocketIO)"
 msgid "Reason"
 msgstr "Raison"
 
-#: frappe/core/doctype/user/user.js:410
+#: frappe/core/doctype/user/user.js:419
 msgid "Reason for impersonating"
 msgstr "Raison pour laquelle vous usurpez cette identité"
 
@@ -27421,7 +27543,7 @@ msgstr "Références"
 msgid "Referrer"
 msgstr "Référent"
 
-#: frappe/printing/page/print/print.js:92
+#: frappe/printing/page/print/print.js:93
 #: frappe/public/js/frappe/desk.js:181
 #: frappe/public/js/frappe/desk.js:568
 #: frappe/public/js/frappe/form/form.js:1387
@@ -27448,7 +27570,7 @@ msgstr "Rafraîchir le document Google Sheets"
 msgid "Refresh List"
 msgstr "Actualiser la liste"
 
-#: frappe/printing/page/print/print.js:438
+#: frappe/printing/page/print/print.js:439
 msgid "Refresh Print Preview"
 msgstr "Actualiser l'aperçu d'impression"
 
@@ -27469,12 +27591,12 @@ msgid "Refreshing"
 msgstr "Actualisation"
 
 #: frappe/core/doctype/system_settings/system_settings.js:57
-#: frappe/core/doctype/user/user.js:386
+#: frappe/core/doctype/user/user.js:395
 #: frappe/desk/page/setup_wizard/setup_wizard.js:259
 msgid "Refreshing..."
 msgstr "Actualisation..."
 
-#: frappe/core/doctype/user/user.py:1194
+#: frappe/core/doctype/user/user.py:1195
 msgid "Registered but disabled"
 msgstr "Enregistré mais Désactivé"
 
@@ -27579,6 +27701,7 @@ msgstr "Rappel créé pour le {0}"
 #: frappe/public/js/frappe/ui/catalog/LinkCatalogItem.vue:173
 #: frappe/public/js/frappe/ui/filters/edit_filter.html:4
 #: frappe/public/js/frappe/ui/group_by/group_by.html:4
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:189
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -27672,9 +27795,11 @@ msgstr "Supprimer {0} de ce rôle ?"
 msgid "Removed"
 msgstr "Supprimé"
 
-#: frappe/desk/page/desktop/desktop.js:1242
-msgid "Removed Icons"
-msgstr "Icônes supprimées"
+#. Label of the removed_roles (Table) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Removed Roles"
+msgstr "Rôles supprimés"
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:131
 msgid "Removed from global search"
@@ -27733,7 +27858,7 @@ msgstr "Répéter l'en-tête et le pied de page"
 msgid "Repeat Until"
 msgstr "Répéter jusqu'au"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:340
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:363
 msgid "Repeat child table rows as templated lines"
 msgstr "Répéter les lignes du tableau enfant comme lignes de modèle"
 
@@ -27765,7 +27890,7 @@ msgstr "Répéter cet événement"
 msgid "Repeat until"
 msgstr "Répéter jusqu'au"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:335
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:358
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:3
 msgid "Repeater"
 msgstr "Répétiteur"
@@ -27849,7 +27974,6 @@ msgstr "Adresses de réponse"
 #. Option for the 'Chart Type' (Select) field in DocType 'Dashboard Chart'
 #. Option for the 'Select List View' (Select) field in DocType 'Form Tour'
 #. Option for the 'Type' (Select) field in DocType 'Number Card'
-#. Label of the report (Link) field in DocType 'Sidebar Item Group Link'
 #. Label of the background_jobs_tab (Tab Break) field in DocType 'System Health
 #. Report'
 #. Option for the 'Link Type' (Select) field in DocType 'Workspace'
@@ -27873,7 +27997,6 @@ msgstr "Adresses de réponse"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/desk/doctype/sidebar_item_group_link/sidebar_item_group_link.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
@@ -28025,8 +28148,8 @@ msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Les rapports avec plus de 10 colonnes sont plus lisibles en format paysage"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:351
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:352
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:337
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:338
 #, python-brace-format
 msgid "Report {0}"
 msgstr "Rapport {0}"
@@ -28201,7 +28324,7 @@ msgstr "Renvoyer"
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:611
+#: frappe/public/js/frappe/views/workspace/workspace.js:607
 #, python-brace-format
 msgid "Reset <b>{0}</b> to the standard, app-shipped version? This removes all site customizations."
 msgstr "Réinitialiser <b>{0}</b> à la version standard fournie par l'application ? Cela supprimera toutes les personnalisations du site."
@@ -28232,8 +28355,8 @@ msgstr "Réinitialiser les personnalisations du tableau de bord"
 msgid "Reset Fields"
 msgstr "Réinitialiser les champs"
 
-#: frappe/core/doctype/user/user.js:195
-#: frappe/core/doctype/user/user.js:198
+#: frappe/core/doctype/user/user.js:204
+#: frappe/core/doctype/user/user.js:207
 msgid "Reset LDAP Password"
 msgstr "Réinitialiser le mot de passe LDAP"
 
@@ -28241,11 +28364,11 @@ msgstr "Réinitialiser le mot de passe LDAP"
 msgid "Reset Layout"
 msgstr "Réinitialiser la mise en page"
 
-#: frappe/core/doctype/user/user.js:244
+#: frappe/core/doctype/user/user.js:253
 msgid "Reset OTP Secret"
 msgstr "Réinitialiser le secret d'OTP"
 
-#: frappe/core/doctype/user/user.js:179
+#: frappe/core/doctype/user/user.js:188
 #: frappe/www/me.html:48
 msgid "Reset Password"
 msgstr "Réinitialiser le mot de passe"
@@ -28441,8 +28564,8 @@ msgstr "Restrictions"
 
 #. Label of the result (Long Text) field in DocType 'Background Task'
 #: frappe/core/doctype/background_task/background_task.json
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:473
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:488
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:461
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:476
 msgid "Result"
 msgstr "Résultat"
 
@@ -28546,7 +28669,7 @@ msgid "Right"
 msgstr "Droite"
 
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_classic.js:494
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:587
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:617
 msgctxt "alignment"
 msgid "Right"
 msgstr "Droite"
@@ -28603,7 +28726,8 @@ msgstr "Rocket.Chat"
 #: frappe/integrations/doctype/oauth_client_role/oauth_client_role.json
 #: frappe/public/js/frappe/form/doctype_settings/tabs/permissions.js:77
 #: frappe/public/js/frappe/ui/permission_dialog.js:192
-#: frappe/public/js/frappe/views/workspace/workspace.js:527
+#: frappe/public/js/frappe/views/workspace/workspace.js:523
+#: frappe/public/js/frappe/views/workspace/workspace.js:792
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
 #: frappe/website/web_template/organization_chart/organization_chart.json
 #: frappe/workflow/doctype/workflow_action_permitted_role/workflow_action_permitted_role.json
@@ -28685,7 +28809,7 @@ msgstr "Profils de rôle qui incluent ce rôle."
 msgid "Role and Level"
 msgstr "Rôle et Niveau"
 
-#: frappe/core/doctype/user/user.py:445
+#: frappe/core/doctype/user/user.py:446
 #, python-brace-format
 msgid "Role has been set as per the user type {0}"
 msgstr "Le rôle a été ajouté sur la base du type d'utilisateur {0}"
@@ -28714,7 +28838,8 @@ msgstr "Le rôle a été ajouté sur la base du type d'utilisateur {0}"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:518
+#: frappe/public/js/frappe/views/workspace/workspace.js:514
+#: frappe/public/js/frappe/views/workspace/workspace.js:785
 msgid "Roles"
 msgstr "Rôles"
 
@@ -28746,6 +28871,12 @@ msgstr "HTML pour les rôles"
 #: frappe/core/page/permission_manager/permission_manager_help.html:7
 msgid "Roles can be set for users from their User page."
 msgstr "Les rôles peuvent être définis pour les utilisateurs à partir de leur page Utilisateur ."
+
+#. Description of the 'Added Roles' (Table) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Roles granted access on top of the app-shipped roles."
+msgstr "Rôles accordant un accès en plus des rôles fournis par l'application."
 
 #: frappe/utils/nestedset.py:295
 #, python-brace-format
@@ -29062,7 +29193,7 @@ msgstr "Sortie SQL"
 msgid "SQL Queries"
 msgstr "Requêtes SQL"
 
-#: frappe/database/query.py:2244
+#: frappe/database/query.py:2245
 #, python-brace-format
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "Les fonctions SQL ne sont pas autorisées en tant que chaînes dans SELECT : {0}. Utilisez plutôt la syntaxe dict comme {{'COUNT': '*'}}."
@@ -29099,7 +29230,7 @@ msgstr "Nuancier"
 msgid "Sales Manager"
 msgstr "Responsable Commercial"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:124
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:141
 msgid "Sales without complexity, lock-in and per-user costs. Try it for free!"
 msgstr "Des ventes sans complexité, sans engagement et sans coût par utilisateur. Essayez gratuitement !"
 
@@ -29158,7 +29289,7 @@ msgstr "Samedi"
 #: frappe/desk/doctype/global_search_settings/global_search_settings.js:31
 #: frappe/desk/page/desktop/desktop.html:64
 #: frappe/email/doctype/notification/notification.json
-#: frappe/printing/page/print/print.js:999
+#: frappe/printing/page/print/print.js:1000
 #: frappe/printing/page/print_format_builder_classic/print_format_builder_classic.js:170
 #: frappe/public/js/frappe/calendar_recurrence.js:227
 #: frappe/public/js/frappe/doctype/configuration.js:66
@@ -29174,7 +29305,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/ui/components/button.js:28
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:118
 #: frappe/public/js/frappe/ui/permission_dialog.js:142
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:48
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:25
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:327
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:150
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:294
@@ -29186,12 +29317,12 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
 #: frappe/public/js/frappe/views/reports/query_report.js:2158
 #: frappe/public/js/frappe/views/reports/report_view.js:1868
-#: frappe/public/js/frappe/views/workspace/workspace.js:452
-#: frappe/public/js/frappe/views/workspace/workspace.js:659
+#: frappe/public/js/frappe/views/workspace/workspace.js:448
+#: frappe/public/js/frappe/views/workspace/workspace.js:655
 #: frappe/public/js/frappe/widgets/base_widget.js:151
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:144
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:243
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:275
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:242
 #: frappe/public/js/print_format_builder/print_format_builder.bundle.js:16
 #: frappe/public/js/workflow_builder/workflow_builder.bundle.js:33
 #: frappe/website/doctype/web_form/web_form.json
@@ -29254,7 +29385,7 @@ msgstr "Enregistrez d'abord le rôle pour consulter cette information."
 #: frappe/public/js/frappe/form/toolbar.js:326
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:680
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:933
-#: frappe/public/js/frappe/views/workspace/workspace.js:1063
+#: frappe/public/js/frappe/views/workspace/workspace.js:1100
 #: frappe/public/js/print_format_builder/stores/index.js:108
 msgid "Saved"
 msgstr "Enregistré"
@@ -29265,7 +29396,7 @@ msgstr "Enregistré. Rafraîchissez pour voir les modifications."
 
 #: frappe/public/js/frappe/list/list_settings.js:52
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:47
-#: frappe/public/js/frappe/views/workspace/workspace.js:672
+#: frappe/public/js/frappe/views/workspace/workspace.js:668
 msgid "Saving"
 msgstr "En Cours d'Enregistrement"
 
@@ -29281,10 +29412,6 @@ msgstr "Enregistrement des modifications..."
 #: frappe/custom/doctype/customize_form/customize_form.js:412
 msgid "Saving Customization..."
 msgstr "Enregistrement des personnalisations..."
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_editor.js:58
-msgid "Saving Sidebar"
-msgstr "Sauvegarde de la barre latérale"
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.js:8
 msgid "Saving this will export this document as well as the steps linked here as json."
@@ -29580,8 +29707,8 @@ msgstr "Rechercher des pays..."
 msgid "Search for icons..."
 msgstr "Rechercher des icônes..."
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:398
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:403
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:386
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:391
 #, python-brace-format
 msgid "Search for {0}"
 msgstr "Chercher {0}"
@@ -29766,11 +29893,11 @@ msgstr "Section avec vidéos"
 msgid "Section:"
 msgstr "Section :"
 
-#: frappe/core/doctype/user/user.py:1594
+#: frappe/core/doctype/user/user.py:1595
 msgid "Security Alert: Your account is being impersonated"
 msgstr "Alerte de sécurité : Votre compte fait l'objet d'une usurpation d'identité"
 
-#: frappe/core/doctype/user/user.py:418
+#: frappe/core/doctype/user/user.py:419
 msgid "Security Alert: Your password has been changed."
 msgstr "Alerte de sécurité : votre mot de passe a été modifié."
 
@@ -29878,7 +30005,7 @@ msgstr "Table Vu Par"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/printing/page/print/print.js:732
+#: frappe/printing/page/print/print.js:733
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:247
 #: frappe/public/js/frappe/ui/card_group.js:64
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -30039,8 +30166,8 @@ msgstr "Sélectionner les champs obligatoires"
 msgid "Select Module"
 msgstr "Sélectionner un module"
 
-#: frappe/printing/page/print/print.js:200
-#: frappe/printing/page/print/print.js:715
+#: frappe/printing/page/print/print.js:201
+#: frappe/printing/page/print/print.js:716
 msgid "Select Network Printer"
 msgstr "Sélectionnez l'imprimante réseau"
 
@@ -30411,7 +30538,7 @@ msgstr "M'envoyer une copie"
 msgid "Send me a copy of outgoing emails"
 msgstr "M'envoyer une copie des emails sortants"
 
-#: frappe/core/doctype/user/user.py:1153
+#: frappe/core/doctype/user/user.py:1154
 msgid "Send me a new link"
 msgstr "Envoyer un nouveau lien"
 
@@ -30691,6 +30818,7 @@ msgstr "Paramètres des Valeurs par défaut de la session"
 #. Label of the session_defaults (Table) field in DocType 'Session Default
 #. Settings'
 #: frappe/core/doctype/session_default_settings/session_default_settings.json
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:439
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:326
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:700
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:702
@@ -30833,7 +30961,7 @@ msgstr "Définir le Rôle Pour"
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/doctype/doctype.py:1989
-#: frappe/core/doctype/user/user.js:136
+#: frappe/core/doctype/user/user.js:145
 #: frappe/core/page/permission_manager/permission_manager.js:74
 msgid "Set User Permissions"
 msgstr "Définir des restrictions utilisateur"
@@ -31035,11 +31163,11 @@ msgstr "Configuration de votre système"
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/form/toolbar.js:708
 #: frappe/public/js/frappe/list/list_view.js:2312
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:398
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:423
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:61
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:65
 #: frappe/public/js/frappe/views/reports/report_utils.js:192
-#: frappe/public/js/frappe/views/workspace/workspace.js:687
+#: frappe/public/js/frappe/views/workspace/workspace.js:683
 #: frappe/website/doctype/web_form/web_form.json
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Settings"
@@ -31189,6 +31317,7 @@ msgstr "Raccourcis"
 
 #: frappe/public/js/frappe/widgets/base_widget.js:48
 #: frappe/public/js/frappe/widgets/base_widget.js:187
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:106
 #: frappe/public/js/print_format_builder/components/inspector/LabelField.vue:38
 msgid "Show"
 msgstr "Afficher"
@@ -31673,9 +31802,9 @@ msgid "Shrink Block"
 msgstr "Rétrécir le bloc"
 
 #. Label of the sidebar (Link) field in DocType 'Desktop Icon'
-#. Label of the sidebar (Link) field in DocType 'Sidebar Item Group'
+#. Label of the sidebar_tab (Tab Break) field in DocType 'Workspace'
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
-#: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
+#: frappe/desk/doctype/workspace/workspace.json
 msgid "Sidebar"
 msgstr "Barre latérale"
 
@@ -31684,22 +31813,22 @@ msgstr "Barre latérale"
 msgid "Sidebar Color"
 msgstr "Couleur de la barre latérale"
 
-#. Name of a DocType
 #. Option for the 'Type' (Select) field in DocType 'Workspace Sidebar Item'
-#: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 msgid "Sidebar Item Group"
 msgstr "Groupe d'éléments de la barre latérale"
 
-#. Name of a DocType
-#: frappe/desk/doctype/sidebar_item_group_link/sidebar_item_group_link.json
-msgid "Sidebar Item Group Link"
-msgstr "Lien du groupe d'éléments de la barre latérale"
-
+#. Label of the sidebar_items (Table) field in DocType 'Workspace'
 #. Label of the sidebar_items (Table) field in DocType 'Website Sidebar'
+#: frappe/desk/doctype/workspace/workspace.json
 #: frappe/website/doctype/website_sidebar/website_sidebar.json
 msgid "Sidebar Items"
 msgstr "Éléments de la barre latérale"
+
+#. Label of the sequence_id (Float) field in DocType 'Workspace Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Sidebar Position"
+msgstr "Position de la barre latérale"
 
 #. Label of the section_break_4 (Section Break) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -31734,7 +31863,7 @@ msgstr "S'inscrire"
 msgid "Sign Up and Confirmation"
 msgstr "Inscription et confirmation"
 
-#: frappe/core/doctype/user/user.py:1187
+#: frappe/core/doctype/user/user.py:1188
 msgid "Sign Up is disabled"
 msgstr "L'inscription est désactivée"
 
@@ -31824,6 +31953,8 @@ msgid "Site is running in read only mode for maintenance or site update, this ac
 msgstr "Le site est en lecture seule pour une opération de maintenance ou de mise à jour, cette action ne peut donc être effectuée immédiatement. Veuillez réessayer plus tard."
 
 #: frappe/public/js/frappe/views/file/file_view.js:388
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:34
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:88
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:83
 msgid "Size"
 msgstr "Taille"
@@ -32126,7 +32257,7 @@ msgstr "Champ de tri {0} doit être un nom de champ valide"
 
 #. Label of the source (Data) field in DocType 'Web Page View'
 #. Label of the source (Small Text) field in DocType 'Website Route Redirect'
-#: frappe/public/js/frappe/utils/utils.js:2144
+#: frappe/public/js/frappe/utils/utils.js:2055
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:5
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:5
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:7
@@ -32151,11 +32282,11 @@ msgstr "Nom de la source"
 msgid "Source Text"
 msgstr "Texte Source"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:51
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:140
 msgid "Space Between"
 msgstr "Espace entre"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:53
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:142
 msgid "Space Evenly"
 msgstr "Espace uniforme"
 
@@ -32167,7 +32298,7 @@ msgstr "Espace uniforme"
 msgid "Spacer"
 msgstr "Espacement"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:43
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:132
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:56
 msgid "Spacing"
 msgstr "Espacement"
@@ -32230,8 +32361,8 @@ msgstr "Section séparée avec image"
 msgid "Sr"
 msgstr "N°"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:682
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:695
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:781
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:794
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:283
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:295
 msgid "Sr No."
@@ -32258,6 +32389,7 @@ msgstr "Étape"
 #. Label of the is_standard (Check) field in DocType 'Data Retention Policy'
 #. Label of the standard (Select) field in DocType 'Page'
 #. Label of the standard (Check) field in DocType 'Desktop Icon'
+#. Label of the standard (Check) field in DocType 'Workspace'
 #. Label of the standard (Check) field in DocType 'Workspace Sidebar'
 #. Label of the standard (Select) field in DocType 'Letter Head'
 #. Label of the standard (Select) field in DocType 'Print Format'
@@ -32270,12 +32402,13 @@ msgstr "Étape"
 #: frappe/core/doctype/page/page.json
 #: frappe/core/doctype/user_type/user_type_list.js:5
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_format_field_template/print_format_field_template.json
 #: frappe/printing/doctype/print_style/print_style.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:391
+#: frappe/public/js/frappe/views/workspace/workspace.js:387
 #: frappe/website/doctype/web_template/web_template.json
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Standard"
@@ -32380,12 +32513,20 @@ msgstr "Les rôles standard ne peuvent pas être renommés"
 msgid "Standard user type {0} can not be deleted."
 msgstr "Le type d'utilisateur standard {0} ne peut pas être supprimé."
 
+#: frappe/desk/doctype/workspace/workspace.py:94
+msgid "Standard workspaces can't be edited directly. Your changes are saved as a customization."
+msgstr "Les espaces de travail standard ne peuvent pas être modifiés directement. Vos modifications sont enregistrées en tant que personnalisation."
+
+#: frappe/desk/doctype/workspace/workspace.py:610
+msgid "Standard workspaces cannot be deleted. Reset to standard instead."
+msgstr "Les espaces de travail standard ne peuvent pas être supprimés. Réinitialisez-les à la version standard à la place."
+
 #. Option for the 'Status' (Select) field in DocType 'Scheduled Job Log'
 #: frappe/core/doctype/recorder/recorder_list.js:87
 #: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:45
-#: frappe/printing/page/print/print.js:333
-#: frappe/printing/page/print/print.js:423
+#: frappe/printing/page/print/print.js:334
+#: frappe/printing/page/print/print.js:424
 msgid "Start"
 msgstr "Démarrer"
 
@@ -32502,6 +32643,11 @@ msgstr "États"
 #: frappe/core/doctype/sms_settings/sms_settings.json
 msgid "Static Parameters"
 msgstr "Paramètres Statiques"
+
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:59
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:70
+msgid "Static value"
+msgstr "Valeur statique"
 
 #. Label of the statistics_section (Section Break) field in DocType 'RQ Worker'
 #: frappe/core/doctype/rq_worker/rq_worker.json
@@ -32659,7 +32805,7 @@ msgstr "Utilisation de la base de données par table"
 msgid "Store Attached PDF Document"
 msgstr "Stocker le document PDF joint"
 
-#: frappe/core/doctype/user/user.js:525
+#: frappe/core/doctype/user/user.js:534
 msgid "Store the API secret securely. It won't be displayed again."
 msgstr "Stockez le secret API de manière sécurisée. Il ne sera plus affiché."
 
@@ -32698,7 +32844,7 @@ msgstr "Fort"
 
 #. Label of the custom_css (Tab Break) field in DocType 'Web Page'
 #. Label of the style (Select) field in DocType 'Workflow State'
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:70
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:159
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:73
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:101
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:27
@@ -33059,7 +33205,7 @@ msgstr "{0} inséré(s) avec succès"
 msgid "Successfully inserted {0} and updated {1} out of {2} records."
 msgstr "{0} inséré(s) et {1} mis à jour avec succès sur {2} enregistrements."
 
-#: frappe/core/doctype/user/user.py:1613
+#: frappe/core/doctype/user/user.py:1614
 msgid "Successfully signed out"
 msgstr "Déconnexion réussie"
 
@@ -33091,7 +33237,7 @@ msgstr "Colonnes suggérées"
 msgid "Suggested Indexes"
 msgstr "Indexes suggérés"
 
-#: frappe/core/doctype/user/user.py:838
+#: frappe/core/doctype/user/user.py:839
 #, python-brace-format
 msgid "Suggested Username: {0}"
 msgstr "Nom d'Utilisateur Suggéré : {0}"
@@ -33150,7 +33296,7 @@ msgstr "Ligne de carte de résumé"
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:161
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:178
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
 msgstr "Un support sans complexité, sans engagement et sans coût par utilisateur. Essayez gratuitement !"
 
@@ -33183,16 +33329,16 @@ msgstr "Passer entre le thème clair, sombre ou système."
 msgid "Switch theme"
 msgstr "Changer de thème"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:111
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:128
 msgid "Switch to CRM"
 msgstr "Passer au CRM"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:123
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:140
 msgid "Switch to Frappe CRM"
 msgstr "Passer à Frappe CRM"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:148
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:160
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:165
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:177
 msgid "Switch to Helpdesk"
 msgstr "Passer à Helpdesk"
 
@@ -33279,7 +33425,7 @@ msgstr "Synchronisation en cours"
 msgid "Syncing {0} of {1}"
 msgstr "Synchronisation de {0} sur {1}"
 
-#: frappe/utils/data.py:2786
+#: frappe/utils/data.py:2795
 #: frappe/utils/safe_block_eval.py:140
 msgid "Syntax Error"
 msgstr "Erreur de syntaxe"
@@ -33442,12 +33588,12 @@ msgstr "Journaux système"
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/desk/doctype/recurrence_group/recurrence_group.json
 #: frappe/desk/doctype/route_history/route_history.json
-#: frappe/desk/doctype/sidebar_item_group/sidebar_item_group.json
 #: frappe/desk/doctype/summary_card/summary_card.json
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 #: frappe/desk/doctype/tag/tag.json
 #: frappe/desk/doctype/tag_link/tag_link.json
 #: frappe/desk/doctype/todo/todo.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json
 #: frappe/desk/summary_card/users/users.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
@@ -33889,7 +34035,7 @@ msgstr "Modèle introuvable"
 msgid "Templates"
 msgstr "Modèles"
 
-#: frappe/core/doctype/user/user.py:1200
+#: frappe/core/doctype/user/user.py:1201
 msgid "Temporarily Disabled"
 msgstr "Désactivé temporairement"
 
@@ -34016,11 +34162,6 @@ msgstr "Merci pour votre message"
 #: frappe/templates/emails/new_user.html:16
 msgid "Thanks"
 msgstr "Merci"
-
-#: frappe/desk/page/desktop/desktop.js:974
-#, python-brace-format
-msgid "The '{0}' workspace sidebar has no links to open."
-msgstr "La barre latérale de l'espace de travail '{0}' n'a aucun lien à ouvrir."
 
 #: frappe/utils/safe_block_eval.py:33
 msgid "The <code>frappe</code> variable cannot be used."
@@ -34192,11 +34333,6 @@ msgstr "Le champ {0} est obligatoire"
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "Le nom de champ dans 'Lié au champ' est invalide"
 
-#: frappe/desk/page/desktop/desktop.js:976
-#, python-brace-format
-msgid "The first link in the '{0}' sidebar points to {1} '{2}', which could not be found."
-msgstr "Le premier lien dans la barre latérale '{0}' pointe vers {1} '{2}', qui est introuvable."
-
 #: frappe/automation/doctype/assignment_rule/assignment_rule.py:64
 #, python-brace-format
 msgid "The following Assignment Days have been repeated: {0}"
@@ -34266,16 +34402,16 @@ msgstr ""
 "Le numéro de projet obtenu à partir de Google Cloud Console sous <a href=\"https://console.cloud.google.com/iam-admin/settings\">\n"
 "\"IAM &amp ; Admin\" &gt ; \"Settings\"</a>."
 
-#: frappe/desk/utils.py:110
+#: frappe/desk/utils.py:143
 #, python-brace-format
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr "Le rapport que vous avez demandé a été généré.<br><br>Cliquez ici pour télécharger :<br><a href='{0}'>{0}</a><br><br>Ce lien expirera dans {1} heures."
 
-#: frappe/core/doctype/user/user.py:1158
+#: frappe/core/doctype/user/user.py:1159
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Le lien de réinitialisation du mot de passe a déjà été utilisé ou n'est pas valide."
 
-#: frappe/core/doctype/user/user.py:1150
+#: frappe/core/doctype/user/user.py:1151
 msgid "The reset password link has expired"
 msgstr "Le lien de réinitialisation du mot de passe a expiré"
 
@@ -34298,6 +34434,12 @@ msgstr "La sceau de la chaîne ne correspond pas"
 msgid "The selected document {0} is not a {1}."
 msgstr "Le champ sélectionné {0} n'est pas un·e {1}"
 
+#. Description of the 'Content' (Long Text) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "The site's editor.js block layout for this workspace, shown verbatim. Managed by the workspace editor."
+msgstr "La mise en page des blocs editor.js de ce site pour cet espace de travail, affichée telle quelle. Gérée par l'éditeur d'espace de travail."
+
 #: frappe/utils/response.py:350
 msgid "The system is being updated. Please refresh again after a few moments."
 msgstr "Le système est en cours de mise à jour. Veuillez réessayer dans quelques instants."
@@ -34306,7 +34448,7 @@ msgstr "Le système est en cours de mise à jour. Veuillez réessayer dans quelq
 msgid "The system provides many pre-defined roles. You can add new roles to set finer permissions."
 msgstr "Le système offre de nombreux rôles prédéfinis. Vous pouvez ajouter de nouveaux rôles pour définir des autorisations plus fines ."
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:499
+#: frappe/public/js/frappe/views/workspace/workspace.js:495
 msgid "The title of a standard workspace is managed by the app."
 msgstr "Le titre d'un espace de travail standard est géré par l'application."
 
@@ -34557,7 +34699,7 @@ msgstr "Cette année"
 msgid "This action is irreversible. Do you wish to continue?"
 msgstr "Cette action est irréversible. Souhaitez-vous continuer ?"
 
-#: frappe/__init__.py:718
+#: frappe/__init__.py:723
 #, python-brace-format
 msgid "This action is only allowed for {}"
 msgstr "Cette action est seulement autorisée pour {}"
@@ -34719,14 +34861,6 @@ msgstr "Ce fournisseur de géocodage n'est pas encore disponible"
 msgid "This goes above the slideshow."
 msgstr "Ceci va au-dessus du diaporama."
 
-#: frappe/desk/page/desktop/desktop.js:981
-msgid "This icon has no link type configured."
-msgstr "Cette icône n'a pas de type de lien configuré."
-
-#: frappe/desk/page/desktop/desktop.js:965
-msgid "This icon is an External link, but no URL is set."
-msgstr "Cette icône est un lien externe, mais aucune URL n'est définie."
-
 #: frappe/public/js/frappe/views/reports/query_report.js:2408
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Ceci est un rapport d'arrière plan. Veuillez définir les filtres correspondants et cliquer sur 'Générer un rapport'"
@@ -34786,7 +34920,7 @@ msgstr "Ce lien a déjà été validé"
 msgid "This link is invalid or expired. Please make sure you have pasted correctly."
 msgstr "Ce lien est invalide ou expiré. Veuillez vous assurer que vous l'avez collé correctement."
 
-#: frappe/printing/page/print/print.js:512
+#: frappe/printing/page/print/print.js:513
 msgid "This may get printed on multiple pages"
 msgstr "Ceci peut être imprimé sur plusieurs pages"
 
@@ -34923,11 +35057,11 @@ msgstr "Cette action réinitialisera ce tour et l'affichera pour tous les utilis
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "Cela mettra fin à la tâche immédiatement et pourrait être dangereux, êtes-vous sûr ?"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:364
+#: frappe/public/js/frappe/views/workspace/workspace.js:360
 msgid "This workspace is hidden from other users. You can see it because you're a Workspace Manager."
 msgstr "Cet espace de travail est masqué pour les autres utilisateurs. Vous pouvez le voir car vous êtes un Gestionnaire d'espaces de travail."
 
-#: frappe/core/doctype/user/user.py:1444
+#: frappe/core/doctype/user/user.py:1445
 msgid "Throttled"
 msgstr "Limité"
 
@@ -35192,8 +35326,8 @@ msgstr "Astuce : Essayez la nouvelle console déroulante en utilisant"
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/public/js/frappe/views/letter.js:40
-#: frappe/public/js/frappe/views/workspace/workspace.js:492
-#: frappe/public/js/frappe/views/workspace/workspace.js:720
+#: frappe/public/js/frappe/views/workspace/workspace.js:488
+#: frappe/public/js/frappe/views/workspace/workspace.js:716
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:15
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:8
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:18
@@ -35277,6 +35411,10 @@ msgstr "Champ de date de fin"
 msgid "To Do"
 msgstr "ToDo"
 
+#: frappe/public/js/frappe/views/workspace/workspace.js:14
+msgid "To a group of users"
+msgstr "Vers un groupe d'utilisateurs"
+
 #. Description of the 'Subject' (Data) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid ""
@@ -35333,6 +35471,10 @@ msgstr "Pour l'activer, veuillez suivre les instructions du lien suivant: {0}"
 #, python-brace-format
 msgid "To enable server scripts, read the {0}."
 msgstr "Pour activer les scripts serveurs, lisez la {0}."
+
+#: frappe/public/js/frappe/views/workspace/workspace.js:15
+msgid "To everyone"
+msgstr "Pour tout le monde"
 
 #: frappe/desk/doctype/onboarding_step/onboarding_step.js:18
 msgid "To export this step as JSON, link it in a Onboarding document and save the document."
@@ -35406,7 +35548,7 @@ msgstr "Date d'échéance"
 msgid "Today"
 msgstr "Aujourd'hui"
 
-#: frappe/desk/page/desktop/desktop.js:533
+#: frappe/desk/page/desktop/desktop.js:157
 msgid "Toggle Awesomebar"
 msgstr "Afficher/masquer la barre de recherche"
 
@@ -35440,11 +35582,11 @@ msgid "Toggle Section"
 msgstr "Afficher/Cacher la section"
 
 #: frappe/public/js/frappe/form/toolbar.js:485
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:78
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:60
 msgid "Toggle Sidebar"
 msgstr "Afficher/Cacher la barre latérale"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:339
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:355
 msgid "Toggle sidebar"
 msgstr "Afficher/masquer la barre latérale"
 
@@ -35504,13 +35646,13 @@ msgstr "Trop de tâches en arrière-plan en file d'attente ({0}). Veuillez rées
 msgid "Too many requests. Please try again later."
 msgstr "Trop de requêtes. Veuillez réessayer plus tard."
 
-#: frappe/core/doctype/user/user.py:1202
+#: frappe/core/doctype/user/user.py:1203
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "Trop d'utilisateurs se sont inscrits récemment, du coup l'inscription est désactivée. Veuillez essayer à nouveau dans une heure"
 
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:584
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:614
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:29
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:28
 msgid "Top"
@@ -35534,7 +35676,7 @@ msgstr "Articles de la Barre Supérieure"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:593
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:623
 msgid "Top Center"
 msgstr "En haut au centre"
 
@@ -35545,7 +35687,7 @@ msgstr "Top Erreurs"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:592
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:622
 msgid "Top Left"
 msgstr "En haut à gauche"
 
@@ -35553,7 +35695,7 @@ msgstr "En haut à gauche"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:594
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:624
 msgid "Top Right"
 msgstr "En haut à droite"
 
@@ -35721,7 +35863,7 @@ msgstr ""
 msgid "Track milestones for any document"
 msgstr "Suivez des jalons pour n'importe quel type de document"
 
-#: frappe/public/js/frappe/utils/utils.js:2208
+#: frappe/public/js/frappe/utils/utils.js:2119
 msgid "Tracking URL generated and copied to clipboard"
 msgstr "URL de suivi générée et copiée dans le press-papier"
 
@@ -35971,7 +36113,7 @@ msgstr "Méthode d'Authentification à Double Facteur"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/file/file_view.js:391
-#: frappe/public/js/frappe/views/workspace/workspace.js:726
+#: frappe/public/js/frappe/views/workspace/workspace.js:722
 #: frappe/public/js/frappe/widgets/widget_dialog.js:415
 #: frappe/website/doctype/web_template/web_template.json
 #: frappe/www/attribution.html:31
@@ -36213,7 +36355,7 @@ msgstr "Impossible de lire le format de fichier pour {0}"
 msgid "Unable to send mail because of a missing email account. Please setup default Email Account from Settings > Email Account"
 msgstr "Impossible d'envoyer un email car il n'y a pas de compte email permmettant l'envoi. Veuillez configurer un compte d'envoi par défaut via Paramètres > Email > Compte email"
 
-#: frappe/core/doctype/user/user.py:505
+#: frappe/core/doctype/user/user.py:506
 msgid "Unable to send new password notification"
 msgstr "Impossible d'envoyer une notification de nouveau mot de passe"
 
@@ -36403,12 +36545,12 @@ msgstr "Désabonné de la newsletter"
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
 
-#: frappe/database/query.py:1234
+#: frappe/database/query.py:1235
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Fonction ou opérateur non pris en charge : {0}"
 
-#: frappe/database/query.py:2334
+#: frappe/database/query.py:2335
 #, python-brace-format
 msgid "Unsupported {0}: {1}"
 msgstr "{0} non pris en charge : {1}"
@@ -36653,13 +36795,17 @@ msgstr "Charger"
 msgid "Upload Failed"
 msgstr "Échec du téléchargement"
 
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:97
+#: frappe/public/js/print_format_builder/components/inspector/ImageUploadControl.vue:9
 msgid "Upload Image"
 msgstr "Télécharger une image"
 
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:184
 msgid "Upload Photo"
 msgstr "Télécharger la photo"
+
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:340
+msgid "Upload an image or use a URL"
+msgstr "Télécharger une image ou utiliser une URL"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:216
 msgid "Upload file"
@@ -36800,8 +36946,8 @@ msgstr "L'utilisation de la sous-requête ou de la fonction est restreinte"
 msgid "Use strong passwords."
 msgstr "Utilisez des mots de passe robustes."
 
-#: frappe/printing/page/print/print.js:306
-#: frappe/printing/page/print/print.js:397
+#: frappe/printing/page/print/print.js:307
+#: frappe/printing/page/print/print.js:398
 msgid "Use the new Print Format Builder"
 msgstr "Utiliser le nouveau générateur de format d'impression"
 
@@ -37028,7 +37174,7 @@ msgid "User Manually Logged Out"
 msgstr "L'utilisateur s'est déconnecté manuellement"
 
 #: frappe/desk/page/desktop/desktop.html:52
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:62
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:44
 msgid "User Menu"
 msgstr "Menu utilisateur"
 
@@ -37115,6 +37261,11 @@ msgstr "Type d'Utilisateur"
 msgid "User Type Module"
 msgstr "Module du type d'utilisateur"
 
+#. Name of a DocType
+#: frappe/core/doctype/user_workspaces/user_workspaces.json
+msgid "User Workspaces"
+msgstr "Espaces de travail utilisateur"
+
 #: frappe/core/doctype/role/role.js:261
 msgid "User added."
 msgstr "Utilisateur ajouté."
@@ -37159,17 +37310,17 @@ msgstr "La Restriction utilisateur existe déjà"
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "Utilisateur avec email: {0} n'existe pas dans le système. Veuillez demander à votre 'Administrateur système' de créer cet utilisateur pour vous."
 
-#: frappe/core/doctype/user/user.py:633
+#: frappe/core/doctype/user/user.py:634
 #, python-brace-format
 msgid "User {0} cannot be deleted"
 msgstr "Utilisateur {0} ne peut pas être supprimé"
 
-#: frappe/core/doctype/user/user.py:394
+#: frappe/core/doctype/user/user.py:395
 #, python-brace-format
 msgid "User {0} cannot be disabled"
 msgstr "Utilisateur {0} ne peut pas être désactivé"
 
-#: frappe/core/doctype/user/user.py:704
+#: frappe/core/doctype/user/user.py:705
 #, python-brace-format
 msgid "User {0} cannot be renamed"
 msgstr "Utilisateur {0} ne peut pas être renommé"
@@ -37184,7 +37335,7 @@ msgstr "L'utilisateur {0} n'a pas accès à ce document"
 msgid "User {0} does not have doctype access via role permission for document {1}"
 msgstr "L'utilisateur {0} n'a pas les autorisations pour accéder au type de document {1}"
 
-#: frappe/desk/doctype/workspace/workspace.py:291
+#: frappe/desk/doctype/workspace/workspace.py:297
 #, python-brace-format
 msgid "User {0} does not have the permission to create a Workspace."
 msgstr "L'utilisateur {0} n'a pas l'autorisation de créer un espace de travail."
@@ -37195,12 +37346,12 @@ msgstr "L'utilisateur {0} n'a pas l'autorisation de créer un espace de travail.
 msgid "User {0} has requested for data deletion"
 msgstr "L'utilisateur {0} a demandé la suppression de ses données"
 
-#: frappe/core/doctype/user/user.py:1589
+#: frappe/core/doctype/user/user.py:1590
 #, python-brace-format
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "L'utilisateur {0} a commencé une session d'usurpation d'identité en tant que vous. <br><br><b>Raison fournie :</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1571
+#: frappe/core/doctype/user/user.py:1572
 #, python-brace-format
 msgid "User {0} impersonated as {1}"
 msgstr "Emprunt d'identité : {0} s'est connecté⋅e en tant que {1}"
@@ -37235,7 +37386,7 @@ msgstr "URI des informations utilisateur"
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: frappe/core/doctype/user/user.py:799
+#: frappe/core/doctype/user/user.py:800
 #, python-brace-format
 msgid "Username {0} already exists"
 msgstr "Nom d'Utilisateur {0} existe déjà"
@@ -37274,7 +37425,8 @@ msgstr "Les utilisateurs ne peuvent supprimer les fichiers joints que si le docu
 msgid "Users who have this role."
 msgstr "Utilisateurs ayant ce rôle."
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:522
+#: frappe/public/js/frappe/views/workspace/workspace.js:518
+#: frappe/public/js/frappe/views/workspace/workspace.js:789
 msgid "Users with any of these roles can see this workspace"
 msgstr "Les utilisateurs ayant l'un de ces rôles peuvent voir cet espace de travail"
 
@@ -37362,6 +37514,7 @@ msgstr "Validité"
 #: frappe/public/js/frappe/list/bulk_operations.js:345
 #: frappe/public/js/frappe/list/bulk_operations.js:421
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:4
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:66
 #: frappe/website/doctype/web_form/web_form.js:269
 #: frappe/website/doctype/web_form/web_form.js:343
 #: frappe/website/doctype/website_meta_tag/website_meta_tag.json
@@ -37388,7 +37541,7 @@ msgstr "Valeur modifiée"
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:351
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:374
 msgid "Value Color"
 msgstr "Couleur de valeur"
 
@@ -37436,6 +37589,10 @@ msgstr "La valeur pour le champ {0} est trop longue en {1}. La longueur doit êt
 msgid "Value for {0} cannot be a list"
 msgstr "Valeur pour {0} ne peut pas être une liste"
 
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:53
+msgid "Value from"
+msgstr "Valeur depuis"
+
 #. Description of the 'Due Date Based On' (Select) field in DocType 'Assignment
 #. Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
@@ -37453,6 +37610,10 @@ msgstr "Valeur dans le fichier"
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
 msgid "Value of \"None\" implies a public client. In such a case Client Secret is not given to the client and token exchange makes use of PKCE."
 msgstr "La valeur \"None\" implique un client public. Dans ce cas, le Secret Client n'est pas donné au client et l'échange de jetons utilise PKCE."
+
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:99
+msgid "Value text"
+msgstr "Texte de la valeur"
 
 #. Label of the value_to_validate (Data) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
@@ -37582,7 +37743,7 @@ msgstr "Voir la piste d'audit"
 msgid "View Docs"
 msgstr "Voir la documentation"
 
-#: frappe/core/doctype/user/user.js:156
+#: frappe/core/doctype/user/user.js:165
 msgid "View Doctype Permissions"
 msgstr "Voir récapitulatif des permissions"
 
@@ -37610,7 +37771,7 @@ msgstr "Voir la liste"
 msgid "View Log"
 msgstr "Journal des vues"
 
-#: frappe/core/doctype/user/user.js:147
+#: frappe/core/doctype/user/user.js:156
 #: frappe/core/doctype/user_permission/user_permission.js:26
 msgid "View Permitted Documents"
 msgstr "Afficher les documents autorisés"
@@ -37712,12 +37873,22 @@ msgid "Virtual tables must be virtual fields"
 msgstr "Les tables virtuelles doivent être des champs virtuels"
 
 #. Label of the visibility_section (Section Break) field in DocType 'DocField'
+#. Label of the visibility_section (Section Break) field in DocType 'Workspace
+#. Customization'
+#. Label of the visibility (Select) field in DocType 'Workspace Customization'
 #: frappe/core/doctype/docfield/docfield.json
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:74
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:163
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:106
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:222
 msgid "Visibility"
 msgstr "Visibilité"
+
+#. Option for the 'Visibility' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Visible"
+msgstr "Visible"
 
 #. Label of the visible_for (Select) field in DocType 'Event'
 #: frappe/desk/doctype/event/event.json
@@ -37808,9 +37979,9 @@ msgstr "Est-ce que cet article vous a été utile ?"
 msgid "Watch Tutorial"
 msgstr "Voir le tutorial"
 
-#: frappe/desk/doctype/workspace/workspace.js:35
-msgid "We do not allow editing of this document. Simply click the Edit button on the workspace page to make your workspace editable and customize it as you wish"
-msgstr "Nous n'autorisons pas l'édition de ce document. Cliquez simplement sur le bouton \"Modifier\" dans votre espace de travail pour le rendre éditable et le personnaliser."
+#: frappe/desk/doctype/workspace/workspace.js:40
+msgid "We do not allow editing of this document."
+msgstr "Nous n'autorisons pas la modification de ce document."
 
 #: frappe/templates/emails/delete_data_confirmation.html:2
 #, python-brace-format
@@ -37891,7 +38062,7 @@ msgstr "Page Web"
 msgid "Web Page Block"
 msgstr "Bloc de page web"
 
-#: frappe/public/js/frappe/utils/utils.js:2136
+#: frappe/public/js/frappe/utils/utils.js:2047
 msgid "Web Page URL"
 msgstr "URL de la page web"
 
@@ -38003,7 +38174,6 @@ msgstr "Vues de pages web"
 #: frappe/core/doctype/user/user.json
 #: frappe/core/web_form/edit_profile/edit_profile.json
 #: frappe/desk/doctype/event/event.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:29
 #: frappe/public/js/frappe/ui/toolbar/about.js:18
 #: frappe/website/doctype/website_theme/website_theme.json
 #: frappe/website/workspace/website/website.json
@@ -38260,7 +38430,7 @@ msgstr "URL de bienvenue"
 msgid "Welcome Workspace"
 msgstr "Espace de travail de bienvenue"
 
-#: frappe/core/doctype/user/user.py:494
+#: frappe/core/doctype/user/user.py:495
 msgid "Welcome email sent"
 msgstr "Email de bienvenue envoyé"
 
@@ -38268,12 +38438,13 @@ msgstr "Email de bienvenue envoyé"
 msgid "Welcome to Frappe!"
 msgstr "Bienvenue sur Frappe !"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:989
+#: frappe/public/js/frappe/views/workspace/workspace.js:821
+#: frappe/public/js/frappe/views/workspace/workspace.js:1017
 #, python-brace-format
 msgid "Welcome to the {0} workspace"
 msgstr "Bienvenue dans l'espace de travail {0}"
 
-#: frappe/core/doctype/user/user.py:562
+#: frappe/core/doctype/user/user.py:563
 #, python-brace-format
 msgid "Welcome to {0}"
 msgstr "Bienvenue sur {0}"
@@ -38326,7 +38497,8 @@ msgstr "Lors du téléversement de fichiers, forcer l'utilisation de la capture 
 msgid "Which view of the associated DocType should this shortcut take you to?"
 msgstr "Vers quelle vue du type de document associé ce raccourci doit-il vous emmener ?"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:515
+#: frappe/public/js/frappe/views/workspace/workspace.js:511
+#: frappe/public/js/frappe/views/workspace/workspace.js:764
 msgid "Who can see this workspace"
 msgstr "Qui peut voir cet espace de travail"
 
@@ -38572,20 +38744,24 @@ msgid "Workflow: "
 msgstr "Circuit de validation :"
 
 #. Label of the workspace_section (Section Break) field in DocType 'User'
+#. Label of the workspace (Link) field in DocType 'User Workspaces'
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
 #. Option for the 'Type' (Select) field in DocType 'Workspace'
 #. Default value of the type (Select) field in DocType 'Workspace'
+#. Label of the workspace (Link) field in DocType 'Workspace Customization'
 #. Option for the 'Link Type' (Select) field in DocType 'Workspace Sidebar
 #. Item'
 #: frappe/core/doctype/role/role.js:630
 #: frappe/core/doctype/user/user.json
+#: frappe/core/doctype/user_workspaces/user_workspaces.json
 #: frappe/core/workspace/build/build.json
 #: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:105
 #: frappe/public/js/frappe/utils/utils.js:1060
-#: frappe/public/js/frappe/views/workspace/workspace.js:10
+#: frappe/public/js/frappe/views/workspace/workspace.js:23
 msgid "Workspace"
 msgstr "Espace de travail"
 
@@ -38605,6 +38781,11 @@ msgid "Workspace Custom Block"
 msgstr "Bloc personnalisé de l'espace de travail"
 
 #. Name of a DocType
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "Workspace Customization"
+msgstr "Personnalisation de l'espace de travail"
+
+#. Name of a DocType
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 msgid "Workspace Link"
 msgstr "Lien de l'espace de travail"
@@ -38612,6 +38793,7 @@ msgstr "Lien de l'espace de travail"
 #. Name of a role
 #: frappe/desk/doctype/custom_html_block/custom_html_block.json
 #: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "Workspace Manager"
 msgstr "Gestionnaire d'espace de travail"
 
@@ -38643,43 +38825,51 @@ msgstr "Barre latérale de l'espace de travail"
 msgid "Workspace Sidebar Item"
 msgstr "Élément de la barre latérale de l'espace de travail"
 
-#: frappe/desk/doctype/workspace/workspace.js:59
-msgid "Workspace added to desktop"
-msgstr "Espace de travail ajouté au bureau"
-
-#: frappe/desk/doctype/workspace/workspace.py:334
+#: frappe/desk/doctype/workspace/workspace.py:355
 msgid "Workspace not found"
 msgstr "Espace de travail introuvable"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:620
+#: frappe/public/js/frappe/views/workspace/workspace.js:616
 msgid "Workspace reset to standard"
 msgstr "Espace de travail réinitialisé à la version standard"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:565
+#: frappe/public/js/frappe/views/workspace/workspace.js:561
 msgid "Workspace updated"
 msgstr "Espace de travail mis à jour"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:867
+#: frappe/public/js/frappe/views/workspace/workspace.js:879
 #, python-brace-format
 msgid "Workspace {0} created"
 msgstr "L'espace de travail {0} a été créé"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:583
+#: frappe/public/js/frappe/views/workspace/workspace.js:579
 #, python-brace-format
 msgid "Workspace {0} deleted"
 msgstr "Espace de travail {0} supprimé"
 
 #. Label of the workspace_tab (Tab Break) field in DocType 'Role'
 #. Label of the workspace_roles_html (HTML) field in DocType 'Role'
+#. Label of the workspaces (Table) field in DocType 'User'
 #. Option for the 'View' (Select) field in DocType 'Form Tour'
 #: frappe/core/doctype/role/role.json
+#: frappe/core/doctype/user/user.json
 #: frappe/desk/doctype/form_tour/form_tour.json
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:431
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:22
 msgid "Workspaces"
 msgstr "Espaces de travail"
+
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:60
+msgid "Workspaces shown in your sidebar switcher. Drag to reorder."
+msgstr "Espaces de travail affichés dans le sélecteur de la barre latérale. Glissez-déposez pour les réorganiser."
 
 #: frappe/core/doctype/role/role.js:625
 msgid "Workspaces this role can access."
 msgstr "Espaces de travail auxquels ce rôle peut accéder."
+
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:250
+msgid "Workspaces updated"
+msgstr "Espaces de travail mis à jour"
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:766
 msgid "Would you like to publish this comment? This means it will become visible to website/portal users."
@@ -38821,8 +39011,8 @@ msgstr "Jaune"
 #: frappe/public/js/frappe/list/base_list.js:1026
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/views/reports/query_report.js:49
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:439
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:507
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:536
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:604
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:37
 #: frappe/templates/print_format/macros/Check.html:4
 #: frappe/website/doctype/help_article/templates/help_article.html:28
@@ -38989,7 +39179,7 @@ msgstr "Vous n'êtes pas autorisé à accéder à cette page sans vous connecter
 msgid "You are not permitted to access this page."
 msgstr "Vous n'êtes pas autorisé à accéder à cette page."
 
-#: frappe/__init__.py:637
+#: frappe/__init__.py:641
 msgid "You are not permitted to access this resource. Login to access"
 msgstr "Vous n'êtes pas autorisé à accéder à cette ressource. Connectez-vous pour y accéder"
 
@@ -39216,12 +39406,12 @@ msgstr "Vous ne disposez pas de suffisamment d'autorisations pour compléter l'a
 msgid "You do not have import permission for {0}"
 msgstr "Vous n'avez pas la permission d'importation pour {0}"
 
-#: frappe/database/query.py:1045
+#: frappe/database/query.py:1046
 #, python-brace-format
 msgid "You do not have permission to access child table field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ de la table enfant : {0}"
 
-#: frappe/database/query.py:1058
+#: frappe/database/query.py:1059
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
@@ -39354,18 +39544,39 @@ msgstr "Vous devez vous connecter pour utiliser ce formulaire"
 msgid "You need the '{0}' permission on {1} {2} to perform this action."
 msgstr "Vous avez besoin de l'autorisation '{0}' sur le type de document {1} {2} pour effectuer cette action."
 
-#: frappe/desk/doctype/workspace/workspace.py:340
+#: frappe/desk/doctype/workspace/workspace.py:615
+msgid "You need the Workspace Manager role to delete this workspace."
+msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour supprimer cet espace de travail."
+
+#: frappe/desk/doctype/workspace/workspace.py:361
+#: frappe/desk/doctype/workspace/workspace.py:540
 msgid "You need the Workspace Manager role to edit this workspace."
 msgstr "Vous devez avoir le rôle Gestionnaire d'espace de travail pour modifier cet espace de travail."
 
-#: frappe/desk/doctype/workspace/workspace.py:135
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:70
+#: frappe/desk/doctype/workspace/workspace.py:564
+msgid "You need the Workspace Manager role to make a workspace public."
+msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour rendre un espace de travail public."
+
+#: frappe/desk/doctype/workspace/workspace.py:484
+msgid "You need the Workspace Manager role to manage this workspace."
+msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour gérer cet espace de travail."
+
+#: frappe/desk/doctype/workspace/workspace.py:154
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:90
 msgid "You need to be Workspace Manager to delete a public workspace."
 msgstr "Vous devez avoir le rôle de Gestionnaire d'espace de travail pour supprimer un espace de travail public."
 
-#: frappe/desk/doctype/workspace/workspace.py:68
+#: frappe/desk/doctype/workspace/workspace.py:71
 msgid "You need to be Workspace Manager to edit this document"
 msgstr "Vous devez être gestionnaire de l'espace de travail pour modifier ce document."
+
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:137
+msgid "You need to be Workspace Manager to migrate a sidebar."
+msgstr "Vous devez être Gestionnaire d'espace de travail pour migrer une barre latérale."
+
+#: frappe/desk/doctype/workspace_customization/workspace_customization.py:277
+msgid "You need to be Workspace Manager to reset a workspace."
+msgstr "Vous devez être Gestionnaire d'espace de travail pour réinitialiser un espace de travail."
 
 #: frappe/www/attribution.py:15
 msgid "You need to be a system user to access this page."
@@ -39391,7 +39602,7 @@ msgstr "Vous devez être connecté pour pouvoir accéder à cette page"
 msgid "You need to be logged in to access this {0}."
 msgstr "Vous devez être connecté pour accéder à ce(tte) {0}."
 
-#: frappe/desk/doctype/workspace/workspace.py:101
+#: frappe/desk/doctype/workspace/workspace.py:114
 #, python-brace-format
 msgid "You need to be {0} to rename this document"
 msgstr "Vous devez être {0} pour renommer ce document"
@@ -39565,7 +39776,7 @@ msgstr "Votre demande de connexion à Google Agenda a été acceptée avec succ�
 msgid "Your email address"
 msgstr "Votre adresse email"
 
-#: frappe/desk/utils.py:108
+#: frappe/desk/utils.py:141
 #, python-brace-format
 msgid "Your exported report: {0}"
 msgstr "Votre rapport exporté : {0}"
@@ -39606,7 +39817,7 @@ msgstr "Votre ancien mot de passe est incorret"
 msgid "Your organization name and address for the email footer."
 msgstr "Le nom de votre société et l'adresse pour le pied de l'email."
 
-#: frappe/core/doctype/user/user.py:413
+#: frappe/core/doctype/user/user.py:414
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr "Votre mot de passe a été modifié et vous avez peut-être été déconnecté de tous les systèmes.<br>Veuillez contacter l'administrateur pour obtenir de l'aide."
 
@@ -39632,6 +39843,10 @@ msgstr "Votre session a expiré, connectez-vous à nouveau pour continuer."
 #, python-brace-format
 msgid "Your verification code is {0}"
 msgstr "Votre code de vérification est le {0}"
+
+#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:57
+msgid "Your workspaces"
+msgstr "Vos espaces de travail"
 
 #: frappe/utils/data.py:1611
 #: frappe/utils/data.py:1613
@@ -39724,7 +39939,7 @@ msgstr "articles"
 msgid "ascending"
 msgstr "ascendant"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:63
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:152
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:40
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:48
 msgid "auto"
@@ -39737,8 +39952,13 @@ msgstr "basé sur le champ {0}"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
 #. Option for the 'Background Color' (Select) field in DocType 'Desktop Icon'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "blue"
 msgstr "bleu"
 
@@ -39751,7 +39971,7 @@ msgstr "par le rôle"
 msgid "cProfile Output"
 msgstr "Résultat CProfile"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:387
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:373
 msgid "calendar"
 msgstr "calendrier"
 
@@ -39827,6 +40047,14 @@ msgstr "creation"
 msgid "custom"
 msgstr "personnalisé"
 
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "cyan"
+msgstr "cyan"
+
 #: frappe/public/js/frappe/form/controls/duration.js:221
 #: frappe/public/js/frappe/utils/utils.js:1309
 #: frappe/utils/data.py:847
@@ -39835,7 +40063,12 @@ msgid "d"
 msgstr "j"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "darkgrey"
 msgstr "gris foncé"
 
@@ -40013,17 +40246,32 @@ msgid "fourth"
 msgstr "quatrième"
 
 #. Option for the 'Background Color' (Select) field in DocType 'Desktop Icon'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "gray"
 msgstr "gris"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "green"
 msgstr "vert"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "grey"
 msgstr "gris"
 
@@ -40050,7 +40298,7 @@ msgstr "https://docs.frappe.io/framework"
 msgid "https://frappemail.com"
 msgstr "https://frappemail.com"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:398
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:384
 msgid "hub"
 msgstr "hub"
 
@@ -40095,7 +40343,7 @@ msgstr "alex@exemple.com"
 msgid "just now"
 msgstr "il y a quelques secondes"
 
-#: frappe/desk/desktop.py:243
+#: frappe/desk/desktop.py:256
 #: frappe/desk/query_report.py:355
 msgid "label"
 msgstr "libellé"
@@ -40104,6 +40352,14 @@ msgstr "libellé"
 #: frappe/core/doctype/file/file.json
 msgid "lft"
 msgstr "gauche"
+
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "light-blue"
+msgstr "bleu clair"
 
 #: frappe/model/document.py:228
 msgid "limit cannot be None when limit_start is used"
@@ -40197,7 +40453,7 @@ msgstr "maint"
 
 #: frappe/public/js/frappe/form/grid_pagination.js:120
 #: frappe/public/js/frappe/form/multi_options_dialog.js:69
-#: frappe/utils/print_format_generator.py:268
+#: frappe/utils/print_format_generator.py:294
 msgid "of"
 msgstr "de"
 
@@ -40243,8 +40499,17 @@ msgstr "on_update_after_submit"
 msgid "or"
 msgstr "ou"
 
+#: frappe/public/js/print_format_builder/components/inspector/ImageUploadControl.vue:25
+msgid "or image URL"
+msgstr "ou URL de l'image"
+
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "orange"
 msgstr "orange"
 
@@ -40255,6 +40520,14 @@ msgstr "pg_stat_statements est chargé sur le serveur mais non activé dans la b
 #: frappe/core/report/postgres_query_stats/postgres_query_stats.py:74
 msgid "pg_stat_statements is not enabled. A PostgreSQL superuser must add 'pg_stat_statements' to shared_preload_libraries, restart PostgreSQL, then run CREATE EXTENSION pg_stat_statements; in this site's database."
 msgstr "pg_stat_statements n'est pas activé. Un superutilisateur PostgreSQL doit ajouter 'pg_stat_statements' à shared_preload_libraries, redémarrer PostgreSQL, puis exécuter CREATE EXTENSION pg_stat_statements; dans la base de données de ce site."
+
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "pink"
+msgstr "rose"
 
 #. Option for the 'Code challenge method' (Select) field in DocType 'OAuth
 #. Authorization Code'
@@ -40273,6 +40546,14 @@ msgstr "imprimer"
 msgid "processlist"
 msgstr "liste des procédés"
 
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
+msgid "purple"
+msgstr "violet"
+
 #. Option for the 'Status' (Select) field in DocType 'RQ Job'
 #: frappe/core/doctype/rq_job/rq_job.json
 msgid "queued"
@@ -40285,7 +40566,12 @@ msgid "read"
 msgstr "lire"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "red"
 msgstr "rouge"
 
@@ -40529,7 +40815,7 @@ msgstr "a mis à jour {0}"
 msgid "use % as wildcard"
 msgstr "utilisez % comme joker"
 
-#: frappe/core/doctype/user/user.py:597
+#: frappe/core/doctype/user/user.py:598
 msgid "user"
 msgstr "utilisateur"
 
@@ -40609,7 +40895,7 @@ msgstr "Lorsque l'on clique sur l'élément le focus se mettra sur le popover s'
 msgid "wkhtmltopdf"
 msgstr "wkhtmltopdf"
 
-#: frappe/printing/page/print/print.js:752
+#: frappe/printing/page/print/print.js:753
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (with patched qt)."
 
@@ -40630,7 +40916,12 @@ msgid "write"
 msgstr "écrire"
 
 #. Option for the 'Color' (Select) field in DocType 'Calendar View Status'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
+#. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
+#. Customization'
 #: frappe/desk/doctype/calendar_view_status/calendar_view_status.json
+#: frappe/desk/doctype/workspace/workspace.json
+#: frappe/desk/doctype/workspace_customization/workspace_customization.json
 msgid "yellow"
 msgstr "jaune"
 
@@ -40677,8 +40968,8 @@ msgstr "{0} ({1}) (1 ligne obligatoire)"
 msgid "{0} ({1}) - {2}%"
 msgstr "{0} ({1}) - {2}%"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:464
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:468
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:452
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:456
 #, python-brace-format
 msgid "{0} = {1}"
 msgstr "{0} = {1}"
@@ -40694,8 +40985,8 @@ msgid "{0} Chart"
 msgstr "Graphique : {0}"
 
 #: frappe/core/page/dashboard_view/dashboard_view.js:67
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:458
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:459
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:446
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:447
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:13
 #, python-brace-format
 msgid "{0} Dashboard"
@@ -40724,8 +41015,8 @@ msgstr "{0} contacts Google synchronisés."
 msgid "{0} Liked"
 msgstr "Aimé par {0}"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:324
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:325
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:310
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:311
 #: frappe/public/js/frappe/widgets/chart_widget.js:375
 #: frappe/www/portal.html:8
 #, python-brace-format
@@ -41067,7 +41358,7 @@ msgstr "{0} a déjà une valeur par défaut pour {1}"
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "{0} a des enfants mais Est un groupe vaut 0 — le parent doit être un nœud groupe"
 
-#: frappe/database/query.py:1369
+#: frappe/database/query.py:1370
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} a une notation backtick invalide : {1}"
@@ -41378,7 +41669,7 @@ msgstr "{0} est {1}"
 msgid "{0} items selected"
 msgstr "{0} éléments sélectionnés"
 
-#: frappe/core/doctype/user/user.py:1580
+#: frappe/core/doctype/user/user.py:1581
 #, python-brace-format
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"
@@ -41413,7 +41704,7 @@ msgstr "{0} déconnecté: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:482
+#: frappe/desk/notifications.py:500
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} vous a mentionné dans un commentaire dans {1} {2}"
@@ -42012,13 +42303,13 @@ msgstr "{{{0}}} n'est pas un motif de nom de champ valide. Il devrait être {{fi
 msgid "{} Complete"
 msgstr "{} terminée"
 
-#: frappe/utils/data.py:2780
+#: frappe/utils/data.py:2789
 #: frappe/utils/safe_block_eval.py:138
 #, python-brace-format
 msgid "{} Invalid python code on line {}"
 msgstr "{} Code Python invalide à la ligne {}"
 
-#: frappe/utils/data.py:2789
+#: frappe/utils/data.py:2798
 #, python-brace-format
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Code Python potentiellement invalide. <br>{}"

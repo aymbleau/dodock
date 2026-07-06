@@ -17,8 +17,6 @@ from studio.ai.agent.tools.page import dangling_binding_warning, load_page, save
 from studio.ai.block_codec import BlockCodec
 from studio.ai.prompt_fragments import FILTER_FORMAT_RULE, ON_ERROR_RULE, ON_SUCCESS_RULE, TRANSFORM_RULE
 
-import frappe
-
 RESOURCE_TYPES = ("Document List", "Document", "API Resource")
 
 

@@ -17,8 +17,6 @@ at creation instead of applied afterward.
 
 from studio.ai.agent.selectors import child_blocks, find_block, walk_blocks
 
-import frappe
-
 
 class WorkingTree:
 	def __init__(self, root: dict | None):

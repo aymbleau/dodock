@@ -466,13 +466,22 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 		}
 
 		// set html without triggering a focus
-		const delta = this.quill.clipboard.convert(
-			{ html: value, text: "" },
-			{
-				image: MyImage,
-			}
-		);
-		this.quill.setContents(delta);
+		try {
+			const delta = this.quill.clipboard.convert(
+				{ html: value, text: "" },
+				{
+					image: MyImage,
+				}
+			);
+			this.quill.setContents(delta);
+		} catch (e) {
+			// @dokos: Some stored HTML (e.g. legacy <font> tags or deeply nested
+			// inline formatting) can throw while Quill rebuilds its blot tree.
+			// A single corrupt rich-text field must not abort the whole form
+			// render, so fall back to a plain-text representation of the value.
+			console.error("Failed to render rich text content, falling back to plain text", e);
+			this.quill.setText(strip_html(value));
+		}
 	}
 
 	get_input_value() {

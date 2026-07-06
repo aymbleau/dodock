@@ -83,6 +83,16 @@ def is_desk_apps(apps):
 
 
 def get_default_path():
+	# @dokos
+	# Portal (Website) users have no desk landing page. Returning None lets the caller
+	# fall back to the website home page instead of the desk app switcher (/apps, /desk):
+	# any app listed on the apps screen would otherwise drop a portal user into the desk
+	# shell on login.
+	from frappe.utils.user import is_website_user
+
+	if is_website_user():
+		return None
+
 	apps = get_apps()
 	_apps = [app for app in apps if app.get("name") != "frappe"]
 

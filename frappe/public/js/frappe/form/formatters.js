@@ -178,11 +178,8 @@ frappe.form.formatters = {
 		}
 	},
 	Check: function (value) {
-		if (value) {
-			return `<input type="checkbox" class="disabled-selected" checked disabled>`;
-		} else {
-			return `<input type="checkbox" class="disabled-deselected" disabled>`;
-		}
+		return `<input type="checkbox" disabled
+			class="disabled-${cint(value) ? "selected" : "deselected"}">`;
 	},
 
 	Link: function (value, docfield, options, doc) {

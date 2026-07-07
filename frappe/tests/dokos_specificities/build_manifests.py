@@ -27,6 +27,13 @@ class TestDokosPackageJson(FrappeTestCase):
 	  - the ``**/sass`` resolution (pinned sass across the dep tree)
 	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
 	guard fails if any of those fork specificities are dropped again.
+
+	Recurrence — the quill-image-resize revert #40651 (revert of upstream commit
+	b62694f9e3) was generated against *upstream* frappe's package.json, so applying it
+	to the fork re-clobbered the whole manifest back to ``frappe-framework`` identity and
+	dropped the same fork deps + ``**/sass`` resolution again. Only the
+	``frappe-quill-image-resize`` downgrade (4.0.2 -> ^3.0.9) was the legitimate change;
+	everything else was collateral. This guard caught it.
 	"""
 
 	@classmethod

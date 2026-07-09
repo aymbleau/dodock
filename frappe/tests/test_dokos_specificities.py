@@ -175,6 +175,18 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   Break => hide". The "respect roles for desktop icons" port (830033e179) reduced this to
   `bool(items)`, surfacing icons that open effectively-empty sidebars for role-restricted
   users. Restored + re-tagged inline (`# @dokos`) in get_desktop_icons.
+
+Desk workspace view (workspace.js — reconciled against frappe version-16)
+- workspace.js carries fork deltas over version-16. Backend invariants guarded HERE; the         -> HERE (TestDokosWorkspaceCustomizations)
+  JS-only behaviour is guarded by inline `// @dokos` markers (a bench unit test cannot drive         + inline // @dokos in
+  the editor UI): get_pages() -> get_workspace_sidebar_items (Dokos sidebar architecture, not          public/js/frappe/views/
+  upstream get_workspaces); instance-scoped this.workspace_actions_button + .remove() (no             workspace/workspace.js
+  duplicate ellipsis button on repeated edit->save); a "New" item in the desktop ellipsis menu;
+  the Color field replacing the indicator_color Select (backed by Workspace.color; the now-dead
+  indicator_colors array was removed); the summary_card editorjs block; the "Administration"
+  default page; and context-scoped set_title(__(title, null, "Workspace")). The port that added
+  version-16's is_mobile menu restructure (1ea2812142) left a JS SyntaxError in the ellipsis
+  create_menu (orphaned condition: + stray brace); repaired to match version-16's structure.
 """
 
 import json
@@ -1206,4 +1218,44 @@ class TestDokosDesktopIconSidebarVisibility(FrappeTestCase):
 			label,
 			self._icons(label, [{"type": "Link"}, {"type": "Section Break"}]),
 			"a sidebar with at least one real item must still surface its desktop icon.",
+		)
+
+
+class TestDokosWorkspaceCustomizations(FrappeTestCase):
+	"""Backend invariants the fork's workspace.js relies on (reconciled vs frappe version-16).
+
+	workspace.js keeps several `// @dokos` deltas over version-16. Two of them are backed by
+	server-side contracts that a unit test *can* pin (the JS editor UI itself cannot be exercised
+	by a bench test, so its behaviour is guarded by the inline markers):
+
+	- The New Workspace dialog offers a ``Color`` field (fieldname ``color``) instead of upstream's
+	  ``indicator_color`` Select. It is persisted onto ``Workspace.color``. If the doctype loses that
+	  field the fork dialog silently drops the value. This also confirms the now-removed
+	  ``indicator_colors`` JS array had no doctype backing (there is no ``indicator_color`` field).
+	- get_pages()/reload() fetch ``frappe.desk.desktop.get_workspace_sidebar_items`` (the Dokos
+	  sidebar architecture), not upstream ``get_workspaces``. The endpoint must exist and stay
+	  whitelisted or the workspace view cannot reload after save.
+	"""
+
+	def test_workspace_has_color_field_not_indicator_color(self):
+		meta = frappe.get_meta("Workspace")
+		self.assertTrue(
+			meta.has_field("color"),
+			"@dokos: Workspace needs a `color` field to back the fork's Color picker in the New "
+			"Workspace dialog (workspace.js). Upstream version-16 uses an indicator_color Select.",
+		)
+		self.assertFalse(
+			meta.has_field("indicator_color"),
+			"Workspace should not carry upstream's `indicator_color` field — the fork replaced it "
+			"with `color`, and the dead indicator_colors JS array was removed accordingly.",
+		)
+
+	def test_sidebar_items_endpoint_exists_and_is_whitelisted(self):
+		from frappe.desk.desktop import get_workspace_sidebar_items
+
+		self.assertIn(
+			get_workspace_sidebar_items,
+			frappe.whitelisted,
+			"@dokos: workspace.js get_pages()/reload() xcall get_workspace_sidebar_items; it must "
+			"stay whitelisted (the fork's sidebar architecture, not upstream get_workspaces).",
 		)

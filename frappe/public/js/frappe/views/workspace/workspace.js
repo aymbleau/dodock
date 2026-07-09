@@ -34,20 +34,6 @@ frappe.views.Workspace = class Workspace {
 			public: {},
 			private: {},
 		};
-		this.indicator_colors = [
-			"green",
-			"cyan",
-			"blue",
-			"orange",
-			"yellow",
-			"gray",
-			"grey",
-			"red",
-			"pink",
-			"darkgrey",
-			"purple",
-			"light-blue",
-		];
 
 		this.prepare_container();
 		this.sidebar = frappe.app.sidebar;
@@ -79,6 +65,9 @@ frappe.views.Workspace = class Workspace {
 	}
 
 	get_pages() {
+		// @dokos: Dokos sidebar architecture — fetch Workspace Sidebar Items, not upstream
+		// version-16 get_workspaces (renamed from get_workspaces()). Backed by the Workspace
+		// Sidebar / Workspace Sidebar Item doctypes and get_workspace_sidebar_items in desktop.py.
 		return frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items", null, "GET");
 	}
 
@@ -177,48 +166,89 @@ frappe.views.Workspace = class Workspace {
 			this._page = current_page;
 			const me = this;
 			let header_dropdown = `${__(this._page.name)}`;
-			frappe.breadcrumbs.add({
-				type: "Custom",
-				label: header_dropdown,
-				route: "#",
-			});
-			if (!this.add_workspace_controls) {
-				this.workspace_actions_button = this.page.add_action_icon("ellipsis", "", "");
-
-				$(this.workspace_actions_button).removeAttr("data-original-title");
-				$(this.workspace_actions_button).removeClass("btn-default");
-				frappe.ui.create_menu({
-					parent: $(this.workspace_actions_button),
-					open_on_left: true,
-					size: "fit-content",
-					menu_items: [
-						{
-							label: "Edit",
-							icon: "edit",
-							onClick: async () => {
-								if (!this.editor || !this.editor.readOnly) return;
-								this.is_read_only = false;
-								await this.editor.readOnly.toggle();
-								this.editor.isReady.then(() => {
-									this.setup_customization_buttons(this._page);
-									this.make_blocks_sortable();
-								});
-							},
-							condition: () => {
-								return current_page.is_editable;
-							},
-						},
-						{
-							label: "New",
-							icon: "add",
-							onClick: () => this.initialize_new_page(),
-							condition: () => {
-								return this.has_create_access;
-							},
-						},
-					],
+			let menu_items = [
+				{
+					label: "Edit",
+					icon: "edit",
+					onClick: async () => {
+						if (!this.editor || !this.editor.readOnly) return;
+						this.is_read_only = false;
+						await this.editor.readOnly.toggle();
+						this.editor.isReady.then(() => {
+							this.setup_customization_buttons(this._page);
+							this.make_blocks_sortable();
+						});
+					},
+					condition: () => {
+						return current_page.is_editable;
+					},
+				},
+				{
+					label: "New",
+					icon: "plus",
+					onClick: function () {
+						me.initialize_new_page(true);
+					},
+					condition: () => {
+						return me.has_create_access;
+					},
+				},
+			];
+			if (frappe.is_mobile()) {
+				frappe.breadcrumbs.add({
+					type: "Custom",
+					label: header_dropdown + `${frappe.utils.icon("chevron-down")}`,
+					route: "#",
+					menu_items: menu_items,
 				});
-				this.add_workspace_controls = true;
+			} else {
+				frappe.breadcrumbs.add({
+					type: "Custom",
+					label: header_dropdown,
+					route: "#",
+				});
+				if (!this.add_workspace_controls) {
+					// @dokos: keep the ellipsis button on `this` (upstream version-16 uses a local
+					// `let`) so setup_customization_buttons() can .remove() it when entering edit
+					// mode — prevents a duplicate ellipsis button on repeated edit→save.
+					this.workspace_actions_button = this.page.add_action_icon("ellipsis", "", "");
+					$(this.workspace_actions_button).removeAttr("data-original-title");
+					$(this.workspace_actions_button).removeClass("btn-default");
+					frappe.ui.create_menu({
+						parent: $(this.workspace_actions_button),
+						open_on_left: true,
+						size: "fit-content",
+						menu_items: [
+							{
+								label: "Edit",
+								icon: "edit",
+								onClick: async () => {
+									if (!this.editor || !this.editor.readOnly) return;
+									this.is_read_only = false;
+									await this.editor.readOnly.toggle();
+									this.editor.isReady.then(() => {
+										this.setup_customization_buttons(this._page);
+										this.make_blocks_sortable();
+									});
+								},
+								condition: () => {
+									return current_page.is_editable;
+								},
+							},
+							// @dokos: expose "New" in the desktop ellipsis menu too (upstream
+							// version-16 only offers it in the mobile breadcrumb menu).
+							{
+								label: "New",
+								icon: "add",
+								onClick: () => this.initialize_new_page(),
+								condition: () => {
+									return this.has_create_access;
+								},
+							},
+						],
+					});
+					this.add_workspace_controls = true;
+				}
 			}
 
 			this.wrapper.find(".workspace-header").hide();
@@ -273,8 +303,9 @@ frappe.views.Workspace = class Workspace {
 
 	add_custom_cards_in_content() {
 		let index = -1;
+		// @dokos: null-guard the iterable — content may be undefined for Link/URL workspaces
+		// (upstream version-16 iterates this.content directly and would throw).
 		(this.content || []).find((item, i) => {
-			// @dokos
 			if (item.type == "card") index = i;
 		});
 		if (index !== -1) {
@@ -386,6 +417,8 @@ frappe.views.Workspace = class Workspace {
 				frappe.set_route(`workspace/${page.name}`);
 			});
 		}
+		// @dokos: remove the read-mode ellipsis button on entering edit mode so a fresh one is
+		// created on next render — avoids duplicate ellipsis buttons on repeated edit→save.
 		$(this.workspace_actions_button).remove();
 		this.add_workspace_controls = false;
 	}
@@ -780,6 +813,7 @@ frappe.views.Workspace = class Workspace {
 	reload() {
 		delete this.pages[this._page.name];
 		this._page = null;
+		// @dokos: get_pages() = Dokos sidebar fetch (see get_pages); not upstream get_workspaces().
 		return this.get_pages().then((r) => {
 			frappe.boot.workspaces = r;
 			this.setup_pages(frappe.boot.workspaces.pages);

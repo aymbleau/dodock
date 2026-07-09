@@ -7,15 +7,11 @@ from json import JSONDecodeError, dumps, loads
 
 import frappe
 from frappe import DoesNotExistError, ValidationError, _, _dict
-from frappe.boot import get_allowed_pages, get_allowed_reports
-from frappe.cache_manager import (
-	build_domain_restricted_doctype_cache,
-	build_domain_restricted_page_cache,
-	build_domain_restricted_report_cache,
-	build_table_count_cache,
-)
+from frappe.cache_manager import build_table_count_cache
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
+from frappe.desk.desk_views import DeskViews
 from frappe.desk.notifications import get_notification_for_doctype  # @dokos
+from frappe.desk.utils import is_item_allowed
 from frappe.utils.caching import request_cache  # @dokos
 
 
@@ -31,7 +27,7 @@ def handle_not_exist(fn):
 	return wrapper
 
 
-class Workspace:
+class Workspace(DeskViews):
 	def __init__(self, page, minimal=False):
 		self.page_name = page.get("name")
 		self.page_title = page.get("title")
@@ -54,8 +50,10 @@ class Workspace:
 
 		self.can_read = self.get_cached("user_perm_can_read", self.get_can_read_items)
 
-		self.allowed_pages = get_allowed_pages(cache=True)
-		self.allowed_reports = get_allowed_reports(cache=True)
+		# `allowed_pages`, `allowed_reports`, `restricted_doctypes` and `restricted_pages` are
+		# inherited from DeskViews as lazy cached properties. `restricted_reports` is gone: it
+		# was never read, and reports are domain-filtered inside
+		# DeskViews._build_user_pages_or_reports instead.
 
 		if not minimal:
 			if self.doc.content:
@@ -67,15 +65,6 @@ class Workspace:
 				]
 
 			self.table_counts = get_table_with_counts()
-		self.restricted_doctypes = (
-			frappe.cache.get_value("domain_restricted_doctypes") or build_domain_restricted_doctype_cache()
-		)
-		self.restricted_pages = (
-			frappe.cache.get_value("domain_restricted_pages") or build_domain_restricted_page_cache()
-		)
-		self.restricted_reports = (
-			frappe.cache.get_value("domain_restricted_reports") or build_domain_restricted_report_cache()
-		)
 
 	def is_permitted(self):
 		"""Return true if `Has Role` is not set or the user is allowed."""
@@ -148,24 +137,6 @@ class Workspace:
 			return None
 
 		return doc
-
-	def is_item_allowed(self, name, item_type):
-		item_type = item_type.lower()
-
-		if item_type == "doctype":
-			return name in (self.can_read or []) and name in (self.restricted_doctypes or [])
-		if item_type == "page":
-			return name in self.allowed_pages and name in self.restricted_pages
-		if item_type == "report":
-			return not frappe.db.get_value("Report", name, "disabled") and name in self.allowed_reports
-		if item_type == "help":
-			return True
-		if item_type == "dashboard":
-			return True
-		if item_type == "url":
-			return True
-
-		return False
 
 	def build_workspace(self):
 		self.cards = {"items": self.get_links()}
@@ -264,7 +235,7 @@ class Workspace:
 					continue
 
 				# Check if user is allowed to view
-				if self.is_item_allowed(item.link_to, item.link_type):
+				if is_item_allowed(item.link_to, item.link_type, self):
 					prepared_item = self._prepare_item(item)
 					new_items.append(prepared_item)
 
@@ -311,7 +282,7 @@ class Workspace:
 
 		for item in shortcuts:
 			new_item = item.as_dict().copy()
-			if self.is_item_allowed(item.link_to, item.type) and _in_active_domains(item):
+			if is_item_allowed(item.link_to, item.type, self) and _in_active_domains(item):
 				if item.type == "Report":
 					report = self.allowed_reports.get(item.link_to, {})
 					if report.get("report_type") in ["Query Report", "Script Report", "Custom Report"]:
@@ -333,7 +304,7 @@ class Workspace:
 		quick_lists = self.doc.quick_lists
 
 		for item in quick_lists:
-			if self.is_item_allowed(item.document_type, "doctype"):
+			if is_item_allowed(item.document_type, "doctype", self):
 				new_item = item.as_dict().copy()
 
 				# Translate label

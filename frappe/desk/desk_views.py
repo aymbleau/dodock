@@ -5,8 +5,8 @@ from functools import cached_property
 
 import frappe
 from frappe.permissions import has_permission
-from frappe.query_builder import DocType
-from frappe.query_builder.functions import Count
+from frappe.query_builder import DocType, Field
+from frappe.query_builder.functions import Count, IfNull
 from frappe.query_builder.terms import SubQuery
 from frappe.utils.data import cstr
 
@@ -24,11 +24,15 @@ class DeskViews:
 		self.dashboards = []
 
 	def build_entities(self):
-		from frappe.desk.desktop import get_workspaces
+		# @dokos: upstream renamed this helper to `get_workspaces`, but the fork's name is
+		# `@frappe.whitelist()`-exposed and called from the client
+		# (frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items"), workspace.js),
+		# so the rename is not portable. Same function, same return shape.
+		from frappe.desk.desktop import get_workspace_sidebar_items
 
 		self.pages = self.get_allowed_pages()
 		self.reports = self.get_allowed_reports()
-		self.workspaces = get_workspaces()
+		self.workspaces = get_workspace_sidebar_items()
 		self.dashboards = self.get_allowed_dashboards(cache=True)
 		return self
 
@@ -65,39 +69,22 @@ class DeskViews:
 
 		return frappe.cache.get_value("domain_restricted_pages") or build_domain_restricted_page_cache()
 
-	def is_item_allowed(self, name, item_type, allowed_workspaces=None):
-		"""Return whether the user may see a sidebar/workspace item.
+	@cached_property
+	def can_read(self):
+		"""Doctypes the session user may read. Built lazily so subclasses used purely as a
+		permission context don't pay for it on construction."""
+		user = frappe.get_user()
+		if not user.can_read:
+			user.build_permissions()
+		return user.can_read
 
-		Relies on the consumer setting `can_read`, `allowed_pages`, `allowed_reports`,
-		`allowed_dashboards`, `restricted_doctypes` and `restricted_pages` on the instance.
-		"""
-		if frappe.session.user == "Administrator":
-			return True
+	@cached_property
+	def allowed_workspaces(self):
+		"""Names of the workspaces the session user may see. Built lazily, like the other
+		permission caches above."""
+		from frappe.desk.desktop import get_workspace_sidebar_items  # @dokos: see build_entities
 
-		item_type = item_type.lower()
-
-		if item_type == "doctype":
-			try:
-				return (
-					name in (self.can_read or [])
-					and name in (self.restricted_doctypes or [])
-					and frappe.has_permission(name)
-				)
-			except frappe.DoesNotExistError:
-				frappe.clear_last_message()
-				return False
-		if item_type == "page":
-			return name in self.allowed_pages and name in self.restricted_pages
-		if item_type == "report":
-			return not frappe.db.get_value("Report", name, "disabled") and name in self.allowed_reports
-		if item_type == "dashboard":
-			return name in (self.allowed_dashboards or [])
-		if item_type in ("help", "url"):
-			return True
-		if item_type == "workspace":
-			return name in (allowed_workspaces or [])
-
-		return False
+		return [page.name for page in get_workspace_sidebar_items()["pages"]]
 
 	@classmethod
 	def get_allowed_pages(cls, cache=False, user: str | None = None):
@@ -248,7 +235,12 @@ class DeskViews:
 			reports = frappe.get_list(
 				"Report",
 				fields=["name", "report_type"],
-				filters={"name": ("in", has_role.keys())},
+				filters=[
+					["name", "in", has_role.keys()],
+					# @dokos: keep reports filtered by the user's active domains (dropped during the
+					# desk-entity extraction); without this, reports of inactive domains leak into boot.
+					[IfNull(Field("restrict_to_domain"), ""), "in", frappe.get_active_domains()],
+				],
 				ignore_ifnull=True,
 				user=user,
 			)

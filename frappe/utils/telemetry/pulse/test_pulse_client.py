@@ -437,7 +437,6 @@ class TestCapture(TestPulseClient):
 	def test_capture_explicit_site_overrides_local(self, mock_enabled):
 		"""site defaults to frappe.local.site but an explicit site= wins (the simulator
 		emits for many sites from one process)."""
-		is_enabled.clear_cache()
 		mock_enabled.return_value = True
 		eq = EventQueue()
 

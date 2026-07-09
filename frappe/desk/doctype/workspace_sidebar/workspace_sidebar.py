@@ -8,14 +8,14 @@ import click
 
 import frappe
 from frappe import _
-from frappe.boot import get_allowed_pages, get_allowed_reports
+from frappe.desk.desk_views import DeskViews
 from frappe.model.document import Document
 from frappe.modules.export_file import strip_default_fields
 from frappe.modules.utils import create_directory_on_app_path
 from frappe.utils.caching import site_cache
 
 
-class WorkspaceSidebar(Document):
+class WorkspaceSidebar(Document, DeskViews):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -38,17 +38,13 @@ class WorkspaceSidebar(Document):
 		super().__init__(*args, **kwargs)
 		if not frappe.flags.in_migrate:
 			self.user = frappe.get_user()
-			self.can_read = self.get_cached("user_perm_can_read", self.get_can_read_items)
 			self.allowed_modules = self.get_cached("user_allowed_modules", self.get_allowed_modules)
 
-		self.allowed_pages = get_allowed_pages(cache=True)
-		self.allowed_reports = get_allowed_reports(cache=True)
-		self.restricted_doctypes = frappe.cache.get_value("domain_restricted_doctypes")
-		self.restricted_pages = frappe.cache.get_value("domain_restricted_pages")
-
-	def get_can_read_items(self):
-		if not self.user.can_read:
-			self.user.build_permissions()
+		# `can_read`, `allowed_pages`, `allowed_reports`, `restricted_doctypes` and
+		# `restricted_pages` are inherited from DeskViews as lazy cached properties. They used to
+		# be assigned here eagerly on every document load; `can_read` in particular was assigned
+		# from a `get_can_read_items()` that returned None, which shadowed the real value and made
+		# the `doctype` branch of `is_item_allowed` unconditionally False on a cache miss.
 
 	def before_save(self):
 		self.export_sidebar()
@@ -78,31 +74,6 @@ class WorkspaceSidebar(Document):
 		if self.standard:
 			delete_file(self.app, old)
 			self.export_sidebar()
-
-	def is_item_allowed(self, name, item_type, allowed_workspaces):
-		if frappe.session.user == "Administrator":
-			return True
-
-		item_type = item_type.lower()
-
-		if item_type == "doctype":
-			return (
-				name in (self.can_read or [])
-				and name in (self.restricted_doctypes or [])
-				and frappe.has_permission(name)
-			)
-		if item_type == "page":
-			return name in self.allowed_pages and name in self.restricted_pages
-		if item_type == "report":
-			return name in self.allowed_reports
-		if item_type == "help":
-			return True
-		if item_type == "dashboard":
-			return True
-		if item_type == "url":
-			return True
-		if item_type == "workspace":
-			return name in allowed_workspaces
 
 	def get_cached(self, cache_key, fallback_fn):
 		value = frappe.cache.get_value(cache_key, user=frappe.session.user)

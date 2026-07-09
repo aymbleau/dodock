@@ -42,6 +42,23 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
   NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
 
+Desk views (DeskViews extraction, backported to the v5 line)
+- is_item_allowed() hides an orphan doctype instead of raising DoesNotExistError            -> HERE (TestDokosDeskViewsExtraction)
+  (upstream #40675 / #40674). v5 predated upstream's extraction of the desk helpers out of
+  boot.py into desk/desk_views.py + desk/utils.py, so both fixes failed to cherry-pick and
+  landed as an unused 262-line phantom desk_views.py while the real crash path
+  (boot.get_sidebar_items -> WorkspaceSidebar.is_item_allowed -> frappe.has_permission ->
+  get_meta) stayed unguarded. The extraction is now backported.
+- DeskViews._build_user_pages_or_reports keeps the restrict_to_domain report filter         -> HERE (TestDokosDeskViewsExtraction)
+  (origin 0146aa1163; dropped once by the desk-entity extraction — reports of inactive
+  domains leak into boot).
+- WorkspaceSidebar must not shadow DeskViews.can_read with a None-returning                 -> HERE (TestDokosDeskViewsExtraction)
+  get_can_read_items() (doctype sidebar items silently vanish on a cache miss).
+- frappe.desk.desktop.get_workspace_sidebar_items keeps its name and @frappe.whitelist()    -> HERE (TestDokosDeskViewsExtraction)
+  (upstream renamed it to get_workspaces; workspace.js reaches it via frappe.xcall).
+- bootinfo.page_info / dashboards / workspaces["pages"] / workspace_sidebar_item / app_data -> HERE (TestDokosDeskViewsExtraction)
+  survive the boot rewiring (app_data sorted by app_title is dokos-only).
+
 Avatars / identicon helper
 - frappe.utils.get_identicon is the canonical avatar helper in the fork (upstream         -> HERE (TestDokosIdenticonHelper)
   renamed it to get_gravatar). It is wired into safe_exec (server-script sandbox,
@@ -326,9 +343,11 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 	re-enabled.
 
 	The same #40251 port also dragged in an upstream ``from frappe.desk.desk_views import
-	DeskViews`` — a module that does not exist in the fork, with the symbol unused — which
-	made ``frappe.boot`` (hence every site init / desk boot / bench command) unimportable.
-	``test_boot_imports_without_phantom_upstream_imports`` guards against that.
+	DeskViews`` while that module did not yet exist in the fork, and with the symbol unused —
+	which made ``frappe.boot`` (hence every site init / desk boot / bench command)
+	unimportable. The DeskViews extraction has since been backported, so the module now
+	legitimately exists; ``test_boot_imports_and_uses_desk_views`` keeps the original intent by
+	asserting the import is real *and actually used*, which is what a phantom import is not.
 	"""
 
 	def test_fc_lines_stay_commented_in_get_bootinfo(self):
@@ -361,29 +380,170 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 			"intentionally commented out; a re-enabled call site would NameError on desk boot.",
 		)
 
-	def test_boot_imports_without_phantom_upstream_imports(self):
-		# The #40251 port added `from frappe.desk.desk_views import DeskViews`, a module that
-		# does not exist in the fork (and DeskViews is unused), making frappe.boot — and thus
-		# every site init / bench command — crash with ModuleNotFoundError. The fact that this
-		# test module imported at all already proves boot is importable; we additionally assert
-		# the phantom module is absent so the regression is named explicitly.
+	def test_boot_imports_and_uses_desk_views(self):
+		# The #40251 port added `from frappe.desk.desk_views import DeskViews` while the module
+		# did not exist in the fork (and DeskViews was unused), making frappe.boot — and thus
+		# every site init / bench command — crash with ModuleNotFoundError. The module exists now
+		# that the extraction is backported, so the guard inverts: the import must resolve, and it
+		# must actually be *used*. An import that resolves but is never called is the phantom.
 		import importlib.util
 
-		self.assertIsNone(
+		self.assertIsNotNone(
 			importlib.util.find_spec("frappe.desk.desk_views"),
-			"frappe.desk.desk_views does not exist in the fork.",
+			"frappe.desk.desk_views must exist — the DeskViews extraction is backported to v5.",
 		)
 
 		import inspect
 
 		import frappe.boot
 
-		self.assertNotIn(
-			"desk_views",
-			inspect.getsource(frappe.boot),
-			"boot.py must not import the non-existent frappe.desk.desk_views — it is an unused "
-			"upstream import (#40251) that makes frappe.boot unimportable and breaks every site init.",
+		# assertTrue, not assertIn: assertIn would dump the whole get_bootinfo() source.
+		self.assertTrue(
+			"DeskViews()" in inspect.getsource(frappe.boot.get_bootinfo),
+			"get_bootinfo() must wire DeskViews().build_entities().add_to_boot(bootinfo). A bare, "
+			"unused `from frappe.desk.desk_views import DeskViews` is the #40251 phantom-import bug.",
 		)
+
+
+class TestDokosDeskViewsExtraction(FrappeTestCase):
+	"""@dokos: guards for the DeskViews extraction backported onto the v5 line.
+
+	The v5 branch long predated upstream's extraction of the desk permission helpers out of
+	``frappe/boot.py`` into ``frappe/desk/desk_views.py`` + ``frappe/desk/utils.py``. Because
+	the target files did not exist, every upstream fix touching them (#40674 / #40675, the
+	orphan-doctype crash) failed to cherry-pick and landed as dead code. The extraction is now
+	backported, and these guards pin the fork-specific parts of it.
+	"""
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_orphan_doctype_is_hidden_not_fatal(self):
+		"""@dokos: upstream #40675 — a sidebar link to a deleted DocType must not kill the boot.
+
+		``is_item_allowed`` short-circuits on ``name in ctx.can_read``, so the orphan name must
+		be present in *both* ``can_read`` and ``restricted_doctypes`` for ``has_permission`` —
+		and therefore ``get_meta`` — to be reached at all. A test that skips that setup passes
+		vacuously even with the try/except removed.
+		"""
+		from frappe.desk.utils import is_item_allowed
+
+		# Administrator short-circuits to True before the doctype branch.
+		frappe.set_user("test@example.com")
+
+		orphan = "Ghost DocType That Does Not Exist"
+		ctx = frappe._dict(can_read=[orphan], restricted_doctypes=[orphan])
+
+		self.assertFalse(
+			is_item_allowed(orphan, "doctype", ctx),
+			"@dokos: an orphan doctype must be hidden, not raise. Without the "
+			"`except frappe.DoesNotExistError` in frappe/desk/utils.py::is_item_allowed, "
+			"frappe.has_permission -> frappe.get_meta raises and every desk boot crashes.",
+		)
+
+	def test_reports_stay_filtered_by_active_domain(self):
+		"""@dokos: the restrict_to_domain filter in DeskViews._build_user_pages_or_reports.
+
+		Dropped once already during the desk-entity extraction (restored in 0146aa1163); without
+		it, reports belonging to inactive domains leak into the boot payload.
+		"""
+		from frappe.desk.desk_views import DeskViews
+
+		domain = "Dokos Guard Inactive Domain"
+		if not frappe.db.exists("Domain", domain):
+			frappe.get_doc(doctype="Domain", domain=domain).insert(ignore_permissions=True)
+		self.assertNotIn(domain, frappe.get_active_domains())
+
+		def _report(name, restrict_to_domain=None):
+			if frappe.db.exists("Report", name):
+				frappe.delete_doc("Report", name, force=True)
+			frappe.get_doc(
+				doctype="Report",
+				ref_doctype="ToDo",
+				report_name=name,
+				report_type="Report Builder",
+				is_standard="No",
+				restrict_to_domain=restrict_to_domain,
+			).insert(ignore_permissions=True)
+			return name
+
+		control = _report("Dokos Guard Undomained Report")
+		restricted = _report("Dokos Guard Domained Report", restrict_to_domain=domain)
+
+		allowed = DeskViews.get_allowed_reports()
+
+		# The control proves the mechanism actually surfaces role-less reports, so the assertion
+		# below is about the domain filter and not about the report being invisible anyway.
+		self.assertIn(control, allowed, "a role-less report should be allowed")
+		self.assertNotIn(
+			restricted,
+			allowed,
+			"@dokos: reports restricted to an inactive domain must not reach the boot payload — "
+			"the IfNull(Field('restrict_to_domain'), '') filter in "
+			"DeskViews._build_user_pages_or_reports was dropped.",
+		)
+
+	def test_workspace_sidebar_exposes_can_read(self):
+		"""@dokos: WorkspaceSidebar must not shadow DeskViews.can_read with None.
+
+		It used to assign ``self.can_read = self.get_cached(..., self.get_can_read_items)`` where
+		``get_can_read_items`` had no ``return``. The instance attribute shadowed the inherited
+		cached property, so the doctype branch of ``is_item_allowed`` was unconditionally False
+		on a cache miss and doctype sidebar items silently vanished. (Bug still present upstream.)
+		"""
+		sidebar = frappe.new_doc("Workspace Sidebar")
+
+		self.assertIsInstance(
+			sidebar.can_read,
+			list,
+			"@dokos: WorkspaceSidebar.can_read must resolve to the user's readable doctypes, "
+			"not None — re-adding a `self.can_read = ...` assignment shadows DeskViews.can_read.",
+		)
+		self.assertTrue(sidebar.can_read, "Administrator must be able to read some doctypes")
+
+	def test_get_workspace_sidebar_items_stays_whitelisted(self):
+		"""@dokos: upstream renamed this helper to `get_workspaces`; the fork cannot.
+
+		It is called from the client as
+		frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items") in workspace.js, so the
+		rename would break the desk. DeskViews.build_entities()/allowed_workspaces call the
+		fork's name.
+		"""
+		from frappe.desk import desktop
+
+		fn = getattr(desktop, "get_workspace_sidebar_items", None)
+		self.assertIsNotNone(fn, "@dokos: get_workspace_sidebar_items must not be renamed.")
+		# assertTrue, not assertIn: assertIn would dump the whole whitelisted-function set.
+		self.assertTrue(
+			fn in frappe.whitelisted,
+			"@dokos: get_workspace_sidebar_items must stay @frappe.whitelist() — workspace.js "
+			"reaches it through frappe.xcall.",
+		)
+
+	def test_boot_desk_view_payload_shape(self):
+		"""@dokos: the boot keys the desk JS reads must survive the extraction."""
+		from frappe.boot import load_desktop_data
+		from frappe.desk.desk_views import DeskViews
+
+		frappe.set_user("Administrator")
+		bootinfo = frappe._dict()
+		DeskViews().build_entities().add_to_boot(bootinfo)
+		load_desktop_data(bootinfo)
+
+		# frappe/public/js/frappe/ui/toolbar/search_utils.js + desk.js read these shapes.
+		self.assertIsInstance(bootinfo.page_info, dict)
+		self.assertIsInstance(bootinfo.dashboards, list)
+		for dashboard in bootinfo.dashboards:
+			self.assertIn("name", dashboard)
+
+		# get_workspace_sidebar_items() -> {"pages": [...]}; load_desktop_data indexes it.
+		self.assertIn("pages", bootinfo.workspaces)
+		self.assertIsNotNone(bootinfo.workspace_sidebar_item)  # @dokos: dokos-only boot key
+
+		# @dokos: the app switcher needs app_data populated and sorted by app_title.
+		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
+		app_titles = [app["app_title"] for app in bootinfo.app_data]
+		self.assertEqual(app_titles, sorted(app_titles), "app_data must be sorted by app_title")
 
 
 class TestDokosIdenticonHelper(FrappeTestCase):

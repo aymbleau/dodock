@@ -1,0 +1,23 @@
+// @dokos — Left-aligned attachment rows in the form sidebar
+// Upstream lays the attachment pill out with `justify-content: space-between`
+// (desk/form_sidebar.scss + common/controls.scss), which pins the delete "x" to
+// the far right edge of the sidebar and leaves a wide gap after short filenames.
+// Group the lock icon, filename and "x" together against the left edge instead.
+
+.dodock {
+	.attachment-row .data-pill {
+		justify-content: flex-start;
+		gap: 8px;
+
+		// The pill keeps `width: 100%` so the hover background still spans the
+		// whole row; these two rules preserve the filename truncation that
+		// `space-between` was implicitly providing.
+		> div {
+			min-width: 0;
+		}
+
+		.remove-btn {
+			flex-shrink: 0;
+		}
+	}
+}

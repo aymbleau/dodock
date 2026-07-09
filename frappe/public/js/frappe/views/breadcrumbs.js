@@ -211,18 +211,15 @@ frappe.breadcrumbs = {
 		];
 	},
 
-	dashboard_items(source) {
-		// The page names the document it drew. The route segment is only a
-		// fallback, because it carries whatever casing the link used. The label is
-		// what the reader sees. An island may title a document differently from
-		// its name, and the route must still reach the document.
-		const docname = source.docname || frappe.get_route()[1];
-		return [
-			{
-				label: __(source.label || docname),
-				href: `/desk/${frappe.router.slug(source.doctype)}/${docname}`,
-			},
-		];
+	set_dashboard_breadcrumb(breadcrumbs) {
+		const doctype = breadcrumbs.doctype;
+		const docname = frappe.get_route()[1];
+		let dashboard_route = `/desk/${frappe.router.slug(doctype)}/${docname}`;
+		$(
+			`<li><a href="${frappe.utils.escape_html(dashboard_route)}">${frappe.utils.escape_html(
+				__(docname)
+			)}</a></li>`
+		).appendTo(this.$breadcrumbs);
 	},
 };
 

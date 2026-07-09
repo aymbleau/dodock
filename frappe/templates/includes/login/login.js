@@ -18,18 +18,23 @@ login.bind_events = function () {
 		var args = {};
 		args.usr = ($("#login_email").val() || "").trim();
 		args.pwd = $("#login_password").val();
-		if (!args.usr || !args.pwd) {
-			{# striptags is used to remove newlines, e is used for escaping #}
-			frappe.msgprint("{{ _('Both login and password required') | striptags | e }}");
-			return false;
+		let hasError = false;
+		if (!args.usr) {
+			login.show_field_error("login_email", {{ _("Email is required.") | tojson }});
+			hasError = true;
 		}
+		if (!args.pwd) {
+			login.show_field_error("login_password", {{ _("Password is required.") | tojson }});
+			hasError = true;
+		}
+		if (hasError) return false;
 		login.call(args, null, "/api/method/login");
 		return false;
 	});
 
 	$(".page-card-body input").on("input", function () {
 		$(this).closest(".form-group").removeClass("invalid").find(".field-error").text("");
-		$(this).closest(".page-card-body").removeClass("invalid").find(".login-error-banner, .login-success-banner").addClass("hidden");
+		$(this).closest(".page-card-body").removeClass("invalid").find(".login-error-banner").hide();
 	});
 
 	$(".form-signup").on("submit", function (event) {
@@ -38,10 +43,13 @@ login.bind_events = function () {
 		args.cmd = "frappe.core.doctype.user.user.sign_up";
 		args.email = ($("#signup_email").val() || "").trim();
 		args.redirect_to = frappe.utils.sanitise_redirect(frappe.utils.get_url_arg("redirect-to"));
-		args.first_name = frappe.utils.xss_sanitise(($("#signup_firstname").val() || "").trim()); // @dokos: First name and last name
-		args.last_name = frappe.utils.xss_sanitise(($("#signup_lastname").val() || "").trim());
-		if (!args.email || !validate_email(args.email) || !args.last_name || !args.first_name) {
-			login.set_status({{ _("Valid email and name required") | tojson }}, 'red');
+		args.full_name = frappe.utils.xss_sanitise(($("#signup_fullname").val() || "").trim());
+		if (!args.email || !validate_email(args.email)) {
+			login.show_field_error("signup_email", {{ _("Please enter a valid email.") | tojson }});
+			return false;
+		}
+		if (!args.full_name) {
+			login.show_field_error("signup_fullname", {{ _("Full name is required.") | tojson }});
 			return false;
 		}
 		login.call(args);
@@ -53,8 +61,8 @@ login.bind_events = function () {
 		var args = {};
 		args.cmd = "frappe.core.doctype.user.user.reset_password";
 		args.user = ($("#forgot_email").val() || "").trim();
-		if (!args.user) {
-			login.set_status({{ _("Valid Login id required.") | tojson }}, 'red');
+		if (!args.user || !validate_email(args.user)) {
+			login.show_field_error("forgot_email", {{ _("Invalid Email.") | tojson }});
 			return false;
 		}
 		login.call(args, null, "/", "section.for-forgot .login-success-banner .es-alert__title");
@@ -62,13 +70,7 @@ login.bind_events = function () {
 	});
 
 	$("#forgot_email").on("input", function () {
-		$(".btn-forgot").text({{ _("Send Link") | tojson }}).prop("disabled", !$(this).val().trim());
-	});
-
-	$("#login_with_email_link_email").on("input", function () {
-		$(".form-login-with-email-link .btn-login-with-email-link")
-			.text({{ _("Send login link") | tojson }}).prop("disabled", false);
-		$("section.for-login-with-email-link .resend-link").addClass("hidden");
+		$(".btn-forgot").prop("disabled", !$(this).val().trim());
 	});
 
 	$(".form-login-with-email-link").on("submit", function (event) {
@@ -76,15 +78,14 @@ login.bind_events = function () {
 		var args = {};
 		args.cmd = "frappe.www.login.send_login_link";
 		args.email = ($("#login_with_email_link_email").val() || "").trim();
-		if (!args.email) {
-			login.set_status({{ _("Valid Login id required.") | tojson }}, 'red');
+		if (!args.email || !validate_email(args.email)) {
+			login.show_field_error("login_with_email_link_email", {{ _("Invalid Email.") | tojson }});
 			return false;
 		}
-		login.call(args, null, "/", "section.for-login-with-email-link .login-error-banner .es-alert__title").then(() => {
-			$("section:visible .login-success-banner").removeClass("hidden");
-			$("section:visible .resend-link").removeClass("hidden");
-			login.set_status({{ _("Sent") | tojson }});
-			$("section:visible .btn-login-with-email-link").prop("disabled", true);
+		login.call(args).then(() => {
+			$("section:visible .login-success-banner").css("display", "flex");
+			$("section:visible .resend-link").css("display", "flex");
+			$("section:visible .btn-login-with-email-link").text({{ _("Sent") | tojson }}).prop("disabled", true);
 		}).catch(() => {
 			login.set_status({{ _("Send login link") | tojson }}, 'blue');
 		});
@@ -95,7 +96,7 @@ login.bind_events = function () {
 	$("#signup_fullname, #signup_email").on("input", function () {
 		var name = $("#signup_fullname").val().trim();
 		var email = $("#signup_email").val().trim();
-		$(".form-signup .btn-signup").text({{ _("Create Account") | tojson }}).prop("disabled", !(name && email));
+		$(".btn-signup").prop("disabled", !(name && email));
 	});
 
 	$(".btn-resend-link").on("click", function (e) {
@@ -107,7 +108,7 @@ login.bind_events = function () {
 		var input = $($(this).attr("toggle"));
 		var isPassword = input.attr("type") == "password";
 		input.attr("type", isPassword ? "text" : "password");
-		$(this).find("use").attr("href", isPassword ? "#icon-eye-off" : "#icon-eye");
+		$(this).find("use").attr("href", isPassword ? "#es-line-hide" : "#es-line-preview");
 	});
 
 	{% if ldap_settings and ldap_settings.enabled %}
@@ -144,13 +145,13 @@ login.reset_sections = function (hide) {
 		$forms.find("input:not([type='submit'])").val("");
 		$forms.find(".page-card-body").removeClass("invalid");
 		$forms.find(".form-group").removeClass("invalid").find(".field-error").text("");
-		$forms.find(".login-error-banner, .login-success-banner").addClass("hidden");
-		$(".es-button[aria-busy]").removeAttr("aria-busy");
+		$forms.find(".login-error-banner").hide();
 		$(".form-forgot .btn-forgot").prop("disabled", true).text({{ _("Send Link") | tojson }});
 		$(".form-signup .btn-signup").prop("disabled", true).text({{ _("Create Account") | tojson }});
 		$(".form-login-with-email-link .btn-login-with-email-link").prop("disabled", false).text({{ _("Send login link") | tojson }});
 		$(".btn-login-option.btn-login-with-email-link").prop("disabled", false);
-		$("section.for-login-with-email-link .resend-link").addClass("hidden");
+		$("section.for-login-with-email-link .login-success-banner").hide();
+		$("section.for-login-with-email-link .resend-link").hide();
 	}
 	$('section:not(.signup-disabled) .indicator').each(function () {
 		$(this).removeClass().addClass('indicator').addClass('blue')
@@ -179,6 +180,7 @@ login.forgot = function () {
 	login.reset_sections();
 	if ($("#login_email").val()) {
 		$("#forgot_email").val($("#login_email").val());
+		$(".btn-forgot").prop("disabled", false);
 	}
 	$(".for-forgot").toggle(true);
 	$("#forgot_email").focus();
@@ -258,11 +260,7 @@ login.show_field_error = function (input_id, message) {
 };
 
 login.show_error_banner = function (message) {
-	$("section:visible .login-error-banner").removeClass("hidden").find(".es-alert__title").text(message);
-};
-
-login.show_success_banner = function (message) {
-	$("section:visible .login-success-banner").removeClass("hidden").find(".es-alert__title").text(message);
+	$("section:visible .login-error-banner").css("display", "flex").find("span").text(message);
 };
 
 login.set_invalid = function (message) {
@@ -270,22 +268,8 @@ login.set_invalid = function (message) {
 	setTimeout(() => {
 		$(".login-content.page-card").removeClass('invalid-login');
 	}, 500)
-	if ($("section.for-forgot").is(":visible")) {
-		login.hide_loading();
-		login.show_error_banner(message);
-		return;
-	}
-	if ($("section.for-login-with-email-link").is(":visible")) {
-		login.show_error_banner(message);
-		return;
-	}
-	login.hide_loading();
-	$("section:visible .page-card-body").addClass("invalid");
-	if ($("section:visible .login-error-banner").length) {
-		login.show_error_banner(message);
-	} else {
-		login.set_status(message, 'red');
-	}
+	login.set_status(message, 'red');
+	login.show_error_banner(message);
 	$("#login_password").focus();
 }
 
@@ -308,7 +292,7 @@ login.login_handlers = (function () {
 				}) || []).join('<br>') || default_message;
 			}
 
-			login.set_invalid(default_message);
+			login.set_invalid(message);
 			if (message !== default_message) {
 				login.reset_sections(false);
 			}
@@ -344,7 +328,7 @@ login.login_handlers = (function () {
 			} else if (window.location.hash === '#forgot') {
 				// Always show the same message regardless of whether the account
 				// exists or not, to prevent username enumeration (CWE-204).
-				login.set_status({{ _("Instructions Emailed") | tojson }}, 'green');
+				login.set_status({{ _("Sent") | tojson }}, 'green');
 			} else if (window.location.hash === '#signup') {
 				if (cint(data.message[0]) == 0) {
 					login.hide_loading();
@@ -372,7 +356,7 @@ login.login_handlers = (function () {
 				}
 			}
 		},
-		401: get_error_handler({{ _("Invalid Login. Try again.") | tojson }}),
+		401: get_error_handler({{ _("Invalid credentials, try again.") | tojson }}),
 		417: get_error_handler({{ _("Oops! Something went wrong.") | tojson }}),
 		429: get_error_handler({{ _("Too many requests. Please try again later.") | tojson }}),
 		500: get_error_handler({{ _("Something went wrong.") | tojson }}),

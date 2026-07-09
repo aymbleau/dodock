@@ -585,23 +585,10 @@ class EventsView extends BaseNotificationsView {
 			return;
 		}
 
-		// @dokos: an event only carries `starts_on`/`ends_on`/`subject`/`color` when it comes
-		// from the Event doctype. Every other calendar names those columns itself and declares
-		// them in its field_map, so the mapped name is what each read goes through first.
-		let field = (event, mapped, fallback) =>
-			(field_map[mapped] ? event[field_map[mapped]] : undefined) ?? event[fallback];
-
-		let get_event_html = (event) => {
-			const starts_on_value = field(event, "start", "starts_on");
-			const ends_on_value = field(event, "end", "ends_on");
-
-			let time = __("All Day");
-			if (!event.all_day) {
-				let start_time = frappe.datetime.get_time(starts_on_value);
-				let days_diff = frappe.datetime.get_day_diff(ends_on_value, starts_on_value);
-				let end_time = frappe.datetime.get_time(ends_on_value);
-				if (days_diff > 1) {
-					end_time = __("Rest of the day");
+				// REDESIGN-TODO: Add location to calendar field
+				let location = "";
+				if (event.location) {
+					location = `, ${frappe.utils.escape_html(event.location)}`;
 				}
 				time = `${start_time} - ${end_time}`;
 			}
@@ -618,25 +605,14 @@ class EventsView extends BaseNotificationsView {
 				location = `, ${frappe.utils.escape_html(event.location)}`;
 			}
 
-			let starts_on = moment(starts_on_value);
-			const color = field(event, "color", "color");
-			let dot_style = color
-				? ` style="background-color: ${frappe.utils.escape_html(color)}"`
-				: "";
-			const subject = field(event, "title", "subject") || "";
-
-			// @dokos: route to the selected calendar's doctype, not always /desk/event
-			return `<a class="recent-item event" href="/desk/${frappe.router.slug(
-				this.calendar
-			)}/${frappe.utils.escape_html(event.name)}">
-				<div class="event-date">
-					<div class="event-date-month">${starts_on.format("MMM")}</div>
-					<div class="event-date-day">${starts_on.format("DD")}</div>
-				</div>
-				<div class="event-item">
-					<div class="event-subject-row">
-						<span class="event-dot"${dot_style}></span>
-						<span class="event-subject">${frappe.utils.escape_html(subject)}</span>
+				return `<a class="recent-item event" href="/desk/event/${frappe.utils.escape_html(
+					event.name
+				)}">
+					<div class="event-border" style="border-color: ${frappe.utils.escape_html(event.color)}"></div>
+					<div class="event-item">
+						<div class="event-subject">${frappe.utils.escape_html(event.subject)}</div>
+						<div class="event-time">${time}${location}</div>
+						${particpants}
 					</div>
 					<div class="event-time">${time}${location}</div>
 					${participants}

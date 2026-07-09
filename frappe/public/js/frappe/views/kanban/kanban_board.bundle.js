@@ -24,19 +24,10 @@ if (frappe.views.KanbanView) {
 (function () {
 	var method_prefix = "frappe.desk.doctype.kanban_board.kanban_board.";
 
-	// @dokos: the pinia store below is a shared singleton across board instances, so every
-	// watch_store() outlives the board that registered it. We track the active board and tear
-	// its watchers down on re-render / board switch. Upstream has no equivalent — do not drop.
 	let active_board = null;
-	const LARGE_BOARD_ORDER_SYNC_LIMIT = 200;
-	var prepared_card_cache = {}; // Card HTML built only when shown on screen.
-	var column_registry = {}; // Per-column scroll + render helpers.
-	var suppress_cards_watch = false;
-	var kanban_realtime_syncing = false;
-	var drag_list_offsets = null; // column title -> full-order index of first visible DOM card
 
-	const use_kanban_store = defineStore("kanban", {
-		state: () => ({
+	var store = createStore({
+		state: {
 			doctype: "",
 			board: {},
 			card_meta: {},
@@ -451,46 +442,6 @@ if (frappe.views.KanbanView) {
 			}
 		};
 
-		/** Update the board after more cards are loaded or removed from memory.
-
-		KanbanView updates this.data, then calls here to refresh the store.
-		If cards were removed, scroll position is fixed so the screen does not jump.
-		*/
-		self.append_column_cards = function (_cards, column_title, evicted_count, edge) {
-			if (!self.wrapper.find(".kanban").length) return;
-
-			const list = store.cur_list;
-			if (list?.data && (_cards?.length || evicted_count)) {
-				store.sync_cards({
-					cards: list.data,
-					keep_prepared_cache: true,
-				});
-			}
-			if (evicted_count) {
-				column_registry[column_title]?.on_cards_trimmed(evicted_count, edge || "top");
-			}
-			column_registry[column_title]?.refresh(false);
-		};
-
-		self.get_column_safe_evict_count = function (column_title, max_evict) {
-			return column_registry[column_title]?.get_safe_evict_count(max_evict) ?? max_evict;
-		};
-
-		self.get_column_safe_evict_from_bottom = function (column_title, max_evict) {
-			return (
-				column_registry[column_title]?.get_safe_evict_from_bottom(max_evict) ?? max_evict
-			);
-		};
-
-		/** Sync cards and saved column order from realtime (other browser / user). */
-		self.sync_from_realtime = function (cards, columns, changed_names) {
-			if (!self.wrapper.find(".kanban").length) return;
-			store.sync_from_realtime({ cards, columns, changed_names });
-		};
-
-		// @dokos: release this board's store subscriptions (board-level and per-column).
-		// Without this, watchers of replaced boards keep firing make_cards/make_columns on
-		// dead DOM and pile up on every re-render.
 		self.teardown = function () {
 			self.unwatchers.forEach((unwatch) => unwatch());
 			self.unwatchers = [];
@@ -503,26 +454,26 @@ if (frappe.views.KanbanView) {
 			// (this instance on re-render, or an abandoned one after switching boards)
 			active_board && active_board.teardown();
 			active_board = self;
-			store.init(opts);
+			store.dispatch("init", opts);
 			self.unwatchers.push(
-				watch_store((state) => {
+				store.watch((state, getters) => {
 					return state.columns;
 				}, make_columns)
 			);
 			prepare();
 			make_columns();
 			self.unwatchers.push(
-				watch_store((state) => {
+				store.watch((state, getters) => {
 					return state.cur_list;
 				}, setup_restore_columns)
 			);
 			self.unwatchers.push(
-				watch_store((state) => {
+				store.watch((state, getters) => {
 					return state.columns;
 				}, setup_restore_columns)
 			);
 			self.unwatchers.push(
-				watch_store((state) => {
+				store.watch((state, getters) => {
 					return state.empty_state;
 				}, show_empty_state)
 			);
@@ -546,31 +497,12 @@ if (frappe.views.KanbanView) {
 		}
 
 		function make_columns() {
-			var columns = store.columns.filter(is_active_column);
-			var $existing = self.$kanban_board.find(".kanban-column").not(".add-new-column");
-
-			// Skip full rebuild when column structure is unchanged (e.g. update_order on load).
-			if ($existing.length === columns.length && columns.length > 0) {
-				let structure_matches = true;
-				$existing.each(function (i) {
-					if ($(this).attr("data-column-value") !== columns[i].title) {
-						structure_matches = false;
-					}
-				});
-				if (structure_matches) {
-					$existing.each(function (i) {
-						// @dokos: beige, not upstream's gray — see map_kanban_board_columns().
-						apply_column_indicator($(this), columns[i].indicator || "beige");
-					});
-					return;
-				}
-			}
-
 			self.columns.forEach((column) => column.unwatch && column.unwatch());
 			self.columns = [];
 			self.$kanban_board.find(".kanban-column").not(".add-new-column").remove();
-			clear_column_registry();
-			self.columns = columns.map(function (col) {
+			var columns = store.state.columns;
+
+			self.columns = columns.filter(is_active_column).map(function (col) {
 				return frappe.views.KanbanBoardColumn(col, self.$kanban_board, self.board_perms);
 			});
 		}
@@ -785,21 +717,10 @@ if (frappe.views.KanbanView) {
 		function init() {
 			make_dom();
 			setup_sortable();
-			init_virtualization();
-			// Paint column chrome first, then cards on the next frame.
-			requestAnimationFrame(() => make_cards());
-			// @dokos: keep the unwatch handle — KanbanBoard.teardown() and make_columns() call it
-			// to unsubscribe this column from the shared store when the column is replaced.
-			self.unwatch = watch_store(
-				(state) => {
-					const column_cards = state.cards_index?.by_column[column.title] || [];
-					return column_cards.map((card) => card.name).join("\u0001");
-				},
-				function () {
-					if (suppress_cards_watch) return;
-					make_cards();
-				}
-			);
+			make_cards();
+			self.unwatch = store.watch((state, getters) => {
+				return state.cards;
+			}, make_cards);
 			bind_add_card();
 			bind_options();
 
@@ -1322,33 +1243,6 @@ if (frappe.views.KanbanView) {
 		init();
 
 		return self;
-	};
-
-	const FIELD_TYPE_ICONS = {
-		Data: "type",
-		"Small Text": "text-align-start",
-		Text: "text-align-start",
-		"Long Text": "text-align-start",
-		"Text Editor": "text-align-start",
-		Code: "code",
-		Link: "link",
-		"Dynamic Link": "link",
-		Select: "list",
-		Date: "calendar",
-		Datetime: "calendar-clock",
-		Time: "clock",
-		Currency: "banknote",
-		Float: "hash",
-		Int: "hash",
-		Percent: "percent",
-		Check: "square-check",
-		Phone: "phone",
-		Rating: "star",
-		Color: "palette",
-		Duration: "timer",
-		Attach: "paperclip",
-		"Attach Image": "image",
-		Geolocation: "map-pin",
 	};
 
 	function get_field_icon(field) {

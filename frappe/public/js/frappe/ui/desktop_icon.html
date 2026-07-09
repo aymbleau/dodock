@@ -12,7 +12,7 @@
         {% } %}
     </a>
     <div class="icon-caption">
-        <div class="icon-title" data-toggle="tooltip" data-original-title="{{ __(icon.label) }}">{{ __(icon.label) }}</div>
+        <div class="icon-title" data-toggle="tooltip" data-original-title="{{ frappe.utils.escape_html(__(icon.label)) }}">{{ frappe.utils.escape_html(__(icon.label)) }}</div>
         <!-- <div class="icon-subtitle"></div> -->
     </div>
     {% } %}

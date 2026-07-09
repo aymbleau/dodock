@@ -383,6 +383,14 @@ class Importer:
 						activity=self._build_error_activity(messages, row_indexes),
 					)
 
+					try:
+						frappe.logger("data_import").error(
+							f"Data Import {self.data_import.name}: row(s) {row_indexes} failed to import",
+							exc_info=True,
+						)
+					except Exception:
+						pass
+
 		# Logs are db inserted directly so will have to be fetched again
 		import_log = (
 			frappe.get_all(
@@ -411,10 +419,12 @@ class Importer:
 			status = "Partial Success"
 			try:
 				frappe.logger("data_import").warning(
-					f"Data Import {self.data_import.name}: {len(failures)} of {attempted_payload_count} rows failed"
+					f"Data Import {self.data_import.name}: {len(failures)} of {total_payload_count} rows failed"
 				)
 			except Exception:
 				pass
+		elif len(successes) == total_payload_count:
+			status = "Success"
 		else:
 			status = "Pending"
 

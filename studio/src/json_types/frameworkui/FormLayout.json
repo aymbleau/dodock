@@ -1,148 +1,171 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "definitions": {
-  "*": {
-   "type": "object",
-   "properties": {
-    "fieldname": {
-     "type": "string"
-    },
-    "fieldtype": {
-     "type": "string"
-    },
-    "label": {
-     "type": "string"
-    },
-    "options": {
-     "type": "string"
-    },
-    "filters": {
-     "type": "object",
-     "additionalProperties": {}
-    },
-    "childFields": {
-     "type": "array",
-     "items": {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "FormLayoutProps": {
       "type": "object",
       "properties": {
-       "ui": {
-        "type": "object",
-        "properties": {
-         "component": {
-          "type": "string"
-         },
-         "props": {
-          "type": "object",
-          "additionalProperties": {}
-         },
-         "on": {
-          "type": "object",
-          "additionalProperties": {
-           "anyOf": [
-            {
-             "type": "object"
-            },
-            {
-             "type": "array",
-             "items": {
-              "type": "object"
-             }
-            }
-           ]
-          }
-         }
-        },
-        "additionalProperties": false
-       }
-      }
-     }
-    },
-    "childLayout": {
-     "type": "array",
-     "items": {
-      "type": "object",
-      "properties": {
-       "name": {
-        "type": "string"
-       },
-       "label": {
-        "type": "string"
-       },
-       "hidden": {
-        "type": "boolean"
-       },
-       "dependsOn": {
-        "type": "string"
-       },
-       "sections": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "name": {
-           "type": "string"
-          },
-          "label": {
-           "type": "string"
-          },
-          "hideLabel": {
-           "type": "boolean"
-          },
-          "hideBorder": {
-           "type": "boolean"
-          },
-          "opened": {
-           "type": "boolean"
-          },
-          "collapsible": {
-           "type": "boolean"
-          },
-          "hidden": {
-           "type": "boolean"
-          },
-          "dependsOn": {
-           "type": "string"
-          },
-          "columns": {
-           "type": "array",
-           "items": {
+        "layout": {
+          "type": "array",
+          "items": {
             "type": "object",
             "properties": {
-             "name": {
-              "type": "string"
-             },
-             "label": {
-              "type": "string"
-             },
-             "hideLabel": {
-              "type": "boolean"
-             },
-             "fields": {
-              "type": "array",
-              "items": {
-               "type": "object",
-               "properties": {
-                "ui": {
-                 "type": "object",
-                 "properties": {
-                  "component": {
-                   "type": "string"
-                  },
-                  "props": {
-                   "type": "object",
-                   "additionalProperties": {}
-                  },
-                  "on": {
-                   "type": "object",
-                   "additionalProperties": {
-                    "anyOf": [
-                     {
-                      "type": "object"
-                     },
-                     {
+              "name": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "dependsOn": {
+                "type": "string"
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hideLabel": {
+                      "type": "boolean"
+                    },
+                    "hideBorder": {
+                      "type": "boolean"
+                    },
+                    "opened": {
+                      "type": "boolean"
+                    },
+                    "collapsible": {
+                      "type": "boolean"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "dependsOn": {
+                      "type": "string"
+                    },
+                    "columns": {
                       "type": "array",
                       "items": {
-                       "type": "object"
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "hideLabel": {
+                            "type": "boolean"
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "ui": {
+                                  "type": "object",
+                                  "properties": {
+                                    "component": {
+                                      "type": "string"
+                                    },
+                                    "props": {
+                                      "type": "object",
+                                      "additionalProperties": {}
+                                    },
+                                    "on": {
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "fieldname": {
+                                  "type": "string"
+                                },
+                                "fieldtype": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "options": {
+                                  "type": "string"
+                                },
+                                "filters": {
+                                  "type": "object",
+                                  "additionalProperties": {}
+                                },
+                                "childFields": {
+                                  "type": "array",
+                                  "items": {
+                                    "$ref": "#/definitions/alias-1952944880-1677-2006-1952944880-0-4216"
+                                  }
+                                },
+                                "childLayout": {
+                                  "$ref": "#/definitions/alias-1952944880-3588-3627-1952944880-0-4216"
+                                },
+                                "reqd": {
+                                  "type": "boolean"
+                                },
+                                "precision": {
+                                  "type": "number"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "placeholder": {
+                                  "type": "string"
+                                },
+                                "hidden": {
+                                  "type": "boolean"
+                                },
+                                "readOnly": {
+                                  "type": "boolean"
+                                },
+                                "dependsOn": {
+                                  "type": "string"
+                                },
+                                "mandatoryDependsOn": {
+                                  "type": "string"
+                                },
+                                "readOnlyDependsOn": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "fieldname",
+                                "fieldtype"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "fields"
+                        ],
+                        "additionalProperties": false
                       }
                      }
                     ]
@@ -161,16 +184,11 @@
             "additionalProperties": false
            }
           }
-         },
-         "required": [
-          "columns"
-         ],
-         "additionalProperties": false
         }
        }
       },
       "required": [
-       "sections"
+        "layout"
       ],
       "additionalProperties": false
      }
@@ -227,19 +245,43 @@
     "options": {
      "type": "string"
     },
-    "filters": {
-     "type": "object",
-     "additionalProperties": {}
-    },
-    "childFields": {
-     "type": "array",
-     "items": {
+    "alias-1952944880-1677-2006-1952944880-0-4216": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-       "ui": {
-        "type": "object",
-        "properties": {
-         "component": {
+        "ui": {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "on": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "fieldname": {
+          "type": "string"
+        },
+        "fieldtype": {
           "type": "string"
          },
          "props": {
@@ -263,158 +305,229 @@
           }
          }
         },
-        "additionalProperties": false
-       }
-      }
-     }
-    },
-    "childLayout": {
-     "type": "array",
-     "items": {
-      "type": "object",
-      "properties": {
-       "name": {
-        "type": "string"
-       },
-       "label": {
-        "type": "string"
-       },
-       "hidden": {
-        "type": "boolean"
-       },
-       "dependsOn": {
-        "type": "string"
-       },
-       "sections": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "name": {
-           "type": "string"
-          },
-          "label": {
-           "type": "string"
-          },
-          "hideLabel": {
-           "type": "boolean"
-          },
-          "hideBorder": {
-           "type": "boolean"
-          },
-          "opened": {
-           "type": "boolean"
-          },
-          "collapsible": {
-           "type": "boolean"
-          },
-          "hidden": {
-           "type": "boolean"
-          },
-          "dependsOn": {
-           "type": "string"
-          },
-          "columns": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "properties": {
-             "name": {
-              "type": "string"
-             },
-             "label": {
-              "type": "string"
-             },
-             "hideLabel": {
-              "type": "boolean"
-             },
-             "fields": {
-              "type": "array",
-              "items": {
-               "type": "object",
-               "properties": {
-                "ui": {
-                 "type": "object",
-                 "properties": {
-                  "component": {
-                   "type": "string"
-                  },
-                  "props": {
-                   "type": "object",
-                   "additionalProperties": {}
-                  },
-                  "on": {
-                   "type": "object",
-                   "additionalProperties": {
-                    "anyOf": [
-                     {
-                      "type": "object"
-                     },
-                     {
-                      "type": "array",
-                      "items": {
-                       "type": "object"
-                      }
-                     }
-                    ]
-                   }
-                  }
-                 },
-                 "additionalProperties": false
-                }
-               }
-              }
-             }
-            },
-            "required": [
-             "fields"
-            ],
-            "additionalProperties": false
-           }
+        "childFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/alias-1952944880-1677-2006-1952944880-0-4216"
           }
-         },
-         "required": [
-          "columns"
-         ],
-         "additionalProperties": false
+        },
+        "childLayout": {
+          "$ref": "#/definitions/alias-1952944880-3588-3627-1952944880-0-4216"
+        },
+        "reqd": {
+          "type": "boolean"
+        },
+        "precision": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "dependsOn": {
+          "type": "string"
+        },
+        "mandatoryDependsOn": {
+          "type": "string"
+        },
+        "readOnlyDependsOn": {
+          "type": "string"
         }
        }
       },
       "required": [
-       "sections"
-      ],
-      "additionalProperties": false
-     }
+        "fieldname",
+        "fieldtype"
+      ]
     },
-    "reqd": {
-     "type": "boolean"
-    },
-    "precision": {
-     "type": "number"
-    },
-    "width": {
-     "type": "number"
-    },
-    "description": {
-     "type": "string"
-    },
-    "placeholder": {
-     "type": "string"
-    },
-    "hidden": {
-     "type": "boolean"
-    },
-    "readOnly": {
-     "type": "boolean"
-    },
-    "dependsOn": {
-     "type": "string"
-    },
-    "mandatoryDependsOn": {
-     "type": "string"
-    },
-    "readOnlyDependsOn": {
-     "type": "string"
+    "alias-1952944880-3588-3627-1952944880-0-4216": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "dependsOn": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "hideLabel": {
+                  "type": "boolean"
+                },
+                "hideBorder": {
+                  "type": "boolean"
+                },
+                "opened": {
+                  "type": "boolean"
+                },
+                "collapsible": {
+                  "type": "boolean"
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "dependsOn": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "hideLabel": {
+                        "type": "boolean"
+                      },
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "ui": {
+                              "type": "object",
+                              "properties": {
+                                "component": {
+                                  "type": "string"
+                                },
+                                "props": {
+                                  "type": "object",
+                                  "additionalProperties": {}
+                                },
+                                "on": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "fieldname": {
+                              "type": "string"
+                            },
+                            "fieldtype": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "options": {
+                              "type": "string"
+                            },
+                            "filters": {
+                              "type": "object",
+                              "additionalProperties": {}
+                            },
+                            "childFields": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/definitions/alias-1952944880-1677-2006-1952944880-0-4216"
+                              }
+                            },
+                            "childLayout": {
+                              "$ref": "#/definitions/alias-1952944880-3588-3627-1952944880-0-4216"
+                            },
+                            "reqd": {
+                              "type": "boolean"
+                            },
+                            "precision": {
+                              "type": "number"
+                            },
+                            "width": {
+                              "type": "number"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "placeholder": {
+                              "type": "string"
+                            },
+                            "hidden": {
+                              "type": "boolean"
+                            },
+                            "readOnly": {
+                              "type": "boolean"
+                            },
+                            "dependsOn": {
+                              "type": "string"
+                            },
+                            "mandatoryDependsOn": {
+                              "type": "string"
+                            },
+                            "readOnlyDependsOn": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "fieldname",
+                            "fieldtype"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "fields"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "columns"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "additionalProperties": false
+      }
     }
    },
    "required": [

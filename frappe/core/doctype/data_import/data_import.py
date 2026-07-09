@@ -234,7 +234,11 @@ def start_import(data_import):
 	except Exception:
 		frappe.db.rollback()
 		data_import.db_set("status", "Error")
-		data_import.log_error(_("Data import failed"))
+		data_import.log_error("Data import failed")
+		try:
+			frappe.logger("data_import").error(f"Data import {data_import.name} failed", exc_info=True)
+		except Exception:
+			pass
 	finally:
 		frappe.flags.in_import = False
 

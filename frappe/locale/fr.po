@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-06 01:36+0000\n"
+"POT-Creation-Date: 2026-07-09 01:37+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -3644,7 +3644,7 @@ msgstr "Application ayant produit cette notification ; utilisée pour regrouper 
 msgid "App {0} is not installed"
 msgstr "App {0} n'est pas installée"
 
-#: frappe/apps.py:109
+#: frappe/apps.py:119
 #, python-brace-format
 msgid "App {} is not installed"
 msgstr "L'application {} n'est pas installée"
@@ -13716,7 +13716,7 @@ msgstr "Le nom de champ {0} apparaît plusieurs fois"
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "Nom du Champ {0} ne peut pas avoir des caractères spéciaux comme {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:2103
+#: frappe/core/doctype/doctype/doctype.py:2126
 #, python-brace-format
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "Nom de champ {0} en conflit avec méta objet"
@@ -14501,7 +14501,7 @@ msgstr "Pour plusieurs adresses, entrez l'adresse sur une ligne différente. Exe
 msgid "For updating, you can update only selective columns."
 msgstr "Pour la mise à jour, vous pouvez mettre à jour uniquement une sélection colonnes."
 
-#: frappe/core/doctype/doctype/doctype.py:1891
+#: frappe/core/doctype/doctype/doctype.py:1914
 #, python-brace-format
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "Pour {0} au niveau {1} dans {2} à la ligne {3}"
@@ -16326,7 +16326,7 @@ msgstr "Si \"Appliquer des Restrictions utilisateur strictes\" est cochée et qu
 msgid "If Checked workflow status will not override status in list view"
 msgstr "Si cochée le statut du circuit de validation ne remplacera pas le statut de la vue en liste"
 
-#: frappe/core/doctype/doctype/doctype.py:1903
+#: frappe/core/doctype/doctype/doctype.py:1926
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:46
 #: frappe/public/js/frappe/roles_editor.js:112
 msgid "If Owner"
@@ -17621,6 +17621,16 @@ msgstr "JSON invalide"
 #: frappe/www/update-password.html:185
 msgid "Invalid Link"
 msgstr "Lien Invalide"
+
+#: frappe/core/doctype/doctype/doctype.py:1820
+#, python-brace-format
+msgid "Invalid Link Filters for field {0}. Link Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
+msgstr "Filtres de lien invalides pour le champ {0}. Les filtres de lien doivent être une liste de filtres, où chaque filtre est une liste de quatre valeurs : doctype, nom du champ, opérateur et valeur."
+
+#: frappe/core/doctype/doctype/doctype.py:1810
+#, python-brace-format
+msgid "Invalid Link Filters for field {0}. Link Filters must be valid JSON."
+msgstr "Filtres de lien invalides pour le champ {0}. Les filtres de lien doivent être un JSON valide."
 
 #: frappe/www/login.py:130
 msgid "Invalid Login Token"
@@ -22249,7 +22259,7 @@ msgstr "Sans en-tête"
 msgid "No Name Specified for {0}"
 msgstr "Aucun nom spécifié pour {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1883
+#: frappe/core/doctype/doctype/doctype.py:1906
 msgid "No Permissions Specified"
 msgstr "Aucune Autorisation Spécifiée"
 
@@ -25019,8 +25029,8 @@ msgstr "Permission mise à jour."
 msgid "Permissions"
 msgstr "Autorisations"
 
-#: frappe/core/doctype/doctype/doctype.py:2030
-#: frappe/core/doctype/doctype/doctype.py:2040
+#: frappe/core/doctype/doctype/doctype.py:2053
+#: frappe/core/doctype/doctype/doctype.py:2063
 msgid "Permissions Error"
 msgstr "Erreur d'autorisations"
 
@@ -28955,8 +28965,8 @@ msgstr "Ligne"
 msgid "Row #"
 msgstr "Ligne #"
 
-#: frappe/core/doctype/doctype/doctype.py:2028
-#: frappe/core/doctype/doctype/doctype.py:2038
+#: frappe/core/doctype/doctype/doctype.py:2051
+#: frappe/core/doctype/doctype/doctype.py:2061
 #, python-brace-format
 msgid "Row # {0}: Non-administrator users cannot add the role {1} to a custom DocType."
 msgstr "Ligne n° {0} : Les utilisateurs non administrateurs ne peuvent pas ajouter le rôle {1} à un DocType personnalisé."
@@ -30253,11 +30263,11 @@ msgstr "Sélectionner un type de document de référence"
 msgid "Select a source table first"
 msgstr "Veuillez d'abord sélectionner une table source"
 
-#: frappe/core/doctype/doctype/doctype.py:2138
+#: frappe/core/doctype/doctype/doctype.py:2161
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "Sélectionnez un champ d'expéditeur valide pour créer un email depuis un document"
 
-#: frappe/core/doctype/doctype/doctype.py:2122
+#: frappe/core/doctype/doctype/doctype.py:2145
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "Sélectionnez un champ de sujet valide pour créer un email depuis un document"
 
@@ -30582,7 +30592,7 @@ msgstr "Email de l'expéditeur"
 msgid "Sender Email Field"
 msgstr "Champ d'email de l'expéditeur"
 
-#: frappe/core/doctype/doctype/doctype.py:2141
+#: frappe/core/doctype/doctype/doctype.py:2164
 msgid "Sender Field should have Email in options"
 msgstr "Le champ Expéditeur doit avoir Email dans ses options"
 
@@ -30960,7 +30970,7 @@ msgstr "Définir le Rôle Pour"
 #. Label of the set_user_permissions (Check) field in DocType 'DocPerm'
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
 #: frappe/core/doctype/docperm/docperm.json
-#: frappe/core/doctype/doctype/doctype.py:1989
+#: frappe/core/doctype/doctype/doctype.py:2012
 #: frappe/core/doctype/user/user.js:145
 #: frappe/core/page/permission_manager/permission_manager.js:74
 msgid "Set User Permissions"
@@ -32924,7 +32934,7 @@ msgstr "Sujet"
 msgid "Subject Field"
 msgstr "Champ de sujet"
 
-#: frappe/core/doctype/doctype/doctype.py:2131
+#: frappe/core/doctype/doctype/doctype.py:2154
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "Le champ Sujet doit être de type Données, Texte, Texte long, Petit Texte, Editeur de texte"
 
@@ -41199,7 +41209,7 @@ msgstr "{0} ne peut pas être modifié car il ne peut pas être annulé. Veuille
 msgid "{0} cannot be hidden and mandatory without any default value"
 msgstr "{0} ne peut pas être masqué et obligatoire sans valeurs par défaut"
 
-#: frappe/core/doctype/doctype/doctype.py:1992
+#: frappe/core/doctype/doctype/doctype.py:2015
 #, python-brace-format
 msgid "{0} cannot be set for Single types"
 msgstr "{0} ne peut pas être réglé pour les Types Uniques"
@@ -42132,12 +42142,12 @@ msgstr "{0} : Le type de champ {1} pour {2} ne peut pas être unique"
 msgid "{0}: Link field cannot reference DocType {1} without Guest read permission"
 msgstr "{0} : Le champ de lien ne peut pas référencer le DocType {1} sans autorisation de lecture pour les invités"
 
-#: frappe/core/doctype/doctype/doctype.py:1895
+#: frappe/core/doctype/doctype/doctype.py:1918
 #, python-brace-format
 msgid "{0}: No basic permissions set"
 msgstr "{0} : Aucune autorisation de base définie"
 
-#: frappe/core/doctype/doctype/doctype.py:1909
+#: frappe/core/doctype/doctype/doctype.py:1932
 #, python-brace-format
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0} : Une seule règle est permise avec le même Rôle, Niveau et {1}"
@@ -42162,57 +42172,57 @@ msgstr "{0} : Les options {1} doivent être identique au nom du type de document
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: D'autre règles d'autorisation peuvent aussi s'appliquer"
 
-#: frappe/core/doctype/doctype/doctype.py:1924
+#: frappe/core/doctype/doctype/doctype.py:1947
 #, python-brace-format
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0} : L'Autorisation au niveau 0 doit être définie avant que les niveaux plus élevés soient parametrés"
 
-#: frappe/core/doctype/doctype/doctype.py:2007
+#: frappe/core/doctype/doctype/doctype.py:2030
 #, python-brace-format
 msgid "{0}: The 'Amend' permission cannot be granted for a non-submittable DocType."
 msgstr "{0} : La permission 'Amender' ne peut pas être accordée pour un DocType non soumissible."
 
-#: frappe/core/doctype/doctype/doctype.py:1949
+#: frappe/core/doctype/doctype/doctype.py:1972
 #, python-brace-format
 msgid "{0}: The 'Amend' permission cannot be granted without the 'Create' permission."
 msgstr "{0} : La permission 'Amender' ne peut pas être accordée sans la permission 'Créer'."
 
-#: frappe/core/doctype/doctype/doctype.py:1936
+#: frappe/core/doctype/doctype/doctype.py:1959
 #, python-brace-format
 msgid "{0}: The 'Cancel' permission cannot be granted without the 'Submit' permission."
 msgstr "{0} : La permission 'Annuler' ne peut pas être accordée sans la permission 'Soumettre'."
 
-#: frappe/core/doctype/doctype/doctype.py:1984
+#: frappe/core/doctype/doctype/doctype.py:2007
 #, python-brace-format
 msgid "{0}: The 'Export' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0} : La permission 'Exporter' a été supprimée car elle ne peut pas être accordée pour un DocType 'single'."
 
-#: frappe/core/doctype/doctype/doctype.py:2015
+#: frappe/core/doctype/doctype/doctype.py:2038
 #, python-brace-format
 msgid "{0}: The 'Import' permission cannot be granted for a non-importable DocType."
 msgstr "{0} : La permission 'Importer' ne peut pas être accordée pour un DocType non importable."
 
-#: frappe/core/doctype/doctype/doctype.py:1955
+#: frappe/core/doctype/doctype/doctype.py:1978
 #, python-brace-format
 msgid "{0}: The 'Import' permission cannot be granted without the 'Create' permission."
 msgstr "{0} : La permission 'Importer' ne peut pas être accordée sans la permission 'Créer'."
 
-#: frappe/core/doctype/doctype/doctype.py:1976
+#: frappe/core/doctype/doctype/doctype.py:1999
 #, python-brace-format
 msgid "{0}: The 'Import' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0} : La permission 'Importer' a été supprimée car elle ne peut pas être accordée pour un DocType 'single'."
 
-#: frappe/core/doctype/doctype/doctype.py:1968
+#: frappe/core/doctype/doctype/doctype.py:1991
 #, python-brace-format
 msgid "{0}: The 'Report' permission was removed because it cannot be granted for a 'single' DocType."
 msgstr "{0} : La permission 'Rapport' a été supprimée car elle ne peut pas être accordée pour un DocType 'single'."
 
-#: frappe/core/doctype/doctype/doctype.py:2000
+#: frappe/core/doctype/doctype/doctype.py:2023
 #, python-brace-format
 msgid "{0}: The 'Submit' permission cannot be granted for a non-submittable DocType."
 msgstr "{0} : La permission 'Soumettre' ne peut pas être accordée pour un DocType non soumissible."
 
-#: frappe/core/doctype/doctype/doctype.py:1944
+#: frappe/core/doctype/doctype/doctype.py:1967
 #, python-brace-format
 msgid "{0}: The 'Submit', 'Cancel', and 'Amend' permissions cannot be granted without the 'Write' permission."
 msgstr "{0} : Les permissions 'Soumettre', 'Annuler' et 'Amender' ne peuvent pas être accordées sans la permission 'Écrire'."
@@ -42340,7 +42350,7 @@ msgstr "{} n'est pas une date valide."
 msgid "{} not found in PATH! This is required to access the console."
 msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour accéder à la console."
 
-#: frappe/database/db_manager.py:99
+#: frappe/database/db_manager.py:114
 #, python-brace-format
 msgid "{} not found in PATH! This is required to restore the database."
 msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour restaurer la base de données."

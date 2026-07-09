@@ -1425,8 +1425,9 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	add_web_link(path, label) {
-		if (!this.sidebar) return; // @dokos
-		label = label || __("See on Website"); // @dokos
+		if (!this.sidebar) return;
+
+		label = __(label) || __("See on Website");
 		this.web_link = this.sidebar
 			.add_user_action(__(label), function () {})
 			.attr("href", path || this.doc.route)

@@ -536,7 +536,7 @@ frappe.ui.form.Layout = class Layout {
 					}
 				}
 
-				if (collapse && section.has_missing_mandatory()) {
+				if (collapse && (section.has_missing_mandatory() || section.expanded_by_user)) {
 					collapse = false;
 				}
 

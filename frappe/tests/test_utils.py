@@ -1474,21 +1474,22 @@ class TestTypingValidations(IntegrationTestCase):
 
 class TestTBSanitization(IntegrationTestCase):
 	def test_traceback_sanitzation(self):
-		# @dokos: use a distinctive secret value so the assertion can't collide with
-		# incidental text in the traceback (e.g. the "raise" line number containing "42").
+		handle = io.BufferedWriter(io.BytesIO())
 		try:
-			password = "secret_value_42"  # noqa: F841
-			args = {"password": "secret_value_42", "pwd": "secret_value_42", "safe": "safe_value"}
-			args = frappe._dict(  # noqa: F841
-				{"password": "secret_value_42", "pwd": "secret_value_42", "safe": "safe_value"}
-			)
+			password = "424242"  # noqa: F841
+			values = {"password": "424242", "pwd": "424242", "safe": "safe_value", "handle": handle}
+			args = frappe._dict(values)  # noqa: F841
 			raise Exception
 		except Exception:
 			traceback = frappe.get_traceback(with_context=True)
-			self.assertNotIn("secret_value_42", traceback)
-			self.assertIn("********", traceback)
-			self.assertIn("password =", traceback)
-			self.assertIn("safe_value", traceback)
+		finally:
+			handle.close()
+
+		self.assertNotIn("424242", traceback)
+		self.assertNotIn("cannot pickle", traceback)
+		self.assertIn("********", traceback)
+		self.assertIn("password =", traceback)
+		self.assertIn("safe_value", traceback)
 
 
 class TestRounding(IntegrationTestCase):

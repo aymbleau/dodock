@@ -264,8 +264,13 @@ class TestDokosDeskTheme(FrappeTestCase):
 	workspace, forms, grid, report…). The dodock theme is not retired (login.bundle.scss
 	still uses ``dodock/css_variables``), so the import must stay. The same PR also stripped
 	the ``// @dokos`` markers off the ``$danger`` / ``$light-yellow`` Bootstrap-bridge values
-	in espresso/_colors.scss while keeping the values; both are consumed by desk SCSS. This
-	guard fails if the desk theme is dropped or those bridge values change again.
+	in espresso/_colors.scss while keeping the values; both are consumed by desk SCSS.
+
+	#40755 ("generic utilities") rewrote the bundle tail again and re-dropped BOTH the
+	dokos-desk import and the tomorrow-night-blue highlight theme (reverting to the
+	non-existent tomorrow.css → build breakage, originally fixed in 542adb754d). This guard
+	fails if the desk theme is dropped, the highlight theme regresses to tomorrow.css, or
+	those bridge values change again.
 	"""
 
 	@property
@@ -279,6 +284,29 @@ class TestDokosDeskTheme(FrappeTestCase):
 			bundle,
 			"@dokos: desk.bundle.scss must import dokos-desk.scss (the dokos/dodock desk theme). "
 			"The Espresso migration #40139 dropped it, orphaning all 33 dodock/* partials.",
+		)
+
+	def test_desk_bundle_uses_shipping_highlight_theme(self):
+		# highlight.js v11 does NOT ship tomorrow.css; importing it breaks the build.
+		# The dokos code-highlight theme is tomorrow-night-blue.css (fixed in 542adb754d,
+		# re-broken by #40755 which reverted to the non-existent tomorrow.css).
+		bundle = (self._scss_dir / "desk.bundle.scss").read_text(encoding="utf-8")
+		self.assertIn(
+			"highlight.js/styles/tomorrow-night-blue.css",
+			bundle,
+			"@dokos: desk.bundle.scss must import the tomorrow-night-blue.css highlight theme.",
+		)
+		self.assertNotIn(
+			"highlight.js/styles/tomorrow.css",
+			bundle,
+			"@dokos: tomorrow.css does not ship in highlight.js v11 — importing it breaks the "
+			"production build (regressed by #40755, originally fixed in 542adb754d).",
+		)
+		# The imported highlight theme file must actually exist on disk.
+		theme = self._scss_dir.parent / "node_modules/highlight.js/styles/tomorrow-night-blue.css"
+		self.assertTrue(
+			theme.exists(),
+			"@dokos: the tomorrow-night-blue.css highlight theme is missing from highlight.js.",
 		)
 
 	def test_dokos_desk_aggregates_functional_dodock_partials(self):

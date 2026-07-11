@@ -8,12 +8,19 @@
 
 // @dokos: highlight.js v11 dropped the light `tomorrow.css` the Espresso
 // migration (#40139) switched to; restore the dokos code-highlight theme.
+// tomorrow.css does NOT ship in highlight.js v11 — importing it breaks the
+// production build (fixed in 542adb754d, re-broken by #40755). Do not revert.
 @import "frappe/public/node_modules/highlight.js/styles/tomorrow-night-blue.css"; // @dokos
 
 // @dokos: dokos desk theme (33 dodock/* partials: fonts, controls, sidebar,
-// navbar, workspace, forms, grid, report…). Imported LAST so it overlays the
-// upstream/Espresso desk styles where dokos diverges. The Espresso migration
-// (#40139) dropped this import while replacing only the badge components via
-// espresso_components — the dodock theme is NOT retired (login.bundle.scss still
-// uses dodock/css_variables), so this drop was collateral. Restored.
+// navbar, workspace, forms, grid, report…). Overlays the upstream/Espresso desk
+// styles where dokos diverges, so it must come AFTER ./desk/index and
+// ./espresso_components. The Espresso migration (#40139, restored in bc29c9528d)
+// and again #40755 dropped this import while rewriting the bundle tail — the
+// dodock theme is NOT retired (login.bundle.scss still uses dodock/css_variables),
+// so the drop was collateral. Restored. (Utilities are imported after this on
+// purpose: single-class helpers applied explicitly in markup must win ties.)
 @import "./dokos-desk.scss"; // @dokos
+
+/* Utility classes — imported last so they win source-order ties (unlayered). */
+@import "./common/utilities";

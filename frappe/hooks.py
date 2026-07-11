@@ -583,6 +583,10 @@ user_invitation = {
 	},
 }
 
+# Expose method source code through the API discovery endpoints. Safe for open
+# source apps and helps API clients understand what a method does.
+expose_discovery_source = True
+
 
 importable_doctypes = ["Data Retention Policy"]
 

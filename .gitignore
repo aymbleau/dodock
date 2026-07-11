@@ -199,3 +199,5 @@ cypress/videos
 .aider*
 # Playwright AI
 .playwright-mcp
+# Claude Code local worktrees/config (never commit)
+.claude/

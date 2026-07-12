@@ -1008,18 +1008,63 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			$.extend(args.filters, this.df.filters);
 		}
 
-		if (this.df.link_filters && !!this.df.link_filters.length) {
-			args.filters = { ...(args.filters || {}), ...this.apply_link_field_filters() };
+		// @dokos
+		if (this.df.link_filters) {
+			const link_filters = this.apply_link_field_filters();
+			if (link_filters?.length) {
+				args.filters = this.merge_link_field_filters(args.filters, link_filters);
+			}
 		}
 	}
 
 	apply_link_field_filters() {
-		try {
-			return this.parse_filters(JSON.parse(this.df.link_filters));
-		} catch (e) {
-			console.error("Invalid link_filters JSON:", this.df.link_filters, e);
-			return {};
+		// @dokos: `link_filters` (including `eval:` values) is a Dodock feature (see 2f5c3d2ca7).
+		// @dokos: `parse_filters()` returns a LIST of [fieldname, operator, value] triples — NOT a
+		// dict — so that operators (!=, in, like, >, …) survive. Never object-spread the result:
+		// `{ ...[["disabled", "=", 0]] }` silently collapses to `{ "0": ["disabled", "=", 0] }`,
+		// and search.py then filters on a column literally named "0". Use
+		// `merge_link_field_filters()` instead.
+		let link_filters = this.df.link_filters;
+		if (typeof link_filters === "string") {
+			// @dokos: `link_filters` is normally a JSON string (DF.JSON), but callers may hand us
+			// an already-parsed array — only parse when it is actually a string.
+			try {
+				link_filters = JSON.parse(link_filters);
+			} catch (e) {
+				console.error("Invalid link_filters JSON:", this.df.link_filters, e);
+				return [];
+			}
 		}
+		// @dokos: re-parsed on every search so `eval:` values see the current doc state, instead of
+		// being frozen into `this.get_query` once (which also clobbered a doc-based `get_query`).
+		return this.parse_filters(link_filters) || [];
+	}
+
+	merge_link_field_filters(existing, link_filters) {
+		// @dokos: search.py accepts `filters` as either a dict or a list of triples, never a mix,
+		// so merge into whichever shape `existing` already uses. link_filters win on conflict.
+		const fieldname_of = (f) => f[f.length - 3];
+		const link_fieldnames = new Set(link_filters.map(fieldname_of));
+
+		if (Array.isArray(existing)) {
+			return [
+				...existing.filter((f) => !link_fieldnames.has(fieldname_of(f))),
+				...link_filters,
+			];
+		}
+
+		if ($.isPlainObject(existing) && !$.isEmptyObject(existing)) {
+			// @dokos: keep dict form so keys search.py reads out of the dict itself (notably
+			// `include_disabled`) survive. Dict form cannot express two conditions on the same
+			// fieldname — the list branch above can, and that is the common case.
+			const merged = { ...existing };
+			for (const [fieldname, operator, value] of link_filters) {
+				merged[fieldname] = operator === "=" ? value : [operator, value];
+			}
+			return merged;
+		}
+
+		return link_filters;
 	}
 
 	parse_filters(link_filters) {

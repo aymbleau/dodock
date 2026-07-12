@@ -27,6 +27,14 @@ Desk UI
   `from frappe.desk.notifications import get_notification_for_doctype` import while
   leaving the call site -> NameError on preparing any DocType desktop/onboarding item.
   Restored + re-tagged the import.
+- Timeline email-delivery-status badge (fork feature, origin ce732b02a0) hides its      -> HERE (TestDokosTimelineEmailStatusBadge)
+  label on mobile: the text sits in a `<span class="hidden-xs small">` so a phone shows
+  only the coloured pill + tooltip in the cramped actions row. The es-badge ->
+  frappe.ui.badge migration (ft-commit-c9e00567ecd8f1) routed the markup through the
+  shared helper, which renders the label as a bare text node -> wrapper gone, full status
+  text back on mobile. Restored via the helper's (new, opt-in) `label_class` option;
+  guarded at both the call site and the helper, since the option is silently ignored if
+  badge.js drops support for it.
 - Sidebar cold-entry resolver always resolves to a sidebar when any candidate exists    -> inline // @dokos in
   (never leaves it unresolved), guarding the navigation bug fixed in 95d92d79ac.            public/js/frappe/ui/sidebar/sidebar.js
   The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
@@ -461,6 +469,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListLayoutActiveLabel,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
+	TestDokosTimelineEmailStatusBadge,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootDodockFeatures,
@@ -528,6 +537,7 @@ __all__ = [
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
+	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",
 	"TestDokosTranslationLanguageDetection",

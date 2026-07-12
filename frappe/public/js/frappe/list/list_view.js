@@ -1259,12 +1259,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 						${frappe.utils.icon("ban")}
 					</div>`;
 			} else if (df.fieldtype === "Select") {
-				html = `<span class="${filterable} es-badge ellipsis" data-theme="${frappe.utils.guess_colour(
-					_value
-				)}"
-					data-filter="${fieldname},=,${value}">
-					<span class="ellipsis"> ${__(_value)} </span>
-				</span>`;
+				html = frappe.ui.badge.html({
+					label: __(_value),
+					theme: frappe.utils.guess_colour(_value),
+					css_class: `${filterable} ellipsis`,
+					attrs: { "data-filter": `${fieldname},=,${value}` },
+				});
 			} else if (df.fieldtype === "Link") {
 				html = `<a class="${filterable} ellipsis "
 					data-filter="${fieldname},=,${value}">
@@ -1422,9 +1422,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			has_unseen_communications ? "unseen" : "",
 			has_comments ? "" : "zero",
 		].join(" ");
-		const comment_icon = has_unseen_communications
-			? "message-circle-more"
-			: "message-circle"; // @dokos: distinct icon when there are unseen communications
+		const comment_icon = has_unseen_communications ? "message-circle-more" : "message-circle"; // @dokos: distinct icon when there are unseen communications
 
 		let comment_count = null;
 		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
@@ -1641,10 +1639,13 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		];
 		const title = docstatus_description[doc.docstatus || 0];
 		if (indicator) {
-			return `<span class="es-badge filterable ellipsis" data-theme="${indicator[1]}"
-				data-filter='${indicator[2]}' title='${title}'>
-				<span class="ellipsis"> ${indicator[0]}</span>
-			</span>`;
+			return frappe.ui.badge.html({
+				label: indicator[0],
+				theme: indicator[1],
+				css_class: "filterable ellipsis",
+				title: title,
+				attrs: { "data-filter": indicator[2] },
+			});
 		}
 		return "";
 	}

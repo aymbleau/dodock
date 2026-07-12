@@ -387,3 +387,46 @@ class TestDokosDesktopOpenCount(FrappeTestCase):
 			"@dokos: the get_notification_for_doctype import must stay — its call site in "
 			"_prepare_item() NameErrors without it.",
 		)
+
+
+class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
+	"""@dokos: the timeline email-delivery-status badge hides its text on mobile.
+
+	The badge is a fork feature (origin ce732b02a0, "feat: Show email status in message
+	box"): ``_doc_status`` / ``_doc_status_indicator`` are set by form_timeline.js and
+	rendered in timeline_message_box.html. It carries no ``@dokos`` marker, so it is the
+	classic silent-drift target — the es-badge -> ``frappe.ui.badge`` migration moved the
+	markup to the shared helper and dropped the ``<span class="hidden-xs small">`` wrapper
+	around the label.
+
+	The wrapper is deliberate: the timeline actions row is cramped on phones, so only the
+	coloured pill (plus its tooltip) shows there and the status text is hidden. Without it
+	the full text ("Scheduled", "Sent", ...) renders on mobile and crowds the row.
+
+	Two things have to hold, so both are guarded — asserting only the call site would let a
+	refactor drop ``label_class`` support from badge.js and silently ignore the option.
+	"""
+
+	def test_timeline_badge_hides_status_text_on_mobile(self):
+		template = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/templates/timeline_message_box.html"
+		)
+		source = template.read_text(encoding="utf-8")
+		self.assertRegex(
+			source,
+			r"label_class:\s*[\"']hidden-xs small[\"']",
+			"@dokos: the email-status badge must pass label_class='hidden-xs small' so the "
+			"status text stays hidden on mobile while the coloured pill remains visible "
+			"(origin ce732b02a0).",
+		)
+
+	def test_badge_helper_supports_label_class(self):
+		badge = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/components/badge.js"
+		source = badge.read_text(encoding="utf-8")
+		self.assertIn(
+			"opts.label_class",
+			source,
+			"@dokos: frappe.ui.badge must wrap the label in a span when `label_class` is "
+			"given — a bare text node cannot be hidden by CSS, so the timeline email-status "
+			"badge would show its text on mobile.",
+		)

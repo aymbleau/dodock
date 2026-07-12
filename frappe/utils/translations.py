@@ -7,13 +7,23 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 	        _('Change')
 	        _('Change', context='Coins')
 	"""
-	from frappe.translate import get_all_translations
+	# @dokos: get_user_lang backs the language-detection branch below (upstream only needs
+	# get_all_translations); the refactor that moved _() out of __init__.py (#33283) narrowed
+	# this import but kept the call site -> NameError as soon as that branch is taken.
+	from frappe.translate import get_all_translations, get_user_lang
 
 	if not hasattr(frappe.local, "lang"):
 		# @dokos: Fix language detection for request
 		frappe.local.lang = lang or (get_user_lang() if hasattr(frappe.local, "session") else "en")
 
 	if not lang:
+		# background jobs don't resume a session, so resolve the job user's language on first
+		# use here instead of eagerly in execute_job (keeps the job bootstrap free of DB access)
+		job = getattr(frappe.local, "job", None)
+		if job is not None and not job.lang_resolved:
+			set_user_lang(job.user)
+			job.lang_resolved = True
+
 		lang = frappe.local.lang
 
 	all_translations = get_all_translations(lang)

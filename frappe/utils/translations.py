@@ -7,7 +7,10 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 	        _('Change')
 	        _('Change', context='Coins')
 	"""
-	from frappe.translate import get_all_translations
+	# @dokos: get_user_lang backs the language-detection branch below (upstream only needs
+	# get_all_translations); the refactor that moved _() out of __init__.py (#33283) narrowed
+	# this import but kept the call site -> NameError as soon as that branch is taken.
+	from frappe.translate import get_all_translations, get_user_lang
 
 	if not hasattr(frappe.local, "lang"):
 		# @dokos: Fix language detection for request

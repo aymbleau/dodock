@@ -290,6 +290,18 @@ Desk theme (Espresso migration / SCSS bundle)
   (button-variant). #40139 stripped their `// @dokos` markers while the values survived;
   re-tagged inline in espresso/_colors.scss.
 
+Desk bundle (desk.bundle.js — the JS twin of the SCSS bundle above)
+- desk.bundle.js carries 7 fork-only `// @dokos` imports (list_dashboard,                 -> HERE (TestDokosDeskBundleJs)
+  multi_options_dialog, card_group, web_template, document_timeline, dynamic_links_cards,
+  desktop/launchpad) that exist in no upstream bundle. Upstream rewrites this aggregator
+  often; a port written against upstream's copy drops them and the features never load.
+- Every relative import in the bundle must resolve on disk. A cherry-pick regularly drags  -> HERE (TestDokosDeskBundleJs)
+  in an import of a module added by a *sibling* commit that was never ported — esbuild
+  cannot resolve it and the WHOLE desk bundle fails to build. The skeleton/divider port
+  (87a11d632be827) imported components/badge.js + components/utils.js from 42611aa595,
+  which was not in its base (fixed by rebasing onto develop, which carries 42611aa595).
+  Fix = port the missing commit; never just delete the import.
+
 Contacts (Address portal web list)
 - get_address_list appends a `disabled = 0` filter so the portal Address list never        -> HERE (TestDokosAddressListHidesDisabled)
   shows a customer's disabled addresses (origin 1e78ac35ba). Upstream frappe has no
@@ -462,6 +474,7 @@ from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateComm
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
 from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopOpenCount,
 	TestDokosGridRowSpecificities,

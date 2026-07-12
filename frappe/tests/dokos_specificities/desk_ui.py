@@ -5,6 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import re
 from pathlib import Path
 
 import frappe
@@ -335,6 +336,90 @@ class TestDokosDeskTheme(FrappeTestCase):
 			colors,
 			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
 			"desk/list.scss (button-variant).",
+		)
+
+
+class TestDokosDeskBundleJs(FrappeTestCase):
+	"""@dokos: desk.bundle.js must keep its fork-only imports, and every import must resolve.
+
+	The JS twin of :class:`TestDokosDeskTheme`. desk.bundle.js is a flat aggregator that
+	upstream rewrites often, and it carries fork-only entries (``list_dashboard``,
+	``multi_options_dialog``, ``document_timeline``, ``dynamic_links_cards``,
+	``desktop/launchpad``…) that exist in no upstream bundle — a port written against
+	upstream's file drops them, and the feature silently never loads.
+
+	The resolvability guard covers the other half: a cherry-picked upstream commit drags in
+	an ``import`` of a module added by a *sibling* commit that was never ported, so the path
+	points at nothing. esbuild cannot resolve it and the **whole desk bundle fails to
+	build** — not a runtime edge case, a hard build break. The skeleton/divider port
+	(87a11d632be827) shipped exactly this: it imported ``components/badge.js`` and (via the
+	new components) ``components/utils.js``, both introduced by 42611aa595, which was not in
+	the branch's base.
+	"""
+
+	# A static, relative ES import: `import "./x.js"` or `import y from "./x.js"`.
+	RELATIVE_IMPORT = re.compile(r'^\s*import\s+(?:[^"\';]*?\s+from\s+)?"(\./[^"]+)"', re.M)
+
+	@property
+	def _js_dir(self) -> Path:
+		return Path(frappe.get_app_path("frappe")) / "public/js"
+
+	def _bundle(self) -> str:
+		return (self._js_dir / "desk.bundle.js").read_text(encoding="utf-8")
+
+	def test_desk_bundle_js_keeps_dokos_imports(self):
+		bundle = self._bundle()
+		# Fork-only modules: present in no upstream desk bundle, tagged `// @dokos` inline.
+		for module in (
+			"./frappe/ui/list_dashboard.js",
+			"./frappe/form/multi_options_dialog.js",
+			"./frappe/ui/document_timeline.js",
+			"./frappe/ui/dynamic_links_cards.js",
+			"./frappe/ui/desktop/launchpad.js",
+		):
+			self.assertIn(
+				module,
+				bundle,
+				f"@dokos: desk.bundle.js must import {module} — it is a dokos-only desk feature "
+				"that exists in no upstream bundle, so an upstream port silently drops it.",
+			)
+
+	def test_desk_bundle_js_imports_resolve(self):
+		# Walk the whole module graph, not just the bundle's own imports: the dangling
+		# import is as often one level down (skeleton.js -> ./utils.js) as in the bundle
+		# itself (desk.bundle.js -> ./components/badge.js). The 87a11d632be827 port had both.
+		def resolve(source: Path, specifier: str) -> Path | None:
+			# esbuild's resolution order for a relative specifier. desk.bundle.js and its
+			# graph import nothing but relative paths, so the bare-package case can't arise.
+			target = (source.parent / specifier).resolve()
+			for candidate in (target, target.with_suffix(target.suffix + ".js"), target / "index.js"):
+				if candidate.exists():
+					return candidate
+			return None
+
+		seen: set[Path] = set()
+		unresolved: list[str] = []
+		queue = [self._js_dir / "desk.bundle.js"]
+		while queue:
+			module = queue.pop()
+			if module in seen or module.suffix != ".js":
+				continue
+			seen.add(module)
+			source = module.read_text(encoding="utf-8", errors="ignore")
+			for specifier in self.RELATIVE_IMPORT.findall(source):
+				resolved = resolve(module, specifier)
+				if resolved is None:
+					unresolved.append(f"{module.relative_to(self._js_dir)} -> {specifier}")
+				else:
+					queue.append(resolved)
+
+		self.assertEqual(
+			unresolved,
+			[],
+			"@dokos: the desk bundle imports modules that do not exist on disk: "
+			f"{unresolved}. esbuild cannot resolve them and the ENTIRE desk bundle fails to "
+			"build. This is the signature of a cherry-pick that dragged an import in from an "
+			"unported sibling commit — port the missing commit rather than deleting the import.",
 		)
 
 

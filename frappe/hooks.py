@@ -316,6 +316,7 @@ scheduler_events = {
 		"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks",  # @dokos
 		"frappe.core.doctype.user_invitation.user_invitation.mark_expired_invitations",
 		"frappe.core.doctype.duckdb_sync.duckdb_sync.cleanup_old_syncs",
+		"frappe.integrations.doctype.oauth_client.oauth_client.delete_unused_dynamic_clients",
 	],
 	"weekly_long": [
 		"frappe.desk.form.document_follow.send_weekly_updates",

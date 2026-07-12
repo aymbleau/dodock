@@ -139,6 +139,9 @@
 		<div class="oauth-permissions">
 			<p class="oauth-permissions-label">{{ _("This will allow {0} to:").format(_(client_id)) }}</p>
 			<div class="oauth-scope-list">
+				{# @dokos: scope labels and the app name go through _() — dokos ships a FR desk and
+				   these strings are user-facing on the consent screen (origin 9a9d4b9b04). Upstream
+				   renders them raw; do not drop the _() wrappers here or on client_id above. #}
 				{% for detail in details %}
 				<div class="oauth-scope">
 					<span>{{ _(detail.title()) }}</span>

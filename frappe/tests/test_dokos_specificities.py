@@ -341,6 +341,31 @@ Connected App / OAuth (token refresh resilience + Google offline access)
   survived but #40399 removed its `import time` -> NameError in *every* test in the file.    (inline import time # @dokos)
   Restored the import.
 
+OAuth2 provider (endpoints, token storage, M2M grant, consent screen)
+- frappe/integrations/oauth2.py must import cleanly.  The #40770 port cherry-picked        -> HERE (TestOAuth2ModuleImports)
+  upstream commits that `import get_oauth_token_hash`, but the commit *defining* it
+  (upstream ca7d104bca "fix(oauth): hash bearer tokens at rest") was never ported. The
+  dangling import is evaluated at module import time, so it raised ImportError and took
+  down *every* OAuth2 endpoint on the fork — authorize, get_token, revoke_token,
+  openid_profile, introspect_token, register_client and the .well-known metadata routes.
+  Fixed by porting the missing feature (below), not by deleting the import.
+- OAuth Bearer Tokens are stored hashed at rest (sha256): `before_insert` digests         -> HERE (TestOAuthBearerTokenHashing)
+  access_token/refresh_token, autoname moved from `field:access_token` to `hash` (the         + test_oauth_bearer_token.py
+  row was previously *named* after the plaintext token), and every lookup in oauth.py /        + patches/v16_0/
+  auth.py / oauth2.py hashes the incoming token first. Ported from ca7d104bca with the           hash_oauth_bearer_tokens.py
+  migration patch for existing sites. Reverting any single lookup to a plaintext/`name`
+  filter silently stops resolving tokens -> "invalid token" on live integrations.
+- The `@dokos` machine-to-machine `client_credentials` grant (Dokops Bridge Proxy) in     -> HERE (TestDokosClientCredentialsGrant)
+  OAuthWebRequestValidator.validate_grant_type: verifies the client secret itself with
+  hmac.compare_digest (authenticate_client only *loads* the client, it does not prove
+  secret possession) and binds the issued token to the client's configured service user.
+  Upstream allows only authorization_code / refresh_token / password, so any rewrite of
+  validate_grant_type will drop this branch.
+- The OAuth consent screen translates the app name and each requested scope               -> HERE (TestDokosOAuthConsentTranslation)
+  (`_(client_id)`, `_(detail.title())`; origin 9a9d4b9b04 "Translate OAuth confirmation       + inline {# @dokos #} in
+  details" — upstream renders both raw). Carried no marker, so the #40770 espresso               templates/includes/
+  rewrite of the whole template preserved it only by luck. Re-tagged inline.                     oauth_confirmation.html
+
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
   override (desk/desktop.scss) that dokos had deliberately disabled. Maintainer accepted      (kept Espresso); not
@@ -408,6 +433,12 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecNamespace,
 	TestDokosSubmitLifecycle,
 )
+from frappe.tests.dokos_specificities.integrations import (
+	TestDokosClientCredentialsGrant,
+	TestDokosOAuthConsentTranslation,
+	TestOAuth2ModuleImports,
+	TestOAuthBearerTokenHashing,
+)
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
 	TestDokosExternalLinkSummaryFields,
@@ -429,6 +460,7 @@ __all__ = [
 	"TestDokosAddressPIIFields",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarUpdateEvent",
+	"TestDokosClientCredentialsGrant",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopOpenCount",
 	"TestDokosEventsPortalMenu",
@@ -442,6 +474,7 @@ __all__ = [
 	"TestDokosLoadTranslationsSeedsContext",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
+	"TestDokosOAuthConsentTranslation",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",
@@ -456,5 +489,7 @@ __all__ = [
 	"TestDokosTranslateCommands",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosWebFormValidateHook",
+	"TestOAuth2ModuleImports",
+	"TestOAuthBearerTokenHashing",
 	"TestWebFormModuleImports",
 ]

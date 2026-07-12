@@ -364,18 +364,18 @@ Bench CLI commands (translate)
   with a why-comment in frappe/commands/translate.py.
 
 Translation (frappe.utils.translations._())
-- _() detects the language from the session user when `frappe.local.lang` is unset          -> HERE (TestDokosTranslation
-  (`# @dokos: Fix language detection for request`); upstream just falls back to               LanguageDetection)
-  `lang or "en"`. The refactor that moved _() out of __init__.py (#33283) carried the
-  @dokos line over but narrowed the function's import to `get_all_translations` alone —
-  upstream needs nothing else — so `get_user_lang()` was left dangling -> NameError the
-  moment that branch is taken. Restored the import + re-tagged with a why-comment. Found
-  while auditing the job-language port #40637, which touches the same three lines.
 - _() keys contextual translations `message:::context`, where upstream uses a single         -> HERE (TestDokosTranslation
   colon (`# @dokos`). `:::` is the fork-wide separator: translate.py writes it when it          ContextKey)
   loads the .po/.mo catalogs (get_all_translations, get_messages_from_*) and translate.js
   looks it up client-side. A port that "simplifies" _() back to upstream's `:` misses every
   contextual entry and silently falls back to the context-free translation.
+- NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
+  for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
+  was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)
+  and local.session, and nothing ever unsets them, which is why the dangling get_user_lang
+  left behind by #33283 never raised in production. Requests get their language from
+  auth.set_lang()/Session.resume; background jobs get it from set_user_lang(job.user) on the
+  first _() (upstream #40637). Reverted to upstream's `lang or "en"`.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py
@@ -452,7 +452,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLoadTranslationsSeedsContext
   data_protection.py   -> TestDokosAddressPIIFields
   contacts.py          -> TestDokosAddressListHidesDisabled
-  translations.py      -> TestDokosTranslationLanguageDetection, TestDokosTranslationContextKey
+  translations.py      -> TestDokosTranslationContextKey
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -508,10 +508,7 @@ from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificatio
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
 from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
-from frappe.tests.dokos_specificities.translations import (
-	TestDokosTranslationContextKey,
-	TestDokosTranslationLanguageDetection,
-)
+from frappe.tests.dokos_specificities.translations import TestDokosTranslationContextKey
 from frappe.tests.dokos_specificities.web_form import (
 	TestDokosLoadTranslationsSeedsContext,
 	TestDokosWebFormValidateHook,
@@ -553,7 +550,6 @@ __all__ = [
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",
-	"TestDokosTranslationLanguageDetection",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosWebFormValidateHook",
 	"TestOAuth2ModuleImports",

@@ -10,7 +10,9 @@
 @import "../common/flex";
 @import "../common/buttons";
 @import "../common/modal";
-@import "../common/css_variables.scss";
+// @dokos: the website bundle loads the design tokens too ($input-height, --padding-*).
+// Upstream only pulls css_variables into the desk bundle, so this import is fork-only.
+@import "../common/css_variables"; // @dokos
 @import "../common/indicator";
 @import "../common/controls";
 @import "../common/awesomeplete";

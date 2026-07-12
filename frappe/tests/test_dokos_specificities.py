@@ -303,6 +303,26 @@ Migrations (patches.txt fork patch block)
   patches right above the block; its merge commit d4e735367d resolved the conflict by
   deleting the entire dokos block -> a fresh install / migrate silently skips every dokos
   pre_model_sync migration. Restored verbatim from the PR head.
+- patches.txt keeps its fork-specific [post_model_sync] tail (workspace sidebar migration,   -> HERE (TestDokosPatchesTxt,
+  SQLite sequence table, notification-log backfills). These carry no `# @dokos` marker —        test_dokos_post_model_
+  they look like plain upstream v16_0 entries — so the if_owner port #40291 (commit             sync_patches_present)
+  b0a3f28f28) deleted seven of them as collateral while appending its own single patch to
+  the tail, and also stripped the file's trailing newline. A fresh migrate would never build
+  the workspace sidebar nor create the SQLite sequence table. Restored + now guarded.
+
+Permissions (the fork-only `mask` right at permlevel > 0)
+- `mask` is a Dodock-only DocPerm right (origin de9df47c95): a DocField flagged `mask` is    -> HERE (TestDokosMaskRight
+  blanked out unless the user's role holds `mask` at that field's permlevel                      SurvivesPermlevelCollapse)
+  (Meta.get_masked_fields -> get_permlevel_access(permission_type="mask")). It is absent
+  from upstream's `std_rights`, so nothing upstream knows it exists. The if_owner port
+  #40291 clears `if_owner` above permlevel 0 (correct) and then collapsed the resulting
+  duplicate rows by *exact value equality* — but two level-N rows for one role routinely
+  differ by exactly one right (granting `mask` to owners is precisely that shape), so both
+  survived the dedup and then collided in check_double() once if_owner was equalized ->
+  ValidationError "Only one rule allowed with the same Role, Level and If Owner" made the
+  DocType unsaveable and would fail `bench migrate`. Fixed by unioning the group's rights
+  (access-preserving: get_permlevel_access already ORs each right across rows), matching
+  what the clear_if_owner_above_permlevel_zero patch does to the stored data.
 
 List view (saved layouts dropdown) — JS, guarded via source-read test
 - The Saved Layouts inner-button shows the *active layout name* rather than the static    -> HERE (TestDokosListLayoutActiveLabel)
@@ -363,6 +383,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
+  permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
@@ -414,6 +435,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 )
+from frappe.tests.dokos_specificities.permissions import TestDokosMaskRightSurvivesPermlevelCollapse
 from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificationHook
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
@@ -440,6 +462,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosLoadTranslationsSeedsContext",
+	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosPackageJson",

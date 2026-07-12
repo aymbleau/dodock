@@ -181,3 +181,39 @@ class TestDokosPatchesTxt(FrappeTestCase):
 			"pre_model_sync block's open/close pair plus the post_model_sync pair). A merge "
 			"resolution likely deleted a tagged block — restore it verbatim.",
 		)
+
+	# Fork-specific [post_model_sync] patches. These carry no '# @dokos' marker (they sit in the
+	# plain upstream-looking v16_0 run of the file), which is exactly why the if_owner port
+	# (#40291, commit b0a3f28f28) deleted seven of them as collateral while appending its own
+	# single line — a fresh migrate would then never build the workspace sidebar, never create
+	# the SQLite sequence table, and never backfill the notification log.
+	_REQUIRED_POST_MODEL_SYNC_PATCHES: ClassVar[tuple[str, ...]] = (
+		"frappe.patches.v16_0.backfill_notification_log_title_description",
+		"frappe.patches.v16_0.backfill_notification_email_type_preferences",
+		"frappe.patches.v16_0.backfill_notification_log_app",
+		"execute:frappe.db.create_sequence_table()",
+		"frappe.patches.v16_0.migrate_workspace_sidebar_to_workspace",
+		"frappe.patches.v16_0.populate_workspace_sidebar_from_shortcuts",
+		"frappe.desk.doctype.workspace.patches.set_standard_flag",
+	)
+
+	def test_dokos_post_model_sync_patches_present(self):
+		txt = self._read_patches_txt()
+		post_model_sync = txt.split("[post_model_sync]", 1)[1]
+		missing = [p for p in self._REQUIRED_POST_MODEL_SYNC_PATCHES if p not in post_model_sync]
+		self.assertFalse(
+			missing,
+			"@dokos: these dokos [post_model_sync] patches were dropped from patches.txt: "
+			f"{missing}. They will not run on a fresh install / migrate (no workspace sidebar, "
+			"no SQLite sequence table, no notification-log backfill). A port appending its own "
+			"patch to the tail of the file likely clobbered them — restore them verbatim "
+			"(origin: if_owner port #40291 commit b0a3f28f28 deleted all seven).",
+		)
+
+	def test_patches_txt_ends_with_newline(self):
+		"""A stripped trailing newline makes every future patch append a conflicting diff hunk."""
+		self.assertTrue(
+			self._read_patches_txt().endswith("\n"),
+			"@dokos: patches.txt lost its trailing newline — the next patch appended to the tail "
+			"will collide with the last entry in every merge. Restore it.",
+		)

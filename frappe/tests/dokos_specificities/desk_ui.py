@@ -339,6 +339,70 @@ class TestDokosDeskTheme(FrappeTestCase):
 		)
 
 
+class TestDokosWebsiteBundleScss(FrappeTestCase):
+	"""@dokos: website/index.scss must keep its fork-only `// @dokos` imports — tag included.
+
+	The website twin of :class:`TestDokosDeskTheme`. website/index.scss is a flat aggregator
+	the fork extends with imports upstream's website bundle does not have: the Inter webfont,
+	the design tokens (``common/css_variables`` — ``$input-height``, ``--padding-*``; upstream
+	only loads these in the *desk* bundle), ``calendar-base`` and ``web_sidebar``.
+
+	This guard asserts the **marker**, not just the import, because that is what the real
+	regression looked like: the toast port (bec5191ab06446) rewrote
+
+	    @import "../common/css_variables"; // @dokos   ->   @import "../common/css_variables.scss";
+
+	while removing the neighbouring ``@import "../desk/toast"``. The import survived, so
+	nothing broke — the styles still loaded and every test still passed. Only the ``// @dokos``
+	tag was gone, which is precisely how a fork specificity dies: the next refactor sees an
+	untagged, upstream-looking line and "simplifies" it away for real. A test asserting only
+	that the import is *present* would have passed before and after the bug, so it must assert
+	the tag.
+	"""
+
+	# `@import "<path>";` optionally with a `.scss` suffix, capturing the rest of the line.
+	@staticmethod
+	def _import_line(source: str, path: str) -> str | None:
+		pattern = re.compile(r'^\s*@import\s+"' + re.escape(path) + r'(?:\.scss)?"\s*;(.*)$', re.M)
+		match = pattern.search(source)
+		return match.group(1) if match else None
+
+	# Imports the fork adds to the website bundle; each must stay AND stay tagged.
+	FORK_ONLY_IMPORTS = (
+		"/assets/frappe/css/fonts/inter/inter.css",
+		"../common/css_variables",
+		"../calendar-base",
+		"web_sidebar",
+	)
+
+	def _website_index(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/scss/website/index.scss"
+		return path.read_text(encoding="utf-8")
+
+	def test_website_bundle_keeps_fork_only_imports(self):
+		source = self._website_index()
+		for path in self.FORK_ONLY_IMPORTS:
+			self.assertIsNotNone(
+				self._import_line(source, path),
+				f'@dokos: website/index.scss must @import "{path}" — it is a fork-only import '
+				"that exists in no upstream website bundle, so a port written against upstream's "
+				"file silently drops it.",
+			)
+
+	def test_website_bundle_fork_imports_keep_dokos_marker(self):
+		source = self._website_index()
+		for path in self.FORK_ONLY_IMPORTS:
+			trailer = self._import_line(source, path)
+			self.assertIsNotNone(trailer, f'@dokos: website/index.scss must @import "{path}".')
+			self.assertIn(
+				"@dokos",
+				trailer,
+				f'@dokos: the `@import "{path}"` line in website/index.scss must keep its '
+				"`// @dokos` marker. Dropping the tag leaves the import looking like plain "
+				"upstream code, and the next refactor removes it for real.",
+			)
+
+
 class TestDokosDeskBundleJs(FrappeTestCase):
 	"""@dokos: desk.bundle.js must keep its fork-only imports, and every import must resolve.
 

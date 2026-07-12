@@ -302,6 +302,18 @@ Desk bundle (desk.bundle.js — the JS twin of the SCSS bundle above)
   which was not in its base (fixed by rebasing onto develop, which carries 42611aa595).
   Fix = port the missing commit; never just delete the import.
 
+Website bundle (website/index.scss — the website twin of the two aggregators above)
+- website/index.scss carries 4 fork-only `// @dokos` imports (inter.css webfont,           -> HERE (TestDokosWebsiteBundleScss)
+  common/css_variables, calendar-base, web_sidebar) that no upstream website bundle has.
+  css_variables supplies $input-height and the --padding-* tokens; upstream loads it in
+  the desk bundle only.
+- Those imports must keep their `// @dokos` marker, not merely exist. The toast port       -> HERE (TestDokosWebsiteBundleScss)
+  (bec5191ab06446) rewrote `@import "../common/css_variables"; // @dokos` into an untagged
+  `@import "../common/css_variables.scss";` while legitimately dropping the neighbouring
+  `@import "../desk/toast"`. Nothing broke and every test still passed — only the tag was
+  lost, which is how a specificity really dies: the next refactor sees an upstream-looking
+  line and removes it. A presence-only assertion passes both ways, so assert the marker.
+
 Contacts (Address portal web list)
 - get_address_list appends a `disabled = 0` filter so the portal Address list never        -> HERE (TestDokosAddressListHidesDisabled)
   shows a customer's disabled addresses (origin 1e78ac35ba). Upstream frappe has no
@@ -434,7 +446,8 @@ Desk theme / SCSS (recorded, not all guarded)
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosInteractionComposer, TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
-                          TestDokosListLayoutActiveLabel, TestDokosDeskTheme
+                          TestDokosListLayoutActiveLabel, TestDokosDeskTheme,
+                          TestDokosDeskBundleJs, TestDokosWebsiteBundleScss
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled
@@ -483,6 +496,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosTimelineEmailStatusBadge,
+	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootDodockFeatures,
@@ -556,6 +570,7 @@ __all__ = [
 	"TestDokosTranslationLanguageDetection",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosWebFormValidateHook",
+	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",
 	"TestWebFormModuleImports",

@@ -18,6 +18,15 @@ import "./frappe/ui/components/avatar.js";
 import "./frappe/ui/components/alert.js";
 import "./frappe/ui/components/breadcrumbs.js";
 import "./frappe/ui/components/toast.js";
+import "./frappe/ui/components/dropdown.js";
+import "./frappe/ui/components/context_menu.js";
+import "./frappe/ui/components/tooltip.js";
+import "./frappe/ui/components/popover.js";
+import "./frappe/ui/components/hover_card.js";
+import "./frappe/ui/components/tabs.js";
+import "./frappe/ui/components/tab_buttons.js";
+import "./frappe/ui/components/progress.js";
+import "./frappe/ui/components/empty_state.js";
 
 import "./frappe/utils/common.js";
 import "./frappe/ui/messages.js";

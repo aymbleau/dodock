@@ -1,4 +1,4 @@
-import { safe_attrs } from "./utils.js";
+import { safe_attrs, safe_href } from "./utils.js";
 
 frappe.provide("frappe.ui");
 
@@ -6,7 +6,7 @@ frappe.provide("frappe.ui");
  * @typedef {Object} BreadcrumbItem
  * @property {string} [label] Text of the crumb. HTML-escaped.
  * @property {string} [href] Renders the crumb as a link.
- * @property {function} [onclick] Click handler (element form only).
+ * @property {function} [onclick] Click handler (element form only). Renders the crumb as a button; with neither href nor onclick it's plain text.
  * @property {string} [prefix] Lucide icon name shown before the label.
  * @property {string} [suffix] Lucide icon name shown after the label.
  * @property {string} [title] Tooltip; becomes the aria-label when the crumb has no label (icon-only).
@@ -18,16 +18,6 @@ frappe.provide("frappe.ui");
  * @property {string} [css_class] Extra CSS classes.
  * @property {Object<string, string|true>} [attrs] Extra attributes.
  */
-
-// javascript:/data: links run code — escaping can't help, so refuse them
-function safe_href(href) {
-	if (!href) return null;
-	if (/^\s*(javascript|data|vbscript):/i.test(href)) {
-		console.warn(`frappe.ui.breadcrumbs: refusing unsafe href "${href}"`);
-		return null;
-	}
-	return href;
-}
 
 /**
  * Espresso breadcrumbs (`.es-breadcrumbs`) as a markup string.
@@ -58,7 +48,7 @@ function breadcrumbs_html(opts = {}) {
 	const crumbs = items
 		.map((item, i) => {
 			const last = i === items.length - 1;
-			const href = safe_href(item.href);
+			const href = safe_href(item.href, "breadcrumbs");
 			// no label span when there is no label — an empty span is still a
 			// flex item and would get its own share of the gap
 			const label = item.label
@@ -81,9 +71,13 @@ function breadcrumbs_html(opts = {}) {
 				}
 			}
 
+			// a crumb with nothing to do is plain text — a button that does
+			// nothing would still be announced as clickable by screen readers
 			const inner = href
 				? `<a class="es-breadcrumbs__item" href="${escape(href)}"${extra}>${content}</a>`
-				: `<button class="es-breadcrumbs__item" type="button"${extra}>${content}</button>`;
+				: item.onclick
+				? `<button class="es-breadcrumbs__item" type="button"${extra}>${content}</button>`
+				: `<span class="es-breadcrumbs__item"${extra}>${content}</span>`;
 			return `<li>${inner}</li>`;
 		})
 		.join("");

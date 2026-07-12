@@ -2064,24 +2064,42 @@ def validate_permissions(doctype, for_remove=False, alert=False):
 					title=_("Permissions Error"),
 				)
 
-	# `if_owner` is only honoured at permlevel 0. Clear it at higher levels, where it is
-	# ignored, then drop any row that becomes an exact duplicate of another.
+	# `if_owner` is only honoured at permlevel 0 — get_role_permissions() filters on
+	# `permlevel == 0`, and Meta.get_permlevel_access() never looks at it. Clear it above that
+	# level, then collapse each (role, permlevel) group into a single rule.
+	#
+	# @dokos: the group is collapsed by *unioning* its rights, not by dropping rows that happen
+	# to be byte-identical. The fork ships an extra DocPerm right, `mask` (origin de9df47c95),
+	# which Meta.get_masked_fields() resolves at permlevel > 0 — so the two rows of a group
+	# routinely differ by exactly one right, are therefore not identical, and would both survive
+	# a value-based dedup only to collide in check_double() ("Only one rule allowed with the same
+	# Role, Level and If Owner") once if_owner is equalized -> the DocType becomes unsaveable.
+	# Unioning is access-preserving: get_permlevel_access() already ORs each right across rows.
+	# Keep this in step with the clear_if_owner_above_permlevel_zero patch, which unions too.
 	for d in permissions:
 		if cint(d.permlevel) > 0 and d.if_owner:
 			d.if_owner = 0
 
-	seen = []
-	deduped = []
+	collapsed = []
+	group_by_role_and_level = {}
 	for d in permissions:
-		comparable = d.as_dict(no_default_fields=True)
-		comparable.pop("name", None)
-		if comparable in seen:
+		if cint(d.permlevel) == 0:
+			collapsed.append(d)
 			continue
-		seen.append(comparable)
-		deduped.append(d)
 
-	if len(deduped) != len(permissions):
-		doctype.set("permissions", deduped)
+		key = (d.role, cint(d.permlevel))
+		target = group_by_role_and_level.get(key)
+		if target is None:
+			group_by_role_and_level[key] = d
+			collapsed.append(d)
+			continue
+
+		for df in d.meta.fields:
+			if df.fieldtype == "Check" and df.fieldname != "if_owner" and d.get(df.fieldname):
+				target.set(df.fieldname, 1)
+
+	if len(collapsed) != len(permissions):
+		doctype.set("permissions", collapsed)
 		permissions = doctype.get("permissions")
 
 	for d in permissions:

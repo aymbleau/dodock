@@ -63,8 +63,12 @@
 		</span>
 		<span class="actions" style="flex-shrink: 0">
 			{% if (doc._doc_status && doc._doc_status_indicator) { %}
+			<!-- @dokos: email delivery status. label_class keeps the pre-migration behaviour —
+			     on mobile the actions row is cramped, so only the coloured pill (+ tooltip)
+			     shows and the status text is hidden. -->
 			{%= frappe.ui.badge.html({
 				label: __(doc._doc_status),
+				label_class: "hidden-xs small",
 				theme: doc._doc_status_indicator,
 				title: __(doc._doc_status),
 				attrs: { style: "order: -1" },

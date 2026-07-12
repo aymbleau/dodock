@@ -12,6 +12,9 @@ frappe.provide("frappe.ui");
  * @property {"sm"|"md"|"lg"} [size="md"]
  * @property {"solid"|"subtle"|"outline"|"ghost"} [variant="subtle"]
  * @property {string} [css_class] Extra CSS classes.
+ * @property {string} [label_class] Classes for a span wrapping the label. Without it the label is a
+ * bare text node, which CSS cannot target — pass this to style or hide the text while keeping the
+ * pill visible (e.g. "hidden-xs" to drop the text on mobile).
  * @property {Object<string, string|true>} [attrs] Extra attributes, e.g. { "data-testid": "status" }.
  */
 
@@ -56,7 +59,12 @@ function badge_html(opts = {}) {
 	const classes = escape(["es-badge", opts.css_class].filter(Boolean).join(" "));
 	const attr_str = attrs.length ? " " + attrs.join(" ") : "";
 	const icon = icon_name ? frappe.utils.icon(icon_name, "sm", "", "", "", true) : "";
-	return `<span class="${classes}"${attr_str}>${icon}${escape(opts.label || "")}</span>`;
+	const text = escape(opts.label || "");
+	// a bare text node can't be targeted by CSS; wrap it only when the caller needs a handle on it
+	const label = opts.label_class
+		? `<span class="${escape(opts.label_class)}">${text}</span>`
+		: text;
+	return `<span class="${classes}"${attr_str}>${icon}${label}</span>`;
 }
 
 /**

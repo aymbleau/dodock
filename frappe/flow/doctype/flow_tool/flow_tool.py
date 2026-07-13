@@ -7,6 +7,7 @@ import ast
 import re
 
 from flow.system_generated import block_delete, block_rename, validate_immutable
+from flow.utils.system_generated import block_delete, block_rename, validate_immutable
 
 import frappe
 from frappe import _

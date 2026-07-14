@@ -739,3 +739,54 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 			"given — a bare text node cannot be hidden by CSS, so the timeline email-status "
 			"badge would show its text on mobile.",
 		)
+
+
+class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
+	"""@dokos: the home breadcrumb is a desk-launcher toggle, not a link to /desk.
+
+	``clear()`` prepends a house icon (``.desk-icon``) to the breadcrumbs and
+	``setup_desk_icon_handler()`` binds the delegated click that opens
+	``frappe.desktop_launcher`` (launchpad.js). Both are fork-only; upstream's ``clear()`` just
+	empties the breadcrumb bar.
+
+	The workspace-rail port (#40829) deleted both blocks but left the
+	``this.setup_desk_icon_handler()`` call in ``update()`` — a TypeError on every breadcrumb
+	refresh, i.e. on every route change. Guarded as a pair so the call site can never outlive
+	its method again.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/breadcrumbs.js"
+		).read_text(encoding="utf-8")
+
+	def test_desk_icon_handler_is_defined_where_it_is_called(self):
+		self.assertIn(
+			"this.setup_desk_icon_handler();",
+			self.source,
+			"@dokos: update() must keep wiring the desk-icon click handler.",
+		)
+		self.assertIn(
+			"setup_desk_icon_handler() {",
+			self.source,
+			"@dokos: setup_desk_icon_handler() must stay defined — update() calls it on every "
+			"route change, so deleting it TypeErrors across the whole desk.",
+		)
+
+	def test_clear_prepends_the_desk_icon_breadcrumb(self):
+		self.assertRegex(
+			self.source,
+			r"append_breadcrumb_element\(null, frappe\.utils\.icon\(\"house\"\), \"desk-icon\"\)",
+			"@dokos: clear() must prepend the house breadcrumb (.desk-icon) — it is the only "
+			"entry point to the desktop launcher overlay.",
+		)
+
+	def test_handler_toggles_the_desktop_launcher(self):
+		self.assertIn(
+			"frappe.desktop_launcher.toggle();",
+			self.source,
+			"@dokos: clicking .desk-icon must toggle frappe.desktop_launcher (launchpad.js) "
+			"instead of navigating to /desk.",
+		)

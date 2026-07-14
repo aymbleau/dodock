@@ -600,5 +600,7 @@ add_to_apps_screen = [  # @dokos
 		"title": app_title,
 		"route": app_home,
 		"has_permission": "frappe.permissions.check_app_permission",
+		# Sort order on the apps (desktop) screen; lower shows first. The framework app is pinned last.
+		"sequence_id": 1000,
 	}
 ]

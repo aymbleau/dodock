@@ -97,20 +97,28 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 	The refactor that introduced ``DeskViews`` silently dropped two dokos behaviours:
 	- ``bootinfo.app_data.append(app_row)`` + the ``# @dokos`` sort in ``load_desktop_data``,
 	  which left ``app_data`` permanently empty and broke the app switcher / sidebar.
+
+	The workspace-rail port (#40829) hit the same block again: it garbled it into invalid
+	Python, renamed the framework app's title to "Framework" (dokos ships it as ``app_title``,
+	"Dodock") and collapsed the ``add_to_apps_screen`` loop to upstream's ``apps[0]``.
 	"""
 
 	def tearDown(self) -> None:
 		frappe.set_user("Administrator")
 
-	def test_app_data_is_populated_and_sorted(self):
-		"""@dokos: load_desktop_data must fill bootinfo.app_data (sorted by app_title)."""
-		frappe.set_user("Administrator")
-
+	def _load_desktop_data(self):
 		bootinfo = frappe._dict()
 		desk_views = DeskViews()
 		desk_views.build_entities()
 		desk_views.add_to_boot(bootinfo)
 		load_desktop_data(bootinfo)
+		return bootinfo
+
+	def test_app_data_is_populated_and_sorted(self):
+		"""@dokos: load_desktop_data must fill bootinfo.app_data (sorted by app_title)."""
+		frappe.set_user("Administrator")
+
+		bootinfo = self._load_desktop_data()
 
 		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
 		app_titles = [app["app_title"] for app in bootinfo.app_data]
@@ -119,3 +127,29 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 		frappe_app_title = frappe.get_hooks("app_title", app_name="frappe")[0]
 		self.assertIn(frappe_app_title, app_titles)
 		self.assertEqual(app_titles, sorted(app_titles), "app_data must be sorted by app_title")
+
+	def test_every_installed_app_gets_an_app_data_row(self):
+		"""@dokos: the workspace dock resolves an app's workspaces through app_data.
+
+		An app must get a row even when it declares no ``add_to_apps_screen`` entry —
+		``on_apps_screen`` then stays False, which is what keeps it off the apps screen.
+		"""
+		frappe.set_user("Administrator")
+
+		bootinfo = self._load_desktop_data()
+
+		app_names = {app["app_name"] for app in bootinfo.app_data}
+		for app in frappe.get_installed_apps():
+			self.assertIn(app, app_names, f"{app} has no bootinfo.app_data row")
+
+	def test_all_apps_screen_entries_are_surfaced(self):
+		"""@dokos: an app may register several add_to_apps_screen entries; upstream reads apps[0]."""
+		import inspect
+
+		source = inspect.getsource(load_desktop_data)
+		self.assertIn(
+			"for app_info in apps or [{}]:",
+			source,
+			"@dokos: load_desktop_data() must iterate every add_to_apps_screen entry, not just "
+			"apps[0] — the `or [{}]` fallback is what keeps hook-less apps in app_data.",
+		)

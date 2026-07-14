@@ -7,10 +7,6 @@ from typing import Literal
 from studio.constants import STANDARD_COMPONENT_NAMES
 from studio.utils import has_page_write_perm
 
-import frappe
-from frappe import _
-from frappe.model import display_fieldtypes, no_value_fields, table_fields
-
 
 @frappe.whitelist()
 def get_doctype_fields(doctype: str) -> list[dict]:

@@ -226,6 +226,17 @@ Document follow
   rewrote the insert as doc.save(ignore_permissions=ignore_permissions), and the
   whitelisted follow_document() passes False — upstream only bypasses on the
   assignment path, the fork bypasses on all of them.
+
+Web Form fixtures (request-data)
+- The "request-data" Web Form keeps the fork's public-facing routing and wording:               -> HERE (TestDokosRequestDataWebForm)
+  success_url "/" (the form is login_required: 0 — upstream's "/desk" dumps an anonymous
+  requester on the login-gated desk), title "Personal Data Download Request" and
+  button_label "Send". Upstream has had "/desk" / "Request Data" for years, so any port
+  that re-serializes this fixture drags them in. The "keep response agnostic" port (#40815)
+  did exactly that: its cherry-pick took upstream's whole file, keeping only button_label.
+  Web Form / DocType JSON fixtures carry no @dokos marker — the divergence is invisible to a
+  marker grep, so it is asserted here. The agnostic success_message *is* the port's intent
+  and is asserted as kept, so this guard cannot be "fixed" by reverting the port.
 """
 
 import json
@@ -1645,4 +1656,63 @@ class TestDokosFollowDocumentIgnorePermissions(FrappeTestCase):
 			"of the Document Follow row must stay unconditionally ignore_permissions=True "
 			"(origin dodock!9146); gating it on the session user's create permission raises "
 			"PermissionError and aborts the insert/like/comment/share that triggered it.",
+		)
+
+
+class TestDokosRequestDataWebForm(FrappeTestCase):
+	"""@dokos: the "request-data" Web Form keeps the fork's public routing and wording.
+
+	The form is ``login_required: 0`` — anyone can ask for their data. The fork therefore
+	sends them back to the website root on success; upstream's ``success_url`` of ``/desk``
+	drops an anonymous requester onto the login-gated desk. The fork also keeps the explicit
+	title "Personal Data Download Request" (upstream shortened it to "Request Data") and the
+	"Send" button label.
+
+	Upstream has carried ``/desk`` + "Request Data" for years, so *any* port that re-serializes
+	this fixture drags them in. The "keep response agnostic" port (#40815) did: its cherry-pick
+	replaced the whole file with upstream's, preserving only ``button_label``.
+
+	Web Form / DocType JSON fixtures carry no ``@dokos`` marker, so a marker grep cannot see
+	this — hence the explicit assertions. ``success_message`` is asserted to *stay* agnostic,
+	so this guard can never be satisfied by reverting the port itself.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		path = Path(frappe.get_app_path("frappe")) / "website/web_form/request_data/request_data.json"
+		cls.web_form = json.loads(path.read_text(encoding="utf-8"))
+
+	def test_success_url_stays_on_the_website(self):
+		self.assertEqual(
+			self.web_form.get("login_required"),
+			0,
+			"request-data is a public form — the routing assertion below depends on it.",
+		)
+		self.assertEqual(
+			self.web_form.get("success_url"),
+			"/",
+			"@dokos: request-data must route back to the website root on success. Upstream's "
+			'"/desk" sends an anonymous requester to the login-gated desk.',
+		)
+
+	def test_title_and_button_label_are_the_fork_wording(self):
+		self.assertEqual(
+			self.web_form.get("title"),
+			"Personal Data Download Request",
+			'@dokos: the fork keeps the explicit title (upstream shortened it to "Request Data").',
+		)
+		self.assertEqual(
+			self.web_form.get("button_label"),
+			"Send",
+			'@dokos: the fork keeps the "Send" button label (upstream: "Request Data").',
+		)
+
+	def test_success_message_stays_agnostic(self):
+		"""The point of #40815 — the fork must not leak whether the email is registered."""
+		self.assertEqual(
+			self.web_form.get("success_message"),
+			"If this email is registered with us, a download link will be sent to it.",
+			"The success message must not reveal whether the address is a known user "
+			"(port #40815). Restoring the fork's routing must not revert this.",
 		)

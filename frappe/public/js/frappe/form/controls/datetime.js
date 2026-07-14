@@ -13,33 +13,42 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		} else if (value.toLowerCase() === "now") {
 			value = frappe.datetime.now_datetime();
 		}
-
-		// show the value in the user's format/timezone
-		const user_value = this.format_for_input(value);
-		this.$input && this.$input.val(user_value);
-
-		// @dokos: keep the datepicker's internal selection in sync with the actual value.
-		// The control (and its datepicker) is reused across documents, so a stale
-		// selection from a previously-opened doc can otherwise persist even though
-		// the input text is correct (e.g. calendar slot -> Back -> new slot). Compare
-		// against the value in the *user* timezone (user_to_obj(user_value)); the raw
-		// system `value` would be mis-converted. See fix(datetime): sync datepicker
-		// selection with field value (bd357fbf43).
-		const date_obj = frappe.datetime.user_to_obj(user_value);
-		let should_refresh = false;
-		if (this.datepicker.selectedDates.length > 0) {
-			const selected_date = this.datepicker.selectedDates[0];
-			should_refresh = Math.abs(selected_date - date_obj) > 0;
-		} else {
-			should_refresh = true;
-		}
-
+		const should_refresh = this.last_value && this.last_value !== value;
+		value = this.format_for_input(value);
+		this.$input && this.$input.val(value);
 		if (should_refresh) {
-			// @dokos: guard the programmatic selectDate so onSelect doesn't fire a
-			// spurious "change" event (it would dirty the form and re-run handlers).
-			this._suppress_change = true;
-			this.datepicker.selectDate(date_obj);
-			this._suppress_change = false;
+			this.datepicker.selectDate(frappe.datetime.user_to_obj(value));
+		} else if (value) {
+			this.sync_datepicker_state(frappe.datetime.user_to_obj(value));
+		}
+	}
+
+	sync_datepicker_state(date) {
+		const selected_date = this.datepicker.selectedDates[0];
+		const last_selected_date = this.datepicker.lastSelectedDate;
+		const timepicker = this.datepicker.timepicker;
+		const date_value = date.getTime();
+		const has_stale_time =
+			timepicker &&
+			(Number(timepicker.hours) !== date.getHours() ||
+				Number(timepicker.minutes) !== date.getMinutes() ||
+				Number(timepicker.seconds) !== date.getSeconds());
+		const has_stale_state =
+			!selected_date ||
+			selected_date.getTime() !== date_value ||
+			!last_selected_date ||
+			last_selected_date.getTime() !== date_value ||
+			has_stale_time;
+
+		if (!has_stale_state) return;
+
+		this.datepicker.selectedDates = [date];
+		this.datepicker.lastSelectedDate = date;
+		this.datepicker.date = date;
+
+		if (timepicker) {
+			timepicker._setTime(date);
+			timepicker.update();
 		}
 	}
 

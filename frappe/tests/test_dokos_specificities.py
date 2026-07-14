@@ -27,6 +27,13 @@ Server Scripts / safe_exec
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
   which rebuilt the exec namespace from a fresh literal; server scripts calling
   frappe.redirect_to_message break with AttributeError on the safe namespace).
+- Every Meta handed to the sandbox is dehydrated through DehydratedMeta, which        -> HERE (TestDokosSafeDocMeta)
+  re-exposes the read-only field lookups (get_field/has_field/get_options/get_label)
+  over plain data, so print formats and server scripts can keep calling
+  meta.get_field(...) without a live Meta object reaching the sandbox. safer_get_meta()
+  does this for frappe.get_meta(); the SafeDoc backport (#40860) added a second door —
+  the SafeDoc.meta property — that returned a bare meta.as_dict(), a frappe._dict with no
+  field lookups, so doc.meta.get_field(...) died on "NoneType is not callable".
 
 Document lifecycle (data integrity / NF203 sealing)
 - Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
@@ -1419,3 +1426,53 @@ class TestDokosWorkspaceCustomizations(FrappeTestCase):
 			"@dokos: workspace.js get_pages()/reload() xcall get_workspace_sidebar_items; it must "
 			"stay whitelisted (the fork's sidebar architecture, not upstream get_workspaces).",
 		)
+
+
+class TestDokosSafeDocMeta(FrappeTestCase):
+	"""@dokos: Meta reaching the sandbox is always dehydrated through DehydratedMeta.
+
+	The fork never hands a live ``Meta`` object to server scripts / jinja: ``safer_get_meta()``
+	returns ``DehydratedMeta(meta.as_dict())`` (``# @dokos``), a dict-backed stand-in that
+	re-exposes the read-only lookups — ``get_field``, ``has_field``, ``get_options``,
+	``get_label`` — so print formats can still legitimately call ``meta.get_field(...)`` over
+	plain data.
+
+	The SafeDoc backport (#40860) introduced a *second* route to meta — the ``SafeDoc.meta``
+	property, reachable as ``doc.meta`` on everything ``frappe.get_doc()`` returns inside the
+	sandbox — and had it return a bare ``meta.as_dict()``. That is a ``frappe._dict`` with no
+	field lookups, and ``_dict.__getattr__`` answers None for an unknown key, so
+	``doc.meta.get_field("x")`` dies on ``TypeError: 'NoneType' object is not callable`` while
+	``frappe.get_meta(dt).get_field("x")`` works: same data, two different contracts.
+
+	This guard fails if either door stops dehydrating through DehydratedMeta.
+	"""
+
+	def test_safedoc_meta_supports_field_lookups(self):
+		from frappe.utils.safe_exec import DehydratedMeta, SafeDoc
+
+		doc = SafeDoc({"doctype": "User", "name": "Administrator"})
+
+		self.assertIsInstance(
+			doc.meta,
+			DehydratedMeta,
+			"@dokos: SafeDoc.meta must dehydrate through DehydratedMeta, like safer_get_meta() "
+			"does — a bare meta.as_dict() has no get_field()/get_label() for print formats.",
+		)
+
+		df = doc.meta.get_field("email")
+		self.assertTrue(
+			df and df.get("fieldname") == "email",
+			"@dokos: doc.meta.get_field(...) must keep working inside the sandbox.",
+		)
+
+	def test_safer_get_meta_still_dehydrates(self):
+		from frappe.utils.safe_exec import DehydratedMeta, safer_get_meta
+
+		meta = safer_get_meta("User")
+		self.assertIsInstance(
+			meta,
+			DehydratedMeta,
+			"@dokos: frappe.get_meta() in the sandbox must return a DehydratedMeta, never a live "
+			"Meta object (origin: the dehydration of the safe namespace).",
+		)
+		self.assertEqual(meta.get_field("email").get("fieldname"), "email")

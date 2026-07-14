@@ -1473,6 +1473,43 @@ class TestDBQuery(IntegrationTestCase):
 			)
 			self.assertTrue(any(r.name == self.user for r in rows))
 
+	def test_permission_query_condition_supports_pypika_subquery(self):
+		"""A hook criterion that wraps a *subquery* must render as valid SQL too.
+
+		pypika only parenthesises a nested QueryBuilder when it renders it as a subquery, so
+		`ExistsCriterion` rendered standalone used to come out as `EXISTS SELECT ...` -- which
+		MariaDB rejects (1064). The outer query passes that flag when it renders the criterion
+		itself, so the qb path never saw this; the legacy path renders standalone and did.
+		A flat `Field == value` criterion cannot catch it -- it has no nested query to wrap.
+		"""
+		from frappe.desk.doctype.dashboard_settings.dashboard_settings import (
+			create_dashboard_settings,
+		)
+		from frappe.model.db_query import DatabaseQuery
+
+		self.user = "test@example.com"
+		create_dashboard_settings(self.user)
+
+		with self.patch_hooks(
+			{
+				"permission_query_conditions": {
+					"Dashboard Settings": ["frappe.tests.test_query.test_permission_hook_subquery_criterion"]
+				}
+			}
+		):
+			db_query = DatabaseQuery("Dashboard Settings", user=self.user)
+			conditions = db_query.get_permission_query_conditions()
+
+			# the nested SELECT must be parenthesised -- `EXISTS SELECT ...` is a syntax error
+			self.assertIn("EXISTS (SELECT", conditions.upper().replace("EXISTS  (", "EXISTS ("))
+
+			# and the whole thing must execute, not just look right
+			rows = frappe.db.sql(
+				f"SELECT name FROM `tabDashboard Settings` WHERE {conditions}",
+				as_dict=True,
+			)
+			self.assertTrue(any(r.name == self.user for r in rows))
+
 	def test_permission_criterion_escapes_values_safely(self):
 		"""Values inside a pypika permission criterion must be driver-escaped, not inlined raw.
 

@@ -2861,6 +2861,19 @@ def test_permission_hook_criterion(user):
 	return DashboardSettings.name == user
 
 
+# This hook returns a criterion that *wraps a subquery* (correlated to the outer table), the
+# shape real hooks use to express "row is unrestricted, or restricted to something I may see"
+# -- e.g. erpnext's Company Restriction. A flat `Field == value` criterion renders the same
+# either way, so only this shape exercises the subquery parenthesising in the legacy path.
+def test_permission_hook_subquery_criterion(user, doctype=None):
+	from pypika.terms import Bracket, ExistsCriterion
+
+	DashboardSettings = frappe.qb.DocType("Dashboard Settings")
+	User = frappe.qb.DocType("User")
+	matching_user = frappe.qb.from_(User).select(User.name).where(User.name == DashboardSettings.name)
+	return Bracket(ExistsCriterion(matching_user))
+
+
 # Used to simulate "user cannot see any row of this doctype" for LinkTableField tests.
 def test_deny_all_permission_hook(user, doctype=None):
 	return "1=0"

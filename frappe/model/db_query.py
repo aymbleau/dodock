@@ -1348,7 +1348,14 @@ from {tables}
 
 		quote_char = "`" if frappe.db.db_type == "mariadb" else '"'
 		param_wrapper = NamedParameterWrapper()
-		sql = criterion.get_sql(with_namespace=True, quote_char=quote_char, param_wrapper=param_wrapper)
+		# subquery=True: pypika only parenthesises a nested QueryBuilder when it is rendered as a
+		# subquery. Without it a term wrapping a query -- e.g. ExistsCriterion, as used by the
+		# Company Restriction permission hook -- renders as `EXISTS SELECT ...` and MariaDB
+		# rejects the statement (1064). The outer query supplies this flag when *it* renders the
+		# criterion; rendering standalone here, we have to supply it ourselves.
+		sql = criterion.get_sql(
+			with_namespace=True, quote_char=quote_char, subquery=True, param_wrapper=param_wrapper
+		)
 		for key, value in param_wrapper.get_parameters().items():
 			sql = sql.replace(f"%({key})s", frappe.db.escape(value))
 		return sql

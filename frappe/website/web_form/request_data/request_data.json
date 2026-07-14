@@ -39,8 +39,8 @@
  "show_list": 0,
  "show_sidebar": 0,
  "success_message": "If this email is registered with us, a download link will be sent to it.",
- "success_url": "/desk",
- "title": "Request Data",
+ "success_url": "/",
+ "title": "Personal Data Download Request",
  "web_form_fields": [
   {
    "allow_read_on_all_link_options": 0,

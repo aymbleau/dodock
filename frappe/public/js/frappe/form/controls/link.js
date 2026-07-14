@@ -937,9 +937,6 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			return obj;
 		};
 
-		// @dokos
-		this.apply_link_field_filters();
-
 		if (this.get_query || this.df.get_query) {
 			var get_query = this.get_query || this.df.get_query;
 			if ($.isPlainObject(get_query)) {
@@ -1001,29 +998,18 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			if (!args.filters) args.filters = {};
 			$.extend(args.filters, this.df.filters);
 		}
+
+		if (this.df.link_filters && !!this.df.link_filters.length) {
+			args.filters = { ...(args.filters || {}), ...this.apply_link_field_filters() };
+		}
 	}
 
 	apply_link_field_filters() {
-		// @dokos
-		if (!this.df.link_filters || this.df.get_query) {
-			return; // Don't override custom query
-		}
-
-		let link_filters = this.df.link_filters;
-		if (typeof link_filters == "string") {
-			link_filters = JSON.parse(link_filters);
-		}
-
-		let filters = this.parse_filters(link_filters);
-
-		const query_filters = this.get_query?.()?.filters || {};
-		if (query_filters) {
-			filters = { ...query_filters, ...filters };
-		}
-
-		if (filters?.length) {
-			// take filters from the link field and add to the query
-			this.get_query = () => ({ filters });
+		try {
+			return this.parse_filters(JSON.parse(this.df.link_filters));
+		} catch (e) {
+			console.error("Invalid link_filters JSON:", this.df.link_filters, e);
+			return {};
 		}
 	}
 

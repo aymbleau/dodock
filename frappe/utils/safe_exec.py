@@ -216,7 +216,12 @@ class SafeDoc(frappe._dict):
 		if not isinstance(doctype, str):
 			return None
 		meta = frappe.get_meta(doctype)
-		return meta.as_dict() if meta else None
+		# @dokos: dehydrate through DehydratedMeta, exactly as safer_get_meta() does for
+		# frappe.get_meta() in the sandbox, so `doc.meta.get_field(...)` keeps working in server
+		# scripts and print formats. A bare as_dict() is a frappe._dict with no field lookups,
+		# and _dict returns None for an unknown attribute — so get_field() would not raise
+		# AttributeError, it would blow up on "NoneType is not callable".
+		return DehydratedMeta(meta.as_dict()) if meta else None
 
 	def get_formatted(
 		self,

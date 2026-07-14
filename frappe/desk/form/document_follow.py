@@ -93,7 +93,14 @@ def _follow_document(
 	if not is_document_followed(doctype, doc_name, user):
 		doc = frappe.new_doc("Document Follow")
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
-		doc.save(ignore_permissions=ignore_permissions)
+		# @dokos: creating the Document Follow bookkeeping row is never gated on the session
+		# user's create permission on Document Follow — only System Manager and Desk User hold
+		# it. The readability of the followed document is already checked above; without this,
+		# a Website User who follows a document they can read (on insert / like / comment /
+		# share, per their follow_* user settings) gets a PermissionError that aborts the whole
+		# operation. Upstream only bypasses this on the assignment path (#40503); the fork has
+		# always bypassed it on all of them.
+		doc.save(ignore_permissions=True)
 		frappe.toast(_("Following document {0}").format(doc_name))
 		return doc
 

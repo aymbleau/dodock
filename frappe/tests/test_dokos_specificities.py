@@ -211,6 +211,21 @@ Desk workspace view (workspace.js — reconciled against frappe version-16)
   default page; and context-scoped set_title(__(title, null, "Workspace")). The port that added
   version-16's is_mobile menu restructure (1ea2812142) left a JS SyntaxError in the ellipsis
   create_menu (orphaned condition: + stray brace); repaired to match version-16's structure.
+
+Document follow
+- follow_document() accepts `throw` and toasts instead of failing silently (origin           -> HERE (TestDokosFollowDocumentThrow)
+  19aa682a72), so the desk Follow button can tell the user why following did not
+  happen while server-side auto-follow stays quiet. The auto-assignment backport
+  #40765 dropped the parameter from both signatures while leaving the four
+  `if throw:` guards in the body -> NameError on every early-return path.
+- The Document Follow row is inserted with ignore_permissions=True unconditionally         -> HERE (TestDokosFollowDocumentIgnorePermissions)
+  (origin dodock!9146). Only System Manager / Desk User hold create on Document
+  Follow, so gating the insert on the session user's permission breaks every
+  auto-follow path a Website User can reach (insert / like / comment / share) with
+  a PermissionError that aborts the triggering operation. The same #40765 backport
+  rewrote the insert as doc.save(ignore_permissions=ignore_permissions), and the
+  whitelisted follow_document() passes False — upstream only bypasses on the
+  assignment path, the fork bypasses on all of them.
 """
 
 import json
@@ -1560,4 +1575,74 @@ class TestDokosFollowDocumentThrow(FrappeTestCase):
 			False,
 			"@dokos: `throw` must default to False so server-side auto-follow (insert/like/"
 			"share/comment) stays silent — that is the whole point of origin 19aa682a72.",
+		)
+
+
+class TestDokosFollowDocumentIgnorePermissions(FrappeTestCase):
+	"""@dokos: creating the Document Follow row always bypasses permissions (origin dodock!9146).
+
+	`Document Follow` grants create only to System Manager and Desk User, so a Website User
+	holds none. The fork therefore inserts the follow row with `ignore_permissions=True`
+	unconditionally (`doc.flags.ignore_permissions = True  # @dokos`) — the readability of the
+	*followed* document is already checked just above, so the row itself is pure bookkeeping.
+
+	The auto-assignment backport #40765 split the function into `follow_document` +
+	`_follow_document(..., ignore_permissions=...)` and rewrote the insert as
+	`doc.save(ignore_permissions=ignore_permissions)`, with the whitelisted `follow_document`
+	passing `ignore_permissions=False`. Upstream only ever bypasses on the *assignment* path;
+	the fork bypasses on all of them. So every non-assignment auto-follow path a Website User
+	can reach — document insert (`model/document.py`), like (`desk/like.py`), comment
+	(`desk/form/utils.py`) and share (`share.py`), each gated on their `follow_*` user setting
+	— would raise PermissionError and abort the whole operation, not just the follow.
+
+	The MR's own test only exercised the assign path with `ignore_permissions=True`, which
+	bypasses regardless, so it stayed green. This one drives the path that actually broke.
+	"""
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_website_user_can_follow_a_readable_document(self):
+		from frappe.desk.form.document_follow import follow_document
+
+		web_user = "dokos_follow_guard@example.com"
+		if frappe.db.exists("User", web_user):
+			frappe.delete_doc("User", web_user, force=True, ignore_permissions=True)
+
+		user = frappe.new_doc("User")
+		user.update(
+			{
+				"email": web_user,
+				"first_name": "Dokos Follow Guard",
+				"user_type": "Website User",
+				"send_welcome_email": 0,
+				"document_follow_notify": 1,
+			}
+		)
+		user.insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "User", web_user, force=True, ignore_permissions=True)
+
+		self.assertFalse(
+			frappe.permissions.has_permission("Document Follow", "create", user=web_user),
+			"test fixture assumption broken: a Website User is expected to hold no create "
+			"permission on Document Follow — that is what makes this test discriminating.",
+		)
+
+		event = frappe.get_doc(
+			{"doctype": "Event", "subject": "dokos follow guard", "starts_on": "2026-01-01 10:00:00"}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Event", event.name, force=True, ignore_permissions=True)
+
+		# the followed document must be readable by the user — that check is upstream's, and stays
+		frappe.share.add("Event", event.name, web_user, read=1)
+
+		frappe.set_user(web_user)
+		follow = follow_document("Event", event.name, web_user)
+
+		self.assertTrue(
+			follow,
+			"@dokos: a Website User must be able to follow a document they can read. The insert "
+			"of the Document Follow row must stay unconditionally ignore_permissions=True "
+			"(origin dodock!9146); gating it on the session user's create permission raises "
+			"PermissionError and aborts the insert/like/comment/share that triggered it.",
 		)

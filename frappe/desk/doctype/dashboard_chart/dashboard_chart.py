@@ -48,7 +48,7 @@ def get_permission_query_conditions(user):
 	]
 
 	if allowed_doctypes:
-		doctype_condition = "`tabDashboard Chart`.`document_type` in ({allowed_doctypes})".format(
+		doctype_condition = "`tabDashboard Chart`.`document_type` in ({allowed_doctypes}) OR `tabDashboard Chart`.`parent_document_type` in ({allowed_doctypes})".format(
 			allowed_doctypes=",".join(allowed_doctypes)
 		)
 	if allowed_reports:
@@ -83,8 +83,8 @@ def has_permission(doc, ptype, user):
 		if doc.report_name in DeskViews.get_allowed_report_names(user=user):
 			return True
 	else:
-		allowed_doctypes = get_doctypes_with_read(user)
-		if doc.document_type in allowed_doctypes:
+		allowed_doctypes = frappe.permissions.get_doctypes_with_read()
+		if doc.document_type in allowed_doctypes or doc.parent_document_type in allowed_doctypes:
 			return True
 
 	return False

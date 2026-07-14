@@ -237,8 +237,19 @@ Web Form fixtures (request-data)
   Web Form / DocType JSON fixtures carry no @dokos marker — the divergence is invisible to a
   marker grep, so it is asserted here. The agnostic success_message *is* the port's intent
   and is asserted as kept, so this guard cannot be "fixed" by reverting the port.
+
+DocType export (deferred file writes)
+- DocType.on_update defers the developer-mode file writes (export_doc /                     -> HERE (TestDokosDeferredDocTypeExport)
+  make_controller_template / set_base_class_for_controller / export_types_to_controller)
+  to request.after_response, so the client can sync the saved doc before the files are
+  written (origin 2bd8ddcfea). The module-change warning port (#40536) was written against
+  an export block that still called the four exporters inline, and its cherry-pick replaced
+  the whole block with that older form -> every DocType save in developer mode writes its
+  files inside the request again. warn_on_module_change() must stay *outside* the deferred
+  closure: msgprint() only reaches the client while the response is still being built.
 """
 
+import inspect
 import json
 import re
 from pathlib import Path
@@ -1715,4 +1726,62 @@ class TestDokosRequestDataWebForm(FrappeTestCase):
 			"If this email is registered with us, a download link will be sent to it.",
 			"The success message must not reveal whether the address is a known user "
 			"(port #40815). Restoring the fork's routing must not revert this.",
+		)
+
+
+class TestDokosDeferredDocTypeExport(FrappeTestCase):
+	"""@dokos: DocType.on_update defers its developer-mode file writes to after_response.
+
+	Origin 2bd8ddcfea ("fix: defer DocType exports until after save response"): the four
+	exporters (``export_doc``, ``make_controller_template``, ``set_base_class_for_controller``,
+	``export_types_to_controller``) are wrapped in a closure handed to
+	``request.after_response`` when one is available, so the client can sync the saved doc
+	before the files land on disk. Only the no-request path (bench, migrate, tests) exports
+	inline.
+
+	The module-change warning port (#40536) was written against the *older* upstream block,
+	which called the four exporters inline, and its cherry-pick brought that block back
+	wholesale — silently reverting the deferral for every DocType save in developer mode.
+
+	``warn_on_module_change()`` must sit *before* the closure, not inside it: it emits a
+	``frappe.msgprint(..., alert=True)``, and messages queued after the response has been
+	built never reach the client.
+	"""
+
+	def _on_update_source(self):
+		from frappe.core.doctype.doctype.doctype import DocType
+
+		return inspect.getsource(DocType.on_update)
+
+	def test_export_is_deferred_to_after_response(self):
+		source = self._on_update_source()
+
+		self.assertIn(
+			"def export_doctype_files():",
+			source,
+			"@dokos: the DocType exporters must stay wrapped in a closure so they can be "
+			"deferred (origin 2bd8ddcfea) — an inline call block means an upstream port "
+			"clobbered the deferral.",
+		)
+		self.assertIn(
+			"request.after_response.add(export_doctype_files)",
+			source,
+			"@dokos: DocType file writes must be handed to request.after_response, so the "
+			"client can sync the saved doc before the files are written.",
+		)
+
+	def test_module_change_warning_is_not_deferred(self):
+		source = self._on_update_source()
+
+		self.assertEqual(
+			source.count("self.warn_on_module_change()"),
+			1,
+			"warn_on_module_change() must be called exactly once in on_update.",
+		)
+		self.assertLess(
+			source.index("self.warn_on_module_change()"),
+			source.index("def export_doctype_files():"),
+			"@dokos: warn_on_module_change() must run *before* the deferred export closure. "
+			"Inside it, its msgprint(alert=True) is queued after the response is built and "
+			"the user never sees the leftover-files warning.",
 		)

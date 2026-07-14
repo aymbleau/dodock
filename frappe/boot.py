@@ -321,24 +321,26 @@ def load_desktop_data(bootinfo):
 				)
 				continue
 
-			# A workspace belongs to this app if its module is the app's (standard, app-shipped
-			# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
-			# left join so module-less custom workspaces aren't dropped, and keep only public ones --
-			# private workspaces are surfaced separately by the selector's private listing.
-			workspaces = [
-				r[0]
-				for r in (
-					frappe.qb.from_(Workspace)
-					.left_join(Module)
-					.on(Workspace.module == Module.name)
-					.select(Workspace.name)
-					.where(
-						((Module.app_name == app_name) | (Workspace.app == app_name))
-						& (Workspace.public == 1)
-					)
-					.run()
+		# A workspace belongs to this app if its module is the app's (standard, app-shipped
+		# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
+		# left join so module-less custom workspaces aren't dropped, and keep only public ones --
+		# private workspaces are surfaced separately by the selector's private listing. Ordered by
+		# `sequence_id` so the dock lists them in the workspace record's configured order.
+		workspaces = [
+			r[0]
+			for r in (
+				frappe.qb.from_(Workspace)
+				.left_join(Module)
+				.on(Workspace.module == Module.name)
+				.select(Workspace.name)
+				.where(
+					((Module.app_name == app_name) | (Workspace.app == app_name)) & (Workspace.public == 1)
 				)
-			]
+				.orderby(Workspace.sequence_id)
+				.run()
+			)
+			if r[0] in allowed_pages
+		]
 
 		# Fold in workspaces that companion apps pinned to this app's rail (see get_app_rail_map).
 		# They are permission-filtered like the app's own workspaces and de-duplicated, so the dock

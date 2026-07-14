@@ -239,7 +239,10 @@ frappe.views.KanbanView = class KanbanView extends frappe.views.ListView {
 			title: col.column_name,
 			status: col.status,
 			order: col.order,
-			indicator: col.indicator || "gray",
+			// @dokos: fork default indicator is Beige (Kanban Board Column.indicator defaults to
+			// "Beige", --bg-beige is a dodock token), not upstream's gray. Coercing to "gray" here
+			// would also pre-empt the `|| "beige"` fallback in kanban_board.bundle.js.
+			indicator: col.indicator || "beige",
 		}));
 	}
 

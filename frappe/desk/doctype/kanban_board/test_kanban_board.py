@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import frappe
+from frappe.desk.doctype.kanban_board import kanban_board as kb
 from frappe.desk.doctype.kanban_board.kanban_board import (
 	get_kanban_board_data,
 	get_kanban_column_order_and_index,

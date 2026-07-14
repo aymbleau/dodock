@@ -366,6 +366,27 @@ List view (saved layouts dropdown) — JS, guarded via source-read test
   survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
   stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
 
+Kanban board (JS, guarded via source-read tests)
+- The Kanban vuex `store` is a module-level singleton shared by every board instance, so    -> HERE (TestDokosKanban
+  a `store.watch()` outlives the board that registered it. Two fork commits fix the leak:       WatcherTeardown)
+  9c8e3aac3e added `self.unwatchers` + the per-column `self.unwatch` handle, and 8a5d1abc87
+  added the module-level `active_board` so an *abandoned* board (re-render / board switch)
+  is torn down too. None of it is marked, and upstream has no equivalent. The pagination
+  port #40343 rewrote the region against upstream's copy: it resurrected upstream's pre-fix
+  `columns_unwatcher` and dropped `let active_board`, `self.teardown()`, the column teardown
+  in make_columns() and the column's `self.unwatch` — while KEEPING the
+  `active_board && active_board.teardown()` call site. The bundle is an ES module (strict
+  mode), so reading the undeclared `active_board` is a ReferenceError on the FIRST init() ->
+  the Kanban board does not render at all. Restored + re-tagged.
+- An unset column indicator falls back to *beige*, not upstream's gray: `Beige` is the      -> HERE (TestDokosKanban
+  default of Kanban Board Column.indicator, a fork-only entry in that field's options,          IndicatorDefault)
+  and `--bg-beige` is a dodock token (origin d3260d1bf0). #40343 added three NEW default
+  sites all written against upstream (`|| "gray"`): map_kanban_board_columns(), the
+  make_columns() fast path and apply_column_indicator(). The pre-existing `|| "beige"` kept
+  its `// @dokos` marker and so passed a marker grep — but map_kanban_board_columns() runs
+  UPSTREAM of it and coerces the value to "gray" first, leaving the marked line inert. This
+  is the Mode-B shape worth remembering: the marker survives, the behaviour does not.
+
 Bench CLI commands (translate)
 - frappe.commands.translate keeps `cleanup-translations` (--app/--lang, APP_MAPPING       -> HERE (TestDokosTranslateCommands)
   fork app-name mapping) distinct from the deprecated `import-translations` stub. The
@@ -446,7 +467,8 @@ Desk theme / SCSS (recorded, not all guarded)
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosInteractionComposer, TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
-                          TestDokosListLayoutActiveLabel, TestDokosDeskTheme,
+                          TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
+                          TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
@@ -492,6 +514,8 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDesktopOpenCount,
 	TestDokosGridRowSpecificities,
 	TestDokosInteractionComposer,
+	TestDokosKanbanIndicatorDefault,
+	TestDokosKanbanWatcherTeardown,
 	TestDokosListLayoutActiveLabel,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -543,6 +567,8 @@ __all__ = [
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
+	"TestDokosKanbanIndicatorDefault",
+	"TestDokosKanbanWatcherTeardown",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosLoadTranslationsSeedsContext",

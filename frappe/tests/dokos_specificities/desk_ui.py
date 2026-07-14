@@ -256,6 +256,166 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 		)
 
 
+class TestDokosKanbanWatcherTeardown(FrappeTestCase):
+	"""@dokos: the Kanban board tears down its vuex store watchers when it is replaced.
+
+	The Kanban ``store`` is a module-level singleton shared by every board instance, so a
+	``store.watch()`` registered by a board outlives the board itself. Two fork commits fixed
+	the resulting leak: 9c8e3aac3e ("unsubscribe store watchers to stop memory leak on
+	re-render") introduced ``self.unwatchers`` / per-column ``self.unwatch``, and 8a5d1abc87
+	("tear down watchers of replaced board instances") added the module-level ``active_board``
+	handle so an *abandoned* board (re-render, or switching boards) is torn down too.
+	Upstream has no equivalent — none of it carries an ``@dokos`` marker on the call sites.
+
+	The Kanban pagination port (#40343) rewrote this region against upstream's copy: it
+	resurrected upstream's pre-fix ``columns_unwatcher`` variable and dropped the
+	``let active_board`` declaration, the ``self.teardown()`` definition, the column
+	teardown in ``make_columns()`` and the column's ``self.unwatch`` handle — while *keeping*
+	the ``active_board && active_board.teardown()`` call site (Mode A). Since the bundle is an
+	ES module (strict mode), reading the undeclared ``active_board`` raises
+	``ReferenceError: active_board is not defined`` on the very first ``init()`` — the board
+	does not render at all. Restored + re-tagged; this guard reads the JS on disk.
+	"""
+
+	def _board_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/kanban/kanban_board.bundle.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_active_board_is_declared_not_just_used(self):
+		js = self._board_js()
+		self.assertRegex(
+			js,
+			r"let\s+active_board\s*=\s*null",
+			"@dokos: the `let active_board` declaration was dropped while "
+			"`active_board.teardown()` is still called — the bundle is an ES module (strict "
+			"mode), so this is a ReferenceError on the first board render, not just a leak "
+			"(origin 8a5d1abc87).",
+		)
+
+	def test_board_teardown_is_defined(self):
+		self.assertRegex(
+			self._board_js(),
+			r"self\.teardown\s*=\s*function",
+			"@dokos: KanbanBoard.teardown() was dropped but init() still calls "
+			"`active_board.teardown()` -> TypeError when a board is re-rendered or switched "
+			"(origin 8a5d1abc87).",
+		)
+
+	def test_teardown_releases_board_and_column_watchers(self):
+		js = self._board_js()
+		teardown = re.search(r"self\.teardown\s*=\s*function[\s\S]{0,400}?\n\t\t\};", js)
+		self.assertIsNotNone(teardown, "@dokos: KanbanBoard.teardown() was dropped.")
+		body = teardown.group(0)
+		self.assertIn(
+			"self.unwatchers.forEach",
+			body,
+			"@dokos: teardown() must release the board-level store watchers (origin 9c8e3aac3e).",
+		)
+		self.assertIn(
+			"column.unwatch",
+			body,
+			"@dokos: teardown() must release the per-column store watchers (origin 9c8e3aac3e).",
+		)
+
+	def test_column_exposes_unwatch_handle(self):
+		self.assertRegex(
+			self._board_js(),
+			r"self\.unwatch\s*=\s*store\.watch",
+			"@dokos: KanbanBoardColumn must keep the `self.unwatch = store.watch(...)` handle — "
+			"teardown()/make_columns() call it to unsubscribe a replaced column from the shared "
+			"singleton store (origin 9c8e3aac3e). A bare `store.watch(...)` can never be "
+			"released, so every rebuild leaves a watcher rendering into detached DOM.",
+		)
+
+	def test_make_columns_unwatches_before_rebuild(self):
+		self.assertRegex(
+			self._board_js(),
+			r"self\.columns\.forEach\(\(column\)\s*=>\s*column\.unwatch",
+			"@dokos: make_columns() must unwatch the columns it is about to destroy (origin 9c8e3aac3e).",
+		)
+
+	def test_upstream_pre_fix_columns_unwatcher_not_resurrected(self):
+		"""The pre-fix upstream variable is the tell that this region was re-based on upstream."""
+		self.assertNotIn(
+			"columns_unwatcher",
+			self._board_js(),
+			"upstream's pre-fix `columns_unwatcher` was reintroduced — it was deleted by "
+			"9c8e3aac3e and replaced by self.unwatchers/active_board. Its presence means the "
+			"watcher-teardown region was overwritten with upstream's copy.",
+		)
+
+
+class TestDokosKanbanIndicatorDefault(FrappeTestCase):
+	"""@dokos: an unset Kanban column indicator defaults to *beige*, not upstream's gray.
+
+	``Beige`` is a fork-only indicator (origin d3260d1bf0): it is the ``default`` of
+	``Kanban Board Column.indicator``, an extra entry in that field's ``options``, and
+	``--bg-beige`` is defined in the dodock stylesheet. Upstream knows only gray.
+
+	The pagination port (#40343) added three *new* default sites, all written against
+	upstream and all falling back to ``"gray"``: ``map_kanban_board_columns()`` (new),
+	the ``make_columns()`` fast path (new) and ``apply_column_indicator()`` (new). The
+	pre-existing ``|| "beige"`` line kept its ``// @dokos`` marker and so passed a marker
+	grep — but ``map_kanban_board_columns()`` runs *upstream* of it and coerces the value
+	to ``"gray"`` first, leaving the marked line inert (Mode B: the marker survives, the
+	behaviour does not). Columns render gray instead of beige.
+	"""
+
+	KANBAN_JS = (
+		"public/js/frappe/views/kanban/kanban_board.bundle.js",
+		"public/js/frappe/views/kanban/kanban_view.js",
+	)
+
+	def _kanban_js(self):
+		root = Path(frappe.get_app_path("frappe"))
+		return {rel: (root / rel).read_text(encoding="utf-8") for rel in self.KANBAN_JS}
+
+	def test_doctype_default_indicator_is_beige(self):
+		meta = frappe.get_meta("Kanban Board Column")
+		field = meta.get_field("indicator")
+		self.assertEqual(
+			field.default,
+			"Beige",
+			"@dokos: Kanban Board Column.indicator must default to Beige (origin d3260d1bf0) — "
+			"the JS fallbacks mirror this default.",
+		)
+		self.assertIn(
+			"Beige",
+			(field.options or "").split("\n"),
+			"@dokos: the fork-only `Beige` indicator option was dropped from the DocType.",
+		)
+
+	def test_no_upstream_gray_indicator_fallback(self):
+		for rel, js in self._kanban_js().items():
+			with self.subTest(file=rel):
+				self.assertNotRegex(
+					js,
+					r"\|\|\s*\"gray\"",
+					f"@dokos: {rel} falls back to upstream's `gray` for an unset column "
+					"indicator. The fork default is beige (Kanban Board Column.indicator "
+					'default="Beige", --bg-beige in scss/dodock) — origin d3260d1bf0.',
+				)
+
+	def test_beige_fallback_present_in_both_files(self):
+		for rel, js in self._kanban_js().items():
+			with self.subTest(file=rel):
+				self.assertRegex(
+					js,
+					r"\|\|\s*\"beige\"",
+					f'@dokos: {rel} lost its `|| "beige"` column-indicator fallback (origin d3260d1bf0).',
+				)
+
+	def test_column_mapping_keeps_dokos_marker(self):
+		"""map_kanban_board_columns() is the site that silently defeats the other fallback."""
+		self.assertRegex(
+			self._kanban_js()["public/js/frappe/views/kanban/kanban_view.js"],
+			r"@dokos[\s\S]{0,300}?indicator:\s*col\.indicator\s*\|\|\s*\"beige\"",
+			"@dokos marker on map_kanban_board_columns()'s indicator fallback was dropped. It "
+			"must stay tagged: this mapping runs before kanban_board.bundle.js's own "
+			'`|| "beige"` fallback, so an untagged `|| "gray"` here silently defeats it.',
+		)
+
+
 class TestDokosDeskTheme(FrappeTestCase):
 	"""@dokos: the desk bundle must keep loading the dokos (dodock) desk theme.
 

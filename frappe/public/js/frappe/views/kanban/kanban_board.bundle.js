@@ -21,7 +21,10 @@ if (frappe.views.KanbanView) {
 (function () {
 	var method_prefix = "frappe.desk.doctype.kanban_board.kanban_board.";
 
-	let columns_unwatcher = null;
+	// @dokos: the vuex store below is a shared singleton across board instances, so every
+	// store.watch() outlives the board that registered it. We track the active board and tear
+	// its watchers down on re-render / board switch. Upstream has no equivalent — do not drop.
+	let active_board = null;
 	const LARGE_BOARD_ORDER_SYNC_LIMIT = 200;
 	var prepared_card_cache = {}; // Card HTML built only when shown on screen.
 	var column_registry = {}; // Per-column scroll + render helpers.
@@ -480,6 +483,16 @@ if (frappe.views.KanbanView) {
 			store.dispatch("sync_from_realtime", { cards, columns, changed_names });
 		};
 
+		// @dokos: release this board's store subscriptions (board-level and per-column).
+		// Without this, watchers of replaced boards keep firing make_cards/make_columns on
+		// dead DOM and pile up on every re-render.
+		self.teardown = function () {
+			self.unwatchers.forEach((unwatch) => unwatch());
+			self.unwatchers = [];
+			self.columns.forEach((column) => column.unwatch && column.unwatch());
+			self.columns = [];
+		};
+
 		function init() {
 			// store is a shared singleton: release the previously active board's watchers
 			// (this instance on re-render, or an abandoned one after switching boards)
@@ -544,16 +557,23 @@ if (frappe.views.KanbanView) {
 				});
 				if (structure_matches) {
 					$existing.each(function (i) {
-						apply_column_indicator($(this), columns[i].indicator || "gray");
+						// @dokos: beige, not upstream's gray — see map_kanban_board_columns().
+						apply_column_indicator($(this), columns[i].indicator || "beige");
 					});
 					return;
 				}
 			}
 
+			// @dokos: the columns are about to be destroyed — release their store watchers
+			// first, otherwise each rebuild leaves a watcher rendering into detached DOM.
+			// (The fast path above returns early and keeps the same column objects alive.)
+			self.columns.forEach((column) => column.unwatch && column.unwatch());
+			self.columns = [];
+
 			self.$kanban_board.find(".kanban-column").not(".add-new-column").remove();
 			clear_column_registry();
-			columns.forEach(function (col) {
-				frappe.views.KanbanBoardColumn(col, self.$kanban_board, self.board_perms);
+			self.columns = columns.map(function (col) {
+				return frappe.views.KanbanBoardColumn(col, self.$kanban_board, self.board_perms);
 			});
 		}
 
@@ -770,7 +790,9 @@ if (frappe.views.KanbanView) {
 			init_virtualization();
 			// Paint column chrome first, then cards on the next frame.
 			requestAnimationFrame(() => make_cards());
-			store.watch(
+			// @dokos: keep the unwatch handle — KanbanBoard.teardown() and make_columns() call it
+			// to unsubscribe this column from the shared store when the column is replaced.
+			self.unwatch = store.watch(
 				(state) => {
 					const column_cards = state.cards_index?.by_column[column.title] || [];
 					return column_cards.map((card) => card.name).join("\u0001");
@@ -1650,7 +1672,8 @@ if (frappe.views.KanbanView) {
 	/** Update column background and badge theme without rebuilding cards. */
 	function apply_column_indicator($column, indicator) {
 		if (!$column?.length) return;
-		const theme = frappe.scrub(indicator || "gray", "-");
+		// @dokos: beige is the fork's default column indicator — see map_kanban_board_columns().
+		const theme = frappe.scrub(indicator || "beige", "-");
 		$column.css("background-color", `var(--bg-${theme})`);
 		$column.find(".kanban-column-header .es-badge").attr("data-theme", theme);
 	}

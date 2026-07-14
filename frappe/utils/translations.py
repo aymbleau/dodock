@@ -7,7 +7,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 	        _('Change')
 	        _('Change', context='Coins')
 	"""
-	from frappe.translate import get_all_translations
+	from frappe.translate import get_all_translations, get_user_lang
 
 	if not hasattr(frappe.local, "lang"):
 		# @dokos: Fix language detection for request
@@ -71,3 +71,9 @@ def set_user_lang(user: str, user_language: str | None = None) -> None:
 	from frappe.translate import get_user_lang
 
 	frappe.local.lang = get_user_lang(user) or user_language
+
+	# @dokos: an explicit set_user_lang() decides the language for the rest of the job — e.g.
+	# send_event_digest() switches to each recipient's language before rendering their digest.
+	# Mark it resolved so the lazy job resolution in _() cannot overwrite it on the next call.
+	if job := getattr(frappe.local, "job", None):
+		job.lang_resolved = True

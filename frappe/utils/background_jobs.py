@@ -315,6 +315,12 @@ def execute_job(site, method, event, job_name, kwargs, user=None, is_async=True,
 
 		if is_async:
 			frappe.destroy()
+		else:
+			# @dokos: an inline job (is_async=False) shares the caller's frappe.local and never
+			# reaches frappe.destroy(), so the job context has to be dropped by hand. Left behind,
+			# it keeps resolving the job user's language into the caller's request on the next _()
+			# call (frappe.utils.translations._), overriding the language the request negotiated.
+			frappe.local.job = None
 
 
 def start_worker(

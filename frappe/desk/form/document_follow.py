@@ -27,13 +27,11 @@ def update_follow(doctype: str, doc_name: str, following: bool | str):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str, user: str, throw: bool = False) -> Document | bool:  # @dokos
-	return _follow_document(doctype, doc_name, user, ignore_permissions=False, throw=throw)
+def follow_document(doctype: str, doc_name: str, user: str):
+	return _follow_document(doctype, doc_name, user, ignore_permissions=False)
 
 
-def _follow_document(
-	doctype: str, doc_name: str, user: str, *, ignore_permissions: bool | int = False, throw: bool = False
-) -> Document | bool:
+def _follow_document(doctype: str, doc_name: str, user: str, *, ignore_permissions: bool | int = False):
 	"""
 	param:
 	Doctype name
@@ -84,7 +82,11 @@ def _follow_document(
 	if not frappe.has_permission(doctype, "read", doc=doc_name, user=user):
 		return False
 
-	if user != frappe.session.user and not frappe.has_permission("Document Follow", "write"):
+	if (
+		not ignore_permissions
+		and user != frappe.session.user
+		and not frappe.has_permission("Document Follow", "write")
+	):
 		frappe.throw(_("You can only follow documents for yourself."), frappe.PermissionError)
 
 	if not frappe.has_permission(doctype, "read", doc=doc_name, user=user):
@@ -99,14 +101,7 @@ def _follow_document(
 	if not is_document_followed(doctype, doc_name, user):
 		doc = frappe.new_doc("Document Follow")
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
-		# @dokos: creating the Document Follow bookkeeping row is never gated on the session
-		# user's create permission on Document Follow — only System Manager and Desk User hold
-		# it. The readability of the followed document is already checked above; without this,
-		# a Website User who follows a document they can read (on insert / like / comment /
-		# share, per their follow_* user settings) gets a PermissionError that aborts the whole
-		# operation. Upstream only bypasses this on the assignment path (#40503); the fork has
-		# always bypassed it on all of them.
-		doc.save(ignore_permissions=True)
+		doc.save(ignore_permissions=ignore_permissions)
 		frappe.toast(_("Following document {0}").format(doc_name))
 		return doc
 

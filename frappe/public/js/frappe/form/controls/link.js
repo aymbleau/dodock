@@ -1009,29 +1009,18 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			$.extend(args.filters, this.df.filters);
 		}
 
-		// @dokos: `apply_link_field_filters()` returns a LIST of triples, not upstream's dict —
-		// never `Object.keys()` / object-spread it (keys become "0", "1", …). See 34316aeced.
-		if (this.df.link_filters) {
-			const link_filters = this.apply_link_field_filters();
-			if (link_filters?.length) {
-				args.filters = this.merge_link_field_filters(args.filters, link_filters);
-			}
+		if (this.df.link_filters && !!this.df.link_filters.length) {
+			args.filters = { ...(args.filters || {}), ...this.apply_link_field_filters() };
 		}
 	}
 
 	apply_link_field_filters() {
-		let filters = this.parse_filters(JSON.parse(this.df.link_filters));
-		// take filters from the link field and add to the query
-		const query_filters = this.get_query?.()?.filters || {};
-		if (query_filters) {
-			filters = { ...query_filters, ...filters };
+		try {
+			return this.parse_filters(JSON.parse(this.df.link_filters));
+		} catch (e) {
+			console.error("Invalid link_filters JSON:", this.df.link_filters, e);
+			return {};
 		}
-
-		this.get_query = function () {
-			return {
-				filters,
-			};
-		};
 	}
 
 	parse_filters(link_filters) {

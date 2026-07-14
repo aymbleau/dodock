@@ -9,6 +9,7 @@ frappe.ui.form.on("Error Log", {
 			frm.add_custom_button(__("Show Similar Errors"), function () {
 				frappe.set_route("List", "Error Log", { fingerprint: frm.doc.fingerprint });
 			});
+			render_fingerprint_stats(frm);
 		}
 
 		if (frm.doc.reference_doctype && frm.doc.reference_name) {
@@ -25,8 +26,6 @@ function render_fingerprint_stats(frm) {
 
 	frappe.call({
 		method: "frappe.core.doctype.error_log.error_log.get_fingerprint_stats",
-		type: "GET",
-		cache: true,
 		args: { fingerprint: frm.doc.fingerprint },
 		callback: function (r) {
 			const stats = r.message;

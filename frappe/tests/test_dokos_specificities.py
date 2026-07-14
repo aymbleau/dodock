@@ -40,6 +40,12 @@ Desk UI
   The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
   via step 1 (candidates[0]) + step 4 (first available) but stripped the `// @dokos`
   marker and its provenance comment; re-tagged on the step-4 fallback.
+- The home breadcrumb is a desk-launcher toggle, not a link to /desk: `clear()` prepends     -> HERE (TestDokosBreadcrumbDeskLauncher)
+  a house icon (`.desk-icon`) and `setup_desk_icon_handler()` binds the delegated click that
+  opens `frappe.desktop_launcher` (launchpad.js). Upstream's `clear()` only empties the bar.
+  The workspace-rail port #40829 deleted both blocks but kept the
+  `this.setup_desk_icon_handler()` call in `update()` -> TypeError on every route change.
+  Restored; guarded as a pair so the call site cannot outlive its method again.
 
 Grid (table field) UI — JS, no runtime Python test
 - Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> HERE (TestDokosGridRowSpecificities)
@@ -106,6 +112,23 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   deleted the get_default_doctype_views() definition (leaving its call site -> NameError on
   desk boot) and the is_google_maps_enabled assignment (silently killing the Google Maps
   integration read by address.js / geolocation.js / map_view.js). Restored + re-tagged.
+- load_desktop_data() evaluates every `add_to_apps_screen` `has_permission` callback         -> HERE (TestDokosAppScreenPermissionCallback)
+  through `_has_app_screen_permission()` (`# @dokos`), which passes `app_info` only when the
+  callback's signature accepts one and treats any failure as "no permission" for that app.
+  Upstream's `frappe.get_attr(has_permission)()` one-liner TypeErrors on an app_info-taking
+  callback and lets a broken third-party app abort the whole desk boot. The nav rework first
+  reverted the call site (orphaning the helper), then the workspace-rail port #40829 deleted
+  the helper outright. Restored + rewired.
+- load_desktop_data()'s app loop: `for app_info in apps or [{}]` (`# @dokos`) surfaces        -> frappe/tests/test_boot.py
+  *every* add_to_apps_screen entry (upstream reads only `apps[0]`), and `bootinfo.app_data`      (TestDeskViewsDokosSpecificities)
+  is sorted alphabetically by `app_title` (`# @dokos`; desktop.js then sorts by `sequence_id`
+  with a stable sort, so this stays the tie-break order). Port #40829 garbled the whole block
+  into invalid Python (unclosed `bootinfo.app_data.append(`) — boot.py stopped importing, so
+  the site would not even install. Reconstructed on top of the port's new fields (sequence_id,
+  rail folding, allowed_pages filter).
+- The `add_to_apps_screen` hook keeps `"title": app_title` — i.e. "Dodock" (`# @dokos`).       -> frappe/tests/test_boot.py
+  Port #40829's "rename framework app" commit hardcoded `"title": "Framework"` inside the        (TestDeskViewsDokosSpecificities)
+  `# @dokos` block, renaming the fork's own app on the desktop. Reverted.
 
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
@@ -469,10 +492,12 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
-                          TestDokosDeskBundleJs, TestDokosWebsiteBundleScss
+                          TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
+                          TestDokosBreadcrumbDeskLauncher
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
-                          TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled
+                          TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
+                          TestDokosAppScreenPermissionCallback
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
@@ -509,6 +534,7 @@ from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateComm
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
 from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosBreadcrumbDeskLauncher,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopOpenCount,
@@ -523,6 +549,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosAppScreenPermissionCallback,
 	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosFormatValueResilience,
@@ -556,7 +583,9 @@ from frappe.tests.dokos_specificities.web_form import (
 __all__ = [
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosAppScreenPermissionCallback",
 	"TestDokosBootFCFeaturesDisabled",
+	"TestDokosBreadcrumbDeskLauncher",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosClientCredentialsGrant",
 	"TestDokosDeskTheme",

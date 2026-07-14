@@ -187,3 +187,80 @@ class TestDokosBootDodockFeatures(FrappeTestCase):
 			"@dokos: get_bootinfo() must set bootinfo.is_google_maps_enabled — the desk "
 			"Google Maps integration (address / geolocation / map view) reads it.",
 		)
+
+
+def app_screen_permission_with_app_info(app_info):
+	"""Guard fixture: an ``add_to_apps_screen`` callback that takes the optional app_info arg."""
+	return app_info.get("name") == "guard-app"
+
+
+def app_screen_permission_no_args():
+	"""Guard fixture: the upstream zero-argument callback shape."""
+	return True
+
+
+def app_screen_permission_raises():
+	"""Guard fixture: a third-party callback that blows up."""
+	raise ValueError("third-party app screen callback blew up")
+
+
+class TestDokosAppScreenPermissionCallback(FrappeTestCase):
+	"""@dokos: ``add_to_apps_screen`` ``has_permission`` callbacks go through _has_app_screen_permission().
+
+	Upstream calls ``frappe.get_attr(has_permission)()`` directly, which breaks the fork twice
+	over: a callback that expects ``app_info`` (dokos passes it for granular per-entry checks)
+	raises TypeError, and *any* exception inside a third-party callback aborts the whole desk
+	boot instead of just hiding that one app. ``_has_app_screen_permission()`` passes app_info
+	only when the signature accepts it and treats a failure as "no permission" for that app.
+
+	The nav rework first orphaned the helper (call site reverted to the upstream one-liner) and
+	the workspace-rail port (#40829) then deleted it outright. This guard fails on either.
+	"""
+
+	def test_helper_defined_and_wired_into_load_desktop_data(self):
+		import inspect
+
+		import frappe.boot
+
+		self.assertTrue(
+			callable(getattr(frappe.boot, "_has_app_screen_permission", None)),
+			"@dokos: frappe.boot._has_app_screen_permission must stay defined — load_desktop_data() "
+			"evaluates every add_to_apps_screen has_permission callback through it.",
+		)
+		source = inspect.getsource(frappe.boot.load_desktop_data)
+		self.assertIn(
+			"_has_app_screen_permission(has_permission, app_info)",
+			source,
+			"@dokos: load_desktop_data() must gate apps via _has_app_screen_permission(), not the "
+			"upstream frappe.get_attr(has_permission)() one-liner — the latter TypeErrors on a "
+			"callback that accepts app_info and lets a broken app abort the whole desk boot.",
+		)
+		self.assertNotIn(
+			"frappe.get_attr(has_permission)()",
+			source,
+			"@dokos: the upstream unguarded callback call must not come back into load_desktop_data().",
+		)
+
+	def test_callback_receives_app_info_when_its_signature_accepts_one(self):
+		import frappe.boot
+
+		path = f"{__name__}.app_screen_permission_with_app_info"
+		self.assertTrue(frappe.boot._has_app_screen_permission(path, {"name": "guard-app"}))
+		self.assertFalse(frappe.boot._has_app_screen_permission(path, {"name": "other-app"}))
+
+	def test_zero_argument_callback_still_supported(self):
+		import frappe.boot
+
+		# The upstream callback shape must keep working — app_info is passed only when accepted.
+		path = f"{__name__}.app_screen_permission_no_args"
+		self.assertTrue(frappe.boot._has_app_screen_permission(path, {"name": "guard-app"}))
+
+	def test_broken_callback_denies_the_app_instead_of_aborting_boot(self):
+		import frappe.boot
+
+		path = f"{__name__}.app_screen_permission_raises"
+		self.assertFalse(
+			frappe.boot._has_app_screen_permission(path, {"name": "guard-app"}),
+			"@dokos: a raising has_permission callback must be logged and treated as 'no permission' "
+			"for that app only — never propagate and take the desk boot down with it.",
+		)

@@ -219,6 +219,29 @@ def get_boot_module_app():
 	return module_app
 
 
+def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
+	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
+
+	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
+	the argument is passed only when the callback's signature actually accepts one
+	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
+	mask genuine ``TypeError``s raised inside the callback).
+
+	A broken callback in a third-party app must never abort the whole desk boot, so any
+	failure is logged and treated as "no permission" for that app only.
+	"""
+	try:
+		method = frappe.get_attr(has_permission)
+		try:
+			accepts_argument = bool(inspect.signature(method).parameters)
+		except (TypeError, ValueError):
+			accepts_argument = False
+		return bool(method(app_info) if accepts_argument else method())
+	except Exception:
+		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
+		return False
+
+
 def get_app_rail_map():
 	"""Workspaces that companion apps pin into another app's workspace dock (the rail).
 
@@ -272,7 +295,7 @@ def get_app_rail_host_map():
 
 
 # Fallback apps-screen sort order for apps that don't declare a `sequence_id` in their
-# `add_to_apps_screen` hook. Sits below Framework (1000) so it always trails real apps.
+# `add_to_apps_screen` hook. Sits below Dodock itself (1000) so it always trails real apps.
 DEFAULT_APP_SEQUENCE_ID = 100
 
 
@@ -301,9 +324,13 @@ def load_desktop_data(bootinfo):
 	for app_name in frappe.get_installed_apps():
 		# get app details from app_info (/apps)
 		apps = frappe.get_hooks("add_to_apps_screen", app_name=app_name)
-		for app_info in apps or {}:  # @dokos
+		# @dokos: an app may register several `add_to_apps_screen` entries, so iterate them all
+		# (upstream only reads apps[0]). The `[{}]` fallback keeps upstream's behaviour of still
+		# emitting a row for an app that declares no entry -- the workspace dock resolves an app's
+		# workspaces through `app_data`, and on_apps_screen=False keeps it off the apps screen.
+		for app_info in apps or [{}]:  # @dokos
 			has_permission = app_info.get("has_permission")
-			if has_permission and not frappe.get_attr(has_permission)():
+			if has_permission and not _has_app_screen_permission(has_permission, app_info):  # @dokos
 				# The user can't access this app, so we don't expose its routes, workspaces or
 				# modules. We still surface its name/title so things that reference the app can be
 				# labelled (e.g. the sidebar header subtitle) instead of falling back to the user's
@@ -323,44 +350,45 @@ def load_desktop_data(bootinfo):
 						or frappe.get_hooks("app_logo_url", app_name="frappe"),
 						modules=[],
 						workspaces=[],
+						display=True,  # @dokos
 					)
 				)
 				continue
 
-		# A workspace belongs to this app if its module is the app's (standard, app-shipped
-		# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
-		# left join so module-less custom workspaces aren't dropped, and keep only public ones --
-		# private workspaces are surfaced separately by the selector's private listing. Ordered by
-		# `sequence_id` so the dock lists them in the workspace record's configured order.
-		workspaces = [
-			r[0]
-			for r in (
-				frappe.qb.from_(Workspace)
-				.left_join(Module)
-				.on(Workspace.module == Module.name)
-				.select(Workspace.name)
-				.where(
-					((Module.app_name == app_name) | (Workspace.app == app_name)) & (Workspace.public == 1)
+			# A workspace belongs to this app if its module is the app's (standard, app-shipped
+			# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
+			# left join so module-less custom workspaces aren't dropped, and keep only public ones --
+			# private workspaces are surfaced separately by the selector's private listing. Ordered
+			# by `sequence_id` so the dock lists them in the workspace record's configured order.
+			workspaces = [
+				r[0]
+				for r in (
+					frappe.qb.from_(Workspace)
+					.left_join(Module)
+					.on(Workspace.module == Module.name)
+					.select(Workspace.name)
+					.where(
+						((Module.app_name == app_name) | (Workspace.app == app_name))
+						& (Workspace.public == 1)
+					)
+					.orderby(Workspace.sequence_id)
+					.run()
 				)
-				.orderby(Workspace.sequence_id)
-				.run()
-			)
-			if r[0] in allowed_pages
-		]
+				if r[0] in allowed_pages
+			]
 
-		# Fold in workspaces that companion apps pinned to this app's rail (see get_app_rail_map).
-		# They are permission-filtered like the app's own workspaces and de-duplicated, so the dock
-		# lists them alongside the host app's without a companion app claiming an apps-screen icon.
-		for rail_workspace in rail_map.get(app_name, []):
-			if rail_workspace in allowed_pages and rail_workspace not in workspaces:
-				workspaces.append(rail_workspace)
+			# Fold in workspaces that companion apps pinned to this app's rail (see get_app_rail_map).
+			# They are permission-filtered like the app's own workspaces and de-duplicated, so the dock
+			# lists them alongside the host app's without a companion app claiming an apps-screen icon.
+			for rail_workspace in rail_map.get(app_name, []):
+				if rail_workspace in allowed_pages and rail_workspace not in workspaces:
+					workspaces.append(rail_workspace)
 
-		bootinfo.app_data.append(
-			dict(
+			app_row = dict(  # @dokos
 				# whether the app opts into the apps screen via the add_to_apps_screen hook
 				on_apps_screen=bool(apps),
-				# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
-				# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
+				# Sort order for the apps (desktop) screen; lower shows first, Dodock itself is
+				# pinned last (sequence_id 1000). Apps that don't declare one fall to a middle default.
 				sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
 				app_name=app_info.get("name") or app_name,
 				app_title=frappe._(app_info.get("title"), context="Application Title")
@@ -390,7 +418,10 @@ def load_desktop_data(bootinfo):
 			)
 
 			bootinfo.app_data.append(app_row)
-			bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
+
+	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with
+	# a stable sort, so this stays the tie-break order for apps sharing a sequence_id.
+	bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
 
 
 def load_translations(bootinfo):

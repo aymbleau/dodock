@@ -27,11 +27,13 @@ def update_follow(doctype: str, doc_name: str, following: bool | str):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str, user: str):
-	return _follow_document(doctype, doc_name, user, ignore_permissions=False)
+def follow_document(doctype: str, doc_name: str, user: str, throw: bool = False) -> Document | bool:  # @dokos
+	return _follow_document(doctype, doc_name, user, ignore_permissions=False, throw=throw)
 
 
-def _follow_document(doctype: str, doc_name: str, user: str, *, ignore_permissions: bool | int = False):
+def _follow_document(
+	doctype: str, doc_name: str, user: str, *, ignore_permissions: bool | int = False, throw: bool = False
+) -> Document | bool:
 	"""
 	param:
 	Doctype name

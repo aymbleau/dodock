@@ -1476,3 +1476,88 @@ class TestDokosSafeDocMeta(FrappeTestCase):
 			"Meta object (origin: the dehydration of the safe namespace).",
 		)
 		self.assertEqual(meta.get_field("email").get("fieldname"), "email")
+
+
+class TestDokosFollowDocumentThrow(FrappeTestCase):
+	"""@dokos: follow_document() accepts `throw` and toasts instead of failing silently.
+
+	Origin 19aa682a72 ("Don't throw a message when follow document is triggered server side"):
+	the fork added a `throw` flag so the *desk Follow button* can tell the user why following
+	did not happen (toast), while the server-side auto-follow callers (insert / like / share /
+	comment) stay silent. `frappe/public/js/frappe/form/sidebar/document_follow.js` sends
+	`throw: true, // @dokos`.
+
+	The auto-assignment backport #40765 refactored `follow_document` into
+	`follow_document` + `_follow_document(..., ignore_permissions=...)` and dropped `throw`
+	from BOTH signatures — while leaving all four `if throw:` guards in the body. `throw` is
+	then an undefined name, so every early-return path raises
+	`NameError: name 'throw' is not defined`: blocklisted doctypes, doctypes with
+	`track_changes: 0` (~45% of them), Administrator, and users with notifications off. That
+	fires on document insert, like, share, comment and on assignment itself — a 500, not a
+	silent degradation. The MR's own test only covered a track_changes doctype with a
+	notify-enabled non-admin assignee, so all four branches short-circuited and CI stayed green.
+
+	These tests call the four early-return paths with throw=True: each must return False
+	(and toast), never raise.
+	"""
+
+	def test_signature_accepts_throw(self):
+		import inspect
+
+		from frappe.desk.form.document_follow import _follow_document, follow_document
+
+		self.assertIn(
+			"throw",
+			inspect.signature(follow_document).parameters,
+			"@dokos: follow_document() lost its `throw` parameter (origin 19aa682a72) — the "
+			"body still reads `throw`, so every early-return path is a NameError.",
+		)
+		self.assertIn(
+			"throw",
+			inspect.signature(_follow_document).parameters,
+			"@dokos: _follow_document() lost its `throw` parameter — follow_document() forwards "
+			"it, and the body's four `if throw:` guards read it.",
+		)
+
+	def test_blocklisted_doctype_toasts_instead_of_raising(self):
+		from frappe.desk.form.document_follow import follow_document
+
+		self.assertFalse(
+			follow_document("ToDo", "does-not-matter", frappe.session.user, throw=True),
+			"@dokos: following a blocklisted doctype must return False (and toast), not raise.",
+		)
+
+	def test_untracked_doctype_toasts_instead_of_raising(self):
+		"""`track_changes: 0` is the widest path — roughly half of all doctypes."""
+		from frappe.desk.form.document_follow import follow_document
+
+		self.assertFalse(
+			frappe.get_meta("Address Template").track_changes,
+			"test fixture assumption broken: Address Template is expected to be untracked",
+		)
+		self.assertFalse(
+			follow_document("Address Template", "does-not-matter", frappe.session.user, throw=True),
+			"@dokos: following an untracked doctype must return False (and toast), not raise "
+			"NameError. This path runs on every insert/like/share/comment of such a doctype.",
+		)
+
+	def test_administrator_toasts_instead_of_raising(self):
+		from frappe.desk.form.document_follow import follow_document
+
+		self.assertFalse(
+			follow_document("Event", "does-not-matter", "Administrator", throw=True),
+			"@dokos: following as Administrator must return False (and toast), not raise.",
+		)
+
+	def test_server_side_callers_stay_silent_by_default(self):
+		"""throw defaults to False: the auto-follow callers must not toast at the user."""
+		import inspect
+
+		from frappe.desk.form.document_follow import follow_document
+
+		self.assertIs(
+			inspect.signature(follow_document).parameters["throw"].default,
+			False,
+			"@dokos: `throw` must default to False so server-side auto-follow (insert/like/"
+			"share/comment) stays silent — that is the whole point of origin 19aa682a72.",
+		)

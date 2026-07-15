@@ -14,6 +14,10 @@ try:
 	from certification_caisse import sas_hook_get_print
 except ImportError:
 
+	def sas_hook_get_print(func):
+		return func  # no-op decorator if the import fails
+
+
 def _print_format_doc_or_none(print_format: str | None):
 	"""Return the Print Format doc, or None for an empty/"Standard"/deleted name.
 
@@ -30,6 +34,7 @@ def _print_format_doc_or_none(print_format: str | None):
 		return None
 
 
+@sas_hook_get_print  # @sas
 def get_print(
 	doctype=None,
 	name=None,

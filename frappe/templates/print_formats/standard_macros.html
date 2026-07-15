@@ -43,7 +43,8 @@
 					<tr>
 						<th style="width: 40px" class="table-sr">{{ _("Sr") }}</th>
 						{% for tdf in visible_columns %}
-						<th style="width: {{ get_width(tdf) }};" class="{{ get_align_class(tdf) }}" {{ fieldmeta(df) }}>{{ _(tdf.label) }}</th>
+						<th style="width: {{ get_width(tdf) }};" class="{{ get_align_class(tdf) }}" {{ fieldmeta(df) }}>
+							{{ _(tdf.label) }}</th>
 						{% endfor %}
 					</tr>
 				</thead>
@@ -149,9 +150,9 @@ data-fieldname="{{ df.fieldname }}" data-fieldtype="{{ df.fieldtype }}"
 			class="img-responsive"
 			{%- if df.print_width %} style="width: {{ get_width(df) }};"{% endif %}>
 	{% elif df.fieldtype=="Attach Image" %}
-			<img src="{{ doc[df.fieldname] }}"
-				class="img-responsive"
-				{%- if df.print_width %} style="width: {{ get_width(df) }};"{% endif %}>
+		<img src="{{ doc[df.fieldname] }}"
+			class="img-responsive"
+			{%- if df.print_width %} style="width: {{ get_width(df) }};"{% endif %}>
 	{% elif df.fieldtype=="Signature" %}
 		<img src="{{ doc[df.fieldname] }}" class="signature-img img-responsive"
 			{%- if df.print_width %} style="width: {{ get_width(df) }};"{% endif %}>
@@ -168,18 +169,17 @@ data-fieldname="{{ df.fieldname }}" data-fieldtype="{{ df.fieldtype }}"
 		{%- set parent = parent_doc or doc -%}
 		{{ doc.get_formatted(df.fieldname, parent, translated=df.translatable, absolute_value=parent.absolute_value) |e }}
 	{% else %}
-		{{ doc.get_formatted(df.fieldname, parent_doc or doc, translated=df.translatable) }}
+		{%- set parent = parent_doc or doc -%}
+		{{ doc.get_formatted(df.fieldname, parent, translated=df.translatable, absolute_value=parent.absolute_value) }}
 	{% endif %}
 {%- endmacro %}
 
 {% macro get_width(df) -%}
 	{%- if df.print_width -%}
-		{%- if df.print_width.endswith("px") -%}
-			{{ (df.print_width|str).replace("px", "") }}px
-		{%- elif df.print_width.endswith("%") -%}
-			{{ (df.print_width|str).replace("%", "") }}%
+		{%- if df.print_width.endswith("%") -%}
+			{{ df.print_width }}
 		{%- else -%}
-			{{ (df.print_width|str) }}px
+			{{ df.print_width.replace("px", "") }}px
 		{%- endif -%}
 	{%- elif df.fieldtype in ("Int", "Check", "Float", "Currency") -%}{{ 80 }}px
 	{%- else -%}{{ 150 }}px{% endif -%}

@@ -209,11 +209,13 @@ class ChromiumManager:
 		"""
 		stderr = self._chromium_process.stderr
 		start_time = time.time()
+		seen_lines = []  # @diag(temporary)
 
 		while time.time() - start_time < self.START_TIMEOUT:
 			# Read a single line from stderr and check if it contains the DevTools URL.
 			# Not using select() because it is not supported on Windows for non-socket file descriptors.
 			line = stderr.readline()
+			seen_lines.append(line)  # @diag(temporary)
 			# not sure if "DevTools listening on" is consistent in all chromium versions.
 			if "DevTools listening on" in line:
 				url_start = line.find("ws://")
@@ -222,8 +224,16 @@ class ChromiumManager:
 					break
 
 		if not self._devtools_url:
+			# @diag(temporary): include elapsed time, whether the process died, and the
+			# stderr lines chromium actually emitted, so CI shows why startup "timed out".
+			elapsed = time.time() - start_time
+			exit_code = self._chromium_process.poll()
 			self._chromium_process.terminate()
-			raise TimeoutError("Chromium took too long to start.")
+			raise TimeoutError(
+				f"Chromium took too long to start. elapsed={elapsed:.2f}s "
+				f"timeout={self.START_TIMEOUT}s exit_code={exit_code} "
+				f"stderr_lines={seen_lines!r}"
+			)
 
 	def _close_browser(self):
 		"""

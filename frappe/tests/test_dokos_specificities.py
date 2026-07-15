@@ -279,13 +279,20 @@ Report view (List dashboards feature)
   whole function; because callers reference it by string, nothing broke at import time but the
   list dashboards raise "Method not found" at runtime. Restored + re-tagged inline.
 
-Printing (NF525 fiscal print certification)
+Printing (NF525 fiscal print certification, cover pages)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
   try/except ImportError with a no-op fallback). The Chromium extraction #40089
   (commit b833181456) replaced that try/except wrapper with a comment but left the
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
+  Re-broken by the classic-builder removal #40805 (commit 83192b4776), which overwrote
+  the fallback `def` with `_print_format_doc_or_none` and dropped the @sas decorator.
+- Print Format keeps `cover_page` / `cover_page_back` link fields, and print_utils'          -> HERE (TestDokosCoverPages)
+  `get_pdf` prepends/appends them via `cover=dict(front=[...], back=[...])` (the
+  `# @dokos: Cover pages` block). The classic-builder removal #40805 (commit d43f96619e)
+  regenerated the Print Format type stub from an upstream-shaped JSON and dropped both
+  cover_page fields from the stub; restored so the stub matches the (retained) doctype.
 
 Web Form (submission validation hook)
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> HERE (TestDokosWebFormValidateHook)
@@ -514,7 +521,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
   reportview.py        -> TestDokosListDashboardData
-  printing.py          -> TestDokosPrintCertificationHook
+  printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
   web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
                           TestDokosLoadTranslationsSeedsContext
   data_protection.py   -> TestDokosAddressPIIFields
@@ -577,7 +584,10 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationExternalCollaboration,
 )
 from frappe.tests.dokos_specificities.permissions import TestDokosMaskRightSurvivesPermlevelCollapse
-from frappe.tests.dokos_specificities.printing import TestDokosPrintCertificationHook
+from frappe.tests.dokos_specificities.printing import (
+	TestDokosCoverPages,
+	TestDokosPrintCertificationHook,
+)
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
 from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
@@ -596,6 +606,7 @@ __all__ = [
 	"TestDokosBreadcrumbDeskLauncher",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosClientCredentialsGrant",
+	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopOpenCount",
 	"TestDokosEventsPortalMenu",

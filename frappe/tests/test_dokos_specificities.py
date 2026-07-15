@@ -247,6 +247,21 @@ DocType export (deferred file writes)
   the whole block with that older form -> every DocType save in developer mode writes its
   files inside the request again. warn_on_module_change() must stay *outside* the deferred
   closure: msgprint() only reaches the client while the response is still being built.
+
+Translations in background jobs
+- A deliberate language override owns frappe.local.lang for as long as it is in force:      -> HERE (TestDokosJobLanguageResolution)
+  print_language(...) (the Email Queue worker renders attachments through it, so an invoice
+  addressed to a German customer prints in German) and an explicit frappe.set_user_lang(...)
+  (send_event_digest switches to each recipient's language before rendering their digest).
+  The job-language port (#40777) resolves the job *user's* language lazily, on the first _()
+  call of the job — and that call can land anywhere, including inside such an override, where
+  it silently overwrote it: the document then went out in the job user's language instead of
+  the party's. Both overrides now suppress the lazy resolution while they are in force
+  (`# @dokos` in translate.print_language / utils.translations.set_user_lang) and re-arm it
+  afterwards, so the port's own behaviour is preserved outside them. execute_job() also drops
+  frappe.local.job on the inline (is_async=False) path, where it shares the caller's
+  frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
+  user's language into the caller's request on every later _() call.
 """
 
 import inspect
@@ -254,10 +269,16 @@ import json
 import re
 from pathlib import Path
 from typing import ClassVar
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.translate import print_language
 from frappe.utils.formatters import format_value
+
+
+def _noop_job():
+	"""Target for the inline-job test below — execute_job() needs a callable."""
 
 
 class TestDokosInteractionComposer(FrappeTestCase):
@@ -1784,4 +1805,114 @@ class TestDokosDeferredDocTypeExport(FrappeTestCase):
 			"@dokos: warn_on_module_change() must run *before* the deferred export closure. "
 			"Inside it, its msgprint(alert=True) is queued after the response is built and "
 			"the user never sees the leftover-files warning.",
+		)
+
+
+class TestDokosJobLanguageResolution(FrappeTestCase):
+	"""@dokos: a deliberate language override outranks a background job's lazy user-language resolution.
+
+	The job-language port (#40777) makes the *first* ``_()`` call of a background job resolve the
+	job user's language and write it to ``frappe.local.lang``. That first call can happen anywhere
+	— including inside code that has deliberately switched the language for someone else:
+
+	* ``print_language(...)`` — how ``frappe.attach_print`` renders a PDF in the party's language.
+	  The Email Queue builds attachments in the worker, so an invoice addressed to a German
+	  customer was silently rendered in the *job user's* language instead.
+	* ``frappe.set_user_lang(recipient)`` — ``send_event_digest()`` switches to each recipient's
+	  language before rendering their digest; the first recipient got the scheduler's language.
+
+	Both overrides now suppress the lazy resolution while in force and re-arm it on exit, so the
+	port's behaviour still applies to translations *outside* an override. This guard fails if a
+	future refactor lets the job resolution overwrite an override again.
+	"""
+
+	def _in_a_job(self, user="job.user@example.com"):
+		"""Put a background-job context on frappe.local, exactly like execute_job() does."""
+		frappe.local.job = frappe._dict(user=user)
+		self.addCleanup(self._clear_job)
+
+	def _clear_job(self):
+		if hasattr(frappe.local, "job"):
+			delattr(frappe.local, "job")
+
+	def _user_languages(self, languages: dict[str, str]):
+		"""Pin User.language for the given users, so the resolution is deterministic."""
+		real_get_cached_value = frappe.get_cached_value
+
+		def fake(doctype, name, fieldname=None, *args, **kwargs):
+			if doctype == "User" and fieldname == "language":
+				return languages.get(name)
+			return real_get_cached_value(doctype, name, fieldname, *args, **kwargs)
+
+		patcher = patch("frappe.get_cached_value", side_effect=fake)
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def _pin_lang(self, lang):
+		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
+		frappe.local.lang = lang
+
+	def test_print_language_survives_the_first_translation_of_a_job(self):
+		self._user_languages({"job.user@example.com": "de"})
+		self._pin_lang("en")
+		self._in_a_job()
+
+		with print_language("fr"):
+			frappe._("Home")  # first _() of the job — lands inside the override
+
+			self.assertEqual(
+				frappe.local.lang,
+				"fr",
+				"@dokos: print_language() owns frappe.local.lang for the whole block. The job's "
+				"lazy user-language resolution must not overwrite it — the Email Queue worker "
+				"renders attachments here, so the party's document would print in the job user's "
+				"language.",
+			)
+
+	def test_job_language_resolution_is_rearmed_after_print_language(self):
+		"""The suppression is scoped to the override — the port's own behaviour must still apply."""
+		self._user_languages({"job.user@example.com": "de"})
+		self._pin_lang("en")
+		self._in_a_job()
+
+		with print_language("fr"):
+			frappe._("Home")
+
+		self.assertEqual(frappe.local.lang, "en", "print_language() must restore the previous lang.")
+
+		frappe._("Home")  # first _() *outside* an override — resolution applies again
+		self.assertEqual(
+			frappe.local.lang,
+			"de",
+			"The job user's language must still be resolved once the override is over (#40777).",
+		)
+
+	def test_explicit_set_user_lang_survives_the_first_translation_of_a_job(self):
+		self._user_languages({"job.user@example.com": "de", "recipient@example.com": "fr"})
+		self._pin_lang("en")
+		self._in_a_job()
+
+		# The send_event_digest() pattern: switch to the recipient's language, then render.
+		frappe.set_user_lang("recipient@example.com")
+		self.assertEqual(frappe.local.lang, "fr")
+
+		frappe._("Home")  # first _() of the job
+		self.assertEqual(
+			frappe.local.lang,
+			"fr",
+			"@dokos: an explicit set_user_lang() decides the language for the rest of the job — "
+			"the job's lazy resolution must not reset it to the job user's language.",
+		)
+
+	def test_inline_job_does_not_leak_its_context_into_the_caller(self):
+		"""is_async=False runs in the caller's frappe.local and never reaches frappe.destroy()."""
+		from frappe.utils.background_jobs import execute_job
+
+		self.addCleanup(self._clear_job)
+		execute_job(frappe.local.site, _noop_job, None, "test_dokos_inline_job", {}, is_async=False)
+
+		self.assertFalse(
+			getattr(frappe.local, "job", None),
+			"@dokos: an inline job must drop frappe.local.job — left behind, it keeps resolving "
+			"the job user's language into the caller's request on every later _() call.",
 		)

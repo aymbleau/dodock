@@ -135,6 +135,13 @@ Server Scripts / safe_exec
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
   which rebuilt the exec namespace from a fresh literal; server scripts calling
   frappe.redirect_to_message break with AttributeError on the safe namespace).
+- safe_exec_flags() (`# @dokos`, feat 630dafc4ff) treats in_safe_exec as a BOOLEAN       -> HERE (TestDokosSafeExecRecursionFlag)
+  guard and tracks nesting depth via a separate safe_exec_stack, keeping the flag truthy
+  for the whole duration of any recursive safe_exec (consumers in handler.py /
+  query_builder/utils.py read it as a bool). The "More assertions" port #40554 rewrote the
+  exit path to decrement it like a counter (`-= 1`) while entry still set it to True: the
+  inner exit turned the flag falsy mid-execution and the outer exit drove it negative
+  (AssertionError). Restored the stack-based clear; re-tagged with a why-comment.
 
 Document lifecycle (data integrity / NF203 sealing)
 - Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
@@ -554,6 +561,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosFormatValueResilience,
 	TestDokosSafeExecNamespace,
+	TestDokosSafeExecRecursionFlag,
 	TestDokosSubmitLifecycle,
 )
 from frappe.tests.dokos_specificities.integrations import (

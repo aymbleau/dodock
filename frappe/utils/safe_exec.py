@@ -190,9 +190,17 @@ def safe_exec_flags(script):  # @dokos
 	try:
 		yield
 	finally:
-		# Always ensure that the flag is decremented
-		frappe.flags.in_safe_exec -= 1
-		assert frappe.flags.in_safe_exec >= 0, "in_safe_exec flag must never go negative"
+		# @dokos: in_safe_exec is a boolean guard, not a counter — nesting depth is
+		# tracked separately by safe_exec_stack (see feat 630dafc4ff, "Prevent recursive
+		# calls"). Decrementing it like a counter breaks on nested server scripts: the
+		# inner exit turns the flag falsy while still inside the outer exec, and the outer
+		# exit drives it negative (AssertionError). Only clear the flag once the whole
+		# nested chain has unwound, so consumers (handler.py, query_builder/utils.py) keep
+		# seeing a truthy flag for the entire duration of any recursive safe_exec.
+		frappe.flags.safe_exec_stack.pop()
+
+		if not frappe.flags.safe_exec_stack:
+			frappe.flags.in_safe_exec = False
 
 
 class SafeDoc(frappe._dict):

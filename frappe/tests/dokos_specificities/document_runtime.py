@@ -65,6 +65,52 @@ class TestDokosSafeExecNamespace(FrappeTestCase):
 		self.assertIs(safe_globals.frappe.redirect_to_message, frappe.redirect_to_message)
 
 
+class TestDokosSafeExecRecursionFlag(FrappeTestCase):
+	"""@dokos: in_safe_exec is a boolean guard whose lifetime spans nested server scripts.
+
+	``safe_exec_flags()`` (``# @dokos``, feat 630dafc4ff "Prevent recursive calls") tracks
+	nesting depth with a separate ``safe_exec_stack`` list and keeps
+	``frappe.flags.in_safe_exec`` *truthy* for the entire duration of any recursive
+	safe_exec, only clearing it once the whole chain unwinds. Consumers (``handler.py``,
+	``query_builder/utils.py``) read the flag as a plain boolean. The "More assertions"
+	port (PR #40554) rewrote the exit path to decrement ``in_safe_exec`` like a counter
+	(``-= 1``) while entry still set it to ``True``: the inner exit turned the flag falsy
+	while still inside the outer exec (leaking untrusted-code context to consumers), and the
+	outer exit drove it negative (``AssertionError``). This guard fails if the counter model
+	is reintroduced.
+	"""
+
+	def setUp(self):
+		self._saved = (frappe.flags.get("in_safe_exec"), frappe.flags.get("safe_exec_stack"))
+		frappe.flags.in_safe_exec = False
+		frappe.flags.safe_exec_stack = None
+
+	def tearDown(self):
+		frappe.flags.in_safe_exec, frappe.flags.safe_exec_stack = self._saved
+
+	def test_flag_stays_truthy_across_nested_exec_and_clears_after(self):
+		from frappe.utils.safe_exec import safe_exec_flags
+
+		with safe_exec_flags("outer"):
+			self.assertTrue(frappe.flags.in_safe_exec)
+			with safe_exec_flags("inner"):
+				self.assertTrue(frappe.flags.in_safe_exec)
+
+			# Back inside the outer exec after the inner one unwound: the flag MUST still be
+			# truthy. This is exactly what the counter rewrite broke — the inner exit made it
+			# 0 (falsy) and the outer exit would then go negative.
+			self.assertTrue(
+				frappe.flags.in_safe_exec,
+				"@dokos: in_safe_exec must stay truthy until the outermost safe_exec unwinds.",
+			)
+
+		# Whole nested chain unwound -> the boolean guard clears.
+		self.assertFalse(
+			frappe.flags.in_safe_exec,
+			"@dokos: in_safe_exec must be cleared once the safe_exec_stack is empty.",
+		)
+
+
 class TestDokosSubmitLifecycle(FrappeTestCase):
 	"""@dokos: submit must record submission metadata and seal sealed submittables.
 

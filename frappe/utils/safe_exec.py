@@ -154,6 +154,8 @@ def safe_eval(code, eval_globals=None, eval_locals=None):
 	eval_globals["__builtins__"] = {}
 	eval_globals.update(WHITELISTED_SAFE_EVAL_GLOBALS)
 
+	assert eval_globals["__builtins__"] == {}, "safe_eval must run with empty __builtins__"
+
 	return eval(_compile_code(code, filename="<safe_eval>", mode="eval"), eval_globals, eval_locals)
 
 
@@ -188,6 +190,13 @@ def safe_exec_flags(script):  # @dokos
 	try:
 		yield
 	finally:
+		# @dokos: in_safe_exec is a boolean guard, not a counter — nesting depth is
+		# tracked separately by safe_exec_stack (see feat 630dafc4ff, "Prevent recursive
+		# calls"). Decrementing it like a counter breaks on nested server scripts: the
+		# inner exit turns the flag falsy while still inside the outer exec, and the outer
+		# exit drives it negative (AssertionError). Only clear the flag once the whole
+		# nested chain has unwound, so consumers (handler.py, query_builder/utils.py) keep
+		# seeing a truthy flag for the entire duration of any recursive safe_exec.
 		frappe.flags.safe_exec_stack.pop()
 
 		if not frappe.flags.safe_exec_stack:

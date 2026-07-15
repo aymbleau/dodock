@@ -6,8 +6,6 @@ from unittest.mock import patch
 
 from flow.lib.model import ChatResponse, Model, ToolCall, ToolCallBegin
 
-from frappe.tests import UnitTestCase
-
 
 def _fake_response(content=None, tool_calls=None, finish_reason="stop", usage=None):
 	usage = usage or {"prompt_tokens": 5, "completion_tokens": 3, "total_tokens": 8}

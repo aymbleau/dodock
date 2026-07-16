@@ -230,20 +230,21 @@ class DeskViews:
 
 			reports = frappe.get_list(
 				"Report",
-				fields=["name", "report_type"],
-				filters=[
-					["name", "in", has_role.keys()],
-					# @dokos: keep reports filtered by the user's active domains (dropped during the
-					# desk-entity extraction); without this, reports of inactive domains leak into boot.
-					[IfNull(Field("restrict_to_domain"), ""), "in", frappe.get_active_domains()],
-				],
+				fields=["name", "report_type", "ref_doctype"],
+				filters={"name": ("in", has_role.keys())},
 				ignore_ifnull=True,
 				user=user,
 			)
+			permitted_names = set()
 			for report in reports:
+				if report.ref_doctype and not has_permission(
+					report.ref_doctype, "report", user=user, print_logs=False
+				):
+					continue
 				has_role[report.name]["report_type"] = report.report_type
+				permitted_names.add(report.name)
 
-			non_permitted_reports = set(has_role.keys()) - {r.name for r in reports}
+			non_permitted_reports = set(has_role.keys()) - permitted_names
 			for r in non_permitted_reports:
 				has_role.pop(r, None)
 

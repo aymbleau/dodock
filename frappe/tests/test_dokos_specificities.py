@@ -262,6 +262,17 @@ Translations in background jobs
   frappe.local.job on the inline (is_async=False) path, where it shares the caller's
   frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
   user's language into the caller's request on every later _() call.
+
+Desk list view (list_view.js)
+- Date and numeric list columns carry the `tabular-nums` class so figures stay          -> inline // @dokos in
+  vertically aligned. JS-only rendering, no runtime Python test. The                       public/js/frappe/list/list_view.js
+  fieldname-as-CSS-class port (#40936) dropped both `// @dokos` lines — and was itself
+  entirely superseded: the fork already carried the PR's data-fieldname change via the
+  newer upstream column-resize feature (list-col-resize-handle / headerFieldname /
+  clamped apply_column_widths), which the stale diff reverted, leaving
+  setup_column_resize() bound to a handle element no longer rendered (dead feature).
+  Any port to this file that removes list-col-resize-handle or tabular-nums is
+  applying an outdated upstream state.
 """
 
 import inspect

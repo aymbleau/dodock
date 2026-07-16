@@ -926,10 +926,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					html = `<span ${attrs}>${label}</span>`;
 				}
 
-				const fieldname_attr = col.df?.fieldname
-					? `data-fieldname="${col.df.fieldname}"`
-					: "";
-				return `<div class="${classes}" ${fieldname_attr}>${html}</div>
+				const headerFieldname = col.type === "Status" ? "status_field" : col.df?.fieldname;
+				const resizeHandle =
+					headerFieldname && col.type !== "Tag"
+						? `<div class="list-col-resize-handle"></div>`
+						: "";
+				return `<div class="${classes}" data-fieldname="${headerFieldname}">${html}${resizeHandle}</div>
 			`;
 			})
 			.join("");
@@ -1175,7 +1177,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		let css_class = [
 			"list-row-col ellipsis",
 			class_map[col.type],
-			frappe.model.is_numeric_field(df) ? "text-right" : "",
+			// @dokos: tabular figures keep date and number columns vertically aligned in
+			// list views (dropped once by the superseded fieldname-as-CSS-class port #40936)
+			df.fieldtype == "Date" ? "tabular-nums" : "", // @dokos
+			frappe.model.is_numeric_field(df) ? "text-right tabular-nums" : "", // @dokos
 		].join(" ");
 
 		let column_html;
@@ -1198,7 +1203,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 
 		return `
-			<div class="${css_class}" ${fieldname ? `data-fieldname="${fieldname}"` : ""}>
+			<div class="${css_class}" data-fieldname="${fieldname}">
 				${column_html}
 			</div>
 		`;
@@ -1214,11 +1219,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const MIN_WIDTH = 50;
 		const MAX_WIDTH = 400;
 		Object.entries(this.column_max_widths).forEach(([fieldname, width]) => {
+			const clamped = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
 			$(
 				`.list-view .frappe-list .result .level-left .list-row-col[data-fieldname="${fieldname}"]`
 			).css({
-				width: width,
-				flex: `1 0 ${width}px`,
+				width: clamped,
+				flex: `0 0 ${clamped}px`,
 			});
 		});
 	}

@@ -1177,6 +1177,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		let css_class = [
 			"list-row-col ellipsis",
 			class_map[col.type],
+			// @dokos: tabular figures keep date and number columns vertically aligned in
+			// list views (dropped once by the superseded fieldname-as-CSS-class port #40936)
 			df.fieldtype == "Date" ? "tabular-nums" : "", // @dokos
 			frappe.model.is_numeric_field(df) ? "text-right tabular-nums" : "", // @dokos
 		].join(" ");

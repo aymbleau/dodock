@@ -790,3 +790,38 @@ class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
 			"@dokos: clicking .desk-icon must toggle frappe.desktop_launcher (launchpad.js) "
 			"instead of navigating to /desk.",
 		)
+
+
+class TestDokosAttachmentsFolderUpload(FrappeTestCase):
+	"""@dokos: form-sidebar uploads go to the configurable attachments folder.
+
+	Dodock stores form attachments in the folder flagged ``File.is_attachments_folder``
+	(exposed as ``frappe.boot.attachments_folder`` in boot.py, renamed to "Attachments" by
+	the v4 patch rename_home_and_attachments_folders); upstream hardcodes
+	"Home/Attachments", which does not exist on a dokos site. The Attachment Gallery port
+	#40781 rewrote Attachments.new_attachment() against upstream and replaced
+	``folder: frappe.boot.attachments_folder // @dokos`` with the hardcoded literal —
+	every sidebar (and gallery-control) upload would then land in a non-existent folder
+	path. This guard reads the source: the boot value must be used and the upstream
+	literal must not reappear.
+	"""
+
+	@classmethod
+	def _source(cls):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/sidebar/attachments.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_upload_uses_boot_attachments_folder(self):
+		source = self._source()
+		self.assertIn(
+			"folder: frappe.boot.attachments_folder",
+			source,
+			"@dokos: Attachments.new_attachment() must pass the configurable "
+			"frappe.boot.attachments_folder to FileUploader (File.is_attachments_folder).",
+		)
+		self.assertNotIn(
+			'folder: "Home/Attachments"',
+			source,
+			'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in '
+			"attachments.js — on a dokos site that folder does not exist (v4 renamed it).",
+		)

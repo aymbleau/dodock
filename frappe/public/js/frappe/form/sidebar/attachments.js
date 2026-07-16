@@ -663,7 +663,7 @@ frappe.ui.form.Attachments = class Attachments {
 			docname: this.frm.docname,
 			fieldname,
 			frm: this.frm,
-			folder: "Home/Attachments",
+			folder: frappe.boot.attachments_folder, // @dokos: attachments folder is configurable (File.is_attachments_folder), not hardcoded "Home/Attachments"
 			make_attachments_public:
 				fieldname && this.frm.get_docfield(fieldname)?.make_attachment_public
 					? 1

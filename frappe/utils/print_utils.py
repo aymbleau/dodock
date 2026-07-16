@@ -52,6 +52,7 @@ def resolve_pdf_generator(print_format=None, pdf_generator: str | None = None) -
 	return frappe.db.get_single_value("Print Settings", "pdf_generator") or "wkhtmltopdf"
 
 
+@sas_hook_get_print  # @sas
 def get_print(
 	doctype=None,
 	name=None,

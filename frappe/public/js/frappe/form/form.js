@@ -1493,8 +1493,15 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.router.slug(this.doctype)
 		)}/${encodeURIComponent(name)}`;
 
-		// Skip routing only when the document is created from a Form view's Link field
-		if (!frappe._from_link?.field_obj?.frm) {
+		// Skip routing only when the document is created from a Form view's Link field,
+		if (
+			!frappe._from_link?.field_obj?.frm &&
+			!frappe.ui?.form?.dont_update_route_after_rename
+		) {
+			// @dokos: rename must replaceState (not push a history entry) and must honour
+			// dont_update_route_after_rename (used by POS) — do not simplify this condition
+			// back to the upstream single-guard form.
+			frappe.route_flags.replace_route = true;
 			frappe.set_route("Form", this.doctype, name);
 		}
 	}

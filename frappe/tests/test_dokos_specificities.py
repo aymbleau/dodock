@@ -40,6 +40,14 @@ Desk UI
   The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
   via step 1 (candidates[0]) + step 4 (first available) but stripped the `// @dokos`
   marker and its provenance comment; re-tagged on the step-4 fallback.
+- rename_notify() routes to the renamed doc with replaceState (not a pushed history         -> inline // @dokos in
+  entry) and only when `dont_update_route_after_rename` is unset (used by POS): the             public/js/frappe/form/form.js
+  `if` guards on both `!frappe.route_flags.replace_route = true` (origin 31c2b71d39) and
+  `!frappe.ui?.form?.dont_update_route_after_rename` (origin a36c2091c0). The intro-message
+  port ft-pr-40842 (#40842) rewrote this block against upstream (adding then dropping a
+  transient `route_refresh_pending` flag), collapsing the condition to the single upstream
+  guard and deleting `frappe.route_flags.replace_route = true` -> renames push a spurious
+  history entry and POS routes away despite its opt-out. Restored both + why-comment.
 - The home breadcrumb is a desk-launcher toggle, not a link to /desk: `clear()` prepends     -> HERE (TestDokosBreadcrumbDeskLauncher)
   a house icon (`.desk-icon`) and `setup_desk_icon_handler()` binds the delegated click that
   opens `frappe.desktop_launcher` (launchpad.js). Upstream's `clear()` only empties the bar.

@@ -32,6 +32,7 @@ frappe.ui.form.Form = class FrappeForm {
 		this.refresh_if_stale_for = 120;
 		this.opendocs = {};
 		this.custom_buttons = {};
+		this.$intro_message = null;
 		this.sections = [];
 		this.grids = [];
 		this.cscript = new frappe.ui.form.Controller({ frm: this });
@@ -1497,7 +1498,9 @@ frappe.ui.form.Form = class FrappeForm {
 			!frappe._from_link?.field_obj?.frm &&
 			!frappe.ui?.form?.dont_update_route_after_rename
 		) {
-			// @dokos
+			// @dokos: rename must replaceState (not push a history entry) and must honour
+			// dont_update_route_after_rename (used by POS) — do not simplify this condition
+			// back to the upstream single-guard form.
 			frappe.route_flags.replace_route = true;
 			frappe.set_route("Form", this.doctype, name);
 		}
@@ -1668,7 +1671,13 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	set_intro(txt, color) {
-		this.dashboard.set_headline_alert(txt, color);
+		if (this.$intro_message) {
+			this.$intro_message.remove();
+			this.$intro_message = null;
+		}
+		if (txt) {
+			this.$intro_message = this.dashboard.set_headline_alert(txt, color);
+		}
 	}
 
 	set_footnote(txt) {

@@ -57,3 +57,45 @@ class TestDokosAddressPIIFields(FrappeTestCase):
 			"them (GDPR leak). Re-add the flag — a DocType JSON re-import dropped it (origin "
 			"731e76a5f4, data retention policies).",
 		)
+
+
+class TestDokosDocFieldDataRetentionSchema(FrappeTestCase):
+	"""@dokos: the DocField schema itself keeps the Data Retention fields.
+
+	The Data Retention Policies feature (origin 731e76a5f4) adds two fork-only fields to
+	the DocField DocType: the ``data_retention_section`` Section Break and the
+	``is_personal_identification_data`` Check that DataRetentionPolicy.get_pii_fields()
+	reads to know which columns to anonymize. DocType JSON carries no ``@dokos`` marker,
+	so the Attachment Gallery port #40781 re-imported docfield.json from upstream and
+	deleted both field *definitions* while leaving them in ``field_order`` — a broken
+	schema, and after migrate the tabDocField column (and every stored flag) is dropped:
+	no field would ever be anonymized again. This guard reads the JSON on disk and fails
+	if either definition disappears or ``field_order`` references a missing field.
+	"""
+
+	def _schema(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/docfield/docfield.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_data_retention_fields_defined(self):
+		schema = self._schema()
+		fields = {f["fieldname"]: f for f in schema["fields"]}
+		for fieldname in ("data_retention_section", "is_personal_identification_data"):
+			self.assertIn(
+				fieldname,
+				fields,
+				f"@dokos: DocField lost its '{fieldname}' field definition (origin 731e76a5f4, "
+				"data retention policies). A DocType JSON re-import clobbered it — restore the "
+				"definition or DataRetentionPolicy.get_pii_fields() can never anonymize anything.",
+			)
+		self.assertEqual(fields["is_personal_identification_data"]["fieldtype"], "Check")
+
+	def test_field_order_has_no_orphans(self):
+		schema = self._schema()
+		defined = {f["fieldname"] for f in schema["fields"]}
+		orphans = [f for f in schema.get("field_order", []) if f not in defined]
+		self.assertFalse(
+			orphans,
+			f"@dokos: docfield.json field_order references fields with no definition: {orphans}. "
+			"A partial JSON re-import removed the definitions but kept the ordering entries.",
+		)

@@ -373,6 +373,32 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- The DocField schema itself keeps the Data Retention fields                          -> HERE (TestDokosDocFieldData
+  (data_retention_section + is_personal_identification_data, origin 731e76a5f4).          RetentionSchema)
+  The Attachment Gallery port #40781 re-imported docfield.json from upstream and
+  deleted both field *definitions* while leaving them in field_order (broken schema);
+  after migrate the tabDocField column and every stored flag would be dropped, so
+  DataRetentionPolicy.get_pii_fields() could never anonymize anything again. Also
+  guards field_order against orphan entries generally.
+
+Fieldtypes (fork-only "Block Editor" control)
+- "Block Editor" stays selectable: present in the fieldtype Select options of         -> HERE (TestDokosBlockEditor
+  DocField, Custom Field and Customize Form Field, and in                                  Fieldtype)
+  frappe.model.data_fieldtypes. The Attachment Gallery port #40781 replaced all
+  three options lists with upstream's (adding "Attachment Gallery") and silently
+  dropped "Block Editor" — a JSON options list carries no @dokos marker. The Python
+  tuple and model.js (`// @dokos`) kept it, so the type would render but be
+  impossible to pick in any field-type picker (and the next typing regeneration
+  would drop it from the DF.Literal blocks).
+
+Form sidebar attachments (configurable attachments folder) — JS, source-read guard
+- Attachments.new_attachment() uploads into frappe.boot.attachments_folder (the       -> HERE (TestDokosAttachments
+  File flagged is_attachments_folder; boot.py `# @dokos`), never upstream's                FolderUpload)
+  hardcoded "Home/Attachments", which does not exist on a dokos site (v4 patch
+  rename_home_and_attachments_folders). The Attachment Gallery port #40781 rewrote
+  new_attachment() against upstream and restored the hardcoded literal (stripping
+  the `// @dokos` marker) -> every sidebar and gallery-control upload lands in a
+  non-existent folder path. Restored + re-tagged with a why-comment.
 
 Migrations (patches.txt fork patch block)
 - patches.txt keeps the dokos [pre_model_sync] block (21 frappe.patches.dokos.* entries     -> HERE (TestDokosPatchesTxt)
@@ -515,7 +541,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
-                          TestDokosBreadcrumbDeskLauncher
+                          TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
@@ -532,7 +558,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
   web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
                           TestDokosLoadTranslationsSeedsContext
-  data_protection.py   -> TestDokosAddressPIIFields
+  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
+  fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
   translations.py      -> TestDokosTranslationContextKey
 """
@@ -554,8 +581,12 @@ from frappe.tests.dokos_specificities.calendar_events import (
 )
 from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
-from frappe.tests.dokos_specificities.data_protection import TestDokosAddressPIIFields
+from frappe.tests.dokos_specificities.data_protection import (
+	TestDokosAddressPIIFields,
+	TestDokosDocFieldDataRetentionSchema,
+)
 from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosAttachmentsFolderUpload,
 	TestDokosBreadcrumbDeskLauncher,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
@@ -579,6 +610,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSubmitLifecycle,
 )
+from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
 	TestDokosOAuthConsentTranslation,
@@ -610,6 +642,8 @@ __all__ = [
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosAppScreenPermissionCallback",
+	"TestDokosAttachmentsFolderUpload",
+	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBreadcrumbDeskLauncher",
 	"TestDokosCalendarUpdateEvent",
@@ -617,6 +651,7 @@ __all__ = [
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopOpenCount",
+	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkSummaryFields",
 	"TestDokosFormatValueResilience",

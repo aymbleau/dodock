@@ -28,8 +28,10 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 
 		super.set_formatted_input(value);
 		if (this.timepicker_only) return;
-		if (!this.datepicker) {
-			// There is no datepicker, so we cannot set the selected date
+		if (!this.datepicker) return;
+		if (!value) {
+			this.datepicker.clear();
+			this.datepicker.date = this.get_now_date();
 			return;
 		}
 

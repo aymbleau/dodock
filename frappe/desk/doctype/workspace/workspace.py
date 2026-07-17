@@ -42,6 +42,21 @@ class Workspace(Document, DeskViews):
 		external_link: DF.Data | None
 		for_user: DF.Data | None
 		hide_custom: DF.Check
+		icon: DF.Icon | None
+		indicator_color: DF.Literal[
+			"green",
+			"cyan",
+			"blue",
+			"orange",
+			"yellow",
+			"gray",
+			"grey",
+			"red",
+			"pink",
+			"darkgrey",
+			"purple",
+			"light-blue",
+		]
 		is_hidden: DF.Check
 		is_standard: DF.Check
 		label: DF.Data

@@ -831,3 +831,60 @@ class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 			'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in '
 			"attachments.js — on a dokos site that folder does not exist (v4 renamed it).",
 		)
+
+
+class TestDokosAboutDialogBranding(FrappeTestCase):
+	"""@dokos: the About dialog carries Dokos/Dodock branding, not Frappe's.
+
+	``frappe.ui.misc.about`` (toolbar/about.js) is a fork-branded dialog: the Dodock
+	wordmark (``dodock-logo.svg``), the dokos tagline, the dokos community links
+	(dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock Framework Version"
+	row label and the "Dokos SAS, Frappe Technologies…" copyright footer. None of this
+	carries a structural marker upstream — it is plain branding text.
+
+	The espresso/utility rebuild #40980 was written against upstream's copy of the dialog
+	and reverted every one of these to Frappe (frappe-comp-logo.svg, "applications for the
+	web.", frappe.io / github.com/frappe / discuss.frappe.io, "Frappe Framework Version",
+	and a footer dropping "Dokos SAS") — a Mode-B behavioural clobber that compiles and
+	renders fine but ships Frappe branding on a dokos desk. Restored + re-tagged with
+	inline ``@dokos`` markers. This guard reads the JS on disk: the dokos strings must be
+	present and the upstream branding must not reappear.
+	"""
+
+	@classmethod
+	def _source(cls):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/toolbar/about.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_dokos_branding_present(self):
+		source = self._source()
+		for needle, what in (
+			("dodock-logo.svg", "Dodock wordmark"),
+			("https://dokos.io/", "dokos.io website link"),
+			("https://gitlab.com/dokos", "gitlab.com/dokos source link"),
+			("https://community.dokos.io", "community.dokos.io forum link"),
+			("Dodock Framework Version", "Dodock framework version label"),
+			("Dokos SAS, Frappe Technologies", "Dokos SAS copyright attribution"),
+		):
+			self.assertIn(
+				needle,
+				source,
+				f"@dokos: the About dialog dropped its {what} ({needle}) — the espresso "
+				"rebuild (#40980) reverted it to Frappe branding.",
+			)
+
+	def test_upstream_branding_absent(self):
+		source = self._source()
+		for needle, what in (
+			("frappe-comp-logo.svg", "Frappe logo"),
+			("https://frappe.io/", "frappe.io website link"),
+			("https://github.com/frappe", "github.com/frappe source link"),
+			("https://discuss.frappe.io", "discuss.frappe.io forum link"),
+			("Frappe Framework Version", "Frappe framework version label"),
+		):
+			self.assertNotIn(
+				needle,
+				source,
+				f"@dokos: upstream's {what} ({needle}) reappeared in the About dialog — "
+				"dokos branding must not be reverted to Frappe's.",
+			)

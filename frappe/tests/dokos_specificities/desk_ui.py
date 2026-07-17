@@ -216,14 +216,19 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 	"""@dokos: the Saved Layouts dropdown button shows the active layout name.
 
 	``update_active_filter_label()`` rewrites the inner-button text to the active layout
-	label through the ``.inner-group-button[data-label=...] button`` selector (origin
-	4b61cd0357, "show active filter label on btn when applying saved filter"). The whole
-	method is a fork addition — upstream leaves the button showing the static group label.
+	label (origin 4b61cd0357, "show active filter label on btn when applying saved filter").
+	The whole method is a fork addition — upstream leaves the button showing the static
+	group label.
 
 	The List Filter -> List Layout rewrite (#40105) split ``list_filter.js`` into the
 	``list_filter/*`` service files; the behaviour survived in ``list_filter_menu.js`` but
-	its ``// @dokos`` marker was stripped (Mode A "survived by luck"). This guard reads the
-	JS on disk and fails if the method, the label-writing selector, or the marker is dropped.
+	its ``// @dokos`` marker was stripped (Mode A "survived by luck"), which we re-tagged.
+	The espresso-button migration (#40957) then turned the inner-group-button trigger into
+	an ``es-button``, so the label no longer lives in the button's first text node but in a
+	``.es-button__label`` span — the label-write was migrated to
+	``layout_menu_group.find("button .es-button__label").text(label)`` accordingly. This
+	guard reads the JS on disk and fails if the method, the label-write into the group
+	button, or the ``@dokos`` marker is dropped — regardless of the DOM mechanism.
 	"""
 
 	def _menu_js(self):
@@ -238,21 +243,22 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 			"Saved Layouts button) was dropped — origin 4b61cd0357.",
 		)
 
-	def test_label_written_via_inner_group_button_selector(self):
-		self.assertIn(
-			".inner-group-button[data-label=",
-			self._menu_js(),
-			"@dokos: the Saved Layouts button label must be rewritten via the "
-			"`.inner-group-button[data-label=...] button` selector so it shows the active "
-			"layout name, not the static group label.",
-		)
-
-	def test_active_label_selector_keeps_dokos_marker(self):
+	def test_label_written_into_group_button(self):
 		self.assertRegex(
 			self._menu_js(),
-			r"inner-group-button\[data-label=[\s\S]{0,200}@dokos",
-			"@dokos marker on the active-layout-label selector was dropped — the next "
-			"refactor will silently remove the customization (origin 4b61cd0357).",
+			r"layout_menu_group\.find\([\s\S]{0,80}\)\.text\(label\)",
+			"@dokos: the Saved Layouts button label must be rewritten by writing the active "
+			"layout name into the layout_menu_group button (its `.es-button__label` span "
+			"since the espresso-button migration #40957), so it shows the active layout "
+			"name, not the static group label (origin 4b61cd0357).",
+		)
+
+	def test_active_label_keeps_dokos_marker(self):
+		self.assertRegex(
+			self._menu_js(),
+			r"@dokos[\s\S]{0,700}update_active_filter_label\(\)",
+			"@dokos marker on the active-layout-label method was dropped — the next refactor "
+			"will silently remove the customization (origin 4b61cd0357).",
 		)
 
 

@@ -136,6 +136,7 @@ def get_print(
 	)
 
 
+@sas_hook_get_print  # @sas
 def attach_print(
 	doctype,
 	name,

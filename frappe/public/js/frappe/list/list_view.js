@@ -334,15 +334,11 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				}
 			};
 			const create_button = this.page.set_primary_action(
-				add_button_label,
-				() => {
-					if (this.settings.primary_action) {
-						this.settings.primary_action();
-					} else {
-						this.make_new_doc();
-					}
-				},
-				"add"
+				// CSS swaps to the short label below the md breakpoint, so the
+				// button stays right when the window is resized
+				{ label: add_button_label, short_label: __("Add") },
+				primary_action,
+				"plus"
 			);
 			frappe.ui.keys.add_shortcut({
 				shortcut: "ctrl+b",
@@ -440,6 +436,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					}
 					this._header_rendered_in_list = false;
 					this.render_count();
+					this.dashboard?.refresh(); // @dokos
 					this.update_checkbox();
 					this.update_url_with_filters();
 					this.setup_realtime_updates();
@@ -731,28 +728,24 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		return fields_order;
 	}
 
-	get_documentation_link() {
-		if (this.meta.documentation) {
-			return `<a href="${
-				this.meta.documentation
-			}" target="_blank" class="meta-description small text-muted">${__("Need Help?")}</a>`;
-		}
-		return "";
-	}
-
 	get_no_result_message() {
 		let filters = this.filter_area && this.filter_area.get();
 
 		let has_filters_set = filters && filters.length;
-		const no_result_message = has_filters_set
-			? __("No {0} found with matching filters. Clear filters to see all {0}.", [
-					__(this.doctype),
-			  ])
+		// a short title; the detail (the doctype's own description, or the
+		// clear-filters hint) goes in the description below
+		let title = has_filters_set
+			? __("No {0} found", [__(this.doctype)])
+			: __("No {0} created", [__(this.doctype)]);
+		let description = has_filters_set
+			? __("Clear the filters to see all {0}.", [__(this.doctype)])
 			: this.meta.description
 			? __(this.meta.description)
-			: __("You haven't created a {0} yet", [__(this.doctype)]);
+			: this.can_create
+			? __("Create your first {0} to get started.", [__(this.doctype)])
+			: __("Nothing has been added yet.");
 
-		const new_button_label = has_filters_set
+		let new_button_label = has_filters_set
 			? __("Create a new {0}", [__(this.doctype)], "Create a new document from list view")
 			: __(
 					"Create your first {0}",
@@ -760,30 +753,38 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					"Create a new document from list view"
 			  );
 
+		// the shared empty-state component. The create button keeps its
+		// .btn-new-doc class so setup_new_doc_event() still wires its click,
+		// and the docs link becomes a plain action — nothing else changes.
 		const actions = [];
 		if (this.can_create) {
 			actions.push({
 				label: new_button_label,
-				variant: "solid",
 				icon: "plus",
 				css_class: "btn-new-doc",
 			});
 		}
-
 		if (this.meta.documentation) {
 			actions.push({
-				label: __("Need Help?"),
+				label: __("Documentation"),
 				href: this.meta.documentation,
 				icon: "external-link",
+				variant: "outline",
 			});
 		}
 
-		return frappe.ui.empty_state.html({
-			icon: "file",
-			title: no_result_message,
+		let icon = "file";
+		if (this.meta.icon && !this.meta.icon.startsWith("fa fa-")) {
+			icon = this.meta.icon;
+		}
+
+		// returned as a string: base_list.setup_no_result_area interpolates it
+		return frappe.ui.empty_state({
+			icon,
+			title,
+			description,
 			actions,
-			css_class: "msg-box no-border",
-		});
+		})[0].outerHTML;
 	}
 
 	freeze() {
@@ -1711,8 +1712,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		let comment_count = null;
 		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
-			comment_count = `<span class="comment-count d-flex align-items-center">
-				${frappe.utils.icon("message-circle")}
+			comment_count = `<span class="comment-count d-flex align-items-center ${comment_classes_dokos}">
+				${frappe.utils.icon(comment_icon /*@dokos*/)}
 				${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}
 			</span>`;
 		}
@@ -2247,11 +2248,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				const index_1 = this.data.findIndex((d) => d.name === name_1);
 				const index_2 = this.data.findIndex((d) => d.name === name_2);
 				let [min_index, max_index] = [index_1, index_2];
-
-				const index_1 = this.data.findIndex((d) => d.name == name_1);
-				const index_2 = this.data.findIndex((d) => d.name == name_2);
-
-				let [min_index, max_index] = [index_1, index_2];
 				if (min_index > max_index) {
 					[min_index, max_index] = [max_index, min_index];
 				}
@@ -2485,6 +2481,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 		this.update_checkbox();
 		this.toggle_actions_menu_button(checked_count > 0);
+
+		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
 	}
 
 	get_checked_items(only_docnames) {

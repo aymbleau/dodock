@@ -212,7 +212,10 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		}
 
 		this._fetched_counts = false;
-		if (this.frm.dashboard_data) {
+		// The form object is reused across documents of the same doctype, so
+		// only reuse cached counts when they belong to the current document —
+		// otherwise the previous document's connections leak onto this one.
+		if (this.frm.dashboard_data && this.frm.dashboard_data_docname === this.frm.docname) {
 			this.update_badges(this.frm.dashboard_data.count);
 			if (this.frm.dashboard_data.timeline_data) {
 				this.update_heatmap(this.frm.dashboard_data.timeline_data);
@@ -457,7 +460,8 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 		// list all items from the transaction list
 		let items = [],
-			me = this;
+			me = this,
+			requested_docname = this.frm.docname;
 
 		this.data.transactions.forEach(function (group) {
 			group.items.forEach(function (item) {
@@ -471,10 +475,16 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			method: method,
 			args: {
 				doctype: this.frm.doctype,
-				name: this.frm.docname,
+				name: requested_docname,
 				items: items,
 			},
 			callback: function (r) {
+				// Discard the response if the user navigated to another
+				// document while this request was in flight.
+				if (me.frm.docname !== requested_docname) {
+					return;
+				}
+
 				if (r.message.timeline_data) {
 					me.update_heatmap(r.message.timeline_data);
 				}
@@ -482,6 +492,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				me.update_badges(r.message.count);
 
 				me.frm.dashboard_data = r.message;
+				me.frm.dashboard_data_docname = requested_docname;
 				me._fetched_counts = true;
 				me.frm.trigger("dashboard_update");
 			},

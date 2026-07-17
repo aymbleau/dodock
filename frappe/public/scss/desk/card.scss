@@ -1,7 +1,11 @@
 :root {
 	--frappe-card-button-outline: var(--surface-blue-3);
 	--frappe-card-button-bg-color: var(--surface-blue-2);
-	--frappe-card-button-color: var(--ink-blue-6);
+	// @dokos: dodock's ink-blue palette stops at --ink-blue-3; upstream #40954 ("rename
+	// sidebar to card", 5ea5b81ea2) set this to --ink-blue-6, which is undefined in the fork
+	// and resolves to nothing, dropping the card button's blue text/icon colour. Keep the
+	// pre-port fork value --ink-blue-3.
+	--frappe-card-button-color: var(--ink-blue-3); // @dokos
 }
 .frappe-card-title-container {
 	display: flex;

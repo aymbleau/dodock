@@ -263,6 +263,13 @@ Translations in background jobs
   frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
   user's language into the caller's request on every later _() call.
 
+Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
+- --frappe-card-button-color must reference a token dodock's ink-blue palette defines     -> HERE (TestDokosCardButtonColorToken)
+  (which stops at --ink-blue-3). The rename port (5ea5b81ea2) set it to --ink-blue-6,
+  undefined in the fork, so var(--ink-blue-6) resolves to nothing and the card button
+  loses its blue text/icon colour. SCSS carries no @dokos marker — the divergence is the
+  fork's narrower palette. Restored to --ink-blue-3 + re-tagged inline (`// @dokos`).
+
 Desk list view (list_view.js)
 - Date and numeric list columns carry the `tabular-nums` class so figures stay          -> inline // @dokos in
   vertically aligned. JS-only rendering, no runtime Python test. The                       public/js/frappe/list/list_view.js
@@ -1926,4 +1933,60 @@ class TestDokosJobLanguageResolution(FrappeTestCase):
 			getattr(frappe.local, "job", None),
 			"@dokos: an inline job must drop frappe.local.job — left behind, it keeps resolving "
 			"the job user's language into the caller's request on every later _() call.",
+		)
+
+
+class TestDokosCardButtonColorToken(FrappeTestCase):
+	"""@dokos: the card button colour must reference a token the fork's palette defines.
+
+	dodock's ``--ink-blue-*`` palette (espresso/_colors.scss) stops at ``--ink-blue-3`` —
+	upstream frappe ships a wider blue ramp. The "rename sidebar to card" port (upstream
+	#40954, commit 5ea5b81ea2) renamed ``sidebar_card.scss`` -> ``card.scss`` and, in the
+	process, set ``--frappe-card-button-color`` to ``var(--ink-blue-6)``. ``--ink-blue-6`` is
+	undefined in the fork, so the CSS variable resolves to nothing and the card button loses
+	its blue text/icon colour — a silent behavioural drift (SCSS carries no @dokos marker of
+	its own; the divergence is the palette). The pre-port fork value ``--ink-blue-3`` is
+	restored, re-tagged with a ``// @dokos`` why-comment. This guard fails if any
+	``--ink-blue-*`` token referenced in card.scss is not actually defined in the palette.
+	"""
+
+	@property
+	def _scss_dir(self) -> Path:
+		return Path(frappe.get_app_path("frappe")) / "public/scss"
+
+	def test_card_button_ink_blue_token_is_defined(self):
+		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
+
+		referenced = set(re.findall(r"var\(\s*(--ink-blue-\d+)\s*\)", card))
+		self.assertTrue(
+			referenced,
+			"card.scss should reference an --ink-blue-* token for the button colour "
+			"(--frappe-card-button-color).",
+		)
+
+		# Every --ink-blue-N definition anywhere in the fork's SCSS palette.
+		defined = set()
+		for scss in self._scss_dir.rglob("*.scss"):
+			defined.update(re.findall(r"(--ink-blue-\d+)\s*:", scss.read_text(encoding="utf-8")))
+
+		undefined = referenced - defined
+		self.assertEqual(
+			undefined,
+			set(),
+			f"@dokos: card.scss references {sorted(undefined)}, undefined in dodock's ink-blue "
+			"palette (which stops at --ink-blue-3). Upstream #40954 set the card button colour to "
+			"--ink-blue-6; on the fork that resolves to nothing and drops the button's blue colour. "
+			"Keep --frappe-card-button-color at a defined token (--ink-blue-3).",
+		)
+
+	def test_card_button_color_carries_dokos_marker(self):
+		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
+		button_color_lines = [
+			line for line in card.splitlines() if "--frappe-card-button-color" in line
+		]
+		self.assertTrue(button_color_lines, "card.scss must declare --frappe-card-button-color.")
+		self.assertTrue(
+			any("@dokos" in line for line in button_color_lines),
+			"@dokos: the --frappe-card-button-color declaration must keep its `// @dokos` marker so "
+			"the next port does not silently re-adopt upstream's undefined --ink-blue-6.",
 		)

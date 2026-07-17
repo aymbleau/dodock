@@ -2,7 +2,7 @@ import os
 import shutil
 from pathlib import Path
 
-from studio.sync_json import cache_exported_file_hash
+from studio.sync_json import cache_exported_file_hash, cache_synced_file_hash
 
 import frappe
 from frappe.modules import scrub
@@ -24,7 +24,7 @@ def write_document_file(doc, folder=None, exclude_fields=None):
 		frappe.throw("Invalid export path: " + Path(path).as_posix())
 	with open(path, "w+") as txtfile:
 		txtfile.write(frappe.as_json(doc_export) + "\n")
-	cache_exported_file_hash(path)
+	cache_synced_file_hash(path)
 	print(f"Wrote document file for {doc.doctype} {doc.name} at {path}")
 
 

@@ -52,13 +52,13 @@
    "options": "Country Zone"
   },
   {
-    "fieldname": "time_format",
-    "fieldtype": "Data",
-    "in_list_view": 1,
-    "label": "Time format"
+   "fieldname": "time_format",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Time format"
   }
  ],
- "icon": "fa fa-globe",
+ "icon": "globe",
  "idx": 1,
  "links": [],
  "modified": "2025-01-03 13:01:46.030113",

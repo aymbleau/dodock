@@ -173,7 +173,7 @@
    "label": "Geolocation"
   }
  ],
- "icon": "fa fa-map-marker",
+ "icon": "map-pin",
  "idx": 5,
  "links": [],
  "modified": "2026-06-20 16:01:27.068028",

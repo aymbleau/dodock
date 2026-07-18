@@ -899,7 +899,7 @@
    "options": "User Workspaces"
   }
  ],
- "icon": "uil uil-user",
+ "icon": "user",
  "idx": 413,
  "image_field": "user_image",
  "links": [

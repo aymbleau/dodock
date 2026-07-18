@@ -202,7 +202,7 @@
   }
  ],
  "force_re_route_to_default_view": 1,
- "icon": "fa fa-file",
+ "icon": "file",
  "idx": 1,
  "links": [],
  "modified": "2025-01-15 11:46:42.917146",

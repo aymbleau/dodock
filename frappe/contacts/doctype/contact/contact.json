@@ -272,7 +272,7 @@
    "fieldtype": "Column Break"
   }
  ],
- "icon": "fa fa-user",
+ "icon": "user",
  "idx": 1,
  "image_field": "image",
  "index_web_pages_for_search": 1,

@@ -151,7 +151,7 @@
    "label": "Sent Folder Name"
   }
  ],
- "icon": "uil uil-envelope",
+ "icon": "at-sign",
  "links": [
   {
    "link_doctype": "Email Account",

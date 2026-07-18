@@ -133,6 +133,7 @@
    "options": "Query Parameters"
   }
  ],
+ "icon": "plug",
  "links": [
   {
    "link_doctype": "Token Cache",

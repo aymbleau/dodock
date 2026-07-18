@@ -182,11 +182,20 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		// }
 
 		const icon = await this.get_icon_for_doctype(doctype);
-		if (icon && !(icon.startsWith("fa") || icon.startsWith("uil"))) {
+		// only render when the icon resolves to a real sprite symbol, otherwise the
+		// padding reserved for the icon would leave a blank gap (rejects legacy
+		// "fa fa-*"/"uil uil-*", "icon-*" prefixed and any unknown name)
+		if (this.icon_symbol_exists(icon)) {
 			return this.set_icon(icon, doctype);
 		} else {
 			return this.clear_icon();
 		}
+	}
+	icon_symbol_exists(name) {
+		// @dokos
+		// frappe.utils.icon() references "#icon-<name>" in the #all-symbols sprite,
+		// so a name is renderable iff that symbol is present in the DOM
+		return !!name && typeof name === "string" && !!document.getElementById("icon-" + name);
 	}
 	async get_icon_for_doctype(doctype) {
 		// @dokos

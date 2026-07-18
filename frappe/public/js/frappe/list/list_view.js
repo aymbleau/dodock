@@ -36,6 +36,33 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		this.column_max_widths = {};
 		this.max_number_of_avatars = 3;
 		this.max_number_of_fields = 50;
+		/*
+		 * List view virtualization — kicks in when 2000+ rows are loaded on one page.
+		 *
+		 * Problem: rendering every row creates thousands of DOM nodes → slow scroll.
+		 * Fix: keep all data in this.data, but show only ~30 visible rows + spacer divs.
+		 * Spacers (empty divs above/below) keep the scrollbar the correct length.
+		 */
+		this.virtualization_threshold = 2000; // row count at which we switch to virtual mode
+		this.virtualization_row_buffer = 20; // used to extend the window above/below viewport (desktop)
+		this.virtualization_row_height = 44; // desktop height guess until we measure a real row
+		// Selected row names — needed in virtual mode because off-screen rows are not in the DOM.
+		this.checked_docnames = new Set();
+		this.virtualization_state = {
+			enabled: false, // when true, scroll handler calls render_virtual_rows
+			bound: false, // scroll/resize listeners attached to .result-container
+			start: -1, // first row index currently in the DOM window
+			end: -1, // one past last row index in the DOM window
+			raf: null, // pending requestAnimationFrame id — limits scroll to one render per frame
+			measured_row_height: null, // real row height from DOM (desktop uses one value for all)
+			row_heights: {}, // per-row heights on mobile (card rows differ in size)
+			row_height_prefix_sums: [], // prefix sums for mobile spacer/index math
+			row_height_prefix_total_rows: 0, // row count used to build cached prefix sums
+			last_is_mobile: null, // track desktop ↔ mobile switch
+			container: null, // .result-container element we listen to
+			scroll_handler: null,
+			resize_handler: null,
+		};
 	}
 
 	has_permissions() {
@@ -157,6 +184,14 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	setup_page() {
 		this.parent.list_view = this;
 		super.setup_page();
+		// Start loading the virtualization bundle as soon as user picks a large page size.
+		this.$paging_area?.on("click", ".btn-paging", (e) => {
+			if (cint($(e.currentTarget).data("value")) >= this.virtualization_threshold) {
+				ensure_list_virtualization_loaded().catch(() => {
+					this._virtualization_bundle_failed = true;
+				});
+			}
+		});
 	}
 
 	setup_page_head() {
@@ -384,19 +419,30 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		if (refresh_header) {
 			this._refresh_header_on_render = true;
 		}
-		return super.refresh().then(() => {
-			if (refresh_header && !this._header_rendered_in_list) {
-				this.render_header(true);
-				this.apply_column_widths();
-			}
-			this._header_rendered_in_list = false;
-			this.render_count();
-			this.dashboard?.refresh(); // @dokos
-			this.update_checkbox();
-			this.update_url_with_filters();
-			this.setup_realtime_updates();
-			this.apply_styles_basedon_dropdown();
-		});
+		// Load virtualization bundle in parallel with the list fetch (e.g. 2500 page size).
+		const load_virtualization =
+			this.selected_page_count >= this.virtualization_threshold
+				? ensure_list_virtualization_loaded()
+				: Promise.resolve();
+		return load_virtualization
+			.catch(() => {
+				this._virtualization_bundle_failed = true;
+			})
+			.then(() =>
+				super.refresh().then(() => {
+					if (refresh_header && !this._header_rendered_in_list) {
+						this.render_header(true);
+						this.apply_column_widths();
+					}
+					this._header_rendered_in_list = false;
+					this.render_count();
+					this.dashboard?.refresh(); // @dokos
+					this.update_checkbox();
+					this.update_url_with_filters();
+					this.setup_realtime_updates();
+					this.apply_styles_basedon_dropdown();
+				})
+			);
 	}
 
 	update_checkbox(target) {
@@ -408,7 +454,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			$check_all_checkbox.prop("checked", false);
 		}
 
-		$check_all_checkbox.prop("checked", this.$checks.length === this.data.length);
+		$check_all_checkbox.prop(
+			"checked",
+			this.data.length > 0 && this.checked_docnames.size === this.data.length
+		);
 	}
 
 	setup_selection_buttons() {
@@ -818,9 +867,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	toggle_result_area() {
 		super.toggle_result_area();
-		this.toggle_actions_menu_button(
-			this.$result.find(".list-row-checkbox:checked").length > 0
-		);
+		this.toggle_actions_menu_button(this.checked_docnames.size > 0);
 	}
 
 	toggle_actions_menu_button(toggle) {
@@ -999,8 +1046,39 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	render_list() {
+		// Don't tear down rows until the lazy-loaded bundle is ready — avoids an empty flash.
+		if (
+			this.should_use_virtualization() &&
+			!frappe.views.ListView.prototype.render_virtual_rows
+		) {
+			ensure_list_virtualization_loaded()
+				.then(() => this.render_list())
+				.catch(() => {
+					// Bundle missing or failed — render all rows instead of retrying forever.
+					this._virtualization_bundle_failed = true;
+					if (!this._virtualization_bundle_failure_notified) {
+						this._virtualization_bundle_failure_notified = true;
+						frappe.show_alert(
+							{
+								message: __(
+									"List virtualization failed to load. Rendering full list."
+								),
+								indicator: "orange",
+							},
+							5
+						);
+					}
+					this.render_list();
+				});
+			return;
+		}
+
+		this.prune_checked_docnames();
+		this.capture_column_widths_from_dom();
+
 		// clear rows
 		this.$result.find(".list-row-container").remove();
+		this.$result.find(".list-virtual-spacer").remove();
 		this.parent.page.main.parent().addClass("list-view");
 		const refresh_header = this._refresh_header_on_render || this._pending_initial_header;
 		this.render_header(refresh_header);
@@ -1010,34 +1088,154 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			this._pending_initial_header = false;
 		}
 
-		let has_assignto = false;
+		const { has_assignto, assign_to_count } = this.get_assignment_stats();
 
-		let assign_to_count = 0;
-		let assign_to_length = 0;
-		if (this.data.length > 0) {
-			// append rows
-			let idx = 0;
-			for (let doc of this.data) {
-				doc._idx = idx++;
-				this.$result.append(this.get_list_row_html(doc));
-				if (doc._assign) {
-					assign_to_length = JSON.parse(doc._assign)?.length;
-
-					assign_to_count = Math.max(
-						assign_to_count,
-						assign_to_length > this.max_number_of_avatars
-							? this.max_number_of_avatars
-							: assign_to_length
-					);
-
-					if (!has_assignto) {
-						has_assignto = true;
-					}
+		if (this.should_use_virtualization()) {
+			this.sync_virtualization_viewport_mode();
+			this.setup_virtualization_scroll_handler();
+			this.render_virtual_rows(true);
+		} else {
+			// Small list path: original behaviour — render every row into the DOM.
+			if (frappe.views.ListView.prototype.teardown_virtualization_scroll_handler) {
+				this.teardown_virtualization_scroll_handler();
+			}
+			if (this.data.length > 0) {
+				let idx = 0;
+				for (let doc of this.data) {
+					doc._idx = idx++;
+					this.$result.append(this.get_list_row_html(doc));
 				}
 			}
 		}
-		this.apply_column_widths();
+
+		if (!frappe.is_mobile()) {
+			this.apply_column_widths();
+		}
 		this.update_listview_classes(has_assignto, assign_to_count);
+		// Non-virtual path does not go through finalize_virtual_rows; restore bulk selection here.
+		if (!this.should_use_virtualization()) {
+			this.set_rows_as_checked();
+		}
+	}
+
+	/** Preserve rendered column widths before rows are torn down and re-rendered. */
+	capture_column_widths_from_dom() {
+		if (frappe.is_mobile()) {
+			return;
+		}
+		this.$result
+			.find(".list-row-head .level-left .list-row-col[data-fieldname]")
+			.each((_, el) => {
+				const $el = $(el);
+				const fieldname = $el.attr("data-fieldname");
+				if (!fieldname || fieldname === "undefined") {
+					return;
+				}
+
+				const width = Math.round($el.outerWidth());
+				if (!width) {
+					return;
+				}
+
+				const existing = cint(this.column_max_widths[fieldname]) || 0;
+				this.column_max_widths[fieldname] = Math.max(existing, width);
+			});
+	}
+
+	get_assignment_stats() {
+		let has_assignto = false;
+		let assign_to_count = 0;
+
+		for (let doc of this.data) {
+			if (!doc._assign) continue;
+			const assign_to_length = JSON.parse(doc._assign)?.length || 0;
+			assign_to_count = Math.max(
+				assign_to_count,
+				assign_to_length > this.max_number_of_avatars
+					? this.max_number_of_avatars
+					: assign_to_length
+			);
+			has_assignto = true;
+		}
+
+		return { has_assignto, assign_to_count };
+	}
+
+	// Virtual row-window logic is lazy-loaded from list_view_virtualization.js.
+
+	/** Turn on virtual scrolling when this page has 2000+ rows. */
+	should_use_virtualization() {
+		if (this.view !== "List") {
+			return false;
+		}
+
+		if (this._virtualization_bundle_failed) {
+			return false;
+		}
+
+		return this.data.length >= this.virtualization_threshold;
+	}
+
+	/** Drop checked rows that left the list after filter/pagination refresh. */
+	prune_checked_docnames() {
+		if (!this.checked_docnames.size) {
+			return;
+		}
+
+		const valid_names = new Set(this.data.map((doc) => doc.name));
+		for (const name of this.checked_docnames) {
+			if (!valid_names.has(name)) {
+				this.checked_docnames.delete(name);
+			}
+		}
+	}
+
+	/** Read checkbox docname; tolerates raw names with bare % (not URI-encoded). */
+	get_checkbox_docname($checkbox) {
+		const raw = $checkbox.attr("data-name") ?? $checkbox.data()?.name;
+		if (!raw) {
+			return "";
+		}
+
+		try {
+			return cstr(decodeURIComponent(raw));
+		} catch {
+			return cstr(raw);
+		}
+	}
+
+	find_checkbox_by_docname(docname) {
+		// DOM lookup helper used by shift-select and test assertions.
+		return this.$result.find(".list-row-checkbox").filter((_, el) => {
+			return this.get_checkbox_docname($(el)) === docname;
+		});
+	}
+
+	sync_checked_docname($checkbox) {
+		const name = this.get_checkbox_docname($checkbox);
+		if (!name) {
+			return;
+		}
+
+		// Keep Set in sync with checkbox — selection survives when row scrolls out of the DOM.
+		if ($checkbox.prop("checked")) {
+			this.checked_docnames.add(name);
+		} else {
+			this.checked_docnames.delete(name);
+		}
+	}
+
+	/**
+	 * Mirror header select-all state into the Set source-of-truth.
+	 * This keeps selection stable across virtualization rerenders and pagination changes.
+	 */
+	set_select_all_checked(checked) {
+		if (checked) {
+			this.data.forEach((doc) => this.checked_docnames.add(doc.name));
+			return;
+		}
+
+		this.checked_docnames.clear();
 	}
 
 	render_count() {
@@ -1232,13 +1430,16 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		return this.get_meta_html(doc);
 	}
 
-	get_list_row_html(doc) {
-		return this.get_list_row_html_skeleton(this.get_left_html(doc), this.get_right_html(doc));
+	get_list_row_html(doc, { virtual = false } = {}) {
+		return this.get_list_row_html_skeleton(this.get_left_html(doc), this.get_right_html(doc), {
+			virtual,
+		});
 	}
 
-	get_list_row_html_skeleton(left = "", right = "") {
+	get_list_row_html_skeleton(left = "", right = "", { virtual = false } = {}) {
+		const virtual_attr = virtual ? ' data-virtual-row="1"' : "";
 		return `
-			<div class="list-row-container" tabindex="1">
+			<div class="list-row-container" tabindex="1"${virtual_attr}>
 				<div class="level list-row">
 					<div class="level-left ellipsis">
 						${left}
@@ -1309,6 +1510,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const field_html = () => {
 			let html;
 			let _value;
+			const escaped_fieldname = frappe.utils.escape_html(cstr(fieldname));
+			const escaped_value = frappe.utils.escape_html(cstr(value));
 			let strip_html_required =
 				df.fieldtype == "Text Editor" ||
 				(df.fetch_from && ["Text", "Small Text"].includes(df.fieldtype));
@@ -1343,12 +1546,14 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				html = frappe.ui.badge.html({
 					label: __(_value),
 					theme: frappe.utils.guess_colour(_value),
-					css_class: `${filterable} ellipsis`,
-					attrs: { "data-filter": `${fieldname},=,${value}` },
+					css_class: `${filterable} ellipsis`.trim(),
+					attrs: {
+						"data-filter": `${escaped_fieldname},=,${escaped_value}`,
+					},
 				});
 			} else if (df.fieldtype === "Link") {
 				html = `<a class="${filterable} ellipsis "
-					data-filter="${fieldname},=,${value}">
+					data-filter="${escaped_fieldname},=,${escaped_value}">
 					${_value}
 				</a>`;
 			} else if (frappe.model.html_fieldtypes.includes(df.fieldtype)) {
@@ -1362,7 +1567,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				</div>`;
 			} else {
 				html = `<a class="${filterable} ellipsis"
-					data-filter="${fieldname},=,${frappe.utils.escape_html(value)}">
+					data-filter="${escaped_fieldname},=,${escaped_value}">
 					${format()}
 				</a>`;
 			}
@@ -1400,7 +1605,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 
 		if (!frappe.is_mobile() && cint(col.df?.width)) {
-			this.column_max_widths[fieldname] = cint(col.df.width);
+			const width = cint(col.df.width);
+			const existing = cint(this.column_max_widths[fieldname]) || 0;
+			this.column_max_widths[fieldname] = Math.max(existing, width);
 		}
 
 		return `
@@ -1421,9 +1628,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const MAX_WIDTH = 400;
 		Object.entries(this.column_max_widths).forEach(([fieldname, width]) => {
 			const clamped = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
-			$(
-				`.list-view .frappe-list .result .level-left .list-row-col[data-fieldname="${fieldname}"]`
-			).css({
+			this.$result.find(`.level-left .list-row-col[data-fieldname="${fieldname}"]`).css({
 				width: clamped,
 				flex: `0 0 ${clamped}px`,
 			});
@@ -1721,11 +1926,13 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const title = docstatus_description[doc.docstatus || 0];
 		if (indicator) {
 			return frappe.ui.badge.html({
-				label: indicator[0],
-				theme: indicator[1],
+				label: cstr(indicator[0] || ""),
+				theme: cstr(indicator[1] || ""),
+				title,
 				css_class: "filterable ellipsis",
-				title: title,
-				attrs: { "data-filter": indicator[2] },
+				attrs: {
+					"data-filter": cstr(indicator[2] || ""),
+				},
 			});
 		}
 		return "";
@@ -1909,6 +2116,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				const $list_row = $(e.currentTarget);
 				const $check = $list_row.find(".list-row-checkbox");
 				$check.prop("checked", !$check.prop("checked"));
+				this.sync_checked_docname($check);
 				e.preventDefault();
 				this.on_row_checked();
 				return;
@@ -1969,7 +2177,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	check_row_on_drag(event, check = true) {
-		$(event.target).find(".list-row-checkbox").prop("checked", check);
+		const $checkbox = $(event.target).find(".list-row-checkbox");
+		$checkbox.prop("checked", check);
+		this.sync_checked_docname($checkbox);
 		this.on_row_checked();
 	}
 
@@ -2009,12 +2219,19 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				const $check = this.$result.find(".list-header-subject .list-check-all");
 				$check.prop("checked", $target.prop("checked"));
 
+				this.set_select_all_checked($target.prop("checked"));
 				this.$result.find(".list-row-checkbox").prop("checked", $target.prop("checked"));
+			} else if ($target.is(".list-row-checkbox")) {
+				this.sync_checked_docname($target);
 			} else if ($target.attr("data-parent")) {
 				this.$result
 					.find(`.${$target.attr("data-parent")}`)
 					.find(".list-row-checkbox")
-					.prop("checked", $target.prop("checked"));
+					.each((_, el) => {
+						const $checkbox = $(el);
+						$checkbox.prop("checked", $target.prop("checked"));
+						this.sync_checked_docname($checkbox);
+					});
 			}
 
 			this.on_row_checked();
@@ -2026,34 +2243,20 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 			// shift select checkboxes
 			if (e.shiftKey && this.$checkbox_cursor && !$target.is(this.$checkbox_cursor)) {
-				const name_1 = this.$checkbox_cursor.data("name");
-				const name_2 = $target.data("name");
-
-				const index_1 = this.data.findIndex((d) => d.name == name_1);
-				const index_2 = this.data.findIndex((d) => d.name == name_2);
-
+				const name_1 = this.get_checkbox_docname(this.$checkbox_cursor);
+				const name_2 = this.get_checkbox_docname($target);
+				const index_1 = this.data.findIndex((d) => d.name === name_1);
+				const index_2 = this.data.findIndex((d) => d.name === name_2);
 				let [min_index, max_index] = [index_1, index_2];
 				if (min_index > max_index) {
 					[min_index, max_index] = [max_index, min_index];
 				}
 
-				const docnames = new Set();
-				for (let i = min_index; i <= max_index; i++) {
-					const name = this.data[i]?.name;
-					if (name) {
-						docnames.add(name);
-					}
-				}
-
-				/** @type {HTMLElement} */
-				const parentElement = this.$result.get(0);
-				const checkboxes = parentElement.getElementsByClassName("list-row-checkbox");
-				for (const checkbox of checkboxes) {
-					const docname = checkbox.getAttribute("data-name");
-					if (docnames.has(docname)) {
-						checkbox.checked = true;
-					}
-				}
+				let docnames = this.data.slice(min_index + 1, max_index).map((d) => d.name);
+				docnames.forEach((name) => this.checked_docnames.add(name));
+				docnames.forEach((name) => {
+					this.find_checkbox_by_docname(name).prop("checked", true);
+				});
 			}
 
 			this.$checkbox_cursor = $target;
@@ -2121,7 +2324,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			}
 
 			// if some bulk operation is happening by selecting list items, don't refresh
-			if (this.$checks && this.$checks.length) {
+			if (this.checked_docnames.size) {
 				return;
 			}
 
@@ -2206,7 +2409,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				}
 				return return_value;
 			});
-			if (this.$checks && this.$checks.length) {
+			if (this.checked_docnames.size) {
 				this.set_rows_as_checked();
 			}
 			this.toggle_result_area();
@@ -2229,6 +2432,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	remove_list_items(names) {
 		for (let name of names) {
+			this.checked_docnames.delete(name);
 			this.$result
 				.find(`.list-row-checkbox[data-name='${name.replace(/'/g, "\\'")}']`)
 				.closest(".list-row-container")
@@ -2237,15 +2441,17 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	set_rows_as_checked() {
-		if (!this.$checks || !this.$checks.length) {
+		if (!this.checked_docnames.size) {
 			return;
 		}
 
-		$.each(this.$checks, (i, el) => {
-			let docname = $(el).attr("data-name");
-			this.$result
-				.find(`.list-row-checkbox[data-name="${docname.replace('"', '\\"')}"]`)
-				.prop("checked", true); // @dokos
+		// Step 1: Walk visible rows once and resolve each checkbox docname.
+		// Step 2: Mark checked from Set membership, so off-screen selections remain source-of-truth.
+		// Step 3: Refresh header/action state from checked_docnames.
+		this.$result.find(".list-row-checkbox").each((_, el) => {
+			const $checkbox = $(el);
+			const docname = this.get_checkbox_docname($checkbox);
+			$checkbox.prop("checked", docname && this.checked_docnames.has(docname));
 		});
 		this.on_row_checked();
 	}
@@ -2256,39 +2462,41 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		this.$checkbox_actions =
 			this.$checkbox_actions || this.$result.find("header .checkbox-actions");
 
+		// checked_docnames = full selection across all rows; $checks = only what's in the DOM right now.
+		const checked_count = this.checked_docnames.size;
 		this.$checks = this.$result.find(".list-row-checkbox:checked");
 
-		this.$list_head_subject.toggle(this.$checks.length === 0);
-		this.$checkbox_actions.toggle(this.$checks.length > 0);
+		this.$list_head_subject.toggle(checked_count === 0);
+		this.$checkbox_actions.toggle(checked_count > 0);
 
-		if (this.$checks.length === 0) {
+		if (checked_count === 0) {
 			this.$list_head_subject.find(".list-check-all").prop("checked", false);
 		} else {
 			this.$checkbox_actions
 				.find(".list-header-meta")
-				.html(__("{0} items selected", [this.$checks.length]));
+				.html(__("{0} items selected", [checked_count]));
 			this.$checkbox_actions.show();
 			this.$list_head_subject.hide();
 			this.setup_selection_buttons(); // @dokos
 		}
 		this.update_checkbox();
-		this.toggle_actions_menu_button(this.$checks.length > 0);
+		this.toggle_actions_menu_button(checked_count > 0);
 
 		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
 	}
 
 	get_checked_items(only_docnames) {
-		const docnames = Array.from(this.$checks || []).map((check) =>
-			cstr(unescape($(check).data().name))
-		);
+		// Read from Set, not DOM — selected rows may be off-screen in virtual mode.
+		const docnames = Array.from(this.checked_docnames);
 
 		if (only_docnames) return docnames;
 
-		return this.data.filter((d) => docnames.includes(cstr(d.name)));
+		return this.data.filter((d) => this.checked_docnames.has(d.name));
 	}
 
 	clear_checked_items() {
-		this.$checks && this.$checks.prop("checked", false);
+		this.checked_docnames.clear();
+		this.$result.find(".list-row-checkbox").prop("checked", false);
 		this.on_row_checked();
 	}
 
@@ -3144,4 +3352,37 @@ class ElementFactory {
 
 		return like;
 	}
+}
+
+/** Lazy-load virtualization helpers only when a list has 2000+ rows. */
+let list_view_virtualization_load_promise = null;
+
+function reset_list_virtualization_load_promise() {
+	list_view_virtualization_load_promise = null;
+}
+
+function ensure_list_virtualization_loaded() {
+	if (frappe.views.ListView.prototype.render_virtual_rows) {
+		return Promise.resolve();
+	}
+
+	if (!list_view_virtualization_load_promise) {
+		list_view_virtualization_load_promise = new Promise((resolve, reject) => {
+			frappe.require("list_view_virtualization.bundle.js", () => {
+				if (frappe.views.ListView.prototype.render_virtual_rows) {
+					resolve();
+					return;
+				}
+
+				reset_list_virtualization_load_promise();
+				reject(new Error("Failed to load list view virtualization bundle"));
+			});
+		}).catch((err) => {
+			// Always clear the cached promise so a failed load does not block later renders.
+			reset_list_virtualization_load_promise();
+			throw err;
+		});
+	}
+
+	return list_view_virtualization_load_promise;
 }

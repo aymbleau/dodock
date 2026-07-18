@@ -43,6 +43,7 @@
    "label": "Add link to document"
   }
  ],
+ "icon": "webhook",
  "links": [],
  "modified": "2025-01-15 17:29:25.312243",
  "modified_by": "Administrator",

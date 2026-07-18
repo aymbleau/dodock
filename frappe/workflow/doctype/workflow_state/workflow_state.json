@@ -36,7 +36,7 @@
    "options": "\nPrimary\nInfo\nSuccess\nWarning\nDanger\nInverse"
   }
  ],
- "icon": "fa fa-flag",
+ "icon": "circle-dot",
  "idx": 1,
  "links": [],
  "modified": "2026-07-03 16:04:05.395556",

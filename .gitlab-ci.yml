@@ -5,6 +5,7 @@ include:
 
 stages:
   - Semgrep
+  - Lint
   - Test
   - Build
 
@@ -124,6 +125,19 @@ docker:
       - docker-build.log
     expire_in: 1 week
   timeout: 2h
+
+validate-json:
+  stage: Lint
+  image: python:3.14-slim
+  needs: []
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    # Fail the pipeline on any invalid package.json (recurring ui/package.json merge corruption)
+    - >
+      find . -path ./node_modules -prune -o -name package.json -print
+      | while read -r f; do echo "checking $f"; python -m json.tool "$f" > /dev/null || exit 1; done
 
 semgrep:
   stage: Semgrep

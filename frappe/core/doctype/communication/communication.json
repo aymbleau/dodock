@@ -387,7 +387,7 @@
    "label": "Send After"
   }
  ],
- "icon": "fa fa-comment",
+ "icon": "message-square",
  "idx": 1,
  "links": [],
  "make_attachments_public": 1,

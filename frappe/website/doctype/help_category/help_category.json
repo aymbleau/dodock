@@ -59,7 +59,7 @@
    "label": "Cover Image"
   }
  ],
- "icon": "icon-list",
+ "icon": "list",
  "image_field": "cover_image",
  "links": [
   {

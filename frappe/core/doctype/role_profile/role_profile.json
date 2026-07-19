@@ -37,6 +37,7 @@
   }
  ],
  "grid_page_length": 50,
+ "icon": "shield-user",
  "links": [
   {
    "link_doctype": "User",

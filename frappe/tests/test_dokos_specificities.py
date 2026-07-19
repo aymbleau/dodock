@@ -94,6 +94,25 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
   against the un-fixed port).
 
+Datetime control (datepicker selection kept in sync with the field value) — JS, no runtime test
+- ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> inline // @dokos in
+  current selectedDates[0] differs from the field value, comparing against the value in       public/js/frappe/form/controls/datetime.js
+  the *user* timezone (user_to_obj(user_value)), and wraps the programmatic selectDate()
+  in `_suppress_change = true/false` so onSelect does not fire a spurious change event
+  (origin bd357fbf43 "fix(datetime): sync datepicker selection with field value" — the
+  control is reused across docs, so a stale selection otherwise persists: calendar slot ->
+  Back -> new slot). The datepicker-clear port ft-pr-40970 (#40970) re-applied upstream's
+  set_formatted_input verbatim, which (1) dropped the `_suppress_change` guard -> spurious
+  change event dirties the form, (2) passed the raw system `value` to user_to_obj instead
+  of `date_obj` (user tz) -> wrong/mis-parsed date, and (3) reintroduced an `else if` branch
+  reading `raw_value`, a variable bd357fbf43 had deleted -> ReferenceError at runtime.
+  Restored all three + re-tagged with // @dokos markers and provenance.
+- ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> inline // @dokos in
+  early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         public/js/frappe/form/controls/date.js
+  view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`
+  guard, which is unreachable here because the early @dokos branch already returns on !value
+  -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:

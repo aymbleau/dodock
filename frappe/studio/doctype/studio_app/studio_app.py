@@ -5,6 +5,7 @@ import os
 
 from studio.api import get_app_components
 from studio.export import can_export, delete_file, delete_folder, remove_null_fields, write_document_file
+from studio.realtime import publish_doc_change
 from studio.utils import camel_case_to_kebab_case
 
 import frappe
@@ -132,6 +133,7 @@ class StudioApp(WebsiteGenerator):
 		self.export_app()
 		if not self.flags.in_insert and self.has_value_changed("is_standard") and not self.is_standard:
 			self.delete_app_folder()
+		publish_doc_change("Studio App", self.name, self.name)
 
 	def before_export(self, doc):
 		remove_null_fields(doc)

@@ -171,6 +171,151 @@ body {
 				margin: var(--margin-md) 0;
 			}
 		}
+
+		.page-card-body {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+
+			::placeholder, /* Chrome, Firefox, Opera, Safari 10.1+ */
+			::-ms-input-placeholder {
+				/* Microsoft Edge */
+				color: var(--ink-gray-4);
+				opacity: 1; /* Firefox */
+			}
+
+			input[type="text"],
+			input[type="email"],
+			input[type="password"] {
+				border: 1px solid var(--outline-gray-2);
+				color: var(--text-color);
+				@include get_textstyle("base", "regular");
+				background-color: var(--surface-white);
+				height: 28px;
+				padding: 6px 8px;
+				border-radius: var(--border-radius-sm);
+			}
+
+			&.invalid {
+				input[type="text"],
+				input[type="email"],
+				input[type="password"] {
+					border: 1px solid var(--outline-red-2);
+				}
+			}
+
+			.login-success-banner {
+				display: none;
+				padding: 6px 8px;
+				align-items: center;
+				gap: 8px;
+				align-self: stretch;
+				background-color: var(--surface-green-1);
+				border-radius: var(--border-radius-sm);
+				@include get_textstyle("base", "regular");
+				line-height: 115%;
+				color: var(--ink-green-3);
+
+				svg {
+					fill: var(--ink-green-3);
+					flex-shrink: 0;
+				}
+			}
+
+			.login-error-banner {
+				display: none;
+				padding: 6px 8px;
+				align-items: center;
+				gap: 8px;
+				align-self: stretch;
+				background-color: var(--red-50);
+				border-radius: var(--border-radius-sm);
+				@include get_textstyle("base", "regular");
+				color: var(--ink-red-4);
+
+				svg {
+					fill: var(--ink-red-4);
+					flex-shrink: 0;
+				}
+			}
+
+			.field-error {
+				display: none;
+				@include get_textstyle("base", "regular");
+				color: var(--ink-red-4);
+				margin-bottom: 0;
+			}
+
+			.form-group.invalid {
+				input[type="text"],
+				input[type="email"],
+				input[type="password"] {
+					border: 1px solid var(--outline-red-2);
+				}
+				.field-error {
+					display: block;
+				}
+			}
+
+			.form-label {
+				@include get_textstyle("base", "regular");
+				color: var(--ink-gray-5);
+				width: 100%;
+				line-height: 115%;
+				margin-bottom: 0;
+			}
+
+			.forgot-password-message {
+				text-align: right;
+				align-self: stretch;
+				line-height: 115%;
+				margin-bottom: 0;
+
+				> * {
+					color: var(--ink-gray-5);
+					@include get_textstyle("base", "regular");
+				}
+			}
+
+			.field-icon {
+				left: 8px;
+				top: 50%;
+				transform: translateY(-50%);
+				position: absolute;
+				z-index: 2;
+				fill: var(--ink-gray-4);
+			}
+
+			.email-field,
+			.password-field {
+				position: relative;
+				width: 100%;
+
+				input {
+					padding-left: 38px;
+				}
+			}
+
+			.password-field {
+				input {
+					padding-right: 38px;
+
+					&::-ms-reveal {
+						display: none; /* Hide Edge's native password reveal icon */
+					}
+				}
+
+				.toggle-password {
+					right: 9px;
+					top: 50%;
+					transform: translateY(-50%);
+					position: absolute;
+					z-index: 2;
+					cursor: pointer;
+					fill: var(--ink-gray-4);
+				}
+			}
+		}
 	}
 
 	.sign-up-message {

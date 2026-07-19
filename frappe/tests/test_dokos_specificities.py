@@ -409,6 +409,15 @@ Data protection (GDPR / data retention)
   DataRetentionPolicy.get_pii_fields() could never anonymize anything again. Also
   guards field_order against orphan entries generally.
 
+Emails (transactional templates)
+- The standard email masthead (templates/emails/standard.html) falls back to Dokos       -> HERE (TestDokosEmailMastheadBranding)
+  branding when no custom brand logo / site_url is configured: the link defaults to
+  https://dokos.io and the logo to /assets/frappe/images/dokos-logo.png. Both are plain
+  Jinja fallbacks with no @dokos marker, so the espresso email redesign (frappe#41026)
+  reverted them to Frappe's (frappeframework.com / frappe-framework-logo.svg) — a Mode-B
+  clobber that renders fine but ships Frappe branding on a dokos email. Restored +
+  re-tagged inline with a {# @dokos #} marker.
+
 Fieldtypes (fork-only "Block Editor" control)
 - "Block Editor" stays selectable: present in the fieldtype Select options of         -> HERE (TestDokosBlockEditor
   DocField, Custom Field and Customize Form Field, and in                                  Fieldtype)
@@ -588,6 +597,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
                           TestDokosLoadTranslationsSeedsContext
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
+  email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
   translations.py      -> TestDokosTranslationContextKey
@@ -640,6 +650,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSubmitLifecycle,
 )
+from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
@@ -683,6 +694,7 @@ __all__ = [
 	"TestDokosDeskTheme",
 	"TestDokosDesktopOpenCount",
 	"TestDokosDocFieldDataRetentionSchema",
+	"TestDokosEmailMastheadBranding",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkSummaryFields",
 	"TestDokosFormatValueResilience",

@@ -4,6 +4,7 @@
 import os
 
 from studio.export import delete_file, parse_json
+from studio.realtime import publish_doc_change
 
 import frappe
 from frappe.model.document import Document
@@ -36,6 +37,9 @@ class StudioComponent(Document):
 
 	def before_export(self, doc):
 		doc.block = parse_json(doc.block)
+
+	def on_update(self):
+		publish_doc_change("Studio Component", self.name)
 
 	@frappe.whitelist()
 	def delete_component(self, studio_app: str | None = None):

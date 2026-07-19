@@ -410,7 +410,9 @@ class TestMethodAPI(FrappeAPITestCase):
 
 		self.assertEqual(response.status_code, 500)
 		self.assertEqual(response.json["exc_type"], "TypeError")
-		self.assertIn("Integer exceeds 64-bit range", response.json["exception"])
+		# @dokos: message differs from upstream's "Integer exceeds 64-bit range" because the
+		# unserializable value is now a plain object (see test_unserializable_response).
+		self.assertIn("is not JSON serializable", response.json["exception"])
 
 
 class TestReadOnlyMode(FrappeAPITestCase):
@@ -589,4 +591,9 @@ def test_array(data: typing.Any):
 
 @whitelist_for_tests()
 def test_unserializable_response():
-	frappe.response["value"] = 2**70
+	# @dokos: upstream (frappe#40784) uses 2**70 here because orjson cannot serialize
+	# out-of-range integers. Dodock's orjson_dumps falls back to stdlib json for those
+	# (fix: handle out-of-range integers in orjson_dumps, 5ddb0451b0), so a large int
+	# serializes fine and never reaches the report_error fallback. Use a genuinely
+	# unserializable object so this test still exercises that path under Dodock.
+	frappe.response["value"] = object()

@@ -68,6 +68,20 @@ def _field_vue_text():
 
 
 @functools.cache
+def _canvas_preview_text():
+	"""The whole canvas preview surface, not just Field.vue.
+
+	Field.vue delegates each fieldtype's preview to extracted components
+	(FieldPreviewTable.vue, FieldPreviewRepeater.vue, ...) which in turn read df
+	properties through composables (useFieldFormat's cell_style reads
+	df.table_cell_padding). A df.* property is "mirrored" if any of these handle
+	it, so the property-parity check scans every builder .vue plus the composables
+	that back them."""
+	composables = sorted((BUILDER_DIR / "composables").glob("*.js"))
+	return "\n".join(p.read_text() for p in [*CANVAS_SOURCES, *composables])
+
+
+@functools.cache
 def _shared_css_selector_tokens():
 	"""Class names and data-* attributes used by the shared stylesheet's selectors."""
 	css = SHARED_CSS.read_text()
@@ -158,11 +172,13 @@ class TestPrintSurfaceMarkupContract(UnitTestCase):
 		skip = {"get", "renderer", "section", "html"}
 		macro = macro_path.read_text()
 		props = set(re.findall(r"df\.([a-z_]+)", macro)) - skip
-		missing = sorted(p for p in props if f"df.{p}" not in _field_vue_text())
+		canvas = _canvas_preview_text()
+		missing = sorted(p for p in props if f"df.{p}" not in canvas)
 		self.assertFalse(
 			missing,
-			f"{macro_path.name} reads df properties {missing} that Field.vue never handles — "
-			"the canvas preview will silently ignore them. Mirror them in Field.vue's preview markup.",
+			f"{macro_path.name} reads df properties {missing} that the canvas preview never handles — "
+			"it will silently ignore them. Mirror them in the field's preview markup "
+			"(Field.vue or its FieldPreview* component / composable).",
 		)
 
 

@@ -402,6 +402,18 @@ class TestMethodAPI(FrappeAPITestCase):
 
 		self.assertEqual(response.json["message"], test_data)
 
+	def test_unserializable_response_v1(self):
+		method = "frappe.tests.test_api.test_unserializable_response"
+
+		with suppress_stdout():
+			response = self.get(self.method(method), {"sid": self.sid})
+
+		self.assertEqual(response.status_code, 500)
+		self.assertEqual(response.json["exc_type"], "TypeError")
+		# @dokos: message differs from upstream's "Integer exceeds 64-bit range" because the
+		# unserializable value is now a plain object (see test_unserializable_response).
+		self.assertIn("is not JSON serializable", response.json["exception"])
+
 
 class TestReadOnlyMode(FrappeAPITestCase):
 	"""During migration if read only mode can be enabled.
@@ -575,3 +587,13 @@ def test(
 @whitelist_for_tests(allow_guest=True)
 def test_array(data: typing.Any):
 	return data
+
+
+@whitelist_for_tests()
+def test_unserializable_response():
+	# @dokos: upstream (frappe#40784) uses 2**70 here because orjson cannot serialize
+	# out-of-range integers. Dodock's orjson_dumps falls back to stdlib json for those
+	# (fix: handle out-of-range integers in orjson_dumps, 5ddb0451b0), so a large int
+	# serializes fine and never reaches the report_error fallback. Use a genuinely
+	# unserializable object so this test still exercises that path under Dodock.
+	frappe.response["value"] = object()

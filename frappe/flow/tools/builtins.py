@@ -147,7 +147,7 @@ search_knowledge = bind_search_knowledge([])
 @tool(
 	requires_confirmation=True,
 	confirm_prompt=lambda args: (
-		f"{args.get('description') or 'Run Python code'}:\n\n{args.get('code', '')}"
+		f"{args.get('description') or _('Run Python code')}:\n\n{args.get('code', '')}"
 	),
 )
 def execute(code: str, description: str) -> Any:

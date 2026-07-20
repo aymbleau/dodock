@@ -27,6 +27,13 @@ Desk UI
   discuss.frappe.io, "Frappe Framework Version", footer dropping "Dokos SAS") — Mode B,
   compiles and renders but ships Frappe branding on a dokos desk. Restored + re-tagged
   inline with // @dokos markers; guarded by a source-read test.
+- DeskViews._build_user_pages_or_reports("Report", ...) keeps boot reports filtered   -> HERE (TestDokosReportDomainFilter)
+  by the user's active domains: the get_list filter carries a
+  `restrict_to_domain in get_active_domains()` clause (`# @dokos`) so reports of an
+  inactive domain never leak into the boot payload. PR #40900 ("Dont show report that
+  user dont have permission") rewrote that filter as a plain dict to add per-report
+  ref_doctype permission checks and silently dropped the domain clause (Mode A).
+  Restored + re-tagged in desk/desk_views.py.
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
@@ -636,6 +643,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosListLayoutActiveLabel,
+	TestDokosReportDomainFilter,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosTimelineEmailStatusBadge,
@@ -715,6 +723,7 @@ __all__ = [
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
+	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSetupWizardTimezone",

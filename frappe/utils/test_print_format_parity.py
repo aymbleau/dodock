@@ -68,17 +68,12 @@ def _field_vue_text():
 
 
 @functools.cache
-def _canvas_preview_text():
-	"""The whole canvas preview surface, not just Field.vue.
-
-	Field.vue delegates each fieldtype's preview to extracted components
-	(FieldPreviewTable.vue, FieldPreviewRepeater.vue, ...) which in turn read df
-	properties through composables (useFieldFormat's cell_style reads
-	df.table_cell_padding). A df.* property is "mirrored" if any of these handle
-	it, so the property-parity check scans every builder .vue plus the composables
-	that back them."""
-	composables = sorted((BUILDER_DIR / "composables").glob("*.js"))
-	return "\n".join(p.read_text() for p in [*CANVAS_SOURCES, *composables])
+def _canvas_logic_text():
+	"""The preview surface that reads df.* — Field.vue dispatches to the
+	FieldPreview* components, which lean on the composables; a df prop handled
+	in any of them is mirrored, so the check spans .vue markup + composables."""
+	js = "\n".join(p.read_text() for p in sorted((BUILDER_DIR / "composables").glob("*.js")))
+	return _canvas_text() + "\n" + js
 
 
 @functools.cache
@@ -172,13 +167,11 @@ class TestPrintSurfaceMarkupContract(UnitTestCase):
 		skip = {"get", "renderer", "section", "html"}
 		macro = macro_path.read_text()
 		props = set(re.findall(r"df\.([a-z_]+)", macro)) - skip
-		canvas = _canvas_preview_text()
-		missing = sorted(p for p in props if f"df.{p}" not in canvas)
+		missing = sorted(p for p in props if f"df.{p}" not in _canvas_logic_text())
 		self.assertFalse(
 			missing,
 			f"{macro_path.name} reads df properties {missing} that the canvas preview never handles — "
-			"it will silently ignore them. Mirror them in the field's preview markup "
-			"(Field.vue or its FieldPreview* component / composable).",
+			"the preview will silently ignore them. Mirror them in Field.vue or its FieldPreview* components.",
 		)
 
 
@@ -344,7 +337,8 @@ class TestPrintSurfaceParity(IntegrationTestCase):
 			'data-fieldname="first_name"',
 			'data-fieldtype="Data"',
 			"child-table child-table--lined",
-			'<table class="table table-bordered">',
+			"child-table--bordered",
+			'<table class="table">',
 			"column-header",
 			'data-fieldname="idx"',
 			'data-fieldname="email_id"',

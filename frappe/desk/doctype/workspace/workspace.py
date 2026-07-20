@@ -190,7 +190,8 @@ class Workspace(Document, DeskViews):
 			limit=0,
 		):
 			new_label = f"{workspace.title}-{new_name}"
-			if workspace.name != new_label:
+			workspace_name = workspace.name
+			if workspace.name != new_label and not frappe.db.exists("Workspace", new_label):
 				rename_doc(
 					"Workspace",
 					workspace.name,
@@ -199,7 +200,8 @@ class Workspace(Document, DeskViews):
 					show_alert=False,
 					ignore_permissions=True,
 				)
-			frappe.db.set_value("Workspace", new_label, {"for_user": new_name, "label": new_label})
+				workspace_name = new_label
+			frappe.db.set_value("Workspace", workspace_name, {"for_user": new_name, "label": new_label})
 
 	@staticmethod
 	def get_module_wise_workspaces():

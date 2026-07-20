@@ -13,11 +13,25 @@ frappe.ui.form.ControlDatetime = class ControlDatetime extends frappe.ui.form.Co
 		} else if (value.toLowerCase() === "now") {
 			value = frappe.datetime.now_datetime();
 		}
+		// @dokos: keep the datepicker's internal selection in sync with the field value
+		// whenever the control (and its reused datepicker) is bound to a new document, so
+		// a stale selection from a previously-opened doc doesn't persist (calendar slot ->
+		// Back -> new slot). origin bd357fbf43; upstream's set_formatted_input has no such
+		// sync. sync_datepicker_state() below also reconciles the timepicker (ft-pr-41069).
 		const should_refresh = this.last_value && this.last_value !== value;
 		value = this.format_for_input(value);
 		this.$input && this.$input.val(value);
 		if (should_refresh) {
+			// @dokos: guard the programmatic selectDate so onSelect (ControlDate,
+			// date.js) doesn't fire a spurious "change" event that dirties the form and
+			// re-runs change handlers. set_formatted_input runs programmatically on
+			// refresh (last_value is the *previous* value, set by set_input before us),
+			// not on user input (origin bd357fbf43, re-restored on #40970). The
+			// sync_datepicker_state branch below mutates the picker directly and so needs
+			// no guard. See frappe/tests/test_dokos_specificities.py.
+			this._suppress_change = true;
 			this.datepicker.selectDate(frappe.datetime.user_to_obj(value));
+			this._suppress_change = false;
 		} else if (value) {
 			this.sync_datepicker_state(frappe.datetime.user_to_obj(value));
 		}

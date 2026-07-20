@@ -114,6 +114,13 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   of `date_obj` (user tz) -> wrong/mis-parsed date, and (3) reintroduced an `else if` branch
   reading `raw_value`, a variable bd357fbf43 had deleted -> ReferenceError at runtime.
   Restored all three + re-tagged with // @dokos markers and provenance.
+  The picker-state refactor ft-pr-41069 ("fix(datetime): synchronize picker state on
+  form refresh") added sync_datepicker_state() (mutates selectedDates/lastSelectedDate/
+  date + timepicker directly, no selectDate -> no event) for the no-change path, but on
+  the value-changed path (`should_refresh = last_value && last_value !== value`, true when
+  a reused control loads a different doc) it again called selectDate() WITHOUT the
+  `_suppress_change` guard -> the spurious change event returned. Re-restored the guard on
+  that branch (the sync_datepicker_state branch legitimately needs none).
 - ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> inline // @dokos in
   early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         public/js/frappe/form/controls/date.js
   view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`

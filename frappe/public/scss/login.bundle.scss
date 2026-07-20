@@ -32,15 +32,12 @@ body {
 .for-signup,
 .for-email-login {
 	.page-card {
-		padding: 45px 10px;
-		background-color: #fff;
+		padding: 24px;
+		background-color: var(--bg-color);
 		max-width: 400px;
-		width: 90vw; // @dokos
+		width: 100%;
 		margin: 0 auto;
 		border-radius: var(--radius-lg);
-		display: flex;
-		flex-direction: column;
-		gap: var(--margin-lg);
 
 		@include media-breakpoint-down(xs) {
 			max-width: 100%;
@@ -50,167 +47,31 @@ body {
 			padding: 60px 32px 32px;
 		}
 
-		form {
-			max-width: 320px;
-			margin: 0 auto;
-
-			.form-group {
-				margin-bottom: var(--margin-sm);
-			}
-		}
-
-		.page-card-actions {
-			margin-top: var(--margin-lg);
-		}
-
-		.page-card-body {
-			::placeholder, /* Chrome, Firefox, Opera, Safari 10.1+ */
-			::-ms-input-placeholder {
-				/* Microsoft Edge */
-				color: var(--text-light);
-				opacity: 1; /* Firefox */
+		.social-logins {
+			.btn-salesforce i {
+				color: var(--blue-400);
 			}
 
-			input[type="text"],
-			input[type="email"],
-			input[type="password"] {
-				border-width: 1px; // @dokos
-				border-color: var(--gray-400); // @dokos
-				border-style: none none solid; // @dokos
-				color: var(--text-color);
-				@include get_textstyle("base", "regular");
-				line-height: 115%;
-				color: white;
-				background: var(--gray-900);
-				border: none;
-				box-shadow: none;
-				padding: 6px 8px;
-				border-radius: var(--radius);
-				width: 100%;
-
-			&.invalid {
-				input[type="text"],
-				input[type="email"],
-				input[type="password"] {
-					border: 1px solid var(--red-500);
-				}
-			}
-
-			.form-label {
-				@include get_textstyle("base", "regular");
-			}
-
-			.forgot-password-message {
-				text-align: right;
-				line-height: 1;
-
-				> * {
-					color: var(--text-light);
-					@include get_textstyle("sm", "regular");
-				}
-			}
-
-			.btn-signup {
-				@include get_textstyle("base", "regular");
-				line-height: 115%;
-				background: var(--surface-gray-2);
-				color: var(--ink-gray-4);
-				border: none;
-				box-shadow: none;
-				padding: 6px 8px;
-				border-radius: var(--radius);
-				width: 100%;
-
-				&:not(:disabled) {
-					background: var(--surface-gray-10);
-					color: white;
-
-					&:hover,
-					&:focus,
-					&:active {
-						background: var(--gray-800);
-						color: white;
-						border: none;
-						box-shadow: none;
-					}
-				}
-
-				.toggle-password {
-					right: 9px;
-					top: 50%; // @dokos
-					transform: translateY(-50%); // @dokos
-					position: absolute;
-					z-index: 2;
-					cursor: pointer;
-					font-size: 12px;
-				}
-			}
-
-			.btn-login-option {
-				@include get_textstyle("base", "medium");
-				--btn-shadow: none; // @dokos
-				border: none;
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				padding: 6px 8px;
-				margin-top: 0;
-				border-radius: var(--radius);
-				width: 100%;
-
-				&.btn-salesforce {
-					i {
-						color: var(--blue-400);
-					}
-				}
-
-				img {
-					margin-right: var(--padding-xs);
-				}
-
-				&:hover {
-					border: none;
-					background: var(--gray-300);
-				}
-			}
-
-			.social-logins {
+			.social-login-buttons {
 				margin-top: var(--margin-md);
-				@include get_textstyle("base", "regular");
 
-				.social-login-buttons {
-					margin-top: var(--margin-md);
+				.login-button-wrapper {
+					@include media-breakpoint-up(md) {
+						min-width: 33.33%;
+					}
 
-					.login-button-wrapper {
-						@include media-breakpoint-up(md) {
-							min-width: 33.33%;
-						}
+					min-width: 50%;
+					padding: 0 4px;
+					margin-bottom: var(--margin-md);
 
-						min-width: 50%;
-						padding: 0 4px;
-						margin-bottom: var(--margin-md);
-
-						&:last-child {
-							margin-bottom: 0;
-						}
-
-						img {
-							max-width: 20px; // @dokos
-						}
+					&:last-child {
+						margin-bottom: 0;
 					}
 				}
-			}
-
-			.login-divider {
-				margin: var(--margin-md) 0;
 			}
 		}
 
 		.page-card-body {
-			display: flex;
-			flex-direction: column;
-			gap: 14px;
-
 			::placeholder,
 			/* Chrome, Firefox, Opera, Safari 10.1+ */
 			::-ms-input-placeholder {
@@ -240,46 +101,8 @@ body {
 				}
 			}
 
-			.login-success-banner {
-				display: none;
-				padding: 6px 8px;
-				align-items: center;
-				gap: 8px;
-				align-self: stretch;
-				background-color: var(--surface-green-1);
-				border-radius: var(--radius);
-				@include get_textstyle("base", "regular");
-				line-height: 115%;
-				color: var(--ink-green-6);
-
-				svg {
-					stroke: var(--ink-green-6);
-					flex-shrink: 0;
-				}
-			}
-
-			.login-error-banner {
-				display: none;
-				padding: 6px 8px;
-				align-items: center;
-				gap: 8px;
-				align-self: stretch;
-				background-color: var(--red-50);
-				border-radius: var(--radius);
-				@include get_textstyle("base", "regular");
-				color: var(--ink-red-8);
-
-				svg {
-					stroke: var(--ink-red-8);
-					flex-shrink: 0;
-				}
-			}
-
 			.field-error {
 				display: none;
-				@include get_textstyle("base", "regular");
-				color: var(--ink-red-8);
-				margin-bottom: 0;
 			}
 
 			.form-group.invalid {
@@ -294,43 +117,10 @@ body {
 				}
 			}
 
-			.form-label {
-				@include get_textstyle("base", "regular");
-				color: var(--ink-gray-5);
-				width: 100%;
-				line-height: 115%;
-				margin-bottom: 0;
-			}
-
-			.forgot-password-message {
-				text-align: right;
-				align-self: stretch;
-				line-height: 115%;
-				margin-bottom: 0;
-
-				> * {
-					color: var(--ink-gray-5);
-					@include get_textstyle("base", "regular");
-				}
-			}
-
-			.field-icon {
-				left: 8px;
-				top: 50%;
-				transform: translateY(-50%);
-				position: absolute;
-				z-index: 2;
-				stroke: var(--ink-gray-5);
-			}
-
 			.email-field,
 			.password-field {
 				position: relative;
 				width: 100%;
-
-				input {
-					padding-left: 38px;
-				}
 			}
 
 			.password-field {
@@ -352,18 +142,6 @@ body {
 					stroke: var(--ink-gray-5);
 				}
 			}
-		}
-	}
-
-	.sign-up-message {
-		margin-top: 1rem;
-		margin-bottom: 0;
-		color: var(--ink-gray-6);
-		@include get_textstyle("sm", "regular");
-		line-height: 150%;
-
-		a {
-			color: var(--primary);
 		}
 	}
 
@@ -396,132 +174,8 @@ body {
 }
 
 .page-card-head {
-	padding-bottom: 2.5rem; // @dokos
-	margin: 0 auto;
-	text-align: center;
-	font-size: var(--text-xl);
-	font-weight: 600;
-
-	img {
-		max-height: 42px;
-	}
-
-	h4 {
-		margin-top: 1rem;
-		font-size: var(--text-xl);
-		font-weight: var(--weight-semibold);
-		letter-spacing: 0.01em;
-		color: var(--text-color);
-	}
-}
-
-.for-reset-password {
-	.password-hint {
-		display: flex;
-		align-items: flex-start;
-		gap: 8px;
-		@include get_textstyle("sm", "regular");
-		color: var(--ink-gray-5);
-		margin-bottom: 0;
-		line-height: 150%;
-
-		svg {
-			fill: var(--ink-gray-4);
-			flex-shrink: 0;
-			margin-top: 1px;
-		}
-	}
-
-	.password-mismatch-message {
-		@include get_textstyle("sm", "regular");
-		color: var(--ink-red-8);
-		margin-bottom: 0;
-
-		&.hidden {
-			display: none;
-		}
-	}
-
-	.password-strength-message {
-		@include get_textstyle("sm", "regular");
-		color: var(--ink-gray-5);
-		margin-bottom: 0;
-
-		&.hidden {
-			display: none;
-		}
-	}
-
-	.password-strength-group {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: flex-start;
-		gap: 6px;
-		align-self: stretch;
-		margin-top: 2px;
-	}
-
-	.password-strength-container {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
-		align-self: stretch;
-		padding-top: 4px;
-
-		&.hidden {
-			display: none;
-		}
-
-		.password-strength-label {
-			@include get_textstyle("base", "medium");
-
-			&.strength-red {
-				color: var(--dark-red-500, #b01f1f);
-			}
-
-			&.strength-orange {
-				color: var(--dark-orange-500, var(--orange-700));
-			}
-
-			&.strength-blue {
-				color: var(--dark-blue-500, var(--blue-700));
-			}
-
-			&.strength-green {
-				color: var(--dark-green-500, var(--green-700));
-			}
-		}
-
-		.password-strength-bar-track {
-			height: 4px;
-			background: var(--surface-gray-2);
-			border-radius: var(--radius);
-			align-self: stretch;
-			overflow: hidden;
-		}
-
-		.password-strength-bar-fill {
-			height: 100%;
-			border-radius: 20px 4px 4px 20px;
-			transition: width 0.3s ease;
-
-			&.strength-red {
-				background: var(--dark-red-500, #b01f1f);
-			}
-
-			&.strength-orange {
-				background: var(--dark-orange-500, var(--orange-700));
-			}
-
-			&.strength-blue {
-				background: var(--dark-blue-500, var(--blue-700));
-			}
-
-			&.strength-green {
-				background: var(--dark-green-500, var(--green-700));
-			}
-		}
+	img.app-logo {
+		max-height: 32px;
+		width: auto;
 	}
 }

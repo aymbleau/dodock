@@ -14,6 +14,24 @@ Desk UI
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
 
+Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
+- ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
+  NOT a dict, so that operators (!=, in, like, >, …) and `eval:` values survive              public/js/frappe/form/controls/link.js
+  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + cypress/integration/control_link_filters.js
+  equivalent returns a plain {fieldname: value} dict and merges it by object spread).
+  The ft-pr-40413 port re-applied upstream's merge verbatim
+  (`args.filters = { ...args.filters, ...this.apply_link_field_filters() }`), which
+  object-spreads that list into `{"0": [...], "1": [...]}` -> search.py then filters on
+  a column literally named "0", and any list-form get_query filter is overwritten on the
+  same "0" key and silently lost. Same port dropped the `typeof link_filters === "string"`
+  guard, so an already-parsed array hit an unconditional JSON.parse() and the follow-up
+  try/catch swallowed it into {} (all filters dropped, console.error only).
+  Fixed via merge_link_field_filters(), which merges into whichever shape args.filters
+  already uses (list -> concat; dict -> {field: value} / {field: [op, value]} so keys
+  search.py reads out of the dict itself, notably `include_disabled`, survive).
+  Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
+  against the un-fixed port).
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:

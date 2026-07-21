@@ -120,6 +120,13 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 	The workspace-rail port (#40829) hit the same block again: it garbled it into invalid
 	Python, renamed the framework app's title to "Framework" (dokos ships it as ``app_title``,
 	"Dodock") and collapsed the ``add_to_apps_screen`` loop to upstream's ``apps[0]``.
+
+	The dock-rename port (#41106) made it three: it applied upstream's *de-indented* version of
+	``load_desktop_data`` over dokos's extra ``for app_info in ...`` level, dropping
+	``app_row = dict(  # @dokos)`` and leaving boot.py unparseable again. Upstream keeps this
+	block one indentation level shallower than dokos does, so every port of it conflicts
+	structurally — rebuild from the new base and re-apply the port's intent, don't resolve
+	hunk-by-hunk.
 	"""
 
 	def tearDown(self) -> None:

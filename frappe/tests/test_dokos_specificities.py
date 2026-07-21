@@ -175,7 +175,13 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   with a stable sort, so this stays the tie-break order). Port #40829 garbled the whole block
   into invalid Python (unclosed `bootinfo.app_data.append(`) — boot.py stopped importing, so
   the site would not even install. Reconstructed on top of the port's new fields (sequence_id,
-  rail folding, allowed_pages filter).
+  rail folding, allowed_pages filter). The dock-rename port #41106 hit the *same* block a
+  third time: it applied upstream's de-indented `load_desktop_data` over the extra
+  `for app_info in ...` level, dropping `app_row = dict(  # @dokos)` and again leaving boot.py
+  unparseable (duplicated `.orderby().run()`, dangling `]`). Rebuilt from the new base with
+  only the port's real intent (the `bootinfo.app_rail_host` term on `on_apps_screen`) applied.
+  This block is the single most repeatedly-clobbered dokos specificity in boot.py — any port
+  touching load_desktop_data should be diffed against it line by line.
 - The `add_to_apps_screen` hook keeps `"title": app_title` — i.e. "Dodock" (`# @dokos`).       -> frappe/tests/test_boot.py
   Port #40829's "rename framework app" commit hardcoded `"title": "Framework"` inside the        (TestDeskViewsDokosSpecificities)
   `# @dokos` block, renaming the fork's own app on the desktop. Reverted.

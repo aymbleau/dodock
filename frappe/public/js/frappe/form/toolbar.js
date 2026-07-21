@@ -23,6 +23,11 @@ frappe.ui.form.Toolbar = class Toolbar {
 		} else {
 			if (this.frm.doc.__islocal) {
 				this.page.hide_menu();
+				// @dokos: the menu is hidden on new documents, so the "Show tour" entry
+				// added by add_form_tour_menu_btn() is unreachable. Surface it as a page
+				// action icon instead (see 3ca38eee6b "fix: Show tour button when document
+				// is new"). Do not drop this call when syncing upstream refactors.
+				this.add_form_tour_custom_btn(); // @dokos
 			} else {
 				const is_children_visible =
 					this.page.menu.children().filter(function () {

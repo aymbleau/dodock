@@ -13,6 +13,15 @@ Desk UI
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
+- Toolbar.refresh() calls add_form_tour_custom_btn() in the `__islocal` branch, so   -> HERE (TestDokosFormTourButtonOnNewDoc)
+  the "Show tour" tour entry — unreachable on new documents because the menu is
+  hidden there — is surfaced as a page action icon instead (origin 3ca38eee6b).
+  The ft-pr-41116 cherry-pick of "refactor(form): remove dead print icon references"
+  (f7ae70f3a4) removed the two genuinely-dead `this.print_icon && ...` lines from that
+  same branch and swept the adjacent `this.add_form_tour_custom_btn(); // @dokos` call
+  out with them. Upstream has no such method, so nothing crashed: the definition
+  survived as dead code and the tour button silently stopped rendering on new
+  documents. Call site restored + re-tagged with a why-comment.
 
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
@@ -2026,4 +2035,90 @@ class TestDokosCardButtonColorToken(FrappeTestCase):
 			any("@dokos" in line for line in button_color_lines),
 			"@dokos: the --frappe-card-button-color declaration must keep its `// @dokos` marker so "
 			"the next port does not silently re-adopt upstream's undefined --ink-blue-6.",
+		)
+
+
+class TestDokosFormTourButtonOnNewDoc(FrappeTestCase):
+	"""@dokos: the "Show tour" action icon is surfaced on unsaved (new) documents.
+
+	Origin 3ca38eee6b ("fix: Show tour button when document is new"). On a new document
+	``Toolbar.refresh()`` calls ``page.hide_menu()``, so the "Show tour" entry added by
+	``add_form_tour_menu_btn()`` is unreachable. Dokos therefore calls
+	``add_form_tour_custom_btn()`` in that branch to surface the tour as a page action
+	icon instead.
+
+	The ft-pr-41116 port cherry-picked upstream's "refactor(form): remove dead print icon
+	references" (f7ae70f3a4), which deleted the two genuinely-dead ``this.print_icon &&
+	...`` lines from that same ``__islocal`` branch — and swept the adjacent
+	``this.add_form_tour_custom_btn(); // @dokos`` call out with them. Upstream has no
+	such method, so nothing looked wrong: the *definition* survived, no linter flagged it,
+	no error was raised. The tour button simply stopped appearing on new documents.
+
+	This is the "call site dropped, definition kept" shape, which a plain grep for the
+	symbol cannot catch — the definition still matches. The guard below therefore asserts
+	the *call site*, inside the ``__islocal`` branch specifically.
+	"""
+
+	@staticmethod
+	def _balanced_block(source: str, anchor: str) -> str:
+		"""Return the ``{...}`` block that opens right after ``anchor``, brace-matched."""
+		start = source.index(anchor)
+		open_brace = source.index("{", start)
+		depth = 0
+		for i in range(open_brace, len(source)):
+			if source[i] == "{":
+				depth += 1
+			elif source[i] == "}":
+				depth -= 1
+				if depth == 0:
+					return source[open_brace : i + 1]
+		raise AssertionError(f"unbalanced braces after {anchor!r}")
+
+	@property
+	def _toolbar_source(self) -> str:
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/toolbar.js"
+		return js.read_text(encoding="utf-8")
+
+	def test_new_doc_branch_calls_form_tour_custom_btn(self):
+		source = self._toolbar_source
+		branch = self._balanced_block(source, "if (this.frm.doc.__islocal)")
+
+		self.assertIn(
+			"this.add_form_tour_custom_btn()",
+			branch,
+			"@dokos: Toolbar.refresh() must call add_form_tour_custom_btn() in the "
+			"`__islocal` branch (origin 3ca38eee6b). The menu is hidden on new documents, "
+			"so without this call the 'Show tour' entry is unreachable and the tour button "
+			"disappears on new documents. Dropped by the ft-pr-41116 cherry-pick of "
+			"'refactor(form): remove dead print icon references' (f7ae70f3a4).",
+		)
+
+	def test_form_tour_custom_btn_call_site_is_not_orphaned(self):
+		"""The definition must have at least one caller — otherwise it is dead code."""
+		source = self._toolbar_source
+
+		self.assertIn(
+			"add_form_tour_custom_btn() {",
+			source,
+			"@dokos: add_form_tour_custom_btn() must stay defined in toolbar.js.",
+		)
+		self.assertIn(
+			"this.add_form_tour_custom_btn()",
+			source,
+			"@dokos: add_form_tour_custom_btn() is defined but never called — the "
+			"customization is dead code and the tour button never renders on new documents.",
+		)
+
+	def test_call_site_carries_dokos_marker(self):
+		source = self._toolbar_source
+		call_lines = [
+			line
+			for line in source.splitlines()
+			if "this.add_form_tour_custom_btn()" in line
+		]
+		self.assertTrue(call_lines, "no add_form_tour_custom_btn() call site found in toolbar.js.")
+		self.assertTrue(
+			any("@dokos" in line for line in call_lines),
+			"@dokos: the add_form_tour_custom_btn() call site must keep its `// @dokos` marker "
+			"so the next upstream port does not sweep it away as adjacent dead code again.",
 		)

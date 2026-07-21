@@ -15,8 +15,8 @@ class TestDokosSignUpNameContract(FrappeTestCase):
 	"""@dokos: signup captures separate first/last name, and the API requires both.
 
 	The fork's ``sign_up`` whitelisted API takes ``first_name`` and ``last_name`` (the User
-	is created with both) — not a single ``full_name``. The login redesign port #39997
-	reverted the signup template + ``login.js`` to upstream's single "full name" field,
+	is created with both) — not a single ``full_name``. The login redesign ports #39997 and
+	#40931 both reverted the signup template + ``login.js`` to upstream's single "full name" field,
 	which posts ``full_name`` to an API that requires ``first_name``/``last_name`` —
 	``sign_up`` then raises ``TypeError`` on every signup. This guard fails if the API
 	contract or the frontend wiring regresses to the single-field form.
@@ -95,10 +95,10 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 	``_get_user_for_update_password`` (origins 04f1ccd9fe, f4d96a9a76 — both dokos) returns
 	an object with ``message``, ``indicator`` ("red") and ``primary_action`` ("Send me a
 	new link") when the reset link has expired; ``update_password`` returns it verbatim with
-	HTTP 410. The redesign port #39997 rewrote ``www/update-password.html``'s 410 handler to
-	treat ``responseJSON.message`` as a plain string, dropping both ``// @dokos`` lines — the
-	message renders as ``[object Object]`` and the expired-link action is lost. This guard
-	fails if the backend payload shape or the frontend handling regresses.
+	HTTP 410. The redesign ports #39997 and #40931 both rewrote ``www/update-password.html``'s
+	410 handler to treat ``responseJSON.message`` as a plain string, dropping the ``// @dokos``
+	lines — the message renders as ``[object Object]`` and the expired-link action is lost.
+	This guard fails if the backend payload shape or the frontend handling regresses.
 	"""
 
 	def _make_expired_reset_user(self):
@@ -167,10 +167,21 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 
 	def test_update_password_template_reads_object_payload(self):
 		html = (Path(frappe.get_app_path("frappe")) / "www/update-password.html").read_text(encoding="utf-8")
-		for needle in ("message.message", "message.indicator", "message.primary_action"):
+		# The redesign (#40931) replaced msgprint with es-alert banners, so ``indicator`` is now
+		# carried by the error banner's own data-theme="red" rather than read off the payload.
+		# The object contract itself — .message for the text, .primary_action for the
+		# "Send me a new link" affordance — must still be honoured.
+		for needle in ("message.message", "message.primary_action"):
 			self.assertIn(
 				needle,
 				html,
 				f"@dokos: update-password.html's 410 handler must read '{needle}' — the dokos "
 				"payload is an object {message, indicator, primary_action}, not a plain string.",
 			)
+		self.assertNotIn(
+			"show_error_banner(responseJSON.message)",
+			html,
+			"@dokos: the 410 handler must not pass responseJSON.message straight to a text "
+			"setter — it is an object and would render as '[object Object]', losing the "
+			"'Send me a new link' action.",
+		)

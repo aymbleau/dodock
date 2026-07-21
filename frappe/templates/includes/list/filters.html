@@ -1,11 +1,11 @@
 <div class="website-list-filters my-4">
 	<div class="row">
 		<div class="col-6">
-			<form class="form-inline form-search" action="/{{ pathname }}">
+			<form class="form-inline form-search" action="/{{ pathname | urlencode }}">
 				<div class="input-group">
 					<input class="form-control" doctype="text" name="txt"
-						placeholder="Search..." value="{{ txt or '' }}">
-					<div class="input-group-append">
+						placeholder="Search..." value="{{ (txt or '') | e }}">
+					<span class="input-group-btn">
 						<button class="btn btn-light" type="submit">
 						<span class="desktop-search-icon">
 							<svg class="icon icon-xs"><use href="#icon-search"></use></svg>
@@ -17,8 +17,9 @@
 		</div>
 	</div>
 	{% if txt %}
-		<div class="filter-message small text-muted">
-			Results filtered by <b>{{ txt }}</b>.
-		</div>
+	<div>
+		<div class="filter-message small text-muted">Results filtered by <b>{{ txt | e }}</b>.
+			<a href="/{{ pathname }}" class="text-muted">( <span class="close-inline">&times;</span> {{ _("clear") }} )</a></div>
+	</div>
 	{% endif %}
 </div>

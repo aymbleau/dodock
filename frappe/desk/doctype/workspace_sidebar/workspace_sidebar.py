@@ -114,7 +114,9 @@ class WorkspaceSidebar(Document, DeskViews):
 		all_modules_in_sidebars = []
 
 		for item in self.items:
-			if item.type != "Section Break" and item.type != "Sidebar Item Group" and item.link_type != "URL":
+			# Only a resolvable document link carries a module; decorative items (section breaks,
+			# spacers, item groups, legacy rows) have no link type to load a doc from.
+			if item.type == "Link" and item.link_type and item.link_type != "URL":
 				try:
 					all_modules_in_sidebars.append(frappe.get_doc(item.link_type, item.link_to).module)
 				except frappe.DoesNotExistError as e:

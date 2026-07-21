@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.boot import get_sidebar_items
+from frappe.boot import add_sidebar_entry, get_sidebar_items
 from frappe.tests import IntegrationTestCase
 
 # On IntegrationTestCase, the doctype test records and all
@@ -49,3 +49,76 @@ class IntegrationTestWorkspaceSidebar(IntegrationTestCase):
 		sidebar_items = get_sidebar_items()
 		item = next(i for i in sidebar_items[title.lower()]["items"] if i["label"] == "Calendar")
 		self.assertEqual(item["doc_view"], "Calendar")
+
+	def test_get_sidebar_items_renders_link_less_items(self):
+		# `Spacer` and `Sidebar Item Group` carry no `link_type` by design. They must reach the boot
+		# payload untouched instead of being handed to the permission check, which used to raise
+		# `AttributeError: 'NoneType' object has no attribute 'lower'` and fail the whole session
+		# boot for every non-Administrator user.
+		title = "Test Link Less Sidebar"
+		workspace = frappe.get_doc(
+			{
+				"doctype": "Workspace",
+				"title": title,
+				"label": title,
+				"category": "Modules",
+				"module": "Desk",
+				"public": 1,
+				"sidebar_items": [
+					{"label": "Breathing Room", "type": "Spacer"},
+					{"label": "Grouped Reports", "type": "Sidebar Item Group"},
+					{"label": "Todos", "type": "Link", "link_type": "DocType", "link_to": "ToDo"},
+				],
+			}
+		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+		self.addCleanup(frappe.delete_doc, "Workspace", workspace.name, force=True)
+
+		with self.set_user("test@example.com"):
+			# See the note on the memoised workspace list in the test above.
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()
+			sidebar_items = get_sidebar_items()
+
+		labels = [i["label"] for i in sidebar_items[title.lower()]["items"]]
+		self.assertEqual(labels, ["Breathing Room", "Grouped Reports", "Todos"])
+
+	def test_add_sidebar_entry_normalizes_legacy_item_type(self):
+		# A `Card Break` copy-pasted from a workspace's `links` table into `sidebar_items` isn't a
+		# valid `Workspace Sidebar Item` type and carries no `link_type`. It must render as a plain
+		# label -- the client builds its renderer class name from `type` and would throw otherwise.
+		items = [
+			frappe._dict({"label": "Claims", "type": "Card Break"}),
+			frappe._dict({"label": "Todos", "type": "Link", "link_type": "DocType", "link_to": "ToDo"}),
+		]
+
+		sidebar_items = self.build_sidebar_entry("Legacy Sidebar", items)
+
+		entry = next(i for i in sidebar_items["legacy sidebar"]["items"] if i["label"] == "Claims")
+		self.assertEqual(entry["type"], "Section Break")
+
+	def test_add_sidebar_entry_hides_decorative_only_sidebar(self):
+		# Decoration alone doesn't earn a sidebar: without a single link the user may open, the
+		# workspace stays out of the boot payload (mirrors `Desktop Icon.is_permitted`).
+		items = [
+			frappe._dict({"label": "Claims", "type": "Card Break"}),
+			frappe._dict({"label": "Breathing Room", "type": "Spacer"}),
+			frappe._dict({"label": "Reports", "type": "Section Break"}),
+		]
+
+		self.assertEqual(self.build_sidebar_entry("Decorative Sidebar", items), {})
+
+	def build_sidebar_entry(self, title, items):
+		"""Run `items` through the boot's per-item filter as a non-Administrator user."""
+		sidebar_items = {}
+		with self.set_user("test@example.com"):
+			add_sidebar_entry(
+				sidebar_items,
+				title=title,
+				items=items,
+				module="Desk",
+				app="frappe",
+				header_icon=None,
+				module_onboarding=None,
+				perm_ctx=frappe.new_doc("Workspace"),
+			)
+		return sidebar_items

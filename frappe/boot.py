@@ -19,7 +19,7 @@ from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.form_tour.form_tour import get_onboarding_ui_tours
 from frappe.desk.doctype.route_history.route_history import frequently_visited_links
 from frappe.desk.form.load import get_meta_bundle
-from frappe.desk.utils import is_item_allowed
+from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type
 from frappe.email.inbox import get_email_accounts
 
 # from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
@@ -804,13 +804,14 @@ def add_sidebar_entry(
 	from frappe import _
 
 	filtered_items = []
+	has_allowed_link = False
 	for item in items:
 		entry = {
 			"label": _(item.label),
 			"link_to": item.link_to,
 			"link_type": item.link_type,
 			"doc_view": item.doc_view,  # @dokos
-			"type": item.type,
+			"type": normalize_sidebar_item_type(item.type),
 			"icon": item.icon,
 			"child": item.child,
 			"collapsible": item.collapsible,
@@ -837,14 +838,20 @@ def add_sidebar_entry(
 				"report_type": report_type,
 				"ref_doctype": ref_doctype,
 			}
-		if item.type == "Section Break" or is_item_allowed(item.link_to, item.link_type, perm_ctx):
-			filtered_items.append(entry)
+		# Only a real link is permission-gated. Everything else -- section breaks, spacers, item
+		# groups, and legacy rows carrying no link type at all -- is decorative and always rendered,
+		# so a link-less item can never reach `is_item_allowed` (and never break the boot).
+		if item.type == "Link" and item.link_type:
+			if not is_item_allowed(item.link_to, item.link_type, perm_ctx):
+				continue
+			has_allowed_link = True
+		filtered_items.append(entry)
 
 	# A sidebar (and its desktop icon) is shown only if the user can see at least one
-	# real item in it, i.e. a non-Section-Break item survived the per-item filter above.
-	# This is the single source of truth for sidebar permissions and mirrors
-	# Desktop Icon.is_permitted.
-	if not any(i["type"] != "Section Break" for i in filtered_items):
+	# real item in it, i.e. a link survived the permission filter above -- decoration alone
+	# doesn't earn a sidebar. This is the single source of truth for sidebar permissions and
+	# mirrors Desktop Icon.is_permitted.
+	if not has_allowed_link:
 		return
 
 	sidebar_items[title.lower()] = {

@@ -5,6 +5,10 @@ import frappe
 
 EXPORTED_REPORT_FOLDER_PATH = "Home/Exported Reports"
 
+# Mirrors the `type` Select of the `Workspace Sidebar Item` child doctype. Only `Link` carries a
+# `link_type`/`link_to`; every other type is decorative.
+SIDEBAR_ITEM_TYPES = frozenset({"Link", "Section Break", "Spacer", "Sidebar Item Group"})
+
 
 def validate_route_conflict(doctype, name):
 	"""
@@ -32,6 +36,17 @@ def slug(name):
 	return name.lower().replace(" ", "-")
 
 
+def normalize_sidebar_item_type(item_type):
+	"""Return a `type` the desk knows how to render.
+
+	Legacy or malformed rows carry types that never belonged to `Workspace Sidebar Item` (e.g. a
+	`Card Break` copy-pasted from a workspace's `links` table). The client builds its renderer class
+	name from this field, so an unknown type would raise there; degrade it to a plain, non-clickable
+	label instead.
+	"""
+	return item_type if item_type in SIDEBAR_ITEM_TYPES else "Section Break"
+
+
 def is_item_allowed(name, item_type, ctx):
 	"""Return whether the user may see a sidebar/workspace item.
 
@@ -42,6 +57,11 @@ def is_item_allowed(name, item_type, ctx):
 	"""
 	if frappe.session.user == "Administrator":
 		return True
+
+	# An item with no link type points at nothing, so there is nothing to grant: deny rather than
+	# raise. Callers that render decorative items (spacers, section breaks) must not ask at all.
+	if not item_type:
+		return False
 
 	item_type = item_type.lower()
 

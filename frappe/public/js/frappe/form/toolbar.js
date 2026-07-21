@@ -28,6 +28,9 @@ frappe.ui.form.Toolbar = class Toolbar {
 		} else {
 			if (this.frm.doc.__islocal) {
 				this.page.hide_menu();
+				// @dokos: on a new doc the menu is hidden, so the form tour is offered
+				// as a standalone toolbar button instead of a menu item.
+				this.add_form_tour_custom_btn();
 			} else {
 				const is_children_visible =
 					this.page.menu.children().filter(function () {

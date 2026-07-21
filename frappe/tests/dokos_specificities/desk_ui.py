@@ -956,3 +956,61 @@ class TestDokosReportDomainFilter(FrappeTestCase):
 			"report set — the active-domains filter in desk_views.py was dropped "
 			"(regression of PR #40900).",
 		)
+
+
+class TestDokosFormTourCustomButton(FrappeTestCase):
+	"""@dokos: on a *new* document the form tour is offered as a toolbar action icon.
+
+	``add_form_tour_menu_btn()`` bails out early when ``this.frm.doc.__islocal`` is set, and
+	``refresh()`` hides the whole menu for a local doc — so on a new document the only way to
+	reach the tour is the standalone ``show-tour`` action icon added by
+	``add_form_tour_custom_btn()``, called from the ``__islocal`` branch of ``refresh()``.
+
+	The print-in-menu refactor (ft-pr-41042) rewrote that branch to drop the dead
+	``this.print_icon`` references and took the adjacent ``add_form_tour_custom_btn(); // @dokos``
+	call with it — Mode A. The method stayed defined but became unreachable, silently removing
+	the form tour from every new document. Guarded as a pair so the method can never outlive
+	its only call site.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/toolbar.js").read_text(
+			encoding="utf-8"
+		)
+
+	def test_custom_tour_button_is_called_for_a_new_doc(self):
+		self.assertIn(
+			"this.add_form_tour_custom_btn();",
+			self.source,
+			"@dokos: refresh() must call add_form_tour_custom_btn() — the menu is hidden on a "
+			"new doc and add_form_tour_menu_btn() returns early there, so dropping this call "
+			"makes the form tour unreachable on every new document.",
+		)
+
+	def test_custom_tour_button_is_called_from_the_islocal_branch(self):
+		match = re.search(
+			r"if \(this\.frm\.doc\.__islocal\) \{(.*?)\} else \{",
+			self.source,
+			re.DOTALL,
+		)
+		self.assertIsNotNone(
+			match,
+			"@dokos: refresh() must keep its `if (this.frm.doc.__islocal)` branch — it is where "
+			"the form-tour action icon is wired.",
+		)
+		self.assertIn(
+			"this.add_form_tour_custom_btn();",
+			match.group(1),
+			"@dokos: add_form_tour_custom_btn() must be called from the __islocal branch of "
+			"refresh(); anywhere else it would either never fire or duplicate the menu item.",
+		)
+
+	def test_custom_tour_button_stays_defined(self):
+		self.assertIn(
+			"add_form_tour_custom_btn() {",
+			self.source,
+			"@dokos: add_form_tour_custom_btn() must stay defined — refresh() calls it on every "
+			"new document.",
+		)

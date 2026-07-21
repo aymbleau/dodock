@@ -70,6 +70,13 @@ Desk UI
   The workspace-rail port #40829 deleted both blocks but kept the
   `this.setup_desk_icon_handler()` call in `update()` -> TypeError on every route change.
   Restored; guarded as a pair so the call site cannot outlive its method again.
+- On a *new* document the form tour is reached through a standalone toolbar action        -> HERE (TestDokosFormTourCustomButton)
+  icon: `refresh()` calls `add_form_tour_custom_btn()` from its `__islocal` branch
+  (`// @dokos`), because `add_form_tour_menu_btn()` returns early for a local doc and
+  the menu is hidden there anyway. The print-in-menu refactor (ft-pr-41042) rewrote that
+  branch to drop the dead `this.print_icon` references and deleted the adjacent tagged
+  call with them (Mode A) — the method stayed defined but unreachable, silently removing
+  the form tour from every new document. Restored + why-comment; guarded as a pair.
 
 Grid (table field) UI — JS, no runtime Python test
 - Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> HERE (TestDokosGridRowSpecificities)
@@ -645,6 +652,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopOpenCount,
+	TestDokosFormTourCustomButton,
 	TestDokosGridRowSpecificities,
 	TestDokosInteractionComposer,
 	TestDokosKanbanIndicatorDefault,
@@ -712,6 +720,7 @@ __all__ = [
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGridRowSpecificities",

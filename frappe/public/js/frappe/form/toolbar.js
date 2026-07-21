@@ -23,7 +23,10 @@ frappe.ui.form.Toolbar = class Toolbar {
 		} else {
 			if (this.frm.doc.__islocal) {
 				this.page.hide_menu();
-				this.print_icon && this.print_icon.addClass("hide");
+				// @dokos: the menu is hidden on new documents, so the "Show tour" entry
+				// added by add_form_tour_menu_btn() is unreachable. Surface it as a page
+				// action icon instead (see 3ca38eee6b "fix: Show tour button when document
+				// is new"). Do not drop this call when syncing upstream refactors.
 				this.add_form_tour_custom_btn(); // @dokos
 			} else {
 				const is_children_visible =
@@ -38,7 +41,6 @@ frappe.ui.form.Toolbar = class Toolbar {
 				} else {
 					this.page.hide_menu();
 				}
-				this.print_icon && this.print_icon.removeClass("hide");
 			}
 		}
 	}
@@ -360,7 +362,7 @@ frappe.ui.form.Toolbar = class Toolbar {
 	}
 
 	make_menu_items() {
-		// Print
+		this.add_print();
 		this.add_discard();
 		this.add_open_sidebar();
 		this.add_email();
@@ -462,6 +464,19 @@ frappe.ui.form.Toolbar = class Toolbar {
 				},
 				true
 			);
+		}
+	}
+
+	add_print() {
+		if (frappe.model.can_print_doc(this.frm)) {
+			let menu_item = this.page.add_menu_item(
+				__("Print"),
+				() => {
+					this.frm.print_doc();
+				},
+				true
+			);
+			menu_item.parent().addClass("hidden-xl");
 		}
 	}
 

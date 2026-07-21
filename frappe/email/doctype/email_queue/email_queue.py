@@ -607,7 +607,6 @@ class QueueBuilder:
 		raw_html=False,
 		add_css=True,
 		redact_message_after_send=False,
-		wrapper=None,
 	):
 		"""Add email to sending queue (Email Queue)
 		:param recipients: List of recipients.
@@ -681,7 +680,6 @@ class QueueBuilder:
 		self.raw_html = raw_html
 		self.add_css = add_css
 		self.redact_message_after_send = redact_message_after_send
-		self.email_wrapper = wrapper or "templates/emails/standard.html"
 
 	@property
 	def unsubscribe_method(self):

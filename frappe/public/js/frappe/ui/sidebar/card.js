@@ -41,12 +41,6 @@ frappe.ui.Card = class Card {
 		if (!this.icon) {
 			this.icon = "info";
 		}
-		if (this.dismiss_it_for) {
-			const next_time_for_show = localStorage.getItem(this.get_dismiss_key());
-			if (next_time_for_show && Date.now() < Number(next_time_for_show)) {
-				this.hide();
-			}
-		}
 		this.card = $(
 			frappe.render_template("card", {
 				card: this,

@@ -22,9 +22,13 @@ from frappe.modules import load_doctype_module
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.permissions import check_doctype_permission
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint, cstr, dict_with_keys, now_datetime, strip_html
+from frappe.utils import cint, dict_with_keys, now_datetime, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import escape_html
+from frappe.website.doctype.web_form_request.web_form_request import (
+	get_web_form_request,
+	get_web_form_request_query,
+)
 from frappe.website.utils import get_boot_data, get_comment_list, get_sidebar_items
 from frappe.website.website_generator import WebsiteGenerator
 
@@ -116,6 +120,22 @@ class WebForm(WebsiteGenerator):
 			self.validate_fields()
 
 		self.validate_hidden_and_mandatory()
+		self.validate_guest_key_link_fields()
+
+	def validate_guest_key_link_fields(self):
+		if not is_guest_key_web_form(self):
+			return
+
+		for field in self.web_form_fields:
+			if field.fieldtype != "Link" or not field.options:
+				continue
+
+			if not frappe.has_permission(field.options, "read", user="Guest"):
+				frappe.throw(
+					_("{0}: Link field cannot reference DocType {1} without Guest read permission").format(
+						field.label, field.options
+					)
+				)
 
 	def validate_fields(self):
 		"""Validate all fields are present"""
@@ -544,7 +564,11 @@ def get_context(context):
 
 	def load_list_data(self, context):
 		if not self.list_columns:
-			self.list_columns = get_in_list_view_fields(self.doc_type, self.name)
+			self.list_columns = get_in_list_view_fields(
+				self.doc_type,
+				self.name,
+				web_form_request_key=context.get("web_form_request_key"),
+			)
 			context.web_form_doc.list_columns = self.list_columns
 
 	def redirect_to(self, path: str):
@@ -617,10 +641,12 @@ def get_context(context):
 		# For Table fields, server-side processing for meta
 		for field in context.web_form_doc.web_form_fields:
 			if field.fieldtype == "Table":
-				field.fields = get_in_list_view_fields(field.options, self.name)
+				field.fields = get_in_list_view_fields(
+					field.options, self.name, web_form_request_key, docname
+				)
 
 			if field.fieldtype == "Link":
-				process_link_field(field, self.name)
+				process_link_field(field, self.name, web_form_request_key, docname)
 
 		context.reference_doc = {}
 		if web_form_request and frappe.form_dict.is_new:
@@ -653,16 +679,6 @@ def get_context(context):
 				}
 			else:
 				context.reference_doc = doc_dict
-
-		try:
-			module = load_doctype_module(self.doc_type)
-			if hasattr(module, "get_webform_context"):
-				out = frappe._dict(module.get_webform_context(context) or {})
-				if out:
-					context = out
-		except (ImportError, KeyError, DoesNotExistError):
-			# in case of Custom DocType
-			pass
 
 	def add_custom_context_and_script(self, context):
 		"""Update context from module if standard and append script"""
@@ -944,10 +960,17 @@ def process_link_field(field, web_form_name, web_form_request_key=None, docname=
 	return field
 
 
-def process_link_field(field, web_form_name):
+def process_link_field(field, web_form_name, web_form_request_key=None, docname=None):
+	web_form = frappe.get_lazy_doc("Web Form", web_form_name)
+	ensure_guest_key_link_doctype_allowed(web_form, field.options)
+
 	field.fieldtype = "Autocomplete"
 	field.options = get_link_options(
-		web_form_name, field.options, getattr(field, "allow_read_on_all_link_options", False)
+		web_form_name,
+		field.options,
+		getattr(field, "allow_read_on_all_link_options", False),
+		web_form_request_key=web_form_request_key,
+		docname=docname,
 	)
 	return field
 
@@ -1025,12 +1048,6 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		for fieldname, value in web_form_request.get_doc_values().items():
 			if meta.has_field(fieldname):
 				doc.set(fieldname, value)
-
-	# @dokos: fork extension point — downstream apps (payments) override
-	# webform_validate_doc(); it delegates to upstream's validate_submission(). Runs after
-	# the request's doc_values are applied so pre-seeded values count as filled.
-	web_form.flags.uploaded_fields = {fieldname for fieldname, _ in files}
-	web_form.webform_validate_doc(doc=doc)
 
 	if doc.name:
 		if web_form_request:
@@ -1256,6 +1273,66 @@ def get_web_form_list(
 
 
 @frappe.whitelist(allow_guest=True)
+@rate_limit(key="web_form", limit=10, seconds=60)
+@frappe.read_only()
+def get_web_form_list(
+	web_form: str,
+	web_form_request_key: str,
+	limit_start: int = 0,
+	limit: int = 20,
+	**kwargs,
+) -> list[dict]:
+	"""Return documents bound to a Web Form Request key for the list view.
+
+	The key authorises read access to exactly the documents recorded in its
+	``references`` child table — no more, no less.
+	"""
+	web_form_doc: WebForm = frappe.get_lazy_doc("Web Form", web_form)
+	if web_form_doc.login_required and frappe.session.user == "Guest":
+		frappe.throw(_("You must login to use this form"), frappe.PermissionError)
+
+	if not web_form_doc.show_list:
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	web_form_request: "WebFormRequest | None" = web_form_doc.get_web_form_request(
+		web_form_request_key,
+		allow_used=True,
+	)
+	if not web_form_request:
+		frappe.throw(_("Invalid Web Form Request"), frappe.PermissionError)
+
+	reference_names = [row.link_name for row in web_form_request.references]
+	if not reference_names:
+		return []
+
+	meta = frappe.get_meta(web_form_doc.doc_type)
+	filters = {}
+	for fieldname, raw_value in kwargs.items():
+		if not meta.has_field(fieldname):
+			continue
+		try:
+			filters[fieldname] = json.loads(raw_value)
+		except (TypeError, ValueError):
+			filters[fieldname] = raw_value
+
+	filters["name"] = ["in", reference_names]
+
+	fields = get_web_form_list_fields(web_form_doc, web_form_request_key)
+
+	return frappe.get_list(
+		web_form_doc.doc_type,
+		fields=fields,
+		filters=filters,
+		limit_start=cint(limit_start),
+		limit_page_length=min(cint(limit), 100),
+		# Valid key + show_list verified above; filters restrict to request references.
+		ignore_permissions=True,
+		order_by="creation desc",
+		distinct=True,
+	)
+
+
+@frappe.whitelist(allow_guest=True)
 @frappe.read_only()
 def get_form_data(
 	doctype: str,
@@ -1291,16 +1368,33 @@ def get_form_data(
 	# For Table fields, server-side processing for meta
 	for field in out.web_form.web_form_fields:
 		if field.fieldtype == "Table":
-			field.fields = get_in_list_view_fields(field.options, web_form_name)
+			field.fields = get_in_list_view_fields(
+				field.options, web_form_name, web_form_request_key, docname
+			)
 			out.update({field.fieldname: field.fields})
 
 		if field.fieldtype == "Link":
-			process_link_field(field, web_form_name)
+			process_link_field(field, web_form_name, web_form_request_key, docname)
 
 	return out
 
 
-def get_in_list_view_fields(doctype, web_form_name=None):
+def get_web_form_list_fields(web_form_doc: "WebForm", web_form_request_key: str | None = None) -> list[str]:
+	if web_form_doc.list_columns:
+		fields = [col.fieldname for col in web_form_doc.list_columns]
+	else:
+		fields = [
+			col["fieldname"]
+			for col in get_in_list_view_fields(web_form_doc.doc_type, web_form_doc.name, web_form_request_key)
+		]
+
+	if "name" not in fields:
+		fields.insert(0, "name")
+
+	return fields
+
+
+def get_in_list_view_fields(doctype, web_form_name=None, web_form_request_key=None, docname=None):
 	meta = frappe.get_meta(doctype)
 	fields = []
 
@@ -1320,10 +1414,25 @@ def get_in_list_view_fields(doctype, web_form_name=None):
 
 		df = meta.get_field(fieldname).as_dict()
 		if df.get("options") and df.get("fieldtype") == "Link":
-			process_link_field(df, web_form_name)
+			process_link_field(df, web_form_name, web_form_request_key, docname)
 		return df
 
 	return [get_field_df(f) for f in fields]
+
+
+def is_guest_key_web_form(web_form):
+	return cint(web_form.key_required) and not cint(web_form.login_required)
+
+
+def ensure_guest_key_link_doctype_allowed(web_form, link_doctype):
+	if not is_guest_key_web_form(web_form):
+		return
+
+	if not frappe.has_permission(link_doctype, "read", user="Guest"):
+		frappe.throw(
+			_("You don't have permission to access the {0} DocType.").format(link_doctype),
+			frappe.PermissionError,
+		)
 
 
 def has_link_option(fields, doctype):
@@ -1344,7 +1453,13 @@ def has_link_option(fields, doctype):
 	return False
 
 
-def get_link_options(web_form_name, doctype, allow_read_on_all_link_options=False):
+def get_link_options(
+	web_form_name,
+	doctype,
+	allow_read_on_all_link_options=False,
+	web_form_request_key=None,
+	docname=None,
+):
 	web_form: WebForm = frappe.get_lazy_doc("Web Form", web_form_name)
 
 	if web_form.login_required and frappe.session.user == "Guest":

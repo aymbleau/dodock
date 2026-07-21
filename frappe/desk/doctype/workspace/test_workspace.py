@@ -42,6 +42,34 @@ class TestWorkspace(IntegrationTestCase):
 	# 		self.assertEqual(len(cards), 2)
 	# 	else:
 	# 		self.assertEqual(len(cards), 1)
+	def test_save_page_with_new_widgets_as_dict(self):
+		"""save_page receives new_widgets already parsed into a dict by the request layer."""
+		from frappe.desk.doctype.workspace.workspace import save_page
+
+		workspace = frappe.new_doc("Workspace")
+		workspace.label = "New Widget Test Workspace"
+		workspace.title = "New Widget Test Workspace"
+		workspace.public = 0
+		workspace.for_user = frappe.session.user
+		workspace.content = "[]"
+		workspace.insert()
+
+		blocks = json.dumps(
+			[{"id": "abcdef1234", "type": "shortcut", "data": {"shortcut_name": "ToDo", "col": 4}}]
+		)
+
+		try:
+			save_page(
+				name=workspace.name,
+				public=0,
+				new_widgets={"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]},
+				blocks=blocks,
+			)
+
+			saved = frappe.get_doc("Workspace", workspace.name)
+			self.assertEqual([shortcut.label for shortcut in saved.shortcuts], ["ToDo"])
+		finally:
+			frappe.db.delete("Workspace", {"name": workspace.name})
 
 	def test_workspace_of_removed_module_does_not_break_boot(self):
 		"""A workspace left behind by a removed app must not take the whole desk boot down.
@@ -56,9 +84,7 @@ class TestWorkspace(IntegrationTestCase):
 		workspace = create_private_workspace("Orphan Module Workspace")
 
 		# bypass the Link validation on `module`: this is the on-disk state of a migrated site
-		frappe.db.set_value(
-			"Workspace", workspace.name, {"module": "Removed Module"}, update_modified=False
-		)
+		frappe.db.set_value("Workspace", workspace.name, {"module": "Removed Module"}, update_modified=False)
 		self.assertIsNone(frappe.local.module_app.get(frappe.scrub("Removed Module")))
 
 		try:
@@ -347,7 +373,9 @@ class TestWorkspaceAccessLevels(IntegrationTestCase):
 			save_page(
 				name=workspace.name,
 				public=0,
-				new_widgets=json.dumps({"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}),
+				new_widgets=json.dumps(
+					{"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}
+				),
 				blocks=blocks,
 			)
 

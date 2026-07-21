@@ -17,7 +17,8 @@ def make_mapped_doc(
 	Set `selected_children` as flags for the `get_mapped_doc` method.
 
 	Called from `open_mapped_doc` from create_new.js"""
-	method = frappe.get_attr(frappe.override_whitelisted_method(method))
+	resolved_method_path = frappe.override_whitelisted_method(method)
+	method = frappe.get_attr(resolved_method_path)
 
 	frappe.is_whitelisted(method)
 
@@ -40,7 +41,8 @@ def map_docs(method: str, source_names: str, target_doc: Document | dict | str, 
 
 	e.g. args: "{ 'supplier': 'XYZ' }"
 	"""
-	method = frappe.get_attr(frappe.override_whitelisted_method(method))
+	resolved_method_path = frappe.override_whitelisted_method(method)
+	method = frappe.get_attr(resolved_method_path)
 
 	frappe.is_whitelisted(method)
 

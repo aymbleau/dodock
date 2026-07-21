@@ -12,6 +12,7 @@ from frappe import _
 from frappe.integrations.utils import make_get_request
 from frappe.model.document import Document
 from frappe.utils.synchronization import filelock
+from frappe.www.login import sanitize_redirect
 
 if any((os.getenv("CI"), frappe.conf.developer_mode, frappe.conf.allow_tests)):
 	# Disable mandatory TLS in developer mode and tests

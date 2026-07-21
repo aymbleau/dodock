@@ -163,7 +163,8 @@ export default class WebForm extends frappe.ui.FieldGroup {
 		}
 		let values = frappe.utils.get_query_params();
 		delete values.new;
-		Object.assign(defaults, values);
+		delete values.web_form_request_key;
+		Object.assign(defaults, this.doc, values);
 		this.set_values(defaults);
 	}
 
@@ -187,8 +188,7 @@ export default class WebForm extends frappe.ui.FieldGroup {
 				__("Discard?"),
 				__("Are you sure you want to discard the changes?"),
 				() => (window.location.href = url),
-				// @dokos: keep the "Button in web form" translation context
-				__("Discard", null, "Button in web form")
+				__("Discard")
 			);
 		} else {
 			window.location.href = url;
@@ -439,6 +439,7 @@ export default class WebForm extends frappe.ui.FieldGroup {
 				data: this.doc,
 				web_form: this.name,
 				web_form_request_key: this.web_form_request_key,
+				for_payment,
 			},
 			btn: $("btn-primary"),
 			freeze: true,

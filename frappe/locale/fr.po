@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-20 01:36+0000\n"
+"POT-Creation-Date: 2026-07-21 01:36+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -458,7 +458,7 @@ msgstr "1 Journal des erreurs en file d'attente"
 msgid "1 Report"
 msgstr "1 rapport"
 
-#: frappe/tests/test_utils.py:1004
+#: frappe/tests/test_utils.py:1009
 msgid "1 day ago"
 msgstr "Il y a 1 jour"
 
@@ -467,17 +467,17 @@ msgid "1 hour"
 msgstr "1 Heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:1002
+#: frappe/tests/test_utils.py:1007
 msgid "1 hour ago"
 msgstr "Il y a 1 heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:1000
+#: frappe/tests/test_utils.py:1005
 msgid "1 minute ago"
 msgstr "Il y a 1 minute"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:66
-#: frappe/tests/test_utils.py:1008
+#: frappe/tests/test_utils.py:1013
 msgid "1 month ago"
 msgstr "Il y a 1 mois"
 
@@ -509,7 +509,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 ligne à {0}"
 
-#: frappe/tests/test_utils.py:999
+#: frappe/tests/test_utils.py:1004
 msgid "1 second ago"
 msgstr "Il y a 1 seconde"
 
@@ -517,12 +517,12 @@ msgstr "Il y a 1 seconde"
 msgid "1 tree structure warning found."
 msgstr "1 avertissement de structure arborescente trouvé."
 
-#: frappe/tests/test_utils.py:1006
+#: frappe/tests/test_utils.py:1011
 msgid "1 week ago"
 msgstr "Il y a une semaine"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:70
-#: frappe/tests/test_utils.py:1010
+#: frappe/tests/test_utils.py:1015
 msgid "1 year ago"
 msgstr "Il y a 1 an"
 
@@ -580,19 +580,19 @@ msgstr "170:00"
 msgid "2"
 msgstr "2"
 
-#: frappe/tests/test_utils.py:1003
+#: frappe/tests/test_utils.py:1008
 msgid "2 hours ago"
 msgstr "Il y a 2 heures"
 
-#: frappe/tests/test_utils.py:1009
+#: frappe/tests/test_utils.py:1014
 msgid "2 months ago"
 msgstr "Il y a 2 mois"
 
-#: frappe/tests/test_utils.py:1007
+#: frappe/tests/test_utils.py:1012
 msgid "2 weeks ago"
 msgstr "Il y a 2 semaines"
 
-#: frappe/tests/test_utils.py:1011
+#: frappe/tests/test_utils.py:1016
 msgid "2 years ago"
 msgstr "Il y a 2 ans"
 
@@ -628,7 +628,7 @@ msgstr "250"
 msgid "3"
 msgstr "3"
 
-#: frappe/tests/test_utils.py:1001
+#: frappe/tests/test_utils.py:1006
 msgid "3 minutes ago"
 msgstr "Il y a 3 minutes"
 
@@ -690,7 +690,7 @@ msgstr "5"
 msgid "5 Records"
 msgstr "5 entrées"
 
-#: frappe/tests/test_utils.py:1005
+#: frappe/tests/test_utils.py:1010
 msgid "5 days ago"
 msgstr "Il y a 5 jours"
 
@@ -1799,7 +1799,7 @@ msgstr "Paramètres de suppression du compte"
 msgid "Accounts Manager"
 msgstr "Responsable Comptabilité"
 
-#: frappe/public/js/frappe/form/dashboard.js:582
+#: frappe/public/js/frappe/form/dashboard.js:593
 msgid "Accurate count can not be fetched, click here to view all documents"
 msgstr "Le nombre exact ne peut pas être récupéré, cliquez ici pour voir tous les documents"
 
@@ -2094,7 +2094,7 @@ msgstr "Ajouter une Sous-Catégorie"
 #: frappe/public/js/frappe/views/reports/query_report.js:2029
 #: frappe/public/js/frappe/views/reports/report_view.js:378
 #: frappe/public/js/frappe/views/reports/report_view.js:403
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:501
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:502
 msgid "Add Column"
 msgstr "Ajouter une Colonne"
 
@@ -2482,7 +2482,7 @@ msgstr "Widgets ajoutés"
 msgid "Added default log doctypes: {}"
 msgstr "Les journaux de log suivants ont été ajoutés: {}"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:90
+#: frappe/integrations/doctype/connected_app/connected_app.py:91
 #, python-brace-format
 msgid "Added query parameter {0}={1} required for a long-lasting Google connection."
 msgstr "Paramètre de requête {0}={1} ajouté, requis pour une connexion Google durable."
@@ -4909,6 +4909,11 @@ msgstr "Clé de cryptage de sauvegarde"
 msgid "Backup job is already queued. You will receive an email with the download link"
 msgstr "La sauvegarde est déjà mise en file d'attente. Vous recevrez un email avec le lien de téléchargement"
 
+#: frappe/utils/backups.py:578
+#, python-brace-format
+msgid "Backup requested for unknown DocType(s): {0}. Check for typos or use the exact DocType name (case-sensitive). Aborting to avoid taking a full backup instead of the requested subset."
+msgstr "Sauvegarde demandée pour un/des type(s) de document inconnu(s) : {0}. Vérifiez l'absence de fautes de frappe ou utilisez le nom exact du type de document (sensible à la casse). Abandon de l'opération pour éviter de prendre une sauvegarde complète au lieu de la sous-ensemble demandé."
+
 #. Label of the backups_tab (Tab Break) field in DocType 'System Settings'
 #. Label of the backups_section (Section Break) field in DocType 'System Health
 #. Report'
@@ -4970,12 +4975,12 @@ msgstr "Colonne"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:512
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:527
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Barcode"
 msgstr "Code barre"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:517
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:532
 msgid "Barcode or QR code from a field or static value"
 msgstr "Code-barres ou QR code depuis un champ ou une valeur statique"
 
@@ -5194,7 +5199,7 @@ msgstr "Bloquer le Module"
 msgid "Block Modules"
 msgstr "Bloquer les Modules"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:460
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:475
 msgid "Blocks"
 msgstr "Blocs"
 
@@ -5257,7 +5262,7 @@ msgstr "Un login et un mot de passe sont requis"
 #. Default value of the position (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:368
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:882
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:901
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:30
 msgid "Bottom"
 msgstr "Bas"
@@ -5266,13 +5271,13 @@ msgstr "Bas"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:893
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:912
 msgid "Bottom Center"
 msgstr "En bas au centre"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:892
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:911
 msgid "Bottom Left"
 msgstr "En bas à gauche"
 
@@ -5280,7 +5285,7 @@ msgstr "En bas à gauche"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:894
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:913
 msgid "Bottom Right"
 msgstr "En bas à droite"
 
@@ -5378,12 +5383,12 @@ msgstr "Créé avec Dodock"
 msgid "Bulk Delete"
 msgstr "Supprimer en masse"
 
-#: frappe/public/js/frappe/form/grid.js:1355
+#: frappe/public/js/frappe/form/grid.js:1371
 #: frappe/public/js/frappe/list/bulk_operations.js:329
 msgid "Bulk Edit"
 msgstr "Modifier en masse"
 
-#: frappe/public/js/frappe/form/grid.js:1680
+#: frappe/public/js/frappe/form/grid.js:1701
 #, python-brace-format
 msgid "Bulk Edit {0}"
 msgstr "Modifier en Masse {0}"
@@ -6019,7 +6024,7 @@ msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format d'impression"
 
-#: frappe/public/js/frappe/form/grid.js:1641
+#: frappe/public/js/frappe/form/grid.js:1662
 msgid "Cannot import table with more than 5000 rows."
 msgstr "Impossible d'importer un tableau avec plus de 5000 lignes."
 
@@ -6515,7 +6520,7 @@ msgstr "Sélectionnez un bloc ou continuez à écrire"
 msgid "Choose a color"
 msgstr "Choisissez une couleur"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:348
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:363
 msgid "Choose a preset…"
 msgstr "Choisir un préréglage…"
 
@@ -6739,10 +6744,6 @@ msgstr "Cliquez pour définir des exclusions"
 #: frappe/website/doctype/web_form/web_form.js:301
 msgid "Click to Set Filters"
 msgstr "Cliquer pour définir des filtres"
-
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:162
-msgid "Click to insert"
-msgstr "Cliquez pour insérer"
 
 #: frappe/public/js/frappe/list/list_view.js:1306
 #: frappe/public/js/frappe/list/list_view.js:1325
@@ -7088,7 +7089,7 @@ msgstr "Le nom de la colonne est requis"
 #: frappe/core/doctype/data_import/data_import.js:870
 #: frappe/core/doctype/data_import/value_mapping.py:291
 #: frappe/public/js/frappe/form/controls/block_editor/tools/columns.js:16
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:297
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:312
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:45
 #, python-brace-format
 msgid "Column {0}"
@@ -7467,7 +7468,7 @@ msgstr "Configurer les colonnes"
 msgid "Configure Recorder"
 msgstr "Configurer l'enregistreur"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:495
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:496
 #, python-brace-format
 msgid "Configure columns for {0}"
 msgstr "Configurer les colonnes pour {0}"
@@ -8035,7 +8036,7 @@ msgstr "Personnalisations du compte"
 msgid "Count Filter"
 msgstr "Filtres pour le décompte"
 
-#: frappe/public/js/frappe/form/dashboard.js:581
+#: frappe/public/js/frappe/form/dashboard.js:592
 msgid "Count of linked documents"
 msgstr "Nombre de documents liés"
 
@@ -8164,7 +8165,7 @@ msgstr "Créer les contacts à partir des emails entrants"
 msgid "Create Entry"
 msgstr "Créer une entrée"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:191
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:206
 msgid "Create Field Template"
 msgstr "Créer un modèle de champ"
 
@@ -8591,7 +8592,7 @@ msgid "Custom Group Search if filled needs to contain the user placeholder {0}, 
 msgstr "La recherche de groupe personnalisée, si elle est remplie, doit contenir le caractère générique {0} de l'utilisateur, par exemple uid={0},ou=users,dc=example,dc=com."
 
 #: frappe/public/js/frappe/form/controls/block_editor/messages.js:32
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:477
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:492
 msgid "Custom HTML"
 msgstr "HTML personnalisé"
 
@@ -8669,7 +8670,7 @@ msgstr "Barre Latérale Personnalisée"
 msgid "Custom Translation"
 msgstr "Traduction personnalisée"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:231
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:246
 msgid "Custom block"
 msgstr "Bloc personnalisé"
 
@@ -9330,8 +9331,8 @@ msgstr "Le séparateur de décimales doit être un caractère unique"
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:40
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:161
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:399
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:441
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:414
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:456
 #: frappe/public/js/print_format_builder/components/inspector/ColorField.vue:25
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:153
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:235
@@ -9719,7 +9720,7 @@ msgstr "Supprimer la disposition <strong>{0}</strong> ?"
 msgid "Delete naming rule {0}?"
 msgstr "Supprimer la règle de nommage {0} ?"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:373
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:388
 msgid "Delete preset"
 msgstr "Supprimer le préréglage"
 
@@ -9737,7 +9738,7 @@ msgstr "Supprimer la section"
 msgid "Delete series {0}?"
 msgstr "Supprimer la série {0} ?"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:170
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:183
 msgid "Delete snippet"
 msgstr "Supprimer le snippet"
 
@@ -9760,12 +9761,12 @@ msgstr "Supprimer le modèle <strong>{0}</strong> ?"
 msgid "Delete the <b>{0}</b> workspace? This cannot be undone."
 msgstr "Supprimer l'espace de travail <b>{0}</b> ? Cette action est irréversible."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:597
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:612
 #, python-brace-format
 msgid "Delete the section snippet '{0}'?"
 msgstr "Supprimer la section snippet « {0} » ?"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:591
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:606
 #, python-brace-format
 msgid "Delete the style preset '{0}'?"
 msgstr "Supprimer le préréglage de style « {0} » ?"
@@ -10480,7 +10481,7 @@ msgstr "Afficher la barre de filtres et de regroupement dans les vues Liste."
 msgid "Display the search bar in the navigation area for quick access."
 msgstr "Afficher la barre de recherche dans la zone de navigation pour un accès rapide."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:494
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:509
 msgid "Divider"
 msgstr "Diviseur"
 
@@ -10495,7 +10496,7 @@ msgstr "Ne pas créer de nouvel utilisateur"
 msgid "Do not create new user if user with email does not exist in the system"
 msgstr "Ne pas créer de nouvel utilisateur si un utilisateur avec cet email n'existe pas déjà dans le système"
 
-#: frappe/public/js/frappe/form/grid.js:1685
+#: frappe/public/js/frappe/form/grid.js:1706
 msgid "Do not edit headers which are preset in the template"
 msgstr "Ne pas modifier les en-têtes prédéfinis dans le modèle"
 
@@ -11414,9 +11415,17 @@ msgstr "Glissez & Déposez une section depuis un autre onglet"
 msgid "Drag and drop files here or upload from"
 msgstr "Glissez-déposez des fichiers ici ou téléchargez depuis"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:238
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:164
+msgid "Drag into the layout, or click to insert"
+msgstr "Glissez-déposez dans la mise en page, ou cliquez pour insérer"
+
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:253
 msgid "Drag or click to add a field template to the last section."
 msgstr "Glissez ou cliquez pour ajouter un modèle de champ à la dernière section."
+
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:174
+msgid "Drag or click to insert"
+msgstr "Glissez ou cliquez pour insérer"
 
 #: frappe/public/js/workflow_builder/WorkflowBuilder.vue:296
 msgid "Drag to add state"
@@ -11707,7 +11716,7 @@ msgid "Edit Full Form"
 msgstr "Formulaire complet"
 
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:212
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:481
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:482
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:15
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:317
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:56
@@ -13736,12 +13745,12 @@ msgstr "Récupération des champs…"
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/public/js/frappe/form/controls/template_field_selector/TemplateFieldSelector.vue:19
-#: frappe/public/js/frappe/form/grid.js:1367
+#: frappe/public/js/frappe/form/grid.js:1378
 #: frappe/public/js/frappe/list/bulk_operations.js:336
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:241
 #: frappe/public/js/frappe/views/reports/query_report.js:2074
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:696
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:711
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:112
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:3
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -13791,7 +13800,7 @@ msgstr "Nom du Champ"
 msgid "Field Template"
 msgstr "Modèle de champ"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:197
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:212
 msgid "Field Templates"
 msgstr "Modèles de champs"
 
@@ -13809,7 +13818,7 @@ msgstr "Libellé du champ"
 msgid "Field not permitted in query"
 msgstr "Champ non autorisé dans la requête"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:185
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:200
 msgid "Field templates let you render specific fields with custom Jinja/HTML, e.g. a custom items table layout."
 msgstr "Les modèles de champs permettent d'afficher des champs spécifiques avec du Jinja/HTML personnalisé, par exemple une mise en page personnalisée du tableau des articles."
 
@@ -13828,7 +13837,7 @@ msgstr "Champ à suivre"
 msgid "Field type cannot be changed for {0}"
 msgstr "Le type de champ ne peut pas être modifié pour {0}"
 
-#: frappe/database/database.py:925
+#: frappe/database/database.py:935
 #: frappe/website/web_template/generic_doc_cards/generic_doc_cards.html:24
 #, python-brace-format
 msgid "Field {0} does not exist on {1}"
@@ -13958,7 +13967,7 @@ msgstr "Le nom de champ {0} n'est pas autorisé"
 #: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:182
 #: frappe/public/js/frappe/list/list_settings.js:200
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:113
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:459
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:474
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
 #: frappe/website/doctype/web_template/web_template.json
 msgid "Fields"
@@ -14537,7 +14546,7 @@ msgstr "Propriétés de la police"
 msgid "Font Size"
 msgstr "Taille de la police"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:404
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:419
 msgid "Font Size (pt)"
 msgstr "Taille de police (pt)"
 
@@ -14770,7 +14779,7 @@ msgstr "Forcer l'utilisateur à réinitialiser son mot de passe"
 msgid "Force Web Capture Mode for Uploads"
 msgstr "Forcer le mode de capture web pour les téléversements"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:471
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:486
 msgid "Force a new page"
 msgstr "Forcer un saut de page"
 
@@ -15572,7 +15581,7 @@ msgstr "Erreur Google"
 #. Label of the font (Data) field in DocType 'Print Format'
 #. Label of the google_font (Data) field in DocType 'Website Theme'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:395
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:410
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Google Font"
 msgstr "Police Google Font"
@@ -15785,7 +15794,7 @@ msgstr "HH:mm:ss"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_format/print_format.py:122
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:482
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:483
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:261
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:44
@@ -16154,7 +16163,7 @@ msgstr "Les colonnes masquées incluent : <br> {0}"
 #: frappe/public/js/frappe/widgets/base_widget.js:48
 #: frappe/public/js/frappe/widgets/base_widget.js:187
 #: frappe/public/js/layout_builder/components/FieldRow.vue:96
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:888
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:907
 msgid "Hide"
 msgstr "Cacher"
 
@@ -16370,7 +16379,7 @@ msgstr "Horizontal"
 msgid "Horizontal (arrows move between tabs, Home/End jump)"
 msgstr "Horizontal (flèches pour naviguer entre les onglets, Accueil/Fin pour sauter)"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:499
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:514
 msgid "Horizontal rule"
 msgstr "Règle horizontale"
 
@@ -16464,7 +16473,7 @@ msgctxt "Label of name column in report"
 msgid "ID"
 msgstr "ID"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:769
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:788
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:221
 msgid "ID (name)"
 msgstr "ID (nom)"
@@ -16951,7 +16960,7 @@ msgstr "Modèle illégal"
 #: frappe/public/js/frappe/form/controls/block_editor/messages.js:34
 #: frappe/public/js/frappe/form/controls/text_editor.js:253
 #: frappe/public/js/frappe/list/base_list.js:240
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:502
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:517
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:16
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:67
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -17272,7 +17281,7 @@ msgstr "Prévisualisation"
 msgid "In Progress"
 msgstr "En cours"
 
-#: frappe/database/database.py:294
+#: frappe/database/database.py:304
 msgid "In Read Only Mode"
 msgstr "En mode Lecture Seule"
 
@@ -17659,10 +17668,6 @@ msgstr "Insérer du style"
 msgid "Insert or Update Records"
 msgstr "Insérer ou mettre à jour des enregistrements"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:153
-msgid "Insert saved section"
-msgstr "Insérer une section enregistrée"
-
 #: frappe/core/doctype/data_import/data_import.js:1029
 #, python-brace-format
 msgid "Inserted {0}, Updated {1}"
@@ -17991,7 +17996,7 @@ msgstr "Extension invalide"
 msgid "Invalid Package Name"
 msgstr "Nom de paquet invalide"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:267
+#: frappe/integrations/doctype/connected_app/connected_app.py:272
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
@@ -18141,7 +18146,7 @@ msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent �
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
 
-#: frappe/utils/data.py:2475
+#: frappe/utils/data.py:2483
 #, python-brace-format
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
@@ -18253,7 +18258,7 @@ msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attend
 msgid "Invalid template file for import"
 msgstr "Fichier modèle invalide pour l'import"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:273
+#: frappe/integrations/doctype/connected_app/connected_app.py:278
 msgid "Invalid token state! Check if the token has been created by the OAuth user."
 msgstr "Etat du jeton invalide. Veuillez vérifier si le jeton a été créé par l'utilisateur OAuth."
 
@@ -19215,7 +19220,7 @@ msgstr "Étiquette"
 
 #. Label of the label_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:540
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:555
 msgid "Label Color"
 msgstr "Couleur de l'étiquette"
 
@@ -19594,7 +19599,7 @@ msgctxt "Text Editor"
 msgid "Left"
 msgstr "Gauche"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:883
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:902
 msgctxt "alignment"
 msgid "Left"
 msgstr "Gauche"
@@ -20654,7 +20659,7 @@ msgstr "Homme"
 msgid "Malformed Address Header"
 msgstr "En-tête d'adresse malformé"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:203
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:218
 msgid "Manage"
 msgstr "Gérer"
 
@@ -22637,7 +22642,7 @@ msgstr "Aucun en-tête de lettre — cliquez pour en ajouter un"
 #: frappe/printing/page/print/print.js:914
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
-#: frappe/utils/print_format_generator.py:190
+#: frappe/utils/print_format_generator.py:191
 msgid "No Letterhead"
 msgstr "Sans en-tête"
 
@@ -22846,13 +22851,13 @@ msgstr "Aucun document étiqueté « {0} » trouvé"
 msgid "No documents found."
 msgstr "Aucun document trouvé."
 
-#: frappe/public/js/frappe/form/grid.js:1326
+#: frappe/public/js/frappe/form/grid.js:1346
 msgid "No editable fields available for bulk edit."
 msgstr "Aucun champ modifiable disponible pour la modification en masse."
 
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:21
-msgid "No email account associated with the User. Please add an account under User > Email Inbox."
-msgstr "Aucun compte email associé à votre utilisateur. Veuillez en ajouter un via Utilisateur > Boîte de réception"
+msgid "No email account associated with the User. Please add an account under User > Settings > User Emails."
+msgstr "Aucun compte email associé à l'utilisateur. Veuillez ajouter un compte dans Utilisateur > Paramètres > Emails utilisateur."
 
 #: frappe/core/api/user_invitation.py:19
 msgid "No email addresses to invite"
@@ -22866,7 +22871,7 @@ msgstr "Aucun événement à afficher"
 msgid "No failed logs"
 msgstr "Aucun journal d'erreur"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:181
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:196
 msgid "No field templates for this document type."
 msgstr "Aucun modèle de champ pour ce type de document."
 
@@ -23024,7 +23029,7 @@ msgstr "Aucun enregistrement étiqueté."
 msgid "No records will be exported"
 msgstr "Aucune donnée ne sera exportée"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:205
+#: frappe/integrations/doctype/connected_app/connected_app.py:210
 #, python-brace-format
 msgid "No refresh token is stored for Connected App {0}. Re-authorize it with offline access (access_type=offline, prompt=consent) so a refresh token is issued."
 msgstr "Aucun jeton de rafraîchissement n'est stocké pour l'application connectée {0}. Réautorisez-la avec un accès hors ligne (access_type=offline, prompt=consent) pour qu'un jeton de rafraîchissement soit émis."
@@ -23055,7 +23060,7 @@ msgstr "Aucun rôle n'a encore accès."
 
 #: frappe/public/js/frappe/form/grid.js:113
 #: frappe/public/js/print_format_builder/components/editor/FieldPreviewRepeater.vue:29
-#: frappe/public/js/print_format_builder/components/editor/FieldPreviewTable.vue:119
+#: frappe/public/js/print_format_builder/components/editor/FieldPreviewTable.vue:100
 msgid "No rows"
 msgstr "Aucune lignes"
 
@@ -23076,7 +23081,7 @@ msgstr "Aucune disposition enregistrée pour l'instant."
 msgid "No saved templates. Try saving the current form as a template."
 msgstr "Aucun modèle enregistré. Essayez d'enregistrer le formulaire actuel en tant que modèle."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:246
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:261
 msgid "No sections yet. Add sections to the canvas."
 msgstr "Aucune section pour l'instant. Ajoutez des sections au canevas."
 
@@ -23669,7 +23674,7 @@ msgstr "Informer les utilisateurs avec un popup quand ils se connectent"
 #: frappe/core/doctype/access_log/access_log.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/communication/communication.json
-#: frappe/public/js/frappe/form/controls/datetime.js:53
+#: frappe/public/js/frappe/form/controls/datetime.js:76
 #: frappe/public/js/frappe/form/controls/time.js:40
 msgid "Now"
 msgstr "Maintenant"
@@ -24421,7 +24426,7 @@ msgstr "Ouverture des paramètres..."
 msgid "Operation"
 msgstr "Opération"
 
-#: frappe/utils/data.py:2406
+#: frappe/utils/data.py:2414
 #, python-brace-format
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
@@ -24648,7 +24653,7 @@ msgstr "Paramètres de mails sortants"
 msgid "Outgoing email account not correct"
 msgstr "Compte Email sortant incorrect"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:462
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:477
 msgid "Outline"
 msgstr "Contour"
 
@@ -24847,7 +24852,7 @@ msgid "Page"
 msgstr "Page"
 
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:469
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:484
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:206
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Page Break"
@@ -24874,7 +24879,7 @@ msgstr "Page HTML"
 msgid "Page Height (in mm)"
 msgstr "Hauteur de la page (en mm)"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:380
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:395
 msgid "Page Margins (mm)"
 msgstr "Marges de page (mm)"
 
@@ -24885,7 +24890,7 @@ msgstr "Nom de la Page"
 
 #. Label of the page_number (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:418
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:433
 msgid "Page Number"
 msgstr "Numéro de page"
 
@@ -25909,7 +25914,7 @@ msgstr "Veuillez entrer le code client avant que le login social soit activé"
 msgid "Please enter Client Secret before social login is enabled"
 msgstr "Veuillez entrer le secret client avant que la connexion avec les réseaux sociaux soit activé"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:57
+#: frappe/integrations/doctype/connected_app/connected_app.py:58
 msgid "Please enter OpenID Configuration URL"
 msgstr "Veuillez entrer l'URL de configuration OpenID"
 
@@ -26423,7 +26428,7 @@ msgstr "Préparation du rapport"
 msgid "Prepend the template to the email message"
 msgstr "Ajouter le modèle au dessus du message de l'email"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:573
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:588
 msgid "Preset name"
 msgstr "Nom du préréglage"
 
@@ -27455,7 +27460,7 @@ msgstr "Le HTML brut ne peut être utilisé qu'avec les modèles d'e-mail ayant 
 msgid "Raw HTML emails are rendered as complete Jinja templates. Otherwise, emails are wrapped in the standard.html email template, which inserts brand_logo, header and footer."
 msgstr "Les e-mails HTML bruts sont rendus en tant que modèles Jinja complets. Sinon, les e-mails sont encapsulés dans le modèle d'e-mail standard.html, qui insère le logo de marque, l'en-tête et le pied de page."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:483
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:498
 msgid "Raw HTML or Jinja template"
 msgstr "HTML brut ou modèle Jinja"
 
@@ -28375,7 +28380,7 @@ msgstr "Répéter l'en-tête et le pied de page"
 msgid "Repeat Until"
 msgstr "Répéter jusqu'au"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:530
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:545
 msgid "Repeat child table rows as templated lines"
 msgstr "Répéter les lignes du tableau enfant comme lignes de modèle"
 
@@ -28407,7 +28412,7 @@ msgstr "Répéter cet événement"
 msgid "Repeat until"
 msgstr "Répéter jusqu'au"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:525
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:540
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:3
 msgid "Repeater"
 msgstr "Répétiteur"
@@ -29189,7 +29194,7 @@ msgctxt "Text Editor"
 msgid "Right"
 msgstr "Droite"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:884
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:903
 msgctxt "alignment"
 msgid "Right"
 msgstr "Droite"
@@ -29862,7 +29867,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/workspace/workspace.js:655
 #: frappe/public/js/frappe/widgets/base_widget.js:151
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:585
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:600
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:333
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:272
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:242
@@ -29901,7 +29906,7 @@ msgstr "Enregistrer le rapport"
 msgid "Save Section as Snippet"
 msgstr "Enregistrer la section en tant que snippet"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:584
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:599
 msgid "Save Style Preset"
 msgstr "Enregistrer le préréglage de style"
 
@@ -29918,7 +29923,7 @@ msgstr "Enregistrer comme modèle"
 msgid "Save as snippet"
 msgstr "Enregistrer en tant que snippet"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:362
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:377
 msgid "Save current style as a preset"
 msgstr "Enregistrer le style actuel en tant que préréglage"
 
@@ -31684,7 +31689,7 @@ msgid "Sets the Note to Public"
 msgstr "Rendre la note publique."
 
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:203
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:463
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:478
 msgid "Setting"
 msgstr "Paramètre"
 
@@ -32546,7 +32551,7 @@ msgstr "Les types de document uniques ont un seul enregistrement et aucune table
 msgid "Site"
 msgstr "Site"
 
-#: frappe/database/database.py:292
+#: frappe/database/database.py:302
 msgid "Site is running in read only mode for maintenance or site update, this action can not be performed right now. Please try again later."
 msgstr "Le site est en lecture seule pour une opération de maintenance ou de mise à jour, cette action ne peut donc être effectuée immédiatement. Veuillez réessayer plus tard."
 
@@ -32916,7 +32921,7 @@ msgstr "Espace uniforme"
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/form/controls/block_editor/messages.js:43
 #: frappe/public/js/frappe/views/workspace/blocks/spacer.js:26
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:486
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:501
 msgid "Spacer"
 msgstr "Espacement"
 
@@ -32983,8 +32988,8 @@ msgstr "Section séparée avec image"
 msgid "Sr"
 msgstr "N°"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:531
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:544
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:532
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:545
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:363
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:375
 msgid "Sr No."
@@ -33480,7 +33485,7 @@ msgstr "Fort"
 msgid "Style"
 msgstr "Style"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:341
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:356
 msgid "Style Preset"
 msgstr "Préréglage de style"
 
@@ -33492,7 +33497,7 @@ msgstr "Préréglage de style"
 msgid "Style Settings"
 msgstr "Paramètres de style"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:582
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:597
 msgid "Style preset saved"
 msgstr "Préréglage de style enregistré"
 
@@ -33763,7 +33768,7 @@ msgstr "Subtil"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/bulk_update/bulk_update.js:31
-#: frappe/public/js/frappe/form/grid.js:1663
+#: frappe/public/js/frappe/form/grid.js:1684
 #: frappe/public/js/frappe/views/translation_manager.js:21
 #: frappe/templates/includes/login/login.js:289
 #: frappe/templates/includes/login/login.js:295
@@ -34069,7 +34074,7 @@ msgstr "Synchronisation en cours"
 msgid "Syncing {0} of {1}"
 msgstr "Synchronisation de {0} sur {1}"
 
-#: frappe/utils/data.py:2833
+#: frappe/utils/data.py:2841
 #: frappe/utils/safe_block_eval.py:140
 msgid "Syntax Error"
 msgstr "Erreur de syntaxe"
@@ -34496,7 +34501,7 @@ msgstr "Table réduite"
 msgid "Table title"
 msgstr "Titre du tableau"
 
-#: frappe/public/js/frappe/form/grid.js:1662
+#: frappe/public/js/frappe/form/grid.js:1683
 msgid "Table updated"
 msgstr "Table Mise à Jour"
 
@@ -34672,7 +34677,7 @@ msgstr "Modèle introuvable"
 #: frappe/public/js/frappe/form/template_manager.js:40
 #: frappe/public/js/frappe/form/template_manager.js:54
 #: frappe/public/js/frappe/views/workspace/blocks/paragraph.js:78
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:461
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:476
 msgid "Templates"
 msgstr "Modèles"
 
@@ -34827,7 +34832,7 @@ msgstr "La répétition automatique a été désactivée pour ce document."
 msgid "The Bulk Update could not happen due to <b>{0}</b>"
 msgstr "La mise à jour en masse n'a pas pu avoir lieu en raison de <b>{0}</b>"
 
-#: frappe/public/js/frappe/form/grid.js:1684
+#: frappe/public/js/frappe/form/grid.js:1705
 msgid "The CSV format is case sensitive"
 msgstr "Le format CSV est sensible à la casse"
 
@@ -34894,7 +34899,7 @@ msgstr ""
 "\"APIs &amp ; Services\" &gt ; \"Credentials\"\n"
 "</a>."
 
-#: frappe/database/database.py:490
+#: frappe/database/database.py:500
 msgid "The changes have been reverted."
 msgstr "Les changements ont été annulés."
 
@@ -36296,7 +36301,7 @@ msgstr "Trop de documents"
 msgid "Too Many Requests"
 msgstr "Trop de requêtes"
 
-#: frappe/database/database.py:489
+#: frappe/database/database.py:499
 msgid "Too many changes to database in single action."
 msgstr "Trop de changements pour une base de données en une seule action."
 
@@ -36316,7 +36321,7 @@ msgstr "Trop d'utilisateurs se sont inscrits récemment, du coup l'inscription e
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:359
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:881
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:900
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:29
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:28
 msgid "Top"
@@ -36340,7 +36345,7 @@ msgstr "Articles de la Barre Supérieure"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:890
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:909
 msgid "Top Center"
 msgstr "En haut au centre"
 
@@ -36351,7 +36356,7 @@ msgstr "Top Erreurs"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:889
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:908
 msgid "Top Left"
 msgstr "En haut à gauche"
 
@@ -36359,7 +36364,7 @@ msgstr "En haut à gauche"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:891
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:910
 msgid "Top Right"
 msgstr "En haut à droite"
 
@@ -37132,7 +37137,7 @@ msgstr "Inconnu"
 msgid "Unknown Column: {0}"
 msgstr "Colonne Inconnue : {0}"
 
-#: frappe/utils/data.py:1289
+#: frappe/utils/data.py:1297
 #, python-brace-format
 msgid "Unknown Rounding Method: {}"
 msgstr "Méthode d'arrondi inconnue: {}"
@@ -37246,7 +37251,7 @@ msgstr "Sans titre"
 msgid "Untitled Column"
 msgstr "Colonne sans titre"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:271
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:286
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:63
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:127
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:9
@@ -37382,7 +37387,7 @@ msgstr "Mettre à jour ce numéro de téléphone"
 msgid "Update {0} records"
 msgstr "Mettre à jour {0} documents"
 
-#: frappe/public/js/frappe/form/grid.js:1406
+#: frappe/public/js/frappe/form/grid.js:1417
 #, python-brace-format
 msgid "Update {0} rows"
 msgstr "Mettre à jour {0} lignes"
@@ -37407,7 +37412,7 @@ msgstr "Nouvelle version 🎉"
 msgid "Updated successfully"
 msgstr "Mis à jour avec succès"
 
-#: frappe/public/js/frappe/form/grid.js:1399
+#: frappe/public/js/frappe/form/grid.js:1410
 #, python-brace-format
 msgid "Updated {0} selected {1}. Save the form to keep changes."
 msgstr "{0} {1} sélectionné(s) mis à jour. Enregistrez le formulaire pour conserver les modifications."
@@ -37483,7 +37488,7 @@ msgstr "Télécharger une image"
 msgid "Upload Photo"
 msgstr "Télécharger la photo"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:507
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:522
 msgid "Upload an image or use a URL"
 msgstr "Télécharger une image ou utiliser une URL"
 
@@ -38189,8 +38194,8 @@ msgstr "Validité"
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:95
 #: frappe/integrations/doctype/query_parameters/query_parameters.json
 #: frappe/integrations/doctype/webhook_header/webhook_header.json
-#: frappe/public/js/frappe/form/grid.js:1376
-#: frappe/public/js/frappe/form/grid.js:1427
+#: frappe/public/js/frappe/form/grid.js:1387
+#: frappe/public/js/frappe/form/grid.js:1438
 #: frappe/public/js/frappe/list/bulk_operations.js:345
 #: frappe/public/js/frappe/list/bulk_operations.js:421
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:4
@@ -38222,7 +38227,7 @@ msgstr "Valeur modifiée"
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:541
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:556
 msgid "Value Color"
 msgstr "Couleur de valeur"
 
@@ -38329,7 +38334,7 @@ msgstr "Valeur à définir lorsque cet état de workflow est appliqué. Utilisez
 msgid "Value too big"
 msgstr "Valeur trop grande"
 
-#: frappe/utils/data.py:900
+#: frappe/utils/data.py:908
 #, python-brace-format
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "La valeur {0} doit être dans un format de durée valide: j h m s"
@@ -38416,7 +38421,7 @@ msgstr "Vertical (sous forme de soulignement, et onglet navigateur attaché à d
 msgid "Vertical Align"
 msgstr "Alignement vertical"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:491
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:506
 msgid "Vertical whitespace"
 msgstr "Espace vertical"
 
@@ -40245,7 +40250,7 @@ msgstr "Vous avez été déconnecté avec succès"
 msgid "You have hit the row size limit on database table: {0}"
 msgstr "Vous avez atteint la limite de colonnes pour la table de la base de données: {0}"
 
-#: frappe/public/js/frappe/form/grid.js:1452
+#: frappe/public/js/frappe/form/grid.js:1473
 #: frappe/public/js/frappe/list/bulk_operations.js:439
 msgid "You have not entered a value. The field will be set to empty."
 msgstr "Vous n'avez pas entré de valeur. Ce champ sera défini comme vide."
@@ -40592,8 +40597,8 @@ msgstr "Votre site est en cours de maintenance ou de mise à jour."
 msgid "Your workspaces"
 msgstr "Vos espaces de travail"
 
-#: frappe/utils/data.py:1611
-#: frappe/utils/data.py:1613
+#: frappe/utils/data.py:1619
+#: frappe/utils/data.py:1621
 msgid "Zero"
 msgstr "Zéro"
 
@@ -40628,7 +40633,7 @@ msgstr "Zoom arrière"
 msgid "[Action taken by {0}]"
 msgstr "[Action effectuée par {0}]"
 
-#: frappe/database/database.py:373
+#: frappe/database/database.py:383
 msgid "`as_iterator` only works with `as_list=True` or `as_dict=True`"
 msgstr "`as_iterator` n'es compatible qu'avec `as_list=True` ou `as_dict=True`"
 
@@ -40662,7 +40667,7 @@ msgid "amend"
 msgstr "modifier"
 
 #: frappe/public/js/frappe/utils/utils.js:469
-#: frappe/utils/data.py:1626
+#: frappe/utils/data.py:1634
 msgid "and"
 msgstr "et"
 
@@ -40802,7 +40807,7 @@ msgstr "cyan"
 
 #: frappe/public/js/frappe/form/controls/duration.js:249
 #: frappe/public/js/frappe/utils/utils.js:1309
-#: frappe/utils/data.py:847
+#: frappe/utils/data.py:855
 msgctxt "Days (Field: Duration)"
 msgid "d"
 msgstr "j"
@@ -41029,13 +41034,13 @@ msgstr "vert"
 msgid "grey"
 msgstr "gris"
 
-#: frappe/utils/backups.py:399
+#: frappe/utils/backups.py:410
 msgid "gzip not found in PATH! This is required to take a backup."
 msgstr "gzip n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour générer une sauvegarde."
 
 #: frappe/public/js/frappe/form/controls/duration.js:250
 #: frappe/public/js/frappe/utils/utils.js:1313
-#: frappe/utils/data.py:850
+#: frappe/utils/data.py:858
 msgctxt "Hours (Field: Duration)"
 msgid "h"
 msgstr "h"
@@ -41144,7 +41149,7 @@ msgstr "long"
 
 #: frappe/public/js/frappe/form/controls/duration.js:251
 #: frappe/public/js/frappe/utils/utils.js:1317
-#: frappe/utils/data.py:853
+#: frappe/utils/data.py:861
 msgctxt "Minutes (Field: Duration)"
 msgid "m"
 msgstr "m"
@@ -41207,7 +41212,7 @@ msgstr "maint"
 
 #: frappe/public/js/frappe/form/grid_pagination.js:120
 #: frappe/public/js/frappe/form/multi_options_dialog.js:69
-#: frappe/utils/print_format_generator.py:438
+#: frappe/utils/print_format_generator.py:464
 msgid "of"
 msgstr "de"
 
@@ -41379,7 +41384,7 @@ msgstr "résultats"
 msgid "rgt"
 msgstr "rgt"
 
-#: frappe/public/js/frappe/form/grid.js:1397
+#: frappe/public/js/frappe/form/grid.js:1408
 msgid "row"
 msgstr "ligne"
 
@@ -41388,7 +41393,7 @@ msgstr "ligne"
 msgid "row {0}"
 msgstr "ligne {0}"
 
-#: frappe/public/js/frappe/form/grid.js:1397
+#: frappe/public/js/frappe/form/grid.js:1408
 msgid "rows"
 msgstr "lignes"
 
@@ -41399,7 +41404,7 @@ msgstr "lignes {0}"
 
 #: frappe/public/js/frappe/form/controls/duration.js:252
 #: frappe/public/js/frappe/utils/utils.js:1321
-#: frappe/utils/data.py:856
+#: frappe/utils/data.py:864
 msgctxt "Seconds (Field: Duration)"
 msgid "s"
 msgstr "s"
@@ -41897,7 +41902,7 @@ msgstr "{0} déjà désinscrit"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0} déjà désabonné pour {1} {2}"
 
-#: frappe/utils/data.py:1944
+#: frappe/utils/data.py:1952
 #, python-brace-format
 msgid "{0} and {1}"
 msgstr "{0} et {1}"
@@ -42597,7 +42602,7 @@ msgstr "{0} sur {1} ({2} lignes avec les lignes de tableaux)"
 msgid "{0} of {1} records match (filtered on visible rows only)"
 msgstr "{0} sur {1} enregistrements correspondent (filtré sur les lignes visibles uniquement)"
 
-#: frappe/utils/data.py:1926
+#: frappe/utils/data.py:1934
 #, python-brace-format
 msgid "{0} or {1}"
 msgstr "{0} ou {1}"
@@ -42880,7 +42885,7 @@ msgstr "{0} {1} : L'enregistrement soumis ne peut pas être supprimé. Vous deve
 msgid "{0}, Row {1}"
 msgstr "{0}, Ligne {1}"
 
-#: frappe/utils/data.py:1633
+#: frappe/utils/data.py:1641
 #, python-brace-format
 msgctxt "Money in words"
 msgid "{0}."
@@ -43104,13 +43109,13 @@ msgstr "{{{0}}} n'est pas un motif de nom de champ valide. Il devrait être {{fi
 msgid "{} Complete"
 msgstr "{} terminée"
 
-#: frappe/utils/data.py:2827
+#: frappe/utils/data.py:2835
 #: frappe/utils/safe_block_eval.py:138
 #, python-brace-format
 msgid "{} Invalid python code on line {}"
 msgstr "{} Code Python invalide à la ligne {}"
 
-#: frappe/utils/data.py:2836
+#: frappe/utils/data.py:2844
 #, python-brace-format
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Code Python potentiellement invalide. <br>{}"
@@ -43146,7 +43151,7 @@ msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire p
 msgid "{} not found in PATH! This is required to restore the database."
 msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour restaurer la base de données."
 
-#: frappe/utils/backups.py:466
+#: frappe/utils/backups.py:477
 #, python-brace-format
 msgid "{} not found in PATH! This is required to take a backup."
 msgstr "{} n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour générer une sauvegarde."

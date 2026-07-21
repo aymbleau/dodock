@@ -55,7 +55,7 @@ frappe.breadcrumbs = {
 	set_tree_breadcrumb(breadcrumbs) {
 		const doctype = breadcrumbs.doctype;
 
-		const tree_title = frappe.treeview_settings?.[doctype]?.title || __(doctype);
+		const tree_title = frappe.treeview_settings?.[doctype]?.title || doctype;
 
 		this.append_breadcrumb_element(
 			`/desk/${frappe.router.slug(doctype)}`,
@@ -105,7 +105,6 @@ frappe.breadcrumbs = {
 				this.set_list_breadcrumb(breadcrumbs);
 				this.set_form_breadcrumb(breadcrumbs, view);
 			} else if (breadcrumbs.doctype && view === "tree") {
-				//this.set_sidebar_breadcrumbs(breadcrumbs);
 				this.set_tree_breadcrumb(breadcrumbs);
 			} else if (breadcrumbs.doctype && view === "list") {
 				this.set_list_breadcrumb(breadcrumbs);
@@ -132,7 +131,6 @@ frappe.breadcrumbs = {
 
 		this.toggle(true);
 	},
-	// // In breadcrumb.js, in the update() method, after the workspace breadcrumb and before the form/print check:
 
 	set_custom_breadcrumbs(breadcrumbs) {
 		this.append_breadcrumb_element(breadcrumbs.route, breadcrumbs.label);

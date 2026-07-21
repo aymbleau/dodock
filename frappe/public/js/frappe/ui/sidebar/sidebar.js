@@ -778,7 +778,12 @@ frappe.ui.Sidebar = class Sidebar {
 	make_sidebar_item(opts) {
 		let class_name = `Type${frappe.utils.to_title_case(opts.item.type).replace(/ /g, "")}`;
 
-		return new frappe.ui.sidebar_item[class_name](opts);
+		// A type with no renderer (a legacy or hand-authored item) would throw here and take the
+		// whole sidebar down; render it as a plain label instead.
+		let item_class =
+			frappe.ui.sidebar_item[class_name] || frappe.ui.sidebar_item.TypeSectionBreak;
+
+		return new item_class(opts);
 	}
 	update_item(item, index) {}
 

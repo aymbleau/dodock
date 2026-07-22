@@ -732,26 +732,18 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		let filters = this.filter_area && this.filter_area.get();
 
 		let has_filters_set = filters && filters.length;
-		// a short title; the detail (the doctype's own description, or the
-		// clear-filters hint) goes in the description below
+
 		let title = has_filters_set
 			? __("No {0} found", [__(this.doctype)])
 			: __("No {0} created", [__(this.doctype)]);
+
 		let description = has_filters_set
-			? __("Clear the filters to see all {0}.", [__(this.doctype)])
+			? __("Clear the filters to see all records.")
 			: this.meta.description
 			? __(this.meta.description)
 			: this.can_create
 			? __("Create your first {0} to get started.", [__(this.doctype)])
 			: __("Nothing has been added yet.");
-
-		let new_button_label = has_filters_set
-			? __("Create a new {0}", [__(this.doctype)], "Create a new document from list view")
-			: __(
-					"Create your first {0}",
-					[__(this.doctype)],
-					"Create a new document from list view"
-			  );
 
 		// the shared empty-state component. The create button keeps its
 		// .btn-new-doc class so setup_new_doc_event() still wires its click,
@@ -759,8 +751,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		const actions = [];
 		if (this.can_create) {
 			actions.push({
-				label: new_button_label,
-				variant: "subtle",
+				label: __("Create"),
 				icon: "plus",
 				css_class: "btn-new-doc",
 			});
@@ -779,13 +770,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			icon = this.meta.icon;
 		}
 
-		// returned as a string: base_list.setup_no_result_area interpolates it
-		return frappe.ui.empty_state({
+		return frappe.ui.empty_state.html({
 			icon,
 			title,
 			description,
 			actions,
-		})[0].outerHTML;
+		});
 	}
 
 	freeze() {

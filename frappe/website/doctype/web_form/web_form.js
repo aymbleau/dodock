@@ -409,13 +409,21 @@ function render_list_settings_message(frm) {
 		!frm.doc.login_required &&
 		!frm.doc.key_required
 	) {
+		// @dokos: derive the labels from the Web Form meta rather than hardcoding
+		// English strings, so they follow the (translatable) field labels. Upstream
+		// hardcodes "Login Required"/"Key Required".
+		const field_label = (fieldname, fallback) =>
+			__(
+				frappe.get_meta("Web Form").fields.find((x) => x.fieldname === fieldname)?.label ||
+					fallback
+			);
 		const go_to_access_fields = `
 			<code class="pointer" title="${__("Go to Access Control section")}">
-				${__("Login Required")}
+				${field_label("login_required", "Login Required")}
 			</code>
 			${__("or")}
 			<code class="pointer" title="${__("Go to Access Control section")}">
-				${__("Key Required")}
+				${field_label("key_required", "Key Required")}
 			</code>
 		`;
 		let message = __(

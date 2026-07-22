@@ -246,11 +246,13 @@ export default class WebFormList {
 	setup_empty_state() {
 		const key = frappe.web_form_doc.web_form_request_key;
 		const query = key ? `?web_form_request_key=${encodeURIComponent(key)}` : "";
+		// @dokos: the doctype is passed as the translation context (translated_doctype),
+		// so the label follows the per-DocType translations. Upstream omits it.
 		let new_button = `
 			<a
 				class="btn btn-primary btn-sm btn-new-doc hidden-xs"
 				href="${location.pathname.replace("/list", "")}/new${query}">
-				${__("Create a new {0}", [__(this.doctype)])}
+				${__("Create a new {0}", [__(this.doctype)], this.doctype)}
 			</a>
 		`;
 

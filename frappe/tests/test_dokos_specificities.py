@@ -326,6 +326,39 @@ Desk list view (list_view.js)
   setup_column_resize() bound to a handle element no longer rendered (dead feature).
   Any port to this file that removes list-col-resize-handle or tabular-nums is
   applying an outdated upstream state.
+
+Web Forms (request-key / one-time-link port #39194)
+- accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)
+  server-side validation extension point and the only caller of validate_mandatory(),
+  so a field marked `reqd` on the Web Form but not on the DocType is enforced.
+  Upstream's accept() has no equivalent call; the port replaced the line with upstream's
+  `if web_form_request:` block, leaving the tagged method as dead code and web-form-only
+  mandatory validation silently off.
+- web_form.py keeps `Literal` and `cstr` imported. Upstream's import block carries        -> HERE (TestDokosWebFormRequestKeyPort)
+  neither; taking it verbatim breaks the module at *import* time, because
+  webform_accept_doc()'s (# @dokos) return annotation `dict[Literal["redirect"], str]`
+  is evaluated when the class body runs (no `from __future__ import annotations`).
+  `cstr` is used by make_route_string().
+- accept() parses its payload with frappe.parse_json, not json.loads — the port widened   -> HERE (TestDokosWebFormRequestKeyPort)
+  the signature to `data: str | dict` but kept json.loads, which raises TypeError on a dict.
+- Web Form DocType keeps "allow_rename": 1 (upstream ships "allow_bulk_edit": 1).         -> HERE (TestDokosWebFormRequestKeyPort)
+  No @dokos marker is possible in a DocType JSON — see the doctype-clobber pattern.
+- web_form.js must NOT forward `for_payment` to accept(): dokos moved Web Form payments   -> HERE (TestDokosWebFormRequestKeyPort)
+  to the `payments` app, so neither `this.accept_payment` nor the server argument exists.
+  Upstream declares the variable in save(); porting only the argument raises
+  `ReferenceError: for_payment is not defined` on every submit.
+- Portal translation contexts the fork adds and upstream lacks:                           -> HERE (TestDokosWebFormRequestKeyPort)
+  `__("Discard", null, "Button in web form")` and
+  `__("Create a new {0}", [__(this.doctype)], this.doctype)` (translated_doctype).
+- load_translations() MERGES into context.translated_messages (# @dokos) instead of       -> HERE (TestDokosWebFormRequestKeyPort)
+  overwriting it, so the DocType translations collected via get_dict() survive next to the
+  template/include messages seeded by website_settings.get_website_settings(). The merge
+  assumed the key was always pre-seeded, which only the website renderer does: the port's
+  new tests call get_context() on a bare context (upstream assigns, so it works there) and
+  died on `'NoneType' object has no attribute 'update'`. Now creates the dict when absent.
+- The desk Web Form form (// @dokos(file)) derives the Login/Key Required labels of        -> inline // @dokos in
+  render_list_settings_message() from the Web Form meta rather than hardcoding English         website/doctype/web_form/web_form.js
+  strings, so they follow the translatable field labels. Upstream hardcodes them.
 """
 
 import inspect
@@ -2121,4 +2154,257 @@ class TestDokosFormTourButtonOnNewDoc(FrappeTestCase):
 			any("@dokos" in line for line in call_lines),
 			"@dokos: the add_form_tour_custom_btn() call site must keep its `// @dokos` marker "
 			"so the next upstream port does not sweep it away as adjacent dead code again.",
+		)
+
+
+class TestDokosWebFormRequestKeyPort(FrappeTestCase):
+	"""@dokos: the Web Form fork specificities that the request-key port (#39194) dropped.
+
+	The port rewrote web_form.py / web_form.js / web_form_list.js / web_form.json against
+	upstream's versions of those files. Five fork behaviours went out with the rewrite, and
+	none of them is visible to a `@dokos` marker grep — three had no marker at all, and the
+	two that did lost only their *call site*, not the tagged definition.
+	"""
+
+	@property
+	def _web_form_py(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.py"
+		return path.read_text(encoding="utf-8")
+
+	@property
+	def _portal_web_form_js(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/web_form/web_form.js"
+		return path.read_text(encoding="utf-8")
+
+	@property
+	def _portal_web_form_list_js(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/web_form/web_form_list.js"
+		return path.read_text(encoding="utf-8")
+
+	# --- webform_validate_doc: the @dokos extension point accept() must still call ---
+
+	def test_accept_invokes_the_webform_validate_doc_hook(self):
+		"""accept() must run the fork's server-side validation hook.
+
+		`webform_validate_doc` (# @dokos) is the fork's extension point for server-side web
+		form validation — downstream apps override it — and it is the *only* caller of
+		`validate_mandatory`. Upstream's accept() has no equivalent call, so the port replaced
+		the line with upstream's `if web_form_request:` block: the tagged method survived as
+		dead code and web-form-level mandatory validation silently stopped running.
+		"""
+		from frappe.website.doctype.web_form.web_form import WebForm, accept
+
+		frappe.set_user("Administrator")
+		calls = []
+		original = WebForm.webform_validate_doc
+
+		def spy(self, doc):
+			calls.append(doc)
+			return original(self, doc)
+
+		with patch.object(WebForm, "webform_validate_doc", spy):
+			accept(
+				web_form="manage-events",
+				data=json.dumps(
+					{
+						"doctype": "Event",
+						"subject": "_Test Dokos Guard Validate Hook",
+						"starts_on": "2014-09-09",
+					}
+				),
+			)
+
+		self.assertTrue(
+			calls,
+			"@dokos: accept() must call web_form.webform_validate_doc(doc=doc). It is the fork's "
+			"server-side validation extension point and the only caller of validate_mandatory(); "
+			"upstream has no such call, so porting accept() verbatim leaves both dead.",
+		)
+
+	def test_web_form_only_mandatory_field_is_enforced_server_side(self):
+		"""A field marked reqd on the *Web Form* (but not on the DocType) must still be enforced.
+
+		This is what webform_validate_doc -> validate_mandatory buys the fork: doc.insert()
+		only enforces DocType-level mandatory fields, so without the hook a web-form-only
+		`reqd` flag is honoured by the browser and by nothing else.
+		"""
+		from frappe.website.doctype.web_form.web_form import accept
+
+		frappe.set_user("Administrator")
+		web_form = frappe.get_doc("Web Form", "manage-events")
+		description = next(f for f in web_form.web_form_fields if f.fieldname == "description")
+		self.assertFalse(
+			frappe.get_meta("Event").get_field("description").reqd,
+			"guard precondition: Event.description must NOT be mandatory on the DocType, "
+			"otherwise doc.insert() would raise and the test could not discriminate.",
+		)
+
+		description.db_set("reqd", 1)
+		frappe.clear_cache(doctype="Web Form")
+		try:
+			with self.assertRaises(frappe.ValidationError) as raised:
+				accept(
+					web_form="manage-events",
+					data=json.dumps(
+						{
+							"doctype": "Event",
+							"subject": "_Test Dokos Guard Web Form Reqd",
+							"starts_on": "2014-09-09",
+						}
+					),
+				)
+			self.assertIn("Mandatory Information missing", str(raised.exception))
+		finally:
+			description.db_set("reqd", 0)
+			frappe.clear_cache(doctype="Web Form")
+
+	# --- module-level names the upstream import block does not carry ---
+
+	def test_literal_and_cstr_stay_imported(self):
+		"""`Literal` and `cstr` are used by fork-only code and are evaluated eagerly.
+
+		Upstream's import block has neither (`from typing import TYPE_CHECKING`,
+		`from frappe.utils import cint, ...`). Taking it verbatim breaks the module at *import*
+		time: `webform_accept_doc`'s (# @dokos) return annotation
+		`Document | dict[Literal["redirect"], str]` is evaluated when the class body runs —
+		there is no `from __future__ import annotations` here — so the whole
+		website.doctype.web_form module raises NameError.
+		"""
+		from frappe.website.doctype.web_form import web_form as web_form_module
+
+		self.assertTrue(
+			hasattr(web_form_module, "Literal"),
+			"@dokos: `Literal` must stay imported — webform_accept_doc()'s return annotation "
+			"evaluates it at class-definition time, so dropping it makes web_form.py unimportable.",
+		)
+		self.assertTrue(
+			hasattr(web_form_module, "cstr"),
+			"@dokos: `cstr` must stay imported — make_route_string() calls it at runtime.",
+		)
+
+	def test_make_route_string_runs(self):
+		"""Exercises the `cstr` call site rather than just the import."""
+		from frappe.website.doctype.web_form.web_form import make_route_string
+
+		route_string, delimiter = make_route_string({"web_form_name": "manage-events", "ref": 42})
+		self.assertIn("ref=42", route_string)
+		self.assertEqual(delimiter, "&")
+
+	def test_accept_parses_both_str_and_dict_payloads(self):
+		"""accept()'s signature advertises `str | dict`; json.loads() would raise on a dict.
+
+		The port took upstream's widened `data: str | dict` annotation but kept the fork's
+		`json.loads(data)`, so a dict payload dies with
+		`TypeError: the JSON object must be str, bytes or bytearray`.
+		"""
+		from frappe.website.doctype.web_form.web_form import accept
+
+		frappe.set_user("Administrator")
+		accept(
+			web_form="manage-events",
+			data={
+				"doctype": "Event",
+				"subject": "_Test Dokos Guard Dict Payload",
+				"starts_on": "2014-09-09",
+			},
+		)
+		self.assertTrue(frappe.db.exists("Event", {"subject": "_Test Dokos Guard Dict Payload"}))
+
+	# --- DocType JSON clobber (no @dokos marker possible) ---
+
+	def test_web_form_doctype_keeps_allow_rename(self):
+		"""Web Form is renameable in the fork; upstream ships allow_bulk_edit instead.
+
+		DocType JSON fixtures carry no `@dokos` marker, so only an explicit assertion can
+		see this. The port pasted upstream's JSON wholesale and swapped the two flags.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.json"
+		doctype_json = json.loads(path.read_text(encoding="utf-8"))
+
+		self.assertEqual(
+			doctype_json.get("allow_rename"),
+			1,
+			'@dokos: Web Form must keep "allow_rename": 1. Upstream carries '
+			'"allow_bulk_edit": 1 instead, so every re-serialization of this fixture drops it.',
+		)
+		self.assertNotIn(
+			"allow_bulk_edit",
+			doctype_json,
+			"@dokos: allow_bulk_edit is upstream's flag and was never enabled on the fork.",
+		)
+
+	# --- portal JS: payments were removed from Web Forms in the fork ---
+
+	def test_accept_call_does_not_pass_for_payment(self):
+		"""The fork has no Web Form payments — `for_payment` is undefined in this scope.
+
+		Upstream's save() computes `let for_payment = Boolean(this.accept_payment && ...)` and
+		forwards it to accept(). Dokos moved payments to the `payments` app and has neither the
+		`accept_payment` field nor the server-side argument, so porting the argument alone
+		raises `ReferenceError: for_payment is not defined` on *every* web form submit.
+		"""
+		source = self._portal_web_form_js
+		declares = re.search(r"\b(?:let|const|var)\s+for_payment\b", source)
+		uses = re.search(r"^\s*for_payment,\s*$", source, re.MULTILINE)
+
+		self.assertFalse(
+			uses and not declares,
+			"@dokos: web_form.js passes `for_payment` to accept() without declaring it — dokos "
+			"removed Web Form payments, so this is a ReferenceError on every submit.",
+		)
+
+	# --- portal JS: translation contexts the fork adds and upstream does not have ---
+
+	def test_discard_button_keeps_its_translation_context(self):
+		self.assertIn(
+			'__("Discard", null, "Button in web form")',
+			self._portal_web_form_js,
+			'@dokos: the Discard button keeps the "Button in web form" translation context '
+			'(upstream: bare __("Discard")), matching the other web form button labels.',
+		)
+
+	def test_create_a_new_label_keeps_the_doctype_translation_context(self):
+		self.assertIn(
+			'__("Create a new {0}", [__(this.doctype)], this.doctype)',
+			self._portal_web_form_list_js,
+			"@dokos: the empty-state label passes the doctype as translation context so it "
+			"follows the per-DocType translations (translated_doctype). Upstream omits it.",
+		)
+
+	# --- the @dokos translation block must not assume a pre-seeded context ---
+
+	def test_load_translations_merges_into_a_missing_translated_messages(self):
+		"""load_translations() must tolerate a context with no translated_messages yet.
+
+		Upstream *assigns* `context.translated_messages = frappe.as_json(...)`; the fork
+		*merges* into the dict seeded by website_settings.get_website_settings(), so that the
+		DocType translations collected by get_dict() (# @dokos) survive alongside the template
+		and include translations. That merge is only safe when the key exists — calling
+		get_context() on a bare context (which upstream supports, and which the port's own
+		tests do) hit `AttributeError: 'NoneType' object has no attribute 'update'`.
+		"""
+		web_form = frappe.get_doc("Web Form", "manage-events")
+		context = frappe._dict()
+
+		web_form.load_translations(context)
+
+		self.assertIsInstance(
+			context.translated_messages,
+			dict,
+			"@dokos: load_translations() must merge into translated_messages, creating it when "
+			"absent, so get_context() works on a bare context.",
+		)
+
+	def test_load_translations_keeps_messages_already_collected(self):
+		"""The merge is the point: pre-seeded website messages must survive."""
+		web_form = frappe.get_doc("Web Form", "manage-events")
+		context = frappe._dict(translated_messages={"_dokos_seeded_": "kept"})
+
+		web_form.load_translations(context)
+
+		self.assertEqual(
+			context.translated_messages.get("_dokos_seeded_"),
+			"kept",
+			"@dokos: load_translations() must MERGE into the messages already collected by "
+			"website_settings.get_website_settings(), not overwrite them as upstream does.",
 		)

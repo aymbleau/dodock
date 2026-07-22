@@ -185,7 +185,8 @@ export default class WebForm extends frappe.ui.FieldGroup {
 				__("Discard?"),
 				__("Are you sure you want to discard the changes?"),
 				() => (window.location.href = url),
-				__("Discard")
+				// @dokos: keep the "Button in web form" translation context
+				__("Discard", null, "Button in web form")
 			);
 		} else {
 			window.location.href = url;
@@ -421,11 +422,14 @@ export default class WebForm extends frappe.ui.FieldGroup {
 		frappe.call({
 			type: "POST",
 			method: "frappe.website.doctype.web_form.web_form.accept",
+			// @dokos: no `for_payment` — dokos dropped Web Form payments (they live in
+			// the `payments` app), so neither `this.accept_payment` nor the server-side
+			// `for_payment` argument exists here. Upstream passes it; copying that line
+			// over raises `ReferenceError: for_payment is not defined` on every submit.
 			args: {
 				data: this.doc,
 				web_form: this.name,
 				web_form_request_key: this.web_form_request_key,
-				for_payment,
 			},
 			btn: $("btn-primary"),
 			freeze: true,

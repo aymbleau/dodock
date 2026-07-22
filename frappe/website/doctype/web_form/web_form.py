@@ -3,7 +3,11 @@
 
 import json
 import os
-from typing import TYPE_CHECKING
+
+# @dokos: `Literal` is required by webform_accept_doc()'s return annotation and
+# `cstr` by make_route_string(); both are evaluated eagerly, so dropping either
+# import (as the upstream import block does) raises NameError.
+from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe import _, scrub
@@ -18,7 +22,7 @@ from frappe.modules import load_doctype_module
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.permissions import check_doctype_permission
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint, dict_with_keys, now_datetime, strip_html
+from frappe.utils import cint, cstr, dict_with_keys, now_datetime, strip_html
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import escape_html
 from frappe.website.doctype.web_form_request.web_form_request import (
@@ -542,6 +546,12 @@ def get_context(context):
 			else:
 				msgs[key] = _(key, context=self.doc_type)
 
+		# @dokos: merge into the messages already collected by
+		# website_settings.get_website_settings() instead of overwriting them (upstream
+		# assigns `context.translated_messages = frappe.as_json(...)`). Tolerate a missing
+		# dict so get_context() can be called on a bare context, as upstream's tests do.
+		if context.translated_messages is None:
+			context.translated_messages = {}
 		context.translated_messages.update(msgs)  # @dokos
 
 	def get_translations_from_code(self, text: str, context):  # @dokos
@@ -885,7 +895,8 @@ def get_web_form_module(doc):
 @rate_limit(key="web_form", limit=10, seconds=60)
 def accept(web_form: str, data: str | dict, web_form_request_key: str | None = None):
 	"""Save the web form"""
-	data = frappe._dict(json.loads(data))
+	# The signature accepts `str | dict`; json.loads() would raise TypeError on a dict.
+	data = frappe._dict(frappe.parse_json(data))
 
 	files = []
 	files_to_delete = []
@@ -948,6 +959,12 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		for fieldname, value in web_form_request.get_doc_values().items():
 			if meta.has_field(fieldname):
 				doc.set(fieldname, value)
+
+	# @dokos: fork extension point — runs validate_mandatory() and lets downstream
+	# apps override server-side web form validation. Upstream has no equivalent call,
+	# so a straight port of accept() silently drops it (and validate_mandatory with it).
+	# Runs after the request's doc_values are applied so pre-seeded values count as filled.
+	web_form.webform_validate_doc(doc=doc)
 
 	if doc.name:
 		if web_form_request:

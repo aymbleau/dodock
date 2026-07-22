@@ -239,10 +239,16 @@ Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
   suite (block editor), @fullcalendar/resource*/adaptive (calendar resource views),
-  tabulator-tables (query report grid), and the "**/sass" resolution / pinned
-  versions. The datatable bump #39963 replaced the whole file with upstream's
-  package.json, dropping every one of these (the deps are still imported by
-  calendar.bundle.js, block_editor.bundle.js and report.bundle.js -> broken build).
+  tabulator-tables (query report grid), and the "**/sass" resolution. The datatable
+  bump #39963 replaced the whole file with upstream's package.json, dropping every
+  one of these (the deps are still imported by calendar.bundle.js,
+  block_editor.bundle.js and report.bundle.js -> broken build).
+- package.json keeps the fork's *exact* version pins (sass, vue, vue-router, pinia,     -> HERE (TestDokosPackageJson)
+  plyr), keeps "sass" equal to the "**/sass" resolution, and keeps highlight.js on
+  11.x. Upstream ships caret ranges and highlight.js ^10.4.1, so every clobbered
+  manifest loosens all of them at once — recurrences #39963, #40651, #41163 and
+  #41164. Unlike a dropped dependency this leaves the key present, so the identity
+  and dep guards above pass; only these assertions discriminate it.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)

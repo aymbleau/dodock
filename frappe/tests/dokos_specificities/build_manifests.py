@@ -42,7 +42,26 @@ class TestDokosPackageJson(FrappeTestCase):
 	``pinia``, ``plyr``, ``qz-tray``, ``vue``, ``vue-router``) and added upstream-only
 	``@sentry/browser``. Only three dependency edits were the PR's own: dropping
 	``@frappe/esbuild-plugin-postcss2``, adding ``sass-embedded`` and adding ``less``.
+
+	Fourth recurrence — the autoprefixer drop #41164, identical cause. Only removing the
+	``autoprefixer`` dependency was the PR's own change; the identity, the fork deps, the
+	``**/sass`` resolution and every fork pin were collateral again. The pins are the part
+	no test covered: the three guards above all passed on the loosened manifest, because
+	loosening ``sass`` "1.69.5" -> "^1.63.0" or ``highlight.js`` ^11 -> ^10 keeps the key
+	present. ``test_fork_pins_not_loosened`` closes that gap.
 	"""
+
+	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a
+	# caret range. A wholesale upstream-manifest port re-adds the caret to all of them at
+	# once, so `yarn install` silently drifts off the version the fork's bundles are built
+	# and tested against. ``sass`` additionally has to agree with the "**/sass" resolution.
+	_EXACT_PINS: ClassVar[tuple[str, ...]] = (
+		"sass",
+		"vue",
+		"vue-router",
+		"pinia",
+		"plyr",
+	)
 
 	@classmethod
 	def _load_package_json(cls):
@@ -82,6 +101,45 @@ class TestDokosPackageJson(FrappeTestCase):
 			pkg.get("resolutions", {}),
 			"@dokos: the '**/sass' resolution must stay in package.json (pins sass across "
 			"the dependency tree); dropped when the manifest was clobbered with upstream's.",
+		)
+
+	def test_fork_pins_not_loosened(self):
+		"""The fork's exact version pins must not be re-loosened to upstream's caret ranges."""
+		deps = self._load_package_json().get("dependencies", {})
+		loosened = sorted(
+			f"{dep}: {deps[dep]}"
+			for dep in self._EXACT_PINS
+			if dep in deps and not re.fullmatch(r"\d[\w.\-+]*", deps[dep])
+		)
+		self.assertFalse(
+			loosened,
+			f"@dokos: these fork version pins were loosened back to a range: {loosened}. The "
+			"fork pins them exactly; a port generated against upstream's package.json re-adds "
+			"the caret, so 'yarn install' drifts off the version the bundles are built against.",
+		)
+
+	def test_sass_pin_matches_sass_resolution(self):
+		"""``sass`` and the ``**/sass`` resolution must pin the same version."""
+		pkg = self._load_package_json()
+		self.assertEqual(
+			pkg.get("dependencies", {}).get("sass"),
+			pkg.get("resolutions", {}).get("**/sass"),
+			"@dokos: the 'sass' dependency and the '**/sass' resolution disagree. The fork pins "
+			"both to the same exact version so every app in the dependency tree compiles with "
+			"one sass; a clobbered manifest loosens the dependency and leaves the resolution.",
+		)
+
+	def test_highlight_js_not_downgraded(self):
+		"""highlight.js must stay on the fork's 11.x — upstream still ships 10.x."""
+		version = self._load_package_json().get("dependencies", {}).get("highlight.js", "")
+		match = re.search(r"(\d+)", version)
+		self.assertIsNotNone(match, "@dokos: 'highlight.js' missing from package.json.")
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			11,
+			f"@dokos: 'highlight.js' was downgraded to {version} — the fork is on 11.x and "
+			"upstream on ^10.4.1, so a clobbered manifest silently reverts it (10.x has a "
+			"different language-registration API).",
 		)
 
 

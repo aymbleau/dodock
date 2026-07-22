@@ -45,7 +45,6 @@
   "@redis/client": "^1.5.8",
   "@vue-flow/background": "^1.1.0",
   "@vue-flow/core": "^1.16.2",
-  "@vue/component-compiler": "^4.2.4",
   "@vueuse/core": "^9.5.0",
   "ace-builds": "^1.4.8",
   "air-datepicker": "git+https://github.com/frappe/air-datepicker",
@@ -92,9 +91,7 @@
   "socket.io-client": "^4.7.1",
   "sortablejs": "^1.15.0",
   "tabulator-tables": "^5.5.1",
-  "touch": "^3.1.0",
   "vue": "3.3.9",
-  "vue-router": "4.2.5",
   "vuedraggable": "^4.1.0",
   "vuex": "4.0.2",
   "yargs": "^17.5.1"

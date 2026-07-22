@@ -75,6 +75,11 @@ class PrintFormatBuilder {
 				// bootstrap caches the initial title in data-original-title, so set both
 				const label = value ? __("Hide Preview") : __("Show Preview");
 				$preview_btn.attr("title", label).attr("data-original-title", label);
+				// @dokos: dokos' add_action_icon also labels the button for screen
+				// readers (see Page.add_action_icon), and aria-label wins over title —
+				// leave it stale and assistive tech keeps announcing "Show Preview"
+				// while the preview is open.
+				$preview_btn.attr("aria-label", label);
 			}
 		);
 	}

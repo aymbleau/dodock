@@ -1014,3 +1014,74 @@ class TestDokosFormTourCustomButton(FrappeTestCase):
 			"@dokos: add_form_tour_custom_btn() must stay defined — refresh() calls it on every "
 			"new document.",
 		)
+
+
+class TestDokosActionIconAriaLabel(FrappeTestCase):
+	"""@dokos: an action icon whose tooltip is restated at runtime must restate aria-label too.
+
+	``Page.add_action_icon()`` is a dokos divergence: alongside upstream's ``title`` it sets
+	an ``aria-label`` (``// @dokos`` in ``public/js/frappe/ui/page.js``), because the button's
+	only content is an inline SVG — without a label a screen reader announces bare "button".
+
+	Any caller that later *changes* the button's meaning has to restate both. ``aria-label``
+	wins over ``title`` in the accessible-name computation, so refreshing only the tooltip
+	leaves assistive tech announcing the stale label forever. The print-format-builder
+	preview toggle (ft-pr-41129) did exactly that: it swapped the "Show Preview" page button
+	for an ``add_action_icon`` and updated ``title`` / ``data-original-title`` on toggle, but
+	not ``aria-label`` — sighted users saw "Hide Preview", screen-reader users kept hearing
+	"Show Preview" with the preview open. Mode B: no marker to grep, nothing throws.
+	"""
+
+	@classmethod
+	def _source(cls):
+		js = (
+			Path(frappe.get_app_path("frappe"))
+			/ "public/js/print_format_builder/print_format_builder.bundle.js"
+		)
+		return js.read_text(encoding="utf-8")
+
+	def test_preview_toggle_is_an_action_icon(self):
+		self.assertIn(
+			'add_action_icon(\n\t\t\t"eye"',
+			self._source(),
+			"@dokos: the builder's preview toggle is expected to be an add_action_icon('eye', …); "
+			"if it went back to a text button this guard needs revisiting.",
+		)
+
+	def test_preview_toggle_restates_every_label_attribute(self):
+		"""The watcher that retitles the toggle must refresh aria-label alongside title."""
+		source = self._source()
+		match = re.search(
+			r"=> this\.\$component\.show_preview,.*?\n\t\t\);",
+			source,
+			re.DOTALL,
+		)
+		self.assertIsNotNone(
+			match,
+			"@dokos: could not find the show_preview watcher that flips the toggle's label.",
+		)
+		block = match.group(0)
+		for attr in ("title", "data-original-title", "aria-label"):
+			self.assertIn(
+				f'"{attr}"',
+				block,
+				f"@dokos: the preview toggle updates its label but not its `{attr}` attribute. "
+				"dokos' add_action_icon sets aria-label as well as title (// @dokos in "
+				"public/js/frappe/ui/page.js), and aria-label wins over title in the accessible-"
+				"name computation — a stale one makes a screen reader announce 'Show Preview' "
+				"while the preview is open.",
+			)
+
+	def test_add_action_icon_still_sets_aria_label(self):
+		"""The guard above is only meaningful while add_action_icon sets aria-label at all."""
+		page_js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/page.js"
+		match = re.search(
+			r"add_action_icon\(icon, click.*?\n\t\}", page_js.read_text(encoding="utf-8"), re.DOTALL
+		)
+		self.assertIsNotNone(match, "@dokos: Page.add_action_icon() not found in page.js.")
+		self.assertIn(
+			'.attr("aria-label"',
+			match.group(0),
+			"@dokos: Page.add_action_icon() must keep labelling its icon-only button for screen "
+			"readers (// @dokos) — upstream only sets `title`.",
+		)

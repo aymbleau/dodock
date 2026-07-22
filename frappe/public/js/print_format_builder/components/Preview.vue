@@ -11,9 +11,13 @@
 				<option value="HTML">{{ __("Flow") }}</option>
 				<option value="PDF">{{ __("Pages") }}</option>
 			</select>
+			<!-- @dokos: icon-only controls carry an aria-label as well as a title, the way
+			     dokos' own Page.add_action_icon labels them — the icon is an inline SVG, so
+			     without it a screen reader announces nothing but "button". -->
 			<button
 				class="pfb-preview-btn"
 				:title="__('Refresh')"
+				:aria-label="__('Refresh')"
 				@click="refresh"
 				v-html="frappe.utils.icon('refresh-cw', 'xs')"
 			></button>
@@ -23,6 +27,7 @@
 				target="_blank"
 				:href="url"
 				:title="__('Open in a new tab')"
+				:aria-label="__('Open in a new tab')"
 				v-html="frappe.utils.icon('external-link', 'xs')"
 			></a>
 			<button

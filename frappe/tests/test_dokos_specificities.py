@@ -77,6 +77,18 @@ Desk UI
   branch to drop the dead `this.print_icon` references and deleted the adjacent tagged
   call with them (Mode A) — the method stayed defined but unreachable, silently removing
   the form tour from every new document. Restored + why-comment; guarded as a pair.
+- `Page.add_action_icon()` labels its icon-only button with an `aria-label` as well as     -> HERE (TestDokosActionIconAriaLabel)
+  upstream's `title` (`// @dokos` in public/js/frappe/ui/page.js) — the button's only
+  content is an inline SVG, so without it a screen reader announces bare "button". Any
+  caller that later *restates* the button's meaning must restate both, because aria-label
+  wins over title in the accessible-name computation. The print-format-builder preview
+  toggle (ft-pr-41129) replaced its "Show Preview"/"Hide Preview" text button with an
+  action icon and refreshed only `title` + `data-original-title` on toggle — sighted users
+  saw "Hide Preview", screen-reader users kept hearing "Show Preview" with the preview
+  open. Mode B: no marker to grep, nothing throws. Fixed + why-comment; guarded as a pair
+  with add_action_icon itself, since the guard is vacuous if page.js drops aria-label.
+  The preview dock's own icon-only controls (components/Preview.vue) follow the same
+  convention inline.
 
 Grid (table field) UI — JS, no runtime Python test
 - Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> HERE (TestDokosGridRowSpecificities)
@@ -653,6 +665,7 @@ from frappe.tests.dokos_specificities.data_protection import (
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
+	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosBreadcrumbDeskLauncher,
 	TestDokosDeskBundleJs,
@@ -710,6 +723,7 @@ from frappe.tests.dokos_specificities.web_form import (
 
 __all__ = [
 	"TestDokosAboutDialogBranding",
+	"TestDokosActionIconAriaLabel",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosAppScreenPermissionCallback",

@@ -1,33 +1,26 @@
-const sass = require("sass");
 const fs = require("fs");
-const sass_options = require("./esbuild/sass_options");
-let output_path = process.argv[2];
-let scss_content = process.argv[3];
-scss_content = scss_content.replace(/\\n/g, "\n");
+const { sass, sass_options } = require("./esbuild/sass_compiler");
 
-sass.render(
-	{
-		data: scss_content,
-		outputStyle: "compressed",
-		// Silence Sass deprecation warnings (e.g. legacy-js-api, @import).
-		// They are written to stderr and would otherwise be treated as a
-		// compilation failure by the Python caller. Real errors still surface
-		// through the `err` callback below.
-		logger: sass.Logger.silent,
-		...sass_options,
-	},
-	function (err, result) {
-		if (err) {
-			console.error(err.formatted);
-			return;
-		}
+const output_path = process.argv[2];
+const scss_content = process.argv[3].replace(/\\n/g, "\n");
 
-		fs.writeFile(output_path, result.css, function (err) {
-			if (!err) {
-				console.log(output_path);
-			} else {
-				console.error(err);
-			}
-		});
-	}
-);
+// The caller (website_theme.py) treats anything on stderr as a compile
+// failure, so errors go to console.error and success prints only the path.
+sass.compileStringAsync(scss_content, {
+	style: "compressed",
+	...sass_options,
+	sourceMap: false,
+	// @dokos: silence *every* warning, not just the deprecations named in
+	// sass_options. The compiled string is a Website Theme's user-supplied
+	// SCSS, so it is the entry stylesheet — `quietDeps` does not cover it, and
+	// any @warn or un-listed deprecation it triggers would reach stderr, which
+	// website_theme.py turns into a frappe.throw (see 7fe3633203). Genuine
+	// compile errors still surface through the rejected promise below.
+	logger: sass.Logger.silent,
+})
+	.then((result) => fs.promises.writeFile(output_path, result.css))
+	.then(() => console.log(output_path))
+	.catch((err) => {
+		console.error(err.message || err);
+		process.exitCode = 1;
+	});

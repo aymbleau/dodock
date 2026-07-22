@@ -649,7 +649,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAppScreenPermissionCallback,
                           TestDokosOutOfRangeIntSerialization
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
-                          TestRtlControlDirectives
+                          TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
@@ -678,6 +678,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
+	TestDokosThemeGeneratorSilentLogger,
 	TestRtlControlDirectives,
 )
 from frappe.tests.dokos_specificities.calendar_events import (
@@ -795,6 +796,7 @@ __all__ = [
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
+	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",

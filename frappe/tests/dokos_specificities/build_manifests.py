@@ -35,6 +35,13 @@ class TestDokosPackageJson(FrappeTestCase):
 	dropped the same fork deps + ``**/sass`` resolution again. Only the
 	``frappe-quill-image-resize`` downgrade (4.0.2 -> ^3.0.9) was the legitimate change;
 	everything else was collateral. This guard caught it.
+
+	Third recurrence — the sass-embedded port #41163, same cause again: generated against
+	upstream's manifest, so it re-clobbered the identity, the fork deps and the ``**/sass``
+	resolution, loosened every fork pin (``highlight.js`` 11 -> 10, ``@popperjs/core``,
+	``pinia``, ``plyr``, ``qz-tray``, ``vue``, ``vue-router``) and added upstream-only
+	``@sentry/browser``. Only three dependency edits were the PR's own: dropping
+	``@frappe/esbuild-plugin-postcss2``, adding ``sass-embedded`` and adding ``less``.
 	"""
 
 	@classmethod
@@ -300,4 +307,50 @@ class TestRtlControlDirectives(FrappeTestCase):
 			"@dokos: these rtlcss directives are textually identical, so esbuild's minifier "
 			f"dedupes them and breaks begin/end pairing: {collisions}. Give each one a unique "
 			"param, e.g. '/*!rtl:begin:ignore:leaflet*/'.",
+		)
+
+
+class TestDokosThemeGeneratorSilentLogger(FrappeTestCase):
+	"""@dokos: generate_bootstrap_theme.js must silence *every* sass warning.
+
+	``WebsiteTheme.generate_bootstrap_theme`` shells out to ``generate_bootstrap_theme.js``
+	and treats **any** stderr output as a compile failure (``if stderr: frappe.throw(...)``,
+	see ``website_theme.py``). The compiled string is the theme's *user-supplied* SCSS, so
+	it is the entry stylesheet: ``quietDeps`` does not cover it and a targeted
+	``silenceDeprecations`` list only covers the deprecation ids named in it. A single
+	``@warn`` — or any deprecation not on that list — therefore breaks Website Theme
+	generation outright. 7fe3633203 fixed this with a blanket silent logger.
+
+	The sass-embedded port #41163 rewrote the script onto the modern
+	``compileStringAsync`` API and dropped the logger, keeping only the comment that
+	explains why it was needed; the four ``silenceDeprecations`` ids in
+	``esbuild/sass_compiler.js`` do not replace it. This guard fails if the silent logger
+	is dropped again.
+	"""
+
+	@classmethod
+	def _read_generator(cls):
+		script = Path(frappe.get_app_path("frappe")).parent / "generate_bootstrap_theme.js"
+		return script.read_text(encoding="utf-8")
+
+	def test_generator_passes_a_silent_logger(self):
+		self.assertRegex(
+			self._read_generator(),
+			r"logger:\s*sass\.Logger\.silent",
+			"@dokos: generate_bootstrap_theme.js must pass 'logger: sass.Logger.silent' to the "
+			"sass compiler. Without it a @warn or an un-silenced deprecation in a Website "
+			"Theme's SCSS reaches stderr, which website_theme.py turns into a frappe.throw.",
+		)
+
+	def test_silent_logger_is_not_overridden_by_the_options_spread(self):
+		"""The logger must come *after* ``...sass_options``, or the spread would drop it."""
+		source = self._read_generator()
+		spread = source.find("...sass_options")
+		logger = source.find("sass.Logger.silent")
+		self.assertNotEqual(spread, -1, "generate_bootstrap_theme.js no longer spreads sass_options")
+		self.assertGreater(
+			logger,
+			spread,
+			"@dokos: 'logger: sass.Logger.silent' must be listed after '...sass_options' in the "
+			"compile options, otherwise a logger key in sass_options would silently override it.",
 		)

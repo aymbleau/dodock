@@ -2,7 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 """Dokos regression guards — build & migration manifests.
 
-package.json, pyproject.toml, and the patches.txt fork patch block.
+package.json, pyproject.toml, the patches.txt fork patch block, and the rtlcss
+control directives the asset build depends on.
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
@@ -216,4 +217,87 @@ class TestDokosPatchesTxt(FrappeTestCase):
 			self._read_patches_txt().endswith("\n"),
 			"@dokos: patches.txt lost its trailing newline — the next patch appended to the tail "
 			"will collide with the last entry in every merge. Restore it.",
+		)
+
+
+class TestRtlControlDirectives(FrappeTestCase):
+	"""rtlcss control directives must survive esbuild as *legal* comments.
+
+	Since #41157 RTL stylesheets are no longer compiled from source a second time with
+	rtlcss as a postcss plugin; they are derived by running rtlcss over the **already
+	compiled** LTR CSS (``esbuild/derive-rtl.js``). esbuild strips ordinary comments from
+	its CSS output, so a plain ``/*rtl:...*/`` directive is gone by the time rtlcss looks
+	at the file — the directive silently stops applying and the RTL build mis-flips those
+	rules. Only *legal* comments (``/*!...*/``, kept via ``legalComments: "inline"``)
+	survive.
+
+	The port converted the four directives upstream ships in ``scss/`` but missed
+	``js/lib/leaflet/leaflet.css`` — a real CSS entry point via ``leaflet.bundle.scss``,
+	feeding the geolocation control and Map view — whose ``ignore`` block protects
+	leaflet's absolute pane positioning (``left: 0``) from being flipped to ``right: 0``.
+
+	Directives must also be textually unique: esbuild's minifier dedupes identical legal
+	comments, which would break ``begin``/``end`` pairing across bundles. Hence the
+	``:leaflet`` / ``:quill`` / ``:datepicker`` params.
+
+	This guard fails if any stylesheet regains a non-legal ``rtl:`` directive, or if two
+	directives collide textually.
+	"""
+
+	# the opening token of an rtlcss control comment: /* [optional !] rtl:<directive>
+	_DIRECTIVE = re.compile(r"/\*\s*(!?)\s*rtl:\S*")
+
+	@classmethod
+	def _iter_directives(cls):
+		"""Yield a _dict per rtlcss directive found in the fork's stylesheet sources.
+
+		``self_contained`` marks a directive whose comment closes on the same line — the
+		single-line ``begin``/``end`` markers. Multi-line ``rtl:raw:`` blocks are not: their
+		bodies differ, so they can never be deduped by the minifier.
+		"""
+		public = Path(frappe.get_app_path("frappe")) / "public"
+		for path in sorted(public.rglob("*")):
+			if path.suffix not in (".css", ".scss"):
+				continue
+			# dist/ holds build output, not sources
+			if "dist" in path.relative_to(public).parts:
+				continue
+			for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+				for match in cls._DIRECTIVE.finditer(line):
+					# skip directives quoted inside a `//` line comment
+					if "//" in line[: match.start()]:
+						continue
+					closes_at = line.find("*/", match.start())
+					yield frappe._dict(
+						where=f"{path.name}:{line_no}",
+						is_legal=match.group(1) == "!",
+						token=match.group(0),
+						self_contained=closes_at != -1,
+						comment=line[match.start() : closes_at + 2] if closes_at != -1 else None,
+					)
+
+	def test_directives_are_legal_comments(self):
+		plain = [f"{d.where}: {d.token}" for d in self._iter_directives() if not d.is_legal]
+		self.assertFalse(
+			plain,
+			"@dokos: these rtlcss control directives are plain comments, so esbuild strips "
+			f"them before derive-rtl.js runs and they silently stop applying: {plain}. Use the "
+			"legal-comment form '/*!rtl:...*/' (see esbuild/derive-rtl.js).",
+		)
+
+	def test_directives_are_textually_unique(self):
+		seen = {}
+		collisions = []
+		for d in self._iter_directives():
+			if not d.self_contained:
+				continue
+			if d.comment in seen:
+				collisions.append(f"{d.comment!r} in {seen[d.comment]} and {d.where}")
+			else:
+				seen[d.comment] = d.where
+		self.assertFalse(
+			collisions,
+			"@dokos: these rtlcss directives are textually identical, so esbuild's minifier "
+			f"dedupes them and breaks begin/end pairing: {collisions}. Give each one a unique "
+			"param, e.g. '/*!rtl:begin:ignore:leaflet*/'.",
 		)

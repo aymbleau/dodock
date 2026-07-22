@@ -309,6 +309,15 @@ Translations in background jobs
   frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
   user's language into the caller's request on every later _() call.
 
+Google OAuth callback (server-side state port #41169)
+- google_oauth.callback() falls back to "/desk" when the authorization attempt carries    -> HERE (TestDokosGoogleOAuthCallbackRedirect)
+  no explicit redirect — dodock serves the desk at /desk, upstream at /app (see the
+  /app -> /desk rewrite in hooks.py). The divergence carries no @dokos marker, and the
+  port that replaced the JSON `state` payload with a server-side, single-use cache token
+  rewrote exactly that block: re-applying upstream's version verbatim sends every Google
+  Contacts / Indexing / Gmail authorization that omits `redirect` to a route the fork
+  only rewrites, instead of the desk itself. Tagged inline (`# @dokos`) + guarded here.
+
 Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
 - --frappe-card-button-color must reference a token dodock's ink-blue palette defines     -> HERE (TestDokosCardButtonColorToken)
   (which stops at --ink-blue-3). The rename port (5ea5b81ea2) set it to --ink-blue-6,
@@ -2415,4 +2424,32 @@ class TestDokosWebFormRequestKeyPort(FrappeTestCase):
 			"kept",
 			"@dokos: load_translations() must MERGE into the messages already collected by "
 			"website_settings.get_website_settings(), not overwrite them as upstream does.",
+		)
+
+
+class TestDokosGoogleOAuthCallbackRedirect(FrappeTestCase):
+	"""The Google OAuth callback must land on dodock's desk route.
+
+	`google_oauth.callback()` redirects to `state["redirect"]`, defaulting to **/desk** —
+	dodock serves the desk there, upstream frappe at /app (frappe/hooks.py rewrites
+	/app -> /desk). The divergence carries no `@dokos` marker, so the server-side-state
+	port (#41169), which rewrote the head of `callback()` to swap the client-supplied JSON
+	`state` for a single-use cache token, could have re-applied upstream's `/app` default
+	without anything failing loudly.
+	"""
+
+	def test_callback_defaults_to_the_dodock_desk_route(self):
+		from frappe.integrations.google_oauth import callback, create_google_oauth_state
+
+		frappe.local.response = frappe._dict()
+		# no "redirect" key -> the default is what we are asserting
+		state_token = create_google_oauth_state({"domain": "contacts"})
+
+		callback(state=state_token, error="access_denied")
+
+		location = frappe.local.response.get("location") or ""
+		self.assertTrue(
+			location.startswith("/desk"),
+			"@dokos: google_oauth.callback() must fall back to dodock's desk route (/desk), "
+			f"not upstream's /app. Got {location!r}.",
 		)

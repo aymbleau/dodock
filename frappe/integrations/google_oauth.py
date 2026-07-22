@@ -204,6 +204,7 @@ def callback(state: str, code: str = None, error: str = None) -> None:
 			http_status_code=417,
 		)
 
+	# @dokos: the desk lives at /desk in dodock, not upstream's /app (see hooks.py rewrites)
 	redirect = state.pop("redirect", "/desk")
 	success_query_param = state.pop("success_query_param", "")
 	failure_query_param = state.pop("failure_query_param", "")

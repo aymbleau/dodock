@@ -726,7 +726,12 @@ def test_array(data: typing.Any):
 
 @whitelist_for_tests()
 def test_unserializable_response():
-	frappe.response["value"] = 2**70
+	# @dokos: upstream (frappe#40784) uses 2**70 here because orjson cannot serialize
+	# out-of-range integers. Dodock's orjson_dumps falls back to stdlib json for those
+	# (fix: handle out-of-range integers in orjson_dumps, 5ddb0451b0), so a large int
+	# serializes fine and never reaches the report_error fallback. Use a genuinely
+	# unserializable object so this test still exercises that path under Dodock.
+	frappe.response["value"] = object()
 
 
 @whitelist_for_tests()

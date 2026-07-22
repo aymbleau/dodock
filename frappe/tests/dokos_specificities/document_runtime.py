@@ -310,3 +310,40 @@ class TestDokosAppScreenPermissionCallback(FrappeTestCase):
 			"@dokos: a raising has_permission callback must be logged and treated as 'no permission' "
 			"for that app only — never propagate and take the desk boot down with it.",
 		)
+
+
+class TestDokosOutOfRangeIntSerialization(FrappeTestCase):
+	"""@dokos: orjson_dumps() must serialize integers outside orjson's 64-bit range.
+
+	orjson refuses ints outside ``[-2^63, 2^64-1]`` and — unlike every other unsupported
+	type — does *not* route them through ``default``, so upstream simply lets the
+	``TypeError`` escape and reports it to the user. Dodock's ``orjson_dumps`` (fix
+	5ddb0451b0) catches that one ``TypeError`` and falls back to the stdlib ``json``
+	module, which emits arbitrary-precision ints as JSON numbers.
+
+	This has been clobbered once already: the QUERY-method port (ft-pr-41135) reverted
+	``frappe.tests.test_api.test_unserializable_response`` to upstream's ``2**70``
+	fixture, which under Dodock serializes fine and therefore never reaches the
+	``report_error`` path the test asserts on (Mode B — the fixture compiles, the
+	assertion on "is not JSON serializable" just stops holding). The fixture was restored
+	to a genuinely unserializable ``object()``; this guard pins the *reason* it has to be.
+	"""
+
+	def test_out_of_range_int_serializes_via_stdlib_fallback(self):
+		import json
+
+		from frappe.utils.data import orjson_dumps
+
+		# Above orjson's uint64 ceiling: raises TypeError without the @dokos fallback.
+		self.assertEqual(json.loads(orjson_dumps({"value": 2**70}))["value"], 2**70)
+		# Below orjson's int64 floor.
+		self.assertEqual(json.loads(orjson_dumps({"value": -(2**70)}))["value"], -(2**70))
+
+	def test_genuinely_unserializable_value_still_raises(self):
+		from frappe.utils.data import orjson_dumps
+
+		# The fallback must stay scoped to the 64-bit-range TypeError: anything else
+		# (e.g. a bare object) must keep raising, which is what test_api's
+		# test_unserializable_response fixture relies on.
+		with self.assertRaises(TypeError):
+			orjson_dumps({"value": object()})

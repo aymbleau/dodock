@@ -49,6 +49,15 @@ class TestDokosPackageJson(FrappeTestCase):
 	no test covered: the three guards above all passed on the loosened manifest, because
 	loosening ``sass`` "1.69.5" -> "^1.63.0" or ``highlight.js`` ^11 -> ^10 keeps the key
 	present. ``test_fork_pins_not_loosened`` closes that gap.
+
+	Fifth recurrence — the cssnano / unused-deps drop #41167, same cause once more. Only
+	four dependency removals were the PR's own (``cssnano``, ``@vue/component-compiler``,
+	``touch``, ``vue-router`` — none referenced by any fork bundle). It also exposed the
+	remaining hole: ``yarn.lock`` was taken from upstream frappe wholesale too. Every
+	guard above reads *package.json* only, so a correct manifest paired with upstream's
+	lockfile passes them all while ``yarn install`` resolves the fork's deps to upstream's
+	versions — or fails to resolve the fork-only ones at all. ``test_yarn_lock_*`` below
+	close that gap: the lockfile must actually cover the fork deps and honour the pins.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a
@@ -63,10 +72,45 @@ class TestDokosPackageJson(FrappeTestCase):
 		"plyr",
 	)
 
+	# Fork dependencies upstream frappe does not ship at all, with the bundle that imports
+	# them. A manifest clobber drops the whole set in one go.
+	_FORK_DEPENDENCIES: ClassVar[tuple[tuple[str, str], ...]] = (
+		("@fullcalendar/resource", "calendar.bundle.js"),
+		("@fullcalendar/adaptive", "calendar.bundle.js"),
+		("@editorjs/table", "block_editor.bundle.js"),
+		("@editorjs/header", "block_editor.bundle.js"),
+		("tabulator-tables", "report.bundle.js"),
+	)
+
 	@classmethod
 	def _load_package_json(cls):
 		pkg = Path(frappe.get_app_path("frappe")).parent / "package.json"
 		return json.loads(pkg.read_text(encoding="utf-8"))
+
+	@classmethod
+	def _load_yarn_lock(cls):
+		"""Map every package name in yarn.lock (v1) to the versions it resolves to.
+
+		Block headers list one or more comma-separated ``name@range`` specs and are
+		followed by an indented ``version "x.y.z"``; that is all this guard needs.
+		"""
+		lock = Path(frappe.get_app_path("frappe")).parent / "yarn.lock"
+		resolved: dict[str, set[str]] = {}
+		names: list[str] = []
+		for line in lock.read_text(encoding="utf-8").splitlines():
+			if line.startswith("#") or not line.strip():
+				continue
+			if not line.startswith(" "):
+				names = []
+				for spec in line.rstrip(":").split(", "):
+					spec = spec.strip().strip('"')
+					# strip the range: the last "@" that isn't the scope prefix
+					name = spec[:1] + spec[1:].rsplit("@", 1)[0]
+					names.append(name)
+			elif names and (match := re.fullmatch(r'\s+version "(.+)"', line)):
+				for name in names:
+					resolved.setdefault(name, set()).add(match.group(1))
+		return resolved
 
 	def test_package_keeps_dodock_identity(self):
 		pkg = self._load_package_json()
@@ -80,13 +124,7 @@ class TestDokosPackageJson(FrappeTestCase):
 	def test_fork_specific_dependencies_present(self):
 		pkg = self._load_package_json()
 		deps = pkg.get("dependencies", {})
-		for dep, used_by in (
-			("@fullcalendar/resource", "calendar.bundle.js"),
-			("@fullcalendar/adaptive", "calendar.bundle.js"),
-			("@editorjs/table", "block_editor.bundle.js"),
-			("@editorjs/header", "block_editor.bundle.js"),
-			("tabulator-tables", "report.bundle.js"),
-		):
+		for dep, used_by in self._FORK_DEPENDENCIES:
 			self.assertIn(
 				dep,
 				deps,
@@ -127,6 +165,33 @@ class TestDokosPackageJson(FrappeTestCase):
 			"@dokos: the 'sass' dependency and the '**/sass' resolution disagree. The fork pins "
 			"both to the same exact version so every app in the dependency tree compiles with "
 			"one sass; a clobbered manifest loosens the dependency and leaves the resolution.",
+		)
+
+	def test_yarn_lock_covers_fork_dependencies(self):
+		"""yarn.lock must resolve the fork-only deps — not just package.json declare them."""
+		resolved = self._load_yarn_lock()
+		missing = sorted(dep for dep, _ in self._FORK_DEPENDENCIES if dep not in resolved)
+		self.assertFalse(
+			missing,
+			f"@dokos: these fork dependencies have no yarn.lock entry: {missing}. package.json "
+			"declares them but the lockfile was taken from upstream frappe, which never shipped "
+			"them — 'yarn install --frozen-lockfile' fails and the fork bundles do not build.",
+		)
+
+	def test_yarn_lock_honours_fork_pins(self):
+		"""yarn.lock must resolve each exactly-pinned fork dep to that exact version."""
+		deps = self._load_package_json().get("dependencies", {})
+		resolved = self._load_yarn_lock()
+		drifted = sorted(
+			f"{dep}: pinned {deps[dep]}, lockfile has {sorted(resolved[dep])}"
+			for dep in self._EXACT_PINS
+			if dep in deps and dep in resolved and resolved[dep] != {deps[dep]}
+		)
+		self.assertFalse(
+			drifted,
+			f"@dokos: yarn.lock drifted off the fork's exact pins: {drifted}. The manifest guards "
+			"above only read package.json, so a correct manifest paired with upstream's lockfile "
+			"passes them all while 'yarn install' installs upstream's versions.",
 		)
 
 	def test_highlight_js_not_downgraded(self):

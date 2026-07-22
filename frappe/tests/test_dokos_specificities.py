@@ -373,6 +373,14 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value
 
+# TestDokosWebFormRequestKeyPort exercises the "manage-events" Web Form, which lives in the
+# Web Form DocType's test_records.json, not here. CI splits the suite by file
+# (run-parallel-tests) and preloads only the dependencies each file declares, so without this
+# the record simply does not exist when this module runs in a chunk of its own — the same
+# declaration is what gets it created for
+# frappe/website/doctype/web_form/test_web_form.py.
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Web Form"]
+
 
 def _noop_job():
 	"""Target for the inline-job test below — execute_job() needs a callable."""

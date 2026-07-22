@@ -4,6 +4,7 @@
 from collections.abc import Iterable
 from datetime import timedelta
 from functools import cached_property, lru_cache
+from typing import Any
 
 import frappe
 import frappe.defaults

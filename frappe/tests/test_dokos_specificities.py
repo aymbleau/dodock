@@ -326,8 +326,30 @@ Desk list view (list_view.js)
   setup_column_resize() bound to a handle element no longer rendered (dead feature).
   Any port to this file that removes list-col-resize-handle or tabular-nums is
   applying an outdated upstream state.
+
+patches.txt tail (fork-divergent on both ends)
+- Every patch listed in patches.txt must resolve to a module that exists in this fork,     -> HERE (TestDokosPatchesTxtIntegrity)
+  and the fork's own v16_0 patches must stay listed. patches.txt is append-only text, so
+  a cherry-pick of *any* upstream PR whose diff reaches the last lines conflicts there —
+  and resolving that conflict by taking upstream's tail both drops fork patches (they
+  silently never run; the data they migrate stays unmigrated) and injects upstream patch
+  names with no module here (`bench migrate` then dies with ModuleNotFoundError on every
+  site, before any patch runs). The ft-pr-41125 port of "fix: pytz to filter out
+  deprecated timezones" (#38751) did exactly that: dropped
+  populate_email_group_member_contact_user + remove_empty_navbar_settings, injected
+  sync_installed_apps_to_site_config (module absent). Same shape as the earlier
+  "fix: add removed patches" (8af09734b0) — this file carries no @dokos marker either.
+
+Annotation-only imports (user.py)
+- Names used *only* inside annotations are evaluated at def time (no                        -> HERE (TestDokosAnnotationOnlyImports)
+  `from __future__ import annotations` in frappe.core.doctype.user.user), so dropping such
+  an import is a module-import NameError, not a lint warning. The same ft-pr-41125 conflict
+  resolution deleted `from typing import Any` while `user_query(..., filters: dict[str, Any])`
+  still used it — every desk boot, login and link-field search that touches the User module
+  would have raised `NameError: name 'Any' is not defined` at import.
 """
 
+import ast
 import inspect
 import json
 import re
@@ -2121,4 +2143,150 @@ class TestDokosFormTourButtonOnNewDoc(FrappeTestCase):
 			any("@dokos" in line for line in call_lines),
 			"@dokos: the add_form_tour_custom_btn() call site must keep its `// @dokos` marker "
 			"so the next upstream port does not sweep it away as adjacent dead code again.",
+		)
+
+
+class TestDokosPatchesTxtIntegrity(FrappeTestCase):
+	"""@dokos: patches.txt lists only patches that exist, and keeps the fork's own.
+
+	``frappe/patches.txt`` diverges from upstream at the tail: the fork appends its own
+	``v16_0`` patches, upstream appends different ones. It is a plain append-only text
+	file, so a cherry-pick of *any* upstream PR whose diff reaches the last lines
+	conflicts there, and resolving that conflict in favour of upstream's tail fails two
+	ways at once:
+
+	  - fork patches disappear -> they never run, the data they migrate stays unmigrated,
+	    and nothing crashes, so it is found months later;
+	  - upstream patch names appear whose module does not exist in this fork ->
+	    ``execute_patch()`` resolves ``<module>.execute`` via ``frappe.get_attr`` and
+	    ``bench migrate`` dies with ModuleNotFoundError on every site, before any patch runs.
+
+	Guards the ft-pr-41125 regression (port of #38751 "fix: pytz to filter out deprecated
+	timezones"), which dropped ``populate_email_group_member_contact_user`` and
+	``remove_empty_navbar_settings`` and injected ``sync_installed_apps_to_site_config``
+	— a patch module that does not exist here.
+	"""
+
+	#: Fork patches whose disappearance is silent (no call site, no import, no crash).
+	FORK_PATCHES: ClassVar = (
+		"frappe.patches.v16_0.populate_email_group_member_contact_user",
+		"frappe.patches.v16_0.remove_empty_navbar_settings",
+	)
+
+	@staticmethod
+	def _patch_modules():
+		"""Patch module names listed in frappe/patches.txt, resolved as migrate resolves them."""
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		modules = []
+		for patch in get_patches_from_app("frappe"):
+			patch = patch.strip()
+			if not patch or patch.startswith("execute:"):
+				continue
+			patch = patch.removeprefix("finally:")
+			# execute_patch() takes the first whitespace-separated token as the module
+			modules.append(patch.split(maxsplit=1)[0])
+		return modules
+
+	def test_every_listed_patch_module_exists(self):
+		missing = []
+		for module in self._patch_modules():
+			try:
+				frappe.get_attr(f"{module}.execute")
+			except (ImportError, AttributeError):
+				missing.append(module)
+
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: patches.txt lists patch module(s) that do not exist in this fork: "
+			f"{', '.join(missing)}. `bench migrate` aborts with ModuleNotFoundError before "
+			"running any patch. This is the signature of a patches.txt conflict resolved by "
+			"taking upstream's tail — re-check which fork patches were dropped at the same time.",
+		)
+
+	def test_fork_patches_still_listed(self):
+		listed = set(self._patch_modules())
+		for patch in self.FORK_PATCHES:
+			# assertTrue, not assertIn: assertIn would dump the ~200-entry patch list
+			self.assertTrue(
+				patch in listed,
+				f"@dokos: '{patch}' was dropped from patches.txt. Its module still exists on "
+				"disk, so nothing crashes — the patch simply never runs and the data it "
+				"migrates stays unmigrated. Restore the line at the tail of patches.txt.",
+			)
+
+
+class TestDokosAnnotationOnlyImports(FrappeTestCase):
+	"""@dokos: imports used only inside annotations must survive a conflict resolution.
+
+	``frappe/core/doctype/user/user.py`` has no ``from __future__ import annotations``, so
+	an annotation such as ``filters: dict[str, Any]`` is evaluated when the ``def`` executes
+	— at module import. A name imported *only* for an annotation therefore looks unused to a
+	human resolving a merge conflict (and to a superficial grep), but deleting it turns the
+	whole module into a ``NameError`` on import. Since the User module is imported on every
+	desk boot, login and link-field search, that is a site-wide outage.
+
+	Guards the ft-pr-41125 regression: the "chore: resolve conflicts" commit deleted
+	``from typing import Any`` while ``user_query()`` still annotated with it.
+	"""
+
+	MODULE_PATH = "frappe/core/doctype/user/user.py"
+
+	def _module_source(self):
+		path = Path(frappe.get_app_path("frappe")).parent / self.MODULE_PATH
+		return path.read_text(encoding="utf-8")
+
+	def test_annotation_names_are_all_bound(self):
+		tree = ast.parse(self._module_source())
+
+		if any(
+			isinstance(node, ast.ImportFrom)
+			and node.module == "__future__"
+			and any(alias.name == "annotations" for alias in node.names)
+			for node in tree.body
+		):
+			self.skipTest("module now uses PEP 563 lazy annotations")
+
+		import builtins
+
+		bound = set(dir(builtins))
+		annotations = []
+
+		for node in ast.walk(tree):
+			if isinstance(node, ast.Import):
+				bound.update((alias.asname or alias.name).split(".")[0] for alias in node.names)
+			elif isinstance(node, ast.ImportFrom):
+				bound.update(alias.asname or alias.name for alias in node.names)
+			elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+				bound.add(node.name)
+				annotations.extend(
+					a.annotation
+					for a in [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
+					if a.annotation
+				)
+				if node.returns:
+					annotations.append(node.returns)
+			elif isinstance(node, ast.ClassDef):
+				bound.add(node.name)
+			elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+				bound.add(node.id)
+
+		unbound = set()
+		for annotation in annotations:
+			# string annotations are lazy by definition — only eager ones can NameError
+			if isinstance(annotation, ast.Constant):
+				continue
+			for node in ast.walk(annotation):
+				if isinstance(node, ast.Name) and node.id not in bound:
+					unbound.add(node.id)
+
+		self.assertEqual(
+			unbound,
+			set(),
+			f"@dokos: {self.MODULE_PATH} annotates with name(s) it never imports: "
+			f"{', '.join(sorted(unbound))}. Annotations are evaluated eagerly here (no "
+			"`from __future__ import annotations`), so importing the module raises NameError "
+			"and every desk boot / login / link-field search breaks. An annotation-only import "
+			"looks unused when resolving a merge conflict — it is not.",
 		)

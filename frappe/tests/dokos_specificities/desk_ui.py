@@ -263,10 +263,11 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 
 
 class TestDokosKanbanWatcherTeardown(FrappeTestCase):
-	"""@dokos: the Kanban board tears down its vuex store watchers when it is replaced.
+	"""@dokos: the Kanban board tears down its store watchers when it is replaced.
 
-	The Kanban ``store`` is a module-level singleton shared by every board instance, so a
-	``store.watch()`` registered by a board outlives the board itself. Two fork commits fixed
+	The Kanban ``store`` is a module-level singleton shared by every board instance (vuex
+	until the pinia port #41170, whose ``watch_store()`` adapter keeps the same semantics),
+	so a store watcher registered by a board outlives the board itself. Two fork commits fixed
 	the resulting leak: 9c8e3aac3e ("unsubscribe store watchers to stop memory leak on
 	re-render") introduced ``self.unwatchers`` / per-column ``self.unwatch``, and 8a5d1abc87
 	("tear down watchers of replaced board instances") added the module-level ``active_board``
@@ -326,10 +327,11 @@ class TestDokosKanbanWatcherTeardown(FrappeTestCase):
 	def test_column_exposes_unwatch_handle(self):
 		self.assertRegex(
 			self._board_js(),
-			r"self\.unwatch\s*=\s*store\.watch",
-			"@dokos: KanbanBoardColumn must keep the `self.unwatch = store.watch(...)` handle — "
+			r"self\.unwatch\s*=\s*(?:store\.watch|watch_store)\(",
+			"@dokos: KanbanBoardColumn must keep the `self.unwatch = watch_store(...)` handle — "
 			"teardown()/make_columns() call it to unsubscribe a replaced column from the shared "
-			"singleton store (origin 9c8e3aac3e). A bare `store.watch(...)` can never be "
+			"singleton store (origin 9c8e3aac3e; store.watch became the watch_store adapter in "
+			"the vuex->pinia port #41170). A bare `watch_store(...)` can never be "
 			"released, so every rebuild leaves a watcher rendering into detached DOM.",
 		)
 

@@ -93,7 +93,6 @@
   "tabulator-tables": "^5.5.1",
   "vue": "3.3.9",
   "vuedraggable": "^4.1.0",
-  "vuex": "4.0.2",
   "yargs": "^17.5.1"
  },
  "nyc": {

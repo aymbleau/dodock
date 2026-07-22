@@ -550,8 +550,9 @@ List view (saved layouts dropdown) — JS, guarded via source-read test
   stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
 
 Kanban board (JS, guarded via source-read tests)
-- The Kanban vuex `store` is a module-level singleton shared by every board instance, so    -> HERE (TestDokosKanban
-  a `store.watch()` outlives the board that registered it. Two fork commits fix the leak:       WatcherTeardown)
+- The Kanban `store` is a module-level singleton shared by every board instance (vuex       -> HERE (TestDokosKanban
+  until the pinia port #41170; its `watch_store()` adapter keeps vuex-watch semantics),         WatcherTeardown)
+  so a store watcher outlives the board that registered it. Two fork commits fix the leak:
   9c8e3aac3e added `self.unwatchers` + the per-column `self.unwatch` handle, and 8a5d1abc87
   added the module-level `active_board` so an *abandoned* board (re-render / board switch)
   is torn down too. None of it is marked, and upstream has no equivalent. The pagination

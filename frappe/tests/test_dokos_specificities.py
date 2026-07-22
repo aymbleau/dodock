@@ -142,6 +142,17 @@ Formatters
   branch (no escaping). Either way a non-str value flows through unchanged and crashes
   — now even earlier, on re.search with TypeError, then on .replace with AttributeError.
 
+JSON response serialization
+- orjson_dumps() falls back to the stdlib json module for integers outside orjson's      -> HERE (TestDokosOutOfRangeIntSerialization)
+  [-2^63, 2^64-1] range (origin 5ddb0451b0), which orjson refuses *and* refuses to route
+  through `default`. Upstream lets that TypeError reach the user; Dodock serializes the
+  value. Consequence for tests: frappe.tests.test_api.test_unserializable_response cannot
+  use upstream's 2**70 fixture (it serializes fine here and never reaches report_error) —
+  it uses a bare object() instead, carrying a `# @dokos` why-comment. The QUERY-method
+  port ft-pr-41135 reverted that fixture (and its marker) to upstream's 2**70, leaving
+  test_unserializable_response_v1 asserting a 500 that no longer happens (Mode A/B).
+  Fixture restored; the fallback itself is now guarded here.
+
 Desk UI / Setup Wizard
 - SetupWizard.translate_buttons() translates the wizard nav buttons                  -> HERE (TestDokosSetupWizardTranslateButtons)
   (Complete Setup / Next / Previous); upstream has no such method (origin
@@ -610,7 +621,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
-                          TestDokosAppScreenPermissionCallback
+                          TestDokosAppScreenPermissionCallback,
+                          TestDokosOutOfRangeIntSerialization
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
@@ -675,6 +687,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosFormatValueResilience,
+	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSubmitLifecycle,
@@ -740,6 +753,7 @@ __all__ = [
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosOAuthConsentTranslation",
+	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",

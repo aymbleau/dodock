@@ -244,6 +244,19 @@ Build / dependency manifest (package.json)
   package.json, dropping every one of these (the deps are still imported by
   calendar.bundle.js, block_editor.bundle.js and report.bundle.js -> broken build).
 
+Asset build (rtlcss control directives)
+- Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)
+  and be textually unique. Since the RTL derivation port #41157, RTL stylesheets are
+  produced by running rtlcss over the already-compiled LTR CSS rather than compiling
+  each bundle twice, so esbuild's printer sees the directives first and strips any
+  plain "/*rtl:...*/" comment before rtlcss can act on it (the directive silently
+  stops applying). The port converted the four directives upstream ships under scss/
+  but missed public/js/lib/leaflet/leaflet.css, whose ignore block keeps leaflet's
+  absolute pane positioning (left: 0) from being flipped in RTL — leaflet.bundle.scss
+  is a real entry point behind the geolocation control and the Map view. Uniqueness
+  matters because esbuild's minifier dedupes identical legal comments, which breaks
+  begin/end pairing (hence the :leaflet / :quill / :datepicker params).
+
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
   does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
@@ -635,7 +648,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosOutOfRangeIntSerialization
-  build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt
+  build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
+                          TestRtlControlDirectives
   cli_commands.py      -> TestDokosTranslateCommands
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
@@ -664,6 +678,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
+	TestRtlControlDirectives,
 )
 from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarUpdateEvent,
@@ -788,5 +803,6 @@ __all__ = [
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",
+	"TestRtlControlDirectives",
 	"TestWebFormModuleImports",
 ]

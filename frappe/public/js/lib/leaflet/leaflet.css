@@ -1,6 +1,6 @@
 /* required styles */
 
-/*rtl:begin:ignore*/
+/*!rtl:begin:ignore:leaflet*/
 .leaflet-pane,
 .leaflet-tile,
 .leaflet-marker-icon,
@@ -15,7 +15,7 @@
 	left: 0;
 	top: 0;
 	}
-/*rtl:end:ignore*/
+/*!rtl:end:ignore:leaflet*/
 .leaflet-container {
 	overflow: hidden;
 	}

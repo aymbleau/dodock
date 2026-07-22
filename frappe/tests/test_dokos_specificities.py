@@ -249,6 +249,12 @@ Build / dependency manifest (package.json)
   manifest loosens all of them at once — recurrences #39963, #40651, #41163 and
   #41164. Unlike a dropped dependency this leaves the key present, so the identity
   and dep guards above pass; only these assertions discriminate it.
+- yarn.lock must stay the fork's own lockfile: it has to resolve the fork-only         -> HERE (TestDokosPackageJson)
+  dependencies above and honour the exact pins declared in package.json. Ports are
+  generated against upstream frappe and carry its lockfile along with its manifest
+  (recurrence #41167), and every guard above reads package.json only — so a manifest
+  restored by hand next to an upstream lockfile passes them all while "yarn install"
+  resolves upstream's versions, or fails outright on the fork-only deps.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)

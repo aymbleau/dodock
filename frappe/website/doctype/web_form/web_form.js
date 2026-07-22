@@ -50,7 +50,7 @@ frappe.ui.form.on("Web Form", {
 				__("Standard Web Forms can not be modified, duplicate the Web Form instead.")
 			);
 		}
-		render_list_settings_message(frm);
+		on_controlled_access_change(frm);
 
 		frm.add_custom_button(__("Show List"), () => {
 			frappe.router.set_route("List", frm.doc.doc_type);
@@ -62,9 +62,9 @@ frappe.ui.form.on("Web Form", {
 		frm.trigger("render_condition_table");
 	},
 
-	login_required: function (frm) {
-		render_list_settings_message(frm);
-	},
+	login_required: on_controlled_access_change,
+
+	key_required: on_controlled_access_change,
 
 	anonymous: function (frm) {
 		if (frm.doc.anonymous) {
@@ -73,12 +73,8 @@ frappe.ui.form.on("Web Form", {
 	},
 
 	validate: function (frm) {
-		if (!frm.doc.login_required) {
-			frm.set_value("allow_multiple", 0);
-			frm.set_value("allow_edit", 0);
-			frm.set_value("show_list", 0);
-		}
-
+		// allow_delete is hidden (depends_on allow_multiple) and would otherwise
+		// retain a stale value while server-side checks read it directly.
 		!frm.doc.allow_multiple && frm.set_value("allow_delete", 0);
 		frm.doc.allow_multiple && frm.set_value("show_list", 1);
 
@@ -395,25 +391,49 @@ function get_fields_for_doctype(doctype) {
 	});
 }
 
+function on_controlled_access_change(frm) {
+	const has_controlled_access = frm.doc.login_required || frm.doc.key_required;
+	if (!has_controlled_access) {
+		frm.set_value("allow_multiple", 0);
+		frm.set_value("allow_edit", 0);
+		frm.set_value("allow_delete", 0);
+		frm.set_value("show_list", 0);
+	}
+	render_list_settings_message(frm);
+}
+
 function render_list_settings_message(frm) {
 	// render list setting message
-	if (frm.fields_dict["list_setting_message"] && !frm.doc.login_required) {
-		const login_required_label = frappe
-			.get_meta("Web Form")
-			.fields.find((x) => x.fieldname === "login_required").label;
-		const go_to_login_required_field = `
-			<a class="pointer" title="${__("Go to Login Required field")}" href="#">${__(
-			login_required_label
-		)}</a>
+	if (
+		frm.fields_dict["list_setting_message"] &&
+		!frm.doc.login_required &&
+		!frm.doc.key_required
+	) {
+		// @dokos: derive the labels from the Web Form meta rather than hardcoding
+		// English strings, so they follow the (translatable) field labels. Upstream
+		// hardcodes "Login Required"/"Key Required".
+		const field_label = (fieldname, fallback) =>
+			__(
+				frappe.get_meta("Web Form").fields.find((x) => x.fieldname === fieldname)?.label ||
+					fallback
+			);
+		const go_to_access_fields = `
+			<code class="pointer" title="${__("Go to Access Control section")}">
+				${field_label("login_required", "Login Required")}
+			</code>
+			${__("or")}
+			<code class="pointer" title="${__("Go to Access Control section")}">
+				${field_label("key_required", "Key Required")}
+			</code>
 		`;
 		let message = __(
-			"Login is required to see web form list view. Enable {0} to see list settings",
-			[go_to_login_required_field]
+			"Login or a request key is required to see web form list view. Enable {0} to see list settings",
+			[go_to_access_fields]
 		);
 		$(frm.fields_dict["list_setting_message"].wrapper)
 			.html($(`<div class="form-message blue">${message}</div>`))
-			.find("a")
-			.on("click", () => frm.scroll_to_field("login_required"));
+			.find("code")
+			.click(() => frm.scroll_to_field("access_control_section"));
 	} else {
 		$(frm.fields_dict["list_setting_message"].wrapper).empty();
 	}

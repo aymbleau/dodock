@@ -186,13 +186,14 @@ async def _handle_call(
         _emit_result(session, _result(tc, tc.error, is_error=True))
         return
 
-    if before is not None:
-        decision = await _maybe_await(before(tc, ctx))
-        if decision is not None and decision.result is not None:
-            _emit_result(session, _result(tc, decision.result, is_error=decision.is_error))
-            return
-        if decision is not None and decision.args is not None:
-            tc = tc.model_copy(update={"args": decision.args})
+	if before is not None:
+		# `before` hook must return `HookDecision | None` (sync or async), not a raw dict/string
+		decision = await _maybe_await(before(tc, ctx))
+		if decision is not None and decision.result is not None:
+			_emit_result(session, _result(tc, decision.result, is_error=decision.is_error))
+			return
+		if decision is not None and decision.args is not None:
+			tc = tc.model_copy(update={"args": decision.args})
 
     if _needs_confirm(session.config, tc.name, server_tools):
         prompt = await _confirm_prompt(session, tc, server_tools)
@@ -277,17 +278,17 @@ async def _run_one_tool(
 async def _dispatch(
     session: Session, tc: ToolCall, server_tools: dict[str, Tool], ctx: ToolContext
 ) -> ToolResult:
-    try:
-        tool = server_tools.get(tc.name)
-        if tool is not None:
-            out = await tool(**tc.args, ctx=ctx)  # Tool.__call__ validates/coerces args
-            return _result(tc, out.content, is_error=out.is_error, details=out.details)
-        if session.config.callback_url:
-            resp = await _call_client(session, tc, "execute")
-            return _result(tc, resp.get("content", ""), is_error=bool(resp.get("is_error", False)))
-        return _result(tc, f"[unknown tool: {tc.name}]", is_error=True)
-    except Exception as e:  # noqa: BLE001 — tool errors go back to the model, not the floor
-        return _result(tc, f"[tool error: {e}]", is_error=True)
+	try:
+		tool = server_tools.get(tc.name)
+		if tool is not None:
+			out = await tool(**tc.args, ctx=ctx)  # Tool.__call__ validates/coerces args
+			return _result(tc, out.content, is_error=out.is_error, details=out.details)
+		if session.config.callback_url:
+			resp = await _call_client(session, tc, "execute")  # mode can be "execute" or "confirm"
+			return _result(tc, resp.get("content", ""), is_error=bool(resp.get("is_error", False)))
+		return _result(tc, f"[unknown tool: {tc.name}]", is_error=True)
+	except Exception as e:  # noqa: BLE001 — tool errors go back to the model, not the floor
+		return _result(tc, f"[tool error: {e}]", is_error=True)
 
 
 async def _confirm_prompt(session: Session, tc: ToolCall, server_tools: dict[str, Tool]) -> str:

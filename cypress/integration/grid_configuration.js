@@ -7,7 +7,10 @@ context("Grid Configuration", () => {
 		cy.findByRole("tab", { name: "Navbar" }).click();
 		cy.wait(100);
 		cy.get('.frappe-control[data-fieldname="top_bar_items"]').as("table");
-		cy.get("@table").find(".icon-sm").click();
+		// `.icon-sm` matches several icons in a Dodock grid; the column-configure
+		// button is the only `.grid-static-col.pointer` (see add_column_configure_button
+		// in frappe/public/js/frappe/form/grid_row.js).
+		cy.get("@table").find(".grid-static-col.pointer").click();
 		cy.wait(100);
 		cy.get('.frappe-control[data-fieldname="fields_html"]').as("modal");
 		cy.get("@modal").find(".add-new-fields").click();

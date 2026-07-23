@@ -25,7 +25,9 @@ context("List View", () => {
 			win.frappe.route_options = { published: ["=", 0] };
 			win.frappe.set_route("List", "Web Page");
 		});
-		cy.get(".filter-selector .filter-button .button-label").should("contain", "Filters");
+		// Dodock labels the button with the applied filter count, singular for one:
+		// see update_filter_button() in frappe/public/js/frappe/ui/filters/filter_list.js
+		cy.get(".filter-selector .filter-button .button-label").should("contain", "1 filter");
 		cy.window()
 			.its("cur_list.filter_area")
 			.then((filter_area) => {

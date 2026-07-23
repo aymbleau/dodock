@@ -8,6 +8,10 @@ stages:
   - Lint
   - Test
   - Build
+  # UI runs last, on its own: the runner is self-hosted and shared across jobs,
+  # and frappe/tests/test_perf.py asserts a request-throughput floor that was
+  # calibrated without four extra Cypress jobs competing for the same CPU.
+  - UI
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-next"
@@ -66,8 +70,7 @@ tests:
 
 ui_tests:
   image: $DOCLI_IMAGE
-  stage: Test
-  needs: []
+  stage: UI
   parallel: 4
   # New suite in this pipeline: surface failures without blocking merge requests.
   # Flip to blocking once it has been green for a few days.

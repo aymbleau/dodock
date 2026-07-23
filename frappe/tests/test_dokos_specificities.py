@@ -368,6 +368,22 @@ Web Forms (request-key / one-time-link port #39194)
 - The desk Web Form form (// @dokos(file)) derives the Login/Key Required labels of        -> inline // @dokos in
   render_list_settings_message() from the Web Form meta rather than hardcoding English         website/doctype/web_form/web_form.js
   strings, so they follow the translatable field labels. Upstream hardcodes them.
+
+DuckDB sync (snapshot reports)
+- The duckdb type maps cover "Block Editor", a dodock-only fieldtype (the MariaDB map     -> HERE (TestDokosDuckDBBlockEditorFieldtype)
+  carries it tagged `# @dokos`). The whole frappe/database/duckdb/ package came from
+  upstream, whose maps do not know the fieldtype, so the specificity was dropped on
+  arrival with no marker: get_definition(duckdb=True) returns None -> the column is
+  silently omitted from `create table`, and DuckDBTable.get_arrow_schema() indexes
+  get_pyarrow_type_map() unfiltered -> KeyError aborting the whole sync job.
+- sync_data_to_duckdb()'s arrow-streaming body must have its prerequisites present.       -> HERE (TestDokosDuckDBSyncArrowPortIsComplete)
+  Upstream rewrote it in two commits; ft-pr-41199 cherry-picked only the follow-up
+  ("refactor: drop memory heavy objects on each iteration") onto v5-dev, leaving a body
+  that references `pa`, `time`, `timedelta` and `duck_tb.get_arrow_schema()` — none of
+  which existed on this branch. All inside a function body, so nothing failed at import:
+  the background sync job just died with NameError/AttributeError. The parent commit
+  (pyarrow imports, get_pyarrow_type_map(), get_all_columns()/get_arrow_schema(), the
+  pyarrow dependency) is now backported alongside it.
 """
 
 import inspect
@@ -2077,9 +2093,7 @@ class TestDokosCardButtonColorToken(FrappeTestCase):
 
 	def test_card_button_color_carries_dokos_marker(self):
 		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
-		button_color_lines = [
-			line for line in card.splitlines() if "--frappe-card-button-color" in line
-		]
+		button_color_lines = [line for line in card.splitlines() if "--frappe-card-button-color" in line]
 		self.assertTrue(button_color_lines, "card.scss must declare --frappe-card-button-color.")
 		self.assertTrue(
 			any("@dokos" in line for line in button_color_lines),
@@ -2161,11 +2175,7 @@ class TestDokosFormTourButtonOnNewDoc(FrappeTestCase):
 
 	def test_call_site_carries_dokos_marker(self):
 		source = self._toolbar_source
-		call_lines = [
-			line
-			for line in source.splitlines()
-			if "this.add_form_tour_custom_btn()" in line
-		]
+		call_lines = [line for line in source.splitlines() if "this.add_form_tour_custom_btn()" in line]
 		self.assertTrue(call_lines, "no add_form_tour_custom_btn() call site found in toolbar.js.")
 		self.assertTrue(
 			any("@dokos" in line for line in call_lines),
@@ -2452,4 +2462,124 @@ class TestDokosGoogleOAuthCallbackRedirect(FrappeTestCase):
 			location.startswith("/desk"),
 			"@dokos: google_oauth.callback() must fall back to dodock's desk route (/desk), "
 			f"not upstream's /app. Got {location!r}.",
+		)
+
+
+class TestDokosDuckDBBlockEditorFieldtype(FrappeTestCase):
+	"""@dokos: the DuckDB type maps must cover the dodock-only "Block Editor" fieldtype.
+
+	"Block Editor" is a fork-only fieldtype (``frappe/model/__init__.py``); the MariaDB
+	type map carries it explicitly tagged ``# @dokos`` and postgres carries it too. The
+	whole ``frappe/database/duckdb/`` package was ported from upstream, whose type map
+	knows nothing about it, so the specificity was dropped on arrival — with no ``@dokos``
+	marker anywhere to notice.
+
+	Two distinct breakages follow, and the second only appeared with the arrow-streaming
+	sync (#41199 / its parent "refactor: unbuffered sync from mariadb to duckdb"):
+
+	* ``get_definition(..., duckdb=True)`` returns ``None`` for an unmapped fieldtype, so
+	  ``get_column_definitions()`` silently omits the column from ``create table`` — a
+	  Block Editor field is simply absent from the synced duckdb table.
+	* ``DuckDBTable.get_arrow_schema()`` indexes ``get_pyarrow_type_map()`` directly
+	  (``arrow_typemap[v.fieldtype]``) over **all** columns, unfiltered — an unmapped
+	  fieldtype is a hard ``KeyError`` that aborts the whole sync job.
+
+	The two maps must therefore stay in lockstep and cover every ``data_fieldtypes`` entry.
+	"""
+
+	def test_duckdb_type_map_covers_every_dodock_fieldtype(self):
+		from frappe.database.duckdb.database import get_type_map
+		from frappe.model import data_fieldtypes
+
+		missing = sorted(set(data_fieldtypes) - set(get_type_map()))
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: duckdb get_type_map() does not cover the fork's fieldtype(s) "
+			f"{missing} — get_definition() returns None so the column is dropped from "
+			"`create table` and never syncs. 'Block Editor' is dodock-only (see the "
+			"'# @dokos' entry in the MariaDB type map).",
+		)
+
+	def test_duckdb_pyarrow_type_map_covers_every_dodock_fieldtype(self):
+		from frappe.database.duckdb.database import get_pyarrow_type_map
+		from frappe.model import data_fieldtypes
+
+		missing = sorted(set(data_fieldtypes) - set(get_pyarrow_type_map()))
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: duckdb get_pyarrow_type_map() does not cover the fork's fieldtype(s) "
+			f"{missing} — DuckDBTable.get_arrow_schema() indexes this map directly, so any "
+			"doctype carrying such a field raises KeyError and aborts sync_data_to_duckdb().",
+		)
+
+	def test_arrow_schema_builds_for_a_doctype_with_a_block_editor_field(self):
+		"""End-to-end: the KeyError this guard exists for, on a real DuckDBTable."""
+		from frappe.database.duckdb.schema import DuckDBTable
+
+		meta = frappe.get_meta("Note")
+		# resolved *before* patching, otherwise the stub calls itself
+		fields = [
+			*meta.get_fieldnames_with_value(with_field_meta=True),
+			frappe._dict(
+				fieldname="dokos_block_editor_probe",
+				fieldtype="Block Editor",
+				label="Block Editor Probe",
+			),
+		]
+		with patch.object(
+			type(meta),
+			"get_fieldnames_with_value",
+			lambda self, with_field_meta=False: fields,
+		):
+			schema = DuckDBTable("Note").get_arrow_schema()
+
+		self.assertIn(
+			"dokos_block_editor_probe",
+			schema.names,
+			"@dokos: a 'Block Editor' column must reach the arrow schema — the duckdb "
+			"table and the streamed RecordBatch would otherwise disagree on columns.",
+		)
+
+
+class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
+	"""The arrow-streaming duckdb sync must not be cherry-picked half-way.
+
+	``sync_data_to_duckdb()`` was rewritten upstream in two steps: the parent commit
+	introduced the pyarrow streaming path (module imports, ``get_pyarrow_type_map()``,
+	``DuckDBTable.get_arrow_schema()``, the ``pyarrow`` dependency), and #41199 then
+	refactored it to drop memory-heavy objects per iteration. Cherry-picking only the
+	follow-up onto v5-dev left a body referencing ``pa``, ``time``, ``timedelta`` and
+	``duck_tb.get_arrow_schema()`` that nothing defined — ``NameError``/``AttributeError``
+	the moment the background sync job runs, and nothing catches it at import time because
+	it is all inside the function body.
+	"""
+
+	def test_module_defines_every_symbol_the_sync_body_uses(self):
+		from frappe.core.doctype.duckdb_sync import duckdb_sync
+
+		for symbol in ("pa", "time", "timedelta"):
+			self.assertTrue(
+				hasattr(duckdb_sync, symbol),
+				f"duckdb_sync.py uses {symbol!r} inside sync_data_to_duckdb() but never "
+				"imports it — the arrow-streaming port is incomplete (NameError at runtime).",
+			)
+
+	def test_duckdb_table_exposes_get_arrow_schema(self):
+		from frappe.database.duckdb.schema import DuckDBTable
+
+		self.assertTrue(
+			callable(getattr(DuckDBTable, "get_arrow_schema", None)),
+			"sync_data_to_duckdb() calls duck_tb.get_arrow_schema(); DuckDBTable must "
+			"define it (AttributeError at runtime otherwise).",
+		)
+
+	def test_pyarrow_is_declared_in_pyproject(self):
+		toml = Path(frappe.get_app_path("frappe")).parent / "pyproject.toml"
+		self.assertRegex(
+			toml.read_text(encoding="utf-8"),
+			r'"pyarrow~=[\d.]+",',
+			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow at module "
+			"level; it must be a declared dependency.",
 		)

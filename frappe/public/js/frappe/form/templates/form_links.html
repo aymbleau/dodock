@@ -17,7 +17,9 @@
 							{% if (!internal_links[doctype]) { %}
 							<button class="btn btn-new btn-secondary btn-xs icon-btn hidden"
 								data-doctype="{{ doctype }}"
-								data-fieldname="{{ fieldname }}">
+								data-fieldname="{{ fieldname }}"
+								aria-label="{{ __("Add {0}", [__(doctype)]) }}"
+								title="{{ __("Add {0}", [__(doctype)]) }}">
 								<svg class="icon icon-sm"><use href="#icon-plus"></use></svg>
 							</button>
 							{% } %}

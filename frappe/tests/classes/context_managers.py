@@ -93,13 +93,41 @@ def change_settings(doctype, settings_dict=None, /, commit=False, **settings) ->
 	settings.save(ignore_permissions=True)
 	if commit:
 		frappe.db.commit()
-	yield
-	settings = frappe.get_doc(doctype)
-	for key, value in previous_settings.items():
-		setattr(settings, key, value)
-	settings.save(ignore_permissions=True)
-	if commit:
-		frappe.db.commit()
+	_pin_settings_to_current_transaction(doctype)
+
+	try:
+		yield
+	finally:
+		settings = frappe.get_doc(doctype)
+		for key, value in previous_settings.items():
+			setattr(settings, key, value)
+		settings.save(ignore_permissions=True)
+		if commit:
+			frappe.db.commit()
+
+
+# @dokos: Singles that are read through a process local cache, see `frappe.get_system_settings`
+# and `frappe.get_website_settings`.
+_LOCALLY_CACHED_SETTINGS = {
+	"System Settings": "system_settings",
+	"Website Settings": "website_settings",
+}
+
+
+def _pin_settings_to_current_transaction(doctype: str) -> None:
+	"""Serve these settings from this transaction for the rest of the test.
+
+	Settings singles are otherwise served from a client cache shared with every other
+	process connected to the site (in CI, the `bench start` web server and workers).
+	`change_settings` doesn't commit, so any of those processes may regenerate that cache
+	entry from the *pre-change* row at any moment, and the test then reads the old values
+	back — this is what made `TestExtensionValidations.test_allowed_extension` flaky: the
+	allowlist came back empty and extension validation was silently skipped.
+
+	The process local copy is looked up first and cannot be invalidated from the outside.
+	"""
+	if local_attr := _LOCALLY_CACHED_SETTINGS.get(doctype):
+		setattr(frappe.local, local_attr, frappe.get_doc(doctype))
 
 
 @IntegrationTestCase.registerAs(staticmethod)

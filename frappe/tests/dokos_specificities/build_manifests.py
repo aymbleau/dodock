@@ -58,6 +58,11 @@ class TestDokosPackageJson(FrappeTestCase):
 	lockfile passes them all while ``yarn install`` resolves the fork's deps to upstream's
 	versions — or fails to resolve the fork-only ones at all. ``test_yarn_lock_*`` below
 	close that gap: the lockfile must actually cover the fork deps and honour the pins.
+
+	Sixth recurrence — the datatable 1.20.7 bump #41179, same cause yet again. Only the
+	``frappe-datatable`` 1.20.5 -> 1.20.7 bump (package.json + yarn.lock entry) was the
+	PR's own change; the identity, fork deps, ``**/sass`` resolution and every fork pin
+	were collateral. The guards above (7 failures) caught it before it reached develop.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

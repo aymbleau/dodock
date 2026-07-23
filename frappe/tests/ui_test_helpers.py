@@ -6,7 +6,7 @@ from frappe import _
 from frappe.permissions import AUTOMATIC_ROLES
 from frappe.tests.test_helpers import create_test_blog_category
 from frappe.tests.utils import whitelist_for_tests
-from frappe.utils import add_to_date, now
+from frappe.utils import add_to_date, cint, now
 
 UI_TEST_USER = "frappe@example.com"
 
@@ -414,6 +414,28 @@ def insert_doctype_with_child_table_record(name: str | int):
 	insert_child(doc, "Note", "09689DJHAA2431", 0, 0.1, 29, "2021-09-11")
 	insert_child(doc, "Click", "08189DJHAA2431", 1, 0.3, 209, "2020-07-04")
 	insert_child(doc, "Drag", "08189DIHAA2981", 0, 0.7, 342628, "2022-05-04")
+
+	doc.insert()
+
+
+@whitelist_for_tests()
+def insert_doctype_with_many_child_rows(name: str | int, rows: int = 1000):
+	"""Create a parent record carrying `rows` child rows.
+
+	Grid pagination needs a child table long enough to span many pages. Contact's
+	`phone_nos` used to serve that purpose, but Dodock hides the standard grids on
+	the Contact form, so the pagination tests need their own host document.
+	"""
+	title = "Test Grid Pagination"
+	if frappe.get_all(name, {"title": title}):
+		return
+
+	doc = frappe.new_doc(name)
+	doc.title = title
+	doc.append("child_table", {"title": title})
+
+	for index in range(cint(rows)):
+		doc.append("child_table_1", {"data": f"Row {index}"})
 
 	doc.insert()
 

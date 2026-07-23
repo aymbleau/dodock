@@ -1,0 +1,27 @@
+export default {
+	name: "Child Table With Email",
+	actions: [],
+	custom: 1,
+	creation: "2026-07-23 10:00:00.000000",
+	doctype: "DocType",
+	editable_grid: 1,
+	engine: "InnoDB",
+	fields: [
+		{
+			fieldname: "email",
+			fieldtype: "Data",
+			in_list_view: 1,
+			label: "Email",
+			options: "Email",
+		},
+	],
+	links: [],
+	istable: 1,
+	modified: "2026-07-23 10:00:00.000000",
+	modified_by: "Administrator",
+	module: "Custom",
+	owner: "Administrator",
+	permissions: [],
+	sort_field: "creation",
+	sort_order: "ASC",
+};

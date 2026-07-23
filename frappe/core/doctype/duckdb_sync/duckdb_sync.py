@@ -1,6 +1,10 @@
 # Copyright (c) 2026, Frappe Technologies and contributors
 # For license information, please see license.txt
 
+from datetime import time, timedelta
+
+import pyarrow as pa
+
 import frappe
 from frappe import qb
 from frappe.database import get_duckdb

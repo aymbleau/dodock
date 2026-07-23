@@ -1,3 +1,9 @@
+import doctype_with_child_table from "../fixtures/doctype_with_child_table";
+import child_table_doctype from "../fixtures/child_table_doctype";
+import child_table_doctype_1 from "../fixtures/child_table_doctype_1";
+import child_table_with_email from "../fixtures/child_table_with_email";
+import doctype_with_email_child_table from "../fixtures/doctype_with_email_child_table";
+
 const jump_to_field = (field_label) => {
 	cy.get("body")
 		.type("{esc}") // lose focus if any
@@ -28,6 +34,25 @@ context("Form", () => {
 			.its("frappe")
 			.then((frappe) => {
 				return frappe.call("frappe.tests.ui_test_helpers.create_contact_records");
+			})
+			.then(() => {
+				// Dodock hides Contact's standard email_ids/phone_nos grids
+				// (hideStandardTable() in contacts/doctype/contact/contact.js), so the
+				// child-table tests below are hosted on fixture doctypes instead.
+				cy.insert_doc("DocType", child_table_doctype, true);
+				cy.insert_doc("DocType", child_table_doctype_1, true);
+				cy.insert_doc("DocType", doctype_with_child_table, true);
+				cy.insert_doc("DocType", child_table_with_email, true);
+				cy.insert_doc("DocType", doctype_with_email_child_table, true);
+				return cy
+					.window()
+					.its("frappe")
+					.then((frappe) => {
+						return frappe.xcall(
+							"frappe.tests.ui_test_helpers.insert_doctype_with_child_table_record",
+							{ name: doctype_with_child_table.name }
+						);
+					});
 			});
 	});
 
@@ -74,22 +99,22 @@ context("Form", () => {
 		let website_input = "website.in";
 		let valid_email = "user@email.com";
 
-		cy.visit("/desk/contact/new");
-		cy.fill_field("company_name", "Test Company");
+		cy.new_form(doctype_with_email_child_table.name);
+		cy.fill_field("title", `Email Validation ${Date.now()}`);
 
-		cy.get('.frappe-control[data-fieldname="email_ids"]').as("table");
+		cy.get('.frappe-control[data-fieldname="email_rows"]').as("table");
 		cy.get("@table").find("button.grid-add-row").click();
 		cy.get("@table").find('[data-idx="1"]').as("row1");
 
 		cy.get("@row1").click();
-		cy.get("@row1").find("input.input-with-feedback.form-control").as("email_input1");
+		cy.get("@row1").find('[data-fieldname="email"] input').as("email_input1");
 
 		cy.get("@email_input1").type(website_input, { waitForAnimations: false });
 
 		cy.get("@table").find("button.grid-add-row").click();
 		cy.get("@table").find('[data-idx="2"]').as("row2");
 		cy.get("@row2").click();
-		cy.get("@row2").find("input.input-with-feedback.form-control").as("email_input2");
+		cy.get("@row2").find('[data-fieldname="email"] input').as("email_input2");
 		cy.get("@email_input2").type(valid_email, { waitForAnimations: false });
 
 		cy.get("@row1").click();
@@ -109,11 +134,11 @@ context("Form", () => {
 	});
 
 	it("update docfield property using set_df_property in child table", () => {
-		cy.visit("/desk/contact/Test Form Contact 1");
+		cy.visit("/desk/doctype-with-child-table/Test Grid Search");
 		cy.window()
 			.its("cur_frm")
 			.then((frm) => {
-				cy.get('.frappe-control[data-fieldname="phone_nos"]').as("table");
+				cy.get('.frappe-control[data-fieldname="child_table_1"]').as("table");
 
 				// set property before form_render event of child table
 				cy.get("@table")
@@ -121,11 +146,11 @@ context("Form", () => {
 					.invoke("attr", "data-name")
 					.then((cdn) => {
 						frm.set_df_property(
-							"phone_nos",
+							"child_table_1",
 							"hidden",
 							1,
-							"Contact Phone",
-							"is_primary_phone",
+							child_table_doctype_1.name,
+							"check",
 							cdn
 						);
 					});
@@ -133,7 +158,7 @@ context("Form", () => {
 				cy.get("@table").find('[data-idx="1"] .btn-open-row').click();
 				cy.get(".grid-row-open").as("table-form");
 				cy.get("@table-form")
-					.find('.frappe-control[data-fieldname="is_primary_phone"]')
+					.find('.frappe-control[data-fieldname="check"]')
 					.should("be.hidden");
 				cy.get("@table-form").find(".grid-footer-toolbar").click();
 
@@ -144,18 +169,18 @@ context("Form", () => {
 					.invoke("attr", "data-name")
 					.then((cdn) => {
 						frm.set_df_property(
-							"phone_nos",
+							"child_table_1",
 							"hidden",
 							0,
-							"Contact Phone",
-							"is_primary_phone",
+							child_table_doctype_1.name,
+							"check",
 							cdn
 						);
 					});
 
 				cy.get(".grid-row-open").as("table-form");
 				cy.get("@table-form")
-					.find('.frappe-control[data-fieldname="is_primary_phone"]')
+					.find('.frappe-control[data-fieldname="check"]')
 					.should("be.visible");
 				cy.get("@table-form").find(".grid-footer-toolbar").click();
 			});

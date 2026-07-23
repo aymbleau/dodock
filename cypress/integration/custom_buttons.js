@@ -44,6 +44,10 @@ describe(
 			// close the sidebar cause default is expanded
 			cy.get(".body-sidebar-container").then(($sidebar) => {
 				if ($sidebar.hasClass("expanded")) {
+					// Dodock reveals the toggle on hover only (`.body-sidebar:hover
+					// .sidebar-toggle-btn` in scss/desk/sidebar.scss), and CSS :hover
+					// only responds to real events.
+					cy.get(".body-sidebar").realHover();
 					cy.get(".body-sidebar .collapse-sidebar-link").click();
 					cy.get(".body-sidebar-container").should("not.have.class", "expanded");
 				}

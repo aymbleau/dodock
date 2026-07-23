@@ -40,9 +40,11 @@ context("Control Link - link_filters (@dokos)", () => {
 			const args = field.get_search_args("");
 
 			// The bug: `{ ...args.filters, ...parse_filters(...) }` yields {"0": [...]}.
+			// `to.be.an("array")` is what refutes it — chai types the spread result as
+			// "object", not "array". (An assertion that the array has no "0" property
+			// cannot work: every non-empty array has index 0.)
 			expect(args.filters, "filters must stay list-form").to.be.an("array");
 			expect(args.filters).to.deep.equal([["status", "=", "Open"]]);
-			expect(args.filters).to.not.have.property("0");
 		});
 	});
 

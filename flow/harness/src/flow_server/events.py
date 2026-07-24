@@ -44,9 +44,12 @@ class UserMessage(_Event):
 class AssistantMessage(_Event):
     """Final assembled assistant turn (text + any tool calls)."""
 
-    type: Literal["assistant_message"] = "assistant_message"
-    text: str = ""
-    tool_calls: list[ToolCall] = Field(default_factory=list)
+	type: Literal["assistant_message"] = "assistant_message"
+	text: str = ""
+	tool_calls: list[ToolCall] = Field(default_factory=list)
+	# Opaque provider continuation state (for example encrypted Codex reasoning).
+	# Durable so a tool turn can continue after reconnect/restart.
+	provider_data: dict = Field(default_factory=dict)
 
 
 class ToolResult(_Event):

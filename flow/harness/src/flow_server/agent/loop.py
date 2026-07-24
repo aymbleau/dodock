@@ -43,6 +43,7 @@ from flow_server.events import (
     UserMessage,
 )
 from flow_server.model import Model, get_model
+from flow_server.model.resolver import resolve_model_auth
 from flow_server.session.store import Session
 from flow_server.tools import BUILTIN_TOOLS, Tool, ToolContext
 
@@ -122,53 +123,68 @@ async def _loop(
     before_tool_call: BeforeHook | None,
     after_tool_call: AfterHook | None,
 ) -> None:
-    cfg = session.config
-    model = model or get_model(cfg.model, api_key=cfg.api_key, api_base=cfg.api_base)
-    server_tools = _server_tools(session)
-    tool_schemas = [t.to_schema() for t in server_tools.values()] + cfg.client_tools
-    ctx = _make_ctx(session)
+	cfg = session.config
+	if model is None:
+		auth = await resolve_model_auth(
+			cfg.model,
+			session.credentials,
+			explicit_api_key=cfg.api_key,
+			credential_id=cfg.credential_id,
+		)
+		# OAuth providers own their endpoint. Allowing a session-level api_base to
+		# override it could send a bearer token to an attacker-controlled host.
+		api_base = auth.base_url if auth.is_oauth else cfg.api_base or auth.base_url
+		model = get_model(
+			cfg.model,
+			api_key=auth.api_key,
+			api_base=api_base,
+			headers=auth.headers,
+		)
+	server_tools = _server_tools(session)
+	tool_schemas = [t.to_schema() for t in server_tools.values()] + cfg.client_tools
+	ctx = _make_ctx(session)
 
-    output_tokens = 0
-    reason = "max_turns"
-    try:
-        for _ in range(cfg.max_turns):
-            _drain_steering(session)
-            if session.abort.is_set():
-                reason = "aborted"
-                break
+	output_tokens = 0
+	reason = "max_turns"
+	try:
+		for _ in range(cfg.max_turns):
+			_drain_steering(session)
+			if session.abort.is_set():
+				reason = "aborted"
+				break
 
-            assistant, used = await _model_call(session, model, tool_schemas)
-            if assistant is None:
-                reason = "error"
-                break
-            session.messages.append(_assistant_msg(assistant))
-            output_tokens += used
-            if not assistant.tool_calls:
-                reason = "done"
-                break
+			assistant, used = await _model_call(session, model, tool_schemas)
+			if assistant is None:
+				reason = "error"
+				break
+			session.messages.append(_assistant_msg(assistant))
+			output_tokens += used
+			if not assistant.tool_calls:
+				reason = "done"
+				break
 
-            pending: list[PendingCall] = []
-            for tc in assistant.tool_calls:
-                await _handle_call(
-                    session, tc, server_tools, ctx, before_tool_call, after_tool_call, pending
-                )
-            if pending:  # non-gated tools already ran; now wait for approval
-                session.publish(ApprovalRequired(calls=pending))
-                reason = "paused"
-                break
+			pending: list[PendingCall] = []
+			for tc in assistant.tool_calls:
+				await _handle_call(
+					session, tc, server_tools, ctx, before_tool_call, after_tool_call, pending
+				)
+			if pending:  # non-gated tools already ran; now wait for approval
+				session.publish(ApprovalRequired(calls=pending))
+				reason = "paused"
+				break
 
-            if output_tokens >= cfg.max_output_tokens:
-                reason = "budget"
-                break
-            if session.abort.is_set():
-                reason = "aborted"
-                break
-    except Exception as e:  # noqa: BLE001 — surface any loop failure as an event, never crash the daemon
-        session.publish(RunError(message=f"{type(e).__name__}: {e}"))
-        session.publish(RunEnded(reason="error"))
-        return
+			if output_tokens >= cfg.max_output_tokens:
+				reason = "budget"
+				break
+			if session.abort.is_set():
+				reason = "aborted"
+				break
+	except Exception as e:  # noqa: BLE001 — surface any loop failure as an event, never crash the daemon
+		session.publish(RunError(message=f"{type(e).__name__}: {e}"))
+		session.publish(RunEnded(reason="error"))
+		return
 
-    session.publish(RunEnded(reason=reason))
+	session.publish(RunEnded(reason=reason))
 
 
 async def _handle_call(
@@ -366,17 +382,19 @@ def _drain_steering(session: Session) -> None:
 
 
 def _assistant_msg(msg: AssistantMessage) -> dict:
-    out: dict = {"role": "assistant", "content": msg.text or None}
-    if msg.tool_calls:
-        out["tool_calls"] = [
-            {
-                "id": tc.id,
-                "type": "function",
-                "function": {"name": tc.name, "arguments": json.dumps(tc.args)},
-            }
-            for tc in msg.tool_calls
-        ]
-    return out
+	out: dict = {"role": "assistant", "content": msg.text or None}
+	if msg.provider_data:
+		out["provider_data"] = msg.provider_data
+	if msg.tool_calls:
+		out["tool_calls"] = [
+			{
+				"id": tc.id,
+				"type": "function",
+				"function": {"name": tc.name, "arguments": json.dumps(tc.args)},
+			}
+			for tc in msg.tool_calls
+		]
+	return out
 
 
 def _tool_msg(result: ToolResult) -> dict:

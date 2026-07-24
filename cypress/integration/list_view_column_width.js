@@ -13,6 +13,11 @@ function openListSettings() {
 	cy.get(".menu-btn-group button").click({ force: true });
 	cy.get(".dropdown-menu li").filter(":visible").contains("List Settings").click();
 	cy.get(".modal-dialog").should("contain", `${DOCTYPE} List View Settings`);
+	// The dialog's contents render ~200 ms before Bootstrap fires `shown.bs.modal`
+	// and pulls focus onto the modal itself. Typing in that window loses keystrokes,
+	// which silently turned "180" into "150180" (clamped to the 400 px cap). Waiting
+	// for the modal to take focus is the observable form of `shown.bs.modal`.
+	cy.document().its("activeElement").should("have.class", "modal");
 }
 
 // Helper — reset List View Settings to a clean, known state before each test.
@@ -74,8 +79,10 @@ context("List View — Column Widths", () => {
 		// Scope to the modal to avoid ambiguous matches outside the dialog
 		cy.get(".modal-dialog")
 			.find('[data-fieldname="module"] input.form-control')
+			.should("have.value", "150")
 			.clear()
-			.type("180");
+			.type("180")
+			.should("have.value", "180");
 
 		cy.findByRole("button", { name: "Save" }).click();
 

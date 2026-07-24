@@ -266,6 +266,14 @@ def load():
 
 def get_system_settings(key: str):
 	"""Return the value associated with the given `key` from System Settings DocType."""
+	# @dokos: the database is still being bootstrapped and has no schema yet, so reading
+	# System Settings would query a missing `tabDocType`. The resulting ProgrammingError is
+	# swallowed by Database.connect(), but not before Database.sql() dumps a stack trace under
+	# developer_mode, making a healthy `bench new-site` look like it crashed. Skip the lookup
+	# so callers use their own defaults instead (get_system_timezone() returns UTC).
+	if frappe.flags.in_install_db:
+		return
+
 	if not (system_settings := getattr(frappe.local, "system_settings", None)):
 		try:
 			system_settings = frappe.client_cache.get_doc("System Settings")

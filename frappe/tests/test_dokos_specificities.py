@@ -235,6 +235,16 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
 
+Site bootstrap (new-site output)
+- get_system_settings() returns early for the `frappe.flags.in_install_db` window        -> HERE (TestDokosSystemSettingsDuringBootstrap)
+  (`# @dokos`) so nothing queries the database while `bootstrap_database()` is still
+  importing the schema. `Database.connect()` reads the time zone on every connection,
+  and on a freshly created (empty) database that lookup hits a missing `tabDocType`:
+  upstream only guards DoesNotExistError, so the ProgrammingError reaches
+  `Database.sql()`, which prints a full stack trace under developer_mode before
+  `connect()` swallows it — a healthy `bench new-site` looks like it crashed, and the
+  bootstrap connection keeps the server's default timezone instead of UTC.
+
 Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
@@ -660,7 +670,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosAppScreenPermissionCallback,
-                          TestDokosOutOfRangeIntSerialization
+                          TestDokosOutOfRangeIntSerialization,
+                          TestDokosSystemSettingsDuringBootstrap
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
   cli_commands.py      -> TestDokosTranslateCommands
@@ -733,6 +744,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSubmitLifecycle,
+	TestDokosSystemSettingsDuringBootstrap,
 )
 from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
@@ -809,6 +821,7 @@ __all__ = [
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
+	"TestDokosSystemSettingsDuringBootstrap",
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",

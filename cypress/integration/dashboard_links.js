@@ -34,8 +34,8 @@ context("Dashboard links", () => {
 		cy.get('[data-doctype="Contact"]').should("contain", "Contact");
 
 		//Adding a new contact
-		cy.get('.document-link-badge[data-doctype="Contact"]').click();
-		cy.wait(300);
+		// The badge is a link straight to the filtered list in Dodock; the "add"
+		// affordance is the icon button on the connection card itself.
 		cy.findByRole("button", { name: "Add Contact" }).should("be.visible");
 		cy.findByRole("button", { name: "Add Contact" }).click();
 		cy.get('[data-doctype="Contact"][data-fieldname="first_name"]').type("Admin");
@@ -44,7 +44,7 @@ context("Dashboard links", () => {
 
 		//To check if the counter for contact doc is "2" after adding additional contact
 		cy.select_form_tab("Connections");
-		cy.get('[data-doctype="Contact"] > .count').should("contain", "2");
+		cy.get('.connection-card[data-doctype="Contact"] .count').should("contain", "2");
 		cy.get('[data-doctype="Contact"]').contains("Contact").click();
 
 		//Deleting the newly created contact
@@ -64,7 +64,9 @@ context("Dashboard links", () => {
 	it("Report link in dashboard", () => {
 		cy.visit(`/desk/user/${cy.config("testUser")}`);
 		cy.select_form_tab("Connections");
-		cy.get('.document-link[data-doctype="Contact"]').contains("Contact");
+		// Dodock renders connections as cards (form_links.html); `.document-link`
+		// survives only for report links, see report_links.html.
+		cy.get('.connection-card[data-doctype="Contact"]').contains("Contact");
 		cy.window()
 			.its("cur_frm")
 			.then((cur_frm) => {
@@ -86,7 +88,7 @@ context("Dashboard links", () => {
 		cy.fill_field("title", "Test Linking");
 		cy.findByRole("button", { name: "Save" }).click();
 
-		cy.get(".document-link .btn-new").click();
+		cy.get(".connection-card .btn-new").click();
 		cy.get(
 			'.frappe-control[data-fieldname="child_table"] .rows .data-row .col[data-fieldname="doctype_to_link"]'
 		).should("contain.text", "Test Linking");

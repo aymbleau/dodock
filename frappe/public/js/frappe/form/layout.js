@@ -530,8 +530,11 @@ frappe.ui.form.Layout = class Layout {
 
 				if (df.collapsible_depends_on) {
 					collapse = !this.evaluate_depends_on_value(df.collapsible_depends_on);
-				} else {
-					// @dokos: Persist collapsed state
+				} else if (!this.grid_row) {
+					// @dokos: Persist collapsed state — on main forms only. A grid row
+					// form is a transient sub-form reused across rows, so restoring the
+					// state a previous row was left in would leak between rows; reopening
+					// a row must show sections in their configured state.
 					const stored = localStorage.getItem(section.get_section_localstorage_key());
 					if (typeof stored === "string" && stored.length > 0) {
 						collapse = stored === "1";

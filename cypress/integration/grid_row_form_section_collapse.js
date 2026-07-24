@@ -33,7 +33,10 @@ context("Grid Row Form Section Collapse", () => {
 	// `notes` depends on `description`, so it turns visible only once the row has
 	// been refreshed — without waiting for it the assertions below race the refresh.
 	const type_description = () => {
-		cy.get("@description").type("Hello").blur();
+		// Commit with an explicit `change` rather than `.blur()`: the row form can
+		// steal focus back to the first field, and `cy.blur()` throws if its subject
+		// is no longer the focused element.
+		cy.get("@description").type("Hello").trigger("change");
 		cy.get("@row-form").find('.frappe-control[data-fieldname="notes"]').should("be.visible");
 	};
 

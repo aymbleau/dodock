@@ -57,12 +57,32 @@ def test_credential_store_api_key_and_metadata(tmp_path):
 	assert store.list()[0].type == "api_key"
 
 
+def test_credential_store_api_key_and_metadata(tmp_path):
+	store = CredentialStore(str(tmp_path / "creds.json"))
+	store.set_api_key("anthropic", " sk-test ")
+
+	assert store.get("anthropic") == ApiKeyCredential(key="sk-test")
+	assert store.get_api_key("anthropic").key == "sk-test"
+	assert store.get_oauth("anthropic") is None
+	assert store.list()[0].provider_id == "anthropic"
+	assert store.list()[0].type == "api_key"
+
+
 def test_credential_store_file_is_0600(tmp_path):
     path = tmp_path / "sub" / "creds.json"
     store = CredentialStore(str(path))
     store.set("codex", OAuthCredential(access="a", refresh="r", expires=1))
     assert oct(os.stat(path).st_mode & 0o777) == "0o600"
     assert oct(os.stat(path.parent).st_mode & 0o777) == "0o700"
+
+
+def test_credential_store_repairs_file_permissions(tmp_path):
+	path = tmp_path / "creds.json"
+	path.write_text('{"openai":{"type":"api_key","key":"secret"}}')
+	path.chmod(0o644)
+
+	assert CredentialStore(str(path)).get_api_key("openai").key == "secret"
+	assert oct(os.stat(path).st_mode & 0o777) == "0o600"
 
 
 def test_credential_store_repairs_file_permissions(tmp_path):

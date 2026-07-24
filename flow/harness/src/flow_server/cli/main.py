@@ -37,6 +37,19 @@ def main() -> None:
 	p_logout = sub.add_parser("logout", help="remove a saved provider credential")
 	p_logout.add_argument("provider")
 
+	p_login = sub.add_parser("login", help="save an API key or sign in with OAuth")
+	p_login.add_argument("provider", nargs="?")
+	p_login.add_argument(
+		"--manual",
+		action="store_true",
+		help="print the OAuth URL and accept a pasted callback URL",
+	)
+
+	sub.add_parser("providers", help="show provider authentication status")
+
+	p_logout = sub.add_parser("logout", help="remove a saved provider credential")
+	p_logout.add_argument("provider")
+
 	args = parser.parse_args()
 	try:
 		if args.cmd == "serve":

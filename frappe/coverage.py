@@ -50,6 +50,46 @@ FRAPPE_EXCLUSIONS = [
 ] + TESTED_VIA_CLI
 
 
+def get_app_coverage_config(source_path: str) -> tuple[str | None, list[str]]:
+	"""@dokos: let an app declare its own coverage exclusions in its pyproject.toml.
+
+	Only ``FRAPPE_EXCLUSIONS`` drops test code, and it is applied to the ``frappe`` app
+	alone, so every other app reports its own tests, patches and declarative config as
+	production coverage. An app cannot fix that in ``[tool.coverage.run] omit`` either:
+	the explicit ``omit=`` argument passed to ``Coverage()`` overrides the config file
+	instead of merging with it. Read the app's own config here so the caller can merge it.
+
+	Returns ``(config_file, omit_patterns)``, both empty unless the app actually declares
+	a ``[tool.coverage]`` table.
+	"""
+	import os
+	import tomllib
+
+	config_file = os.path.join(source_path, "pyproject.toml")
+	if not os.path.exists(config_file):
+		return None, []
+
+	try:
+		with open(config_file, "rb") as f:
+			config = tomllib.load(f)
+	except (OSError, tomllib.TOMLDecodeError):
+		return None, []
+
+	coverage_config = config.get("tool", {}).get("coverage")
+	if not coverage_config:
+		# Coverage() raises ConfigError on an explicitly named config file that carries no
+		# coverage settings, and most apps' pyproject.toml has no [tool.coverage] table.
+		return None, []
+
+	# coverage.py absolutizes any pattern that does not start with a wildcard against the
+	# *current directory* (the bench), so anchor app-relative patterns to the app itself.
+	omit = [
+		pattern if pattern.startswith(("*", "?", "/")) else os.path.join(source_path, pattern)
+		for pattern in coverage_config.get("run", {}).get("omit") or []
+	]
+	return config_file, omit
+
+
 class CodeCoverage:
 	"""
 	Context manager for handling code coverage.
@@ -78,7 +118,12 @@ class CodeCoverage:
 			if self.app == "frappe":
 				omit.extend(FRAPPE_EXCLUSIONS)
 
+			# @dokos: honour the tested app's own [tool.coverage] configuration
+			config_file, app_omit = get_app_coverage_config(source_path)
+			omit.extend(app_omit)
+
 			self.coverage = Coverage(
+				config_file=config_file or True,
 				source=[source_path],
 				omit=omit,
 				include=STANDARD_INCLUSIONS,

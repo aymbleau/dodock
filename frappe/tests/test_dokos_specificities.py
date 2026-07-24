@@ -220,2366 +220,365 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- The DocField schema itself keeps the Data Retention fields                          -> HERE (TestDokosDocFieldData
+  (data_retention_section + is_personal_identification_data, origin 731e76a5f4).          RetentionSchema)
+  The Attachment Gallery port #40781 re-imported docfield.json from upstream and
+  deleted both field *definitions* while leaving them in field_order (broken schema);
+  after migrate the tabDocField column and every stored flag would be dropped, so
+  DataRetentionPolicy.get_pii_fields() could never anonymize anything again. Also
+  guards field_order against orphan entries generally.
+
+Emails (transactional templates)
+- The standard email masthead (templates/emails/standard.html) falls back to Dokos       -> HERE (TestDokosEmailMastheadBranding)
+  branding when no custom brand logo / site_url is configured: the link defaults to
+  https://dokos.io and the logo to /assets/frappe/images/dokos-logo.png. Both are plain
+  Jinja fallbacks with no @dokos marker, so the espresso email redesign (frappe#41026)
+  reverted them to Frappe's (frappeframework.com / frappe-framework-logo.svg) — a Mode-B
+  clobber that renders fine but ships Frappe branding on a dokos email. Restored +
+  re-tagged inline with a {# @dokos #} marker.
+
+Fieldtypes (fork-only "Block Editor" control)
+- "Block Editor" stays selectable: present in the fieldtype Select options of         -> HERE (TestDokosBlockEditor
+  DocField, Custom Field and Customize Form Field, and in                                  Fieldtype)
+  frappe.model.data_fieldtypes. The Attachment Gallery port #40781 replaced all
+  three options lists with upstream's (adding "Attachment Gallery") and silently
+  dropped "Block Editor" — a JSON options list carries no @dokos marker. The Python
+  tuple and model.js (`// @dokos`) kept it, so the type would render but be
+  impossible to pick in any field-type picker (and the next typing regeneration
+  would drop it from the DF.Literal blocks).
+
+Form sidebar attachments (configurable attachments folder) — JS, source-read guard
+- Attachments.new_attachment() uploads into frappe.boot.attachments_folder (the       -> HERE (TestDokosAttachments
+  File flagged is_attachments_folder; boot.py `# @dokos`), never upstream's                FolderUpload)
+  hardcoded "Home/Attachments", which does not exist on a dokos site (v4 patch
+  rename_home_and_attachments_folders). The Attachment Gallery port #40781 rewrote
+  new_attachment() against upstream and restored the hardcoded literal (stripping
+  the `// @dokos` marker) -> every sidebar and gallery-control upload lands in a
+  non-existent folder path. Restored + re-tagged with a why-comment.
+
+Migrations (patches.txt fork patch block)
+- patches.txt keeps the dokos [pre_model_sync] block (21 frappe.patches.dokos.* entries     -> HERE (TestDokosPatchesTxt)
+  wrapped in `# @dokos` markers). The List Layout port #40105 added two rename_list_*
+  patches right above the block; its merge commit d4e735367d resolved the conflict by
+  deleting the entire dokos block -> a fresh install / migrate silently skips every dokos
+  pre_model_sync migration. Restored verbatim from the PR head.
+- patches.txt keeps its fork-specific [post_model_sync] tail (workspace sidebar migration,   -> HERE (TestDokosPatchesTxt,
+  SQLite sequence table, notification-log backfills). These carry no `# @dokos` marker —        test_dokos_post_model_
+  they look like plain upstream v16_0 entries — so the if_owner port #40291 (commit             sync_patches_present)
+  b0a3f28f28) deleted seven of them as collateral while appending its own single patch to
+  the tail, and also stripped the file's trailing newline. A fresh migrate would never build
+  the workspace sidebar nor create the SQLite sequence table. Restored + now guarded.
+
+Permissions (the fork-only `mask` right at permlevel > 0)
+- `mask` is a Dodock-only DocPerm right (origin de9df47c95): a DocField flagged `mask` is    -> HERE (TestDokosMaskRight
+  blanked out unless the user's role holds `mask` at that field's permlevel                      SurvivesPermlevelCollapse)
+  (Meta.get_masked_fields -> get_permlevel_access(permission_type="mask")). It is absent
+  from upstream's `std_rights`, so nothing upstream knows it exists. The if_owner port
+  #40291 clears `if_owner` above permlevel 0 (correct) and then collapsed the resulting
+  duplicate rows by *exact value equality* — but two level-N rows for one role routinely
+  differ by exactly one right (granting `mask` to owners is precisely that shape), so both
+  survived the dedup and then collided in check_double() once if_owner was equalized ->
+  ValidationError "Only one rule allowed with the same Role, Level and If Owner" made the
+  DocType unsaveable and would fail `bench migrate`. Fixed by unioning the group's rights
+  (access-preserving: get_permlevel_access already ORs each right across rows), matching
+  what the clear_if_owner_above_permlevel_zero patch does to the stored data.
+
+List view (saved layouts dropdown) — JS, guarded via source-read test
+- The Saved Layouts inner-button shows the *active layout name* rather than the static    -> HERE (TestDokosListLayoutActiveLabel)
+  group label: update_active_filter_label() rewrites the button text through the
+  `.inner-group-button[data-label=...] button` selector (origin 4b61cd0357, "show active
+  filter label on btn when applying saved filter"). The whole method is a dokos addition —
+  upstream leaves the button showing the group label. The List Filter -> List Layout
+  rewrite (#40105) split list_filter.js into list_filter/* service files; the behaviour
+  survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
+  stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
+
+Kanban board (JS, guarded via source-read tests)
+- The Kanban `store` is a module-level singleton shared by every board instance (vuex       -> HERE (TestDokosKanban
+  until the pinia port #41170; its `watch_store()` adapter keeps vuex-watch semantics),         WatcherTeardown)
+  so a store watcher outlives the board that registered it. Two fork commits fix the leak:
+  9c8e3aac3e added `self.unwatchers` + the per-column `self.unwatch` handle, and 8a5d1abc87
+  added the module-level `active_board` so an *abandoned* board (re-render / board switch)
+  is torn down too. None of it is marked, and upstream has no equivalent. The pagination
+  port #40343 rewrote the region against upstream's copy: it resurrected upstream's pre-fix
+  `columns_unwatcher` and dropped `let active_board`, `self.teardown()`, the column teardown
+  in make_columns() and the column's `self.unwatch` — while KEEPING the
+  `active_board && active_board.teardown()` call site. The bundle is an ES module (strict
+  mode), so reading the undeclared `active_board` is a ReferenceError on the FIRST init() ->
+  the Kanban board does not render at all. Restored + re-tagged.
+- An unset column indicator falls back to *beige*, not upstream's gray: `Beige` is the      -> HERE (TestDokosKanban
+  default of Kanban Board Column.indicator, a fork-only entry in that field's options,          IndicatorDefault)
+  and `--bg-beige` is a dodock token (origin d3260d1bf0). #40343 added three NEW default
+  sites all written against upstream (`|| "gray"`): map_kanban_board_columns(), the
+  make_columns() fast path and apply_column_indicator(). The pre-existing `|| "beige"` kept
+  its `// @dokos` marker and so passed a marker grep — but map_kanban_board_columns() runs
+  UPSTREAM of it and coerces the value to "gray" first, leaving the marked line inert. This
+  is the Mode-B shape worth remembering: the marker survives, the behaviour does not.
+
+Bench CLI commands (translate)
+- frappe.commands.translate keeps `cleanup-translations` (--app/--lang, APP_MAPPING       -> HERE (TestDokosTranslateCommands)
+  fork app-name mapping) distinct from the deprecated `import-translations` stub. The
+  click.Path argument port #40202 clobbered the cleanup_translations decorator into a
+  second `@click.command("import-translations")`; since bench keys commands by name
+  (bench_helper.get_app_commands: ret[command.name] = command), the duplicate silently
+  overwrote the stub and removed `cleanup-translations` from the CLI. Re-tagged inline
+  with a why-comment in frappe/commands/translate.py.
+
+Test runner coverage config (frappe.coverage)
+- CodeCoverage honours the tested app's own `[tool.coverage]` table via                    -> HERE (TestDokosAppCoverageConfig)
+  get_app_coverage_config() (`# @dokos`). FRAPPE_EXCLUSIONS — the list that drops
+  `*/tests/*` — is applied only when the app under test *is* frappe, and the explicit
+  `omit=` passed to Coverage() overrides the config file instead of merging with it, so
+  no other app could opt out: every one of them reported its own test code, patches and
+  declarative config (hooks.py) as production coverage. Two details are load-bearing and
+  guarded: app patterns are anchored to the app dir (coverage.py absolutizes non-wildcard
+  patterns against the cwd, i.e. the bench), and a pyproject with no `[tool.coverage]`
+  table must yield no config_file (Coverage() raises ConfigError on a specified file that
+  sets nothing — the case for nearly every app). A port of frappe/coverage.py that drops
+  this silently inflates every app's reported percentage again.
+
+Translation (frappe.utils.translations._())
+- _() keys contextual translations `message:::context`, where upstream uses a single         -> HERE (TestDokosTranslation
+  colon (`# @dokos`). `:::` is the fork-wide separator: translate.py writes it when it          ContextKey)
+  loads the .po/.mo catalogs (get_all_translations, get_messages_from_*) and translate.js
+  looks it up client-side. A port that "simplifies" _() back to upstream's `:` misses every
+  contextual entry and silently falls back to the context-free translation.
+- NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
+  for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
+  was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)
+  and local.session, and nothing ever unsets them, which is why the dangling get_user_lang
+  left behind by #33283 never raised in production. Requests get their language from
+  auth.set_lang()/Session.resume; background jobs get it from set_user_lang(job.user) on the
+  first _() (upstream #40637). Reverted to upstream's `lang or "en"`.
+
+Connected App / OAuth (token refresh resilience + Google offline access)
+- ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py
+  no stored refresh_token: it logs the actionable title "Token Refresh Error: no          (TestConnectedApp,
+  refresh token stored" and returns None instead of letting oauthlib raise, so the         integrations/doctype/
+  email scheduler's connection handler can auto-disable the account (origin: dokos          connected_app/)
+  graceful-degradation feature). The concurrency port #40399 wrapped the refresh in a
+  filelock and dropped the whole `if not refresh_token:  # @dokos` block; a bare except
+  still returned None but logged only a generic "Token Refresh Error" traceback, losing
+  the actionable guidance. Restored inside the lock + re-tagged; guarded by
+  test_get_active_token_without_refresh_token (asserts the specific Error Log title,
+  scoped to the app's per-test name so a stale log can't pass it).
+- The Google offline-access defaults (access_type=offline / prompt=consent injected      -> test_connected_app.py
+  for Google Connected Apps, in validate() and get_authorization_query_params(); # @dokos)  (test_google_offline_*,
+  survive in connected_app.py, but #40399 deleted their two regression tests. Restored.     test_authorization_*)
+- tearDown's `time.sleep(2)  # @dokos` (lets the live OAuth server settle between tests)  -> test_connected_app.py
+  survived but #40399 removed its `import time` -> NameError in *every* test in the file.    (inline import time # @dokos)
+  Restored the import.
+
+OAuth2 provider (endpoints, token storage, M2M grant, consent screen)
+- frappe/integrations/oauth2.py must import cleanly.  The #40770 port cherry-picked        -> HERE (TestOAuth2ModuleImports)
+  upstream commits that `import get_oauth_token_hash`, but the commit *defining* it
+  (upstream ca7d104bca "fix(oauth): hash bearer tokens at rest") was never ported. The
+  dangling import is evaluated at module import time, so it raised ImportError and took
+  down *every* OAuth2 endpoint on the fork — authorize, get_token, revoke_token,
+  openid_profile, introspect_token, register_client and the .well-known metadata routes.
+  Fixed by porting the missing feature (below), not by deleting the import.
+- OAuth Bearer Tokens are stored hashed at rest (sha256): `before_insert` digests         -> HERE (TestOAuthBearerTokenHashing)
+  access_token/refresh_token, autoname moved from `field:access_token` to `hash` (the         + test_oauth_bearer_token.py
+  row was previously *named* after the plaintext token), and every lookup in oauth.py /        + patches/v16_0/
+  auth.py / oauth2.py hashes the incoming token first. Ported from ca7d104bca with the           hash_oauth_bearer_tokens.py
+  migration patch for existing sites. Reverting any single lookup to a plaintext/`name`
+  filter silently stops resolving tokens -> "invalid token" on live integrations.
+- The `@dokos` machine-to-machine `client_credentials` grant (Dokops Bridge Proxy) in     -> HERE (TestDokosClientCredentialsGrant)
+  OAuthWebRequestValidator.validate_grant_type: verifies the client secret itself with
+  hmac.compare_digest (authenticate_client only *loads* the client, it does not prove
+  secret possession) and binds the issued token to the client's configured service user.
+  Upstream allows only authorization_code / refresh_token / password, so any rewrite of
+  validate_grant_type will drop this branch.
+- The OAuth consent screen translates the app name and each requested scope               -> HERE (TestDokosOAuthConsentTranslation)
+  (`_(client_id)`, `_(detail.title())`; origin 9a9d4b9b04 "Translate OAuth confirmation       + inline {# @dokos #} in
+  details" — upstream renders both raw). Carried no marker, so the #40770 espresso               templates/includes/
+  rewrite of the whole template preserved it only by luck. Re-tagged inline.                     oauth_confirmation.html
 
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
-  override (desk/desktop.scss) that dokos had deliberately disabled, and switched the        (kept Espresso); no longer
-  highlight.js code theme tomorrow-night-blue -> tomorrow. Maintainer accepted these as      a tracked dokos specificity
-  intended Espresso behaviour — recorded here so the decision is auditable, not guarded.
+  override (desk/desktop.scss) that dokos had deliberately disabled. Maintainer accepted      (kept Espresso); not
+  these as intended Espresso behaviour — recorded here so the decision is auditable.          guarded.
+- The highlight.js code theme tomorrow-night-blue was briefly switched to tomorrow by       -> HERE (TestDokosDeskTheme,
+  #40139, but tomorrow.css does NOT ship in highlight.js v11 → build breakage. Restored        test_desk_bundle_uses_
+  as a dokos specificity in 542adb754d and re-dropped by #40755 (generic utilities            shipping_highlight_theme)
+  rewrote the bundle tail). Now guarded: the theme must stay tomorrow-night-blue.
+- .text-ink-gray-7 was removed from espresso/_typography.scss by #40755 but is now          -> not a regression
+  regenerated by common/utilities.scss (.text-ink-gray-1..9), so the removal is benign.       (superseded, not guarded)
 
-Desk boot (Desktop Icon permissions — App icon permission helper)
-- desktop_icon.get_desktop_icons() inlines the per-icon permission check and resolves       -> HERE (TestDokosDesktopIconAppPermission)
-  App-type icons through the module-level helper check_app_permission(label, app). The
-  whole Desktop Icon doctype is a dokos specificity (removed from upstream frappe), so it
-  carries no @dokos marker. The "respect roles for desktop icons" port (MR !9526, commit
-  830033e179) applied only the call-site half of the develop refactor (5817414d92): it
-  kept `check_app_permission(s.label, s.app)` in get_desktop_icons but dropped the
-  module-level `def check_app_permission(label, app)` (the only same-name definitions left
-  were the now-dead `is_permitted`/`check_app_permission(self)` methods) -> NameError on
-  every desk boot (boot.py calls get_desktop_icons(bootinfo=bootinfo)) as soon as an
-  App-type icon is processed. Restored the module-level helper + removed the dead methods.
-- get_desktop_icons() hides a Workspace Sidebar icon whose sidebar exposes only Section     -> HERE (TestDokosDesktopIconSidebarVisibility)
-  Break items (the user is allowed none of the real links). get_sidebar_items always
-  appends Section Break items, so a non-empty items list is NOT proof the user can see
-  anything — DesktopIcon.is_permitted's original rule was "items empty OR all Section
-  Break => hide". The "respect roles for desktop icons" port (830033e179) reduced this to
-  `bool(items)`, surfacing icons that open effectively-empty sidebars for role-restricted
-  users. Restored + re-tagged inline (`# @dokos`) in get_desktop_icons.
-
-Desk workspace view (workspace.js — reconciled against frappe version-16)
-- workspace.js carries fork deltas over version-16. Backend invariants guarded HERE; the         -> HERE (TestDokosWorkspaceCustomizations)
-  JS-only behaviour is guarded by inline `// @dokos` markers (a bench unit test cannot drive         + inline // @dokos in
-  the editor UI): get_pages() -> get_workspace_sidebar_items (Dokos sidebar architecture, not          public/js/frappe/views/
-  upstream get_workspaces); instance-scoped this.workspace_actions_button + .remove() (no             workspace/workspace.js
-  duplicate ellipsis button on repeated edit->save); a "New" item in the desktop ellipsis menu;
-  the Color field replacing the indicator_color Select (backed by Workspace.color; the now-dead
-  indicator_colors array was removed); the summary_card editorjs block; the "Administration"
-  default page; and context-scoped set_title(__(title, null, "Workspace")). The port that added
-  version-16's is_mobile menu restructure (1ea2812142) left a JS SyntaxError in the ellipsis
-  create_menu (orphaned condition: + stray brace); repaired to match version-16's structure.
-
-Document follow
-- follow_document() accepts `throw` and toasts instead of failing silently (origin           -> HERE (TestDokosFollowDocumentThrow)
-  19aa682a72), so the desk Follow button can tell the user why following did not
-  happen while server-side auto-follow stays quiet. The auto-assignment backport
-  #40765 dropped the parameter from both signatures while leaving the four
-  `if throw:` guards in the body -> NameError on every early-return path.
-- The Document Follow row is inserted with ignore_permissions=True unconditionally         -> HERE (TestDokosFollowDocumentIgnorePermissions)
-  (origin dodock!9146). Only System Manager / Desk User hold create on Document
-  Follow, so gating the insert on the session user's permission breaks every
-  auto-follow path a Website User can reach (insert / like / comment / share) with
-  a PermissionError that aborts the triggering operation. The same #40765 backport
-  rewrote the insert as doc.save(ignore_permissions=ignore_permissions), and the
-  whitelisted follow_document() passes False — upstream only bypasses on the
-  assignment path, the fork bypasses on all of them.
-
-Web Form fixtures (request-data)
-- The "request-data" Web Form keeps the fork's public-facing routing and wording:               -> HERE (TestDokosRequestDataWebForm)
-  success_url "/" (the form is login_required: 0 — upstream's "/desk" dumps an anonymous
-  requester on the login-gated desk), title "Personal Data Download Request" and
-  button_label "Send". Upstream has had "/desk" / "Request Data" for years, so any port
-  that re-serializes this fixture drags them in. The "keep response agnostic" port (#40815)
-  did exactly that: its cherry-pick took upstream's whole file, keeping only button_label.
-  Web Form / DocType JSON fixtures carry no @dokos marker — the divergence is invisible to a
-  marker grep, so it is asserted here. The agnostic success_message *is* the port's intent
-  and is asserted as kept, so this guard cannot be "fixed" by reverting the port.
-
-DocType export (deferred file writes)
-- DocType.on_update defers the developer-mode file writes (export_doc /                     -> HERE (TestDokosDeferredDocTypeExport)
-  make_controller_template / set_base_class_for_controller / export_types_to_controller)
-  to request.after_response, so the client can sync the saved doc before the files are
-  written (origin 2bd8ddcfea). The module-change warning port (#40536) was written against
-  an export block that still called the four exporters inline, and its cherry-pick replaced
-  the whole block with that older form -> every DocType save in developer mode writes its
-  files inside the request again. warn_on_module_change() must stay *outside* the deferred
-  closure: msgprint() only reaches the client while the response is still being built.
-
-Translations in background jobs
-- A deliberate language override owns frappe.local.lang for as long as it is in force:      -> HERE (TestDokosJobLanguageResolution)
-  print_language(...) (the Email Queue worker renders attachments through it, so an invoice
-  addressed to a German customer prints in German) and an explicit frappe.set_user_lang(...)
-  (send_event_digest switches to each recipient's language before rendering their digest).
-  The job-language port (#40777) resolves the job *user's* language lazily, on the first _()
-  call of the job — and that call can land anywhere, including inside such an override, where
-  it silently overwrote it: the document then went out in the job user's language instead of
-  the party's. Both overrides now suppress the lazy resolution while they are in force
-  (`# @dokos` in translate.print_language / utils.translations.set_user_lang) and re-arm it
-  afterwards, so the port's own behaviour is preserved outside them. execute_job() also drops
-  frappe.local.job on the inline (is_async=False) path, where it shares the caller's
-  frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
-  user's language into the caller's request on every later _() call.
-
-Google OAuth callback (server-side state port #41169)
-- google_oauth.callback() falls back to "/desk" when the authorization attempt carries    -> HERE (TestDokosGoogleOAuthCallbackRedirect)
-  no explicit redirect — dodock serves the desk at /desk, upstream at /app (see the
-  /app -> /desk rewrite in hooks.py). The divergence carries no @dokos marker, and the
-  port that replaced the JSON `state` payload with a server-side, single-use cache token
-  rewrote exactly that block: re-applying upstream's version verbatim sends every Google
-  Contacts / Indexing / Gmail authorization that omits `redirect` to a route the fork
-  only rewrites, instead of the desk itself. Tagged inline (`# @dokos`) + guarded here.
-
-Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
-- --frappe-card-button-color must reference a token dodock's ink-blue palette defines     -> HERE (TestDokosCardButtonColorToken)
-  (which stops at --ink-blue-3). The rename port (5ea5b81ea2) set it to --ink-blue-6,
-  undefined in the fork, so var(--ink-blue-6) resolves to nothing and the card button
-  loses its blue text/icon colour. SCSS carries no @dokos marker — the divergence is the
-  fork's narrower palette. Restored to --ink-blue-3 + re-tagged inline (`// @dokos`).
-
-Desk list view (list_view.js)
-- Date and numeric list columns carry the `tabular-nums` class so figures stay          -> inline // @dokos in
-  vertically aligned. JS-only rendering, no runtime Python test. The                       public/js/frappe/list/list_view.js
-  fieldname-as-CSS-class port (#40936) dropped both `// @dokos` lines — and was itself
-  entirely superseded: the fork already carried the PR's data-fieldname change via the
-  newer upstream column-resize feature (list-col-resize-handle / headerFieldname /
-  clamped apply_column_widths), which the stale diff reverted, leaving
-  setup_column_resize() bound to a handle element no longer rendered (dead feature).
-  Any port to this file that removes list-col-resize-handle or tabular-nums is
-  applying an outdated upstream state.
-
-Web Forms (request-key / one-time-link port #39194)
-- accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)
-  server-side validation extension point and the only caller of validate_mandatory(),
-  so a field marked `reqd` on the Web Form but not on the DocType is enforced.
-  Upstream's accept() has no equivalent call; the port replaced the line with upstream's
-  `if web_form_request:` block, leaving the tagged method as dead code and web-form-only
-  mandatory validation silently off.
-- web_form.py keeps `Literal` and `cstr` imported. Upstream's import block carries        -> HERE (TestDokosWebFormRequestKeyPort)
-  neither; taking it verbatim breaks the module at *import* time, because
-  webform_accept_doc()'s (# @dokos) return annotation `dict[Literal["redirect"], str]`
-  is evaluated when the class body runs (no `from __future__ import annotations`).
-  `cstr` is used by make_route_string().
-- accept() parses its payload with frappe.parse_json, not json.loads — the port widened   -> HERE (TestDokosWebFormRequestKeyPort)
-  the signature to `data: str | dict` but kept json.loads, which raises TypeError on a dict.
-- Web Form DocType keeps "allow_rename": 1 (upstream ships "allow_bulk_edit": 1).         -> HERE (TestDokosWebFormRequestKeyPort)
-  No @dokos marker is possible in a DocType JSON — see the doctype-clobber pattern.
-- web_form.js must NOT forward `for_payment` to accept(): dokos moved Web Form payments   -> HERE (TestDokosWebFormRequestKeyPort)
-  to the `payments` app, so neither `this.accept_payment` nor the server argument exists.
-  Upstream declares the variable in save(); porting only the argument raises
-  `ReferenceError: for_payment is not defined` on every submit.
-- Portal translation contexts the fork adds and upstream lacks:                           -> HERE (TestDokosWebFormRequestKeyPort)
-  `__("Discard", null, "Button in web form")` and
-  `__("Create a new {0}", [__(this.doctype)], this.doctype)` (translated_doctype).
-- load_translations() MERGES into context.translated_messages (# @dokos) instead of       -> HERE (TestDokosWebFormRequestKeyPort)
-  overwriting it, so the DocType translations collected via get_dict() survive next to the
-  template/include messages seeded by website_settings.get_website_settings(). The merge
-  assumed the key was always pre-seeded, which only the website renderer does: the port's
-  new tests call get_context() on a bare context (upstream assigns, so it works there) and
-  died on `'NoneType' object has no attribute 'update'`. Now creates the dict when absent.
-- The desk Web Form form (// @dokos(file)) derives the Login/Key Required labels of        -> inline // @dokos in
-  render_list_settings_message() from the Web Form meta rather than hardcoding English         website/doctype/web_form/web_form.js
-  strings, so they follow the translatable field labels. Upstream hardcodes them.
-
-DuckDB sync (snapshot reports)
-- The duckdb type maps cover "Block Editor", a dodock-only fieldtype (the MariaDB map     -> HERE (TestDokosDuckDBBlockEditorFieldtype)
-  carries it tagged `# @dokos`). The whole frappe/database/duckdb/ package came from
-  upstream, whose maps do not know the fieldtype, so the specificity was dropped on
-  arrival with no marker: get_definition(duckdb=True) returns None -> the column is
-  silently omitted from `create table`, and DuckDBTable.get_arrow_schema() indexes
-  get_pyarrow_type_map() unfiltered -> KeyError aborting the whole sync job.
-- sync_data_to_duckdb()'s arrow-streaming body must have its prerequisites present.       -> HERE (TestDokosDuckDBSyncArrowPortIsComplete)
-  Upstream rewrote it in two commits; ft-pr-41199 cherry-picked only the follow-up
-  ("refactor: drop memory heavy objects on each iteration") onto v5-dev, leaving a body
-  that references `pa`, `time`, `timedelta` and `duck_tb.get_arrow_schema()` — none of
-  which existed on this branch. All inside a function body, so nothing failed at import:
-  the background sync job just died with NameError/AttributeError. The parent commit
-  (pyarrow imports, get_pyarrow_type_map(), get_all_columns()/get_arrow_schema(), the
-  pyarrow dependency) is now backported alongside it.
+File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
+  desk_ui.py           -> TestDokosAboutDialogBranding, TestDokosInteractionComposer,
+                          TestDokosSetupWizardTranslateButtons,
+                          TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
+                          TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
+                          TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
+                          TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
+                          TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload
+  auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
+  document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
+                          TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
+                          TestDokosAppScreenPermissionCallback,
+                          TestDokosOutOfRangeIntSerialization
+  build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
+                          TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
+  cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
+  query_builder.py     -> TestDokosPostgresDatePartFunctions
+  query_report.py      -> TestDokosRunCustomColumnsParsing
+  permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse
+  notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
+                          TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
+  calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
+  reportview.py        -> TestDokosListDashboardData
+  printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
+  web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
+                          TestDokosLoadTranslationsSeedsContext
+  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
+  email_templates.py   -> TestDokosEmailMastheadBranding
+  fieldtypes.py        -> TestDokosBlockEditorFieldtype
+  contacts.py          -> TestDokosAddressListHidesDisabled
+  translations.py      -> TestDokosTranslationContextKey
 """
 
-import inspect
-import json
-import re
-from pathlib import Path
-from typing import ClassVar
-from unittest.mock import patch
-
-import frappe
-from frappe.tests.utils import FrappeTestCase
-from frappe.translate import print_language
-from frappe.utils.formatters import format_value
-
-# TestDokosWebFormRequestKeyPort exercises the "manage-events" Web Form, which lives in the
-# Web Form DocType's test_records.json, not here. CI splits the suite by file
-# (run-parallel-tests) and preloads only the dependencies each file declares, so without this
-# the record simply does not exist when this module runs in a chunk of its own — the same
-# declaration is what gets it created for
-# frappe/website/doctype/web_form/test_web_form.py.
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Web Form"]
-
-
-def _noop_job():
-	"""Target for the inline-job test below — execute_job() needs a callable."""
-
-
-class TestDokosInteractionComposer(FrappeTestCase):
-	"""@dokos: the InteractionComposer "Add Attachment" control is styled as a button.
-
-	Origin d3260d1bf0 ("fix: multiple UI style fixes") added ``btn btn-default`` to what
-	was a bare ``text-muted small`` link. The upstream Octicons removal (#39836) rewrote
-	the block and happened to keep the button styling, but stripped the ``// @dokos``
-	marker. We re-tagged it; this guard fails if a future refactor drops the styling.
-	"""
-
-	def test_add_attachment_keeps_button_styling(self):
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/interaction.js"
-		source = js.read_text(encoding="utf-8")
-
-		self.assertIn(
-			"btn btn-default",
-			source,
-			"@dokos: 'Add Attachment' must keep its button styling (btn btn-default), "
-			"not regress to a plain text-muted link (origin d3260d1bf0).",
-		)
-		self.assertIn(
-			"@dokos",
-			source,
-			"@dokos marker for the 'Add Attachment' button styling was dropped — "
-			"the next refactor will silently remove the customization.",
-		)
-
-
-class TestDokosFormatValueResilience(FrappeTestCase):
-	"""@dokos: format_value() must coerce Text/Small Text/Long Text values to str.
-
-	Origin ccffcea380 ("resilient fix to make sure the value is always converted to
-	string") added ``value = cstr(value)`` to the Text/Small Text branch. Two successive
-	upstream ports rewrote this branch and dropped the coercion: #39892
-	(``escape_html(safe_decode(value)).replace``) and the rich-text port #40140
-	(``if not BLOCK_TAGS_PATTERN.search(value): return safe_decode(value).replace(...)``,
-	now also covering Long Text). A non-str value (e.g. an int) is even more fragile under
-	#40140: ``re.search`` raises ``TypeError`` immediately, and if it slipped past,
-	``safe_decode`` returns the non-bytes value unchanged and ``.replace`` raises
-	``AttributeError``. This guard fails if the coercion is dropped again.
-	"""
-
-	def test_non_string_text_value_does_not_crash(self):
-		for fieldtype in ("Text", "Small Text", "Long Text"):
-			# Without the @dokos cstr() coercion this raises TypeError (re.search) /
-			# AttributeError (.replace) on a non-str value.
-			result = format_value(12345, {"fieldtype": fieldtype})
-			self.assertEqual(result, "12345")
-
-	def test_line_breaks_still_rendered(self):
-		# Plain text (no block tags) keeps the \n -> <br> conversion, alongside the coercion.
-		self.assertEqual(format_value("a\nb", {"fieldtype": "Text"}), "a<br>b")
-
-	def test_block_tag_html_rendered_as_rich_text(self):
-		# Rich-text port #40140 intent: a value already carrying block HTML is returned
-		# as-is rather than escaped, so it renders as rich text.
-		self.assertEqual(format_value("<p>hello</p>", {"fieldtype": "Long Text"}), "<p>hello</p>")
-
-
-class TestDokosSafeExecNamespace(FrappeTestCase):
-	"""@dokos: server scripts must keep access to frappe.redirect_to_message in safe_exec.
-
-	The exec namespace exposes ``frappe.redirect_to_message`` (``# @dokos``) so that
-	server scripts can redirect with a message. The render/exec separation refactor
-	(#39891) rebuilt ``exec_safe_globals`` from a fresh ``NamespaceDict`` literal and
-	dropped the line. Server scripts calling ``frappe.redirect_to_message(...)`` then
-	raise ``AttributeError`` on the restricted namespace. This guard fails if the
-	exposure is dropped again.
-	"""
-
-	def test_redirect_to_message_exposed_in_exec_namespace(self):
-		from frappe.utils.safe_exec import exec_safe_globals
-
-		safe_globals = exec_safe_globals()
-		self.assertIn(
-			"redirect_to_message",
-			safe_globals.frappe,
-			"@dokos: frappe.redirect_to_message must stay exposed to server scripts (exec_safe_globals).",
-		)
-		self.assertIs(safe_globals.frappe.redirect_to_message, frappe.redirect_to_message)
-
-
-class TestDokosSubmitLifecycle(FrappeTestCase):
-	"""@dokos: submit must record submission metadata and seal sealed submittables.
-
-	``Document.add_submitted_record`` (origin a6fe991ba7) writes ``_submitted`` /
-	``_submitted_by`` on submit; ``Document.register_seal`` (origin 03200521f9) enqueues
-	archiving for sealed submittables. Both are invoked from ``_save`` on submit. The
-	render/exec separation branch (#39891) deleted both method bodies but left the call
-	sites, so every submit of a submittable doctype raised ``AttributeError``. This guard
-	fails if either method is dropped again.
-	"""
-
-	def test_submit_lifecycle_methods_exist(self):
-		from frappe.model.document import Document
-
-		self.assertTrue(
-			hasattr(Document, "add_submitted_record"),
-			"@dokos: Document.add_submitted_record() was dropped — submit will crash "
-			"(call site in _save remains).",
-		)
-		self.assertTrue(
-			hasattr(Document, "register_seal"),
-			"@dokos: Document.register_seal() was dropped — submit will crash (call site in _save remains).",
-		)
-
-	def test_add_submitted_record_is_noop_for_non_submittable(self):
-		# A non-submittable doc must pass through without raising — proving the method
-		# exists and guards on is_submittable rather than crashing the call site.
-		doc = frappe.new_doc("ToDo")
-		doc.description = "guard"
-		doc.add_submitted_record()
-		doc.register_seal()
-
-
-class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
-	"""@dokos: get_bootinfo() must keep the Frappe Cloud / marketplace lines disabled.
-
-	``subscription_conf`` / ``marketplace_apps`` / ``is_fc_site`` are Frappe Cloud and
-	marketplace features absent from Dodock, so the fork comments out their three
-	``bootinfo.*`` assignments (``# @dokos``) *and* the ``is_fc_site`` import at the top of
-	frappe/boot.py. The custom-permission-types port (#40251) only meant to add
-	``bootinfo.doctype_ptype_map = get_doctype_ptype_map()`` but re-enabled all three FC
-	lines while their import stayed commented out — ``bootinfo.is_fc_site = is_fc_site()``
-	then raises ``NameError`` on *every* desk boot. This guard fails if any of the three is
-	re-enabled.
-
-	The same #40251 port also dragged in an upstream ``from frappe.desk.desk_views import
-	DeskViews`` while that module did not yet exist in the fork, and with the symbol unused —
-	which made ``frappe.boot`` (hence every site init / desk boot / bench command)
-	unimportable. The DeskViews extraction has since been backported, so the module now
-	legitimately exists; ``test_boot_imports_and_uses_desk_views`` keeps the original intent by
-	asserting the import is real *and actually used*, which is what a phantom import is not.
-	"""
-
-	def test_fc_lines_stay_commented_in_get_bootinfo(self):
-		import inspect
-
-		import frappe.boot
-
-		source = inspect.getsource(frappe.boot.get_bootinfo)
-		for name in ("subscription_conf", "marketplace_apps", "is_fc_site"):
-			active = [
-				line.strip() for line in source.splitlines() if line.strip().startswith(f"bootinfo.{name}")
-			]
-			self.assertEqual(
-				active,
-				[],
-				f"@dokos: bootinfo.{name} must stay disabled in get_bootinfo() — it is a "
-				f"Frappe Cloud / marketplace feature absent from Dodock (re-enabling is_fc_site "
-				f"NameErrors on every desk boot).",
-			)
-
-	def test_is_fc_site_not_in_boot_namespace(self):
-		# The `is_fc_site` import stays commented out (# @dokos), so the name is absent from
-		# the boot module — proof that re-enabling `bootinfo.is_fc_site = is_fc_site()` would
-		# crash get_bootinfo() with NameError.
-		import frappe.boot
-
-		self.assertFalse(
-			hasattr(frappe.boot, "is_fc_site"),
-			"@dokos: is_fc_site must not be imported into frappe.boot — its import is "
-			"intentionally commented out; a re-enabled call site would NameError on desk boot.",
-		)
-
-	def test_boot_imports_and_uses_desk_views(self):
-		# The #40251 port added `from frappe.desk.desk_views import DeskViews` while the module
-		# did not exist in the fork (and DeskViews was unused), making frappe.boot — and thus
-		# every site init / bench command — crash with ModuleNotFoundError. The module exists now
-		# that the extraction is backported, so the guard inverts: the import must resolve, and it
-		# must actually be *used*. An import that resolves but is never called is the phantom.
-		import importlib.util
-
-		self.assertIsNotNone(
-			importlib.util.find_spec("frappe.desk.desk_views"),
-			"frappe.desk.desk_views must exist — the DeskViews extraction is backported to v5.",
-		)
-
-		import inspect
-
-		import frappe.boot
-
-		# assertTrue, not assertIn: assertIn would dump the whole get_bootinfo() source.
-		self.assertTrue(
-			"DeskViews()" in inspect.getsource(frappe.boot.get_bootinfo),
-			"get_bootinfo() must wire DeskViews().build_entities().add_to_boot(bootinfo). A bare, "
-			"unused `from frappe.desk.desk_views import DeskViews` is the #40251 phantom-import bug.",
-		)
-
-
-class TestDokosDeskViewsExtraction(FrappeTestCase):
-	"""@dokos: guards for the DeskViews extraction backported onto the v5 line.
-
-	The v5 branch long predated upstream's extraction of the desk permission helpers out of
-	``frappe/boot.py`` into ``frappe/desk/desk_views.py`` + ``frappe/desk/utils.py``. Because
-	the target files did not exist, every upstream fix touching them (#40674 / #40675, the
-	orphan-doctype crash) failed to cherry-pick and landed as dead code. The extraction is now
-	backported, and these guards pin the fork-specific parts of it.
-	"""
-
-	def tearDown(self):
-		frappe.set_user("Administrator")
-
-	def test_orphan_doctype_is_hidden_not_fatal(self):
-		"""@dokos: upstream #40675 — a sidebar link to a deleted DocType must not kill the boot.
-
-		``is_item_allowed`` short-circuits on ``name in ctx.can_read``, so the orphan name must
-		be present in *both* ``can_read`` and ``restricted_doctypes`` for ``has_permission`` —
-		and therefore ``get_meta`` — to be reached at all. A test that skips that setup passes
-		vacuously even with the try/except removed.
-		"""
-		from frappe.desk.utils import is_item_allowed
-
-		# Administrator short-circuits to True before the doctype branch.
-		frappe.set_user("test@example.com")
-
-		orphan = "Ghost DocType That Does Not Exist"
-		ctx = frappe._dict(can_read=[orphan], restricted_doctypes=[orphan])
-
-		self.assertFalse(
-			is_item_allowed(orphan, "doctype", ctx),
-			"@dokos: an orphan doctype must be hidden, not raise. Without the "
-			"`except frappe.DoesNotExistError` in frappe/desk/utils.py::is_item_allowed, "
-			"frappe.has_permission -> frappe.get_meta raises and every desk boot crashes.",
-		)
-
-	def test_reports_stay_filtered_by_active_domain(self):
-		"""@dokos: the restrict_to_domain filter in DeskViews._build_user_pages_or_reports.
-
-		Dropped once already during the desk-entity extraction (restored in 0146aa1163); without
-		it, reports belonging to inactive domains leak into the boot payload.
-		"""
-		from frappe.desk.desk_views import DeskViews
-
-		domain = "Dokos Guard Inactive Domain"
-		if not frappe.db.exists("Domain", domain):
-			frappe.get_doc(doctype="Domain", domain=domain).insert(ignore_permissions=True)
-		self.assertNotIn(domain, frappe.get_active_domains())
-
-		def _report(name, restrict_to_domain=None):
-			if frappe.db.exists("Report", name):
-				frappe.delete_doc("Report", name, force=True)
-			frappe.get_doc(
-				doctype="Report",
-				ref_doctype="ToDo",
-				report_name=name,
-				report_type="Report Builder",
-				is_standard="No",
-				restrict_to_domain=restrict_to_domain,
-			).insert(ignore_permissions=True)
-			return name
-
-		control = _report("Dokos Guard Undomained Report")
-		restricted = _report("Dokos Guard Domained Report", restrict_to_domain=domain)
-
-		allowed = DeskViews.get_allowed_reports()
-
-		# The control proves the mechanism actually surfaces role-less reports, so the assertion
-		# below is about the domain filter and not about the report being invisible anyway.
-		self.assertIn(control, allowed, "a role-less report should be allowed")
-		self.assertNotIn(
-			restricted,
-			allowed,
-			"@dokos: reports restricted to an inactive domain must not reach the boot payload — "
-			"the IfNull(Field('restrict_to_domain'), '') filter in "
-			"DeskViews._build_user_pages_or_reports was dropped.",
-		)
-
-	def test_workspace_sidebar_exposes_can_read(self):
-		"""@dokos: WorkspaceSidebar must not shadow DeskViews.can_read with None.
-
-		It used to assign ``self.can_read = self.get_cached(..., self.get_can_read_items)`` where
-		``get_can_read_items`` had no ``return``. The instance attribute shadowed the inherited
-		cached property, so the doctype branch of ``is_item_allowed`` was unconditionally False
-		on a cache miss and doctype sidebar items silently vanished. (Bug still present upstream.)
-		"""
-		sidebar = frappe.new_doc("Workspace Sidebar")
-
-		self.assertIsInstance(
-			sidebar.can_read,
-			list,
-			"@dokos: WorkspaceSidebar.can_read must resolve to the user's readable doctypes, "
-			"not None — re-adding a `self.can_read = ...` assignment shadows DeskViews.can_read.",
-		)
-		self.assertTrue(sidebar.can_read, "Administrator must be able to read some doctypes")
-
-	def test_get_workspace_sidebar_items_stays_whitelisted(self):
-		"""@dokos: upstream renamed this helper to `get_workspaces`; the fork cannot.
-
-		It is called from the client as
-		frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items") in workspace.js, so the
-		rename would break the desk. DeskViews.build_entities()/allowed_workspaces call the
-		fork's name.
-		"""
-		from frappe.desk import desktop
-
-		fn = getattr(desktop, "get_workspace_sidebar_items", None)
-		self.assertIsNotNone(fn, "@dokos: get_workspace_sidebar_items must not be renamed.")
-		# assertTrue, not assertIn: assertIn would dump the whole whitelisted-function set.
-		self.assertTrue(
-			fn in frappe.whitelisted,
-			"@dokos: get_workspace_sidebar_items must stay @frappe.whitelist() — workspace.js "
-			"reaches it through frappe.xcall.",
-		)
-
-	def test_boot_desk_view_payload_shape(self):
-		"""@dokos: the boot keys the desk JS reads must survive the extraction."""
-		from frappe.boot import load_desktop_data
-		from frappe.desk.desk_views import DeskViews
-
-		frappe.set_user("Administrator")
-		bootinfo = frappe._dict()
-		DeskViews().build_entities().add_to_boot(bootinfo)
-		load_desktop_data(bootinfo)
-
-		# frappe/public/js/frappe/ui/toolbar/search_utils.js + desk.js read these shapes.
-		self.assertIsInstance(bootinfo.page_info, dict)
-		self.assertIsInstance(bootinfo.dashboards, list)
-		for dashboard in bootinfo.dashboards:
-			self.assertIn("name", dashboard)
-
-		# get_workspace_sidebar_items() -> {"pages": [...]}; load_desktop_data indexes it.
-		self.assertIn("pages", bootinfo.workspaces)
-		self.assertIsNotNone(bootinfo.workspace_sidebar_item)  # @dokos: dokos-only boot key
-
-		# @dokos: the app switcher needs app_data populated and sorted by app_title.
-		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
-		app_titles = [app["app_title"] for app in bootinfo.app_data]
-		self.assertEqual(app_titles, sorted(app_titles), "app_data must be sorted by app_title")
-
-
-class TestDokosIdenticonHelper(FrappeTestCase):
-	"""@dokos: frappe.utils.get_identicon is the canonical avatar helper and must stay wired.
-
-	Upstream frappe renamed this helper to ``get_gravatar``; dokos keeps ``get_identicon`` and
-	references it from ``frappe.utils.safe_exec`` (server-script sandbox) and the deprecated
-	``get_gravatar`` shim in ``deprecation_dumpster``. The Gravatar-removal port (#39931)
-	renamed ``get_identicon`` -> ``get_gravatar`` and redefined the deprecated stubs locally,
-	so ``frappe.utils.get_identicon`` disappeared. That breaks ``exec_safe_globals`` (which
-	does ``get_identicon=frappe.utils.get_identicon`` -> ``AttributeError``) and the
-	``get_gravatar`` shim (``from frappe.utils import get_identicon`` -> ``ImportError``).
-	This guard fails if ``get_identicon`` is renamed/dropped again.
-	"""
-
-	def test_get_identicon_exists_and_returns_base64(self):
-		from frappe.utils import get_identicon
-
-		url = get_identicon("developers@frappe.io")
-		self.assertIsInstance(url, str)
-		self.assertTrue(
-			url.startswith("data:image/png;base64,"),
-			"@dokos: frappe.utils.get_identicon must return a base64 identicon.",
-		)
-
-	def test_get_identicon_wired_into_safe_exec(self):
-		from frappe.utils.safe_exec import render_safe_globals
-
-		# Without frappe.utils.get_identicon this raises AttributeError while building the namespace.
-		safe_globals = render_safe_globals()
-		self.assertIn(
-			"get_identicon",
-			safe_globals.frappe,
-			"@dokos: frappe.get_identicon must stay exposed to server scripts (render_safe_globals).",
-		)
-		self.assertIs(safe_globals.frappe.get_identicon, frappe.utils.get_identicon)
-
-	def test_get_gravatar_shim_resolves(self):
-		# The deprecated dumpster shim must still resolve get_identicon.
-		from frappe.utils import get_gravatar
-
-		url = get_gravatar("developers@frappe.io")
-		self.assertTrue(url.startswith("data:image/png;base64,"))
-
-
-class TestDokosUserContactImmediately(FrappeTestCase):
-	"""@dokos: User.on_update honours flags.create_contact_immediately + ignore_links.
-
-	Dokos creates the linked Contact synchronously (with ``ignore_links=True``) when
-	``flags.create_contact_immediately`` is set, instead of always enqueuing — used by the
-	User rename flow so the Contact exists before the rename runs (see
-	``test_user.test_user_rename``). Upstream frappe has neither the flag nor ``ignore_links``
-	in that call. The Gravatar-removal port (#39931) collapsed the branch to the upstream
-	enqueue-only form, dropping both. This guard fails if the fork branch is removed again.
-	"""
-
-	def test_on_update_keeps_create_contact_immediately_branch(self):
-		import inspect
-
-		from frappe.core.doctype.user.user import User
-
-		source = inspect.getsource(User.on_update)
-		self.assertIn(
-			"create_contact_immediately",
-			source,
-			"@dokos: User.on_update must honour flags.create_contact_immediately "
-			"(synchronous Contact creation for the rename flow).",
-		)
-		self.assertIn(
-			"ignore_links=True",
-			source,
-			"@dokos: User.on_update must pass ignore_links=True when creating the Contact.",
-		)
-
-
-class TestDokosPackageJson(FrappeTestCase):
-	"""@dokos: package.json keeps the Dodock identity and fork-specific frontend deps.
-
-	The datatable bump #39963 replaced the entire ``package.json`` with upstream
-	frappe's file, reverting the package name to ``frappe-framework`` and dropping
-	dependencies that the fork's bundles still import:
-	  - the ``@editorjs/*`` plugin suite -> ``block_editor.bundle.js``
-	  - ``@fullcalendar/resource*`` / ``@fullcalendar/adaptive`` -> ``calendar.bundle.js``
-	  - ``tabulator-tables`` -> ``report.bundle.js`` / query report grid
-	  - the ``**/sass`` resolution (pinned sass across the dep tree)
-	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
-	guard fails if any of those fork specificities are dropped again.
-	"""
-
-	@classmethod
-	def _load_package_json(cls):
-		pkg = Path(frappe.get_app_path("frappe")).parent / "package.json"
-		return json.loads(pkg.read_text(encoding="utf-8"))
-
-	def test_package_keeps_dodock_identity(self):
-		pkg = self._load_package_json()
-		self.assertEqual(
-			pkg.get("name"),
-			"dodock",
-			"@dokos: package.json 'name' must stay 'dodock' — a value of 'frappe-framework' "
-			"means the whole manifest was clobbered with upstream's package.json.",
-		)
-
-	def test_fork_specific_dependencies_present(self):
-		pkg = self._load_package_json()
-		deps = pkg.get("dependencies", {})
-		for dep, used_by in (
-			("@fullcalendar/resource", "calendar.bundle.js"),
-			("@fullcalendar/adaptive", "calendar.bundle.js"),
-			("@editorjs/table", "block_editor.bundle.js"),
-			("@editorjs/header", "block_editor.bundle.js"),
-			("tabulator-tables", "report.bundle.js"),
-		):
-			self.assertIn(
-				dep,
-				deps,
-				f"@dokos: dependency '{dep}' (imported by {used_by}) was dropped from "
-				"package.json — the fork build will break.",
-			)
-
-	def test_sass_resolution_present(self):
-		pkg = self._load_package_json()
-		self.assertIn(
-			"**/sass",
-			pkg.get("resolutions", {}),
-			"@dokos: the '**/sass' resolution must stay in package.json (pins sass across "
-			"the dependency tree); dropped when the manifest was clobbered with upstream's.",
-		)
-
-
-class TestDokosPyprojectToml(FrappeTestCase):
-	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
-
-	Upstream frappe does not ship ``googlemaps`` and pins ``Faker`` at ``18.10.1``. The
-	fork adds ``googlemaps~=4.10.0`` (``# @dokos``, imported by ``Address.get_coordinates()``)
-	and bumps ``Faker`` to ``40.23.0`` (``# @dokos``). Every gunicorn bump is written
-	against upstream's manifest and re-clobbers both: #39978 removed googlemaps outright
-	(``ImportError`` once the Google Settings geolocation path runs) and downgraded Faker —
-	the same regression already fixed twice before (500337439d, e84c866e20). Deps bump
-	#40072 kept the Faker version but stripped its ``# @dokos`` marker, so this guard now
-	asserts the marker too. It fails if either specificity (dep, version, or marker) is
-	dropped again.
-	"""
-
-	@classmethod
-	def _read_pyproject(cls):
-		toml = Path(frappe.get_app_path("frappe")).parent / "pyproject.toml"
-		return toml.read_text(encoding="utf-8")
-
-	def test_googlemaps_dependency_present(self):
-		# googlemaps is imported by frappe/contacts/doctype/address/address.py
-		# (Address.get_coordinates); removing the dep is an ImportError at runtime.
-		self.assertRegex(
-			self._read_pyproject(),
-			r'"googlemaps~=[\d.]+",\s*#\s*@dokos',
-			"@dokos: 'googlemaps' (imported by Address.get_coordinates) was dropped from "
-			"pyproject.toml — geolocation raises ImportError. Gunicorn bumps keep clobbering "
-			"it; keep the '# @dokos' marker.",
-		)
-
-	def test_faker_pinned_to_dokos_version(self):
-		# The fork pins Faker newer than upstream's 18.10.1 (origin 2a6e47d377).
-		# The '# @dokos' marker must survive too: deps bump #40072 kept the version
-		# (40.x) but stripped the marker, so the next gunicorn bump (written against
-		# upstream's manifest) would silently revert Faker to 18.10.1 with no warning.
-		pyproject = self._read_pyproject()
-		self.assertRegex(
-			pyproject,
-			r'"Faker~=[\d.]+",\s*#\s*@dokos',
-			"@dokos: the '# @dokos' marker on the 'Faker' pin was dropped — gunicorn bumps "
-			"keep clobbering it back to upstream's 18.10.1; keep the marker as the warning.",
-		)
-		match = re.search(r'"Faker~=(\d+)', pyproject)
-		self.assertIsNotNone(match, "@dokos: 'Faker' dependency missing from pyproject.toml.")
-		self.assertGreaterEqual(
-			int(match.group(1)),
-			40,
-			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
-			"clobbered it back to upstream's 18.10.1.",
-		)
-
-
-class TestDokosSignUpNameContract(FrappeTestCase):
-	"""@dokos: signup captures separate first/last name, and the API requires both.
-
-	The fork's ``sign_up`` whitelisted API takes ``first_name`` and ``last_name`` (the User
-	is created with both) — not a single ``full_name``. The login redesign port #39997
-	reverted the signup template + ``login.js`` to upstream's single "full name" field,
-	which posts ``full_name`` to an API that requires ``first_name``/``last_name`` —
-	``sign_up`` then raises ``TypeError`` on every signup. This guard fails if the API
-	contract or the frontend wiring regresses to the single-field form.
-	"""
-
-	def test_sign_up_api_requires_first_and_last_name(self):
-		import inspect
-
-		from frappe.core.doctype.user.user import sign_up
-
-		params = inspect.signature(sign_up).parameters
-		self.assertIn(
-			"first_name",
-			params,
-			"@dokos: sign_up() must accept 'first_name' — the dokos signup posts separate "
-			"first/last name. Reverting to a single 'full_name' breaks signup with TypeError.",
-		)
-		self.assertIn(
-			"last_name",
-			params,
-			"@dokos: sign_up() must accept 'last_name' — the dokos signup posts separate "
-			"first/last name. Reverting to a single 'full_name' breaks signup with TypeError.",
-		)
-		self.assertNotIn(
-			"full_name",
-			params,
-			"@dokos: sign_up() must not take a single 'full_name' — the fork splits the name "
-			"into first_name/last_name.",
-		)
-
-	def test_signup_template_uses_first_and_last_name_fields(self):
-		html = (Path(frappe.get_app_path("frappe")) / "templates/signup.html").read_text(encoding="utf-8")
-		self.assertIn(
-			'id="signup_firstname"',
-			html,
-			"@dokos: signup.html must keep the separate first-name field (id=signup_firstname); "
-			"a single full-name field posts the wrong args to sign_up().",
-		)
-		self.assertIn(
-			'id="signup_lastname"',
-			html,
-			"@dokos: signup.html must keep the separate last-name field (id=signup_lastname); "
-			"a single full-name field posts the wrong args to sign_up().",
-		)
-		self.assertNotIn(
-			'id="signup_fullname"',
-			html,
-			"@dokos: signup.html must not regress to a single full-name field.",
-		)
-
-	def test_login_js_posts_first_and_last_name(self):
-		js = (Path(frappe.get_app_path("frappe")) / "templates/includes/login/login.js").read_text(
-			encoding="utf-8"
-		)
-		self.assertIn(
-			"args.first_name",
-			js,
-			"@dokos: login.js must post 'first_name' to sign_up() (#signup_firstname).",
-		)
-		self.assertIn(
-			"args.last_name",
-			js,
-			"@dokos: login.js must post 'last_name' to sign_up() (#signup_lastname).",
-		)
-		self.assertNotIn(
-			"args.full_name",
-			js,
-			"@dokos: login.js must not post a single 'full_name' — sign_up() requires "
-			"first_name/last_name and will raise TypeError.",
-		)
-
-
-class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
-	"""@dokos: the expired reset-link 410 payload carries indicator + primary_action.
-
-	``_get_user_for_update_password`` (origins 04f1ccd9fe, f4d96a9a76 — both dokos) returns
-	an object with ``message``, ``indicator`` ("red") and ``primary_action`` ("Send me a
-	new link") when the reset link has expired; ``update_password`` returns it verbatim with
-	HTTP 410. The redesign port #39997 rewrote ``www/update-password.html``'s 410 handler to
-	treat ``responseJSON.message`` as a plain string, dropping both ``// @dokos`` lines — the
-	message renders as ``[object Object]`` and the expired-link action is lost. This guard
-	fails if the backend payload shape or the frontend handling regresses.
-	"""
-
-	def _make_expired_reset_user(self):
-		from frappe.utils import add_to_date, now_datetime
-		from frappe.utils.data import sha256_hash
-
-		email = "dokos_expired_reset@example.com"
-		if not frappe.db.exists("User", email):
-			frappe.get_doc(
-				{
-					"doctype": "User",
-					"email": email,
-					"first_name": "Expired",
-					"last_name": "Reset",
-					"send_welcome_email": 0,
-				}
-			).insert(ignore_permissions=True)
-
-		# Set a reset key (hashed the way the backend looks it up), then backdate it past
-		# the expiry window so _get_user_for_update_password treats the link as expired.
-		key = frappe.generate_hash()
-		frappe.db.set_value(
-			"User",
-			email,
-			{
-				"reset_password_key": sha256_hash(key),
-				"last_reset_password_key_generated_on": add_to_date(now_datetime(), seconds=-3600),
-			},
-		)
-		return key
-
-	def test_expired_link_payload_has_indicator_and_action(self):
-		from unittest.mock import patch
-
-		from frappe.core.doctype.user.user import _get_user_for_update_password
-
-		key = self._make_expired_reset_user()
-		# Force a 1-second expiry window regardless of System Settings caching in the runner
-		# (the link was backdated an hour, so it is unambiguously expired), while delegating
-		# every other setting — get_system_settings also backs now_datetime()'s timezone read.
-		real_get_system_settings = frappe.get_system_settings
-
-		def fake_get_system_settings(key):
-			if key == "reset_password_link_expiry_duration":
-				return 1
-			return real_get_system_settings(key)
-
-		with patch("frappe.get_system_settings", side_effect=fake_get_system_settings):
-			result = _get_user_for_update_password(key, None)
-
-		self.assertTrue(
-			result.get("message"),
-			"@dokos: an expired reset link must return a message (drives the 410 response).",
-		)
-		self.assertEqual(
-			result.get("indicator"),
-			"red",
-			"@dokos: an expired reset link must carry indicator='red' in the 410 payload "
-			"(www/update-password.html reads message.indicator).",
-		)
-		self.assertTrue(
-			result.get("primary_action"),
-			"@dokos: an expired reset link must carry a primary_action ('Send me a new link') "
-			"in the 410 payload (www/update-password.html reads message.primary_action).",
-		)
-
-	def test_update_password_template_reads_object_payload(self):
-		html = (Path(frappe.get_app_path("frappe")) / "www/update-password.html").read_text(encoding="utf-8")
-		for needle in ("message.message", "message.indicator", "message.primary_action"):
-			self.assertIn(
-				needle,
-				html,
-				f"@dokos: update-password.html's 410 handler must read '{needle}' — the dokos "
-				"payload is an object {message, indicator, primary_action}, not a plain string.",
-			)
-
-
-class TestDokosPostgresDatePartFunctions(FrappeTestCase):
-	"""@dokos: Month/Quarter/Year query functions emit postgres-compatible SQL.
-
-	Upstream frappe is MariaDB-only and uses the native ``YEAR()`` / ``MONTH()`` /
-	``QUARTER()`` functions. The fork adds postgres support (frappe/query_builder/custom.py):
-	on postgres these emit ``CAST(date_part(...) AS INTEGER)`` via the ``_PostgresIntDatePart``
-	mixin, so the result is an integer matching MariaDB's (otherwise ``date_part`` returns
-	``double precision`` and a ``2.0`` leaks into report JSON / UI where MariaDB shows ``2``).
-	``Year`` was added by the YEAR port (PR #40063) following the same pattern. This whole
-	postgres branch carries no ``@dokos`` marker, so a future upstream port could "simplify"
-	it back to bare MySQL functions and silently break dokos on postgres. This guard pins both
-	dialects for all three functions, independent of the runner's database.
-	"""
-
-	@staticmethod
-	def _build_sql(cls, postgres):
-		from unittest.mock import patch
-
-		from pypika import Field
-
-		import frappe.query_builder.custom as custom
-
-		# _is_postgres() is read in __init__ (selects the date_part vs native branch) and the
-		# stored self._postgres drives the CAST wrapper in get_sql — patch it to exercise both
-		# dialects regardless of the database the test runner is actually using.
-		with patch.object(custom, "_is_postgres", return_value=postgres):
-			fn = cls(Field("creation"))
-		return fn.get_sql(quote_char='"' if postgres else "`")
-
-	def test_mariadb_emits_native_functions(self):
-		from frappe.query_builder.custom import Month, Quarter, Year
-
-		for cls, native in ((Year, "YEAR"), (Month, "MONTH"), (Quarter, "QUARTER")):
-			sql = self._build_sql(cls, postgres=False)
-			self.assertIn(
-				f"{native}(",
-				sql,
-				f"@dokos: {cls.__name__} must emit the native MariaDB {native}() function.",
-			)
-			self.assertNotIn(
-				"date_part",
-				sql,
-				f"@dokos: {cls.__name__} must not emit postgres date_part() on MariaDB.",
-			)
-
-	def test_postgres_casts_date_part_to_integer(self):
-		from frappe.query_builder.custom import Month, Quarter, Year
-
-		for cls, part in ((Year, "year"), (Month, "month"), (Quarter, "quarter")):
-			sql = self._build_sql(cls, postgres=True)
-			self.assertIn(
-				f"date_part('{part}'",
-				sql,
-				f"@dokos: {cls.__name__} must use date_part('{part}', ...) on postgres "
-				"(upstream's native MySQL function does not exist there).",
-			)
-			self.assertIn(
-				"CAST(",
-				sql,
-				f"@dokos: {cls.__name__} on postgres must CAST(... AS INTEGER) (via "
-				"_PostgresIntDatePart) so the result is an int like MariaDB, not a 2.0 double.",
-			)
-			self.assertIn(
-				"AS INTEGER)",
-				sql,
-				f"@dokos: {cls.__name__} on postgres must CAST the date_part result AS INTEGER.",
-			)
-
-
-class TestDokosNotificationExternalCollaboration(FrappeTestCase):
-	"""@dokos: Notification keeps the generalized "External Collaboration Tool" webhook.
-
-	The fork generalizes Slack into the "Incoming Webhook URL" doctype (Slack / Teams /
-	Discord / ...): the Notification channel option is "External Collaboration Tool", the
-	target is stored in ``incoming_webhook_url``, and ``send_notification_by_channel``
-	dispatches it (``# @dokos``) to ``send_an_external_collaboration_tool_msg``. That method
-	and ``send_an_email`` both render via ``render()`` so Block Editor messages render to
-	HTML, and ``render()`` forces ``restrict_globals`` (the PR #39999 security intent).
-
-	The restrict_globals port #39999 rewrote the method into upstream's Slack-only
-	``send_a_slack_msg`` referencing ``send_slack_message()`` / ``self.slack_webhook_url``
-	— neither exists in the fork — while the dispatch still called
-	``send_an_external_collaboration_tool_msg`` by name (``AttributeError`` on every such
-	notification), and replaced ``send_an_email``'s ``self.render(context)`` with a direct
-	``render_template(self.message, ...)`` (Block Editor messages sent as raw JSON). This
-	guard fails if any of those regress.
-	"""
-
-	@staticmethod
-	def _method_source(name):
-		import inspect
-
-		from frappe.email.doctype.notification.notification import Notification
-
-		return inspect.getsource(getattr(Notification, name))
-
-	def test_dispatch_targets_an_existing_method(self):
-		from frappe.email.doctype.notification.notification import Notification
-
-		self.assertTrue(
-			hasattr(Notification, "send_an_external_collaboration_tool_msg"),
-			"@dokos: send_an_external_collaboration_tool_msg() was dropped — "
-			"send_notification_by_channel() still dispatches 'External Collaboration Tool' "
-			"to it by name, so the notification crashes with AttributeError.",
-		)
-		dispatch = self._method_source("send_notification_by_channel")
-		self.assertIn(
-			"self.send_an_external_collaboration_tool_msg(",
-			dispatch,
-			"@dokos: the 'External Collaboration Tool' channel must dispatch to "
-			"send_an_external_collaboration_tool_msg() — a Slack-only rewrite breaks the fork.",
-		)
-
-	def test_webhook_method_uses_generalized_incoming_webhook(self):
-		source = self._method_source("send_an_external_collaboration_tool_msg")
-		self.assertIn(
-			'"Incoming Webhook URL"',
-			source,
-			"@dokos: the webhook must post through the generalized 'Incoming Webhook URL' "
-			"doctype, not Slack's send_slack_message().",
-		)
-		self.assertIn(
-			"self.incoming_webhook_url",
-			source,
-			"@dokos: the webhook target is the 'incoming_webhook_url' field, not "
-			"'slack_webhook_url' (which does not exist on the fork's Notification).",
-		)
-		self.assertIn(
-			"self.render(context)",
-			source,
-			"@dokos: the webhook message must go through render() so Block Editor messages render to HTML.",
-		)
-
-	def test_send_an_email_renders_through_render(self):
-		source = self._method_source("send_an_email")
-		self.assertIn(
-			"self.render(context)",
-			source,
-			"@dokos: send_an_email() must build its message via render() to preserve Block "
-			"Editor handling; a direct render_template(self.message, ...) sends raw JSON.",
-		)
-
-	def test_render_forces_restrict_globals(self):
-		source = self._method_source("render")
-		self.assertIn(
-			"restrict_globals=True",
-			source,
-			"@dokos: render() must force restrict_globals=True (upstream PR #39999 intent) so "
-			"the Email / External Collaboration Tool render path stays sandboxed.",
-		)
-
-	def test_notification_channel_options_are_dokos(self):
-		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
-		meta = json.loads(path.read_text(encoding="utf-8"))
-		channel = next(f for f in meta["fields"] if f.get("fieldname") == "channel")
-		self.assertIn(
-			"External Collaboration Tool",
-			channel["options"],
-			"@dokos: the Notification 'channel' must offer 'External Collaboration Tool' — "
-			"reverting to upstream's 'Slack' option clobbers the generalized webhook.",
-		)
-		self.assertTrue(
-			any(f.get("fieldname") == "incoming_webhook_url" for f in meta["fields"]),
-			"@dokos: the Notification doctype must keep the 'incoming_webhook_url' field "
-			"(Link to 'Incoming Webhook URL'), not Slack's 'slack_webhook_url'.",
-		)
-
-
-class TestDokosCalendarUpdateEvent(FrappeTestCase):
-	"""update_event() must persist the dragged event and honour the dokos PlanningView
-	`_assign`-as-resource block.
-
-	Follow-up PR #40075 (commit ad8af38b03), meant only to move the ERPNext-only
-	get_match_conditions_qb / get_filter_conditions_qb helpers out of frappe, over-deleted:
-	it stripped the *entire* body of the whitelisted `frappe.desk.calendar.update_event`
-	endpoint — the `end` handling, the dokos PlanningView `_assign` ToDo reassignment
-	(origin bf774a1b8f) and the final `w.save()`. The JS calendar still POSTs to this
-	endpoint on every drag/resize, so the function became a silent no-op: reschedules and
-	resource reassignments looked successful but were never written.
-	"""
-
-	def _source(self):
-		import inspect
-
-		from frappe.desk import calendar
-
-		return inspect.getsource(calendar.update_event)
-
-	def test_update_event_persists_the_change(self):
-		source = self._source()
-		self.assertIn(
-			"w.save()",
-			source,
-			"@dokos: update_event() must persist the dragged event via w.save(); the body was "
-			"over-deleted by the #39974 follow-up, turning the endpoint into a silent no-op.",
-		)
-		self.assertIn(
-			"for_update=True",
-			source,
-			"@dokos: update_event() must reload the event doc (frappe.get_doc(..., "
-			"for_update=True)) before setting start/end.",
-		)
-
-	def test_update_event_keeps_assign_resource_block(self):
-		source = self._source()
-		self.assertIn(
-			'resourceId == "_assign"',
-			source,
-			"@dokos: update_event() must keep the PlanningView `_assign`-as-resource branch "
-			"(origin bf774a1b8f) that reassigns the underlying ToDo when an event is dragged "
-			"onto a user's resource row.",
-		)
-		self.assertIn(
-			"from frappe.desk.form.assign_to import add, remove",
-			source,
-			"@dokos: the `_assign` resource branch reassigns ToDos via assign_to.add/remove; "
-			"dropping it breaks PlanningView drag-to-reassign.",
-		)
-
-
-class TestDokosPrintCertificationHook(FrappeTestCase):
-	"""frappe.utils.print_utils must stay importable and keep the @sas fiscal
-	print-certification hook (NF525 / certification_caisse) wrapping get_print.
-
-	get_print is wrapped with `@sas_hook_get_print`, resolved from an optional
-	`certification_caisse` dependency with a no-op decorator fallback when the
-	certification app isn't installed (try/except ImportError). The Chromium
-	extraction #40089 (commit b833181456) replaced that try/except wrapper with a
-	comment but left the indented fallback `def` dangling, so the whole module raised
-	`IndentationError: unexpected indent` on import — taking down get_print and all
-	PDF/printing with it.
-	"""
-
-	def test_print_utils_module_imports(self):
-		import importlib
-
-		# A bare import is enough to discriminate the bug: the dropped try/except left
-		# an over-indented def that makes the module unparseable.
-		module = importlib.import_module("frappe.utils.print_utils")
-		self.assertTrue(callable(module.get_print))
-
-	def test_sas_certification_hook_present(self):
-		from frappe.utils import print_utils
-
-		self.assertTrue(
-			callable(getattr(print_utils, "sas_hook_get_print", None)),
-			"@sas: print_utils must expose sas_hook_get_print (the NF525 / certification_caisse "
-			"print-certification hook), with a no-op decorator fallback when the optional "
-			"certification app isn't installed.",
-		)
-
-	def test_get_print_keeps_sas_marker_and_decorator(self):
-		import inspect
-
-		from frappe.utils import print_utils
-
-		source = inspect.getsource(print_utils)
-		self.assertIn(
-			"@sas_hook_get_print",
-			source,
-			"@sas: get_print must stay decorated with @sas_hook_get_print so fiscal print "
-			"certification (certification_caisse) can wrap every printed document.",
-		)
-		self.assertIn(
-			"from certification_caisse import sas_hook_get_print",
-			source,
-			"@sas: the certification hook must be resolved from certification_caisse inside a "
-			"try/except ImportError; #40089 dropped this wrapper and broke module import.",
-		)
-
-
-class TestDokosDeskTheme(FrappeTestCase):
-	"""@dokos: the desk bundle must keep loading the dokos (dodock) desk theme.
-
-	The Espresso migration (#40139) replaced only the badge components via
-	espresso_components.scss but dropped ``@import "./dokos-desk.scss"`` from the desk
-	bundle, orphaning all 33 ``dodock/*`` partials (fonts, controls, sidebar, navbar,
-	workspace, forms, grid, report…). The dodock theme is not retired (login.bundle.scss
-	still uses ``dodock/css_variables``), so the import must stay. The same PR also stripped
-	the ``// @dokos`` markers off the ``$danger`` / ``$light-yellow`` Bootstrap-bridge values
-	in espresso/_colors.scss while keeping the values; both are consumed by desk SCSS. This
-	guard fails if the desk theme is dropped or those bridge values change again.
-	"""
-
-	@property
-	def _scss_dir(self) -> Path:
-		return Path(frappe.get_app_path("frappe")) / "public/scss"
-
-	def test_desk_bundle_imports_dokos_desk(self):
-		bundle = (self._scss_dir / "desk.bundle.scss").read_text(encoding="utf-8")
-		self.assertIn(
-			"dokos-desk.scss",
-			bundle,
-			"@dokos: desk.bundle.scss must import dokos-desk.scss (the dokos/dodock desk theme). "
-			"The Espresso migration #40139 dropped it, orphaning all 33 dodock/* partials.",
-		)
-
-	def test_dokos_desk_aggregates_functional_dodock_partials(self):
-		dokos_desk = self._scss_dir / "dokos-desk.scss"
-		self.assertTrue(dokos_desk.exists(), "@dokos: dokos-desk.scss is missing.")
-		content = dokos_desk.read_text(encoding="utf-8")
-		# A spread of *functional* partials (not pure branding) Espresso does not replace.
-		for partial in ("dodock/sidebar", "dodock/navbar", "dodock/workspace", "dodock/forms", "dodock/grid"):
-			self.assertIn(
-				partial,
-				content,
-				f"@dokos: dokos-desk.scss must aggregate {partial} (dokos desk styling Espresso "
-				"does not replace).",
-			)
-
-	def test_bridge_colors_keep_dokos_values(self):
-		colors = (self._scss_dir / "espresso/_colors.scss").read_text(encoding="utf-8")
-		self.assertIn(
-			"$danger: #e03636",
-			colors,
-			"@dokos: the $danger bridge value (#e03636) must stay distinct from upstream Espresso "
-			"— it is consumed by desk/variables.scss ('danger' theme color).",
-		)
-		self.assertIn(
-			"$light-yellow: #fef4e2",
-			colors,
-			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
-			"desk/list.scss (button-variant).",
-		)
-
-
-class TestDokosAddressPIIFields(FrappeTestCase):
-	"""@dokos: personal fields on the Address DocType keep is_personal_identification_data.
-
-	The Data Retention Policies feature (origin 731e76a5f4) flags personal-data fields with
-	``is_personal_identification_data`` so DataRetentionPolicy.get_pii_fields() can anonymize
-	them when a retention period elapses (GDPR — FR market). ``address_title`` carried the
-	flag like every other personal field (address_line1/2, city, county, state, pincode,
-	email_id, phone, fax, map_location).
-
-	The quick-entry/mandatory port (#40149, fix: show address title requirement) re-imported
-	address.json and silently dropped the flag from ``address_title`` while adding
-	``allow_in_quick_entry`` / ``mandatory_depends_on``. DocType JSON carries no ``@dokos``
-	marker, so nothing flagged the loss: the address title would no longer be anonymized,
-	leaking personal data past its retention period. This guard reads the JSON on disk and
-	fails if any personal Address field loses the flag.
-	"""
-
-	# Personal-data fields that must stay flagged for the retention/anonymization policy.
-	_PII_FIELDS: ClassVar[set[str]] = {
-		"address_title",
-		"address_line1",
-		"address_line2",
-		"city",
-		"county",
-		"state",
-		"pincode",
-		"email_id",
-		"phone",
-		"fax",
-		"map_location",
-	}
-
-	def test_personal_address_fields_keep_pii_flag(self):
-		path = Path(frappe.get_app_path("frappe")) / "contacts/doctype/address/address.json"
-		schema = json.loads(path.read_text(encoding="utf-8"))
-		flagged = {f["fieldname"] for f in schema["fields"] if f.get("is_personal_identification_data")}
-		missing = self._PII_FIELDS - flagged
-		self.assertFalse(
-			missing,
-			f"@dokos: these Address personal-data fields lost is_personal_identification_data: "
-			f"{sorted(missing)}. DataRetentionPolicy.get_pii_fields() will no longer anonymize "
-			"them (GDPR leak). Re-add the flag — a DocType JSON re-import dropped it (origin "
-			"731e76a5f4, data retention policies).",
-		)
-
-
-class TestDokosDesktopIconAppPermission(FrappeTestCase):
-	"""get_desktop_icons() must resolve App-type Desktop Icons through the module-level
-	helper check_app_permission(label, app).
-
-	The Desktop Icon doctype is a dokos specificity (removed from upstream frappe), so this
-	whole permission path carries no @dokos marker. The develop refactor (commit 5817414d92)
-	extracted the old DesktopIcon.check_app_permission(self) method into a module-level
-	function check_app_permission(label, app) and inlined the per-icon permission check into
-	get_desktop_icons (dropping is_permitted()).
-
-	The "respect roles for desktop icons" backport (MR !9526, commit 830033e179) applied
-	only the call-site half: it kept `check_app_permission(s.label, s.app)` inside
-	get_desktop_icons but never carried over the module-level `def check_app_permission`,
-	leaving only the now-dead is_permitted()/check_app_permission(self) methods. Since
-	boot.py calls get_desktop_icons(bootinfo=bootinfo) on every desk boot, the first
-	App-type icon raised `NameError: name 'check_app_permission' is not defined`.
-
-	This guard fails if the module-level helper goes missing or stops accepting (label, app),
-	or if the get_desktop_icons call site and the definition drift apart again.
-	"""
-
-	def _module(self):
-		from frappe.desk.doctype.desktop_icon import desktop_icon
-
-		return desktop_icon
-
-	def test_check_app_permission_is_a_module_level_callable(self):
-		import inspect
-
-		mod = self._module()
-		fn = getattr(mod, "check_app_permission", None)
-		self.assertTrue(
-			inspect.isfunction(fn),
-			"@dokos: check_app_permission must be a MODULE-LEVEL function check_app_permission"
-			"(label, app) — get_desktop_icons() calls it unqualified. The !9526 backport dropped "
-			"the definition while keeping the call site -> NameError on every desk boot. "
-			"(origin refactor 5817414d92)",
-		)
-		params = list(inspect.signature(fn).parameters)
-		self.assertEqual(
-			params,
-			["label", "app"],
-			"@dokos: check_app_permission must accept (label, app); get_desktop_icons() calls "
-			f"check_app_permission(s.label, s.app). Got signature {params}.",
-		)
-
-	def test_check_app_permission_runs_without_nameerror(self):
-		# A real invocation: no installed app matches this label/app, so it iterates and
-		# returns None without raising. Pre-fix this name did not exist at module scope.
-		mod = self._module()
-		self.assertIsNone(
-			mod.check_app_permission("Dokos Guard Nonexistent App", "dokos_guard_nonexistent_app")
-		)
-
-	def test_get_desktop_icons_uses_the_helper(self):
-		import inspect
-
-		source = inspect.getsource(self._module().get_desktop_icons)
-		self.assertIn(
-			"check_app_permission(",
-			source,
-			"@dokos: get_desktop_icons() must resolve App-type icons through "
-			"check_app_permission(); if this call site disappears the App permission check is lost.",
-		)
-
-
-class TestDokosDesktopIconSidebarVisibility(FrappeTestCase):
-	"""get_desktop_icons() hides Workspace Sidebar icons that expose no real item.
-
-	get_sidebar_items always appends Section Break items to a sidebar's `items`, even when
-	the user is allowed none of the actual links. DesktopIcon.is_permitted's original rule
-	was therefore "items empty OR all Section Break => hide". The "respect roles for desktop
-	icons" refactor (830033e179) reduced the Workspace Sidebar branch to ``bool(items)``, so
-	a sidebar containing only Section Breaks surfaced a desktop icon opening an effectively
-	empty sidebar for role-restricted users. This guard pins the original behaviour.
-	"""
-
-	def _make_icon(self, label, **kwargs):
-		frappe.delete_doc("Desktop Icon", label, force=True, ignore_missing=True)
-		doc = frappe.get_doc({"doctype": "Desktop Icon", "label": label, "standard": 0, **kwargs})
-		doc.owner = frappe.session.user
-		doc.insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "Desktop Icon", label, force=True, ignore_missing=True)
-		self.addCleanup(self._clear_cache)
-		return doc
-
-	def _clear_cache(self):
-		from frappe.desk.doctype.desktop_icon.desktop_icon import clear_desktop_icons_cache
-
-		clear_desktop_icons_cache(frappe.session.user)
-
-	def _icons(self, label, items):
-		from frappe.desk.doctype.desktop_icon.desktop_icon import get_desktop_icons
-
-		self._clear_cache()
-		bootinfo = frappe._dict(workspace_sidebar_item={label.lower(): {"items": items}})
-		return [i.name for i in get_desktop_icons(user=frappe.session.user, bootinfo=bootinfo)]
-
-	def test_sidebar_with_only_section_breaks_is_hidden(self):
-		label = "Test Dokos Section Break Only"
-		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
-		self.assertNotIn(
-			label,
-			self._icons(label, [{"type": "Section Break"}]),
-			"@dokos: a Workspace Sidebar exposing only Section Breaks (no permitted link) must "
-			"stay hidden; the role refactor reduced the check to bool(items) and surfaced it.",
-		)
-
-	def test_sidebar_with_a_real_item_is_shown(self):
-		label = "Test Dokos Real Item Sidebar"
-		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
-		self.assertIn(
-			label,
-			self._icons(label, [{"type": "Link"}, {"type": "Section Break"}]),
-			"a sidebar with at least one real item must still surface its desktop icon.",
-		)
-
-
-class TestDokosWorkspaceCustomizations(FrappeTestCase):
-	"""Backend invariants the fork's workspace.js relies on (reconciled vs frappe version-16).
-
-	workspace.js keeps several `// @dokos` deltas over version-16. Two of them are backed by
-	server-side contracts that a unit test *can* pin (the JS editor UI itself cannot be exercised
-	by a bench test, so its behaviour is guarded by the inline markers):
-
-	- The New Workspace dialog offers a ``Color`` field (fieldname ``color``) instead of upstream's
-	  ``indicator_color`` Select. It is persisted onto ``Workspace.color``. If the doctype loses that
-	  field the fork dialog silently drops the value. This also confirms the now-removed
-	  ``indicator_colors`` JS array had no doctype backing (there is no ``indicator_color`` field).
-	- get_pages()/reload() fetch ``frappe.desk.desktop.get_workspace_sidebar_items`` (the Dokos
-	  sidebar architecture), not upstream ``get_workspaces``. The endpoint must exist and stay
-	  whitelisted or the workspace view cannot reload after save.
-	"""
-
-	def test_workspace_has_color_field_not_indicator_color(self):
-		meta = frappe.get_meta("Workspace")
-		self.assertTrue(
-			meta.has_field("color"),
-			"@dokos: Workspace needs a `color` field to back the fork's Color picker in the New "
-			"Workspace dialog (workspace.js). Upstream version-16 uses an indicator_color Select.",
-		)
-		self.assertFalse(
-			meta.has_field("indicator_color"),
-			"Workspace should not carry upstream's `indicator_color` field — the fork replaced it "
-			"with `color`, and the dead indicator_colors JS array was removed accordingly.",
-		)
-
-	def test_sidebar_items_endpoint_exists_and_is_whitelisted(self):
-		from frappe.desk.desktop import get_workspace_sidebar_items
-
-		self.assertIn(
-			get_workspace_sidebar_items,
-			frappe.whitelisted,
-			"@dokos: workspace.js get_pages()/reload() xcall get_workspace_sidebar_items; it must "
-			"stay whitelisted (the fork's sidebar architecture, not upstream get_workspaces).",
-		)
-
-
-class TestDokosSafeDocMeta(FrappeTestCase):
-	"""@dokos: Meta reaching the sandbox is always dehydrated through DehydratedMeta.
-
-	The fork never hands a live ``Meta`` object to server scripts / jinja: ``safer_get_meta()``
-	returns ``DehydratedMeta(meta.as_dict())`` (``# @dokos``), a dict-backed stand-in that
-	re-exposes the read-only lookups — ``get_field``, ``has_field``, ``get_options``,
-	``get_label`` — so print formats can still legitimately call ``meta.get_field(...)`` over
-	plain data.
-
-	The SafeDoc backport (#40860) introduced a *second* route to meta — the ``SafeDoc.meta``
-	property, reachable as ``doc.meta`` on everything ``frappe.get_doc()`` returns inside the
-	sandbox — and had it return a bare ``meta.as_dict()``. That is a ``frappe._dict`` with no
-	field lookups, and ``_dict.__getattr__`` answers None for an unknown key, so
-	``doc.meta.get_field("x")`` dies on ``TypeError: 'NoneType' object is not callable`` while
-	``frappe.get_meta(dt).get_field("x")`` works: same data, two different contracts.
-
-	This guard fails if either door stops dehydrating through DehydratedMeta.
-	"""
-
-	def test_safedoc_meta_supports_field_lookups(self):
-		from frappe.utils.safe_exec import DehydratedMeta, SafeDoc
-
-		doc = SafeDoc({"doctype": "User", "name": "Administrator"})
-
-		self.assertIsInstance(
-			doc.meta,
-			DehydratedMeta,
-			"@dokos: SafeDoc.meta must dehydrate through DehydratedMeta, like safer_get_meta() "
-			"does — a bare meta.as_dict() has no get_field()/get_label() for print formats.",
-		)
-
-		df = doc.meta.get_field("email")
-		self.assertTrue(
-			df and df.get("fieldname") == "email",
-			"@dokos: doc.meta.get_field(...) must keep working inside the sandbox.",
-		)
-
-	def test_safer_get_meta_still_dehydrates(self):
-		from frappe.utils.safe_exec import DehydratedMeta, safer_get_meta
-
-		meta = safer_get_meta("User")
-		self.assertIsInstance(
-			meta,
-			DehydratedMeta,
-			"@dokos: frappe.get_meta() in the sandbox must return a DehydratedMeta, never a live "
-			"Meta object (origin: the dehydration of the safe namespace).",
-		)
-		self.assertEqual(meta.get_field("email").get("fieldname"), "email")
-
-
-class TestDokosFollowDocumentThrow(FrappeTestCase):
-	"""@dokos: follow_document() accepts `throw` and toasts instead of failing silently.
-
-	Origin 19aa682a72 ("Don't throw a message when follow document is triggered server side"):
-	the fork added a `throw` flag so the *desk Follow button* can tell the user why following
-	did not happen (toast), while the server-side auto-follow callers (insert / like / share /
-	comment) stay silent. `frappe/public/js/frappe/form/sidebar/document_follow.js` sends
-	`throw: true, // @dokos`.
-
-	The auto-assignment backport #40765 refactored `follow_document` into
-	`follow_document` + `_follow_document(..., ignore_permissions=...)` and dropped `throw`
-	from BOTH signatures — while leaving all four `if throw:` guards in the body. `throw` is
-	then an undefined name, so every early-return path raises
-	`NameError: name 'throw' is not defined`: blocklisted doctypes, doctypes with
-	`track_changes: 0` (~45% of them), Administrator, and users with notifications off. That
-	fires on document insert, like, share, comment and on assignment itself — a 500, not a
-	silent degradation. The MR's own test only covered a track_changes doctype with a
-	notify-enabled non-admin assignee, so all four branches short-circuited and CI stayed green.
-
-	These tests call the four early-return paths with throw=True: each must return False
-	(and toast), never raise.
-	"""
-
-	def test_signature_accepts_throw(self):
-		import inspect
-
-		from frappe.desk.form.document_follow import _follow_document, follow_document
-
-		self.assertIn(
-			"throw",
-			inspect.signature(follow_document).parameters,
-			"@dokos: follow_document() lost its `throw` parameter (origin 19aa682a72) — the "
-			"body still reads `throw`, so every early-return path is a NameError.",
-		)
-		self.assertIn(
-			"throw",
-			inspect.signature(_follow_document).parameters,
-			"@dokos: _follow_document() lost its `throw` parameter — follow_document() forwards "
-			"it, and the body's four `if throw:` guards read it.",
-		)
-
-	def test_blocklisted_doctype_toasts_instead_of_raising(self):
-		from frappe.desk.form.document_follow import follow_document
-
-		self.assertFalse(
-			follow_document("ToDo", "does-not-matter", frappe.session.user, throw=True),
-			"@dokos: following a blocklisted doctype must return False (and toast), not raise.",
-		)
-
-	def test_untracked_doctype_toasts_instead_of_raising(self):
-		"""`track_changes: 0` is the widest path — roughly half of all doctypes."""
-		from frappe.desk.form.document_follow import follow_document
-
-		self.assertFalse(
-			frappe.get_meta("Address Template").track_changes,
-			"test fixture assumption broken: Address Template is expected to be untracked",
-		)
-		self.assertFalse(
-			follow_document("Address Template", "does-not-matter", frappe.session.user, throw=True),
-			"@dokos: following an untracked doctype must return False (and toast), not raise "
-			"NameError. This path runs on every insert/like/share/comment of such a doctype.",
-		)
-
-	def test_administrator_toasts_instead_of_raising(self):
-		from frappe.desk.form.document_follow import follow_document
-
-		self.assertFalse(
-			follow_document("Event", "does-not-matter", "Administrator", throw=True),
-			"@dokos: following as Administrator must return False (and toast), not raise.",
-		)
-
-	def test_server_side_callers_stay_silent_by_default(self):
-		"""throw defaults to False: the auto-follow callers must not toast at the user."""
-		import inspect
-
-		from frappe.desk.form.document_follow import follow_document
-
-		self.assertIs(
-			inspect.signature(follow_document).parameters["throw"].default,
-			False,
-			"@dokos: `throw` must default to False so server-side auto-follow (insert/like/"
-			"share/comment) stays silent — that is the whole point of origin 19aa682a72.",
-		)
-
-
-class TestDokosFollowDocumentIgnorePermissions(FrappeTestCase):
-	"""@dokos: creating the Document Follow row always bypasses permissions (origin dodock!9146).
-
-	`Document Follow` grants create only to System Manager and Desk User, so a Website User
-	holds none. The fork therefore inserts the follow row with `ignore_permissions=True`
-	unconditionally (`doc.flags.ignore_permissions = True  # @dokos`) — the readability of the
-	*followed* document is already checked just above, so the row itself is pure bookkeeping.
-
-	The auto-assignment backport #40765 split the function into `follow_document` +
-	`_follow_document(..., ignore_permissions=...)` and rewrote the insert as
-	`doc.save(ignore_permissions=ignore_permissions)`, with the whitelisted `follow_document`
-	passing `ignore_permissions=False`. Upstream only ever bypasses on the *assignment* path;
-	the fork bypasses on all of them. So every non-assignment auto-follow path a Website User
-	can reach — document insert (`model/document.py`), like (`desk/like.py`), comment
-	(`desk/form/utils.py`) and share (`share.py`), each gated on their `follow_*` user setting
-	— would raise PermissionError and abort the whole operation, not just the follow.
-
-	The MR's own test only exercised the assign path with `ignore_permissions=True`, which
-	bypasses regardless, so it stayed green. This one drives the path that actually broke.
-	"""
-
-	def tearDown(self):
-		frappe.set_user("Administrator")
-
-	def test_website_user_can_follow_a_readable_document(self):
-		from frappe.desk.form.document_follow import follow_document
-
-		web_user = "dokos_follow_guard@example.com"
-		if frappe.db.exists("User", web_user):
-			frappe.delete_doc("User", web_user, force=True, ignore_permissions=True)
-
-		user = frappe.new_doc("User")
-		user.update(
-			{
-				"email": web_user,
-				"first_name": "Dokos Follow Guard",
-				"user_type": "Website User",
-				"send_welcome_email": 0,
-				"document_follow_notify": 1,
-			}
-		)
-		user.insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "User", web_user, force=True, ignore_permissions=True)
-
-		self.assertFalse(
-			frappe.permissions.has_permission("Document Follow", "create", user=web_user),
-			"test fixture assumption broken: a Website User is expected to hold no create "
-			"permission on Document Follow — that is what makes this test discriminating.",
-		)
-
-		event = frappe.get_doc(
-			{"doctype": "Event", "subject": "dokos follow guard", "starts_on": "2026-01-01 10:00:00"}
-		).insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "Event", event.name, force=True, ignore_permissions=True)
-
-		# the followed document must be readable by the user — that check is upstream's, and stays
-		frappe.share.add("Event", event.name, web_user, read=1)
-
-		frappe.set_user(web_user)
-		follow = follow_document("Event", event.name, web_user)
-
-		self.assertTrue(
-			follow,
-			"@dokos: a Website User must be able to follow a document they can read. The insert "
-			"of the Document Follow row must stay unconditionally ignore_permissions=True "
-			"(origin dodock!9146); gating it on the session user's create permission raises "
-			"PermissionError and aborts the insert/like/comment/share that triggered it.",
-		)
-
-
-class TestDokosRequestDataWebForm(FrappeTestCase):
-	"""@dokos: the "request-data" Web Form keeps the fork's public routing and wording.
-
-	The form is ``login_required: 0`` — anyone can ask for their data. The fork therefore
-	sends them back to the website root on success; upstream's ``success_url`` of ``/desk``
-	drops an anonymous requester onto the login-gated desk. The fork also keeps the explicit
-	title "Personal Data Download Request" (upstream shortened it to "Request Data") and the
-	"Send" button label.
-
-	Upstream has carried ``/desk`` + "Request Data" for years, so *any* port that re-serializes
-	this fixture drags them in. The "keep response agnostic" port (#40815) did: its cherry-pick
-	replaced the whole file with upstream's, preserving only ``button_label``.
-
-	Web Form / DocType JSON fixtures carry no ``@dokos`` marker, so a marker grep cannot see
-	this — hence the explicit assertions. ``success_message`` is asserted to *stay* agnostic,
-	so this guard can never be satisfied by reverting the port itself.
-	"""
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		path = Path(frappe.get_app_path("frappe")) / "website/web_form/request_data/request_data.json"
-		cls.web_form = json.loads(path.read_text(encoding="utf-8"))
-
-	def test_success_url_stays_on_the_website(self):
-		self.assertEqual(
-			self.web_form.get("login_required"),
-			0,
-			"request-data is a public form — the routing assertion below depends on it.",
-		)
-		self.assertEqual(
-			self.web_form.get("success_url"),
-			"/",
-			"@dokos: request-data must route back to the website root on success. Upstream's "
-			'"/desk" sends an anonymous requester to the login-gated desk.',
-		)
-
-	def test_title_and_button_label_are_the_fork_wording(self):
-		self.assertEqual(
-			self.web_form.get("title"),
-			"Personal Data Download Request",
-			'@dokos: the fork keeps the explicit title (upstream shortened it to "Request Data").',
-		)
-		self.assertEqual(
-			self.web_form.get("button_label"),
-			"Send",
-			'@dokos: the fork keeps the "Send" button label (upstream: "Request Data").',
-		)
-
-	def test_success_message_stays_agnostic(self):
-		"""The point of #40815 — the fork must not leak whether the email is registered."""
-		self.assertEqual(
-			self.web_form.get("success_message"),
-			"If this email is registered with us, a download link will be sent to it.",
-			"The success message must not reveal whether the address is a known user "
-			"(port #40815). Restoring the fork's routing must not revert this.",
-		)
-
-
-class TestDokosDeferredDocTypeExport(FrappeTestCase):
-	"""@dokos: DocType.on_update defers its developer-mode file writes to after_response.
-
-	Origin 2bd8ddcfea ("fix: defer DocType exports until after save response"): the four
-	exporters (``export_doc``, ``make_controller_template``, ``set_base_class_for_controller``,
-	``export_types_to_controller``) are wrapped in a closure handed to
-	``request.after_response`` when one is available, so the client can sync the saved doc
-	before the files land on disk. Only the no-request path (bench, migrate, tests) exports
-	inline.
-
-	The module-change warning port (#40536) was written against the *older* upstream block,
-	which called the four exporters inline, and its cherry-pick brought that block back
-	wholesale — silently reverting the deferral for every DocType save in developer mode.
-
-	``warn_on_module_change()`` must sit *before* the closure, not inside it: it emits a
-	``frappe.msgprint(..., alert=True)``, and messages queued after the response has been
-	built never reach the client.
-	"""
-
-	def _on_update_source(self):
-		from frappe.core.doctype.doctype.doctype import DocType
-
-		return inspect.getsource(DocType.on_update)
-
-	def test_export_is_deferred_to_after_response(self):
-		source = self._on_update_source()
-
-		self.assertIn(
-			"def export_doctype_files():",
-			source,
-			"@dokos: the DocType exporters must stay wrapped in a closure so they can be "
-			"deferred (origin 2bd8ddcfea) — an inline call block means an upstream port "
-			"clobbered the deferral.",
-		)
-		self.assertIn(
-			"request.after_response.add(export_doctype_files)",
-			source,
-			"@dokos: DocType file writes must be handed to request.after_response, so the "
-			"client can sync the saved doc before the files are written.",
-		)
-
-	def test_module_change_warning_is_not_deferred(self):
-		source = self._on_update_source()
-
-		self.assertEqual(
-			source.count("self.warn_on_module_change()"),
-			1,
-			"warn_on_module_change() must be called exactly once in on_update.",
-		)
-		self.assertLess(
-			source.index("self.warn_on_module_change()"),
-			source.index("def export_doctype_files():"),
-			"@dokos: warn_on_module_change() must run *before* the deferred export closure. "
-			"Inside it, its msgprint(alert=True) is queued after the response is built and "
-			"the user never sees the leftover-files warning.",
-		)
-
-
-class TestDokosJobLanguageResolution(FrappeTestCase):
-	"""@dokos: a deliberate language override outranks a background job's lazy user-language resolution.
-
-	The job-language port (#40777) makes the *first* ``_()`` call of a background job resolve the
-	job user's language and write it to ``frappe.local.lang``. That first call can happen anywhere
-	— including inside code that has deliberately switched the language for someone else:
-
-	* ``print_language(...)`` — how ``frappe.attach_print`` renders a PDF in the party's language.
-	  The Email Queue builds attachments in the worker, so an invoice addressed to a German
-	  customer was silently rendered in the *job user's* language instead.
-	* ``frappe.set_user_lang(recipient)`` — ``send_event_digest()`` switches to each recipient's
-	  language before rendering their digest; the first recipient got the scheduler's language.
-
-	Both overrides now suppress the lazy resolution while in force and re-arm it on exit, so the
-	port's behaviour still applies to translations *outside* an override. This guard fails if a
-	future refactor lets the job resolution overwrite an override again.
-	"""
-
-	def _in_a_job(self, user="job.user@example.com"):
-		"""Put a background-job context on frappe.local, exactly like execute_job() does."""
-		frappe.local.job = frappe._dict(user=user)
-		self.addCleanup(self._clear_job)
-
-	def _clear_job(self):
-		if hasattr(frappe.local, "job"):
-			delattr(frappe.local, "job")
-
-	def _user_languages(self, languages: dict[str, str]):
-		"""Pin User.language for the given users, so the resolution is deterministic."""
-		real_get_cached_value = frappe.get_cached_value
-
-		def fake(doctype, name, fieldname=None, *args, **kwargs):
-			if doctype == "User" and fieldname == "language":
-				return languages.get(name)
-			return real_get_cached_value(doctype, name, fieldname, *args, **kwargs)
-
-		patcher = patch("frappe.get_cached_value", side_effect=fake)
-		patcher.start()
-		self.addCleanup(patcher.stop)
-
-	def _pin_lang(self, lang):
-		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
-		frappe.local.lang = lang
-
-	def test_print_language_survives_the_first_translation_of_a_job(self):
-		self._user_languages({"job.user@example.com": "de"})
-		self._pin_lang("en")
-		self._in_a_job()
-
-		with print_language("fr"):
-			frappe._("Home")  # first _() of the job — lands inside the override
-
-			self.assertEqual(
-				frappe.local.lang,
-				"fr",
-				"@dokos: print_language() owns frappe.local.lang for the whole block. The job's "
-				"lazy user-language resolution must not overwrite it — the Email Queue worker "
-				"renders attachments here, so the party's document would print in the job user's "
-				"language.",
-			)
-
-	def test_job_language_resolution_is_rearmed_after_print_language(self):
-		"""The suppression is scoped to the override — the port's own behaviour must still apply."""
-		self._user_languages({"job.user@example.com": "de"})
-		self._pin_lang("en")
-		self._in_a_job()
-
-		with print_language("fr"):
-			frappe._("Home")
-
-		self.assertEqual(frappe.local.lang, "en", "print_language() must restore the previous lang.")
-
-		frappe._("Home")  # first _() *outside* an override — resolution applies again
-		self.assertEqual(
-			frappe.local.lang,
-			"de",
-			"The job user's language must still be resolved once the override is over (#40777).",
-		)
-
-	def test_explicit_set_user_lang_survives_the_first_translation_of_a_job(self):
-		self._user_languages({"job.user@example.com": "de", "recipient@example.com": "fr"})
-		self._pin_lang("en")
-		self._in_a_job()
-
-		# The send_event_digest() pattern: switch to the recipient's language, then render.
-		frappe.set_user_lang("recipient@example.com")
-		self.assertEqual(frappe.local.lang, "fr")
-
-		frappe._("Home")  # first _() of the job
-		self.assertEqual(
-			frappe.local.lang,
-			"fr",
-			"@dokos: an explicit set_user_lang() decides the language for the rest of the job — "
-			"the job's lazy resolution must not reset it to the job user's language.",
-		)
-
-	def test_inline_job_does_not_leak_its_context_into_the_caller(self):
-		"""is_async=False runs in the caller's frappe.local and never reaches frappe.destroy()."""
-		from frappe.utils.background_jobs import execute_job
-
-		self.addCleanup(self._clear_job)
-		execute_job(frappe.local.site, _noop_job, None, "test_dokos_inline_job", {}, is_async=False)
-
-		self.assertFalse(
-			getattr(frappe.local, "job", None),
-			"@dokos: an inline job must drop frappe.local.job — left behind, it keeps resolving "
-			"the job user's language into the caller's request on every later _() call.",
-		)
-
-
-class TestDokosCardButtonColorToken(FrappeTestCase):
-	"""@dokos: the card button colour must reference a token the fork's palette defines.
-
-	dodock's ``--ink-blue-*`` palette (espresso/_colors.scss) stops at ``--ink-blue-3`` —
-	upstream frappe ships a wider blue ramp. The "rename sidebar to card" port (upstream
-	#40954, commit 5ea5b81ea2) renamed ``sidebar_card.scss`` -> ``card.scss`` and, in the
-	process, set ``--frappe-card-button-color`` to ``var(--ink-blue-6)``. ``--ink-blue-6`` is
-	undefined in the fork, so the CSS variable resolves to nothing and the card button loses
-	its blue text/icon colour — a silent behavioural drift (SCSS carries no @dokos marker of
-	its own; the divergence is the palette). The pre-port fork value ``--ink-blue-3`` is
-	restored, re-tagged with a ``// @dokos`` why-comment. This guard fails if any
-	``--ink-blue-*`` token referenced in card.scss is not actually defined in the palette.
-	"""
-
-	@property
-	def _scss_dir(self) -> Path:
-		return Path(frappe.get_app_path("frappe")) / "public/scss"
-
-	def test_card_button_ink_blue_token_is_defined(self):
-		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
-
-		referenced = set(re.findall(r"var\(\s*(--ink-blue-\d+)\s*\)", card))
-		self.assertTrue(
-			referenced,
-			"card.scss should reference an --ink-blue-* token for the button colour "
-			"(--frappe-card-button-color).",
-		)
-
-		# Every --ink-blue-N definition anywhere in the fork's SCSS palette.
-		defined = set()
-		for scss in self._scss_dir.rglob("*.scss"):
-			defined.update(re.findall(r"(--ink-blue-\d+)\s*:", scss.read_text(encoding="utf-8")))
-
-		undefined = referenced - defined
-		self.assertEqual(
-			undefined,
-			set(),
-			f"@dokos: card.scss references {sorted(undefined)}, undefined in dodock's ink-blue "
-			"palette (which stops at --ink-blue-3). Upstream #40954 set the card button colour to "
-			"--ink-blue-6; on the fork that resolves to nothing and drops the button's blue colour. "
-			"Keep --frappe-card-button-color at a defined token (--ink-blue-3).",
-		)
-
-	def test_card_button_color_carries_dokos_marker(self):
-		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
-		button_color_lines = [line for line in card.splitlines() if "--frappe-card-button-color" in line]
-		self.assertTrue(button_color_lines, "card.scss must declare --frappe-card-button-color.")
-		self.assertTrue(
-			any("@dokos" in line for line in button_color_lines),
-			"@dokos: the --frappe-card-button-color declaration must keep its `// @dokos` marker so "
-			"the next port does not silently re-adopt upstream's undefined --ink-blue-6.",
-		)
-
-
-class TestDokosFormTourButtonOnNewDoc(FrappeTestCase):
-	"""@dokos: the "Show tour" action icon is surfaced on unsaved (new) documents.
-
-	Origin 3ca38eee6b ("fix: Show tour button when document is new"). On a new document
-	``Toolbar.refresh()`` calls ``page.hide_menu()``, so the "Show tour" entry added by
-	``add_form_tour_menu_btn()`` is unreachable. Dokos therefore calls
-	``add_form_tour_custom_btn()`` in that branch to surface the tour as a page action
-	icon instead.
-
-	The ft-pr-41116 port cherry-picked upstream's "refactor(form): remove dead print icon
-	references" (f7ae70f3a4), which deleted the two genuinely-dead ``this.print_icon &&
-	...`` lines from that same ``__islocal`` branch — and swept the adjacent
-	``this.add_form_tour_custom_btn(); // @dokos`` call out with them. Upstream has no
-	such method, so nothing looked wrong: the *definition* survived, no linter flagged it,
-	no error was raised. The tour button simply stopped appearing on new documents.
-
-	This is the "call site dropped, definition kept" shape, which a plain grep for the
-	symbol cannot catch — the definition still matches. The guard below therefore asserts
-	the *call site*, inside the ``__islocal`` branch specifically.
-	"""
-
-	@staticmethod
-	def _balanced_block(source: str, anchor: str) -> str:
-		"""Return the ``{...}`` block that opens right after ``anchor``, brace-matched."""
-		start = source.index(anchor)
-		open_brace = source.index("{", start)
-		depth = 0
-		for i in range(open_brace, len(source)):
-			if source[i] == "{":
-				depth += 1
-			elif source[i] == "}":
-				depth -= 1
-				if depth == 0:
-					return source[open_brace : i + 1]
-		raise AssertionError(f"unbalanced braces after {anchor!r}")
-
-	@property
-	def _toolbar_source(self) -> str:
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/toolbar.js"
-		return js.read_text(encoding="utf-8")
-
-	def test_new_doc_branch_calls_form_tour_custom_btn(self):
-		source = self._toolbar_source
-		branch = self._balanced_block(source, "if (this.frm.doc.__islocal)")
-
-		self.assertIn(
-			"this.add_form_tour_custom_btn()",
-			branch,
-			"@dokos: Toolbar.refresh() must call add_form_tour_custom_btn() in the "
-			"`__islocal` branch (origin 3ca38eee6b). The menu is hidden on new documents, "
-			"so without this call the 'Show tour' entry is unreachable and the tour button "
-			"disappears on new documents. Dropped by the ft-pr-41116 cherry-pick of "
-			"'refactor(form): remove dead print icon references' (f7ae70f3a4).",
-		)
-
-	def test_form_tour_custom_btn_call_site_is_not_orphaned(self):
-		"""The definition must have at least one caller — otherwise it is dead code."""
-		source = self._toolbar_source
-
-		self.assertIn(
-			"add_form_tour_custom_btn() {",
-			source,
-			"@dokos: add_form_tour_custom_btn() must stay defined in toolbar.js.",
-		)
-		self.assertIn(
-			"this.add_form_tour_custom_btn()",
-			source,
-			"@dokos: add_form_tour_custom_btn() is defined but never called — the "
-			"customization is dead code and the tour button never renders on new documents.",
-		)
-
-	def test_call_site_carries_dokos_marker(self):
-		source = self._toolbar_source
-		call_lines = [line for line in source.splitlines() if "this.add_form_tour_custom_btn()" in line]
-		self.assertTrue(call_lines, "no add_form_tour_custom_btn() call site found in toolbar.js.")
-		self.assertTrue(
-			any("@dokos" in line for line in call_lines),
-			"@dokos: the add_form_tour_custom_btn() call site must keep its `// @dokos` marker "
-			"so the next upstream port does not sweep it away as adjacent dead code again.",
-		)
-
-
-class TestDokosWebFormRequestKeyPort(FrappeTestCase):
-	"""@dokos: the Web Form fork specificities that the request-key port (#39194) dropped.
-
-	The port rewrote web_form.py / web_form.js / web_form_list.js / web_form.json against
-	upstream's versions of those files. Five fork behaviours went out with the rewrite, and
-	none of them is visible to a `@dokos` marker grep — three had no marker at all, and the
-	two that did lost only their *call site*, not the tagged definition.
-	"""
-
-	@property
-	def _web_form_py(self) -> str:
-		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.py"
-		return path.read_text(encoding="utf-8")
-
-	@property
-	def _portal_web_form_js(self) -> str:
-		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/web_form/web_form.js"
-		return path.read_text(encoding="utf-8")
-
-	@property
-	def _portal_web_form_list_js(self) -> str:
-		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/web_form/web_form_list.js"
-		return path.read_text(encoding="utf-8")
-
-	# --- webform_validate_doc: the @dokos extension point accept() must still call ---
-
-	def test_accept_invokes_the_webform_validate_doc_hook(self):
-		"""accept() must run the fork's server-side validation hook.
-
-		`webform_validate_doc` (# @dokos) is the fork's extension point for server-side web
-		form validation — downstream apps override it — and it is the *only* caller of
-		`validate_mandatory`. Upstream's accept() has no equivalent call, so the port replaced
-		the line with upstream's `if web_form_request:` block: the tagged method survived as
-		dead code and web-form-level mandatory validation silently stopped running.
-		"""
-		from frappe.website.doctype.web_form.web_form import WebForm, accept
-
-		frappe.set_user("Administrator")
-		calls = []
-		original = WebForm.webform_validate_doc
-
-		def spy(self, doc):
-			calls.append(doc)
-			return original(self, doc)
-
-		with patch.object(WebForm, "webform_validate_doc", spy):
-			accept(
-				web_form="manage-events",
-				data=json.dumps(
-					{
-						"doctype": "Event",
-						"subject": "_Test Dokos Guard Validate Hook",
-						"starts_on": "2014-09-09",
-					}
-				),
-			)
-
-		self.assertTrue(
-			calls,
-			"@dokos: accept() must call web_form.webform_validate_doc(doc=doc). It is the fork's "
-			"server-side validation extension point and the only caller of validate_mandatory(); "
-			"upstream has no such call, so porting accept() verbatim leaves both dead.",
-		)
-
-	def test_web_form_only_mandatory_field_is_enforced_server_side(self):
-		"""A field marked reqd on the *Web Form* (but not on the DocType) must still be enforced.
-
-		This is what webform_validate_doc -> validate_mandatory buys the fork: doc.insert()
-		only enforces DocType-level mandatory fields, so without the hook a web-form-only
-		`reqd` flag is honoured by the browser and by nothing else.
-		"""
-		from frappe.website.doctype.web_form.web_form import accept
-
-		frappe.set_user("Administrator")
-		web_form = frappe.get_doc("Web Form", "manage-events")
-		description = next(f for f in web_form.web_form_fields if f.fieldname == "description")
-		self.assertFalse(
-			frappe.get_meta("Event").get_field("description").reqd,
-			"guard precondition: Event.description must NOT be mandatory on the DocType, "
-			"otherwise doc.insert() would raise and the test could not discriminate.",
-		)
-
-		description.db_set("reqd", 1)
-		frappe.clear_cache(doctype="Web Form")
-		try:
-			with self.assertRaises(frappe.ValidationError) as raised:
-				accept(
-					web_form="manage-events",
-					data=json.dumps(
-						{
-							"doctype": "Event",
-							"subject": "_Test Dokos Guard Web Form Reqd",
-							"starts_on": "2014-09-09",
-						}
-					),
-				)
-			self.assertIn("Mandatory Information missing", str(raised.exception))
-		finally:
-			description.db_set("reqd", 0)
-			frappe.clear_cache(doctype="Web Form")
-
-	# --- module-level names the upstream import block does not carry ---
-
-	def test_literal_and_cstr_stay_imported(self):
-		"""`Literal` and `cstr` are used by fork-only code and are evaluated eagerly.
-
-		Upstream's import block has neither (`from typing import TYPE_CHECKING`,
-		`from frappe.utils import cint, ...`). Taking it verbatim breaks the module at *import*
-		time: `webform_accept_doc`'s (# @dokos) return annotation
-		`Document | dict[Literal["redirect"], str]` is evaluated when the class body runs —
-		there is no `from __future__ import annotations` here — so the whole
-		website.doctype.web_form module raises NameError.
-		"""
-		from frappe.website.doctype.web_form import web_form as web_form_module
-
-		self.assertTrue(
-			hasattr(web_form_module, "Literal"),
-			"@dokos: `Literal` must stay imported — webform_accept_doc()'s return annotation "
-			"evaluates it at class-definition time, so dropping it makes web_form.py unimportable.",
-		)
-		self.assertTrue(
-			hasattr(web_form_module, "cstr"),
-			"@dokos: `cstr` must stay imported — make_route_string() calls it at runtime.",
-		)
-
-	def test_make_route_string_runs(self):
-		"""Exercises the `cstr` call site rather than just the import."""
-		from frappe.website.doctype.web_form.web_form import make_route_string
-
-		route_string, delimiter = make_route_string({"web_form_name": "manage-events", "ref": 42})
-		self.assertIn("ref=42", route_string)
-		self.assertEqual(delimiter, "&")
-
-	def test_accept_parses_both_str_and_dict_payloads(self):
-		"""accept()'s signature advertises `str | dict`; json.loads() would raise on a dict.
-
-		The port took upstream's widened `data: str | dict` annotation but kept the fork's
-		`json.loads(data)`, so a dict payload dies with
-		`TypeError: the JSON object must be str, bytes or bytearray`.
-		"""
-		from frappe.website.doctype.web_form.web_form import accept
-
-		frappe.set_user("Administrator")
-		accept(
-			web_form="manage-events",
-			data={
-				"doctype": "Event",
-				"subject": "_Test Dokos Guard Dict Payload",
-				"starts_on": "2014-09-09",
-			},
-		)
-		self.assertTrue(frappe.db.exists("Event", {"subject": "_Test Dokos Guard Dict Payload"}))
-
-	# --- DocType JSON clobber (no @dokos marker possible) ---
-
-	def test_web_form_doctype_keeps_allow_rename(self):
-		"""Web Form is renameable in the fork; upstream ships allow_bulk_edit instead.
-
-		DocType JSON fixtures carry no `@dokos` marker, so only an explicit assertion can
-		see this. The port pasted upstream's JSON wholesale and swapped the two flags.
-		"""
-		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.json"
-		doctype_json = json.loads(path.read_text(encoding="utf-8"))
-
-		self.assertEqual(
-			doctype_json.get("allow_rename"),
-			1,
-			'@dokos: Web Form must keep "allow_rename": 1. Upstream carries '
-			'"allow_bulk_edit": 1 instead, so every re-serialization of this fixture drops it.',
-		)
-		self.assertNotIn(
-			"allow_bulk_edit",
-			doctype_json,
-			"@dokos: allow_bulk_edit is upstream's flag and was never enabled on the fork.",
-		)
-
-	# --- portal JS: payments were removed from Web Forms in the fork ---
-
-	def test_accept_call_does_not_pass_for_payment(self):
-		"""The fork has no Web Form payments — `for_payment` is undefined in this scope.
-
-		Upstream's save() computes `let for_payment = Boolean(this.accept_payment && ...)` and
-		forwards it to accept(). Dokos moved payments to the `payments` app and has neither the
-		`accept_payment` field nor the server-side argument, so porting the argument alone
-		raises `ReferenceError: for_payment is not defined` on *every* web form submit.
-		"""
-		source = self._portal_web_form_js
-		declares = re.search(r"\b(?:let|const|var)\s+for_payment\b", source)
-		uses = re.search(r"^\s*for_payment,\s*$", source, re.MULTILINE)
-
-		self.assertFalse(
-			uses and not declares,
-			"@dokos: web_form.js passes `for_payment` to accept() without declaring it — dokos "
-			"removed Web Form payments, so this is a ReferenceError on every submit.",
-		)
-
-	# --- portal JS: translation contexts the fork adds and upstream does not have ---
-
-	def test_discard_button_keeps_its_translation_context(self):
-		self.assertIn(
-			'__("Discard", null, "Button in web form")',
-			self._portal_web_form_js,
-			'@dokos: the Discard button keeps the "Button in web form" translation context '
-			'(upstream: bare __("Discard")), matching the other web form button labels.',
-		)
-
-	def test_create_a_new_label_keeps_the_doctype_translation_context(self):
-		self.assertIn(
-			'__("Create a new {0}", [__(this.doctype)], this.doctype)',
-			self._portal_web_form_list_js,
-			"@dokos: the empty-state label passes the doctype as translation context so it "
-			"follows the per-DocType translations (translated_doctype). Upstream omits it.",
-		)
-
-	# --- the @dokos translation block must not assume a pre-seeded context ---
-
-	def test_load_translations_merges_into_a_missing_translated_messages(self):
-		"""load_translations() must tolerate a context with no translated_messages yet.
-
-		Upstream *assigns* `context.translated_messages = frappe.as_json(...)`; the fork
-		*merges* into the dict seeded by website_settings.get_website_settings(), so that the
-		DocType translations collected by get_dict() (# @dokos) survive alongside the template
-		and include translations. That merge is only safe when the key exists — calling
-		get_context() on a bare context (which upstream supports, and which the port's own
-		tests do) hit `AttributeError: 'NoneType' object has no attribute 'update'`.
-		"""
-		web_form = frappe.get_doc("Web Form", "manage-events")
-		context = frappe._dict()
-
-		web_form.load_translations(context)
-
-		self.assertIsInstance(
-			context.translated_messages,
-			dict,
-			"@dokos: load_translations() must merge into translated_messages, creating it when "
-			"absent, so get_context() works on a bare context.",
-		)
-
-	def test_load_translations_keeps_messages_already_collected(self):
-		"""The merge is the point: pre-seeded website messages must survive."""
-		web_form = frappe.get_doc("Web Form", "manage-events")
-		context = frappe._dict(translated_messages={"_dokos_seeded_": "kept"})
-
-		web_form.load_translations(context)
-
-		self.assertEqual(
-			context.translated_messages.get("_dokos_seeded_"),
-			"kept",
-			"@dokos: load_translations() must MERGE into the messages already collected by "
-			"website_settings.get_website_settings(), not overwrite them as upstream does.",
-		)
-
-
-class TestDokosGoogleOAuthCallbackRedirect(FrappeTestCase):
-	"""The Google OAuth callback must land on dodock's desk route.
-
-	`google_oauth.callback()` redirects to `state["redirect"]`, defaulting to **/desk** —
-	dodock serves the desk there, upstream frappe at /app (frappe/hooks.py rewrites
-	/app -> /desk). The divergence carries no `@dokos` marker, so the server-side-state
-	port (#41169), which rewrote the head of `callback()` to swap the client-supplied JSON
-	`state` for a single-use cache token, could have re-applied upstream's `/app` default
-	without anything failing loudly.
-	"""
-
-	def test_callback_defaults_to_the_dodock_desk_route(self):
-		from frappe.integrations.google_oauth import callback, create_google_oauth_state
-
-		frappe.local.response = frappe._dict()
-		# no "redirect" key -> the default is what we are asserting
-		state_token = create_google_oauth_state({"domain": "contacts"})
-
-		callback(state=state_token, error="access_denied")
-
-		location = frappe.local.response.get("location") or ""
-		self.assertTrue(
-			location.startswith("/desk"),
-			"@dokos: google_oauth.callback() must fall back to dodock's desk route (/desk), "
-			f"not upstream's /app. Got {location!r}.",
-		)
-
-
-class TestDokosDuckDBBlockEditorFieldtype(FrappeTestCase):
-	"""@dokos: the DuckDB type maps must cover the dodock-only "Block Editor" fieldtype.
-
-	"Block Editor" is a fork-only fieldtype (``frappe/model/__init__.py``); the MariaDB
-	type map carries it explicitly tagged ``# @dokos`` and postgres carries it too. The
-	whole ``frappe/database/duckdb/`` package was ported from upstream, whose type map
-	knows nothing about it, so the specificity was dropped on arrival — with no ``@dokos``
-	marker anywhere to notice.
-
-	Two distinct breakages follow, and the second only appeared with the arrow-streaming
-	sync (#41199 / its parent "refactor: unbuffered sync from mariadb to duckdb"):
-
-	* ``get_definition(..., duckdb=True)`` returns ``None`` for an unmapped fieldtype, so
-	  ``get_column_definitions()`` silently omits the column from ``create table`` — a
-	  Block Editor field is simply absent from the synced duckdb table.
-	* ``DuckDBTable.get_arrow_schema()`` indexes ``get_pyarrow_type_map()`` directly
-	  (``arrow_typemap[v.fieldtype]``) over **all** columns, unfiltered — an unmapped
-	  fieldtype is a hard ``KeyError`` that aborts the whole sync job.
-
-	The two maps must therefore stay in lockstep and cover every ``data_fieldtypes`` entry.
-	"""
-
-	def test_duckdb_type_map_covers_every_dodock_fieldtype(self):
-		from frappe.database.duckdb.database import get_type_map
-		from frappe.model import data_fieldtypes
-
-		missing = sorted(set(data_fieldtypes) - set(get_type_map()))
-		self.assertEqual(
-			missing,
-			[],
-			"@dokos: duckdb get_type_map() does not cover the fork's fieldtype(s) "
-			f"{missing} — get_definition() returns None so the column is dropped from "
-			"`create table` and never syncs. 'Block Editor' is dodock-only (see the "
-			"'# @dokos' entry in the MariaDB type map).",
-		)
-
-	def test_duckdb_pyarrow_type_map_covers_every_dodock_fieldtype(self):
-		from frappe.database.duckdb.database import get_pyarrow_type_map
-		from frappe.model import data_fieldtypes
-
-		missing = sorted(set(data_fieldtypes) - set(get_pyarrow_type_map()))
-		self.assertEqual(
-			missing,
-			[],
-			"@dokos: duckdb get_pyarrow_type_map() does not cover the fork's fieldtype(s) "
-			f"{missing} — DuckDBTable.get_arrow_schema() indexes this map directly, so any "
-			"doctype carrying such a field raises KeyError and aborts sync_data_to_duckdb().",
-		)
-
-	def test_arrow_schema_builds_for_a_doctype_with_a_block_editor_field(self):
-		"""End-to-end: the KeyError this guard exists for, on a real DuckDBTable."""
-		from frappe.database.duckdb.schema import DuckDBTable
-
-		meta = frappe.get_meta("Note")
-		# resolved *before* patching, otherwise the stub calls itself
-		fields = [
-			*meta.get_fieldnames_with_value(with_field_meta=True),
-			frappe._dict(
-				fieldname="dokos_block_editor_probe",
-				fieldtype="Block Editor",
-				label="Block Editor Probe",
-			),
-		]
-		with patch.object(
-			type(meta),
-			"get_fieldnames_with_value",
-			lambda self, with_field_meta=False: fields,
-		):
-			schema = DuckDBTable("Note").get_arrow_schema()
-
-		self.assertIn(
-			"dokos_block_editor_probe",
-			schema.names,
-			"@dokos: a 'Block Editor' column must reach the arrow schema — the duckdb "
-			"table and the streamed RecordBatch would otherwise disagree on columns.",
-		)
-
-
-class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
-	"""The arrow-streaming duckdb sync must not be cherry-picked half-way.
-
-	``sync_data_to_duckdb()`` was rewritten upstream in two steps: the parent commit
-	introduced the pyarrow streaming path (module imports, ``get_pyarrow_type_map()``,
-	``DuckDBTable.get_arrow_schema()``, the ``pyarrow`` dependency), and #41199 then
-	refactored it to drop memory-heavy objects per iteration. Cherry-picking only the
-	follow-up onto v5-dev left a body referencing ``pa``, ``time``, ``timedelta`` and
-	``duck_tb.get_arrow_schema()`` that nothing defined — ``NameError``/``AttributeError``
-	the moment the background sync job runs, and nothing catches it at import time because
-	it is all inside the function body.
-	"""
-
-	def test_module_defines_every_symbol_the_sync_body_uses(self):
-		from frappe.core.doctype.duckdb_sync import duckdb_sync
-
-		for symbol in ("pa", "time", "timedelta"):
-			self.assertTrue(
-				hasattr(duckdb_sync, symbol),
-				f"duckdb_sync.py uses {symbol!r} inside sync_data_to_duckdb() but never "
-				"imports it — the arrow-streaming port is incomplete (NameError at runtime).",
-			)
-
-	def test_duckdb_table_exposes_get_arrow_schema(self):
-		from frappe.database.duckdb.schema import DuckDBTable
-
-		self.assertTrue(
-			callable(getattr(DuckDBTable, "get_arrow_schema", None)),
-			"sync_data_to_duckdb() calls duck_tb.get_arrow_schema(); DuckDBTable must "
-			"define it (AttributeError at runtime otherwise).",
-		)
-
-	def test_pyarrow_is_declared_in_pyproject(self):
-		toml = Path(frappe.get_app_path("frappe")).parent / "pyproject.toml"
-		self.assertRegex(
-			toml.read_text(encoding="utf-8"),
-			r'"pyarrow~=[\d.]+",',
-			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow at module "
-			"level; it must be a declared dependency.",
-		)
+# Aggregate every per-domain guard so this module runs the full suite (once). The imports
+# are consumed by the unittest loader, not by code — hence the explicit __all__ below.
+from frappe.tests.dokos_specificities.auth import (
+	TestDokosSignUpNameContract,
+	TestDokosUpdatePasswordExpiredLink,
+)
+from frappe.tests.dokos_specificities.build_manifests import (
+	TestDokosPackageJson,
+	TestDokosPatchesTxt,
+	TestDokosPyprojectToml,
+	TestDokosThemeGeneratorSilentLogger,
+	TestRtlControlDirectives,
+)
+from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarUpdateEvent,
+	TestDokosGetEventsFieldMap,
+)
+from frappe.tests.dokos_specificities.cli_commands import (
+	TestDokosAppCoverageConfig,
+	TestDokosTranslateCommands,
+)
+from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
+from frappe.tests.dokos_specificities.data_protection import (
+	TestDokosAddressPIIFields,
+	TestDokosDocFieldDataRetentionSchema,
+)
+from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosAboutDialogBranding,
+	TestDokosActionIconAriaLabel,
+	TestDokosAttachmentsFolderUpload,
+	TestDokosBreadcrumbDeskLauncher,
+	TestDokosDeskBundleJs,
+	TestDokosDeskTheme,
+	TestDokosDesktopOpenCount,
+	TestDokosFormTourCustomButton,
+	TestDokosGridRowSpecificities,
+	TestDokosInteractionComposer,
+	TestDokosKanbanIndicatorDefault,
+	TestDokosKanbanWatcherTeardown,
+	TestDokosListLayoutActiveLabel,
+	TestDokosReportDomainFilter,
+	TestDokosSetupWizardTimezone,
+	TestDokosSetupWizardTranslateButtons,
+	TestDokosTimelineEmailStatusBadge,
+	TestDokosWebsiteBundleScss,
+)
+from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosAppScreenPermissionCallback,
+	TestDokosBootDodockFeatures,
+	TestDokosBootFCFeaturesDisabled,
+	TestDokosFormatValueResilience,
+	TestDokosOutOfRangeIntSerialization,
+	TestDokosSafeExecNamespace,
+	TestDokosSafeExecRecursionFlag,
+	TestDokosSubmitLifecycle,
+)
+from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
+from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
+from frappe.tests.dokos_specificities.integrations import (
+	TestDokosClientCredentialsGrant,
+	TestDokosOAuthConsentTranslation,
+	TestOAuth2ModuleImports,
+	TestOAuthBearerTokenHashing,
+)
+from frappe.tests.dokos_specificities.notifications import (
+	TestDokosEventsPortalMenu,
+	TestDokosExternalLinkSummaryFields,
+	TestDokosNotificationDefaultCalendar,
+	TestDokosNotificationExternalCollaboration,
+)
+from frappe.tests.dokos_specificities.permissions import TestDokosMaskRightSurvivesPermlevelCollapse
+from frappe.tests.dokos_specificities.printing import (
+	TestDokosCoverPages,
+	TestDokosPrintCertificationHook,
+)
+from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
+from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
+from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
+from frappe.tests.dokos_specificities.translations import TestDokosTranslationContextKey
+from frappe.tests.dokos_specificities.web_form import (
+	TestDokosLoadTranslationsSeedsContext,
+	TestDokosWebFormValidateHook,
+	TestWebFormModuleImports,
+)
+
+__all__ = [
+	"TestDokosAboutDialogBranding",
+	"TestDokosActionIconAriaLabel",
+	"TestDokosAddressListHidesDisabled",
+	"TestDokosAddressPIIFields",
+	"TestDokosAppCoverageConfig",
+	"TestDokosAppScreenPermissionCallback",
+	"TestDokosAttachmentsFolderUpload",
+	"TestDokosBlockEditorFieldtype",
+	"TestDokosBootFCFeaturesDisabled",
+	"TestDokosBreadcrumbDeskLauncher",
+	"TestDokosCalendarUpdateEvent",
+	"TestDokosClientCredentialsGrant",
+	"TestDokosCoverPages",
+	"TestDokosDeskTheme",
+	"TestDokosDesktopOpenCount",
+	"TestDokosDocFieldDataRetentionSchema",
+	"TestDokosEmailMastheadBranding",
+	"TestDokosEventsPortalMenu",
+	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormTourCustomButton",
+	"TestDokosFormatValueResilience",
+	"TestDokosGetEventsFieldMap",
+	"TestDokosGridRowSpecificities",
+	"TestDokosInteractionComposer",
+	"TestDokosKanbanIndicatorDefault",
+	"TestDokosKanbanWatcherTeardown",
+	"TestDokosListDashboardData",
+	"TestDokosListLayoutActiveLabel",
+	"TestDokosLoadTranslationsSeedsContext",
+	"TestDokosMaskRightSurvivesPermlevelCollapse",
+	"TestDokosNotificationDefaultCalendar",
+	"TestDokosNotificationExternalCollaboration",
+	"TestDokosOAuthConsentTranslation",
+	"TestDokosOutOfRangeIntSerialization",
+	"TestDokosPackageJson",
+	"TestDokosPatchesTxt",
+	"TestDokosPostgresDatePartFunctions",
+	"TestDokosPrintCertificationHook",
+	"TestDokosPyprojectToml",
+	"TestDokosReportDomainFilter",
+	"TestDokosRunCustomColumnsParsing",
+	"TestDokosSafeExecNamespace",
+	"TestDokosSetupWizardTimezone",
+	"TestDokosSetupWizardTranslateButtons",
+	"TestDokosSignUpNameContract",
+	"TestDokosSubmitLifecycle",
+	"TestDokosThemeGeneratorSilentLogger",
+	"TestDokosTimelineEmailStatusBadge",
+	"TestDokosTranslateCommands",
+	"TestDokosTranslationContextKey",
+	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosWebFormValidateHook",
+	"TestDokosWebsiteBundleScss",
+	"TestOAuth2ModuleImports",
+	"TestOAuthBearerTokenHashing",
+	"TestRtlControlDirectives",
+	"TestWebFormModuleImports",
+]

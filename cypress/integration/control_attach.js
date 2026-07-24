@@ -203,8 +203,11 @@ context("Attach Control with Failed Document Save", () => {
 		//Clicking on the attach button which is displayed as part of creating a doctype with "Attach" fieldtype
 		cy.findByRole("button", { name: "Attach" }).click();
 
-		//Clicking on "Link" button to attach a file using the "Link" button
-		cy.findByRole("button", { name: "Link" }).click();
+		//Clicking on "Link" button to attach a file using the "Link" button.
+		//Scoped to the uploader: this doctype has a Text Editor field, and Dodock
+		//titles the Quill toolbar's link button "Link" (text_editor.js get_tooltips),
+		//so an unscoped findByRole matches two buttons.
+		cy.get(".file-uploader").findByRole("button", { name: "Link" }).click();
 		cy.findByPlaceholderText("Attach a web link").type(
 			"https://wallpaperplay.com/walls/full/8/2/b/72402.jpg",
 			{ force: true }

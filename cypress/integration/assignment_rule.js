@@ -5,7 +5,12 @@ context("Assignment Rule", () => {
 
 	it("Custom grid buttons work", () => {
 		cy.new_form("Assignment Rule");
-		cy.findByRole("button", { name: "All Days" }).should("be.visible").click();
+		// The custom grid button sits below the fold in a clipping container, so it
+		// only counts as visible once scrolled into view.
+		cy.findByRole("button", { name: "All Days" })
+			.scrollIntoView()
+			.should("be.visible")
+			.click();
 		cy.wait(2000);
 		cy.window()
 			.its("cur_frm")

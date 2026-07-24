@@ -81,7 +81,11 @@ context("Control Phone", () => {
 		cy.fill_field("title", "Test Phone 1");
 		cy.fill_field("phone", "+91-9823341234");
 		cy.get_field("phone").should("have.value", "9823341234");
+		// Wait for the save to land: `cy.get_doc` hits the REST API directly and 404s
+		// if it races ahead of `savedocs`.
+		cy.intercept("/api/method/frappe.desk.form.save.savedocs").as("phone_save");
 		cy.click_doc_primary_button("Save");
+		cy.wait("@phone_save");
 		cy.get_doc("Doctype With Phone", "Test Phone 1").then((doc) => {
 			let value = doc.data.phone;
 			expect(value).to.equal("+91-9823341234");

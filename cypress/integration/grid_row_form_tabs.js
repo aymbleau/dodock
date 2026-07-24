@@ -126,6 +126,11 @@ context("Grid Row Form Tabs", () => {
 		cy.get("body").type("{esc}").type("{ctrl+j}");
 		cy.get(".modal input[type='text']").first().focus();
 		cy.get("body").type("Notes").wait(1000).type("{enter}").wait(200);
+		// The dialog is still running its slide-in transition when "Go" first
+		// appears, so on a loaded runner the click lands on the modal overlay
+		// instead of the button. `transform: none` marks the end of that
+		// transition — the dialog is translated until then.
+		cy.get(".modal.show .modal-dialog").should("have.css", "transform", "none");
 		cy.findByRole("button", { name: "Go" }).click().wait(500);
 
 		// Grid row form stays open and the target field is focused

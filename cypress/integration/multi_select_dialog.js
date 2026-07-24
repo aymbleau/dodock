@@ -5,7 +5,6 @@ context("MultiSelectDialog", () => {
 		const contact_template = {
 			doctype: "Contact",
 			first_name: "Test",
-			status: "Passive",
 			email_ids: [
 				{
 					doctype: "Contact Email",
@@ -28,7 +27,7 @@ context("MultiSelectDialog", () => {
 					doctype: "Contact",
 					target: {},
 					setters: {
-						status: null,
+						salutation: null,
 						gender: null,
 					},
 					add_filters_group: 1,
@@ -45,7 +44,7 @@ context("MultiSelectDialog", () => {
 	});
 
 	it("checks for filters", () => {
-		["search_term", "status", "gender"].forEach((fieldname) => {
+		["search_term", "salutation", "gender"].forEach((fieldname) => {
 			cy.get_open_dialog()
 				.get(`.frappe-control[data-fieldname="${fieldname}"]`)
 				.should("exist");
@@ -93,7 +92,11 @@ context("MultiSelectDialog", () => {
 			});
 
 		cy.intercept("POST", "api/method/frappe.client.get_list").as("get-more-records");
-		cy.get("@more-btn").find("button").click({ force: true });
+		// A Button control renders twice in Dodock: the live control under
+		// `.control-input` and a hidden duplicate produced by the `Button`
+		// formatter (frappe/public/js/frappe/form/formatters.js). Scope to the
+		// former, or `.click()` sees two elements.
+		cy.get("@more-btn").find(".control-input button").click({ force: true });
 		cy.wait("@get-more-records");
 
 		cy.get_open_dialog()

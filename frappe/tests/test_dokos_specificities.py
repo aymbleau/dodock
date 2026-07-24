@@ -580,6 +580,19 @@ Bench CLI commands (translate)
   overwrote the stub and removed `cleanup-translations` from the CLI. Re-tagged inline
   with a why-comment in frappe/commands/translate.py.
 
+Test runner coverage config (frappe.coverage)
+- CodeCoverage honours the tested app's own `[tool.coverage]` table via                    -> HERE (TestDokosAppCoverageConfig)
+  get_app_coverage_config() (`# @dokos`). FRAPPE_EXCLUSIONS — the list that drops
+  `*/tests/*` — is applied only when the app under test *is* frappe, and the explicit
+  `omit=` passed to Coverage() overrides the config file instead of merging with it, so
+  no other app could opt out: every one of them reported its own test code, patches and
+  declarative config (hooks.py) as production coverage. Two details are load-bearing and
+  guarded: app patterns are anchored to the app dir (coverage.py absolutizes non-wildcard
+  patterns against the cwd, i.e. the bench), and a pyproject with no `[tool.coverage]`
+  table must yield no config_file (Coverage() raises ConfigError on a specified file that
+  sets nothing — the case for nearly every app). A port of frappe/coverage.py that drops
+  this silently inflates every app's reported percentage again.
+
 Translation (frappe.utils.translations._())
 - _() keys contextual translations `message:::context`, where upstream uses a single         -> HERE (TestDokosTranslation
   colon (`# @dokos`). `:::` is the fork-wide separator: translate.py writes it when it          ContextKey)
@@ -663,7 +676,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosOutOfRangeIntSerialization
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
-  cli_commands.py      -> TestDokosTranslateCommands
+  cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse
@@ -698,7 +711,10 @@ from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarUpdateEvent,
 	TestDokosGetEventsFieldMap,
 )
-from frappe.tests.dokos_specificities.cli_commands import TestDokosTranslateCommands
+from frappe.tests.dokos_specificities.cli_commands import (
+	TestDokosAppCoverageConfig,
+	TestDokosTranslateCommands,
+)
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
@@ -768,6 +784,7 @@ __all__ = [
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosAppCoverageConfig",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
 	"TestDokosBlockEditorFieldtype",

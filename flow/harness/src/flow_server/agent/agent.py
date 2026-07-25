@@ -12,6 +12,7 @@ import asyncio
 from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import Any
 
+from flow_server import config as server_config
 from flow_server.agent.loop import resume as _resume
 from flow_server.agent.loop import run as _run
 from flow_server.events import _Event
@@ -20,23 +21,23 @@ from flow_server.session.store import Session, SessionConfig, SessionStore
 
 
 class Agent:
-    def __init__(
-        self,
-        config: SessionConfig | None = None,
-        *,
-        data_dir: str = ".flow-data",
-        **overrides: Any,
-    ):
-        # `model=` may be a name string (goes to config, resolved via get_model) or a
-        # pre-built Model instance (injected directly — used by tests and embedders).
-        injected = overrides.pop("model", None)
-        if isinstance(injected, Model):
-            self._model: Model | None = injected
-        else:
-            self._model = None
-            if injected is not None:
-                overrides["model"] = injected
-        self._session = SessionStore(data_dir).create(config or SessionConfig(**overrides))
+	def __init__(
+		self,
+		config: SessionConfig | None = None,
+		*,
+		data_dir: str = server_config.DATA_DIR,
+		**overrides: Any,
+	):
+		# `model=` may be a name string (goes to config, resolved via get_model) or a
+		# pre-built Model instance (injected directly — used by tests and embedders).
+		injected = overrides.pop("model", None)
+		if isinstance(injected, Model):
+			self._model: Model | None = injected
+		else:
+			self._model = None
+			if injected is not None:
+				overrides["model"] = injected
+		self._session = SessionStore(data_dir).create(config or SessionConfig(**overrides))
 
     @property
     def session(self) -> Session:

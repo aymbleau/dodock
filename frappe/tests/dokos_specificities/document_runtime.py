@@ -347,3 +347,41 @@ class TestDokosOutOfRangeIntSerialization(FrappeTestCase):
 		# test_unserializable_response fixture relies on.
 		with self.assertRaises(TypeError):
 			orjson_dumps({"value": object()})
+
+
+class TestDokosSystemSettingsDuringBootstrap(FrappeTestCase):
+	"""@dokos: get_system_settings() must not touch the database while it is bootstrapped.
+
+	``bootstrap_database()`` calls ``frappe.connect()`` on a database that has just been
+	created and is still empty (frappe/database/mariadb/setup_db.py). ``Database.connect()``
+	unconditionally aligns the session clock with ``get_system_timezone()``, which reads
+	System Settings and therefore loads the doctype controller — a ``SELECT ... FROM
+	tabDocType`` against a schema that does not exist yet.
+
+	Upstream only guards ``DoesNotExistError`` ("possible during new install"); a missing
+	*table* is a ``ProgrammingError``, which ``Database.sql()`` reports with a full
+	``traceback.print_stack()`` under ``developer_mode`` before re-raising. ``connect()``
+	swallows it, so a perfectly healthy ``bench new-site`` prints a stack trace and leaves
+	the bootstrap connection on the server's default timezone.
+
+	The dodock guard skips the lookup for the ``frappe.flags.in_install_db`` window
+	(installer.py raises it around ``bootstrap_database()`` and clears it after), letting
+	callers fall back to their own defaults. Drop it and site creation gets noisy again.
+	"""
+
+	def test_lookup_is_skipped_while_bootstrapping(self):
+		from frappe.utils.data import get_system_timezone
+
+		frappe.flags.in_install_db = True
+		try:
+			# Without the @dokos guard this queries tabDocType, which the bootstrapping
+			# database does not have yet.
+			self.assertIsNone(frappe.get_system_settings("time_zone"))
+			# get_system_timezone()'s own @dokos default takes over.
+			self.assertEqual(get_system_timezone(), "UTC")
+		finally:
+			frappe.flags.in_install_db = False
+
+	def test_lookup_still_works_outside_the_install_window(self):
+		# The guard must stay scoped to bootstrap: a normal site reads the real value.
+		self.assertIsNotNone(frappe.get_system_settings("time_zone"))

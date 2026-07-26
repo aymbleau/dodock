@@ -4,6 +4,16 @@ frappe.provide("frappe.utils"); // @dokos
 frappe.provide("frappe.dashboards");
 frappe.provide("frappe.dashboards.chart_sources");
 
+// @dokos
+const TIME_INTERVAL_OPTIONS = ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"];
+const TIMESPAN_OPTIONS = [
+	"Select Date Range",
+	"Last Year",
+	"Last Quarter",
+	"Last Month",
+	"Last Week",
+];
+
 export default class ChartWidget extends Widget {
 	constructor(opts) {
 		opts.shadow = true;
@@ -148,14 +158,7 @@ export default class ChartWidget extends Widget {
 				{
 					label:
 						__(this.chart_settings.time_interval) || __(this.chart_doc.time_interval),
-					options: [
-						// @dokos
-						{ label: __("Yearly"), value: "Yearly" },
-						{ label: __("Quarterly"), value: "Quarterly" },
-						{ label: __("Monthly"), value: "Monthly" },
-						{ label: __("Weekly"), value: "Weekly" },
-						{ label: __("Daily"), value: "Daily" },
-					],
+					options: TIME_INTERVAL_OPTIONS,
 					icon: "calendar",
 					class: "time-interval-filter",
 					action: (selected_item) => {
@@ -168,14 +171,7 @@ export default class ChartWidget extends Widget {
 				},
 				{
 					label: __(this.chart_settings.timespan) || __(this.chart_doc.timespan),
-					options: [
-						// @dokos
-						{ label: __("Select Date Range"), value: "Select Date Range" },
-						{ label: __("Last Year"), value: "Last Year" },
-						{ label: __("Last Quarter"), value: "Last Quarter" },
-						{ label: __("Last Month"), value: "Last Month" },
-						{ label: __("Last Week"), value: "Last Week" },
-					],
+					options: TIMESPAN_OPTIONS,
 					icon: "calendar", // @dokos
 					class: "timespan-filter",
 					action: (selected_item) => {

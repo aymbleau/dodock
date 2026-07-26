@@ -71,6 +71,14 @@ class TestDokosPackageJson(FrappeTestCase):
 	``cssnano`` / ``@vue/component-compiler`` / ``touch`` / ``vue-router`` #41167), which no
 	guard covered — every test above only asserts that things are *present*, never that a
 	removal stuck. ``test_dropped_upstream_dependencies_not_reintroduced`` closes that gap.
+
+	Eighth recurrence — the launch-editor 2.14.1 bump #40035, same cause again (8 failures,
+	no new gap: every element of the clobber was already covered). Only the ``launch-editor``
+	^2.2.1 -> ^2.14.1 bump plus its ``yarn.lock`` entry was the PR's own change; the identity,
+	fork deps, ``**/sass`` resolution, every fork pin and the ``@sentry/browser`` re-add were
+	collateral. Dependabot bumps are generated against upstream's manifest by construction, so
+	*every* ``build(deps)`` port arrives pre-clobbered — audit the manifest diff, never the
+	changelog.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

@@ -398,7 +398,12 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			`,
 			value: __("Search for {0}", [frappe.utils.xss_sanitise(txt)]),
 			match: txt,
-			index: Number.POSITIVE_INFINITY,
+			// Sorts last. The dropdown is ordered by `index` (see the `data` and
+			// `sort` callbacks passed to Awesomplete) and `autoFirst` selects
+			// whatever lands on top, so a POSITIVE_INFINITY index here made Enter
+			// run a global search instead of opening the first real result.
+			// Upstream renders this entry as non-selectable caption text.
+			index: Number.NEGATIVE_INFINITY,
 			default: "Search",
 			onclick: function () {
 				frappe.searchdialog.search.init_search(txt, "global_search");

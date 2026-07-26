@@ -584,6 +584,7 @@ frappe.views.BaseList = class BaseList {
 
 	refresh() {
 		let args = this.get_call_args();
+		this.filter_area?.filter_list?.update_filter_button();
 		if (this.no_change(args)) {
 			// console.log('throttled');
 			return Promise.resolve();
@@ -1463,10 +1464,11 @@ class FilterArea {
 						${frappe.utils.icon("es-line-filter")}
 					</span>
 					<span class="button-label hidden-xs">
-					${__("Filter")}
-					<span>
+						${__("Filter")}
+					</span>
+					<span class="filter-count hidden"></span>
 				</button>
-				<button class="btn btn-default btn-xs filter-x-button" title="${__("Clear all filters")}">
+				<button class="btn btn-default btn-xs filter-x-button hidden" title="${__("Clear all filters")}">
 					<span class="filter-icon button-icon">
 						${frappe.utils.icon("es-small-close")}
 					</span>

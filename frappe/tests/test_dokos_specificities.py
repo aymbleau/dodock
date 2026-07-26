@@ -117,6 +117,12 @@ Build / dependency manifest (package.json)
   versions. The datatable bump #39963 replaced the whole file with upstream's
   package.json, dropping every one of these (the deps are still imported by
   calendar.bundle.js, block_editor.bundle.js and report.bundle.js -> broken build).
+  The next datatable bump #41182 did it again, the same way: the cherry-pick landed
+  upstream's manifest with literal conflict markers and the "resolve merge conflicts"
+  commit deleted the markers instead of restoring the fork's file. It also reverted
+  two things a presence check cannot see, now guarded too: frappe-gantt ^1.2.1 ->
+  upstream ^0.6.0 (gantt_view.js loads dist/frappe-gantt.umd.js, 1.x-only) and the
+  "esbuild-plugin-vue3/esbuild" resolution.
 
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
@@ -849,6 +855,19 @@ class TestDokosPackageJson(FrappeTestCase):
 	  - the ``**/sass`` resolution (pinned sass across the dep tree)
 	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
 	guard fails if any of those fork specificities are dropped again.
+
+	The *next* datatable bump (#41182) reproduced the clobber exactly: the cherry-pick
+	committed upstream's whole manifest with literal conflict markers and the follow-up
+	"resolve merge conflicts" commit just deleted the markers, keeping the datatable bump
+	and reverting everything else. That instance also revealed two specificities this
+	guard did not yet cover, because they are *downgrades* rather than removals — the dep
+	is present in both manifests, only the version differs, so a presence check sees
+	nothing wrong:
+	  - ``frappe-gantt`` reverted ``^1.2.1`` -> upstream's ``^0.6.0``. ``gantt_view.js``
+	    loads ``frappe-gantt/dist/frappe-gantt.umd.js``, a file only 1.x ships (0.6.x
+	    ships ``frappe-gantt.min.js``) -> the Gantt view 404s on its own asset.
+	  - the ``esbuild-plugin-vue3/esbuild`` resolution, which forces the nested esbuild
+	    the vue3 plugin pulls in up to the version the fork builds against.
 	"""
 
 	@classmethod
@@ -870,9 +889,22 @@ class TestDokosPackageJson(FrappeTestCase):
 		deps = pkg.get("dependencies", {})
 		for dep, used_by in (
 			("@fullcalendar/resource", "calendar.bundle.js"),
+			("@fullcalendar/resource-timeline", "calendar.bundle.js"),
+			("@fullcalendar/resource-timegrid", "calendar.bundle.js"),
 			("@fullcalendar/adaptive", "calendar.bundle.js"),
-			("@editorjs/table", "block_editor.bundle.js"),
-			("@editorjs/header", "block_editor.bundle.js"),
+			# The whole @editorjs plugin suite, not a sample of it: #41182 dropped all
+			# ten at once, and a guard that checks two of them still passes on a
+			# manifest missing the other eight.
+			("@editorjs/delimiter", "block_editor/tools/index.js"),
+			("@editorjs/header", "block_editor/tools/index.js"),
+			("@editorjs/image", "block_editor/tools/image.js"),
+			("@editorjs/inline-code", "block_editor/tools/index.js"),
+			("@editorjs/list", "block_editor/tools/index.js"),
+			("@editorjs/marker", "block_editor/tools/index.js"),
+			("@editorjs/paragraph", "block_editor/tools/index.js"),
+			("@editorjs/raw", "block_editor/tools/index.js"),
+			("@editorjs/table", "block_editor/tools/table.js"),
+			("@editorjs/underline", "block_editor/tools/index.js"),
 			("tabulator-tables", "report.bundle.js"),
 		):
 			self.assertIn(
@@ -889,6 +921,39 @@ class TestDokosPackageJson(FrappeTestCase):
 			pkg.get("resolutions", {}),
 			"@dokos: the '**/sass' resolution must stay in package.json (pins sass across "
 			"the dependency tree); dropped when the manifest was clobbered with upstream's.",
+		)
+
+	def test_esbuild_plugin_vue3_resolution_present(self):
+		# Forces the esbuild that esbuild-plugin-vue3 pulls in transitively up to the
+		# version the fork builds against; without it the plugin resolves its own much
+		# older esbuild and the desk bundles are built by two different compilers.
+		pkg = self._load_package_json()
+		self.assertIn(
+			"esbuild-plugin-vue3/esbuild",
+			pkg.get("resolutions", {}),
+			"@dokos: the 'esbuild-plugin-vue3/esbuild' resolution was dropped from "
+			"package.json — the vue3 plugin falls back to its own pinned esbuild. "
+			"Upstream ships no 'resolutions' block at all, so every wholesale manifest "
+			"port deletes this one along with '**/sass'.",
+		)
+
+	def test_frappe_gantt_major_version_not_downgraded(self):
+		# gantt_view.js loads "frappe-gantt/dist/frappe-gantt.umd.js" — a dist file that
+		# only frappe-gantt 1.x ships (0.6.x ships frappe-gantt.min.js). Upstream frappe
+		# is still on ^0.6.0, so a manifest clobber *downgrades* rather than removes the
+		# dep: it stays in "dependencies" and every presence check keeps passing while
+		# the Gantt view 404s on its own asset. Assert the major version, not presence.
+		pkg = self._load_package_json()
+		spec = pkg.get("dependencies", {}).get("frappe-gantt")
+		self.assertIsNotNone(spec, "@dokos: 'frappe-gantt' missing from package.json.")
+		match = re.search(r"(\d+)", spec)
+		self.assertIsNotNone(match, f"@dokos: unparseable frappe-gantt version spec {spec!r}.")
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			1,
+			f"@dokos: 'frappe-gantt' was downgraded to {spec} — upstream's ^0.6.0 does not "
+			"ship dist/frappe-gantt.umd.js, which gantt_view.js loads by path, so the Gantt "
+			"view breaks. A manifest clobber reverts this silently (the dep is still there).",
 		)
 
 

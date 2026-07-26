@@ -4,6 +4,16 @@ frappe.provide("frappe.utils"); // @dokos
 frappe.provide("frappe.dashboards");
 frappe.provide("frappe.dashboards.chart_sources");
 
+// @dokos
+const TIME_INTERVAL_OPTIONS = ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"];
+const TIMESPAN_OPTIONS = [
+	"Select Date Range",
+	"Last Year",
+	"Last Quarter",
+	"Last Month",
+	"Last Week",
+];
+
 export default class ChartWidget extends Widget {
 	constructor(opts) {
 		opts.shadow = true;
@@ -103,6 +113,7 @@ export default class ChartWidget extends Widget {
 			if (!this.chart_settings) {
 				this.chart_settings = {};
 			}
+			this.clear_unsupported_filter_values(); // @dokos
 			this.setup_container();
 			if (!this.in_customize_mode) {
 				this.action_area.empty();
@@ -118,6 +129,23 @@ export default class ChartWidget extends Widget {
 				() => this.fetch_and_update_chart(),
 			]);
 		});
+	}
+
+	// @dokos: the filter dropdowns used to save the string "[object Object]", which
+	// makes the chart fail server side. Ignore such a value so the chart falls back
+	// to its own defaults, and let the next saved filter overwrite it.
+	clear_unsupported_filter_values() {
+		const supported_values = {
+			time_interval: TIME_INTERVAL_OPTIONS,
+			timespan: TIMESPAN_OPTIONS,
+		};
+
+		for (let [setting, values] of Object.entries(supported_values)) {
+			let saved_value = this.chart_settings[setting];
+			if (saved_value && !values.includes(saved_value)) {
+				this.chart_settings[setting] = null;
+			}
+		}
 	}
 
 	render_time_series_filters() {
@@ -148,14 +176,7 @@ export default class ChartWidget extends Widget {
 				{
 					label:
 						__(this.chart_settings.time_interval) || __(this.chart_doc.time_interval),
-					options: [
-						// @dokos
-						{ label: __("Yearly"), value: "Yearly" },
-						{ label: __("Quarterly"), value: "Quarterly" },
-						{ label: __("Monthly"), value: "Monthly" },
-						{ label: __("Weekly"), value: "Weekly" },
-						{ label: __("Daily"), value: "Daily" },
-					],
+					options: TIME_INTERVAL_OPTIONS,
 					icon: "calendar",
 					class: "time-interval-filter",
 					action: (selected_item) => {
@@ -168,14 +189,7 @@ export default class ChartWidget extends Widget {
 				},
 				{
 					label: __(this.chart_settings.timespan) || __(this.chart_doc.timespan),
-					options: [
-						// @dokos
-						{ label: __("Select Date Range"), value: "Select Date Range" },
-						{ label: __("Last Year"), value: "Last Year" },
-						{ label: __("Last Quarter"), value: "Last Quarter" },
-						{ label: __("Last Month"), value: "Last Month" },
-						{ label: __("Last Week"), value: "Last Week" },
-					],
+					options: TIMESPAN_OPTIONS,
 					icon: "calendar", // @dokos
 					class: "timespan-filter",
 					action: (selected_item) => {

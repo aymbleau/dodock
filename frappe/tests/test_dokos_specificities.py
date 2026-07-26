@@ -265,6 +265,12 @@ Build / dependency manifest (package.json)
   (recurrence #41167), and every guard above reads package.json only — so a manifest
   restored by hand next to an upstream lockfile passes them all while "yarn install"
   resolves upstream's versions, or fails outright on the fork-only deps.
+- package.json must NOT re-acquire the upstream-only dependencies the fork removed        -> HERE (TestDokosPackageJson)
+  on purpose (autoprefixer #41164; cssnano, @vue/component-compiler, touch and
+  vue-router #41167; @sentry/browser; vuex). Every guard above only asserts that
+  something is *present*, so a clobber that brings the whole dropped set back
+  (recurrence #39934, the esbuild 0.28.1 bump) passes them while silently undoing
+  the PRs that removed them.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)

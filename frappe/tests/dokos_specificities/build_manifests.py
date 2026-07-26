@@ -63,6 +63,14 @@ class TestDokosPackageJson(FrappeTestCase):
 	``frappe-datatable`` 1.20.5 -> 1.20.7 bump (package.json + yarn.lock entry) was the
 	PR's own change; the identity, fork deps, ``**/sass`` resolution and every fork pin
 	were collateral. The guards above (7 failures) caught it before it reached develop.
+
+	Seventh recurrence — the esbuild 0.28.1 bump #39934, same cause once more (7 failures).
+	Only the ``esbuild`` ^0.28.0 -> ^0.28.1 bump was the PR's own change. It also showed the
+	*inverse* of the dropped-deps hole: the clobber re-introduced the upstream-only
+	dependencies the fork had deliberately removed (``autoprefixer`` #41164, and
+	``cssnano`` / ``@vue/component-compiler`` / ``touch`` / ``vue-router`` #41167), which no
+	guard covered — every test above only asserts that things are *present*, never that a
+	removal stuck. ``test_dropped_upstream_dependencies_not_reintroduced`` closes that gap.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a
@@ -85,6 +93,19 @@ class TestDokosPackageJson(FrappeTestCase):
 		("@editorjs/table", "block_editor.bundle.js"),
 		("@editorjs/header", "block_editor.bundle.js"),
 		("tabulator-tables", "report.bundle.js"),
+	)
+
+	# Upstream-only dependencies the fork deliberately removed, with the PR that dropped
+	# them. Nothing in the fork imports them; a manifest clobber silently re-adds the whole
+	# set, so `yarn install` re-installs dead weight the fork spent PRs getting rid of.
+	_DROPPED_DEPENDENCIES: ClassVar[tuple[tuple[str, str], ...]] = (
+		("autoprefixer", "#41164"),
+		("cssnano", "#41167"),
+		("@vue/component-compiler", "#41167"),
+		("touch", "#41167"),
+		("vue-router", "#41167 — ui/ declares its own"),
+		("@sentry/browser", "never shipped by the fork"),
+		("vuex", "the fork's kanban store replaced it"),
 	)
 
 	@classmethod
@@ -136,6 +157,17 @@ class TestDokosPackageJson(FrappeTestCase):
 				f"@dokos: dependency '{dep}' (imported by {used_by}) was dropped from "
 				"package.json — the fork build will break.",
 			)
+
+	def test_dropped_upstream_dependencies_not_reintroduced(self):
+		"""Dependencies the fork removed must not come back with an upstream manifest."""
+		deps = self._load_package_json().get("dependencies", {})
+		reintroduced = sorted(f"{dep} ({why})" for dep, why in self._DROPPED_DEPENDENCIES if dep in deps)
+		self.assertFalse(
+			reintroduced,
+			f"@dokos: these upstream-only dependencies were re-added: {reintroduced}. The fork "
+			"removed them on purpose and nothing imports them; a port generated against "
+			"upstream's package.json brings the whole set back in one go.",
+		)
 
 	def test_sass_resolution_present(self):
 		pkg = self._load_package_json()

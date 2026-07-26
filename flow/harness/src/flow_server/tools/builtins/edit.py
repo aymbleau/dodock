@@ -16,20 +16,20 @@ class Replacement(BaseModel):
 
 @tool(requires_confirmation=True)
 async def edit(path: str, edits: list[Replacement], *, ctx: ToolContext) -> ToolResult:
-    """Apply one or more exact-string replacements to a file. Each `old` must occur
-    exactly once in the original file, and edits must not overlap."""
-    # match line-ending-insensitively: normalize to LF, restore original endings + BOM on write
-    if not edits:
-        return ToolResult(content="[edit failed: no edits provided]", is_error=True)
-    full = resolve(ctx, path)
-    if not os.path.isfile(full):
-        return ToolResult(content=f"[no such file: {path}]", is_error=True)
-    with open(full, encoding="utf-8", newline="") as f:
-        raw = f.read()
-    bom = "\ufeff" if raw.startswith("\ufeff") else ""
-    content = raw[len(bom) :]
-    ending = detect_ending(content)
-    norm = to_lf(content)
+	"""Apply one or more exact-string replacements to a file. Each `old` must occur
+	exactly once in the original file, and edits must not overlap."""
+	# match line-ending-insensitively: normalize to LF, restore original endings + BOM on write
+	if not edits:
+		return ToolResult(content="[edit failed: no edits provided]", is_error=True)
+	full = resolve(ctx, path)
+	if not os.path.isfile(full):
+		return ToolResult(content=f"[no such file: {path}]", is_error=True)
+	with open(full, encoding="utf-8", newline="") as f:
+		raw = f.read()
+	bom = "\ufeff" if raw.startswith("\ufeff") else ""
+	content = raw[len(bom) :]
+	ending = detect_ending(content)
+	norm = to_lf(content)
 
     updated, error = _apply_edits(norm, edits)
     if error:

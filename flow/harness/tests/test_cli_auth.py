@@ -19,8 +19,8 @@ def test_api_key_login_status_and_logout(tmp_path, monkeypatch, capsys):
 
 
 def test_provider_status_uses_environment_without_revealing_value(tmp_path, monkeypatch, capsys):
-    store = CredentialStore(str(tmp_path / "credentials.json"))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "do-not-print")
+	store = CredentialStore(str(tmp_path / "credentials.json"))
+	monkeypatch.setenv("ANTHROPIC_API_KEY", "do-not-print")
 
     show_providers(store)
     output = capsys.readouterr().out

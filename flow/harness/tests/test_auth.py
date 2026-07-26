@@ -266,6 +266,7 @@ def test_codex_runtime_auth_requires_account_id():
 
 # --- model auth resolution ------------------------------------------------
 
+
 async def test_model_auth_prefers_stored_key_over_environment(tmp_path, monkeypatch):
 	store = CredentialStore(str(tmp_path / "c.json"))
 	store.set_api_key("anthropic", "stored")
@@ -304,8 +305,6 @@ async def test_explicit_credential_id_supports_custom_key(tmp_path):
 	store = CredentialStore(str(tmp_path / "c.json"))
 	store.set_api_key("my-proxy", "proxy-key")
 
-	resolved = await resolve_model_auth(
-		"openai-compatible/custom", store, credential_id="my-proxy"
-	)
+	resolved = await resolve_model_auth("openai-compatible/custom", store, credential_id="my-proxy")
 	assert resolved.api_key == "proxy-key"
 	assert resolved.provider_id == "my-proxy"

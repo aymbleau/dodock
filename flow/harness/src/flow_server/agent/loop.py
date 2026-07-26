@@ -323,43 +323,46 @@ async def _confirm_prompt(session: Session, tc: ToolCall, server_tools: dict[str
 
 
 async def _call_client(session: Session, tc: ToolCall, mode: str) -> dict:
-    """Dispatch to the client callback. mode="execute" runs a client-side tool;
-    mode="confirm" asks the client for its approval prompt without running it."""
-    payload = {
-        "session_id": session.id,
-        "tool": tc.name,
-        "args": tc.args,
-        "user_context": session.config.user_context,
-        "mode": mode,
-    }
-    headers = {}
-    if session.config.callback_token:
-        headers["X-Harness-Token"] = session.config.callback_token
-    async with httpx.AsyncClient(timeout=120) as client:
-        resp = await client.post(session.config.callback_url, json=payload, headers=headers)
-        resp.raise_for_status()
-        body = resp.json()
-        # a client may wrap its return in an envelope (Frappe uses {"message": ...})
-        if isinstance(body, dict) and isinstance(body.get("message"), dict):
-            return body["message"]
-        return body if isinstance(body, dict) else {}
+	"""Dispatch to the client callback. mode="execute" runs a client-side tool;
+	mode="confirm" asks the client for its approval prompt without running it."""
+	url = session.config.callback_url
+	if not url:
+		raise RuntimeError(f"no callback_url configured; cannot dispatch client tool {tc.name!r}")
+	payload = {
+		"session_id": session.id,
+		"tool": tc.name,
+		"args": tc.args,
+		"user_context": session.config.user_context,
+		"mode": mode,
+	}
+	headers = {}
+	if session.config.callback_token:
+		headers["X-Harness-Token"] = session.config.callback_token
+	async with httpx.AsyncClient(timeout=120) as client:
+		resp = await client.post(url, json=payload, headers=headers)
+		resp.raise_for_status()
+		body = resp.json()
+		# a client may wrap its return in an envelope (Frappe uses {"message": ...})
+		if isinstance(body, dict) and isinstance(body.get("message"), dict):
+			return body["message"]
+		return body if isinstance(body, dict) else {}
 
 
 # --- transcript / helpers -------------------------------------------------
 
 
 def _pending_calls(session: Session) -> list[PendingCall]:
-    """The current unresolved approval batch, read from the durable log (survives restart,
-    honors any before-hook arg rewrite baked into the ApprovalRequired event)."""
-    resolved: set[str] = set()
-    pending: list[PendingCall] = []
-    for raw in session.log.read_since(0):
-        t = raw.get("type")
-        if t == "approval_required":
-            pending = ApprovalRequired.model_validate(raw).calls
-        elif t == "tool_result":
-            resolved.add(raw.get("tool_call_id"))
-    return [c for c in pending if c.id not in resolved]
+	"""The current unresolved approval batch, read from the durable log (survives restart,
+	honors any before-hook arg rewrite baked into the ApprovalRequired event)."""
+	resolved: set[str] = set()
+	pending: list[PendingCall] = []
+	for raw in session.log.read_since(0):
+		t = raw.get("type")
+		if t == "approval_required":
+			pending = ApprovalRequired.model_validate(raw).calls
+		elif t == "tool_result":
+			resolved.add(str(raw.get("tool_call_id")))
+	return [c for c in pending if c.id not in resolved]
 
 
 def _emit_result(session: Session, result: ToolResult) -> None:

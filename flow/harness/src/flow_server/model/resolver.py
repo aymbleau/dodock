@@ -51,18 +51,16 @@ async def resolve_model_auth(
 				provider_id=provider_id,
 			)
 
-    if spec:
-        for name in spec.api_key_envs:
-            value = os.environ.get(name)
-            if value:
-                return ResolvedModelAuth(
-                    api_key=value,
-                    source=name,
-                    provider_id=spec.id,
-                )
-        methods = " or ".join(spec.auth_methods)
-        raise AuthError(
-            f"No {methods} credential for {spec.display_name}; run `flowd login {spec.id}`."
-        )
+	if spec:
+		for name in spec.api_key_envs:
+			value = os.environ.get(name)
+			if value:
+				return ResolvedModelAuth(
+					api_key=value,
+					source=name,
+					provider_id=spec.id,
+				)
+		methods = " or ".join(spec.auth_methods)
+		raise AuthError(f"No {methods} credential for {spec.display_name}; run `flowd login {spec.id}`.")
 
     return ResolvedModelAuth(provider_id=provider_id)

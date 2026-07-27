@@ -15,22 +15,26 @@ async def bash(
     *,
     ctx: ToolContext,
 ) -> ToolResult:
-    """Run a shell command; returns combined stdout/stderr and the exit code."""
-    if timeout is not None and timeout <= 0:
-        return ToolResult(content="[timeout must be > 0]", is_error=True)
-    limit = timeout if timeout is not None else ctx.timeout
-    start = time.monotonic()
-    proc = await asyncio.create_subprocess_shell(
-        command,
-        cwd=ctx.cwd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.STDOUT,
-        start_new_session=True,
-    )
-    comm = asyncio.ensure_future(proc.communicate())
-    abort = asyncio.ensure_future(ctx.abort.wait())
-    done, _ = await asyncio.wait({comm, abort}, timeout=limit, return_when=asyncio.FIRST_COMPLETED)
-    abort.cancel()
+	"""Run a shell command; returns combined stdout/stderr and the exit code.
+
+	Shell commands are not constrained by ``ToolContext.allowed_roots``. Use process
+	isolation when filesystem containment must be a security boundary.
+	"""
+	if timeout is not None and timeout <= 0:
+		return ToolResult(content="[timeout must be > 0]", is_error=True)
+	limit = timeout if timeout is not None else ctx.timeout
+	start = time.monotonic()
+	proc = await asyncio.create_subprocess_shell(
+		command,
+		cwd=ctx.cwd,
+		stdout=asyncio.subprocess.PIPE,
+		stderr=asyncio.subprocess.STDOUT,
+		start_new_session=True,
+	)
+	comm = asyncio.ensure_future(proc.communicate())
+	abort = asyncio.ensure_future(ctx.abort.wait())
+	done, _ = await asyncio.wait({comm, abort}, timeout=limit, return_when=asyncio.FIRST_COMPLETED)
+	abort.cancel()
 
     interrupted = comm not in done
     if interrupted:

@@ -555,27 +555,11 @@ frappe.ui.Sidebar = class Sidebar {
 					},
 				},
 				{
-					name: "session-defaults",
-					label: __("Session Defaults"),
-					icon: "sliders-horizontal",
-					condition: function () {
-						return frappe.boot.session_defaults.length != 0;
-					},
+					name: "reload",
+					label: __("Reload"),
+					icon: "rotate-ccw",
 					onClick: function () {
-						frappe.ui.toolbar.setup_session_defaults();
-					},
-				},
-				...frappe.boot.navbar_settings.settings_dropdown.map((item) => ({
-					...item,
-					label: item.item_label,
-				})),
-				{ is_divider: true },
-				{
-					name: "desktop",
-					label: __("Desktop"),
-					icon: "home",
-					onClick: function () {
-						frappe.set_route("/desk");
+						frappe.ui.toolbar.clear_cache();
 					},
 				},
 				...frappe.boot.navbar_settings.settings_dropdown.map((item) => ({

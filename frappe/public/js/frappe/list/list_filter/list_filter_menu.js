@@ -171,7 +171,8 @@ export const ListFilterMenu = {
 	restore_layout_from_route_signature({ refresh = true } = {}) {
 		const finish = () => {
 			this._initial_layout_restored = true;
-			// the view switcher's trigger shows the active layout name
+			// @dokos: the view switcher's trigger shows the ACTIVE LAYOUT name
+			// (origin 4b61cd0357) — see get_trigger_label() in list_view_select.js.
 			this.list_view.views_list?.refresh_trigger?.();
 		};
 
@@ -221,7 +222,8 @@ export const ListFilterMenu = {
 		this.active_layout_label = label;
 		this._user_selected_layout = true;
 		this.save_active_layout_preference(name);
-		// the view switcher's trigger shows the active layout name
+		// @dokos: the view switcher's trigger shows the ACTIVE LAYOUT name
+		// (origin 4b61cd0357) — see get_trigger_label() in list_view_select.js.
 		this.list_view.views_list?.refresh_trigger?.();
 
 		const apply_promise =

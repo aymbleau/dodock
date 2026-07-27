@@ -142,24 +142,38 @@ def get_events(
 			[doctype, "repeat_this_event", "!=", 0],
 			[doctype, functions.IfNull(dt.repeat_till, "3000-01-01 00:00:00"), ">=", start],
 		]
-		recurring_events = frappe.get_list(doctype, fields=fields, filters=recurring_filters)
+		# @dokos: occurrences cancelled upstream (e.g. deleted in Google Calendar) must not be
+		# rendered either. The field is optional, so only doctypes that declare it are affected.
+		excluded_field = "excluded_occurrences" if doc_meta.has_field("excluded_occurrences") else None
+		recurring_fields = list({*fields, excluded_field} - {None})
+		recurring_events = frappe.get_list(doctype, fields=recurring_fields, filters=recurring_filters)
 
 		if recurring_events:
 			for recurring_event in recurring_events:
 				recurring_event["doctype"] = doctype
 				events.extend(
 					process_recurring_events(
-						recurring_event, start, end, field_map.start, field_map.end, field_map.rrule
+						recurring_event,
+						start,
+						end,
+						field_map.start,
+						field_map.end,
+						field_map.rrule,
+						excluded_field,
 					)
 				)
 
 	return events
 
 
-def process_recurring_events(event, start, end, starts_on_field, ends_on_field, rrule_field):
+def process_recurring_events(
+	event, start, end, starts_on_field, ends_on_field, rrule_field, excluded_field=None
+):
 	from frappe.desk.recurrence import generate_recurrence_instances
 
-	return generate_recurrence_instances(event, start, end, starts_on_field, ends_on_field, rrule_field)
+	return generate_recurrence_instances(
+		event, start, end, starts_on_field, ends_on_field, rrule_field, excluded_field
+	)
 
 
 # Keep for legacy

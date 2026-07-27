@@ -12,6 +12,13 @@ from frappe.desk.calendar import process_recurring_events
 from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_email_notifications_enabled_for_type,
 )
+from frappe.desk.recurrence import (
+	INSTANCE_ID_FORMAT,
+	add_excluded_occurrence,
+	find_occurrence_id,
+	parse_excluded_occurrences,
+	to_instance_id,
+)
 from frappe.desk.reportview import get_filters_cond
 from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 	GoogleCalendarSyncController,
@@ -64,6 +71,10 @@ FIELD_MAP = {
 	"title": "subject",
 }
 
+# @dokos: statuses for which an event must no longer produce a reminder. `Open`, `Confirmed`
+# and `Not Confirmed` are the states a reminder is legitimately wanted for.
+INACTIVE_EVENT_STATUSES = ["Cancelled", "Closed", "Completed"]
+
 
 class Event(WebsiteGenerator):
 	# begin: auto-generated types
@@ -86,6 +97,7 @@ class Event(WebsiteGenerator):
 		event_category: DF.Literal["Event", "Meeting", "Call", "Sent/Received Email", "Other"]
 		event_participants: DF.TableMultiSelect[EventParticipants]
 		event_type: DF.Literal["Private", "Public"]
+		excluded_occurrences: DF.SmallText | None
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
@@ -501,7 +513,16 @@ def send_event_digest():
 	]
 
 	for user in users:
-		events = get_events(today, today, user.name, for_reminder=True)
+		events = get_events(
+			today,
+			today,
+			user.name,
+			for_reminder=True,
+			# @dokos: never remind about events that are no longer active. `get_events` itself
+			# must keep returning them for the calendar and website views, so the filter lives
+			# here rather than in the query.
+			filters={"status": ["not in", INACTIVE_EVENT_STATUSES]},
+		)
 		if events:
 			frappe.set_user_lang(user.name, user.language)
 
@@ -576,6 +597,7 @@ def get_events(  # @dokos
 				`tabEvent`.event_type,
 				`tabEvent`.repeat_this_event,
 				`tabEvent`.rrule,
+				`tabEvent`.excluded_occurrences,
 				`tabEvent`.repeat_till
 				{additional_fields}
 		FROM {tables}
@@ -636,14 +658,26 @@ def get_events(  # @dokos
 			event_candidate["doctype"] = "Event"
 			recurring_events = list(
 				process_recurring_events(
-					event_candidate, event_start, event_end, "starts_on", "ends_on", "rrule"
+					event_candidate,
+					event_start,
+					event_end,
+					"starts_on",
+					"ends_on",
+					"rrule",
+					"excluded_occurrences",
 				)
 			)
 
 			if recurring_events:
 				resolved_events.extend(recurring_events)
-			elif event_candidate.starts_on <= event_end and (
-				not event_candidate.ends_on or event_candidate.ends_on >= event_start
+			elif (
+				event_candidate.starts_on <= event_end
+				and (not event_candidate.ends_on or event_candidate.ends_on >= event_start)
+				# @dokos: the expansion yielding nothing may mean "every occurrence in the
+				# window was cancelled upstream". Falling back to the raw master would put
+				# the cancelled occurrence straight back into the digest.
+				and get_datetime(event_candidate.starts_on).strftime(INSTANCE_ID_FORMAT)
+				not in parse_excluded_occurrences(event_candidate.get("excluded_occurrences"))
 			):
 				resolved_events.append(event_candidate)
 
@@ -653,14 +687,30 @@ def get_events(  # @dokos
 	return sorted(resolved_events, key=lambda d: d["starts_on"])
 
 
-# Close events if ends_on or repeat_till is less than now_datetime
-def set_status_of_events():
-	events = frappe.get_list("Event", filters={"status": "Open"}, fields=["name", "ends_on", "repeat_till"])
+def set_status_of_events(batch_size: int = 5000):
+	"""Close Open events that are definitively over.
+
+	A repeating event is only over once its ``repeat_till`` has passed: its ``ends_on`` is
+	the end of the *first* occurrence and says nothing about the series. Events pulled from
+	Google Calendar carry an ``rrule`` but no ``repeat_till`` at all, so keying on
+	``ends_on`` would close every one of them on the first run. @dokos
+	"""
+	today = getdate(nowdate())
+	events = frappe.get_list(
+		"Event",
+		filters={"status": "Open"},
+		fields=["name", "ends_on", "repeat_till", "repeat_this_event", "rrule"],
+		order_by="modified asc",
+		limit=batch_size,
+	)
 	for event in events:
-		if (event.ends_on and getdate(event.ends_on) < getdate(nowdate())) or (
-			event.repeat_till and getdate(event.repeat_till) < getdate(nowdate())
-		):
-			frappe.db.set_value("Event", event.name, "status", "Closed")
+		if event.repeat_this_event or event.rrule:
+			is_over = bool(event.repeat_till) and getdate(event.repeat_till) < today
+		else:
+			is_over = bool(event.ends_on) and getdate(event.ends_on) < today
+
+		if is_over:
+			frappe.db.set_value("Event", event.name, "status", "Closed", update_modified=False)
 
 
 def update_participants_in_event(calendar_event: "Event", google_event: dict):
@@ -686,6 +736,7 @@ def update_participants_in_event(calendar_event: "Event", google_event: dict):
 
 class EventGCalSync(GoogleCalendarSyncController):
 	doctype = "Event"
+	reconcile_enabled = True
 
 	def get_frappe_doc(self, event):
 		name = frappe.db.exists("Event", {"google_calendar_event_id": event.get("id")})
@@ -717,21 +768,103 @@ class EventGCalSync(GoogleCalendarSyncController):
 		}
 
 	def build_gcal_event_body(self, doc):
+		# Google expects one array element per RFC 5545 line; splitting is defensive, as
+		# `rrule` is meant to stay single-line (exclusions live in `excluded_occurrences`).
+		recurrence = [line.strip() for line in (doc.rrule or "").splitlines() if line.strip()]
 		return {
 			"summary": doc.subject,
 			"description": doc.description,
-			"recurrence": [doc.rrule] if doc.rrule else None,
+			"recurrence": recurrence or None,
 		}
 
 	def cancel_or_delete(self, doc):
+		if doc.get("status") == "Cancelled" and not cint(doc.get("send_reminder")):
+			# Already applied — a delta may be replayed when a previous sync run held its
+			# token back, and the info comment must not pile up. @dokos
+			return
+
 		frappe.db.set_value("Event", doc.name, {"send_reminder": 0, "status": "Cancelled"})
+		self._log_info(doc.name, _("Event deleted from Google Calendar."))
+
+	def cancel_occurrence(self, account, event):
+		"""Exclude a single occurrence cancelled in Google Calendar. @dokos"""
+		master = self.get_frappe_doc({"id": event.get("recurringEventId")})
+		if not master:
+			return
+
+		occurrence_start = self.parse_gcal_original_start(event)
+		if not occurrence_start:
+			frappe.log_error(
+				title=_("Google Calendar - Cancelled occurrence {0} has no usable start").format(
+					event.get("id")
+				)
+			)
+			return
+
+		if master.rrule:
+			# Unbounded series: a single row expanded on the fly, so the occurrence can only
+			# be suppressed by excluding it from the expansion.
+			instance_id = (
+				find_occurrence_id(
+					{
+						"starts_on": master.starts_on,
+						"ends_on": master.ends_on,
+						"rrule": master.rrule,
+					},
+					occurrence_start,
+					"starts_on",
+					"ends_on",
+					"rrule",
+				)
+				or to_instance_id(occurrence_start)
+			)
+
+			excluded = add_excluded_occurrence(master.excluded_occurrences, instance_id)
+			if excluded != (master.excluded_occurrences or ""):
+				master.db_set("excluded_occurrences", excluded, update_modified=False)
+				self._log_info(
+					master.name,
+					_("Occurrence of {0} deleted from Google Calendar.").format(
+						format_datetime(occurrence_start)
+					),
+				)
+			return
+
+		# Bounded series: the occurrence is materialized as its own row (see
+		# frappe.desk.recurrence.materialize_recurrence_in_document), so cancel that row.
+		if sibling := self._find_materialized_occurrence(master, occurrence_start):
+			sibling.flags.pulled_from_google_calendar = True
+			self.cancel_or_delete(sibling)
+			return
+
+		frappe.log_error(
+			title=_("Google Calendar - Could not locate occurrence {0} of {1}").format(
+				occurrence_start, master.name
+			)
+		)
+
+	@staticmethod
+	def _find_materialized_occurrence(master, occurrence_start):
+		if get_datetime(master.starts_on) == get_datetime(occurrence_start):
+			return master
+
+		if not master.rrule_group:
+			return None
+
+		name = frappe.db.exists(
+			"Event", {"rrule_group": master.rrule_group, "starts_on": occurrence_start}
+		)
+		return frappe.get_doc("Event", name) if name else None
+
+	@staticmethod
+	def _log_info(event_name, content):
 		frappe.get_doc(
 			{
 				"doctype": "Comment",
 				"comment_type": "Info",
 				"reference_doctype": "Event",
-				"reference_name": doc.name,
-				"content": _("Event deleted from Google Calendar."),
+				"reference_name": event_name,
+				"content": content,
 			}
 		).insert(ignore_permissions=True)
 
@@ -743,6 +876,13 @@ class EventGCalSync(GoogleCalendarSyncController):
 
 	def _after_pull_update(self, doc, google_event):
 		update_participants_in_event(calendar_event=doc, google_event=google_event)
+
+	def get_reconcile_extra_filters(self):
+		# Only events that can still produce a reminder are worth an API call. @dokos
+		return {
+			"send_reminder": 1,
+			"status": ("not in", INACTIVE_EVENT_STATUSES),
+		}
 
 	def _get_extra_push_params(self):
 		return {"sendUpdates": "all"}

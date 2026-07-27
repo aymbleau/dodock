@@ -290,11 +290,18 @@ scheduler_events = {
 		"frappe.desk.utils.delete_old_exported_report_files",
 	],
 	"daily": [
+		# Closes events that are over, so the digest stops considering them. Order within a
+		# bucket is not guaranteed (one job per Scheduled Job Type, workers run concurrently),
+		# so this is hygiene — the actual reminder guard is the status filter in
+		# send_event_digest().
+		"frappe.desk.doctype.event.event.set_status_of_events",
 		"frappe.desk.doctype.event.event.send_event_digest",
 		"frappe.email.doctype.notification.notification.trigger_daily_alerts",
 		"frappe.desk.form.document_follow.send_daily_updates",
 	],
-	"daily_long": [],
+	"daily_long": [
+		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
+	],
 	"daily_maintenance": [
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_daily",
 		"frappe.desk.notifications.clear_notifications",

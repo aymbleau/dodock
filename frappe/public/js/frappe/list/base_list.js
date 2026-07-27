@@ -244,21 +244,10 @@ frappe.views.BaseList = class BaseList {
 				Planning: __("Planning"),
 			};
 
-			// @dokos: Better view picker on mobile
-			const parent = $("<div class='view-actions'>").insertAfter(this.page.custom_actions);
-
-			// Custom actions is hidden by default, until a custom button group is added WITHOUT the `parent` parameter
-			// Because we DO provide the `parent` parameter here, we need to make sure the custom_actions are visible.
-			this.page.custom_actions.removeClass("hide");
-
-			this.views_menu = this.page.add_custom_button_group(
-				label_map[this.view_name] || label_map["List"],
-				BaseList.icon_map[this.view_name] || "list", // @dokos
-				parent
-			);
+			// one nested dropdown: view rows + the current view's variants
+			// (saved layouts, kanban boards, ...) as its submenu
 			this.views_list = new frappe.views.ListViewSelect({
 				doctype: this.doctype,
-				parent: this.views_menu,
 				page: this.page,
 				list_view: this,
 				icon_map: BaseList.icon_map, // @dokos

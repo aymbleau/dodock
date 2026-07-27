@@ -270,21 +270,25 @@ class TestDokosAppScreenPermissionCallback(FrappeTestCase):
 
 		self.assertTrue(
 			callable(getattr(frappe.boot, "_has_app_screen_permission", None)),
-			"@dokos: frappe.boot._has_app_screen_permission must stay defined — load_desktop_data() "
+			"@dokos: frappe.boot._has_app_screen_permission must stay defined — the app-row loop "
 			"evaluates every add_to_apps_screen has_permission callback through it.",
 		)
-		source = inspect.getsource(frappe.boot.load_desktop_data)
+		# upstream keeps moving this block (it now lives in get_app_data()); resolve it by
+		# capability so an extraction doesn't quietly turn this guard into a no-op
+		source = inspect.getsource(
+			getattr(frappe.boot, "get_app_data", None) or frappe.boot.load_desktop_data
+		)
 		self.assertIn(
 			"_has_app_screen_permission(has_permission, app_info)",
 			source,
-			"@dokos: load_desktop_data() must gate apps via _has_app_screen_permission(), not the "
+			"@dokos: the app-row loop must gate apps via _has_app_screen_permission(), not the "
 			"upstream frappe.get_attr(has_permission)() one-liner — the latter TypeErrors on a "
 			"callback that accepts app_info and lets a broken app abort the whole desk boot.",
 		)
 		self.assertNotIn(
 			"frappe.get_attr(has_permission)()",
 			source,
-			"@dokos: the upstream unguarded callback call must not come back into load_desktop_data().",
+			"@dokos: the upstream unguarded callback call must not come back into the app-row loop.",
 		)
 
 	def test_callback_receives_app_info_when_its_signature_accepts_one(self):

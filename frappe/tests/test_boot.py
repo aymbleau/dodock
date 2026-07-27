@@ -127,6 +127,15 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 	block one indentation level shallower than dokos does, so every port of it conflicts
 	structurally — rebuild from the new base and re-apply the port's intent, don't resolve
 	hunk-by-hunk.
+
+	The unmount-from-the-rail port (#41255) made it four, identically: upstream extracted the
+	block into ``get_app_data()`` and the port took upstream's indentation wholesale, so the
+	body fell out of ``for app_info in ...`` (permission gate leaking, only the last hook entry
+	surviving), ``app_row = dict(  # @dokos)`` was dropped and the pre-port tail
+	(``bootinfo.app_data.append(app_row)`` + the sort) was left behind — unparseable again.
+	The guards below therefore follow the block wherever it lives: ``_app_loop_source()``
+	resolves ``get_app_data`` if present and ``load_desktop_data`` otherwise, so a future
+	extraction renames nothing but the function.
 	"""
 
 	def tearDown(self) -> None:
@@ -168,14 +177,115 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 		for app in frappe.get_installed_apps():
 			self.assertIn(app, app_names, f"{app} has no bootinfo.app_data row")
 
-	def test_all_apps_screen_entries_are_surfaced(self):
-		"""@dokos: an app may register several add_to_apps_screen entries; upstream reads apps[0]."""
+	@staticmethod
+	def _app_loop_source():
+		"""Source of whichever function currently builds the app rows.
+
+		Upstream keeps moving this block (it now lives in ``get_app_data()``), so resolve it by
+		capability rather than by name — the dokos behaviours below are properties of the loop,
+		not of the function that happens to host it.
+		"""
 		import inspect
 
-		source = inspect.getsource(load_desktop_data)
+		import frappe.boot
+
+		return inspect.getsource(getattr(frappe.boot, "get_app_data", None) or load_desktop_data)
+
+	def test_all_apps_screen_entries_are_surfaced(self):
+		"""@dokos: an app may register several add_to_apps_screen entries; upstream reads apps[0]."""
+		source = self._app_loop_source()
 		self.assertIn(
 			"for app_info in apps or [{}]:",
 			source,
-			"@dokos: load_desktop_data() must iterate every add_to_apps_screen entry, not just "
+			"@dokos: the app-row loop must iterate every add_to_apps_screen entry, not just "
 			"apps[0] — the `or [{}]` fallback is what keeps hook-less apps in app_data.",
 		)
+
+	def test_app_row_is_built_inside_the_app_info_loop(self):
+		"""@dokos: the app row must be appended *inside* `for app_info in apps or [{}]`.
+
+		Upstream has no such loop, so every port of this block arrives one indentation level
+		shallower. Taking it verbatim de-indents the row out of the loop, which (a) reduces the
+		fork's multi-entry support back to upstream's single entry and (b) lets an app whose
+		`has_permission` callback said no fall through and get a *full* row — routes, modules
+		and workspaces included — because the `continue` no longer skips past the append.
+		"""
+		source = self._app_loop_source()
+		lines = source.splitlines()
+
+		loop = next(i for i, line in enumerate(lines) if "for app_info in apps or [{}]:" in line)
+		loop_indent = len(lines[loop]) - len(lines[loop].lstrip("\t"))
+
+		# anchor on the *full* row (the denied-app row above it also appends, and it stays inside
+		# the loop even when the port de-indents the block below the `continue`)
+		row = next(i for i, line in enumerate(lines) if i > loop and "workspaces=workspaces," in line)
+		append = next(i for i in range(row, loop, -1) if lines[i].strip().startswith("app_data.append("))
+		append_indent = len(lines[append]) - len(lines[append].lstrip("\t"))
+
+		self.assertGreater(
+			append_indent,
+			loop_indent,
+			"@dokos: the app row is built outside `for app_info in apps or [{}]` — the port took "
+			"upstream's shallower indentation. Only the last hook entry survives, and an app the "
+			"user has no permission for still gets a full row.",
+		)
+
+	def test_denied_app_gets_no_full_row(self):
+		"""@dokos: an app whose has_permission callback says no exposes no routes/modules/workspaces.
+
+		Behavioural counterpart to the indentation guard, and the reason it matters: with the row
+		built outside the loop the `continue` no longer skips the append, so the denied app gets a
+		*second*, full row carrying its route, modules and workspaces.
+		"""
+		from unittest.mock import patch
+
+		import frappe.boot
+
+		hooks = {
+			"add_to_apps_screen": [
+				{
+					"name": "guarded_app",
+					"title": "Guarded App",
+					"has_permission": "frappe.tests.test_boot.deny_app_screen",
+				}
+			]
+		}
+
+		real_get_hooks = frappe.get_hooks
+
+		def fake_get_hooks(hook=None, *args, **kwargs):
+			# only the app-screen hook is faked -- the installed-app list and every other hook
+			# (app_title, app_logo_url, the rail hooks, whatever the ORM reads in passing) stay
+			# real, so the query path behaves exactly as it does at boot
+			if hook in hooks:
+				return hooks[hook]
+			return real_get_hooks(hook, *args, **kwargs)
+
+		with patch.object(frappe, "get_hooks", side_effect=fake_get_hooks):
+			rows = frappe.boot.get_app_data([])
+
+		self.assertEqual(
+			len(rows),
+			len(frappe.get_installed_apps()),
+			"@dokos: every app is denied here, so each must yield exactly one (stripped) row — a "
+			"second, full row per app means the append escaped `for app_info in apps or [{}]` and "
+			"the permission gate leaks.",
+		)
+		for row in rows:
+			self.assertEqual(row["app_name"], "guarded_app")
+			self.assertFalse(row["on_apps_screen"])
+			self.assertEqual(row["app_route"], "")
+			self.assertEqual(row["modules"], [])
+			self.assertEqual(row["workspaces"], [])
+
+	def test_app_data_carries_the_dokos_display_flag(self):
+		"""@dokos: every app row carries `display`, which the desktop/app switcher filters on."""
+		frappe.set_user("Administrator")
+
+		for row in self._load_desktop_data().app_data:
+			self.assertIn("display", row, f"{row['app_name']} row is missing the @dokos `display` flag")
+
+
+def deny_app_screen(app_info=None):
+	"""Guard fixture: an `add_to_apps_screen` has_permission callback that always refuses."""
+	return False

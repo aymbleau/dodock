@@ -1,9 +1,14 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — Calendar (PlanningView drag-to-reschedule / reassign).
+"""Dokos regression guards — Calendar and Events.
+
+Covers the PlanningView drag-to-reschedule / reassign endpoint, the daily event reminder
+digest, and the Google Calendar deletion path.
 
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
+
+import inspect
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -125,4 +130,122 @@ class TestDokosGetEventsFieldMap(FrappeTestCase):
 			"@dokos: field_map must inject the mapped Event columns (`tabEvent`.send_reminder) "
 			"into the SELECT via additional_fields, so calendar/website callers get their "
 			"extra fields back.",
+		)
+
+
+class TestDokosEventReminderGuards(FrappeTestCase):
+	"""@dokos: the daily event digest must not report events that are over or cancelled.
+
+	`get_events()` deliberately has no status filter of its own — the calendar view, the
+	website event list and `get_prepared_events()` all have to keep showing cancelled
+	events. The reminder guard therefore lives in `send_event_digest()`, and an upstream
+	port of either function can silently drop it.
+	"""
+
+	def test_inactive_statuses_cover_every_terminal_state(self):
+		from frappe.desk.doctype.event.event import INACTIVE_EVENT_STATUSES
+
+		self.assertEqual(sorted(INACTIVE_EVENT_STATUSES), ["Cancelled", "Closed", "Completed"])
+
+	def test_digest_filters_out_inactive_statuses(self):
+		from frappe.desk.doctype.event.event import send_event_digest
+
+		source = inspect.getsource(send_event_digest)
+		self.assertIn(
+			"INACTIVE_EVENT_STATUSES",
+			source,
+			"@dokos: send_event_digest() must exclude terminal statuses when calling get_events(); "
+			"without it a cancelled event keeps mailing daily, because send_reminder stays 1 and "
+			"the query never looks at status.",
+		)
+
+	def test_set_status_of_events_closes_series_on_repeat_till_not_ends_on(self):
+		from frappe.desk.doctype.event.event import set_status_of_events
+
+		source = inspect.getsource(set_status_of_events)
+		self.assertIn(
+			"repeat_this_event",
+			source,
+			"@dokos: set_status_of_events() must branch on whether the event repeats. A repeating "
+			"event's ends_on is the end of its *first* occurrence, and Google-pulled recurring "
+			"events have no repeat_till, so closing on ends_on would close every one of them and "
+			"silence all recurring reminders.",
+		)
+
+	def test_scheduler_runs_both_daily_event_jobs(self):
+		daily = frappe.get_hooks("scheduler_events")["daily"]
+		self.assertIn(
+			"frappe.desk.doctype.event.event.set_status_of_events",
+			daily,
+			"@dokos: set_status_of_events() was defined but hooked nowhere, so stale events were "
+			"never closed.",
+		)
+		self.assertIn("frappe.desk.doctype.event.event.send_event_digest", daily)
+
+	def test_reconciliation_job_is_scheduled(self):
+		daily_long = frappe.get_hooks("scheduler_events")["daily_long"]
+		self.assertIn(
+			"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
+			daily_long,
+			"@dokos: without the reconciliation job, an Event whose Google tombstone was lost "
+			"stays alive and keeps reminding for ever — nothing else ever re-checks.",
+		)
+
+
+class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
+	"""@dokos: a lost Google Calendar deletion is unrecoverable, so both holes must stay shut."""
+
+	def test_sync_token_is_advanced_only_after_the_batch_is_applied(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			sync_events_from_google_calendar,
+		)
+
+		source = inspect.getsource(sync_events_from_google_calendar)
+		self.assertIn(
+			"if pending_sync_token and not failed:",
+			source,
+			"@dokos: next_sync_token must be persisted only once every event was applied. "
+			"Writing it as soon as the last page is fetched (upstream's shape) means a single "
+			"swallowed failure loses the delta for good: Google never resends a tombstone, so "
+			"the local document stays alive and keeps reminding.",
+		)
+		self.assertIn(
+			"frappe.db.savepoint(savepoint)",
+			source,
+			"@dokos: each event needs its own savepoint; on Postgres a failed statement poisons "
+			"the whole transaction, so every later event in the batch would fail too.",
+		)
+
+	def test_cancelled_recurring_occurrences_are_not_dropped(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+			GoogleCalendarSyncController,
+		)
+
+		source = inspect.getsource(GoogleCalendarSyncController.pull_delete)
+		self.assertIn(
+			"recurringEventId",
+			source,
+			"@dokos: a cancelled occurrence of a recurring series arrives with a compound id "
+			"that matches no stored document; only recurringEventId points at the master. "
+			"Without this branch the occurrence keeps firing for ever.",
+		)
+
+	def test_exclusions_are_not_stored_as_exdate_in_rrule(self):
+		"""The desk recurrence editor cannot round-trip EXDATE inside Event.rrule."""
+		self.assertTrue(
+			frappe.get_meta("Event").has_field("excluded_occurrences"),
+			"@dokos: cancelled occurrences must live in their own field. Putting EXDATE into "
+			"Event.rrule breaks calendar_recurrence.js, which parses it with RRule.fromString() "
+			"(throws on EXDATE) and reassigns rrule = rule.toString() on save (wipes it).",
+		)
+
+	def test_rate_limited_403_is_never_read_as_a_deletion(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import classify_gcal_error
+
+		source = inspect.getsource(classify_gcal_error)
+		self.assertIn(
+			"GCAL_TRANSIENT_403_REASONS",
+			source,
+			"@dokos: Google reports rate limits and permission failures with the same 403 status; "
+			"only the reason differs. Treating a rate limit as 'gone' would cancel live events.",
 		)

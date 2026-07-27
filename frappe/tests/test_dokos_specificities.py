@@ -388,6 +388,30 @@ Calendar / Events feed (field_map extra columns)
   get_events() call. Both the website events feed and the calendar/PlanningView pass
   field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
 
+Event reminders and Google Calendar deletions
+- The daily digest filters out terminal statuses (INACTIVE_EVENT_STATUSES) before          -> HERE (TestDokosEventReminderGuards)
+  mailing. get_events() itself deliberately keeps returning Cancelled/Closed/Completed
+  events — the calendar and the website list must still show them — so the guard lives in
+  send_event_digest(). Without it, an event cancelled by hand keeps mailing daily for ever,
+  because send_reminder stays 1 and the query never looks at status.
+- set_status_of_events() closes a *repeating* event on repeat_till, never on ends_on:      -> HERE (TestDokosEventReminderGuards)
+  ends_on is the end of the first occurrence, and events pulled from Google Calendar get an
+  rrule but no repeat_till at all. Keying on ends_on would close every recurring event on
+  the first nightly run and silence all recurring reminders. It is also registered in the
+  daily scheduler — it was dead code, defined but hooked nowhere.
+- sync_events_from_google_calendar() advances next_sync_token only after every event in    -> HERE (TestDokosGoogleCalendarSyncGuards)
+  the batch was applied. Persisting it up front (upstream's shape) loses a deletion
+  tombstone for good whenever the per-event `except` swallows a failure: Google never
+  resends that delta, so the local Event stays alive and keeps reminding. Each event also
+  gets its own savepoint, so one failure cannot poison the transaction on Postgres.
+- pull_delete() routes a cancelled *occurrence* of a recurring series to                   -> HERE (TestDokosGoogleCalendarSyncGuards)
+  cancel_occurrence() instead of dropping it. Google delivers those with a compound id
+  (`<masterId>_<stamp>`) that matches no stored document; only recurringEventId points at
+  the master. Exclusions are stored in Event.excluded_occurrences, NOT as EXDATE inside
+  Event.rrule — the desk recurrence editor parses rrule with RRule.fromString(), which
+  throws on EXDATE and would wipe it on the next save
+  (frappe/public/js/frappe/calendar_recurrence.js).
+
 Query report (unsaved custom columns over HTTP)
 - frappe.desk.query_report.run() parses a JSON-string `custom_columns` via frappe.parse_json    -> HERE (TestDokosRunCustomColumnsParsing)
   before passing it to generate_report_result (origins f287559a15 "keep Dokos columns parsing",
@@ -699,7 +723,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
-  calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap
+  calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
+                          TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards
   reportview.py        -> TestDokosListDashboardData
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
   web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
@@ -726,7 +751,9 @@ from frappe.tests.dokos_specificities.build_manifests import (
 )
 from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarUpdateEvent,
+	TestDokosEventReminderGuards,
 	TestDokosGetEventsFieldMap,
+	TestDokosGoogleCalendarSyncGuards,
 )
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
@@ -815,11 +842,13 @@ __all__ = [
 	"TestDokosDesktopOpenCount",
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosEmailMastheadBranding",
+	"TestDokosEventReminderGuards",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkSummaryFields",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
+	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
 	"TestDokosKanbanIndicatorDefault",

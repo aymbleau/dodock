@@ -19,6 +19,7 @@
   "starts_on",
   "ends_on",
   "rrule",
+  "excluded_occurrences",
   "status",
   "sender",
   "attending",
@@ -218,6 +219,15 @@
    "label": "RRULE"
   },
   {
+   "description": "Newline-separated instance ids (YYYYMMDDHHMMSS) of occurrences cancelled in Google Calendar.",
+   "fieldname": "excluded_occurrences",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Excluded Occurrences",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "repeat_till",
    "fieldtype": "Date",
    "hidden": 1,
@@ -357,7 +367,7 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2025-12-23 21:27:09.289616",
+ "modified": "2026-07-27 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

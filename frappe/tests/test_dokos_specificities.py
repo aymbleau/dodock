@@ -210,8 +210,16 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `for app_info in ...` level, dropping `app_row = dict(  # @dokos)` and again leaving boot.py
   unparseable (duplicated `.orderby().run()`, dangling `]`). Rebuilt from the new base with
   only the port's real intent (the `bootinfo.app_rail_host` term on `on_apps_screen`) applied.
+  The unmount-from-the-rail port #41255 made it *four*, the same way: upstream extracted the
+  block into `get_app_data()` and the port took upstream's indentation wholesale, so the body
+  fell out of the `for app_info in ...` loop, `app_row = dict(  # @dokos)` went again and the
+  pre-port tail (`bootinfo.app_data.append(app_row)` + the `# @dokos` sort) was left behind —
+  unparseable a third time, and `app_data.sort()` reduced to a dangling `bootinfo` reference.
+  Rebuilt from the new base; the sort now runs on the local list before `return app_data`.
   This block is the single most repeatedly-clobbered dokos specificity in boot.py — any port
-  touching load_desktop_data should be diffed against it line by line.
+  touching it should be diffed against it line by line, and it now carries an indentation guard
+  (`test_app_row_is_built_inside_the_app_info_loop`) plus a permission-leak guard, because the
+  de-indentation is what silently reverts the fork's multi-entry loop and its `continue`.
 - The `add_to_apps_screen` hook keeps `"title": app_title` — i.e. "Dodock" (`# @dokos`).       -> frappe/tests/test_boot.py
   Port #40829's "rename framework app" commit hardcoded `"title": "Framework"` inside the        (TestDeskViewsDokosSpecificities)
   `# @dokos` block, renaming the fork's own app on the desktop. Reverted.
@@ -348,6 +356,15 @@ Form dashboard external-link counts (per-doctype field sums)
   assignment line only, while the body still referenced `base_filters`/`summary_fields`
   -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
   has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+- get_external_links() refuses to probe with a fieldname the target doctype (or one of its      -> HERE (TestDokosExternalLinkMissingFieldnameGuard)
+  child tables) doesn't have, and get_doc_count() treats a missing column/table like a
+  statement timeout ("?") instead of re-raising (# @dokos). Meta.add_doctype_links() promotes
+  the first DocType Link's link_fieldname to the dashboard-wide default, which then gets
+  applied to every item that never declared one -- hook-appended items, client
+  add_transactions() items, or a mistyped Connections row -> "Unknown column ... in 'WHERE'"
+  out of the whitelisted get_open_count, 500ing the entire Connections tab instead of that one
+  badge. Upstream PR (5377c75993) dropped the try/except that used to absorb this and guarded
+  only the internal-links fallback branch, leaving the plain external branch unprotected.
 
 Notification Settings (per-user default displayed calendar)
 - Notification Settings keeps the `default_calendar` Select (origin: dokos calendar feature),    -> HERE (TestDokosNotificationDefaultCalendar)

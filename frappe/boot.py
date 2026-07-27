@@ -362,81 +362,80 @@ def get_app_data(allowed_pages: list[str]) -> list[dict]:
 				)
 				continue
 
-		# A workspace belongs to this app if its module is the app's (standard, app-shipped
-		# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
-		# left join so module-less custom workspaces aren't dropped. Ordered by `sequence_id` so
-		# the dock lists them in the workspace record's configured order.
-		#
-		# Private workspaces are included on the same footing as public ones: a private workspace
-		# mounted to an app belongs on that app's dock, and nowhere else. Restricting to the
-		# session user is belt-and-braces -- `allowed_pages` already covers it, since
-		# `get_workspaces()` only ever extends its page list with the user's *own* private
-		# workspaces -- but it keeps the query honest on its own terms.
-		workspaces = [
-			r[0]
-			for r in (
-				frappe.qb.from_(Workspace)
-				.left_join(Module)
-				.on(Workspace.module == Module.name)
-				.select(Workspace.name)
-				.where(
-					((Module.app_name == app_name) | (Workspace.app == app_name))
-					& ((Workspace.public == 1) | (Workspace.for_user == frappe.session.user))
-				)
-				.orderby(Workspace.sequence_id)
-				.run()
-			)
-			if r[0] in allowed_pages
-		]
-
-		# Fold in workspaces that companion apps pinned to this app's rail (see get_app_rail_map).
-		# They are permission-filtered like the app's own workspaces and de-duplicated, so the dock
-		# lists them alongside the host app's without a companion app claiming an apps-screen icon.
-		for rail_workspace in rail_map.get(app_name, []):
-			if rail_workspace in allowed_pages and rail_workspace not in workspaces:
-				workspaces.append(rail_workspace)
-
-		app_data.append(
-			dict(
-				# whether the app opts into the apps screen via the add_to_apps_screen hook. An app
-				# that pins into a host app's dock never takes a slot of its own, even if it still
-				# declares add_to_apps_screen from before the dock existed -- the dock hook wins.
-				on_apps_screen=bool(apps) and app_name not in app_rail_host,
-				# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
-				# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
-				sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
-				app_name=app_info.get("name") or app_name,
-				app_title=frappe._(app_info.get("title"), context="Application Title")
-				or (
-					(
-						frappe.get_hooks("app_title", app_name=app_name)
-						and frappe.get_hooks("app_title", app_name=app_name)[0]
+			# A workspace belongs to this app if its module is the app's (standard, app-shipped
+			# workspaces) or its `app` field points at it (custom workspaces have no module). Use a
+			# left join so module-less custom workspaces aren't dropped. Ordered by `sequence_id` so
+			# the dock lists them in the workspace record's configured order.
+			#
+			# Private workspaces are included on the same footing as public ones: a private workspace
+			# mounted to an app belongs on that app's dock, and nowhere else. Restricting to the
+			# session user is belt-and-braces -- `allowed_pages` already covers it, since
+			# `get_workspaces()` only ever extends its page list with the user's *own* private
+			# workspaces -- but it keeps the query honest on its own terms.
+			workspaces = [
+				r[0]
+				for r in (
+					frappe.qb.from_(Workspace)
+					.left_join(Module)
+					.on(Workspace.module == Module.name)
+					.select(Workspace.name)
+					.where(
+						((Module.app_name == app_name) | (Workspace.app == app_name))
+						& ((Workspace.public == 1) | (Workspace.for_user == frappe.session.user))
 					)
-					or ""
+					.orderby(Workspace.sequence_id)
+					.run()
 				)
-				or app_name,
-				app_route=app_info.get("route")
-				or (
-					frappe.get_hooks("app_home", app_name=app_name)
-					and frappe.get_hooks("app_home", app_name=app_name)[0]
-				)
-				or (workspaces and "/desk/" + frappe.utils.slug(workspaces[0]))
-				or "",
-				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
-				# empty when it declares none, so the desk renders an alphabet icon instead.
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or None,
-				modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),  # @dokos
-				workspaces=workspaces,
-				display=True,
-			)
+				if r[0] in allowed_pages
+			]
 
-			bootinfo.app_data.append(app_row)
+			# Fold in workspaces that companion apps pinned to this app's rail (see get_app_rail_map).
+			# They are permission-filtered like the app's own workspaces and de-duplicated, so the dock
+			# lists them alongside the host app's without a companion app claiming an apps-screen icon.
+			for rail_workspace in rail_map.get(app_name, []):
+				if rail_workspace in allowed_pages and rail_workspace not in workspaces:
+					workspaces.append(rail_workspace)
+
+			app_data.append(
+				dict(  # @dokos
+					# whether the app opts into the apps screen via the add_to_apps_screen hook. An app
+					# that pins into a host app's dock never takes a slot of its own, even if it still
+					# declares add_to_apps_screen from before the dock existed -- the dock hook wins.
+					on_apps_screen=bool(apps) and app_name not in app_rail_host,
+					# Sort order for the apps (desktop) screen; lower shows first, Dodock itself is
+					# pinned last (sequence_id 1000). Apps that don't declare one fall to a middle default.
+					sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
+					app_name=app_info.get("name") or app_name,
+					app_title=frappe._(app_info.get("title"), context="Application Title")
+					or (
+						(
+							frappe.get_hooks("app_title", app_name=app_name)
+							and frappe.get_hooks("app_title", app_name=app_name)[0]
+						)
+						or ""
+					)
+					or app_name,
+					app_route=app_info.get("route")
+					or (
+						frappe.get_hooks("app_home", app_name=app_name)
+						and frappe.get_hooks("app_home", app_name=app_name)[0]
+					)
+					or (workspaces and "/desk/" + frappe.utils.slug(workspaces[0]))
+					or "",
+					# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
+					# empty when it declares none, so the desk renders an alphabet icon instead.
+					app_logo_url=app_info.get("logo")
+					or frappe.get_hooks("app_logo_url", app_name=app_name)
+					or None,
+					modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),  # @dokos
+					workspaces=workspaces,
+					display=True,
+				)
+			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with
 	# a stable sort, so this stays the tie-break order for apps sharing a sequence_id.
-	bootinfo.app_data.sort(key=lambda x: x["app_title"])  # @dokos
+	app_data.sort(key=lambda x: x["app_title"])  # @dokos
 
 	return app_data
 

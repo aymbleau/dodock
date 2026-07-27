@@ -14,6 +14,77 @@ if TYPE_CHECKING:
 	from frappe.model.document import Document
 
 
+#: Format of a recurrence instance id, as produced by ``RecurrenceEngine._generate_event``.
+INSTANCE_ID_FORMAT = "%Y%m%d%H%M%S"
+
+
+def parse_excluded_occurrences(value: str | None) -> frozenset[str]:
+	"""Parse a stored ``excluded_occurrences`` value into a set of instance ids."""
+	if not value:
+		return frozenset()
+
+	return frozenset(line.strip() for line in value.splitlines() if line.strip())
+
+
+def format_excluded_occurrences(instance_ids) -> str:
+	"""Serialize instance ids back into the stored newline-separated form."""
+	return "\n".join(sorted(set(instance_ids)))
+
+
+def add_excluded_occurrence(value: str | None, instance_id: str) -> str:
+	"""Return ``value`` with ``instance_id`` added. Idempotent."""
+	return format_excluded_occurrences({*parse_excluded_occurrences(value), instance_id})
+
+
+def to_instance_id(value) -> str:
+	"""Format a datetime as a recurrence instance id."""
+	return get_datetime(value).strftime(INSTANCE_ID_FORMAT)  # type: ignore
+
+
+def find_occurrence_id(
+	event: dict,
+	target,
+	starts_on_field: str,
+	ends_on_field: str,
+	rrule_field: str,
+	tolerance: timedelta = timedelta(hours=2),
+) -> str | None:
+	"""Return the instance id of the generated occurrence closest to ``target``.
+
+	The engine walks the rule in naive local wall-clock while Google keeps wall-clock in
+	the *series* timezone, so a raw conversion can land minutes or an hour off across a DST
+	boundary. Snapping to the engine's own grid makes the id match by construction.
+	Returns ``None`` when nothing lands within ``tolerance``.
+	"""
+	target_dt = get_datetime(target)
+	if not target_dt:
+		return None
+
+	# `rrulestr` needs a real datetime for dtstart; a document read gives strings.
+	event = {
+		**event,
+		starts_on_field: get_datetime(event.get(starts_on_field)),
+		ends_on_field: get_datetime(event.get(ends_on_field)),
+	}
+
+	engine = RecurrenceEngine(
+		target_dt - timedelta(days=2),
+		target_dt + timedelta(days=2),
+		starts_on_field,
+		ends_on_field,
+		rrule_field,
+	)
+
+	def distance(instance):
+		return abs(get_datetime(instance[starts_on_field]) - target_dt)  # type: ignore
+
+	closest = min(engine.generate_for_event(event), key=distance, default=None)
+	if closest is not None and distance(closest) <= tolerance:
+		return closest.get("instanceId")
+
+	return None
+
+
 def generate_recurrence_instances(
 	event: dict,
 	start: str | datetime,
@@ -21,6 +92,7 @@ def generate_recurrence_instances(
 	starts_on_field: str,
 	ends_on_field: str,
 	rrule_field: str,
+	excluded_field: str | None = None,
 ):
 	"""Receive a single event-like document and generates recurrence instances to display them. Instances that overlap the period will be returned.
 
@@ -31,6 +103,8 @@ def generate_recurrence_instances(
 			starts_on_field (str)
 			ends_on_field (str)
 			rrule_field (str)
+			excluded_field (str | None): Optional field holding newline-separated instance ids
+					(``%Y%m%d%H%M%S``) to skip, e.g. occurrences cancelled in Google Calendar.
 
 	Yields:
 			dict: The generated instances
@@ -40,7 +114,7 @@ def generate_recurrence_instances(
 		return
 
 	try:
-		gen = RecurrenceEngine(start, end, starts_on_field, ends_on_field, rrule_field)
+		gen = RecurrenceEngine(start, end, starts_on_field, ends_on_field, rrule_field, excluded_field)
 
 		n_results = 0
 		for instance in gen.generate_for_event(event):
@@ -61,6 +135,7 @@ class RecurrenceEngine:
 		start: str
 		end: str
 		rrule: str
+		excluded: str | None = None
 
 	DELETED = object()
 
@@ -71,8 +146,12 @@ class RecurrenceEngine:
 		starts_on_field: str,
 		ends_on_field: str,
 		rrule_field: str,
+		excluded_field: str | None = None,
 	) -> None:
-		self.field_map = RecurrenceEngine._FieldMap(starts_on_field, ends_on_field, rrule_field)
+		self.field_map = RecurrenceEngine._FieldMap(
+			starts_on_field, ends_on_field, rrule_field, excluded_field
+		)
+		self._excluded: frozenset[str] = frozenset()
 
 		period_start = get_datetime(start)
 		assert period_start
@@ -85,6 +164,12 @@ class RecurrenceEngine:
 	def generate_for_event(self, event: dict):
 		if not self.field_map.rrule or not event.get(self.field_map.rrule):
 			return [event]
+
+		self._excluded = (
+			parse_excluded_occurrences(event.get(self.field_map.excluded))
+			if self.field_map.excluded
+			else frozenset()
+		)
 
 		event_start = get_datetime(event.get(self.field_map.start))
 		event_end = get_datetime(event.get(self.field_map.end) or event.get(self.field_map.start))
@@ -139,6 +224,9 @@ class RecurrenceEngine:
 		ev[self.field_map.end] = new_end
 		ev["instanceId"] = r_start.strftime("%Y%m%d%H%M%S")
 		ev["groupId"] = base_event.get("name")
+
+		if ev["instanceId"] in self._excluded:
+			return RecurrenceEngine.DELETED
 
 		return ev
 

@@ -5,7 +5,11 @@ import json
 
 import frappe
 import frappe.defaults
-from frappe.desk.doctype.event.event import get_events
+from frappe.desk.doctype.event.event import (
+	INACTIVE_EVENT_STATUSES,
+	get_events,
+	set_status_of_events,
+)
 from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.tests.utils import make_test_objects, toggle_test_mode
 from frappe.utils import get_datetime
@@ -384,3 +388,133 @@ class TestRecurringEvents(UnitTestCase):
 		self.assertEqual(len(set(frappe.get_all("Event", pluck="route"))), 3)
 
 	# @dokos
+
+
+class TestEventReminders(UnitTestCase):
+	"""The daily digest must not report events that are over or cancelled. @dokos"""
+
+	def setUp(self):
+		super().setUp()
+		for name in frappe.get_all("Event", pluck="name"):
+			frappe.delete_doc("Event", name, force=True)
+
+	def _make_event(self, **kwargs):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Reminder Event",
+				"starts_on": "2025-01-01 10:00:00",
+				"ends_on": "2025-01-01 12:00:00",
+				"event_type": "Public",
+				"send_reminder": 1,
+				**kwargs,
+			}
+		)
+		doc.insert()
+		return doc
+
+	def _reminders_on(self, day):
+		return get_events(
+			day,
+			day,
+			"Administrator",
+			for_reminder=True,
+			filters={"status": ["not in", INACTIVE_EVENT_STATUSES]},
+		)
+
+	def test_reminder_is_sent_for_an_open_event(self):
+		self._make_event(status="Open")
+		self.assertEqual(len(self._reminders_on("2025-01-01")), 1)
+
+	def test_reminder_is_sent_for_a_confirmed_event(self):
+		self._make_event(status="Confirmed")
+		self.assertEqual(len(self._reminders_on("2025-01-01")), 1)
+
+	def test_no_reminder_for_terminal_statuses(self):
+		for status in INACTIVE_EVENT_STATUSES:
+			with self.subTest(status=status):
+				for name in frappe.get_all("Event", pluck="name"):
+					frappe.delete_doc("Event", name, force=True)
+				self._make_event(status=status)
+				self.assertEqual(self._reminders_on("2025-01-01"), [])
+
+	def test_no_reminder_when_send_reminder_is_off(self):
+		self._make_event(status="Open", send_reminder=0)
+		self.assertEqual(self._reminders_on("2025-01-01"), [])
+
+	def test_excluded_occurrence_is_not_reminded(self):
+		"""An occurrence cancelled in Google Calendar must disappear from the digest."""
+		ev = self._make_event(
+			starts_on="2025-01-01 10:00:00",
+			ends_on="2025-01-01 11:00:00",
+			rrule="FREQ=DAILY;INTERVAL=1",
+			repeat_this_event=1,
+			status="Open",
+		)
+		self.assertEqual(len(self._reminders_on("2025-01-08")), 1)
+
+		frappe.db.set_value("Event", ev.name, "excluded_occurrences", "20250108100000")
+		self.assertEqual(self._reminders_on("2025-01-08"), [])
+		# Neighbouring occurrences are untouched.
+		self.assertEqual(len(self._reminders_on("2025-01-09")), 1)
+
+	def test_excluded_first_occurrence_does_not_leak_through_the_fallback(self):
+		"""When every occurrence in the window is excluded, the master must not be returned."""
+		ev = self._make_event(
+			starts_on="2025-01-01 10:00:00",
+			ends_on="2025-01-01 11:00:00",
+			rrule="FREQ=WEEKLY",
+			repeat_this_event=1,
+			status="Open",
+		)
+		frappe.db.set_value("Event", ev.name, "excluded_occurrences", "20250101100000")
+		self.assertEqual(self._reminders_on("2025-01-01"), [])
+
+
+class TestSetStatusOfEvents(UnitTestCase):
+	"""set_status_of_events must not close a series that is still running. @dokos"""
+
+	def setUp(self):
+		super().setUp()
+		for name in frappe.get_all("Event", pluck="name"):
+			frappe.delete_doc("Event", name, force=True)
+
+	def _make_event(self, **kwargs):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Status Event",
+				"starts_on": "2020-01-01 10:00:00",
+				"ends_on": "2020-01-01 12:00:00",
+				"event_type": "Public",
+				"status": "Open",
+				**kwargs,
+			}
+		)
+		doc.insert()
+		return doc
+
+	def test_closes_a_past_one_off_event(self):
+		ev = self._make_event()
+		set_status_of_events()
+		self.assertEqual(frappe.db.get_value("Event", ev.name, "status"), "Closed")
+
+	def test_keeps_a_future_one_off_event_open(self):
+		ev = self._make_event(starts_on="2099-01-01 10:00:00", ends_on="2099-01-01 12:00:00")
+		set_status_of_events()
+		self.assertEqual(frappe.db.get_value("Event", ev.name, "status"), "Open")
+
+	def test_does_not_close_an_unbounded_recurring_event(self):
+		"""ends_on is the end of the *first* occurrence and says nothing about the series.
+
+		Google-pulled recurring events never get repeat_till, so keying on ends_on would
+		close every one of them and silence all recurring reminders.
+		"""
+		ev = self._make_event(rrule="FREQ=WEEKLY", repeat_this_event=1)
+		set_status_of_events()
+		self.assertEqual(frappe.db.get_value("Event", ev.name, "status"), "Open")
+
+	def test_closes_a_recurring_event_past_its_repeat_till(self):
+		ev = self._make_event(rrule="FREQ=WEEKLY", repeat_this_event=1, repeat_till="2020-06-01")
+		set_status_of_events()
+		self.assertEqual(frappe.db.get_value("Event", ev.name, "status"), "Closed")

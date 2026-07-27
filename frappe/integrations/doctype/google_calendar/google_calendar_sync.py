@@ -9,6 +9,7 @@ from googleapiclient.errors import HttpError
 import frappe
 from frappe import _
 from frappe.integrations.doctype.google_calendar.google_calendar import (
+	classify_gcal_error,
 	format_date_according_to_google_calendar,
 	get_google_calendar_object,
 	get_timezone_naive_datetime,
@@ -114,6 +115,18 @@ class GoogleCalendarSyncController:
 			return False
 		return True
 
+	def cancel_occurrence(self, account: "Document", event: dict) -> None:
+		"""
+		Handle a single cancelled occurrence of a recurring series.
+
+		Google delivers these as their own item, with a compound id
+		(``<masterId>_<utcStamp>``) that matches no stored document — only the master is
+		stored. ``event["recurringEventId"]`` points at the master and
+		``event["originalStartTime"]`` at the occurrence.
+
+		Default: no-op, so a DocType that does not model recurrence is unaffected.
+		"""
+
 	def _after_pull_insert(self, doc: "Document", google_event: dict) -> None:
 		"""Called after a new Frappe doc is inserted from a GCal pull. Override for extra setup."""
 
@@ -151,6 +164,22 @@ class GoogleCalendarSyncController:
 
 		return starts_on, ends_on
 
+	@staticmethod
+	def parse_gcal_original_start(event: dict):
+		"""
+		Extract the original start of a cancelled recurring occurrence.
+
+		Returns a system-timezone-naive datetime — the same transform used when
+		``starts_on`` was written on pull, so the two are directly comparable.
+		"""
+		original = event.get("originalStartTime") or event.get("start") or {}
+
+		if original.get("date"):
+			return get_datetime(original["date"])
+
+		value = get_timezone_naive_datetime(original)
+		return get_datetime(value) if value else None
+
 	# ------------------------------------------------------------------
 	# Pull: GCal → Frappe
 	# ------------------------------------------------------------------
@@ -185,9 +214,99 @@ class GoogleCalendarSyncController:
 		"""Cancel or delete the Frappe doc when a GCal event is cancelled."""
 		existing = self.get_frappe_doc(event)
 		if not existing:
+			# A cancelled *occurrence* of a recurring series arrives with a compound id
+			# ("<masterId>_<originalStart>") that matches no stored document — only the master
+			# is stored. Hand it to the DocType so the occurrence can be excluded.
+			if event.get("recurringEventId"):
+				self.cancel_occurrence(account, event)
 			return
 		existing.flags.pulled_from_google_calendar = True
 		self.cancel_or_delete(existing)
+
+	# ------------------------------------------------------------------
+	# Reconciliation: repair documents whose GCal tombstone was never applied
+	# ------------------------------------------------------------------
+
+	#: Opt-in. Reconciliation spends one API call per candidate, so a DocType must declare
+	#: both that it wants the sweep and (via get_reconcile_extra_filters) how to narrow it.
+	reconcile_enabled: bool = False
+
+	#: Documents re-checked against Google per calendar per run.
+	reconcile_batch_size: int = 500
+
+	def get_reconcile_extra_filters(self) -> dict:
+		"""
+		DocType-specific "still active" filters.
+
+		The base class has no idea what this DocType's status field is called, so subclasses
+		declare it here. Narrow filters are what keeps the API cost down.
+		"""
+		return {}
+
+	def get_reconcile_candidates(self, account: "Document", limit: int) -> list[str]:
+		"""Names of documents that should still exist in Google Calendar."""
+		filters = {
+			"google_calendar": account.name,
+			"google_calendar_event_id": ("is", "set"),
+			"sync_with_google_calendar": 1,
+		}
+		filters.update(self.get_reconcile_extra_filters())
+
+		return frappe.get_all(self.doctype, filters=filters, order_by="name asc", limit=limit, pluck="name")
+
+	def reconcile(self, account: "Document") -> dict:
+		"""
+		Re-check stored documents against Google and cancel the ones Google no longer has.
+
+		The incremental pull can lose a deletion for good (a tombstone consumed while the
+		sync token advanced), leaving a document alive and still generating reminders. This
+		is the only thing that repairs such an orphan. @dokos
+		"""
+		if not self.reconcile_enabled:
+			return {"checked": 0, "cancelled": 0, "skipped": True}
+
+		google_calendar, account = get_google_calendar_object(account.name)
+		names = self.get_reconcile_candidates(account, self.reconcile_batch_size)
+
+		if len(names) == self.reconcile_batch_size:
+			frappe.log_error(
+				title=_("Google Calendar - Reconciliation batch full for {0}").format(account.name),
+				message=_("Only the first {0} documents were checked this run.").format(len(names)),
+			)
+
+		checked = cancelled = 0
+		for name in names:
+			doc = frappe.get_doc(self.doctype, name)
+			try:
+				google_event = (
+					google_calendar.events()
+					.get(calendarId=account.google_calendar_id, eventId=doc.google_calendar_event_id)
+					.execute()
+				)
+			except HttpError as err:
+				outcome = classify_gcal_error(err)
+				if outcome == "gone":
+					self._reconcile_cancel(doc)
+					cancelled += 1
+					continue
+				if outcome == "backoff":
+					frappe.log_error(
+						title=_("Google Calendar - Reconciliation backed off for {0}").format(account.name)
+					)
+					break
+				raise
+
+			checked += 1
+			if google_event.get("status") == "cancelled":
+				self._reconcile_cancel(doc)
+				cancelled += 1
+
+		return {"checked": checked, "cancelled": cancelled}
+
+	def _reconcile_cancel(self, doc: "Document") -> None:
+		# Google is the source of truth here; never bounce the cancellation back to it.
+		doc.flags.pulled_from_google_calendar = True
+		self.cancel_or_delete(doc)
 
 	# ------------------------------------------------------------------
 	# Push: Frappe → GCal

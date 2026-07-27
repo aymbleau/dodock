@@ -348,6 +348,15 @@ Form dashboard external-link counts (per-doctype field sums)
   assignment line only, while the body still referenced `base_filters`/`summary_fields`
   -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
   has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+- get_external_links() refuses to probe with a fieldname the target doctype (or one of its      -> HERE (TestDokosExternalLinkMissingFieldnameGuard)
+  child tables) doesn't have, and get_doc_count() treats a missing column/table like a
+  statement timeout ("?") instead of re-raising (# @dokos). Meta.add_doctype_links() promotes
+  the first DocType Link's link_fieldname to the dashboard-wide default, which then gets
+  applied to every item that never declared one -- hook-appended items, client
+  add_transactions() items, or a mistyped Connections row -> "Unknown column ... in 'WHERE'"
+  out of the whitelisted get_open_count, 500ing the entire Connections tab instead of that one
+  badge. Upstream PR (5377c75993) dropped the try/except that used to absorb this and guarded
+  only the internal-links fallback branch, leaving the plain external branch unprotected.
 
 Notification Settings (per-user default displayed calendar)
 - Notification Settings keeps the `default_calendar` Select (origin: dokos calendar feature),    -> HERE (TestDokosNotificationDefaultCalendar)

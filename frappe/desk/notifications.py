@@ -368,13 +368,33 @@ def has_external_link_field(doctype, links):
 	if not fieldname:
 		return False
 	meta = frappe.get_meta(doctype)
-	return meta.has_field(fieldname) or any(
-		frappe.get_meta(df.options).has_field(fieldname) for df in meta.get_table_fields()
-	)
+	if meta.has_field(fieldname):
+		return True
+
+	for df in meta.get_table_fields():
+		try:
+			child_meta = frappe.get_meta(df.options)
+		except frappe.DoesNotExistError:
+			# @dokos: a stale table field pointing at a deleted child doctype must not
+			# blow up the whole Connections tab
+			continue
+		if child_meta.has_field(fieldname):
+			return True
+
+	return False
 
 
 def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 	fieldname = get_external_link_fieldname(doctype, links)
+
+	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
+	# item that never declared one of its own -- items appended by `override_doctype_dashboards`
+	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
+	# DocType Link row. Probing for a column the target doctype doesn't have raises
+	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
+	if not has_external_link_field(doctype, links):
+		return {"doctype": doctype, "count": 0, "open_count": 0}
+
 	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
 
 	# updating filters based on dynamic_links
@@ -435,7 +455,9 @@ def get_doc_count(
 			return len(docs), (docs[0].name if len(docs) == 1 else "")  # type: ignore
 		return len(docs)
 	except Exception as e:
-		if frappe.db.is_statement_timeout(e):  # Skip fetching correct count if it's too slow
+		# Skip fetching correct count if it's too slow, or if the link is misconfigured:
+		# @dokos: an unknown column/table for one link must not 500 the whole Connections tab
+		if frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e):
 			if with_first_name:
 				return "?", ""
 			return "?"

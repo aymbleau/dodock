@@ -355,8 +355,32 @@ def get_internal_links(doc, link, link_doctype):
 	return data
 
 
+def get_external_link_fieldname(doctype, links):
+	return links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
+
+
+def has_external_link_field(doctype, links):
+	"""Whether `doctype` (or one of its child tables) has the field that links it back."""
+	fieldname = get_external_link_fieldname(doctype, links)
+	if not fieldname:
+		return False
+	meta = frappe.get_meta(doctype)
+	return meta.has_field(fieldname) or any(
+		frappe.get_meta(df.options).has_field(fieldname) for df in meta.get_table_fields()
+	)
+
+
 def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
-	fieldname = links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
+	fieldname = get_external_link_fieldname(doctype, links)
+
+	# @dokos: guard here rather than only at the internal-links fallback call site, so the plain
+	# external branch and direct callers are covered too. The dashboard-wide default fieldname
+	# reaches items that never declared one (override_doctype_dashboards hooks, client-side
+	# dashboard.js add_transactions(), a mistyped Connections row); probing a column the target
+	# doctype lacks raises "Unknown column ... in 'WHERE'" and 500s the whole Connections tab.
+	if not has_external_link_field(doctype, links):
+		return {"doctype": doctype, "count": 0, "open_count": 0}
+
 	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
 
 	# updating filters based on dynamic_links
@@ -417,7 +441,9 @@ def get_doc_count(
 			return len(docs), (docs[0].name if len(docs) == 1 else "")  # type: ignore
 		return len(docs)
 	except Exception as e:
-		if frappe.db.is_statement_timeout(e):  # Skip fetching correct count if it's too slow
+		# Skip fetching correct count if it's too slow, or if the link is misconfigured:
+		# @dokos: an unknown column/table for one link must not 500 the whole Connections tab
+		if frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e):
 			if with_first_name:
 				return "?", ""
 			return "?"

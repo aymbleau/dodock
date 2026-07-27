@@ -192,6 +192,17 @@ Notifications (generalized external collaboration webhook + Block Editor)
   replaced send_an_email's self.render(context) with a direct render_template of
   self.message, dropping Block Editor handling.
 
+Form dashboard external-link counts (misconfigured link must not 500 the tab)
+- get_external_links() refuses to probe with a fieldname the target doctype (or one of its   -> test_dashboard_connections.py
+  child tables) doesn't have, and get_doc_count() treats a missing column/table like a
+  statement timeout ("?") instead of re-raising (# @dokos). Meta.add_doctype_links() promotes
+  the first DocType Link's link_fieldname to the dashboard-wide default, which then gets
+  applied to every item that never declared one -- hook-appended items, client
+  add_transactions() items, or a mistyped Connections row -> "Unknown column ... in 'WHERE'"
+  out of the whitelisted get_open_count, 500ing the entire Connections tab instead of that one
+  badge. Upstream guards only the internal-links fallback call site, leaving the plain
+  external branch and direct callers unprotected; the fork guards inside get_external_links().
+
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
   honours the dokos PlanningView `_assign`-as-resource branch (origin bf774a1b8f) that

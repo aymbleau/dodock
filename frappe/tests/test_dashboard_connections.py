@@ -7,7 +7,7 @@ import frappe
 import frappe.utils
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.custom.doctype.customize_form.test_customize_form import TestCustomizeForm
-from frappe.desk.notifications import get_open_count
+from frappe.desk.notifications import get_doc_count, get_open_count
 from frappe.tests import IntegrationTestCase
 
 
@@ -122,6 +122,111 @@ class TestDashboardConnections(IntegrationTestCase):
 				get_open_count("Test Doctype A With Child Table With Link To Doctype B", "Saturn"),
 				expected_open_count,
 			)
+
+	def test_internal_link_without_external_field_reports_zero(self):
+		venus = frappe.get_doc(
+			{
+				"doctype": "Test Doctype A With Child Table With Link To Doctype B",
+				"title": "Venus",
+			}
+		)
+		venus.append("child_table", {"title": "Venus"})
+		venus.insert()
+
+		# internal link with no rows falls back to an external-link probe; the
+		# fieldname doesn't exist on the target doctype, so no query should run
+		dashboard = get_dashboard_for_test_doctype_a_with_test_child_table_with_link_to_doctype_b()
+		dashboard.fieldname = "nonexistent_column"
+
+		expected_open_count = {
+			"count": {
+				"external_links_found": [
+					{
+						"doctype": "Test Doctype B With Child Table With Link To Doctype A",
+						"open_count": 0,
+						"count": 0,
+					}
+				],
+				"internal_links_found": [],
+			}
+		}
+
+		with patch.object(venus.meta, "get_dashboard_data", return_value=dashboard):
+			self.assertEqual(
+				get_open_count("Test Doctype A With Child Table With Link To Doctype B", "Venus"),
+				expected_open_count,
+			)
+
+	def test_external_link_without_field_reports_zero(self):
+		neptune = frappe.get_doc(
+			{
+				"doctype": "Test Doctype A With Child Table With Link To Doctype B",
+				"title": "Neptune",
+			}
+		)
+		neptune.insert()
+
+		# no internal link is declared for the item, so it goes straight to the external
+		# probe; the dashboard-wide fieldname doesn't exist on the target doctype, so no
+		# query should run (it would raise "Unknown column ... in 'WHERE'")
+		dashboard = frappe._dict(
+			fieldname="nonexistent_column",
+			transactions=[
+				{
+					"label": "Reference",
+					"items": ["Test Doctype B With Child Table With Link To Doctype A"],
+				},
+			],
+		)
+
+		expected_open_count = {
+			"count": {
+				"external_links_found": [
+					{
+						"doctype": "Test Doctype B With Child Table With Link To Doctype A",
+						"open_count": 0,
+						"count": 0,
+					}
+				],
+				"internal_links_found": [],
+			}
+		}
+
+		with patch.object(neptune.meta, "get_dashboard_data", return_value=dashboard):
+			self.assertEqual(
+				get_open_count("Test Doctype A With Child Table With Link To Doctype B", "Neptune"),
+				expected_open_count,
+			)
+
+	def test_client_supplied_item_without_field_reports_zero(self):
+		uranus = frappe.get_doc(
+			{
+				"doctype": "Test Doctype A With Child Table With Link To Doctype B",
+				"title": "Uranus",
+			}
+		)
+		uranus.insert()
+
+		# dashboard.js `add_transactions()` lets client code post items the server-side
+		# dashboard never declared; they inherit the dashboard-wide fieldname, which the
+		# requested doctype does not have
+		dashboard = get_dashboard_for_test_doctype_a_with_test_child_table_with_link_to_doctype_b()
+
+		with patch.object(uranus.meta, "get_dashboard_data", return_value=dashboard):
+			counts = get_open_count(
+				"Test Doctype A With Child Table With Link To Doctype B", "Uranus", items=["ToDo"]
+			)
+
+		self.assertEqual(
+			counts["count"]["external_links_found"],
+			[{"doctype": "ToDo", "open_count": 0, "count": 0}],
+		)
+
+	def test_get_doc_count_tolerates_missing_column(self):
+		# backstop for filters that slip past the has_external_link_field() guard: a
+		# misconfigured link must not 500 the whole Connections tab
+		self.assertEqual(get_doc_count("ToDo", {"nonexistent_column": "x"}), "?")
+		self.assertEqual(get_doc_count("ToDo", {"nonexistent_column": "x"}, with_first_name=True), ("?", ""))
 
 	def test_external_doctype_link_with_dashboard_override(self):
 		# add a custom links

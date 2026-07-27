@@ -202,6 +202,66 @@ class TestDokosExternalLinkSummaryFields(FrappeTestCase):
 		)
 
 
+class TestDokosExternalLinkMissingFieldnameGuard(FrappeTestCase):
+	"""@dokos: a misconfigured link reports 0 instead of 500-ing the whole Connections tab.
+
+	``Meta.add_doctype_links()`` promotes the first non-hidden DocType Link's
+	``link_fieldname`` to the dashboard-wide default ``fieldname``, and
+	``get_external_link_fieldname()`` then applies that default to *every* item without a
+	``non_standard_fieldnames`` entry — items appended by ``override_doctype_dashboards``
+	hooks (they run after ``add_doctype_links``), items pushed from the client via
+	dashboard.js ``add_transactions()`` (the server never sees them), or a single mistyped
+	Connections row. Probing a column the target doctype doesn't have raises
+	``Unknown column ... in 'WHERE'`` out of the whitelisted ``get_open_count``, so *no*
+	badge on the tab renders.
+
+	Upstream (5377c75993) removed the ``try/except Exception -> {"count": 0}`` wrapper that
+	used to absorb this and replaced it with a ``has_external_link_field()`` precondition on
+	the *internal-links fallback* branch only, leaving the plain external branch and every
+	direct caller unguarded. The fork moves the precondition inside ``get_external_links()``
+	and lets ``get_doc_count()`` treat a missing column/table like a statement timeout.
+	This guard fails if either leg regresses.
+	"""
+
+	def test_probe_with_unknown_fieldname_returns_zero(self):
+		from frappe.desk.notifications import get_external_links
+
+		result = get_external_links("ToDo", "dokos-nonexistent-ref", {"fieldname": "dokos_no_such_column"})
+		self.assertEqual(
+			result,
+			{"doctype": "ToDo", "count": 0, "open_count": 0},
+			"@dokos: get_external_links() must skip the probe when the resolved link fieldname "
+			"exists on neither the doctype nor its child tables — querying it raises "
+			"'Unknown column' and 500s the whole Connections tab.",
+		)
+
+	def test_doc_count_treats_missing_column_like_a_timeout(self):
+		from frappe.desk.notifications import get_doc_count
+
+		self.assertEqual(
+			get_doc_count("ToDo", {"dokos_no_such_column": "x"}),
+			"?",
+			"@dokos: get_doc_count() must absorb a missing column/table "
+			"(frappe.db.is_missing_table_or_column) instead of re-raising — it is the backstop "
+			"for filters that slip past the has_external_link_field() guard.",
+		)
+
+	def test_open_count_survives_a_misconfigured_client_item(self):
+		from frappe.desk.notifications import get_open_count
+
+		todo = frappe.get_doc(doctype="ToDo", description="dokos external link guard").insert()
+
+		# the whitelisted endpoint accepts caller-supplied items (dashboard.js
+		# add_transactions); they inherit the dashboard-wide fieldname, which User lacks
+		counts = get_open_count("ToDo", todo.name, items=["User"])["count"]
+		self.assertIn(
+			{"doctype": "User", "open_count": 0, "count": 0},
+			counts["external_links_found"],
+			"@dokos: a client-supplied item whose link fieldname does not exist must report 0 — "
+			"raising here takes down every badge on the Connections tab.",
+		)
+
+
 class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 	"""@dokos: Notification Settings keeps the per-user "Default displayed calendar" control.
 

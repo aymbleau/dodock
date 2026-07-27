@@ -596,15 +596,43 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   (access-preserving: get_permlevel_access already ORs each right across rows), matching
   what the clear_if_owner_above_permlevel_zero patch does to the stored data.
 
-List view (saved layouts dropdown) — JS, guarded via source-read test
-- The Saved Layouts inner-button shows the *active layout name* rather than the static    -> HERE (TestDokosListLayoutActiveLabel)
-  group label: update_active_filter_label() rewrites the button text through the
-  `.inner-group-button[data-label=...] button` selector (origin 4b61cd0357, "show active
-  filter label on btn when applying saved filter"). The whole method is a dokos addition —
-  upstream leaves the button showing the group label. The List Filter -> List Layout
-  rewrite (#40105) split list_filter.js into list_filter/* service files; the behaviour
-  survived "by luck" in the generalized list_filter_menu.js but its `// @dokos` marker was
-  stripped. Re-tagged inline with a why-comment + origin so the next refactor can't re-drop it.
+List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
+- The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
+  group label (origin 4b61cd0357, "show active filter label on btn when applying saved
+  filter"); upstream shows only the view name. The behaviour has been relocated three
+  times and must follow the control: `Saved Filters` selector in list_filter.js -> the
+  List Filter/List Layout rewrite (#40105) moved it to
+  list_filter_menu.update_active_filter_label() -> the espresso-button migration (#40957)
+  moved the write into the `.es-button__label` span -> the single-dropdown consolidation
+  (#41261) deleted the Saved Layouts inner-group button entirely and folded it into
+  ListViewSelect. That last port dropped the method AND its `// @dokos` block; restored as
+  ListViewSelect.get_trigger_label() (prefers list_filter.active_layout_label) +
+  refresh_trigger(), called from list_filter_menu.js on select/restore. Both re-tagged.
+- The `Planning` view row is fork-only (origin 5de3acc0e3) and is gated on the doctype's    -> HERE (TestDokosViewSwitcher
+  declared views via the fork method frappe.model.get_views_of_doctype (origin 65cba236e0),     PlanningView)
+  which is why the old setup_views() was `async`. #41261 rewrote the view table into a
+  SYNCHRONOUS get_views() but kept the fork's `condition: available_views.includes(
+  "Planning")` with nothing defining `available_views`. The bundle is an ES module (strict
+  mode) -> ReferenceError out of get_view_options() on the first open, i.e. the view
+  switcher does not open on ANY list view of ANY doctype. Restored by making get_views()
+  async over a cached get_available_views() (frappe.ui.Dropdown resolves promise options).
+- frappe.views.registerCustomListView() (origin 990b612c42) is a fork-only registry that   -> HERE (TestDokosViewSwitcher
+  lets apps add list views; setup_views() merged frappe.views.custom_views into the view       CustomViews)
+  table and appended each key to the view modes. #41261's render loop iterates only
+  frappe.views.view_modes against a fixed table, dropping the merge — while keeping both
+  registerCustomListView and the custom_views lookup in set_current_view(). Nothing
+  crashes: registered views stay reachable by URL but vanish from the switcher, so no user
+  can reach them. Note registerCustomListView keys BaseList.icon_map by the registered
+  LABEL, not the title-cased route key, so the row must resolve through `config.label`.
+- setup_dropdown_in_navbar() labels its inner-button group `__(view)` where upstream uses   -> HERE (TestDokosViewSelect
+  `__("Select {0}", [__(view)])` — the fork header has no room for the verb. #41261 moved       GroupPlaceholder)
+  the method into a "legacy API" block at the bottom of the file and, while relocating it,
+  re-pasted the upstream form and dropped the `// @dokos` marker.
+- Not guarded: the dodock SCSS rules keying off `.view-actions` (list.scss dropdown-menu
+  icon alignment, page.scss flex) are now dead — #41261 removed the `.view-actions` wrapper
+  that base_list.js used to insert and appends the switcher straight into `.custom-actions`
+  / `.custom-mobile-actions` (which page.scss already flexes). The new control is an
+  es-dropdown with different markup, so the old rules have no new target to move to.
 
 Kanban board (JS, guarded via source-read tests)
 - The Kanban `store` is a module-level singleton shared by every board instance (vuex       -> HERE (TestDokosKanban
@@ -725,7 +753,9 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
-                          TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload
+                          TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload,
+                          TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
+                          TestDokosViewSelectGroupPlaceholder
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
@@ -799,6 +829,9 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosTimelineEmailStatusBadge,
+	TestDokosViewSelectGroupPlaceholder,
+	TestDokosViewSwitcherCustomViews,
+	TestDokosViewSwitcherPlanningView,
 	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
@@ -896,6 +929,9 @@ __all__ = [
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosViewSelectGroupPlaceholder",
+	"TestDokosViewSwitcherCustomViews",
+	"TestDokosViewSwitcherPlanningView",
 	"TestDokosWebFormValidateHook",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",

@@ -212,53 +212,191 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 		)
 
 
+def _view_select_js():
+	path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_view_select.js"
+	return path.read_text(encoding="utf-8")
+
+
 class TestDokosListLayoutActiveLabel(FrappeTestCase):
-	"""@dokos: the Saved Layouts dropdown button shows the active layout name.
+	"""@dokos: the view-switcher trigger shows the active saved-layout name.
 
-	``update_active_filter_label()`` rewrites the inner-button text to the active layout
-	label (origin 4b61cd0357, "show active filter label on btn when applying saved filter").
-	The whole method is a fork addition — upstream leaves the button showing the static
-	group label.
+	Origin 4b61cd0357 ("show active filter label on btn when applying saved filter"): the
+	fork surfaces the *active layout* in the header control instead of a static label.
+	Upstream shows only the view/group name.
 
-	The List Filter -> List Layout rewrite (#40105) split ``list_filter.js`` into the
-	``list_filter/*`` service files; the behaviour survived in ``list_filter_menu.js`` but
-	its ``// @dokos`` marker was stripped (Mode A "survived by luck"), which we re-tagged.
-	The espresso-button migration (#40957) then turned the inner-group-button trigger into
-	an ``es-button``, so the label no longer lives in the button's first text node but in a
-	``.es-button__label`` span — the label-write was migrated to
-	``layout_menu_group.find("button .es-button__label").text(label)`` accordingly. This
-	guard reads the JS on disk and fails if the method, the label-write into the group
-	button, or the ``@dokos`` marker is dropped — regardless of the DOM mechanism.
+	The control has moved three times and the behaviour must move with it. It started on
+	the ``Saved Filters`` selector in ``list_filter.js``; the List Filter -> List Layout
+	rewrite (#40105) moved it to ``list_filter_menu.update_active_filter_label()``; the
+	espresso-button migration (#40957) moved the write into the ``.es-button__label`` span;
+	and the single-dropdown consolidation (#41261) deleted the Saved Layouts inner-group
+	button altogether, folding it into ``ListViewSelect`` — that port dropped the method
+	*and* its ``// @dokos`` block. The behaviour survives only if the switcher trigger
+	itself renders the active layout label, so this guard now reads
+	``list_view_select.js``: ``get_trigger_label()`` must prefer
+	``list_filter.active_layout_label`` over the plain view label, ``refresh_trigger()``
+	must exist and be called by ``list_filter_menu.js`` when the layout changes, and both
+	sides must stay ``@dokos``-marked.
 	"""
 
 	def _menu_js(self):
 		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_filter/list_filter_menu.js"
 		return path.read_text(encoding="utf-8")
 
-	def test_update_active_filter_label_defined(self):
-		self.assertIn(
-			"update_active_filter_label()",
-			self._menu_js(),
-			"@dokos: update_active_filter_label() (writes the active layout name into the "
-			"Saved Layouts button) was dropped — origin 4b61cd0357.",
+	def test_trigger_label_prefers_active_layout_label(self):
+		self.assertRegex(
+			_view_select_js(),
+			r"active_layout_label[\s\S]{0,200}default_layout_label",
+			"@dokos: the view-switcher trigger must show the ACTIVE SAVED LAYOUT name "
+			"(list_filter.active_layout_label, when it differs from the default) instead of "
+			"the static view label — origin 4b61cd0357.",
 		)
 
-	def test_label_written_into_group_button(self):
-		self.assertRegex(
+	def test_trigger_refresh_hook_defined_and_called(self):
+		self.assertIn(
+			"refresh_trigger()",
+			_view_select_js(),
+			"@dokos: ListViewSelect.refresh_trigger() was dropped — the switcher trigger can "
+			"no longer follow the active layout at runtime (origin 4b61cd0357).",
+		)
+		self.assertIn(
+			"refresh_trigger?.()",
 			self._menu_js(),
-			r"layout_menu_group\.find\([\s\S]{0,80}\)\.text\(label\)",
-			"@dokos: the Saved Layouts button label must be rewritten by writing the active "
-			"layout name into the layout_menu_group button (its `.es-button__label` span "
-			"since the espresso-button migration #40957), so it shows the active layout "
-			"name, not the static group label (origin 4b61cd0357).",
+			"@dokos: list_filter_menu.js must call views_list.refresh_trigger() when a layout "
+			"is selected or restored, else the switcher keeps showing a stale label "
+			"(origin 4b61cd0357).",
 		)
 
 	def test_active_label_keeps_dokos_marker(self):
 		self.assertRegex(
+			_view_select_js(),
+			r"@dokos[\s\S]{0,700}active_layout_label",
+			"@dokos marker on the active-layout-label behaviour was dropped — the next "
+			"refactor will silently simplify it back to the plain view label "
+			"(origin 4b61cd0357).",
+		)
+		self.assertRegex(
 			self._menu_js(),
-			r"@dokos[\s\S]{0,700}update_active_filter_label\(\)",
-			"@dokos marker on the active-layout-label method was dropped — the next refactor "
-			"will silently remove the customization (origin 4b61cd0357).",
+			r"@dokos[\s\S]{0,200}refresh_trigger\?\.\(\)",
+			"@dokos marker on the refresh_trigger() call sites was dropped (origin 4b61cd0357).",
+		)
+
+
+class TestDokosViewSwitcherPlanningView(FrappeTestCase):
+	"""@dokos: the Planning view row is gated on ``meta.get_views_of_doctype``.
+
+	``Planning`` is a fork-only list view (origin 5de3acc0e3, "Refresh desk UI and system
+	web pages"): it is appended to ``frappe.views.view_modes`` and offered only for
+	doctypes that actually declare it, resolved through the fork method
+	``frappe.model.get_views_of_doctype`` (origin 65cba236e0). That made the old
+	``setup_views()`` ``async`` — it awaited ``available_views`` once at construction.
+
+	The single-dropdown consolidation (#41261) rewrote the view table into a *synchronous*
+	``get_views()`` and moved it behind a per-open call, but left the fork's
+	``condition: available_views.includes("Planning")`` line in place with nothing defining
+	``available_views``. The bundle is an ES module (strict mode), so that is a
+	``ReferenceError`` on the very first call — thrown out of ``get_view_options()``, i.e.
+	the view switcher fails to open on EVERY list view of EVERY doctype, not just the
+	planning-enabled ones. Restored by making ``get_views()`` async again over a cached
+	``get_available_views()`` (``frappe.ui.Dropdown`` resolves promise-valued options).
+
+	This guard fails if ``available_views`` is read without being resolved.
+	"""
+
+	def test_planning_condition_present(self):
+		self.assertIn(
+			'available_views.includes("Planning")',
+			_view_select_js(),
+			"@dokos: the Planning view row must stay gated on the doctype's declared views "
+			"(origin 5de3acc0e3 / 65cba236e0).",
+		)
+
+	def test_available_views_is_resolved_not_dangling(self):
+		source = _view_select_js()
+		self.assertIn(
+			"get_views_of_doctype",
+			source,
+			"@dokos: `available_views` is read by the Planning condition but nothing resolves "
+			"it via frappe.model.get_views_of_doctype — that is a ReferenceError on every "
+			"view-switcher open, for every doctype (origin 65cba236e0).",
+		)
+		self.assertRegex(
+			source,
+			r"const available_views = await ",
+			"@dokos: `available_views` must be awaited inside get_views() before the Planning "
+			"condition reads it; a synchronous get_views() leaves it dangling.",
+		)
+		self.assertRegex(
+			source,
+			r"async get_view_options\(\)[\s\S]{0,120}await this\.get_views\(\)",
+			"@dokos: get_view_options() must await get_views() — get_views() is async because "
+			"the Planning condition needs get_views_of_doctype (origin 65cba236e0). Without "
+			"the await, `views[view]` reads properties off a Promise and no row renders.",
+		)
+
+
+class TestDokosViewSwitcherCustomViews(FrappeTestCase):
+	"""@dokos: apps can register extra list views, and they show in the switcher.
+
+	``frappe.views.registerCustomListView(label, route, icon, viewClass)`` (origin
+	990b612c42) is a fork-only registry — upstream frappe has no equivalent. It records the
+	view in ``frappe.views.custom_views``, registers the route, and keys
+	``BaseList.icon_map`` **by the registered label** (not by the title-cased route key).
+	``setup_views()`` merged that registry into the view table and appended each key to the
+	view modes before rendering.
+
+	The single-dropdown consolidation (#41261) rewrote the render loop to iterate
+	``frappe.views.view_modes`` against a fixed table, dropping the merge — while keeping
+	both the ``registerCustomListView`` definition and the ``custom_views`` lookup in
+	``set_current_view()``. Nothing crashes: a registered view stays reachable by URL and
+	renders correctly, it just vanishes from the switcher, so no user can get to it. That
+	is Mode B — silent, and invisible to upstream tests. Restored, including the
+	label-keyed icon/label lookup.
+	"""
+
+	def test_custom_views_merged_into_switcher(self):
+		self.assertRegex(
+			_view_select_js(),
+			r"Object\.entries\(frappe\.views\.custom_views \|\| \{\}\)",
+			"@dokos: views registered via frappe.views.registerCustomListView must be merged "
+			"into the view switcher's rows, else they disappear from the UI while staying "
+			"reachable by URL (origin 990b612c42).",
+		)
+
+	def test_custom_view_rows_resolved_by_label(self):
+		self.assertRegex(
+			_view_select_js(),
+			r"const key = config\.label \|\| view;[\s\S]{0,400}this\.icon_map\[key\]",
+			"@dokos: registerCustomListView keys BaseList.icon_map by the registered LABEL, "
+			"not by the title-cased route key — the switcher row must resolve its label and "
+			"icon through `config.label` or custom views lose their icon (origin 990b612c42).",
+		)
+
+
+class TestDokosViewSelectGroupPlaceholder(FrappeTestCase):
+	"""@dokos: the legacy navbar dropdown group label is the bare view name.
+
+	``setup_dropdown_in_navbar()`` labels its inner-button group with ``__(view)``, where
+	upstream uses ``__("Select {0}", [__(view)])`` — the fork's page header has no room for
+	the verb. The one-line ``// @dokos`` marker was on that assignment.
+
+	The single-dropdown consolidation (#41261) moved the method into a "legacy API kept for
+	compatibility" block at the bottom of the file and, in doing so, re-pasted upstream's
+	``"Select {0}"`` form and dropped the marker — a straight upstream-revert of a fork
+	line while it was being relocated.
+	"""
+
+	def test_placeholder_is_bare_view_name(self):
+		source = _view_select_js()
+		self.assertRegex(
+			source,
+			r"let placeholder = __\(view\); // @dokos",
+			"@dokos: setup_dropdown_in_navbar() must label the group with `__(view)`, not "
+			'upstream\'s `__("Select {0}", [__(view)])`.',
+		)
+		self.assertNotIn(
+			'__("Select {0}", [__(view)])',
+			source,
+			"upstream's `Select {0}` group label was restored over the dokos bare view name.",
 		)
 
 

@@ -194,12 +194,18 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
   FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
   NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
+  Recurrence: the in-app cloud-settings port #41293 did it again, this time also making the
+  `is_fc_site` import real. Its own addition (`bootinfo.cloud_settings`) is provider-agnostic
+  and stays — it returns `{"enabled": False}` unless the bench wrote pilot credentials into
+  the site config — so only the two FC lines + the import were re-disabled.
 - get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> HERE (TestDokosBootDodockFeatures)
   (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
   The marketplace/what's-new removal port #40472 was written against upstream boot.py and
   deleted the get_default_doctype_views() definition (leaving its call site -> NameError on
   desk boot) and the is_google_maps_enabled assignment (silently killing the Google Maps
   integration read by address.js / geolocation.js / map_view.js). Restored + re-tagged.
+  Recurrence: #41293 deleted the is_google_maps_enabled assignment again (it sat in the
+  hunk the port rewrote to add `bootinfo.cloud_settings`). Restored.
 - load_desktop_data() evaluates every `add_to_apps_screen` `has_permission` callback         -> HERE (TestDokosAppScreenPermissionCallback)
   through `_has_app_screen_permission()` (`# @dokos`), which passes `app_info` only when the
   callback's signature accepts one and treats any failure as "no permission" for that app.

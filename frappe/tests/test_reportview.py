@@ -4,35 +4,22 @@
 import json
 
 import frappe
-from frappe.desk.reportview import (
-	_reorder_by_visible_names,
-	export_query,
-	extract_fieldnames,
-	get,
-	get_list_dashboard_data,
-)
+from frappe.desk.reportview import export_query, extract_fieldnames, resolve_link_titles
 from frappe.tests import IntegrationTestCase
 
 
 class TestReportview(IntegrationTestCase):
-	def setUp(self):
-		super().setUp()
-		previous_form_dict = frappe.local.form_dict
-		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+	def test_resolve_link_titles_for_export(self):
+		language_name = frappe.db.get_value("Language", "en", "language_name")
 
-	def test_get_list_dashboard_data_accepts_native(self):
-		# list_dashboard.js posts get_filters_for_args() and its cards as native lists
-		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
-
-		out = get_list_dashboard_data(
-			doctype="ToDo",
-			group_by="status",
-			filters=[["ToDo", "name", "=", todo.name]],
-			cards=[{"id": "open", "filters": [["ToDo", "status", "=", "Open"]]}],
+		self.assertEqual(
+			resolve_link_titles(
+				[("en", "System Manager"), ("missing-language", None), ("", "")],
+				["language", "role_profile_name"],
+				"User",
+			),
+			[[language_name, "System Manager"], ["missing-language", None], ["", ""]],
 		)
-
-		self.assertEqual(out["Open"]["count"], 1)
-		self.assertEqual(out["open"]["count"], 1)
 
 	def test_csv(self):
 		from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, DictReader

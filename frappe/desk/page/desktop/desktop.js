@@ -1,20 +1,25 @@
-// avatar menu items are sorted by `order` (lower first); anything added via
-// `add_menu_item()` without one lands after the built-ins but before Logout.
-const DEFAULT_MENU_ITEM_ORDER = 50;
+frappe.desktop_utils = {};
+frappe.desktop_grids = [];
+frappe.desktop_icons_objects = [];
+frappe.new_icons = [];
+$.extend(frappe.desktop_utils, {
+	modal: null,
+	modal_stack: [],
+	create_desktop_modal: function (icon, icon_title, icons_data, grid) {
+		if (!this.modal) {
+			this.modal = new DesktopModal(icon);
+		}
+		this.modal_stack.push(icon);
+		return this.modal;
+	},
+	close_desktop_modal: function () {
+		if (this.modal) {
+			this.modal.hide();
+		}
+	},
+});
 
-// One avatar-menu entry as a frappe.ui.Dropdown row.
-//
-// Rows apps contribute through `add_menu_item()` were written against the menu this one replaced,
-// so its key names are still accepted alongside the component's own: `onClick` for `onclick`,
-// `url` for `href`. Labels arrive untranslated here, as they always have.
-function menu_row(item) {
-	const row = { label: __(item.label), icon: item.icon, condition: item.condition };
-	const href = item.href || item.url;
-	if (href) row.href = href;
-	const onclick = item.onclick || item.onClick;
-	if (onclick) row.onclick = onclick;
-	return row;
-}
+const DEFAULT_MENU_ITEM_ORDER = 50;
 
 frappe.pages["desktop"].on_page_load = function (wrapper) {
 	var page = frappe.ui.make_app_page({
@@ -261,6 +266,102 @@ class DesktopPage {
 		return this._cloud_settings_loaded;
 	}
 
+	setup_cloud_settings() {
+		const $button = $(".desktop-cloud-settings");
+		const settings = frappe.boot.cloud_settings;
+		// The bundle is hosted by pilot; without its URL there's nothing to open.
+		if (!settings?.enabled || !settings.bundle?.js) {
+			$button.addClass("hidden");
+			return;
+		}
+
+		$button.removeClass("hidden");
+
+		// Warm the cache on hover so the first click feels instant.
+		$button.off("mouseenter.cloud-settings").on("mouseenter.cloud-settings", () => {
+			this.prefetch_cloud_settings_bundle(settings.bundle);
+		});
+
+		$button.off("click.cloud-settings").on("click.cloud-settings", () => {
+			this.open_cloud_settings(settings);
+		});
+	}
+
+	prefetch_cloud_settings_bundle(bundle) {
+		if (this._cloud_settings_prefetched) return;
+		this._cloud_settings_prefetched = true;
+		if (!bundle.js) return;
+		const link = document.createElement("link");
+		link.rel = "prefetch";
+		link.href = bundle.js;
+		document.head.appendChild(link);
+	}
+
+	async open_cloud_settings(settings) {
+		try {
+			await this.load_cloud_settings_bundle(settings.bundle);
+		} catch (error) {
+			// Pilot may be unreachable or the origin blocked; let the user retry.
+			console.error("Cloud settings bundle failed to load", error); // eslint-disable-line no-console
+			frappe.show_alert({
+				message: __("Couldn't open Cloud settings. Please try again."),
+				indicator: "red",
+			});
+			return;
+		}
+		// A 200 that never registers show() must not stick: clear the promise and
+		// bust the URL so the next click cannot reuse the API-less HTTP response.
+		if (typeof frappe.cloudSettings?.show !== "function") {
+			this.invalidate_cloud_settings_bundle();
+			frappe.show_alert({
+				message: __("Couldn't open Cloud settings. Please try again."),
+				indicator: "red",
+			});
+			return;
+		}
+		frappe.cloudSettings.show(settings);
+	}
+
+	invalidate_cloud_settings_bundle() {
+		this._cloud_settings_loaded = null;
+		this._cloud_settings_cache_bust = Date.now();
+		// Drop any partial global left by an API-less evaluation so a retry can
+		// re-register cleanly.
+		delete frappe.cloudSettings;
+		document
+			.querySelectorAll("script[data-cloud-settings-bundle]")
+			.forEach((el) => el.remove());
+	}
+
+	cloud_settings_bundle_url(bundle) {
+		const base = bundle.js;
+		if (!this._cloud_settings_cache_bust) return base;
+		const sep = base.includes("?") ? "&" : "?";
+		return `${base}${sep}_=${this._cloud_settings_cache_bust}`;
+	}
+
+	// Load pilot's cross-origin bundle once. It's a classic-script IIFE, so no CORS
+	// is involved, and it carries its own styles (the dialog renders in a shadow
+	// root), so there is no stylesheet to link. A failed load rejects and clears
+	// the cache so a later click can retry.
+	load_cloud_settings_bundle(bundle) {
+		if (this._cloud_settings_loaded) return this._cloud_settings_loaded;
+
+		const src = this.cloud_settings_bundle_url(bundle);
+		this._cloud_settings_loaded = new Promise((resolve, reject) => {
+			const script = document.createElement("script");
+			script.src = src;
+			script.dataset.cloudSettingsBundle = "1";
+			script.onload = resolve;
+			script.onerror = () => reject(new Error(`Failed to load ${src}`));
+			document.head.appendChild(script);
+		}).catch((error) => {
+			this._cloud_settings_loaded = null;
+			throw error;
+		});
+		return this._cloud_settings_loaded;
+	}
+
 	setup_notifications() {
 		this.notifications = new frappe.ui.Notifications({
 			wrapper: $(".desktop-notifications"),
@@ -299,7 +400,14 @@ class DesktopPage {
 				onclick: function () {
 					window.open("https://support.frappe.io/help", "_blank");
 				},
-				order: 40,
+			},
+			{
+				icon: "rotate-ccw",
+				label: "Reset Desktop Layout",
+				onClick: function () {
+					reset_to_default();
+					window.location.reload();
+				},
 			},
 		];
 		// sort() is stable, so items sharing an `order` keep the order they were added in.
@@ -310,16 +418,16 @@ class DesktopPage {
 		menu_items.push({
 			icon: "log-out",
 			label: "Logout",
-			onclick: function () {
+			onClick: function () {
 				frappe.app.logout();
 			},
 		});
-		new frappe.ui.Dropdown({
-			trigger: $(".desktop-avatar"),
-			// The avatar sits at the end of the header, so the menu hangs back under it.
-			// "end" is the logical edge, which the component mirrors under RTL.
-			align: "end",
-			options: menu_items.map(menu_row),
+		frappe.ui.create_menu({
+			parent: $(".desktop-avatar"),
+			menu_items: menu_items,
+			// If it's RTL, we want it to open on the right (false);
+			// if it's LTR, we want it to open on the left (true).
+			open_on_left: !frappe.utils.is_rtl(),
 		});
 	}
 	// `item.order` is optional; lower sorts higher up the menu. Built-ins occupy

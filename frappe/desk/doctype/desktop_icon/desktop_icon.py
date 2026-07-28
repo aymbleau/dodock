@@ -323,18 +323,15 @@ def create_desktop_icons_from_workspace():
 				if app_icon:
 					icon.parent_icon = app_icon
 
-				# Resolve the parent App icon's link once. It can be missing (App icons don't
-				# always carry a link), so guard the `.startswith` checks below: calling one on
-				# None raised AttributeError and aborted the whole seeding loop.
-				app_link = frappe.db.get_value("Desktop Icon", app_icon, "link") if app_icon else None
+				app_icon_link = frappe.db.get_value("Desktop Icon", app_icon, "link") if app_icon else None
 
 				# Portal App With Desk Workspace
-				if app_link and not is_desk_link(app_link):
+				if app_icon_link and not app_icon_link.startswith("/app"):
 					icon.hidden = 1
 					icon.parent_icon = None
 
 				# If Desk App has one workspace with the same name
-				if icon.label == app_title and is_desk_link(app_link):
+				if icon.label == app_title and app_icon_link and app_icon_link.startswith("/app"):
 					icon.hidden = 1
 					icon.parent_icon = None
 
@@ -342,18 +339,9 @@ def create_desktop_icons_from_workspace():
 					if not frappe.db.exists(
 						"Desktop Icon", [{"label": icon.label, "icon_type": icon.icon_type}]
 					):
-						# `ignore_links`: `link_to` is a Dynamic Link typed off `link_type`, so
-						# it looks for a `Workspace Sidebar` document that no longer exists. The
-						# mis-declaration is knowingly retained under D14 and the column is
-						# inert, since the client routes the workspace through the sidebar
-						# payload, but validating it would refuse every icon the grid
-						# generates.
-						icon.insert(ignore_if_duplicate=True, ignore_links=True)
+						icon.insert(ignore_if_duplicate=True)
 				except Exception:
-					# `frappe.error_log` is the request's list of errors, not a function, and
-					# calling it turned one unseedable workspace into a TypeError that aborted
-					# the loop.
-					frappe.log_error("Creation of Desktop Icon Failed")
+					frappe.log_error(title="Creation of Desktop Icon Failed")
 
 
 def create_desktop_icons_from_installed_apps():

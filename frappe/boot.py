@@ -24,7 +24,8 @@ from frappe.email.inbox import get_email_accounts
 from frappe.integrations.frappe_providers.cloud_settings import (
 	get_boot_context as get_cloud_settings_boot_context,
 )
-from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
 from frappe.model.base_document import get_controller
 from frappe.utils import add_user_info, get_system_timezone
 from frappe.utils.caching import redis_cache
@@ -134,9 +135,18 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	bootinfo.doctype_ptype_map = get_doctype_ptype_map()
-	bootinfo.subscription_conf = add_subscription_conf()
-	bootinfo.is_fc_site = is_fc_site()
+	# @dokos: these are Frappe Cloud features absent from Dodock; the `is_fc_site`
+	# import is commented out (see top of file), so enabling these lines crashes
+	# get_bootinfo() with a NameError on every desk boot. Do not re-enable the FC
+	# lines when porting upstream boot.py changes. `bootinfo.cloud_settings` below is
+	# *not* one of them: it is provider-agnostic and stays off unless the bench wrote
+	# `pilot_endpoint`/`pilot_auth_token` into the site config.
+	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
+	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.cloud_settings = get_cloud_settings_boot_context()
+	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
+		"Google Settings", "enable"
+	) and frappe.db.get_single_value("Google Settings", "api_key")  # @dokos
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"
 	)

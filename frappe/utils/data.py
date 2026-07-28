@@ -2779,13 +2779,10 @@ def orjson_dumps(obj, default=None, option=None, decode=True):
 
 	try:
 		value = orjson.dumps(obj, default, option)
-	except TypeError as e:
-		# orjson cannot serialize integers outside [-2^63, 2^64-1] and, unlike other
-		# unsupported types, does NOT route them through `default`. Fall back to the
-		# stdlib json module, which handles arbitrary-precision ints as JSON numbers.
-		if "64-bit range" not in str(e):
-			raise
-		value = json.dumps(obj, default=default, separators=(",", ":"), ensure_ascii=False).encode()
+	except orjson.JSONEncodeError:
+		# fallback to json.dumps when orjson cannot handle payload
+		# https://github.com/ijl/orjson#json-encoding-error
+		return json.dumps(obj, default=default) if decode else json.dumps(obj, default=default).encode()
 
 	return value.decode() if decode else value
 

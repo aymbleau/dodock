@@ -101,15 +101,30 @@ DOCTYPES_FOR_DOCTYPE = {"DocType", *TABLE_DOCTYPES_FOR_DOCTYPE.values()}
 def _reduce_extended_instance(doc):
 	"""Make extended class instances pickle-able.
 
-	Stores __bases__ for reconstructing the extended class during unpickling.
+	Stores __bases__ and the doctype for reconstructing the extended class during unpickling.
 	Respects the __getstate__ method for proper state handling.
 	"""
-	return (_reconstruct_extended_instance, (type(doc).__bases__,), doc.__getstate__())
+	return (
+		_reconstruct_extended_instance,
+		(type(doc).__bases__, getattr(doc, "doctype", None)),
+		doc.__getstate__(),
+	)
 
 
-def _reconstruct_extended_instance(bases):
+def _reconstruct_extended_instance(bases, doctype=None):
 	"""Reconstruct an extended class instance during unpickling."""
 	extended_class = _create_extended_class(bases)
+
+	# Unpickling (e.g. reading a document off the cache) can be what builds this class in a
+	# given process, without import_controller ever running on it. The computed child table
+	# properties would then stay unwrapped, i.e. return whatever the app-provided property
+	# returns - typically plain dicts, which every consumer of child rows chokes on.
+	# doctype is None for instances pickled before it was part of the reduced state, and reading
+	# the meta needs a connected site, which RQ has yet to set up when it deserializes a job's
+	# arguments. import_controller still wraps the class once the doctype gets loaded.
+	if doctype and getattr(frappe.local, "db", None):
+		_update_computed_ct_props(extended_class, doctype)
+
 	return extended_class.__new__(extended_class)
 
 
@@ -175,7 +190,9 @@ def import_controller(doctype):
 
 
 def _update_computed_ct_props(class_, doctype):
-	if doctype in DOCTYPES_FOR_DOCTYPE or getattr(class_, "_computed_ct_props_updated", False):
+	# The marker has to be read off the class itself: inherited from a base controller it would
+	# skip a subclass - or an extension mixin - that brings its own computed table properties.
+	if doctype in DOCTYPES_FOR_DOCTYPE or class_.__dict__.get("_computed_ct_props_updated"):
 		return class_
 
 	meta = frappe.get_meta(doctype)

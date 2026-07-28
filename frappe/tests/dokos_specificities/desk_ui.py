@@ -1225,3 +1225,56 @@ class TestDokosActionIconAriaLabel(FrappeTestCase):
 			"@dokos: Page.add_action_icon() must keep labelling its icon-only button for screen "
 			"readers (// @dokos) — upstream only sets `title`.",
 		)
+
+
+class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
+	"""Fork integrity: the sidebar user menu spreads `settings_dropdown` exactly once.
+
+	Not an upstream divergence — a Dodock-only regression from *port ordering*. Upstream
+	applied "sidebar header is now workspace and app selector" (86cae24062) **before**
+	"user settings dialog" #40186 (5003055215), so #40186 cleaned up the extra
+	`navbar_settings.settings_dropdown` spread, the extra `{ is_divider: true }`, the
+	`session-defaults` entry (moved into the Settings dialog's Session Defaults tab) and
+	the `desktop` entry that the former had introduced.
+
+	Dodock cherry-picked them in the **reverse** order (a2e1756816 then e8e5c1cd52), so the
+	sidebar-header commit re-introduced all of it on top of the already-cleaned menu. The
+	result shipped a user dropdown that spread `settings_dropdown` **twice** — every custom
+	Navbar Settings item rendered twice, separated by a stray divider. It went unnoticed
+	because both copies render fine; only sites with custom navbar items see it.
+
+	ft-pr-41277 (upstream PR #41277, a pure +8 insertion adding the "Reload" entry) was
+	ported as a region snapshot rather than the delta, which incidentally repaired this.
+	This guard keeps it repaired: the count is the whole assertion, so a future out-of-order
+	port that re-adds a second spread fails here instead of on a customer's desk.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/sidebar.js"
+		).read_text(encoding="utf-8")
+
+	def test_settings_dropdown_is_spread_exactly_once(self):
+		spreads = re.findall(r"\.\.\.frappe\.boot\.navbar_settings\.settings_dropdown\.map\(", self.source)
+		self.assertEqual(
+			len(spreads),
+			1,
+			"Fork integrity: the user dropdown must spread navbar_settings.settings_dropdown "
+			f"exactly once, found {len(spreads)}. More than one renders every custom Navbar "
+			"Settings item twice (the Dodock out-of-order port of #40186 vs the sidebar-header "
+			"commit). Merge the spreads instead of stacking a second one.",
+		)
+
+	def test_user_menu_has_a_single_divider_before_logout(self):
+		menu = re.search(r"\n\t\t\tmenu_items: \[\n(.*?)\n\t\t\t\],\n", self.source, re.DOTALL)
+		self.assertIsNotNone(menu, "create_user_menu()'s menu_items array not found in sidebar.js.")
+		dividers = re.findall(r"\{ is_divider: true \}", menu.group(1))
+		self.assertEqual(
+			len(dividers),
+			1,
+			f"Fork integrity: the user dropdown carries {len(dividers)} dividers; it should "
+			"carry exactly one, separating the custom Navbar Settings items from Logout. A "
+			"second one is the fingerprint of a duplicated settings_dropdown block.",
+		)

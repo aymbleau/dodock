@@ -56,6 +56,14 @@ Desk UI
   The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
   via step 1 (candidates[0]) + step 4 (first available) but stripped the `// @dokos`
   marker and its provenance comment; re-tagged on the step-4 fallback.
+- Fork integrity (not a divergence): the sidebar user dropdown spreads               -> HERE (TestDokosSidebarUserMenu
+  `navbar_settings.settings_dropdown` exactly once. Dodock cherry-picked upstream's       SettingsDropdownSpread)
+  "sidebar header is now workspace and app selector" (e8e5c1cd52) *after* #40186
+  (a2e1756816), the reverse of upstream's order — so the former re-introduced the extra
+  spread, the extra divider and the `session-defaults`/`desktop` entries that #40186 had
+  just cleaned up. Every custom Navbar Settings item rendered twice. ft-pr-41277 (#41277,
+  a pure +8 insertion adding "Reload") was ported as a region snapshot rather than the
+  delta and incidentally repaired it; the guard keeps the spread/divider counts at one.
 - rename_notify() routes to the renamed doc with replaceState (not a pushed history         -> inline // @dokos in
   entry) and only when `dont_update_route_after_rename` is unset (used by POS): the             public/js/frappe/form/form.js
   `if` guards on both `!frappe.route_flags.replace_route = true` (origin 31c2b71d39) and
@@ -836,6 +844,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
+	TestDokosSidebarUserMenuSettingsDropdownSpread,
 	TestDokosTimelineEmailStatusBadge,
 	TestDokosViewSelectGroupPlaceholder,
 	TestDokosViewSwitcherCustomViews,
@@ -929,6 +938,7 @@ __all__ = [
 	"TestDokosSafeExecNamespace",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
+	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemSettingsDuringBootstrap",

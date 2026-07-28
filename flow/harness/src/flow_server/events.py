@@ -125,6 +125,9 @@ class ToolResult(_Event):
 TranscriptMessage = UserMessage | AssistantMessage | ToolResult
 
 
+TranscriptMessage = UserMessage | AssistantMessage | ToolResult
+
+
 class Usage(_Event):
     type: Literal["usage"] = "usage"
     input_tokens: int = 0

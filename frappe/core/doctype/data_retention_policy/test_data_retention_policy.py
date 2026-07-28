@@ -342,6 +342,12 @@ class TestStandardDataRetentionPolicies(IntegrationTestCase):
 			with self.subTest(policy=spec["name"]):
 				data = self._load_policy_file(spec["name"])
 				self.assertEqual(data.get("is_standard"), 1, "is_standard must be 1")
+				self.assertEqual(
+					data.get("docstatus", 0),
+					0,
+					"Data Retention Policy is not submittable: a non-zero docstatus makes"
+					" the fixture unimportable and breaks `bench migrate`",
+				)
 				self.assertEqual(data.get("doc_type"), spec["doc_type"])
 				self.assertEqual(data.get("action_type"), spec["action_type"])
 				self.assertEqual(data.get("data_retention_period"), spec["data_retention_period"])

@@ -3,7 +3,7 @@
  "data_retention_period": 365,
  "doc_type": "Activity Log",
  "disabled": 1,
- "docstatus": 1,
+ "docstatus": 0,
  "doctype": "Data Retention Policy",
  "is_standard": 1,
  "module": "Core",

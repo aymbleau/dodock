@@ -3,7 +3,7 @@
  "data_retention_period": 730,
  "doc_type": "Comment",
  "disabled": 1,
- "docstatus": 1,
+ "docstatus": 0,
  "doctype": "Data Retention Policy",
  "is_standard": 1,
  "module": "Core",

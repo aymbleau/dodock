@@ -2,7 +2,13 @@ import pickle
 
 import frappe
 from frappe.desk.doctype.todo.todo import ToDo
-from frappe.model.base_document import BaseDocument, _get_extended_class
+from frappe.model.base_document import (
+	BaseDocument,
+	_create_extended_class,
+	_get_extended_class,
+	_update_computed_ct_props,
+	get_controller,
+)
 from frappe.tests import IntegrationTestCase
 
 
@@ -25,6 +31,17 @@ class TestToDoExtension(BaseDocument):
 
 	def extension_method(self):
 		return "extension_method_called"
+
+
+class TestComputedTableExtension(BaseDocument):
+	"""Extension class computing a virtual child table, the way an app does it.
+
+	`active_sessions` is the only virtual table field shipped by frappe itself.
+	"""
+
+	@property
+	def active_sessions(self):
+		return [{"id": "session-1"}, {"id": "session-2"}]
 
 
 class TestBaseDocument(IntegrationTestCase):
@@ -199,6 +216,51 @@ class TestBaseDocument(IntegrationTestCase):
 			# Test that original ToDo methods are still available
 			self.assertTrue(hasattr(unpickled_instance, "on_update"))
 			self.assertTrue(hasattr(unpickled_instance, "validate"))
+
+	def test_computed_child_table_is_converted_after_unpickling(self):
+		"""Rows of a computed child table must stay child documents through a pickle roundtrip.
+
+		A cached document is unpickled instead of loaded, and unpickling rebuilds the extended
+		class on its own. Without the computed table properties being (re)wrapped, the rows come
+		back as the plain dicts the extension returns, and everything walking them - as_dict()
+		while rendering a letter head, for one - fails with 'dict' object has no attribute ...
+		"""
+		from frappe.core.doctype.user.user import User
+
+		extensions = ["frappe.tests.test_base_document.TestComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+			pickled_data = pickle.dumps(extended_class({"doctype": "User", "name": "Administrator"}))
+
+		# Rebuild the class from scratch, as a worker that never loaded a User would
+		_create_extended_class.cache_clear()
+		self.addCleanup(_create_extended_class.cache_clear)
+		unpickled_instance = pickle.loads(pickled_data)
+
+		rows = unpickled_instance.active_sessions
+		self.assertEqual(len(rows), 2)
+		for row in rows:
+			self.assertIsInstance(row, BaseDocument)
+			self.assertEqual(row.doctype, "User Session Display")
+
+		self.assertEqual(len(unpickled_instance.as_dict()["active_sessions"]), 2)
+
+	def test_computed_ct_props_are_updated_for_extended_class(self):
+		"""An already processed base class must not stop its extension from being processed."""
+		from frappe.core.doctype.user.user import User
+
+		# Marks the base controller as processed, as loading any User does
+		get_controller("User")
+
+		extensions = ["frappe.tests.test_base_document.TestComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+
+		self.addCleanup(_create_extended_class.cache_clear)
+		_update_computed_ct_props(extended_class, "User")
+
+		instance = extended_class({"doctype": "User", "name": "Administrator"})
+		self.assertIsInstance(instance.active_sessions[0], BaseDocument)
 
 
 def clear_todo_controller_cache():

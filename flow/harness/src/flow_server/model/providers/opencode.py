@@ -21,43 +21,47 @@ ANTHROPIC_FAMILIES = ("minimax", "qwen")
 
 
 def opencode_go_model(
-    name: str,
-    *,
-    api_key: str | None = None,
-    api_base: str | None = None,
-    headers: dict[str, str] | None = None,
-    params: dict[str, Any] | None = None,
+	name: str,
+	*,
+	api_key: str | None = None,
+	api_base: str | None = None,
+	headers: dict[str, str] | None = None,
+	params: dict[str, Any] | None = None,
 ) -> Model:
-    model_id = name.split("/", 1)[1] if "/" in name else ""
-    if not model_id:
-        raise ValueError("OpenCode Go models are named `opencode-go/<model-id>`")
-    base = (api_base or BASE_URL).rstrip("/")
-    if _is_anthropic(model_id):
-        return LiteLLMModel(
-            f"anthropic/{model_id}",
-            api_key=api_key,
-            api_base=_anthropic_base(base),
-            headers=headers,
-            params=params,
-        )
-    return LiteLLMModel(
-        f"openai/{model_id}",
-        api_key=api_key,
-        api_base=base,
-        headers=headers,
-        params=params,
-    )
+	model_id = name.split("/", 1)[1] if "/" in name else ""
+	if not model_id:
+		raise ValueError("OpenCode Go models are named `opencode-go/<model-id>`")
+	base = (api_base or BASE_URL).rstrip("/")
+	if _is_anthropic(model_id):
+		return LiteLLMModel(
+			f"anthropic/{model_id}",
+			api_key=api_key,
+			api_base=_anthropic_base(base),
+			headers=headers,
+			params=params,
+			provider=PREFIX,
+			model=name,
+		)
+	return LiteLLMModel(
+		f"openai/{model_id}",
+		api_key=api_key,
+		api_base=base,
+		headers=headers,
+		params=params,
+		provider=PREFIX,
+		model=name,
+	)
 
 
 def _is_anthropic(model_id: str) -> bool:
-    family = model_id.split("-", 1)[0].rstrip("0123456789.")
-    return family in ANTHROPIC_FAMILIES
+	family = model_id.split("-", 1)[0].rstrip("0123456789.")
+	return family in ANTHROPIC_FAMILIES
 
 
 def _anthropic_base(base: str) -> str:
-    """litellm appends `/v1/messages` unless the base already ends with it, so only
-    pre-join when the base is the gateway's versioned root."""
-    return f"{base}/messages" if base.endswith("/v1") else base
+	"""litellm appends `/v1/messages` unless the base already ends with it, so only
+	pre-join when the base is the gateway's versioned root."""
+	return f"{base}/messages" if base.endswith("/v1") else base
 
 
 register_provider(PREFIX, opencode_go_model)

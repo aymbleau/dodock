@@ -26,9 +26,13 @@ class PortalSettings(Document):
 		menu: DF.Table[PortalMenuItem]
 	# end: auto-generated types
 
+	def get_all_menu_items(self):
+		"""Get all menu items (standard + custom) with None-safety"""
+		return (self.get("menu") or []) + (self.get("custom_menu") or [])
+
 	def add_item(self, item):
 		"""insert new portal menu item if route is not set, or role is different"""
-		exists = [d for d in self.get("menu", []) if d.get("route") == item.get("route")]
+		exists = [d for d in (self.get("menu") or []) if d.get("route") == item.get("route")]
 		if exists and item.get("role"):
 			if exists[0].role != item.get("role"):
 				exists[0].role = item.get("role")
@@ -74,8 +78,8 @@ class PortalSettings(Document):
 
 	def remove_deleted_doctype_items(self):
 		existing_doctypes = set(frappe.get_list("DocType", pluck="name"))
-		for menu_item in list(self.get("menu") + self.get("custom_menu")):
-			if menu_item.reference_doctype and menu_item.reference_doctype not in existing_doctypes:
+		for menu_item in self.get_all_menu_items():
+			if menu_item.reference_doctype not in existing_doctypes:
 				self.remove(menu_item)
 
 	def validate(self):

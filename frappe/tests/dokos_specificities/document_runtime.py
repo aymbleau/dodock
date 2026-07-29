@@ -316,6 +316,75 @@ class TestDokosAppScreenPermissionCallback(FrappeTestCase):
 		)
 
 
+class TestDokosAppDataRowIntegrity(FrappeTestCase):
+	"""get_app_data() builds each app row as a single ``dict(...)`` carrying the fork's keys.
+
+	The fork's row is wider than upstream's: ``on_apps_screen`` (dock-hook aware),
+	``sequence_id``, a translated ``app_title`` and ``display`` — none of which upstream has.
+	Upstream keeps editing the tail of that literal (``app_logo_url`` / ``modules`` /
+	``workspaces``), so every port lands a conflict right where the fork's extra keys sit.
+
+	ft-pr-41266 (upstream #41266, "show modules as fallback for dock") resolved that conflict
+	by keeping the fork's ``dict(...)`` **and** appending upstream's tail after it, outside the
+	call: ``app_data.append(dict(...) or ... or "", app_logo_url=..., modules=..., workspaces=...)``.
+	That parses, so nothing flagged it — and raises ``TypeError: list.append() takes no keyword
+	arguments`` on the first app of every desk boot (and of ``mount_workspace``), while the
+	change it was porting never reached the row at all.
+
+	This guard calls the function, which is the whole point: a row assembled anywhere but inside
+	the ``dict()`` cannot survive it.
+	"""
+
+	def test_get_app_data_returns_rows_carrying_the_fork_keys(self):
+		from frappe.boot import get_app_data
+
+		app_data = get_app_data([])
+
+		self.assertIsInstance(app_data, list)
+		self.assertTrue(app_data, "get_app_data() must emit a row for every installed app.")
+
+		for row in app_data:
+			self.assertIsInstance(
+				row,
+				dict,
+				"@dokos: each app row must be the dict() literal itself — a botched port that "
+				"leaves part of it as arguments to list.append() raises TypeError on boot.",
+			)
+			for key in (
+				"on_apps_screen",  # @dokos
+				"sequence_id",  # @dokos
+				"app_name",
+				"app_title",
+				"app_route",
+				"app_logo_url",
+				"modules",
+				"workspaces",
+				"display",  # @dokos
+			):
+				self.assertIn(
+					key,
+					row,
+					f"@dokos: app row for {row.get('app_name')!r} lost the {key!r} key — the "
+					"fork's desktop/dock read it, and an upstream port editing the tail of the "
+					"dict() literal is what drops it.",
+				)
+
+	def test_modules_are_permission_filtered_through_get_app_modules(self):
+		import inspect
+
+		import frappe.boot
+
+		source = inspect.getsource(frappe.boot.get_app_data)
+		self.assertIn(
+			"modules=get_app_modules(app_name, blocked_modules)",
+			source,
+			"The app row's `modules` must go through get_app_modules(), which drops the user's "
+			"blocked modules and orders by modules.txt — an app that ships no workspaces is "
+			"navigated by module, so an unfiltered list hands the user a dock entry into a "
+			"module they may not open.",
+		)
+
+
 class TestDokosOutOfRangeIntSerialization(FrappeTestCase):
 	"""@dokos: orjson_dumps() must serialize integers outside orjson's 64-bit range.
 

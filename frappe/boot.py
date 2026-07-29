@@ -436,19 +436,10 @@ def get_app_data(allowed_pages: list[str]) -> list[dict]:
 					app_logo_url=app_info.get("logo")
 					or frappe.get_hooks("app_logo_url", app_name=app_name)
 					or None,
-					modules=frappe.get_all("Module Def", dict(app_name=app_name), pluck="name"),  # @dokos
+					modules=get_app_modules(app_name, blocked_modules),
 					workspaces=workspaces,
-					display=True,
+					display=True,  # @dokos
 				)
-				or (workspaces and "/desk/" + frappe.utils.slug(workspaces[0]))
-				or "",
-				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
-				# empty when it declares none, so the desk renders an alphabet icon instead.
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or None,
-				modules=get_app_modules(app_name, blocked_modules),
-				workspaces=workspaces,
 			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with

@@ -220,9 +220,14 @@ frappe.ui.WorkspaceDock = class WorkspaceDock {
 		let label = workspace.title || workspace.label || workspace.name;
 		if (!label) return null;
 		let name = workspace.name || label;
+		// @dokos: desktop_icon is (label, color, size, style) -- upstream dropped the colour
+		// argument from the fallback below, which silently shifted "sm" into `color` (no such
+		// desktop_pallete entry -> `undefined1A` background) and reset the size to md. Keep the
+		// 4-arg shape: it renders the same letter icon the sidebar header shows for a module
+		// sidebar, which is what this call is meant to match.
 		let icon = workspace.icon
 			? frappe.utils.icon(workspace.icon, "md")
-			: frappe.utils.desktop_icon(label, "sm");
+			: frappe.utils.desktop_icon(label, "gray", "sm");
 
 		let is_active = this.sidebar.is_active_workspace(workspace);
 		let $item = $(`<button

@@ -563,8 +563,7 @@ def get_events(  # @dokos
 	target_user = user or caller
 
 	if user and user != caller:
-		if not frappe.has_permission("Event", ptype="read"):
-			frappe.throw(_("You are not allowed to view events for another user."), frappe.PermissionError)
+		frappe.only_for("System Manager")
 	type EventLikeDict = Event | frappe._dict
 	resolved_events: list[EventLikeDict] = []
 
@@ -810,20 +809,17 @@ class EventGCalSync(GoogleCalendarSyncController):
 		if master.rrule:
 			# Unbounded series: a single row expanded on the fly, so the occurrence can only
 			# be suppressed by excluding it from the expansion.
-			instance_id = (
-				find_occurrence_id(
-					{
-						"starts_on": master.starts_on,
-						"ends_on": master.ends_on,
-						"rrule": master.rrule,
-					},
-					occurrence_start,
-					"starts_on",
-					"ends_on",
-					"rrule",
-				)
-				or to_instance_id(occurrence_start)
-			)
+			instance_id = find_occurrence_id(
+				{
+					"starts_on": master.starts_on,
+					"ends_on": master.ends_on,
+					"rrule": master.rrule,
+				},
+				occurrence_start,
+				"starts_on",
+				"ends_on",
+				"rrule",
+			) or to_instance_id(occurrence_start)
 
 			excluded = add_excluded_occurrence(master.excluded_occurrences, instance_id)
 			if excluded != (master.excluded_occurrences or ""):
@@ -857,9 +853,7 @@ class EventGCalSync(GoogleCalendarSyncController):
 		if not master.rrule_group:
 			return None
 
-		name = frappe.db.exists(
-			"Event", {"rrule_group": master.rrule_group, "starts_on": occurrence_start}
-		)
+		name = frappe.db.exists("Event", {"rrule_group": master.rrule_group, "starts_on": occurrence_start})
 		return frappe.get_doc("Event", name) if name else None
 
 	@staticmethod

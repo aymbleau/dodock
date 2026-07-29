@@ -1,3 +1,10 @@
+// @dokos: the desk calendar bundle is the only importer of these two —
+// calendar-base holds the shared fc overrides used by desk + portal, and
+// event_popup styles the dokos event popup (calendar.js + planning_view.js).
+// Dropping the imports orphans event_popup.scss entirely.
+@import "../calendar-base";
+@import "./event_popup";
+
 // FullCalendar v6 grid, colored with espresso tokens.
 // Per-event background/text colors are set inline in calendar.js
 // (prepare_colors) — the event colors here are only the fallback.
@@ -132,18 +139,19 @@ th.fc-col-header-cell {
 	// no !important — per-event inline colors should win
 	color: var(--ink-blue-7);
 
-	.blue {
-		@include status-color(var(--blue-600));
+	.fc-event-time {
+		font-weight: normal;
+		margin-top: 2px;
 	}
 
-	.yellow {
-		@include status-color(var(--yellow-500));
+	.fc-event-title {
+		font-weight: 600;
 	}
 
-	.darkgray,
-	.darkgrey {
-		@include status-color(var(--dark-gray-600));
+	.fc-daygrid-event-dot {
+		display: none;
 	}
+}
 
 .fc button {
 	height: 28px !important;

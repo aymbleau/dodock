@@ -426,6 +426,39 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   string values, which would shift every drag-reschedule by the client's UTC offset.
   Re-tagged inline with a why-comment.
 
+Calendar (desk view: fork-only status legend, FullCalendar instance, stylesheet imports)
+- frappe.views.Calendar renders a secondary-status legend upstream has no notion of:      -> HERE (TestDokosCalendarViewHeaderLegend)
+  `add_header()` (called from the constructor) inserts a `.calendar-view-header` with a
+  `.pm-legend-container`, and `show_secondary_status_legend()` (called from `make()` when
+  the Calendar View defines secondary_status_field) fills it with indicator-pill swatches.
+  ft-pr-41278 (#41278, "clean up tab buttons and calendar UI") rewrote calendar.js against
+  upstream's file and deleted *both* methods while leaving the constructor's
+  `this.add_header()` call -> Mode A: every calendar view died on `TypeError:
+  this.add_header is not a function` before FullCalendar was ever built. The same rewrite
+  dropped upstream's own `this.fullCalendar = new frappe.FullCalendar(...)` + `.render()`
+  from make() and only half-applied the #41278 `fullcalendar` -> `fullCalendar` rename, so
+  the fork-only methods (refresh, set_min_max_times, bind's weekend toggle) reached for an
+  unassigned property. Restored all three; the guard asserts definitions *and* call sites,
+  since an orphaned call crashes and an orphaned definition silently drops the legend.
+- desk/calendar.scss is the *only* importer of `../calendar-base` and `./event_popup`.    -> HERE (TestDokosCalendarViewHeaderLegend)
+  #41278 rewrote the stylesheet from upstream's copy and dropped both `@import`s,
+  orphaning desk/event_popup.scss entirely (the dokos event popup used by calendar.js and
+  planning_view.js lost all its styling). The same rewrite spliced the fork's
+  `.calendar-status-section` body into upstream's `.fc-daygrid-dot-event` block, leaving
+  an unclosed brace and an `@include status-color()` with no surviving `@mixin` -> the
+  desk SCSS bundle no longer compiled at all. Imports restored + tagged; the dead
+  `.calendar-status-section` / `@mixin status-color` pair (no consumer anywhere in the
+  bench since the 2020 sidebar legend was replaced by add_header) stays dropped.
+
+DocType assets (fork-only client scripts)
+- frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
+  that desk/form/meta.py builds (`_add_code` for <doctype>_tour.js / <doctype>_timeline.js,
+  plus the `doctype_timeline_js` hook). #41278 reordered the asset loop so custom scripts
+  run last (upstream #37460) and took upstream's key list verbatim, dropping both keys —
+  Mode A, silent: the server kept shipping the code in the meta payload while every Tour
+  and Timeline client script stopped running. Restored inside the new ordering + re-tagged;
+  the guard asserts both halves of the producer/consumer contract.
+
 Calendar / Events feed (field_map extra columns)
 - frappe.desk.doctype.event.get_events() (a `# @dokos` endpoint) builds `additional_fields`    -> HERE (TestDokosGetEventsFieldMap)
   from its field_map arg and the SQL consumes it via the `{additional_fields}` placeholder +
@@ -837,6 +870,8 @@ from frappe.tests.dokos_specificities.build_manifests import (
 )
 from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarUpdateEvent,
+	TestDokosCalendarViewHeaderLegend,
+	TestDokosDoctypeAssetScripts,
 	TestDokosEventReminderGuards,
 	TestDokosGetEventsFieldMap,
 	TestDokosGoogleCalendarSyncGuards,
@@ -929,12 +964,14 @@ __all__ = [
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBreadcrumbDeskLauncher",
 	"TestDokosCalendarUpdateEvent",
+	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
 	"TestDokosDocFieldDataRetentionSchema",
+	"TestDokosDoctypeAssetScripts",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventsPortalMenu",

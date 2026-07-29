@@ -282,7 +282,18 @@ $.extend(frappe.model, {
 		}
 		// custom scripts run last so they can override the standard
 		// definitions for any view, calendar included (#37460)
-		for (const asset_key of ["__list_js", "__calendar_js", "__tree_js", "__custom_list_js"]) {
+		// @dokos: __tour_js / __timeline_js have no upstream equivalent — they are
+		// built by frappe/desk/form/meta.py (_add_code + the doctype_timeline_js
+		// hook). Dropping them from this loop silently stops every Tour and
+		// Timeline client script from ever running.
+		for (const asset_key of [
+			"__list_js",
+			"__calendar_js",
+			"__tree_js",
+			"__tour_js", // @dokos
+			"__timeline_js", // @dokos
+			"__custom_list_js",
+		]) {
 			if (meta[asset_key]) {
 				new Function(meta[asset_key])();
 			}

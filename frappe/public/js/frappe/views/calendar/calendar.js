@@ -163,7 +163,7 @@ frappe.views.Calendar = class frappeCalendar {
 
 	constructor(options) {
 		$.extend(this, options);
-		this.fullcalendar = null;
+		this.fullCalendar = null;
 		this.calendar_defaults =
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
 				? this.calendar_defaults
@@ -253,7 +253,6 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	make() {
-		const me = this;
 		this.$wrapper = this.parent;
 		this.make_toolbar();
 		// no horizontal padding of its own — the view container's rail is the
@@ -267,6 +266,12 @@ frappe.views.Calendar = class frappeCalendar {
 		this.footnote_area.addClass("pb-4").css({
 			"border-top": "0px",
 		});
+		this.fullCalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
+		this.fullCalendar.render();
+
+		if (this.secondary_status_color) {
+			this.show_secondary_status_legend(); // @dokos
+		}
 
 		this.set_calendar_height();
 		$(window).on(
@@ -392,9 +397,73 @@ frappe.views.Calendar = class frappeCalendar {
 		const me = this;
 		me.$wrapper.on("click", ".btn-weekend", function () {
 			me.cal_options.weekends = !me.cal_options.weekends;
-			me.fullcalendar.setOption("weekends", me.cal_options.weekends);
+			me.fullCalendar.setOption("weekends", me.cal_options.weekends);
 			me.set_localStorage_option("cal_weekends", me.cal_options.weekends);
 			me.setup_view_mode_button(me.cal_options);
+		});
+	}
+
+	// @dokos: dokos renders a secondary-status legend above the calendar grid
+	// (Calendar View.secondary_status_field). Upstream has no such header, so
+	// a port that takes upstream's calendar.js verbatim drops both methods and
+	// leaves the constructor's add_header() call dangling.
+	add_header() {
+		// @dokos
+		this.custom_header = document.createElement("div");
+		this.custom_header.className = "calendar-view-header flex flex-between p-3";
+
+		this.legendContainer = document.createElement("div");
+		this.legendContainer.className = "pm-legend-container flex align-center";
+		this.custom_header.appendChild(this.legendContainer);
+
+		this.list_view.$result[0].parentNode.insertBefore(
+			this.custom_header,
+			this.list_view.$result[0]
+		);
+	}
+
+	show_secondary_status_legend() {
+		// @dokos
+		if (!this.legendContainer || !this.field_map.secondary_status) return;
+
+		frappe.model.with_doctype(this.doctype, () => {
+			const meta = frappe.get_meta(this.doctype);
+			const statusField = meta.fields.find(
+				(f) => f.fieldname === this.field_map.secondary_status
+			);
+
+			if (!statusField) return;
+
+			// Clear existing content to prevent duplicates on refresh
+			this.legendContainer.innerHTML = "";
+
+			// Create Label Section
+			const label = document.createElement("span");
+			label.className = "legend-label text-muted mr-3 text-small font-weight-bold";
+			label.innerText = `${__(statusField.label)}:`;
+			this.legendContainer.appendChild(label);
+
+			// Create List Wrapper
+			const statusList = document.createElement("div");
+			statusList.className = "flex align-center";
+			statusList.style.gap = "2px";
+
+			// Generate Legend Items
+			Object.keys(this.secondary_status_color).forEach((status) => {
+				const colorClass = this.secondary_status_color[status];
+				const item = document.createElement("div");
+				item.className = "legend-item flex align-center";
+
+				// Note: Use standard Dokos/Frappe indicator classes for consistency
+				item.innerHTML = `
+					<span class="indicator-pill ${colorClass} text-xs">
+						${__(status)}
+					</span>
+				`;
+				statusList.appendChild(item);
+			});
+
+			this.legendContainer.appendChild(statusList);
 		});
 	}
 
@@ -584,7 +653,7 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	refresh() {
-		this.fullcalendar.refetchEvents();
+		this.fullCalendar.refetchEvents();
 	}
 
 	prepare_events(events) {
@@ -847,12 +916,12 @@ frappe.views.Calendar = class frappeCalendar {
 		if (minTimes.length) {
 			let minTime = minTimes.sort()[0];
 			minTime = roundTime(minTime, Math.floor, -(opts.padHours || 0));
-			this.fullcalendar.setOption("slotMinTime", minTime);
+			this.fullCalendar.setOption("slotMinTime", minTime);
 		}
 		if (maxTimes.length) {
 			let maxTime = maxTimes.sort()[maxTimes.length - 1];
 			maxTime = roundTime(maxTime, Math.ceil, opts.padHours || 0);
-			this.fullcalendar.setOption("slotMaxTime", maxTime);
+			this.fullCalendar.setOption("slotMaxTime", maxTime);
 		}
 
 		function roundTime(time, func = Math.round, incr = 0) {

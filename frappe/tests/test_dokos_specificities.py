@@ -213,6 +213,21 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   callback and lets a broken third-party app abort the whole desk boot. The nav rework first
   reverted the call site (orphaning the helper), then the workspace-rail port #40829 deleted
   the helper outright. Restored + rewired.
+- get_app_data() assembles each app row as one `dict(...)` carrying the fork's extra keys      -> HERE (TestDokosAppDataRowIntegrity)
+  (`on_apps_screen`, `sequence_id`, translated `app_title`, `display`). Upstream keeps
+  editing the *tail* of that literal, so every port conflicts exactly where the fork's keys
+  sit. #41266 ("show modules as fallback for dock") resolved it by keeping the fork's dict
+  **and** appending upstream's tail after it, outside the call —
+  `app_data.append(dict(...) or ... or "", app_logo_url=..., modules=..., workspaces=...)`.
+  Valid syntax, so nothing flagged it; `TypeError: list.append() takes no keyword arguments`
+  on the first app of every desk boot and of `mount_workspace`, and the change being ported
+  (`modules=get_app_modules(...)`) never reached the row. Rebuilt as a single dict.
+- The workspace dock's fallback letter icon calls `desktop_icon(label, "gray", "sm")` —       -> HERE (TestDokosDesktopIconArgumentShape)
+  the helper is `(label, color, size, style)` and its palette is fork-branded
+  (`blue: "#024a70" // @dokos`). #41266 dropped the colour argument, shifting "sm" into
+  `color`: `desktop_pallete["sm"]` is undefined -> `undefined1A` background, size back to md.
+  Nothing throws, and the PR's own comment says the icon should match the sidebar header's.
+  Restored + tagged inline; the guard sweeps every call site, not just this one.
 - load_desktop_data()'s app loop: `for app_info in apps or [{}]` (`# @dokos`) surfaces        -> frappe/tests/test_boot.py
   *every* add_to_apps_screen entry (upstream reads only `apps[0]`), and `bootinfo.app_data`      (TestDeskViewsDokosSpecificities)
   is sorted alphabetically by `app_title` (`# @dokos`; desktop.js then sorts by `sequence_id`
@@ -777,11 +792,13 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
                           TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
-                          TestDokosViewSelectGroupPlaceholder
+                          TestDokosViewSelectGroupPlaceholder,
+                          TestDokosDesktopIconArgumentShape
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosAppScreenPermissionCallback,
+                          TestDokosAppDataRowIntegrity,
                           TestDokosOutOfRangeIntSerialization,
                           TestDokosSystemSettingsDuringBootstrap
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
@@ -840,6 +857,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosBreadcrumbDeskLauncher,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
+	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
 	TestDokosFormTourCustomButton,
 	TestDokosGridRowSpecificities,
@@ -858,6 +876,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosAppDataRowIntegrity,
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
@@ -903,6 +922,7 @@ __all__ = [
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosAppCoverageConfig",
+	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
 	"TestDokosBlockEditorFieldtype",
@@ -912,6 +932,7 @@ __all__ = [
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
+	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosEmailMastheadBranding",

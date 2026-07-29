@@ -1278,3 +1278,54 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 			"carry exactly one, separating the custom Navbar Settings items from Logout. A "
 			"second one is the fingerprint of a duplicated settings_dropdown block.",
 		)
+
+
+class TestDokosDesktopIconArgumentShape(FrappeTestCase):
+	"""``frappe.utils.desktop_icon(label, color, size, style)`` — the size never sits in `color`.
+
+	The letter-icon helper takes the colour *before* the size, and the colour is looked up in
+	``frappe.utils.desktop_pallete``, whose entries are fork-branded (``blue: "#024a70" // @dokos``).
+	A call that skips the colour argument still "works": the size string lands in ``color``,
+	``desktop_pallete["sm"]`` is undefined, and the icon renders with an ``undefined1A``
+	background at the wrong size — visibly broken, but nothing throws.
+
+	ft-pr-41266 (upstream #41266) did exactly that to the workspace dock
+	(``desktop_icon(label, "sm")``), while the same PR's own comment says the dock's letter icon
+	is "the same one the sidebar header shows for a module sidebar" — i.e. the 4-arg form.
+	Restored + tagged inline; this guard fails on any call site that passes a size where the
+	colour belongs.
+	"""
+
+	SIZES = ("xs", "sm", "md", "lg", "xl")
+
+	def test_no_call_site_passes_a_size_as_the_colour(self):
+		root = Path(frappe.get_app_path("frappe")) / "public/js"
+		offenders = []
+
+		for path in list(root.rglob("*.js")) + list(root.rglob("*.html")):
+			if "node_modules" in path.parts:
+				continue
+			source = path.read_text(encoding="utf-8", errors="ignore")
+			for call in re.finditer(r"desktop_icon\(\s*([^)]*)\)", source):
+				args = [a.strip().strip("\"'") for a in call.group(1).split(",")]
+				if len(args) > 1 and args[1] in self.SIZES:
+					offenders.append(f"{path.relative_to(root)}: desktop_icon({call.group(1)})")
+
+		self.assertFalse(
+			offenders,
+			"desktop_icon() is (label, color, size, style): these call sites pass a size in the "
+			"colour slot, so desktop_pallete lookup yields undefined and the size falls back to "
+			"md — " + "; ".join(offenders),
+		)
+
+	def test_workspace_dock_letter_icon_keeps_its_colour(self):
+		source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/workspace_dock.js"
+		).read_text(encoding="utf-8")
+
+		self.assertIn(
+			'frappe.utils.desktop_icon(label, "gray", "sm")',
+			source,
+			"@dokos: the workspace dock's fallback letter icon must keep the (label, color, size) "
+			"form so it matches the sidebar header's module icon.",
+		)

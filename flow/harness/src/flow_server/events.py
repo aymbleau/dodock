@@ -214,6 +214,28 @@ class RetryExhausted(_Event):
 	durable: bool = Field(default=False, exclude=True)
 
 
+class RetryScheduled(_Event):
+	type: Literal["retry_scheduled"] = "retry_scheduled"
+	attempt: int
+	max_attempts: int
+	delay_seconds: float
+	kind: ProviderErrorKind
+	durable: bool = Field(default=False, exclude=True)
+
+
+class RetryStarted(_Event):
+	type: Literal["retry_started"] = "retry_started"
+	attempt: int
+	durable: bool = Field(default=False, exclude=True)
+
+
+class RetryExhausted(_Event):
+	type: Literal["retry_exhausted"] = "retry_exhausted"
+	attempts: int
+	kind: ProviderErrorKind
+	durable: bool = Field(default=False, exclude=True)
+
+
 AnyEvent = (
 	RunStarted
 	| UserMessage

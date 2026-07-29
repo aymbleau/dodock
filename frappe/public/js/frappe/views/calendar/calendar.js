@@ -245,39 +245,142 @@ frappe.views.Calendar = class frappeCalendar {
 		});
 
 		$(this.parent).on("show", function () {
-			me.fullcalendar.refetchEvents();
+			// (this used the FullCalendar v3 jQuery API — me.$cal.fullCalendar
+			// is undefined on v6, so it threw on every page revisit)
+			me.fullCalendar.refetchEvents();
+			me.set_calendar_height();
 		});
 	}
 
 	make() {
 		const me = this;
 		this.$wrapper = this.parent;
-		this.$cal = $("<div>").appendTo(this.$wrapper);
+		this.make_toolbar();
+		// no horizontal padding of its own — the view container's rail is the
+		// alignment edge for the toolbar, the grid and the footnote alike
+		this.$cal = $("<div id='fc-calendar-wrapper' class='pt-3'>").appendTo(this.$wrapper);
 		this.footnote_area = frappe.utils.set_footnote(
 			this.footnote_area,
 			this.$wrapper,
 			__("Select or drag across time slots to create a new event.")
 		);
-		this.footnote_area.addClass("px-4 pb-4").css({
+		this.footnote_area.addClass("pb-4").css({
 			"border-top": "0px",
 		});
 
-		this.fullcalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
-		this.fullcalendar.render();
+		this.set_calendar_height();
+		$(window).on(
+			"resize.fc-calendar",
+			frappe.utils.debounce(() => this.set_calendar_height(), 300)
+		);
+	}
 
-		this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("today"));
+	// size the calendar to the space left in the scroll column, so the view
+	// fits the viewport instead of growing past it (FullCalendar's default
+	// aspect-ratio sizing overflows on tall months)
+	set_calendar_height() {
+		if (!this.$cal.is(":visible")) return;
+		const main = document.querySelector(".main-section");
+		if (!main) return;
+		const top = this.$cal[0].getBoundingClientRect().top - main.getBoundingClientRect().top;
+		const footnote_height = this.footnote_area ? this.footnote_area.outerHeight(true) : 0;
+		const available = main.clientHeight - top - footnote_height;
+		this.fullCalendar.setOption("height", Math.max(available, 400));
+	}
 
-		if (this.secondary_status_color) {
-			this.show_secondary_status_legend();
-		}
+	// [prev] [title ⌄ → jump-to-date picker] [next] ..... [Today] [Month|Week|Day]
+	// Month/Week/Day is a radio group (you are always in exactly one);
+	// Today is an action, so it's a plain button
+	make_toolbar() {
+		// the label is filled by the datesSet callback on first render
+		this.$toolbar_title = frappe.ui.button({
+			label: __("Calendar"),
+			variant: "ghost",
+			css_class: "text-lg-medium text-ink-gray-7",
+		});
+		this.date_popover = new frappe.ui.Popover({
+			trigger: this.$toolbar_title,
+			content: () => this.make_date_jumper(),
+			css_class: "calendar-date-jumper",
+		});
+
+		this.view_button_group = new frappe.ui.TabButtons({
+			label: __("Calendar View"),
+			options: [
+				{ label: __("Month"), value: "dayGridMonth" },
+				{ label: __("Week"), value: "timeGridWeek" },
+				{ label: __("Day"), value: "timeGridDay" },
+			],
+			value: this.cal_options.initialView,
+			on_change: (value) => {
+				this.fullCalendar.changeView(value);
+				this.set_localStorage_option("cal_initialView", value);
+			},
+		});
+
+		this.$toolbar = $('<div class="flex items-center gap-2 pt-4"></div>').append(
+			frappe.ui.button({
+				icon: "chevron-left",
+				variant: "ghost",
+				title: __("Previous"),
+				onclick: () => this.fullCalendar.prev(),
+			}),
+			this.$toolbar_title,
+			frappe.ui.button({
+				icon: "chevron-right",
+				variant: "ghost",
+				title: __("Next"),
+				onclick: () => this.fullCalendar.next(),
+			}),
+			$('<div class="grow"></div>'),
+			(this.today_button = frappe.ui.button({
+				label: __("Today"),
+				onclick: () => this.fullCalendar.today(),
+			})),
+			this.view_button_group.$el
+		);
+		this.$wrapper.append(this.$toolbar);
+	}
+
+	// inline air-datepicker (the desk-standard picker) inside the title
+	// popover — picking any date jumps the calendar there in the current view
+	make_date_jumper() {
+		const wrapper = document.createElement("div");
+		let lang = (frappe.boot.user && frappe.boot.user.language) || "en";
+		if (!$.fn.datepicker.language[lang]) lang = "en";
+
+		// match the picker to the view: month view jumps by month,
+		// week/day views by day
+		const month_only = this.fullCalendar.view.type === "dayGridMonth";
+
+		let ready = false;
+		$(wrapper).datepicker({
+			language: lang,
+			firstDay: frappe.datetime.get_first_day_of_the_week_index(),
+			...(month_only ? { view: "months", minView: "months" } : {}),
+			onSelect: (fd, date) => {
+				if (!ready || !date) return;
+				this.fullCalendar.gotoDate(date);
+				this.date_popover.close();
+			},
+		});
+		// preselect where the calendar currently is; selectDate fires
+		// onSelect synchronously, so the flag keeps it from immediately
+		// re-navigating and closing the popover
+		$(wrapper).data("datepicker").selectDate(this.fullCalendar.getDate());
+		ready = true;
+		return wrapper;
 	}
 
 	setup_view_mode_button(defaults) {
-		const me = this;
-		$(me.footnote_area).find(".btn-weekend").detach();
-		const btnTitle = defaults.weekends ? __("Hide Weekends") : __("Show Weekends");
-		const btn = `<button class="btn btn-default btn-xs btn-weekend">${btnTitle}</button>`;
-		me.footnote_area.append(btn);
+		$(this.footnote_area).find(".btn-weekend").detach();
+		this.footnote_area.append(
+			frappe.ui.button({
+				label: defaults.weekends ? __("Hide Weekends") : __("Show Weekends"),
+				size: "xs",
+				css_class: "btn-weekend",
+			})
+		);
 	}
 
 	set_localStorage_option(option, value) {
@@ -287,122 +390,11 @@ frappe.views.Calendar = class frappeCalendar {
 
 	bind() {
 		const me = this;
-		let btn_group = me.$wrapper.find(".fc-button-group");
-		btn_group.on("click", ".btn", function () {
-			let value = $(this).hasClass("fc-timeGridWeek-button")
-				? "timeGridWeek"
-				: $(this).hasClass("fc-timeGridDay-button")
-				? "timeGridDay"
-				: "dayGridMonth";
-			me.set_localStorage_option("cal_initialView", value);
-		});
-
 		me.$wrapper.on("click", ".btn-weekend", function () {
 			me.cal_options.weekends = !me.cal_options.weekends;
 			me.fullcalendar.setOption("weekends", me.cal_options.weekends);
 			me.set_localStorage_option("cal_weekends", me.cal_options.weekends);
 			me.setup_view_mode_button(me.cal_options);
-		});
-	}
-
-	/* set_css() { @dokos
-		const viewButtons =
-			".fc-dayGridMonth-button, .fc-timeGridWeek-button, .fc-timeGridDay-button, .fc-today-button";
-		const fcViewButtonClasses = "fc-button fc-button-primary fc-button-active";
-
-		// remove fc-button styles
-		this.$wrapper
-			.find("button.fc-button")
-			.removeClass(fcViewButtonClasses)
-			.addClass("btn btn-default");
-
-		// group all view buttons
-		this.$wrapper.find(viewButtons).wrapAll('<div class="btn-group" />');
-
-		// add icons
-		this.$wrapper
-			.find(`.fc-prev-button span`)
-			.attr("class", "")
-			.html(frappe.utils.icon("chevron-left"));
-		this.$wrapper
-			.find(`.fc-next-button span`)
-			.attr("class", "")
-			.html(frappe.utils.icon("chevron-right"));
-		if (this.$wrapper.find(".fc-today-button svg").length == 0)
-			this.$wrapper.find(".fc-today-button").prepend(frappe.utils.icon("calendar-days"));
-
-		// v6.x of fc has weird behaviour which removes all the custom classes
-		// on header buttons on click, event below re-adds all the classes
-		var btn_group = this.$wrapper.find(".fc-button-group");
-		btn_group.find(".fc-button-active").addClass("active");
-
-		btn_group.find(".btn").on("click", function () {
-			btn_group
-				.find(viewButtons)
-				.removeClass(`active ${fcViewButtonClasses}`)
-				.addClass("btn btn-default");
-
-			$(this).addClass("active");
-		});
-	} */
-
-	add_header() {
-		// @dokos
-		this.custom_header = document.createElement("div");
-		this.custom_header.className = "calendar-view-header flex flex-between p-3";
-
-		this.legendContainer = document.createElement("div");
-		this.legendContainer.className = "pm-legend-container flex align-center";
-		this.custom_header.appendChild(this.legendContainer);
-
-		this.list_view.$result[0].parentNode.insertBefore(
-			this.custom_header,
-			this.list_view.$result[0]
-		);
-	}
-
-	show_secondary_status_legend() {
-		// @dokos
-		if (!this.legendContainer || !this.field_map.secondary_status) return;
-
-		frappe.model.with_doctype(this.doctype, () => {
-			const meta = frappe.get_meta(this.doctype);
-			const statusField = meta.fields.find(
-				(f) => f.fieldname === this.field_map.secondary_status
-			);
-
-			if (!statusField) return;
-
-			// Clear existing content to prevent duplicates on refresh
-			this.legendContainer.innerHTML = "";
-
-			// Create Label Section
-			const label = document.createElement("span");
-			label.className = "legend-label text-muted mr-3 text-small font-weight-bold";
-			label.innerText = `${__(statusField.label)}:`;
-			this.legendContainer.appendChild(label);
-
-			// Create List Wrapper
-			const statusList = document.createElement("div");
-			statusList.className = "flex align-center";
-			statusList.style.gap = "2px";
-
-			// Generate Legend Items
-			Object.keys(this.secondary_status_color).forEach((status) => {
-				const colorClass = this.secondary_status_color[status];
-				const item = document.createElement("div");
-				item.className = "legend-item flex align-center";
-
-				// Note: Use standard Dokos/Frappe indicator classes for consistency
-				item.innerHTML = `
-					<span class="indicator-pill ${colorClass} text-xs">
-						${__(status)}
-					</span>
-				`;
-				statusList.appendChild(item);
-			});
-
-			this.legendContainer.appendChild(statusList);
 		});
 	}
 
@@ -418,10 +410,23 @@ frappe.views.Calendar = class frappeCalendar {
 			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
 			plugins: frappe.FullCalendar.LimitedPlugins,
 			eventDisplay: "block",
-			headerToolbar: {
-				left: "dayGridMonth,timeGridWeek,timeGridDay",
-				center: "prev,title,next",
-				right: "today",
+			// the toolbar is ours (make_toolbar), not FullCalendar's — no
+			// more stripping fc-button classes and re-adding them after every
+			// re-render
+			headerToolbar: false,
+			datesSet: (info) => {
+				// the title is an es-button now — swap only its label text
+				this.$toolbar_title &&
+					this.$toolbar_title.find(".es-button__label").text(info.view.title);
+				if (this.today_button) {
+					// no-op when the visible range already contains today
+					// (activeEnd is exclusive)
+					const now = new Date();
+					this.today_button.prop(
+						"disabled",
+						info.view.activeStart <= now && now < info.view.activeEnd
+					);
+				}
 			},
 			height: "calc(100svh - 220px)",
 			editable: true,
@@ -499,12 +504,22 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 			dateClick: function (info) {
 				if (info.view.type === "dayGridMonth") {
-					me.fullcalendar.changeView("timeGridDay");
-					me.fullcalendar.gotoDate(info.date);
+					const $date_cell = $(
+						"td[data-date=" + info.date.toISOString().slice(0, 10) + "]"
+					);
 
-					// update "active view" btn
-					me.$wrapper.find(".fc-dayGridMonth-button").removeClass("active");
-					me.$wrapper.find(".fc-timeGridDay-button").addClass("active");
+					if ($date_cell.hasClass("date-clicked")) {
+						me.fullCalendar.changeView("timeGridDay", info.date);
+						me.$wrapper.find(".date-clicked").removeClass("date-clicked");
+
+						// keep the view pill in sync with the programmatic view
+						// change. Silent: double-click navigation is a jump, not a
+						// choice of default view, so it isn't persisted.
+						me.view_button_group.set_value("timeGridDay", { silent: true });
+					}
+
+					me.$wrapper.find(".date-clicked").removeClass("date-clicked");
+					$date_cell.addClass("date-clicked");
 				}
 				return false;
 			},
@@ -591,7 +606,17 @@ frappe.views.Calendar = class frappeCalendar {
 			if (!me.field_map.allDay && !me.no_all_day) {
 				d.allDay = true;
 			}
-			if (!me.field_map.convertToUserTz) d.convertToUserTz = true;
+
+			// date-only events (Date fields, no time part) are all-day by
+			// nature even when the config doesn't say so; without this the
+			// exclusive-end rule below never runs and multi-day events
+			// draw one day short (#25193)
+			const date_only = (v) => v && !String(v).includes(" ");
+			if (!d.allDay && date_only(d.start) && (!d.end || date_only(d.end))) {
+				d.allDay = 1;
+			}
+
+			if (!me.field_map.convertToUserTz) d.convertToUserTz = 1;
 
 			// convert to user tz
 			if (d.convertToUserTz) {
@@ -612,7 +637,11 @@ frappe.views.Calendar = class frappeCalendar {
 				d.classNames.push(me.secondary_status_color[d.secondary_status || d.status] || "");
 			}
 
-			me.fix_end_date_for_event_render(d);
+			// timed events get the accent bar (see calendar.scss)
+			if (!d.allDay) {
+				d.classNames = (d.classNames || []).concat("timed-event");
+			}
+
 			me.prepare_colors(d);
 
 			d.title = frappe.utils.html2text(d.title);
@@ -622,30 +651,79 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	prepare_colors(d) {
-		let color, color_name;
+		// espresso color families that have a surface-X-1 / ink-X-7 pair
+		const families = [
+			"red",
+			"green",
+			"blue",
+			"orange",
+			"amber",
+			"yellow",
+			"gray",
+			"purple",
+			"pink",
+			"cyan",
+			"teal",
+			"violet",
+		];
+		// the color picker's swatches — saturated hexes stored on existing
+		// documents; render them as their espresso family so old colored
+		// events pick up the soft look instead of a solid block
+		const swatch_families = {
+			"#449cf0": "blue",
+			"#ecad4b": "amber",
+			"#29cd42": "green",
+			"#761acb": "purple",
+			"#cb2929": "red",
+			"#ed6396": "pink",
+			"#4463f0": "violet",
+			"#ec864b": "orange",
+			"#4f9dd9": "cyan",
+			"#39e4a5": "teal",
+			"#b4cd29": "yellow",
+		};
+
+		const apply_family = (name) => {
+			// "dark-green" was a color in the old palette
+			if (name === "dark-green") name = "green";
+			if (!families.includes(name)) name = "blue";
+			// tokens instead of resolved hexes, so events flip in dark mode
+			d.backgroundColor = `var(--surface-${name}-1)`;
+			d.textColor = `var(--ink-${name}-7)`;
+		};
+
+		// known hexes (picker swatches, old standard palette) map to a
+		// family; for hand-picked hexes, synthesize a family-style pair
+		// from the hex itself — a barely-tinted surface and a text color
+		// pulled toward ink. Mixing with tokens keeps them dark-mode aware.
+		const apply_hex = (hex) => {
+			hex = hex.toLowerCase();
+			const family = swatch_families[hex] || frappe.ui.color.get_color_name(hex);
+			if (family) {
+				apply_family(family);
+			} else {
+				d.backgroundColor = `color-mix(in oklab, ${hex} 14%, var(--surface-base))`;
+				d.textColor = `color-mix(in oklab, ${hex} 55%, var(--ink-gray-9))`;
+			}
+		};
 
 		if (this.get_css_class) {
-			color_name = this.get_css_class(d);
+			let color_name = this.get_css_class(d);
+			// color_map keeps the old semantic names (danger, success, ...) working
 			color_name = this.color_map[color_name] || color_name || "blue";
 
 			if (color_name.startsWith("#")) {
-				color_name = frappe.ui.color.validate_hex(color_name) ? color_name : "blue";
+				if (frappe.ui.color.validate_hex(color_name)) {
+					apply_hex(color_name);
+					return d;
+				}
+				color_name = "blue";
 			}
-
-			const bg = frappe.ui.color.get(color_name, "default");
-			d.backgroundColor = bg;
-			d.borderColor = "transparent";
-			d.textColor = frappe.ui.color.get_contrast_color(bg);
+			apply_family(color_name);
+		} else if (d.color && frappe.ui.color.validate_hex(d.color)) {
+			apply_hex(d.color);
 		} else {
-			color = d.color;
-			if (!frappe.ui.color.validate_hex(color) || !color) {
-				color = color
-					? frappe.ui.color.get_color_shade(color, "default")
-					: undefined || frappe.ui.color.get("blue", "default");
-			}
-			d.backgroundColor = color;
-			d.borderColor = color;
-			d.textColor = frappe.ui.color.get_contrast_color(color);
+			apply_family("blue");
 		}
 
 		return d;

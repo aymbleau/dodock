@@ -5,6 +5,53 @@
 @import "../calendar-base";
 @import "./event_popup";
 
+// @dokos: fork-only desk calendar polish, behind the `fc--unstyled` opt-out.
+// Calendars that bring their own chrome add that class to escape these rules:
+// erpnext's project-management calendar (PMViewBaseCalendar) and the calendar
+// print view (calendar_print.js). Everything below the block is unconditional,
+// as it was before the #41278 port.
+.fc:not(.fc--unstyled) {
+	// style: Taller time slots (Google Calendar density — 40px per 30 min)
+	.fc-timegrid-slot {
+		height: 2.5rem;
+	}
+
+	// the desk calendar drives its own toolbar (calendar.js make_toolbar), but
+	// the planning view still renders FullCalendar's native headerToolbar
+	.fc-toolbar.fc-header-toolbar {
+		margin: 1em 0px;
+		padding: 0 1.5em;
+		h2 {
+			font-size: 1.2em !important;
+			text-transform: capitalize;
+		}
+	}
+
+	.fc-toolbar-title {
+		@media (min-width: 992px) {
+			min-width: 300px;
+			text-align: center;
+		}
+	}
+
+	// hover affordance; the chip's border/radius/spacing is upstream's (#41278)
+	.fc-event {
+		transition: box-shadow 0.1s ease;
+
+		&:hover {
+			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+		}
+	}
+}
+
+// @dokos: the planning view sets --resource-row-height on its wrapper and
+// sizes the resource headers (resource_header.html) from the same variable —
+// events must not grow past the row they sit in or the two columns desync.
+.fc-event {
+	max-height: var(--resource-row-height, auto);
+	overflow: hidden;
+}
+
 // FullCalendar v6 grid, colored with espresso tokens.
 // Per-event background/text colors are set inline in calendar.js
 // (prepare_colors) — the event colors here are only the fallback.

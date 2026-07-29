@@ -448,7 +448,35 @@ Calendar (desk view: fork-only status legend, FullCalendar instance, stylesheet 
   an unclosed brace and an `@include status-color()` with no surviving `@mixin` -> the
   desk SCSS bundle no longer compiled at all. Imports restored + tagged; the dead
   `.calendar-status-section` / `@mixin status-color` pair (no consumer anywhere in the
-  bench since the 2020 sidebar legend was replaced by add_header) stays dropped.
+  bench since the 2020 sidebar legend was replaced by add_header) stays dropped, as does
+  `.fc.fc--micro` (likewise consumer-less).
+- prepare_events() converts the fork's *inclusive* end date to FullCalendar's exclusive    -> HERE (TestDokosCalendarViewHeaderLegend)
+  one. Upstream does it inline (`if (d.allDay) d.end = add_days(d.end, 1)`); the fork
+  routes it through `fix_end_date_for_event_render()` so the shifted value round-trips
+  via get_system_datetime. #41278 rewrote prepare_events() around upstream's copy and kept
+  *neither* — it dropped the fork's call site and never picked up upstream's inline rule,
+  while still porting the new all-day inference whose own comment promises "the
+  exclusive-end rule below" -> Mode A, silent: the method stayed defined so nothing threw,
+  and every all-day / multi-day event simply drew one day short. Call site restored.
+- `.fc:not(.fc--unstyled)` is a fork-only escape hatch with two live consumers: erpnext's  -> HERE (TestDokosCalendarViewHeaderLegend)
+  PMViewBaseCalendar and calendar_print.js both add `fc--unstyled` to keep desk styling
+  off a calendar that brings its own chrome. #41278 rewrote the stylesheet from upstream's
+  copy, which has no such block, so the guard *and* the four rules it wrapped (2.5rem
+  timegrid slots, header-toolbar spacing, the >=992px toolbar-title centering, the event
+  hover shadow) went with it; the same rewrite dropped the top-level
+  `.fc-event { max-height: var(--resource-row-height, auto) }`, which is how planning_view.js
+  keeps events from outgrowing the resource rows it sizes resource_header.html from.
+  Both restored. The `.fc-event` border/radius/margin/padding inside the block stays
+  dropped — #41278 rebuilt the chip geometry and now owns it.
+
+List paging area (footer layout)
+- setup_paging_area() puts "Load More" in `.level-left` and the page-size group in         -> HERE (TestDokosListPagingAreaLayout)
+  `.level-right`; upstream has them the other way round (origin d3260d1bf0, "fix: multiple
+  UI style fixes"). The left rail is shared — gantt_view.js appends its view-mode group to
+  `.level-left` too — so the swap is what keeps Load More and the gantt pills together.
+  #41278 rebuilt the whole method around frappe.ui.TabButtons and took upstream's placement
+  verbatim -> Mode B, silent: nothing broke, the footer just flipped back to upstream's
+  layout. Sides restored + tagged.
 
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
@@ -820,7 +848,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   desk_ui.py           -> TestDokosAboutDialogBranding, TestDokosInteractionComposer,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
-                          TestDokosListLayoutActiveLabel, TestDokosKanbanWatcherTeardown,
+                          TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
+                          TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
                           TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload,
@@ -900,6 +929,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosListLayoutActiveLabel,
+	TestDokosListPagingAreaLayout,
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -986,6 +1016,7 @@ __all__ = [
 	"TestDokosKanbanWatcherTeardown",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
+	"TestDokosListPagingAreaLayout",
 	"TestDokosLoadTranslationsSeedsContext",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNotificationDefaultCalendar",

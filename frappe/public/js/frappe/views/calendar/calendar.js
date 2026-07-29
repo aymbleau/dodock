@@ -706,6 +706,13 @@ frappe.views.Calendar = class frappeCalendar {
 				d.classNames.push(me.secondary_status_color[d.secondary_status || d.status] || "");
 			}
 
+			// @dokos: the fork does the exclusive-end conversion through
+			// fix_end_date_for_event_render (which round-trips via
+			// get_system_datetime) instead of upstream's inline
+			// `d.end = add_days(d.end, 1)` — this is the "exclusive-end rule"
+			// the all-day inference above exists to reach.
+			me.fix_end_date_for_event_render(d);
+
 			// timed events get the accent bar (see calendar.scss)
 			if (!d.allDay) {
 				d.classNames = (d.classNames || []).concat("timed-event");

@@ -1329,3 +1329,61 @@ class TestDokosDesktopIconArgumentShape(FrappeTestCase):
 			"@dokos: the workspace dock's fallback letter icon must keep the (label, color, size) "
 			"form so it matches the sidebar header's module icon.",
 		)
+
+
+class TestDokosListPagingAreaLayout(FrappeTestCase):
+	"""@dokos: the list paging area puts "Load More" left and the page-size group right.
+
+	Origin d3260d1bf0 ("fix: multiple UI style fixes") swapped the two halves relative to
+	upstream, which renders the page-size buttons on the left and "Load More" on the right.
+	The left rail is shared: ``gantt_view.js`` appends its view-mode group to
+	``.level-left`` too, so the swap is what keeps "Load More" and the gantt pills together.
+
+	ft-pr-41278 (#41278, "clean up tab buttons and calendar UI") rebuilt ``setup_paging_area``
+	around ``frappe.ui.TabButtons`` and took upstream's placement verbatim — Mode B, silent:
+	nothing broke, the footer just flipped back to the upstream layout.
+	"""
+
+	def _base_list_js(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/base_list.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_page_size_group_is_appended_to_the_right(self):
+		source = self._base_list_js()
+		self.assertIn(
+			'.find(".level-right").append(this.paging_button_group.$el)',
+			source,
+			"@dokos: the page-size group belongs in .level-right; upstream puts it left and "
+			"any port that takes its placement verbatim reverts d3260d1bf0.",
+		)
+
+	def test_load_more_is_appended_to_the_left(self):
+		"""The append that carries `btn-more` must target .level-left, not .level-right.
+
+		Matched by walking from each ``.find(".level-<side>").append(`` to the *next* such
+		call, so the two appends can never bleed into one another's window — a lazy
+		``.*?`` happily spans the whole method and passes on the upstream layout too.
+		"""
+		source = self._base_list_js()
+		appends = list(re.finditer(r'\.find\("\.level-(left|right)"\)\.append\(', source))
+		self.assertTrue(
+			appends,
+			"@dokos: setup_paging_area() must append its controls to .level-left/.level-right.",
+		)
+		sides = {}
+		for index, match in enumerate(appends):
+			end = appends[index + 1].start() if index + 1 < len(appends) else len(source)
+			sides[match.group(1)] = source[match.end() : end]
+
+		self.assertIn(
+			'css_class: "btn-more"',
+			sides.get("left", ""),
+			"@dokos: .level-left must hold the Load More button (.btn-more) — it shares that "
+			"rail with the gantt view-mode pills.",
+		)
+		self.assertNotIn(
+			'css_class: "btn-more"',
+			sides.get("right", ""),
+			"@dokos: Load More belongs on the left; finding it in .level-right means the "
+			"upstream layout was ported back over d3260d1bf0.",
+		)

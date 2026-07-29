@@ -438,9 +438,12 @@ frappe.views.BaseList = class BaseList {
 				this.refresh();
 			},
 		});
-		this.$paging_area.find(".level-left").append(this.paging_button_group.$el);
+		// @dokos: sides are swapped relative to upstream — "Load More" sits on
+		// the left (next to the gantt view-mode pills, which also append to
+		// .level-left) and the page-size group on the right
+		this.$paging_area.find(".level-right").append(this.paging_button_group.$el);
 
-		this.$paging_area.find(".level-right").append(
+		this.$paging_area.find(".level-left").append(
 			frappe.ui.button({
 				label: __("Load More"),
 				css_class: "btn-more",

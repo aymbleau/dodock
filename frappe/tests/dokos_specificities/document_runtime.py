@@ -6,7 +6,11 @@ Formatters, server-script safe_exec namespace, and the submit lifecycle (NF203 s
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import re
+from pathlib import Path
+
 import frappe
+from frappe.desk.form.document_follow import follow_document
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils.formatters import format_value
 
@@ -458,3 +462,81 @@ class TestDokosSystemSettingsDuringBootstrap(FrappeTestCase):
 	def test_lookup_still_works_outside_the_install_window(self):
 		# The guard must stay scoped to bootstrap: a normal site reads the real value.
 		self.assertIsNotNone(frappe.get_system_settings("time_zone"))
+
+
+class TestDokosDocumentFollowThrowFeedback(FrappeTestCase):
+	"""@dokos: the sidebar Follow button tells the user *why* following was refused.
+
+	``_follow_document()`` carries four ``if throw:`` branches (all ``# @dokos``) that raise a
+	toast instead of returning a bare ``False``: untrackable doctype, ``track_changes`` off,
+	Administrator, and "document_follow_notify" disabled on the user. They are dead code unless
+	something actually passes ``throw=True`` — and the only caller that ever does is the desk
+	sidebar, through the whitelisted ``follow_document`` endpoint.
+
+	The #41368 port ("scope follow and unfollow endpoints to the session user") rewrote that
+	endpoint's signature to drop its ``user`` parameter and dropped the ``throw`` parameter with
+	it (Mode A), along with the ``throw: true, // @dokos`` argument in
+	``form/sidebar/document_follow.js``. Nothing broke at import time: the tagged branches stayed
+	in ``_follow_document`` but became unreachable, so clicking Follow on a doctype that cannot
+	be followed silently did nothing.
+
+	Guarded as a pair — the endpoint parameter and the JS argument that supplies it — because
+	either one alone is vacuous.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.js_source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/sidebar/document_follow.js"
+		).read_text(encoding="utf-8")
+
+	def test_whitelisted_endpoint_accepts_throw(self):
+		import inspect
+
+		from frappe.desk.form.document_follow import follow_document
+
+		params = inspect.signature(follow_document).parameters
+		self.assertIn(
+			"throw",
+			params,
+			"@dokos: the whitelisted follow_document() must keep its `throw` parameter — it is "
+			"what activates the tagged user-feedback toasts in _follow_document().",
+		)
+		# Upstream #41368 intent: the endpoint must NOT let a caller pick the followed user.
+		self.assertNotIn("user", params)
+
+	def test_throw_surfaces_the_reason_for_an_untrackable_doctype(self):
+		frappe.clear_messages()
+		# "Comment" is in the never-followable list.
+		self.assertFalse(follow_document("Comment", "does-not-matter", throw=True))
+		self.assertTrue(
+			frappe.local.message_log,
+			"@dokos: following an untrackable doctype with throw=True must emit a toast "
+			"explaining why, not fail silently.",
+		)
+
+	def test_without_throw_the_refusal_stays_silent(self):
+		# The flag must stay opt-in: server-side callers (share, assign, like, on_insert)
+		# must not spam a toast every time a doc happens to be unfollowable.
+		frappe.clear_messages()
+		self.assertFalse(follow_document("Comment", "does-not-matter"))
+		self.assertFalse(frappe.local.message_log)
+
+	def test_sidebar_passes_throw_to_the_endpoint(self):
+		match = re.search(
+			r'method: "frappe\.desk\.form\.document_follow\.follow_document",\s*args: \{(.*?)\}',
+			self.js_source,
+			re.DOTALL,
+		)
+		self.assertIsNotNone(
+			match,
+			"@dokos: the sidebar Follow button must still call the follow_document endpoint "
+			"with an args block.",
+		)
+		self.assertIn(
+			"throw: true",
+			match.group(1),
+			"@dokos: the sidebar Follow button must pass `throw: true` — it is the only caller "
+			"that activates the user-feedback toasts, and without it a refused follow is silent.",
+		)

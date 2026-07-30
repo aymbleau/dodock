@@ -231,6 +231,10 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `keep_existing_sites_on_desktop_icons` therefore did the opposite of its own docstring:
   `bench migrate` moved the navigation out from under every customer (reproduced on the
   `test` site). Patch dropped; the field default (`Apps`) already covers fresh installs.
+  ft-pr-41409 added a second home for that default: `get_desktop_page()` short-circuits to
+  `Apps` when the doctype doesn't know `desktop_page` yet (code pulled, `bench migrate` not
+  run), so `get_single_value` can't take session boot down. A migrated test site never fires
+  that branch, so it is guarded separately.
 - get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> HERE (TestDokosBootDodockFeatures)
   (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
   The marketplace/what's-new removal port #40472 was written against upstream boot.py and

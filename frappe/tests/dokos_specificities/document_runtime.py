@@ -563,6 +563,60 @@ class TestDokosDesktopPageDefaultsToApps(FrappeTestCase):
 			"@dokos: a site that never chose a desktop page must land on the Apps screen.",
 		)
 
+	def test_unmigrated_site_falls_back_to_apps(self):
+		"""The pre-migrate short-circuit must fall back to Apps, not to the icon grid.
+
+		ft-pr-41409 hardened the boot path: `get_desktop_page()` returns early when the
+		doctype doesn't know the `desktop_page` field yet (code pulled, `bench migrate` not
+		run), instead of letting `get_single_value` take session boot down. That early
+		return is a *second* place the dokos default lives, and the test above can't see it
+		— on a migrated test site the field exists, so the short-circuit never fires.
+		"""
+		from unittest.mock import patch
+
+		from frappe.desk.doctype.desktop_settings.desktop_settings import (
+			APPS,
+			DESKTOP_ICONS,
+			get_desktop_page,
+		)
+
+		# The value the short-circuit must *not* reach — proves the fallback is the dokos
+		# default rather than whatever happens to sit in the Singles table.
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", DESKTOP_ICONS)
+		frappe.clear_document_cache("Desktop Settings")
+
+		class UnmigratedMeta:
+			"""The real meta, minus any knowledge of `desktop_page`."""
+
+			def __init__(self, meta):
+				self._meta = meta
+
+			def __getattr__(self, name):
+				return getattr(self._meta, name)
+
+			def has_field(self, fieldname):
+				return fieldname != "desktop_page" and self._meta.has_field(fieldname)
+
+			def get_field(self, fieldname):
+				return None if fieldname == "desktop_page" else self._meta.get_field(fieldname)
+
+		# Only "Desktop Settings" pretends to be un-migrated; every other meta lookup stays real.
+		# Without the short-circuit this reproduces the actual boot failure: `get_single_value`
+		# reaches a field the doctype doesn't know and throws instead of returning a page.
+		real_get_meta = frappe.get_meta
+
+		def get_meta(doctype, *args, **kwargs):
+			meta = real_get_meta(doctype, *args, **kwargs)
+			return UnmigratedMeta(meta) if doctype == "Desktop Settings" else meta
+
+		with patch.object(frappe, "get_meta", side_effect=get_meta):
+			self.assertEqual(
+				get_desktop_page(),
+				APPS,
+				"@dokos: a site that has pulled the code but not migrated must land on the "
+				"Apps screen — the same default a migrated dokos site gets.",
+			)
+
 	def test_no_patch_forces_the_desktop_icons_grid(self):
 		from pathlib import Path
 

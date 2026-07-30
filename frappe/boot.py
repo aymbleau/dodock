@@ -20,7 +20,7 @@ from frappe.desk.doctype.desktop_settings.desktop_settings import get_desktop_pa
 from frappe.desk.doctype.form_tour.form_tour import get_onboarding_ui_tours
 from frappe.desk.doctype.route_history.route_history import frequently_visited_links
 from frappe.desk.form.load import get_meta_bundle
-from frappe.desk.utils import is_item_allowed
+from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type
 from frappe.email.inbox import get_email_accounts
 from frappe.integrations.frappe_providers.cloud_settings import (
 	get_boot_context as get_cloud_settings_boot_context,
@@ -161,8 +161,8 @@ def get_bootinfo():
 	bootinfo.desktop_icon_urls = get_desktop_icon_urls()
 	bootinfo.desktop_icon_style = get_icon_style() or "Subtle"
 	bootinfo.desktop_page = get_desktop_page()
-	if bootinfo.is_fc_site:
-		bootinfo.site_info = current_site_info()
+	# if bootinfo.is_fc_site: @dokos
+	# 	bootinfo.site_info = current_site_info()
 	return bootinfo
 
 
@@ -916,11 +916,14 @@ def add_sidebar_entry(
 			has_allowed_link = True
 		filtered_items.append(entry)
 
-	# A sidebar (and its desktop icon) is shown only if the user can see at least one
-	# real item in it, i.e. a non-Section-Break item survived the per-item filter above.
-	# This is the single source of truth for sidebar permissions and mirrors
-	# `is_icon_permitted` in the Desktop Icon controller.
-	if not any(i["type"] != "Section Break" for i in filtered_items):
+	# @dokos: a sidebar (and its desktop icon) is shown only if the user can see at least one
+	# real *link* in it, i.e. a link survived the permission filter above -- decoration alone
+	# doesn't earn a sidebar (origin b3c431c113). Do not relax this to "any non-Section-Break
+	# item": `Spacer` and `Sidebar Item Group` rows are decorative but normalize to themselves,
+	# so that reading shows a workspace's sidebar (and desktop icon) to users permitted on none
+	# of its links. This is the single source of truth for sidebar permissions; `is_icon_permitted`
+	# in the Desktop Icon controller reads the payload this produces.
+	if not has_allowed_link:
 		return
 
 	sidebar_items[title.lower()] = {

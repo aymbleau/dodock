@@ -198,6 +198,39 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `is_fc_site` import real. Its own addition (`bootinfo.cloud_settings`) is provider-agnostic
   and stays — it returns `{"enabled": False}` unless the bench wrote pilot credentials into
   the site config — so only the two FC lines + the import were re-disabled.
+  Recurrence: the desktop-icons branch ft-pr-41218 re-enabled the pair *four lines below* the
+  `# @dokos` comment that warns against exactly that, as `if bootinfo.is_fc_site:` /
+  `bootinfo.site_info = current_site_info()`. Neither statement starts with a `bootinfo.<fc
+  name>` assignment, so the original guard stayed green while `current_site_info` sat
+  undefined in the module (latent NameError, dormant only because `bootinfo` is a
+  `frappe._dict` and `.is_fc_site` reads as None). Re-commented; the guard now matches the
+  FC *names* on any live line rather than the statement shape.
+- add_sidebar_entry() emits a workspace sidebar only when a real *link* survived the         -> HERE (TestDokosSidebarEntryVisibility)
+  permission filter (`has_allowed_link`, origin b3c431c113) — `Spacer` and `Sidebar Item
+  Group` rows carry no `link_type` by design and are decoration, so they must not keep a
+  sidebar alive on their own. ft-pr-41218 relaxed the gate to `any(i["type"] != "Section
+  Break" ...)` as collateral in a commit titled "fix: pagination issues", leaving
+  `has_allowed_link` computed and unused (Mode B — it compiles, and agrees for the common
+  Section-Break-only sidebar). Under that reading a workspace whose links are all denied
+  still ships its sidebar — and its Desktop Icon, since `is_icon_permitted` reads this very
+  payload. Restored + re-tagged with a why-comment.
+- add_sidebar_entry() routes `item.type` through `normalize_sidebar_item_type()`             -> HERE (TestDokosSidebarItemType
+  (frappe/desk/utils.py, origin b3c431c113), which degrades a legacy/malformed type (e.g. a       Normalization)
+  `Card Break` copy-pasted from a workspace's `links` table) to `Section Break` — the client
+  builds its renderer class name from this field and throws on one it doesn't have.
+  ft-pr-41218 rewrote boot.py's import block against an upstream that has no such helper and
+  dropped the name while leaving the call site (Mode A). `add_sidebar_entry` runs for every
+  workspace with sidebar items on every boot -> `NameError` and an unusable desk for
+  everyone. Import restored; guarded as a pair (call resolves *and* still normalizes).
+- /app/desktop stays on the Apps screen unless a system manager switches it: no migration    -> HERE (TestDokosDesktopPageDefaultsToApps)
+  may write `Desktop Settings.desktop_page`. Upstream frappe v16 shipped the Desktop Icon
+  grid, so an upstream-shaped port carries a patch that moves existing sites *onto*
+  `Desktop Icons` to preserve what they had. Dodock never had that grid (types-only
+  controller stub, no `desktop_icons.bundle.js`, boot never set `bootinfo.desktop_icons`) —
+  every dokos site has always been on the Apps screen. ft-pr-41218's
+  `keep_existing_sites_on_desktop_icons` therefore did the opposite of its own docstring:
+  `bench migrate` moved the navigation out from under every customer (reproduced on the
+  `test` site). Patch dropped; the field default (`Apps`) already covers fresh installs.
 - get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> HERE (TestDokosBootDodockFeatures)
   (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
   The marketplace/what's-new removal port #40472 was written against upstream boot.py and
@@ -873,7 +906,10 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
                           TestDokosOutOfRangeIntSerialization,
-                          TestDokosSystemSettingsDuringBootstrap
+                          TestDokosSystemSettingsDuringBootstrap,
+                          TestDokosSidebarEntryVisibility,
+                          TestDokosSidebarItemTypeNormalization,
+                          TestDokosDesktopPageDefaultsToApps
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
@@ -956,11 +992,14 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
+	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosFormatValueResilience,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
+	TestDokosSidebarEntryVisibility,
+	TestDokosSidebarItemTypeNormalization,
 	TestDokosSubmitLifecycle,
 	TestDokosSystemSettingsDuringBootstrap,
 )
@@ -1012,6 +1051,7 @@ __all__ = [
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
+	"TestDokosDesktopPageDefaultsToApps",
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",
@@ -1046,6 +1086,8 @@ __all__ = [
 	"TestDokosSafeExecNamespace",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
+	"TestDokosSidebarEntryVisibility",
+	"TestDokosSidebarItemTypeNormalization",
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",

@@ -34,7 +34,18 @@ class DesktopSettings(Document):
 
 
 def get_desktop_page() -> str:
-	"""Which page /app/desktop renders. Defaults to `Apps` when unset (fresh install)."""
+	"""Which page /app/desktop renders. Defaults to `Apps` when unset.
+
+	@dokos: the default is `Apps` for *upgrading* sites too, not just fresh installs, so no
+	migration patch may force `Desktop Icons` on. Upstream frappe v16 shipped the icon grid
+	and treats the apps screen as the new arrival, so a port naturally carries a patch that
+	moves existing sites onto `Desktop Icons` to preserve what they had. Dodock never had it:
+	the Desktop Icon controller was a types-only stub, there was no `desktop_icons.bundle.js`
+	and the boot never populated `bootinfo.desktop_icons` — every dokos site has always been
+	on the Apps screen (`add_to_apps_screen` / `sequence_id` / `app_landing_route` / the
+	workspace dock). Such a patch therefore *changes* a customer's navigation on migrate
+	instead of preserving it. Switching is an explicit choice made from Desktop Settings.
+	"""
 	page = frappe.db.get_single_value("Desktop Settings", "desktop_page")
 	return page if page in (APPS, DESKTOP_ICONS) else APPS
 

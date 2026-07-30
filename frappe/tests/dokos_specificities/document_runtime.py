@@ -185,11 +185,43 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 		# crash get_bootinfo() with NameError.
 		import frappe.boot
 
-		self.assertFalse(
-			hasattr(frappe.boot, "is_fc_site"),
-			"@dokos: is_fc_site must not be imported into frappe.boot — its import is "
-			"intentionally commented out; a re-enabled call site would NameError on desk boot.",
-		)
+		for name in ("is_fc_site", "current_site_info"):
+			self.assertFalse(
+				hasattr(frappe.boot, name),
+				f"@dokos: {name} must not be imported into frappe.boot — the frappecloud_billing "
+				"import is intentionally commented out; a re-enabled call site would NameError "
+				"on desk boot.",
+			)
+
+	def test_no_fc_name_is_referenced_from_live_code(self):
+		"""Neither FC name may appear on a *live* line of get_bootinfo(), in any shape.
+
+		The assignment-prefix check above only sees ``bootinfo.<name> = ...``. The desktop-icons
+		branch (ft-pr-41218) re-enabled the pair four lines below the ``# @dokos`` comment that
+		warns against exactly that, but as ``if bootinfo.is_fc_site:`` /
+		``bootinfo.site_info = current_site_info()`` — neither of which starts with a guarded
+		prefix, so the guard stayed green while ``current_site_info`` sat undefined in the
+		module. Match the names themselves instead of the statement shape.
+		"""
+		import inspect
+
+		import frappe.boot
+
+		source = inspect.getsource(frappe.boot.get_bootinfo)
+		for name in ("is_fc_site", "current_site_info", "subscription_conf", "marketplace_apps"):
+			live = [
+				line.strip()
+				for line in source.splitlines()
+				if name in line and not line.strip().startswith("#")
+			]
+			self.assertEqual(
+				live,
+				[],
+				f"@dokos: {name} is a Frappe Cloud feature absent from Dodock — its import is "
+				f"commented out at the top of frappe/boot.py, so any live reference to it in "
+				f"get_bootinfo() is a NameError waiting on the first truthy branch. Keep the "
+				f"FC lines commented when porting upstream boot.py changes.",
+			)
 
 
 class TestDokosBootDodockFeatures(FrappeTestCase):
@@ -386,6 +418,169 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 			"blocked modules and orders by modules.txt — an app that ships no workspaces is "
 			"navigated by module, so an unfiltered list hands the user a dock entry into a "
 			"module they may not open.",
+		)
+
+
+def _sidebar_item(**kwargs):
+	"""A sparse ``Workspace Sidebar Item`` row — add_sidebar_entry only reads attributes."""
+	return frappe._dict(kwargs)
+
+
+class TestDokosSidebarEntryVisibility(FrappeTestCase):
+	"""@dokos: a workspace sidebar is emitted only when a real *link* survives the filter.
+
+	``add_sidebar_entry()`` gates on ``has_allowed_link`` — decoration alone doesn't earn a
+	sidebar (origin b3c431c113, "don't fail the session boot on link-less sidebar items").
+	``Spacer`` and ``Sidebar Item Group`` rows carry no ``link_type`` by design and are never
+	permission-checked, so they must not keep a sidebar alive on their own.
+
+	The desktop-icons branch (ft-pr-41218) relaxed the gate to
+	``any(i["type"] != "Section Break" for i in filtered_items)`` as collateral in a commit
+	titled "fix: pagination issues", leaving ``has_allowed_link`` computed and unused (Mode B —
+	it compiles, and for the common Section-Break-only sidebar it even agrees). Under that
+	reading a workspace whose links are all denied still ships its sidebar, and its Desktop
+	Icon with it, as soon as one decorative row is present.
+	"""
+
+	@staticmethod
+	def _add(items, title="Guard Sidebar"):
+		from frappe.boot import add_sidebar_entry
+
+		sidebar_items = {}
+		add_sidebar_entry(
+			sidebar_items,
+			title=title,
+			items=items,
+			module=None,
+			app="frappe",
+			header_icon=None,
+			module_onboarding=None,
+			perm_ctx=frappe.new_doc("Workspace"),
+		)
+		return sidebar_items
+
+	def test_decoration_only_sidebar_is_not_emitted(self):
+		# A Spacer normalizes to "Spacer" (a known sidebar item type), so it is *not* a
+		# Section Break — this is exactly the row the relaxed gate let through.
+		sidebar_items = self._add(
+			[
+				_sidebar_item(label="Break", type="Section Break"),
+				_sidebar_item(label="Gap", type="Spacer"),
+				_sidebar_item(label="Group", type="Sidebar Item Group"),
+			]
+		)
+		self.assertEqual(
+			sidebar_items,
+			{},
+			"@dokos: a sidebar carrying only decorative rows (Spacer / Sidebar Item Group / "
+			"Section Break) must not be emitted — decoration alone doesn't earn a sidebar, and "
+			"the Desktop Icon grid reads this payload as its permission source.",
+		)
+
+	def test_sidebar_with_an_allowed_link_is_emitted(self):
+		# The gate must stay a gate, not a blanket deny: one permitted link is enough.
+		sidebar_items = self._add(
+			[
+				_sidebar_item(label="Gap", type="Spacer"),
+				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
+			]
+		)
+		self.assertIn("guard sidebar", sidebar_items)
+		self.assertEqual(len(sidebar_items["guard sidebar"]["items"]), 2)
+
+
+class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
+	"""``add_sidebar_entry()`` must keep normalizing item types — definition *and* import.
+
+	``normalize_sidebar_item_type()`` (frappe/desk/utils.py, origin b3c431c113) degrades a
+	legacy or malformed ``type`` — e.g. a ``Card Break`` copy-pasted from a workspace's
+	``links`` table — to ``Section Break``, because the client builds its renderer class name
+	from this field and throws on one it doesn't have.
+
+	The desktop-icons branch (ft-pr-41218) rewrote boot.py's import block against an upstream
+	that has no such helper and dropped the name from
+	``from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type`` while
+	leaving the call site (Mode A). ``add_sidebar_entry`` runs for every workspace with
+	sidebar items on every boot, so that is a ``NameError`` and an unusable desk for everyone.
+	Guarded as a pair: the call must resolve, and it must still normalize.
+	"""
+
+	def test_legacy_item_type_is_degraded_to_section_break(self):
+		from frappe.boot import add_sidebar_entry
+
+		sidebar_items = {}
+		add_sidebar_entry(
+			sidebar_items,
+			title="Guard Normalization",
+			items=[
+				# Reaching this row at all proves the helper is in boot.py's namespace.
+				_sidebar_item(label="Legacy", type="Card Break"),
+				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
+			],
+			module=None,
+			app="frappe",
+			header_icon=None,
+			module_onboarding=None,
+			perm_ctx=frappe.new_doc("Workspace"),
+		)
+
+		types = [item["type"] for item in sidebar_items["guard normalization"]["items"]]
+		self.assertEqual(
+			types,
+			["Section Break", "Link"],
+			"@dokos: add_sidebar_entry() must route item.type through "
+			"normalize_sidebar_item_type() — an unknown type reaches the client as a renderer "
+			"class name it doesn't have, and dropping the import NameErrors every desk boot.",
+		)
+
+
+class TestDokosDesktopPageDefaultsToApps(FrappeTestCase):
+	"""@dokos: /app/desktop stays on the Apps screen unless a system manager switches it.
+
+	Upstream frappe v16 shipped the Desktop Icon grid, so the apps screen is the newcomer
+	there and a port naturally carries a migration that moves existing sites onto
+	`Desktop Icons` to preserve what they had. Dodock never had that grid — the Desktop Icon
+	controller was a types-only stub, there was no `desktop_icons.bundle.js`, and the boot
+	never populated `bootinfo.desktop_icons` — so every dokos site has always been on the
+	Apps screen (`add_to_apps_screen` / `sequence_id` / `app_landing_route` / the workspace
+	dock).
+
+	ft-pr-41218 carried exactly such a patch (`keep_existing_sites_on_desktop_icons`), whose
+	docstring reasons from upstream's starting point: "Existing sites had the desktop icon
+	grid". On a dokos site it does the opposite of what it says — `bench migrate` moved the
+	navigation out from under every customer. The patch was dropped; this guard fails if one
+	comes back.
+	"""
+
+	def test_unset_desktop_page_resolves_to_apps(self):
+		from frappe.desk.doctype.desktop_settings.desktop_settings import APPS, get_desktop_page
+
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", "")
+		frappe.clear_document_cache("Desktop Settings")
+		self.assertEqual(
+			get_desktop_page(),
+			APPS,
+			"@dokos: a site that never chose a desktop page must land on the Apps screen.",
+		)
+
+	def test_no_patch_forces_the_desktop_icons_grid(self):
+		from pathlib import Path
+
+		from frappe.desk.doctype.desktop_settings.desktop_settings import DESKTOP_ICONS
+
+		patches_dir = Path(frappe.get_app_path("frappe")) / "patches"
+		offenders = [
+			str(path.relative_to(patches_dir))
+			for path in patches_dir.rglob("*.py")
+			if "desktop_page" in path.read_text(encoding="utf-8")
+		]
+		self.assertEqual(
+			offenders,
+			[],
+			f"@dokos: no migration may write Desktop Settings.desktop_page — moving an existing "
+			f"site to {DESKTOP_ICONS!r} changes its navigation on migrate rather than preserving "
+			f"it (dokos sites have always been on the Apps screen). Switching is an explicit "
+			f"choice made from Desktop Settings. Offending patch(es): {offenders}.",
 		)
 
 

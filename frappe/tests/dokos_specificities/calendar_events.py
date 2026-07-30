@@ -3,14 +3,18 @@
 """Dokos regression guards — Calendar and Events.
 
 Covers the PlanningView drag-to-reschedule / reassign endpoint, the daily event reminder
-digest, and the Google Calendar deletion path.
+digest, the Google Calendar deletion path, the desk calendar's fork-only status legend,
+and the fork-only doctype asset scripts.
 
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+import re
+from pathlib import Path
 
 import frappe
+import frappe.desk.form.meta
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -249,3 +253,183 @@ class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
 			"@dokos: Google reports rate limits and permission failures with the same 403 status; "
 			"only the reason differs. Treating a rate limit as 'gone' would cancel live events.",
 		)
+
+
+class TestDokosCalendarViewHeaderLegend(FrappeTestCase):
+	"""@dokos: frappe.views.Calendar renders a secondary-status legend above the grid.
+
+	``add_header()`` (called from the constructor) inserts a ``.calendar-view-header``
+	with a ``.pm-legend-container``, and ``show_secondary_status_legend()`` (called from
+	``make()`` when the Calendar View defines ``secondary_status_field``) fills it with
+	``indicator-pill`` swatches. Neither method exists upstream.
+
+	ft-pr-41278 (#41278, "clean up tab buttons and calendar UI") rewrote calendar.js
+	against upstream's file and deleted **both** methods while leaving the constructor's
+	``this.add_header()`` call in place — Mode A: every calendar view died on
+	``TypeError: this.add_header is not a function`` before FullCalendar was ever built.
+
+	The guard asserts the definitions *and* their call sites, because either half alone
+	is the bug: an orphaned call crashes, an orphaned definition silently drops the legend.
+	"""
+
+	def _calendar_js(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/calendar/calendar.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_legend_methods_are_defined_and_called(self):
+		source = self._calendar_js()
+		for definition, call in (
+			("add_header() {", "this.add_header();"),
+			("show_secondary_status_legend() {", "this.show_secondary_status_legend();"),
+		):
+			self.assertIn(
+				definition,
+				source,
+				f"@dokos: calendar.js must define {definition!r} — it is a fork-only method with "
+				"no upstream equivalent, and its call site would dangle without it.",
+			)
+			self.assertIn(
+				call,
+				source,
+				f"@dokos: calendar.js must still call {call!r}; dropping the call silently "
+				"removes the secondary-status legend from every Calendar View.",
+			)
+
+	def test_legend_container_is_wired(self):
+		source = self._calendar_js()
+		self.assertIn(
+			"pm-legend-container",
+			source,
+			"@dokos: add_header() must create the .pm-legend-container that "
+			"show_secondary_status_legend() writes into.",
+		)
+
+	def test_fullcalendar_instance_is_built_and_named_consistently(self):
+		"""make() must instantiate FullCalendar, and every reference must use that name.
+
+		#41278 renamed the property ``fullcalendar`` -> ``fullCalendar`` upstream. The port
+		dropped the ``new frappe.FullCalendar(...)`` construction entirely *and* only
+		half-applied the rename, leaving the fork-only methods (``refresh()``,
+		``set_min_max_times()``, the weekend toggle in ``bind()``) reaching for a property
+		nobody assigns — an undefined-property TypeError on the fork's own code paths.
+		"""
+		source = self._calendar_js()
+		self.assertIn(
+			"this.fullCalendar = new frappe.FullCalendar(",
+			source,
+			"calendar.js make() must construct the FullCalendar instance; without it the "
+			"calendar never renders and set_calendar_height() throws immediately.",
+		)
+		self.assertNotIn(
+			"fullcalendar",
+			source,
+			"@dokos: calendar.js must use `fullCalendar` everywhere. A half-applied rename "
+			"leaves the fork-only methods (refresh, set_min_max_times, bind's weekend "
+			"toggle) pointing at an unassigned property.",
+		)
+
+	def test_exclusive_end_date_rule_still_runs(self):
+		"""prepare_events() must convert the fork's inclusive end date to fc's exclusive one.
+
+		Upstream does it inline (``if (d.allDay) d.end = add_days(d.end, 1)``); the fork
+		routes it through ``fix_end_date_for_event_render()`` so the shifted value goes
+		back through ``get_system_datetime()``. #41278 rewrote ``prepare_events()`` around
+		upstream's copy and kept **neither**: it dropped the fork's call and never picked
+		up upstream's inline rule, while still porting the all-day inference whose comment
+		promises "the exclusive-end rule below". Mode A, silent — the method stayed defined
+		so nothing threw; every all-day and multi-day event simply drew one day short.
+		"""
+		source = self._calendar_js()
+		self.assertIn(
+			"fix_end_date_for_event_render(event) {",
+			source,
+			"@dokos: calendar.js must keep fix_end_date_for_event_render() — it is the "
+			"fork's replacement for upstream's inline exclusive-end conversion.",
+		)
+		self.assertIn(
+			"me.fix_end_date_for_event_render(d);",
+			source,
+			"@dokos: prepare_events() must call fix_end_date_for_event_render(); without it "
+			"nothing converts the fork's inclusive end date and every all-day/multi-day "
+			"event renders one day short.",
+		)
+
+	def test_desk_calendar_scss_keeps_the_unstyled_opt_out(self):
+		"""The fork's desk calendar polish must stay behind the ``fc--unstyled`` opt-out.
+
+		``.fc:not(.fc--unstyled)`` is a fork-only escape hatch with two live consumers —
+		erpnext's ``PMViewBaseCalendar`` and ``calendar_print.js`` both add the class to
+		keep the desk styling off a calendar that brings its own chrome. #41278 rewrote
+		the stylesheet from upstream's copy, which has no such block, dropping the guard
+		*and* the rules it wrapped (taller timegrid slots, header-toolbar spacing, the
+		responsive toolbar title and the event hover shadow).
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "public/scss/desk/calendar.scss"
+		source = path.read_text(encoding="utf-8")
+		self.assertIn(
+			".fc:not(.fc--unstyled)",
+			source,
+			"@dokos: desk/calendar.scss must scope the fork's calendar styling with "
+			":not(.fc--unstyled); erpnext's project-management calendar and the calendar "
+			"print view rely on that class to opt out.",
+		)
+		self.assertIn(
+			"--resource-row-height",
+			source,
+			"@dokos: desk/calendar.scss must cap .fc-event at var(--resource-row-height); "
+			"planning_view.js sets that variable and sizes resource_header.html from it, so "
+			"dropping the cap lets events outgrow their row and desyncs the two columns.",
+		)
+
+	def test_desk_calendar_scss_keeps_fork_only_imports(self):
+		"""desk/calendar.scss is the only importer of calendar-base and event_popup.
+
+		#41278 rewrote the stylesheet from upstream's copy and dropped both ``@import``s,
+		orphaning ``desk/event_popup.scss`` entirely (nothing else imports it), so the
+		dokos event popup used by calendar.js and planning_view.js lost all its styling.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "public/scss/desk/calendar.scss"
+		source = path.read_text(encoding="utf-8")
+		for imported in ("../calendar-base", "./event_popup"):
+			self.assertRegex(
+				source,
+				r'@import\s+"' + re.escape(imported) + r'(?:\.scss)?"\s*;',
+				f'@dokos: desk/calendar.scss must @import "{imported}" — the desk bundle is '
+				"its only importer, so dropping the line silently unstyles the fork's calendar.",
+			)
+
+
+class TestDokosDoctypeAssetScripts(FrappeTestCase):
+	"""@dokos: init_doctype() must execute the fork-only ``__tour_js`` / ``__timeline_js`` assets.
+
+	``frappe/desk/form/meta.py`` builds both keys (``_add_code`` for ``<doctype>_tour.js`` and
+	``<doctype>_timeline.js``, plus the ``doctype_timeline_js`` hook) — they have no upstream
+	equivalent. #41278 reordered the asset loop in model.js so custom scripts run last and
+	took upstream's list verbatim, dropping both keys: every Tour and Timeline client script
+	stopped running, while the server kept shipping them in the meta payload (Mode A).
+	"""
+
+	ASSET_KEYS = ("__tour_js", "__timeline_js")
+
+	def test_meta_still_ships_the_fork_only_assets(self):
+		source = inspect.getsource(frappe.desk.form.meta)
+		for key in self.ASSET_KEYS:
+			self.assertIn(
+				key,
+				source,
+				f"@dokos: desk/form/meta.py must keep building {key}; it is the producer half "
+				"of the contract model.js consumes.",
+			)
+
+	def test_model_js_executes_the_fork_only_assets(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/model/model.js"
+		source = path.read_text(encoding="utf-8")
+		loop = re.search(r"for \(const asset_key of \[(.*?)\]", source, re.S)
+		self.assertIsNotNone(loop, "init_doctype()'s asset_key loop must stay recognisable.")
+		for key in self.ASSET_KEYS:
+			self.assertIn(
+				key,
+				loop.group(1),
+				f"@dokos: model.js init_doctype() must run {key}. meta.py still ships it, so "
+				"dropping it here silently disables every Tour/Timeline client script.",
+			)

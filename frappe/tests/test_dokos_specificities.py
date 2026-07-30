@@ -271,6 +271,17 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin a6fe991ba7); Document.register_seal() archives sealed submittables
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
+- The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
+  _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
+  branches explaining a refused follow (untrackable doctype, track_changes off,
+  Administrator, notifications disabled). The desk sidebar is the only caller that sets
+  it (`throw: true, // @dokos` in form/sidebar/document_follow.js). The #41368 port
+  ("scope follow and unfollow endpoints to the session user") rewrote the endpoint
+  signature to drop its `user` parameter and took `throw` — and the JS argument — with
+  it (Mode A): the tagged branches stayed in _follow_document but became unreachable, so
+  clicking Follow on an unfollowable document silently did nothing. Restored on top of
+  the port's intent (the endpoint still refuses to follow on behalf of another user);
+  guarded as a pair, endpoint parameter + JS call site.
 
 Site bootstrap (new-site output)
 - get_system_settings() returns early for the `frappe.flags.in_install_db` window        -> HERE (TestDokosSystemSettingsDuringBootstrap)
@@ -945,6 +956,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
+	TestDokosDocumentFollowThrowFeedback,
 	TestDokosFormatValueResilience,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
@@ -1002,6 +1014,7 @@ __all__ = [
 	"TestDokosDesktopOpenCount",
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosDoctypeAssetScripts",
+	"TestDokosDocumentFollowThrowFeedback",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventsPortalMenu",

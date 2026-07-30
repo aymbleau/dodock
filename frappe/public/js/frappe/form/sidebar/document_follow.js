@@ -57,6 +57,7 @@ frappe.ui.form.DocumentFollow = class DocumentFollow {
 				args: {
 					doctype: this.frm.doctype,
 					doc_name: this.frm.doc.name,
+					throw: true, // @dokos: surface the reason when following is refused
 				},
 				callback: (r) => {
 					if (r.message) {

@@ -25,6 +25,18 @@ context("Kanban Board", () => {
 		cy.wait("@get-kanban-column-page", { timeout: 15000 });
 	};
 
+	// Dodock labels the switcher rows with the SHORT view name — "Kanban", not
+	// upstream's "Kanban View" (short_label_map in base_list.js, "feat(ui): Use
+	// short label in view picker"). Match the label exactly so a board row that
+	// merely contains the view name ("ToDo Kanban") can't be picked up instead.
+	const open_kanban_submenu = () => {
+		cy.contains(".es-menu__item .es-menu__label", /^Kanban$/)
+			.parents(".es-menu__item")
+			.first()
+			// the boards load async at hover — the rows appear once the fetch lands
+			.trigger("pointerenter");
+	};
+
 	before(() => {
 		cy.login("frappe@example.com");
 		cy.visit("/desk");
@@ -47,7 +59,7 @@ context("Kanban Board", () => {
 			// the Kanban row hosts the boards submenu (it doesn't act on
 			// click) — creation lives in the submenu's Create Board row
 			cy.get(".page-actions .custom-btn-group button").click();
-			cy.contains(".es-menu__item", "Kanban View").trigger("pointerenter");
+			open_kanban_submenu();
 			cy.contains(".es-menu__item", "Create Board").click();
 
 			cy.get(".modal-dialog:visible").should("exist");
@@ -62,8 +74,7 @@ context("Kanban Board", () => {
 	it("Open a board from the view switcher on list view", () => {
 		cy.visit("/desk/todo");
 		cy.get(".page-actions .custom-btn-group button").click();
-		// boards load async at hover — the row appears once the fetch lands
-		cy.contains(".es-menu__item", "Kanban View").trigger("pointerenter");
+		open_kanban_submenu();
 		cy.contains(".es-menu__item", "ToDo Kanban").click();
 
 		cy.get(".title-text").should("contain", "ToDo Kanban");

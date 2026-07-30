@@ -44,11 +44,14 @@ describe(
 			// close the sidebar cause default is expanded
 			cy.get(".body-sidebar-container").then(($sidebar) => {
 				if ($sidebar.hasClass("expanded")) {
-					// Dodock reveals the toggle on hover only (`.body-sidebar:hover
-					// .sidebar-toggle-btn` in scss/desk/sidebar.scss), and CSS :hover
-					// only responds to real events.
-					cy.get(".body-sidebar").realHover();
-					cy.get(".body-sidebar .collapse-sidebar-link").click();
+					// Dodock keeps the toggle at `visibility: hidden` until the
+					// sidebar is hovered (`.body-sidebar:hover .sidebar-toggle-btn`
+					// in scss/desk/sidebar.scss). A real hover doesn't survive the
+					// sidebar re-rendering as the form view boots, so this setup step
+					// clicks through the visibility gate instead of racing it — what
+					// this spec asserts is custom button behaviour, not whether the
+					// toggle is discoverable.
+					cy.get(".body-sidebar .collapse-sidebar-link").click({ force: true });
 					cy.get(".body-sidebar-container").should("not.have.class", "expanded");
 				}
 			});

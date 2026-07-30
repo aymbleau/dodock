@@ -2501,6 +2501,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		if (checked_count > 0) {
 			this.debounced_toggle_workflow_actions();
 		}
+		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
 	}
 
 	get_checked_items(only_docnames) {

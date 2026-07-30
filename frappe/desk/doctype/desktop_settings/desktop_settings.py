@@ -46,7 +46,13 @@ def get_desktop_page() -> str:
 	workspace dock). Such a patch therefore *changes* a customer's navigation on migrate
 	instead of preserving it. Switching is an explicit choice made from Desktop Settings.
 	"""
-	page = frappe.db.get_single_value("Desktop Settings", "desktop_page")
+	# This runs on every boot, and `get_single_value` throws on a field the doctype doesn't
+	# know about -- so on a site that has pulled the code but not migrated yet, reading this
+	# blind would take down session boot rather than just falling back to the default page.
+	if not frappe.get_meta(DesktopSettings._DOCTYPE_NAME).has_field("desktop_page"):
+		return APPS
+
+	page = frappe.db.get_single_value(DesktopSettings._DOCTYPE_NAME, "desktop_page")
 	return page if page in (APPS, DESKTOP_ICONS) else APPS
 
 

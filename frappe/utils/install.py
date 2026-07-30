@@ -165,6 +165,7 @@ def complete_setup_wizard():
 			"country": "United States",
 			"timezone": "America/New_York",
 			"currency": "USD",
+			"enable_telemetry": 1,
 		}
 	)
 

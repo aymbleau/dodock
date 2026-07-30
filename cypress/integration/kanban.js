@@ -62,8 +62,15 @@ context("Kanban Board", () => {
 	it("Open a board from the view switcher on list view", () => {
 		cy.visit("/desk/todo");
 		cy.get(".page-actions .custom-btn-group button").click();
-		// boards load async at hover — the row appears once the fetch lands
-		cy.contains(".es-menu__item", "Kanban View").trigger("pointerenter");
+		// Dodock labels the switcher rows with the SHORT view name — "Kanban",
+		// not upstream's "Kanban View" (short_label_map in base_list.js). Match
+		// it exactly so the board rows below ("ToDo Kanban") can't be picked up
+		// by a substring match instead.
+		cy.contains(".es-menu__item .es-menu__label", /^Kanban$/)
+			.parents(".es-menu__item")
+			.first()
+			// boards load async at hover — the row appears once the fetch lands
+			.trigger("pointerenter");
 		cy.contains(".es-menu__item", "ToDo Kanban").click();
 
 		cy.get(".title-text").should("contain", "ToDo Kanban");

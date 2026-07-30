@@ -1,10 +1,21 @@
 const LIST_URL = "/desk/todo";
 
+// Dodock labels the switcher rows with the SHORT view name — "List", not
+// upstream's "List View" (short_label_map in base_list.js, "feat(ui): Use
+// short label in view picker"). Match the label exactly: a substring match on
+// "List" would also catch any future row that merely contains it.
+function viewRow(label) {
+	return cy
+		.contains(".es-menu__item .es-menu__label", new RegExp(`^${label}$`))
+		.parents(".es-menu__item")
+		.first();
+}
+
 // saved layouts live in the view switcher now: the current view's row
-// ("List View") carries them as an async submenu
+// ("List") carries them as an async submenu
 function openLayoutSubmenu() {
 	cy.get(".custom-btn-group.view-switcher button").click();
-	cy.contains(".es-menu__item", "List View").trigger("pointerenter");
+	viewRow("List").trigger("pointerenter");
 	// the submenu lazy-loads the layouts bundle — wait for its rows
 	cy.contains(".es-menu__item", "Default Layout").should("exist");
 }
@@ -20,10 +31,10 @@ function selectLayout(label) {
 	cy.wait(500);
 }
 
-// the switcher trigger shows the active layout name (or "List View" when
-// the default layout is active)
+// the switcher trigger shows the active layout name (or the plain view
+// label, "List", when the default layout is active)
 function assertActiveLayout(label) {
-	const trigger_label = label === "Default Layout" ? "List View" : label;
+	const trigger_label = label === "Default Layout" ? "List" : label;
 	cy.get(".custom-btn-group.view-switcher button").should("contain", trigger_label);
 }
 
@@ -155,7 +166,7 @@ context("List View — Saved Layouts", () => {
 
 		// the List row hosts the layouts as an async submenu from other views
 		cy.get(".custom-btn-group.view-switcher button").click();
-		cy.contains(".es-menu__item", "List View").trigger("pointerenter");
+		viewRow("List").trigger("pointerenter");
 		cy.contains(".es-menu__item", "_cypress_layout_jump").click();
 
 		// one click: switched AND applied (preference + clean route + restore)

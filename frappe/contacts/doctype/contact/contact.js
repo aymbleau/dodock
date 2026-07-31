@@ -612,7 +612,9 @@ class EmailGroupsTable {
 	}
 
 	addToGroup() {
-		const emails = (this.frm.doc.email_ids || []).map((d) => d.email_id);
+		const emails = (this.frm.doc.email_ids || [])
+			.map((d) => (d.email_id || "").trim())
+			.filter(Boolean);
 		if (emails.length === 0) {
 			frappe.msgprint(__("Please add an email address to this contact first."));
 			return;

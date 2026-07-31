@@ -109,6 +109,14 @@ Grid (table field) UI — JS, no runtime Python test
   All three were silently dropped by the imperfect revert of the grid-sidebar feature
   in branch ft-pr-40178 (#40178); the markers were not restored. Re-tagged with
   why-comments + origin commits so the next grid refactor cannot re-drop them.
+- Grid pagination disables First/Prev at page 1 and Next/Last on the last page via       -> HERE (TestDokosGridPaginationButtons)
+  `update_pagination_buttons()` (origin facabdad3e); upstream leaves them clickable
+  no-ops. The Espresso button migration (#41451) swapped the fork's
+  `get_pagination_elements()` for upstream's `get_pagination_html()` wholesale, deleting
+  that method too while keeping all three `@dokos` call sites -> TypeError on every grid
+  with more rows than its page length, so no pagination strip rendered at all (Mode A).
+  Restored + re-tagged; the guard also scans the module for any `this.<method>()` with no
+  definition, which is what catches the rename itself.
 
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
@@ -991,6 +999,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
 	TestDokosFormTourCustomButton,
+	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
 	TestDokosInteractionComposer,
 	TestDokosKanbanIndicatorDefault,
@@ -1084,6 +1093,7 @@ __all__ = [
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGoogleCalendarSyncGuards",
+	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosInteractionComposer",
 	"TestDokosKanbanIndicatorDefault",

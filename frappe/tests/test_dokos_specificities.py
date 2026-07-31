@@ -154,6 +154,20 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
 
+Communication (email relink search)
+- frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)
+  `frappe.permissions.get_doctypes_with_read()` rather than `UserPermissions.can_read`
+  (which strips "User Cannot Search" doctypes and folds in DocShare grants), and matches
+  `txt` against the *translated* label via `re.search(..., _(dt), re.IGNORECASE)` so a
+  localised install can search doctypes in its own language (both origin dd6aae36b6,
+  three `# @dokos` markers). Upstream #39479 ("unify doctype sources in email relink
+  search") rewrote the body: it reverted the read list to `frappe.get_user().get_can_read()`
+  (Mode B — silent permission-source swap) and dropped the `txt` filter entirely (Mode A —
+  `txt` became unused, so the relink link field returned every readable doctype whatever
+  the user typed; the control does no client-side filtering for a custom `query`). Both
+  restored + re-tagged on top of the port's actual intent — always querying DocType instead
+  of the `communication_doctypes` dashboard hook — which is kept.
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:
@@ -932,6 +946,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
+  communication.py     -> TestDokosCommunicationDoctypeSearch
   translations.py      -> TestDokosTranslationContextKey
 """
 
@@ -960,6 +975,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
 	TestDokosTranslateCommands,
 )
+from frappe.tests.dokos_specificities.communication import TestDokosCommunicationDoctypeSearch
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
@@ -1051,6 +1067,7 @@ __all__ = [
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosClientCredentialsGrant",
+	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",

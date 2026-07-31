@@ -113,40 +113,36 @@ export default class GridPagination {
 		}
 	}
 
-	get_pagination_elements() {
-		// @dokos: dokos ships First/Last page navigation for grids
-		const page_indicator = $(`<div class="page-text">
-			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
-			<span>${__("of")}</span>
-			<span class="total-page-number page-number">${this.total_pages}</span>
-		</div>`);
-		const first_button = $(`<button class="btn btn-secondary btn-xs first-page">
-			<span class="first-page-icon">&laquo;</span>
-			<span>${__("First")}</span>
-		</button>`);
-		const prev_button = $(`<button class="btn btn-secondary btn-xs prev-page">
-			${frappe.utils.icon("chevron-left", "xs")}
-		</button>`);
-		const next_button = $(`<button class="btn btn-secondary btn-xs next-page">
-			${frappe.utils.icon("chevron-right", "xs")}
-		</button>`);
-		const last_button = $(`<button class="btn btn-secondary btn-xs last-page">
-			<span>${__("Last")}</span>
-			<span class="last-page-icon">&raquo;</span>
-		</button>`);
+	get_pagination_html() {
+		let page_text_html = `<div class="page-text">
+				<input class="current-page-number page-number" type="text" value="${__(this.page_index)}"/>
+				<span>${__("of")}</span>
+				<span class="total-page-number page-number"> ${__(this.total_pages)} </span>
+			</div>`;
 
-		return $.makeArray([first_button, prev_button, page_indicator, next_button, last_button]);
-	}
-
-	update_pagination_buttons() {
-		// @dokos
-		if (!this.first_page_button) return;
-		const can_go_prev = this.page_index > 1;
-		const can_go_next = this.page_index < this.total_pages;
-		this.first_page_button.prop("disabled", !can_go_prev);
-		this.prev_page_button.prop("disabled", !can_go_prev);
-		this.next_page_button.prop("disabled", !can_go_next);
-		this.last_page_button.prop("disabled", !can_go_next);
+		return $(`${frappe.ui.button.html({
+			label: __("First"),
+			size: "sm",
+			css_class: "first-page",
+		})}
+			${frappe.ui.button.html({
+				icon: "chevron-left",
+				title: __("Previous page"),
+				size: "sm",
+				css_class: "prev-page",
+			})}
+			${page_text_html}
+			${frappe.ui.button.html({
+				icon: "chevron-right",
+				title: __("Next page"),
+				size: "sm",
+				css_class: "next-page",
+			})}
+			${frappe.ui.button.html({
+				label: __("Last"),
+				size: "sm",
+				css_class: "last-page",
+			})}`);
 	}
 
 	render_next_page() {

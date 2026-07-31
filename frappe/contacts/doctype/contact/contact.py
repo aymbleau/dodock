@@ -65,7 +65,7 @@ class Contact(Document):
 
 	def validate(self):
 		self.full_name = self._get_full_name()
-		self.normalize_email_ids()
+		self.normalize_email_ids()  # @dokos: must run before set_primary_email() — see its docstring
 		self.set_primary_email()
 		self.clear_primary_phone_numbers()
 		self.set_primary("phone")
@@ -80,7 +80,7 @@ class Contact(Document):
 
 		deduplicate_dynamic_links(self)
 
-	def normalize_email_ids(self):
+	def normalize_email_ids(self):  # @dokos
 		"""Strip surrounding whitespace from every email so that lookups by address match.
 
 		Addresses are compared verbatim across `Contact Email`, `Contact.email_id` and
@@ -558,7 +558,10 @@ def get_contact_display_list(doctype: str, name: str) -> list[dict]:
 	return contact_list
 
 
-def get_contact_email_ids(contact: str) -> list[str]:
+# @dokos: the whole Contact <-> Email Group binding below (helpers + the three whitelisted
+# endpoints) is a fork addition (origin dokos/dodock!9146) that has no upstream equivalent —
+# it backs the "Email Groups" card in contact.js. Do not drop it when porting contact.py.
+def get_contact_email_ids(contact: str) -> list[str]:  # @dokos
 	"""Return every email address of a contact, trimmed and without blanks."""
 	return [
 		email.strip()
@@ -569,7 +572,7 @@ def get_contact_email_ids(contact: str) -> list[str]:
 	]
 
 
-def match_contact_email(contact: str, email: str) -> str | None:
+def match_contact_email(contact: str, email: str) -> str | None:  # @dokos
 	"""Return the contact's own spelling of `email`, or None if it does not belong to them.
 
 	Matching ignores surrounding whitespace and case, mirroring the collation-insensitive
@@ -583,7 +586,7 @@ def match_contact_email(contact: str, email: str) -> str | None:
 
 
 @frappe.whitelist()
-def get_email_groups_for_contact(contact: str):
+def get_email_groups_for_contact(contact: str):  # @dokos
 	# get all emails from Contact Email child table (not just primary)
 	emails = get_contact_email_ids(contact)
 	return frappe.get_all(
@@ -594,7 +597,7 @@ def get_email_groups_for_contact(contact: str):
 
 
 @frappe.whitelist()
-def add_to_email_group(contact: str, email_group: str, email: str):
+def add_to_email_group(contact: str, email_group: str, email: str):  # @dokos
 	# validate email belongs to contact, then call add_subscribers
 	frappe.has_permission("Email Group Member", "write", throw=True)
 	# verify email belongs to this contact
@@ -607,7 +610,7 @@ def add_to_email_group(contact: str, email_group: str, email: str):
 
 
 @frappe.whitelist()
-def remove_from_email_group(member_name: str, contact: str):
+def remove_from_email_group(member_name: str, contact: str):  # @dokos
 	# validate the member's email belongs to this contact
 	frappe.has_permission("Email Group Member", "write", throw=True)
 	member = frappe.get_doc("Email Group Member", member_name)

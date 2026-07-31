@@ -548,6 +548,8 @@ class PhoneCard {
 }
 
 class EmailGroupsTable {
+	// @dokos: fork-only "Email Groups" card on the Contact form (origin dokos/dodock!9146);
+	// backed by get_email_groups_for_contact / add_to_email_group / remove_from_email_group.
 	constructor({ frm }) {
 		this.frm = frm;
 	}
@@ -672,6 +674,7 @@ class EmailGroupsTable {
 }
 
 class EmailGroupCard {
+	// @dokos
 	constructor(membership, tableInstance) {
 		this.membership = membership;
 		this.tableInstance = tableInstance;

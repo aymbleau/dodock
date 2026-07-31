@@ -65,6 +65,7 @@ class Contact(Document):
 
 	def validate(self):
 		self.full_name = self._get_full_name()
+		self.normalize_email_ids()  # @dokos: must run before set_primary_email() — see its docstring
 		self.set_primary_email()
 		self.clear_primary_phone_numbers()
 		self.set_primary("phone")
@@ -78,6 +79,17 @@ class Contact(Document):
 			frappe.throw(_("Select Google Contacts to which contact should be synced."))
 
 		deduplicate_dynamic_links(self)
+
+	def normalize_email_ids(self):  # @dokos
+		"""Strip surrounding whitespace from every email so that lookups by address match.
+
+		Addresses are compared verbatim across `Contact Email`, `Contact.email_id` and
+		`Email Group Member.email`. MariaDB ignores trailing spaces but not leading ones,
+		so an untrimmed child row silently breaks every one of those lookups.
+		"""
+		for d in self.email_ids:
+			if d.email_id:
+				d.email_id = d.email_id.strip()
 
 	def set_user(self):
 		if not self.user and self.email_id:
@@ -109,6 +121,7 @@ class Contact(Document):
 				return True
 
 	def add_email(self, email_id, is_primary=0, autosave=False):
+		email_id = (email_id or "").strip()
 		if not frappe.db.exists("Contact Email", {"email_id": email_id, "parent": self.name}):
 			self.append("email_ids", {"email_id": email_id, "is_primary": is_primary})
 
@@ -144,7 +157,7 @@ class Contact(Document):
 		for d in self.email_ids:
 			if d.is_primary == 1:
 				primary_email_exists = True
-				self.email_id = d.email_id.strip()
+				self.email_id = d.email_id
 				break
 
 		if not primary_email_exists:
@@ -545,12 +558,37 @@ def get_contact_display_list(doctype: str, name: str) -> list[dict]:
 	return contact_list
 
 
+# @dokos: the whole Contact <-> Email Group binding below (helpers + the three whitelisted
+# endpoints) is a fork addition (origin dokos/dodock!9146) that has no upstream equivalent —
+# it backs the "Email Groups" card in contact.js. Do not drop it when porting contact.py.
+def get_contact_email_ids(contact: str) -> list[str]:  # @dokos
+	"""Return every email address of a contact, trimmed and without blanks."""
+	return [
+		email.strip()
+		for email in frappe.get_all(
+			"Contact Email", filters={"parent": contact, "parenttype": "Contact"}, pluck="email_id"
+		)
+		if email and email.strip()
+	]
+
+
+def match_contact_email(contact: str, email: str) -> str | None:  # @dokos
+	"""Return the contact's own spelling of `email`, or None if it does not belong to them.
+
+	Matching ignores surrounding whitespace and case, mirroring the collation-insensitive
+	comparison the database lookup used to provide.
+	"""
+	needle = (email or "").strip().casefold()
+	if not needle:
+		return None
+
+	return next((e for e in get_contact_email_ids(contact) if e.casefold() == needle), None)
+
+
 @frappe.whitelist()
-def get_email_groups_for_contact(contact: str):
+def get_email_groups_for_contact(contact: str):  # @dokos
 	# get all emails from Contact Email child table (not just primary)
-	emails = frappe.get_all(
-		"Contact Email", filters={"parent": contact, "parenttype": "Contact"}, pluck="email_id"
-	)
+	emails = get_contact_email_ids(contact)
 	return frappe.get_all(
 		"Email Group Member",
 		filters={"email": ["in", emails]},
@@ -559,22 +597,23 @@ def get_email_groups_for_contact(contact: str):
 
 
 @frappe.whitelist()
-def add_to_email_group(contact: str, email_group: str, email: str):
+def add_to_email_group(contact: str, email_group: str, email: str):  # @dokos
 	# validate email belongs to contact, then call add_subscribers
 	frappe.has_permission("Email Group Member", "write", throw=True)
 	# verify email belongs to this contact
-	if not frappe.db.exists("Contact Email", {"parent": contact, "email_id": email}):
+	matched_email = match_contact_email(contact, email)
+	if not matched_email:
 		frappe.throw(_("Email does not belong to this contact"))
 	from frappe.email.doctype.email_group.email_group import add_subscribers
 
-	add_subscribers(email_group, [email])
+	add_subscribers(email_group, [matched_email])
 
 
 @frappe.whitelist()
-def remove_from_email_group(member_name: str, contact: str):
+def remove_from_email_group(member_name: str, contact: str):  # @dokos
 	# validate the member's email belongs to this contact
 	frappe.has_permission("Email Group Member", "write", throw=True)
 	member = frappe.get_doc("Email Group Member", member_name)
-	if not frappe.db.exists("Contact Email", {"parent": contact, "email_id": member.email}):
+	if not match_contact_email(contact, member.email):
 		frappe.throw(_("This member does not belong to this contact"))
 	member.delete()

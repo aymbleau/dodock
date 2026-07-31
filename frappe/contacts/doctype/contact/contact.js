@@ -548,6 +548,8 @@ class PhoneCard {
 }
 
 class EmailGroupsTable {
+	// @dokos: fork-only "Email Groups" card on the Contact form (origin dokos/dodock!9146);
+	// backed by get_email_groups_for_contact / add_to_email_group / remove_from_email_group.
 	constructor({ frm }) {
 		this.frm = frm;
 	}
@@ -612,7 +614,9 @@ class EmailGroupsTable {
 	}
 
 	addToGroup() {
-		const emails = (this.frm.doc.email_ids || []).map((d) => d.email_id);
+		const emails = (this.frm.doc.email_ids || [])
+			.map((d) => (d.email_id || "").trim())
+			.filter(Boolean);
 		if (emails.length === 0) {
 			frappe.msgprint(__("Please add an email address to this contact first."));
 			return;
@@ -670,6 +674,7 @@ class EmailGroupsTable {
 }
 
 class EmailGroupCard {
+	// @dokos
 	constructor(membership, tableInstance) {
 		this.membership = membership;
 		this.tableInstance = tableInstance;

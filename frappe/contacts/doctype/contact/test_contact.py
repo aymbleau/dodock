@@ -47,6 +47,75 @@ class TestContact(IntegrationTestCase):
 			"John Jane Doe",
 		)
 
+	def test_address_query_accepts_native_list(self):
+		from frappe.contacts.doctype.contact.contact import address_query
+
+		# links as a native list of dicts instead of a JSON string (frappe.parse_json passthrough)
+		result = address_query(links=[{"link_doctype": "User", "link_name": "Administrator"}])
+		self.assertIsInstance(result, list)
+
+	def test_email_ids_are_trimmed_on_save(self):  # @dokos
+		contact = create_contact("Whitespace", "Mr", save=False)
+		contact.append("email_ids", {"email_id": "  padded@example.com  ", "is_primary": 1})
+		contact.flags.ignore_permissions = True
+		contact.insert()
+
+		self.assertEqual(contact.email_ids[0].email_id, "padded@example.com")
+		self.assertEqual(contact.email_id, "padded@example.com")
+		self.assertEqual(
+			frappe.db.get_value("Contact Email", contact.email_ids[0].name, "email_id"),
+			"padded@example.com",
+		)
+
+	def test_email_group_membership_survives_untrimmed_stored_email(self):  # @dokos
+		"""A legacy row with a leading space must still resolve to its group memberships.
+
+		MariaDB ignores trailing spaces but not leading ones, so an untrimmed `Contact Email`
+		row used to make the membership invisible and un-removable from the contact form.
+		"""
+		from frappe.contacts.doctype.contact.contact import (
+			add_to_email_group,
+			get_email_groups_for_contact,
+			remove_from_email_group,
+		)
+
+		email = "legacy.member@example.com"
+		contact = create_contact("Legacy Member", "Mr", emails=[{"email": email, "is_primary": 1}])
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Legacy Membership"}).insert()
+
+		add_to_email_group(contact.name, group.name, email)
+
+		# simulate the legacy dirty data the normalisation now prevents
+		frappe.db.set_value("Contact Email", contact.email_ids[0].name, "email_id", f" {email}")
+
+		memberships = get_email_groups_for_contact(contact.name)
+		self.assertEqual([m.email_group for m in memberships], [group.name])
+
+		remove_from_email_group(memberships[0].name, contact.name)
+		self.assertEqual(get_email_groups_for_contact(contact.name), [])
+
+	def test_add_to_email_group_accepts_untrimmed_email(self):  # @dokos
+		from frappe.contacts.doctype.contact.contact import add_to_email_group
+
+		email = "untrimmed.arg@example.com"
+		contact = create_contact("Untrimmed Arg", "Mr", emails=[{"email": email, "is_primary": 1}])
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Untrimmed Arg"}).insert()
+
+		add_to_email_group(contact.name, group.name, f"  {email} ")
+
+		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": group.name, "email": email}))
+
+	def test_add_to_email_group_rejects_foreign_email(self):  # @dokos
+		from frappe.contacts.doctype.contact.contact import add_to_email_group
+
+		contact = create_contact(
+			"Foreign Email", "Mr", emails=[{"email": "owner@example.com", "is_primary": 1}]
+		)
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Foreign Email"}).insert()
+
+		with self.assertRaises(frappe.ValidationError):
+			add_to_email_group(contact.name, group.name, "someone.else@example.com")
+
 	def test_get_contact_list(self):
 		# First time from database
 		results = get_contact_list("_Test Supplier")

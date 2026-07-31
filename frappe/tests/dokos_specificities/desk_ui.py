@@ -1387,3 +1387,89 @@ class TestDokosListPagingAreaLayout(FrappeTestCase):
 			"@dokos: Load More belongs on the left; finding it in .level-right means the "
 			"upstream layout was ported back over d3260d1bf0.",
 		)
+
+
+class TestDokosGridPaginationButtons(FrappeTestCase):
+	"""@dokos: grid pagination disables its buttons at the range boundaries.
+
+	Origin facabdad3e (#40571 port) gave the fork its own pagination markup —
+	``get_pagination_elements()``, returning a jQuery array with First/Last controls —
+	plus ``update_pagination_buttons()``, which greys out First/Prev at page 1 and
+	Next/Last on the last page. Upstream has neither: it builds the whole strip in a
+	single ``get_pagination_html()`` template and leaves every button clickable.
+
+	The Espresso button migration (#41451, ported as f90659623e) replaced the fork's
+	function wholesale with upstream's ``get_pagination_html()`` — deleting
+	``get_pagination_elements()`` *and* ``update_pagination_buttons()`` while leaving all
+	three fork call sites in place (Mode A). ``render_pagination()`` then threw
+	``TypeError: this.get_pagination_elements is not a function`` on every grid holding
+	more rows than its page length, so the child table rendered no pagination strip at
+	all. The tell was the port's own diff being larger than the upstream PR's (-40 vs
+	-15 lines) — a botched conflict resolution, not a clean cherry-pick.
+
+	Two guards: the disabled-state behaviour itself, and a general dangling-call scan of
+	the module, which is what actually discriminates the rename.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/grid_pagination.js"
+		).read_text(encoding="utf-8")
+
+	def test_no_dangling_method_calls(self):
+		"""Every ``this.<method>()`` in the module resolves to a definition in the class.
+
+		This is the guard that catches the #41451 breakage: a port may freely rename
+		``get_pagination_elements`` to upstream's ``get_pagination_html``, but it may not
+		leave a call site pointing at a name that no longer exists.
+		"""
+		defined = set(re.findall(r"^\t([A-Za-z_][A-Za-z0-9_]*)\(", self.source, re.MULTILINE))
+		called = set(re.findall(r"\bthis\.([A-Za-z_][A-Za-z0-9_]*)\(", self.source))
+		dangling = sorted(called - defined)
+		self.assertEqual(
+			dangling,
+			[],
+			f"grid_pagination.js calls undefined method(s) {dangling} on `this` — a TypeError "
+			"on every paginated grid. A port that renames or replaces a pagination method must "
+			"update its call sites (see #41451, which dropped get_pagination_elements() and "
+			"update_pagination_buttons() but kept all three @dokos call sites).",
+		)
+
+	def test_update_pagination_buttons_is_defined_and_wired(self):
+		self.assertIn(
+			"update_pagination_buttons() {",
+			self.source,
+			"@dokos: update_pagination_buttons() greys out First/Prev at page 1 and Next/Last "
+			"on the last page. Upstream has no equivalent, so a button migration that adopts "
+			"upstream's get_pagination_html() must keep it.",
+		)
+		self.assertEqual(
+			len(re.findall(r"this\.update_pagination_buttons\(\)", self.source)),
+			2,
+			"@dokos: update_pagination_buttons() must be called from both render_pagination() "
+			"(initial state) and go_to_page() (after every page change). Dropping either leaves "
+			"the buttons stuck in a stale enabled/disabled state.",
+		)
+
+	def test_boundary_buttons_toggle_disabled(self):
+		"""All four navigation buttons take their disabled state from the page bounds."""
+		body = self.source.split("update_pagination_buttons() {", 1)[1].split("\n\t}", 1)[0]
+		for cls_name in ("first_page_button", "prev_page_button", "next_page_button", "last_page_button"):
+			self.assertIn(
+				f'this.{cls_name}.prop("disabled"',
+				body,
+				f"@dokos: {cls_name} must be disabled at the range boundary — otherwise it is a "
+				"clickable no-op, which is the upstream behaviour the fork deliberately changed.",
+			)
+
+	def test_first_and_last_page_controls_exist(self):
+		"""The fork ships First/Last jumps; the Espresso migration must keep both."""
+		for css_class in ("first-page", "last-page"):
+			self.assertIn(
+				f'css_class: "{css_class}"',
+				self.source,
+				f"@dokos: the .{css_class} control is bound in bind_pagination_events() — "
+				"dropping it from the markup leaves an unbound handler on an empty selector.",
+			)

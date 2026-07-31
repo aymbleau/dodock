@@ -88,6 +88,22 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(sorted(remaining), sorted(website_users))
 		self.assertLess(len(remaining), len(all_members))
 
+	def test_add_subscribers_reports_already_subscribed(self):  # @dokos
+		"""A second add of the same address must not silently report "0 subscribers added"."""
+		from frappe.email.doctype.email_group.email_group import add_subscribers
+
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Duplicate Subscriber"}).insert()
+		email = "duplicate.subscriber@example.com"
+
+		self.assertEqual(add_subscribers(email_group.name, [email]), 1)
+
+		frappe.clear_messages()
+		self.assertEqual(add_subscribers(email_group.name, [email]), 1)
+
+		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
+		self.assertIn("0 subscribers added", messages)
+		self.assertIn("1 already subscribed to this group", messages)
+
 	def test_welcome_url(self):
 		email_group = frappe.new_doc("Email Group")
 		email_group.title = "Test"

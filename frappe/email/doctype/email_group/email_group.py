@@ -146,6 +146,7 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 	welcome_email = frappe.get_doc("Email Template", template) if template else None
 
 	count = 0
+	already_subscribed = 0
 	for email in email_list:
 		email = email.strip()
 		parsed_email = validate_email_address(email, False)
@@ -160,11 +161,15 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 
 				count += 1
 			else:
-				pass
+				already_subscribed += 1
 		else:
 			frappe.msgprint(_("{0} is not a valid Email Address").format(email))
 
-	frappe.msgprint(_("{0} subscribers added").format(count))
+	messages = [_("{0} subscribers added").format(count)]
+	if already_subscribed:
+		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
+
+	frappe.msgprint("<br>".join(messages))
 
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 

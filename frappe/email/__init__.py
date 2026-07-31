@@ -95,37 +95,29 @@ def relink(name: str, reference_doctype: str | None = None, reference_name: str 
 def get_communication_doctype(
 	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: str | list | dict
 ):
-	# user_perms = frappe.utils.user.UserPermissions(frappe.session.user)
-	# user_perms.build_permissions()
-	# can_read = user_perms.can_read
 	import re  # @dokos
 
 	import frappe.permissions  # @dokos
-	from frappe.modules import load_doctype_module
 
-	com_doctypes = []
-	if len(txt) < 2:
-		for name in frappe.get_hooks("communication_doctypes"):
-			try:
-				module = load_doctype_module(name, suffix="_dashboard")
-				if hasattr(module, "get_data"):
-					for i in module.get_data()["transactions"]:
-						com_doctypes += i["items"]
-			except ImportError:
-				pass
-	else:
-		com_doctypes = [
-			d[0] for d in frappe.db.get_values("DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0})
-		]
+	# @dokos: read list comes from DocPerm/Custom DocPerm, not UserPermissions.can_read
+	# (upstream `frappe.get_user().get_can_read()`), which strips "User Cannot Search"
+	# doctypes and folds in DocShare grants. See dd6aae36b6.
+	can_read = frappe.permissions.get_doctypes_with_read()
 
-	can_read = frappe.permissions.get_doctypes_with_read()  # @dokos
-	results = []
+	com_doctypes = frappe.db.get_values(
+		"DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0}, pluck="name"
+	)
+
 	txt_lower = txt.lower().replace("%", "")
 
-	for dt in list(set(com_doctypes)):
-		if dt in can_read:
-			if re.search(re.escape(txt_lower) + ".*", _(dt), re.IGNORECASE):  # @dokos
-				results.append([dt])
+	# @dokos: keep filtering on `txt` — upstream #39479 dropped it, which turns the relink
+	# link field into an unfiltered dump of every doctype. Matching is done on the
+	# *translated* label so localised installs can search doctypes by their own language.
+	results = [
+		[dt]
+		for dt in set(com_doctypes)
+		if dt in can_read and re.search(re.escape(txt_lower) + ".*", _(dt), re.IGNORECASE)
+	]
 
 	return results
 

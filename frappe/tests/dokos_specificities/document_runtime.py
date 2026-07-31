@@ -503,6 +503,11 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 	leaving the call site (Mode A). ``add_sidebar_entry`` runs for every workspace with
 	sidebar items on every boot, so that is a ``NameError`` and an unusable desk for everyone.
 	Guarded as a pair: the call must resolve, and it must still normalize.
+
+	Recurred on ft-pr-41282 (setup-wizard URL hook): adding
+	``from frappe.desk.page.setup_wizard.setup_wizard import get_setup_wizard_url`` two lines
+	above re-wrote the neighbouring ``frappe.desk.utils`` import back to its upstream shape.
+	The import line now carries an inline ``# @dokos`` so the next edit of this block sees it.
 	"""
 
 	def test_legacy_item_type_is_degraded_to_section_break(self):

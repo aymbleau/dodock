@@ -226,16 +226,27 @@ class NotificationsView extends BaseNotificationsView {
 			.attr("title", __("Notifications"))
 			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
 
+		this.bell_indicator = this.parent.find(".desktop-notification-icon");
+		if (!this.bell_indicator.length) {
+			this.bell_indicator = this.parent
+				.closest(".body-sidebar")
+				?.find(".sidebar-notification .sidebar-item-icon");
+		}
+
 		this.setup_notification_listeners();
 
-		this.dropdown_items = [];
-		this.notifications_fetched = false;
 		this.unread_count = frappe.boot.notification_unread_count || 0;
-
-		if (this.settings && this.settings.seen == 0) {
-			this.toggle_notification_icon(false);
-		}
 		this.update_count_badge(this.unread_count);
+
+		this.get_notifications_list(this.max_length).then((r) => {
+			if (!r.message) return;
+			this.dropdown_items = r.message.notification_logs;
+			frappe.update_user_info(r.message.user_info);
+			this.render_notifications_dropdown();
+			if (this.settings.seen == 0 && this.dropdown_items.length > 0) {
+				this.toggle_notification_icon(false);
+			}
+		});
 	}
 
 	update_dropdown() {
@@ -389,8 +400,24 @@ class NotificationsView extends BaseNotificationsView {
 	}
 
 	toggle_notification_icon(seen) {
-		this.notifications_icon.find(".notifications-seen").toggle(seen);
-		this.notifications_icon.find(".notifications-unseen").toggle(!seen);
+		this.bell_indicator?.toggleClass("indicator blue", !seen);
+	}
+
+	update_count_badge(count) {
+		this.unread_count = count;
+		const $suffix = this.parent
+			.closest(".body-sidebar")
+			?.find(".sidebar-notification .sidebar-notification-count");
+		if (!$suffix?.length) return;
+
+		if (count > 0) {
+			$suffix
+				.text(count > 99 ? "99+" : count)
+				.attr("aria-label", __("{0} unread notifications", [count]))
+				.removeClass("hidden");
+		} else {
+			$suffix.removeAttr("aria-label").addClass("hidden");
+		}
 	}
 
 	update_count_badge(count) {
@@ -423,12 +450,14 @@ class NotificationsView extends BaseNotificationsView {
 	setup_notification_listeners() {
 		// REDESIGN-TODO: toggle icon indicator
 		frappe.realtime.on("notification", () => {
+			this.settings.seen = 0;
 			this.toggle_notification_icon(false);
 			this.update_count_badge(this.unread_count + 1);
 			this.update_dropdown();
 		});
 
 		frappe.realtime.on("indicator_hide", () => {
+			this.settings.seen = 1;
 			this.toggle_notification_icon(true);
 		});
 
@@ -452,7 +481,7 @@ class NotificationsView extends BaseNotificationsView {
 			}
 
 			this.toggle_seen(true);
-			if (this.notifications_icon.find(".notifications-unseen").is(":visible")) {
+			if (this.bell_indicator?.hasClass("indicator")) {
 				this.toggle_notification_icon(true);
 				frappe.call(
 					"frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide"
@@ -540,9 +569,7 @@ class EventsView extends BaseNotificationsView {
 				return `<a class="recent-item event" href="/desk/${frappe.router.slug(
 					this.calendar
 				)}/${frappe.utils.escape_html(event.name)}">
-					<div class="event-border" style="border-color: ${frappe.utils.escape_html(
-						event.color
-					)}"></div>
+					<div class="event-border" style="border-color: ${frappe.utils.escape_html(event.color)}"></div>
 					<div class="event-item">
 						<div class="event-subject">${frappe.utils.escape_html(
 							event.title || event[field_map["title"]]

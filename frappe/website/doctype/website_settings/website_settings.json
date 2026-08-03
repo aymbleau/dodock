@@ -20,7 +20,7 @@
   "misc_section",
   "app_name",
   "disable_signup",
-  "custom_signup",
+  "max_signups_per_minute",
   "show_footer_on_login",
   "column_break_9",
   "app_logo",
@@ -484,12 +484,10 @@
    "label": "Show footer on login"
   },
   {
-   "depends_on": "eval:!doc.disable_signup",
-   "fieldname": "custom_signup",
-   "fieldtype": "Link",
-   "label": "Custom signup form",
-   "options": "Web Form",
-   "description": "Must be a Web Form for DocType User containing all the required fields."
+   "default": "500",
+   "fieldname": "max_signups_per_minute",
+   "fieldtype": "Int",
+   "label": "Max signups per minute"
   }
  ],
  "icon": "fa fa-cog",
@@ -497,7 +495,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-07-01 14:44:11.211127",
+ "modified": "2026-08-03 19:30:06.656423",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Website Settings",

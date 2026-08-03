@@ -3,6 +3,7 @@
 **/doctype/*/*.json,frappe.gettext.extractors.doctype.extract
 **/desktop_icon/*.json,frappe.gettext.extractors.desktop_icon.extract
 **/workspace_sidebar/*.json,frappe.gettext.extractors.workspace_sidebar.extract
+**/module_sidebar/*/*.json,frappe.gettext.extractors.module_sidebar.extract
 **/workspace/*/*.json,frappe.gettext.extractors.workspace.extract
 **/number_card/*/*.json,frappe.gettext.extractors.number_card.extract
 **/dashboard_chart/*/*.json,frappe.gettext.extractors.dashboard_chart.extract

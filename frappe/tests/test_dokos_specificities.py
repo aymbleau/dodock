@@ -9,6 +9,30 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no runtime Python test.
 
+Migration manifest (patches.txt — the marker-less clobber)
+- Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
+  patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:
+  a backport written against another branch pastes that branch's whole list in and the
+  surplus entries name modules this branch does not ship. `bench migrate` then aborts
+  with ModuleNotFoundError *before* running the patch the change actually needed.
+  Origin: the v5-fix backport of the contact email fix (dokos/dodock!10262) added 13
+  v5-dev entries next to trim_contact_email_ids; 12 of them did not exist here.
+
+Contacts <-> Email Groups (fork-only card on the Contact form)
+- get_email_groups_for_contact / add_to_email_group / remove_from_email_group and the   -> HERE (TestDokosContactEmailGroupBinding)
+  EmailGroupsTable / EmailGroupCard classes in contact.js are fork-only (origin
+  dokos/dodock!9146) — upstream has no Email Groups card on Contact, so a verbatim
+  upstream port of contact.py or contact.js drops the whole feature silently.
+- Contact.validate() calls normalize_email_ids() BEFORE set_primary_email().            -> HERE (TestDokosContactEmailGroupBinding)
+  The three endpoints compare Contact Email.email_id against Email Group Member.email
+  verbatim and MariaDB ignores trailing spaces but not leading ones, so an untrimmed
+  child row makes the membership invisible and un-removable. The fork's old `.strip()`
+  inside set_primary_email() only covered the parent field; normalize_email_ids() now
+  trims every child row, which is what lets that `.strip()` go away. Reordering the two
+  calls — or dropping normalize_email_ids() as "redundant" — breaks the lookups again.
+- add_subscribers() reports the already-subscribed count separately (upstream swallows   -> HERE (TestDokosContactEmailGroupBinding)
+  it in a bare `else: pass` and always prints "0 subscribers added").
+
 Desk UI
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
@@ -2969,4 +2993,275 @@ class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
 			source,
 			"@dokos: Google reports rate limits and permission failures with the same 403 status; "
 			"only the reason differs. Treating a rate limit as 'gone' would cancel live events.",
+		)
+
+
+class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
+	"""@dokos: every entry in frappe/patches.txt must resolve on *this* branch.
+
+	patches.txt carries no ``@dokos`` marker, so it is clobbered exactly like DocType JSON:
+	a port or backport written against another branch pastes that branch's whole patch list
+	in, and the surplus entries name modules this branch does not ship. Nothing catches it
+	until ``bench migrate`` aborts with ModuleNotFoundError on a customer site — and it
+	aborts *before* running the patch the change actually needed.
+
+	Origin: the v5-fix backport of the contact email-normalisation fix (dokos/dodock!10262)
+	added 13 v5-dev entries alongside ``trim_contact_email_ids``; 12 of them
+	(rename_print_format_builder_beta_route, sync_installed_apps_to_site_config, the four
+	backfill_notification_* / backfill_list_layout_* patches, frappe.db.create_sequence_table,
+	migrate_workspace_sidebar_to_workspace, populate_workspace_sidebar_from_shortcuts,
+	workspace.patches.set_standard_flag, clear_if_owner_above_permlevel_zero,
+	migrate_classic_print_formats, rename_lucide_workspace_icons) do not exist here.
+
+	This guard resolves each entry the way ``execute_patch()`` does — module entries via
+	``frappe.get_attr("<module>.execute")``, ``execute:`` entries by static analysis of the
+	frappe attribute chains and imports they reference — without running any of them.
+	"""
+
+	@staticmethod
+	def _patch_entries() -> list[str]:
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		return [p for p in get_patches_from_app("frappe") if p and not p.startswith("finally:")]
+
+	def test_patch_entries_are_non_empty(self):
+		self.assertTrue(self._patch_entries(), "frappe/patches.txt should list patches.")
+
+	def test_module_patches_expose_an_execute_callable(self):
+		unresolvable = []
+
+		for entry in self._patch_entries():
+			if entry.startswith("execute:"):
+				continue
+
+			target = f"{entry.split(maxsplit=1)[0]}.execute"
+			try:
+				if not callable(frappe.get_attr(target)):
+					unresolvable.append(f"{entry} ({target} is not callable)")
+			except Exception as e:
+				unresolvable.append(f"{entry} ({type(e).__name__}: {e})")
+
+		self.assertEqual(
+			unresolvable,
+			[],
+			"@dokos: these frappe/patches.txt entries do not resolve on this branch, so "
+			"`bench migrate` aborts before reaching any later patch. They were most likely "
+			f"pasted in from another branch's patches.txt: {unresolvable}",
+		)
+
+	def test_inline_execute_patches_reference_existing_attributes(self):
+		import ast
+		import importlib
+
+		def resolve(parts: list[str]):
+			"""Resolve `frappe.<parts>`, importing submodules that are not yet loaded.
+
+			`bench migrate` imports much of frappe before running patches, so an entry like
+			`frappe.permissions.reset_perms(...)` works there even though `frappe.permissions`
+			is not an attribute of a freshly imported `frappe`.
+			"""
+			obj = frappe
+			for i, part in enumerate(parts):
+				try:
+					obj = getattr(obj, part)
+				except AttributeError:
+					# maybe it is an unimported submodule rather than a missing symbol
+					obj = importlib.import_module(".".join(["frappe", *parts[: i + 1]]))
+			return obj
+
+		unresolvable = []
+
+		for entry in self._patch_entries():
+			if not entry.startswith("execute:"):
+				continue
+
+			code = entry.split("execute:", 1)[1]
+			try:
+				tree = ast.parse(code)
+			except SyntaxError as e:
+				unresolvable.append(f"{entry} (SyntaxError: {e})")
+				continue
+
+			for node in ast.walk(tree):
+				# `from frappe.x.y import z`
+				if isinstance(node, ast.ImportFrom) and node.module:
+					try:
+						module = importlib.import_module(node.module)
+						for alias in node.names:
+							getattr(module, alias.name)
+					except Exception as e:
+						unresolvable.append(f"{entry} ({type(e).__name__}: {e})")
+					continue
+
+				# `frappe.a.b(...)` — resolve the attribute chain rooted at `frappe`
+				if not isinstance(node, ast.Attribute):
+					continue
+
+				parts = []
+				current = node
+				while isinstance(current, ast.Attribute):
+					parts.append(current.attr)
+					current = current.value
+				if not (isinstance(current, ast.Name) and current.id == "frappe"):
+					continue
+
+				parts.reverse()
+				try:
+					resolve(parts)
+				except (AttributeError, ImportError) as e:
+					unresolvable.append(f"{entry} ({type(e).__name__}: {e})")
+
+		self.assertEqual(
+			unresolvable,
+			[],
+			"@dokos: these inline `execute:` entries in frappe/patches.txt reference symbols "
+			"that do not exist on this branch, so `bench migrate` crashes on them: "
+			f"{unresolvable}",
+		)
+
+
+class TestDokosContactEmailGroupBinding(FrappeTestCase):
+	"""@dokos: the Contact <-> Email Group binding, and the address normalisation it needs.
+
+	`get_email_groups_for_contact` / `add_to_email_group` / `remove_from_email_group` and the
+	`EmailGroupsTable` / `EmailGroupCard` classes in contact.js are fork-only (origin
+	dokos/dodock!9146) — upstream frappe has no Email Groups card on the Contact form, so an
+	upstream port of contact.py or contact.js drops them wholesale with nothing to notice.
+
+	The behaviour they depend on is address normalisation: the three endpoints compare
+	`Contact Email.email_id` against `Email Group Member.email` verbatim, and MariaDB ignores
+	trailing spaces but not leading ones. `set_primary_email()` used to carry the fork's
+	`.strip()` on the *parent* field only; `normalize_email_ids()` now trims every child row
+	in `validate()` *before* `set_primary_email()` runs, which is what lets that `.strip()`
+	go away without a behaviour change. A refactor that reorders those two calls, or drops
+	`normalize_email_ids()` as "redundant", silently breaks every one of those lookups again.
+	"""
+
+	def test_contact_module_keeps_the_email_group_endpoints(self):
+		from frappe.contacts.doctype.contact import contact as contact_module
+
+		for name in (
+			"get_contact_email_ids",
+			"match_contact_email",
+			"get_email_groups_for_contact",
+			"add_to_email_group",
+			"remove_from_email_group",
+		):
+			self.assertTrue(
+				callable(getattr(contact_module, name, None)),
+				f"@dokos: contact.{name}() is a fork addition (dokos/dodock!9146) backing the "
+				"Email Groups card on the Contact form. contact.js calls it by name over "
+				"frappe.call — dropping it breaks the card at runtime, not at import.",
+			)
+
+	def test_contact_js_keeps_the_email_groups_card(self):
+		contact_js = Path(frappe.get_app_path("frappe")) / "contacts/doctype/contact/contact.js"
+		source = contact_js.read_text(encoding="utf-8")
+
+		for symbol in ("class EmailGroupsTable", "class EmailGroupCard"):
+			self.assertIn(
+				symbol,
+				source,
+				f"@dokos: {symbol} is fork-only (dokos/dodock!9146) and carries no upstream "
+				"equivalent; a verbatim upstream contact.js drops the Email Groups card.",
+			)
+
+	def test_normalize_email_ids_runs_before_set_primary_email(self):
+		"""The ordering is the contract — `set_primary_email` no longer strips on its own."""
+		source = inspect.getsource(frappe.get_doc({"doctype": "Contact"}).__class__.validate)
+
+		self.assertLess(
+			source.index("self.normalize_email_ids()"),
+			source.index("self.set_primary_email()"),
+			"@dokos: Contact.validate() must call normalize_email_ids() before "
+			"set_primary_email(). set_primary_email() copies the primary child row verbatim "
+			"into Contact.email_id, so an untrimmed child row propagates the whitespace up.",
+		)
+
+	def test_untrimmed_email_still_resolves_to_its_group_memberships(self):
+		from frappe.contacts.doctype.contact.contact import (
+			get_email_groups_for_contact,
+			match_contact_email,
+		)
+
+		email = "guarded.member@example.com"
+		contact = frappe.get_doc(
+			{"doctype": "Contact", "first_name": "Guarded Member", "status": "Open"}
+		)
+		contact.append("email_ids", {"email_id": f"  {email}  ", "is_primary": 1})
+		contact.flags.ignore_permissions = True
+		contact.insert()
+
+		self.assertEqual(
+			contact.email_ids[0].email_id,
+			email,
+			"@dokos: normalize_email_ids() must trim every Contact Email row on save.",
+		)
+		self.assertEqual(contact.email_id, email)
+
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Membership"}).insert()
+		frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": email}
+		).insert(ignore_permissions=True)
+
+		# a legacy row the patch has not reached yet must still resolve
+		frappe.db.set_value("Contact Email", contact.email_ids[0].name, "email_id", f" {email}")
+
+		self.assertEqual(
+			match_contact_email(contact.name, email.upper()),
+			email,
+			"@dokos: match_contact_email() must match on trimmed, case-insensitive addresses "
+			"so legacy untrimmed rows keep resolving.",
+		)
+		self.assertEqual(
+			[m.email_group for m in get_email_groups_for_contact(contact.name)],
+			[group.name],
+			"@dokos: an untrimmed Contact Email row must not hide the group membership — "
+			"MariaDB ignores trailing spaces but not leading ones.",
+		)
+
+	def test_add_to_email_group_matches_on_the_trimmed_address(self):
+		from frappe.contacts.doctype.contact.contact import add_to_email_group
+
+		email = "guarded.untrimmed@example.com"
+		contact = frappe.get_doc(
+			{"doctype": "Contact", "first_name": "Guarded Untrimmed", "status": "Open"}
+		)
+		contact.append("email_ids", {"email_id": email, "is_primary": 1})
+		contact.flags.ignore_permissions = True
+		contact.insert()
+
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Untrimmed"}).insert()
+		add_to_email_group(contact.name, group.name, f"  {email} ")
+
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": group.name, "email": email}),
+			"@dokos: add_to_email_group() must accept an untrimmed address — the Select in "
+			"contact.js is populated from Contact Email rows that may still be untrimmed.",
+		)
+
+		with self.assertRaises(
+			frappe.ValidationError,
+			msg="@dokos: add_to_email_group() must still reject an address the contact does not "
+			"own — trimming must not weaken that ownership check into a no-op.",
+		):
+			add_to_email_group(contact.name, group.name, "someone.else@example.com")
+
+	def test_add_subscribers_reports_the_already_subscribed_count(self):
+		from frappe.email.doctype.email_group.email_group import add_subscribers
+
+		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Duplicate"}).insert()
+		email = "guarded.duplicate@example.com"
+
+		add_subscribers(group.name, [email])
+		frappe.clear_messages()
+		add_subscribers(group.name, [email])
+
+		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
+		self.assertIn(
+			"already subscribed",
+			messages,
+			"@dokos: add_subscribers() must report the already-subscribed count. Upstream "
+			'swallows it in a bare `else: pass` and always prints "0 subscribers added", '
+			"which is what users saw when re-adding a contact from the Email Groups card.",
 		)

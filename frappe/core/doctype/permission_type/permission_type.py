@@ -97,6 +97,14 @@ class PermissionType(Document):
 			)
 			depends_on = f"eval:{frappe.as_json(all_doc_types)}.includes(doc.{field})"
 			frappe.db.set_value("Custom Field", existing, "depends_on", depends_on)
+
+			# @dokos: the column is created when the Custom Field is *inserted*, so a table
+			# that lost it stays broken as long as the field itself survives. Restore it.
+			# The cached column list survives a raw `DROP COLUMN`, so re-read the schema.
+			frappe.client_cache.delete_value(f"table_columns::tab{target}")
+			if not frappe.db.has_column(target, self.perm_type):
+				frappe.clear_cache(doctype=target)
+				frappe.db.updatedb(target)
 		else:
 			depends_on = f"eval:{frappe.as_json([self.doc_type])}.includes(doc.{field})"
 			create_custom_field(

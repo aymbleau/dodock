@@ -144,6 +144,7 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 	welcome_email = frappe.get_doc("Email Template", template) if template else None
 
 	count = 0
+	already_subscribed = 0  # @dokos
 	for email in email_list:
 		email = email.strip()
 		parsed_email = validate_email_address(email, False)
@@ -158,11 +159,18 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 
 				count += 1
 			else:
-				pass
+				already_subscribed += 1  # @dokos (upstream: `pass`)
 		else:
 			frappe.msgprint(_("{0} is not a valid Email Address").format(email))
 
-	frappe.msgprint(_("{0} subscribers added").format(count))
+	# @dokos: report the already-subscribed count separately. Upstream swallows that case in a
+	# bare `else: pass` and always prints "0 subscribers added", which is what users saw when
+	# re-adding a contact to a group from the Contact form's Email Groups card.
+	messages = [_("{0} subscribers added").format(count)]  # @dokos
+	if already_subscribed:  # @dokos
+		messages.append(_("{0} already subscribed to this group").format(already_subscribed))  # @dokos
+
+	frappe.msgprint("<br>".join(messages))  # @dokos
 
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 

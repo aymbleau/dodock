@@ -10,7 +10,7 @@ import frappe.share
 from frappe import _
 from frappe.desk.calendar import process_recurring_events
 from frappe.desk.doctype.notification_settings.notification_settings import (
-	is_email_notifications_enabled_for_type,
+	is_email_enabled_for_feature,
 )
 from frappe.desk.recurrence import (
 	INSTANCE_ID_FORMAT,
@@ -509,7 +509,7 @@ def send_event_digest():
 	users = [
 		user
 		for user in get_enabled_system_users()
-		if is_email_notifications_enabled_for_type(user.name, "Event Reminders")
+		if is_email_enabled_for_feature(user.name, "enable_email_event_reminders")
 	]
 
 	for user in users:
@@ -804,20 +804,17 @@ class EventGCalSync(GoogleCalendarSyncController):
 		if master.rrule:
 			# Unbounded series: a single row expanded on the fly, so the occurrence can only
 			# be suppressed by excluding it from the expansion.
-			instance_id = (
-				find_occurrence_id(
-					{
-						"starts_on": master.starts_on,
-						"ends_on": master.ends_on,
-						"rrule": master.rrule,
-					},
-					occurrence_start,
-					"starts_on",
-					"ends_on",
-					"rrule",
-				)
-				or to_instance_id(occurrence_start)
-			)
+			instance_id = find_occurrence_id(
+				{
+					"starts_on": master.starts_on,
+					"ends_on": master.ends_on,
+					"rrule": master.rrule,
+				},
+				occurrence_start,
+				"starts_on",
+				"ends_on",
+				"rrule",
+			) or to_instance_id(occurrence_start)
 
 			excluded = add_excluded_occurrence(master.excluded_occurrences, instance_id)
 			if excluded != (master.excluded_occurrences or ""):
@@ -851,9 +848,7 @@ class EventGCalSync(GoogleCalendarSyncController):
 		if not master.rrule_group:
 			return None
 
-		name = frappe.db.exists(
-			"Event", {"rrule_group": master.rrule_group, "starts_on": occurrence_start}
-		)
+		name = frappe.db.exists("Event", {"rrule_group": master.rrule_group, "starts_on": occurrence_start})
 		return frappe.get_doc("Event", name) if name else None
 
 	@staticmethod

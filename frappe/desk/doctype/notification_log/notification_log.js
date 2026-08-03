@@ -9,10 +9,11 @@ frappe.ui.form.on("Notification Log", {
 			frm.get_field("attachment_link").$wrapper.empty();
 		}
 
-		if (frm.doc.email_content?.includes?.("dodock-block-editor--readonly")) {
-			// Remove quill editor styles
-			frm.get_field("email_content")?.disp_area?.firstChild?.classList.remove("ql-editor");
-		}
+		// `app` is auto-derived on insert but editable; load the installed-app list at runtime
+		// (same pattern as Module Def.app_name) so the field and standard filter show app names.
+		frappe.xcall("frappe.core.doctype.module_def.module_def.get_installed_apps").then((r) => {
+			frm.set_df_property("app", "options", JSON.parse(r));
+		});
 	},
 
 	open_reference_document: function (frm) {

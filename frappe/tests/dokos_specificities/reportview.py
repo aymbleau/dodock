@@ -5,6 +5,8 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -47,4 +49,55 @@ class TestDokosListDashboardData(FrappeTestCase):
 			dict,
 			"@dokos: get_list_dashboard_data must return a {group_value: {count, ...}} mapping "
 			"consumed by list_dashboard.js.",
+		)
+
+
+class TestDokosBulkDeleteSuccessMessage(FrappeTestCase):
+	"""The bulk-delete success msgprint must stay translatable *and* translate the doctype name.
+
+	Upstream builds it from an f-string (origin) then, in #41522, from a `{0}/{1}` template with a
+	raw `doctype`. Dokos fixed the same line earlier (760e41678e) with two differences that both
+	matter on a French desk:
+
+	* `_(doctype)` — the doctype label is translated, like the progress title a few lines above
+	  (`_("Deleting {0}").format(_(doctype))`); without it a French user reads
+	  "0 enregistrement(s) supprimé(s) du type de document ToDo".
+	* the msgid keeps the `{}` placeholders it was extracted with — `frappe/locale/fr.po` carries
+	  `msgid "Deleted {} records from {} doctype"`, so switching to `{0}/{1}` orphans the entry
+	  and the message falls back to English.
+
+	Porting #41522 (commit 133e72b0b8) took upstream's line verbatim, dropping both along with the
+	`# @dokos` marker — Mode B: it compiles, the delete works, only the confirmation regresses.
+	"""
+
+	def test_success_message_translates_doctype_and_keeps_msgid(self):
+		from frappe.desk import reportview
+
+		msgids = []
+		messages = []
+
+		def fake_translate(msg, *args, **kwargs):
+			msgids.append(msg)
+			return {"ToDo": "Tâche"}.get(msg, msg)
+
+		# empty item list: no document is touched, the loop is skipped and delete_bulk goes
+		# straight to the success branch we are guarding.
+		with (
+			patch.object(reportview, "_", fake_translate),
+			patch.object(frappe, "msgprint", lambda msg, **kwargs: messages.append(msg)),
+		):
+			reportview.delete_bulk("ToDo", [])
+
+		self.assertIn(
+			"Deleted {} records from {} doctype",
+			msgids,
+			"@dokos: the bulk-delete success msgid must keep its `{}` placeholders — it is the "
+			"msgid extracted in frappe/locale/*.po; renumbering it to {0}/{1} orphans every "
+			"existing translation.",
+		)
+		self.assertEqual(
+			messages,
+			["Deleted 0 records from Tâche doctype"],
+			"@dokos: the bulk-delete success message must interpolate `_(doctype)`, not the raw "
+			"doctype name, so the doctype label is translated like in the progress title above.",
 		)

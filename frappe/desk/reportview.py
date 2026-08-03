@@ -874,7 +874,10 @@ def delete_bulk(doctype, items):
 		return undeleted_items
 
 	frappe.msgprint(
-		_("Deleted {0} records from {1} doctype").format(len(items), doctype),
+		# @dokos: the doctype name is translated (like the progress title above) and the msgid keeps
+		# the `{}` placeholders it was extracted with, so the existing locale entries keep matching
+		# (added in 760e41678e).
+		_("Deleted {} records from {} doctype").format(len(items), _(doctype)),  # @dokos
 		realtime=True,
 		title=_("Bulk Operation Successful"),
 	)

@@ -5,6 +5,7 @@
 import getpass
 
 import frappe
+from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.desk.doctype.notification_type.notification_type import install_notification_types
 from frappe.email.doctype.notification.notification import install_notification_templates
 from frappe.geo.doctype.country.country import import_country_and_currency
@@ -56,6 +57,8 @@ def after_install():
 	_clear_test_log()
 
 	add_standard_navbar_items()
+
+	update_domains()
 
 	# standard notification types (must precede templates: the Notification
 	# `notification_type` field defaults to "Alert", so templates link to it)

@@ -21,6 +21,7 @@ class NotificationSettings(Document):
 		)
 		from frappe.types import DF
 
+		default_calendar: DF.Literal
 		email_notification_types: DF.TableMultiSelect[NotificationTypePreference]
 		enable_email_assignment: DF.Check
 		enable_email_event_reminders: DF.Check

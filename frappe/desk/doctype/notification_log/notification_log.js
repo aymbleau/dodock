@@ -9,6 +9,14 @@ frappe.ui.form.on("Notification Log", {
 			frm.get_field("attachment_link").$wrapper.empty();
 		}
 
+		// @dokos: email_content rendered by the dodock block editor carries its own markup;
+		// the Quill `ql-editor` class Frappe puts on the display area double-styles it.
+		// See frappe/utils/block_editor/block_editor_render.py (dodock-block-editor--readonly).
+		if (frm.doc.email_content?.includes?.("dodock-block-editor--readonly")) {
+			// Remove quill editor styles
+			frm.get_field("email_content")?.disp_area?.firstChild?.classList.remove("ql-editor");
+		}
+
 		// `app` is auto-derived on insert but editable; load the installed-app list at runtime
 		// (same pattern as Module Def.app_name) so the field and standard filter show app names.
 		frappe.xcall("frappe.core.doctype.module_def.module_def.get_installed_apps").then((r) => {

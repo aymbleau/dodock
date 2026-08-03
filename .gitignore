@@ -199,3 +199,9 @@ cypress/videos
 .aider*
 # Playwright AI
 .playwright-mcp
+
+# Translations
+frappe/locale/main.pot
+
+# Allow-list
+!frappe/public/js/lib

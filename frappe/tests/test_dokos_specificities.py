@@ -17,6 +17,33 @@ Migration manifest (patches.txt — the marker-less clobber)
   with ModuleNotFoundError *before* running the patch the change actually needed.
   Origin: the v5-fix backport of the contact email fix (dokos/dodock!10262) added 13
   v5-dev entries next to trim_contact_email_ids; 12 of them did not exist here.
+- The fork's own v16 patches must stay *listed*: resolvability only catches surplus     -> HERE (TestDokosPatchesTxtIsResolvable)
+  entries, never removals. The v16 notification-panel port (PR #41513) pasted develop's
+  tail over this branch's and dropped populate_email_group_member_contact_user /
+  remove_empty_navbar_settings / trim_contact_email_ids — they simply never run.
+
+DocType layout integrity (field_order — the other marker-less clobber)
+- Every field defined by the ported notification doctypes stays reachable in            -> HERE (TestDokosDocTypeFieldOrderIntegrity)
+  field_order, with no duplicate and no undefined entry. Pasting upstream's field_order
+  over the fork's leaves fork-only field *definitions* behind while removing them from
+  the layout: never rendered, never saved, and any `frm.fields_dict.<name>` JS throws.
+  Origin: PR #41513 dropped default_calendar from Notification Settings and, on
+  Notification, swapped col_break_1 for an undefined section_break_9 while listing
+  sender / sender_email / send_system_notification twice.
+- Notification Settings keeps `default_calendar` (fed by the @dokos                     -> HERE (TestDokosNotificationSettingsDefaultCalendar)
+  get_calendar_options endpoint); the desk bell reads it to choose which calendar
+  doctype the Events panel lists — the fork ships several, upstream only "Event".
+- Notification.subject stays visible/mandatory for the fork's "External Collaboration   -> HERE (TestDokosNotificationExternalCollaboration)
+  Tool" channel, and the Message section keeps its collapsible + document_type/event
+  visibility rule (origin b9658f877d). PR #41513 pasted upstream's `['Email', 'Slack']`
+  and `doc.channel != 'System Notification'` over both.
+- Notification Log form strips Quill's ql-editor class off dodock-block-editor content  -> HERE (TestDokosNotificationLogBlockEditorStyles)
+  -> also inline // @dokos in frappe/desk/doctype/notification_log/notification_log.js
+
+Install-time setup
+- after_install() still calls update_domains(): after_migrate only covers upgrading      -> HERE (TestDokosAfterInstallUpdatesDomains)
+  sites, so replacing (rather than extending) the call leaves fresh sites with no
+  Domain Settings — silently, since nothing raises. Origin: PR #41513.
 
 Contacts <-> Email Groups (fork-only card on the Contact form)
 - get_email_groups_for_contact / add_to_email_group / remove_from_email_group and the   -> HERE (TestDokosContactEmailGroupBinding)
@@ -1397,6 +1424,57 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			any(f.get("fieldname") == "incoming_webhook_url" for f in meta["fields"]),
 			"@dokos: the Notification doctype must keep the 'incoming_webhook_url' field "
 			"(Link to 'Incoming Webhook URL'), not Slack's 'slack_webhook_url'.",
+		)
+
+	def test_subject_visibility_uses_the_dokos_channel_name(self):
+		"""`subject` must be shown/mandatory for the fork's channel, not upstream's 'Slack'.
+
+		The channel *option* guard above only covers the Select options; the `subject` field's
+		own depends_on / mandatory_depends_on names the channel too. The v16 notification-panel
+		port (PR #41513) pasted upstream's `in_list(['Email', 'Slack'], doc.channel)` over the
+		fork's list — 'Slack' is not a channel here, so Subject silently disappeared (and stopped
+		being mandatory) on every "External Collaboration Tool" notification.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		subject = next(f for f in meta["fields"] if f.get("fieldname") == "subject")
+
+		for prop in ("depends_on", "mandatory_depends_on"):
+			expression = subject.get(prop) or ""
+			self.assertIn(
+				"External Collaboration Tool",
+				expression,
+				f"@dokos: Notification.subject.{prop} must name the fork's "
+				f"'External Collaboration Tool' channel, got {expression!r}.",
+			)
+			self.assertNotIn(
+				"'Slack'",
+				expression,
+				f"@dokos: Notification.subject.{prop} names upstream's 'Slack' channel, which "
+				"does not exist in the fork — Subject is hidden for every webhook notification.",
+			)
+
+	def test_message_section_keeps_the_dokos_visibility_rule(self):
+		"""The Message section stays collapsible and hidden until document_type + event are set.
+
+		Origin: b9658f877d "fix(notification): show alert fields after setting document type".
+		The v16 port replaced the whole rule with upstream's `doc.channel != 'System
+		Notification'`, so the Message section reappeared on a blank new Notification.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		message_sb = next(f for f in meta["fields"] if f.get("fieldname") == "message_sb")
+
+		self.assertTrue(
+			message_sb.get("collapsible"),
+			"@dokos: the Notification 'Message' section must stay collapsible.",
+		)
+		expression = message_sb.get("depends_on") or ""
+		self.assertIn(
+			"doc.document_type && doc.event",
+			expression,
+			"@dokos: the Notification 'Message' section must stay hidden until both "
+			f"document_type and event are set, got {expression!r}.",
 		)
 
 
@@ -3117,6 +3195,204 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 			"@dokos: these inline `execute:` entries in frappe/patches.txt reference symbols "
 			"that do not exist on this branch, so `bench migrate` crashes on them: "
 			f"{unresolvable}",
+		)
+
+	def test_branch_patches_are_not_dropped_by_a_port(self):
+		"""The fork's own v16 patches must stay listed.
+
+		Resolvability (above) only catches *surplus* entries. The v16 notification-panel port
+		(PR #41513) pasted develop's tail over this branch's, which also *removed* three fork
+		patches — they simply never run on an upgrading site, silently leaving the data they
+		fix unmigrated. Nothing errors, so only this guard notices.
+		"""
+		entries = set(self._patch_entries())
+		required = [
+			"frappe.patches.v16_0.populate_email_group_member_contact_user",
+			"frappe.patches.v16_0.remove_empty_navbar_settings",
+			"frappe.patches.v16_0.trim_contact_email_ids",
+		]
+
+		missing = [p for p in required if p not in entries]
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: these patches are shipped by this branch but no longer listed in "
+			f"frappe/patches.txt, so they never run on an upgrading site: {missing}",
+		)
+
+
+class TestDokosDocTypeFieldOrderIntegrity(FrappeTestCase):
+	"""Every field of the ported notification doctypes stays reachable in `field_order`.
+
+	A DocType JSON carries no ``@dokos`` marker, so a port that pastes upstream's
+	``field_order`` over the fork's drops fork-only fields from the layout while leaving their
+	definitions behind. The field is then never rendered and never saved, and any JS that
+	reaches for it via ``frm.fields_dict.<name>`` throws — while a plain JSON diff review reads
+	as a harmless reordering.
+
+	Origin: the v16 notification-panel port (PR #41513) dropped ``section_break_9`` +
+	``default_calendar`` from Notification Settings (see
+	``TestDokosNotificationSettingsDefaultCalendar``) and, on Notification, replaced
+	``col_break_1`` with a ``section_break_9`` that has no definition while duplicating
+	``sender`` / ``sender_email`` / ``send_system_notification`` into the layout twice.
+	"""
+
+	DOCTYPE_PATHS: ClassVar[list[str]] = [
+		"email/doctype/notification/notification.json",
+		"desk/doctype/notification_settings/notification_settings.json",
+		"desk/doctype/notification_log/notification_log.json",
+	]
+
+	# `filters_section` predates this guard: it is defined but deliberately unordered.
+	KNOWN_UNORDERED: ClassVar[set[str]] = {"filters_section"}
+
+	def _load(self, relative_path):
+		path = Path(frappe.get_app_path("frappe")) / relative_path
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_field_order_has_no_undefined_entries(self):
+		for relative_path in self.DOCTYPE_PATHS:
+			with self.subTest(doctype=relative_path):
+				meta = self._load(relative_path)
+				defined = {f["fieldname"] for f in meta["fields"]}
+				undefined = [f for f in meta["field_order"] if f not in defined]
+				self.assertEqual(
+					undefined,
+					[],
+					f"@dokos: {relative_path} lists fields in `field_order` that it does not "
+					f"define — pasted in from another branch's layout: {undefined}",
+				)
+
+	def test_every_defined_field_is_ordered(self):
+		for relative_path in self.DOCTYPE_PATHS:
+			with self.subTest(doctype=relative_path):
+				meta = self._load(relative_path)
+				ordered = set(meta["field_order"])
+				orphans = [
+					f["fieldname"]
+					for f in meta["fields"]
+					if f["fieldname"] not in ordered and f["fieldname"] not in self.KNOWN_UNORDERED
+				]
+				self.assertEqual(
+					orphans,
+					[],
+					f"@dokos: {relative_path} defines fields that no longer appear in "
+					f"`field_order`, so they are never rendered or saved: {orphans}",
+				)
+
+	def test_field_order_has_no_duplicates(self):
+		for relative_path in self.DOCTYPE_PATHS:
+			with self.subTest(doctype=relative_path):
+				meta = self._load(relative_path)
+				duplicates = [name for name, count in Counter(meta["field_order"]).items() if count > 1]
+				self.assertEqual(
+					duplicates,
+					[],
+					f"@dokos: {relative_path} lists these fields twice in `field_order`, a sign "
+					f"an upstream layout block was pasted over the fork's: {duplicates}",
+				)
+
+
+class TestDokosNotificationSettingsDefaultCalendar(FrappeTestCase):
+	"""Notification Settings keeps the dokos `default_calendar` field.
+
+	``get_calendar_options()`` (``# @dokos``) feeds this Select, ``notification_settings.js``
+	assigns straight into ``frm.fields_dict.default_calendar.df.options``, and the desk bell
+	reads ``this.settings.default_calendar || "Event"`` to pick which calendar doctype the
+	Events panel lists — the fork ships several, upstream only ``Event``.
+
+	The v16 notification-panel port (PR #41513) dropped ``default_calendar`` (and its
+	``section_break_9``) from ``field_order`` while leaving both definitions in place: the
+	field stopped rendering, the JS threw on ``.df`` of undefined, and the panel silently
+	fell back to ``Event`` for everyone.
+	"""
+
+	def _meta(self):
+		path = (
+			Path(frappe.get_app_path("frappe"))
+			/ "desk/doctype/notification_settings/notification_settings.json"
+		)
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_default_calendar_is_rendered(self):
+		meta = self._meta()
+		self.assertIn(
+			"default_calendar",
+			meta["field_order"],
+			"@dokos: Notification Settings must keep `default_calendar` in `field_order` — "
+			"notification_settings.js sets `frm.fields_dict.default_calendar.df.options` and "
+			"throws when the field is not rendered.",
+		)
+		self.assertTrue(
+			any(f["fieldname"] == "default_calendar" for f in meta["fields"]),
+			"@dokos: the `default_calendar` field definition was removed.",
+		)
+
+	def test_calendar_options_endpoint_is_whitelisted(self):
+		from frappe.desk.doctype.notification_settings import notification_settings
+
+		self.assertIn(
+			notification_settings.get_calendar_options,
+			frappe.whitelisted,
+			"@dokos: get_calendar_options() must stay whitelisted — notification_settings.js "
+			"calls it to populate the `default_calendar` options.",
+		)
+
+
+class TestDokosNotificationLogBlockEditorStyles(FrappeTestCase):
+	"""The Notification Log form strips Quill styling off block-editor content.
+
+	``block_editor_render.py`` wraps rendered Block Editor output in
+	``.dodock-block-editor--readonly``; Frappe's Text Editor display area also carries Quill's
+	``ql-editor`` class, which double-styles it. ``notification_log.js`` removes that class
+	when the content came from the block editor.
+
+	This is JS behaviour with no Python entry point, so the durable guard is the inline
+	``// @dokos`` marker in the file — asserted here because the v16 notification-panel port
+	(PR #41513) deleted the whole block while adding its own `refresh` logic.
+	"""
+
+	def test_refresh_still_strips_the_quill_class(self):
+		path = Path(frappe.get_app_path("frappe")) / "desk/doctype/notification_log/notification_log.js"
+		source = path.read_text(encoding="utf-8")
+
+		self.assertIn(
+			"dodock-block-editor--readonly",
+			source,
+			"@dokos: notification_log.js must keep the block-editor branch — Block Editor "
+			"notification content renders with Quill styles bleeding into it.",
+		)
+		self.assertIn(
+			'classList.remove("ql-editor")',
+			source,
+			"@dokos: notification_log.js must still remove the `ql-editor` class from block-editor content.",
+		)
+
+
+class TestDokosAfterInstallUpdatesDomains(FrappeTestCase):
+	"""`after_install` still calls `update_domains()`.
+
+	A fresh site needs Domain Settings materialised at install time; ``after_migrate`` only
+	covers sites that upgrade. The v16 notification-panel port (PR #41513) replaced the
+	``update_domains()`` call *and* its import with ``install_notification_types()`` rather
+	than adding alongside, so new sites came up with no domains configured — nothing raises,
+	the data is simply absent.
+	"""
+
+	def test_update_domains_is_called(self):
+		from frappe.utils import install
+
+		source = inspect.getsource(install.after_install)
+		self.assertIn(
+			"update_domains()",
+			source,
+			"@dokos: frappe.utils.install.after_install() must call update_domains() — a fresh "
+			"site otherwise starts with no Domain Settings.",
+		)
+		self.assertTrue(
+			callable(getattr(install, "update_domains", None)),
+			"@dokos: the update_domains import was dropped from frappe/utils/install.py, so the "
+			"call raises NameError during install.",
 		)
 
 

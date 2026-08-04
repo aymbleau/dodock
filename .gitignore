@@ -197,6 +197,8 @@ cypress/videos
 .helix/
 # Aider AI Chat
 .aider*
+# Playwright AI
+.playwright-mcp
 
 # Translations
 frappe/locale/main.pot

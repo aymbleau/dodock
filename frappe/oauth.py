@@ -2,9 +2,9 @@ import base64
 import binascii
 import datetime
 import hashlib
-import hmac  # @dokos: also used by the client_credentials grant in validate_grant_type
+import hmac
 import re
-from urllib.parse import unquote_plus, urljoin
+from urllib.parse import unquote_plus, urljoin, urlparse
 
 from oauthlib.common import Request
 from oauthlib.openid import RequestValidator
@@ -99,10 +99,7 @@ class OAuthWebRequestValidator(RequestValidator):
 		frappe.db.commit()
 
 	def authenticate_client(self, request: Request, *args, **kwargs) -> bool | None:
-		try:
-			basic_credentials = self.get_basic_auth_credentials(request)
-		except ValueError:
-			return False
+		basic_credentials = self.get_basic_auth_credentials(request)
 		if basic_credentials and (
 			request.client_secret or (request.client_id and basic_credentials[0] != request.client_id)
 		):
@@ -125,27 +122,24 @@ class OAuthWebRequestValidator(RequestValidator):
 		except frappe.DoesNotExistError:
 			return False
 
-		if client.token_endpoint_auth_method == "None":
-			if basic_credentials or request.client_secret:
-				return False
-			request.client_id = client.client_id
-			request.client = client.as_dict()
-			return True
-
 		if client.token_endpoint_auth_method == "Client Secret Basic":
 			if not basic_credentials or basic_credentials[0] != client.client_id:
 				return False
 			client_secret = basic_credentials[1]
 		elif client.token_endpoint_auth_method == "Client Secret Post":
-			if basic_credentials or not request.client_id or not request.client_secret:
+			if basic_credentials:
 				return False
 			client_secret = request.client_secret
+		elif client.token_endpoint_auth_method == "None":
+			if basic_credentials or request.client_secret:
+				return False
+			request.client_id = client.client_id
+			request.client = client.as_dict()
+			return True
 		else:
 			return False
 
-		if not client_secret or not hmac.compare_digest(
-			client_secret.encode("utf-8"), client.client_secret.encode("utf-8")
-		):
+		if not client_secret or not hmac.compare_digest(client_secret, client.client_secret):
 			return False
 
 		request.client_id = client.client_id
@@ -155,17 +149,13 @@ class OAuthWebRequestValidator(RequestValidator):
 	@staticmethod
 	def get_basic_auth_credentials(request: Request) -> tuple[str, str] | None:
 		scheme, _, credentials = request.headers.get("Authorization", "").partition(" ")
-		if scheme.lower() != "basic":
+		if scheme.lower() != "basic" or not credentials:
 			return None
 		try:
-			if not credentials:
-				raise ValueError
 			client_id, client_secret = base64.b64decode(credentials, validate=True).decode().split(":", 1)
-			if any(re.search(r"%(?![0-9a-fA-F]{2})", value) for value in (client_id, client_secret)):
-				raise ValueError
-			return unquote_plus(client_id, errors="strict"), unquote_plus(client_secret, errors="strict")
 		except (binascii.Error, UnicodeDecodeError, ValueError):
-			raise ValueError("Malformed Basic credentials") from None
+			return None
+		return unquote_plus(client_id), unquote_plus(client_secret)
 
 	def authenticate_client_id(self, client_id, request, *args, **kwargs):
 		# Unreachable while `client_authentication_required` is oauthlib's default (always True):

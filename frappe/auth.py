@@ -624,7 +624,6 @@ def validate_auth():
 	Authenticate and sets user for the request.
 	"""
 	authorization_header = frappe.get_request_header("Authorization", "").split(" ")
-	user_before_auth = frappe.session.user
 	oauth_client_auth = _is_oauth_client_auth(authorization_header)
 
 	if len(authorization_header) == 2:
@@ -666,6 +665,19 @@ def _is_oauth_client_auth(authorization_header) -> bool:
 	}
 	return bool(
 		client_auth_methods & {frappe.request.path.removesuffix("/").rpartition("/")[2], frappe.form_dict.cmd}
+	)
+
+
+def _is_oauth_client_auth(authorization_header):
+	from frappe.integrations.oauth2 import ENDPOINTS
+
+	path = frappe.request.path
+	return (
+		len(authorization_header) == 2
+		and authorization_header[0].lower() == "basic"
+		and (
+			path.startswith(ENDPOINTS["token_endpoint"]) or path.startswith(ENDPOINTS["revocation_endpoint"])
+		)
 	)
 
 

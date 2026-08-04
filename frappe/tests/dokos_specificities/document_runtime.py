@@ -794,3 +794,58 @@ class TestDokosDocumentFollowThrowFeedback(FrappeTestCase):
 			"@dokos: the sidebar Follow button must pass `throw: true` — it is the only caller "
 			"that activates the user-feedback toasts, and without it a refused follow is silent.",
 		)
+
+
+class TestDokosDraftNameClientRename(FrappeTestCase):
+	"""@dokos: `_draft_name` must drive the client-side rename of `name_after_submit` docs.
+
+	Dodock's ``name_after_submit`` renames a document server-side inside ``db_insert``/
+	``db_update`` (document.py, ``# @dokos``), so the save response carries the *new* name
+	and no ``localname`` — the desk would otherwise keep the document filed under its stale
+	draft key in ``locals`` and never fire the ``rename`` event. Origin 369f7d0034 wired the
+	two halves together: ``BaseDocument.as_dict()`` ships ``_draft_name`` in the response and
+	``frappe.model.sync()`` copies it onto ``d.localname`` so ``rename_after_save()`` runs.
+
+	The print-format namespacing port (#39414) dropped the client half: upstream added an
+	``if (d.doctype === "Print Format")`` branch at exactly the position the ``// @dokos``
+	``_draft_name`` block occupied, and the port took the upstream hunk wholesale instead of
+	adding alongside (Mode A — no marker survived, nothing references the field client-side
+	any more, and the breakage only shows on submitting a ``name_after_submit`` doctype).
+	Guarded as a pair so the producer and its only consumer cannot drift apart again.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.sync_js = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/model/sync.js").read_text(
+			encoding="utf-8"
+		)
+
+	def test_sync_promotes_draft_name_to_localname(self):
+		self.assertRegex(
+			self.sync_js,
+			r"if \(d\._draft_name\) \{\s*\n\s*d\.localname = d\._draft_name;",
+			"@dokos: frappe.model.sync() must copy `_draft_name` onto `localname` — it is the "
+			"only signal that a `name_after_submit` doctype was renamed server-side on submit.",
+		)
+
+	def test_draft_name_promotion_runs_before_rename_after_save(self):
+		draft = self.sync_js.index("d.localname = d._draft_name;")
+		rename = self.sync_js.index("frappe.model.rename_after_save(d, i);")
+		self.assertLess(
+			draft,
+			rename,
+			"@dokos: the `_draft_name` block must stay *above* the `if (d.localname)` check — "
+			"after it, `localname` is set too late and rename_after_save() never runs.",
+		)
+
+	def test_draft_name_is_shipped_to_the_client(self):
+		doc = frappe.new_doc("ToDo", description="draft name guard")
+		doc.name = "SUB-0001"
+		doc._draft_name = "DRAFT-0001"
+		self.assertEqual(
+			doc.as_dict().get("_draft_name"),
+			"DRAFT-0001",
+			"@dokos: as_dict() must keep `_draft_name` among the private properties sent to "
+			"the client, otherwise sync.js has nothing to rename from.",
+		)

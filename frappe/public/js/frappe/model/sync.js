@@ -31,8 +31,15 @@ Object.assign(frappe.model, {
 					frappe.meta.sync(d);
 				}
 
+				if (d.doctype === "Print Format") {
+					frappe.model.sync_print_format_for_meta(d);
+				}
+
+				// @dokos: `name_after_submit` doctypes are renamed server-side on submit, so the
+				// response carries no `localname`. `_draft_name` holds the pre-submit name and
+				// stands in for it, otherwise the client keeps the doc under its stale draft key
+				// in `locals` and never fires the `rename` event. Introduced by 369f7d0034.
 				if (d._draft_name) {
-					// @dokos
 					d.localname = d._draft_name;
 				}
 
@@ -44,6 +51,19 @@ Object.assign(frappe.model, {
 
 		frappe.model.sync_docinfo(r);
 		return r.docs;
+	},
+
+	sync_print_format_for_meta: function (doc) {
+		if (!locals[":Print Format"]) locals[":Print Format"] = {};
+
+		if (doc.docstatus < 2 && !cint(doc.disabled)) {
+			locals[":Print Format"][doc.name] = {
+				...doc,
+				doctype: ":Print Format",
+			};
+		} else {
+			delete locals[":Print Format"][doc.name];
+		}
 	},
 
 	rename_after_save: (d, i) => {

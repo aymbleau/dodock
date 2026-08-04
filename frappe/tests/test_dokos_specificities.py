@@ -341,6 +341,15 @@ Document lifecycle (data integrity / NF203 sealing)
   clicking Follow on an unfollowable document silently did nothing. Restored on top of
   the port's intent (the endpoint still refuses to follow on behalf of another user);
   guarded as a pair, endpoint parameter + JS call site.
+- `name_after_submit` doctypes are renamed server-side on submit, so the save response    -> HERE (TestDokosDraftNameClientRename)
+  carries the new name and no `localname`. `BaseDocument.as_dict()` ships `_draft_name`
+  (`# @dokos: Name after submit`) and `frappe.model.sync()` copies it onto `d.localname`
+  so `rename_after_save()` re-keys `locals` and fires the `rename` event (origin
+  369f7d0034). The print-format namespacing port #39414 added upstream's
+  `if (d.doctype === "Print Format")` branch at exactly the position the `// @dokos`
+  `_draft_name` block occupied and took the hunk wholesale (Mode A) -> submitting such a
+  doctype left the desk holding the document under its stale draft key. Restored +
+  re-tagged in model/sync.js; guarded as a pair, producer + its only consumer.
 
 Site bootstrap (new-site output)
 - get_system_settings() returns early for the `frappe.flags.in_install_db` window        -> HERE (TestDokosSystemSettingsDuringBootstrap)
@@ -942,7 +951,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSystemSettingsDuringBootstrap,
                           TestDokosSidebarEntryVisibility,
                           TestDokosSidebarItemTypeNormalization,
-                          TestDokosDesktopPageDefaultsToApps
+                          TestDokosDesktopPageDefaultsToApps,
+                          TestDokosDraftNameClientRename
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
@@ -1030,6 +1040,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
+	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
@@ -1095,6 +1106,7 @@ __all__ = [
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",
+	"TestDokosDraftNameClientRename",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventsPortalMenu",

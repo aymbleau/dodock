@@ -130,7 +130,8 @@ class GoogleOAuth:
 		:param state: dict of values which you need on callback (for calling methods, redirection back to the form, doc name, etc)
 		"""
 
-		state.update({"domain": self.domain})
+		# Persist the callback method in the (server-side) state so the callback can route without relying on _DOMAIN_CALLBACK_METHODS, which only lives in current worker's memory.
+		state.update({"domain": self.domain, "callback_method": _DOMAIN_CALLBACK_METHODS[self.domain]})
 		state_token = create_google_oauth_state(state)
 		callback_url = get_request_site_address(True) + CALLBACK_METHOD
 

@@ -164,8 +164,8 @@ def authorize(**kwargs):
 			return generate_json_error_response(e)
 
 
-@frappe.whitelist(allow_guest=True)
-def get_token(*args: Any, **kwargs: Any):
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def get_token(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_token_response(
@@ -185,8 +185,8 @@ def get_token(*args: Any, **kwargs: Any):
 		return generate_json_error_response(e)
 
 
-@frappe.whitelist(allow_guest=True)
-def revoke_token(*args: Any, **kwargs: Any):
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def revoke_token(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, _body, status = get_oauth_server().create_revocation_response(
@@ -204,8 +204,8 @@ def revoke_token(*args: Any, **kwargs: Any):
 	return
 
 
-@frappe.whitelist()
-def openid_profile(*args: Any, **kwargs: Any):
+@frappe.whitelist(methods=["GET", "POST"])
+def openid_profile(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_userinfo_response(

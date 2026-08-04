@@ -116,32 +116,14 @@ def relink(name: str, reference_doctype: str | None = None, reference_name: str 
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_communication_doctype(
-	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: str | list | dict
-):
-	import re  # @dokos
-
-	import frappe.permissions  # @dokos
-
-	# @dokos: read list comes from DocPerm/Custom DocPerm, not UserPermissions.can_read
-	# (upstream `frappe.get_user().get_can_read()`), which strips "User Cannot Search"
-	# doctypes and folds in DocShare grants. See dd6aae36b6.
-	can_read = frappe.permissions.get_doctypes_with_read()
+def get_communication_doctype(doctype, txt, searchfield, start, page_len, filters):
+	can_read = frappe.get_user().get_can_read()
 
 	com_doctypes = frappe.db.get_values(
 		"DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0}, pluck="name"
 	)
 
-	txt_lower = txt.lower().replace("%", "")
-
-	# @dokos: keep filtering on `txt` — upstream #39479 dropped it, which turns the relink
-	# link field into an unfiltered dump of every doctype. Matching is done on the
-	# *translated* label so localised installs can search doctypes by their own language.
-	results = [
-		[dt]
-		for dt in set(com_doctypes)
-		if dt in can_read and re.search(re.escape(txt_lower) + ".*", _(dt), re.IGNORECASE)
-	]
+	results = [[dt] for dt in list(set(com_doctypes)) if dt in can_read]
 
 	return results
 

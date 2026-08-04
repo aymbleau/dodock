@@ -12,16 +12,6 @@ from frappe.desk.calendar import process_recurring_events
 from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_email_enabled_for_feature,
 )
-from frappe.desk.recurrence import (
-	INSTANCE_ID_FORMAT,
-	add_excluded_occurrence,
-	find_occurrence_id,
-	parse_excluded_occurrences,
-	to_instance_id,
-)
-from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
-	GoogleCalendarSyncController,
-)
 from frappe.model import default_fields, optional_fields
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.query_builder import Criterion, Order
@@ -562,8 +552,7 @@ def get_events(
 	target_user = user or caller
 
 	if user and user != caller:
-		if not frappe.has_permission("Event", ptype="read"):
-			frappe.throw(_("You are not allowed to view events for another user."), frappe.PermissionError)
+		frappe.only_for("System Manager")
 	type EventLikeDict = Event | frappe._dict
 	resolved_events: list[EventLikeDict] = []
 

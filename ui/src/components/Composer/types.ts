@@ -1,4 +1,3 @@
-import type { Extension } from "@tiptap/core";
 import type { UploadedFile as EditorUploadedFile } from "frappe-ui/editor";
 
 export interface Recipient {
@@ -7,8 +6,16 @@ export interface Recipient {
   image?: string;
 }
 
+export interface Recipients {
+  to: Recipient[];
+  cc: Recipient[];
+  bcc: Recipient[];
+}
+
 /** Host-supplied recipient lookup, called as the user types (and once with ""). */
 export type RecipientSearch = (query: string) => Promise<Recipient[]>;
+
+export type HeaderField = "from" | "to" | "subject" | "cc" | "bcc";
 
 /** A file as returned by FileUploader's `success` event. */
 export interface UploadedFile {
@@ -39,12 +46,6 @@ interface BaseComposerProps {
   placeholder?: string;
   submitLabel?: string;
   uploadFunction?: UploadFunction;
-  /** Extra tiptap extensions, appended after the built-in RichTextKit. Read once at mount. */
-  extensions?: Extension[];
-  /** Maximum number of attachments. Defaults to 10. */
-  maxAttachments?: number;
-  /** Host is performing the send: the submit button shows a spinner and ignores clicks. */
-  submitting?: boolean;
 }
 
 export interface ComposerEditorProps extends BaseComposerProps {
@@ -72,20 +73,14 @@ interface BaseComposerEmits<Payload> {
 export interface EmailPayload extends CoreSubmitPayload {
   from: string;
   subject: string;
-  to: Recipient[];
-  cc: Recipient[];
-  bcc: Recipient[];
+  recipients: Recipients;
 }
 
-/** v-models: body (default), from, to, cc, bcc, subject, quoted. */
+/** v-models: body (default), from, recipients, subject, quoted. */
 export interface EmailComposerProps extends BaseComposerProps {
-  /** Header rows. To/Cc/Bcc default on; From/Subject default off. */
-  showTo?: boolean;
-  showCc?: boolean;
-  showBcc?: boolean;
-  showFrom?: boolean;
-  showSubject?: boolean;
-  /** Sender identities for the From row (shown with `showFrom`). */
+  /** Built-in header rows to render. Defaults to ["to", "cc", "bcc"]. */
+  headerFields?: HeaderField[];
+  /** Sender identities for the From row (shown when `headerFields` includes "from"). */
   senders?: Recipient[];
   /** Recipient lookup; omit for a plain creatable-email field. */
   searchRecipients?: RecipientSearch;
@@ -98,8 +93,6 @@ export interface EmailComposerSlots {
   header?: () => any;
   /** Extra footer actions, beside the built-in attach button. */
   actions?: (props: ComposerActionsSlotProps) => any;
-  /** Pinned between the body (and attachments) and the utilities row, for notices such as staged actions. */
-  footer?: () => any;
 }
 
 // --- CommentComposer ---------------------------------------------------------
@@ -113,6 +106,4 @@ export type CommentComposerEmits = BaseComposerEmits<CommentPayload>;
 export interface CommentComposerSlots {
   /** Extra footer actions, beside the built-in attach button. */
   actions?: (props: ComposerActionsSlotProps) => any;
-  /** Pinned between the body (and attachments) and the utilities row, for notices such as staged actions. */
-  footer?: () => any;
 }

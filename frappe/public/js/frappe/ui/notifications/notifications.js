@@ -184,7 +184,43 @@ frappe.ui.Notifications = class Notifications {
 
 	mark_all_as_read(e) {
 		e.stopImmediatePropagation();
-		this.tabs.notifications?.mark_all_as_read();
+		this.dropdown_list.find(".unread").removeClass("unread");
+		frappe.call("frappe.desk.doctype.notification_log.notification_log.mark_all_as_read");
+		this.tabs.notifications?.update_count_badge(0);
+	}
+
+	setup_dropdown_events() {
+		const dropdown = this.dropdown;
+		const full_height = this.full_height;
+		this.dropdown.on("hide.bs.dropdown", (e) => {
+			let hide = $(e.currentTarget).data("closable");
+			$(e.currentTarget).data("closable", true);
+			return hide;
+		});
+
+		this.dropdown.on("click", (e) => {
+			$(e.currentTarget).data("closable", true);
+		});
+
+		$(document).on("click", function (e) {
+			const isInsideNotificationBtn =
+				$(e.target).closest(".standard-items-sections .sidebar-notification").length > 0;
+			const isInsideDropdown = $(e.target).closest(".notifications-list").length > 0;
+			if (!isInsideNotificationBtn && !isInsideDropdown) {
+				if (full_height) {
+					dropdown.addClass("hidden");
+				}
+			}
+		});
+
+		dropdown.find(".notification-item").on("click", (e) => {
+			dropdown.addClass("hidden");
+		});
+		$(document).on("page-change", function () {
+			if (dropdown && dropdown.length) {
+				dropdown.addClass("hidden");
+			}
+		});
 	}
 };
 
@@ -264,13 +300,27 @@ class NotificationsView extends BaseNotificationsView {
 			.attr("title", __("Notifications"))
 			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
 
+		this.bell_indicator = this.parent.find(".desktop-notification-icon");
+		if (!this.bell_indicator.length) {
+			this.bell_indicator = this.parent
+				.closest(".body-sidebar")
+				?.find(".sidebar-notification .sidebar-item-icon");
+		}
+
 		this.setup_notification_listeners();
 
-		this.dropdown_items = [];
-		this.notifications_fetched = false;
 		this.unread_count = frappe.boot.notification_unread_count || 0;
-
 		this.update_count_badge(this.unread_count);
+
+		this.get_notifications_list(this.max_length).then((r) => {
+			if (!r.message) return;
+			this.dropdown_items = r.message.notification_logs;
+			frappe.update_user_info(r.message.user_info);
+			this.render_notifications_dropdown();
+			if (this.settings.seen == 0 && this.dropdown_items.length > 0) {
+				this.toggle_notification_icon(false);
+			}
+		});
 	}
 
 	update_dropdown() {
@@ -308,19 +358,6 @@ class NotificationsView extends BaseNotificationsView {
 			.then(() => {
 				$el.removeClass("unread");
 				this.update_count_badge(Math.max(this.unread_count - 1, 0));
-			})
-			.catch(() => {
-				notification_log.read = 0;
-			});
-	}
-
-	mark_all_as_read() {
-		frappe
-			.call("frappe.desk.doctype.notification_log.notification_log.mark_all_as_read")
-			.then(() => {
-				this.dropdown_items.forEach((notification_log) => (notification_log.read = 1));
-				this.container.find(".unread").removeClass("unread");
-				this.update_count_badge(0);
 			});
 	}
 
@@ -343,9 +380,15 @@ class NotificationsView extends BaseNotificationsView {
 			? message.replace(title[1], frappe.ellipsis(strip_html(title[1]), 100))
 			: message;
 
+		let description = notification_log.description || "";
+		let description_html = description
+			? `<div class="notification-description text-muted">${description}</div>`
+			: "";
+
 		let timestamp = frappe.datetime.comment_when(notification_log.creation);
 		let message_html = `<div class="message">
 			<div>${message}</div>
+			${description_html}
 			<div class="notification-timestamp text-muted">
 				${timestamp}
 			</div>
@@ -431,22 +474,24 @@ class NotificationsView extends BaseNotificationsView {
 		return form_link;
 	}
 
+	toggle_notification_icon(seen) {
+		this.bell_indicator?.toggleClass("indicator blue", !seen);
+	}
+
 	update_count_badge(count) {
 		this.unread_count = count;
-		frappe.boot.notification_unread_count = count;
-		// the unread count is the only unread affordance any bell gets -- update it wherever a bell
-		// lives (sidebar, dock, desktop navbar). Re-queried each call so it also covers
-		// bells created after this view (the dock).
-		const $count = $(".notification-count");
-		if (!$count.length) return;
+		const $suffix = this.parent
+			.closest(".body-sidebar")
+			?.find(".sidebar-notification .sidebar-notification-count");
+		if (!$suffix?.length) return;
 
 		if (count > 0) {
-			$count
+			$suffix
 				.text(count > 99 ? "99+" : count)
 				.attr("aria-label", __("{0} unread notifications", [count]))
 				.removeClass("hidden");
 		} else {
-			$count.removeAttr("aria-label").addClass("hidden");
+			$suffix.removeAttr("aria-label").addClass("hidden");
 		}
 	}
 
@@ -464,37 +509,26 @@ class NotificationsView extends BaseNotificationsView {
 		// REDESIGN-TODO: toggle icon indicator
 		frappe.realtime.on("notification", () => {
 			this.settings.seen = 0;
+			this.toggle_notification_icon(false);
 			this.update_count_badge(this.unread_count + 1);
 			this.update_dropdown();
 		});
 
 		frappe.realtime.on("indicator_hide", () => {
 			this.settings.seen = 1;
+			this.toggle_notification_icon(true);
 		});
 	}
 
-	on_open() {
-		if (!this.notifications_fetched) {
-			this.container.html(get_loading_state_html());
-			this.get_notifications_list(this.max_length).then((r) => {
-				if (r.message && r.message.notification_logs) {
-					this.dropdown_items = r.message.notification_logs;
-					frappe.update_user_info(r.message.user_info);
-				} else {
-					this.dropdown_items = [];
-				}
-				this.render_notifications_dropdown();
-				this.notifications_fetched = true;
-			});
-		}
-
-		this.toggle_seen(true);
-		if (this.settings?.seen == 0) {
-			this.settings.seen = 1;
-			frappe.call(
-				"frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide"
-			);
-		}
+		this.parent.on("show.bs.dropdown", () => {
+			this.toggle_seen(true);
+			if (this.bell_indicator?.hasClass("indicator")) {
+				this.toggle_notification_icon(true);
+				frappe.call(
+					"frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide"
+				);
+			}
+		});
 	}
 }
 

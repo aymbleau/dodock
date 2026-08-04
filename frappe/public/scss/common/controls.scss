@@ -634,6 +634,18 @@ label.switch-control {
 	cursor: pointer;
 }
 
+//switch
+label.switch-control {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2rem; // gap-8
+	width: 100%;
+	margin-bottom: 0;
+	padding: 0.25rem 0;
+	cursor: pointer;
+}
+
 .switch-control {
 	// Left column: label + description.
 	.switch-text {
@@ -644,7 +656,7 @@ label.switch-control {
 
 	.label-area {
 		font-size: var(--text-base);
-		color: var(--ink-gray-7);
+		color: var(--ink-gray-6);
 	}
 
 	// Description sits under the label
@@ -677,7 +689,7 @@ label.switch-control {
 		width: 26px;
 		height: 16px;
 		padding: 2px;
-		border-radius: var(--radius-full, 999px);
+		border-radius: var(--border-radius-full, 999px);
 		background-color: var(--ink-gray-2);
 		transition: background-color 0.15s ease-in-out;
 	}
@@ -686,7 +698,7 @@ label.switch-control {
 		width: 12px;
 		height: 12px;
 		border-radius: 50%;
-		background-color: var(--surface-base);
+		background-color: var(--surface-white);
 		box-shadow: var(--shadow-sm);
 		transition: transform 0.15s ease-in-out;
 	}
@@ -704,7 +716,6 @@ label.switch-control {
 	&:hover .input-area:not(:has(input:checked)) ~ .switch-visual {
 		background-color: var(--ink-gray-3);
 	}
-
 	&:hover .input-area:has(input:checked) ~ .switch-visual {
 		background-color: var(--ink-gray-7);
 	}

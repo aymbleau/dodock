@@ -4,9 +4,6 @@
 		:placeholder="placeholder"
 		:submit-label="submitLabel"
 		:upload-function="uploadFunction"
-		:extensions="extensions"
-		:max-attachments="maxAttachments"
-		:submitting="submitting"
 		v-model:body="body"
 		v-model:quoted="quoted"
 		@submit="handleSubmit"
@@ -16,17 +13,11 @@
 		<template #top>
 			<slot v-if="$slots.header" name="header" />
 			<HeaderFields
-				v-else-if="hasHeader"
-				v-model:to="to"
-				v-model:cc="cc"
-				v-model:bcc="bcc"
+				v-else-if="headerFields.length"
+				v-model="recipients"
 				v-model:subject="subject"
 				v-model:from="from"
-				:show-to="showTo"
-				:show-cc="showCc"
-				:show-bcc="showBcc"
-				:show-from="showFrom"
-				:show-subject="showSubject"
+				:fields="headerFields"
 				:senders="senders"
 				:search="searchRecipients"
 			/>
@@ -34,9 +25,6 @@
 
 		<template v-if="$slots.actions" #actions="actionProps">
 			<slot name="actions" v-bind="actionProps" />
-		</template>
-		<template v-if="$slots.footer" #footer>
-			<slot name="footer" />
 		</template>
 	</ComposerEditor>
 </template>
@@ -50,29 +38,21 @@ import type {
 	EmailComposerEmits,
 	EmailComposerProps,
 	EmailComposerSlots,
-	Recipient,
+	Recipients,
 } from "../types";
 
-const props = withDefaults(defineProps<EmailComposerProps>(), {
-	showTo: true,
-	showCc: true,
-	showBcc: true,
-	showFrom: false,
-	showSubject: false,
+withDefaults(defineProps<EmailComposerProps>(), {
+	headerFields: () => ["to", "cc", "bcc"],
 });
-
-const hasHeader = computed(
-	() => props.showTo || props.showCc || props.showBcc || props.showFrom || props.showSubject
-);
 
 const emit = defineEmits<EmailComposerEmits>();
 defineSlots<EmailComposerSlots>();
 
 const body = defineModel<string>({ default: "" });
 const quoted = defineModel<string | null>("quoted", { default: null });
-const to = defineModel<Recipient[]>("to", { default: () => [] });
-const cc = defineModel<Recipient[]>("cc", { default: () => [] });
-const bcc = defineModel<Recipient[]>("bcc", { default: () => [] });
+const recipients = defineModel<Recipients>("recipients", {
+	default: () => ({ to: [], cc: [], bcc: [] }),
+});
 const subject = defineModel<string>("subject", { default: "" });
 const from = defineModel<string>("from", { default: "" });
 
@@ -84,18 +64,14 @@ function handleSubmit({ body: message, attachments }: CoreSubmitPayload) {
 		from: from.value,
 		subject: subject.value,
 		body: message,
-		to: to.value,
-		cc: cc.value,
-		bcc: bcc.value,
+		recipients: recipients.value,
 		attachments,
 	});
 }
 
 // `from` survives reset — the sender identity carries over.
 function reset() {
-	to.value = [];
-	cc.value = [];
-	bcc.value = [];
+	recipients.value = { to: [], cc: [], bcc: [] };
 	subject.value = "";
 	core.value?.reset();
 }

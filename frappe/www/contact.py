@@ -30,7 +30,7 @@ def get_context(context):
 
 @frappe.whitelist(allow_guest=True)
 @rate_limit(limit=100, seconds=60 * 60)
-def send_message(sender: str, message: str, subject: str | None = None):
+def send_message(sender: str, message: str, subject: str = "Website Query"):
 	doc = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
 	if doc.is_disabled:
 		return
@@ -52,19 +52,13 @@ def send_message(sender: str, message: str, subject: str | None = None):
 				subject=subject,
 			)
 
-		reply = _(
-			"""Thank you for reaching out to us. We will get back to you at the earliest.
-
-
-Your query:
-
-{0}"""
-		).format(message)
-		frappe.sendmail(
-			recipients=sender,
-			content=f"<div style='white-space: pre-wrap'>{reply}</div>",
-			subject=_("We've received your query!"),
-		)
+		if frappe.get_single_value("Contact Us Settings", "send_acknowledgement_email"):
+			reply = _("Thank you for reaching out to us. We will get back to you at the earliest.")
+			frappe.sendmail(
+				recipients=sender,
+				content=f"<div style='white-space: pre-wrap'>{reply}</div>",
+				subject=_("We've received your query!"),
+			)
 
 	# for clearing outgoing email error message
 	frappe.clear_last_message()

@@ -110,6 +110,10 @@ $threshold: 34;
 			padding: var(--padding-sm);
 			margin-left: var(--margin-md);
 
+			body:not(.full-width) & {
+				max-width: var(--timeline-content-max-width);
+			}
+
 			> .ql-editor {
 				display: inline-flex;
 			}

@@ -317,7 +317,7 @@ def get_workflow_field_value(workflow_name, field):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_workflow_approval(docnames: str, doctype: str, action: str):
+def bulk_workflow_approval(docnames, doctype, action):
 	docnames = json.loads(docnames)
 	if len(docnames) < 20:
 		_bulk_workflow_action(docnames, doctype, action)

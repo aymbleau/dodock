@@ -34,9 +34,18 @@
                 </svg>
             </button>
             <div class="desktop-notifications">
-                <button class="btn-reset nav-link text-muted desktop-notification-icon" aria-label="{{ _("Notifications") }}">
-                    <svg
-                        class="icon icon-md" aria-hidden="true"
+                <div class="dropdown dropdown-notifications">
+                    <button class="btn-reset nav-link text-muted desktop-notification-icon" data-toggle="dropdown" aria-label="{{ _("Notifications") }}" aria-haspopup="true">
+                        <svg
+                            class="icon icon-md"
+                        >
+                            <use href="#icon-bell"></use>
+                        </svg>
+                    </button>
+                    <div
+                        style="top: unset"
+                        class="dropdown-menu dropdown-menu-right notifications-list"
+                        role="menu"
                     >
                         <use href="#icon-bell"></use>
                     </svg>

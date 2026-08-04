@@ -13,6 +13,10 @@ from frappe.utils.deprecations import deprecation_warning
 # via desk in developer mode
 DISALLOWED_FIXTURE_DOCTYPES = ["DocType", "Page"]
 
+# these doctypes are only meant to be created
+# via desk in developer mode
+DISALLOWED_FIXTURE_DOCTYPES = ["DocType", "Page"]
+
 
 def sync_fixtures(app=None):
 	"""Import, overwrite fixtures from `[app]/fixtures`"""

@@ -18,8 +18,7 @@
   "enable_email_mention",
   "enable_email_assignment",
   "enable_email_share",
-  "section_break_9",
-  "default_calendar",
+  "user",
   "seen"
  ],
  "fields": [
@@ -82,6 +81,13 @@
    "depends_on": "enable_email_notifications",
    "fieldname": "enable_email_share",
    "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Document Share"
+  },
+  {
+   "default": "__user",
+   "fieldname": "user",
+   "fieldtype": "Link",
    "hidden": 1,
    "label": "Document Share"
   },

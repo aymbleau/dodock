@@ -44,6 +44,7 @@ from flow.events import (
 	Compaction,
 	CompactionReason,
 	PendingCall,
+	ReasoningEffort,
 	Retry,
 	RunEnded,
 	RunStarted,
@@ -270,13 +271,14 @@ async def _auto_compact(
 	config = inputs.config
 	if not config.auto_compact or context.just_compacted:
 		return
+	system_prompt = config.system_prompt or ""
 	compaction_threshold_tokens = _compact_threshold(config, model)
-	if context.tokens(config.system_prompt, schemas, inputs.messages) <= compaction_threshold_tokens:
+	if context.tokens(system_prompt, schemas, inputs.messages) <= compaction_threshold_tokens:
 		return
 	plan = _plan_compaction_preserving_recent_messages(
 		inputs,
 		model,
-		system_prompt=config.system_prompt,
+		system_prompt=system_prompt,
 		tools=schemas,
 	)
 	if plan is None:

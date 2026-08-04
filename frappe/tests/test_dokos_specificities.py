@@ -606,6 +606,13 @@ Report view (List dashboards feature)
   quotation _list.js). The JSON-request-body port #40237 (commit 79816368e2) deleted the
   whole function; because callers reference it by string, nothing broke at import time but the
   list dashboards raise "Method not found" at runtime. Restored + re-tagged inline.
+- reportview.delete_bulk's success msgprint interpolates `_(doctype)` (translated doctype     -> HERE (TestDokosBulkDelete
+  label, like the `_("Deleting {0}").format(_(doctype))` progress title above) and keeps the       SuccessMessage)
+  `{}` placeholders the msgid was extracted with — frappe/locale/fr.po carries
+  `msgid "Deleted {} records from {} doctype"` (origin 760e41678e, `# @dokos`). The #41522 port
+  (commit 133e72b0b8) took upstream's `_("Deleted {0} records from {1} doctype").format(len(items),
+  doctype)` verbatim: Mode B, the delete still works but a French desk gets an untranslated,
+  msgid-orphaned confirmation. Restored + re-tagged with a why-comment.
 
 Printing (NF525 fiscal print certification, cover pages)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
@@ -946,7 +953,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards
-  reportview.py        -> TestDokosListDashboardData
+  reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
   web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
                           TestDokosLoadTranslationsSeedsContext
@@ -1053,7 +1060,10 @@ from frappe.tests.dokos_specificities.printing import (
 )
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
 from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
-from frappe.tests.dokos_specificities.reportview import TestDokosListDashboardData
+from frappe.tests.dokos_specificities.reportview import (
+	TestDokosBulkDeleteSuccessMessage,
+	TestDokosListDashboardData,
+)
 from frappe.tests.dokos_specificities.translations import TestDokosTranslationContextKey
 from frappe.tests.dokos_specificities.web_form import (
 	TestDokosLoadTranslationsSeedsContext,

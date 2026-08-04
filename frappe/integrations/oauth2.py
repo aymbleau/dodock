@@ -161,8 +161,8 @@ def authorize(**kwargs: Any):
 			return generate_json_error_response(e)
 
 
-@frappe.whitelist(allow_guest=True)
-def get_token(*args: Any, **kwargs: Any):
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def get_token(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_token_response(
@@ -182,8 +182,8 @@ def get_token(*args: Any, **kwargs: Any):
 		return generate_json_error_response(e)
 
 
-@frappe.whitelist(allow_guest=True)
-def revoke_token(*args: Any, **kwargs: Any):
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def revoke_token(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, _body, status = get_oauth_server().create_revocation_response(
@@ -201,8 +201,8 @@ def revoke_token(*args: Any, **kwargs: Any):
 	return
 
 
-@frappe.whitelist()
-def openid_profile(*args: Any, **kwargs: Any):
+@frappe.whitelist(methods=["GET", "POST"])
+def openid_profile(*args, **kwargs):
 	try:
 		r = frappe.request
 		_headers, body, _status = get_oauth_server().create_userinfo_response(
@@ -245,7 +245,7 @@ def get_openid_configuration():
 	return response
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
 def introspect_token(token: str, token_type_hint: str | None = None):
 	if token_type_hint not in ["access_token", "refresh_token"]:
 		token_type_hint = "access_token"

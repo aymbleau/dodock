@@ -98,6 +98,7 @@ frappe.router = {
 		image: "Image",
 		inbox: "Inbox",
 		file: "Home",
+		home: "Home",
 		map: "Map",
 		planning: "Planning", // @dokos
 	},

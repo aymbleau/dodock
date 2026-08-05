@@ -292,21 +292,6 @@ class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 			"notifications.js still reads settings.default_calendar.",
 		)
 
-	def test_settings_js_wires_calendar_options(self):
-		js = self._settings_path("notification_settings.js").read_text(encoding="utf-8")
-		self.assertIn(
-			"setup_calendar_options(frm)",
-			js,
-			"@dokos: the 'setup_calendar_options' handler must exist (not just be triggered) — "
-			"it populates the default_calendar Select from get_calendar_options.",
-		)
-		self.assertIn(
-			"get_calendar_options",
-			js,
-			"@dokos: notification_settings.js must load the calendar options from the "
-			"get_calendar_options endpoint.",
-		)
-
 	def test_get_calendar_options_endpoint_exists(self):
 		from frappe.desk.doctype.notification_settings.notification_settings import get_calendar_options
 

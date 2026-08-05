@@ -224,53 +224,6 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 			)
 
 
-class TestDokosBootDodockFeatures(FrappeTestCase):
-	"""@dokos: get_bootinfo() must keep the Dodock-only bootinfo keys the desk frontend needs.
-
-	These are fork additions unrelated to Frappe Cloud that a port against an upstream
-	frappe/boot.py silently drops. The marketplace/what's-new removal (#40472) deleted the
-	``get_default_doctype_views`` definition (while leaving its ``# @dokos`` call site) and
-	the ``bootinfo.is_google_maps_enabled`` assignment, taking the Google Maps integration
-	(address.js / geolocation.js / map_view.js all read ``frappe.boot.is_google_maps_enabled``)
-	and per-DocType default views down with it. This guard fails if either is dropped again.
-	"""
-
-	def test_default_doctype_views_defined_and_called(self):
-		import inspect
-
-		import frappe.boot
-
-		# The call site is tagged `# @dokos`; deleting the definition (as #40472 did) leaves it
-		# dangling -> NameError on every desk boot.
-		self.assertTrue(
-			callable(getattr(frappe.boot, "get_default_doctype_views", None)),
-			"@dokos: frappe.boot.get_default_doctype_views must stay defined — get_bootinfo() "
-			"calls it (bootinfo.default_doctype_views); deleting it NameErrors on every desk boot.",
-		)
-		source = inspect.getsource(frappe.boot.get_bootinfo)
-		self.assertIn(
-			"get_default_doctype_views()",
-			source,
-			"@dokos: get_bootinfo() must set bootinfo.default_doctype_views via "
-			"get_default_doctype_views() — the desk relies on per-DocType default views.",
-		)
-
-	def test_google_maps_enabled_in_bootinfo(self):
-		import inspect
-
-		import frappe.boot
-
-		# address.js, geolocation.js and map_view.js gate rendering on
-		# `frappe.boot.is_google_maps_enabled`; dropping the assignment silently disables Maps.
-		source = inspect.getsource(frappe.boot.get_bootinfo)
-		self.assertIn(
-			"bootinfo.is_google_maps_enabled",
-			source,
-			"@dokos: get_bootinfo() must set bootinfo.is_google_maps_enabled — the desk "
-			"Google Maps integration (address / geolocation / map view) reads it.",
-		)
-
-
 def app_screen_permission_with_app_info(app_info):
 	"""Guard fixture: an ``add_to_apps_screen`` callback that takes the optional app_info arg."""
 	return app_info.get("name") == "guard-app"
@@ -298,34 +251,6 @@ class TestDokosAppScreenPermissionCallback(FrappeTestCase):
 	The nav rework first orphaned the helper (call site reverted to the upstream one-liner) and
 	the workspace-rail port (#40829) then deleted it outright. This guard fails on either.
 	"""
-
-	def test_helper_defined_and_wired_into_load_desktop_data(self):
-		import inspect
-
-		import frappe.boot
-
-		self.assertTrue(
-			callable(getattr(frappe.boot, "_has_app_screen_permission", None)),
-			"@dokos: frappe.boot._has_app_screen_permission must stay defined — the app-row loop "
-			"evaluates every add_to_apps_screen has_permission callback through it.",
-		)
-		# upstream keeps moving this block (it now lives in get_app_data()); resolve it by
-		# capability so an extraction doesn't quietly turn this guard into a no-op
-		source = inspect.getsource(
-			getattr(frappe.boot, "get_app_data", None) or frappe.boot.load_desktop_data
-		)
-		self.assertIn(
-			"_has_app_screen_permission(has_permission, app_info)",
-			source,
-			"@dokos: the app-row loop must gate apps via _has_app_screen_permission(), not the "
-			"upstream frappe.get_attr(has_permission)() one-liner — the latter TypeErrors on a "
-			"callback that accepts app_info and lets a broken app abort the whole desk boot.",
-		)
-		self.assertNotIn(
-			"frappe.get_attr(has_permission)()",
-			source,
-			"@dokos: the upstream unguarded callback call must not come back into the app-row loop.",
-		)
 
 	def test_callback_receives_app_info_when_its_signature_accepts_one(self):
 		import frappe.boot
@@ -404,21 +329,6 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 					"fork's desktop/dock read it, and an upstream port editing the tail of the "
 					"dict() literal is what drops it.",
 				)
-
-	def test_modules_are_permission_filtered_through_get_app_modules(self):
-		import inspect
-
-		import frappe.boot
-
-		source = inspect.getsource(frappe.boot.get_app_data)
-		self.assertIn(
-			"modules=get_app_modules(app_name, blocked_modules)",
-			source,
-			"The app row's `modules` must go through get_app_modules(), which drops the user's "
-			"blocked modules and orders by modules.txt — an app that ships no workspaces is "
-			"navigated by module, so an unfiltered list hands the user a dock entry into a "
-			"module they may not open.",
-		)
 
 
 def _sidebar_item(**kwargs):

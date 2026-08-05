@@ -12,6 +12,22 @@ every guard exactly once (the sub-modules are intentionally *not* ``test_*.py``,
 discovery does not pick them up a second time). A single domain can be run directly with
 ``--module frappe.tests.dokos_specificities.<module>``.
 
+Source-text guards have moved to forktool
+-----------------------------------------
+The assertions that only ever read a file — "this literal is still in this
+source" — now live in forktool's ``config/hotspots.yaml`` as ``assert:`` blocks
+and are evaluated by ``ft do guard-lint`` and by ``ft do maintain-mrs`` against
+an MR's diff. They needed a bench and a site here to do something a checkout can
+answer, and a pointer from that file back to a class here had already rotted
+once (three entries named a class that never existed).
+
+What stays here is what a substring predicate cannot express: statement
+ordering, AST binding, rendered JSON ``field_order``, directory walks,
+properties of a *set* of matches, and guards that must tell a live line from a
+commented one. Rows below that were migrated are marked "-> forktool hotspots".
+Where a class is still named, it still exists but may now guard less than the
+row implies — check the class before relying on the row.
+
 Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in the suite (see the file manifest below for which module);
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
@@ -34,7 +50,7 @@ Desk UI
   user dont have permission") rewrote that filter as a plain dict to add per-report
   ref_doctype permission checks and silently dropped the domain clause (Mode A).
   Restored + re-tagged in desk/desk_views.py.
-- Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
+- Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> forktool hotspots: frappe/interaction-attachment-button
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
 - Workspace._prepare_item() attaches `open_count` to DocType desktop items via         -> HERE (TestDokosDesktopOpenCount)
@@ -257,7 +273,7 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `Apps` when the doctype doesn't know `desktop_page` yet (code pulled, `bench migrate` not
   run), so `get_single_value` can't take session boot down. A migrated test site never fires
   that branch, so it is guarded separately.
-- get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> HERE (TestDokosBootDodockFeatures)
+- get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> forktool hotspots: frappe/bootinfo-dodock-keys
   (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
   The marketplace/what's-new removal port #40472 was written against upstream boot.py and
   deleted the get_default_doctype_views() definition (leaving its call site -> NameError on
@@ -639,7 +655,7 @@ Printing (NF525 fiscal print certification, cover pages)
   cover_page fields from the stub; restored so the stub matches the (retained) doctype.
 
 Web Form (submission validation hook)
-- accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> HERE (TestDokosWebFormValidateHook)
+- accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook
   values and before save/insert. The base hook runs validate_mandatory(doc); the
   **payments fork** overrides it (payment_webform.py) to set payment_gateway + run
   validate_payment. The one-time-link port #39194 (commit 06dce5be73) rewrote accept()
@@ -652,7 +668,7 @@ Web Form (submission validation hook)
   frappe.utils, used in get_full_route_string) while their call sites stayed -> F821 /
   NameError. A bare `render_template` call (pre-existing) was also qualified to
   frappe.render_template. Imports restored.
-- The @dokos load_translations() merges web-form strings into                              -> HERE (TestDokosLoadTranslationsSeedsContext)
+- The @dokos load_translations() merges web-form strings into                              -> forktool hotspots: frappe/web-form-validate-hook
   context.translated_messages, normally seeded by the website render pipeline. #39194
   added tests calling get_context() directly (no pipeline) -> the merge target was None ->
   AttributeError on .update(). Seed translated_messages to {} when absent before merging.
@@ -931,7 +947,7 @@ Desk theme / SCSS (recorded, not all guarded)
   Tagged inline at the upstream map so the trap is visible where it is stepped in.
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
-  desk_ui.py           -> TestDokosAboutDialogBranding, TestDokosInteractionComposer,
+  desk_ui.py           -> TestDokosAboutDialogBranding,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
@@ -965,8 +981,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
-  web_form.py          -> TestDokosWebFormValidateHook, TestWebFormModuleImports,
-                          TestDokosLoadTranslationsSeedsContext
+  web_form.py          -> TestWebFormModuleImports,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
@@ -1018,7 +1033,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosFormTourCustomButton,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
-	TestDokosInteractionComposer,
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosListLayoutActiveLabel,
@@ -1036,7 +1050,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppDataRowIntegrity,
 	TestDokosAppScreenPermissionCallback,
-	TestDokosBootDodockFeatures,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
@@ -1077,8 +1090,6 @@ from frappe.tests.dokos_specificities.reportview import (
 )
 from frappe.tests.dokos_specificities.translations import TestDokosTranslationContextKey
 from frappe.tests.dokos_specificities.web_form import (
-	TestDokosLoadTranslationsSeedsContext,
-	TestDokosWebFormValidateHook,
 	TestWebFormModuleImports,
 )
 
@@ -1117,13 +1128,11 @@ __all__ = [
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
-	"TestDokosInteractionComposer",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",
-	"TestDokosLoadTranslationsSeedsContext",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
@@ -1153,7 +1162,6 @@ __all__ = [
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
-	"TestDokosWebFormValidateHook",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",

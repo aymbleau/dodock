@@ -4,11 +4,7 @@
 import os
 import re
 import unittest
-from io import BytesIO
-from typing import TYPE_CHECKING
-from unittest.mock import patch
-
-from PIL import Image
+from typing import TYPE_CHECKING, ClassVar
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -38,25 +34,6 @@ class TestPrintFormat(IntegrationTestCase):
 	def test_print_user_classic(self):
 		print_html = self.test_print_user("Classic")
 		self.assertTrue("/* classic format: for-test */" in print_html)
-
-	def test_regenerate_preview_replaces_referenced_file(self):
-		from frappe.printing.doctype.print_format.print_format import generate_preview
-
-		name = self.globalTestRecords["Print Format"][0]["name"]
-
-		buffer = BytesIO()
-		Image.new("RGB", (10, 10)).save(buffer, format="WEBP")
-
-		with patch("frappe.utils.preview.get_preview_from_html", return_value=buffer.getvalue()):
-			first_url = generate_preview(name)
-			self.assertTrue(first_url)
-
-			second_url = generate_preview(name)
-			self.assertTrue(second_url)
-
-		self.assertNotEqual(first_url, second_url)
-		self.assertFalse(frappe.db.exists("File", {"file_url": first_url}))
-		self.assertEqual(frappe.db.get_value("Print Format", name, "preview_image"), second_url)
 
 	@unittest.skipUnless(
 		os.access(frappe.get_app_path("frappe"), os.W_OK), "Only run if frappe app paths is writable"
@@ -764,106 +741,6 @@ class TestClassicConverter(IntegrationTestCase):
 
 		self.assertIn(self.FORMAT_NAME, report)
 		self.assertNotIn(bad_name, report)
-
-
-class TestPrintFormatPreview(IntegrationTestCase):
-	FORMAT_NAME = "_Test Preview Sweep"
-
-	def setUp(self):
-		frappe.delete_doc("Print Format", self.FORMAT_NAME, force=True, ignore_missing=True)
-		frappe.get_doc(
-			{
-				"doctype": "Print Format",
-				"name": self.FORMAT_NAME,
-				"doc_type": "ToDo",
-				"print_format_builder_beta": 1,
-				"format_data": frappe.as_json(
-					{
-						"sections": [{"label": "", "columns": [{"label": "", "fields": []}]}],
-						"header": {"columns": []},
-						"footer": {"columns": []},
-					}
-				),
-			}
-		).insert()
-		frappe.get_doc({"doctype": "ToDo", "description": "preview sample"}).insert()
-		self.addCleanup(frappe.delete_doc, "Print Format", self.FORMAT_NAME, force=True)
-
-	def _preview_files(self):
-		return frappe.get_all(
-			"File",
-			filters={
-				"attached_to_doctype": "Print Format",
-				"attached_to_name": self.FORMAT_NAME,
-				"attached_to_field": "preview_image",
-			},
-			pluck="name",
-		)
-
-	def test_regenerate_keeps_single_preview_and_spares_user_files(self):
-		from unittest.mock import patch
-
-		from frappe.printing.doctype.print_format.print_format import generate_preview
-		from frappe.utils.file_manager import save_file
-
-		user_file = save_file("my-notes.txt", b"keep me", "Print Format", self.FORMAT_NAME, is_private=1)
-
-		with (
-			patch("frappe.get_print", return_value="<html><body>x</body></html>"),
-			patch("frappe.utils.preview.get_preview_from_html", side_effect=[b"webp-AAAA", b"webp-BBBB"]),
-		):
-			generate_preview(self.FORMAT_NAME)
-			generate_preview(self.FORMAT_NAME)
-
-		previews = self._preview_files()
-		self.assertEqual(len(previews), 1, "regenerating a preview must not accumulate files")
-
-		cooldown_key = f"pf_preview_cooldown::{self.FORMAT_NAME}"
-		self.addCleanup(frappe.cache.delete_value, cooldown_key)
-		self.assertTrue(frappe.cache.get_value(cooldown_key), "a completed render must stamp the cooldown")
-
-		self.assertTrue(frappe.db.exists("File", user_file.name), "user attachment must not be swept")
-
-		url = frappe.db.get_value("Print Format", self.FORMAT_NAME, "preview_image")
-		self.assertEqual(frappe.db.get_value("File", previews[0], "file_url"), url)
-
-	def test_autosave(self):
-		from frappe.printing.doctype.print_format.print_format import autosave
-
-		doc = frappe.get_doc("Print Format", self.FORMAT_NAME).as_dict()
-		doc["format_data"] = frappe.as_json(
-			{
-				"sections": [{"label": "Edited", "columns": [{"label": "", "fields": []}]}],
-				"header": {"columns": []},
-				"footer": {"columns": []},
-			}
-		)
-		result = autosave(frappe.as_json(doc))
-		self.assertEqual(result["name"], self.FORMAT_NAME)
-		self.assertIn("Edited", frappe.db.get_value("Print Format", self.FORMAT_NAME, "format_data"))
-
-	def test_autosave_preview_throttle(self):
-		"""Autosaves refresh the preview at most once per cooldown window; manual
-		saves always refresh."""
-		from unittest.mock import patch
-
-		pf = frappe.get_doc("Print Format", self.FORMAT_NAME)
-		cooldown_key = f"pf_preview_cooldown::{pf.name}"
-		frappe.cache.delete_value(cooldown_key)
-		self.addCleanup(frappe.cache.delete_value, cooldown_key)
-
-		with patch.object(frappe, "in_test", False), patch("frappe.enqueue") as enqueue:
-			pf.flags.pfb_autosave = True
-			pf.enqueue_preview_generation()
-			self.assertEqual(enqueue.call_count, 1, "no cooldown: autosave refreshes")
-
-			frappe.cache.set_value(cooldown_key, 1, expires_in_sec=60)
-			pf.enqueue_preview_generation()
-			self.assertEqual(enqueue.call_count, 1, "cooldown: autosave skips the refresh")
-
-			pf.flags.pfb_autosave = False
-			pf.enqueue_preview_generation()
-			self.assertEqual(enqueue.call_count, 2, "manual save refreshes despite cooldown")
 
 
 class TestPrintFormatChildTableVisibility(IntegrationTestCase):

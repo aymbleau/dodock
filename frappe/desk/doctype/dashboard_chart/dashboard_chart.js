@@ -363,9 +363,9 @@ frappe.ui.form.on("Dashboard Chart", {
 			if (filters.length > 0) {
 				filters.forEach((filter) => {
 					const filter_row = $(`<tr>
-							<td>${__(filter[1])}</td>
-							<td>${__(filter[2]) || ""}</td>
-							<td>${__(filter[3])}</td>
+							<td>${frappe.utils.escape_html(filter[1])}</td>
+							<td>${frappe.utils.escape_html(filter[2] || "")}</td>
+							<td>${frappe.utils.escape_html(filter[3])}</td>
 						</tr>`);
 
 					table.find("tbody").append(filter_row);
@@ -379,9 +379,9 @@ frappe.ui.form.on("Dashboard Chart", {
 				if (filters[f.fieldname]) {
 					let condition = "=";
 					const filter_row = $(`<tr>
-							<td>${__(f.label)}</td>
-							<td>${__(condition)}</td>
-							<td>${__(filters[f.fieldname]) || ""}</td>
+							<td>${frappe.utils.escape_html(f.label)}</td>
+							<td>${frappe.utils.escape_html(condition)}</td>
+							<td>${frappe.utils.escape_html(filters[f.fieldname] || "")}</td>
 						</tr>`);
 
 					table.find("tbody").append(filter_row);
@@ -533,18 +533,18 @@ frappe.ui.form.on("Dashboard Chart", {
 			if ($.isArray(frm.dynamic_filters)) {
 				frm.dynamic_filters.forEach((filter) => {
 					filter_rows += `<tr>
-							<td>${filter[1]}</td>
-							<td>${__(filter[2]) || ""}</td>
-							<td>${filter[3]}</td>
+							<td>${frappe.utils.escape_html(filter[1])}</td>
+							<td>${frappe.utils.escape_html(filter[2] || "")}</td>
+							<td>${frappe.utils.escape_html(filter[3])}</td>
 						</tr>`;
 				});
 			} else {
 				let condition = "=";
 				for (let [key, val] of Object.entries(frm.dynamic_filters)) {
 					filter_rows += `<tr>
-							<td>${key}</td>
-							<td>${__(condition)}</td>
-							<td>${val || ""}</td>
+							<td>${frappe.utils.escape_html(key)}</td>
+							<td>${frappe.utils.escape_html(condition)}</td>
+							<td>${frappe.utils.escape_html(val || "")}</td>
 						</tr>`;
 				}
 			}

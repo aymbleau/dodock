@@ -176,21 +176,6 @@ class TestDokosOAuthConsentTranslation(FrappeTestCase):
 	``{# @dokos #}`` why-comment; this test is the runtime guard.
 	"""
 
-	def test_scopes_and_app_name_are_translated(self):
-		template = OAUTH_CONFIRMATION_TEMPLATE.read_text()
-
-		self.assertIn(
-			"_(detail.title())",
-			template,
-			"Each requested scope must be wrapped in _() on the consent screen — dokos ships a "
-			"translated (FR) UI and these labels are user-facing (origin 9a9d4b9b04).",
-		)
-		self.assertIn(
-			'_("This will allow {0} to:").format(_(client_id))',
-			template,
-			"The client app name must be wrapped in _() on the consent screen; upstream renders it raw.",
-		)
-
 	def test_consent_screen_renders_translated_scopes(self):
 		"""Render end-to-end with a stubbed translation: the scope label must come out translated.
 

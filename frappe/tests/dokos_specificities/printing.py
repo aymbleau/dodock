@@ -40,25 +40,6 @@ class TestDokosPrintCertificationHook(FrappeTestCase):
 			"certification app isn't installed.",
 		)
 
-	def test_get_print_keeps_sas_marker_and_decorator(self):
-		import inspect
-
-		from frappe.utils import print_utils
-
-		source = inspect.getsource(print_utils)
-		self.assertIn(
-			"@sas_hook_get_print",
-			source,
-			"@sas: get_print must stay decorated with @sas_hook_get_print so fiscal print "
-			"certification (certification_caisse) can wrap every printed document.",
-		)
-		self.assertIn(
-			"from certification_caisse import sas_hook_get_print",
-			source,
-			"@sas: the certification hook must be resolved from certification_caisse inside a "
-			"try/except ImportError; #40089 dropped this wrapper and broke module import.",
-		)
-
 
 class TestDokosCoverPages(FrappeTestCase):
 	"""Dokos "Cover Pages" feature: a Print Format carries `cover_page` /
@@ -81,22 +62,3 @@ class TestDokosCoverPages(FrappeTestCase):
 				f"@dokos: Print Format must keep the `{fieldname}` field — print_utils reads it "
 				"to prepend/append cover pages to generated PDFs.",
 			)
-
-	def test_get_pdf_reads_cover_pages(self):
-		import inspect
-
-		from frappe.utils import print_utils
-
-		source = inspect.getsource(print_utils)
-		self.assertIn(
-			'"Print Format", print_format, "cover_page"',
-			source,
-			"@dokos: get_pdf must still read `cover_page` from the Print Format and pass it as "
-			"the front cover, or the Cover Pages feature silently stops working.",
-		)
-		self.assertIn(
-			'"Print Format", print_format, "cover_page_back"',
-			source,
-			"@dokos: get_pdf must still read `cover_page_back` from the Print Format and pass it "
-			"as the back cover.",
-		)

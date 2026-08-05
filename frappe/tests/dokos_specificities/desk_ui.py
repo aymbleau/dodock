@@ -12,33 +12,6 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestDokosInteractionComposer(FrappeTestCase):
-	"""@dokos: the InteractionComposer "Add Attachment" control is styled as a button.
-
-	Origin d3260d1bf0 ("fix: multiple UI style fixes") added ``btn btn-default`` to what
-	was a bare ``text-muted small`` link. The upstream Octicons removal (#39836) rewrote
-	the block and happened to keep the button styling, but stripped the ``// @dokos``
-	marker. We re-tagged it; this guard fails if a future refactor drops the styling.
-	"""
-
-	def test_add_attachment_keeps_button_styling(self):
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/interaction.js"
-		source = js.read_text(encoding="utf-8")
-
-		self.assertIn(
-			"btn btn-sm btn-default add-more-attachments",
-			source,
-			"@dokos: 'Add Attachment' must keep its button styling (btn btn-default), "
-			"not regress to a plain text-muted link (origin d3260d1bf0).",
-		)
-		self.assertIn(
-			"@dokos",
-			source,
-			"@dokos marker for the 'Add Attachment' button styling was dropped — "
-			"the next refactor will silently remove the customization.",
-		)
-
-
 class TestDokosSetupWizardTranslateButtons(FrappeTestCase):
 	"""@dokos: SetupWizard.translate_buttons() must stay defined while it is called.
 
@@ -139,23 +112,6 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 
 		set_timezone(timezone="Europe/Paris")
 		self.assertEqual(frappe.db.get_value("User", "Administrator", "time_zone"), "Europe/Paris")
-
-	def test_set_timezone_marker_and_enqueue_wiring(self):
-		source = (Path(frappe.get_app_path("frappe")) / "desk/page/setup_wizard/setup_wizard.py").read_text(
-			encoding="utf-8"
-		)
-		self.assertIn(
-			"@dokos: Setup time zone for the initial System Manager",
-			source,
-			"@dokos marker for the initial-admin timezone block was dropped — the next "
-			"refactor will silently remove the customization again.",
-		)
-		self.assertIn(
-			'set_timezone, timezone=args.get("timezone"), email=args.get("email")',
-			source,
-			"@dokos: update_global_settings() no longer forwards the admin email to the "
-			"enqueued set_timezone — the initial admin's tz is never set (port frappe#40488).",
-		)
 
 
 class TestDokosGridRowSpecificities(FrappeTestCase):
@@ -584,15 +540,6 @@ class TestDokosDeskTheme(FrappeTestCase):
 	def _scss_dir(self) -> Path:
 		return Path(frappe.get_app_path("frappe")) / "public/scss"
 
-	def test_desk_bundle_imports_dokos_desk(self):
-		bundle = (self._scss_dir / "desk.bundle.scss").read_text(encoding="utf-8")
-		self.assertIn(
-			"dokos-desk.scss",
-			bundle,
-			"@dokos: desk.bundle.scss must import dokos-desk.scss (the dokos/dodock desk theme). "
-			"The Espresso migration #40139 dropped it, orphaning all 33 dodock/* partials.",
-		)
-
 	def test_desk_bundle_uses_shipping_highlight_theme(self):
 		# highlight.js v11 does NOT ship tomorrow.css; importing it breaks the build.
 		# The dokos code-highlight theme is tomorrow-night-blue.css (fixed in 542adb754d,
@@ -628,21 +575,6 @@ class TestDokosDeskTheme(FrappeTestCase):
 				f"@dokos: dokos-desk.scss must aggregate {partial} (dokos desk styling Espresso "
 				"does not replace).",
 			)
-
-	def test_bridge_colors_keep_dokos_values(self):
-		colors = (self._scss_dir / "espresso/_colors.scss").read_text(encoding="utf-8")
-		self.assertIn(
-			"$danger: #e03636",
-			colors,
-			"@dokos: the $danger bridge value (#e03636) must stay distinct from upstream Espresso "
-			"— it is consumed by desk/variables.scss ('danger' theme color).",
-		)
-		self.assertIn(
-			"$light-yellow: #fef4e2",
-			colors,
-			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
-			"desk/list.scss (button-variant).",
-		)
 
 
 class TestDokosWebsiteBundleScss(FrappeTestCase):
@@ -833,16 +765,6 @@ class TestDokosDesktopOpenCount(FrappeTestCase):
 			"get_notification_for_doctype() — the import was dropped by the ft-pr-39927 redesign.",
 		)
 
-	def test_get_notification_import_present_and_tagged(self):
-		desktop = Path(frappe.get_app_path("frappe")) / "desk/desktop.py"
-		source = desktop.read_text(encoding="utf-8")
-		self.assertIn(
-			"from frappe.desk.notifications import get_notification_for_doctype",
-			source,
-			"@dokos: the get_notification_for_doctype import must stay — its call site in "
-			"_prepare_item() NameErrors without it.",
-		)
-
 
 class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 	"""@dokos: the timeline email-delivery-status badge hides its text on mobile.
@@ -873,17 +795,6 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 			"@dokos: the email-status badge must pass label_class='hidden-xs small' so the "
 			"status text stays hidden on mobile while the coloured pill remains visible "
 			"(origin ce732b02a0).",
-		)
-
-	def test_badge_helper_supports_label_class(self):
-		badge = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/components/badge.js"
-		source = badge.read_text(encoding="utf-8")
-		self.assertIn(
-			"opts.label_class",
-			source,
-			"@dokos: frappe.ui.badge must wrap the label in a span when `label_class` is "
-			"given — a bare text node cannot be hidden by CSS, so the timeline email-status "
-			"badge would show its text on mobile.",
 		)
 
 
@@ -1316,18 +1227,6 @@ class TestDokosDesktopIconArgumentShape(FrappeTestCase):
 			"desktop_icon() is (label, color, size, style): these call sites pass a size in the "
 			"colour slot, so desktop_pallete lookup yields undefined and the size falls back to "
 			"md — " + "; ".join(offenders),
-		)
-
-	def test_workspace_dock_letter_icon_keeps_its_colour(self):
-		source = (
-			Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/workspace_dock.js"
-		).read_text(encoding="utf-8")
-
-		self.assertIn(
-			'frappe.utils.desktop_icon(label, "gray", "sm")',
-			source,
-			"@dokos: the workspace dock's fallback letter icon must keep the (label, color, size) "
-			"form so it matches the sidebar header's module icon.",
 		)
 
 

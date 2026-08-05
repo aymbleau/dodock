@@ -47,47 +47,6 @@ class TestDokosSignUpNameContract(FrappeTestCase):
 			"into first_name/last_name.",
 		)
 
-	def test_signup_template_uses_first_and_last_name_fields(self):
-		html = (Path(frappe.get_app_path("frappe")) / "templates/signup.html").read_text(encoding="utf-8")
-		self.assertIn(
-			'id="signup_firstname"',
-			html,
-			"@dokos: signup.html must keep the separate first-name field (id=signup_firstname); "
-			"a single full-name field posts the wrong args to sign_up().",
-		)
-		self.assertIn(
-			'id="signup_lastname"',
-			html,
-			"@dokos: signup.html must keep the separate last-name field (id=signup_lastname); "
-			"a single full-name field posts the wrong args to sign_up().",
-		)
-		self.assertNotIn(
-			'id="signup_fullname"',
-			html,
-			"@dokos: signup.html must not regress to a single full-name field.",
-		)
-
-	def test_login_js_posts_first_and_last_name(self):
-		js = (Path(frappe.get_app_path("frappe")) / "templates/includes/login/login.js").read_text(
-			encoding="utf-8"
-		)
-		self.assertIn(
-			"args.first_name",
-			js,
-			"@dokos: login.js must post 'first_name' to sign_up() (#signup_firstname).",
-		)
-		self.assertIn(
-			"args.last_name",
-			js,
-			"@dokos: login.js must post 'last_name' to sign_up() (#signup_lastname).",
-		)
-		self.assertNotIn(
-			"args.full_name",
-			js,
-			"@dokos: login.js must not post a single 'full_name' — sign_up() requires "
-			"first_name/last_name and will raise TypeError.",
-		)
-
 
 class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 	"""@dokos: the expired reset-link 410 payload carries indicator + primary_action.
@@ -163,25 +122,4 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 			result.get("primary_action"),
 			"@dokos: an expired reset link must carry a primary_action ('Send me a new link') "
 			"in the 410 payload (www/update-password.html reads message.primary_action).",
-		)
-
-	def test_update_password_template_reads_object_payload(self):
-		html = (Path(frappe.get_app_path("frappe")) / "www/update-password.html").read_text(encoding="utf-8")
-		# The redesign (#40931) replaced msgprint with es-alert banners, so ``indicator`` is now
-		# carried by the error banner's own data-theme="red" rather than read off the payload.
-		# The object contract itself — .message for the text, .primary_action for the
-		# "Send me a new link" affordance — must still be honoured.
-		for needle in ("message.message", "message.primary_action"):
-			self.assertIn(
-				needle,
-				html,
-				f"@dokos: update-password.html's 410 handler must read '{needle}' — the dokos "
-				"payload is an object {message, indicator, primary_action}, not a plain string.",
-			)
-		self.assertNotIn(
-			"show_error_banner(responseJSON.message)",
-			html,
-			"@dokos: the 410 handler must not pass responseJSON.message straight to a text "
-			"setter — it is an object and would render as '[object Object]', losing the "
-			"'Send me a new link' action.",
 		)

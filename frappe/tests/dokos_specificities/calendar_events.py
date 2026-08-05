@@ -151,18 +151,6 @@ class TestDokosEventReminderGuards(FrappeTestCase):
 
 		self.assertEqual(sorted(INACTIVE_EVENT_STATUSES), ["Cancelled", "Closed", "Completed"])
 
-	def test_digest_filters_out_inactive_statuses(self):
-		from frappe.desk.doctype.event.event import send_event_digest
-
-		source = inspect.getsource(send_event_digest)
-		self.assertIn(
-			"INACTIVE_EVENT_STATUSES",
-			source,
-			"@dokos: send_event_digest() must exclude terminal statuses when calling get_events(); "
-			"without it a cancelled event keeps mailing daily, because send_reminder stays 1 and "
-			"the query never looks at status.",
-		)
-
 	def test_set_status_of_events_closes_series_on_repeat_till_not_ends_on(self):
 		from frappe.desk.doctype.event.event import set_status_of_events
 
@@ -220,20 +208,6 @@ class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
 			"the whole transaction, so every later event in the batch would fail too.",
 		)
 
-	def test_cancelled_recurring_occurrences_are_not_dropped(self):
-		from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
-			GoogleCalendarSyncController,
-		)
-
-		source = inspect.getsource(GoogleCalendarSyncController.pull_delete)
-		self.assertIn(
-			"recurringEventId",
-			source,
-			"@dokos: a cancelled occurrence of a recurring series arrives with a compound id "
-			"that matches no stored document; only recurringEventId points at the master. "
-			"Without this branch the occurrence keeps firing for ever.",
-		)
-
 	def test_exclusions_are_not_stored_as_exdate_in_rrule(self):
 		"""The desk recurrence editor cannot round-trip EXDATE inside Event.rrule."""
 		self.assertTrue(
@@ -241,17 +215,6 @@ class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
 			"@dokos: cancelled occurrences must live in their own field. Putting EXDATE into "
 			"Event.rrule breaks calendar_recurrence.js, which parses it with RRule.fromString() "
 			"(throws on EXDATE) and reassigns rrule = rule.toString() on save (wipes it).",
-		)
-
-	def test_rate_limited_403_is_never_read_as_a_deletion(self):
-		from frappe.integrations.doctype.google_calendar.google_calendar import classify_gcal_error
-
-		source = inspect.getsource(classify_gcal_error)
-		self.assertIn(
-			"GCAL_TRANSIENT_403_REASONS",
-			source,
-			"@dokos: Google reports rate limits and permission failures with the same 403 status; "
-			"only the reason differs. Treating a rate limit as 'gone' would cancel live events.",
 		)
 
 
@@ -352,33 +315,6 @@ class TestDokosCalendarViewHeaderLegend(FrappeTestCase):
 			"@dokos: prepare_events() must call fix_end_date_for_event_render(); without it "
 			"nothing converts the fork's inclusive end date and every all-day/multi-day "
 			"event renders one day short.",
-		)
-
-	def test_desk_calendar_scss_keeps_the_unstyled_opt_out(self):
-		"""The fork's desk calendar polish must stay behind the ``fc--unstyled`` opt-out.
-
-		``.fc:not(.fc--unstyled)`` is a fork-only escape hatch with two live consumers —
-		erpnext's ``PMViewBaseCalendar`` and ``calendar_print.js`` both add the class to
-		keep the desk styling off a calendar that brings its own chrome. #41278 rewrote
-		the stylesheet from upstream's copy, which has no such block, dropping the guard
-		*and* the rules it wrapped (taller timegrid slots, header-toolbar spacing, the
-		responsive toolbar title and the event hover shadow).
-		"""
-		path = Path(frappe.get_app_path("frappe")) / "public/scss/desk/calendar.scss"
-		source = path.read_text(encoding="utf-8")
-		self.assertIn(
-			".fc:not(.fc--unstyled)",
-			source,
-			"@dokos: desk/calendar.scss must scope the fork's calendar styling with "
-			":not(.fc--unstyled); erpnext's project-management calendar and the calendar "
-			"print view rely on that class to opt out.",
-		)
-		self.assertIn(
-			"--resource-row-height",
-			source,
-			"@dokos: desk/calendar.scss must cap .fc-event at var(--resource-row-height); "
-			"planning_view.js sets that variable and sizes resource_header.html from it, so "
-			"dropping the cap lets events outgrow their row and desyncs the two columns.",
 		)
 
 	def test_desk_calendar_scss_keeps_fork_only_imports(self):

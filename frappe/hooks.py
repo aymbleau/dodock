@@ -363,7 +363,6 @@ scheduler_events = {
 		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",  # @dokos
 		"frappe.core.doctype.log_settings.log_settings.run_log_clean_up",
 		"frappe.automation_engine.drainer.purge_queue",
-		"frappe.automation_engine.drainer.purge_runs",
 		"frappe.core.doctype.user_invitation.user_invitation.mark_expired_invitations",
 		"frappe.integrations.doctype.oauth_client.oauth_client.delete_unused_dynamic_clients",
 	],

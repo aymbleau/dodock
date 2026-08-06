@@ -3,6 +3,8 @@
 
 """Built-in automation actions. Each delegates to existing framework internals."""
 
+from typing import ClassVar
+
 import frappe
 from frappe import _
 from frappe.automation_engine.actions.base import AutomationAction, AutomationParamError
@@ -29,7 +31,7 @@ class SetFieldValue(AutomationAction):
 	action_type = "SetFieldValue"
 	label = "Set Field Value"
 	description = "Set one or more fields on the triggering document."
-	params_schema = [
+	params_schema: ClassVar[list] = [
 		{"fieldname": "field", "label": "Field", "fieldtype": "Select", "options_source": "doc_fields"},
 		{"fieldname": "value", "label": "Value", "fieldtype": "Data"},
 		# Set several fields at once: {"values": {"color": "#ED6396", "priority": "High"}}.
@@ -69,7 +71,8 @@ class CreateDocument(AutomationAction):
 	action_type = "CreateDocument"
 	label = "Create Document"
 	description = "Create a new document, optionally seeded from the triggering document."
-	params_schema = [
+	requires_document = False
+	params_schema: ClassVar[list] = [
 		{
 			"fieldname": "doctype",
 			"label": "Document Type",
@@ -103,7 +106,7 @@ class SendNotification(AutomationAction):
 	action_type = "SendNotification"
 	label = "Send Notification"
 	description = "Send an email or system notification, optionally from an Email Template."
-	params_schema = [
+	params_schema: ClassVar[list] = [
 		{
 			"fieldname": "channel",
 			"label": "Channel",
@@ -182,7 +185,7 @@ class AssignToUser(AutomationAction):
 	action_type = "AssignToUser"
 	label = "Assign to User"
 	description = "Assign the triggering document to one or more users (wraps ToDo assignment)."
-	params_schema = [
+	params_schema: ClassVar[list] = [
 		{
 			"fieldname": "assign_to",
 			"label": "Assign To",

@@ -349,14 +349,16 @@ Document lifecycle (data integrity / NF203 sealing)
 - The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
   _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
   branches explaining a refused follow (untrackable doctype, track_changes off,
-  Administrator, notifications disabled). The desk sidebar is the only caller that sets
-  it (`throw: true, // @dokos` in form/sidebar/document_follow.js). The #41368 port
+  Administrator, notifications disabled). The desk form menu is the only caller that sets
+  it, via `update_follow` (`# @dokos`, called from toolbar.js `follow()`). The #41368 port
   ("scope follow and unfollow endpoints to the session user") rewrote the endpoint
-  signature to drop its `user` parameter and took `throw` — and the JS argument — with
-  it (Mode A): the tagged branches stayed in _follow_document but became unreachable, so
-  clicking Follow on an unfollowable document silently did nothing. Restored on top of
-  the port's intent (the endpoint still refuses to follow on behalf of another user);
-  guarded as a pair, endpoint parameter + JS call site.
+  signature to drop its `user` parameter and took `throw` with it (Mode A): the tagged
+  branches stayed in _follow_document but became unreachable, so clicking Follow on an
+  unfollowable document silently did nothing. Restored on top of the port's intent (the
+  endpoint still refuses to follow on behalf of another user). The flag originally came
+  back on `form/sidebar/document_follow.js`, but that widget was never instantiated —
+  upstream #41618 rightly deleted it — so the forwarding lives on `update_follow`, the
+  live path. Guarded as a pair, endpoint parameter + desk call site.
 - `name_after_submit` doctypes are renamed server-side on submit, so the save response    -> HERE (TestDokosDraftNameClientRename)
   carries the new name and no `localname`. `BaseDocument.as_dict()` ships `_draft_name`
   (`# @dokos: Name after submit`) and `frappe.model.sync()` copies it onto `d.localname`

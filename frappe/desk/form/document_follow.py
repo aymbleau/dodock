@@ -19,7 +19,9 @@ if TYPE_CHECKING:
 def update_follow(doctype: str, doc_name: str, following: bool | str):
 	following = frappe.utils.sbool(following)
 	if following:
-		is_following = follow_document(doctype, doc_name)
+		# @dokos: the desk form menu (toolbar.js `follow()`) is the only caller, so surface *why*
+		# following was refused instead of silently toggling the label back. See follow_document().
+		is_following = follow_document(doctype, doc_name, throw=True)
 		return bool(is_following)
 	else:
 		unfollow_document(doctype, doc_name)
@@ -28,7 +30,7 @@ def update_follow(doctype: str, doc_name: str, following: bool | str):
 
 @frappe.whitelist()
 def follow_document(doctype: str, doc_name: str, throw: bool = False) -> Document | bool:
-	# @dokos: keep the `throw` flag so the sidebar Follow button can tell the user *why*
+	# @dokos: keep the `throw` flag so the desk Follow menu item can tell the user *why*
 	# following was refused (untrackable doctype, notifications disabled, ...) instead of
 	# silently doing nothing. Upstream returns a bare False. The flag is UI feedback only —
 	# it never widens who can be followed, so it is safe to expose on the whitelisted API.
@@ -286,15 +288,6 @@ def get_comments(doctype, doc_name, frequency, user):
 def is_document_followed(doctype, doc_name, user):
 	return frappe.db.exists(
 		"Document Follow", {"ref_doctype": doctype, "ref_docname": str(doc_name), "user": user}
-	)
-
-
-@frappe.whitelist()
-def get_follow_users(doctype: str, doc_name: str):
-	frappe.has_permission(doctype, "read", doc=doc_name, throw=True)
-
-	return frappe.get_all(
-		"Document Follow", filters={"ref_doctype": doctype, "ref_docname": doc_name}, fields=["user"]
 	)
 
 

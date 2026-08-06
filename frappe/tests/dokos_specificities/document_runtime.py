@@ -629,31 +629,37 @@ class TestDokosSystemSettingsDuringBootstrap(FrappeTestCase):
 
 
 class TestDokosDocumentFollowThrowFeedback(FrappeTestCase):
-	"""@dokos: the sidebar Follow button tells the user *why* following was refused.
+	"""@dokos: the desk Follow menu item tells the user *why* following was refused.
 
 	``_follow_document()`` carries four ``if throw:`` branches (all ``# @dokos``) that raise a
 	toast instead of returning a bare ``False``: untrackable doctype, ``track_changes`` off,
 	Administrator, and "document_follow_notify" disabled on the user. They are dead code unless
 	something actually passes ``throw=True`` — and the only caller that ever does is the desk
-	sidebar, through the whitelisted ``follow_document`` endpoint.
+	form menu, through the whitelisted ``update_follow`` endpoint.
 
-	The #41368 port ("scope follow and unfollow endpoints to the session user") rewrote that
-	endpoint's signature to drop its ``user`` parameter and dropped the ``throw`` parameter with
-	it (Mode A), along with the ``throw: true, // @dokos`` argument in
-	``form/sidebar/document_follow.js``. Nothing broke at import time: the tagged branches stayed
-	in ``_follow_document`` but became unreachable, so clicking Follow on a doctype that cannot
-	be followed silently did nothing.
+	The #41368 port ("scope follow and unfollow endpoints to the session user") rewrote
+	``follow_document``'s signature to drop its ``user`` parameter and dropped the ``throw``
+	parameter with it (Mode A). Nothing broke at import time: the tagged branches stayed in
+	``_follow_document`` but became unreachable, so clicking Follow on a doctype that cannot be
+	followed silently did nothing.
 
-	Guarded as a pair — the endpoint parameter and the JS argument that supplies it — because
-	either one alone is vacuous.
+	Upstream #41618 then deleted ``form/sidebar/document_follow.js``, which is where the restored
+	``throw: true, // @dokos`` argument lived. That deletion is correct — the sidebar's
+	``frappe.ui.form.DocumentFollow`` class was never instantiated, so its argument never fired
+	and the tagged branches were unreachable anyway. The live Follow control is the form menu
+	item added by ``toolbar.js`` ``add_follow()``, which goes through ``update_follow``; the flag
+	is forwarded there instead, and this guard follows it.
+
+	Guarded as a pair — the endpoint that forwards ``throw`` and the desk control that reaches
+	it — because either one alone is vacuous.
 	"""
 
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		cls.js_source = (
-			Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/sidebar/document_follow.js"
-		).read_text(encoding="utf-8")
+		cls.js_source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/toolbar.js").read_text(
+			encoding="utf-8"
+		)
 
 	def test_whitelisted_endpoint_accepts_throw(self):
 		import inspect
@@ -687,22 +693,29 @@ class TestDokosDocumentFollowThrowFeedback(FrappeTestCase):
 		self.assertFalse(follow_document("Comment", "does-not-matter"))
 		self.assertFalse(frappe.local.message_log)
 
-	def test_sidebar_passes_throw_to_the_endpoint(self):
-		match = re.search(
-			r'method: "frappe\.desk\.form\.document_follow\.follow_document",\s*args: \{(.*?)\}',
-			self.js_source,
-			re.DOTALL,
+	def test_update_follow_forwards_throw_when_following(self):
+		from frappe.desk.form.document_follow import update_follow
+
+		frappe.clear_messages()
+		self.assertFalse(update_follow("Comment", "does-not-matter", True))
+		self.assertTrue(
+			frappe.local.message_log,
+			"@dokos: update_follow() — the endpoint behind the desk Follow menu item — must pass "
+			"throw=True, otherwise the tagged feedback branches are unreachable and a refused "
+			"follow just silently flips the menu label back.",
 		)
+
+	def test_form_menu_reaches_the_update_follow_endpoint(self):
 		self.assertIsNotNone(
-			match,
-			"@dokos: the sidebar Follow button must still call the follow_document endpoint "
-			"with an args block.",
+			re.search(r"add_follow\(\)\s*\{", self.js_source),
+			"@dokos: toolbar.js must keep add_follow() — the form menu item is the only live "
+			"Follow control since the dead sidebar widget was removed (#41618).",
 		)
 		self.assertIn(
-			"throw: true",
-			match.group(1),
-			"@dokos: the sidebar Follow button must pass `throw: true` — it is the only caller "
-			"that activates the user-feedback toasts, and without it a refused follow is silent.",
+			'"frappe.desk.form.document_follow.update_follow"',
+			self.js_source,
+			"@dokos: the form menu Follow action must go through update_follow, the endpoint that "
+			"forwards throw=True to the tagged user-feedback branches.",
 		)
 
 

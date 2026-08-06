@@ -218,34 +218,7 @@ frappe.views.Workspace = class Workspace {
 						parent: $(this.workspace_actions_button),
 						open_on_left: true,
 						size: "fit-content",
-						menu_items: [
-							{
-								label: "Edit",
-								icon: "edit",
-								onClick: async () => {
-									if (!this.editor || !this.editor.readOnly) return;
-									this.is_read_only = false;
-									await this.editor.readOnly.toggle();
-									this.editor.isReady.then(() => {
-										this.setup_customization_buttons(this._page);
-										this.make_blocks_sortable();
-									});
-								},
-								condition: () => {
-									return current_page.is_editable;
-								},
-							},
-							// @dokos: expose "New" in the desktop ellipsis menu too (upstream
-							// version-16 only offers it in the mobile breadcrumb menu).
-							{
-								label: "New",
-								icon: "add",
-								onClick: () => this.initialize_new_page(),
-								condition: () => {
-									return this.has_create_access;
-								},
-							},
-						],
+						menu_items: menu_items,
 					});
 					this.add_workspace_controls = true;
 				}

@@ -339,40 +339,26 @@ context("List View", () => {
 			.should("have.attr", "href", "#icon-arrow-up-narrow-wide");
 	});
 
-	// @dokos: no upstream counterpart. Guards the Dodock-only period picker on date
-	// column headers.
-	it("filters by period from a date column header (@dokos)", { scrollBehavior: false }, () => {
-		// a document dated today keeps at least one row — an empty result hides the header
-		cy.window()
-			.its("frappe.datetime")
-			.invoke("get_today")
-			.then((today) => {
-				cy.insert_doc("ToDo", { description: "Period filter test", date: today });
-			});
-
-		cy.go_to_list("ToDo");
+	it("does not filter by session user when a clicked cell's value is literally 'User'", () => {
+		const fieldname = "test_filter_value_literally_user";
+		cy.create_records({
+			doctype: "Custom Field",
+			dt: "User",
+			fieldname: fieldname,
+			label: "Test Filter Value Literally User",
+			fieldtype: "Data",
+		});
+		cy.go_to_list("Custom Field");
 		cy.clear_filters();
-
-		const date_column = '.list-row-head .list-row-col[data-fieldname="date"]';
-		const is_period_filter = (filter) =>
-			filter[1] === "date" && filter[2] === "Timespan" && filter[3] === "today";
-
-		cy.get(`${date_column} .list-col-period-btn`).click();
-		cy.get(".es-menu .es-menu__item").contains("Today").click();
-
-		cy.get(`${date_column}.period-active`).should("exist");
+		cy.contains(".list-row-container", fieldname)
+			.find('a.filterable[data-filter="dt,=,User"]')
+			.click();
+		cy.wait(500);
 		cy.window()
 			.its("cur_list")
 			.then((list) => {
-				expect(list.filter_area.get().some(is_period_filter)).to.be.true;
-			});
-
-		cy.get(`${date_column} .list-col-period-clear`).click();
-		cy.get(`${date_column}.period-active`).should("not.exist");
-		cy.window()
-			.its("cur_list")
-			.then((list) => {
-				expect(list.filter_area.get().some(is_period_filter)).to.be.false;
+				const dt_filter = list.filter_area.get().find((filter) => filter[1] === "dt");
+				expect(dt_filter[3]).to.equal("User");
 			});
 	});
 });

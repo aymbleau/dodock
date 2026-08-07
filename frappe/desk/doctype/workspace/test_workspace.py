@@ -88,6 +88,35 @@ class TestWorkspace(IntegrationTestCase):
 		finally:
 			frappe.db.delete("Workspace", {"name": workspace.name})
 
+	def test_save_page_with_new_widgets_as_str(self):
+		"""save_page receives new_widgets as a JSON string."""
+		from frappe.desk.doctype.workspace.workspace import save_page
+
+		workspace = frappe.new_doc("Workspace")
+		workspace.label = "New Widget Test Workspace Str"
+		workspace.title = "New Widget Test Workspace Str"
+		workspace.public = 0
+		workspace.for_user = frappe.session.user
+		workspace.content = "[]"
+		workspace.insert()
+
+		blocks = json.dumps(
+			[{"id": "abcdef1234", "type": "shortcut", "data": {"shortcut_name": "ToDo", "col": 4}}]
+		)
+
+		try:
+			save_page(
+				name=workspace.name,
+				public=0,
+				new_widgets=json.dumps({"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}),
+				blocks=blocks,
+			)
+
+			saved = frappe.get_doc("Workspace", workspace.name)
+			self.assertEqual([shortcut.label for shortcut in saved.shortcuts], ["ToDo"])
+		finally:
+			frappe.db.delete("Workspace", {"name": workspace.name})
+
 
 def create_module(module_name):
 	module = frappe.get_doc({"doctype": "Module Def", "module_name": module_name, "app_name": "frappe"})

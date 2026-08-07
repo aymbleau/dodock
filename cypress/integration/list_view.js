@@ -25,9 +25,10 @@ context("List View", () => {
 			win.frappe.route_options = { published: ["=", 0] };
 			win.frappe.set_route("List", "Web Page");
 		});
-		// Dodock labels the button with the applied filter count, singular for one:
+		// Dodock marks the button as active and shows the applied filter count in a pill:
 		// see update_filter_button() in frappe/public/js/frappe/ui/filters/filter_list.js
-		cy.get(".filter-selector .filter-button .button-label").should("contain", "1 filter");
+		cy.get(".filter-selector .filter-button").should("have.class", "has-active-filters");
+		cy.get(".filter-selector .filter-button .filter-count").should("contain", "1");
 		cy.window()
 			.its("cur_list.filter_area")
 			.then((filter_area) => {
@@ -36,6 +37,36 @@ context("List View", () => {
 					.some((f) => f[1] === "published" && String(f[3]) === "0");
 				expect(has_published_no, "published = No filter applied").to.be.true;
 			});
+	});
+
+	it("names the applied filters in a banner, trimming past three", { scrollBehavior: false }, () => {
+		cy.go_to_list("ToDo");
+		cy.clear_filters();
+		cy.get(".list-filter-banner").should("not.be.visible");
+
+		cy.window().then((win) =>
+			win.cur_list.filter_area.add([
+				["ToDo", "status", "=", "Open"],
+				["ToDo", "priority", "=", "Medium"],
+				["ToDo", "description", "like", "%a%"],
+				["ToDo", "reference_type", "=", "User"],
+			])
+		);
+
+		// only the first three are named; the rest stay in the title so the line can't run away
+		cy.get(".list-filter-banner .filter-banner-text")
+			.should("be.visible")
+			.and("contain", "Status = Open")
+			.and("contain", "and 1 more")
+			.and("not.contain", "Reference Type")
+			.and("have.attr", "title")
+			.and("contain", "Reference Type = User");
+
+		cy.get(".filter-selector .filter-button .filter-count").should("contain", "4");
+
+		cy.get(".list-filter-banner .filter-banner-clear").click();
+		cy.get(".list-filter-banner").should("not.be.visible");
+		cy.get(".filter-selector .filter-button").should("not.have.class", "has-active-filters");
 	});
 
 	it('enables "Actions" button', { scrollBehavior: false }, () => {

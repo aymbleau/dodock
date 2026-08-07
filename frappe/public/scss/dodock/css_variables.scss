@@ -85,6 +85,12 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 
 		// Scrollbar
 		--scrollbar-track-color: var(--secondary);
+
+		// Active filters: Espresso's azure is the only cool note on these warm surfaces,
+		// so tint from our own primary instead — same role, hue the toolbar already uses.
+		--filter-active-bg: color-mix(in oklch, var(--primary) 14%, var(--bg-color));
+		--filter-active-border: color-mix(in oklch, var(--primary) 32%, var(--bg-color));
+		--filter-active-fg: var(--primary);
 	}
 
 	// ── Dark theme ────────────────────────────────────────────────────────────

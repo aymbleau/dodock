@@ -55,6 +55,11 @@
 	--list-row-height: 30px;
 	--list-checkbox-padding: calc((var(--list-row-height) - var(--checkbox-size)) / 2);
 
+	// active filters: one accent shared by the filter button and the banner above the list
+	--filter-active-bg: var(--surface-blue-2);
+	--filter-active-border: var(--outline-blue-3);
+	--filter-active-fg: var(--ink-blue-9);
+
 	@include media-breakpoint-down(md) {
 		--checkbox-size: 18px;
 	}

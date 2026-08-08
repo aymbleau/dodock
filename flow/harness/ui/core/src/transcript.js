@@ -367,6 +367,15 @@ export function formatTime(ts) {
 	return `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${time}`;
 }
 
+// unix seconds → "14:32", with a date prefix once it's no longer today
+export function formatTime(ts) {
+	if (!ts) return "";
+	const d = new Date(ts * 1000);
+	const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+	if (d.toDateString() === new Date().toDateString()) return time;
+	return `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${time}`;
+}
+
 export function formatTokens(n) {
 	if (!n) return "0";
 	if (n < 1000) return String(n);

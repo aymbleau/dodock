@@ -303,6 +303,16 @@ function autosize() {
 watch(text, () => nextTick(autosize));
 onMounted(autosize);
 
+// grow with content (wrapped lines included) up to the CSS max-height, then scroll
+function autosize() {
+	const el = box.value;
+	if (!el) return;
+	el.style.height = "auto";
+	el.style.height = `${el.scrollHeight}px`;
+}
+watch(text, () => nextTick(autosize));
+onMounted(autosize);
+
 // hands land on the keyboard, not the mouse: focus on load and whenever the
 // conversation changes (open, switch, new chat)
 onMounted(() => {

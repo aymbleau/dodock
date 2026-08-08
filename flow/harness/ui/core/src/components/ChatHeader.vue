@@ -68,6 +68,20 @@
 					>W {{ formatTokens(cacheWriteTokens) }}</template
 				>
 			</span>
+			<span
+				v-if="cacheReadTokens > 0 || cacheWriteTokens > 0"
+				class="whitespace-nowrap text-xs text-ink-gray-5"
+				title="Prompt cache tokens read / written"
+			>
+				⚡
+				<template v-if="cacheReadTokens > 0"
+					>R {{ formatTokens(cacheReadTokens) }}</template
+				>
+				<template v-if="cacheReadTokens > 0 && cacheWriteTokens > 0"> · </template>
+				<template v-if="cacheWriteTokens > 0"
+					>W {{ formatTokens(cacheWriteTokens) }}</template
+				>
+			</span>
 
 			<button class="flow-icon-btn" title="Toggle theme" @click="toggleTheme">
 				<FeatherIcon :name="theme === 'dark' ? 'moon' : 'sun'" class="h-3.5 w-3.5" />

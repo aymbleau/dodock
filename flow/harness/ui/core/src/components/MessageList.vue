@@ -35,9 +35,15 @@
 						title="Copy response"
 						class="grid h-6 w-6 place-items-center rounded-md text-ink-gray-4 hover:bg-surface-gray-2 hover:text-ink-gray-8"
 					/>
-					<span v-if="formatTime(item.ts)" class="text-2xs text-ink-gray-4">{{ formatTime(item.ts) }}</span>
+					<span v-if="formatTime(item.ts)" class="text-2xs text-ink-gray-4">{{
+						formatTime(item.ts)
+					}}</span>
 				</div>
-				<ApprovalCard v-else-if="item.kind === 'approval'" :calls="item.calls" :seq="item.seq" />
+				<ApprovalCard
+					v-else-if="item.kind === 'approval'"
+					:calls="item.calls"
+					:seq="item.seq"
+				/>
 				<div
 					v-else-if="item.kind === 'compaction'"
 					class="flex items-center gap-3 py-1 text-2xs text-ink-gray-4"
@@ -59,6 +65,21 @@
 				>
 					<span class="flow-shimmer">{{ conversation.liveLabel }}</span>
 				</div>
+			</template>
+
+			<!-- live region: at most one status element. During a tool phase the
+			     unsealed group above renders the in-place line, so nothing here. -->
+			<!-- streaming text; a whitespace-only partial renders nothing.
+			     computed: re-parse per token only, not on unrelated re-renders -->
+			<div
+				v-if="streamingHtml"
+				class="flow-md flow-prose text-ink-gray-8"
+				v-html="streamingHtml"
+			/>
+			<!-- streamed thinking never renders as its own block — the status line
+			     says "Thinking…" and the thought lands durably in its group -->
+			<div v-if="conversation.liveLabel && !lastIsOpenGroup" class="text-sm font-medium">
+				<span class="flow-shimmer">{{ conversation.liveLabel }}</span>
 			</div>
 		</div>
 
@@ -78,15 +99,15 @@
 import { computed, inject, nextTick, ref, watch } from "vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 
-import { renderMarkdown } from "../markdown.js"
-import { buildItems, formatTime } from "../transcript.js"
-import ApprovalCard from "./ApprovalCard.vue"
-import AssistantText from "./AssistantText.vue"
-import BrandMark from "./BrandMark.vue"
-import CopyButton from "./CopyButton.vue"
-import ThinkingBlock from "./ThinkingBlock.vue"
-import ToolGroup from "./ToolGroup.vue"
-import UserBubble from "./UserBubble.vue"
+import { renderMarkdown } from "../markdown.js";
+import { buildItems, formatTime } from "../transcript.js";
+import ApprovalCard from "./ApprovalCard.vue";
+import AssistantText from "./AssistantText.vue";
+import BrandMark from "./BrandMark.vue";
+import CopyButton from "./CopyButton.vue";
+import ThinkingBlock from "./ThinkingBlock.vue";
+import ToolGroup from "./ToolGroup.vue";
+import UserBubble from "./UserBubble.vue";
 
 const flow = inject("flow");
 const conversation = computed(() => flow.state.conversation);
@@ -105,12 +126,10 @@ const streamingHtml = computed(() => {
 	const text = conversation.value.partialText;
 	return text.trim() ? renderMarkdown(text) : "";
 });
+const lastIsGroup = computed(() => items.value[items.value.length - 1]?.kind === "group");
 // a running tool phase: the trailing group renders the single live line
 const lastIsOpenGroup = computed(
-	() =>
-		conversation.value.running &&
-		!hasPartialText.value &&
-		items.value[items.value.length - 1]?.kind === "group"
+	() => conversation.value.running && !hasPartialText.value && lastIsGroup.value
 );
 
 const scroller = ref(null);

@@ -108,6 +108,9 @@ Repository = "https://gitlab.com/dokos/dodock.git"
 "Bug Reports" = "https://gitlab.com/dokos/dodock/issues"
 
 [project.optional-dependencies]
+typst = [
+    "typst~=0.15.0",
+]
 dev = [
     "pyperf==2.8.1",
     "pyngrok~=8.1.2",

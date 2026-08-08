@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-05 03:39+0000\n"
+"POT-Creation-Date: 2026-08-08 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1273,7 +1273,7 @@ msgstr ""
 "some_class_element.textContent = \"Nouveau contenu\";\n"
 "</code></pre>"
 
-#: frappe/twofactor.py:461
+#: frappe/twofactor.py:458
 #, python-brace-format
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
 msgstr "<p>Votre secret OTP sur {0} a été réinitialisé. Si vous n'avez pas effectué cette réinitialisation et que vous ne l'avez pas demandée, veuillez contacter immédiatement votre administrateur système.</p>"
@@ -5396,7 +5396,7 @@ msgstr "Ne peut être retiré"
 msgid "Cannot Update After Submit"
 msgstr "Il n'est pas possible de mettre à jour après la validation"
 
-#: frappe/core/doctype/file/file.py:734
+#: frappe/core/doctype/file/file.py:765
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Impossible d'accéder au lien de fichier {0}"
@@ -5557,7 +5557,7 @@ msgstr "{0} ne peut pas être activé pour un type de document non validable"
 msgid "Cannot find file {} on disk"
 msgstr "Impossible de trouver le fichier {} sur le disque"
 
-#: frappe/core/doctype/file/file.py:673
+#: frappe/core/doctype/file/file.py:704
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
@@ -6030,7 +6030,7 @@ msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un t
 msgid "Choose Existing Card or create New Card"
 msgstr "Sélectionner une carte existante ou créer une nouvelle carte"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:661
+#: frappe/public/js/frappe/views/workspace/workspace.js:634
 msgid "Choose a block or continue typing"
 msgstr "Sélectionnez un bloc ou continuez à écrire"
 
@@ -6173,7 +6173,7 @@ msgstr "Veuillez cliquer sur le lien ci-dessous pour télécharger vos données"
 msgid "Click on the link below to verify your request"
 msgstr "Cliquez sur le lien ci-dessous pour valider vos demande"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:731
+#: frappe/public/js/frappe/views/workspace/workspace.js:704
 #, python-brace-format
 msgid "Click on {0} to edit"
 msgstr "Cliquez sur {0} pour modifier"
@@ -6499,7 +6499,7 @@ msgstr "Le réductible dépend de (JS)"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/public/js/frappe/views/reports/query_report.js:1335
-#: frappe/public/js/frappe/views/workspace/workspace.js:520
+#: frappe/public/js/frappe/views/workspace/workspace.js:493
 #: frappe/public/js/frappe/widgets/widget_dialog.js:561
 #: frappe/public/js/frappe/widgets/widget_dialog.js:709
 #: frappe/website/doctype/color/color.json
@@ -7464,7 +7464,7 @@ msgstr "Cr"
 #: frappe/public/js/frappe/views/file/file_view.js:106
 #: frappe/public/js/frappe/views/interaction.js:20
 #: frappe/public/js/frappe/views/reports/query_report.js:1367
-#: frappe/public/js/frappe/views/workspace/workspace.js:525
+#: frappe/public/js/frappe/views/workspace/workspace.js:498
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "Créer"
@@ -8017,7 +8017,7 @@ msgstr "Type de document personnalisé"
 msgid "Customization"
 msgstr "Personnalisations"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:412
+#: frappe/public/js/frappe/views/workspace/workspace.js:385
 msgid "Customizations Discarded"
 msgstr "Personnalisations annulées"
 
@@ -9469,7 +9469,7 @@ msgstr "Réponse automatique désactivée"
 #: frappe/public/js/frappe/form/toolbar.js:393
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:37
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:74
-#: frappe/public/js/frappe/views/workspace/workspace.js:405
+#: frappe/public/js/frappe/views/workspace/workspace.js:378
 msgid "Discard"
 msgstr "Ignorer"
 
@@ -10239,7 +10239,7 @@ msgstr "La mise à jour du document a échoué"
 msgid "Document {0} Already Restored"
 msgstr "Le document {0} a déjà été restoré"
 
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:211
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:210
 #, python-brace-format
 msgid "Document {0} has been set to state {1} by {2}"
 msgstr "Le document {0} a obtenu le statut {1} par {2}"
@@ -11714,7 +11714,7 @@ msgstr "Entrez les paramètres d'url statiques (par exemple ici sender = ERPNext
 msgid "Enter the fieldname of the currency field or a cached value (e.g. Company:company:default_currency)."
 msgstr "Saisissez le nom du champ de devise ou une valeur mise en cache (ex. : Company:company:default_currency)."
 
-#: frappe/twofactor.py:270
+#: frappe/twofactor.py:267
 msgid "Enter this code to complete your login:"
 msgstr "Entrez ce code pour vous connecter:"
 
@@ -12398,7 +12398,7 @@ msgstr "Outil de collaboration externe"
 
 #. Label of the external_link (Data) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:484
+#: frappe/public/js/frappe/views/workspace/workspace.js:457
 msgid "External Link"
 msgstr "Lien externe"
 
@@ -12715,7 +12715,7 @@ msgstr "Le champ \"Titre\" est obligatoire si \"Champ de recherche du site web\"
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "Le champ \"Valeur\" est obligatoire. S'il vous plaît spécifiez la valeur devant être mise à jour"
 
-#: frappe/desk/search.py:297
+#: frappe/desk/search.py:320
 #, python-brace-format
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "Champ <code>{0}</code> introuvable dans {1}"
@@ -13021,7 +13021,7 @@ msgstr "La sauvegarde de fichier est prête"
 msgid "File deleted"
 msgstr "Fichier supprimé"
 
-#: frappe/core/doctype/file/file.py:737
+#: frappe/core/doctype/file/file.py:768
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
@@ -13030,7 +13030,7 @@ msgstr "Le nom du ficher ne peut contenir {0}"
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
-#: frappe/core/doctype/file/file.py:848
+#: frappe/core/doctype/file/file.py:879
 #: frappe/public/js/frappe/request.js:201
 #: frappe/utils/file_manager.py:219
 #, python-brace-format
@@ -15194,17 +15194,17 @@ msgstr "Page d'Accueil"
 msgid "Home Settings"
 msgstr "Paramètres du bureau"
 
-#: frappe/core/doctype/file/test_file.py:405
-#: frappe/core/doctype/file/test_file.py:407
-#: frappe/core/doctype/file/test_file.py:471
+#: frappe/core/doctype/file/test_file.py:406
+#: frappe/core/doctype/file/test_file.py:408
+#: frappe/core/doctype/file/test_file.py:472
 msgid "Home/Test Folder 1"
 msgstr "Accueil / Dossier Test 1"
 
-#: frappe/core/doctype/file/test_file.py:460
+#: frappe/core/doctype/file/test_file.py:461
 msgid "Home/Test Folder 1/Test Folder 3"
 msgstr "Accueil / Dossier Test 1 / Dossier Test 3"
 
-#: frappe/core/doctype/file/test_file.py:416
+#: frappe/core/doctype/file/test_file.py:417
 msgid "Home/Test Folder 2"
 msgstr "Accueil / Dossier Test 2"
 
@@ -15364,7 +15364,7 @@ msgstr "Adresse IP"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:515
+#: frappe/public/js/frappe/views/workspace/workspace.js:488
 #: frappe/public/js/frappe/widgets/widget_dialog.js:278
 #: frappe/public/js/frappe/widgets/widget_dialog.js:329
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
@@ -16251,8 +16251,8 @@ msgstr "URL incorrecte"
 msgid "Incorrect User or Password"
 msgstr "Utilisateur ou mot de passe incorrect"
 
-#: frappe/twofactor.py:177
-#: frappe/twofactor.py:189
+#: frappe/twofactor.py:174
+#: frappe/twofactor.py:186
 msgid "Incorrect Verification code"
 msgstr "Code de Vérification incorrect"
 
@@ -18485,7 +18485,7 @@ msgid "Link Document Type"
 msgstr "Type de document lié"
 
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:407
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:210
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:209
 msgid "Link Expired"
 msgstr "Le lien a expiré"
 
@@ -18543,7 +18543,7 @@ msgstr "Titre du Lien"
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:476
+#: frappe/public/js/frappe/views/workspace/workspace.js:449
 #: frappe/public/js/frappe/widgets/widget_dialog.js:292
 #: frappe/public/js/frappe/widgets/widget_dialog.js:438
 msgid "Link To"
@@ -18561,7 +18561,7 @@ msgstr "'Lié à' à la ligne"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
-#: frappe/public/js/frappe/views/workspace/workspace.js:468
+#: frappe/public/js/frappe/views/workspace/workspace.js:441
 #: frappe/public/js/frappe/widgets/widget_dialog.js:284
 msgid "Link Type"
 msgstr "Type de lien"
@@ -18908,7 +18908,7 @@ msgstr "Page de connexion"
 msgid "Login To {0}"
 msgstr "Connexion à {0}"
 
-#: frappe/twofactor.py:261
+#: frappe/twofactor.py:258
 #, python-brace-format
 msgid "Login Verification Code from {}"
 msgstr "Code de Vérification de Connexion depuis {}"
@@ -18942,7 +18942,7 @@ msgstr "Un identifiant de connexion ou une clé de demande est requis pour affic
 msgid "Login required"
 msgstr "Connexion obligatoire"
 
-#: frappe/twofactor.py:165
+#: frappe/twofactor.py:162
 msgid "Login session expired, refresh page to retry"
 msgstr "La session de connexion a expiré, veuillez actualiser la page pour réessayer"
 
@@ -19405,6 +19405,11 @@ msgstr "Nombre maximal de lignes de rapport"
 msgid "Max Value"
 msgstr "Valeur max."
 
+#. Label of the max_zip_extract_size (Int) field in DocType 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Max Zip Extract Size (MB)"
+msgstr "Taille maximale d'extraction ZIP (Mo)"
+
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Max attachment size"
@@ -19445,6 +19450,12 @@ msgstr "Valeur maximum"
 #, python-brace-format
 msgid "Maximum attachment limit of {0} has been reached."
 msgstr "Le nombre limite de pièces jointes de {0} a été atteint."
+
+#. Description of the 'Max Zip Extract Size (MB)' (Int) field in DocType
+#. 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
+msgstr "Taille maximale totale à laquelle une archive ZIP est autorisée à s'étendre lors de l'extraction."
 
 #: frappe/model/rename_doc.py:702
 #, python-brace-format
@@ -20632,7 +20643,7 @@ msgstr "Nouvelle valeur"
 msgid "New Workflow Name"
 msgstr "Nom du nouveau circuit de validation"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:448
+#: frappe/public/js/frappe/views/workspace/workspace.js:421
 msgid "New Workspace"
 msgstr "Nouvel espace de travail"
 
@@ -21088,7 +21099,7 @@ msgstr "Aucun bouton"
 msgid "No changes in document"
 msgstr "Document inchangé"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:772
+#: frappe/public/js/frappe/views/workspace/workspace.js:745
 msgid "No changes made"
 msgstr "Aucun changement effectué"
 
@@ -21583,7 +21594,7 @@ msgstr "Pas en Mode Développeur"
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr "Pas en Mode Développeur ! Configurez le dans 'site_config.json' ou créez un type de document personnalisé."
 
-#: frappe/core/doctype/system_settings/system_settings.py:254
+#: frappe/core/doctype/system_settings/system_settings.py:255
 #: frappe/public/js/frappe/request.js:160
 #: frappe/public/js/frappe/request.js:171
 #: frappe/public/js/frappe/request.js:176
@@ -21907,7 +21918,7 @@ msgstr "Nombre de requêtes"
 msgid "Number of attachment fields are more than {}, limit updated to {}."
 msgstr "Le nombre de champs de pièces jointes est supérieur à {}, la limite est mise à jour à {}."
 
-#: frappe/core/doctype/system_settings/system_settings.py:198
+#: frappe/core/doctype/system_settings/system_settings.py:199
 msgid "Number of backups must be greater than zero."
 msgstr "Le nombre de sauvegardes doit être supérieur à zéro."
 
@@ -22033,17 +22044,17 @@ msgstr "Nom de l'Émetteur OTP"
 msgid "OTP SMS Template"
 msgstr "Modèle SMS OTP"
 
-#: frappe/core/doctype/system_settings/system_settings.py:177
+#: frappe/core/doctype/system_settings/system_settings.py:178
 #, python-brace-format
 msgid "OTP SMS Template must contain <code>{0}</code> placeholder to insert the OTP."
 msgstr "Le modèle SMS OTP doit contenir l'espace réservé <code>{0}</code> pour insérer l'OTP."
 
-#: frappe/twofactor.py:459
+#: frappe/twofactor.py:456
 #, python-brace-format
 msgid "OTP Secret Reset - {0}"
 msgstr "Réinitialisation du secret OTP - {0}"
 
-#: frappe/twofactor.py:478
+#: frappe/twofactor.py:475
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Secret a été réinitialisé. Une nouvelle inscription sera requise lors de la prochaine connexion."
 
@@ -22240,7 +22251,7 @@ msgstr "Une fois que vous avez défini ceci, les utilisateurs ne pourront accèd
 msgid "One Last Step"
 msgstr "Une Dernière Étape"
 
-#: frappe/twofactor.py:281
+#: frappe/twofactor.py:278
 #, python-brace-format
 msgid "One Time Password (OTP) Registration Code from {}"
 msgstr "Code de Mot de Passe Unique (OTP) à partir de {}"
@@ -23049,7 +23060,7 @@ msgstr "Paramètres"
 
 #: frappe/public/js/frappe/model/model.js:143
 #: frappe/public/js/frappe/ui/filters/field_select.js:103
-#: frappe/public/js/frappe/views/workspace/workspace.js:492
+#: frappe/public/js/frappe/views/workspace/workspace.js:465
 msgid "Parent"
 msgstr "Parent"
 
@@ -23777,7 +23788,7 @@ msgstr "Veuillez vérifier votre email pour validation"
 msgid "Please check your email login credentials."
 msgstr "Veuillez vérifier les identifiants de connexion à votre boîte mail."
 
-#: frappe/twofactor.py:245
+#: frappe/twofactor.py:242
 msgid "Please check your registered email address for instructions on how to proceed. Do not close this window as you will have to return to it."
 msgstr "Vérifiez votre adresse e-mail enregistrée pour obtenir des instructions sur la procédure à suivre. Ne fermez pas cette fenêtre car vous devrez y retourner."
 
@@ -23789,7 +23800,7 @@ msgstr "Veuillez cliquer sur le bouton Modifier de l'espace de travail pour l'é
 msgid "Please click on 'Export Errored Rows', fix the errors and import again."
 msgstr "Veuillez cliquer sur \"Exporter les lignes en erreur\", corriger les erreurs et importez à nouveau le fichier."
 
-#: frappe/twofactor.py:290
+#: frappe/twofactor.py:287
 #, python-brace-format
 msgid "Please click on the following link and follow the instructions on the page. {}"
 msgstr "Veuillez cliquer sur le lien suivant et suivre les instructions de la page. {}"
@@ -23833,7 +23844,7 @@ msgstr "Veuillez ne pas modifier les sections du modèle."
 msgid "Please duplicate this to make changes"
 msgstr "Veuillez créer un duplicata pour faire des changements"
 
-#: frappe/core/doctype/system_settings/system_settings.py:192
+#: frappe/core/doctype/system_settings/system_settings.py:193
 msgid "Please enable atleast one Social Login Key or LDAP or Login With Email Link before disabling username/password based login."
 msgstr "Veuillez autoriser au moins une clé de connexion sociale ou un LDAP ou un connexion par lien envoyé par email avant de désactiver la connexion par nom d'utilisateur/mot de passe"
 
@@ -23998,7 +24009,7 @@ msgstr "Veuillez d'abord sélectionner un type de document"
 msgid "Please select Entity Type first"
 msgstr "Veuillez d'abord sélectionner le type d'entité"
 
-#: frappe/core/doctype/system_settings/system_settings.py:126
+#: frappe/core/doctype/system_settings/system_settings.py:127
 msgid "Please select Minimum Password Score"
 msgstr "Veuillez sélectionner le Score Minimum du Mot de Passe"
 
@@ -24099,7 +24110,7 @@ msgstr "Veuillez d'abord définir les documents suivants dans ce tableau de bord
 msgid "Please set the series to be used."
 msgstr "Veuillez définir le masque de numérotation à utiliser."
 
-#: frappe/core/doctype/system_settings/system_settings.py:141
+#: frappe/core/doctype/system_settings/system_settings.py:142
 msgid "Please setup SMS before setting it as an authentication method, via SMS Settings"
 msgstr "Veuillez configurer les SMS avant de les choisir comme méthode d'authentification"
 
@@ -24921,7 +24932,7 @@ msgstr "Nom du fournisseur"
 #: frappe/desk/doctype/note/note_list.js:6
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/public/js/frappe/views/interaction.js:88
-#: frappe/public/js/frappe/views/workspace/workspace.js:498
+#: frappe/public/js/frappe/views/workspace/workspace.js:471
 msgid "Public"
 msgstr "Public"
 
@@ -27550,7 +27561,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
 #: frappe/public/js/frappe/views/reports/query_report.js:2152
 #: frappe/public/js/frappe/views/reports/report_view.js:1870
-#: frappe/public/js/frappe/views/workspace/workspace.js:390
+#: frappe/public/js/frappe/views/workspace/workspace.js:363
 #: frappe/public/js/frappe/widgets/base_widget.js:151
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -27606,7 +27617,7 @@ msgstr "Enregistrer le document"
 #: frappe/printing/page/print_format_builder/print_format_builder.js:915
 #: frappe/public/js/frappe/form/toolbar.js:317
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:946
-#: frappe/public/js/frappe/views/workspace/workspace.js:794
+#: frappe/public/js/frappe/views/workspace/workspace.js:767
 msgid "Saved"
 msgstr "Enregistré"
 
@@ -27617,7 +27628,7 @@ msgstr "Filtres enregistrés"
 
 #: frappe/public/js/frappe/list/list_settings.js:55
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:47
-#: frappe/public/js/frappe/views/workspace/workspace.js:402
+#: frappe/public/js/frappe/views/workspace/workspace.js:375
 msgid "Saving"
 msgstr "En Cours d'Enregistrement"
 
@@ -28960,7 +28971,7 @@ msgstr "La session a expiré"
 msgid "Session Expiry (idle timeout)"
 msgstr "Afficher l'expiration (durée d'inactivité)"
 
-#: frappe/core/doctype/system_settings/system_settings.py:133
+#: frappe/core/doctype/system_settings/system_settings.py:134
 #, python-brace-format
 msgid "Session Expiry must be in format {0}"
 msgstr "Expiration de Session doit être au format {0}"
@@ -29250,7 +29261,7 @@ msgstr "Configuration de votre système"
 #: frappe/integrations/workspace/integrations/integrations.json
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/views/reports/report_utils.js:192
-#: frappe/public/js/frappe/views/workspace/workspace.js:416
+#: frappe/public/js/frappe/views/workspace/workspace.js:389
 #: frappe/website/doctype/web_form/web_form.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/workspace_sidebar/website.json
@@ -31016,7 +31027,7 @@ msgstr "Subtil"
 #: frappe/templates/includes/login/login.js:265
 #: frappe/templates/includes/login/login.js:273
 #: frappe/templates/pages/integrations/gcalendar-success.html:9
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:173
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:172
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Success"
 msgstr "Réussite"
@@ -31706,7 +31717,7 @@ msgstr "HTML de Table"
 msgid "Table MultiSelect"
 msgstr "Table de sélection multiple"
 
-#: frappe/desk/search.py:311
+#: frappe/desk/search.py:334
 #, python-brace-format
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Table MultiSelect nécessite un tableau avec au moins un champ Link, mais aucun n'a été trouvé dans {0}"
@@ -31851,7 +31862,7 @@ msgstr "Test en espagnol"
 msgid "Test this notification"
 msgstr "Tester cette notification"
 
-#: frappe/core/doctype/file/test_file.py:463
+#: frappe/core/doctype/file/test_file.py:464
 msgid "Test_Folder"
 msgstr "Dossier_Test"
 
@@ -32098,12 +32109,12 @@ msgstr "Le type de document sélectionné est une table enfant, le type de docum
 msgid "The email button is enabled for the user in the document."
 msgstr "Le bouton e-mail est activé pour l'utilisateur dans le document."
 
-#: frappe/desk/search.py:323
+#: frappe/desk/search.py:346
 #, python-brace-format
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "Le champ {0} dans {1} ne permet pas d'ignorer les autorisations utilisateur"
 
-#: frappe/desk/search.py:338
+#: frappe/desk/search.py:361
 #, python-brace-format
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Le champ {0} dans {1} est lié à {2} et non à {3}"
@@ -32357,7 +32368,7 @@ msgstr "Il n'y a pas de tâche appelée \"{}\""
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
-#: frappe/core/doctype/file/file.py:731
+#: frappe/core/doctype/file/file.py:762
 #: frappe/utils/file_manager.py:373
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
@@ -33087,7 +33098,7 @@ msgstr "Astuce : Essayez la nouvelle console déroulante en utilisant"
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/public/js/frappe/views/letter.js:40
-#: frappe/public/js/frappe/views/workspace/workspace.js:451
+#: frappe/public/js/frappe/views/workspace/workspace.js:424
 #: frappe/website/doctype/discussion_topic/discussion_topic.json
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
@@ -33833,7 +33844,7 @@ msgstr "Méthode d'Authentification à Double Facteur"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/file/file_view.js:367
-#: frappe/public/js/frappe/views/workspace/workspace.js:457
+#: frappe/public/js/frappe/views/workspace/workspace.js:430
 #: frappe/public/js/frappe/widgets/widget_dialog.js:415
 #: frappe/website/doctype/web_template/web_template.json
 #: frappe/www/attribution.html:35
@@ -35291,7 +35302,7 @@ msgid "Verification"
 msgstr "Vérification"
 
 #: frappe/templates/includes/login/login.js:331
-#: frappe/twofactor.py:369
+#: frappe/twofactor.py:366
 msgid "Verification Code"
 msgstr "Code de vérification"
 
@@ -35307,7 +35318,7 @@ msgstr "Code de vérification"
 msgid "Verification code email not sent. Please contact Administrator."
 msgstr "Le code de vérification n'a pas été envoyé. Veuillez contacter l'Administrateur."
 
-#: frappe/twofactor.py:249
+#: frappe/twofactor.py:246
 msgid "Verification code has been sent to your registered email address."
 msgstr "Le code de vérification a été envoyé à votre adresse e-mail enregistrée."
 
@@ -36080,7 +36091,7 @@ msgstr "Email de bienvenue envoyé"
 msgid "Welcome to Frappe!"
 msgstr "Bienvenue sur Frappe !"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:720
+#: frappe/public/js/frappe/views/workspace/workspace.js:693
 #, python-brace-format
 msgid "Welcome to the {0} workspace"
 msgstr "Bienvenue dans l'espace de travail {0}"
@@ -36218,7 +36229,7 @@ msgstr "Circuit de validation"
 
 #. Name of a DocType
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:503
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:502
 msgid "Workflow Action"
 msgstr "Action du circuit de validation"
 
@@ -36441,7 +36452,7 @@ msgstr "Espace de travail ajouté au bureau"
 msgid "Workspace not found"
 msgstr "Espace de travail introuvable"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:598
+#: frappe/public/js/frappe/views/workspace/workspace.js:571
 #, python-brace-format
 msgid "Workspace {0} created"
 msgstr "L'espace de travail {0} a été créé"
@@ -36797,7 +36808,7 @@ msgstr "Vous pourrez continuer l'onboarding après avoir exploré cette page"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Vous pouvez désactiver ce·tte {0} au lieu de le supprimer."
 
-#: frappe/core/doctype/file/file.py:850
+#: frappe/core/doctype/file/file.py:881
 msgid "You can increase the limit from System Settings."
 msgstr "Vous pouvez augmenter la limite dans les Paramètres Système."
 
@@ -37372,6 +37383,12 @@ msgstr "Zéro"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Zero means send records updated at anytime"
 msgstr "Zéro signifie envoyer des enregistrements mis à jour à tout moment"
+
+#: frappe/core/doctype/file/file.py:659
+#: frappe/core/doctype/file/file.py:677
+#, python-brace-format
+msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
+msgstr "Le fichier ZIP s'extrait à une taille supérieure à la taille maximale autorisée de {0} Mo"
 
 #. Label of the country_zone (Link) field in DocType 'Country'
 #. Label of the zone_name (Data) field in DocType 'Country Zone'
@@ -38521,7 +38538,7 @@ msgctxt "Form timeline"
 msgid "{0} attached {1}"
 msgstr "{0} a attaché {1}"
 
-#: frappe/core/doctype/system_settings/system_settings.py:167
+#: frappe/core/doctype/system_settings/system_settings.py:168
 #, python-brace-format
 msgid "{0} can not be more than {1}"
 msgstr "{0} ne peut être supérieur à {1}"
@@ -38732,7 +38749,7 @@ msgstr "{0} est un descendant de {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} est un champ obligatoire"
 
-#: frappe/core/doctype/file/file.py:656
+#: frappe/core/doctype/file/file.py:672
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} n'est pas un fichier zip valide"
@@ -38907,7 +38924,7 @@ msgstr "{0} n'est pas un champ parent valide pour {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} n'est pas un format de rapport valide. Les formats de rapports doivent être l'un des suivants {1}"
 
-#: frappe/core/doctype/file/file.py:636
+#: frappe/core/doctype/file/file.py:638
 #, python-brace-format
 msgid "{0} is not a zip file"
 msgstr "{0} n'est pas un fichier zip"
@@ -39560,7 +39577,7 @@ msgstr "{0} : {1}"
 msgid "{0}: {1} did not match any results."
 msgstr "{0} : {1} ne correspond à aucun résultat."
 
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:174
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:173
 #, python-brace-format
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0} : {1} est passé au statut {2}"

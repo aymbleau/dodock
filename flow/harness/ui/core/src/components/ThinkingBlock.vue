@@ -5,7 +5,7 @@
 			@click="open = !open"
 		>
 			<span :class="live ? 'flow-shimmer font-medium' : ''">{{
-				live ? "Thinking…" : "Thought"
+				live ? "Thinking" : "Thought"
 			}}</span>
 			<FeatherIcon
 				name="chevron-right"

@@ -135,6 +135,7 @@ def queue_trigger(automation, doctype, docname, run_after=None, payload=None, de
 			"ref_name": docname,
 			"status": "Pending",
 			"triggered_at": frappe.utils.now(),
+			"triggered_by": frappe.session.user,
 			"run_after": run_after,
 			"event_payload": frappe.as_json(payload) if payload else None,
 			"depth": depth,

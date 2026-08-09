@@ -183,26 +183,14 @@ def get_chrome_pdf(print_format, html, options, output, pdf_generator=None):
 		return
 	# scrubbing url to expand url is not required as we have set url.
 	# also, planning to remove network requests anyway 🤞
-	generator = ChromiumManager()
+	generator, token = ChromiumManager.acquire()
 	try:
 		browser = Browser(generator, print_format, html, options)
 		transformer = PDFTransformer(browser)
 		# transforms and merges header, footer into body pdf and returns merged pdf
 		return transformer.transform_pdf(output=output)
-	except Exception:
-		import sys
-		import traceback
-
-		# @diag(temporary): surface the real chrome-pdf failure to stderr (CI logs) — the
-		# request-level 500 hides it in the Error Log which CI never dumps.
-		print("=== CHROME_PDF_DIAG ===", file=sys.stderr)
-		print("devtools_url:", getattr(generator, "_devtools_url", None), file=sys.stderr)
-		print("start_timeout:", getattr(generator, "START_TIMEOUT", None), file=sys.stderr)
-		traceback.print_exc(file=sys.stderr)
-		print("=== /CHROME_PDF_DIAG ===", file=sys.stderr)
-		raise
 	finally:
-		generator._close_browser()
+		generator.release(token)
 
 
 def get_file_data_from_writer(writer_obj):

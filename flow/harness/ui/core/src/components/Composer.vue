@@ -82,6 +82,7 @@
 					ref="fileInput"
 					type="file"
 					multiple
+					accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/gif,image/webp,image/bmp"
 					class="hidden"
 					@change="onFilesPicked"
 				/>
@@ -162,10 +163,10 @@
 								<span class="min-w-0 flex-1">
 									<span
 										class="block text-xs font-medium leading-4 text-ink-gray-9"
-										>Attach files</span
+										>Attach images</span
 									>
 									<span class="mt-1 block text-2xs leading-4 text-ink-gray-5"
-										>Text, code, or images</span
+										>PNG, JPEG, GIF, WebP, or BMP</span
 									>
 								</span>
 							</button>
@@ -326,12 +327,31 @@ const attachments = ref([]);
 const submitting = ref(false);
 let attachmentKey = 0;
 
-function attachmentKind(file) {
-	return file.type.startsWith("image/") ? "image" : "text";
+const SUPPORTED_IMAGE_TYPES = new Set([
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+	"image/bmp",
+]);
+
+function isSupportedImage(file) {
+	const mimeType = file.type.toLowerCase();
+	return (
+		SUPPORTED_IMAGE_TYPES.has(mimeType) ||
+		(!mimeType && /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name))
+	);
 }
 
 function addLocalFiles(files) {
 	for (const file of files) {
+		if (!isSupportedImage(file)) {
+			flow.notify(
+				"Flow currently supports PNG, JPEG, GIF, WebP, and BMP images only.",
+				"error"
+			);
+			continue;
+		}
 		if (
 			attachments.value.some(
 				(item) => item.file && item.file.name === file.name && item.file.size === file.size
@@ -341,7 +361,7 @@ function addLocalFiles(files) {
 		attachments.value.push({
 			key: `local:${attachmentKey++}`,
 			name: file.name,
-			kind: attachmentKind(file),
+			kind: "image",
 			file,
 		});
 	}

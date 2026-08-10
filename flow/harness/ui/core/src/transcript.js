@@ -458,6 +458,20 @@ export function userAttachments(entry) {
 		: [];
 }
 
+export function userText(entry) {
+	if (typeof entry?.content === "string") return entry.content;
+	return (entry?.content ?? [])
+		.filter((block) => block.type === "text")
+		.map((block) => block.text ?? "")
+		.join("");
+}
+
+export function userAttachments(entry) {
+	return Array.isArray(entry?.content)
+		? entry.content.filter((block) => block.type === "attachment")
+		: [];
+}
+
 export function conversationTitle(conversation) {
 	const first = conversation.entries.find((e) => e.type === "user_message");
 	if (!first) return null;

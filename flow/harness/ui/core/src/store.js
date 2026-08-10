@@ -10,6 +10,10 @@ function sameArray(left, right) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+function sameArray(left, right) {
+	return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
 function readJSON(key, fallback) {
 	try {
 		return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -237,6 +241,37 @@ export function createFlowStore(client) {
 				if (!(await creating)) return false;
 			} finally {
 				creating = null;
+			}
+		}
+		const sid = state.sessionId;
+		const attachmentIds = attachments.filter((item) => item.id).map((item) => item.id);
+		const createdIds = [];
+		let admitted = false;
+		try {
+			const uploads = attachments.filter((item) => item.file).map((item) => item.file);
+			if (uploads.length) {
+				const uploaded = await guard(() => client.uploadAttachments(sid, uploads));
+				if (!uploaded) return false;
+				const ids = uploaded.attachments.map((item) => item.id);
+				attachmentIds.push(...ids);
+				createdIds.push(...ids);
+			}
+			const result = await guard(() => client.run(sid, message, attachmentIds));
+			if (!result) return false;
+			admitted = true;
+			if (result.status === "steered" && state.sessionId === sid) {
+				state.queued.push({
+					text: message,
+					attachmentIds,
+					label: message || `${attachments.length} attachment(s)`,
+				});
+			}
+			return true;
+		} finally {
+			if (!admitted && createdIds.length) {
+				// A claimed attachment is retained if the run reached the daemon but its
+				// response was lost; only genuinely unclaimed staging data is removed.
+				await client.cleanupAttachments(sid, createdIds).catch(() => {});
 			}
 		}
 		const sid = state.sessionId;

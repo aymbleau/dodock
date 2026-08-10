@@ -389,6 +389,75 @@ function onPaste(event) {
 	addLocalFiles(images);
 }
 
+const text = ref("");
+const box = ref(null);
+const fileInput = ref(null);
+const attachments = ref([]);
+const submitting = ref(false);
+let attachmentKey = 0;
+
+const SUPPORTED_IMAGE_TYPES = new Set([
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+	"image/bmp",
+]);
+
+function isSupportedImage(file) {
+	const mimeType = file.type.toLowerCase();
+	return (
+		SUPPORTED_IMAGE_TYPES.has(mimeType) ||
+		(!mimeType && /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name))
+	);
+}
+
+function addLocalFiles(files) {
+	for (const file of files) {
+		if (!isSupportedImage(file)) {
+			flow.notify(
+				"Flow currently supports PNG, JPEG, GIF, WebP, and BMP images only.",
+				"error"
+			);
+			continue;
+		}
+		if (
+			attachments.value.some(
+				(item) => item.file && item.file.name === file.name && item.file.size === file.size
+			)
+		)
+			continue;
+		attachments.value.push({
+			key: `local:${attachmentKey++}`,
+			name: file.name,
+			kind: "image",
+			file,
+		});
+	}
+}
+
+function openFilePicker() {
+	plusMenu.value = false;
+	fileInput.value?.click();
+}
+
+function onFilesPicked(event) {
+	addLocalFiles([...event.target.files]);
+	event.target.value = "";
+	// the file dialog moved focus off the textarea; typing should resume immediately
+	nextTick(() => box.value?.focus());
+}
+
+function onPaste(event) {
+	const images = [...(event.clipboardData?.items ?? [])]
+		.filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+		.map((item) => item.getAsFile())
+		.filter(Boolean);
+	if (!images.length) return;
+	event.preventDefault();
+	addLocalFiles(images);
+}
+
 function removeAttachment(index) {
 	attachments.value.splice(index, 1);
 	nextTick(() => box.value?.focus());

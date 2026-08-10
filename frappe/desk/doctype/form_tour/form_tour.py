@@ -88,8 +88,7 @@ def reset_tour(tour_name: str):
 
 @frappe.whitelist()
 def update_user_status(value: str, step: str):
-	# @dokos: No telemetry
-	# from frappe.utils.telemetry import capture
+	from frappe.utils.telemetry import capture
 
 	# step = frappe.parse_json(step)
 	# tour = frappe.parse_json(value)

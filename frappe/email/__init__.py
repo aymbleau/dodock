@@ -82,14 +82,7 @@ def relink(name: str, reference_doctype: str | None = None, reference_name: str 
 def get_communication_doctype(
 	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: str | list | dict
 ):
-	import re  # @dokos
-
-	import frappe.permissions  # @dokos
-
-	# @dokos: read list comes from DocPerm/Custom DocPerm, not UserPermissions.can_read
-	# (upstream `frappe.get_user().get_can_read()`), which strips "User Cannot Search"
-	# doctypes and folds in DocShare grants. See dd6aae36b6.
-	can_read = frappe.permissions.get_doctypes_with_read()
+	can_read = frappe.get_user().get_can_read()
 
 	com_doctypes = frappe.db.get_values(
 		"DocType", {"issingle": 0, "istable": 0, "hide_toolbar": 0}, pluck="name"

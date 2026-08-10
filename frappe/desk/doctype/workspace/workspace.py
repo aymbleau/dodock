@@ -89,9 +89,9 @@ class Workspace(Document):
 		if (
 			not self.app and self.module and not frappe.db.get_value("Module Def", self.module, "custom")
 		):  # @dokos
-			from frappe.modules.utils import get_module_app
-
-			self.app = get_module_app(self.module)
+			# a module left over from an uninstalled or removed app resolves to nothing: keep the
+			# workspace saveable (and deletable) instead of throwing through get_module_app()
+			self.app = frappe.local.module_app.get(frappe.scrub(self.module))
 
 	def before_rename(self, old_name, new_name, merge=False):
 		if self.public and not is_workspace_manager() and not disable_saving_as_public():

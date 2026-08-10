@@ -385,8 +385,6 @@ def get_desktop_page(page: str):
 def get_workspace_sidebar_items():
 	"""Get list of sidebar items for desk"""
 
-	from frappe.modules.utils import get_module_app
-
 	has_access = "Workspace Manager" in frappe.get_roles()
 
 	# don't get domain restricted pages
@@ -443,17 +441,21 @@ def get_workspace_sidebar_items():
 				page["label"] = _(page.get("name"))
 
 			if not page["app"] and page["module"]:
-				page["app"] = frappe.db.get_value("Module Def", page["module"], "app_name") or get_module_app(
-					page["module"]
-				)
+				# @dokos: a workspace left over from an uninstalled or removed app (e.g. the Venue
+				# module moved out to the Bookings app) keeps a module that resolves to nothing.
+				# Resolve it leniently instead of using get_module_app(), which throws and would
+				# take the whole desk boot down for every user.
+				page["app"] = frappe.db.get_value(
+					"Module Def", page["module"], "app_name"
+				) or frappe.local.module_app.get(frappe.scrub(page["module"]))
 			if page["link_type"] == "Report":
-				report_type, ref_doctype = frappe.db.get_value(
-					"Report", page["link_to"], ["report_type", "ref_doctype"]
-				)
-				page["report"] = {
-					"report_type": report_type,
-					"ref_doctype": ref_doctype,
-				}
+				# @dokos: tolerate a deleted Report, the get_value below returns None
+				report = frappe.db.get_value("Report", page["link_to"], ["report_type", "ref_doctype"])
+				if report:
+					page["report"] = {
+						"report_type": report[0],
+						"ref_doctype": report[1],
+					}
 
 		except frappe.PermissionError:
 			pass

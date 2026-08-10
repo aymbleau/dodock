@@ -39,6 +39,51 @@ class TestWorkspace(IntegrationTestCase):
 	# 	else:
 	# 		self.assertEqual(len(cards), 1)
 
+	def test_workspace_of_removed_module_does_not_break_boot(self):
+		"""A workspace left behind by a removed app must not take the whole desk boot down.
+
+		Reproduces the `Module <X> not found` / SessionBootFailed crash seen on sites migrated
+		from v4, where the Venue module moved out of erpnext into the Bookings app: the
+		Module Def is gone, `Workspace.app` was never backfilled, and the module resolves to
+		no installed app.
+		"""
+		from frappe.desk.desktop import get_workspaces
+
+		workspace = create_private_workspace("Orphan Module Workspace")
+
+		# bypass the Link validation on `module`: this is the on-disk state of a migrated site
+		frappe.db.set_value(
+			"Workspace", workspace.name, {"module": "Removed Module", "app": None}, update_modified=False
+		)
+		self.assertIsNone(frappe.local.module_app.get(frappe.scrub("Removed Module")))
+
+		try:
+			pages = get_workspaces()["pages"]
+			page = next(p for p in pages if p.name == workspace.name)
+			self.assertIsNone(page.app)
+		finally:
+			frappe.db.delete("Workspace", {"name": workspace.name})
+
+	def test_workspace_pointing_at_deleted_report_does_not_break_boot(self):
+		"""Same failure class: a sidebar entry whose Report was deleted must be skipped."""
+		from frappe.desk.desktop import get_workspaces
+
+		workspace = create_private_workspace("Deleted Report Workspace")
+
+		frappe.db.set_value(
+			"Workspace",
+			workspace.name,
+			{"link_type": "Report", "link_to": "_Test Deleted Report"},
+			update_modified=False,
+		)
+
+		try:
+			pages = get_workspaces()["pages"]
+			page = next(p for p in pages if p.name == workspace.name)
+			self.assertIsNone(page.get("report"))
+		finally:
+			frappe.db.delete("Workspace", {"name": workspace.name})
+
 	def test_save_page_with_new_widgets_as_dict(self):
 		"""save_page receives new_widgets already parsed into a dict by the request layer."""
 		from frappe.desk.doctype.workspace.workspace import save_page
@@ -173,6 +218,20 @@ def create_module(module_name):
 	module.insert(ignore_if_duplicate=True)
 
 	return module
+
+
+def create_private_workspace(title):
+	"""Insert a minimal non-standard workspace owned by the current user."""
+	workspace = frappe.new_doc("Workspace")
+	workspace.label = title
+	workspace.title = title
+	workspace.module = "Test Module"
+	workspace.public = 0
+	workspace.for_user = frappe.session.user
+	workspace.content = "[]"
+	workspace.insert()
+
+	return workspace
 
 
 def create_workspace(**args):

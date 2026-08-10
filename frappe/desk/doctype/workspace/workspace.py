@@ -121,9 +121,9 @@ class Workspace(Document, DeskViews):
 
 		if self.standard:
 			if not self.app and self.module:
-				from frappe.modules.utils import get_module_app
-
-				self.app = get_module_app(self.module)
+				# a module left over from an uninstalled or removed app resolves to nothing: keep the
+				# workspace saveable (and deletable) instead of throwing through get_module_app()
+				self.app = frappe.local.module_app.get(frappe.scrub(self.module))
 
 		# `app` is the workspace's mount point -- it decides which app's dock lists it. A bad value
 		# doesn't error anywhere downstream, it just silently drops the workspace off every dock,

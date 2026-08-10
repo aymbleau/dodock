@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-08 03:09+0000\n"
+"POT-Creation-Date: 2026-08-10 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -5970,7 +5970,7 @@ msgstr "Impossible de changer le statut du document de 1 (soumis) à 0 (brouillo
 msgid "Cannot change docstatus of non submittable doctype {0}"
 msgstr "Impossible de modifier le statut du document pour le type de document non soumettable {0}"
 
-#: frappe/database/mariadb/schema.py:178
+#: frappe/database/mariadb/schema.py:190
 #: frappe/database/postgres/schema.py:364
 #, python-brace-format
 msgid "Cannot change field type in {0}: some existing values cannot be converted to the new type"
@@ -8099,7 +8099,7 @@ msgstr "Impossible d'afficher l'aperçu"
 msgid "Could not save customization"
 msgstr "La personnalisation n'a pas pu être enregistrée"
 
-#: frappe/utils/chromium/process.py:173
+#: frappe/utils/chromium/process.py:196
 msgid "Could not start Chromium. Check logs for details."
 msgstr "Impossible de démarrer Chromium. Consultez les journaux pour plus de détails."
 
@@ -16261,6 +16261,11 @@ msgstr "En-tête et fil d'Ariane"
 msgid "Header, Robots"
 msgstr "En-têtes, Robots"
 
+#: frappe/utils/pdf_generator/browser.py:389
+#, python-brace-format
+msgid "Header, footer and margins leave no room for content on a {0}px tall page. Reduce their height or use a larger page size."
+msgstr "L'en-tête, le pied de page et les marges ne laissent pas assez de place pour le contenu sur une page de {0}px de hauteur. Réduisez leur hauteur ou utilisez une taille de page plus grande."
+
 #: frappe/printing/doctype/letter_head/letter_head.js:45
 msgid "Header/Footer scripts can be used to add dynamic behaviours."
 msgstr "Les scripts d'en-tête/pied de page peuvent être utilisés pour ajouter des comportements dynamiques."
@@ -17773,7 +17778,7 @@ msgstr "URL de webhook entrant"
 msgid "Incoming email account not correct"
 msgstr "Compte Email entrant incorrect"
 
-#: frappe/database/mariadb/schema.py:180
+#: frappe/database/mariadb/schema.py:192
 #: frappe/database/postgres/schema.py:366
 msgid "Incompatible Values"
 msgstr "Valeurs incompatibles"
@@ -27040,7 +27045,7 @@ msgstr "Barre de navigation principale"
 msgid "Primary Phone"
 msgstr "Téléphone principal"
 
-#: frappe/database/mariadb/schema.py:193
+#: frappe/database/mariadb/schema.py:232
 #: frappe/database/postgres/schema.py:379
 #: frappe/database/sqlite/schema.py:141
 #, python-brace-format
@@ -42725,7 +42730,7 @@ msgstr "{0} égale {1}"
 msgid "{0} failed"
 msgstr "{0} échoué"
 
-#: frappe/database/mariadb/schema.py:171
+#: frappe/database/mariadb/schema.py:179
 #: frappe/database/postgres/schema.py:358
 #, python-brace-format
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
@@ -43469,7 +43474,7 @@ msgstr "{0} pour arrêter de recevoir des emails de ce type"
 
 #: frappe/public/js/frappe/form/controls/date_range.js:57
 #: frappe/public/js/frappe/form/controls/date_range.js:74
-#: frappe/public/js/frappe/form/formatters.js:254
+#: frappe/public/js/frappe/form/formatters.js:249
 #, python-brace-format
 msgid "{0} to {1}"
 msgstr "{0} à {1}"

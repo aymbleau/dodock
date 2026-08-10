@@ -156,48 +156,17 @@ def bundled_asset(path, rtl=None):
 
 
 def is_rtl(rtl=None):
+	if rtl is not None:
+		return rtl
+
 	from frappe import local
+	from frappe.translate import get_parent_language
 
-	if rtl is None:
-		return local.lang in ["ar", "he", "fa", "ps"]
-	return rtl
+	# RTL languages Frappe ships in frappe/geo/languages.csv.
+	# Keep this set in sync with rtl_languages in the JavaScript twin at
+	# frappe/public/js/frappe/utils/utils.js:is_rtl.
+	rtl_languages = {"ar", "fa", "he", "ku", "ps", "ur"}
 
-
-def js_extend_translations(*args):
-	"""Use Object.assign to extend the frappe._messages object with the given arguments.
-	Because arguments are a mix of dicts and strings, we cannot use smarter methods like
-	directly assigning a single dict using the equal sign.
-
-	Args:
-	        *args: A list of dicts or strings.
-	        If a dict is passed, it will be JSON encoded.
-	        If a string is passed, it will be used as is, assuming it is already JSON encoded.
-
-	Raises:
-	        TypeError: If any of the arguments is not a dict or a string.
-
-	Returns:
-	        str: A string containing the JavaScript code to extend the frappe._messages object.
-	"""
-
-	import json
-	import re
-
-	items: list[str] = []
-
-	for arg in args:
-		if isinstance(arg, dict):
-			items.append(json.dumps(arg, separators=(",", ":"), ensure_ascii=False))
-		elif isinstance(arg, str):
-			items.append(arg)
-		elif arg:
-			raise TypeError("js_extend_translations() only accepts dict or str")
-
-	out_js = "frappe._messages = Object.assign(frappe._messages || {}, " + ", ".join(items) + ");"
-
-	# Remove closing script tags from the output, to prevent the enclosing script tag from
-	# being closed prematurely when the output is rendered inside a script tag.
-	# https://www.w3.org/TR/2011/WD-html5-20110525/syntax.html#end-tags
-	out_js = re.sub("</script", "<\\/script", out_js, flags=re.IGNORECASE)
-
-	return out_js
+	lang = local.lang or ""
+	parent_lang = get_parent_language(lang) or ""
+	return lang in rtl_languages or parent_lang in rtl_languages

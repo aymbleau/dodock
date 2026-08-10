@@ -492,6 +492,27 @@ Event reminders and Google Calendar deletions
   are stored in Event.excluded_occurrences, NOT as EXDATE inside Event.rrule — the desk
   recurrence editor parses rrule with RRule.fromString(), which throws on EXDATE and would
   wipe it on the next save (frappe/public/js/frappe/calendar_recurrence.js).
+
+Communication relink search (frappe.email.get_communication_doctype)
+- The readable-doctype list comes from frappe.permissions.get_doctypes_with_read()        -> HERE (TestDokosCommunicationDoctypeSearch)
+  (DocPerm / Custom DocPerm), not UserPermissions.can_read: upstream's
+  frappe.get_user().get_can_read() strips every "User Cannot Search" doctype and folds in
+  DocShare grants. Origin dd6aae36b6.
+- `txt` still filters, and matches the *translated* doctype label, so a localised install  -> HERE (TestDokosCommunicationDoctypeSearch)
+  can search doctypes in its own language. Upstream #39479 dropped the filter outright,
+  which turns the Relink link field into an unfiltered dump of every readable doctype.
+
+Whitelisted-method type hints (upstream #37044, ported as dokos/dodock!10419)
+- form_tour.update_user_status() keeps the telemetry import commented out                  -> HERE (TestDokosWhitelistTypeHintPort)
+  (`# @dokos: No telemetry`) — the fork ships no telemetry at all.
+- prepared_report.download_attachment() keeps its `format` parameter: the body passes it   -> HERE (TestDokosWhitelistTypeHintPort)
+  to get_prepared_data(), so dropping it binds Python's *builtin* `format` instead of
+  raising, and silently ignores the `&format=csv` the Download Report button sends.
+- auto_repeat.make_auto_repeat() keeps `str | datetime | None` on start_date/end_date.     -> HERE (TestDokosWhitelistTypeHintPort)
+  #37044 is precisely what makes annotations enforced, so narrowing them turns every
+  server-side caller passing a date object into a FrappeTypeError.
+- assignment_rule.bulk_apply() keeps its User.bulk_actions permission gate, like every     -> HERE (TestDokosWhitelistTypeHintPort)
+  other bulk endpoint (bulk_update, tag, assign_to, reportview).
 """
 
 import inspect
@@ -3541,3 +3562,182 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 			'swallows it in a bare `else: pass` and always prints "0 subscribers added", '
 			"which is what users saw when re-adding a contact from the Email Groups card.",
 		)
+
+
+class TestDokosCommunicationDoctypeSearch(FrappeTestCase):
+	"""@dokos: ``frappe.email.get_communication_doctype`` keeps two fork behaviours.
+
+	The link query behind the Communication "Relink" dialog diverges from upstream on two
+	points, both introduced by dd6aae36b6 ("fix: realign with Dokos code"):
+
+	1. the readable-doctype list comes from ``frappe.permissions.get_doctypes_with_read()``
+	   (DocPerm / Custom DocPerm) instead of ``UserPermissions.can_read``, which drops every
+	   doctype flagged "User Cannot Search" (``read_only``) and folds in DocShare grants;
+	2. the ``txt`` match runs against the **translated** doctype label
+	   (``re.search(..., _(dt), re.IGNORECASE)``), so a localised install can search
+	   doctypes by their own language.
+
+	Upstream #39479 ("unify doctype sources in email relink search") rewrote the whole body:
+	it swapped (1) back to ``frappe.get_user().get_can_read()`` and dropped (2) entirely —
+	``txt`` became unused, so the link field returned every readable doctype whatever the
+	user typed. Mode A for the three stripped ``# @dokos`` markers, Mode B for the silent
+	behaviour swap. Reached this branch through the #37044 port (dokos/dodock!10419), whose
+	conflict resolution kept the plain-upstream side of the whole function. Restored on top
+	of the port's actual intent (always query DocType rather than the
+	``communication_doctypes`` dashboard hook), which is kept.
+	"""
+
+	def _search(self, txt):
+		import frappe.email
+
+		return frappe.email.get_communication_doctype(
+			doctype="DocType", txt=txt, searchfield="name", start=0, page_len=20, filters=None
+		)
+
+	def test_read_list_comes_from_doctypes_with_read(self):
+		"""The permitted set must be DocPerm-derived, not ``UserPermissions.can_read``."""
+		with (
+			patch("frappe.permissions.get_doctypes_with_read", return_value=["ToDo"]),
+			patch("frappe.utils.user.UserPermissions.get_can_read", return_value=["Note"]),
+		):
+			found = {row[0] for row in self._search("")}
+
+		self.assertIn(
+			"ToDo",
+			found,
+			"@dokos: get_communication_doctype must source its readable doctypes from "
+			"frappe.permissions.get_doctypes_with_read() — upstream #39479 reverted it to "
+			"frappe.get_user().get_can_read().",
+		)
+		self.assertNotIn(
+			"Note",
+			found,
+			"@dokos: get_communication_doctype is reading UserPermissions.can_read again "
+			"(upstream #39479) instead of frappe.permissions.get_doctypes_with_read().",
+		)
+
+	def test_results_are_filtered_on_the_translated_label(self):
+		"""``txt`` must still filter, and must match the translated label."""
+		translations = {"ToDo": "Tâche"}
+
+		with (
+			patch("frappe.permissions.get_doctypes_with_read", return_value=["ToDo", "Note"]),
+			patch("frappe.email._", side_effect=lambda dt, *args, **kwargs: translations.get(dt, dt)),
+		):
+			found = {row[0] for row in self._search("tâch")}
+
+		self.assertIn(
+			"ToDo",
+			found,
+			"@dokos: get_communication_doctype must match `txt` against the *translated* "
+			"doctype label so localised installs can search in their own language.",
+		)
+		self.assertNotIn(
+			"Note",
+			found,
+			"@dokos: get_communication_doctype stopped filtering on `txt` — upstream #39479 "
+			"dropped the filter, turning the relink link field into an unfiltered dump of "
+			"every readable doctype.",
+		)
+
+
+class TestDokosWhitelistTypeHintPort(FrappeTestCase):
+	"""Guards for the collateral damage of upstream #37044 ("force type check in
+	whitelisted methods"), ported as dokos/dodock!10419.
+
+	That PR touches nothing but signatures upstream, so its port is easy to wave through —
+	but its conflict resolution kept the plain-upstream side of four hunks and quietly took
+	a fork behaviour, a permission check and two *used* parameters with it. Each assertion
+	below fails on exactly one of those.
+	"""
+
+	def test_form_tour_does_not_import_telemetry(self):
+		"""``@dokos: No telemetry`` — the telemetry import stays commented out."""
+		import ast
+
+		from frappe.desk.doctype.form_tour import form_tour
+
+		source = Path(form_tour.__file__).read_text()
+		tree = ast.parse(source)
+
+		imported = set()
+		for node in ast.walk(tree):
+			if isinstance(node, ast.ImportFrom) and node.module:
+				imported.add(node.module)
+			elif isinstance(node, ast.Import):
+				imported.update(alias.name for alias in node.names)
+
+		self.assertNotIn(
+			"frappe.utils.telemetry",
+			imported,
+			"@dokos: the fork ships no telemetry — frappe/utils/telemetry.py must not be "
+			"imported from form_tour.py. update_user_status() keeps the import commented out "
+			"behind a `# @dokos: No telemetry` marker; upstream #37044 un-commented it.",
+		)
+		self.assertIn(
+			"# @dokos: No telemetry",
+			source,
+			"@dokos: keep the `# @dokos: No telemetry` marker in form_tour.py — it is the only "
+			"thing telling the next port why that import is commented out.",
+		)
+
+	def test_download_attachment_keeps_its_format_parameter(self):
+		"""``format`` is read by the body — dropping it silently binds the builtin."""
+		from frappe.core.doctype.prepared_report.prepared_report import download_attachment
+
+		params = inspect.signature(download_attachment).parameters
+		self.assertIn(
+			"format",
+			params,
+			"download_attachment() passes `format` on to get_prepared_data(). Dropping it from "
+			"the signature does not raise NameError — `format` resolves to the *builtin*, which "
+			"is handed to get_prepared_data() as a function object, and the "
+			"`&format=csv` the Download Report button sends is ignored.",
+		)
+
+	def test_make_auto_repeat_still_accepts_datetime_dates(self):
+		"""``start_date``/``end_date`` accept datetime objects, not just strings."""
+		from datetime import datetime
+
+		from frappe.automation.doctype.auto_repeat.auto_repeat import make_auto_repeat
+		from frappe.utils.typing_validations import transform_parameter_types
+
+		payload = {
+			"doctype": "ToDo",
+			"docname": "dummy",
+			"start_date": datetime(2026, 1, 1),
+			"end_date": datetime(2026, 12, 31),
+		}
+
+		try:
+			transform_parameter_types(make_auto_repeat, (), dict(payload), force_types=True)
+		except frappe.exceptions.FrappeTypeError as e:
+			self.fail(
+				"make_auto_repeat() must keep `str | datetime | None` on start_date/end_date. "
+				"#37044 makes the annotation *enforced*, so narrowing it to `str | None` turns "
+				f"every server-side caller passing a date object into a hard error: {e}",
+			)
+
+	def test_bulk_apply_requires_the_bulk_actions_permission(self):
+		"""The ``User.bulk_actions`` gate in front of bulk assignment stays."""
+		from frappe.automation.doctype.assignment_rule.assignment_rule import bulk_apply
+
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Guarded bulk apply"}).insert()
+
+		user = frappe.session.user
+		original = frappe.db.get_value("User", user, "bulk_actions")
+		try:
+			frappe.db.set_value("User", user, "bulk_actions", 0)
+			frappe.clear_document_cache("User", user)
+
+			with self.assertRaises(
+				frappe.PermissionError,
+				msg="bulk_apply() must refuse a user without User.bulk_actions, like every other "
+				"bulk endpoint (bulk_update, tag, assign_to, reportview). #37044 deleted the "
+				"check while retyping the signature, leaving bulk assignment-rule application "
+				"as the one bulk action anybody can trigger.",
+			):
+				bulk_apply("ToDo", [todo.name])
+		finally:
+			frappe.db.set_value("User", user, "bulk_actions", original)
+			frappe.clear_document_cache("User", user)

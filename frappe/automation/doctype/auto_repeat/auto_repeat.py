@@ -575,9 +575,6 @@ def get_auto_repeat_entries(date=None, auto_repeat=None):  # @dokos
 
 
 @frappe.whitelist()
-<<<<<<< HEAD
-def make_auto_repeat(doctype, docname, frequency="Daily", start_date=None, end_date=None):
-=======
 def make_auto_repeat(
 	doctype: str,
 	docname: str | int,
@@ -585,7 +582,6 @@ def make_auto_repeat(
 	start_date: str | datetime | None = None,
 	end_date: str | datetime | None = None,
 ):
->>>>>>> c55ff193a6 (fix: add type hints to whitelisted methods 3 (#37149))
 	if not start_date:
 		start_date = getdate(nowdate())
 	doc = frappe.new_doc("Auto Repeat")

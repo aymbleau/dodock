@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-08 03:10+0000\n"
+"POT-Creation-Date: 2026-08-11 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -3813,7 +3813,7 @@ msgid "Assignment Update on {0}"
 msgstr "Mise à jour d'attribution sur le document {0}"
 
 #: frappe/desk/doctype/todo/todo.py:63
-#: frappe/desk/form/activity.py:222
+#: frappe/desk/form/activity.py:287
 #, python-brace-format
 msgid "Assignment of {0} removed by {1}"
 msgstr "L'attribution de {0} a été supprimée par {1}"
@@ -7333,7 +7333,7 @@ msgstr "Impossible de mapper la colonne {0} avec le champ {1}"
 msgid "Could not parse field: {0}"
 msgstr "Impossible d'analyser le champ : {0}"
 
-#: frappe/desk/desktop.py:570
+#: frappe/desk/desktop.py:572
 msgid "Could not save customization"
 msgstr "La personnalisation n'a pas pu être enregistrée"
 
@@ -7830,7 +7830,7 @@ msgstr "Permission de Document Personnalisé"
 msgid "Custom Document Types (Select Permission)"
 msgstr "Types de documents personnalisés (Autorisation de sélectionner)"
 
-#: frappe/desk/desktop.py:485
+#: frappe/desk/desktop.py:487
 msgid "Custom Documents"
 msgstr "Documents personnalisés"
 
@@ -7946,7 +7946,7 @@ msgstr "Date de référence personnalisée"
 msgid "Custom Report"
 msgstr "Rapport personnalisé"
 
-#: frappe/desk/desktop.py:486
+#: frappe/desk/desktop.py:488
 msgid "Custom Reports"
 msgstr "Rapports personnalisés"
 
@@ -15167,10 +15167,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2215
-#: frappe/tests/test_dokos_specificities.py:2233
-#: frappe/tests/test_dokos_specificities.py:2237
-#: frappe/tests/test_dokos_specificities.py:2253
+#: frappe/tests/test_dokos_specificities.py:2236
+#: frappe/tests/test_dokos_specificities.py:2254
+#: frappe/tests/test_dokos_specificities.py:2258
+#: frappe/tests/test_dokos_specificities.py:2274
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -36934,7 +36934,7 @@ msgstr "Vous avez changé {0} en {1}"
 msgid "You created this"
 msgstr "Vous avez créé ce document"
 
-#: frappe/desk/form/activity.py:67
+#: frappe/desk/form/activity.py:98
 msgid "You created this document"
 msgstr "Vous avez créé ce document"
 
@@ -37075,6 +37075,10 @@ msgstr "Vous avez atteint la limite de requêtes. Veuillez réessayer dans quelq
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:156
 msgid "You last edited this"
+msgstr "Vous avez modifié ce document en dernier"
+
+#: frappe/desk/form/activity.py:126
+msgid "You last edited this document"
 msgstr "Vous avez modifié ce document en dernier"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:363
@@ -37414,7 +37418,7 @@ msgstr "`doctype` et `fieldname` sont requis pour supprimer les modificateurs de
 msgid "`job_id` parameter is required for deduplication."
 msgstr "Le paramètre `job_id` est nécessaire pour la dé-duplication"
 
-#: frappe/desk/form/activity.py:362
+#: frappe/desk/form/activity.py:472
 #, python-brace-format
 msgid "added {0} row(s) to {1}"
 msgstr "ajouté {0} ligne(s) à {1}"
@@ -37489,11 +37493,11 @@ msgstr "annuler"
 msgid "canceled"
 msgstr "annulé"
 
-#: frappe/desk/form/activity.py:352
+#: frappe/desk/form/activity.py:462
 msgid "cancelled this document"
 msgstr "a annulé ce document"
 
-#: frappe/desk/form/activity.py:443
+#: frappe/desk/form/activity.py:553
 #, python-brace-format
 msgid "changed {0}"
 msgstr "a modifié {0}"
@@ -37513,7 +37517,7 @@ msgstr "propriété de classe"
 msgid "clear"
 msgstr "effacer"
 
-#: frappe/desk/form/activity.py:436
+#: frappe/desk/form/activity.py:546
 #, python-brace-format
 msgid "cleared {0}"
 msgstr "a effacé {0}"
@@ -37984,7 +37988,7 @@ msgstr "lire"
 msgid "red"
 msgstr "rouge"
 
-#: frappe/desk/form/activity.py:363
+#: frappe/desk/form/activity.py:473
 #, python-brace-format
 msgid "removed {0} row(s) from {1}"
 msgstr "a supprimé {0} ligne(s) de {1}"
@@ -38051,12 +38055,12 @@ msgstr "deuxième"
 msgid "select"
 msgstr "sélectionner"
 
-#: frappe/desk/form/activity.py:450
+#: frappe/desk/form/activity.py:560
 #, python-brace-format
 msgid "set {0} to"
 msgstr "a défini {0} sur"
 
-#: frappe/desk/form/activity.py:402
+#: frappe/desk/form/activity.py:512
 #, python-brace-format
 msgid "set {0} to {1} in row #{2}"
 msgstr "a défini {0} sur {1} dans la ligne n°{2}"
@@ -38137,7 +38141,7 @@ msgstr "valeur de chaîne, c'est-à-dire {0} ou uid={0},ou=users,dc=example,dc=c
 msgid "submit"
 msgstr "valider"
 
-#: frappe/desk/form/activity.py:350
+#: frappe/desk/form/activity.py:460
 msgid "submitted this document"
 msgstr "a soumis ce document"
 
@@ -38175,7 +38179,7 @@ msgstr "dans votre navigateur"
 msgid "twitter"
 msgstr "Twitter"
 
-#: frappe/desk/form/activity.py:434
+#: frappe/desk/form/activity.py:544
 #, python-brace-format
 msgid "updated {0}"
 msgstr "a mis à jour {0}"
@@ -38527,7 +38531,7 @@ msgid "{0} assigned a new task {1} {2} to you"
 msgstr "{0} vous a attribué la tâche {1} {2}"
 
 #: frappe/desk/doctype/todo/todo.py:49
-#: frappe/desk/form/activity.py:217
+#: frappe/desk/form/activity.py:282
 #, python-brace-format
 msgid "{0} assigned {1}: {2}"
 msgstr "{0} a assigné {1} : {2}"
@@ -38589,6 +38593,11 @@ msgstr "{0} a changé les valeurs de {1}"
 msgid "{0} changed the values for {1} {2}"
 msgstr "{0} a changé les valeurs de {1} {2}"
 
+#: frappe/desk/form/activity.py:413
+#, python-brace-format
+msgid "{0} changed {1} to {2}"
+msgstr "{0} a modifié {1} en {2}"
+
 #: frappe/public/js/frappe/form/footer/form_timeline.js:449
 #, python-brace-format
 msgctxt "Form timeline"
@@ -38620,7 +38629,7 @@ msgstr "{0} créé avec succès"
 msgid "{0} created this"
 msgstr "{0} a créé ce document"
 
-#: frappe/desk/form/activity.py:68
+#: frappe/desk/form/activity.py:99
 #, python-brace-format
 msgid "{0} created this document"
 msgstr "{0} a créé ce document"
@@ -39029,7 +39038,12 @@ msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"
 msgid "{0} last edited this"
 msgstr "{0} a édité ce document en dernier"
 
-#: frappe/desk/form/activity.py:164
+#: frappe/desk/form/activity.py:127
+#, python-brace-format
+msgid "{0} last edited this document"
+msgstr "{0} a modifié ce document en dernier"
+
+#: frappe/desk/form/activity.py:224
 #, python-brace-format
 msgid "{0} liked"
 msgstr "{0} a aimé"
@@ -39192,7 +39206,7 @@ msgid "{0} removed attachment {1}"
 msgstr "{0} a supprimé la pièce jointe {1}"
 
 #: frappe/desk/doctype/todo/todo.py:59
-#: frappe/desk/form/activity.py:221
+#: frappe/desk/form/activity.py:286
 #, python-brace-format
 msgid "{0} removed their assignment."
 msgstr "{0} a retiré son attribution."
@@ -39240,7 +39254,7 @@ msgid "{0} saved successfully"
 msgstr "{0} enregistré avec succès"
 
 #: frappe/desk/doctype/todo/todo.py:45
-#: frappe/desk/form/activity.py:216
+#: frappe/desk/form/activity.py:281
 #, python-brace-format
 msgid "{0} self assigned this task: {1}"
 msgstr "{0} auto-Assigné à cette tâche: {1}"
@@ -39293,7 +39307,7 @@ msgstr "{0} pour arrêter de recevoir des emails de ce type"
 
 #: frappe/public/js/frappe/form/controls/date_range.js:57
 #: frappe/public/js/frappe/form/controls/date_range.js:74
-#: frappe/public/js/frappe/form/formatters.js:256
+#: frappe/public/js/frappe/form/formatters.js:251
 #, python-brace-format
 msgid "{0} to {1}"
 msgstr "{0} à {1}"
@@ -39319,7 +39333,7 @@ msgstr "{0} mis(e) à jour"
 msgid "{0} values selected"
 msgstr "{0} valeurs sélectionnées"
 
-#: frappe/desk/form/activity.py:307
+#: frappe/desk/form/activity.py:372
 #: frappe/public/js/frappe/form/footer/form_timeline.js:189
 #, python-brace-format
 msgid "{0} viewed this"

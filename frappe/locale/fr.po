@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-10 03:09+0000\n"
+"POT-Creation-Date: 2026-08-11 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -458,7 +458,7 @@ msgstr "1 Journal des erreurs en file d'attente"
 msgid "1 Report"
 msgstr "1 rapport"
 
-#: frappe/tests/test_utils.py:1050
+#: frappe/tests/test_utils.py:1060
 msgid "1 day ago"
 msgstr "Il y a 1 jour"
 
@@ -467,17 +467,17 @@ msgid "1 hour"
 msgstr "1 Heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:1048
+#: frappe/tests/test_utils.py:1058
 msgid "1 hour ago"
 msgstr "Il y a 1 heure"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:1046
+#: frappe/tests/test_utils.py:1056
 msgid "1 minute ago"
 msgstr "Il y a 1 minute"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:66
-#: frappe/tests/test_utils.py:1054
+#: frappe/tests/test_utils.py:1064
 msgid "1 month ago"
 msgstr "Il y a 1 mois"
 
@@ -509,7 +509,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 ligne à {0}"
 
-#: frappe/tests/test_utils.py:1045
+#: frappe/tests/test_utils.py:1055
 msgid "1 second ago"
 msgstr "Il y a 1 seconde"
 
@@ -517,12 +517,12 @@ msgstr "Il y a 1 seconde"
 msgid "1 tree structure warning found."
 msgstr "1 avertissement de structure arborescente trouvé."
 
-#: frappe/tests/test_utils.py:1052
+#: frappe/tests/test_utils.py:1062
 msgid "1 week ago"
 msgstr "Il y a une semaine"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:70
-#: frappe/tests/test_utils.py:1056
+#: frappe/tests/test_utils.py:1066
 msgid "1 year ago"
 msgstr "Il y a 1 an"
 
@@ -580,19 +580,19 @@ msgstr "170:00"
 msgid "2"
 msgstr "2"
 
-#: frappe/tests/test_utils.py:1049
+#: frappe/tests/test_utils.py:1059
 msgid "2 hours ago"
 msgstr "Il y a 2 heures"
 
-#: frappe/tests/test_utils.py:1055
+#: frappe/tests/test_utils.py:1065
 msgid "2 months ago"
 msgstr "Il y a 2 mois"
 
-#: frappe/tests/test_utils.py:1053
+#: frappe/tests/test_utils.py:1063
 msgid "2 weeks ago"
 msgstr "Il y a 2 semaines"
 
-#: frappe/tests/test_utils.py:1057
+#: frappe/tests/test_utils.py:1067
 msgid "2 years ago"
 msgstr "Il y a 2 ans"
 
@@ -628,7 +628,7 @@ msgstr "250"
 msgid "3"
 msgstr "3"
 
-#: frappe/tests/test_utils.py:1047
+#: frappe/tests/test_utils.py:1057
 msgid "3 minutes ago"
 msgstr "Il y a 3 minutes"
 
@@ -690,7 +690,7 @@ msgstr "5"
 msgid "5 Records"
 msgstr "5 entrées"
 
-#: frappe/tests/test_utils.py:1051
+#: frappe/tests/test_utils.py:1061
 msgid "5 days ago"
 msgstr "Il y a 5 jours"
 
@@ -3553,6 +3553,11 @@ msgstr "Une erreur est survenue lors de la mise à jour de vos paramètres de se
 msgid "An icon file with .ico extension. Should be 16 x 16 px. Generated using a favicon generator. [favicon-generator.org]"
 msgstr "Un fichier d'icône avec l'extension .ico. Devrait être 16 x 16 px. Générer en utilisant un générateur de favicon. [favicon-generator.org]"
 
+#: frappe/core/doctype/custom_icon/custom_icon.js:28
+#, python-brace-format
+msgid "An icon named {0} already ships with the desk, and it takes precedence."
+msgstr "Une icône nommée {0} est déjà intégrée à l'interface et prend le pas sur celle-ci."
+
 #: frappe/templates/includes/oauth_confirmation.html:168
 #, python-brace-format
 msgid "An unexpected error occurred while authorizing {0}."
@@ -3996,7 +4001,7 @@ msgstr "Êtes-vous sûr de vouloir annuler ces changements ?"
 msgid "Are you sure you want to generate a new report?"
 msgstr "Etes-vous certain·e de vouloir générer un nouveau rapport ?"
 
-#: frappe/public/js/frappe/desk.js:397
+#: frappe/public/js/frappe/desk.js:413
 msgid "Are you sure you want to log out?"
 msgstr "Êtes-vous sûr de vouloir vous déconnecter ?"
 
@@ -4226,7 +4231,7 @@ msgid "Assignment Update on {0}"
 msgstr "Mise à jour d'attribution sur le document {0}"
 
 #: frappe/desk/doctype/todo/todo.py:65
-#: frappe/desk/form/activity.py:222
+#: frappe/desk/form/activity.py:287
 #, python-brace-format
 msgid "Assignment of {0} removed by {1}"
 msgstr "L'attribution de {0} a été supprimée par {1}"
@@ -4359,7 +4364,7 @@ msgid "Attachment Gallery"
 msgstr "Galerie des pièces jointes"
 
 #: frappe/core/doctype/doctype/doctype.py:1831
-#: frappe/desk/form/load.py:213
+#: frappe/desk/form/load.py:218
 msgid "Attachment Gallery filters must target File."
 msgstr "Les filtres de la galerie des pièces jointes doivent cibler le document Fichier."
 
@@ -7915,6 +7920,10 @@ msgstr "Les données du contenu devraient être une liste"
 msgid "Content must be a JSON object"
 msgstr "Le contenu doit être un objet JSON"
 
+#: frappe/core/doctype/custom_icon/custom_icon.py:37
+msgid "Content must be a single <svg> element"
+msgstr "Le contenu doit être un unique élément <svg>"
+
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.py:44
 msgid "Content must be valid JSON"
 msgstr "Le contenu doit être un JSON valide"
@@ -8442,7 +8451,7 @@ msgstr "Créé le"
 msgid "Created on"
 msgstr "Créé le"
 
-#: frappe/public/js/frappe/desk.js:556
+#: frappe/public/js/frappe/desk.js:572
 #: frappe/public/js/frappe/views/treeview.js:462
 #, python-brace-format
 msgid "Creating {0}"
@@ -8598,6 +8607,7 @@ msgstr "Actuellement visible"
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 #: frappe/printing/doctype/print_settings/print_settings.json
+#: frappe/public/js/frappe/form/controls/icon.js:27
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:138
 #: frappe/public/js/frappe/form/reminders.js:20
 #: frappe/public/js/frappe/views/workspace/workspace.js:512
@@ -8733,6 +8743,11 @@ msgstr "Block HTML personnalisé"
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Custom HTML Help"
 msgstr "Aide pour le HTML personnalisé"
+
+#. Name of a DocType
+#: frappe/core/doctype/custom_icon/custom_icon.json
+msgid "Custom Icon"
+msgstr "Icône personnalisée"
 
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.py:117
 msgid "Custom LDAP Directoy Selected, please ensure 'LDAP Group Member attribute' and 'Group Object Class' are entered"
@@ -14569,7 +14584,7 @@ msgstr "Filtres appliqués"
 msgid "Filters applied to Link queries and Attachment Gallery files."
 msgstr "Filtres appliqués aux requêtes de type Lien et aux fichiers de la galerie des pièces jointes."
 
-#: frappe/desk/form/load.py:211
+#: frappe/desk/form/load.py:216
 msgid "Filters must be a list of four-value filter rows."
 msgstr "Les filtres doivent être une liste de lignes de filtre à quatre valeurs."
 
@@ -15614,7 +15629,7 @@ msgstr "Recherche globale"
 msgid "Global Search DocType"
 msgstr "Type de document de la recherche globale"
 
-#: frappe/desk/doctype/global_search_settings/global_search_settings.js:99
+#: frappe/desk/doctype/global_search_settings/global_search_settings.js:105
 msgid "Global Search Document Types Reset."
 msgstr "Types de documents de la recherche globale réinitialisés"
 
@@ -16893,6 +16908,15 @@ msgstr "Icône"
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 msgid "Icon Image"
 msgstr "Image d'icône"
+
+#. Label of the icon_name (Data) field in DocType 'Custom Icon'
+#: frappe/core/doctype/custom_icon/custom_icon.json
+msgid "Icon Name"
+msgstr "Nom de l'icône"
+
+#: frappe/core/doctype/custom_icon/custom_icon.py:33
+msgid "Icon Name can only contain letters, numbers, hyphens and underscores"
+msgstr "Le nom de l'icône ne peut contenir que des lettres, des chiffres, des tirets et des traits de soulignement"
 
 #. Label of the icon_style (Select) field in DocType 'Desktop Settings'
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json
@@ -26474,7 +26498,7 @@ msgstr "Veuillez enregistrer pour modifier le modèle"
 msgid "Please select DocType first"
 msgstr "Veuillez d'abord sélectionner un type de document"
 
-#: frappe/desk/doctype/global_search_settings/global_search_settings.js:113
+#: frappe/desk/doctype/global_search_settings/global_search_settings.js:119
 msgid "Please select Document Type first."
 msgstr "Veuillez d'abord sélectionner un type de document."
 
@@ -28528,7 +28552,7 @@ msgstr "Référent"
 
 #: frappe/printing/page/print/print.js:93
 #: frappe/public/js/frappe/desk.js:182
-#: frappe/public/js/frappe/desk.js:590
+#: frappe/public/js/frappe/desk.js:606
 #: frappe/public/js/frappe/form/form.js:1403
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:82
@@ -29315,7 +29339,7 @@ msgstr "Renvoyer"
 #. Option for the 'Status' (Select) field in DocType 'Permission Log'
 #: frappe/core/doctype/permission_log/permission_log.json
 #: frappe/desk/doctype/form_tour/form_tour.js:101
-#: frappe/desk/doctype/global_search_settings/global_search_settings.js:94
+#: frappe/desk/doctype/global_search_settings/global_search_settings.js:100
 #: frappe/desk/doctype/module_onboarding/module_onboarding.js:17
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:71
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:347
@@ -30238,6 +30262,11 @@ msgstr "SUCCÈS,ÉCHEC"
 msgid "SUCCESS,FAILURE,DELAY"
 msgstr "SUCCÈS,ÉCHEC,RETARD"
 
+#. Label of the svg (Code) field in DocType 'Custom Icon'
+#: frappe/core/doctype/custom_icon/custom_icon.json
+msgid "SVG"
+msgstr "SVG"
+
 #: frappe/public/js/frappe/color_picker/color_picker.js:64
 msgid "SWATCHES"
 msgstr "Nuancier"
@@ -30763,7 +30792,7 @@ msgstr "Rechercher tout"
 msgid "Search for countries..."
 msgstr "Rechercher des pays..."
 
-#: frappe/public/js/frappe/icon_picker/icon_picker.js:20
+#: frappe/public/js/frappe/icon_picker/icon_picker.js:21
 msgid "Search for icons..."
 msgstr "Rechercher des icônes..."
 
@@ -31904,7 +31933,7 @@ msgid "Session Defaults Saved"
 msgstr "Valeurs par défaut de la session enregistrées"
 
 #: frappe/app.py:386
-#: frappe/public/js/frappe/desk.js:415
+#: frappe/public/js/frappe/desk.js:431
 msgid "Session Expired"
 msgstr "La session a expiré"
 
@@ -34711,6 +34740,7 @@ msgstr "Journaux système"
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/custom_icon/custom_icon.json
 #: frappe/core/doctype/custom_role/custom_role.json
 #: frappe/core/doctype/data_export/data_export.json
 #: frappe/core/doctype/data_import/data_import.json
@@ -38015,7 +38045,7 @@ msgstr "Mis à jour"
 msgid "Updated Successfully"
 msgstr "Mise à jour réussie"
 
-#: frappe/public/js/frappe/desk.js:476
+#: frappe/public/js/frappe/desk.js:492
 msgid "Updated To A New Version 🎉"
 msgstr "Nouvelle version 🎉"
 
@@ -38368,7 +38398,7 @@ msgstr "L'utilisateur ne peut pas créer"
 msgid "User Cannot Search"
 msgstr "L'utilisateur ne peut pas rechercher"
 
-#: frappe/public/js/frappe/desk.js:588
+#: frappe/public/js/frappe/desk.js:604
 msgid "User Changed"
 msgstr "L'utilisateur a été modifié"
 
@@ -40730,7 +40760,7 @@ msgstr "Vous avez changé {0} en {1}"
 msgid "You created this"
 msgstr "Vous avez créé ce document"
 
-#: frappe/desk/form/activity.py:67
+#: frappe/desk/form/activity.py:98
 msgid "You created this document"
 msgstr "Vous avez créé ce document"
 
@@ -40871,6 +40901,10 @@ msgstr "Vous avez atteint la limite de requêtes. Veuillez réessayer dans quelq
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:156
 msgid "You last edited this"
+msgstr "Vous avez modifié ce document en dernier"
+
+#: frappe/desk/form/activity.py:126
+msgid "You last edited this document"
 msgstr "Vous avez modifié ce document en dernier"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:456
@@ -41059,7 +41093,7 @@ msgstr "Vous avez été invité à rejoindre {0}"
 msgid "You've been invited to join {0}."
 msgstr "Vous avez été invité à rejoindre {0}."
 
-#: frappe/public/js/frappe/desk.js:585
+#: frappe/public/js/frappe/desk.js:601
 msgid "You've logged in as another user from another tab. Refresh this page to continue using system."
 msgstr "Vous êtes connecté·e avec un autre utilisateur dans un autre onglet. Veuillez recharger cette page pour continuer à utiliser le système."
 
@@ -41195,7 +41229,7 @@ msgstr "Votre requête a été reçue. Nous vous répondrons au plus vite. Si vo
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Votre rapport est en cours de génération en arrière-plan. Vous recevrez un e-mail sur {0} avec un lien de téléchargement une fois qu'il sera prêt."
 
-#: frappe/public/js/frappe/desk.js:421
+#: frappe/public/js/frappe/desk.js:437
 msgid "Your session has expired due to inactivity. Please log in again to continue."
 msgstr "Votre session a expiré en raison d'une inactivité. Veuillez vous reconnecter pour continuer."
 
@@ -41257,7 +41291,7 @@ msgstr "`doctype` et `fieldname` sont requis pour supprimer les modificateurs de
 msgid "`job_id` parameter is required for deduplication."
 msgstr "Le paramètre `job_id` est nécessaire pour la dé-duplication"
 
-#: frappe/desk/form/activity.py:362
+#: frappe/desk/form/activity.py:472
 #, python-brace-format
 msgid "added {0} row(s) to {1}"
 msgstr "ajouté {0} ligne(s) à {1}"
@@ -41349,7 +41383,7 @@ msgstr "annuler"
 msgid "canceled"
 msgstr "annulé"
 
-#: frappe/desk/form/activity.py:352
+#: frappe/desk/form/activity.py:462
 msgid "cancelled this document"
 msgstr "a annulé ce document"
 
@@ -41357,7 +41391,7 @@ msgstr "a annulé ce document"
 msgid "card"
 msgstr "carte"
 
-#: frappe/desk/form/activity.py:443
+#: frappe/desk/form/activity.py:553
 #, python-brace-format
 msgid "changed {0}"
 msgstr "a modifié {0}"
@@ -41377,7 +41411,7 @@ msgstr "chrome"
 msgid "class property"
 msgstr "propriété de classe"
 
-#: frappe/desk/form/activity.py:436
+#: frappe/desk/form/activity.py:546
 #, python-brace-format
 msgid "cleared {0}"
 msgstr "a effacé {0}"
@@ -41967,7 +42001,7 @@ msgstr "lire"
 msgid "red"
 msgstr "rouge"
 
-#: frappe/desk/form/activity.py:363
+#: frappe/desk/form/activity.py:473
 #, python-brace-format
 msgid "removed {0} row(s) from {1}"
 msgstr "a supprimé {0} ligne(s) de {1}"
@@ -42058,12 +42092,12 @@ msgstr "deuxième"
 msgid "select"
 msgstr "sélectionner"
 
-#: frappe/desk/form/activity.py:450
+#: frappe/desk/form/activity.py:560
 #, python-brace-format
 msgid "set {0} to"
 msgstr "a défini {0} sur"
 
-#: frappe/desk/form/activity.py:402
+#: frappe/desk/form/activity.py:512
 #, python-brace-format
 msgid "set {0} to {1} in row #{2}"
 msgstr "a défini {0} sur {1} dans la ligne n°{2}"
@@ -42148,7 +42182,7 @@ msgstr "valeur de chaîne, c'est-à-dire {0} ou uid={0},ou=users,dc=example,dc=c
 msgid "submit"
 msgstr "valider"
 
-#: frappe/desk/form/activity.py:350
+#: frappe/desk/form/activity.py:460
 msgid "submitted this document"
 msgstr "a soumis ce document"
 
@@ -42198,7 +42232,7 @@ msgstr "Twitter"
 msgid "unlinked"
 msgstr "non lié"
 
-#: frappe/desk/form/activity.py:434
+#: frappe/desk/form/activity.py:544
 #, python-brace-format
 msgid "updated {0}"
 msgstr "a mis à jour {0}"
@@ -42570,7 +42604,7 @@ msgid "{0} assigned a new task {1} {2} to you"
 msgstr "{0} vous a attribué la tâche {1} {2}"
 
 #: frappe/desk/doctype/todo/todo.py:51
-#: frappe/desk/form/activity.py:217
+#: frappe/desk/form/activity.py:282
 #, python-brace-format
 msgid "{0} assigned {1}: {2}"
 msgstr "{0} a assigné {1} : {2}"
@@ -42637,6 +42671,11 @@ msgstr "{0} a changé les valeurs de {1}"
 msgid "{0} changed the values for {1} {2}"
 msgstr "{0} a changé les valeurs de {1} {2}"
 
+#: frappe/desk/form/activity.py:413
+#, python-brace-format
+msgid "{0} changed {1} to {2}"
+msgstr "{0} a modifié {1} en {2}"
+
 #: frappe/public/js/frappe/form/footer/form_timeline.js:453
 #, python-brace-format
 msgctxt "Form timeline"
@@ -42673,7 +42712,7 @@ msgstr "{0} créé avec succès"
 msgid "{0} created this"
 msgstr "{0} a créé ce document"
 
-#: frappe/desk/form/activity.py:68
+#: frappe/desk/form/activity.py:99
 #, python-brace-format
 msgid "{0} created this document"
 msgstr "{0} a créé ce document"
@@ -43174,7 +43213,12 @@ msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"
 msgid "{0} last edited this"
 msgstr "{0} a édité ce document en dernier"
 
-#: frappe/desk/form/activity.py:164
+#: frappe/desk/form/activity.py:127
+#, python-brace-format
+msgid "{0} last edited this document"
+msgstr "{0} a modifié ce document en dernier"
+
+#: frappe/desk/form/activity.py:224
 #, python-brace-format
 msgid "{0} liked"
 msgstr "{0} a aimé"
@@ -43358,7 +43402,7 @@ msgid "{0} removed attachment {1}"
 msgstr "{0} a supprimé la pièce jointe {1}"
 
 #: frappe/desk/doctype/todo/todo.py:61
-#: frappe/desk/form/activity.py:221
+#: frappe/desk/form/activity.py:286
 #, python-brace-format
 msgid "{0} removed their assignment."
 msgstr "{0} a retiré son attribution."
@@ -43416,7 +43460,7 @@ msgid "{0} selected"
 msgstr "{0} sélectionné(s)"
 
 #: frappe/desk/doctype/todo/todo.py:47
-#: frappe/desk/form/activity.py:216
+#: frappe/desk/form/activity.py:281
 #, python-brace-format
 msgid "{0} self assigned this task: {1}"
 msgstr "{0} auto-Assigné à cette tâche: {1}"
@@ -43505,7 +43549,7 @@ msgstr "{0} mis(e) à jour"
 msgid "{0} values selected"
 msgstr "{0} valeurs sélectionnées"
 
-#: frappe/desk/form/activity.py:307
+#: frappe/desk/form/activity.py:372
 #: frappe/public/js/frappe/form/footer/form_timeline.js:189
 #, python-brace-format
 msgid "{0} viewed this"

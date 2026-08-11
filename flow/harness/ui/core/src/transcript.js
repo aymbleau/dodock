@@ -54,6 +54,20 @@ function appendPartialThinking(partial, thinking) {
 	else partial.push({ type: "thinking", thinking });
 }
 
+function appendPartialText(partial, text) {
+	if (!text) return;
+	const tail = partial[partial.length - 1];
+	if (tail?.type === "text") tail.text += text;
+	else partial.push({ type: "text", text });
+}
+
+function appendPartialThinking(partial, thinking) {
+	if (!thinking) return;
+	const tail = partial[partial.length - 1];
+	if (tail?.type === "thinking") tail.thinking += thinking;
+	else partial.push({ type: "thinking", thinking });
+}
+
 // Applies one wire event. Returns the state for chaining.
 export function applyEvent(s, e) {
 	if (typeof e.seq === "number") s.latestSeq = Math.max(s.latestSeq, e.seq);

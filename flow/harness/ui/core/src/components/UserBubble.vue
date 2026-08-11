@@ -70,14 +70,20 @@ import { computed, inject, onMounted, ref } from "vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import { dialog } from "frappe-ui/src/utils/dialog";
 
-import { formatTime, userAttachments, userText } from "../transcript.js";
-import CopyButton from "./CopyButton.vue";
-
 const props = defineProps({ entry: { type: Object, required: true } });
 const flow = inject("flow");
 const time = computed(() => formatTime(props.entry.ts));
 const text = computed(() => userText(props.entry));
 const attachments = computed(() => userAttachments(props.entry));
+
+// show the toggle only when the 12-line clamp actually truncated
+const expanded = ref(false);
+const textEl = ref(null);
+const clampable = ref(false);
+onMounted(() => {
+	const el = textEl.value;
+	clampable.value = !!el && el.scrollHeight > el.clientHeight + 1;
+});
 
 // show the toggle only when the 12-line clamp actually truncated
 const expanded = ref(false);

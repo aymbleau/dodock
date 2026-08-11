@@ -20,6 +20,10 @@ function partialToolCalls(conversation) {
 	return conversation.partial.filter((block) => block.type === "tool_call");
 }
 
+function partialToolCalls(conversation) {
+	return conversation.partial.filter((block) => block.type === "tool_call");
+}
+
 test("user content helpers support durable attachment blocks", () => {
 	const entry = {
 		content: [
@@ -121,6 +125,26 @@ test("context window never carries across a model change", () => {
 	assert.equal(conversation.contextWindow, 1_000_000);
 });
 
+test("context window never carries across a model change", () => {
+	const conversation = initialConversation();
+	conversation.model = "codex/gpt-5.6-sol";
+	conversation.contextWindow = 272_000;
+
+	applyEvent(conversation, { type: "model_changed", model: "deepseek/deepseek-chat" });
+	assert.equal(conversation.contextWindow, null);
+
+	applyEvent(conversation, { type: "usage", context_window: 1_000_000 });
+	assert.equal(conversation.contextWindow, 1_000_000);
+
+	// Changing only reasoning effort keeps the selected model's known limit.
+	applyEvent(conversation, {
+		type: "model_changed",
+		model: "deepseek/deepseek-chat",
+		reasoning_effort: "high",
+	});
+	assert.equal(conversation.contextWindow, 1_000_000);
+});
+
 test("tool start immediately creates a provisional tool step", () => {
 	const conversation = initialConversation();
 	applyEvent(conversation, { type: "run_started" });
@@ -193,6 +217,29 @@ test("multiple announced calls keep their order and failed attempts leave no gho
 		toolGroups(conversation)[0].steps.map((step) => step.call.id),
 		["call-1", "call-2"]
 	);
+
+	applyEvent(conversation, { type: "retry", status: "started" });
+	assert.deepEqual(conversation.partial, []);
+	assert.deepEqual(toolGroups(conversation), []);
+});
+
+test("streamed thinking joins the trailing tool group's dropdown", () => {
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started" });
+	applyEvent(conversation, {
+		type: "assistant_message",
+		seq: 1,
+		content: [{ type: "tool_call", id: "call-1", name: "grep", arguments: { pattern: "x" } }],
+		stop_reason: "tool_use",
+	});
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 2,
+		tool_call_id: "call-1",
+		name: "grep",
+		content: "hit",
+	});
+	applyEvent(conversation, { type: "thinking_delta", thinking: "next I should" });
 
 	applyEvent(conversation, { type: "retry", status: "started" });
 	assert.deepEqual(conversation.partial, []);

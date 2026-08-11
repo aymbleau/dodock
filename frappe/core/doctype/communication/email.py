@@ -58,7 +58,7 @@ def make(
 	raw_html: int | bool = False,
 	add_css: int | bool = True,
 	in_reply_to: str | None = None,
-	**kwargs,
+	**kwargs: Any,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
 

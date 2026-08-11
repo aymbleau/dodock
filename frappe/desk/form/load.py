@@ -3,7 +3,6 @@
 
 import json
 import typing
-from typing import Any
 from urllib.parse import quote
 
 import frappe
@@ -89,7 +88,7 @@ def get_meta_bundle(doctype):
 
 @frappe.whitelist()
 def get_docinfo(
-	doc: Document | dict | str | None = None,
+	doc: "Document | dict | str | None" = None,
 	doctype: str | None = None,
 	name: str | int | None = None,
 ):

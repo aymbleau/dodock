@@ -41,7 +41,7 @@ def get(args=None):
 
 
 @frappe.whitelist()
-def add(args: dict[str, Any] | None = None):
+def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = False):  # @dokos
 	"""add in someone's to do list
 	args = {
 	        "assign_to": [],
@@ -160,9 +160,9 @@ def _add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int =
 
 
 @frappe.whitelist()
-def add_multiple(args: dict[str, Any] | None = None):
-	if not args:
-		args = frappe.local.form_dict
+def add_multiple() -> None:
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
 
 	args = frappe.local.form_dict
 	docname_list = json.loads(args["name"])
@@ -199,12 +199,15 @@ def remove(doctype: str, name: str | int, assign_to: str):
 	return _remove(doctype, name, assign_to, ignore_permissions=False)
 
 
-def _remove(doctype, name, assign_to, ignore_permissions=False):
+def _remove(doctype: str, name: str | int, assign_to: str, ignore_permissions: bool | int = False):
 	return set_status(doctype, name, "", assign_to, status="Cancelled", ignore_permissions=ignore_permissions)
 
 
 @frappe.whitelist()
 def remove_multiple(doctype: str, names: str):
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
+
 	docname_list = json.loads(names)
 
 	for name in docname_list:

@@ -544,7 +544,7 @@ def send_event_digest():
 
 @frappe.whitelist()
 @http_cache(max_age=5 * 60, stale_while_revalidate=60 * 60)
-def get_events(
+def get_events(  # @dokos
 	start: str | date,
 	end: str | date,
 	user: str | None = None,

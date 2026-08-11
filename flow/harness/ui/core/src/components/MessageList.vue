@@ -151,7 +151,13 @@ function toBottom() {
 }
 
 watch(
-	() => [conversation.value.entries.length, partialVersion.value, conversation.value.liveLabel],
+	() => [
+		conversation.value.entries.length,
+		partialVersion.value,
+		conversation.value.liveLabel,
+		conversation.value.running,
+		composerHeight.value,
+	],
 	async () => {
 		if (!stick.value) return;
 		await nextTick();

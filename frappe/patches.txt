@@ -214,6 +214,7 @@ frappe.patches.v16_0.hash_oauth_bearer_tokens
 execute:frappe.db.truncate("Desktop Icon")
 frappe.patches.v16_0.link_block_module_to_module_def
 frappe.patches.v16_0.rename_workspace_customization_to_custom_workspace
+frappe.patches.v16_0.rename_user_dock_module_to_dock_module
 
 # @dokos
 frappe.patches.dokos.v1_0.make_auto_repeat_non_submittable

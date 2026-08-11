@@ -366,10 +366,12 @@ import PopMenu from "./PopMenu.vue";
 import ProvidersDialog from "./ProvidersDialog.vue";
 import ThinkingPalette from "./ThinkingPalette.vue";
 
-function openFilePicker() {
-	plusMenu.value = false;
-	fileInput.value?.click();
-}
+import { EFFORT_LABELS } from "../transcript.js";
+import ModelPalette from "./ModelPalette.vue";
+import PalettePanel from "./PalettePanel.vue";
+import PopMenu from "./PopMenu.vue";
+import ProvidersDialog from "./ProvidersDialog.vue";
+import ThinkingPalette from "./ThinkingPalette.vue";
 
 function onFilesPicked(event) {
 	addLocalFiles([...event.target.files]);

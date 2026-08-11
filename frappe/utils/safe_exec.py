@@ -616,6 +616,7 @@ def exec_safe_globals():
 			render_template=frappe.render_template,
 			enqueue=safe_enqueue,
 			is_job_queued=is_job_queued,
+			redirect_to_message=frappe.redirect_to_message,  # @dokos
 			request=getattr(frappe.local, "request", {}),
 		)
 	)

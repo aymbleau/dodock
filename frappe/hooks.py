@@ -156,9 +156,7 @@ permission_query_conditions = {
 	"Tag Link": "frappe.desk.doctype.tag_link.tag_link.get_permission_query_conditions",
 	"Document Follow": "frappe.email.doctype.document_follow.document_follow.get_permission_query_conditions",
 	"Scheduled Job Type": "frappe.core.doctype.scheduled_job_type.scheduled_job_type.get_permission_query_conditions",
-	# @dokos: hide records belonging to a disabled app/module from every list view. There is no
-	# upstream equivalent — `frappe.app_state` is a dokos module — so a port that rewrites this
-	# dict must carry these entries over instead of replacing the block wholesale.
+	"Custom Module Sidebar": "frappe.desk.doctype.custom_module_sidebar.custom_module_sidebar.get_permission_query_conditions",
 	"DocType": "frappe.app_state.get_module_permission_query_conditions",
 	"Page": "frappe.app_state.get_module_permission_query_conditions",
 	"Workspace": "frappe.app_state.get_module_permission_query_conditions",
@@ -192,6 +190,7 @@ has_permission = {
 	"User Invitation": "frappe.core.doctype.user_invitation.user_invitation.has_permission",
 	"Document Template": "frappe.desk.doctype.document_template.document_template.has_permission",
 	"Document Follow": "frappe.email.doctype.document_follow.document_follow.has_permission",
+	"Custom Module Sidebar": "frappe.desk.doctype.custom_module_sidebar.custom_module_sidebar.has_permission",
 }
 
 # @dokos: dokos ships an Events portal page (/events, see "feat: Event portal" 7749a516da).

@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.database.schema import DbColumn, DBTable
+from frappe.query_builder.functions import Trim
 from frappe.utils.defaults import get_not_null_defaults
 
 
@@ -168,12 +169,8 @@ class MariaDBTable(DBTable):
 		query = f"ALTER TABLE `{self.table_name}` {', '.join(query_parts)}"
 
 		try:
-			for query_parts in [add_column_query, drop_index_query, modify_column_query, add_index_query]:
-				if query_parts:
-					query_body = ", ".join(query_parts)
-					query = f"ALTER TABLE `{self.table_name}` {query_body}"
-					# nosemgrep
-					frappe.db.sql_ddl(query)
+			# nosemgrep
+			frappe.db.sql_ddl(query)
 
 		except Exception as e:
 			print(f"Failed to alter schema using query: {query}")
@@ -187,6 +184,10 @@ class MariaDBTable(DBTable):
 				)
 
 			if frappe.db.is_data_truncated(e):
+				if frappe.flags.in_migrate and coerce_blanks and self.set_blank_values_to_default():
+					self.run_alter(query_parts, coerce_blanks=False)
+					return
+
 				frappe.throw(
 					_(
 						"Cannot change field type in {0}: some existing values cannot be converted to the new type"

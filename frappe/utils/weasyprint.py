@@ -39,7 +39,10 @@ def _print_format_doc(print_format):
 
 @frappe.whitelist()
 def download_pdf(doctype: str, name: str | int, print_format: str, letterhead: str | None = None):
-	from frappe.utils.print_format_generator import download_pdf as download_generator_pdf
+	doc = frappe.get_doc(doctype, name)
+	doc.check_permission("print")
+	generator = PrintFormatGenerator(print_format, doc, letterhead)
+	pdf = generator.render_pdf()
 
 	return download_generator_pdf(doctype, name, print_format, letterhead)
 

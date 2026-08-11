@@ -177,8 +177,7 @@ class EmailGroup(Document):
 
 
 @frappe.whitelist()
-# @dokos
-def import_from(name: str | int, doctype: str, filters: Any = None, auto_update: bool = False):
+def import_from(name: str | int, doctype: str):
 	nlist = frappe.get_doc("Email Group", name)
 	# @dokos
 	nlist.check_permission("write")
@@ -187,9 +186,6 @@ def import_from(name: str | int, doctype: str, filters: Any = None, auto_update:
 
 @frappe.whitelist()
 def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ...]):
-	# @dokos
-	from frappe.email.doctype.email_group.email_group_service import add_members
-
 	if not isinstance(email_list, list | tuple):
 		email_list = email_list.replace(",", "\n").split("\n")
 

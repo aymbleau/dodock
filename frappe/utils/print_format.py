@@ -385,7 +385,7 @@ def download_pdf(
 	no_letterhead: bool | int = 0,
 	language: str | None = None,
 	letterhead: str | None = None,
-	pdf_generator: Literal["wkhtmltopdf", "chrome", "Typst", "WeasyPrint"] | None = None,
+	pdf_generator: Literal["wkhtmltopdf", "chrome"] | None = None,
 ):
 	if pdf_generator is None:
 		pdf_generator = "wkhtmltopdf"
@@ -411,7 +411,6 @@ def download_pdf(
 
 
 @frappe.whitelist()
-@frappe.concurrent_limit()
 def report_to_pdf(html: str, orientation: str = "Landscape"):
 	make_access_log(file_type="PDF", method="PDF", page=html)
 	frappe.local.response.filename = "report.pdf"
@@ -569,7 +568,7 @@ def print_by_server(
 	print_format: str | None = None,
 	doc: Document | None = None,
 	no_letterhead: bool | int = 0,
-	file_path: str | None = None,  # backward compatibility
+	file_path: str | None = None,
 ):
 	print_settings = frappe.get_doc("Network Printer Settings", printer_setting)
 	try:

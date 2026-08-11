@@ -440,99 +440,6 @@ def validate_kanban_group_by(board, group_by: str):
 
 
 @frappe.whitelist()
-@frappe.read_only()
-def get_kanban_group_values(board_name: str, group_by: str, filters: str | list | None = None):
-	"""Lane values with counts, most cards first, capped so a Link like Customer can't explode the board."""
-	from collections import Counter
-
-	board, _ = get_kanban_board_context(board_name)
-	doctype = board.reference_doctype
-	validate_kanban_group_by(board, group_by)
-
-	merged = merge_kanban_filters(board, frappe.parse_json(filters) if filters else None)
-	limit = 20
-	lanes = []
-	unset = 0
-
-	if group_by == "_assign":
-		counter = Counter()
-		# bounded so a large doctype can't exhaust the worker; counts past it are approximate
-		assign_scan_limit = 5000
-		for raw in frappe.get_list(doctype, filters=merged, pluck="_assign", limit=assign_scan_limit):
-			users = frappe.parse_json(raw) if raw else []
-			if users:
-				for user in users:
-					counter[user] += 1
-			else:
-				unset += 1
-		lanes = [{"value": user, "label": user, "count": count} for user, count in counter.most_common(limit)]
-	else:
-		rows = frappe.get_list(
-			doctype,
-			filters=merged,
-			fields=[f"{group_by} as value", {"COUNT": "*", "as": "_count"}],
-			group_by=group_by,
-			order_by="_count desc",
-			limit=limit + 1,
-		)
-		for row in rows:
-			value = row.get("value")
-			count = cint(row.get("_count"))
-			if value in (None, ""):
-				unset += count
-			else:
-				lanes.append({"value": value, "label": value, "count": count})
-		lanes = lanes[:limit]
-		set_link_lane_labels(doctype, group_by, lanes)
-
-	return {"lanes": lanes, "unset": unset}
-
-
-def set_link_lane_labels(doctype: str, group_by: str, lanes: list[dict]):
-	"""Label Link lanes with their titles, as the list view shows them."""
-	from frappe.desk.link_title import get_link_title_field, get_link_titles
-
-	df = frappe.get_meta(doctype).get_field(group_by)
-	if not lanes or df.fieldtype != "Link":
-		return
-	title_field = get_link_title_field(df.options)
-	if not title_field:
-		return
-	titles = get_link_titles(df.options, title_field, {lane["value"] for lane in lanes})
-	for lane in lanes:
-		lane["label"] = titles.get(lane["value"]) or lane["value"]
-
-
-@frappe.whitelist()
-@frappe.read_only()
-def get_kanban_column_page():
-	"""Load the next chunk of cards for one column (scroll up or down).
-
-	kanban_start = which card index to start from (0 = first card in column).
-	"""
-	board_name, column_name, kanban_start, kanban_page_length, reportview_args = get_kanban_reportview_args()
-	if not column_name:
-		frappe.throw(_("Column name is required"), title=_("Kanban Board"))
-
-	board, column_names = get_kanban_board_context(board_name)
-	if column_name not in column_names:
-		frappe.throw(_("Invalid column"), title=_("Kanban Board"))
-
-	doctype = board.reference_doctype
-	field_name = board.field_name
-	filters = merge_kanban_filters(board, reportview_args.filters)
-	reportview_args.filters = filters
-	col_filters = column_filter(doctype, field_name, column_name, filters)
-
-	cards = fetch_kanban_column_cards(
-		reportview_args, doctype, field_name, column_name, kanban_start, kanban_page_length
-	)
-	total = frappe.db.count(doctype, filters=col_filters)
-
-	return {"total": total, "cards": cards}
-
-
-@frappe.whitelist()
 def add_column(board_name: str, column_title: str):
 	"""Adds new column to Kanban Board"""
 	doc = frappe.get_doc("Kanban Board", board_name)
@@ -560,7 +467,7 @@ def archive_restore_column(board_name: str, column_title: str, status: str):
 
 
 @frappe.whitelist()
-def update_order(board_name: str, order: str | dict):
+def update_order(board_name: str, order: str):
 	"""Save the order of cards in columns"""
 	board = frappe.get_doc("Kanban Board", board_name)
 	# Card ordering only requires read access to the board plus write access to the
@@ -604,16 +511,10 @@ def update_order_for_single_card(
 	docname: str,
 	from_colname: str,
 	to_colname: str,
-	old_index: str | int | None = None,
-	new_index: str | int | None = None,
-	from_order: str | list | None = None,
-	to_order: str | list | None = None,
+	old_index: str | int,
+	new_index: str | int,
 ):
-	"""Save card order after drag.
-
-	Send from_order and to_order when the client already has the full lists.
-	Otherwise send old_index and new_index.
-	"""
+	"""Save the order of cards in columns"""
 	board = frappe.get_doc("Kanban Board", board_name)
 	# Card ordering only requires read access to the board plus write access to the
 	# underlying records; see update_order for why this isn't board-write.
@@ -671,7 +572,6 @@ def publish_kanban_board_update(board):
 
 @frappe.whitelist()
 def add_card(board_name: str, docname: str, colname: str):
-	"""Prepend a new card to a column's saved order and notify other sessions."""
 	board = frappe.get_doc("Kanban Board", board_name)
 	# Card ordering only requires read access to the board plus write access to the
 	# underlying records; see update_order for why this isn't board-write.
@@ -690,12 +590,7 @@ def add_card(board_name: str, docname: str, colname: str):
 
 
 @frappe.whitelist()
-def quick_kanban_board(
-	doctype: str,
-	board_name: str,
-	field_name: str,
-	project: str | None = None,
-):
+def quick_kanban_board(doctype: str, board_name: str, field_name: str, project: str | None = None):
 	"""Create new KanbanBoard quickly with default options"""
 
 	doc = frappe.new_doc("Kanban Board")
@@ -738,7 +633,7 @@ def get_order_for_column(board, colname):
 
 
 @frappe.whitelist()
-def update_column_order(board_name: str, order: str | list):
+def update_column_order(board_name: str, order: str):
 	"""Set the order of columns in Kanban Board"""
 	board = frappe.get_doc("Kanban Board", board_name)
 	board.check_permission("write")

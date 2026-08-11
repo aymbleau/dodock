@@ -129,14 +129,79 @@ def create_workspace_sidebar_for_workspaces():
 	def refuse_new_rows(self):
 		"""An archive takes no new entries.
 
-		A row created here would be a sidebar nothing renders, and -- worse -- a source the
-		conversion would read on its next run and turn into a layer somebody never authored.
-		Editing an existing row is refused for the same reason.
+	existing_sidebars = frappe.get_all("Workspace Sidebar", pluck="title")
+	for workspace in all_workspaces:
+		if workspace not in existing_sidebars:
+			workspace_doc = frappe.get_doc("Workspace", workspace)
+			sidebar = frappe.new_doc("Workspace Sidebar")
+			sidebar.title = workspace
+			sidebar.header_icon = frappe.db.get_value("Workspace", workspace, "icon")
+			click.echo(f"Creating Sidebar Items for {workspace}")
+			shortcuts = workspace_doc.shortcuts
 
-		Deleting is deliberately not refused: an operator clearing out an archive they have
-		finished with is doing the one thing to it that is safe.
-		"""
-		if frappe.flags.in_migrate or frappe.flags.in_patch or frappe.flags.in_install:
+			items = []
+			idx = 1
+			# Adding the workspace itself as home
+			workspace_sidebar_item = frappe.new_doc("Workspace Sidebar Item")
+			workspace_sidebar_item.update(
+				{"label": "Home", "link_to": workspace, "link_type": "Workspace", "type": "Link", "idx": 0}
+			)
+			items.append(workspace_sidebar_item)
+			# Process Shortcuts
+			for s in shortcuts:
+				workspace_sidebar_item = frappe.new_doc("Workspace Sidebar Item")
+				workspace_sidebar_item.update(
+					{"label": s.label, "link_to": s.link_to, "link_type": s.type, "type": "Link", "idx": idx}
+				)
+				items.append(workspace_sidebar_item)
+				idx += 1
+			try:
+				sidebar.items = items
+				sidebar.save()
+			except Exception as e:
+				frappe.log_error(title="Failed To Create Sidebar", message=e)
+
+
+@frappe.whitelist()
+def add_sidebar_items(sidebar_title: str, sidebar_items: str):
+	sidebar_items = loads(sidebar_items)
+	title = f"{sidebar_title}-{frappe.session.user}"
+	w = frappe.get_doc("Workspace Sidebar", sidebar_title)
+	if not frappe.conf.developer_mode:
+		try:
+			w = frappe.get_doc("Workspace Sidebar", title)
+		except frappe.DoesNotExistError:
+			frappe.clear_messages()
+			w = frappe.copy_doc(w, ignore_no_copy=False)
+			w.title = title
+			w.for_user = frappe.session.user
+	items = []
+	current_idx = 1
+	for item in sidebar_items:
+		si = frappe.new_doc("Workspace Sidebar Item")
+		si.update(item)
+		si.idx = current_idx
+		items.append(si)
+		current_idx += 1
+
+		nested_items = item.get("nested_items", [])
+		if nested_items:
+			for nested_item in nested_items:
+				new_nested_item = frappe.new_doc("Workspace Sidebar Item")
+				new_nested_item.update(nested_item)
+				new_nested_item.child = 1
+				new_nested_item.idx = current_idx
+				items.append(new_nested_item)
+				current_idx += 1
+
+	w.items = items
+	w.save()
+	return w
+
+
+def add_to_my_workspace(workspace):
+	try:
+		if not workspace.for_user:
 			return
 
 		sidebar_name = f"My Workspaces-{workspace.for_user}"

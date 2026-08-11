@@ -98,7 +98,7 @@ def get_system_managers():
 
 
 @frappe.whitelist()
-def relink(name: str, reference_doctype: str | None = None, reference_name: str | None = None):
+def relink(name: str, reference_doctype: str | None = None, reference_name: str | int | None = None):
 	frappe.has_permission("Communication", "write", name, throw=True)
 	frappe.db.sql(
 		"""update
@@ -116,7 +116,9 @@ def relink(name: str, reference_doctype: str | None = None, reference_name: str 
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_communication_doctype(doctype, txt, searchfield, start, page_len, filters):
+def get_communication_doctype(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: str | list | dict
+):
 	can_read = frappe.get_user().get_can_read()
 
 	com_doctypes = frappe.db.get_values(

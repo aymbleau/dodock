@@ -50,7 +50,6 @@ def make(
 	bcc: str | list[str] | None = None,
 	read_receipt: str | int | bool | None = None,
 	print_letterhead: int | bool = True,
-	letterhead: str | None = None,
 	email_template: str | None = None,
 	communication_type: str | None = None,
 	send_after: str | datetime | None = None,
@@ -59,7 +58,7 @@ def make(
 	raw_html: int | bool = False,
 	add_css: int | bool = True,
 	in_reply_to: str | None = None,
-	**kwargs: Any,
+	**kwargs,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
 

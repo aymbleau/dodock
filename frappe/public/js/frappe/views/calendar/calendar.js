@@ -687,7 +687,9 @@ frappe.views.Calendar = class frappeCalendar {
 		const props = info.event.extendedProps;
 		const status_field = this.field_map.secondary_status;
 		const status_value = status_field && props[status_field];
-		const status_shown = Object.keys(this.preview_fields).some((f) => props[f] === status_value);
+		const status_shown = Object.keys(this.preview_fields).some(
+			(f) => props[f] === status_value
+		);
 		const status_text =
 			status_value && !status_shown
 				? `<p><b>${__(frappe.meta.get_label(this.doctype, status_field))}</b>: ${__(
@@ -818,6 +820,10 @@ frappe.views.Calendar = class frappeCalendar {
 			// timed events get the accent bar (see calendar.scss)
 			if (!d.allDay) {
 				d.classNames = (d.classNames || []).concat("timed-event");
+			}
+
+			if (d.allDay && d.end) {
+				d.end = frappe.datetime.add_days(d.end, 1);
 			}
 
 			me.prepare_colors(d);

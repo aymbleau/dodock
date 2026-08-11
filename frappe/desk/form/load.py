@@ -3,6 +3,7 @@
 
 import json
 import typing
+from typing import Any
 from urllib.parse import quote
 
 import frappe
@@ -11,7 +12,6 @@ import frappe.desk.form.meta
 import frappe.utils
 from frappe import _, _dict
 from frappe.desk.form.document_follow import is_document_followed
-from frappe.desk.link_title import send_link_titles
 from frappe.model.document import Document
 from frappe.model.utils.user_settings import get_user_settings
 from frappe.permissions import check_doctype_permission, get_doc_permissions, has_permission
@@ -90,7 +90,7 @@ def get_meta_bundle(doctype):
 
 @frappe.whitelist()
 def get_docinfo(
-	doc: "Document | dict | str | None" = None,
+	doc: Document | dict | str | None = None,
 	doctype: str | None = None,
 	name: str | int | None = None,
 ):

@@ -749,7 +749,6 @@ def new_page(new_page: str):
 
 
 @frappe.whitelist()
-# @dokos: the v5 desk posts new_widgets as a JSON string, so `str` must stay accepted
 def save_page(name: str, public: str | int, new_widgets: str | dict, blocks: str):
 	public = frappe.parse_json(public)
 

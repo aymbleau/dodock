@@ -73,43 +73,4 @@ def get_email_template(template_name: str, doc: str | dict[str, Any], sender: st
 
 	email_template = frappe.get_doc("Email Template", template_name)
 	email_template.check_permission("read")
-	return {**email_template.get_formatted_email(doc, sender=sender), "use_html": email_template.use_html}
-
-
-@frappe.whitelist()
-@frappe.validate_and_sanitize_search_inputs
-def get_email_templates(
-	doctype: str,
-	txt: str,
-	searchfield: str,
-	start: int,
-	page_len: int,
-	filters: dict,
-	as_dict: bool = False,
-	reference_doctype: str | None = None,
-	ignore_user_permissions: bool = False,
-):
-	"""Search for Email Templates scoped to a DocType or with no DocType assigned.
-
-	`filters.reference_doctype` is the Email Template's own `reference_doctype` field,
-	whereas the `reference_doctype` argument is the context in which the link field is
-	being searched (used for contextual user permissions).
-	"""
-	template_reference_doctype = (filters or {}).get("reference_doctype", "")
-
-	return frappe.get_list(
-		"Email Template",
-		filters={"name": ("like", f"%{txt}%")},
-		or_filters=[
-			["reference_doctype", "=", template_reference_doctype],
-			["reference_doctype", "is", "not set"],
-			["reference_doctype", "=", ""],
-		],
-		fields=["name", "reference_doctype"],
-		offset=start,
-		limit=page_len,
-		as_list=not as_dict,
-		reference_doctype=reference_doctype,
-		ignore_user_permissions=ignore_user_permissions,
-		strict=False,
-	)
+	return email_template.get_formatted_email(doc, sender=sender)

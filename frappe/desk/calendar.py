@@ -3,7 +3,7 @@
 
 
 import json
-from datetime import date, datetime
+from datetime import date
 
 import frappe
 from frappe import _
@@ -102,15 +102,12 @@ def get_event_conditions(doctype, filters=None):
 @frappe.whitelist()
 def get_events(
 	doctype: str,
-	start: str | date,
-	end: str | date,
+	start: date,
+	end: date,
 	field_map: str,
 	filters: str | None = None,
 	fields: str | list[str] | None = None,
-	order_by: str | None = None,
 ):
-	start, end = getdate(start), get_datetime(end)
-
 	field_map = frappe._dict(json.loads(field_map))
 	fields = frappe.parse_json(fields)
 

@@ -22,7 +22,6 @@ class NetworkPrinterSettings(Document):
 
 	@frappe.whitelist()
 	def get_printers_list(self, ip: str = "127.0.0.1", port: int = 631):
-		self.check_permission("write")
 		printer_list = []
 		try:
 			import cups

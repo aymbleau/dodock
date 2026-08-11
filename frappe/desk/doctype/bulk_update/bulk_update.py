@@ -49,7 +49,13 @@ class BulkUpdate(Document):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_cancel_or_update_docs(doctype, docnames, action="submit", data=None, task_id=None):
+def submit_cancel_or_update_docs(
+	doctype: str,
+	docnames: str | list[str],
+	action: str = "submit",
+	data: str | dict[str, Any] | None = None,
+	task_id: str | None = None,
+):
 	if isinstance(docnames, str):
 		docnames = frappe.parse_json(docnames)
 

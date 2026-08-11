@@ -155,54 +155,16 @@ class OnboardingStep(Document):
 
 
 @frappe.whitelist()
-def get_onboarding_steps(ob_steps: str | list):
-	"""Steps as the widget renders them, for someone an onboarding using each of them is for.
+def get_onboarding_steps(ob_steps: str):
+	steps = []
+	for s in json.loads(ob_steps):
+		doc = frappe.get_doc("Onboarding Step", s.get("step"))
+		step = doc.as_dict().copy()
+		step.label = _(doc.title)
+		if step.action == "Create Entry":
+			step.is_submittable = frappe.db.get_value(
+				"DocType", step.reference_document, "is_submittable", cache=True
+			)
+		steps.append(step)
 
-	A step's status says whether its work is done anywhere on the site, records the caller may not
-	read included, which is what site-wide progress means. So it goes only to the people who see
-	the step in an onboarding, the same ones who may tick it off.
-	"""
-	from frappe.desk.doctype.module_onboarding.module_onboarding import can_update_step
-
-	steps = frappe.parse_json(ob_steps)
-	for step in steps:
-		if not can_update_step(step.get("step")):
-			frappe.throw(_("You are not allowed to see this onboarding step"), frappe.PermissionError)
-
-	return [get_step_details(s.get("step"), s.get("is_optional")) for s in steps]
-
-
-def get_step_details(name: str, is_optional: bool | int = 0) -> dict:
-	"""A step as the onboarding widget renders it, with its text translated.
-
-	`is_optional` belongs to the onboarding's row, not the step, since a shared step can be
-	optional in one onboarding and required in another."""
-	doc = frappe.get_doc("Onboarding Step", name)
-	step = doc.as_dict().copy()
-	step.is_optional = int(bool(is_optional))
-	step.label = _(doc.title)
-	step.title = _(doc.title)
-	step.description = _(doc.description) if doc.description else None
-	step.action_label = _(doc.action_label) if doc.action_label else None
-	step.is_complete = int(bool(doc.is_complete or doc.is_work_done()))
-	if step.action == "Create Entry":
-		step.is_submittable = frappe.db.get_value(
-			"DocType", step.reference_document, "is_submittable", cache=True
-		)
-		step.can_import = can_import(step.reference_document, step.is_submittable)
-	elif step.action == "Complete Onboarding":
-		# the widget opens this module and shows its icon
-		step.module = frappe.db.get_value("Module Onboarding", step.module_onboarding, "module")
-	return step
-
-
-def can_import(doctype: str, is_submittable: bool | int) -> bool:
-	"""Whether a step can offer to import its records instead of making one.
-
-	Masters like Customers or Items often arrive as a list; a transaction is made one at a time.
-	"""
-	return bool(
-		not is_submittable
-		and frappe.get_meta(doctype).allow_import
-		and frappe.has_permission(doctype, "import")
-	)
+	return steps

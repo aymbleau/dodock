@@ -324,18 +324,6 @@ def start_import(data_import):
 
 
 @frappe.whitelist()
-def get_import_fields(doctype: str):
-	"""The provider's ``get_import_fields`` schema for the field picker, or None to use meta."""
-	if not doctype:
-		return None
-	frappe.has_permission(doctype, "read", throw=True)
-	from frappe.core.doctype.data_import.import_provider import get_import_provider
-
-	provider = get_import_provider(doctype)
-	return provider.get_import_fields() if provider else None
-
-
-@frappe.whitelist()
 def download_template(
 	doctype: str,
 	export_fields: str | dict[str, list[str]] | None = None,

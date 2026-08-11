@@ -207,11 +207,13 @@ def create_desktop_icons_for_app(app_name=None):
 	)
 
 	try:
-		# @dokos: an app that ships its own App icon is not given a generated one
-		# (ships_app_icon), so its shipped rows must land here or the app has no icon at all.
-		# Upstream only imports them when a site switches to the grid.
-		import_desktop_icon_fixtures(app_name)
+		print("Creating Workspace Sidebars")
+		create_workspace_sidebar_for_workspaces()
+		# every icon is guarded by an existence check, so this is safe to re-run:
+		# it only picks up apps and workspaces that don't have an icon yet
+		print("Creating Desktop Icons")
 		create_desktop_icons()
+		# Save the generated icons and sidebar links
 		frappe.db.commit()  # nosemgrep
 	except Exception as e:
 		print(f"Error creating desktop icons: {e}")

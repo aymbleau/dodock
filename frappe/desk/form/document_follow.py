@@ -34,12 +34,10 @@ def follow_document(doctype: str, doc_name: str, throw: bool = False) -> Documen
 	# following was refused (untrackable doctype, notifications disabled, ...) instead of
 	# silently doing nothing. Upstream returns a bare False. The flag is UI feedback only —
 	# it never widens who can be followed, so it is safe to expose on the whitelisted API.
-	return _follow_document(doctype, doc_name, frappe.session.user, ignore_permissions=False, throw=throw)
+	return _follow_document(doctype, doc_name, frappe.session.user, throw=throw)
 
 
-def _follow_document(
-	doctype: str, doc_name: str, user: str, *, ignore_permissions: bool | int = False, throw: bool = False
-) -> Document | bool:
+def _follow_document(doctype: str, doc_name: str, user: str, *, throw: bool = False) -> Document | bool:
 	"""
 	param:
 	Doctype name
@@ -90,9 +88,12 @@ def _follow_document(
 		return False
 
 	if not is_document_followed(doctype, doc_name, user):
+		if not frappe.has_permission("Document Follow", "create", user=user):
+			return False
+
 		doc = frappe.new_doc("Document Follow")
 		doc.update({"ref_doctype": doctype, "ref_docname": doc_name, "user": user})
-		doc.save(ignore_permissions=ignore_permissions)
+		doc.save(ignore_permissions=True)
 		frappe.toast(_("Following document {0}").format(doc_name))
 		return doc
 

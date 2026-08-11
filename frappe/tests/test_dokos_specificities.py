@@ -789,6 +789,16 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   DocType unsaveable and would fail `bench migrate`. Fixed by unioning the group's rights
   (access-preserving: get_permlevel_access already ORs each right across rows), matching
   what the clear_if_owner_above_permlevel_zero patch does to the stored data.
+- `frappe.app_state` is a Dodock-only module: get_module_permission_query_conditions()      -> HERE (TestDokosDisabledApp
+  hides records whose `module` belongs to a disabled module, and                                QueryConditions)
+  get_app_permission_query_conditions() does the same by `app` field (Desktop Icon).
+  hooks.py `permission_query_conditions` is their *only* registration point, so a dropped
+  entry is silent — the disabled app's DocTypes/Workspaces/Print Formats/Client Scripts
+  simply reappear in the desk. The #41633 port ("add hooks for perm. chks for doc. follow")
+  needed a two-line hooks.py addition but replaced the tail of the dict wholesale and took
+  all eleven fork entries with it (Mode A; also "Scheduled Job Type", which has no upstream
+  entry either). Restored + `# @dokos` block comment on the group. Guarded as a pair,
+  registrations + the callables they name.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -976,7 +986,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
-  permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse
+  permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
+                          TestDokosDisabledAppQueryConditions
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
@@ -1079,7 +1090,10 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 )
-from frappe.tests.dokos_specificities.permissions import TestDokosMaskRightSurvivesPermlevelCollapse
+from frappe.tests.dokos_specificities.permissions import (
+	TestDokosDisabledAppQueryConditions,
+	TestDokosMaskRightSurvivesPermlevelCollapse,
+)
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
 	TestDokosPrintCertificationHook,
@@ -1116,6 +1130,7 @@ __all__ = [
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
 	"TestDokosDesktopPageDefaultsToApps",
+	"TestDokosDisabledAppQueryConditions",
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",

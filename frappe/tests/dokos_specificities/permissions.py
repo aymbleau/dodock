@@ -90,3 +90,75 @@ class TestDokosMaskRightSurvivesPermlevelCollapse(FrappeTestCase):
 		self.assertFalse(level1[0].if_owner)
 		self.assertEqual(level1[0].read, 1)
 		self.assertEqual(level1[0].write, 1, "write granted by the if_owner row must survive")
+
+
+class TestDokosDisabledAppQueryConditions(FrappeTestCase):
+	"""@dokos: disabling an app/module must hide its records from every list view.
+
+	`frappe.app_state` is a Dodock-only module (there is no `frappe/app_state.py` upstream). Its
+	`get_module_permission_query_conditions()` filters out rows whose `module` belongs to a
+	disabled module, and `get_app_permission_query_conditions()` does the same for DocTypes that
+	name their owner app in an `app` field (Desktop Icon). They are wired in exclusively through
+	`permission_query_conditions` in hooks.py — there is no other registration point, so a
+	dropped entry is silent: nothing fails to import, the disabled app's DocTypes/Workspaces/
+	Print Formats/Client Scripts simply reappear in the desk.
+
+	The #41633 port ("add hooks for perm. chks for doc. follow") needed a **two-line** addition to
+	hooks.py (one `permission_query_conditions` entry, one `has_permission` entry). Instead it
+	replaced the tail of `permission_query_conditions` wholesale and deleted all eleven fork
+	entries with it (Mode A, and a diff far larger than the upstream PR's). Restored, with a
+	`# @dokos` block comment on the group so the next port does not re-collapse it.
+
+	Guarded as a pair — the hook registrations and the callables they name — because an entry
+	pointing at a function that no longer exists is just as dead as a missing entry.
+	"""
+
+	# DocTypes carrying a `module` field, filtered by get_module_permission_query_conditions.
+	MODULE_SCOPED = (
+		"DocType",
+		"Page",
+		"Workspace",
+		"Workspace Sidebar",
+		"Print Format",
+		"Notification",
+		"Web Form",
+		"Client Script",
+		"Server Script",
+	)
+
+	def test_module_scoped_doctypes_are_registered(self):
+		hooks = frappe.get_hooks("permission_query_conditions")
+		for doctype in self.MODULE_SCOPED:
+			with self.subTest(doctype=doctype):
+				self.assertIn(
+					"frappe.app_state.get_module_permission_query_conditions",
+					hooks.get(doctype, []),
+					f"@dokos: {doctype} lost its app_state permission_query_conditions hook — "
+					"records of a disabled module become visible again in the list view.",
+				)
+
+	def test_desktop_icon_is_scoped_by_app(self):
+		hooks = frappe.get_hooks("permission_query_conditions")
+		self.assertIn(
+			"frappe.app_state.get_app_permission_query_conditions",
+			hooks.get("Desktop Icon", []),
+			"@dokos: Desktop Icon lost its app_state hook — icons of a disabled app stay listed.",
+		)
+
+	def test_scheduled_job_type_keeps_its_condition(self):
+		hooks = frappe.get_hooks("permission_query_conditions")
+		self.assertIn(
+			"frappe.core.doctype.scheduled_job_type.scheduled_job_type.get_permission_query_conditions",
+			hooks.get("Scheduled Job Type", []),
+			"@dokos: Scheduled Job Type has no upstream permission_query_conditions entry; "
+			"the fork's was dropped by a hooks.py rewrite.",
+		)
+
+	def test_the_hooked_callables_exist(self):
+		"""A registration naming a missing function fails only when a list view is opened."""
+		for dotted in (
+			"frappe.app_state.get_module_permission_query_conditions",
+			"frappe.app_state.get_app_permission_query_conditions",
+		):
+			with self.subTest(dotted=dotted):
+				self.assertTrue(callable(frappe.get_attr(dotted)))

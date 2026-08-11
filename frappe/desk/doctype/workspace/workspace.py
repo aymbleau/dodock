@@ -318,7 +318,7 @@ def new_page(new_page: str):
 
 
 @frappe.whitelist()
-def save_page(name: str, public: str | int, new_widgets: dict | str, blocks: str):
+def save_page(name: str, public: str | int, new_widgets: str | dict, blocks: str):
 	public = frappe.parse_json(public)
 
 	filters = {"public": public, "name": name}

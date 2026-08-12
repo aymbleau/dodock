@@ -714,8 +714,8 @@ frappe.views.Calendar = class frappeCalendar {
 				d[target] = d[source];
 			});
 
-			if (!me.field_map.allDay && !me.no_all_day) {
-				d.allDay = true;
+			if (typeof d.allDay === "undefined" && typeof me.field_map.allDay !== "string") {
+				d.allDay = me.field_map.allDay;
 			}
 
 			// date-only events (Date fields, no time part) are all-day by

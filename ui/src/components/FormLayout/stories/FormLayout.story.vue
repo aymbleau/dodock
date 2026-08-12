@@ -19,7 +19,7 @@ import StaticSchema from "./StaticSchema.story.vue";
 import DoctypeLayout from "./DoctypeLayout.story.vue";
 import MetaScript from "./MetaScript.story.vue";
 import ScriptedDoctypeLayout from "./ScriptedDoctypeLayout.story.vue";
-import FileUpload from "./FileUpload.story.vue";
+import FileUpload from "../../FileUpload/stories/FileUpload.story.vue";
 import { useDoctypeLayout } from "../useDoctypeLayout";
 
 const doctype = "CRM Deal";

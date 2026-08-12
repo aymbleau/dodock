@@ -1724,13 +1724,12 @@ if (frappe.views.KanbanView) {
 		return col.status !== "Archived";
 	}
 
-	/** Update column background and badge theme without rebuilding cards. */
+	/** Update column dot indicator without rebuilding cards. */
 	function apply_column_indicator($column, indicator) {
 		if (!$column?.length) return;
-		// @dokos: beige is the fork's default column indicator — see map_kanban_board_columns().
-		const theme = frappe.scrub(indicator || "beige", "-");
-		$column.css("background-color", `var(--bg-${theme})`);
-		$column.find(".kanban-column-header .es-badge").attr("data-theme", theme);
+		const theme = frappe.scrub(indicator || "gray", "-");
+		const $dot = $column.find(".kanban-col-dot");
+		$dot.attr("class", `kanban-col-dot indicator ${theme}`);
 	}
 
 	/** Align card column fields with saved board column order (mutates cards in place). */

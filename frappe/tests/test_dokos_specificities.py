@@ -211,6 +211,17 @@ JSON response serialization
   test_unserializable_response_v1 asserting a 500 that no longer happens (Mode A/B).
   Fixture restored; the fallback itself is now guarded here.
 
+- TreeView keeps two fork-only methods that make_tree() calls unconditionally:            -> HERE (TestDokosTreeViewForkMethods)
+  move_node() reparents a dragged node by writing parent_<doctype> (origin f5af7a975b,
+  drag-and-drop is fork-only — upstream's Tree has no `on_drop` at all), and
+  before_render() records last_view = "Tree" in the doctype's user settings so the view
+  switcher comes back to it. The Expand/Collapse-All port #41435 rewrote the tail of
+  make_tree() and deleted both bodies while leaving both call sites (Mode A) ->
+  `this.before_render is not a function` on EVERY tree view of EVERY doctype, plus a
+  TypeError on every drag-and-drop reparent. Cypress covers the tree view but ui_tests
+  are allow_failure in dodock CI, so nothing gated it; the same file had already been
+  repaired once for the same reason (a9e616a878, "fix: keep Dokos customizations").
+
 Desk UI / Setup Wizard
 - SetupWizard.translate_buttons() translates the wizard nav buttons                  -> HERE (TestDokosSetupWizardTranslateButtons)
   (Complete Setup / Next / Previous); upstream has no such method (origin
@@ -1055,6 +1066,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosSidebarUserMenuSettingsDropdownSpread,
 	TestDokosTimelineEmailStatusBadge,
+	TestDokosTreeViewForkMethods,
 	TestDokosViewSelectGroupPlaceholder,
 	TestDokosViewSwitcherCustomViews,
 	TestDokosViewSwitcherPlanningView,
@@ -1175,6 +1187,7 @@ __all__ = [
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",
+	"TestDokosTreeViewForkMethods",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",

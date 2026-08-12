@@ -1372,3 +1372,89 @@ class TestDokosGridPaginationButtons(FrappeTestCase):
 				f"@dokos: the .{css_class} control is bound in bind_pagination_events() — "
 				"dropping it from the markup leaves an unbound handler on an empty selector.",
 			)
+
+
+class TestDokosTreeViewForkMethods(FrappeTestCase):
+	"""@dokos: TreeView.move_node() and TreeView.before_render() must stay defined.
+
+	Both are fork-only additions to ``frappe.views.TreeView`` with unconditional call
+	sites inside ``make_tree()``:
+
+	* ``move_node(node, target)`` (origin f5af7a975b, "Add drag and drop support for tree
+	  view") reparents a dragged node by writing ``parent_<doctype>``; it is wired through
+	  the ``on_drop`` option, which upstream's Tree does not have at all.
+	* ``before_render()`` records ``last_view = "Tree"`` in the doctype's user settings so
+	  the view switcher comes back to the tree — it is called at the very top of
+	  ``make_tree()``, on every render.
+
+	The Expand/Collapse-All port #41435 rewrote the tail of ``make_tree()`` and deleted
+	both method bodies while leaving both call sites (Mode A): ``this.before_render is not
+	a function`` on *every* tree view of *every* doctype, and a ``TypeError`` on every
+	drag-and-drop reparent. Cypress covers the tree view, but ui_tests are ``allow_failure``
+	in dodock CI, so nothing gated it. The same file had already been repaired once for the
+	same reason (a9e616a878, "fix: keep Dokos customizations").
+
+	This guard fails if either method is dropped while its call site remains.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/treeview.js"
+		cls.source = js.read_text(encoding="utf-8")
+
+	def test_move_node_defined_and_wired(self):
+		self.assertIn(
+			"move_node(node, target) {",
+			self.source,
+			"@dokos: TreeView.move_node() was dropped — the on_drop handler still calls it "
+			"(origin f5af7a975b). Dragging a node throws TypeError.",
+		)
+		self.assertIn(
+			"on_drop: this.can_write ? (node, target) => this.move_node(node, target) : null,",
+			self.source,
+			"@dokos: the on_drop wiring was dropped — drag-and-drop reparenting is a fork-only "
+			"feature and upstream's Tree never passes on_drop (origin f5af7a975b).",
+		)
+		body = self.source.split("move_node(node, target) {", 1)[1].split("\n\t}", 1)[0]
+		self.assertIn(
+			'"parent_" + this.doctype',
+			body,
+			"@dokos: move_node() must derive the nested-set parent field from the doctype "
+			"(parent_<snake_case doctype>) — that is what the drop actually writes.",
+		)
+		self.assertIn(
+			"make_tree()",
+			body,
+			"@dokos: move_node() must re-render the tree after the reparent, otherwise the "
+			"dragged node stays painted under its old parent.",
+		)
+
+	def test_before_render_defined_and_called(self):
+		self.assertIn(
+			"before_render() {",
+			self.source,
+			"@dokos: TreeView.before_render() was dropped — make_tree() calls it "
+			"unconditionally, so every tree view dies with `this.before_render is not a "
+			"function`.",
+		)
+		self.assertIn(
+			"this.before_render();",
+			self.source,
+			"@dokos: the before_render() call site disappeared — the tree stops recording "
+			"itself as the doctype's last view, so the view switcher no longer returns to it.",
+		)
+		body = self.source.split("before_render() {", 1)[1].split("\n\t}", 1)[0]
+		self.assertRegex(
+			body,
+			r'frappe\.model\.user_settings\.save\(\s*this\.doctype,\s*"last_view",\s*"Tree"\s*\)',
+			"@dokos: before_render() must persist last_view = 'Tree' for the doctype.",
+		)
+
+	def test_fork_markers_present(self):
+		self.assertGreaterEqual(
+			self.source.count("@dokos"),
+			8,
+			"@dokos markers were stripped from treeview.js — the next refactor will silently "
+			"remove the customizations again.",
+		)

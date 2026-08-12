@@ -510,6 +510,10 @@ Notification Settings (per-user default displayed calendar)
   port #39930 rebuilt the settings form (email-types grid) and dropped `default_calendar` from
   field_order + deleted the setup_calendar_options JS handler while leaving its frm.trigger
   dangling -> the control vanished and get_calendar_options became dead code. Restored + re-tagged.
+  The notification-panel redesign port #41651 hit the consumer end: EventsView was rewritten onto a
+  hardcoded `Event` + frappe.desk.doctype.event.event.get_events, dropping the default_calendar read,
+  the `__calendar_js` resolution of get_events_method/field_map and the /desk/<slug(calendar)>/ route
+  -> the setting went dead again and any non-Event calendar rendered blank rows. Restored + re-tagged.
 
 Portal (Events portal menu)
 - hooks.py keeps the `standard_portal_menu_items` Events entry (/events, role Customer;            -> HERE (TestDokosEventsPortalMenu)

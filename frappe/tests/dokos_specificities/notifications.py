@@ -276,11 +276,24 @@ class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 	and deleted the ``setup_calendar_options`` form handler — orphaning the whitelisted
 	endpoint and the JS reader (the ``frm.trigger("setup_calendar_options")`` call was left
 	dangling). This guard fails if any leg of the feature regresses.
+
+	The panel-redesign port (#41651) hit the other end: ``EventsView`` was rewritten to call
+	``frappe.desk.doctype.event.event.get_events`` on a hardcoded ``Event``, dropping the
+	``default_calendar`` read, the ``__calendar_js`` resolution of ``get_events_method`` /
+	``field_map`` and the ``/desk/<slug(calendar)>/`` route — the setting became dead again
+	and any non-Event calendar rendered blank rows. Restored + re-tagged; ``_events_view_js``
+	guards it.
 	"""
 
 	@staticmethod
 	def _settings_path(filename):
 		return Path(frappe.get_app_path("frappe")) / "desk/doctype/notification_settings" / filename
+
+	@staticmethod
+	def _events_view_js():
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/notifications/notifications.js"
+		source = path.read_text(encoding="utf-8")
+		return source[source.index("class EventsView") :]
 
 	def test_default_calendar_in_field_order(self):
 		meta = json.loads(self._settings_path("notification_settings.json").read_text(encoding="utf-8"))
@@ -300,6 +313,43 @@ class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 			"@dokos: get_calendar_options() is the whitelisted source of the default_calendar "
 			"options and must not be removed as dead code.",
 		)
+
+	def test_events_view_reads_the_default_calendar(self):
+		self.assertIn(
+			"default_calendar",
+			self._events_view_js(),
+			"@dokos: notifications.js EventsView must read settings.default_calendar — "
+			"hardcoding the Event doctype makes the per-user 'Default displayed calendar' "
+			"setting (and get_calendar_options) dead code.",
+		)
+
+	def test_events_view_resolves_the_calendar_options(self):
+		source = self._events_view_js()
+		for token, why in (
+			(
+				"__calendar_js",
+				"the calendar's own <doctype>_calendar.js is what declares its endpoint and field map",
+			),
+			(
+				"get_events_method",
+				"a dokos calendar fetches through its own method, not "
+				"frappe.desk.doctype.event.event.get_events",
+			),
+			(
+				"field_map",
+				"a non-Event calendar names its start/end/title/color columns itself, so "
+				"the rows render blank without the field_map fallbacks",
+			),
+			(
+				"frappe.router.slug(",
+				"an event must link to its own doctype's form, not always /desk/event",
+			),
+		):
+			self.assertIn(
+				token,
+				source,
+				f"@dokos: notifications.js EventsView must keep '{token}' — {why}.",
+			)
 
 
 class TestDokosEventsPortalMenu(FrappeTestCase):

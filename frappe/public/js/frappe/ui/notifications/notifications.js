@@ -494,6 +494,35 @@ class NotificationsView extends BaseNotificationsView {
 class EventsView extends BaseNotificationsView {
 	make() {
 		this.events_fetched = false;
+		// @dokos: the Events tab is not hardwired to the Event doctype. Notification
+		// Settings carries a per-user "Default displayed calendar" (`default_calendar`,
+		// populated from the `calendars` hook via get_calendar_options), and every
+		// calendar declares its own fetch endpoint + field map in <doctype>_calendar.js.
+		// Upstream frappe only ever reads `Event`, so a re-port of the panel silently
+		// hardcodes frappe.desk.doctype.event.event.get_events and leaves the setting
+		// (and every non-Event dokos calendar) orphaned.
+		// Guarded by TestDokosNotificationDefaultCalendar.
+		this.calendar = this.settings?.default_calendar || "Event";
+	}
+
+	/**
+	 * @dokos: resolve the selected calendar's `get_events_method` / `field_map` from its
+	 * `<doctype>_calendar.js`. Cached — the meta fetch is async, so on_open() awaits it.
+	 */
+	get_calendar_options() {
+		this.calendar_options ??= new Promise((resolve) => {
+			frappe.model.with_doctype(this.calendar, () => {
+				const meta = frappe.get_meta(this.calendar);
+				// eval, like calendar.js does: __calendar_js is the app's own
+				// <doctype>_calendar.js shipped by the server as meta, not user input.
+				const options = (meta.__calendar_js ? eval(meta.__calendar_js) : null) || {};
+				resolve({
+					events_method: options.get_events_method || "frappe.desk.calendar.get_events",
+					field_map: options.field_map || {},
+				});
+			});
+		});
+		return this.calendar_options;
 	}
 
 	on_open() {
@@ -501,24 +530,38 @@ class EventsView extends BaseNotificationsView {
 
 		this.container.html(get_loading_state_html());
 
-		let today = frappe.datetime.get_today();
-		frappe
-			.xcall(
-				"frappe.desk.doctype.event.event.get_events",
-				{
-					start: today,
-					end: today,
-				},
-				"GET",
-				{ cache: true }
-			)
-			.then((event_list) => {
-				this.render_events_html(event_list);
-				this.events_fetched = true;
-			});
+		this.get_calendar_options().then(({ events_method, field_map }) => {
+			let today = frappe.datetime.get_today();
+			// @dokos: the generic desk endpoint selects on a half-open [start, end)
+			// window and returns nothing for start == end; the per-doctype methods take
+			// the day itself.
+			const end =
+				events_method == "frappe.desk.calendar.get_events"
+					? frappe.datetime.add_days(today, 1)
+					: today;
+
+			frappe
+				.xcall(
+					events_method,
+					{
+						doctype: this.calendar,
+						start: today,
+						end: end,
+						field_map: field_map,
+						user: frappe.session.user,
+						filters: [],
+					},
+					"GET",
+					{ cache: true }
+				)
+				.then((event_list) => {
+					this.render_events_html(event_list, field_map);
+					this.events_fetched = true;
+				});
+		});
 	}
 
-	render_events_html(event_list) {
+	render_events_html(event_list, field_map = {}) {
 		if (!event_list.length) {
 			this.container.html(
 				get_null_state_html(
@@ -530,12 +573,21 @@ class EventsView extends BaseNotificationsView {
 			return;
 		}
 
+		// @dokos: an event only carries `starts_on`/`ends_on`/`subject`/`color` when it comes
+		// from the Event doctype. Every other calendar names those columns itself and declares
+		// them in its field_map, so the mapped name is what each read goes through first.
+		let field = (event, mapped, fallback) =>
+			(field_map[mapped] ? event[field_map[mapped]] : undefined) ?? event[fallback];
+
 		let get_event_html = (event) => {
+			const starts_on_value = field(event, "start", "starts_on");
+			const ends_on_value = field(event, "end", "ends_on");
+
 			let time = __("All Day");
 			if (!event.all_day) {
-				let start_time = frappe.datetime.get_time(event.starts_on);
-				let days_diff = frappe.datetime.get_day_diff(event.ends_on, event.starts_on);
-				let end_time = frappe.datetime.get_time(event.ends_on);
+				let start_time = frappe.datetime.get_time(starts_on_value);
+				let days_diff = frappe.datetime.get_day_diff(ends_on_value, starts_on_value);
+				let end_time = frappe.datetime.get_time(ends_on_value);
 				if (days_diff > 1) {
 					end_time = __("Rest of the day");
 				}
@@ -543,9 +595,9 @@ class EventsView extends BaseNotificationsView {
 			}
 
 			// REDESIGN-TODO: Add Participants to get_events query
-			let particpants = "";
-			if (event.particpants) {
-				particpants = frappe.avatar_group(event.particpants, 3);
+			let participants = "";
+			if (event.participants) {
+				participants = frappe.avatar_group(event.participants, 3);
 			}
 
 			// REDESIGN-TODO: Add location to calendar field
@@ -554,14 +606,17 @@ class EventsView extends BaseNotificationsView {
 				location = `, ${frappe.utils.escape_html(event.location)}`;
 			}
 
-			let starts_on = moment(event.starts_on);
-			let dot_style = event.color
-				? ` style="background-color: ${frappe.utils.escape_html(event.color)}"`
+			let starts_on = moment(starts_on_value);
+			const color = field(event, "color", "color");
+			let dot_style = color
+				? ` style="background-color: ${frappe.utils.escape_html(color)}"`
 				: "";
+			const subject = field(event, "title", "subject") || "";
 
-			return `<a class="recent-item event" href="/desk/event/${frappe.utils.escape_html(
-				event.name
-			)}">
+			// @dokos: route to the selected calendar's doctype, not always /desk/event
+			return `<a class="recent-item event" href="/desk/${frappe.router.slug(
+				this.calendar
+			)}/${frappe.utils.escape_html(event.name)}">
 				<div class="event-date">
 					<div class="event-date-month">${starts_on.format("MMM")}</div>
 					<div class="event-date-day">${starts_on.format("DD")}</div>
@@ -569,10 +624,10 @@ class EventsView extends BaseNotificationsView {
 				<div class="event-item">
 					<div class="event-subject-row">
 						<span class="event-dot"${dot_style}></span>
-						<span class="event-subject">${frappe.utils.escape_html(event.subject)}</span>
+						<span class="event-subject">${frappe.utils.escape_html(subject)}</span>
 					</div>
 					<div class="event-time">${time}${location}</div>
-					${particpants}
+					${participants}
 				</div>
 			</a>`;
 		};

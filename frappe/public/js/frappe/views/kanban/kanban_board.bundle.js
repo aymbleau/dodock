@@ -1727,7 +1727,10 @@ if (frappe.views.KanbanView) {
 	/** Update column dot indicator without rebuilding cards. */
 	function apply_column_indicator($column, indicator) {
 		if (!$column?.length) return;
-		const theme = frappe.scrub(indicator || "gray", "-");
+		// @dokos: beige is the fork's default column indicator — see map_kanban_board_columns().
+		// Upstream falls back to "gray" here; that also pre-empts the `|| "beige"` fallbacks in
+		// prepare_columns() / map_kanban_board_columns(). Origin d3260d1bf0.
+		const theme = frappe.scrub(indicator || "beige", "-");
 		const $dot = $column.find(".kanban-col-dot");
 		$dot.attr("class", `kanban-col-dot indicator ${theme}`);
 	}

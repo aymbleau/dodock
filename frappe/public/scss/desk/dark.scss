@@ -141,8 +141,9 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 		background: var(--gray-500);
 	}
 
+	// @dokos: `beige` — keep in sync with $indicator-colors in common/indicator.scss.
 	$indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
-		light-blue, amber, violet;
+		light-blue, amber, violet, beige;
 
 	@each $color in $indicator-colors {
 		.indicator {

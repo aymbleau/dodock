@@ -874,6 +874,13 @@ Kanban board (JS, guarded via source-read tests)
   its `// @dokos` marker and so passed a marker grep — but map_kanban_board_columns() runs
   UPSTREAM of it and coerces the value to "gray" first, leaving the marked line inert. This
   is the Mode-B shape worth remembering: the marker survives, the behaviour does not.
+- `beige` is a first-class indicator COLOUR PAIR (--bg-beige + --text-on-beige) and an       -> HERE (TestDokosKanban
+  entry in $indicator-colors (common/indicator.scss AND desk/dark.scss), not merely a            IndicatorDefault)
+  background token. #41807 stopped tinting the kanban column with `--bg-<indicator>` and
+  renders a `.kanban-col-dot indicator <indicator>` dot instead; that mechanism only paints
+  colours enumerated in $indicator-colors, which upstream has no reason to extend with the
+  fork-only beige. Left alone, the fork's DEFAULT column indicator becomes an invisible
+  transparent dot (and so does the Beige swatch in the column colour dropdown).
 
 Bench CLI commands (translate)
 - frappe.commands.translate keeps `cleanup-translations` (--app/--lang, APP_MAPPING       -> HERE (TestDokosTranslateCommands)

@@ -58,8 +58,12 @@
 // Legacy indicator colours (kept for backward compat — third-party apps still
 // emit orange/yellow/etc.) PLUS the Espresso theme names (amber/violet) that
 // Framework's migrated get_indicator defs now use.
+// @dokos: `beige` is a fork-only indicator colour (origin d3260d1bf0) — it is the default of
+// Kanban Board Column.indicator and an extra entry in that field's options. It must stay in
+// this list: without it `.indicator.beige` has no rule, so the kanban column dot (#41807) and
+// the Beige swatch in the column colour dropdown render transparent. Upstream knows only gray.
 $indicator-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
-	light-blue, amber, violet;
+	light-blue, amber, violet, beige;
 
 @each $color in $indicator-colors {
 	.indicator.#{"" + $color} {

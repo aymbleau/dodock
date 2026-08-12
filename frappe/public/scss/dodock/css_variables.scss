@@ -48,6 +48,10 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--subtle-fg: hsl(45 40% 98%);
 		--subtle-accent: hsl(45 40% 99%);
 		--bg-beige: hsl(42 38% 93%);
+		// @dokos: the ink half of the fork-only `beige` indicator pair. The dot rendered by
+		// `.indicator.beige` (kanban column indicator) uses --text-on-beige, so --bg-beige
+		// alone is not enough — a pale cream dot on a --gray-100 column is invisible.
+		--text-on-beige: hsl(42 38% 30%);
 
 		--highlight-color: var(--secondary);
 		--fg-hover-color: var(--highlight-color);
@@ -181,6 +185,7 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--text-on-red: var(--red-50);
 		--text-on-gray: #d4d4d4;
 		--text-on-grey: #d4d4d4;
+		--text-on-beige: #d4d4d4; // @dokos: --bg-beige is #424242 in dark, same as --bg-gray.
 		--text-on-lightblue: var(--pacific-blue-50);
 		--text-on-dark-gray: #cccccc;
 		--text-on-light-gray: #cccccc;

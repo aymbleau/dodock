@@ -278,6 +278,8 @@ def get_csv_content_from_google_sheets(url):
 	# add /export path,
 	url = url + f"/export?format=csv&gid={gid}"
 
+	import requests
+
 	headers = {"Accept": "text/csv"}
 	response = requests.get(url, headers=headers)
 

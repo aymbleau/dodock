@@ -64,6 +64,27 @@ test("expanded skill messages render compactly like Pi and Tau", () => {
 	);
 });
 
+test("expanded skill messages render compactly like Pi and Tau", () => {
+	const expanded =
+		'<skill name="security-review" location="/skills/security-review/SKILL.md">\n' +
+		"References are relative to /skills/security-review.\n\n" +
+		"large model-only instructions\n</skill>\n\ncheck this branch";
+	const entry = {
+		type: "user_message",
+		content: expanded,
+	};
+
+	assert.equal(parseSkillInvocation(expanded).name, "security-review");
+	assert.equal(userText(entry), "Using skill: security-review\ncheck this branch");
+	assert.equal(skillCommand(entry), "/skill:security-review check this branch");
+	assert.equal(conversationTitle({ entries: [entry] }), "check this branch");
+	assert.equal(userText({ content: "ordinary" }), "ordinary");
+	assert.equal(
+		normalizeSkillCommand("/skill:security-review\n\ncheck this branch"),
+		"/skill:security-review check this branch"
+	);
+});
+
 test("live file-tool labels use only the filename", () => {
 	assert.equal(
 		stepLiveLabel({ name: "read_file", arguments: { path: "src/flow/model/base.py" } }),

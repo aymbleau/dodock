@@ -397,12 +397,22 @@ import PopMenu from "./PopMenu.vue";
 import ProvidersDialog from "./ProvidersDialog.vue";
 import ThinkingPalette from "./ThinkingPalette.vue";
 
-function onFilesPicked(event) {
-	addLocalFiles([...event.target.files]);
-	event.target.value = "";
-	// the file dialog moved focus off the textarea; typing should resume immediately
-	nextTick(() => box.value?.focus());
-}
+import { EFFORT_LABELS } from "../transcript.js";
+import ModelPalette from "./ModelPalette.vue";
+import PalettePanel from "./PalettePanel.vue";
+import PopMenu from "./PopMenu.vue";
+import ProvidersDialog from "./ProvidersDialog.vue";
+import ThinkingPalette from "./ThinkingPalette.vue";
+
+const flow = inject("flow");
+
+const text = ref("");
+const box = ref(null);
+const fileInput = ref(null);
+const attachments = ref([]);
+const submitting = ref(false);
+const textScrollTop = ref(0);
+let attachmentKey = 0;
 
 const text = ref("");
 const box = ref(null);

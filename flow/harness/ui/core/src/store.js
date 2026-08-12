@@ -274,6 +274,27 @@ export function createFlowStore(client) {
 		}
 	}
 
+	async function loadSkills() {
+		if (state.sessionId || typeof client.previewSkills !== "function") return;
+		const cwd = state.prefs.cwd ?? "";
+		if (previewedSkillsFor === cwd) return;
+		const pending =
+			loadingSkills?.cwd === cwd
+				? loadingSkills.promise
+				: guard(() => client.previewSkills(cwd ? { cwd } : {}));
+		loadingSkills = { cwd, promise: pending };
+		try {
+			const catalog = await pending;
+			if (!state.sessionId && (state.prefs.cwd ?? "") === cwd && catalog) {
+				state.skills = catalog.skills ?? [];
+				previewedSkillsFor = cwd;
+			}
+		} finally {
+			if (loadingSkills?.promise === pending) loadingSkills = null;
+			if (!state.sessionId && (state.prefs.cwd ?? "") !== cwd) void loadSkills();
+		}
+	}
+
 	async function send(text, attachments = []) {
 		const message = text.trim();
 		if (!message && !attachments.length) return false;
@@ -334,7 +355,7 @@ export function createFlowStore(client) {
 			admitted = true;
 			if (result.status === "steered" && state.sessionId === sid) {
 				state.queued.push({
-					text: message,
+					text: normalizeSkillCommand(message) ?? message,
 					attachmentIds,
 					label: message || `${attachments.length} attachment(s)`,
 				});

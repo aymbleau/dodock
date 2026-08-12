@@ -25,6 +25,10 @@ from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_url
 from frappe.utils.jinja_globals import bundled_asset, is_rtl
 
+if TYPE_CHECKING:
+	import cssutils
+	from pypdf import PdfWriter
+
 PDF_CONTENT_ERRORS = [
 	"ContentNotFoundError",
 	"ContentOperationNotPermittedError",

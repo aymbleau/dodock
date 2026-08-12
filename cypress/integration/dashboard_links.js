@@ -34,8 +34,7 @@ context("Dashboard links", () => {
 		cy.get('[data-doctype="Contact"]').should("contain", "Contact");
 
 		//Adding a new contact
-		// The badge is a link straight to the filtered list in Dodock; the "add"
-		// affordance is the icon button on the connection card itself.
+		cy.get('.document-link-badge[data-doctype="Contact"]').click();
 		cy.findByRole("button", { name: "Add Contact" }).should("be.visible");
 		cy.findByRole("button", { name: "Add Contact" }).click();
 		cy.get('[data-doctype="Contact"][data-fieldname="first_name"]').type("Admin");

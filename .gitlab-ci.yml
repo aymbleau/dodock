@@ -232,6 +232,21 @@ validate-json:
     # later on `Missing "./vite" specifier in "@framework/ui" package`.
     - python check_package_exports.py
 
+check-ui-imports:
+  stage: Lint
+  image: python:3.14-slim
+  needs: []
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    # Nothing in this pipeline compiles ui/src — @framework/ui ships raw source
+    # and is built by the consuming app. A port once rewrote two of
+    # ImageField.vue's imports to a path that no longer held the symbols; the
+    # deploy build died on `Unresolvable type reference` nine minutes in,
+    # blocking every release group. Resolve the relative imports here instead.
+    - python check_ui_imports.py
+
 semgrep:
   stage: Semgrep
   image: semgrep/semgrep

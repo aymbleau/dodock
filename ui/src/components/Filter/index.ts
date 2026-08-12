@@ -9,7 +9,7 @@ export { getFilterableFields } from "./getFilterableFields";
 export { getOperators, getDefaultOperator, getDefaultValue } from "./operators";
 export type { OperatorOption } from "./operators";
 export type {
-  Filter as FilterCondition,
+  FilterCondition,
   FilterField,
   FilterOperator,
   FilterProps,

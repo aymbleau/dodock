@@ -10,6 +10,13 @@ export interface Filter {
   field?: FilterField;
 }
 
+/** The name a Filter goes by outside this module: `Filter` is taken by the
+ *  control itself, so consumers import the condition as `FilterCondition`.
+ *  Declared here rather than aliased at the barrel so that the modules inside
+ *  `Filter/` and `ListView/` — which import from `./types` directly, never
+ *  through `index.ts` — can use the public name too. */
+export type FilterCondition = Filter;
+
 /** The operators a Filter condition can use, in CRM's vocabulary (the UI form,
  *  not the Frappe wire form — `serializeFilters` maps these to wire operators). */
 export type FilterOperator =

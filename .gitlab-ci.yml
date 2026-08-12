@@ -226,6 +226,11 @@ validate-json:
     - >
       find . -path ./node_modules -prune -o -name package.json -print
       | while read -r f; do echo "checking $f"; python -m json.tool "$f" > /dev/null || exit 1; done
+    # Valid JSON is not enough: a bad port once replaced ten of ui/package.json's
+    # subpath exports with a peerDependencies block nested inside "exports". The
+    # file stayed valid JSON, so the check above passed and the deploy build died
+    # later on `Missing "./vite" specifier in "@framework/ui" package`.
+    - python check_package_exports.py
 
 semgrep:
   stage: Semgrep

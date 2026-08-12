@@ -1013,7 +1013,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
-                          TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards
+                          TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
+                          TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
   web_form.py          -> TestWebFormModuleImports,
@@ -1039,6 +1040,8 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestRtlControlDirectives,
 )
 from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarPyForkSurface,
+	TestDokosCalendarSortingPortGuards,
 	TestDokosCalendarUpdateEvent,
 	TestDokosCalendarViewHeaderLegend,
 	TestDokosDoctypeAssetScripts,
@@ -1144,6 +1147,8 @@ __all__ = [
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBreadcrumbDeskLauncher",
+	"TestDokosCalendarPyForkSurface",
+	"TestDokosCalendarSortingPortGuards",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosClientCredentialsGrant",

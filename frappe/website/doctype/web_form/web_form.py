@@ -957,8 +957,10 @@ def get_context(context):
 		# change (and can't break the payments override's own `(self, doc)` signature).
 		self.validate_submission(doc, uploaded_fields=self.flags.uploaded_fields)
 
-	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
-		return doc.run_method("on_webform_save", webform=self)
+
+def process_link_field(field, web_form_name, web_form_request_key=None, docname=None):
+	web_form = frappe.get_cached_doc("Web Form", web_form_name)
+	ensure_guest_key_link_doctype_allowed(web_form, field.options)
 
 
 def process_link_field(field, web_form_name, web_form_request_key=None, docname=None):

@@ -103,81 +103,11 @@ class TestPortalSettings(IntegrationTestCase):
 		self.assertIsInstance(self.doc.menu, list)
 		self.assertIsInstance(self.doc.custom_menu, list)
 
-	def test_remove_deleted_doctype_items_keeps_items_without_reference_doctype(self):
-		"""Route-only items are legitimate and must survive pruning (see 89e6d9ec80)."""
-		self.doc.set("menu", [{"title": "Route Only", "route": "/route-only"}])
-
-		self.doc.remove_deleted_doctype_items()
-
-		self.assertEqual([d.title for d in self.doc.menu], ["Route Only"])
-
-	def test_remove_deleted_doctype_items_reports_removal(self):
-		self.doc.set("menu", [{"title": "Kept", "route": "/kept", "reference_doctype": "ToDo"}])
-
-		self.assertFalse(self.doc.remove_deleted_doctype_items())
-
-		self.doc.append("menu", {"title": "Stale", "route": "/stale", "reference_doctype": "Item Booking"})
-
-		self.assertTrue(self.doc.remove_deleted_doctype_items())
-		self.assertEqual([d.title for d in self.doc.menu], ["Kept"])
-
-	def test_save_prunes_stale_reference_doctype(self):
-		"""A row pointing at a deleted doctype must not make save() unusable.
-
-		Link validation runs before validate(), so without the _validate_links override any
-		save from a patch or the desk raises LinkValidationError on rows left behind by an
-		uninstalled or renamed doctype (e.g. "Item Booking", renamed to "Resource Booking").
-		"""
-		self.doc.set(
-			"menu",
-			[
-				{"title": "Kept", "route": "/kept", "reference_doctype": "ToDo"},
-				{"title": "Stale", "route": "/stale", "reference_doctype": "Item Booking"},
-			],
-		)
-
-		self.doc.save()
-
-		self.assertEqual([d.title for d in self.doc.menu], ["Kept"])
-
-	def test_sync_menu_persists_removals(self):
-		"""Pruning must be saved even when no hook item was added.
-
-		`dirty` used to be set only by add_item(), so on an already-synced site the stale rows
-		were dropped in memory and left in the database forever.
-		"""
-		# db_insert() bypasses validation, which is the only way to reproduce the rows an
-		# uninstalled or renamed doctype leaves behind on a real site.
-		frappe.get_doc(
-			{
-				"doctype": "Portal Menu Item",
-				"parent": "Portal Settings",
-				"parenttype": "Portal Settings",
-				"parentfield": "menu",
-				"idx": 999,
-				"enabled": 1,
-				"title": "Stale",
-				"route": "/stale",
-				"reference_doctype": "Item Booking",
-			}
-		).db_insert()
-		self.assertIn("/stale", [d.route for d in frappe.get_single("Portal Settings").get_all_menu_items()])
-
-		# no hook items, so add_item() cannot flag the document dirty: the save has to come
-		# from the pruning itself. Without this patch the result depends on installed apps.
-		with self.patch_hooks({"standard_portal_menu_items": []}):
-			frappe.get_single("Portal Settings").sync_menu()
-
-		stored = frappe.get_single("Portal Settings")
-		self.assertNotIn("/stale", [d.route for d in stored.get_all_menu_items()])
-
 	def test_sync_menu_only_keeps_existing_doctypes(self):
 		self.doc.sync_menu()
 
-		existing_doctypes = set(frappe.get_all("DocType", pluck="name"))
+		existing_doctypes = set(frappe.get_list("DocType", pluck="name"))
 		for item in self.doc.get_all_menu_items():
-			if not item.reference_doctype:
-				continue
 			self.assertIn(item.reference_doctype, existing_doctypes)
 
 	def test_add_item_appends_new_item(self):

@@ -1,42 +1,6 @@
 <template>
 	<div class="pfb-settings">
 		<div class="form-group">
-			<label class="control-label">{{ __("Style Preset") }}</label>
-			<div class="pfb-preset-row">
-				<select
-					class="form-control form-control-sm"
-					:value="active_preset"
-					@change="apply_preset($event.target.value)"
-				>
-					<option value="">{{ __("Choose a preset…") }}</option>
-					<option v-for="p in store.style_presets.value" :key="p.name" :value="p.name">
-						{{ p.name }}
-					</option>
-				</select>
-				<button
-					class="es-button"
-					data-size="sm"
-					data-variant="ghost"
-					data-icon-button="true"
-					:title="__('Save current style as a preset')"
-					@click="save_preset"
-					v-html="frappe.utils.icon('save', 'sm')"
-				></button>
-				<button
-					v-if="active_preset"
-					class="es-button"
-					data-size="sm"
-					data-variant="ghost"
-					data-theme="red"
-					data-icon-button="true"
-					:title="__('Delete preset')"
-					@click="delete_preset"
-					v-html="frappe.utils.icon('trash', 'sm')"
-				></button>
-			</div>
-		</div>
-
-		<div class="form-group">
 			<label class="control-label">{{ __("PDF Renderer") }}</label>
 			<select
 				class="form-control form-control-sm"

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-08-23 09:39+0000\n"
-"PO-Revision-Date: 2026-08-26 22:14\n"
+"POT-Creation-Date: 2026-08-09 09:44+0000\n"
+"PO-Revision-Date: 2026-08-11 18:24\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Bosnian\n"
 "MIME-Version: 1.0\n"
@@ -212,7 +212,7 @@ msgstr "1 Red Čekanja Zapisnika Grešaka"
 msgid "1 Report"
 msgstr "1 Izvještaj"
 
-#: frappe/tests/test_utils.py:1061
+#: frappe/tests/test_utils.py:1042
 msgid "1 day ago"
 msgstr "prije 1 dan"
 
@@ -221,17 +221,17 @@ msgid "1 hour"
 msgstr "1 sat"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:1059
+#: frappe/tests/test_utils.py:1040
 msgid "1 hour ago"
 msgstr "prije 1 sat"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:1057
+#: frappe/tests/test_utils.py:1038
 msgid "1 minute ago"
 msgstr "prije 1 minutu"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:1065
+#: frappe/tests/test_utils.py:1046
 msgid "1 month ago"
 msgstr "prije 1 mjesec"
 
@@ -261,7 +261,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 red do {0}"
 
-#: frappe/tests/test_utils.py:1056
+#: frappe/tests/test_utils.py:1037
 msgid "1 second ago"
 msgstr "prije 1 sekundu"
 
@@ -270,32 +270,32 @@ msgid "1 tree structure warning found."
 msgstr "Pronađeno je 1 upozorenje o strukturi stabla."
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:1063
+#: frappe/tests/test_utils.py:1044
 msgid "1 week ago"
 msgstr "prije 1 sedmicu"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:1067
+#: frappe/tests/test_utils.py:1048
 msgid "1 year ago"
 msgstr "prije 1 godinu"
 
-#: frappe/tests/test_utils.py:1060
+#: frappe/tests/test_utils.py:1041
 msgid "2 hours ago"
 msgstr "prije 2 sata"
 
-#: frappe/tests/test_utils.py:1066
+#: frappe/tests/test_utils.py:1047
 msgid "2 months ago"
 msgstr "prije 2 mjeseca"
 
-#: frappe/tests/test_utils.py:1064
+#: frappe/tests/test_utils.py:1045
 msgid "2 weeks ago"
 msgstr "prije 2 sedmice"
 
-#: frappe/tests/test_utils.py:1068
+#: frappe/tests/test_utils.py:1049
 msgid "2 years ago"
 msgstr "prije 2 godine"
 
-#: frappe/tests/test_utils.py:1058
+#: frappe/tests/test_utils.py:1039
 msgid "3 minutes ago"
 msgstr "prije 3 minute"
 
@@ -311,7 +311,7 @@ msgstr "4 sata"
 msgid "5 Records"
 msgstr "5 Zapisa"
 
-#: frappe/tests/test_utils.py:1062
+#: frappe/tests/test_utils.py:1043
 msgid "5 days ago"
 msgstr "prije 5 dana"
 
@@ -745,7 +745,7 @@ msgstr "<p>Za interakciju s gornjim HTML-om morat ćete koristiti `root_element`
 "some_class_element.textContent = \"Novi sadržaj\";\n"
 "</code></pre>"
 
-#: frappe/twofactor.py:456
+#: frappe/twofactor.py:457
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
 msgstr "<p>Vaša OTP tajna na {0} je poništena. Ako niste izvršili ovo poništenje i niste ga zatražili, odmah kontaktirajte svog administratora sistema.</p>"
 
@@ -1419,9 +1419,9 @@ msgstr "Dodaj Podređeni"
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
 #: frappe/public/js/frappe/views/reports/query_report.js:2081
 #: frappe/public/js/frappe/views/reports/query_report.js:2084
-#: frappe/public/js/frappe/views/reports/report_view.js:373
-#: frappe/public/js/frappe/views/reports/report_view.js:398
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:620
+#: frappe/public/js/frappe/views/reports/report_view.js:372
+#: frappe/public/js/frappe/views/reports/report_view.js:397
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:583
 msgid "Add Column"
 msgstr "Dodaj Kolonu"
 
@@ -2012,10 +2012,10 @@ msgstr "Alias mora biti niz"
 #. Label of the footer_align (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/public/js/print_format_builder/components/inspector/BulkPropertiesPanel.vue:6
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:49
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:120
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:149
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:49
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:36
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:107
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:136
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:71
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:71
 msgid "Align"
 msgstr "Poravnaj"
@@ -2048,7 +2048,7 @@ msgstr "Poravnaj desno"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:332
+#: frappe/public/js/frappe/form/controls/text_editor.js:312
 msgid "Alignment"
 msgstr "Poravnanje"
 
@@ -2961,11 +2961,11 @@ msgstr "Naziv Aplikacije"
 msgid "Application Version"
 msgstr "Verzija Aplikacije"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:208
+#: frappe/core/doctype/user_invitation/user_invitation.py:198
 msgid "Application is not installed"
 msgstr "Aplikacija nije instalirana"
 
-#: frappe/public/js/print_format_builder/stores/index.js:255
+#: frappe/public/js/print_format_builder/stores/index.js:248
 msgid "Applied"
 msgstr "Primijenjeno"
 
@@ -3055,7 +3055,7 @@ msgstr "Primijeni na sve Tipove Dokumenata"
 msgid "Applying: {0}"
 msgstr "Primjenjuje se: {0}"
 
-#: frappe/public/js/print_format_builder/stores/index.js:225
+#: frappe/public/js/print_format_builder/stores/index.js:219
 msgid "Applying…"
 msgstr "Primjena…"
 
@@ -3491,7 +3491,7 @@ msgstr "Prilog"
 msgid "Attachment Gallery"
 msgstr "Galerija Priloga"
 
-#: frappe/core/doctype/doctype/doctype.py:1823 frappe/desk/form/load.py:221
+#: frappe/core/doctype/doctype/doctype.py:1823 frappe/desk/form/load.py:213
 msgid "Attachment Gallery filters must target File."
 msgstr "Filteri Galerije Priloga moraju ciljati Datoteku."
 
@@ -3502,7 +3502,7 @@ msgstr "Filteri Galerije Priloga moraju ciljati Datoteku."
 msgid "Attachment Limit (MB)"
 msgstr "Ograničenje Priloga (MB)"
 
-#: frappe/core/doctype/file/file.py:430
+#: frappe/core/doctype/file/file.py:421
 #: frappe/public/js/frappe/form/sidebar/attachments.js:40
 msgid "Attachment Limit Reached"
 msgstr "Dostignuto Ograničenje Priloga"
@@ -4053,7 +4053,7 @@ msgid "Background Task {0} not found"
 msgstr "Pozadinski Zadatak {0} nije pronađen"
 
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:36
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:760
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:748
 msgid "Background Tasks"
 msgstr "Pozadinski Zadaci"
 
@@ -4066,7 +4066,7 @@ msgstr "Pozadinski Zadaci"
 msgid "Background Workers"
 msgstr "Pozadinski Servisi"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:331
+#: frappe/public/js/frappe/form/controls/text_editor.js:311
 msgid "Background color"
 msgstr "Boja pozadine"
 
@@ -4339,7 +4339,7 @@ msgstr "Blok Modul"
 msgid "Block Modules"
 msgstr "Blok Moduli"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:315
+#: frappe/public/js/frappe/form/controls/text_editor.js:295
 msgid "Blockquote"
 msgstr "Blok citat"
 
@@ -4366,7 +4366,7 @@ msgstr "Naziv table je obavezan"
 #: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:310
+#: frappe/public/js/frappe/form/controls/text_editor.js:290
 msgid "Bold"
 msgstr "Podebljano"
 
@@ -4390,7 +4390,7 @@ msgstr "Obaveznisu i Prijava i Lozinka"
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:438
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:112
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:80
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:30
 msgid "Bottom"
 msgstr "Dno"
@@ -4399,13 +4399,13 @@ msgstr "Dno"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:123
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:91
 msgid "Bottom Center"
 msgstr "Dno u Sredini"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:122
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:90
 msgid "Bottom Left"
 msgstr "Dno Lijevo"
 
@@ -4413,7 +4413,7 @@ msgstr "Dno Lijevo"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:124
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:92
 msgid "Bottom Right"
 msgstr "Dno Desno"
 
@@ -4549,7 +4549,7 @@ msgstr "Grupne radnje podržavaju samo do 500 dokumenata."
 msgid "Bulk {0} is enqueued in background."
 msgstr "Grupni {0} je stavljen u red čekanja u pozadini."
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:321
+#: frappe/public/js/frappe/form/controls/text_editor.js:301
 msgid "Bullet list"
 msgstr "Tačkasta Lista"
 
@@ -4723,7 +4723,7 @@ msgstr "Naziv Kalendara"
 #. Name of a DocType
 #: frappe/desk/doctype/calendar_view/calendar_view.json
 #: frappe/public/js/frappe/list/base_list.js:224
-#: frappe/public/js/frappe/views/calendar/calendar.js:223
+#: frappe/public/js/frappe/views/calendar/calendar.js:218
 msgid "Calendar View"
 msgstr "Prikaz Kalendara"
 
@@ -4784,7 +4784,7 @@ msgstr "Kampanja"
 msgid "Campaign Description (Optional)"
 msgstr "Opis Kampanje (Opcija)"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:423
+#: frappe/custom/doctype/custom_field/custom_field.py:425
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Ne može se preimenovati jer je kolona {0} već prisutna na DocType."
 
@@ -4919,7 +4919,7 @@ msgstr "Nije Moguće Ukloniti"
 msgid "Cannot Update After Submit"
 msgstr "Nije Moguće Ažurirati Nakon Podnošenja"
 
-#: frappe/core/doctype/file/file.py:825
+#: frappe/core/doctype/file/file.py:817
 msgid "Cannot access file path {0}"
 msgstr "Nije moguće pristupiti putu datoteke {0}"
 
@@ -4951,7 +4951,7 @@ msgstr "Nije moguće promijeniti status dokumenta sa 1 (Podneseno) u 0 (Nacrt)"
 msgid "Cannot change docstatus of non submittable doctype {0}"
 msgstr "Nije moguće promijeniti status dokumenta za tip dokumenta koji se ne može podnijeti {0}"
 
-#: frappe/database/mariadb/schema.py:189 frappe/database/postgres/schema.py:381
+#: frappe/database/mariadb/schema.py:189 frappe/database/postgres/schema.py:362
 msgid "Cannot change field type in {0}: some existing values cannot be converted to the new type"
 msgstr "Nije moguće promijeniti tip polja u {0}: neke postojeće vrijednosti se ne mogu pretvoriti u novi tip"
 
@@ -5075,11 +5075,11 @@ msgstr "Nije moguće preuzeti sliku sa {0}: URL vodi na ograničenu adresu"
 msgid "Cannot find file {} on disk"
 msgstr "Nije moguće pronaći datoteku {} na disku"
 
-#: frappe/core/doctype/file/file.py:761
+#: frappe/core/doctype/file/file.py:753
 msgid "Cannot get file contents of a Folder"
 msgstr "Nije moguće dobiti sadržaj mape"
 
-#: frappe/printing/page/print/print.js:984
+#: frappe/printing/page/print/print.js:981
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Nije moguće imati više pisača mapiranih u jedan format pisača."
 
@@ -5095,7 +5095,7 @@ msgstr "Nije moguće povezati otkazani dokument: {0}"
 msgid "Cannot map because following condition fails:"
 msgstr "Nije moguće mapirati jer sljedeći uslov nije ispunjen:"
 
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:226
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:221
 msgid "Cannot modify a job of a disabled app"
 msgstr "Ne možete mijenjati zadatak onemogućene aplikacije"
 
@@ -5495,18 +5495,6 @@ msgstr "Odaberi da li obrasci trebaju biti prikazani u kompaktnom ili punom opse
 msgid "Choose which notification types are emailed to you. Unchecked types still show as in-app notifications."
 msgstr "Odaberi koje tipove obavještenja će vam se slati e-poštom. Neodabrani tipovi se i dalje prikazuju kao obavještenja u aplikaciji."
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:10
-msgid "Chromium"
-msgstr "Chromium"
-
-#: frappe/utils/print_format_generator.py:423
-msgid "Chromium renderer unavailable"
-msgstr "Chromium renderer nedostupan"
-
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:19
-msgid "Chromium unavailable: this format uses a Typst block."
-msgstr "Chromium nedostupan: ovaj format koristi Typst blok."
-
 #: frappe/core/doctype/data_import/importer.py:1109
 msgid "Circular parent reference for {0}"
 msgstr "Kružna nadređena referenca za {0}"
@@ -5831,7 +5819,7 @@ msgstr "Kod Izazov"
 msgid "Code Editor Type"
 msgstr "Tip Uređivača Koda"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:316
+#: frappe/public/js/frappe/form/controls/text_editor.js:296
 msgid "Code block"
 msgstr "Blok koda"
 
@@ -6329,7 +6317,7 @@ msgstr "Konfiguriši Kolone"
 msgid "Configure Recorder"
 msgstr "Konfiguriši Snimač"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:614
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:577
 msgid "Configure columns for {0}"
 msgstr "Konfiguriši kolone za {0}"
 
@@ -6681,7 +6669,7 @@ msgstr "Kontrola ko može vidjeti ovaj radni prostor i kako se on prikazuje."
 msgid "Controls whether new users can sign up using this Social Login Key. If unset, Website Settings is respected."
 msgstr "Kontrolira mogu li se novi korisnici prijaviti pomoću ovog ključa prijave putem društvenih mreža. Ako se ne postavljaju, poštuju se Postavke Web Stranice."
 
-#: frappe/public/js/print_format_builder/stores/index.js:167
+#: frappe/public/js/print_format_builder/stores/index.js:161
 msgid "Converted from the old Print Format Builder"
 msgstr "Pretvoreno iz starog alata za Izradu Formata Ispisa"
 
@@ -6693,9 +6681,9 @@ msgstr "Kopirano u Međuspremnik."
 msgid "Copied {0} {1} to clipboard"
 msgstr "Kopirano {0} {1} u međuspremnik"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:143
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:243
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:590
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:139
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:232
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:553
 msgid "Copy"
 msgstr "Kopiraj"
 
@@ -6756,7 +6744,7 @@ msgstr "Osnovni DocTypes se ne mogu prilagoditi."
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "Osnovni Moduli {0} se ne mogu pretraživati u globalnoj pretrazi."
 
-#: frappe/printing/page/print/print.js:734
+#: frappe/printing/page/print/print.js:731
 msgid "Correct version :"
 msgstr "Ispravna verzija:"
 
@@ -6764,7 +6752,7 @@ msgstr "Ispravna verzija:"
 msgid "Could not connect to outgoing email server"
 msgstr "Povezivanje sa serverom odlazne e-pošte nije uspjelo"
 
-#: frappe/public/js/print_format_builder/stores/index.js:180
+#: frappe/public/js/print_format_builder/stores/index.js:174
 msgid "Could not convert this print format"
 msgstr "Nije moguće pretvoriti ovaj format ispisa"
 
@@ -6985,7 +6973,7 @@ msgstr "Izradi Raspored"
 msgid "Create Log"
 msgstr "Izradi Zapisnik"
 
-#: frappe/public/js/frappe/views/treeview.js:422
+#: frappe/public/js/frappe/views/treeview.js:396
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:41
 msgid "Create New"
 msgstr "Izradi"
@@ -7250,7 +7238,6 @@ msgstr "Trenutno vidljivo"
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 #: frappe/printing/doctype/print_settings/print_settings.json
-#: frappe/public/js/frappe/form/controls/icon.js:27
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:138
 #: frappe/public/js/frappe/form/reminders.js:20
 #: frappe/public/js/frappe/views/workspace/workspace.js:509
@@ -7284,7 +7271,7 @@ msgstr "Prilagođeni Blokovi"
 #. Label of the custom_css (Code) field in DocType 'Web Form'
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:201
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:182
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:239
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Custom CSS"
@@ -7331,11 +7318,11 @@ msgstr "Prilagođeno Polje"
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "Prilagođeno Polje {0} izradi administrator i može se izbrisati samo preko administratorskog računa."
 
-#: frappe/custom/doctype/custom_field/custom_field.py:290
+#: frappe/custom/doctype/custom_field/custom_field.py:292
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "Prilagođena Polja mogu se dodati samo u standardni DocType."
 
-#: frappe/custom/doctype/custom_field/custom_field.py:287
+#: frappe/custom/doctype/custom_field/custom_field.py:289
 msgid "Custom Fields cannot be added to core DocTypes."
 msgstr "Prilagođena polja se ne mogu dodati osnovnim tipovima dokumenata."
 
@@ -7360,7 +7347,7 @@ msgstr "Prilagođena Grupna Pretraživanja"
 msgid "Custom Group Search if filled needs to contain the user placeholder {0}, eg uid={0},ou=users,dc=example,dc=com"
 msgstr "Prilagođena pretraga grupe, ako je popunjena, mora sadržavati rezervirano mjesto korisnika {0}, npr. uid={0},ou=users,dc=example,dc=com"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:455
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:442
 msgid "Custom HTML"
 msgstr "Prilagođeni HTML"
 
@@ -7448,7 +7435,7 @@ msgstr "Prilagođeni Prijevod"
 msgid "Custom block"
 msgstr "Prilagođeni blok"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:436
+#: frappe/custom/doctype/custom_field/custom_field.py:438
 msgid "Custom field renamed to {0} successfully."
 msgstr "Prilagođeno polje uspješno je preimenovano u {0}."
 
@@ -7985,7 +7972,7 @@ msgstr "Decimalni razdjelnik mora biti '.' kada je Ponuda postavljena na Nenumer
 msgid "Decimal Separator must be a single character"
 msgstr "Decimalni Razdjelnik mora biti jedan znak"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:324
+#: frappe/public/js/frappe/form/controls/text_editor.js:304
 msgid "Decrease indent"
 msgstr "Smanji uvlačenje"
 
@@ -8007,8 +7994,8 @@ msgstr "Smanji uvlačenje"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:40
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:169
 #: frappe/public/js/frappe/list/list_view_select.js:319
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:31
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:106
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:8
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:74
 #: frappe/public/js/print_format_builder/components/inspector/ColorField.vue:28
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:153
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:228
@@ -8268,7 +8255,7 @@ msgstr "Odgođeno"
 #: frappe/public/js/frappe/views/treeview.js:373
 #: frappe/public/js/frappe/views/workspace/workspace.js:564
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:604
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:567
 #: frappe/templates/discussions/reply_card.html:35
 #: frappe/templates/discussions/reply_section.html:29
 msgid "Delete"
@@ -8380,7 +8367,7 @@ msgstr "Obrisati raspored <strong>{0}</strong>?"
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:352
 msgid "Delete naming rule {0}?"
-msgstr "Obriši pravilo imenovanja {0}?"
+msgstr "Izbriši pravilo imenovanja {0}?"
 
 #: frappe/public/js/frappe/form/grid.js:308
 msgid "Delete row"
@@ -8420,7 +8407,7 @@ msgstr "Obriši predložak <strong>{0}</strong>?"
 msgid "Delete the <b>{0}</b> workspace? This cannot be undone."
 msgstr "Obriši radni prostor <b>{0}</b>? Ovo se ne može poništiti."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:507
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:493
 msgid "Delete the snippet '{0}'?"
 msgstr "Obriši isječak '{0}'?"
 
@@ -8976,8 +8963,8 @@ msgstr "Automatski Odgovor Onemogućen"
 msgid "Disabled options (a page-size picker)"
 msgstr "Onemogućene opcije (birač veličine stranice)"
 
-#: frappe/desk/page/desktop/desktop.html:56
-#: frappe/desk/page/desktop/desktop_icons.html:46
+#: frappe/desk/page/desktop/desktop.html:71
+#: frappe/desk/page/desktop/desktop_icons.html:61
 #: frappe/public/js/frappe/form/toolbar.js:399
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:812
@@ -9015,7 +9002,7 @@ msgstr "Odbaci?"
 msgid "Discarded"
 msgstr "Odbačeno"
 
-#: frappe/public/js/print_format_builder/stores/index.js:267
+#: frappe/public/js/print_format_builder/stores/index.js:260
 msgid "Discarding…"
 msgstr "Odbacivanje…"
 
@@ -9093,7 +9080,7 @@ msgstr "Prikažite filter i grupiraj prema bočnu traku u prikazima liste."
 msgid "Display the search bar in the navigation area for quick access."
 msgstr "."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:474
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:460
 msgid "Divider"
 msgstr "Razdjelnik"
 
@@ -9209,7 +9196,7 @@ msgstr "Dokument Status sljedećih stanja je promijenjen:<br><strong>{0}</strong
 #: frappe/core/doctype/module_def/module_def.json
 #: frappe/core/doctype/permission_inspector/permission_inspector.json
 #: frappe/core/doctype/recorder_event/recorder_event.json
-#: frappe/core/doctype/role/role.js:462
+#: frappe/core/doctype/role/role.js:348
 #: frappe/core/doctype/version/version.json
 #: frappe/core/page/permission_manager/permission_manager.js:701
 #: frappe/core/report/permitted_documents_for_user/permitted_documents_for_user.js:15
@@ -9941,11 +9928,11 @@ msgstr "Nacrt"
 msgid "Draft Data"
 msgstr "Nacrt Podataka"
 
-#: frappe/printing/doctype/print_format/print_format.py:379
+#: frappe/printing/doctype/print_format/print_format.py:295
 msgid "Draft data must be an object"
 msgstr "Nacrt podataka mora biti objekat"
 
-#: frappe/public/js/print_format_builder/stores/index.js:284
+#: frappe/public/js/print_format_builder/stores/index.js:277
 msgid "Draft discarded"
 msgstr "Nacrt odbačen"
 
@@ -10034,9 +10021,9 @@ msgstr "Krajnji Rok na osnovu"
 #: frappe/public/js/frappe/form/grid_row_form.js:60
 #: frappe/public/js/frappe/form/toolbar.js:452
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:68
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:152
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:252
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:592
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:148
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:241
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:555
 msgid "Duplicate"
 msgstr "Kopiraj"
 
@@ -10051,7 +10038,7 @@ msgstr "Duplikat ID {0} u redovima {1}"
 #: frappe/desk/doctype/workspace/workspace.py:193
 #: frappe/public/js/frappe/widgets/widget_dialog.js:156
 msgid "Duplicate Label"
-msgstr "Dupliraj Oznaku"
+msgstr "Dupliciraj Oznaku"
 
 #: frappe/model/base_document.py:834 frappe/model/rename_doc.py:100
 msgid "Duplicate Name"
@@ -10081,6 +10068,10 @@ msgstr "Dupliraj odjeljak"
 #: frappe/desk/doctype/workspace/workspace.py:190
 msgid "Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label."
 msgstr "Dupliraj {0} oznaka: {1}. Oznake se koriste za razlikovanje widgeta kada se radni prostor spremi, tako da svaki {0} treba jedinstvenu oznaku."
+
+#: frappe/desk/doctype/workspace/workspace.py:190
+msgid "Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label."
+msgstr "Dupliciraj {0} oznaka: {1}. Oznake se koriste za razlikovanje widgeta kada se radni prostor spremi, tako da svaki {0} treba jedinstvenu oznaku."
 
 #: frappe/public/js/frappe/form/grid.js:322
 msgid "Duplicate {0} rows"
@@ -10195,6 +10186,8 @@ msgstr "Svaki red mapira polje na Pojedinačan (Postavke) doctype kako bi se pri
 #: frappe/public/js/frappe/form/footer/form_timeline.js:678
 #: frappe/public/js/frappe/form/footer/form_timeline.js:686
 #: frappe/public/js/frappe/form/grid.js:124
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:221
 #: frappe/public/js/frappe/form/toolbar.js:822
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:64
@@ -10272,11 +10265,11 @@ msgstr "Uredi Format"
 msgid "Edit Full Form"
 msgstr "Uredi Puni Obrazac"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:522
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:542
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:223
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:512
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:15
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:379
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:41
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:340
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:56
 msgid "Edit HTML"
 msgstr "Uredi HTML"
 
@@ -10362,7 +10355,7 @@ msgid "Edit your workflow visually using the Workflow Builder."
 msgstr "Uredi vaš Radni Tok vizuelno koristeći Alat Razvoja Radnog Toka."
 
 #: frappe/public/js/frappe/form/template_manager.js:391
-#: frappe/public/js/frappe/views/reports/report_view.js:788
+#: frappe/public/js/frappe/views/reports/report_view.js:787
 #: frappe/public/js/frappe/widgets/widget_dialog.js:54
 msgid "Edit {0}"
 msgstr "Uredi {0}"
@@ -10951,7 +10944,7 @@ msgstr "Omogući Praćenje Prikaza Stranica"
 #. Label of the enable_two_factor_auth (Check) field in DocType 'System
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/twofactor.py:443
+#: frappe/twofactor.py:444
 msgid "Enable Two Factor Auth"
 msgstr "Omogući Dvofaktorsku Autentifikaciju"
 
@@ -11263,12 +11256,12 @@ msgstr "Jednako"
 #: frappe/core/doctype/error_log/error_log.json
 #: frappe/core/doctype/prepared_report/prepared_report.json
 #: frappe/core/doctype/user_invitation/user_invitation.js:29
+#: frappe/core/doctype/user_invitation/user_invitation.py:96
 #: frappe/core/doctype/user_invitation/user_invitation.py:100
-#: frappe/core/doctype/user_invitation/user_invitation.py:104
-#: frappe/core/doctype/user_invitation/user_invitation.py:107
-#: frappe/core/doctype/user_invitation/user_invitation.py:135
-#: frappe/core/doctype/user_invitation/user_invitation.py:137
-#: frappe/core/doctype/user_invitation/user_invitation.py:139
+#: frappe/core/doctype/user_invitation/user_invitation.py:103
+#: frappe/core/doctype/user_invitation/user_invitation.py:125
+#: frappe/core/doctype/user_invitation/user_invitation.py:127
+#: frappe/core/doctype/user_invitation/user_invitation.py:129
 #: frappe/core/page/component_explorer/component_explorer.js:925
 #: frappe/desk/page/backups/backups.js:37
 #: frappe/email/doctype/email_queue/email_queue.json
@@ -11348,7 +11341,7 @@ msgstr "Greška u {0}.get_list: {1}"
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Greška prilikom parsiranja ugniježđenih filtera: {0}. {1}"
 
-#: frappe/desk/search.py:318
+#: frappe/desk/search.py:313
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "Greška prilikom provjere \"Zanemari korisničke dozvole\""
 
@@ -11592,7 +11585,7 @@ msgstr "Rasklopi Sve"
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Očekivani operator 'and' ili 'or', pronađen: {0}"
 
-#: frappe/utils/print_format_generator.py:173
+#: frappe/utils/print_format_generator.py:152
 msgid "Expected an unsaved Print Format document"
 msgstr "Očekivao se nespremljeni dokument Formata Ispisa"
 
@@ -12118,16 +12111,16 @@ msgstr "Preuzimanje polja…"
 #: frappe/desk/doctype/number_card/number_card.js:471
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
-#: frappe/printing/doctype/print_format/print_format.py:340
+#: frappe/printing/doctype/print_format/print_format.py:256
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.json
 #: frappe/public/js/frappe/form/grid.js:1397
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:307
 #: frappe/public/js/frappe/views/reports/query_report.js:2128
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:605
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:680
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:97
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:590
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:665
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:102
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:3
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
@@ -12146,7 +12139,7 @@ msgstr "Polje \"naziv\" je obavezno ako je postavljeno \"Polje Pretrage Web Stra
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "Polje \"vrijednost\" je obavezno. Navedi vrijednost koju treba ažurirati"
 
-#: frappe/desk/search.py:356
+#: frappe/desk/search.py:351
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "Polje <code>{0}</code> nije pronađeno u {1}"
 
@@ -12166,13 +12159,9 @@ msgstr "Nedostaje Polje"
 msgid "Field Name"
 msgstr "Naziv Polja"
 
-#: frappe/public/js/print_format_builder/utils.js:237
+#: frappe/public/js/print_format_builder/utils.js:134
 msgid "Field Template"
 msgstr "Predložak Polja"
-
-#: frappe/public/js/print_format_builder/utils.js:120
-msgid "Field Template (Jinja HTML)"
-msgstr "Predložak Polja (Jinja HTML)"
 
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:189
 msgid "Field Templates"
@@ -12188,12 +12177,7 @@ msgstr "Tip Polja"
 msgid "Field \\u201c{0}\\u201d no longer exists on {1}"
 msgstr "Polje \\u201c{0}\\u201d više ne postoji na {1}"
 
-#: frappe/public/js/print_format_builder/utils.js:134
-#: frappe/utils/typst_emitter.py:230
-msgid "Field color Typst can't render: {0}"
-msgstr "Boja polja koju Typst ne može prikazati: {0}"
-
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:143
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:130
 msgid "Field label"
 msgstr "Oznaka polja"
 
@@ -12201,7 +12185,7 @@ msgstr "Oznaka polja"
 msgid "Field not permitted in query"
 msgstr "Polje nije dozvoljeno u upitu"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:574
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:537
 msgid "Field saved as snippet"
 msgstr "Polje spremljeno kao isječak"
 
@@ -12341,7 +12325,7 @@ msgstr "Polja"
 msgid "Fields Multicheck"
 msgstr "Polja Višestrukog Odabira"
 
-#: frappe/core/doctype/file/file.py:523
+#: frappe/core/doctype/file/file.py:514
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Polja `file_name` ili `file_url` moraju biti postavljena za datoteku"
 
@@ -12448,7 +12432,7 @@ msgstr "URL datoteke je obavezan prilikom kopiranja postojećeg priloga."
 msgid "File backup is ready"
 msgstr "Sigurnosna Kopija Datoteke je spremna"
 
-#: frappe/core/doctype/file/file.py:828
+#: frappe/core/doctype/file/file.py:820
 msgid "File name cannot have {0}"
 msgstr "Ime datoteke ne može imati {0}"
 
@@ -12456,7 +12440,7 @@ msgstr "Ime datoteke ne može imati {0}"
 msgid "File not attached"
 msgstr "Datoteka nije priložena"
 
-#: frappe/core/doctype/file/file.py:939 frappe/public/js/frappe/request.js:209
+#: frappe/core/doctype/file/file.py:931 frappe/public/js/frappe/request.js:209
 #: frappe/utils/file_manager.py:220
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr "Veličina datoteke je premašila maksimalnu dozvoljenu veličinu od {0} MB"
@@ -12465,7 +12449,7 @@ msgstr "Veličina datoteke je premašila maksimalnu dozvoljenu veličinu od {0} 
 msgid "File too big"
 msgstr "Datoteka je prevelika"
 
-#: frappe/core/doctype/file/file.py:482
+#: frappe/core/doctype/file/file.py:473
 msgid "File type of {0} is not allowed"
 msgstr "Tip datoteke {0} nije dozvoljen"
 
@@ -12473,7 +12457,7 @@ msgstr "Tip datoteke {0} nije dozvoljen"
 msgid "File upload failed."
 msgstr "Prijenos datoteke nije uspio."
 
-#: frappe/core/doctype/file/file.py:469 frappe/core/doctype/file/file.py:540
+#: frappe/core/doctype/file/file.py:460 frappe/core/doctype/file/file.py:531
 msgid "File {0} does not exist"
 msgstr "Datoteka {0} ne postoji"
 
@@ -12805,7 +12789,7 @@ msgstr "Naziv Mape"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Ime fascikle ne smije uključivati '/' (kosa crta)"
 
-#: frappe/core/doctype/file/file.py:586
+#: frappe/core/doctype/file/file.py:577
 msgid "Folder {0} is not empty"
 msgstr "Mapa {0} nije prazna"
 
@@ -12869,11 +12853,11 @@ msgstr "Svojstva Fonta"
 msgid "Font Size"
 msgstr "Veličina Fonta"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:36
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:13
 msgid "Font Size (pt)"
 msgstr "Veličina Fonta (pt)"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:329
+#: frappe/public/js/frappe/form/controls/text_editor.js:309
 msgid "Font size"
 msgstr "Veličina Fonta"
 
@@ -12890,7 +12874,7 @@ msgstr "Fontovi"
 #. Label of the footer_tab (Tab Break) field in DocType 'Website Settings'
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:646
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:631
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:53
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:109
 #: frappe/utils/typst_emitter.py:248
@@ -13171,7 +13155,7 @@ msgstr "Forma URL Kodirana"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/public/js/frappe/widgets/widget_dialog.js:658
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:83
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:70
 msgid "Format"
 msgstr "Format"
 
@@ -13834,7 +13818,7 @@ msgstr "Birač Google Diska Omogućen"
 #. Label of the font (Data) field in DocType 'Print Format'
 #. Label of the google_font (Data) field in DocType 'Website Theme'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:27
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:4
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Google Font"
 msgstr "Google Font"
@@ -14042,11 +14026,11 @@ msgstr "HH:mm:ss"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_format/print_format.py:146
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:544
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:323
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:18
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:30
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:210
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:513
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:284
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:44
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:231
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_page/web_page.js:96
 #: frappe/website/doctype/web_page/web_page.json
@@ -14159,7 +14143,7 @@ msgstr "Imaš račun? Prijavi se"
 #. Label of the header (HTML Editor) field in DocType 'Website Slideshow'
 #: frappe/core/doctype/sms_parameter/sms_parameter.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:645
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:630
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:53
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:30
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:226
@@ -14251,9 +14235,13 @@ msgstr "Naslov obavještenja u aplikaciji. Ako se ostavi prazno, vraća se na Pr
 msgid "Heatmap"
 msgstr "Toplotna Karta"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:128
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:115
 msgid "Height"
 msgstr "Visina"
+
+#: frappe/templates/emails/new_user.html:3
+msgid "Hello"
+msgstr "Zdravo"
 
 #: frappe/templates/emails/file_backup_notification.html:1
 msgid "Hello,"
@@ -14372,7 +14360,7 @@ msgstr "Skrivene kolone uključuju: <br> {0}"
 #: frappe/public/js/frappe/widgets/base_widget.js:47
 #: frappe/public/js/frappe/widgets/base_widget.js:179
 #: frappe/public/js/layout_builder/components/FieldRow.vue:96
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:118
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:86
 msgid "Hide"
 msgstr "Sakrij"
 
@@ -14568,7 +14556,7 @@ msgstr "Horizontalno"
 msgid "Horizontal (arrows move between tabs, Home/End jump)"
 msgstr "Horizontalno (strelice se pomiču između kartica, skok Home/End)"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:479
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:465
 msgid "Horizontal rule"
 msgstr "Horizontalno pravilo"
 
@@ -14659,8 +14647,8 @@ msgctxt "Label of name column in report"
 msgid "ID"
 msgstr "ID"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:705
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:281
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:690
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:244
 msgid "ID (name)"
 msgstr "ID (ime)"
 
@@ -14816,7 +14804,7 @@ msgid "If Checked workflow status will not override status in list view"
 msgstr "Ako je odabrano, status radnog toka neće nadjačati status u prikazu liste"
 
 #: frappe/core/doctype/doctype/doctype.py:1927
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:46
 #: frappe/public/js/frappe/roles_editor.js:112
 msgid "If Owner"
 msgstr "Ako je Vlasnik"
@@ -15142,9 +15130,9 @@ msgstr "Ilegalan Predložak"
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:482
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:46
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:468
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:16
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:67
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/website/doctype/website_slideshow_item/website_slideshow_item.json
@@ -15559,7 +15547,7 @@ msgstr "Dolazne Postavke"
 msgid "Incoming email account not correct"
 msgstr "Račun dolazne e-pošte nije ispravan"
 
-#: frappe/database/mariadb/schema.py:192 frappe/database/postgres/schema.py:384
+#: frappe/database/mariadb/schema.py:192 frappe/database/postgres/schema.py:365
 msgid "Incompatible Values"
 msgstr "Nekompatibilne vrijednosti"
 
@@ -15599,7 +15587,7 @@ msgstr "Netačna vrijednost u redu {0}:"
 msgid "Incorrect value:"
 msgstr "Netačna vrijednost:"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:323
+#: frappe/public/js/frappe/form/controls/text_editor.js:303
 msgid "Increase indent"
 msgstr "Povećaj uvlačenje"
 
@@ -15760,15 +15748,11 @@ msgstr "Umetni Red Ispod"
 msgid "Insert Style"
 msgstr "Umetni Stil"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:283
-msgid "Insert Table"
-msgstr "Umetni Tabelu"
-
-#: frappe/public/js/frappe/form/controls/text_editor.js:318
+#: frappe/public/js/frappe/form/controls/text_editor.js:298
 msgid "Insert image"
 msgstr "Umetni sliku"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:317
+#: frappe/public/js/frappe/form/controls/text_editor.js:297
 msgid "Insert link"
 msgstr "Umetni link"
 
@@ -15777,7 +15761,7 @@ msgstr "Umetni link"
 msgid "Insert or Update Records"
 msgstr "Umetni ili ažuriraj zapise"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:319
+#: frappe/public/js/frappe/form/controls/text_editor.js:299
 msgid "Insert video"
 msgstr "Umetni video"
 
@@ -15807,7 +15791,7 @@ msgstr "Instalirane Aplikacije"
 msgid "Instructions"
 msgstr "Instrukcije"
 
-#: frappe/permissions.py:894
+#: frappe/permissions.py:885
 msgid "Insufficient Permission Level for {0}"
 msgstr "Nedovoljan Nivo Dozvola za {0}"
 
@@ -15966,7 +15950,7 @@ msgstr "Nevažeći CSV format"
 msgid "Invalid Code. Please try again."
 msgstr "Nevažeći Kod. Pokušaj ponovo."
 
-#: frappe/printing/doctype/print_format/print_format.py:256
+#: frappe/printing/doctype/print_format/print_format.py:172
 msgid "Invalid Condition"
 msgstr "Nevažeći Uslov"
 
@@ -16119,18 +16103,9 @@ msgstr "Nevažeći Naziv Polja Tabele"
 msgid "Invalid Transition"
 msgstr "Nevažeća Tranzicija"
 
-#: frappe/utils/typst_emitter.py:799
-msgid "Invalid Typst block"
-msgstr "Nevažeći Typst blok"
-
-#: frappe/printing/doctype/print_format/print_format.py:220
-#: frappe/printing/doctype/print_format/print_format.py:227
-msgid "Invalid Typst markup"
-msgstr "Nevažeći Typst markup"
-
 #: frappe/core/doctype/file/file.py:315
 #: frappe/public/js/frappe/widgets/widget_dialog.js:695
-#: frappe/utils/csvutils.py:258 frappe/utils/csvutils.py:279
+#: frappe/utils/csvutils.py:227 frappe/utils/csvutils.py:248
 msgid "Invalid URL"
 msgstr "Nevažeći URL"
 
@@ -16165,7 +16140,7 @@ msgstr "Nevažeća agregatna funkcija"
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Nevažeći format aliasa: {0}. Alias mora biti jednostavan identifikator."
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:208
+#: frappe/core/doctype/user_invitation/user_invitation.py:198
 msgid "Invalid app"
 msgstr "Nevažeća aplikacija"
 
@@ -16311,7 +16286,7 @@ msgstr "Nevažeći argumenti zahtjeva"
 msgid "Invalid request body"
 msgstr "Nevažeći Zahtjev"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:194
+#: frappe/core/doctype/user_invitation/user_invitation.py:184
 msgid "Invalid role"
 msgstr "Nevažeća uloga"
 
@@ -16349,7 +16324,7 @@ msgctxt "Error message in web form"
 msgid "Invalid values for fields:"
 msgstr "Nevažeće vrijednosti za polja:"
 
-#: frappe/printing/page/print/print.js:728
+#: frappe/printing/page/print/print.js:725
 msgid "Invalid wkhtmltopdf version"
 msgstr "Nevažeća verzija wkhtmltopdf"
 
@@ -16366,12 +16341,12 @@ msgstr "Nevažeći dictionary format {0}"
 msgid "Inverse"
 msgstr "Obrnuto"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:100
-#: frappe/core/doctype/user_invitation/user_invitation.py:135
+#: frappe/core/doctype/user_invitation/user_invitation.py:96
+#: frappe/core/doctype/user_invitation/user_invitation.py:125
 msgid "Invitation already accepted"
 msgstr "Pozivnica je već prihvaćena"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:104
+#: frappe/core/doctype/user_invitation/user_invitation.py:100
 msgid "Invitation already exists"
 msgstr "Pozivnica već postoji"
 
@@ -16379,11 +16354,15 @@ msgstr "Pozivnica već postoji"
 msgid "Invitation cannot be cancelled"
 msgstr "Pozivnica se ne može otkazati"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:139
+#: frappe/templates/emails/user_invitation_expired.html:1
+msgid "Invitation expired"
+msgstr "Pozivnica istekla"
+
+#: frappe/core/doctype/user_invitation/user_invitation.py:129
 msgid "Invitation is cancelled"
 msgstr "Pozivnica je otkazana"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:137
+#: frappe/core/doctype/user_invitation/user_invitation.py:127
 msgid "Invitation is expired"
 msgstr "Pozivnica je istekla"
 
@@ -16401,7 +16380,7 @@ msgstr "Pozivnica ponovo poslana"
 msgid "Invitation to join {0} cancelled"
 msgstr "Pozivnica za pridruživanje {0} otkazana"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:79
+#: frappe/core/doctype/user_invitation/user_invitation.py:76
 msgid "Invitation to join {0} expired"
 msgstr "Pozivnica za pridruživanje {0} istekla"
 
@@ -16712,7 +16691,7 @@ msgstr "Rizično je brisati ovu datoteku: {0}. Kontaktiraj Upravitelja Sistema."
 msgid "It is too late to undo this email. It is already being sent."
 msgstr "Prekasno je za poništavanje ove e-pošte. Već se šalje."
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:311
+#: frappe/public/js/frappe/form/controls/text_editor.js:291
 msgid "Italic"
 msgstr "Kurziv"
 
@@ -17204,9 +17183,9 @@ msgstr "LDAP postavke su netačne. odgovor validacije je bio: {0}"
 #: frappe/public/js/frappe/widgets/widget_dialog.js:559
 #: frappe/public/js/frappe/widgets/widget_dialog.js:736
 #: frappe/public/js/frappe/widgets/widget_dialog.js:769
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:217
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:142
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:191
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:206
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:129
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:172
 #: frappe/public/js/print_format_builder/components/inspector/LabelField.vue:36
 #: frappe/templates/form_grid/fields.html:37
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
@@ -17216,7 +17195,7 @@ msgstr "Oznaka"
 
 #. Label of the label_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:135
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:103
 msgid "Label Color"
 msgstr "Boja Oznake"
 
@@ -17231,7 +17210,7 @@ msgstr "Pomoć za Oznake"
 msgid "Label and Type"
 msgstr "Oznaka i Tip"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:170
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:157
 msgid "Label gap"
 msgstr "Razmak Oznake"
 
@@ -17569,7 +17548,7 @@ msgstr "Registar"
 msgid "Left"
 msgstr "Lijevo"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:113
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:81
 msgctxt "alignment"
 msgid "Left"
 msgstr "Lijevo"
@@ -18109,7 +18088,7 @@ msgid "Load Balancing"
 msgstr "Load Balancing"
 
 #: frappe/public/js/frappe/list/base_list.js:417
-#: frappe/public/js/frappe/ui/embedded_list.js:196
+#: frappe/public/js/frappe/ui/embedded_list.js:193
 #: frappe/public/js/frappe/web_form/web_form_list.js:335
 #: frappe/website/doctype/help_article/templates/help_article_list.html:30
 msgid "Load More"
@@ -18385,7 +18364,7 @@ msgstr "URL Logotipa"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:585 frappe/www/me.html:91
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:573 frappe/www/me.html:91
 msgid "Logout"
 msgstr "Odjava"
 
@@ -18860,7 +18839,7 @@ msgstr "Maksimalna širina za tip Valuta je 100px u redu {0}"
 msgid "Maximum"
 msgstr "Maksimum"
 
-#: frappe/core/doctype/file/file.py:424
+#: frappe/core/doctype/file/file.py:415
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Maksimalna Granica Priloga {0} je dostignuta za {1} {2}."
 
@@ -20153,7 +20132,7 @@ msgstr "Nova vrijednost koju treba postaviti"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:229
 #: frappe/public/js/frappe/views/breadcrumbs.js:254
-#: frappe/public/js/frappe/views/treeview.js:410
+#: frappe/public/js/frappe/views/treeview.js:384
 #: frappe/public/js/frappe/widgets/widget_dialog.js:74
 #: frappe/website/doctype/web_form/web_form.py:546
 msgid "New {0}"
@@ -20197,7 +20176,7 @@ msgstr "Upravitelj Biltena"
 #: frappe/public/js/frappe/web_form/web_form.js:97
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:15
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:240
-#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:276
+#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:268
 #: frappe/website/web_template/slideshow/slideshow.html:44
 msgid "Next"
 msgstr "Sljedeća"
@@ -20445,21 +20424,25 @@ msgstr "Nije pronađen LDAP Korisnik za e-poštu: {0}"
 msgid "No Label"
 msgstr "Nema Oznake"
 
-#: frappe/printing/page/print/print.js:839
-#: frappe/printing/page/print/print.js:924
+#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:68
+msgid "No Letter Head Footer — click to add"
+msgstr "Nema zaglavlja i podnožja — kliknite da dodate"
+
+#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:67
+msgid "No Letter Head — click to add"
+msgstr "Nema zaglavlja — kliknite da dodate"
+
+#: frappe/printing/page/print/print.js:836
+#: frappe/printing/page/print/print.js:921
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
-#: frappe/utils/print_format_generator.py:295
+#: frappe/utils/print_format_generator.py:274
 msgid "No Letterhead"
 msgstr "Bez Zaglavlja"
 
 #: frappe/model/naming.py:514
 msgid "No Name Specified for {0}"
 msgstr "Nije Navedeno Ime za {0}"
-
-#: frappe/public/js/frappe/ui/notifications/notifications.js:397
-msgid "No New Notifications"
-msgstr "Nema novih obavještenja"
 
 #: frappe/core/doctype/doctype/doctype.py:1907
 msgid "No Permissions Specified"
@@ -20473,7 +20456,7 @@ msgstr "Nisu ostavljene Dozvole za ovaj kriterij."
 msgid "No Preview"
 msgstr "Nema Pregleda"
 
-#: frappe/printing/page/print/print.js:844
+#: frappe/printing/page/print/print.js:841
 msgid "No Preview Available"
 msgstr "Pregled nije Dostupan"
 
@@ -20481,7 +20464,7 @@ msgstr "Pregled nije Dostupan"
 msgid "No Print Formats found"
 msgstr "Nisu pronađeni Formati Ispisa"
 
-#: frappe/printing/page/print/print.js:1002
+#: frappe/printing/page/print/print.js:999
 msgid "No Printer is Available."
 msgstr "Nijedan Pisač nije Dostupan."
 
@@ -20638,7 +20621,7 @@ msgstr "Nije pronađen standard Predložak Adrese. Izradi novi iz Postavljanje >
 msgid "No delay"
 msgstr "Nema kašnjenja"
 
-#: frappe/utils/print_format_generator.py:220
+#: frappe/utils/print_format_generator.py:199
 msgid "No document available to preview"
 msgstr "Nema dostupnih dokumenata za pregled"
 
@@ -20974,7 +20957,7 @@ msgstr "Ništa: Kraj Radnog Toka"
 msgid "Noop Source"
 msgstr "Noop Izvor"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:161
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:148
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:76
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:86
 msgid "Normal"
@@ -21034,7 +21017,7 @@ msgstr "Nije povezano ni sa jednim zapisom"
 msgid "Not Nullable"
 msgstr "Nemože se Nulirati"
 
-#: frappe/__init__.py:730 frappe/app.py:393 frappe/desk/calendar.py:27
+#: frappe/__init__.py:730 frappe/app.py:393 frappe/desk/calendar.py:28
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:1036
 #: frappe/website/page_renderers/not_permitted_page.py:19
@@ -21260,7 +21243,7 @@ msgstr "Ništa za ažuriranje"
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:741
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:729
 msgid "Notification"
 msgstr "Obavještenje"
 
@@ -21490,7 +21473,7 @@ msgstr "Broj lokalnih Sigurnosnih Kopija"
 msgid "Number of retry attempts for failed requests. Set to 0 for no retries."
 msgstr "Broj ponovnih pokušaja za neuspješne zahtjeve. Postavite na 0 ako nema ponovnih pokušaja."
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:320
+#: frappe/public/js/frappe/form/controls/text_editor.js:300
 msgid "Numbered list"
 msgstr "Numerisana lista"
 
@@ -21581,11 +21564,11 @@ msgstr "OTP SMS Predložak"
 msgid "OTP SMS Template must contain <code>{0}</code> placeholder to insert the OTP."
 msgstr "OTP SMS Predložak mora sadržavati <code>{0}</code> rezervirano mjesto za umetanje OTP-a."
 
-#: frappe/twofactor.py:455
+#: frappe/twofactor.py:456
 msgid "OTP Secret Reset - {0}"
 msgstr "OTP Poništavanje Tajne - {0}"
 
-#: frappe/twofactor.py:474
+#: frappe/twofactor.py:475
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Tajna je poništena. Ponovna registracija će biti potrebna prilikom sljedeće prijave."
 
@@ -21648,7 +21631,7 @@ msgstr "Pomak mora biti cijeli broj koji nije negativan"
 msgid "Old Password"
 msgstr "Stara Lozinka"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:425
+#: frappe/custom/doctype/custom_field/custom_field.py:427
 msgid "Old and new fieldnames are same."
 msgstr "Stari i novi nazivi polja su isti."
 
@@ -21782,7 +21765,7 @@ msgstr "Nakon što ovo postavi, korisnici će moći pristupiti samo dokumentima 
 msgid "One Last Step"
 msgstr "Posljednji Korak"
 
-#: frappe/twofactor.py:273
+#: frappe/twofactor.py:275
 msgid "One Time Password (OTP) Registration Code from {}"
 msgstr "Jednokratna Lozinka (OTP) registracijski kod od {}"
 
@@ -22400,11 +22383,11 @@ msgstr "PDF Izrada nije uspjelo"
 msgid "PDF generation failed because of broken image links"
 msgstr "PDF Izrada nije uspjelo zbog neispravnih veza slika"
 
-#: frappe/printing/page/print/print.js:730
+#: frappe/printing/page/print/print.js:727
 msgid "PDF generation may not work as expected."
 msgstr "PDF Izrada možda neće raditi kako se očekuje."
 
-#: frappe/printing/page/print/print.js:648
+#: frappe/printing/page/print/print.js:645
 msgid "PDF printing via \"Raw Print\" is not supported."
 msgstr "PDF ispis putem \"Direktnog Ispisa\" nije podržano."
 
@@ -22529,7 +22512,7 @@ msgstr "HTML Stranice"
 msgid "Page Height (in mm)"
 msgstr "Visina Stranice (u mm)"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:51
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:28
 msgid "Page Margins (mm)"
 msgstr "Margine Stranice (mm)"
 
@@ -22540,7 +22523,7 @@ msgstr "Naziv Stranice"
 
 #. Label of the page_number (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:78
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:55
 msgid "Page Number"
 msgstr "Broj Stranice"
 
@@ -22717,7 +22700,7 @@ msgstr "Nadređen {0} nije pronađen u datoteci"
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr "Nadređeni-Podređeni ili Podređeni-Drugi Podrđeni nije dozvoljeno."
 
-#: frappe/permissions.py:870
+#: frappe/permissions.py:861
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "Nadređeno polje nije navedeno u {0}: {1}"
 
@@ -22844,7 +22827,7 @@ msgid "Passwords do not match!"
 msgstr "Lozinke se ne podudaraju!"
 
 #: frappe/public/js/frappe/views/file/file_view.js:145
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:598
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:561
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:355
 msgid "Paste"
 msgstr "Zalijepi"
@@ -23008,7 +22991,7 @@ msgstr "Trajno obriši {0}?"
 msgid "Permission"
 msgstr "Dozvola"
 
-#: frappe/database/query.py:1079 frappe/database/query.py:1513
+#: frappe/database/query.py:1076 frappe/database/query.py:1510
 #: frappe/desk/doctype/workspace/workspace.py:201
 msgid "Permission Error"
 msgstr "Greška Dozvole"
@@ -23380,7 +23363,7 @@ msgstr "Klikni na 'Preuzmi Preskočene Redove' da biste izvezli redove koji su p
 msgid "Please click on 'Export Errored Rows', fix the errors and import again."
 msgstr "Klikni na 'Izvezi Redove s Greškom', popravi greške i ponovo uvezi."
 
-#: frappe/templates/emails/two_factor_setup.html:4
+#: frappe/twofactor.py:283
 msgid "Please click on the following link and follow the instructions on the page. {0}"
 msgstr "Klikni na sljedeću vezu i slijedi upute na stranici. {0}"
 
@@ -23392,7 +23375,7 @@ msgstr "Konfiguriraj početno polje za ovaj Doctype u datoteci kontrolera."
 msgid "Please confirm your action to {0} this document."
 msgstr "Potvrdi akciju {0} ovog dokumenta."
 
-#: frappe/printing/page/print/print.js:732
+#: frappe/printing/page/print/print.js:729
 msgid "Please contact your system manager to install correct version."
 msgstr "Kontaktiraj Upravitelja Sistema da instalira ispravnu verziju."
 
@@ -23423,8 +23406,8 @@ msgstr "Omogući barem jedan ključ za prijavu na društvenim mrežama ili LDAP 
 
 #: frappe/desk/doctype/notification_log/notification_log.js:51
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:759
-#: frappe/printing/page/print/print.js:804
+#: frappe/printing/page/print/print.js:756
+#: frappe/printing/page/print/print.js:801
 #: frappe/public/js/frappe/list/bulk_operations.js:161
 #: frappe/public/js/frappe/utils/utils.js:1795
 msgid "Please enable pop-ups"
@@ -23532,7 +23515,7 @@ msgstr "Provjeri da su Referentni Dokumenti Konverzacije kružno povezani."
 msgid "Please refresh to get the latest document."
 msgstr "Osvježi da preuzmete najnoviji dokument."
 
-#: frappe/printing/page/print/print.js:649
+#: frappe/printing/page/print/print.js:646
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "Ukloni mapiranje pisača u Postavkama Pisača i pokušaj ponovo."
 
@@ -23646,7 +23629,7 @@ msgstr "Odaberi {0}"
 msgid "Please set Email Address"
 msgstr "Postavi adresu e-pošte"
 
-#: frappe/printing/page/print/print.js:663
+#: frappe/printing/page/print/print.js:660
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Podesi mapiranje pisača za ovaj format ispisivanja u postavkama pisača"
 
@@ -23695,7 +23678,7 @@ msgstr "Podesi standard odlazni račun e-pošte iz Alati > Račun e-pošte"
 msgid "Please specify"
 msgstr "Navedi"
 
-#: frappe/permissions.py:844
+#: frappe/permissions.py:835
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "Navedi važeći nadređeni DocType za {0}"
 
@@ -23979,8 +23962,8 @@ msgstr "Pritisni Alt taster da pokrenete dodatne prečice u Meniju i Bočnoj Tra
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
 #: frappe/public/js/frappe/ui/capture.js:237
 #: frappe/public/js/frappe/ui/naming_series.js:48
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:328
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:215
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:289
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:236
 msgid "Preview"
 msgstr "Pregled"
 
@@ -24081,7 +24064,7 @@ msgstr "Primarni Mobitel"
 msgid "Primary Phone"
 msgstr "Primarni Telefon"
 
-#: frappe/database/mariadb/schema.py:232 frappe/database/postgres/schema.py:397
+#: frappe/database/mariadb/schema.py:232 frappe/database/postgres/schema.py:378
 #: frappe/database/sqlite/schema.py:141
 msgid "Primary key of doctype {0} can not be changed as there are existing values."
 msgstr "Primarni ključ tipa dokumenta {0} ne može se promijeniti jer postoje postojeće vrijednosti."
@@ -24101,8 +24084,8 @@ msgstr "Primarni ključ tipa dokumenta {0} ne može se promijeniti jer postoje p
 #: frappe/public/js/frappe/form/toolbar.js:477
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2031
-#: frappe/public/js/frappe/views/reports/report_view.js:1644
-#: frappe/public/js/frappe/views/treeview.js:536
+#: frappe/public/js/frappe/views/reports/report_view.js:1653
+#: frappe/public/js/frappe/views/treeview.js:510
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:111
 #: frappe/templates/print_formats/print_action_banner.html:3
 msgid "Print"
@@ -24127,7 +24110,7 @@ msgstr "Ispiši Dokumente"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/page/print/print.js:113
-#: frappe/printing/page/print/print.js:961
+#: frappe/printing/page/print/print.js:958
 #: frappe/printing/page/print_format_builder/print_format_builder.js:48
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:44
 #: frappe/public/js/frappe/form/print_utils.js:36
@@ -24286,11 +24269,11 @@ msgstr "Ispiši Dokument"
 msgid "Print with letterhead"
 msgstr "Ispiši sa Zaglavljem"
 
-#: frappe/printing/page/print/print.js:970
+#: frappe/printing/page/print/print.js:967
 msgid "Printer"
 msgstr "Pisač"
 
-#: frappe/printing/page/print/print.js:947
+#: frappe/printing/page/print/print.js:944
 msgid "Printer Mapping"
 msgstr "Mapiranje Pisača"
 
@@ -24300,11 +24283,11 @@ msgstr "Mapiranje Pisača"
 msgid "Printer Name"
 msgstr "Naziv Pisača"
 
-#: frappe/printing/page/print/print.js:939
+#: frappe/printing/page/print/print.js:936
 msgid "Printer Settings"
 msgstr "Postavke Pisača"
 
-#: frappe/printing/page/print/print.js:662
+#: frappe/printing/page/print/print.js:659
 msgid "Printer mapping not set."
 msgstr "Mapiranje pisača nije postavljeno."
 
@@ -24462,7 +24445,7 @@ msgstr "Tip Svojstva"
 msgid "Protect Attached Files"
 msgstr "Zaštiti Priložene Datoteke"
 
-#: frappe/core/doctype/file/file.py:615
+#: frappe/core/doctype/file/file.py:606
 msgid "Protected File"
 msgstr "Zaštićena Datoteka"
 
@@ -24907,7 +24890,7 @@ msgstr "HTML se može koristiti samo sa predlošcima e-pošte kod kojih je odabr
 msgid "Raw HTML emails are rendered as complete Jinja templates. Otherwise, emails are wrapped in the standard.html email template, which inserts brand_logo, header and footer."
 msgstr "HTML e-pošte se prikazuju kao kompletni Jinja predlošci. U suprotnom, e-pošta se oblažu u standardni.html predložak e-pošte, koji ubacuje brand_logo, zaglavlje i podnožje."
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:461
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:448
 msgid "Raw HTML or Jinja template"
 msgstr "Sirovi HTML ili Jinja predložak"
 
@@ -25681,7 +25664,7 @@ msgstr "Ukloni kolonu"
 msgid "Remove field"
 msgstr "Ukloni polje"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:314
+#: frappe/public/js/frappe/form/controls/text_editor.js:294
 msgid "Remove formatting"
 msgstr "Ukloni formatiranje"
 
@@ -25780,7 +25763,7 @@ msgstr "Ponovi"
 msgid "Repeat Till"
 msgstr "Ponavljaj Do"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:497
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:483
 msgid "Repeat child table rows as templated lines"
 msgstr "Ponovite redove podređene tabele kao redove predloška"
 
@@ -25804,7 +25787,7 @@ msgstr "Ponovi Posljednjeg Dana u Mjesecu"
 msgid "Repeat this Event"
 msgstr "Ponovi ovaj Događaj"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:492
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:478
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:3
 msgid "Repeater"
 msgstr "Ponavljač"
@@ -26544,7 +26527,7 @@ msgstr "Rich Text"
 msgid "Right"
 msgstr "Desno"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:114
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:82
 msgctxt "alignment"
 msgid "Right"
 msgstr "Desno"
@@ -26929,7 +26912,7 @@ msgstr "Pravilo"
 msgid "Rule Conditions"
 msgstr "Uslovi Pravila"
 
-#: frappe/permissions.py:716
+#: frappe/permissions.py:707
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "Pravilo za ovu kombinaciju tipa dokumenta, uloge, nivoa dozvole i vlasnika već postoji."
 
@@ -27170,7 +27153,7 @@ msgstr "Subota"
 #: frappe/desk/page/desktop/desktop.html:59
 #: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json
-#: frappe/printing/page/print/print.js:998
+#: frappe/printing/page/print/print.js:995
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:52
 #: frappe/public/js/frappe/form/footer/form_timeline.js:686
 #: frappe/public/js/frappe/form/quick_entry.js:186
@@ -27198,10 +27181,10 @@ msgstr "Subota"
 #: frappe/public/js/frappe/widgets/base_widget.js:143
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:133
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:581
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:544
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:389
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:334
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:221
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:295
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:242
 #: frappe/public/js/workflow_builder/workflow_builder.bundle.js:33
 msgid "Save"
 msgstr "Spremi"
@@ -27227,7 +27210,7 @@ msgstr "Spremi Kao"
 msgid "Save Customizations"
 msgstr "Spremi Prilagođavanja"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:580
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:543
 msgid "Save Field as Snippet"
 msgstr "Spremi Polje kao Isječak"
 
@@ -27247,8 +27230,8 @@ msgstr "Spremi odjeljak ili polje kao isječak da biste ga ponovo koristili ovdj
 msgid "Save as Template"
 msgstr "Spremi kao Predložak"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:161
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:596
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:157
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:559
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:350
 #: frappe/public/js/print_format_builder/components/editor/SectionActions.vue:25
 msgid "Save as snippet"
@@ -27643,11 +27626,11 @@ msgstr "Sekundi"
 #. Option for the 'Snippet Type' (Select) field in DocType 'Print Format
 #. Snippet'
 #. Option for the 'Type' (Select) field in DocType 'Web Template'
-#: frappe/printing/doctype/print_format/print_format.py:333
+#: frappe/printing/doctype/print_format/print_format.py:249
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.json
 #: frappe/public/js/form_builder/components/Section.vue:267
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:679
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:99
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:664
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:104
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:3
 #: frappe/utils/typst_emitter.py:249
 #: frappe/website/doctype/web_template/web_template.json
@@ -27803,7 +27786,7 @@ msgstr "Viđeno prema Tabeli"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/printing/page/print/print.js:716
+#: frappe/printing/page/print/print.js:713
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_template_field/web_template_field.json
 msgid "Select"
@@ -27816,7 +27799,7 @@ msgstr "Odaberi"
 #: frappe/public/js/frappe/list/list_view.js:1256
 #: frappe/public/js/frappe/list/list_view.js:1325
 #: frappe/public/js/frappe/views/file/file_view.js:357
-#: frappe/public/js/frappe/views/reports/report_view.js:1719
+#: frappe/public/js/frappe/views/reports/report_view.js:1728
 msgid "Select All"
 msgstr "Odaberi sve"
 
@@ -27950,7 +27933,7 @@ msgid "Select Module"
 msgstr "Odaberi Modul"
 
 #: frappe/printing/page/print/print.js:203
-#: frappe/printing/page/print/print.js:699
+#: frappe/printing/page/print/print.js:696
 msgid "Select Network Printer"
 msgstr "Odaberi Mrežni Pisač"
 
@@ -28687,10 +28670,6 @@ msgstr "Postavi kao Standard"
 msgid "Set as Default Theme"
 msgstr "Postavi kao Standard Temu"
 
-#: frappe/public/js/frappe/utils/address_and_contact.js:178
-msgid "Set as Primary"
-msgstr "Postavi kao Primarni"
-
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:171
 msgid "Set as default"
 msgstr "Postavi kao Standard"
@@ -28806,10 +28785,6 @@ msgstr "Postavi put do funkcije s popisa dozvoljenih koja će vratiti podatke za
 "\"route_options\": {\"from_date\": \"2023-05-23\"},\n"
 "\"route\": [\"query-report\", \"Dopušteni dokumenti za korisnika\"]\n"
 "}</code></pre>"
-
-#: frappe/templates/emails/two_factor_setup.html:2
-msgid "Set up your authenticator app"
-msgstr "Postavi aplikaciju za autentifikaciju"
 
 #. Description of the 'Is App Disabled' (Check) field in DocType 'Custom
 #. DocPerm'
@@ -29295,7 +29270,7 @@ msgstr "Prikaži kao Kopija za"
 msgid "Show attachments"
 msgstr "Prikaži Priloge"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:73
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:50
 msgid "Show colon after labels"
 msgstr "Prikaži dvotačku nakon oznaka"
 
@@ -29626,9 +29601,9 @@ msgid "Site is running in read only mode for maintenance or site update, this ac
 msgstr "Stranica radi u načinu samo za čitanje radi održavanja ili ažuriranja stranice, ova radnja se trenutno ne može izvršiti. Molimo pokušajte ponovo kasnije."
 
 #: frappe/public/js/frappe/views/file/file_view.js:364
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:38
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:95
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:61
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:25
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:82
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:83
 msgid "Size"
 msgstr "Veličina"
 
@@ -29817,7 +29792,7 @@ msgstr "Tip Isječka"
 msgid "Snippet and more variables:  {0}"
 msgstr "Isječak i više varijabli:  {0}"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:564
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:527
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:372
 msgid "Snippet name"
 msgstr "Naziv Isječka"
@@ -29989,12 +29964,12 @@ msgstr "Naziv Izvora"
 msgid "Source Text"
 msgstr "Izvorni Tekst"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:163
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:150
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:153
 msgid "Space Between"
 msgstr "Razmak Između"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:165
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:152
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:154
 msgid "Space Evenly"
 msgstr "Ravnomjerno Razmakni"
@@ -30002,11 +29977,11 @@ msgstr "Ravnomjerno Razmakni"
 #. Option for the 'Type' (Select) field in DocType 'Workspace Sidebar Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/workspace/blocks/spacer.js:26
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:465
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:451
 msgid "Spacer"
 msgstr "Razmak"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:155
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:142
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:58
 msgid "Spacing"
 msgstr "Razmak"
@@ -30062,8 +30037,8 @@ msgstr "Podijeli po stranicama"
 msgid "Sr"
 msgstr "Red"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:650
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:663
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:613
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:626
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:350
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:362
 msgid "Sr No."
@@ -30277,7 +30252,7 @@ msgstr "Pokrenuto"
 msgid "Starting Frappe ..."
 msgstr "Pokreće se Frappe..."
 
-#: frappe/public/js/print_format_builder/stores/index.js:182
+#: frappe/public/js/print_format_builder/stores/index.js:176
 msgid "Starting from the default layout instead."
 msgstr "Umjesto toga, počevši od standard rasporeda."
 
@@ -30500,7 +30475,7 @@ msgstr "Ravne redove ključeva je lako pogoditi"
 msgid "Strength:"
 msgstr "Snaga:"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:313
+#: frappe/public/js/frappe/form/controls/text_editor.js:293
 msgid "Strikethrough"
 msgstr "Precrtano"
 
@@ -30520,7 +30495,7 @@ msgstr "Snažna"
 
 #. Label of the custom_css (Tab Break) field in DocType 'Web Page'
 #. Label of the style (Select) field in DocType 'Workflow State'
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:188
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:169
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:87
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:119
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:15
@@ -30722,7 +30697,7 @@ msgstr "Pošalji {0}"
 msgid "Submitting..."
 msgstr "Pošalji..."
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:325
+#: frappe/public/js/frappe/form/controls/text_editor.js:305
 msgid "Subscript"
 msgstr "Indeks"
 
@@ -30896,7 +30871,7 @@ msgstr "Sažetak"
 msgid "Sunday"
 msgstr "Nedjelja"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:326
+#: frappe/public/js/frappe/form/controls/text_editor.js:306
 msgid "Superscript"
 msgstr "Eksponent"
 
@@ -31053,7 +31028,7 @@ msgstr "Sistem"
 msgid "System Console"
 msgstr "Sistemska Konzola"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:421
+#: frappe/custom/doctype/custom_field/custom_field.py:423
 msgid "System Generated Fields can not be renamed"
 msgstr "Sistemski Izrađena Polja ne mogu se preimenovati"
 
@@ -31331,9 +31306,8 @@ msgstr "Oznaka Kartice"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/system_health_report_tables/system_health_report_tables.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:297
-#: frappe/public/js/frappe/form/controls/text_editor.js:333
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:96
+#: frappe/public/js/frappe/form/controls/text_editor.js:313
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:101
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:87
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:3
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -31377,7 +31351,7 @@ msgstr "HTML Tabele"
 msgid "Table MultiSelect"
 msgstr "Višestruki Odabir Tabele"
 
-#: frappe/desk/search.py:369
+#: frappe/desk/search.py:364
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Višestruki odabir tabele zahtijeva tabelu sa barem jednim poljem za vezu, ali nijedno nije pronađeno u {0}"
 
@@ -31465,7 +31439,7 @@ msgstr "ID zadatka je obavezan."
 msgid "Task is not queued or running"
 msgstr "Zadatak nije ni u redu ni u toku"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:322
+#: frappe/public/js/frappe/form/controls/text_editor.js:302
 msgid "Task list"
 msgstr "Lista zadataka"
 
@@ -31638,18 +31612,22 @@ msgstr "Tekstualni Sadržaj"
 msgid "Text Editor"
 msgstr "Uređivač Teksta"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:330
+#: frappe/public/js/frappe/form/controls/text_editor.js:310
 msgid "Text color"
 msgstr "Boja teksta"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:327
+#: frappe/public/js/frappe/form/controls/text_editor.js:307
 msgid "Text direction"
 msgstr "Smjer teksta"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:328
+#: frappe/public/js/frappe/form/controls/text_editor.js:308
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:155
 msgid "Text style"
 msgstr "Stil teksta"
+
+#: frappe/templates/emails/password_reset.html:9
+msgid "Thank you"
+msgstr "Hvala vam"
 
 #: frappe/www/contact.py:48
 msgid "Thank you for reaching out to us. We will get back to you at the earliest."
@@ -31828,11 +31806,11 @@ msgstr "Odabrani tip dokumenta je podređena tabela, tako da je obavezan tip nad
 msgid "The email button is enabled for the user in the document."
 msgstr "Dugme e-pošte je omogućeno za korisnika u dokumentu."
 
-#: frappe/desk/search.py:382
+#: frappe/desk/search.py:377
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "Polje {0} u {1} ne dozvoljava ignorisanje korisničkih dozvola"
 
-#: frappe/desk/search.py:397
+#: frappe/desk/search.py:392
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Polje {0} u {1} povezuje na {2}, a ne na {3}"
 
@@ -32068,11 +32046,7 @@ msgstr "Nema podataka za izvoz"
 msgid "There is no task called \"{}\""
 msgstr "Ne postoji zadatak pod nazivom \"{}\""
 
-#: frappe/templates/emails/administrator_logged_in.html:5
-msgid "There is nothing else you need to do."
-msgstr "Ne treba ništa više da uradiš."
-
-#: frappe/core/doctype/file/file.py:822 frappe/utils/file_manager.py:371
+#: frappe/core/doctype/file/file.py:814 frappe/utils/file_manager.py:371
 msgid "There is some problem with the file url: {0}"
 msgstr "Postoji neki problem sa urlom datoteke: {0}"
 
@@ -32120,7 +32094,7 @@ msgstr "Ova obavještenja će se pojaviti unutar upozorenja ispod navigacijske t
 msgid "These fields are used to provide resource server metadata to clients querying the \"well known protected resource\" end point."
 msgstr "Ova polja se koriste za pružanje metapodataka servera resursa klijentima koji upituju krajnju tačku \"dobro poznatog zaštićenog resursa\"."
 
-#: frappe/public/js/print_format_builder/stores/index.js:171
+#: frappe/public/js/print_format_builder/stores/index.js:165
 msgid "These fields no longer exist in the DocType and were removed from the layout: {0}"
 msgstr "Ova polja više ne postoje u DocType-u i uklonjena su iz rasporeda: {0}"
 
@@ -32165,7 +32139,7 @@ msgstr "Ova Oglasna Tabla će biti privatna"
 msgid "This Month"
 msgstr "Ovaj Mjesec"
 
-#: frappe/core/doctype/file/file.py:488
+#: frappe/core/doctype/file/file.py:479
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Ovaj PDF se ne može prenijeti jer sadrži nesiguran sadržaj."
 
@@ -32299,15 +32273,15 @@ msgstr "Ovo polje će se pojaviti samo ako ovdje definirani naziv polja ima vrij
 "eval:doc.myfield=='Moja Vrijednost'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:668
+#: frappe/core/doctype/file/file.py:659
 msgid "This file cannot be deleted as it is set in field {0} in row {1} of {2} {3}. Clear the field first."
-msgstr "Ova datoteka se ne može izbrisati jer je postavljena u polju {0} u redu {1} od {2} {3}. Prvo obriši polje."
+msgstr "Ova datoteka se ne može izbrisati jer je postavljena u polju {0} u redu {1} od {2} {3}. Prvo obrišite polje."
 
-#: frappe/core/doctype/file/file.py:664
+#: frappe/core/doctype/file/file.py:655
 msgid "This file cannot be deleted as it is set in field {0} of {1} {2}. Clear the field first."
 msgstr "Ova datoteka se ne može izbrisati jer je postavljena u polju {0} od {1} {2}. Prvo obriši polje."
 
-#: frappe/core/doctype/file/file.py:614
+#: frappe/core/doctype/file/file.py:605
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Ova je datoteka priložena zaštićenom dokumentu i ne može se izbrisati."
 
@@ -32997,7 +32971,7 @@ msgid "Toggle Required"
 msgstr "Preklopnik je obavezan"
 
 #: frappe/public/js/frappe/form/toolbar.js:492
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:50
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:58
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:46
 msgid "Toggle Sidebar"
 msgstr "Prebaci bočnu traku"
@@ -33064,7 +33038,7 @@ msgstr "Nedavno se prijavilo previše korisnika, pa je registracija onemogućena
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:429
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:111
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:79
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:25
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:28
 msgid "Top"
@@ -33088,7 +33062,7 @@ msgstr "Stavke Trake Vrha"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:120
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:88
 msgid "Top Center"
 msgstr "Vrh Centar"
 
@@ -33099,7 +33073,7 @@ msgstr "Najčešće Greške"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:119
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:87
 msgid "Top Left"
 msgstr "Vrh Lijevo"
 
@@ -33107,7 +33081,7 @@ msgstr "Vrh Lijevo"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:121
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:89
 msgid "Top Right"
 msgstr "Vrh Desno"
 
@@ -33487,7 +33461,7 @@ msgstr "Unesi Odgovor / Komentar"
 msgid "Type something in the search box to search"
 msgstr "Unesi nešto u polje za pretragu da pretražite"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:446
+#: frappe/public/js/frappe/form/controls/text_editor.js:426
 msgid "Type something..."
 msgstr "Upisi nešto..."
 
@@ -33731,7 +33705,7 @@ msgstr "Nije moguće poslati poštu jer nedostaje račun e-pošte. Postavi stand
 msgid "Unable to update event"
 msgstr "Nije moguće ažurirati događaj"
 
-#: frappe/core/doctype/file/file.py:578
+#: frappe/core/doctype/file/file.py:569
 msgid "Unable to write file format for {0}"
 msgstr "Nije moguće napisati format datoteke za {0}"
 
@@ -33748,7 +33722,7 @@ msgstr "Neuhvaćena Iznimka"
 msgid "Unchanged"
 msgstr "Nepromijenjeno"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:312
+#: frappe/public/js/frappe/form/controls/text_editor.js:292
 msgid "Underline"
 msgstr "Podcrtano"
 
@@ -34136,7 +34110,7 @@ msgstr "Učitaj Sliku"
 msgid "Upload Photo"
 msgstr "Otpremi Sliku"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:487
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:473
 msgid "Upload an image or use a URL"
 msgstr "Otpremi sliku ili koristi URL"
 
@@ -34576,15 +34550,11 @@ msgstr "Korisnik se može prijaviti koristeći E-poštu ili Broj Mobilnog Telefo
 msgid "User can login using Email id or User Name"
 msgstr "Korisnik se može prijaviti koristeći E-poštu ili Korisničko Ime"
 
-#: frappe/core/doctype/role/role.js:337
-msgid "User created."
-msgstr "Korisnik je izrađen."
-
-#: frappe/auth.py:187 frappe/utils/user.py:330
+#: frappe/auth.py:187 frappe/utils/user.py:309
 msgid "User does not exist"
 msgstr "Korisnik ne postoji"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:107
+#: frappe/core/doctype/user_invitation/user_invitation.py:103
 msgid "User is disabled"
 msgstr "Korisnik je onemogućen"
 
@@ -34786,8 +34756,8 @@ msgstr "Validnost"
 #: frappe/public/js/frappe/list/bulk_operations.js:357
 #: frappe/public/js/frappe/list/bulk_operations.js:433
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:4
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:73
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:196
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:60
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:177
 #: frappe/website/doctype/web_form/web_form.js:250
 #: frappe/website/doctype/web_form/web_form.js:324
 #: frappe/website/doctype/website_meta_tag/website_meta_tag.json
@@ -34815,7 +34785,7 @@ msgstr "Vrijednost Promijenjena"
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:136
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:104
 msgid "Value Color"
 msgstr "Boja Vrijednosti"
 
@@ -34834,7 +34804,7 @@ msgstr "Vrijednost Koju Treba Postaviti"
 msgid "Value Too Long"
 msgstr "Vrijednost je predugačka"
 
-#: frappe/model/base_document.py:1269 frappe/model/document.py:1216
+#: frappe/model/base_document.py:1271 frappe/model/document.py:1216
 msgid "Value cannot be changed for {0}"
 msgstr "Vrijednost se ne može promijeniti za {0}"
 
@@ -34938,7 +34908,7 @@ msgstr "Verdana"
 msgid "Verification"
 msgstr "Verifikacija"
 
-#: frappe/templates/includes/login/login.js:423
+#: frappe/templates/includes/login/login.js:423 frappe/twofactor.py:363
 msgid "Verification Code"
 msgstr "Verfikacijski Kod"
 
@@ -34990,7 +34960,7 @@ msgstr "Vertikalno (u fleksibilnom redu)"
 msgid "Vertical (subtle, underline, and right-attached browser-tab)"
 msgstr "Vertikalno (suptilno, podvučeno i kartica preglednika pričvršćena desno)"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:471
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:457
 msgid "Vertical whitespace"
 msgstr "Vertikalni razmak"
 
@@ -35158,7 +35128,7 @@ msgstr "Virtuelne tabele moraju biti virtuelna polja"
 #. Label of the visibility (Select) field in DocType 'Workspace Customization'
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/desk/doctype/workspace_customization/workspace_customization.json
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:204
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:185
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:123
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:242
 msgid "Visibility"
@@ -35848,7 +35818,7 @@ msgstr "Radni Tok"
 
 #. Name of a DocType
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:495
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:492
 msgid "Workflow Action"
 msgstr "Radnja Radnog Toka"
 
@@ -36337,7 +36307,7 @@ msgstr "Nije vam dozvoljeno uređivati izvještaj."
 #: frappe/core/doctype/data_import/exporter.py:132
 #: frappe/core/doctype/data_import/exporter.py:136
 #: frappe/desk/reportview.py:481 frappe/desk/reportview.py:484
-#: frappe/permissions.py:667
+#: frappe/permissions.py:658
 msgid "You are not allowed to export {} doctype"
 msgstr "Nije vam dozvoljeno da izvezete {} doctype"
 
@@ -36450,7 +36420,7 @@ msgstr "Možete nastaviti s introdukcijom nakon što istražite ovu stranicu"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Možete onemogućiti ovo {0} umjesto da ga obrišete."
 
-#: frappe/core/doctype/file/file.py:941
+#: frappe/core/doctype/file/file.py:933
 msgid "You can increase the limit from System Settings."
 msgstr "Ograničenje možete povećati u Postavkama Sistema."
 
@@ -36658,16 +36628,12 @@ msgstr "Uspješno ste odjavljeni"
 msgid "You have hit the row size limit on database table: {0}"
 msgstr "Dostigli ste ograničenje veličine reda u tabeli baze podataka: {0}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:398
-msgid "You have no new notifications"
-msgstr "Nemate novih obavještenja"
-
 #: frappe/public/js/frappe/form/grid.js:1492
 #: frappe/public/js/frappe/list/bulk_operations.js:451
 msgid "You have not entered a value. The field will be set to empty."
 msgstr "Niste unijeli vrijednost. Polje će biti prazno."
 
-#: frappe/twofactor.py:442
+#: frappe/twofactor.py:443
 msgid "You have to enable Two Factor Auth from System Settings."
 msgstr "Morate omogućiti Dvofaktorsku Autentifikaciju iz Postavki Sistema."
 
@@ -36686,10 +36652,6 @@ msgstr "Dosegli ste ograničenje zbog previše zahtjeva. Molimo pokušajte nakon
 #: frappe/public/js/frappe/form/footer/form_timeline.js:156
 msgid "You last edited this"
 msgstr "Zadnji put ste uređivali ovo"
-
-#: frappe/desk/form/activity.py:176
-msgid "You last edited this document"
-msgstr "Posljednji put ste uređivali ovaj dokument"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:445
 msgid "You must add atleast one link."
@@ -36857,7 +36819,7 @@ msgstr "Bit ćete preusmjereni na:"
 msgid "You're invited to join {0}"
 msgstr "Pozvani ste da se pridružite {0}"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:118
+#: frappe/core/doctype/user_invitation/user_invitation.py:114
 msgid "You've been invited to join {0}"
 msgstr "Pozvani ste da se pridružite {0}"
 
@@ -37007,7 +36969,7 @@ msgstr "Nula"
 msgid "Zero means send records updated at anytime"
 msgstr "Nula znači slanje zapisa ažuriranih u bilo koje vrijeme"
 
-#: frappe/core/doctype/file/file.py:716 frappe/core/doctype/file/file.py:734
+#: frappe/core/doctype/file/file.py:708 frappe/core/doctype/file/file.py:726
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Zip datoteka se raspakuje na veličinu veću od maksimalno dozvoljenih {0} MB"
 
@@ -37068,8 +37030,8 @@ msgstr "i još {0} više"
 msgid "ascending"
 msgstr "uzlazno"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:133
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:175
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:120
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:162
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:54
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:44
 msgid "auto"
@@ -37117,7 +37079,7 @@ msgstr "je otkazao ovaj dokument"
 msgid "card"
 msgstr "numerička Kartica"
 
-#: frappe/desk/form/activity.py:580
+#: frappe/desk/form/activity.py:443
 msgid "changed {0}"
 msgstr "promijenjeno {0}"
 
@@ -37414,8 +37376,6 @@ msgid "just now"
 msgstr "upravo sada"
 
 #: frappe/desk/desktop.py:236 frappe/desk/query_report.py:352
-#: frappe/utils/typst_emitter.py:618 frappe/utils/typst_emitter.py:832
-#: frappe/utils/typst_emitter.py:1050
 msgid "label"
 msgstr "oznaka"
 
@@ -37509,7 +37469,7 @@ msgid "number card"
 msgstr "numerička kartica"
 
 #: frappe/public/js/frappe/form/grid_pagination.js:118
-#: frappe/utils/print_format_generator.py:697 frappe/utils/typst_emitter.py:574
+#: frappe/utils/print_format_generator.py:559
 msgid "of"
 msgstr "od"
 
@@ -37928,7 +37888,7 @@ msgstr "vidžet"
 msgid "wkhtmltopdf"
 msgstr "wkhtmltopdf"
 
-#: frappe/printing/page/print/print.js:736
+#: frappe/printing/page/print/print.js:733
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (sa zakrpljenim qt-om)."
 
@@ -38259,7 +38219,7 @@ msgstr "{0} jednako je {1}"
 msgid "{0} failed"
 msgstr "{0} nije uspjelo"
 
-#: frappe/database/mariadb/schema.py:178 frappe/database/postgres/schema.py:375
+#: frappe/database/mariadb/schema.py:178 frappe/database/postgres/schema.py:356
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
 msgstr "Polje {0} ne može se postaviti kao jedinstveno u {1}, budući da postoje nejedinstvene vrijednosti"
 
@@ -38296,7 +38256,7 @@ msgstr "{0} je onemogućen"
 msgid "{0} has been enabled"
 msgstr "{0} je omogućen"
 
-#: frappe/printing/doctype/print_format/print_format.py:398
+#: frappe/printing/doctype/print_format/print_format.py:314
 msgid "{0} has changed since you opened it. Refresh to get the latest version."
 msgstr "{0} se promijenio od kada ste ga otvorili. Osvježite da biste dobili najnoviju verziju."
 
@@ -38349,7 +38309,7 @@ msgstr "{0} je podređen {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} je obavezno polje"
 
-#: frappe/core/doctype/file/file.py:729
+#: frappe/core/doctype/file/file.py:721
 msgid "{0} is a not a valid zip file"
 msgstr "{0} nije važeća zip datoteka"
 
@@ -38396,8 +38356,8 @@ msgstr "{0} je onemogućen"
 msgid "{0} is empty — click to add"
 msgstr "{0} je prazno — kliknite da dodate"
 
-#: frappe/public/js/frappe/form/controls/link.js:672
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:691
 msgid "{0} is enabled"
 msgstr "{0} je omogućen"
 
@@ -38441,7 +38401,7 @@ msgstr "{0} nije klasični format ispisa"
 msgid "{0} is not a customization doctype."
 msgstr "{0} nije doctype za prilagođavanje."
 
-#: frappe/public/js/frappe/form/controls/link.js:745
+#: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is not a descendant of {1}"
 msgstr "{0} nije podređen {1}"
 
@@ -38486,7 +38446,7 @@ msgstr "{0} nije ispravan broj telefona"
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
 msgstr "{0} nije važeće Stanje Radnog Toka. Ažuriraj Radni Tok i pokušaj ponovo."
 
-#: frappe/printing/doctype/print_format/print_format.py:255
+#: frappe/printing/doctype/print_format/print_format.py:171
 msgid "{0} is not a valid condition: {1}"
 msgstr "{0} nije važeći uslov: {1}"
 
@@ -38494,11 +38454,11 @@ msgstr "{0} nije važeći uslov: {1}"
 msgid "{0} is not a valid field of {1}"
 msgstr "{0} nije važeće polje {1}"
 
-#: frappe/permissions.py:859
+#: frappe/permissions.py:850
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0} nije važeći nadređeni DocType za {1}"
 
-#: frappe/permissions.py:879
+#: frappe/permissions.py:870
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0} nije važeće nadređeno polje za {1}"
 
@@ -38506,11 +38466,11 @@ msgstr "{0} nije važeće nadređeno polje za {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} nije važeći format izvještaja. Format izvještaja bi trebao biti jedan od sljedećih {1}"
 
-#: frappe/core/doctype/file/file.py:695
+#: frappe/core/doctype/file/file.py:687
 msgid "{0} is not a zip file"
 msgstr "{0} nije zip datoteka"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:195
+#: frappe/core/doctype/user_invitation/user_invitation.py:185
 msgid "{0} is not an allowed role for {1}"
 msgstr "{0} nije dozvoljena uloga za {1}"
 
@@ -38545,7 +38505,7 @@ msgstr "{0} nije jedno od {1}"
 msgid "{0} is not set"
 msgstr "{0} nije postavljeno"
 
-#: frappe/printing/doctype/print_format/print_format.py:455
+#: frappe/printing/doctype/print_format/print_format.py:371
 msgid "{0} is now default print format for {1} doctype"
 msgstr "{0} je sada standardi format ispisivanja za {1} tip dokumenta"
 
@@ -38566,7 +38526,7 @@ msgstr "{0} je jedan od {1}"
 #: frappe/model/naming.py:227
 #: frappe/printing/doctype/print_format/print_format.py:146
 #: frappe/printing/doctype/print_format/print_format.py:149
-#: frappe/utils/csvutils.py:188
+#: frappe/utils/csvutils.py:157
 msgid "{0} is required"
 msgstr "{0} je obavezan"
 
@@ -38649,7 +38609,7 @@ msgstr "{0} mjeseci prije"
 msgid "{0} must be a doctype name in a {1} filter."
 msgstr "{0} mora biti doctype naziv u filteru {1}."
 
-#: frappe/printing/doctype/print_format/print_format.py:264
+#: frappe/printing/doctype/print_format/print_format.py:180
 msgid "{0} must be a hex color code like #1a5fb4"
 msgstr "{0} mora biti heksadecimalni kod boje, kao što je #1a5fb4"
 
@@ -38669,7 +38629,7 @@ msgstr "{0} mora biti jednako '{1}'"
 msgid "{0} must be none of {1}"
 msgstr "{0} ne smije biti ni jedna od {1}"
 
-#: frappe/model/document.py:2137 frappe/utils/csvutils.py:193
+#: frappe/model/document.py:2137 frappe/utils/csvutils.py:162
 msgid "{0} must be one of {1}"
 msgstr "{0} mora biti jedan od {1}"
 
@@ -38900,7 +38860,7 @@ msgstr "{0} w"
 msgid "{0} wants to access your account"
 msgstr "{0} želi pristupiti vašem računu"
 
-#: frappe/printing/doctype/print_format/print_format.py:294
+#: frappe/printing/doctype/print_format/print_format.py:210
 msgid "{0} was the default print format for {1}. Since it is now disabled, it has been removed as the default."
 msgstr "{0} je biostandardi format ispisa za {1}. Budući da je sada onemogućen, uklonjen je kao standard format."
 
@@ -38948,7 +38908,7 @@ msgstr "{0} {1} ne postoji, odaberi novi cilj za spajanje"
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} je povezan sa sljedećim podesenim dokumentima: {2}"
 
-#: frappe/model/document.py:547 frappe/permissions.py:619
+#: frappe/model/document.py:547 frappe/permissions.py:610
 msgid "{0} {1} not found"
 msgstr "{0} {1} nije pronađeno"
 

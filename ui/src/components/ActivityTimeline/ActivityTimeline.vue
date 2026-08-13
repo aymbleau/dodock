@@ -7,43 +7,32 @@
 			<div v-if="loading && !activities.length" class="flex justify-center py-8">
 				<LoadingIndicator class="size-5 text-ink-gray-5" />
 			</div>
-			<template v-else-if="!activities.length">
-				<slot name="empty">
-					<div class="flex flex-col items-center justify-center gap-3 py-8">
-						<LucideActivity class="h-7 w-7 text-ink-gray-4" />
-						<span class="text-md font-medium text-ink-gray-8">No activity yet</span>
-					</div>
-				</slot>
-			</template>
-			<div v-else class="activities flex flex-col gap-2 mt-2" :tabindex="0">
-				<!-- LoadMore for Pagination -->
-				<div
-					v-if="showLoadMoreButton && !loadMoreAtBottom"
-					class="mb-1 flex w-full justify-center"
-				>
-					<LoadMore />
-				</div>
-				<div
-					v-for="(activity, i) in displayActivities"
-					:key="getKey(activity, i)"
-					:id="getKey(activity, i)"
-					class="activity"
-				>
-					<!-- minmax 0: lets the content column shrink so inner truncation can engage -->
-					<div class="grid w-full grid-cols-[30px_minmax(0,_1fr)] gap-2 px-6 md:px-0">
-						<!-- gutter column: vertical connector line + icon/avatar -->
+			<div
+				v-for="(activity, i) in displayActivities"
+				:key="getKey(activity, i)"
+				:id="getKey(activity, i)"
+				class="activity"
+			>
+				<div class="grid w-full grid-cols-[30px_minmax(auto,_1fr)] gap-2 px-6 md:px-0">
+					<!-- gutter column: vertical connector line + icon/avatar -->
+					<div
+						class="relative flex justify-center after:absolute after:start-[50%] after:z-0 after:border-s after:border-outline-elevation-2"
+						:class="
+							activity.type === 'load_more'
+								? 'after:-top-2 after:h-[calc(100%+1rem)]'
+								: [
+										i != displayActivities.length - 1 && 'after:h-full',
+										isOneLinerActivity(activity)
+											? 'after:top-6'
+											: 'after:top-3',
+								  ]
+						"
+					>
+						<!-- load_more has no gutter icon — the connector line passes straight through -->
 						<div
-							class="relative flex justify-center after:absolute after:start-[calc(50%-0.5px)] after:z-0 after:border-s after:border-outline-elevation-2"
-							:class="
-								activity.type === 'load_more'
-									? 'after:-top-2 after:h-[calc(100%+1rem)]'
-									: [
-											i != displayActivities.length - 1 && 'after:h-full',
-											isOneLinerActivity(activity)
-												? 'after:top-6'
-												: 'after:top-3',
-									  ]
-							"
+							v-if="activity.type !== 'load_more'"
+							class="relative z-10 flex items-center justify-center self-start bg-surface-base"
+							:class="[isAvatarActivity(activity) ? 'h-10' : 'h-6 w-6 rounded-full']"
 						>
 							<!-- load_more has no gutter icon — the connector line passes straight through -->
 							<div
@@ -156,7 +145,7 @@ const isPagedRow = computed(
 	() => props.paginate?.isPagedRow ?? ((a: Activity | CustomActivity) => a.type === "email")
 );
 
-// Rows to render: the feed, plus an in-feed load_more row above the oldest paged row.
+// Rows to render: the raw feed, plus an in-feed load_more row above the oldest paged row.
 const displayActivities = computed<Array<Activity | CustomActivity>>(() => {
 	// grouped here, over the final rendered feed — a visible row between two saves
 	// splits the fold, so summaries never reorder against comments/calls

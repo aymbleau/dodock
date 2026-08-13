@@ -176,8 +176,8 @@ def get_bootinfo():
 	bootinfo.desktop_icon_style = get_icon_style() or "Subtle"
 	bootinfo.desktop_page = get_desktop_page()
 	bootinfo.custom_icons = get_symbols()
-	# if bootinfo.is_fc_site: @dokos
-	# 	bootinfo.site_info = current_site_info()
+	if bootinfo.is_fc_site:
+		bootinfo.site_info = current_site_info()
 	return bootinfo
 
 

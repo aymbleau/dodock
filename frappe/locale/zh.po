@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-08-23 09:39+0000\n"
-"PO-Revision-Date: 2026-08-23 21:22\n"
+"POT-Creation-Date: 2026-08-09 09:44+0000\n"
+"PO-Revision-Date: 2026-08-11 18:23\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Chinese Simplified\n"
 "MIME-Version: 1.0\n"
@@ -212,7 +212,7 @@ msgstr ""
 msgid "1 Report"
 msgstr "1个报表"
 
-#: frappe/tests/test_utils.py:1061
+#: frappe/tests/test_utils.py:1042
 msgid "1 day ago"
 msgstr "1天前"
 
@@ -221,17 +221,17 @@ msgid "1 hour"
 msgstr "1小时"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:1059
+#: frappe/tests/test_utils.py:1040
 msgid "1 hour ago"
 msgstr "1小时前"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:1057
+#: frappe/tests/test_utils.py:1038
 msgid "1 minute ago"
 msgstr "1分钟前"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:1065
+#: frappe/tests/test_utils.py:1046
 msgid "1 month ago"
 msgstr "一个月前"
 
@@ -261,7 +261,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 行至 {0}"
 
-#: frappe/tests/test_utils.py:1056
+#: frappe/tests/test_utils.py:1037
 msgid "1 second ago"
 msgstr "1秒前"
 
@@ -270,32 +270,32 @@ msgid "1 tree structure warning found."
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:1063
+#: frappe/tests/test_utils.py:1044
 msgid "1 week ago"
 msgstr "一周前"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:1067
+#: frappe/tests/test_utils.py:1048
 msgid "1 year ago"
 msgstr "一年前"
 
-#: frappe/tests/test_utils.py:1060
+#: frappe/tests/test_utils.py:1041
 msgid "2 hours ago"
 msgstr "2小时前"
 
-#: frappe/tests/test_utils.py:1066
+#: frappe/tests/test_utils.py:1047
 msgid "2 months ago"
 msgstr "2个月前"
 
-#: frappe/tests/test_utils.py:1064
+#: frappe/tests/test_utils.py:1045
 msgid "2 weeks ago"
 msgstr "2周前"
 
-#: frappe/tests/test_utils.py:1068
+#: frappe/tests/test_utils.py:1049
 msgid "2 years ago"
 msgstr "2年前"
 
-#: frappe/tests/test_utils.py:1058
+#: frappe/tests/test_utils.py:1039
 msgid "3 minutes ago"
 msgstr "3分钟前"
 
@@ -311,7 +311,7 @@ msgstr "4小时"
 msgid "5 Records"
 msgstr "5笔记录"
 
-#: frappe/tests/test_utils.py:1062
+#: frappe/tests/test_utils.py:1043
 msgid "5 days ago"
 msgstr "5天前"
 
@@ -742,7 +742,7 @@ msgstr "<p>要与上述 HTML 交互，您必须使用 `root_element` 作为父�
 "some_class_element.textContent = \"New content\";\n"
 "</code></pre>"
 
-#: frappe/twofactor.py:456
+#: frappe/twofactor.py:457
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
 msgstr "<p>您在{0}的OTP密钥已被重置。若非您本人操作，请立即联系系统管理员。</p>"
 
@@ -857,7 +857,7 @@ msgstr ""
 
 #: frappe/custom/doctype/custom_field/custom_field.py:186
 msgid "A field with the name {0} already exists in {1}"
-msgstr "字段{0}已在{1}中存在"
+msgstr ""
 
 #: frappe/core/doctype/file/file.py:352
 msgid "A file with same name {} already exists"
@@ -928,7 +928,7 @@ msgstr "客户端软件的版本标识符字符串。\n"
 
 #: frappe/utils/password_strength.py:169
 msgid "A word by itself is easy to guess."
-msgstr "很容易猜到的一个字"
+msgstr ""
 
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -1416,9 +1416,9 @@ msgstr "添加子项"
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
 #: frappe/public/js/frappe/views/reports/query_report.js:2081
 #: frappe/public/js/frappe/views/reports/query_report.js:2084
-#: frappe/public/js/frappe/views/reports/report_view.js:373
-#: frappe/public/js/frappe/views/reports/report_view.js:398
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:620
+#: frappe/public/js/frappe/views/reports/report_view.js:372
+#: frappe/public/js/frappe/views/reports/report_view.js:397
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:583
 msgid "Add Column"
 msgstr "添加列"
 
@@ -2009,10 +2009,10 @@ msgstr "别名必须为字符串"
 #. Label of the footer_align (Select) field in DocType 'Letter Head'
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/public/js/print_format_builder/components/inspector/BulkPropertiesPanel.vue:6
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:49
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:120
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:149
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:49
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:36
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:107
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:136
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:71
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:71
 msgid "Align"
 msgstr "对齐方式"
@@ -2045,7 +2045,7 @@ msgstr ""
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:332
+#: frappe/public/js/frappe/form/controls/text_editor.js:312
 msgid "Alignment"
 msgstr "对齐方式"
 
@@ -2787,6 +2787,10 @@ msgstr "另一个交易正在进行中。请稍后再试。"
 msgid "Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label."
 msgstr ""
 
+#: frappe/public/js/frappe/widgets/widget_dialog.js:154
+msgid "Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label."
+msgstr ""
+
 #: frappe/model/rename_doc.py:369
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "具有相同名称{1}的{0}已存在，请更名。"
@@ -2854,6 +2858,10 @@ msgstr "应用名称（客户端名称）"
 msgid "App frappe cannot be disabled"
 msgstr ""
 
+#: frappe/installer.py:475
+msgid "App frappe cannot be disabled"
+msgstr ""
+
 #: frappe/integrations/frappe_providers/cloud_marketplace.py:108
 msgid "App name is required."
 msgstr ""
@@ -2883,6 +2891,10 @@ msgstr ""
 #: frappe/utils/__init__.py:1248
 msgid "App {0} is not installed"
 msgstr "未安装应用程序{0}"
+
+#: frappe/apps.py:117
+msgid "App {} is disabled on this site"
+msgstr ""
 
 #: frappe/apps.py:117
 msgid "App {} is disabled on this site"
@@ -2958,11 +2970,15 @@ msgstr "应用名称"
 msgid "Application Version"
 msgstr "应用版本"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:208
+#: frappe/core/doctype/user_invitation/user_invitation.py:198
 msgid "Application is not installed"
 msgstr "应用未安装"
 
 #: frappe/public/js/print_format_builder/stores/index.js:255
+msgid "Applied"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/stores/index.js:248
 msgid "Applied"
 msgstr ""
 
@@ -3056,6 +3072,10 @@ msgstr "申请：{0}"
 msgid "Applying…"
 msgstr ""
 
+#: frappe/public/js/print_format_builder/stores/index.js:219
+msgid "Applying…"
+msgstr ""
+
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py:117
 msgid "Approval Required"
 msgstr "需要审批"
@@ -3071,6 +3091,11 @@ msgstr "需要审批"
 #: frappe/website/js/website.js:631
 msgid "Apps"
 msgstr "应用"
+
+#. Label of the apps_involved (Data) field in DocType 'Recorder'
+#: frappe/core/doctype/recorder/recorder.json
+msgid "Apps Involved"
+msgstr ""
 
 #. Label of the apps_involved (Data) field in DocType 'Recorder'
 #: frappe/core/doctype/recorder/recorder.json
@@ -3488,7 +3513,7 @@ msgstr "附件"
 msgid "Attachment Gallery"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1823 frappe/desk/form/load.py:221
+#: frappe/core/doctype/doctype/doctype.py:1823 frappe/desk/form/load.py:213
 msgid "Attachment Gallery filters must target File."
 msgstr ""
 
@@ -3499,7 +3524,7 @@ msgstr ""
 msgid "Attachment Limit (MB)"
 msgstr "附件大小限制(MB)"
 
-#: frappe/core/doctype/file/file.py:430
+#: frappe/core/doctype/file/file.py:421
 #: frappe/public/js/frappe/form/sidebar/attachments.js:40
 msgid "Attachment Limit Reached"
 msgstr "已达到附件限制"
@@ -3779,7 +3804,7 @@ msgstr "自动关注你创建的单据"
 
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:244
 msgid "Auto repeat failed. Please enable auto repeat after fixing the issues."
-msgstr "自动重复失败。请在解决问题后重新启用自动重复。"
+msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
@@ -4050,7 +4075,7 @@ msgid "Background Task {0} not found"
 msgstr ""
 
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:36
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:760
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:748
 msgid "Background Tasks"
 msgstr ""
 
@@ -4064,6 +4089,10 @@ msgid "Background Workers"
 msgstr "后台进程"
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:331
+msgid "Background color"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:311
 msgid "Background color"
 msgstr ""
 
@@ -4340,6 +4369,10 @@ msgstr "锁定模块"
 msgid "Blockquote"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:295
+msgid "Blockquote"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:411
 msgid "Blocks"
 msgstr ""
@@ -4363,7 +4396,7 @@ msgstr ""
 #: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:310
+#: frappe/public/js/frappe/form/controls/text_editor.js:290
 msgid "Bold"
 msgstr "粗体字显示"
 
@@ -4387,7 +4420,7 @@ msgstr "登录名和密码必填"
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:438
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:112
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:80
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:30
 msgid "Bottom"
 msgstr "底部"
@@ -4396,13 +4429,13 @@ msgstr "底部"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:123
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:91
 msgid "Bottom Center"
 msgstr "底部中间"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:122
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:90
 msgid "Bottom Left"
 msgstr "底部左侧"
 
@@ -4410,7 +4443,7 @@ msgstr "底部左侧"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:124
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:92
 msgid "Bottom Right"
 msgstr "底部右侧"
 
@@ -4548,6 +4581,10 @@ msgid "Bulk {0} is enqueued in background."
 msgstr "批量{0}已加入后台队列。"
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:321
+msgid "Bullet list"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:301
 msgid "Bullet list"
 msgstr ""
 
@@ -4721,7 +4758,7 @@ msgstr "日历名称"
 #. Name of a DocType
 #: frappe/desk/doctype/calendar_view/calendar_view.json
 #: frappe/public/js/frappe/list/base_list.js:224
-#: frappe/public/js/frappe/views/calendar/calendar.js:223
+#: frappe/public/js/frappe/views/calendar/calendar.js:218
 msgid "Calendar View"
 msgstr "日历视图"
 
@@ -4782,7 +4819,7 @@ msgstr "促销活动"
 msgid "Campaign Description (Optional)"
 msgstr "活动描述（可选）"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:423
+#: frappe/custom/doctype/custom_field/custom_field.py:425
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "无法重命名，因为列{0}已存在于文档类型中。"
 
@@ -4917,7 +4954,7 @@ msgstr "无法删除"
 msgid "Cannot Update After Submit"
 msgstr "不允许提交后修改"
 
-#: frappe/core/doctype/file/file.py:825
+#: frappe/core/doctype/file/file.py:817
 msgid "Cannot access file path {0}"
 msgstr "无法访问文件路径{0}"
 
@@ -4949,7 +4986,7 @@ msgstr "无法将文档状态从1（已提交）更改为0（草稿）"
 msgid "Cannot change docstatus of non submittable doctype {0}"
 msgstr "无法更改不可提交的单据类型 {0} 的 docstatus"
 
-#: frappe/database/mariadb/schema.py:189 frappe/database/postgres/schema.py:381
+#: frappe/database/mariadb/schema.py:189 frappe/database/postgres/schema.py:362
 msgid "Cannot change field type in {0}: some existing values cannot be converted to the new type"
 msgstr ""
 
@@ -5073,11 +5110,11 @@ msgstr ""
 msgid "Cannot find file {} on disk"
 msgstr "无法在磁盘上找到文件{}"
 
-#: frappe/core/doctype/file/file.py:761
+#: frappe/core/doctype/file/file.py:753
 msgid "Cannot get file contents of a Folder"
 msgstr "无法获取文件夹内容"
 
-#: frappe/printing/page/print/print.js:984
+#: frappe/printing/page/print/print.js:981
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "不能将多个打印机映射到单个打印格式。"
 
@@ -5094,6 +5131,10 @@ msgid "Cannot map because following condition fails:"
 msgstr "无法对应，因为以下条件失败："
 
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:226
+msgid "Cannot modify a job of a disabled app"
+msgstr ""
+
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:221
 msgid "Cannot modify a job of a disabled app"
 msgstr ""
 
@@ -5468,7 +5509,7 @@ msgstr "选择一个模板或输入文字"
 #: frappe/public/js/form_builder/components/controls/DataControl.vue:18
 #: frappe/public/js/frappe/form/controls/color.js:5
 msgid "Choose a color"
-msgstr "选择颜色"
+msgstr ""
 
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSetup.vue:7
 msgid "Choose a starting point for your print format."
@@ -5491,18 +5532,6 @@ msgstr ""
 
 #: frappe/desk/doctype/notification_settings/notification_settings.js:45
 msgid "Choose which notification types are emailed to you. Unchecked types still show as in-app notifications."
-msgstr ""
-
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:10
-msgid "Chromium"
-msgstr ""
-
-#: frappe/utils/print_format_generator.py:423
-msgid "Chromium renderer unavailable"
-msgstr ""
-
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:19
-msgid "Chromium unavailable: this format uses a Typst block."
 msgstr ""
 
 #: frappe/core/doctype/data_import/importer.py:1109
@@ -5830,6 +5859,10 @@ msgid "Code Editor Type"
 msgstr "代码编辑器类型"
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:316
+msgid "Code block"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:296
 msgid "Code block"
 msgstr ""
 
@@ -6327,7 +6360,7 @@ msgstr "列设置"
 msgid "Configure Recorder"
 msgstr "配置记录器"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:614
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:577
 msgid "Configure columns for {0}"
 msgstr "为{0}配置列"
 
@@ -6679,7 +6712,7 @@ msgstr ""
 msgid "Controls whether new users can sign up using this Social Login Key. If unset, Website Settings is respected."
 msgstr "控制是否允许新用户使用此社交登录密钥注册。若未设置，则遵循网站设置。"
 
-#: frappe/public/js/print_format_builder/stores/index.js:167
+#: frappe/public/js/print_format_builder/stores/index.js:161
 msgid "Converted from the old Print Format Builder"
 msgstr ""
 
@@ -6691,9 +6724,9 @@ msgstr "复制到剪贴板。"
 msgid "Copied {0} {1} to clipboard"
 msgstr "已复制 {0} {1} 到剪贴板"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:143
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:243
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:590
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:139
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:232
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:553
 msgid "Copy"
 msgstr ""
 
@@ -6754,7 +6787,7 @@ msgstr "不能定制系统核心单据类型。"
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "核心模块{0}无法在全局搜索中查找。"
 
-#: frappe/printing/page/print/print.js:734
+#: frappe/printing/page/print/print.js:731
 msgid "Correct version :"
 msgstr "正确版本："
 
@@ -6762,7 +6795,7 @@ msgstr "正确版本："
 msgid "Could not connect to outgoing email server"
 msgstr "无法连接到外发邮件服务器"
 
-#: frappe/public/js/print_format_builder/stores/index.js:180
+#: frappe/public/js/print_format_builder/stores/index.js:174
 msgid "Could not convert this print format"
 msgstr ""
 
@@ -6983,7 +7016,7 @@ msgstr ""
 msgid "Create Log"
 msgstr "创建日志"
 
-#: frappe/public/js/frappe/views/treeview.js:422
+#: frappe/public/js/frappe/views/treeview.js:396
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:41
 msgid "Create New"
 msgstr "新建"
@@ -7248,7 +7281,6 @@ msgstr ""
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 #: frappe/printing/doctype/print_settings/print_settings.json
-#: frappe/public/js/frappe/form/controls/icon.js:27
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:138
 #: frappe/public/js/frappe/form/reminders.js:20
 #: frappe/public/js/frappe/views/workspace/workspace.js:509
@@ -7260,6 +7292,10 @@ msgstr "自定义"
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Custom Base URL"
 msgstr "自定义基准网址"
+
+#: frappe/desk/doctype/workspace/workspace.py:172
+msgid "Custom Block"
+msgstr ""
 
 #: frappe/desk/doctype/workspace/workspace.py:172
 msgid "Custom Block"
@@ -7282,7 +7318,7 @@ msgstr "自定义块"
 #. Label of the custom_css (Code) field in DocType 'Web Form'
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:201
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:182
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:239
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Custom CSS"
@@ -7329,11 +7365,11 @@ msgstr "自定义字段"
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "自定义字段{0}由管理员创建，仅能通过管理员账户删除。"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:290
+#: frappe/custom/doctype/custom_field/custom_field.py:292
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "自定义字段只能添加到标准DocType。"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:287
+#: frappe/custom/doctype/custom_field/custom_field.py:289
 msgid "Custom Fields cannot be added to core DocTypes."
 msgstr "自定义字段无法添加到核心DocType。"
 
@@ -7358,7 +7394,7 @@ msgstr "自定义群组搜索"
 msgid "Custom Group Search if filled needs to contain the user placeholder {0}, eg uid={0},ou=users,dc=example,dc=com"
 msgstr "若填写自定义群组搜索，需包含用户占位符{0}，例如uid={0},ou=users,dc=example,dc=com"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:455
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:442
 msgid "Custom HTML"
 msgstr "自定义HTML"
 
@@ -7446,7 +7482,7 @@ msgstr "翻译定制"
 msgid "Custom block"
 msgstr ""
 
-#: frappe/custom/doctype/custom_field/custom_field.py:436
+#: frappe/custom/doctype/custom_field/custom_field.py:438
 msgid "Custom field renamed to {0} successfully."
 msgstr "已成功将自定义字段更名为{0}"
 
@@ -7585,7 +7621,7 @@ msgstr "倒序"
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "DLE"
-msgstr "数据列表编辑器"
+msgstr ""
 
 #: frappe/templates/print_format/print_format.html:63
 #: frappe/templates/print_formats/standard_macros.html:215
@@ -7987,6 +8023,10 @@ msgstr "小数分隔符必须为单个字符"
 msgid "Decrease indent"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:304
+msgid "Decrease indent"
+msgstr ""
+
 #. Label of the default (Small Text) field in DocType 'DocField'
 #. Option for the 'Button Color' (Select) field in DocType 'DocField'
 #. Label of the default (Small Text) field in DocType 'Report Filter'
@@ -8005,8 +8045,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:40
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:169
 #: frappe/public/js/frappe/list/list_view_select.js:319
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:31
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:106
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:8
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:74
 #: frappe/public/js/print_format_builder/components/inspector/ColorField.vue:28
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:153
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:228
@@ -8266,7 +8306,7 @@ msgstr "已逾期"
 #: frappe/public/js/frappe/views/treeview.js:373
 #: frappe/public/js/frappe/views/workspace/workspace.js:564
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:604
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:567
 #: frappe/templates/discussions/reply_card.html:35
 #: frappe/templates/discussions/reply_section.html:29
 msgid "Delete"
@@ -8418,7 +8458,7 @@ msgstr ""
 msgid "Delete the <b>{0}</b> workspace? This cannot be undone."
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:507
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:493
 msgid "Delete the snippet '{0}'?"
 msgstr ""
 
@@ -8473,6 +8513,10 @@ msgstr "已删除单据(垃圾桶)"
 #: frappe/core/doctype/deleted_document/deleted_document.json
 msgid "Deleted Name"
 msgstr "删除名称"
+
+#: frappe/desk/reportview.py:876
+msgid "Deleted {0} records from {1} doctype"
+msgstr ""
 
 #: frappe/desk/reportview.py:876
 msgid "Deleted {0} records from {1} doctype"
@@ -8826,6 +8870,16 @@ msgstr ""
 msgid "Disable Application"
 msgstr ""
 
+#: frappe/core/doctype/installed_applications/installed_applications.js:73
+msgid "Disable <b>{0}</b> on this site? It keeps its data, but stops taking effect."
+msgstr ""
+
+#. Label of the disable_application (Button) field in DocType 'Installed
+#. Application'
+#: frappe/core/doctype/installed_application/installed_application.json
+msgid "Disable Application"
+msgstr ""
+
 #. Label of the disable_auto_refresh (Check) field in DocType 'List View
 #. Settings'
 #: frappe/desk/doctype/list_view_settings/list_view_settings.json
@@ -8974,8 +9028,8 @@ msgstr "禁用自动回复"
 msgid "Disabled options (a page-size picker)"
 msgstr ""
 
-#: frappe/desk/page/desktop/desktop.html:56
-#: frappe/desk/page/desktop/desktop_icons.html:46
+#: frappe/desk/page/desktop/desktop.html:71
+#: frappe/desk/page/desktop/desktop_icons.html:61
 #: frappe/public/js/frappe/form/toolbar.js:399
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:812
@@ -9001,6 +9055,14 @@ msgstr ""
 msgid "Discard your unapplied changes and go back to what this format prints?"
 msgstr ""
 
+#: frappe/public/js/print_format_builder/print_format_builder.bundle.js:28
+msgid "Discard Draft"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/print_format_builder.bundle.js:30
+msgid "Discard your unapplied changes and go back to what this format prints?"
+msgstr ""
+
 #: frappe/public/js/frappe/form/form.js:1012
 msgid "Discard {0}"
 msgstr "放弃 {0}"
@@ -9014,6 +9076,10 @@ msgid "Discarded"
 msgstr "已放弃"
 
 #: frappe/public/js/print_format_builder/stores/index.js:267
+msgid "Discarding…"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/stores/index.js:260
 msgid "Discarding…"
 msgstr ""
 
@@ -9091,7 +9157,7 @@ msgstr ""
 msgid "Display the search bar in the navigation area for quick access."
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:474
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:460
 msgid "Divider"
 msgstr "分隔线"
 
@@ -9207,7 +9273,7 @@ msgstr "以下状态的文档状态已更改：<br><strong>{0}</strong><br>\n"
 #: frappe/core/doctype/module_def/module_def.json
 #: frappe/core/doctype/permission_inspector/permission_inspector.json
 #: frappe/core/doctype/recorder_event/recorder_event.json
-#: frappe/core/doctype/role/role.js:462
+#: frappe/core/doctype/role/role.js:348
 #: frappe/core/doctype/version/version.json
 #: frappe/core/page/permission_manager/permission_manager.js:701
 #: frappe/core/report/permitted_documents_for_user/permitted_documents_for_user.js:15
@@ -9425,6 +9491,10 @@ msgstr "单据"
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Document Actions"
 msgstr "单据操作"
+
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:44
+msgid "Document Fields"
+msgstr ""
 
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:44
 msgid "Document Fields"
@@ -9947,6 +10017,19 @@ msgstr ""
 msgid "Draft discarded"
 msgstr ""
 
+#. Label of the draft_data (Code) field in DocType 'Print Format'
+#: frappe/printing/doctype/print_format/print_format.json
+msgid "Draft Data"
+msgstr ""
+
+#: frappe/printing/doctype/print_format/print_format.py:295
+msgid "Draft data must be an object"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/stores/index.js:277
+msgid "Draft discarded"
+msgstr ""
+
 #: frappe/public/js/frappe/views/workspace/blocks/header.js:46
 #: frappe/public/js/frappe/views/workspace/blocks/paragraph.js:136
 #: frappe/public/js/frappe/views/workspace/blocks/spacer.js:44
@@ -10032,9 +10115,9 @@ msgstr "到期日基于"
 #: frappe/public/js/frappe/form/grid_row_form.js:60
 #: frappe/public/js/frappe/form/toolbar.js:452
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:68
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:152
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:252
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:592
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:148
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:241
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:555
 msgid "Duplicate"
 msgstr "复制"
 
@@ -10100,6 +10183,11 @@ msgstr "复制 {0} 行"
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Duration"
 msgstr "时长(分）"
+
+#. Label of the duration (Float) field in DocType 'Recorder Event'
+#: frappe/core/doctype/recorder_event/recorder_event.json
+msgid "Duration (ms)"
+msgstr ""
 
 #. Label of the duration (Float) field in DocType 'Recorder Event'
 #: frappe/core/doctype/recorder_event/recorder_event.json
@@ -10193,6 +10281,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/footer/form_timeline.js:678
 #: frappe/public/js/frappe/form/footer/form_timeline.js:686
 #: frappe/public/js/frappe/form/grid.js:124
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:221
 #: frappe/public/js/frappe/form/toolbar.js:822
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:64
@@ -10270,11 +10360,11 @@ msgstr "编辑格式"
 msgid "Edit Full Form"
 msgstr "全屏编辑"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:522
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:542
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:223
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:512
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:15
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:379
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:41
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:340
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:56
 msgid "Edit HTML"
 msgstr "编辑HTML"
 
@@ -10360,7 +10450,7 @@ msgid "Edit your workflow visually using the Workflow Builder."
 msgstr "使用工作流设计器可视化编辑工作流"
 
 #: frappe/public/js/frappe/form/template_manager.js:391
-#: frappe/public/js/frappe/views/reports/report_view.js:788
+#: frappe/public/js/frappe/views/reports/report_view.js:787
 #: frappe/public/js/frappe/widgets/widget_dialog.js:54
 msgid "Edit {0}"
 msgstr "编辑{0}"
@@ -10791,6 +10881,10 @@ msgstr "启用"
 msgid "Enable <b>{0}</b> on this site again?"
 msgstr ""
 
+#: frappe/core/doctype/installed_applications/installed_applications.js:92
+msgid "Enable <b>{0}</b> on this site again?"
+msgstr ""
+
 #. Label of the enable_action_confirmation (Check) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "Enable Action Confirmation"
@@ -10805,6 +10899,12 @@ msgstr "启用地址自动补全功能"
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:125
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
 msgstr "在表单自定义中为文档类型{0}启用自动重复功能"
+
+#. Label of the enable_application (Button) field in DocType 'Installed
+#. Application'
+#: frappe/core/doctype/installed_application/installed_application.json
+msgid "Enable Application"
+msgstr ""
 
 #. Label of the enable_application (Button) field in DocType 'Installed
 #. Application'
@@ -10949,7 +11049,7 @@ msgstr "启用页面访问跟踪"
 #. Label of the enable_two_factor_auth (Check) field in DocType 'System
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/twofactor.py:443
+#: frappe/twofactor.py:444
 msgid "Enable Two Factor Auth"
 msgstr "启用双重验证"
 
@@ -11261,12 +11361,12 @@ msgstr "等于"
 #: frappe/core/doctype/error_log/error_log.json
 #: frappe/core/doctype/prepared_report/prepared_report.json
 #: frappe/core/doctype/user_invitation/user_invitation.js:29
+#: frappe/core/doctype/user_invitation/user_invitation.py:96
 #: frappe/core/doctype/user_invitation/user_invitation.py:100
-#: frappe/core/doctype/user_invitation/user_invitation.py:104
-#: frappe/core/doctype/user_invitation/user_invitation.py:107
-#: frappe/core/doctype/user_invitation/user_invitation.py:135
-#: frappe/core/doctype/user_invitation/user_invitation.py:137
-#: frappe/core/doctype/user_invitation/user_invitation.py:139
+#: frappe/core/doctype/user_invitation/user_invitation.py:103
+#: frappe/core/doctype/user_invitation/user_invitation.py:125
+#: frappe/core/doctype/user_invitation/user_invitation.py:127
+#: frappe/core/doctype/user_invitation/user_invitation.py:129
 #: frappe/core/page/component_explorer/component_explorer.js:925
 #: frappe/desk/page/backups/backups.js:37
 #: frappe/email/doctype/email_queue/email_queue.json
@@ -11346,7 +11446,7 @@ msgstr "{0}.get_list中发生错误：{1}"
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "解析嵌套过滤条件时出错：{0}。{1}"
 
-#: frappe/desk/search.py:318
+#: frappe/desk/search.py:313
 msgid "Error validating \"Ignore User Permissions\""
 msgstr ""
 
@@ -11590,7 +11690,7 @@ msgstr "全部展开"
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "期望“and”或“or”运算符，实际发现：{0}"
 
-#: frappe/utils/print_format_generator.py:173
+#: frappe/utils/print_format_generator.py:152
 msgid "Expected an unsaved Print Format document"
 msgstr ""
 
@@ -12116,16 +12216,16 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.js:471
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
-#: frappe/printing/doctype/print_format/print_format.py:340
+#: frappe/printing/doctype/print_format/print_format.py:256
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.json
 #: frappe/public/js/frappe/form/grid.js:1397
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:307
 #: frappe/public/js/frappe/views/reports/query_report.js:2128
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:605
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:680
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:97
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:590
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:665
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:102
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:3
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
@@ -12144,7 +12244,7 @@ msgstr "如果设置了“网站搜索字段”，则“标题”字段是必填
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "字段值必填。请指定值进行更新"
 
-#: frappe/desk/search.py:356
+#: frappe/desk/search.py:351
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "在 {1} 中未找到字段 <code>{0}</code>"
 
@@ -12164,7 +12264,7 @@ msgstr "缺失字段"
 msgid "Field Name"
 msgstr "字段名称"
 
-#: frappe/public/js/print_format_builder/utils.js:237
+#: frappe/public/js/print_format_builder/utils.js:134
 msgid "Field Template"
 msgstr "字段模板"
 
@@ -12186,12 +12286,7 @@ msgstr "字段类型"
 msgid "Field \\u201c{0}\\u201d no longer exists on {1}"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/utils.js:134
-#: frappe/utils/typst_emitter.py:230
-msgid "Field color Typst can't render: {0}"
-msgstr ""
-
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:143
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:130
 msgid "Field label"
 msgstr ""
 
@@ -12199,7 +12294,7 @@ msgstr ""
 msgid "Field not permitted in query"
 msgstr "查询过滤条件字段无效(js调用db.get_value, db.get_list过滤条件不支持字表字段，db.get_list支持子单据查询，需添加parent_doctype:主单据类型参数用于权限检查)"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:574
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:537
 msgid "Field saved as snippet"
 msgstr ""
 
@@ -12339,7 +12434,7 @@ msgstr "字段"
 msgid "Fields Multicheck"
 msgstr "字段Multicheck"
 
-#: frappe/core/doctype/file/file.py:523
+#: frappe/core/doctype/file/file.py:514
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "文件必须设置`file_name`或`file_url`字段"
 
@@ -12446,7 +12541,7 @@ msgstr "复制现有附件时，文件 URL 为必填项。"
 msgid "File backup is ready"
 msgstr "文件备份就绪"
 
-#: frappe/core/doctype/file/file.py:828
+#: frappe/core/doctype/file/file.py:820
 msgid "File name cannot have {0}"
 msgstr "文件名不能包含{0}"
 
@@ -12454,7 +12549,7 @@ msgstr "文件名不能包含{0}"
 msgid "File not attached"
 msgstr "文件未添加"
 
-#: frappe/core/doctype/file/file.py:939 frappe/public/js/frappe/request.js:209
+#: frappe/core/doctype/file/file.py:931 frappe/public/js/frappe/request.js:209
 #: frappe/utils/file_manager.py:220
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr "文件大小超过允许的{0} MB"
@@ -12463,7 +12558,7 @@ msgstr "文件大小超过允许的{0} MB"
 msgid "File too big"
 msgstr "文件太大"
 
-#: frappe/core/doctype/file/file.py:482
+#: frappe/core/doctype/file/file.py:473
 msgid "File type of {0} is not allowed"
 msgstr "不允许{0}文件类型"
 
@@ -12471,7 +12566,7 @@ msgstr "不允许{0}文件类型"
 msgid "File upload failed."
 msgstr "文件上传失败。"
 
-#: frappe/core/doctype/file/file.py:469 frappe/core/doctype/file/file.py:540
+#: frappe/core/doctype/file/file.py:460 frappe/core/doctype/file/file.py:531
 msgid "File {0} does not exist"
 msgstr "文件{0}不存在"
 
@@ -12803,7 +12898,7 @@ msgstr "目录名"
 msgid "Folder name should not include '/' (slash)"
 msgstr "文件夹名称不应包含“/”（斜杠）"
 
-#: frappe/core/doctype/file/file.py:586
+#: frappe/core/doctype/file/file.py:577
 msgid "Folder {0} is not empty"
 msgstr "文件夹{0}非空"
 
@@ -12814,7 +12909,7 @@ msgstr "页码"
 
 #: frappe/public/js/frappe/form/toolbar.js:1048
 msgid "Follow"
-msgstr "关注"
+msgstr ""
 
 #: frappe/email/doctype/auto_email_report/auto_email_report.py:136
 msgid "Following Report Filters have missing values:"
@@ -12867,11 +12962,11 @@ msgstr "字体属性"
 msgid "Font Size"
 msgstr "字体大小"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:36
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:13
 msgid "Font Size (pt)"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:329
+#: frappe/public/js/frappe/form/controls/text_editor.js:309
 msgid "Font size"
 msgstr ""
 
@@ -12888,7 +12983,7 @@ msgstr "字体"
 #. Label of the footer_tab (Tab Break) field in DocType 'Website Settings'
 #: frappe/email/doctype/email_account/email_account.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:646
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:631
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:53
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:109
 #: frappe/utils/typst_emitter.py:248
@@ -13169,7 +13264,7 @@ msgstr "表单URL编码"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/public/js/frappe/widgets/widget_dialog.js:658
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:83
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:70
 msgid "Format"
 msgstr "格式"
 
@@ -13832,7 +13927,7 @@ msgstr "已启用谷歌云端硬盘选择器"
 #. Label of the font (Data) field in DocType 'Print Format'
 #. Label of the google_font (Data) field in DocType 'Website Theme'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:27
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:4
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Google Font"
 msgstr "谷歌字体"
@@ -14040,11 +14135,11 @@ msgstr "时:分:秒"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/doctype/print_format/print_format.py:146
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:544
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:323
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:18
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:30
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:210
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:513
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:284
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:44
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:231
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_page/web_page.js:96
 #: frappe/website/doctype/web_page/web_page.json
@@ -14112,6 +14207,11 @@ msgstr "已处理邮件"
 msgid "Handlers"
 msgstr ""
 
+#. Label of the handlers (Small Text) field in DocType 'Recorder Event'
+#: frappe/core/doctype/recorder_event/recorder_event.json
+msgid "Handlers"
+msgstr ""
+
 #. Label of the has_attachment (Check) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json
 msgid "Has  Attachment"
@@ -14157,7 +14257,7 @@ msgstr "有账户？登录"
 #. Label of the header (HTML Editor) field in DocType 'Website Slideshow'
 #: frappe/core/doctype/sms_parameter/sms_parameter.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:645
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:630
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:53
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:30
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:226
@@ -14201,6 +14301,10 @@ msgstr "页首，机器人"
 msgid "Header, footer and margins leave no room for content on a {0}px tall page. Reduce their height or use a larger page size."
 msgstr ""
 
+#: frappe/utils/pdf_generator/browser.py:388
+msgid "Header, footer and margins leave no room for content on a {0}px tall page. Reduce their height or use a larger page size."
+msgstr ""
+
 #: frappe/printing/doctype/letter_head/letter_head.js:45
 msgid "Header/Footer scripts can be used to add dynamic behaviours."
 msgstr "页眉/页脚脚本可用于添加动态行为"
@@ -14238,6 +14342,10 @@ msgstr "标题"
 msgid "Heading {0}"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:244
+msgid "Heading {0}"
+msgstr ""
+
 #. Description of the 'Notification Title' (Data) field in DocType
 #. 'Notification'
 #: frappe/email/doctype/notification/notification.json
@@ -14249,8 +14357,12 @@ msgstr ""
 msgid "Heatmap"
 msgstr "热力图"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:128
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:115
 msgid "Height"
+msgstr ""
+
+#: frappe/templates/emails/new_user.html:3
+msgid "Hello"
 msgstr ""
 
 #: frappe/templates/emails/file_backup_notification.html:1
@@ -14370,7 +14482,7 @@ msgstr "隐藏列包括：<br> {0}"
 #: frappe/public/js/frappe/widgets/base_widget.js:47
 #: frappe/public/js/frappe/widgets/base_widget.js:179
 #: frappe/public/js/layout_builder/components/FieldRow.vue:96
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:118
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:86
 msgid "Hide"
 msgstr "隐藏"
 
@@ -14566,7 +14678,7 @@ msgstr ""
 msgid "Horizontal (arrows move between tabs, Home/End jump)"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:479
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:465
 msgid "Horizontal rule"
 msgstr ""
 
@@ -14657,8 +14769,8 @@ msgctxt "Label of name column in report"
 msgid "ID"
 msgstr "标识符"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:705
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:281
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:690
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:244
 msgid "ID (name)"
 msgstr "标识符(名称)"
 
@@ -14814,7 +14926,7 @@ msgid "If Checked workflow status will not override status in list view"
 msgstr "如勾选，工作流状态不会覆盖列表视图中的状态字段"
 
 #: frappe/core/doctype/doctype/doctype.py:1927
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:46
 #: frappe/public/js/frappe/roles_editor.js:112
 msgid "If Owner"
 msgstr "是制单人？"
@@ -15140,9 +15252,9 @@ msgstr "非法模板"
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:482
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:17
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:46
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:468
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:16
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:67
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/website/doctype/website_slideshow_item/website_slideshow_item.json
@@ -15557,7 +15669,7 @@ msgstr "收邮件设置"
 msgid "Incoming email account not correct"
 msgstr "邮件收件箱帐号不正确"
 
-#: frappe/database/mariadb/schema.py:192 frappe/database/postgres/schema.py:384
+#: frappe/database/mariadb/schema.py:192 frappe/database/postgres/schema.py:365
 msgid "Incompatible Values"
 msgstr ""
 
@@ -15598,6 +15710,10 @@ msgid "Incorrect value:"
 msgstr "错误值："
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:323
+msgid "Increase indent"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:303
 msgid "Increase indent"
 msgstr ""
 
@@ -15770,12 +15886,20 @@ msgstr ""
 msgid "Insert link"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:298
+msgid "Insert image"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:297
+msgid "Insert link"
+msgstr ""
+
 #. Option for the 'Import Type' (Select) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
 msgid "Insert or Update Records"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:319
+#: frappe/public/js/frappe/form/controls/text_editor.js:299
 msgid "Insert video"
 msgstr ""
 
@@ -15805,7 +15929,7 @@ msgstr "已安装应用"
 msgid "Instructions"
 msgstr "说明"
 
-#: frappe/permissions.py:894
+#: frappe/permissions.py:885
 msgid "Insufficient Permission Level for {0}"
 msgstr "{0}权限级别不足"
 
@@ -15968,6 +16092,10 @@ msgstr "验证码无效，请重试"
 msgid "Invalid Condition"
 msgstr ""
 
+#: frappe/printing/doctype/print_format/print_format.py:172
+msgid "Invalid Condition"
+msgstr ""
+
 #: frappe/integrations/doctype/webhook/webhook.py:98
 msgid "Invalid Condition: {}"
 msgstr "无效条件：{}"
@@ -16121,9 +16249,10 @@ msgstr "无效转换"
 msgid "Invalid Typst block"
 msgstr ""
 
-#: frappe/printing/doctype/print_format/print_format.py:220
-#: frappe/printing/doctype/print_format/print_format.py:227
-msgid "Invalid Typst markup"
+#: frappe/core/doctype/file/file.py:315
+#: frappe/public/js/frappe/widgets/widget_dialog.js:695
+#: frappe/utils/csvutils.py:227 frappe/utils/csvutils.py:248
+msgid "Invalid URL"
 msgstr ""
 
 #: frappe/core/doctype/file/file.py:315
@@ -16163,7 +16292,7 @@ msgstr "无效聚合函数"
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "别名格式无效：{0}。别名必须为简单标识符。"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:208
+#: frappe/core/doctype/user_invitation/user_invitation.py:198
 msgid "Invalid app"
 msgstr "无效应用"
 
@@ -16309,7 +16438,7 @@ msgstr "请求参数无效"
 msgid "Invalid request body"
 msgstr "请求正文无效"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:194
+#: frappe/core/doctype/user_invitation/user_invitation.py:184
 msgid "Invalid role"
 msgstr "角色无效"
 
@@ -16347,7 +16476,7 @@ msgctxt "Error message in web form"
 msgid "Invalid values for fields:"
 msgstr "字段包含无效值："
 
-#: frappe/printing/page/print/print.js:728
+#: frappe/printing/page/print/print.js:725
 msgid "Invalid wkhtmltopdf version"
 msgstr "wkhtmltopdf版本无效"
 
@@ -16364,12 +16493,12 @@ msgstr "无效的 {0} 字典格式"
 msgid "Inverse"
 msgstr "反转"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:100
-#: frappe/core/doctype/user_invitation/user_invitation.py:135
+#: frappe/core/doctype/user_invitation/user_invitation.py:96
+#: frappe/core/doctype/user_invitation/user_invitation.py:125
 msgid "Invitation already accepted"
 msgstr "邀请已被接受"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:104
+#: frappe/core/doctype/user_invitation/user_invitation.py:100
 msgid "Invitation already exists"
 msgstr "邀请已存在"
 
@@ -16377,11 +16506,15 @@ msgstr "邀请已存在"
 msgid "Invitation cannot be cancelled"
 msgstr "邀请无法取消"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:139
+#: frappe/templates/emails/user_invitation_expired.html:1
+msgid "Invitation expired"
+msgstr ""
+
+#: frappe/core/doctype/user_invitation/user_invitation.py:129
 msgid "Invitation is cancelled"
 msgstr "邀请已取消"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:137
+#: frappe/core/doctype/user_invitation/user_invitation.py:127
 msgid "Invitation is expired"
 msgstr "邀请已过期"
 
@@ -16399,7 +16532,7 @@ msgstr ""
 msgid "Invitation to join {0} cancelled"
 msgstr "加入{0}的邀请已取消"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:79
+#: frappe/core/doctype/user_invitation/user_invitation.py:76
 msgid "Invitation to join {0} expired"
 msgstr "加入{0}的邀请已过期"
 
@@ -16422,6 +16555,15 @@ msgstr "是"
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "Is Active"
 msgstr "生效"
+
+#. Label of the is_app_disabled (Check) field in DocType 'Custom DocPerm'
+#. Label of the is_app_disabled (Check) field in DocType 'Custom Field'
+#. Label of the is_app_disabled (Check) field in DocType 'Property Setter'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/property_setter/property_setter.json
+msgid "Is App Disabled"
+msgstr ""
 
 #. Label of the is_app_disabled (Check) field in DocType 'Custom DocPerm'
 #. Label of the is_app_disabled (Check) field in DocType 'Custom Field'
@@ -16687,7 +16829,7 @@ msgstr "唯一性"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "Is Virtual"
-msgstr "虚拟"
+msgstr ""
 
 #. Label of the is_standard (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
@@ -16711,6 +16853,10 @@ msgid "It is too late to undo this email. It is already being sent."
 msgstr "撤销此邮件已来不及了，邮件正在发送中。"
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:311
+msgid "Italic"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:291
 msgid "Italic"
 msgstr ""
 
@@ -16869,6 +17015,10 @@ msgstr "加入与{0}的视频会议"
 #: frappe/public/js/frappe/form/toolbar.js:922
 msgid "Jump to field"
 msgstr "定位到字段"
+
+#: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:70
+msgid "Justify"
+msgstr ""
 
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:70
 msgid "Justify"
@@ -17202,9 +17352,9 @@ msgstr "LDAP设置错误，验证响应为：{0}"
 #: frappe/public/js/frappe/widgets/widget_dialog.js:559
 #: frappe/public/js/frappe/widgets/widget_dialog.js:736
 #: frappe/public/js/frappe/widgets/widget_dialog.js:769
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:217
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:142
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:191
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:206
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:129
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:172
 #: frappe/public/js/print_format_builder/components/inspector/LabelField.vue:36
 #: frappe/templates/form_grid/fields.html:37
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
@@ -17214,7 +17364,7 @@ msgstr "标签"
 
 #. Label of the label_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:135
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:103
 msgid "Label Color"
 msgstr ""
 
@@ -17229,7 +17379,7 @@ msgstr "标签帮助"
 msgid "Label and Type"
 msgstr "标签和类型"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:170
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:157
 msgid "Label gap"
 msgstr ""
 
@@ -17567,7 +17717,7 @@ msgstr "会计凭证"
 msgid "Left"
 msgstr "左"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:113
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:81
 msgctxt "alignment"
 msgid "Left"
 msgstr "左对齐"
@@ -18107,7 +18257,7 @@ msgid "Load Balancing"
 msgstr "均衡分派"
 
 #: frappe/public/js/frappe/list/base_list.js:417
-#: frappe/public/js/frappe/ui/embedded_list.js:196
+#: frappe/public/js/frappe/ui/embedded_list.js:193
 #: frappe/public/js/frappe/web_form/web_form_list.js:335
 #: frappe/website/doctype/help_article/templates/help_article_list.html:30
 msgid "Load More"
@@ -18383,7 +18533,7 @@ msgstr "标识 URL"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:585 frappe/www/me.html:91
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:573 frappe/www/me.html:91
 msgid "Logout"
 msgstr "注销"
 
@@ -18761,6 +18911,11 @@ msgstr "市场营销经理"
 msgid "Marks this DocType as deprecated. It will continue to work, but users will be warned against using it."
 msgstr ""
 
+#. Description of the 'Deprecated' (Check) field in DocType 'DocType'
+#: frappe/core/doctype/doctype/doctype.json
+msgid "Marks this DocType as deprecated. It will continue to work, but users will be warned against using it."
+msgstr ""
+
 #. Label of the mask (Check) field in DocType 'Custom DocPerm'
 #. Label of the mask (Check) field in DocType 'DocField'
 #. Label of the mask (Check) field in DocType 'DocPerm'
@@ -18832,6 +18987,11 @@ msgstr "最大值"
 msgid "Max Zip Extract Size (MB)"
 msgstr ""
 
+#. Label of the max_zip_extract_size (Int) field in DocType 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Max Zip Extract Size (MB)"
+msgstr ""
+
 #. Label of the max_attachment_size (Int) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Max attachment size"
@@ -18858,13 +19018,19 @@ msgstr "行{0}中，货币类型的最大宽度是100像素"
 msgid "Maximum"
 msgstr "最大值"
 
-#: frappe/core/doctype/file/file.py:424
+#: frappe/core/doctype/file/file.py:415
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "{1} {2} 已达到{0}的最大附件限制"
 
 #: frappe/public/js/frappe/form/sidebar/attachments.js:42
 msgid "Maximum attachment limit of {0} has been reached."
 msgstr "已达到{0}的最大附件限制"
+
+#. Description of the 'Max Zip Extract Size (MB)' (Int) field in DocType
+#. 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
+msgstr ""
 
 #. Description of the 'Max Zip Extract Size (MB)' (Int) field in DocType
 #. 'System Settings'
@@ -20151,7 +20317,7 @@ msgstr "要设置的新值"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:229
 #: frappe/public/js/frappe/views/breadcrumbs.js:254
-#: frappe/public/js/frappe/views/treeview.js:410
+#: frappe/public/js/frappe/views/treeview.js:384
 #: frappe/public/js/frappe/widgets/widget_dialog.js:74
 #: frappe/website/doctype/web_form/web_form.py:546
 msgid "New {0}"
@@ -20195,7 +20361,7 @@ msgstr "简讯经理"
 #: frappe/public/js/frappe/web_form/web_form.js:97
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:15
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:240
-#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:276
+#: frappe/templates/includes/slideshow.html:38 frappe/website/utils.py:268
 #: frappe/website/web_template/slideshow/slideshow.html:44
 msgid "Next"
 msgstr "下一个"
@@ -20443,11 +20609,19 @@ msgstr "未找到邮箱为{0}的LDAP用户"
 msgid "No Label"
 msgstr "无标签"
 
-#: frappe/printing/page/print/print.js:839
-#: frappe/printing/page/print/print.js:924
+#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:68
+msgid "No Letter Head Footer — click to add"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:67
+msgid "No Letter Head — click to add"
+msgstr ""
+
+#: frappe/printing/page/print/print.js:836
+#: frappe/printing/page/print/print.js:921
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
-#: frappe/utils/print_format_generator.py:295
+#: frappe/utils/print_format_generator.py:274
 msgid "No Letterhead"
 msgstr "无信头"
 
@@ -20471,7 +20645,7 @@ msgstr "没有符合条件的权限。"
 msgid "No Preview"
 msgstr "无预览"
 
-#: frappe/printing/page/print/print.js:844
+#: frappe/printing/page/print/print.js:841
 msgid "No Preview Available"
 msgstr "预览不可用"
 
@@ -20479,7 +20653,7 @@ msgstr "预览不可用"
 msgid "No Print Formats found"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:1002
+#: frappe/printing/page/print/print.js:999
 msgid "No Printer is Available."
 msgstr "没有可用打印机。"
 
@@ -20636,7 +20810,7 @@ msgstr "未找到默认地址模板，请通过 设置 > 打印与品牌 > 地�
 msgid "No delay"
 msgstr ""
 
-#: frappe/utils/print_format_generator.py:220
+#: frappe/utils/print_format_generator.py:199
 msgid "No document available to preview"
 msgstr ""
 
@@ -20972,7 +21146,7 @@ msgstr "无：工作流结束"
 msgid "Noop Source"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:161
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:148
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:76
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:86
 msgid "Normal"
@@ -21032,7 +21206,7 @@ msgstr "未链接到任何记录"
 msgid "Not Nullable"
 msgstr "不可为空"
 
-#: frappe/__init__.py:730 frappe/app.py:393 frappe/desk/calendar.py:27
+#: frappe/__init__.py:730 frappe/app.py:393 frappe/desk/calendar.py:28
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:1036
 #: frappe/website/page_renderers/not_permitted_page.py:19
@@ -21258,7 +21432,7 @@ msgstr "无需更新"
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:741
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:729
 msgid "Notification"
 msgstr "通知"
 
@@ -21436,6 +21610,11 @@ msgstr "备份数量"
 msgid "Number of Events"
 msgstr ""
 
+#. Label of the number_of_events (Int) field in DocType 'Recorder'
+#: frappe/core/doctype/recorder/recorder.json
+msgid "Number of Events"
+msgstr ""
+
 #. Label of the number_of_groups (Int) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 msgid "Number of Groups"
@@ -21488,7 +21667,7 @@ msgstr "本地备份数量"
 msgid "Number of retry attempts for failed requests. Set to 0 for no retries."
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:320
+#: frappe/public/js/frappe/form/controls/text_editor.js:300
 msgid "Numbered list"
 msgstr ""
 
@@ -21579,11 +21758,11 @@ msgstr "OTP短信模板"
 msgid "OTP SMS Template must contain <code>{0}</code> placeholder to insert the OTP."
 msgstr "OTP短信模板必须包含 <code>{0}</code> 占位符以插入OTP。"
 
-#: frappe/twofactor.py:455
+#: frappe/twofactor.py:456
 msgid "OTP Secret Reset - {0}"
 msgstr "OTP密钥重置 - {0}"
 
-#: frappe/twofactor.py:474
+#: frappe/twofactor.py:475
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Secret已被重置。下次登录时需要重新注册。"
 
@@ -21646,7 +21825,7 @@ msgstr "偏移量必须为非负整数"
 msgid "Old Password"
 msgstr "旧密码"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:425
+#: frappe/custom/doctype/custom_field/custom_field.py:427
 msgid "Old and new fieldnames are same."
 msgstr "新旧字段名相同。"
 
@@ -21780,7 +21959,7 @@ msgstr "设置此选项，用户将只能访问包含了此链接的单据（如
 msgid "One Last Step"
 msgstr "最后一步"
 
-#: frappe/twofactor.py:273
+#: frappe/twofactor.py:275
 msgid "One Time Password (OTP) Registration Code from {}"
 msgstr "来自{}的一次性密码（OTP）注册码"
 
@@ -22232,6 +22411,11 @@ msgstr "排序依据必须为字符串"
 msgid "Ordered timeline of document lifecycle methods and doc_events handlers that ran during this request, attributed to the app(s) that hook them."
 msgstr ""
 
+#. Description of the 'Timeline' (Table) field in DocType 'Recorder'
+#: frappe/core/doctype/recorder/recorder.json
+msgid "Ordered timeline of document lifecycle methods and doc_events handlers that ran during this request, attributed to the app(s) that hook them."
+msgstr ""
+
 #. Label of the sb0 (Section Break) field in DocType 'About Us Settings'
 #. Label of the company_history (Table) field in DocType 'About Us Settings'
 #: frappe/website/doctype/about_us_settings/about_us_settings.json
@@ -22398,11 +22582,11 @@ msgstr "PDF生成失败"
 msgid "PDF generation failed because of broken image links"
 msgstr "PDF生成，因为破碎的图像链接失败"
 
-#: frappe/printing/page/print/print.js:730
+#: frappe/printing/page/print/print.js:727
 msgid "PDF generation may not work as expected."
 msgstr "PDF生成可能无法按预期工作。"
 
-#: frappe/printing/page/print/print.js:648
+#: frappe/printing/page/print/print.js:645
 msgid "PDF printing via \"Raw Print\" is not supported."
 msgstr "不支持通过 \"原始打印 \"进行 PDF 打印。"
 
@@ -22527,7 +22711,7 @@ msgstr "页面的HTML"
 msgid "Page Height (in mm)"
 msgstr "页高(毫米)"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:51
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:28
 msgid "Page Margins (mm)"
 msgstr ""
 
@@ -22538,7 +22722,7 @@ msgstr "网页名称"
 
 #. Label of the page_number (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:78
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:55
 msgid "Page Number"
 msgstr "页码"
 
@@ -22715,7 +22899,7 @@ msgstr ""
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr "不允许父子层级或子级到不同子级的分组方式。"
 
-#: frappe/permissions.py:870
+#: frappe/permissions.py:861
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "{0}中未指定父字段：{1}"
 
@@ -22842,7 +23026,7 @@ msgid "Passwords do not match!"
 msgstr "密码不匹配！"
 
 #: frappe/public/js/frappe/views/file/file_view.js:145
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:598
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:561
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:355
 msgid "Paste"
 msgstr "粘贴"
@@ -23006,7 +23190,7 @@ msgstr "永久删除{0} ？"
 msgid "Permission"
 msgstr ""
 
-#: frappe/database/query.py:1079 frappe/database/query.py:1513
+#: frappe/database/query.py:1076 frappe/database/query.py:1510
 #: frappe/desk/doctype/workspace/workspace.py:201
 msgid "Permission Error"
 msgstr "权限错误"
@@ -23378,7 +23562,7 @@ msgstr ""
 msgid "Please click on 'Export Errored Rows', fix the errors and import again."
 msgstr "请点击'导出错误行'，修正错误后重新导入"
 
-#: frappe/templates/emails/two_factor_setup.html:4
+#: frappe/twofactor.py:283
 msgid "Please click on the following link and follow the instructions on the page. {0}"
 msgstr "请点击以下链接并按页面指示操作。{0}"
 
@@ -23390,7 +23574,7 @@ msgstr "请在控制器文件中为此单据类型配置开始字段。"
 msgid "Please confirm your action to {0} this document."
 msgstr "确认 {0} 本单据。"
 
-#: frappe/printing/page/print/print.js:732
+#: frappe/printing/page/print/print.js:729
 msgid "Please contact your system manager to install correct version."
 msgstr "请联系系统管理员安装正确版本"
 
@@ -23421,8 +23605,8 @@ msgstr "禁用用户名/密码登录前，请至少启用一个社交登录密�
 
 #: frappe/desk/doctype/notification_log/notification_log.js:51
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:759
-#: frappe/printing/page/print/print.js:804
+#: frappe/printing/page/print/print.js:756
+#: frappe/printing/page/print/print.js:801
 #: frappe/public/js/frappe/list/bulk_operations.js:161
 #: frappe/public/js/frappe/utils/utils.js:1795
 msgid "Please enable pop-ups"
@@ -23530,7 +23714,7 @@ msgstr "请确保参考通信单据未被递归引用。"
 msgid "Please refresh to get the latest document."
 msgstr "请刷新获取最新数据。"
 
-#: frappe/printing/page/print/print.js:649
+#: frappe/printing/page/print/print.js:646
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "请在打印机设置中移除打印机映射后重试"
 
@@ -23644,7 +23828,7 @@ msgstr "请选择{0}"
 msgid "Please set Email Address"
 msgstr "请设置电子邮件地址"
 
-#: frappe/printing/page/print/print.js:663
+#: frappe/printing/page/print/print.js:660
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "请在“打印机设置”中为此打印格式设置打印机映射"
 
@@ -23693,7 +23877,7 @@ msgstr "请通过工具 > 邮箱账户配置默认发件账户"
 msgid "Please specify"
 msgstr "请先输入"
 
-#: frappe/permissions.py:844
+#: frappe/permissions.py:835
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "请为{0}指定有效的父文档类型"
 
@@ -23950,7 +24134,7 @@ msgstr "准备报表"
 
 #: frappe/public/js/frappe/views/communication.js:501
 msgid "Prepend the template to the email message"
-msgstr "将模板内容追加到邮件正文(消息)"
+msgstr ""
 
 #: frappe/public/js/frappe/ui/keyboard.js:157
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:756
@@ -23977,15 +24161,15 @@ msgstr "按Alt键可在菜单和侧边栏中触发其他快速访问"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
 #: frappe/public/js/frappe/ui/capture.js:237
 #: frappe/public/js/frappe/ui/naming_series.js:48
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:328
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:215
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:289
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:236
 msgid "Preview"
 msgstr "预览"
 
 #. Label of the preview_html (HTML) field in DocType 'File'
 #: frappe/core/doctype/file/file.json
 msgid "Preview HTML"
-msgstr "预览HTML"
+msgstr ""
 
 #. Label of the preview_message (Button) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
@@ -24079,7 +24263,7 @@ msgstr "主要手机"
 msgid "Primary Phone"
 msgstr "主要电话"
 
-#: frappe/database/mariadb/schema.py:232 frappe/database/postgres/schema.py:397
+#: frappe/database/mariadb/schema.py:232 frappe/database/postgres/schema.py:378
 #: frappe/database/sqlite/schema.py:141
 msgid "Primary key of doctype {0} can not be changed as there are existing values."
 msgstr "文档类型{0}的主键存在值，不可修改"
@@ -24099,8 +24283,8 @@ msgstr "文档类型{0}的主键存在值，不可修改"
 #: frappe/public/js/frappe/form/toolbar.js:477
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2031
-#: frappe/public/js/frappe/views/reports/report_view.js:1644
-#: frappe/public/js/frappe/views/treeview.js:536
+#: frappe/public/js/frappe/views/reports/report_view.js:1653
+#: frappe/public/js/frappe/views/treeview.js:510
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:111
 #: frappe/templates/print_formats/print_action_banner.html:3
 msgid "Print"
@@ -24125,7 +24309,7 @@ msgstr "打印单据"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/page/print/print.js:113
-#: frappe/printing/page/print/print.js:961
+#: frappe/printing/page/print/print.js:958
 #: frappe/printing/page/print_format_builder/print_format_builder.js:48
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:44
 #: frappe/public/js/frappe/form/print_utils.js:36
@@ -24284,11 +24468,11 @@ msgstr "打印单据"
 msgid "Print with letterhead"
 msgstr "打印表头"
 
-#: frappe/printing/page/print/print.js:970
+#: frappe/printing/page/print/print.js:967
 msgid "Printer"
 msgstr "打印机"
 
-#: frappe/printing/page/print/print.js:947
+#: frappe/printing/page/print/print.js:944
 msgid "Printer Mapping"
 msgstr "打印机映射"
 
@@ -24298,11 +24482,11 @@ msgstr "打印机映射"
 msgid "Printer Name"
 msgstr "打印机名称"
 
-#: frappe/printing/page/print/print.js:939
+#: frappe/printing/page/print/print.js:936
 msgid "Printer Settings"
 msgstr "打印机设置"
 
-#: frappe/printing/page/print/print.js:662
+#: frappe/printing/page/print/print.js:659
 msgid "Printer mapping not set."
 msgstr "未设置打印机映射"
 
@@ -24460,7 +24644,7 @@ msgstr "属性类型"
 msgid "Protect Attached Files"
 msgstr "保护上传的附件（文件）"
 
-#: frappe/core/doctype/file/file.py:615
+#: frappe/core/doctype/file/file.py:606
 msgid "Protected File"
 msgstr "受保护文件"
 
@@ -24673,6 +24857,11 @@ msgstr "每季"
 msgid "Queries"
 msgstr ""
 
+#. Label of the queries (Int) field in DocType 'Recorder Event'
+#: frappe/core/doctype/recorder_event/recorder_event.json
+msgid "Queries"
+msgstr ""
+
 #. Label of the query (Data) field in DocType 'Recorder Query'
 #. Label of the query (Code) field in DocType 'Report'
 #: frappe/core/doctype/recorder_query/recorder_query.json
@@ -24809,6 +24998,10 @@ msgstr "权限设置的快速帮助"
 msgid "Quick List"
 msgstr ""
 
+#: frappe/desk/doctype/workspace/workspace.py:170
+msgid "Quick List"
+msgstr ""
+
 #. Label of the quick_list_filter (Code) field in DocType 'Workspace Quick
 #. List'
 #: frappe/desk/doctype/workspace_quick_list/workspace_quick_list.json
@@ -24905,7 +25098,7 @@ msgstr ""
 msgid "Raw HTML emails are rendered as complete Jinja templates. Otherwise, emails are wrapped in the standard.html email template, which inserts brand_logo, header and footer."
 msgstr "原始 HTML 邮件将作为完整的 Jinja 模板进行渲染。否则，邮件将被包装在 standard.html 邮件模板中，该模板会插入 brand_logo、页眉和页脚。"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:461
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:448
 msgid "Raw HTML or Jinja template"
 msgstr ""
 
@@ -25136,6 +25329,11 @@ msgstr "收件人"
 #: frappe/core/doctype/recorder/recorder.json
 msgid "Recorder"
 msgstr "程序运行记录"
+
+#. Name of a DocType
+#: frappe/core/doctype/recorder_event/recorder_event.json
+msgid "Recorder Event"
+msgstr ""
 
 #. Name of a DocType
 #: frappe/core/doctype/recorder_event/recorder_event.json
@@ -25683,6 +25881,10 @@ msgstr "删除字段"
 msgid "Remove formatting"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:294
+msgid "Remove formatting"
+msgstr ""
+
 #: frappe/public/js/form_builder/components/Section.vue:283
 msgid "Remove last column"
 msgstr "删除最后一栏"
@@ -25778,7 +25980,7 @@ msgstr "重复"
 msgid "Repeat Till"
 msgstr "重复截止日期"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:497
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:483
 msgid "Repeat child table rows as templated lines"
 msgstr ""
 
@@ -25802,7 +26004,7 @@ msgstr "每月最后一天重复"
 msgid "Repeat this Event"
 msgstr "重复此事件"
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:492
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:478
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:3
 msgid "Repeater"
 msgstr ""
@@ -26542,7 +26744,7 @@ msgstr "富文本"
 msgid "Right"
 msgstr "右"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:114
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:82
 msgctxt "alignment"
 msgid "Right"
 msgstr "右对齐"
@@ -26927,7 +27129,7 @@ msgstr "规则"
 msgid "Rule Conditions"
 msgstr "规则条件"
 
-#: frappe/permissions.py:716
+#: frappe/permissions.py:707
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "该文档类型、角色、权限层级和所有者条件的组合规则已存在。"
 
@@ -27168,7 +27370,7 @@ msgstr "星期六"
 #: frappe/desk/page/desktop/desktop.html:59
 #: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json
-#: frappe/printing/page/print/print.js:998
+#: frappe/printing/page/print/print.js:995
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:52
 #: frappe/public/js/frappe/form/footer/form_timeline.js:686
 #: frappe/public/js/frappe/form/quick_entry.js:186
@@ -27196,13 +27398,21 @@ msgstr "星期六"
 #: frappe/public/js/frappe/widgets/base_widget.js:143
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:133
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:581
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:544
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:389
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:334
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:221
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:295
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:242
 #: frappe/public/js/workflow_builder/workflow_builder.bundle.js:33
 msgid "Save"
 msgstr "保存"
+
+#: frappe/public/js/print_format_builder/print_format_builder.bundle.js:17
+msgid "Save & Apply"
+msgstr ""
+
+#: frappe/public/js/print_format_builder/print_format_builder.bundle.js:24
+msgid "Save & Apply Print Format"
+msgstr ""
 
 #: frappe/public/js/print_format_builder/print_format_builder.bundle.js:17
 msgid "Save & Apply"
@@ -27225,7 +27435,7 @@ msgstr "另存为"
 msgid "Save Customizations"
 msgstr "保存自定义"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:580
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:543
 msgid "Save Field as Snippet"
 msgstr ""
 
@@ -27245,8 +27455,8 @@ msgstr ""
 msgid "Save as Template"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:161
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:596
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:157
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:559
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:350
 #: frappe/public/js/print_format_builder/components/editor/SectionActions.vue:25
 msgid "Save as snippet"
@@ -27641,11 +27851,11 @@ msgstr "秒"
 #. Option for the 'Snippet Type' (Select) field in DocType 'Print Format
 #. Snippet'
 #. Option for the 'Type' (Select) field in DocType 'Web Template'
-#: frappe/printing/doctype/print_format/print_format.py:333
+#: frappe/printing/doctype/print_format/print_format.py:249
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.json
 #: frappe/public/js/form_builder/components/Section.vue:267
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:679
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:99
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:664
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:104
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:3
 #: frappe/utils/typst_emitter.py:249
 #: frappe/website/doctype/web_template/web_template.json
@@ -27801,7 +28011,7 @@ msgstr "查看人列表"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/printing/page/print/print.js:716
+#: frappe/printing/page/print/print.js:713
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_template_field/web_template_field.json
 msgid "Select"
@@ -27814,7 +28024,7 @@ msgstr "单选"
 #: frappe/public/js/frappe/list/list_view.js:1256
 #: frappe/public/js/frappe/list/list_view.js:1325
 #: frappe/public/js/frappe/views/file/file_view.js:357
-#: frappe/public/js/frappe/views/reports/report_view.js:1719
+#: frappe/public/js/frappe/views/reports/report_view.js:1728
 msgid "Select All"
 msgstr "全选"
 
@@ -27948,7 +28158,7 @@ msgid "Select Module"
 msgstr "选择模块"
 
 #: frappe/printing/page/print/print.js:203
-#: frappe/printing/page/print/print.js:699
+#: frappe/printing/page/print/print.js:696
 msgid "Select Network Printer"
 msgstr "选择网络打印机"
 
@@ -28130,6 +28340,12 @@ msgstr "最早在参考时间的前后该分钟数发送。实际发送可能因
 msgid "Send Acknowledgement Email"
 msgstr ""
 
+#. Label of the send_acknowledgement_email (Check) field in DocType 'Contact Us
+#. Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send Acknowledgement Email"
+msgstr ""
+
 #. Label of the send_after (Datetime) field in DocType 'Communication'
 #. Label of the send_after (Datetime) field in DocType 'Email Queue'
 #: frappe/core/doctype/communication/communication.json
@@ -28239,6 +28455,12 @@ msgstr "当日期时间匹配此字段值时发送提醒"
 #: frappe/email/doctype/notification/notification.json
 msgid "Send alert if this field's value changes"
 msgstr "如果这个字段的值改变则发送预警通知"
+
+#. Description of the 'Send Acknowledgement Email' (Check) field in DocType
+#. 'Contact Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send an acknowledgement email to the email address entered in the contact form."
+msgstr ""
 
 #. Description of the 'Send Acknowledgement Email' (Check) field in DocType
 #. 'Contact Us Settings'
@@ -28820,6 +29042,17 @@ msgstr ""
 msgid "Set while owner app is disabled."
 msgstr ""
 
+#. Description of the 'Is App Disabled' (Check) field in DocType 'Custom
+#. DocPerm'
+#. Description of the 'Is App Disabled' (Check) field in DocType 'Custom Field'
+#. Description of the 'Is App Disabled' (Check) field in DocType 'Property
+#. Setter'
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/property_setter/property_setter.json
+msgid "Set while owner app is disabled."
+msgstr ""
+
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:201
 msgid "Setting"
 msgstr "设置"
@@ -28997,6 +29230,10 @@ msgstr "商店"
 #: frappe/utils/password_strength.py:91
 msgid "Short keyboard patterns are easy to guess"
 msgstr "短键盘模式容易被猜中"
+
+#: frappe/desk/doctype/workspace/workspace.py:168
+msgid "Shortcut"
+msgstr ""
 
 #: frappe/desk/doctype/workspace/workspace.py:168
 msgid "Shortcut"
@@ -29293,7 +29530,7 @@ msgstr "显示为CC"
 msgid "Show attachments"
 msgstr "显示附件"
 
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:73
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:50
 msgid "Show colon after labels"
 msgstr ""
 
@@ -29624,9 +29861,9 @@ msgid "Site is running in read only mode for maintenance or site update, this ac
 msgstr "站点处于维护或更新的只读模式，当前操作不可执行，请稍后重试"
 
 #: frappe/public/js/frappe/views/file/file_view.js:364
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:38
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:95
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:61
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:25
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:82
+#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:83
 msgid "Size"
 msgstr "大小"
 
@@ -29815,7 +30052,7 @@ msgstr ""
 msgid "Snippet and more variables:  {0}"
 msgstr "代码段及更多变量：{0}"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:564
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:527
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSection.vue:372
 msgid "Snippet name"
 msgstr ""
@@ -29987,12 +30224,12 @@ msgstr "源名称"
 msgid "Source Text"
 msgstr "源文本"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:163
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:150
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:153
 msgid "Space Between"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:165
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:152
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:154
 msgid "Space Evenly"
 msgstr ""
@@ -30000,11 +30237,11 @@ msgstr ""
 #. Option for the 'Type' (Select) field in DocType 'Workspace Sidebar Item'
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/views/workspace/blocks/spacer.js:26
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:465
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:451
 msgid "Spacer"
 msgstr "空白分隔线"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:155
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:142
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:58
 msgid "Spacing"
 msgstr ""
@@ -30060,8 +30297,8 @@ msgstr ""
 msgid "Sr"
 msgstr "序号"
 
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:650
-#: frappe/public/js/print_format_builder/components/editor/Field.vue:663
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:613
+#: frappe/public/js/print_format_builder/components/editor/Field.vue:626
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:350
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:362
 msgid "Sr No."
@@ -30275,7 +30512,7 @@ msgstr "开始时间"
 msgid "Starting Frappe ..."
 msgstr "开始Frappe ..."
 
-#: frappe/public/js/print_format_builder/stores/index.js:182
+#: frappe/public/js/print_format_builder/stores/index.js:176
 msgid "Starting from the default layout instead."
 msgstr ""
 
@@ -30498,7 +30735,7 @@ msgstr "键盘上连串的字符容易被猜中"
 msgid "Strength:"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:313
+#: frappe/public/js/frappe/form/controls/text_editor.js:293
 msgid "Strikethrough"
 msgstr ""
 
@@ -30518,7 +30755,7 @@ msgstr "强"
 
 #. Label of the custom_css (Tab Break) field in DocType 'Web Page'
 #. Label of the style (Select) field in DocType 'Workflow State'
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:188
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:169
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:87
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:119
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:15
@@ -30526,12 +30763,12 @@ msgstr "强"
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
 msgid "Style"
-msgstr "风格"
+msgstr ""
 
 #. Label of the section_break_9 (Section Break) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Style Settings"
-msgstr "样式设置"
+msgstr ""
 
 #. Description of the 'Style' (Select) field in DocType 'Workflow State'
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
@@ -30724,6 +30961,10 @@ msgstr "提交中..."
 msgid "Subscript"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:305
+msgid "Subscript"
+msgstr ""
+
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
 msgid "Subsidiary"
@@ -30898,6 +31139,10 @@ msgstr "星期天"
 msgid "Superscript"
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:306
+msgid "Superscript"
+msgstr ""
+
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:193
 msgid "Support without complexity, lock-in and per-user costs. Try it for free!"
 msgstr "支持服务无复杂性、无锁定、无按用户收费。免费试用！"
@@ -31051,7 +31296,7 @@ msgstr "系统"
 msgid "System Console"
 msgstr "系统控制台"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:421
+#: frappe/custom/doctype/custom_field/custom_field.py:423
 msgid "System Generated Fields can not be renamed"
 msgstr "系统生成字段不可重命名"
 
@@ -31329,9 +31574,8 @@ msgstr "选项卡标签"
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/system_health_report_tables/system_health_report_tables.json
-#: frappe/public/js/frappe/form/controls/text_editor.js:297
-#: frappe/public/js/frappe/form/controls/text_editor.js:333
-#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:96
+#: frappe/public/js/frappe/form/controls/text_editor.js:313
+#: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:101
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:87
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:3
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -31375,7 +31619,7 @@ msgstr "表HTML"
 msgid "Table MultiSelect"
 msgstr "表-多选"
 
-#: frappe/desk/search.py:369
+#: frappe/desk/search.py:364
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Table MultiSelect 需要一个至少包含一个链接字段的表，但在 {0} 中未找到"
 
@@ -31463,7 +31707,7 @@ msgstr ""
 msgid "Task is not queued or running"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:322
+#: frappe/public/js/frappe/form/controls/text_editor.js:302
 msgid "Task list"
 msgstr ""
 
@@ -31640,8 +31884,17 @@ msgstr "文本编辑器"
 msgid "Text color"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:327
+#: frappe/public/js/frappe/form/controls/text_editor.js:310
+msgid "Text color"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:307
 msgid "Text direction"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:308
+#: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:155
+msgid "Text style"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:328
@@ -31826,13 +32079,13 @@ msgstr "所选文档类型为子表，需指定父文档类型。"
 msgid "The email button is enabled for the user in the document."
 msgstr ""
 
-#: frappe/desk/search.py:382
+#: frappe/desk/search.py:377
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "字段 {0} 在 {1} 中不允许忽略用户权限"
 
-#: frappe/desk/search.py:397
+#: frappe/desk/search.py:392
 msgid "The field {0} in {1} links to {2} and not {3}"
-msgstr "字段 {0} 在 {1} 中链接到 {2} 而不是 {3}"
+msgstr ""
 
 #: frappe/core/doctype/file/file.py:200
 msgid "The fieldname you've specified in Attached To Field is invalid"
@@ -31922,7 +32175,7 @@ msgstr "重置密码链接已被使用或无效"
 
 #: frappe/app.py:401 frappe/public/js/frappe/request.js:159
 msgid "The resource you are looking for is not available"
-msgstr "您正在查找的资源不可用"
+msgstr ""
 
 #: frappe/core/doctype/audit_trail/audit_trail.py:48
 msgid "The selected document {0} is not a {1}."
@@ -32070,7 +32323,7 @@ msgstr "不存在名为\"{}\"的任务"
 msgid "There is nothing else you need to do."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:822 frappe/utils/file_manager.py:371
+#: frappe/core/doctype/file/file.py:814 frappe/utils/file_manager.py:371
 msgid "There is some problem with the file url: {0}"
 msgstr "有一些问题与文件的URL：{0}"
 
@@ -32118,7 +32371,7 @@ msgstr "这些公告将显示在导航栏下方的警报中。"
 msgid "These fields are used to provide resource server metadata to clients querying the \"well known protected resource\" end point."
 msgstr "这些字段用于向查询\"知名受保护资源\"端点的客户端提供资源服务器元数据。"
 
-#: frappe/public/js/print_format_builder/stores/index.js:171
+#: frappe/public/js/print_format_builder/stores/index.js:165
 msgid "These fields no longer exist in the DocType and were removed from the layout: {0}"
 msgstr ""
 
@@ -32163,7 +32416,7 @@ msgstr "此看板只适用于本帐号"
 msgid "This Month"
 msgstr "本月"
 
-#: frappe/core/doctype/file/file.py:488
+#: frappe/core/doctype/file/file.py:479
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "此PDF文件因包含不安全内容而无法上传。"
 
@@ -32285,6 +32538,10 @@ msgstr "此功能是全新的，仍处于试验阶段"
 msgid "This feature is deprecated and may be removed in a future release"
 msgstr ""
 
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:52
+msgid "This feature is deprecated and may be removed in a future release"
+msgstr ""
+
 #. Description of the 'Depends On' (Code) field in DocType 'Customize Form
 #. Field'
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
@@ -32301,8 +32558,16 @@ msgstr "本字段仅在以上代码框中定义的字段有值或表达式(js代
 msgid "This file cannot be deleted as it is set in field {0} in row {1} of {2} {3}. Clear the field first."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:664
+#: frappe/core/doctype/file/file.py:659
+msgid "This file cannot be deleted as it is set in field {0} in row {1} of {2} {3}. Clear the field first."
+msgstr ""
+
+#: frappe/core/doctype/file/file.py:655
 msgid "This file cannot be deleted as it is set in field {0} of {1} {2}. Clear the field first."
+msgstr ""
+
+#: frappe/core/doctype/file/file.py:605
+msgid "This file is attached to a protected document and cannot be deleted."
 msgstr ""
 
 #: frappe/core/doctype/file/file.py:614
@@ -32405,6 +32670,10 @@ msgstr "这类似于一个通常使用的密码。"
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "This is the number of the last created transaction with this prefix"
 msgstr "此流水号段(前缀)的当前流水号"
+
+#: frappe/public/js/frappe/widgets/widget_dialog.js:177
+msgid "This label is already used by another {0} in this workspace."
+msgstr ""
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:177
 msgid "This label is already used by another {0} in this workspace."
@@ -32685,6 +32954,13 @@ msgstr "超时"
 #: frappe/core/doctype/recorder/recorder.json
 msgid "Timeline"
 msgstr "时间线"
+
+#. Label of the section_break_timeline (Section Break) field in DocType
+#. 'Recorder'
+#. Label of the timeline (Table) field in DocType 'Recorder'
+#: frappe/core/doctype/recorder/recorder.json
+msgid "Timeline"
+msgstr ""
 
 #. Label of the timeline_doctype (Link) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
@@ -32995,7 +33271,7 @@ msgid "Toggle Required"
 msgstr ""
 
 #: frappe/public/js/frappe/form/toolbar.js:492
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:50
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:58
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:46
 msgid "Toggle Sidebar"
 msgstr "切换侧边栏"
@@ -33062,7 +33338,7 @@ msgstr "最近有太多用户注册，导致注册功能被自动临时禁用了
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
 #: frappe/core/page/component_explorer/component_explorer.js:429
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:111
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:79
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:25
 #: frappe/public/js/print_format_builder/components/inspector/SpacingRow.vue:28
 msgid "Top"
@@ -33086,7 +33362,7 @@ msgstr "顶栏条目"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:120
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:88
 msgid "Top Center"
 msgstr "顶部中间"
 
@@ -33097,7 +33373,7 @@ msgstr "高频错误"
 
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:119
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:87
 msgid "Top Left"
 msgstr "顶部左侧"
 
@@ -33105,7 +33381,7 @@ msgstr "顶部左侧"
 #. Option for the 'Page Number' (Select) field in DocType 'Print Format'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:121
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:89
 msgid "Top Right"
 msgstr "顶部右侧"
 
@@ -33489,6 +33765,10 @@ msgstr "在搜索框中输入一些文字开始搜索"
 msgid "Type something..."
 msgstr ""
 
+#: frappe/public/js/frappe/form/controls/text_editor.js:426
+msgid "Type something..."
+msgstr "輸入內容..."
+
 #: frappe/public/js/print_format_builder/components/inspector/TemplateInput.vue:20
 msgid "Type text…"
 msgstr ""
@@ -33729,7 +34009,7 @@ msgstr "缺少邮箱账户无法发送邮件，请通过设置>邮箱账户配�
 msgid "Unable to update event"
 msgstr "无法更新事件"
 
-#: frappe/core/doctype/file/file.py:578
+#: frappe/core/doctype/file/file.py:569
 msgid "Unable to write file format for {0}"
 msgstr "无法写入{0}的文件格式"
 
@@ -33747,6 +34027,10 @@ msgid "Unchanged"
 msgstr "未变更"
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:312
+msgid "Underline"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/text_editor.js:292
 msgid "Underline"
 msgstr ""
 
@@ -34132,7 +34416,7 @@ msgstr "上传图片"
 msgid "Upload Photo"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:487
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:473
 msgid "Upload an image or use a URL"
 msgstr ""
 
@@ -34576,11 +34860,11 @@ msgstr "用户可以使用电子邮件ID或用户名登录"
 msgid "User created."
 msgstr ""
 
-#: frappe/auth.py:187 frappe/utils/user.py:330
+#: frappe/auth.py:187 frappe/utils/user.py:309
 msgid "User does not exist"
 msgstr "用户不存在"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:107
+#: frappe/core/doctype/user_invitation/user_invitation.py:103
 msgid "User is disabled"
 msgstr "用户已禁用"
 
@@ -34782,8 +35066,8 @@ msgstr "有效性"
 #: frappe/public/js/frappe/list/bulk_operations.js:357
 #: frappe/public/js/frappe/list/bulk_operations.js:433
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:4
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:73
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:196
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:60
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:177
 #: frappe/website/doctype/web_form/web_form.js:250
 #: frappe/website/doctype/web_form/web_form.js:324
 #: frappe/website/doctype/website_meta_tag/website_meta_tag.json
@@ -34811,7 +35095,7 @@ msgstr "值变更的字段"
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:136
+#: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:104
 msgid "Value Color"
 msgstr ""
 
@@ -34830,7 +35114,7 @@ msgstr "字段值"
 msgid "Value Too Long"
 msgstr "值过长"
 
-#: frappe/model/base_document.py:1269 frappe/model/document.py:1216
+#: frappe/model/base_document.py:1271 frappe/model/document.py:1216
 msgid "Value cannot be changed for {0}"
 msgstr "值不能被改变为{0}"
 
@@ -34934,7 +35218,7 @@ msgstr "Verdana"
 msgid "Verification"
 msgstr "验证"
 
-#: frappe/templates/includes/login/login.js:423
+#: frappe/templates/includes/login/login.js:423 frappe/twofactor.py:363
 msgid "Verification Code"
 msgstr "验证码"
 
@@ -34986,7 +35270,7 @@ msgstr ""
 msgid "Vertical (subtle, underline, and right-attached browser-tab)"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:471
+#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:457
 msgid "Vertical whitespace"
 msgstr ""
 
@@ -35154,7 +35438,7 @@ msgstr "虚拟表必须为虚拟字段"
 #. Label of the visibility (Select) field in DocType 'Workspace Customization'
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/desk/doctype/workspace_customization/workspace_customization.json
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:204
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:185
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:123
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:242
 msgid "Visibility"
@@ -35844,7 +36128,7 @@ msgstr "工作流"
 
 #. Name of a DocType
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
-#: frappe/workflow/doctype/workflow_action/workflow_action.py:495
+#: frappe/workflow/doctype/workflow_action/workflow_action.py:492
 msgid "Workflow Action"
 msgstr "待审批工作流"
 
@@ -36333,7 +36617,7 @@ msgstr "您无权编辑此报表"
 #: frappe/core/doctype/data_import/exporter.py:132
 #: frappe/core/doctype/data_import/exporter.py:136
 #: frappe/desk/reportview.py:481 frappe/desk/reportview.py:484
-#: frappe/permissions.py:667
+#: frappe/permissions.py:658
 msgid "You are not allowed to export {} doctype"
 msgstr "未被授权导出单据类型{}"
 
@@ -36446,7 +36730,7 @@ msgstr "浏览本页后可继续完成新手引导"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "你可以禁用而不是删除物料 {0}"
 
-#: frappe/core/doctype/file/file.py:941
+#: frappe/core/doctype/file/file.py:933
 msgid "You can increase the limit from System Settings."
 msgstr "可从系统设置中提高限制"
 
@@ -36663,7 +36947,7 @@ msgstr ""
 msgid "You have not entered a value. The field will be set to empty."
 msgstr "未输入字段值，字段值将被设为空值"
 
-#: frappe/twofactor.py:442
+#: frappe/twofactor.py:443
 msgid "You have to enable Two Factor Auth from System Settings."
 msgstr "需从系统设置启用双因素认证"
 
@@ -36839,7 +37123,7 @@ msgstr "您提交了此文档"
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:35
 msgctxt "Form timeline"
 msgid "You submitted this document {0}"
-msgstr "您于{0}提交了此文档"
+msgstr ""
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:188
 msgid "You viewed this"
@@ -36853,7 +37137,7 @@ msgstr "您将被重定向至："
 msgid "You're invited to join {0}"
 msgstr ""
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:118
+#: frappe/core/doctype/user_invitation/user_invitation.py:114
 msgid "You've been invited to join {0}"
 msgstr "您已获邀加入{0}"
 
@@ -37007,6 +37291,10 @@ msgstr "零表示资料更新后立即发送"
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr ""
 
+#: frappe/core/doctype/file/file.py:708 frappe/core/doctype/file/file.py:726
+msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
+msgstr ""
+
 #: frappe/public/js/frappe/scanner/index.js:155
 #: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:18
 msgid "Zoom"
@@ -37064,8 +37352,8 @@ msgstr ""
 msgid "ascending"
 msgstr "升序"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:133
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:175
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:120
+#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:162
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:54
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:44
 msgid "auto"
@@ -37113,13 +37401,17 @@ msgstr "取消了本单据"
 msgid "card"
 msgstr "卡片"
 
-#: frappe/desk/form/activity.py:580
+#: frappe/public/js/frappe/widgets/widget_dialog.js:99
+msgid "card"
+msgstr "卡片"
+
+#: frappe/desk/form/activity.py:443
 msgid "changed {0}"
 msgstr ""
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:97
 msgid "chart"
-msgstr "图表"
+msgstr ""
 
 #. Option for the 'PDF Generator' (Select) field in DocType 'Print Format'
 #. Option for the 'PDF Generator' (Select) field in DocType 'Print Settings'
@@ -37149,7 +37441,7 @@ msgstr "创建"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:103
 msgid "custom block"
-msgstr "自定义块"
+msgstr "自訂區塊"
 
 #. Option for the 'Indicator Color' (Select) field in DocType 'Workspace'
 #. Option for the 'Indicator Color' (Select) field in DocType 'Workspace
@@ -37410,8 +37702,6 @@ msgid "just now"
 msgstr "刚刚"
 
 #: frappe/desk/desktop.py:236 frappe/desk/query_report.py:352
-#: frappe/utils/typst_emitter.py:618 frappe/utils/typst_emitter.py:832
-#: frappe/utils/typst_emitter.py:1050
 msgid "label"
 msgstr "标签"
 
@@ -37504,8 +37794,12 @@ msgstr "现在"
 msgid "number card"
 msgstr ""
 
+#: frappe/public/js/frappe/widgets/widget_dialog.js:102
+msgid "number card"
+msgstr ""
+
 #: frappe/public/js/frappe/form/grid_pagination.js:118
-#: frappe/utils/print_format_generator.py:697 frappe/utils/typst_emitter.py:574
+#: frappe/utils/print_format_generator.py:559
 msgid "of"
 msgstr "/"
 
@@ -37547,6 +37841,10 @@ msgstr "提交后变更"
 #: frappe/public/js/frappe/widgets/widget_dialog.js:100
 msgid "onboarding"
 msgstr "入职管理"
+
+#: frappe/public/js/frappe/widgets/widget_dialog.js:100
+msgid "onboarding"
+msgstr "到職"
 
 #: frappe/public/js/frappe/utils/utils.js:466
 #: frappe/website/doctype/web_form/web_form.js:351
@@ -37616,6 +37914,10 @@ msgstr "已进入队列"
 msgid "quick list"
 msgstr ""
 
+#: frappe/public/js/frappe/widgets/widget_dialog.js:101
+msgid "quick list"
+msgstr ""
+
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
 #: frappe/core/doctype/permission_inspector/permission_inspector.json
@@ -37636,7 +37938,7 @@ msgstr ""
 
 #: frappe/model/rename_doc.py:207
 msgid "renamed from {0} to {1}"
-msgstr "从更名{0}到{1}"
+msgstr ""
 
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
@@ -37735,6 +38037,10 @@ msgstr "短整型"
 msgid "shortcut"
 msgstr "快捷方式"
 
+#: frappe/public/js/frappe/widgets/widget_dialog.js:98
+msgid "shortcut"
+msgstr "捷徑"
+
 #: frappe/public/js/frappe/widgets/number_card_widget.js:316
 msgid "since last month"
 msgstr "自上个月"
@@ -37749,7 +38055,7 @@ msgstr "自去年"
 
 #: frappe/public/js/frappe/widgets/number_card_widget.js:314
 msgid "since yesterday"
-msgstr "自昨天"
+msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'RQ Job'
 #: frappe/core/doctype/rq_job/rq_job.json
@@ -37917,6 +38223,10 @@ msgstr "点击元素时如果存在弹出框将获得焦点"
 msgid "widget"
 msgstr ""
 
+#: frappe/public/js/frappe/widgets/widget_dialog.js:104
+msgid "widget"
+msgstr ""
+
 #. Option for the 'PDF Generator' (Select) field in DocType 'Print Format'
 #. Option for the 'PDF Generator' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_format/print_format.json
@@ -37924,7 +38234,7 @@ msgstr ""
 msgid "wkhtmltopdf"
 msgstr "wkhtmltopdf工具"
 
-#: frappe/printing/page/print/print.js:736
+#: frappe/printing/page/print/print.js:733
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x（带补丁的qt）"
 
@@ -38255,7 +38565,7 @@ msgstr "{0} 等于 {1}"
 msgid "{0} failed"
 msgstr ""
 
-#: frappe/database/mariadb/schema.py:178 frappe/database/postgres/schema.py:375
+#: frappe/database/mariadb/schema.py:178 frappe/database/postgres/schema.py:356
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
 msgstr "{0}字段不能在{1}中设置为唯一，因为这里存在非唯一的数值"
 
@@ -38296,6 +38606,18 @@ msgstr ""
 msgid "{0} has changed since you opened it. Refresh to get the latest version."
 msgstr ""
 
+#: frappe/core/doctype/installed_applications/installed_applications.js:82
+msgid "{0} has been disabled"
+msgstr ""
+
+#: frappe/core/doctype/installed_applications/installed_applications.js:98
+msgid "{0} has been enabled"
+msgstr ""
+
+#: frappe/printing/doctype/print_format/print_format.py:314
+msgid "{0} has changed since you opened it. Refresh to get the latest version."
+msgstr ""
+
 #: frappe/core/doctype/data_import/importer.py:1166
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr ""
@@ -38311,6 +38633,10 @@ msgstr ""
 #: frappe/email/queue.py:124
 msgid "{0} has left the conversation in {1} {2}"
 msgstr "{0}已经离开对话{1} {2}"
+
+#: frappe/custom/__init__.py:55
+msgid "{0} has no is_app_disabled column. Run bench migrate first."
+msgstr ""
 
 #: frappe/custom/__init__.py:55
 msgid "{0} has no is_app_disabled column. Run bench migrate first."
@@ -38345,7 +38671,7 @@ msgstr "{0} 是 {1} 的下级"
 msgid "{0} is a mandatory field"
 msgstr "{0}是必填字段"
 
-#: frappe/core/doctype/file/file.py:729
+#: frappe/core/doctype/file/file.py:721
 msgid "{0} is a not a valid zip file"
 msgstr "{0}不是有效的zip文件"
 
@@ -38392,8 +38718,12 @@ msgstr "{0}已禁用"
 msgid "{0} is empty — click to add"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:672
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:64
+msgid "{0} is empty — click to add"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:691
 msgid "{0} is enabled"
 msgstr "{0} 已启用"
 
@@ -38435,6 +38765,10 @@ msgstr ""
 
 #: frappe/custom/__init__.py:51
 msgid "{0} is not a customization doctype."
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/link.js:744
+msgid "{0} is not a descendant of {1}"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/link.js:745
@@ -38486,15 +38820,19 @@ msgstr "{0}不是有效的工作流状态。请更新您的工作流，然后重
 msgid "{0} is not a valid condition: {1}"
 msgstr ""
 
+#: frappe/printing/doctype/print_format/print_format.py:171
+msgid "{0} is not a valid condition: {1}"
+msgstr ""
+
 #: frappe/desk/calendar.py:61
 msgid "{0} is not a valid field of {1}"
 msgstr ""
 
-#: frappe/permissions.py:859
+#: frappe/permissions.py:850
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0}不是{1}的有效父文档类型"
 
-#: frappe/permissions.py:879
+#: frappe/permissions.py:870
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0}不是{1}的有效父字段"
 
@@ -38502,11 +38840,11 @@ msgstr "{0}不是{1}的有效父字段"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0}不是有效的报告格式。报告格式应为以下之一：{1}"
 
-#: frappe/core/doctype/file/file.py:695
+#: frappe/core/doctype/file/file.py:687
 msgid "{0} is not a zip file"
 msgstr "{0}不是zip文件"
 
-#: frappe/core/doctype/user_invitation/user_invitation.py:195
+#: frappe/core/doctype/user_invitation/user_invitation.py:185
 msgid "{0} is not an allowed role for {1}"
 msgstr "{0}不是{1}的允许角色"
 
@@ -38541,7 +38879,7 @@ msgstr "{0}不属于{1}"
 msgid "{0} is not set"
 msgstr "{0}未设置"
 
-#: frappe/printing/doctype/print_format/print_format.py:455
+#: frappe/printing/doctype/print_format/print_format.py:371
 msgid "{0} is now default print format for {1} doctype"
 msgstr "{0}现在是{1}类型的默认打印格式"
 
@@ -38562,7 +38900,7 @@ msgstr "{0}属于{1}"
 #: frappe/model/naming.py:227
 #: frappe/printing/doctype/print_format/print_format.py:146
 #: frappe/printing/doctype/print_format/print_format.py:149
-#: frappe/utils/csvutils.py:188
+#: frappe/utils/csvutils.py:157
 msgid "{0} is required"
 msgstr "{0}是必填项"
 
@@ -38645,7 +38983,11 @@ msgstr "{0}个月前"
 msgid "{0} must be a doctype name in a {1} filter."
 msgstr ""
 
-#: frappe/printing/doctype/print_format/print_format.py:264
+#: frappe/custom/__init__.py:60
+msgid "{0} must be a doctype name in a {1} filter."
+msgstr ""
+
+#: frappe/printing/doctype/print_format/print_format.py:180
 msgid "{0} must be a hex color code like #1a5fb4"
 msgstr ""
 
@@ -38665,7 +39007,7 @@ msgstr "{0}必须等于'{1}'"
 msgid "{0} must be none of {1}"
 msgstr "{0}不能是{1}中的任何一项"
 
-#: frappe/model/document.py:2137 frappe/utils/csvutils.py:193
+#: frappe/model/document.py:2137 frappe/utils/csvutils.py:162
 msgid "{0} must be one of {1}"
 msgstr "{0}必须属于{1}"
 
@@ -38896,7 +39238,7 @@ msgstr "{0} 周"
 msgid "{0} wants to access your account"
 msgstr ""
 
-#: frappe/printing/doctype/print_format/print_format.py:294
+#: frappe/printing/doctype/print_format/print_format.py:210
 msgid "{0} was the default print format for {1}. Since it is now disabled, it has been removed as the default."
 msgstr ""
 
@@ -38944,7 +39286,7 @@ msgstr "{0} {1}不存在，选择一个新的目标合并"
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} 关联了下列已提交单据: {2}"
 
-#: frappe/model/document.py:547 frappe/permissions.py:619
+#: frappe/model/document.py:547 frappe/permissions.py:610
 msgid "{0} {1} not found"
 msgstr "{0} {1}未找到"
 

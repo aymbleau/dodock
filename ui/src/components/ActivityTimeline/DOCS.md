@@ -42,9 +42,7 @@ const { activities, loading } = useActivityTimeline(
 </template>
 ```
 
-For pagination, bind `paginate` too — see [Pagination](#pagination). `TimelineContainer`
-gives the timeline the bounded height its scroller needs — see
-[Height and scrolling](#height-and-scrolling).
+For pagination, bind `paginate` too — see [Pagination](#pagination).
 
 > The composable lives in the **consuming app**, not in `@framework/ui` — this keeps the
 > shared renderer decoupled from where activities come from. `useActivityTimeline` binds its
@@ -205,12 +203,12 @@ Emails and milestones page in oldest-direction on demand; the remaining sources 
 on the first load. `paginate` is the same object the composable returns; pass it through and
 the component wires the "Load more" control for you. One control advances both paged sources.
 
-| Property             | Details                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `hasNextPage`        | `boolean` — whether older paged rows remain                                           |
-| `isFetchingNextPage` | `boolean` — a page is in flight                                                       |
-| `fetchNextPage()`    | Load and append the next older page                                                   |
-| `isPagedRow?`        | `(activity) => boolean` — rows the next page extends; defaults to email rows          |
+| Property             | Details                                                                     |
+| -------------------- | --------------------------------------------------------------------------- |
+| `hasNextPage`        | `boolean` — whether older paged rows remain                                 |
+| `isFetchingNextPage` | `boolean` — a page is in flight                                             |
+| `fetchNextPage()`    | Load and append the next older page                                         |
+| `isPagedRow?`        | `(activity) => boolean` — rows the next page extends; defaults to email rows |
 | `loadMore?`          | Affordance config — `position` (`"top"` \| `"bottom"` \| `"inline"`), `label`, `icon` |
 
 `position: "inline"` injects a `load_more` row directly above the oldest row `isPagedRow`
@@ -269,11 +267,11 @@ const { activities } = useActivityTimeline("HD Ticket", name, [
 
 Returns:
 
-| Member       | Details                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `activities` | `ComputedRef` — deduped, sorted, and grouped rows ready for the component                                             |
-| `loading`    | `ComputedRef<boolean>`                                                                                                |
-| `reload()`   | Refetch the feed                                                                                                      |
+| Member       | Details                                                                 |
+| ------------ | ----------------------------------------------------------------------- |
+| `activities` | `ComputedRef` — deduped, sorted, and grouped rows ready for the component |
+| `loading`    | `ComputedRef<boolean>`                                                   |
+| `reload()`   | Refetch the feed                                                         |
 | `paginate`   | `Pagination` — "Load more" controller for emails and milestones; bind it to the component only if you want pagination |
 
 **Realtime.** While mounted it subscribes to the doc's socket room and

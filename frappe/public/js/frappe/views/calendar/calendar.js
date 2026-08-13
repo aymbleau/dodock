@@ -107,10 +107,7 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 		const calendar_settings = frappe.views.calendar[this.doctype];
 
 		return new Promise((resolve) => {
-			// @dokos: the route segment is matched case-insensitively (origin f6c5bf4eec,
-			// "fix: Default calendar view") — upstream compares the raw string, which sends
-			// /view/calendar/Default back through the "not a valid Calendar" redirect.
-			if (calendar_name.toLowerCase() === "default") {
+			if (calendar_name === "default") {
 				Object.assign(options, calendar_settings);
 				resolve(options);
 			} else {
@@ -489,6 +486,16 @@ frappe.views.Calendar = class frappeCalendar {
 			eventDisplay: "block",
 			eventOrder: "_calendar_order",
 			eventOrderStrict: true,
+			eventDidMount: (info) => {
+				const missing_time = info.event.extendedProps._calendar_missing_time;
+				if (missing_time) {
+					const time = info.view.calendar.formatDate(
+						info.event.start,
+						this.cal_options.eventTimeFormat
+					);
+					$(info.el).find(".fc-event-time").text(`${time} · ${missing_time}`);
+				}
+			},
 			// the toolbar is ours (make_toolbar), not FullCalendar's — no
 			// more stripping fc-button classes and re-adding them after every
 			// re-render
@@ -682,7 +689,7 @@ frappe.views.Calendar = class frappeCalendar {
 				)
 			),
 		];
-		return {
+		var args = {
 			doctype: this.doctype,
 			start: this.get_system_datetime(start),
 			end: this.get_system_datetime(end),
@@ -697,8 +704,6 @@ frappe.views.Calendar = class frappeCalendar {
 		this.fullCalendar.refetchEvents();
 	}
 
-	prepare_events(events) {
-		const me = this;
 		return (events || []).map((d, index) => {
 			d.id = d.name;
 			d._calendar_order = index;
@@ -753,7 +758,6 @@ frappe.views.Calendar = class frappeCalendar {
 					frappe.meta.get_label(me.doctype, missing_field),
 				]);
 			} else if (missing_start) {
-				// show event on single day if start or end date is invalid
 				d.start = frappe.datetime.add_days(d.end, -1);
 			} else if (missing_end) {
 				d.end = frappe.datetime.add_days(d.start, 1);

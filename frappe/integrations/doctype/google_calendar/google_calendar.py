@@ -7,10 +7,8 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
-import google.oauth2.credentials
 import requests
-from googleapiclient.discovery import build
-from googleapiclient.errors import HttpError
+from dateutil import parser
 
 import frappe
 from frappe import _, _lt
@@ -220,6 +218,9 @@ def enqueue_calendar_sync():
 
 def get_google_calendar_object(g_calendar):
 	"""Return an object of Google Calendar along with Google Calendar doc."""
+	import google.oauth2.credentials
+	from googleapiclient.discovery import build
+
 	google_settings = frappe.get_cached_doc("Google Settings")
 	account: GoogleCalendar = frappe.get_doc("Google Calendar", g_calendar)
 
@@ -253,6 +254,8 @@ def check_google_calendar(account: GoogleCalendar, google_calendar):
 	Checks if Google Calendar is present with the specified name.
 	If not, creates one.
 	"""
+	from googleapiclient.errors import HttpError
+
 	if account.google_calendar_id:
 		try:
 			return google_calendar.calendars().get(calendarId=account.google_calendar_id).execute()
@@ -288,6 +291,8 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 	nextSyncToken is returned at the very last page
 	https://developers.google.com/calendar/v3/sync
 	"""
+	from googleapiclient.errors import HttpError
+
 	google_calendar, account = get_google_calendar_object(g_calendar)
 
 	if not account.pull_from_google_calendar:
@@ -417,12 +422,83 @@ GCAL_TRANSIENT_403_REASONS = {
 
 def classify_gcal_error(err: HttpError) -> str:
 	"""
-	Classify a Google API error as ``gone`` / ``backoff`` / ``fatal``.
+	Insert Events in Google Calendar if sync_with_google_calendar is checked.
+	"""
+	from googleapiclient.errors import HttpError
+
+	if (
+		not doc.sync_with_google_calendar
+		or doc.pulled_from_google_calendar
+		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
+	):
+		return
+
+	google_calendar, account = get_google_calendar_object(doc.google_calendar)
+
+	if not account.push_to_google_calendar:
+		return
+
+	event = {"summary": doc.subject, "description": doc.description, "google_calendar_event": 1}
+	event.update(
+		format_date_according_to_google_calendar(
+			doc.all_day, get_datetime(doc.starts_on), get_datetime(doc.ends_on) if doc.ends_on else None
+		)
+	)
+
+	if doc.repeat_on:
+		event.update({"recurrence": repeat_on_to_google_calendar_recurrence_rule(doc)})
+
+	event.update({"attendees": get_attendees(doc)})
+
+	conference_data_version = 0
+
+	if doc.add_video_conferencing:
+		event.update({"conferenceData": get_conference_data(doc)})
+		conference_data_version = 1
+
+	try:
+		event = (
+			google_calendar.events()
+			.insert(
+				calendarId=doc.google_calendar_id,
+				body=event,
+				conferenceDataVersion=conference_data_version,
+				sendUpdates="all",
+			)
+			.execute()
+		)
+
+		frappe.db.set_value(
+			"Event",
+			doc.name,
+			{"google_calendar_event_id": event.get("id"), "google_meet_link": event.get("hangoutLink")},
+			update_modified=False,
+		)
+
+		frappe.msgprint(_("Event Synced with Google Calendar."))
+	except HttpError as err:
+		frappe.throw(
+			_("Google Calendar - Could not insert event in Google Calendar {0}, error code {1}.").format(
+				account.name, err.resp.status
+			)
+		)
+
 
 	Only ``gone`` is safe to act on destructively — 404 and 410 from ``events().get()`` are
 	definitive. A rate-limited 403 must never be read as "the event was deleted". @dokos
 	"""
-	status = err.resp.status
+	Updates Events in Google Calendar if any existing event is modified in Frappe Calendar
+	"""
+	from googleapiclient.errors import HttpError
+
+	# Workaround to avoid triggering updation when Event is being inserted since
+	# creation and modified are same when inserting doc
+	if (
+		not doc.sync_with_google_calendar
+		or doc.modified == doc.creation
+		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
+	):
+		return
 
 	if status in (404, 410):
 		return "gone"
@@ -445,12 +521,11 @@ def reconcile_deleted_events(g_calendar: str | None = None):
 	if g_calendar:
 		filters["name"] = g_calendar
 
-	results = {}
-	for name in frappe.get_list("Google Calendar", filters=filters, pluck="name"):
-		account = frappe.get_doc("Google Calendar", name)
-		controller = get_calendar_controller(account.reference_document)
-		if controller:
-			results[name] = controller.reconcile(account)
+def delete_event_from_google_calendar(doc, method=None):
+	"""
+	Delete Events from Google Calendar if Frappe Event is deleted.
+	"""
+	from googleapiclient.errors import HttpError
 
 	return results
 

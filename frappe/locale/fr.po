@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-12 03:09+0000\n"
+"POT-Creation-Date: 2026-08-13 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1333,7 +1333,7 @@ msgstr ""
 "some_class_element.textContent = \"Nouveau contenu\";\n"
 "</code></pre>"
 
-#: frappe/twofactor.py:452
+#: frappe/twofactor.py:455
 #, python-brace-format
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
 msgstr "<p>Votre secret OTP sur {0} a été réinitialisé. Si vous n'avez pas effectué cette réinitialisation et que vous ne l'avez pas demandée, veuillez contacter immédiatement votre administrateur système.</p>"
@@ -1870,7 +1870,7 @@ msgstr "Délai d'attente de l'action (secondes)"
 msgid "Action Type"
 msgstr "Type d'action"
 
-#: frappe/public/js/frappe/ui/embedded_list.js:370
+#: frappe/public/js/frappe/ui/embedded_list.js:373
 msgid "Action failed."
 msgstr "Échec de l'action."
 
@@ -2043,7 +2043,7 @@ msgstr "Journal d'activité pour {0}"
 #: frappe/public/js/frappe/list/list_view.js:346
 #: frappe/public/js/frappe/list/list_view.js:381
 #: frappe/public/js/frappe/ui/catalog/LinkCatalogItem.vue:188
-#: frappe/public/js/frappe/ui/embedded_list.js:68
+#: frappe/public/js/frappe/ui/embedded_list.js:69
 #: frappe/public/js/frappe/ui/permission_dialog.js:142
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:445
 #: frappe/public/js/frappe/views/reports/query_report.js:341
@@ -2098,7 +2098,7 @@ msgstr "Ajouter la carte au tableau de bord"
 msgid "Add Chart to Dashboard"
 msgstr "Ajouter le graphique au tableau de bord"
 
-#: frappe/public/js/frappe/views/treeview.js:338
+#: frappe/public/js/frappe/views/treeview.js:368
 msgid "Add Child"
 msgstr "Ajouter une Sous-Catégorie"
 
@@ -2843,6 +2843,7 @@ msgstr "Alignement"
 #: frappe/geo/doctype/currency/currency.json
 #: frappe/integrations/doctype/connected_app/connected_app.json
 #: frappe/integrations/doctype/token_cache/token_cache.json
+#: frappe/public/js/frappe/ui/notifications/notifications.js:146
 #: frappe/public/js/frappe/ui/toolbar/search.js:776
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:96
 #: frappe/website/doctype/personal_data_download_request/personal_data_download_request.json
@@ -2854,7 +2855,7 @@ msgstr "Tous"
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event/event.py:533
 #: frappe/desk/doctype/event/templates/event_row.html:38
-#: frappe/public/js/frappe/ui/notifications/notifications.js:484
+#: frappe/public/js/frappe/ui/notifications/notifications.js:586
 #: frappe/public/js/frappe/ui/web_calendar.js:225
 #: frappe/public/js/frappe/views/calendar/calendar.js:602
 msgid "All Day"
@@ -3530,7 +3531,7 @@ msgstr "Règles de nommage des documents modifiés mises à jour."
 msgid "An email to verify your request has been sent to your email address. Please verify your request to complete the process."
 msgstr "Un e-mail pour vérifier votre demande a été envoyé à votre adresse e-mail. Veuillez vérifier votre demande pour terminer le processus."
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:309
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:311
 msgid "An error occurred while setting Session Defaults"
 msgstr "Une erreur a empêché de définir les valeurs par défaut de la session"
 
@@ -4461,7 +4462,7 @@ msgstr "S'authentifier en tant que service principal"
 msgid "Authentication"
 msgstr "Authentification"
 
-#: frappe/www/qrcode.html:19
+#: frappe/www/qrcode.html:57
 msgid "Authentication Apps you can use are:"
 msgstr "Les applications d'authentification que vous pouvez utiliser sont :"
 
@@ -5819,6 +5820,10 @@ msgstr "Peut seulement voir la liste des documents associés au type de document
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr "Impossible de renommer {0} en {1} car {0} n'existe pas."
 
+#: frappe/www/qrcode.html:66
+msgid "Can't scan the code?"
+msgstr "Impossible de scanner le code ?"
+
 #. Label of the cancel (Check) field in DocType 'Custom DocPerm'
 #. Label of the cancel (Check) field in DocType 'DocPerm'
 #. Label of the cancel (Check) field in DocType 'User Document Type'
@@ -5966,7 +5971,7 @@ msgid "Cannot change docstatus of non submittable doctype {0}"
 msgstr "Impossible de modifier le statut du document pour le type de document non soumettable {0}"
 
 #: frappe/database/mariadb/schema.py:190
-#: frappe/database/postgres/schema.py:369
+#: frappe/database/postgres/schema.py:383
 #, python-brace-format
 msgid "Cannot change field type in {0}: some existing values cannot be converted to the new type"
 msgstr "Impossible de modifier le type de champ dans {0} : certaines valeurs existantes ne peuvent pas être converties vers le nouveau type"
@@ -6946,6 +6951,7 @@ msgstr "Script client"
 #: frappe/public/js/frappe/form/sidebar/attachments.js:239
 #: frappe/public/js/frappe/ui/components/toast.js:65
 #: frappe/public/js/frappe/ui/messages.js:272
+#: frappe/public/js/frappe/ui/notifications/notifications.js:138
 #: frappe/public/js/frappe/views/calendar/event_popup.js:192
 #: frappe/public/js/layout_builder/components/FieldProperties.vue:33
 #: frappe/website/js/bootstrap-4.js:39
@@ -7538,7 +7544,7 @@ msgstr "Configuration"
 
 #. Label of the configure (Button) field in DocType 'Global Search DocType'
 #: frappe/desk/doctype/global_search_doctype/global_search_doctype.json
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:320
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:322
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:677
 #: frappe/public/js/frappe/views/reports/report_view.js:94
 msgid "Configure"
@@ -7958,11 +7964,11 @@ msgstr "Contôle si les nouveaux utilisateurs peuvent s'inscrire via cette clé 
 msgid "Convert to"
 msgstr "Convertir en"
 
-#: frappe/public/js/frappe/views/treeview.js:379
+#: frappe/public/js/frappe/views/treeview.js:409
 msgid "Convert to Group"
 msgstr "Convertir en groupe"
 
-#: frappe/public/js/frappe/views/treeview.js:392
+#: frappe/public/js/frappe/views/treeview.js:422
 msgid "Convert to Leaf"
 msgstr "Convertir en feuille"
 
@@ -8020,6 +8026,10 @@ msgstr "Copier la section"
 #: frappe/public/js/frappe/list/list_view.js:3062
 msgid "Copy to Clipboard"
 msgstr "Copier dans le presse-papier"
+
+#: frappe/www/qrcode.html:82
+msgid "Copy to clipboard"
+msgstr "Copier dans le presse-papiers"
 
 #: frappe/core/doctype/user/user.js:527
 msgid "Copy token to clipboard"
@@ -8308,7 +8318,7 @@ msgstr "Créer un en-tête de lettre"
 msgid "Create Log"
 msgstr "Créer un journal"
 
-#: frappe/public/js/frappe/views/treeview.js:447
+#: frappe/public/js/frappe/views/treeview.js:477
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:41
 msgid "Create New"
 msgstr "Créer un·e"
@@ -8436,7 +8446,7 @@ msgid "Created on"
 msgstr "Créé le"
 
 #: frappe/public/js/frappe/desk.js:572
-#: frappe/public/js/frappe/views/treeview.js:462
+#: frappe/public/js/frappe/views/treeview.js:492
 #, python-brace-format
 msgid "Creating {0}"
 msgstr "Création de {0}"
@@ -9736,7 +9746,7 @@ msgstr "Différé"
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:172
 #: frappe/public/js/frappe/views/calendar/event_popup.js:195
 #: frappe/public/js/frappe/views/reports/report_view.js:1944
-#: frappe/public/js/frappe/views/treeview.js:366
+#: frappe/public/js/frappe/views/treeview.js:396
 #: frappe/public/js/frappe/views/workspace/workspace.js:567
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:567
@@ -10257,7 +10267,7 @@ msgstr "Paramètres du bureau"
 #: frappe/public/js/form_builder/store.js:419
 #: frappe/public/js/form_builder/utils.js:38
 #: frappe/public/js/frappe/form/layout.js:183
-#: frappe/public/js/frappe/views/treeview.js:329
+#: frappe/public/js/frappe/views/treeview.js:359
 msgid "Details"
 msgstr "Détails"
 
@@ -10470,8 +10480,8 @@ msgstr "Réponse automatique désactivée"
 msgid "Disabled options (a page-size picker)"
 msgstr "Options désactivées (un sélecteur de taille de page)"
 
-#: frappe/desk/page/desktop/desktop.html:71
-#: frappe/desk/page/desktop/desktop_icons.html:61
+#: frappe/desk/page/desktop/desktop.html:56
+#: frappe/desk/page/desktop/desktop_icons.html:46
 #: frappe/public/js/frappe/form/toolbar.js:402
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:74
 #: frappe/public/js/frappe/views/workspace/workspace.js:815
@@ -10776,7 +10786,7 @@ msgstr ""
 #: frappe/core/page/permission_manager/permission_manager.js:707
 #: frappe/core/report/data_integrity/data_integrity.js:9
 #: frappe/core/report/permitted_documents_for_user/permitted_documents_for_user.js:15
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:39
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:53
 #: frappe/core/workspace/build/build.json
 #: frappe/custom/doctype/client_script/client_script.json
 #: frappe/custom/doctype/custom_field/custom_field.json
@@ -10950,6 +10960,7 @@ msgstr "Dock mis à jour"
 #. Label of the doc_type (Link) field in DocType 'DuckDB Sync'
 #. Label of the ref_doctype (Link) field in DocType 'Document Follow'
 #: frappe/core/doctype/duckdb_sync/duckdb_sync.json
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.js:14
 #: frappe/email/doctype/document_follow/document_follow.json
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:87
 #: frappe/public/js/frappe/widgets/widget_dialog.js:790
@@ -12938,6 +12949,10 @@ msgstr "Saisissez le nom du champ de devise ou une valeur mise en cache (ex. : C
 msgid "Enter this code to complete your login."
 msgstr "Entrez ce code pour finaliser votre connexion."
 
+#: frappe/www/qrcode.html:67
+msgid "Enter this setup key manually:"
+msgstr "Saisir manuellement cette clé de configuration :"
+
 #. Description of the 'Message Parameter' (Data) field in DocType 'SMS
 #. Settings'
 #: frappe/core/doctype/sms_settings/sms_settings.json
@@ -13005,7 +13020,7 @@ msgstr "Egal ou descendant de"
 #: frappe/email/doctype/email_queue_recipient/email_queue_recipient.json
 #: frappe/integrations/doctype/integration_request/integration_request.json
 #: frappe/integrations/doctype/webhook_request_log/webhook_request_log.json
-#: frappe/public/js/frappe/ui/embedded_list.js:369
+#: frappe/public/js/frappe/ui/embedded_list.js:372
 #: frappe/public/js/frappe/ui/messages.js:23
 #: frappe/public/js/frappe/ui/permission_dialog.js:349
 #: frappe/public/js/frappe/ui/permission_dialog.js:367
@@ -13231,7 +13246,7 @@ msgstr "Sujet de l'événement"
 msgid "Event type"
 msgstr "Type d'évenement"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:48
+#: frappe/public/js/frappe/ui/notifications/notifications.js:152
 msgid "Events"
 msgstr "Événements"
 
@@ -13401,8 +13416,6 @@ msgid "Existing Gravatar URLs may still be stored on User, Contact, and Lead rec
 msgstr "Des URLs Gravatar existantes peuvent encore être enregistrées dans les fiches Utilisateur, Contact et Prospect. Voulez-vous supprimer ces URLs maintenant ?"
 
 #: frappe/public/js/frappe/views/treeview.js:125
-#: frappe/public/js/frappe/views/treeview.js:137
-#: frappe/public/js/frappe/views/treeview.js:147
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:235
 #: frappe/public/js/frappe/widgets/base_widget.js:168
 msgid "Expand"
@@ -13415,7 +13428,7 @@ msgstr "Agrandir"
 
 #: frappe/public/js/frappe/data_import/import_tree_preview.js:50
 #: frappe/public/js/frappe/views/reports/query_report.js:2405
-#: frappe/public/js/frappe/views/treeview.js:143
+#: frappe/public/js/frappe/views/treeview.js:139
 msgid "Expand All"
 msgstr "Tout développer"
 
@@ -15355,7 +15368,7 @@ msgstr "La fonction {0} n'est pas en liste blanche (whitelist)"
 msgid "Function {0} requires arguments but none were provided"
 msgstr "La fonction {0} nécessite des arguments mais aucun n'a été fourni"
 
-#: frappe/public/js/frappe/views/treeview.js:488
+#: frappe/public/js/frappe/views/treeview.js:518
 msgid "Further sub-groups can only be created under records marked as 'Group'"
 msgstr "D'autres sous-groupes ne peuvent être créés que sous des enregistrements marqués comme 'Groupe'"
 
@@ -15561,7 +15574,7 @@ msgstr "Recevez une notification lorsqu'une nouvelle réponse est ajoutée à un
 msgid "Get your globally recognized avatar from Gravatar.com"
 msgstr "Obtenir votre avatar mondialement reconnu depuis Gravatar.com"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:35
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:27
 #: frappe/public/js/frappe/ui/user_onboarding/OnboardingPanel.vue:235
 msgid "Getting Started"
 msgstr "Prise en main"
@@ -16412,7 +16425,7 @@ msgstr "Hero avec une image à droite"
 msgid "Hero with background image"
 msgstr "Hero avec image en arrière-plan"
 
-#: frappe/www/qrcode.html:9
+#: frappe/www/qrcode.html:47
 #, python-brace-format
 msgid "Hi {0}"
 msgstr "Bonjour {0}"
@@ -16906,7 +16919,7 @@ msgstr "Style d'icône"
 msgid "Icon Type"
 msgstr "Type d'icône"
 
-#: frappe/public/js/desktop_icons.bundle.js:1065
+#: frappe/public/js/desktop_icons.bundle.js:1057
 msgid "Icon is not correctly configured please check the workspace sidebar to it"
 msgstr "L'icône n'est pas correctement configurée. Veuillez vérifier la barre latérale de l'espace de travail."
 
@@ -16950,7 +16963,7 @@ msgid "If Checked workflow status will not override status in list view"
 msgstr "Si cochée le statut du circuit de validation ne remplacera pas le statut de la vue en liste"
 
 #: frappe/core/doctype/doctype/doctype.py:1935
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:46
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
 #: frappe/public/js/frappe/roles_editor.js:112
 msgid "If Owner"
 msgstr "Si Responsable"
@@ -17785,7 +17798,7 @@ msgid "Incoming email account not correct"
 msgstr "Compte Email entrant incorrect"
 
 #: frappe/database/mariadb/schema.py:192
-#: frappe/database/postgres/schema.py:371
+#: frappe/database/postgres/schema.py:385
 msgid "Incompatible Values"
 msgstr "Valeurs incompatibles"
 
@@ -18036,7 +18049,7 @@ msgstr "Applications installées"
 msgid "Instructions"
 msgstr "Instructions"
 
-#: frappe/permissions.py:912
+#: frappe/permissions.py:921
 #, python-brace-format
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
@@ -18802,7 +18815,7 @@ msgstr "Est une URL dynamique ?"
 msgid "Is Folder"
 msgstr "Est un Dossier"
 
-#: frappe/public/js/frappe/views/treeview.js:487
+#: frappe/public/js/frappe/views/treeview.js:517
 msgid "Is Group"
 msgstr "Est un groupe"
 
@@ -20541,7 +20554,7 @@ msgid "Load Balancing"
 msgstr "Equilibrage de charge"
 
 #: frappe/public/js/frappe/list/base_list.js:463
-#: frappe/public/js/frappe/ui/embedded_list.js:193
+#: frappe/public/js/frappe/ui/embedded_list.js:196
 #: frappe/public/js/frappe/web_form/web_form_list.js:335
 #: frappe/website/doctype/help_article/templates/help_article_list.html:30
 msgid "Load More"
@@ -20573,6 +20586,7 @@ msgstr "Charger le modèle depuis un fichier dans un module au lieu du champ Mod
 #: frappe/public/js/frappe/list/base_list.js:577
 #: frappe/public/js/frappe/list/list_view.js:508
 #: frappe/public/js/frappe/ui/listing.html:16
+#: frappe/public/js/frappe/ui/notifications/notifications.js:259
 #: frappe/public/js/frappe/views/reports/query_report.js:1252
 msgid "Loading"
 msgstr "Chargement"
@@ -20915,10 +20929,6 @@ msgstr "Il semble qu'aucune tâche en arrière-plan ne soit en cours d'exécutio
 msgid "Looks like you didn't change the value"
 msgstr "Veuillez vérifier que vous avez bien changé la valeur"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:331
-msgid "Looks like you haven't received any notifications."
-msgstr "On dirait que vous n'avez reçu aucune notification."
-
 #: frappe/www/third_party_apps.html:59
 msgid "Looks like you haven’t added any third party apps."
 msgstr "Il semble que vous n'avez pas ajouté d'applications tierces."
@@ -21174,9 +21184,12 @@ msgstr "Marge supérieure"
 msgid "MariaDB Variables"
 msgstr "Variables MariaDB"
 
+#: frappe/public/js/frappe/ui/notifications/notifications.js:131
+msgid "Mark all as read"
+msgstr "Marquer tout comme lu"
+
 #: frappe/core/doctype/communication/communication.js:78
 #: frappe/core/doctype/communication/communication_list.js:19
-#: frappe/public/js/frappe/ui/notifications/notifications.js:276
 msgid "Mark as Read"
 msgstr "Marquer comme lu"
 
@@ -22495,7 +22508,7 @@ msgstr "Jamais"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:49
 #: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:19
 #: frappe/public/js/frappe/form/success_action.js:77
-#: frappe/public/js/frappe/views/treeview.js:542
+#: frappe/public/js/frappe/views/treeview.js:572
 #: frappe/website/doctype/web_form/templates/web_list.html:18
 msgid "New"
 msgstr "Nouveau·elle"
@@ -22727,7 +22740,7 @@ msgstr "Nouvelle valeur à définir"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:260
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:261
 #: frappe/public/js/frappe/views/breadcrumbs.js:267
-#: frappe/public/js/frappe/views/treeview.js:435
+#: frappe/public/js/frappe/views/treeview.js:465
 #: frappe/public/js/frappe/widgets/widget_dialog.js:74
 #: frappe/website/doctype/web_form/web_form.py:629
 #, python-brace-format
@@ -23057,6 +23070,10 @@ msgstr "Sans en-tête"
 msgid "No Name Specified for {0}"
 msgstr "Aucun nom spécifié pour {0}"
 
+#: frappe/public/js/frappe/ui/notifications/notifications.js:397
+msgid "No New Notifications"
+msgstr "Aucune nouvelle notification"
+
 #: frappe/core/doctype/doctype/doctype.py:1915
 msgid "No Permissions Specified"
 msgstr "Aucune Autorisation Spécifiée"
@@ -23121,6 +23138,10 @@ msgstr "Aucune suggestion"
 #: frappe/public/js/frappe/list/base_list.js:1133
 msgid "No Tags"
 msgstr "Aucune étiquette"
+
+#: frappe/public/js/frappe/ui/notifications/notifications.js:569
+msgid "No Upcoming Events"
+msgstr "Aucun événement à venir"
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:64
 msgid "No Workflows found"
@@ -23361,10 +23382,6 @@ msgstr "Pas besoin de symboles, de chiffres ou de lettres majuscules."
 msgid "No new Google Contacts synced."
 msgstr "Aucun nouveau contact Google synchronisé"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:329
-msgid "No new notifications"
-msgstr "Aucune nouvelle notification"
-
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:94
 msgid "No notifications configured"
 msgstr "Aucune notification configurée"
@@ -23519,10 +23536,6 @@ msgstr "Aucun sujet"
 msgid "No template found at path: {0}"
 msgstr "Aucun modèle trouvé au chemin: {0}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:524
-msgid "No upcoming events"
-msgstr "Aucun événement à venir"
-
 #: frappe/core/page/permission_manager/permission_manager.js:374
 #, python-brace-format
 msgid "No user has the role <strong>{0}</strong>"
@@ -23574,7 +23587,7 @@ msgstr "Pas de {0} trouvé"
 msgid "No {0} mail"
 msgstr "Pas de courrier {0}"
 
-#: frappe/public/js/frappe/ui/embedded_list.js:208
+#: frappe/public/js/frappe/ui/embedded_list.js:211
 msgid "No."
 msgstr "Non."
 
@@ -23710,7 +23723,7 @@ msgstr "Ne pas être nul"
 #: frappe/www/login.py:206
 #: frappe/www/qrcode.py:22
 #: frappe/www/qrcode.py:25
-#: frappe/www/qrcode.py:37
+#: frappe/www/qrcode.py:38
 msgid "Not Permitted"
 msgstr "Non autorisé"
 
@@ -23978,6 +23991,7 @@ msgstr "Destinataire de la notification"
 
 #. Name of a DocType
 #: frappe/desk/doctype/notification_settings/notification_settings.json
+#: frappe/public/js/frappe/ui/notifications/notifications.js:121
 msgid "Notification Settings"
 msgstr "Paramètres des notifications"
 
@@ -24005,6 +24019,10 @@ msgstr "Type de notification"
 #: frappe/desk/doctype/notification_type_preference/notification_type_preference.json
 msgid "Notification Type Preference"
 msgstr "Préférence de type de notification"
+
+#: frappe/public/js/frappe/ui/notifications/notifications.js:165
+msgid "Notification categories"
+msgstr "Catégories de notification"
 
 #: frappe/email/doctype/notification/notification.js:270
 msgid "Notification sent"
@@ -24038,10 +24056,11 @@ msgstr "Notification: l'utilisateur {0} n'a pas de numéro de mobile"
 #. Label of the notifications (Table) field in DocType 'Event'
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/page/desktop/desktop.html:38
+#: frappe/desk/page/desktop/desktop_icons.html:28
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:180
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:26
-#: frappe/public/js/frappe/ui/notifications/notifications.js:42
-#: frappe/public/js/frappe/ui/notifications/notifications.js:197
+#: frappe/public/js/frappe/ui/notifications/notifications.js:77
+#: frappe/public/js/frappe/ui/notifications/notifications.js:290
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:88
 msgid "Notifications"
 msgstr "Notifications"
@@ -24051,7 +24070,7 @@ msgstr "Notifications"
 msgid "Notifications By Type"
 msgstr "Notifications par type"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:312
+#: frappe/public/js/frappe/ui/notifications/notifications.js:381
 msgid "Notifications Disabled"
 msgstr "Notifications désactivées"
 
@@ -24308,12 +24327,12 @@ msgstr "Modèle SMS OTP"
 msgid "OTP SMS Template must contain <code>{0}</code> placeholder to insert the OTP."
 msgstr "Le modèle SMS OTP doit contenir l'espace réservé <code>{0}</code> pour insérer l'OTP."
 
-#: frappe/twofactor.py:450
+#: frappe/twofactor.py:453
 #, python-brace-format
 msgid "OTP Secret Reset - {0}"
 msgstr "Réinitialisation du secret OTP - {0}"
 
-#: frappe/twofactor.py:469
+#: frappe/twofactor.py:472
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Secret a été réinitialisé. Une nouvelle inscription sera requise lors de la prochaine connexion."
 
@@ -24704,8 +24723,7 @@ msgstr "Oups ! Une erreur s'est produite."
 msgid "Open"
 msgstr "Ouvert"
 
-#: frappe/public/js/desktop_icons.bundle.js:519
-#: frappe/public/js/desktop_icons.bundle.js:528
+#: frappe/public/js/desktop_icons.bundle.js:520
 #: frappe/public/js/frappe/ui/keyboard.js:221
 msgid "Open Awesomebar"
 msgstr "Ouvrir la barre de recherche"
@@ -24823,7 +24841,7 @@ msgstr "Ouvrir le document de référence"
 msgid "Open template"
 msgstr "Ouvrir le modèle"
 
-#: frappe/www/qrcode.html:13
+#: frappe/www/qrcode.html:51
 msgid "Open your authentication app on your mobile phone."
 msgstr "Ouvrez votre application d'authentification sur votre téléphone portable."
 
@@ -25385,7 +25403,7 @@ msgstr "Un saut de page doit suivre une section"
 msgid "Page builder using components"
 msgstr "Constructeur de page utilisant des composants"
 
-#: frappe/www/qrcode.py:35
+#: frappe/www/qrcode.py:36
 msgid "Page has expired!"
 msgstr "La Page a Expiré!"
 
@@ -25536,7 +25554,7 @@ msgstr "Parent {0} introuvable dans le fichier"
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr "Le regroupement parent-enfant ou enfant-à-enfant-différent n'est pas autorisé."
 
-#: frappe/permissions.py:888
+#: frappe/permissions.py:897
 #, python-brace-format
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "Le champ parent n'est pas indiqué dans {0} : {1}"
@@ -26573,6 +26591,11 @@ msgstr "Veuillez définir une Adresse email"
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Veuillez définir une correspondance avec les imprimantes dans les paramètres d'imprimante"
 
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.js:25
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:33
+msgid "Please set at least one filter: User or DocType"
+msgstr "Veuillez définir au moins un filtre : Utilisateur ou Type de document"
+
 #: frappe/public/js/frappe/views/reports/query_report.js:1579
 msgid "Please set filters"
 msgstr "Veuillez définir des filtres"
@@ -26613,7 +26636,7 @@ msgstr "Veuillez définir un compte d'envoi d'emails par défaut depuis les Para
 msgid "Please specify"
 msgstr "Veuillez spécifier"
 
-#: frappe/permissions.py:862
+#: frappe/permissions.py:871
 #, python-brace-format
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "Veuillez indiquer un DocType parent valide pour {0}"
@@ -27056,7 +27079,7 @@ msgid "Primary Phone"
 msgstr "Téléphone principal"
 
 #: frappe/database/mariadb/schema.py:232
-#: frappe/database/postgres/schema.py:384
+#: frappe/database/postgres/schema.py:398
 #: frappe/database/sqlite/schema.py:141
 #, python-brace-format
 msgid "Primary key of doctype {0} can not be changed as there are existing values."
@@ -27079,7 +27102,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/public/js/frappe/views/calendar/calendar.js:223
 #: frappe/public/js/frappe/views/reports/query_report.js:2050
 #: frappe/public/js/frappe/views/reports/report_view.js:1676
-#: frappe/public/js/frappe/views/treeview.js:561
+#: frappe/public/js/frappe/views/treeview.js:591
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:111
 #: frappe/templates/print_formats/print_action_banner.html:3
 msgid "Print"
@@ -27634,7 +27657,7 @@ msgstr "Python"
 msgid "QR Code"
 msgstr "QR Code"
 
-#: frappe/www/qrcode.html:6
+#: frappe/www/qrcode.html:44
 msgid "QR Code for Login Verification"
 msgstr "QR Code pour la Vérification de Connexion"
 
@@ -28067,7 +28090,7 @@ msgstr "Raison pour laquelle vous usurpez cette identité"
 msgid "Rebuild"
 msgstr "Mettre à jour"
 
-#: frappe/public/js/frappe/views/treeview.js:580
+#: frappe/public/js/frappe/views/treeview.js:610
 msgid "Rebuild Tree"
 msgstr "Reconstruire l'arbre"
 
@@ -28544,7 +28567,7 @@ msgstr "Référent"
 #: frappe/public/js/frappe/list/base_list.js:82
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2033
-#: frappe/public/js/frappe/views/treeview.js:567
+#: frappe/public/js/frappe/views/treeview.js:597
 #: frappe/public/js/frappe/widgets/chart_widget.js:322
 #: frappe/public/js/frappe/widgets/number_card_widget.js:368
 msgid "Refresh"
@@ -28811,7 +28834,7 @@ msgstr "Suppression des attributions..."
 #: frappe/public/js/frappe/form/toolbar.js:296
 #: frappe/public/js/frappe/form/toolbar.js:468
 #: frappe/public/js/frappe/model/model.js:803
-#: frappe/public/js/frappe/views/treeview.js:348
+#: frappe/public/js/frappe/views/treeview.js:378
 msgid "Rename"
 msgstr "Renommer"
 
@@ -29499,7 +29522,7 @@ msgstr "En-têtes de réponse"
 msgid "Response Type"
 msgstr "Type de réponse"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:492
+#: frappe/public/js/frappe/ui/notifications/notifications.js:592
 msgid "Rest of the day"
 msgstr "Reste de la journée"
 
@@ -29623,7 +29646,7 @@ msgstr "La nouvelle tentative n'est pas autorisée pour cette tâche"
 msgid "Retry processing the webhook"
 msgstr "Réessayer de traiter le webhook"
 
-#: frappe/www/qrcode.html:15
+#: frappe/www/qrcode.html:53
 msgid "Return to the Verification screen and enter the code displayed by your authentication app"
 msgstr "Revenez à l'écran de vérification et entrez le code affiché par votre application d'authentification"
 
@@ -30086,7 +30109,7 @@ msgstr "Règle"
 msgid "Rule Conditions"
 msgstr "Conditions de la règle"
 
-#: frappe/permissions.py:734
+#: frappe/permissions.py:743
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "Une règle existe déjà pour cette combinaison de type de document, rôle, niveau d'autorisation et restriction au créateur"
 
@@ -30326,8 +30349,8 @@ msgstr "Samedi"
 #: frappe/core/doctype/data_import/data_import.js:300
 #: frappe/core/web_form/edit_profile/edit_profile.json
 #: frappe/desk/doctype/global_search_settings/global_search_settings.js:31
-#: frappe/desk/page/desktop/desktop.html:74
-#: frappe/desk/page/desktop/desktop_icons.html:64
+#: frappe/desk/page/desktop/desktop.html:59
+#: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/page/print/print.js:1000
 #: frappe/public/js/frappe/calendar_recurrence.js:227
@@ -30345,7 +30368,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:118
 #: frappe/public/js/frappe/ui/permission_dialog.js:142
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:30
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:317
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:319
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:155
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:307
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:546
@@ -30511,7 +30534,7 @@ msgstr "Scanner"
 msgid "Scan QRCode"
 msgstr "Scanner le QRCode"
 
-#: frappe/www/qrcode.html:14
+#: frappe/www/qrcode.html:52
 msgid "Scan the QR Code and enter the resulting code displayed."
 msgstr "Veuillez scanner le QR Code et entrer le code que vous recevez."
 
@@ -30711,7 +30734,7 @@ msgstr "Les documents scellés ne peuvent pas être supprimés"
 #: frappe/public/js/frappe/list/list_view.js:2682
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
 #: frappe/public/js/frappe/ui/catalog/LinkCatalog.vue:128
-#: frappe/public/js/frappe/ui/embedded_list.js:72
+#: frappe/public/js/frappe/ui/embedded_list.js:74
 #: frappe/public/js/frappe/ui/page.html:28
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:79
 #: frappe/public/js/frappe/ui/toolbar/search.js:96
@@ -31025,7 +31048,7 @@ msgstr "Security.txt sera servi uniquement via HTTPS."
 msgid "Security.txt will expire soon!"
 msgstr "Security.txt va bientôt expirer !"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:322
+#: frappe/public/js/frappe/ui/notifications/notifications.js:391
 msgid "See all Activity"
 msgstr "Voir toutes les activités"
 
@@ -31311,7 +31334,7 @@ msgstr "Sélectionner un champ"
 msgid "Select a field to edit its properties."
 msgstr "Sélectionnez un champ pour modifier ses propriétés"
 
-#: frappe/public/js/frappe/views/treeview.js:427
+#: frappe/public/js/frappe/views/treeview.js:457
 #, python-brace-format
 msgid "Select a group {0} first."
 msgstr "Sélectionnez d'abord un groupe {0}."
@@ -31911,13 +31934,13 @@ msgstr "Paramètres des Valeurs par défaut de la session"
 #. Label of the session_defaults (Table) field in DocType 'Session Default
 #. Settings'
 #: frappe/core/doctype/session_default_settings/session_default_settings.json
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:316
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:318
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:721
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:723
 msgid "Session Defaults"
 msgstr "Valeurs par défaut de la session"
 
-#: frappe/public/js/frappe/ui/toolbar/toolbar.js:303
+#: frappe/public/js/frappe/ui/toolbar/toolbar.js:305
 msgid "Session Defaults Saved"
 msgstr "Valeurs par défaut de la session enregistrées"
 
@@ -32925,7 +32948,7 @@ msgstr "Afficher uniquement les champs numériques du rapport"
 msgid "Showing only first {0} rows out of {1}"
 msgstr "Affichage des {0} premières lignes sur {1}"
 
-#: frappe/public/js/frappe/ui/embedded_list.js:189
+#: frappe/public/js/frappe/ui/embedded_list.js:192
 #, python-brace-format
 msgid "Showing {0} of {1}"
 msgstr "Affichage de {0} sur {1}"
@@ -33967,7 +33990,7 @@ msgstr "Taille du pas"
 msgid "Steps"
 msgstr "Étapes"
 
-#: frappe/www/qrcode.html:11
+#: frappe/www/qrcode.html:49
 msgid "Steps to verify your login"
 msgstr "Étapes pour vérifier votre connexion"
 
@@ -35772,7 +35795,7 @@ msgstr "Thèmes"
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
 msgstr "Il y a des documents avec des statuts de circuit de validation qui n'existent pas dans ce circuit de validation. Il est recommandé d'ajouter ces statuts dans votre circuit de validation, puis de modifier les statuts des documents concernés avant de supprimer les statuts définitivement."
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:526
+#: frappe/public/js/frappe/ui/notifications/notifications.js:570
 msgid "There are no upcoming events for you."
 msgstr "Aucun événement prévu."
 
@@ -36911,7 +36934,7 @@ msgid "Toggle Section"
 msgstr "Afficher/Cacher la section"
 
 #: frappe/public/js/frappe/form/toolbar.js:495
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:58
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:50
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:46
 msgid "Toggle Sidebar"
 msgstr "Afficher/Cacher la barre latérale"
@@ -37941,6 +37964,10 @@ msgstr "Evénements à venir"
 msgid "Upcoming Events for Today"
 msgstr "Événements du jour"
 
+#: frappe/public/js/frappe/ui/notifications/notifications.js:638
+msgid "Upcoming events"
+msgstr "Événements à venir"
+
 #. Option for the 'Import Action' (Select) field in DocType 'Data Import Log'
 #. Label of the update (Button) field in DocType 'Document Naming Settings'
 #: frappe/core/doctype/data_import/data_import_list.js:36
@@ -38363,6 +38390,7 @@ msgstr "A utilisé OAuth"
 #: frappe/core/page/permission_manager/permission_manager.js:378
 #: frappe/core/report/permitted_documents_for_user/permitted_documents_for_user.js:8
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.js:8
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:46
 #: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
 #: frappe/desk/doctype/desktop_layout/desktop_layout.json
 #: frappe/desk/doctype/note_seen_by/note_seen_by.json
@@ -38511,8 +38539,8 @@ msgstr "Invitation utilisateur"
 msgid "User Manually Logged Out"
 msgstr "L'utilisateur s'est déconnecté manuellement"
 
-#: frappe/desk/page/desktop/desktop.html:62
-#: frappe/public/js/frappe/ui/sidebar/sidebar.html:42
+#: frappe/desk/page/desktop/desktop.html:47
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:34
 #: frappe/public/js/frappe/ui/sidebar/workspace_dock.js:24
 msgid "User Menu"
 msgstr "Menu utilisateur"
@@ -39132,11 +39160,11 @@ msgstr "Voir la documentation"
 msgid "View File"
 msgstr "Voir le fichier"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:229
+#: frappe/public/js/frappe/ui/notifications/notifications.js:322
 msgid "View Full Log"
 msgstr "Voir les journaux complets"
 
-#: frappe/public/js/frappe/views/treeview.js:555
+#: frappe/public/js/frappe/views/treeview.js:585
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:268
 #: frappe/website/web_template/blog_post_list/blog_post_list.html:40
 #: frappe/website/web_template/generic_doc_cards/generic_doc_cards.html:4
@@ -40517,11 +40545,11 @@ msgstr "Vous n'êtes pas autorisé(e) à supprimer cette mise en page"
 msgid "You are not allowed to edit the report."
 msgstr "Vous n'êtes pas autorisé à éditer le rapport."
 
-#: frappe/core/doctype/data_import/exporter.py:123
-#: frappe/core/doctype/data_import/exporter.py:127
+#: frappe/core/doctype/data_import/exporter.py:132
+#: frappe/core/doctype/data_import/exporter.py:136
 #: frappe/desk/reportview.py:482
 #: frappe/desk/reportview.py:485
-#: frappe/permissions.py:685
+#: frappe/permissions.py:694
 #, python-brace-format
 msgid "You are not allowed to export {} doctype"
 msgstr "Vous n'êtes pas autorisé à exporter le doctype {}"
@@ -40540,7 +40568,7 @@ msgstr "Vous n'êtes pas autorisé à effectuer des actions groupées"
 msgid "You are not allowed to perform bulk actions."
 msgstr "Vous n'êtes pas autorisé à effectuer des actions groupées."
 
-#: frappe/public/js/frappe/views/treeview.js:519
+#: frappe/public/js/frappe/views/treeview.js:549
 msgid "You are not allowed to print this report"
 msgstr "Vous n'êtes pas autorisé à imprimer ce rapport"
 
@@ -40885,6 +40913,10 @@ msgstr "Vous avez été déconnecté avec succès"
 #, python-brace-format
 msgid "You have hit the row size limit on database table: {0}"
 msgstr "Vous avez atteint la limite de colonnes pour la table de la base de données: {0}"
+
+#: frappe/public/js/frappe/ui/notifications/notifications.js:398
+msgid "You have no new notifications"
+msgstr "Vous n'avez aucune nouvelle notification"
 
 #: frappe/public/js/frappe/form/grid.js:1512
 #: frappe/public/js/frappe/list/bulk_operations.js:451
@@ -42531,7 +42563,7 @@ msgid "{0} Settings"
 msgstr "Paramètres de: {0}"
 
 #: frappe/public/js/frappe/data_import/import_tree_preview.js:35
-#: frappe/public/js/frappe/views/treeview.js:163
+#: frappe/public/js/frappe/views/treeview.js:155
 #, python-brace-format
 msgid "{0} Tree"
 msgstr "Arbre : {0}"
@@ -42779,7 +42811,7 @@ msgid "{0} failed"
 msgstr "{0} échoué"
 
 #: frappe/database/mariadb/schema.py:179
-#: frappe/database/postgres/schema.py:363
+#: frappe/database/postgres/schema.py:377
 #, python-brace-format
 msgid "{0} field cannot be set as unique in {1}, as there are non-unique existing values"
 msgstr "Le champ {0} ne peut pas être défini comme unique dans {1}, car il existe des valeurs non-uniques"
@@ -43086,12 +43118,12 @@ msgstr "{0} n'est pas une condition valide : {1}"
 msgid "{0} is not a valid field of {1}"
 msgstr "{0} n'est pas un champ valide pour {1}"
 
-#: frappe/permissions.py:877
+#: frappe/permissions.py:886
 #, python-brace-format
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0} n'est pas un type de document parent valide pour {1}"
 
-#: frappe/permissions.py:897
+#: frappe/permissions.py:906
 #, python-brace-format
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0} n'est pas un champ parent valide pour {1}"
@@ -43547,7 +43579,7 @@ msgstr "{0} avertissements de structure arborescente trouvés."
 msgid "{0} un-shared this document with {1}"
 msgstr "{0} ne partage plus ce document avec {1}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:371
+#: frappe/public/js/frappe/ui/notifications/notifications.js:438
 #, python-brace-format
 msgid "{0} unread notifications"
 msgstr "{0} notifications non lues"
@@ -43647,7 +43679,7 @@ msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} est lié avec les documents validés suivants : {2}"
 
 #: frappe/model/document.py:558
-#: frappe/permissions.py:637
+#: frappe/permissions.py:646
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr "{0} {1} introuvable"

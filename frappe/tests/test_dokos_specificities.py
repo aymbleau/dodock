@@ -980,6 +980,17 @@ Desk theme / SCSS (recorded, not all guarded)
   that upstream map is dead, so an upstream port editing it alone changes no CSS.
   Tagged inline at the upstream map so the trap is visible where it is stepped in.
 
+Cypress test tooling
+- file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
+  wait to 500ms as part of the cy.desk_ready() rollout (#41805), which also converts        cypress/integration/
+  its beforeEach from a blind wait to desk_ready(). The dokos port deliberately does        file_uploader.js
+  NOT convert this spec (espresso modal #41444 interaction), so beforeEach still uses
+  `cy.wait(2000)` — there is no readiness gate to compensate the shorter dialog wait.
+  ft-pr-41805 reverted the conversion but restored the wait at upstream's 500ms
+  instead of the fork's 1000ms (Mode B, argument-level drift: half a stabilization
+  wait in a spec already known to be flaky around modals). Restored + tagged inline;
+  no Python test can observe a Cypress wait, so the marker is the guard.
+
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,
                           TestDokosSetupWizardTranslateButtons,

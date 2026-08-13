@@ -14,6 +14,10 @@ context("FileUploader", () => {
 			.then((frappe) => {
 				new frappe.ui.FileUploader();
 			});
+		// @dokos: keep 1000ms — this spec is NOT converted to cy.desk_ready() (espresso
+		// modal #41444 interaction), so there is no readiness gate to compensate a shorter
+		// wait. Upstream only reduced this to 500ms *because* its beforeEach calls
+		// cy.desk_ready(). Do not lower it while beforeEach still uses a blind cy.wait().
 		cy.wait(1000);
 	}
 

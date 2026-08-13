@@ -74,6 +74,7 @@ class EmailServer:
 	def __init__(self, args=None):
 		self.retry_limit = 3
 		self.retry_count = 0
+		self.folder_state = {}  # @dokos: sync bookkeeping, flushed by the caller
 
 		self.settings = args or frappe._dict()
 		self.pop_timeout = self.settings.timeout or frappe.conf.pop_timeout
@@ -186,6 +187,7 @@ class EmailServer:
 		self.latest_messages = []
 		self.seen_status = {}
 		self.uid_reindexed = False
+		self.folder_state = {}  # @dokos
 
 		email_list = self.get_new_mails(folder)
 
@@ -199,7 +201,14 @@ class EmailServer:
 		out = {"latest_messages": self.latest_messages}
 		if self.settings.use_imap:
 			out.update(
-				{"uid_list": email_list, "seen_status": self.seen_status, "uid_reindexed": self.uid_reindexed}
+				{
+					"uid_list": email_list,
+					"seen_status": self.seen_status,
+					"uid_reindexed": self.uid_reindexed,
+					# @dokos: reported to the caller instead of being written here, see
+					# check_imap_uidvalidity.
+					"folder_state": self.folder_state,
+				}
 			)
 
 		return out
@@ -229,7 +238,12 @@ class EmailServer:
 		current_uid_validity = self.parse_imap_response("UIDVALIDITY", message[0]) or 0
 
 		uidnext = int(self.parse_imap_response("UIDNEXT", message[0]) or "1")
-		frappe.db.set_value("Email Account", self.settings.email_account, "uidnext", uidnext)
+		# @dokos: the sync bookkeeping below is reported to the caller and written by
+		# EmailAccount.flush_folder_sync_state() once the fetched mails have been processed.
+		# Writing it here left it exposed to the per-mail frappe.db.rollback() in
+		# EmailAccount.receive(), so uidvalidity/uidnext silently stopped tracking the server
+		# and every run re-fetched the same range.
+		self.folder_state["uidnext"] = uidnext
 
 		if uid_validity is None:
 			frappe.flags.initial_sync = True
@@ -244,24 +258,7 @@ class EmailServer:
 				update_modified=False,
 			)
 
-			if self.settings.use_imap:
-				# Remove {"} quotes that are added to handle spaces in IMAP Folder names
-				if folder[0] == folder[-1] == '"':
-					folder = folder[1:-1]
-
-				frappe.db.set_value(
-					"IMAP Folder",
-					{"parent": self.settings.email_account_name, "folder_name": folder},
-					{"uidvalidity": current_uid_validity, "uidnext": uidnext},
-					update_modified=False,
-				)
-			else:
-				frappe.db.set_value(
-					"Email Account",
-					self.settings.email_account_name,
-					{"uidvalidity": current_uid_validity, "uidnext": uidnext},
-					update_modified=False,
-				)
+			self.folder_state["uidvalidity"] = current_uid_validity  # @dokos
 
 			sync_count = 100 if uid_validity else int(self.settings.initial_sync_count)
 			from_uid = 1 if uidnext < (sync_count + 1) or (uidnext - sync_count) < 1 else uidnext - sync_count
@@ -606,6 +603,21 @@ class Email:
 		email_account = getattr(self, "email_account", None)
 		attachment_limit = cint(email_account.attachment_limit) if email_account else 0
 		if attachment_limit and len(fcontent) > attachment_limit * 1024 * 1024:
+			# @dokos: dropping the attachment silently makes the mail look like it never
+			# carried one, which is indistinguishable downstream from a mail that really
+			# had no attachment. Leave a trace naming the file, its size and the limit.
+			frappe.log_error(
+				title=_("Email attachment skipped: over the size limit"),
+				message=_(
+					"Attachment {0} ({1} MB) from {2} exceeds the {3} MB limit of email account {4} and was not saved."
+				).format(
+					part.get_filename() or _("unnamed"),
+					round(len(fcontent) / (1024 * 1024), 2),
+					getattr(self, "from_email", None) or _("unknown sender"),
+					attachment_limit,
+					email_account.name,
+				),
+			)
 			return  # skip attachments that are larger than the specified limit
 
 		content_type = part.get_content_type()
@@ -708,10 +720,15 @@ class InboundMail(Email):
 		if communication:
 			# @dokos
 			append_to = self.append_to if self.email_account.use_imap else self.email_account.append_to
+			# The mail is already in the system but carries no reference yet: it was first
+			# seen in a folder without `append_to` (typically INBOX) and has since been
+			# filed into one that has. Create the parent document now and link it.
+			# Re-linking is idempotent — the reference check below stops the second pass —
+			# so no UID comparison guards this; the previous `communication.uid != self.uid`
+			# test compared an Int field against a decoded str and was never False.
 			if (
 				append_to
 				and append_to != "Communication"
-				and communication.uid != self.uid
 				and communication.status == "Open"
 				and not (communication.reference_doctype and communication.reference_name)
 			):

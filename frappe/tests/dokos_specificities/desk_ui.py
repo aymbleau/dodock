@@ -461,6 +461,15 @@ class TestDokosKanbanIndicatorDefault(FrappeTestCase):
 	grep — but ``map_kanban_board_columns()`` runs *upstream* of it and coerces the value
 	to ``"gray"`` first, leaving the marked line inert (Mode B: the marker survives, the
 	behaviour does not). Columns render gray instead of beige.
+
+	The dot-indicator port (#41807) re-dropped the ``apply_column_indicator()`` fallback to
+	``"gray"`` *and* changed how the indicator is rendered: the column is no longer tinted
+	with ``--bg-<indicator>``; a ``.kanban-col-dot indicator <indicator>`` dot is drawn
+	instead. That mechanism only renders colours listed in ``$indicator-colors``, and
+	``beige`` was not one of them (upstream has no beige) — so the fork's *default* column
+	indicator became an invisible transparent dot. ``beige`` therefore has to be a
+	first-class indicator colour pair (``--bg-beige`` + ``--text-on-beige``), not just a
+	background token.
 	"""
 
 	KANBAN_JS = (
@@ -471,6 +480,9 @@ class TestDokosKanbanIndicatorDefault(FrappeTestCase):
 	def _kanban_js(self):
 		root = Path(frappe.get_app_path("frappe"))
 		return {rel: (root / rel).read_text(encoding="utf-8") for rel in self.KANBAN_JS}
+
+	def _scss(self, rel):
+		return (Path(frappe.get_app_path("frappe")) / "public" / "scss" / rel).read_text(encoding="utf-8")
 
 	def test_doctype_default_indicator_is_beige(self):
 		meta = frappe.get_meta("Kanban Board Column")
@@ -516,6 +528,34 @@ class TestDokosKanbanIndicatorDefault(FrappeTestCase):
 			"must stay tagged: this mapping runs before kanban_board.bundle.js's own "
 			'`|| "beige"` fallback, so an untagged `|| "gray"` here silently defeats it.',
 		)
+
+	def test_beige_is_a_registered_indicator_colour(self):
+		"""The dot renderer (#41807) only paints colours present in `$indicator-colors`."""
+		for rel in ("common/indicator.scss", "desk/dark.scss"):
+			with self.subTest(file=rel):
+				colors = re.search(r"\$indicator-colors:([^;]+);", self._scss(rel))
+				self.assertIsNotNone(colors, f"$indicator-colors not found in {rel}")
+				self.assertIn(
+					"beige",
+					[c.strip() for c in colors.group(1).replace("\n", " ").split(",")],
+					f"@dokos: `beige` was dropped from $indicator-colors in {rel}. The kanban "
+					"column indicator is rendered as `.indicator.beige` (#41807); without an "
+					"entry in this list the rule does not exist and the fork's *default* column "
+					"indicator renders as a transparent dot (origin d3260d1bf0).",
+				)
+
+	def test_beige_indicator_colour_pair_is_defined(self):
+		"""`.indicator.<c>` needs the --bg-<c> / --text-on-<c> pair, not just --bg-."""
+		css_vars = self._scss("dodock/css_variables.scss")
+		for token in ("--bg-beige", "--text-on-beige"):
+			with self.subTest(token=token):
+				self.assertEqual(
+					len(re.findall(rf"{token}\s*:", css_vars)),
+					2,
+					f"@dokos: {token} must be defined for both the light and the dark dodock "
+					"theme. `beige` is a fork-only indicator colour pair; --text-on-beige is "
+					"the colour of the kanban column dot (#41807), --bg-beige its fill.",
+				)
 
 
 class TestDokosDeskTheme(FrappeTestCase):

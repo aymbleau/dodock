@@ -4,6 +4,7 @@
 import functools
 import hashlib
 import inspect
+import os
 import re
 import sys
 import traceback as traceback_module
@@ -90,9 +91,10 @@ def log_error(
 		error_log.insert(ignore_permissions=True)
 
 	# Capture exception data if telemetry is enabled
-	from frappe.utils.sentry import capture_exception
+	if os.getenv("FRAPPE_SENTRY_DSN"):
+		from frappe.utils.sentry import capture_exception
 
-	capture_exception(message=f"{title}\n{traceback}")
+		capture_exception(message=f"{title}\n{traceback}")
 
 	return error_log
 

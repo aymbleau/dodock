@@ -697,6 +697,7 @@ class EmailAccount(Document):
 	def receive(self):
 		"""Called by scheduler to receive emails from this EMail account using POP3/IMAP."""
 		exceptions = []
+		self._pending_folder_sync = []  # @dokos
 		inbound_mails = self.get_inbound_mails()
 		for mail in inbound_mails:
 			try:
@@ -726,12 +727,18 @@ class EmailAccount(Document):
 			else:
 				frappe.db.commit()
 
+		# @dokos: only now that every mail has been through its own commit/rollback cycle is it
+		# safe to persist the sync bookkeeping — see flush_folder_sync_state().
+		self.flush_folder_sync_state()
+
 		if exceptions:
 			raise Exception(frappe.as_json(exceptions))
 
 	def get_inbound_mails(self) -> list[InboundMail]:
 		"""retrive and return inbound mails."""
 		mails = []
+		if not hasattr(self, "_pending_folder_sync"):  # @dokos
+			self._pending_folder_sync = []
 
 		def process_mail(messages, append_to=None):
 			for index, message in enumerate(messages.get("latest_messages", [])):
@@ -771,7 +778,8 @@ class EmailAccount(Document):
 							email_server.settings["email_sync_rule"] = self.build_email_sync_rule(folder)
 							messages = email_server.get_messages(folder=f'"{folder.folder_name}"') or {}
 							process_mail(messages, folder.append_to)
-							self.update_folder_sync_cursor(folder, messages)  # @dokos
+							# @dokos: staged, not written — receive() flushes it after the mail loop.
+							self._pending_folder_sync.append((folder, messages))
 				else:
 					# process the pop3 account
 					messages = email_server.get_messages() or {}
@@ -781,6 +789,9 @@ class EmailAccount(Document):
 				email_server.logout()
 		except Exception:
 			self.log_error(title=_("Error while connecting to email account {0}").format(self.name))
+			# @dokos: the mails collected so far are dropped, so the cursors must not move
+			# either — otherwise the folders would resume past mails that were never processed.
+			self._pending_folder_sync = []
 			return []
 
 		return mails
@@ -885,6 +896,39 @@ class EmailAccount(Document):
 			return f"UID {max_uid or 1}:{last_uid}"
 		else:
 			return self.email_sync_option or "UNSEEN"
+
+	def flush_folder_sync_state(self):  # @dokos
+		"""Persist the per-folder sync bookkeeping staged during the fetch.
+
+		The cursor and the UIDVALIDITY/UIDNEXT snapshot are computed while the folders are
+		being read, but they are written only here, once ``receive()`` has run every mail
+		through its own commit/rollback cycle. Writing them during the fetch left them
+		inside the same transaction as the mails: a single ``SentEmailInInboxError`` or a
+		failing mail rolled the bookkeeping back with it, so the stored cursor never
+		advanced and every run re-fetched the same UID range — silently skipping anything
+		beyond the first ``100`` UIDs of a folder.
+		"""
+		pending, self._pending_folder_sync = getattr(self, "_pending_folder_sync", []), []
+		if not pending:
+			return
+
+		for folder, messages in pending:
+			self.update_folder_sync_cursor(folder, messages)
+
+			folder_state = messages.get("folder_state") or {}
+			if uidnext := folder_state.get("uidnext"):
+				frappe.db.set_value("Email Account", self.name, "uidnext", uidnext)
+
+			# Only set when the server reported a new UIDVALIDITY, i.e. the UID epoch changed.
+			if (uidvalidity := folder_state.get("uidvalidity")) is not None:
+				frappe.db.set_value(
+					"IMAP Folder",
+					folder.name,
+					{"uidvalidity": uidvalidity, "uidnext": folder_state.get("uidnext")},
+					update_modified=False,
+				)
+
+		frappe.db.commit()
 
 	def update_folder_sync_cursor(self, folder, messages):  # @dokos
 		"""Advance the per-folder UID cursor after a successful sync.

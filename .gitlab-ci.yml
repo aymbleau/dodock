@@ -240,11 +240,16 @@ check-ui-imports:
     - if: $CI_MERGE_REQUEST_IID
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
+    # The guard's own regressions are silent: a parser that stops recognising an
+    # import shape reports nothing and passes. Assert it still sees the shapes it
+    # was written for before trusting a clean run.
+    - python check_ui_imports.py --self-test
     # Nothing in this pipeline compiles ui/src — @framework/ui ships raw source
     # and is built by the consuming app. A port once rewrote two of
     # ImageField.vue's imports to a path that no longer held the symbols; the
     # deploy build died on `Unresolvable type reference` nine minutes in,
-    # blocking every release group. Resolve the relative imports here instead.
+    # blocking every release group. Resolve the relative imports here instead,
+    # and check that bare imports name a package ui/package.json declares.
     - python check_ui_imports.py
 
 semgrep:

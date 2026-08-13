@@ -369,3 +369,212 @@ class TestDokosDoctypeAssetScripts(FrappeTestCase):
 				f"@dokos: model.js init_doctype() must run {key}. meta.py still ships it, so "
 				"dropping it here silently disables every Tour/Timeline client script.",
 			)
+
+
+class TestDokosCalendarPyForkSurface(FrappeTestCase):
+	"""frappe/desk/calendar.py carries a large fork-only tail with no upstream equivalent.
+
+	Upstream's calendar.py is ~73 lines — ``update_event``, ``get_event_conditions`` and
+	``get_events``. The fork adds ~270 more: the RRULE vocabulary, the recurring-event
+	expansion inside ``get_events``, ``process_recurring_events``, the legacy ``get_rrule``
+	helpers, and the two whitelisted PlanningView endpoints.
+
+	ft-pr-41804 (#41804, "respect calendar sorting and missing times") rewrote the file from
+	upstream's copy to land a three-line change and deleted the entire tail. Mode A, fatal:
+	``frappe/desk/doctype/event/event.py`` imports ``process_recurring_events`` at module
+	scope, so *every* Event import died with ImportError; ``google_calendar.py`` reaches for
+	the RRULE tables; ``planning_view.js`` xcalls both endpoints by dotted path; and the
+	surviving ``update_event`` lost the ``get_datetime`` import its @dokos tz-normalisation
+	needs (F821).
+	"""
+
+	def _source(self) -> str:
+		from frappe.desk import calendar
+
+		return inspect.getsource(calendar)
+
+	def test_planning_view_endpoints_are_defined_and_whitelisted(self):
+		"""Both endpoints are reached from planning_view.js by dotted path only."""
+		from frappe.desk import calendar
+
+		planning_js = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/planning/planning_view.js"
+		).read_text(encoding="utf-8")
+
+		for name in ("get_resource_ids", "get_resources_for_doctype"):
+			method = getattr(calendar, name, None)
+			self.assertIsNotNone(
+				method,
+				f"@dokos: frappe.desk.calendar.{name}() is a fork-only PlanningView endpoint "
+				"with no upstream equivalent; planning_view.js calls it by dotted path, so "
+				"deleting it is a runtime 404 rather than an import error.",
+			)
+			self.assertIn(
+				method,
+				frappe.whitelisted,
+				f"@dokos: frappe.desk.calendar.{name}() must stay @frappe.whitelist()'d — "
+				"planning_view.js reaches it over HTTP.",
+			)
+			self.assertIn(
+				f"frappe.desk.calendar.{name}",
+				planning_js,
+				f"@dokos: planning_view.js must keep calling frappe.desk.calendar.{name}; "
+				"the definition and the call site are two halves of one contract.",
+			)
+
+	def test_recurring_expansion_is_importable_by_event_controller(self):
+		"""event.py imports process_recurring_events at module scope."""
+		from frappe.desk.calendar import process_recurring_events
+
+		self.assertTrue(callable(process_recurring_events))
+
+		event_py = (Path(frappe.get_app_path("frappe")) / "desk/doctype/event/event.py").read_text(
+			encoding="utf-8"
+		)
+		self.assertIn(
+			"from frappe.desk.calendar import process_recurring_events",
+			event_py,
+			"@dokos: event.py imports process_recurring_events at module scope — dropping the "
+			"function makes every `frappe.get_doc('Event', ...)` fail with ImportError.",
+		)
+
+	def test_rrule_vocabulary_and_legacy_helpers_survive(self):
+		from frappe.desk import calendar
+
+		for table in ("RRULE_FREQUENCIES", "RRULE_DAYS", "FRAMEWORK_FREQUENCIES", "FRAMEWORK_DAYS"):
+			self.assertTrue(
+				getattr(calendar, table, None),
+				f"@dokos: calendar.{table} is the fork's RRULE vocabulary; google_calendar.py "
+				"and the recurrence helpers read it.",
+			)
+		for helper in ("get_rrule", "get_rrule_frequency", "get_week_number"):
+			self.assertTrue(
+				callable(getattr(calendar, helper, None)),
+				f"@dokos: calendar.{helper}() is fork-only and kept for legacy callers.",
+			)
+
+	def test_update_event_keeps_its_datetime_import(self):
+		"""The @dokos tz-normalisation in update_event needs get_datetime imported."""
+		from frappe.desk import calendar
+
+		self.assertTrue(
+			callable(getattr(calendar, "get_datetime", None)),
+			"@dokos: update_event() normalises the tz-aware ISO datetimes FullCalendar posts "
+			"via get_datetime(); a port that trims the imports to upstream's set leaves the "
+			"call undefined (F821) and every drag-to-reschedule raises NameError.",
+		)
+
+	def test_get_events_still_expands_recurring_events(self):
+		source = self._source()
+		self.assertIn(
+			"excluded_occurrences",
+			source,
+			"@dokos: get_events() must keep the excluded_occurrences branch — occurrences "
+			"cancelled upstream (e.g. deleted in Google Calendar) must not be rendered.",
+		)
+		self.assertIn(
+			"process_recurring_events(",
+			source,
+			"@dokos: get_events() expands recurring events server-side; upstream returns the "
+			"stored rows only.",
+		)
+
+	def test_get_events_applies_order_by_to_both_queries(self):
+		"""#41804 added order_by; the fork has a second get_list the port must not skip."""
+		source = self._source()
+		get_list_calls = re.findall(r"frappe\.get_list\(\s*doctype,.*?\)", source, re.S)
+		self.assertEqual(
+			len(get_list_calls),
+			2,
+			"get_events() should run exactly two get_list queries (events + recurring events).",
+		)
+		for call in get_list_calls:
+			self.assertIn(
+				"order_by=order_by",
+				call,
+				"@dokos: both get_events() queries must honour the caller's order_by. The "
+				"fork appends the expanded recurring occurrences to the main result, so "
+				"ordering only the first query leaves half the calendar unsorted.",
+			)
+
+
+class TestDokosCalendarSortingPortGuards(FrappeTestCase):
+	"""JS half of the #41804 port — the places it damaged calendar.js.
+
+	The port rewrote hunks of calendar.js against upstream's copy. It deleted the
+	``prepare_events(events) {`` signature and its ``const me = this;`` outright (a bare
+	SyntaxError that failed the bundle), dropped ``get_args()``'s ``return``, reverted the
+	fork's case-insensitive default-calendar match, and added a *second* ``eventDidMount``
+	key to a cal_options literal that already declares one.
+	"""
+
+	def _calendar_js(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/calendar/calendar.js"
+		return path.read_text(encoding="utf-8")
+
+	def _method_body(self, source: str, signature: str, next_signature: str) -> str:
+		start = source.index(signature)
+		return source[start : source.index(next_signature, start)]
+
+	def test_default_calendar_name_is_matched_case_insensitively(self):
+		self.assertIn(
+			'calendar_name.toLowerCase() === "default"',
+			self._calendar_js(),
+			"@dokos: the default-calendar route is matched case-insensitively (origin "
+			"f6c5bf4eec, 'fix: Default calendar view'). Upstream compares the raw string, "
+			"which sends /view/calendar/Default through the 'not a valid Calendar' redirect.",
+		)
+
+	def test_event_did_mount_is_declared_once_and_keeps_both_behaviours(self):
+		"""A duplicate key in the same literal silently drops one of the two handlers."""
+		source = self._calendar_js()
+		self.assertEqual(
+			source.count("eventDidMount:"),
+			1,
+			"@dokos: calendar.js must declare eventDidMount exactly once. The fork owns the "
+			"key for the tooltip + event popup; #41804 wants it for the missing-time label. "
+			"Two keys in one object literal means the later one silently wins.",
+		)
+		handler = self._method_body(source, "eventDidMount:", "eventWillUnmount:")
+		for behaviour, why in (
+			("me.get_tooltip(info)", "the fork's event tooltip"),
+			("me.addEventPopup(info)", "the fork's event popup"),
+			("_calendar_missing_time", "#41804's missing-boundary time label"),
+		):
+			self.assertIn(
+				behaviour,
+				handler,
+				f"@dokos: the merged eventDidMount must keep {why}.",
+			)
+
+	def test_get_args_returns_its_arguments_with_ordering(self):
+		source = self._calendar_js()
+		body = self._method_body(source, "\tget_args(start, end) {", "\trefresh() {")
+		self.assertIn(
+			"return {",
+			body,
+			"get_args() must return the args object; #41804 rewrote it to `var args = {...}` "
+			"and dropped the return, so every event fetch posted undefined.",
+		)
+		self.assertIn(
+			"order_by: this.list_view.sort_selector?.get_sql_string()",
+			body,
+			"get_args() must forward the list view's sort order — that is the point of #41804.",
+		)
+
+	def test_prepare_events_keeps_its_signature_and_ordering_index(self):
+		source = self._calendar_js()
+		self.assertIn(
+			"prepare_events(events) {\n\t\tconst me = this;",
+			source,
+			"prepare_events() must keep its signature and `const me = this;`. #41804 deleted "
+			"both while keeping the body, which references `me` throughout — a SyntaxError "
+			"that took the whole desk bundle down.",
+		)
+		body = self._method_body(source, "\tprepare_events(events) {", "\tprepare_colors(d) {")
+		self.assertIn(
+			"d._calendar_order = index",
+			body,
+			"prepare_events() must stamp the server's ordering onto each event; cal_options "
+			"sorts on _calendar_order with eventOrderStrict.",
+		)

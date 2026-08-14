@@ -2483,24 +2483,24 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 		)
 
 	def test_workspace_manager_is_not_locked_out(self):
-		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspaces()."""
-		from frappe.desk.desktop import get_workspaces
+		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspace_sidebar_items()."""
+		from frappe.desk.desktop import get_workspace_sidebar_items
 
 		frappe.set_user(self.WSM_USER)
 		try:
-			result = get_workspaces()
+			result = get_workspace_sidebar_items()
 		finally:
 			frappe.set_user("Administrator")
 
 		self.assertTrue(
 			result["has_access"],
-			"@dokos: Workspace Manager must keep the get_workspaces() has_access bypass.",
+			"@dokos: Workspace Manager must keep the get_workspace_sidebar_items() has_access bypass.",
 		)
 		self.assertIn(
 			"Build",
 			{page["name"] for page in result["pages"]},
 			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
-			"get_workspaces() short-circuits is_permitted() for that role by design.",
+			"get_workspace_sidebar_items() short-circuits is_permitted() for that role by design.",
 		)
 
 	def test_my_workspaces_icon_stays_available_to_everyone(self):

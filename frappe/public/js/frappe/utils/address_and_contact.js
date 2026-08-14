@@ -219,9 +219,11 @@ class PartyLinkSection {
 				record.name
 			);
 		} else {
-			const previous = this.primary_name;
-			if (previous && previous !== record.name) {
-				await frappe.db.set_value(this.doctype, previous, this.primary_flag, 0);
+			const previously_primary = this.records.filter(
+				(other) => other[this.primary_flag] && other.name !== record.name
+			);
+			for (const previous of previously_primary) {
+				await frappe.db.set_value(this.doctype, previous.name, this.primary_flag, 0);
 			}
 			await frappe.db.set_value(this.doctype, record.name, this.primary_flag, 1);
 		}

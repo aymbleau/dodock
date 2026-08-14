@@ -171,8 +171,13 @@ frappe.form.formatters = {
 		}
 	},
 	Check: function (value) {
-		return `<input type="checkbox" disabled
-			class="disabled-${cint(value) ? "selected" : "deselected"}">`;
+		// @dokos: keep the `checked` attribute. It carries the state for assistive
+		// tech, and `input[type=checkbox]:disabled:checked` is the only selector
+		// specific enough to beat the theme-wide `.dodock input[type=checkbox]`
+		// background — without it a ticked read-only checkbox renders invisible.
+		const is_checked = !!cint(value);
+		return `<input type="checkbox" disabled ${is_checked ? "checked" : ""}
+			class="disabled-${is_checked ? "selected" : "deselected"}">`;
 	},
 
 	Link: function (value, docfield, options, doc) {

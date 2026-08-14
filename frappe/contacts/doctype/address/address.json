@@ -84,6 +84,7 @@
    "label": "County"
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "state",
    "fieldtype": "Data",
    "is_personal_identification_data": 1,
@@ -100,6 +101,7 @@
    "search_index": 1
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "pincode",
    "fieldtype": "Data",
    "is_personal_identification_data": 1,
@@ -176,7 +178,7 @@
  "icon": "map-pin",
  "idx": 5,
  "links": [],
- "modified": "2026-06-20 16:01:27.068028",
+ "modified": "2026-07-31 16:01:27.068028",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Address",
@@ -209,7 +211,7 @@
    "write": 1
   }
  ],
- "row_format": "Dynamic",
+ "quick_entry": 1,
  "search_fields": "country, state",
  "show_preview_popup": 1,
  "sort_field": "creation",

@@ -1,7 +1,6 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # License: MIT. See LICENSE
 
-"""Built-in automation actions. Each delegates to existing framework internals."""
 
 import frappe
 from frappe import _

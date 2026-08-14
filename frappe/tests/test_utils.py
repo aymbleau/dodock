@@ -1193,6 +1193,9 @@ class TestLinkTitle(IntegrationTestCase):
 		"""
 		Test that doctypes are added to link_title_map in boot_info
 		"""
+		if frappe.db.exists("DocType", "Test Custom Doctype for Link Title"):
+			frappe.delete_doc("DocType", "Test Custom Doctype for Link Title")
+
 		custom_doctype = frappe.get_doc(
 			{
 				"doctype": "DocType",
@@ -1301,6 +1304,55 @@ class TestLinkTitle(IntegrationTestCase):
 
 		prop_setter.delete()
 
+	def test_link_title_without_permission(self):
+		"""
+		Test that a link value with no read permission returns the docname without raising
+		"""
+		prop_setter_show = frappe.get_doc(
+			{
+				"doctype": "Property Setter",
+				"doc_type": "ToDo",
+				"property": "show_title_field_in_link",
+				"property_type": "Check",
+				"doctype_or_field": "DocType",
+				"value": "1",
+			}
+		).insert()
+
+		prop_setter_title = frappe.get_doc(
+			{
+				"doctype": "Property Setter",
+				"doc_type": "ToDo",
+				"property": "title_field",
+				"property_type": "Data",
+				"doctype_or_field": "DocType",
+				"value": "description",
+			}
+		).insert()
+
+		from frappe.desk.search import get_link_title
+
+		todo = frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"description": "Perm Link Title ToDo",
+			}
+		).insert(ignore_permissions=True)
+
+		frappe.set_user("Guest")
+		frappe.clear_messages()
+
+		try:
+			self.assertEqual(get_link_title("ToDo", todo.name), todo.name)
+			self.assertEqual(frappe.get_message_log(), [])
+		finally:
+			frappe.set_user("Administrator")
+			todo.delete()
+			prop_setter_show.delete()
+			prop_setter_title.delete()
+
+
+
 
 class TestAppParser(MockedRequestTestCase):
 	def test_app_name_parser(self):
@@ -1308,13 +1360,13 @@ class TestAppParser(MockedRequestTestCase):
 			"HEAD",
 			"https://gitlab.com/dokos/healthcare",
 			status=404,
-			json={},
+			body="",
 		)
 		self.responses.add(
 			"HEAD",
 			"https://api.github.com/repos/frappe/healthcare",
 			status=200,
-			json={},
+			body="",
 		)
 		bench_path = get_bench_path()
 		frappe_app = os.path.join(bench_path, "apps", "frappe")

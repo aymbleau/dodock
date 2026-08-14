@@ -529,7 +529,8 @@ def get_link_title(doctype: str, docname: str | int):
 			doc = frappe.get_lazy_doc(doctype, docname)
 			doc.check_permission()
 			return doc.get(meta.title_field)
-		except frappe.DoesNotExistError:
+		except (frappe.DoesNotExistError, frappe.PermissionError):
 			frappe.clear_last_message()
 
 	return docname
+

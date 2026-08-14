@@ -284,6 +284,19 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `Apps` when the doctype doesn't know `desktop_page` yet (code pulled, `bench migrate` not
   run), so `get_single_value` can't take session boot down. A migrated test site never fires
   that branch, so it is guarded separately.
+- The Core administration workspaces (Build, Data, System) declare                           -> HERE (TestDokosAdministrationSurfaceRoles)
+  `roles: [{"role": "System Manager"}]`, and so does the Administration Desktop Icon.
+  Workspace.is_permitted() *fails open* on an empty `roles` table — it falls back to the
+  user's blocked modules, and Core is never blocked — so an empty table publishes DocType,
+  Custom Field, Server Script, Package Import, System Console, Data Import and Bulk Update to
+  every desk user. Those three workspaces are the merged remains of Administration, Settings
+  and Customization, all three of which carried the System Manager gate; 268256b72a ("chore:
+  realign workspaces with Frappe") deleted them and replaced them with a `build.json` that
+  carried none, silently opening `/desk/build`. Restoring it is parity, not new tightening:
+  Report / Dashboard / Translation / Server Script all lived inside the gated Customization
+  workspace. The icon's row is belt-and-braces — it is otherwise gated only incidentally, by
+  check_app_permission resolving through its `icon_type: App` + `app: frappe` pair. Guarded
+  with an explicit non-lockout case (Workspace Manager keeps Build via get_workspaces()).
 - get_bootinfo() keeps the Dodock-only bootinfo keys `default_doctype_views`                -> forktool hotspots: frappe/bootinfo-dodock-keys
   (via get_default_doctype_views(), `# @dokos`) and `is_google_maps_enabled` (`# @dokos`).
   The marketplace/what's-new removal port #40472 was written against upstream boot.py and
@@ -1020,7 +1033,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
-                          TestDokosDisabledAppQueryConditions
+                          TestDokosDisabledAppQueryConditions,
+                          TestDokosAdministrationSurfaceRoles
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
@@ -1128,6 +1142,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationExternalCollaboration,
 )
 from frappe.tests.dokos_specificities.permissions import (
+	TestDokosAdministrationSurfaceRoles,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 )
@@ -1151,6 +1166,7 @@ __all__ = [
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosAdministrationSurfaceRoles",
 	"TestDokosAppCoverageConfig",
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",

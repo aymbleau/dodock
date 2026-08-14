@@ -162,3 +162,143 @@ class TestDokosDisabledAppQueryConditions(FrappeTestCase):
 		):
 			with self.subTest(dotted=dotted):
 				self.assertTrue(callable(frappe.get_attr(dotted)))
+
+
+class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
+	"""The Core administration workspaces stay restricted to System Manager.
+
+	The Desktop Icon labelled "Administration" opens `/desk/build`, and the Core admin
+	workspaces behind it (Build, Data, System) expose DocType, Custom Field, Customize Form,
+	Server/Client Script, Package Import, System Console, Error Log, RQ Job, Data Import and
+	Bulk Update. `Workspace.is_permitted()` *fails open* when a workspace's `roles` table is
+	empty — it falls back to the user's blocked modules, which never contain `Core` — so an
+	empty table means "visible to every desk user", not "unset".
+
+	Those three workspaces are the merged remains of Administration, Settings and Customization,
+	which commit 268256b72a ("chore: realign workspaces with Frappe") deleted and replaced with
+	`build.json`. All three carried `roles: [{"role": "System Manager"}]`; the replacement
+	carried none, so the gate was silently dropped and `/desk/build` became reachable by any
+	desk user. Report/Dashboard/Translation/Server Script all lived inside the System-Manager
+	gated Customization workspace, so restoring the gate is parity, not new tightening.
+
+	The Desktop Icon's own restriction is belt-and-braces: today it is also gated by
+	`frappe.permissions.check_app_permission` via the `add_to_apps_screen` hook, but only
+	incidentally, because the icon is `icon_type: "App"` with `app: "frappe"`. Change either
+	field and that implicit gate disappears silently — the explicit `roles` row does not.
+	"""
+
+	GATED_WORKSPACES = ("build", "data", "system")
+
+	PLAIN_USER = "dokos-guard-plain-desk@example.com"
+	SM_USER = "dokos-guard-system-manager@example.com"
+	WSM_USER = "dokos-guard-workspace-manager@example.com"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# Self-healing: user rows are created outside the per-test transaction, so a previous
+		# run's leftovers must be reconciled rather than re-inserted (they would throw).
+		cls._ensure_user(cls.PLAIN_USER, [])
+		cls._ensure_user(cls.SM_USER, ["System Manager"])
+		cls._ensure_user(cls.WSM_USER, ["Workspace Manager"])
+		frappe.db.commit()
+
+	@staticmethod
+	def _ensure_user(email, roles):
+		if frappe.db.exists("User", email):
+			user = frappe.get_doc("User", email)
+		else:
+			user = frappe.new_doc("User")
+			user.email = email
+			user.first_name = email.split("@")[0]
+		user.user_type = "System User"
+		user.enabled = 1
+		user.set("roles", [])
+		for role in roles:
+			user.append("roles", {"role": role})
+		user.save(ignore_permissions=True)
+
+	@staticmethod
+	def _fixture(relative_path):
+		import json
+		import os
+
+		return json.load(open(os.path.join(frappe.get_app_path("frappe"), relative_path)))
+
+	def _roles_of(self, fixture):
+		return {row["role"] for row in fixture.get("roles", [])}
+
+	def test_core_admin_workspace_fixtures_declare_system_manager(self):
+		for name in self.GATED_WORKSPACES:
+			with self.subTest(workspace=name):
+				fixture = self._fixture(f"core/workspace/{name}/{name}.json")
+				self.assertIn(
+					"System Manager",
+					self._roles_of(fixture),
+					f"@dokos: the {fixture['label']} workspace must declare System Manager in its "
+					"`roles` table. An empty table is NOT 'unset' — Workspace.is_permitted() falls "
+					"back to blocked modules and Core is never blocked, so it opens this admin "
+					"surface to every desk user. The gate was lost once already in 268256b72a.",
+				)
+
+	def test_administration_desktop_icon_declares_system_manager(self):
+		fixture = self._fixture("desktop_icon/administration.json")
+		self.assertIn(
+			"System Manager",
+			self._roles_of(fixture),
+			"@dokos: the Administration Desktop Icon must declare System Manager explicitly. It is "
+			"otherwise gated only incidentally, by check_app_permission resolving through its "
+			"`icon_type: App` + `app: frappe` pair — change either and the restriction vanishes "
+			"with no test to catch it.",
+		)
+
+	def _build_is_permitted_for(self, user):
+		from frappe.desk.desktop import Workspace
+
+		frappe.set_user(user)
+		try:
+			workspace = Workspace({"name": "Build", "title": "Build", "public": 1}, True)
+			return bool(workspace.is_permitted())
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_build_workspace_is_hidden_from_a_plain_desk_user(self):
+		self.assertFalse(
+			self._build_is_permitted_for(self.PLAIN_USER),
+			"@dokos: a user holding only the automatic `Desk User` role must not reach the Build "
+			"workspace — it exposes DocType, Custom Field, Server Script and Package Import.",
+		)
+
+	def test_build_workspace_is_visible_to_a_system_manager(self):
+		self.assertTrue(
+			self._build_is_permitted_for(self.SM_USER),
+			"@dokos: the gate must stay a gate, not a blanket deny — System Manager is exactly the "
+			"role the Build workspace is restricted to.",
+		)
+
+	def test_workspace_manager_is_not_locked_out(self):
+		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspaces()."""
+		from frappe.desk.desktop import get_workspaces
+
+		frappe.set_user(self.WSM_USER)
+		try:
+			# request_cache keys on the function, not the user; drop it so the previous user's
+			# result can't be handed back when this runs inside a request.
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()
+			result = get_workspaces()
+		finally:
+			frappe.set_user("Administrator")
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()
+
+		self.assertTrue(
+			result["has_access"],
+			"@dokos: Workspace Manager must keep the get_workspaces() has_access bypass.",
+		)
+		self.assertIn(
+			"Build",
+			{page["name"] for page in result["pages"]},
+			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
+			"get_workspaces() short-circuits is_permitted() for that role by design.",
+		)

@@ -910,6 +910,13 @@ Translation (frappe.utils.translations._())
   loads the .po/.mo catalogs (get_all_translations, get_messages_from_*) and translate.js
   looks it up client-side. A port that "simplifies" _() back to upstream's `:` misses every
   contextual entry and silently falls back to the context-free translation.
+- The `js_extend_translations` jinja global (frappe/utils/jinja_globals.py) inlines the      -> HERE (TestDokosJsExtend
+  web translation catalog into the rendered page; upstream instead fetches                     Translations)
+  frappe.translate.get_boot_translations from the browser, so the function has no upstream
+  counterpart. base.html and web_form/templates/web_list.html call it. The rtl-layout port
+  #41748 rewrote jinja_globals.py's is_rtl() from the upstream file and deleted the whole
+  function with it while both call sites stayed — Mode A: imports fine, then every website
+  page render raises a jinja UndefinedError. Restored + tagged with a `# @dokos:` why-comment.
 - NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
   for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
   was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)
@@ -1034,7 +1041,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
   communication.py     -> TestDokosCommunicationDoctypeSearch
-  translations.py      -> TestDokosTranslationContextKey
+  translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -1141,7 +1148,10 @@ from frappe.tests.dokos_specificities.reportview import (
 	TestDokosBulkDeleteSuccessMessage,
 	TestDokosListDashboardData,
 )
-from frappe.tests.dokos_specificities.translations import TestDokosTranslationContextKey
+from frappe.tests.dokos_specificities.translations import (
+	TestDokosJsExtendTranslations,
+	TestDokosTranslationContextKey,
+)
 from frappe.tests.dokos_specificities.web_form import (
 	TestWebFormModuleImports,
 )
@@ -1184,6 +1194,7 @@ __all__ = [
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
+	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
 	"TestDokosListDashboardData",

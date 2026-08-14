@@ -156,13 +156,27 @@ def bundled_asset(path, rtl=None):
 
 
 def is_rtl(rtl=None):
+	if rtl is not None:
+		return rtl
+
 	from frappe import local
+	from frappe.translate import get_parent_language
 
-	if rtl is None:
-		return local.lang in ["ar", "he", "fa", "ps"]
-	return rtl
+	# RTL languages Frappe ships in frappe/geo/languages.csv.
+	# Keep this set in sync with rtl_languages in the JavaScript twin at
+	# frappe/public/js/frappe/utils/utils.js:is_rtl.
+	rtl_languages = {"ar", "fa", "he", "ku", "ps", "ur"}
+
+	lang = local.lang or ""
+	parent_lang = get_parent_language(lang) or ""
+	return lang in rtl_languages or parent_lang in rtl_languages
 
 
+# @dokos: dodock bootstraps web translations by inlining them in the page (see
+# `frappe/templates/base.html` and `web_form/templates/web_list.html`) instead of fetching
+# them from `frappe.translate.get_boot_translations` like upstream frappe does. This jinja
+# global has no upstream counterpart — do not drop it when porting upstream changes to this
+# module. Introduced by "feat!: Refactor web translations" (v3.28.0).
 def js_extend_translations(*args):
 	"""Use Object.assign to extend the frappe._messages object with the given arguments.
 	Because arguments are a mix of dicts and strings, we cannot use smarter methods like

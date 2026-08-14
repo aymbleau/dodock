@@ -170,3 +170,48 @@ def is_rtl(rtl=None):
 	lang = local.lang or ""
 	parent_lang = get_parent_language(lang) or ""
 	return lang in rtl_languages or parent_lang in rtl_languages
+
+
+# @dokos: dodock bootstraps web translations by inlining them in the page (see
+# `frappe/templates/base.html` and `web_form/templates/web_list.html`) instead of fetching
+# them from `frappe.translate.get_boot_translations` like upstream frappe does. This jinja
+# global has no upstream counterpart — do not drop it when porting upstream changes to this
+# module. Introduced by "feat!: Refactor web translations" (v3.28.0).
+def js_extend_translations(*args):
+	"""Use Object.assign to extend the frappe._messages object with the given arguments.
+	Because arguments are a mix of dicts and strings, we cannot use smarter methods like
+	directly assigning a single dict using the equal sign.
+
+	Args:
+	        *args: A list of dicts or strings.
+	        If a dict is passed, it will be JSON encoded.
+	        If a string is passed, it will be used as is, assuming it is already JSON encoded.
+
+	Raises:
+	        TypeError: If any of the arguments is not a dict or a string.
+
+	Returns:
+	        str: A string containing the JavaScript code to extend the frappe._messages object.
+	"""
+
+	import json
+	import re
+
+	items: list[str] = []
+
+	for arg in args:
+		if isinstance(arg, dict):
+			items.append(json.dumps(arg, separators=(",", ":"), ensure_ascii=False))
+		elif isinstance(arg, str):
+			items.append(arg)
+		elif arg:
+			raise TypeError("js_extend_translations() only accepts dict or str")
+
+	out_js = "frappe._messages = Object.assign(frappe._messages || {}, " + ", ".join(items) + ");"
+
+	# Remove closing script tags from the output, to prevent the enclosing script tag from
+	# being closed prematurely when the output is rendered inside a script tag.
+	# https://www.w3.org/TR/2011/WD-html5-20110525/syntax.html#end-tags
+	out_js = re.sub("</script", "<\\/script", out_js, flags=re.IGNORECASE)
+
+	return out_js

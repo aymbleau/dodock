@@ -51,7 +51,13 @@
 
 	// ── Checkbox ──────────────────────────────────────────────────────────────
 
-	input[type="checkbox"] {
+	// Resting state only. A bare `input[type="checkbox"]` ties on specificity
+	// (0,2,1) with the state rules in element/checkbox.scss and wins on source
+	// order (dokos-desk.scss is imported after desk/index), which blanks out the
+	// static checked checkbox emitted by frappe.form.formatters.Check — its
+	// `.disabled-selected` rule paints a single white check layer and relies on
+	// `background-color: var(--gray-600)` to be visible at all.
+	input[type="checkbox"]:not(:checked):not(.disabled-selected) {
 		background-color: var(--checkbox-bg);
 	}
 

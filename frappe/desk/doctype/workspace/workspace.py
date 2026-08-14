@@ -421,7 +421,6 @@ def is_workspace_manager():
 
 
 def has_permission(doc, ptype, user):
-	print("has_permission", user)
 	user_roles = frappe.get_roles()
 	if (
 		frappe.session.user == "Administrator"

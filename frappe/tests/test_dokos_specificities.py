@@ -260,6 +260,18 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   Break => hide". The "respect roles for desktop icons" port (830033e179) reduced this to
   `bool(items)`, surfacing icons that open effectively-empty sidebars for role-restricted
   users. Restored + re-tagged inline (`# @dokos`) in get_desktop_icons.
+- The Administration Desktop Icon and the Core admin workspaces it fronts (Build, Users)     -> HERE (TestDokosAdministrationSurfaceRoles)
+  declare `roles: [{"role": "System Manager"}]`. On this line the icon's `roles` table is the
+  ONLY thing gating that surface: the App branch resolves through the `add_to_apps_screen`
+  hook to `frappe.utils.desk.check_app_permission`, whose entire body is `return True`, and
+  boot.py populates `bootinfo.desktop_icons` unconditionally (there is no `desktop_page`
+  switch on v5). With an empty table every desk user therefore got the Administration tile,
+  its nine children, and `/desk/build` behind it — Workspace.is_permitted() likewise returns
+  True outright when `roles` is empty. The `Data` icon was additionally restricted to
+  `Accounts User`, gating a Core data-tools surface (Data Import/Export, Bulk Update, Deleted
+  Document) on an ERPNext accounting role; corrected to System Manager. Guarded with an
+  explicit non-lockout case: Workspace Manager keeps Build via the get_workspaces() bypass,
+  and `My Workspaces` is a top-level icon so plain users keep their own navigation.
 
 Desk workspace view (workspace.js — reconciled against frappe version-16)
 - workspace.js carries fork deltas over version-16. Backend invariants guarded HERE; the         -> HERE (TestDokosWorkspaceCustomizations)
@@ -2321,4 +2333,187 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 			"@dokos: add_subscribers() must report the already-subscribed count. Upstream "
 			'swallows it in a bare `else: pass` and always prints "0 subscribers added", '
 			"which is what users saw when re-adding a contact from the Email Groups card.",
+		)
+
+
+class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
+	"""The Administration icon and the Core admin workspaces stay System-Manager-only.
+
+	On this line the Desktop Icon's own `roles` table is the *only* thing gating that surface:
+
+	* the App branch of get_desktop_icons() resolves through the `add_to_apps_screen` hook to
+	  `frappe.utils.desk.check_app_permission`, whose entire body is `return True`;
+	* boot.py sets `bootinfo.desktop_icons` unconditionally — there is no `desktop_page`
+	  switch here, so the icon grid always renders;
+	* Workspace.is_permitted() returns True outright when a workspace's `roles` table is empty.
+
+	With `roles: []` every desk user therefore reached the Administration tile, its nine child
+	icons and `/desk/build` behind them — DocType, Custom Field, Customize Form, Server Script,
+	Package Import, System Console, Data Import, Bulk Update.
+
+	The `Data` icon carried a second bug: it was restricted to `Accounts User`, gating a Core
+	data-tools surface on an ERPNext accounting role.
+
+	Non-lockout is part of the contract, so it is asserted rather than assumed: Workspace
+	Manager keeps Build through the get_workspaces() `has_access` bypass, and `My Workspaces`
+	stays a top-level icon so a plain desk user keeps their own navigation.
+	"""
+
+	PLAIN_USER = "dokos-guard-plain-desk@example.com"
+	WSM_USER = "dokos-guard-workspace-manager@example.com"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# Self-healing: these rows are committed outside the per-test transaction, so a previous
+		# run's leftovers must be reconciled rather than re-inserted (that would throw).
+		cls._ensure_user(cls.PLAIN_USER, [])
+		cls._ensure_user(cls.WSM_USER, ["Workspace Manager"])
+		frappe.db.commit()
+
+	@staticmethod
+	def _ensure_user(email, roles):
+		if frappe.db.exists("User", email):
+			user = frappe.get_doc("User", email)
+		else:
+			user = frappe.new_doc("User")
+			user.email = email
+			user.first_name = email.split("@")[0]
+		user.user_type = "System User"
+		user.enabled = 1
+		user.set("roles", [])
+		for role in roles:
+			user.append("roles", {"role": role})
+		user.save(ignore_permissions=True)
+
+	@staticmethod
+	def _fixture(relative_path):
+		import json
+		import os
+
+		return json.load(open(os.path.join(frappe.get_app_path("frappe"), relative_path)))
+
+	def _roles_of(self, fixture):
+		return {row["role"] for row in fixture.get("roles", [])}
+
+	def test_administration_icon_declares_system_manager(self):
+		self.assertIn(
+			"System Manager",
+			self._roles_of(self._fixture("desktop_icon/administration.json")),
+			"@dokos: the Administration Desktop Icon's `roles` table is the only gate on this "
+			"line — frappe.utils.desk.check_app_permission is `return True` and the icon grid "
+			"always renders. An empty table publishes the whole admin surface to every desk user.",
+		)
+
+	def test_data_icon_is_not_gated_on_an_accounting_role(self):
+		roles = self._roles_of(self._fixture("desktop_icon/data.json"))
+		self.assertIn(
+			"System Manager",
+			roles,
+			"@dokos: the Data icon fronts Data Import/Export, Bulk Update and Deleted Document — "
+			"a System Manager surface.",
+		)
+		self.assertNotIn(
+			"Accounts User",
+			roles,
+			"@dokos: `Accounts User` is an ERPNext accounting role and has no business gating a "
+			"Core data-tools workspace; it also silently hid the icon from System Managers.",
+		)
+
+	def test_core_admin_workspaces_declare_system_manager(self):
+		for name in ("build", "users"):
+			with self.subTest(workspace=name):
+				fixture = self._fixture(f"core/workspace/{name}/{name}.json")
+				self.assertIn(
+					"System Manager",
+					self._roles_of(fixture),
+					f"@dokos: the {fixture['label']} workspace must declare System Manager. An "
+					"empty `roles` table is NOT 'unset' — Workspace.is_permitted() returns True "
+					"outright on this line, so it opens the surface to every desk user.",
+				)
+
+	def _guard_icon(self, label, **kwargs):
+		"""A non-standard App icon owned by Administrator, so any session user can load it."""
+		frappe.delete_doc("Desktop Icon", label, force=True, ignore_missing=True)
+		doc = frappe.get_doc({"doctype": "Desktop Icon", "label": label, "standard": 0, **kwargs})
+		doc.owner = "Administrator"
+		doc.insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Desktop Icon", label, force=True, ignore_missing=True)
+		return doc
+
+	def _icon_labels_for(self, user):
+		from frappe.desk.doctype.desktop_icon.desktop_icon import (
+			clear_desktop_icons_cache,
+			get_desktop_icons,
+		)
+
+		frappe.set_user(user)
+		try:
+			clear_desktop_icons_cache(user)
+			bootinfo = frappe._dict(workspace_sidebar_item={})
+			return {icon.label for icon in get_desktop_icons(user=user, bootinfo=bootinfo)}
+		finally:
+			clear_desktop_icons_cache(user)
+			frappe.set_user("Administrator")
+
+	def test_role_restricted_app_icon_is_hidden_from_a_plain_desk_user(self):
+		# app="frappe" so check_app_permission() resolves and returns True for both users --
+		# the `roles` table is then the only discriminator, which is exactly the gate at issue.
+		label = "ZZ Dokos Guard Administration"
+		self._guard_icon(
+			label,
+			icon_type="App",
+			link_type="External",
+			link="/desk/build",
+			app="frappe",
+			roles=[{"role": "System Manager"}],
+		)
+
+		self.assertNotIn(
+			label,
+			self._icon_labels_for(self.PLAIN_USER),
+			"@dokos: an App icon restricted to System Manager must not reach a user holding only "
+			"the automatic Desk User role. If this passes with the roles table ignored, the "
+			"Administration tile is open to everyone.",
+		)
+		self.assertIn(
+			label,
+			self._icon_labels_for("Administrator"),
+			"the gate must stay a gate, not a blanket deny.",
+		)
+
+	def test_workspace_manager_is_not_locked_out(self):
+		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspaces()."""
+		from frappe.desk.desktop import get_workspaces
+
+		frappe.set_user(self.WSM_USER)
+		try:
+			result = get_workspaces()
+		finally:
+			frappe.set_user("Administrator")
+
+		self.assertTrue(
+			result["has_access"],
+			"@dokos: Workspace Manager must keep the get_workspaces() has_access bypass.",
+		)
+		self.assertIn(
+			"Build",
+			{page["name"] for page in result["pages"]},
+			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
+			"get_workspaces() short-circuits is_permitted() for that role by design.",
+		)
+
+	def test_my_workspaces_icon_stays_available_to_everyone(self):
+		"""Plain users lose the admin children, not their own workspace navigation."""
+		fixture = self._fixture("desktop_icon/my_workspaces.json")
+		self.assertEqual(
+			self._roles_of(fixture),
+			set(),
+			"@dokos: My Workspaces must stay unrestricted — it is the top-level icon that keeps a "
+			"plain desk user's navigation alive once the Administration parent is gated.",
+		)
+		self.assertFalse(
+			fixture.get("parent_icon"),
+			"@dokos: My Workspaces must stay top-level; parenting it under Administration would "
+			"prune it for every non-System-Manager.",
 		)

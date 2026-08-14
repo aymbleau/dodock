@@ -24,9 +24,23 @@ class PortalSettings(Document):
 		menu: DF.Table[PortalMenuItem]
 	# end: auto-generated types
 
+	def get_all_menu_items(self):
+		"""Return standard + custom menu items, tolerating unset (None) tables."""
+		return (self.get("menu") or []) + (self.get("custom_menu") or [])
+
+	def init_menu_tables(self):
+		"""Coerce unset (None) menu tables to empty lists.
+
+		`save()` iterates child tables directly, so a None table blows up in
+		`update_child_table` before any of our own validation runs.
+		"""
+		for fieldname in ("menu", "custom_menu"):
+			if self.get(fieldname) is None:
+				self.set(fieldname, [])
+
 	def add_item(self, item):
 		"""insert new portal menu item if route is not set, or role is different"""
-		exists = [d for d in self.get("menu", []) if d.get("route") == item.get("route")]
+		exists = [d for d in (self.get("menu") or []) if d.get("route") == item.get("route")]
 		if exists and item.get("role"):
 			if exists[0].role != item.get("role"):
 				exists[0].role = item.get("role")
@@ -44,6 +58,7 @@ class PortalSettings(Document):
 
 	def sync_menu(self):
 		"""Sync portal menu items"""
+		self.init_menu_tables()
 		dirty = False
 		for item in frappe.get_hooks("standard_portal_menu_items"):
 			if item.get("role") and not frappe.db.exists("Role", item.get("role")):
@@ -51,7 +66,9 @@ class PortalSettings(Document):
 			if self.add_item(item):
 				dirty = True
 
-		self.remove_deleted_doctype_items()
+		if self.remove_deleted_doctype_items():
+			dirty = True
+
 		if dirty:
 			self.save()
 
@@ -70,11 +87,31 @@ class PortalSettings(Document):
 		# clears role based home pages
 		frappe.clear_cache()
 
-	def remove_deleted_doctype_items(self):
-		existing_doctypes = set(frappe.get_list("DocType", pluck="name"))
-		for menu_item in list(self.get("menu") + self.get("custom_menu")):
+	def remove_deleted_doctype_items(self) -> bool:
+		"""Drop menu items whose reference doctype no longer exists.
+
+		Return True if any item was removed, so callers know the document is dirty.
+		"""
+		# get_all, not get_list: a permission-restricted user must not shrink the set of
+		# known doctypes and prune perfectly valid rows as a side effect.
+		existing_doctypes = set(frappe.get_all("DocType", pluck="name"))
+		removed = False
+
+		for menu_item in self.get_all_menu_items():
+			# route-only items carry no reference doctype and are legitimate (see 89e6d9ec80)
 			if menu_item.reference_doctype and menu_item.reference_doctype not in existing_doctypes:
 				self.remove(menu_item)
+				removed = True
+
+		return removed
+
+	def _validate_links(self):
+		# Link validation runs before before_save/validate (see Document._save), so rows left
+		# over from an uninstalled or renamed doctype make *every* save fail with
+		# LinkValidationError instead of self-healing. Prune first so any caller — migrate
+		# patches, app install, a desk user — recovers on its own.
+		self.remove_deleted_doctype_items()
+		super()._validate_links()
 
 	def validate(self):
 		if frappe.request and self.default_portal_home:

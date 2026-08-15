@@ -67,6 +67,18 @@ test("new chats inherit the active session cwd and accept a project override", (
 	assert.equal(flow.state.prefs.cwd, "/projects/selected");
 });
 
+test("new chats inherit the active session cwd and accept a project override", () => {
+	const flow = createFlowStore({});
+	flow.state.sessions = [{ session_id: "session-1", cwd: "/projects/active" }];
+	flow.state.sessionId = "session-1";
+
+	flow.startNewChat();
+	assert.equal(flow.state.prefs.cwd, "/projects/active");
+
+	flow.startNewChat({ cwd: "/projects/selected" });
+	assert.equal(flow.state.prefs.cwd, "/projects/selected");
+});
+
 test("multiline skill steering uses the expanded event's canonical queue key", async () => {
 	const client = {
 		async run() {

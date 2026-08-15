@@ -249,6 +249,25 @@ export function toolGroupLiveLabel(steps, liveLabel) {
 	return liveLabel ?? "Working";
 }
 
+// Keep the live header on meaningful work. Reasoning deltas remain available
+// inside the expanded group, but a generic "Thinking" signal should not replace
+// the latest actionable tool metadata.
+export function toolGroupLiveLabel(steps, liveLabel) {
+	const toolSteps = steps.filter((step) => step.call);
+	const running = toolSteps.find((step) => !step.result && !step.aborted);
+	if (running) return stepLiveLabel(running.call);
+	const last = toolSteps.at(-1);
+	if (
+		last &&
+		(!liveLabel ||
+			liveLabel === "Thinking" ||
+			liveLabel === stepLabel(last.call.name) ||
+			liveLabel === stepLiveLabel(last.call))
+	)
+		return "Working";
+	return liveLabel ?? "Working";
+}
+
 export function toolGroupSummary(calls) {
 	const activities = [];
 	const counts = new Map();
@@ -330,6 +349,19 @@ export function stepStat(step) {
 	if (d.total_lines !== undefined) return `${d.total_lines} lines`;
 	if (d.chars !== undefined) return `${d.chars} chars`;
 	return "";
+}
+
+// Matches t3code's compact elapsed-time buckets without relying on wall-clock
+// timers for settled history.
+export function formatDuration(durationMs) {
+	if (!Number.isFinite(durationMs) || durationMs < 0) return "0ms";
+	if (durationMs < 1_000) return `${Math.max(1, Math.round(durationMs))}ms`;
+	const roundedSeconds = Math.round(durationMs / 1_000);
+	if (roundedSeconds < 60) return `${roundedSeconds}s`;
+	const minutes = Math.floor(roundedSeconds / 60);
+	const seconds = roundedSeconds % 60;
+	if (seconds === 0) return `${minutes}m`;
+	return `${minutes}m ${seconds}s`;
 }
 
 // Matches t3code's compact elapsed-time buckets without relying on wall-clock
@@ -622,20 +654,6 @@ export function buildItems(conversation, expandedTurnKeys = new Set()) {
 		result.push(item);
 	}
 	return result;
-}
-
-function rawUserText(entry) {
-	if (typeof entry?.content === "string") return entry.content;
-	return (entry?.content ?? [])
-		.filter((block) => block.type === "text")
-		.map((block) => block.text ?? "")
-		.join("");
-}
-
-export function userAttachments(entry) {
-	return Array.isArray(entry?.content)
-		? entry.content.filter((block) => block.type === "attachment")
-		: [];
 }
 
 function rawUserText(entry) {

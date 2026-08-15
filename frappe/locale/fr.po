@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-14 03:09+0000\n"
+"POT-Creation-Date: 2026-08-15 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -2541,6 +2541,7 @@ msgstr "Dates supplémentaires"
 #. Label of the address (Small Text) field in DocType 'Website Settings'
 #: frappe/contacts/doctype/address/address.json
 #: frappe/contacts/report/addresses_and_contacts/addresses_and_contacts.py:46
+#: frappe/public/js/frappe/form/templates/address_list.html:3
 #: frappe/website/doctype/contact_us_settings/contact_us_settings.json
 #: frappe/website/doctype/website_settings/website_settings.json
 msgid "Address"
@@ -5020,7 +5021,7 @@ msgstr "Sauvegardes"
 msgid "Backups (MB)"
 msgstr "Sauvegardes (MB)"
 
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:70
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:71
 msgid "Bad Cron Expression"
 msgstr "Expression Cron incorrecte"
 
@@ -5240,12 +5241,9 @@ msgstr "Entre"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
+#: frappe/public/js/frappe/form/templates/contact_list.html:18
 msgid "Billing"
 msgstr "Facturation"
-
-#: frappe/public/js/frappe/form/templates/contact_list.html:27
-msgid "Billing Contact"
-msgstr "Contact de facturation"
 
 #. Label of the binary_logging (Data) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -5804,7 +5802,7 @@ msgid "Camera permission was denied. Allow camera access in your browser setting
 msgstr "L'autorisation d'accès à la caméra a été refusée. Autorisez l'accès à la caméra dans les paramètres de votre navigateur et réessayez."
 
 #. Label of the campaign (Data) field in DocType 'Web Page View'
-#: frappe/public/js/frappe/utils/utils.js:2157
+#: frappe/public/js/frappe/utils/utils.js:2158
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
@@ -5830,6 +5828,10 @@ msgstr "On ne peut changer la règle de nommage Auto-incrément que lorsqu'il n'
 #: frappe/core/doctype/user_type/user_type.json
 msgid "Can only list down the document types which has been linked to the User document type."
 msgstr "Peut seulement voir la liste des documents associés au type de document de l'utilisateur."
+
+#: frappe/contacts/address_and_contact.py:23
+msgid "Can only unlink an Address or a Contact"
+msgstr "Seule une Adresse ou un Contact peut être dissocié(e)"
 
 #: frappe/model/rename_doc.py:359
 #, python-brace-format
@@ -6132,7 +6134,7 @@ msgstr "Impossible de trouver le fichier {} sur le disque"
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
-#: frappe/printing/page/print/print.js:986
+#: frappe/printing/page/print/print.js:989
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Vous ne pouvez pas avoir plusieurs imprimantes liées à un seul format d'impression"
 
@@ -6149,7 +6151,7 @@ msgstr "Impossible de lier le document annulé : {0}"
 msgid "Cannot map because following condition fails:"
 msgstr "Impossible de faire le mapping car la condition suivante échoue :"
 
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:221
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:226
 msgid "Cannot modify a job of a disabled app"
 msgstr "Impossible de modifier une tâche d'une application désactivée"
 
@@ -7169,7 +7171,7 @@ msgstr "Colonne 1"
 msgid "Column 2"
 msgstr "Colonne 2"
 
-#: frappe/desk/doctype/kanban_board/kanban_board.py:265
+#: frappe/desk/doctype/kanban_board/kanban_board.py:267
 #, python-brace-format
 msgid "Column <b>{0}</b> already exist."
 msgstr "Colonne <b>{0}</b> existe déjà."
@@ -7205,7 +7207,7 @@ msgstr "Nom de la Colonne ne peut pas être vide"
 msgid "Column Width"
 msgstr "Largeur de colonne"
 
-#: frappe/desk/doctype/kanban_board/kanban_board.py:239
+#: frappe/desk/doctype/kanban_board/kanban_board.py:240
 msgid "Column name is required"
 msgstr "Le nom de la colonne est requis"
 
@@ -7415,7 +7417,7 @@ msgstr "Nom de la société"
 msgid "Compare Versions"
 msgstr "Comparer les versions"
 
-#: frappe/core/doctype/server_script/server_script.py:168
+#: frappe/core/doctype/server_script/server_script.py:171
 msgid "Compilation warning"
 msgstr "Avertissement de compilation"
 
@@ -7814,6 +7816,7 @@ msgstr "Contraintes"
 #: frappe/core/doctype/security_settings_contact/security_settings_contact.json
 #: frappe/desk/doctype/event_participants/event_participants.json
 #: frappe/email/doctype/email_group_member/email_group_member.json
+#: frappe/public/js/frappe/form/templates/contact_list.html:3
 msgid "Contact"
 msgstr "Contact"
 
@@ -7903,7 +7906,7 @@ msgstr "Contient {0} correctifs de sécurité"
 #: frappe/desk/doctype/workspace/workspace.json
 #: frappe/desk/doctype/workspace_customization/workspace_customization.json
 #: frappe/printing/doctype/print_format_snippet/print_format_snippet.json
-#: frappe/public/js/frappe/utils/utils.js:2173
+#: frappe/public/js/frappe/utils/utils.js:2174
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/website/doctype/web_page_view/web_page_view.json
@@ -8076,7 +8079,7 @@ msgstr "Les types de documents centraux ne peuvent pas être personnalisés"
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "Les modules centraux {0} ne peuvent pas être ajoutés à la recherche globale"
 
-#: frappe/printing/page/print/print.js:736
+#: frappe/printing/page/print/print.js:739
 msgid "Correct version :"
 msgstr "Version correcte:"
 
@@ -8500,7 +8503,7 @@ msgstr "Cron"
 msgid "Cron Format"
 msgstr "Format Cron"
 
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:64
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:65
 msgid "Cron format is required for job types with Cron frequency."
 msgstr "Le format Cron est obligatoire pour les types de tâches avec une fréquence Cron"
 
@@ -10213,6 +10216,7 @@ msgstr "Description informant l'utilisateur de l'action qu'il va entreprendre"
 #. Label of the designation (Data) field in DocType 'Contact'
 #. Label of a field in the Section with Testimonials web template
 #: frappe/contacts/doctype/contact/contact.json
+#: frappe/public/js/frappe/form/templates/contact_list.html:22
 #: frappe/website/web_template/section_with_testimonials/section_with_testimonials.json
 msgid "Designation"
 msgstr "Désignation"
@@ -10520,7 +10524,7 @@ msgstr "Désactiver les inscriptions"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:70
 #: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:44
 #: frappe/public/js/frappe/form/template_manager.js:342
-#: frappe/public/js/frappe/form/templates/address_list.html:35
+#: frappe/public/js/frappe/form/templates/address_list.html:17
 #: frappe/public/js/frappe/model/indicator.js:112
 #: frappe/public/js/frappe/model/indicator.js:119
 #: frappe/website/doctype/about_us_settings/about_us_settings.json
@@ -11920,11 +11924,10 @@ msgstr "Chaque ligne mappe un champ d'un (Settings) doctype unique pour l'affich
 #: frappe/public/js/frappe/form/footer/form_timeline.js:683
 #: frappe/public/js/frappe/form/footer/form_timeline.js:691
 #: frappe/public/js/frappe/form/grid.js:129
-#: frappe/public/js/frappe/form/templates/address_list.html:13
-#: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:224
 #: frappe/public/js/frappe/form/toolbar.js:885
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:64
+#: frappe/public/js/frappe/utils/address_and_contact.js:173
 #: frappe/public/js/frappe/views/calendar/event_popup.js:206
 #: frappe/public/js/frappe/views/reports/query_report.js:1013
 #: frappe/public/js/frappe/views/reports/query_report.js:2038
@@ -12200,6 +12203,7 @@ msgstr "Sélecteur d'élément"
 #: frappe/public/js/frappe/form/toolbar.js:415
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:277
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:279
+#: frappe/public/js/frappe/utils/address_and_contact.js:70
 #: frappe/templates/includes/comments/comments.html:25
 #: frappe/templates/signup.html:20
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
@@ -12453,7 +12457,7 @@ msgstr "Désabonnement d'emails"
 msgid "Email attachment skipped: over the size limit"
 msgstr "Pièce jointe par e-mail ignorée : taille dépassée"
 
-#: frappe/contacts/doctype/contact/contact.py:604
+#: frappe/contacts/doctype/contact/contact.py:578
 msgid "Email does not belong to this contact"
 msgstr "L'e-mail n'appartient pas à ce contact"
 
@@ -13838,7 +13842,7 @@ msgstr "Erreur lors du calcul du corps de la requête: {}"
 msgid "Failed to connect to server"
 msgstr "échec de connexion au serveur"
 
-#: frappe/auth.py:723
+#: frappe/auth.py:731
 msgid "Failed to decode token, please provide a valid base64-encoded token."
 msgstr "Erreur lors du décodage du jeton, veuillez fournir un jeton valide encodé en base64"
 
@@ -15544,7 +15548,7 @@ msgid "Generate Separate Documents For Each Assignee"
 msgstr "Générer des documents séparés pour chaque assigné"
 
 #: frappe/public/js/frappe/ui/page.js:82
-#: frappe/public/js/frappe/utils/utils.js:2218
+#: frappe/public/js/frappe/utils/utils.js:2219
 msgid "Generate Tracking URL"
 msgstr "Générer une URL de suivi"
 
@@ -16490,7 +16494,7 @@ msgstr "Helvetica"
 msgid "Helvetica Neue"
 msgstr "Helvetica Neue"
 
-#: frappe/public/js/frappe/utils/utils.js:2215
+#: frappe/public/js/frappe/utils/utils.js:2216
 msgid "Here's your tracking URL"
 msgstr "Voici votre URL de suivi"
 
@@ -17243,6 +17247,13 @@ msgstr "Si c'était vous :"
 #: frappe/templates/emails/administrator_logged_in.html:6
 msgid "If this wasn't you:"
 msgstr "Si ce n'était pas vous :"
+
+#. Description of the 'Queue' (Select) field in DocType 'Scheduled Job Type'
+#. Description of the 'Queue' (Select) field in DocType 'Server Script'
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
+msgid "If unset, cron jobs run on the default queue."
+msgstr "Si non défini, les tâches cron s'exécutent dans la file d'attente par défaut."
 
 #. Label of the if_owner (Check) field in DocType 'Custom DocPerm'
 #. Label of the if_owner (Check) field in DocType 'DocPerm'
@@ -18562,7 +18573,7 @@ msgstr "Chemin de sauvegarde invalide"
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, chiffres et underscores sont autorisés."
 
-#: frappe/desk/doctype/kanban_board/kanban_board.py:243
+#: frappe/desk/doctype/kanban_board/kanban_board.py:244
 #: frappe/public/js/frappe/views/reports/report_view.js:423
 msgid "Invalid column"
 msgstr "Colonne incorrecte"
@@ -18756,7 +18767,7 @@ msgctxt "Web Form"
 msgid "Invalid values for fields"
 msgstr "Valeurs invalides pour les champs"
 
-#: frappe/printing/page/print/print.js:730
+#: frappe/printing/page/print/print.js:733
 msgid "Invalid wkhtmltopdf version"
 msgstr "Version de wkhtmltopdf invalide"
 
@@ -19373,8 +19384,8 @@ msgstr "Kanban"
 #. Label of the kanban_board (Link) field in DocType 'Workspace Shortcut'
 #: frappe/desk/doctype/kanban_board/kanban_board.json
 #: frappe/desk/doctype/kanban_board/kanban_board.py:101
-#: frappe/desk/doctype/kanban_board/kanban_board.py:239
-#: frappe/desk/doctype/kanban_board/kanban_board.py:243
+#: frappe/desk/doctype/kanban_board/kanban_board.py:240
+#: frappe/desk/doctype/kanban_board/kanban_board.py:244
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/public/js/frappe/widgets/widget_dialog.js:619
 msgid "Kanban Board"
@@ -21529,7 +21540,7 @@ msgstr "Signification des différents types de permissions"
 #. Label of the medium (Data) field in DocType 'Web Page View'
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:234
-#: frappe/public/js/frappe/utils/utils.js:2165
+#: frappe/public/js/frappe/utils/utils.js:2166
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
@@ -21932,6 +21943,7 @@ msgstr "Mobile"
 #. Label of the mobile_no (Data) field in DocType 'User'
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/core/doctype/user/user.json
+#: frappe/public/js/frappe/utils/address_and_contact.js:61
 msgid "Mobile No"
 msgstr "N° Mobile"
 
@@ -22648,9 +22660,9 @@ msgstr "Nouveau·elle"
 msgid "New Activity"
 msgstr "Nouvelle activité"
 
-#: frappe/public/js/frappe/form/templates/address_list.html:3
+#: frappe/public/js/frappe/form/templates/address_list.html:29
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:5
-#: frappe/public/js/frappe/utils/address_and_contact.js:91
+#: frappe/public/js/frappe/utils/address_and_contact.js:203
 msgid "New Address"
 msgstr "Nouvelle adresse"
 
@@ -22659,7 +22671,7 @@ msgstr "Nouvelle adresse"
 msgid "New Chart"
 msgstr "Nouveau graphique"
 
-#: frappe/public/js/frappe/form/templates/contact_list.html:3
+#: frappe/public/js/frappe/form/templates/contact_list.html:55
 msgid "New Contact"
 msgstr "Nouveau contact"
 
@@ -23181,8 +23193,8 @@ msgstr "Aucune utilisateur LDAP n'a été trouvé pour cet email: {0}"
 msgid "No Label"
 msgstr "Pas d'Étiquette"
 
-#: frappe/printing/page/print/print.js:841
-#: frappe/printing/page/print/print.js:926
+#: frappe/printing/page/print/print.js:844
+#: frappe/printing/page/print/print.js:929
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
 #: frappe/utils/print_format_generator.py:295
@@ -23210,7 +23222,7 @@ msgstr "Aucune Autorisations définies pour ce critère."
 msgid "No Preview"
 msgstr "Pas de Prévisualisation"
 
-#: frappe/printing/page/print/print.js:846
+#: frappe/printing/page/print/print.js:849
 msgid "No Preview Available"
 msgstr "Aperçu non disponible"
 
@@ -23218,7 +23230,7 @@ msgstr "Aperçu non disponible"
 msgid "No Print Formats found"
 msgstr "Aucun format d'impression trouvé"
 
-#: frappe/printing/page/print/print.js:1004
+#: frappe/printing/page/print/print.js:1007
 msgid "No Printer is Available."
 msgstr "Aucun imprimante disponible"
 
@@ -23285,9 +23297,9 @@ msgstr "Aucun utilisateur actif trouvé avec l'adresse e-mail {0}"
 msgid "No activity recorded yet."
 msgstr "Aucune activité enregistrée."
 
-#: frappe/public/js/frappe/form/templates/address_list.html:43
-msgid "No address added yet."
-msgstr "Aucune addresse."
+#: frappe/public/js/frappe/form/templates/address_list.html:28
+msgid "No addresses added yet"
+msgstr "Aucune adresse ajoutée pour l'instant"
 
 #: frappe/email/doctype/notification/notification.js:309
 msgid "No alerts for today"
@@ -23349,9 +23361,13 @@ msgstr "Aucune colonne configurée"
 msgid "No comments yet."
 msgstr "Aucun commentaire pour le moment."
 
-#: frappe/public/js/frappe/form/templates/contact_list.html:91
-msgid "No contacts added yet."
-msgstr "Aucun contact."
+#: frappe/public/js/frappe/form/templates/contact_list.html:46
+msgid "No contact details"
+msgstr "Aucun détail de contact"
+
+#: frappe/public/js/frappe/form/templates/contact_list.html:54
+msgid "No contacts added yet"
+msgstr "Aucun contact ajouté pour l'instant"
 
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:439
 msgid "No contacts linked to document"
@@ -25098,6 +25114,8 @@ msgstr "Facultativement, définissez le nombre de chiffres dans la série en uti
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/public/js/frappe/calendar_recurrence.js:159
+#: frappe/public/js/frappe/form/templates/address_list.html:10
+#: frappe/public/js/frappe/form/templates/contact_list.html:10
 #: frappe/public/js/frappe/ui/components/dropdown.js:52
 #: frappe/templates/form_grid/fields.html:43
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -25355,11 +25373,11 @@ msgstr "La génération de PDF a échoué"
 msgid "PDF generation failed because of broken image links"
 msgstr "La génération du PDF a échoué en raison de liens invalides vers une/des image(s)"
 
-#: frappe/printing/page/print/print.js:732
+#: frappe/printing/page/print/print.js:735
 msgid "PDF generation may not work as expected."
 msgstr "La génération de PDF peut ne pas fonctionner comme attendu."
 
-#: frappe/printing/page/print/print.js:650
+#: frappe/printing/page/print/print.js:653
 msgid "PDF printing via \"Raw Print\" is not supported."
 msgstr "L'impression de PDF via \"Impression brute\" n'est pas supportée"
 
@@ -26198,6 +26216,7 @@ msgstr "Demande de téléchargement de données personnelles"
 #: frappe/core/web_form/edit_profile/edit_profile.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
+#: frappe/public/js/frappe/utils/address_and_contact.js:52
 #: frappe/website/doctype/contact_us_settings/contact_us_settings.json
 #: frappe/website/doctype/web_form_field/web_form_field.json
 msgid "Phone"
@@ -26444,7 +26463,7 @@ msgstr "Veuillez confirmer votre action sur {0} ce document."
 msgid "Please contact your system administrator to enable this feature."
 msgstr "Veuillez contacter votre administrateur système pour activer cette fonctionnalité."
 
-#: frappe/printing/page/print/print.js:734
+#: frappe/printing/page/print/print.js:737
 msgid "Please contact your system manager to install correct version."
 msgstr "Veuillez contacter votre responsable système pour plus d'informations."
 
@@ -26480,10 +26499,10 @@ msgstr "Veuillez activer les notifications pour les documents suivis dans vos pa
 
 #: frappe/desk/doctype/notification_log/notification_log.js:51
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:761
-#: frappe/printing/page/print/print.js:806
+#: frappe/printing/page/print/print.js:764
+#: frappe/printing/page/print/print.js:809
 #: frappe/public/js/frappe/list/bulk_operations.js:161
-#: frappe/public/js/frappe/utils/utils.js:1845
+#: frappe/public/js/frappe/utils/utils.js:1851
 msgid "Please enable pop-ups"
 msgstr "Veuillez autoriser les pop-ups"
 
@@ -26602,7 +26621,7 @@ msgstr "Assurez-vous que les documents de communication de référence ne sont p
 msgid "Please refresh to get the latest document."
 msgstr "Veuillez actualiser pour obtenir la dernière version du document."
 
-#: frappe/printing/page/print/print.js:651
+#: frappe/printing/page/print/print.js:654
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "Veuillez supprimer le mapping d'imprimantes dans les paramètres d'impression et essayer à nouveau"
 
@@ -26724,7 +26743,7 @@ msgstr "Veuillez sélectionner {0}"
 msgid "Please set Email Address"
 msgstr "Veuillez définir une Adresse email"
 
-#: frappe/printing/page/print/print.js:665
+#: frappe/printing/page/print/print.js:668
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Veuillez définir une correspondance avec les imprimantes dans les paramètres d'imprimante"
 
@@ -27153,6 +27172,8 @@ msgstr "Page précédente"
 #: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
+#: frappe/public/js/frappe/form/templates/address_list.html:14
+#: frappe/public/js/frappe/form/templates/contact_list.html:14
 #: frappe/public/js/frappe/ui/permission_dialog.js:15
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:395
 #: frappe/workflow/doctype/workflow_state/workflow_state.json
@@ -27183,25 +27204,17 @@ msgstr "Libellé d'action principale"
 msgid "Primary Action URL"
 msgstr "URL d'action principale"
 
-#: frappe/public/js/frappe/form/templates/address_list.html:27
-msgid "Primary Address"
-msgstr "Adresse principale"
-
 #. Label of the primary_color (Link) field in DocType 'Website Theme'
 #: frappe/website/doctype/website_theme/website_theme.json
 msgid "Primary Color"
 msgstr "Couleur primaire"
 
-#: frappe/public/js/frappe/form/templates/contact_list.html:23
-msgid "Primary Contact"
-msgstr "Contact principal"
-
-#: frappe/public/js/frappe/form/templates/contact_list.html:69
+#: frappe/public/js/frappe/form/templates/contact_list.html:42
 msgid "Primary Email"
 msgstr "Email principal"
 
 #: frappe/contacts/doctype/contact/contact.js:518
-#: frappe/public/js/frappe/form/templates/contact_list.html:49
+#: frappe/public/js/frappe/form/templates/contact_list.html:36
 msgid "Primary Mobile"
 msgstr "Mobile principal"
 
@@ -27211,7 +27224,7 @@ msgid "Primary Navbar"
 msgstr "Barre de navigation principale"
 
 #: frappe/contacts/doctype/contact/contact.js:515
-#: frappe/public/js/frappe/form/templates/contact_list.html:41
+#: frappe/public/js/frappe/form/templates/contact_list.html:30
 msgid "Primary Phone"
 msgstr "Téléphone principal"
 
@@ -27264,7 +27277,7 @@ msgstr "Imprimer des documents"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/page/print/print.js:113
-#: frappe/printing/page/print/print.js:963
+#: frappe/printing/page/print/print.js:966
 #: frappe/printing/page/print_format_builder/print_format_builder.js:48
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:44
 #: frappe/public/js/frappe/form/print_utils.js:36
@@ -27433,11 +27446,11 @@ msgstr "Format d'impression à utiliser pour la vue sur le portail"
 msgid "Print with letterhead"
 msgstr "Imprimer avec un en-tête"
 
-#: frappe/printing/page/print/print.js:972
+#: frappe/printing/page/print/print.js:975
 msgid "Printer"
 msgstr "Imprimante"
 
-#: frappe/printing/page/print/print.js:949
+#: frappe/printing/page/print/print.js:952
 msgid "Printer Mapping"
 msgstr "Correspondance des imprimantes"
 
@@ -27447,11 +27460,11 @@ msgstr "Correspondance des imprimantes"
 msgid "Printer Name"
 msgstr "Nom de l'imprimante"
 
-#: frappe/printing/page/print/print.js:941
+#: frappe/printing/page/print/print.js:944
 msgid "Printer Settings"
 msgstr "Paramètres d'imprimante"
 
-#: frappe/printing/page/print/print.js:664
+#: frappe/printing/page/print/print.js:667
 msgid "Printer mapping not set."
 msgstr "Mapping d'impression non configuré."
 
@@ -27861,9 +27874,13 @@ msgstr "Analyse de requête terminée. Veuillez consulter les indexes suggerés.
 
 #. Label of the queue (Data) field in DocType 'Background Task'
 #. Label of the queue (Select) field in DocType 'RQ Job'
+#. Label of the queue (Select) field in DocType 'Scheduled Job Type'
+#. Label of the queue (Select) field in DocType 'Server Script'
 #. Label of the queue (Data) field in DocType 'System Health Report Queue'
 #: frappe/core/doctype/background_task/background_task.json
 #: frappe/core/doctype/rq_job/rq_job.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
 #: frappe/desk/doctype/system_health_report_queue/system_health_report_queue.json
 msgid "Queue"
 msgstr "File d'attente"
@@ -30498,7 +30515,7 @@ msgstr "Samedi"
 #: frappe/desk/page/desktop/desktop.html:59
 #: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json
-#: frappe/printing/page/print/print.js:1000
+#: frappe/printing/page/print/print.js:1003
 #: frappe/public/js/frappe/calendar_recurrence.js:227
 #: frappe/public/js/frappe/doctype/configuration.js:66
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:52
@@ -30739,7 +30756,7 @@ msgstr "Tâches planifiées"
 msgid "Scheduled Jobs Logs"
 msgstr "Journaux des tâches planifiées"
 
-#: frappe/core/doctype/server_script/server_script.py:159
+#: frappe/core/doctype/server_script/server_script.py:162
 #, python-brace-format
 msgid "Scheduled execution for script {0} has updated"
 msgstr "L'éxécution planifiée pour le script {0} a été mise à jour"
@@ -31268,7 +31285,7 @@ msgstr "Table Vu Par"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
-#: frappe/printing/page/print/print.js:718
+#: frappe/printing/page/print/print.js:721
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:247
 #: frappe/public/js/frappe/ui/card_group.js:64
 #: frappe/website/doctype/web_form_field/web_form_field.json
@@ -31422,7 +31439,7 @@ msgid "Select Module"
 msgstr "Sélectionner un module"
 
 #: frappe/printing/page/print/print.js:202
-#: frappe/printing/page/print/print.js:701
+#: frappe/printing/page/print/print.js:704
 msgid "Select Network Printer"
 msgstr "Sélectionnez l'imprimante réseau"
 
@@ -32248,6 +32265,10 @@ msgstr "Définir par défaut"
 msgid "Set as Default Theme"
 msgstr "Choisir comme thème par défaut"
 
+#: frappe/public/js/frappe/utils/address_and_contact.js:178
+msgid "Set as Primary"
+msgstr "Définir comme Principal"
+
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:171
 msgid "Set as default"
 msgstr "Définir comme valeur par défaut"
@@ -32572,12 +32593,9 @@ msgstr "Partagé avec les utilisateurs suivants en lecture seule: {0}"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
+#: frappe/public/js/frappe/form/templates/address_list.html:17
 msgid "Shipping"
 msgstr "Livraison"
-
-#: frappe/public/js/frappe/form/templates/address_list.html:31
-msgid "Shipping Address"
-msgstr "Adresse de livraison"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json
@@ -33616,7 +33634,7 @@ msgstr "Champ de tri {0} doit être un nom de champ valide"
 
 #. Label of the source (Data) field in DocType 'Web Page View'
 #. Label of the source (Small Text) field in DocType 'Website Route Redirect'
-#: frappe/public/js/frappe/utils/utils.js:2148
+#: frappe/public/js/frappe/utils/utils.js:2149
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:5
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/doctype/website_route_redirect/website_route_redirect.json
@@ -36439,7 +36457,7 @@ msgstr "Ce lien est invalide ou expiré. Veuillez vous assurer que vous l'avez c
 msgid "This may get printed on multiple pages"
 msgstr "Ceci peut être imprimé sur plusieurs pages"
 
-#: frappe/contacts/doctype/contact/contact.py:616
+#: frappe/contacts/doctype/contact/contact.py:590
 msgid "This member does not belong to this contact"
 msgstr "Ce membre n'appartient pas à ce contact"
 
@@ -37413,7 +37431,7 @@ msgstr ""
 msgid "Track milestones for any document"
 msgstr "Suivez des jalons pour n'importe quel type de document"
 
-#: frappe/public/js/frappe/utils/utils.js:2212
+#: frappe/public/js/frappe/utils/utils.js:2213
 msgid "Tracking URL generated and copied to clipboard"
 msgstr "URL de suivi générée et copiée dans le press-papier"
 
@@ -38073,6 +38091,16 @@ msgstr "Utilisateur Inconnu"
 msgid "Unknown file encoding. Tried to use: {0}"
 msgstr "Encodage de fichier inconnu. A été essayé : {0}"
 
+#: frappe/public/js/frappe/utils/address_and_contact.js:190
+#, python-brace-format
+msgid "Unlink {0}"
+msgstr "Dissocier {0}"
+
+#: frappe/public/js/frappe/utils/address_and_contact.js:260
+#, python-brace-format
+msgid "Unlink {0} {1} from {2}?"
+msgstr "Dissocier {0} {1} de {2} ?"
+
 #: frappe/core/doctype/submission_queue/submission_queue.js:7
 msgid "Unlock Reference Document"
 msgstr "Dé-verrouiller le document de référence"
@@ -38116,6 +38144,10 @@ msgstr "Le HTML non sécurisé est supprimé"
 #: frappe/public/js/frappe/views/reports/report_view.js:1752
 msgid "Unselect All"
 msgstr "Tout déselectionner"
+
+#: frappe/public/js/frappe/utils/address_and_contact.js:184
+msgid "Unset as Primary"
+msgstr "Retirer le statut Principal"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -38975,7 +39007,7 @@ msgstr "L'utilisateur {0} a commencé une session d'usurpation d'identité en ta
 msgid "User {0} impersonated as {1}"
 msgstr "Emprunt d'identité : {0} s'est connecté⋅e en tant que {1}"
 
-#: frappe/auth.py:697
+#: frappe/auth.py:705
 #: frappe/utils/oauth.py:324
 #, python-brace-format
 msgid "User {0} is disabled"
@@ -39720,7 +39752,7 @@ msgstr "Page Web"
 msgid "Web Page Block"
 msgstr "Bloc de page web"
 
-#: frappe/public/js/frappe/utils/utils.js:2140
+#: frappe/public/js/frappe/utils/utils.js:2141
 msgid "Web Page URL"
 msgstr "URL de la page web"
 
@@ -41760,7 +41792,7 @@ msgid "cyan"
 msgstr "cyan"
 
 #: frappe/public/js/frappe/form/controls/duration.js:250
-#: frappe/public/js/frappe/utils/utils.js:1309
+#: frappe/public/js/frappe/utils/utils.js:1315
 #: frappe/utils/data.py:855
 msgctxt "Days (Field: Duration)"
 msgid "d"
@@ -41803,8 +41835,12 @@ msgstr "jj/mm/aaaa"
 
 #. Option for the 'Queue' (Select) field in DocType 'RQ Job'
 #. Option for the 'Queue Type(s)' (Select) field in DocType 'RQ Worker'
+#. Option for the 'Queue' (Select) field in DocType 'Scheduled Job Type'
+#. Option for the 'Queue' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/rq_job/rq_job.json
 #: frappe/core/doctype/rq_worker/rq_worker.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
 msgid "default"
 msgstr "défaut"
 
@@ -41993,7 +42029,7 @@ msgid "gzip not found in PATH! This is required to take a backup."
 msgstr "gzip n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour générer une sauvegarde."
 
 #: frappe/public/js/frappe/form/controls/duration.js:251
-#: frappe/public/js/frappe/utils/utils.js:1313
+#: frappe/public/js/frappe/utils/utils.js:1319
 #: frappe/utils/data.py:858
 msgctxt "Hours (Field: Duration)"
 msgid "h"
@@ -42099,13 +42135,17 @@ msgstr "connecté"
 
 #. Option for the 'Queue' (Select) field in DocType 'RQ Job'
 #. Option for the 'Queue Type(s)' (Select) field in DocType 'RQ Worker'
+#. Option for the 'Queue' (Select) field in DocType 'Scheduled Job Type'
+#. Option for the 'Queue' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/rq_job/rq_job.json
 #: frappe/core/doctype/rq_worker/rq_worker.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
 msgid "long"
 msgstr "long"
 
 #: frappe/public/js/frappe/form/controls/duration.js:252
-#: frappe/public/js/frappe/utils/utils.js:1317
+#: frappe/public/js/frappe/utils/utils.js:1323
 #: frappe/utils/data.py:861
 msgctxt "Minutes (Field: Duration)"
 msgid "m"
@@ -42368,7 +42408,7 @@ msgid "rows {0}"
 msgstr "lignes {0}"
 
 #: frappe/public/js/frappe/form/controls/duration.js:253
-#: frappe/public/js/frappe/utils/utils.js:1321
+#: frappe/public/js/frappe/utils/utils.js:1327
 #: frappe/utils/data.py:864
 msgctxt "Seconds (Field: Duration)"
 msgid "s"
@@ -42418,8 +42458,12 @@ msgstr "partager"
 
 #. Option for the 'Queue' (Select) field in DocType 'RQ Job'
 #. Option for the 'Queue Type(s)' (Select) field in DocType 'RQ Worker'
+#. Option for the 'Queue' (Select) field in DocType 'Scheduled Job Type'
+#. Option for the 'Queue' (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/rq_job/rq_job.json
 #: frappe/core/doctype/rq_worker/rq_worker.json
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
+#: frappe/core/doctype/server_script/server_script.json
 msgid "short"
 msgstr "court"
 
@@ -42570,7 +42614,7 @@ msgstr "valeurs séparées par des virgules"
 msgid "version_table"
 msgstr "version_table"
 
-#: frappe/automation/doctype/assignment_rule/assignment_rule.py:416
+#: frappe/automation/doctype/assignment_rule/assignment_rule.py:417
 msgid "via Assignment Rule"
 msgstr "via une règle d'attribution"
 
@@ -42632,7 +42676,7 @@ msgstr "widget"
 msgid "wkhtmltopdf"
 msgstr "wkhtmltopdf"
 
-#: frappe/printing/page/print/print.js:738
+#: frappe/printing/page/print/print.js:741
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (with patched qt)."
 
@@ -43341,7 +43385,7 @@ msgstr "{0} n'est pas un calendrier valide. Redirection vers le calendrier par d
 msgid "{0} is not a valid Calendar. Redirecting to default Planning."
 msgstr "{0} n'est pas un Calendrier valide. Redirection vers le Planning par défaut."
 
-#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:69
+#: frappe/core/doctype/scheduled_job_type/scheduled_job_type.py:70
 #, python-brace-format
 msgid "{0} is not a valid Cron expression."
 msgstr "{0} n'est pas une expression Cron valide."
@@ -43844,7 +43888,7 @@ msgstr "{0} pour arrêter de recevoir des emails de ce type"
 
 #: frappe/public/js/frappe/form/controls/date_range.js:57
 #: frappe/public/js/frappe/form/controls/date_range.js:74
-#: frappe/public/js/frappe/form/formatters.js:249
+#: frappe/public/js/frappe/form/formatters.js:254
 #, python-brace-format
 msgid "{0} to {1}"
 msgstr "{0} à {1}"
@@ -43858,6 +43902,11 @@ msgstr "{0} avertissements de structure arborescente trouvés."
 #, python-brace-format
 msgid "{0} un-shared this document with {1}"
 msgstr "{0} ne partage plus ce document avec {1}"
+
+#: frappe/public/js/frappe/utils/address_and_contact.js:278
+#, python-brace-format
+msgid "{0} unlinked"
+msgstr "{0} dissocié(e)"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:438
 #, python-brace-format

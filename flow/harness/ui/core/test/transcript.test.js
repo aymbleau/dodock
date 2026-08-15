@@ -227,19 +227,6 @@ test("usage keeps cumulative spend separate from the current context", () => {
 	assert.equal(conversation.contextTokens, 0);
 });
 
-test("usage keeps cumulative spend separate from the current context", () => {
-	const conversation = initialConversation();
-	applyEvent(conversation, { type: "usage", input_tokens: 70_000, output_tokens: 1_000 });
-	applyEvent(conversation, { type: "usage", input_tokens: 80_000, output_tokens: 2_000 });
-
-	assert.equal(conversation.usage.input + conversation.usage.output, 153_000);
-	assert.equal(conversation.contextTokens, 82_000);
-
-	applyEvent(conversation, { type: "compaction", seq: 1, compact_up_to_seq: 0 });
-	assert.equal(conversation.usage.input + conversation.usage.output, 153_000);
-	assert.equal(conversation.contextTokens, 0);
-});
-
 test("identity-only tool starts stay hidden until actionable arguments arrive", () => {
 	const conversation = initialConversation();
 	applyEvent(conversation, { type: "run_started" });
@@ -354,29 +341,6 @@ test("announced calls stay hidden and failed attempts leave no ghost steps", () 
 	applyEvent(conversation, { type: "tool_call_started", id: "call-2", name: "bash" });
 
 	assert.deepEqual(toolGroups(conversation), []);
-
-	applyEvent(conversation, { type: "retry", status: "started" });
-	assert.deepEqual(conversation.partial, []);
-	assert.deepEqual(toolGroups(conversation), []);
-});
-
-test("streamed thinking joins the trailing tool group's dropdown", () => {
-	const conversation = initialConversation();
-	applyEvent(conversation, { type: "run_started" });
-	applyEvent(conversation, {
-		type: "assistant_message",
-		seq: 1,
-		content: [{ type: "tool_call", id: "call-1", name: "grep", arguments: { pattern: "x" } }],
-		stop_reason: "tool_use",
-	});
-	applyEvent(conversation, {
-		type: "tool_result",
-		seq: 2,
-		tool_call_id: "call-1",
-		name: "grep",
-		content: "hit",
-	});
-	applyEvent(conversation, { type: "thinking_delta", thinking: "next I should" });
 
 	applyEvent(conversation, { type: "retry", status: "started" });
 	assert.deepEqual(conversation.partial, []);

@@ -52,6 +52,9 @@
 				<span v-else-if="contextTokens > 0" title="Current context">
 					{{ formatTokens(contextTokens) }} tokens
 				</span>
+				<span v-else-if="contextTokens > 0" title="Current context">
+					{{ formatTokens(contextTokens) }} tokens
+				</span>
 				<span v-if="cost > 0" class="flex items-center gap-2 text-ink-gray-4">
 					<span aria-hidden="true" class="text-ink-gray-3">·</span>
 					<span>${{ cost.toFixed(cost < 1 ? 3 : 2) }}</span>

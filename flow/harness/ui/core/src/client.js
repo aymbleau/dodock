@@ -166,6 +166,9 @@ export class DaemonClient {
 	reloadExtensions() {
 		return this.request("POST", "/extensions/reload");
 	}
+	reloadExtensions() {
+		return this.request("POST", "/extensions/reload");
+	}
 	providers() {
 		return this.request("GET", "/providers");
 	}

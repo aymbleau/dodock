@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-14 03:10+0000\n"
+"POT-Creation-Date: 2026-08-16 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -2628,7 +2628,7 @@ msgstr "Tous"
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event/event.py:532
 #: frappe/desk/doctype/event/templates/event_row.html:38
-#: frappe/public/js/frappe/ui/notifications/notifications.js:555
+#: frappe/public/js/frappe/ui/notifications/notifications.js:564
 #: frappe/public/js/frappe/ui/web_calendar.js:225
 #: frappe/public/js/frappe/views/calendar/calendar.js:518
 msgid "All Day"
@@ -3807,7 +3807,7 @@ msgstr "Les règles d'attributions ne sont pas autorisées sur le type de docume
 msgid "Assignment Rules"
 msgstr "Règles d'attribution"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:229
+#: frappe/desk/doctype/notification_log/notification_log.py:231
 #, python-brace-format
 msgid "Assignment Update on {0}"
 msgstr "Mise à jour d'attribution sur le document {0}"
@@ -5275,7 +5275,7 @@ msgid "Camera"
 msgstr "Caméra"
 
 #. Label of the campaign (Data) field in DocType 'Web Page View'
-#: frappe/public/js/frappe/utils/utils.js:2119
+#: frappe/public/js/frappe/utils/utils.js:2114
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:39
 msgid "Campaign"
@@ -7191,7 +7191,7 @@ msgstr "Contient {0} correctifs de sécurité"
 #: frappe/core/doctype/comment/comment.json
 #: frappe/desk/doctype/note/note.json
 #: frappe/desk/doctype/workspace/workspace.json
-#: frappe/public/js/frappe/utils/utils.js:2135
+#: frappe/public/js/frappe/utils/utils.js:2130
 #: frappe/website/doctype/help_article/help_article.json
 #: frappe/website/doctype/web_page/web_page.json
 #: frappe/website/doctype/web_page_view/web_page_view.json
@@ -12609,7 +12609,7 @@ msgstr "Échec de la récupération de la liste des dossiers IMAP depuis le serv
 msgid "Failed to send email with subject:"
 msgstr "Erreur lors de l'envoi du mail avec le sujet:"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:67
+#: frappe/desk/doctype/notification_log/notification_log.py:69
 msgid "Failed to send notification email"
 msgstr "Échec de l'envoi de l'email de notification"
 
@@ -14064,7 +14064,7 @@ msgid "Generate Separate Documents For Each Assignee"
 msgstr "Générer des documents séparés pour chaque assigné"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:638
-#: frappe/public/js/frappe/utils/utils.js:2180
+#: frappe/public/js/frappe/utils/utils.js:2175
 msgid "Generate Tracking URL"
 msgstr "Générer une URL de suivi"
 
@@ -14966,7 +14966,7 @@ msgstr "Helvetica"
 msgid "Helvetica Neue"
 msgstr "Helvetica Neue"
 
-#: frappe/public/js/frappe/utils/utils.js:2177
+#: frappe/public/js/frappe/utils/utils.js:2172
 msgid "Here's your tracking URL"
 msgstr "Voici votre URL de suivi"
 
@@ -15207,10 +15207,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2236
-#: frappe/tests/test_dokos_specificities.py:2254
-#: frappe/tests/test_dokos_specificities.py:2258
-#: frappe/tests/test_dokos_specificities.py:2274
+#: frappe/tests/test_dokos_specificities.py:2248
+#: frappe/tests/test_dokos_specificities.py:2266
+#: frappe/tests/test_dokos_specificities.py:2270
+#: frappe/tests/test_dokos_specificities.py:2286
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -19543,7 +19543,7 @@ msgstr "Signification des différents types de permissions"
 #. Label of the medium (Data) field in DocType 'Web Page View'
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:234
-#: frappe/public/js/frappe/utils/utils.js:2127
+#: frappe/public/js/frappe/utils/utils.js:2122
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/report/website_analytics/website_analytics.js:40
 msgid "Medium"
@@ -20597,7 +20597,7 @@ msgstr "Nouveau format d'impression personnalisé"
 msgid "New Document Form"
 msgstr "Affichage dans les nouveaux formulaires"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:230
+#: frappe/desk/doctype/notification_log/notification_log.py:232
 #, python-brace-format
 msgid "New Document Shared {0}"
 msgstr "Nouveau document partagé {0}"
@@ -20632,7 +20632,7 @@ msgstr "Nouvelle lettre"
 msgid "New Links"
 msgstr "Nouveaux liens"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:228
+#: frappe/desk/doctype/notification_log/notification_log.py:230
 #, python-brace-format
 msgid "New Mention on {0}"
 msgstr "Nouvelle mention sur {0}"
@@ -20650,7 +20650,7 @@ msgstr "Nouveau Message depuis la Page Contact du Site Web"
 msgid "New Name"
 msgstr "Nouveau nom"
 
-#: frappe/desk/doctype/notification_log/notification_log.py:227
+#: frappe/desk/doctype/notification_log/notification_log.py:229
 msgid "New Notification"
 msgstr "Nouvelle notification"
 
@@ -21377,7 +21377,7 @@ msgstr "Aucun sujet"
 msgid "No template found at path: {0}"
 msgstr "Aucun modèle trouvé au chemin: {0}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:595
+#: frappe/public/js/frappe/ui/notifications/notifications.js:604
 msgid "No upcoming events"
 msgstr "Aucun événement à venir"
 
@@ -21723,7 +21723,7 @@ msgstr "Note : Votre demande de suppression de compte sera traitée dans les {0}
 msgid "Notes:"
 msgstr "Remarques :"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:644
+#: frappe/public/js/frappe/ui/notifications/notifications.js:653
 msgid "Nothing New"
 msgstr "Rien de nouveau"
 
@@ -26879,7 +26879,7 @@ msgstr "En-têtes de réponse"
 msgid "Response Type"
 msgstr "Type de réponse"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:563
+#: frappe/public/js/frappe/ui/notifications/notifications.js:572
 msgid "Rest of the day"
 msgstr "Reste de la journée"
 
@@ -30304,7 +30304,7 @@ msgstr "Champ de tri {0} doit être un nom de champ valide"
 
 #. Label of the source (Data) field in DocType 'Web Page View'
 #. Label of the source (Small Text) field in DocType 'Website Route Redirect'
-#: frappe/public/js/frappe/utils/utils.js:2110
+#: frappe/public/js/frappe/utils/utils.js:2105
 #: frappe/website/doctype/web_page_view/web_page_view.json
 #: frappe/website/doctype/website_route_redirect/website_route_redirect.json
 #: frappe/website/report/website_analytics/website_analytics.js:38
@@ -30314,6 +30314,16 @@ msgstr "Source"
 #: frappe/public/js/frappe/ui/toolbar/about.js:22
 msgid "Source Code"
 msgstr "Code source"
+
+#. Label of the source_name (Dynamic Link) field in DocType 'Notification Log'
+#: frappe/desk/doctype/notification_log/notification_log.json
+msgid "Source Document Name"
+msgstr "Nom du document source"
+
+#. Label of the source_doctype (Link) field in DocType 'Notification Log'
+#: frappe/desk/doctype/notification_log/notification_log.json
+msgid "Source Document Type"
+msgstr "Type de document source"
 
 #. Label of the source_name (Data) field in DocType 'Dashboard Chart Source'
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
@@ -32379,7 +32389,7 @@ msgstr "URL du thème"
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
 msgstr "Il y a des documents avec des statuts de circuit de validation qui n'existent pas dans ce circuit de validation. Il est recommandé d'ajouter ces statuts dans votre circuit de validation, puis de modifier les statuts des documents concernés avant de supprimer les statuts définitivement."
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:597
+#: frappe/public/js/frappe/ui/notifications/notifications.js:606
 msgid "There are no upcoming events for you."
 msgstr "Aucun événement prévu."
 
@@ -32416,7 +32426,7 @@ msgstr "Il n'y a pas de données à exporter"
 msgid "There is no task called \"{}\""
 msgstr "Il n'y a pas de tâche appelée \"{}\""
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:646
+#: frappe/public/js/frappe/ui/notifications/notifications.js:655
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
@@ -33663,7 +33673,7 @@ msgstr ""
 msgid "Track milestones for any document"
 msgstr "Suivez des jalons pour n'importe quel type de document"
 
-#: frappe/public/js/frappe/utils/utils.js:2174
+#: frappe/public/js/frappe/utils/utils.js:2169
 msgid "Tracking URL generated and copied to clipboard"
 msgstr "URL de suivi générée et copiée dans le press-papier"
 
@@ -35762,7 +35772,7 @@ msgstr "Page Web"
 msgid "Web Page Block"
 msgstr "Bloc de page web"
 
-#: frappe/public/js/frappe/utils/utils.js:2102
+#: frappe/public/js/frappe/utils/utils.js:2097
 msgid "Web Page URL"
 msgstr "URL de la page web"
 
@@ -36737,8 +36747,8 @@ msgstr "Vous n'êtes pas autorisé à supprimer un Thème standard du Site Web"
 msgid "You are not allowed to edit the report."
 msgstr "Vous n'êtes pas autorisé à éditer le rapport."
 
-#: frappe/core/doctype/data_import/exporter.py:123
-#: frappe/core/doctype/data_import/exporter.py:127
+#: frappe/core/doctype/data_import/exporter.py:132
+#: frappe/core/doctype/data_import/exporter.py:136
 #: frappe/desk/reportview.py:460
 #: frappe/desk/reportview.py:463
 #: frappe/permissions.py:680
@@ -38271,7 +38281,7 @@ msgstr "valeurs séparées par des virgules"
 msgid "version_table"
 msgstr "version_table"
 
-#: frappe/automation/doctype/assignment_rule/assignment_rule.py:414
+#: frappe/automation/doctype/assignment_rule/assignment_rule.py:415
 msgid "via Assignment Rule"
 msgstr "via une règle d'attribution"
 
@@ -39133,7 +39143,7 @@ msgstr "{0} déconnecté: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:508
+#: frappe/desk/notifications.py:513
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} vous a mentionné dans un commentaire dans {1} {2}"
@@ -39377,7 +39387,7 @@ msgstr "{0} pour arrêter de recevoir des emails de ce type"
 
 #: frappe/public/js/frappe/form/controls/date_range.js:57
 #: frappe/public/js/frappe/form/controls/date_range.js:74
-#: frappe/public/js/frappe/form/formatters.js:251
+#: frappe/public/js/frappe/form/formatters.js:256
 #, python-brace-format
 msgid "{0} to {1}"
 msgstr "{0} à {1}"
@@ -39387,8 +39397,8 @@ msgstr "{0} à {1}"
 msgid "{0} un-shared this document with {1}"
 msgstr "{0} ne partage plus ce document avec {1}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:423
-#: frappe/public/js/frappe/ui/notifications/notifications.js:440
+#: frappe/public/js/frappe/ui/notifications/notifications.js:432
+#: frappe/public/js/frappe/ui/notifications/notifications.js:449
 #, python-brace-format
 msgid "{0} unread notifications"
 msgstr "{0} notifications non lues"

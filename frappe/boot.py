@@ -136,6 +136,7 @@ def get_bootinfo():
 		if license_key:  # @dokos
 			bootinfo.fullcalendar_scheduler_licence_key = license_key
 	bootinfo.treeviews = frappe.get_hooks("treeviews") or []
+	bootinfo.has_awesomebar_search = bool(hooks.awesomebar_search)
 	bootinfo.lang_dict = get_lang_dict()
 	bootinfo.success_action = get_success_action()
 	bootinfo.update(get_email_accounts(user=frappe.session.user))

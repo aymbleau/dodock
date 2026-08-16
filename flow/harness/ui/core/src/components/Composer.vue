@@ -630,6 +630,13 @@ const COMMANDS = [
 		run: () => flow.compact(),
 	},
 	{
+		name: "reload",
+		label: "Reload extensions",
+		icon: "refresh-cw",
+		hint: "re-import server extensions",
+		run: () => flow.reloadExtensions(),
+	},
+	{
 		name: "abort",
 		label: "Abort",
 		icon: "square",

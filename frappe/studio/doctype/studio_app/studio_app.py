@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 import json
 import os
+from urllib.parse import quote
 
 from studio.api import get_app_components
 from studio.export import can_export, delete_file, delete_folder, remove_null_fields, write_document_file
@@ -16,6 +17,13 @@ from frappe.website.website_generator import WebsiteGenerator
 
 
 class StudioAppRenderer(DocumentPage):
+	def render(self):
+		# redirect guests to login instead of serving a dead page.
+		if frappe.session.user == "Guest":
+			frappe.flags.redirect_location = f"/login?redirect-to=/{quote(self.path)}"
+			raise frappe.Redirect(http_status_code=302)
+		return super().render()
+
 	def can_render(self):
 		if app := self.find_app_for_path():
 			self.doctype = "Studio App"

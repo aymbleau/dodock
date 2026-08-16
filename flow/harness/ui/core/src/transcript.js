@@ -244,6 +244,10 @@ export function displayText(display) {
 	return display.map((segment) => segment.text).join("");
 }
 
+export function displayText(display) {
+	return display.map((segment) => segment.text).join("");
+}
+
 export function stepLiveLabel(call) {
 	const name = call?.name ?? "";
 	if (call?.display?.length) {

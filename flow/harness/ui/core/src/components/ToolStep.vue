@@ -115,6 +115,8 @@ const panelEl = ref(null);
 
 const displaySegments = computed(() => props.step.call.display ?? []);
 
+const displaySegments = computed(() => props.step.call.display ?? []);
+
 // an expansion near the viewport bottom scrolls itself clear of the composer
 // (the scroller's scroll-padding accounts for the floating card)
 watch(open, (value) => {

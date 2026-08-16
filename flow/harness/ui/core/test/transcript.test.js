@@ -59,27 +59,6 @@ test("expanded skill messages render compactly like Pi and Tau", () => {
 	);
 });
 
-test("expanded skill messages render compactly like Pi and Tau", () => {
-	const expanded =
-		'<skill name="security-review" location="/skills/security-review/SKILL.md">\n' +
-		"References are relative to /skills/security-review.\n\n" +
-		"large model-only instructions\n</skill>\n\ncheck this branch";
-	const entry = {
-		type: "user_message",
-		content: expanded,
-	};
-
-	assert.equal(parseSkillInvocation(expanded).name, "security-review");
-	assert.equal(userText(entry), "Using skill: security-review\ncheck this branch");
-	assert.equal(skillCommand(entry), "/skill:security-review check this branch");
-	assert.equal(conversationTitle({ entries: [entry] }), "check this branch");
-	assert.equal(userText({ content: "ordinary" }), "ordinary");
-	assert.equal(
-		normalizeSkillCommand("/skill:security-review\n\ncheck this branch"),
-		"/skill:security-review check this branch"
-	);
-});
-
 test("declarative tool displays drive live labels", () => {
 	const display = [{ text: "Reading file " }, { text: "src/flow/model/base.py", arg: "path" }];
 	// the live line shortens read paths to the file name; the full path stays in displayText
@@ -145,17 +124,31 @@ test("completed tool groups summarize unique activity kinds in order", () => {
 
 test("trivial thinking does not replace the latest meaningful tool status", () => {
 	const finished = {
-		call: { name: "read_file", arguments: { path: "src/flow/events.py" } },
+		call: {
+			name: "read_file",
+			arguments: { path: "src/flow/events.py" },
+			display: [{ text: "Reading file " }, { text: "src/flow/events.py", arg: "path" }],
+		},
 		result: { content: "contents" },
 	};
-	assert.equal(toolGroupLiveLabel([finished], "Thinking"), "Working");
-	assert.equal(toolGroupLiveLabel([finished], "Reading file events.py"), "Working");
+	assert.equal(toolGroupLiveLabel([finished], "Thinking"), "Reading file events.py");
+	assert.equal(
+		toolGroupLiveLabel([finished], "Reading file events.py"),
+		"Reading file events.py"
+	);
 	assert.equal(toolGroupLiveLabel([finished], "Retrying"), "Retrying");
 	assert.equal(
 		toolGroupLiveLabel(
 			[
 				finished,
-				{ call: { name: "edit", arguments: { path: "ui/App.vue" } }, result: null },
+				{
+					call: {
+						name: "edit",
+						arguments: { path: "ui/App.vue" },
+						display: [{ text: "Editing file " }, { text: "ui/App.vue", arg: "path" }],
+					},
+					result: null,
+				},
 			],
 			"Thinking"
 		),

@@ -964,8 +964,8 @@ def get_list_dashboard_data(  # @dokos: endpoint for the "List dashboards" featu
 	group_by: str,
 	aggregate_function: str | None = "SUM",
 	aggregate_field: str | None = None,
-	filters: str | None = None,
-	cards: str | None = None,
+	filters: str | list | None = None,
+	cards: str | list | None = None,
 ):
 	# @dokos: powers frappe/public/js/frappe/ui/list_dashboard.js and is called by string method
 	# name from erpnext list views (sales_invoice/purchase_invoice/payment_entry/sales_order/

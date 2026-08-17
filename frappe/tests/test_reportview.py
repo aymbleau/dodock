@@ -11,6 +11,7 @@ from frappe.desk.reportview import (
 	get,
 	get_field_info,
 	get_filter_dashboard_data,
+	get_list_dashboard_data,
 	get_stats,
 )
 from frappe.tests import IntegrationTestCase
@@ -66,6 +67,20 @@ class TestReportview(IntegrationTestCase):
 			stats=[{"name": "status", "type": "Select"}], doctype="ToDo", filters=[]
 		)
 		self.assertIsInstance(out, dict)
+
+	def test_get_list_dashboard_data_accepts_native(self):
+		# list_dashboard.js posts get_filters_for_args() and its cards as native lists
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
+
+		out = get_list_dashboard_data(
+			doctype="ToDo",
+			group_by="status",
+			filters=[["ToDo", "name", "=", todo.name]],
+			cards=[{"id": "open", "filters": [["ToDo", "status", "=", "Open"]]}],
+		)
+
+		self.assertEqual(out["Open"]["count"], 1)
+		self.assertEqual(out["open"]["count"], 1)
 
 	def test_export_query_with_totals_and_translate(self):
 		frappe.local.form_dict = frappe._dict(

@@ -3963,9 +3963,7 @@ msgstr "Démarrage du bac QZ en cours"
 msgid "Attendee not found in this event."
 msgstr "Participant introuvable dans cet événement."
 
-#. Label of the attending (Select) field in DocType 'Event'
 #. Label of the attending (Select) field in DocType 'Event Participants'
-#: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event_participants/event_participants.json
 msgid "Attending"
 msgstr "Participant"
@@ -22415,6 +22413,11 @@ msgstr "La société"
 #: frappe/website/web_template/organization_chart/organization_chart.json
 msgid "Organization Chart"
 msgstr "Trombinoscope"
+
+#. Label of the attending (Select) field in DocType 'Event'
+#: frappe/desk/doctype/event/event.json
+msgid "Organizer's Attendance"
+msgstr "Participation de l'organisateur"
 
 #: frappe/public/js/frappe/form/print_utils.js:26
 msgid "Orientation"

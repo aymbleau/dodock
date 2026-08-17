@@ -44,6 +44,7 @@ import { place } from "./position.js";
  * @property {string} [href] Renders the row as a link. Code-running schemes are refused.
  * @property {function} [condition] Checked on every open; return false to hide the row.
  * @property {string} [css_class] Extra classes on the row element (responsive visibility hooks like visible-xs).
+ * @property {Object} [attrs] Extra DOM attributes to set on the row element (e.g. data-* hooks for automated testing).
  * @property {MenuItem[]|function} [submenu] Nested rows — the row opens a side panel instead of acting. A function runs at hover-start (once per menu open, result cached) and may return the rows or a Promise of them; the panel shows a loading state until it settles.
  */
 
@@ -179,6 +180,9 @@ function build_item(item, { reserve_icon_space, component, taken }) {
 	if (item.selected) el.setAttribute("data-state", "checked");
 	if (validated(item.theme, THEMES, "theme", component) === "red") {
 		el.setAttribute("data-theme", "red");
+	}
+	if (item.attrs) {
+		for (const [name, value] of Object.entries(item.attrs)) el.setAttribute(name, value);
 	}
 
 	if (item.icon) {

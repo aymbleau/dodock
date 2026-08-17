@@ -2,11 +2,97 @@
 # License: MIT. See LICENSE
 
 import frappe
-from frappe.desk.reportview import export_query, extract_fieldnames
+from frappe.desk.reportview import (
+	_reorder_by_visible_names,
+	export_query,
+	extract_fieldnames,
+	get,
+	get_field_info,
+	get_filter_dashboard_data,
+	get_list_dashboard_data,
+	get_stats,
+)
 from frappe.tests import IntegrationTestCase
 
 
 class TestReportview(IntegrationTestCase):
+	def test_get_field_info_translates_field_labels(self):
+		doctype = "Translation"
+		translations = {
+			"Created On": "Translated Created On",
+			"Translated Text": "Translated Field Label",
+		}
+		for source, translated in translations.items():
+			frappe.get_doc(
+				{
+					"doctype": "Translation",
+					"language": "de",
+					"source_text": source,
+					"translated_text": translated,
+					"context": doctype,
+				}
+			).insert()
+
+		frappe.local.lang = "de"
+		try:
+			field_info = get_field_info(["creation", "translated_text"], doctype)
+		finally:
+			frappe.local.lang = "en"
+
+		self.assertEqual(
+			[field["label"] for field in field_info],
+			["Translated Created On", "Translated Field Label"],
+		)
+
+	def test_get_accepts_native_filters_and_fields(self):
+		# native dict/list payloads (JSON request body) instead of JSON strings
+		frappe.local.form_dict = frappe._dict(
+			doctype="ToDo",
+			filters={"status": "Open"},
+			fields=["name", "status"],
+		)
+		result = get()
+		self.assertIn("keys", result)
+		self.assertIn("values", result)
+
+	def test_get_stats_accepts_native(self):
+		# stats as native list (L738) and filters as native list (L740)
+		out = get_stats(stats=["_user_tags"], doctype="ToDo", filters=[["ToDo", "status", "=", "Open"]])
+		self.assertIsInstance(out, dict)
+
+	def test_get_filter_dashboard_data_accepts_native(self):
+		out = get_filter_dashboard_data(
+			stats=[{"name": "status", "type": "Select"}], doctype="ToDo", filters=[]
+		)
+		self.assertIsInstance(out, dict)
+
+	def test_get_list_dashboard_data_accepts_native(self):
+		# list_dashboard.js posts get_filters_for_args() and its cards as native lists
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
+
+		out = get_list_dashboard_data(
+			doctype="ToDo",
+			group_by="status",
+			filters=[["ToDo", "name", "=", todo.name]],
+			cards=[{"id": "open", "filters": [["ToDo", "status", "=", "Open"]]}],
+		)
+
+		self.assertEqual(out["Open"]["count"], 1)
+		self.assertEqual(out["open"]["count"], 1)
+
+	def test_export_query_with_totals_and_translate(self):
+		frappe.local.form_dict = frappe._dict(
+			doctype="DocType",
+			file_format_type="CSV",
+			fields=("name", "module", "issingle"),
+			filters={"issingle": 1, "module": "Core"},
+			add_totals_row=1,
+			translate_values=1,
+		)
+		export_query()
+		self.assertTrue(frappe.response["filename"].endswith(".csv"))
+		self.assertEqual(frappe.response["type"], "binary")
+
 	def test_csv(self):
 		from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, DictReader
 		from io import StringIO

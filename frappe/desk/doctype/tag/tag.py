@@ -44,7 +44,7 @@ def add_tag(tag: str, dt: str, dn: str, color: str | None = None):
 
 
 @frappe.whitelist()
-def add_tags(tags: str, dt: str, docs: str | list, color: str | None = None) -> None:
+def add_tags(tags: str | list, dt: str, docs: str | list, color: str | None = None) -> None:
 	"adds a new tag to a record, and creates the Tag master"
 
 	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):

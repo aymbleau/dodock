@@ -21,6 +21,7 @@
   "rrule",
   "excluded_occurrences",
   "status",
+  "sender",
   "attending",
   "all_day",
   "repeat_this_event",
@@ -231,6 +232,14 @@
    "fieldtype": "Date",
    "hidden": 1,
    "label": "Repeat Until"
+  },
+  {
+   "fieldname": "sender",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Sender",
+   "options": "Email",
+   "read_only": 1
   },
   {
    "fieldname": "image",

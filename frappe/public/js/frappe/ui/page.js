@@ -813,6 +813,11 @@ frappe.ui.Page = class Page {
 						? "red"
 						: undefined,
 				css_class: css_class || undefined,
+				// carry the store item's data-label onto the rendered row —
+				// callers (and Cypress specs) select group items by it
+				attrs: el.hasAttribute("data-label")
+					? { "data-label": el.getAttribute("data-label") }
+					: undefined,
 				// clicking the store element runs every handler callers bound
 				onclick: () => $(el).trigger("click"),
 			});

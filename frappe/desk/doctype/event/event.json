@@ -21,7 +21,6 @@
   "rrule",
   "excluded_occurrences",
   "status",
-  "sender",
   "attending",
   "all_day",
   "repeat_this_event",
@@ -234,13 +233,6 @@
    "label": "Repeat Until"
   },
   {
-   "fieldname": "sender",
-   "fieldtype": "Data",
-   "label": "Sender",
-   "options": "Email",
-   "read_only": 1
-  },
-  {
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "hidden": 1,
@@ -355,7 +347,7 @@
   {
    "fieldname": "attending",
    "fieldtype": "Select",
-   "label": "Attending",
+   "label": "Organizer's Attendance",
    "options": "\nYes\nNo\nMaybe"
   }
  ],
@@ -367,7 +359,7 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2026-07-27 10:00:00.000000",
+ "modified": "2026-08-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

@@ -336,4 +336,5 @@ execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_
 # @dokos
 # Runs after `migrate_workspace_sidebar_to_workspace` so it sees the folded state.
 frappe.patches.dokos.v5_0.remove_orphan_navigation_records
+frappe.patches.dokos.v5_0.remove_event_sender_field
 # @dokos

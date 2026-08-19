@@ -37,6 +37,8 @@ class StudioPage(Document):
 		from studio.studio.doctype.studio_page_resource.studio_page_resource import StudioPageResource
 		from studio.studio.doctype.studio_page_variable.studio_page_variable import StudioPageVariable
 
+		from frappe.types import DF
+
 		allow_guest: DF.Check
 		blocks: DF.LongText | None
 		draft_blocks: DF.LongText | None

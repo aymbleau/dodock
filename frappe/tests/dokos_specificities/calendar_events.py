@@ -218,6 +218,89 @@ class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
 		)
 
 
+class TestDokosGoogleCalendarScaleGuards(FrappeTestCase):
+	"""@dokos: the scheduled sync must fan out, not serialize, once hundreds of calendars
+	are enabled - and must degrade gracefully under Google API rate limits instead of
+	throwing away every other calendar queued behind the one that hit them.
+	"""
+
+	def test_scheduler_dispatches_through_the_enqueueing_entry_point(self):
+		all_bucket = frappe.get_hooks("scheduler_events")["all"]
+		self.assertIn(
+			"frappe.integrations.doctype.google_calendar.google_calendar.enqueue_calendar_sync",
+			all_bucket,
+			"@dokos: the 'all' bucket must call enqueue_calendar_sync(), not sync() directly - "
+			"sync() loops every enabled calendar serially in the scheduler's own job, so one "
+			"slow or failing calendar blocks (or aborts) every calendar queued behind it.",
+		)
+		self.assertNotIn(
+			"frappe.integrations.doctype.google_calendar.google_calendar.sync",
+			all_bucket,
+			"@dokos: sync() must not be scheduled directly - it stays synchronous for the "
+			"'Sync Calendar' button, which needs a message back for one specific calendar.",
+		)
+
+	def test_enqueue_calendar_sync_dispatches_one_job_per_calendar(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			enqueue_calendar_sync,
+		)
+
+		source = inspect.getsource(enqueue_calendar_sync)
+		self.assertIn(
+			"frappe.enqueue(",
+			source,
+			"@dokos: enqueue_calendar_sync() must enqueue one background job per calendar "
+			"instead of calling sync_events_from_google_calendar() inline in a loop - that's "
+			"the only way hundreds of calendars sync in parallel across the worker pool "
+			"instead of one job serializing all of them.",
+		)
+
+	def test_access_token_is_cached_between_syncs(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import GoogleCalendar
+
+		source = inspect.getsource(GoogleCalendar.get_access_token)
+		self.assertIn(
+			"frappe.cache.get_value(cache_key)",
+			source,
+			"@dokos: get_access_token() must check a cache before refreshing - a Google access "
+			"token lives roughly an hour, sync runs every ~4 minutes, so refreshing on every "
+			"single call is a wasted network round trip well over 90% of the time at scale.",
+		)
+
+	def test_calendar_existence_check_is_skipped_once_the_id_is_known(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			get_google_calendar_object,
+		)
+
+		source = inspect.getsource(get_google_calendar_object)
+		self.assertIn(
+			"if not account.google_calendar_id:",
+			source,
+			"@dokos: check_google_calendar() must only be called when google_calendar_id is "
+			"unset. Calling it unconditionally means every sync run, for every calendar, does "
+			"a live GET that almost always just confirms what was already known - it doesn't "
+			"scale to hundreds of calendars, and a genuinely deleted calendar still surfaces "
+			"via events().list() below regardless.",
+		)
+
+	def test_rate_limited_polling_backs_off_instead_of_throwing(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			sync_events_from_google_calendar,
+		)
+
+		source = inspect.getsource(sync_events_from_google_calendar)
+		self.assertIn(
+			'classify_gcal_error(err) == "backoff"',
+			source,
+			"@dokos: the events().list() error handler must treat a rate-limited/backoff-"
+			"classified error differently from a fatal one. classify_gcal_error() already "
+			"exists and is used by reconcile_deleted_events(), but the far more frequent "
+			"polling loop (every ~4 minutes, one call per calendar) is exactly where rate "
+			"limiting first shows up once many calendars sync concurrently - throwing here "
+			"also aborts every other calendar queued behind this one in the same sync() call.",
+		)
+
+
 class TestDokosCalendarViewHeaderLegend(FrappeTestCase):
 	"""@dokos: frappe.views.Calendar renders a secondary-status legend above the grid.
 

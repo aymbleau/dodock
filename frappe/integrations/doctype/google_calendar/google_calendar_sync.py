@@ -191,6 +191,14 @@ class GoogleCalendarSyncController:
 			return
 		doc = frappe.new_doc(self.doctype)
 		doc.update(fields)
+		# @dokos: attribute the document to the calendar's linked user, not to whoever
+		# is running the sync job. This runs in a background job (frappe.session.user
+		# is "Administrator" there), so every doc pulled from every user's calendar
+		# would otherwise end up owned by Administrator instead of that user - see
+		# frappe/frappe@addf682a upstream. A subclass can still override by returning
+		# its own "owner" from build_frappe_doc_fields().
+		if account.user and not fields.get("owner"):
+			doc.owner = account.user
 		doc.flags.pulled_from_google_calendar = True
 		doc.insert(ignore_permissions=True)
 		self._after_pull_insert(doc, event)

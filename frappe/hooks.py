@@ -272,7 +272,7 @@ scheduler_events = {
 		"frappe.email.queue.flush",
 		"frappe.email.queue.retry_sending_emails",
 		"frappe.monitor.flush",
-		"frappe.integrations.doctype.google_calendar.google_calendar.sync",
+		"frappe.integrations.doctype.google_calendar.google_calendar.enqueue_calendar_sync",  # @dokos
 	],
 	"hourly": [],
 	# Maintenance queue happen roughly once an hour but don't align with wall-clock time of *:00

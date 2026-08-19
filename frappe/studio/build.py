@@ -24,6 +24,17 @@ class StudioAppBuildError(RuntimeError):
 		self.output = output
 
 
+ANSI_ESCAPE_REGEX = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
+
+
+class StudioAppBuildError(RuntimeError):
+	"""Build failure carrying the full build output on `output`."""
+
+	def __init__(self, message: str, output: str):
+		super().__init__(message)
+		self.output = output
+
+
 class StudioAppBuilder:
 	def __init__(self, studio_app: str, is_standard: bool, frappe_app: str | None = None):
 		self.app_name = studio_app

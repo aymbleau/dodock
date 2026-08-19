@@ -209,6 +209,10 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   over-deleted the *entire* body of this whitelisted endpoint while the JS calendar
   kept POSTing to it on every drag -> a silent no-op: reschedules/reassignments looked
   fine but were never written.
+- frappe.desk.calendar.get_resource_ids() must accept filters as a native list, not     -> HERE (TestDokosCalendarUpdateEvent)
+  only a JSON string (origin dokos/dodock!10565): planning_view.js posts
+  filter_area.get() as a native list; a str-only annotation makes every resource load
+  raise FrappeTypeError.
 
 Printing (NF525 fiscal print certification)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
@@ -1264,6 +1268,22 @@ class TestDokosCalendarUpdateEvent(FrappeTestCase):
 			source,
 			"@dokos: the `_assign` resource branch reassigns ToDos via assign_to.add/remove; "
 			"dropping it breaks PlanningView drag-to-reassign.",
+		)
+
+	def test_get_resource_ids_accepts_native(self):
+		"""planning_view.js posts filter_area.get() as a native list, never a JSON string."""
+		from frappe.desk.calendar import get_resource_ids
+
+		resources = get_resource_ids(
+			doctype="ToDo", resource="status", filters=[["ToDo", "status", "=", "Open", False]]
+		)
+
+		self.assertIn(
+			"Open",
+			[resource["id"] for resource in resources],
+			"@dokos: frappe opts into JSON request bodies, so get_resource_ids() must accept the "
+			"filter list PlanningView posts; a str-only annotation makes every resource load raise "
+			"FrappeTypeError.",
 		)
 
 

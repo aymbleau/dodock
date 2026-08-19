@@ -357,6 +357,19 @@ Desk list view (list_view.js)
   setup_column_resize() bound to a handle element no longer rendered (dead feature).
   Any port to this file that removes list-col-resize-handle or tabular-nums is
   applying an outdated upstream state.
+
+Google Calendar sync (google_calendar.py / google_calendar_sync.py)
+- next_sync_token must be persisted only after the whole event batch is applied, each     -> HERE
+  event gets its own savepoint, and a failed event is counted and logged rather than       (TestDokosGoogleCalendarSyncGuards)
+  aborting the run. Persisting the token as soon as the last page is fetched (upstream's
+  shape) means a single swallowed failure loses that delta for good — Google never
+  resends a consumed sync token, so a deletion tombstone is dropped and the local
+  document stays alive and keeps reminding forever. Backported from develop.
+- reconcile_deleted_events() (daily_long) re-checks stored documents against Google and    -> HERE
+  cancels the ones it no longer has, repairing exactly the orphan case above. It must       (TestDokosGoogleCalendarReconciliation)
+  classify errors via classify_gcal_error() before acting — a rate-limited or otherwise
+  transient error must never be read as "the event was deleted" and cancel a document
+  that is still very much alive. Backported from develop.
 """
 
 import inspect
@@ -2074,9 +2087,7 @@ class TestDokosCardButtonColorToken(FrappeTestCase):
 
 	def test_card_button_color_carries_dokos_marker(self):
 		card = (self._scss_dir / "desk/card.scss").read_text(encoding="utf-8")
-		button_color_lines = [
-			line for line in card.splitlines() if "--frappe-card-button-color" in line
-		]
+		button_color_lines = [line for line in card.splitlines() if "--frappe-card-button-color" in line]
 		self.assertTrue(button_color_lines, "card.scss must declare --frappe-card-button-color.")
 		self.assertTrue(
 			any("@dokos" in line for line in button_color_lines),
@@ -2274,9 +2285,7 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		)
 
 		email = "guarded.member@example.com"
-		contact = frappe.get_doc(
-			{"doctype": "Contact", "first_name": "Guarded Member", "status": "Open"}
-		)
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "Guarded Member", "status": "Open"})
 		contact.append("email_ids", {"email_id": f"  {email}  ", "is_primary": 1})
 		contact.flags.ignore_permissions = True
 		contact.insert()
@@ -2289,9 +2298,9 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		self.assertEqual(contact.email_id, email)
 
 		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Membership"}).insert()
-		frappe.get_doc(
-			{"doctype": "Email Group Member", "email_group": group.name, "email": email}
-		).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Email Group Member", "email_group": group.name, "email": email}).insert(
+			ignore_permissions=True
+		)
 
 		# a legacy row the patch has not reached yet must still resolve
 		frappe.db.set_value("Contact Email", contact.email_ids[0].name, "email_id", f" {email}")
@@ -2313,9 +2322,7 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		from frappe.contacts.doctype.contact.contact import add_to_email_group
 
 		email = "guarded.untrimmed@example.com"
-		contact = frappe.get_doc(
-			{"doctype": "Contact", "first_name": "Guarded Untrimmed", "status": "Open"}
-		)
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "Guarded Untrimmed", "status": "Open"})
 		contact.append("email_ids", {"email_id": email, "is_primary": 1})
 		contact.flags.ignore_permissions = True
 		contact.insert()
@@ -2536,4 +2543,65 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 			fixture.get("parent_icon"),
 			"@dokos: My Workspaces must stay top-level; parenting it under Administration would "
 			"prune it for every non-System-Manager.",
+		)
+
+
+class TestDokosGoogleCalendarSyncGuards(FrappeTestCase):
+	"""@dokos: a lost Google Calendar deletion is unrecoverable, so both holes must stay shut."""
+
+	def test_sync_token_is_advanced_only_after_the_batch_is_applied(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			sync_events_from_google_calendar,
+		)
+
+		source = inspect.getsource(sync_events_from_google_calendar)
+		self.assertIn(
+			"if pending_sync_token and not failed:",
+			source,
+			"@dokos: next_sync_token must be persisted only once every event was applied. "
+			"Writing it as soon as the last page is fetched (upstream's shape) means a single "
+			"swallowed failure loses the delta for good: Google never resends it, so a "
+			"deletion tombstone would be dropped and the local document stays alive forever.",
+		)
+		self.assertIn(
+			"frappe.db.savepoint(savepoint)",
+			source,
+			"@dokos: each event needs its own savepoint; on Postgres a failed statement poisons "
+			"the whole transaction, so every later event in the batch would fail too.",
+		)
+
+
+class TestDokosGoogleCalendarReconciliation(FrappeTestCase):
+	"""@dokos: the incremental pull can lose a deletion tombstone for good (a single
+	swallowed failure, a missed poll while sync_token still advanced); reconciliation is
+	the only thing that repairs the resulting orphan.
+	"""
+
+	def test_reconciliation_job_is_scheduled(self):
+		daily_long = frappe.get_hooks("scheduler_events")["daily_long"]
+		self.assertIn(
+			"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
+			daily_long,
+			"@dokos: without the reconciliation job, an Event whose Google tombstone was lost "
+			"stays alive and keeps reminding for ever - nothing else ever re-checks.",
+		)
+
+	def test_reconcile_classifies_errors_before_acting(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+			GoogleCalendarSyncController,
+		)
+
+		source = inspect.getsource(GoogleCalendarSyncController.reconcile)
+		self.assertIn(
+			'outcome == "gone"',
+			source,
+			"@dokos: reconcile() must only cancel a document when classify_gcal_error() says "
+			"the event is definitively gone (404/410) - treating a rate-limited or transient "
+			"error the same way would cancel documents that are still very much alive.",
+		)
+		self.assertIn(
+			'outcome == "backoff"',
+			source,
+			"@dokos: reconcile() must stop the batch - not raise, not keep charging through - "
+			"on a backoff-classified error rather than treating it as fatal or as 'gone'.",
 		)

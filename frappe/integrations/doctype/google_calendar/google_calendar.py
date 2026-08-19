@@ -3,7 +3,6 @@
 
 
 import json
-from contextlib import suppress
 from datetime import timedelta
 from typing import TYPE_CHECKING
 from urllib.parse import quote
@@ -35,6 +34,8 @@ allow_google_calendar_label = _lt("Allow Google Calendar Access")
 
 
 class GoogleCalendar(Document):
+	_DOCTYPE_NAME = "Google Calendar"
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -254,6 +255,7 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 	sync_token = account.get_password(fieldname="next_sync_token", raise_exception=False) or None
 	events = frappe._dict()
 	results = []
+	pending_sync_token = None
 	while True:
 		try:
 			# API Response listed at EOF
@@ -286,9 +288,14 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 
 		results.extend(event for event in events.get("items", []))
 		if not events.get("nextPageToken"):
-			if events.get("nextSyncToken"):
-				account.db_set("next_sync_token", events.get("nextSyncToken"))
+			pending_sync_token = events.get("nextSyncToken")
 			break
+
+	# @dokos: the sync token must only be advanced once every event in the batch has been
+	# applied. Persisting it up front means a single swallowed failure below loses the
+	# delta for good — Google never resends it, so a deletion tombstone would be dropped
+	# and the local document stays alive forever.
+	failed = 0
 
 	for idx, event in enumerate(results):
 		frappe.publish_realtime(
@@ -297,13 +304,15 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 			user=frappe.session.user,
 		)
 
+		# Roll back only the failing event: on Postgres a failed statement poisons the whole
+		# transaction, so without a savepoint every later event would fail too. @dokos
+		savepoint = f"gcal_sync_{idx}"
+		frappe.db.savepoint(savepoint)
+
 		try:
 			# If Google Calendar Event if confirmed, then create an Event
 			if event.get("status") == "confirmed":
-				recurrence = None
-				if event.get("recurrence"):
-					with suppress(IndexError):
-						recurrence = event.get("recurrence")[0]
+				recurrence = get_rrule_line(event)
 
 				if not frappe.db.exists(
 					account.reference_document, {"google_calendar_event_id": event.get("id")}
@@ -322,11 +331,20 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 			elif event.get("status") == "cancelled":
 				call_calendar_hook("pull_delete", **{"account": account, "event": event})
 		except Exception:
+			frappe.db.rollback(save_point=savepoint)
+			failed += 1
 			frappe.log_error(
 				title=_("Google Calendar - Failed to process event {0}").format(event.get("id")),
 			)
 
-	if not results:
+	if pending_sync_token and not failed:
+		account.db_set("next_sync_token", pending_sync_token)
+
+	if failed:
+		return _("{0} Google Calendar Events synced, {1} failed and will be retried.").format(
+			len(results) - failed, failed
+		)
+	elif not results:
 		return _("No Google Calendar Event to sync.")
 	elif len(results) == 1:
 		return _("1 Google Calendar Event synced.")
@@ -334,17 +352,96 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 		return _("{0} Google Calendar Events synced.").format(len(results))
 
 
-def call_calendar_hook(hook, **kwargs):
-	reference_document = kwargs.get("account", {}).get("reference_document")
+#: Google 403 reasons that mean "come back later" rather than "this integration is broken".
+GCAL_TRANSIENT_403_REASONS = {
+	"rateLimitExceeded",
+	"userRateLimitExceeded",
+	"quotaExceeded",
+	"dailyLimitExceeded",
+	"backendError",
+}
+
+
+def classify_gcal_error(err: HttpError) -> str:
+	"""
+	Classify a Google API error as ``gone`` / ``backoff`` / ``fatal``.
+
+	Only ``gone`` is safe to act on destructively — 404 and 410 from ``events().get()`` are
+	definitive. A rate-limited 403 must never be read as "the event was deleted". @dokos
+	"""
+	status = err.resp.status
+
+	if status in (404, 410):
+		return "gone"
+
+	if status == 429 or status >= 500:
+		return "backoff"
+
+	if status == 403:
+		errors = json.loads(err.content).get("error", {}).get("errors") or [{}]
+		reason = errors[0].get("reason", "")
+		return "backoff" if reason in GCAL_TRANSIENT_403_REASONS else "fatal"
+
+	return "fatal"
+
+
+@frappe.whitelist()
+def reconcile_deleted_events(g_calendar: str | None = None):
+	"""Re-check synced documents against Google and cancel the ones it no longer has."""
+	filters = {"enable": 1, "pull_from_google_calendar": 1}
+	if g_calendar:
+		filters["name"] = g_calendar
+
+	results = {}
+	for name in frappe.get_list("Google Calendar", filters=filters, pluck="name"):
+		account = frappe.get_doc("Google Calendar", name)
+		controller = get_calendar_controller(account.reference_document)
+		if controller:
+			results[name] = controller.reconcile(account)
+
+	return results
+
+
+def get_calendar_controller(reference_document: str | None):
+	"""Resolve the GoogleCalendarSyncController registered for a DocType."""
 	if not reference_document:
-		return
+		return None
+
 	controller_path = frappe.get_hooks("gcalendar_integrations").get(reference_document)
 	if not controller_path:
-		return
+		return None
+
 	if isinstance(controller_path, list):
 		controller_path = controller_path[-1]
-	controller_cls = frappe.get_attr(controller_path)
-	controller = controller_cls()
+
+	return frappe.get_attr(controller_path)()
+
+
+def get_rrule_line(event: dict) -> str | None:
+	"""
+	Return the RRULE line of a Google event's recurrence array.
+
+	Google may also send EXDATE / RDATE / EXRULE lines. Those are not stored on the
+	document — cancelled occurrences are tracked per-document instead — but dropping them
+	silently makes the loss undiagnosable, so log once per event. @dokos
+	"""
+	recurrence = event.get("recurrence") or []
+	rrule = next((line for line in recurrence if line.upper().startswith("RRULE")), None)
+
+	if extra := [line for line in recurrence if line is not rrule]:
+		frappe.log_error(
+			title=_("Google Calendar - Unhandled recurrence rules on event {0}").format(event.get("id")),
+			message="\n".join(extra),
+		)
+
+	return rrule
+
+
+def call_calendar_hook(hook, **kwargs):
+	reference_document = kwargs.get("account", {}).get("reference_document")
+	controller = get_calendar_controller(reference_document)
+	if not controller:
+		return
 	method = getattr(controller, hook, None)
 	if callable(method):
 		method(**kwargs)

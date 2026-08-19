@@ -294,7 +294,9 @@ scheduler_events = {
 		"frappe.email.doctype.notification.notification.trigger_daily_alerts",
 		"frappe.desk.form.document_follow.send_daily_updates",
 	],
-	"daily_long": [],
+	"daily_long": [
+		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",  # @dokos
+	],
 	"daily_maintenance": [
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_daily",
 		"frappe.desk.notifications.clear_notifications",

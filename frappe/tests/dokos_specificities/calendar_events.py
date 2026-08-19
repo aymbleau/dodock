@@ -301,6 +301,34 @@ class TestDokosGoogleCalendarScaleGuards(FrappeTestCase):
 		)
 
 
+class TestDokosGoogleCalendarPullOwnerGuard(FrappeTestCase):
+	"""@dokos: a document pulled from someone's calendar must be attributed to them.
+
+	GoogleCalendarSyncController.pull_insert() runs inside a background job, where
+	frappe.session.user is "Administrator" - without an explicit owner assignment, every
+	document pulled from every enabled calendar silently ends up owned by Administrator
+	instead of the calendar's actual linked user. Upstream fixed the same class of bug in
+	frappe/frappe@addf682a ("Sync events based on calendar user not who created it"); the
+	fork's generalised controller/doctype split (Event's logic lives in EventGCalSync, not
+	in this file) never carried an equivalent fix forward.
+	"""
+
+	def test_pull_insert_attributes_the_document_to_the_calendar_user(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+			GoogleCalendarSyncController,
+		)
+
+		source = inspect.getsource(GoogleCalendarSyncController.pull_insert)
+		self.assertIn(
+			"doc.owner = account.user",
+			source,
+			"@dokos: pull_insert() must set doc.owner from account.user (an explicit 'owner' "
+			"returned by build_frappe_doc_fields() should still win) - otherwise every pulled "
+			"document is silently owned by whichever user the background job runs as, not by "
+			"the calendar's actual user.",
+		)
+
+
 class TestDokosCalendarViewHeaderLegend(FrappeTestCase):
 	"""@dokos: frappe.views.Calendar renders a secondary-status legend above the grid.
 

@@ -73,7 +73,7 @@ VIRTUAL_PREFIXES = ("~icons/", "virtual:", "node:")
 # of this guard's business. Adding an entry means confirming it exists in the
 # version ui/package.json depends on — that is the point of the list.
 KNOWN_SUBPATHS = {
-	"frappe-ui": {"code-editor", "editor", "experimental", "icons"},
+	"frappe-ui": {"code-editor", "editor", "editor-style.css", "experimental", "icons"},
 }
 
 BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)

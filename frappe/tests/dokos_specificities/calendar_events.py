@@ -422,6 +422,22 @@ class TestDokosCalendarPyForkSurface(FrappeTestCase):
 				"the definition and the call site are two halves of one contract.",
 			)
 
+	def test_get_resource_ids_accepts_native(self):
+		"""planning_view.js posts filter_area.get() as a native list, never a JSON string."""
+		from frappe.desk.calendar import get_resource_ids
+
+		resources = get_resource_ids(
+			doctype="ToDo", resource="status", filters=[["ToDo", "status", "=", "Open", False]]
+		)
+
+		self.assertIn(
+			"Open",
+			[resource["id"] for resource in resources],
+			"@dokos: frappe opts into JSON request bodies, so get_resource_ids() must accept the "
+			"filter list PlanningView posts; a str-only annotation makes every resource load raise "
+			"FrappeTypeError.",
+		)
+
 	def test_recurring_expansion_is_importable_by_event_controller(self):
 		"""event.py imports process_recurring_events at module scope."""
 		from frappe.desk.calendar import process_recurring_events

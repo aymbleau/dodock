@@ -4,7 +4,7 @@ from frappe.utils import get_datetime, getdate, now_datetime, nowdate
 
 
 @frappe.whitelist()
-def get_document_timeline(document: str, configuration: str) -> list:
+def get_document_timeline(document: str | dict, configuration: str | list) -> list:
 	timeline = []
 
 	doc = frappe.parse_json(document)

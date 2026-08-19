@@ -261,7 +261,7 @@ def get_week_number(dt):
 
 
 @frappe.whitelist()
-def get_resource_ids(doctype: str, resource: str, filters: str | None = None):
+def get_resource_ids(doctype: str, resource: str, filters: str | list | None = None):
 	if not doctype or not resource:
 		return []
 

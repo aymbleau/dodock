@@ -34,6 +34,8 @@ allow_google_calendar_label = _lt("Allow Google Calendar Access")
 
 
 class GoogleCalendar(Document):
+	_DOCTYPE_NAME = "Google Calendar"
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -75,6 +77,13 @@ class GoogleCalendar(Document):
 				_("Click on {0} to generate Refresh Token.").format(frappe.bold(allow_google_calendar_label))
 			)
 
+		# @dokos: syncing runs every ~4 minutes while a Google access token is valid for
+		# roughly an hour - without caching, every sync for every calendar refreshes the
+		# token from scratch, which doesn't scale to hundreds of enabled calendars.
+		cache_key = f"google_calendar_access_token:{self.name}"
+		if cached_token := frappe.cache.get_value(cache_key):
+			return cached_token
+
 		data = {
 			"client_id": google_settings.client_id or frappe.conf.google_client_id,
 			"client_secret": google_settings.get_password(fieldname="client_secret", raise_exception=False)
@@ -93,7 +102,13 @@ class GoogleCalendar(Document):
 				).format(frappe.bold(allow_google_calendar_label))
 			)
 
-		return r.get("access_token")
+		access_token = r.get("access_token")
+		expires_in = r.get("expires_in")
+		if access_token and expires_in:
+			# refresh a little early so a cached token is never handed out already-expired
+			frappe.cache.set_value(cache_key, access_token, expires_in_sec=max(int(expires_in) - 60, 60))
+
+		return access_token
 
 
 @frappe.whitelist()
@@ -181,6 +196,28 @@ def sync(g_calendar: str | None = None):
 	return user_messages
 
 
+def enqueue_calendar_sync():
+	"""Scheduled entry point ("all" bucket, every ~4 minutes).
+
+	@dokos: syncing every enabled calendar serially in one job means one job occupies
+	one worker for the combined duration of every calendar, and (since nothing here
+	catches per-calendar exceptions) one calendar failing aborts every calendar queued
+	behind it for that run. Fan out one job per calendar instead, so hundreds of
+	calendars sync in true parallel across the worker pool and a failure in one job
+	can't affect any other. `sync()` itself stays synchronous - it's also the
+	whitelisted method the "Sync Calendar" button calls directly for one calendar and
+	expects a message back from.
+	"""
+	filters = {"enable": 1, "pull_from_google_calendar": 1}
+	for g in frappe.get_list("Google Calendar", filters=filters, pluck="name"):
+		frappe.enqueue(
+			"frappe.integrations.doctype.google_calendar.google_calendar.sync_events_from_google_calendar",
+			queue="long",
+			g_calendar=g,
+			enqueue_after_commit=True,
+		)
+
+
 def get_google_calendar_object(g_calendar):
 	"""Return an object of Google Calendar along with Google Calendar doc."""
 	google_settings = frappe.get_cached_doc("Google Settings")
@@ -200,7 +237,13 @@ def get_google_calendar_object(g_calendar):
 	)
 
 	account.reload()
-	check_google_calendar(account, google_calendar)
+	if not account.google_calendar_id:
+		# @dokos: only hit the API to create/verify the calendar when we don't already
+		# have an id. A live GET here on every sync run (every ~4 minutes, for every
+		# enabled calendar) is a near-always-successful round trip that doesn't scale
+		# to hundreds of calendars - if the calendar really was deleted upstream,
+		# events().list() below surfaces that on its own.
+		check_google_calendar(account, google_calendar)
 
 	return google_calendar, account.reload()
 
@@ -281,6 +324,18 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 				msg += " " + _("Sync token was invalid and has been reset. Retry syncing.")
 				frappe.msgprint(msg, title="Invalid Sync Token", indicator="blue")
 				break
+			elif classify_gcal_error(err) == "backoff":
+				# @dokos: rate limits and Google-side hiccups become common once hundreds of
+				# calendars are polling concurrently - come back on the next scheduled tick
+				# instead of throwing, which would also abort every other calendar still
+				# queued behind this one in the same sync() dispatch.
+				frappe.log_error(
+					title=_("Google Calendar - Temporary error for {0}, will retry next run").format(
+						account.name
+					),
+					message=msg,
+				)
+				return _("Google Calendar sync postponed - temporary error: {0}").format(msg)
 			else:
 				frappe.throw(msg)
 

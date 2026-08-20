@@ -262,6 +262,10 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   over-deleted the *entire* body of this whitelisted endpoint while the JS calendar
   kept POSTing to it on every drag -> a silent no-op: reschedules/reassignments looked
   fine but were never written.
+- frappe.desk.calendar.get_resource_ids() must accept filters as a native list, not     -> HERE (TestDokosCalendarUpdateEvent)
+  only a JSON string (origin dokos/dodock!10565): planning_view.js posts
+  filter_area.get() as a native list; a str-only annotation makes every resource load
+  raise FrappeTypeError.
 
 Printing (NF525 fiscal print certification)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
@@ -525,6 +529,12 @@ Whitelisted-method type hints (upstream #37044, ported as dokos/dodock!10419)
   server-side caller passing a date object into a FrappeTypeError.
 - assignment_rule.bulk_apply() keeps its User.bulk_actions permission gate, like every     -> HERE (TestDokosWhitelistTypeHintPort)
   other bulk endpoint (bulk_update, tag, assign_to, reportview).
+- reconcile_deleted_events() (daily_long) re-checks stored documents against Google and    -> HERE
+  cancels the ones it no longer has, repairing the orphan case where a deletion             (TestDokosGoogleCalendarReconciliation)
+  tombstone was lost from the incremental sync above. Its reconcile() must classify errors
+  via classify_gcal_error() before acting — a rate-limited or otherwise transient error
+  must never be read as "the event was deleted" and cancel a document that is still very
+  much alive. Backported from develop.
 """
 
 import inspect
@@ -1560,6 +1570,22 @@ class TestDokosCalendarUpdateEvent(FrappeTestCase):
 			source,
 			"@dokos: the `_assign` resource branch reassigns ToDos via assign_to.add/remove; "
 			"dropping it breaks PlanningView drag-to-reassign.",
+		)
+
+	def test_get_resource_ids_accepts_native(self):
+		"""planning_view.js posts filter_area.get() as a native list, never a JSON string."""
+		from frappe.desk.calendar import get_resource_ids
+
+		resources = get_resource_ids(
+			doctype="ToDo", resource="status", filters=[["ToDo", "status", "=", "Open", False]]
+		)
+
+		self.assertIn(
+			"Open",
+			[resource["id"] for resource in resources],
+			"@dokos: frappe opts into JSON request bodies, so get_resource_ids() must accept the "
+			"filter list PlanningView posts; a str-only annotation makes every resource load raise "
+			"FrappeTypeError.",
 		)
 
 
@@ -3931,4 +3957,31 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 			fixture.get("parent_icon"),
 			"@dokos: My Workspaces must stay top-level; parenting it under Administration would "
 			"prune it for every non-System-Manager.",
+		)
+
+
+class TestDokosGoogleCalendarReconciliation(FrappeTestCase):
+	"""@dokos: the incremental pull can lose a deletion tombstone for good (a single
+	swallowed failure, a missed poll while sync_token still advanced); reconciliation is
+	the only thing that repairs the resulting orphan.
+	"""
+
+	def test_reconcile_classifies_errors_before_acting(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+			GoogleCalendarSyncController,
+		)
+
+		source = inspect.getsource(GoogleCalendarSyncController.reconcile)
+		self.assertIn(
+			'outcome == "gone"',
+			source,
+			"@dokos: reconcile() must only cancel a document when classify_gcal_error() says "
+			"the event is definitively gone (404/410) - treating a rate-limited or transient "
+			"error the same way would cancel documents that are still very much alive.",
+		)
+		self.assertIn(
+			'outcome == "backoff"',
+			source,
+			"@dokos: reconcile() must stop the batch - not raise, not keep charging through - "
+			"on a backoff-classified error rather than treating it as fatal or as 'gone'.",
 		)

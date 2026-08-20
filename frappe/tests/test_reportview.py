@@ -2,11 +2,25 @@
 # License: MIT. See LICENSE
 
 import frappe
-from frappe.desk.reportview import export_query, extract_fieldnames
+from frappe.desk.reportview import export_query, extract_fieldnames, get_list_dashboard_data
 from frappe.tests import IntegrationTestCase
 
 
 class TestReportview(IntegrationTestCase):
+	def test_get_list_dashboard_data_accepts_native(self):
+		# list_dashboard.js posts get_filters_for_args() and its cards as native lists
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
+
+		out = get_list_dashboard_data(
+			doctype="ToDo",
+			group_by="status",
+			filters=[["ToDo", "name", "=", todo.name]],
+			cards=[{"id": "open", "filters": [["ToDo", "status", "=", "Open"]]}],
+		)
+
+		self.assertEqual(out["Open"]["count"], 1)
+		self.assertEqual(out["open"]["count"], 1)
+
 	def test_csv(self):
 		from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, DictReader
 		from io import StringIO

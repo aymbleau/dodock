@@ -795,8 +795,8 @@ def get_list_dashboard_data(
 	group_by: str,
 	aggregate_function: str | None = "SUM",
 	aggregate_field: str | None = None,
-	filters: str | None = None,
-	cards: str | None = None,
+	filters: str | list | None = None,
+	cards: str | list | None = None,
 ):
 	if filters:
 		filters = frappe.parse_json(filters)

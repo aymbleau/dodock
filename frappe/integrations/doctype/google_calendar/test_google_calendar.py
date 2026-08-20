@@ -233,13 +233,14 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 	def test_pull_insert_creates_and_inserts_new_doc(self, mock_frappe):
 		mock_doc = _MockDoc(subject="Standup")
 		mock_frappe.new_doc.return_value = mock_doc
-		account = _MockDoc(name="test-account", google_calendar_id="cal@example.com")
+		account = _MockDoc(name="test-account", google_calendar_id="cal@example.com", user="user@example.com")
 
 		with patch.object(self.sync, "build_frappe_doc_fields", return_value={"subject": "Standup"}):
 			with patch.object(self.sync, "_after_pull_insert") as mock_after:
 				self.sync.pull_insert(account, _GCAL_DATETIME_EVENT)
 				mock_frappe.new_doc.assert_called_once_with(self.sync.doctype)
 				self.assertTrue(mock_doc.flags.pulled_from_google_calendar)
+				self.assertEqual(mock_doc.owner, "user@example.com")
 				mock_after.assert_called_once_with(mock_doc, _GCAL_DATETIME_EVENT)
 
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe")
@@ -253,7 +254,7 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 	def test_pull_insert_passes_recurrence_to_builder(self, mock_frappe):
 		mock_doc = _MockDoc(subject="Weekly")
 		mock_frappe.new_doc.return_value = mock_doc
-		account = _MockDoc(name="test-account", google_calendar_id="cal@example.com")
+		account = _MockDoc(name="test-account", google_calendar_id="cal@example.com", user="user@example.com")
 
 		with patch.object(self.sync, "build_frappe_doc_fields") as mock_build:
 			mock_build.return_value = {"subject": "Weekly"}

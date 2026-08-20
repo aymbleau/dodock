@@ -1208,7 +1208,10 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 		).read_text(encoding="utf-8")
 
 	def test_settings_dropdown_is_spread_exactly_once(self):
-		spreads = re.findall(r"\.\.\.frappe\.boot\.navbar_settings\.settings_dropdown\.map\(", self.source)
+		# Matches the spread prefix only (not `.map(` specifically) so a legitimate
+		# `.filter(...).map(...)` chain (e.g. ft-pr-41989's hidden-item filter) doesn't
+		# false-negative this guard back to 0 and mask a real re-duplication.
+		spreads = re.findall(r"\.\.\.frappe\.boot\.navbar_settings\.settings_dropdown\b", self.source)
 		self.assertEqual(
 			len(spreads),
 			1,

@@ -11,6 +11,13 @@ import frappe
 from frappe import _, msgprint
 from frappe.utils import cint, comma_or, cstr, flt
 
+QUOTE_MAP = {
+	"QUOTE_NONNUMERIC": QUOTE_NONNUMERIC,
+	"QUOTE_ALL": QUOTE_ALL,
+	"QUOTE_MINIMAL": QUOTE_MINIMAL,
+	"QUOTE_NONE": QUOTE_NONE,
+}
+
 # leading characters that spreadsheet applications treat as the start of a formula
 FORMULA_TRIGGER_CHARS = ("=", "+", "-", "@", "\t", "\r")
 

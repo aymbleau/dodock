@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-20 03:09+0000\n"
+"POT-Creation-Date: 2026-08-21 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -258,7 +258,7 @@ msgstr "Le champs \"amended_from\" doit être présent pour faire une modificati
 msgid "\"{0}\" does not match any field — map it in the preview"
 msgstr "\"{0}\" ne correspond à aucun champ — mappez-le dans l'aperçu"
 
-#: frappe/utils/csvutils.py:279
+#: frappe/utils/csvutils.py:310
 #, python-brace-format
 msgid "\"{0}\" is not a valid Google Sheets URL"
 msgstr "\"{0}\" n'est pas une URL Google Sheets valide"
@@ -4356,7 +4356,7 @@ msgid "Attachment Gallery"
 msgstr "Galerie des pièces jointes"
 
 #: frappe/core/doctype/doctype/doctype.py:1831
-#: frappe/desk/form/load.py:218
+#: frappe/desk/form/load.py:221
 msgid "Attachment Gallery filters must target File."
 msgstr "Les filtres de la galerie des pièces jointes doivent cibler le document Fichier."
 
@@ -4980,7 +4980,7 @@ msgid "Background Task {0} not found"
 msgstr "Tâche en arrière-plan {0} introuvable"
 
 #: frappe/public/js/frappe/ui/background_tasks/background_tasks.js:36
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:749
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:761
 msgid "Background Tasks"
 msgstr "Tâches en arrière-plan"
 
@@ -6161,7 +6161,7 @@ msgstr "Impossible de modifier une tâche d'une application désactivée"
 msgid "Cannot move row"
 msgstr "Ligne impossible à déplacer"
 
-#: frappe/utils/xlsxutils.py:151
+#: frappe/utils/xlsxutils.py:152
 msgid "Cannot register an empty XLSX style"
 msgstr "Impossible d'enregistrer un style XLSX vide"
 
@@ -10070,7 +10070,7 @@ msgstr "Séparateur"
 msgid "Delimiter Options"
 msgstr "Options de délimiteur"
 
-#: frappe/utils/csvutils.py:89
+#: frappe/utils/csvutils.py:120
 msgid "Delimiter detection failed. Try to enable custom delimiters and adjust the delimiter options as per your data."
 msgstr "La détection automatique de délimiteur a échoué. Essayez d'activer les délimiteurs personnalisés et ajustez les options de délimiteurs en fonction de vos données."
 
@@ -14465,7 +14465,7 @@ msgstr "Fichier supprimé"
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
 
-#: frappe/utils/csvutils.py:34
+#: frappe/utils/csvutils.py:65
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
@@ -14666,9 +14666,9 @@ msgstr "Filtres appliqués"
 msgid "Filters applied to Link queries and Attachment Gallery files."
 msgstr "Filtres appliqués aux requêtes de type Lien et aux fichiers de la galerie des pièces jointes."
 
-#: frappe/desk/form/load.py:216
-msgid "Filters must be a list of four-value filter rows."
-msgstr "Les filtres doivent être une liste de lignes de filtre à quatre valeurs."
+#: frappe/desk/form/load.py:219
+msgid "Filters must be four-value rows with string doctypes, fields, and operators."
+msgstr "Les filtres doivent être des lignes à quatre valeurs avec des DocTypes, champs et opérateurs de type chaîne."
 
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:471
 msgid "Filters saved"
@@ -16014,11 +16014,11 @@ msgstr "Services Google"
 msgid "Google Settings"
 msgstr "Paramètres Google"
 
-#: frappe/utils/csvutils.py:258
+#: frappe/utils/csvutils.py:289
 msgid "Google Sheets URL is invalid or not publicly accessible."
 msgstr "L'URL Google Sheets est invalide ou non accessible publiquement"
 
-#: frappe/utils/csvutils.py:265
+#: frappe/utils/csvutils.py:296
 #, python-brace-format
 msgid "Google Sheets URL must end with \"gid={number}\". Copy and paste the URL from the browser address bar and try again."
 msgstr "Les URL Google Sheets doivent se terminer par \"gid={numéro}\". Copiez et collez l'URL depuis la barre d'URL du navigateur et réessayez."
@@ -17934,7 +17934,7 @@ msgstr "Détails de connexion incomplets"
 msgid "Incorrect Configuration"
 msgstr "Configuration incorrecte"
 
-#: frappe/utils/csvutils.py:267
+#: frappe/utils/csvutils.py:298
 msgid "Incorrect URL"
 msgstr "URL incorrecte"
 
@@ -18344,8 +18344,8 @@ msgstr "Expression \"mandatory_depends_on\" invalide"
 msgid "Invalid Action"
 msgstr "Action non valide"
 
-#: frappe/utils/csvutils.py:44
-#: frappe/utils/csvutils.py:291
+#: frappe/utils/csvutils.py:75
+#: frappe/utils/csvutils.py:322
 msgid "Invalid CSV Format"
 msgstr "Format CSV Invalide"
 
@@ -18537,8 +18537,8 @@ msgstr "Balises Typst invalides"
 
 #: frappe/core/doctype/file/file.py:315
 #: frappe/public/js/frappe/widgets/widget_dialog.js:710
-#: frappe/utils/csvutils.py:259
-#: frappe/utils/csvutils.py:280
+#: frappe/utils/csvutils.py:290
+#: frappe/utils/csvutils.py:311
 msgid "Invalid URL"
 msgstr "URL invalide"
 
@@ -21031,7 +21031,7 @@ msgstr "URL du logo"
 
 #. Option for the 'Operation' (Select) field in DocType 'Activity Log'
 #: frappe/core/doctype/activity_log/activity_log.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:573
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:585
 #: frappe/www/me.html:91
 msgid "Logout"
 msgstr "Déconnexion"
@@ -23952,7 +23952,7 @@ msgstr "Non utilisé"
 msgid "Not a builder format"
 msgstr "N'est pas un format de constructeur"
 
-#: frappe/utils/csvutils.py:115
+#: frappe/utils/csvutils.py:146
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Valeurs Séparées par des Virgules non valides (Fichier CSV)"
 
@@ -24143,7 +24143,7 @@ msgstr "Rien à mettre à jour"
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/desk/doctype/notification_log/notification_log.json
 #: frappe/email/doctype/notification/notification.json
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:730
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:742
 msgid "Notification"
 msgstr "Notification"
 
@@ -38019,8 +38019,8 @@ msgstr "Impossible de charger : {0}"
 msgid "Unable to mark as seen"
 msgstr "Impossible de marquer comme vu"
 
-#: frappe/utils/csvutils.py:43
-#: frappe/utils/csvutils.py:290
+#: frappe/utils/csvutils.py:74
+#: frappe/utils/csvutils.py:321
 msgid "Unable to open attached file. Did you export it as CSV?"
 msgstr "Impossible d'ouvrir le fichier joint. L'avez-vous exporté au format CSV ?"
 
@@ -38140,7 +38140,7 @@ msgstr "Méthode d'arrondi inconnue: {}"
 msgid "Unknown User"
 msgstr "Utilisateur Inconnu"
 
-#: frappe/utils/csvutils.py:63
+#: frappe/utils/csvutils.py:94
 #, python-brace-format
 msgid "Unknown file encoding. Tried to use: {0}"
 msgstr "Encodage de fichier inconnu. A été essayé : {0}"
@@ -43597,7 +43597,7 @@ msgstr "{0} est dans {1}"
 #: frappe/model/naming.py:245
 #: frappe/printing/doctype/print_format/print_format.py:152
 #: frappe/printing/doctype/print_format/print_format.py:155
-#: frappe/utils/csvutils.py:184
+#: frappe/utils/csvutils.py:215
 #, python-brace-format
 msgid "{0} is required"
 msgstr "{0} est requis"
@@ -43731,7 +43731,7 @@ msgid "{0} must be none of {1}"
 msgstr "{0} ne doit pas être parmi {1}"
 
 #: frappe/model/document.py:2209
-#: frappe/utils/csvutils.py:189
+#: frappe/utils/csvutils.py:220
 #, python-brace-format
 msgid "{0} must be one of {1}"
 msgstr "{0} doit être parmi {1}"

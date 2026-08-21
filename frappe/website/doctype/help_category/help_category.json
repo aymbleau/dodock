@@ -59,17 +59,10 @@
    "label": "Cover Image"
   }
  ],
- "icon": "list",
+ "icon": "icon-list",
  "image_field": "cover_image",
- "links": [
-  {
-   "group": "Help Articles",
-   "link_doctype": "Help Article",
-   "link_fieldname": "category"
-  }
- ],
- "make_attachments_public": 1,
- "modified": "2024-03-23 16:03:27.650255",
+ "links": [],
+ "modified": "2026-08-21 23:24:24.171939",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Help Category",
@@ -86,8 +79,17 @@
    "role": "Website Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Knowledge Base Contributor",
+   "select": 1
+  },
+  {
+   "role": "Knowledge Base Editor",
+   "select": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

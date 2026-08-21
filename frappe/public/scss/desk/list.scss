@@ -242,6 +242,8 @@
 		.modified {
 			margin-right: var(--margin-sm);
 			min-width: 1.5rem;
+			max-width: 4.5rem;
+			overflow: hidden;
 		}
 
 		.comment-count {
@@ -249,6 +251,11 @@
 		}
 
 		.frappe-timestamp {
+			display: inline-block;
+			max-width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			vertical-align: bottom;
 			font-size: var(--text-xs);
 			white-space: nowrap;
 		}

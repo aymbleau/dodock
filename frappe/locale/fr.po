@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-16 03:10+0000\n"
+"POT-Creation-Date: 2026-08-21 03:11+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -405,7 +405,7 @@ msgstr ""
 msgid "1 Day"
 msgstr "1 Jour"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:348
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:403
 msgid "1 Google Calendar Event synced."
 msgstr "1 événement Google Agenda synchronisé"
 
@@ -6185,7 +6185,7 @@ msgstr "Cliquez sur le lien ci-dessous pour valider vos demande"
 msgid "Click on {0} to edit"
 msgstr "Cliquez sur {0} pour modifier"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:75
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:77
 #: frappe/integrations/doctype/google_contacts/google_contacts.py:41
 #: frappe/website/doctype/website_settings/website_settings.py:195
 #, python-brace-format
@@ -8862,7 +8862,7 @@ msgstr "Différé"
 #: frappe/public/js/frappe/form/toolbar.js:514
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:172
 #: frappe/public/js/frappe/views/calendar/event_popup.js:195
-#: frappe/public/js/frappe/views/reports/report_view.js:1884
+#: frappe/public/js/frappe/views/reports/report_view.js:1878
 #: frappe/public/js/frappe/views/treeview.js:366
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:162
 #: frappe/public/js/frappe/web_form/web_form_list.js:314
@@ -11381,7 +11381,7 @@ msgstr "Autoriser les notifications par email"
 msgid "Enable Email Notifications for All Users"
 msgstr "Activer les notifications par e-mail pour tous les utilisateurs"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:61
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:63
 #: frappe/integrations/doctype/google_contacts/google_contacts.py:36
 #: frappe/website/doctype/website_settings/website_settings.py:163
 msgid "Enable Google API in Google Settings."
@@ -11683,7 +11683,7 @@ msgstr "Création des indexes mise en arrière plan"
 msgid "Ensure the user and group search paths are correct."
 msgstr "Assurez-vous que les chemins de recherche des utilisateurs et des groupes sont corrects."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:66
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:68
 msgid "Enter Client Id and Client Secret in Google Settings."
 msgstr "Enregistrer l'ID client et le secret client dans les paramètres Google"
 
@@ -12000,7 +12000,7 @@ msgstr "Références de l'événement"
 msgid "Event Reminders"
 msgstr "Rappels pour les événements"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:423
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:431
 msgid "Event Synced with Google Calendar."
 msgstr "Evénements synchronisés avec Google Agenda"
 
@@ -12285,7 +12285,7 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/public/js/frappe/data_import/data_exporter.js:100
 #: frappe/public/js/frappe/data_import/data_exporter.js:255
 #: frappe/public/js/frappe/views/reports/query_report.js:2008
-#: frappe/public/js/frappe/views/reports/report_view.js:1764
+#: frappe/public/js/frappe/views/reports/report_view.js:1758
 #: frappe/public/js/frappe/widgets/chart_widget.js:346
 msgid "Export"
 msgstr "Exporter"
@@ -12335,11 +12335,11 @@ msgstr "Exporter le rapport : {0}"
 msgid "Export Type"
 msgstr "Type d'export"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1775
+#: frappe/public/js/frappe/views/reports/report_view.js:1769
 msgid "Export all matching rows?"
 msgstr "Exporter toutes les lignes correspondantes ?"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1785
+#: frappe/public/js/frappe/views/reports/report_view.js:1779
 #, python-brace-format
 msgid "Export all {0} rows?"
 msgstr "Exporter les {0} lignes ?"
@@ -13238,7 +13238,7 @@ msgstr "Filtres sauvegardés"
 msgid "Filters will be accessible via <code>filters</code>. <br><br>Send output as <code>result = [result]</code>, or for old style <code>data = [columns], [result]</code>"
 msgstr "Les filtres seront accessibles via <code>filtres</code>. <br><br>Envoyez le résultat sous la forme <code>result = [résultat]</code>, ou avec l'ancien style <code>data = [colonnes], [résultat]</code>"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
+#: frappe/public/js/frappe/views/reports/report_view.js:1547
 msgid "Filters:"
 msgstr "Filtres:"
 
@@ -14329,17 +14329,17 @@ msgstr "Google Agenda"
 msgid "Google Calendar - Cancelled occurrence {0} has no usable start"
 msgstr "Google Calendar - L'occurrence annulée {0} n'a pas d'heure de début utilisable"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:233
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:276
 #, python-brace-format
 msgid "Google Calendar - Could not create Calendar for {0}, error code {1}."
 msgstr "Google Agenda - Echec de la création du calendrier pour {0}, code d'erreur {1}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:274
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:317
 #, python-brace-format
 msgid "Google Calendar - Could not fetch event from Google Calendar, error code {0}: {1}"
 msgstr "Google Agenda - Impossible de récupérer l'événement depuis Google Agenda, code d'erreur {0}: {1}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:218
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:261
 #, python-brace-format
 msgid "Google Calendar - Could not find Calendar for {0}, error code {1}."
 msgstr "Google Agenda - Impossible de trouver le calendrier pour {0}, code d'erreur {1}."
@@ -14349,22 +14349,22 @@ msgstr "Google Agenda - Impossible de trouver le calendrier pour {0}, code d'err
 msgid "Google Calendar - Could not locate occurrence {0} of {1}"
 msgstr "Google Calendar - Impossible de localiser l'occurrence {0} de {1}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:431
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:439
 #, python-brace-format
 msgid "Google Calendar - Could not sync Event {0} in Google Calendar {1}, error code {2}."
 msgstr "Google Agenda - Impossible de synchroniser l'événement {0} dans Google Agenda {1}, code d'erreur {2}."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:335
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:390
 #, python-brace-format
 msgid "Google Calendar - Failed to process event {0}"
 msgstr "Google Agenda - Échec du traitement de l'événement {0}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:294
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:302
 #, python-brace-format
 msgid "Google Calendar - Reconciliation backed off for {0}"
 msgstr "Google Calendar - La réconciliation a été reportée pour {0}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:273
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:281
 #, python-brace-format
 msgid "Google Calendar - Reconciliation batch full for {0}"
 msgstr "Google Calendar - Lot de réconciliation plein pour {0}"
@@ -14374,7 +14374,12 @@ msgstr "Google Calendar - Lot de réconciliation plein pour {0}"
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:431
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:333
+#, python-brace-format
+msgid "Google Calendar - Temporary error for {0}, will retry next run"
+msgstr "Erreur temporaire pour {0} dans Google Agenda, nouvelle tentative lors du prochain exécution"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:486
 #, python-brace-format
 msgid "Google Calendar - Unhandled recurrence rules on event {0}"
 msgstr "Google Calendar - Règles de récurrence non gérées pour l'événement {0}"
@@ -14391,9 +14396,14 @@ msgstr "ID d'événement Google Agenda"
 msgid "Google Calendar ID"
 msgstr "Identifiant Google Agenda"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:147
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:162
 msgid "Google Calendar has been configured."
 msgstr "Google Agenda est configuré"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:338
+#, python-brace-format
+msgid "Google Calendar sync postponed - temporary error: {0}"
+msgstr "Synchronisation Google Agenda reportée - erreur temporaire : {0}"
 
 #. Option for the 'Service' (Select) field in DocType 'Incoming Webhook URL'
 #: frappe/integrations/doctype/incoming_webhook_url/incoming_webhook_url.json
@@ -14449,9 +14459,9 @@ msgstr "Sélecteur Google Drive"
 msgid "Google Drive Picker Enabled"
 msgstr "Activation du sélecteur Google Drive"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:231
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:398
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:429
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:274
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:406
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:437
 msgid "Google Error"
 msgstr "Erreur Google"
 
@@ -15205,10 +15215,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2248
-#: frappe/tests/test_dokos_specificities.py:2266
-#: frappe/tests/test_dokos_specificities.py:2270
-#: frappe/tests/test_dokos_specificities.py:2286
+#: frappe/tests/test_dokos_specificities.py:2274
+#: frappe/tests/test_dokos_specificities.py:2292
+#: frappe/tests/test_dokos_specificities.py:2296
+#: frappe/tests/test_dokos_specificities.py:2312
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -15317,7 +15327,7 @@ msgid "ID"
 msgstr "ID"
 
 #: frappe/desk/reportview.py:575
-#: frappe/public/js/frappe/views/reports/report_view.js:1092
+#: frappe/public/js/frappe/views/reports/report_view.js:1086
 msgctxt "Label of name column in report"
 msgid "ID"
 msgstr "ID"
@@ -16327,8 +16337,8 @@ msgstr "Indenter"
 #: frappe/model/meta.py:55
 #: frappe/public/js/frappe/model/meta.js:211
 #: frappe/public/js/frappe/model/model.js:125
-#: frappe/public/js/frappe/views/reports/report_view.js:1113
-#: frappe/public/js/frappe/views/reports/report_view.js:1222
+#: frappe/public/js/frappe/views/reports/report_view.js:1107
+#: frappe/public/js/frappe/views/reports/report_view.js:1216
 msgid "Index"
 msgstr "Index"
 
@@ -19520,7 +19530,7 @@ msgstr "Taille maximale totale à laquelle une archive ZIP est autorisée à s'�
 msgid "Maximum {0} rows allowed"
 msgstr "Maximum {0} lignes autorisés"
 
-#. Option for the 'Attending' (Select) field in DocType 'Event'
+#. Option for the 'Organizer's Attendance' (Select) field in DocType 'Event'
 #. Option for the 'Attending' (Select) field in DocType 'Event Participants'
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event_participants/event_participants.json
@@ -20675,7 +20685,7 @@ msgstr "Nouveau format d'impression"
 msgid "New Quick List"
 msgstr "Nouvelle liste rapide"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1510
+#: frappe/public/js/frappe/views/reports/report_view.js:1504
 msgid "New Report name"
 msgstr "Nom du nouveau rapport"
 
@@ -20925,7 +20935,7 @@ msgstr "Etape suivante au clic"
 
 #. Option for the 'Standard' (Select) field in DocType 'Page'
 #. Option for the 'Is Standard' (Select) field in DocType 'Report'
-#. Option for the 'Attending' (Select) field in DocType 'Event'
+#. Option for the 'Organizer's Attendance' (Select) field in DocType 'Event'
 #. Option for the 'Attending' (Select) field in DocType 'Event Participants'
 #. Option for the 'Require Trusted Certificate' (Select) field in DocType 'LDAP
 #. Settings'
@@ -21018,7 +21028,7 @@ msgstr "Aucune entrée pour l'utilisateur {0} n'a été trouvée dans LDAP!"
 msgid "No Filters Set"
 msgstr "Aucun filtre défini"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:346
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:401
 msgid "No Google Calendar Event to sync."
 msgstr "Aucun événement Google Agenda à synchroniser."
 
@@ -22428,7 +22438,7 @@ msgstr "Seul l'administrateur peut supprimer un type de document standard."
 msgid "Only the assignee can complete this to-do."
 msgstr "Seul la personne assignée peut compléter cette to-do."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:274
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py:282
 #, python-brace-format
 msgid "Only the first {0} documents were checked this run."
 msgstr "Seuls les {0} premiers documents ont été vérifiés lors de cette exécution."
@@ -23700,8 +23710,8 @@ msgid "Phones"
 msgstr "Téléphones"
 
 #: frappe/public/js/frappe/form/print_utils.js:87
-#: frappe/public/js/frappe/views/reports/report_view.js:1701
-#: frappe/public/js/frappe/views/reports/report_view.js:1704
+#: frappe/public/js/frappe/views/reports/report_view.js:1695
+#: frappe/public/js/frappe/views/reports/report_view.js:1698
 msgid "Pick Columns"
 msgstr "Choisir des colonnes"
 
@@ -24053,7 +24063,7 @@ msgstr "Veuillez enregistrer le document avant de retirer l'attribution"
 msgid "Please save the form before previewing the message"
 msgstr "Veuillez enregistrer le formulaire avant de prévisualiser le message"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1853
+#: frappe/public/js/frappe/views/reports/report_view.js:1847
 msgid "Please save the report first"
 msgstr "Veuillez d'abord enregistrer le rapport"
 
@@ -24610,7 +24620,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/calendar/calendar.js:223
 #: frappe/public/js/frappe/views/reports/query_report.js:1970
-#: frappe/public/js/frappe/views/reports/report_view.js:1663
+#: frappe/public/js/frappe/views/reports/report_view.js:1657
 #: frappe/public/js/frappe/views/treeview.js:561
 #: frappe/www/printview.html:20
 msgid "Print"
@@ -26572,7 +26582,7 @@ msgstr "Le rapport a expiré"
 msgid "Report updated successfully"
 msgstr "Rapport mis à jour avec succès"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1483
+#: frappe/public/js/frappe/views/reports/report_view.js:1477
 msgid "Report was not saved (there were errors)"
 msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 
@@ -27624,7 +27634,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:188
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
 #: frappe/public/js/frappe/views/reports/query_report.js:2152
-#: frappe/public/js/frappe/views/reports/report_view.js:1870
+#: frappe/public/js/frappe/views/reports/report_view.js:1864
 #: frappe/public/js/frappe/views/workspace/workspace.js:363
 #: frappe/public/js/frappe/widgets/base_widget.js:151
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
@@ -27638,8 +27648,8 @@ msgstr "Enregistrer"
 msgid "Save Anyway"
 msgstr "Enregistrer malgré tout"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1514
-#: frappe/public/js/frappe/views/reports/report_view.js:1877
+#: frappe/public/js/frappe/views/reports/report_view.js:1508
+#: frappe/public/js/frappe/views/reports/report_view.js:1871
 msgid "Save As"
 msgstr "Enregistrer Sous"
 
@@ -27937,7 +27947,7 @@ msgstr "Les documents scellés ne peuvent pas être supprimés"
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:595
 #: frappe/public/js/frappe/ui/toolbar/search.js:49
 #: frappe/public/js/frappe/ui/toolbar/search.js:68
-#: frappe/public/js/frappe/views/reports/report_view.js:1750
+#: frappe/public/js/frappe/views/reports/report_view.js:1744
 #: frappe/templates/includes/search_template.html:26
 msgid "Search"
 msgstr "Rechercher"
@@ -28286,7 +28296,7 @@ msgstr "Sélectionner"
 #: frappe/public/js/frappe/list/list_view.js:902
 #: frappe/public/js/frappe/list/list_view.js:969
 #: frappe/public/js/frappe/views/file/file_view.js:357
-#: frappe/public/js/frappe/views/reports/report_view.js:1738
+#: frappe/public/js/frappe/views/reports/report_view.js:1732
 msgid "Select All"
 msgstr "Tout sélectionner"
 
@@ -29368,7 +29378,7 @@ msgid "Setup > User Permissions"
 msgstr "Configuration > Autorisations utilisateur"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2014
-#: frappe/public/js/frappe/views/reports/report_view.js:1848
+#: frappe/public/js/frappe/views/reports/report_view.js:1842
 msgid "Setup Auto Email"
 msgstr "Configuration Auto Email"
 
@@ -29695,7 +29705,7 @@ msgstr "Afficher le Titre"
 msgid "Show Title in Link Fields"
 msgstr "Afficher le titre dans les champs de lien"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1653
+#: frappe/public/js/frappe/views/reports/report_view.js:1647
 msgid "Show Totals"
 msgstr "Afficher les Totaux"
 
@@ -30254,7 +30264,7 @@ msgstr "Certaines des fonctionnalités peuvent ne pas fonctionner dans votre nav
 msgid "Something went wrong"
 msgstr "Quelque chose s'est mal passé"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:92
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:101
 #, python-brace-format
 msgid "Something went wrong during the token generation. Click on {0} to generate a new one."
 msgstr "Une erreur a empêché la génération du jeton. Veuillez cliquer sur {0} pour en générer un nouveau"
@@ -30715,7 +30725,7 @@ msgstr "Intervale de temps"
 #: frappe/public/js/frappe/list/list_view.js:755
 #: frappe/public/js/frappe/list/list_view.js:2660
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:89
-#: frappe/public/js/frappe/views/reports/report_view.js:1083
+#: frappe/public/js/frappe/views/reports/report_view.js:1077
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json
 #: frappe/workflow/doctype/workflow_action/workflow_action.json
@@ -31339,7 +31349,7 @@ msgstr "Synchronisez les événements de Google comme étant publics"
 msgid "Sync on Migrate"
 msgstr "Synchroniser lors de la migration"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:281
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:324
 msgid "Sync token was invalid and has been reset. Retry syncing."
 msgstr "Le jeton de synchronisation était invalide et a été réinitialisé. Veuillez relancer la synchronisation."
 
@@ -33377,7 +33387,7 @@ msgstr "Aujourd'hui"
 msgid "Toggle Awesomebar"
 msgstr "Afficher/masquer la barre de recherche"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1697
+#: frappe/public/js/frappe/views/reports/report_view.js:1691
 msgid "Toggle Chart"
 msgstr "Afficher/Cacher le graphique"
 
@@ -33529,7 +33539,7 @@ msgstr "Sujet"
 #: frappe/public/js/frappe/form/templates/form_links.html:28
 #: frappe/public/js/frappe/views/reports/print_grid.html:52
 #: frappe/public/js/frappe/views/reports/query_report.js:1426
-#: frappe/public/js/frappe/views/reports/report_view.js:1678
+#: frappe/public/js/frappe/views/reports/report_view.js:1672
 msgid "Total"
 msgstr "Total"
 
@@ -33602,11 +33612,11 @@ msgstr "Nombre total d'e-mails à synchroniser dans le processus de synchronisat
 msgid "Total:"
 msgstr "Total :"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1378
+#: frappe/public/js/frappe/views/reports/report_view.js:1372
 msgid "Totals"
 msgstr "Totaux"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1353
+#: frappe/public/js/frappe/views/reports/report_view.js:1347
 msgid "Totals Row"
 msgstr "Ligne de totaux"
 
@@ -33728,7 +33738,7 @@ msgstr "Traduire les données"
 msgid "Translate Link Fields"
 msgstr "Traduire les champs de liens"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1793
+#: frappe/public/js/frappe/views/reports/report_view.js:1787
 msgid "Translate values"
 msgstr "Traduire les valeurs"
 
@@ -34293,7 +34303,7 @@ msgstr "Requête SQL non sécurisée"
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:9
 #: frappe/public/js/frappe/data_import/data_exporter.js:172
 #: frappe/public/js/frappe/form/controls/multicheck.js:196
-#: frappe/public/js/frappe/views/reports/report_view.js:1739
+#: frappe/public/js/frappe/views/reports/report_view.js:1733
 msgid "Unselect All"
 msgstr "Tout déselectionner"
 
@@ -34941,7 +34951,7 @@ msgstr "Restriction utilisateur"
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
 #: frappe/public/js/frappe/views/reports/query_report.js:2140
-#: frappe/public/js/frappe/views/reports/report_view.js:1896
+#: frappe/public/js/frappe/views/reports/report_view.js:1890
 msgid "User Permissions"
 msgstr "Restrictions utilisateur"
 
@@ -36648,7 +36658,7 @@ msgstr "Jaune"
 
 #. Option for the 'Standard' (Select) field in DocType 'Page'
 #. Option for the 'Is Standard' (Select) field in DocType 'Report'
-#. Option for the 'Attending' (Select) field in DocType 'Event'
+#. Option for the 'Organizer's Attendance' (Select) field in DocType 'Event'
 #. Option for the 'Attending' (Select) field in DocType 'Event Participants'
 #. Option for the 'Require Trusted Certificate' (Select) field in DocType 'LDAP
 #. Settings'
@@ -38445,12 +38455,12 @@ msgstr "Tableau de bord : {0}"
 msgid "{0} Fields"
 msgstr "Champs de: {0}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:342
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:397
 #, python-brace-format
 msgid "{0} Google Calendar Events synced, {1} failed and will be retried."
 msgstr "{0} événements Google Agenda synchronisés, {1} ont échoué et seront réessayés."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:350
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:405
 #, python-brace-format
 msgid "{0} Google Calendar Events synced."
 msgstr "{0} événements Google Agenda synchronisés."
@@ -38872,7 +38882,7 @@ msgid "{0} is between {1}"
 msgstr "{0} est entre {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:901
-#: frappe/public/js/frappe/views/reports/report_view.js:1594
+#: frappe/public/js/frappe/views/reports/report_view.js:1588
 #, python-brace-format
 msgid "{0} is between {1} and {2}"
 msgstr "{0} est entre {1} et {2}"
@@ -38895,36 +38905,36 @@ msgstr "{0} est désactivé"
 msgid "{0} is enabled"
 msgstr "{0} est activé"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1563
+#: frappe/public/js/frappe/views/reports/report_view.js:1557
 #, python-brace-format
 msgid "{0} is equal to {1}"
 msgstr "{0} est égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:882
-#: frappe/public/js/frappe/views/reports/report_view.js:1583
+#: frappe/public/js/frappe/views/reports/report_view.js:1577
 #, python-brace-format
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} est supérieur ou égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:872
-#: frappe/public/js/frappe/views/reports/report_view.js:1573
+#: frappe/public/js/frappe/views/reports/report_view.js:1567
 #, python-brace-format
 msgid "{0} is greater than {1}"
 msgstr "{0} est supérieur à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:887
-#: frappe/public/js/frappe/views/reports/report_view.js:1588
+#: frappe/public/js/frappe/views/reports/report_view.js:1582
 #, python-brace-format
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} est inférieur ou égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:877
-#: frappe/public/js/frappe/views/reports/report_view.js:1578
+#: frappe/public/js/frappe/views/reports/report_view.js:1572
 #, python-brace-format
 msgid "{0} is less than {1}"
 msgstr "{0} est inférieur à {1}"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1613
+#: frappe/public/js/frappe/views/reports/report_view.js:1607
 #, python-brace-format
 msgid "{0} is like {1}"
 msgstr "{0} est comme {1}"
@@ -39027,24 +39037,24 @@ msgid "{0} is not an ancestor of {1}"
 msgstr "{0} n'est pas un ancêtre de {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:859
-#: frappe/public/js/frappe/views/reports/report_view.js:1568
+#: frappe/public/js/frappe/views/reports/report_view.js:1562
 #, python-brace-format
 msgid "{0} is not equal to {1}"
 msgstr "{0} n'est pas égal à {1}"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1615
+#: frappe/public/js/frappe/views/reports/report_view.js:1609
 #, python-brace-format
 msgid "{0} is not like {1}"
 msgstr "{0} n'est pas comme {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:863
-#: frappe/public/js/frappe/views/reports/report_view.js:1609
+#: frappe/public/js/frappe/views/reports/report_view.js:1603
 #, python-brace-format
 msgid "{0} is not one of {1}"
 msgstr "{0} n'est pas dans {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:893
-#: frappe/public/js/frappe/views/reports/report_view.js:1619
+#: frappe/public/js/frappe/views/reports/report_view.js:1613
 #, python-brace-format
 msgid "{0} is not set"
 msgstr "{0} n'est pas défini"
@@ -39065,7 +39075,7 @@ msgid "{0} is on or before {1}"
 msgstr "{0} est égal ou avant {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:861
-#: frappe/public/js/frappe/views/reports/report_view.js:1602
+#: frappe/public/js/frappe/views/reports/report_view.js:1596
 #, python-brace-format
 msgid "{0} is one of {1}"
 msgstr "{0} est dans {1}"
@@ -39085,13 +39095,13 @@ msgid "{0} is required."
 msgstr "{0} est obligatoire."
 
 #: frappe/public/js/frappe/form/controls/link.js:890
-#: frappe/public/js/frappe/views/reports/report_view.js:1618
+#: frappe/public/js/frappe/views/reports/report_view.js:1612
 #, python-brace-format
 msgid "{0} is set"
 msgstr "{0} est défini"
 
 #: frappe/public/js/frappe/form/controls/link.js:914
-#: frappe/public/js/frappe/views/reports/report_view.js:1597
+#: frappe/public/js/frappe/views/reports/report_view.js:1591
 #, python-brace-format
 msgid "{0} is within {1}"
 msgstr "{0} est inclus dans {1}"

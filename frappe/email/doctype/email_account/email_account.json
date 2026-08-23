@@ -788,6 +788,11 @@
    "role": "Inbox User"
   },
   {
+   "read": 1,
+   "role": "All",
+   "select": 1
+  },
+  {
    "role": "Report Manager",
    "select": 1
   }

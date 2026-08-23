@@ -827,6 +827,20 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   all eleven fork entries with it (Mode A; also "Scheduled Job Type", which has no upstream
   entry either). Restored + `# @dokos` block comment on the group. Guarded as a pair,
   registrations + the callables they name.
+- Currency, Email Account, Dashboard Chart Source, Web Template, Domain and Help Category      -> HERE (TestDokosSelectGrantPort
+  each carry a fork-specific permission/meta row with no `@dokos` marker (DocType JSON has          PreservesFixtures)
+  no comment syntax): Currency and Email Account each grant a broad `{"role": "All", ...}`
+  read (Email Account also `select`); Dashboard Chart Source and Web Template set
+  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Domain's `title_field`
+  stays "title" (the `title` field itself is fork-retained, upstream dropped it); Help
+  Category keeps `make_attachments_public`, its `links` connection to Help Article, and the
+  "list" icon. Upstream #42014 ("grant select on link targets to roles that need them") is a
+  small incremental diff on each file (a handful of new `select`-only permission rows), but
+  the port applied it as a whole-file re-export of each fixture's *current upstream* content
+  instead — silently replacing every one of the rows above with upstream's narrower/absent
+  version (Mode A: no marker to grep, nothing throws, `bench migrate` succeeds). Restored all
+  six fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
+  `select` grants.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -1041,7 +1055,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   query_report.py      -> TestDokosRunCustomColumnsParsing
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
-                          TestDokosAdministrationSurfaceRoles
+                          TestDokosAdministrationSurfaceRoles,
+                          TestDokosSelectGrantPortPreservesFixtures
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
@@ -1152,6 +1167,7 @@ from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
+	TestDokosSelectGrantPortPreservesFixtures,
 )
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
@@ -1229,6 +1245,7 @@ __all__ = [
 	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
+	"TestDokosSelectGrantPortPreservesFixtures",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSidebarEntryVisibility",

@@ -109,23 +109,7 @@
   },
   {
    "read": 1,
-   "role": "Accounts Manager"
-  },
-  {
-   "read": 1,
-   "role": "Accounts User"
-  },
-  {
-   "read": 1,
-   "role": "Sales User"
-  },
-  {
-   "read": 1,
-   "role": "Purchase User"
-  },
-  {
-   "role": "Desk User",
-   "select": 1
+   "role": "All"
   }
  ],
  "row_format": "Dynamic",

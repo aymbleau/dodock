@@ -302,3 +302,112 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
 			"get_workspaces() short-circuits is_permitted() for that role by design.",
 		)
+
+
+class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
+	"""Upstream PR #42014 ("grant select on link targets to roles that need them") was ported
+
+	as a whole-file re-export of seven core DocType JSON fixtures instead of the small
+	incremental diff upstream shipped (+7/-2 domain.json, +5/-1 email_account.json, +7/-2
+	currency.json, +11/-2 help_category.json, +7/-2 dashboard_chart_source.json/web_template.json).
+	Every one of those files carries dokos-only permission/meta rows with no `@dokos` marker
+	(DocType JSON has no comment syntax), so the whole-file swap silently replaced dokos's fixture
+	with upstream's current one instead of layering the two new `select` rows on top:
+
+	- Currency and Email Account each had a broad `{"role": "All", ...}` row (any desk user can
+	  read a currency, or select an email account sender) — dropped and replaced by narrower
+	  named-role rows lifted verbatim from upstream's *current* file, which has never carried
+	  dokos's broad grant.
+	- Dashboard Chart Source and Web Template each had `"translated_doctype": 1` (`# @dokos` in
+	  frappe/client.py, frappe/desk/search.py — governs whether Link/search results are shown
+	  translated) — silently dropped, since upstream has no such flag.
+	- Domain kept its `title` field but the whole-file swap flipped `title_field` from "title" to
+	  "domain" (upstream dropped the `title` field itself in a separate, unported commit) —
+	  Domain records would display the raw domain string as their title instead of the custom one.
+	- Help Category lost `make_attachments_public`, its `links` entry to Help Article, and its
+	  icon reverted from "list" to the old bootstrap-era "icon-list" class.
+
+	Restored each dropped row/field while keeping the two genuine `select` grants the upstream PR
+	intended, so a future "resync this DocType with upstream" cannot silently repeat the collapse.
+	"""
+
+	@staticmethod
+	def _fixture(relative_path):
+		import json
+		import os
+
+		return json.load(open(os.path.join(frappe.get_app_path("frappe"), relative_path)))
+
+	def test_currency_keeps_broad_all_role_read(self):
+		fixture = self._fixture("geo/doctype/currency/currency.json")
+		roles = {row["role"]: row for row in fixture["permissions"]}
+		self.assertIn(
+			"All",
+			roles,
+			"@dokos: Currency lost its broad `All` read row — any desk user could read a "
+			"currency before the #42014 port whole-file-swapped this fixture for upstream's "
+			"narrower, named-role version.",
+		)
+		self.assertEqual(roles["All"].get("read"), 1)
+
+	def test_email_account_keeps_broad_all_role_read_select(self):
+		fixture = self._fixture("email/doctype/email_account/email_account.json")
+		roles = {row["role"]: row for row in fixture["permissions"]}
+		self.assertIn(
+			"All",
+			roles,
+			"@dokos: Email Account lost its broad `All` read+select row — the #42014 port "
+			"whole-file-swapped this fixture for upstream's Report-Manager-only version.",
+		)
+		self.assertEqual(roles["All"].get("read"), 1)
+		self.assertEqual(roles["All"].get("select"), 1)
+
+	def test_dashboard_chart_source_keeps_translated_doctype(self):
+		fixture = self._fixture("desk/doctype/dashboard_chart_source/dashboard_chart_source.json")
+		self.assertEqual(
+			fixture.get("translated_doctype"),
+			1,
+			"@dokos: Dashboard Chart Source lost `translated_doctype` — Link/search results for "
+			"this DocType stop rendering translated (frappe/client.py, frappe/desk/search.py).",
+		)
+
+	def test_web_template_keeps_translated_doctype(self):
+		fixture = self._fixture("website/doctype/web_template/web_template.json")
+		self.assertEqual(
+			fixture.get("translated_doctype"),
+			1,
+			"@dokos: Web Template lost `translated_doctype` — Link/search results for this "
+			"DocType stop rendering translated (frappe/client.py, frappe/desk/search.py).",
+		)
+
+	def test_domain_title_field_stays_on_the_title_field(self):
+		fixture = self._fixture("core/doctype/domain/domain.json")
+		fieldnames = {f["fieldname"] for f in fixture["fields"]}
+		self.assertIn("title", fieldnames, "the `title` field itself must still exist")
+		self.assertEqual(
+			fixture.get("title_field"),
+			"title",
+			'@dokos: Domain\'s `title_field` was flipped to "domain" while the `title` field '
+			"is still present — the document title in the desk would show the raw domain "
+			"string instead of the user-entered title.",
+		)
+
+	def test_help_category_keeps_cover_image_customization(self):
+		fixture = self._fixture("website/doctype/help_category/help_category.json")
+		self.assertEqual(
+			fixture.get("make_attachments_public"),
+			1,
+			"@dokos: Help Category lost `make_attachments_public`.",
+		)
+		link_doctypes = {link.get("link_doctype") for link in fixture.get("links", [])}
+		self.assertIn(
+			"Help Article",
+			link_doctypes,
+			"@dokos: Help Category lost its `links` connection to Help Article.",
+		)
+		self.assertEqual(
+			fixture.get("icon"),
+			"list",
+			"@dokos: Help Category's icon reverted from the fork's \"list\" to upstream's "
+			'stale "icon-list" bootstrap class.',
+		)

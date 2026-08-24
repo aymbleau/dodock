@@ -527,8 +527,15 @@
     position: relative;
 }
 
-.title-widget--read-only {
-    cursor: default;
+.title-input-label{
+  position: absolute;
+  top: 0px;
+  color: var(--neutral-white);
+  line-height: 22px;
+  z-index: 1;
+  pointer-events: none;
+  width: 100%;
+    text-align: center;
 }
 
 .title-widget--editable:hover .title-input-label {

@@ -535,6 +535,17 @@ Whitelisted-method type hints (upstream #37044, ported as dokos/dodock!10419)
   via classify_gcal_error() before acting — a rate-limited or otherwise transient error
   must never be read as "the event was deleted" and cancel a document that is still very
   much alive. Backported from develop.
+
+CSV export (configurable quoting)
+- frappe.utils.csvutils.QUOTE_MAP (# @dokos) backs the quoting= kwarg on to_csv() /            -> HERE
+  UnicodeWriter, a fork-only addition (origin d6b58d8347, "feat: Contextual translations",     (TestDokosCsvQuoteMap)
+  2020) that upstream frappe does not have. frappe/translate.py's PO/CSV export calls
+  to_csv(..., quoting="QUOTE_MINIMAL", ...), so it is load-bearing, not incidental. The
+  formula-injection-escaping backport (#42002/#41945) matched context around the QUOTE_MAP
+  dict literal and replaced it outright with the new FORMULA_TRIGGER_CHARS block instead of
+  inserting alongside it — UnicodeWriter.__init__'s `QUOTE_MAP.get(quoting)` call site
+  survived, so every to_csv()/UnicodeWriter() call (including the fork's own translate.py
+  export) raised NameError. Restored the dict + re-tagged.
 """
 
 import inspect
@@ -3985,3 +3996,40 @@ class TestDokosGoogleCalendarReconciliation(FrappeTestCase):
 			"@dokos: reconcile() must stop the batch - not raise, not keep charging through - "
 			"on a backoff-classified error rather than treating it as fatal or as 'gone'.",
 		)
+
+
+class TestDokosCsvQuoteMap(FrappeTestCase):
+	"""@dokos: to_csv() / UnicodeWriter must keep their configurable ``quoting=`` kwarg.
+
+	``QUOTE_MAP`` (origin d6b58d8347, "feat: Contextual translations") is a fork-only
+	addition — upstream frappe's ``to_csv``/``UnicodeWriter`` take no ``quoting`` argument
+	at all. ``frappe/translate.py`` relies on it for PO/CSV export
+	(``to_csv(output, quoting="QUOTE_MINIMAL", ...)``). The formula-injection-escaping
+	backport (#42002/#41945) replaced the ``QUOTE_MAP`` dict literal with its new
+	``FORMULA_TRIGGER_CHARS`` block instead of adding alongside it, while
+	``UnicodeWriter.__init__``'s ``QUOTE_MAP.get(quoting)`` call site was untouched —
+	NameError on every ``to_csv()`` / ``UnicodeWriter()`` call. This guard fails if
+	``QUOTE_MAP`` (or the kwarg it backs) is dropped again.
+	"""
+
+	def test_quote_map_backs_unicode_writer(self):
+		from frappe.utils.csvutils import QUOTE_MAP, UnicodeWriter
+
+		for name in ("QUOTE_NONNUMERIC", "QUOTE_ALL", "QUOTE_MINIMAL", "QUOTE_NONE"):
+			self.assertIn(
+				name,
+				QUOTE_MAP,
+				f"@dokos: csvutils.QUOTE_MAP must keep {name} — UnicodeWriter(quoting={name!r}) "
+				"resolves through it.",
+			)
+
+		# Without QUOTE_MAP this raises NameError before the csv.writer is even constructed.
+		writer = UnicodeWriter(quoting="QUOTE_MINIMAL")
+		self.assertEqual(writer.quoting, QUOTE_MAP["QUOTE_MINIMAL"])
+
+	def test_to_csv_honours_quoting_kwarg_like_translate_export(self):
+		from frappe.utils.csvutils import to_csv
+
+		# Mirrors frappe/translate.py's PO/CSV export call shape.
+		out = to_csv([["a", "b"], ["1", "2"]], quoting="QUOTE_MINIMAL", lineterminator="\n")
+		self.assertEqual(out, "a,b\n1,2\n")

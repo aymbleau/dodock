@@ -236,6 +236,20 @@ export function stepIcon(name) {
 	return STEP_ICONS[name] ?? "tool";
 }
 
+// Leading row icons for the built-in tools; extension tools get the generic wrench.
+const STEP_ICONS = {
+	read_file: "file-text",
+	grep: "search",
+	bash: "terminal",
+	edit: "edit-3",
+	write: "file-plus",
+	websearch: "globe",
+};
+
+export function stepIcon(name) {
+	return STEP_ICONS[name] ?? "tool";
+}
+
 export function humanizeToolName(name) {
 	const words = String(name ?? "")
 		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")

@@ -102,10 +102,12 @@
 				color: hsla(51 3.1% 43.7%/100%);
 			}
 		}
+	}
 
-		.filter-button.btn-primary-light {
-			--btn-shadow: 0 0 0 0px transparent !important;
-		}
+	// @dokos: has-active-filters has no upstream counterpart; replaces the old
+	// btn-primary-light shadow reset for the same reason.
+	.page-form .filter-button.has-active-filters {
+		--btn-shadow: 0 0 0 0px transparent !important;
 	}
 
 	// ── List View Actions ─────────────────────────────────────────────────────

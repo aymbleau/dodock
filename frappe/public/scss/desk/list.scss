@@ -624,20 +624,38 @@ input.list-header-checkbox {
 
 	.filter-selector .btn-group {
 		margin: var(--margin-xs);
-
-		.filter-label {
-			display: inline-block;
-			font-weight: 600;
-			color: var(--text-color);
-			background-color: var(--control-bg);
-			min-width: 21px;
-			border-radius: 22px;
-			margin-left: 6px;
-		}
 	}
 
-	.filter-button.btn-primary-light {
+	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
+	// Filters persist across sessions, so "some are on" has to read at a glance —
+	// a tinted button carrying a count, not just a label change.
+	.filter-selector .filter-button.has-active-filters {
 		z-index: 1;
+		background-color: var(--filter-active-bg);
+		border: 1px solid var(--filter-active-border);
+		color: var(--filter-active-fg);
+
+		&:hover,
+		&:active {
+			background-color: var(--filter-active-bg);
+			color: var(--filter-active-fg);
+		}
+
+		.filter-icon {
+			--icon-stroke: var(--filter-active-fg);
+		}
+
+		.filter-count {
+			display: inline-block;
+			min-width: 18px;
+			margin-left: 6px;
+			padding: 0 5px;
+			border-radius: 22px;
+			background-color: var(--filter-active-fg);
+			color: var(--filter-active-bg);
+			font-variant-numeric: tabular-nums;
+			@include get_textstyle("xs", "semibold");
+		}
 	}
 
 	.sort-selector {
@@ -672,6 +690,48 @@ input.list-header-checkbox {
 
 		.filter-selector {
 			margin: 0 0 0 auto;
+		}
+	}
+}
+
+// @dokos: no upstream counterpart. Names the filters narrowing the list, right above it — the
+// toolbar cue alone is easy to walk past when the filters were restored from a session days ago.
+.list-filter-banner {
+	display: flex;
+	align-items: center;
+	gap: var(--margin-xs);
+	margin-bottom: var(--margin-sm);
+	padding: var(--padding-xs) var(--padding-sm);
+	border: 1px solid var(--filter-active-border);
+	border-radius: var(--radius);
+	background-color: var(--filter-active-bg);
+	color: var(--filter-active-fg);
+	@include get_textstyle("sm", "regular");
+
+	.filter-banner-icon {
+		display: flex;
+		flex-shrink: 0;
+		--icon-stroke: var(--filter-active-fg);
+	}
+
+	.filter-banner-text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.btn.filter-banner-clear {
+		flex-shrink: 0;
+		background-color: transparent;
+		border: 1px solid var(--filter-active-border);
+		color: var(--filter-active-fg);
+
+		&:hover,
+		&:active {
+			background-color: var(--filter-active-border);
+			color: var(--filter-active-fg);
 		}
 	}
 }

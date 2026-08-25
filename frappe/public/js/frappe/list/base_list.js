@@ -342,6 +342,7 @@ frappe.views.BaseList = class BaseList {
 				this.hide_sidebar,
 				this.setup_filter_area,
 				this.setup_sort_selector,
+				this.setup_filter_banner, // @dokos: see setup_filter_banner()
 				this.setup_result_container_area,
 				this.setup_result_area,
 				this.setup_no_result_area,
@@ -381,6 +382,50 @@ frappe.views.BaseList = class BaseList {
 
 	on_sort_change() {
 		this.refresh();
+	}
+
+	/**
+	 * Filters survive across sessions, so a list opened days later can silently show a
+	 * fraction of its rows. The banner spells out what is narrowing the list, right above it.
+	 *
+	 * @dokos: no upstream Frappe counterpart.
+	 */
+	setup_filter_banner() {
+		if (this.hide_filters) return;
+
+		this.$filter_banner = $(`
+			<div class="list-filter-banner hidden">
+				<span class="filter-banner-icon">${frappe.utils.icon("funnel", "sm")}</span>
+				<span class="filter-banner-text"></span>
+				<button class="btn btn-xs filter-banner-clear">${__("Clear filters")}</button>
+			</div>
+		`).appendTo(this.$frappe_list);
+
+		this.$filter_banner
+			.find(".filter-banner-clear")
+			.on("click", () => this.filter_area.clear());
+	}
+
+	// @dokos: fills in the filter banner set up above; no upstream counterpart.
+	render_filter_banner() {
+		if (!this.$filter_banner) return;
+
+		this.filter_area.filter_list.update_filter_button();
+
+		const applied_filters = this.filter_area.get_applied_filter_labels();
+		this.$filter_banner.toggleClass("hidden", applied_filters.length === 0);
+		if (!applied_filters.length) return;
+
+		const shown = applied_filters.slice(0, FILTER_BANNER_MAX_LABELS);
+		const remaining = applied_filters.length - shown.length;
+		const summary = remaining
+			? __("{0} and {1} more", [shown.join(", "), remaining])
+			: shown.join(", ");
+
+		this.$filter_banner
+			.find(".filter-banner-text")
+			.text(__("Filtered by {0}", [summary]))
+			.attr("title", applied_filters.join("\n"));
 	}
 
 	/**
@@ -585,6 +630,8 @@ frappe.views.BaseList = class BaseList {
 
 	refresh() {
 		let args = this.get_call_args();
+		// rendered before the throttle below, since the banner tracks the filters, not the data
+		this.render_filter_banner(); // @dokos: see render_filter_banner()
 		if (this.no_change(args)) {
 			// console.log('throttled');
 			return Promise.resolve();
@@ -700,6 +747,10 @@ frappe.views.BaseList = class BaseList {
 	}
 };
 
+// @dokos: caps the filter banner's inline label count; no upstream counterpart.
+// Beyond a few, the banner stops being readable at a glance — the rest go in its tooltip.
+const FILTER_BANNER_MAX_LABELS = 3;
+
 class FilterArea {
 	constructor(list_view) {
 		this.list_view = list_view;
@@ -776,6 +827,34 @@ class FilterArea {
 		let standard_filters = this.get_standard_filters();
 
 		return filters.concat(standard_filters).uniqBy(JSON.stringify);
+	}
+
+	/**
+	 * Human-readable description of every filter narrowing the list, e.g. "Status = Overdue".
+	 *
+	 * @dokos: feeds the filter banner above; no upstream Frappe counterpart.
+	 */
+	get_applied_filter_labels() {
+		const from_filter_popover = this.filter_list.filters
+			.filter((filter) => filter.field)
+			.filter((filter) => filter.get_selected_value() != null)
+			.map((filter) => filter.get_filter_button_text());
+
+		const fields_dict = this.list_view.page.fields_dict;
+		const from_standard_filters = Object.keys(fields_dict)
+			.map((fieldname) => fields_dict[fieldname])
+			.filter((field) => field.get_value())
+			.map((field) => `${__(field.df.label)} = ${this.get_standard_filter_value(field)}`);
+
+		return from_filter_popover.concat(from_standard_filters);
+	}
+
+	// @dokos: feeds get_applied_filter_labels(); no upstream counterpart.
+	get_standard_filter_value(field) {
+		if (field.df.fieldtype === "Check") return __("Yes");
+
+		// text filters store their wildcards in the value; they are noise in a description
+		return String(field.get_value()).replace(/^%+|%+$/g, "");
 	}
 
 	set(filters) {
@@ -1468,10 +1547,13 @@ class FilterArea {
 						${frappe.utils.icon("funnel")}
 					</span>
 					<span class="button-label hidden-xs">
-					${__("Filter")}
-					<span>
+						${__("Filter")}
+					</span>
+					<!-- @dokos: filter-count pill has no upstream counterpart -->
+					<span class="filter-count hidden"></span>
 				</button>
-				<button class="btn btn-default btn-xs filter-x-button" title="${__("Clear all filters")}">
+				<!-- @dokos: starting hidden has no upstream counterpart -->
+				<button class="btn btn-default btn-xs filter-x-button hidden" title="${__("Clear all filters")}">
 					<span class="filter-icon button-icon">
 						${frappe.utils.icon("x")}
 					</span>

@@ -128,24 +128,36 @@ frappe.ui.FilterGroup = class {
 		this.on_change();
 	}
 
+	// @dokos: upstream just swaps the button label; the active-tint, count pill and
+	// filter-banner sync below have no upstream counterpart.
 	update_filter_button() {
 		if (!this.filter_button) return;
 
-		const filters_applied = this.filters.length > 0;
-		const button_label = filters_applied
-			? this.filters.length > 1
-				? __("{0} filters", [this.filters.length])
-				: __("{0} filter", [this.filters.length])
+		const count = this.filters.length;
+		const filters_applied = count > 0;
+		const button_title = filters_applied
+			? count > 1
+				? __("{0} filters", [count])
+				: __("{0} filter", [count])
 			: __("Filter");
 
-		this.filter_button
-			.toggleClass("btn-default", !filters_applied)
-			.toggleClass("btn-primary-light", filters_applied);
-
+		// the count stays in its own pill so the button keeps a stable width
+		this.filter_button.toggleClass("has-active-filters", filters_applied);
 		this.filter_button.find(".filter-icon").toggleClass("active", filters_applied);
+		this.filter_button
+			.find(".filter-count")
+			.text(filters_applied ? count : "")
+			.toggleClass("hidden", !filters_applied);
+		this.filter_button.attr("title", button_title);
 
-		this.filter_button.find(".button-label").text(button_label);
-		this.filter_button.attr("title", button_label);
+		// the ✕ clears the standard filters too, so it has to show up for those as well
+		this.filter_x_button?.toggleClass("hidden", !this.has_applied_filters());
+	}
+
+	// @dokos: backs the filter-x-button visibility above; no upstream counterpart.
+	has_applied_filters() {
+		const filter_area = this.base_list?.filter_area;
+		return (filter_area ? filter_area.get() : this.filters).length > 0;
 	}
 
 	set_filter_events() {

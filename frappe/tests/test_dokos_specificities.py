@@ -685,14 +685,20 @@ Printing (NF525 fiscal print certification, cover pages)
   cover_page fields from the stub; restored so the stub matches the (retained) doctype.
 
 Web Form (submission validation hook)
-- accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook
-  values and before save/insert. The base hook runs validate_mandatory(doc); the
-  **payments fork** overrides it (payment_webform.py) to set payment_gateway + run
+- accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
+  values and before save/insert. The base hook runs validate_mandatory(doc); the             behavioral hand-off -> HERE
+  **payments fork** overrides it (payment_webform.py) to set payment_gateway + run           (TestDokosWebFormValidateHookDispatch)
   validate_payment. The one-time-link port #39194 (commit 06dce5be73) rewrote accept()
   and dropped `web_form.webform_validate_doc(doc=doc)` while leaving the method defined ->
   web-form mandatory validation skipped, and paid web forms insert without their payment
   gateway while webform_accept_doc still redirects to payment. Restored + re-tagged with a
-  why-comment in web_form.py.
+  why-comment in web_form.py. #42051 ("validate submission in web forms") did it again:
+  it replaced validate_mandatory(doc) with a richer validate_submission(doc,
+  uploaded_fields=...) (also checks Data-field Email/Name/Phone/URL options, skips
+  mandatory-checking attach fields mid-upload) and rewired accept() to call it directly,
+  bypassing webform_validate_doc again. Restored by making webform_validate_doc delegate
+  to validate_submission and threading uploaded_fields through self.flags instead of a
+  new kwarg, so the payments override's `(self, doc)` signature never has to change.
 - The same #39194 rewrite reworked web_form.py's imports and dropped `Literal`            -> HERE (TestWebFormModuleImports)
   (from typing, used in the @dokos webform_accept_doc annotation) and `cstr` (from
   frappe.utils, used in get_full_route_string) while their call sites stayed -> F821 /
@@ -1064,7 +1070,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
-  web_form.py          -> TestWebFormModuleImports,
+  web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
@@ -1184,6 +1190,7 @@ from frappe.tests.dokos_specificities.translations import (
 	TestDokosTranslationContextKey,
 )
 from frappe.tests.dokos_specificities.web_form import (
+	TestDokosWebFormValidateHookDispatch,
 	TestWebFormModuleImports,
 )
 
@@ -1263,6 +1270,7 @@ __all__ = [
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
+	"TestDokosWebFormValidateHookDispatch",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",

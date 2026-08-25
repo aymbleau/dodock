@@ -934,7 +934,15 @@ def get_context(context):
 		return permitted_attachments
 
 	def webform_validate_doc(self, doc) -> None:  # @dokos
-		self.validate_mandatory(doc)
+		# @dokos: dispatch point the payments fork overrides
+		# (payment_webform.PaymentWebForm.webform_validate_doc) to set payment_gateway
+		# and run validate_payment before delegating here via super(). Do not drop this
+		# call site from accept() -- upstream has removed it twice now (#39194, #42051),
+		# most recently in favour of calling validate_submission() directly, which
+		# silently bypasses the payments override. uploaded_fields is handed off via
+		# self.flags rather than a parameter here, so this signature never has to
+		# change (and can't break the payments override's own `(self, doc)` signature).
+		self.validate_submission(doc, uploaded_fields=self.flags.uploaded_fields)
 
 	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
 		return doc.run_method("on_webform_save", webform=self)
@@ -1026,7 +1034,8 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 			if meta.has_field(fieldname):
 				doc.set(fieldname, value)
 
-	web_form.validate_submission(doc, uploaded_fields={fieldname for fieldname, _ in files})
+	web_form.flags.uploaded_fields = {fieldname for fieldname, _ in files}
+	web_form.webform_validate_doc(doc=doc)
 
 	if doc.name:
 		if web_form_request:

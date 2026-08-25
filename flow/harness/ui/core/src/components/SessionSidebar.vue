@@ -290,6 +290,24 @@ function promptRename(s) {
 	});
 }
 
+function sessionActions(s) {
+	return [
+		{ label: "Rename", icon: "lucide-pen", onClick: () => promptRename(s) },
+		{ label: "Delete", icon: "lucide-trash-2", theme: "red", onClick: () => confirmDelete(s) },
+	];
+}
+
+function promptRename(s) {
+	dialog.prompt({
+		title: "Rename chat",
+		fields: [
+			{ name: "title", label: "Name", defaultValue: flow.sessionTitle(s), required: true },
+		],
+		confirmLabel: "Rename",
+		onConfirm: ({ values }) => flow.renameSession(s.session_id, values.title.trim()),
+	});
+}
+
 // dialog.confirm, not dialog.danger: danger's red theme injects a header
 // icon; the destructive styling lives on the action button instead
 function confirmDelete(s) {
@@ -306,6 +324,32 @@ function confirmDelete(s) {
 			},
 		],
 	});
+}
+
+const DEFAULT_WIDTH = 288;
+const clampWidth = (w) => Math.min(420, Math.max(224, w));
+const width = ref(clampWidth(flow.state.prefs.sidebarWidth ?? DEFAULT_WIDTH));
+
+function resetWidth() {
+	width.value = DEFAULT_WIDTH;
+	flow.setSidebarWidth(DEFAULT_WIDTH);
+}
+
+function startResize(event) {
+	event.preventDefault();
+	const handle = event.currentTarget;
+	handle.setPointerCapture(event.pointerId);
+	const startX = event.clientX;
+	const startWidth = width.value;
+	const move = (e) => (width.value = clampWidth(startWidth + e.clientX - startX));
+	const up = (e) => {
+		handle.releasePointerCapture(e.pointerId);
+		handle.removeEventListener("pointermove", move);
+		handle.removeEventListener("pointerup", up);
+		flow.setSidebarWidth(width.value);
+	};
+	handle.addEventListener("pointermove", move);
+	handle.addEventListener("pointerup", up);
 }
 
 const DEFAULT_WIDTH = 288;

@@ -110,6 +110,7 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 
 	--placeholder-color: var(--gray-700);
 
+	// @dokos: active filters have no upstream counterpart.
 	// ponytail: raw ramp steps, not the --surface-/--ink-/--outline- aliases the light theme
 	// uses — those only flip under `.dark`, which the desk never sets (it sets [data-theme]).
 	// Switch to --surface-blue-2 / --outline-blue-3 / --ink-blue-9 once colors.css matches

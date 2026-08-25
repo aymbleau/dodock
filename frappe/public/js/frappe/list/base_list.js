@@ -338,7 +338,7 @@ frappe.views.BaseList = class BaseList {
 				this.hide_sidebar,
 				this.setup_filter_area,
 				this.setup_sort_selector,
-				this.setup_filter_banner,
+				this.setup_filter_banner, // @dokos: see setup_filter_banner()
 				this.setup_result_container_area,
 				this.setup_result_area,
 				this.setup_no_result_area,
@@ -384,7 +384,7 @@ frappe.views.BaseList = class BaseList {
 	 * Filters survive across sessions, so a list opened days later can silently show a
 	 * fraction of its rows. The banner spells out what is narrowing the list, right above it.
 	 *
-	 * @dokos: the banner and its rendering below have no upstream Frappe counterpart.
+	 * @dokos: no upstream Frappe counterpart.
 	 */
 	setup_filter_banner() {
 		if (this.hide_filters) return;
@@ -402,6 +402,7 @@ frappe.views.BaseList = class BaseList {
 			.on("click", () => this.filter_area.clear());
 	}
 
+	// @dokos: fills in the filter banner set up above; no upstream counterpart.
 	render_filter_banner() {
 		if (!this.$filter_banner) return;
 
@@ -629,7 +630,7 @@ frappe.views.BaseList = class BaseList {
 	refresh() {
 		let args = this.get_call_args();
 		// rendered before the throttle below, since the banner tracks the filters, not the data
-		this.render_filter_banner();
+		this.render_filter_banner(); // @dokos: see render_filter_banner()
 		if (this.no_change(args)) {
 			// console.log('throttled');
 			return Promise.resolve();
@@ -736,7 +737,8 @@ frappe.views.BaseList = class BaseList {
 	}
 };
 
-// beyond a few, the banner stops being readable at a glance — the rest go in its tooltip
+// @dokos: caps the filter banner's inline label count; no upstream counterpart.
+// Beyond a few, the banner stops being readable at a glance — the rest go in its tooltip.
 const FILTER_BANNER_MAX_LABELS = 3;
 
 class FilterArea {
@@ -837,6 +839,7 @@ class FilterArea {
 		return from_filter_popover.concat(from_standard_filters);
 	}
 
+	// @dokos: feeds get_applied_filter_labels(); no upstream counterpart.
 	get_standard_filter_value(field) {
 		if (field.df.fieldtype === "Check") return __("Yes");
 
@@ -1541,8 +1544,10 @@ class FilterArea {
 					<span class="button-label hidden-xs">
 						${__("Filter")}
 					</span>
+					<!-- @dokos: filter-count pill has no upstream counterpart -->
 					<span class="filter-count hidden"></span>
 				</button>
+				<!-- @dokos: starting hidden has no upstream counterpart -->
 				<button class="btn btn-default btn-xs filter-x-button hidden" title="${__("Clear all filters")}">
 					<span class="filter-icon button-icon">
 						${frappe.utils.icon("es-small-close")}

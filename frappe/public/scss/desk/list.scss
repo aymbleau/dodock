@@ -581,6 +581,7 @@ input.list-header-checkbox {
 		margin: var(--margin-xs);
 	}
 
+	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
 	// Filters persist across sessions, so "some are on" has to read at a glance —
 	// a tinted button carrying a count, not just a label change.
 	.filter-selector .filter-button.has-active-filters {
@@ -622,8 +623,8 @@ input.list-header-checkbox {
 	}
 }
 
-// Names the filters narrowing the list, right above it — the toolbar cue alone is easy to
-// walk past when the filters were restored from a session days ago.
+// @dokos: no upstream counterpart. Names the filters narrowing the list, right above it — the
+// toolbar cue alone is easy to walk past when the filters were restored from a session days ago.
 .list-filter-banner {
 	display: flex;
 	align-items: center;

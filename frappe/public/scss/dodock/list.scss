@@ -104,6 +104,8 @@
 		}
 	}
 
+	// @dokos: has-active-filters has no upstream counterpart; replaces the old
+	// btn-primary-light shadow reset for the same reason.
 	.page-form .filter-button.has-active-filters {
 		--btn-shadow: 0 0 0 0px transparent !important;
 	}

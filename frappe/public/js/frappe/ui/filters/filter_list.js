@@ -152,6 +152,7 @@ frappe.ui.FilterGroup = class {
 		this.filter_x_button?.toggleClass("hidden", !this.has_applied_filters());
 	}
 
+	// @dokos: backs the filter-x-button visibility above; no upstream counterpart.
 	has_applied_filters() {
 		const filter_area = this.base_list?.filter_area;
 		return (filter_area ? filter_area.get() : this.filters).length > 0;

@@ -1463,12 +1463,9 @@ def fmt_money(
 
 	if precision is None:
 		currency_precision = frappe.db.get_default("currency_precision")
-		if currency_precision is not None and currency_precision != "":  # @dokos
-			precision = cint(currency_precision)
-		else:
-			float_precision = frappe.db.get_default("float_precision")
-			if float_precision is not None and float_precision != "":  # @dokos
-				precision = cint(float_precision)
+		# an explicit precision of 0 must be honoured, not treated the same as
+		# "not set" (cint(0) is falsy, so `... or None` would discard it)
+		precision = cint(currency_precision) if currency_precision not in (None, "") else None
 
 	if precision is None:
 		precision = number_format.precision

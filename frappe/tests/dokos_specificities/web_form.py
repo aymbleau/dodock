@@ -6,7 +6,9 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+import json
 
+import frappe
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -34,3 +36,75 @@ class TestWebFormModuleImports(FrappeTestCase):
 			source,
 			"web_form.py must call frappe.render_template (bare render_template is undefined here).",
 		)
+
+
+class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
+	"""@dokos: accept() must dispatch through webform_validate_doc -- the hook the
+	payments fork overrides (payment_webform.PaymentWebForm) to set payment_gateway
+	and run validate_payment. Upstream #39194 and #42051 both rewrote accept() to call
+	validate_mandatory()/validate_submission() directly instead, which silently skips
+	the payments override. This also guards the uploaded_fields hand-off through
+	self.flags: webform_validate_doc's signature could not grow an uploaded_fields
+	kwarg without breaking the payments override's own `def webform_validate_doc(self,
+	doc):` signature, so a future refactor could plausibly "simplify" the hand-off away.
+	"""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.web_form = frappe.get_doc(
+			{
+				"doctype": "Web Form",
+				"title": "_Test Dokos Validate Hook Web Form",
+				"route": "test-dokos-validate-hook-web-form",
+				"doc_type": "Event",
+				"module": "Website",
+				"published": 1,
+				"login_required": 0,
+				"allow_multiple": 1,
+				"web_form_fields": [
+					{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
+					{"fieldname": "description", "fieldtype": "Text", "label": "Description", "reqd": 1},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(
+			frappe.delete_doc, "Web Form", self.web_form.name, force=True, ignore_permissions=True
+		)
+
+	def test_accept_dispatches_through_webform_validate_doc(self):
+		from frappe.website.doctype.web_form.web_form import WebForm, accept
+
+		calls = []
+		original = WebForm.webform_validate_doc
+
+		def spy(self, doc):
+			calls.append(doc)
+			return original(self, doc)
+
+		WebForm.webform_validate_doc = spy
+		self.addCleanup(setattr, WebForm, "webform_validate_doc", original)
+
+		doc = {
+			"doctype": "Event",
+			"subject": "_Test Dokos Hook Event",
+			"description": "some description",
+			"starts_on": "2014-09-09",
+		}
+		accept(web_form=self.web_form.name, data=json.dumps(doc))
+
+		self.assertTrue(
+			calls,
+			"accept() must call webform_validate_doc() -- the dispatch point the payments "
+			"fork overrides. Calling validate_submission()/validate_mandatory() directly "
+			"bypasses it.",
+		)
+
+	def test_uploaded_fields_hand_off_via_flags(self):
+		doc = frappe.new_doc("Event")
+		doc.subject = "_Test Dokos Hand Off Event"
+
+		self.web_form.flags.uploaded_fields = None
+		self.assertRaises(frappe.ValidationError, self.web_form.webform_validate_doc, doc)
+
+		self.web_form.flags.uploaded_fields = {"description"}
+		self.web_form.webform_validate_doc(doc)

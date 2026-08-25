@@ -128,6 +128,8 @@ frappe.ui.FilterGroup = class {
 		this.on_change();
 	}
 
+	// @dokos: upstream just swaps the button label; the active-tint, count pill and
+	// filter-banner sync below have no upstream counterpart.
 	update_filter_button() {
 		if (!this.filter_button) return;
 

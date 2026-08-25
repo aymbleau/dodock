@@ -387,6 +387,8 @@ frappe.views.BaseList = class BaseList {
 	/**
 	 * Filters survive across sessions, so a list opened days later can silently show a
 	 * fraction of its rows. The banner spells out what is narrowing the list, right above it.
+	 *
+	 * @dokos: the banner and its rendering below have no upstream Frappe counterpart.
 	 */
 	setup_filter_banner() {
 		if (this.hide_filters) return;
@@ -827,6 +829,8 @@ class FilterArea {
 
 	/**
 	 * Human-readable description of every filter narrowing the list, e.g. "Status = Overdue".
+	 *
+	 * @dokos: feeds the filter banner above; no upstream Frappe counterpart.
 	 */
 	get_applied_filter_labels() {
 		const from_filter_popover = this.filter_list.filters

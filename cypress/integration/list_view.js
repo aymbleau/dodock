@@ -53,15 +53,18 @@ context("List View", () => {
 			])
 		);
 
-		// only the first three are named; the rest stay in the title so the line can't run away
+		// only the first three are named; the rest stay in the title so the line can't run away.
+		// Popover filters lead, being the ones with no visible control on the page.
 		cy.get(".list-filter-banner .filter-banner-text")
 			.should("be.visible")
+			.and("contain", "Reference Type = User")
 			.and("contain", "Status = Open")
 			.and("contain", "and 1 more")
-			.and("not.contain", "Reference Type")
+			.and("not.contain", "Description")
 			.and("have.attr", "title")
-			.and("contain", "Reference Type = User");
+			.and("contain", "Description = a");
 
+		// standard filters narrow the list too, so the pill has to count them
 		cy.get(".filter-selector .filter-button .filter-count").should("contain", "4");
 
 		cy.get(".list-filter-banner .filter-banner-clear").click();

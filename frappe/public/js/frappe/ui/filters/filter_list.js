@@ -131,7 +131,7 @@ frappe.ui.FilterGroup = class {
 	update_filter_button() {
 		if (!this.filter_button) return;
 
-		const count = this.filters.length;
+		const count = this.get_applied_filter_count();
 		const filters_applied = count > 0;
 		const button_title = filters_applied
 			? count > 1
@@ -148,14 +148,14 @@ frappe.ui.FilterGroup = class {
 			.toggleClass("hidden", !filters_applied);
 		this.filter_button.attr("title", button_title);
 
-		// the ✕ clears the standard filters too, so it has to show up for those as well
-		this.filter_x_button?.toggleClass("hidden", !this.has_applied_filters());
+		this.filter_x_button?.toggleClass("hidden", !filters_applied);
 	}
 
-	// @dokos: backs the filter-x-button visibility above; no upstream counterpart.
-	has_applied_filters() {
+	// @dokos: standard filters live outside this FilterGroup but narrow the list just the
+	// same, so the button has to count them too. No upstream counterpart.
+	get_applied_filter_count() {
 		const filter_area = this.base_list?.filter_area;
-		return (filter_area ? filter_area.get() : this.filters).length > 0;
+		return (filter_area ? filter_area.get() : this.filters).length;
 	}
 
 	set_filter_events() {

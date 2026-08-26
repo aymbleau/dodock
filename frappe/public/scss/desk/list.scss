@@ -581,6 +581,14 @@ input.list-header-checkbox {
 		margin: var(--margin-xs);
 	}
 
+	// @dokos: no upstream counterpart. The ✕ is hidden rather than removed, so bootstrap
+	// still treats it as the group's last child and flattens the Filter button's right
+	// edge against nothing.
+	.filter-selector .btn-group:has(> .filter-x-button.hidden) .filter-button {
+		border-top-right-radius: var(--border-radius);
+		border-bottom-right-radius: var(--border-radius);
+	}
+
 	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
 	// Filters persist across sessions, so "some are on" has to read at a glance —
 	// a tinted button carrying a count, not just a label change.

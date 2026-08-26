@@ -57,9 +57,12 @@
 
 	// @dokos: active filters have no upstream counterpart — one accent shared by the filter
 	// button and the banner above the list
+	// v5-backport: develop's --outline-blue-3 / --ink-blue-9 come from the Espresso
+	// CSS-token migration (#40139), not backported to v5's espresso/_colors.scss,
+	// which only defines this scale up to -3 — fall back to the closest v5 tokens.
 	--filter-active-bg: var(--surface-blue-2);
-	--filter-active-border: var(--outline-blue-3);
-	--filter-active-fg: var(--ink-blue-9);
+	--filter-active-border: var(--outline-blue-1);
+	--filter-active-fg: var(--ink-blue-3);
 
 	@include media-breakpoint-down(md) {
 		--checkbox-size: 18px;

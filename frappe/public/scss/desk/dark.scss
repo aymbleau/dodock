@@ -115,7 +115,9 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 	// uses — those only flip under `.dark`, which the desk never sets (it sets [data-theme]).
 	// Switch to --surface-blue-2 / --outline-blue-3 / --ink-blue-9 once colors.css matches
 	// the selector the theme switcher actually applies.
-	--filter-active-bg: var(--blue-950);
+	// v5-backport: --blue-950 doesn't exist in v5's espresso/_colors.scss (ramp stops at
+	// -900) — fall back to --blue-900.
+	--filter-active-bg: var(--blue-900);
 	--filter-active-border: var(--blue-800);
 	--filter-active-fg: var(--blue-300);
 

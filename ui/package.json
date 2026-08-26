@@ -79,6 +79,7 @@
   "vuedraggable": "^4.1.0"
  },
  "peerDependencies": {
+  "@tiptap/core": "^3.26.0",
   "@vueuse/core": ">=10.4.1",
   "frappe-ui": ">=1.0.0-beta.16",
   "reka-ui": "^2.0.0",

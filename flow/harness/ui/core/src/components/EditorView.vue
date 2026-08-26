@@ -311,6 +311,12 @@ watch(
 	(sid) => editor?.updateOptions({ readOnly: !sid })
 );
 
+// before a session exists the explorer is a browser: files open read-only
+watch(
+	() => flow.state.sessionId,
+	(sid) => editor?.updateOptions({ readOnly: !sid })
+);
+
 // the diff twin: same lifecycle, whole-file view with the session's changes
 watch([diffEl, () => workspace.value.open, showDiffHost], async ([el, open, needed]) => {
 	if (el && open && needed && !diffEditor) {

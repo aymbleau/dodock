@@ -62,3 +62,48 @@ class TestDokosCoverPages(FrappeTestCase):
 				f"@dokos: Print Format must keep the `{fieldname}` field — print_utils reads it "
 				"to prepend/append cover pages to generated PDFs.",
 			)
+
+	def test_get_pdf_accepts_cover_argument(self):
+		"""ft-pr-41867's lazy-import pass dropped `cover` from get_pdf's signature while the
+		body still built ``CoverPages(cover)`` unconditionally — every caller (print_utils'
+		`# @dokos: Cover pages` block passes ``cover=...``) raised
+		``TypeError: get_pdf() got an unexpected keyword argument 'cover'``.
+		"""
+		from frappe.utils.pdf import get_pdf
+
+		pdf = get_pdf("<p>@dokos cover pages guard</p>", cover=None)
+		self.assertTrue(pdf)
+
+	def test_cover_pages_read_renders_attached_pdf(self):
+		"""Same port also left `CoverPages.read()` calling `PdfReader` with no import in
+		scope (the module-level `from pypdf import ... PdfWriter, errors` was dropped and
+		no local import was added here) — NameError the first time a Cover Page is actually
+		configured with an attachment.
+		"""
+		import io
+
+		from pypdf import PdfReader, PdfWriter
+
+		from frappe.utils.pdf import CoverPages
+
+		buffer = io.BytesIO()
+		writer = PdfWriter()
+		writer.add_blank_page(width=72, height=72)
+		writer.write(buffer)
+
+		file_doc = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": "dokos_cover_page_guard.pdf",
+				"content": buffer.getvalue(),
+			}
+		).insert()
+		self.addCleanup(file_doc.delete)
+
+		cover_page = frappe.get_doc(
+			{"doctype": "Cover Page", "cover_page_name": "@dokos guard", "cover_page": file_doc.file_url}
+		).insert()
+		self.addCleanup(cover_page.delete)
+
+		reader = CoverPages(None).read(cover_page.name)
+		self.assertIsInstance(reader, PdfReader)

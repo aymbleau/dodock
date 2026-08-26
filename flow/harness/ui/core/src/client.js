@@ -217,6 +217,9 @@ export class DaemonClient {
 	updateCustomProvider(providerId, config) {
 		return this.request("PUT", `/providers/custom/${enc(providerId)}`, { body: config });
 	}
+	updateCustomProvider(providerId, config) {
+		return this.request("PUT", `/providers/custom/${enc(providerId)}`, { body: config });
+	}
 	saveProviderKey(providerId, key) {
 		return this.request("POST", `/providers/${enc(providerId)}/api-key`, { body: { key } });
 	}

@@ -108,6 +108,8 @@ const contextWindow = computed(() => flow.state.conversation.contextWindow ?? nu
 
 const workspaceOpen = computed(() => flow.state.workspace.open);
 
+const workspaceOpen = computed(() => flow.state.workspace.open);
+
 const theme = computed(() => flow.state.prefs.theme);
 function toggleTheme() {
 	flow.setTheme(theme.value === "dark" ? "light" : "dark");

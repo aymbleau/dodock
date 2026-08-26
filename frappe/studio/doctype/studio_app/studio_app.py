@@ -4,6 +4,9 @@ import json
 import os
 from urllib.parse import quote
 
+from studio.export import can_export, delete_folder, write_document_file
+from studio.realtime import publish_doc_change
+
 import frappe
 from frappe import _
 from frappe.utils import get_files_path
@@ -146,9 +149,6 @@ class StudioApp(WebsiteGenerator):
 		if not self.flags.in_insert and self.has_value_changed("is_standard") and not self.is_standard:
 			self.delete_app_folder()
 		publish_doc_change("Studio App", self.name, self.name)
-
-	def before_export(self, doc):
-		remove_null_fields(doc)
 
 	def on_trash(self):
 		for page in self.pages:

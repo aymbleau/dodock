@@ -7,7 +7,6 @@ from studio.export import (
 	can_export,
 	delete_folder,
 	parse_json,
-	remove_null_fields,
 	write_code_file,
 	write_document_file,
 )

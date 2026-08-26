@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-21 03:11+0000\n"
+"POT-Creation-Date: 2026-08-26 03:11+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -253,7 +253,7 @@ msgstr "\"Membres de l'Équipe\" ou \"Management\""
 msgid "\"amended_from\" field must be present to do an amendment."
 msgstr "Le champs \"amended_from\" doit être présent pour faire une modification"
 
-#: frappe/utils/csvutils.py:282
+#: frappe/utils/csvutils.py:314
 #, python-brace-format
 msgid "\"{0}\" is not a valid Google Sheets URL"
 msgstr "\"{0}\" n'est pas une URL Google Sheets valide"
@@ -5285,7 +5285,7 @@ msgstr "Campagne"
 msgid "Campaign Description (Optional)"
 msgstr "Description de la campagne (Optionnel)"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:415
+#: frappe/custom/doctype/custom_field/custom_field.py:417
 #, python-brace-format
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Impossible de renommer car la colonne {0} est déjà présente dans ce type de document."
@@ -5594,7 +5594,7 @@ msgstr "Impossible de faire correspondre la colonne {0} avec un champ"
 msgid "Cannot move row"
 msgstr "Ligne impossible à déplacer"
 
-#: frappe/utils/xlsxutils.py:151
+#: frappe/utils/xlsxutils.py:152
 msgid "Cannot register an empty XLSX style"
 msgstr "Impossible d'enregistrer un style XLSX vide"
 
@@ -7851,7 +7851,7 @@ msgstr "Documents personnalisés"
 msgid "Custom Field"
 msgstr "Champ personnalisé"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:226
+#: frappe/custom/doctype/custom_field/custom_field.py:228
 #, python-brace-format
 msgid "Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account."
 msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peut être supprimé que via le compte Administrateur"
@@ -7861,11 +7861,11 @@ msgstr "Le champ personnalisé {0} a été créé par l'administrateur et ne peu
 msgid "Custom Fields"
 msgstr "Champs personnalisés"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:282
+#: frappe/custom/doctype/custom_field/custom_field.py:284
 msgid "Custom Fields can only be added to a standard DocType."
 msgstr "Les champs personnalisés ne peuvent être ajoutés qu'aux types de document standards"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:279
+#: frappe/custom/doctype/custom_field/custom_field.py:281
 msgid "Custom Fields cannot be added to core DocTypes."
 msgstr "Les champs personnalisés ne peuvent pas être ajoutés aux types de document centraux"
 
@@ -7978,7 +7978,7 @@ msgstr "Barre Latérale Personnalisée"
 msgid "Custom Translation"
 msgstr "Traduction personnalisée"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:428
+#: frappe/custom/doctype/custom_field/custom_field.py:430
 #, python-brace-format
 msgid "Custom field renamed to {0} successfully."
 msgstr "Le champ personalisé a été renommé en {0}."
@@ -8862,7 +8862,7 @@ msgstr "Différé"
 #: frappe/public/js/frappe/form/toolbar.js:514
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:172
 #: frappe/public/js/frappe/views/calendar/event_popup.js:195
-#: frappe/public/js/frappe/views/reports/report_view.js:1878
+#: frappe/public/js/frappe/views/reports/report_view.js:1879
 #: frappe/public/js/frappe/views/treeview.js:366
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:162
 #: frappe/public/js/frappe/web_form/web_form_list.js:314
@@ -9079,7 +9079,7 @@ msgstr "Séparateur"
 msgid "Delimiter Options"
 msgstr "Options de délimiteur"
 
-#: frappe/utils/csvutils.py:90
+#: frappe/utils/csvutils.py:122
 msgid "Delimiter detection failed. Try to enable custom delimiters and adjust the delimiter options as per your data."
 msgstr "La détection automatique de délimiteur a échoué. Essayez d'activer les délimiteurs personnalisés et ajustez les options de délimiteurs en fonction de vos données."
 
@@ -12285,7 +12285,7 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/public/js/frappe/data_import/data_exporter.js:100
 #: frappe/public/js/frappe/data_import/data_exporter.js:255
 #: frappe/public/js/frappe/views/reports/query_report.js:2008
-#: frappe/public/js/frappe/views/reports/report_view.js:1758
+#: frappe/public/js/frappe/views/reports/report_view.js:1759
 #: frappe/public/js/frappe/widgets/chart_widget.js:346
 msgid "Export"
 msgstr "Exporter"
@@ -12335,11 +12335,11 @@ msgstr "Exporter le rapport : {0}"
 msgid "Export Type"
 msgstr "Type d'export"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1769
+#: frappe/public/js/frappe/views/reports/report_view.js:1770
 msgid "Export all matching rows?"
 msgstr "Exporter toutes les lignes correspondantes ?"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1779
+#: frappe/public/js/frappe/views/reports/report_view.js:1780
 #, python-brace-format
 msgid "Export all {0} rows?"
 msgstr "Exporter les {0} lignes ?"
@@ -12872,7 +12872,7 @@ msgstr "Le nom de champ appelé {0} doit exister pour permettre l'attribution au
 msgid "Fieldname is limited to 64 characters ({0})"
 msgstr "Le Nom du champ est limité à 64 caractères ({0})"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:201
+#: frappe/custom/doctype/custom_field/custom_field.py:203
 msgid "Fieldname not set for Custom Field"
 msgstr "Nom du Champ n'a pas été défini pour un Champ Personnalisé"
 
@@ -12964,15 +12964,15 @@ msgstr "Les champs séparés par une virgule (,) seront inclus dans la liste \"R
 msgid "Fieldtype"
 msgstr "Type de champ"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:197
-#, python-brace-format
-msgid "Fieldtype cannot be changed from {0} to {1}"
-msgstr "Le type de champ ne peut pas être changé de {0} à {1}"
-
 #: frappe/custom/doctype/customize_form/customize_form.py:595
 #, python-brace-format
 msgid "Fieldtype cannot be changed from {0} to {1} in row {2}"
 msgstr "Le type de champ ne peut pas être modifié de {0} à {1}, à la ligne {2}"
+
+#: frappe/custom/doctype/custom_field/custom_field.py:197
+#, python-brace-format
+msgid "Fieldtype of {0} in {1} cannot be changed from {2} to {3}"
+msgstr "Le type de champ {0} dans {1} ne peut pas être modifié de {2} en {3}"
 
 #. Name of a DocType
 #. Option for the 'Select List View' (Select) field in DocType 'Form Tour'
@@ -13049,7 +13049,7 @@ msgstr "Fichier supprimé"
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
 
-#: frappe/utils/csvutils.py:35
+#: frappe/utils/csvutils.py:67
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
@@ -13238,7 +13238,7 @@ msgstr "Filtres sauvegardés"
 msgid "Filters will be accessible via <code>filters</code>. <br><br>Send output as <code>result = [result]</code>, or for old style <code>data = [columns], [result]</code>"
 msgstr "Les filtres seront accessibles via <code>filtres</code>. <br><br>Envoyez le résultat sous la forme <code>result = [résultat]</code>, ou avec l'ancien style <code>data = [colonnes], [résultat]</code>"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1547
+#: frappe/public/js/frappe/views/reports/report_view.js:1548
 msgid "Filters:"
 msgstr "Filtres:"
 
@@ -14488,11 +14488,11 @@ msgstr "Services Google"
 msgid "Google Settings"
 msgstr "Paramètres Google"
 
-#: frappe/utils/csvutils.py:261
+#: frappe/utils/csvutils.py:293
 msgid "Google Sheets URL is invalid or not publicly accessible."
 msgstr "L'URL Google Sheets est invalide ou non accessible publiquement"
 
-#: frappe/utils/csvutils.py:268
+#: frappe/utils/csvutils.py:300
 #, python-brace-format
 msgid "Google Sheets URL must end with \"gid={number}\". Copy and paste the URL from the browser address bar and try again."
 msgstr "Les URL Google Sheets doivent se terminer par \"gid={numéro}\". Copiez et collez l'URL depuis la barre d'URL du navigateur et réessayez."
@@ -15215,10 +15215,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2274
-#: frappe/tests/test_dokos_specificities.py:2292
-#: frappe/tests/test_dokos_specificities.py:2296
-#: frappe/tests/test_dokos_specificities.py:2312
+#: frappe/tests/test_dokos_specificities.py:2285
+#: frappe/tests/test_dokos_specificities.py:2303
+#: frappe/tests/test_dokos_specificities.py:2307
+#: frappe/tests/test_dokos_specificities.py:2323
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -16291,7 +16291,7 @@ msgstr "Détails de connexion incomplets"
 msgid "Incorrect Configuration"
 msgstr "Configuration incorrecte"
 
-#: frappe/utils/csvutils.py:270
+#: frappe/utils/csvutils.py:302
 msgid "Incorrect URL"
 msgstr "URL incorrecte"
 
@@ -16416,12 +16416,12 @@ msgstr "Insérer au-dessus"
 msgid "Insert After"
 msgstr "Insérer après"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:256
+#: frappe/custom/doctype/custom_field/custom_field.py:258
 #, python-brace-format
 msgid "Insert After cannot be set as {0}"
 msgstr "Insérer après ne peut être défini en tant que {0}"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:250
+#: frappe/custom/doctype/custom_field/custom_field.py:252
 #, python-brace-format
 msgid "Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist"
 msgstr "Insérer Après le champ '{0}' mentionné dans un Champ Personnalisé '{1}', avec l'étiquette '{2}', n'existe pas"
@@ -16648,8 +16648,8 @@ msgstr "Expression \"mandatory_depends_on\" invalide"
 msgid "Invalid Action"
 msgstr "Action non valide"
 
-#: frappe/utils/csvutils.py:45
-#: frappe/utils/csvutils.py:294
+#: frappe/utils/csvutils.py:77
+#: frappe/utils/csvutils.py:326
 msgid "Invalid CSV Format"
 msgstr "Format CSV Invalide"
 
@@ -16817,8 +16817,8 @@ msgstr "Transition invalide"
 
 #: frappe/core/doctype/file/file.py:309
 #: frappe/public/js/frappe/widgets/widget_dialog.js:617
-#: frappe/utils/csvutils.py:262
-#: frappe/utils/csvutils.py:283
+#: frappe/utils/csvutils.py:294
+#: frappe/utils/csvutils.py:315
 msgid "Invalid URL"
 msgstr "URL invalide"
 
@@ -20685,7 +20685,7 @@ msgstr "Nouveau format d'impression"
 msgid "New Quick List"
 msgstr "Nouvelle liste rapide"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1504
+#: frappe/public/js/frappe/views/reports/report_view.js:1505
 msgid "New Report name"
 msgstr "Nom du nouveau rapport"
 
@@ -21599,7 +21599,7 @@ msgstr "Non renseigné"
 msgid "Not Used"
 msgstr "Non utilisé"
 
-#: frappe/utils/csvutils.py:115
+#: frappe/utils/csvutils.py:147
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Valeurs Séparées par des Virgules non valides (Fichier CSV)"
 
@@ -22188,7 +22188,7 @@ msgstr "Le décalage doit être un entier non négatif"
 msgid "Old Password"
 msgstr "Ancien Mot De Passe"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:417
+#: frappe/custom/doctype/custom_field/custom_field.py:419
 msgid "Old and new fieldnames are same."
 msgstr "Les anciens et nouveaux noms de champs sont les mêmes"
 
@@ -23710,8 +23710,8 @@ msgid "Phones"
 msgstr "Téléphones"
 
 #: frappe/public/js/frappe/form/print_utils.js:87
-#: frappe/public/js/frappe/views/reports/report_view.js:1695
-#: frappe/public/js/frappe/views/reports/report_view.js:1698
+#: frappe/public/js/frappe/views/reports/report_view.js:1696
+#: frappe/public/js/frappe/views/reports/report_view.js:1699
 msgid "Pick Columns"
 msgstr "Choisir des colonnes"
 
@@ -24063,7 +24063,7 @@ msgstr "Veuillez enregistrer le document avant de retirer l'attribution"
 msgid "Please save the form before previewing the message"
 msgstr "Veuillez enregistrer le formulaire avant de prévisualiser le message"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1847
+#: frappe/public/js/frappe/views/reports/report_view.js:1848
 msgid "Please save the report first"
 msgstr "Veuillez d'abord enregistrer le rapport"
 
@@ -24620,7 +24620,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/calendar/calendar.js:223
 #: frappe/public/js/frappe/views/reports/query_report.js:1970
-#: frappe/public/js/frappe/views/reports/report_view.js:1657
+#: frappe/public/js/frappe/views/reports/report_view.js:1658
 #: frappe/public/js/frappe/views/treeview.js:561
 #: frappe/www/printview.html:20
 msgid "Print"
@@ -26582,7 +26582,7 @@ msgstr "Le rapport a expiré"
 msgid "Report updated successfully"
 msgstr "Rapport mis à jour avec succès"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1477
+#: frappe/public/js/frappe/views/reports/report_view.js:1478
 msgid "Report was not saved (there were errors)"
 msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 
@@ -27634,7 +27634,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:188
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
 #: frappe/public/js/frappe/views/reports/query_report.js:2152
-#: frappe/public/js/frappe/views/reports/report_view.js:1864
+#: frappe/public/js/frappe/views/reports/report_view.js:1865
 #: frappe/public/js/frappe/views/workspace/workspace.js:363
 #: frappe/public/js/frappe/widgets/base_widget.js:151
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
@@ -27648,8 +27648,8 @@ msgstr "Enregistrer"
 msgid "Save Anyway"
 msgstr "Enregistrer malgré tout"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1508
-#: frappe/public/js/frappe/views/reports/report_view.js:1871
+#: frappe/public/js/frappe/views/reports/report_view.js:1509
+#: frappe/public/js/frappe/views/reports/report_view.js:1872
 msgid "Save As"
 msgstr "Enregistrer Sous"
 
@@ -27947,7 +27947,7 @@ msgstr "Les documents scellés ne peuvent pas être supprimés"
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:595
 #: frappe/public/js/frappe/ui/toolbar/search.js:49
 #: frappe/public/js/frappe/ui/toolbar/search.js:68
-#: frappe/public/js/frappe/views/reports/report_view.js:1744
+#: frappe/public/js/frappe/views/reports/report_view.js:1745
 #: frappe/templates/includes/search_template.html:26
 msgid "Search"
 msgstr "Rechercher"
@@ -28296,7 +28296,7 @@ msgstr "Sélectionner"
 #: frappe/public/js/frappe/list/list_view.js:902
 #: frappe/public/js/frappe/list/list_view.js:969
 #: frappe/public/js/frappe/views/file/file_view.js:357
-#: frappe/public/js/frappe/views/reports/report_view.js:1732
+#: frappe/public/js/frappe/views/reports/report_view.js:1733
 msgid "Select All"
 msgstr "Tout sélectionner"
 
@@ -29378,7 +29378,7 @@ msgid "Setup > User Permissions"
 msgstr "Configuration > Autorisations utilisateur"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2014
-#: frappe/public/js/frappe/views/reports/report_view.js:1842
+#: frappe/public/js/frappe/views/reports/report_view.js:1843
 msgid "Setup Auto Email"
 msgstr "Configuration Auto Email"
 
@@ -29705,7 +29705,7 @@ msgstr "Afficher le Titre"
 msgid "Show Title in Link Fields"
 msgstr "Afficher le titre dans les champs de lien"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1647
+#: frappe/public/js/frappe/views/reports/report_view.js:1648
 msgid "Show Totals"
 msgstr "Afficher les Totaux"
 
@@ -31413,7 +31413,7 @@ msgstr "Système"
 msgid "System Console"
 msgstr "Console système"
 
-#: frappe/custom/doctype/custom_field/custom_field.py:413
+#: frappe/custom/doctype/custom_field/custom_field.py:415
 msgid "System Generated Fields can not be renamed"
 msgstr "Les champs générés par le système ne peuvent pas être renommés"
 
@@ -33387,7 +33387,7 @@ msgstr "Aujourd'hui"
 msgid "Toggle Awesomebar"
 msgstr "Afficher/masquer la barre de recherche"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1691
+#: frappe/public/js/frappe/views/reports/report_view.js:1692
 msgid "Toggle Chart"
 msgstr "Afficher/Cacher le graphique"
 
@@ -33539,7 +33539,7 @@ msgstr "Sujet"
 #: frappe/public/js/frappe/form/templates/form_links.html:28
 #: frappe/public/js/frappe/views/reports/print_grid.html:52
 #: frappe/public/js/frappe/views/reports/query_report.js:1426
-#: frappe/public/js/frappe/views/reports/report_view.js:1672
+#: frappe/public/js/frappe/views/reports/report_view.js:1673
 msgid "Total"
 msgstr "Total"
 
@@ -33612,11 +33612,11 @@ msgstr "Nombre total d'e-mails à synchroniser dans le processus de synchronisat
 msgid "Total:"
 msgstr "Total :"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1372
+#: frappe/public/js/frappe/views/reports/report_view.js:1373
 msgid "Totals"
 msgstr "Totaux"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1347
+#: frappe/public/js/frappe/views/reports/report_view.js:1348
 msgid "Totals Row"
 msgstr "Ligne de totaux"
 
@@ -33738,7 +33738,7 @@ msgstr "Traduire les données"
 msgid "Translate Link Fields"
 msgstr "Traduire les champs de liens"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1787
+#: frappe/public/js/frappe/views/reports/report_view.js:1788
 msgid "Translate values"
 msgstr "Traduire les valeurs"
 
@@ -34147,8 +34147,8 @@ msgstr "Impossible de charger : {0}"
 msgid "Unable to mark as seen"
 msgstr "Impossible de marquer comme vu"
 
-#: frappe/utils/csvutils.py:44
-#: frappe/utils/csvutils.py:293
+#: frappe/utils/csvutils.py:76
+#: frappe/utils/csvutils.py:325
 msgid "Unable to open attached file. Did you export it as CSV?"
 msgstr "Impossible d'ouvrir le fichier joint. L'avez-vous exporté au format CSV ?"
 
@@ -34266,7 +34266,7 @@ msgstr "Méthode d'arrondi inconnue: {}"
 msgid "Unknown User"
 msgstr "Utilisateur Inconnu"
 
-#: frappe/utils/csvutils.py:67
+#: frappe/utils/csvutils.py:99
 #, python-brace-format
 msgid "Unknown file encoding. Tried to use: {0}"
 msgstr "Encodage de fichier inconnu. A été essayé : {0}"
@@ -34303,7 +34303,7 @@ msgstr "Requête SQL non sécurisée"
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:9
 #: frappe/public/js/frappe/data_import/data_exporter.js:172
 #: frappe/public/js/frappe/form/controls/multicheck.js:196
-#: frappe/public/js/frappe/views/reports/report_view.js:1733
+#: frappe/public/js/frappe/views/reports/report_view.js:1734
 msgid "Unselect All"
 msgstr "Tout déselectionner"
 
@@ -34951,7 +34951,7 @@ msgstr "Restriction utilisateur"
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
 #: frappe/public/js/frappe/views/reports/query_report.js:2140
-#: frappe/public/js/frappe/views/reports/report_view.js:1890
+#: frappe/public/js/frappe/views/reports/report_view.js:1891
 msgid "User Permissions"
 msgstr "Restrictions utilisateur"
 
@@ -38882,7 +38882,7 @@ msgid "{0} is between {1}"
 msgstr "{0} est entre {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:901
-#: frappe/public/js/frappe/views/reports/report_view.js:1588
+#: frappe/public/js/frappe/views/reports/report_view.js:1589
 #, python-brace-format
 msgid "{0} is between {1} and {2}"
 msgstr "{0} est entre {1} et {2}"
@@ -38905,36 +38905,36 @@ msgstr "{0} est désactivé"
 msgid "{0} is enabled"
 msgstr "{0} est activé"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1557
+#: frappe/public/js/frappe/views/reports/report_view.js:1558
 #, python-brace-format
 msgid "{0} is equal to {1}"
 msgstr "{0} est égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:882
-#: frappe/public/js/frappe/views/reports/report_view.js:1577
+#: frappe/public/js/frappe/views/reports/report_view.js:1578
 #, python-brace-format
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} est supérieur ou égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:872
-#: frappe/public/js/frappe/views/reports/report_view.js:1567
+#: frappe/public/js/frappe/views/reports/report_view.js:1568
 #, python-brace-format
 msgid "{0} is greater than {1}"
 msgstr "{0} est supérieur à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:887
-#: frappe/public/js/frappe/views/reports/report_view.js:1582
+#: frappe/public/js/frappe/views/reports/report_view.js:1583
 #, python-brace-format
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} est inférieur ou égal à {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:877
-#: frappe/public/js/frappe/views/reports/report_view.js:1572
+#: frappe/public/js/frappe/views/reports/report_view.js:1573
 #, python-brace-format
 msgid "{0} is less than {1}"
 msgstr "{0} est inférieur à {1}"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1607
+#: frappe/public/js/frappe/views/reports/report_view.js:1608
 #, python-brace-format
 msgid "{0} is like {1}"
 msgstr "{0} est comme {1}"
@@ -39037,24 +39037,24 @@ msgid "{0} is not an ancestor of {1}"
 msgstr "{0} n'est pas un ancêtre de {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:859
-#: frappe/public/js/frappe/views/reports/report_view.js:1562
+#: frappe/public/js/frappe/views/reports/report_view.js:1563
 #, python-brace-format
 msgid "{0} is not equal to {1}"
 msgstr "{0} n'est pas égal à {1}"
 
-#: frappe/public/js/frappe/views/reports/report_view.js:1609
+#: frappe/public/js/frappe/views/reports/report_view.js:1610
 #, python-brace-format
 msgid "{0} is not like {1}"
 msgstr "{0} n'est pas comme {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:863
-#: frappe/public/js/frappe/views/reports/report_view.js:1603
+#: frappe/public/js/frappe/views/reports/report_view.js:1604
 #, python-brace-format
 msgid "{0} is not one of {1}"
 msgstr "{0} n'est pas dans {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:893
-#: frappe/public/js/frappe/views/reports/report_view.js:1613
+#: frappe/public/js/frappe/views/reports/report_view.js:1614
 #, python-brace-format
 msgid "{0} is not set"
 msgstr "{0} n'est pas défini"
@@ -39075,7 +39075,7 @@ msgid "{0} is on or before {1}"
 msgstr "{0} est égal ou avant {1}"
 
 #: frappe/public/js/frappe/form/controls/link.js:861
-#: frappe/public/js/frappe/views/reports/report_view.js:1596
+#: frappe/public/js/frappe/views/reports/report_view.js:1597
 #, python-brace-format
 msgid "{0} is one of {1}"
 msgstr "{0} est dans {1}"
@@ -39084,7 +39084,7 @@ msgstr "{0} est dans {1}"
 #: frappe/model/naming.py:242
 #: frappe/printing/doctype/print_format/print_format.py:111
 #: frappe/printing/doctype/print_format/print_format.py:114
-#: frappe/utils/csvutils.py:187
+#: frappe/utils/csvutils.py:219
 #, python-brace-format
 msgid "{0} is required"
 msgstr "{0} est requis"
@@ -39095,13 +39095,13 @@ msgid "{0} is required."
 msgstr "{0} est obligatoire."
 
 #: frappe/public/js/frappe/form/controls/link.js:890
-#: frappe/public/js/frappe/views/reports/report_view.js:1612
+#: frappe/public/js/frappe/views/reports/report_view.js:1613
 #, python-brace-format
 msgid "{0} is set"
 msgstr "{0} est défini"
 
 #: frappe/public/js/frappe/form/controls/link.js:914
-#: frappe/public/js/frappe/views/reports/report_view.js:1591
+#: frappe/public/js/frappe/views/reports/report_view.js:1592
 #, python-brace-format
 msgid "{0} is within {1}"
 msgstr "{0} est inclus dans {1}"
@@ -39192,7 +39192,7 @@ msgid "{0} must be none of {1}"
 msgstr "{0} ne doit pas être parmi {1}"
 
 #: frappe/model/document.py:2047
-#: frappe/utils/csvutils.py:192
+#: frappe/utils/csvutils.py:224
 #, python-brace-format
 msgid "{0} must be one of {1}"
 msgstr "{0} doit être parmi {1}"

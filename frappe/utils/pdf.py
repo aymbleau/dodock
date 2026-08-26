@@ -107,7 +107,7 @@ def pdf_footer_html(soup, head, content, styles, html_id, css, path=None):
 	)
 
 
-def get_pdf(html, options=None, output: "PdfWriter" | None = None):
+def get_pdf(html, options=None, output: "PdfWriter" | None = None, cover: "CoverPages.Spec" = None):
 	html = scrub_urls(html)
 	html, options = prepare_options(html, options)
 	cover_pages = CoverPages(cover)
@@ -525,6 +525,8 @@ class CoverPages:  # @dokos
 
 	def read(self, cover_page_name: str):
 		from contextlib import suppress
+
+		from pypdf import PdfReader
 
 		if not cover_page_name or not isinstance(cover_page_name, str):
 			return

@@ -32,7 +32,7 @@ vi.mock("frappe-ui", async (importOriginal) => ({
               "data-tab": tab.identity,
               "data-label": tab.label,
               onClick: () => emit("update:modelValue", index),
-            }),
+            })
           ),
           slots["tab-panel"]?.({
             tab: (props.tabs as any[])[props.modelValue ?? 0],
@@ -72,7 +72,7 @@ const LAYOUT: FormLayoutSchema = [
 function mount(
   doc: Ref<Record<string, any>>,
   tab: Ref<string>,
-  layout: Ref<FormLayoutSchema> = ref(LAYOUT),
+  layout: Ref<FormLayoutSchema> = ref(LAYOUT)
 ) {
   host = document.createElement("div");
   document.body.appendChild(host);
@@ -94,7 +94,7 @@ function mount(
               })
             : h("div");
       },
-    }),
+    })
   );
   app.mount(host);
 
@@ -108,7 +108,7 @@ function mount(
       const index = Number(
         host!
           .querySelector("[data-active-index]")!
-          .getAttribute("data-active-index"),
+          .getAttribute("data-active-index")
       );
       return triggers()[index]?.getAttribute("data-tab");
     },
@@ -150,11 +150,7 @@ describe("the reader keeps their place", () => {
     doc.value.extra = 1;
     await nextTick();
 
-    expect(strip.identities()).toEqual([
-      "organization",
-      "products",
-      "contacts",
-    ]);
+    expect(strip.identities()).toEqual(["organization", "products", "contacts"]);
     expect(strip.activeIdentity()).toBe("contacts");
   });
 
@@ -218,20 +214,20 @@ describe("the reader keeps their place", () => {
               "onUpdate:doc": (value: any) => (doc.value = value),
             });
         },
-      }),
+      })
     );
     app.mount(host);
 
     const identities = () =>
       [...host!.querySelectorAll("[data-tab]")].map((el) =>
-        el.getAttribute("data-tab"),
+        el.getAttribute("data-tab")
       );
     const activeIdentity = () =>
       identities()[
         Number(
           host!
             .querySelector("[data-active-index]")!
-            .getAttribute("data-active-index"),
+            .getAttribute("data-active-index")
         )
       ];
 
@@ -309,16 +305,14 @@ describe("the reader keeps their place", () => {
               "onUpdate:doc": (value: any) => (doc.value = value),
             });
         },
-      }),
+      })
     );
     app.mount(host);
 
     host.querySelector<HTMLElement>('[data-tab="contacts"]')!.click();
     await nextTick();
     expect(
-      host
-        .querySelector("[data-active-index]")!
-        .getAttribute("data-active-index"),
+      host.querySelector("[data-active-index]")!.getAttribute("data-active-index")
     ).toBe("2");
   });
 });
@@ -333,16 +327,12 @@ describe("a per-render tab override", () => {
   const overridden = (override: Record<string, any>) =>
     ref(
       LAYOUT.map((tab) =>
-        tab.name === "products" ? { ...tab, override } : tab,
-      ) as FormLayoutSchema,
+        tab.name === "products" ? { ...tab, override } : tab
+      ) as FormLayoutSchema
     );
 
   it("hides a tab the layout shows", async () => {
-    const strip = mount(
-      ref({ extra: 1 }),
-      ref(""),
-      overridden({ hidden: true }),
-    );
+    const strip = mount(ref({ extra: 1 }), ref(""), overridden({ hidden: true }));
 
     expect(strip.identities()).toEqual(["organization", "contacts"]);
   });
@@ -354,7 +344,7 @@ describe("a per-render tab override", () => {
     const strip = mount(
       ref({ extra: 0 }),
       ref(""),
-      overridden({ hidden: false }),
+      overridden({ hidden: false })
     );
 
     expect(strip.identities()).toEqual([

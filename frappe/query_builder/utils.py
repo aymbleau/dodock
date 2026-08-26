@@ -85,6 +85,7 @@ def mask_fields(
 	result: list[dict] | list[tuple],
 	as_dict: bool = True,
 	pluck: bool = False,
+	parent_doctype: str | None = None,
 ) -> list[dict] | list[tuple]:
 	"""Mask fields in the result based on the doctype's masked fields.
 
@@ -94,6 +95,8 @@ def mask_fields(
 		result: Query results as list of dicts or tuples
 		as_dict: Whether results are dictionaries (True) or tuples (False)
 		pluck: Whether results were plucked into a flat list of scalar values
+		parent_doctype: Parent DocType when querying a child table, used to
+			resolve role permissions for the `mask` permission type
 	Returns:
 		Result with masked field values applied based on user permissions
 	"""
@@ -142,7 +145,9 @@ def execute_query(query, *args, **kwargs):
 
 	if result and dt and fields:
 		as_dict = kwargs.get("as_dict", not kwargs.get("as_list", False))
-		result = mask_fields(dt, fields, result, as_dict=as_dict, pluck=kwargs.get("pluck", False))
+		result = mask_fields(
+			dt, fields, result, as_dict=as_dict, pluck=kwargs.get("pluck", False), parent_doctype=parent_dt
+		)
 
 	return result
 

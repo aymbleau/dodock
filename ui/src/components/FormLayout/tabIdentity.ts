@@ -41,7 +41,7 @@ function slug(label: string): string {
  * author wrote", `identity` is "what the strip addresses".
  */
 export function identifyTabs<T extends Pick<Tab, "name" | "label">>(
-  tabs: T[],
+  tabs: T[]
 ): (T & { identity: string })[] {
   const taken = new Set<string>();
   return tabs.map((tab, index) => {

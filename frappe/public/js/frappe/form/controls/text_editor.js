@@ -272,83 +272,21 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 		this.bind_events();
 		const toolbar = this.quill.getModule("toolbar");
 		toolbar.addHandler("table", this.handle_table_actions);
-		this.add_toolbar_tooltips(toolbar);
-		this.dress_toolbar_pickers(toolbar);
+		this.translate_toolbar_labels(toolbar);
 	}
 
-	dress_toolbar_pickers(toolbar) {
-		if (!toolbar?.container) return;
-		// swap quill's stock up/down caret for the app chevron. Text pickers
-		// only: icon and color pickers show the current selection as their
-		// label, so they have no caret. Quill never rewrites these labels
-		// after construction, so the swap sticks. A bare sprite reference,
-		// NOT frappe.utils.icon — the global .icon class carries
-		// margin: 0 auto, which floats the caret to the middle of the
-		// space-between label
-		toolbar.container
-			.querySelectorAll(
-				".ql-picker:not(.ql-icon-picker):not(.ql-color-picker) .ql-picker-label > svg"
-			)
-			.forEach((svg) => {
-				svg.outerHTML = `<svg class="ql-picker-caret" aria-hidden="true" stroke="currentColor" fill="none">
-					<use href="#icon-chevron-down"></use>
-				</svg>`;
-			});
-
-		// header picker → frappe-ui's "Text style" rows: an icon per level and
-		// "Paragraph" instead of "Normal". Labels ride quill's own data-label
-		// channel (its CSS renders attr(data-label) above the hardcoded
-		// 'Heading N' strings, and selectItem copies it to the label on every
-		// selection) — which also makes them translatable, unlike the stock
-		// ::before content
-		const sprite_icon = (name, attrs = "") =>
-			`<svg aria-hidden="true" stroke="currentColor" fill="none" ${attrs}>
-				<use href="#icon-${name}"></use>
-			</svg>`;
-		toolbar.container.querySelectorAll(".ql-picker.ql-header").forEach((picker) => {
-			picker.querySelectorAll(".ql-picker-item").forEach((item) => {
-				const level = item.getAttribute("data-value");
-				const is_heading = /^[1-6]$/.test(level || "");
-				item.setAttribute(
-					"data-label",
-					is_heading ? __("Heading {0}", [level]) : __("Paragraph")
-				);
-				item.insertAdjacentHTML(
-					"afterbegin",
-					sprite_icon(is_heading ? `heading-${level}` : "type")
-				);
-			});
-			// the label shows the selected level's ICON, not text: all seven
-			// ride in the label and CSS reveals the one matching the label's
-			// data-value, which quill keeps in sync on every selection
-			const label = picker.querySelector(".ql-picker-label");
-			if (label) {
-				const level_icons = ["p", "1", "2", "3", "4", "5", "6"]
-					.map((level) =>
-						sprite_icon(
-							level === "p" ? "type" : `heading-${level}`,
-							`class="ql-label-icon" data-level="${level}"`
-						)
-					)
-					.join("");
-				label.insertAdjacentHTML("afterbegin", level_icons);
-			}
-		});
-
-		// font size: a static icon label too — the ql-active chip signals a
-		// non-default size, the dropdown shows the value
-		toolbar.container
-			.querySelectorAll(".ql-picker.ql-size .ql-picker-label")
-			.forEach((label) => {
-				label.insertAdjacentHTML(
-					"afterbegin",
-					sprite_icon("a-large-small", 'class="ql-label-icon"')
-				);
-			});
-
-		// table picker: menu items ride the same data-label channel; the
-		// visible label rides data-title instead, since selectItem copies the
-		// clicked item's data-label onto the label
+	translate_toolbar_labels(toolbar) {
+		// picker labels are rendered from CSS content rules, which can't be translated;
+		// quill renders data-label (set here) in place of its hardcoded CSS labels
+		const header_labels = {
+			"": __("Normal"),
+			1: __("Heading 1"),
+			2: __("Heading 2"),
+			3: __("Heading 3"),
+			4: __("Heading 4"),
+			5: __("Heading 5"),
+			6: __("Heading 6"),
+		};
 		const table_labels = {
 			"insert-table": __("Insert Table"),
 			"insert-row-above": __("Insert Row Above"),
@@ -359,126 +297,18 @@ frappe.ui.form.ControlTextEditor = class ControlTextEditor extends frappe.ui.for
 			"delete-column": __("Delete Column"),
 			"delete-table": __("Delete Table"),
 		};
+		toolbar.container.querySelectorAll(".ql-header .ql-picker-item").forEach((item) => {
+			item.setAttribute("data-label", header_labels[item.dataset.value || ""]);
+		});
 		toolbar.container.querySelectorAll(".ql-table .ql-picker-item").forEach((item) => {
 			item.setAttribute("data-label", table_labels[item.dataset.value]);
 		});
 		toolbar.container
+			.querySelector(".ql-header .ql-picker-label")
+			?.setAttribute("data-label", header_labels[""]);
+		toolbar.container
 			.querySelector(".ql-table .ql-picker-label")
 			?.setAttribute("data-title", __("Table"));
-	}
-
-	add_toolbar_tooltips(toolbar) {
-		if (!toolbar?.container) return;
-
-		// title-attr fallback path only; the es tooltip renders combos itself
-		const shortcut_hint = (combo) =>
-			frappe.ui.keys?.get_shortcut_label
-				? ` (${frappe.ui.keys.get_shortcut_label(combo)})`
-				: "";
-
-		const tooltips = {
-			"button.ql-bold": { text: __("Bold"), shortcut: "ctrl+b" },
-			"button.ql-italic": { text: __("Italic"), shortcut: "ctrl+i" },
-			"button.ql-underline": { text: __("Underline"), shortcut: "ctrl+u" },
-			"button.ql-strike": __("Strikethrough"),
-			"button.ql-clean": __("Remove formatting"),
-			"button.ql-blockquote": __("Blockquote"),
-			"button.ql-code-block": __("Code block"),
-			"button.ql-link": __("Insert link"),
-			"button.ql-image": __("Insert image"),
-			"button.ql-video": __("Insert video"),
-			'button.ql-list[value="ordered"]': __("Numbered list"),
-			'button.ql-list[value="bullet"]': __("Bullet list"),
-			'button.ql-list[value="check"]': __("Task list"),
-			'button.ql-indent[value="+1"]': __("Increase indent"),
-			'button.ql-indent[value="-1"]': __("Decrease indent"),
-			'button.ql-script[value="sub"]': __("Subscript"),
-			'button.ql-script[value="super"]': __("Superscript"),
-			"button.ql-direction": __("Text direction"),
-			".ql-header .ql-picker-label": __("Text style"),
-			".ql-size .ql-picker-label": __("Font size"),
-			".ql-color .ql-picker-label": __("Text color"),
-			".ql-background .ql-picker-label": __("Background color"),
-			".ql-align .ql-picker-label": __("Alignment"),
-			".ql-table .ql-picker-label": __("Table"),
-		};
-
-		for (const [selector, tip] of Object.entries(tooltips)) {
-			const opts = typeof tip === "string" ? { text: tip } : tip;
-			toolbar.container.querySelectorAll(selector).forEach((el) => {
-				if (frappe.ui.tooltip) {
-					frappe.ui.tooltip(el, opts);
-				} else {
-					el.title = opts.text + (opts.shortcut ? shortcut_hint(opts.shortcut) : "");
-				}
-				// the buttons are icon-only — give them a name too
-				if (!el.getAttribute("aria-label")) {
-					el.setAttribute("aria-label", opts.text);
-				}
-			});
-		}
-	}
-
-	make_toolbar_from_template() {
-		// @dokos: Need to provide a HTML toolbar because of tooltips + translations.
-		const show_template = this.df?.options == "Template" ? true : false;
-		return $(
-			frappe.render_template("text_editor", {
-				...this.get_tooltips(),
-				showtemplate: show_template,
-				font_sizes: font_sizes,
-			})
-		)
-			.prependTo(this.input_area)
-			.get(0);
-	}
-
-	get_tooltips() {
-		// @dokos
-		return {
-			header: __("Text Size"),
-			size: __("Font Size"),
-			bold: __("Bold"),
-			italic: __("Add italic text <cmd+i>"),
-			underline: __("Underline"),
-			blockquote: __("Quote"),
-			codeblock: __("Code"),
-			link: __("Link"),
-			image: __("Image"),
-			orderedlist: __("Ordered list"),
-			bulletlist: __("Bullet list"),
-			checklist: __("Check list"),
-			align: __("Align"),
-			indent: __("Indent"),
-			table: __("Add a table"),
-			clean: __("Remove formatting"),
-			templateblot: __("Add a variable"),
-			direction: __("Direction"),
-			strike: __("Strike"),
-		};
-	}
-
-	make_template_editor() {
-		// @dokos: insert template blot
-		// race condition exists with rendering the icons in the blots
-		frappe.model.get_doctype_icons?.();
-
-		const toolbar = this.quill.getModule("toolbar");
-		toolbar.addHandler("template-blot", () => {
-			const inferred_doctype =
-				this.frm?.doc?.ref_doctype ||
-				this.frm?.doc?.reference_doctype ||
-				this.frm?.doc?.ref_dt ||
-				this.frm?.doc?.reference_dt;
-			if (!this.field_selector) {
-				this.field_selector = new TemplateFieldSelector({
-					default_doctype: inferred_doctype,
-					editor: this,
-				});
-			} else {
-				this.field_selector.make_dialog();
-			}
-		});
 	}
 
 	handle_table_actions(value) {

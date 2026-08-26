@@ -27,6 +27,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			const input = search_modal.find("#navbar-search").get(0);
 			setTimeout(() => input.focus(), 10);
 		});
+		search_modal.on("hide.bs.modal", () => {
+			this._hook_search_seq = (this._hook_search_seq || 0) + 1;
+		});
 
 		let search_modal_body = `<div class="align-baseline flex p-2 relative navbar-modal-wrapper">
 			<input
@@ -135,7 +138,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			item: function (item, term) {
 				const d = this.get_item(item.value);
 				let target = "#";
-				if (d.route) {
+				if (is_external_url(d.route) || is_in_app_path(d.route)) {
+					target = first_route(d.route);
+				} else if (d.route) {
 					target = frappe.router.make_url(
 						frappe.router.convert_from_standard_route(
 							frappe.router.get_route_from_arguments(
@@ -173,6 +178,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 				var txt = value.trim().replace(/\s\s+/g, " ");
 				var last_space = txt.lastIndexOf(" ");
 				me.global_results = [];
+				me._hook_search_seq = (me._hook_search_seq || 0) + 1;
 
 				me.options = [];
 
@@ -183,8 +189,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 					me.add_defaults(txt);
 					me.options = me.options.concat(me.build_options(txt));
 					me.options = me.options.concat(me.global_results);
-				} else if (txt === "#") {
-					me.options = me.options.concat(frappe.tags.utils.get_tags(txt));
+					if (frappe.boot.has_awesomebar_search) {
+						me.fetch_hook_results(txt, me._hook_search_seq);
+					}
 				} else {
 					me.options = me.options.concat(
 						me.deduplicate(frappe.search.utils.get_recent_pages(txt || ""))
@@ -233,14 +240,14 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 			if (item.onclick) {
 				item.onclick(item.match);
+			} else if (is_external_url(item.route)) {
+				window.open(first_route(item.route), "_blank");
+			} else if (is_in_app_path(item.route)) {
+				navigate_in_app_path(first_route(item.route), o.originalEvent);
 			} else {
 				let event = o.originalEvent;
 				if (event.ctrlKey || event.metaKey) {
 					frappe.open_in_new_tab = true;
-				}
-				if (item.route && item.route[0].startsWith("https://")) {
-					window.open(item.route[0], "_blank");
-					return;
 				}
 				frappe.set_route(item.route);
 			}
@@ -357,17 +364,12 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			callback: (r) => {
 				if (seq !== this._hook_search_seq || !r.message?.length) return;
 				this.options = this.deduplicate(this.options.concat(r.message));
-				// @dokos: hook results arrive after the pin was placed and may score above it.
-				frappe.search.memory.pin(this.options, txt);
 				this.options.sort((a, b) => b.index - a.index);
+				this.awesomplete.list = this.options;
 				$(this.awesomplete.ul).toggleClass("p-0 m-0", cint(this.options?.length) == 0);
 				this.search_modal
 					.find(".cool-awesomebar-modal-footer")
 					.toggleClass("hide", cint(this.options?.length) == 0);
-				this.awesomplete.options_with_desc = this.create_options_with_descriptions(
-					this.options
-				);
-				this.awesomplete.list = this.options;
 			},
 		});
 	}
@@ -538,22 +540,6 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		});
 	}
 };
-
-// @dokos: shows why a result moved up: a pin for a remembered pick, a clock for a frequent page
-function add_history_marker(option) {
-	if (!option.boosted_by_history) return;
-
-	const [icon_name, reason] = option.pinned_for_query
-		? ["pin", __("Ranked higher because you keep picking it for this search")]
-		: ["history", __("Ranked higher because you open this often")];
-
-	// .icon paints with --icon-stroke, which a text colour class would not reach.
-	option.label = `${
-		option.label || option.value
-	}<span class="ml-2" style="--icon-stroke: var(--text-muted)" title="${frappe.utils.escape_html(
-		reason
-	)}">${frappe.utils.icon(icon_name, "xs")}</span>`;
-}
 
 function first_route(route) {
 	return Array.isArray(route) ? route[0] : route;

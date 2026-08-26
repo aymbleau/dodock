@@ -112,6 +112,14 @@
    "role": "All"
   },
   {
+   "read": 1,
+   "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Purchase User"
+  },
+  {
    "role": "Desk User",
    "select": 1
   }

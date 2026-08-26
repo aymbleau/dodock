@@ -48,8 +48,11 @@
 import { computed, nextTick, ref, watch } from "vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 
-import MarkdownContent from "./MarkdownContent.vue";
-import ThoughtIcon from "./ThoughtIcon.vue";
+const props = defineProps({
+	block: { type: Object, required: true },
+	// this thought's chunks are still streaming in
+	live: { type: Boolean, default: false },
+});
 
 const props = defineProps({
 	block: { type: Object, required: true },
@@ -57,7 +60,27 @@ const props = defineProps({
 	live: { type: Boolean, default: false },
 });
 
-const open = ref(false);
+// The open panel follows streamed text like the thread does: pinned while the
+// user is at its bottom (trivially true when the content is still short),
+// released the moment they scroll up inside it.
+const panelEl = ref(null);
+let panelPinned = false;
+const atPanelBottom = (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+function onPanelScroll() {
+	if (panelEl.value) panelPinned = atPanelBottom(panelEl.value);
+}
+watch(panelEl, (el) => {
+	if (el) panelPinned = atPanelBottom(el);
+});
+watch(
+	() => props.block.thinking,
+	async () => {
+		if (!panelPinned) return;
+		await nextTick();
+		const el = panelEl.value;
+		if (el) el.scrollTop = el.scrollHeight;
+	}
+);
 
 // The open panel follows streamed text like the thread does: pinned while the
 // user is at its bottom (trivially true when the content is still short),

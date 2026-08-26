@@ -5,7 +5,6 @@ frappe.ui.form.on("User", {
 				filters: {
 					is_hidden: 0,
 					for_user: ["in", ["", frappe.session.user]],
-					title: ["!=", "Welcome Workspace"],
 				},
 			};
 		});

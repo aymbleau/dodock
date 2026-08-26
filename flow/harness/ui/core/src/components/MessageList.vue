@@ -54,7 +54,7 @@
 				</div>
 				<TurnFiles
 					v-else-if="item.kind === 'turn-files'"
-					class="-mt-1"
+					class="flow-turn-files -mt-1"
 					:files="item.files"
 				/>
 				<ApprovalCard

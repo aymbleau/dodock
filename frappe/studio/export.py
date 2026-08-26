@@ -95,7 +95,7 @@ def remove_null_fields(docdict):
 				remove_null_fields(value)
 				if not value:
 					to_remove.append(attr)
-		elif not value:
+		elif value is None or value == "":
 			to_remove.append(attr)
 
 	for attr in to_remove:

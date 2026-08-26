@@ -59,11 +59,13 @@ class TestPermissionQueries(IntegrationTestCase):
 		return super().setUpClass()
 
 	def tearDown(self) -> None:
-		# @dokos: the Server Script inserted below is only rolled back at the DB level;
-		# the redis-backed server_script_map it rebuilds during the test survives that
-		# rollback and leaks a reference to the now-gone script into later tests
-		# (e.g. test_caching.TestHttpCache.test_http_headers -> DoesNotExistError).
-		frappe.client_cache.delete_value("server_script_map")
+		# @dokos: the Server Script insert clears the redis-backed server_script_map cache
+		# as a side effect; that clear survives this test's transaction rollback, so a stale
+		# entry pointing at the (rolled-back) script name would leak into later tests and
+		# make any query against Report's permission conditions raise DoesNotExistError.
+		frappe.set_user("Administrator")
+		if frappe.db.exists("Server Script", "test_report_permission_query"):
+			frappe.delete_doc("Server Script", "test_report_permission_query", force=True)
 
 	def test_get_user_pages_or_reports_with_permission_query(self):
 		# Create a ToDo custom report with admin user

@@ -26,7 +26,7 @@
  ],
  "icon": "globe",
  "links": [],
- "modified": "2024-12-11 03:23:19.238581",
+ "modified": "2026-08-21 23:24:23.806039",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Domain",
@@ -54,9 +54,14 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Workspace Manager",
+   "select": 1
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "search_fields": "domain",
  "sort_field": "creation",
  "sort_order": "DESC",

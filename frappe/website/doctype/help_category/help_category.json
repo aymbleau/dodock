@@ -59,9 +59,16 @@
    "label": "Cover Image"
   }
  ],
- "icon": "icon-list",
+ "icon": "list",
  "image_field": "cover_image",
- "links": [],
+ "links": [
+  {
+   "group": "Help Articles",
+   "link_doctype": "Help Article",
+   "link_fieldname": "category"
+  }
+ ],
+ "make_attachments_public": 1,
  "modified": "2026-08-21 23:24:24.171939",
  "modified_by": "Administrator",
  "module": "Website",

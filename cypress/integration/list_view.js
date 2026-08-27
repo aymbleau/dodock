@@ -39,35 +39,42 @@ context("List View", () => {
 			});
 	});
 
-	it("names the applied filters in a banner, trimming past three", { scrollBehavior: false }, () => {
-		cy.go_to_list("ToDo");
-		cy.clear_filters();
-		cy.get(".list-filter-banner").should("not.be.visible");
+	it(
+		"names the applied filters in a banner, trimming past three",
+		{ scrollBehavior: false },
+		() => {
+			cy.go_to_list("ToDo");
+			cy.clear_filters();
+			cy.get(".list-filter-banner").should("not.be.visible");
 
-		cy.window().then((win) =>
-			win.cur_list.filter_area.add([
-				["ToDo", "status", "=", "Open"],
-				["ToDo", "priority", "=", "Medium"],
-				["ToDo", "description", "like", "%a%"],
-				["ToDo", "reference_type", "=", "User"],
-			])
-		);
+			cy.window().then((win) =>
+				win.cur_list.filter_area.add([
+					["ToDo", "status", "=", "Open"],
+					["ToDo", "priority", "=", "Medium"],
+					["ToDo", "description", "like", "%a%"],
+					["ToDo", "reference_type", "=", "User"],
+				])
+			);
 
-		// only the first three are named; the rest stay in the title so the line can't run away
-		cy.get(".list-filter-banner .filter-banner-text")
-			.should("be.visible")
-			.and("contain", "Status = Open")
-			.and("contain", "and 1 more")
-			.and("not.contain", "Reference Type")
-			.and("have.attr", "title")
-			.and("contain", "Reference Type = User");
+			// only the first three are named; the rest stay in the title so the line can't run away
+			cy.get(".list-filter-banner .filter-banner-text")
+				.should("be.visible")
+				.and("contain", "Status = Open")
+				.and("contain", "and 1 more")
+				.and("not.contain", "Reference Type")
+				.and("have.attr", "title")
+				.and("contain", "Reference Type = User");
 
-		cy.get(".filter-selector .filter-button .filter-count").should("contain", "4");
+			cy.get(".filter-selector .filter-button .filter-count").should("contain", "4");
 
-		cy.get(".list-filter-banner .filter-banner-clear").click();
-		cy.get(".list-filter-banner").should("not.be.visible");
-		cy.get(".filter-selector .filter-button").should("not.have.class", "has-active-filters");
-	});
+			cy.get(".list-filter-banner .filter-banner-clear").click();
+			cy.get(".list-filter-banner").should("not.be.visible");
+			cy.get(".filter-selector .filter-button").should(
+				"not.have.class",
+				"has-active-filters"
+			);
+		}
+	);
 
 	it('enables "Actions" button', { scrollBehavior: false }, () => {
 		const actions = [
@@ -140,6 +147,39 @@ context("List View", () => {
 					expect(frm.doc.name).to.not.equal(todo_name);
 				});
 		});
+	});
+
+	it("translates field labels in the bulk edit dialog", { scrollBehavior: false }, () => {
+		const translations = {
+			Route: "Routen-Pfad",
+			"Web Page": "Webseite",
+			"CSS Class": "CSS-Klasse",
+			"Page Building Blocks": "Seitenbausteine",
+		};
+
+		cy.insert_doc(
+			"Web Page",
+			{ title: "Impressum", route: "impressum", content_type: "Rich Text" },
+			true
+		);
+		cy.go_to_list("Web Page");
+		cy.clear_filters();
+		cy.get(".list-header-subject .list-subject .list-check-all").click();
+
+		cy.window().then((win) => Object.assign(win.frappe._messages, translations));
+		cy.click_action_button("Edit");
+
+		cy.get_open_dialog().find('input[data-fieldname="field"]').clear().type("Routen-Pfad");
+		cy.get(".awesomplete li:visible").should("contain.text", "Routen-Pfad (Webseite)");
+
+		cy.get_open_dialog().find('input[data-fieldname="field"]').clear().type("CSS-Klasse");
+		cy.get(".awesomplete li:visible").should("contain.text", "CSS-Klasse (Seitenbausteine)");
+
+		cy.hide_dialog();
+		cy.window().then((win) => {
+			Object.keys(translations).forEach((key) => delete win.frappe._messages[key]);
+		});
+		cy.remove_doc("Web Page", "impressum");
 	});
 
 	it("keeps selected rows checked after a list rerender", { scrollBehavior: false }, () => {

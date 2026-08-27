@@ -32,7 +32,7 @@
 
 		<div
 			v-if="open"
-			class="mb-1.5 mt-1 rounded-[10px] border border-outline-gray-1 bg-surface-white px-3.5 py-3"
+			class="mb-1.5 mt-1 rounded-[10px] border border-outline-gray-1 bg-surface-base px-3.5 py-3"
 		>
 			<div ref="panelEl" class="max-h-[260px] overflow-y-auto" @scroll="onPanelScroll">
 				<MarkdownContent
@@ -46,7 +46,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from "vue";
-import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
+import FeatherIcon from "./FeatherIcon.vue";
 
 const props = defineProps({
 	block: { type: Object, required: true },

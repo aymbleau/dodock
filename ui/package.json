@@ -55,6 +55,9 @@
     "./vite": {
       "import": "./vite/index.js"
     },
+    "./vite/island": {
+      "import": "./vite/island/index.js"
+    },
     "./*": {
       "import": "./src/*"
     }
@@ -73,51 +76,33 @@
    "import": "./src/components/ActivityTimeline/index.ts",
    "types": "./src/components/ActivityTimeline/index.ts"
   },
-  "./FileUpload": {
-   "import": "./src/components/FileUpload/index.ts",
-   "types": "./src/components/FileUpload/index.ts"
+  "peerDependencies": {
+    "@vitejs/plugin-vue": ">=4",
+    "@vueuse/core": ">=10.4.1",
+    "autoprefixer": "^10.4.0",
+    "frappe-ui": ">=1.0.0-beta.16",
+    "tailwindcss": "^3.4.0",
+    "typescript": ">=5",
+    "vite": ">=4",
+    "vue": ">=3.3.0",
+    "vue-router": "^4.1.5"
   },
-  "./InviteUser": {
-   "import": "./src/components/InviteUser/index.ts",
-   "types": "./src/components/InviteUser/index.ts"
-  },
-  "./ListView": {
-   "import": "./src/components/ListView/index.ts",
-   "types": "./src/components/ListView/index.ts"
-  },
-  "./SortBy": {
-   "import": "./src/components/SortBy/index.ts",
-   "types": "./src/components/SortBy/index.ts"
-  },
-  "./Filter": {
-   "import": "./src/components/Filter/index.ts",
-   "types": "./src/components/Filter/index.ts"
-  },
-  "./ConditionBuilder": {
-   "import": "./src/components/ConditionBuilder/index.ts",
-   "types": "./src/components/ConditionBuilder/index.ts"
-  },
-  "./QuickFilter": {
-   "import": "./src/components/QuickFilter/index.ts",
-   "types": "./src/components/QuickFilter/index.ts"
-  },
-  "./ColumnSettings": {
-   "import": "./src/components/ColumnSettings/index.ts",
-   "types": "./src/components/ColumnSettings/index.ts"
-  },
-  "./fields": {
-   "import": "./src/components/Fields/index.ts",
-   "types": "./src/components/Fields/index.ts"
-  },
-  "./utils": {
-   "import": "./src/utils/index.ts",
-   "types": "./src/utils/index.ts"
-  },
-  "./vite": {
-   "import": "./vite/index.js"
-  },
-  "./*": {
-   "import": "./src/*"
+  "peerDependenciesMeta": {
+    "@vitejs/plugin-vue": {
+      "optional": true
+    },
+    "autoprefixer": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   }
  },
  "files": [

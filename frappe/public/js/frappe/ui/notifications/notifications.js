@@ -430,23 +430,6 @@ class NotificationsView extends BaseNotificationsView {
 		}
 	}
 
-	update_count_badge(count) {
-		this.unread_count = count;
-		const $suffix = this.parent
-			.closest(".body-sidebar")
-			?.find(".sidebar-notification .sidebar-notification-count");
-		if (!$suffix?.length) return;
-
-		if (count > 0) {
-			$suffix
-				.text(count > 99 ? "99+" : count)
-				.attr("aria-label", __("{0} unread notifications", [count]))
-				.removeClass("hidden");
-		} else {
-			$suffix.removeAttr("aria-label").addClass("hidden");
-		}
-	}
-
 	toggle_seen(flag) {
 		frappe.call(
 			"frappe.desk.doctype.notification_settings.notification_settings.set_seen_value",

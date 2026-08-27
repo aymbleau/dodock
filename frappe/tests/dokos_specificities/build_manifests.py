@@ -352,10 +352,14 @@ class TestDokosPatchesTxt(FrappeTestCase):
 		txt = self._read_patches_txt()
 		self.assertGreaterEqual(
 			txt.count("# @dokos"),
-			4,
-			"@dokos: patches.txt lost one or more '# @dokos' section markers (expected the "
-			"pre_model_sync block's open/close pair plus the post_model_sync pair). A merge "
-			"resolution likely deleted a tagged block — restore it verbatim.",
+			6,
+			"@dokos: patches.txt lost one or more '# @dokos' section markers (expected three "
+			"open/close pairs: two in [pre_model_sync] plus the remove_orphan_navigation_records "
+			"pair at the tail of [post_model_sync]). A merge resolution or a port appending its "
+			"own section to the tail of the file likely deleted a tagged block — restore it "
+			"verbatim (origin: the post_fixture_sync port #42106, commit ec543ecfe6, replaced "
+			"the tagged remove_orphan_navigation_records block with its new "
+			"'[post_fixture_sync]' section header instead of appending after it).",
 		)
 
 	# Fork-specific [post_model_sync] patches. These carry no '# @dokos' marker (they sit in the
@@ -371,6 +375,11 @@ class TestDokosPatchesTxt(FrappeTestCase):
 		"frappe.patches.v16_0.migrate_workspace_sidebar_to_workspace",
 		"frappe.patches.v16_0.populate_workspace_sidebar_from_shortcuts",
 		"frappe.desk.doctype.workspace.patches.set_standard_flag",
+		# @dokos-tagged tail entry: the post_fixture_sync port (#42106, ec543ecfe6) replaced
+		# this whole block (call site + both markers) with its new section header instead of
+		# appending after it — a fresh migrate would then never clean up orphan navigation
+		# records left behind by the workspace sidebar migration.
+		"frappe.patches.dokos.v5_0.remove_orphan_navigation_records",
 	)
 
 	def test_dokos_post_model_sync_patches_present(self):

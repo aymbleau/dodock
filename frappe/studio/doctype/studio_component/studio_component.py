@@ -23,7 +23,7 @@ class StudioComponent(Document):
 
 		from frappe.types import DF
 
-		block: DF.JSON | None
+		block: DF.LongText | None
 		component_id: DF.Data | None
 		component_name: DF.Data | None
 		inputs: DF.Table[StudioComponentInput]

@@ -809,6 +809,13 @@ Migrations (patches.txt fork patch block)
   b0a3f28f28) deleted seven of them as collateral while appending its own single patch to
   the tail, and also stripped the file's trailing newline. A fresh migrate would never build
   the workspace sidebar nor create the SQLite sequence table. Restored + now guarded.
+- patches.txt keeps its `# @dokos`-tagged remove_orphan_navigation_records entry at the      -> HERE (TestDokosPatchesTxt,
+  tail of [post_model_sync] (must run after migrate_workspace_sidebar_to_workspace so it        test_dokos_post_model_
+  sees the folded state). The post_fixture_sync port (#42106, commit ec543ecfe6) appended        sync_patches_present,
+  its new `[post_fixture_sync]` section header in place of this tagged block instead of          test_dokos_patch_
+  after it, and also stripped the file's trailing newline -> a fresh migrate silently skips      markers_present)
+  cleaning up orphan navigation records. Restored verbatim + strengthened the marker-count
+  guard from >=4 to >=6 (it previously tolerated exactly this loss).
 
 Permissions (the fork-only `mask` right at permlevel > 0)
 - `mask` is a Dodock-only DocPerm right (origin de9df47c95): a DocField flagged `mask` is    -> HERE (TestDokosMaskRight

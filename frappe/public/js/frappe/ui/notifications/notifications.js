@@ -305,15 +305,9 @@ class NotificationsView extends BaseNotificationsView {
 			? message.replace(title[1], frappe.ellipsis(strip_html(title[1]), 100))
 			: message;
 
-		let description = notification_log.description || "";
-		let description_html = description
-			? `<div class="notification-description text-muted">${description}</div>`
-			: "";
-
 		let timestamp = frappe.datetime.comment_when(notification_log.creation);
 		let message_html = `<div class="message">
 			<div>${message}</div>
-			${description_html}
 			<div class="notification-timestamp text-muted">
 				${timestamp}
 			</div>
@@ -417,23 +411,6 @@ class NotificationsView extends BaseNotificationsView {
 
 	toggle_notification_icon(seen) {
 		this.bell_indicator?.toggleClass("indicator blue", !seen);
-	}
-
-	update_count_badge(count) {
-		this.unread_count = count;
-		const $suffix = this.parent
-			.closest(".body-sidebar")
-			?.find(".sidebar-notification .sidebar-notification-count");
-		if (!$suffix?.length) return;
-
-		if (count > 0) {
-			$suffix
-				.text(count > 99 ? "99+" : count)
-				.attr("aria-label", __("{0} unread notifications", [count]))
-				.removeClass("hidden");
-		} else {
-			$suffix.removeAttr("aria-label").addClass("hidden");
-		}
 	}
 
 	update_count_badge(count) {

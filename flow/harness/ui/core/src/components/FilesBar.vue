@@ -75,6 +75,12 @@
 						Not a git repository
 					</div>
 					<div
+						v-if="changes && !changes.root"
+						class="px-1.5 py-2 text-2xs text-ink-gray-4"
+					>
+						Not a git repository
+					</div>
+					<div
 						v-else-if="changes && !gitFiles.length"
 						class="px-1.5 py-2 text-2xs text-ink-gray-4"
 					>
@@ -183,6 +189,23 @@ async function loadRoot() {
 	if (!data || flow.explorerCwd() !== cwd) return; // a cwd switch mid-flight: not our tree
 	rootDir.value = data.path;
 	rootEntries.value = data.entries;
+}
+
+// The diff list polls while visible, so edits from the agent, the editor, or
+// outside Flow all show up. Chained (not an interval): a slow response never
+// overlaps the next one. Bumping pollId retires the loop and its stale replies.
+const DIFF_POLL_MS = 3000;
+const changes = ref(null); // {root, files}; root is null outside a git repo
+const gitFiles = computed(() => changes.value?.files ?? []);
+let pollId = 0;
+
+async function pollChanges(id) {
+	while (id === pollId) {
+		const data = await flow.gitChanges();
+		if (id !== pollId) return;
+		if (data) changes.value = data;
+		await new Promise((resolve) => setTimeout(resolve, DIFF_POLL_MS));
+	}
 }
 
 // The diff list polls while visible, so edits from the agent, the editor, or

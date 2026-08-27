@@ -410,6 +410,11 @@ function translucent(name, alpha) {
 	return hex && hex + alpha;
 }
 
+function translucent(name, alpha) {
+	const hex = cssColor(name);
+	return hex && hex + alpha;
+}
+
 function applyTheme() {
 	if (!monaco) return;
 	const dark = flow.state.prefs.theme === "dark";

@@ -97,32 +97,8 @@ export class DaemonClient {
 	readFile(cwd, path) {
 		return this.request("GET", "/fs/file", { params: { cwd, path } });
 	}
-	// the repository's uncommitted files, and one file's HEAD + working-tree
-	// content for the diff viewer — cwd-keyed like the other explorer calls
-	gitChanges(cwd) {
-		return this.request("GET", "/fs/git/changes", { params: { cwd } });
-	}
-	gitFileDiff(cwd, path) {
-		return this.request("GET", "/fs/git/file/diff", { params: { cwd, path } });
-	}
-	// session-recorded original + current content: the diff fallback for files
-	// the session changed outside the project repository
-	fileDiff(sid, path) {
-		return this.request("GET", `/sessions/${enc(sid)}/file/diff`, { params: { path } });
-	}
-	writeFile(sid, path, content) {
-		return this.request("PUT", `/sessions/${enc(sid)}/file`, { body: { path, content } });
-	}
-	// the explorer calls, keyed by the browsed cwd: one directory level, a
-	// file-name search, and a file's text content
-	listFiles(cwd, path = "") {
-		return this.request("GET", "/fs/files", { params: { cwd, path } });
-	}
-	searchFiles(cwd, query) {
-		return this.request("GET", "/fs/files/search", { params: { cwd, query } });
-	}
-	readFile(cwd, path) {
-		return this.request("GET", "/fs/file", { params: { cwd, path } });
+	writeFsFile(cwd, path, content) {
+		return this.request("PUT", "/fs/file", { body: { cwd, path, content } });
 	}
 	// the repository's uncommitted files, and one file's HEAD + working-tree
 	// content for the diff viewer — cwd-keyed like the other explorer calls
@@ -136,9 +112,6 @@ export class DaemonClient {
 	// the session changed outside the project repository
 	fileDiff(sid, path) {
 		return this.request("GET", `/sessions/${enc(sid)}/file/diff`, { params: { path } });
-	}
-	writeFile(sid, path, content) {
-		return this.request("PUT", `/sessions/${enc(sid)}/file`, { body: { path, content } });
 	}
 	createSession(config) {
 		return this.request("POST", "/sessions", { body: config });

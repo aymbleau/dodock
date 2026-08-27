@@ -100,6 +100,9 @@ export class DaemonClient {
 	writeFsFile(cwd, path, content) {
 		return this.request("PUT", "/fs/file", { body: { cwd, path, content } });
 	}
+	writeFsFile(cwd, path, content) {
+		return this.request("PUT", "/fs/file", { body: { cwd, path, content } });
+	}
 	// the repository's uncommitted files, and one file's HEAD + working-tree
 	// content for the diff viewer — cwd-keyed like the other explorer calls
 	gitChanges(cwd) {

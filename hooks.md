@@ -26,12 +26,7 @@
 
 1. `get_desktop_icons` - method to get list of desktop icons
 1. `awesomebar_search` - method(txt) returning extra Awesome Bar results (`label`, `description`, `route`, `index`). `route` may be a desk route list, an in-app path (`/desk/...`), or an `http(s)://` URL.
-1. `add_to_apps_screen` - list of dicts, one per app to place on the apps screen. An app whose
-   own UI is not the desk may add `desk_route`, a route back into the desk -- the workspace where
-   it is configured, say. The apps screen renders it under the app's icon as a second link
-   labelled "Open in Desk". It is passed through exactly as `route` is: a literal route the app
-   owns, neither resolved nor permission-checked, so a workspace that gets renamed leaves a link
-   that no longer lands.
+1. `add_to_apps_screen` - list of dicts, one per app to place on the apps screen
 
 #### Navigation an app ships
 
@@ -64,7 +59,7 @@ Two folders an app used to ship are no longer read:
 #### The dock an app ships
 
 The dock (the rail down the left of the desk) is a **document**, not a hook. An app ships one
-`Dock` record at `<app>/dock/<app>/<app>.json`, and its rows _are_ the app's rail — a module the
+`Dock` record at `<app>/dock/<app>/<app>.json`, and its rows *are* the app's rail — a module the
 record never names is off that rail, and no site and no person can bring it back.
 
 Author it in Manage Dock on a developer-mode site and press **Export to App**; the file is written
@@ -74,19 +69,19 @@ switcher in the header instead.
 
 A row names a **shell**, a **page**, or both — because a click does both things:
 
-| row                                                                  | what it does                                              |
-| -------------------------------------------------------------------- | --------------------------------------------------------- |
-| `sidebar: Stock`                                                     | selects the `Stock` shell and opens its own landing route |
-| `sidebar: Stock`, `link_type: Workspace`, `link_to: Stock Analytics` | selects that shell and opens that page                    |
-| `link_type: Workspace`, `link_to: GST`                               | opens that page; the shell is derived from its module     |
-| `link_type: URL`, `url: https://…`                                   | leaves the desk; no shell at all                          |
+| row | what it does |
+|---|---|
+| `sidebar: Stock` | selects the `Stock` shell and opens its own landing route |
+| `sidebar: Stock`, `link_type: Workspace`, `link_to: Stock Analytics` | selects that shell and opens that page |
+| `link_type: Workspace`, `link_to: GST` | opens that page; the shell is derived from its module |
+| `link_type: URL`, `url: https://…` | leaves the desk; no shell at all |
 
 Every row carries its own `icon` and `title`. A row shipped `hidden: 1` is off by default, and a
 site or a person can bring it back with one gesture in Manage Dock.
 
 The site's arrangement and each person's own are laid over this. They may reorder, hide, relabel
 and add anything they can already reach — what they may not do is re-point a row, because what a
-row points at _is_ its identity.
+row points at *is* its identity.
 
 A **companion app** — one that extends a host app rather than standing on its own — says so with
 `mount_on` on its own record, naming the host app. Its rows are appended to the host's rail in

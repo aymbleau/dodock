@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-27 03:15+0000\n"
+"POT-Creation-Date: 2026-08-28 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1916,7 +1916,7 @@ msgstr "Journal d'activité pour {0}"
 #: frappe/public/js/frappe/form/grid_row.js:489
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:117
 #: frappe/public/js/frappe/form/templates/set_sharing.html:82
-#: frappe/public/js/frappe/list/bulk_operations.js:464
+#: frappe/public/js/frappe/list/bulk_operations.js:462
 #: frappe/public/js/frappe/list/list_view.js:320
 #: frappe/public/js/frappe/list/list_view.js:336
 #: frappe/public/js/frappe/ui/catalog/LinkCatalogItem.vue:188
@@ -1977,8 +1977,8 @@ msgid "Add Child"
 msgstr "Ajouter une Sous-Catégorie"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2020
-#: frappe/public/js/frappe/views/reports/query_report.js:2023
+#: frappe/public/js/frappe/views/reports/query_report.js:2019
+#: frappe/public/js/frappe/views/reports/query_report.js:2022
 #: frappe/public/js/frappe/views/reports/report_view.js:375
 #: frappe/public/js/frappe/views/reports/report_view.js:400
 #: frappe/public/js/print_format_builder/Field.vue:112
@@ -2073,7 +2073,7 @@ msgstr "Ajouter un espace en haut"
 msgid "Add Subscribers"
 msgstr "Ajouter des abonnés"
 
-#: frappe/public/js/frappe/list/bulk_operations.js:452
+#: frappe/public/js/frappe/list/bulk_operations.js:450
 #: frappe/public/js/frappe/ui/tags.js:18
 msgid "Add Tags"
 msgstr "Ajouter des étiquettes"
@@ -2628,7 +2628,7 @@ msgstr "Tous"
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event/event.py:532
 #: frappe/desk/doctype/event/templates/event_row.html:38
-#: frappe/public/js/frappe/ui/notifications/notifications.js:564
+#: frappe/public/js/frappe/ui/notifications/notifications.js:541
 #: frappe/public/js/frappe/ui/web_calendar.js:225
 #: frappe/public/js/frappe/views/calendar/calendar.js:518
 msgid "All Day"
@@ -3813,7 +3813,7 @@ msgid "Assignment Update on {0}"
 msgstr "Mise à jour d'attribution sur le document {0}"
 
 #: frappe/desk/doctype/todo/todo.py:63
-#: frappe/desk/form/activity.py:287
+#: frappe/desk/form/activity.py:359
 #, python-brace-format
 msgid "Assignment of {0} removed by {1}"
 msgstr "L'attribution de {0} a été supprimée par {1}"
@@ -4979,7 +4979,7 @@ msgid "Bulk Delete"
 msgstr "Supprimer en masse"
 
 #: frappe/public/js/frappe/form/grid.js:1223
-#: frappe/public/js/frappe/list/bulk_operations.js:329
+#: frappe/public/js/frappe/list/bulk_operations.js:327
 msgid "Bulk Edit"
 msgstr "Modifier en masse"
 
@@ -5626,7 +5626,7 @@ msgid "Cannot submit {0}."
 msgstr "Impossible de valider {0}."
 
 #: frappe/desk/doctype/bulk_update/bulk_update.js:26
-#: frappe/public/js/frappe/list/bulk_operations.js:387
+#: frappe/public/js/frappe/list/bulk_operations.js:385
 #, python-brace-format
 msgid "Cannot update {0}"
 msgstr "Impossible de mettre à jour {0}"
@@ -6444,7 +6444,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Réduire"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2323
+#: frappe/public/js/frappe/views/reports/query_report.js:2322
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr "Tout réduire"
@@ -7271,7 +7271,7 @@ msgstr "Convertir en feuille"
 msgid "Copied to clipboard."
 msgstr "Copié dans le presse-papier"
 
-#: frappe/public/js/frappe/list/list_view.js:2732
+#: frappe/public/js/frappe/list/list_view.js:2740
 #, python-brace-format
 msgid "Copied {0} {1} to clipboard"
 msgstr "{0} {1} copié dans le presse-papiers"
@@ -7299,7 +7299,7 @@ msgstr "Copier l'erreur dans le presse-papier"
 
 #: frappe/public/js/frappe/form/controls/code.js:32
 #: frappe/public/js/frappe/form/toolbar.js:557
-#: frappe/public/js/frappe/list/list_view.js:2616
+#: frappe/public/js/frappe/list/list_view.js:2624
 msgid "Copy to Clipboard"
 msgstr "Copier dans le presse-papier"
 
@@ -10680,7 +10680,7 @@ msgstr "ESC"
 #: frappe/public/js/frappe/form/toolbar.js:866
 #: frappe/public/js/frappe/views/calendar/event_popup.js:206
 #: frappe/public/js/frappe/views/reports/query_report.js:939
-#: frappe/public/js/frappe/views/reports/query_report.js:1964
+#: frappe/public/js/frappe/views/reports/query_report.js:1963
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:77
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:90
 #: frappe/public/js/frappe/widgets/base_widget.js:66
@@ -12168,7 +12168,7 @@ msgstr "Exécution du code"
 msgid "Executing..."
 msgstr "Exécution..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2341
+#: frappe/public/js/frappe/views/reports/query_report.js:2340
 #, python-brace-format
 msgid "Execution Time: {0} sec"
 msgstr "Temps d'éxécution: {0} sec"
@@ -12204,7 +12204,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Agrandir"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2321
+#: frappe/public/js/frappe/views/reports/query_report.js:2320
 #: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "Tout développer"
@@ -12291,13 +12291,13 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:100
 #: frappe/public/js/frappe/data_import/data_exporter.js:255
-#: frappe/public/js/frappe/views/reports/query_report.js:2008
+#: frappe/public/js/frappe/views/reports/query_report.js:2007
 #: frappe/public/js/frappe/views/reports/report_view.js:1760
 #: frappe/public/js/frappe/widgets/chart_widget.js:346
 msgid "Export"
 msgstr "Exporter"
 
-#: frappe/public/js/frappe/list/list_view.js:2604
+#: frappe/public/js/frappe/list/list_view.js:2612
 msgctxt "Button in list view actions menu"
 msgid "Export"
 msgstr "Exporter"
@@ -12724,10 +12724,10 @@ msgstr "Récupération des champs de {0}..."
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/public/js/frappe/form/controls/template_field_selector/TemplateFieldSelector.vue:19
 #: frappe/public/js/frappe/form/grid.js:1235
-#: frappe/public/js/frappe/list/bulk_operations.js:336
+#: frappe/public/js/frappe/list/bulk_operations.js:334
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:241
-#: frappe/public/js/frappe/views/reports/query_report.js:2068
+#: frappe/public/js/frappe/views/reports/query_report.js:2067
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -13612,7 +13612,7 @@ msgstr ""
 "Pour les comparaisons, utilisez >5, <10 ou =324.\n"
 "Pour les plages, utilisez 5:10 (pour les valeurs entre 5 et 10)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2338
+#: frappe/public/js/frappe/views/reports/query_report.js:2337
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Pour les comparaisons, veuillez utiliser >5, <10 ou =324. Pour les séries, veuillez utiliser 5:10 (pour les valeurs entre 5 & 10)."
 
@@ -13910,7 +13910,7 @@ msgstr "A partir du"
 msgid "From Date Field"
 msgstr "Champ de date de début"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2028
+#: frappe/public/js/frappe/views/reports/query_report.js:2027
 msgid "From Document Type"
 msgstr "Depuis le type de document"
 
@@ -15038,7 +15038,7 @@ msgstr "Masqué"
 msgid "Hidden Fields"
 msgstr "Champs cachés"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1816
+#: frappe/public/js/frappe/views/reports/query_report.js:1815
 #, python-brace-format
 msgid "Hidden columns include: <br> {0}"
 msgstr "Les colonnes masquées incluent : <br> {0}"
@@ -15326,7 +15326,7 @@ msgstr "Vous n'avez accès à aucun espace de travail, mais vous pouvez en crée
 #: frappe/public/js/frappe/list/list_settings.js:397
 #: frappe/public/js/frappe/list/list_view.js:464
 #: frappe/public/js/frappe/list/list_view.js:516
-#: frappe/public/js/frappe/list/list_view.js:2654
+#: frappe/public/js/frappe/list/list_view.js:2662
 #: frappe/public/js/frappe/model/meta.js:116
 #: frappe/public/js/frappe/model/meta.js:208
 #: frappe/public/js/frappe/model/model.js:123
@@ -16212,11 +16212,11 @@ msgid "Include Web View Link in Email"
 msgstr "Inclure un lien web dans les emails"
 
 #: frappe/public/js/frappe/form/print_utils.js:76
-#: frappe/public/js/frappe/views/reports/query_report.js:1790
+#: frappe/public/js/frappe/views/reports/query_report.js:1789
 msgid "Include filters"
 msgstr "Inclure les filtres"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1812
+#: frappe/public/js/frappe/views/reports/query_report.js:1811
 msgid "Include hidden columns"
 msgstr "Inclure les colonnes masquées"
 
@@ -16228,7 +16228,7 @@ msgstr "Inclure les colonnes masquées"
 msgid "Include in Import Template"
 msgstr "Inclure dans le modèle d'import"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1782
+#: frappe/public/js/frappe/views/reports/query_report.js:1781
 msgid "Include indentation"
 msgstr "Inclure l'indentation"
 
@@ -16419,7 +16419,7 @@ msgstr "Insérer au-dessus"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2074
+#: frappe/public/js/frappe/views/reports/query_report.js:2073
 msgid "Insert After"
 msgstr "Insérer après"
 
@@ -19155,7 +19155,7 @@ msgstr "Veuillez vérifier que vous avez bien changé la valeur"
 msgid "Looks like you haven’t added any third party apps."
 msgstr "Il semble que vous n'avez pas ajouté d'applications tierces."
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:380
+#: frappe/public/js/frappe/ui/notifications/notifications.js:374
 msgid "Looks like you haven’t received any notifications."
 msgstr "Il semble que vous n'ayez reçu aucune notification."
 
@@ -19371,7 +19371,7 @@ msgstr "Tout marquer comme lu"
 
 #: frappe/core/doctype/communication/communication.js:78
 #: frappe/core/doctype/communication/communication_list.js:19
-#: frappe/public/js/frappe/ui/notifications/notifications.js:325
+#: frappe/public/js/frappe/ui/notifications/notifications.js:319
 msgid "Mark as Read"
 msgstr "Marquer comme lu"
 
@@ -20315,7 +20315,7 @@ msgstr "Doit être entouré de '()' et inclure '{0}', qui est un espace réserv�
 msgid "Must be of type \"Attach Image\""
 msgstr "Doit être de type \"Joindre une image\""
 
-#: frappe/desk/query_report.py:266
+#: frappe/desk/query_report.py:292
 msgid "Must have report permission to access this report."
 msgstr "Doit avoir l'autorisation d'accéder aux rapport dont celui-ci."
 
@@ -21209,7 +21209,7 @@ msgstr "Aucun contacts liés à ce document"
 msgid "No currency fields in {0}"
 msgstr "Aucun champ de devise dans {0}"
 
-#: frappe/desk/query_report.py:451
+#: frappe/desk/query_report.py:477
 msgid "No data to export"
 msgstr "Aucune donnée à exporter"
 
@@ -21303,7 +21303,7 @@ msgstr "Pas besoin de symboles, de chiffres ou de lettres majuscules."
 msgid "No new Google Contacts synced."
 msgstr "Aucun nouveau contact Google synchronisé"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:378
+#: frappe/public/js/frappe/ui/notifications/notifications.js:372
 msgid "No new notifications"
 msgstr "Aucune nouvelle notification"
 
@@ -21381,7 +21381,7 @@ msgid "No rows"
 msgstr "Aucune lignes"
 
 #: frappe/public/js/frappe/form/grid.js:1171
-#: frappe/public/js/frappe/list/list_view.js:2621
+#: frappe/public/js/frappe/list/list_view.js:2629
 msgid "No rows selected"
 msgstr "Aucune ligne sélectionnée"
 
@@ -21394,7 +21394,7 @@ msgstr "Aucun sujet"
 msgid "No template found at path: {0}"
 msgstr "Aucun modèle trouvé au chemin: {0}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:604
+#: frappe/public/js/frappe/ui/notifications/notifications.js:581
 msgid "No upcoming events"
 msgstr "Aucun événement à venir"
 
@@ -21556,7 +21556,7 @@ msgstr "Ne pas être nul"
 msgid "Not Permitted"
 msgstr "Non autorisé"
 
-#: frappe/desk/query_report.py:820
+#: frappe/desk/query_report.py:846
 #, python-brace-format
 msgid "Not Permitted to read {0}"
 msgstr "Vous n'êtes pas autorisé à lire {0}"
@@ -21740,7 +21740,7 @@ msgstr "Note : Votre demande de suppression de compte sera traitée dans les {0}
 msgid "Notes:"
 msgstr "Remarques :"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:653
+#: frappe/public/js/frappe/ui/notifications/notifications.js:630
 msgid "Nothing New"
 msgstr "Rien de nouveau"
 
@@ -21877,7 +21877,7 @@ msgstr "Notifications"
 msgid "Notifications By Type"
 msgstr "Notifications par type"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:361
+#: frappe/public/js/frappe/ui/notifications/notifications.js:355
 msgid "Notifications Disabled"
 msgstr "Notifications désactivées"
 
@@ -22364,7 +22364,7 @@ msgstr "Seul l'Administrateur est autorisé à utiliser l'Enregistreur"
 msgid "Only Allow Edit For"
 msgstr "Autoriser la modification uniquement pour"
 
-#: frappe/desk/query_report.py:499
+#: frappe/desk/query_report.py:525
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "Seuls les formats CSV et Excel sont pris en charge pour l'export"
 
@@ -22883,7 +22883,7 @@ msgstr "PATCH"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/printing/page/print/print.js:90
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:1990
+#: frappe/public/js/frappe/views/reports/query_report.js:1989
 msgid "PDF"
 msgstr "PDF"
 
@@ -24432,7 +24432,7 @@ msgstr "Analyse des rapports préparés"
 msgid "Prepared Report User"
 msgstr "Utilisateur de rapport préparé"
 
-#: frappe/desk/query_report.py:369
+#: frappe/desk/query_report.py:395
 msgid "Prepared report render failed"
 msgstr "La génération du rapport préparé a échoué"
 
@@ -24628,7 +24628,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/public/js/frappe/form/toolbar.js:471
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/calendar/calendar.js:223
-#: frappe/public/js/frappe/views/reports/query_report.js:1970
+#: frappe/public/js/frappe/views/reports/query_report.js:1969
 #: frappe/public/js/frappe/views/reports/report_view.js:1659
 #: frappe/public/js/frappe/views/treeview.js:561
 #: frappe/www/printview.html:20
@@ -24703,7 +24703,7 @@ msgstr "Aide pour le format d'impression"
 msgid "Print Format Type"
 msgstr "Type de format d'impression"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1718
+#: frappe/public/js/frappe/views/reports/query_report.js:1717
 msgid "Print Format not found"
 msgstr "Format d'impression introuvable"
 
@@ -26042,7 +26042,7 @@ msgstr "Référent"
 #: frappe/public/js/frappe/form/form.js:1270
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:82
-#: frappe/public/js/frappe/views/reports/query_report.js:1959
+#: frappe/public/js/frappe/views/reports/query_report.js:1958
 #: frappe/public/js/frappe/views/treeview.js:567
 #: frappe/public/js/frappe/widgets/chart_widget.js:322
 #: frappe/public/js/frappe/widgets/number_card_widget.js:362
@@ -26528,7 +26528,7 @@ msgstr "Gestionnaire de rapports"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2160
+#: frappe/public/js/frappe/views/reports/query_report.js:2159
 msgid "Report Name"
 msgstr "Nom du Rapport"
 
@@ -26588,7 +26588,7 @@ msgstr "Limite de rapport atteinte"
 msgid "Report timed out."
 msgstr "Le rapport a expiré"
 
-#: frappe/desk/query_report.py:880
+#: frappe/desk/query_report.py:906
 msgid "Report updated successfully"
 msgstr "Rapport mis à jour avec succès"
 
@@ -26596,7 +26596,7 @@ msgstr "Rapport mis à jour avec succès"
 msgid "Report was not saved (there were errors)"
 msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2198
+#: frappe/public/js/frappe/views/reports/query_report.js:2197
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Les rapports avec plus de 10 colonnes sont plus lisibles en format paysage"
 
@@ -26902,7 +26902,7 @@ msgstr "En-têtes de réponse"
 msgid "Response Type"
 msgstr "Type de réponse"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:572
+#: frappe/public/js/frappe/ui/notifications/notifications.js:549
 msgid "Rest of the day"
 msgstr "Reste de la journée"
 
@@ -27643,7 +27643,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:188
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
-#: frappe/public/js/frappe/views/reports/query_report.js:2152
+#: frappe/public/js/frappe/views/reports/query_report.js:2151
 #: frappe/public/js/frappe/views/reports/report_view.js:1866
 #: frappe/public/js/frappe/views/workspace/workspace.js:363
 #: frappe/public/js/frappe/widgets/base_widget.js:151
@@ -27675,7 +27675,7 @@ msgstr "Enregistrer le filtre actuel"
 msgid "Save Customizations"
 msgstr "Enregistrer les personnalisations"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2155
+#: frappe/public/js/frappe/views/reports/query_report.js:2154
 msgid "Save Report"
 msgstr "Enregistrer le rapport"
 
@@ -28228,7 +28228,7 @@ msgstr "Security.txt sera servi uniquement via HTTPS."
 msgid "Security.txt will expire soon!"
 msgstr "Security.txt va bientôt expirer !"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:371
+#: frappe/public/js/frappe/ui/notifications/notifications.js:365
 msgid "See all Activity"
 msgstr "Voir toutes les activités"
 
@@ -29114,7 +29114,7 @@ msgstr "Définir des filtres"
 msgid "Set Filters for {0}"
 msgstr "Définir des filtres pour {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2319
+#: frappe/public/js/frappe/views/reports/query_report.js:2318
 msgid "Set Level"
 msgstr "Changer de niveau"
 
@@ -29387,7 +29387,7 @@ msgstr "Configuration > Utilisateur"
 msgid "Setup > User Permissions"
 msgstr "Configuration > Autorisations utilisateur"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2014
+#: frappe/public/js/frappe/views/reports/query_report.js:2013
 #: frappe/public/js/frappe/views/reports/report_view.js:1844
 msgid "Setup Auto Email"
 msgstr "Configuration Auto Email"
@@ -30733,7 +30733,7 @@ msgstr "Intervale de temps"
 #: frappe/integrations/doctype/oauth_bearer_token/oauth_bearer_token.json
 #: frappe/public/js/frappe/list/list_settings.js:419
 #: frappe/public/js/frappe/list/list_view.js:755
-#: frappe/public/js/frappe/list/list_view.js:2660
+#: frappe/public/js/frappe/list/list_view.js:2668
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:89
 #: frappe/public/js/frappe/views/reports/report_view.js:1078
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
@@ -31850,7 +31850,7 @@ msgstr "Lien d'étiquette"
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:125
 #: frappe/public/js/frappe/list/base_list.js:886
 #: frappe/public/js/frappe/list/base_list.js:1069
-#: frappe/public/js/frappe/list/bulk_operations.js:457
+#: frappe/public/js/frappe/list/bulk_operations.js:455
 #: frappe/public/js/frappe/model/meta.js:215
 #: frappe/public/js/frappe/model/model.js:134
 msgid "Tags"
@@ -32412,7 +32412,7 @@ msgstr "URL du thème"
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
 msgstr "Il y a des documents avec des statuts de circuit de validation qui n'existent pas dans ce circuit de validation. Il est recommandé d'ajouter ces statuts dans votre circuit de validation, puis de modifier les statuts des documents concernés avant de supprimer les statuts définitivement."
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:606
+#: frappe/public/js/frappe/ui/notifications/notifications.js:583
 msgid "There are no upcoming events for you."
 msgstr "Aucun événement prévu."
 
@@ -32449,7 +32449,7 @@ msgstr "Il n'y a pas de données à exporter"
 msgid "There is no task called \"{}\""
 msgstr "Il n'y a pas de tâche appelée \"{}\""
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:655
+#: frappe/public/js/frappe/ui/notifications/notifications.js:632
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
@@ -32744,7 +32744,7 @@ msgstr "Cette icône n'a pas de type de lien configuré."
 msgid "This icon is an External link, but no URL is set."
 msgstr "Cette icône est un lien externe, mais aucune URL n'est définie."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2398
+#: frappe/public/js/frappe/views/reports/query_report.js:2397
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Ceci est un rapport d'arrière plan. Veuillez définir les filtres correspondants et cliquer sur 'Générer un rapport'"
 
@@ -33545,7 +33545,7 @@ msgstr "En haut à droite"
 msgid "Topic"
 msgstr "Sujet"
 
-#: frappe/desk/query_report.py:811
+#: frappe/desk/query_report.py:837
 #: frappe/public/js/frappe/form/templates/form_links.html:28
 #: frappe/public/js/frappe/views/reports/print_grid.html:52
 #: frappe/public/js/frappe/views/reports/query_report.js:1426
@@ -33737,7 +33737,7 @@ msgstr "Transitions"
 msgid "Translatable"
 msgstr "Traduisible"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2460
+#: frappe/public/js/frappe/views/reports/query_report.js:2459
 msgid "Translate Data"
 msgstr "Traduire les données"
 
@@ -34350,7 +34350,7 @@ msgstr "Désinscrit"
 msgid "Unsubscribed from Newsletter"
 msgstr "Désabonné de la newsletter"
 
-#: frappe/desk/query_report.py:498
+#: frappe/desk/query_report.py:524
 #, python-brace-format
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
@@ -34492,7 +34492,7 @@ msgstr "Mettre à jour cet e-mail"
 msgid "Update this phone number"
 msgstr "Mettre à jour ce numéro de téléphone"
 
-#: frappe/public/js/frappe/list/bulk_operations.js:396
+#: frappe/public/js/frappe/list/bulk_operations.js:394
 #, python-brace-format
 msgid "Update {0} records"
 msgstr "Mettre à jour {0} documents"
@@ -34518,7 +34518,7 @@ msgstr "Mise à jour réussie"
 msgid "Updated To A New Version 🎉"
 msgstr "Nouvelle version 🎉"
 
-#: frappe/public/js/frappe/list/bulk_operations.js:393
+#: frappe/public/js/frappe/list/bulk_operations.js:391
 msgid "Updated successfully"
 msgstr "Mis à jour avec succès"
 
@@ -34960,7 +34960,7 @@ msgstr "Restriction utilisateur"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2140
+#: frappe/public/js/frappe/views/reports/query_report.js:2139
 #: frappe/public/js/frappe/views/reports/report_view.js:1892
 msgid "User Permissions"
 msgstr "Restrictions utilisateur"
@@ -35265,8 +35265,8 @@ msgstr "Validité"
 #: frappe/integrations/doctype/webhook_header/webhook_header.json
 #: frappe/public/js/frappe/form/grid.js:1244
 #: frappe/public/js/frappe/form/grid.js:1295
-#: frappe/public/js/frappe/list/bulk_operations.js:345
-#: frappe/public/js/frappe/list/bulk_operations.js:421
+#: frappe/public/js/frappe/list/bulk_operations.js:343
+#: frappe/public/js/frappe/list/bulk_operations.js:419
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:4
 #: frappe/website/doctype/web_form/web_form.js:262
 #: frappe/website/doctype/website_meta_tag/website_meta_tag.json
@@ -36948,7 +36948,7 @@ msgstr "Vous pouvez choisir l'une des options suivantes,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Vous pouvez définir une valeur élevée ici si plusieurs utilisateurs se connectent depuis le même réseau (même adresse IP)."
 
-#: frappe/desk/query_report.py:452
+#: frappe/desk/query_report.py:478
 msgid "You can try changing the filters of your report."
 msgstr "Vous pouvez essayer de modifier les filtres de votre rapport"
 
@@ -37026,7 +37026,7 @@ msgstr "Vous avez changé {0} en {1}"
 msgid "You created this"
 msgstr "Vous avez créé ce document"
 
-#: frappe/desk/form/activity.py:98
+#: frappe/desk/form/activity.py:148
 msgid "You created this document"
 msgstr "Vous avez créé ce document"
 
@@ -37063,7 +37063,7 @@ msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
 msgid "You do not have permission to access this file"
 msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
 
-#: frappe/desk/query_report.py:1163
+#: frappe/desk/query_report.py:1189
 #, python-brace-format
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Vous n'avez pas les autorisations pour accéder au document {0}: {1}."
@@ -37111,6 +37111,11 @@ msgstr "Vous n'avez pas la permission de créer un rapport pour {0}"
 msgid "You don't have permission to get a report on: {0}"
 msgstr "Vous n'avez pas l'autorisation d'obtenir un rapport sur : {0}"
 
+#: frappe/desk/query_report.py:81
+#, python-brace-format
+msgid "You don't have permission to print: {0}"
+msgstr "Vous n'avez pas la permission d'imprimer : {0}"
+
 #: frappe/utils/file_manager.py:412
 #, python-brace-format
 msgid "You don't have permission to read/attach the file {0}."
@@ -37139,7 +37144,7 @@ msgid "You have hit the row size limit on database table: {0}"
 msgstr "Vous avez atteint la limite de colonnes pour la table de la base de données: {0}"
 
 #: frappe/public/js/frappe/form/grid.js:1320
-#: frappe/public/js/frappe/list/bulk_operations.js:439
+#: frappe/public/js/frappe/list/bulk_operations.js:437
 msgid "You have not entered a value. The field will be set to empty."
 msgstr "Vous n'avez pas entré de valeur. Ce champ sera défini comme vide."
 
@@ -37169,7 +37174,7 @@ msgstr "Vous avez atteint la limite de requêtes. Veuillez réessayer dans quelq
 msgid "You last edited this"
 msgstr "Vous avez modifié ce document en dernier"
 
-#: frappe/desk/form/activity.py:126
+#: frappe/desk/form/activity.py:176
 msgid "You last edited this document"
 msgstr "Vous avez modifié ce document en dernier"
 
@@ -37459,7 +37464,7 @@ msgstr "Votre mot de passe a été modifié et vous avez peut-être été décon
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Votre requête a été reçue. Nous vous répondrons au plus vite. Si vous avez des informations supplémentaires, veuillez répondre à cet email."
 
-#: frappe/desk/query_report.py:404
+#: frappe/desk/query_report.py:430
 #: frappe/desk/reportview.py:411
 #, python-brace-format
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
@@ -37510,7 +37515,7 @@ msgstr "`doctype` et `fieldname` sont requis pour supprimer les modificateurs de
 msgid "`job_id` parameter is required for deduplication."
 msgstr "Le paramètre `job_id` est nécessaire pour la dé-duplication"
 
-#: frappe/desk/form/activity.py:472
+#: frappe/desk/form/activity.py:609
 #, python-brace-format
 msgid "added {0} row(s) to {1}"
 msgstr "ajouté {0} ligne(s) à {1}"
@@ -37585,11 +37590,11 @@ msgstr "annuler"
 msgid "canceled"
 msgstr "annulé"
 
-#: frappe/desk/form/activity.py:462
+#: frappe/desk/form/activity.py:532
 msgid "cancelled this document"
 msgstr "a annulé ce document"
 
-#: frappe/desk/form/activity.py:553
+#: frappe/desk/form/activity.py:580
 #, python-brace-format
 msgid "changed {0}"
 msgstr "a modifié {0}"
@@ -37609,7 +37614,7 @@ msgstr "propriété de classe"
 msgid "clear"
 msgstr "effacer"
 
-#: frappe/desk/form/activity.py:546
+#: frappe/desk/form/activity.py:573
 #, python-brace-format
 msgid "cleared {0}"
 msgstr "a effacé {0}"
@@ -37900,7 +37905,7 @@ msgid "just now"
 msgstr "il y a quelques secondes"
 
 #: frappe/desk/desktop.py:249
-#: frappe/desk/query_report.py:352
+#: frappe/desk/query_report.py:378
 msgid "label"
 msgstr "libellé"
 
@@ -38080,7 +38085,7 @@ msgstr "lire"
 msgid "red"
 msgstr "rouge"
 
-#: frappe/desk/form/activity.py:473
+#: frappe/desk/form/activity.py:610
 #, python-brace-format
 msgid "removed {0} row(s) from {1}"
 msgstr "a supprimé {0} ligne(s) de {1}"
@@ -38147,12 +38152,12 @@ msgstr "deuxième"
 msgid "select"
 msgstr "sélectionner"
 
-#: frappe/desk/form/activity.py:560
+#: frappe/desk/form/activity.py:587
 #, python-brace-format
 msgid "set {0} to"
 msgstr "a défini {0} sur"
 
-#: frappe/desk/form/activity.py:512
+#: frappe/desk/form/activity.py:644
 #, python-brace-format
 msgid "set {0} to {1} in row #{2}"
 msgstr "a défini {0} sur {1} dans la ligne n°{2}"
@@ -38233,7 +38238,7 @@ msgstr "valeur de chaîne, c'est-à-dire {0} ou uid={0},ou=users,dc=example,dc=c
 msgid "submit"
 msgstr "valider"
 
-#: frappe/desk/form/activity.py:460
+#: frappe/desk/form/activity.py:530
 msgid "submitted this document"
 msgstr "a soumis ce document"
 
@@ -38279,7 +38284,7 @@ msgstr "expéditeur inconnu"
 msgid "unnamed"
 msgstr "sans nom"
 
-#: frappe/desk/form/activity.py:544
+#: frappe/desk/form/activity.py:571
 #, python-brace-format
 msgid "updated {0}"
 msgstr "a mis à jour {0}"
@@ -38336,6 +38341,25 @@ msgstr "regarder ce document"
 #: frappe/core/doctype/user/user.json
 msgid "vim"
 msgstr "vim"
+
+#: frappe/desk/form/activity.py:96
+#, python-brace-format
+msgid "visible_types entries must be strings or {type: [fields]} maps"
+msgstr "Les entrées de visible_types doivent être des chaînes de caractères ou des mappages {type: [champs]}"
+
+#: frappe/desk/form/activity.py:91
+#, python-brace-format
+msgid "visible_types fields for {0} must be a list"
+msgstr "Les champs visible_types pour {0} doivent être une liste"
+
+#: frappe/desk/form/activity.py:77
+#, python-brace-format
+msgid "visible_types is not valid JSON: {0}"
+msgstr "visible_types n'est pas un JSON valide : {0}"
+
+#: frappe/desk/form/activity.py:81
+msgid "visible_types must be a list"
+msgstr "visible_types doit être une liste"
 
 #. Option for the 'Code Editor Type' (Select) field in DocType 'User'
 #. Default value of the code_editor_type (Select) field in DocType 'User'
@@ -38631,7 +38655,7 @@ msgid "{0} assigned a new task {1} {2} to you"
 msgstr "{0} vous a attribué la tâche {1} {2}"
 
 #: frappe/desk/doctype/todo/todo.py:49
-#: frappe/desk/form/activity.py:282
+#: frappe/desk/form/activity.py:354
 #, python-brace-format
 msgid "{0} assigned {1}: {2}"
 msgstr "{0} a assigné {1} : {2}"
@@ -38693,7 +38717,7 @@ msgstr "{0} a changé les valeurs de {1}"
 msgid "{0} changed the values for {1} {2}"
 msgstr "{0} a changé les valeurs de {1} {2}"
 
-#: frappe/desk/form/activity.py:413
+#: frappe/desk/form/activity.py:483
 #, python-brace-format
 msgid "{0} changed {1} to {2}"
 msgstr "{0} a modifié {1} en {2}"
@@ -38729,7 +38753,7 @@ msgstr "{0} créé avec succès"
 msgid "{0} created this"
 msgstr "{0} a créé ce document"
 
-#: frappe/desk/form/activity.py:99
+#: frappe/desk/form/activity.py:149
 #, python-brace-format
 msgid "{0} created this document"
 msgstr "{0} a créé ce document"
@@ -39048,6 +39072,11 @@ msgstr "{0} n'est pas un rôle autorisé pour {1}"
 msgid "{0} is not an ancestor of {1}"
 msgstr "{0} n'est pas un ancêtre de {1}"
 
+#: frappe/desk/query_report.py:72
+#, python-brace-format
+msgid "{0} is not an enabled Print Format for a Report"
+msgstr "{0} n'est pas un Format d'Impression activé pour un Rapport"
+
 #: frappe/public/js/frappe/form/controls/link.js:859
 #: frappe/public/js/frappe/views/reports/report_view.js:1564
 #, python-brace-format
@@ -39138,12 +39167,12 @@ msgstr "{0} s'est connecté⋅e en votre nom pour la raison suivante : {1}"
 msgid "{0} last edited this"
 msgstr "{0} a édité ce document en dernier"
 
-#: frappe/desk/form/activity.py:127
+#: frappe/desk/form/activity.py:177
 #, python-brace-format
 msgid "{0} last edited this document"
 msgstr "{0} a modifié ce document en dernier"
 
-#: frappe/desk/form/activity.py:224
+#: frappe/desk/form/activity.py:279
 #, python-brace-format
 msgid "{0} liked"
 msgstr "{0} a aimé"
@@ -39306,7 +39335,7 @@ msgid "{0} removed attachment {1}"
 msgstr "{0} a supprimé la pièce jointe {1}"
 
 #: frappe/desk/doctype/todo/todo.py:59
-#: frappe/desk/form/activity.py:286
+#: frappe/desk/form/activity.py:358
 #, python-brace-format
 msgid "{0} removed their assignment."
 msgstr "{0} a retiré son attribution."
@@ -39353,13 +39382,13 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{0} lignes à {1}"
 
-#: frappe/desk/query_report.py:895
+#: frappe/desk/query_report.py:921
 #, python-brace-format
 msgid "{0} saved successfully"
 msgstr "{0} enregistré avec succès"
 
 #: frappe/desk/doctype/todo/todo.py:45
-#: frappe/desk/form/activity.py:281
+#: frappe/desk/form/activity.py:353
 #, python-brace-format
 msgid "{0} self assigned this task: {1}"
 msgstr "{0} auto-Assigné à cette tâche: {1}"
@@ -39422,8 +39451,7 @@ msgstr "{0} à {1}"
 msgid "{0} un-shared this document with {1}"
 msgstr "{0} ne partage plus ce document avec {1}"
 
-#: frappe/public/js/frappe/ui/notifications/notifications.js:432
-#: frappe/public/js/frappe/ui/notifications/notifications.js:449
+#: frappe/public/js/frappe/ui/notifications/notifications.js:426
 #, python-brace-format
 msgid "{0} unread notifications"
 msgstr "{0} notifications non lues"
@@ -39438,7 +39466,7 @@ msgstr "{0} mis(e) à jour"
 msgid "{0} values selected"
 msgstr "{0} valeurs sélectionnées"
 
-#: frappe/desk/form/activity.py:372
+#: frappe/desk/form/activity.py:444
 #: frappe/public/js/frappe/form/footer/form_timeline.js:189
 #, python-brace-format
 msgid "{0} viewed this"

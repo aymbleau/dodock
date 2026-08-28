@@ -231,7 +231,7 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 	def test_core_admin_workspace_fixtures_declare_system_manager(self):
 		for name in self.GATED_WORKSPACES:
 			with self.subTest(workspace=name):
-				fixture = self._fixture(f"core/workspace/{name}/{name}.json")
+				fixture = self._fixture(f"{name}/workspace/{name}/{name}.json")
 				self.assertIn(
 					"System Manager",
 					self._roles_of(fixture),

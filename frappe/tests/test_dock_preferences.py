@@ -1667,7 +1667,10 @@ class TestTheLandingFloor(IntegrationTestCase):
 	def test_an_explicitly_declared_route_is_carried(self):
 		"""The top of the ladder: an app may have a front door outside its rail, or outside the
 		desk entirely, and this is the only way to have one."""
-		self.assertEqual(self.app_entry("frappe")["app_route"], "/app/build")
+		# @dokos: frappe's `add_to_apps_screen` entry routes through `app_home`, which dodock
+		# pins at "/app" rather than upstream's "/app/build" — there is no dedicated landing
+		# workspace here.
+		self.assertEqual(self.app_entry("frappe")["app_route"], "/app")
 
 	def test_the_derived_first_workspace_guess_is_gone(self):
 		"""It picked a workspace by `sequence_id`, which was always a guess, and a worse one under

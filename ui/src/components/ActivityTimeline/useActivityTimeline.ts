@@ -17,24 +17,8 @@ interface TimelineStore {
 }
 const stores = new Map<string, TimelineStore>();
 
-// Paging state per source, kept outside the resource so it survives cached remounts: "older rows
-// remain" for each, plus the offset the backend reports for the next milestone page.
-const hasMoreEmailsByKey = new Map<string, Ref<boolean>>();
-const hasMoreMilestonesByKey = new Map<string, Ref<boolean>>();
-const milestoneStartByKey = new Map<string, Ref<number>>();
-
-function pagingState<T>(
-  states: Map<string, Ref<T>>,
-  cacheKey: string,
-  initial: T
-): Ref<T> {
-  let state = states.get(cacheKey);
-  if (!state) {
-    state = ref(initial) as Ref<T>;
-    states.set(cacheKey, state);
-  }
-  return state;
-}
+/** e.g. ["email", "comment", { version: ["status", "priority"] }] */
+export type VisibleTypes = Array<Activity["type"] | { version: string[] }>;
 
 // filters are part of the cache identity
 const timelineCacheKey = (
@@ -44,47 +28,33 @@ const timelineCacheKey = (
 ) =>
   `${doctype}:${docname}:${visibleTypes ? JSON.stringify(visibleTypes) : "*"}`;
 
-  const hasMoreEmails = pagingState(hasMoreEmailsByKey, cacheKey, true);
-  const hasMoreMilestones = pagingState(hasMoreMilestonesByKey, cacheKey, false);
-  const milestoneStart = pagingState(milestoneStartByKey, cacheKey, 0);
+function getTimelineStore(
+  doctype: string,
+  docname: string,
+  visibleTypes?: VisibleTypes
+): TimelineStore {
+  const cacheKey = timelineCacheKey(doctype, docname, visibleTypes);
+  const existing = stores.get(cacheKey);
+  if (existing) return existing;
 
-  let resource = resources.get(cacheKey);
-  if (!resource) {
-    resource = createResource({
-      url: "frappe.desk.form.activity.get_activity_timeline",
-      params: { doctype, name: docname },
-      cache: `activities:${cacheKey}`,
-      auto: true,
-      // transform sets resource.data; onSuccess still sees the raw response, so the
-      // has_more_* flags are read there (not from transform's output). On reload
-      // (e.g. a doc_update), re-append the older pages the user has already loaded.
-      transform: (res: { activities: Activity[] }) => {
-        const oldActivities = (resource.data as Activity[] | undefined) ?? [];
+  const hasMoreEmails = ref(true);
+  const hasMoreMilestones = ref(false);
+  const milestoneStart = ref(0);
 
-        const newActivities = res.activities;
-        const newActivityKeys = new Set(newActivities.map((a) => a.key));
+  const resource: ReturnType<typeof createResource> = createResource({
+    url: "frappe.desk.form.activity.get_activity_timeline",
+    // filtered server-side so pagination math stays correct
+    params: { doctype, name: docname, visible_types: visibleTypes },
+    cache: `activities:${cacheKey}`,
+    auto: true,
+    // transform sets resource.data; onSuccess still sees the raw response, so the
+    // has_more_* flags are read there (not from transform's output). On reload
+    // (e.g. a doc_update), re-append the older pages the user has already loaded.
+    transform: (res: { activities: Activity[] }) => {
+      const oldActivities = (resource.data as Activity[] | undefined) ?? [];
 
-        const paginatedOlderRows = oldActivities.filter(
-          (a) => isPagedRow(a) && !newActivityKeys.has(a.key)
-        );
-        return [...newActivities, ...paginatedOlderRows];
-      },
-      onSuccess: (res: {
-        has_more_emails?: boolean;
-        has_more_milestones?: boolean;
-        next_milestone_start?: number;
-      }) => {
-        hasMoreEmails.value = !!res.has_more_emails;
-        // This response only carries the first milestone page. Once the user has paged past it
-        // the transform above keeps those older rows, so page one's flag and offset are stale.
-        if (milestoneStart.value === 0) {
-          hasMoreMilestones.value = !!res.has_more_milestones;
-          milestoneStart.value = res.next_milestone_start ?? 0;
-        }
-      },
-    });
-    resources.set(cacheKey, resource);
-  }
+      const newActivities = res.activities;
+      const newActivityKeys = new Set(newActivities.map((a) => a.key));
 
       const paginatedOlderRows = oldActivities.filter(
         (a) => isPagedRow(a) && !newActivityKeys.has(a.key)
@@ -143,11 +113,7 @@ export function useActivityTimeline(
     activities,
     loading: computed<boolean>(() => resource.loading),
     reload: () => resource.reload(),
-    paginate: createHistoryPagination(doctype, docname, resource, {
-      hasMoreEmails,
-      hasMoreMilestones,
-      milestoneStart,
-    }),
+    paginate: createHistoryPagination(doctype, docname, store),
   };
 }
 
@@ -155,20 +121,18 @@ export function useActivityTimeline(
 function isPagedRow(activity: Activity | CustomActivity): boolean {
   if (activity.type === "email") return true;
   if (activity.type !== "log") return false;
-  return (activity.data as { subtype?: string } | null)?.subtype === "milestone";
+  return (
+    (activity.data as { subtype?: string } | null)?.subtype === "milestone"
+  );
 }
 
 // History paging: fetch the next older page of each paged source and append; activities re-sorts.
 function createHistoryPagination(
   doctype: string,
   docname: string,
-  resource: ReturnType<typeof createResource>,
-  state: {
-    hasMoreEmails: Ref<boolean>;
-    hasMoreMilestones: Ref<boolean>;
-    milestoneStart: Ref<number>;
-  }
+  store: TimelineStore
 ): Pagination {
+  const { resource } = store;
   const append = (activities: Activity[]) => {
     const loaded = (resource.data as Activity[] | undefined) ?? [];
     resource.data = [...loaded, ...activities];
@@ -179,7 +143,7 @@ function createHistoryPagination(
     auto: false,
     onSuccess: (res: { activities: Activity[]; has_more_emails?: boolean }) => {
       append(res.activities);
-      state.hasMoreEmails.value = !!res.has_more_emails;
+      store.hasMoreEmails.value = !!res.has_more_emails;
     },
   });
 
@@ -192,11 +156,11 @@ function createHistoryPagination(
       next_milestone_start?: number;
     }) => {
       append(res.activities);
-      state.hasMoreMilestones.value = !!res.has_more_milestones;
+      store.hasMoreMilestones.value = !!res.has_more_milestones;
       // backend-supplied: a milestone on a field the user cannot read is counted but not
       // returned, so an offset counted from the rendered rows would skip the rows behind it
-      state.milestoneStart.value =
-        res.next_milestone_start ?? state.milestoneStart.value;
+      store.milestoneStart.value =
+        res.next_milestone_start ?? store.milestoneStart.value;
     },
   });
 
@@ -205,17 +169,17 @@ function createHistoryPagination(
   // One control, both sources: a row is older history whichever source it came from.
   const fetchNextPage = () => {
     if (isFetching()) return;
-    if (state.hasMoreEmails.value) {
+    if (store.hasMoreEmails.value) {
       const loaded = (resource.data as Activity[] | undefined) ?? [];
       // count-based offset: emails are only appended, so the loaded count is the next start
       const emailsLoaded = loaded.filter((a) => a.type === "email").length;
       olderEmails.submit({ doctype, name: docname, start: emailsLoaded });
     }
-    if (state.hasMoreMilestones.value) {
+    if (store.hasMoreMilestones.value) {
       olderMilestones.submit({
         doctype,
         name: docname,
-        start: state.milestoneStart.value,
+        start: store.milestoneStart.value,
       });
     }
   };
@@ -223,7 +187,7 @@ function createHistoryPagination(
   // reactive() so the refs unwrap when read through the `paginate` prop.
   return reactive({
     hasNextPage: computed(
-      () => state.hasMoreEmails.value || state.hasMoreMilestones.value
+      () => store.hasMoreEmails.value || store.hasMoreMilestones.value
     ),
     isFetchingNextPage: computed(() => isFetching()),
     fetchNextPage,

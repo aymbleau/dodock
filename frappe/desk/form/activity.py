@@ -32,16 +32,23 @@ def get_activity_timeline(
 	doc = frappe.get_lazy_doc(doctype, name, check_permission=True)
 	user_info: dict = {}  # cache user lookups
 
-	emails, has_more_emails = get_email_activities(doc, user_info)
-	milestones, has_more_milestones, next_milestone_start = get_milestone_activities(doc, user_info)
+	visible, version_fields = parse_visible_types(visible_types)
+
+	def show(*types: str) -> bool:
+		return visible is None or not visible.isdisjoint(types)
+
+	emails, has_more_emails = get_email_activities(doc, user_info) if show("email") else ([], False)
+	milestones, has_more_milestones, next_milestone_start = (
+		get_milestone_activities(doc, user_info) if show("log") else ([], False, 0)
+	)
 	activities = [
-		*get_creation_activity(doc, user_info),
-		*get_edit_activity(doc, user_info),
+		*(get_creation_activity(doc, user_info) if show("log") else []),
+		*(get_edit_activity(doc, user_info) if show("log") else []),
 		*emails,
-		*get_comment_and_log_activities(doc, user_info),
-		*get_view_activities(doc, user_info),
+		*(get_comment_and_log_activities(doc, user_info) if show("comment", "log", "attachment_log") else []),
+		*(get_view_activities(doc, user_info) if show("log") else []),
 		*milestones,
-		*get_version_activities(doc, user_info),
+		*(get_version_activities(doc, user_info, version_fields) if show("version") else []),
 	]
 	if visible is not None:
 		# comment/log/attachment_log share one fetcher; drop the leftover types here
@@ -54,6 +61,40 @@ def get_activity_timeline(
 		"has_more_milestones": has_more_milestones,
 		"next_milestone_start": next_milestone_start,
 	}
+
+
+def parse_visible_types(visible_types) -> tuple[set[str] | None, list[str] | None]:
+	"""["email", {"version": ["status"]}] → (type set, version-field allowlist).
+
+	Unknown type and field names are left alone; a malformed shape is rejected, since
+	silently reinterpreting it would hide activity the caller expected to see.
+	"""
+	if isinstance(visible_types, str):
+		# form/query transport delivers arguments as JSON strings
+		try:
+			visible_types = frappe.parse_json(visible_types)
+		except JSONDecodeError:
+			frappe.throw(_("visible_types is not valid JSON: {0}").format(visible_types))
+	if not visible_types:
+		return None, None
+	if not isinstance(visible_types, list):
+		frappe.throw(_("visible_types must be a list"))
+
+	types: set[str] = set()
+	version_fields = None
+	for entry in visible_types:
+		if isinstance(entry, str):
+			types.add(entry)
+		elif isinstance(entry, dict):
+			for activity_type, fields in entry.items():
+				if not isinstance(fields, list):
+					frappe.throw(_("visible_types fields for {0} must be a list").format(activity_type))
+				types.add(activity_type)
+				if activity_type == "version":
+					version_fields = fields
+		else:
+			frappe.throw(_("visible_types entries must be strings or {type: [fields]} maps"))
+	return types, version_fields
 
 
 @frappe.whitelist()
@@ -269,6 +310,23 @@ def get_comment_and_log_activities(doc: "Document", user_info: dict) -> list[dic
 	return out
 
 
+def get_comment_attachments(comment_names: list[str]) -> dict[str, list[dict]]:
+	"""Files attached to the given comments, batched, shaped like email attachments."""
+	if not comment_names:
+		return {}
+	out: dict[str, list[dict]] = {}
+	for f in frappe.get_all(
+		"File",
+		filters={"attached_to_doctype": "Comment", "attached_to_name": ("in", comment_names)},
+		fields=["file_url", "file_name", "is_private", "attached_to_name"],
+		order_by="creation",
+	):
+		out.setdefault(f.attached_to_name, []).append(
+			{"file_url": f.file_url, "file_name": f.file_name, "is_private": f.is_private}
+		)
+	return out
+
+
 def get_author_info(owner: str, user_info: dict) -> dict:
 	info = user_info.get(owner) or {}
 	return {
@@ -403,9 +461,7 @@ def get_milestone_activities(
 		return [], False, next_start
 
 	# A milestone names a field and its value, so it needs the same read check as a version.
-	permitted = set(
-		frappe.model.get_permitted_fields(doc.doctype, user=frappe.session.user, permission_type="read")
-	)
+	permitted = readable_permlevels(doc.meta)
 	frappe.utils.add_user_info({m.owner for m in milestones if m.owner}, user_info)
 
 	out = []

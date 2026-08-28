@@ -15,6 +15,7 @@ from frappe.desk.doctype.custom_workspace.custom_workspace import (
 	apply_customization,
 	get_customization,
 )
+from frappe.desk.notifications import get_notification_for_doctype  # @dokos
 from frappe.desk.utils import is_item_allowed
 from frappe.utils.caching import request_cache
 
@@ -434,8 +435,8 @@ def get_workspaces():
 	"""Get list of sidebar items for desk.
 
 	Cached per-request: a single boot resolves the visible workspaces several times
-	(`DeskViews.build_entities`, `get_workspaces_with_sidebar`, and the lazy
-	`DeskViews.allowed_workspaces` permission context), and each pass runs a
+	(`DeskViews.build_entities`, `sidebar.get_module_workspaces`/`get_private_workspaces`, and
+	the lazy `DeskViews.allowed_workspaces` permission context), and each pass runs a
 	`get_all("Workspace")` query plus a `Workspace()` build per page. Memoising for the
 	life of the request collapses those into one enumeration without leaking across
 	requests (the cache clears when the request ends).

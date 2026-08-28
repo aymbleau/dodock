@@ -1084,7 +1084,6 @@ commands = [
 	export_doc,
 	export_fixtures,
 	export_json,
-	write_python_type_annotations,
 	get_version,
 	data_import,
 	import_doc,

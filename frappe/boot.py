@@ -308,6 +308,29 @@ def load_desktop_data(bootinfo):
 	bootinfo.app_data = get_app_data()
 
 
+def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
+	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
+
+	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
+	the argument is passed only when the callback's signature actually accepts one
+	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
+	mask genuine ``TypeError``s raised inside the callback).
+
+	A broken callback in a third-party app must never abort the whole desk boot, so any
+	failure is logged and treated as "no permission" for that app only.
+	"""
+	try:
+		method = frappe.get_attr(has_permission)
+		try:
+			accepts_argument = bool(inspect.signature(method).parameters)
+		except (TypeError, ValueError):
+			accepts_argument = False
+		return bool(method(app_info) if accepts_argument else method())
+	except Exception:
+		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
+		return False
+
+
 def get_app_data() -> list[dict]:
 	"""Return the apps the desk knows about, each with the ordered set of entries its dock offers.
 
@@ -338,7 +361,7 @@ def get_app_data() -> list[dict]:
 		# workspaces through `app_data`, and on_apps_screen=False keeps it off the apps screen.
 		for app_info in apps or [{}]:  # @dokos
 			has_permission = app_info.get("has_permission")
-			if has_permission and not frappe.get_attr(has_permission)():
+			if has_permission and not _has_app_screen_permission(has_permission, app_info):  # @dokos
 				# The user can't access this app, so we don't expose its routes or its dock. We
 				# still surface its name/title so things that reference the app can be labelled
 				# (e.g. the sidebar header subtitle) instead of falling back to the user's name.
@@ -361,51 +384,45 @@ def get_app_data() -> list[dict]:
 				)
 				continue
 
-		# The entries this app's dock offers: the rows of the `Dock` record it ships,
-		# permission-filtered. This is no longer `get_app_modules`, because an app's dock stopped
-		# being every module it owns in some order and became a document its author writes, so a
-		# module the record never names is off this rail permanently. Which of these are on the
-		# rail, and in what order, is `frappe.boot.dock`.
-		dock = get_app_entry_set(app_name)
+			# The entries this app's dock offers: the rows of the `Dock` record it ships,
+			# permission-filtered. This is no longer `get_app_modules`, because an app's dock stopped
+			# being every module it owns in some order and became a document its author writes, so a
+			# module the record never names is off this rail permanently. Which of these are on the
+			# rail, and in what order, is `frappe.boot.dock`.
+			dock = get_app_entry_set(app_name)
 
-		app_data.append(
-			dict(
-				# Whether the app opts into the apps screen via the add_to_apps_screen hook. An app
-				# that pins into a host app's dock never takes a slot of its own, even if it still
-				# declares add_to_apps_screen from before the dock existed: the pin wins.
-				on_apps_screen=bool(apps) and app_name not in app_rail_host,
-				# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
-				# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
-				sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
-				app_name=app_info.get("name") or app_name,
-				app_title=app_info.get("title")
-				or (
-					(
-						frappe.get_hooks("app_title", app_name=app_name)
-						and frappe.get_hooks("app_title", app_name=app_name)[0]
+			app_data.append(
+				dict(  # @dokos
+					# Whether the app opts into the apps screen via the add_to_apps_screen hook. An app
+					# that pins into a host app's dock never takes a slot of its own, even if it still
+					# declares add_to_apps_screen from before the dock existed: the pin wins.
+					on_apps_screen=bool(apps) and app_name not in app_rail_host,
+					# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
+					# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
+					sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
+					app_name=app_info.get("name") or app_name,
+					app_title=app_info.get("title")
+					or (frappe.get_hooks("app_title", app_name=app_name) or [None])[0]
+					or app_name,
+					# Only what the app declares. The third source used to be an arbitrary workspace
+					# picked by `sequence_id`, which was a guess, and a worse one under this model,
+					# because that workspace may sit in a module the app's `Dock` record never names,
+					# so the icon would land somewhere the rail does not show. The rest of the steps
+					# are resolved late on the client, so reordering a rail moves the landing with it
+					# (`Sidebar.app_landing_route`).
+					app_route=app_info.get("route")
+					or (
+						frappe.get_hooks("app_home", app_name=app_name)
+						and frappe.get_hooks("app_home", app_name=app_name)[0]
 					)
-					.orderby(Workspace.sequence_id)
-					.run()
+					or "",
+					# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
+					# empty when it declares none, so the desk renders an alphabet icon instead.
+					app_logo_url=app_info.get("logo")
+					or frappe.get_hooks("app_logo_url", app_name=app_name)
+					or None,
+					dock=dock,
 				)
-				or app_name,
-				# Only what the app declares. The third source used to be an arbitrary workspace
-				# picked by `sequence_id`, which was a guess, and a worse one under this model,
-				# because that workspace may sit in a module the app's `Dock` record never names,
-				# so the icon would land somewhere the rail does not show. The rest of the steps
-				# are resolved late on the client, so reordering a rail moves the landing with it
-				# (`Sidebar.app_landing_route`).
-				app_route=app_info.get("route")
-				or (
-					frappe.get_hooks("app_home", app_name=app_name)
-					and frappe.get_hooks("app_home", app_name=app_name)[0]
-				)
-				or "",
-				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
-				# empty when it declares none, so the desk renders an alphabet icon instead.
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or None,
-				dock=dock,
 			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with

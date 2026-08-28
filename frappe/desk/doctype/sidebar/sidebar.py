@@ -37,7 +37,7 @@ import frappe
 from frappe import _
 from frappe.app_state import get_disabled_modules
 from frappe.desk.desk_views import DeskViews
-from frappe.desk.utils import is_item_allowed
+from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type  # @dokos
 from frappe.model.document import Document
 from frappe.model.rename_doc import rename_doc
 from frappe.utils.modules import get_module_placement
@@ -655,11 +655,25 @@ def merge_items(primary: frappe._dict, secondaries: list[frappe._dict]) -> list[
 	seen = set()
 
 	def take(item, force_child=False):
+		# A source row may point at a document that no longer exists -- the app that owned it
+		# was uninstalled, or the record itself was deleted -- and the source doctype (v16's
+		# `Workspace`/`Workspace Sidebar`) never enforced that the link still resolves.
+		# `Sidebar Item.link_to` does (it is a real Dynamic Link), so carrying a dead one across
+		# unchanged fails validation on the very first write. Drop it instead: it opened nowhere
+		# before this conversion either.
+		if item.get("type") == "Link" and item.get("link_type") and item.get("link_type") != "URL":
+			if not frappe.db.exists(item.get("link_type"), item.get("link_to")):
+				return
+
 		key = item_key(item)
 		if key in seen:
 			return
 		seen.add(key)
 		row = {field: item.get(field) for field in SIDEBAR_ITEM_FIELDS}
+		# @dokos: a source row may still carry a v16-only type (`Spacer`, `Sidebar Item Group`)
+		# that `Sidebar Item.type` no longer offers as a Select option -- degrade it to
+		# `Section Break` here, once, before it reaches any writer or the client.
+		row["type"] = normalize_sidebar_item_type(row["type"])
 		# There is no key to copy: a linked row is identified by the columns copied above, and
 		# an unlinked row by its type and label.
 		#
@@ -1402,6 +1416,7 @@ def get_sidebar_items(sidebar_names):
 			"label",
 			"link_type",
 			"link_to",
+			"doc_view",  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 			"icon",
 			"child",
 			"indent",
@@ -1537,6 +1552,7 @@ def filter_sidebar_items(items, perm_ctx, check_permission: bool = True):
 			"label": _(item.label),
 			"link_to": item.link_to,
 			"link_type": item.link_type,
+			"doc_view": item.doc_view,  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 			"type": item.type,
 			"icon": item.icon,
 			"child": item.child,

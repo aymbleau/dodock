@@ -372,9 +372,10 @@ class TestDokosPatchesTxt(FrappeTestCase):
 		"frappe.patches.v16_0.backfill_notification_email_type_preferences",
 		"frappe.patches.v16_0.backfill_notification_log_app",
 		"execute:frappe.db.create_sequence_table()",
-		"frappe.patches.v16_0.migrate_workspace_sidebar_to_workspace",
-		"frappe.patches.v16_0.populate_workspace_sidebar_from_shortcuts",
 		"frappe.desk.doctype.workspace.patches.set_standard_flag",
+		"frappe.patches.v16_0.backfill_workspace_module",
+		"frappe.patches.v16_0.convert_sidebars",
+		"frappe.patches.v16_0.notify_apps_to_convert_sidebar_fixtures",
 		# @dokos-tagged tail entry: the post_fixture_sync port (#42106, ec543ecfe6) replaced
 		# this whole block (call site + both markers) with its new section header instead of
 		# appending after it — a fresh migrate would then never clean up orphan navigation

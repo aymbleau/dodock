@@ -281,9 +281,9 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 	"""get_app_data() builds each app row as a single ``dict(...)`` carrying the fork's keys.
 
 	The fork's row is wider than upstream's: ``on_apps_screen`` (dock-hook aware),
-	``sequence_id``, a translated ``app_title`` and ``display`` — none of which upstream has.
-	Upstream keeps editing the tail of that literal (``app_logo_url`` / ``modules`` /
-	``workspaces``), so every port lands a conflict right where the fork's extra keys sit.
+	``sequence_id``, a translated ``app_title`` and, historically, ``display`` — none of which
+	upstream had. Upstream kept editing the tail of that literal (``app_logo_url`` / ``modules``
+	/ ``workspaces``), so every port landed a conflict right where the fork's extra keys sit.
 
 	ft-pr-41266 (upstream #41266, "show modules as fallback for dock") resolved that conflict
 	by keeping the fork's ``dict(...)`` **and** appending upstream's tail after it, outside the
@@ -292,14 +292,18 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 	arguments`` on the first app of every desk boot (and of ``mount_workspace``), while the
 	change it was porting never reached the row at all.
 
-	This guard calls the function, which is the whole point: a row assembled anywhere but inside
-	the ``dict()`` cannot survive it.
+	ft-pr-41636 (the module-sidebar rework) retired ``modules``/``workspaces``/``display``
+	outright, replacing all three with one ``dock`` list — a deliberate architecture change, not
+	a drop, so this guard now checks for ``dock`` instead. What it still must not regress on:
+	each row assembled as one literal ``dict()`` (the same ``TypeError`` risk applies to any
+	future upstream edit of this literal's tail), and every ``add_to_apps_screen`` entry an app
+	registers getting its own row rather than being collapsed to the last one iterated.
 	"""
 
 	def test_get_app_data_returns_rows_carrying_the_fork_keys(self):
 		from frappe.boot import get_app_data
 
-		app_data = get_app_data([])
+		app_data = get_app_data()
 
 		self.assertIsInstance(app_data, list)
 		self.assertTrue(app_data, "get_app_data() must emit a row for every installed app.")
@@ -318,9 +322,7 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 				"app_title",
 				"app_route",
 				"app_logo_url",
-				"modules",
-				"workspaces",
-				"display",  # @dokos
+				"dock",
 			):
 				self.assertIn(
 					key,
@@ -330,122 +332,197 @@ class TestDokosAppDataRowIntegrity(FrappeTestCase):
 					"dict() literal is what drops it.",
 				)
 
+	def test_multiple_add_to_apps_screen_entries_each_get_their_own_row(self):
+		"""@dokos: an app registering several ``add_to_apps_screen`` entries gets one row each.
+
+		Upstream only ever reads ``apps[0]``. The fork iterates every entry so a permission-gated
+		companion entry (denied -> its own placeholder row) doesn't also swallow a sibling entry
+		that *is* permitted. ft-pr-41636 dedented the "allowed" branch one level, out of the
+		``for app_info in apps or [{}]:`` loop, so it ran once after the loop instead of once per
+		entry — collapsing N registered entries down to a single row built from whichever
+		``app_info`` the loop happened to end on.
+		"""
+		from unittest.mock import patch
+
+		from frappe.boot import get_app_data
+
+		entries = [
+			{"name": "guard-app-one", "title": "Guard App One"},
+			{"name": "guard-app-two", "title": "Guard App Two"},
+		]
+		real_get_hooks = frappe.get_hooks
+
+		def fake_get_hooks(hook, **kwargs):
+			if hook == "add_to_apps_screen" and kwargs.get("app_name") == "frappe":
+				return entries
+			return real_get_hooks(hook, **kwargs)
+
+		with patch.object(frappe, "get_hooks", side_effect=fake_get_hooks):
+			app_data = get_app_data()
+
+		names = {row["app_name"] for row in app_data if row["app_name"] in {"guard-app-one", "guard-app-two"}}
+		self.assertEqual(
+			names,
+			{"guard-app-one", "guard-app-two"},
+			"@dokos: an app may register several add_to_apps_screen entries — each must reach "
+			"app_data as its own row, not collapse onto the last one iterated.",
+		)
+
 
 def _sidebar_item(**kwargs):
-	"""A sparse ``Workspace Sidebar Item`` row — add_sidebar_entry only reads attributes."""
+	"""A sparse ``Sidebar Item``-shaped row — the sidebar module only reads attributes."""
 	return frappe._dict(kwargs)
 
 
+def _resolve(shell, rows, user=None):
+	"""Resolve a fabricated shell through the real `resolve_sidebar`, without touching the DB.
+
+	Mirrors what `SidebarContext.for_modules` assembles, but with `bases` supplied directly so
+	the guard doesn't need a real `Sidebar` document on disk.
+	"""
+	from frappe.desk.doctype.sidebar.sidebar import SidebarContext, resolve_sidebar
+
+	user = user or frappe.session.user
+	context = SidebarContext(
+		user=user,
+		bases={
+			shell: frappe._dict(name=shell, module=shell, title=shell, app=None, header_icon=None, rows=rows)
+		},
+		perm_ctx=frappe.new_doc("Workspace"),
+	)
+	return resolve_sidebar(shell, user, context=context)
+
+
 class TestDokosSidebarEntryVisibility(FrappeTestCase):
-	"""@dokos: a workspace sidebar is emitted only when a real *link* survives the filter.
+	"""@dokos: a sidebar is emitted only when a real *link* survives the permission filter.
 
-	``add_sidebar_entry()`` gates on ``has_allowed_link`` — decoration alone doesn't earn a
-	sidebar (origin b3c431c113, "don't fail the session boot on link-less sidebar items").
-	``Spacer`` and ``Sidebar Item Group`` rows carry no ``link_type`` by design and are never
-	permission-checked, so they must not keep a sidebar alive on their own.
-
-	The desktop-icons branch (ft-pr-41218) relaxed the gate to
-	``any(i["type"] != "Section Break" for i in filtered_items)`` as collateral in a commit
-	titled "fix: pagination issues", leaving ``has_allowed_link`` computed and unused (Mode B —
-	it compiles, and for the common Section-Break-only sidebar it even agrees). Under that
-	reading a workspace whose links are all denied still ships its sidebar, and its Desktop
-	Icon with it, as soon as one decorative row is present.
+	``resolve_sidebar()`` (the ft-pr-41636 successor to ``boot.add_sidebar_entry()``) gates on
+	``not any(row.get("type") != "Section Break" for row in filtered)`` — decoration alone
+	doesn't earn a sidebar (origin b3c431c113, "don't fail the session boot on link-less sidebar
+	items"). A ``Section Break`` carries no link and is never permission-checked, so it must not
+	keep a sidebar alive on its own.
 	"""
 
-	@staticmethod
-	def _add(items, title="Guard Sidebar"):
-		from frappe.boot import add_sidebar_entry
-
-		sidebar_items = {}
-		add_sidebar_entry(
-			sidebar_items,
-			title=title,
-			items=items,
-			module=None,
-			app="frappe",
-			header_icon=None,
-			module_onboarding=None,
-			perm_ctx=frappe.new_doc("Workspace"),
-		)
-		return sidebar_items
-
 	def test_decoration_only_sidebar_is_not_emitted(self):
-		# A Spacer normalizes to "Spacer" (a known sidebar item type), so it is *not* a
-		# Section Break — this is exactly the row the relaxed gate let through.
-		sidebar_items = self._add(
+		resolved = _resolve(
+			"Guard Sidebar",
 			[
 				_sidebar_item(label="Break", type="Section Break"),
-				_sidebar_item(label="Gap", type="Spacer"),
-				_sidebar_item(label="Group", type="Sidebar Item Group"),
-			]
+				_sidebar_item(label="Other Break", type="Section Break"),
+			],
 		)
-		self.assertEqual(
-			sidebar_items,
-			{},
-			"@dokos: a sidebar carrying only decorative rows (Spacer / Sidebar Item Group / "
-			"Section Break) must not be emitted — decoration alone doesn't earn a sidebar, and "
-			"the Desktop Icon grid reads this payload as its permission source.",
+		self.assertIsNone(
+			resolved,
+			"@dokos: a sidebar carrying only Section Break rows must not be emitted — decoration "
+			"alone doesn't earn a sidebar, and the Desktop Icon grid reads this as its permission "
+			"source.",
 		)
 
 	def test_sidebar_with_an_allowed_link_is_emitted(self):
-		# The gate must stay a gate, not a blanket deny: one permitted link is enough.
-		sidebar_items = self._add(
+		resolved = _resolve(
+			"Guard Sidebar",
 			[
-				_sidebar_item(label="Gap", type="Spacer"),
+				_sidebar_item(label="Break", type="Section Break"),
 				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
-			]
+			],
 		)
-		self.assertIn("guard sidebar", sidebar_items)
-		self.assertEqual(len(sidebar_items["guard sidebar"]["items"]), 2)
+		self.assertIsNotNone(resolved)
+		self.assertEqual(len(resolved.items), 2)
 
 
 class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
-	"""``add_sidebar_entry()`` must keep normalizing item types — definition *and* import.
+	"""The v16->v16 sidebar conversion must keep degrading legacy item types.
 
 	``normalize_sidebar_item_type()`` (frappe/desk/utils.py, origin b3c431c113) degrades a
-	legacy or malformed ``type`` — e.g. a ``Card Break`` copy-pasted from a workspace's
-	``links`` table — to ``Section Break``, because the client builds its renderer class name
-	from this field and throws on one it doesn't have.
+	``type`` the new ``Sidebar Item`` doctype no longer offers as a Select option — ``Spacer``
+	and ``Sidebar Item Group`` survived on the legacy ``Workspace Sidebar Item`` doctype, and a
+	stray ``Card Break`` could always show up copy-pasted from a workspace's ``links`` table — to
+	``Section Break``, because both the client's renderer and the new doctype's own Select
+	validation raise on a type they don't have.
 
-	The desktop-icons branch (ft-pr-41218) rewrote boot.py's import block against an upstream
-	that has no such helper and dropped the name from
-	``from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type`` while
-	leaving the call site (Mode A). ``add_sidebar_entry`` runs for every workspace with
-	sidebar items on every boot, so that is a ``NameError`` and an unusable desk for everyone.
-	Guarded as a pair: the call must resolve, and it must still normalize.
-
-	Recurred on ft-pr-41282 (setup-wizard URL hook): adding
-	``from frappe.desk.page.setup_wizard.setup_wizard import get_setup_wizard_url`` two lines
-	above re-wrote the neighbouring ``frappe.desk.utils`` import back to its upstream shape.
-	The import line now carries an inline ``# @dokos`` so the next edit of this block sees it.
+	ft-pr-41636 moved every reader of a legacy row onto ``merge_items()`` (`sidebar.py`) without
+	porting the normalization call across, so ``bench migrate``'s one-time ``convert_sidebars``
+	patch (and the equivalent app-fixture conversion) fails outright the first time it meets a
+	site with a ``Spacer`` or ``Sidebar Item Group`` row on disk — not a display glitch, a broken
+	migration.
 	"""
 
 	def test_legacy_item_type_is_degraded_to_section_break(self):
-		from frappe.boot import add_sidebar_entry
+		from frappe.desk.doctype.sidebar.sidebar import merge_items
 
-		sidebar_items = {}
-		add_sidebar_entry(
-			sidebar_items,
-			title="Guard Normalization",
-			items=[
-				# Reaching this row at all proves the helper is in boot.py's namespace.
-				_sidebar_item(label="Legacy", type="Card Break"),
+		primary = frappe._dict(
+			rows=[
+				# Reaching this row at all proves the normalization call is still wired in.
+				_sidebar_item(label="Legacy Spacer", type="Spacer"),
+				_sidebar_item(label="Legacy Group", type="Sidebar Item Group"),
 				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
-			],
-			module=None,
-			app="frappe",
-			header_icon=None,
-			module_onboarding=None,
-			perm_ctx=frappe.new_doc("Workspace"),
+			]
 		)
 
-		types = [item["type"] for item in sidebar_items["guard normalization"]["items"]]
+		merged = merge_items(primary, [])
+
+		types = [row["type"] for row in merged]
 		self.assertEqual(
 			types,
-			["Section Break", "Link"],
-			"@dokos: add_sidebar_entry() must route item.type through "
-			"normalize_sidebar_item_type() — an unknown type reaches the client as a renderer "
-			"class name it doesn't have, and dropping the import NameErrors every desk boot.",
+			["Section Break", "Section Break", "Link"],
+			"@dokos: merge_items() must route a source row's type through "
+			"normalize_sidebar_item_type() — a legacy type the new Sidebar Item doctype doesn't "
+			"offer as a Select option fails validation on the very first convert_sidebars write, "
+			"breaking bench migrate for any site still carrying one.",
+		)
+
+
+class TestDokosSidebarItemDocView(FrappeTestCase):
+	"""@dokos: `doc_view` must round-trip from a `Sidebar Item` row to the boot payload.
+
+	`doc_view` drives which DocType view (Calendar, Planning, Kanban...) opens when the sidebar
+	link is clicked. ft-pr-41636 introduced the `Sidebar Item` doctype (replacing `Workspace
+	Sidebar Item`) without the field, and `filter_sidebar_items()` without reading or forwarding
+	it, while `sidebar_item.js` kept reading `item.doc_view` client-side — silently losing the
+	view choice for every DocType link, and with it the fork's Planning-view sidebar shortcuts
+	(see the ListViewSelect fork surface hotspot).
+	"""
+
+	def test_filter_sidebar_items_propagates_doc_view(self):
+		from frappe.desk.doctype.sidebar.sidebar import filter_sidebar_items
+
+		items = [
+			_sidebar_item(
+				type="Link", label="Calendar", link_type="DocType", link_to="ToDo", doc_view="Calendar"
+			),
+		]
+
+		filtered = filter_sidebar_items(items, frappe.new_doc("Workspace"), check_permission=False)
+
+		self.assertEqual(len(filtered), 1)
+		self.assertEqual(
+			filtered[0].get("doc_view"),
+			"Calendar",
+			"@dokos: filter_sidebar_items() must forward doc_view onto the boot entry — dropping "
+			"it silently loses the DocType view (Calendar/Planning/Kanban...) the sidebar link "
+			"was authored to open.",
+		)
+
+
+class TestDokosDesktopNotificationImport(FrappeTestCase):
+	"""@dokos: desktop.py's item counts need `get_notification_for_doctype` in scope.
+
+	ft-pr-41636 dropped ``from frappe.desk.notifications import get_notification_for_doctype``
+	while leaving the call site (``item["open_count"] = get_notification_for_doctype(name)``,
+	`get_desktop_icon_urls`/similar) — Mode A, ``NameError`` the first time a desktop icon's
+	notification count is computed.
+	"""
+
+	def test_get_notification_for_doctype_is_importable_in_desktop_module(self):
+		import frappe.desk.desktop
+		from frappe.desk.notifications import get_notification_for_doctype
+
+		self.assertIs(
+			getattr(frappe.desk.desktop, "get_notification_for_doctype", None),
+			get_notification_for_doctype,
+			"@dokos: frappe.desk.desktop must import get_notification_for_doctype — its item-count "
+			'call site (`item["open_count"] = get_notification_for_doctype(name)`) raises '
+			"NameError without it.",
 		)
 
 

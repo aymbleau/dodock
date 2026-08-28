@@ -2,6 +2,7 @@ import frappe
 from frappe.boot import load_desktop_data
 from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.note.note import _get_unseen_notes, get_unseen_notes, mark_as_seen
+from frappe.desk.doctype.sidebar.test_sidebar import developer_mode
 from frappe.tests import IntegrationTestCase
 
 
@@ -74,6 +75,106 @@ class TestBootData(IntegrationTestCase):
 
 			self.assertEqual(DeskViews.get_allowed_reports(cache=True), {})
 			self.assertEqual(build.call_count, 1)
+
+
+class TestDeskViewModules(IntegrationTestCase):
+	"""`module` on the Page, Report and Dashboard rows DeskViews ships.
+
+	A DocType's module comes from its meta; nothing else has one client-side, which is why a Report,
+	Page or Dashboard could never resolve to the sidebar it belongs to. The column rides along on
+	queries that already run -- but `has_role` is assembled by THREE separate dict writes (custom
+	role, standard role, no role), so a column added to the select alone reaches none of them. Each
+	pass is asserted below through the report it is the only one to answer.
+	"""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def _report(self, name, roles=None):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Report",
+				"report_name": name,
+				"ref_doctype": "ToDo",
+				"report_type": "Report Builder",
+				"is_standard": "No",
+				"module": "Desk",
+				"roles": [{"role": role} for role in (roles or [])],
+			}
+		)
+		doc.insert(ignore_if_duplicate=True)
+		return doc
+
+	def test_reports_carry_their_module_through_every_pass(self):
+		no_role = self._report("Test Module Report No Role")
+		standard_role = self._report("Test Module Report Standard Role", roles=["System Manager"])
+		custom_role = self._report("Test Module Report Custom Role")
+		frappe.get_doc(
+			{
+				"doctype": "Custom Role",
+				"report": custom_role.name,
+				"roles": [{"role": "System Manager"}],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		rows = DeskViews._build_user_pages_or_reports("Report", frappe.session.user)
+
+		# each report is reachable by exactly one of the three passes: the custom-role one is
+		# claimed by the first write, the role-bearing one is excluded from the no-role query, and
+		# the bare one is only ever found there
+		for report in (no_role, standard_role, custom_role):
+			self.assertEqual(rows[report.name]["module"], "Desk", msg=report.name)
+
+	def test_pages_carry_their_module(self):
+		# `Page.validate` refuses *any* new page outside developer mode, `standard: No`
+		# included, and the test site does not have it on. Nothing is written to disk: the
+		# export is gated on `standard == "Yes"`.
+		with developer_mode():
+			page = frappe.get_doc(
+				{
+					"doctype": "Page",
+					"page_name": "test-module-page",
+					"title": "Test Module Page",
+					"module": "Desk",
+					"standard": "No",
+				}
+			)
+			page.insert(ignore_if_duplicate=True)
+
+		rows = DeskViews._build_user_pages_or_reports("Page", frappe.session.user)
+		self.assertEqual(rows[page.name]["module"], "Desk")
+
+	def test_dashboards_carry_their_module(self):
+		from unittest.mock import patch
+
+		chart = frappe.get_doc(
+			{
+				"doctype": "Dashboard Chart",
+				"chart_name": "Test Module Chart",
+				"chart_type": "Group By",
+				"document_type": "ToDo",
+				"group_by_based_on": "status",
+				"filters_json": "[]",
+				"is_standard": 0,
+			}
+		)
+		chart.insert(ignore_if_duplicate=True)
+		dashboard = frappe.get_doc(
+			{
+				"doctype": "Dashboard",
+				"dashboard_name": "Test Module Dashboard",
+				"module": "Desk",
+				"charts": [{"chart": chart.name}],
+			}
+		)
+		dashboard.insert(ignore_if_duplicate=True)
+
+		# the permission gate is get_permitted_charts/cards, which this test is not about
+		with patch("frappe.desk.doctype.dashboard.dashboard.get_permitted_charts", return_value=["chart"]):
+			rows = DeskViews.get_allowed_dashboards()
+
+		row = next(d for d in rows if d["name"] == dashboard.name)
+		self.assertEqual(row["module"], "Desk")
 
 
 class TestPermissionQueries(IntegrationTestCase):
@@ -151,6 +252,20 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 	The guards below therefore follow the block wherever it lives: ``_app_loop_source()``
 	resolves ``get_app_data`` if present and ``load_desktop_data`` otherwise, so a future
 	extraction renames nothing but the function.
+
+	The module-sidebar port (ft-pr-41636) made it five, same shape as #41255: the "allowed"
+	branch (comment, ``dock = get_app_entry_set(app_name)``, ``app_data.append(dict(...))``)
+	lost one tab of indentation and fell out of ``for app_info in apps or [{}]:`` entirely, so
+	every ``add_to_apps_screen`` entry after the first silently stopped getting its own row, and
+	the row it did build used whichever ``app_info`` the loop happened to end on. The same
+	change also carried debris from the old workspace query (a bare
+	``.orderby(Workspace.sequence_id).run()`` chained onto a tuple) into ``app_title``, and
+	dropped ``_has_app_screen_permission()`` -- the ``has_permission`` dispatcher -- from both
+	its definition and its call site, so any callback expecting the optional ``app_info``
+	argument raised ``TypeError`` on every boot. ``modules``/``workspaces``/``display`` were
+	retired in the same port and replaced by one ``dock`` list -- a deliberate redesign, not a
+	fifth drop, so the guards below check for ``dock`` where they used to check
+	``modules``/``workspaces``.
 	"""
 
 	def tearDown(self) -> None:
@@ -233,7 +348,7 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 
 		# anchor on the *full* row (the denied-app row above it also appends, and it stays inside
 		# the loop even when the port de-indents the block below the `continue`)
-		row = next(i for i, line in enumerate(lines) if i > loop and "workspaces=workspaces," in line)
+		row = next(i for i, line in enumerate(lines) if i > loop and "dock=dock," in line)
 		append = next(i for i in range(row, loop, -1) if lines[i].strip().startswith("app_data.append("))
 		append_indent = len(lines[append]) - len(lines[append].lstrip("\t"))
 
@@ -246,11 +361,11 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 		)
 
 	def test_denied_app_gets_no_full_row(self):
-		"""@dokos: an app whose has_permission callback says no exposes no routes/modules/workspaces.
+		"""@dokos: an app whose has_permission callback says no exposes no route or dock entries.
 
 		Behavioural counterpart to the indentation guard, and the reason it matters: with the row
 		built outside the loop the `continue` no longer skips the append, so the denied app gets a
-		*second*, full row carrying its route, modules and workspaces.
+		*second*, full row carrying its route and dock.
 		"""
 		from unittest.mock import patch
 
@@ -277,7 +392,7 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 			return real_get_hooks(hook, *args, **kwargs)
 
 		with patch.object(frappe, "get_hooks", side_effect=fake_get_hooks):
-			rows = frappe.boot.get_app_data([])
+			rows = frappe.boot.get_app_data()
 
 		self.assertEqual(
 			len(rows),
@@ -290,15 +405,15 @@ class TestDeskViewsDokosSpecificities(IntegrationTestCase):
 			self.assertEqual(row["app_name"], "guarded_app")
 			self.assertFalse(row["on_apps_screen"])
 			self.assertEqual(row["app_route"], "")
-			self.assertEqual(row["modules"], [])
-			self.assertEqual(row["workspaces"], [])
+			self.assertEqual(row["dock"], [])
 
-	def test_app_data_carries_the_dokos_display_flag(self):
-		"""@dokos: every app row carries `display`, which the desktop/app switcher filters on."""
+	def test_app_data_carries_the_dock_key(self):
+		"""@dokos: every app row carries `dock` — the fork keys `modules`/`workspaces`/`display`
+		were retired in ft-pr-41636, and desktop.js/the sidebar rail both read it."""
 		frappe.set_user("Administrator")
 
 		for row in self._load_desktop_data().app_data:
-			self.assertIn("display", row, f"{row['app_name']} row is missing the @dokos `display` flag")
+			self.assertIn("dock", row, f"{row['app_name']} row is missing the `dock` key")
 
 
 def deny_app_screen(app_info=None):

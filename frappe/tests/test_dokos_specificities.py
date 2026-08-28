@@ -254,23 +254,63 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   undefined in the module (latent NameError, dormant only because `bootinfo` is a
   `frappe._dict` and `.is_fc_site` reads as None). Re-commented; the guard now matches the
   FC *names* on any live line rather than the statement shape.
-- add_sidebar_entry() emits a workspace sidebar only when a real *link* survived the         -> HERE (TestDokosSidebarEntryVisibility)
-  permission filter (`has_allowed_link`, origin b3c431c113) — `Spacer` and `Sidebar Item
-  Group` rows carry no `link_type` by design and are decoration, so they must not keep a
-  sidebar alive on their own. ft-pr-41218 relaxed the gate to `any(i["type"] != "Section
-  Break" ...)` as collateral in a commit titled "fix: pagination issues", leaving
-  `has_allowed_link` computed and unused (Mode B — it compiles, and agrees for the common
-  Section-Break-only sidebar). Under that reading a workspace whose links are all denied
-  still ships its sidebar — and its Desktop Icon, since `is_icon_permitted` reads this very
-  payload. Restored + re-tagged with a why-comment.
-- add_sidebar_entry() routes `item.type` through `normalize_sidebar_item_type()`             -> HERE (TestDokosSidebarItemType
-  (frappe/desk/utils.py, origin b3c431c113), which degrades a legacy/malformed type (e.g. a       Normalization)
-  `Card Break` copy-pasted from a workspace's `links` table) to `Section Break` — the client
-  builds its renderer class name from this field and throws on one it doesn't have.
-  ft-pr-41218 rewrote boot.py's import block against an upstream that has no such helper and
-  dropped the name while leaving the call site (Mode A). `add_sidebar_entry` runs for every
-  workspace with sidebar items on every boot -> `NameError` and an unusable desk for
-  everyone. Import restored; guarded as a pair (call resolves *and* still normalizes).
+- A sidebar is emitted only when a real *link* survived the permission filter               -> HERE (TestDokosSidebarEntryVisibility)
+  (origin b3c431c113) — a `Section Break` carries no `link_type` by design and is
+  decoration, so it must not keep a sidebar alive on its own. ft-pr-41218 relaxed the gate
+  (then living in `boot.add_sidebar_entry()`) to `any(i["type"] != "Section Break" ...)` as
+  collateral in a commit titled "fix: pagination issues", leaving `has_allowed_link` computed
+  and unused (Mode B — it compiles, and agrees for the common Section-Break-only sidebar).
+  Under that reading a workspace whose links are all denied still ships its sidebar — and its
+  Desktop Icon, since `is_icon_permitted` reads this very payload. Restored + re-tagged with a
+  why-comment. ft-pr-41636 (the module-sidebar rework) moved the gate from
+  `add_sidebar_entry()` into `sidebar.resolve_sidebar()`'s `not any(row.get("type") !=
+  "Section Break" ...)` check — same rule, new home; the guard now builds a `SidebarContext`
+  directly instead of calling the retired `add_sidebar_entry()`.
+- Item `type` must route through `normalize_sidebar_item_type()`                             -> HERE (TestDokosSidebarItemType
+  (frappe/desk/utils.py, origin b3c431c113), which degrades a legacy/malformed type — e.g. a       Normalization)
+  `Card Break` copy-pasted from a workspace's `links` table, or (since ft-pr-41636) a v16
+  `Spacer`/`Sidebar Item Group` row the new `Sidebar Item` doctype no longer offers as a
+  Select option — to `Section Break`, since both the client's renderer and (now) the
+  doctype's own Select validation raise on a type they don't have. ft-pr-41218 rewrote
+  boot.py's import block against an upstream that has no such helper and dropped the name
+  while leaving the call site (Mode A); `add_sidebar_entry` ran for every workspace with
+  sidebar items on every boot -> `NameError` and an unusable desk for everyone. Import
+  restored; guarded as a pair (call resolves *and* still normalizes). ft-pr-41636 moved the
+  live call site from `add_sidebar_entry()` (retired) to `sidebar.merge_items()`'s `take()`
+  closure — the only funnel all three v16->v16 conversion writers (`write_base`,
+  `write_user_layer`, the app-fixture converter) share — without porting the normalization
+  call across, so `bench migrate`'s `convert_sidebars` patch failed outright the first time it
+  met a site with a `Spacer`/`Sidebar Item Group` row on disk. Also narrowed
+  `SIDEBAR_ITEM_TYPES` itself to `{Link, Section Break}` (the new doctype's actual options) —
+  the old 4-value set let `Spacer`/`Sidebar Item Group` straight through unchanged, which
+  defeated the fix.
+- `doc_view` (drives which DocType view — Calendar/Planning/Kanban... — a sidebar link        -> HERE (TestDokosSidebarItemDocView)
+  opens) must round-trip from an authored sidebar item to the boot payload.
+  `sidebar_item.js` has always read `item.doc_view` client-side. ft-pr-41636 introduced the
+  `Sidebar Item` doctype (replacing `Workspace Sidebar Item`, which had the field) without it,
+  and `sidebar.filter_sidebar_items()` without reading or forwarding it — Mode A, a dropped
+  field with its consuming code left in place, silently losing the view choice (and with it
+  the fork's Planning-view sidebar shortcuts — see the ListViewSelect fork surface hotspot)
+  for every DocType link on the new sidebar model. Field + propagation restored.
+- get_app_data()'s "allowed" branch (comment, `dock = get_app_entry_set(app_name)`,           -> HERE (TestDeskViewsDokosSpecificities
+  `app_data.append(dict(...))`) must stay indented *inside*                                        in test_boot.py,
+  `for app_info in apps or [{}]:` — ft-pr-41636 dedented it one level, so every                    TestDokosAppDataRowIntegrity)
+  `add_to_apps_screen` entry after the first silently stopped getting its own row (see the
+  #39785/#40829/#41106/#41255 recurrences logged in `TestDeskViewsDokosSpecificities`'s class
+  docstring — same shape, fifth time). The same change also left `.orderby(
+  Workspace.sequence_id).run()` — debris from the old, since-removed workspace query — chained
+  onto a tuple/bool expression in `app_title`, which does not even parse (`SyntaxError`,
+  unclosed paren): this is what broke every import of `frappe.boot`, i.e. almost the whole
+  desk, for this MR. Re-indented; debris removed.
+- `add_to_apps_screen`'s optional `has_permission(app_info)` callback signature must go       -> HERE (TestDokosAppScreenPermissionCallback)
+  through `_has_app_screen_permission()` (`inspect`-detected argument count; a raising
+  callback is logged and denies only that app, never aborts the boot). ft-pr-41636 dropped
+  the helper's definition and call site outright, replacing the call with a bare
+  `frappe.get_attr(has_permission)()` — any callback expecting the optional `app_info`
+  argument now raises `TypeError` on every boot that reaches it. Helper + call site restored.
+- `desktop.py`'s desktop-icon item counts call `get_notification_for_doctype()`               -> HERE (TestDokosDesktopNotificationImport)
+  (`frappe.desk.notifications`) but ft-pr-41636 dropped the import while leaving the call
+  site — Mode A, `NameError` on the first item with a notification count. Import restored.
 - /app/desktop stays on the Apps screen unless a system manager switches it: no migration    -> HERE (TestDokosDesktopPageDefaultsToApps)
   may write `Desktop Settings.desktop_page`. Upstream frappe v16 shipped the Desktop Icon
   grid, so an upstream-shaped port carries a patch that moves existing sites *onto*

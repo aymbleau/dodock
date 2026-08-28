@@ -5,9 +5,12 @@ import frappe
 
 EXPORTED_REPORT_FOLDER_PATH = "Home/Exported Reports"
 
-# Mirrors the `type` Select of the `Workspace Sidebar Item` child doctype. Only `Link` carries a
-# `link_type`/`link_to`; every other type is decorative.
-SIDEBAR_ITEM_TYPES = frozenset({"Link", "Section Break", "Spacer", "Sidebar Item Group"})
+# Mirrors the `type` Select of the `Sidebar Item` child doctype. Only `Link` carries a
+# `link_type`/`link_to`; `Section Break` is decorative. The legacy `Workspace Sidebar Item`
+# doctype (archival only, nothing reads or writes it at runtime any more) also allowed `Spacer`
+# and `Sidebar Item Group`; a row still carrying one of those must degrade here, once, before it
+# reaches a `Sidebar Item` write -- that field has never offered them as options.
+SIDEBAR_ITEM_TYPES = frozenset({"Link", "Section Break"})
 
 
 def validate_route_conflict(doctype, name):
@@ -78,7 +81,7 @@ def is_item_allowed(name, item_type, ctx):
 	if item_type == "page":
 		return name in ctx.allowed_pages and name in ctx.restricted_pages
 	if item_type == "report":
-		return not frappe.db.get_value("Report", name, "disabled") and name in ctx.allowed_reports
+		return not frappe.db.get_value("Report", name, "disabled", cache=True) and name in ctx.allowed_reports
 	if item_type == "dashboard":
 		return name in (ctx.allowed_dashboards or [])
 	if item_type in ("help", "url"):

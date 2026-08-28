@@ -199,5 +199,5 @@ cypress/videos
 .aider*
 # Playwright AI
 .playwright-mcp
-# Claude Code local worktrees/config (never commit)
-.claude/
+# local checkout of frappe-datatable; not a submodule of this repo
+ui/datatable/

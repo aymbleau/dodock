@@ -658,13 +658,11 @@ def merge_items(primary: frappe._dict, secondaries: list[frappe._dict]) -> list[
 		# A source row may point at a document that no longer exists -- the app that owned it
 		# was uninstalled, or the record itself was deleted -- and the source doctype (v16's
 		# `Workspace`/`Workspace Sidebar`) never enforced that the link still resolves.
-		# `Sidebar Item.link_to` does (it is a real Dynamic Link), so carrying a dead one across
-		# unchanged fails validation on the very first write. Drop it instead: it opened nowhere
-		# before this conversion either.
-		if item.get("type") == "Link" and item.get("link_type") and item.get("link_type") != "URL":
-			if not frappe.db.exists(item.get("link_type"), item.get("link_to")):
-				return
-
+		# `Sidebar Item.link_to` does (it is a real Dynamic Link), so it is carried through here
+		# unchanged: every writer that inserts a merged plan (`write_base`, `write_user_layer`)
+		# passes `ignore_links=True` for exactly this reason. A broken link on a sidebar is
+		# something a person can see and remove, and dropping it here would only hide it from
+		# them while giving `ignore_links` nothing to carry.
 		key = item_key(item)
 		if key in seen:
 			return

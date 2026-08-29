@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-28 03:10+0000\n"
+"POT-Creation-Date: 2026-08-29 03:12+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -5407,7 +5407,7 @@ msgstr "Ne peut être retiré"
 msgid "Cannot Update After Submit"
 msgstr "Il n'est pas possible de mettre à jour après la validation"
 
-#: frappe/core/doctype/file/file.py:765
+#: frappe/core/doctype/file/file.py:767
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Impossible d'accéder au lien de fichier {0}"
@@ -5476,7 +5476,7 @@ msgstr "Impossible de supprimer l'icône de bureau '{0}' car elle est restreinte
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Impossible de supprimer les dossiers d'accueil et les pièces jointes"
 
-#: frappe/model/delete_doc.py:494
+#: frappe/model/delete_doc.py:505
 #, python-brace-format
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "Impossible de supprimer ou d'annuler, car {0} {1} est associé à {2} {3} {4}"
@@ -5568,7 +5568,7 @@ msgstr "{0} ne peut pas être activé pour un type de document non validable"
 msgid "Cannot find file {} on disk"
 msgstr "Impossible de trouver le fichier {} sur le disque"
 
-#: frappe/core/doctype/file/file.py:704
+#: frappe/core/doctype/file/file.py:706
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
@@ -13051,7 +13051,7 @@ msgstr "La sauvegarde de fichier est prête"
 msgid "File deleted"
 msgstr "Fichier supprimé"
 
-#: frappe/core/doctype/file/file.py:768
+#: frappe/core/doctype/file/file.py:770
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
@@ -13060,7 +13060,7 @@ msgstr "Le nom du ficher ne peut contenir {0}"
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
-#: frappe/core/doctype/file/file.py:879
+#: frappe/core/doctype/file/file.py:881
 #: frappe/public/js/frappe/request.js:201
 #: frappe/utils/file_manager.py:219
 #, python-brace-format
@@ -20845,7 +20845,7 @@ msgstr "Responsable de la Newsletter"
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:15
 #: frappe/public/js/onboarding_tours/onboarding_tours.js:235
 #: frappe/templates/includes/slideshow.html:38
-#: frappe/website/utils.py:299
+#: frappe/website/utils.py:300
 #: frappe/website/web_template/slideshow/slideshow.html:44
 msgid "Next"
 msgstr "Suivant"
@@ -22439,7 +22439,7 @@ msgstr "Seuls les rapports de type Editeur de rapport peuvent être édités."
 msgid "Only standard DocTypes are allowed to be customized from Customize Form."
 msgstr "Seuls les types de documents standards peuvent être personnalisés depuis l'outil de personnalisation"
 
-#: frappe/model/delete_doc.py:296
+#: frappe/model/delete_doc.py:307
 msgid "Only the Administrator can delete a standard DocType."
 msgstr "Seul l'administrateur peut supprimer un type de document standard."
 
@@ -22919,11 +22919,11 @@ msgstr "Largeur de la page PDF (en mm)"
 msgid "PDF Settings"
 msgstr "Paramètres PDF"
 
-#: frappe/utils/print_format.py:466
+#: frappe/utils/print_format.py:467
 msgid "PDF generation failed"
 msgstr "La génération de PDF a échoué"
 
-#: frappe/utils/pdf.py:130
+#: frappe/utils/pdf.py:141
 msgid "PDF generation failed because of broken image links"
 msgstr "La génération du PDF a échoué en raison de liens invalides vers une/des image(s)"
 
@@ -24845,7 +24845,7 @@ msgstr "Mapping d'impression non configuré."
 msgid "Printing"
 msgstr "Impression"
 
-#: frappe/utils/print_format.py:468
+#: frappe/utils/print_format.py:469
 msgid "Printing failed"
 msgstr "L'impression a échoué"
 
@@ -27938,7 +27938,7 @@ msgstr "Scripts / Style"
 msgid "Scripts"
 msgstr "Scripts"
 
-#: frappe/model/delete_doc.py:164
+#: frappe/model/delete_doc.py:175
 msgid "Sealed documents cannot be deleted"
 msgstr "Les documents scellés ne peuvent pas être supprimés"
 
@@ -30477,7 +30477,7 @@ msgstr "Les politiques de conservation des données standard sont gérées par l
 msgid "Standard Data Retention Policies cannot be deleted."
 msgstr "Les politiques de conservation des données standard ne peuvent pas être supprimées."
 
-#: frappe/model/delete_doc.py:116
+#: frappe/model/delete_doc.py:127
 msgid "Standard DocType can not be deleted."
 msgstr "Les types des document standards ne peuvent pas être supprimés"
 
@@ -32453,7 +32453,7 @@ msgstr "Il n'y a pas de tâche appelée \"{}\""
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
-#: frappe/core/doctype/file/file.py:762
+#: frappe/core/doctype/file/file.py:764
 #: frappe/utils/file_manager.py:373
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
@@ -32616,7 +32616,7 @@ msgstr "Ce type de document a des migration en attente. Lancez 'bench migrate' a
 msgid "This document accepts <a href=\"http://jinja.pocoo.org/docs/templates/\">Jinja Templating</a> and any field in the address doctype (custom fields included).<br>Read more in the <a href=\"https://doc.dokos.io/dokos/setting-up/configuration/address-templates.html\">documentation</a>."
 msgstr "Ce document accepte le <a href=\"http://jinja.pocoo.org/docs/templates/\">language Jinja</a> et tous les champs du type de document Adresse (champs personnalisés inclus).<br>Pour en savoir plus, lire la <a href=\"https://doc.dokos.io/fr/dokos/installation/configuration/modele-adresses.html\">documentation</a>"
 
-#: frappe/model/delete_doc.py:153
+#: frappe/model/delete_doc.py:164
 msgid "This document can not be deleted right now as it's being modified by another user. Please try again after some time."
 msgstr "Ce document ne peut pas être supprimé maintenant, il est en cours de modification par un autre utilisateur. Veuillez réessayer dans quelques minutes."
 
@@ -32679,7 +32679,7 @@ msgid "This event is not publicly available"
 msgstr "Cet événement n'est pas public"
 
 #: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:31
-#: frappe/utils/print_format.py:436
+#: frappe/utils/print_format.py:437
 msgid ""
 "This feature can not be used as dependencies are missing.\n"
 "\t\t\t\tPlease contact your system manager to enable this by installing pycups!"
@@ -36895,12 +36895,12 @@ msgstr "Vous pouvez changer la visibilité de la note avec ce champ. En la renda
 msgid "You can continue with the onboarding after exploring this page"
 msgstr "Vous pourrez continuer l'onboarding après avoir exploré cette page"
 
-#: frappe/model/delete_doc.py:183
+#: frappe/model/delete_doc.py:194
 #, python-brace-format
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Vous pouvez désactiver ce·tte {0} au lieu de le supprimer."
 
-#: frappe/core/doctype/file/file.py:881
+#: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr "Vous pouvez augmenter la limite dans les Paramètres Système."
 
@@ -37485,8 +37485,8 @@ msgstr "Zéro"
 msgid "Zero means send records updated at anytime"
 msgstr "Zéro signifie envoyer des enregistrements mis à jour à tout moment"
 
-#: frappe/core/doctype/file/file.py:659
-#: frappe/core/doctype/file/file.py:677
+#: frappe/core/doctype/file/file.py:661
+#: frappe/core/doctype/file/file.py:679
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Le fichier ZIP s'extrait à une taille supérieure à la taille maximale autorisée de {0} Mo"
@@ -38867,6 +38867,11 @@ msgstr "{0} si vous n'êtes pas redirigé dans les {1} secondes"
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr "{0} à la ligne {1} ne peut pas avoir à la fois une URL et des sous-articles"
 
+#: frappe/model/delete_doc.py:101
+#, python-brace-format
+msgid "{0} is a Virtual DocType and must implement its own delete() method."
+msgstr "{0} est un DocType Virtuel et doit implémenter sa propre méthode delete()."
+
 #: frappe/desk/doctype/notification_type/notification_type.py:42
 #, python-brace-format
 msgid "{0} is a built-in Notification Type and cannot be deleted. Disable it instead."
@@ -38882,7 +38887,7 @@ msgstr "{0} est un descendant de {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} est un champ obligatoire"
 
-#: frappe/core/doctype/file/file.py:672
+#: frappe/core/doctype/file/file.py:674
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} n'est pas un fichier zip valide"
@@ -39545,7 +39550,7 @@ msgstr "{0} {1} est lié avec les documents validés suivants : {2}"
 msgid "{0} {1} not found"
 msgstr "{0} {1} introuvable"
 
-#: frappe/model/delete_doc.py:303
+#: frappe/model/delete_doc.py:314
 #, python-brace-format
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
 msgstr "{0} {1} : L'enregistrement soumis ne peut pas être supprimé. Vous devez d'abord {2} Annuler {3}."

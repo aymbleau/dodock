@@ -1179,7 +1179,8 @@ class TestDokosActionIconAriaLabel(FrappeTestCase):
 
 
 class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
-	"""Fork integrity: the sidebar user menu spreads `settings_dropdown` exactly once.
+	"""Fork integrity: `navbar_settings.settings_dropdown` is consumed exactly once, however
+	the sidebar renders it.
 
 	Not an upstream divergence — a Dodock-only regression from *port ordering*. Upstream
 	applied "sidebar header is now workspace and app selector" (86cae24062) **before**
@@ -1196,33 +1197,38 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 
 	ft-pr-41277 (upstream PR #41277, a pure +8 insertion adding the "Reload" entry) was
 	ported as a region snapshot rather than the delta, which incidentally repaired this.
-	This guard keeps it repaired: the count is the whole assertion, so a future out-of-order
-	port that re-adds a second spread fails here instead of on a customer's desk.
+
+	Upstream #42240 ("add help and menu items back", ft-pr-42240) then moved the whole
+	block out of `Sidebar.create_user_menu()` (sidebar.js) into `SidebarHeader.navbar_items()`
+	(sidebar_header.js), reading `navbar_settings?.settings_dropdown` there instead — no
+	spread operator at all, since it now builds a plain array via `.filter().map()` that the
+	header's own menu spreads in. The guard now counts the read across *both* files and *both*
+	shapes (with or without the spread operator, with or without optional chaining), so it
+	still catches a duplicate landing in either file, wherever the logic lives next.
 	"""
 
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		cls.source = (
-			Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/sidebar.js"
-		).read_text(encoding="utf-8")
+		sidebar_dir = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar"
+		cls.sidebar_source = (sidebar_dir / "sidebar.js").read_text(encoding="utf-8")
+		cls.header_source = (sidebar_dir / "sidebar_header.js").read_text(encoding="utf-8")
+		cls.source = cls.sidebar_source + cls.header_source
 
-	def test_settings_dropdown_is_spread_exactly_once(self):
-		# Matches the spread prefix only (not `.map(` specifically) so a legitimate
-		# `.filter(...).map(...)` chain (e.g. ft-pr-41989's hidden-item filter) doesn't
-		# false-negative this guard back to 0 and mask a real re-duplication.
-		spreads = re.findall(r"\.\.\.frappe\.boot\.navbar_settings\.settings_dropdown\b", self.source)
+	def test_settings_dropdown_is_consumed_exactly_once(self):
+		reads = re.findall(r"navbar_settings\??\.settings_dropdown\b", self.source)
 		self.assertEqual(
-			len(spreads),
+			len(reads),
 			1,
-			"Fork integrity: the user dropdown must spread navbar_settings.settings_dropdown "
-			f"exactly once, found {len(spreads)}. More than one renders every custom Navbar "
-			"Settings item twice (the Dodock out-of-order port of #40186 vs the sidebar-header "
-			"commit). Merge the spreads instead of stacking a second one.",
+			"Fork integrity: navbar_settings.settings_dropdown must be read exactly once "
+			f"across sidebar.js and sidebar_header.js, found {len(reads)}. More than one "
+			"renders every custom Navbar Settings item twice (the Dodock out-of-order port "
+			"of #40186 vs the sidebar-header commit). Merge the reads instead of stacking a "
+			"second one.",
 		)
 
 	def test_user_menu_has_a_single_divider_before_logout(self):
-		menu = re.search(r"\n\t\t\tmenu_items: \[\n(.*?)\n\t\t\t\],\n", self.source, re.DOTALL)
+		menu = re.search(r"\n\t\t\tmenu_items: \[\n(.*?)\n\t\t\t\],\n", self.sidebar_source, re.DOTALL)
 		self.assertIsNotNone(menu, "create_user_menu()'s menu_items array not found in sidebar.js.")
 		dividers = re.findall(r"\{ is_divider: true \}", menu.group(1))
 		self.assertEqual(

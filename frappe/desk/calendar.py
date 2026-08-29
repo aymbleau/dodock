@@ -6,7 +6,27 @@ from datetime import date
 import frappe
 from frappe import _
 from frappe.query_builder import functions
-from frappe.utils import get_datetime, getdate
+from frappe.utils import formatdate, get_datetime, get_weekdays, getdate
+
+RRULE_FREQUENCIES = {
+	"RRULE:FREQ=DAILY": "Daily",
+	"RRULE:FREQ=WEEKLY": "Weekly",
+	"RRULE:FREQ=MONTHLY": "Monthly",
+	"RRULE:FREQ=YEARLY": "Yearly",
+}
+
+RRULE_DAYS = {
+	"MO": "monday",
+	"TU": "tuesday",
+	"WE": "wednesday",
+	"TH": "thursday",
+	"FR": "friday",
+	"SA": "saturday",
+	"SU": "sunday",
+}
+
+FRAMEWORK_FREQUENCIES = {v: f"{k};" for k, v in RRULE_FREQUENCIES.items()}
+FRAMEWORK_DAYS = {v: k for k, v in RRULE_DAYS.items()}
 
 
 @frappe.whitelist()

@@ -8,28 +8,11 @@ from datetime import date, datetime
 import frappe
 from frappe import _
 from frappe.query_builder import functions
+<<<<<<< HEAD
 from frappe.query_builder.terms import ValueWrapper
-from frappe.utils import formatdate, get_datetime, get_weekdays
-
-RRULE_FREQUENCIES = {
-	"RRULE:FREQ=DAILY": "Daily",
-	"RRULE:FREQ=WEEKLY": "Weekly",
-	"RRULE:FREQ=MONTHLY": "Monthly",
-	"RRULE:FREQ=YEARLY": "Yearly",
-}
-
-RRULE_DAYS = {
-	"MO": "monday",
-	"TU": "tuesday",
-	"WE": "wednesday",
-	"TH": "thursday",
-	"FR": "friday",
-	"SA": "saturday",
-	"SU": "sunday",
-}
-
-FRAMEWORK_FREQUENCIES = {v: f"{k};" for k, v in RRULE_FREQUENCIES.items()}
-FRAMEWORK_DAYS = {v: k for k, v in RRULE_DAYS.items()}
+=======
+from frappe.utils import get_datetime, getdate
+>>>>>>> 37c13e3 (fix: load calendar events when the user timezone differs from the system)
 
 
 @frappe.whitelist()
@@ -100,13 +83,26 @@ def get_event_conditions(doctype, filters=None):
 @frappe.whitelist()
 def get_events(
 	doctype: str,
+<<<<<<< HEAD
 	start: date,
 	end: date,
 	field_map: str,
 	filters: str | None = None,
+=======
+	start: str | date,
+	end: str | date,
+	field_map: str | dict,
+	filters: str | list | dict | None = None,
+>>>>>>> 37c13e3 (fix: load calendar events when the user timezone differs from the system)
 	fields: str | list[str] | None = None,
 ):
+<<<<<<< HEAD
 	field_map = frappe._dict(json.loads(field_map))
+=======
+	start, end = getdate(start), get_datetime(end)
+
+	field_map = frappe._dict(frappe.parse_json(field_map))
+>>>>>>> 37c13e3 (fix: load calendar events when the user timezone differs from the system)
 	fields = frappe.parse_json(fields)
 
 	doc_meta = frappe.get_meta(doctype)

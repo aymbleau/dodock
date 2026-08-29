@@ -5,6 +5,7 @@ import json
 
 import frappe
 from frappe import _
+from frappe.desk.island_renderer import set_island_renderer
 from frappe.model.document import Document
 from frappe.modules.export_file import export_to_files
 from frappe.query_builder import DocType
@@ -33,12 +34,8 @@ class Dashboard(Document):
 		module: DF.Link | None
 	# end: auto-generated types
 
-	def clear_cache(self):
-		from frappe.desk.doctype.sidebar.sidebar import clear_computed_base_for
-
-		# a module with no `Sidebar` has its sidebar computed from dashboards like this one
-		clear_computed_base_for(self)
-		return super().clear_cache()
+	def onload(self):
+		set_island_renderer(self, "dashboard_renderer")
 
 	def on_update(self):
 		if self.is_default:

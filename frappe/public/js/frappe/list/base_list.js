@@ -218,55 +218,14 @@ frappe.views.BaseList = class BaseList {
 
 	setup_view_menu() {
 		if (frappe.boot.desk_settings.view_switcher && !this.meta.force_re_route_to_default_view) {
-			const icon_map = {
-				Image: "image",
-				List: "list",
-				Report: "sheet",
-				Calendar: "calendar",
-				Gantt: "square-chart-gantt",
-				Kanban: "square-kanban",
-				Dashboard: "layout-dashboard",
-				Map: "map",
-			};
-
-			const label_map = {
-				List: __("List View"),
-				Report: __("Report View"),
-				Dashboard: __("Dashboard View"),
-				Gantt: __("Gantt View"),
-				Kanban: __("Kanban View"),
-				Calendar: __("Calendar View"),
-				Image: __("Image View"),
-				Inbox: __("Inbox View"),
-				Tree: __("Tree View"),
-				Map: __("Map View"),
-				Planning: __("Planning View"),
-			};
-
-			// @dokos
-			const short_label_map = {
-				// @dokos: Use a shorter label in the dropdown
-				List: __("List"),
-				Report: __("Report"),
-				Dashboard: __("Dashboard"),
-				Gantt: __("Gantt"),
-				Kanban: __("Kanban"),
-				Calendar: __("Calendar"),
-				Image: __("Image"),
-				Inbox: __("Inbox"),
-				Tree: __("Tree"),
-				Map: __("Map"),
-				Planning: __("Planning"),
-			};
-
 			// one nested dropdown: view rows + the current view's variants
 			// (saved layouts, kanban boards, ...) as its submenu
 			this.views_list = new frappe.views.ListViewSelect({
 				doctype: this.doctype,
 				page: this.page,
 				list_view: this,
-				icon_map: BaseList.icon_map, // @dokos
-				label_map: short_label_map, // @dokos
+				icon_map: frappe.views.view_icon_map,
+				label_map: frappe.views.get_view_label_map(),
 			});
 		}
 	}
@@ -1583,6 +1542,33 @@ class FilterArea {
 		);
 	}
 }
+
+// view identity shared by every switcher on a doctype page header — the
+// list-family views and the tree view all build their switcher from these
+frappe.views.view_icon_map = {
+	Image: "image",
+	List: "list",
+	Report: "sheet",
+	Calendar: "calendar",
+	Gantt: "square-chart-gantt",
+	Kanban: "square-kanban",
+	Dashboard: "layout-dashboard",
+	Map: "map",
+	Tree: "list-tree",
+};
+
+frappe.views.get_view_label_map = () => ({
+	List: __("List View"),
+	Report: __("Report View"),
+	Dashboard: __("Dashboard View"),
+	Gantt: __("Gantt View"),
+	Kanban: __("Kanban View"),
+	Calendar: __("Calendar View"),
+	Image: __("Image View"),
+	Inbox: __("Inbox View"),
+	Tree: __("Tree View"),
+	Map: __("Map View"),
+});
 
 // utility function to validate view modes
 frappe.views.view_modes = [

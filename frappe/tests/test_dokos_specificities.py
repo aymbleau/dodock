@@ -177,6 +177,15 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
+- frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> inline // @dokos in
+  origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        public/js/frappe/utils/utils.js
+  undefined. Several callers (form/dashboard.js, ui/notifications/notifications.js,
+  views/calendar/event_popup.js) don't guard their own call site and depend on this.
+  PR#42159's XSS-escaping port (!10713, "escape docname used as default link text")
+  rewrote the function against upstream's unguarded version and dropped the check
+  (Mode A). Restored above the (kept) escape_html() fix; re-tagged; cypress-guarded by
+  "should return an empty string when doctype or name is missing" in
+  cypress/integration/utils.js.
 
 Communication (email relink search)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)

@@ -84,6 +84,19 @@ context("Utils", () => {
 		});
 	});
 
+	// @dokos: several callers (dashboard.js, notifications.js, calendar/event_popup.js)
+	// don't guard doctype/name themselves and rely on get_form_link returning "" instead
+	// of throwing when either is missing.
+	it("should return an empty string when doctype or name is missing", () => {
+		run_util("get_form_link", "", "TODO-0001", true).then((link) => {
+			expect(link).to.equal("");
+		});
+
+		run_util("get_form_link", "ToDo", "", true).then((link) => {
+			expect(link).to.equal("");
+		});
+	});
+
 	it("should parse days, hours, minutes and seconds", () => {
 		run_util("seconds_to_duration", 60 * 60 * 24 + 60 * 60 + 60 + 1).then((duration) => {
 			expect(duration).to.deep.equal({

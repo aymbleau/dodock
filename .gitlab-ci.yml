@@ -43,11 +43,17 @@ tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
   before_script:
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - !reference [.github_auth]
+    # bench init/setup requirements trigger pip/yarn installs that resolve some
+    # git+https dependencies straight from github.com; retry to absorb transient
+    # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
+    # whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
-    - bench setup requirements --dev
+    - retry bench setup requirements --dev
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &
     - bench build --app frappe &
@@ -107,14 +113,20 @@ ui_tests:
       - .cypress-cache/
 
   before_script:
+    - !reference [.github_auth]
+    # bench init/setup requirements trigger pip/yarn installs that resolve some
+    # git+https dependencies straight from github.com; retry to absorb transient
+    # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
+    # whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     # keep socketio running: cypress/integration/socket_updates.js exercises realtime
     - sed -i 's/^# socketio:/socketio:/' Procfile
     - cp -r apps/frappe/test_sites/test_site sites/
-    - bench setup requirements --dev
+    - retry bench setup requirements --dev
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &
     - bench build --app frappe --production &
@@ -165,6 +177,8 @@ docker:
     PYTHON_VERSION: "3.14.2"
   script:
     - set -e
+    - !reference [.github_auth]
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - wget -q https://gitlab.com/dokos/docli/-/raw/develop/compose/ci/utils/build.sh -O /tmp/build.sh
     - chmod +x /tmp/build.sh
 
@@ -191,7 +205,7 @@ docker:
     - /tmp/build.sh login
 
     - echo "Building image $IMAGE_NAME for platforms $BUILD_PLATFORMS with tags $BUILD_TAGS"
-    - git clone https://github.com/frappe/frappe_docker.git
+    - retry git clone https://github.com/frappe/frappe_docker.git
     - cd frappe_docker
     - docker buildx create --name container --driver=docker-container --driver-opt network=host
     - docker buildx use container
@@ -256,7 +270,11 @@ semgrep:
   stage: Semgrep
   image: semgrep/semgrep
   allow_failure: true
+  retry:
+    max: 2
+    when: script_failure
   before_script:
+    - !reference [.github_auth]
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
   needs: []

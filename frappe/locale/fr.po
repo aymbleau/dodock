@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-30 03:09+0000\n"
+"POT-Creation-Date: 2026-08-31 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -12634,7 +12634,7 @@ msgstr "En-tête d'e-mail"
 #. Label of the email_id (Data) field in DocType 'Email Rule'
 #: frappe/contacts/doctype/contact/contact.js:261
 #: frappe/contacts/doctype/contact/contact.js:283
-#: frappe/contacts/doctype/contact/contact.py:153
+#: frappe/contacts/doctype/contact/contact.py:204
 #: frappe/contacts/doctype/contact_email/contact_email.json
 #: frappe/core/doctype/user_email/user_email.json
 #: frappe/email/doctype/email_rule/email_rule.json
@@ -12768,7 +12768,7 @@ msgstr "Désabonnement d'emails"
 msgid "Email attachment skipped: over the size limit"
 msgstr "Pièce jointe par e-mail ignorée : taille dépassée"
 
-#: frappe/contacts/doctype/contact/contact.py:578
+#: frappe/contacts/doctype/contact/contact.py:629
 msgid "Email does not belong to this contact"
 msgstr "L'e-mail n'appartient pas à ce contact"
 
@@ -17137,7 +17137,7 @@ msgstr "Surligner"
 #: frappe/templates/doc.html:19
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
-#: frappe/tests/test_background_jobs.py:73
+#: frappe/tests/test_background_jobs.py:90
 #: frappe/users/sidebar/users/users.json
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/page_renderers/not_permitted_page.py:31
@@ -25430,8 +25430,8 @@ msgstr "Pertinent uniquement sur une ligne `Barre latérale personnalisée` fais
 msgid "Only meaningful on a `Custom Sidebar`, where a row is either a reference to a base item or an item the site or the user added."
 msgstr "Pertinent uniquement sur une `Barre latérale personnalisée`, où une ligne est soit une référence à un élément de base, soit un élément ajouté par le site ou l'utilisateur."
 
-#: frappe/contacts/doctype/contact/contact.py:153
-#: frappe/contacts/doctype/contact/contact.py:181
+#: frappe/contacts/doctype/contact/contact.py:204
+#: frappe/contacts/doctype/contact/contact.py:232
 #, python-brace-format
 msgid "Only one {0} can be set as primary."
 msgstr "Seul un {0} peut être défini comme principal"
@@ -27438,7 +27438,7 @@ msgstr "Veuillez sélectionner le répertoire LDAP utilisé"
 msgid "Please select {0}"
 msgstr "Veuillez sélectionner {0}"
 
-#: frappe/contacts/doctype/contact/contact.py:339
+#: frappe/contacts/doctype/contact/contact.py:390
 msgid "Please set Email Address"
 msgstr "Veuillez définir une Adresse email"
 
@@ -28629,7 +28629,7 @@ msgstr "Analyse de requête terminée. Veuillez consulter les indexes suggerés.
 msgid "Queue"
 msgstr "File d'attente"
 
-#: frappe/utils/background_jobs.py:741
+#: frappe/utils/background_jobs.py:746
 msgid "Queue Overloaded"
 msgstr "File d'attente surchargée"
 
@@ -28650,7 +28650,7 @@ msgstr "Type(s) de file d'attente"
 msgid "Queue in Background (BETA)"
 msgstr "Valider en tâche de fond (BETA)"
 
-#: frappe/utils/background_jobs.py:567
+#: frappe/utils/background_jobs.py:572
 #, python-brace-format
 msgid "Queue should be one of {0}"
 msgstr "La Queue doit être parmi {0}"
@@ -32226,7 +32226,7 @@ msgstr "Sélectionner des filtres"
 msgid "Select Google Calendar to which event should be synced."
 msgstr "Sélectionnez l'agenda Google avec lequel synchroniser cet événement."
 
-#: frappe/contacts/doctype/contact/contact.py:81
+#: frappe/contacts/doctype/contact/contact.py:83
 msgid "Select Google Contacts to which contact should be synced."
 msgstr "Sélectionnez le contact Google avec lequel ce contact doit être synchronisé"
 
@@ -37458,7 +37458,7 @@ msgstr "Ce lien est invalide ou expiré. Veuillez vous assurer que vous l'avez c
 msgid "This may get printed on multiple pages"
 msgstr "Ceci peut être imprimé sur plusieurs pages"
 
-#: frappe/contacts/doctype/contact/contact.py:590
+#: frappe/contacts/doctype/contact/contact.py:641
 msgid "This member does not belong to this contact"
 msgstr "Ce membre n'appartient pas à ce contact"
 
@@ -38227,7 +38227,7 @@ msgstr "Trop de requêtes"
 msgid "Too many changes to database in single action."
 msgstr "Trop de changements pour une base de données en une seule action."
 
-#: frappe/utils/background_jobs.py:740
+#: frappe/utils/background_jobs.py:745
 #, python-brace-format
 msgid "Too many queued background jobs ({0}). Please retry after some time."
 msgstr "Trop de tâches en arrière-plan en file d'attente ({0}). Veuillez réessayer après un certain temps."
@@ -41298,13 +41298,13 @@ msgstr "Lors du téléversement de fichiers, forcer l'utilisation de la capture 
 #. Description of the 'URL' (Data) field in DocType 'Dock Item'
 #: frappe/desk/doctype/dock_item/dock_item.json
 msgid "Where a web address entry goes. A URL row has no shell and is gated by nothing."
-msgstr ""
+msgstr "L'emplacement où une entrée d'adresse web est enregistrée. Une ligne d'URL n'a pas d'interface et n'est contrôlée par rien."
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:469
 #: frappe/public/js/frappe/views/workspace/workspace.js:780
 #: frappe/public/js/frappe/views/workspace/workspace.js:1116
 msgid "Which module's sidebar this workspace appears in"
-msgstr ""
+msgstr "Dans quel module la barre latérale de cet espace de travail apparaît"
 
 #. Description of the 'DocType View' (Select) field in DocType 'Workspace
 #. Shortcut'
@@ -41723,7 +41723,7 @@ msgstr "Espaces de travail auxquels ce rôle peut accéder."
 #. Description of the 'Merged From' (Long Text) field in DocType 'Sidebar'
 #: frappe/desk/doctype/sidebar/sidebar.json
 msgid "Workspaces whose sidebars were merged to build this one. Read by the module-split tool."
-msgstr ""
+msgstr "Espaces de travail dont les barres latérales ont été fusionnées pour construire celui-ci. Lu par l'outil de division de module."
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:769
 msgid "Would you like to publish this comment? This means it will become visible to website/portal users."
@@ -41758,12 +41758,12 @@ msgstr "Écrivez ici en Typst. Utilisez {0} pour les valeurs issues du document.
 #. Description of the 'Custom Format' (Check) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json
 msgid "Write the format by hand in HTML and Jinja."
-msgstr ""
+msgstr "Écrivez le format manuellement en HTML et Jinja."
 
 #: frappe/desk/doctype/sidebar/sidebar.js:37
 #, python-brace-format
 msgid "Write {0} into {1} so the app ships it?"
-msgstr ""
+msgstr "Écrire {0} dans {1} pour que l'application l'intègre ?"
 
 #: frappe/model/base_document.py:1194
 msgid "Wrong Fetch From value"
@@ -42411,7 +42411,7 @@ msgstr "Vous avez besoin de l'autorisation '{0}' sur le type de document {1} {2}
 
 #: frappe/desk/doctype/workspace/workspace.py:572
 msgid "You need the Workspace Manager role to create a workspace others can see."
-msgstr ""
+msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour créer un espace de travail visible par d'autres."
 
 #: frappe/desk/doctype/workspace/workspace.py:1028
 msgid "You need the Workspace Manager role to delete this workspace."
@@ -42432,15 +42432,15 @@ msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour gérer c
 
 #: frappe/desk/doctype/workspace/workspace.py:1105
 msgid "You need the Workspace Manager role to move this workspace."
-msgstr ""
+msgstr "Vous avez besoin du rôle Gestionnaire d'espace de travail pour déplacer cet espace de travail."
 
 #: frappe/desk/doctype/dock/dock.py:1190
 msgid "You need to be Workspace Manager to change the dock for everyone."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour modifier le dock pour tous."
 
 #: frappe/desk/doctype/custom_sidebar/custom_sidebar.py:438
 msgid "You need to be Workspace Manager to change this for everyone."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour modifier cela pour tous."
 
 #: frappe/desk/doctype/workspace/workspace.py:250
 msgid "You need to be Workspace Manager to delete a public workspace."
@@ -42456,20 +42456,20 @@ msgstr "Vous devez être Gestionnaire d'espace de travail pour réinitialiser un
 
 #: frappe/desk/doctype/dock/dock.py:1333
 msgid "You need to be Workspace Manager to reset the dock for everyone."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour réinitialiser le dock pour tous."
 
 #: frappe/desk/doctype/custom_sidebar/custom_sidebar.py:450
 #: frappe/desk/doctype/custom_sidebar/custom_sidebar.py:472
 msgid "You need to be Workspace Manager to reset this for everyone."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour réinitialiser cela pour tous."
 
 #: frappe/desk/doctype/dock/dock.py:1258
 msgid "You need to be Workspace Manager to see the dock's site layer."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour voir la couche de site du dock."
 
 #: frappe/desk/doctype/custom_sidebar/custom_sidebar.py:397
 msgid "You need to be Workspace Manager to see the sidebar's site layer."
-msgstr ""
+msgstr "Vous devez être Gestionnaire d'espace de travail pour voir la couche de site de la barre latérale."
 
 #: frappe/www/attribution.py:15
 msgid "You need to be a system user to access this page."
@@ -42668,7 +42668,7 @@ msgstr "Votre demande de connexion à Google Agenda a été acceptée avec succ�
 
 #: frappe/public/js/frappe/new_navigation_nudge.js:39
 msgid "Your desktop now has a second form: modules in a dock, each with a sidebar of its own, instead of a grid of icons."
-msgstr ""
+msgstr "Votre bureau dispose désormais d'un second formulaire : les modules dans un dock, chacun avec sa propre barre latérale, au lieu d'une grille d'icônes."
 
 #: frappe/www/contact.html:42
 msgid "Your email address"
@@ -42803,7 +42803,7 @@ msgstr "`as_iterator` n'es compatible qu'avec `as_list=True` ou `as_dict=True`"
 msgid "`doctype` and `fieldname` are required for deleting property setters."
 msgstr "`doctype` et `fieldname` sont requis pour supprimer les modificateurs de propriété."
 
-#: frappe/utils/background_jobs.py:125
+#: frappe/utils/background_jobs.py:130
 msgid "`job_id` parameter is required for deduplication."
 msgstr "Le paramètre `job_id` est nécessaire pour la dé-duplication"
 
@@ -42844,7 +42844,7 @@ msgstr "anonymiser"
 
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:288
 msgid "app ships this off"
-msgstr ""
+msgstr "l'application l'envoie"
 
 #: frappe/website/doctype/help_article/templates/help_article_category_row.html:21
 msgid "articles"
@@ -43724,7 +43724,7 @@ msgstr "a soumis ce document"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:116
 msgid "the site's"
-msgstr ""
+msgstr "du site"
 
 #: frappe/public/js/frappe/calendar_recurrence.js:114
 msgid "third"
@@ -43870,7 +43870,7 @@ msgstr "wght@300;400;500;600;700;800"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:116
 msgid "what the apps ship"
-msgstr ""
+msgstr "ce que les applications envoient"
 
 #. Description of the 'Popover Element' (Check) field in DocType 'Form Tour
 #. Step'
@@ -44194,7 +44194,7 @@ msgstr "{0} a attaché {1}"
 #: frappe/desk/doctype/sidebar/sidebar.py:234
 #, python-brace-format
 msgid "{0} belongs to its app and can only be edited in developer mode. Customize the sidebar instead to change it for this site."
-msgstr ""
+msgstr "{0} appartient à son application et ne peut être modifié qu'en mode développeur. Personnalisez plutôt la barre latérale pour le modifier pour ce site."
 
 #: frappe/core/doctype/system_settings/system_settings.py:170
 #, python-brace-format
@@ -44456,7 +44456,7 @@ msgstr "{0} à la ligne {1} ne peut pas avoir à la fois une URL et des sous-art
 #: frappe/model/delete_doc.py:101
 #, python-brace-format
 msgid "{0} is a Virtual DocType and must implement its own delete() method."
-msgstr ""
+msgstr "{0} est un DocType virtuel et doit implémenter sa propre méthode delete()."
 
 #: frappe/desk/doctype/notification_type/notification_type.py:42
 #, python-brace-format
@@ -44486,7 +44486,7 @@ msgstr "{0} est après {1}"
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:290
 #, python-brace-format
 msgid "{0} is already on the sidebar"
-msgstr ""
+msgstr "{0} est déjà dans la barre latérale"
 
 #: frappe/public/js/frappe/form/controls/link.js:908
 #, python-brace-format
@@ -44496,7 +44496,7 @@ msgstr "{0} est un ancêtre de {1}"
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:62
 #, python-brace-format
 msgid "{0} is an archive of the previous navigation and can no longer be edited. Customize the module's sidebar instead."
-msgstr ""
+msgstr "{0} est une archive de la navigation précédente et ne peut plus être modifiée. Personnalisez plutôt la barre latérale du module."
 
 #: frappe/core/doctype/doctype/doctype.py:1748
 #, python-brace-format
@@ -44511,12 +44511,12 @@ msgstr "{0} est une adresse e-mail invalide dans 'Destinataires'"
 #: frappe/desk/doctype/sidebar/sidebar.py:157
 #, python-brace-format
 msgid "{0} is another module's name, and a sidebar's title is what the desk calls it by."
-msgstr ""
+msgstr "{0} est le nom d'un autre module, et le titre d'une barre latérale est ce que le bureau utilise pour l'appeler."
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:107
 #, python-brace-format
 msgid "{0} is back to standard"
-msgstr ""
+msgstr "{0} est revenu à la version standard"
 
 #: frappe/public/js/frappe/form/controls/link.js:875
 #, python-brace-format
@@ -44599,7 +44599,7 @@ msgstr "{0} est obligatoire"
 #: frappe/desk/doctype/sidebar/sidebar.py:477
 #, python-brace-format
 msgid "{0} is no longer standard; its exported file has been removed."
-msgstr ""
+msgstr "{0} n'est plus standard ; son fichier exporté a été supprimé."
 
 #: frappe/printing/doctype/print_format/classic_converter.py:374
 #, python-brace-format
@@ -44624,12 +44624,12 @@ msgstr "{0} n'est pas un champ du type de document {1}"
 #: frappe/desk/doctype/workspace/workspace.py:1090
 #, python-brace-format
 msgid "{0} is not a module you can assign a workspace to."
-msgstr ""
+msgstr "{0} n'est pas un module auquel vous pouvez attribuer un espace de travail."
 
 #: frappe/desk/doctype/custom_sidebar/custom_sidebar.py:250
 #, python-brace-format
 msgid "{0} is not a module."
-msgstr ""
+msgstr "{0} n'est pas un module."
 
 #: frappe/www/printview.py:387
 #, python-brace-format
@@ -44726,7 +44726,7 @@ msgstr "{0} n'est pas un ancêtre de {1}"
 #: frappe/desk/doctype/dock/dock.py:1237
 #, python-brace-format
 msgid "{0} is not an app on this site."
-msgstr ""
+msgstr "{0} n'est pas une application sur ce site."
 
 #: frappe/desk/query_report.py:74
 #, python-brace-format
@@ -44764,7 +44764,7 @@ msgstr "{0} est maintenant le format d'impression par défaut pour le type de do
 #: frappe/desk/doctype/sidebar/sidebar.py:434
 #, python-brace-format
 msgid "{0} is now standard and exported to {1}."
-msgstr ""
+msgstr "{0} est désormais standard et exporté vers {1}."
 
 #: frappe/public/js/frappe/form/controls/link.js:880
 #, python-brace-format
@@ -44892,7 +44892,7 @@ msgstr "Il y a {0} mois"
 #: frappe/desk/doctype/sidebar/sidebar.py:882
 #, python-brace-format
 msgid "{0} more not shown"
-msgstr ""
+msgstr "{0} autres non affichés"
 
 #: frappe/custom/__init__.py:60
 #, python-brace-format
@@ -44972,7 +44972,7 @@ msgstr "{0} ne peut pas être renommé"
 #: frappe/desk/doctype/dock/dock.py:474
 #, python-brace-format
 msgid "{0} now has no rail; its exported dock has been removed."
-msgstr ""
+msgstr "{0} n'a plus de rail ; son dock exporté a été supprimé."
 
 #: frappe/core/page/component_explorer/component_explorer.js:807
 #, python-brace-format
@@ -44982,7 +44982,7 @@ msgstr "{0} sur 120 fichiers"
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:278
 #, python-brace-format
 msgid "{0} of this app's modules are on no tier at all"
-msgstr ""
+msgstr "{0} des modules de cette application ne sont sur aucun niveau"
 
 #: frappe/desk/reportview.py:786
 #: frappe/desk/reportview.py:802
@@ -45134,7 +45134,7 @@ msgstr "{0} a partagé ce document avec {1}"
 #: frappe/desk/doctype/dock/dock.py:1279
 #, python-brace-format
 msgid "{0} ships no dock yet. Export one to the app first."
-msgstr ""
+msgstr "{0} n'exporte pas encore de dock. Exportez-en un vers l'application d'abord."
 
 #: frappe/core/doctype/doctype/doctype.py:326
 #, python-brace-format
@@ -45229,7 +45229,7 @@ msgstr "{0} souhaite accéder à votre compte"
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:293
 #, python-brace-format
 msgid "{0} was hidden, and is back on the sidebar"
-msgstr ""
+msgstr "{0} était masqué(e) et est revenu(e) dans la barre latérale"
 
 #: frappe/printing/doctype/print_format/print_format.py:302
 #, python-brace-format
@@ -45249,22 +45249,22 @@ msgstr "{0} avec le rôle <strong>{1}</strong>"
 #: frappe/public/js/frappe/views/workspace/workspace.js:639
 #, python-brace-format
 msgid "{0} workspace(s) have no module, so nothing can navigate to them. Give each one a module below."
-msgstr ""
+msgstr "Les espaces de travail {0} n'ont pas de module, donc rien ne peut y accéder. Attribuez un module à chacun ci-dessous."
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:648
 #, python-brace-format
 msgid "{0} workspace(s) in this module, which this site owns."
-msgstr ""
+msgstr "Les espaces de travail {0} dans ce module, qui appartiennent à ce site."
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:646
 #, python-brace-format
 msgid "{0} workspace(s) in this module, which {1} ships."
-msgstr ""
+msgstr "Les espaces de travail {0} dans ce module, que {1} fournit."
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:634
 #, python-brace-format
 msgid "{0} workspace(s) name the module {1}, which doesn't exist on this site — nothing can navigate to them. Give each one a module below."
-msgstr ""
+msgstr "Les espaces de travail {0} portent le nom du module {1}, qui n'existe pas sur ce site — rien ne peut y accéder. Attribuez un module à chacun ci-dessous."
 
 #: frappe/public/js/frappe/utils/pretty_date.js:41
 #, python-brace-format
@@ -45332,12 +45332,12 @@ msgstr "{0} {1} : L'enregistrement soumis ne peut pas être supprimé. Vous deve
 #: frappe/desk/doctype/dock/dock.py:185
 #, python-brace-format
 msgid "{0}'s dock belongs to its app and can only be authored in developer mode. Arrange the dock instead to change it for this site."
-msgstr ""
+msgstr "Le dock de {0} appartient à son application et ne peut être modifié qu'en mode développeur. Réorganisez plutôt le dock pour le modifier pour ce site."
 
 #: frappe/desk/doctype/dock/dock.py:436
 #, python-brace-format
 msgid "{0}'s dock is now standard and exported to the app."
-msgstr ""
+msgstr "Le dock de {0} est désormais standard et exporté vers l'application."
 
 #: frappe/core/doctype/role/role.js:368
 #, python-brace-format

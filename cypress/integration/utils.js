@@ -84,6 +84,17 @@ context("Utils", () => {
 		});
 	});
 
+	it("should return an empty string when doctype or name is missing", () => {
+		// @dokos: get_form_link() must not build a malformed link (e.g. "/desk/todo/undefined")
+		// for a caller passing a missing doctype/name.
+		run_util("get_form_link", "ToDo", "", true).then((link) => {
+			expect(link).to.equal("");
+		});
+		run_util("get_form_link", "", "TODO-0001", true).then((link) => {
+			expect(link).to.equal("");
+		});
+	});
+
 	it("should parse days, hours, minutes and seconds", () => {
 		run_util("seconds_to_duration", 60 * 60 * 24 + 60 * 60 + 60 + 1).then((duration) => {
 			expect(duration).to.deep.equal({

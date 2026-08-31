@@ -973,6 +973,10 @@ Object.assign(frappe.utils, {
 		display_text = null,
 		query_params_obj = null
 	) {
+		if (!doctype || !name) {
+			return ""; // @dokos: avoid building a malformed link (e.g. "/desk/.../undefined") when a caller passes a missing doctype/name
+		}
+
 		display_text = display_text || frappe.utils.escape_html(name);
 		name = encodeURIComponent(name);
 		let route = `/desk/${encodeURIComponent(

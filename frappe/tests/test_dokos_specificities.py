@@ -420,6 +420,15 @@ Desk list view (list_view.js)
   Any port to this file that removes list-col-resize-handle or tabular-nums is
   applying an outdated upstream state.
 
+Link helpers (utils.js — get_form_link)
+- get_form_link() returns "" when doctype or name is falsy, instead of building a           -> inline // @dokos in
+  route/link out of an empty or `undefined` value. JS-only, no runtime Python test.              public/js/frappe/utils/utils.js
+  The XSS-escaping backport (PR #42317, upstream get_form_link docname-escaping fix)             + cypress/integration/utils.js
+  rewrote the function body and dropped the guard clause along with its `// @dokos` tag —
+  every caller that can hit a missing doctype/name (e.g. dashboard.js's
+  `get_form_link(doctype, names[0])` on an empty names array) would then render a link to
+  ".../undefined" instead of getting back "". Restored + re-tagged inline.
+
 Web Forms (request-key / one-time-link port #39194)
 - accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)
   server-side validation extension point and the only caller of validate_mandatory(),

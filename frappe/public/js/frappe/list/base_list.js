@@ -411,6 +411,7 @@ frappe.views.BaseList = class BaseList {
 		if (!this.$filter_banner) return;
 
 		this.filter_area.filter_list.update_filter_button();
+		this.filter_area.highlight_standard_filters();
 
 		const applied_filters = this.filter_area.get_applied_filter_labels();
 		this.$filter_banner.toggleClass("hidden", applied_filters.length === 0);
@@ -855,6 +856,23 @@ class FilterArea {
 
 		// text filters store their wildcards in the value; they are noise in a description
 		return String(field.get_value()).replace(/^%+|%+$/g, "");
+	}
+
+	/**
+	 * A standard filter holding a value is indistinguishable from an empty one, and the
+	 * Filter button only ever speaks for the popover — so nothing on screen points at the
+	 * control actually narrowing the list.
+	 *
+	 * @dokos: no upstream Frappe counterpart.
+	 */
+	highlight_standard_filters() {
+		const fields_dict = this.list_view.page.fields_dict;
+		for (const field of Object.values(fields_dict)) {
+			// a ticked box already reads as filled, and an unticked one filters from the popover
+			if (field.df.fieldtype === "Check") continue;
+
+			field.$wrapper?.toggleClass("has-filter-value", Boolean(field.get_value()));
+		}
 	}
 
 	set(filters) {

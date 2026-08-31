@@ -256,6 +256,14 @@ class TestFormLoad(IntegrationTestCase):
 			}
 		).insert()
 
+		# @dokos: this fork strips ERPNext-style roles (Accounts User, Sales User) out of
+		# Contact's shipped permissions, so neither the Role nor a permlevel-0 grant exists
+		# on a fresh site; recreate both here instead of relying on upstream's fixtures.
+		if not frappe.db.exists("Role", "Accounts User"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Accounts User"}).insert()
+		add("Contact", "Accounts User", 0)
+		update("Contact", "Accounts User", 0, "read", 1)
+
 		user = frappe.get_doc("User", "test@example.com")
 		user_roles = frappe.get_roles()
 		user.remove_roles(*user_roles)
@@ -273,6 +281,8 @@ class TestFormLoad(IntegrationTestCase):
 
 			# granting permlevel-1 read access makes the restricted attachment visible again
 			frappe.set_user("Administrator")
+			if not frappe.db.exists("Role", "Sales User"):
+				frappe.get_doc({"doctype": "Role", "role_name": "Sales User"}).insert()
 			add("Contact", "Sales User", 1)
 			update("Contact", "Sales User", 1, "read", 1)
 			user.add_roles("Sales User")
@@ -293,6 +303,7 @@ class TestFormLoad(IntegrationTestCase):
 			restricted_file.delete()
 			contact.delete()
 			frappe.delete_doc(contact_phone_property_setter.doctype, contact_phone_property_setter.name)
+			reset("Contact")
 
 	def test_get_doc_info(self):
 		note = frappe.new_doc("Note")

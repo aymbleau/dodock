@@ -645,6 +645,10 @@ function registerCustomListView(label, route, icon, viewClass, register = null) 
 	frappe.provide("frappe.views.custom_views");
 	frappe.router.list_views_route[route] = route;
 	frappe.views.BaseList.icon_map[label] = icon;
+	// @dokos: the switcher itself now reads frappe.views.view_icon_map (#42189),
+	// not BaseList.icon_map — keep both in sync so a registered custom view
+	// still gets its icon instead of falling back to "list".
+	frappe.views.view_icon_map[label] = icon;
 	frappe.views.custom_views[key] =
 		register ??
 		((select) => {

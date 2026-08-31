@@ -368,6 +368,8 @@ frappe.views.TreeView = class TreeView {
 			.appendTo(this.body);
 	}
 	make_tree() {
+		this.before_render(); // @dokos
+
 		// remember open nodes across rebuilds (see restore_expanded_nodes)
 		this._expanded_labels = this.tree
 			? Object.values(this.tree.nodes)
@@ -426,6 +428,24 @@ frappe.views.TreeView = class TreeView {
 		cur_tree = this.tree;
 		cur_tree.view_name = "Tree";
 		this.post_render();
+	}
+
+	// @dokos: reparent a dragged node into a target group
+	// call site: the `on_drop` handler above — upstream has no drag-and-drop,
+	// so a port that rewrites make_tree() must keep this method alive.
+	move_node(node, target) {
+		const parentField =
+			"parent_" + this.doctype.toLowerCase().replace(/ /g, "_").replace(/-/g, "_");
+		frappe.db
+			.set_value(this.doctype, node.label, parentField, target.label)
+			.then(() => this.make_tree());
+	}
+
+	// @dokos: remember Tree as the doctype's last view so the list-view switcher
+	// comes back to it. Called unconditionally from make_tree() — dropping it
+	// breaks every tree view with `this.before_render is not a function`.
+	before_render() {
+		frappe.model.user_settings.save(this.doctype, "last_view", "Tree");
 	}
 	restore_expanded_nodes() {
 		if (!this._expanded_labels?.length || !this.tree) return;
@@ -556,7 +576,7 @@ frappe.views.TreeView = class TreeView {
 					return !node.is_root && me.can_write;
 				},
 				click: function (node) {
-					me.move_node(node);
+					me.move_node_dialog(node);
 				},
 			},
 			{
@@ -641,7 +661,9 @@ frappe.views.TreeView = class TreeView {
 			return toolbar;
 		}
 	}
-	move_node(node) {
+	// upstream's click-driven "Move to..." reparent dialog (#42189). Distinct
+	// from @dokos move_node(node, target) above, which handles drag-and-drop.
+	move_node_dialog(node) {
 		var me = this;
 
 		// pull the whole server-filtered tree (same get_children + filters the

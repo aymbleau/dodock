@@ -212,8 +212,8 @@ JSON response serialization
   Fixture restored; the fallback itself is now guarded here.
 
 - TreeView keeps two fork-only methods that make_tree() calls unconditionally:            -> HERE (TestDokosTreeViewForkMethods)
-  move_node() reparents a dragged node by writing parent_<doctype> (origin f5af7a975b,
-  drag-and-drop is fork-only — upstream's Tree has no `on_drop` at all), and
+  move_node(node, target) reparents a dragged node by writing parent_<doctype> (origin
+  f5af7a975b, drag-and-drop is fork-only — upstream's Tree has no `on_drop` at all), and
   before_render() records last_view = "Tree" in the doctype's user settings so the view
   switcher comes back to it. The Expand/Collapse-All port #41435 rewrote the tail of
   make_tree() and deleted both bodies while leaving both call sites (Mode A) ->
@@ -221,6 +221,14 @@ JSON response serialization
   TypeError on every drag-and-drop reparent. Cypress covers the tree view but ui_tests
   are allow_failure in dodock CI, so nothing gated it; the same file had already been
   repaired once for the same reason (a9e616a878, "fix: keep Dokos customizations").
+  The cleaner-tree-view-UI port #42189 repeated the same Mode A break AND deleted
+  Tree.setup_drag()/_clear_drag_over() in tree.js (the on_drop wiring TreeView's
+  move_node() actually depends on) while adding its own `move_node(node)` — kept
+  as `move_node_dialog(node)`, the click-driven "Move to..." menu item, to avoid
+  clashing with the fork's two-arg drag-and-drop move_node(). It also switched the
+  view-switcher icon source from BaseList.icon_map to frappe.views.view_icon_map,
+  silently breaking registerCustomListView()'s icon registration (Mode B) until
+  registerCustomListView was updated to write both maps.
 
 Desk UI / Setup Wizard
 - SetupWizard.translate_buttons() translates the wizard nav buttons                  -> HERE (TestDokosSetupWizardTranslateButtons)

@@ -1016,7 +1016,7 @@ Object.assign(frappe.utils, {
 			return ""; // @dokos
 		}
 
-		display_text = display_text || name;
+		display_text = display_text || frappe.utils.escape_html(name);
 		name = encodeURIComponent(name);
 		let route = `/desk/${encodeURIComponent(
 			doctype.toLowerCase().replace(/ /g, "-")

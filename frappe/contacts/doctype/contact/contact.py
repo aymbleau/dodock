@@ -73,6 +73,8 @@ class Contact(Document):
 		self.set_user()
 
 		set_link_title(self)
+		deduplicate_dynamic_links(self)
+		self.validate_primary_contact()
 
 		if self.get("sync_with_google_contacts") and not self.get("google_contacts"):
 			frappe.throw(_("Select Google Contacts to which contact should be synced."))
@@ -127,17 +129,6 @@ class Contact(Document):
 			.where(DynamicLink.parentfield == "links")
 			.where(link_filter)
 		).run(pluck=True)
-
-	def normalize_email_ids(self):  # @dokos
-		"""Strip surrounding whitespace from every email so that lookups by address match.
-
-		Addresses are compared verbatim across `Contact Email`, `Contact.email_id` and
-		`Email Group Member.email`. MariaDB ignores trailing spaces but not leading ones,
-		so an untrimmed child row silently breaks every one of those lookups.
-		"""
-		for d in self.email_ids:
-			if d.email_id:
-				d.email_id = d.email_id.strip()
 
 	def set_user(self):
 		if not self.user and self.email_id:

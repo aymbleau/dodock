@@ -357,8 +357,7 @@ def send_token_via_email(user, token, otp_secret, otp_issuer, subject=None, mess
 			recipients=user_email,
 			subject=subject or get_email_subject_for_2fa(template_args),
 			message=message or get_email_body_for_2fa(template_args),
-			with_container=True,
-			wrapper="templates/emails/auth_email.html",
+			header=[_("Verification Code"), "blue"],
 			delayed=False,
 			retry=3,
 		)

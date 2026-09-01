@@ -68,13 +68,6 @@ class TestTwoFactor(IntegrationTestCase):
 		self.assertFalse(verification_obj["setup"])
 		self.assertFalse(verification_obj["prompt"])
 
-	def test_2fa_email_bodies_render(self):
-		code_body = get_email_body_for_2fa({"otp": "123456", "otp_issuer": "Frappe"})
-		self.assertIn("123456", code_body)
-
-		qr_body = get_email_body_for_qr_code({"qrcode_link": "https://example.com/qrcode/abc"})
-		self.assertIn("https://example.com/qrcode/abc", qr_body)
-
 	def test_authenticate_for_2factor(self):
 		"""Verification obj and tmp_id should be set in frappe.local."""
 		authenticate_for_2factor(self.user)

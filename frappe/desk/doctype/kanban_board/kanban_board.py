@@ -637,7 +637,7 @@ def update_column_order(board_name: str, order: str):
 	"""Set the order of columns in Kanban Board"""
 	board = frappe.get_doc("Kanban Board", board_name)
 	board.check_permission("write")
-	order = frappe.parse_json(order)
+	order = json.loads(order)
 	old_columns = board.columns
 	new_columns = []
 

@@ -135,9 +135,10 @@ def get_sidebar_items():
 		conditions = ""
 		if frappe.session.user == "Guest":
 			conditions = " and login_required = 0"
+		# @dokos: no article-count suffix in the sidebar title
 		return frappe.db.sql(
 			f"""select
-				concat(category_name, ' (', help_articles, ')') as title,
+				category_name as title,
 				concat('/', route) as route
 			from
 				`tabHelp Category`

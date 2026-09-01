@@ -1451,6 +1451,8 @@ class TestDokosTreeViewForkMethods(FrappeTestCase):
 		super().setUpClass()
 		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/treeview.js"
 		cls.source = js.read_text(encoding="utf-8")
+		tree_js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/tree.js"
+		cls.tree_source = tree_js.read_text(encoding="utf-8")
 
 	def test_move_node_defined_and_wired(self):
 		self.assertIn(
@@ -1506,4 +1508,49 @@ class TestDokosTreeViewForkMethods(FrappeTestCase):
 			8,
 			"@dokos markers were stripped from treeview.js — the next refactor will silently "
 			"remove the customizations again.",
+		)
+
+	def test_setup_drag_defined_and_wired_in_tree_js(self):
+		"""@dokos: frappe.ui.Tree.setup_drag()/_clear_drag_over() (origin f5af7a975b) are
+		the other half of drag-and-drop reparenting — TreeView.move_node()'s on_drop
+		wiring is inert unless Tree itself still calls setup_drag() for every node with
+		on_drop set. The row-actions/hover-card rewrite (#42189) deleted both methods and
+		their call site while leaving the `on_drop` constructor option accepted but unused.
+		"""
+		self.assertIn(
+			"setup_drag(node) {",
+			self.tree_source,
+			"@dokos: Tree.setup_drag() was dropped from tree.js — dragging a node no longer "
+			"does anything (origin f5af7a975b).",
+		)
+		self.assertIn(
+			"_clear_drag_over() {",
+			self.tree_source,
+			"@dokos: Tree._clear_drag_over() was dropped from tree.js.",
+		)
+		self.assertRegex(
+			self.tree_source,
+			r"if \(this\.on_drop\) \{\s*this\.setup_drag\(node\); // @dokos",
+			"@dokos: make_node_element() must call setup_drag(node) whenever on_drop is set "
+			"— otherwise the option TreeView passes is silently never wired up.",
+		)
+
+	def test_register_custom_list_view_keeps_icon_in_sync(self):
+		"""@dokos: registerCustomListView (origin 990b612c42) is a public API other apps
+		(e.g. erpnext's ProjectManagementView) use to add a custom list view with its own
+		icon. The view-switcher redesign (#42189) made the switcher read
+		frappe.views.view_icon_map instead of frappe.views.BaseList.icon_map; a
+		registerCustomListView that still only writes BaseList.icon_map silently loses
+		every registered icon (falls back to the generic "list" icon).
+		"""
+		list_view_select_js = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_view_select.js"
+		)
+		source = list_view_select_js.read_text(encoding="utf-8")
+		body = source.split("function registerCustomListView(", 1)[1].split("\n}", 1)[0]
+		self.assertIn(
+			"frappe.views.view_icon_map[label] = icon;",
+			body,
+			"@dokos: registerCustomListView() must also write frappe.views.view_icon_map — "
+			"that is the map the view switcher actually reads (#42189).",
 		)

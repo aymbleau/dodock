@@ -385,19 +385,18 @@ def has_external_link_field(doctype, links):
 def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 	fieldname = get_external_link_fieldname(doctype, links)
 
-	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
-	# item that never declared one of its own -- items appended by `override_doctype_dashboards`
-	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
-	# DocType Link row. Probing for a column the target doctype doesn't have raises
-	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
-	if not has_external_link_field(doctype, links):
-		return {"doctype": doctype, "count": 0, "open_count": 0}
-
-	base_filters = {fieldname: name}  # @dokos: use base_filters to avoid mutation
-
 	# updating filters based on dynamic_links
-	if dynamic_link_filters := get_dynamic_link_filters(doctype, links, fieldname):
-		base_filters.update(dynamic_link_filters)
+	filters = get_dynamic_link_filters(doctype, links, fieldname) or {}
+
+	meta = frappe.get_meta(doctype)
+	if not meta.has_field(fieldname):
+		child_doctypes = [
+			df.options for df in meta.get_table_fields() if frappe.get_meta(df.options).has_field(fieldname)
+		]
+		if len(child_doctypes) > 1:
+			return get_external_links_via_child_tables(doctype, name, fieldname, child_doctypes, filters)
+
+	filters[fieldname] = name
 
 	total_count, first_doc_name = get_doc_count(doctype, base_filters, with_first_name=True)  # @dokos
 
@@ -435,9 +434,35 @@ def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 	return result
 
 
-def get_doc_count(
-	doctype, filters, with_first_name=False
-) -> int | Literal["?"] | tuple[int | Literal["?"], str]:
+def get_external_links_via_child_tables(doctype, name, fieldname, child_doctypes, filters):
+	"""A filter on a fieldname that several child tables share resolves to whichever
+	of them is scanned first, so match the link in any of them."""
+	or_filters = [[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes]
+
+	try:
+		names = frappe.get_all(
+			doctype,
+			filters=filters,
+			or_filters=or_filters,
+			limit=100,
+			distinct=True,
+			ignore_ifnull=True,
+			order_by=None,
+			pluck="name",
+		)
+	except Exception as e:
+		if frappe.db.is_statement_timeout(e):
+			return {"doctype": doctype, "count": "?", "open_count": 0}
+		raise
+
+	open_count = 0
+	if names and (open_count_filters := get_filters_for(doctype)):
+		open_count = get_doc_count(doctype, {"name": ("in", names), **open_count_filters})
+
+	return {"doctype": doctype, "count": len(names), "open_count": open_count, "names": names}
+
+
+def get_doc_count(doctype, filters) -> int | Literal["?"]:
 	try:
 		# @dokos: Returns the name of the first document if it's the only match
 		# @dokos: to make it easy to directly go to first match

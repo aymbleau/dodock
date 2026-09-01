@@ -407,15 +407,13 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			(this.data.non_standard_fieldnames && this.data.non_standard_fieldnames[doctype]) ||
 			this.data.fieldname;
 
-		if (
+		if (names.length) {
+			frappe.route_options = { name: ["in", names] };
+		} else if (
 			this.internal_links_found &&
 			this.internal_links_found.find((d) => d.doctype === doctype)
 		) {
-			if (names.length) {
-				frappe.route_options = { name: ["in", names] };
-			} else {
-				return false;
-			}
+			return false;
 		} else if (fieldname) {
 			frappe.route_options = this.get_document_filter(doctype, fieldname);
 			if (show_open && frappe.ui.notifications) {
@@ -518,21 +516,23 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				d.open_count,
 				d.count,
-				d.docname,
-				d // @dokos: pass full data for summary fields
+				d.names
 			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, docname, extra) {
-		// @dokos: Immediately click if only one document; pass extra summary data
-		this.set_badge_count_for_internal_link(
-			doctype,
-			open_count,
-			count,
-			docname ? [docname] : null,
-			extra // @dokos
+	set_badge_count_for_external_link(doctype, open_count, count, names) {
+		let $link = $(this.transactions_area).find(
+			'.document-link[data-doctype="' + doctype + '"]'
 		);
+
+		this.set_badge_count_common(open_count, count, $link);
+
+		if (names && names.length) {
+			$link.attr("data-names", names.join(","));
+		} else {
+			$link.removeAttr("data-names");
+		}
 	}
 
 	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {
@@ -544,26 +544,11 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 		this.set_badge_count_common(open_count, count, $link);
 
-		// Clean-up previous attributes
-		$link.attr("data-names", "");
-		$a.removeAttr("disabled href data-name data-doctype");
-
-		// @dokos: Immediately click if only one document
-		if (Array.isArray(names) && names.length == 1) {
-			$a.attr({
-				href: frappe.utils.get_form_link(doctype, names[0]),
-				"data-name": names[0],
-				"data-doctype": doctype,
-			});
-		} else if (Array.isArray(names) && names.length) {
+		if (names && names.length) {
 			$link.attr("data-names", names.join(","));
 		} else {
-			$a.attr("disabled", true);
-		}
-
-		// @dokos: update financial summary when available
-		if (extra) {
-			this.update_connection_summary($link, extra);
+			$link.removeAttr("data-names");
+			$link.find("a").attr("disabled", true);
 		}
 	}
 

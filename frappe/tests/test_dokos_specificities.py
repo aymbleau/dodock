@@ -420,6 +420,15 @@ Desk list view (list_view.js)
   Any port to this file that removes list-col-resize-handle or tabular-nums is
   applying an outdated upstream state.
 
+Link helpers (utils.js — get_form_link)
+- get_form_link() returns "" when doctype or name is falsy, instead of building a           -> inline // @dokos in
+  route/link out of an empty or `undefined` value. JS-only, no runtime Python test.              public/js/frappe/utils/utils.js
+  The XSS-escaping backport (PR #42317, upstream get_form_link docname-escaping fix)             + cypress/integration/utils.js
+  rewrote the function body and dropped the guard clause along with its `// @dokos` tag —
+  every caller that can hit a missing doctype/name (e.g. dashboard.js's
+  `get_form_link(doctype, names[0])` on an empty names array) would then render a link to
+  ".../undefined" instead of getting back "". Restored + re-tagged inline.
+
 Web Forms (request-key / one-time-link port #39194)
 - accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)
   server-side validation extension point and the only caller of validate_mandatory(),
@@ -535,6 +544,37 @@ Whitelisted-method type hints (upstream #37044, ported as dokos/dodock!10419)
   via classify_gcal_error() before acting — a rate-limited or otherwise transient error
   must never be read as "the event was deleted" and cancel a document that is still very
   much alive. Backported from develop.
+
+CSV export (configurable quoting)
+- frappe.utils.csvutils.QUOTE_MAP (# @dokos) backs the quoting= kwarg on to_csv() /            -> HERE
+  UnicodeWriter, a fork-only addition (origin d6b58d8347, "feat: Contextual translations",     (TestDokosCsvQuoteMap)
+  2020) that upstream frappe does not have. frappe/translate.py's PO/CSV export calls
+  to_csv(..., quoting="QUOTE_MINIMAL", ...), so it is load-bearing, not incidental. The
+  formula-injection-escaping backport (#42002/#41945) matched context around the QUOTE_MAP
+  dict literal and replaced it outright with the new FORMULA_TRIGGER_CHARS block instead of
+  inserting alongside it — UnicodeWriter.__init__'s `QUOTE_MAP.get(quoting)` call site
+  survived, so every to_csv()/UnicodeWriter() call (including the fork's own translate.py
+  export) raised NameError. Restored the dict + re-tagged.
+
+DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
+- Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE
+  Web Template keep their fork-specific field/permission/icon state alongside the new           (TestDokosLinkTargetSelectPermissionPort)
+  `select` grants this port adds. The backport (dokos/dodock!10618) hit merge conflicts on
+  every one of these DocType JSONs and resolved them with a wholesale "take theirs", which
+  silently pulled in unrelated, never-ported upstream drift instead of just the PR's own
+  (purely additive) hunk. DocType JSON carries no @dokos marker, so a `git grep @dokos`
+  audit would not see any of this: Domain.title_field reverted "title" -> "domain" (the
+  fork's own Title field on Domain, origin unclear, would stop being used as the display
+  title everywhere a Domain link is rendered); Email Account and Currency each lost their
+  `{"role": "All", ...}` permission row — a genuine, unrelated permission-tightening from
+  upstream riding along uninvited (see the "must not lock out" precedent below); Currency
+  additionally lost its "All" row.select_field="title" (`# @dokos` free); Help Category
+  lost its `icon`, its Help Articles dashboard `links` connection, and
+  `make_attachments_public`; Dashboard Chart Source and Web Template both lost
+  `translated_doctype`. None of this is what the true upstream commit (94e20b2f70) touched —
+  its own diff, taken in isolation, is purely additive (a new permission dict + row_format +
+  the modified timestamp). Fixed by re-applying only that additive diff onto the fork's
+  pre-port file state.
 """
 
 import inspect
@@ -3985,3 +4025,147 @@ class TestDokosGoogleCalendarReconciliation(FrappeTestCase):
 			"@dokos: reconcile() must stop the batch - not raise, not keep charging through - "
 			"on a backoff-classified error rather than treating it as fatal or as 'gone'.",
 		)
+
+
+class TestDokosCsvQuoteMap(FrappeTestCase):
+	"""@dokos: to_csv() / UnicodeWriter must keep their configurable ``quoting=`` kwarg.
+
+	``QUOTE_MAP`` (origin d6b58d8347, "feat: Contextual translations") is a fork-only
+	addition — upstream frappe's ``to_csv``/``UnicodeWriter`` take no ``quoting`` argument
+	at all. ``frappe/translate.py`` relies on it for PO/CSV export
+	(``to_csv(output, quoting="QUOTE_MINIMAL", ...)``). The formula-injection-escaping
+	backport (#42002/#41945) replaced the ``QUOTE_MAP`` dict literal with its new
+	``FORMULA_TRIGGER_CHARS`` block instead of adding alongside it, while
+	``UnicodeWriter.__init__``'s ``QUOTE_MAP.get(quoting)`` call site was untouched —
+	NameError on every ``to_csv()`` / ``UnicodeWriter()`` call. This guard fails if
+	``QUOTE_MAP`` (or the kwarg it backs) is dropped again.
+	"""
+
+	def test_quote_map_backs_unicode_writer(self):
+		from frappe.utils.csvutils import QUOTE_MAP, UnicodeWriter
+
+		for name in ("QUOTE_NONNUMERIC", "QUOTE_ALL", "QUOTE_MINIMAL", "QUOTE_NONE"):
+			self.assertIn(
+				name,
+				QUOTE_MAP,
+				f"@dokos: csvutils.QUOTE_MAP must keep {name} — UnicodeWriter(quoting={name!r}) "
+				"resolves through it.",
+			)
+
+		# Without QUOTE_MAP this raises NameError before the csv.writer is even constructed.
+		writer = UnicodeWriter(quoting="QUOTE_MINIMAL")
+		self.assertEqual(writer.quoting, QUOTE_MAP["QUOTE_MINIMAL"])
+
+	def test_to_csv_honours_quoting_kwarg_like_translate_export(self):
+		from frappe.utils.csvutils import to_csv
+
+		# Mirrors frappe/translate.py's PO/CSV export call shape.
+		out = to_csv([["a", "b"], ["1", "2"]], quoting="QUOTE_MINIMAL", lineterminator="\n")
+		self.assertEqual(out, "a,b\n1,2\n")
+
+
+class TestDokosLinkTargetSelectPermissionPort(FrappeTestCase):
+	"""@dokos: DocType JSON state that must survive the link-target `select` permission port.
+
+	Upstream #42018/#42014 ("grant select on link targets to roles that need them") is a
+	small, purely additive commit: for each DocType it touches, it adds one new permission
+	row (plus ``row_format: Dynamic`` and a refreshed ``modified`` timestamp) and changes
+	nothing else. The backport (dokos/dodock!10618) hit merge conflicts on every one of these
+	files and resolved them by taking the incoming side wholesale, which silently pulled in
+	unrelated upstream drift the fork had never synced — DocType JSON carries no ``@dokos``
+	marker, so none of this shows up in a marker grep. This guard reads each JSON straight off
+	disk and fails if any of the fork-specific state below regresses, while still requiring
+	the port's actual `select` grants to be present.
+	"""
+
+	def test_domain_keeps_title_field(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/domain/domain.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertEqual(
+			schema.get("title_field"),
+			"title",
+			"@dokos: Domain.title_field must stay 'title' — the fork's own Title field, not "
+			"the upstream 'domain' code, is what should render wherever a Domain link shows "
+			"its title.",
+		)
+		self.assertIn(
+			{"role": "Workspace Manager", "select": 1},
+			schema["permissions"],
+			"the port's own Workspace Manager select grant must still be present.",
+		)
+
+	def test_dashboard_chart_source_keeps_translated_doctype(self):
+		path = (
+			Path(frappe.get_app_path("frappe"))
+			/ "desk/doctype/dashboard_chart_source/dashboard_chart_source.json"
+		)
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertTrue(
+			schema.get("translated_doctype"),
+			"@dokos: Dashboard Chart Source must keep translated_doctype — dropped as "
+			"collateral by a wholesale merge-conflict resolution, not touched by the actual "
+			"upstream commit.",
+		)
+		self.assertIn({"role": "Dashboard Manager", "select": 1}, schema["permissions"])
+
+	def test_email_account_keeps_all_role_access(self):
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/email_account/email_account.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertIn(
+			{"read": 1, "role": "All", "select": 1},
+			schema["permissions"],
+			"@dokos: Email Account must keep the 'All' role's read+select access — the port "
+			"replaced it outright with the new Report Manager row instead of adding "
+			"alongside it, which is an unreviewed permission tightening riding along on an "
+			"unrelated fix.",
+		)
+		self.assertIn({"role": "Report Manager", "select": 1}, schema["permissions"])
+
+	def test_currency_keeps_all_role_read_access(self):
+		path = Path(frappe.get_app_path("frappe")) / "geo/doctype/currency/currency.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertIn(
+			{"read": 1, "role": "All"},
+			schema["permissions"],
+			"@dokos: Currency must keep the 'All' role's read access — the port replaced it "
+			"with a handful of ERPNext-specific roles (Accounts Manager/User, Sales User, "
+			"Purchase User) that upstream had tightened to in commits this fork never "
+			"reviewed or synced; a Currency lookup is used far more broadly than that.",
+		)
+		self.assertIn({"role": "Desk User", "select": 1}, schema["permissions"])
+
+	def test_help_category_keeps_fork_fields(self):
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/help_category/help_category.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertEqual(
+			schema.get("icon"),
+			"list",
+			"@dokos: Help Category must keep the fork's lucide 'list' icon, not upstream's "
+			"legacy icon-font 'icon-list'.",
+		)
+		self.assertTrue(
+			schema.get("make_attachments_public"),
+			"@dokos: Help Category must keep make_attachments_public — needed for the "
+			"category cover image (image_field=cover_image) to be viewable.",
+		)
+		self.assertIn(
+			{
+				"group": "Help Articles",
+				"link_doctype": "Help Article",
+				"link_fieldname": "category",
+			},
+			schema.get("links", []),
+			"@dokos: Help Category must keep its Help Articles dashboard connection.",
+		)
+		self.assertIn({"role": "Knowledge Base Contributor", "select": 1}, schema["permissions"])
+		self.assertIn({"role": "Knowledge Base Editor", "select": 1}, schema["permissions"])
+
+	def test_web_template_keeps_translated_doctype(self):
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_template/web_template.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		self.assertTrue(
+			schema.get("translated_doctype"),
+			"@dokos: Web Template must keep translated_doctype — dropped as collateral by a "
+			"wholesale merge-conflict resolution, not touched by the actual upstream commit.",
+		)
+		self.assertIn({"role": "Website Manager", "select": 1}, schema["permissions"])

@@ -51,12 +51,61 @@ class TestBootData(IntegrationTestCase):
 			self.assertEqual(DeskViews.get_allowed_reports(cache=True), {})
 			self.assertEqual(build.call_count, 1)
 
+	def test_disabled_reports_are_not_allowed(self):
+		frappe.set_user("Administrator")
+
+		# role wiring decides which branch of the allowed-reports query a report comes from
+		with_custom_role = self._make_report("Test Disabled Custom Role Report", disabled=1)
+		frappe.get_doc(
+			{
+				"doctype": "Custom Role",
+				"report": with_custom_role,
+				"ref_doctype": "ToDo",
+				"roles": [{"role": "System Manager"}],
+			}
+		).insert()
+
+		without_roles = self._make_report("Test Disabled Roleless Report", disabled=1)
+		frappe.db.delete("Has Role", {"parent": without_roles, "parenttype": "Report"})
+
+		enabled = self._make_report("Test Enabled Report")
+
+		allowed_reports = DeskViews.get_allowed_reports()
+		self.assertNotIn(with_custom_role, allowed_reports)
+		self.assertNotIn(without_roles, allowed_reports)
+		self.assertIn(enabled, allowed_reports)
+
+	def _make_report(self, report_name, disabled=0):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Report",
+					"ref_doctype": "ToDo",
+					"report_name": report_name,
+					"report_type": "Report Builder",
+					"is_standard": "No",
+					"disabled": disabled,
+				}
+			)
+			.insert()
+			.name
+		)
+
 
 class TestPermissionQueries(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		cls.enterClassContext(cls.enable_safe_exec())
 		return super().setUpClass()
+
+	def tearDown(self) -> None:
+		# @dokos: the Server Script insert clears the redis-backed server_script_map cache
+		# as a side effect; that clear survives this test's transaction rollback, so a stale
+		# entry pointing at the (rolled-back) script name would leak into later tests and
+		# make any query against Report's permission conditions raise DoesNotExistError.
+		frappe.set_user("Administrator")
+		if frappe.db.exists("Server Script", "test_report_permission_query"):
+			frappe.delete_doc("Server Script", "test_report_permission_query", force=True)
 
 	def test_get_user_pages_or_reports_with_permission_query(self):
 		# Create a ToDo custom report with admin user

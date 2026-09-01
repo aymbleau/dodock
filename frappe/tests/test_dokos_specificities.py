@@ -21,6 +21,12 @@ Migration manifest (patches.txt — the marker-less clobber)
   entries, never removals. The v16 notification-panel port (PR #41513) pasted develop's
   tail over this branch's and dropped populate_email_group_member_contact_user /
   remove_empty_navbar_settings / trim_contact_email_ids — they simply never run.
+- `execute:frappe.db.set_single_value(...)` patches must name a field that exists      -> HERE (TestDokosPatchesTxtSingleValueFieldsExist)
+  on this branch. Resolvability above only proves the Python attribute chain imports;
+  the string arguments can still name a DocType field this branch never defined.
+  Origin: ft-pr-42287/v5-dev (dokos/dodock!10736) cherry-picked a commit whose conflict
+  context dragged in an unrelated sibling patch (Contact Us Settings.send_acknowledgement_email,
+  belonging to not-yet-backported PR #38337) that this branch's doctype doesn't have.
 
 DocType layout integrity (field_order — the other marker-less clobber)
 - Every field defined by the ported notification doctypes stays reachable in            -> HERE (TestDokosDocTypeFieldOrderIntegrity)
@@ -3317,6 +3323,81 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 			[],
 			"@dokos: these patches are shipped by this branch but no longer listed in "
 			f"frappe/patches.txt, so they never run on an upgrading site: {missing}",
+		)
+
+
+class TestDokosPatchesTxtSingleValueFieldsExist(FrappeTestCase):
+	"""@dokos: inline `execute:frappe.db.set_single_value(...)` patches must name a field that
+	actually exists on this branch.
+
+	`TestDokosPatchesTxtIsResolvable.test_inline_execute_patches_reference_existing_attributes`
+	only resolves the Python attribute chain (``frappe.db.set_single_value`` itself resolves
+	fine) — it cannot notice that the *string arguments* name a DocType field this branch never
+	defined. A backport that cherry-picks a single upstream commit onto a branch that is a few
+	commits behind can drag in an unrelated sibling patch line from the cherry-pick's conflict
+	context: the call still imports and runs, silently writing a value into ``tabSingles`` for
+	a field the DocType JSON does not (yet) define.
+
+	Origin: ft-pr-42287/v5-dev (dokos/dodock!10736, backport of upstream PR #42287,
+	"add roles table to sms settings") cherry-picked a commit whose patches.txt tail, on real
+	upstream, already carried the unrelated ``Contact Us Settings.send_acknowledgement_email``
+	patch from a different, not-yet-backported PR (#38337 / ft-pr-38337). Conflict resolution
+	kept that line verbatim even though this branch's ``Contact Us Settings`` doctype has no
+	such field yet.
+	"""
+
+	@staticmethod
+	def _single_value_calls() -> list[tuple[str, str]]:
+		import ast
+
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		calls = []
+		for entry in get_patches_from_app("frappe"):
+			if not entry or not entry.startswith("execute:"):
+				continue
+
+			try:
+				tree = ast.parse(entry.split("execute:", 1)[1])
+			except SyntaxError:
+				continue
+
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.Call):
+					continue
+				func = node.func
+				if not (
+					isinstance(func, ast.Attribute)
+					and func.attr == "set_single_value"
+					and isinstance(func.value, ast.Attribute)
+					and func.value.attr == "db"
+				):
+					continue
+
+				args = node.args
+				if (
+					len(args) >= 2
+					and isinstance(args[0], ast.Constant)
+					and isinstance(args[1], ast.Constant)
+				):
+					calls.append((args[0].value, args[1].value))
+
+		return calls
+
+	def test_referenced_fields_exist_on_this_branch(self):
+		missing = []
+		for doctype, fieldname in self._single_value_calls():
+			meta = frappe.get_meta(doctype)
+			if not meta.has_field(fieldname):
+				missing.append(f"{doctype}.{fieldname}")
+
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: these frappe/patches.txt `execute:frappe.db.set_single_value(...)` calls "
+			"reference DocType fields that do not exist on this branch. This is sibling-PR "
+			"spillover dragged in by a stale cherry-pick/conflict resolution, not a patch this "
+			f"branch is ready to run: {missing}",
 		)
 
 

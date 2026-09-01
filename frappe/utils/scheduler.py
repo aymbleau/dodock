@@ -14,13 +14,18 @@ import random
 import time
 from typing import NoReturn
 
+from redis.exceptions import RedisError
+from rq.defaults import DEFAULT_WORKER_TTL
+
 import frappe
-from frappe.utils import cint, get_bench_path, get_datetime, get_sites, now_datetime
-from frappe.utils.background_jobs import set_niceness
+from frappe.utils import cint, get_bench_id, get_bench_path, get_datetime, get_sites, now_datetime
+from frappe.utils.background_jobs import get_redis_conn, set_niceness
 from frappe.utils.caching import redis_cache
 
 DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 DEFAULT_SCHEDULER_TICK = 4 * 60
+SCHEDULER_HEARTBEAT_INTERVAL = 30
+SCHEDULER_HEARTBEAT_TTL = DEFAULT_WORKER_TTL
 
 
 def cprint(*args, **kwargs):
@@ -35,7 +40,16 @@ def cprint(*args, **kwargs):
 def start_scheduler() -> NoReturn:
 	"""Run enqueue_events_for_all_sites based on scheduler tick.
 	Specify scheduler_tick_interval in seconds in common_site_config.json"""
-	# Lazy: filelock imports the asyncio stack.
+	# @dokos: kept function-local (not module-level like upstream) - filelock imports the
+	# asyncio stack, and this module is imported at module scope by request-path code
+	# (frappe.desk.form.save, model.rename_doc, ...). Upstream's current file is
+	# module-level because it applied 45b1e6b08f ("perf: lazy-import filelock and
+	# croniter") *before* f7ff829ea7 ("perf: Merge worker and scheduler", which moved the
+	# import to module scope as a side effect). Dokos has both commits too (f7ff829ea7 as
+	# 45150fadd6, 2024 - see FrappeWorker in background_jobs.py) but applied them in the
+	# opposite order: f7ff829ea7 first, then 45b1e6b08f itself (2026-08-12, via the
+	# ft-pr-41867 lazy-import sweep) landed *after*, and its own effect is to keep this
+	# import function-local. Not a missing port - a later, deliberate one.
 	from filelock import FileLock, Timeout
 
 	tick = get_scheduler_tick()
@@ -51,7 +65,7 @@ def start_scheduler() -> NoReturn:
 		return
 
 	while True:
-		time.sleep(sleep_duration(tick))
+		_sleep_with_scheduler_heartbeat(sleep_duration(tick))
 		enqueue_events_for_all_sites()
 
 
@@ -59,21 +73,35 @@ def _get_scheduler_lock_file() -> True:
 	return os.path.abspath(os.path.join(get_bench_path(), "config", "scheduler_process"))
 
 
-def is_schduler_process_running() -> bool:
-	"""Checks if any other process is holding the lock.
+def _get_scheduler_heartbeat_key() -> str:
+	return f"{get_bench_id()}:scheduler:heartbeat"
 
-	Note: FLOCK is held by process until it exits, this function just checks if process is
-	running or not. We can't determine if process is stuck somehwere.
-	"""
-	from filelock import FileLock, Timeout
 
+def _update_scheduler_heartbeat() -> None:
 	try:
-		lock = FileLock(_get_scheduler_lock_file())
-		lock.acquire(blocking=False)
-		lock.release()
-		return False
-	except Timeout:
-		return True
+		get_redis_conn().set(
+			_get_scheduler_heartbeat_key(),
+			time.time(),
+			ex=SCHEDULER_HEARTBEAT_TTL,
+		)
+	except RedisError:
+		frappe.logger("scheduler").warning("Failed to update scheduler heartbeat", exc_info=True)
+
+
+def _sleep_with_scheduler_heartbeat(duration: float) -> None:
+	deadline = time.monotonic() + duration
+
+	while True:
+		_update_scheduler_heartbeat()
+		remaining = deadline - time.monotonic()
+		if remaining <= 0:
+			return
+		time.sleep(min(SCHEDULER_HEARTBEAT_INTERVAL, remaining))
+
+
+def is_scheduler_process_running() -> bool:
+	"""Check whether the scheduler is publishing a heartbeat to the shared queue Redis."""
+	return bool(get_redis_conn().exists(_get_scheduler_heartbeat_key()))
 
 
 def sleep_duration(tick):
@@ -104,6 +132,7 @@ def enqueue_events_for_all_sites() -> None:
 	random.shuffle(sites)
 
 	for site in sites:
+		_update_scheduler_heartbeat()
 		try:
 			enqueue_events_for_site(site=site)
 		except Exception:
@@ -134,6 +163,7 @@ def enqueue_events_for_site(site: str) -> None:
 
 def enqueue_events() -> list[str] | None:
 	if schedule_jobs_based_on_activity():
+		# @dokos: kept function-local - see the note on the filelock import in start_scheduler()
 		from croniter import CroniterBadCronError
 
 		from frappe.core.doctype.scheduled_job_type.scheduled_job_type import get_disabled_app_job_methods

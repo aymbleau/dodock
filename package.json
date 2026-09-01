@@ -66,7 +66,7 @@
   "frappe-quill-image-resize": "^3.0.9",
   "highlight.js": "^11.11.1",
   "html5-qrcode": "^2.3.8",
-  "jquery": "3.7.0",
+  "jquery": "3.7.1",
   "js-sha256": "^0.9.0",
   "jsbarcode": "^3.11.0",
   "launch-editor": "^2.14.1",
@@ -104,6 +104,7 @@
  },
  "resolutions": {
   "esbuild-plugin-vue3/esbuild": "^0.28.0",
-  "**/sass": "1.69.5"
+  "**/sass": "1.69.5",
+  "sortablejs": "^1.15.7"
  }
 }

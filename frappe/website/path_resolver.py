@@ -68,7 +68,8 @@ class PathResolver:
 			return endpoint, NotFoundPage(endpoint)
 
 		custom_renderers = self.get_custom_page_renderers()
-		renderers = custom_renderers + [
+		renderers = [
+			*custom_renderers,
 			StaticPage,
 			WebFormPage,
 			DocumentPage,

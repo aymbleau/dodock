@@ -470,9 +470,35 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertEqual(inbox_mails, 2)
 		self.assertEqual(test_folder_mails, 1)
 
+	def test_email_sync_rule_ignores_reindexed_uids(self):
+		email_account = frappe.get_doc(
+			doctype="Email Account",
+			email_account_name="Test IMAP Account",
+			email_id="test@example.com",
+			use_imap=1,
+			email_sync_option="ALL",
+			initial_sync_count=100,
+			imap_folder=[{"folder_name": "INBOX", "append_to": "Communication"}],
+		).insert(ignore_permissions=True)
+		self.addCleanup(email_account.delete)
+
+		communication = frappe.get_doc(
+			doctype="Communication",
+			communication_type="Communication",
+			communication_medium="Email",
+			sent_or_received="Received",
+			email_account=email_account.name,
+			subject="Quotation request",
+			sender="sender@example.com",
+			uid=-1,
+		).insert(ignore_permissions=True)
+		self.addCleanup(communication.delete)
+
+		self.assertEqual(email_account.build_email_sync_rule(), "UID 1:101")
+
 	def test_imap_sync_rule_is_per_folder(self):
-		# In ALL mode the fetch range must come from each folder's own UID cursor, not an
-		# account-wide MAX(uid). Otherwise a low-UID folder (e.g. "Factures") sitting next
+		# @dokos: In ALL mode the fetch range must come from each folder's own UID cursor, not
+		# an account-wide MAX(uid). Otherwise a low-UID folder (e.g. "Factures") sitting next
 		# to a high-UID INBOX gets an impossibly high floor and silently fetches nothing.
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		email_account.use_imap = 1
@@ -485,6 +511,7 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertEqual(email_account.build_email_sync_rule(fresh_folder), "UID 1:*")
 
 	def test_update_folder_sync_cursor(self):
+		# @dokos: per-folder cursor bookkeeping used by the IMAP per-folder sync feature.
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		email_account.email_sync_option = "ALL"
 
@@ -554,10 +581,10 @@ class TestEmailAccount(IntegrationTestCase):
 		return server
 
 	def test_folder_sync_state_is_staged_not_written_during_fetch(self):
-		# The bookkeeping must not be written while the folders are being read: receive()
-		# rolls back per mail, and a rollback there used to take the cursor with it, so the
-		# folder resumed from the same UID forever and everything past the fetch cap was
-		# never seen.
+		# @dokos: The bookkeeping must not be written while the folders are being read:
+		# receive() rolls back per mail, and a rollback there used to take the cursor with
+		# it, so the folder resumed from the same UID forever and everything past the fetch
+		# cap was never seen.
 		email_account = self.base_email_account()
 		messages = {
 			"latest_messages": [self.get_test_mail(fname="incoming-1.raw")],
@@ -577,6 +604,7 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertTrue(email_account._pending_folder_sync)
 
 	def test_flush_folder_sync_state_persists_cursor_and_uidvalidity(self):
+		# @dokos
 		email_account = self.base_email_account()
 		email_account.email_sync_option = "ALL"
 		folder = frappe._dict(name="imap-folder-row", last_synced_uid=0)
@@ -603,8 +631,8 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertFalse(email_account._pending_folder_sync)
 
 	def test_folder_sync_state_is_dropped_when_the_fetch_fails(self):
-		# The mails collected before the failure are discarded, so the cursors must not move
-		# past mails that were never processed.
+		# @dokos: The mails collected before the failure are discarded, so the cursors must
+		# not move past mails that were never processed.
 		email_account = self.base_email_account()
 		email_account._pending_folder_sync = [(frappe._dict(name="f1", last_synced_uid=0), {})]
 
@@ -615,9 +643,9 @@ class TestEmailAccount(IntegrationTestCase):
 		self.assertFalse(email_account._pending_folder_sync)
 
 	def test_mail_already_imported_without_reference_is_linked_on_the_next_folder(self):
-		# A mail first seen in a folder without `append_to` (INBOX) and later filed into one
-		# that has must still get its parent document — this is the whole point of filing an
-		# invoice into a mapped folder after it has already landed in the inbox.
+		# @dokos: A mail first seen in a folder without `append_to` (INBOX) and later filed
+		# into one that has must still get its parent document — this is the whole point of
+		# filing an invoice into a mapped folder after it has already landed in the inbox.
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		email_account.use_imap = 1
 		# no account-level append_to, so the first pass cannot subject-match an existing

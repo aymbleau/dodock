@@ -98,6 +98,18 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
   against the un-fixed port).
 
+Email Account (per-folder IMAP sync)
+- EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
+  each folder's own UID cursor rather than one account-wide cursor, update_folder_sync_       test_email_account.py
+  cursor/flush_folder_sync_state stage cursor+UIDVALIDITY bookkeeping without writing it
+  until the fetch succeeds, and a mail first seen in a folder without `append_to` (INBOX)
+  is linked to its reference document once seen again in a folder that has one. The
+  forktool port of frappe#42381 ("ignore reindexed uids when building IMAP sync rule",
+  v5-dev backport of frappe#42092) replaced the test file's tail with upstream's own new
+  test, silently deleting all six tests covering this feature (Mode A — production code
+  untouched, only its test coverage dropped). Restored alongside the upstream test; the
+  production code was already tagged `# @dokos` and untouched by the port.
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:
@@ -3375,11 +3387,7 @@ class TestDokosPatchesTxtSingleValueFieldsExist(FrappeTestCase):
 					continue
 
 				args = node.args
-				if (
-					len(args) >= 2
-					and isinstance(args[0], ast.Constant)
-					and isinstance(args[1], ast.Constant)
-				):
+				if len(args) >= 2 and isinstance(args[0], ast.Constant) and isinstance(args[1], ast.Constant):
 					calls.append((args[0].value, args[1].value))
 
 		return calls

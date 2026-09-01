@@ -592,6 +592,14 @@ Portal (Events portal menu)
   block inside an unrelated notification commit (no @dokos marker, added 2020) -> the Events
   portal page disappeared from Portal Settings. Restored + re-tagged with a # @dokos why-comment.
 
+Website (knowledge base)
+- help_article.get_sidebar_items() selects the bare `category_name` as the sidebar         -> HERE (TestDokosHelpArticleSidebarTitle)
+  title, not upstream's `concat(category_name, " (", help_articles, ")")` (origin
+  22e1ad8082, 2020) — untagged, no `@dokos` marker. The postgres-quoting port #42290 took
+  upstream's SQL hunk verbatim to fix an unrelated double/single-quote issue elsewhere in
+  the same string and silently reintroduced the article-count suffix. Mode B: the query
+  still runs, only the rendered title differs. Restored + re-tagged with a why-comment.
+
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
   honours the dokos PlanningView `_assign`-as-resource branch (origin bf774a1b8f) that
@@ -1141,6 +1149,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   contacts.py          -> TestDokosAddressListHidesDisabled
   communication.py     -> TestDokosCommunicationDoctypeSearch
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
+  website.py           -> TestDokosHelpArticleSidebarTitle
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -1257,6 +1266,7 @@ from frappe.tests.dokos_specificities.web_form import (
 	TestDokosWebFormValidateHookDispatch,
 	TestWebFormModuleImports,
 )
+from frappe.tests.dokos_specificities.website import TestDokosHelpArticleSidebarTitle
 
 __all__ = [
 	"TestDokosAboutDialogBranding",
@@ -1297,6 +1307,7 @@ __all__ = [
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
+	"TestDokosHelpArticleSidebarTitle",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",

@@ -201,6 +201,18 @@ Communication (email relink search)
   restored + re-tagged on top of the port's actual intent — always querying DocType instead
   of the `communication_doctypes` dashboard hook — which is kept.
 
+Email Account (per-folder IMAP sync)
+- EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
+  each folder's own UID cursor rather than one account-wide cursor, update_folder_sync_       test_email_account.py
+  cursor/flush_folder_sync_state stage cursor+UIDVALIDITY bookkeeping without writing it
+  until the fetch succeeds, and a mail first seen in a folder without `append_to` (INBOX)
+  is linked to its reference document once seen again in a folder that has one. The
+  forktool port of frappe#42092 ("ignore reindexed uids when building IMAP sync rule")
+  replaced the test file's tail with upstream's own new test, silently deleting all six
+  tests covering this feature (Mode A — production code untouched, only its test coverage
+  dropped). Restored alongside the upstream test; the production code was already tagged
+  `# @dokos` and untouched by the port.
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:

@@ -19,12 +19,20 @@ class TestDokosSchedulerLazyImports(FrappeTestCase):
 	``frappe.desk.doctype.bulk_update.bulk_update``, ...) — a module-level import here would
 	load asyncio on every desk request, not just inside the long-running scheduler process.
 
-	Upstream can afford a module-level import: ``45b1e6b08f`` ("perf: lazy-import filelock and
-	croniter") was later reverted by ``f7ff829ea7`` ("perf: Merge worker and scheduler"), a
-	refactor dokos has not ported. A port of a later scheduler.py PR (ft-pr-40866, upstream
-	#40866) reproduced upstream's now-module-level imports verbatim, leaving a duplicate,
-	dead `FileLock`/`CroniterBadCronError` import at both scopes (flagged by ruff as F811) and
-	silently undoing the lazy-loading. No ``@dokos`` marker existed on this before.
+	Upstream's current file has these at module level because it applied ``45b1e6b08f``
+	("perf: lazy-import filelock and croniter") *before* ``f7ff829ea7`` ("perf: Merge worker
+	and scheduler", which moved the import to module scope as a side effect). Dokos has both
+	commits too - ``f7ff829ea7`` landed in 2024 as ``45150fadd6`` (see ``FrappeWorker`` in
+	background_jobs.py) - but in the opposite order: ``45b1e6b08f`` landed much later
+	(2026-08-12, via the ft-pr-41867 "reduce active memory footprint" sweep, PR #39807) and
+	is the one whose effect currently stands. Not a missing port; a later, deliberate one
+	whose ordering happens to differ from upstream's. That same lazy-import sweep already
+	caused two other dokos regressions fixed separately (PDF cover pages, google calendar) -
+	this is the same failure shape a third time. A port of a later scheduler.py PR
+	(ft-pr-40866, upstream #40866) reproduced upstream's now-module-level imports verbatim,
+	leaving a duplicate, dead `FileLock`/`CroniterBadCronError` import at both scopes
+	(flagged by ruff as F811) and silently undoing the lazy-loading. No ``@dokos`` marker
+	existed on this before.
 	"""
 
 	def test_croniter_and_filelock_are_not_imported_at_module_scope(self):

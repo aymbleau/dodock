@@ -42,9 +42,14 @@ def start_scheduler() -> NoReturn:
 	Specify scheduler_tick_interval in seconds in common_site_config.json"""
 	# @dokos: kept function-local (not module-level like upstream) - filelock imports the
 	# asyncio stack, and this module is imported at module scope by request-path code
-	# (frappe.desk.form.save, model.rename_doc, ...). Upstream can afford a module-level
-	# import because 45b1e6b08f's lazy-loading was reverted by f7ff829ea7 ("perf: Merge
-	# worker and scheduler"), a refactor dokos has not ported.
+	# (frappe.desk.form.save, model.rename_doc, ...). Upstream's current file is
+	# module-level because it applied 45b1e6b08f ("perf: lazy-import filelock and
+	# croniter") *before* f7ff829ea7 ("perf: Merge worker and scheduler", which moved the
+	# import to module scope as a side effect). Dokos has both commits too (f7ff829ea7 as
+	# 45150fadd6, 2024 - see FrappeWorker in background_jobs.py) but applied them in the
+	# opposite order: f7ff829ea7 first, then 45b1e6b08f itself (2026-08-12, via the
+	# ft-pr-41867 lazy-import sweep) landed *after*, and its own effect is to keep this
+	# import function-local. Not a missing port - a later, deliberate one.
 	from filelock import FileLock, Timeout
 
 	tick = get_scheduler_tick()

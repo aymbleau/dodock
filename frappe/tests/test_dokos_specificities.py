@@ -1089,14 +1089,20 @@ Background jobs
   (in start_scheduler() and enqueue_events()), not module-level. Both pull in the asyncio
   stack, and this module is imported at module scope by request-path code
   (frappe.desk.form.save, frappe.model.rename_doc, bulk_update.py, ...), so a module-level
-  import would load asyncio on every desk request. Upstream reverted its own
-  45b1e6b08f ("perf: lazy-import filelock and croniter") via f7ff829ea7 ("perf: Merge
-  worker and scheduler"), a refactor dokos has not ported, so upstream's later PRs are
-  written against a module-level-import baseline. ft-pr-40866 (upstream #40866, Redis
-  heartbeat) reproduced that baseline's `+from croniter ...` / `+from filelock ...` lines
+  import would load asyncio on every desk request. Upstream's current file is
+  module-level because it applied 45b1e6b08f ("perf: lazy-import filelock and croniter")
+  *before* f7ff829ea7 ("perf: Merge worker and scheduler", which moved the import to
+  module scope as a side effect). Dokos has both commits too (f7ff829ea7 landed in 2024 as
+  45150fadd6 - see FrappeWorker in background_jobs.py) but in the opposite order:
+  45b1e6b08f landed much later (2026-08-12, via the ft-pr-41867 "reduce active memory
+  footprint" sweep, upstream PR #39807) and is the one whose effect currently stands - not
+  a missing port, a later deliberate one whose ordering differs from upstream's. That same
+  sweep already caused two other dokos regressions (PDF cover pages, google calendar,
+  fixed separately). ft-pr-40866 (upstream #40866, Redis heartbeat) reproduced upstream's
+  now-module-level-import baseline's `+from croniter ...` / `+from filelock ...` lines
   verbatim as pure additions, leaving a duplicate/dead import at both scopes (ruff F811)
-  and silently undoing the lazy-loading. No `@dokos` marker existed on this before.
-  Restored the lazy-only form + tagged both local imports.
+  and silently undoing the lazy-loading - the same failure shape a third time. No `@dokos`
+  marker existed on this before. Restored the lazy-only form + tagged both local imports.
 
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in

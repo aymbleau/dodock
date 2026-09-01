@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-29 03:12+0000\n"
+"POT-Creation-Date: 2026-09-01 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1273,7 +1273,7 @@ msgstr ""
 "some_class_element.textContent = \"Nouveau contenu\";\n"
 "</code></pre>"
 
-#: frappe/twofactor.py:458
+#: frappe/twofactor.py:459
 #, python-brace-format
 msgid "<p>Your OTP secret on {0} has been reset. If you did not perform this reset and did not request it, please contact your System Administrator immediately.</p>"
 msgstr "<p>Votre secret OTP sur {0} a été réinitialisé. Si vous n'avez pas effectué cette réinitialisation et que vous ne l'avez pas demandée, veuillez contacter immédiatement votre administrateur système.</p>"
@@ -1939,7 +1939,7 @@ msgstr "Ajouter / Mettre à jour"
 msgid "Add A New Rule"
 msgstr "Ajouter une règle"
 
-#: frappe/public/js/frappe/views/communication.js:692
+#: frappe/public/js/frappe/views/communication.js:691
 #: frappe/public/js/frappe/views/interaction.js:168
 msgid "Add Attachment"
 msgstr "Ajouter une Pièce Jointe"
@@ -1959,7 +1959,7 @@ msgstr "Ajouter une bordure en bas"
 msgid "Add Border at Top"
 msgstr "Ajouter une bordure en haut"
 
-#: frappe/public/js/frappe/views/communication.js:206
+#: frappe/public/js/frappe/views/communication.js:205
 msgid "Add CSS"
 msgstr "Ajouter du CSS"
 
@@ -2083,7 +2083,7 @@ msgctxt "Button in list view actions menu"
 msgid "Add Tags"
 msgstr "Ajouter des balises"
 
-#: frappe/public/js/frappe/views/communication.js:494
+#: frappe/public/js/frappe/views/communication.js:493
 msgid "Add Template"
 msgstr "Insérer le modèle"
 
@@ -6093,7 +6093,7 @@ msgstr "Ville"
 msgid "Clear"
 msgstr "Réinitialiser"
 
-#: frappe/public/js/frappe/views/communication.js:499
+#: frappe/public/js/frappe/views/communication.js:498
 msgid "Clear & Add Template"
 msgstr "Effacer & Insérer le modèle"
 
@@ -6141,7 +6141,7 @@ msgstr "Effacer tous les filtres"
 msgid "Clear cache and reload"
 msgstr "Vider le cache et recharger"
 
-#: frappe/public/js/frappe/views/communication.js:500
+#: frappe/public/js/frappe/views/communication.js:499
 msgid "Clear the email message and add the template"
 msgstr "Réinitialiser le message de l'email et ajouter le modèle"
 
@@ -11097,7 +11097,7 @@ msgstr "En-tête d'e-mail"
 #. Label of the email_id (Data) field in DocType 'Email Rule'
 #: frappe/contacts/doctype/contact/contact.js:261
 #: frappe/contacts/doctype/contact/contact.js:283
-#: frappe/contacts/doctype/contact/contact.py:151
+#: frappe/contacts/doctype/contact/contact.py:202
 #: frappe/contacts/doctype/contact_email/contact_email.json
 #: frappe/core/doctype/user_email/user_email.json
 #: frappe/email/doctype/email_rule/email_rule.json
@@ -11156,7 +11156,7 @@ msgstr "Limite de tentative d'envoi des emails"
 msgid "Email Rule"
 msgstr "Règle Email"
 
-#: frappe/public/js/frappe/views/communication.js:929
+#: frappe/public/js/frappe/views/communication.js:928
 msgid "Email Sent"
 msgstr "E-mail envoyé"
 
@@ -11225,7 +11225,7 @@ msgstr "Désabonnement d'emails"
 msgid "Email attachment skipped: over the size limit"
 msgstr "Pièce jointe e-mail ignorée : taille maximale dépassée"
 
-#: frappe/contacts/doctype/contact/contact.py:606
+#: frappe/contacts/doctype/contact/contact.py:657
 msgid "Email does not belong to this contact"
 msgstr "L'e-mail n'appartient pas à ce contact"
 
@@ -11254,7 +11254,7 @@ msgstr "L'adresse email est obligatoire pour créer un email utilisateur"
 msgid "Email me for these notification types"
 msgstr "Recevoir un e-mail pour ces types de notifications"
 
-#: frappe/public/js/frappe/views/communication.js:916
+#: frappe/public/js/frappe/views/communication.js:915
 #, python-brace-format
 msgid "Email not sent to {0} (unsubscribed / disabled)"
 msgstr "Email non envoyé à {0} (désabonné / désactivé)"
@@ -11268,7 +11268,7 @@ msgstr "Email non vérifié par {0}"
 msgid "Email queue is currently suspended. Resume to automatically send other emails."
 msgstr "La file d'attente des e-mails est actuellement suspendue. Reprenez pour envoyer automatiquement les autres e-mails."
 
-#: frappe/public/js/frappe/views/communication.js:967
+#: frappe/public/js/frappe/views/communication.js:966
 msgid "Email sending undone"
 msgstr "Envoi de l'e-mail annulé"
 
@@ -11698,7 +11698,7 @@ msgstr "Enregistrer l'ID client et le secret client dans les paramètres Google"
 msgid "Enter Code displayed in OTP App."
 msgstr "Entrez le code affiché dans l'application OTP"
 
-#: frappe/public/js/frappe/views/communication.js:866
+#: frappe/public/js/frappe/views/communication.js:865
 msgid "Enter Email Recipient(s) in the To, CC, or BCC fields"
 msgstr "Entrez le(s) destinataire(s) de l'e-mail dans les champs À, CC ou CCI"
 
@@ -13888,7 +13888,7 @@ msgstr "Vendredi"
 msgid "From"
 msgstr "Envoyé par"
 
-#: frappe/public/js/frappe/views/communication.js:233
+#: frappe/public/js/frappe/views/communication.js:232
 msgctxt "Email Sender"
 msgid "From"
 msgstr "De"
@@ -15222,10 +15222,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2305
-#: frappe/tests/test_dokos_specificities.py:2323
-#: frappe/tests/test_dokos_specificities.py:2327
-#: frappe/tests/test_dokos_specificities.py:2343
+#: frappe/tests/test_dokos_specificities.py:2314
+#: frappe/tests/test_dokos_specificities.py:2332
+#: frappe/tests/test_dokos_specificities.py:2336
+#: frappe/tests/test_dokos_specificities.py:2352
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -19676,7 +19676,7 @@ msgstr "Paramètre Message"
 msgid "Message Sent"
 msgstr "Message envoyé"
 
-#: frappe/public/js/frappe/views/communication.js:1100
+#: frappe/public/js/frappe/views/communication.js:1099
 msgid "Message clipped"
 msgstr "Message coupé"
 
@@ -21403,7 +21403,7 @@ msgstr "Aucun événement à venir"
 msgid "No user has the role <strong>{0}</strong>"
 msgstr "Aucun utilisateur n'a le rôle <strong>{0}</strong>"
 
-#: frappe/desk/calendar.py:289
+#: frappe/desk/calendar.py:293
 msgid "No value"
 msgstr "Aucune valeur"
 
@@ -21544,7 +21544,7 @@ msgstr "Ne pas être nul"
 
 #: frappe/__init__.py:577
 #: frappe/app.py:388
-#: frappe/desk/calendar.py:95
+#: frappe/desk/calendar.py:97
 #: frappe/geo/utils.py:105
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:1203
@@ -22128,12 +22128,12 @@ msgstr "Modèle SMS OTP"
 msgid "OTP SMS Template must contain <code>{0}</code> placeholder to insert the OTP."
 msgstr "Le modèle SMS OTP doit contenir l'espace réservé <code>{0}</code> pour insérer l'OTP."
 
-#: frappe/twofactor.py:456
+#: frappe/twofactor.py:457
 #, python-brace-format
 msgid "OTP Secret Reset - {0}"
 msgstr "Réinitialisation du secret OTP - {0}"
 
-#: frappe/twofactor.py:475
+#: frappe/twofactor.py:476
 msgid "OTP Secret has been reset. Re-registration will be required on next login."
 msgstr "OTP Secret a été réinitialisé. Une nouvelle inscription sera requise lors de la prochaine connexion."
 
@@ -22268,12 +22268,12 @@ msgstr "Le ou avant le"
 msgid "On this page"
 msgstr "Sur cette page"
 
-#: frappe/public/js/frappe/views/communication.js:1116
+#: frappe/public/js/frappe/views/communication.js:1115
 #, python-brace-format
 msgid "On {0}, {1} wrote:"
 msgstr "Le {0}, {1} a écrit :"
 
-#: frappe/public/js/frappe/views/communication.js:1117
+#: frappe/public/js/frappe/views/communication.js:1116
 #, python-brace-format
 msgid "On {0}:"
 msgstr "Le {0}:"
@@ -22417,8 +22417,8 @@ msgstr "Seulement pour"
 msgid "Only mandatory fields are necessary for new records. You can delete non-mandatory columns if you wish."
 msgstr "Seuls les champs obligatoires sont nécessaires pour les nouveaux enregistrements. Vous pouvez supprimer des colonnes non obligatoires si vous le souhaitez."
 
-#: frappe/contacts/doctype/contact/contact.py:151
-#: frappe/contacts/doctype/contact/contact.py:179
+#: frappe/contacts/doctype/contact/contact.py:202
+#: frappe/contacts/doctype/contact/contact.py:230
 #, python-brace-format
 msgid "Only one {0} can be set as primary."
 msgstr "Seul un {0} peut être défini comme principal"
@@ -24166,7 +24166,7 @@ msgstr "Veuillez sélectionner le répertoire LDAP utilisé"
 msgid "Please select {0}"
 msgstr "Veuillez sélectionner {0}"
 
-#: frappe/contacts/doctype/contact/contact.py:337
+#: frappe/contacts/doctype/contact/contact.py:388
 msgid "Please set Email Address"
 msgstr "Veuillez définir une Adresse email"
 
@@ -24440,7 +24440,7 @@ msgstr "La génération du rapport préparé a échoué"
 msgid "Preparing Report"
 msgstr "Préparation du rapport"
 
-#: frappe/public/js/frappe/views/communication.js:495
+#: frappe/public/js/frappe/views/communication.js:494
 msgid "Prepend the template to the email message"
 msgstr "Ajouter le modèle au dessus du message de l'email"
 
@@ -25466,7 +25466,7 @@ msgstr "Re :"
 
 #: frappe/core/doctype/communication/communication.js:272
 #: frappe/public/js/frappe/form/footer/form_timeline.js:610
-#: frappe/public/js/frappe/views/communication.js:430
+#: frappe/public/js/frappe/views/communication.js:429
 #, python-brace-format
 msgid "Re: {0}"
 msgstr "Re: {0}"
@@ -28310,8 +28310,8 @@ msgstr "Sélectionner"
 msgid "Select All"
 msgstr "Tout sélectionner"
 
-#: frappe/public/js/frappe/views/communication.js:213
-#: frappe/public/js/frappe/views/communication.js:686
+#: frappe/public/js/frappe/views/communication.js:212
+#: frappe/public/js/frappe/views/communication.js:685
 #: frappe/public/js/frappe/views/interaction.js:102
 #: frappe/public/js/frappe/views/interaction.js:164
 msgid "Select Attachments"
@@ -28416,7 +28416,7 @@ msgstr "Sélectionner des filtres"
 msgid "Select Google Calendar to which event should be synced."
 msgstr "Sélectionnez l'agenda Google avec lequel synchroniser cet événement."
 
-#: frappe/contacts/doctype/contact/contact.py:79
+#: frappe/contacts/doctype/contact/contact.py:81
 msgid "Select Google Contacts to which contact should be synced."
 msgstr "Sélectionnez le contact Google avec lequel ce contact doit être synchronisé"
 
@@ -32484,7 +32484,7 @@ msgstr "Il y a eu des erreurs"
 msgid "There were errors while creating the document. Please try again."
 msgstr "Il y avait des erreurs lors de la création du document. Veuillez réessayer."
 
-#: frappe/public/js/frappe/views/communication.js:985
+#: frappe/public/js/frappe/views/communication.js:984
 msgid "There were errors while sending email. Please try again."
 msgstr "Il y a eu des erreurs lors de l'envoi d'emails. Veuillez essayer à nouveau."
 
@@ -32807,7 +32807,7 @@ msgstr "Ce lien est invalide ou expiré. Veuillez vous assurer que vous l'avez c
 msgid "This may get printed on multiple pages"
 msgstr "Ceci peut être imprimé sur plusieurs pages"
 
-#: frappe/contacts/doctype/contact/contact.py:618
+#: frappe/contacts/doctype/contact/contact.py:669
 msgid "This member does not belong to this contact"
 msgstr "Ce membre n'appartient pas à ce contact"
 
@@ -34205,7 +34205,7 @@ msgid "Underline"
 msgstr "Souligner"
 
 #: frappe/public/js/frappe/form/toolbar.js:568
-#: frappe/public/js/frappe/views/communication.js:931
+#: frappe/public/js/frappe/views/communication.js:930
 msgid "Undo"
 msgstr "Défaire"
 
@@ -35392,7 +35392,7 @@ msgid "Verification"
 msgstr "Vérification"
 
 #: frappe/templates/includes/login/login.js:331
-#: frappe/twofactor.py:366
+#: frappe/twofactor.py:367
 msgid "Verification Code"
 msgstr "Code de vérification"
 
@@ -35649,6 +35649,11 @@ msgstr "Voir la page web"
 #: frappe/website/doctype/web_page_view/web_page_view.json
 msgid "Visitor ID"
 msgstr "ID du visiteur"
+
+#: frappe/utils/synchronization.py:45
+#, python-brace-format
+msgid "Wait for it to finish. Deleting the lock file {} will not release the lock."
+msgstr "Attendez qu'il se termine. La suppression du fichier de verrouillage {} ne libérera pas le verrou."
 
 #: frappe/templates/discussions/reply_section.html:38
 msgid "Want to discuss?"
@@ -36799,7 +36804,7 @@ msgstr "Vous n'êtes pas autorisé à effectuer des actions groupées."
 msgid "You are not allowed to print this report"
 msgstr "Vous n'êtes pas autorisé à imprimer ce rapport"
 
-#: frappe/public/js/frappe/views/communication.js:876
+#: frappe/public/js/frappe/views/communication.js:875
 msgid "You are not allowed to send emails related to this document"
 msgstr "Vous n'êtes pas autorisé à envoyer un email en relation avec ce document"
 
@@ -36903,11 +36908,6 @@ msgstr "Vous pouvez désactiver ce·tte {0} au lieu de le supprimer."
 #: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr "Vous pouvez augmenter la limite dans les Paramètres Système."
-
-#: frappe/utils/synchronization.py:45
-#, python-brace-format
-msgid "You can manually remove the lock if you think it's safe: {}"
-msgstr "Vous pouvez supprimer ce verrou manuellement si vous pensez que c'est une opération sûre: {}"
 
 #: frappe/website/doctype/discussion_topic/discussion_topic.py:37
 msgid "You can only edit your own replies."
@@ -37651,7 +37651,7 @@ msgstr "créé"
 msgid "creation"
 msgstr "creation"
 
-#: frappe/public/js/frappe/form/controls/duration.js:221
+#: frappe/public/js/frappe/form/controls/duration.js:250
 #: frappe/public/js/frappe/utils/utils.js:1270
 #: frappe/utils/data.py:843
 msgctxt "Days (Field: Duration)"
@@ -37842,7 +37842,7 @@ msgstr "gris"
 msgid "gzip not found in PATH! This is required to take a backup."
 msgstr "gzip n'a pas été trouvé dans le PATH! Cette librairie est nécessaire pour générer une sauvegarde."
 
-#: frappe/public/js/frappe/form/controls/duration.js:222
+#: frappe/public/js/frappe/form/controls/duration.js:251
 #: frappe/public/js/frappe/utils/utils.js:1274
 #: frappe/utils/data.py:846
 msgctxt "Hours (Field: Duration)"
@@ -37941,7 +37941,7 @@ msgstr "connecté"
 msgid "long"
 msgstr "long"
 
-#: frappe/public/js/frappe/form/controls/duration.js:223
+#: frappe/public/js/frappe/form/controls/duration.js:252
 #: frappe/public/js/frappe/utils/utils.js:1278
 #: frappe/utils/data.py:849
 msgctxt "Minutes (Field: Duration)"
@@ -38124,7 +38124,7 @@ msgstr "ligne"
 msgid "rows"
 msgstr "lignes"
 
-#: frappe/public/js/frappe/form/controls/duration.js:224
+#: frappe/public/js/frappe/form/controls/duration.js:253
 #: frappe/public/js/frappe/utils/utils.js:1282
 #: frappe/utils/data.py:852
 msgctxt "Seconds (Field: Duration)"

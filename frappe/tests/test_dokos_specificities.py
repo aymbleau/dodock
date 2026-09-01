@@ -1084,6 +1084,20 @@ Desk theme / SCSS (recorded, not all guarded)
   that upstream map is dead, so an upstream port editing it alone changes no CSS.
   Tagged inline at the upstream map so the trap is visible where it is stepped in.
 
+Background jobs
+- frappe/utils/scheduler.py keeps `croniter`/`filelock` as function-local imports          -> HERE (TestDokosSchedulerLazyImports)
+  (in start_scheduler() and enqueue_events()), not module-level. Both pull in the asyncio
+  stack, and this module is imported at module scope by request-path code
+  (frappe.desk.form.save, frappe.model.rename_doc, bulk_update.py, ...), so a module-level
+  import would load asyncio on every desk request. Upstream reverted its own
+  45b1e6b08f ("perf: lazy-import filelock and croniter") via f7ff829ea7 ("perf: Merge
+  worker and scheduler"), a refactor dokos has not ported, so upstream's later PRs are
+  written against a module-level-import baseline. ft-pr-40866 (upstream #40866, Redis
+  heartbeat) reproduced that baseline's `+from croniter ...` / `+from filelock ...` lines
+  verbatim as pure additions, leaving a duplicate/dead import at both scopes (ruff F811)
+  and silently undoing the lazy-loading. No `@dokos` marker existed on this before.
+  Restored the lazy-only form + tagged both local imports.
+
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
   wait to 500ms as part of the cy.desk_ready() rollout (#41805), which also converts        cypress/integration/
@@ -1108,6 +1122,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosViewSelectGroupPlaceholder,
                           TestDokosDesktopIconArgumentShape
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
+  background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosAppScreenPermissionCallback,
@@ -1149,6 +1164,7 @@ from frappe.tests.dokos_specificities.auth import (
 	TestDokosSignUpNameContract,
 	TestDokosUpdatePasswordExpiredLink,
 )
+from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
 from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
@@ -1316,6 +1332,7 @@ __all__ = [
 	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
+	"TestDokosSchedulerLazyImports",
 	"TestDokosSelectGrantPortPreservesFixtures",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",

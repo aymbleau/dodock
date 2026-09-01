@@ -14,8 +14,6 @@ import random
 import time
 from typing import NoReturn
 
-from croniter import CroniterBadCronError
-from filelock import FileLock, Timeout
 from redis.exceptions import RedisError
 from rq.defaults import DEFAULT_WORKER_TTL
 
@@ -42,7 +40,11 @@ def cprint(*args, **kwargs):
 def start_scheduler() -> NoReturn:
 	"""Run enqueue_events_for_all_sites based on scheduler tick.
 	Specify scheduler_tick_interval in seconds in common_site_config.json"""
-	# Lazy: filelock imports the asyncio stack.
+	# @dokos: kept function-local (not module-level like upstream) - filelock imports the
+	# asyncio stack, and this module is imported at module scope by request-path code
+	# (frappe.desk.form.save, model.rename_doc, ...). Upstream can afford a module-level
+	# import because 45b1e6b08f's lazy-loading was reverted by f7ff829ea7 ("perf: Merge
+	# worker and scheduler"), a refactor dokos has not ported.
 	from filelock import FileLock, Timeout
 
 	tick = get_scheduler_tick()
@@ -156,6 +158,7 @@ def enqueue_events_for_site(site: str) -> None:
 
 def enqueue_events() -> list[str] | None:
 	if schedule_jobs_based_on_activity():
+		# @dokos: kept function-local - see the note on the filelock import in start_scheduler()
 		from croniter import CroniterBadCronError
 
 		from frappe.core.doctype.scheduled_job_type.scheduled_job_type import get_disabled_app_job_methods

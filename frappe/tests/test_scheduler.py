@@ -114,7 +114,9 @@ class TestScheduler(IntegrationTestCase):
 
 
 class TestSchedulerHeartbeat(UnitTestCase):
-	@patch("frappe.utils.scheduler.FileLock")
+	# @dokos: FileLock is a function-local import in start_scheduler() (see scheduler.py), so it
+	# is never a `frappe.utils.scheduler` module attribute to patch - patch it at its source.
+	@patch("filelock.FileLock")
 	@patch("frappe.utils.scheduler.set_niceness")
 	@patch("frappe.utils.scheduler.get_scheduler_tick", return_value=240)
 	@patch("frappe.utils.scheduler.sleep_duration", return_value=120)

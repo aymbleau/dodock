@@ -13,6 +13,7 @@
  "host_name": "http://test_site:8000",
  "monitor": 1,
  "server_script_enabled": 1,
+ "allow_tests": true,
  "install_apps": [],
  "redis_cache": "redis://redis_cache:6379",
  "redis_queue": "redis://redis_queue:6379",

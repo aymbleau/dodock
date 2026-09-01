@@ -32,6 +32,7 @@
   "rgt",
   "old_parent",
   "content_hash",
+  "blob",
   "uploaded_to_dropbox",
   "uploaded_to_google_drive"
  ],
@@ -177,6 +178,15 @@
    "read_only": 1
   },
   {
+   "fieldname": "blob",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Blob",
+   "options": "File Blob",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "default": "0",
    "fieldname": "uploaded_to_dropbox",
    "fieldtype": "Check",
@@ -207,7 +217,7 @@
  "icon": "file",
  "idx": 1,
  "links": [],
- "modified": "2025-01-15 11:46:42.917146",
+ "modified": "2026-09-02 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "File",

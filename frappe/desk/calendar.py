@@ -9,8 +9,10 @@ import frappe
 from frappe import _
 from frappe.query_builder import functions
 from frappe.query_builder.terms import ValueWrapper
-from frappe.utils import formatdate, get_datetime, get_weekdays
+from frappe.utils import formatdate, get_datetime, get_weekdays, getdate
 
+# @dokos: fork-only RRULE vocabulary, kept for the legacy get_rrule()/get_rrule_frequency()
+# helpers below (frappe.patches.dokos.v1_2.add_rrule_to_events still imports get_rrule).
 RRULE_FREQUENCIES = {
 	"RRULE:FREQ=DAILY": "Daily",
 	"RRULE:FREQ=WEEKLY": "Weekly",
@@ -100,12 +102,14 @@ def get_event_conditions(doctype, filters=None):
 @frappe.whitelist()
 def get_events(
 	doctype: str,
-	start: date,
-	end: date,
+	start: str | date,
+	end: str | date,
 	field_map: str,
 	filters: str | None = None,
 	fields: str | list[str] | None = None,
 ):
+	start, end = getdate(start), get_datetime(end)
+
 	field_map = frappe._dict(json.loads(field_map))
 	fields = frappe.parse_json(fields)
 

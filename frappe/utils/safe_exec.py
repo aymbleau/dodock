@@ -169,7 +169,7 @@ def _validate_safe_eval_syntax(code):
 
 
 @contextmanager
-def safe_exec_flags(script):  # @dokos
+def safe_exec_flags(script=None):  # @dokos
 	if not frappe.flags.in_safe_exec:
 		frappe.flags.safe_exec_stack = []
 

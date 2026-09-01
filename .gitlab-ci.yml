@@ -59,6 +59,7 @@ tests:
     - bench build --app frappe &
     - build_pid=$!
     - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
+    - bench --site test_site set-config allow_tests 1 --parse
     - wait $build_pid
 
   script:

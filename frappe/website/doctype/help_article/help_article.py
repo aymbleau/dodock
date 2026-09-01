@@ -137,7 +137,7 @@ def get_sidebar_items():
 			conditions = " and login_required = 0"
 		return frappe.db.sql(
 			f"""select
-				category_name as title,
+				concat(category_name, ' (', help_articles, ')') as title,
 				concat('/', route) as route
 			from
 				`tabHelp Category`

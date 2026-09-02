@@ -391,7 +391,7 @@ class TestUser(IntegrationTestCase):
 		# disabled signup
 		with patch.object(user_module, "is_signup_disabled", return_value=True):
 			self.assertTupleEqual(
-				sign_up(random_user, random_user_name, "/signup"),
+				sign_up(random_user, random_user_first_name, random_user_name, "/signup"),
 				(0, "We could not create an account with the provided details."),
 			)
 
@@ -405,7 +405,7 @@ class TestUser(IntegrationTestCase):
 
 		# re-register
 		self.assertTupleEqual(
-			sign_up(random_user, random_user_name, "/welcome"),
+			sign_up(random_user, random_user_first_name, random_user_name, "/welcome"),
 			(0, "We could not create an account with the provided details."),
 		)
 
@@ -415,7 +415,7 @@ class TestUser(IntegrationTestCase):
 		user.save()
 
 		self.assertTupleEqual(
-			sign_up(random_user, random_user_name, "/welcome"),
+			sign_up(random_user, random_user_first_name, random_user_name, "/welcome"),
 			(0, "We could not create an account with the provided details."),
 		)
 
@@ -424,7 +424,9 @@ class TestUser(IntegrationTestCase):
 			response = frappe.local.response
 			frappe.local.response = frappe._dict()
 			try:
-				self.assertIsNone(sign_up(frappe.mock("email"), random_user_name, "/signup"))
+				self.assertIsNone(
+					sign_up(frappe.mock("email"), random_user_first_name, random_user_name, "/signup")
+				)
 				self.assertEqual(frappe.local.response["http_status_code"], 429)
 			finally:
 				frappe.local.response = response

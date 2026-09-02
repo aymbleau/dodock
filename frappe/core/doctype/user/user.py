@@ -1207,7 +1207,9 @@ def get_signup_limit():
 
 @frappe.whitelist(allow_guest=True)
 @rate_limit(limit=get_signup_limit, seconds=60)
-def sign_up(email: str, full_name: str, redirect_to: str) -> tuple[int, str]:
+# @dokos: keep first_name/last_name (not upstream's single full_name) — the fork's signup
+# template and login.js post separate fields; see TestDokosSignUpNameContract.
+def sign_up(email: str, first_name: str, last_name: str, redirect_to: str) -> tuple[int, str]:
 	allow = True
 	if is_signup_disabled():
 		allow = False
@@ -1237,7 +1239,8 @@ def sign_up(email: str, full_name: str, redirect_to: str) -> tuple[int, str]:
 		{
 			"doctype": "User",
 			"email": email,
-			"first_name": escape_html(full_name),
+			"first_name": escape_html(first_name),
+			"last_name": escape_html(last_name),  # @dokos
 			"enabled": 1,
 			"new_password": random_string(10),
 			"user_type": "Website User",

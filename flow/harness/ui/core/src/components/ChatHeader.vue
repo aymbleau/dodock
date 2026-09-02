@@ -97,9 +97,5 @@ const title = computed(() => {
 const cwdName = computed(() => (cwd.value ?? "").split("/").filter(Boolean).pop() ?? "");
 const headerTitle = computed(() => (cwd.value ? `${cwd.value} / ${title.value}` : title.value));
 
-const cost = computed(() => flow.state.conversation.usage.cost);
-const contextTokens = computed(() => flow.state.conversation.contextTokens ?? 0);
-const contextWindow = computed(() => flow.state.conversation.contextWindow ?? null);
-
 const workspaceOpen = computed(() => flow.state.workspace.open);
 </script>

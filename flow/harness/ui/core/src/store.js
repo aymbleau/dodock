@@ -102,6 +102,13 @@ export function createFlowStore(client) {
 		savePrefs();
 	}
 
+	// the theme used to live in prefs; frappe-ui's useColorScheme keeps it under "theme"
+	if ("theme" in state.prefs) {
+		if (!localStorage.getItem("theme")) localStorage.setItem("theme", state.prefs.theme);
+		delete state.prefs.theme;
+		savePrefs();
+	}
+
 	function notify(message, kind = "info") {
 		state.toast = { message, kind, at: Date.now() };
 	}
@@ -153,6 +160,15 @@ export function createFlowStore(client) {
 		if (data) {
 			state.models = data.models;
 			state.modelErrors = data.errors ?? [];
+		}
+	}
+
+	// silent: an older daemon has no /tools route, and the list is optional
+	async function refreshTools() {
+		try {
+			state.tools = (await client.tools()).tools;
+		} catch {
+			state.tools = [];
 		}
 	}
 
@@ -598,20 +614,6 @@ export function createFlowStore(client) {
 	async function compact() {
 		if (!state.sessionId) return;
 		await guard(() => client.compact(state.sessionId));
-	}
-
-	async function reloadExtensions() {
-		const info = await guard(() => client.reloadExtensions());
-		if (info === null) return;
-		const names = info.extensions.map((extension) => extension.name);
-		const errors = info.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
-		if (errors.length) notify(`Extension error: ${errors[0].message}`, "error");
-		else
-			notify(
-				names.length
-					? `Extensions reloaded: ${names.join(", ")}`
-					: "Extensions reloaded: none loaded"
-			);
 	}
 
 	async function reloadExtensions() {
@@ -1233,24 +1235,6 @@ export function createFlowStore(client) {
 		savePrefs();
 	}
 
-	function setSidebarWidth(width) {
-		state.prefs.sidebarWidth = width;
-		savePrefs();
-	}
-
-	function setCustomInstructions(text) {
-		state.prefs.customInstructions = text;
-		savePrefs();
-	}
-
-	function setSettingsOpen(open) {
-		state.settingsOpen = open;
-	}
-
-	function savePresets() {
-		localStorage.setItem(PRESETS_KEY, JSON.stringify(state.presets));
-	}
-
 	function setCustomInstructions(text) {
 		state.prefs.customInstructions = text;
 		savePrefs();
@@ -1314,10 +1298,6 @@ export function createFlowStore(client) {
 		if (workspaceBySession[sid]) {
 			delete workspaceBySession[sid];
 			localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspaceBySession));
-		}
-		if (state.sessionPresets[sid]) {
-			delete state.sessionPresets[sid];
-			localStorage.setItem(SESSION_PRESETS_KEY, JSON.stringify(state.sessionPresets));
 		}
 		if (state.sessionPresets[sid]) {
 			delete state.sessionPresets[sid];

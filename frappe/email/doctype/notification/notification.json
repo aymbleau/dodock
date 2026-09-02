@@ -42,6 +42,7 @@
   "subject",
   "message_type",
   "message",
+  "fetch_email_template",
   "message_examples",
   "markdown_message_examples",
   "view_properties",
@@ -231,7 +232,13 @@
   {
    "fieldname": "message_sb",
    "fieldtype": "Section Break",
-   "label": "Message"
+   "label": "Content"
+  },
+  {
+   "depends_on": "eval: frappe.meta.has_field('Notification', 'subject') || frappe.meta.has_field('Notification', 'message')",
+   "fieldname": "fetch_email_template",
+   "fieldtype": "Button",
+   "label": "Fetch from Email Template"
   },
   {
    "default": "Add your message here",
@@ -400,7 +407,7 @@
  "grid_page_length": 50,
  "icon": "fa fa-envelope",
  "links": [],
- "modified": "2026-09-03 18:00:00.000000",
+ "modified": "2026-09-03 18:00:00.000001",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

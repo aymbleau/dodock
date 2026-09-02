@@ -659,6 +659,13 @@ const COMMANDS = [
 		run: () => (paletteView.value = "providers"),
 	},
 	{
+		name: "settings",
+		label: "Settings",
+		icon: "settings",
+		hint: "custom instructions, defaults and theme",
+		run: () => flow.setSettingsOpen(true),
+	},
+	{
 		name: "new",
 		label: "New chat",
 		icon: "plus",

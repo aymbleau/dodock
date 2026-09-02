@@ -10,6 +10,7 @@
 
 		<!-- host for frappe-ui's imperative dialog.* stack (confirm/danger/prompt) -->
 		<Dialogs />
+		<SettingsDialog />
 
 		<Transition name="flow-toast">
 			<div
@@ -32,6 +33,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import Dialogs from "frappe-ui/src/components/Dialogs.vue";
+import { useColorScheme } from "frappe-ui/src/composables/useColorScheme";
 import FeatherIcon from "./FeatherIcon.vue";
 
 import { installShortcuts } from "../shortcuts.js";
@@ -39,6 +41,7 @@ import ChatHeader from "./ChatHeader.vue";
 import Composer from "./Composer.vue";
 import MessageList from "./MessageList.vue";
 import SessionSidebar from "./SessionSidebar.vue";
+import SettingsDialog from "./SettingsDialog.vue";
 import WorkspacePanel from "./WorkspacePanel.vue";
 
 const props = defineProps({
@@ -46,6 +49,7 @@ const props = defineProps({
 });
 
 provide("flow", props.store);
+useColorScheme(); // restores the saved theme and applies data-theme
 
 const sidebarOpen = computed(() => props.store.state.prefs.sidebarOpen !== false);
 const composer = ref(null);
@@ -82,7 +86,6 @@ watch(
 
 onMounted(async () => {
 	props.store.refreshModels();
-	document.documentElement.setAttribute("data-theme", props.store.state.prefs.theme);
 	await props.store.refreshSessions();
 	// a refresh mid-session returns to that session, not to a blank chat
 	const last = props.store.state.prefs.lastSession;

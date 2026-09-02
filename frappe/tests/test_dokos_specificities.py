@@ -851,6 +851,13 @@ Contacts (Address portal web list)
   portal list") silently dropped the filter (no @dokos marker). Both the list-filter
   and dict-filter branches of the rewrite must apply the exclusion. Re-tagged inline
   with a why-comment + origin in contacts/doctype/address/address.py.
+- Contact email-group workflow (normalize_email_ids trimming, add_to_email_group /   -> contacts/doctype/contact/test_contact.py
+  remove_from_email_group, match_contact_email) keeps four `# @dokos` regression
+  tests covering leading/trailing-space handling. The contact_query→query-builder
+  port (#42376, PR!10766) inserted its own new tests at the same location and
+  silently dropped all four (Mode A, tests only — the guarded functions themselves
+  were untouched and never broke at runtime). Restored alongside the port's new
+  tests.
 
 Data protection (GDPR / data retention)
 - Address personal-data fields keep is_personal_identification_data so                -> HERE (TestDokosAddressPIIFields)

@@ -529,6 +529,15 @@ Sign up (separate first/last name)
   -> sign_up raises TypeError on every signup. Frontend wiring guarded inline via
   // @dokos in templates/signup.html + templates/includes/login/login.js.
 
+Website Settings (custom signup form)
+- Website Settings keeps `custom_signup` (a Link to Web Form, `# @dokos`-free but only         -> HERE (TestDokosWebsiteSettings
+  consumed by fork code): `validate_custom_signup()`, `www/login.py` and                            CustomSignup)
+  `templates/includes/login/login.js` all read it. The signup-hardening port #38339 added
+  `max_signups_per_minute` to the DocType JSON by replacing this field_order entry and field
+  definition outright (Mode A, no marker to grep) — every consumer stayed in place, so a
+  migrated site would silently lose the custom-signup-form redirect. Restored alongside the
+  new field.
+
 Update password (expired reset-link UX)
 - _get_user_for_update_password() returns the 410 payload as an object carrying          -> HERE (TestDokosUpdatePasswordExpiredLink)
   `indicator` ("red") and `primary_action` ("Send me a new link") for an expired

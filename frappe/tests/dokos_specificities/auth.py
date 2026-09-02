@@ -5,6 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
 from pathlib import Path
 
 import frappe
@@ -122,4 +123,66 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 			result.get("primary_action"),
 			"@dokos: an expired reset link must carry a primary_action ('Send me a new link') "
 			"in the 410 payload (www/update-password.html reads message.primary_action).",
+		)
+
+
+class TestDokosWebsiteSettingsCustomSignup(FrappeTestCase):
+	"""@dokos: Website Settings keeps the "Custom signup form" (custom_signup) field.
+
+	dokos lets a site swap the built-in signup flow for its own Web Form for DocType User
+	via ``Website Settings.custom_signup`` (a Link to Web Form). ``WebsiteSettings.
+	validate_custom_signup()`` (website_settings.py), ``www/login.py`` (reads it to build the
+	login page's signup link) and ``templates/includes/login/login.js`` all still consume the
+	field — only the DocType JSON declares it, and DocType JSON carries no ``@dokos`` marker.
+
+	The signup-hardening port (frappe#38339, "harden public signup against enumeration and
+	abuse") added ``max_signups_per_minute`` to Website Settings by replacing the fork's
+	``custom_signup`` field_order entry and field definition outright (Mode A: no marker to
+	grep, and every consumer stayed in place) — ``self.custom_signup`` in
+	``validate_custom_signup()`` and ``frappe.db.get_single_value("Website Settings",
+	"custom_signup")`` in ``www/login.py`` would both silently read a column that no longer
+	exists on a migrated site, so the custom-signup-form redirect breaks silently instead of
+	erroring. Restored alongside the new field; both must coexist.
+	"""
+
+	@staticmethod
+	def _website_settings_meta():
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/website_settings/website_settings.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_custom_signup_in_field_order(self):
+		meta = self._website_settings_meta()
+		self.assertIn(
+			"custom_signup",
+			meta["field_order"],
+			"@dokos: 'custom_signup' must stay in Website Settings field_order — dropping it "
+			"silently breaks the custom-signup-form redirect that www/login.py and "
+			"validate_custom_signup() still read.",
+		)
+
+	def test_custom_signup_field_definition_present(self):
+		meta = self._website_settings_meta()
+		field = next((f for f in meta["fields"] if f.get("fieldname") == "custom_signup"), None)
+		self.assertIsNotNone(
+			field,
+			"@dokos: Website Settings must declare the 'custom_signup' field (a Link to Web Form).",
+		)
+		self.assertEqual(
+			field.get("fieldtype"),
+			"Link",
+			"@dokos: 'custom_signup' must stay a Link field.",
+		)
+		self.assertEqual(
+			field.get("options"),
+			"Web Form",
+			"@dokos: 'custom_signup' must stay linked to the Web Form doctype.",
+		)
+
+	def test_validate_custom_signup_still_wired(self):
+		from frappe.website.doctype.website_settings.website_settings import WebsiteSettings
+
+		self.assertTrue(
+			hasattr(WebsiteSettings, "validate_custom_signup"),
+			"@dokos: WebsiteSettings.validate_custom_signup() must stay defined — it is the "
+			"only place that checks the linked Web Form is for the User doctype.",
 		)

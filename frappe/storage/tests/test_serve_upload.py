@@ -293,7 +293,7 @@ class TestServeUpload(IntegrationTestCase):
 	def test_claim_session_has_a_single_winner(self):
 		with flag_on(), frappe.storage.fake():
 			upload_id = self.open_session("race.txt", 4)
-			meta_path, part_path = get_session_paths(upload_id)
+			meta_path, _part_path = get_session_paths(upload_id)
 
 			claimed = claim_session(meta_path)
 			self.addCleanup(delete_session, claimed)

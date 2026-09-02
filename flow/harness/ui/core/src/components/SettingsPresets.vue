@@ -6,7 +6,7 @@
 				<button class="flow-icon-btn -my-1 -ml-1.5" title="Back to presets" @click="back">
 					<FeatherIcon name="arrow-left" class="h-4 w-4" />
 				</button>
-				<h2 class="text-xl font-semibold text-ink-gray-9">
+				<h2 class="text-base font-semibold text-ink-gray-9">
 					{{ draft.id ? "Edit preset" : "New preset" }}
 				</h2>
 			</div>
@@ -15,8 +15,8 @@
 				<TextInput v-model="draft.name" label="Name" placeholder="Reviewer" autofocus />
 
 				<div>
-					<div class="text-base font-medium text-ink-gray-9">Tools</div>
-					<p v-if="!flow.state.tools.length" class="mt-1.5 text-sm text-ink-gray-5">
+					<div class="text-sm font-medium text-ink-gray-9">Tools</div>
+					<p v-if="!flow.state.tools.length" class="mt-1.5 text-xs text-ink-gray-5">
 						The daemon did not report any tools.
 					</p>
 					<div
@@ -26,7 +26,7 @@
 						<template v-for="group in toolGroups" :key="group.key">
 							<div
 								v-if="group.label"
-								class="bg-surface-gray-1 px-4 py-1.5 text-xs font-medium text-ink-gray-5"
+								class="bg-surface-gray-1 px-4 py-1.5 text-2xs font-medium text-ink-gray-5"
 							>
 								{{ group.label }}
 							</div>
@@ -39,10 +39,10 @@
 									:model-value="draft[group.key].includes(tool.name)"
 									@update:model-value="toggleTool(group.key, tool.name, $event)"
 								/>
-								<span class="w-20 flex-none text-sm font-medium text-ink-gray-9">{{
+								<span class="w-20 flex-none text-xs font-medium text-ink-gray-9">{{
 									tool.name
 								}}</span>
-								<span class="min-w-0 flex-1 truncate text-sm text-ink-gray-5">{{
+								<span class="min-w-0 flex-1 truncate text-xs text-ink-gray-5">{{
 									tool.description
 								}}</span>
 							</label>
@@ -51,7 +51,7 @@
 				</div>
 
 				<div>
-					<div class="text-base font-medium text-ink-gray-9">Prompt</div>
+					<div class="text-sm font-medium text-ink-gray-9">Prompt</div>
 					<div class="mt-2 grid grid-cols-2 gap-2">
 						<button
 							v-for="option in PROMPT_MODES"
@@ -64,10 +64,10 @@
 							"
 							@click="draft.promptMode = option.value"
 						>
-							<span class="block text-sm font-medium text-ink-gray-9">{{
+							<span class="block text-xs font-medium text-ink-gray-9">{{
 								option.label
 							}}</span>
-							<span class="mt-0.5 block text-sm leading-5 text-ink-gray-5">{{
+							<span class="mt-0.5 block text-xs leading-5 text-ink-gray-5">{{
 								option.desc
 							}}</span>
 						</button>
@@ -83,7 +83,7 @@
 		</div>
 
 		<div class="flex items-center justify-end gap-3 border-t border-outline-gray-1 px-8 py-4">
-			<span v-if="dirty" class="text-sm text-ink-gray-5">Unsaved changes</span>
+			<span v-if="dirty" class="text-xs text-ink-gray-5">Unsaved changes</span>
 			<Button
 				v-if="draft.id"
 				label="Delete"
@@ -104,8 +104,8 @@
 	<div v-else class="min-h-0 flex-1 overflow-y-auto px-8 pb-10 pt-8">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h2 class="text-xl font-semibold text-ink-gray-9">Agent presets</h2>
-				<p class="mt-1 text-sm leading-5 text-ink-gray-6">
+				<h2 class="text-base font-semibold text-ink-gray-9">Agent presets</h2>
+				<p class="mt-1 text-xs leading-5 text-ink-gray-6">
 					{{
 						inSession
 							? "This chat keeps the preset it started with. Start a new chat to switch."
@@ -135,10 +135,10 @@
 						"
 					/>
 					<span class="min-w-0 flex-1">
-						<span class="block text-base font-medium text-ink-gray-9">{{
+						<span class="block text-sm font-medium text-ink-gray-9">{{
 							row.name
 						}}</span>
-						<span class="mt-1 block truncate text-sm text-ink-gray-6">{{
+						<span class="mt-1 block truncate text-xs text-ink-gray-6">{{
 							row.summary
 						}}</span>
 					</span>

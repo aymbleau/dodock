@@ -660,6 +660,17 @@ Calendar (desk view: fork-only status legend, FullCalendar instance, stylesheet 
   while still porting the new all-day inference whose own comment promises "the
   exclusive-end rule below" -> Mode A, silent: the method stayed defined so nothing threw,
   and every all-day / multi-day event simply drew one day short. Call site restored.
+- prepare_events()'s all-day fallback keeps checking `!me.no_all_day` alongside            -> HERE (TestDokosCalendarViewHeaderLegend)
+  upstream's typed guard. Upstream PR #41439 fixed a real bug (assigning a
+  `field_map.allDay` fieldname string straight to `d.allDay`) by rewriting the condition
+  from the fork's `!me.field_map.allDay && !me.no_all_day` shape to
+  `typeof d.allDay === "undefined" && typeof me.field_map.allDay !== "string"` — a
+  faithful port would have dropped `no_all_day` outright, the opt-out bookings' Event
+  Slot / Event Slot Booking calendars (`no_all_day: true`, no `allDay` in field_map)
+  depend on to keep their Datetime-backed events from defaulting to all-day. Currently a
+  no-op for those two configs (an absent field_map.allDay already ends up falsy either
+  way) but would silently stop working the moment either config also maps `allDay` to a
+  fieldname. Re-tagged inline.
 - `.fc:not(.fc--unstyled)` is a fork-only escape hatch with two live consumers: erpnext's  -> HERE (TestDokosCalendarViewHeaderLegend)
   PMViewBaseCalendar and calendar_print.js both add `fc--unstyled` to keep desk styling
   off a calendar that brings its own chrome. #41278 rewrote the stylesheet from upstream's

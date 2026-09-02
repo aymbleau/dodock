@@ -95,6 +95,13 @@ export function createFlowStore(client) {
 		savePrefs();
 	}
 
+	// the theme used to live in prefs; frappe-ui's useColorScheme keeps it under "theme"
+	if ("theme" in state.prefs) {
+		if (!localStorage.getItem("theme")) localStorage.setItem("theme", state.prefs.theme);
+		delete state.prefs.theme;
+		savePrefs();
+	}
+
 	function notify(message, kind = "info") {
 		state.toast = { message, kind, at: Date.now() };
 	}
@@ -146,6 +153,15 @@ export function createFlowStore(client) {
 		if (data) {
 			state.models = data.models;
 			state.modelErrors = data.errors ?? [];
+		}
+	}
+
+	// silent: an older daemon has no /tools route, and the list is optional
+	async function refreshTools() {
+		try {
+			state.tools = (await client.tools()).tools;
+		} catch {
+			state.tools = [];
 		}
 	}
 
@@ -394,6 +410,27 @@ export function createFlowStore(client) {
 		const config = {
 			auto_approve: state.prefs.mode === "auto",
 		};
+		if (preset?.tools) config.tools = preset.tools;
+		if (preset?.extensionTools) config.extension_tools = preset.extensionTools;
+		const prompt = preset?.prompt?.trim() ?? "";
+		if (prompt && preset.promptMode === "replace") config.system_preamble = prompt;
+		const suffix = [
+			preset?.promptMode === "append" ? prompt : "",
+			state.prefs.customInstructions.trim(),
+		]
+			.filter(Boolean)
+			.join("\n\n");
+		if (suffix) config.system_suffix = suffix;
+		const useCwd = cwd ?? state.prefs.cwd;
+		if (useCwd) config.cwd = useCwd;
+		const useModel = model ?? state.prefs.lastModel;
+		if (useModel) config.model = useModel;
+		const data = await guard(() => client.createSession(config), { rethrow: false });
+		if (!data) return null;
+		if (preset) {
+			state.sessionPresets[data.session_id] = preset.id;
+			localStorage.setItem(SESSION_PRESETS_KEY, JSON.stringify(state.sessionPresets));
+		}
 		if (preset?.tools) config.tools = preset.tools;
 		if (preset?.extensionTools) config.extension_tools = preset.extensionTools;
 		const prompt = preset?.prompt?.trim() ?? "";
@@ -1213,6 +1250,19 @@ export function createFlowStore(client) {
 		localStorage.setItem(PRESETS_KEY, JSON.stringify(state.presets));
 	}
 
+	function setCustomInstructions(text) {
+		state.prefs.customInstructions = text;
+		savePrefs();
+	}
+
+	function setSettingsOpen(open) {
+		state.settingsOpen = open;
+	}
+
+	function savePresets() {
+		localStorage.setItem(PRESETS_KEY, JSON.stringify(state.presets));
+	}
+
 	function activePreset() {
 		return state.presets.find((p) => p.id === state.prefs.activePreset) ?? null;
 	}
@@ -1252,15 +1302,6 @@ export function createFlowStore(client) {
 		notify("Chat renamed");
 	}
 
-	async function renameSession(sid, title) {
-		const data = await guard(() => client.patchConfig(sid, { title }));
-		if (!data) return;
-		const listed = state.sessions.find((info) => info.session_id === sid);
-		if (listed) listed.title = data.config.title;
-		if (state.sessionId === sid && state.session) state.session.title = data.config.title;
-		notify("Chat renamed");
-	}
-
 	async function deleteSession(sid) {
 		const ok = await guard(() => client.deleteSession(sid));
 		if (ok === null) return; // running (409) or gone — the toast already said so
@@ -1272,6 +1313,10 @@ export function createFlowStore(client) {
 		if (workspaceBySession[sid]) {
 			delete workspaceBySession[sid];
 			localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspaceBySession));
+		}
+		if (state.sessionPresets[sid]) {
+			delete state.sessionPresets[sid];
+			localStorage.setItem(SESSION_PRESETS_KEY, JSON.stringify(state.sessionPresets));
 		}
 		if (state.sessionPresets[sid]) {
 			delete state.sessionPresets[sid];

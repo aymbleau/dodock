@@ -102,6 +102,4 @@ const contextTokens = computed(() => flow.state.conversation.contextTokens ?? 0)
 const contextWindow = computed(() => flow.state.conversation.contextWindow ?? null);
 
 const workspaceOpen = computed(() => flow.state.workspace.open);
-
-const workspaceOpen = computed(() => flow.state.workspace.open);
 </script>

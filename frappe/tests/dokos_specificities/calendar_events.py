@@ -428,6 +428,28 @@ class TestDokosCalendarViewHeaderLegend(FrappeTestCase):
 			"event renders one day short.",
 		)
 
+	def test_all_day_fallback_honours_no_all_day_opt_out(self):
+		"""prepare_events()'s all-day fallback must still respect `no_all_day`.
+
+		Upstream PR #41439 fixed a real bug (its own fallback assigned a `field_map.allDay`
+		*fieldname string* straight to `d.allDay`, so any doctype mapping allDay to a column
+		the default get_events doesn't fetch drew every event as all-day). Porting that fix
+		by rewriting the fork's differently-shaped condition
+		(``!me.field_map.allDay && !me.no_all_day``) into upstream's
+		(``typeof d.allDay === "undefined" && typeof me.field_map.allDay !== "string"``)
+		drops the `!me.no_all_day` clause entirely — bookings' Event Slot / Event Slot
+		Booking calendars (`no_all_day: true`, no `allDay` in field_map at all) rely on it
+		to keep their Datetime-backed events from defaulting to all-day.
+		"""
+		source = self._calendar_js()
+		self.assertIn(
+			"!me.no_all_day",
+			source,
+			"@dokos: prepare_events()'s all-day fallback must keep checking `me.no_all_day`; "
+			"without it a calendar config's `no_all_day: true` opt-out (used by bookings' "
+			"Event Slot / Event Slot Booking) has no effect.",
+		)
+
 	def test_desk_calendar_scss_keeps_fork_only_imports(self):
 		"""desk/calendar.scss is the only importer of calendar-base and event_popup.
 

@@ -714,8 +714,15 @@ frappe.views.Calendar = class frappeCalendar {
 				d[target] = d[source];
 			});
 
-			if (!me.field_map.allDay && !me.no_all_day) {
-				d.allDay = true;
+			// @dokos: `no_all_day` (see bookings' Event Slot / Event Slot Booking
+			// calendars) opts a calendar out of ever defaulting its events to all-day,
+			// even when field_map has no `allDay` entry at all.
+			if (
+				typeof d.allDay === "undefined" &&
+				typeof me.field_map.allDay !== "string" &&
+				!me.no_all_day
+			) {
+				d.allDay = me.field_map.allDay;
 			}
 
 			// date-only events (Date fields, no time part) are all-day by

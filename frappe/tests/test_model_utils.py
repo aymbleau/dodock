@@ -39,9 +39,10 @@ class TestModelUtils(IntegrationTestCase):
 			guest_permitted_fields = get_permitted_fields("ToDo")
 			self.assertNotIn("description", guest_permitted_fields)
 
-		# everyone should have access to all fields of core doctypes
+		# everyone should have access to all fields of core doctypes, except User
+		# whose fields go through normal permission checks
 		with set_user("Guest"):
-			picked_doctype = choice(core_doctypes_list)
+			picked_doctype = choice([d for d in core_doctypes_list if d != "User"])
 			core_permitted_fields = get_permitted_fields(picked_doctype)
 			picked_doctype_all_columns = frappe.get_meta(picked_doctype).get_valid_columns()
 			self.assertSequenceEqual(core_permitted_fields, picked_doctype_all_columns)

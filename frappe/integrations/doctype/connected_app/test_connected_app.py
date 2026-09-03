@@ -1,10 +1,11 @@
 # Copyright (c) 2019, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 import time  # @dokos
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.parse import urljoin
 
 import requests
+from oauthlib.oauth2 import InvalidGrantError
 
 import frappe
 from frappe.integrations.doctype.social_login_key.test_social_login_key import (
@@ -185,6 +186,78 @@ class TestConnectedApp(IntegrationTestCase):
 		token = self.connected_app.get_active_token(self.user_name)
 		self.assertIsNone(token)
 		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+
+	def test_get_active_token_invalid_grant_logs_reauthorization_required(self):  # @dokos
+		"""A revoked/expired refresh token (invalid_grant) can never succeed on retry - it
+		must be logged distinctly from a transient failure so it's easy to find and act on
+		(re-authorize), matching the existing "no refresh token stored" pattern."""
+		token_cache = frappe.new_doc("Token Cache")
+		token_cache.user = self.user_name
+		token_cache.connected_app = self.connected_app.name
+		token_cache.update_data(
+			{
+				"access_token": "expired-access-token",
+				"refresh_token": "revoked-refresh-token",
+				"token_type": "bearer",
+				"expires_in": -100,
+			}
+		)
+		self.token_cache = token_cache
+
+		error_log_before = frappe.db.count("Error Log")
+
+		mock_session = MagicMock()
+		mock_session.refresh_token.side_effect = InvalidGrantError("invalid_grant")
+		with patch.object(self.connected_app, "get_oauth2_session", return_value=mock_session):
+			token = self.connected_app.get_active_token(self.user_name)
+
+		self.assertIsNone(token)
+		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		self.assertTrue(
+			frappe.db.exists(
+				"Error Log",
+				{
+					"reference_name": self.connected_app.name,
+					"method": "Token Refresh Error: re-authorization required",
+				},
+			)
+		)
+
+	def test_get_active_token_transient_error_logs_generic_title(self):  # @dokos
+		"""A transient refresh failure (e.g. a network error) must keep using the existing
+		generic title - proves the new invalid_grant branch doesn't mislabel unrelated
+		failures."""
+		token_cache = frappe.new_doc("Token Cache")
+		token_cache.user = self.user_name
+		token_cache.connected_app = self.connected_app.name
+		token_cache.update_data(
+			{
+				"access_token": "expired-access-token",
+				"refresh_token": "some-refresh-token",
+				"token_type": "bearer",
+				"expires_in": -100,
+			}
+		)
+		self.token_cache = token_cache
+
+		error_log_before = frappe.db.count("Error Log")
+
+		mock_session = MagicMock()
+		mock_session.refresh_token.side_effect = requests.exceptions.ConnectionError("network down")
+		with patch.object(self.connected_app, "get_oauth2_session", return_value=mock_session):
+			token = self.connected_app.get_active_token(self.user_name)
+
+		self.assertIsNone(token)
+		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		self.assertTrue(
+			frappe.db.exists(
+				"Error Log",
+				{
+					"reference_name": self.connected_app.name,
+					"method": "Token Refresh Error",
+				},
+			)
+		)
 
 	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
 		"""Offline-access params must be requested at authorization time even when

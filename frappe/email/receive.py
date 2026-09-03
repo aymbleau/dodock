@@ -167,6 +167,11 @@ class EmailServer:
 				raise
 
 	def select_imap_folder(self, folder):
+		if getattr(self.imap, "state", None) not in ("AUTH", "SELECTED"):
+			# @dokos: defense-in-depth - never issue SELECT on a connection that never
+			# authenticated (state stays NONAUTH), which imaplib rejects with a confusing
+			# "illegal in state NONAUTH" error masking the real auth failure.
+			return False
 		res = self.imap.select(f'"{folder}"')
 		return res[0] == "OK"  # The folder exists TODO: handle other responses too
 

@@ -62,5 +62,21 @@ class TestTokenCache(IntegrationTestCase):
 	def test_is_expired(self):
 		self.token_cache.is_expired()
 
+	def test_is_expired_within_refresh_margin_is_treated_as_expired(self):  # @dokos
+		"""A token still nominally valid but inside TOKEN_REFRESH_MARGIN_SECONDS must be
+		refreshed proactively - otherwise it can be rejected by the provider moments
+		later, before the caller's authenticated round-trip (e.g. IMAP login) completes."""
+		self.token_cache.update_data(
+			{"access_token": "soon-to-expire", "token_type": "bearer", "expires_in": 30}
+		)
+		self.assertLess(30, self.token_cache.TOKEN_REFRESH_MARGIN_SECONDS)
+		self.assertTrue(self.token_cache.is_expired())
+
+	def test_is_expired_false_comfortably_within_lifetime(self):  # @dokos
+		self.token_cache.update_data(
+			{"access_token": "fresh-token", "token_type": "bearer", "expires_in": 3600}
+		)
+		self.assertFalse(self.token_cache.is_expired())
+
 	def get_json(self):
 		self.token_cache.get_json()

@@ -402,6 +402,16 @@ class TestEmailAccount(IntegrationTestCase):
 		with self.assertRaises(OSError):
 			email_account.check_email_server_connection(server, in_receive=True)
 
+	def test_check_email_server_connection_returns_true_on_success(self):
+		# @dokos: callers (get_incoming_server) rely on a real boolean contract to tell a
+		# successful connection apart from a swallowed background failure.
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+
+		server = MagicMock()
+		server.connect.return_value = True
+
+		self.assertIs(email_account.check_email_server_connection(server, in_receive=True), True)
+
 	def test_background_receive_auth_error_disables_account(self):
 		# auth failure during background receive disables incoming instead of raising
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
@@ -413,8 +423,90 @@ class TestEmailAccount(IntegrationTestCase):
 		with patch.object(email_account, "handle_incoming_connect_error") as mocked_handler:
 			result = email_account.check_email_server_connection(server, in_receive=True)
 
-		self.assertIsNone(result)
+		self.assertIs(result, False)
 		mocked_handler.assert_called_once()
+
+	def test_background_receive_connection_error_returns_false(self):
+		# @dokos: a background OSError (timeout) is swallowed like an auth error, but must
+		# report failure via the boolean contract instead of the old bare `return` (None).
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.flags.validate_imap_pop_connection = False
+		email_account.db_set("no_failed", 0)
+		self.addCleanup(lambda: email_account.db_set("no_failed", 0))
+
+		server = MagicMock()
+		server.connect.side_effect = OSError("timed out")
+
+		result = email_account.check_email_server_connection(server, in_receive=True)
+
+		self.assertIs(result, False)
+		self.assertEqual(email_account.no_failed, 1)
+
+	def test_background_receive_oauth_no_token_disables_account(self):
+		# @dokos: Oauth._validate() raises frappe.ValidationError (not imaplib.IMAP4.error)
+		# when no usable access token could be obtained (e.g. a failed refresh) - this must
+		# go through the same disable+notify contract as a genuine protocol auth failure.
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.auth_method = "OAuth"
+		email_account.flags.validate_imap_pop_connection = False
+
+		server = MagicMock()
+		server.connect.side_effect = frappe.ValidationError(
+			"Please Authorize OAuth for Email Account _Test Email Account 1"
+		)
+
+		with patch.object(email_account, "handle_incoming_connect_error") as mocked_handler:
+			result = email_account.check_email_server_connection(server, in_receive=True)
+
+		self.assertIs(result, False)
+		mocked_handler.assert_called_once()
+
+	def test_validation_surfaces_oauth_no_token_error(self):
+		# @dokos: same failure, but on save/validate it must raise, not disable silently
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.auth_method = "OAuth"
+		email_account.flags.validate_imap_pop_connection = True
+
+		server = MagicMock()
+		server.connect.side_effect = frappe.ValidationError(
+			"Please Authorize OAuth for Email Account _Test Email Account 1"
+		)
+
+		with self.assertRaises(frappe.ValidationError):
+			email_account.check_email_server_connection(server, in_receive=True)
+
+	def test_non_oauth_validation_error_is_not_swallowed(self):
+		# @dokos: the OAuth-no-token handling must not start swallowing unrelated
+		# ValidationErrors raised for password-based accounts.
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		email_account.auth_method = "Basic"
+		email_account.flags.validate_imap_pop_connection = False
+
+		server = MagicMock()
+		server.connect.side_effect = frappe.ValidationError("unrelated validation error")
+
+		with self.assertRaises(frappe.ValidationError):
+			email_account.check_email_server_connection(server, in_receive=True)
+
+	def test_get_incoming_server_returns_none_when_connection_check_fails(self):
+		# @dokos: a failed/swallowed connection must not hand back a half-connected
+		# EmailServer stuck in imaplib's NONAUTH state.
+		email_account = self.base_email_account()
+
+		with patch.object(email_account, "check_email_server_connection", return_value=False):
+			self.assertIsNone(email_account.get_incoming_server(in_receive=True))
+
+	def test_get_inbound_mails_skips_folder_loop_when_incoming_server_returns_none(self):
+		# @dokos: get_inbound_mails must not call select_imap_folder on a connection that
+		# failed to authenticate - that's what produced the confusing NONAUTH SELECT error.
+		email_account = self.base_email_account()
+		email_account._pending_folder_sync = [(frappe._dict(name="f1", last_synced_uid=0), {})]
+
+		with patch.object(email_account, "get_incoming_server", return_value=None):
+			mails = email_account.get_inbound_mails()
+
+		self.assertEqual(mails, [])
+		self.assertFalse(email_account._pending_folder_sync)
 
 	def test_append_to(self):
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")

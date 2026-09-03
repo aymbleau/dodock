@@ -403,7 +403,11 @@ class EmailAccount(Document):
 			args.timeout = 30
 
 		email_server = EmailServer(frappe._dict(args))
-		self.check_email_server_connection(email_server, in_receive)
+		if not self.check_email_server_connection(email_server, in_receive):
+			# @dokos: connection/auth failed and was already logged/handled (background
+			# receive) - don't hand back a half-connected EmailServer whose imaplib
+			# session never authenticated (still stuck in NONAUTH state).
+			return None
 
 		if not in_receive and self.use_imap:
 			email_server.imap.logout()
@@ -420,6 +424,7 @@ class EmailAccount(Document):
 
 			# reset failed attempts count - do it after succesful connection
 			self.set_failed_attempts_count(0)
+			return True
 		except (error_proto, imaplib.IMAP4.error) as e:
 			message = cstr(e).lower().replace(" ", "")
 			auth_error_codes = [
@@ -445,12 +450,33 @@ class EmailAccount(Document):
 				error_message = _("Email Account Disabled.") + " " + error_message
 				error_message += "<br>" + _("Message from server: {0}").format(cstr(e))
 				self.handle_incoming_connect_error(description=error_message)
-				return None
+				return False
 
 			elif not is_background_receive and any(t in message for t in auth_error_codes):
 				SMTPServer.throw_invalid_credentials_exception()
 			else:
 				frappe.throw(cstr(e))
+
+		except (frappe.ValidationError, frappe.AuthenticationError) as e:
+			# @dokos: Oauth._validate()/_connect_pop() raise these directly (before any
+			# imaplib/poplib protocol round-trip) when no usable OAuth access token could
+			# be obtained - e.g. a token refresh failure. The except clause above only
+			# matches error_proto/imaplib.IMAP4.error, so without this this exception type
+			# would bypass the disable+notify contract and just be re-logged forever by
+			# the caller instead.
+			if self.auth_method != "OAuth":
+				raise
+
+			if is_background_receive:
+				error_message = _(
+					"OAuth authentication failed while receiving emails from Email Account: {0}."
+				).format(self.name)
+				error_message = _("Email Account Disabled.") + " " + error_message
+				error_message += "<br>" + _("Message from server: {0}").format(cstr(e))
+				self.handle_incoming_connect_error(description=error_message)
+				return False
+
+			raise
 
 		except OSError:
 			if is_background_receive:
@@ -459,7 +485,7 @@ class EmailAccount(Document):
 				self.db_set("no_failed", self.no_failed + 1)
 				if self.no_failed > 2:
 					self.handle_incoming_connect_error(description=description)
-				return
+				return False
 
 			raise
 
@@ -768,6 +794,11 @@ class EmailAccount(Document):
 			else:
 				email_sync_rule = self.build_email_sync_rule()
 				email_server = self.get_incoming_server(in_receive=True, email_sync_rule=email_sync_rule)
+				if not email_server:
+					# @dokos: the failure was already logged/handled in get_incoming_server() -
+					# avoid select_imap_folder() on a dead (NONAUTH) connection.
+					self._pending_folder_sync = []
+					return []
 				if self.use_imap:
 					# process all given imap folder
 					for folder in self.imap_folder:

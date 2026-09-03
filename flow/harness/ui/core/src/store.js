@@ -23,10 +23,6 @@ function sameArray(left, right) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-function sameArray(left, right) {
-	return left.length === right.length && left.every((value, index) => value === right[index]);
-}
-
 function readJSON(key, fallback) {
 	try {
 		return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -571,13 +567,21 @@ export function createFlowStore(client) {
 		let admitted = false;
 		try {
 			const uploads = attachments.filter((item) => item.file).map((item) => item.file);
-			if (uploads.length) {
-				const uploaded = await guard(() => client.uploadAttachments(sid, uploads));
-				if (!uploaded) return false;
-				const ids = uploaded.attachments.map((item) => item.id);
+			const mentionPaths = attachments
+				.filter((item) => item.mentionPath)
+				.map((item) => item.mentionPath);
+			// independent sources — resolve concurrently rather than paying two round trips
+			const [uploaded, attached] = await Promise.all([
+				uploads.length ? guard(() => client.uploadAttachments(sid, uploads)) : null,
+				mentionPaths.length ? guard(() => client.attachFiles(sid, mentionPaths)) : null,
+			]);
+			for (const resolved of [uploaded, attached]) {
+				if (!resolved) continue;
+				const ids = resolved.attachments.map((item) => item.id);
 				attachmentIds.push(...ids);
 				createdIds.push(...ids);
 			}
+			if ((uploads.length && !uploaded) || (mentionPaths.length && !attached)) return false;
 			const result = await guard(() => client.run(sid, message, attachmentIds));
 			if (!result) return false;
 			admitted = true;

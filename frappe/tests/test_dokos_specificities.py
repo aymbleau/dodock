@@ -700,6 +700,19 @@ List paging area (footer layout)
   verbatim -> Mode B, silent: nothing broke, the footer just flipped back to upstream's
   layout. Sides restored + tagged.
 
+List row activity (comment-count icon/highlight)
+- ListView.get_meta_html() gives the comment-count pill a distinct icon                   -> inline // @dokos in
+  ("message-circle-more" vs "message-circle") and CSS classes ("unseen"/"zero") when            public/js/frappe/list/list_view.js
+  a document has unseen communications or none at all (`// @dokos`); desk/dodock/list.scss's
+  `.comment-count.unseen`/`.comment-count.zero` rules (blue pill / dimmed opacity) key off
+  those classes. The layout-shift port #42466 kept the `has_unseen_communications` /
+  `comment_classes_dokos` / `comment_icon` variables (and the `@dokos` comment above them)
+  but stopped reading them in the rendered `<span>`, hardcoding the upstream icon and
+  dropping the class attribute — Mode B: compiles, nothing throws, the icon/highlight
+  distinction is just silently gone since the variables look "still there" to a marker grep.
+  Restored the class attribute + icon read; re-tagged. No runtime Python test can see
+  rendered list-row HTML, so this is guarded by the inline markers only.
+
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
   that desk/form/meta.py builds (`_add_code` for <doctype>_tour.js / <doctype>_timeline.js,

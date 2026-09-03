@@ -872,6 +872,16 @@ Contacts (Address portal web list)
   were untouched and never broke at runtime). Restored alongside the port's new
   tests.
 
+Contact Us (public website form)
+- frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
+  Settings.forward_to_email with reply_to=sender only — the visitor's address never
+  appeared as visible text in the body, only in the Reply-To header, which most mail
+  clients hide and which a further forward drops entirely. Dokos prepends a
+  translated "From: <email>" line to the forwarded body so the sender's address
+  always travels with the message text. No @dokos marker (new logic, not a modified
+  upstream line); guarded by asserting the sender's address appears in the queued
+  Email Queue message.
+
 Data protection (GDPR / data retention)
 - Address personal-data fields keep is_personal_identification_data so                -> HERE (TestDokosAddressPIIFields)
   DataRetentionPolicy.get_pii_fields() anonymizes them (origin 731e76a5f4, data
@@ -1220,6 +1230,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
+  contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
   website.py           -> TestDokosHelpArticleSidebarTitle
@@ -1254,6 +1265,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosTranslateCommands,
 )
 from frappe.tests.dokos_specificities.communication import TestDokosCommunicationDoctypeSearch
+from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
@@ -1361,6 +1373,7 @@ __all__ = [
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommunicationDoctypeSearch",
+	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",

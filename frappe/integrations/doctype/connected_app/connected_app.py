@@ -4,7 +4,7 @@
 import os
 from urllib.parse import urlencode, urljoin, urlparse
 
-from oauthlib.oauth2 import BackendApplicationClient
+from oauthlib.oauth2 import BackendApplicationClient, InvalidGrantError
 from requests_oauthlib import OAuth2Session
 
 import frappe
@@ -220,6 +220,21 @@ class ConnectedApp(Document):
 						refresh_token=refresh_token,
 					)
 					token_cache.update_data(token)
+			except InvalidGrantError:
+				# @dokos: invalid_grant means the refresh token itself was revoked or
+				# expired (e.g. a Google Cloud OAuth app still in "Testing" publishing
+				# status issues refresh tokens that expire after 7 days) - retrying
+				# will never succeed, the app must be re-authorized. Log distinctly
+				# from a transient failure so it's easy to find and act on.
+				self.log_error(
+					title="Token Refresh Error: re-authorization required",
+					message=_(
+						"The refresh token for Connected App {0} (user {1}) was rejected as "
+						"invalid or revoked (invalid_grant). Re-authorize the app to obtain a "
+						"new refresh token."
+					).format(self.name, user),
+				)
+				return None
 			except Exception:
 				self.log_error("Token Refresh Error")
 				return None

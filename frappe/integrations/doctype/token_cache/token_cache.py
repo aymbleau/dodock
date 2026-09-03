@@ -13,6 +13,11 @@ from frappe.utils import cint, cstr, get_datetime, get_system_timezone
 class TokenCache(Document):
 	_DOCTYPE_NAME = "Token Cache"
 
+	# @dokos: refresh a little before the token's real expiry, closing the race where a
+	# token judged "not yet expired" at check-time is rejected by the provider moments
+	# later, before the caller's authenticated round-trip (e.g. IMAP login) completes.
+	TOKEN_REFRESH_MARGIN_SECONDS = 60
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -83,7 +88,7 @@ class TokenCache(Document):
 		return cint((expiry_utc - now_utc).total_seconds())
 
 	def is_expired(self):
-		return self.get_expires_in() < 0
+		return self.get_expires_in() < self.TOKEN_REFRESH_MARGIN_SECONDS
 
 	def get_json(self):
 		return {

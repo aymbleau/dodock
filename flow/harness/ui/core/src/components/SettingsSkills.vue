@@ -23,7 +23,7 @@
 		<template v-if="editing.isNew">
 			<TextInput
 				v-model="editing.name"
-				class="mt-4"
+				class="mt-6"
 				label="Name"
 				placeholder="review-changes"
 				autofocus

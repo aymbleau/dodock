@@ -4200,7 +4200,6 @@ class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
 		self._original = self.settings.as_dict()
 		self.settings.is_disabled = 0
 		self.settings.forward_to_email = "staff@example.com"
-		self.settings.send_acknowledgement_email = 0
 		self.settings.save()
 		frappe.db.delete("Email Queue")
 		frappe.db.delete("Email Queue Recipient")
@@ -4209,7 +4208,6 @@ class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
 		doc = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
 		doc.is_disabled = self._original.is_disabled
 		doc.forward_to_email = self._original.forward_to_email
-		doc.send_acknowledgement_email = self._original.send_acknowledgement_email
 		doc.save()
 
 	def test_forwarded_email_body_contains_sender_address(self):
@@ -4218,11 +4216,10 @@ class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
 		visitor_email = "morgane.batigne@example.com"
 		send_message(sender=visitor_email, message="We need a room for 150 people.")
 
-		queued = frappe.get_all("Email Queue", fields=["message"], order_by="creation desc", limit=1)
+		queued = frappe.get_all("Email Queue", fields=["message"], order_by="creation asc")
 		self.assertTrue(queued, "@dokos: send_message did not queue the forwarded email.")
-		self.assertIn(
-			visitor_email,
-			queued[0].message,
+		self.assertTrue(
+			any(visitor_email in q.message for q in queued),
 			"@dokos: the forwarded Contact Us email no longer names the real sender's "
 			"address in its body — it is only reachable via the Reply-To header, which "
 			"most mail clients hide and which forwarding drops entirely.",

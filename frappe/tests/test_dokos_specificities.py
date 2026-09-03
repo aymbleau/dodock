@@ -304,6 +304,17 @@ Desk theme (Espresso migration / SCSS bundle)
   from upstream Espresso, consumed by desk/variables.scss ("danger") and desk/list.scss
   (button-variant). #40139 stripped their `// @dokos` markers while the values survived;
   re-tagged inline in espresso/_colors.scss.
+
+Contact Us (public website form)
+- frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
+  Settings.forward_to_email with reply_to=sender only — the visitor's address never
+  appeared as visible text in the body, only in the Reply-To header, which most mail
+  clients hide and which a further forward drops entirely. Dokos prepends a
+  translated "From: <email>" line to the forwarded body so the sender's address
+  always travels with the message text. No @dokos marker (new logic, not a modified
+  upstream line); guarded by asserting the sender's address appears in the queued
+  Email Queue message.
+
 Data protection (GDPR / data retention)
 - Address personal-data fields keep is_personal_identification_data so                -> HERE (TestDokosAddressPIIFields)
   DataRetentionPolicy.get_pii_fields() anonymizes them (origin 731e76a5f4, data
@@ -4258,3 +4269,47 @@ class TestDokosLinkTargetSelectPermissionPort(FrappeTestCase):
 			"wholesale merge-conflict resolution, not touched by the actual upstream commit.",
 		)
 		self.assertIn({"role": "Website Manager", "select": 1}, schema["permissions"])
+
+
+class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
+	"""@dokos: the staff notification email names the real visitor, not just a header.
+
+	``frappe.www.contact.send_message`` forwards a Contact Us submission to
+	``Contact Us Settings.forward_to_email`` with ``reply_to=sender`` — the visitor's
+	address only ever reached the ``Reply-To`` header, never the visible body. A staff
+	member reading the notification (or forwarding it on again, which drops Reply-To
+	entirely) had no way to see who actually submitted the query; they only saw the
+	site's internal outgoing account as "From". Dokos prepends a translated
+	``From: <email>`` line to the forwarded body so the sender's address always travels
+	with the message text itself, independent of any header.
+	"""
+
+	def setUp(self):
+		self.settings = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
+		self._original = self.settings.as_dict()
+		self.settings.is_disabled = 0
+		self.settings.forward_to_email = "staff@example.com"
+		self.settings.save()
+		frappe.db.delete("Email Queue")
+		frappe.db.delete("Email Queue Recipient")
+
+	def tearDown(self):
+		doc = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
+		doc.is_disabled = self._original.is_disabled
+		doc.forward_to_email = self._original.forward_to_email
+		doc.save()
+
+	def test_forwarded_email_body_contains_sender_address(self):
+		from frappe.www.contact import send_message
+
+		visitor_email = "morgane.batigne@example.com"
+		send_message(sender=visitor_email, message="We need a room for 150 people.")
+
+		queued = frappe.get_all("Email Queue", fields=["message"], order_by="creation asc")
+		self.assertTrue(queued, "@dokos: send_message did not queue the forwarded email.")
+		self.assertTrue(
+			any(visitor_email in q.message for q in queued),
+			"@dokos: the forwarded Contact Us email no longer names the real sender's "
+			"address in its body — it is only reachable via the Reply-To header, which "
+			"most mail clients hide and which forwarding drops entirely.",
+		)

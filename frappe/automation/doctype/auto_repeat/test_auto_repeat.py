@@ -14,7 +14,8 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 from frappe.core.doctype.communication.mixins import ToDo
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, add_months, getdate, nowdate, today
+from frappe.tests.utils.test_capabilities import TestService, requires_test_service
+from frappe.utils import add_days, add_months, getdate, today
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -205,7 +206,8 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(len(docnames), months)
 		frappe.flags.current_date = None
 
-	def test_notification_is_attached(self):
+	@requires_test_service(TestService.WEB_SERVER)
+	def test_email_notification(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",
 			description="Test recurring notification attachment",

@@ -1223,7 +1223,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
-                          TestDokosSelectGrantPortPreservesFixtures
+                          TestDokosSelectGrantPortPreservesFixtures,
+                          TestDokosContactPermissions
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
@@ -1336,6 +1337,7 @@ from frappe.tests.dokos_specificities.notifications import (
 )
 from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
+	TestDokosContactPermissions,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
@@ -1380,6 +1382,7 @@ __all__ = [
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosContactFormRevealsSenderEmail",
+	"TestDokosContactPermissions",
 	"TestDokosCoverPages",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",

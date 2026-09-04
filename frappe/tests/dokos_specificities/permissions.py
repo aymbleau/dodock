@@ -425,3 +425,46 @@ class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
 			"@dokos: Help Category's icon reverted from the fork's \"list\" to upstream's "
 			'stale "icon-list" bootstrap class.',
 		)
+
+
+class TestDokosContactPermissions(FrappeTestCase):
+	"""Contact grants `Desk User` broad, non-owner-scoped access (create/read/write/delete/...)
+
+	while keeping the `All` role's `if_owner: 1` scoping intact — any desk user (not just
+	System Manager) can see and manage every Contact, while a portal/website user who only
+	has `All` remains limited to contacts they own. A future whole-file resync of
+	contact.json from upstream (upstream has no `Desk User` row here) would silently drop
+	the `Desk User` grant, matching the failure pattern in
+	`TestDokosSelectGrantPortPreservesFixtures` above.
+	"""
+
+	@staticmethod
+	def _fixture(relative_path):
+		import json
+		import os
+
+		return json.load(open(os.path.join(frappe.get_app_path("frappe"), relative_path)))
+
+	def test_contact_keeps_desk_user_full_access_and_all_owner_scope(self):
+		fixture = self._fixture("contacts/doctype/contact/contact.json")
+		roles = {row["role"]: row for row in fixture["permissions"]}
+
+		self.assertIn(
+			"Desk User",
+			roles,
+			"@dokos: Contact lost its broad `Desk User` row — desk users without System "
+			"Manager would be limited to owning contacts by the `All` role's if_owner scoping.",
+		)
+		self.assertEqual(roles["Desk User"].get("read"), 1)
+		self.assertEqual(roles["Desk User"].get("write"), 1)
+		self.assertEqual(roles["Desk User"].get("create"), 1)
+		self.assertEqual(roles["Desk User"].get("delete"), 1)
+		self.assertFalse(roles["Desk User"].get("if_owner"))
+
+		self.assertIn("All", roles)
+		self.assertEqual(
+			roles["All"].get("if_owner"),
+			1,
+			"@dokos: Contact's `All` role should stay owner-scoped — only the `Desk User` "
+			"row should grant unrestricted access.",
+		)

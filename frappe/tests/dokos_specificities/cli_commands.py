@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — bench CLI commands and the test runner's coverage config.
+"""Dokos regression guards — bench CLI commands, coverage config, and test-service annotations.
 
 The ``frappe.commands.*`` modules expose a ``commands`` list that bench aggregates into a
 name-keyed registry (``frappe.utils.bench_helper.get_app_commands``: ``ret[command.name] = command``).
@@ -9,6 +9,8 @@ command from the CLI — no import error, no crash.
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import ast
+import inspect
 import os
 import tempfile
 import textwrap
@@ -158,3 +160,62 @@ class TestDokosAppCoverageConfig(FrappeTestCase):
 
 		self.assertIn("*/patches/*", merged)
 		self.assertIn(os.path.join(app_dir, "my_app/tests/*"), merged)
+
+
+class TestDokosAutoRepeatTestModuleImports(FrappeTestCase):
+	"""@dokos: test_auto_repeat.py's leap-day ``skipIf`` keeps importing ``nowdate``.
+
+	``TestAutoRepeat.test_next_schedule_date`` carries a fork-only
+	``@unittest.skipIf(getdate(nowdate()).day == 30 and ...)`` guard with no upstream
+	equivalent. ``skipIf``'s condition is evaluated at class-definition time (i.e. at module
+	import), so dropping ``nowdate`` from the ``frappe.utils`` import line raises a
+	``NameError`` importing the whole module and takes every test in the file down with it,
+	not just this one. PR #42506's service-annotation port replaced the import line with
+	upstream's (which never had ``nowdate`` to begin with) while leaving the skipIf call
+	site in place.
+	"""
+
+	def test_nowdate_is_imported_from_frappe_utils(self):
+		import frappe.automation.doctype.auto_repeat.test_auto_repeat as module
+
+		tree = ast.parse(inspect.getsource(module))
+		imported_names = set()
+		for node in ast.walk(tree):
+			if isinstance(node, ast.ImportFrom) and node.module == "frappe.utils":
+				imported_names.update(alias.name for alias in node.names)
+
+		self.assertIn(
+			"nowdate",
+			imported_names,
+			"@dokos: test_auto_repeat.py must import `nowdate` from frappe.utils — "
+			"test_next_schedule_date's skipIf(...) decorator calls nowdate() at module "
+			"import time, so dropping the import raises NameError and breaks every test "
+			"in the file.",
+		)
+
+
+class TestDokosRQJobWorkerPoolStaysSkipped(FrappeTestCase):
+	"""@dokos: rq_job's worker-pool burst-consumption test stays skipped in CI.
+
+	``TestRQJob.test_multi_queue_burst_consumption_worker_pool`` carries
+	``@unittest.skip("@dokos: Not working in CI")`` because worker-pool mode is not
+	supported in dokos CI runners. PR #42506's service-annotation port replaced that skip
+	decorator outright with ``@requires_test_service(TestService.BACKGROUND_WORKER)``
+	instead of stacking both, resurrecting a test dokos deliberately disabled.
+	"""
+
+	def test_worker_pool_burst_test_is_skipped(self):
+		from frappe.core.doctype.rq_job.test_rq_job import TestRQJob
+
+		method = TestRQJob.test_multi_queue_burst_consumption_worker_pool
+		self.assertTrue(
+			getattr(method, "__unittest_skip__", False),
+			"@dokos: test_multi_queue_burst_consumption_worker_pool must stay skipped — "
+			"worker-pool burst mode is not supported in dokos CI runners. A test-service "
+			"annotation must be stacked alongside the skip, not replace it.",
+		)
+		self.assertIn(
+			"@dokos",
+			getattr(method, "__unittest_skip_why__", ""),
+			"@dokos: the skip reason must keep identifying this as a dokos-only skip.",
+		)

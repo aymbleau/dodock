@@ -1077,6 +1077,21 @@ Test runner coverage config (frappe.coverage)
   sets nothing — the case for nearly every app). A port of frappe/coverage.py that drops
   this silently inflates every app's reported percentage again.
 
+Test-service-aware test skips (ft-pr-42506, frappe.tests.utils.test_capabilities)
+- test_auto_repeat.py's test_next_schedule_date `@unittest.skipIf(getdate(nowdate())...)`  -> HERE (TestDokosAutoRepeatTest
+  (fork-only leap-day guard, no upstream equivalent) calls nowdate() at class-definition       ModuleImports)
+  time. The service-annotation port replaced the `from frappe.utils import add_days,
+  add_months, getdate, nowdate, today` line with upstream's `...getdate, today` (upstream's
+  file never imports nowdate), dropping the name the skipIf still calls -> NameError
+  importing the whole module, which also aborts unrelated test runs that need AutoRepeat
+  as a global test-record dependency. Restored the import + tagged the skipIf `# @dokos`.
+- rq_job's `test_multi_queue_burst_consumption_worker_pool` carries                        -> HERE (TestDokosRQJobWorkerPool
+  `@unittest.skip("@dokos: Not working in CI")` (worker-pool burst mode unsupported in         StaysSkipped)
+  dokos CI runners). The port replaced that skip decorator outright with
+  `@requires_test_service(TestService.BACKGROUND_WORKER)` instead of stacking both,
+  resurrecting a test dokos deliberately disabled. Restored the skip stacked above the
+  service decorator.
+
 Translation (frappe.utils.translations._())
 - _() keys contextual translations `message:::context`, where upstream uses a single         -> HERE (TestDokosTranslation
   colon (`# @dokos`). `:::` is the fork-wide separator: translate.py writes it when it          ContextKey)
@@ -1217,7 +1232,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDraftNameClientRename
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
-  cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig
+  cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
+                          TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions
   query_report.py      -> TestDokosRunCustomColumnsParsing
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
@@ -1269,6 +1285,8 @@ from frappe.tests.dokos_specificities.calendar_events import (
 )
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
+	TestDokosAutoRepeatTestModuleImports,
+	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )
 from frappe.tests.dokos_specificities.communication import TestDokosCommunicationDoctypeSearch
@@ -1372,6 +1390,7 @@ __all__ = [
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBreadcrumbDeskLauncher",
@@ -1420,6 +1439,7 @@ __all__ = [
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
+	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",

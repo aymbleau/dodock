@@ -17,6 +17,8 @@
   "enable_email_mention",
   "enable_email_assignment",
   "enable_email_share",
+  "section_break_9",
+  "default_calendar",
   "seen"
  ],
  "fields": [

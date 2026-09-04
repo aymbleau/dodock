@@ -168,18 +168,32 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 	"""The Core administration workspaces stay restricted to System Manager.
 
 	The Desktop Icon labelled "Administration" opens `/desk/build`, and the Core admin
-	workspaces behind it (Build, Data, System) expose DocType, Custom Field, Customize Form,
+	workspaces behind it (Build, System) expose DocType, Custom Field, Customize Form,
 	Server/Client Script, Package Import, System Console, Error Log, RQ Job, Data Import and
 	Bulk Update. `Workspace.is_permitted()` *fails open* when a workspace's `roles` table is
 	empty — it falls back to the user's blocked modules, which never contain `Core` — so an
 	empty table means "visible to every desk user", not "unset".
 
-	Those three workspaces are the merged remains of Administration, Settings and Customization,
+	Those workspaces are the merged remains of Administration, Settings and Customization,
 	which commit 268256b72a ("chore: realign workspaces with Frappe") deleted and replaced with
-	`build.json`. All three carried `roles: [{"role": "System Manager"}]`; the replacement
+	`build.json`. All of them carried `roles: [{"role": "System Manager"}]`; the replacement
 	carried none, so the gate was silently dropped and `/desk/build` became reachable by any
 	desk user. Report/Dashboard/Translation/Server Script all lived inside the System-Manager
 	gated Customization workspace, so restoring the gate is parity, not new tightening.
+
+	The third one, Data, no longer exists: upstream PR #42412 ("fix: remove data workspace",
+	part of the sidebar-panel redesign) deleted `data/workspace/data/data.json` and, in the
+	same commit, dropped the sidebar's "Home" link that pointed to it. That fixture had always
+	shipped with `"content": "[]"` and `"links": []` — an empty stub whose only job was being a
+	`Workspace.is_permitted()`-gated entry point — so there is nothing left to lock a role onto.
+	The tools it used to gate an entry point for (Data Import, Data Export, File, DuckDB Sync,
+	Document Naming Rule/Settings, Data Import Log, Prepared Report) are still reachable only
+	from the "Data" sidebar item, and that item is built from `module_sidebars`, which is
+	permission-filtered server-side per link (see sidebar.js's own comment to that effect); each
+	of those DocTypes independently declares a `System Manager`-only permission row. Removing
+	"data" from `GATED_WORKSPACES` here is not a relaxation — the workspace-level belt is gone
+	because the workspace is gone, but the DocType-level braces were never dokos's to add and
+	stay intact.
 
 	The Desktop Icon's own restriction is belt-and-braces: today it is also gated by
 	`frappe.permissions.check_app_permission` via the `add_to_apps_screen` hook, but only
@@ -187,7 +201,7 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 	field and that implicit gate disappears silently — the explicit `roles` row does not.
 	"""
 
-	GATED_WORKSPACES = ("build", "data", "system")
+	GATED_WORKSPACES = ("build", "system")
 
 	PLAIN_USER = "dokos-guard-plain-desk@example.com"
 	SM_USER = "dokos-guard-system-manager@example.com"

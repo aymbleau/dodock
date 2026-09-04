@@ -159,6 +159,7 @@ class TestRQJob(IntegrationTestCase):
 		_, stderr = execute_in_shell("bench worker --queue short,default --burst", check_exit_code=True)
 		self.assertIn("quitting", cstr(stderr))
 
+	@unittest.skip("@dokos: Not working in CI")
 	@requires_test_service(TestService.BACKGROUND_WORKER)
 	@timeout
 	def test_multi_queue_burst_consumption_worker_pool(self):

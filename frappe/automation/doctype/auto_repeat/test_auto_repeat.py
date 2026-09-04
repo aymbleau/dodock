@@ -14,6 +14,7 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 from frappe.core.doctype.communication.mixins import ToDo
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.tests import IntegrationTestCase
+from frappe.tests.utils.test_capabilities import TestService, requires_test_service
 from frappe.utils import add_days, add_months, getdate, nowdate, today
 
 if TYPE_CHECKING:
@@ -205,7 +206,8 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(len(docnames), months)
 		frappe.flags.current_date = None
 
-	def test_notification_is_attached(self):
+	@requires_test_service(TestService.WEB_SERVER)
+	def test_email_notification(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",
 			description="Test recurring notification attachment",
@@ -232,7 +234,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertTrue(linked_comm)
 		frappe.flags.current_date = None
 
-	@unittest.skipIf(
+	@unittest.skipIf(  # @dokos: fork-only guard, upstream has no equivalent skip
 		getdate(nowdate()).day == 30 and getdate(nowdate()).month == 4,
 		"Skipped to avoid issue linked to a start on the last day of february",
 	)

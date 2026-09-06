@@ -1554,3 +1554,52 @@ class TestDokosTreeViewForkMethods(FrappeTestCase):
 			"@dokos: registerCustomListView() must also write frappe.views.view_icon_map — "
 			"that is the map the view switcher actually reads (#42189).",
 		)
+
+
+class TestDokosChartWidgetForkMethods(FrappeTestCase):
+	"""@dokos: every ``// @dokos``-tagged method call in chart_widget.js has a definition.
+
+	``chart_widget.js`` is a fork hotspot: it carries ~11 ``@dokos`` markers (report chart
+	colours, dialog handle, bound ``get_query``/``on_change`` filter callbacks, and the
+	``clear_unsupported_filter_values()`` guard against the ``"[object Object]"`` value the
+	filter dropdowns used to persist, which fails the chart server-side). The island port
+	#41714 (ft-pr-41714) inserted its ``make_island()`` block exactly where the fork method
+	lived and dropped the *definition* while keeping the tagged call in ``make_chart()`` —
+	Mode A: ``TypeError: this.clear_unsupported_filter_values is not a function`` on every
+	non-island chart, i.e. every dashboard chart in a dokos site.
+
+	A substring predicate cannot express "the call has a definition", so this stays here: it
+	pairs each ``this.<name>(…); // @dokos`` call with a ``<name>(`` method on the class.
+	"""
+
+	TAGGED_CALL = re.compile(r"^\s*this\.([a-z_]+)\([^;]*\);\s*//\s*@dokos", re.M)
+
+	def _source(self) -> str:
+		return (Path(frappe.get_app_path("frappe")) / "public/js/frappe/widgets/chart_widget.js").read_text(
+			encoding="utf-8"
+		)
+
+	def test_clear_unsupported_filter_values_is_defined(self):
+		src = self._source()
+		self.assertIn(
+			"this.clear_unsupported_filter_values(); // @dokos",
+			src,
+			"@dokos: make_chart() must still sanitise persisted filter values before drawing.",
+		)
+		self.assertTrue(
+			re.search(r"^\tclear_unsupported_filter_values\(\) \{", src, re.M),
+			"@dokos: chart_widget.js calls this.clear_unsupported_filter_values() but no longer "
+			"defines it — a TypeError on every dashboard chart (dropped by ft-pr-41714).",
+		)
+
+	def test_every_tagged_call_has_a_method(self):
+		src = self._source()
+		called = set(self.TAGGED_CALL.findall(src))
+		self.assertTrue(called, "the regex no longer matches any tagged call — update the guard")
+		defined = set(re.findall(r"^\t([a-z_]+)\([^)]*\) \{", src, re.M))
+		self.assertEqual(
+			called - defined,
+			set(),
+			"@dokos: chart_widget.js calls these fork methods but defines none of them — each is "
+			"a runtime TypeError waiting for the first chart to render.",
+		)

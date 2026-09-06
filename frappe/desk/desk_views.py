@@ -109,8 +109,11 @@ class DeskViews:
 		from frappe.desk.doctype.dashboard.dashboard import get_permitted_cards, get_permitted_charts
 
 		def build():
-			names = frappe.get_list("Dashboard", pluck="name")
-			if not names:
+			# `module` rides along so the client can resolve a dashboard's home sidebar; the row
+			# stays a dict in a list rather than becoming a name-keyed map, so search_utils'
+			# get_dashboards() is untouched.
+			dashboards = frappe.get_list("Dashboard", fields=["name", "module"])
+			if not dashboards:
 				return []
 
 			# One query per child table, so no dashboard is loaded to learn it is empty.
@@ -119,15 +122,15 @@ class DeskViews:
 				filled.update(
 					frappe.get_all(
 						child,
-						filters={"parenttype": "Dashboard", "parent": ("in", names)},
+						filters={"parenttype": "Dashboard", "parent": ("in", [d.name for d in dashboards])},
 						pluck="parent",
 					)
 				)
 
 			return [
-				{"name": name}
-				for name in names
-				if name not in filled or get_permitted_charts(name) or get_permitted_cards(name)
+				{"name": d.name, "module": d.module}
+				for d in dashboards
+				if d.name not in filled or get_permitted_charts(d.name) or get_permitted_cards(d.name)
 			]
 
 		return cls._allowed_entity_cache("allowed_dashboards", frappe.session.user, build, cache=cache)

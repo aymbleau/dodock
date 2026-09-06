@@ -532,3 +532,57 @@ class TestDokosThemeGeneratorSilentLogger(FrappeTestCase):
 			"@dokos: 'logger: sass.Logger.silent' must be listed after '...sass_options' in the "
 			"compile options, otherwise a logger key in sass_options would silently override it.",
 		)
+
+
+class TestDokosUiPackageJson(FrappeTestCase):
+	"""@dokos: ui/package.json stays valid JSON and keeps the fork's own peer/dev deps.
+
+	The ``ui/`` workspace manifest is clobbered the same way the root one is, with one extra
+	failure mode: a develop merge into a port branch repeatedly leaves a *duplicate tail*
+	after the closing brace (develop indents with one space, upstream with two, so the
+	three-way merge keeps both), which is not JSON at all. Pre-commit, ESLint and every
+	Vite preset that reads the manifest then fail on ``Unexpected non-whitespace character
+	after JSON`` — recurrences 141eb189c11, 7474bfb5eb8 and the island port ft-pr-41714.
+
+	The same clobber drops the fork-declared peer dependencies (``@tiptap/core`` for the
+	Composer types, ``reka-ui`` for FormLayout/AttachField) and the ``vitest`` dev dependency
+	the ``ui/src/**/tests/*.test.ts`` suites run on, none of which upstream declares.
+	"""
+
+	FORK_PEER_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("@tiptap/core", "reka-ui")
+	FORK_DEV_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("vitest",)
+
+	@classmethod
+	def _manifest_path(cls) -> Path:
+		return Path(frappe.get_app_path("frappe")).parent / "ui" / "package.json"
+
+	def test_manifest_is_valid_json(self):
+		try:
+			json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		except json.JSONDecodeError as e:
+			self.fail(
+				f"@dokos: ui/package.json is not valid JSON ({e}) — the recurring duplicate-tail "
+				"merge corruption; rebuild it from upstream's manifest plus the fork deps."
+			)
+
+	def test_fork_peer_dependencies_present(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		peers = pkg.get("peerDependencies", {})
+		for dep in self.FORK_PEER_DEPENDENCIES:
+			self.assertIn(
+				dep,
+				peers,
+				f"@dokos: ui/package.json must declare {dep} as a peer dependency — the fork's "
+				"ui/src components import it and upstream's manifest never lists it.",
+			)
+
+	def test_fork_dev_dependencies_present(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		dev = pkg.get("devDependencies", {})
+		for dep in self.FORK_DEV_DEPENDENCIES:
+			self.assertIn(
+				dep,
+				dev,
+				f"@dokos: ui/package.json must keep {dep} in devDependencies — the ui/src "
+				"*.test.ts suites run on it and upstream's manifest has no devDependencies.",
+			)

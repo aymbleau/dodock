@@ -849,3 +849,30 @@ class TestDokosDraftNameClientRename(FrappeTestCase):
 			"@dokos: as_dict() must keep `_draft_name` among the private properties sent to "
 			"the client, otherwise sync.js has nothing to rename from.",
 		)
+
+
+class TestDokosDashboardClearsSidebarBase(FrappeTestCase):
+	"""Dashboard.clear_cache() must drop the computed sidebar base of its module.
+
+	Since 17837121aab ("feat: compute a sidebar base for a module that has no document") a
+	module without a ``Sidebar`` document gets its sidebar computed from what it contains —
+	Dashboards included — and every content doctype overrides ``clear_cache`` to call
+	``clear_computed_base_for(self)`` so a save or delete invalidates that cache. The island
+	port ft-pr-41714 (upstream #41714) never touched ``dashboard.py`` upstream, yet its
+	cherry-pick resolved the file to an older snapshot and silently deleted the override:
+	a new or moved Dashboard then never shows up in its module's sidebar until the next
+	``frappe.clear_cache()``. Same shape as the port-order resurrection pattern — no
+	``@dokos`` marker, so only a behavioural guard sees it.
+	"""
+
+	def test_clear_cache_clears_the_computed_sidebar_base(self):
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("Dashboard")
+		doc.dashboard_name = doc.name = "Guard Sidebar Dashboard"
+		doc.module = "Desk"
+
+		with patch("frappe.desk.doctype.sidebar.sidebar.clear_computed_base_for") as clear:
+			doc.clear_cache()
+
+		clear.assert_called_once_with(doc)

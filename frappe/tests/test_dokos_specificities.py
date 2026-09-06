@@ -478,6 +478,25 @@ Site bootstrap (new-site output)
   `connect()` swallows it — a healthy `bench new-site` looks like it crashed, and the
   bootstrap connection keeps the server's default timezone instead of UTC.
 
+Dashboards (dashboard-view page, chart widget, sidebar base)
+- chart_widget.js keeps clear_unsupported_filter_values() (`// @dokos:` — drops the             -> HERE (TestDokosChartWidgetForkMethods)
+  "[object Object]" time_interval/timespan the filter dropdowns used to persist, which
+  fails the chart server-side). The island port ft-pr-41714 (#41714) inserted
+  make_island() where the method lived and deleted the definition while keeping the
+  tagged call in make_chart() — Mode A, TypeError on every non-island dashboard chart.
+  Restored; the guard pairs every `this.x(); // @dokos` call with a method definition.
+- Dashboard.clear_cache() calls clear_computed_base_for(self) (17837121aab) so a saved    -> HERE (TestDokosDashboardClearsSidebarBase)
+  or deleted Dashboard invalidates its module's computed sidebar base. #41714 never
+  touches dashboard.py upstream, yet ft-pr-41714 resolved the file to an older snapshot
+  and dropped the override (no marker — port-order resurrection). Restored from develop.
+- DeskViews.get_allowed_dashboards() rows carry `module` (4617488f190) so                  -> frappe/tests/test_boot.py
+  sidebar.js can resolve a dashboard's home sidebar from boot. ft-pr-41714 took the       (test asserting row["module"])
+  pre-`module` upstream hunk (`{"name": name}`); restored to upstream's own final hunk.
+- dashboard_view.js: the two `// @dokos` markers on `title = __(this.dashboard_name)` /   -> nothing to guard
+  `page.set_title(title)` were a no-op reorder of upstream's `set_title(__(title))`; the
+  port's `frappe.utils.set_title(__(title))` + `__(label)` in set_dashboard_breadcrumb
+  translate the same way. Dropped deliberately, no behaviour lost.
+
 Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
@@ -504,6 +523,11 @@ Build / dependency manifest (package.json)
   something is *present*, so a clobber that brings the whole dropped set back
   (recurrence #39934, the esbuild 0.28.1 bump) passes them while silently undoing
   the PRs that removed them.
+- ui/package.json must stay valid JSON and keep the fork-declared peer deps               -> HERE (TestDokosUiPackageJson)
+  (@tiptap/core, reka-ui) and the vitest devDependency. A develop merge into a port
+  branch leaves a duplicate tail after the closing brace (1-space vs 2-space indent
+  three-way merge) — recurrences 141eb189c11, 7474bfb5eb8, ft-pr-41714 — and the
+  wholesale upstream manifest drops the fork deps with it.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)
@@ -1217,7 +1241,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
-                          TestDokosDesktopIconArgumentShape
+                          TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
@@ -1229,9 +1253,10 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSidebarEntryVisibility,
                           TestDokosSidebarItemTypeNormalization,
                           TestDokosDesktopPageDefaultsToApps,
-                          TestDokosDraftNameClientRename
+                          TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
-                          TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger
+                          TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger,
+                          TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions
@@ -1271,6 +1296,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
 	TestDokosThemeGeneratorSilentLogger,
+	TestDokosUiPackageJson,
 	TestRtlControlDirectives,
 )
 from frappe.tests.dokos_specificities.calendar_events import (
@@ -1301,6 +1327,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosBreadcrumbDeskLauncher,
+	TestDokosChartWidgetForkMethods,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopIconArgumentShape,
@@ -1327,6 +1354,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppDataRowIntegrity,
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootFCFeaturesDisabled,
+	TestDokosDashboardClearsSidebarBase,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDraftNameClientRename,
@@ -1398,11 +1426,13 @@ __all__ = [
 	"TestDokosCalendarSortingPortGuards",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosCalendarViewHeaderLegend",
+	"TestDokosChartWidgetForkMethods",
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",
+	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
@@ -1458,6 +1488,7 @@ __all__ = [
 	"TestDokosTranslateCommands",
 	"TestDokosTranslationContextKey",
 	"TestDokosTreeViewForkMethods",
+	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",

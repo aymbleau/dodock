@@ -193,9 +193,14 @@ frappe.ui.Capture = class {
 		this.images.forEach((image, idx) => {
 			images += `
 				<div class="mt-1 p-1 rounded col-md-3 col-sm-4 col-xs-4" data-idx="${idx}">
-					<span class="capture-remove-btn" data-idx="${idx}">
-						${frappe.utils.icon("close", "lg")}
-					</span>
+					<button
+						type="button"
+						class="btn btn-default icon-btn capture-remove-btn"
+						data-idx="${idx}"
+						title="${__("Remove")}"
+					>
+						${frappe.utils.icon("x", "sm")}
+					</button>
 					<img class="rounded img-fluid" src="${image}" data-idx="${idx}">
 				</div>
 			`;
@@ -222,8 +227,13 @@ frappe.ui.Capture = class {
 			const data_url = frappe._.get_data_uri(me.video);
 
 			me.images.push(data_url);
-			me.setup_preview_action();
-			me.update_count();
+
+			if (this.options.allow_multiple) {
+				me.setup_preview_action();
+				me.update_count();
+			} else {
+				me.render_preview();
+			}
 		});
 	}
 
@@ -335,6 +345,7 @@ frappe.ui.Capture.OPTIONS = {
 	title: __("Camera"),
 	animate: false,
 	error: false,
+	allow_multiple: true,
 };
 frappe.ui.Capture.ERR_MESSAGE = __("Unable to load camera.");
 frappe.ui.Capture.TEMPLATE = `

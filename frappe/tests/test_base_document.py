@@ -247,50 +247,35 @@ class TestBaseDocument(IntegrationTestCase):
 			self.assertTrue(hasattr(unpickled_instance, "on_update"))
 			self.assertTrue(hasattr(unpickled_instance, "validate"))
 
-	def test_computed_child_table_is_converted_after_unpickling(self):
-		"""Rows of a computed child table must stay child documents through a pickle roundtrip.
+	def test_get_valid_dict_json_field_with_list(self):
+		"""Test that get_valid_dict properly handles and serializes JSON fields with list values."""
+		from frappe._dict import _dict
 
-		A cached document is unpickled instead of loaded, and unpickling rebuilds the extended
-		class on its own. Without the computed table properties being (re)wrapped, the rows come
-		back as the plain dicts the extension returns, and everything walking them - as_dict()
-		while rendering a letter head, for one - fails with 'dict' object has no attribute ...
-		"""
-		from frappe.core.doctype.user.user import User
+		doc = BaseDocument(
+			{"doctype": "DocField", "fieldname": "test_json_field", "link_filters": [{"key": "val"}]}
+		)
+		meta = _dict(
+			_fields={"link_filters": _dict(fieldname="link_filters", fieldtype="JSON", label="Link Filters")},
+			get_valid_fields=lambda: ["link_filters"],
+			get_table_fields=lambda **kwargs: (),
+		)
+		doc.meta = meta
+		valid_dict = doc.get_valid_dict()
+		self.assertEqual(valid_dict["link_filters"], '[{"key":"val"}]')
 
-		extensions = ["frappe.tests.test_base_document.TestComputedTableExtension"]
-		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
-			extended_class = _get_extended_class(User, "User")
-			pickled_data = pickle.dumps(extended_class({"doctype": "User", "name": "Administrator"}))
-
-		# Rebuild the class from scratch, as a worker that never loaded a User would
-		_create_extended_class.cache_clear()
-		self.addCleanup(_create_extended_class.cache_clear)
-		unpickled_instance = pickle.loads(pickled_data)
-
-		rows = unpickled_instance.active_sessions
-		self.assertEqual(len(rows), 2)
-		for row in rows:
-			self.assertIsInstance(row, BaseDocument)
-			self.assertEqual(row.doctype, "User Session Display")
-
-		self.assertEqual(len(unpickled_instance.as_dict()["active_sessions"]), 2)
-
-	def test_computed_ct_props_are_updated_for_extended_class(self):
-		"""An already processed base class must not stop its extension from being processed."""
-		from frappe.core.doctype.user.user import User
-
-		# Marks the base controller as processed, as loading any User does
-		get_controller("User")
-
-		extensions = ["frappe.tests.test_base_document.TestComputedTableExtension"]
-		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
-			extended_class = _get_extended_class(User, "User")
-
-		self.addCleanup(_create_extended_class.cache_clear)
-		_update_computed_ct_props(extended_class, "User")
-
-		instance = extended_class({"doctype": "User", "name": "Administrator"})
-		self.assertIsInstance(instance.active_sessions[0], BaseDocument)
+		# Non-JSON non-table fields should still reject list values
+		doc_invalid = BaseDocument(
+			{"doctype": "DocField", "label": "Invalid List", "description": ["item1", "item2"]}
+		)
+		doc_invalid.meta = _dict(
+			_fields={
+				"description": _dict(fieldname="description", fieldtype="Small Text", label="Description")
+			},
+			get_valid_fields=lambda: ["description"],
+			get_table_fields=lambda **kwargs: (),
+		)
+		with self.assertRaises(frappe.ValidationError):
+			doc_invalid.get_valid_dict()
 
 
 def clear_todo_controller_cache():

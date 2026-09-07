@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-05 03:14+0000\n"
+"POT-Creation-Date: 2026-09-07 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -324,7 +324,7 @@ msgstr "&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors"
 msgid "&lt;head&gt; HTML"
 msgstr "HTML du &lt;head&gt;"
 
-#: frappe/database/query.py:2525
+#: frappe/database/query.py:2586
 #, python-brace-format
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' n'est autorisé que dans la ou les fonction(s) SQL {0}"
@@ -2094,7 +2094,7 @@ msgstr "Journal d'activité pour {0}"
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:421
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:233
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:374
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:445
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:446
 #: frappe/public/js/frappe/views/reports/query_report.js:341
 #: frappe/public/js/frappe/views/reports/query_report.js:369
 #: frappe/public/js/frappe/views/treeview.js:893
@@ -2143,6 +2143,7 @@ msgstr "Ajouter du CSS"
 msgid "Add Card to Dashboard"
 msgstr "Ajouter la carte au tableau de bord"
 
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:34
 #: frappe/public/js/frappe/views/reports/query_report.js:285
 #: frappe/public/js/frappe/views/reports/query_report.js:1432
 msgid "Add Chart to Dashboard"
@@ -2392,7 +2393,7 @@ msgstr "Ajouter une valeur..."
 msgid "Add a variable"
 msgstr "Ajouter une variable"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:279
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:280
 #, python-brace-format
 msgid "Add a {0} Chart"
 msgstr "Ajouter un graphique pour {0}"
@@ -2808,7 +2809,7 @@ msgstr "Un champ agrégé est obligatoire pour créer une carte statistique"
 #. Card'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:399
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:400
 msgid "Aggregate Function Based On"
 msgstr "Fonction agrégée sur la base de"
 
@@ -2826,7 +2827,7 @@ msgstr "Alerte"
 msgid "Alert dismissed"
 msgstr "Alerte ignorée"
 
-#: frappe/database/query.py:2574
+#: frappe/database/query.py:2635
 msgid "Alias must be a string"
 msgstr "L'alias doit être une chaîne de caractères"
 
@@ -4117,7 +4118,7 @@ msgstr "Êtes-vous sûr de vouloir retirer ce contact du groupe d'e-mails ?"
 msgid "Are you sure you want to resend the invitation?"
 msgstr "Êtes-vous sûr de vouloir renvoyer l'invitation ?"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:261
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:262
 msgid "Are you sure you want to reset all customizations?"
 msgstr "Êtes-vous certain·e de vouloir réinitialiser toutes vos personnalisations ?"
 
@@ -5856,7 +5857,7 @@ msgstr "URL de l'incitation à l'action"
 msgid "Cache"
 msgstr "Cache"
 
-#: frappe/sessions.py:34
+#: frappe/sessions.py:35
 msgid "Cache Cleared"
 msgstr "Cache Effacé"
 
@@ -5927,7 +5928,7 @@ msgid "Calls"
 msgstr "Appels"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:151
-#: frappe/public/js/frappe/ui/capture.js:340
+#: frappe/public/js/frappe/ui/capture.js:347
 msgid "Camera"
 msgstr "Caméra"
 
@@ -6332,11 +6333,11 @@ msgstr "Impossible de valider {0}."
 msgid "Cannot update {0}"
 msgstr "Impossible de mettre à jour {0}"
 
-#: frappe/model/db_query.py:1458
+#: frappe/model/db_query.py:1507
 msgid "Cannot use sub-query here."
 msgstr "Impossible d'utiliser une sous-requête ici."
 
-#: frappe/model/db_query.py:1490
+#: frappe/model/db_query.py:1539
 #, python-brace-format
 msgid "Cannot use {0} in order/group by"
 msgstr "Il n'est pas possible d'utiliser {0} pour ordonner/grouper"
@@ -6354,7 +6355,7 @@ msgstr "Canevas"
 msgid "Capitalization doesn't help very much."
 msgstr "La capitalisation ne contribue pas beaucoup."
 
-#: frappe/public/js/frappe/ui/capture.js:300
+#: frappe/public/js/frappe/ui/capture.js:307
 msgid "Capture"
 msgstr "Capture"
 
@@ -6561,16 +6562,16 @@ msgstr "Canal"
 #. Label of the chart (Link) field in DocType 'Dashboard Chart Link'
 #: frappe/desk/doctype/dashboard_chart_link/dashboard_chart_link.json
 #: frappe/desk/doctype/workspace/workspace.py:172
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:299
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:300
 msgid "Chart"
 msgstr "Graphique"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:439
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:440
 msgid "Chart Color"
 msgstr "Couleur du graphique"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:338
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:387
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:339
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:388
 msgid "Chart Config"
 msgstr "Configuration du graphique"
 
@@ -6579,7 +6580,7 @@ msgstr "Configuration du graphique"
 msgid "Chart Configuration"
 msgstr "Configuration du graphique"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:319
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:320
 msgid "Chart Label"
 msgstr "Libellé du graphique"
 
@@ -6612,8 +6613,8 @@ msgstr "Source du graphique"
 
 #. Label of the chart_type (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:329
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:428
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:330
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:429
 #: frappe/public/js/frappe/views/reports/report_view.js:602
 msgid "Chart Type"
 msgstr "Type de graphique"
@@ -6664,6 +6665,10 @@ msgstr "Checklist"
 #, python-brace-format
 msgid "Check the Error Log for more information: {0}"
 msgstr "Vérifiez le journal d'erreurs pour plus d'informations: {0}"
+
+#: frappe/core/page/dashboard_view/dashboard_view.js:83
+msgid "Check the link, or open one from the dashboard list."
+msgstr "Vérifiez le lien ou ouvrez-en un depuis la liste du tableau de bord."
 
 #. Description of the 'Evaluate as Expression' (Check) field in DocType
 #. 'Workflow Document State'
@@ -6756,7 +6761,7 @@ msgstr "La table enfant {0} pour le champ {1} doit être virtuelle"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents."
 
-#: frappe/database/query.py:1262
+#: frappe/database/query.py:1280
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un tuple."
@@ -6778,7 +6783,7 @@ msgstr "Choisissez une couleur"
 msgid "Choose a starting point for your print format."
 msgstr "Choisissez un point de départ pour votre format d'impression."
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:284
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:285
 msgid "Choose an existing chart or create a new chart"
 msgstr "Sélectionnez un graphique existant ou créez un nouveau graphique"
 
@@ -6920,7 +6925,7 @@ msgstr "Effacer les filtres pour voir tous les enregistrements."
 msgid "Clearing end date, as it cannot be in the past for published pages."
 msgstr "Réinitialisation de la date de fin, car les pages ne peuvent pas être publiées dans le passé."
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:200
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:201
 msgid "Click Customize to add your first widget."
 msgstr "Cliquez sur Personnaliser pour ajouter votre premier widget."
 
@@ -7217,7 +7222,7 @@ msgstr "URL de webhook entrant de l'outil de collaboration"
 
 #: frappe/public/js/frappe/form/form_tour.js:339
 #: frappe/public/js/frappe/form/grid_row_form.js:51
-#: frappe/public/js/frappe/widgets/base_widget.js:168
+#: frappe/public/js/frappe/widgets/base_widget.js:170
 msgid "Collapse"
 msgstr "Réduire"
 
@@ -8257,6 +8262,11 @@ msgstr "Impossible de se connecter au serveur de messagerie sortant"
 msgid "Could not convert this print format"
 msgstr "Impossible de convertir ce format d'impression"
 
+#: frappe/public/js/frappe/widgets/chart_widget.js:177
+#, python-brace-format
+msgid "Could not draw this chart: {0}"
+msgstr "Impossible de dessiner ce graphique : {0}"
+
 #: frappe/model/document.py:1729
 #, python-brace-format
 msgid "Could not find {0}"
@@ -8300,7 +8310,7 @@ msgstr "Impossible d'ouvrir le gestionnaire de dock. Veuillez actualiser la page
 msgid "Could not open the sidebar editor. Please refresh the page."
 msgstr "Impossible d'ouvrir l'éditeur de barre latérale. Veuillez actualiser la page."
 
-#: frappe/database/query.py:1165
+#: frappe/database/query.py:1183
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Impossible d'analyser le champ : {0}"
@@ -8670,7 +8680,7 @@ msgstr "Champ personnalisé {0} créé dans le type de document {1}"
 #: frappe/model/__init__.py:150
 #: frappe/model/meta.py:52
 #: frappe/public/js/frappe/model/model.js:128
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:484
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:485
 msgid "Created On"
 msgstr "Créé le"
 
@@ -9156,7 +9166,7 @@ msgstr "Personnalisations pour <b>{0}</b> exportées vers: <br> {1}"
 #: frappe/printing/page/print/print.js:198
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
 #: frappe/public/js/frappe/form/toolbar.js:729
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:202
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:203
 #: frappe/website/sidebar/website/website.json
 msgid "Customize"
 msgstr "Personnaliser"
@@ -9356,7 +9366,8 @@ msgstr "Thème sombre"
 #. Option for the 'View' (Select) field in DocType 'Workspace Sidebar Item'
 #: frappe/build/sidebar/build/build.json
 #: frappe/build/workspace/build/build.json
-#: frappe/core/page/dashboard_view/dashboard_view.js:10
+#: frappe/core/page/dashboard_view/dashboard_view.js:78
+#: frappe/core/page/dashboard_view/dashboard_view.js:133
 #: frappe/desk/doctype/dashboard/dashboard.json
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/sidebar_item/sidebar_item.json
@@ -9392,6 +9403,10 @@ msgstr "Lien du graphique du tableau de bord"
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
 msgid "Dashboard Chart Source"
 msgstr "Source du graphique du tableau de bord"
+
+#: frappe/core/page/dashboard_view/dashboard_view.js:86
+msgid "Dashboard List"
+msgstr "Liste du tableau de bord"
 
 #. Name of a role
 #: frappe/desk/doctype/dashboard/dashboard.json
@@ -9621,7 +9636,7 @@ msgstr "Format de Date"
 #. Label of the section_break_dfrx (Section Break) field in DocType 'Audit
 #. Trail'
 #: frappe/core/doctype/audit_trail/audit_trail.json
-#: frappe/public/js/frappe/widgets/chart_widget.js:265
+#: frappe/public/js/frappe/widgets/chart_widget.js:364
 msgid "Date Range"
 msgstr "Intervalle de Date"
 
@@ -11665,7 +11680,7 @@ msgstr "Types de documents et autorisations"
 msgid "Document Unlocked"
 msgstr "Document déverouillé"
 
-#: frappe/database/query.py:605
+#: frappe/database/query.py:617
 msgid "Document cannot be used as a filter value"
 msgstr "Le document ne peut pas être utilisé comme valeur de filtre"
 
@@ -12239,7 +12254,7 @@ msgstr "Chaque ligne mappe un champ d'un (Settings) doctype unique pour l'affich
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
-#: frappe/core/page/dashboard_view/dashboard_view.js:166
+#: frappe/core/page/dashboard_view/dashboard_view.js:302
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:32
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:51
 #: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:347
@@ -12258,7 +12273,8 @@ msgstr "Chaque ligne mappe un champ d'un (Settings) doctype unique pour l'affich
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:77
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:90
 #: frappe/public/js/frappe/widgets/base_widget.js:66
-#: frappe/public/js/frappe/widgets/chart_widget.js:330
+#: frappe/public/js/frappe/widgets/chart_widget.js:214
+#: frappe/public/js/frappe/widgets/chart_widget.js:429
 #: frappe/public/js/frappe/widgets/number_card_widget.js:375
 #: frappe/templates/discussions/reply_card.html:29
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
@@ -12908,7 +12924,7 @@ msgstr "Vide"
 msgid "Empty Typst block"
 msgstr "Bloc Typst vide"
 
-#: frappe/database/query.py:2578
+#: frappe/database/query.py:2639
 msgid "Empty alias is not allowed"
 msgstr "Un alias vide n'est pas autorisé"
 
@@ -12920,7 +12936,7 @@ msgstr "Canevas vide. Glissez et déposez des champs pour construire depuis zér
 msgid "Empty column"
 msgstr "Colonne vide"
 
-#: frappe/database/query.py:2519
+#: frappe/database/query.py:2580
 msgid "Empty string arguments are not allowed"
 msgstr "Les arguments de chaîne vide ne sont pas autorisés"
 
@@ -13539,7 +13555,7 @@ msgstr "Erreur à la ligne {0}"
 msgid "Error in {0}.get_list: {1}"
 msgstr "Erreur dans {0}.get_list : {1}"
 
-#: frappe/database/query.py:480
+#: frappe/database/query.py:492
 #, python-brace-format
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Erreur lors de l'analyse des filtres imbriqués : {0}. {1}"
@@ -13842,7 +13858,7 @@ msgstr "Exécutif"
 msgid "Exhausted"
 msgstr "Épuisé"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:293
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:294
 msgid "Existing Chart"
 msgstr "Graphique existant"
 
@@ -13855,7 +13871,7 @@ msgid "Existing Gravatar URLs may still be stored on User, Contact, and Lead rec
 msgstr "Des URLs Gravatar existantes peuvent encore être enregistrées dans les fiches Utilisateur, Contact et Prospect. Voulez-vous supprimer ces URLs maintenant ?"
 
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:235
-#: frappe/public/js/frappe/widgets/base_widget.js:168
+#: frappe/public/js/frappe/widgets/base_widget.js:170
 msgid "Expand"
 msgstr "Etendre"
 
@@ -13879,7 +13895,7 @@ msgstr "Développer/Réduire"
 msgid "Expanded results in search bar"
 msgstr "Résultats étendus dans la barre de recherche"
 
-#: frappe/database/query.py:812
+#: frappe/database/query.py:830
 #, python-brace-format
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Opérateur 'and' ou 'or' attendu, trouvé : {0}"
@@ -13959,7 +13975,7 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/public/js/frappe/data_import/data_exporter.js:264
 #: frappe/public/js/frappe/views/reports/query_report.js:2094
 #: frappe/public/js/frappe/views/reports/report_view.js:1776
-#: frappe/public/js/frappe/widgets/chart_widget.js:346
+#: frappe/public/js/frappe/widgets/chart_widget.js:445
 msgid "Export"
 msgstr "Exporter"
 
@@ -14728,11 +14744,11 @@ msgstr "Champs à choix multiples"
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type de document Fichier"
 
-#: frappe/model/db_query.py:174
+#: frappe/model/db_query.py:182
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Le paramètres 'champs' doit être une liste ou un tuple lorsque l'option as_list est activée."
 
-#: frappe/database/query.py:1211
+#: frappe/database/query.py:1229
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Les champs doivent être une chaîne, une liste, un tuple, un champ pypika ou une fonction pypika"
 
@@ -14932,12 +14948,12 @@ msgstr "Nom du filtre"
 msgid "Filter Values"
 msgstr "Valeurs du filtre"
 
-#: frappe/database/query.py:818
+#: frappe/database/query.py:836
 #, python-brace-format
 msgid "Filter condition missing after operator: {0}"
 msgstr "Condition de filtre manquante après l'opérateur : {0}"
 
-#: frappe/database/query.py:905
+#: frappe/database/query.py:923
 #, python-brace-format
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr "Les champs de filtre ont une notation de backtick invalide : {0}"
@@ -15854,7 +15870,7 @@ msgstr "Image en pleine taille"
 #. Label of the function (Select) field in DocType 'Number Card'
 #. Label of the report_function (Select) field in DocType 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:343
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:344
 #: frappe/public/js/frappe/views/reports/query_report.js:321
 #: frappe/public/js/frappe/widgets/widget_dialog.js:807
 msgid "Function"
@@ -15869,7 +15885,7 @@ msgstr "Fonction basée sur"
 msgid "Function {0} is not whitelisted."
 msgstr "La fonction {0} n'est pas en liste blanche (whitelist)"
 
-#: frappe/database/query.py:2422
+#: frappe/database/query.py:2483
 #, python-brace-format
 msgid "Function {0} requires arguments but none were provided"
 msgstr "La fonction {0} nécessite des arguments mais aucun n'a été fourni"
@@ -16528,13 +16544,13 @@ msgstr "Grouper"
 
 #. Label of the group_by_based_on (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:410
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:411
 msgid "Group By Based On"
 msgstr "Grouper sur la base de"
 
 #. Label of the group_by_type (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:392
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:393
 msgid "Group By Type"
 msgstr "Grouper par type"
 
@@ -16542,7 +16558,7 @@ msgstr "Grouper par type"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Le champ 'Grouper' est obligatoire pour créer un graphique du tableau de bord"
 
-#: frappe/database/query.py:1456
+#: frappe/database/query.py:1516
 msgid "Group By must be a string"
 msgstr "Group By doit être une chaîne"
 
@@ -17020,7 +17036,7 @@ msgstr "Les colonnes masquées incluent : <br> {0}"
 #: frappe/public/js/frappe/ui/sidebar/arrangement_editor.js:127
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:252
 #: frappe/public/js/frappe/widgets/base_widget.js:48
-#: frappe/public/js/frappe/widgets/base_widget.js:187
+#: frappe/public/js/frappe/widgets/base_widget.js:189
 #: frappe/public/js/layout_builder/components/FieldRow.vue:96
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:177
 msgid "Hide"
@@ -17824,9 +17840,9 @@ msgstr "Applications ignorées"
 msgid "Illegal Document Status for {0}"
 msgstr "Statut de document non autorisé pour {0}"
 
-#: frappe/model/db_query.py:624
-#: frappe/model/db_query.py:627
-#: frappe/model/db_query.py:1444
+#: frappe/model/db_query.py:666
+#: frappe/model/db_query.py:669
+#: frappe/model/db_query.py:1493
 msgid "Illegal SQL Query"
 msgstr "Requête SQL illégale"
 
@@ -18637,7 +18653,7 @@ msgstr "Instructions"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
 
-#: frappe/database/query.py:1518
+#: frappe/database/query.py:1578
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "Vous n'avez pas les autorisations suffisantes pour accéder au document {0}"
@@ -18849,9 +18865,9 @@ msgstr "Nom du champ invalide"
 msgid "Invalid File URL"
 msgstr "URL de fichier invalide"
 
-#: frappe/database/query.py:907
-#: frappe/database/query.py:934
-#: frappe/database/query.py:944
+#: frappe/database/query.py:925
+#: frappe/database/query.py:952
+#: frappe/database/query.py:962
 msgid "Invalid Filter"
 msgstr "Filtre invalide"
 
@@ -19022,7 +19038,7 @@ msgstr "Function d'agrégation invalide"
 msgid "Invalid aggregate function: {0}"
 msgstr "Fonction d'agrégation invalide : {0}"
 
-#: frappe/database/query.py:2584
+#: frappe/database/query.py:2645
 #, python-brace-format
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple."
@@ -19031,13 +19047,13 @@ msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple.
 msgid "Invalid app"
 msgstr "Application invalide"
 
-#: frappe/database/query.py:2545
-#: frappe/database/query.py:2561
+#: frappe/database/query.py:2606
+#: frappe/database/query.py:2622
 #, python-brace-format
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Format d'argument invalide : {0}. Seules les chaînes littérales entre guillemets ou les noms de champs simples sont autorisés."
 
-#: frappe/database/query.py:2508
+#: frappe/database/query.py:2569
 #, python-brace-format
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnaires et None sont autorisés."
@@ -19046,7 +19062,7 @@ msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnair
 msgid "Invalid backup path"
 msgstr "Chemin de sauvegarde invalide"
 
-#: frappe/database/query.py:941
+#: frappe/database/query.py:959
 #, python-brace-format
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, chiffres et underscores sont autorisés."
@@ -19056,7 +19072,7 @@ msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, ch
 msgid "Invalid column"
 msgstr "Colonne incorrecte"
 
-#: frappe/database/query.py:841
+#: frappe/database/query.py:859
 #, python-brace-format
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
@@ -19065,7 +19081,7 @@ msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
 msgid "Invalid credentials, try again."
 msgstr "Identifiants incorrects, veuillez réessayer."
 
-#: frappe/database/query.py:1502
+#: frappe/database/query.py:1562
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Direction invalide dans Order By : {0}. Doit être 'ASC' ou 'DESC'."
@@ -19095,12 +19111,12 @@ msgstr "Expression invalide dans le filtre {0}"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "Expression invalide dans le filtre {0} ({1})"
 
-#: frappe/database/query.py:2311
+#: frappe/database/query.py:2372
 #, python-brace-format
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent être simples, entre backticks, qualifiés par table, avec alias, ou '*'."
 
-#: frappe/database/query.py:1442
+#: frappe/database/query.py:1502
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
@@ -19110,7 +19126,7 @@ msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.f
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
 
-#: frappe/database/query.py:1270
+#: frappe/database/query.py:1288
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Type de champ invalide : {0}"
@@ -19125,12 +19141,12 @@ msgstr "Champ invalide '{0}' dans nom automatique"
 msgid "Invalid file path: {0}"
 msgstr "Chemin de fichier invalide : {0}"
 
-#: frappe/database/query.py:824
+#: frappe/database/query.py:842
 #, python-brace-format
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr "Condition de filtre invalide : {0}. Liste ou tuple attendu."
 
-#: frappe/database/query.py:931
+#: frappe/database/query.py:949
 #, python-brace-format
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr "Format de champ de filtre invalide : {0}. Utilisez 'fieldname' ou 'link_fieldname.target_fieldname'."
@@ -19145,7 +19161,7 @@ msgstr "Filtre invalide: {0}"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "Format invalide. Les formats pris en charge sont {0}"
 
-#: frappe/database/query.py:2428
+#: frappe/database/query.py:2489
 #, python-brace-format
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Type d'argument de fonction invalide : {0}. Seuls les chaînes, nombres, listes et None sont autorisés."
@@ -19174,7 +19190,7 @@ msgstr "Masque de numérotation invalide {}: point (.) manquant"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Série de nommage invalide {} : le point (.) est manquant avant les espaces réservés numériques. Veuillez utiliser un format comme <b>ABCD.#####</b>."
 
-#: frappe/database/query.py:2500
+#: frappe/database/query.py:2561
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Expression imbriquée invalide : le dictionnaire doit représenter une fonction ou un opérateur"
 
@@ -19203,12 +19219,12 @@ msgstr "Corps de requête invalide"
 msgid "Invalid role"
 msgstr "Rôle invalide"
 
-#: frappe/database/query.py:881
+#: frappe/database/query.py:899
 #, python-brace-format
 msgid "Invalid simple filter format: {0}"
 msgstr "Format de filtre simple invalide : {0}"
 
-#: frappe/database/query.py:801
+#: frappe/database/query.py:819
 #, python-brace-format
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attendu."
@@ -19254,7 +19270,7 @@ msgstr "Version de wkhtmltopdf invalide"
 msgid "Invalid {0} condition"
 msgstr "Condition {0} invalide"
 
-#: frappe/database/query.py:2388
+#: frappe/database/query.py:2449
 #, python-brace-format
 msgid "Invalid {0} dictionary format"
 msgstr "Format de dictionnaire {0} invalide"
@@ -19629,6 +19645,16 @@ msgstr "Est virtuel"
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Is standard"
 msgstr "Est standard"
+
+#: frappe/utils/island.py:47
+#, python-brace-format
+msgid "Island \"{0}\" is not declared. Add it to ui_islands in the hooks.py of the app."
+msgstr "L'île « {0} » n'est pas déclarée. Ajoutez-la à ui_islands dans le fichier hooks.py de l'application."
+
+#: frappe/utils/island.py:55
+#, python-brace-format
+msgid "Island \"{0}\" points at bundle \"{1}\", but \"{2}\" is not in assets.json. Build the app that ships it."
+msgstr "L'île « {0} » pointe vers le bundle « {1} », mais « {2} » n'est pas présent dans assets.json. Reconstruisez l'application qui l'inclut."
 
 #: frappe/templates/emails/verification_code.html:3
 msgid "It expires in 1 minute."
@@ -20408,7 +20434,7 @@ msgid "Last Modified Date"
 msgstr "Date de Dernière Modification"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:261
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:485
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:486
 msgid "Last Modified On"
 msgstr "Dernière modification le"
 
@@ -20515,7 +20541,7 @@ msgstr "Année dernière"
 msgid "Last name is required."
 msgstr "Le nom est obligatoire."
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:819
+#: frappe/public/js/frappe/widgets/chart_widget.js:920
 #, python-brace-format
 msgid "Last synced {0}"
 msgstr "Dernière synchronisation: {0}"
@@ -20697,7 +20723,7 @@ msgstr "La longueur du tableau de données transmis est supérieure à la valeur
 msgid "Length of {0} should be between 1 and 1000"
 msgstr "Longueur de {0} doit être comprise entre 1 et 1000"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:805
+#: frappe/public/js/frappe/widgets/chart_widget.js:906
 msgid "Less"
 msgstr "Moins"
 
@@ -20921,7 +20947,7 @@ msgstr "Aime"
 msgid "Limit"
 msgstr "Limite"
 
-#: frappe/database/query.py:308
+#: frappe/database/query.py:317
 msgid "Limit must be a non-negative integer"
 msgstr "La limite doit être un entier non négatif"
 
@@ -21340,7 +21366,7 @@ msgstr "Chargement de l'aperçu..."
 #: frappe/public/js/frappe/views/reports/tabulator.js:272
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/summary_card_render.js:218
 #: frappe/public/js/frappe/views/workspace/workspace.js:681
-#: frappe/public/js/frappe/widgets/chart_widget.js:62
+#: frappe/public/js/frappe/widgets/chart_widget.js:66
 #: frappe/public/js/frappe/widgets/number_card_widget.js:193
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:129
 msgid "Loading..."
@@ -22837,7 +22863,7 @@ msgstr "Tous les mois le {0} {1}"
 #: frappe/public/js/frappe/ui/toolbar/search.js:972
 #: frappe/public/js/frappe/ui/toolbar/search.js:988
 #: frappe/public/js/frappe/ui/toolbar/search.js:1038
-#: frappe/public/js/frappe/widgets/chart_widget.js:806
+#: frappe/public/js/frappe/widgets/chart_widget.js:907
 #: frappe/templates/includes/list/list.html:27
 #: frappe/templates/includes/search_template.html:13
 msgid "More"
@@ -23263,7 +23289,7 @@ msgstr "Le rôle Gestionnaire d'espace de travail est requis pour modifier les e
 msgid "Negative Value"
 msgstr "Valeur négative"
 
-#: frappe/database/query.py:793
+#: frappe/database/query.py:811
 msgid "Nested filters must be provided as a list or tuple."
 msgstr "Les filtres imbriqués doivent être fournis sous forme de liste ou de tuple."
 
@@ -23290,7 +23316,7 @@ msgstr "Jamais"
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/core/doctype/success_action/success_action.js:57
 #: frappe/core/doctype/version/version.py:244
-#: frappe/core/page/dashboard_view/dashboard_view.js:170
+#: frappe/core/page/dashboard_view/dashboard_view.js:306
 #: frappe/desk/doctype/sidebar_item/sidebar_item.json
 #: frappe/desk/doctype/todo/todo.js:46
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
@@ -23316,7 +23342,7 @@ msgstr "Nouvelle activité"
 msgid "New Address"
 msgstr "Nouvelle adresse"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:289
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:290
 #: frappe/public/js/frappe/widgets/widget_dialog.js:60
 msgid "New Chart"
 msgstr "Nouveau graphique"
@@ -23777,7 +23803,7 @@ msgstr "Ne pas copier la valeur de ce champ lors d'une copie du document"
 #: frappe/public/js/frappe/form/multi_select_dialog.js:225
 #: frappe/public/js/frappe/utils/datatable.js:10
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/summary_card_render.js:205
-#: frappe/public/js/frappe/widgets/chart_widget.js:69
+#: frappe/public/js/frappe/widgets/chart_widget.js:73
 msgid "No Data"
 msgstr "Aucune donnée"
 
@@ -23811,7 +23837,7 @@ msgstr "Aucun Email"
 msgid "No Entry for the User {0} found within LDAP!"
 msgstr "Aucune entrée pour l'utilisateur {0} n'a été trouvée dans LDAP!"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:438
+#: frappe/public/js/frappe/widgets/chart_widget.js:537
 msgid "No Filters Set"
 msgstr "Aucun filtre défini"
 
@@ -23828,7 +23854,7 @@ msgstr "Aucun contenu HTML pour l'instant."
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "Aucun dossier IMAP n'a été trouvé sur le serveur. Veuillez vérifier les paramètres du compte e-mail et vous assurer que la boîte aux lettres contient des dossiers."
 
-#: frappe/public/js/frappe/ui/capture.js:268
+#: frappe/public/js/frappe/ui/capture.js:275
 msgid "No Images"
 msgstr "Pas d'images"
 
@@ -24004,7 +24030,7 @@ msgstr "Aucun changement à synchroniser"
 msgid "No changes to update"
 msgstr "Aucun changement à signaler"
 
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:199
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:200
 msgid "No charts or cards yet"
 msgstr "Aucun graphique ou carte pour le moment"
 
@@ -24032,6 +24058,11 @@ msgstr "Aucun contacts liés à ce document"
 #, python-brace-format
 msgid "No currency fields in {0}"
 msgstr "Aucun champ de devise dans {0}"
+
+#: frappe/core/page/dashboard_view/dashboard_view.js:82
+#, python-brace-format
+msgid "No dashboard named {0}"
+msgstr "Aucun tableau de bord nommé {0}"
 
 #: frappe/desk/query_report.py:487
 msgid "No data to export"
@@ -24228,7 +24259,7 @@ msgid "No permission to '{0}' {1}"
 msgstr "Aucune autorisation pour '{0}' {1}"
 
 #: frappe/desk/doctype/summary_card/summary_card.py:414
-#: frappe/model/db_query.py:1232
+#: frappe/model/db_query.py:1281
 #, python-brace-format
 msgid "No permission to read {0}"
 msgstr "Pas d'autorisation pour lire {0}"
@@ -25018,7 +25049,7 @@ msgstr "Nombre d'événements"
 
 #. Label of the number_of_groups (Int) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:417
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:418
 msgid "Number of Groups"
 msgstr "Nombre de groupes"
 
@@ -25242,7 +25273,7 @@ msgstr "Offset X"
 msgid "Offset Y"
 msgstr "Offset Y"
 
-#: frappe/database/query.py:313
+#: frappe/database/query.py:322
 msgid "Offset must be a non-negative integer"
 msgstr "Le décalage doit être un entier non négatif"
 
@@ -25786,7 +25817,7 @@ msgstr "Opération"
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
 
-#: frappe/database/query.py:2455
+#: frappe/database/query.py:2516
 #, python-brace-format
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "L'opérateur {0} nécessite exactement 2 arguments (opérandes gauche et droit)"
@@ -25917,7 +25948,7 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Commande"
 
-#: frappe/database/query.py:1472
+#: frappe/database/query.py:1532
 msgid "Order By must be a string"
 msgstr "Order By doit être une chaîne"
 
@@ -26803,8 +26834,8 @@ msgstr "Validez-vous la suppression du document {0} ?"
 msgid "Permission"
 msgstr "Permission"
 
-#: frappe/database/query.py:1079
-#: frappe/database/query.py:1517
+#: frappe/database/query.py:1097
+#: frappe/database/query.py:1577
 #: frappe/desk/doctype/workspace/workspace.py:204
 msgid "Permission Error"
 msgstr "Erreur d'autorisation"
@@ -27501,7 +27532,7 @@ msgstr "Veuillez sélectionner un filtre de dates valide"
 msgid "Please select applicable Doctypes"
 msgstr "Veuillez sélectionner les types de document concernés"
 
-#: frappe/model/db_query.py:1485
+#: frappe/model/db_query.py:1534
 #, python-brace-format
 msgid "Please select atleast 1 column from {0} to sort/group"
 msgstr "Veuillez sélectionner au moins 1 colonne de {0} pour trier / grouper"
@@ -27875,7 +27906,7 @@ msgstr "Appuyer sur ALT pour accéder aux raccourcis du menu et la barre latéra
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:32
 #: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
-#: frappe/public/js/frappe/ui/capture.js:242
+#: frappe/public/js/frappe/ui/capture.js:249
 #: frappe/public/js/frappe/ui/naming_series.js:48
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:92
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:246
@@ -29282,7 +29313,7 @@ msgstr "Rediriger vers cette URL après une confirmation réussie"
 msgid "Redirects"
 msgstr "Redirections"
 
-#: frappe/sessions.py:152
+#: frappe/sessions.py:153
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "Le serveur de cache Redis ne fonctionne pas. Veuillez contacter l'administrateur / le support technique"
 
@@ -29564,12 +29595,12 @@ msgstr "Référent"
 #: frappe/public/js/frappe/list/base_list.js:82
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2038
-#: frappe/public/js/frappe/widgets/chart_widget.js:322
+#: frappe/public/js/frappe/widgets/chart_widget.js:421
 #: frappe/public/js/frappe/widgets/number_card_widget.js:368
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: frappe/core/page/dashboard_view/dashboard_view.js:174
+#: frappe/core/page/dashboard_view/dashboard_view.js:310
 msgid "Refresh All"
 msgstr "Tout rafraîchir"
 
@@ -29727,6 +29758,7 @@ msgstr "URL d'image distante"
 #: frappe/core/doctype/role/role.js:221
 #: frappe/core/doctype/role/role.js:626
 #: frappe/public/js/frappe/file_uploader/FilePreview.vue:70
+#: frappe/public/js/frappe/ui/capture.js:202
 #: frappe/public/js/frappe/ui/catalog/LinkCatalogItem.vue:173
 #: frappe/public/js/frappe/ui/filters/edit_filter.html:4
 #: frappe/public/js/frappe/ui/group_by/group_by.html:4
@@ -30075,6 +30107,10 @@ msgstr "Description du rapport"
 msgid "Report Document Error"
 msgstr "Erreur du rapport"
 
+#: frappe/core/doctype/data_import/data_import.js:400
+msgid "Report Error"
+msgstr "Erreur de rapport"
+
 #. Name of a DocType
 #: frappe/core/doctype/report_filter/report_filter.json
 msgid "Report Filter"
@@ -30392,7 +30428,7 @@ msgstr "Réinitialiser toutes les personnalisations"
 msgid "Reset Changes"
 msgstr "Réinitialiser les changements"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:337
+#: frappe/public/js/frappe/widgets/chart_widget.js:436
 msgid "Reset Chart"
 msgstr "Réinitialiser le graphique"
 
@@ -30657,6 +30693,7 @@ msgstr "Paramètres de rétention"
 msgid "Retry"
 msgstr "Recommencer"
 
+#: frappe/email/doctype/email_queue/email_queue.js:28
 #: frappe/email/doctype/email_queue/email_queue_list.js:47
 msgid "Retry Sending"
 msgstr "Essayer d'envoyer à nouveau"
@@ -31307,7 +31344,7 @@ msgstr "Sortie SQL"
 msgid "SQL Queries"
 msgstr "Requêtes SQL"
 
-#: frappe/database/query.py:2301
+#: frappe/database/query.py:2362
 #, python-brace-format
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "Les fonctions SQL ne sont pas autorisées en tant que chaînes dans SELECT : {0}. Utilisez plutôt la syntaxe dict comme {{'COUNT': '*'}}."
@@ -31444,7 +31481,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/reports/report_view.js:1929
 #: frappe/public/js/frappe/views/workspace/workspace.js:703
 #: frappe/public/js/frappe/views/workspace/workspace.js:954
-#: frappe/public/js/frappe/widgets/base_widget.js:151
+#: frappe/public/js/frappe/widgets/base_widget.js:153
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:133
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:581
@@ -33051,7 +33088,7 @@ msgstr "Sessions"
 #: frappe/core/doctype/data_retention_policy/data_retention_policy.js:178
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:422
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:507
-#: frappe/public/js/frappe/widgets/chart_widget.js:486
+#: frappe/public/js/frappe/widgets/chart_widget.js:585
 #: frappe/website/doctype/web_form/web_form.js:398
 msgid "Set"
 msgstr "Définir"
@@ -33098,7 +33135,7 @@ msgstr "Définir des exclusions"
 msgid "Set Filters"
 msgstr "Définir des filtres"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:475
+#: frappe/public/js/frappe/widgets/chart_widget.js:574
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:105
 #, python-brace-format
 msgid "Set Filters for {0}"
@@ -33570,7 +33607,7 @@ msgstr "Raccourcis"
 #: frappe/public/js/frappe/ui/sidebar/arrangement_editor.js:127
 #: frappe/public/js/frappe/ui/sidebar/dock_manager.js:251
 #: frappe/public/js/frappe/widgets/base_widget.js:48
-#: frappe/public/js/frappe/widgets/base_widget.js:187
+#: frappe/public/js/frappe/widgets/base_widget.js:189
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:116
 msgid "Show"
 msgstr "Afficher"
@@ -35387,7 +35424,7 @@ msgstr "File d'attente de validation"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/form/quick_entry.js:285
 #: frappe/public/js/frappe/form/templates/set_sharing.html:4
-#: frappe/public/js/frappe/ui/capture.js:313
+#: frappe/public/js/frappe/ui/capture.js:320
 #: frappe/public/js/frappe/ui/components/button.js:35
 #: frappe/public/js/frappe/ui/slides.js:426
 #: frappe/website/web_form/request_to_delete_data/request_to_delete_data.json
@@ -35753,7 +35790,7 @@ msgstr "Variables supportées :"
 msgid "Suspend Sending"
 msgstr "Suspendre les envois"
 
-#: frappe/public/js/frappe/ui/capture.js:282
+#: frappe/public/js/frappe/ui/capture.js:289
 msgid "Switch Camera"
 msgstr "Changer de caméra"
 
@@ -35801,7 +35838,7 @@ msgstr "Basculé vers la nouvelle navigation. Rechargement…"
 msgid "Switched to {0}"
 msgstr "Basculé vers {0}"
 
-#: frappe/public/js/frappe/ui/capture.js:287
+#: frappe/public/js/frappe/ui/capture.js:294
 msgid "Switching Camera"
 msgstr "Changer de caméra"
 
@@ -36365,7 +36402,7 @@ msgstr "Lien d'étiquette"
 msgid "Tags"
 msgstr "Étiquettes"
 
-#: frappe/public/js/frappe/ui/capture.js:221
+#: frappe/public/js/frappe/ui/capture.js:228
 msgid "Take Photo"
 msgstr "Prendre une photo"
 
@@ -37815,7 +37852,7 @@ msgstr "Format d'heure"
 
 #. Label of the time_interval (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:377
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:378
 msgid "Time Interval"
 msgstr "Intervalle de temps"
 
@@ -37826,7 +37863,7 @@ msgstr "Séries temporelles"
 
 #. Label of the based_on (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:370
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:371
 msgid "Time Series Based On"
 msgstr "Séries chronologiques basées sur"
 
@@ -37948,7 +37985,7 @@ msgstr "Séries chronologiques"
 #. Label of the timespan (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/public/js/frappe/ui/filters/filter.js:28
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:350
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:351
 msgid "Timespan"
 msgstr "Période"
 
@@ -38462,7 +38499,7 @@ msgstr "Total des utilisateurs activés"
 msgid "Total Errors (last 1 day)"
 msgstr "Erreurs totales (sur les dernières 24h)"
 
-#: frappe/public/js/frappe/ui/capture.js:265
+#: frappe/public/js/frappe/ui/capture.js:272
 msgid "Total Images"
 msgstr "Total des images"
 
@@ -39133,7 +39170,7 @@ msgstr "Impossible de trouver le type de document {0}"
 msgid "Unable to load attachments."
 msgstr "Impossible de charger les pièces jointes."
 
-#: frappe/public/js/frappe/ui/capture.js:345
+#: frappe/public/js/frappe/ui/capture.js:352
 msgid "Unable to load camera."
 msgstr "Impossible de charger la caméra."
 
@@ -39374,12 +39411,12 @@ msgstr "Désabonné de la newsletter"
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
 
-#: frappe/database/query.py:1255
+#: frappe/database/query.py:1273
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Fonction ou opérateur non pris en charge : {0}"
 
-#: frappe/database/query.py:2391
+#: frappe/database/query.py:2452
 #, python-brace-format
 msgid "Unsupported {0}: {1}"
 msgstr "{0} non pris en charge : {1}"
@@ -39774,7 +39811,7 @@ msgstr "Utiliser un identifiant de boîte mail différent"
 msgid "Use if the default settings don't seem to detect your data correctly"
 msgstr "Utilisez-le si les paramètres par défaut ne semblent pas détecter vos données correctement"
 
-#: frappe/model/db_query.py:594
+#: frappe/model/db_query.py:636
 msgid "Use of sub-query or function is restricted"
 msgstr "L'utilisation de la sous-requête ou de la fonction est restreinte"
 
@@ -40219,7 +40256,7 @@ msgstr "Emprunt d'identité : {0} s'est connecté⋅e en tant que {1}"
 msgid "User {0} is disabled"
 msgstr "Utilisateur {0} est désactivé"
 
-#: frappe/sessions.py:250
+#: frappe/sessions.py:252
 #, python-brace-format
 msgid "User {0} is disabled. Please contact your System Manager."
 msgstr "L'utilisateur {0} est désactivé. Veuillez contacter votre responsable système."
@@ -40385,7 +40422,7 @@ msgstr "Valeur"
 
 #. Label of the value_based_on (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:362
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:363
 msgid "Value Based On"
 msgstr "Valeur basée sur"
 
@@ -42404,12 +42441,12 @@ msgstr "Vous ne disposez pas de suffisamment d'autorisations pour compléter l'a
 msgid "You do not have import permission for {0}"
 msgstr "Vous n'avez pas la permission d'importation pour {0}"
 
-#: frappe/database/query.py:1062
+#: frappe/database/query.py:1080
 #, python-brace-format
 msgid "You do not have permission to access child table field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ de la table enfant : {0}"
 
-#: frappe/database/query.py:1075
+#: frappe/database/query.py:1093
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
@@ -43139,7 +43176,7 @@ msgstr "j"
 msgid "darkgrey"
 msgstr "gris foncé"
 
-#: frappe/core/page/dashboard_view/dashboard_view.js:65
+#: frappe/core/page/dashboard_view/dashboard_view.js:187
 msgid "dashboard"
 msgstr "tableau de bord"
 
@@ -44137,7 +44174,7 @@ msgstr "Calendrier : {0}"
 msgid "{0} Chart"
 msgstr "Graphique : {0}"
 
-#: frappe/core/page/dashboard_view/dashboard_view.js:67
+#: frappe/core/page/dashboard_view/dashboard_view.js:189
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:452
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:453
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:13
@@ -44175,7 +44212,7 @@ msgstr "Aimé par {0}"
 
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:310
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:311
-#: frappe/public/js/frappe/widgets/chart_widget.js:389
+#: frappe/public/js/frappe/widgets/chart_widget.js:488
 #: frappe/www/portal.html:8
 #, python-brace-format
 msgid "{0} List"
@@ -44227,7 +44264,7 @@ msgstr "Planning {0}"
 msgid "{0} Queued Error Logs"
 msgstr "{0} Journaux des erreurs en file d'attente"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:397
+#: frappe/public/js/frappe/widgets/chart_widget.js:496
 #, python-brace-format
 msgid "{0} Report"
 msgstr "Rapport : {0}"
@@ -44567,7 +44604,7 @@ msgstr "{0} a été modifié depuis que vous l'avez ouvert. Rafraîchissez pour 
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "{0} a des enfants mais Est un groupe vaut 0 — le parent doit être un nœud groupe"
 
-#: frappe/database/query.py:1416
+#: frappe/database/query.py:1476
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} a une notation backtick invalide : {1}"

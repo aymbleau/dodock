@@ -1374,6 +1374,17 @@ export function createFlowStore(client, options = {}) {
 		}
 	}
 
+	// Object URL for a stored image attachment, null when the host keeps none or
+	// the file is gone (the badge falls back to the filename); the caller revokes it.
+	async function attachmentPreview(sid, attachmentId) {
+		if (typeof client.attachmentBlob !== "function") return null;
+		try {
+			return URL.createObjectURL(await client.attachmentBlob(sid, attachmentId));
+		} catch {
+			return null;
+		}
+	}
+
 	function detach() {
 		closeStream();
 	}

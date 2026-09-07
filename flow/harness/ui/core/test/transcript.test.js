@@ -55,11 +55,11 @@ test("code references appended by the composer split back out of the text", () =
 
 test("code references appended by the composer split back out of the text", () => {
 	const { body, refs } = splitCodeRefs(
-		"hi\n\n@src/flow/agent/agent.py:10-15\n@/abs/config.py:17"
+		"hi\n\n@src/flow_harness/agent/agent.py:10-15\n@/abs/config.py:17"
 	);
 	assert.equal(body, "hi");
 	assert.deepEqual(refs, [
-		{ path: "src/flow/agent/agent.py", start: 10, end: 15 },
+		{ path: "src/flow_harness/agent/agent.py", start: 10, end: 15 },
 		{ path: "/abs/config.py", start: 17, end: 17 },
 	]);
 	assert.equal(codeRefLabel(refs[0]), "agent.py (10-15)");

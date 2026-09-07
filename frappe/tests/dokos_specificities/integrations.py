@@ -62,10 +62,15 @@ class TestOAuth2ModuleImports(FrappeTestCase):
 class TestDokosClientCredentialsGrant(FrappeTestCase):
 	"""The ``@dokos`` machine-to-machine ``client_credentials`` grant (Dokops Bridge Proxy).
 
-	Upstream supports only authorization_code / refresh_token / password, so any port that
-	rewrites ``validate_grant_type`` will happily drop this branch. It must keep verifying the
-	client secret itself (``authenticate_client`` only *loads* the client, it does not prove
-	secret possession) and bind the issued token to the client's configured service user.
+	Upstream supports only authorization_code / refresh_token, so any port that rewrites
+	``validate_grant_type`` will happily drop this branch. It must keep verifying the client
+	secret itself and bind the issued token to the client's configured service user.
+
+	Since the #42501 port, ``authenticate_client`` *does* verify the secret — but only for
+	confidential clients; a public client (``token_endpoint_auth_method == "None"``) is waved
+	through unauthenticated. So "authenticate_client already checks the secret" is not a reason
+	to drop the check here, and ``test_authenticate_client_does_not_cover_public_clients``
+	fails the moment that stops being true.
 	"""
 
 	def test_grant_accepts_correct_secret_and_binds_service_user(self):
@@ -108,6 +113,30 @@ class TestDokosClientCredentialsGrant(FrappeTestCase):
 			),
 			"client_credentials must not be granted when the client has no service user bound.",
 		)
+
+	def test_authenticate_client_does_not_cover_public_clients(self):
+		"""The rationale for the @dokos secret check: public clients skip authenticate_client's.
+
+		``authenticate_client`` short-circuits ``verify_client_secret`` for public clients, so a
+		public client reaches ``validate_grant_type`` without ever proving secret possession.
+		If this ever starts failing, upstream has taken over the check — revisit the @dokos
+		block in ``frappe/oauth.py`` rather than assuming it is redundant.
+		"""
+		validator = OAuthWebRequestValidator()
+		public_client = frappe._dict(
+			token_endpoint_auth_method="None",
+			is_public_client=lambda: True,
+			client_secret="s3cret",
+			as_dict=lambda: {},
+		)
+		request = frappe._dict(client_id="dokops-bridge", client_secret=None, client=None)
+
+		with patch("frappe.get_cached_doc", return_value=public_client):
+			self.assertTrue(
+				validator.authenticate_client(request),
+				"authenticate_client must still let a public client through without a secret — "
+				"which is exactly why the @dokos client_credentials branch verifies it itself.",
+			)
 
 
 class TestOAuthBearerTokenHashing(FrappeTestCase):

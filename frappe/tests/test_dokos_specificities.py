@@ -604,6 +604,20 @@ DocType JSON permission grants (link-target `select` port, upstream #42018/#4201
   its own diff, taken in isolation, is purely additive (a new permission dict + row_format +
   the modified timestamp). Fixed by re-applying only that additive diff onto the fork's
   pre-port file state.
+
+Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat log)
+- AutoRepeat.validate() keeps calling get_reference_title(), and the method exists.        -> HERE (TestDokosAutoRepeatSpecificities)
+  `document_title` is the Auto Repeat DocType's `title_field` and is fork-only: upstream
+  has neither the field nor the method, so a backport that pastes upstream's validate()
+  drops the call and the method together and every Auto Repeat silently loses its title.
+- AutoRepeat keeps the field name `submit_after_creation`; upstream renamed it to          -> HERE (TestDokosAutoRepeatSpecificities)
+  `submit_on_creation`. Following the upstream rename in Python without patching
+  auto_repeat.json makes validate() read an attribute the doc does not carry, and leaves
+  the surviving `# @dokos` line in make_new_document() reading the real field.
+- create_documents() calls add_auto_repeat_log() on BOTH notification branches            -> HERE (TestDokosAutoRepeatSpecificities)
+  (list and single). The `# @dokos` marker on the single-document branch was dropped by
+  the #42609 backport (dokos/dodock!10876) while the list branch kept it, so half the
+  fork's Auto Repeat Log rows stopped being written.
 """
 
 import inspect
@@ -4312,4 +4326,99 @@ class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
 			"@dokos: the forwarded Contact Us email no longer names the real sender's "
 			"address in its body — it is only reachable via the Reply-To header, which "
 			"most mail clients hide and which forwarding drops entirely.",
+		)
+
+
+class TestDokosAutoRepeatSpecificities(FrappeTestCase):
+	"""@dokos: Auto Repeat's fork-only title sync, field name and repeat-log calls.
+
+	Origin: the backport of upstream frappe#42609 ("check reference document permission
+	in auto repeat", dokos/dodock!10876) resolved its conflicts by taking upstream's
+	surrounding context wholesale. That added the intended permission checks but also
+	deleted ``get_reference_title`` (fork-only), renamed
+	``validate_submit_after_creation``/``submit_after_creation`` to upstream's
+	``submit_on_creation`` without touching auto_repeat.json, and dropped the
+	``# @dokos`` ``add_auto_repeat_log(new_docs)`` call from the single-document
+	notification branch.
+	"""
+
+	@staticmethod
+	def _source(func):
+		return textwrap.dedent(inspect.getsource(func))
+
+	def test_document_title_is_the_title_field_and_is_synced(self):
+		from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
+
+		meta = frappe.get_meta("Auto Repeat")
+		self.assertEqual(
+			meta.get_title_field(),
+			"document_title",
+			"@dokos: Auto Repeat's title_field must stay `document_title` — the fork-only "
+			"field that get_reference_title() populates.",
+		)
+		self.assertTrue(
+			hasattr(AutoRepeat, "get_reference_title"),
+			"@dokos: AutoRepeat.get_reference_title() was dropped. Upstream has no such "
+			"method, so an upstream-shaped port deletes it and every Auto Repeat record "
+			"loses its title.",
+		)
+		self.assertIn(
+			"self.get_reference_title()",
+			self._source(AutoRepeat.validate),
+			"@dokos: AutoRepeat.validate() no longer calls get_reference_title(); "
+			"document_title stops being kept in sync with the reference document.",
+		)
+
+		todo = frappe.get_doc(
+			doctype="ToDo", description="dokos auto repeat title sync", assigned_by="Administrator"
+		).insert(ignore_permissions=True)
+		doc = frappe.get_doc(
+			doctype="Auto Repeat",
+			reference_doctype="ToDo",
+			reference_document=todo.name,
+			frequency="Daily",
+			start_date=frappe.utils.today(),
+		)
+		doc.flags.ignore_permissions = True
+		doc.get_reference_title()
+		self.assertEqual(
+			doc.document_title,
+			frappe.db.get_value("ToDo", todo.name, frappe.get_meta("ToDo").get_title_field() or "name"),
+			"@dokos: get_reference_title() no longer copies the reference document's title "
+			"into document_title.",
+		)
+
+	def test_submit_after_creation_field_name_is_not_renamed(self):
+		from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
+
+		self.assertTrue(
+			frappe.get_meta("Auto Repeat").has_field("submit_after_creation"),
+			"@dokos: Auto Repeat still defines `submit_after_creation`, not upstream's `submit_on_creation`.",
+		)
+		self.assertTrue(
+			hasattr(AutoRepeat, "validate_submit_after_creation"),
+			"@dokos: validate_submit_after_creation() was renamed to upstream's "
+			"validate_submit_on_creation().",
+		)
+		for func in (AutoRepeat.validate, AutoRepeat.validate_submit_after_creation):
+			source = self._source(func)
+			self.assertNotIn(
+				"submit_on_creation",
+				source,
+				f"@dokos: {func.__name__}() reads `submit_on_creation`, a field this fork's "
+				"auto_repeat.json does not define — the check silently never fires while "
+				"make_new_document()'s surviving `# @dokos` line still reads "
+				"`submit_after_creation`.",
+			)
+
+	def test_repeat_log_is_written_on_both_notification_branches(self):
+		from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
+
+		source = self._source(AutoRepeat.create_documents)
+		self.assertEqual(
+			source.count("self.add_auto_repeat_log("),
+			2,
+			"@dokos: create_documents() must call add_auto_repeat_log() on BOTH notification "
+			"branches (the list branch and the single-document branch). Dropping either one "
+			"stops half the fork's Auto Repeat Log rows from being written.",
 		)

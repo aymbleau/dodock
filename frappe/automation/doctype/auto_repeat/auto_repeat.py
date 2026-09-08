@@ -85,7 +85,8 @@ class AutoRepeat(Document):
 		self.update_status()
 		self.validate_reference_doctype()
 		self.validate_reference_permission()
-		self.validate_submit_on_creation()
+		self.validate_submit_after_creation()
+		self.get_reference_title()  # @dokos
 		self.validate_dates()
 		self.validate_email_id()
 		self.update_auto_repeat_id()
@@ -155,8 +156,18 @@ class AutoRepeat(Document):
 		):
 			frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
 
-	def validate_submit_on_creation(self):
-		if self.submit_on_creation and not frappe.get_meta(self.reference_doctype).is_submittable:
+	# @dokos: the Auto Repeat title_field is `document_title`; upstream has no such field and
+	# therefore no equivalent method. Keep it, or every Auto Repeat shows up untitled.
+	def get_reference_title(self):
+		title_field = frappe.get_meta(self.reference_doctype).get_title_field() or "name"
+		title = frappe.db.get_value(self.reference_doctype, self.reference_document, title_field)
+		if self.document_title != title:
+			self.document_title = title
+
+	# @dokos: the fork kept the original fieldname `submit_after_creation`; upstream renamed it to
+	# `submit_on_creation`. The JSON, the JS and make_new_document() all use the fork name.
+	def validate_submit_after_creation(self):
+		if self.submit_after_creation and not frappe.get_meta(self.reference_doctype).is_submittable:
 			frappe.throw(
 				_("Cannot enable {0} for a non-submittable doctype").format(
 					frappe.bold(_("Submit on Creation"))
@@ -235,6 +246,7 @@ class AutoRepeat(Document):
 						self.add_auto_repeat_log(new_doc)  # @dokos
 				else:
 					self.send_notification(new_docs)
+					self.add_auto_repeat_log(new_docs)  # @dokos
 		except Exception:
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")

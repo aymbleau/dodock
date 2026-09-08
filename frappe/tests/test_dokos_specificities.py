@@ -1220,6 +1220,33 @@ Background jobs
   and silently undoing the lazy-loading - the same failure shape a third time. No `@dokos`
   marker existed on this before. Restored the lazy-only form + tagged both local imports.
 
+Automation (Auto Repeat)
+- Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
+  `"title_field": "document_title"` and `validate()` calls the fork-only
+  `get_reference_title()` to track the reference document's title. Upstream has neither
+  the field nor the method. The PR #42604 permission port (ft-pr-42604 / MR !10872)
+  rewrote the head of validate() against upstream's copy and, in the hunk that inserted
+  `validate_reference_permission()`, dropped both the call and the method definition
+  (Mode A, untagged). Nothing crashes — every Auto Repeat just renders untitled in list
+  views, link fields and breadcrumbs. Restored + tagged.
+- Auto Repeat's Check field is `submit_after_creation`; upstream renamed it to           -> HERE (TestDokosAutoRepeatSubmitAfterCreation)
+  `submit_on_creation` and the fork did not follow. The JSON, auto_repeat.js
+  (toggle_submit_after_creation), the generated DF.Check annotation and
+  make_new_document()'s `# @dokos` submit line all use the fork name. The same port
+  carried upstream's *context* lines in and renamed validate_submit_after_creation ->
+  validate_submit_on_creation together with its field read (Mode B). `Document` has no
+  `__getattr__`, so `self.submit_on_creation` raises AttributeError — and validate()
+  calls it unconditionally, so *every* Auto Repeat save breaks. Restored + tagged.
+- create_documents() records an `Auto Repeat Log` (a fork-only DocType) on both          -> HERE (TestDokosAutoRepeatLog)
+  notification branches — the per-assignee loop and the single-document `else` — each
+  line tagged `# @dokos`. The same port added upstream's owner-permission guard at the
+  top of that `try:` block and deleted the `else` branch's
+  `self.add_auto_repeat_log(new_docs)` while leaving the loop's copy (Mode A, asymmetric:
+  the branch lost is the common one, taken whenever
+  generate_separate_documents_for_each_assignee is off, so history silently stopped being
+  recorded for ordinary schedules while the marker count still looked nearly right).
+  Restored.
+
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
   wait to 500ms as part of the cy.desk_ready() rollout (#41805), which also converts        cypress/integration/
@@ -1244,6 +1271,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosViewSelectGroupPlaceholder,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
+  automation.py        -> TestDokosAutoRepeatReferenceTitle,
+                          TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog
   background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
@@ -1290,6 +1319,11 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 from frappe.tests.dokos_specificities.auth import (
 	TestDokosSignUpNameContract,
 	TestDokosUpdatePasswordExpiredLink,
+)
+from frappe.tests.dokos_specificities.automation import (
+	TestDokosAutoRepeatLog,
+	TestDokosAutoRepeatReferenceTitle,
+	TestDokosAutoRepeatSubmitAfterCreation,
 )
 from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
 from frappe.tests.dokos_specificities.build_manifests import (
@@ -1419,6 +1453,9 @@ __all__ = [
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoRepeatLog",
+	"TestDokosAutoRepeatReferenceTitle",
+	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",

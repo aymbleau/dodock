@@ -1751,6 +1751,9 @@ def bulk_add_roles(users: str | list, roles: str | list) -> None:
 		)
 	else:
 		_assign_roles(users, roles)
+		frappe.msgprint(
+			_("Roles successfully added to {0} users.").format(len(users)), alert=True, indicator="green"
+		)
 
 
 def _assign_roles(users: list, roles: list) -> None:

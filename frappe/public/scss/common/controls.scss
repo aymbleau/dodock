@@ -622,18 +622,6 @@ button.data-pill {
 	z-index: 1;
 }
 
-//switch
-label.switch-control {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 2rem; // gap-8
-	width: 100%;
-	margin-bottom: 0;
-	padding: 0.25rem 0;
-	cursor: pointer;
-}
-
 .frappe-control[data-fieldtype="Attachment Gallery"] {
 	.attachment-gallery {
 		display: grid;

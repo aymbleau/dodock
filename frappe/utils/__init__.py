@@ -365,8 +365,8 @@ def _get_traceback_sanitizer():
 		"secret",
 		"token",
 		"key",
-		"authorization",
-		"cookie",
+		"pwd",
+		"client_secret",
 	]
 
 	exact_blocklist = ["sid"]

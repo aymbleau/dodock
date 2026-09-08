@@ -135,16 +135,6 @@ class File(Document):
 				)
 			return
 
-		if self.flags.copy_from_existing_file:
-			# Preserve the normal insert lifecycle for hooks and validations, but skip
-			# reprocessing an existing blob that is already referenced by `file_url`.
-			if not self.file_url:
-				frappe.throw(
-					_("File URL is required when copying an existing attachment."),
-					exc=frappe.MandatoryError,
-				)
-			return
-
 		if self.is_remote_file:
 			self.validate_remote_file()
 		else:

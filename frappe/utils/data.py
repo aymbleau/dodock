@@ -1356,7 +1356,8 @@ def _bankers_rounding(num, precision):
 	decimal_part = num - floor_num
 
 	epsilon = 2.0 ** (math.log(num, 2) - 52.0)
-	if abs(decimal_part - 0.5) < epsilon:
+
+	if epsilon < 0.5 and abs(decimal_part - 0.5) < epsilon:
 		num = floor_num if (floor_num % 2 == 0) else floor_num + 1
 	else:
 		num = round(num)

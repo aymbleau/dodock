@@ -17,7 +17,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
-from frappe.utils import add_days, add_months, getdate, nowdate, today
+from frappe.utils import add_days, add_months, getdate, today
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -452,19 +452,7 @@ def make_auto_repeat(**args):
 
 
 def create_user_without_reference_access():
-	"""Return a user who can create an Auto Repeat but cannot access another user's ToDo.
-
-	@dokos: the upstream helper relied on `Accounts User`, an ERPNext role that does not exist on a
-	bare Dodock site. Build a dedicated role instead so the test is self-sufficient, and grant it
-	Auto Repeat access so the reference permission checks are what actually fails.
-	"""
-	role = "_Test Auto Repeat Reference"
-	if not frappe.db.exists("Role", role):
-		frappe.get_doc(doctype="Role", role_name=role, desk_access=1).insert(ignore_permissions=True)
-		add_permission("Auto Repeat", role, ptype="read")
-		update_permission_property("Auto Repeat", role, 0, "create", 1)
-		update_permission_property("Auto Repeat", role, 0, "write", 1)
-
+	"""Return a user who can create an Auto Repeat but cannot access another user's ToDo."""
 	email = "test_auto_repeat_reference@example.com"
 	if not frappe.db.exists("User", email):
 		frappe.get_doc(
@@ -472,7 +460,7 @@ def create_user_without_reference_access():
 			email=email,
 			first_name="Auto Repeat Reference",
 			send_welcome_email=0,
-			roles=[{"role": role}],
+			roles=[{"role": "Accounts User"}],
 		).insert(ignore_permissions=True)
 		frappe.clear_cache(user=email)
 

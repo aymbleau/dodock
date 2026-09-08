@@ -560,303 +560,78 @@ class DocumentsTab extends RoleTab {
 			});
 	}
 
-	remove(row) {
-		return frappe.call({
-			method: "frappe.core.page.permission_manager.permission_manager.remove",
-			args: {
-				doctype: row.parent,
-				role: this.role,
-				permlevel: row.permlevel,
-				if_owner: row.if_owner || 0,
+		frm.add_custom_button(
+			__("Role Permissions Manager"),
+			function () {
+				frappe.route_options = { role: frm.doc.name };
+				frappe.set_route("permission-manager");
 			},
-		});
-	}
-
-	perm_data(values) {
-		const data = {};
-		["if_owner", ...ALL_PERM_FLAGS].forEach((flag) => (data[flag] = values[flag] ? 1 : 0));
-		return data;
-	}
-}
-
-// ============================================================
-// ============================================================
-// ReportsTab & PagesTab — direct lookup on the `roles` child table.
-// ============================================================
-
-class RoleAccessTab extends RoleTab {
-	get_data() {
-		return frappe.db
-			.get_list("Has Role", {
-				filters: { role: this.role, parenttype: this.access_doctype },
-				fields: ["parent"],
-				limit: 0,
-				parent_doctype: this.access_doctype,
-			})
-			.then((rows) => {
-				const names = unique_parents(rows);
-				return this.fetch_records(names);
-			});
-	}
-
-	fetch_records(names) {
-		if (!names.length) return [];
-		return frappe.db.get_list(this.access_doctype, {
-			filters: { name: ["in", names] },
-			fields: this.meta_fields,
-			order_by: "name asc",
-			limit: 0,
-		});
-	}
-
-	name_link_column() {
-		return {
-			label: __(this.label),
-			fieldname: "name",
-			type: "link",
-			route: (row) => ["Form", this.access_doctype, row.name],
-		};
-	}
-
-	remove_action_column() {
-		return {
-			type: "actions",
-			actions: [
-				{
-					label: __("Remove"),
-					icon: "x",
-					danger: true,
-					confirm: __("Remove this role's access to {0}?"),
-					confirm_field: "name",
-					action: (row, refresh) => this.remove(row.name).then(refresh),
-				},
-			],
-		};
-	}
-
-	add() {
-		const existing = unique_values(this.list.data, "name");
-		const dialog = new frappe.ui.Dialog({
-			title: __("Add {0} Access to {1}", [__(this.label), this.role]),
-			fields: [
-				{
-					label: __(this.label),
-					fieldname: "doc",
-					fieldtype: "Link",
-					options: this.access_doctype,
-					reqd: 1,
-					get_query: () => ({ filters: { name: ["not in", not_in(existing)] } }),
-				},
-			],
-			primary_action_label: __("Add"),
-			primary_action: (values) => {
-				this.add_role(values.doc)
-					.then(() => {
-						dialog.hide();
-						frappe.show_alert({ message: __("Access added."), indicator: "green" });
-						this.refresh();
-					})
-					.catch((e) => {
-						frappe.show_alert({
-							message: e.message || __("Failed to add access."),
-							indicator: "red",
-						});
-					});
-			},
-		});
-		dialog.show();
-	}
-
-	add_role(record_name) {
-		return this.save_roles_on_doc(this.access_doctype, record_name, (roles) => {
-			if (!roles.find((r) => r.role === this.role)) roles.push({ role: this.role });
-			return roles;
-		});
-	}
-
-	remove(record_name) {
-		return this.save_roles_on_doc(this.access_doctype, record_name, (roles) =>
-			roles.filter((r) => r.role !== this.role)
+			__("View")
 		);
-	}
-}
 
-class ReportsTab extends RoleAccessTab {
-	constructor(frm) {
-		super(frm, "report_roles_html");
-		this.access_doctype = "Report";
-		this.label = "Report";
-		this.meta_fields = ["name", "module", "report_type", "ref_doctype"];
-	}
+		frm.add_custom_button(
+			__("Show Users"),
+			function () {
+				frappe.route_options = { role: frm.doc.name };
+				frappe.set_route("List", "User", "Report");
+			},
+			__("View")
+		);
 
-	report_route(row) {
-		if (row.report_type === "Report Builder") {
-			return ["List", row.ref_doctype, "Report", row.name];
-		}
-		return ["query-report", row.name];
-	}
-
-	list_config() {
-		return {
-			description: __("Reports this role can access."),
-			empty_message: __("This role does not have access to any reports."),
-			empty_icon: "sheet",
-			no_match_message: __("No reports found."),
-			add_button: { label: __("Add Report"), action: () => this.add() },
-			columns: [
-				{
-					label: __("Report"),
-					fieldname: "name",
-					type: "link",
-					route: (row) => this.report_route(row),
+		if (frappe.user.has_role("System Manager")) {
+			frm.add_custom_button(
+				__("Replicate Role"),
+				function () {
+					replicate_role(frm);
 				},
-				{ label: __("Module"), fieldname: "module" },
-				this.remove_action_column(),
-			],
-			get_data: () => this.get_data(),
-		};
-	}
-}
-
-class PagesTab extends RoleAccessTab {
-	constructor(frm) {
-		super(frm, "page_roles_html");
-		this.access_doctype = "Page";
-		this.label = "Page";
-		this.meta_fields = ["name", "title", "module"];
-	}
-
-	list_config() {
-		return {
-			description: __("Pages this role can access."),
-			empty_message: __("This role does not have access to any pages."),
-			empty_icon: "file",
-			no_match_message: __("No pages found."),
-			add_button: { label: __("Add Page"), action: () => this.add() },
-			columns: [
-				{
-					label: __("Title"),
-					fieldname: "title",
-					type: "link",
-					text: (row) => row.title || row.name,
-					route: (row) => ["Form", "Page", row.name],
-				},
-				{ label: __("Module"), fieldname: "module" },
-				this.remove_action_column(),
-			],
-			get_data: () => this.get_data(),
-		};
-	}
-}
-
-class WorkspacesTab extends RoleAccessTab {
-	constructor(frm) {
-		super(frm, "workspace_roles_html");
-		this.access_doctype = "Workspace";
-		this.label = "Workspace";
-		this.meta_fields = ["name", "title", "module"];
-	}
-
-	list_config() {
-		return {
-			description: __("Workspaces this role can access."),
-			empty_message: __("This role does not have access to any workspaces."),
-			empty_icon: "table-2",
-			no_match_message: __("No workspaces found."),
-			add_button: { label: __("Add Workspace"), action: () => this.add() },
-			columns: [
-				{
-					label: __("Workspace"),
-					fieldname: "title",
-					type: "link",
-					text: (row) => row.title || row.name,
-					route: (row) => [frappe.router.slug(row.name)],
-				},
-				{ label: __("Module"), fieldname: "module" },
-				this.remove_action_column(),
-			],
-			get_data: () => this.get_data(),
-		};
-	}
-}
-
-// ============================================================
-// ReplicateRoleDialog
-// ============================================================
-
-class ReplicateRoleDialog {
-	constructor(frm) {
-		this.frm = frm;
-	}
-
-	show() {
-		this.dialog = new frappe.ui.Dialog({
-			title: __("Replicate Role"),
-			fields: [
-				{
-					label: __("New Role Name"),
-					fieldname: "new_role_name",
-					fieldtype: "Data",
-					default: this.frm.doc.name,
-					reqd: 1,
-				},
-			],
-			freeze: true,
-			freeze_message: __("Replicating Role..."),
-			primary_action_label: __("Replicate"),
-			primary_action: (values) => this.replicate(values.new_role_name),
-		});
-		this.dialog.show();
-	}
-
-	replicate(new_role) {
-		this.dialog.hide();
-		frappe.call({
-			method: "replicate_role",
-			doc: this.frm.doc,
-			args: { cur_role: this.frm.doc.name, new_role },
-			callback: (r) => this.on_replicated(r),
-		});
-	}
-
-	on_replicated(r) {
-		if (r.message) {
-			frappe.set_route("Form", "Role", r.message);
-			frappe.show_alert({
-				message: __("New role created successfully."),
-				indicator: "green",
-			});
-		} else if (r.exc) {
-			JSON.parse(r.exc).forEach((err) =>
-				frappe.show_alert({ message: __(err), indicator: "red" })
+				__("Action")
 			);
 		}
-	}
-}
+	},
+});
 
-// ============================================================
-// Helpers
-// ============================================================
-
-function client_save(doc) {
-	return frappe.call({ method: "frappe.client.save", args: { doc } });
-}
-
-function unique_parents(rows) {
-	return [...new Set(rows.map((row) => row.parent))];
-}
-
-// Distinct, defined values of `field` across rows (used to exclude already-listed
-// records from the Add dialogs).
-function unique_values(rows, field) {
-	return [...new Set((rows || []).map((row) => row[field]).filter(Boolean))];
-}
-
-// A safe "not in" list for link filters (empty lists confuse the query builder).
-function not_in(values) {
-	return values.length ? values : [""];
-}
-
-function placeholder_html(message) {
-	return `<div class="text-muted">${message}</div>`;
+function replicate_role(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Replicate Role"),
+		fields: [
+			{
+				label: __("New Role Name"),
+				fieldname: "new_role_name",
+				fieldtype: "Data",
+				default: frm.doc.name,
+				reqd: 1,
+			},
+		],
+		freeze: true,
+		freeze_message: __("Replicating Role..."),
+		primary_action_label: __("Replicate"),
+		primary_action: function (values) {
+			dialog.hide();
+			frappe.call({
+				method: "replicate_role",
+				doc: frm.doc,
+				args: {
+					cur_role: frm.doc.name,
+					new_role: values.new_role_name,
+				},
+				callback: function (r) {
+					if (r.message) {
+						frappe.set_route("Form", "Role", r.message);
+						frappe.show_alert({
+							message: __("New role created successfully."),
+							indicator: "green",
+						});
+					} else if (r.exc) {
+						JSON.parse(r.exc).forEach((err) => {
+							frappe.show_alert({
+								message: __(err),
+								indicator: "red",
+							});
+						});
+					}
+				},
+			});
+		},
+	});
+	dialog.show();
 }

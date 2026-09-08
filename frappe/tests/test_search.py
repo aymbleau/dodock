@@ -95,6 +95,33 @@ class TestSearch(IntegrationTestCase):
 		names_for_mention = [user.get("id") for user in get_names_for_mentions("test_allowed_in_mentions")]
 		self.assertNotIn(email, names_for_mention)
 
+	def test_allowed_in_mentions_cache_invalidation(self):
+		email = "test_allowed_in_mentions@example.com"
+		frappe.delete_doc("User", email, ignore_missing=True)
+
+		user = frappe.new_doc("User")
+		user.update(
+			{
+				"email": email,
+				"first_name": email.split("@", 1)[0],
+				"enabled": True,
+				"allowed_in_mentions": True,
+			}
+		)
+		# saved when roles are added
+		user.add_roles("System Manager")
+
+		# Populate the users_for_mentions cache.
+		names_for_mention = [user.get("id") for user in get_names_for_mentions("")]
+		self.assertIn(email, names_for_mention)
+
+		# Changing Allowed In Mentions should invalidate the cache.
+		user.allowed_in_mentions = False
+		user.save()
+
+		names_for_mention = [user.get("id") for user in get_names_for_mentions("")]
+		self.assertNotIn(email, names_for_mention)
+
 		frappe.delete_doc("User", email)
 
 	def test_link_field_order(self):
@@ -189,32 +216,6 @@ class TestSearch(IntegrationTestCase):
 				]
 
 				self.assertEqual(pages, [expected[0:3], expected[3:6], expected[6:9], []])
-
-	def test_page_length_zero_returns_all_options(self):
-		# `frappe.db.get_link_options()` (MultiSelectList filters) sends page_length=0 for "no limit"
-		titles = [f"Search Option {i:02d}" for i in range(1, 13)]
-
-		for translated_doctype in (0, 1):
-			doctype = f"Test Search No Limit {translated_doctype}"
-			if frappe.db.exists("DocType", doctype):
-				frappe.delete_doc("DocType", doctype, force=True)
-			new_doctype(
-				name=doctype,
-				translated_doctype=translated_doctype,
-				autoname="field:title",
-				fields=[{"label": "Title", "fieldname": "title", "fieldtype": "Data"}],
-			).insert()
-			self.addCleanup(partial(frappe.delete_doc, "DocType", doctype, force=True, ignore_missing=True))
-
-			# creating the doctype implicitly commits, so rows can outlive a previous run
-			frappe.db.delete(doctype)
-			for title in titles:
-				frappe.get_doc({"doctype": doctype, "title": title}).insert()
-
-			for query in (None, "frappe.tests.test_search.limited_query"):
-				with self.subTest(translated_doctype=translated_doctype, query=query):
-					results = search_widget(doctype=doctype, txt="", query=query, page_length=0)
-					self.assertEqual(len(results), len(titles))
 
 	def test_validate_and_sanitize_search_inputs(self):
 		# should raise error if searchfield is injectable
@@ -840,6 +841,27 @@ def query_by_title(
 	filters: str | list | dict[str, Any],
 ):
 	return frappe.get_list(doctype, filters={"title": ("like", f"%{txt}%")}, as_list=True)
+
+
+@whitelist_for_tests()
+@frappe.validate_and_sanitize_search_inputs
+def paginated_query(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: str | list | dict[str, Any],
+):
+	return frappe.get_all(
+		doctype,
+		fields=["name"],
+		filters={"name": ["like", f"%{txt}%"]} if txt else None,
+		order_by="sequence asc",
+		limit_start=start,
+		limit_page_length=page_len,
+		as_list=True,
+	)
 
 
 def setup_test_link_field_order(TestCase):

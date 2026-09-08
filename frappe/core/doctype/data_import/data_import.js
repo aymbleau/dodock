@@ -1591,11 +1591,27 @@ frappe.ui.form.on("Data Import", {
 		});
 	},
 
-	reference_doctype(frm) {
-		frm.trigger("toggle_submit_after_import");
-		// Remount Config so the upload dropzone appears once Doc Type is set.
-		if (cint(frm.wizard_step) === 0) {
-			frm._data_import_wizard?.set_step?.(0, { force: true });
+	show_report_error_button(frm) {
+		if (frm.doc.status === "Error") {
+			frappe.db
+				.get_list("Error Log", {
+					filters: { method: frm.doc.name },
+					fields: ["method", "error"],
+					order_by: "creation desc",
+					limit: 1,
+				})
+				.then((result) => {
+					if (result.length > 0) {
+						frm.add_custom_button(__("Report Error"), () => {
+							let fake_xhr = {
+								responseText: JSON.stringify({
+									exc: result[0].error,
+								}),
+							};
+							frappe.request.report_error(fake_xhr, {});
+						});
+					}
+				});
 		}
 	},
 

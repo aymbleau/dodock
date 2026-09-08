@@ -187,7 +187,7 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   "should return an empty string when doctype or name is missing" in
   cypress/integration/utils.js.
 
-Communication (email relink search)
+Communication (email relink search, inbound mail)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)
   `frappe.permissions.get_doctypes_with_read()` rather than `UserPermissions.can_read`
   (which strips "User Cannot Search" doctypes and folds in DocShare grants), and matches
@@ -200,6 +200,16 @@ Communication (email relink search)
   the user typed; the control does no client-side filtering for a custom `query`). Both
   restored + re-tagged on top of the port's actual intent — always querying DocType instead
   of the `communication_doctypes` dashboard hook — which is kept.
+- InboundMail.process() reloads the Communication *after* save_attachments_in_doc(),      -> HERE (TestDokosInboundMail
+  not right after insert() as upstream does (origin be08c61d43b, four `# @dokos`               ReloadsAfterAttachments)
+  markers, one of them the commented-out upstream `communication.reload()`). Saving an
+  attachment fires add_comment on the Communication, bumping its `modified` in the DB, so
+  upstream's early reload leaves the in-memory doc stale and every incoming mail with an
+  attachment dies on save() with TimestampMismatchError. The port of #42613 ("Sanitize
+  html in email without overwriting content") re-snapshotted the whole hunk instead of
+  only the `content` assignment it needed: the early reload came back, the post-attachment
+  one went away with its explanatory comment and all four markers (Mode A). Restored +
+  re-tagged; the port's intent (escape_html for non-`text/html` bodies) is kept.
 
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
@@ -1341,7 +1351,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   contacts.py          -> TestDokosAddressListHidesDisabled
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
-  communication.py     -> TestDokosCommunicationDoctypeSearch
+  communication.py     -> TestDokosCommunicationDoctypeSearch,
+                          TestDokosInboundMailReloadsAfterAttachments
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
   website.py           -> TestDokosHelpArticleSidebarTitle
 """
@@ -1382,7 +1393,10 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )
-from frappe.tests.dokos_specificities.communication import TestDokosCommunicationDoctypeSearch
+from frappe.tests.dokos_specificities.communication import (
+	TestDokosCommunicationDoctypeSearch,
+	TestDokosInboundMailReloadsAfterAttachments,
+)
 from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
 from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
 from frappe.tests.dokos_specificities.data_protection import (
@@ -1525,6 +1539,7 @@ __all__ = [
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosInboundMailReloadsAfterAttachments",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",

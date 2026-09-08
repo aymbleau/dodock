@@ -29,6 +29,7 @@ from frappe.utils import (
 	cint,
 	convert_utc_to_system_timezone,
 	cstr,
+	escape_html,
 	extract_email_id,
 	get_datetime,
 	get_string_between,
@@ -781,11 +782,15 @@ class InboundMail(Email):
 
 		# save attachments @dokos
 		attachments = self.save_attachments_in_doc(communication)
-		# Saving attachments triggers add_comment on the communication, updating its
-		# modified timestamp in the DB. Reload to avoid TimestampMismatchError on save.
+		# @dokos: saving attachments triggers add_comment on the communication, updating its
+		# modified timestamp in the DB. Reload *after* saving them (instead of upstream's reload
+		# right after insert) to avoid TimestampMismatchError on save. See be08c61d43b.
 		communication.reload()  # @dokos
 		communication._attachments = attachments  # @dokos
-		communication.content = sanitize_html(self.replace_inline_images(attachments))
+		content = self.replace_inline_images(attachments)
+		communication.content = (
+			sanitize_html(content) if self.content_type == "text/html" else escape_html(content)
+		)
 		communication.save()
 		return communication
 

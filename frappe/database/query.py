@@ -410,8 +410,7 @@ class Engine:
 					# an unbound name is the main table's: with a join, SQL rejects it as ambiguous
 					selects_own_name = selects_own_name or getattr(field, "table", None) in (None, self.table)
 
-				output_key = getattr(field, "alias", None) or getattr(field, "name", None)
-				if output_key == "name" or isinstance(field, Star):
+				if getattr(field, "name", None) == "name" or isinstance(field, Star):
 					has_name_field = True
 
 		if not has_select_field:

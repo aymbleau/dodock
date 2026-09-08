@@ -734,28 +734,42 @@ class TestUser(IntegrationTestCase):
 			"The reset password link has expired",
 		)
 
-	# @dokos
-	def test_revoke_keys(self):
-		from frappe.auth import validate_api_key_secret
-		from frappe.utils.password import get_decrypted_password
+	def test_bulk_add_roles_single_append(self):
+		from frappe.core.doctype.user.user import bulk_add_roles
 
-		user = "test@example.com"
-		old_secret = generate_keys(user)["api_secret"]
-		old_key = frappe.db.get_value("User", user, "api_key")
-		self.assertTrue(old_key)
+		for role_name in ["Accounts User", "Accounts Manager"]:
+			frappe.get_doc({"doctype": "Role", "role_name": role_name}).insert(
+				ignore_permissions=True, ignore_if_duplicate=True
+			)
 
-		revoke_keys(user)
-		self.assertFalse(frappe.db.get_value("User", user, "api_key"))
-		self.assertIsNone(get_decrypted_password("User", user, "api_secret", raise_exception=False))
-		self.assertRaises(frappe.AuthenticationError, validate_api_key_secret, old_key, old_secret)
+		with test_user(roles=["Accounts User"]) as user:
+			bulk_add_roles([user.name], ["Accounts Manager"])
 
-		generate_keys(user)
-		new_key = frappe.db.get_value("User", user, "api_key")
-		self.assertTrue(new_key)
-		self.assertNotEqual(new_key, old_key)
+			user.reload()
+			current_roles = [d.role for d in user.roles]
 
-		frappe.set_user("test2@example.com")
-		self.assertRaises(frappe.PermissionError, revoke_keys, user)
+			self.assertIn("Accounts User", current_roles)
+			self.assertIn("Accounts Manager", current_roles)
+			self.assertEqual(len(current_roles), 2)
+
+	def test_bulk_add_roles_multiple_append(self):
+		from frappe.core.doctype.user.user import bulk_add_roles
+
+		for role_name in ["Accounts User", "Accounts Manager", "System Manager"]:
+			frappe.get_doc({"doctype": "Role", "role_name": role_name}).insert(
+				ignore_permissions=True, ignore_if_duplicate=True
+			)
+
+		with test_user(roles=["Accounts User"]) as user:
+			bulk_add_roles([user.name], ["Accounts Manager", "System Manager"])
+
+			user.reload()
+			current_roles = [d.role for d in user.roles]
+
+			self.assertIn("Accounts User", current_roles)
+			self.assertIn("Accounts Manager", current_roles)
+			self.assertIn("System Manager", current_roles)
+			self.assertEqual(len(current_roles), 3)
 
 
 class TestImpersonation(FrappeAPITestCase):

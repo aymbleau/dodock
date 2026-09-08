@@ -616,8 +616,9 @@ def exec_safe_globals():
 			render_template=frappe.render_template,
 			enqueue=safe_enqueue,
 			is_job_queued=is_job_queued,
+			# @dokos: server scripts rely on redirect_to_message to end a web-form/portal
+			# flow on a rendered message page; upstream never exposed it, so keep it here.
 			redirect_to_message=frappe.redirect_to_message,  # @dokos
-			request=getattr(frappe.local, "request", {}),
 		)
 	)
 	out.frappe.db.update(

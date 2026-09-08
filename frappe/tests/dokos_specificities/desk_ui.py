@@ -1205,6 +1205,12 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 	header's own menu spreads in. The guard now counts the read across *both* files and *both*
 	shapes (with or without the spread operator, with or without optional chaining), so it
 	still catches a duplicate landing in either file, wherever the logic lives next.
+
+	Upstream #42610 ("replace menu with dropdown component", ft-pr-42610) then retired the
+	menu primitive the user dropdown was built on: `frappe.ui.Dropdown` takes *sections* and
+	draws the rule between neighbouring ones itself, so the hand-written `{ is_divider: true }`
+	row is gone. The fingerprint of the duplicated block is therefore no longer a second
+	divider row but a third section, which is what the divider guard counts now.
 	"""
 
 	@classmethod
@@ -1227,16 +1233,54 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 			"second one.",
 		)
 
-	def test_user_menu_has_a_single_divider_before_logout(self):
-		menu = re.search(r"\n\t\t\tmenu_items: \[\n(.*?)\n\t\t\t\],\n", self.sidebar_source, re.DOTALL)
-		self.assertIsNotNone(menu, "create_user_menu()'s menu_items array not found in sidebar.js.")
-		dividers = re.findall(r"\{ is_divider: true \}", menu.group(1))
+	def _user_menu_sections(self) -> list[str]:
+		"""The section objects of `create_user_menu()`'s dropdown, in visual order.
+
+		Sliced out of the source rather than parsed: the rows carry closures, so nothing here
+		can be evaluated. The slice is anchored on the `frappe.ui.Dropdown` call and its
+		top-level `options: [`, then split on the section objects one indent in, so a row's own
+		nested `options: [` never registers as a section of its own.
+		"""
+		call = re.search(
+			r"\n\t\tnew frappe\.ui\.Dropdown\(\{\n(.*?)\n\t\t\}\);\n",
+			self.sidebar_source,
+			re.DOTALL,
+		)
+		self.assertIsNotNone(call, "create_user_menu()'s frappe.ui.Dropdown call not found in sidebar.js.")
+		options = re.search(r"\n\t\t\toptions: \[\n(.*?)\n\t\t\t\],\n", f"\n{call.group(1)}\n", re.DOTALL)
+		self.assertIsNotNone(options, "create_user_menu()'s dropdown options array not found in sidebar.js.")
+		return re.split(r"\n\t\t\t\t\{\n", f"\n{options.group(1)}")[1:]
+
+	def test_user_menu_has_a_single_rule_before_logout(self):
+		sections = self._user_menu_sections()
 		self.assertEqual(
-			len(dividers),
-			1,
-			f"Fork integrity: the user dropdown carries {len(dividers)} dividers; it should "
-			"carry exactly one, separating the custom Navbar Settings items from Logout. A "
-			"second one is the fingerprint of a duplicated settings_dropdown block.",
+			len(sections),
+			2,
+			f"Fork integrity: the user dropdown carries {len(sections)} sections; it should "
+			"carry exactly two, the rule the panel draws between them separating the custom "
+			"Navbar Settings items from Logout. A third is the fingerprint of a duplicated "
+			"settings_dropdown block.",
+		)
+		self.assertNotIn(
+			"is_divider",
+			"".join(sections),
+			"The dropdown component rules between its own sections; a hand-written divider row "
+			"is a leftover of the menu primitive #42610 replaced, and would draw a second rule.",
+		)
+
+	def test_logout_sits_alone_in_the_last_section(self):
+		"""The rule is *before Logout*, not merely somewhere in the menu.
+
+		Two sections with the split in the wrong place would satisfy the count above while
+		grouping Logout with the Navbar Settings items, which is the layout the divider row
+		existed to prevent.
+		"""
+		rows = [re.findall(r'\bname: "([^"]+)"', section) for section in self._user_menu_sections()]
+		self.assertEqual(
+			rows[-1],
+			["logout"],
+			"Fork integrity: Logout is a section of its own, which is how the dropdown draws "
+			f"the rule above it; the last section holds {rows[-1]}.",
 		)
 
 

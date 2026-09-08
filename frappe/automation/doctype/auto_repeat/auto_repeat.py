@@ -84,8 +84,9 @@ class AutoRepeat(Document):
 	def validate(self):
 		self.update_status()
 		self.validate_reference_doctype()
+		self.validate_reference_permission()
 		self.validate_submit_after_creation()
-		self.get_reference_title()
+		self.get_reference_title()  # @dokos
 		self.validate_dates()
 		self.validate_email_id()
 		self.update_auto_repeat_id()
@@ -145,12 +146,26 @@ class AutoRepeat(Document):
 				)
 			)
 
+	def validate_reference_permission(self):
+		if frappe.flags.in_patch or self.flags.ignore_permissions:
+			return
+		if (
+			self.is_new()
+			or self.has_value_changed("reference_doctype")
+			or self.has_value_changed("reference_document")
+		):
+			frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
+
+	# @dokos: the Auto Repeat title_field is `document_title`; upstream has no such field and
+	# therefore no equivalent method. Keep it, or every Auto Repeat shows up untitled.
 	def get_reference_title(self):
 		title_field = frappe.get_meta(self.reference_doctype).get_title_field() or "name"
 		title = frappe.db.get_value(self.reference_doctype, self.reference_document, title_field)
 		if self.document_title != title:
 			self.document_title = title
 
+	# @dokos: the fork kept the original fieldname `submit_after_creation`; upstream renamed it to
+	# `submit_on_creation`. The JSON, the JS and make_new_document() all use the fork name.
 	def validate_submit_after_creation(self):
 		if self.submit_after_creation and not frappe.get_meta(self.reference_doctype).is_submittable:
 			frappe.throw(
@@ -214,6 +229,12 @@ class AutoRepeat(Document):
 
 	def create_documents(self):
 		try:
+			if not frappe.has_permission(
+				self.reference_doctype, "read", self.reference_document, user=self.owner
+			):
+				self.log_error(_("Auto repeat skipped. The owner cannot access the reference document."))
+				return
+
 			if self.generate_separate_documents_for_each_assignee and self.assignee:
 				new_docs = self.make_new_documents()
 			else:
@@ -245,6 +266,7 @@ class AutoRepeat(Document):
 
 	def make_new_document(self, assignee=None):
 		reference_doc = frappe.get_doc(self.reference_doctype, self.reference_document)
+		frappe.has_permission(self.reference_doctype, "read", reference_doc, user=self.owner, throw=True)
 		new_doc = frappe.copy_doc(reference_doc, ignore_no_copy=False)
 		self.update_doc(new_doc, reference_doc)
 		new_doc.flags.updater_reference = {
@@ -628,7 +650,7 @@ def get_auto_repeat_doctypes(
 def update_reference(docname: str, reference: str):
 	doc = frappe.get_doc("Auto Repeat", str(docname))
 	doc.check_permission("write")
-	frappe.has_permission(doc.reference_doctype, "read", str(reference), throw=True)
+	frappe.has_permission(doc.reference_doctype, "write", str(reference), throw=True)
 	doc.db_set("reference_document", str(reference))
 	return "success"  # backward compatbility
 

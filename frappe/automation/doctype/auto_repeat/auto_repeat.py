@@ -148,7 +148,11 @@ class AutoRepeat(Document):
 	def validate_reference_permission(self):
 		if frappe.flags.in_patch or self.flags.ignore_permissions:
 			return
-		if self.is_new() or self.has_value_changed("reference_document"):
+		if (
+			self.is_new()
+			or self.has_value_changed("reference_doctype")
+			or self.has_value_changed("reference_document")
+		):
 			frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
 
 	def validate_submit_on_creation(self):
@@ -213,6 +217,12 @@ class AutoRepeat(Document):
 		return self.end_date and getdate(self.end_date) < getdate(nowdate())
 
 	def create_documents(self):
+		if not frappe.has_permission(
+			self.reference_doctype, "read", self.reference_document, user=self.owner
+		):
+			self.log_error(_("Auto repeat skipped. The owner cannot access the reference document."))
+			return
+
 		try:
 			if self.generate_separate_documents_for_each_assignee and self.assignee:
 				new_docs = self.make_new_documents()
@@ -225,8 +235,6 @@ class AutoRepeat(Document):
 						self.add_auto_repeat_log(new_doc)  # @dokos
 				else:
 					self.send_notification(new_docs)
-		except frappe.PermissionError:
-			self.log_error(_("Auto repeat skipped. The owner cannot access the reference document."))
 		except Exception:
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")

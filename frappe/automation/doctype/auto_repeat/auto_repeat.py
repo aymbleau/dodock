@@ -85,7 +85,8 @@ class AutoRepeat(Document):
 		self.update_status()
 		self.validate_reference_doctype()
 		self.validate_reference_permission()
-		self.validate_submit_on_creation()
+		self.validate_submit_after_creation()
+		self.get_reference_title()  # @dokos
 		self.validate_dates()
 		self.validate_email_id()
 		self.update_auto_repeat_id()
@@ -145,6 +146,14 @@ class AutoRepeat(Document):
 				)
 			)
 
+	# @dokos: Auto Repeat uses `document_title` as its title_field; keep it in sync with the
+	# reference document's own title. Upstream has no such field and no such method.
+	def get_reference_title(self):
+		title_field = frappe.get_meta(self.reference_doctype).get_title_field() or "name"
+		title = frappe.db.get_value(self.reference_doctype, self.reference_document, title_field)
+		if self.document_title != title:
+			self.document_title = title
+
 	def validate_reference_permission(self):
 		if frappe.flags.in_patch or self.flags.ignore_permissions:
 			return
@@ -155,8 +164,10 @@ class AutoRepeat(Document):
 		):
 			frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
 
-	def validate_submit_on_creation(self):
-		if self.submit_on_creation and not frappe.get_meta(self.reference_doctype).is_submittable:
+	# @dokos: the field is `submit_after_creation` in dodock; upstream renamed it to
+	# `submit_on_creation`. Do not follow the upstream rename without a patch on auto_repeat.json.
+	def validate_submit_after_creation(self):
+		if self.submit_after_creation and not frappe.get_meta(self.reference_doctype).is_submittable:
 			frappe.throw(
 				_("Cannot enable {0} for a non-submittable doctype").format(
 					frappe.bold(_("Submit on Creation"))
@@ -235,6 +246,7 @@ class AutoRepeat(Document):
 						self.add_auto_repeat_log(new_doc)  # @dokos
 				else:
 					self.send_notification(new_docs)
+					self.add_auto_repeat_log(new_docs)  # @dokos
 		except Exception:
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")

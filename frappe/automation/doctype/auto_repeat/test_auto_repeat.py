@@ -465,6 +465,12 @@ def create_user_without_reference_access():
 	"""Return a user who can create an Auto Repeat but cannot access another user's ToDo."""
 	email = "test_auto_repeat_reference@example.com"
 	if not frappe.db.exists("User", email):
+		# @dokos: this fork strips ERPNext-style roles out of the shipped fixtures, so
+		# "Accounts User" does not exist on a fresh site; create it instead of relying on
+		# upstream's. Any non-System-Manager role does — ToDo.has_permission() falls back to
+		# the owner/allocated_to/assigned_by check for it, which is what these tests need.
+		if not frappe.db.exists("Role", "Accounts User"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Accounts User"}).insert()
 		frappe.get_doc(
 			doctype="User",
 			email=email,

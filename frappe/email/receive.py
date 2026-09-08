@@ -778,11 +778,16 @@ class InboundMail(Email):
 		communication.insert(ignore_permissions=True)
 
 		# Communication might have been modified by some hooks, reload before saving
-		communication.reload()
+		# communication.reload() @dokos
 
-		# save attachments
-		communication._attachments = self.save_attachments_in_doc(communication)
-		content = self.replace_inline_images(communication._attachments)
+		# save attachments @dokos
+		attachments = self.save_attachments_in_doc(communication)
+		# @dokos: saving attachments triggers add_comment on the communication, updating its
+		# modified timestamp in the DB. Reload *after* saving them (instead of upstream's reload
+		# right after insert) to avoid TimestampMismatchError on save. See be08c61d43b.
+		communication.reload()  # @dokos
+		communication._attachments = attachments  # @dokos
+		content = self.replace_inline_images(attachments)
 		communication.content = (
 			sanitize_html(content) if self.content_type == "text/html" else escape_html(content)
 		)

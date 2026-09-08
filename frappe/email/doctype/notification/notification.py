@@ -454,8 +454,13 @@ def get_context(context):
 
 	def create_system_notification(self, doc, context):
 		def _render(template):
-			# Subject and Message come from the rule, authored by System Managers — the same
-			# trusted source as the other render_template calls in this controller.
+			# Templates (subject / message) come from the System Notification rule, authored by
+			# System Managers.
+			# @dokos: force restrict_globals here, exactly like every other render_template call in
+			# this controller (see set_enabled / send_an_email / the # @dokos restrict_globals block
+			# below — upstream PR #39999 intent). Upstream renders these without restrict_globals;
+			# dropping it here would re-open the SSTI surface the fork deliberately closes, so keep
+			# the kwarg whenever this code is ported again (it survived #42472 — keep it that way).
 			if not (template and "{" in template):
 				return template
 			return frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti

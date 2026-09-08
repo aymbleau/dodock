@@ -135,6 +135,106 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"(Link to 'Incoming Webhook URL'), not Slack's 'slack_webhook_url'.",
 		)
 
+	def test_subject_is_visible_and_mandatory_for_external_collaboration_tool(self):
+		"""@dokos: the Subject field must depend on the fork's channel, not upstream's 'Slack'.
+
+		``validate_message_content()`` validates ``self.subject`` for the
+		"External Collaboration Tool" channel and ``autoname()`` names the rule after it, so
+		Subject has to be shown *and* required for that channel. The unified-notification
+		port rewrote both eval expressions to ``in_list(['Email', 'Slack'], doc.channel)`` —
+		a channel that does not exist in dokos — which silently hides Subject on every
+		External Collaboration Tool rule and leaves it unnamed. PR #42472 re-touched the same
+		two expressions; this guard fails if either loses the fork's channel again.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		subject = next(f for f in meta["fields"] if f.get("fieldname") == "subject")
+		for key in ("depends_on", "mandatory_depends_on"):
+			self.assertIn(
+				"External Collaboration Tool",
+				subject.get(key) or "",
+				f"@dokos: Notification.subject.{key} must list 'External Collaboration Tool' "
+				"(dokos's channel) — upstream's 'Slack' does not exist in the fork, so the "
+				"Subject field disappears from External Collaboration Tool rules even though "
+				"validate_message_content() and autoname() both require it.",
+			)
+
+	def test_notification_field_order_is_intact(self):
+		"""@dokos: the Notification form layout must survive an upstream field_order splice.
+
+		The unified-notification port replaced the fork's ``col_break_1`` entry with upstream's
+		``sender / send_system_notification / notification_type / notification_title /
+		notification_message / sender_email / section_break_9`` block. dokos already listed
+		``sender``, ``sender_email`` and ``send_system_notification`` in its own (reordered)
+		"Sending channel" section, so the splice left three duplicate entries, an orphan
+		``section_break_9`` with no field definition, and dropped ``col_break_1``.
+
+		Meta.sort_fields() -> _update_fields_based_on_order() emits one DocField per
+		``field_order`` entry, so a duplicated entry renders that field **twice** on the form
+		(and drops the Trigger section's column break). PR #42472 edits the same block; this
+		guard fails on any duplicate or dangling entry.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		field_order = meta["field_order"]
+		duplicates = sorted({name for name in field_order if field_order.count(name) > 1})
+		self.assertEqual(
+			duplicates,
+			[],
+			"@dokos: Notification.field_order lists these fieldnames more than once: "
+			f"{duplicates}. Meta.sort_fields() emits one DocField per entry, so each duplicate "
+			"renders the field twice on the form — an upstream field_order block was spliced in "
+			"on top of the fork's own ordering instead of being merged with it.",
+		)
+		defined = {f["fieldname"] for f in meta["fields"]}
+		dangling = [name for name in field_order if name not in defined]
+		self.assertEqual(
+			dangling,
+			[],
+			f"@dokos: Notification.field_order references undefined fieldnames: {dangling}. "
+			"They are silently dropped by Meta.sort_fields(), hiding the fact that the fork's "
+			"layout was overwritten by an upstream block.",
+		)
+		self.assertIn(
+			"col_break_1",
+			field_order,
+			"@dokos: 'col_break_1' (the Trigger section's column break) must stay in "
+			"field_order — the unified-notification port overwrote it with upstream's "
+			"sender/sender_email block, collapsing the Trigger section into a single column.",
+		)
+
+
+class TestDokosSystemNotificationRuleBackfill(FrappeTestCase):
+	"""@dokos: the notification_title -> subject backfill must cover fork-only rules.
+
+	Upstream PR #42472 dropped ``notification_title`` / ``notification_message`` from the
+	Notification rule and shipped
+	``frappe.patches.v16_0.backfill_system_notification_rule_fields`` to move the headline
+	into ``subject``. Its ``WHERE`` only matches ``channel = 'System Notification'``, which
+	is complete upstream — Slack rules always showed Subject.
+
+	It is *not* complete in dokos: the same commit that introduced ``notification_title``
+	also narrowed ``subject``'s ``depends_on`` to ``in_list(['Email', 'Slack'], doc.channel)``,
+	so an "External Collaboration Tool" rule with ``send_system_notification`` ticked has an
+	empty ``subject`` and keeps its headline only in ``notification_title``. Restricting the
+	backfill to the channel silently loses those headlines.
+	"""
+
+	def test_backfill_covers_send_system_notification_rules(self):
+		import inspect
+
+		from frappe.patches.v16_0 import backfill_system_notification_rule_fields as patch
+
+		source = inspect.getsource(patch.execute)
+		self.assertIn(
+			"send_system_notification",
+			source,
+			"@dokos: the backfill must also move notification_title -> subject for rules that "
+			"only tick `send_system_notification` on another channel. dokos's External "
+			"Collaboration Tool rules have an empty subject (upstream's 'Slack' depends_on hid "
+			"the field), so a channel-only WHERE drops their in-app headline.",
+		)
+
 
 class TestDokosExternalLinkSummaryFields(FrappeTestCase):
 	"""@dokos: get_external_links() keeps the summary_fields feature + base_filters naming.

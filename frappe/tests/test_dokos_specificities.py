@@ -604,6 +604,25 @@ Notifications (generalized external collaboration webhook + Block Editor)
   (PR #39999 intent). The unified-notification port #39930 added an inner _render() helper
   that called render_template WITHOUT restrict_globals, re-opening the SSTI surface the fork
   closes; restored + re-tagged with a # @dokos why-comment.
+- Notification.subject's depends_on / mandatory_depends_on list the fork's channel           -> HERE (TestDokosNotificationExternalCollaboration)
+  "External Collaboration Tool", not upstream's non-existent "Slack". validate_message_content()
+  validates subject for that channel and autoname() names the rule after it, so the field must
+  stay visible AND required. The unified-notification form-layout commit rewrote both evals to
+  in_list(['Email', 'Slack'], doc.channel) -> Subject silently disappears from every External
+  Collaboration Tool rule (unnamed doc); PR #42472 re-touched the same two expressions.
+- Notification.field_order carries no duplicate and no dangling entry, and keeps the         -> HERE (TestDokosNotificationExternalCollaboration)
+  fork's `col_break_1`. The unified-notification port spliced upstream's
+  sender/send_system_notification/notification_type/notification_title/notification_message/
+  sender_email/section_break_9 block over `col_break_1`, on top of a fork field_order that
+  already listed sender/sender_email/send_system_notification in its own "Sending channel"
+  section -> 3 duplicate entries + an orphan section_break_9 + a lost column break.
+  Meta.sort_fields() emits one DocField per entry, so each duplicate rendered the field twice.
+- frappe.patches.v16_0.backfill_system_notification_rule_fields (PR #42472, which drops         -> HERE (TestDokosSystemNotificationRuleBackfill)
+  notification_title/notification_message) also backfills notification_title -> subject for
+  rules that merely tick send_system_notification, not just channel == "System Notification"
+  (# @dokos). Upstream's channel-only WHERE is complete upstream but not in the fork: the
+  'Slack' depends_on above hid Subject on External Collaboration Tool rules, so their headline
+  lives only in notification_title and a channel-only backfill loses it.
 
 Form dashboard external-link counts (per-doctype field sums)
 - get_external_links() keeps its `summary_fields` param + `base_filters` naming so the       -> HERE (TestDokosExternalLinkSummaryFields)
@@ -1268,7 +1287,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSelectGrantPortPreservesFixtures,
                           TestDokosContactPermissions
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
-                          TestDokosEventsPortalMenu, TestDokosExternalLinkSummaryFields
+                          TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
+                          TestDokosExternalLinkSummaryFields
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
@@ -1381,6 +1401,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosExternalLinkSummaryFields,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
+	TestDokosSystemNotificationRuleBackfill,
 )
 from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
@@ -1483,6 +1504,7 @@ __all__ = [
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
 	"TestDokosSubmitLifecycle",
+	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",

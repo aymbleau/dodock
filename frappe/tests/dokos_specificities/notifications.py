@@ -6,6 +6,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import json
+import re
 from pathlib import Path
 
 import frappe
@@ -470,4 +471,126 @@ class TestDokosEventsPortalMenu(FrappeTestCase):
 			routes,
 			"@dokos: the '/events' standard_portal_menu_items entry must stay in hooks.py — "
 			"without it the dokos Events portal page disappears from Portal Settings.",
+		)
+
+
+class TestDokosNotificationFormEditorSelect(FrappeTestCase):
+	"""@dokos: the Notification form keeps its Editor selector and its Expedition section.
+
+	Two fork-only pieces of ``notification.js`` / ``notification.json`` sit exactly where an
+	upstream port lands, and neither carries an ``@dokos`` marker of its own — a marker diff
+	sees nothing:
+
+	* ``frappe.notification.setup_editor_type_select()`` (origin d5961509dd8, "Add Block
+	  Editor and change form"). The fork's ``message_type`` Select is labelled "Editor" and
+	  offers Rich Text / Block Editor on top of upstream's Markdown / HTML / Plain Text; the
+	  ``message_type`` handler swaps the ``message`` control for the matching editor. This
+	  helper unlocks the selector for Email / System Notification, pins the channels that
+	  cannot carry rich content (External Collaboration Tool, SMS) to Markdown, and — via its
+	  trailing ``frm.trigger("message_type")`` — is what actually installs the right editor on
+	  ``refresh`` and on every ``channel`` change. Upstream has no equivalent.
+	* the "Expedition" block of ``field_order``: ``incoming_webhook_url``,
+	  ``column_break_10`` and ``trigger_section``. Upstream's neighbouring entries are
+	  ``slack_webhook_url`` / ``filters_section``, fieldnames the fork does not define.
+
+	The Email-Template fetch port (#42438) wrote its new ``fetch_email_template`` helper over
+	``setup_editor_type_select`` — deleted while ``refresh()`` and ``channel()`` both still
+	called it (``TypeError: ... is not a function`` on opening any Notification, and the
+	``message`` control never becoming the selected editor) — and spliced upstream's
+	``field_order`` context in on top of the Expedition block, leaving ``slack_webhook_url``
+	dangling, ``event`` duplicated and the fork's webhook field unrenderable.
+	"""
+
+	@staticmethod
+	def _notification_js():
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.js"
+		return path.read_text(encoding="utf-8")
+
+	@staticmethod
+	def _notification_json():
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	@classmethod
+	def _namespace_members(cls):
+		"""Top-level keys of the ``frappe.notification = { ... }` object literal."""
+		source = cls._notification_js()
+		start = source.index("frappe.notification = {")
+		body = source[start : source.index("\n};", start)]
+		return set(re.findall(r"^\t([A-Za-z_$][\w$]*)\s*[:(]", body, re.MULTILINE))
+
+	def test_every_frappe_notification_call_site_is_defined(self):
+		source = self._notification_js()
+		called = set(re.findall(r"frappe\.notification\.([A-Za-z_$][\w$]*)\s*\(", source))
+		self.assertTrue(called, "no frappe.notification.*() call sites found — revisit this guard.")
+		missing = sorted(called - self._namespace_members())
+		self.assertEqual(
+			missing,
+			[],
+			f"@dokos: notification.js calls frappe.notification.{{{','.join(missing)}}}() but no "
+			"longer defines it. A port written against upstream's file overwrote a fork-only "
+			"helper and left its call sites in place — the form throws "
+			"'TypeError: ... is not a function' the moment it is opened.",
+		)
+
+	def test_setup_editor_type_select_keeps_the_fork_channels(self):
+		self.assertIn(
+			"setup_editor_type_select",
+			self._namespace_members(),
+			"@dokos: frappe.notification.setup_editor_type_select() is the fork's Editor "
+			"(message_type) gate — dropping it leaves the message control stuck on the "
+			"default editor.",
+		)
+		source = self._notification_js()
+		body = source[source.index("\tsetup_editor_type_select: function") :]
+		body = body[: body.index("\n\t},")]
+		for token, why in (
+			(
+				'"System Notification"',
+				"a System Notification rule may pick any editor, like an Email one",
+			),
+			(
+				'"External Collaboration Tool"',
+				"the fork's webhook channel — upstream's 'Slack' does not exist here",
+			),
+			(
+				'frm.set_value("message_type", "Markdown")',
+				"channels that cannot carry rich content are pinned to Markdown",
+			),
+			(
+				'frm.trigger("message_type")',
+				"this is what swaps the `message` control for the selected editor "
+				"(Rich Text / Block Editor / Markdown / HTML / Plain Text)",
+			),
+		):
+			self.assertIn(
+				token,
+				body,
+				f"@dokos: setup_editor_type_select() must keep {token} — {why}.",
+			)
+
+	def test_expedition_block_survives_an_upstream_field_order_splice(self):
+		field_order = self._notification_json()["field_order"]
+		for fieldname, why in (
+			(
+				"incoming_webhook_url",
+				"the generalized webhook target (upstream's neighbour is 'slack_webhook_url', "
+				"which the fork does not define)",
+			),
+			("column_break_10", "the Expedition section's column break"),
+			("trigger_section", "the fork's Trigger section break"),
+		):
+			self.assertIn(
+				fieldname,
+				field_order,
+				f"@dokos: Notification.field_order must keep '{fieldname}' — {why}. "
+				"Meta.sort_fields() emits one DocField per field_order entry, so a dropped "
+				"entry silently removes the field from the form.",
+			)
+		self.assertNotIn(
+			"slack_webhook_url",
+			field_order,
+			"@dokos: 'slack_webhook_url' is upstream's fieldname and is not defined on the "
+			"fork's Notification — its presence in field_order means an upstream block was "
+			"spliced in over the fork's Expedition section.",
 		)

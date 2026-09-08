@@ -623,6 +623,18 @@ Notifications (generalized external collaboration webhook + Block Editor)
   (# @dokos). Upstream's channel-only WHERE is complete upstream but not in the fork: the
   'Slack' depends_on above hid Subject on External Collaboration Tool rules, so their headline
   lives only in notification_title and a channel-only backfill loses it.
+- notification.js keeps frappe.notification.setup_editor_type_select() (origin d5961509dd8), -> HERE (TestDokosNotificationFormEditorSelect)
+  and notification.json's field_order keeps the fork's Expedition block
+  (incoming_webhook_url / column_break_10 / trigger_section). The fork's `message_type` is an
+  "Editor" Select offering Rich Text / Block Editor on top of upstream's three formats; the
+  helper unlocks it for Email / System Notification, pins External Collaboration Tool + SMS to
+  Markdown, and its trailing frm.trigger("message_type") is what installs the matching control.
+  The Email-Template fetch port #42438 wrote its new fetch_email_template helper *over* it
+  while refresh() and channel() kept calling it (Mode A: TypeError on opening any Notification,
+  and the message control never becoming the selected editor), and spliced upstream's
+  field_order context (slack_webhook_url / filters_section / event) on top of the Expedition
+  block -- a dangling entry, a duplicated `event`, and the fork's webhook field unrenderable.
+  Neither piece carries an @dokos marker of its own, so a marker diff sees nothing.
 
 Form dashboard external-link counts (per-doctype field sums)
 - get_external_links() keeps its `summary_fields` param + `base_filters` naming so the       -> HERE (TestDokosExternalLinkSummaryFields)
@@ -1288,7 +1300,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosContactPermissions
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
-                          TestDokosExternalLinkSummaryFields
+                          TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
@@ -1401,6 +1413,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosExternalLinkSummaryFields,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
+	TestDokosNotificationFormEditorSelect,
 	TestDokosSystemNotificationRuleBackfill,
 )
 from frappe.tests.dokos_specificities.permissions import (
@@ -1484,6 +1497,7 @@ __all__ = [
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
+	"TestDokosNotificationFormEditorSelect",
 	"TestDokosOAuthConsentTranslation",
 	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPackageJson",

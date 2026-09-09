@@ -174,6 +174,15 @@ class TestOAuthBearerTokenHashing(FrappeTestCase):
 		)
 
 	def test_refresh_token_is_looked_up_by_hash(self):
+		client = frappe.get_doc(
+			{
+				"doctype": "OAuth Client",
+				"app_name": frappe.generate_hash(length=10),
+				"scopes": "all openid",
+				"default_redirect_uri": "http://localhost/callback",
+			}
+		).insert(ignore_permissions=True)
+
 		refresh_token = frappe.generate_hash()
 		frappe.get_doc(
 			{
@@ -184,6 +193,7 @@ class TestOAuthBearerTokenHashing(FrappeTestCase):
 				"scopes": "all openid",
 				"status": "Active",
 				"user": "Administrator",
+				"client": client.name,
 			}
 		).insert(ignore_permissions=True)
 
@@ -191,8 +201,12 @@ class TestOAuthBearerTokenHashing(FrappeTestCase):
 		request = frappe._dict()
 
 		# Passing the *plaintext* refresh token must still resolve the stored (hashed) row.
+		# The client is the one the token was issued to, so only the hash lookup can fail here
+		# (upstream #42552 additionally binds the refresh token to its client).
 		self.assertEqual(validator.get_original_scopes(refresh_token, request), "all openid")
-		self.assertTrue(validator.validate_refresh_token(refresh_token, None, request))
+		self.assertTrue(
+			validator.validate_refresh_token(refresh_token, frappe._dict(client_id=client.name), request)
+		)
 
 
 class TestDokosOAuthConsentTranslation(FrappeTestCase):

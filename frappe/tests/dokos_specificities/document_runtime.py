@@ -876,3 +876,47 @@ class TestDokosDashboardClearsSidebarBase(FrappeTestCase):
 			doc.clear_cache()
 
 		clear.assert_called_once_with(doc)
+
+
+class TestDokosDocumentGetTags(FrappeTestCase):
+	"""@dokos: ``Document.get_tags()`` must not drop the first tag.
+
+	``_user_tags`` stopped carrying a leading comma in b1aeb299e9 ("fix: count correction
+	when a tag is deleted"), but upstream never updated ``Document.get_tags()``, which is
+	still ``DocTags(self.doctype).get_tags(self.name).split(",")[1:]`` on
+	``frappe/develop`` — an off-by-one that silently swallows the first tag of every
+	document. The fork returns ``[tag for tag in tags.split(",") if tag]`` instead, which
+	is also format-agnostic: documents written before b1aeb299e9 still carry the legacy
+	``",tag1,tag2"`` value and read back correctly without a data patch.
+
+	No ``@dokos`` marker protects this on its own — a re-sync of ``document.py`` from
+	upstream would restore the slice and pass every upstream test (Mode B), so the guard
+	is behavioural and lives here rather than in the upstream-owned
+	``frappe/desk/doctype/tag/test_tag.py``.
+	"""
+
+	def _todo_with_tags(self, user_tags: str):
+		doc = frappe.get_doc({"doctype": "ToDo", "description": "dokos get_tags guard"}).insert()
+		self.addCleanup(frappe.delete_doc, "ToDo", doc.name, force=True, ignore_permissions=True)
+		frappe.db.set_value("ToDo", doc.name, "_user_tags", user_tags, update_modified=False)
+		doc.reload()
+		return doc
+
+	def test_first_tag_is_not_dropped(self):
+		# Current storage format (no leading comma). `[1:]` returns ["tag2", "tag3"].
+		doc = self._todo_with_tags("tag1,tag2,tag3")
+		self.assertEqual(
+			doc.get_tags(),
+			["tag1", "tag2", "tag3"],
+			"@dokos: Document.get_tags() must return every tag — upstream's .split(',')[1:] "
+			"drops the first one now that _user_tags has no leading comma.",
+		)
+
+	def test_legacy_leading_comma_format_still_reads(self):
+		# Pre-b1aeb299e9 rows, untouched since the upgrade, still look like ",tag1,tag2".
+		doc = self._todo_with_tags(",tag1,tag2")
+		self.assertEqual(doc.get_tags(), ["tag1", "tag2"])
+
+	def test_untagged_document_returns_empty_list(self):
+		doc = self._todo_with_tags("")
+		self.assertEqual(doc.get_tags(), [])

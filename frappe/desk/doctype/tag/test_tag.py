@@ -1,5 +1,5 @@
 import frappe
-from frappe.desk.doctype.tag.tag import DocTags, add_tag
+from frappe.desk.doctype.tag.tag import DocTags, add_tag, add_tags
 from frappe.desk.reportview import get_stats
 from frappe.tests import IntegrationTestCase
 

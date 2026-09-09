@@ -400,12 +400,15 @@ class Engine:
 			else:
 				self.query = self.query.select(field)
 				has_select_field = True
-				if isinstance(field, Star) or getattr(field, "name", None) == "name":
+				is_source_name = getattr(field, "name", None) == "name"
+				alias = getattr(field, "alias", None)
+
+				if isinstance(field, Star) or (is_source_name and alias in (None, "name")):
+					has_name_field = True
+
+				if isinstance(field, Star) or is_source_name:
 					# an unbound name is the main table's: with a join, SQL rejects it as ambiguous
 					selects_own_name = selects_own_name or getattr(field, "table", None) in (None, self.table)
-
-				if getattr(field, "name", None) == "name" or isinstance(field, Star):
-					has_name_field = True
 
 		if not has_select_field:
 			self.query = self.query.select(self.table.name)

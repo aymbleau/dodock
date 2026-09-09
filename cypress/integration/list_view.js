@@ -56,22 +56,40 @@ context("List View", () => {
 				])
 			);
 
-			// only the first three are named; the rest stay in the title so the line can't run away
+			// only the first three are named; the rest stay in the title so the line can't
+			// run away. Popover filters lead, being the ones with no control on the page.
 			cy.get(".list-filter-banner .filter-banner-text")
 				.should("be.visible")
+				.and("contain", "Reference Type = User")
 				.and("contain", "Status = Open")
 				.and("contain", "and 1 more")
-				.and("not.contain", "Reference Type")
+				.and("not.contain", "Description")
 				.and("have.attr", "title")
-				.and("contain", "Reference Type = User");
+				.and("contain", "Description = a");
 
-			cy.get(".filter-selector .filter-button .filter-count").should("contain", "4");
+			// the button speaks for the popover only: of the four, reference_type is the
+			// one with no standard control to live in
+			cy.get(".filter-selector .filter-button .filter-count").should("have.text", "1");
+
+			// the three that do land in standard controls get marked there instead
+			cy.get('.standard-filter-section [data-fieldname="status"]').should(
+				"have.class",
+				"has-filter-value"
+			);
+			cy.get('.standard-filter-section [data-fieldname="description"]').should(
+				"have.class",
+				"has-filter-value"
+			);
 
 			cy.get(".list-filter-banner .filter-banner-clear").click();
 			cy.get(".list-filter-banner").should("not.be.visible");
 			cy.get(".filter-selector .filter-button").should(
 				"not.have.class",
 				"has-active-filters"
+			);
+			cy.get('.standard-filter-section [data-fieldname="status"]').should(
+				"not.have.class",
+				"has-filter-value"
 			);
 		}
 	);

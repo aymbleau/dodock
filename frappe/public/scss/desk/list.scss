@@ -636,6 +636,15 @@ input.list-header-checkbox {
 			min-width: 150px;
 		}
 
+		// @dokos: no upstream counterpart. The Filter button speaks only for the popover,
+		// so a standard filter holding a value needs its own mark — otherwise a filled
+		// control is indistinguishable from an empty one. Text colour is left alone so
+		// the value itself stays legible.
+		.frappe-control.has-filter-value .form-control {
+			background-color: var(--filter-active-bg);
+			border-color: var(--filter-active-border);
+		}
+
 		.group-by-field {
 			.group-by-dropdown {
 				max-width: 220px;
@@ -652,6 +661,14 @@ input.list-header-checkbox {
 
 	.filter-selector .btn-group {
 		margin: var(--margin-xs);
+	}
+
+	// @dokos: no upstream counterpart. The ✕ is hidden rather than removed, so bootstrap
+	// still treats it as the group's last child and flattens the Filter button's right
+	// edge against nothing.
+	.filter-selector .btn-group:has(> .filter-x-button.hidden) .filter-button {
+		border-top-right-radius: var(--border-radius);
+		border-bottom-right-radius: var(--border-radius);
 	}
 
 	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
@@ -731,7 +748,7 @@ input.list-header-checkbox {
 	margin-bottom: var(--margin-sm);
 	padding: var(--padding-xs) var(--padding-sm);
 	border: 1px solid var(--filter-active-border);
-	border-radius: var(--radius);
+	border-radius: var(--border-radius);
 	background-color: var(--filter-active-bg);
 	color: var(--filter-active-fg);
 	@include get_textstyle("sm", "regular");

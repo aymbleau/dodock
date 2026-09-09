@@ -62,15 +62,18 @@ class TestOAuth2ModuleImports(FrappeTestCase):
 class TestDokosClientCredentialsGrant(FrappeTestCase):
 	"""The ``@dokos`` machine-to-machine ``client_credentials`` grant (Dokops Bridge Proxy).
 
-	Upstream supports only authorization_code / refresh_token, so any port that rewrites
-	``validate_grant_type`` will happily drop this branch. It must keep verifying the client
-	secret itself and bind the issued token to the client's configured service user.
+	Upstream supports only authorization_code / refresh_token / password, so any port that
+	rewrites ``validate_grant_type`` will happily drop this branch. It must keep verifying the
+	client secret itself (``authenticate_client`` only *loads* the client, it does not prove
+	secret possession) and bind the issued token to the client's configured service user.
 
-	Since the #42501 port, ``authenticate_client`` *does* verify the secret — but only for
-	confidential clients; a public client (``token_endpoint_auth_method == "None"``) is waved
-	through unauthenticated. So "authenticate_client already checks the secret" is not a reason
-	to drop the check here, and ``test_authenticate_client_does_not_cover_public_clients``
-	fails the moment that stops being true.
+	#42501 briefly made ``authenticate_client`` verify the secret for confidential clients;
+	upstream reverted it in #42662, so the check here is load-bearing for *every* client again.
+	``test_authenticate_client_does_not_prove_secret_possession`` fails the moment that stops
+	being true, so the branch gets revisited deliberately instead of dropped as redundant.
+
+	The branch also owns ``import hmac`` in ``frappe/oauth.py``: the #42662 revert deleted it,
+	because upstream's reverted fix had added the same line that this fork already carried.
 	"""
 
 	def test_grant_accepts_correct_secret_and_binds_service_user(self):
@@ -114,28 +117,45 @@ class TestDokosClientCredentialsGrant(FrappeTestCase):
 			"client_credentials must not be granted when the client has no service user bound.",
 		)
 
-	def test_authenticate_client_does_not_cover_public_clients(self):
-		"""The rationale for the @dokos secret check: public clients skip authenticate_client's.
+	def test_grant_uses_hmac_compare_digest(self):
+		"""``frappe.oauth`` must keep ``import hmac`` — the @dokos branch owns that import.
 
-		``authenticate_client`` short-circuits ``verify_client_secret`` for public clients, so a
-		public client reaches ``validate_grant_type`` without ever proving secret possession.
-		If this ever starts failing, upstream has taken over the check — revisit the @dokos
-		block in ``frappe/oauth.py`` rather than assuming it is redundant.
+		The #42662 revert ("Revert fix(oauth): misc. oauth fixes") deleted ``import hmac``
+		from ``frappe/oauth.py``: upstream's reverted fix had added the very line this fork
+		already carried for the ``client_credentials`` branch, so reverting it upstream took
+		the fork's copy with it and every M2M token request raised ``NameError``.
+		"""
+		import frappe.oauth
+
+		self.assertTrue(
+			hasattr(frappe.oauth, "hmac"),
+			"frappe/oauth.py must import hmac — the @dokos client_credentials branch compares "
+			"the client secret with hmac.compare_digest.",
+		)
+
+	def test_authenticate_client_does_not_prove_secret_possession(self):
+		"""The rationale for the @dokos secret check: authenticate_client never verifies it.
+
+		``authenticate_client`` only *loads* the OAuth Client, so a confidential client reaches
+		``validate_grant_type`` without ever proving secret possession. If this starts failing,
+		upstream has taken the check back over (as #42501 briefly did before #42662 reverted
+		it) — revisit the @dokos block in ``frappe/oauth.py`` rather than assuming it is
+		redundant.
 		"""
 		validator = OAuthWebRequestValidator()
-		public_client = frappe._dict(
-			token_endpoint_auth_method="None",
-			is_public_client=lambda: True,
+		confidential_client = frappe._dict(
+			token_endpoint_auth_method="Basic",
+			is_public_client=lambda: False,
 			client_secret="s3cret",
 			as_dict=lambda: {},
 		)
 		request = frappe._dict(client_id="dokops-bridge", client_secret=None, client=None)
 
-		with patch("frappe.get_cached_doc", return_value=public_client):
+		with patch("frappe.get_cached_doc", return_value=confidential_client):
 			self.assertTrue(
 				validator.authenticate_client(request),
-				"authenticate_client must still let a public client through without a secret — "
-				"which is exactly why the @dokos client_credentials branch verifies it itself.",
+				"authenticate_client must still let a client through without a secret — which "
+				"is exactly why the @dokos client_credentials branch verifies it itself.",
 			)
 
 

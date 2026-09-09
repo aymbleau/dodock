@@ -477,6 +477,14 @@ Document lifecycle (data integrity / NF203 sealing)
   `_draft_name` block occupied and took the hunk wholesale (Mode A) -> submitting such a
   doctype left the desk holding the document under its stale draft key. Restored +
   re-tagged in model/sync.js; guarded as a pair, producer + its only consumer.
+- `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
+  not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
+  ("fix: count correction when a tag is deleted") but upstream never updated the reader,
+  so `frappe/develop` still swallows the first tag of every document. Fixed fork-side in
+  !10902; the filter form is also format-agnostic, so pre-b1aeb299e9 rows (",tag1,tag2")
+  read back without a data patch. No marker protects it — a `document.py` re-sync would
+  restore the slice and still pass every upstream test (Mode B), hence a behavioural
+  guard here rather than in the upstream-owned desk/doctype/tag/test_tag.py.
 
 Site bootstrap (new-site output)
 - get_system_settings() returns early for the `frappe.flags.in_install_db` window        -> HERE (TestDokosSystemSettingsDuringBootstrap)
@@ -1330,7 +1338,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSidebarEntryVisibility,
                           TestDokosSidebarItemTypeNormalization,
                           TestDokosDesktopPageDefaultsToApps,
-                          TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase
+                          TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
+                          TestDokosDocumentGetTags
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger,
                           TestDokosUiPackageJson
@@ -1444,6 +1453,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
+	TestDokosDocumentGetTags,
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
 	TestDokosOutOfRangeIntSerialization,
@@ -1533,6 +1543,7 @@ __all__ = [
 	"TestDokosDocFieldDataRetentionSchema",
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",
+	"TestDokosDocumentGetTags",
 	"TestDokosDraftNameClientRename",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",

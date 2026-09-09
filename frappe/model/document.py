@@ -2500,7 +2500,14 @@ class Document(BaseDocument):
 		"""Return a list of Tags attached to this document"""
 		from frappe.desk.doctype.tag.tag import DocTags
 
-		return DocTags(self.doctype).get_tags(self.name).split(",")[1:]
+		tags = DocTags(self.doctype).get_tags(self.name)
+
+		# @dokos: upstream still returns `.split(",")[1:]`, which silently drops the first
+		# tag. `_user_tags` has been stored without a leading comma since b1aeb299e9
+		# ("fix: count correction when a tag is deleted"), so that slice is now an
+		# off-by-one. Filtering out empties instead also keeps pre-b1aeb299e9 documents
+		# (",tag1,tag2") working, so no data patch is needed. Do not "simplify" back to [1:].
+		return [tag for tag in tags.split(",") if tag]
 
 	def deferred_insert(self) -> None:
 		"""Push the document to redis temporarily and insert later.

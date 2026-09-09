@@ -536,8 +536,10 @@ Build / dependency manifest (package.json)
 - ui/package.json must stay valid JSON and keep the fork-declared peer deps               -> HERE (TestDokosUiPackageJson)
   (@tiptap/core, reka-ui) and the vitest devDependency. A develop merge into a port
   branch leaves a duplicate tail after the closing brace (1-space vs 2-space indent
-  three-way merge) — recurrences 141eb189c11, 7474bfb5eb8, ft-pr-41714 — and the
-  wholesale upstream manifest drops the fork deps with it.
+  three-way merge) — recurrences 141eb189c11, 7474bfb5eb8, ft-pr-41714, ft-pr-42661 —
+  and the wholesale upstream manifest drops the fork deps with it. The guard also
+  pins the 1-space indent, which is what *causes* the duplicate tail: it catches the
+  reformat one recurrence early, while the file is still valid JSON.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)

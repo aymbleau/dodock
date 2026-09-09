@@ -576,6 +576,27 @@ class TestDokosUiPackageJson(FrappeTestCase):
 				"ui/src components import it and upstream's manifest never lists it.",
 			)
 
+	def test_manifest_keeps_the_one_space_indent(self):
+		"""@dokos: the fork's manifest is indented with one space, upstream's with two.
+
+		This is what *causes* the recurring duplicate-tail corruption: a port branch that
+		lands upstream's two-space manifest makes every line differ, so the next three-way
+		merge with develop keeps both tails and the file stops being JSON. Catching the
+		reformat here catches the corruption one recurrence early, while it is still only
+		a diff. ``pretty-format-json --indent=1`` enforces it on local commits, but MR
+		merge commits into develop bypass pre-commit entirely.
+		"""
+		source = self._manifest_path().read_text(encoding="utf-8")
+		canonical = json.dumps(json.loads(source), indent=1, ensure_ascii=False) + "\n"
+		self.assertEqual(
+			source,
+			canonical,
+			"@dokos: ui/package.json must stay in the form pre-commit's "
+			"'pretty-format-json --no-sort-keys --no-ensure-ascii --indent=1' produces. "
+			"Upstream indents with two spaces, and re-indenting the whole file is what makes "
+			"the next develop merge duplicate its tail and stop being JSON.",
+		)
+
 	def test_fork_dev_dependencies_present(self):
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
 		dev = pkg.get("devDependencies", {})

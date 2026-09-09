@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-08 03:10+0000\n"
+"POT-Creation-Date: 2026-09-09 03:12+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -309,7 +309,7 @@ msgstr "'Dans la vue en liste' n'est pas autorisé pour le champ {0} de type {1}
 msgid "'In List View' not allowed for type {0} in row {1}"
 msgstr "'Ajouter une colonne pour ce champ dans la vue en liste n'est pas permis pour le type {0} à la ligne {1}"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:190
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:205
 msgid "'Recipients' not specified"
 msgstr "'Destinataires' non spécifiés"
 
@@ -1394,10 +1394,15 @@ msgstr "Une chaîne scellée sera calculée pour tous les documents"
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Un champ portant le nom {0} existe déjà dans {1}"
 
-#: frappe/core/doctype/file/file.py:346
+#: frappe/core/doctype/file/file.py:350
 #, python-brace-format
 msgid "A file with same name {} already exists"
 msgstr "Un fichier avec un nom identique ({}) existe déjà"
+
+#: frappe/core/doctype/file/file.py:120
+#: frappe/core/doctype/file/file.py:172
+msgid "A folder cannot have a File URL"
+msgstr "Un dossier ne peut pas avoir une URL de fichier"
 
 #. Description of the 'Scopes' (Text) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -1409,7 +1414,7 @@ msgstr "Liste des ressources auxquelles l'application client aura accès.<br>Par
 msgid "A new account has been created for you at {0}."
 msgstr "Un nouveau compte a été créé pour vous sur {0}."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:398
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:420
 #, python-brace-format
 msgid "A recurring {0} {1} has been created for you via Auto Repeat {2}."
 msgstr "Un {0} {1} récurrent a été créé pour vous via la répétition automatique {2}"
@@ -2804,7 +2809,7 @@ msgid "Allow Print for Cancelled"
 msgstr "Autoriser les impressions des documents annulés"
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:405
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:427
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "Allow Print for Draft"
 msgstr "Autoriser les impressions des documents en brouillon"
@@ -3922,7 +3927,7 @@ msgstr "Lié au champ"
 msgid "Attached To Name"
 msgstr "Lié au document"
 
-#: frappe/core/doctype/file/file.py:190
+#: frappe/core/doctype/file/file.py:194
 msgid "Attached To Name must be a string or an integer"
 msgstr "Le champ 'Lié au document' doit être une chaîne de caractères ou un entier"
 
@@ -3941,7 +3946,7 @@ msgstr "Pièce jointe"
 msgid "Attachment Limit (MB)"
 msgstr "Taille maximale des pièces jointes (MB)"
 
-#: frappe/core/doctype/file/file.py:415
+#: frappe/core/doctype/file/file.py:419
 #: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Le nombre limite de pièces jointes est atteint"
@@ -4165,7 +4170,7 @@ msgstr "Répétition automatique"
 msgid "Auto Repeat Day"
 msgstr "Jour de répétition automatique"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:449
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:471
 msgid "Auto Repeat Document Creation Failed"
 msgstr "La création du document de répétition automatique a échoué"
 
@@ -4187,7 +4192,7 @@ msgstr "Utilisateur de répétition automatique"
 msgid "Auto Repeat created for this document"
 msgstr "Répétition automatique créée pour ce document"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:452
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:474
 #, python-brace-format
 msgid "Auto Repeat failed for {0}"
 msgstr "La répétition automatique a échoué pour {0}"
@@ -4238,9 +4243,13 @@ msgstr "Suivre automatiquement les documents que vous commentez"
 msgid "Auto follow documents that you create"
 msgstr "Suivre automatiquement les documents que vous créez"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:231
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:252
 msgid "Auto repeat failed. Please enable auto repeat after fixing the issues."
 msgstr "La répétition automatique a échoué. Veuillez ré-activer la répétition automatique après avoir corrigé les erreurs."
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:235
+msgid "Auto repeat skipped. The owner cannot access the reference document."
+msgstr "Répétition automatique ignorée. Le propriétaire ne peut pas accéder au document de référence."
 
 #: frappe/automation/doctype/auto_repeat/auto_repeat.js:60
 msgid "Auto repeat triggered"
@@ -5409,12 +5418,13 @@ msgstr "Ne peut être retiré"
 msgid "Cannot Update After Submit"
 msgstr "Il n'est pas possible de mettre à jour après la validation"
 
-#: frappe/core/doctype/file/file.py:767
+#: frappe/core/doctype/file/file.py:771
+#: frappe/utils/file_manager.py:381
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Impossible d'accéder au lien de fichier {0}"
 
-#: frappe/core/doctype/file/file.py:153
+#: frappe/core/doctype/file/file.py:155
 msgid "Cannot attach a folder to a document"
 msgstr "Impossible de joindre un dossier à un document"
 
@@ -5474,7 +5484,7 @@ msgstr "Vous ne pouvez pas créer des espaces de travail privés pour d'autres u
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "Impossible de supprimer l'icône de bureau '{0}' car elle est restreinte"
 
-#: frappe/core/doctype/file/file.py:242
+#: frappe/core/doctype/file/file.py:246
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Impossible de supprimer les dossiers d'accueil et les pièces jointes"
 
@@ -5560,17 +5570,17 @@ msgstr "Impossible de modifier un document standard"
 msgid "Cannot edit standard fields"
 msgstr "Impossible de modifier les champs standards"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:157
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:172
 #, python-brace-format
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "{0} ne peut pas être activé pour un type de document non validable"
 
-#: frappe/core/doctype/file/file.py:341
+#: frappe/core/doctype/file/file.py:345
 #, python-brace-format
 msgid "Cannot find file {} on disk"
 msgstr "Impossible de trouver le fichier {} sur le disque"
 
-#: frappe/core/doctype/file/file.py:706
+#: frappe/core/doctype/file/file.py:710
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
@@ -5961,7 +5971,7 @@ msgstr "Checklist"
 msgid "Check the Error Log for details."
 msgstr "Consultez le journal des erreurs pour plus de détails."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:455
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:477
 #, python-brace-format
 msgid "Check the Error Log for more information: {0}"
 msgstr "Vérifiez le journal d'erreurs pour plus d'informations: {0}"
@@ -10184,11 +10194,11 @@ msgstr "Type de document"
 msgid "Document Type and Function are required to create a number card"
 msgstr "Le type de document et la fonction sont nécessaires pour créer une carte statistique."
 
-#: frappe/permissions.py:160
+#: frappe/permissions.py:162
 msgid "Document Type is not importable"
 msgstr "Ce type de document ne peut pas être importé"
 
-#: frappe/permissions.py:156
+#: frappe/permissions.py:158
 msgid "Document Type is not submittable"
 msgstr "Ce type de document ne peut pas être validé"
 
@@ -11362,7 +11372,7 @@ msgstr "Activer la confirmation d'action"
 msgid "Enable Address Autocompletion"
 msgstr "Activer l'auto-complétion d'adresses"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:143
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:144
 #, python-brace-format
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
 msgstr "Activez les répétitions automatiques pour le type de document {0} dans la personnalisation de formulaire"
@@ -11649,7 +11659,7 @@ msgstr "Fin"
 #. Label of the end_date (Date) field in DocType 'Audit Trail'
 #. Label of the end_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:176
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:191
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:370
 #: frappe/website/doctype/web_page/web_page.json
@@ -11665,7 +11675,7 @@ msgstr "Champ pour la Date de Fin"
 msgid "End Date cannot be before Start Date!"
 msgstr "La date de fin ne peut pas être antérieure à la date de début!"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:172
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:187
 msgid "End Date cannot be today."
 msgstr "La date de fin ne peut pas être aujourd'hui."
 
@@ -12950,7 +12960,7 @@ msgstr "Champs"
 msgid "Fields Multicheck"
 msgstr "Champs à choix multiples"
 
-#: frappe/core/doctype/file/file.py:508
+#: frappe/core/doctype/file/file.py:512
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type de document Fichier"
 
@@ -13050,7 +13060,7 @@ msgstr "Type de fichier"
 msgid "File URL"
 msgstr "URL du fichier"
 
-#: frappe/core/doctype/file/file.py:126
+#: frappe/core/doctype/file/file.py:128
 msgid "File URL is required when copying an existing attachment."
 msgstr "L'URL du fichier est requise lors de la copie d'une pièce jointe existante."
 
@@ -13058,11 +13068,11 @@ msgstr "L'URL du fichier est requise lors de la copie d'une pièce jointe exista
 msgid "File backup is ready"
 msgstr "La sauvegarde de fichier est prête"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:492
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:514
 msgid "File deleted"
 msgstr "Fichier supprimé"
 
-#: frappe/core/doctype/file/file.py:770
+#: frappe/core/doctype/file/file.py:774
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
@@ -13071,7 +13081,7 @@ msgstr "Le nom du ficher ne peut contenir {0}"
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
-#: frappe/core/doctype/file/file.py:881
+#: frappe/core/doctype/file/file.py:885
 #: frappe/public/js/frappe/request.js:201
 #: frappe/utils/file_manager.py:219
 #, python-brace-format
@@ -13082,7 +13092,7 @@ msgstr "La taille du fichier a dépassé la taille maximale autorisée de {0} Mo
 msgid "File too big"
 msgstr "Fichier trop grand"
 
-#: frappe/core/doctype/file/file.py:467
+#: frappe/core/doctype/file/file.py:471
 #, python-brace-format
 msgid "File type of {0} is not allowed"
 msgstr "Le type de fichier {0} n'est pas autorisé"
@@ -13091,8 +13101,8 @@ msgstr "Le type de fichier {0} n'est pas autorisé"
 msgid "File upload failed."
 msgstr "Le téléchargement du fichier a échoué."
 
-#: frappe/core/doctype/file/file.py:454
-#: frappe/core/doctype/file/file.py:525
+#: frappe/core/doctype/file/file.py:458
+#: frappe/core/doctype/file/file.py:529
 #, python-brace-format
 msgid "File {0} does not exist"
 msgstr "Fichier {0} n'existe pas"
@@ -13400,7 +13410,7 @@ msgstr "Nom du dossier"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Le nom du Dossier ne doit pas inclure de '/' (slash)"
 
-#: frappe/core/doctype/file/file.py:571
+#: frappe/core/doctype/file/file.py:575
 #, python-brace-format
 msgid "Folder {0} is not empty"
 msgstr "Dossier {0} n'est pas vide"
@@ -15242,10 +15252,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2343
-#: frappe/tests/test_dokos_specificities.py:2361
-#: frappe/tests/test_dokos_specificities.py:2365
-#: frappe/tests/test_dokos_specificities.py:2381
+#: frappe/tests/test_dokos_specificities.py:2357
+#: frappe/tests/test_dokos_specificities.py:2375
+#: frappe/tests/test_dokos_specificities.py:2379
+#: frappe/tests/test_dokos_specificities.py:2395
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -15271,7 +15281,7 @@ msgstr "Paramètres du bureau"
 
 #: frappe/core/doctype/file/test_file.py:406
 #: frappe/core/doctype/file/test_file.py:408
-#: frappe/core/doctype/file/test_file.py:472
+#: frappe/core/doctype/file/test_file.py:492
 msgid "Home/Test Folder 1"
 msgstr "Accueil / Dossier Test 1"
 
@@ -16523,7 +16533,7 @@ msgstr "Instructions"
 msgid "Instructions Emailed"
 msgstr "Instructions de réinitialisation du mot de passe envoyées par email"
 
-#: frappe/permissions.py:907
+#: frappe/permissions.py:909
 #, python-brace-format
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
@@ -16721,7 +16731,7 @@ msgstr "Doctype invalide"
 msgid "Invalid Fieldname"
 msgstr "Nom du champ invalide"
 
-#: frappe/core/doctype/file/file.py:298
+#: frappe/core/doctype/file/file.py:302
 msgid "Invalid File URL"
 msgstr "URL de fichier invalide"
 
@@ -16842,7 +16852,7 @@ msgstr "Nom de champ de table non valide"
 msgid "Invalid Transition"
 msgstr "Transition invalide"
 
-#: frappe/core/doctype/file/file.py:309
+#: frappe/core/doctype/file/file.py:313
 #: frappe/public/js/frappe/widgets/widget_dialog.js:617
 #: frappe/utils/csvutils.py:294
 #: frappe/utils/csvutils.py:315
@@ -19540,7 +19550,7 @@ msgstr "Largeur max pour le type Devise est 100px dans la ligne {0}"
 msgid "Maximum"
 msgstr "Maximum"
 
-#: frappe/core/doctype/file/file.py:409
+#: frappe/core/doctype/file/file.py:413
 #, python-brace-format
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Le nombre limite de pièces jointes de {0} a été atteint pour {1} {2}."
@@ -20834,7 +20844,7 @@ msgstr "Nouveau {0} {1} ajouté au tableau de bord {2}"
 msgid "New {0} {1} created"
 msgstr "Nouveau·lle {0} {1} crée·e"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:383
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:405
 #, python-brace-format
 msgid "New {0}: {1}"
 msgstr "Nouveau {0} : {1}"
@@ -21226,7 +21236,7 @@ msgstr "Aucun commentaire pour le moment."
 msgid "No contacts added yet."
 msgstr "Aucun contact."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:439
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:461
 msgid "No contacts linked to document"
 msgstr "Aucun contacts liés à ce document"
 
@@ -21656,7 +21666,7 @@ msgstr "Non actif"
 msgid "Not added to reference timeline"
 msgstr "Non ajouté à la chronologie du document de référence"
 
-#: frappe/permissions.py:412
+#: frappe/permissions.py:414
 #, python-brace-format
 msgid "Not allowed for {0}: {1}"
 msgstr "Non autorisé pour {0} : {1}"
@@ -21678,7 +21688,7 @@ msgstr "Non autorisé à imprimer des documents annulés"
 msgid "Not allowed to print draft documents"
 msgstr "Non autorisé à imprimer des brouillons de documents"
 
-#: frappe/permissions.py:239
+#: frappe/permissions.py:241
 msgid "Not allowed via controller permission check"
 msgstr "Non autorisé par la vérification d'autorisations du contrôleur"
 
@@ -21725,7 +21735,7 @@ msgid "Not subscribed to any email groups"
 msgstr "Non inscrit à aucun groupe d'e-mails"
 
 #. Name of a DocType
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:405
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:427
 #: frappe/desk/doctype/note/note.json
 msgid "Note"
 msgstr "Note"
@@ -22407,7 +22417,7 @@ msgstr "Les options autorisées pour un champ de type Données sont:"
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "Envoyer uniquement les enregistrements mis à jour au cours des X dernières heures"
 
-#: frappe/core/doctype/file/file.py:204
+#: frappe/core/doctype/file/file.py:208
 msgid "Only System Managers can make this file public."
 msgstr "Seuls les gestionnaires système peuvent rendre ce fichier public."
 
@@ -23251,7 +23261,7 @@ msgstr "Parent est le nom du document auquel les données seront ajoutées."
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr "Le regroupement parent-enfant ou enfant-à-enfant-différent n'est pas autorisé."
 
-#: frappe/permissions.py:883
+#: frappe/permissions.py:885
 #, python-brace-format
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "Le champ parent n'est pas indiqué dans {0} : {1}"
@@ -23845,7 +23855,7 @@ msgstr "Veuillez configurer un graphique"
 msgid "Please Update SMS Settings"
 msgstr "Veuillez mettre à Jour les paramètres de SMS"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:642
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:664
 msgid "Please add a subject to your email"
 msgstr "Veuillez ajouter un sujet à votre email"
 
@@ -24057,7 +24067,7 @@ msgstr "Veuillez entrer votre ancien mot de passe."
 msgid "Please fill the following mandatory fields before saving:"
 msgstr "Veuillez renseigner les champs obligatoires suivants avant d'enregistrer :"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:411
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:433
 #, python-brace-format
 msgid "Please find attached {0}: {1}"
 msgstr "Veuillez trouvez ci-joint {0} : {1}"
@@ -24245,7 +24255,7 @@ msgstr "Veuillez définir un compte d'envoi d'emails par défaut depuis les Para
 msgid "Please specify"
 msgstr "Veuillez spécifier"
 
-#: frappe/permissions.py:857
+#: frappe/permissions.py:859
 #, python-brace-format
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "Veuillez indiquer un DocType parent valide pour {0}"
@@ -25007,7 +25017,7 @@ msgstr "Type de Propriété"
 msgid "Protect Attached Files"
 msgstr "Protéger les fichiers joints"
 
-#: frappe/core/doctype/file/file.py:600
+#: frappe/core/doctype/file/file.py:604
 msgid "Protected File"
 msgstr "Fichier protégé"
 
@@ -25576,8 +25586,8 @@ msgstr "Mode lecture"
 msgid "Read the documentation to know more"
 msgstr "Lisez la documentation pour en savoir plus"
 
-#: frappe/utils/safe_exec.py:805
-#: frappe/utils/safe_exec.py:816
+#: frappe/utils/safe_exec.py:806
+#: frappe/utils/safe_exec.py:817
 msgid "Read-Only queries are allowed"
 msgstr "Seules les requêtes en lecture seule sont autorisées"
 
@@ -27442,7 +27452,7 @@ msgstr "Règle"
 msgid "Rule Conditions"
 msgstr "Conditions de la règle"
 
-#: frappe/permissions.py:729
+#: frappe/permissions.py:731
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "Une règle existe déjà pour cette combinaison de type de document, rôle, niveau d'autorisation et restriction au créateur"
 
@@ -30599,7 +30609,7 @@ msgstr "Démarrer"
 #. Label of the start_date (Date) field in DocType 'Audit Trail'
 #. Label of the start_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:176
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:191
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:363
 #: frappe/website/doctype/web_page/web_page.json
@@ -31029,7 +31039,7 @@ msgstr "Libellé du bouton de validation"
 msgid "Submit document after creation"
 msgstr "Valider le document après sa création"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:158
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:173
 msgid "Submit on Creation"
 msgstr "Valider à la création"
 
@@ -32134,11 +32144,11 @@ msgstr ""
 msgid "The Condition '{0}' is invalid"
 msgstr "La Condition '{0}' est invalide"
 
-#: frappe/core/doctype/file/file.py:297
+#: frappe/core/doctype/file/file.py:301
 msgid "The File URL you've entered is incorrect"
 msgstr "L'URL du fichier que vous avez entrée est incorrecte"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:757
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:779
 msgid "The Next Scheduled Date cannot be later than the End Date."
 msgstr "La prochaine date programmée de ne peut pas être après la date de fin."
 
@@ -32246,7 +32256,7 @@ msgstr "Le champ {0} dans {1} ne permet pas d'ignorer les autorisations utilisat
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Le champ {0} dans {1} est lié à {2} et non à {3}"
 
-#: frappe/core/doctype/file/file.py:195
+#: frappe/core/doctype/file/file.py:199
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "Le nom de champ dans 'Lié au champ' est invalide"
 
@@ -32419,7 +32429,7 @@ msgstr "La valeur que vous avez collé comprend {0} caractères. Le nombre maxim
 msgid "The webhook will be triggered if this expression is true"
 msgstr "Ce webhook sera déclenché si cette expression est vraie"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:199
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:214
 #, python-brace-format
 msgid "The {0} is already on auto repeat {1}"
 msgstr "{0} est déjà dans la répétition automatique {1}"
@@ -32493,8 +32503,8 @@ msgstr "Il n'y a pas de tâche appelée \"{}\""
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
-#: frappe/core/doctype/file/file.py:764
-#: frappe/utils/file_manager.py:373
+#: frappe/core/doctype/file/file.py:768
+#: frappe/utils/file_manager.py:377
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
 msgstr "Il y a un problème avec l'url du fichier : {0}"
@@ -32590,7 +32600,7 @@ msgstr "Ce tableau Kanban sera privé"
 msgid "This Month"
 msgstr "Ce mois"
 
-#: frappe/core/doctype/file/file.py:473
+#: frappe/core/doctype/file/file.py:477
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Ce PDF ne peut pas être téléchargé car il contient du contenu non sécurisé."
 
@@ -32741,7 +32751,7 @@ msgid ""
 "eval:doc.age&gt;18"
 msgstr "Ce champ apparaît uniquement si la condition définie ici est vérifiée, par exemple : eval:doc.age&gt;18."
 
-#: frappe/core/doctype/file/file.py:599
+#: frappe/core/doctype/file/file.py:603
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Ce fichier est joint à un document protégé et ne peut pas être supprimé."
 
@@ -34103,7 +34113,7 @@ msgstr "L'URL de contact doit commencer par https://"
 msgid "URL for documentation or help"
 msgstr "URL de documentation ou d'aide"
 
-#: frappe/core/doctype/file/file.py:308
+#: frappe/core/doctype/file/file.py:312
 msgid "URL must start with http:// or https://"
 msgstr "L'URL doit commencer avec http:// ou https://"
 
@@ -34221,7 +34231,7 @@ msgstr "Impossible d'envoyer une notification de nouveau mot de passe"
 msgid "Unable to update event"
 msgstr "Impossible de mettre à jour l'événement"
 
-#: frappe/core/doctype/file/file.py:563
+#: frappe/core/doctype/file/file.py:567
 #, python-brace-format
 msgid "Unable to write file format for {0}"
 msgstr "Impossible d'écrire le format de fichier pour {0}"
@@ -34345,8 +34355,8 @@ msgstr "Non Lus"
 msgid "Unread Notification Sent"
 msgstr "Notification pour 'non lu' envoyée"
 
-#: frappe/utils/safe_exec.py:806
-#: frappe/utils/safe_exec.py:817
+#: frappe/utils/safe_exec.py:807
+#: frappe/utils/safe_exec.py:818
 msgid "Unsafe SQL query"
 msgstr "Requête SQL non sécurisée"
 
@@ -35117,12 +35127,12 @@ msgstr "Utilisateur {0} ne peut pas être désactivé"
 msgid "User {0} cannot be renamed"
 msgstr "Utilisateur {0} ne peut pas être renommé"
 
-#: frappe/permissions.py:148
+#: frappe/permissions.py:150
 #, python-brace-format
 msgid "User {0} does not have access to this document"
 msgstr "L'utilisateur {0} n'a pas accès à ce document"
 
-#: frappe/permissions.py:172
+#: frappe/permissions.py:174
 #, python-brace-format
 msgid "User {0} does not have doctype access via role permission for document {1}"
 msgstr "L'utilisateur {0} n'a pas les autorisations pour accéder au type de document {1}"
@@ -36789,12 +36799,12 @@ msgstr "Vous êtes connecté à Internet."
 msgid "You are not allowed to access this resource"
 msgstr "Vous n'êtes pas autorisé·e à accéder à cette ressource"
 
-#: frappe/permissions.py:461
+#: frappe/permissions.py:463
 #, python-brace-format
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in field {3}"
 msgstr "Vous n'êtes pas autorisé à accéder à ce document {0}, car il est lié au type de document {1} '{2}' via le champ {3}"
 
-#: frappe/permissions.py:450
+#: frappe/permissions.py:452
 #, python-brace-format
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in row {3}, field {4}"
 msgstr "Vous n'êtes pas autorisé à accéder au document {0} car il est lié à {1} '{2}' à la ligne {3}, champ {4}"
@@ -36823,7 +36833,7 @@ msgstr "Vous n'êtes pas autorisé à éditer le rapport."
 #: frappe/core/doctype/data_import/exporter.py:136
 #: frappe/desk/reportview.py:501
 #: frappe/desk/reportview.py:504
-#: frappe/permissions.py:680
+#: frappe/permissions.py:682
 #, python-brace-format
 msgid "You are not allowed to export {} doctype"
 msgstr "Vous n'êtes pas autorisé à exporter le doctype {}"
@@ -36951,7 +36961,7 @@ msgstr "Vous pourrez continuer l'onboarding après avoir exploré cette page"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Vous pouvez désactiver ce·tte {0} au lieu de le supprimer."
 
-#: frappe/core/doctype/file/file.py:883
+#: frappe/core/doctype/file/file.py:887
 msgid "You can increase the limit from System Settings."
 msgstr "Vous pouvez augmenter la limite dans les Paramètres Système."
 
@@ -37105,7 +37115,7 @@ msgstr "Vous n'avez pas la permission d'accéder au champ de la table enfant : {
 msgid "You do not have permission to access field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
 
-#: frappe/core/doctype/file/file.py:232
+#: frappe/core/doctype/file/file.py:236
 msgid "You do not have permission to access this file"
 msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
 
@@ -37162,7 +37172,7 @@ msgstr "Vous n'avez pas l'autorisation d'obtenir un rapport sur : {0}"
 msgid "You don't have permission to print: {0}"
 msgstr "Vous n'avez pas la permission d'imprimer : {0}"
 
-#: frappe/utils/file_manager.py:412
+#: frappe/utils/file_manager.py:420
 #, python-brace-format
 msgid "You don't have permission to read/attach the file {0}."
 msgstr "Vous n'avez pas la permission de lire/joindre le fichier {0}."
@@ -37315,7 +37325,7 @@ msgstr "Vous devez avoir l'autorisation d'écrire sur le type de document {0} {1
 msgid "You need write permission on {0} {1} to rename"
 msgstr "Vous devez avoir l'autorisation d'écrire sur le type de document {0} {1} pour le renommer"
 
-#: frappe/utils/file_manager.py:403
+#: frappe/utils/file_manager.py:411
 msgid "You need write permissions to add attachments to this record."
 msgstr "Vous devez disposer des droits d'écriture pour ajouter des pièces jointes à cet enregistrement."
 
@@ -37531,8 +37541,8 @@ msgstr "Zéro"
 msgid "Zero means send records updated at anytime"
 msgstr "Zéro signifie envoyer des enregistrements mis à jour à tout moment"
 
-#: frappe/core/doctype/file/file.py:661
-#: frappe/core/doctype/file/file.py:679
+#: frappe/core/doctype/file/file.py:665
+#: frappe/core/doctype/file/file.py:683
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Le fichier ZIP s'extrait à une taille supérieure à la taille maximale autorisée de {0} Mo"
@@ -37806,8 +37816,8 @@ msgstr "emacs"
 msgid "email"
 msgstr "Email"
 
-#: frappe/permissions.py:454
-#: frappe/permissions.py:465
+#: frappe/permissions.py:456
+#: frappe/permissions.py:467
 msgid "empty"
 msgstr "vide"
 
@@ -38361,7 +38371,7 @@ msgstr "version_table"
 msgid "via Assignment Rule"
 msgstr "via une règle d'attribution"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:253
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:275
 msgid "via Auto Repeat"
 msgstr "via Répétition automatique"
 
@@ -38933,7 +38943,7 @@ msgstr "{0} est un descendant de {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} est un champ obligatoire"
 
-#: frappe/core/doctype/file/file.py:674
+#: frappe/core/doctype/file/file.py:678
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} n'est pas un fichier zip valide"
@@ -38953,7 +38963,7 @@ msgstr "{0} est un ancêtre de {1}"
 msgid "{0} is an invalid Data field."
 msgstr "{0} est un champ de Données invalide."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:188
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:203
 #, python-brace-format
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr "{0} est une adresse e-mail invalide dans 'Destinataires'"
@@ -39093,12 +39103,12 @@ msgstr "{0} n'est pas un numéro de téléphone valide"
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
 msgstr "{0} n'est pas un état de Workflow valide. Veuillez mettre à jour votre Workflow et réessayer."
 
-#: frappe/permissions.py:872
+#: frappe/permissions.py:874
 #, python-brace-format
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0} n'est pas un type de document parent valide pour {1}"
 
-#: frappe/permissions.py:892
+#: frappe/permissions.py:894
 #, python-brace-format
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0} n'est pas un champ parent valide pour {1}"
@@ -39108,7 +39118,7 @@ msgstr "{0} n'est pas un champ parent valide pour {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} n'est pas un format de rapport valide. Les formats de rapports doivent être l'un des suivants {1}"
 
-#: frappe/core/doctype/file/file.py:638
+#: frappe/core/doctype/file/file.py:642
 #, python-brace-format
 msgid "{0} is not a zip file"
 msgstr "{0} n'est pas un fichier zip"
@@ -39464,7 +39474,7 @@ msgstr "{0} a partagé ce document avec {1}"
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr "{0} devrait être indexé car il est référencé comme lien dans un tableau de bord"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:175
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:190
 #, python-brace-format
 msgid "{0} should not be same as {1}"
 msgstr "{0} ne doit pas être identique à {1}"
@@ -39591,7 +39601,7 @@ msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} est lié avec les documents validés suivants : {2}"
 
 #: frappe/model/document.py:465
-#: frappe/permissions.py:632
+#: frappe/permissions.py:634
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr "{0} {1} introuvable"
@@ -39628,7 +39638,7 @@ msgstr "{0}/{1} complété | Veuillez laisser cet onglet ouvert jusqu'à ce que 
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0} : {1} '({3}) sera tronqué car le nombre de caractères max est {2}"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:404
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:426
 #, python-brace-format
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Echec de l'attachement d'un nouveau document récurrent. Pour autoriser l'attachement d'un document dans un email de notification de répétition automatique, veuillez autoriser {1} dans les options d'impression"

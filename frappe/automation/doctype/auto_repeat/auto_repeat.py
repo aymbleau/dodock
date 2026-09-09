@@ -149,12 +149,7 @@ class AutoRepeat(Document):
 	def validate_reference_permission(self):
 		if frappe.flags.in_patch or self.flags.ignore_permissions:
 			return
-		if (
-			self.is_new()
-			or self.has_value_changed("reference_doctype")
-			or self.has_value_changed("reference_document")
-		):
-			frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
+		frappe.has_permission(self.reference_doctype, "write", self.reference_document, throw=True)
 
 	# @dokos: the Auto Repeat title_field is `document_title`; upstream has no such field and
 	# therefore no equivalent method. Keep it, or every Auto Repeat shows up untitled.

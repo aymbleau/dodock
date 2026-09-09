@@ -1445,7 +1445,7 @@ export default class GridRow {
 			.find(".grid-delete-row")
 			.toggle(!(this.grid.df && this.grid.df.cannot_delete_rows));
 
-		frappe.dom.freeze("", "dark grid-form");
+		frappe.dom.freeze("", "grid-form");
 		if (cur_frm) cur_frm.cur_grid = this;
 		if (frappe.web_form) frappe.web_form.cur_grid = this; // @dokos: web forms need cur_grid too — dom.js freeze backdrop reads frappe.web_form.cur_grid (origin c7a2348002)
 		this.wrapper.addClass("grid-row-open");

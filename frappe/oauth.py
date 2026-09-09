@@ -1,6 +1,7 @@
 import base64
 import datetime
 import hashlib
+import hmac  # @dokos: used by the client_credentials grant in validate_grant_type
 import re
 from urllib.parse import urljoin, urlparse
 
@@ -185,9 +186,8 @@ class OAuthWebRequestValidator(RequestValidator):
 
 	def validate_grant_type(self, client_id, grant_type, client, request, *args, **kwargs):
 		# @dokos: enable the machine-to-machine client_credentials grant used by the
-		# Dokops Bridge Proxy. authenticate_client only proves secret possession for
-		# *confidential* clients — it waves a public client (token_endpoint_auth_method
-		# "None") straight through — so this grant must verify the secret itself, and
+		# Dokops Bridge Proxy. authenticate_client only loads the client without
+		# proving secret possession, so this grant must verify the secret itself and
 		# bind the issued token to the OAuth Client's configured service user.
 		if grant_type == "client_credentials":
 			client_secret = client.get("client_secret")

@@ -1212,11 +1212,15 @@ OAuth2 provider (endpoints, token storage, M2M grant, consent screen)
   filter silently stops resolving tokens -> "invalid token" on live integrations.
 - The `@dokos` machine-to-machine `client_credentials` grant (Dokops Bridge Proxy) in     -> HERE (TestDokosClientCredentialsGrant)
   OAuthWebRequestValidator.validate_grant_type: verifies the client secret itself with
-  hmac.compare_digest and binds the issued token to the client's configured service user.
-  Upstream allows only authorization_code / refresh_token, so any rewrite of
-  validate_grant_type will drop this branch. Since the #42501 port authenticate_client
-  also verifies the secret — but only for *confidential* clients, so the check here is
-  still load-bearing for public clients; a guard asserts that asymmetry.
+  hmac.compare_digest (authenticate_client only *loads* the client, it does not prove
+  secret possession) and binds the issued token to the client's configured service user.
+  Upstream allows only authorization_code / refresh_token / password, so any rewrite of
+  validate_grant_type will drop this branch. #42501 briefly moved the check into
+  authenticate_client and #42662 reverted it, so the check here is load-bearing again;
+  a guard asserts authenticate_client still does not prove secret possession. The branch
+  also owns `import hmac` in frappe/oauth.py — the #42662 revert deleted it, because the
+  upstream fix it reverts had added the same line this fork already carried, which left
+  every M2M token request raising NameError.
 - The OAuth consent screen translates the app name and each requested scope               -> HERE (TestDokosOAuthConsentTranslation)
   (`_(client_id)`, `_(detail.title())`; origin 9a9d4b9b04 "Translate OAuth confirmation       + inline {# @dokos #} in
   details" — upstream renders both raw). Carried no marker, so the #40770 espresso               templates/includes/

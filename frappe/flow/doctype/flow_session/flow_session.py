@@ -190,7 +190,6 @@ class FlowSession(Document):
 			status = client.cancel_pending(self.name)["status"]
 		if status == "cancelled":
 			self.sync()
-			self._paused_run().mark_failed(STOPPED)
 		return status
 
 	def _assert_can_run(self) -> None:
@@ -252,6 +251,11 @@ class FlowSession(Document):
 			LogRecorder(self).record(rows)
 		if not info["running"]:
 			fail_running(self.name, ABANDONED)
+		if info["state"] == "idle":
+			for name in frappe.get_all(
+				"Flow Run", filters={"session": self.name, "status": "Paused"}, pluck="name"
+			):
+				frappe.db.set_value("Flow Run", name, {"status": "Failed", "error": STOPPED})
 		if info["title"] and info["title"] != self.title:
 			self.title = info["title"]
 		self.flags.ignore_validate = True

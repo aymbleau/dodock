@@ -16183,7 +16183,7 @@ msgstr "Cartes de document génériques"
 #. Title of a Sidebar
 #: frappe/geo/sidebar/geo/geo.json
 msgid "Geo"
-msgstr "Géolocalisation"
+msgstr "Geo"
 
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
 #: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
@@ -21712,7 +21712,7 @@ msgstr "Connectez-vous pour voir"
 #: frappe/templates/emails/login_with_email_link.html:5
 #, python-brace-format
 msgid "Login to {0}"
-msgstr "Connexion à {0}"
+msgstr "Se connecter à {0}"
 
 #: frappe/templates/includes/login/login.js:422
 msgid "Login token required"
@@ -22123,7 +22123,7 @@ msgstr "Variables MariaDB"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:142
 msgid "Mark all as read"
-msgstr "Marquer tout comme lu"
+msgstr "Tout marquer comme lu"
 
 #: frappe/core/doctype/communication/communication.js:78
 #: frappe/core/doctype/communication/communication_list.js:19
@@ -24613,7 +24613,7 @@ msgstr "Aucun enregistrement {0} pour l'instant"
 
 #: frappe/public/js/frappe/ui/embedded_list.js:211
 msgid "No."
-msgstr "Non."
+msgstr "N°"
 
 #: frappe/public/js/form_builder/utils.js:117
 #: frappe/public/js/frappe/form/grid_row.js:242
@@ -41446,7 +41446,7 @@ msgstr "Meta tag du site web"
 
 #: frappe/www/contact.py:41
 msgid "Website Query"
-msgstr "Requête Web"
+msgstr "Demande du site web"
 
 #. Name of a DocType
 #: frappe/website/doctype/website_route_meta/website_route_meta.json
@@ -44173,7 +44173,7 @@ msgstr "valider"
 
 #: frappe/desk/form/activity.py:530
 msgid "submitted this document"
-msgstr "a soumis ce document"
+msgstr "a validé ce document"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:88
 msgid "the app"

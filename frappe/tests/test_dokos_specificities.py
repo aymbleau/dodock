@@ -121,7 +121,8 @@ Grid (table field) UI — JS, no runtime Python test
   dom.js freeze-backdrop click handler reads it to close the open grid row, so
   dropping the assignment breaks closing a grid row in a web form.
 - The grid footer toolbar is hidden in read-only grids alongside row-actions             -> HERE (TestDokosGridRowSpecificities)
-  (toggle_add_delete_button_display).
+  (toggle_add_delete_button_display). Dropped a second time by ft-pr-42681 (#42681,
+  !10904), which landed grid_row_form.js as a whole-file snapshot of upstream's file.
   All three were silently dropped by the imperfect revert of the grid-sidebar feature
   in branch ft-pr-40178 (#40178); the markers were not restored. Re-tagged with
   why-comments + origin commits so the next grid refactor cannot re-drop them.

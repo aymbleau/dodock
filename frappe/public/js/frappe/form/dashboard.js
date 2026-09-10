@@ -407,15 +407,13 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			(this.data.non_standard_fieldnames && this.data.non_standard_fieldnames[doctype]) ||
 			this.data.fieldname;
 
-		if (
+		if (names.length) {
+			frappe.route_options = { name: ["in", names] };
+		} else if (
 			this.internal_links_found &&
 			this.internal_links_found.find((d) => d.doctype === doctype)
 		) {
-			if (names.length) {
-				frappe.route_options = { name: ["in", names] };
-			} else {
-				return false;
-			}
+			return false;
 		} else if (fieldname) {
 			frappe.route_options = this.get_document_filter(doctype, fieldname);
 			if (show_open && frappe.ui.notifications) {
@@ -518,21 +516,18 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				d.open_count,
 				d.count,
-				d.docname,
-				d // @dokos: pass full data for summary fields
+				d.names
 			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, docname, extra) {
-		// @dokos: Immediately click if only one document; pass extra summary data
-		this.set_badge_count_for_internal_link(
-			doctype,
-			open_count,
-			count,
-			docname ? [docname] : null,
-			extra // @dokos
+	set_badge_count_for_external_link(doctype, open_count, count, names) {
+		let $link = $(this.transactions_area).find(
+			'.document-link[data-doctype="' + doctype + '"]'
 		);
+
+		this.set_badge_count_common(open_count, count, $link);
+		$link.attr("data-names", names ? names.join(",") : "");
 	}
 
 	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {

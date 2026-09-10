@@ -38240,7 +38240,7 @@ msgstr "valider"
 
 #: frappe/desk/form/activity.py:530
 msgid "submitted this document"
-msgstr "a soumis ce document"
+msgstr "a validé ce document"
 
 #: frappe/public/js/frappe/calendar_recurrence.js:114
 msgid "third"

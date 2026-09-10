@@ -319,6 +319,12 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 
 			if err.resp.status == 410:
 				sync_token = None
+				# @dokos: next_sync_token is a Password field, and get_password() returns the
+				# doctype column whenever it holds a value - which is where the success path
+				# below puts the token, via db_set. Clearing __Auth alone leaves that stale
+				# token readable, so the reset never takes and the calendar 410s on every
+				# run forever, pulling nothing.
+				account.db_set("next_sync_token", None)
 				set_encrypted_password("Google Calendar", account.name, "", "next_sync_token")
 				frappe.db.commit()
 				msg += " " + _("Sync token was invalid and has been reset. Retry syncing.")

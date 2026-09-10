@@ -193,6 +193,19 @@ Build / dependency manifest (package.json)
   upstream ^0.6.0 (gantt_view.js loads dist/frappe-gantt.umd.js, 1.x-only) and the
   "esbuild-plugin-vue3/esbuild" resolution.
 
+Shared UI package manifest (ui/package.json)
+- ui/package.json stays parseable, keeps every "exports" subpath inside the "exports"    -> HERE (TestDokosUiPackageJson)
+  object, points each subpath at a file that exists, and stays formatted the way the
+  fork's pre-commit `pretty-format-json --indent=1 --no-sort-keys` writes it. Upstream
+  frappe formats this manifest with prettier (2 spaces), so an upstream "add my subpath
+  to exports" hunk never applies to the fork's 1-space file: the conflict resolution
+  (`git checkout --theirs .`) appends upstream's whole re-indented manifest on top of
+  the fork's and leaves the fork's tail dangling after the closing brace. The result is
+  syntactically invalid JSON — `check-json` / prettier abort on *every* other file in
+  the commit, and `yarn`/vite cannot resolve a single `@framework/ui/*` subpath.
+  Origin: the ConditionBuilder backport (PR #42711, dokos/dodock!10918), whose
+  ui/package.json ended with a duplicated exports block and a stray `},` at line 117.
+
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
   does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
@@ -1165,6 +1178,108 @@ class TestDokosPackageJson(FrappeTestCase):
 			f"@dokos: 'frappe-gantt' was downgraded to {spec} — upstream's ^0.6.0 does not "
 			"ship dist/frappe-gantt.umd.js, which gantt_view.js loads by path, so the Gantt "
 			"view breaks. A manifest clobber reverts this silently (the dep is still there).",
+		)
+
+
+class TestDokosUiPackageJson(FrappeTestCase):
+	"""@dokos: ui/package.json survives an upstream "exports" hunk intact and parseable.
+
+	The fork formats every JSON file with pre-commit's
+	``pretty-format-json --no-sort-keys --indent=1``; upstream frappe formats
+	``ui/package.json`` with prettier, i.e. two spaces. The content is otherwise
+	identical, so the two files differ on *every* line — an upstream commit that only
+	adds one subpath to ``exports`` therefore conflicts over the whole manifest, and the
+	forktool checkout instructions resolve that with ``git checkout --theirs .``.
+
+	What lands is upstream's re-indented manifest *followed by* the fork's leftover tail:
+	a second copy of the export subpaths at the top level, then ``files`` / ``repository``
+	/ ``dependencies`` / ``peerDependencies``, closed by a stray ``},``. That file is not
+	JSON. ``check-json`` and prettier then abort on every other file in the commit (this
+	is how the ConditionBuilder backport, dokos/dodock!10918, was caught), and vite cannot
+	resolve any ``@framework/ui/<Subpath>`` import because ``exports`` is unreadable.
+
+	Presence checks cannot see this: the keys are all still there, twice. Assert that the
+	manifest parses, that the subpaths live inside ``exports``, that each one resolves to
+	a file on disk, and that the file is byte-for-byte what the fork's own formatter emits.
+
+	develop carries a richer counterpart of this class in
+	``frappe/tests/dokos_specificities/build_manifests.py``; the extra guards there read
+	fork specificities this branch's manifest does not have yet (the ``@tiptap/core`` /
+	``reka-ui`` peers, the ``vitest`` dev dependency, the raised ``frappe-ui`` peer floor
+	behind ``ui/src/experimental/List``). Only the two shared shape guards are meaningful
+	here, so port a new guard across only once the specificity it reads exists on both
+	lines. The two export-resolution tests below have no develop counterpart yet.
+	"""
+
+	@classmethod
+	def _ui_manifest_path(cls):
+		return Path(frappe.get_app_path("frappe")).parent / "ui" / "package.json"
+
+	def _load_ui_package_json(self):
+		text = self._ui_manifest_path().read_text(encoding="utf-8")
+		try:
+			return json.loads(text)
+		except json.JSONDecodeError as e:
+			self.fail(
+				f"@dokos: ui/package.json is not valid JSON ({e}) — an upstream 'exports' "
+				"hunk was resolved by appending upstream's whole manifest over the fork's, "
+				"leaving the fork's tail dangling after the closing brace. Rebuild the file "
+				"from the fork's version plus the single subpath the port actually adds."
+			)
+
+	def test_manifest_is_valid_json(self):
+		self.assertIsInstance(self._load_ui_package_json(), dict)
+
+	def test_export_subpaths_stay_inside_exports(self):
+		# The duplicated block lands the subpaths at the top level of the manifest, next
+		# to "name" and "dependencies", where nothing reads them.
+		pkg = self._load_ui_package_json()
+		stray = sorted(k for k in pkg if k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json declares export subpaths {stray} at the top level "
+			"instead of inside 'exports' — the manifest was merged with a duplicated "
+			"exports block.",
+		)
+
+	def test_every_export_subpath_resolves(self):
+		pkg = self._load_ui_package_json()
+		exports = pkg.get("exports", {})
+		self.assertIn(
+			"./ConditionBuilder",
+			exports,
+			"@dokos: the './ConditionBuilder' export was dropped from ui/package.json — "
+			"`import ... from '@framework/ui/ConditionBuilder'` stops resolving.",
+		)
+		ui_dir = self._ui_manifest_path().parent
+		for subpath, entry in exports.items():
+			if "*" in subpath:
+				# The "./*" catch-all points at a directory glob, not a file.
+				continue
+			for kind, target in entry.items():
+				self.assertTrue(
+					(ui_dir / target).exists(),
+					f"@dokos: ui/package.json export '{subpath}' ({kind}) points at "
+					f"'{target}', which does not exist — the subpath cannot resolve.",
+				)
+
+	def test_manifest_keeps_the_one_space_indent(self):
+		# `.pre-commit-config.yaml` runs pretty-format-json with --no-sort-keys
+		# --no-ensure-ascii --indent=1 over every JSON file in the repo. Upstream's
+		# 2-space prettier output fails that hook, and the next contributor's pre-commit
+		# run reformats the whole file — reproducing the every-line conflict that caused
+		# the clobber in the first place.
+		path = self._ui_manifest_path()
+		text = path.read_text(encoding="utf-8")
+		expected = json.dumps(self._load_ui_package_json(), indent=1, ensure_ascii=False) + "\n"
+		self.assertEqual(
+			text,
+			expected,
+			"@dokos: ui/package.json is not formatted the way the fork's pre-commit "
+			"`pretty-format-json --no-sort-keys --indent=1` writes it (upstream uses "
+			"prettier's 2 spaces). Reformat it, or the next upstream 'exports' hunk "
+			"conflicts over every line again.",
 		)
 
 

@@ -21,13 +21,6 @@ from studio.studio.doctype.studio_page.copy_paste_handler import (
 )
 from studio.utils import camel_case_to_kebab_case
 
-import frappe
-from frappe import _
-from frappe.exceptions import TimestampMismatchError
-from frappe.model.document import Document
-from frappe.model.naming import append_number_if_name_exists
-from frappe.utils import get_datetime
-
 # A variable is referenced as {{ name }} and spread into the page's JS eval context, so its
 # name must be a bare JS identifier.
 VARIABLE_NAME_REGEX = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")

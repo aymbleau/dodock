@@ -90,7 +90,7 @@
 							]"
 							:contenteditable="editingPath === node.path"
 							@click="onLabelClick($event, node)"
-							@keydown.enter.stop.prevent="($event.target as HTMLElement).blur()"
+							@keydown.enter.stop.prevent=";($event.target as HTMLElement).blur()"
 							@keydown.escape.stop.prevent="cancelRename($event, node)"
 							@blur="commitRename($event, node)"
 						>
@@ -146,12 +146,12 @@
 	>
 		<template #title>
 			<span
-				class="mt-1 shrink-0 font-mono text-[10px] font-bold leading-none"
+				class="mt-0.5 shrink-0 font-mono text-[10px] font-bold leading-none"
 				:class="getFileBadge(openFile!.path).colorClass"
 			>
 				{{ getFileBadge(openFile!.path).label }}
 			</span>
-			<span class="text-sm text-ink-gray-8" :title="openFile!.path">
+			<span class="truncate text-sm text-ink-gray-8" :title="openFile!.path">
 				{{ openFile!.path }}
 				<span v-if="dirty" class="text-ink-amber-6">•</span>
 			</span>
@@ -466,7 +466,7 @@ const contextMenuOptions = computed<ContextMenuOption[]>(() => {
 		: [
 				{ label: "Rename", action: () => startRename(node) },
 				{ label: "Delete", action: () => deleteNode(node), theme: "red" },
-			]
+		  ]
 	if (!node.is_folder && node.path.endsWith(".vue")) {
 		const componentName = node.label.replace(/\.vue$/i, "")
 		options.unshift({ label: "Go to Component", action: () => store.navigateToVueComponent(componentName) })

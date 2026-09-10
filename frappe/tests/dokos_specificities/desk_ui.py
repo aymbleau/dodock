@@ -128,6 +128,12 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 	   web form; without the assignment the row cannot be closed by clicking the backdrop.
 	3. grid_row_form.js hides ``.grid-footer-toolbar`` in read-only grids alongside the
 	   row-actions (toggle_add_delete_button_display).
+
+	(3) has now been dropped twice. The port of upstream #42681 ("remove the duplicate
+	insert below button from the row form footer", ft-pr-42681 / !10904) landed
+	grid_row_form.js as a *whole-file snapshot* of upstream's version — the post-image
+	blob was byte-identical to upstream's — so the fork's only divergence in that file
+	went with it while this guard was the sole thing that noticed.
 	"""
 
 	def _grid_row_js(self):

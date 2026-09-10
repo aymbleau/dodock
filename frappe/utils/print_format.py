@@ -9,9 +9,10 @@ from urllib.parse import urlparse
 import frappe
 from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
+from frappe.desk.query_report import get_permitted_report_print_format
 from frappe.model.document import Document
 from frappe.translate import print_language
-from frappe.utils import scrub_urls  # @dokos
+from frappe.utils import cint
 from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
@@ -514,57 +515,50 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 
 
 @frappe.whitelist()
-def letter_to_pdf(
-	html: str,
-	title: str,
+@frappe.read_only()
+def render_report_jinja(
+	print_format: str,
+	data: str | list | None = None,
+	columns: str | list | None = None,
+	filters: str | dict | None = None,
 	letterhead: str | None = None,
-	attach: bool = False,
-	doctype: str | None = None,
-	docname: str | None = None,
-):  # @dokos
-	html = get_formatted_letter(title, html, letterhead)
-	pdf = get_pdf(html)
+	no_letterhead: bool | int = 0,
+) -> dict:
+	"""Render a Report print format authored in Jinja, using client-supplied data."""
+	pf = get_permitted_report_print_format(print_format)
 
-	if attach and doctype and docname:
-		# Attaching writes to the target document: the caller must be allowed to edit it.
-		frappe.get_doc(doctype, docname).check_permission("write")
-		# Let File sanitize the name and write the content, so `title` never reaches a filesystem path.
-		frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": f"{title}.pdf",
-				"attached_to_doctype": doctype,
-				"attached_to_name": docname,
-				"is_private": 1,
-				"content": pdf,
-			}
-		).insert()
+	if pf.print_format_type != "Jinja":
+		frappe.throw(_("Print Format {0} is not a Jinja format").format(print_format))
+	if not pf.html:
+		frappe.throw(_("Print Format {0} has no HTML body").format(print_format))
 
-	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
-	frappe.local.response.filecontent = pdf
-	frappe.local.response.type = "pdf"
+	filters = frappe.parse_json(filters or {})
+	rows = frappe.parse_json(data or [])
+	cols = frappe.parse_json(columns or [])
 
+	rows = [frappe._dict(row) if isinstance(row, dict) else row for row in rows]
 
-def get_formatted_letter(title, message, letterhead=None):  # @dokos
-	no_letterhead = True
-	letter_head = None
+	context = {
+		"report": frappe._dict(name=pf.report, report_name=pf.report),
+		"filters": filters,
+		"columns": cols,
+		"data": rows,
+		"no_letterhead": cint(no_letterhead),
+		"print_settings": frappe.get_single("Print Settings").as_dict(),
+	}
 
-	if letterhead:
-		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")
-		no_letterhead = False
+	html = render_template(  # nosemgrep
+		pf.html, context, safe_render=True
+	)
+	body = f"<style>{pf.css or ''}</style>{html}"
 
-	rendered_letter = frappe.get_template("templates/letters/standard.html").render(
-		{
-			"content": message,
-			"title": title,
-			"letter_head": letter_head,
-			"no_letterhead": no_letterhead,
-		}
+	letter_head = (
+		None
+		if cint(no_letterhead)
+		else (render_letterhead_for_print(letterhead=letterhead, doc=filters) or None)
 	)
 
-	html = scrub_urls(rendered_letter)
-
-	return html
+	return {"body": body, "letter_head": letter_head}
 
 
 @frappe.whitelist()

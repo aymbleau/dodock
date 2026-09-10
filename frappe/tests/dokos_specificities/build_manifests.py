@@ -547,10 +547,28 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	The same clobber drops the fork-declared peer dependencies (``@tiptap/core`` for the
 	Composer types, ``reka-ui`` for FormLayout/AttachField) and the ``vitest`` dev dependency
 	the ``ui/src/**/tests/*.test.ts`` suites run on, none of which upstream declares.
+
+	Recurrence — the Popover-slots port #42672 (ft-pr-42672), one MR after ft-pr-42661, whose
+	real change to this manifest is a *single* line: the ``frappe-ui`` peer floor. It landed
+	upstream's whole manifest again — invalid JSON, both fork peers gone, two-space indent,
+	249 lines of churn. It also showed the remaining hole. Every guard above reads the
+	manifest's *shape*; none reads the one value the fork sets differently, the ``frappe-ui``
+	peer floor. This clobber happened to raise it (upstream had just moved to beta.55), but a
+	port generated against an older upstream base drops it back to upstream's — and the floor
+	is a fork specificity: d2d1a23127 raised it to beta.20 because ``ui/src/experimental/List``
+	imports ``frappe-ui/list``, a subpath that first exists there. A consuming app resolving
+	beta.16..19 then gets the unresolvable bare subpath ``check_ui_imports.py`` exists to
+	catch, nine minutes into a press docker build.
+	``test_frappe_ui_peer_floor_covers_the_known_subpaths`` closes that gap.
 	"""
 
 	FORK_PEER_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("@tiptap/core", "reka-ui")
 	FORK_DEV_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("vitest",)
+
+	# The earliest frappe-ui in which every subpath ``check_ui_imports.py`` knows about
+	# (code-editor, editor, editor-style.css, experimental, icons, list) exists together.
+	# "list" is the late one — it first appears in 1.0.0-beta.20 (origin d2d1a23127).
+	MINIMUM_FRAPPE_UI_BETA = 20
 
 	@classmethod
 	def _manifest_path(cls) -> Path:
@@ -595,6 +613,34 @@ class TestDokosUiPackageJson(FrappeTestCase):
 			"'pretty-format-json --no-sort-keys --no-ensure-ascii --indent=1' produces. "
 			"Upstream indents with two spaces, and re-indenting the whole file is what makes "
 			"the next develop merge duplicate its tail and stop being JSON.",
+		)
+
+	def test_frappe_ui_peer_floor_covers_the_known_subpaths(self):
+		"""@dokos: the frappe-ui peer floor must not drop below the fork's own subpath use.
+
+		The fork raises this floor above upstream's whenever ``ui/src`` reaches for a
+		frappe-ui subpath that upstream's floor does not guarantee. The value is a single
+		line, so a wholesale upstream manifest reverts it in silence: the shape guards above
+		all still pass, and the failure only surfaces in a consuming app's build, as the bare
+		unresolvable subpath ``check_ui_imports.py`` was written to catch earlier than that.
+		"""
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		floor = pkg.get("peerDependencies", {}).get("frappe-ui", "")
+		match = re.fullmatch(r">=1\.0\.0-beta\.(\d+)", floor)
+		self.assertIsNotNone(
+			match,
+			f"@dokos: the 'frappe-ui' peer floor reads {floor!r}, which this guard cannot "
+			"compare. The fork declares it as '>=1.0.0-beta.<n>'; if the scheme really moved "
+			"on, update MINIMUM_FRAPPE_UI_BETA and this pattern together.",
+		)
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			self.MINIMUM_FRAPPE_UI_BETA,
+			f"@dokos: the 'frappe-ui' peer floor was lowered to {floor} — below "
+			f"1.0.0-beta.{self.MINIMUM_FRAPPE_UI_BETA}, the earliest version holding every "
+			"subpath check_ui_imports.py knows about. ui/src/experimental/List imports "
+			"'frappe-ui/list', so a consuming app resolving under that floor fails to resolve "
+			"it. A port that lands upstream's whole manifest reverts this line silently.",
 		)
 
 	def test_fork_dev_dependencies_present(self):

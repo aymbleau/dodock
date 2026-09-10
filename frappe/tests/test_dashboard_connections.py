@@ -158,6 +158,8 @@ class TestDashboardConnections(IntegrationTestCase):
 					"open_count": 0,
 					"count": 1,
 					"names": ["Voyager"],
+					# @dokos: the connection card links straight to the only match
+					"docname": "Voyager",
 				}
 			],
 		)

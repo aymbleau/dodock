@@ -516,18 +516,24 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				d.open_count,
 				d.count,
+				d.docname,
+				d, // @dokos: pass full data for summary fields
 				d.names
 			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, names) {
-		let $link = $(this.transactions_area).find(
-			'.document-link[data-doctype="' + doctype + '"]'
+	set_badge_count_for_external_link(doctype, open_count, count, docname, extra, names) {
+		// @dokos: Immediately click if only one document; pass extra summary data.
+		// @dokos: `names` is only sent when several child tables share the link fieldname
+		// (upstream #42377); otherwise the server sends `docname` for the single match.
+		this.set_badge_count_for_internal_link(
+			doctype,
+			open_count,
+			count,
+			names && names.length ? names : docname ? [docname] : null,
+			extra // @dokos
 		);
-
-		this.set_badge_count_common(open_count, count, $link);
-		$link.attr("data-names", names ? names.join(",") : "");
 	}
 
 	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {
@@ -539,10 +545,26 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 		this.set_badge_count_common(open_count, count, $link);
 
-		if (names && names.length) {
-			$link.attr("data-names", names ? names.join(",") : "");
+		// Clean-up previous attributes
+		$link.attr("data-names", "");
+		$a.removeAttr("disabled href data-name data-doctype");
+
+		// @dokos: Immediately click if only one document
+		if (Array.isArray(names) && names.length == 1) {
+			$a.attr({
+				href: frappe.utils.get_form_link(doctype, names[0]),
+				"data-name": names[0],
+				"data-doctype": doctype,
+			});
+		} else if (Array.isArray(names) && names.length) {
+			$link.attr("data-names", names.join(","));
 		} else {
-			$link.find("a").attr("disabled", true);
+			$a.attr("disabled", true);
+		}
+
+		// @dokos: update financial summary when available
+		if (extra) {
+			this.update_connection_summary($link, extra);
 		}
 	}
 

@@ -670,6 +670,14 @@ Form dashboard external-link counts (per-doctype field sums)
   assignment line only, while the body still referenced `base_filters`/`summary_fields`
   -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
   has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+- The duplicate-child-link external-link path (upstream PR #42377) keeps the fork's card         -> HERE (TestDokosExternalLinkDuplicateChildTablePath)
+  contract: get_external_links() threads `summary_fields` into get_external_links_in_child_tables(),
+  which returns `docname` for a single match and the configured total_sum/open_sum, and
+  get_child_doctypes_with_field() keeps the DoesNotExistError skip for a stale table field.
+  The port wrote the hand-off against upstream's 3-arg get_external_links()/2-arg get_doc_count()
+  -> NameError('base_filters'/'summary_fields'/'with_first_name') on *every* external-link probe
+  (Mode A), plus a silently unguarded frappe.get_meta(df.options), a dropped
+  has_external_link_field() precondition and no docname/field sums on the new path (Mode B).
 - get_external_links() refuses to probe with a fieldname the target doctype (or one of its      -> HERE (TestDokosExternalLinkMissingFieldnameGuard)
   child tables) doesn't have, and get_doc_count() treats a missing column/table like a
   statement timeout ("?") instead of re-raising (# @dokos). Meta.add_doctype_links() promotes
@@ -1479,6 +1487,7 @@ from frappe.tests.dokos_specificities.integrations import (
 )
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
+	TestDokosExternalLinkDuplicateChildTablePath,
 	TestDokosExternalLinkSummaryFields,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
@@ -1553,6 +1562,7 @@ __all__ = [
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventsPortalMenu",
+	"TestDokosExternalLinkDuplicateChildTablePath",
 	"TestDokosExternalLinkSummaryFields",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",

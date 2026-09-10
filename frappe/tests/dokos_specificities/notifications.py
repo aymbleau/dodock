@@ -8,6 +8,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -361,6 +362,129 @@ class TestDokosExternalLinkMissingFieldnameGuard(FrappeTestCase):
 			"@dokos: a client-supplied item whose link fieldname does not exist must report 0 — "
 			"raising here takes down every badge on the Connections tab.",
 		)
+
+
+class TestDokosExternalLinkDuplicateChildTablePath(FrappeTestCase):
+	"""@dokos: the duplicate-child-link external-link path keeps the fork's card contract.
+
+	Upstream PR #42377 added a second external-link path: when *several* child tables of the
+	target doctype carry the same link fieldname, a plain ``{fieldname: name}`` filter resolves
+	to whichever child table is scanned first, so ``get_external_links()`` hands off to
+	``get_external_links_in_child_tables()``, which ``or_filters`` across all of them and
+	returns the matching ``names`` for the client to route by.
+
+	Ported naively, that hand-off is written against upstream's 3-arg
+	``get_external_links(doctype, name, links)`` and upstream's 2-arg
+	``get_doc_count(doctype, filters)``, so it:
+
+	* drops the ``summary_fields`` parameter and the ``base_filters``/``with_first_name``
+	  locals the fork's body still references -> ``NameError`` on *every* external-link probe
+	  (Mode A: the whole Connections tab 500s, not just this path);
+	* drops the ``has_external_link_field()`` precondition that keeps a misconfigured
+	  dashboard fieldname from raising "Unknown column ... in 'WHERE'";
+	* inlines ``frappe.get_meta(df.options)`` unguarded in the extracted
+	  ``get_child_doctypes_with_field()``, losing the fork's ``DoesNotExistError`` skip for a
+	  stale table field pointing at a deleted child doctype;
+	* returns no ``docname`` and no ``total_sum``/``open_sum``, so a connection card resolved
+	  through this path silently loses the fork's click-straight-through-to-the-only-match
+	  behaviour and its financial summary (Mode B: compiles, upstream tests pass).
+
+	This guard fails if any leg regresses.
+	"""
+
+	def test_child_table_path_signature_carries_summary_fields(self):
+		import inspect
+
+		from frappe.desk.notifications import get_external_links_in_child_tables
+
+		self.assertIn(
+			"summary_fields",
+			inspect.signature(get_external_links_in_child_tables).parameters,
+			"@dokos: get_external_links_in_child_tables() must accept summary_fields — "
+			"a connection card resolved through the duplicate-child-link path must still "
+			"render total_sum/open_sum like every other external link.",
+		)
+
+	def test_get_external_links_hands_summary_fields_to_the_child_table_path(self):
+		import inspect
+
+		from frappe.desk import notifications
+
+		source = inspect.getsource(notifications.get_external_links)
+		self.assertIn(
+			"summary_fields",
+			source.split("get_external_links_in_child_tables(")[1].split(")")[0],
+			"@dokos: the get_external_links_in_child_tables() hand-off must thread "
+			"summary_fields — upstream's 5-arg call drops the fork's field sums.",
+		)
+
+	def test_child_table_path_returns_docname_and_summary(self):
+		from frappe.desk.notifications import get_external_links_in_child_tables
+
+		todo = frappe.get_doc(doctype="ToDo", description="dokos duplicate child link guard").insert()
+
+		# stand in for the real duplicate-child-table topology: `names` is what the fork's
+		# card contract is built on, whatever produced it.
+		result = get_external_links_in_child_tables(
+			"ToDo",
+			todo.name,
+			"name",
+			["ToDo"],
+			{"name": todo.name},
+			summary_fields={"field": "name", "label": "Ref"},
+		)
+
+		self.assertEqual(result["names"], [todo.name])
+		self.assertEqual(
+			result.get("docname"),
+			todo.name,
+			"@dokos: a single match must come back as `docname` — dashboard.js turns it into "
+			"an href on the connection card so the user goes straight to the document "
+			"instead of a one-row list view.",
+		)
+		self.assertIn(
+			"total_sum",
+			result,
+			"@dokos: summary_fields must yield a total_sum on this path too — the field-sum "
+			"feature was dropped from get_external_links_in_child_tables().",
+		)
+
+	def test_get_doc_count_keeps_with_first_name(self):
+		import inspect
+
+		from frappe.desk.notifications import get_doc_count
+
+		self.assertIn(
+			"with_first_name",
+			inspect.signature(get_doc_count).parameters,
+			"@dokos: get_doc_count() must keep with_first_name — get_external_links() unpacks "
+			"a 2-tuple from it to fill the card's `docname`.",
+		)
+
+	def test_child_doctypes_skips_a_deleted_child_doctype(self):
+		from frappe.desk.notifications import get_child_doctypes_with_field
+
+		meta = frappe.get_meta("ToDo")
+		stale = frappe._dict(fieldname="dokos_stale", fieldtype="Table", options="Dokos No Such Child")
+
+		with (
+			patch.object(meta, "get_table_fields", return_value=[stale]),
+			patch.object(
+				frappe,
+				"get_meta",
+				side_effect=lambda dt, *a, **kw: meta if dt == "ToDo" else _raise_missing(dt),
+			),
+		):
+			self.assertEqual(
+				get_child_doctypes_with_field("ToDo", "dokos_no_such_column"),
+				[],
+				"@dokos: a stale table field pointing at a deleted child doctype must be "
+				"skipped, not blow up the whole Connections tab.",
+			)
+
+
+def _raise_missing(doctype):
+	raise frappe.DoesNotExistError(doctype)
 
 
 class TestDokosNotificationDefaultCalendar(FrappeTestCase):

@@ -7,6 +7,7 @@ from unittest.mock import patch
 from flow.api import attach_file, submit_feedback
 from flow.daemon.client import DaemonClient
 from flow.memory import store as memory_store
+from flow.permissions import FLOW_USER_ROLE
 from flow.tests.fake_daemon import FakeDaemon, pause
 from flow.tests.test_live_server import LiveServerCase
 from flow.tools.builtins import sync_builtin_tools
@@ -82,18 +83,17 @@ class TestAttachFile(IntegrationTestCase):
 
 
 def _ensure_user(email: str) -> str:
-	if frappe.db.exists("User", email):
-		return email
-	user = frappe.get_doc(
-		{
-			"doctype": "User",
-			"email": email,
-			"first_name": email.split("@")[0],
-			"send_welcome_email": 0,
-			"enabled": 1,
-		}
-	)
-	user.insert(ignore_permissions=True)
+	if not frappe.db.exists("User", email):
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": email.split("@")[0],
+				"send_welcome_email": 0,
+				"enabled": 1,
+			}
+		).insert(ignore_permissions=True)
+	frappe.get_doc("User", email).add_roles(FLOW_USER_ROLE)
 	return email
 
 
@@ -163,6 +163,14 @@ class TestSubmitFeedback(IntegrationTestCase):
 	def test_rejects_other_users_run(self):
 		run = self._run()
 		frappe.set_user(_ensure_user("feedback-other-user@example.com"))
+		with self.assertRaises(frappe.PermissionError):
+			submit_feedback(run, "Up")
+
+	def test_read_only_share_cannot_change_feedback(self):
+		run = self._run()
+		other = _ensure_user("feedback-read-only@example.com")
+		frappe.share.add("Flow Run", run, other, read=1, write=0)
+		frappe.set_user(other)
 		with self.assertRaises(frappe.PermissionError):
 			submit_feedback(run, "Up")
 

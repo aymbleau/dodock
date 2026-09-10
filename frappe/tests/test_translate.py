@@ -395,6 +395,33 @@ class TestTranslate(IntegrationTestCase):
 			args, ("Multiline translation with format replacements and no context {0} {1}", None)
 		)
 
+	def test_french_catalog_matches_its_translation_memory(self):
+		"""The catalog may not drift from the agreed renderings without saying so.
+
+		Guards dodock#110: a translation dropped by extraction and re-invented by the
+		bot shows up here as a divergence instead of shipping to users.
+		"""
+		from frappe.tests.test_translate import verify_translation_memory
+
+		verify_translation_memory("frappe")
+
+	def test_translation_memory_divergence_is_reported(self):
+		from frappe.tests.test_translate import get_translation_memory, verify_translation_memory
+
+		memory = get_translation_memory("frappe")
+		if not memory:
+			self.skipTest("frappe has no committed translation memory")
+
+		self.assertEqual(memory.get("Duplicate"), "Dupliquer", "the dodock#110 string is pinned")
+
+		with patch(
+			"frappe.tests.test_translate.get_translation_memory",
+			return_value={"Duplicate": "Doublon"},
+		):
+			with self.assertRaises(AssertionError) as ctx:
+				verify_translation_memory("frappe")
+		self.assertIn("Duplicate", str(ctx.exception))
+
 	def test_update_translations_for_source_accepts_native_dict(self):
 		from frappe.translate import update_translations_for_source
 
@@ -421,6 +448,59 @@ def verify_translation_files(app):
 		get_translation_dict_from_file(file, lang, app, throw=True)
 
 	get_messages_for_app(app)
+
+
+def get_translation_memory(app, locale="fr"):
+	"""Return the committed translation memory for a locale, or {} if the app has none.
+
+	The memory lives at ``<app>/locale/tm/<locale>.json`` and records the rendering the
+	project has agreed on for each message. It exists because a translation dropped from
+	the catalog — an extractor miss, or an ``ignore_obsolete`` write — used to come back
+	re-invented by the translation bot: see dodock#110, where "Duplicate" silently became
+	"Doublon" instead of "Dupliquer".
+	"""
+	import json
+
+	memory_file = Path(frappe.get_app_path(app)) / "locale" / "tm" / f"{locale}.json"
+	if not memory_file.exists():
+		return {}
+	return json.loads(memory_file.read_text(encoding="utf-8"))
+
+
+def verify_translation_memory(app, locale="fr"):
+	"""Assert the catalog and its translation memory agree.
+
+	Any change to an agreed translation must update ``locale/tm/<locale>.json`` in the
+	same commit, so it lands as a reviewable diff instead of as silent churn.
+	Returns the list of divergences; raises if there are any.
+	"""
+	# Do not remove/rename this, other apps depend on it to test their translations
+	from babel.messages.pofile import read_po
+
+	memory = get_translation_memory(app, locale)
+	po_file = Path(frappe.get_app_path(app)) / "locale" / f"{locale}.po"
+	if not memory or not po_file.exists():
+		return []
+
+	divergences = []
+	with open(po_file, "rb") as f:
+		for message in read_po(f):
+			if not message.id or not message.string or isinstance(message.id, tuple):
+				continue
+			key = f"{message.id}:::{message.context}" if message.context else message.id
+			remembered = memory.get(key)
+			if remembered is not None and remembered != message.string:
+				divergences.append((key, remembered, message.string))
+
+	if divergences:
+		detail = "\n".join(f"  {k!r}: {was!r} -> {now!r}" for k, was, now in divergences[:20])
+		more = f"\n  ...and {len(divergences) - 20} more" if len(divergences) > 20 else ""
+		raise AssertionError(
+			f"{len(divergences)} translation(s) in {po_file.name} differ from "
+			f"locale/tm/{locale}.json:\n{detail}{more}\n"
+			f"If the change is intended, update the translation memory in the same commit."
+		)
+	return divergences
 
 
 expected_output = [

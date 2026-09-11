@@ -1469,6 +1469,11 @@ def fmt_money(
 
 	if precision is None:
 		precision = get_currency_precision()
+		if precision is None:
+			# @dokos: an unset Currency Precision falls back to Float Precision before the number format
+			float_precision = frappe.db.get_default("float_precision")
+			if float_precision is not None and float_precision != "":  # @dokos
+				precision = cint(float_precision)
 
 	if precision is None:
 		precision = number_format.precision

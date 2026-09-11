@@ -339,18 +339,34 @@ $.extend(frappe.meta, {
 		if (df && df.precision) {
 			precision = cint(df.precision);
 		} else if (df && df.fieldtype === "Currency") {
-			var currency_precision = frappe.defaults.get_default("currency_precision");
+			currency_precision = frappe.defaults.get_default("currency_precision");
 			if (
 				currency_precision !== null &&
 				currency_precision !== undefined &&
 				currency_precision !== ""
 			) {
+				// @dokos
 				precision = cint(currency_precision);
 			} else {
-				var currency = frappe.meta.get_field_currency(df, doc);
-				var number_format = get_number_format(currency);
-				var number_format_info = get_number_format_info(number_format);
-				precision = number_format_info.precision;
+				// @dokos: an unset Currency Precision falls back to Float Precision before the currency format
+				float_precision =
+					frappe.defaults.get_default("float_precision") ||
+					(frappe.boot &&
+						frappe.boot.sysdefaults &&
+						frappe.boot.sysdefaults.float_precision);
+				if (
+					float_precision !== null &&
+					float_precision !== undefined &&
+					float_precision !== ""
+				) {
+					// @dokos
+					precision = cint(float_precision);
+				} else {
+					var currency = frappe.meta.get_field_currency(df, doc);
+					var number_format = get_number_format(currency);
+					var number_format_info = get_number_format_info(number_format);
+					precision = number_format_info.precision;
+				}
 			}
 		} else {
 			float_precision =

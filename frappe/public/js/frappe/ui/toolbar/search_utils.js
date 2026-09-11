@@ -269,21 +269,13 @@ frappe.search.utils = {
 						isTree ? ["Tree", item] : ["List", item],
 						0.05
 					);
-					let sidebars = frappe.app.sidebar.get_workspace_sidebars(item);
-					if (sidebars.length > 1) {
-						sidebars.forEach((sidebar) => {
-							let sidebar_option = option(
-								isTree ? "Tree" : "List",
-								isTree ? ["Tree", item] : ["List", item],
-								0.05
-							);
-							sidebar_option.description = `${sidebar}`;
-							sidebar_option.type = "sidebar";
-							out.push(sidebar_option);
-						});
-					} else {
-						out.push(option_data);
-					}
+					// A doctype reachable from several sidebars used to get one row per
+					// sidebar, each pinning its own through `route_options`. They all
+					// shared a single `value`, though, and Awesomplete resolves a selection
+					// by value through a rotating cursor, so the sidebar you landed on was
+					// never reliably the one you clicked -- and a sidebar naming the doctype
+					// twice bought two rows that could not differ at all.
+					out.push(option_data);
 					if (frappe.model.can_get_report(item)) {
 						out.push(option("Report", ["List", item, "Report"], 0.04));
 					}

@@ -59,6 +59,34 @@ class TestBootData(IntegrationTestCase):
 		resolve.assert_called_once()
 		self.assertEqual(bootinfo.setup_wizard_url, "/suite/setup")
 
+	def _home_page_with_stale_wizard_default(self, setup_complete):
+		from frappe.boot import add_home_page
+
+		frappe.set_user("Administrator")
+		previous = frappe.db.get_default("desktop:home_page")
+		self.addCleanup(frappe.db.set_default, "desktop:home_page", previous)
+		frappe.db.set_default("desktop:home_page", "setup-wizard")
+
+		bootinfo = frappe._dict()
+		with patch.object(frappe, "is_setup_complete", return_value=setup_complete):
+			add_home_page(bootinfo, [])
+
+		return bootinfo["home_page"]
+
+	def test_home_page_is_the_setup_wizard_until_setup_completes(self):
+		"""@dokos: counterpart to the boot guard — an unset-up site must still land on the wizard."""
+		self.assertEqual(self._home_page_with_stale_wizard_default(setup_complete=False), "setup-wizard")
+
+	def test_home_page_leaves_the_setup_wizard_once_setup_is_complete(self):
+		"""@dokos: setup completed outside the desk wizard (programmatically, or via an app's own
+		flow) never clears the `desktop:home_page` default, so it stays on "setup-wizard".
+
+		Booting the desk to that page makes setup_wizard.js redirect to /desk because setup *is*
+		complete, which reloads the desk, which boots to the wizard again — /desk request-storms
+		on a splash that never renders.
+		"""
+		self.assertEqual(self._home_page_with_stale_wizard_default(setup_complete=True), "desktop")
+
 	def test_empty_allowed_views_are_served_from_cache(self):
 		from unittest.mock import patch
 

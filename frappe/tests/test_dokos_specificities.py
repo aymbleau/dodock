@@ -231,6 +231,11 @@ Formatters
   rich-text port #40140 replaced it again with a BLOCK_TAGS_PATTERN.search(value)
   branch (no escaping). Either way a non-str value flows through unchanged and crashes
   — now even earlier, on re.search with TypeError, then on .replace with AttributeError.
+- An unset Currency Precision falls back to Float Precision before the currency's      -> HERE (TestDokosCurrencyPrecisionFloatFallback)
+  number format, in fmt_money() and get_field_precision() (explicit 0 still wins,         + inline // @dokos in
+  origin 1028915550e). The zero-precision port #42083 swapped the blocks for upstream's     public/js/frappe/model/meta.js
+  get_currency_precision() helper and dropped the Float Precision step in Python and
+  JS alike (Mode A); the JS port also redeclared `var currency_precision` (eslint).
 
 JSON response serialization
 - orjson_dumps() falls back to the stdlib json module for integers outside orjson's      -> HERE (TestDokosOutOfRangeIntSerialization)
@@ -1377,6 +1382,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
+  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
   contacts.py          -> TestDokosAddressListHidesDisabled
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
@@ -1479,6 +1485,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 )
 from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
+from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
 	TestDokosOAuthConsentTranslation,
@@ -1548,6 +1555,7 @@ __all__ = [
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",
+	"TestDokosCurrencyPrecisionFloatFallback",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",

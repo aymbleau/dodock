@@ -348,6 +348,7 @@ $.extend(frappe.meta, {
 				// @dokos
 				precision = cint(currency_precision);
 			} else {
+				// @dokos: an unset Currency Precision falls back to Float Precision before the currency format
 				float_precision =
 					frappe.defaults.get_default("float_precision") ||
 					(frappe.boot &&

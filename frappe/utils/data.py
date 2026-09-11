@@ -1452,6 +1452,12 @@ def parse_val(v):
 	return v
 
 
+def get_currency_precision() -> int | None:
+	"""Return the configured Currency Precision, or None if it isn't set."""
+	currency_precision = frappe.db.get_default("currency_precision")
+	return cint(currency_precision) if currency_precision not in (None, "") else None
+
+
 def fmt_money(
 	amount: str | float | int | None,
 	precision: int | None = None,
@@ -1462,10 +1468,9 @@ def fmt_money(
 	number_format = NumberFormat.from_string(format) if format else get_number_format()
 
 	if precision is None:
-		currency_precision = frappe.db.get_default("currency_precision")
-		if currency_precision is not None and currency_precision != "":  # @dokos
-			precision = cint(currency_precision)
-		else:
+		precision = get_currency_precision()
+		if precision is None:
+			# @dokos: an unset Currency Precision falls back to Float Precision before the number format
 			float_precision = frappe.db.get_default("float_precision")
 			if float_precision is not None and float_precision != "":  # @dokos
 				precision = cint(float_precision)

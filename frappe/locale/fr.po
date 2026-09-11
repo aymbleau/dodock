@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-10 03:09+0000\n"
+"POT-Creation-Date: 2026-09-11 03:21+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -324,7 +324,7 @@ msgstr "&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors"
 msgid "&lt;head&gt; HTML"
 msgstr "HTML du &lt;head&gt;"
 
-#: frappe/database/query.py:2586
+#: frappe/database/query.py:2607
 #, python-brace-format
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' n'est autorisé que dans la ou les fonction(s) SQL {0}"
@@ -456,7 +456,7 @@ msgstr ""
 msgid "1 Day"
 msgstr "1 Jour"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:409
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:415
 msgid "1 Google Calendar Event synced."
 msgstr "1 événement Google Agenda synchronisé"
 
@@ -1858,7 +1858,7 @@ msgstr "Paramètres de suppression du compte"
 msgid "Accounts Manager"
 msgstr "Responsable Comptabilité"
 
-#: frappe/public/js/frappe/form/dashboard.js:593
+#: frappe/public/js/frappe/form/dashboard.js:594
 msgid "Accurate count can not be fetched, click here to view all documents"
 msgstr "Le nombre exact ne peut pas être récupéré, cliquez ici pour voir tous les documents"
 
@@ -2836,7 +2836,7 @@ msgstr "Alerte"
 msgid "Alert dismissed"
 msgstr "Alerte ignorée"
 
-#: frappe/database/query.py:2635
+#: frappe/database/query.py:2656
 msgid "Alias must be a string"
 msgstr "L'alias doit être une chaîne de caractères"
 
@@ -2962,7 +2962,7 @@ msgstr "Toutes les images jointes au diaporama du site Web doivent être publiqu
 msgid "All Records"
 msgstr "Toutes les données"
 
-#: frappe/public/js/frappe/form/form.js:2698
+#: frappe/public/js/frappe/form/form.js:2701
 msgid "All Submissions"
 msgstr "Toutes les soumissions"
 
@@ -3728,7 +3728,7 @@ msgstr "En dehors du Responsable Système, les rôles avec le droit \"Définir d
 #: frappe/core/doctype/system_settings/system_settings.json
 #: frappe/core/doctype/user/user.json
 #: frappe/core/report/postgres_index_suggestions/postgres_index_suggestions.py:35
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:18
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:21
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 #: frappe/desk/doctype/dock/dock.json
 #: frappe/desk/doctype/notification_log/notification_log.json
@@ -5881,7 +5881,7 @@ msgstr "Cache"
 msgid "Cache Cleared"
 msgstr "Cache Effacé"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:23
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:26
 msgid "Cache Hit %"
 msgstr "Taux de cache %"
 
@@ -5953,7 +5953,7 @@ msgstr "Message de succès"
 msgid "Callback Title"
 msgstr "Titre du message de succès"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:19
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:22
 msgid "Calls"
 msgstr "Appels"
 
@@ -6151,7 +6151,7 @@ msgstr "Impossible de joindre un dossier à un document"
 msgid "Cannot cancel before submitting while transitioning from <b>{0} State</b> to <b>{1} State</b>"
 msgstr "Impossible d'annuler avant de valider lors de la transition de l'<b>état {0}</b> à l'<b>état {1}</b>"
 
-#: frappe/workflow/doctype/workflow/workflow.py:129
+#: frappe/workflow/doctype/workflow/workflow.py:132
 #, python-brace-format
 msgid "Cannot cancel before submitting. See Transition {0}"
 msgstr "Impossible d'annuler avant de valider. Voir Transition {0}"
@@ -6185,7 +6185,7 @@ msgstr "Impossible de modifier le type de champ dans {0} : certaines valeurs exi
 msgid "Cannot change state of Cancelled Document <b>({0} State)</b>"
 msgstr "Impossible de changer l'état du document annulé <b>(état {0})</b>"
 
-#: frappe/workflow/doctype/workflow/workflow.py:118
+#: frappe/workflow/doctype/workflow/workflow.py:121
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Impossible de changer l'état d'un Document Annulé. Ligne de transition {0}"
@@ -6810,10 +6810,14 @@ msgstr "La table enfant {0} pour le champ {1} doit être virtuelle"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents."
 
-#: frappe/database/query.py:1280
+#: frappe/database/query.py:1301
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un tuple."
+
+#: frappe/database/query.py:374
+msgid "Child table fields need 'name' in `fields` when using distinct or aggregate queries."
+msgstr "Les champs de table enfant nécessitent un champ 'name' dans `fields` lors de l'utilisation de requêtes distinctes ou agrégées."
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:759
 msgid "Choose Existing Card or create New Card"
@@ -8337,11 +8341,6 @@ msgstr "Impossible de convertir ce format d'impression"
 msgid "Could not delete {0} linked documents: {1}"
 msgstr "Impossible de supprimer {0} documents liés : {1}"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:177
-#, python-brace-format
-msgid "Could not draw this chart: {0}"
-msgstr "Impossible de dessiner ce graphique : {0}"
-
 #: frappe/model/document.py:1729
 #, python-brace-format
 msgid "Could not find {0}"
@@ -8389,7 +8388,7 @@ msgstr "Impossible d'ouvrir le gestionnaire de dock. Veuillez actualiser la page
 msgid "Could not open the sidebar editor. Please refresh the page."
 msgstr "Impossible d'ouvrir l'éditeur de barre latérale. Veuillez actualiser la page."
 
-#: frappe/database/query.py:1183
+#: frappe/database/query.py:1204
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Impossible d'analyser le champ : {0}"
@@ -8485,7 +8484,7 @@ msgstr "Personnalisations du compte"
 msgid "Count Filter"
 msgstr "Filtres pour le décompte"
 
-#: frappe/public/js/frappe/form/dashboard.js:592
+#: frappe/public/js/frappe/form/dashboard.js:593
 msgid "Count of linked documents"
 msgstr "Nombre de documents liés"
 
@@ -8753,7 +8752,7 @@ msgstr "Créé par vous"
 msgid "Created By {0}"
 msgstr "Créé par {0}"
 
-#: frappe/workflow/doctype/workflow/workflow.py:68
+#: frappe/workflow/doctype/workflow/workflow.py:71
 #, python-brace-format
 msgid "Created Custom Field {0} in {1}"
 msgstr "Champ personnalisé {0} créé dans le type de document {1}"
@@ -9721,7 +9720,7 @@ msgstr "Format de Date"
 #. Label of the section_break_dfrx (Section Break) field in DocType 'Audit
 #. Trail'
 #: frappe/core/doctype/audit_trail/audit_trail.json
-#: frappe/public/js/frappe/widgets/chart_widget.js:364
+#: frappe/public/js/frappe/widgets/chart_widget.js:376
 msgid "Date Range"
 msgstr "Intervalle de Date"
 
@@ -11792,7 +11791,7 @@ msgstr "Types de documents et autorisations"
 msgid "Document Unlocked"
 msgstr "Document déverouillé"
 
-#: frappe/database/query.py:617
+#: frappe/database/query.py:638
 msgid "Document cannot be used as a filter value"
 msgstr "Le document ne peut pas être utilisé comme valeur de filtre"
 
@@ -12392,8 +12391,8 @@ msgstr "Chaque ligne mappe un champ d'un (Settings) doctype unique pour l'affich
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:90
 #: frappe/public/js/frappe/views/workspace/workspace.js:238
 #: frappe/public/js/frappe/widgets/base_widget.js:66
-#: frappe/public/js/frappe/widgets/chart_widget.js:214
-#: frappe/public/js/frappe/widgets/chart_widget.js:429
+#: frappe/public/js/frappe/widgets/chart_widget.js:226
+#: frappe/public/js/frappe/widgets/chart_widget.js:441
 #: frappe/public/js/frappe/widgets/number_card_widget.js:375
 #: frappe/templates/discussions/reply_card.html:29
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
@@ -13056,7 +13055,7 @@ msgstr "Modèle d'email vide"
 msgid "Empty Typst block"
 msgstr "Bloc Typst vide"
 
-#: frappe/database/query.py:2639
+#: frappe/database/query.py:2660
 msgid "Empty alias is not allowed"
 msgstr "Un alias vide n'est pas autorisé"
 
@@ -13068,7 +13067,7 @@ msgstr "Canevas vide. Glissez et déposez des champs pour construire depuis zér
 msgid "Empty column"
 msgstr "Colonne vide"
 
-#: frappe/database/query.py:2580
+#: frappe/database/query.py:2601
 msgid "Empty string arguments are not allowed"
 msgstr "Les arguments de chaîne vide ne sont pas autorisés"
 
@@ -13687,7 +13686,7 @@ msgstr "Erreur à la ligne {0}"
 msgid "Error in {0}.get_list: {1}"
 msgstr "Erreur dans {0}.get_list : {1}"
 
-#: frappe/database/query.py:492
+#: frappe/database/query.py:513
 #, python-brace-format
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Erreur lors de l'analyse des filtres imbriqués : {0}. {1}"
@@ -14036,7 +14035,7 @@ msgstr "Développer/Réduire"
 msgid "Expanded results in search bar"
 msgstr "Résultats étendus dans la barre de recherche"
 
-#: frappe/database/query.py:830
+#: frappe/database/query.py:851
 #, python-brace-format
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Opérateur 'and' ou 'or' attendu, trouvé : {0}"
@@ -14116,7 +14115,7 @@ msgstr "Heure d'expiration de l'image du QR Code"
 #: frappe/public/js/frappe/data_import/data_exporter.js:264
 #: frappe/public/js/frappe/views/reports/query_report.js:2094
 #: frappe/public/js/frappe/views/reports/report_view.js:1776
-#: frappe/public/js/frappe/widgets/chart_widget.js:445
+#: frappe/public/js/frappe/widgets/chart_widget.js:457
 msgid "Export"
 msgstr "Exporter"
 
@@ -14899,7 +14898,7 @@ msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Le paramètres 'champs' doit être une liste ou un tuple lorsque l'option as_list est activée."
 
-#: frappe/database/query.py:1229
+#: frappe/database/query.py:1250
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Les champs doivent être une chaîne, une liste, un tuple, un champ pypika ou une fonction pypika"
 
@@ -15099,12 +15098,12 @@ msgstr "Nom du filtre"
 msgid "Filter Values"
 msgstr "Valeurs du filtre"
 
-#: frappe/database/query.py:836
+#: frappe/database/query.py:857
 #, python-brace-format
 msgid "Filter condition missing after operator: {0}"
 msgstr "Condition de filtre manquante après l'opérateur : {0}"
 
-#: frappe/database/query.py:923
+#: frappe/database/query.py:944
 #, python-brace-format
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr "Les champs de filtre ont une notation de backtick invalide : {0}"
@@ -16045,7 +16044,7 @@ msgstr "Fonction basée sur"
 msgid "Function {0} is not whitelisted."
 msgstr "La fonction {0} n'est pas en liste blanche (whitelist)"
 
-#: frappe/database/query.py:2483
+#: frappe/database/query.py:2504
 #, python-brace-format
 msgid "Function {0} requires arguments but none were provided"
 msgstr "La fonction {0} nécessite des arguments mais aucun n'a été fourni"
@@ -16480,7 +16479,7 @@ msgstr "Google Calendar - Impossible de localiser l'occurrence {0} de {1}"
 msgid "Google Calendar - Could not sync Event {0} in Google Calendar {1}, error code {2}."
 msgstr "Google Agenda - Impossible de synchroniser l'événement {0} dans Google Agenda {1}, code d'erreur {2}."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:396
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:402
 #, python-brace-format
 msgid "Google Calendar - Failed to process event {0}"
 msgstr "Google Agenda - Échec du traitement de l'événement {0}"
@@ -16500,12 +16499,12 @@ msgstr "Google Calendar - Lot de réconciliation plein pour {0}"
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:339
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:345
 #, python-brace-format
 msgid "Google Calendar - Temporary error for {0}, will retry next run"
 msgstr "Erreur temporaire pour {0} dans Google Agenda, nouvelle tentative lors du prochain lancement"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:492
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:498
 #, python-brace-format
 msgid "Google Calendar - Unhandled recurrence rules on event {0}"
 msgstr "Google Calendar - Règles de récurrence non gérées pour l'événement {0}"
@@ -16526,7 +16525,7 @@ msgstr "Identifiant Google Agenda"
 msgid "Google Calendar has been configured."
 msgstr "Google Agenda est configuré"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:344
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:350
 #, python-brace-format
 msgid "Google Calendar sync postponed - temporary error: {0}"
 msgstr "Synchronisation avec Google Agenda reportée - erreur temporaire : {0}"
@@ -16722,7 +16721,7 @@ msgstr "Grouper par type"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Le champ 'Grouper' est obligatoire pour créer un graphique du tableau de bord"
 
-#: frappe/database/query.py:1516
+#: frappe/database/query.py:1537
 msgid "Group By must be a string"
 msgstr "Group By doit être une chaîne"
 
@@ -18719,7 +18718,6 @@ msgid "Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}
 msgstr "Insérer Après le champ '{0}' mentionné dans un Champ Personnalisé '{1}', avec l'étiquette '{2}', n'existe pas"
 
 #: frappe/public/js/frappe/form/grid_row_form.js:68
-#: frappe/public/js/frappe/form/grid_row_form.js:89
 msgid "Insert Below"
 msgstr "Insérer en dessous"
 
@@ -18811,7 +18809,7 @@ msgstr "Instructions"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
 
-#: frappe/database/query.py:1578
+#: frappe/database/query.py:1599
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "Vous n'avez pas les autorisations suffisantes pour accéder au document {0}"
@@ -19023,9 +19021,9 @@ msgstr "Nom du champ invalide"
 msgid "Invalid File URL"
 msgstr "URL de fichier invalide"
 
-#: frappe/database/query.py:925
-#: frappe/database/query.py:952
-#: frappe/database/query.py:962
+#: frappe/database/query.py:946
+#: frappe/database/query.py:973
+#: frappe/database/query.py:983
 msgid "Invalid Filter"
 msgstr "Filtre invalide"
 
@@ -19196,7 +19194,7 @@ msgstr "Function d'agrégation invalide"
 msgid "Invalid aggregate function: {0}"
 msgstr "Fonction d'agrégation invalide : {0}"
 
-#: frappe/database/query.py:2645
+#: frappe/database/query.py:2666
 #, python-brace-format
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple."
@@ -19205,13 +19203,13 @@ msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple.
 msgid "Invalid app"
 msgstr "Application invalide"
 
-#: frappe/database/query.py:2606
-#: frappe/database/query.py:2622
+#: frappe/database/query.py:2627
+#: frappe/database/query.py:2643
 #, python-brace-format
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Format d'argument invalide : {0}. Seules les chaînes littérales entre guillemets ou les noms de champs simples sont autorisés."
 
-#: frappe/database/query.py:2569
+#: frappe/database/query.py:2590
 #, python-brace-format
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnaires et None sont autorisés."
@@ -19220,7 +19218,7 @@ msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnair
 msgid "Invalid backup path"
 msgstr "Chemin de sauvegarde invalide"
 
-#: frappe/database/query.py:959
+#: frappe/database/query.py:980
 #, python-brace-format
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, chiffres et underscores sont autorisés."
@@ -19230,7 +19228,7 @@ msgstr "Caractères invalides dans le nom du champ : {0}. Seules les lettres, ch
 msgid "Invalid column"
 msgstr "Colonne incorrecte"
 
-#: frappe/database/query.py:859
+#: frappe/database/query.py:880
 #, python-brace-format
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
@@ -19239,7 +19237,7 @@ msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
 msgid "Invalid credentials, try again."
 msgstr "Identifiants incorrects, veuillez réessayer."
 
-#: frappe/database/query.py:1562
+#: frappe/database/query.py:1583
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Direction invalide dans Order By : {0}. Doit être 'ASC' ou 'DESC'."
@@ -19269,12 +19267,12 @@ msgstr "Expression invalide dans le filtre {0}"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "Expression invalide dans le filtre {0} ({1})"
 
-#: frappe/database/query.py:2372
+#: frappe/database/query.py:2393
 #, python-brace-format
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent être simples, entre backticks, qualifiés par table, avec alias, ou '*'."
 
-#: frappe/database/query.py:1502
+#: frappe/database/query.py:1523
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
@@ -19284,7 +19282,7 @@ msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.f
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
 
-#: frappe/database/query.py:1288
+#: frappe/database/query.py:1309
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Type de champ invalide : {0}"
@@ -19299,12 +19297,12 @@ msgstr "Champ invalide '{0}' dans nom automatique"
 msgid "Invalid file path: {0}"
 msgstr "Chemin de fichier invalide : {0}"
 
-#: frappe/database/query.py:842
+#: frappe/database/query.py:863
 #, python-brace-format
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr "Condition de filtre invalide : {0}. Liste ou tuple attendu."
 
-#: frappe/database/query.py:949
+#: frappe/database/query.py:970
 #, python-brace-format
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr "Format de champ de filtre invalide : {0}. Utilisez 'fieldname' ou 'link_fieldname.target_fieldname'."
@@ -19319,7 +19317,7 @@ msgstr "Filtre invalide: {0}"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "Format invalide. Les formats pris en charge sont {0}"
 
-#: frappe/database/query.py:2489
+#: frappe/database/query.py:2510
 #, python-brace-format
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Type d'argument de fonction invalide : {0}. Seuls les chaînes, nombres, listes et None sont autorisés."
@@ -19348,7 +19346,7 @@ msgstr "Masque de numérotation invalide {}: point (.) manquant"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Série de nommage invalide {} : le point (.) est manquant avant les espaces réservés numériques. Veuillez utiliser un format comme <b>ABCD.#####</b>."
 
-#: frappe/database/query.py:2561
+#: frappe/database/query.py:2582
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Expression imbriquée invalide : le dictionnaire doit représenter une fonction ou un opérateur"
 
@@ -19377,12 +19375,12 @@ msgstr "Corps de requête invalide"
 msgid "Invalid role"
 msgstr "Rôle invalide"
 
-#: frappe/database/query.py:899
+#: frappe/database/query.py:920
 #, python-brace-format
 msgid "Invalid simple filter format: {0}"
 msgstr "Format de filtre simple invalide : {0}"
 
-#: frappe/database/query.py:819
+#: frappe/database/query.py:840
 #, python-brace-format
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attendu."
@@ -19428,7 +19426,7 @@ msgstr "Version de wkhtmltopdf invalide"
 msgid "Invalid {0} condition"
 msgstr "Condition {0} invalide"
 
-#: frappe/database/query.py:2449
+#: frappe/database/query.py:2470
 #, python-brace-format
 msgid "Invalid {0} dictionary format"
 msgstr "Format de dictionnaire {0} invalide"
@@ -19896,6 +19894,10 @@ msgstr "Définitions des éléments (raccourcis / graphiques / cartes ...) sous-
 #: frappe/website/web_template/section_with_collapsible_content/section_with_collapsible_content.json
 msgid "Items"
 msgstr "Articles"
+
+#: frappe/public/js/frappe/widgets/chart_widget.js:189
+msgid "Its assets are missing. Build the app that ships it."
+msgstr "Ses ressources sont manquantes. Construisez l'application qui fournit cette page."
 
 #: frappe/public/js/frappe/views/pageview.js:232
 msgid "Its assets are missing. Build the app that ships this page."
@@ -20703,7 +20705,7 @@ msgstr "Année dernière"
 msgid "Last name is required."
 msgstr "Le nom est obligatoire."
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:920
+#: frappe/public/js/frappe/widgets/chart_widget.js:932
 #, python-brace-format
 msgid "Last synced {0}"
 msgstr "Dernière synchronisation: {0}"
@@ -20885,7 +20887,7 @@ msgstr "La longueur du tableau de données transmis est supérieure à la valeur
 msgid "Length of {0} should be between 1 and 1000"
 msgstr "Longueur de {0} doit être comprise entre 1 et 1000"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:906
+#: frappe/public/js/frappe/widgets/chart_widget.js:918
 msgid "Less"
 msgstr "Moins"
 
@@ -22334,7 +22336,7 @@ msgstr "Peut-être"
 msgid "Me"
 msgstr "Moi"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:21
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:24
 msgid "Mean (ms)"
 msgstr "Moyenne (ms)"
 
@@ -23044,7 +23046,7 @@ msgstr "Tous les mois le {0} {1}"
 #: frappe/public/js/frappe/ui/toolbar/search.js:972
 #: frappe/public/js/frappe/ui/toolbar/search.js:988
 #: frappe/public/js/frappe/ui/toolbar/search.js:1038
-#: frappe/public/js/frappe/widgets/chart_widget.js:907
+#: frappe/public/js/frappe/widgets/chart_widget.js:919
 #: frappe/templates/includes/list/list.html:27
 #: frappe/templates/includes/search_template.html:13
 msgid "More"
@@ -23470,7 +23472,7 @@ msgstr "Le rôle Gestionnaire d'espace de travail est requis pour modifier les e
 msgid "Negative Value"
 msgstr "Valeur négative"
 
-#: frappe/database/query.py:811
+#: frappe/database/query.py:832
 msgid "Nested filters must be provided as a list or tuple."
 msgstr "Les filtres imbriqués doivent être fournis sous forme de liste ou de tuple."
 
@@ -24019,11 +24021,11 @@ msgstr "Aucun Email"
 msgid "No Entry for the User {0} found within LDAP!"
 msgstr "Aucune entrée pour l'utilisateur {0} n'a été trouvée dans LDAP!"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:537
+#: frappe/public/js/frappe/widgets/chart_widget.js:549
 msgid "No Filters Set"
 msgstr "Aucun filtre défini"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:407
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:413
 msgid "No Google Calendar Event to sync."
 msgstr "Aucun événement Google Agenda à synchroniser."
 
@@ -25994,7 +25996,7 @@ msgstr "Opération"
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
 
-#: frappe/database/query.py:2516
+#: frappe/database/query.py:2537
 #, python-brace-format
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "L'opérateur {0} nécessite exactement 2 arguments (opérandes gauche et droit)"
@@ -26119,7 +26121,7 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Commande"
 
-#: frappe/database/query.py:1532
+#: frappe/database/query.py:1553
 msgid "Order By must be a string"
 msgstr "Order By doit être une chaîne"
 
@@ -27015,8 +27017,8 @@ msgstr "Validez-vous la suppression du document {0} ?"
 msgid "Permission"
 msgstr "Permission"
 
-#: frappe/database/query.py:1097
-#: frappe/database/query.py:1577
+#: frappe/database/query.py:1118
+#: frappe/database/query.py:1598
 #: frappe/desk/doctype/workspace/workspace.py:204
 msgid "Permission Error"
 msgstr "Erreur d'autorisation"
@@ -28161,7 +28163,7 @@ msgstr "Document précédent"
 msgid "Previous Name"
 msgstr "Nom précédent"
 
-#: frappe/public/js/frappe/form/form.js:2685
+#: frappe/public/js/frappe/form/form.js:2688
 msgid "Previous Submission"
 msgstr "Validations précédents"
 
@@ -28883,7 +28885,7 @@ msgstr "Requêtes"
 #. Label of the query (Code) field in DocType 'Report'
 #: frappe/core/doctype/recorder_query/recorder_query.json
 #: frappe/core/doctype/report/report.json
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:17
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:20
 msgid "Query"
 msgstr "Requête"
 
@@ -29788,7 +29790,7 @@ msgstr "Référent"
 #: frappe/public/js/frappe/list/base_list.js:82
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2038
-#: frappe/public/js/frappe/widgets/chart_widget.js:421
+#: frappe/public/js/frappe/widgets/chart_widget.js:433
 #: frappe/public/js/frappe/widgets/number_card_widget.js:368
 msgid "Refresh"
 msgstr "Actualiser"
@@ -30626,7 +30628,7 @@ msgstr "Réinitialiser toutes les personnalisations"
 msgid "Reset Changes"
 msgstr "Réinitialiser les changements"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:436
+#: frappe/public/js/frappe/widgets/chart_widget.js:448
 msgid "Reset Chart"
 msgstr "Réinitialiser le graphique"
 
@@ -31376,7 +31378,7 @@ msgid "Row {0}: Not allowed to enable Allow on Submit for standard fields"
 msgstr "Ligne {0} : 'Autoriser les modifications après validation' n'est pas permis pour les champs standards"
 
 #: frappe/core/report/postgres_index_suggestions/postgres_index_suggestions.py:36
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:22
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:25
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:97
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:311
 msgid "Rows"
@@ -31562,7 +31564,7 @@ msgstr "Sortie SQL"
 msgid "SQL Queries"
 msgstr "Requêtes SQL"
 
-#: frappe/database/query.py:2362
+#: frappe/database/query.py:2383
 #, python-brace-format
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "Les fonctions SQL ne sont pas autorisées en tant que chaînes dans SELECT : {0}. Utilisez plutôt la syntaxe dict comme {{'COUNT': '*'}}."
@@ -33306,7 +33308,7 @@ msgstr "Sessions"
 #: frappe/core/doctype/data_retention_policy/data_retention_policy.js:178
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:422
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:507
-#: frappe/public/js/frappe/widgets/chart_widget.js:585
+#: frappe/public/js/frappe/widgets/chart_widget.js:597
 #: frappe/website/doctype/web_form/web_form.js:398
 msgid "Set"
 msgstr "Définir"
@@ -33353,7 +33355,7 @@ msgstr "Définir des exclusions"
 msgid "Set Filters"
 msgstr "Définir des filtres"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:574
+#: frappe/public/js/frappe/widgets/chart_widget.js:586
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:105
 #, python-brace-format
 msgid "Set Filters for {0}"
@@ -35727,7 +35729,7 @@ msgstr "Validé"
 msgid "Submitted By"
 msgstr "Validé par"
 
-#: frappe/workflow/doctype/workflow/workflow.py:124
+#: frappe/workflow/doctype/workflow/workflow.py:127
 #, python-brace-format
 msgid "Submitted Document cannot be converted back to draft. Transition row {0}"
 msgstr "Document Soumis ne peut pas être reconvertis en Brouillon. Ligne de transition {0}"
@@ -36109,7 +36111,7 @@ msgstr "Synchronisez les événements de Google comme étant publics"
 msgid "Sync on Migrate"
 msgstr "Synchroniser lors de la migration"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:330
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:336
 msgid "Sync token was invalid and has been reset. Retry syncing."
 msgstr "Le jeton de synchronisation était invalide et a été réinitialisé. Veuillez relancer la synchronisation."
 
@@ -37594,6 +37596,10 @@ msgstr "Cette carte n'est visible que pour l'Administrateur et les Gestionnaires
 msgid "This card will be available to all Users if this is set"
 msgstr "Si cette case est cochée, cette carte sera disponible pour tous les utilisateurs."
 
+#: frappe/public/js/frappe/widgets/chart_widget.js:186
+msgid "This chart has not been built"
+msgstr "Ce graphique n'a pas été construit"
+
 #. Description of the 'Is Public' (Check) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 msgid "This chart will be available to all users if this is set"
@@ -37748,7 +37754,7 @@ msgstr "Le fichier est public. Il est possible d'y accéder sans authentificatio
 msgid "This form has been modified after you have loaded it"
 msgstr "Ce formulaire a été modifié après que vous l'ayez chargé"
 
-#: frappe/public/js/frappe/form/form.js:2728
+#: frappe/public/js/frappe/form/form.js:2731
 msgid "This form is not editable due to a Workflow."
 msgstr "Ce formulaire n'est pas éditable car un circuit de validation (workflow) est en cours."
 
@@ -37903,7 +37909,7 @@ msgid "This report contains {0} rows and is too big to display in browser, you c
 msgstr "Ce rapport contient {0} lignes et est trop volumineux pour être affiché dans le navigateur web, vous pouvez {1} ce rapport à la place."
 
 #: frappe/core/report/postgres_index_suggestions/postgres_index_suggestions.py:47
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:30
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:33
 msgid "This report is only available on PostgreSQL sites."
 msgstr "Ce rapport n'est disponible que sur les sites PostgreSQL."
 
@@ -38734,7 +38740,7 @@ msgstr "Sujet"
 msgid "Total"
 msgstr "Total"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:20
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:23
 msgid "Total (ms)"
 msgstr "Total (ms)"
 
@@ -39561,7 +39567,7 @@ msgstr "Pages vues uniques"
 msgid "Unique Visits"
 msgstr "Visites uniques"
 
-#: frappe/website/report/website_analytics/website_analytics.js:60
+#: frappe/website/report/website_analytics/website_analytics.js:55
 msgid "Unknown"
 msgstr "Inconnu"
 
@@ -39684,12 +39690,12 @@ msgstr "Désabonné de la newsletter"
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
 
-#: frappe/database/query.py:1273
+#: frappe/database/query.py:1294
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Fonction ou opérateur non pris en charge : {0}"
 
-#: frappe/database/query.py:2452
+#: frappe/database/query.py:2473
 #, python-brace-format
 msgid "Unsupported {0}: {1}"
 msgstr "{0} non pris en charge : {1}"
@@ -41978,7 +41984,7 @@ msgstr "Nom du circuit de validation"
 msgid "Workflow State"
 msgstr "État du circuit de validation"
 
-#: frappe/workflow/doctype/workflow/workflow.py:105
+#: frappe/workflow/doctype/workflow/workflow.py:108
 #, python-brace-format
 msgid "Workflow State '{0}' has Document Status {1}, but DocType '{2}' is not submittable. Only Document Status 0 (Draft) is allowed for non-submittable DocTypes."
 msgstr "L'état du circuit de validation '{0}' a le statut de document {1}, mais le type de document '{2}' n'est pas soumettable. Seul le statut de document 0 (Brouillon) est autorisé pour les types de documents non soumettables."
@@ -42714,12 +42720,12 @@ msgstr "Vous ne disposez pas de suffisamment d'autorisations pour compléter l'a
 msgid "You do not have import permission for {0}"
 msgstr "Vous n'avez pas la permission d'importation pour {0}"
 
-#: frappe/database/query.py:1080
+#: frappe/database/query.py:1101
 #, python-brace-format
 msgid "You do not have permission to access child table field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ de la table enfant : {0}"
 
-#: frappe/database/query.py:1093
+#: frappe/database/query.py:1114
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
@@ -43920,11 +43926,15 @@ msgstr "ou URL de l'image"
 msgid "orange"
 msgstr "orange"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:67
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:90
+msgid "pg_stat_statements is enabled in this site's database but not loaded on the server. A PostgreSQL administrator must add 'pg_stat_statements' to shared_preload_libraries and restart PostgreSQL."
+msgstr "pg_stat_statements est activé dans la base de données de ce site mais n'est pas chargé sur le serveur. Un administrateur PostgreSQL doit ajouter 'pg_stat_statements' à shared_preload_libraries et redémarrer PostgreSQL."
+
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:107
 msgid "pg_stat_statements is loaded on the server but not enabled in this site's database. A PostgreSQL superuser must run, connected to THIS database:"
 msgstr "pg_stat_statements est chargé sur le serveur mais non activé dans la base de données de ce site. Un superutilisateur PostgreSQL doit exécuter, connecté à CETTE base de données :"
 
-#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:74
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:115
 msgid "pg_stat_statements is not enabled. A PostgreSQL superuser must add 'pg_stat_statements' to shared_preload_libraries, restart PostgreSQL, then run CREATE EXTENSION pg_stat_statements; in this site's database."
 msgstr "pg_stat_statements n'est pas activé. Un superutilisateur PostgreSQL doit ajouter 'pg_stat_statements' à shared_preload_libraries, redémarrer PostgreSQL, puis exécuter CREATE EXTENSION pg_stat_statements; dans la base de données de ce site."
 
@@ -44464,12 +44474,12 @@ msgstr "Tableau de bord : {0}"
 msgid "{0} Fields"
 msgstr "Champs de: {0}"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:403
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:409
 #, python-brace-format
 msgid "{0} Google Calendar Events synced, {1} failed and will be retried."
 msgstr "{0} événements Google Agenda synchronisés, {1} en échec et seront réessayés."
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:411
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:417
 #, python-brace-format
 msgid "{0} Google Calendar Events synced."
 msgstr "{0} événements Google Agenda synchronisés."
@@ -44486,7 +44496,7 @@ msgstr "Aimé par {0}"
 
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:310
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:311
-#: frappe/public/js/frappe/widgets/chart_widget.js:488
+#: frappe/public/js/frappe/widgets/chart_widget.js:500
 #: frappe/www/portal.html:8
 #, python-brace-format
 msgid "{0} List"
@@ -44538,7 +44548,7 @@ msgstr "Planning {0}"
 msgid "{0} Queued Error Logs"
 msgstr "{0} Journaux des erreurs en file d'attente"
 
-#: frappe/public/js/frappe/widgets/chart_widget.js:496
+#: frappe/public/js/frappe/widgets/chart_widget.js:508
 #, python-brace-format
 msgid "{0} Report"
 msgstr "Rapport : {0}"
@@ -44878,7 +44888,7 @@ msgstr "{0} a été modifié depuis que vous l'avez ouvert. Rafraîchissez pour 
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "{0} a des enfants mais Est un groupe vaut 0 — le parent doit être un nœud groupe"
 
-#: frappe/database/query.py:1476
+#: frappe/database/query.py:1497
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} a une notation backtick invalide : {1}"
@@ -45340,7 +45350,7 @@ msgstr "{0} déconnecté: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:525
+#: frappe/desk/notifications.py:609
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} vous a mentionné dans un commentaire dans {1} {2}"
@@ -45435,7 +45445,7 @@ msgstr ""
 msgid "{0} never sends email, so it cannot be enabled for users."
 msgstr "{0} n'envoie jamais d'e-mail, il ne peut donc pas être activé pour les utilisateurs."
 
-#: frappe/workflow/doctype/workflow/workflow.py:95
+#: frappe/workflow/doctype/workflow/workflow.py:98
 #, python-brace-format
 msgid "{0} not a valid State"
 msgstr "{0} pas un État valide"

@@ -4,8 +4,10 @@ from unittest.mock import patch
 
 import frappe
 import frappe.modules.utils
+from frappe.cache_manager import clear_controller_cache
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.desk.form.save import savedocs
+from frappe.model.base_document import get_controller, import_controller
 from frappe.model.document import Document
 from frappe.model.virtual_doctype import validate_controller
 from frappe.tests import IntegrationTestCase
@@ -109,9 +111,28 @@ class TestVirtualDoctypes(IntegrationTestCase):
 		patch_virtual_doc.start()
 		cls.addClassCleanup(patch_virtual_doc.stop)
 
+		# Inserting the doctype publishes `clear_persistent_cache`; the invalidator thread can pop
+		# the patched entry after this point, so re-imports must also resolve to the test controller.
+		patch_import_controller = patch(
+			"frappe.model.base_document.import_controller",
+			new=lambda doctype: (
+				VirtualDoctypeTest if doctype == TEST_DOCTYPE_NAME else import_controller(doctype)
+			),
+		)
+		patch_import_controller.start()
+		cls.addClassCleanup(patch_import_controller.stop)
+
 	def tearDown(self):
 		if os.path.exists(VirtualDoctypeTest.DATA_FILE):
 			os.remove(VirtualDoctypeTest.DATA_FILE)
+
+	def test_controller_survives_cache_invalidation(self):
+		"""A late invalidation message must not swap in the on-disk boilerplate controller."""
+		clear_controller_cache(TEST_DOCTYPE_NAME)
+		self.assertIs(get_controller(TEST_DOCTYPE_NAME), VirtualDoctypeTest)
+
+		clear_controller_cache()
+		self.assertIs(get_controller(TEST_DOCTYPE_NAME), VirtualDoctypeTest)
 
 	def test_insert_update_and_load_from_desk(self):
 		"""Insert, update, reload and assert changes"""

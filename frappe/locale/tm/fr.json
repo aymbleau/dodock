@@ -1390,6 +1390,7 @@
  "Count Filter": "Filtres pour le décompte",
  "Count of linked documents": "Nombre de documents liés",
  "Counter": "Compteur",
+ "Counters are tracked per resolved prefix in the Series doctype. This field is retained for reference only.": "Les compteurs sont suivis par préfixe résolu dans le DocType Série. Ce champ est conservé uniquement à titre de référence.",
  "Country": "Pays",
  "Country Code Required": "Code pays requis",
  "Country Name": "Nom Pays",

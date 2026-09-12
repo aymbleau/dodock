@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-11 03:21+0000\n"
+"POT-Creation-Date: 2026-09-12 03:11+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -6345,7 +6345,7 @@ msgstr "Impossible de modifier une tâche d'une application désactivée"
 msgid "Cannot move row"
 msgstr "Ligne impossible à déplacer"
 
-#: frappe/utils/xlsxutils.py:152
+#: frappe/utils/xlsxutils.py:153
 msgid "Cannot register an empty XLSX style"
 msgstr "Impossible d'enregistrer un style XLSX vide"
 
@@ -8493,6 +8493,11 @@ msgstr "Nombre de documents liés"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:336
 msgid "Counter"
 msgstr "Compteur"
+
+#. Description of the 'Counter' (Int) field in DocType 'Document Naming Rule'
+#: frappe/core/doctype/document_naming_rule/document_naming_rule.json
+msgid "Counters are tracked per resolved prefix in the Series doctype. This field is retained for reference only."
+msgstr "Les compteurs sont suivis par préfixe résolu dans le DocType Série. Ce champ est conservé uniquement à titre de référence."
 
 #. Label of the country (Link) field in DocType 'Address'
 #. Label of the country (Link) field in DocType 'Address Template'
@@ -19277,7 +19282,7 @@ msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent �
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
 
-#: frappe/utils/data.py:2532
+#: frappe/utils/data.py:2537
 #, python-brace-format
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
@@ -25991,7 +25996,7 @@ msgstr "Ouvre la page d'accueil du module et affiche sa barre latérale."
 msgid "Operation"
 msgstr "Opération"
 
-#: frappe/utils/data.py:2463
+#: frappe/utils/data.py:2468
 #, python-brace-format
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
@@ -29270,8 +29275,8 @@ msgstr "Mode lecture"
 msgid "Read the documentation to know more"
 msgstr "Lisez la documentation pour en savoir plus"
 
-#: frappe/utils/safe_exec.py:940
-#: frappe/utils/safe_exec.py:951
+#: frappe/utils/safe_exec.py:943
+#: frappe/utils/safe_exec.py:954
 msgid "Read-Only queries are allowed"
 msgstr "Seules les requêtes en lecture seule sont autorisées"
 
@@ -36148,7 +36153,7 @@ msgstr "Synchronisation en cours"
 msgid "Syncing {0} of {1}"
 msgstr "Synchronisation de {0} sur {1}"
 
-#: frappe/utils/data.py:2887
+#: frappe/utils/data.py:2892
 #: frappe/utils/safe_block_eval.py:140
 msgid "Syntax Error"
 msgstr "Erreur de syntaxe"
@@ -39633,8 +39638,8 @@ msgstr "Non Lus"
 msgid "Unread Notification Sent"
 msgstr "Notification pour 'non lu' envoyée"
 
-#: frappe/utils/safe_exec.py:941
-#: frappe/utils/safe_exec.py:952
+#: frappe/utils/safe_exec.py:944
+#: frappe/utils/safe_exec.py:955
 msgid "Unsafe SQL query"
 msgstr "Requête SQL non sécurisée"
 
@@ -41183,11 +41188,6 @@ msgstr "Attention: aucune règle de nommage n'a été définie"
 #, python-brace-format
 msgid "Warning: Unable to find {0} in any table related to {1}"
 msgstr "Attention : Impossible de trouver {0} dans tout tableau relatif au {1}"
-
-#. Description of the 'Counter' (Int) field in DocType 'Document Naming Rule'
-#: frappe/core/doctype/document_naming_rule/document_naming_rule.json
-msgid "Warning: Updating counter may lead to document name conflicts if not done properly"
-msgstr "Attention: La mise à jour du décompte peut générer un conflit dans les noms des documents si elle n'est pas effectuée correctement."
 
 #: frappe/core/doctype/doctype/doctype.py:466
 msgid "Warning: Usage of 'format:' is discouraged."
@@ -43211,8 +43211,8 @@ msgstr "Votre session a expiré, connectez-vous à nouveau pour continuer."
 msgid "Your verification code"
 msgstr "Votre code de vérification"
 
-#: frappe/utils/data.py:1630
-#: frappe/utils/data.py:1632
+#: frappe/utils/data.py:1635
+#: frappe/utils/data.py:1637
 msgid "Zero"
 msgstr "Zéro"
 
@@ -43287,7 +43287,7 @@ msgid "amend"
 msgstr "modifier"
 
 #: frappe/public/js/frappe/utils/utils.js:469
-#: frappe/utils/data.py:1645
+#: frappe/utils/data.py:1650
 msgid "and"
 msgstr "et"
 
@@ -44620,7 +44620,7 @@ msgstr "{0} déjà désinscrit"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0} déjà désabonné pour {1} {2}"
 
-#: frappe/utils/data.py:1963
+#: frappe/utils/data.py:1968
 #, python-brace-format
 msgid "{0} and {1}"
 msgstr "{0} et {1}"
@@ -45487,7 +45487,7 @@ msgstr "{0} sur {1} ({2} lignes avec les lignes de tableaux)"
 msgid "{0} of {1} records match (filtered on visible rows only)"
 msgstr "{0} sur {1} enregistrements correspondent (filtré sur les lignes visibles uniquement)"
 
-#: frappe/utils/data.py:1945
+#: frappe/utils/data.py:1950
 #, python-brace-format
 msgid "{0} or {1}"
 msgstr "{0} ou {1}"
@@ -45855,7 +45855,7 @@ msgstr "{0}, Ligne {1}"
 msgid "{0}, list item {1} of {2}"
 msgstr "{0}, élément de liste {1} sur {2}"
 
-#: frappe/utils/data.py:1652
+#: frappe/utils/data.py:1657
 #, python-brace-format
 msgctxt "Money in words"
 msgid "{0}."
@@ -46084,13 +46084,13 @@ msgstr "{{{0}}} n'est pas un motif de nom de champ valide. Il devrait être {{fi
 msgid "{} Complete"
 msgstr "{} terminée"
 
-#: frappe/utils/data.py:2881
+#: frappe/utils/data.py:2886
 #: frappe/utils/safe_block_eval.py:138
 #, python-brace-format
 msgid "{} Invalid python code on line {}"
 msgstr "{} Code Python invalide à la ligne {}"
 
-#: frappe/utils/data.py:2890
+#: frappe/utils/data.py:2895
 #, python-brace-format
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Code Python potentiellement invalide. <br>{}"

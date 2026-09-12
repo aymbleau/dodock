@@ -243,10 +243,6 @@
 							:aria-expanded="modelMenu"
 							@click="modelMenu = !modelMenu"
 						>
-							<FeatherIcon
-								name="cpu"
-								class="h-3.5 w-3.5 flex-none text-ink-gray-5"
-							/>
 							<span class="min-w-0 truncate">{{ modelLabel }}</span>
 							<template v-if="currentEffort !== 'default'">
 								<span

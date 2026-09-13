@@ -583,6 +583,21 @@ export function createFlowStore(client, options = {}) {
 			const at = state.conversation.sending.indexOf(pending);
 			if (at >= 0) state.conversation.sending.splice(at, 1);
 		}
+		// The bubble is up before the first round trip: creating the session, searching
+		// memory and reaching the daemon all happen behind it. A message sent into a
+		// running turn steers it; anything else opens the next one.
+		const pending = {
+			key: `sending:${++sendCount}`,
+			entry: userEntry(message, attachments),
+			steering: state.conversation.running,
+		};
+		state.conversation.sending.push(pending);
+		const sent = await deliver(message, attachments, pending);
+		if (!sent) {
+			// nothing was sent, so nothing will echo it back: take the bubble down
+			const at = state.conversation.sending.indexOf(pending);
+			if (at >= 0) state.conversation.sending.splice(at, 1);
+		}
 		return sent;
 	}
 

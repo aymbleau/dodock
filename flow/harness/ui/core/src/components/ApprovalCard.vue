@@ -95,6 +95,12 @@ function focusAsk(el) {
 	if (el) nextTick(() => el.focus());
 }
 
+// a ref fires before its node is in the document, where focus() is a no-op; the tick
+// after, the field exists and the typing lands in it
+function focusAsk(el) {
+	if (el) nextTick(() => el.focus());
+}
+
 function answered(call) {
 	return flow.state.conversation.pendingApproval?.answers[call.id] ?? null;
 }

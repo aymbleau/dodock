@@ -105,6 +105,18 @@ test("multiline skill steering uses the expanded event's canonical queue key", a
 	assert.equal(flow.state.queued[0].text, "/skill:review check auth");
 });
 
+test("a prepared attachment is sent by id without uploading it again", async () => {
+	const calls = []
+	const client = {
+		async run(sid, text, ids) { calls.push([sid, text, ids]); return {} },
+		async uploadAttachments() { assert.fail("Already prepared") },
+	}
+	const flow = createFlowStore(client)
+	flow.state.sessionId = "s1"
+	assert.equal(await flow.send("Read this", [{ id: "F1", file: { name: "notes.pdf" } }]), true)
+	assert.deepEqual(calls, [["s1", "Read this", ["F1"]]])
+})
+
 test("skill completion previews the catalog without creating a session", async () => {
 	let previews = 0;
 	const client = {

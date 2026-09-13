@@ -186,6 +186,12 @@
 								class="h-3.5 w-3.5"
 							/>
 						</span>
+						<span v-else :class="chipIconClass">
+							<FeatherIcon
+								:name="item.kind === 'image' ? 'image' : 'file-text'"
+								class="h-3.5 w-3.5"
+							/>
+						</span>
 						<span
 							class="min-w-0 flex-1 truncate text-xs font-medium text-ink-gray-8"
 							>{{ item.name }}</span

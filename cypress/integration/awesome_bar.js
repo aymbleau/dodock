@@ -120,4 +120,36 @@ context("Awesome Bar", () => {
 		cy.get(".modal-title").should("contain", "Result");
 		cy.get(".msgprint").should("contain", "1.500,2 + 1.500,2 = 3.000,4");
 	});
+
+	it("lists a doctype once however many sidebars reach it", () => {
+		cy.window().then((win) => {
+			// Stubbed rather than seeded: the duplicate depends on which sidebars happen to
+			// name ToDo, and a test that waits for a site to be arranged that way tests the
+			// fixture. Invoicing twice mirrors a real sidebar naming one doctype twice.
+			cy.stub(win.frappe.app.sidebar, "get_workspace_sidebars").returns([
+				"Bookings",
+				"Selling",
+				"Invoicing",
+				"Invoicing",
+			]);
+
+			cy.get("@awesome_bar").type("todo");
+			cy.get("#navbar-search").closest(".awesomplete").find("ul").should("be.visible");
+			cy.get("#navbar-search")
+				.closest(".awesomplete")
+				.find("ul li")
+				.should(($results) => {
+					// The desk's own jQuery: `.data()` is keyed by a per-copy random expando,
+					// so Cypress's bundled copy reads nothing back.
+					const items = [...$results].map((result) =>
+						win.$(result).data("item.autocomplete")
+					);
+					const todo_lists = items.filter((item) => item.value === "ToDo List");
+					expect(todo_lists).to.have.length(1);
+					// The surviving row must not pin a sidebar, or it still opens the list
+					// under one arbitrary workspace out of the four.
+					expect(todo_lists[0].route_options).to.be.undefined;
+				});
+		});
+	});
 });

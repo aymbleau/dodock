@@ -136,7 +136,9 @@ def get_diff(old, new, for_child=False, compare_cancelled=False, include_ignored
 
 	ignored_fields = set() if include_ignored_fields else new.meta.ignore_versioning_fields
 
-	blacklisted_fields = ["Markdown Editor", "Text Editor", "Code", "HTML Editor"]
+	# @dokos: "Block Editor" is a fork-only fieldtype (a0869b09eb5); its JSON payload must stay
+	# out of the version log like the other editors. Upstream's list does not know it.
+	blacklisted_fields = ["Markdown Editor", "Text Editor", "Block Editor", "Code", "HTML Editor"]
 
 	# capture data import if set
 	data_import = new.flags.via_data_import

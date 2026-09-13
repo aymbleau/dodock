@@ -8,6 +8,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 from pathlib import Path
 from typing import ClassVar
+from unittest.mock import patch
 
 import frappe
 from frappe.model import data_fieldtypes
@@ -25,6 +26,11 @@ class TestDokosBlockEditorFieldtype(FrappeTestCase):
 	the next typing regeneration would drop it from the DF.Literal blocks too. The Python
 	``data_fieldtypes`` tuple and model.js kept it (``// @dokos`` marker), which is exactly
 	the split this guard pins down: the JSON options must stay in sync with the model.
+
+	The Ignore Versioning port #42624 replaced ``get_diff``'s ``blacklisted_fields`` with
+	upstream's list, dropping "Block Editor": its JSON would then go through the formatter
+	before being compared and stored in the Version log, instead of staying raw like the
+	other editors' content.
 	"""
 
 	_SCHEMAS: ClassVar[tuple[str, ...]] = (
@@ -39,4 +45,27 @@ class TestDokosBlockEditorFieldtype(FrappeTestCase):
 			data_fieldtypes,
 			"@dokos: 'Block Editor' left frappe.model.data_fieldtypes — the fork control "
 			"would no longer be treated as a value-bearing fieldtype.",
+		)
+
+	def test_block_editor_values_are_versioned_raw(self):
+		from frappe.core.doctype.version.version import get_diff
+		from frappe.model.base_document import BaseDocument
+
+		df = frappe.get_meta("Note").get_field("content")
+		self.addCleanup(setattr, df, "fieldtype", df.fieldtype)
+		df.fieldtype = "Block Editor"
+
+		old = frappe.get_doc({"doctype": "Note", "title": "Block Editor guard", "content": "{}"})
+		new = frappe.get_doc({"doctype": "Note", "title": "Block Editor guard", "content": '{"blocks": []}'})
+
+		# a sentinel formatter makes "was get_formatted called?" visible in the diff
+		with patch.object(BaseDocument, "get_formatted", return_value="<formatted>"):
+			diff = get_diff(old, new)
+
+		# formatted, both sides collapse to the sentinel and the change disappears entirely
+		self.assertEqual(
+			[list(row) for row in (diff.changed if diff else []) if row[0] == "content"],
+			[["content", "{}", '{"blocks": []}']],
+			"@dokos: 'Block Editor' left get_diff's blacklisted_fields — its JSON is run "
+			"through the formatter before being compared and stored in the Version log.",
 		)

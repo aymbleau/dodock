@@ -668,6 +668,7 @@ export function createFlowStore(client, options = {}) {
 			// the echo that clears a queued message is matched on the attachments that rode
 			// with it, and the turn can consume it before this call answers
 			if (queued) queued.attachmentIds = attachmentIds;
+			const seen = state.conversation.entries.length;
 			const result = await guard(() => client.run(sid, message, attachmentIds));
 			if (!result) return false;
 			admitted = true;
@@ -676,47 +677,14 @@ export function createFlowStore(client, options = {}) {
 			if (result.status === "steered") {
 				unsend(pending);
 				if (!queued) queueMessage(message, attachments, attachmentIds);
-			} else {
-				unqueue(queued); // it opened a turn of its own: its echo draws the bubble
-			}
-			return true;
-		} finally {
-			if (!admitted && createdIds.length) {
-				// A claimed attachment is retained if the run reached the daemon but its
-				// response was lost; only genuinely unclaimed staging data is removed.
-				await client.cleanupAttachments(sid, createdIds).catch(() => {});
-			}
-		}
-		const sid = state.sessionId;
-		const attachmentIds = attachments.filter((item) => item.id).map((item) => item.id);
-		const createdIds = [];
-		let admitted = false;
-		try {
-			const uploads = attachments.filter((item) => item.file).map((item) => item.file);
-			const mentionPaths = attachments
-				.filter((item) => item.mentionPath)
-				.map((item) => item.mentionPath);
-			// independent sources — resolve concurrently rather than paying two round trips
-			const [uploaded, attached] = await Promise.all([
-				uploads.length ? guard(() => client.uploadAttachments(sid, uploads)) : null,
-				mentionPaths.length ? guard(() => client.attachFiles(sid, mentionPaths)) : null,
-			]);
-			for (const resolved of [uploaded, attached]) {
-				if (!resolved) continue;
-				const ids = resolved.attachments.map((item) => item.id);
-				attachmentIds.push(...ids);
-				createdIds.push(...ids);
-			}
-			if ((uploads.length && !uploaded) || (mentionPaths.length && !attached)) return false;
-			const result = await guard(() => client.run(sid, message, attachmentIds));
-			if (!result) return false;
-			admitted = true;
-			if (result.status === "steered" && state.sessionId === sid) {
-				state.queued.push({
-					text: normalizeSkillCommand(message) ?? message,
-					attachmentIds,
-					label: message || `${attachments.length} attachment(s)`,
-				});
+			} else if (queued) {
+				// it opened a turn of its own, so it needs its bubble — unless the echo
+				// arrived while this call was answering and drew one already
+				unqueue(queued);
+				const echoed = state.conversation.entries
+					.slice(seen)
+					.some((entry) => entry.type === "user_message");
+				if (!echoed) state.conversation.sending.push(pending);
 			}
 			return true;
 		} finally {

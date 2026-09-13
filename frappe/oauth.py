@@ -1,9 +1,10 @@
 import base64
+import binascii
 import datetime
 import hashlib
-import hmac  # @dokos: used by the client_credentials grant in validate_grant_type
+import hmac  # @dokos: also used by the client_credentials grant in validate_grant_type
 import re
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote_plus, urljoin, urlparse
 
 from oauthlib.common import Request
 from oauthlib.openid import RequestValidator
@@ -96,41 +97,86 @@ class OAuthWebRequestValidator(RequestValidator):
 		frappe.db.commit()
 
 	def authenticate_client(self, request: Request, *args, **kwargs) -> bool | None:
-		"""
-		Loads the client based on request parameters and sets in oauth request.
-		Returns True on success, None on error.
-		"""
-		# Get ClientID in URL
-		if request.client_id:
-			client_name = request.client_id
-		else:
-			# Extract token, instantiate OAuth Bearer Token and use clientid from there.
-			if "refresh_token" in frappe.form_dict:
-				token_filters = {"refresh_token": get_oauth_token_hash(frappe.form_dict["refresh_token"])}
-			elif "token" in frappe.form_dict:
-				token_filters = {"access_token": get_oauth_token_hash(frappe.form_dict["token"])}
-			else:
-				token = frappe.get_request_header("Authorization").split(" ")[1]
-				token_filters = {"access_token": get_oauth_token_hash(token)}
-
-			client_name = frappe.db.get_value("OAuth Bearer Token", filters=token_filters, fieldname="client")
-
-		oc: OAuthClient = frappe.get_cached_doc("OAuth Client", client_name)
 		try:
-			request.client = request.client or oc.as_dict()
-		except Exception as e:
-			return generate_json_error_response(e)
+			basic_credentials = self.get_basic_auth_credentials(request)
+		except ValueError:
+			return False
+		if basic_credentials and (
+			request.client_secret or (request.client_id and basic_credentials[0] != request.client_id)
+		):
+			return False
+		client_name = basic_credentials[0] if basic_credentials else request.client_id
+		if not client_name:
+			token_field = "refresh_token" if request.refresh_token else "access_token"
+			token = request.refresh_token or request.token
+			if token:
+				client_name = frappe.db.get_value(
+					"OAuth Bearer Token",
+					{token_field: get_oauth_token_hash(token)},
+					"client",
+				)
+		if not client_name:
+			return False
 
+		try:
+			client: OAuthClient = frappe.get_cached_doc("OAuth Client", client_name)
+		except frappe.DoesNotExistError:
+			return False
+
+		if client.token_endpoint_auth_method == "None":
+			if basic_credentials or request.client_secret:
+				return False
+			request.client_id = client.client_id
+			request.client = client.as_dict()
+			return True
+
+		if client.token_endpoint_auth_method == "Client Secret Basic":
+			if not basic_credentials or basic_credentials[0] != client.client_id:
+				return False
+			client_secret = basic_credentials[1]
+		elif client.token_endpoint_auth_method == "Client Secret Post":
+			if basic_credentials or not request.client_id or not request.client_secret:
+				return False
+			client_secret = request.client_secret
+		else:
+			return False
+
+		if not client_secret or not hmac.compare_digest(
+			client_secret.encode("utf-8"), client.client_secret.encode("utf-8")
+		):
+			return False
+
+		request.client_id = client.client_id
+		request.client = client.as_dict()
 		return True
 
+	@staticmethod
+	def get_basic_auth_credentials(request: Request) -> tuple[str, str] | None:
+		scheme, _, credentials = request.headers.get("Authorization", "").partition(" ")
+		if scheme.lower() != "basic":
+			return None
+		try:
+			if not credentials:
+				raise ValueError
+			client_id, client_secret = base64.b64decode(credentials, validate=True).decode().split(":", 1)
+			if any(re.search(r"%(?![0-9a-fA-F]{2})", value) for value in (client_id, client_secret)):
+				raise ValueError
+			return unquote_plus(client_id, errors="strict"), unquote_plus(client_secret, errors="strict")
+		except (binascii.Error, UnicodeDecodeError, ValueError):
+			raise ValueError("Malformed Basic credentials") from None
+
 	def authenticate_client_id(self, client_id, request, *args, **kwargs):
+		# Unreachable while `client_authentication_required` is oauthlib's default (always True):
+		# public clients are authenticated in `authenticate_client` instead. Kept correct because
+		# the base class raises NotImplementedError.
 		try:
 			client = frappe.get_cached_doc("OAuth Client", client_id)
 		except frappe.DoesNotExistError:
-			# Don't allow public (non-authenticated) clients
 			return False
 
-		request["client"] = client
+		if not client.is_public_client():
+			return False
+		request.client = client.as_dict()
 		return True
 
 	def validate_code(self, client_id, code, client, request, *args, **kwargs):
@@ -186,14 +232,15 @@ class OAuthWebRequestValidator(RequestValidator):
 
 	def validate_grant_type(self, client_id, grant_type, client, request, *args, **kwargs):
 		# @dokos: enable the machine-to-machine client_credentials grant used by the
-		# Dokops Bridge Proxy. authenticate_client only loads the client without
-		# proving secret possession, so this grant must verify the secret itself and
-		# bind the issued token to the OAuth Client's configured service user.
+		# Dokops Bridge Proxy. The grant verifies the secret itself (defence in depth now
+		# that #41546 enforces it in authenticate_client) and binds the issued token to the
+		# OAuth Client's configured service user.
 		if grant_type == "client_credentials":
 			client_secret = client.get("client_secret")
-			if not client_secret or not request.client_secret:
+			presented_secret = self._get_presented_client_secret(request)
+			if not client_secret or not presented_secret:
 				return False
-			if not hmac.compare_digest(cstr(request.client_secret), cstr(client_secret)):
+			if not hmac.compare_digest(cstr(presented_secret), cstr(client_secret)):
 				return False
 			request.user = client.get("user")
 			return bool(request.user)
@@ -201,6 +248,19 @@ class OAuthWebRequestValidator(RequestValidator):
 		# Clients should only be allowed to use one type of grant.
 		# In this case, it must be "authorization_code" or "refresh_token"
 		return grant_type in ["authorization_code", "refresh_token", "password"]
+
+	def _get_presented_client_secret(self, request) -> str | None:
+		# @dokos: since #41546 a confidential client authenticates with its secret either in the
+		# body (Client Secret Post) or in the HTTP Basic header (Client Secret Basic, the default).
+		if request.client_secret:
+			return request.client_secret
+		if not request.headers:
+			return None
+		try:
+			credentials = self.get_basic_auth_credentials(request)
+		except ValueError:
+			return None
+		return credentials[1] if credentials else None
 
 	def save_bearer_token(self, token, request, *args, **kwargs):
 		# Remember to associate it with request.scopes, request.user and

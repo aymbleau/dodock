@@ -5,6 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import base64
 from pathlib import Path
 from unittest.mock import patch
 
@@ -64,16 +65,17 @@ class TestDokosClientCredentialsGrant(FrappeTestCase):
 
 	Upstream supports only authorization_code / refresh_token / password, so any port that
 	rewrites ``validate_grant_type`` will happily drop this branch. It must keep verifying the
-	client secret itself (``authenticate_client`` only *loads* the client, it does not prove
-	secret possession) and bind the issued token to the client's configured service user.
+	client secret itself and bind the issued token to the client's configured service user.
 
-	#42501 briefly made ``authenticate_client`` verify the secret for confidential clients;
-	upstream reverted it in #42662, so the check here is load-bearing for *every* client again.
-	``test_authenticate_client_does_not_prove_secret_possession`` fails the moment that stops
-	being true, so the branch gets revisited deliberately instead of dropped as redundant.
+	History of the secret check: #42501 made ``authenticate_client`` verify the secret, #42662
+	reverted it, and #41546 enforced it for good (per ``token_endpoint_auth_method``). The @dokos
+	check is now defence in depth, but it must accept the secret wherever #41546 does: in the
+	body (``Client Secret Post``, what dokops provisions) *or* in the HTTP Basic header
+	(``Client Secret Basic``, the doctype default). Reading only ``request.client_secret`` would
+	reject every Basic client that upstream had just authenticated.
 
-	The branch also owns ``import hmac`` in ``frappe/oauth.py``: the #42662 revert deleted it,
-	because upstream's reverted fix had added the same line that this fork already carried.
+	``import hmac`` in ``frappe/oauth.py`` is shared with upstream since #41546; the #42662 revert
+	once deleted it and broke every M2M token request with ``NameError``.
 	"""
 
 	def test_grant_accepts_correct_secret_and_binds_service_user(self):
@@ -133,29 +135,50 @@ class TestDokosClientCredentialsGrant(FrappeTestCase):
 			"the client secret with hmac.compare_digest.",
 		)
 
-	def test_authenticate_client_does_not_prove_secret_possession(self):
-		"""The rationale for the @dokos secret check: authenticate_client never verifies it.
+	def test_grant_accepts_secret_from_basic_header(self):
+		"""A ``Client Secret Basic`` client sends its secret in the header, not the body."""
+		validator = OAuthWebRequestValidator()
+		client = frappe._dict(client_secret="s3cret", user="Administrator")
 
-		``authenticate_client`` only *loads* the OAuth Client, so a confidential client reaches
-		``validate_grant_type`` without ever proving secret possession. If this starts failing,
-		upstream has taken the check back over (as #42501 briefly did before #42662 reverted
-		it) — revisit the @dokos block in ``frappe/oauth.py`` rather than assuming it is
-		redundant.
+		def basic_request(secret):
+			credentials = base64.b64encode(f"dokops-bridge:{secret}".encode()).decode()
+			return frappe._dict(client_secret=None, headers={"Authorization": f"Basic {credentials}"})
+
+		request = basic_request("s3cret")
+		self.assertTrue(
+			validator.validate_grant_type(None, "client_credentials", client, request),
+			"client_credentials must be granted to a client authenticating with HTTP Basic — "
+			"upstream #41546 accepts it there, and it is the OAuth Client default method.",
+		)
+		self.assertEqual(request.user, "Administrator")
+		self.assertFalse(
+			validator.validate_grant_type(None, "client_credentials", client, basic_request("wrong")),
+			"client_credentials must not be granted on a bad secret sent in the Basic header.",
+		)
+
+	def test_dokops_provisioned_client_authenticates_with_body_secret(self):
+		"""The production path: dokops provisions ``Client Secret Post`` and callers post the secret.
+
+		bank, dokos_ai and etransactions all send ``client_id``/``client_secret`` as form data. Since
+		#41546, ``authenticate_client`` only accepts that for a ``Client Secret Post`` client, so
+		this pins the method dokops sets in ``dokops_accounts.provisioning``.
 		"""
 		validator = OAuthWebRequestValidator()
-		confidential_client = frappe._dict(
-			token_endpoint_auth_method="Basic",
-			is_public_client=lambda: False,
+		client = frappe._dict(
+			client_id="dokops-bridge",
+			token_endpoint_auth_method="Client Secret Post",
 			client_secret="s3cret",
-			as_dict=lambda: {},
+			as_dict=lambda: {"client_id": "dokops-bridge"},
 		)
-		request = frappe._dict(client_id="dokops-bridge", client_secret=None, client=None)
 
-		with patch("frappe.get_cached_doc", return_value=confidential_client):
-			self.assertTrue(
-				validator.authenticate_client(request),
-				"authenticate_client must still let a client through without a secret — which "
-				"is exactly why the @dokos client_credentials branch verifies it itself.",
+		def body_request(secret):
+			return frappe._dict(client_id="dokops-bridge", client_secret=secret, headers={})
+
+		with patch("frappe.get_cached_doc", return_value=client):
+			self.assertTrue(validator.authenticate_client(body_request("s3cret")))
+			self.assertFalse(
+				validator.authenticate_client(body_request(None)),
+				"A confidential client must not authenticate without its secret.",
 			)
 
 

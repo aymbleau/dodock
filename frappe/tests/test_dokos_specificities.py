@@ -1013,6 +1013,10 @@ Fieldtypes (fork-only "Block Editor" control)
   tuple and model.js (`// @dokos`) kept it, so the type would render but be
   impossible to pick in any field-type picker (and the next typing regeneration
   would drop it from the DF.Literal blocks).
+- "Block Editor" stays in version.get_diff's blacklisted_fields, so its JSON is        -> HERE (TestDokosBlockEditor
+  compared and logged raw, never through get_formatted. The Ignore Versioning port         Fieldtype)
+  #42624 copied upstream's list verbatim and dropped it (Mode B, no marker).
+  Restored + tagged `# @dokos`.
 
 Form sidebar attachments (configurable attachments folder) — JS, source-read guard
 - Attachments.new_attachment() uploads into frappe.boot.attachments_folder (the       -> HERE (TestDokosAttachments

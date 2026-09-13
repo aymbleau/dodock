@@ -203,11 +203,12 @@ class TestVersion(IntegrationTestCase):
 		self.set_ignore_versioning(frappe.get_meta("Event Participants"), "email")
 
 		# unsaved row has no name, so get_diff cannot match it against an old row
+		# @dokos: Event Participants is contact/email/attending here, not upstream's
+		# reference_doctype/reference_docname (76d054d6b10)
 		doc_with_row.append(
 			"event_participants",
 			{
-				"reference_doctype": "Contact",
-				"reference_docname": "_Test Contact",
+				"contact": "_Test Contact",
 				"email": "a@example.com",
 			},
 		)
@@ -221,9 +222,9 @@ class TestVersion(IntegrationTestCase):
 
 		# email is dropped from the row data, the other fields are kept
 		self.assertNotIn("email", added_row)
-		self.assertIn("reference_doctype", added_row)
+		self.assertEqual(added_row.get("contact"), "_Test Contact")
 		self.assertNotIn("email", removed_row)
-		self.assertIn("reference_doctype", removed_row)
+		self.assertEqual(removed_row.get("contact"), "_Test Contact")
 
 		# the flag is opt-in, so the row data is untouched by default
 		self.assertIn("email", get_diff(doc_without_row, doc_with_row)["added"][0][1])

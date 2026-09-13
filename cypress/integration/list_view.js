@@ -25,7 +25,10 @@ context("List View", () => {
 			win.frappe.route_options = { published: ["=", 0] };
 			win.frappe.set_route("List", "Web Page");
 		});
-		cy.get(".filter-selector .filter-button .button-label").should("contain", "Filters");
+		// Dodock marks the button as active and shows the applied filter count in a pill:
+		// see update_filter_button() in frappe/public/js/frappe/ui/filters/filter_list.js
+		cy.get(".filter-selector .filter-button").should("have.class", "has-active-filters");
+		cy.get(".filter-selector .filter-button .filter-count").should("contain", "1");
 		cy.window()
 			.its("cur_list.filter_area")
 			.then((filter_area) => {
@@ -35,6 +38,61 @@ context("List View", () => {
 				expect(has_published_no, "published = No filter applied").to.be.true;
 			});
 	});
+
+	it(
+		"names the applied filters in a banner, trimming past three",
+		{ scrollBehavior: false },
+		() => {
+			cy.go_to_list("ToDo");
+			cy.clear_filters();
+			cy.get(".list-filter-banner").should("not.be.visible");
+
+			cy.window().then((win) =>
+				win.cur_list.filter_area.add([
+					["ToDo", "status", "=", "Open"],
+					["ToDo", "priority", "=", "Medium"],
+					["ToDo", "description", "like", "%a%"],
+					["ToDo", "reference_type", "=", "User"],
+				])
+			);
+
+			// only the first three are named; the rest stay in the title so the line can't
+			// run away. Popover filters lead, being the ones with no control on the page.
+			cy.get(".list-filter-banner .filter-banner-text")
+				.should("be.visible")
+				.and("contain", "Reference Type = User")
+				.and("contain", "Status = Open")
+				.and("contain", "and 1 more")
+				.and("not.contain", "Description")
+				.and("have.attr", "title")
+				.and("contain", "Description = a");
+
+			// the button speaks for the popover only: of the four, reference_type is the
+			// one with no standard control to live in
+			cy.get(".filter-selector .filter-button .filter-count").should("have.text", "1");
+
+			// the three that do land in standard controls get marked there instead
+			cy.get('.standard-filter-section [data-fieldname="status"]').should(
+				"have.class",
+				"has-filter-value"
+			);
+			cy.get('.standard-filter-section [data-fieldname="description"]').should(
+				"have.class",
+				"has-filter-value"
+			);
+
+			cy.get(".list-filter-banner .filter-banner-clear").click();
+			cy.get(".list-filter-banner").should("not.be.visible");
+			cy.get(".filter-selector .filter-button").should(
+				"not.have.class",
+				"has-active-filters"
+			);
+			cy.get('.standard-filter-section [data-fieldname="status"]').should(
+				"not.have.class",
+				"has-filter-value"
+			);
+		}
+	);
 
 	it('enables "Actions" button', { scrollBehavior: false }, () => {
 		const actions = [

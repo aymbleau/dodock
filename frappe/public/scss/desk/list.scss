@@ -563,6 +563,15 @@ input.list-header-checkbox {
 			min-width: 150px;
 		}
 
+		// @dokos: no upstream counterpart. The Filter button speaks only for the popover,
+		// so a standard filter holding a value needs its own mark — otherwise a filled
+		// control is indistinguishable from an empty one. Text colour is left alone so
+		// the value itself stays legible.
+		.frappe-control.has-filter-value .form-control {
+			background-color: var(--filter-active-bg);
+			border-color: var(--filter-active-border);
+		}
+
 		.group-by-field {
 			.group-by-dropdown {
 				max-width: 220px;
@@ -579,20 +588,46 @@ input.list-header-checkbox {
 
 	.filter-selector .btn-group {
 		margin: var(--margin-xs);
-
-		.filter-label {
-			display: inline-block;
-			font-weight: 600;
-			color: var(--text-color);
-			background-color: var(--control-bg);
-			min-width: 21px;
-			border-radius: 22px;
-			margin-left: 6px;
-		}
 	}
 
-	.filter-button.btn-primary-light {
+	// @dokos: no upstream counterpart. The ✕ is hidden rather than removed, so bootstrap
+	// still treats it as the group's last child and flattens the Filter button's right
+	// edge against nothing.
+	.filter-selector .btn-group:has(> .filter-x-button.hidden) .filter-button {
+		border-top-right-radius: var(--border-radius);
+		border-bottom-right-radius: var(--border-radius);
+	}
+
+	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
+	// Filters persist across sessions, so "some are on" has to read at a glance —
+	// a tinted button carrying a count, not just a label change.
+	.filter-selector .filter-button.has-active-filters {
 		z-index: 1;
+		background-color: var(--filter-active-bg);
+		border: 1px solid var(--filter-active-border);
+		color: var(--filter-active-fg);
+
+		&:hover,
+		&:active {
+			background-color: var(--filter-active-bg);
+			color: var(--filter-active-fg);
+		}
+
+		.filter-icon {
+			--icon-stroke: var(--filter-active-fg);
+		}
+
+		.filter-count {
+			display: inline-block;
+			min-width: 18px;
+			margin-left: 6px;
+			padding: 0 5px;
+			border-radius: 22px;
+			background-color: var(--filter-active-fg);
+			color: var(--filter-active-bg);
+			font-variant-numeric: tabular-nums;
+			@include get_textstyle("xs", "semibold");
+		}
 	}
 
 	.sort-selector {
@@ -601,6 +636,48 @@ input.list-header-checkbox {
 			.btn:focus {
 				z-index: unset;
 			}
+		}
+	}
+}
+
+// @dokos: no upstream counterpart. Names the filters narrowing the list, right above it — the
+// toolbar cue alone is easy to walk past when the filters were restored from a session days ago.
+.list-filter-banner {
+	display: flex;
+	align-items: center;
+	gap: var(--margin-xs);
+	margin-bottom: var(--margin-sm);
+	padding: var(--padding-xs) var(--padding-sm);
+	border: 1px solid var(--filter-active-border);
+	border-radius: var(--border-radius);
+	background-color: var(--filter-active-bg);
+	color: var(--filter-active-fg);
+	@include get_textstyle("sm", "regular");
+
+	.filter-banner-icon {
+		display: flex;
+		flex-shrink: 0;
+		--icon-stroke: var(--filter-active-fg);
+	}
+
+	.filter-banner-text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.btn.filter-banner-clear {
+		flex-shrink: 0;
+		background-color: transparent;
+		border: 1px solid var(--filter-active-border);
+		color: var(--filter-active-fg);
+
+		&:hover,
+		&:active {
+			background-color: var(--filter-active-border);
+			color: var(--filter-active-fg);
 		}
 	}
 }

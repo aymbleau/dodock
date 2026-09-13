@@ -196,6 +196,14 @@ body {
 
 		.filter-chart {
 			background-color: var(--control-bg);
+
+			// @dokos: shares update_filter_button() with the list view, so it needs the
+			// same active state — it has no count pill or banner to fall back on.
+			&.has-active-filters {
+				background-color: var(--filter-active-bg);
+				color: var(--filter-active-fg);
+				--icon-stroke: var(--filter-active-fg);
+			}
 		}
 
 		.btn-xs {

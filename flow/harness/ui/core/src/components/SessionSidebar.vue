@@ -219,8 +219,6 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Dropdown from "frappe-ui/src/components/Dropdown/Dropdown.vue";
 import FeatherIcon from "./FeatherIcon.vue";
 
-import { dialog } from "frappe-ui/src/utils/dialog";
-
 import { useDebouncedValue } from "../debounce.js";
 import BrandMark from "./BrandMark.vue";
 import PopMenu from "./PopMenu.vue";
@@ -228,6 +226,10 @@ import PopMenu from "./PopMenu.vue";
 const props = defineProps({ open: { type: Boolean, default: true } });
 const emit = defineEmits(["close"]);
 const flow = inject("flow");
+
+const query = ref("");
+const debouncedQuery = useDebouncedValue(query, 150);
+watch(debouncedQuery, (q) => flow.searchSessions(q));
 
 const query = ref("");
 const debouncedQuery = useDebouncedValue(query, 150);

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-10-04 11:07+0000\n"
-"PO-Revision-Date: 2026-10-12 04:26\n"
+"POT-Creation-Date: 2026-09-06 09:32+0000\n"
+"PO-Revision-Date: 2026-09-14 04:19\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Esperanto\n"
 "MIME-Version: 1.0\n"
@@ -48,7 +48,7 @@ msgstr "crwdns90470:0crwdne90470:0"
 msgid "\"Team Members\" or \"Management\""
 msgstr "crwdns127908:0crwdne127908:0"
 
-#: frappe/public/js/frappe/form/form.js:1249
+#: frappe/public/js/frappe/form/form.js:1132
 msgid "\"amended_from\" field must be present to do an amendment."
 msgstr "crwdns90474:0crwdne90474:0"
 
@@ -106,7 +106,7 @@ msgstr "crwdns110774:0crwdne110774:0"
 msgid "&lt;head&gt; HTML"
 msgstr "crwdns127910:0crwdne127910:0"
 
-#: frappe/database/query.py:2390
+#: frappe/database/query.py:2383
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "crwdns162102:0{0}crwdne162102:0"
 
@@ -993,8 +993,7 @@ msgstr "crwdns155500:0crwdne155500:0"
 #. Label of the action (Link) field in DocType 'Workflow Transition'
 #: frappe/core/doctype/amended_document_naming_settings/amended_document_naming_settings.json
 #: frappe/core/doctype/navbar_item/navbar_item.json
-#: frappe/core/doctype/role/role.js:93
-#: frappe/core/page/permission_manager/permission_manager.js:710
+#: frappe/core/doctype/role/role.js:44
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/email/doctype/email_flag_queue/email_flag_queue.json
 #: frappe/email/doctype/email_group/email_group.js:34
@@ -1221,8 +1220,8 @@ msgid "Add Child"
 msgstr "crwdns90826:0crwdne90826:0"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2001
-#: frappe/public/js/frappe/views/reports/query_report.js:2004
+#: frappe/public/js/frappe/views/reports/query_report.js:1990
+#: frappe/public/js/frappe/views/reports/query_report.js:1993
 #: frappe/public/js/frappe/views/reports/report_view.js:368
 #: frappe/public/js/frappe/views/reports/report_view.js:393
 #: frappe/public/js/print_format_builder/Field.vue:112
@@ -1421,19 +1420,19 @@ msgstr "crwdns90880:0crwdne90880:0"
 msgid "Add a new section"
 msgstr "crwdns110796:0crwdne110796:0"
 
-#: frappe/public/js/frappe/form/form.js:202
+#: frappe/public/js/frappe/form/form.js:195
 msgid "Add a row above the current row"
 msgstr "crwdns90882:0crwdne90882:0"
 
-#: frappe/public/js/frappe/form/form.js:214
+#: frappe/public/js/frappe/form/form.js:207
 msgid "Add a row at the bottom"
 msgstr "crwdns90884:0crwdne90884:0"
 
-#: frappe/public/js/frappe/form/form.js:210
+#: frappe/public/js/frappe/form/form.js:203
 msgid "Add a row at the top"
 msgstr "crwdns90886:0crwdne90886:0"
 
-#: frappe/public/js/frappe/form/form.js:206
+#: frappe/public/js/frappe/form/form.js:199
 msgid "Add a row below the current row"
 msgstr "crwdns90888:0crwdne90888:0"
 
@@ -1814,7 +1813,7 @@ msgstr "crwdns128092:0crwdne128092:0"
 msgid "Aggregate Function field is required to create a dashboard chart"
 msgstr "crwdns207839:0crwdne207839:0"
 
-#: frappe/database/query.py:2439
+#: frappe/database/query.py:2432
 msgid "Alias must be a string"
 msgstr "crwdns155512:0crwdne155512:0"
 
@@ -1907,10 +1906,6 @@ msgstr "crwdns91012:0crwdne91012:0"
 #: frappe/public/js/frappe/data_import/data_exporter.js:38
 msgid "All Records"
 msgstr "crwdns91014:0crwdne91014:0"
-
-#: frappe/public/js/frappe/ui/toolbar/search.js:432
-msgid "All Results"
-msgstr "crwdns274057:0crwdne274057:0"
 
 #: frappe/public/js/frappe/form/form.js:2336
 msgid "All Submissions"
@@ -2276,7 +2271,7 @@ msgstr "crwdns204765:0crwdne204765:0"
 msgid "Allowed: {0}"
 msgstr "crwdns202821:0{0}crwdne202821:0"
 
-#: frappe/public/js/frappe/form/form.js:1435
+#: frappe/public/js/frappe/form/form.js:1320
 msgid "Allowing DocType, DocType. Be careful!"
 msgstr "crwdns91150:0crwdne91150:0"
 
@@ -3274,16 +3269,11 @@ msgstr "crwdns160700:0crwdne160700:0"
 msgid "Attachments"
 msgstr "crwdns91476:0crwdne91476:0"
 
-#. Label of the attempt (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
-msgid "Attempt"
-msgstr "crwdns274081:0crwdne274081:0"
-
-#: frappe/public/js/frappe/form/print_utils.js:160
+#: frappe/public/js/frappe/form/print_utils.js:149
 msgid "Attempting Connection to QZ Tray..."
 msgstr "crwdns91482:0crwdne91482:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:176
+#: frappe/public/js/frappe/form/print_utils.js:165
 msgid "Attempting to launch QZ Tray..."
 msgstr "crwdns91484:0crwdne91484:0"
 
@@ -4559,7 +4549,7 @@ msgid "Calls"
 msgstr "crwdns206167:0crwdne206167:0"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:150
-#: frappe/public/js/frappe/ui/capture.js:335
+#: frappe/public/js/frappe/ui/capture.js:340
 msgid "Camera"
 msgstr "crwdns91992:0crwdne91992:0"
 
@@ -4623,11 +4613,11 @@ msgctxt "Secondary button in warning dialog"
 msgid "Cancel"
 msgstr "crwdns92022:0crwdne92022:0"
 
-#: frappe/public/js/frappe/form/form.js:1138
+#: frappe/public/js/frappe/form/form.js:1021
 msgid "Cancel All"
 msgstr "crwdns92026:0crwdne92026:0"
 
-#: frappe/public/js/frappe/form/form.js:1125
+#: frappe/public/js/frappe/form/form.js:1008
 msgid "Cancel All Documents"
 msgstr "crwdns92028:0crwdne92028:0"
 
@@ -4798,7 +4788,7 @@ msgstr "crwdns92100:0{0}crwdne92100:0"
 msgid "Cannot delete {0}"
 msgstr "crwdns92102:0{0}crwdne92102:0"
 
-#: frappe/utils/nestedset.py:316
+#: frappe/utils/nestedset.py:318
 msgid "Cannot delete {0} as it has child nodes"
 msgstr "crwdns92104:0{0}crwdne92104:0"
 
@@ -4920,7 +4910,7 @@ msgstr "crwdns202839:0crwdne202839:0"
 msgid "Capitalization doesn't help very much."
 msgstr "crwdns92154:0crwdne92154:0"
 
-#: frappe/public/js/frappe/ui/capture.js:295
+#: frappe/public/js/frappe/ui/capture.js:300
 msgid "Capture"
 msgstr "crwdns92156:0crwdne92156:0"
 
@@ -5234,7 +5224,7 @@ msgstr "crwdns160486:0{0}crwdnd160486:0{1}crwdne160486:0"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "crwdns92276:0crwdne92276:0"
 
-#: frappe/database/query.py:1191
+#: frappe/database/query.py:1184
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "crwdns155514:0{0}crwdne155514:0"
 
@@ -5362,7 +5352,7 @@ msgstr "crwdns202849:0crwdne202849:0"
 msgid "Clear the email message and add the template"
 msgstr "crwdns92308:0crwdne92308:0"
 
-#: frappe/website/doctype/web_page/web_page.py:215
+#: frappe/website/doctype/web_page/web_page.py:217
 msgid "Clearing end date, as it cannot be in the past for published pages."
 msgstr "crwdns92310:0crwdne92310:0"
 
@@ -5624,7 +5614,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "crwdns92402:0crwdne92402:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2306
+#: frappe/public/js/frappe/views/reports/query_report.js:2293
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr "crwdns92404:0crwdne92404:0"
@@ -6224,8 +6214,8 @@ msgstr "crwdns92634:0crwdne92634:0"
 msgid "Connected User"
 msgstr "crwdns128726:0crwdne128726:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:166
-#: frappe/public/js/frappe/form/print_utils.js:190
+#: frappe/public/js/frappe/form/print_utils.js:155
+#: frappe/public/js/frappe/form/print_utils.js:179
 msgid "Connected to QZ Tray!"
 msgstr "crwdns92642:0crwdne92642:0"
 
@@ -6527,7 +6517,7 @@ msgstr "crwdns274163:0crwdne274163:0"
 msgid "Could not map column {0} to field {1}"
 msgstr "crwdns92746:0{0}crwdnd92746:0{1}crwdne92746:0"
 
-#: frappe/database/query.py:1094
+#: frappe/database/query.py:1087
 msgid "Could not parse field: {0}"
 msgstr "crwdns155516:0{0}crwdne155516:0"
 
@@ -8427,7 +8417,7 @@ msgstr "crwdns274201:0crwdne274201:0"
 #: frappe/public/js/form_builder/components/Tabs.vue:92
 #: frappe/public/js/form_builder/store.js:419
 #: frappe/public/js/form_builder/utils.js:38
-#: frappe/public/js/frappe/form/layout.js:181
+#: frappe/public/js/frappe/form/layout.js:157
 #: frappe/public/js/frappe/views/treeview.js:310
 msgid "Details"
 msgstr "crwdns93460:0crwdne93460:0"
@@ -8463,7 +8453,7 @@ msgstr "crwdns128938:0crwdne128938:0"
 msgid "Digits"
 msgstr "crwdns128940:0crwdne128940:0"
 
-#: frappe/utils/data.py:1571
+#: frappe/utils/data.py:1577
 msgctxt "Currency"
 msgid "Dinars"
 msgstr "crwdns194918:0crwdne194918:0"
@@ -8649,7 +8639,7 @@ msgctxt "Discard Email"
 msgid "Discard"
 msgstr "crwdns154399:0crwdne154399:0"
 
-#: frappe/public/js/frappe/form/form.js:1007
+#: frappe/public/js/frappe/form/form.js:890
 msgid "Discard {0}"
 msgstr "crwdns127626:0{0}crwdne127626:0"
 
@@ -8761,7 +8751,7 @@ msgstr "crwdns159974:0{0}crwdne159974:0"
 msgid "Do you still want to proceed?"
 msgstr "crwdns93564:0crwdne93564:0"
 
-#: frappe/public/js/frappe/form/form.js:1117
+#: frappe/public/js/frappe/form/form.js:1000
 msgid "Do you want to cancel all linked documents?"
 msgstr "crwdns93566:0crwdne93566:0"
 
@@ -9694,14 +9684,6 @@ msgstr "crwdns202893:0{0}crwdnd202893:0{1}crwdne202893:0"
 msgid "Duplicate Name"
 msgstr "crwdns93924:0crwdne93924:0"
 
-#: frappe/automation_engine/actions/base.py:130
-msgid "Duplicate automation action_type: {0}"
-msgstr "crwdns274233:0{0}crwdne274233:0"
-
-#: frappe/automation_engine/relationships.py:119
-msgid "Duplicate automation relationship name on {0}"
-msgstr "crwdns274235:0{0}crwdne274235:0"
-
 #: frappe/public/js/frappe/form/form.js:211
 msgid "Duplicate current row"
 msgstr "crwdns93928:0crwdne93928:0"
@@ -9915,7 +9897,11 @@ msgstr "crwdns199092:0crwdne199092:0"
 msgid "Edit Filters"
 msgstr "crwdns110902:0crwdne110902:0"
 
-#: frappe/printing/doctype/print_format/print_format.js:36
+#: frappe/public/js/print_format_builder/PrintFormat.vue:29
+msgid "Edit Footer"
+msgstr "crwdns210379:0crwdne210379:0"
+
+#: frappe/printing/doctype/print_format/print_format.js:28
 msgid "Edit Format"
 msgstr "crwdns93990:0crwdne93990:0"
 
@@ -10460,13 +10446,7 @@ msgstr "crwdns129108:0crwdne129108:0"
 msgid "Embed code copied"
 msgstr "crwdns111510:0crwdne111510:0"
 
-#. Description of the 'From Value' (Data) field in DocType 'Automation Flow'
-#. Description of the 'To Value' (Data) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json
-msgid "Empty = any value."
-msgstr "crwdns274249:0crwdne274249:0"
-
-#: frappe/database/query.py:2443
+#: frappe/database/query.py:2436
 msgid "Empty alias is not allowed"
 msgstr "crwdns155522:0crwdne155522:0"
 
@@ -10478,7 +10458,7 @@ msgstr "crwdns204463:0crwdne204463:0"
 msgid "Empty column"
 msgstr "crwdns143066:0crwdne143066:0"
 
-#: frappe/database/query.py:2384
+#: frappe/database/query.py:2377
 msgid "Empty string arguments are not allowed"
 msgstr "crwdns155524:0crwdne155524:0"
 
@@ -10747,7 +10727,7 @@ msgstr "crwdns94262:0crwdne94262:0"
 msgid "Enabled Scheduler"
 msgstr "crwdns94290:0crwdne94290:0"
 
-#: frappe/email/doctype/email_account/email_account.py:1120
+#: frappe/email/doctype/email_account/email_account.py:1117
 msgid "Enabled email inbox for user {0}"
 msgstr "crwdns94292:0{0}crwdne94292:0"
 
@@ -10826,7 +10806,7 @@ msgstr "crwdns94312:0crwdne94312:0"
 msgid "End Date Field"
 msgstr "crwdns129162:0crwdne129162:0"
 
-#: frappe/website/doctype/web_page/web_page.py:208
+#: frappe/website/doctype/web_page/web_page.py:210
 msgid "End Date cannot be before Start Date!"
 msgstr "crwdns94322:0crwdne94322:0"
 
@@ -11003,12 +10983,7 @@ msgstr "crwdns143308:0crwdne143308:0"
 msgid "Error Message"
 msgstr "crwdns129186:0crwdne129186:0"
 
-#. Label of the error_summary (Small Text) field in DocType 'Automation Run'
-#: frappe/automation/doctype/automation_run/automation_run.json
-msgid "Error Summary"
-msgstr "crwdns274255:0crwdne274255:0"
-
-#: frappe/public/js/frappe/form/print_utils.js:197
+#: frappe/public/js/frappe/form/print_utils.js:186
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "crwdns94412:0crwdne94412:0"
 
@@ -11054,7 +11029,7 @@ msgstr "crwdns155526:0{0}crwdnd155526:0{1}crwdne155526:0"
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "crwdns161464:0{0}crwdnd161464:0{1}crwdne161464:0"
 
-#: frappe/desk/search.py:302
+#: frappe/desk/search.py:297
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "crwdns162106:0crwdne162106:0"
 
@@ -11267,13 +11242,7 @@ msgstr "crwdns155330:0crwdne155330:0"
 msgid "Executing..."
 msgstr "crwdns94496:0crwdne94496:0"
 
-#. Label of the execution_details_section (Section Break) field in DocType
-#. 'Background Task'
-#: frappe/core/doctype/background_task/background_task.json
-msgid "Execution Details"
-msgstr "crwdns202475:0crwdne202475:0"
-
-#: frappe/public/js/frappe/views/reports/query_report.js:2322
+#: frappe/public/js/frappe/views/reports/query_report.js:2309
 msgid "Execution Time: {0} sec"
 msgstr "crwdns94498:0{0}crwdne94498:0"
 
@@ -11288,7 +11257,7 @@ msgstr "crwdns204465:0crwdne204465:0"
 
 #: frappe/public/js/frappe/legacy_gravatar_cleanup.js:25
 msgid "Existing Gravatar URLs may still be stored on User, Contact, and Lead records. Do you want to delete these URLs now?"
-msgstr "crwdns204467:0crwdne204467:0"
+msgstr "crwdns210813:0crwdne210813:0"
 
 #: frappe/public/js/frappe/views/treeview.js:125
 #: frappe/public/js/frappe/views/treeview.js:137
@@ -11302,7 +11271,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "crwdns94504:0crwdne94504:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2304
+#: frappe/public/js/frappe/views/reports/query_report.js:2291
 #: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "crwdns94506:0crwdne94506:0"
@@ -11385,7 +11354,7 @@ msgstr "crwdns129232:0crwdne129232:0"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1989
+#: frappe/public/js/frappe/views/reports/query_report.js:1978
 #: frappe/public/js/frappe/views/reports/report_view.js:1733
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
@@ -11821,7 +11790,7 @@ msgstr "crwdns202899:0crwdne202899:0"
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2049
+#: frappe/public/js/frappe/views/reports/query_report.js:2037
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -11839,7 +11808,7 @@ msgstr "crwdns94680:0crwdne94680:0"
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "crwdns94682:0crwdne94682:0"
 
-#: frappe/desk/search.py:340
+#: frappe/desk/search.py:335
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "crwdns162108:0{0}crwdnd162108:0{1}crwdne162108:0"
 
@@ -11920,7 +11889,7 @@ msgstr "crwdns94706:0{0}crwdnd94706:0{1}crwdne94706:0"
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "crwdns160494:0{0}crwdne160494:0"
 
-#: frappe/public/js/frappe/form/form.js:1975
+#: frappe/public/js/frappe/form/form.js:1859
 msgid "Field {0} not found."
 msgstr "crwdns94708:0{0}crwdne94708:0"
 
@@ -12034,7 +12003,7 @@ msgstr "crwdns94760:0crwdne94760:0"
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "crwdns112694:0crwdne112694:0"
 
-#: frappe/database/query.py:1140
+#: frappe/database/query.py:1133
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "crwdns155532:0crwdne155532:0"
 
@@ -12690,7 +12659,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 "For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "crwdns197018:0crwdne197018:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2319
+#: frappe/public/js/frappe/views/reports/query_report.js:2306
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "crwdns95034:0crwdne95034:0"
 
@@ -12995,7 +12964,7 @@ msgstr "crwdns95156:0crwdne95156:0"
 msgid "From Date Field"
 msgstr "crwdns129430:0crwdne129430:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2009
+#: frappe/public/js/frappe/views/reports/query_report.js:1998
 msgid "From Document Type"
 msgstr "crwdns95162:0crwdne95162:0"
 
@@ -13072,7 +13041,7 @@ msgstr "crwdns95192:0crwdne95192:0"
 msgid "Function {0} is not whitelisted."
 msgstr "crwdns95194:0{0}crwdne95194:0"
 
-#: frappe/database/query.py:2288
+#: frappe/database/query.py:2281
 msgid "Function {0} requires arguments but none were provided"
 msgstr "crwdns155538:0{0}crwdne155538:0"
 
@@ -13331,11 +13300,11 @@ msgstr "crwdns95280:0crwdne95280:0"
 msgid "Go to Workspace"
 msgstr "crwdns95282:0crwdne95282:0"
 
-#: frappe/public/js/frappe/form/form.js:152
+#: frappe/public/js/frappe/form/form.js:146
 msgid "Go to next record"
 msgstr "crwdns95284:0crwdne95284:0"
 
-#: frappe/public/js/frappe/form/form.js:162
+#: frappe/public/js/frappe/form/form.js:156
 msgid "Go to previous record"
 msgstr "crwdns95286:0crwdne95286:0"
 
@@ -13607,7 +13576,7 @@ msgstr "crwdns129502:0crwdne129502:0"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "crwdns95408:0crwdne95408:0"
 
-#: frappe/database/query.py:1328
+#: frappe/database/query.py:1321
 msgid "Group By must be a string"
 msgstr "crwdns155540:0crwdne155540:0"
 
@@ -14102,7 +14071,7 @@ msgstr "crwdns95622:0crwdne95622:0"
 msgid "Hide descendant records of <b>For Value</b>."
 msgstr "crwdns129582:0crwdne129582:0"
 
-#: frappe/public/js/frappe/form/layout.js:322
+#: frappe/public/js/frappe/form/layout.js:298
 msgid "Hide details"
 msgstr "crwdns95628:0crwdne95628:0"
 
@@ -14534,6 +14503,10 @@ msgstr "crwdns129648:0crwdne129648:0"
 #: frappe/public/js/frappe/form/print_utils.js:36
 msgid "If no Print Format is selected, the default template for this report will be used."
 msgstr "crwdns200170:0crwdne200170:0"
+
+#: frappe/public/js/frappe/form/print_utils.js:53
+msgid "If no Print Format is selected, the default template for this report will be used."
+msgstr "crwdns268043:0crwdne268043:0"
 
 #. Description of the 'Port' (Data) field in DocType 'Email Domain'
 #: frappe/email/doctype/email_domain/email_domain.json
@@ -15058,8 +15031,8 @@ msgstr "crwdns95976:0crwdne95976:0"
 msgid "Include Web View Link in Email"
 msgstr "crwdns129732:0crwdne129732:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:74
-#: frappe/public/js/frappe/views/reports/query_report.js:1762
+#: frappe/public/js/frappe/form/print_utils.js:69
+#: frappe/public/js/frappe/views/reports/query_report.js:1759
 msgid "Include filters"
 msgstr "crwdns95980:0crwdne95980:0"
 
@@ -15246,9 +15219,8 @@ msgstr "crwdns129756:0crwdne129756:0"
 #. Option for the 'Database Engine' (Select) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
 msgid "InnoDB"
-msgstr "crwdns129758:0crwdne129758:0"
+msgstr "crwdns212151:0crwdne212151:0"
 
-#. Option for the 'Import Action' (Select) field in DocType 'Data Import Log'
 #: frappe/core/doctype/data_import/data_import_list.js:35
 #: frappe/core/doctype/data_import_log/data_import_log.json
 msgid "Insert"
@@ -15260,7 +15232,7 @@ msgstr "crwdns110970:0crwdne110970:0"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2056
+#: frappe/public/js/frappe/views/reports/query_report.js:2043
 msgid "Insert After"
 msgstr "crwdns96046:0crwdne96046:0"
 
@@ -15334,7 +15306,7 @@ msgstr "crwdns129764:0crwdne129764:0"
 msgid "Insufficient Permission Level for {0}"
 msgstr "crwdns96072:0{0}crwdne96072:0"
 
-#: frappe/database/query.py:1388
+#: frappe/database/query.py:1381
 msgid "Insufficient Permission for {0}"
 msgstr "crwdns96074:0{0}crwdne96074:0"
 
@@ -15455,9 +15427,9 @@ msgid "Invalid"
 msgstr "crwdns129784:0crwdne129784:0"
 
 #: frappe/public/js/form_builder/utils.js:218
-#: frappe/public/js/frappe/form/grid_row.js:850
-#: frappe/public/js/frappe/form/layout.js:876
-#: frappe/public/js/frappe/views/reports/report_view.js:815
+#: frappe/public/js/frappe/form/grid_row.js:883
+#: frappe/public/js/frappe/form/layout.js:808
+#: frappe/public/js/frappe/views/reports/report_view.js:818
 msgid "Invalid \"depends_on\" expression"
 msgstr "crwdns96130:0crwdne96130:0"
 
@@ -15469,7 +15441,7 @@ msgstr "crwdns96132:0{0}crwdne96132:0"
 msgid "Invalid \"mandatory_depends_on\" expression"
 msgstr "crwdns96134:0crwdne96134:0"
 
-#: frappe/utils/nestedset.py:178
+#: frappe/utils/nestedset.py:180
 msgid "Invalid Action"
 msgstr "crwdns96136:0crwdne96136:0"
 
@@ -15493,7 +15465,7 @@ msgstr "crwdns96142:0crwdne96142:0"
 msgid "Invalid Credentials for Email Account: {0}"
 msgstr "crwdns162112:0{0}crwdne162112:0"
 
-#: frappe/utils/data.py:146 frappe/utils/data.py:309
+#: frappe/utils/data.py:147 frappe/utils/data.py:310
 msgid "Invalid Date"
 msgstr "crwdns96144:0crwdne96144:0"
 
@@ -15668,7 +15640,11 @@ msgstr "crwdns204505:0crwdne204505:0"
 msgid "Invalid aggregate function"
 msgstr "crwdns96196:0crwdne96196:0"
 
-#: frappe/database/query.py:2449
+#: frappe/desk/reportview.py:237 frappe/desk/reportview.py:240
+msgid "Invalid aggregate function: {0}"
+msgstr "crwdns267577:0{0}crwdne267577:0"
+
+#: frappe/database/query.py:2442
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "crwdns155546:0{0}crwdne155546:0"
 
@@ -15676,11 +15652,11 @@ msgstr "crwdns155546:0{0}crwdne155546:0"
 msgid "Invalid app"
 msgstr "crwdns157328:0crwdne157328:0"
 
-#: frappe/database/query.py:2409 frappe/database/query.py:2425
+#: frappe/database/query.py:2402 frappe/database/query.py:2418
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "crwdns155548:0{0}crwdne155548:0"
 
-#: frappe/database/query.py:2373
+#: frappe/database/query.py:2366
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "crwdns161370:0{0}crwdne161370:0"
 
@@ -15712,7 +15688,7 @@ msgstr "crwdns204507:0crwdne204507:0"
 msgid "Invalid cron expression: {0}"
 msgstr "crwdns274327:0{0}crwdne274327:0"
 
-#: frappe/database/query.py:1372
+#: frappe/database/query.py:1365
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "crwdns155558:0{0}crwdne155558:0"
 
@@ -15732,19 +15708,19 @@ msgstr "crwdns194736:0{0}crwdne194736:0"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "crwdns96204:0{0}crwdnd96204:0{1}crwdne96204:0"
 
-#: frappe/database/query.py:2176
+#: frappe/database/query.py:2169
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "crwdns155560:0{0}crwdne155560:0"
 
-#: frappe/database/query.py:1313
+#: frappe/database/query.py:1306
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "crwdns155562:0{0}crwdnd155562:0{1}crwdne155562:0"
 
-#: frappe/utils/data.py:2351
+#: frappe/utils/data.py:2361
 msgid "Invalid field name {0}"
 msgstr "crwdns96206:0{0}crwdne96206:0"
 
-#: frappe/database/query.py:1199
+#: frappe/database/query.py:1192
 msgid "Invalid field type: {0}"
 msgstr "crwdns155566:0{0}crwdne155566:0"
 
@@ -15776,7 +15752,7 @@ msgstr "crwdns96212:0{0}crwdne96212:0"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "crwdns202929:0{0}crwdne202929:0"
 
-#: frappe/database/query.py:2293
+#: frappe/database/query.py:2286
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "crwdns155572:0{0}crwdne155572:0"
 
@@ -15801,7 +15777,7 @@ msgstr "crwdns96220:0crwdne96220:0"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "crwdns158722:0crwdne158722:0"
 
-#: frappe/database/query.py:2365
+#: frappe/database/query.py:2358
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "crwdns161372:0crwdne161372:0"
 
@@ -15817,11 +15793,11 @@ msgstr "crwdns202495:0crwdne202495:0"
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "crwdns96224:0crwdne96224:0"
 
-#: frappe/app.py:349
+#: frappe/app.py:382
 msgid "Invalid request arguments"
 msgstr "crwdns96226:0crwdne96226:0"
 
-#: frappe/app.py:336
+#: frappe/app.py:369
 msgid "Invalid request body"
 msgstr "crwdns160166:0crwdne160166:0"
 
@@ -15867,7 +15843,7 @@ msgstr "crwdns127666:0crwdne127666:0"
 msgid "Invalid {0} condition"
 msgstr "crwdns96236:0{0}crwdne96236:0"
 
-#: frappe/database/query.py:2254
+#: frappe/database/query.py:2247
 msgid "Invalid {0} dictionary format"
 msgstr "crwdns161374:0{0}crwdne161374:0"
 
@@ -16213,7 +16189,7 @@ msgstr "crwdns129850:0crwdne129850:0"
 msgid "Item Type"
 msgstr "crwdns129852:0crwdne129852:0"
 
-#: frappe/utils/nestedset.py:233
+#: frappe/utils/nestedset.py:235
 msgid "Item cannot be added to its own descendants"
 msgstr "crwdns96372:0crwdne96372:0"
 
@@ -17106,8 +17082,8 @@ msgstr "crwdns129986:0crwdne129986:0"
 
 #. Name of a DocType
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/printing/page/print/print.js:150
-#: frappe/public/js/frappe/form/print_utils.js:60
+#: frappe/printing/page/print/print.js:148
+#: frappe/public/js/frappe/form/print_utils.js:38
 #: frappe/public/js/frappe/form/templates/print_layout.html:16
 #: frappe/public/js/frappe/list/bulk_operations.js:52
 #: frappe/public/js/frappe/views/communication.js:197
@@ -18391,7 +18367,7 @@ msgstr "crwdns97168:0crwdne97168:0"
 msgid "Merge with existing"
 msgstr "crwdns97170:0crwdne97170:0"
 
-#: frappe/utils/nestedset.py:324
+#: frappe/utils/nestedset.py:326
 msgid "Merging is only possible between Group-to-Group or Leaf Node-to-Leaf Node"
 msgstr "crwdns97172:0crwdne97172:0"
 
@@ -19005,19 +18981,19 @@ msgstr "crwdns97462:0crwdne97462:0"
 msgid "Move current and all subsequent sections to a new tab"
 msgstr "crwdns143090:0crwdne143090:0"
 
-#: frappe/public/js/frappe/form/form.js:186
+#: frappe/public/js/frappe/form/form.js:179
 msgid "Move cursor to above row"
 msgstr "crwdns97464:0crwdne97464:0"
 
-#: frappe/public/js/frappe/form/form.js:190
+#: frappe/public/js/frappe/form/form.js:183
 msgid "Move cursor to below row"
 msgstr "crwdns97466:0crwdne97466:0"
 
-#: frappe/public/js/frappe/form/form.js:194
+#: frappe/public/js/frappe/form/form.js:187
 msgid "Move cursor to next column"
 msgstr "crwdns97468:0crwdne97468:0"
 
-#: frappe/public/js/frappe/form/form.js:198
+#: frappe/public/js/frappe/form/form.js:191
 msgid "Move cursor to previous column"
 msgstr "crwdns97470:0crwdne97470:0"
 
@@ -19052,7 +19028,7 @@ msgstr "crwdns148674:0crwdne148674:0"
 msgid "Ms"
 msgstr "crwdns148676:0crwdne148676:0"
 
-#: frappe/utils/nestedset.py:348
+#: frappe/utils/nestedset.py:350
 msgid "Multiple root nodes not allowed."
 msgstr "crwdns97478:0crwdne97478:0"
 
@@ -19457,9 +19433,9 @@ msgstr "crwdns111026:0crwdne111026:0"
 msgid "New Report name"
 msgstr "crwdns97626:0crwdne97626:0"
 
-#: frappe/core/doctype/role/role.js:658
+#: frappe/core/doctype/role/role.js:55
 msgid "New Role Name"
-msgstr "crwdns199638:0crwdne199638:0"
+msgstr "crwdns268045:0crwdne268045:0"
 
 #: frappe/public/js/frappe/widgets/widget_dialog.js:60
 msgid "New Shortcut"
@@ -19525,6 +19501,10 @@ msgstr "crwdns199640:0crwdne199640:0"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:132
 msgid "New series"
 msgstr "crwdns206375:0crwdne206375:0"
+
+#: frappe/core/doctype/role/role.js:78
+msgid "New role created successfully."
+msgstr "crwdns268047:0crwdne268047:0"
 
 #: frappe/utils/change_log.py:405
 msgid "New updates are available"
@@ -19823,7 +19803,7 @@ msgstr "crwdns202955:0crwdne202955:0"
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "crwdns197318:0crwdne197318:0"
 
-#: frappe/public/js/frappe/ui/capture.js:263
+#: frappe/public/js/frappe/ui/capture.js:268
 msgid "No Images"
 msgstr "crwdns97730:0crwdne97730:0"
 
@@ -20133,7 +20113,7 @@ msgstr "crwdns202517:0crwdne202517:0"
 msgid "No permission for {0}"
 msgstr "crwdns97808:0{0}crwdne97808:0"
 
-#: frappe/public/js/frappe/form/form.js:1182
+#: frappe/public/js/frappe/form/form.js:1184
 msgctxt "{0} = verb, {1} = object"
 msgid "No permission to '{0}' {1}"
 msgstr "crwdns97810:0{0}crwdnd97810:0{1}crwdne97810:0"
@@ -20335,7 +20315,7 @@ msgstr "crwdns97850:0crwdne97850:0"
 msgid "Not Equals"
 msgstr "crwdns97852:0crwdne97852:0"
 
-#: frappe/app.py:399 frappe/www/404.html:3
+#: frappe/app.py:432 frappe/www/404.html:3
 msgid "Not Found"
 msgstr "crwdns97854:0crwdne97854:0"
 
@@ -20361,7 +20341,7 @@ msgstr "crwdns97862:0crwdne97862:0"
 msgid "Not Nullable"
 msgstr "crwdns130314:0crwdne130314:0"
 
-#: frappe/__init__.py:712 frappe/app.py:392 frappe/desk/calendar.py:28
+#: frappe/__init__.py:570 frappe/app.py:425 frappe/desk/calendar.py:30
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:1024
 #: frappe/website/page_renderers/not_permitted_page.py:22
@@ -21413,11 +21393,11 @@ msgstr "crwdns130426:0crwdne130426:0"
 msgid "Operation"
 msgstr "crwdns130428:0crwdne130428:0"
 
-#: frappe/utils/data.py:2282
+#: frappe/utils/data.py:2292
 msgid "Operator must be one of {0}"
 msgstr "crwdns98200:0{0}crwdne98200:0"
 
-#: frappe/database/query.py:2321
+#: frappe/database/query.py:2314
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "crwdns161392:0{0}crwdne161392:0"
 
@@ -21562,7 +21542,7 @@ msgstr "crwdns130436:0crwdne130436:0"
 msgid "Order"
 msgstr "crwdns130438:0crwdne130438:0"
 
-#: frappe/database/query.py:1344
+#: frappe/database/query.py:1337
 msgid "Order By must be a string"
 msgstr "crwdns155590:0crwdne155590:0"
 
@@ -22331,15 +22311,15 @@ msgstr "crwdns130548:0crwdne130548:0"
 msgid "Permanent"
 msgstr "crwdns130550:0crwdne130550:0"
 
-#: frappe/public/js/frappe/form/form.js:1187
+#: frappe/public/js/frappe/form/form.js:1070
 msgid "Permanently Cancel {0}?"
 msgstr "crwdns98534:0{0}crwdne98534:0"
 
-#: frappe/public/js/frappe/form/form.js:1233
+#: frappe/public/js/frappe/form/form.js:1116
 msgid "Permanently Discard {0}?"
 msgstr "crwdns127706:0{0}crwdne127706:0"
 
-#: frappe/public/js/frappe/form/form.js:1020
+#: frappe/public/js/frappe/form/form.js:903
 msgid "Permanently Submit {0}?"
 msgstr "crwdns98536:0{0}crwdne98536:0"
 
@@ -22351,7 +22331,7 @@ msgstr "crwdns98538:0{0}crwdne98538:0"
 msgid "Permission"
 msgstr "crwdns194758:0crwdne194758:0"
 
-#: frappe/database/query.py:1001 frappe/database/query.py:1387
+#: frappe/database/query.py:1001 frappe/database/query.py:1380
 #: frappe/desk/doctype/workspace/workspace.py:109
 msgid "Permission Error"
 msgstr "crwdns98540:0crwdne98540:0"
@@ -22548,7 +22528,7 @@ msgstr "crwdns130564:0crwdne130564:0"
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "crwdns98606:0{0}crwdnd98606:0{1}crwdne98606:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:84
+#: frappe/public/js/frappe/form/print_utils.js:79
 #: frappe/public/js/frappe/views/reports/report_view.js:1670
 #: frappe/public/js/frappe/views/reports/report_view.js:1673
 msgid "Pick Columns"
@@ -22754,8 +22734,7 @@ msgstr "crwdns98672:0{0}crwdne98672:0"
 msgid "Please do not change the template headings."
 msgstr "crwdns98674:0crwdne98674:0"
 
-#: frappe/printing/doctype/letter_head/letter_head.js:19
-#: frappe/printing/doctype/print_format/print_format.js:25
+#: frappe/printing/doctype/print_format/print_format.js:18
 msgid "Please duplicate this to make changes"
 msgstr "crwdns98676:0crwdne98676:0"
 
@@ -22878,7 +22857,7 @@ msgstr "crwdns98722:0crwdne98722:0"
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "crwdns98724:0crwdne98724:0"
 
-#: frappe/public/js/frappe/form/form.js:367
+#: frappe/public/js/frappe/form/form.js:360
 msgid "Please save before attaching."
 msgstr "crwdns98726:0crwdne98726:0"
 
@@ -22902,7 +22881,7 @@ msgstr "crwdns98734:0crwdne98734:0"
 msgid "Please save to edit the template."
 msgstr "crwdns98736:0crwdne98736:0"
 
-#: frappe/printing/doctype/print_format/print_format.js:38
+#: frappe/printing/doctype/print_format/print_format.js:30
 msgid "Please select DocType first"
 msgstr "crwdns98740:0crwdne98740:0"
 
@@ -22950,7 +22929,7 @@ msgstr "crwdns204835:0crwdne204835:0"
 msgid "Please select a valid csv file with data"
 msgstr "crwdns98750:0crwdne98750:0"
 
-#: frappe/utils/data.py:309
+#: frappe/utils/data.py:310
 msgid "Please select a valid date filter"
 msgstr "crwdns98752:0crwdne98752:0"
 
@@ -23300,9 +23279,7 @@ msgstr "crwdns111130:0crwdne111130:0"
 #: frappe/printing/doctype/print_style/print_style.json
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:17
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
-#: frappe/public/js/frappe/ui/capture.js:237
+#: frappe/public/js/frappe/ui/capture.js:242
 #: frappe/public/js/frappe/ui/naming_series.js:48
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:138
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:237
@@ -23373,7 +23350,7 @@ msgstr "crwdns111134:0crwdne111134:0"
 msgid "Previous Document"
 msgstr "crwdns160720:0crwdne160720:0"
 
-#: frappe/public/js/frappe/form/form.js:2450
+#: frappe/public/js/frappe/form/form.js:2323
 msgid "Previous Submission"
 msgstr "crwdns98918:0crwdne98918:0"
 
@@ -23460,8 +23437,8 @@ msgstr "crwdns98932:0crwdne98932:0"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/page/print/print.js:115
-#: frappe/printing/page/print/print.js:896
-#: frappe/public/js/frappe/form/print_utils.js:32
+#: frappe/printing/page/print/print.js:903
+#: frappe/public/js/frappe/form/print_utils.js:50
 #: frappe/public/js/frappe/list/bulk_operations.js:59
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Print Format"
@@ -23546,7 +23523,7 @@ msgstr "crwdns130630:0crwdne130630:0"
 msgid "Print Language"
 msgstr "crwdns111422:0crwdne111422:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:266
+#: frappe/public/js/frappe/form/print_utils.js:255
 msgid "Print Sent to the printer!"
 msgstr "crwdns98984:0crwdne98984:0"
 
@@ -23560,7 +23537,7 @@ msgstr "crwdns130632:0crwdne130632:0"
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
 #: frappe/printing/page/print/print.js:181
-#: frappe/public/js/frappe/form/print_utils.js:138
+#: frappe/public/js/frappe/form/print_utils.js:129
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
 msgstr "crwdns98988:0crwdne98988:0"
@@ -23599,7 +23576,7 @@ msgstr "crwdns130638:0crwdne130638:0"
 msgid "Print Width of the field, if the field is a column in a table"
 msgstr "crwdns130640:0crwdne130640:0"
 
-#: frappe/public/js/frappe/form/form.js:179
+#: frappe/public/js/frappe/form/form.js:172
 msgid "Print document"
 msgstr "crwdns99010:0crwdne99010:0"
 
@@ -23958,7 +23935,7 @@ msgstr "crwdns99152:0crwdne99152:0"
 msgid "QR Code for Login Verification"
 msgstr "crwdns99154:0crwdne99154:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:275
+#: frappe/public/js/frappe/form/print_utils.js:264
 msgid "QZ Tray Failed:"
 msgstr "crwdns158730:0crwdne158730:0"
 
@@ -24355,7 +24332,7 @@ msgstr "crwdns99328:0crwdne99328:0"
 msgid "Rebuild Tree"
 msgstr "crwdns99330:0crwdne99330:0"
 
-#: frappe/utils/nestedset.py:177
+#: frappe/utils/nestedset.py:179
 msgid "Rebuilding of tree is not supported for {}"
 msgstr "crwdns99332:0crwdne99332:0"
 
@@ -24554,7 +24531,7 @@ msgstr "crwdns99384:0crwdne99384:0"
 msgid "Redo"
 msgstr "crwdns99386:0crwdne99386:0"
 
-#: frappe/public/js/frappe/form/form.js:165
+#: frappe/public/js/frappe/form/form.js:166
 #: frappe/public/js/frappe/form/toolbar.js:582
 msgid "Redo last action"
 msgstr "crwdns99388:0crwdne99388:0"
@@ -24792,9 +24769,9 @@ msgstr "crwdns205449:0crwdne205449:0"
 msgid "Referrer"
 msgstr "crwdns99526:0crwdne99526:0"
 
-#: frappe/printing/page/print/print.js:92 frappe/public/js/frappe/desk.js:179
-#: frappe/public/js/frappe/desk.js:566
-#: frappe/public/js/frappe/form/form.js:1369
+#: frappe/printing/page/print/print.js:92 frappe/public/js/frappe/desk.js:177
+#: frappe/public/js/frappe/desk.js:564
+#: frappe/public/js/frappe/form/form.js:1252
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:68
 #: frappe/public/js/frappe/views/reports/query_report.js:1941
@@ -25006,6 +24983,7 @@ msgstr "crwdns99588:0{0}crwdne99588:0"
 
 #: frappe/core/doctype/role/role.js:206 frappe/core/doctype/role/role.js:493
 #: frappe/public/js/frappe/file_uploader/FilePreview.vue:70
+#: frappe/public/js/frappe/ui/capture.js:200
 #: frappe/public/js/frappe/ui/filters/edit_filter.html:4
 #: frappe/public/js/frappe/ui/group_by/group_by.html:4
 #: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:189
@@ -25203,17 +25181,17 @@ msgstr "crwdns203045:0{0}crwdne203045:0"
 msgid "Replace with current form values"
 msgstr "crwdns203047:0crwdne203047:0"
 
-#: frappe/core/doctype/role/role.js:667
+#: frappe/core/doctype/role/role.js:64
 msgid "Replicate"
 msgstr "crwdns148694:0crwdne148694:0"
 
-#: frappe/core/doctype/role/role.js:91 frappe/core/doctype/role/role.js:655
+#: frappe/core/doctype/role/role.js:40 frappe/core/doctype/role/role.js:52
 msgid "Replicate Role"
-msgstr "crwdns199646:0crwdne199646:0"
+msgstr "crwdns268049:0crwdne268049:0"
 
-#: frappe/core/doctype/role/role.js:666
+#: frappe/core/doctype/role/role.js:63
 msgid "Replicating Role..."
-msgstr "crwdns199648:0crwdne199648:0"
+msgstr "crwdns268051:0crwdne268051:0"
 
 #. Option for the 'Status' (Select) field in DocType 'Contact'
 #. Option for the 'Status' (Select) field in DocType 'Communication'
@@ -25365,7 +25343,7 @@ msgstr "crwdns99694:0crwdne99694:0"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2143
+#: frappe/public/js/frappe/views/reports/query_report.js:2130
 msgid "Report Name"
 msgstr "crwdns99696:0crwdne99696:0"
 
@@ -25399,7 +25377,7 @@ msgstr "crwdns130838:0crwdne130838:0"
 msgid "Report View"
 msgstr "crwdns142864:0crwdne142864:0"
 
-#: frappe/public/js/frappe/form/form.js:1408
+#: frappe/public/js/frappe/form/form.js:1291
 msgid "Report bug"
 msgstr "crwdns215463:0crwdne215463:0"
 
@@ -25437,7 +25415,7 @@ msgstr "crwdns99730:0crwdne99730:0"
 msgid "Report was not saved (there were errors)"
 msgstr "crwdns99732:0crwdne99732:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2181
+#: frappe/public/js/frappe/views/reports/query_report.js:2168
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "crwdns99734:0crwdne99734:0"
 
@@ -26028,7 +26006,7 @@ msgid "Role Permissions Activity Log"
 msgstr "crwdns197330:0crwdne197330:0"
 
 #. Label of a Link in the Users Workspace
-#: frappe/core/doctype/role/role.js:82
+#: frappe/core/doctype/role/role.js:21
 #: frappe/core/page/permission_manager/permission_manager.js:4
 #: frappe/core/workspace/users/users.json
 msgid "Role Permissions Manager"
@@ -26055,10 +26033,6 @@ msgstr "crwdns99972:0crwdne99972:0"
 #: frappe/core/doctype/role/role.json frappe/core/doctype/user/user.json
 msgid "Role Profiles"
 msgstr "crwdns130912:0crwdne130912:0"
-
-#: frappe/core/doctype/role/role.js:158
-msgid "Role Profiles that include this role."
-msgstr "crwdns204571:0crwdne204571:0"
 
 #. Label of the role_and_level (Section Break) field in DocType 'Custom
 #. DocPerm'
@@ -26135,7 +26109,7 @@ msgstr "crwdns111176:0crwdne111176:0"
 msgid "Roles granted access on top of the app-shipped roles."
 msgstr "crwdns206467:0crwdne206467:0"
 
-#: frappe/utils/nestedset.py:297
+#: frappe/utils/nestedset.py:299
 msgid "Root {0} cannot be deleted"
 msgstr "crwdns100012:0{0}crwdne100012:0"
 
@@ -26519,7 +26493,7 @@ msgstr "crwdns130968:0crwdne130968:0"
 msgid "SQL Queries"
 msgstr "crwdns130970:0crwdne130970:0"
 
-#: frappe/database/query.py:2166
+#: frappe/database/query.py:2159
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "crwdns162118:0{0}crwdne162118:0"
 
@@ -26630,7 +26604,7 @@ msgstr "crwdns130978:0crwdne130978:0"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:389
-#: frappe/public/js/frappe/views/reports/query_report.js:2135
+#: frappe/public/js/frappe/views/reports/query_report.js:2122
 #: frappe/public/js/frappe/views/reports/report_view.js:1839
 #: frappe/public/js/frappe/views/workspace/workspace.js:367
 #: frappe/public/js/frappe/widgets/base_widget.js:143
@@ -26659,7 +26633,7 @@ msgstr "crwdns100180:0crwdne100180:0"
 msgid "Save Print Format"
 msgstr "crwdns202553:0crwdne202553:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2138
+#: frappe/public/js/frappe/views/reports/query_report.js:2125
 msgid "Save Report"
 msgstr "crwdns100182:0crwdne100182:0"
 
@@ -27156,7 +27130,7 @@ msgstr "crwdns200340:0crwdne200340:0"
 msgid "See all Activity"
 msgstr "crwdns111200:0crwdne111200:0"
 
-#: frappe/public/js/frappe/form/form.js:1414
+#: frappe/public/js/frappe/form/form.js:1299
 #: frappe/website/doctype/contact_us_settings/contact_us_settings.js:4
 msgid "See on Website"
 msgstr "crwdns100340:0crwdne100340:0"
@@ -27250,7 +27224,7 @@ msgid "Select Column"
 msgstr "crwdns100386:0crwdne100386:0"
 
 #: frappe/printing/page/print_format_builder/print_format_builder_field.html:42
-#: frappe/public/js/frappe/form/print_utils.js:90
+#: frappe/public/js/frappe/form/print_utils.js:85
 msgid "Select Columns"
 msgstr "crwdns100388:0crwdne100388:0"
 
@@ -27895,7 +27869,7 @@ msgstr "crwdns100642:0{0}crwdnd100642:0{1}crwdne100642:0"
 msgid "Server Action"
 msgstr "crwdns131128:0crwdne131128:0"
 
-#: frappe/app.py:408 frappe/public/js/frappe/request.js:642
+#: frappe/app.py:441 frappe/public/js/frappe/request.js:609
 #: frappe/www/error.html:36 frappe/www/error.py:15
 msgid "Server Error"
 msgstr "crwdns100646:0crwdne100646:0"
@@ -27979,7 +27953,7 @@ msgstr "crwdns100674:0crwdne100674:0"
 msgid "Session Defaults Saved"
 msgstr "crwdns100678:0crwdne100678:0"
 
-#: frappe/app.py:385
+#: frappe/app.py:418
 msgid "Session Expired"
 msgstr "crwdns100680:0crwdne100680:0"
 
@@ -28046,7 +28020,7 @@ msgstr "crwdns100696:0crwdne100696:0"
 msgid "Set Filters for {0}"
 msgstr "crwdns100698:0{0}crwdne100698:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2302
+#: frappe/public/js/frappe/views/reports/query_report.js:2289
 msgid "Set Level"
 msgstr "crwdns148706:0crwdne148706:0"
 
@@ -28119,8 +28093,7 @@ msgstr "crwdns100724:0crwdne100724:0"
 msgid "Set all public"
 msgstr "crwdns100726:0crwdne100726:0"
 
-#: frappe/printing/doctype/print_format/print_format.js:55
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:46
+#: frappe/printing/doctype/print_format/print_format.js:47
 msgid "Set as Default"
 msgstr "crwdns100728:0crwdne100728:0"
 
@@ -28320,7 +28293,7 @@ msgstr "crwdns111216:0crwdne111216:0"
 msgid "Setup > User Permissions"
 msgstr "crwdns111218:0crwdne111218:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1995
+#: frappe/public/js/frappe/views/reports/query_report.js:1984
 #: frappe/public/js/frappe/views/reports/report_view.js:1817
 msgid "Setup Auto Email"
 msgstr "crwdns100774:0crwdne100774:0"
@@ -28480,7 +28453,7 @@ msgstr "crwdns100834:0crwdne100834:0"
 msgid "Show External Link Warning"
 msgstr "crwdns159980:0crwdne159980:0"
 
-#: frappe/public/js/frappe/form/layout.js:667
+#: frappe/public/js/frappe/form/layout.js:599
 msgid "Show Fieldname (click to copy on clipboard)"
 msgstr "crwdns100838:0crwdne100838:0"
 
@@ -28632,6 +28605,10 @@ msgstr "crwdns100896:0crwdne100896:0"
 msgid "Show Traceback"
 msgstr "crwdns111234:0crwdne111234:0"
 
+#: frappe/core/doctype/role/role.js:30
+msgid "Show Users"
+msgstr "crwdns268053:0crwdne268053:0"
+
 #. Label of the show_values_over_chart (Check) field in DocType 'Dashboard
 #. Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -28741,8 +28718,8 @@ msgstr "crwdns149010:0crwdne149010:0"
 msgid "Show more"
 msgstr "crwdns202561:0crwdne202561:0"
 
-#: frappe/public/js/frappe/form/layout.js:312
-#: frappe/public/js/frappe/form/layout.js:327
+#: frappe/public/js/frappe/form/layout.js:288
+#: frappe/public/js/frappe/form/layout.js:303
 msgid "Show more details"
 msgstr "crwdns100920:0crwdne100920:0"
 
@@ -29984,8 +29961,7 @@ msgstr "crwdns101312:0crwdne101312:0"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/form/quick_entry.js:255
 #: frappe/public/js/frappe/form/templates/set_sharing.html:4
-#: frappe/public/js/frappe/ui/capture.js:308
-#: frappe/public/js/frappe/ui/components/button.js:30
+#: frappe/public/js/frappe/ui/capture.js:313
 #: frappe/website/web_form/request_to_delete_data/request_to_delete_data.json
 msgid "Submit"
 msgstr "crwdns101314:0crwdne101314:0"
@@ -30044,7 +30020,7 @@ msgstr "crwdns131364:0crwdne131364:0"
 msgid "Submit this document to complete this step."
 msgstr "crwdns101344:0crwdne101344:0"
 
-#: frappe/public/js/frappe/form/form.js:1389
+#: frappe/public/js/frappe/form/form.js:1272
 msgid "Submit this document to confirm"
 msgstr "crwdns101346:0crwdne101346:0"
 
@@ -30267,7 +30243,7 @@ msgstr "crwdns204849:0crwdne204849:0"
 msgid "Suspend Sending"
 msgstr "crwdns101442:0crwdne101442:0"
 
-#: frappe/public/js/frappe/ui/capture.js:277
+#: frappe/public/js/frappe/ui/capture.js:282
 msgid "Switch Camera"
 msgstr "crwdns101444:0crwdne101444:0"
 
@@ -30301,7 +30277,7 @@ msgstr "crwdns197050:0crwdne197050:0"
 msgid "Switch to Helpdesk"
 msgstr "crwdns197052:0crwdne197052:0"
 
-#: frappe/public/js/frappe/ui/capture.js:282
+#: frappe/public/js/frappe/ui/capture.js:287
 msgid "Switching Camera"
 msgstr "crwdns101450:0crwdne101450:0"
 
@@ -30385,7 +30361,7 @@ msgstr "crwdns101474:0crwdne101474:0"
 msgid "Syncing {0} of {1}"
 msgstr "crwdns101476:0{0}crwdnd101476:0{1}crwdne101476:0"
 
-#: frappe/utils/data.py:2692
+#: frappe/utils/data.py:2702
 msgid "Syntax Error"
 msgstr "crwdns101478:0crwdne101478:0"
 
@@ -30726,7 +30702,7 @@ msgstr "crwdns131408:0crwdne131408:0"
 msgid "Table MultiSelect"
 msgstr "crwdns131410:0crwdne131410:0"
 
-#: frappe/desk/search.py:353
+#: frappe/desk/search.py:348
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "crwdns162120:0{0}crwdne162120:0"
 
@@ -30772,7 +30748,7 @@ msgstr "crwdns101544:0crwdne101544:0"
 msgid "Tags"
 msgstr "crwdns101546:0crwdne101546:0"
 
-#: frappe/public/js/frappe/ui/capture.js:221
+#: frappe/public/js/frappe/ui/capture.js:226
 msgid "Take Photo"
 msgstr "crwdns101552:0crwdne101552:0"
 
@@ -31137,11 +31113,11 @@ msgstr "crwdns131448:0crwdne131448:0"
 msgid "The email button is enabled for the user in the document."
 msgstr "crwdns194776:0crwdne194776:0"
 
-#: frappe/desk/search.py:366
+#: frappe/desk/search.py:361
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "crwdns162122:0{0}crwdnd162122:0{1}crwdne162122:0"
 
-#: frappe/desk/search.py:381
+#: frappe/desk/search.py:376
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "crwdns162124:0{0}crwdnd162124:0{1}crwdnd162124:0{2}crwdnd162124:0{3}crwdne162124:0"
 
@@ -31241,7 +31217,7 @@ msgstr "crwdns101696:0crwdne101696:0"
 msgid "The reset password link has either been used before or is invalid"
 msgstr "crwdns101698:0crwdne101698:0"
 
-#: frappe/app.py:400 frappe/public/js/frappe/request.js:163
+#: frappe/app.py:433 frappe/public/js/frappe/request.js:147
 msgid "The resource you are looking for is not available"
 msgstr "crwdns101700:0crwdne101700:0"
 
@@ -31469,7 +31445,7 @@ msgstr "crwdns101764:0crwdne101764:0"
 msgid "Third Party Authentication"
 msgstr "crwdns131474:0crwdne131474:0"
 
-#: frappe/geo/doctype/currency/currency.js:8
+#: frappe/geo/doctype/currency/currency.js:7
 msgid "This Currency is disabled. Enable to use in transactions"
 msgstr "crwdns101768:0crwdne101768:0"
 
@@ -31569,11 +31545,11 @@ msgstr "crwdns199652:0{0}crwdnd199652:0{1}crwdne199652:0"
 msgid "This document has been modified after the email was sent."
 msgstr "crwdns101788:0crwdne101788:0"
 
-#: frappe/public/js/frappe/form/form.js:1488
+#: frappe/public/js/frappe/form/form.js:1373
 msgid "This document has unsaved changes which might not appear in final PDF. <br> Consider saving the document before printing."
 msgstr "crwdns127762:0crwdne127762:0"
 
-#: frappe/public/js/frappe/form/form.js:1261
+#: frappe/public/js/frappe/form/form.js:1144
 msgid "This document is already amended, you cannot ammend it again"
 msgstr "crwdns101792:0crwdne101792:0"
 
@@ -31615,15 +31591,11 @@ msgstr "crwdns154734:0crwdne154734:0"
 msgid "This file is public. It can be accessed without authentication."
 msgstr "crwdns101802:0crwdne101802:0"
 
-#: frappe/automation/doctype/automation_flow/automation_flow.js:131
-msgid "This flow has no steps to run."
-msgstr "crwdns274543:0crwdne274543:0"
-
 #: frappe/public/js/frappe/form/form.js:1250
 msgid "This form has been modified after you have loaded it"
 msgstr "crwdns101804:0crwdne101804:0"
 
-#: frappe/public/js/frappe/form/form.js:2493
+#: frappe/public/js/frappe/form/form.js:2366
 msgid "This form is not editable due to a Workflow."
 msgstr "crwdns101806:0crwdne101806:0"
 
@@ -31642,7 +31614,7 @@ msgstr "crwdns148744:0crwdne148744:0"
 msgid "This goes above the slideshow."
 msgstr "crwdns131484:0crwdne131484:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2379
+#: frappe/public/js/frappe/views/reports/query_report.js:2366
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "crwdns101812:0crwdne101812:0"
 
@@ -32401,7 +32373,7 @@ msgstr "crwdns131576:0crwdne131576:0"
 msgid "Total Errors (last 1 day)"
 msgstr "crwdns131578:0crwdne131578:0"
 
-#: frappe/public/js/frappe/ui/capture.js:260
+#: frappe/public/js/frappe/ui/capture.js:265
 msgid "Total Images"
 msgstr "crwdns111290:0crwdne111290:0"
 
@@ -32547,7 +32519,7 @@ msgstr "crwdns131616:0crwdne131616:0"
 msgid "Translatable"
 msgstr "crwdns131618:0crwdne131618:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2441
+#: frappe/public/js/frappe/views/reports/query_report.js:2428
 msgid "Translate Data"
 msgstr "crwdns154320:0crwdne154320:0"
 
@@ -32991,7 +32963,7 @@ msgstr "crwdns148340:0{0}crwdne148340:0"
 msgid "Unable to find DocType {0}"
 msgstr "crwdns102328:0{0}crwdne102328:0"
 
-#: frappe/public/js/frappe/ui/capture.js:339
+#: frappe/public/js/frappe/ui/capture.js:344
 msgid "Unable to load camera."
 msgstr "crwdns102330:0crwdne102330:0"
 
@@ -33024,7 +32996,7 @@ msgstr "crwdns102342:0{0}crwdne102342:0"
 msgid "Unassign Condition"
 msgstr "crwdns131662:0crwdne131662:0"
 
-#: frappe/app.py:408
+#: frappe/app.py:441
 msgid "Uncaught Exception"
 msgstr "crwdns151458:0crwdne151458:0"
 
@@ -33087,10 +33059,6 @@ msgstr "crwdns102366:0{0}crwdne102366:0"
 #: frappe/automation_engine/actions/core.py:117
 msgid "Unknown DocType"
 msgstr "crwdns274577:0crwdne274577:0"
-
-#: frappe/automation_engine/actions/core.py:249
-msgid "Unknown Email Template"
-msgstr "crwdns274579:0crwdne274579:0"
 
 #: frappe/utils/data.py:1256
 msgid "Unknown Rounding Method: {}"
@@ -33216,7 +33184,7 @@ msgstr "crwdns274601:0{0}crwdne274601:0"
 msgid "Unsupported file format: {0}"
 msgstr "crwdns200466:0{0}crwdne200466:0"
 
-#: frappe/database/query.py:1184
+#: frappe/database/query.py:1177
 msgid "Unsupported function or operator: {0}"
 msgstr "crwdns161428:0{0}crwdne161428:0"
 
@@ -33224,7 +33192,7 @@ msgstr "crwdns161428:0{0}crwdne161428:0"
 msgid "Unsupported related condition: {0}"
 msgstr "crwdns274603:0{0}crwdne274603:0"
 
-#: frappe/database/query.py:2257
+#: frappe/database/query.py:2250
 msgid "Unsupported {0}: {1}"
 msgstr "crwdns161430:0{0}crwdnd161430:0{1}crwdne161430:0"
 
@@ -33613,7 +33581,6 @@ msgstr "crwdns131722:0crwdne131722:0"
 #. Label of the user (Link) field in DocType 'Dashboard Settings'
 #. Label of the user (Link) field in DocType 'Desktop Layout'
 #. Label of the user (Link) field in DocType 'Note Seen By'
-#. Label of the user (Link) field in DocType 'Notification Settings'
 #. Label of the user (Link) field in DocType 'Route History'
 #. Label of the user (Link) field in DocType 'Document Follow'
 #. Label of the user (Link) field in DocType 'Google Calendar'
@@ -33644,7 +33611,6 @@ msgstr "crwdns131722:0crwdne131722:0"
 #: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
 #: frappe/desk/doctype/desktop_layout/desktop_layout.json
 #: frappe/desk/doctype/note_seen_by/note_seen_by.json
-#: frappe/desk/doctype/notification_settings/notification_settings.json
 #: frappe/desk/doctype/route_history/route_history.json
 #: frappe/email/doctype/document_follow/document_follow.json
 #: frappe/integrations/doctype/google_calendar/google_calendar.json
@@ -33797,7 +33763,7 @@ msgstr "crwdns102624:0crwdne102624:0"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2122
+#: frappe/public/js/frappe/views/reports/query_report.js:2109
 #: frappe/public/js/frappe/views/reports/report_view.js:1865
 msgid "User Permissions"
 msgstr "crwdns102628:0crwdne102628:0"
@@ -34192,7 +34158,7 @@ msgstr "crwdns194802:0crwdne194802:0"
 msgid "Value too big"
 msgstr "crwdns102770:0crwdne102770:0"
 
-#: frappe/utils/data.py:872
+#: frappe/core/doctype/data_import/importer.py:791 frappe/utils/data.py:869
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "crwdns102774:0{0}crwdne102774:0"
 
@@ -34262,7 +34228,7 @@ msgid "Video URL"
 msgstr "crwdns131796:0crwdne131796:0"
 
 #. Label of the view_name (Select) field in DocType 'Form Tour'
-#: frappe/core/doctype/role/role.js:87
+#: frappe/core/doctype/role/role.js:26 frappe/core/doctype/role/role.js:35
 #: frappe/desk/doctype/form_tour/form_tour.json
 msgid "View"
 msgstr "crwdns131798:0crwdne131798:0"
@@ -35103,9 +35069,9 @@ msgstr "crwdns103094:0crwdne103094:0"
 msgid "Will run scheduled jobs only once a day for inactive sites. Set it to 0 to avoid automatically disabling the scheduler."
 msgstr "crwdns152665:0crwdne152665:0"
 
-#: frappe/public/js/frappe/form/print_utils.js:51
-msgid "With Letter Head"
-msgstr "crwdns200178:0crwdne200178:0"
+#: frappe/public/js/frappe/form/print_utils.js:33
+msgid "With Letter head"
+msgstr "crwdns218461:0crwdne218461:0"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'
@@ -35869,7 +35835,7 @@ msgstr "crwdns155352:0{0}crwdne155352:0"
 msgid "You do not have enough permissions to access this resource. Please contact your manager to get access."
 msgstr "crwdns103350:0crwdne103350:0"
 
-#: frappe/app.py:393
+#: frappe/app.py:426
 msgid "You do not have enough permissions to complete the action"
 msgstr "crwdns103352:0crwdne103352:0"
 
@@ -35901,7 +35867,7 @@ msgstr "crwdns202623:0{0}crwdne202623:0"
 msgid "You do not have permission to restore this document."
 msgstr "crwdns202625:0crwdne202625:0"
 
-#: frappe/public/js/frappe/form/form.js:1119
+#: frappe/public/js/frappe/form/form.js:1002
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "crwdns103360:0crwdne103360:0"
 
@@ -36209,7 +36175,7 @@ msgstr "crwdns103454:0crwdne103454:0"
 msgid "Your email address"
 msgstr "crwdns103456:0crwdne103456:0"
 
-#: frappe/desk/utils.py:142
+#: frappe/desk/utils.py:111
 msgid "Your exported report: {0}"
 msgstr "crwdns158996:0{0}crwdne158996:0"
 
@@ -36259,7 +36225,7 @@ msgstr "crwdns103468:0crwdne103468:0"
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "crwdns159246:0{0}crwdne159246:0"
 
-#: frappe/app.py:386
+#: frappe/app.py:419
 msgid "Your session has expired, please login again to continue."
 msgstr "crwdns103470:0crwdne103470:0"
 
@@ -36271,7 +36237,7 @@ msgstr "crwdns103472:0{0}crwdne103472:0"
 msgid "Your workspaces"
 msgstr "crwdns206633:0crwdne206633:0"
 
-#: frappe/utils/data.py:1565
+#: frappe/utils/data.py:1571
 msgid "Zero"
 msgstr "crwdns103476:0crwdne103476:0"
 
@@ -36328,7 +36294,7 @@ msgstr "crwdns131918:0crwdne131918:0"
 msgid "amend"
 msgstr "crwdns131920:0crwdne131920:0"
 
-#: frappe/public/js/frappe/utils/utils.js:469 frappe/utils/data.py:1578
+#: frappe/public/js/frappe/utils/utils.js:402 frappe/utils/data.py:1584
 msgid "and"
 msgstr "crwdns103502:0crwdne103502:0"
 
@@ -37374,7 +37340,7 @@ msgstr "crwdns104100:0{0}crwdne104100:0"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "crwdns104102:0{0}crwdnd104102:0{1}crwdnd104102:0{2}crwdne104102:0"
 
-#: frappe/utils/data.py:1860
+#: frappe/utils/data.py:1792
 msgid "{0} and {1}"
 msgstr "crwdns104104:0{0}crwdnd104104:0{1}crwdne104104:0"
 
@@ -37543,7 +37509,7 @@ msgstr "crwdns104186:0{0}crwdnd104186:0{1}crwdne104186:0"
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "crwdns203183:0{0}crwdne203183:0"
 
-#: frappe/database/query.py:1288
+#: frappe/database/query.py:1281
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "crwdns161448:0{0}crwdnd161448:0{1}crwdne161448:0"
 
@@ -37908,12 +37874,12 @@ msgstr "crwdns104302:0{0}crwdnd104302:0{1}crwdnd104302:0{2}crwdne104302:0"
 msgid "{0} of {1} records match (filtered on visible rows only)"
 msgstr "crwdns196002:0{0}crwdnd196002:0{1}crwdne196002:0"
 
-#: frappe/utils/data.py:1587
+#: frappe/utils/data.py:1593
 msgctxt "Money in words"
 msgid "{0} only."
 msgstr "crwdns104510:0{0}crwdne104510:0"
 
-#: frappe/utils/data.py:1842
+#: frappe/utils/data.py:1774
 msgid "{0} or {1}"
 msgstr "crwdns104306:0{0}crwdnd104306:0{1}crwdne104306:0"
 
@@ -38109,7 +38075,7 @@ msgstr "crwdns104372:0{0}crwdnd104372:0{1}crwdne104372:0"
 msgid "{0} {1} cannot be \"{2}\". It should be one of \"{3}\""
 msgstr "crwdns104374:0{0}crwdnd104374:0{1}crwdnd104374:0{2}crwdnd104374:0{3}crwdne104374:0"
 
-#: frappe/utils/nestedset.py:357
+#: frappe/utils/nestedset.py:359
 msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "crwdns104376:0{0}crwdnd104376:0{1}crwdne104376:0"
 
@@ -38117,7 +38083,7 @@ msgstr "crwdns104376:0{0}crwdnd104376:0{1}crwdne104376:0"
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "crwdns104378:0{0}crwdnd104378:0{1}crwdne104378:0"
 
-#: frappe/public/js/frappe/form/form.js:1110
+#: frappe/public/js/frappe/form/form.js:993
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "crwdns104380:0{0}crwdnd104380:0{1}crwdnd104380:0{2}crwdne104380:0"
 
@@ -38141,7 +38107,11 @@ msgstr "crwdns104384:0{0}crwdnd104384:0{1}crwdnd104384:0{2}crwdnd104384:0{3}crwd
 msgid "{0}, Row {1}"
 msgstr "crwdns104386:0{0}crwdnd104386:0{1}crwdne104386:0"
 
-#: frappe/utils/data.py:1586
+#: frappe/public/js/frappe/ui/awesomplete.js:22
+msgid "{0}, list item {1} of {2}"
+msgstr "crwdns244585:0{0}crwdnd244585:0{1}crwdnd244585:0{2}crwdne244585:0"
+
+#: frappe/utils/data.py:1592
 msgctxt "Money in words"
 msgid "{0}."
 msgstr "crwdns194926:0{0}crwdne194926:0"
@@ -38332,15 +38302,15 @@ msgstr "crwdns104446:0{count}crwdne104446:0"
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "crwdns104448:0{{{0}}}crwdnd104448:0{{field_name}}crwdne104448:0"
 
-#: frappe/public/js/frappe/form/form.js:532
+#: frappe/public/js/frappe/form/form.js:525
 msgid "{} Complete"
 msgstr "crwdns104450:0crwdne104450:0"
 
-#: frappe/utils/data.py:2686
+#: frappe/utils/data.py:2696
 msgid "{} Invalid python code on line {}"
 msgstr "crwdns104452:0crwdne104452:0"
 
-#: frappe/utils/data.py:2695
+#: frappe/utils/data.py:2705
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "crwdns104454:0crwdne104454:0"
 
@@ -38357,7 +38327,7 @@ msgstr "crwdns104458:0crwdne104458:0"
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "crwdns104460:0crwdne104460:0"
 
-#: frappe/utils/data.py:145
+#: frappe/utils/data.py:146
 msgid "{} is not a valid date string."
 msgstr "crwdns104462:0crwdne104462:0"
 

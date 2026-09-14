@@ -241,11 +241,12 @@ class TestOAuthBearerTokenHashing(FrappeTestCase):
 		).insert(ignore_permissions=True)
 
 		validator = OAuthWebRequestValidator()
-		request = frappe._dict()
+		# authenticate_client sets request.client; since upstream #41550 the refresh-token lookups
+		# are scoped to it, so the request must carry the client the token was issued to.
+		request = frappe._dict(client={"name": client.name})
 
 		# Passing the *plaintext* refresh token must still resolve the stored (hashed) row.
-		# The client is the one the token was issued to, so only the hash lookup can fail here
-		# (upstream #42552 additionally binds the refresh token to its client).
+		# The client is the one the token was issued to, so only the hash lookup can fail here.
 		self.assertEqual(validator.get_original_scopes(refresh_token, request), "all openid")
 		self.assertTrue(
 			validator.validate_refresh_token(refresh_token, frappe._dict(client_id=client.name), request)

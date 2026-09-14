@@ -509,8 +509,9 @@ def add_home_page(bootinfo, docs):
 	if not frappe.is_setup_complete():
 		bootinfo.setup_wizard_requires = frappe.get_hooks("setup_wizard_requires")
 	elif home_page == "setup-wizard":  # @dokos
-		# Setup is done but the default was never cleared; avoid redirect loop
-		bootinfo["home_page"] = "desktop"  # @dokos
+		# Setup is done but the default was never cleared; avoid redirect loop.
+		# Assign the local, not bootinfo — the page lookup below overwrites bootinfo.
+		home_page = "desktop"  # @dokos
 
 	try:
 		page = frappe.desk.desk_page.get(home_page)

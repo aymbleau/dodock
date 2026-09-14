@@ -139,11 +139,6 @@ frappe.search.AwesomeBar = class AwesomeBar {
 						)
 					);
 				}
-				if (d.type == "sidebar") {
-					d.route_options = {
-						sidebar: d.description,
-					};
-				}
 				if (d.type == "Desktop Icon") {
 					target = frappe.utils.get_route_for_icon(d.icon_data);
 					d.route = target;

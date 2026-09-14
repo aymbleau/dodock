@@ -110,6 +110,11 @@
 	z-index: 1038;
 }
 
+// Never let the hover tooltip take the pointer away from the event card
+.fc-event-tooltip {
+	pointer-events: none;
+}
+
 .fc-event-main:not(:hover) [data-action="edit"] {
 	opacity: 0;
 }

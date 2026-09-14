@@ -522,6 +522,12 @@ frappe.views.Calendar = class frappeCalendar {
 					title: me.get_tooltip(info),
 					placement: "auto",
 					html: true,
+					// Hover only and non-interactive: an interactive tooltip overlapping the card
+					// steals the pointer, flickers (hide/show loop) and swallows clicks (e.g. Edge)
+					trigger: "hover",
+					container: "body",
+					template:
+						'<div class="tooltip fc-event-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>',
 				});
 				me.addEventPopup(info);
 			},

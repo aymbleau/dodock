@@ -146,6 +146,9 @@ export class EventPopupManager {
 			info.el._eventPopup = true;
 			this.lastPopup = info;
 		}
+		if ($(info.el).data("bs.tooltip")) {
+			$(info.el).tooltip("hide").tooltip("disable");
+		}
 		$(info.el).popover("show");
 	}
 
@@ -155,6 +158,9 @@ export class EventPopupManager {
 			info.el._eventPopup = null; // Set it first to avoid infinite recursion
 			$(info.el).popover("hide");
 			this.lastPopup = null;
+		}
+		if ($(info.el).data("bs.tooltip")) {
+			$(info.el).tooltip("enable");
 		}
 		this.backdrop?.remove();
 		this.backdrop = null;
@@ -236,8 +242,6 @@ export class EventPopupManager {
 		}
 
 		await this.populateAsync(info, elements);
-
-		$(info.el).tooltip("hide");
 
 		$(info.el).popover({
 			content: body,

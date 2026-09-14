@@ -2986,6 +2986,7 @@
  "If your CSV uses a different delimiter, add that character here, ensuring no spaces or additional characters are included.": "Si votre CSV utilise un délimiteur différent, ajouter ce caractère ici sans inclure d'espace ou de caractère additionnel.",
  "If your data is in HTML, please copy paste the exact HTML code with the tags.": "Si vos données sont en HTML, veuillez copier-coller le code HTML exact avec les balises.",
  "Ignore User Permissions": "Ignorer les Restrictions utilisateur",
+ "Ignore Versioning": "Ignorer la gestion des versions",
  "Ignore XSS Filter": "Ignorer le filtre XSS",
  "Ignore attachments over this size": "Ignorer les pièces jointes supérieures à cette taille",
  "Ignored Apps": "Applications ignorées",

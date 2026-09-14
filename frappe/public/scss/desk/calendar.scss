@@ -40,6 +40,57 @@
 		white-space: normal !important;
 		align-items: normal !important;
 	}
+
+	// secondary status (Calendar View.secondary_status_field): a dot before the title,
+	// ringed so it stays visible whatever the event background color
+	.fc-event.fc-status .fc-event-main-frame {
+		display: flex;
+		align-items: center;
+
+		&::before {
+			content: "";
+			flex-shrink: 0;
+			width: 7px;
+			height: 7px;
+			margin-right: 4px;
+			border-radius: 50%;
+			box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+		}
+	}
+
+	// timegrid cards stack time and title: pin the dot to the top-left corner
+	.fc-timegrid-event.fc-status .fc-event-main-frame {
+		position: relative;
+		padding-left: 11px;
+
+		&::before {
+			position: absolute;
+			top: 5px;
+			left: 1px;
+		}
+	}
+
+	$status-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
+		light-blue;
+	// same color tokens as the legend's indicator pills (indicator.scss)
+	@each $color in $status-colors {
+		.fc-event.fc-status-#{"" + $color} .fc-event-main-frame::before {
+			background: var(--text-on-#{$color});
+		}
+
+		// the list view already has a dot: give it the status color
+		.fc-list-event.fc-status-#{"" + $color} .fc-list-event-dot {
+			border-color: var(--text-on-#{$color}) !important;
+		}
+	}
+
+	.fc-event.fc-status-darkgray .fc-event-main-frame::before {
+		background: var(--text-on-darkgrey);
+	}
+
+	.fc-list-event.fc-status-darkgray .fc-list-event-dot {
+		border-color: var(--text-on-darkgrey) !important;
+	}
 }
 
 @mixin status-color($color) {

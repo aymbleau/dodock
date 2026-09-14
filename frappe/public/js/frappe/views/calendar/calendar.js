@@ -554,6 +554,19 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	get_tooltip(info) {
+		// the status dot is color-only: spell the status out in the tooltip
+		// (skipped when a preview field already shows it, e.g. Event maps status to event_type)
+		const props = info.event.extendedProps;
+		const status_field = this.field_map.secondary_status;
+		const status_value = status_field && props[status_field];
+		const status_shown = Object.keys(this.preview_fields).some((f) => props[f] === status_value);
+		const status_text =
+			status_value && !status_shown
+				? `<p><b>${__(frappe.meta.get_label(this.doctype, status_field))}</b>: ${__(
+						status_value
+				  )}</p>`
+				: "";
+
 		const text = Object.keys(this.preview_fields)
 			.filter((f) => f in info.event.extendedProps && info.event.extendedProps[f])
 			.reduce((prev, f) => {
@@ -561,7 +574,7 @@ frappe.views.Calendar = class frappeCalendar {
 					info.event.extendedProps[f] || ""
 				)}</p>`;
 			}, "");
-		return text;
+		return status_text + text;
 	}
 
 	get_args(start, end) {
@@ -617,7 +630,11 @@ frappe.views.Calendar = class frappeCalendar {
 			}
 
 			if ((d.secondary_status || d.status) && me.secondary_status_color) {
-				d.classNames.push(me.secondary_status_color[d.secondary_status || d.status] || "");
+				const status_color = me.secondary_status_color[d.secondary_status || d.status];
+				if (status_color) {
+					// fc-status-* draws a status dot on the card (see calendar.scss)
+					d.classNames.push(status_color, "fc-status", `fc-status-${status_color}`);
+				}
 			}
 
 			me.fix_end_date_for_event_render(d);

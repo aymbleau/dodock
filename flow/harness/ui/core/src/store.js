@@ -613,6 +613,27 @@ export function createFlowStore(client, options = {}) {
 		if (at >= 0) state.conversation.sending.splice(at, 1);
 	}
 
+	// the composer's queue strip; `attachmentIds` is what the server's echo is matched on
+	function queueMessage(message, attachments, attachmentIds = []) {
+		const item = {
+			text: normalizeSkillCommand(message) ?? message,
+			attachmentIds,
+			label: message || `${attachments.length} attachment(s)`,
+		};
+		state.queued.push(item);
+		return item;
+	}
+
+	function unqueue(item) {
+		const at = item ? state.queued.indexOf(item) : -1;
+		if (at >= 0) state.queued.splice(at, 1);
+	}
+
+	function unsend(pending) {
+		const at = state.conversation.sending.indexOf(pending);
+		if (at >= 0) state.conversation.sending.splice(at, 1);
+	}
+
 	// what a sent message looks like until the server has one of its own
 	function userEntry(message, attachments) {
 		const blocks = attachments.map((item) => ({

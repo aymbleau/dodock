@@ -1188,6 +1188,12 @@ Test-service-aware test skips (ft-pr-42506, frappe.tests.utils.test_capabilities
   `@requires_test_service(TestService.BACKGROUND_WORKER)` instead of stacking both,
   resurrecting a test dokos deliberately disabled. Restored the skip stacked above the
   service decorator.
+- test_frappe_client.py's test_update_child_doc `@unittest.skip("Skipped in CI")  # @dokos`  -> HERE (TestDokosFrappeClientTest
+  (Event Participants has another shape in dokos) is evaluated at class-definition time.       ModuleImports)
+  The FrappeException remote-error port (ft-pr-42644, #42644) took upstream's import block,
+  which never imports unittest, dropping the name the skip still uses -> NameError importing
+  the whole module (every FrappeClient test, including the port's own new ones). Restored
+  the import, tagged `# @dokos`.
 
 Translation (frappe.utils.translations._())
 - _() keys contextual translations `message:::context`, where upstream uses a single         -> HERE (TestDokosTranslation
@@ -1428,6 +1434,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
 	TestDokosAutoRepeatTestModuleImports,
+	TestDokosFrappeClientTestModuleImports,
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )

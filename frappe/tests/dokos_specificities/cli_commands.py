@@ -10,12 +10,14 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import ast
+import builtins
 import inspect
 import os
 import tempfile
 import textwrap
 from collections import Counter
 
+import frappe
 from frappe.commands.translate import commands as translate_commands
 from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
 from frappe.tests.utils import FrappeTestCase
@@ -218,4 +220,45 @@ class TestDokosRQJobWorkerPoolStaysSkipped(FrappeTestCase):
 			"@dokos",
 			getattr(method, "__unittest_skip_why__", ""),
 			"@dokos: the skip reason must keep identifying this as a dokos-only skip.",
+		)
+
+
+class TestDokosFrappeClientTestModuleImports(FrappeTestCase):
+	"""@dokos: test_frappe_client.py keeps binding every name its decorators use.
+
+	``TestFrappeClient.test_update_child_doc`` carries a fork-only
+	``@unittest.skip("Skipped in CI")  # @dokos`` (Event Participants has another shape in
+	dokos). Decorators run at class-definition time, so an import block taken wholesale from
+	upstream — which never imports ``unittest`` — raises ``NameError`` importing the module
+	and takes every FrappeClient test down with it. PR #42644's FrappeException port did
+	exactly that. The source is parsed rather than imported so a broken module fails this
+	assertion instead of erroring the whole guard suite.
+	"""
+
+	def test_decorator_names_are_bound(self):
+		path = frappe.get_app_path("frappe", "tests", "test_frappe_client.py")
+		with open(path) as f:
+			tree = ast.parse(f.read())
+
+		bound = set(dir(builtins))
+		for node in tree.body:
+			if isinstance(node, ast.Import | ast.ImportFrom):
+				bound.update((alias.asname or alias.name).split(".")[0] for alias in node.names)
+			elif isinstance(node, ast.FunctionDef | ast.ClassDef):
+				bound.add(node.name)
+			elif isinstance(node, ast.Assign):
+				bound.update(t.id for t in node.targets if isinstance(t, ast.Name))
+
+		used = set()
+		for node in ast.walk(tree):
+			if isinstance(node, ast.FunctionDef | ast.ClassDef):
+				for decorator in node.decorator_list:
+					used.update(n.id for n in ast.walk(decorator) if isinstance(n, ast.Name))
+
+		self.assertIn("unittest", used, "@dokos: test_update_child_doc must stay @unittest.skip-ped.")
+		self.assertFalse(
+			used - bound,
+			"@dokos: test_frappe_client.py decorators use unbound names "
+			f"{sorted(used - bound)} — NameError at import breaks every test in the file. "
+			"Keep `import unittest` for the dokos-only skip on test_update_child_doc.",
 		)

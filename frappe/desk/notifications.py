@@ -268,7 +268,8 @@ def get_open_count(doctype: str, name: str | int, items: str | list[str] | None 
 		return _get_linked_document_counts(doctype, name, items)
 	except Exception as e:
 		if frappe.db.is_statement_timeout(e):
-			return {"count": []}
+			# @dokos: flag the timeout so the form doesn't cache empty counts as a successful load
+			return {"count": {"external_links_found": [], "internal_links_found": []}, "error": "timeout"}
 		raise
 
 
@@ -327,7 +328,12 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	if not meta.custom:
 		module = frappe.get_meta_module(doctype)
 		if hasattr(module, "get_timeline_data"):
-			out["timeline_data"] = module.get_timeline_data(doctype, name)
+			# @dokos: a slow heatmap query must not throw away the counts computed above
+			try:
+				out["timeline_data"] = module.get_timeline_data(doctype, name)
+			except Exception as e:
+				if not frappe.db.is_statement_timeout(e):
+					raise
 
 	return out
 

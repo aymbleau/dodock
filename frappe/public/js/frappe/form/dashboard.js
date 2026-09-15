@@ -483,6 +483,13 @@ frappe.ui.form.Dashboard = class FormDashboard {
 					return;
 				}
 
+				// @dokos: a timed-out count comes back flagged and empty. Don't cache it as a
+				// successful load, so the next refresh fetches the counts again.
+				if (!r.message || r.message.error || Array.isArray(r.message.count)) {
+					me._fetched_counts = false;
+					return;
+				}
+
 				if (r.message.timeline_data) {
 					me.update_heatmap(r.message.timeline_data);
 				}
@@ -493,6 +500,10 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				me.frm.dashboard_data_docname = requested_docname; // @dokos
 				me._fetched_counts = true;
 				me.frm.trigger("dashboard_update");
+			},
+			error: function () {
+				// @dokos: a failed request must not stop the next refresh from retrying
+				me._fetched_counts = false;
 			},
 		});
 	}

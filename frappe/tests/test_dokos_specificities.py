@@ -692,6 +692,11 @@ Form dashboard external-link counts (per-doctype field sums)
   out of the whitelisted get_open_count, 500ing the entire Connections tab instead of that one
   badge. Upstream PR (5377c75993) dropped the try/except that used to absorb this and guarded
   only the internal-links fallback branch, leaving the plain external branch unprotected.
+- get_open_count() keeps the counts when the doctype's get_timeline_data() (heatmap) times out,     -> frappe/tests/test_dashboard_connections.py
+  and returns an explicit `"error": "timeout"` with empty link lists when the counts themselves       (test_heatmap_timeout_keeps_counts,
+  time out (# @dokos). Upstream returned `{"count": []}`, which form/dashboard.js cached as a         test_count_timeout_is_flagged)
+  successful load, so every connection stayed blank until a reload; dashboard.js now discards
+  flagged/empty responses and failed requests so the next refresh retries (# @dokos).
 
 Notification Settings (per-user default displayed calendar)
 - Notification Settings keeps the `default_calendar` Select (origin: dokos calendar feature),    -> HERE (TestDokosNotificationDefaultCalendar)

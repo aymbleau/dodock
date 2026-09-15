@@ -300,6 +300,62 @@ class TestDashboardConnections(IntegrationTestCase):
 		todo.links = todo.links[:-2]
 		todo.run_method("save_customization")
 
+	def test_heatmap_timeout_keeps_counts(self):
+		"""@dokos: the heatmap query runs after the counts; its timeout must not discard them."""
+		saturn, _pluto = self._make_saturn_and_pluto()
+
+		def slow_timeline(doctype, name):
+			raise Exception("statement timeout")
+
+		with (
+			patch.object(
+				saturn.meta,
+				"get_dashboard_data",
+				return_value=get_dashboard_for_test_doctype_a_with_test_child_table_with_link_to_doctype_b(),
+			),
+			patch.object(
+				frappe, "get_meta_module", return_value=frappe._dict(get_timeline_data=slow_timeline)
+			),
+			patch.object(frappe.db, "is_statement_timeout", return_value=True),
+		):
+			result = get_open_count("Test Doctype A With Child Table With Link To Doctype B", "Saturn")
+
+		self.assertNotIn("timeline_data", result)
+		self.assertNotIn("error", result)
+		self.assertEqual(result["count"]["external_links_found"][0]["count"], 1)
+
+	def test_count_timeout_is_flagged(self):
+		"""@dokos: a timed-out count returns an explicit error, not an empty result the form would cache."""
+		self._make_saturn_and_pluto()
+
+		with (
+			patch("frappe.desk.notifications._get_linked_document_counts", side_effect=Exception("timeout")),
+			patch.object(frappe.db, "is_statement_timeout", return_value=True),
+		):
+			result = get_open_count("Test Doctype A With Child Table With Link To Doctype B", "Saturn")
+
+		self.assertEqual(
+			result,
+			{"count": {"external_links_found": [], "internal_links_found": []}, "error": "timeout"},
+		)
+
+	def _make_saturn_and_pluto(self):
+		saturn = frappe.get_doc(
+			{"doctype": "Test Doctype A With Child Table With Link To Doctype B", "title": "Saturn"}
+		)
+		saturn.append("child_table", {"title": "Saturn"})
+		saturn.insert()
+
+		pluto = frappe.get_doc(
+			{"doctype": "Test Doctype B With Child Table With Link To Doctype A", "title": "Pluto"}
+		)
+		pluto.append(
+			"child_table",
+			{"title": "Pluto", "test_doctype_a_with_test_child_table_with_link_to_doctype_b": "Saturn"},
+		)
+		pluto.insert()
+		return saturn, pluto
+
 
 def create_test_data():
 	create_test_child_table_with_link_to_doctype_a()

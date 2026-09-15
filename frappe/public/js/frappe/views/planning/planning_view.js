@@ -176,6 +176,7 @@ frappe.views.PlanningView = class PlanningView extends frappe.views.ListView {
 							display_event_time: doc.display_event_time == 1 ? true : false,
 							display_event_end: doc.display_event_end == 1 ? true : false,
 						},
+						event_color_style: doc.event_color_style, // @dokos
 					});
 
 					resolve(options);
@@ -219,6 +220,7 @@ frappe.views.Planning = class frappePlanning {
 
 	constructor(options) {
 		Object.assign(this, options);
+		this.event_color_style = frappe.views.get_event_color_style(this.event_color_style); // @dokos
 
 		this.fullcalendar = null;
 		this.calendar_defaults =
@@ -611,6 +613,17 @@ frappe.views.Planning = class frappePlanning {
 			d.backgroundColor = color;
 			d.borderColor = color;
 			d.textColor = frappe.ui.color.get_contrast_color(color);
+		}
+
+		// @dokos: outline the event instead of filling it (see calendar.scss)
+		if (this.event_color_style === "Border") {
+			// the css class branch fills with an extra-light shade: outline with the full color
+			d.borderColor = color_name
+				? frappe.ui.color.get(color_name, "default")
+				: d.backgroundColor;
+			d.backgroundColor = "transparent";
+			d.textColor = "var(--text-color)";
+			d.classNames = (d.classNames || []).concat("fc-event--outlined");
 		}
 
 		return d;

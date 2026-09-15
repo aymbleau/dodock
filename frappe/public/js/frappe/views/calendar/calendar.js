@@ -144,6 +144,7 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 							display_event_time: doc.display_event_time == 1 ? true : false,
 							display_event_end: doc.display_event_end == 1 ? true : false,
 						},
+						event_color_style: doc.event_color_style, // @dokos
 					});
 
 					resolve(options);
@@ -157,12 +158,17 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 	}
 };
 
+// @dokos: "Background" or "Border" — the Calendar View value, else the System Settings default
+frappe.views.get_event_color_style = (value) =>
+	value || frappe.boot.sysdefaults?.calendar_event_color_style || "Background";
+
 frappe.views.Calendar = class frappeCalendar {
 	/** @type {frappe.views.CalendarView} */
 	list_view = null;
 
 	constructor(options) {
 		$.extend(this, options);
+		this.event_color_style = frappe.views.get_event_color_style(this.event_color_style); // @dokos
 		this.fullcalendar = null;
 		this.calendar_defaults =
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
@@ -559,7 +565,9 @@ frappe.views.Calendar = class frappeCalendar {
 		const props = info.event.extendedProps;
 		const status_field = this.field_map.secondary_status;
 		const status_value = status_field && props[status_field];
-		const status_shown = Object.keys(this.preview_fields).some((f) => props[f] === status_value);
+		const status_shown = Object.keys(this.preview_fields).some(
+			(f) => props[f] === status_value
+		);
 		const status_text =
 			status_value && !status_shown
 				? `<p><b>${__(frappe.meta.get_label(this.doctype, status_field))}</b>: ${__(
@@ -671,6 +679,14 @@ frappe.views.Calendar = class frappeCalendar {
 			d.backgroundColor = color;
 			d.borderColor = color;
 			d.textColor = frappe.ui.color.get_contrast_color(color);
+		}
+
+		// @dokos: outline the event instead of filling it (see calendar.scss)
+		if (this.event_color_style === "Border") {
+			d.borderColor = d.backgroundColor;
+			d.backgroundColor = "transparent";
+			d.textColor = "var(--text-color)";
+			d.classNames = (d.classNames || []).concat("fc-event--outlined");
 		}
 
 		return d;

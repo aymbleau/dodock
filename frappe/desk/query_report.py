@@ -539,29 +539,10 @@ def _export_query(form_params, csv_params, populate_response=True):
 			msg=_("Only CSV and Excel formats are supported for export"),
 		)
 
-	if include_filters:
-		for value in (data.filters or {}).values():
-			suffix = ""
-			if isinstance(value, list):
-				suffix = "_" + ",".join(value)
-			elif isinstance(value, str) and value not in {"Yes", "No"}:
-				suffix = f"_{value}"
-
-			if valid_report_name(report_name, suffix):
-				report_name += suffix
-
-	file_name = form_params.file_name or _(report_name)  # @dokos
-
 	if not populate_response:
 		return file_name, file_extension, content  # @dokos
 
 	provide_binary_file(file_name, file_extension, content)  # @dokos
-
-
-def valid_report_name(report_name, suffix):
-	if len(report_name) + len(suffix) < 200:
-		return True
-	return False
 
 
 def format_fields(data: frappe._dict, file_format_type: str | None = None) -> None:

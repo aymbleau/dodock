@@ -76,6 +76,63 @@ class TestEvent(IntegrationTestCase):
 
 		self.assertIn("_Test Event Different Timezone", [event.subject for event in events])
 
+	def test_get_events_like_filter_with_percent(self):
+		# the filter value used to be inlined into a %-parametrised raw query, so any `%`
+		# raised "not enough arguments for format string"
+		events = get_events(
+			start="2014-01-01",
+			end="2014-12-31",
+			filters={"subject": ["like", "%Test Event%"]},
+		)
+		self.assertIn("_Test Event 1", [e.subject for e in events])
+
+	def test_get_events_literal_percent_in_filter_value(self):
+		frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "50% off",
+				"starts_on": "2014-03-01 10:00:00",
+				"event_type": "Public",
+			}
+		).insert()
+
+		events = get_events(start="2014-03-01", end="2014-03-01", filters={"subject": "50% off"})
+		self.assertEqual([e.subject for e in events], ["50% off"])
+
+	def test_get_events_ignores_unknown_field_map_columns(self):
+		events = get_events(
+			start="2014-01-01",
+			end="2014-12-31",
+			field_map={"title": "subject", "x": "name`, (select 1) as `x"},
+		)
+		self.assertIn("_Test Event 1", [e.subject for e in events])
+		self.assertTrue(all("x" not in e for e in events))
+
+	def test_get_events_does_not_accept_raw_sql_conditions(self):
+		import inspect
+
+		self.assertNotIn("additional_condition", inspect.signature(get_events).parameters)
+
+	def test_get_prepared_events_role_visibility(self):
+		from frappe.desk.doctype.event.event import get_prepared_events
+
+		event = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Role Event",
+				"starts_on": "2014-04-01 10:00:00",
+				"event_type": "Public",
+				"published": 1,
+				"visible_for": "Role",
+				"role": "Administrator",
+			}
+		).insert()
+
+		self.assertIn(event.name, [e.name for e in get_prepared_events("2014-04-01", "2014-04-01")])
+
+		frappe.set_user(self.test_user)
+		self.assertNotIn(event.name, [e.name for e in get_prepared_events("2014-04-01", "2014-04-01")])
+
 	def test_revert_logic(self):
 		ev = frappe.get_doc(self.globalTestRecords["Event"][0]).insert()
 		name = ev.name

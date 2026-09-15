@@ -5,6 +5,8 @@ import json
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
+from pypika.terms import ExistsCriterion
+
 import frappe
 import frappe.share
 from frappe import _
@@ -19,11 +21,13 @@ from frappe.desk.recurrence import (
 	parse_excluded_occurrences,
 	to_instance_id,
 )
-from frappe.desk.reportview import get_filters_cond
 from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 	GoogleCalendarSyncController,
 )
+from frappe.model import default_fields, optional_fields
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
+from frappe.query_builder import Criterion, Order
+from frappe.query_builder.functions import Coalesce, Date
 from frappe.utils import (
 	cint,
 	format_datetime,
@@ -553,9 +557,72 @@ def get_events(  # @dokos
 	field_map: str | dict | None = None,
 	limit_start: int | None = 0,
 	limit_page_length: int | None = None,
-	additional_condition: str | None = None,
 	ignore_permissions: bool = False,
 ) -> list[frappe._dict]:
+	return _get_events(
+		start,
+		end,
+		user=user,
+		for_reminder=for_reminder,
+		filters=filters,
+		field_map=field_map,
+		limit_start=limit_start,
+		limit_page_length=limit_page_length,
+		ignore_permissions=ignore_permissions,
+	)
+
+
+EVENT_FIELDS = (
+	"name",
+	"subject",
+	"image",
+	"status",
+	"description",
+	"color",
+	"starts_on",
+	"ends_on",
+	"owner",
+	"all_day",
+	"event_type",
+	"repeat_this_event",
+	"rrule",
+	"excluded_occurrences",
+	"repeat_till",
+)
+
+FILTER_OPERATORS = ("=", ">", "<", ">=", "<=", "!=", "like", "not like", "in", "not in", "between", "is")
+
+
+def _normalize_event_filters(filters: list | dict | None) -> list | None:
+	"""Accept the dict shorthands get_filters_cond supported (`"!value"`, `[op, value]`)."""
+	if not filters or not isinstance(filters, dict):
+		return filters or None
+
+	normalized = []
+	for fieldname, value in filters.items():
+		if isinstance(value, str) and value.startswith("!"):
+			normalized.append(["Event", fieldname, "!=", value[1:]])
+		elif isinstance(value, list | tuple) and value and str(value[0]).lower() in FILTER_OPERATORS:
+			normalized.append(["Event", fieldname, value[0], value[1]])
+		else:
+			normalized.append(["Event", fieldname, "=", value])
+	return normalized
+
+
+def _get_events(
+	start: str | date,
+	end: str | date,
+	user: str | None = None,
+	for_reminder: bool = False,
+	filters: str | list | dict[str, Any] | None = None,
+	field_map: str | dict | None = None,
+	limit_start: int | None = 0,
+	limit_page_length: int | None = None,
+	ignore_permissions: bool = False,
+	additional_criterion: Criterion | None = None,
+) -> list[frappe._dict]:
+	"""`additional_criterion` is for server-side callers only: it is deliberately not a
+	parameter of the whitelisted `get_events`, which used to accept a raw SQL string."""
 	start, end = getdate(start), getdate(end)
 
 	caller = frappe.session.user
@@ -567,86 +634,75 @@ def get_events(  # @dokos
 	type EventLikeDict = Event | frappe._dict
 	resolved_events: list[EventLikeDict] = []
 
-	if isinstance(filters, str):
-		filters = json.loads(filters)
+	filters = _normalize_event_filters(frappe.parse_json(filters))
+	if filters and not ignore_permissions:
+		# Built, never run: keeps the select and filter-field permission checks that
+		# get_filters_cond used to apply. Rows are scoped by the visibility clause below.
+		frappe.qb.get_query("Event", filters=filters, ignore_permissions=False, db_query_compat=True)
 
-	additional_fields = ""
+	# @dokos: field_map lets callers (calendar/planning view, website events feed) pull
+	# extra Event columns into the SELECT (route, resourceId, custom fields, ...). The upstream
+	# JSON-body refactor (#40237) once dropped this and broke every get_events() call; don't
+	# drop it on a future re-port (guarded by TestDokosGetEventsFieldMap). Only real Event
+	# columns are accepted: the values used to be interpolated into raw SQL.
+	fields = list(EVENT_FIELDS)
 	if field_map:
-		additional_fields = ", " + ", ".join(
-			[f"`tabEvent`.{f}" for f in frappe.parse_json(field_map).values() if f]
+		meta = frappe.get_meta("Event")
+		for fieldname in frappe.parse_json(field_map).values():
+			if (
+				isinstance(fieldname, str)
+				and fieldname not in fields
+				and (meta.has_field(fieldname) or fieldname in default_fields or fieldname in optional_fields)
+			):
+				fields.append(fieldname)
+
+	event_table = frappe.qb.DocType("Event")
+	docshare = frappe.qb.DocType("DocShare")
+	starts_on, ends_on = Date(event_table.starts_on), Date(event_table.ends_on)
+
+	in_window = (
+		starts_on.between(start, end)
+		| ends_on.between(start, end)
+		| ((starts_on <= start) & (ends_on >= end))
+		| (
+			(starts_on <= start)
+			& (event_table.repeat_this_event == 1)
+			& (Coalesce(event_table.repeat_till, "3000-01-01") > start)
 		)
-
-	filter_condition = get_filters_cond("Event", filters, [], ignore_permissions=ignore_permissions)
-
-	tables = ["`tabEvent`"]
-	if "`tabEvent Participants`" in filter_condition:
-		tables.append("`tabEvent Participants`")
-
-	event_candidates: list[EventLikeDict] = frappe.db.sql(
-		"""
-		SELECT `tabEvent`.name,
-				`tabEvent`.subject,
-				`tabEvent`.image,
-				`tabEvent`.status,
-				`tabEvent`.description,
-				`tabEvent`.color,
-				`tabEvent`.starts_on,
-				`tabEvent`.ends_on,
-				`tabEvent`.owner,
-				`tabEvent`.all_day,
-				`tabEvent`.event_type,
-				`tabEvent`.repeat_this_event,
-				`tabEvent`.rrule,
-				`tabEvent`.excluded_occurrences,
-				`tabEvent`.repeat_till
-				{additional_fields}
-		FROM {tables}
-		WHERE (
-				(
-					(date(`tabEvent`.starts_on) BETWEEN date(%(start)s) AND date(%(end)s))
-					OR (date(`tabEvent`.ends_on) BETWEEN date(%(start)s) AND date(%(end)s))
-					OR (
-						date(`tabEvent`.starts_on) <= date(%(start)s)
-						AND date(`tabEvent`.ends_on) >= date(%(end)s)
-					)
-				)
-				OR (
-					date(`tabEvent`.starts_on) <= date(%(start)s)
-					AND `tabEvent`.repeat_this_event=1
-					AND coalesce(`tabEvent`.repeat_till, '3000-01-01') > date(%(start)s)
-				)
-			)
-		{reminder_condition}
-		{filter_condition}
-		AND (
-				`tabEvent`.event_type='Public'
-				OR `tabEvent`.owner=%(user)s
-				OR EXISTS(
-					SELECT `tabDocShare`.name
-					FROM `tabDocShare`
-					WHERE `tabDocShare`.share_doctype='Event'
-						AND `tabDocShare`.share_name=`tabEvent`.name
-						AND `tabDocShare`.user=%(user)s
-				)
-			)
-		{additional_condition}
-		ORDER BY {order_by}
-		{limit_condition}""".format(
-			additional_fields=additional_fields,
-			tables=", ".join(tables),
-			filter_condition=filter_condition,
-			reminder_condition="AND `tabEvent`.send_reminder = 1" if for_reminder else "",
-			limit_condition=f"LIMIT {limit_page_length} OFFSET {limit_start}" if limit_page_length else "",
-			order_by="`tabEvent`.starts_on desc" if limit_page_length else "`tabEvent`.starts_on",
-			additional_condition=additional_condition or "",
-		),
-		{
-			"start": start,
-			"end": end,
-			"user": target_user,
-		},
-		as_dict=True,
 	)
+	is_visible = (
+		(event_table.event_type == "Public")
+		| (event_table.owner == target_user)
+		| ExistsCriterion(
+			frappe.qb.from_(docshare)
+			.select(docshare.name)
+			.where(
+				(docshare.share_doctype == "Event")
+				& (docshare.share_name == event_table.name)
+				& (docshare.user == target_user)
+			)
+		)
+	)
+
+	query = (
+		frappe.qb.get_query(
+			"Event", fields=fields, filters=filters, ignore_permissions=True, db_query_compat=True
+		)
+		.where(in_window)
+		.where(is_visible)
+		.orderby(event_table.starts_on, order=Order.desc if limit_page_length else Order.asc)
+	)
+	if for_reminder:
+		query = query.where(event_table.send_reminder == 1)
+	if additional_criterion is not None:
+		query = query.where(additional_criterion)
+	if limit_page_length:
+		query = query.limit(limit_page_length).offset(limit_start or 0)
+
+	# a filter on Event Participants joins the child table, which repeats matching events
+	event_candidates: list[EventLikeDict] = list(
+		{row.name: row for row in reversed(query.run(as_dict=True))}.values()
+	)[::-1]
 
 	for event_candidate in event_candidates:
 		if event_candidate.get("repeat_this_event"):
@@ -911,13 +967,14 @@ def get_prepared_events(
 	limit_page_length: int | None = None,
 	merge_recurrences: bool = False,
 ) -> list[frappe._dict]:
+	event_table = frappe.qb.DocType("Event")
 	roles = frappe.get_roles(frappe.session.user)
-	roles_string = ", ".join(['"%s"'] * len(roles)) % tuple(roles)
-	events = get_events(
+	events = _get_events(
 		start,
 		end,
 		filters={"published": 1},
-		additional_condition=f" AND (`tabEvent`.visible_for='All' OR (`tabEvent`.visible_for='Role' AND `tabEvent`.role in ({roles_string})))",
+		additional_criterion=(event_table.visible_for == "All")
+		| ((event_table.visible_for == "Role") & event_table.role.isin(roles or [""])),
 		field_map={
 			"route": "route",
 			"published": "published",

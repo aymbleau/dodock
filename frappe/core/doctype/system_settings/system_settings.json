@@ -21,6 +21,7 @@
   "number_format",
   "use_number_format_from_currency",
   "first_day_of_the_week",
+  "calendar_event_color_style",
   "column_break_7",
   "float_precision",
   "currency_precision",
@@ -496,6 +497,14 @@
    "options": "Sunday\nMonday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
   },
   {
+   "default": "Background",
+   "description": "How event colors are displayed in calendars: as a background color or as a colored border with a transparent background. Can be overridden in each Calendar View.",
+   "fieldname": "calendar_event_color_style",
+   "fieldtype": "Select",
+   "label": "Calendar Event Color Style",
+   "options": "Background\nBorder"
+  },
+  {
    "default": "0",
    "fieldname": "update_document_timestamp_on_send",
    "fieldtype": "Check",
@@ -858,7 +867,7 @@
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2026-08-06 17:22:18.039321",
+ "modified": "2026-09-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

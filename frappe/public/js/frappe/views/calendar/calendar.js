@@ -152,6 +152,7 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 							display_event_time: doc.display_event_time == 1 ? true : false,
 							display_event_end: doc.display_event_end == 1 ? true : false,
 						},
+						event_color_style: doc.event_color_style, // @dokos
 					});
 
 					resolve(options);
@@ -165,12 +166,17 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 	}
 };
 
+// @dokos: "Background" or "Border" — the Calendar View value, else the System Settings default
+frappe.views.get_event_color_style = (value) =>
+	value || frappe.boot.sysdefaults?.calendar_event_color_style || "Background";
+
 frappe.views.Calendar = class frappeCalendar {
 	/** @type {frappe.views.CalendarView} */
 	list_view = null;
 
 	constructor(options) {
 		$.extend(this, options);
+		this.event_color_style = frappe.views.get_event_color_style(this.event_color_style); // @dokos
 		this.fullCalendar = null;
 		this.calendar_defaults =
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
@@ -852,18 +858,25 @@ frappe.views.Calendar = class frappeCalendar {
 			// color_map keeps the old semantic names (danger, success, ...) working
 			color_name = this.color_map[color_name] || color_name || "blue";
 
-			if (color_name.startsWith("#")) {
-				if (frappe.ui.color.validate_hex(color_name)) {
-					apply_hex(color_name);
-					return d;
-				}
-				color_name = "blue";
+			if (!color_name.startsWith("#")) {
+				apply_family(color_name);
+			} else if (frappe.ui.color.validate_hex(color_name)) {
+				apply_hex(color_name);
+			} else {
+				apply_family("blue");
 			}
-			apply_family(color_name);
 		} else if (d.color && frappe.ui.color.validate_hex(d.color)) {
 			apply_hex(d.color);
 		} else {
 			apply_family("blue");
+		}
+
+		// @dokos: outline the event instead of filling it (see calendar.scss);
+		// the ink color becomes the border and stays readable as text
+		if (this.event_color_style === "Border") {
+			d.borderColor = d.textColor;
+			d.backgroundColor = "transparent";
+			d.classNames = (d.classNames || []).concat("fc-event--outlined");
 		}
 
 		return d;

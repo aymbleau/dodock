@@ -116,8 +116,25 @@ th.fc-col-header-cell {
 // FullCalendar injects its stylesheet at runtime, after ours — rules
 // that tie with one of fc's need the extra .fc to win the cascade
 .fc .fc-event {
-	border: none !important;
 	border-radius: var(--radius);
+}
+
+// @dokos: the "Border" event color style (System Settings / Calendar View) keeps
+// its border; the inline border-color is set in prepare_colors (calendar.js)
+.fc .fc-event:not(.fc-event--outlined) {
+	border: none !important;
+}
+
+.fc .fc-daygrid-event.fc-event--outlined,
+.fc .fc-timegrid-event.fc-event--outlined,
+.fc .fc-timeline-event.fc-event--outlined {
+	border-width: 2px;
+	border-style: solid;
+}
+
+// the outline already carries the color: no accent bar
+.fc-event--outlined .fc-event-main::before {
+	display: none;
 }
 
 // title above, time below it
@@ -201,7 +218,6 @@ th.fc-col-header-cell {
 }
 
 .fc-daygrid-event {
-	border: none !important;
 	margin: 5px 4px 0 !important;
 	padding: 3px 5px !important;
 }

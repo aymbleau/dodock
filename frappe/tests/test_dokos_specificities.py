@@ -451,6 +451,17 @@ Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
   loses its blue text/icon colour. SCSS carries no @dokos marker — the divergence is the
   fork's narrower palette. Restored to --ink-blue-3 + re-tagged inline (`// @dokos`).
 
+Desk page toolbar (page.js — frappe.ui.Page)
+- add_action_icon(): no `text-muted` on icon buttons, one-regex `es-*` prefix strip,       -> HERE (TestDokosPageToolbar)
+  `.on("click")` binding and an `aria-label` (origin 5de3acc0e3); get_icon_label() puts        + inline // @dokos in
+  the icon to the RIGHT of the label (origin d10b6fb806); add_field() downgrades JSON /          public/js/frappe/ui/page.js
+  Code / Markdown Editor / HTML Editor filters to Data (origin 819f988cac). The v5-dev
+  backport of the button busy-state fix (ft-pr-42833, #42833) resolved its conflict by
+  taking upstream version-16's whole page.js: all six `// @dokos` markers gone, plus the
+  untagged set_inner_btn_group_as_primary() empty-group hide (d059e64287) and an unrelated
+  menu-tooltip hunk. Restored the v5-dev file and re-applied only the upstream one-liner
+  (`response.finally` checked before `.always`).
+
 Desk list view (list_view.js)
 - Date and numeric list columns carry the `tabular-nums` class so figures stay          -> inline // @dokos in
   vertically aligned. JS-only rendering, no runtime Python test. The                       public/js/frappe/list/list_view.js
@@ -4536,4 +4547,47 @@ class TestDokosAutoRepeatSpecificities(FrappeTestCase):
 			"@dokos: create_documents() must call add_auto_repeat_log() on BOTH notification "
 			"branches (the list branch and the single-document branch). Dropping either one "
 			"stops half the fork's Auto Repeat Log rows from being written.",
+		)
+
+
+class TestDokosPageToolbar(FrappeTestCase):
+	"""@dokos: frappe.ui.Page keeps the fork's toolbar customizations.
+
+	JS-only, so the source is scanned. A conflict resolution that takes upstream's whole
+	page.js (ft-pr-42833) silently reverts every one of them.
+	"""
+
+	def setUp(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/page.js"
+		self.source = path.read_text(encoding="utf-8")
+
+	def _method(self, name, next_name):
+		start = self.source.index(f"\t{name}(")
+		return self.source[start : self.source.index(f"\t{next_name}(", start)]
+
+	def test_action_icon_customizations(self):
+		method = self._method("add_action_icon", "setup_main_sidebar_toggle")
+		self.assertIn(
+			'<button class="btn btn-default ${css_class} icon-btn">',
+			method,
+			"@dokos: icon buttons must not be text-muted.",
+		)
+		self.assertIn('.attr("aria-label", __(tooltip_label))', method)
+		self.assertIn('button.on("click", click)', method)
+		self.assertIn('icon.replace(/^es-(line|solid|small)-*/g, "")', method)
+
+	def test_icon_is_rendered_after_the_label(self):
+		method = self._method("get_icon_label", "set_action")
+		self.assertIn('<span class="hidden-xs">${__(label)}</span>${iconHtml}', method)
+
+	def test_editor_filter_fields_are_downgraded_to_data(self):
+		method = self._method("add_field", "restyle_field")
+		self.assertIn('["JSON", "Code", "Markdown Editor", "HTML Editor"].includes(df.fieldtype)', method)
+		self.assertIn('fieldtype: "Data"', method)
+
+	def test_markers_are_kept(self):
+		self.assertGreaterEqual(
+			self.source.count("@dokos"),
+			6,
+			"@dokos markers dropped from page.js — the next port will silently remove the customizations.",
 		)

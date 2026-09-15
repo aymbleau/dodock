@@ -171,12 +171,7 @@ frappe.ui.Page = class Page {
 
 		// keyboard shortcuts
 		let menu_btn = this.menu_btn_group.find("button");
-		menu_btn
-			.attr("title", __("Menu"))
-			.tooltip({ delay: { show: 600, hide: 100 } })
-			.on("click mousedown", function () {
-				$(this).tooltip("hide");
-			});
+		menu_btn.attr("title", __("Menu")).tooltip({ delay: { show: 600, hide: 100 } });
 		frappe.ui.keys
 			.get_shortcut_group(this.page_actions[0])
 			.add(menu_btn, menu_btn.find(".menu-btn-group-label"));
@@ -222,24 +217,22 @@ frappe.ui.Page = class Page {
 	}
 
 	add_action_icon(icon, click, css_class = "", tooltip_label) {
+		// @dokos: Don't add text-muted
 		const button = $(`
-			<button class="text-muted btn btn-default ${css_class} icon-btn">
+			<button class="btn btn-default ${css_class} icon-btn">
 				${frappe.utils.icon(icon)}
 			</button>
 		`);
 		// ideally, we should pass tooltip_label this is just safe gaurd.
 		if (!tooltip_label) {
-			if (icon.startsWith("es-")) {
-				icon = icon.replace("es-line-", "");
-				icon = icon.replace("es-solid-", "");
-				icon = icon.replace("es-small-", "");
-			}
+			icon = icon.replace(/^es-(line|solid|small)-*/g, ""); // @dokos
 			tooltip_label = frappe.unscrub(icon);
 		}
 
 		button.appendTo(this.icon_group.removeClass("hide"));
-		button.click(click);
+		button.on("click", click); // @dokos
 		button
+			.attr("aria-label", __(tooltip_label)) // @dokos
 			.attr("title", __(tooltip_label))
 			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
 
@@ -267,9 +260,9 @@ frappe.ui.Page = class Page {
 			icon_name = icon.icon;
 			size = icon.size || "xs";
 		}
-		return `${icon ? frappe.utils.icon(icon_name, size) : ""} <span class="hidden-xs"> ${__(
-			label
-		)} </span>`;
+		// @dokos
+		let iconHtml = icon ? frappe.utils.icon(icon_name, size) : "";
+		return `<span class="hidden-xs">${__(label)}</span>${iconHtml}`;
 	}
 
 	set_action(btn, opts) {
@@ -587,10 +580,14 @@ frappe.ui.Page = class Page {
 	}
 
 	set_inner_btn_group_as_primary(label) {
-		this.get_or_add_inner_group_button(label)
-			.find("button")
-			.removeClass("btn-default")
-			.addClass("btn-primary");
+		const group = this.get_or_add_inner_group_button(label);
+		const dropdown_items = group.find(".dropdown-menu .dropdown-item");
+
+		if (dropdown_items.length > 0) {
+			group.find("button").removeClass("btn-default").addClass("btn-primary");
+		} else {
+			group.toggleClass("hide", true);
+		}
 	}
 
 	btn_disable_enable(btn, response) {
@@ -845,6 +842,11 @@ frappe.ui.Page = class Page {
 
 		if (!df.placeholder) {
 			df.placeholder = df.label;
+		}
+
+		if (["JSON", "Code", "Markdown Editor", "HTML Editor"].includes(df.fieldtype)) {
+			// @dokos
+			df = { ...df, fieldtype: "Data" };
 		}
 
 		df.input_class = "input-xs";

@@ -3,6 +3,7 @@
 
 import base64
 import json
+import unittest  # @dokos: test_update_child_doc's @unittest.skip decorator (upstream never imports it)
 from types import SimpleNamespace
 
 import requests

@@ -1181,7 +1181,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				this.datatable = null;
 			}
 
-			this.toggle_message(true, `${frappe.utils.icon("triangle-alert")} ${msg}`);
+			this.toggle_message(true, `${frappe.utils.icon("solid-warning")} ${msg}`);
 			return;
 		}
 
@@ -1850,8 +1850,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 	}
 
 	export_report() {
-		let visible_idx = this.get_validated_visible_indexes();
-
 		const extra_fields = [];
 		const applied_filters = this.get_applied_filters(this.get_filter_values());
 
@@ -1930,7 +1928,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				const totalRows = this.data.length - (this.raw_data.add_total_row ? 1 : 0);
 				const isIdentityOrder =
 					visible_idx.length === totalRows && visible_idx.every((idx, i) => idx === i);
-				const ignore_visible_idx = isIdentityOrder;
+				const ignore_visible_idx = !has_datatable || isIdentityOrder;
 				visible_idx = ignore_visible_idx ? [] : visible_idx;
 
 				const args = {

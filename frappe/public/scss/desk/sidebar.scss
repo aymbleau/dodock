@@ -443,23 +443,23 @@
 // What is mobile's own is the dimming overlay behind the panel and the full-height pin, because
 // here the panel covers the page rather than standing beside it.
 @include media-breakpoint-down(sm) {
-	// A drawer over the page in either mode and in either state -- out of flow even while closed,
-	// because a closed panel left in flow would hold 224px of a phone screen for something that is
-	// not on it.
-	.body-sidebar {
-		position: absolute;
-	}
-
-	// A closed drawer leaves entirely rather than narrowing to a rail: on a phone the rail would
-	// take 48px of a screen that has none to spare.
-	.body-sidebar-container:not(.expanded) .body-sidebar {
-		background: transparent;
-		border-right-color: transparent;
-		pointer-events: none;
-
-		> * {
-			transform: translateX(-12px);
-			opacity: 0;
+	// body sidebar hidded in mobile view
+	.body-sidebar-container {
+		.body-sidebar {
+			padding: 0px;
+			width: 0px;
+			overflow: hidden;
+			transition-property: none;
+			.standard-items-sections {
+				.dropdown-notifications {
+					.notifications-list {
+						// sidebar is width: 0; overflow: hidden here - go fixed so the panel isn't clipped
+						position: fixed;
+						left: 0;
+						width: 100vw;
+					}
+				}
+			}
 		}
 	}
 

@@ -316,6 +316,33 @@ function pick(session) {
 	if (sidebarIsDrawer()) emit("close");
 }
 
+// touch has no hover to reveal a row's menu button: a long press opens its menu instead
+let pressTimer = null;
+let pressed = false; // the click that ends a long press must not open the chat
+function pressStart(session, event) {
+	clearTimeout(pressTimer);
+	pressed = false;
+	if (event.pointerType !== "touch") return;
+	pressTimer = setTimeout(() => {
+		pressed = true;
+		menuFor.value = session.session_id;
+	}, 500);
+}
+function pressEnd() {
+	clearTimeout(pressTimer);
+}
+onBeforeUnmount(pressEnd);
+
+// a drawer closes once a chat is picked
+function pick(session) {
+	if (pressed) {
+		pressed = false;
+		return;
+	}
+	flow.openSession(session.session_id);
+	if (sidebarIsDrawer()) emit("close");
+}
+
 function startNewChat() {
 	flow.startNewChat({ cwd: selectedProject.value });
 	if (sidebarIsDrawer()) emit("close");

@@ -77,6 +77,9 @@ export function createFlowStore(client, options = {}) {
 	// the docked sidebar follows the saved preference; a drawer starts closed and is never saved
 	const sidebarFromPrefs = () => !sidebarIsDrawer() && prefs.sidebarOpen !== false;
 
+	// the docked sidebar follows the saved preference; a drawer starts closed and is never saved
+	const sidebarFromPrefs = () => !sidebarIsDrawer() && prefs.sidebarOpen !== false;
+
 	const state = reactive({
 		sessions: [],
 		sessionsMore: false, // the host has pages past the last row
@@ -108,6 +111,8 @@ export function createFlowStore(client, options = {}) {
 		titles: readJSON(keys.titles, {}),
 		sessionPresets: readJSON(keys.sessionPresets, {}), // session id -> the preset it was created with
 	});
+
+	onSidebarLayoutChange(() => (state.sidebarOpen = sidebarFromPrefs()));
 
 	onSidebarLayoutChange(() => (state.sidebarOpen = sidebarFromPrefs()));
 

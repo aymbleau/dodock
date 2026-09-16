@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-14 03:09+0000\n"
+"POT-Creation-Date: 2026-09-16 03:09+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -1858,7 +1858,7 @@ msgstr "Paramètres de suppression du compte"
 msgid "Accounts Manager"
 msgstr "Responsable Comptabilité"
 
-#: frappe/public/js/frappe/form/dashboard.js:594
+#: frappe/public/js/frappe/form/dashboard.js:605
 msgid "Accurate count can not be fetched, click here to view all documents"
 msgstr "Le nombre exact ne peut pas être récupéré, cliquez ici pour voir tous les documents"
 
@@ -2933,7 +2933,7 @@ msgstr "Tous"
 
 #. Label of the all_day (Check) field in DocType 'Event'
 #: frappe/desk/doctype/event/event.json
-#: frappe/desk/doctype/event/event.py:533
+#: frappe/desk/doctype/event/event.py:537
 #: frappe/desk/doctype/event/templates/event_row.html:38
 #: frappe/public/js/frappe/ui/notifications/notifications.js:578
 #: frappe/public/js/frappe/ui/web_calendar.js:225
@@ -2950,7 +2950,7 @@ msgstr "Champ pour toute la journée"
 msgid "All Days"
 msgstr "Tous les jours"
 
-#: frappe/desk/doctype/event/event.py:392
+#: frappe/desk/doctype/event/event.py:396
 msgid "All Events"
 msgstr "Tous les événements"
 
@@ -4531,7 +4531,7 @@ msgstr "Connection au bac QZ en cours"
 msgid "Attempting to launch QZ Tray..."
 msgstr "Démarrage du bac QZ en cours"
 
-#: frappe/desk/doctype/event/event.py:457
+#: frappe/desk/doctype/event/event.py:461
 msgid "Attendee not found in this event."
 msgstr "Participant introuvable dans cet événement."
 
@@ -6137,7 +6137,7 @@ msgid "Cannot Update After Submit"
 msgstr "Il n'est pas possible de mettre à jour après la validation"
 
 #: frappe/core/doctype/file/file.py:874
-#: frappe/utils/file_manager.py:380
+#: frappe/utils/file_manager.py:385
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Impossible d'accéder au lien de fichier {0}"
@@ -6871,7 +6871,7 @@ msgstr "Choisissez les types de notification qui vous sont envoyés par e-mail. 
 msgid "Chromium"
 msgstr "Chromium"
 
-#: frappe/utils/print_format_generator.py:426
+#: frappe/utils/print_format_generator.py:425
 msgid "Chromium renderer unavailable"
 msgstr "Le moteur de rendu Chromium n'est pas disponible"
 
@@ -8484,7 +8484,7 @@ msgstr "Personnalisations du compte"
 msgid "Count Filter"
 msgstr "Filtres pour le décompte"
 
-#: frappe/public/js/frappe/form/dashboard.js:593
+#: frappe/public/js/frappe/form/dashboard.js:604
 msgid "Count of linked documents"
 msgstr "Nombre de documents liés"
 
@@ -9387,7 +9387,7 @@ msgstr "Quotidien"
 msgid "Daily Event Digest is sent for Calendar Events where reminders are set."
 msgstr "Ce récapitulatif quotidien est envoyé pour les événements pour lequel le rappel par email est activé."
 
-#: frappe/desk/doctype/event/event.py:145
+#: frappe/desk/doctype/event/event.py:149
 msgid "Daily Events should finish on the Same Day."
 msgstr "Les événements quotidien doivent se terminer le même jour"
 
@@ -13820,7 +13820,7 @@ msgstr "Type d'Événement"
 msgid "Event category"
 msgstr "Catégorie d'événement"
 
-#: frappe/desk/doctype/event/event.py:792
+#: frappe/desk/doctype/event/event.py:843
 msgid "Event deleted from Google Calendar."
 msgstr "Événement supprimé de Google Agenda."
 
@@ -13840,7 +13840,7 @@ msgstr "Type d'évenement"
 msgid "Events"
 msgstr "Événements"
 
-#: frappe/desk/doctype/event/event.py:542
+#: frappe/desk/doctype/event/event.py:546
 msgid "Events in Today's Calendar"
 msgstr "Evénements du jour"
 
@@ -14045,7 +14045,7 @@ msgstr "Résultats étendus dans la barre de recherche"
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Opérateur 'and' ou 'or' attendu, trouvé : {0}"
 
-#: frappe/utils/print_format_generator.py:173
+#: frappe/utils/print_format_generator.py:172
 msgid "Expected an unsaved Print Format document"
 msgstr "Document de format d'impression non enregistré attendu"
 
@@ -16454,7 +16454,7 @@ msgstr "Anonymisation des IP Google Analytics"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: frappe/desk/doctype/event/event.py:803
+#: frappe/desk/doctype/event/event.py:854
 #, python-brace-format
 msgid "Google Calendar - Cancelled occurrence {0} has no usable start"
 msgstr "Google Calendar - L'occurrence annulée {0} n'a pas de début utilisable"
@@ -16474,7 +16474,7 @@ msgstr "Google Agenda - Impossible de récupérer l'événement depuis Google Ag
 msgid "Google Calendar - Could not find Calendar for {0}, error code {1}."
 msgstr "Google Agenda - Impossible de trouver le calendrier pour {0}, code d'erreur {1}."
 
-#: frappe/desk/doctype/event/event.py:843
+#: frappe/desk/doctype/event/event.py:894
 #, python-brace-format
 msgid "Google Calendar - Could not locate occurrence {0} of {1}"
 msgstr "Google Calendar - Impossible de localiser l'occurrence {0} de {1}"
@@ -16499,7 +16499,7 @@ msgstr "Google Calendar - La réconciliation a été reportée pour {0}"
 msgid "Google Calendar - Reconciliation batch full for {0}"
 msgstr "Google Calendar - Lot de réconciliation plein pour {0}"
 
-#: frappe/desk/doctype/event/event.py:754
+#: frappe/desk/doctype/event/event.py:805
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
@@ -17405,17 +17405,17 @@ msgstr "Page d'Accueil"
 msgid "Home Settings"
 msgstr "Paramètres du bureau"
 
-#: frappe/core/doctype/file/test_file.py:474
-#: frappe/core/doctype/file/test_file.py:476
-#: frappe/core/doctype/file/test_file.py:560
+#: frappe/core/doctype/file/test_file.py:511
+#: frappe/core/doctype/file/test_file.py:513
+#: frappe/core/doctype/file/test_file.py:597
 msgid "Home/Test Folder 1"
 msgstr "Accueil / Dossier Test 1"
 
-#: frappe/core/doctype/file/test_file.py:529
+#: frappe/core/doctype/file/test_file.py:566
 msgid "Home/Test Folder 1/Test Folder 3"
 msgstr "Accueil / Dossier Test 1 / Dossier Test 3"
 
-#: frappe/core/doctype/file/test_file.py:485
+#: frappe/core/doctype/file/test_file.py:522
 msgid "Home/Test Folder 2"
 msgstr "Accueil / Dossier Test 2"
 
@@ -19175,6 +19175,10 @@ msgstr "Balises Typst invalides"
 msgid "Invalid URL"
 msgstr "URL invalide"
 
+#: frappe/utils/file_manager.py:234
+msgid "Invalid Upload"
+msgstr "Téléchargement invalide"
+
 #: frappe/email/receive.py:167
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "Nom d'Utilisateur ou Mot de Passe Invalide. Veuillez corriger et réessayer"
@@ -19306,6 +19310,10 @@ msgstr "Type de champ invalide : {0}"
 #, python-brace-format
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "Champ invalide '{0}' dans nom automatique"
+
+#: frappe/utils/file_manager.py:234
+msgid "Invalid file name"
+msgstr "Nom de fichier invalide"
 
 #: frappe/deprecation_dumpster.py:283
 #, python-brace-format
@@ -19837,7 +19845,7 @@ msgid "It expires in {0} minutes."
 msgstr "Il expire dans {0} minutes."
 
 #: frappe/core/doctype/file/utils.py:187
-#: frappe/utils/file_manager.py:311
+#: frappe/utils/file_manager.py:316
 #, python-brace-format
 msgid "It is risky to delete this file: {0}. Please contact your System Manager."
 msgstr "Il est risqué de supprimer ce fichier : {0}. Veuillez contactez votre Administrateur Système."
@@ -24077,7 +24085,7 @@ msgstr "Pas d'Étiquette"
 #: frappe/printing/page/print/print.js:929
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:170
-#: frappe/utils/print_format_generator.py:298
+#: frappe/utils/print_format_generator.py:297
 msgid "No Letterhead"
 msgstr "Sans en-tête"
 
@@ -24142,7 +24150,7 @@ msgstr "Aucun rôle attribué"
 msgid "No Select Field Found"
 msgstr "Aucun champ de sélection n'a été trouvé"
 
-#: frappe/desk/doctype/event/event.py:761
+#: frappe/desk/doctype/event/event.py:812
 msgid "No Subject"
 msgstr "Aucun sujet"
 
@@ -24291,7 +24299,7 @@ msgstr "Aucun délai"
 msgid "No description"
 msgstr "Aucune description"
 
-#: frappe/utils/print_format_generator.py:220
+#: frappe/utils/print_format_generator.py:219
 msgid "No document available to preview"
 msgstr "Aucun document disponible pour l'aperçu"
 
@@ -24563,7 +24571,7 @@ msgstr "Aucune table source sélectionnée"
 msgid "No subject"
 msgstr "Aucun sujet"
 
-#: frappe/www/printview.py:526
+#: frappe/www/printview.py:524
 #, python-brace-format
 msgid "No template found at path: {0}"
 msgstr "Aucun modèle trouvé au chemin: {0}"
@@ -24867,11 +24875,11 @@ msgstr "Attacher un document {0} n'est pas autorisé, veuillez cocher 'Autoriser
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Vous n'êtes pas autorisé à créer un type de document virtuel personnalisé."
 
-#: frappe/www/printview.py:419
+#: frappe/www/printview.py:416
 msgid "Not allowed to print cancelled documents"
 msgstr "Non autorisé à imprimer des documents annulés"
 
-#: frappe/www/printview.py:416
+#: frappe/www/printview.py:413
 msgid "Not allowed to print draft documents"
 msgstr "Non autorisé à imprimer des brouillons de documents"
 
@@ -25414,7 +25422,7 @@ msgstr "L'espace réservé OTP doit être défini comme <code>{{ otp }}</code> "
 msgid "OTP setup using OTP App was not completed. Please contact Administrator."
 msgstr "Le paramétrage OTP n'est pas terminé. Veuillez contacter l'Administrateur."
 
-#: frappe/desk/doctype/event/event.py:829
+#: frappe/desk/doctype/event/event.py:880
 #, python-brace-format
 msgid "Occurrence of {0} deleted from Google Calendar."
 msgstr "Occurrence de {0} supprimée de Google Calendar."
@@ -26341,7 +26349,7 @@ msgid "PDF Settings"
 msgstr "Paramètres PDF"
 
 #: frappe/utils/print_format.py:132
-#: frappe/utils/print_format_generator.py:475
+#: frappe/utils/print_format_generator.py:474
 msgid "PDF encryption is not supported by the Typst renderer"
 msgstr "Le chiffrement PDF n'est pas pris en charge par le moteur de rendu Typst"
 
@@ -26745,7 +26753,7 @@ msgstr "Participants et références"
 msgid "Pass"
 msgstr "Réussite"
 
-#: frappe/www/printview.py:209
+#: frappe/www/printview.py:207
 msgid "Pass a print format, or use frappe.get_print() for the default print."
 msgstr "Passez un format d'impression ou utilisez frappe.get_print() pour le format d'impression par défaut."
 
@@ -26840,7 +26848,7 @@ msgstr "Les mots de passe ne correspondent pas"
 msgid "Past Event"
 msgstr "Événement passé"
 
-#: frappe/desk/doctype/event/event.py:433
+#: frappe/desk/doctype/event/event.py:437
 msgid "Past Events"
 msgstr "Événements passés"
 
@@ -28360,7 +28368,7 @@ msgstr "Type de format d'impression"
 msgid "Print Format not found"
 msgstr "Format d'impression introuvable"
 
-#: frappe/www/printview.py:505
+#: frappe/www/printview.py:503
 #, python-brace-format
 msgid "Print Format {0} is disabled"
 msgstr "Le format d'impression {0} est désactivé"
@@ -32590,7 +32598,7 @@ msgstr "Sélectionner le Type de Fichier"
 msgid "Select Filters"
 msgstr "Sélectionner des filtres"
 
-#: frappe/desk/doctype/event/event.py:148
+#: frappe/desk/doctype/event/event.py:152
 msgid "Select Google Calendar to which event should be synced."
 msgstr "Sélectionnez l'agenda Google avec lequel synchroniser cet événement."
 
@@ -36823,7 +36831,7 @@ msgstr "Test en espagnol"
 msgid "Test this notification"
 msgstr "Tester cette notification"
 
-#: frappe/core/doctype/file/test_file.py:532
+#: frappe/core/doctype/file/test_file.py:569
 msgid "Test_Folder"
 msgstr "Dossier_Test"
 
@@ -37441,7 +37449,7 @@ msgid "There is nothing to export for {0}. Put some entries on its dock first."
 msgstr "Il n'y a rien à exporter pour {0}. Ajoutez d'abord des entrées à son dock."
 
 #: frappe/core/doctype/file/file.py:871
-#: frappe/utils/file_manager.py:376
+#: frappe/utils/file_manager.py:381
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
 msgstr "Il y a un problème avec l'url du fichier : {0}"
@@ -37712,7 +37720,7 @@ msgctxt "Event Recurrence"
 msgid "This event and all following events"
 msgstr "Cet événement et tous les suivants"
 
-#: frappe/desk/doctype/event/event.py:369
+#: frappe/desk/doctype/event/event.py:373
 msgid "This event is not publicly available"
 msgstr "Cet événement n'est pas public"
 
@@ -37773,7 +37781,7 @@ msgstr "Ce formulaire a été modifié après que vous l'ayez chargé"
 msgid "This form is not editable due to a Workflow."
 msgstr "Ce formulaire n'est pas éditable car un circuit de validation (workflow) est en cours."
 
-#: frappe/utils/print_format_generator.py:471
+#: frappe/utils/print_format_generator.py:470
 #, python-brace-format
 msgid "This format can no longer render through Typst: {0}"
 msgstr "Ce format ne peut plus être rendu via Typst : {0}"
@@ -37792,7 +37800,7 @@ msgstr "Ce format est utilisé si un format spécifique au pays n'est pas trouv�
 msgid "This format uses a Typst block, so its PDF Renderer must be Typst."
 msgstr "Ce format utilise un bloc Typst, donc son moteur de rendu PDF doit être Typst."
 
-#: frappe/utils/print_format_generator.py:424
+#: frappe/utils/print_format_generator.py:423
 msgid "This format uses a Typst block, which only the Typst renderer can print. Set the PDF Renderer to Typst or remove the block."
 msgstr "Ce format utilise un bloc Typst, qui ne peut être imprimé qu'avec le moteur de rendu Typst. Définissez le moteur de rendu PDF sur Typst ou supprimez le bloc."
 
@@ -39271,7 +39279,7 @@ msgid "Typst block — content appears in the PDF"
 msgstr "Le contenu du bloc Typst apparaît dans le PDF"
 
 #: frappe/printing/doctype/print_format/print_format.py:186
-#: frappe/utils/print_format_generator.py:472
+#: frappe/utils/print_format_generator.py:471
 #: frappe/utils/typst_emitter.py:940
 msgid "Typst renderer unavailable"
 msgstr "Moteur de rendu Typst indisponible"
@@ -39753,11 +39761,11 @@ msgstr "{0} fichiers décompressés"
 msgid "Unzipping files..."
 msgstr "Décompression des fichiers..."
 
-#: frappe/desk/doctype/event/event.py:350
+#: frappe/desk/doctype/event/event.py:354
 msgid "Upcoming Events"
 msgstr "Evénements à venir"
 
-#: frappe/desk/doctype/event/event.py:537
+#: frappe/desk/doctype/event/event.py:541
 msgid "Upcoming Events for Today"
 msgstr "Événements du jour"
 
@@ -41691,6 +41699,10 @@ msgstr "Email de bienvenue envoyé"
 msgid "Welcome to Frappe!"
 msgstr "Bienvenue sur Frappe !"
 
+#: frappe/www/portal.html:15
+msgid "Welcome to the Portal"
+msgstr "Bienvenue sur le Portail"
+
 #: frappe/desk/doctype/workspace/workspace.py:460
 #: frappe/public/js/frappe/views/workspace/workspace.js:1161
 #: frappe/public/js/frappe/views/workspace/workspace.js:1355
@@ -42487,7 +42499,7 @@ msgstr "Vous n'êtes pas autorisé à imprimer ce rapport"
 msgid "You are not allowed to send emails related to this document"
 msgstr "Vous n'êtes pas autorisé à envoyer un email en relation avec ce document"
 
-#: frappe/desk/doctype/event/event.py:445
+#: frappe/desk/doctype/event/event.py:449
 msgid "You are not allowed to update attendance for another user."
 msgstr "Vous n'êtes pas autorisé à mettre à jour la présence pour un autre utilisateur."
 
@@ -42797,7 +42809,7 @@ msgstr "Vous n'avez pas l'autorisation d'obtenir un rapport sur : {0}"
 msgid "You don't have permission to print: {0}"
 msgstr "Vous n'avez pas l'autorisation d'imprimer : {0}"
 
-#: frappe/utils/file_manager.py:419
+#: frappe/utils/file_manager.py:424
 #, python-brace-format
 msgid "You don't have permission to read/attach the file {0}."
 msgstr "Vous n'avez pas la permission de lire/joindre le fichier {0}."
@@ -42999,7 +43011,7 @@ msgstr "Vous devez avoir l'autorisation d'écrire sur le type de document {0} {1
 msgid "You need write permission on {0} {1} to rename"
 msgstr "Vous devez avoir l'autorisation d'écrire sur le type de document {0} {1} pour le renommer"
 
-#: frappe/utils/file_manager.py:411
+#: frappe/utils/file_manager.py:416
 msgid "You need write permissions to add attachments to this record."
 msgstr "Vous devez disposer des droits d'écriture pour ajouter des pièces jointes à cet enregistrement."
 
@@ -43872,7 +43884,7 @@ msgstr "carte de nombre"
 
 #: frappe/public/js/frappe/form/grid_pagination.js:119
 #: frappe/public/js/frappe/form/multi_options_dialog.js:69
-#: frappe/utils/print_format_generator.py:700
+#: frappe/utils/print_format_generator.py:699
 #: frappe/utils/typst_emitter.py:574
 msgid "of"
 msgstr "de"
@@ -45122,7 +45134,7 @@ msgstr "{0} n'est pas un module auquel vous pouvez attribuer un espace de travai
 msgid "{0} is not a module."
 msgstr "{0} n'est pas un module."
 
-#: frappe/www/printview.py:388
+#: frappe/www/printview.py:385
 #, python-brace-format
 msgid "{0} is not a raw printing format."
 msgstr "{0} n'est pas un format d'impression brut."
@@ -45360,7 +45372,7 @@ msgstr "{0} déconnecté: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:609
+#: frappe/desk/notifications.py:615
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} vous a mentionné dans un commentaire dans {1} {2}"

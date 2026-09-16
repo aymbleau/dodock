@@ -8,8 +8,8 @@ const LONG_PRESS_SLOP_PX = 10;
 // the phone card layout in list.scss
 const PHONE_CARD_QUERY = "(max-width: 576px)";
 
-// Reduced subset of the predefined periods, offered on date column headers.
-// The full list lives in frappe.ui.filter_utils.get_timespan_options()
+// @dokos: no upstream counterpart. Reduced subset of the predefined periods, offered on
+// date column headers. The full list lives in frappe.ui.filter_utils.get_timespan_options()
 const COLUMN_PERIODS = [
 	"today",
 	"yesterday",
@@ -1106,8 +1106,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			}
 		}
 		this.setup_column_resize();
-		this.setup_period_dropdowns();
-		this.update_period_filter_buttons();
+		this.setup_period_dropdowns(); // @dokos
+		this.update_period_filter_buttons(); // @dokos
 	}
 
 	render_skeleton() {
@@ -1550,7 +1550,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					col.type == "Subject" ? "list-subject level" : "hidden-xs",
 					col.type == "Tag" ? `tag-col ${!this.tags_shown ? "hide" : ""} ` : "",
 					frappe.model.is_numeric_field(col.df) ? "text-right" : "",
-					this.has_period_filter(col) ? "has-period-filter" : "",
+					this.has_period_filter(col) ? "has-period-filter" : "", // @dokos
 				].join(" ");
 
 				let html = "";
@@ -1561,6 +1561,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					const label = __(col.df?.label || col.type, null, col.df?.parent);
 					const title = __("Click to sort by {0}", [label]);
 					const attrs = fieldname ? `data-sort-by="${fieldname}" title="${title}"` : "";
+					// @dokos: append the period controls to date column headers
 					html = `<span ${attrs}>${label}</span>${this.get_period_filter_html(col)}`;
 				}
 
@@ -1599,10 +1600,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	 * periods (this week, last quarter, …) as a Timespan filter on that very column.
 	 */
 	has_period_filter(col) {
+		// @dokos(function)
 		return col.type !== "Subject" && ["Date", "Datetime"].includes(col.df?.fieldtype);
 	}
 
 	get_period_filter_html(col) {
+		// @dokos(function)
 		if (!this.has_period_filter(col)) return "";
 
 		return `
@@ -1618,6 +1621,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	setup_period_filter() {
+		// @dokos(function)
 		this.$result.on("click", ".list-col-period-clear", (e) => {
 			const $controls = $(e.currentTarget).closest(".list-col-period-controls");
 			this.apply_period_filter($controls.attr("data-period-fieldname"), "");
@@ -1634,6 +1638,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	 * filters as they stand rather than as they stood when the header was rendered.
 	 */
 	get_period_options(fieldname) {
+		// @dokos(function)
 		const active = this.get_active_period(fieldname) || "";
 		const labels = get_period_labels();
 		// a period picked from the filter menu can fall outside the subset — show it anyway,
@@ -1651,6 +1656,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	}
 
 	get_active_period(fieldname) {
+		// @dokos(function)
 		const filter = this.filter_area
 			.get()
 			.find((f) => f[1] === fieldname && String(f[2]).toLowerCase() === "timespan");
@@ -1659,6 +1665,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	/** A period replaces whatever filter the column already carries — an empty value clears it. */
 	async apply_period_filter(fieldname, value) {
+		// @dokos(function)
 		await this.filter_area.remove(fieldname);
 		if (value) {
 			await this.filter_area.add(this.doctype, fieldname, "Timespan", value);
@@ -1667,6 +1674,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	/** Keep the header buttons in sync with the filters set from anywhere else. */
 	update_period_filter_buttons() {
+		// @dokos(function)
 		if (!this.filter_area) return;
 
 		const labels = get_period_labels();
@@ -1693,6 +1701,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	 * new elements on every render — the dropdowns bound to the old ones have to go with them.
 	 */
 	setup_period_dropdowns() {
+		// @dokos(function)
 		this.period_dropdowns?.forEach((dropdown) => dropdown.destroy());
 
 		this.period_dropdowns = this.$result
@@ -2378,7 +2387,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	setup_events() {
 		this.setup_filterable();
 		this.setup_sort_by();
-		this.setup_period_filter();
+		this.setup_period_filter(); // @dokos
 		this.setup_list_click();
 		this.setup_long_press();
 		this.setup_phone_card_change();
@@ -3927,6 +3936,7 @@ class ElementFactory {
 
 /** Period value → label, covering the values left out of COLUMN_PERIODS too. */
 function get_period_labels() {
+	// @dokos(function)
 	const options = frappe.ui.filter_utils.get_timespan_options([
 		"Last",
 		"Yesterday",

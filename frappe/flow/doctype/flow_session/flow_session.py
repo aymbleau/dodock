@@ -28,6 +28,8 @@ class FlowSession(Document):
 		from flow.flow.doctype.flow_session_attachment.flow_session_attachment import FlowSessionAttachment
 		from flow.flow.doctype.flow_session_message.flow_session_message import FlowSessionMessage
 
+		from frappe.types import DF
+
 		agent: DF.Link
 		attachments: DF.Table[FlowSessionAttachment]
 		auto_approve: DF.Check

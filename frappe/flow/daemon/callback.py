@@ -9,8 +9,6 @@ import json
 from hmac import compare_digest
 from typing import TYPE_CHECKING, Any
 
-from flow.daemon import session_config
-
 import frappe
 from frappe import _
 

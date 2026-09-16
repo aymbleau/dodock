@@ -4,7 +4,6 @@
 from typing import Any
 from unittest.mock import patch
 
-from flow.ai.doctype.ai_model.ai_model import _detect_context_window
 from flow.flow.doctype.flow_model.flow_model import _detect_context_window
 
 import frappe

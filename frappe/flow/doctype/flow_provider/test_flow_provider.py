@@ -3,8 +3,7 @@
 
 from typing import Any
 
-from flow.lib.model import Model, model_config
-from flow.model import Model
+from flow.lib.model import model_config
 
 import frappe
 from frappe.tests import IntegrationTestCase

@@ -20,9 +20,6 @@ from frappe.tests import IntegrationTestCase
 
 DELETE = "flow.flow.doctype.flow_session.flow_session._delete_server_session"
 
-import frappe
-from frappe.tests import IntegrationTestCase
-
 
 def _insert_agent() -> str:
 	model = frappe.get_doc(

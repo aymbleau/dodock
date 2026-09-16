@@ -7,7 +7,6 @@ import ast
 from typing import TYPE_CHECKING, Any
 
 from flow.lib.tool import Tool, build_schema
-from flow.tool import Tool, build_schema
 
 import frappe
 from frappe import _

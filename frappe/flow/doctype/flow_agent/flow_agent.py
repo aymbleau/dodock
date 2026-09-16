@@ -6,7 +6,6 @@ from __future__ import annotations
 from html import escape
 from typing import TYPE_CHECKING, Any
 
-from flow.system_generated import block_delete, block_rename, validate_immutable
 from flow.utils.system_generated import block_delete, block_rename, validate_immutable
 
 import frappe
@@ -42,6 +41,8 @@ class FlowAgent(Document):
 		)
 		from flow.flow.doctype.flow_agent_skill.flow_agent_skill import FlowAgentSkill
 		from flow.flow.doctype.flow_agent_tool.flow_agent_tool import FlowAgentTool
+
+		from frappe.types import DF
 
 		enabled: DF.Check
 		instructions: DF.LongText

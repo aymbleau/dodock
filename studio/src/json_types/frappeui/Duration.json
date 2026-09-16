@@ -22,8 +22,50 @@
         "name": {
          "type": "string"
         },
-        "message": {
-         "type": "string"
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "messages": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "stack": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "message",
+                "name"
+              ]
+            }
+          ]
         },
         "stack": {
          "type": "string"
@@ -32,7 +74,50 @@
          "type": "array",
          "items": {
           "type": "string"
-         }
+        },
+        "modelValue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "short",
+                "long",
+                "colon"
+              ]
+            }
+          ]
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "subtle",
+            "outline",
+            "ghost"
+          ]
+        },
+        "disabled": {
+          "type": "boolean"
         }
        },
        "additionalProperties": false,

@@ -1,26 +1,69 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "$ref": "#/definitions/CodeEditorProps",
- "definitions": {
-  "CodeEditorProps": {
-   "type": "object",
-   "properties": {
-    "label": {
-     "type": "string"
-    },
-    "description": {
-     "type": "string"
-    },
-    "error": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "object",
-       "properties": {
-        "name": {
-         "type": "string"
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CodeEditorProps",
+  "definitions": {
+    "CodeEditorProps": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "messages": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "stack": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "message",
+                "name"
+              ]
+            }
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "modelValue": {
+          "type": "string"
         },
         "message": {
          "type": "string"
@@ -32,7 +75,22 @@
          "type": "array",
          "items": {
           "type": "string"
-         }
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "subtle",
+            "outline"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
         }
        },
        "additionalProperties": false,

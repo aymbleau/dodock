@@ -55,114 +55,89 @@
          {
           "type": "array",
           "items": {
-           "type": "string"
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "icon": {
+                "type": [
+                  "string"
+                ]
+              },
+              "iconLeft": {
+                "type": [
+                  "string"
+                ]
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "route": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              },
+              "href": {
+                "type": "string"
+              },
+              "onClick": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false
           }
-         },
-         {
-          "type": "object",
-          "additionalProperties": {
-           "type": "boolean"
-          }
-         }
-        ]
-       },
-       "route": {
-        "anyOf": [
-         {
-          "type": "string"
-         },
-         {
-          "type": "object"
-         }
-        ]
-       },
-       "href": {
-        "type": "string"
-       },
-       "onClick": {
-        "type": "object"
-       }
-      },
-      "additionalProperties": false
-     }
-    },
-    "buttons": {
-     "type": "array",
-     "items": {
-      "type": "object",
-      "properties": {
-       "label": {
-        "type": [
-         "string",
-         "number"
-        ]
-       },
-       "value": {
-        "type": [
-         "string",
-         "number",
-         "boolean"
-        ]
-       },
-       "icon": {
-        "type": [
-         "string"
-        ]
-       },
-       "iconLeft": {
-        "type": [
-         "string"
-        ]
-       },
-       "iconRight": {
-        "type": [
-         "string"
-        ]
-       },
-       "active": {
-        "type": "boolean"
-       },
-       "disabled": {
-        "type": "boolean"
-       },
-       "tooltip": {
-        "type": "string"
-       },
-       "class": {
-        "anyOf": [
-         {
-          "type": "string"
-         },
-         {
-          "type": "array",
-          "items": {
-           "type": "string"
-          }
-         },
-         {
-          "type": "object",
-          "additionalProperties": {
-           "type": "boolean"
-          }
-         }
-        ]
-       },
-       "route": {
-        "anyOf": [
-         {
-          "type": "string"
-         },
-         {
-          "type": "object"
-         }
-        ]
-       },
-       "href": {
-        "type": "string"
-       },
-       "onClick": {
-        "type": "object"
-       }
+        },
+        "modelValue": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "underline",
+            "subtle",
+            "ghost",
+            "browser-tab"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        },
+        "vertical": {
+          "type": "boolean"
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "fluid": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
      }

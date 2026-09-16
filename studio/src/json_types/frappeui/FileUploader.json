@@ -29,9 +29,26 @@
         {
          "type": "boolean"
         },
-        {
-         "type": "number",
-         "const": 0
+        "private": {
+          "type": "boolean"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "doctype": {
+          "type": "string"
+        },
+        "docname": {
+          "type": "string"
+        },
+        "fieldname": {
+          "type": "string"
+        },
+        "uploadEndpoint": {
+          "type": "string"
+        },
+        "optimize": {
+          "type": "boolean"
         },
         {
          "type": "number",

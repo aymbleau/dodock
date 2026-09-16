@@ -1,15 +1,15 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$ref": "#/definitions/MonthPickerProps",
+  "$ref": "#/definitions/CommandPaletteProps",
   "definitions": {
-    "MonthPickerProps": {
+    "CommandPaletteProps": {
       "type": "object",
       "properties": {
-        "placeholder": {
-          "type": "string"
-        },
-        "disabled": {
+        "filterable": {
           "type": "boolean"
+        },
+        "title": {
+          "type": "string"
         }
       },
       "additionalProperties": false

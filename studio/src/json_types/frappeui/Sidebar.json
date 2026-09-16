@@ -46,117 +46,14 @@
      "items": {
       "type": "object",
       "properties": {
-       "label": {
-        "type": "string"
-       },
-       "items": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "properties": {
-          "label": {
-           "type": "string"
-          },
-          "accessKey": {
-           "type": "string"
-          },
-          "icon": {},
-          "suffix": {
-           "type": "string"
-          },
-          "to": {
-           "anyOf": [
-            {
-             "type": "string"
-            },
-            "logo": {},
-            "menuItems": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "type": "string"
-                  },
-                  "icon": {},
-                  "onClick": {
-                    "type": "object"
-                  }
-                },
-                "required": [
-                  "label",
-                  "icon"
-                ],
-                "additionalProperties": false
-              }
-            }
-           ]
-          },
-          "required": [
-            "title"
-          ],
-          "additionalProperties": false
+        "collapsible": {
+          "type": "boolean"
         },
-        "sections": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": {
-                "type": "string"
-              },
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "accessKey": {
-                      "type": "string"
-                    },
-                    "icon": {},
-                    "suffix": {
-                      "type": "string"
-                    },
-                    "to": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "object"
-                        }
-                      ]
-                    },
-                    "isActive": {
-                      "type": "boolean"
-                    },
-                    "onClick": {
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "label"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "collapsible": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "items"
-            ],
-            "additionalProperties": false
-          }
-         },
-         "required": [
-          "label"
-         ],
-         "additionalProperties": false
+        "width": {
+          "type": "string"
+        },
+        "collapsedWidth": {
+          "type": "string"
         }
        },
        "collapsible": {

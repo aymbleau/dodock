@@ -858,7 +858,7 @@ Event reminders and Google Calendar deletions
   throws on EXDATE and would wipe it on the next save
   (frappe/public/js/frappe/calendar_recurrence.js).
 
-Query report (unsaved custom columns over HTTP)
+Query report
 - frappe.desk.query_report.run() parses a JSON-string `custom_columns` via frappe.parse_json    -> HERE (TestDokosRunCustomColumnsParsing)
   before passing it to generate_report_result (origins f287559a15 "keep Dokos columns parsing",
   4a97703a73 "keep Dokos customization"). run() is whitelisted with `custom_columns: str | list`,
@@ -866,6 +866,15 @@ Query report (unsaved custom columns over HTTP)
   the value (`for c in custom_columns: c["fieldname"]`), so an unparsed string is walked
   char-by-char -> TypeError on every run with custom columns. The DuckDB-sync work (commit
   87f2d3bbdb) dropped both `# @dokos` lines; restored + re-tagged inline with a why-comment.
+- frappe.desk.query_report._export_query() names the exported file from                         -> HERE (TestDokosCustomExportFileName)
+  `form_params.file_name` when the caller supplies one, falling back to `_(report_name)`
+  (origins a6a5f040d2d, 95a6267f151). The override reaches both exits: the direct download
+  (provide_binary_file) and the background export, whose return value run_export_query_job
+  passes to send_report_email as the attached File's name. Upstream #42864 ("drop filter
+  values from export file name", ft-pr-42864) deleted the `include_filters` suffix block
+  sitting immediately above the `# @dokos` binding and the conflict resolution swallowed the
+  binding with it, leaving both consumers in place -> NameError on *every* query-report
+  export (caught as F821 by pre-commit and as 3 red tests in CI). Restored + re-tagged.
 
 Report view (List dashboards feature)
 - frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
@@ -1379,7 +1388,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions
-  query_report.py      -> TestDokosRunCustomColumnsParsing
+  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
@@ -1529,7 +1538,10 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosPrintCertificationHook,
 )
 from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
-from frappe.tests.dokos_specificities.query_report import TestDokosRunCustomColumnsParsing
+from frappe.tests.dokos_specificities.query_report import (
+	TestDokosCustomExportFileName,
+	TestDokosRunCustomColumnsParsing,
+)
 from frappe.tests.dokos_specificities.reportview import (
 	TestDokosBulkDeleteSuccessMessage,
 	TestDokosListDashboardData,

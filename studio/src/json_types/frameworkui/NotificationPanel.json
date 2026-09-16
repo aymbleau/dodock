@@ -9,46 +9,119 @@
      "items": {
       "type": "object",
       "properties": {
-       "name": {
-        "type": "string"
+       "notifications": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "subject": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string"
+          },
+          "app": {
+           "type": "string"
+          },
+          "read": {
+           "type": [
+            "number",
+            "boolean"
+           ]
+          },
+          "from_user": {
+           "type": "string"
+          },
+          "from_user_image": {
+           "type": "string"
+          },
+          "document_type": {
+           "type": "string"
+          },
+          "document_name": {
+           "type": "string"
+          },
+          "source_doctype": {
+           "type": "string"
+          },
+          "source_name": {
+           "type": "string"
+          },
+          "link": {
+           "type": "string"
+          },
+          "creation": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "read",
+          "creation"
+         ],
+         "additionalProperties": {}
+        }
+       },
+       "unreadCount": {
+        "type": "number"
+       },
+       "hasNextPage": {
+        "type": "boolean"
+       },
+       "loading": {
+        "type": "boolean"
+       },
+       "error": {},
+       "tabs": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "value": {
+           "type": "string"
+          },
+          "filter": {
+           "anyOf": [
+            {
+             "type": "object",
+             "additionalProperties": {}
+            },
+            {
+             "type": "object"
+            }
+           ]
+          },
+          "count": {
+           "anyOf": [
+            {
+             "type": "string",
+             "const": "unread"
+            },
+            {
+             "type": "object"
+            }
+           ]
+          }
+         },
+         "required": [
+          "label"
+         ],
+         "additionalProperties": false
+        }
        },
        "title": {
-        "type": "string"
-       },
-       "description": {
-        "type": "string"
-       },
-       "subject": {
-        "type": "string"
-       },
-       "type": {
-        "type": "string"
-       },
-       "app": {
-        "type": "string"
-       },
-       "read": {
-        "type": [
-         "number",
-         "boolean"
-        ]
-       },
-       "from_user": {
-        "type": "string"
-       },
-       "from_user_image": {
-        "type": "string"
-       },
-       "document_type": {
-        "type": "string"
-       },
-       "document_name": {
-        "type": "string"
-       },
-       "link": {
-        "type": "string"
-       },
-       "creation": {
         "type": "string"
        }
       },

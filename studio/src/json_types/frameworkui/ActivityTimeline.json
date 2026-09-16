@@ -408,14 +408,36 @@
                    "items": {
                     "type": "object",
                     "properties": {
-                     "from": {
+                     "name": {
                       "type": "string"
                      },
-                     "to": {
+                     "content": {
                       "type": "string"
                      },
-                     "timestamp": {
-                      "type": "string"
+                     "attachments": {
+                      "type": "array",
+                      "items": {
+                       "type": "object",
+                       "properties": {
+                        "file_url": {
+                         "type": "string"
+                        },
+                        "is_private": {
+                         "type": "number",
+                         "enum": [
+                          0,
+                          1
+                         ]
+                        },
+                        "file_name": {
+                         "type": "string"
+                        }
+                       },
+                       "required": [
+                        "file_url"
+                       ],
+                       "additionalProperties": false
+                      }
                      }
                     },
                     "required": [
@@ -565,14 +587,35 @@
                    "items": {
                     "type": "object",
                     "properties": {
-                     "from": {
+                     "name": {
                       "type": "string"
                      },
-                     "to": {
+                     "subtype": {
+                      "type": "string",
+                      "enum": [
+                       "like",
+                       "assigned",
+                       "assignment_completed",
+                       "workflow",
+                       "info",
+                       "view",
+                       "created",
+                       "edited",
+                       "shared",
+                       "milestone"
+                      ]
+                     },
+                     "text": {
                       "type": "string"
                      },
-                     "timestamp": {
+                     "assignee": {
                       "type": "string"
+                     },
+                     "assignees": {
+                      "type": "array",
+                      "items": {
+                       "type": "string"
+                      }
                      }
                     },
                     "required": [
@@ -677,17 +720,39 @@
          "author": {
           "type": "object",
           "properties": {
-           "email": {
-            "type": "string"
+           "hasNextPage": {
+            "type": "boolean"
            },
-           "fullname": {
-            "type": "string"
+           "isFetchingNextPage": {
+            "type": "boolean"
            },
-           "image": {
-            "type": "string"
+           "fetchNextPage": {
+            "type": "object"
            },
-           "name": {
-            "type": "string"
+           "isPagedRow": {
+            "type": "object"
+           },
+           "loadMore": {
+            "type": "object",
+            "properties": {
+             "position": {
+              "type": "string",
+              "enum": [
+               "top",
+               "bottom",
+               "inline"
+              ]
+             },
+             "label": {
+              "type": "string"
+             },
+             "icon": {
+              "type": [
+               "string"
+              ]
+             }
+            },
+            "additionalProperties": false
            }
           },
           "additionalProperties": false

@@ -21,13 +21,13 @@ def publish_progress(percent, title=None, doctype=None, docname=None, descriptio
 
 
 def publish_realtime(
-	event: str = None,
-	message: dict = None,
-	room: str = None,
-	user: str = None,
-	doctype: str = None,
-	docname: str = None,
-	task_id: str = None,
+	event: str | None = None,
+	message: dict | None = None,
+	room: str | None = None,
+	user: str | None = None,
+	doctype: str | None = None,
+	docname: str | None = None,
+	task_id: str | None = None,
 	after_commit: bool = False,
 ):
 	"""Publish real-time updates
@@ -114,8 +114,8 @@ def emit_via_redis(event, message, room):
 
 
 @frappe.whitelist(allow_guest=True)
-def has_permission(doctype: str, name: str) -> bool:
-	frappe.has_permission(doctype, doc=name, throw=True)
+def has_permission(doctype: str, name: str, ptype: str = "read") -> bool:
+	frappe.has_permission(doctype, doc=name, ptype=ptype, throw=True)
 	return True
 
 

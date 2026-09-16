@@ -10,7 +10,7 @@ function frappe_handlers(socket) {
 	}
 
 	socket.has_permission = (doctype, name) => {
-		return new Promise((resolve) => {
+		return new Promise((resolve, reject) => {
 			socket
 				.frappe_request("/api/method/frappe.realtime.has_permission", {
 					doctype,
@@ -19,10 +19,18 @@ function frappe_handlers(socket) {
 				.then((res) => res.json())
 				.then(({ message }) => {
 					if (message) {
-						resolve();
+						return resolve();
 					}
+					console.warn(`realtime: permission denied for ${doctype}/${name || ""}`);
+					reject(new Error("permission denied"));
 				})
-				.catch((err) => console.log("Can't check permissions", err));
+				.catch((err) => {
+					console.error(
+						`realtime: permission check failed for ${doctype}/${name || ""}`,
+						err
+					);
+					reject(err);
+				});
 		});
 	};
 
@@ -31,9 +39,12 @@ function frappe_handlers(socket) {
 	});
 
 	socket.on("doctype_subscribe", function (doctype) {
-		socket.has_permission(doctype).then(() => {
-			socket.join(doctype_room(doctype));
-		});
+		socket
+			.has_permission(doctype)
+			.then(() => {
+				socket.join(doctype_room(doctype));
+			})
+			.catch(() => {});
 	});
 
 	socket.on("doctype_unsubscribe", function (doctype) {
@@ -56,9 +67,12 @@ function frappe_handlers(socket) {
 	});
 
 	socket.on("doc_subscribe", function (doctype, docname) {
-		socket.has_permission(doctype, docname).then(() => {
-			socket.join(doc_room(doctype, docname));
-		});
+		socket
+			.has_permission(doctype, docname)
+			.then(() => {
+				socket.join(doc_room(doctype, docname));
+			})
+			.catch(() => {});
 	});
 
 	socket.on("doc_unsubscribe", function (doctype, docname) {
@@ -67,19 +81,22 @@ function frappe_handlers(socket) {
 	});
 
 	socket.on("doc_open", function (doctype, docname) {
-		socket.has_permission(doctype, docname).then(() => {
-			let room = open_doc_room(doctype, docname);
-			socket.join(room);
-			if (!socket.subscribed_documents) socket.subscribed_documents = [];
-			socket.subscribed_documents.push([doctype, docname]);
+		socket
+			.has_permission(doctype, docname)
+			.then(() => {
+				let room = open_doc_room(doctype, docname);
+				socket.join(room);
+				if (!socket.subscribed_documents) socket.subscribed_documents = [];
+				socket.subscribed_documents.push([doctype, docname]);
 
-			// show who is currently viewing the form
-			notify_subscribed_doc_users({
-				socket: socket,
-				doctype: doctype,
-				docname: docname,
-			});
-		});
+				// show who is currently viewing the form
+				notify_subscribed_doc_users({
+					socket: socket,
+					doctype: doctype,
+					docname: docname,
+				});
+			})
+			.catch(() => {});
 	});
 
 	socket.on("doc_close", function (doctype, docname) {

@@ -14,13 +14,10 @@
   "module",
   "expedition_section",
   "channel",
-  "incoming_webhook_url",
-  "sender",
-  "sender_email",
-  "column_break_10",
-  "send_system_notification",
-  "notification_type",
-  "trigger_section",
+  "slack_webhook_url",
+  "filters_section",
+  "subject",
+  "event",
   "document_type",
   "event",
   "method",
@@ -40,10 +37,8 @@
   "send_to_all_assignees",
   "recipients",
   "message_sb",
-  "subject",
   "message_type",
   "message",
-  "fetch_email_template",
   "message_examples",
   "markdown_message_examples",
   "view_properties",
@@ -233,13 +228,7 @@
   {
    "fieldname": "message_sb",
    "fieldtype": "Section Break",
-   "label": "Content"
-  },
-  {
-   "depends_on": "eval: frappe.meta.has_field('Notification', 'subject') || frappe.meta.has_field('Notification', 'message')",
-   "fieldname": "fetch_email_template",
-   "fieldtype": "Button",
-   "label": "Fetch from Email Template"
+   "label": "Message"
   },
   {
    "default": "Add your message here",
@@ -409,7 +398,7 @@
  "icon": "bell-dot",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-03 18:00:00.000001",
+ "modified": "2026-09-03 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

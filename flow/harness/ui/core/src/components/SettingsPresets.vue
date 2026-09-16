@@ -214,7 +214,7 @@ const listRows = computed(() => {
 		{
 			id: null,
 			name: "Default",
-			summary: "All tools and the built-in prompt.",
+			summary: "Core tools and the built-in prompt.",
 			active: !active,
 		},
 		...flow.state.presets.map((p) => ({
@@ -245,7 +245,7 @@ function summary(preset) {
 function blank() {
 	return openDraft({
 		name: "",
-		tools: flow.state.tools.filter((t) => !t.extension).map((t) => t.name),
+		tools: flow.state.tools.filter((t) => !t.extension && !t.bundled).map((t) => t.name), // bundled tools opt in
 		extensionTools: extensionNames.value,
 		promptMode: "append",
 		prompt: "",

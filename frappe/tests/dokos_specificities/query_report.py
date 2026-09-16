@@ -54,3 +54,59 @@ class TestDokosRunCustomColumnsParsing(FrappeTestCase):
 			[{"fieldname": "custom_col", "label": "Custom"}],
 			"@dokos: parsed custom_columns must round-trip the posted JSON payload.",
 		)
+
+
+class TestDokosCustomExportFileName(FrappeTestCase):
+	"""``_export_query`` must honour a caller-supplied ``form_params.file_name``.
+
+	The fork lets a caller name the exported file itself (origins a6a5f040d2d "Option to
+	provide a custom filename in report export", 95a6267f151 "keep option to set a custom
+	file name"), falling back to the translated report name — which is what upstream passes
+	to ``provide_binary_file`` directly. The override reaches both exits: the direct
+	download (``provide_binary_file``) and the background export, whose return value
+	``run_export_query_job`` hands to ``send_report_email`` as the attached File's name.
+
+	Upstream #42864 ("drop filter values from export file name") deleted the
+	``include_filters`` suffix block that sat immediately above the ``# @dokos`` binding, and
+	the port's conflict resolution swallowed the binding with it while leaving both consumers
+	in place -> ``NameError: name 'file_name' is not defined`` on *every* query-report export.
+	"""
+
+	def _run_export(self, **form_params):
+		from frappe.desk import query_report
+
+		def fake_run(*args, **kwargs):
+			return {
+				"result": [["x"]],
+				"columns": [{"label": "A", "fieldname": "a", "fieldtype": "Data", "width": 100}],
+			}
+
+		original = query_report.run
+		query_report.run = fake_run
+		try:
+			params = frappe._dict(
+				{"report_name": "ToDo", "file_format_type": "CSV", "include_indentation": 0} | form_params
+			)
+			return query_report._export_query(params, {}, populate_response=False)
+		finally:
+			query_report.run = original
+
+	def test_custom_file_name_overrides_report_name(self):
+		file_name, _extension, _content = self._run_export(file_name="Custom Export Name")
+
+		self.assertEqual(
+			file_name,
+			"Custom Export Name",
+			"@dokos: _export_query must name the export from form_params.file_name when the "
+			"caller supplies one; dropping the binding also breaks the emailed background export.",
+		)
+
+	def test_falls_back_to_translated_report_name(self):
+		file_name, _extension, _content = self._run_export()
+
+		self.assertEqual(
+			file_name,
+			frappe._("ToDo"),
+			"@dokos: without form_params.file_name the export falls back to the *translated* "
+			"report name, matching what upstream passes to provide_binary_file.",
+		)

@@ -539,6 +539,11 @@ def _export_query(form_params, csv_params, populate_response=True):
 			msg=_("Only CSV and Excel formats are supported for export"),
 		)
 
+	# @dokos: a caller may override the export file name via `form_params.file_name`
+	# (origins a6a5f040d2d, 95a6267f151). Upstream has no such hook and passes
+	# `_(report_name)` straight to provide_binary_file — that stays the fallback here.
+	file_name = form_params.file_name or _(report_name)  # @dokos
+
 	if not populate_response:
 		return file_name, file_extension, content  # @dokos
 

@@ -109,6 +109,20 @@ class TestVirtualDoctypes(IntegrationTestCase):
 		patch_virtual_doc.start()
 		cls.addClassCleanup(patch_virtual_doc.stop)
 
+		# Inserting the DocTypes above publishes a controller cache invalidation over redis. The
+		# client cache's listener thread may only handle it once the patch is active, popping the
+		# test controller back out; the re-import must then still resolve to it, not to the
+		# generated boilerplate whose load_from_db raises NotImplementedError.
+		import_controller = frappe.model.base_document.import_controller
+		patch_import = patch(
+			"frappe.model.base_document.import_controller",
+			side_effect=lambda doctype: VirtualDoctypeTest
+			if doctype == TEST_DOCTYPE_NAME
+			else import_controller(doctype),
+		)
+		patch_import.start()
+		cls.addClassCleanup(patch_import.stop)
+
 	def tearDown(self):
 		if os.path.exists(VirtualDoctypeTest.DATA_FILE):
 			os.remove(VirtualDoctypeTest.DATA_FILE)

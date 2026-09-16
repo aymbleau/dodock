@@ -109,7 +109,7 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 						"amount": linked_doc.get(config.get("timeline_amount"))
 						if config.get("timeline_amount")
 						else "",
-						"currency": doc.get("currency"),
+						"currency": linked_doc.get("currency") or doc.get("currency"),
 						"creation": linked_doc.get("creation"),
 					}
 				)
@@ -140,7 +140,7 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 									"amount": linked_doc.get(config.get("timeline_amount"))
 									if config.get("timeline_amount")
 									else "",
-									"currency": doc.get("currency"),
+									"currency": linked_doc.get("currency") or doc.get("currency"),
 									"creation": linked_doc.get("creation"),
 								}
 							)
@@ -174,7 +174,7 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 							"amount": linked_doc.get(config.get("timeline_amount"))
 							if config.get("timeline_amount")
 							else "",
-							"currency": doc.get("currency"),
+							"currency": linked_doc.get("currency") or doc.get("currency"),
 							"creation": linked_doc.get("creation"),
 						}
 					)
@@ -195,7 +195,7 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 					"amount": linked_doc.get(config.get("timeline_amount"))
 					if config.get("timeline_amount")
 					else "",
-					"currency": doc.get("currency"),
+					"currency": linked_doc.get("currency") or doc.get("currency"),
 					"creation": linked_doc.get("creation"),
 				}
 			)
@@ -213,19 +213,27 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 						"amount": linked_doc.get(config.get("timeline_amount"))
 						if config.get("timeline_amount")
 						else "",
-						"currency": doc.get("currency"),
+						"currency": linked_doc.get("currency") or doc.get("currency"),
 						"creation": linked_doc.get("creation"),
 					}
 				)
 
+	source_doc = (doc.get("doctype"), doc.get("name"))
 	timeline_docs = []
 	added_docs = set()
-	for doc in timeline:
-		if (doc["doctype"], doc["docname"]) in added_docs:
+	for entry in timeline:
+		entry_key = (entry["doctype"], entry["docname"])
+		if entry_key in added_docs:
 			continue
 
-		timeline_docs.append(doc)
-		added_docs.add((doc["doctype"], doc["docname"]))
+		# The timeline client loads every entry, so one unreadable document would break the whole timeline
+		if entry_key != source_doc and not frappe.has_permission(
+			entry["doctype"], "read", doc=entry["docname"]
+		):
+			continue
+
+		timeline_docs.append(entry)
+		added_docs.add(entry_key)
 
 	sorted_timeline = sorted(
 		timeline_docs,

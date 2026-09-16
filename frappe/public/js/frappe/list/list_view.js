@@ -1,6 +1,21 @@
 import BulkOperations from "./bulk_operations";
 import ListSettings from "./list_settings";
 
+// @dokos: no upstream counterpart. Reduced subset of the predefined periods, offered on
+// date column headers. The full list lives in frappe.ui.filter_utils.get_timespan_options()
+const COLUMN_PERIODS = [
+	"today",
+	"yesterday",
+	"this week",
+	"last week",
+	"this month",
+	"last month",
+	"this quarter",
+	"last quarter",
+	"this year",
+	"last year",
+];
+
 frappe.provide("frappe.views");
 
 frappe.views.ListView = class ListView extends frappe.views.BaseList {
@@ -892,6 +907,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			}
 		}
 		this.setup_column_resize();
+		this.setup_period_dropdowns(); // @dokos
+		this.update_period_filter_buttons(); // @dokos
 	}
 
 	render_skeleton() {
@@ -1322,6 +1339,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					col.type == "Subject" ? "list-subject level" : "hidden-xs",
 					col.type == "Tag" ? `tag-col ${!this.tags_shown ? "hide" : ""} ` : "",
 					frappe.model.is_numeric_field(col.df) ? "text-right" : "",
+					this.has_period_filter(col) ? "has-period-filter" : "", // @dokos
 				].join(" ");
 
 				let html = "";
@@ -1332,7 +1350,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					const label = __(col.df?.label || col.type, null, col.df?.parent);
 					const title = __("Click to sort by {0}", [label]);
 					const attrs = fieldname ? `data-sort-by="${fieldname}" title="${title}"` : "";
-					html = `<span ${attrs}>${label}</span>`;
+					// @dokos: append the period controls to date column headers
+					html = `<span ${attrs}>${label}</span>${this.get_period_filter_html(col)}`;
 				}
 
 				const headerFieldname = col.type === "Status" ? "status_field" : col.df?.fieldname;
@@ -1363,6 +1382,129 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		`;
 
 		return this.get_header_html_skeleton($columns, right_html);
+	}
+
+	/**
+	 * Date and Datetime columns carry a header button that applies one of the predefined
+	 * periods (this week, last quarter, …) as a Timespan filter on that very column.
+	 */
+	has_period_filter(col) {
+		// @dokos(function)
+		return col.type !== "Subject" && ["Date", "Datetime"].includes(col.df?.fieldtype);
+	}
+
+	get_period_filter_html(col) {
+		// @dokos(function)
+		if (!this.has_period_filter(col)) return "";
+
+		return `
+			<span class="list-col-period-controls" data-period-fieldname="${col.df.fieldname}">
+				<button type="button" class="list-col-period-btn" title="${__("Filter by period")}">
+					${frappe.utils.icon("calendar-search", "sm")}
+				</button>
+				<button type="button" class="list-col-period-clear" title="${__("Clear period")}">
+					${frappe.utils.icon("x", "sm")}
+				</button>
+			</span>
+		`;
+	}
+
+	setup_period_filter() {
+		// @dokos(function)
+		this.$result.on("click", ".list-col-period-clear", (e) => {
+			const $controls = $(e.currentTarget).closest(".list-col-period-controls");
+			this.apply_period_filter($controls.attr("data-period-fieldname"), "");
+		});
+
+		// the menus body-portal, so one left open would float over the next page
+		this.page.wrapper.on("hide", () => {
+			this.period_dropdowns?.forEach((dropdown) => dropdown.close("owner"));
+		});
+	}
+
+	/**
+	 * Rows are built fresh on every open, so the ticked period always reflects the
+	 * filters as they stand rather than as they stood when the header was rendered.
+	 */
+	get_period_options(fieldname) {
+		// @dokos(function)
+		const active = this.get_active_period(fieldname) || "";
+		const labels = get_period_labels();
+		// a period picked from the filter menu can fall outside the subset — show it anyway,
+		// so the menu never contradicts the filter it is meant to reflect
+		const values =
+			!active || COLUMN_PERIODS.includes(active)
+				? COLUMN_PERIODS
+				: COLUMN_PERIODS.concat(active);
+
+		return [""].concat(values).map((value) => ({
+			label: value ? labels.get(value) || value : __("Any time"),
+			selected: value === active,
+			onclick: () => this.apply_period_filter(fieldname, value),
+		}));
+	}
+
+	get_active_period(fieldname) {
+		// @dokos(function)
+		const filter = this.filter_area
+			.get()
+			.find((f) => f[1] === fieldname && String(f[2]).toLowerCase() === "timespan");
+		return filter ? filter[3] : null;
+	}
+
+	/** A period replaces whatever filter the column already carries — an empty value clears it. */
+	async apply_period_filter(fieldname, value) {
+		// @dokos(function)
+		await this.filter_area.remove(fieldname);
+		if (value) {
+			await this.filter_area.add(this.doctype, fieldname, "Timespan", value);
+		}
+	}
+
+	/** Keep the header buttons in sync with the filters set from anywhere else. */
+	update_period_filter_buttons() {
+		// @dokos(function)
+		if (!this.filter_area) return;
+
+		const labels = get_period_labels();
+
+		this.$result.find(".list-col-period-controls").each((i, controls) => {
+			const $controls = $(controls);
+			const active = this.get_active_period($controls.attr("data-period-fieldname"));
+
+			// the column drives both the picker colour and the room left for the clear button
+			$controls.closest(".list-row-col").toggleClass("period-active", Boolean(active));
+			$controls
+				.find(".list-col-period-btn")
+				.attr(
+					"title",
+					active
+						? __("Period: {0}", [labels.get(active) || active])
+						: __("Filter by period")
+				);
+		});
+	}
+
+	/**
+	 * render_list() drops the whole header along with the rows, so the trigger buttons are
+	 * new elements on every render — the dropdowns bound to the old ones have to go with them.
+	 */
+	setup_period_dropdowns() {
+		// @dokos(function)
+		this.period_dropdowns?.forEach((dropdown) => dropdown.destroy());
+
+		this.period_dropdowns = this.$result
+			.find(".list-col-period-btn")
+			.map((i, button) => {
+				const fieldname = $(button)
+					.closest(".list-col-period-controls")
+					.attr("data-period-fieldname");
+				return new frappe.ui.Dropdown({
+					trigger: button,
+					options: () => this.get_period_options(fieldname),
+				});
+			})
+			.get();
 	}
 
 	get_header_html_skeleton(left = "", right = "") {
@@ -1969,6 +2111,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	setup_events() {
 		this.setup_filterable();
 		this.setup_sort_by();
+		this.setup_period_filter(); // @dokos
 		this.setup_list_click();
 		this.setup_drag_click();
 		this.setup_tag_visibility();
@@ -3402,6 +3545,20 @@ class ElementFactory {
 
 		return like;
 	}
+}
+
+/** Period value → label, covering the values left out of COLUMN_PERIODS too. */
+function get_period_labels() {
+	// @dokos(function)
+	const options = frappe.ui.filter_utils.get_timespan_options([
+		"Last",
+		"Yesterday",
+		"Today",
+		"Tomorrow",
+		"This",
+		"Next",
+	]);
+	return new Map(options.map((option) => [option.value, option.label]));
 }
 
 /** Lazy-load virtualization helpers only when a list has 2000+ rows. */

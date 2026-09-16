@@ -1060,6 +1060,25 @@ Migrations (patches.txt fork patch block)
   after it, and also stripped the file's trailing newline -> a fresh migrate silently skips      markers_present)
   cleaning up orphan navigation records. Restored verbatim + strengthened the marker-count
   guard from >=4 to >=6 (it previously tolerated exactly this loss).
+- patches.txt must name every patch module that exists under frappe/patches/. The          -> HERE (TestDokosPatchesTxt,
+  automation-engine port (MR !10993, commit 717364bb25) appended its own dedup-key patch        test_every_patch_module_
+  by *overwriting* its two neighbours (backfill_social_login_key_trust_flags,                   on_disk_stays_listed)
+  seed_naming_rule_series); a later commit then dropped its own line too, leaving both
+  modules on disk and named nowhere — importable, green on migrate, never executed.
+  Restored both; the guard is now derived from the tree instead of a literal list, so the
+  next overwritten neighbour fails without anyone having to add it here first.
+
+Scheduled jobs (the `# @dokos` entries in hooks.py's scheduler_events)
+- Every `# @dokos`-tagged entry in hooks.py's `scheduler_events` must stay registered in a  -> HERE (TestDokosTagged
+  bucket and resolve to a callable. The fork's own background jobs are tagged inline in         SchedulerEvents)
+  the dict, so a port needing a slot in one of those buckets — written against upstream's
+  hooks.py, where the line does not exist — *replaces* the tagged line instead of appending
+  after it. Nothing breaks: the function is still on disk and importable, it just stops
+  running for ever on every site. The automation-engine port (MR !10993) swapped the fork's
+  `integration_request.retry_failed_webhooks` (the only retry path the fork has for failed
+  integration requests) for its own `drainer.purge_queue` in daily_maintenance. Restored,
+  and the guard now derives its expectation from the file so a newly tagged job is covered
+  the moment it is written.
 
 Permissions (the fork-only `mask` right at permlevel > 0)
 - `mask` is a Dodock-only DocPerm right (origin de9df47c95): a DocField flagged `mask` is    -> HERE (TestDokosMaskRight
@@ -1383,8 +1402,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
-                          TestRtlControlDirectives, TestDokosThemeGeneratorSilentLogger,
-                          TestDokosUiPackageJson
+                          TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
+                          TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions
@@ -1431,6 +1450,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
+	TestDokosTaggedSchedulerEvents,
 	TestDokosThemeGeneratorSilentLogger,
 	TestDokosUiPackageJson,
 	TestRtlControlDirectives,
@@ -1640,6 +1660,7 @@ __all__ = [
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",
+	"TestDokosTaggedSchedulerEvents",
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",

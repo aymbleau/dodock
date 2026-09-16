@@ -7,6 +7,7 @@ control directives the asset build depends on.
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -396,6 +397,63 @@ class TestDokosPatchesTxt(FrappeTestCase):
 			"(origin: if_owner port #40291 commit b0a3f28f28 deleted all seven).",
 		)
 
+	def test_every_patch_module_on_disk_stays_listed(self):
+		"""Structural counterpart to the hardcoded lists above: nothing on disk is orphaned.
+
+		The two lists above only discriminate the clobbers already seen. A port that appends
+		its own entry to the tail of a section keeps finding *new* neighbours to overwrite:
+		the automation-engine port (MR !10993, commit 717364bb25) replaced
+		``backfill_social_login_key_trust_flags`` and ``seed_naming_rule_series`` with its own
+		line, then a later commit dropped that line too — leaving two patch modules on disk
+		that patches.txt no longer names. Nothing fails: the modules import, ``bench migrate``
+		is green, the migration simply never runs. Deriving the expectation from the tree
+		instead of a literal list catches the *next* one for free.
+		"""
+		patches_dir = Path(frappe.get_app_path("frappe")) / "patches"
+		listed = self._listed_patch_modules()
+		orphaned = sorted(
+			self._module_name(path)
+			for path in patches_dir.rglob("*.py")
+			if path.name != "__init__.py"
+			and self._defines_execute(path)
+			and self._module_name(path) not in listed
+		)
+		self.assertFalse(
+			orphaned,
+			"@dokos: these patch modules exist under frappe/patches/ but are not listed in "
+			f"patches.txt: {orphaned}. They will never run on a fresh install / migrate. A port "
+			"appending its own entry most likely overwrote the neighbouring lines instead of "
+			"appending after them — restore them (origin: automation-engine port MR !10993, "
+			"commit 717364bb25, clobbered backfill_social_login_key_trust_flags and "
+			"seed_naming_rule_series this way).",
+		)
+
+	@classmethod
+	def _listed_patch_modules(cls) -> set[str]:
+		"""Dotted module paths named by patches.txt, minus sections, comments and execute: lines."""
+		modules = set()
+		for line in cls._read_patches_txt().splitlines():
+			entry = line.split("#", 1)[0].strip()
+			if not entry or entry.startswith(("[", "execute:")):
+				continue
+			# An entry may carry trailing arguments (e.g. a re-run marker); the module is the head.
+			modules.add(entry.split()[0])
+		return modules
+
+	@staticmethod
+	def _module_name(path: Path) -> str:
+		relative = path.relative_to(Path(frappe.get_app_path("frappe")).parent)
+		return ".".join(relative.with_suffix("").parts)
+
+	@staticmethod
+	def _defines_execute(path: Path) -> bool:
+		"""Only a module with an ``execute()`` is a patch; the rest are helpers sitting alongside."""
+		tree = ast.parse(path.read_text(encoding="utf-8"))
+		return any(
+			isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == "execute"
+			for node in tree.body
+		)
+
 	def test_patches_txt_ends_with_newline(self):
 		"""A stripped trailing newline makes every future patch append a conflicting diff hunk."""
 		self.assertTrue(
@@ -403,6 +461,73 @@ class TestDokosPatchesTxt(FrappeTestCase):
 			"@dokos: patches.txt lost its trailing newline — the next patch appended to the tail "
 			"will collide with the last entry in every merge. Restore it.",
 		)
+
+
+class TestDokosTaggedSchedulerEvents(FrappeTestCase):
+	"""@dokos: every ``# @dokos``-tagged entry in hooks.py's ``scheduler_events`` stays scheduled.
+
+	The fork adds background jobs upstream does not have, tagged inline in the dict. A port
+	that needs a slot in one of those buckets is written against upstream's hooks.py, where
+	the tagged line does not exist — so the diff *replaces* it instead of appending after it.
+	Nothing breaks at import time: the function is still on disk, still whitelisted, still
+	importable; it simply stops running, for ever, on every site.
+
+	The automation-engine port (MR !10993) did exactly that to the daily_maintenance bucket,
+	swapping the fork's ``integration_request.retry_failed_webhooks`` for its own
+	``drainer.purge_queue`` — failed integration requests would silently never be retried
+	again (the only retry path the fork has; upstream's Webhook-based one is a different
+	doctype and covers different rows).
+
+	The guard is derived from the file rather than from a literal list, so a new tagged job
+	is protected the moment it is written: it reads the tagged entries straight out of the
+	``scheduler_events`` block and asserts each one is actually registered *and* resolvable.
+	The floor count is what makes a deletion fail — a removed line removes its own
+	expectation too.
+	"""
+
+	_MINIMUM_TAGGED_ENTRIES = 3
+
+	@classmethod
+	def _tagged_scheduler_entries(cls) -> list[str]:
+		source = (Path(frappe.get_app_path("frappe")) / "hooks.py").read_text(encoding="utf-8")
+		block = source[source.index("scheduler_events = {") :]
+		# The dict is followed by a top-level assignment; stop there so a tagged entry in an
+		# unrelated hook below is not mistaken for a scheduled job.
+		block = block[: block.index("\notp_methods")]
+		return re.findall(r'^\s*"([\w.]+)",\s*#\s*@(?:dokos|lne)\b', block, flags=re.MULTILINE)
+
+	def test_tagged_entries_are_still_declared(self):
+		entries = self._tagged_scheduler_entries()
+		self.assertGreaterEqual(
+			len(entries),
+			self._MINIMUM_TAGGED_ENTRIES,
+			f"@dokos: hooks.py's scheduler_events lost a '# @dokos'-tagged job (found {entries}, "
+			f"expected at least {self._MINIMUM_TAGGED_ENTRIES}). A port needing a slot in one of "
+			"these buckets was written against upstream's hooks.py and overwrote the tagged line "
+			"instead of appending after it — the job stops running with nothing to notice it "
+			"(origin: automation-engine port MR !10993 replaced "
+			"integration_request.retry_failed_webhooks with drainer.purge_queue).",
+		)
+
+	def test_tagged_entries_are_registered_and_resolvable(self):
+		scheduled = set()
+		for bucket in frappe.get_hooks("scheduler_events").values():
+			# The "cron" bucket is a dict of cron expression -> job list, not a flat list.
+			groups = bucket.values() if isinstance(bucket, dict) else [bucket]
+			for group in groups:
+				scheduled.update(group)
+		for entry in self._tagged_scheduler_entries():
+			with self.subTest(entry=entry):
+				self.assertIn(
+					entry,
+					scheduled,
+					f"@dokos: '{entry}' is tagged in hooks.py but is not in any scheduler bucket — "
+					"it was moved out of scheduler_events, or commented out, and now never runs.",
+				)
+				self.assertTrue(
+					callable(frappe.get_attr(entry)),
+					f"@dokos: the scheduled fork job '{entry}' no longer resolves to a callable.",
+				)
 
 
 class TestRtlControlDirectives(FrappeTestCase):

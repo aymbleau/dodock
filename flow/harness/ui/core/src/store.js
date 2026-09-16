@@ -234,8 +234,13 @@ export function createFlowStore(client, options = {}) {
 		}
 	}
 
+	function refreshTools() {
+		toolsLoading = loadTools();
+		return toolsLoading;
+	}
+
 	// silent: an older daemon has no /tools route, and the list is optional
-	async function refreshTools() {
+	async function loadTools() {
 		try {
 			state.tools = (await client.tools()).tools;
 		} catch {
@@ -1469,6 +1474,17 @@ export function createFlowStore(client, options = {}) {
 	function setActivePreset(id) {
 		state.prefs.activePreset = id;
 		savePrefs();
+	}
+
+	// the Default preset: the daemon's core tools plus what settings ticked on top of them,
+	// or null when the daemon's own defaults apply (nothing ticked, or no tool list to build on)
+	function defaultPreset() {
+		const picked = state.prefs.defaultPreset;
+		if (!picked || !state.tools.length) return null;
+		return {
+			tools: [...coreNames(), ...extras(picked.tools)],
+			extensionTools: [...picked.extensionTools],
+		};
 	}
 
 	// the Default preset: the daemon's core tools plus what settings ticked on top of them,

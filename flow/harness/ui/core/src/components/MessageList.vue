@@ -298,13 +298,6 @@ function toBottom() {
 	stick.value = true;
 }
 
-function toggleTurn(turnKey) {
-	const next = new Set(expandedTurnKeys.value);
-	if (next.has(turnKey)) next.delete(turnKey);
-	else next.add(turnKey);
-	expandedTurnKeys.value = next;
-}
-
 function toggleTurn(item) {
 	const { turnKey, expanded } = item
 	const next = new Set(expandedTurnKeys.value)

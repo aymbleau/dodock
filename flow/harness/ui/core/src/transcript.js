@@ -798,6 +798,12 @@ export function panelIds(item) {
 	return item.kind === "thinking" ? [item.key] : [];
 }
 
+// ids of the rows an item can expand: its tool calls and thoughts
+export function panelIds(item) {
+	if (item.kind === "group") return item.steps.map((step) => step.call?.id ?? step.id);
+	return item.kind === "thinking" ? [item.key] : [];
+}
+
 function rawUserText(entry) {
 	if (typeof entry?.content === "string") return entry.content;
 	return (entry?.content ?? [])

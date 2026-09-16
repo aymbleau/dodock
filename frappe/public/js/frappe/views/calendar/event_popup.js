@@ -219,7 +219,11 @@ export class EventPopupManager {
 		});
 		buttons.edit.href = frappe.utils.get_form_link(this.options.doctype, info.event.id);
 
-		elements.swatch.style.backgroundColor = info.event.backgroundColor;
+		// @dokos: outlined events (color style "Border") have a transparent background
+		elements.swatch.style.backgroundColor =
+			info.event.backgroundColor === "transparent"
+				? info.event.borderColor
+				: info.event.backgroundColor;
 
 		if (info.event.title) {
 			elements.subject.textContent = info.event.title;

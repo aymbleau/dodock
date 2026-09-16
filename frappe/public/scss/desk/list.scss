@@ -342,10 +342,10 @@ body.list-col-resizing {
 	}
 }
 
-// Period picker on date column headers. Absolutely placed so a long column label
-// can't push it out of the (overflow: hidden) header cell; the cell reserves room
-// for it so the label ellipsises instead of running underneath — which is also why
-// the controls need no background of their own to mask the label.
+// @dokos: no upstream counterpart. Period picker on date column headers. Absolutely
+// placed so a long column label can't push it out of the (overflow: hidden) header cell;
+// the cell reserves room for it so the label ellipsises instead of running underneath —
+// which is also why the controls need no background of their own to mask the label.
 .list-col-period-controls {
 	position: absolute;
 	inset-inline-end: 8px;
@@ -377,6 +377,7 @@ body.list-col-resizing {
 	}
 }
 
+// @dokos: no upstream counterpart. Reserves the room the period controls sit in.
 .list-row-head .list-row-col.has-period-filter {
 	padding-inline-end: 24px;
 

@@ -339,7 +339,9 @@ context("List View", () => {
 			.should("have.attr", "href", "#icon-arrow-up-narrow-wide");
 	});
 
-	it("filters by period from a date column header", { scrollBehavior: false }, () => {
+	// @dokos: no upstream counterpart. Guards the Dodock-only period picker on date
+	// column headers.
+	it("filters by period from a date column header (@dokos)", { scrollBehavior: false }, () => {
 		// a document dated today keeps at least one row — an empty result hides the header
 		cy.window()
 			.its("frappe.datetime")

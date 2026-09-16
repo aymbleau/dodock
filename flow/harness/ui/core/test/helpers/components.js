@@ -51,6 +51,9 @@ const components = new Set([
 	"SettingsDialog.vue",
 	"SettingsPage.vue",
 	"UserBubble.vue",
+	"TurnFold.vue",
+	"ThinkingBlock.vue",
+	"ThoughtStep.vue",
 ]);
 const compiled = new Map();
 

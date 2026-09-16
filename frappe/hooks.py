@@ -364,6 +364,7 @@ scheduler_events = {
 		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
 		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",  # @dokos
 		"frappe.core.doctype.log_settings.log_settings.run_log_clean_up",
+		"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks",  # @dokos
 		"frappe.automation_engine.drainer.purge_queue",
 		"frappe.core.doctype.user_invitation.user_invitation.mark_expired_invitations",
 		"frappe.integrations.doctype.oauth_client.oauth_client.delete_unused_dynamic_clients",

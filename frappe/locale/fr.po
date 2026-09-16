@@ -4497,6 +4497,25 @@ msgstr "Retour à la page d'accueil"
 msgid "Back to Login"
 msgstr "Retour à la Connexion"
 
+#. Label of the calendar_event_color_style (Select) field in DocType 'System
+#. Settings'
+msgid "Calendar Event Color Style"
+msgstr "Style de couleur des événements du calendrier"
+
+#. Label of the event_color_style (Select) field in DocType 'Calendar View'
+msgid "Event Color Style"
+msgstr "Style de couleur des événements"
+
+#. Description of the calendar_event_color_style (Select) field in DocType
+#. 'System Settings'
+msgid "How event colors are displayed in calendars: as a background color or as a colored border with a transparent background. Can be overridden in each Calendar View."
+msgstr "Affichage de la couleur des événements dans les calendriers : en couleur de fond ou en bordure colorée sur fond transparent. Peut être redéfini dans chaque Vue du calendrier."
+
+#. Description of the event_color_style (Select) field in DocType 'Calendar
+#. View'
+msgid "Display event colors as a background color or as a colored border with a transparent background. Leave empty to use the System Settings value."
+msgstr "Afficher la couleur des événements en couleur de fond ou en bordure colorée sur fond transparent. Laisser vide pour utiliser la valeur des Paramètres Système."
+
 #. Label of the bg_color (Select) field in DocType 'Desktop Icon'
 #. Label of the background_color (Color) field in DocType 'Number Card'
 #. Label of the background_color (Color) field in DocType 'Social Link

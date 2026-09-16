@@ -24,7 +24,8 @@
   "daily_maximum_time",
   "column_break_17",
   "display_event_time",
-  "display_event_end"
+  "display_event_end",
+  "event_color_style"
  ],
  "fields": [
   {
@@ -134,10 +135,17 @@
    "fieldname": "display_event_end",
    "fieldtype": "Check",
    "label": "Display Event End"
+  },
+  {
+   "description": "Display event colors as a background color or as a colored border with a transparent background. Leave empty to use the System Settings value.",
+   "fieldname": "event_color_style",
+   "fieldtype": "Select",
+   "label": "Event Color Style",
+   "options": "\nBackground\nBorder"
   }
  ],
  "links": [],
- "modified": "2024-03-23 16:01:29.668268",
+ "modified": "2026-09-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Calendar View",

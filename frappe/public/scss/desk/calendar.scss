@@ -25,7 +25,6 @@
 	}
 
 	.fc-event {
-		border: none !important;
 		border-radius: 4px;
 		margin: 1px 0;
 		padding: 2px 4px;
@@ -34,6 +33,19 @@
 		&:hover {
 			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 		}
+	}
+
+	// @dokos: the "Border" event color style (System Settings / Calendar View) keeps
+	// its border; the inline border-color is set in prepare_colors (calendar.js)
+	.fc-event:not(.fc-event--outlined) {
+		border: none !important;
+	}
+
+	.fc-daygrid-block-event.fc-event--outlined,
+	.fc-timegrid-event.fc-event--outlined,
+	.fc-timeline-event.fc-event--outlined {
+		border-width: 2px;
+		border-style: solid;
 	}
 
 	.fc-daygrid-event.wrapped-title .fc-event-title {

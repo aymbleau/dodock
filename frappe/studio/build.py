@@ -30,7 +30,7 @@ class StudioAppBuilder:
 		self.app_name = studio_app
 		self.is_standard = is_standard
 		self.frappe_app = frappe_app
-		self.components = set(DEFAULT_COMPONENTS)
+		self.components = set()
 		self.studio_component_blocks = {}
 		self.custom_vue_components: dict[str, str] = {}  # {ComponentName: absolute_path}
 		self.page_scripts: list[dict] = []  # [{page_name, file_path}]

@@ -858,9 +858,8 @@ def get_list_dashboard_data(
 	if cards:
 		cards = frappe.parse_json(cards)
 		for card in cards:
-			# @dokos: a card may sum its own field, e.g. the amount still due on unpaid invoices
-			if card.get("filters") or card.get("aggregate_field"):  # @dokos
-				card_filters = card.get("filters") or [[doctype, card["field"], "=", card["value"]]]  # @dokos
+			if card.get("filters") or card.get("aggregate_field"):
+				card_filters = card.get("filters") or [[doctype, card["field"], "=", card["value"]]]
 				# Merge global filters with card filters
 				combined_filters = []
 				if filters:
@@ -875,14 +874,14 @@ def get_list_dashboard_data(
 					combined_filters.append(card_filters)
 
 				# Get count and total for specific filters
-				card_fields = fields[1:]  # @dokos: COUNT and total
-				if card.get("aggregate_field"):  # @dokos
-					card_total = {aggregate_function: card["aggregate_field"], "as": "total"}  # @dokos
-					card_fields = [fields[1], card_total]  # @dokos
+				card_fields = fields[1:]  # COUNT and total
+				if card.get("aggregate_field"):
+					card_total = {aggregate_function: card["aggregate_field"], "as": "total"}
+					card_fields = [fields[1], card_total]
 				card_data = frappe.get_all(
 					doctype,
 					filters=combined_filters,
-					fields=card_fields,  # @dokos
+					fields=card_fields,
 				)
 				if card_data:
 					results[card.get("id") or card.get("value")] = card_data[0]

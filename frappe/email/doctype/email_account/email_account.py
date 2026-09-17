@@ -728,8 +728,24 @@ class EmailAccount(Document):
 					frappe.db.rollback()
 				else:
 					frappe.db.commit()
-			else:
-				frappe.db.commit()
+
+				# leave the folder behind this mail so the next pull retries it
+				continue
+
+			if mail.imap_folder:
+				sync_from_uid = cint(mail.uid) + 1
+				frappe.db.set_value(
+					"IMAP Folder",
+					{
+						"parent": self.name,
+						"folder_name": mail.imap_folder,
+						"sync_from_uid": ("<", sync_from_uid),
+					},
+					"sync_from_uid",
+					sync_from_uid,
+					update_modified=False,
+				)
+			frappe.db.commit()
 
 		# @dokos: only now that every mail has been through its own commit/rollback cycle is it
 		# safe to persist the sync bookkeeping — see flush_folder_sync_state().
@@ -744,7 +760,7 @@ class EmailAccount(Document):
 		if not hasattr(self, "_pending_folder_sync"):  # @dokos
 			self._pending_folder_sync = []
 
-		def process_mail(messages, append_to=None):
+		def process_mail(messages, append_to=None, imap_folder=None):
 			for index, message in enumerate(messages.get("latest_messages", [])):
 				uid = messages["uid_list"][index] if messages.get("uid_list") else None
 				seen_status = messages.get("seen_status", {}).get(uid)
@@ -757,6 +773,7 @@ class EmailAccount(Document):
 							frappe.safe_decode(uid),
 							seen_status,
 							append_to,
+							imap_folder,
 						)
 					)
 
@@ -777,13 +794,10 @@ class EmailAccount(Document):
 					for folder in self.imap_folder:
 						if email_server.select_imap_folder(folder.folder_name):
 							email_server.settings["uid_validity"] = folder.uidvalidity
-							# @dokos: IMAP UIDs are per-folder, so the fetch range must be built
-							# from this folder's own cursor rather than an account-wide UID floor.
+							email_server.settings["sync_from_uid"] = folder.sync_from_uid
 							email_server.settings["email_sync_rule"] = self.build_email_sync_rule(folder)
 							messages = email_server.get_messages(folder=f'"{folder.folder_name}"') or {}
-							process_mail(messages, folder.append_to)
-							# @dokos: staged, not written — receive() flushes it after the mail loop.
-							self._pending_folder_sync.append((folder, messages))
+							process_mail(messages, folder.append_to, folder.folder_name)
 				else:
 					# process the pop3 account
 					messages = email_server.get_messages() or {}
@@ -889,13 +903,8 @@ class EmailAccount(Document):
 			return "UNSEEN"
 
 		if self.email_sync_option == "ALL":
-			if folder is not None:
-				# @dokos: IMAP UIDs are scoped to a single folder, so each folder keeps its own
-				# incremental cursor. Using an account-wide MAX(uid) here would set an
-				# impossibly high floor for low-UID folders (e.g. a "Factures" folder next
-				# to a high-UID INBOX) and silently fetch nothing from them.
-				last_uid = cint(folder.last_synced_uid)
-				return f"UID {last_uid + 1}:*"
+			if folder and folder.sync_from_uid:
+				return f"UID {folder.sync_from_uid}:*"
 
 			max_uid = get_max_email_uid(self.name)
 			last_uid = max_uid + int(self.initial_sync_count or 100) if max_uid == 1 else "*"

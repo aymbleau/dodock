@@ -424,6 +424,17 @@ class TestDBUpdateSanityChecks(IntegrationTestCase):
 				with self.assertQueryCount(0, query_type=("alter",)):
 					frappe.reload_doctype(doctype, force=True)
 
+	@skipIf(
+		(frappe.conf.db_type == "sqlite"),
+		"Not for SQLite for now",
+	)
+	def test_generated_column_unique_index_survives_migrate(self):
+		# The queue's dedup_key is a generated column outside the DocType; schema sync must not
+		# treat its unique index as a stale field's and drop it on every migrate.
+		frappe.reload_doctype("Automation Trigger Queue", force=True)
+		with self.assertQueryCount(0, query_type=("alter",)):
+			frappe.reload_doctype("Automation Trigger Queue", force=True)
+
 
 def get_fieldtype_from_def(field_def):
 	fieldtuple = frappe.db.type_map.get(field_def.fieldtype, ("", 0))

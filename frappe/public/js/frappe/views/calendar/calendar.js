@@ -162,6 +162,15 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 frappe.views.get_event_color_style = (value) =>
 	value || frappe.boot.sysdefaults?.calendar_event_color_style || "Background";
 
+// @dokos: the "Border" style only outlines timed events; all-day events keep their
+// fill, an outline alone is too faint on a whole-day bar
+frappe.views.is_outlined_event = (style, d) => {
+	if (style !== "Border") return false;
+	// date-only boundaries render as all-day in FullCalendar even without allDay
+	const date_only = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+	return !(cint(d.allDay) || (date_only(d.start) && (!d.end || date_only(d.end))));
+};
+
 frappe.views.Calendar = class frappeCalendar {
 	/** @type {frappe.views.CalendarView} */
 	list_view = null;
@@ -682,7 +691,7 @@ frappe.views.Calendar = class frappeCalendar {
 		}
 
 		// @dokos: outline the event instead of filling it (see calendar.scss)
-		if (this.event_color_style === "Border") {
+		if (frappe.views.is_outlined_event(this.event_color_style, d)) {
 			d.borderColor = d.backgroundColor;
 			d.backgroundColor = "transparent";
 			d.textColor = "var(--text-color)";

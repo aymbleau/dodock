@@ -616,7 +616,7 @@ frappe.views.Planning = class frappePlanning {
 		}
 
 		// @dokos: outline the event instead of filling it (see calendar.scss)
-		if (this.event_color_style === "Border") {
+		if (frappe.views.is_outlined_event(this.event_color_style, d)) {
 			// the css class branch fills with an extra-light shade: outline with the full color
 			d.borderColor = color_name
 				? frappe.ui.color.get(color_name, "default")

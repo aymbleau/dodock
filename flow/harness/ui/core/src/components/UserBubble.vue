@@ -52,7 +52,8 @@
 				class="whitespace-pre-wrap break-words"
 				:class="expanded ? '' : 'line-clamp-[12]'"
 			>
-				{{ body }}
+				<span v-if="slash" class="text-ink-blue-6">{{ slash.prefix }}</span
+				>{{ slash ? slash.rest : body }}
 			</div>
 			<button
 				v-if="clampable"
@@ -110,6 +111,11 @@ const text = computed(() => userText(props.entry)); // full text, for copy
 const attachments = computed(() => userAttachments(props.entry));
 const split = computed(() => splitCodeRefs(text.value));
 const body = computed(() => split.value.body);
+// a skill command keeps the blue prefix it had in the composer
+const slash = computed(() => {
+	const match = body.value.match(/^\/skill:[^\s]+(?=\s|$)/);
+	return match ? { prefix: match[0], rest: body.value.slice(match[0].length) } : null;
+});
 // images stage as full previews on their own row; code refs and files share one row of chips
 const imageTiles = computed(() => attachments.value.filter((item) => previews.value[item.id]));
 const chips = computed(() => [

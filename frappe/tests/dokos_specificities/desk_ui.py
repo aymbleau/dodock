@@ -686,6 +686,23 @@ class TestDokosWebsiteBundleScss(FrappeTestCase):
 				"upstream code, and the next refactor removes it for real.",
 			)
 
+	def test_website_read_mode_keeps_fork_surface_declarations(self):
+		# @dokos: the #42926 port dropped upstream's heading-margin block from
+		# `.ql-editor.read-mode` and took the two neighbouring fork-only declarations with it.
+		match = re.search(r"^\.ql-editor\.read-mode\s*\{(.*?)^\}", self._website_index(), re.M | re.S)
+		self.assertIsNotNone(match, "@dokos: website/index.scss must keep its `.ql-editor.read-mode` rule.")
+		body = match.group(1)
+		for declaration in ("background-color: transparent;", "overflow: hidden;"):
+			line = next((ln for ln in body.splitlines() if declaration in ln), None)
+			self.assertIsNotNone(
+				line,
+				f"@dokos: website/index.scss `.ql-editor.read-mode` must keep `{declaration}` — "
+				"upstream has no such declaration, so ports drop it.",
+			)
+			self.assertIn(
+				"@dokos", line, f"@dokos: `{declaration}` in `.ql-editor.read-mode` must stay tagged."
+			)
+
 
 class TestDokosDeskBundleJs(FrappeTestCase):
 	"""@dokos: desk.bundle.js must keep its fork-only imports, and every import must resolve.

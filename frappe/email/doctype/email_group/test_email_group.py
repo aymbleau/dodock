@@ -1,6 +1,7 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 import json
+from unittest.mock import patch  # @dokos
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -66,6 +67,16 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
 		self.assertEqual(sorted(members), sorted(website_users))
+
+	def test_import_from_read_only_email_field(self):  # @dokos
+		"""The import picker offers any Email-option field, so a Read Only one must import too."""
+		email_field = frappe.get_meta("User").get_field("email")
+		email_group = frappe.get_doc({"doctype": "Email Group", "title": "Read Only Email"}).insert()
+
+		with patch.object(email_field, "fieldtype", "Read Only"):
+			email_group.import_from("User")
+
+		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": email_group.name}))
 
 	def test_reimport_removes_non_matching_members(self):  # @dokos
 		"""Re-importing with narrower filters should remove members that no longer match."""

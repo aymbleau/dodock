@@ -60,7 +60,8 @@ class EmailGroup(Document):
 			(
 				d.fieldname
 				for d in meta.fields
-				if d.fieldtype in ("Data", "Small Text", "Text", "Code") and d.options == "Email"
+				# @dokos: Read Only too, since onload offers every Email-option field (e.g. Customer.email_id)
+				if d.fieldtype in ("Data", "Small Text", "Text", "Code", "Read Only") and d.options == "Email"
 			),
 			None,
 		)

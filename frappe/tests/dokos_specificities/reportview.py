@@ -51,6 +51,30 @@ class TestDokosListDashboardData(FrappeTestCase):
 			"consumed by list_dashboard.js.",
 		)
 
+	def test_card_sums_its_own_aggregate_field(self):
+		from frappe.desk.reportview import get_list_dashboard_data
+
+		for retry in (2, 3):
+			frappe.get_doc(
+				doctype="Email Queue",
+				status="Not Sent",
+				reference_name="list-dashboard-card-test",
+				retry=retry,
+			).insert(ignore_permissions=True)
+
+		results = get_list_dashboard_data(
+			doctype="Email Queue",
+			group_by="status",
+			filters=[["Email Queue", "reference_name", "=", "list-dashboard-card-test"]],
+			cards=[{"field": "status", "value": "Not Sent", "aggregate_field": "retry"}],
+		)
+		self.assertEqual(
+			(results["Not Sent"]["count"], results["Not Sent"].get("total")),
+			(2, 5),
+			"@dokos: a card's own aggregate_field must be summed over its rows, e.g. the amount "
+			"due on the invoice list's Unpaid card.",
+		)
+
 
 class TestDokosBulkDeleteSuccessMessage(FrappeTestCase):
 	"""The bulk-delete success msgprint must stay translatable *and* translate the doctype name.

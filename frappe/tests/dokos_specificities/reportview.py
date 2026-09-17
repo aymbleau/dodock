@@ -51,6 +51,31 @@ class TestDokosListDashboardData(FrappeTestCase):
 			"consumed by list_dashboard.js.",
 		)
 
+	def test_card_sums_its_own_aggregate_field(self):
+		from frappe.desk.reportview import get_list_dashboard_data
+
+		for day, rate in (("2099-01-01", 2), ("2099-01-02", 3)):
+			frappe.get_doc(
+				doctype="Currency Exchange",
+				date=day,
+				from_currency="JPY",
+				to_currency="CHF",
+				exchange_rate=rate,
+			).insert()
+
+		results = get_list_dashboard_data(
+			doctype="Currency Exchange",
+			group_by="from_currency",
+			filters=[["Currency Exchange", "date", ">=", "2099-01-01"]],
+			cards=[{"field": "from_currency", "value": "JPY", "aggregate_field": "exchange_rate"}],
+		)
+		self.assertEqual(
+			(results["JPY"]["count"], results["JPY"].get("total")),
+			(2, 5),
+			"@dokos: a card's own aggregate_field must be summed over its rows, e.g. the amount "
+			"due on the invoice list's Unpaid card.",
+		)
+
 
 class TestDokosBulkDeleteSuccessMessage(FrappeTestCase):
 	"""The bulk-delete success msgprint must stay translatable *and* translate the doctype name.

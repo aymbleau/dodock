@@ -969,6 +969,11 @@ Website bundle (website/index.scss — the website twin of the two aggregators a
   `@import "../desk/toast"`. Nothing broke and every test still passed — only the tag was
   lost, which is how a specificity really dies: the next refactor sees an upstream-looking
   line and removes it. A presence-only assertion passes both ways, so assert the marker.
+- website/index.scss `.ql-editor.read-mode` carries `background-color: transparent` and     -> HERE (TestDokosWebsiteBundleScss)
+  `overflow: hidden`, both `// @dokos` (origin 5de3acc0e37); upstream has neither. The
+  text-editor typography port (#42926) deleted upstream's heading-margin block inside that
+  rule and took the two adjacent fork declarations with it (Mode A, silent: SCSS still
+  compiles, web pages just lose the transparent surface / content clipping). Restored.
 
 Contacts (Address portal web list)
 - get_address_list appends a `disabled = 0` filter so the portal Address list never        -> HERE (TestDokosAddressListHidesDisabled)

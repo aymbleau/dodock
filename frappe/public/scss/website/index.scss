@@ -36,6 +36,10 @@
 .ql-editor.read-mode {
 	padding: 0;
 	line-height: 1.6;
+	// @dokos: web-rendered rich text keeps a transparent surface and clips its content
+	// (origin 5de3acc0e37) — upstream has neither declaration, so ports drop them.
+	background-color: transparent; // @dokos
+	overflow: hidden; // @dokos
 }
 
 .container {

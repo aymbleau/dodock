@@ -113,6 +113,14 @@ frappe.ui.ListDashboard = class ListDashboard {
 				value.innerText = status_data.count || 0;
 			}
 
+			if (card_settings.description) {
+				const info_icon = document.createElement("span");
+				info_icon.classList.add("card-info");
+				info_icon.title = card_settings.description;
+				info_icon.innerHTML = frappe.utils.icon("info", "xs");
+				value.appendChild(info_icon);
+			}
+
 			text_content.appendChild(label);
 			text_content.appendChild(value);
 

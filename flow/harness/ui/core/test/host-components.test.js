@@ -136,20 +136,6 @@ test("host argument components preserve approval titles and actions", async (t) 
 });
 
 test("the ask-for-changes field takes focus when it opens", async (t) => {
-	const flow = { options: {}, state: { conversation: {} }, answerApproval() {} };
-	const { el } = mount(
-		t,
-		ApprovalCard,
-		{ seq: 1, calls: [{ id: "c1", name: "bash", args: { command: "pwd" } }] },
-		flow
-	);
-	[...el.querySelectorAll("button")].find((b) => b.textContent === "Ask for changes").click();
-	await nextTick();
-	await nextTick();
-	assert.equal(document.activeElement, el.querySelector("textarea"));
-});
-
-test("the ask-for-changes field takes focus when it opens", async (t) => {
 	const flow = { options: {}, answerApproval() {} };
 	const { el } = mount(
 		t,
@@ -463,6 +449,54 @@ test("the composer toolbar defaults to the model button and takes a host's picke
 	await nextTick();
 	assert.equal(host.el.querySelector("[role=menuitem]"), null);
 	assert.ok(host.el.querySelector("[data-stub=ModelPalette]"));
+});
+
+test("the composer shows a pending batch one call at a time, above the box", async (t) => {
+	const pending = {
+		seq: 4,
+		calls: [
+			{ id: "c1", name: "bash", args: { command: "pwd" } },
+			{ id: "c2", name: "write", args: { path: "a.txt", content: "hi" } },
+		],
+		answers: {},
+	};
+	const flow = {
+		options: { requireCwd: false, maxAttachments: 10, skillsEnabled: false },
+		state: reactive({
+			prefs: { mode: "ask" },
+			sessionId: "s1",
+			session: null,
+			models: [],
+			codeRefs: [],
+			queued: [],
+			skills: [],
+			conversation: { pendingApproval: pending },
+			draft: null,
+		}),
+		answerApproval: (id, answer) =>
+			(flow.state.conversation.pendingApproval.answers[id] = answer),
+	};
+	const { el } = mount(t, Composer, { commands: [], mentions: false }, flow);
+	const approve = () =>
+		[...el.querySelectorAll("button")].find((button) => button.textContent === "Approve");
+	assert.ok(el.textContent.includes("Run this command?"));
+	assert.ok(!el.textContent.includes("Write a.txt?"));
+	assert.ok(el.textContent.includes("1 of 2"));
+	assert.ok(
+		approve().compareDocumentPosition(el.querySelector("fieldset")) &
+			Node.DOCUMENT_POSITION_FOLLOWING
+	);
+
+	approve().click();
+	await nextTick();
+	assert.ok(!el.textContent.includes("Run this command?"));
+	assert.ok(el.textContent.includes("Write a.txt?"));
+	assert.ok(el.textContent.includes("2 of 2"));
+
+	approve().click();
+	await nextTick();
+	assert.equal(approve(), undefined);
+	assert.ok(!el.textContent.includes("Write a.txt?"));
 });
 
 test("the composer shows a pending batch one call at a time, above the box", async (t) => {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-14 03:10+0000\n"
+"POT-Creation-Date: 2026-09-17 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -2416,7 +2416,7 @@ msgstr "Ajoute un champ personnalisé à un type de document"
 
 #. Label of a Desktop Icon
 #: frappe/desktop_icon/administration.json
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:632
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:624
 msgid "Administration"
 msgstr "Administration"
 
@@ -2631,11 +2631,11 @@ msgstr "Tous"
 
 #. Label of the all_day (Check) field in DocType 'Event'
 #: frappe/desk/doctype/event/event.json
-#: frappe/desk/doctype/event/event.py:532
+#: frappe/desk/doctype/event/event.py:536
 #: frappe/desk/doctype/event/templates/event_row.html:38
 #: frappe/public/js/frappe/ui/notifications/notifications.js:541
 #: frappe/public/js/frappe/ui/web_calendar.js:225
-#: frappe/public/js/frappe/views/calendar/calendar.js:518
+#: frappe/public/js/frappe/views/calendar/calendar.js:524
 msgid "All Day"
 msgstr "Journée"
 
@@ -2648,7 +2648,7 @@ msgstr "Champ pour toute la journée"
 msgid "All Days"
 msgstr "Tous les jours"
 
-#: frappe/desk/doctype/event/event.py:390
+#: frappe/desk/doctype/event/event.py:394
 msgid "All Events"
 msgstr "Tous les événements"
 
@@ -3992,7 +3992,7 @@ msgstr "Connection au bac QZ en cours"
 msgid "Attempting to launch QZ Tray..."
 msgstr "Démarrage du bac QZ en cours"
 
-#: frappe/desk/doctype/event/event.py:455
+#: frappe/desk/doctype/event/event.py:459
 msgid "Attendee not found in this event."
 msgstr "Participant introuvable dans cet événement."
 
@@ -4497,24 +4497,15 @@ msgstr "Retour à la page d'accueil"
 msgid "Back to Login"
 msgstr "Retour à la Connexion"
 
-#. Label of the calendar_event_color_style (Select) field in DocType 'System
-#. Settings'
-msgid "Calendar Event Color Style"
-msgstr "Style de couleur des événements du calendrier"
-
-#. Label of the event_color_style (Select) field in DocType 'Calendar View'
-msgid "Event Color Style"
-msgstr "Style de couleur des événements"
-
-#. Description of the calendar_event_color_style (Select) field in DocType
+#. Option for the 'Calendar Event Color Style' (Select) field in DocType
 #. 'System Settings'
-msgid "How event colors are displayed in calendars: as a background color or as a colored border with a transparent background. Can be overridden in each Calendar View."
-msgstr "Affichage de la couleur des événements dans les calendriers : en couleur de fond ou en bordure colorée sur fond transparent. Peut être redéfini dans chaque Vue du calendrier."
-
-#. Description of the event_color_style (Select) field in DocType 'Calendar
-#. View'
-msgid "Display event colors as a background color or as a colored border with a transparent background. Leave empty to use the System Settings value."
-msgstr "Afficher la couleur des événements en couleur de fond ou en bordure colorée sur fond transparent. Laisser vide pour utiliser la valeur des Paramètres Système."
+#. Default value of the calendar_event_color_style (Select) field in DocType
+#. 'System Settings'
+#. Option for the 'Event Color Style' (Select) field in DocType 'Calendar View'
+#: frappe/core/doctype/system_settings/system_settings.json
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+msgid "Background"
+msgstr "Arrière-plan"
 
 #. Label of the bg_color (Select) field in DocType 'Desktop Icon'
 #. Label of the background_color (Color) field in DocType 'Number Card'
@@ -4870,6 +4861,14 @@ msgstr "Mettre en évidence"
 msgctxt "Text"
 msgid "Bold"
 msgstr "Gras"
+
+#. Option for the 'Calendar Event Color Style' (Select) field in DocType
+#. 'System Settings'
+#. Option for the 'Event Color Style' (Select) field in DocType 'Calendar View'
+#: frappe/core/doctype/system_settings/system_settings.json
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+msgid "Border"
+msgstr "Bordure"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -5257,6 +5256,12 @@ msgstr "Cache Effacé"
 #: frappe/public/js/frappe/list/base_list.js:239
 msgid "Calendar"
 msgstr "Calendrier"
+
+#. Label of the calendar_event_color_style (Select) field in DocType 'System
+#. Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "Calendar Event Color Style"
+msgstr "Style de couleur des événements du calendrier"
 
 #. Label of the calendar_name (Data) field in DocType 'Google Calendar'
 #: frappe/integrations/doctype/google_calendar/google_calendar.json
@@ -6398,7 +6403,7 @@ msgstr "Script client"
 #: frappe/desk/doctype/todo/todo.js:23
 #: frappe/public/js/frappe/form/form_tour.js:17
 #: frappe/public/js/frappe/ui/messages.js:263
-#: frappe/public/js/frappe/views/calendar/event_popup.js:192
+#: frappe/public/js/frappe/views/calendar/event_popup.js:198
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:144
 #: frappe/website/js/bootstrap-4.js:39
 msgid "Close"
@@ -7600,7 +7605,7 @@ msgstr "Créer un Nouveau Format"
 msgid "Create a Reminder"
 msgstr "Créer un rappel"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:617
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:609
 msgid "Create a new ..."
 msgstr "Créer un nouveau ..."
 
@@ -8221,7 +8226,7 @@ msgstr "Quotidien"
 msgid "Daily Event Digest is sent for Calendar Events where reminders are set."
 msgstr "Ce récapitulatif quotidien est envoyé pour les événements pour lequel le rappel par email est activé."
 
-#: frappe/desk/doctype/event/event.py:143
+#: frappe/desk/doctype/event/event.py:147
 msgid "Daily Events should finish on the Same Day."
 msgstr "Les événements quotidien doivent se terminer le même jour"
 
@@ -8289,7 +8294,7 @@ msgstr "Thème sombre"
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/list/base_list.js:236
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:642
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:634
 #: frappe/public/js/frappe/utils/utils.js:1033
 #: frappe/workspace_sidebar/build.json
 msgid "Dashboard"
@@ -8574,8 +8579,8 @@ msgstr "Date/Heure"
 #: frappe/automation/doctype/assignment_rule_day/assignment_rule_day.json
 #: frappe/automation/doctype/auto_repeat_day/auto_repeat_day.json
 #: frappe/public/js/frappe/ui/web_calendar.js:209
-#: frappe/public/js/frappe/views/calendar/calendar.js:515
-#: frappe/public/js/frappe/views/planning/planning_view.js:458
+#: frappe/public/js/frappe/views/calendar/calendar.js:521
+#: frappe/public/js/frappe/views/planning/planning_view.js:460
 msgid "Day"
 msgstr "Jour"
 
@@ -8909,7 +8914,7 @@ msgstr "Différé"
 #: frappe/public/js/frappe/form/grid_row_form.js:62
 #: frappe/public/js/frappe/form/toolbar.js:514
 #: frappe/public/js/frappe/ui/dynamic_links_cards.js:172
-#: frappe/public/js/frappe/views/calendar/event_popup.js:195
+#: frappe/public/js/frappe/views/calendar/event_popup.js:201
 #: frappe/public/js/frappe/views/reports/report_view.js:1880
 #: frappe/public/js/frappe/views/treeview.js:366
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:162
@@ -9328,7 +9333,7 @@ msgstr "Bureau"
 
 #. Name of a DocType
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:637
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:629
 msgid "Desktop Icon"
 msgstr "Icône du Bureau"
 
@@ -9661,6 +9666,12 @@ msgstr "Afficher le numéro de téléphone"
 #: frappe/website/web_template/organization_chart/organization_chart.json
 msgid "Display Website"
 msgstr "Afficher le site web"
+
+#. Description of the 'Event Color Style' (Select) field in DocType 'Calendar
+#. View'
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+msgid "Display event colors as a background color or as a colored border with a transparent background. Leave empty to use the System Settings value."
+msgstr "Afficher la couleur des événements en couleur de fond ou en bordure colorée sur fond transparent. Laisser vide pour utiliser la valeur des Paramètres Système."
 
 #. Label of the login_required (Check) field in DocType 'Top Bar Item'
 #: frappe/website/doctype/top_bar_item/top_bar_item.json
@@ -10722,7 +10733,7 @@ msgstr "ESC"
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
 #: frappe/public/js/frappe/form/toolbar.js:216
 #: frappe/public/js/frappe/form/toolbar.js:866
-#: frappe/public/js/frappe/views/calendar/event_popup.js:206
+#: frappe/public/js/frappe/views/calendar/event_popup.js:212
 #: frappe/public/js/frappe/views/reports/query_report.js:939
 #: frappe/public/js/frappe/views/reports/query_report.js:1970
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/index.js:77
@@ -12013,6 +12024,11 @@ msgstr "Événement"
 msgid "Event Category"
 msgstr "Catégorie d'événement"
 
+#. Label of the event_color_style (Select) field in DocType 'Calendar View'
+#: frappe/desk/doctype/calendar_view/calendar_view.json
+msgid "Event Color Style"
+msgstr "Style de couleur des événements"
+
 #. Label of the event_frequency (Select) field in DocType 'Server Script'
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Event Frequency"
@@ -12066,7 +12082,7 @@ msgstr "Type d'Événement"
 msgid "Event category"
 msgstr "Catégorie d'événement"
 
-#: frappe/desk/doctype/event/event.py:787
+#: frappe/desk/doctype/event/event.py:843
 msgid "Event deleted from Google Calendar."
 msgstr "Événement supprimé de Google Agenda."
 
@@ -12086,7 +12102,7 @@ msgstr "Type d'évenement"
 msgid "Events"
 msgstr "Événements"
 
-#: frappe/desk/doctype/event/event.py:541
+#: frappe/desk/doctype/event/event.py:545
 msgid "Events in Today's Calendar"
 msgstr "Evénements du jour"
 
@@ -13298,13 +13314,13 @@ msgstr "Les filtres seront accessibles via <code>filtres</code>. <br><br>Envoyez
 msgid "Filters:"
 msgstr "Filtres:"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:652
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:644
 #, python-brace-format
 msgid "Find '{0}' in ... "
 msgstr "Rechercher '{0}' dans ..."
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:433
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:435
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:428
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:430
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:164
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:167
 #, python-brace-format
@@ -14112,7 +14128,7 @@ msgstr "Générer des clés"
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:492
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:487
 msgid "Generate Random Password"
 msgstr "Générer un mot de passe aléatoire"
 
@@ -14289,7 +14305,7 @@ msgstr "Aller"
 msgid "Go Back"
 msgstr "Retour"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:242
+#: frappe/public/js/frappe/views/calendar/calendar.js:248
 msgid "Go To"
 msgstr "Aller à"
 
@@ -14389,7 +14405,7 @@ msgstr "Anonymisation des IP Google Analytics"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: frappe/desk/doctype/event/event.py:798
+#: frappe/desk/doctype/event/event.py:854
 #, python-brace-format
 msgid "Google Calendar - Cancelled occurrence {0} has no usable start"
 msgstr "Google Calendar - L'occurrence annulée {0} n'a pas d'heure de début utilisable"
@@ -14409,7 +14425,7 @@ msgstr "Google Agenda - Impossible de récupérer l'événement depuis Google Ag
 msgid "Google Calendar - Could not find Calendar for {0}, error code {1}."
 msgstr "Google Agenda - Impossible de trouver le calendrier pour {0}, code d'erreur {1}."
 
-#: frappe/desk/doctype/event/event.py:838
+#: frappe/desk/doctype/event/event.py:894
 #, python-brace-format
 msgid "Google Calendar - Could not locate occurrence {0} of {1}"
 msgstr "Google Calendar - Impossible de localiser l'occurrence {0} de {1}"
@@ -14434,7 +14450,7 @@ msgstr "Google Calendar - La réconciliation a été reportée pour {0}"
 msgid "Google Calendar - Reconciliation batch full for {0}"
 msgstr "Google Calendar - Lot de réconciliation plein pour {0}"
 
-#: frappe/desk/doctype/event/event.py:749
+#: frappe/desk/doctype/event/event.py:805
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
@@ -14657,7 +14673,7 @@ msgstr "Group By doit être une chaîne"
 msgid "Group Object Class"
 msgstr "Classe d'objets de groupe"
 
-#: frappe/public/js/frappe/views/planning/planning_view.js:195
+#: frappe/public/js/frappe/views/planning/planning_view.js:196
 msgid "Group Planning By"
 msgstr "Grouper les planning par"
 
@@ -15212,8 +15228,8 @@ msgstr "Masquer la barre latérale, le menu et les commentaires"
 msgid "Hide Standard Menu"
 msgstr "Masquer le Menu Standard"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:278
-#: frappe/public/js/frappe/views/planning/planning_view.js:313
+#: frappe/public/js/frappe/views/calendar/calendar.js:284
+#: frappe/public/js/frappe/views/planning/planning_view.js:315
 msgid "Hide Weekends"
 msgstr "Masquer les week-ends"
 
@@ -15280,10 +15296,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2472
-#: frappe/tests/test_dokos_specificities.py:2490
-#: frappe/tests/test_dokos_specificities.py:2494
-#: frappe/tests/test_dokos_specificities.py:2510
+#: frappe/tests/test_dokos_specificities.py:2483
+#: frappe/tests/test_dokos_specificities.py:2501
+#: frappe/tests/test_dokos_specificities.py:2505
+#: frappe/tests/test_dokos_specificities.py:2521
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -15354,6 +15370,12 @@ msgstr "Limite horaire d'envoi de liens de réinitialisation de mot de passe"
 msgctxt "Duration"
 msgid "Hours"
 msgstr "Heures"
+
+#. Description of the 'Calendar Event Color Style' (Select) field in DocType
+#. 'System Settings'
+#: frappe/core/doctype/system_settings/system_settings.json
+msgid "How event colors are displayed in calendars: as a background color or as a colored border with a transparent background. Can be overridden in each Calendar View."
+msgstr "Affichage de la couleur des événements dans les calendriers : en couleur de fond ou en bordure colorée sur fond transparent. Peut être redéfini dans chaque Vue du calendrier."
 
 #. Description of the 'Number Format' (Select) field in DocType 'Currency'
 #: frappe/geo/doctype/currency/currency.json
@@ -18863,7 +18885,7 @@ msgstr "Liste des correctifs exécutés"
 msgid "List setting message"
 msgstr "Message des paramètres de la liste"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:622
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:614
 msgid "Lists"
 msgstr "Listes"
 
@@ -20170,8 +20192,8 @@ msgstr "Monospace"
 
 #: frappe/public/js/frappe/ui/naming_series.js:100
 #: frappe/public/js/frappe/ui/web_calendar.js:207
-#: frappe/public/js/frappe/views/calendar/calendar.js:513
-#: frappe/public/js/frappe/views/planning/planning_view.js:456
+#: frappe/public/js/frappe/views/calendar/calendar.js:519
+#: frappe/public/js/frappe/views/planning/planning_view.js:458
 msgid "Month"
 msgstr "Mois"
 
@@ -21194,7 +21216,7 @@ msgstr "Aucun rôle attribué"
 msgid "No Select Field Found"
 msgstr "Aucun champ de sélection n'a été trouvé"
 
-#: frappe/desk/doctype/event/event.py:756
+#: frappe/desk/doctype/event/event.py:812
 msgid "No Subject"
 msgstr "Aucun sujet"
 
@@ -21524,7 +21546,7 @@ msgstr "Nombre non négatif"
 #. Option for the 'Token Endpoint Auth Method' (Select) field in DocType 'OAuth
 #. Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
-#: frappe/public/js/frappe/views/planning/planning_view.js:379
+#: frappe/public/js/frappe/views/planning/planning_view.js:381
 msgid "None"
 msgstr "Aucun"
 
@@ -22211,7 +22233,7 @@ msgstr "L'espace réservé OTP doit être défini comme <code>{{ otp }}</code> "
 msgid "OTP setup using OTP App was not completed. Please contact Administrator."
 msgstr "Le paramétrage OTP n'est pas terminé. Veuillez contacter l'Administrateur."
 
-#: frappe/desk/doctype/event/event.py:824
+#: frappe/desk/doctype/event/event.py:880
 #, python-brace-format
 msgid "Occurrence of {0} deleted from Google Calendar."
 msgstr "Occurrence de {0} supprimée de Google Calendar."
@@ -22652,16 +22674,16 @@ msgstr "Ouvrez votre application d'authentification sur votre téléphone portab
 
 #: frappe/desk/doctype/todo/todo_list.js:17
 #: frappe/public/js/frappe/form/templates/form_links.html:38
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:339
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:340
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:351
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:352
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:362
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:363
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:375
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:376
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:397
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:398
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:331
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:332
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:343
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:344
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:354
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:355
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:367
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:368
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:389
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:390
 #, python-brace-format
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
@@ -23423,7 +23445,7 @@ msgstr "Les mots de passe ne correspondent pas"
 msgid "Past Event"
 msgstr "Événement passé"
 
-#: frappe/desk/doctype/event/event.py:431
+#: frappe/desk/doctype/event/event.py:435
 msgid "Past Events"
 msgstr "Événements passés"
 
@@ -24696,7 +24718,7 @@ msgstr "La clé primaire du type de document {0} ne peut pas être modifiée car
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/form/toolbar.js:471
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/calendar/calendar.js:223
+#: frappe/public/js/frappe/views/calendar/calendar.js:229
 #: frappe/public/js/frappe/views/reports/query_report.js:1976
 #: frappe/public/js/frappe/views/reports/report_view.js:1659
 #: frappe/public/js/frappe/views/treeview.js:561
@@ -25692,7 +25714,7 @@ msgstr "Couleurs récentes"
 msgid "Recent years are easy to guess."
 msgstr "Les dernières années sont faciles à deviner."
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:612
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:604
 msgid "Recents"
 msgstr "Récents"
 
@@ -26670,8 +26692,8 @@ msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Les rapports avec plus de 10 colonnes sont plus lisibles en format paysage"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:312
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:313
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:304
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:305
 #, python-brace-format
 msgid "Report {0}"
 msgstr "Rapport {0}"
@@ -26699,7 +26721,7 @@ msgstr "Rapport : {0}"
 #. Label of the prepared_report_section (Section Break) field in DocType
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:627
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:619
 msgid "Reports"
 msgstr "Rapports"
 
@@ -27047,8 +27069,8 @@ msgctxt "Title of message showing restrictions in list view"
 msgid "Restrictions"
 msgstr "Restrictions"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:480
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:495
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:475
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:490
 msgid "Result"
 msgstr "Résultat"
 
@@ -28079,8 +28101,8 @@ msgstr "Rechercher des pays..."
 msgid "Search for icons..."
 msgstr "Rechercher des icônes..."
 
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:389
 #: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:394
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:399
 #, python-brace-format
 msgid "Search for {0}"
 msgstr "Chercher {0}"
@@ -28482,7 +28504,7 @@ msgstr "Sélectionner le Type de Fichier"
 msgid "Select Filters"
 msgstr "Sélectionner des filtres"
 
-#: frappe/desk/doctype/event/event.py:146
+#: frappe/desk/doctype/event/event.py:150
 msgid "Select Google Calendar to which event should be synced."
 msgstr "Sélectionnez l'agenda Google avec lequel synchroniser cet événement."
 
@@ -28637,8 +28659,8 @@ msgctxt "Description of a list view shortcut"
 msgid "Select multiple list items"
 msgstr "Sélectionner plusieurs éléments de la liste"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:259
-#: frappe/public/js/frappe/views/planning/planning_view.js:296
+#: frappe/public/js/frappe/views/calendar/calendar.js:265
+#: frappe/public/js/frappe/views/planning/planning_view.js:298
 msgid "Select or drag across time slots to create a new event."
 msgstr "Sélectionner ou glisser sur des intervalles de temps pour créer un nouvel événement."
 
@@ -29440,7 +29462,7 @@ msgstr "Paramètres de la page À Propos"
 #. Option for the 'Show in Module Section' (Select) field in DocType 'DocType'
 #. Label of a Card Break in the Website Workspace
 #: frappe/core/doctype/doctype/doctype.json
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:647
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:639
 #: frappe/website/workspace/website/website.json
 msgid "Setup"
 msgstr "Configuration"
@@ -29811,8 +29833,8 @@ msgstr "Afficher les valeurs sur le graphique"
 msgid "Show Warnings"
 msgstr "Afficher les avertissements"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:278
-#: frappe/public/js/frappe/views/planning/planning_view.js:313
+#: frappe/public/js/frappe/views/calendar/calendar.js:284
+#: frappe/public/js/frappe/views/planning/planning_view.js:315
 msgid "Show Weekends"
 msgstr "Afficher les week-ends"
 
@@ -32752,7 +32774,7 @@ msgctxt "Event Recurrence"
 msgid "This event and all following events"
 msgstr "Cet événement et tous les suivants"
 
-#: frappe/desk/doctype/event/event.py:367
+#: frappe/desk/doctype/event/event.py:371
 msgid "This event is not publicly available"
 msgstr "Cet événement n'est pas public"
 
@@ -33465,9 +33487,9 @@ msgstr "Date d'échéance"
 #: frappe/public/js/frappe/form/controls/date.js:70
 #: frappe/public/js/frappe/ui/filters/filter.js:795
 #: frappe/public/js/frappe/ui/web_calendar.js:206
-#: frappe/public/js/frappe/views/calendar/calendar.js:512
+#: frappe/public/js/frappe/views/calendar/calendar.js:518
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:240
-#: frappe/public/js/frappe/views/planning/planning_view.js:455
+#: frappe/public/js/frappe/views/planning/planning_view.js:457
 msgid "Today"
 msgstr "Aujourd'hui"
 
@@ -34254,8 +34276,8 @@ msgstr "Impossible d'envoyer un email car il n'y a pas de compte email permmetta
 msgid "Unable to send new password notification"
 msgstr "Impossible d'envoyer une notification de nouveau mot de passe"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:677
-#: frappe/public/js/frappe/views/planning/planning_view.js:665
+#: frappe/public/js/frappe/views/calendar/calendar.js:716
+#: frappe/public/js/frappe/views/planning/planning_view.js:678
 msgid "Unable to update event"
 msgstr "Impossible de mettre à jour l'événement"
 
@@ -34460,11 +34482,11 @@ msgstr "{0} fichiers décompressés"
 msgid "Unzipping files..."
 msgstr "Décompression des fichiers..."
 
-#: frappe/desk/doctype/event/event.py:348
+#: frappe/desk/doctype/event/event.py:352
 msgid "Upcoming Events"
 msgstr "Evénements à venir"
 
-#: frappe/desk/doctype/event/event.py:536
+#: frappe/desk/doctype/event/event.py:540
 msgid "Upcoming Events for Today"
 msgstr "Événements du jour"
 
@@ -35511,7 +35533,7 @@ msgid "Version Updated"
 msgstr "Application mise à jour"
 
 #: frappe/public/js/frappe/ui/web_calendar.js:210
-#: frappe/public/js/frappe/views/planning/planning_view.js:459
+#: frappe/public/js/frappe/views/planning/planning_view.js:461
 msgid "Vertical"
 msgstr "Vertical"
 
@@ -36176,8 +36198,8 @@ msgid "Wednesday"
 msgstr "Mercredi"
 
 #: frappe/public/js/frappe/ui/web_calendar.js:208
-#: frappe/public/js/frappe/views/calendar/calendar.js:514
-#: frappe/public/js/frappe/views/planning/planning_view.js:457
+#: frappe/public/js/frappe/views/calendar/calendar.js:520
+#: frappe/public/js/frappe/views/planning/planning_view.js:459
 msgid "Week"
 msgstr "Semaine"
 
@@ -36889,7 +36911,7 @@ msgstr "Vous n'êtes pas autorisé à imprimer ce rapport"
 msgid "You are not allowed to send emails related to this document"
 msgstr "Vous n'êtes pas autorisé à envoyer un email en relation avec ce document"
 
-#: frappe/desk/doctype/event/event.py:443
+#: frappe/desk/doctype/event/event.py:447
 msgid "You are not allowed to update attendance for another user."
 msgstr "Vous n'êtes pas autorisé à mettre à jour la présence pour un autre utilisateur."
 
@@ -36897,7 +36919,7 @@ msgstr "Vous n'êtes pas autorisé à mettre à jour la présence pour un autre 
 msgid "You are not allowed to update this Web Form Document"
 msgstr "Vous n'êtes pas autorisé à mettre à jour ce formulaire Web"
 
-#: frappe/desk/doctype/event/event.py:566
+#: frappe/desk/doctype/event/event.py:633
 msgid "You are not allowed to view events for another user."
 msgstr "Vous n'êtes pas autorisé à consulter les événements d'un autre utilisateur."
 
@@ -37660,7 +37682,7 @@ msgstr "par le rôle"
 msgid "cProfile Output"
 msgstr "Résultat CProfile"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:348
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:340
 msgid "calendar"
 msgstr "calendrier"
 
@@ -37946,7 +37968,7 @@ msgstr "https://docs.frappe.io/framework"
 msgid "https://frappemail.com"
 msgstr "https://frappemail.com"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:359
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:351
 msgid "hub"
 msgstr "hub"
 
@@ -38545,8 +38567,8 @@ msgstr "{0} ({1}) (1 ligne obligatoire)"
 msgid "{0} ({1}) - {2}%"
 msgstr "{0} ({1}) - {2}%"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:471
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:475
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:466
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:470
 #, python-brace-format
 msgid "{0} = {1}"
 msgstr "{0} = {1}"
@@ -38562,8 +38584,8 @@ msgid "{0} Chart"
 msgstr "Graphique : {0}"
 
 #: frappe/core/page/dashboard_view/dashboard_view.js:67
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:419
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:420
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:411
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:412
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:13
 #, python-brace-format
 msgid "{0} Dashboard"
@@ -39812,7 +39834,7 @@ msgstr "{0} : nom du champ ne peut pas prendre la valeur d'un mot clé réservé
 #: frappe/contacts/doctype/contact/contact.js:94
 #: frappe/desk/doctype/summary_card/summary_card.js:60
 #: frappe/public/js/frappe/list/list_view.js:1167
-#: frappe/public/js/frappe/views/calendar/event_popup.js:308
+#: frappe/public/js/frappe/views/calendar/event_popup.js:316
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/components/section.js:141
 #: frappe/website/doctype/website_settings/website_settings.py:85
 #, python-brace-format

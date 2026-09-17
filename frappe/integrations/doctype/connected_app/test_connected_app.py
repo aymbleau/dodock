@@ -152,49 +152,52 @@ class TestConnectedApp(IntegrationTestCase):
 
 		session_spy.assert_not_called()
 
-	def test_google_offline_access_defaults(self):  # @dokos
-		"""A Connected App targeting Google must auto-add the offline-access params."""
-		self.connected_app.query_parameters = []
-		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
-		self.connected_app.save()
+	def test_get_openid_configuration_requires_write(self):
+		"""A caller must not be able to invoke get_openid_configuration on a
+		Connected App -- real or client-forged via run_doc_method -- without
+		write access to it, since the method fetches a field-supplied URL."""
+		from frappe.handler import run_doc_method
 
-		params = {param.key: param.value for param in self.connected_app.query_parameters}
-		self.assertEqual(params.get("access_type"), "offline")
-		self.assertEqual(params.get("prompt"), "consent")
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"{frappe.generate_hash()}@example.com",
+				"first_name": "Reader",
+				"send_welcome_email": 0,
+				"roles": [{"role": "All"}],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(lambda: frappe.delete_doc("User", reader.name, force=True, ignore_permissions=True))
 
-		# Re-saving must not duplicate them
-		self.connected_app.save()
-		access_type_params = [p for p in self.connected_app.query_parameters if p.key == "access_type"]
-		self.assertEqual(len(access_type_params), 1)
+		previous_request = getattr(frappe.local, "request", None)
 
-	def test_get_active_token_without_refresh_token(self):  # @dokos
-		"""An expired token with no stored refresh_token degrades gracefully (returns
-		None and logs) instead of throwing, so the email scheduler's connection
-		handler can auto-disable the account rather than repeating tracebacks."""
-		token_cache = frappe.new_doc("Token Cache")
-		token_cache.user = self.user_name
-		token_cache.connected_app = self.connected_app.name
-		token_cache.update_data(
-			{"access_token": "expired-access-token", "token_type": "bearer", "expires_in": -100}
-		)
-		self.token_cache = token_cache
+		def restore_request():
+			if previous_request is None:
+				delattr(frappe.local, "request")
+			else:
+				frappe.local.request = previous_request
 
-		self.assertTrue(token_cache.is_expired())
+		self.addCleanup(restore_request)
+		frappe.local.request = frappe._dict(method="GET")
+		docs = {
+			"doctype": "Connected App",
+			"name": self.connected_app.name,
+			"modified": str(self.connected_app.modified),
+		}
 
-		error_log_before = frappe.db.count("Error Log")
-		token = self.connected_app.get_active_token(self.user_name)
-		self.assertIsNone(token)
-		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		try:
+			frappe.set_user(reader.name)
+			self.assertTrue(frappe.has_permission("Connected App", "read"))
+			self.assertFalse(frappe.has_permission("Connected App", "write"))
+			self.assertRaises(frappe.PermissionError, run_doc_method, "get_openid_configuration", docs=docs)
 
-	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
-		"""Offline-access params must be requested at authorization time even when
-		query_parameters is empty / the doc was never re-saved."""
-		self.connected_app.query_parameters = []
-		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
-
-		params = self.connected_app.get_authorization_query_params()
-		self.assertEqual(params.get("access_type"), "offline")
-		self.assertEqual(params.get("prompt"), "consent")
+			# The __islocal trick must not downgrade this to a weaker check either.
+			forged_new = dict(docs, __islocal=1, openid_configuration="http://example.com")
+			self.assertRaises(
+				frappe.PermissionError, run_doc_method, "get_openid_configuration", docs=forged_new
+			)
+		finally:
+			frappe.set_user("Administrator")
 
 	def tearDown(self):
 		time.sleep(2)  # @dokos

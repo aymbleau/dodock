@@ -68,6 +68,26 @@ class TestEmailGroup(IntegrationTestCase):
 		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
 		self.assertEqual(sorted(members), sorted(website_users))
 
+	def test_auto_update_continues_past_a_broken_group(self):  # @dokos
+		"""One group with an unusable import source must not block the other groups."""
+		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
+
+		broken_group = frappe.get_doc({"doctype": "Email Group", "title": "Broken Source"}).insert()
+		broken_group.db_set({"auto_update": 1, "import_doctype": "Note"})
+
+		healthy_group = frappe.get_doc({"doctype": "Email Group", "title": "Healthy Source"}).insert()
+		healthy_group.import_from("User", auto_update=True)
+		frappe.db.delete("Email Group Member", {"email_group": healthy_group.name})
+
+		auto_update_email_groups()
+
+		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": healthy_group.name}))
+		self.assertTrue(
+			frappe.db.exists(
+				"Error Log", {"reference_doctype": "Email Group", "reference_name": broken_group.name}
+			)
+		)
+
 	def test_import_from_read_only_email_field(self):  # @dokos
 		"""The import picker offers any Email-option field, so a Read Only one must import too."""
 		email_field = frappe.get_meta("User").get_field("email")

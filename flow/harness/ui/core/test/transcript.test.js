@@ -63,20 +63,6 @@ test("code references appended by the composer split back out of the text", () =
 	assert.deepEqual(splitCodeRefs("plain text"), { body: "plain text", refs: [] });
 });
 
-test("code references appended by the composer split back out of the text", () => {
-	const { body, refs } = splitCodeRefs(
-		"hi\n\n@src/flow_harness/agent/agent.py:10-15\n@/abs/config.py:17"
-	);
-	assert.equal(body, "hi");
-	assert.deepEqual(refs, [
-		{ path: "src/flow_harness/agent/agent.py", start: 10, end: 15 },
-		{ path: "/abs/config.py", start: 17, end: 17 },
-	]);
-	assert.equal(codeRefLabel(refs[0]), "agent.py (10-15)");
-	assert.equal(codeRefLabel(refs[1]), "config.py (17)");
-	assert.deepEqual(splitCodeRefs("plain text"), { body: "plain text", refs: [] });
-});
-
 test("expanded skill messages render as the command the user typed", () => {
 	const expanded =
 		'<skill name="security-review" location="/skills/security-review/SKILL.md">\n' +

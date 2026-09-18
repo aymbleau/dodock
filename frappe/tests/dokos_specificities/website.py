@@ -36,3 +36,35 @@ class TestDokosHelpArticleSidebarTitle(FrappeTestCase):
 			"get_sidebar_items() must not reintroduce upstream's "
 			"concat(category_name, ' (', help_articles, ')') title.",
 		)
+
+
+class TestDokosWebSearchPhraseMatch(FrappeTestCase):
+	"""@dokos: ``global_search.web_search()`` quotes each ``&``-separated search term so the
+	MariaDB full-text query is a phrase (``+"foo bar"*``) — every word must match, in order —
+	instead of upstream's ``+foo bar*``, which only requires the first word. The line was
+	untagged (it survived from the 2019 upstream update ff06b2c641 that upstream later
+	dropped). The SQLite search port (#42984) renamed the loop variable to ``search_text``,
+	leaving ``text = f'"{text}"'`` behind as dead code — Mode B, silent: the query still runs,
+	it just matches far more pages. The SQL is captured at ``frappe.db.multisql`` so the guard
+	does not depend on the runner's database or on its full-text index.
+	"""
+
+	def _queries(self, text):
+		from unittest.mock import patch
+
+		import frappe
+		from frappe.utils import global_search
+
+		with patch.object(frappe.db, "multisql", return_value=[]) as multisql:
+			global_search.web_search(text)
+		return [call.args[0] for call in multisql.call_args_list]
+
+	def test_mariadb_query_is_a_phrase(self):
+		(queries,) = self._queries("dokos framework")
+		self.assertIn("""AGAINST ('+\\"dokos framework\\"*' IN BOOLEAN MODE)""", queries["mariadb"])
+
+	def test_each_ampersand_term_is_quoted_on_its_own(self):
+		queries = self._queries("dokos framework&web site")
+		self.assertIn('\\"dokos framework\\"', queries[0]["mariadb"])
+		self.assertIn('\\"web site\\"', queries[1]["mariadb"])
+		self.assertNotIn("dokos", queries[1]["mariadb"])

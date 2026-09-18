@@ -610,7 +610,7 @@ Update password (expired reset-link UX)
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on
-  postgres CAST(date_part(...) AS INTEGER) via the _PostgresIntDatePart mixin so the
+  postgres CAST(date_part(...) AS INTEGER) via the _IntegerDatePart mixin so the
   result matches MariaDB's integer (otherwise a `2.0` leaks into report JSON/UI). This
   whole postgres branch is a dokos specificity — upstream frappe is MariaDB-only — and
   carries no @dokos marker. Year was added by the YEAR port (PR #40063) and correctly
@@ -724,6 +724,12 @@ Website (knowledge base)
   upstream's SQL hunk verbatim to fix an unrelated double/single-quote issue elsewhere in
   the same string and silently reintroduced the article-count suffix. Mode B: the query
   still runs, only the rendered title differs. Restored + re-tagged with a why-comment.
+- global_search.web_search() quotes each `&`-separated term so MariaDB's full-text      -> HERE (TestDokosWebSearchPhraseMatch)
+  query is a phrase (`+"foo bar"*`) rather than upstream's `+foo bar*` (first word
+  required only). Untagged survivor of the 2019 upstream update ff06b2c641. The SQLite
+  search port #42984 renamed the loop variable to `search_text` and left the quoting
+  line rebinding the outer `text` — dead code, phrase matching silently lost (Mode B).
+  Restored on `search_text` + re-tagged `# @dokos`.
 
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
@@ -1440,7 +1446,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
-  website.py           -> TestDokosHelpArticleSidebarTitle
+  website.py           -> TestDokosHelpArticleSidebarTitle, TestDokosWebSearchPhraseMatch
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -1584,7 +1590,10 @@ from frappe.tests.dokos_specificities.web_form import (
 	TestDokosWebFormValidateHookDispatch,
 	TestWebFormModuleImports,
 )
-from frappe.tests.dokos_specificities.website import TestDokosHelpArticleSidebarTitle
+from frappe.tests.dokos_specificities.website import (
+	TestDokosHelpArticleSidebarTitle,
+	TestDokosWebSearchPhraseMatch,
+)
 
 __all__ = [
 	"TestDokosAboutDialogBranding",
@@ -1683,6 +1692,7 @@ __all__ = [
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
 	"TestDokosWebFormValidateHookDispatch",
+	"TestDokosWebSearchPhraseMatch",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",

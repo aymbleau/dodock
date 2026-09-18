@@ -392,32 +392,36 @@ class TestDB(IntegrationTestCase):
 		random_value = random_string(20)
 
 		# Testing read
-		self.assertEqual(list(frappe.get_all("ToDo", fields=[random_field], limit=1)[0])[0], random_field)
+		self.assertEqual(next(iter(frappe.get_all("ToDo", fields=[random_field], limit=1)[0])), random_field)
 		self.assertEqual(
-			list(frappe.get_all("ToDo", fields=[f"`{random_field}` as total"], limit=1)[0])[0], "total"
+			next(iter(frappe.get_all("ToDo", fields=[f"`{random_field}` as total"], limit=1)[0])), "total"
 		)
 
 		# Testing read for distinct and sql functions
 		self.assertEqual(
-			list(
-				frappe.get_all(
-					"ToDo",
-					fields=[f"`{random_field}` as total"],
-					distinct=True,
-					limit=1,
-				)[0]
-			)[0],
+			next(
+				iter(
+					frappe.get_all(
+						"ToDo",
+						fields=[f"`{random_field}` as total"],
+						distinct=True,
+						limit=1,
+					)[0]
+				)
+			),
 			"total",
 		)
 		self.assertEqual(
-			list(
-				frappe.get_all(
-					"ToDo",
-					fields=[f"`{random_field}`"],
-					distinct=True,
-					limit=1,
-				)[0]
-			)[0],
+			next(
+				iter(
+					frappe.get_all(
+						"ToDo",
+						fields=[f"`{random_field}`"],
+						distinct=True,
+						limit=1,
+					)[0]
+				)
+			),
 			random_field,
 		)
 		self.assertEqual(
@@ -799,8 +803,12 @@ class TestDB(IntegrationTestCase):
 
 		# other common MariaDB functions with no direct SQLite equivalent
 		self.assertEqual(
-			"SELECT STRFTIME('%Y-%m-%d', creation) FROM \"tabItem\"",
+			"SELECT FRAPPE_DATE_FORMAT(creation, '%Y-%m-%d') FROM \"tabItem\"",
 			modify_query("select date_format(creation, '%Y-%m-%d') from `tabItem`"),
+		)
+		self.assertEqual(
+			frappe.db.sql("select date_format(%s, '%f')", ("2026-01-01 12:34:56.123456",))[0][0],
+			"123456",
 		)
 		self.assertEqual(
 			"SELECT IIF(a > 0, 'x', 'y') FROM \"tabItem\"",

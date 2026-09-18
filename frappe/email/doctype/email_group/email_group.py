@@ -58,7 +58,8 @@ class EmailGroup(Document):
 			(
 				d.fieldname
 				for d in meta.fields
-				if d.fieldtype in ("Data", "Small Text", "Text", "Code") and d.options == "Email"
+				# @dokos: Read Only too, since onload offers every Email-option field (e.g. Customer.email_id)
+				if d.fieldtype in ("Data", "Small Text", "Text", "Code", "Read Only") and d.options == "Email"
 			),
 			None,
 		)
@@ -203,10 +204,21 @@ def add_query_params(url: str, params: dict) -> str:
 
 def auto_update_email_groups():
 	email_groups = frappe.get_all("Email Group", filters={"auto_update": 1}, pluck="name")
+	# @dokos: one group with a broken import source must not stop the others from updating
+	savepoint = "auto_update_email_group"  # @dokos
 	for email_group in email_groups:
-		doc = frappe.get_doc("Email Group", email_group)
-		doc.import_data()
-		doc.update_total_subscribers()
+		frappe.db.savepoint(savepoint)  # @dokos
+		try:  # @dokos
+			doc = frappe.get_doc("Email Group", email_group)  # @dokos
+			doc.import_data()  # @dokos
+			doc.update_total_subscribers()  # @dokos
+		except Exception:  # @dokos
+			frappe.db.rollback(save_point=savepoint)  # @dokos
+			frappe.log_error(  # @dokos
+				title=_("Email Group {0}: automatic update failed").format(email_group),  # @dokos
+				reference_doctype="Email Group",  # @dokos
+				reference_name=email_group,  # @dokos
+			)  # @dokos
 
 
 @frappe.whitelist()

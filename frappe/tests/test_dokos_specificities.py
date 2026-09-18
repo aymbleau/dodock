@@ -444,6 +444,13 @@ Google OAuth callback (server-side state port #41169)
   Contacts / Indexing / Gmail authorization that omits `redirect` to a route the fork
   only rewrites, instead of the desk itself. Tagged inline (`# @dokos`) + guarded here.
 
+Connected App — Google offline access & missing refresh token
+- A Google-targeting Connected App gets access_type=offline / prompt=consent added on     -> test_connected_app.py (test_google_offline_access_defaults,
+  save (no duplicates) and injected at authorization time; get_active_token() returns       test_authorization_query_params_inject_google_offline_defaults,
+  None + logs instead of throwing when an expired token has no refresh_token.               test_get_active_token_without_refresh_token)
+  The upstream permission port #42972 (dokos/dodock!11050) appended its new test over
+  the fork's three `# @dokos` tests and deleted them all; restored alongside it.
+
 Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
 - --frappe-card-button-color must reference a token dodock's ink-blue palette defines     -> HERE (TestDokosCardButtonColorToken)
   (which stops at --ink-blue-3). The rename port (5ea5b81ea2) set it to --ink-blue-6,

@@ -113,6 +113,7 @@ def delete_doc(
 
 		doc = None
 		if doctype == "DocType":
+			custom_field_parents = []
 			if for_reload:
 				try:
 					doc = frappe.get_doc(doctype, name)
@@ -129,6 +130,11 @@ def delete_doc(
 				update_flags(doc, flags, ignore_permissions)
 				check_permission_and_not_submitted(doc)
 				# delete custom table fields using this doctype.
+				custom_field_parents = frappe.get_all(
+					"Custom Field",
+					filters={"options": name, "fieldtype": ("in", frappe.model.table_fields)},
+					pluck="dt",
+				)
 				frappe.db.delete(
 					"Custom Field", {"options": name, "fieldtype": ("in", frappe.model.table_fields)}
 				)
@@ -153,6 +159,8 @@ def delete_doc(
 					pass
 
 			frappe.clear_cache(doctype=name)
+			for parent_doctype in custom_field_parents:
+				frappe.clear_cache(doctype=parent_doctype)
 
 		else:
 			# Lock the doc without waiting

@@ -297,3 +297,37 @@ class TestDokosOAuthConsentTranslation(FrappeTestCase):
 			rendered,
 			"The client app name must be rendered through _() on the consent screen.",
 		)
+
+
+class TestDokosConnectedAppForkTests(FrappeTestCase):
+	"""The Connected App fork behaviour keeps its regression tests in ``test_connected_app.py``.
+
+	That file is rewritten by upstream ports, and twice now the conflict resolution kept the
+	upstream side and deleted the ``# @dokos`` tests: #40399 (concurrency refactor) and #42935
+	(write check on get_openid_configuration). The controller code survived both times, so
+	nothing failed. The tests had just stopped existing. This guard sits outside that file.
+	It checks the Google offline-access behaviour directly and fails if a fork test is removed.
+	"""
+
+	FORK_TESTS = (
+		"test_google_offline_access_defaults",
+		"test_get_active_token_without_refresh_token",
+		"test_authorization_query_params_inject_google_offline_defaults",
+	)
+
+	def test_fork_tests_survive_in_test_connected_app(self):
+		from frappe.integrations.doctype.connected_app.test_connected_app import TestConnectedApp
+
+		missing = [name for name in self.FORK_TESTS if not hasattr(TestConnectedApp, name)]
+		self.assertFalse(missing, f"@dokos tests dropped from test_connected_app.py: {missing}")
+
+	def test_google_authorization_params_request_offline_access(self):
+		app = frappe.new_doc("Connected App")
+		app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
+		params = app.get_authorization_query_params()
+		self.assertEqual(params.get("access_type"), "offline")
+		self.assertEqual(params.get("prompt"), "consent")
+
+		# Non-Google providers must not get Google-specific params.
+		app.authorization_uri = "https://login.example.com/authorize"
+		self.assertNotIn("access_type", app.get_authorization_query_params())

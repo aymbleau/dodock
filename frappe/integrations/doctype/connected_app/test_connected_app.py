@@ -155,6 +155,64 @@ class TestConnectedApp(IntegrationTestCase):
 
 		session_spy.assert_not_called()
 
+	def test_google_offline_access_defaults(self):  # @dokos
+		"""A Connected App targeting Google must auto-add the offline-access params."""
+		self.connected_app.query_parameters = []
+		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
+		self.connected_app.save()
+
+		params = {param.key: param.value for param in self.connected_app.query_parameters}
+		self.assertEqual(params.get("access_type"), "offline")
+		self.assertEqual(params.get("prompt"), "consent")
+
+		# Re-saving must not duplicate them
+		self.connected_app.save()
+		access_type_params = [p for p in self.connected_app.query_parameters if p.key == "access_type"]
+		self.assertEqual(len(access_type_params), 1)
+
+	def test_get_active_token_without_refresh_token(self):  # @dokos
+		"""An expired token with no stored refresh_token degrades gracefully (returns
+		None and logs) instead of throwing, so the email scheduler's connection
+		handler can auto-disable the account rather than repeating tracebacks."""
+		token_cache = frappe.new_doc("Token Cache")
+		token_cache.user = self.user_name
+		token_cache.connected_app = self.connected_app.name
+		token_cache.update_data(
+			{"access_token": "expired-access-token", "token_type": "bearer", "expires_in": -100}
+		)
+		self.token_cache = token_cache
+
+		self.assertTrue(token_cache.is_expired())
+
+		error_log_before = frappe.db.count("Error Log")
+		token = self.connected_app.get_active_token(self.user_name)
+		self.assertIsNone(token)
+		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		# @dokos: the log must carry the actionable "no refresh token stored" title (not a
+		# generic oauthlib traceback) so the System Manager knows to re-authorize. Scope the
+		# lookup to this app's per-test name so a stale log from a previous run can't pass it,
+		# and so it discriminates the dokos early-return guard from a bare except that also
+		# returns None but logs the generic "Token Refresh Error" title.
+		self.assertTrue(
+			frappe.db.exists(
+				"Error Log",
+				{
+					"reference_name": self.connected_app.name,
+					"method": "Token Refresh Error: no refresh token stored",
+				},
+			)
+		)
+
+	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
+		"""Offline-access params must be requested at authorization time even when
+		query_parameters is empty / the doc was never re-saved."""
+		self.connected_app.query_parameters = []
+		self.connected_app.authorization_uri = "https://accounts.google.com/o/oauth2/v2/auth"
+
+		params = self.connected_app.get_authorization_query_params()
+		self.assertEqual(params.get("access_type"), "offline")
+		self.assertEqual(params.get("prompt"), "consent")
+
 	def test_get_openid_configuration_requires_write(self):
 		"""A caller must not be able to invoke get_openid_configuration on a
 		Connected App -- real or client-forged via run_doc_method -- without

@@ -1271,6 +1271,10 @@ Connected App / OAuth (token refresh resilience + Google offline access)
 - tearDown's `time.sleep(2)  # @dokos` (lets the live OAuth server settle between tests)  -> test_connected_app.py
   survived but #40399 removed its `import time` -> NameError in *every* test in the file.    (inline import time # @dokos)
   Restored the import.
+- The #42935 port (write check on get_openid_configuration) deleted the three @dokos     -> HERE
+  tests above again while resolving the test-file conflict. This was the second clobber      (TestDokosConnectedAppForkTests)
+  after #40399. Restored. A guard outside test_connected_app.py now checks that they exist
+  and checks the Google offline-access params directly.
 
 OAuth2 provider (endpoints, token storage, M2M grant, consent screen)
 - frappe/integrations/oauth2.py must import cleanly.  The #40770 port cherry-picked        -> HERE (TestOAuth2ModuleImports)
@@ -1538,6 +1542,7 @@ from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFiel
 from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
+	TestDokosConnectedAppForkTests,
 	TestDokosOAuthConsentTranslation,
 	TestOAuth2ModuleImports,
 	TestOAuthBearerTokenHashing,
@@ -1605,6 +1610,7 @@ __all__ = [
 	"TestDokosChartWidgetForkMethods",
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommunicationDoctypeSearch",
+	"TestDokosConnectedAppForkTests",
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",

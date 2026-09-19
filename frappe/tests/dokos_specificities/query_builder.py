@@ -13,7 +13,7 @@ class TestDokosPostgresDatePartFunctions(FrappeTestCase):
 
 	Upstream frappe is MariaDB-only and uses the native ``YEAR()`` / ``MONTH()`` /
 	``QUARTER()`` functions. The fork adds postgres support (frappe/query_builder/custom.py):
-	on postgres these emit ``CAST(date_part(...) AS INTEGER)`` via the ``_PostgresIntDatePart``
+	on postgres these emit ``CAST(date_part(...) AS INTEGER)`` via the ``_IntegerDatePart``
 	mixin, so the result is an integer matching MariaDB's (otherwise ``date_part`` returns
 	``double precision`` and a ``2.0`` leaks into report JSON / UI where MariaDB shows ``2``).
 	``Year`` was added by the YEAR port (PR #40063) following the same pattern. This whole
@@ -68,7 +68,7 @@ class TestDokosPostgresDatePartFunctions(FrappeTestCase):
 				"CAST(",
 				sql,
 				f"@dokos: {cls.__name__} on postgres must CAST(... AS INTEGER) (via "
-				"_PostgresIntDatePart) so the result is an int like MariaDB, not a 2.0 double.",
+				"_IntegerDatePart) so the result is an int like MariaDB, not a 2.0 double.",
 			)
 			self.assertIn(
 				"AS INTEGER)",

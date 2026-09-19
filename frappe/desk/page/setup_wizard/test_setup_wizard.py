@@ -120,7 +120,7 @@ class TestCompleteAppSetup(IntegrationTestCase):
 		queue.enqueue_call.assert_not_called()
 
 	def test_global_settings_defer_timezone_job_until_commit(self):
-		args = frappe._dict(language="French", lang="fr", timezone="Europe/Paris")
+		args = frappe._dict(language="French", lang="fr", timezone="Europe/Paris", email="admin@example.com")
 		with (
 			patch.object(setup_wizard, "set_default_language"),
 			patch.object(setup_wizard, "get_language_code", return_value="fr"),
@@ -136,6 +136,7 @@ class TestCompleteAppSetup(IntegrationTestCase):
 		enqueue.assert_called_once_with(
 			setup_wizard.set_timezone,
 			timezone="Europe/Paris",
+			email="admin@example.com",  # @dokos: tz is also applied to the initial admin
 			enqueue_after_commit=True,
 		)
 

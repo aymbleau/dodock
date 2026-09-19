@@ -5,7 +5,9 @@
   "syntax"
  ],
  "autoReview": [
-  "open"
+  "open",
+  "push",
+  "rebase"
  ],
  "triggerOnDrafts": false,
  "disabledLabels": [

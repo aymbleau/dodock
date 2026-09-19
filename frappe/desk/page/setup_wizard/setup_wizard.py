@@ -10,7 +10,7 @@ from frappe.core.doctype.installed_applications.installed_applications import ge
 from frappe.geo.country_info import get_country_info
 from frappe.permissions import AUTOMATIC_ROLES
 from frappe.translate import send_translations, set_default_language
-from frappe.utils import cint, now, strip
+from frappe.utils import cint, strip
 from frappe.utils.background_jobs import defer_enqueue_after_commit
 from frappe.utils.password import update_password
 from frappe.utils.synchronization import LockTimeoutError, filelock
@@ -250,12 +250,19 @@ def enable_setup_wizard_complete(app_name):
 
 def update_global_settings(args):  # nosemgrep
 	if args.language and args.language != "English":
-		set_default_language(get_language_code(args.lang))
+		# @dokos: the wizard posts `language`, not `lang` (origin 372bfd3549)
+		set_default_language(get_language_code(args.language))
 	frappe.clear_cache()
 
 	update_system_settings(args)
 	create_or_update_user(args)
-	frappe.enqueue(set_timezone, timezone=args.get("timezone"), enqueue_after_commit=True)
+	# @dokos: forward `email` so set_timezone() also applies the tz to the initial admin
+	frappe.enqueue(
+		set_timezone,
+		timezone=args.get("timezone"),
+		email=args.get("email"),  # @dokos
+		enqueue_after_commit=True,
+	)
 
 
 def apply_telemetry_preference(telemetry_enabled):

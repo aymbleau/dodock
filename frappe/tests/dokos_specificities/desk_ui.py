@@ -113,6 +113,36 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 		set_timezone(timezone="Europe/Paris")
 		self.assertEqual(frappe.db.get_value("User", "Administrator", "time_zone"), "Europe/Paris")
 
+	def test_update_global_settings_forwards_email_and_language(self):
+		# The sqlite-hardening port frappe#42986 rewrote update_global_settings() from the
+		# upstream snapshot: it dropped `email=` from the set_timezone enqueue and read
+		# `args.lang` (which the wizard never posts) instead of `args.language`.
+		from unittest.mock import patch
+
+		from frappe.desk.page.setup_wizard import setup_wizard
+
+		args = frappe._dict(
+			language="Français", timezone="Europe/Paris", email="test_setup_wizard_tz@example.com"
+		)
+		with (
+			patch.object(setup_wizard, "get_language_code", return_value="fr") as get_language_code,
+			patch.object(setup_wizard, "set_default_language"),
+			patch.object(setup_wizard, "update_system_settings"),
+			patch.object(setup_wizard, "create_or_update_user"),
+			patch.object(setup_wizard.frappe, "enqueue") as enqueue,
+		):
+			setup_wizard.update_global_settings(args)
+
+		get_language_code.assert_called_once_with("Français")
+		enqueue.assert_called_once()
+		self.assertEqual(
+			enqueue.call_args.kwargs.get("email"),
+			args.email,
+			"@dokos: update_global_settings() no longer forwards `email` to set_timezone() — "
+			"the initial admin does not get the chosen time zone (port frappe#42986).",
+		)
+		self.assertTrue(enqueue.call_args.kwargs.get("enqueue_after_commit"))
+
 
 class TestDokosGridRowSpecificities(FrappeTestCase):
 	"""@dokos: grid (table field) row-open behaviour the fork customizes in JS.

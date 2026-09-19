@@ -280,6 +280,9 @@ Desk UI / Setup Wizard
   it, leaving the @dokos block referencing the now-removed `args` AND mis-indented ->
   IndentationError made the whole setup_wizard module unimportable. Threaded `email`
   through the signature + the enqueue call; restored + re-tagged with a why-comment.
+  The sqlite-hardening port frappe#42986 then re-snapshotted update_global_settings(),
+  dropping `email=` from the enqueue and reading `args.lang` instead of `args.language`
+  (origin 372bfd3549) -> both restored, guarded by test_update_global_settings_forwards_email_and_language.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)

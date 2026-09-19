@@ -1009,7 +1009,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			$.extend(args.filters, this.df.filters);
 		}
 
-		// @dokos
+		// @dokos: `apply_link_field_filters()` returns a LIST of triples, not upstream's dict —
+		// never `Object.keys()` / object-spread it (keys become "0", "1", …). See 34316aeced.
 		if (this.df.link_filters) {
 			const link_filters = this.apply_link_field_filters();
 			if (link_filters?.length) {
@@ -1048,10 +1049,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		const link_fieldnames = new Set(link_filters.map(fieldname_of));
 
 		if (Array.isArray(existing)) {
-			return [
-				...existing.filter((f) => !link_fieldnames.has(fieldname_of(f))),
-				...link_filters,
-			];
+			// @dokos: a 4-element filter only conflicts when it targets this link's doctype —
+			// a child/other-doctype filter sharing the fieldname is kept (upstream #43035).
+			const doctype = this.get_options();
+			const is_overridden = (f) =>
+				(f.length < 4 || f[0] === doctype) && link_fieldnames.has(fieldname_of(f));
+			return [...existing.filter((f) => !is_overridden(f)), ...link_filters];
 		}
 
 		if ($.isPlainObject(existing) && !$.isEmptyObject(existing)) {

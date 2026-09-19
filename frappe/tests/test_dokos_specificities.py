@@ -97,6 +97,10 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   search.py reads out of the dict itself, notably `include_disabled`, survive).
   Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
   against the un-fixed port).
+  The ft-pr-43035 port (upstream #43035, list-format merge) clobbered it again: it called
+  Object.keys() on the triples list (-> filters on column "0") and object-spread it in the
+  dict branch. Restored merge_link_field_filters(); upstream's intent (a 4-element filter on
+  ANOTHER doctype sharing the fieldname is kept) folded into its list branch.
 
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/

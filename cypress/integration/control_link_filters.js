@@ -69,6 +69,25 @@ context("Control Link - link_filters (@dokos)", () => {
 		});
 	});
 
+	it("overrides same-doctype list filters but keeps other-doctype ones (ft-pr-43035)", () => {
+		link_field({
+			link_filters: '[["ToDo","status","=","Closed"]]',
+			get_query: () => ({
+				filters: [
+					["ToDo", "status", "=", "Open"],
+					["Communication", "status", "=", "Open"],
+				],
+			}),
+		}).then((field) => {
+			// The bug: the port called `Object.keys()` on the triples list, so it appended
+			// ["0", "status", "=", "Closed"] and never replaced the ToDo status filter.
+			expect(field.get_search_args("").filters).to.deep.equal([
+				["Communication", "status", "=", "Open"],
+				["status", "=", "Closed"],
+			]);
+		});
+	});
+
 	it("merges into dict-form filters from get_query without losing keys", () => {
 		link_field({
 			link_filters: '[["ToDo","priority","=","High"]]',

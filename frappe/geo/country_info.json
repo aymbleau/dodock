@@ -446,11 +446,12 @@
  },
  "Bulgaria": {
   "code": "bg",
-  "currency": "BGN",
-  "currency_name": "Bulgarian Lev",
-  "currency_fraction": "Stotinka",
+  "currency": "EUR",
+  "currency_name": "Euro",
+  "currency_fraction": "Cent",
   "currency_fraction_units": 100,
-  "currency_symbol": "лв",
+  "smallest_currency_fraction_value": 0.01,
+  "currency_symbol": "€",
   "number_format": "#,###.##",
   "timezones": [
    "Europe/Sofia"
@@ -726,11 +727,12 @@
  },
  "Croatia": {
   "code": "hr",
-  "currency": "HRK",
-  "currency_fraction": "Lipa",
+  "currency": "EUR",
+  "currency_fraction": "Cent",
   "currency_fraction_units": 100,
-  "currency_name": "Croatian Kuna",
-  "currency_symbol": "kn",
+  "smallest_currency_fraction_value": 0.01,
+  "currency_name": "Euro",
+  "currency_symbol": "€",
   "number_format": "#.###,##",
   "timezones": [
    "Europe/Zagreb"
@@ -760,10 +762,11 @@
  },
  "Cyprus": {
   "code": "cy",
-  "currency": "CYP",
+  "currency": "EUR",
   "currency_fraction": "Cent",
   "currency_fraction_units": 100,
-  "currency_name": "Cyprus Pound",
+  "smallest_currency_fraction_value": 0.01,
+  "currency_name": "Euro",
   "currency_symbol": "€",
   "number_format": "#.###,##",
   "timezones": [
@@ -910,6 +913,7 @@
   "symbol_on_right": 1,
   "currency_fraction": "Cent",
   "currency_fraction_units": 100,
+  "smallest_currency_fraction_value": 0.01,
   "currency_name": "Euro",
   "currency_symbol": "€",
   "number_format": "#,###.##",
@@ -1573,11 +1577,12 @@
  },
  "Latvia": {
   "code": "lv",
-  "currency": "LVL",
-  "currency_fraction": "Santīms",
+  "currency": "EUR",
+  "currency_fraction": "Cent",
   "currency_fraction_units": 100,
-  "currency_name": "Latvian Lats",
-  "currency_symbol": "Ls",
+  "smallest_currency_fraction_value": 0.01,
+  "currency_name": "Euro",
+  "currency_symbol": "€",
   "number_format": "#,###.##",
   "timezones": [
    "Europe/Riga"
@@ -1649,11 +1654,12 @@
  },
  "Lithuania": {
   "code": "lt",
-  "currency": "LTL",
-  "currency_fraction": "Centas",
+  "currency": "EUR",
+  "currency_fraction": "Cent",
   "currency_fraction_units": 100,
-  "currency_name": "Lithuanian Litas",
-  "currency_symbol": "Lt",
+  "smallest_currency_fraction_value": 0.01,
+  "currency_name": "Euro",
+  "currency_symbol": "€",
   "date_format": "yyyy-mm-dd",
   "number_format": "# ###,##",
   "timezones": [

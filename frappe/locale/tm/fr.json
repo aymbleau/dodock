@@ -1780,6 +1780,7 @@
  "Email Footer Address": "Pied de Page Email",
  "Email Group": "Liste de diffusion",
  "Email Group Member": "Membre de la liste de diffusion",
+ "Email Group {0}: automatic update failed": "Liste de diffusion {0} : la mise à jour automatique a échoué",
  "Email Groups": "Groupes d'e-mails",
  "Email Header": "En-tête d'e-mail",
  "Email ID": "ID Email",

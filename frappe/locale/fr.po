@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-17 03:10+0000\n"
+"POT-Creation-Date: 2026-09-19 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -284,7 +284,7 @@ msgstr "&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors"
 msgid "&lt;head&gt; HTML"
 msgstr "HTML du &lt;head&gt;"
 
-#: frappe/database/query.py:2434
+#: frappe/database/query.py:2441
 #, python-brace-format
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' n'est autorisé que dans la ou les fonction(s) SQL {0}"
@@ -1394,13 +1394,13 @@ msgstr "Une chaîne scellée sera calculée pour tous les documents"
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Un champ portant le nom {0} existe déjà dans {1}"
 
-#: frappe/core/doctype/file/file.py:350
+#: frappe/core/doctype/file/file.py:352
 #, python-brace-format
 msgid "A file with same name {} already exists"
 msgstr "Un fichier avec un nom identique ({}) existe déjà"
 
-#: frappe/core/doctype/file/file.py:120
-#: frappe/core/doctype/file/file.py:172
+#: frappe/core/doctype/file/file.py:122
+#: frappe/core/doctype/file/file.py:174
 msgid "A folder cannot have a File URL"
 msgstr "Un dossier ne peut pas avoir une URL de fichier"
 
@@ -2303,7 +2303,7 @@ msgstr "HTML ajouté dans la section   de la page web, utilisé principalement p
 msgid "Added default log doctypes: {}"
 msgstr "Les journaux de log suivants ont été ajoutés: {}"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:89
+#: frappe/integrations/doctype/connected_app/connected_app.py:90
 #, python-brace-format
 msgid "Added query parameter {0}={1} required for a long-lasting Google connection."
 msgstr "Le paramètre de requête {0}={1} est requis pour une connexion Google durable."
@@ -2552,7 +2552,7 @@ msgstr "Le champ 'Fonction agrégée' est obligatoire pour créer un graphique d
 msgid "Alert"
 msgstr "Alerte"
 
-#: frappe/database/query.py:2483
+#: frappe/database/query.py:2490
 msgid "Alias must be a string"
 msgstr "L'alias doit être une chaîne de caractères"
 
@@ -3927,7 +3927,7 @@ msgstr "Lié au champ"
 msgid "Attached To Name"
 msgstr "Lié au document"
 
-#: frappe/core/doctype/file/file.py:194
+#: frappe/core/doctype/file/file.py:196
 msgid "Attached To Name must be a string or an integer"
 msgstr "Le champ 'Lié au document' doit être une chaîne de caractères ou un entier"
 
@@ -3946,7 +3946,7 @@ msgstr "Pièce jointe"
 msgid "Attachment Limit (MB)"
 msgstr "Taille maximale des pièces jointes (MB)"
 
-#: frappe/core/doctype/file/file.py:419
+#: frappe/core/doctype/file/file.py:421
 #: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Le nombre limite de pièces jointes est atteint"
@@ -5442,13 +5442,13 @@ msgstr "Ne peut être retiré"
 msgid "Cannot Update After Submit"
 msgstr "Il n'est pas possible de mettre à jour après la validation"
 
-#: frappe/core/doctype/file/file.py:771
+#: frappe/core/doctype/file/file.py:774
 #: frappe/utils/file_manager.py:381
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Impossible d'accéder au lien de fichier {0}"
 
-#: frappe/core/doctype/file/file.py:155
+#: frappe/core/doctype/file/file.py:157
 msgid "Cannot attach a folder to a document"
 msgstr "Impossible de joindre un dossier à un document"
 
@@ -5508,7 +5508,7 @@ msgstr "Vous ne pouvez pas créer des espaces de travail privés pour d'autres u
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "Impossible de supprimer l'icône de bureau '{0}' car elle est restreinte"
 
-#: frappe/core/doctype/file/file.py:246
+#: frappe/core/doctype/file/file.py:248
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Impossible de supprimer les dossiers d'accueil et les pièces jointes"
 
@@ -5599,12 +5599,12 @@ msgstr "Impossible de modifier les champs standards"
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "{0} ne peut pas être activé pour un type de document non validable"
 
-#: frappe/core/doctype/file/file.py:345
+#: frappe/core/doctype/file/file.py:347
 #, python-brace-format
 msgid "Cannot find file {} on disk"
 msgstr "Impossible de trouver le fichier {} sur le disque"
 
-#: frappe/core/doctype/file/file.py:710
+#: frappe/core/doctype/file/file.py:713
 msgid "Cannot get file contents of a Folder"
 msgstr "Impossible d'obtenir le contenu des fichiers d'un dossier"
 
@@ -6072,7 +6072,7 @@ msgstr "La table enfant {0} pour le champ {1} doit être virtuelle"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Les tables enfant sont affichées sous forme de tables dans d'autres types de documents."
 
-#: frappe/database/query.py:1204
+#: frappe/database/query.py:1211
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Les champs de requête enfant pour '{0}' doivent être une liste ou un tuple."
@@ -6488,7 +6488,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Réduire"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2330
+#: frappe/public/js/frappe/views/reports/query_report.js:2332
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr "Tout réduire"
@@ -7387,7 +7387,7 @@ msgstr "Impossible de générer le PDF"
 msgid "Could not map column {0} to field {1}"
 msgstr "Impossible de mapper la colonne {0} avec le champ {1}"
 
-#: frappe/database/query.py:1107
+#: frappe/database/query.py:1114
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Impossible d'analyser le champ : {0}"
@@ -11135,6 +11135,11 @@ msgstr "Liste de diffusion"
 msgid "Email Group Member"
 msgstr "Membre de la liste de diffusion"
 
+#: frappe/email/doctype/email_group/email_group.py:218
+#, python-brace-format
+msgid "Email Group {0}: automatic update failed"
+msgstr "Liste de diffusion {0} : la mise à jour automatique a échoué"
+
 #. Label of the email_groups_section (Section Break) field in DocType 'Contact'
 #. Label of the email_groups_html (HTML) field in DocType 'Contact'
 #: frappe/contacts/doctype/contact/contact.js:582
@@ -11373,7 +11378,7 @@ msgstr "Code d'intégration copié"
 msgid "Empty"
 msgstr "Vide"
 
-#: frappe/database/query.py:2487
+#: frappe/database/query.py:2494
 msgid "Empty alias is not allowed"
 msgstr "Un alias vide n'est pas autorisé"
 
@@ -11381,7 +11386,7 @@ msgstr "Un alias vide n'est pas autorisé"
 msgid "Empty column"
 msgstr "Colonne vide"
 
-#: frappe/database/query.py:2428
+#: frappe/database/query.py:2435
 msgid "Empty string arguments are not allowed"
 msgstr "Les arguments de chaîne vide ne sont pas autorisés"
 
@@ -12228,7 +12233,7 @@ msgstr "Exécution du code"
 msgid "Executing..."
 msgstr "Exécution..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2348
+#: frappe/public/js/frappe/views/reports/query_report.js:2350
 #, python-brace-format
 msgid "Execution Time: {0} sec"
 msgstr "Temps d'éxécution: {0} sec"
@@ -12264,7 +12269,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Agrandir"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2328
+#: frappe/public/js/frappe/views/reports/query_report.js:2330
 #: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "Tout développer"
@@ -12787,7 +12792,7 @@ msgstr "Récupération des champs de {0}..."
 #: frappe/public/js/frappe/list/bulk_operations.js:334
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:241
-#: frappe/public/js/frappe/views/reports/query_report.js:2075
+#: frappe/public/js/frappe/views/reports/query_report.js:2076
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -12999,7 +13004,7 @@ msgstr "Champs"
 msgid "Fields Multicheck"
 msgstr "Champs à choix multiples"
 
-#: frappe/core/doctype/file/file.py:512
+#: frappe/core/doctype/file/file.py:515
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type de document Fichier"
 
@@ -13007,7 +13012,7 @@ msgstr "Les champs `file_name` ou `file_url` doivent être définis dans le type
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Le paramètres 'champs' doit être une liste ou un tuple lorsque l'option as_list est activée."
 
-#: frappe/database/query.py:1153
+#: frappe/database/query.py:1160
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Les champs doivent être une chaîne, une liste, un tuple, un champ pypika ou une fonction pypika"
 
@@ -13099,7 +13104,7 @@ msgstr "Type de fichier"
 msgid "File URL"
 msgstr "URL du fichier"
 
-#: frappe/core/doctype/file/file.py:128
+#: frappe/core/doctype/file/file.py:130
 msgid "File URL is required when copying an existing attachment."
 msgstr "L'URL du fichier est requise lors de la copie d'une pièce jointe existante."
 
@@ -13111,7 +13116,7 @@ msgstr "La sauvegarde de fichier est prête"
 msgid "File deleted"
 msgstr "Fichier supprimé"
 
-#: frappe/core/doctype/file/file.py:774
+#: frappe/core/doctype/file/file.py:777
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Le nom du ficher ne peut contenir {0}"
@@ -13120,7 +13125,7 @@ msgstr "Le nom du ficher ne peut contenir {0}"
 msgid "File not attached"
 msgstr "Fichier joint manquant"
 
-#: frappe/core/doctype/file/file.py:885
+#: frappe/core/doctype/file/file.py:888
 #: frappe/public/js/frappe/request.js:201
 #: frappe/utils/file_manager.py:219
 #, python-brace-format
@@ -13131,7 +13136,7 @@ msgstr "La taille du fichier a dépassé la taille maximale autorisée de {0} Mo
 msgid "File too big"
 msgstr "Fichier trop grand"
 
-#: frappe/core/doctype/file/file.py:471
+#: frappe/core/doctype/file/file.py:474
 #, python-brace-format
 msgid "File type of {0} is not allowed"
 msgstr "Le type de fichier {0} n'est pas autorisé"
@@ -13140,8 +13145,8 @@ msgstr "Le type de fichier {0} n'est pas autorisé"
 msgid "File upload failed."
 msgstr "Le téléchargement du fichier a échoué."
 
-#: frappe/core/doctype/file/file.py:458
-#: frappe/core/doctype/file/file.py:529
+#: frappe/core/doctype/file/file.py:460
+#: frappe/core/doctype/file/file.py:532
 #, python-brace-format
 msgid "File {0} does not exist"
 msgstr "Fichier {0} n'existe pas"
@@ -13454,7 +13459,7 @@ msgstr "Nom du dossier"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Le nom du Dossier ne doit pas inclure de '/' (slash)"
 
-#: frappe/core/doctype/file/file.py:575
+#: frappe/core/doctype/file/file.py:578
 #, python-brace-format
 msgid "Folder {0} is not empty"
 msgstr "Dossier {0} n'est pas vide"
@@ -13491,7 +13496,7 @@ msgstr "Les documents suivants sont liés à {0}"
 msgid "Following fields are missing:"
 msgstr "Les champs suivants sont manquants :"
 
-#: frappe/public/js/frappe/ui/field_group.js:184
+#: frappe/public/js/frappe/ui/field_group.js:186
 msgid "Following fields have invalid values:"
 msgstr "Les champs suivants ont des valeurs invalides:"
 
@@ -13499,7 +13504,7 @@ msgstr "Les champs suivants ont des valeurs invalides:"
 msgid "Following fields have missing values"
 msgstr "Les champs suivants ont des valeurs manquantes"
 
-#: frappe/public/js/frappe/ui/field_group.js:171
+#: frappe/public/js/frappe/ui/field_group.js:173
 msgid "Following fields have missing values:"
 msgstr "Les champs suivants ont des valeurs manquantes:"
 
@@ -13677,7 +13682,7 @@ msgstr ""
 "Pour les comparaisons, utilisez >5, <10 ou =324.\n"
 "Pour les plages, utilisez 5:10 (pour les valeurs entre 5 et 10)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2345
+#: frappe/public/js/frappe/views/reports/query_report.js:2347
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Pour les comparaisons, veuillez utiliser >5, <10 ou =324. Pour les séries, veuillez utiliser 5:10 (pour les valeurs entre 5 & 10)."
 
@@ -14055,7 +14060,7 @@ msgstr "Fonction basée sur"
 msgid "Function {0} is not whitelisted."
 msgstr "La fonction {0} n'est pas en liste blanche (whitelist)"
 
-#: frappe/database/query.py:2332
+#: frappe/database/query.py:2339
 #, python-brace-format
 msgid "Function {0} requires arguments but none were provided"
 msgstr "La fonction {0} nécessite des arguments mais aucun n'a été fourni"
@@ -14664,7 +14669,7 @@ msgstr "Grouper par type"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Le champ 'Grouper' est obligatoire pour créer un graphique du tableau de bord"
 
-#: frappe/database/query.py:1372
+#: frappe/database/query.py:1379
 msgid "Group By must be a string"
 msgstr "Group By doit être une chaîne"
 
@@ -15296,10 +15301,10 @@ msgstr "Astuce: inclure des symboles, des chiffres et des majuscules dans le mot
 #: frappe/templates/includes/navbar/navbar.html:9
 #: frappe/templates/web.html:84
 #: frappe/tests/test_background_jobs.py:73
-#: frappe/tests/test_dokos_specificities.py:2483
-#: frappe/tests/test_dokos_specificities.py:2501
-#: frappe/tests/test_dokos_specificities.py:2505
-#: frappe/tests/test_dokos_specificities.py:2521
+#: frappe/tests/test_dokos_specificities.py:2490
+#: frappe/tests/test_dokos_specificities.py:2508
+#: frappe/tests/test_dokos_specificities.py:2512
+#: frappe/tests/test_dokos_specificities.py:2528
 #: frappe/website/doctype/website_settings/website_settings.json
 #: frappe/website/web_template/primary_navbar/primary_navbar.html:9
 #: frappe/workspace_sidebar/users.json
@@ -15323,17 +15328,17 @@ msgstr "Page d'Accueil"
 msgid "Home Settings"
 msgstr "Paramètres du bureau"
 
-#: frappe/core/doctype/file/test_file.py:406
-#: frappe/core/doctype/file/test_file.py:408
-#: frappe/core/doctype/file/test_file.py:492
+#: frappe/core/doctype/file/test_file.py:413
+#: frappe/core/doctype/file/test_file.py:415
+#: frappe/core/doctype/file/test_file.py:499
 msgid "Home/Test Folder 1"
 msgstr "Accueil / Dossier Test 1"
 
-#: frappe/core/doctype/file/test_file.py:461
+#: frappe/core/doctype/file/test_file.py:468
 msgid "Home/Test Folder 1/Test Folder 3"
 msgstr "Accueil / Dossier Test 1 / Dossier Test 3"
 
-#: frappe/core/doctype/file/test_file.py:417
+#: frappe/core/doctype/file/test_file.py:424
 msgid "Home/Test Folder 2"
 msgstr "Accueil / Dossier Test 2"
 
@@ -16499,7 +16504,7 @@ msgstr "Insérer au-dessus"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2081
+#: frappe/public/js/frappe/views/reports/query_report.js:2083
 msgid "Insert After"
 msgstr "Insérer après"
 
@@ -16588,7 +16593,7 @@ msgstr "Instructions de réinitialisation du mot de passe envoyées par email"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Niveau d'autorisations insuffisant pour {0}"
 
-#: frappe/database/query.py:1432
+#: frappe/database/query.py:1439
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "Vous n'avez pas les autorisations suffisantes pour accéder au document {0}"
@@ -16772,7 +16777,7 @@ msgstr "Type de document non valide"
 msgid "Invalid DocType: {0}"
 msgstr "Type de document invalide: {0}"
 
-#: frappe/email/doctype/email_group/email_group.py:68
+#: frappe/email/doctype/email_group/email_group.py:69
 msgid "Invalid Doctype"
 msgstr "Doctype invalide"
 
@@ -16781,7 +16786,7 @@ msgstr "Doctype invalide"
 msgid "Invalid Fieldname"
 msgstr "Nom du champ invalide"
 
-#: frappe/core/doctype/file/file.py:302
+#: frappe/core/doctype/file/file.py:304
 msgid "Invalid File URL"
 msgstr "URL de fichier invalide"
 
@@ -16865,7 +16870,7 @@ msgstr "Extension invalide"
 msgid "Invalid Package Name"
 msgstr "Nom de paquet invalide"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:268
+#: frappe/integrations/doctype/connected_app/connected_app.py:269
 msgid "Invalid Parameters."
 msgstr "Paramètres invalides"
 
@@ -16902,7 +16907,7 @@ msgstr "Nom de champ de table non valide"
 msgid "Invalid Transition"
 msgstr "Transition invalide"
 
-#: frappe/core/doctype/file/file.py:313
+#: frappe/core/doctype/file/file.py:315
 #: frappe/public/js/frappe/widgets/widget_dialog.js:617
 #: frappe/utils/csvutils.py:294
 #: frappe/utils/csvutils.py:315
@@ -16913,7 +16918,7 @@ msgstr "URL invalide"
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "Nom d'Utilisateur ou Mot de Passe Invalide. Veuillez corriger et réessayer"
 
-#: frappe/public/js/frappe/ui/field_group.js:182
+#: frappe/public/js/frappe/ui/field_group.js:184
 msgid "Invalid Values"
 msgstr "Valeurs Invalides"
 
@@ -16941,7 +16946,7 @@ msgstr "Function d'agrégation invalide"
 msgid "Invalid aggregate function: {0}"
 msgstr "Fonction d'agrégation invalide : {0}"
 
-#: frappe/database/query.py:2493
+#: frappe/database/query.py:2500
 #, python-brace-format
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple."
@@ -16950,13 +16955,13 @@ msgstr "Format d'alias invalide : {0}. L'alias doit être un identifiant simple.
 msgid "Invalid app"
 msgstr "Application invalide"
 
-#: frappe/database/query.py:2454
-#: frappe/database/query.py:2470
+#: frappe/database/query.py:2461
+#: frappe/database/query.py:2477
 #, python-brace-format
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Format d'argument invalide : {0}. Seules les chaînes littérales entre guillemets ou les noms de champs simples sont autorisés."
 
-#: frappe/database/query.py:2417
+#: frappe/database/query.py:2424
 #, python-brace-format
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Type d'argument invalide : {0}. Seuls les chaînes, nombres, dictionnaires et None sont autorisés."
@@ -16979,7 +16984,7 @@ msgstr "Colonne incorrecte"
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Type de condition invalide dans les filtres imbriqués : {0}"
 
-#: frappe/database/query.py:1416
+#: frappe/database/query.py:1423
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Direction invalide dans Order By : {0}. Doit être 'ASC' ou 'DESC'."
@@ -17004,12 +17009,12 @@ msgstr "Expression invalide dans le filtre {0}"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "Expression invalide dans le filtre {0} ({1})"
 
-#: frappe/database/query.py:2221
+#: frappe/database/query.py:2228
 #, python-brace-format
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Format de champ invalide pour SELECT : {0}. Les noms de champs doivent être simples, entre backticks, qualifiés par table, avec alias, ou '*'."
 
-#: frappe/database/query.py:1358
+#: frappe/database/query.py:1365
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.field', ou 'child_table.field'."
@@ -17019,7 +17024,7 @@ msgstr "Format de champ invalide dans {0} : {1}. Utilisez 'field', 'link_field.f
 msgid "Invalid field name {0}"
 msgstr "Nom de champ {0} invalide"
 
-#: frappe/database/query.py:1212
+#: frappe/database/query.py:1219
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Type de champ invalide : {0}"
@@ -17054,7 +17059,7 @@ msgstr "Filtre invalide: {0}"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "Format invalide. Les formats pris en charge sont {0}"
 
-#: frappe/database/query.py:2338
+#: frappe/database/query.py:2345
 #, python-brace-format
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Type d'argument de fonction invalide : {0}. Seuls les chaînes, nombres, listes et None sont autorisés."
@@ -17083,7 +17088,7 @@ msgstr "Masque de numérotation invalide {}: point (.) manquant"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Série de nommage invalide {} : le point (.) est manquant avant les espaces réservés numériques. Veuillez utiliser un format comme <b>ABCD.#####</b>."
 
-#: frappe/database/query.py:2409
+#: frappe/database/query.py:2416
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Expression imbriquée invalide : le dictionnaire doit représenter une fonction ou un opérateur"
 
@@ -17126,7 +17131,7 @@ msgstr "Début invalide pour la condition de filtre : {0}. Liste ou tuple attend
 msgid "Invalid template file for import"
 msgstr "Fichier modèle invalide pour l'import"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:274
+#: frappe/integrations/doctype/connected_app/connected_app.py:275
 msgid "Invalid token state! Check if the token has been created by the OAuth user."
 msgstr "Etat du jeton invalide. Veuillez vérifier si le jeton a été créé par l'utilisateur OAuth."
 
@@ -17158,7 +17163,7 @@ msgstr "Version de wkhtmltopdf invalide"
 msgid "Invalid {0} condition"
 msgstr "Condition {0} invalide"
 
-#: frappe/database/query.py:2298
+#: frappe/database/query.py:2305
 #, python-brace-format
 msgid "Invalid {0} dictionary format"
 msgstr "Format de dictionnaire {0} invalide"
@@ -19600,7 +19605,7 @@ msgstr "Largeur max pour le type Devise est 100px dans la ligne {0}"
 msgid "Maximum"
 msgstr "Maximum"
 
-#: frappe/core/doctype/file/file.py:413
+#: frappe/core/doctype/file/file.py:415
 #, python-brace-format
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Le nombre limite de pièces jointes de {0} a été atteint pour {1} {2}."
@@ -19978,7 +19983,7 @@ msgstr "Autorisations manquantes"
 msgid "Missing Value"
 msgstr "Valeur manquante"
 
-#: frappe/public/js/frappe/ui/field_group.js:169
+#: frappe/public/js/frappe/ui/field_group.js:171
 #: frappe/public/js/frappe/widgets/widget_dialog.js:385
 #: frappe/public/js/workflow_builder/store.js:101
 #: frappe/workflow/doctype/workflow/workflow.js:71
@@ -21105,7 +21110,7 @@ msgstr "Aucun compte de messagerie"
 msgid "No Email Accounts Assigned"
 msgstr "Aucun compte de messagerie attribué"
 
-#: frappe/email/doctype/email_group/email_group.py:67
+#: frappe/email/doctype/email_group/email_group.py:68
 #, python-brace-format
 msgid "No Email field found in {0}"
 msgstr "Aucun champ e-mail trouvé dans {0}"
@@ -21361,7 +21366,7 @@ msgstr "Aucun filtre sélectionné"
 msgid "No further records"
 msgstr "Pas d'autre enregistrements"
 
-#: frappe/email/doctype/email_group/email_group.py:217
+#: frappe/email/doctype/email_group/email_group.py:229
 msgid "No import source configured"
 msgstr "Aucune source d'import configurée"
 
@@ -21448,7 +21453,7 @@ msgstr "Aucun enregistrement étiqueté."
 msgid "No records will be exported"
 msgstr "Aucune donnée ne sera exportée"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:206
+#: frappe/integrations/doctype/connected_app/connected_app.py:207
 #, python-brace-format
 msgid "No refresh token is stored for Connected App {0}. Re-authorize it with offline access (access_type=offline, prompt=consent) so a refresh token is issued."
 msgstr "Aucun jeton de rafraîchissement n'est stocké pour l'application connectée {0}. Réautorisez-la avec un accès hors ligne (access_type=offline, prompt=consent) pour qu'un jeton de rafraîchissement soit émis."
@@ -22467,7 +22472,7 @@ msgstr "Les options autorisées pour un champ de type Données sont:"
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "Envoyer uniquement les enregistrements mis à jour au cours des X dernières heures"
 
-#: frappe/core/doctype/file/file.py:208
+#: frappe/core/doctype/file/file.py:210
 msgid "Only System Managers can make this file public."
 msgstr "Seuls les gestionnaires système peuvent rendre ce fichier public."
 
@@ -22717,7 +22722,7 @@ msgstr "Opération"
 msgid "Operator must be one of {0}"
 msgstr "L'Opérateur doit être parmi {0}"
 
-#: frappe/database/query.py:2365
+#: frappe/database/query.py:2372
 #, python-brace-format
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "L'opérateur {0} nécessite exactement 2 arguments (opérandes gauche et droit)"
@@ -22838,7 +22843,7 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Commande"
 
-#: frappe/database/query.py:1388
+#: frappe/database/query.py:1395
 msgid "Order By must be a string"
 msgstr "Order By doit être une chaîne"
 
@@ -23467,7 +23472,7 @@ msgstr "Correctif"
 msgid "Patch Log"
 msgstr "Journal de Patch"
 
-#: frappe/modules/patch_handler.py:137
+#: frappe/modules/patch_handler.py:154
 #, python-brace-format
 msgid "Patch type {} not found in patches.txt"
 msgstr "Type de patch {} introuvable dans patches.txt"
@@ -23625,7 +23630,7 @@ msgid "Permission"
 msgstr "Permission"
 
 #: frappe/database/query.py:1021
-#: frappe/database/query.py:1431
+#: frappe/database/query.py:1438
 #: frappe/desk/doctype/workspace/workspace.py:101
 msgid "Permission Error"
 msgstr "Erreur d'autorisation"
@@ -24071,7 +24076,7 @@ msgstr "Veuillez entrer le code client avant que le login social soit activé"
 msgid "Please enter Client Secret before social login is enabled"
 msgstr "Veuillez entrer le secret client avant que la connexion avec les réseaux sociaux soit activé"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:56
+#: frappe/integrations/doctype/connected_app/connected_app.py:57
 msgid "Please enter OpenID Configuration URL"
 msgstr "Veuillez entrer l'URL de configuration OpenID"
 
@@ -25067,7 +25072,7 @@ msgstr "Type de Propriété"
 msgid "Protect Attached Files"
 msgstr "Protéger les fichiers joints"
 
-#: frappe/core/doctype/file/file.py:604
+#: frappe/core/doctype/file/file.py:607
 msgid "Protected File"
 msgstr "Fichier protégé"
 
@@ -26620,7 +26625,7 @@ msgstr "Gestionnaire de rapports"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2167
+#: frappe/public/js/frappe/views/reports/query_report.js:2169
 msgid "Report Name"
 msgstr "Nom du Rapport"
 
@@ -26688,7 +26693,7 @@ msgstr "Rapport mis à jour avec succès"
 msgid "Report was not saved (there were errors)"
 msgstr "Le Rapport n'a pas été sauvegardé (il y a eu des erreurs)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2205
+#: frappe/public/js/frappe/views/reports/query_report.js:2207
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Les rapports avec plus de 10 colonnes sont plus lisibles en format paysage"
 
@@ -27624,7 +27629,7 @@ msgstr "Sortie SQL"
 msgid "SQL Queries"
 msgstr "Requêtes SQL"
 
-#: frappe/database/query.py:2211
+#: frappe/database/query.py:2218
 #, python-brace-format
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "Les fonctions SQL ne sont pas autorisées en tant que chaînes dans SELECT : {0}. Utilisez plutôt la syntaxe dict comme {{'COUNT': '*'}}."
@@ -27735,7 +27740,7 @@ msgstr "Samedi"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:188
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:390
-#: frappe/public/js/frappe/views/reports/query_report.js:2159
+#: frappe/public/js/frappe/views/reports/query_report.js:2161
 #: frappe/public/js/frappe/views/reports/report_view.js:1866
 #: frappe/public/js/frappe/views/workspace/workspace.js:363
 #: frappe/public/js/frappe/widgets/base_widget.js:151
@@ -27767,7 +27772,7 @@ msgstr "Enregistrer le filtre actuel"
 msgid "Save Customizations"
 msgstr "Enregistrer les personnalisations"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2162
+#: frappe/public/js/frappe/views/reports/query_report.js:2164
 msgid "Save Report"
 msgstr "Enregistrer le rapport"
 
@@ -29206,7 +29211,7 @@ msgstr "Définir des filtres"
 msgid "Set Filters for {0}"
 msgstr "Définir des filtres pour {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2326
+#: frappe/public/js/frappe/views/reports/query_report.js:2328
 msgid "Set Level"
 msgstr "Changer de niveau"
 
@@ -32049,7 +32054,7 @@ msgstr "Test en espagnol"
 msgid "Test this notification"
 msgstr "Tester cette notification"
 
-#: frappe/core/doctype/file/test_file.py:464
+#: frappe/core/doctype/file/test_file.py:471
 msgid "Test_Folder"
 msgstr "Dossier_Test"
 
@@ -32194,7 +32199,7 @@ msgstr ""
 msgid "The Condition '{0}' is invalid"
 msgstr "La Condition '{0}' est invalide"
 
-#: frappe/core/doctype/file/file.py:301
+#: frappe/core/doctype/file/file.py:303
 msgid "The File URL you've entered is incorrect"
 msgstr "L'URL du fichier que vous avez entrée est incorrecte"
 
@@ -32306,7 +32311,7 @@ msgstr "Le champ {0} dans {1} ne permet pas d'ignorer les autorisations utilisat
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Le champ {0} dans {1} est lié à {2} et non à {3}"
 
-#: frappe/core/doctype/file/file.py:199
+#: frappe/core/doctype/file/file.py:201
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "Le nom de champ dans 'Lié au champ' est invalide"
 
@@ -32553,7 +32558,7 @@ msgstr "Il n'y a pas de tâche appelée \"{}\""
 msgid "There is nothing new to show you right now."
 msgstr "Il n'y a aucune nouveauté."
 
-#: frappe/core/doctype/file/file.py:768
+#: frappe/core/doctype/file/file.py:771
 #: frappe/utils/file_manager.py:377
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
@@ -32650,7 +32655,7 @@ msgstr "Ce tableau Kanban sera privé"
 msgid "This Month"
 msgstr "Ce mois"
 
-#: frappe/core/doctype/file/file.py:477
+#: frappe/core/doctype/file/file.py:480
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Ce PDF ne peut pas être téléchargé car il contient du contenu non sécurisé."
 
@@ -32801,7 +32806,7 @@ msgid ""
 "eval:doc.age&gt;18"
 msgstr "Ce champ apparaît uniquement si la condition définie ici est vérifiée, par exemple : eval:doc.age&gt;18."
 
-#: frappe/core/doctype/file/file.py:603
+#: frappe/core/doctype/file/file.py:606
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Ce fichier est joint à un document protégé et ne peut pas être supprimé."
 
@@ -32844,7 +32849,7 @@ msgstr "Cette icône n'a pas de type de lien configuré."
 msgid "This icon is an External link, but no URL is set."
 msgstr "Cette icône est un lien externe, mais aucune URL n'est définie."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2405
+#: frappe/public/js/frappe/views/reports/query_report.js:2407
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Ceci est un rapport d'arrière plan. Veuillez définir les filtres correspondants et cliquer sur 'Générer un rapport'"
 
@@ -33837,7 +33842,7 @@ msgstr "Transitions"
 msgid "Translatable"
 msgstr "Traduisible"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2467
+#: frappe/public/js/frappe/views/reports/query_report.js:2469
 msgid "Translate Data"
 msgstr "Traduire les données"
 
@@ -34163,7 +34168,7 @@ msgstr "L'URL de contact doit commencer par https://"
 msgid "URL for documentation or help"
 msgstr "URL de documentation ou d'aide"
 
-#: frappe/core/doctype/file/file.py:312
+#: frappe/core/doctype/file/file.py:314
 msgid "URL must start with http:// or https://"
 msgstr "L'URL doit commencer avec http:// ou https://"
 
@@ -34281,7 +34286,7 @@ msgstr "Impossible d'envoyer une notification de nouveau mot de passe"
 msgid "Unable to update event"
 msgstr "Impossible de mettre à jour l'événement"
 
-#: frappe/core/doctype/file/file.py:567
+#: frappe/core/doctype/file/file.py:570
 #, python-brace-format
 msgid "Unable to write file format for {0}"
 msgstr "Impossible d'écrire le format de fichier pour {0}"
@@ -34455,12 +34460,12 @@ msgstr "Désabonné de la newsletter"
 msgid "Unsupported file format: {0}"
 msgstr "Format de fichier non pris en charge : {0}"
 
-#: frappe/database/query.py:1197
+#: frappe/database/query.py:1204
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Fonction ou opérateur non pris en charge : {0}"
 
-#: frappe/database/query.py:2301
+#: frappe/database/query.py:2308
 #, python-brace-format
 msgid "Unsupported {0}: {1}"
 msgstr "{0} non pris en charge : {1}"
@@ -35058,7 +35063,7 @@ msgstr "Restriction utilisateur"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2147
+#: frappe/public/js/frappe/views/reports/query_report.js:2149
 #: frappe/public/js/frappe/views/reports/report_view.js:1892
 msgid "User Permissions"
 msgstr "Restrictions utilisateur"
@@ -37012,7 +37017,7 @@ msgstr "Vous pourrez continuer l'onboarding après avoir exploré cette page"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Vous pouvez désactiver ce·tte {0} au lieu de le supprimer."
 
-#: frappe/core/doctype/file/file.py:887
+#: frappe/core/doctype/file/file.py:890
 msgid "You can increase the limit from System Settings."
 msgstr "Vous pouvez augmenter la limite dans les Paramètres Système."
 
@@ -37166,7 +37171,7 @@ msgstr "Vous n'avez pas la permission d'accéder au champ de la table enfant : {
 msgid "You do not have permission to access field: {0}"
 msgstr "Vous n'avez pas la permission d'accéder au champ : {0}"
 
-#: frappe/core/doctype/file/file.py:236
+#: frappe/core/doctype/file/file.py:238
 msgid "You do not have permission to access this file"
 msgstr "Vous n'avez pas la permission d'accéder à ce fichier"
 
@@ -37592,8 +37597,8 @@ msgstr "Zéro"
 msgid "Zero means send records updated at anytime"
 msgstr "Zéro signifie envoyer des enregistrements mis à jour à tout moment"
 
-#: frappe/core/doctype/file/file.py:665
-#: frappe/core/doctype/file/file.py:683
+#: frappe/core/doctype/file/file.py:668
+#: frappe/core/doctype/file/file.py:686
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Le fichier ZIP s'extrait à une taille supérieure à la taille maximale autorisée de {0} Mo"
@@ -38721,7 +38726,7 @@ msgstr "{0} a ajouté {1} lignes à {2}"
 msgid "{0} already exists. Select another name"
 msgstr "{0} existe déjà. Veuillez sélectionner un autre nom"
 
-#: frappe/email/doctype/email_group/email_group.py:171
+#: frappe/email/doctype/email_group/email_group.py:172
 #, python-brace-format
 msgid "{0} already subscribed to this group"
 msgstr "{0} est déjà abonné à ce groupe"
@@ -38953,7 +38958,7 @@ msgstr "{0} h"
 msgid "{0} has already assigned default value for {1}."
 msgstr "{0} a déjà une valeur par défaut pour {1}"
 
-#: frappe/database/query.py:1332
+#: frappe/database/query.py:1339
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} a une notation backtick invalide : {1}"
@@ -38999,7 +39004,7 @@ msgstr "{0} est un descendant de {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} est un champ obligatoire"
 
-#: frappe/core/doctype/file/file.py:678
+#: frappe/core/doctype/file/file.py:681
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} n'est pas un fichier zip valide"
@@ -39132,7 +39137,7 @@ msgstr "{0} n'est pas une expression Cron valide."
 msgid "{0} is not a valid DocType for Dynamic Link"
 msgstr "{0} n'est pas un type de document valide pour un lien dynamique"
 
-#: frappe/email/doctype/email_group/email_group.py:164
+#: frappe/email/doctype/email_group/email_group.py:165
 #: frappe/utils/__init__.py:196
 #: frappe/utils/__init__.py:211
 #, python-brace-format
@@ -39174,7 +39179,7 @@ msgstr "{0} n'est pas un champ parent valide pour {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} n'est pas un format de rapport valide. Les formats de rapports doivent être l'un des suivants {1}"
 
-#: frappe/core/doctype/file/file.py:642
+#: frappe/core/doctype/file/file.py:645
 #, python-brace-format
 msgid "{0} is not a zip file"
 msgstr "{0} n'est pas un fichier zip"
@@ -39546,7 +39551,7 @@ msgctxt "Form timeline"
 msgid "{0} submitted this document {1}"
 msgstr "{0} a validé ce document {1}"
 
-#: frappe/email/doctype/email_group/email_group.py:169
+#: frappe/email/doctype/email_group/email_group.py:170
 #, python-brace-format
 msgid "{0} subscribers added"
 msgstr "{0} abonnés ajoutés"

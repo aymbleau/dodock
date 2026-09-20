@@ -253,6 +253,14 @@ function addUsage(s, e) {
 	s.usage.cost += e.cost ?? 0;
 }
 
+function addUsage(s, e) {
+	s.usage.input += e.input_tokens ?? 0;
+	s.usage.output += e.output_tokens ?? 0;
+	s.usage.cacheRead += e.cache_read_tokens ?? 0;
+	s.usage.cacheWrite += e.cache_write_tokens ?? 0;
+	s.usage.cost += e.cost ?? 0;
+}
+
 const END_NOTICES = {
 	aborted: "Interrupted by user",
 	denied: "Tool call denied by user",
@@ -416,6 +424,14 @@ export function stepStat(step) {
 		if (d.end_reason !== "done") return d.end_reason.replace("_", " ");
 		return d.agent === "general" ? "" : d.agent;
 	}
+	const d = step.result?.details;
+	if (!d) return "";
+	if (d.exit_code !== undefined && d.exit_code !== null) return `exit ${d.exit_code}`;
+	// a stopped sub-agent says why; a finished one names its agent, unless it was the default
+	if (d.end_reason !== undefined) {
+		if (d.end_reason !== "done") return d.end_reason.replace("_", " ");
+		return d.agent === "general" ? "" : d.agent;
+	}
 	if (d.matches !== undefined) return `${d.matches} matches`;
 	if (d.lines_added !== undefined || d.lines_removed !== undefined)
 		return `+${d.lines_added ?? 0} -${d.lines_removed ?? 0}`;
@@ -437,6 +453,22 @@ export function formatDuration(durationMs) {
 	const seconds = roundedSeconds % 60;
 	if (seconds === 0) return `${minutes}m`;
 	return `${minutes}m ${seconds}s`;
+}
+
+// the child a subagent call runs: the one it continues, else the one it starts, named by the call
+export function subagentId(call) {
+	return (call.arguments ?? call.args ?? {}).subagent_id || call.id;
+}
+
+// what the session called a sub-agent: the description of the call that started it
+export function subagentTitle(conversation, id) {
+	const isCall = (block) => block.type === "tool_call" && block.id === id;
+	for (const entry of conversation.entries) {
+		if (entry.type !== "assistant_message") continue;
+		const call = (entry.content ?? []).find(isCall);
+		if (call) return call.arguments?.description ?? null;
+	}
+	return conversation.partial.find(isCall)?.arguments?.description ?? null; // still streaming
 }
 
 // the child a subagent call runs: the one it continues, else the one it starts, named by the call

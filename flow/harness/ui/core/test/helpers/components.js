@@ -85,6 +85,7 @@ const components = new Set([
 	"TurnFold.vue",
 	"ThinkingBlock.vue",
 	"ThoughtStep.vue",
+	"SubagentView.vue",
 ]);
 const compiled = new Map();
 

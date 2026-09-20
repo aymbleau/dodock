@@ -728,6 +728,13 @@ const COMMANDS = [
 		run: () => flow.setSettingsOpen(true),
 	},
 	{
+		name: "transcript",
+		label: "Transcript",
+		icon: "list",
+		hint: "every step and what it cost in tokens",
+		run: () => flow.setTranscriptOpen(true),
+	},
+	{
 		name: "new",
 		label: "New chat",
 		icon: "plus",

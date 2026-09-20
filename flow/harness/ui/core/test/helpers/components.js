@@ -64,6 +64,12 @@ const widgets = moduleURL(`
 			})
 		},
 	}
+	export const Badge = {
+		props: ["label", "theme", "variant", "size"],
+		render() {
+			return h("span", { "data-stub": "Badge" }, this.$slots.default?.() ?? this.label)
+		},
+	}
 	export const Button = {
 		props: ["label", "disabled"],
 		render() {
@@ -86,6 +92,7 @@ const components = new Set([
 	"ThinkingBlock.vue",
 	"ThoughtStep.vue",
 	"SubagentView.vue",
+	"TranscriptDialog.vue",
 ]);
 const compiled = new Map();
 

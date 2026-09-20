@@ -1246,6 +1246,10 @@ export function createFlowStore(client, options = {}) {
 		state.transcriptOpen = open;
 	}
 
+	function setTranscriptOpen(open) {
+		state.transcriptOpen = open;
+	}
+
 	function savePresets() {
 		localStorage.setItem(keys.presets, JSON.stringify(state.presets));
 	}

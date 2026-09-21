@@ -701,7 +701,6 @@ class EmailAccount(Document):
 	def receive(self):
 		"""Called by scheduler to receive emails from this EMail account using POP3/IMAP."""
 		exceptions = []
-		self._pending_folder_sync = []  # @dokos
 		inbound_mails = self.get_inbound_mails()
 		for mail in inbound_mails:
 			try:
@@ -747,18 +746,12 @@ class EmailAccount(Document):
 				)
 			frappe.db.commit()
 
-		# @dokos: only now that every mail has been through its own commit/rollback cycle is it
-		# safe to persist the sync bookkeeping — see flush_folder_sync_state().
-		self.flush_folder_sync_state()
-
 		if exceptions:
 			raise Exception(frappe.as_json(exceptions))
 
 	def get_inbound_mails(self) -> list[InboundMail]:
 		"""retrive and return inbound mails."""
 		mails = []
-		if not hasattr(self, "_pending_folder_sync"):  # @dokos
-			self._pending_folder_sync = []
 
 		def process_mail(messages, append_to=None, imap_folder=None):
 			for index, message in enumerate(messages.get("latest_messages", [])):
@@ -807,9 +800,6 @@ class EmailAccount(Document):
 				email_server.logout()
 		except Exception:
 			self.log_error(title=_("Error while connecting to email account {0}").format(self.name))
-			# @dokos: the mails collected so far are dropped, so the cursors must not move
-			# either — otherwise the folders would resume past mails that were never processed.
-			self._pending_folder_sync = []
 			return []
 
 		return mails
@@ -911,70 +901,6 @@ class EmailAccount(Document):
 			return f"UID {max_uid or 1}:{last_uid}"
 		else:
 			return self.email_sync_option or "UNSEEN"
-
-	def flush_folder_sync_state(self):  # @dokos
-		"""Persist the per-folder sync bookkeeping staged during the fetch.
-
-		The cursor and the UIDVALIDITY/UIDNEXT snapshot are computed while the folders are
-		being read, but they are written only here, once ``receive()`` has run every mail
-		through its own commit/rollback cycle. Writing them during the fetch left them
-		inside the same transaction as the mails: a single ``SentEmailInInboxError`` or a
-		failing mail rolled the bookkeeping back with it, so the stored cursor never
-		advanced and every run re-fetched the same UID range — silently skipping anything
-		beyond the first ``100`` UIDs of a folder.
-		"""
-		pending, self._pending_folder_sync = getattr(self, "_pending_folder_sync", []), []
-		if not pending:
-			return
-
-		for folder, messages in pending:
-			self.update_folder_sync_cursor(folder, messages)
-
-			folder_state = messages.get("folder_state") or {}
-			if uidnext := folder_state.get("uidnext"):
-				frappe.db.set_value("Email Account", self.name, "uidnext", uidnext)
-
-			# Only set when the server reported a new UIDVALIDITY, i.e. the UID epoch changed.
-			if (uidvalidity := folder_state.get("uidvalidity")) is not None:
-				frappe.db.set_value(
-					"IMAP Folder",
-					folder.name,
-					{"uidvalidity": uidvalidity, "uidnext": folder_state.get("uidnext")},
-					update_modified=False,
-				)
-
-		frappe.db.commit()
-
-	def update_folder_sync_cursor(self, folder, messages):  # @dokos
-		"""Advance the per-folder UID cursor after a successful sync.
-
-		Only the UIDs actually retrieved in this run (``latest_messages``) advance the
-		cursor, so a backlog larger than the per-sync fetch cap is drained over several
-		runs instead of being skipped. The cursor is only used in ``ALL`` mode; in other
-		modes the IMAP search itself (e.g. ``UNSEEN``) decides what to fetch.
-		"""
-		if self.email_sync_option != "ALL":
-			return
-
-		uid_list = messages.get("uid_list") or []
-		retrieved_count = len(messages.get("latest_messages") or [])
-		retrieved_uids = [cint(uid) for uid in uid_list[:retrieved_count] if cint(uid) > 0]
-		high_water = max(retrieved_uids) if retrieved_uids else 0
-
-		if messages.get("uid_reindexed"):
-			# UIDVALIDITY changed: the previous cursor belongs to an old UID epoch and is
-			# discarded, otherwise a now-lower UID range would be wrongly suppressed.
-			new_cursor = high_water
-		elif high_water > cint(folder.last_synced_uid):
-			new_cursor = high_water
-		else:
-			return
-
-		if new_cursor != cint(folder.last_synced_uid):
-			folder.last_synced_uid = new_cursor
-			frappe.db.set_value(
-				"IMAP Folder", folder.name, "last_synced_uid", new_cursor, update_modified=False
-			)
 
 	def check_automatic_linking_email_account(self):
 		if self.enable_automatic_linking:

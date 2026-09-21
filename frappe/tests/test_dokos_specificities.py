@@ -213,16 +213,26 @@ Communication (email relink search, inbound mail)
   re-tagged; the port's intent (escape_html for non-`text/html` bodies) is kept.
 
 Email Account (per-folder IMAP sync)
-- EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
-  each folder's own UID cursor rather than one account-wide cursor, update_folder_sync_       test_email_account.py
-  cursor/flush_folder_sync_state stage cursor+UIDVALIDITY bookkeeping without writing it
-  until the fetch succeeds, and a mail first seen in a folder without `append_to` (INBOX)
-  is linked to its reference document once seen again in a folder that has one. The
-  forktool port of frappe#42092 ("ignore reindexed uids when building IMAP sync rule")
-  replaced the test file's tail with upstream's own new test, silently deleting all six
-  tests covering this feature (Mode A — production code untouched, only its test coverage
-  dropped). Restored alongside the upstream test; the production code was already tagged
-  `# @dokos` and untouched by the port.
+- Per-folder IMAP sync is now **upstream's** implementation, not the fork's. The fork got   -> HERE (TestDokosImapCursorMigration,
+  there first (origin e1a5f0930d: a `last_synced_uid` cursor per IMAP Folder, plus            TestDokosInboundMailCrossFolderRelink)
+  update_folder_sync_cursor/flush_folder_sync_state staging the cursor+UIDVALIDITY
+  bookkeeping until the fetch succeeded); frappe#42094 re-implemented the same fix with a
+  `sync_from_uid` field and a per-mail cursor advance. The port of #42094 renamed the
+  fork's field into upstream's and dropped the staging's producer, leaving ~30 lines of
+  unreachable fork code still pinned to the deleted field, both `@dokos` comments asserting
+  guarantees the code no longer gave, and every live watermark orphaned. Resolved by
+  converging: the staging is gone (upstream writes the *start* of the range it is about to
+  fetch and advances only after each mail's own commit, so it is redundant), and the
+  persisted cursor is carried over by `migrate_imap_folder_sync_cursor` — the two fields
+  differ by exactly one, which is what TestDokosImapCursorMigration pins.
+  Two fork behaviours are kept: a folder mapped to an `append_to` doctype starts at UID 1
+  so it drains the mail already filed into it (`set_imap_folder_sync_cursor`, since
+  upstream's clamp starts at `uidnext` and matches nothing existing), and a mail first seen
+  in a folder without `append_to` is linked to its reference document once seen again in a
+  folder that has one. This is the **second** clobber of this feature from the same upstream
+  series — #42092 deleted all six of the fork's tests, they were restored into
+  test_email_account.py, and #42094 deleted them again. Hence the guard lives HERE: a guard
+  kept in the file these ports rewrite dies with the behaviour it protects.
 
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
@@ -1546,6 +1556,10 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSubmitLifecycle,
 	TestDokosSystemSettingsDuringBootstrap,
 )
+from frappe.tests.dokos_specificities.email_account import (
+	TestDokosImapCursorMigration,
+	TestDokosInboundMailCrossFolderRelink,
+)
 from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
 from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
@@ -1650,6 +1664,8 @@ __all__ = [
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosImapCursorMigration",
+	"TestDokosInboundMailCrossFolderRelink",
 	"TestDokosInboundMailReloadsAfterAttachments",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",

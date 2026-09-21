@@ -75,7 +75,6 @@ class EmailServer:
 	def __init__(self, args=None):
 		self.retry_limit = 3
 		self.retry_count = 0
-		self.folder_state = {}  # @dokos: sync bookkeeping, flushed by the caller
 
 		self.settings = args or frappe._dict()
 		self.pop_timeout = self.settings.timeout or frappe.conf.pop_timeout
@@ -188,7 +187,6 @@ class EmailServer:
 		self.latest_messages = []
 		self.seen_status = {}
 		self.uid_reindexed = False
-		self.folder_state = {}  # @dokos
 
 		email_list = self.get_new_mails(folder)
 
@@ -206,9 +204,6 @@ class EmailServer:
 					"uid_list": email_list,
 					"seen_status": self.seen_status,
 					"uid_reindexed": self.uid_reindexed,
-					# @dokos: reported to the caller instead of being written here, see
-					# check_imap_uidvalidity.
-					"folder_state": self.folder_state,
 				}
 			)
 
@@ -239,12 +234,7 @@ class EmailServer:
 		current_uid_validity = self.parse_imap_response("UIDVALIDITY", message[0]) or 0
 
 		uidnext = int(self.parse_imap_response("UIDNEXT", message[0]) or "1")
-		# @dokos: the sync bookkeeping below is reported to the caller and written by
-		# EmailAccount.flush_folder_sync_state() once the fetched mails have been processed.
-		# Writing it here left it exposed to the per-mail frappe.db.rollback() in
-		# EmailAccount.receive(), so uidvalidity/uidnext silently stopped tracking the server
-		# and every run re-fetched the same range.
-		self.folder_state["uidnext"] = uidnext
+		frappe.db.set_value("Email Account", self.settings.email_account, "uidnext", uidnext)
 
 		# Remove {"} quotes that are added to handle spaces in IMAP Folder names
 		if folder[0] == folder[-1] == '"':

@@ -5,6 +5,7 @@ import datetime
 import json
 
 import frappe
+from frappe.desk.link_title import get_report_link_titles
 from frappe.desk.query_report import (
 	add_custom_column_data,
 	build_xlsx_data,

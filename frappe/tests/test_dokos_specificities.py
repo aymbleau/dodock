@@ -562,6 +562,13 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   rotate-ccw-clock and trash-2 -> trash and retired ~30 glyphs. An unresolved icon         Resolve)
   renders as an empty box: no error, and invisible in review because the fixture and
   the sprite are never read together.
+- DocType / Report documentation links resolve to doc.dokos.io, or are absent.        -> desk_ui.py
+  #43092 populated ~100 fixtures with docs.frappe.io URLs, 49 of them into the ERPNext    (TestDokosDocumentation-
+  manual. list_view.js renders this as the "Need Help?" link on an empty list, so it       LinksPointAtDokos)
+  would have sent Dokos users into a competitor's docs from inside the product. The 83
+  with a dokos equivalent were remapped to verified pages; the other 18 had the key
+  dropped. Field-level documentation_url values that document the Frappe REST API
+  itself are deliberately left alone.
 - The "event colours as a border" feature (26febab27a) keeps its coverage:               -> calendar_events.py
   System Settings.calendar_event_color_style (default Background, exported to            (TestDokosCalendarEvent-
   sysdefaults) and the per-view Calendar View.event_color_style override, whose empty     ColorStyle)
@@ -1583,6 +1590,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
 	TestDokosDocTypeIconsResolve,
+	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosFormTourCustomButton,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
@@ -1722,6 +1730,7 @@ __all__ = [
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",
 	"TestDokosDocumentGetTags",
+	"TestDokosDocumentationLinksPointAtDokos",
 	"TestDokosDraftNameClientRename",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",

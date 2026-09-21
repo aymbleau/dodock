@@ -5,7 +5,7 @@
  "creation": "2014-03-11 14:55:00",
  "description": "Represents a User in the system.",
  "doctype": "DocType",
- "documentation": "https://docs.frappe.io/framework/user/en/basics/users-and-permissions",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/utilisateurs/utilisateurs",
  "engine": "InnoDB",
  "field_order": [
   "user_details_tab",

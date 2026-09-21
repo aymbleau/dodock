@@ -5,7 +5,7 @@
  "creation": "2013-01-10 16:34:32",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/address",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/contacts-adresses/addresses",
  "engine": "InnoDB",
  "field_order": [
   "address_details",

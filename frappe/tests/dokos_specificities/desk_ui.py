@@ -1748,3 +1748,45 @@ class TestDokosDocTypeIconsResolve(FrappeTestCase):
 			"Regenerating icons.svg from a newer lucide release retires and renames symbols; "
 			"each rename needs an aliases.json entry or an updated DocType fixture.",
 		)
+
+
+class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
+	"""@dokos: a DocType's or Report's "Need Help?" link must point at doc.dokos.io.
+
+	``list_view.js`` renders ``meta.documentation`` as the "Need Help?" link on an empty list
+	view, so this value is user-facing. Upstream #43092 populated it across ~100 fixtures with
+	docs.frappe.io URLs, half of them into the *ERPNext* manual — a product Dokos users do not
+	run — which would have sent them to a competitor's docs from inside the product. The fork
+	documents itself at doc.dokos.io (see ``frappe/__init__.py`` and ``commands/__init__.py``),
+	so the port's links were remapped to verified doc.dokos.io pages and the ones with no dokos
+	equivalent were dropped rather than left pointing outside.
+
+	Only the *top-level* keys are checked: a few field descriptions and field-level
+	``documentation_url`` values still reference upstream API docs, which is deliberate — those
+	document the Frappe REST API itself, not a Dokos feature.
+	"""
+
+	def test_no_fixture_links_to_frappe_docs(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		fixtures = list(app_path.glob("*/doctype/*/*.json")) + list(app_path.glob("*/report/*/*.json"))
+
+		offenders = {}
+		for path in fixtures:
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			for key in ("documentation", "documentation_url"):
+				value = fixture.get(key)
+				if isinstance(value, str) and ("docs.frappe.io" in value or "frappeframework.com" in value):
+					offenders[f"{fixture.get('name', path.stem)}.{key}"] = value
+
+		self.assertFalse(
+			offenders,
+			f"@dokos: these fixtures point their documentation link at Frappe's docs: "
+			f"{offenders}. The link surfaces in the desk as 'Need Help?', so it must resolve "
+			"to doc.dokos.io — or be absent when no dokos page covers the DocType. Ports "
+			"generated against upstream re-add the frappe.io URLs in bulk.",
+		)

@@ -619,6 +619,16 @@ Query builder (postgres support)
   carries no @dokos marker. Year was added by the YEAR port (PR #40063) and correctly
   followed the pattern; this guard fails if a future port "simplifies" any of these back
   to bare MySQL functions, silently breaking dokos on postgres.
+- Fork integrity (not a divergence): the postgres casts in frappe/database/query.py     -> HERE (TestDokosPostgres
+  (_cast_autoincrement_name in LinkTableField.apply_join, and the _cast_json_column         QueryEngineCasts)
+  comparison field in _build_criterion_for_simple_filter). The file carries no @dokos
+  marker and matches upstream, but dodock CI is MariaDB-only, so upstream's own tests
+  for these branches assert `assertNotIn("CAST(", ...)` here and pass vacuously.
+  ft-pr-40625 (#40625, link-join aliasing) snapshotted a stale revision of query.py and
+  dropped both at once — the second one left filter_field_name/comparison_field/
+  is_json_column undefined while their uses stayed, i.e. NameError on any filtered
+  query on every database. These guards spy on the call sites, so they are red on
+  MariaDB too.
 
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
@@ -1424,7 +1434,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
-  query_builder.py     -> TestDokosPostgresDatePartFunctions
+  query_builder.py     -> TestDokosPostgresDatePartFunctions,
+                          TestDokosPostgresQueryEngineCasts
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
@@ -1576,7 +1587,10 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
 	TestDokosPrintCertificationHook,
 )
-from frappe.tests.dokos_specificities.query_builder import TestDokosPostgresDatePartFunctions
+from frappe.tests.dokos_specificities.query_builder import (
+	TestDokosPostgresDatePartFunctions,
+	TestDokosPostgresQueryEngineCasts,
+)
 from frappe.tests.dokos_specificities.query_report import (
 	TestDokosCustomExportFileName,
 	TestDokosRunCustomColumnsParsing,
@@ -1666,6 +1680,7 @@ __all__ = [
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",
+	"TestDokosPostgresQueryEngineCasts",
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",

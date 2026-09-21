@@ -634,13 +634,13 @@ class Engine:
 		# Child/link table fields live in a different doctype than the parent; NULL-fallback
 		# typing must resolve against the field's own doctype, else a numeric child field gets
 		# an empty-string fallback and postgres rejects `COALESCE(col, '') < 200`.
-		filter_doctype = doctype or self.doctype
-		field_table = getattr(_field, "table", None)
-		if field_table is not None:
-			try:
-				filter_doctype = get_doctype_name(field_table._table_name)
-			except Exception:
-				pass
+		filter_doctype = self._get_field_doctype(_field, doctype or self.doctype)
+		filter_field_name = (
+			field if isinstance(field, str) else (_field.name if hasattr(_field, "name") else str(_field))
+		).split(".")[-1]
+		# postgres `json` has no comparison operators, so compare the column's text instead
+		comparison_field = self._cast_json_column(_field, filter_doctype)
+		is_json_column = comparison_field is not _field
 
 		if isinstance(value, Field):
 			_value = value
@@ -2367,7 +2367,8 @@ class LinkTableField(DynamicTableField):
 
 		main_table = frappe.qb.DocType(self.parent_doctype)
 		if not query.is_joined(self.table):
-			clause = self.table.name == getattr(main_table, self.link_fieldname)
+			link_name = _cast_autoincrement_name(self.table.name, self.doctype)
+			clause = link_name == getattr(main_table, self.link_fieldname)
 
 			if engine and engine.apply_permissions:
 				if condition := engine.get_permission_conditions(self.doctype, self.table):

@@ -925,6 +925,11 @@ export function buildTranscriptRows(conversation) {
 		rows.push({ key: "system", kind: "system", subject: "", body: "System prompt." });
 	}
 
+	// the system prompt opens every request; its text stays out of the log
+	if (entries.length) {
+		rows.push({ key: "system", kind: "system", subject: "", body: "System prompt." });
+	}
+
 	for (const [index, entry] of entries.entries()) {
 		let caller = null; // the row whose model call a usage report in this gap belongs to
 		if (entry.type === "user_message") {

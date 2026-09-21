@@ -181,6 +181,24 @@ class TestDokosPackageJson(FrappeTestCase):
 			"means the whole manifest was clobbered with upstream's package.json.",
 		)
 
+	def test_package_keeps_dodock_project_metadata(self):
+		"""Identity is more than ``name`` — a clobber reverts every metadata field."""
+		# The icon/documentation-link port #43092 reverted author, homepage, repository
+		# and bugs back to Frappe's while the name-only guard above still had to be the
+		# thing that caught it. Assert the whole identity block, so a manifest that is
+		# half-reverted cannot pass.
+		pkg = self._load_package_json()
+		self.assertEqual(pkg.get("author"), "Dokos SAS", "@dokos: package.json 'author'.")
+		self.assertEqual(pkg.get("homepage"), "https://dokos.io", "@dokos: package.json 'homepage'.")
+		for key in ("repository", "bugs"):
+			self.assertIn(
+				"gitlab.com/dokos",
+				pkg.get(key, {}).get("url", ""),
+				f"@dokos: package.json '{key}.url' must point at the dokos GitLab project, "
+				"not github.com/frappe — a Frappe URL means the manifest was replaced "
+				"wholesale with upstream's.",
+			)
+
 	def test_fork_specific_dependencies_present(self):
 		pkg = self._load_package_json()
 		deps = pkg.get("dependencies", {})

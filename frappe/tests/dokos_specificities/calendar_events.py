@@ -10,6 +10,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+import json
 import re
 from pathlib import Path
 
@@ -726,4 +727,125 @@ class TestDokosCalendarSortingPortGuards(FrappeTestCase):
 			body,
 			"prepare_events() must stamp the server's ordering onto each event; cal_options "
 			"sorts on _calendar_order with eventOrderStrict.",
+		)
+
+
+class TestDokosCalendarEventColorStyle(FrappeTestCase):
+	"""@dokos: the "show event colours as a border" option survives a test-file rewrite.
+
+	Origin 26febab27a, ``feat(calendar): option to display event colors as a border``: the fork
+	lets an instance render calendar events outlined instead of filled, system-wide
+	(``System Settings.calendar_event_color_style``) with a per-view override
+	(``Calendar View.event_color_style``, whose empty first option means "inherit").
+
+	The whole feature was covered by ``desk/doctype/calendar_view/test_calendar_view.py`` — an
+	upstream-owned path. The icon/documentation port (#43092, dokos/dodock!11110) replaced that
+	file with upstream's empty boilerplate stub, deleting every assertion while leaving the
+	feature itself in the DocType JSON. Nothing failed; the coverage simply vanished.
+
+	So the guard lives here instead: this module is fork-owned, and a port that rewrites the
+	upstream test file cannot take it down as collateral.
+	"""
+
+	def test_system_settings_event_color_style_defaults_to_background(self):
+		field = frappe.get_meta("System Settings").get_field("calendar_event_color_style")
+		self.assertIsNotNone(
+			field,
+			"@dokos: System Settings lost 'calendar_event_color_style' — the system-wide "
+			"default for how calendar events are coloured.",
+		)
+		self.assertEqual(field.default, "Background")
+		self.assertEqual(
+			field.options.split("\n"),
+			["Background", "Border"],
+			"@dokos: the system-wide option must offer exactly Background and Border.",
+		)
+
+	def test_system_settings_event_color_style_is_exported_to_defaults(self):
+		# The desk reads this off frappe.boot.sysdefaults, so it has to be a default, not
+		# just a field on the Single.
+		settings = frappe.get_single("System Settings")
+		previous = settings.calendar_event_color_style or "Background"
+		self.addCleanup(self._set_system_color_style, previous)
+
+		self._set_system_color_style("Border")
+		self.assertEqual(
+			frappe.defaults.get_defaults().get("calendar_event_color_style"),
+			"Border",
+			"@dokos: calendar_event_color_style must reach frappe.boot.sysdefaults — that is "
+			"how the desk calendar picks the colour style.",
+		)
+
+	def test_calendar_view_event_color_style_override(self):
+		for value in ("", "Background", "Border"):
+			with self.subTest(value=value or "<inherit>"):
+				doc = frappe.get_doc(
+					{
+						"doctype": "Calendar View",
+						"name": f"_Test Calendar Color Style {value or 'Default'}",
+						"reference_doctype": "Event",
+						"subject_field": "subject",
+						"start_date_field": "starts_on",
+						"end_date_field": "ends_on",
+						"event_color_style": value,
+					}
+				).insert()
+				self.addCleanup(frappe.delete_doc, "Calendar View", doc.name, force=True)
+				self.assertEqual(doc.reload().event_color_style or "", value)
+
+	def test_calendar_view_override_keeps_its_inherit_option(self):
+		field = frappe.get_meta("Calendar View").get_field("event_color_style")
+		self.assertIsNotNone(field, "@dokos: Calendar View lost its 'event_color_style' override.")
+		self.assertEqual(
+			field.options.split("\n"),
+			["", "Background", "Border"],
+			"@dokos: the per-view override must keep its empty first option — that empty "
+			"value is what 'inherit the System Settings style' means.",
+		)
+
+	@staticmethod
+	def _set_system_color_style(value):
+		settings = frappe.get_single("System Settings")
+		settings.calendar_event_color_style = value
+		settings.flags.ignore_mandatory = True
+		settings.save()
+
+
+class TestDokosEventWebView(FrappeTestCase):
+	"""@dokos: Event keeps its public website view.
+
+	The fork's Event is a ``WebsiteGenerator`` (origin fb3c5b6e33, ``feat: Event registrations``):
+	it ships ``desk/doctype/event/templates/``, a ``get_context``, a ``published`` flag and
+	``has_website_permission``. Upstream's Event is a plain ``Document`` with no web view, so
+	``has_web_view: 1`` is fork-only state in an upstream-owned DocType JSON — exactly the kind
+	of key a wholesale rewrite reverts without leaving a marker. #43092 dropped it while adding
+	an icon; the route silently stops being registered and templates/ becomes dead code.
+	"""
+
+	def test_event_json_keeps_has_web_view(self):
+		fixture = json.loads(
+			(Path(frappe.get_app_path("frappe")) / "desk/doctype/event/event.json").read_text(
+				encoding="utf-8"
+			)
+		)
+		self.assertTrue(
+			fixture.get("has_web_view"),
+			"@dokos: Event lost `has_web_view` — without it the public event route is never "
+			"registered and desk/doctype/event/templates/ becomes dead code.",
+		)
+		self.assertEqual(
+			fixture.get("is_published_field"),
+			"published",
+			"@dokos: Event.is_published_field must stay 'published' — has_website_permission "
+			"and the public events feed both gate on it.",
+		)
+
+	def test_event_controller_is_a_website_generator(self):
+		from frappe.desk.doctype.event.event import Event
+		from frappe.website.website_generator import WebsiteGenerator
+
+		self.assertTrue(
+			issubclass(Event, WebsiteGenerator),
+			"@dokos: Event must stay a WebsiteGenerator — a port that reverts it to "
+			"Document deletes the public event pages.",
 		)

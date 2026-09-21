@@ -218,5 +218,6 @@
  "show_preview_popup": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "address_title"
 }

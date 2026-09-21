@@ -5,6 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -1699,4 +1700,51 @@ class TestDokosChartWidgetForkMethods(FrappeTestCase):
 			set(),
 			"@dokos: chart_widget.js calls these fork methods but defines none of them — each is "
 			"a runtime TypeError waiting for the first chart to render.",
+		)
+
+
+class TestDokosDocTypeIconsResolve(FrappeTestCase):
+	"""@dokos: every icon a DocType names must exist in the lucide sprite.
+
+	``public/icons/lucide/icons.svg`` is generated from a pinned ``lucide-static`` release
+	(``yarn update-icons``). Bumping that release retires and renames symbols: #43092 moved the
+	fork from lucide 0.552 to 1.47, which renamed ``history`` -> ``rotate-ccw-clock`` and
+	``trash-2`` -> ``trash`` and dropped ~30 brand/emoji glyphs outright.
+
+	A DocType whose ``icon`` no longer resolves renders an empty box — no error, no failing
+	test, nothing in a diff review, because the JSON and the sprite are never read together.
+	This guard reads both. It accepts a name that resolves through ``aliases.json`` (the
+	rename shim) or through ``extra/`` (the hand-maintained glyphs), and ignores legacy
+	icon-font values like ``fa fa-calendar``, which the desk renders by a different path.
+	"""
+
+	def test_every_doctype_icon_resolves(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		icons_root = app_path / "public/icons/lucide"
+
+		symbols = set(re.findall(r'id="icon-([a-z0-9-]+)"', (icons_root / "icons.svg").read_text()))
+		aliases = json.loads((icons_root / "aliases.json").read_text(encoding="utf-8"))
+		extra = {path.stem for path in (icons_root / "extra").glob("*.svg")}
+		available = symbols | set(aliases) | extra
+
+		self.assertTrue(symbols, "the lucide sprite parsed to zero symbols — check its format.")
+
+		unresolved = {}
+		for path in app_path.glob("*/doctype/*/*.json"):
+			# the DocType fixture is the file named after its own folder
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			icon = fixture.get("icon")
+			if icon and " " not in icon and icon not in available:
+				unresolved[fixture.get("name", path.stem)] = icon
+
+		self.assertFalse(
+			unresolved,
+			f"@dokos: these DocTypes name an icon missing from the lucide sprite: {unresolved}. "
+			"Regenerating icons.svg from a newer lucide release retires and renames symbols; "
+			"each rename needs an aliases.json entry or an updated DocType fixture.",
 		)

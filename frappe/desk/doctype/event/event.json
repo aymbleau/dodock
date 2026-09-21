@@ -58,6 +58,7 @@
   "send_reminder",
   "notifications"
  ],
+ "has_web_view": 1,
  "fields": [
   {
    "fieldname": "details",

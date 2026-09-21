@@ -718,3 +718,45 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 			"fork's Notification — its presence in field_order means an upstream block was "
 			"spliced in over the fork's Expedition section.",
 		)
+
+
+class TestDokosIncomingWebhookUrlDoctypeIdentity(FrappeTestCase):
+	"""@dokos: the webhook DocType stays ``Incoming Webhook URL``, not ``Slack Webhook URL``.
+
+	The fork generalized Slack into a provider-agnostic DocType (Slack / Teams / Discord) and
+	shipped the rename as a migration: ``patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py``
+	renames the DocType and backfills ``service = "Slack"`` on existing rows.
+
+	:class:`TestDokosNotificationExternalCollaboration` guards the *code* that posts through it.
+	This guards the *fixture*, which is a separate failure: #43092 (dokos/dodock!11110) reverted
+	``"name"`` to ``"Slack Webhook URL"`` inside the ``incoming_webhook_url/`` folder while adding
+	a ``slack`` icon. That is not self-healing — the rename patch returns early when
+	``Incoming Webhook URL`` already exists, so it will not repair the fixture; the reverted name
+	is simply re-imported alongside the renamed DocType on the next ``bench migrate``.
+	"""
+
+	def _fixture(self):
+		path = (
+			Path(frappe.get_app_path("frappe"))
+			/ "integrations/doctype/incoming_webhook_url/incoming_webhook_url.json"
+		)
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_doctype_name_is_not_reverted_to_slack(self):
+		self.assertEqual(
+			self._fixture().get("name"),
+			"Incoming Webhook URL",
+			"@dokos: this DocType must stay named 'Incoming Webhook URL'. The folder is "
+			"incoming_webhook_url/, so a reverted 'Slack Webhook URL' name gets re-imported as "
+			"a second DocType on the next bench migrate — and the rename patch "
+			"(patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py) returns early, so it "
+			"will not clean it up.",
+		)
+
+	def test_doctype_icon_stays_provider_agnostic(self):
+		self.assertEqual(
+			self._fixture().get("icon"),
+			"webhook",
+			"@dokos: the icon must stay the provider-agnostic 'webhook' — the DocType covers "
+			"Teams and Discord too, so a 'slack' icon mislabels it in every list and link.",
+		)

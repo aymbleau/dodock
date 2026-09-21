@@ -534,7 +534,48 @@ Dashboards (dashboard-view page, chart widget, sidebar base)
   port's `frappe.utils.set_title(__(title))` + `__(label)` in set_dashboard_breadcrumb
   translate the same way. Dropped deliberately, no behaviour lost.
 
+DocType fixtures rewritten wholesale by the icon / documentation-link port (#43092, !11110)
+- Every DocType the fork translates keeps `translated_doctype: 1` (fork-only flag;      -> translations.py
+  frappe.translate.get_translated_doctypes -> bootinfo.translated_doctypes, consumed    (TestDokosTranslatedDoctypeFlag)
+  by the `# @dokos` branch in frappe/client.py). The select-grant port dropped it from
+  Dashboard Chart Source and Web Template and was guarded per-file; #43092 then dropped
+  it from Page and Dashboard Chart — files that guard did not name — and passed. The
+  guard is now manifest-driven over every DocType carrying the flag, so the next
+  wholesale rewrite fails wherever it lands rather than only where we were burned before.
+- Event keeps `has_web_view: 1` + `is_published_field: published`, and its controller    -> calendar_events.py
+  stays a WebsiteGenerator (fork commit fb3c5b6e33 "feat: Event registrations").         (TestDokosEventWebView)
+  Upstream's Event has no web view, so #43092 dropped the flag while adding an icon:
+  the public event route stops being registered and desk/doctype/event/templates/
+  becomes dead code, with nothing failing to say so.
+- Address keeps `title_field: address_title` (fork commit 2434bfbffc "fix: Address       -> contacts.py
+  title"; Address.autoname builds the name from it). Upstream sets no title_field, and   (TestDokosAddressTitleField)
+  the same shape had already cost Domain its title_field one port earlier.
+- The webhook DocType fixture stays named "Incoming Webhook URL" with the                -> notifications.py
+  provider-agnostic "webhook" icon. #43092 reverted the name to "Slack Webhook URL"      (TestDokosIncomingWebhook-
+  inside the incoming_webhook_url/ folder. This is not self-healing: the rename patch     UrlDoctypeIdentity)
+  (patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py) returns early when
+  "Incoming Webhook URL" exists, so the reverted name is re-imported as a second
+  DocType on the next bench migrate. The existing external-collaboration guard covers
+  the calling code, not the fixture.
+- Every DocType icon resolves in public/icons/lucide/icons.svg (or via aliases.json /    -> desk_ui.py
+  extra/). #43092 regenerated the sprite from lucide 1.47, which renamed history ->       (TestDokosDocTypeIcons-
+  rotate-ccw-clock and trash-2 -> trash and retired ~30 glyphs. An unresolved icon         Resolve)
+  renders as an empty box: no error, and invisible in review because the fixture and
+  the sprite are never read together.
+- The "event colours as a border" feature (26febab27a) keeps its coverage:               -> calendar_events.py
+  System Settings.calendar_event_color_style (default Background, exported to            (TestDokosCalendarEvent-
+  sysdefaults) and the per-view Calendar View.event_color_style override, whose empty     ColorStyle)
+  first option means "inherit". Its tests lived in the upstream-owned
+  desk/doctype/calendar_view/test_calendar_view.py, which #43092 replaced with
+  upstream's empty boilerplate stub — deleting every assertion while leaving the
+  feature in place. Re-homed here, where an upstream test-file rewrite cannot reach it.
+
 Build / dependency manifest (package.json)
+- package.json keeps the whole Dodock identity block, not just "name": author            -> HERE (TestDokosPackageJson)
+  ("Dokos SAS"), homepage (dokos.io) and the repository/bugs URLs on gitlab.com/dokos.
+  The icon + documentation-link port #43092 (!11110) reverted all four to Frappe's
+  while the name-only guard was the single assertion standing between the clobber and
+  a merge. Asserting the block means a half-reverted manifest cannot pass.
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
   suite (block editor), @fullcalendar/resource*/adaptive (calendar resource views),
@@ -1500,12 +1541,14 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestRtlControlDirectives,
 )
 from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarEventColorStyle,
 	TestDokosCalendarPyForkSurface,
 	TestDokosCalendarSortingPortGuards,
 	TestDokosCalendarUpdateEvent,
 	TestDokosCalendarViewHeaderLegend,
 	TestDokosDoctypeAssetScripts,
 	TestDokosEventReminderGuards,
+	TestDokosEventWebView,
 	TestDokosGetEventsFieldMap,
 	TestDokosGoogleCalendarSyncGuards,
 )
@@ -1521,7 +1564,10 @@ from frappe.tests.dokos_specificities.communication import (
 	TestDokosInboundMailReloadsAfterAttachments,
 )
 from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
-from frappe.tests.dokos_specificities.contacts import TestDokosAddressListHidesDisabled
+from frappe.tests.dokos_specificities.contacts import (
+	TestDokosAddressListHidesDisabled,
+	TestDokosAddressTitleField,
+)
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
 	TestDokosDocFieldDataRetentionSchema,
@@ -1536,6 +1582,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDeskTheme,
 	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
+	TestDokosDocTypeIconsResolve,
 	TestDokosFormTourCustomButton,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
@@ -1590,6 +1637,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
 	TestDokosExternalLinkDuplicateChildTablePath,
 	TestDokosExternalLinkSummaryFields,
+	TestDokosIncomingWebhookUrlDoctypeIdentity,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
@@ -1620,6 +1668,7 @@ from frappe.tests.dokos_specificities.reportview import (
 )
 from frappe.tests.dokos_specificities.translations import (
 	TestDokosJsExtendTranslations,
+	TestDokosTranslatedDoctypeFlag,
 	TestDokosTranslationContextKey,
 )
 from frappe.tests.dokos_specificities.web_form import (
@@ -1636,6 +1685,7 @@ __all__ = [
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
+	"TestDokosAddressTitleField",
 	"TestDokosAdministrationSurfaceRoles",
 	"TestDokosAppCoverageConfig",
 	"TestDokosAppDataRowIntegrity",
@@ -1648,6 +1698,7 @@ __all__ = [
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBreadcrumbDeskLauncher",
+	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",
 	"TestDokosCalendarUpdateEvent",
@@ -1667,12 +1718,14 @@ __all__ = [
 	"TestDokosDesktopPageDefaultsToApps",
 	"TestDokosDisabledAppQueryConditions",
 	"TestDokosDocFieldDataRetentionSchema",
+	"TestDokosDocTypeIconsResolve",
 	"TestDokosDoctypeAssetScripts",
 	"TestDokosDocumentFollowThrowFeedback",
 	"TestDokosDocumentGetTags",
 	"TestDokosDraftNameClientRename",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
+	"TestDokosEventWebView",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkDuplicateChildTablePath",
 	"TestDokosExternalLinkSummaryFields",
@@ -1686,6 +1739,7 @@ __all__ = [
 	"TestDokosImapCursorMigration",
 	"TestDokosInboundMailCrossFolderRelink",
 	"TestDokosInboundMailReloadsAfterAttachments",
+	"TestDokosIncomingWebhookUrlDoctypeIdentity",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
@@ -1723,6 +1777,7 @@ __all__ = [
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
+	"TestDokosTranslatedDoctypeFlag",
 	"TestDokosTranslationContextKey",
 	"TestDokosTreeViewForkMethods",
 	"TestDokosUiPackageJson",

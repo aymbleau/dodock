@@ -5,6 +5,9 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
+from pathlib import Path
+
 import frappe
 from frappe.contacts.doctype.address.address import get_address_list
 from frappe.tests.utils import FrappeTestCase
@@ -71,4 +74,40 @@ class TestDokosAddressListHidesDisabled(FrappeTestCase):
 			[],
 			"@dokos: get_address_list returned a disabled address (dict-filter form). The "
 			"`disabled = 0` filter (origin 1e78ac35ba) was dropped — restore it.",
+		)
+
+
+class TestDokosAddressTitleField(FrappeTestCase):
+	"""@dokos: Address keeps ``title_field: address_title``.
+
+	Origin 2434bfbffc, ``fix: Address title``. ``Address.autoname`` builds the document name
+	from ``address_title`` (falling back to the first linked document's title), so
+	``address_title`` — not the auto-generated name — is what should render wherever an
+	Address link shows its title.
+
+	Upstream's address.json sets no ``title_field``, which makes this fork-only state in an
+	upstream-owned fixture: the icon/documentation port (#43092, dokos/dodock!11110) dropped
+	it while adding an icon, and DocType JSON carries no ``@dokos`` marker to notice it going.
+	The same shape already cost Domain its ``title_field`` in an earlier port.
+	"""
+
+	def test_address_json_keeps_title_field(self):
+		fixture = json.loads(
+			(Path(frappe.get_app_path("frappe")) / "contacts/doctype/address/address.json").read_text(
+				encoding="utf-8"
+			)
+		)
+		self.assertEqual(
+			fixture.get("title_field"),
+			"address_title",
+			"@dokos: Address lost `title_field: address_title` — Address.autoname builds the "
+			"name from address_title, so link titles fall back to the raw document name.",
+		)
+
+	def test_address_meta_exposes_the_title_field(self):
+		self.assertEqual(
+			frappe.get_meta("Address").title_field,
+			"address_title",
+			"@dokos: Address.title_field is not reaching the meta — link titles and the "
+			"form heading will show the document name instead.",
 		)

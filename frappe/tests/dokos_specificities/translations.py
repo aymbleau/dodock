@@ -5,6 +5,9 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
+from pathlib import Path
+from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
@@ -79,3 +82,75 @@ class TestDokosJsExtendTranslations(FrappeTestCase):
 
 		with self.assertRaises(TypeError):
 			js_extend_translations(["not", "supported"])
+
+
+class TestDokosTranslatedDoctypeFlag(FrappeTestCase):
+	"""@dokos: every DocType the fork translates must keep ``translated_doctype: 1``.
+
+	``translated_doctype`` is a fork-only DocType flag. ``frappe.translate.get_translated_doctypes``
+	collects the DocTypes carrying it into ``bootinfo.translated_doctypes``, and the ``# @dokos``
+	branch in ``frappe/client.py`` uses that list to translate Link/search results. Upstream has
+	no such flag, so it is pure collateral in any port that rewrites DocType JSON from upstream's
+	copy — and DocType JSON carries no ``@dokos`` marker, so a marker grep never sees it go.
+
+	This has now happened twice. The select-grant port dropped it from Dashboard Chart Source and
+	Web Template, and a guard was written naming exactly those two files. The icon/documentation
+	port (#43092, dokos/dodock!11110) then dropped it from Page and Dashboard Chart — files the
+	per-file guard did not name — and passed. Hence the manifest: the guard must cover every
+	DocType that carries the flag, not only the ones a previous port already broke.
+
+	When a DocType is legitimately added to (or removed from) the translated set, update this
+	list in the same commit.
+	"""
+
+	TRANSLATED_DOCTYPE_FIXTURES: ClassVar[tuple[str, ...]] = (
+		"contacts/doctype/gender/gender.json",
+		"core/doctype/doctype/doctype.json",
+		"core/doctype/page/page.json",
+		"core/doctype/report/report.json",
+		"core/doctype/role/role.json",
+		"core/doctype/role_profile/role_profile.json",
+		"core/doctype/user_type/user_type.json",
+		"desk/doctype/dashboard_chart/dashboard_chart.json",
+		"desk/doctype/dashboard_chart_source/dashboard_chart_source.json",
+		"desk/doctype/number_card/number_card.json",
+		"desk/doctype/workspace/workspace.json",
+		"geo/doctype/country/country.json",
+		"printing/doctype/print_style/print_style.json",
+		"website/doctype/web_form/web_form.json",
+		"website/doctype/web_page/web_page.json",
+		"website/doctype/web_template/web_template.json",
+		"website/doctype/website_theme/website_theme.json",
+		"workflow/doctype/workflow_state/workflow_state.json",
+	)
+
+	def test_every_translated_doctype_keeps_the_flag(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		dropped = []
+		for relative_path in self.TRANSLATED_DOCTYPE_FIXTURES:
+			fixture = json.loads((app_path / relative_path).read_text(encoding="utf-8"))
+			if not fixture.get("translated_doctype"):
+				dropped.append(relative_path)
+
+		self.assertFalse(
+			dropped,
+			f"@dokos: these DocTypes lost `translated_doctype`: {dropped}. Their names are "
+			"translated per-language through bootinfo.translated_doctypes and the '# @dokos' "
+			"branch in frappe/client.py; without the flag Link fields and search results fall "
+			"back to the untranslated English name. Upstream has no such flag, so a port that "
+			"rewrites DocType JSON from upstream's copy drops it silently.",
+		)
+
+	def test_flagged_doctypes_are_reported_by_get_translated_doctypes(self):
+		# The manifest above is a file-level check; this asserts the flag still reaches the
+		# consumer, so a port that keeps the JSON but breaks the query is caught too.
+		from frappe.translate import get_translated_doctypes
+
+		translated = set(get_translated_doctypes())
+		for doctype in ("Page", "Dashboard Chart", "Report", "Workspace"):
+			self.assertIn(
+				doctype,
+				translated,
+				f"@dokos: '{doctype}' is no longer reported by get_translated_doctypes(), so "
+				"it never reaches bootinfo.translated_doctypes.",
+			)

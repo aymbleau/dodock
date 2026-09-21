@@ -7,6 +7,7 @@
  "description": "DocType is a Table / Form in the application.",
  "doctype": "DocType",
  "document_type": "Document",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/personnalisations/doctype",
  "engine": "InnoDB",
  "field_order": [
   "form_builder_tab",
@@ -402,7 +403,7 @@
   },
   {
    "fieldname": "icon",
-   "fieldtype": "Data",
+   "fieldtype": "Icon",
    "label": "Icon"
   },
   {
@@ -766,7 +767,7 @@
   }
  ],
  "grid_page_length": 50,
- "icon": "file-code",
+ "icon": "database",
  "idx": 6,
  "index_web_pages_for_search": 1,
  "links": [
@@ -841,7 +842,7 @@
    "link_fieldname": "document_type"
   }
  ],
- "modified": "2026-09-17 12:46:29.020996",
+ "modified": "2026-09-21 13:57:58.884093",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "DocType",

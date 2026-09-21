@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_import": 1,
  "creation": "2017-10-05 11:10:38.780133",
  "description": "Keep track of all update feeds",
@@ -159,7 +160,7 @@
    "label": "IP Address"
   }
  ],
- "icon": "fa fa-comment",
+ "icon": "square-activity",
  "index_web_pages_for_search": 1,
  "links": [],
  "modified": "2026-02-22 21:43:24.950750",

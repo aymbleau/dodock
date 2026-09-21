@@ -3,6 +3,7 @@
  "creation": "2014-07-17 06:54:20.782907",
  "doctype": "DocType",
  "document_type": "System",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/impression/parametres-impression",
  "engine": "InnoDB",
  "field_order": [
   "pdf_settings",

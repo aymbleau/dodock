@@ -4,6 +4,7 @@
  "autoname": "hash",
  "creation": "2017-02-13 14:53:36.240122",
  "doctype": "DocType",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/utilisateurs/autorisations-pages-rapports",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

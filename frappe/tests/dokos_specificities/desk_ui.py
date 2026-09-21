@@ -5,6 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -1699,4 +1700,93 @@ class TestDokosChartWidgetForkMethods(FrappeTestCase):
 			set(),
 			"@dokos: chart_widget.js calls these fork methods but defines none of them — each is "
 			"a runtime TypeError waiting for the first chart to render.",
+		)
+
+
+class TestDokosDocTypeIconsResolve(FrappeTestCase):
+	"""@dokos: every icon a DocType names must exist in the lucide sprite.
+
+	``public/icons/lucide/icons.svg`` is generated from a pinned ``lucide-static`` release
+	(``yarn update-icons``). Bumping that release retires and renames symbols: #43092 moved the
+	fork from lucide 0.552 to 1.47, which renamed ``history`` -> ``rotate-ccw-clock`` and
+	``trash-2`` -> ``trash`` and dropped ~30 brand/emoji glyphs outright.
+
+	A DocType whose ``icon`` no longer resolves renders an empty box — no error, no failing
+	test, nothing in a diff review, because the JSON and the sprite are never read together.
+	This guard reads both. It accepts a name that resolves through ``aliases.json`` (the
+	rename shim) or through ``extra/`` (the hand-maintained glyphs), and ignores legacy
+	icon-font values like ``fa fa-calendar``, which the desk renders by a different path.
+	"""
+
+	def test_every_doctype_icon_resolves(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		icons_root = app_path / "public/icons/lucide"
+
+		symbols = set(re.findall(r'id="icon-([a-z0-9-]+)"', (icons_root / "icons.svg").read_text()))
+		aliases = json.loads((icons_root / "aliases.json").read_text(encoding="utf-8"))
+		extra = {path.stem for path in (icons_root / "extra").glob("*.svg")}
+		available = symbols | set(aliases) | extra
+
+		self.assertTrue(symbols, "the lucide sprite parsed to zero symbols — check its format.")
+
+		unresolved = {}
+		for path in app_path.glob("*/doctype/*/*.json"):
+			# the DocType fixture is the file named after its own folder
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			icon = fixture.get("icon")
+			if icon and " " not in icon and icon not in available:
+				unresolved[fixture.get("name", path.stem)] = icon
+
+		self.assertFalse(
+			unresolved,
+			f"@dokos: these DocTypes name an icon missing from the lucide sprite: {unresolved}. "
+			"Regenerating icons.svg from a newer lucide release retires and renames symbols; "
+			"each rename needs an aliases.json entry or an updated DocType fixture.",
+		)
+
+
+class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
+	"""@dokos: a DocType's or Report's "Need Help?" link must point at doc.dokos.io.
+
+	``list_view.js`` renders ``meta.documentation`` as the "Need Help?" link on an empty list
+	view, so this value is user-facing. Upstream #43092 populated it across ~100 fixtures with
+	docs.frappe.io URLs, half of them into the *ERPNext* manual — a product Dokos users do not
+	run — which would have sent them to a competitor's docs from inside the product. The fork
+	documents itself at doc.dokos.io (see ``frappe/__init__.py`` and ``commands/__init__.py``),
+	so the port's links were remapped to verified doc.dokos.io pages and the ones with no dokos
+	equivalent were dropped rather than left pointing outside.
+
+	Only the *top-level* keys are checked: a few field descriptions and field-level
+	``documentation_url`` values still reference upstream API docs, which is deliberate — those
+	document the Frappe REST API itself, not a Dokos feature.
+	"""
+
+	def test_no_fixture_links_to_frappe_docs(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		fixtures = list(app_path.glob("*/doctype/*/*.json")) + list(app_path.glob("*/report/*/*.json"))
+
+		offenders = {}
+		for path in fixtures:
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			for key in ("documentation", "documentation_url"):
+				value = fixture.get(key)
+				if isinstance(value, str) and ("docs.frappe.io" in value or "frappeframework.com" in value):
+					offenders[f"{fixture.get('name', path.stem)}.{key}"] = value
+
+		self.assertFalse(
+			offenders,
+			f"@dokos: these fixtures point their documentation link at Frappe's docs: "
+			f"{offenders}. The link surfaces in the desk as 'Need Help?', so it must resolve "
+			"to doc.dokos.io — or be absent when no dokos page covers the DocType. Ports "
+			"generated against upstream re-add the frappe.io URLs in bulk.",
 		)

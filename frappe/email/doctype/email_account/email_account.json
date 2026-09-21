@@ -5,6 +5,7 @@
  "creation": "2024-06-11 16:39:01.323289",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://doc.dokos.io/dodock/administration/emails",
  "engine": "InnoDB",
  "field_order": [
   "account_section",

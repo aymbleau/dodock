@@ -1,9 +1,11 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "autoname": "field:language_code",
  "creation": "2014-08-22 16:12:17.249590",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://docs.frappe.io/framework/user/en/python-api/language",
  "engine": "InnoDB",
  "field_order": [
   "enabled",
@@ -103,6 +105,7 @@
    "role": "All"
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "language_name",
  "show_preview_popup": 1,
  "show_title_field_in_link": 1,

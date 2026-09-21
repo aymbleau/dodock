@@ -1790,3 +1790,100 @@ class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
 			"to doc.dokos.io — or be absent when no dokos page covers the DocType. Ports "
 			"generated against upstream re-add the frappe.io URLs in bulk.",
 		)
+
+
+class TestDokosSidebarAlwaysResolvesAShell(FrappeTestCase):
+	"""@dokos: a route never finishes with no sidebar at all (origin 95d92d79ac).
+
+	The fork fixed a navigation bug where the resolver could return nothing and the desk
+	rendered with an empty sidebar. The fix lived in ``set_workspace_sidebar``'s ladder as a
+	``frappe.app.sidebar.setup(sidebars[0]); // @dokos`` last arm; ft-pr-39927 moved it into
+	``resolve_initial_sidebar``'s step 4 and stripped the marker, and ft-pr-42903 ("prefix the
+	shell name in the url", upstream #42903) deleted the ladder outright. The behaviour
+	survived each time, but the catalog row pointed at an inline marker in ``sidebar.js`` that
+	was no longer there — so nothing would have failed had it not.
+
+	Upstream has since converged on the invariant and now holds it in two places, which is why
+	both are asserted here:
+
+	* the server (``build_canonical_shells``) places *every* entity the user can read, falling
+	  back to a shell of the entity's own app and then to ``home_shell``, so nothing is left
+	  homeless;
+	* the client (``shell_for_current_route``) falls back to the shell on screen and then to
+	  ``default_shell()`` for a route the map does not know.
+
+	Both arms are upstream code carrying no ``@dokos`` of their own, so a port written against
+	standard frappe can drop either without noticing what it belongs to.
+	"""
+
+	SIDEBAR_JS = "public/js/frappe/ui/sidebar/sidebar.js"
+
+	class _PermCtx:
+		"""The four reads ``routable_entities`` makes of a ``DeskViews``."""
+
+		def __init__(self, reports):
+			self.can_read = ()
+			self.allowed_reports = reports
+			self.allowed_pages = {}
+
+		def get_allowed_dashboards(self, cache=True):
+			return []
+
+	def test_an_entity_no_shell_can_claim_still_lands_on_home(self):
+		from frappe.desk.doctype.sidebar.sidebar import build_canonical_shells
+
+		# One shell, listing nothing, and an entity whose module neither owns a shell nor
+		# belongs to an app that has one: every step of the ladder answers nothing, so only
+		# the fork invariant can place it.
+		module_sidebars = {
+			"Home Shell": {
+				"items": [],
+				"module": "Home Module",
+				"app": "frappe",
+				"workspaces": ["Home Workspace"],
+			}
+		}
+		perm_ctx = self._PermCtx({"Nowhere Report": {"module": "Nowhere Module"}})
+
+		canonical, home = build_canonical_shells(module_sidebars, {}, perm_ctx)
+
+		self.assertEqual(
+			home,
+			"Home Shell",
+			"@dokos: home_shell() answered nothing, so a route naming nothing has no sidebar.",
+		)
+		self.assertEqual(
+			canonical["Report"].get("Nowhere Report"),
+			"Home Shell",
+			"@dokos: an entity the ladder cannot place was left out of canonical_shell — the "
+			"desk then opens it with no sidebar at all, the bug 95d92d79ac fixed. The fallback "
+			"pass over `homeless` in build_canonical_shells is what keeps the map total.",
+		)
+
+	def test_the_client_fallback_chain_is_in_shell_for_current_route(self):
+		# Structural, not a substring: the two `||` arms have to be the return of
+		# `shell_for_current_route` itself. Found anywhere else in the file they guard nothing.
+		source = (Path(frappe.get_app_path("frappe")) / self.SIDEBAR_JS).read_text(encoding="utf-8")
+		body = re.search(r"^\tshell_for_current_route\(route\) \{\n(.*?)^\t\}$", source, re.M | re.S)
+		self.assertIsNotNone(
+			body,
+			"@dokos: shell_for_current_route() is gone from sidebar.js — whatever replaced it "
+			"must still end on a sidebar rather than on nothing (origin 95d92d79ac).",
+		)
+		self.assertIn(
+			"this.shell_for_route(route) || this.current_module || this.default_shell()",
+			body.group(1),
+			"@dokos: shell_for_current_route() lost a fallback arm. A route the server's map "
+			"does not know (a mistyped slug) then resolves to nothing and the desk renders with "
+			"no sidebar — the navigation bug 95d92d79ac fixed.",
+		)
+
+	def test_the_marker_survives_in_sidebar_js(self):
+		source = (Path(frappe.get_app_path("frappe")) / self.SIDEBAR_JS).read_text(encoding="utf-8")
+		self.assertIn(
+			"@dokos: the two fallbacks are the fork's own invariant",
+			source,
+			"@dokos: the marker on shell_for_current_route()'s fallbacks was stripped again "
+			"(it has been stripped by ft-pr-39927 and ft-pr-42903 already). Without it the next "
+			"refactor has nothing telling it the arms are load-bearing.",
+		)

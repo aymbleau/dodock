@@ -195,6 +195,10 @@ frappe.router = {
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/user/user-001 = ["Form", "User", "user-001"]
 		// /desk/event/view/calendar/default = ["List", "Event", "Calendar", "Default"]
+		// @dokos: clear the meta cached by set_doctype_route (origin 95d92d79ac, "fix: navigation
+		// issues"). Only a doctype route sets it, so without this reset a workspace or page route
+		// leaves `frappe.router.meta` naming the doctype visited before it.
+		this.meta = null;
 		switch (this.segment_kind(route[0])) {
 			case "workspace":
 				return ["Workspaces", frappe.workspaces[route[0]].name];

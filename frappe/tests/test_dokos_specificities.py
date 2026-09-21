@@ -67,11 +67,17 @@ Desk UI
   text back on mobile. Restored via the helper's (new, opt-in) `label_class` option;
   guarded at both the call site and the helper, since the option is silently ignored if
   badge.js drops support for it.
-- Sidebar cold-entry resolver always resolves to a sidebar when any candidate exists    -> inline // @dokos in
-  (never leaves it unresolved), guarding the navigation bug fixed in 95d92d79ac.            public/js/frappe/ui/sidebar/sidebar.js
-  The ft-pr-39927 resolver rewrite (resolve_initial_sidebar) preserved the behaviour
-  via step 1 (candidates[0]) + step 4 (first available) but stripped the `// @dokos`
-  marker and its provenance comment; re-tagged on the step-4 fallback.
+- A route never finishes with no sidebar at all, whatever it names (the navigation bug  -> HERE (TestDokosSidebarAlways
+  fixed in 95d92d79ac, originally `setup(sidebars[0]); // @dokos` as the last arm of        ResolvesAShell)
+  set_workspace_sidebar's ladder). The resolver has been rewritten twice since and the
+  behaviour survived both, but the marker did not: ft-pr-39927 moved it into
+  resolve_initial_sidebar's step 4 and stripped the tag, ft-pr-42903 (#42903, "prefix the
+  shell name in the url") deleted the ladder outright. This row named that inline marker
+  as its guard, so from ft-pr-39927 on it was guarding nothing. Upstream has converged on
+  the invariant and now holds it in two places, both asserted HERE: the server
+  (build_canonical_shells places every readable entity, falling back to a shell of its app
+  and then to home_shell) and the client (shell_for_current_route falls back to the shell
+  on screen, then default_shell()). Re-tagged inline on the client arm as well.
 - Fork integrity (not a divergence): the sidebar user dropdown spreads               -> HERE (TestDokosSidebarUserMenu
   `navbar_settings.settings_dropdown` exactly once. Dodock cherry-picked upstream's       SettingsDropdownSpread)
   "sidebar header is now workspace and app selector" (e8e5c1cd52) *after* #40186
@@ -1601,6 +1607,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
+	TestDokosSidebarAlwaysResolvesAShell,
 	TestDokosSidebarUserMenuSettingsDropdownSpread,
 	TestDokosTimelineEmailStatusBadge,
 	TestDokosTreeViewForkMethods,
@@ -1775,6 +1782,7 @@ __all__ = [
 	"TestDokosSelectGrantPortPreservesFixtures",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
+	"TestDokosSidebarAlwaysResolvesAShell",
 	"TestDokosSidebarEntryVisibility",
 	"TestDokosSidebarItemTypeNormalization",
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",

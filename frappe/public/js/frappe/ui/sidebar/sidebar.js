@@ -1078,6 +1078,12 @@ frappe.ui.Sidebar = class Sidebar {
 		// answers for every real route. What is left is a route naming nothing the map knows,
 		// such as a mistyped slug. Stay in the sidebar already on screen rather than showing none.
 		// `shell_for_route` itself still says null, so the URL is not given a shell it never had.
+		//
+		// @dokos: the two fallbacks are the fork's own invariant (origin 95d92d79ac, "fix:
+		// navigation issues"): the desk never finishes a route with no sidebar at all. Upstream
+		// has converged on it -- `build_canonical_shells` places every readable entity, and this
+		// line catches what it could not -- so keep both `||` arms when this method is rewritten.
+		// Guarded by TestDokosSidebarAlwaysResolvesAShell.
 		return this.shell_for_route(route) || this.current_module || this.default_shell();
 	}
 

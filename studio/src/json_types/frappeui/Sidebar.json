@@ -54,6 +54,9 @@
         },
         "collapsedWidth": {
           "type": "string"
+        },
+        "ariaLabel": {
+          "type": "string"
         }
        },
        "collapsible": {

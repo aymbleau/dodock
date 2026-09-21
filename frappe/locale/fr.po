@@ -21222,11 +21222,6 @@ msgstr "Dernière synchronisation le"
 msgid "Last Synced On"
 msgstr "Dernière synchronisation"
 
-#. Label of the last_synced_uid (Int) field in DocType 'IMAP Folder'
-#: frappe/email/doctype/imap_folder/imap_folder.json
-msgid "Last Synced UID"
-msgstr "Dernier UID synchronisé"
-
 #. Label of the last_updated (Datetime) field in DocType 'User Session Display'
 #: frappe/core/doctype/user_session_display/user_session_display.json
 msgid "Last Updated"
@@ -37089,6 +37084,11 @@ msgstr "Synchroniser les données"
 #: frappe/core/doctype/doctype_layout/doctype_layout.js:81
 msgid "Sync Fields"
 msgstr "Synchroniser les champs"
+
+#. Label of the sync_from_uid (Int) field in DocType 'IMAP Folder'
+#: frappe/email/doctype/imap_folder/imap_folder.json
+msgid "Sync From UID"
+msgstr "UID de départ de synchronisation"
 
 #. Label of the sync_in_batch (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json

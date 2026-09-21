@@ -18,10 +18,10 @@ class IMAPFolder(Document):
 
 		append_to: DF.Link | None
 		folder_name: DF.Data
-		last_synced_uid: DF.Int
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
+		sync_from_uid: DF.Int
 		uidnext: DF.Data | None
 		uidvalidity: DF.Data | None
 	# end: auto-generated types

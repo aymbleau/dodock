@@ -1,33 +1,45 @@
 import frappe
-from frappe.email.doctype.email_account.email_account import get_max_email_uid
-from frappe.utils import cint
 
 
 def execute() -> None:
-	"""Seed the per-folder IMAP UID cursor (`last_synced_uid`).
+	"""Seed the sync position (`sync_from_uid`) of IMAP folders mapped to a doctype.
 
-	IMAP UIDs are scoped to a single folder, but `ALL`-mode sync previously used an
+	IMAP UIDs are scoped to a single folder, but `ALL`-mode sync used to build one
 	account-wide `MAX(uid)` floor for every folder. On accounts with a high-UID folder
-	(e.g. INBOX) alongside a low-UID append-to folder (e.g. "Factures"), that floor was
-	far above the low-UID folder's own range, so it silently fetched nothing.
+	(e.g. INBOX) alongside a low-UID append-to folder (e.g. "Factures"), that floor was far
+	above the low-UID folder's own range, so it silently fetched nothing (origin e1a5f0930d).
 
-	- Append-to folders start at 0 so their never-fetched backlog is drained on the next
-	  sync (existing emails are de-duplicated by message_id, so no duplicate documents).
-	- Other folders inherit the previous account-wide cursor to avoid re-scanning a large
-	  INBOX from UID 1.
+	A folder mapped to an `append_to` doctype exists to pick up the mail filed into it, so
+	it starts at UID 1 and drains its backlog on the next sync (existing emails are
+	de-duplicated by message_id, so no duplicate documents are created).
+
+	Unmapped folders are deliberately left at 0: `EmailServer.check_imap_uidvalidity()`
+	positions those against the server's own `uidnext`, which this offline patch cannot
+	know — seeding them from `get_max_email_uid()` alone could land above a low-UID
+	folder's range and reintroduce the very bug above.
+
+	This patch originally seeded a fork field named `last_synced_uid`, which held the last
+	UID already synced rather than the first one to fetch. Sites that ran that version are
+	converted by `migrate_imap_folder_sync_cursor`, which runs after this one.
 	"""
+	if not frappe.db.has_column("IMAP Folder", "sync_from_uid"):
+		return
+
 	accounts = frappe.get_all(
 		"Email Account",
 		filters={"use_imap": 1, "email_sync_option": "ALL"},
 		pluck="name",
 	)
 	for account in accounts:
-		account_cursor = max(cint(get_max_email_uid(account)) - 1, 0)
 		folders = frappe.get_all(
 			"IMAP Folder",
-			filters={"parent": account, "parenttype": "Email Account"},
-			fields=["name", "append_to"],
+			filters={
+				"parent": account,
+				"parenttype": "Email Account",
+				"sync_from_uid": 0,
+				"append_to": ("is", "set"),
+			},
+			pluck="name",
 		)
 		for folder in folders:
-			cursor = 0 if folder.append_to else account_cursor
-			frappe.db.set_value("IMAP Folder", folder.name, "last_synced_uid", cursor, update_modified=False)
+			frappe.db.set_value("IMAP Folder", folder, "sync_from_uid", 1, update_modified=False)

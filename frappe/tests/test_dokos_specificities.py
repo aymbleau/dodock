@@ -140,6 +140,12 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin a6fe991ba7); Document.register_seal() archives sealed submittables
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
+- rename_doc() journals every rename in the fork-only "Renamed Document" doctype   -> HERE (TestDokosRenamingLog)
+  via add_renaming_log() ("Specific to Dokos"), called right after rename_versions().
+  Upstream has neither the function nor the doctype, so a port of rename_doc.py is
+  written against a body that does not contain the call: deleting that one `# @dokos`
+  line raises nothing and fails no upstream test. The function is actively ported —
+  #42934 (dokos/dodock!11108) landed a throw in validate_rename just above it.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -684,6 +690,7 @@ from frappe.commands.translate import commands as translate_commands
 from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
+from frappe.utils import getdate, nowdate
 from frappe.utils.formatters import format_value
 
 # TestDokosWebFormRequestKeyPort exercises the "manage-events" Web Form, which lives in the
@@ -811,6 +818,49 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc.description = "guard"
 		doc.add_submitted_record()
 		doc.register_seal()
+
+
+class TestDokosRenamingLog(FrappeTestCase):
+	"""@dokos: every rename must be journalled in the fork-only "Renamed Document" log.
+
+	``add_renaming_log()`` ("Specific to Dokos") inserts a Renamed Document row for each
+	rename, and ``rename_doc()`` calls it right after ``rename_versions()`` — a single line
+	carrying only a ``# @dokos`` comment. Upstream frappe has neither the function nor the
+	doctype, so every port of frappe/model/rename_doc.py is written against a
+	``rename_doc()`` body that simply does not contain the call: dropping it deletes one
+	line, raises nothing, and fails no upstream test. The function is actively ported —
+	#42934 ("prevent renaming Single DocTypes", dokos/dodock!11108) landed a throw in
+	``validate_rename`` a few lines above. This guard fails if the log stops being written.
+	"""
+
+	def test_rename_is_journalled_in_renamed_document(self):
+		old_name = "dokos-renaming-log-guard-old"
+		new_name = "dokos-renaming-log-guard-new"
+		for name in (old_name, new_name):
+			frappe.delete_doc("Tag", name, force=True, ignore_missing=True)
+
+		frappe.get_doc({"doctype": "Tag", "name": old_name}).insert()
+		frappe.rename_doc("Tag", old_name, new_name, force=True, show_alert=False)
+
+		log = frappe.db.get_value(
+			"Renamed Document",
+			{"document_type": "Tag", "previous_name": old_name},
+			["new_name", "date"],
+			as_dict=True,
+		)
+		self.assertIsNotNone(
+			log,
+			"@dokos: rename_doc() must journal the rename through add_renaming_log(). The call "
+			"site carries only a `# @dokos` comment and upstream's rename_doc() has no "
+			"equivalent, so a port of frappe/model/rename_doc.py drops it silently.",
+		)
+		self.assertEqual(
+			log.new_name,
+			new_name,
+			"@dokos: the Renamed Document row must record the new name — the log is the fork's "
+			"only trace of a rename once the document itself has moved.",
+		)
+		self.assertEqual(log.date, getdate(nowdate()))
 
 
 class TestDokosBootFCFeaturesDisabled(FrappeTestCase):

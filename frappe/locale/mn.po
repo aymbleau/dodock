@@ -7,12 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Framework VERSION\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-04-19 09:45+0000\n"
-"PO-Revision-Date: 2026-02-07 11:07+0800\n"
-"Last-Translator: \n"
-"Language: mn\n"
-"Language-Team: developers@frappe.io\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-09-20 09:34+0000\n"
+"PO-Revision-Date: 2026-09-21 04:20\n"
+"Last-Translator: developers@frappe.io\n"
+"Language-Team: Mongolian\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -70,7 +68,7 @@ msgstr "© Frappe Technologies Pvt. ХХК болон хувь нэмэр ору
 msgid "&lt;head&gt; HTML"
 msgstr "&lt;head&gt; HTML"
 
-#: frappe/database/query.py:2399
+#: frappe/database/query.py:2390
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' нь зөвхөн {0} SQL функц(үүд)-д зөвшөөрөгддөг"
 
@@ -90,7 +88,7 @@ msgstr "'Жагсаалт харах'-ыг {1} төрлийн {0} талбарт
 msgid "'In List View' not allowed for type {0} in row {1}"
 msgstr "'Жагсаалт харах'-ыг {1} эгнээний {0} төрөлд зөвшөөрөхгүй"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:164
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:175
 msgid "'Recipients' not specified"
 msgstr "'Хүлээн авагчид' тодорхойлогдоогүй"
 
@@ -741,9 +739,13 @@ msgstr "Таны мэдээллийг татах холбоосыг бүртгэ
 msgid "A field with the name {0} already exists in {1}"
 msgstr "{1}-д {0} нэртэй талбар аль хэдийн байна"
 
-#: frappe/core/doctype/file/file.py:313
+#: frappe/core/doctype/file/file.py:354
 msgid "A file with same name {} already exists"
 msgstr "{} ижил нэртэй файл аль хэдийн байна"
+
+#: frappe/core/doctype/file/file.py:124 frappe/core/doctype/file/file.py:176
+msgid "A folder cannot have a File URL"
+msgstr ""
 
 #. Description of the 'Scopes' (Text) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -754,7 +756,7 @@ msgstr "Хэрэглэгч зөвшөөрсний дараа Client App-д ха�
 msgid "A new account has been created for you at {0}"
 msgstr "{0}-д танд шинэ бүртгэл үүсгэсэн."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:431
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:449
 msgid "A recurring {0} {1} has been created for you via Auto Repeat {2}."
 msgstr "Автомат давталт {2}-аар танд зориулж давтагдах {0} {1}-г үүсгэсэн."
 
@@ -1237,6 +1239,7 @@ msgstr "Хүүхэд нэмэх"
 msgid "Add Card to Dashboard"
 msgstr "Хяналтын самбарт карт нэмнэ үү"
 
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:34
 #: frappe/public/js/frappe/views/reports/query_report.js:211
 msgid "Add Chart to Dashboard"
 msgstr "Хяналтын самбарт диаграм нэмэх"
@@ -1246,10 +1249,10 @@ msgid "Add Child"
 msgstr "Хүүхэд нэмэх"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:1984
-#: frappe/public/js/frappe/views/reports/query_report.js:1987
-#: frappe/public/js/frappe/views/reports/report_view.js:367
-#: frappe/public/js/frappe/views/reports/report_view.js:392
+#: frappe/public/js/frappe/views/reports/query_report.js:2001
+#: frappe/public/js/frappe/views/reports/query_report.js:2004
+#: frappe/public/js/frappe/views/reports/report_view.js:368
+#: frappe/public/js/frappe/views/reports/report_view.js:393
 #: frappe/public/js/print_format_builder/Field.vue:112
 msgid "Add Column"
 msgstr "Багана нэмэх"
@@ -1760,7 +1763,7 @@ msgstr "Хяналтын самбарын диаграмыг үүсгэхийн 
 msgid "Alert"
 msgstr "Сонор сэрэмж"
 
-#: frappe/database/query.py:2448
+#: frappe/database/query.py:2439
 msgid "Alias must be a string"
 msgstr "DocType нь мөр байх ёстой"
 
@@ -1966,7 +1969,7 @@ msgid "Allow Print for Cancelled"
 msgstr "Цуцлахад хэвлэхийг зөвшөөрөх"
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:438
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:456
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "Allow Print for Draft"
 msgstr "Ноорог хэвлэхийг зөвшөөрөх"
@@ -2999,7 +3002,7 @@ msgstr "Талбарт хавсаргав"
 msgid "Attached To Name"
 msgstr "Нэрэнд хавсаргав"
 
-#: frappe/core/doctype/file/file.py:187
+#: frappe/core/doctype/file/file.py:198
 msgid "Attached To Name must be a string or an integer"
 msgstr "Attached To Name нь мөр эсвэл бүхэл тоо байх ёстой"
 
@@ -3015,7 +3018,7 @@ msgstr "Хавсралт"
 msgid "Attachment Limit (MB)"
 msgstr "Хавсралтын хязгаар (MB)"
 
-#: frappe/core/doctype/file/file.py:382
+#: frappe/core/doctype/file/file.py:423
 #: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Хавсралтын хязгаарт хүрсэн"
@@ -3046,11 +3049,11 @@ msgstr "Хавсралтын холбоос"
 msgid "Attachments"
 msgstr "Хавсралтууд"
 
-#: frappe/public/js/frappe/form/print_utils.js:153
+#: frappe/public/js/frappe/form/print_utils.js:160
 msgid "Attempting Connection to QZ Tray..."
 msgstr "QZ тавиуртай холбогдохыг оролдож байна..."
 
-#: frappe/public/js/frappe/form/print_utils.js:169
+#: frappe/public/js/frappe/form/print_utils.js:176
 msgid "Attempting to launch QZ Tray..."
 msgstr "QZ тавиурыг эхлүүлэхээр оролдож байна..."
 
@@ -3221,11 +3224,11 @@ msgstr "Автомат давталт"
 msgid "Auto Repeat Day"
 msgstr "Автомат давталтын өдөр"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:173
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:184
 msgid "Auto Repeat Day{0} {1} has been repeated."
 msgstr "Автомат давталтын өдөр{0} {1} давтагдсан."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:479
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:497
 msgid "Auto Repeat Document Creation Failed"
 msgstr "Баримт бичгийг автоматаар давтаж чадсангүй"
 
@@ -3242,7 +3245,7 @@ msgstr "Автомат давталт"
 msgid "Auto Repeat created for this document"
 msgstr "Энэ баримт бичигт зориулж автомат давталт үүсгэсэн"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:482
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:500
 msgid "Auto Repeat failed for {0}"
 msgstr "{0}-д автомат давталт амжилтгүй боллоо"
 
@@ -3286,9 +3289,13 @@ msgstr "Таны сэтгэгдэл бичсэн баримт бичгүүдий
 msgid "Auto follow documents that you create"
 msgstr "Таны үүсгэсэн баримт бичгүүдийг автоматаар дагах"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:242
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:259
 msgid "Auto repeat failed. Please enable auto repeat after fixing the issues."
 msgstr "Автомат давталт амжилтгүй боллоо. Асуудлыг зассаны дараа автомат давталтыг идэвхжүүлнэ үү."
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:244
+msgid "Auto repeat skipped. The owner cannot access the reference document."
+msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
@@ -4302,11 +4309,11 @@ msgstr "Устгах боломжгүй"
 msgid "Cannot Update After Submit"
 msgstr "Батлагдсаны дараа шинэчлэх боломжгүй"
 
-#: frappe/core/doctype/file/file.py:690
+#: frappe/core/doctype/file/file.py:764 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "{0} файлын замд хандах боломжгүй"
 
-#: frappe/core/doctype/file/file.py:150
+#: frappe/core/doctype/file/file.py:159
 msgid "Cannot attach a folder to a document"
 msgstr "Хавтсыг баримт бичигт хавсаргах боломжгүй"
 
@@ -4314,7 +4321,7 @@ msgstr "Хавтсыг баримт бичигт хавсаргах боломж
 msgid "Cannot cancel before submitting while transitioning from <b>{0} State</b> to <b>{1} State</b>"
 msgstr "<b>{0} төлөв</b>-с <b>{1} төлөв</b> руу шилжих үед батлахээс өмнө цуцлах боломжгүй"
 
-#: frappe/workflow/doctype/workflow/workflow.py:125
+#: frappe/workflow/doctype/workflow/workflow.py:114
 msgid "Cannot cancel before submitting. See Transition {0}"
 msgstr "Батлахаас өмнө цуцлах боломжгүй. Шилжилтийн {0}-г үзнэ үү"
 
@@ -4338,7 +4345,7 @@ msgstr "Батлах боломжгүй баримт бичгийн төрөл {
 msgid "Cannot change state of Cancelled Document <b>({0} State)</b>"
 msgstr "Цуцлагдсан баримт бичгийн төлөвийг өөрчлөх боломжгүй <b>({0} төлөв)</b>"
 
-#: frappe/workflow/doctype/workflow/workflow.py:114
+#: frappe/workflow/doctype/workflow/workflow.py:103
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Цуцлагдсан баримт бичгийн төлөвийг өөрчлөх боломжгүй. Шилжилтийн мөр {0}"
 
@@ -4358,7 +4365,7 @@ msgstr "Бусад хэрэглэгчдийн хувийн ажлын талба
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "{0} хүүхэд зангилаатай тул устгах боломжгүй"
 
-#: frappe/core/doctype/file/file.py:209
+#: frappe/core/doctype/file/file.py:250
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Нүүр хуудас болон Хавсралт хавтас устгах боломжгүй"
 
@@ -4443,17 +4450,15 @@ msgstr "Стандарт дугаарын картын шүүлтүүрийг з
 msgid "Cannot edit standard fields"
 msgstr "Стандарт талбаруудыг засах боломжгүй"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:131
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:142
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "Батлах боломжгүй баримт бичгийн төрөлд {0}-г идэвхжүүлэх боломжгүй"
 
-#: frappe/core/doctype/file/file.py:308
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:349
 msgid "Cannot find file {} on disk"
 msgstr "{} файлыг дискнээс олж чадсангүй"
 
-#: frappe/core/doctype/file/file.py:627
+#: frappe/core/doctype/file/file.py:702
 msgid "Cannot get file contents of a Folder"
 msgstr "Фолдерын файлын агуулгыг авч чадахгүй байна"
 
@@ -4738,8 +4743,11 @@ msgstr "Хүсэлтийн URL-г шалгана уу"
 msgid "Check columns to select, drag to set order."
 msgstr "Сонгохын тулд баганыг шалгана уу, дарааллыг тохируулахын тулд чирнэ үү."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:485
-#, python-brace-format
+#: frappe/public/js/frappe/microtemplate.js:256
+msgid "Check the Error Log for details."
+msgstr ""
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:503
 msgid "Check the Error Log for more information: {0}"
 msgstr "Дэлгэрэнгүй мэдээллийг Алдааны бүртгэлээс шалгана уу: {0}"
 
@@ -4811,8 +4819,7 @@ msgstr "{1} талбарын хүүхдийн хүснэгт {0}"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Хүүхдийн хүснэгтүүдийг бусад DocTypes-д тор хэлбэрээр харуулсан"
 
-#: frappe/database/query.py:1185
-#, python-brace-format
+#: frappe/database/query.py:1191
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "'{0}'-ийн хүү асуулгын талбарууд нь жагсаалт эсвэл tuple байх ёстой."
 
@@ -5165,8 +5172,8 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Нурах"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2280
-#: frappe/public/js/frappe/views/treeview.js:124
+#: frappe/public/js/frappe/views/reports/query_report.js:2306
+#: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr "Бүгдийг нураа"
 
@@ -5222,7 +5229,7 @@ msgstr "Эвхэгдэх боломжтой (JS)"
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1292
+#: frappe/public/js/frappe/views/reports/query_report.js:1310
 #: frappe/public/js/frappe/widgets/widget_dialog.js:546
 #: frappe/public/js/frappe/widgets/widget_dialog.js:694
 #: frappe/website/doctype/color/color.json
@@ -5686,8 +5693,8 @@ msgstr "Холбогдсон програм"
 msgid "Connected User"
 msgstr "Холбогдсон хэрэглэгч"
 
-#: frappe/public/js/frappe/form/print_utils.js:159
-#: frappe/public/js/frappe/form/print_utils.js:183
+#: frappe/public/js/frappe/form/print_utils.js:166
+#: frappe/public/js/frappe/form/print_utils.js:190
 msgid "Connected to QZ Tray!"
 msgstr "QZ Tray-д холбогдсон!"
 
@@ -5946,13 +5953,15 @@ msgstr "Гарч буй имэйл серверт холбогдож чадса�
 msgid "Could not find {0}"
 msgstr "{0}-г олж чадсангүй"
 
-#: frappe/core/doctype/data_import/importer.py:941
-#, python-brace-format
+#: frappe/public/js/frappe/microtemplate.js:223
+msgid "Could not generate PDF"
+msgstr ""
+
+#: frappe/core/doctype/data_import/importer.py:952
 msgid "Could not map column {0} to field {1}"
 msgstr "{0} баганыг {1} талбарт буулгаж чадсангүй"
 
-#: frappe/database/query.py:1088
-#, python-brace-format
+#: frappe/database/query.py:1094
 msgid "Could not parse field: {0}"
 msgstr "{0}-г олж чадсангүй"
 
@@ -6051,8 +6060,8 @@ msgstr "Кр"
 #: frappe/public/js/frappe/list/list_filter.js:121
 #: frappe/public/js/frappe/views/file/file_view.js:112
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1324
-#: frappe/public/js/frappe/views/workspace/workspace.js:495
+#: frappe/public/js/frappe/views/reports/query_report.js:1342
+#: frappe/public/js/frappe/views/workspace/workspace.js:502
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
 msgstr "Үүсгэх"
@@ -6071,7 +6080,7 @@ msgid "Create Card"
 msgstr "Карт үүсгэх"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:286
-#: frappe/public/js/frappe/views/reports/query_report.js:1251
+#: frappe/public/js/frappe/views/reports/query_report.js:1269
 msgid "Create Chart"
 msgstr "Диаграм үүсгэх"
 
@@ -6198,8 +6207,7 @@ msgstr "Үүсгэсэн"
 msgid "Created By {0}"
 msgstr "{0}-д үүсгэсэн"
 
-#: frappe/workflow/doctype/workflow/workflow.py:65
-#, python-brace-format
+#: frappe/workflow/doctype/workflow/workflow.py:68
 msgid "Created Custom Field {0} in {1}"
 msgstr "{1}-д {0} захиалгат талбар үүсгэсэн"
 
@@ -8401,11 +8409,11 @@ msgstr "Баримт бичгийн төрөл"
 msgid "Document Type and Function are required to create a number card"
 msgstr "Тооны карт үүсгэхийн тулд баримт бичгийн төрөл болон функц шаардлагатай"
 
-#: frappe/permissions.py:158
+#: frappe/permissions.py:160
 msgid "Document Type is not importable"
 msgstr "Баримт бичгийн төрлийг импортлох боломжгүй"
 
-#: frappe/permissions.py:154
+#: frappe/permissions.py:156
 msgid "Document Type is not submittable"
 msgstr "Баримт бичгийн төрлийг батлах боломжгүй"
 
@@ -8850,10 +8858,10 @@ msgstr "ESC"
 #: frappe/public/js/frappe/form/footer/form_timeline.js:683
 #: frappe/public/js/frappe/form/templates/address_list.html:13
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
-#: frappe/public/js/frappe/form/toolbar.js:214
-#: frappe/public/js/frappe/form/toolbar.js:791
-#: frappe/public/js/frappe/views/reports/query_report.js:913
-#: frappe/public/js/frappe/views/reports/query_report.js:1928
+#: frappe/public/js/frappe/form/toolbar.js:211
+#: frappe/public/js/frappe/form/toolbar.js:800
+#: frappe/public/js/frappe/views/reports/query_report.js:926
+#: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:304
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -9401,7 +9409,7 @@ msgstr "Дараагийн боломжит ажлын урсгалын үйлд
 msgid "Embed code copied"
 msgstr "Оруулсан кодыг хуулсан"
 
-#: frappe/database/query.py:2452
+#: frappe/database/query.py:2443
 msgid "Empty alias is not allowed"
 msgstr "Хоосон зарлал зөвшөөрөхгүй"
 
@@ -9409,7 +9417,7 @@ msgstr "Хоосон зарлал зөвшөөрөхгүй"
 msgid "Empty column"
 msgstr "Хоосон багана"
 
-#: frappe/database/query.py:2393
+#: frappe/database/query.py:2384
 msgid "Empty string arguments are not allowed"
 msgstr "Тусгай тэмдэгт оруулахыг хориглоно"
 
@@ -9433,8 +9441,7 @@ msgstr "Имэйл мэдэгдлийг идэвхжүүлэх"
 msgid "Enable Address Autocompletion"
 msgstr "Хаягийн автоматжуулалтыг идэвхжүүлэх"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:123
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:124
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
 msgstr "Маягтыг өөрчлөх хэсэгт {0} баримт бичгийн төрөлд автоматаар давтахыг зөвшөөрөхийг идэвхжүүлнэ үү"
 
@@ -9674,7 +9681,7 @@ msgstr "ба"
 #. Label of the end_date (Date) field in DocType 'Audit Trail'
 #. Label of the end_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:150
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:161
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:425
 #: frappe/website/doctype/web_page/web_page.json
@@ -9690,7 +9697,7 @@ msgstr "Дуусах огнооны талбар"
 msgid "End Date cannot be before Start Date!"
 msgstr "Дуусах огноо нь эхлэх огнооноос өмнө байж болохгүй!"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:146
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:157
 msgid "End Date cannot be today."
 msgstr "Дуусах огноо нь эхлэх огнооноос өмнө байж болохгүй!"
 
@@ -9865,7 +9872,7 @@ msgstr "Алдааны бүртгэл"
 msgid "Error Message"
 msgstr "Алдааны мессеж"
 
-#: frappe/public/js/frappe/form/print_utils.js:190
+#: frappe/public/js/frappe/form/print_utils.js:197
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "QZ Tray програмтай холбогдоход алдаа гарлаа...<br><br> Raw Print функцийг ашиглахын тулд та QZ Tray програмыг суулгаж ажиллуулсан байх шаардлагатай.<br><br> <a target=\"_blank\" href=\"https://qz.io/download/\">Энд дарж QZ Tray-г татаж аваад суулгана уу</a> .<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Түүхий хэвлэх талаар илүү ихийг мэдэхийг хүсвэл энд дарна уу</a> ."
 
@@ -9917,7 +9924,7 @@ msgstr "{0}.get_list дахь алдаа: {1}"
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Алдаа: {0}-д утга дутуу байна: {1}"
 
-#: frappe/desk/search.py:258
+#: frappe/desk/search.py:302
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "Хэрэглэгчийн зөвшөөрлийг үл тоомсорлох"
 
@@ -10105,8 +10112,7 @@ msgstr "Гүйцэтгэх ажилтан"
 msgid "Executing..."
 msgstr "Гүйцэтгэж байна..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2296
-#, python-brace-format
+#: frappe/public/js/frappe/views/reports/query_report.js:2322
 msgid "Execution Time: {0} sec"
 msgstr "Гүйцэтгэх хугацаа: {0} сек"
 
@@ -10127,8 +10133,8 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Өргөтгөх"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2278
-#: frappe/public/js/frappe/views/treeview.js:134
+#: frappe/public/js/frappe/views/reports/query_report.js:2304
+#: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "Бүгдийг өргөжүүлэх"
 
@@ -10202,8 +10208,8 @@ msgstr "QR кодын зургийн хуудас дуусах хугацаа"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1972
-#: frappe/public/js/frappe/views/reports/report_view.js:1734
+#: frappe/public/js/frappe/views/reports/query_report.js:1989
+#: frappe/public/js/frappe/views/reports/report_view.js:1733
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
 msgstr "Экспорт"
@@ -10609,7 +10615,7 @@ msgstr "{0}-с талбаруудыг татаж байна..."
 #: frappe/public/js/frappe/list/bulk_operations.js:327
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2031
+#: frappe/public/js/frappe/views/reports/query_report.js:2049
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -10627,7 +10633,7 @@ msgstr "Хэрэв \"Вэбсайт хайлтын талбар\" тохируу
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "Талбар \"утга\" нь заавал байх ёстой. Шинэчлэх утгыг зааж өгнө үү"
 
-#: frappe/desk/search.py:273
+#: frappe/desk/search.py:340
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "{1} дотор <code>{0}</code> талбар олдсонгүй."
 
@@ -10802,7 +10808,7 @@ msgstr "Талбайнууд"
 msgid "Fields Multicheck"
 msgstr "Талбаруудыг олон шалгах"
 
-#: frappe/core/doctype/file/file.py:475
+#: frappe/core/doctype/file/file.py:517
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Файлын хувьд \"файлын_нэр\" эсвэл \"файл_url\" талбаруудыг тохируулах ёстой"
 
@@ -10810,7 +10816,7 @@ msgstr "Файлын хувьд \"файлын_нэр\" эсвэл \"файл_ur
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Шүүлтүүр нь багц эсвэл жагсаалт байх ёстой (жагсаалт дотор)"
 
-#: frappe/database/query.py:1134
+#: frappe/database/query.py:1140
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Талбарууд нь тэмдэгт мөр, жагсаалт, tuple, pypika Field, эсвэл pypika Function байх ёстой"
 
@@ -10901,7 +10907,7 @@ msgstr "Файлын төрөл"
 msgid "File URL"
 msgstr "Файлын URL"
 
-#: frappe/core/doctype/file/file.py:123
+#: frappe/core/doctype/file/file.py:132
 msgid "File URL is required when copying an existing attachment."
 msgstr "Одоо байгаа хавсралтыг хуулахад файлын URL шаардлагатай."
 
@@ -10909,8 +10915,7 @@ msgstr "Одоо байгаа хавсралтыг хуулахад файлын
 msgid "File backup is ready"
 msgstr "Файлын нөөцлөлт бэлэн боллоо"
 
-#: frappe/core/doctype/file/file.py:693
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:767
 msgid "File name cannot have {0}"
 msgstr "Файлын нэр {0} байж болохгүй"
 
@@ -10918,7 +10923,7 @@ msgstr "Файлын нэр {0} байж болохгүй"
 msgid "File not attached"
 msgstr "Файл хавсаргаагүй байна"
 
-#: frappe/core/doctype/file/file.py:804 frappe/public/js/frappe/request.js:201
+#: frappe/core/doctype/file/file.py:877 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr "Файлын хэмжээ зөвшөөрөгдсөн дээд хэмжээ болох {0} МБ-аас хэтэрсэн байна"
@@ -10927,8 +10932,7 @@ msgstr "Файлын хэмжээ зөвшөөрөгдсөн дээд хэмжэ
 msgid "File too big"
 msgstr "Файл хэт том байна"
 
-#: frappe/core/doctype/file/file.py:434
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:476
 msgid "File type of {0} is not allowed"
 msgstr "{0} файлын төрлийг зөвшөөрөхгүй"
 
@@ -10936,8 +10940,7 @@ msgstr "{0} файлын төрлийг зөвшөөрөхгүй"
 msgid "File upload failed."
 msgstr "Файл байршуулах"
 
-#: frappe/core/doctype/file/file.py:421 frappe/core/doctype/file/file.py:492
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:462 frappe/core/doctype/file/file.py:534
 msgid "File {0} does not exist"
 msgstr "{0} файл байхгүй байна"
 
@@ -11220,8 +11223,7 @@ msgstr "Хавтасны нэр"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Хавтасны нэрэнд '/' (налуу зураас) оруулах ёсгүй"
 
-#: frappe/core/doctype/file/file.py:538
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:580
 msgid "Folder {0} is not empty"
 msgstr "{0} хавтас хоосон биш байна"
 
@@ -11257,7 +11259,7 @@ msgstr "Дараах баримт бичгүүд {0}-тай холбоотой"
 msgid "Following fields are missing:"
 msgstr "Дараах талбарууд дутуу байна:"
 
-#: frappe/public/js/frappe/ui/field_group.js:181
+#: frappe/public/js/frappe/ui/field_group.js:186
 msgid "Following fields have invalid values:"
 msgstr "Дараах талбарууд буруу утгатай байна:"
 
@@ -11265,7 +11267,7 @@ msgstr "Дараах талбарууд буруу утгатай байна:"
 msgid "Following fields have missing values"
 msgstr "Дараах талбаруудад дутуу утгууд байна"
 
-#: frappe/public/js/frappe/ui/field_group.js:168
+#: frappe/public/js/frappe/ui/field_group.js:173
 msgid "Following fields have missing values:"
 msgstr "Дараах талбарт дутуу утгууд байна:"
 
@@ -11437,7 +11439,7 @@ msgstr ""
 "Харьцуулахын тулд >5, <10 эсвэл =324 ашиглана.\n"
 "Мужид 5:10 ашиглана (5-аас 10 хоорондох утгуудад)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2293
+#: frappe/public/js/frappe/views/reports/query_report.js:2319
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Харьцуулахын тулд >5, <10 эсвэл =324-ийг ашиглана уу. Мужийн хувьд 5:10 (5 ба 10 хоорондох утгуудын хувьд) ашиглана уу."
 
@@ -11732,7 +11734,7 @@ msgstr "Огноо"
 msgid "From Date Field"
 msgstr "Огноо талбараас"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1992
+#: frappe/public/js/frappe/views/reports/query_report.js:2009
 msgid "From Document Type"
 msgstr "Баримт бичгийн төрлөөс"
 
@@ -11800,8 +11802,7 @@ msgstr "Функц дээр суурилсан"
 msgid "Function {0} is not whitelisted."
 msgstr "{0} функцийг зөвшөөрөгдсөн жагсаалтад оруулаагүй байна."
 
-#: frappe/database/query.py:2297
-#, python-brace-format
+#: frappe/database/query.py:2288
 msgid "Function {0} requires arguments but none were provided"
 msgstr "{0} функц нь аргумент шаарддаг боловч өгөгдөөгүй"
 
@@ -11885,6 +11886,10 @@ msgstr "Хэрэглэгчдэд зориулсан зөвшөөрөгдсөн �
 #: frappe/public/js/frappe/utils/utils.js:2109
 msgid "Generate Tracking URL"
 msgstr "Хяналтын URL үүсгэх"
+
+#: frappe/public/js/frappe/microtemplate.js:247
+msgid "Generating PDF..."
+msgstr ""
 
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
 #: frappe/integrations/doctype/geolocation_settings/geolocation_settings.json
@@ -12309,7 +12314,7 @@ msgstr "Төрөлөөр нь бүлэглэх"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Хяналтын самбарын диаграмыг үүсгэхийн тулд Бүлэглэх талбар шаардлагатай"
 
-#: frappe/database/query.py:1353
+#: frappe/database/query.py:1328
 msgid "Group By must be a string"
 msgstr "DocType нь мөр байх ёстой"
 
@@ -12668,8 +12673,7 @@ msgstr "Харагдахгүй"
 msgid "Hidden Fields"
 msgstr "Далд талбарууд"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1777
-#, python-brace-format
+#: frappe/public/js/frappe/views/reports/query_report.js:1788
 msgid "Hidden columns include: <br> {0}"
 msgstr "Нуугдсан баганууд: <br> {0}"
 
@@ -12861,17 +12865,17 @@ msgstr "Нүүр хуудас"
 msgid "Home Settings"
 msgstr "Гэрийн тохиргоо"
 
-#: frappe/core/doctype/file/test_file.py:381
-#: frappe/core/doctype/file/test_file.py:383
-#: frappe/core/doctype/file/test_file.py:447
+#: frappe/core/doctype/file/test_file.py:450
+#: frappe/core/doctype/file/test_file.py:452
+#: frappe/core/doctype/file/test_file.py:536
 msgid "Home/Test Folder 1"
 msgstr "Нүүр хуудас/Тестийн хавтас 1"
 
-#: frappe/core/doctype/file/test_file.py:436
+#: frappe/core/doctype/file/test_file.py:505
 msgid "Home/Test Folder 1/Test Folder 3"
 msgstr "Нүүр хуудас/Тестийн хавтас 1/Тестийн хавтас 3"
 
-#: frappe/core/doctype/file/test_file.py:392
+#: frappe/core/doctype/file/test_file.py:461
 msgid "Home/Test Folder 2"
 msgstr "Нүүр хуудас/Тестийн хавтас 2"
 
@@ -13687,16 +13691,16 @@ msgstr "Апп-аас сэдэв оруулах"
 msgid "Include Web View Link in Email"
 msgstr "Вэб харах холбоосыг имэйлд оруулна уу"
 
-#: frappe/public/js/frappe/form/print_utils.js:73
-#: frappe/public/js/frappe/views/reports/query_report.js:1751
+#: frappe/public/js/frappe/form/print_utils.js:74
+#: frappe/public/js/frappe/views/reports/query_report.js:1762
 msgid "Include filters"
 msgstr "Шүүлтүүрүүдийг оруулах"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1773
+#: frappe/public/js/frappe/views/reports/query_report.js:1784
 msgid "Include hidden columns"
 msgstr "Догол оруулах"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1743
+#: frappe/public/js/frappe/views/reports/query_report.js:1754
 msgid "Include indentation"
 msgstr "Догол оруулах"
 
@@ -13866,7 +13870,7 @@ msgstr "Дээр оруулах"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2037
+#: frappe/public/js/frappe/views/reports/query_report.js:2056
 msgid "Insert After"
 msgstr "Дараа нь оруулах"
 
@@ -13934,17 +13938,11 @@ msgstr "Суулгасан програмууд"
 msgid "Instructions"
 msgstr "Заавар"
 
-#: frappe/templates/includes/login/login.js:252
-msgid "Instructions Emailed"
-msgstr "Зааврыг имэйлээр илгээсэн"
-
-#: frappe/permissions.py:878
-#, python-brace-format
+#: frappe/permissions.py:882
 msgid "Insufficient Permission Level for {0}"
 msgstr "{0} зөвшөөрлийн түвшин хангалтгүй"
 
-#: frappe/database/query.py:1412
-#, python-brace-format
+#: frappe/database/query.py:1388
 msgid "Insufficient Permission for {0}"
 msgstr "{0}-д зөвшөөрөл хангалтгүй"
 
@@ -14131,7 +14129,7 @@ msgstr "Баримт бичгийн төрөл буруу"
 msgid "Invalid Fieldname"
 msgstr "Талбарын нэр буруу"
 
-#: frappe/core/doctype/file/file.py:265
+#: frappe/core/doctype/file/file.py:306
 msgid "Invalid File URL"
 msgstr "Буруу файлын URL"
 
@@ -14145,7 +14143,7 @@ msgstr "Шүүлтүүрийн утга буруу"
 msgid "Invalid Filter Format for field {0} of type {1}. Try using filter icon on the field to set it correctly"
 msgstr "{1} төрлийн {0} талбарт буруу шүүлтүүрийн формат. Үүнийг зөв тохируулахын тулд талбар дээрх шүүлтүүр дүрсийг ашиглаж үзнэ үү"
 
-#: frappe/utils/dashboard.py:61
+#: frappe/utils/dashboard.py:62
 msgid "Invalid Filter Value"
 msgstr "Шүүлтүүрийн утга буруу"
 
@@ -14199,7 +14197,11 @@ msgstr "Буруу гаралтын формат"
 msgid "Invalid Override"
 msgstr "Хүчингүй үйлдэл"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:202
+#: frappe/core/doctype/package_import/package_import.py:49
+msgid "Invalid Package Name"
+msgstr "Буруу багцын нэр"
+
+#: frappe/integrations/doctype/connected_app/connected_app.py:213
 msgid "Invalid Parameters."
 msgstr "Буруу параметрүүд."
 
@@ -14231,17 +14233,22 @@ msgstr "Хүснэгтийн талбарын нэр буруу"
 msgid "Invalid Transition"
 msgstr "Буруу шилжилт"
 
-#: frappe/core/doctype/file/file.py:276
+#: frappe/core/doctype/file/file.py:317
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
 #: frappe/public/js/frappe/widgets/widget_dialog.js:602
 #: frappe/utils/csvutils.py:227 frappe/utils/csvutils.py:248
 msgid "Invalid URL"
 msgstr "Хүчингүй URL"
 
+#: frappe/utils/file_manager.py:237
+msgid "Invalid Upload"
+msgstr "Буруу байршуулалт"
+
 #: frappe/email/receive.py:160
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr "Хэрэглэгчийн нэр эсвэл дэмжлэгийн нууц үг буруу байна. Засаад дахин оролдоно уу."
 
-#: frappe/public/js/frappe/ui/field_group.js:179
+#: frappe/public/js/frappe/ui/field_group.js:184
 msgid "Invalid Values"
 msgstr "Буруу утгууд"
 
@@ -14253,8 +14260,11 @@ msgstr "Хүчингүй Webhook нууц"
 msgid "Invalid aggregate function"
 msgstr "Буруу нэгтгэх функц"
 
-#: frappe/database/query.py:2458
-#, python-brace-format
+#: frappe/desk/reportview.py:237 frappe/desk/reportview.py:240
+msgid "Invalid aggregate function: {0}"
+msgstr ""
+
+#: frappe/database/query.py:2449
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Хүчингүй alias формат: {0}. Alias нь энгийн тодорхойлогч байх ёстой."
 
@@ -14262,13 +14272,11 @@ msgstr "Хүчингүй alias формат: {0}. Alias нь энгийн тод
 msgid "Invalid app"
 msgstr "Хүчингүй огноо"
 
-#: frappe/database/query.py:2418 frappe/database/query.py:2434
-#, python-brace-format
+#: frappe/database/query.py:2409 frappe/database/query.py:2425
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Хүчингүй аргумент формат: {0}. Зөвхөн хашилтаар хүрээлэгдсэн тэмдэгт мөр эсвэл энгийн талбарын нэр зөвшөөрөгдөнө."
 
-#: frappe/database/query.py:2382
-#, python-brace-format
+#: frappe/database/query.py:2373
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Хүчингүй аргумент төрөл: {0}. Зөвхөн тэмдэгт мөр, тоо, dict, болон None зөвшөөрөгдөнө."
 
@@ -14286,8 +14294,11 @@ msgstr "Буруу багана"
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "{0} шүүлтүүр дэх илэрхийлэл буруу тохируулагдсан"
 
-#: frappe/database/query.py:1397
-#, python-brace-format
+#: frappe/templates/includes/login/login.js:328
+msgid "Invalid credentials, try again."
+msgstr "Буруу мэдээлэл байна, дахин оролдоно уу."
+
+#: frappe/database/query.py:1372
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Order By дахь хүчингүй чиглэл: {0}. 'ASC' эсвэл 'DESC' байх ёстой."
 
@@ -14310,13 +14321,11 @@ msgstr "{0} шүүлтүүр дэх илэрхийлэл буруу тохиру
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "{0} ({1}) шүүлтүүр дэх илэрхийлэл буруу тохируулагдсан"
 
-#: frappe/database/query.py:2185
-#, python-brace-format
+#: frappe/database/query.py:2176
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "SELECT-д хүчингүй талбарын формат: {0}. Талбарын нэр нь энгийн, backtick-тэй, хүснэгт-тодорхойлогчтой, alias-тай, эсвэл '*' байх ёстой."
 
-#: frappe/database/query.py:1338
-#, python-brace-format
+#: frappe/database/query.py:1313
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "{0} дахь хүчингүй талбарын формат: {1}. 'field', 'link_field.field', эсвэл 'child_table.field' ашиглана уу."
 
@@ -14324,8 +14333,7 @@ msgstr "{0} дахь хүчингүй талбарын формат: {1}. 'field
 msgid "Invalid field name {0}"
 msgstr "Талбайн нэр буруу {0}"
 
-#: frappe/database/query.py:1193
-#, python-brace-format
+#: frappe/database/query.py:1199
 msgid "Invalid field type: {0}"
 msgstr "Буруу шүүлтүүр: {0}"
 
@@ -14333,6 +14341,10 @@ msgstr "Буруу шүүлтүүр: {0}"
 #, python-brace-format
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "Автомат нэр дэх '{0}' талбарын нэр буруу байна"
+
+#: frappe/utils/file_manager.py:237
+msgid "Invalid file name"
+msgstr ""
 
 #: frappe/deprecation_dumpster.py:283
 #, python-brace-format
@@ -14354,8 +14366,11 @@ msgstr "Хүчингүй шүүлтүүрийн талбарын формат: {
 msgid "Invalid filter: {0}"
 msgstr "Буруу шүүлтүүр: {0}"
 
-#: frappe/database/query.py:2302
-#, python-brace-format
+#: frappe/utils/preview.py:34
+msgid "Invalid format. Supported formats are {0}"
+msgstr "Буруу формат. Дэмжигдсэн форматууд нь {0}"
+
+#: frappe/database/query.py:2293
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Хүчингүй функцийн аргумент төрөл: {0}. Зөвхөн тэмдэгт мөр, тоо, жагсаалт, болон None зөвшөөрөгдөнө."
 
@@ -14386,7 +14401,7 @@ msgstr "Хүчингүй нэрлэх цуврал {}: цэг (.) дутуу б�
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Нэрлэх цуваа {} хүчингүй: тоон орлуулагчийн өмнө цэг (.) дутуу байна. <b>ABCD.#####</b> гэх мэт формат ашиглана уу."
 
-#: frappe/database/query.py:2374
+#: frappe/database/query.py:2365
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Хүчингүй үүрмэг илэрхийлэл: dictionary нь функц эсвэл оператор илэрхийлэх ёстой"
 
@@ -14425,7 +14440,7 @@ msgstr "Шүүлтүүрийн нөхцлийн хүчингүй эхлэл: {0}
 msgid "Invalid template file for import"
 msgstr "Импортын загвар файл буруу байна"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:208
+#: frappe/integrations/doctype/connected_app/connected_app.py:219
 msgid "Invalid token state! Check if the token has been created by the OAuth user."
 msgstr "Токен төлөв буруу! Токеныг OAuth хэрэглэгч үүсгэсэн эсэхийг шалгана уу."
 
@@ -14453,8 +14468,7 @@ msgstr "wkhtmltopdf хувилбар буруу байна"
 msgid "Invalid {0} condition"
 msgstr "Буруу {0} нөхцөл"
 
-#: frappe/database/query.py:2263
-#, python-brace-format
+#: frappe/database/query.py:2254
 msgid "Invalid {0} dictionary format"
 msgstr "Буруу {0} нөхцөл"
 
@@ -14770,8 +14784,7 @@ msgstr "Виртуал юм"
 msgid "Is standard"
 msgstr "Стандарт байна"
 
-#: frappe/core/doctype/file/utils.py:157 frappe/utils/file_manager.py:311
-#, python-brace-format
+#: frappe/core/doctype/file/utils.py:157 frappe/utils/file_manager.py:316
 msgid "It is risky to delete this file: {0}. Please contact your System Manager."
 msgstr "Энэ файлыг устгах нь эрсдэлтэй: {0}. Системийн менежертэйгээ холбогдоно уу."
 
@@ -16031,7 +16044,7 @@ msgstr "Илүү их ачаална уу"
 #: frappe/public/js/frappe/list/base_list.js:509
 #: frappe/public/js/frappe/list/list_view.js:386
 #: frappe/public/js/frappe/ui/listing.html:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1152
+#: frappe/public/js/frappe/views/reports/query_report.js:1170
 msgid "Loading"
 msgstr "Ачааж байна"
 
@@ -16678,8 +16691,7 @@ msgstr "Валютын төрлийн хамгийн өргөн нь {0} мөр�
 msgid "Maximum"
 msgstr "Хамгийн их"
 
-#: frappe/core/doctype/file/file.py:376
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:417
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Хавсралтын дээд хязгаарт {0} хүрсэн байна {1} {2}."
 
@@ -17042,7 +17054,7 @@ msgstr "Зөвшөөрөл дутуу"
 msgid "Missing Value"
 msgstr "Утга дутуу байна"
 
-#: frappe/public/js/frappe/ui/field_group.js:166
+#: frappe/public/js/frappe/ui/field_group.js:171
 #: frappe/public/js/frappe/widgets/widget_dialog.js:374
 #: frappe/public/js/workflow_builder/store.js:101
 #: frappe/workflow/doctype/workflow/workflow.js:71
@@ -17873,8 +17885,7 @@ msgstr "Хяналтын самбарт {2} шинэ {0} {1} нэмсэн"
 msgid "New {0} {1} created"
 msgstr "Шинэ {0} {1} үүсгэсэн"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:416
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:434
 msgid "New {0}: {1}"
 msgstr "Шинэ {0}: {1}"
 
@@ -18247,7 +18258,7 @@ msgstr "Одоогоор сэтгэгдэл алга. "
 msgid "No contacts added yet."
 msgstr "Одоогоор харилцагч нэмээгүй байна."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:469
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:487
 msgid "No contacts linked to document"
 msgstr "Баримт бичигт холбогдоогүй харилцагч байхгүй"
 
@@ -18260,7 +18271,7 @@ msgstr "{0}-д бичлэг байхгүй байна"
 msgid "No data to export"
 msgstr "Экспортлох өгөгдөл алга"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1559
+#: frappe/public/js/frappe/views/reports/query_report.js:1573
 msgid "No data to perform this action"
 msgstr "Энэ үйлдлийг гүйцэтгэх өгөгдөл байхгүй"
 
@@ -18529,8 +18540,7 @@ msgstr "Нийтлэгдээгүй"
 msgid "Not Permitted"
 msgstr "Зөвшөөрөгдөөгүй"
 
-#: frappe/desk/query_report.py:708
-#, python-brace-format
+#: frappe/desk/query_report.py:849
 msgid "Not Permitted to read {0}"
 msgstr "{0}-г уншихыг зөвшөөрөөгүй"
 
@@ -18586,8 +18596,7 @@ msgstr "Хүчинтэй ажлын урсгалын үйлдэл биш"
 msgid "Not active"
 msgstr "Идэвхгүй байна"
 
-#: frappe/permissions.py:408
-#, python-brace-format
+#: frappe/permissions.py:410
 msgid "Not allowed for {0}: {1}"
 msgstr "{0}-д зөвшөөрөгдөөгүй: {1}"
 
@@ -18608,7 +18617,7 @@ msgstr "Цуцлагдсан баримт бичгийг хэвлэхийг хо
 msgid "Not allowed to print draft documents"
 msgstr "Баримт бичгийн төслийг хэвлэхийг хориглоно"
 
-#: frappe/permissions.py:238
+#: frappe/permissions.py:240
 msgid "Not allowed via controller permission check"
 msgstr "Хянагчийн зөвшөөрлийн шалгалтаар зөвшөөрөгдөөгүй"
 
@@ -18645,7 +18654,7 @@ msgid "Not permitted. {0}."
 msgstr "Зөвшөөрөгдөөгүй. {0}."
 
 #. Name of a DocType
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:438
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:456
 #: frappe/desk/doctype/note/note.json
 msgid "Note"
 msgstr "Тэмдэглэл"
@@ -19219,7 +19228,11 @@ msgstr "Дуу хураагчийг зөвхөн админ ашиглахыг �
 #. Label of the allow_edit (Link) field in DocType 'Workflow Document State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
 msgid "Only Allow Edit For"
-msgstr "Зөвхөн засварлахыг зөвшөөрнө үү"
+msgstr "Зөвхөн засварлахыг зөвшөөрөх"
+
+#: frappe/desk/query_report.py:524
+msgid "Only CSV and Excel formats are supported for export"
+msgstr "Зөвхөн CSV болон Excel форматуудыг экспортлоход дэмждэг"
 
 #: frappe/core/doctype/module_def/module_def.py:95
 msgid "Only Custom Modules can be renamed."
@@ -19234,7 +19247,7 @@ msgstr "Зөвхөн мэдээллийн талбарт зөвшөөрөгдс�
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "Зөвхөн сүүлийн X цагийн дотор шинэчлэгдсэн бичлэгүүдийг илгээх"
 
-#: frappe/core/doctype/file/file.py:201
+#: frappe/core/doctype/file/file.py:212
 msgid "Only System Managers can make this file public."
 msgstr "Зөвхөн Ажлын талбарын менежер нийтийн ажлын талбарыг засах боломжтой"
 
@@ -19456,8 +19469,7 @@ msgstr "Үйл ажиллагаа"
 msgid "Operator must be one of {0}"
 msgstr "Оператор нь {0}-н нэг байх ёстой"
 
-#: frappe/database/query.py:2330
-#, python-brace-format
+#: frappe/database/query.py:2321
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "{0} оператор нь яг 2 аргумент шаарддаг (зүүн болон баруун операнд)"
 
@@ -19561,7 +19573,7 @@ msgstr "Оранж"
 msgid "Order"
 msgstr "Захиалга"
 
-#: frappe/database/query.py:1369
+#: frappe/database/query.py:1344
 msgid "Order By must be a string"
 msgstr "DocType нь мөр байх ёстой"
 
@@ -19663,7 +19675,7 @@ msgstr "PATCH"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/printing/page/print/print.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:1954
+#: frappe/public/js/frappe/views/reports/query_report.js:1970
 msgid "PDF"
 msgstr "PDF"
 
@@ -19979,8 +19991,7 @@ msgstr "Эцэг эх нь өгөгдөл нэмэх баримт бичгийн
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr "Эцэг-хүүхэд эсвэл хүүхэд-өөр хүүхэд бүлэглэлт зөвшөөрөгдөхгүй."
 
-#: frappe/permissions.py:854
-#, python-brace-format
+#: frappe/permissions.py:858
 msgid "Parentfield not specified in {0}: {1}"
 msgstr "{0}-д эх талбарыг заагаагүй: {1}"
 
@@ -20121,8 +20132,7 @@ msgstr "Нүхэн"
 msgid "Patch Log"
 msgstr "Нөхөөсний бүртгэл"
 
-#: frappe/modules/patch_handler.py:136
-#, python-brace-format
+#: frappe/modules/patch_handler.py:153
 msgid "Patch type {} not found in patches.txt"
 msgstr "{} нөхөөсийн төрөл patches.txt дотор олдсонгүй"
 
@@ -20269,8 +20279,8 @@ msgstr "{0}-г бүрмөсөн устгах уу?"
 msgid "Permission"
 msgstr "Зөвшөөрөл"
 
-#: frappe/core/doctype/user_type/user_type.py:84 frappe/database/query.py:1006
-#: frappe/desk/doctype/workspace/workspace.py:108
+#: frappe/database/query.py:1001 frappe/database/query.py:1387
+#: frappe/desk/doctype/workspace/workspace.py:109
 msgid "Permission Error"
 msgstr "Зөвшөөрлийн алдаа"
 
@@ -20444,9 +20454,9 @@ msgstr "Утасны дугаар."
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "Утасны дугаар {0} {1} талбарт буруу байна."
 
-#: frappe/public/js/frappe/form/print_utils.js:83
-#: frappe/public/js/frappe/views/reports/report_view.js:1671
-#: frappe/public/js/frappe/views/reports/report_view.js:1674
+#: frappe/public/js/frappe/form/print_utils.js:84
+#: frappe/public/js/frappe/views/reports/report_view.js:1670
+#: frappe/public/js/frappe/views/reports/report_view.js:1673
 msgid "Pick Columns"
 msgstr "Багануудыг сонгоно уу"
 
@@ -20514,7 +20524,7 @@ msgstr "Диаграмыг тохируулна уу"
 msgid "Please Update SMS Settings"
 msgstr "SMS тохиргоог шинэчилнэ үү"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:622
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:641
 msgid "Please add a subject to your email"
 msgstr "Имэйлдээ гарчиг нэмнэ үү"
 
@@ -20522,7 +20532,7 @@ msgstr "Имэйлдээ гарчиг нэмнэ үү"
 msgid "Please add a valid comment."
 msgstr "Хүчинтэй сэтгэгдэл нэмнэ үү."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1560
+#: frappe/public/js/frappe/views/reports/query_report.js:1574
 msgid "Please adjust filters to include some data"
 msgstr "Зарим өгөгдлийг оруулахын тулд шүүлтүүрийг тохируулна уу"
 
@@ -20546,8 +20556,7 @@ msgstr "Letter Head-д зориулсан HTML-г тохируулахын ту�
 msgid "Please attach the package"
 msgstr "Багцыг хавсаргана уу"
 
-#: frappe/utils/dashboard.py:58
-#, python-brace-format
+#: frappe/utils/dashboard.py:59
 msgid "Please check the filter values set for Dashboard Chart: {}"
 msgstr "Хяналтын самбарын диаграммд тохируулсан шүүлтүүрийн утгыг шалгана уу: {}"
 
@@ -20666,7 +20675,7 @@ msgstr "Нийгмийн нэвтрэлтийг идэвхжүүлэхээс ө�
 msgid "Please enter Client Secret before social login is enabled"
 msgstr "Нийгмийн нэвтрэлтийг идэвхжүүлэхээс өмнө Client Secret-ийг оруулна уу"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:54
+#: frappe/integrations/doctype/connected_app/connected_app.py:57
 msgid "Please enter OpenID Configuration URL"
 msgstr "OpenID тохиргооны URL-г оруулна уу"
 
@@ -20708,8 +20717,11 @@ msgstr "Шинэ нууц үгээ оруулна уу."
 msgid "Please enter your old password."
 msgstr "Хуучин нууц үгээ оруулна уу."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:444
-#, python-brace-format
+#: frappe/public/js/frappe/form/save.js:256
+msgid "Please fill the following mandatory fields before saving:"
+msgstr "Хадгалахаасаа өмнө дараах заавал бөглөх талбаруудыг бөглөнө үү:"
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:462
 msgid "Please find attached {0}: {1}"
 msgstr "Хавсралт {0}-г олно уу: {1}"
 
@@ -20765,7 +20777,7 @@ msgstr "Эхлээд аж ахуйн нэгжийн төрлийг сонгон�
 msgid "Please select Minimum Password Score"
 msgstr "Нууц үгийн доод оноог сонгоно уу"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1245
+#: frappe/public/js/frappe/views/reports/query_report.js:1263
 msgid "Please select X and Y fields"
 msgstr "X болон Y талбаруудыг сонгоно уу"
 
@@ -20838,7 +20850,7 @@ msgstr "Имэйл хаягаа тохируулна уу"
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr "Принтерийн тохиргооноос энэ хэвлэх форматын хэвлэгчийн зураглалыг тохируулна уу"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1467
+#: frappe/public/js/frappe/views/reports/query_report.js:1485
 msgid "Please set filters"
 msgstr "Шүүлтүүрийг тохируулна уу"
 
@@ -20878,8 +20890,7 @@ msgstr "Тохиргоо > Имэйл бүртгэл хэсгээс өгөгдм
 msgid "Please specify"
 msgstr "Тодорхойлно уу"
 
-#: frappe/permissions.py:828
-#, python-brace-format
+#: frappe/permissions.py:832
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "{0}-д хүчинтэй эх DocType-г зааж өгнө үү"
 
@@ -21248,9 +21259,9 @@ msgstr "{0} doctype-ийн үндсэн түлхүүрийг одоо байга
 #: frappe/public/js/frappe/form/success_action.js:81
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:1934
-#: frappe/public/js/frappe/views/reports/report_view.js:1633
-#: frappe/public/js/frappe/views/treeview.js:501 frappe/www/printview.html:19
+#: frappe/public/js/frappe/views/reports/query_report.js:1952
+#: frappe/public/js/frappe/views/reports/report_view.js:1632
+#: frappe/public/js/frappe/views/treeview.js:510 frappe/www/printview.html:19
 msgid "Print"
 msgstr "Хэвлэх"
 
@@ -21322,7 +21333,7 @@ msgstr "Хэвлэх форматын тусламж"
 msgid "Print Format Type"
 msgstr "Хэвлэх форматын төрөл"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1679
+#: frappe/public/js/frappe/views/reports/query_report.js:1692
 msgid "Print Format not found"
 msgstr "Хэвлэх формат үүсгэгч"
 
@@ -21362,7 +21373,7 @@ msgstr "Утга байхгүй бол хэвлэх нуух"
 msgid "Print Language"
 msgstr "Хэвлэх хэл"
 
-#: frappe/public/js/frappe/form/print_utils.js:259
+#: frappe/public/js/frappe/form/print_utils.js:266
 msgid "Print Sent to the printer!"
 msgstr "Хэвлэхийг хэвлэгч рүү илгээв!"
 
@@ -21376,8 +21387,8 @@ msgstr "Хэвлэлийн сервер"
 #. Label of a Workspace Sidebar Item
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
-#: frappe/printing/page/print/print.js:182
-#: frappe/public/js/frappe/form/print_utils.js:133
+#: frappe/printing/page/print/print.js:181
+#: frappe/public/js/frappe/form/print_utils.js:138
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 #: frappe/workspace_sidebar/printing.json
 msgid "Print Settings"
@@ -21583,7 +21594,7 @@ msgstr "Үл хөдлөх хөрөнгийн төрөл"
 msgid "Protect Attached Files"
 msgstr "Хавсаргасан файл"
 
-#: frappe/core/doctype/file/file.py:567
+#: frappe/core/doctype/file/file.py:609
 msgid "Protected File"
 msgstr "Хавсаргасан файл"
 
@@ -21775,7 +21786,7 @@ msgstr "QR код"
 msgid "QR Code for Login Verification"
 msgstr "Нэвтрэх баталгаажуулалтын QR код"
 
-#: frappe/public/js/frappe/form/print_utils.js:268
+#: frappe/public/js/frappe/form/print_utils.js:275
 msgid "QZ Tray Failed:"
 msgstr "QZ тавиур амжилтгүй боллоо: "
 
@@ -22106,7 +22117,7 @@ msgstr "Унших горим"
 msgid "Read the documentation to know more"
 msgstr "Илүү ихийг мэдэхийн тулд баримт бичгийг уншина уу"
 
-#: frappe/utils/safe_exec.py:494
+#: frappe/utils/safe_exec.py:749 frappe/utils/safe_exec.py:762
 msgid "Read-Only queries are allowed"
 msgstr "Зөвхөн унших горимын лавлагаа зөвшөөрөгдсөн"
 
@@ -22514,9 +22525,9 @@ msgstr "Илтгэгч"
 #: frappe/public/js/frappe/desk.js:556
 #: frappe/public/js/frappe/form/form.js:1251
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
-#: frappe/public/js/frappe/list/base_list.js:67
-#: frappe/public/js/frappe/views/reports/query_report.js:1923
-#: frappe/public/js/frappe/views/treeview.js:507
+#: frappe/public/js/frappe/list/base_list.js:68
+#: frappe/public/js/frappe/views/reports/query_report.js:1941
+#: frappe/public/js/frappe/views/treeview.js:516
 #: frappe/public/js/frappe/widgets/chart_widget.js:296
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
 #: frappe/public/js/print_format_builder/Preview.vue:24
@@ -22927,6 +22938,10 @@ msgstr "Тайлангийн тайлбар"
 msgid "Report Document Error"
 msgstr "Баримт бичгийн алдааг мэдээлэх"
 
+#: frappe/core/doctype/data_import/data_import.js:210
+msgid "Report Error"
+msgstr "Алдаа мэдээлэх"
+
 #. Name of a DocType
 #: frappe/core/doctype/report_filter/report_filter.json
 msgid "Report Filter"
@@ -22970,7 +22985,7 @@ msgstr "Тайлангийн менежер"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2121
+#: frappe/public/js/frappe/views/reports/query_report.js:2143
 msgid "Report Name"
 msgstr "Тайлангийн нэр"
 
@@ -23030,7 +23045,7 @@ msgstr "Мэдээллийн хязгаарт хүрсэн байна"
 msgid "Report timed out."
 msgstr "Тайлангийн хугацаа дууссан."
 
-#: frappe/desk/query_report.py:766
+#: frappe/desk/query_report.py:907
 msgid "Report updated successfully"
 msgstr "Тайланг амжилттай шинэчилсэн"
 
@@ -23038,7 +23053,7 @@ msgstr "Тайланг амжилттай шинэчилсэн"
 msgid "Report was not saved (there were errors)"
 msgstr "Тайлан хадгалагдаагүй (алдаа гарсан)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2159
+#: frappe/public/js/frappe/views/reports/query_report.js:2181
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "10-аас дээш баганатай тайлан нь Ландшафтын горимд илүү сайн харагддаг."
 
@@ -23408,6 +23423,7 @@ msgstr "Илгээхийг үргэлжлүүлэх"
 msgid "Retry"
 msgstr "Дахин оролдоно уу"
 
+#: frappe/email/doctype/email_queue/email_queue.js:28
 #: frappe/email/doctype/email_queue/email_queue_list.js:47
 msgid "Retry Sending"
 msgstr "Илгээхийг дахин оролдоно уу"
@@ -23790,7 +23806,7 @@ msgstr "Дүрэм"
 msgid "Rule Conditions"
 msgstr "Дүрмийн нөхцөл"
 
-#: frappe/permissions.py:700
+#: frappe/permissions.py:704
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr "Энэ баримт бичгийн төрөл, үүрэг, permlevel болон хэрэв эзэмшигчийн хослолын дүрэм аль хэдийн бий."
 
@@ -23905,8 +23921,7 @@ msgstr "SQL гаралт"
 msgid "SQL Queries"
 msgstr "SQL асуулга"
 
-#: frappe/database/query.py:2175
-#, python-brace-format
+#: frappe/database/query.py:2166
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "SQL функцүүд нь SELECT-д тэмдэгт мөр хэлбэрээр зөвшөөрөгдөхгүй: {0}. Оронд нь {{'COUNT': '*'}} гэх мэт dict бичиглэл ашиглана уу."
 
@@ -24013,10 +24028,10 @@ msgstr "Бямба"
 #: frappe/public/js/frappe/utils/common.js:452
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
-#: frappe/public/js/frappe/views/kanban/kanban_view.js:380
-#: frappe/public/js/frappe/views/reports/query_report.js:2113
-#: frappe/public/js/frappe/views/reports/report_view.js:1840
-#: frappe/public/js/frappe/views/workspace/workspace.js:361
+#: frappe/public/js/frappe/views/kanban/kanban_view.js:389
+#: frappe/public/js/frappe/views/reports/query_report.js:2135
+#: frappe/public/js/frappe/views/reports/report_view.js:1839
+#: frappe/public/js/frappe/views/workspace/workspace.js:367
 #: frappe/public/js/frappe/widgets/base_widget.js:143
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
 #: frappe/public/js/print_format_builder/print_format_builder.bundle.js:15
@@ -24037,7 +24052,7 @@ msgstr "Save As"
 msgid "Save Customizations"
 msgstr "Тохируулгыг хадгалах"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2116
+#: frappe/public/js/frappe/views/reports/query_report.js:2138
 msgid "Save Report"
 msgstr "Тайланг хадгалах"
 
@@ -24576,7 +24591,7 @@ msgid "Select Column"
 msgstr "Багана сонгоно уу"
 
 #: frappe/printing/page/print_format_builder/print_format_builder_field.html:42
-#: frappe/public/js/frappe/form/print_utils.js:89
+#: frappe/public/js/frappe/form/print_utils.js:90
 msgid "Select Columns"
 msgstr "Багануудыг сонгоно уу"
 
@@ -24926,6 +24941,7 @@ msgid "Send Notifications For Email Threads"
 msgstr "Имэйлийн хэлхээсийн мэдэгдэл илгээх"
 
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:21
+#: frappe/email/doctype/email_queue/email_queue.js:7
 msgid "Send Now"
 msgstr "Одоо илгээх"
 
@@ -25176,7 +25192,11 @@ msgstr "Байршуулах үед серверийн алдаа гарлаа. 
 
 #: frappe/public/js/frappe/request.js:255
 msgid "Server failed to process this request because of a concurrent conflicting request. Please try again."
-msgstr "Энэ хүсэлтийг боловсруулахад сервер хэтэрхий завгүй байсан. Дахин оролдоно уу."
+msgstr "Сервер нь нэгэн зэрэг зөрчилтэй хүсэлтийн улмаас энэ хүсэлтийг боловсруулж чадсангүй. Дахин оролдоно уу."
+
+#: frappe/concurrency_limiter.py:115
+msgid "Server is busy. Please try again in a few seconds."
+msgstr "Сервер завгүй байна. Хэдэн секундын дараа дахин оролдоно уу."
 
 #: frappe/public/js/frappe/request.js:247
 msgid "Server was too busy to process this request. Please try again."
@@ -25280,7 +25300,7 @@ msgstr "Шүүлтүүрийг тохируулах"
 msgid "Set Filters for {0}"
 msgstr "{0}-д шүүлтүүр тохируулах"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2276
+#: frappe/public/js/frappe/views/reports/query_report.js:2302
 msgid "Set Level"
 msgstr "Пермийн түвшин"
 
@@ -25511,8 +25531,8 @@ msgstr "Тохиргоо > Хэрэглэгч"
 msgid "Setup > User Permissions"
 msgstr "Тохиргоо > Хэрэглэгчийн зөвшөөрөл"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1978
-#: frappe/public/js/frappe/views/reports/report_view.js:1818
+#: frappe/public/js/frappe/views/reports/query_report.js:1995
+#: frappe/public/js/frappe/views/reports/report_view.js:1817
 msgid "Setup Auto Email"
 msgstr "Автомат имэйлийг тохируулах"
 
@@ -25629,6 +25649,10 @@ msgstr "Алдаа харуулах"
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Show Auth Server Metadata"
 msgstr "Зөвшөөрлийн серверийн мета мэдээлэл харуулах"
+
+#: frappe/desk/doctype/kanban_board/kanban_board.js:10
+msgid "Show Board"
+msgstr ""
 
 #: frappe/desk/doctype/calendar_view/calendar_view.js:10
 msgid "Show Calendar"
@@ -26565,7 +26589,7 @@ msgstr "Эхлэх"
 #. Label of the start_date (Date) field in DocType 'Audit Trail'
 #. Label of the start_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:150
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:161
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:418
 #: frappe/website/doctype/web_page/web_page.json
@@ -26971,7 +26995,7 @@ msgstr "Батлах товчлуурын шошго"
 
 #. Label of the submit_on_creation (Check) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:132
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:143
 msgid "Submit on Creation"
 msgstr "Бүтээлийн талаар илгээнэ үү"
 
@@ -26997,8 +27021,7 @@ msgstr "{0} баримт бичиг батлах үү?"
 msgid "Submitted"
 msgstr "Батлагдсан"
 
-#: frappe/workflow/doctype/workflow/workflow.py:119
-#, python-brace-format
+#: frappe/workflow/doctype/workflow/workflow.py:108
 msgid "Submitted Document cannot be converted back to draft. Transition row {0}"
 msgstr "Батлагдсан баримт бичгийг ноорог руу буцааж хөрвүүлэх боломжгүй. Шилжилтийн мөр {0}"
 
@@ -27601,7 +27624,7 @@ msgstr "Хүснэгт HTML"
 msgid "Table MultiSelect"
 msgstr "Хүснэгт MultiSelect"
 
-#: frappe/desk/search.py:286
+#: frappe/desk/search.py:353
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Table MultiSelect нь дор хаяж нэг Link талбартай хүснэгт шаарддаг, гэхдээ {0}-д олдсонгүй"
 
@@ -27746,7 +27769,7 @@ msgstr "Туршилтын ажлын ID"
 msgid "Test Spanish"
 msgstr "Испани хэлийг туршиж үзээрэй"
 
-#: frappe/core/doctype/file/test_file.py:439
+#: frappe/core/doctype/file/test_file.py:508
 msgid "Test_Folder"
 msgstr "Туршилтын_хавтас"
 
@@ -27866,11 +27889,11 @@ msgstr "Google Cloud Console-с <a href=\"https://console.cloud.google.com/apis/
 msgid "The Condition '{0}' is invalid"
 msgstr "'{0}' нөхцөл хүчингүй байна"
 
-#: frappe/core/doctype/file/file.py:264
+#: frappe/core/doctype/file/file.py:305
 msgid "The File URL you've entered is incorrect"
 msgstr "Таны оруулсан файлын URL буруу байна"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:112
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:113
 msgid "The Next Scheduled Date cannot be later than the End Date."
 msgstr "Дараагийн хуваарьт огноо нь дуусах огнооноос хойш байж болохгүй."
 
@@ -27958,20 +27981,15 @@ msgstr "Сонгосон баримт бичгийн төрөл нь хүүхэ�
 msgid "The email button is enabled for the user in the document."
 msgstr "Баримт бичигт хэрэглэгчид имэйл товч идэвхжсэн."
 
-#: frappe/desk/search.py:299
+#: frappe/desk/search.py:366
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "{1} дахь {0} талбар нь хэрэглэгчийн зөвшөөрлийг үл тоомсорлохыг зөвшөөрдөггүй"
 
-#: frappe/desk/search.py:314
+#: frappe/desk/search.py:381
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "{0} {2} {3}-д {1} оноо авсан"
 
-#: frappe/core/doctype/user_type/user_type.py:111
-#, python-brace-format
-msgid "The field {0} is mandatory"
-msgstr "{0} талбар нь заавал байх ёстой"
-
-#: frappe/core/doctype/file/file.py:192
+#: frappe/core/doctype/file/file.py:203
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "Хавсаргасан талбарт таны заасан талбарын нэр буруу байна"
 
@@ -28057,12 +28075,19 @@ msgid ""
 "</a>"
 msgstr "<a href=\"https://console.cloud.google.com/iam-admin/settings\">&quot;IAM &amp; Admin&quot; &gt; &quot;Тохиргоо&quot;</a> хэсгээс Google Cloud Console-с авсан төслийн дугаар"
 
-#: frappe/desk/utils.py:110
-#, python-brace-format
+#: frappe/public/js/frappe/microtemplate.js:209
+msgid "The report may be too large to render in a single request. Narrow the filters and try again, or use Print and save as PDF from your browser."
+msgstr ""
+
+#: frappe/desk/utils.py:112
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr "Таны хүссэн тайлан бэлтгэгдлээ.<br><br>Татахын тулд энд дарна уу:<br><a href='{0}'>{0}</a><br><br>Энэ холбоос {1} цагийн дараа хүчингүй болно."
 
-#: frappe/core/doctype/user/user.py:1079
+#: frappe/public/js/frappe/microtemplate.js:286
+msgid "The request could not be completed. Check your connection and try again."
+msgstr ""
+
+#: frappe/core/doctype/user/user.py:1068
 msgid "The reset password link has been expired"
 msgstr "Нууц үг шинэчлэх холбоосын хугацаа дууссан"
 
@@ -28142,8 +28167,7 @@ msgstr "Таны оруулсан утга {0} тэмдэгтийн урттай
 msgid "The webhook will be triggered if this expression is true"
 msgstr "Хэрэв энэ илэрхийлэл үнэн бол webhook идэвхжинэ"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:183
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:194
 msgid "The {0} is already on auto repeat {1}"
 msgstr "{0} аль хэдийн автомат давталттай {1}"
 
@@ -28216,8 +28240,7 @@ msgstr "\"{}\" нэртэй даалгавар байхгүй"
 msgid "There is nothing new to show you right now."
 msgstr "Яг одоо танд харуулах шинэ зүйл алга."
 
-#: frappe/core/doctype/file/file.py:687 frappe/utils/file_manager.py:372
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:761 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr "Файлын url-д асуудал гарлаа: {0}"
 
@@ -28299,7 +28322,7 @@ msgstr "Энэ Канбаны зөвлөл нь хувийнх байх болн
 msgid "This Month"
 msgstr "Энэ сар"
 
-#: frappe/core/doctype/file/file.py:440
+#: frappe/core/doctype/file/file.py:482
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Энэ PDF файлыг аюултай агуулга агуулж байгаа тул байршуулах боломжгүй."
 
@@ -28407,7 +28430,7 @@ msgstr ""
 "eval:doc.myfield==&#39;Миний үнэ цэнэ&#39;\n"
 "eval:doc.age&gt;18 тохиолдолд л энэ талбар гарч ирнэ"
 
-#: frappe/core/doctype/file/file.py:566
+#: frappe/core/doctype/file/file.py:608
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Энэ файл нь хамгаалагдсан баримт бичигт хавсаргагдсан тул устгах боломжгүй."
 
@@ -28442,7 +28465,7 @@ msgstr "Энэ байршлын үйлчилгээ үзүүлэгч хараах
 msgid "This goes above the slideshow."
 msgstr "Энэ нь слайд шоуны дээгүүр байна."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2353
+#: frappe/public/js/frappe/views/reports/query_report.js:2379
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Энэ бол суурь тайлан юм. Тохирох шүүлтүүрүүдийг тохируулаад шинийг үүсгэнэ үү."
 
@@ -29107,10 +29130,10 @@ msgstr "Баруун дээд"
 msgid "Topic"
 msgstr "Сэдэв"
 
-#: frappe/desk/query_report.py:699
+#: frappe/desk/query_report.py:840
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1383
-#: frappe/public/js/frappe/views/reports/report_view.js:1648
+#: frappe/public/js/frappe/views/reports/query_report.js:1401
+#: frappe/public/js/frappe/views/reports/report_view.js:1647
 msgid "Total"
 msgstr "Нийт дүн"
 
@@ -29262,7 +29285,7 @@ msgstr "Шилжилтүүд"
 msgid "Translatable"
 msgstr "Орчуулах боломжтой"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2414
+#: frappe/public/js/frappe/views/reports/query_report.js:2441
 msgid "Translate Data"
 msgstr "Орчуулсан текст"
 
@@ -29532,7 +29555,7 @@ msgstr "URL холбоо барих https://-ээр эхлэх ёстой"
 msgid "URL for documentation or help"
 msgstr "Баримт бичиг эсвэл тусламжийн URL"
 
-#: frappe/core/doctype/file/file.py:275
+#: frappe/core/doctype/file/file.py:316
 msgid "URL must start with http:// or https://"
 msgstr "URL нь http:// эсвэл https://-ээр эхлэх ёстой"
 
@@ -29639,8 +29662,7 @@ msgstr "Имэйл акаунт байхгүй учир шуудан илгээ�
 msgid "Unable to update event"
 msgstr "Үйл явдлыг шинэчлэх боломжгүй"
 
-#: frappe/core/doctype/file/file.py:530
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:572
 msgid "Unable to write file format for {0}"
 msgstr "{0} файлын форматыг бичих боломжгүй"
 
@@ -29703,7 +29725,7 @@ msgstr ""
 "<br>\n"
 "Програм хангамжийн олон хувилбар эсвэл шинэчлэлтүүдийн хооронд <b>ижил байх ёстой</b>."
 
-#: frappe/website/report/website_analytics/website_analytics.js:60
+#: frappe/website/report/website_analytics/website_analytics.js:55
 msgid "Unknown"
 msgstr "Үл мэдэгдэх"
 
@@ -29746,7 +29768,7 @@ msgstr "Уншаагүй"
 msgid "Unread Notification Sent"
 msgstr "Уншаагүй мэдэгдлийг илгээсэн"
 
-#: frappe/utils/safe_exec.py:495
+#: frappe/utils/safe_exec.py:750 frappe/utils/safe_exec.py:763
 msgid "Unsafe SQL query"
 msgstr "Аюулгүй SQL асуулга"
 
@@ -29784,15 +29806,17 @@ msgstr "Парамыг бүртгэлээ цуцлах"
 #: frappe/email/doctype/email_group_member/email_group_member.json
 #: frappe/email/queue.py:123
 msgid "Unsubscribed"
-msgstr "Бүртгэлээ цуцалсан"
+msgstr "Бүртгэлээс хасагдсан"
 
-#: frappe/database/query.py:1178
-#, python-brace-format
+#: frappe/desk/query_report.py:523
+msgid "Unsupported file format: {0}"
+msgstr "Дэмжигдээгүй файлын формат: {0}"
+
+#: frappe/database/query.py:1184
 msgid "Unsupported function or operator: {0}"
 msgstr "Дэмжигдээгүй функц эсвэл оператор: {0}"
 
-#: frappe/database/query.py:2266
-#, python-brace-format
+#: frappe/database/query.py:2257
 msgid "Unsupported {0}: {1}"
 msgstr "{0}-г {1} болгож сэргээсэн"
 
@@ -30321,8 +30345,8 @@ msgstr "Хэрэглэгчийн зөвшөөрөл"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2100
-#: frappe/public/js/frappe/views/reports/report_view.js:1866
+#: frappe/public/js/frappe/views/reports/query_report.js:2122
+#: frappe/public/js/frappe/views/reports/report_view.js:1865
 msgid "User Permissions"
 msgstr "Хэрэглэгчийн зөвшөөрөл"
 
@@ -30447,13 +30471,11 @@ msgstr "{0} хэрэглэгчийг идэвхгүй болгох боломж�
 msgid "User {0} cannot be renamed"
 msgstr "{0} хэрэглэгчийн нэрийг өөрчлөх боломжгүй"
 
-#: frappe/permissions.py:146
-#, python-brace-format
+#: frappe/permissions.py:148
 msgid "User {0} does not have access to this document"
 msgstr "{0} хэрэглэгч энэ баримт бичигт хандах эрхгүй"
 
-#: frappe/permissions.py:171
-#, python-brace-format
+#: frappe/permissions.py:173
 msgid "User {0} does not have doctype access via role permission for document {1}"
 msgstr "{0} хэрэглэгч {1} документын дүрийн зөвшөөрлөөр дамжуулан баримт бичгийн төрөлд хандах эрхгүй"
 
@@ -31800,7 +31822,7 @@ msgstr "Y тэнхлэгийн талбарууд"
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1284
+#: frappe/public/js/frappe/views/reports/query_report.js:1302
 msgid "Y Field"
 msgstr "Y талбар"
 
@@ -31919,13 +31941,11 @@ msgstr "Та интернетэд холбогдсон байна."
 msgid "You are not allowed to access this resource"
 msgstr "Та энэ нөөцөд хандах эрхгүй"
 
-#: frappe/permissions.py:456
-#, python-brace-format
+#: frappe/permissions.py:458
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in field {3}"
 msgstr "Энэ {0} бичлэг {3} талбарт {1} '{2}' холбогдсон тул танд хандах эрхгүй."
 
-#: frappe/permissions.py:445
-#, python-brace-format
+#: frappe/permissions.py:447
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in row {3}, field {4}"
 msgstr "Та энэ {0} бичлэгт хандах эрхгүй, учир нь энэ нь {3} эгнээний {4} талбарт {1} '{2}'-тэй холбогдсон байна."
 
@@ -31949,10 +31969,10 @@ msgstr "Та стандарт вэбсайтын загварыг устгах �
 msgid "You are not allowed to edit the report."
 msgstr "Та тайланг засах эрхгүй."
 
-#: frappe/core/doctype/data_import/exporter.py:121
-#: frappe/core/doctype/data_import/exporter.py:125
-#: frappe/desk/reportview.py:448 frappe/desk/reportview.py:451
-#: frappe/permissions.py:651
+#: frappe/core/doctype/data_import/exporter.py:132
+#: frappe/core/doctype/data_import/exporter.py:136
+#: frappe/desk/reportview.py:500 frappe/desk/reportview.py:503
+#: frappe/permissions.py:655
 msgid "You are not allowed to export {} doctype"
 msgstr "Та {} баримт бичгийг экспортлох эрхгүй"
 
@@ -32060,7 +32080,7 @@ msgstr "Та энэ хуудсыг судалсны дараа үргэлжлү�
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Та үүнийг устгахын оронд {0}-г идэвхгүй болгож болно."
 
-#: frappe/core/doctype/file/file.py:806
+#: frappe/core/doctype/file/file.py:879
 msgid "You can increase the limit from System Settings."
 msgstr "Та системийн тохиргооноос хязгаарыг нэмэгдүүлэх боломжтой."
 
@@ -32204,10 +32224,13 @@ msgstr "Танд {0} хүснэгтийн талбарт хандах эрх б�
 #: frappe/database/query.py:1002
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
-msgstr "Танд {0} талбарт хандах эрх байхгүй"
+msgstr "Та дараах талбарт хандах эрхгүй байна: {0}"
 
-#: frappe/desk/query_report.py:1049
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:240
+msgid "You do not have permission to access this file"
+msgstr "Та энэ файлд хандах эрхгүй байна"
+
+#: frappe/desk/query_report.py:1190
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Танд {0}: {1}-д хандах эрх байхгүй."
 
@@ -32234,7 +32257,11 @@ msgstr "Танд энэ файлд хандах эрх байхгүй"
 msgid "You don't have permission to get a report on: {0}"
 msgstr "Танд тайлан авах зөвшөөрөл байхгүй байна: {0}"
 
-#: frappe/website/doctype/web_form/web_form.py:178
+#: frappe/utils/file_manager.py:424
+msgid "You don't have permission to read/attach the file {0}."
+msgstr "Танд {0} файлыг унших/хавсаргах зөвшөөрөл байхгүй байна."
+
+#: frappe/website/doctype/web_form/web_form.py:232
 msgid "You don't have the permissions to access this document"
 msgstr "Танд энэ баримт бичигт хандах эрх байхгүй"
 
@@ -32368,7 +32395,11 @@ msgstr "Та нэгтгэхийн тулд {0} {1} дээр бичих зөвш�
 #: frappe/model/rename_doc.py:386
 #, python-brace-format
 msgid "You need write permission on {0} {1} to rename"
-msgstr "Та нэрийг өөрчлөхийн тулд {0} {1} дээр бичих зөвшөөрөл авах шаардлагатай"
+msgstr "Нэрийг нь өөрчлөхийн тулд {0} {1} дээр бичих зөвшөөрөл авах шаардлагатай"
+
+#: frappe/utils/file_manager.py:415
+msgid "You need write permissions to add attachments to this record."
+msgstr "Энэ бичлэгт хавсралт нэмэхийн тулд танд бичих зөвшөөрөл хэрэгтэй."
 
 #: frappe/client.py:518
 #, python-brace-format
@@ -32566,7 +32597,11 @@ msgstr "Тэг"
 #. in DocType 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Zero means send records updated at anytime"
-msgstr "Тэг гэдэг нь хүссэн үедээ шинэчлэгдсэн бүртгэлийг илгээх гэсэн үг юм"
+msgstr "Тэг гэдэг нь хүссэн үедээ шинэчлэгдсэн бичлэгүүдийг илгээх гэсэн үг юм"
+
+#: frappe/core/doctype/file/file.py:657 frappe/core/doctype/file/file.py:675
+msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
+msgstr "Zip файл нь зөвшөөрөгдсөн дээд хэмжээнээс {0} МБ хүртэл татаж авдаг"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:363
 #, python-brace-format
@@ -32774,7 +32809,7 @@ msgstr "имэйл"
 msgid "email inbox"
 msgstr "имэйлийн хайрцаг"
 
-#: frappe/permissions.py:450 frappe/permissions.py:461
+#: frappe/permissions.py:452 frappe/permissions.py:463
 msgid "empty"
 msgstr "хоосон"
 
@@ -33229,7 +33264,7 @@ msgstr "хувилбарын_хүснэгт"
 msgid "via Assignment Rule"
 msgstr "даалгаврын дүрмээр дамжуулан"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:264
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:282
 msgid "via Auto Repeat"
 msgstr "автомат давталтаар дамжуулан"
 
@@ -33618,8 +33653,7 @@ msgstr "{0} цаг"
 msgid "{0} has already assigned default value for {1}."
 msgstr "{0} аль хэдийн {1}-д өгөгдмөл утгыг оноосон байна."
 
-#: frappe/database/query.py:1313
-#, python-brace-format
+#: frappe/database/query.py:1288
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} нь хүчингүй backtick тэмдэглэгээтэй: {1}"
 
@@ -33651,8 +33685,7 @@ msgstr "{0} нь {1}-н нэг юм"
 msgid "{0} is a mandatory field"
 msgstr "{0} нь заавал байх ёстой талбар юм"
 
-#: frappe/core/doctype/file/file.py:610
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:670
 msgid "{0} is a not a valid zip file"
 msgstr "{0} нь буруу зип файл байна"
 
@@ -33669,8 +33702,7 @@ msgstr "{0} нь {1}-н нэг биш"
 msgid "{0} is an invalid Data field."
 msgstr "{0} нь хүчингүй өгөгдлийн талбар юм."
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:162
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:173
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr "{0} нь 'Хүлээн авагчид'-д буруу имэйл хаяг байна"
 
@@ -33789,13 +33821,15 @@ msgstr "{0} нь хүчинтэй утасны дугаар биш байна"
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
 msgstr "{0} нь хүчинтэй Ажлын урсгалын төлөв биш байна. Ажлын урсгалаа шинэчлээд дахин оролдоно уу."
 
-#: frappe/permissions.py:843
-#, python-brace-format
+#: frappe/desk/calendar.py:65
+msgid "{0} is not a valid field of {1}"
+msgstr "{0} нь {1}-н хүчинтэй талбар биш байна"
+
+#: frappe/permissions.py:847
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr "{0} нь {1}-н хүчинтэй эх DocType биш байна"
 
-#: frappe/permissions.py:863
-#, python-brace-format
+#: frappe/permissions.py:867
 msgid "{0} is not a valid parentfield for {1}"
 msgstr "{0} нь {1}-д тохирох эх талбар биш байна"
 
@@ -33804,8 +33838,7 @@ msgstr "{0} нь {1}-д тохирох эх талбар биш байна"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} тайлангийн формат буруу байна. Тайлангийн формат нь дараах {1}-ын аль нэгтэй байх ёстой."
 
-#: frappe/core/doctype/file/file.py:590
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:634
 msgid "{0} is not a zip file"
 msgstr "{0} нь зип файл биш юм"
 
@@ -33957,8 +33990,7 @@ msgstr ""
 "{0} үсгээр эхэлж, төгсөх ёстой бөгөөд зөвхөн үсэг агуулж болно,\n"
 "\t\t\t\tзураас эсвэл доогуур зураас."
 
-#: frappe/workflow/doctype/workflow/workflow.py:91
-#, python-brace-format
+#: frappe/workflow/doctype/workflow/workflow.py:95
 msgid "{0} not a valid State"
 msgstr "{0} буруу муж"
 
@@ -34067,8 +34099,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{0}-с {1} хүртэл"
 
-#: frappe/desk/query_report.py:781
-#, python-brace-format
+#: frappe/desk/query_report.py:922
 msgid "{0} saved successfully"
 msgstr "{0} амжилттай хадгалагдсан"
 
@@ -34097,8 +34128,7 @@ msgstr "{0} энэ документыг {1}-тай хуваалцсан"
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr "{0} нь хяналтын самбарын холболтод дурдсан тул индексжүүлсэн байх ёстой"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:149
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:160
 msgid "{0} should not be same as {1}"
 msgstr "{0} нь {1}-тай ижил байх ёсгүй"
 
@@ -34205,7 +34235,7 @@ msgstr "{0} {1} байхгүй, нэгтгэх шинэ зорилтыг сон�
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} нь дараах илгээсэн баримт бичигтэй холбогдсон байна: {2}"
 
-#: frappe/model/document.py:435 frappe/permissions.py:605
+#: frappe/model/document.py:296 frappe/permissions.py:607
 msgid "{0} {1} not found"
 msgstr "{0} {1} олдсонгүй"
 
@@ -34232,8 +34262,7 @@ msgstr "{0}/{1} дууссан | Энэ табыг дуусгах хүртэл �
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) нь таслагдах болно, учир нь зөвшөөрөгдөх дээд хэмжээ {2} байна"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:436
-#, python-brace-format
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:454
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Шинэ давтагдах баримт бичгийг хавсаргаж чадсангүй. Автомат давтах мэдэгдлийн имэйлд баримт хавсаргах үйлдлийг идэвхжүүлэхийн тулд Хэвлэх тохиргооноос {1}-г идэвхжүүлнэ үү"
 
@@ -34376,8 +34405,7 @@ msgstr "{0}: {1} ямар ч үр дүнд тохирсонгүй."
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0}: {1}-г {2} төлөвт тохируулсан"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1342
-#, python-brace-format
+#: frappe/public/js/frappe/views/reports/query_report.js:1360
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} эсрэг {2}"
 

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-08-09 09:44+0000\n"
-"PO-Revision-Date: 2026-08-11 18:21\n"
+"POT-Creation-Date: 2026-09-20 09:34+0000\n"
+"PO-Revision-Date: 2026-09-21 04:20\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Hindi\n"
 "MIME-Version: 1.0\n"
@@ -106,7 +106,7 @@ msgstr ""
 msgid "&lt;head&gt; HTML"
 msgstr ""
 
-#: frappe/database/query.py:2468
+#: frappe/database/query.py:2390
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr ""
 
@@ -126,7 +126,7 @@ msgstr ""
 msgid "'In List View' not allowed for type {0} in row {1}"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:166
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:175
 msgid "'Recipients' not specified"
 msgstr ""
 
@@ -655,12 +655,12 @@ msgstr ""
 msgid "A field with the name {0} already exists in {1}"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:349
+#: frappe/core/doctype/file/file.py:354
 msgid "A file with same name {} already exists"
 msgstr "इसी नाम की एक फ़ाइल पहले से मौजूद है {}"
 
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:245
-msgid "A layout with this name already exists"
+#: frappe/core/doctype/file/file.py:124 frappe/core/doctype/file/file.py:176
+msgid "A folder cannot have a File URL"
 msgstr ""
 
 #. Description of the 'Scopes' (Text) field in DocType 'OAuth Client'
@@ -680,7 +680,7 @@ msgstr ""
 msgid "A public template named {0} already exists for {1}"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:433
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:449
 msgid "A recurring {0} {1} has been created for you via Auto Repeat {2}."
 msgstr ""
 
@@ -1181,7 +1181,8 @@ msgstr ""
 msgid "Add Card to Dashboard"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:216
+#: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:34
+#: frappe/public/js/frappe/views/reports/query_report.js:211
 msgid "Add Chart to Dashboard"
 msgstr ""
 
@@ -1190,10 +1191,10 @@ msgid "Add Child"
 msgstr ""
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:1990
-#: frappe/public/js/frappe/views/reports/query_report.js:1993
-#: frappe/public/js/frappe/views/reports/report_view.js:367
-#: frappe/public/js/frappe/views/reports/report_view.js:392
+#: frappe/public/js/frappe/views/reports/query_report.js:2001
+#: frappe/public/js/frappe/views/reports/query_report.js:2004
+#: frappe/public/js/frappe/views/reports/report_view.js:368
+#: frappe/public/js/frappe/views/reports/report_view.js:393
 #: frappe/public/js/print_format_builder/Field.vue:112
 msgid "Add Column"
 msgstr ""
@@ -1763,7 +1764,7 @@ msgstr ""
 msgid "Aggregate Function field is required to create a dashboard chart"
 msgstr ""
 
-#: frappe/database/query.py:2415
+#: frappe/database/query.py:2439
 msgid "Alias must be a string"
 msgstr ""
 
@@ -2000,7 +2001,7 @@ msgid "Allow Print for Cancelled"
 msgstr ""
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:440
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:456
 #: frappe/printing/doctype/print_settings/print_settings.json
 msgid "Allow Print for Draft"
 msgstr ""
@@ -3172,7 +3173,7 @@ msgstr "क्षेत्र से जुड़ा हुआ"
 msgid "Attached To Name"
 msgstr "नाम से जुड़ा हुआ"
 
-#: frappe/core/doctype/file/file.py:193
+#: frappe/core/doctype/file/file.py:198
 msgid "Attached To Name must be a string or an integer"
 msgstr ""
 
@@ -3191,8 +3192,8 @@ msgstr "लगाव"
 msgid "Attachment Limit (MB)"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:418
-#: frappe/public/js/frappe/form/sidebar/attachments.js:40
+#: frappe/core/doctype/file/file.py:423
+#: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr ""
 
@@ -3222,11 +3223,11 @@ msgstr ""
 msgid "Attachments"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:158
+#: frappe/public/js/frappe/form/print_utils.js:160
 msgid "Attempting Connection to QZ Tray..."
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:174
+#: frappe/public/js/frappe/form/print_utils.js:176
 msgid "Attempting to launch QZ Tray..."
 msgstr ""
 
@@ -3391,11 +3392,11 @@ msgstr ""
 msgid "Auto Repeat Day"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:175
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:184
 msgid "Auto Repeat Day{0} {1} has been repeated."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:481
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:497
 msgid "Auto Repeat Document Creation Failed"
 msgstr ""
 
@@ -3412,7 +3413,7 @@ msgstr ""
 msgid "Auto Repeat created for this document"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:484
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:500
 msgid "Auto Repeat failed for {0}"
 msgstr ""
 
@@ -3456,14 +3457,12 @@ msgstr ""
 msgid "Auto follow documents that you create"
 msgstr "आपके द्वारा बनाए गए दस्तावेज़ों का स्वतः अनुसरण करें"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:244
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:259
 msgid "Auto repeat failed. Please enable auto repeat after fixing the issues."
 msgstr ""
 
-#. Description of the 'Preview Image' (Attach Image) field in DocType 'Print
-#. Format'
-#: frappe/printing/doctype/print_format/print_format.json
-msgid "Auto-generated thumbnail of this format. Use the 'Generate Preview' button to (re)generate."
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:244
+msgid "Auto repeat skipped. The owner cannot access the reference document."
 msgstr ""
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
@@ -4536,11 +4535,11 @@ msgstr "हटाया नहीं जा सकता"
 msgid "Cannot Update After Submit"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:755
+#: frappe/core/doctype/file/file.py:764 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "फ़ाइल पथ {0} तक पहुँच नहीं सकते"
 
-#: frappe/core/doctype/file/file.py:156
+#: frappe/core/doctype/file/file.py:159
 msgid "Cannot attach a folder to a document"
 msgstr ""
 
@@ -4548,7 +4547,7 @@ msgstr ""
 msgid "Cannot cancel before submitting while transitioning from <b>{0} State</b> to <b>{1} State</b>"
 msgstr ""
 
-#: frappe/workflow/doctype/workflow/workflow.py:128
+#: frappe/workflow/doctype/workflow/workflow.py:114
 msgid "Cannot cancel before submitting. See Transition {0}"
 msgstr ""
 
@@ -4576,7 +4575,7 @@ msgstr ""
 msgid "Cannot change state of Cancelled Document <b>({0} State)</b>"
 msgstr "रद्द किए गए दस्तावेज़ की स्थिति नहीं बदली जा सकती <b>({0} स्थिति)</b>"
 
-#: frappe/workflow/doctype/workflow/workflow.py:117
+#: frappe/workflow/doctype/workflow/workflow.py:103
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr ""
 
@@ -4600,7 +4599,7 @@ msgstr ""
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:244
+#: frappe/core/doctype/file/file.py:250
 msgid "Cannot delete Home and Attachments folders"
 msgstr ""
 
@@ -4680,15 +4679,15 @@ msgstr ""
 msgid "Cannot edit standard fields"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:133
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:142
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:344
+#: frappe/core/doctype/file/file.py:349
 msgid "Cannot find file {} on disk"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:693
+#: frappe/core/doctype/file/file.py:702
 msgid "Cannot get file contents of a Folder"
 msgstr ""
 
@@ -4980,7 +4979,11 @@ msgstr ""
 msgid "Check columns to select, drag to set order."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:487
+#: frappe/public/js/frappe/microtemplate.js:256
+msgid "Check the Error Log for details."
+msgstr ""
+
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:503
 msgid "Check the Error Log for more information: {0}"
 msgstr ""
 
@@ -5051,7 +5054,7 @@ msgstr ""
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr ""
 
-#: frappe/database/query.py:1241
+#: frappe/database/query.py:1191
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr ""
 
@@ -5418,7 +5421,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "गिर जाना"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2293
+#: frappe/public/js/frappe/views/reports/query_report.js:2306
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr ""
@@ -5475,7 +5478,7 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.json
 #: frappe/desk/doctype/todo/todo.json
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1305
+#: frappe/public/js/frappe/views/reports/query_report.js:1310
 #: frappe/public/js/frappe/widgets/widget_dialog.js:546
 #: frappe/public/js/frappe/widgets/widget_dialog.js:694
 #: frappe/public/js/print_format_builder/components/inspector/RepeaterFieldInspector.vue:63
@@ -6006,8 +6009,8 @@ msgstr ""
 msgid "Connected User"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:164
-#: frappe/public/js/frappe/form/print_utils.js:188
+#: frappe/public/js/frappe/form/print_utils.js:166
+#: frappe/public/js/frappe/form/print_utils.js:190
 msgid "Connected to QZ Tray!"
 msgstr ""
 
@@ -6285,16 +6288,15 @@ msgstr ""
 msgid "Could not find {0}"
 msgstr "{0} नहीं मिल सका"
 
-#: frappe/public/js/frappe/form/doctype_settings/list_panel.js:277
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:104
-msgid "Could not load this tab."
+#: frappe/public/js/frappe/microtemplate.js:223
+msgid "Could not generate PDF"
 msgstr ""
 
-#: frappe/core/doctype/data_import/importer.py:1621
+#: frappe/core/doctype/data_import/importer.py:952
 msgid "Could not map column {0} to field {1}"
 msgstr "कॉलम {0} को फ़ील्ड {1} से मैप नहीं किया जा सका"
 
-#: frappe/database/query.py:1144
+#: frappe/database/query.py:1094
 msgid "Could not parse field: {0}"
 msgstr ""
 
@@ -6400,7 +6402,7 @@ msgstr "करोड़"
 #: frappe/public/js/frappe/list/list_filter.js:121
 #: frappe/public/js/frappe/views/file/file_view.js:106
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1337
+#: frappe/public/js/frappe/views/reports/query_report.js:1342
 #: frappe/public/js/frappe/views/workspace/workspace.js:502
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
@@ -6424,7 +6426,7 @@ msgid "Create Card"
 msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:286
-#: frappe/public/js/frappe/views/reports/query_report.js:1264
+#: frappe/public/js/frappe/views/reports/query_report.js:1269
 msgid "Create Chart"
 msgstr ""
 
@@ -6570,7 +6572,7 @@ msgstr "आपके द्वारा निर्मित"
 msgid "Created By {0}"
 msgstr "{0} द्वारा निर्मित"
 
-#: frappe/workflow/doctype/workflow/workflow.py:67
+#: frappe/workflow/doctype/workflow/workflow.py:68
 msgid "Created Custom Field {0} in {1}"
 msgstr ""
 
@@ -8964,11 +8966,11 @@ msgstr "दस्तावेज़ प्रकार"
 msgid "Document Type and Function are required to create a number card"
 msgstr ""
 
-#: frappe/permissions.py:158
+#: frappe/permissions.py:160
 msgid "Document Type is not importable"
 msgstr "दस्तावेज़ प्रकार आयात करने योग्य नहीं है"
 
-#: frappe/permissions.py:154
+#: frappe/permissions.py:156
 msgid "Document Type is not submittable"
 msgstr "दस्तावेज़ प्रकार जमा करने योग्य नहीं है"
 
@@ -9465,7 +9467,7 @@ msgstr ""
 #: frappe/public/js/frappe/form/toolbar.js:211
 #: frappe/public/js/frappe/form/toolbar.js:800
 #: frappe/public/js/frappe/views/reports/query_report.js:926
-#: frappe/public/js/frappe/views/reports/query_report.js:1936
+#: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:304
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -10042,7 +10044,7 @@ msgstr ""
 msgid "Embed code copied"
 msgstr ""
 
-#: frappe/database/query.py:2521
+#: frappe/database/query.py:2443
 msgid "Empty alias is not allowed"
 msgstr ""
 
@@ -10054,7 +10056,7 @@ msgstr ""
 msgid "Empty column"
 msgstr ""
 
-#: frappe/database/query.py:2462
+#: frappe/database/query.py:2384
 msgid "Empty string arguments are not allowed"
 msgstr ""
 
@@ -10080,7 +10082,7 @@ msgstr ""
 msgid "Enable Address Autocompletion"
 msgstr "पता स्वतः पूर्ण करने की सुविधा चालू करें"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:125
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:124
 msgid "Enable Allow Auto Repeat for the doctype {0} in Customize Form"
 msgstr ""
 
@@ -10356,7 +10358,7 @@ msgstr "अंत"
 #. Label of the end_date (Date) field in DocType 'Audit Trail'
 #. Label of the end_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:152
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:161
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:416
 #: frappe/website/doctype/web_page/web_page.json
@@ -10372,7 +10374,7 @@ msgstr ""
 msgid "End Date cannot be before Start Date!"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:148
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:157
 msgid "End Date cannot be today."
 msgstr ""
 
@@ -10545,7 +10547,7 @@ msgstr ""
 msgid "Error Message"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:195
+#: frappe/public/js/frappe/form/print_utils.js:197
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr ""
 
@@ -10591,7 +10593,7 @@ msgstr ""
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr ""
 
-#: frappe/desk/search.py:305
+#: frappe/desk/search.py:302
 msgid "Error validating \"Ignore User Permissions\""
 msgstr ""
 
@@ -10783,7 +10785,7 @@ msgstr ""
 msgid "Executing..."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2309
+#: frappe/public/js/frappe/views/reports/query_report.js:2322
 msgid "Execution Time: {0} sec"
 msgstr ""
 
@@ -10812,7 +10814,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "बढ़ाना"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2291
+#: frappe/public/js/frappe/views/reports/query_report.js:2304
 #: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "सभी का विस्तार"
@@ -10889,8 +10891,8 @@ msgstr ""
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1978
-#: frappe/public/js/frappe/views/reports/report_view.js:1737
+#: frappe/public/js/frappe/views/reports/query_report.js:1989
+#: frappe/public/js/frappe/views/reports/report_view.js:1733
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
 msgstr "निर्यात"
@@ -11312,7 +11314,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2037
+#: frappe/public/js/frappe/views/reports/query_report.js:2049
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -11330,7 +11332,7 @@ msgstr ""
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr ""
 
-#: frappe/desk/search.py:318
+#: frappe/desk/search.py:340
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "फ़ील्ड <code>{0}</code> {1} में नहीं मिली"
 
@@ -11508,7 +11510,7 @@ msgstr "क्षेत्र"
 msgid "Fields Multicheck"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:511
+#: frappe/core/doctype/file/file.py:517
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "फ़ाइल के लिए `file_name` या `file_url` फ़ील्ड सेट होना आवश्यक है"
 
@@ -11516,7 +11518,7 @@ msgstr "फ़ाइल के लिए `file_name` या `file_url` फ़ी
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr ""
 
-#: frappe/database/query.py:1190
+#: frappe/database/query.py:1140
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr ""
 
@@ -11606,7 +11608,7 @@ msgstr "फ़ाइल प्रकार"
 msgid "File URL"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:129
+#: frappe/core/doctype/file/file.py:132
 msgid "File URL is required when copying an existing attachment."
 msgstr ""
 
@@ -11614,7 +11616,7 @@ msgstr ""
 msgid "File backup is ready"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:758
+#: frappe/core/doctype/file/file.py:767
 msgid "File name cannot have {0}"
 msgstr "फ़ाइल नाम में {0} नहीं हो सकता"
 
@@ -11622,7 +11624,7 @@ msgstr "फ़ाइल नाम में {0} नहीं हो सकता
 msgid "File not attached"
 msgstr "फ़ाइल संलग्न नहीं है"
 
-#: frappe/core/doctype/file/file.py:868 frappe/public/js/frappe/request.js:198
+#: frappe/core/doctype/file/file.py:877 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr ""
@@ -11631,7 +11633,7 @@ msgstr ""
 msgid "File too big"
 msgstr "फ़ाइल बहुत बड़ी है"
 
-#: frappe/core/doctype/file/file.py:470
+#: frappe/core/doctype/file/file.py:476
 msgid "File type of {0} is not allowed"
 msgstr "{0} फ़ाइल प्रकार की अनुमति नहीं है"
 
@@ -11639,7 +11641,7 @@ msgstr "{0} फ़ाइल प्रकार की अनुमति नह�
 msgid "File upload failed."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:457 frappe/core/doctype/file/file.py:528
+#: frappe/core/doctype/file/file.py:462 frappe/core/doctype/file/file.py:534
 msgid "File {0} does not exist"
 msgstr "फ़ाइल {0} मौजूद नहीं है"
 
@@ -11946,7 +11948,7 @@ msgstr ""
 msgid "Folder name should not include '/' (slash)"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:574
+#: frappe/core/doctype/file/file.py:580
 msgid "Folder {0} is not empty"
 msgstr ""
 
@@ -11980,7 +11982,7 @@ msgstr ""
 msgid "Following fields are missing:"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/field_group.js:184
+#: frappe/public/js/frappe/ui/field_group.js:186
 msgid "Following fields have invalid values:"
 msgstr ""
 
@@ -11988,7 +11990,7 @@ msgstr ""
 msgid "Following fields have missing values"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/field_group.js:171
+#: frappe/public/js/frappe/ui/field_group.js:173
 msgid "Following fields have missing values:"
 msgstr ""
 
@@ -12161,7 +12163,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 "For ranges, use 5:10 (for values between 5 & 10)."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2306
+#: frappe/public/js/frappe/views/reports/query_report.js:2319
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr ""
 
@@ -12462,7 +12464,7 @@ msgstr "की तिथि से"
 msgid "From Date Field"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1998
+#: frappe/public/js/frappe/views/reports/query_report.js:2009
 msgid "From Document Type"
 msgstr "दस्तावेज़ प्रकार से"
 
@@ -12534,7 +12536,7 @@ msgstr "कार्य आधारित"
 msgid "Function {0} is not whitelisted."
 msgstr ""
 
-#: frappe/database/query.py:2365
+#: frappe/database/query.py:2288
 msgid "Function {0} requires arguments but none were provided"
 msgstr ""
 
@@ -12627,6 +12629,10 @@ msgstr "प्रत्येक नियुक्त व्यक्ति क
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:551
 #: frappe/public/js/frappe/utils/utils.js:2096
 msgid "Generate Tracking URL"
+msgstr ""
+
+#: frappe/public/js/frappe/microtemplate.js:247
+msgid "Generating PDF..."
 msgstr ""
 
 #. Option for the 'Provider' (Select) field in DocType 'Geolocation Settings'
@@ -13071,7 +13077,7 @@ msgstr ""
 msgid "Group By field is required to create a dashboard chart"
 msgstr ""
 
-#: frappe/database/query.py:1409
+#: frappe/database/query.py:1328
 msgid "Group By must be a string"
 msgstr ""
 
@@ -13456,7 +13462,7 @@ msgstr "छिपा हुआ"
 msgid "Hidden Fields"
 msgstr "छिपे हुए क्षेत्र"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1786
+#: frappe/public/js/frappe/views/reports/query_report.js:1788
 msgid "Hidden columns include: <br> {0}"
 msgstr ""
 
@@ -13643,17 +13649,17 @@ msgstr "होम पेज"
 msgid "Home Settings"
 msgstr ""
 
-#: frappe/core/doctype/file/test_file.py:406
-#: frappe/core/doctype/file/test_file.py:408
-#: frappe/core/doctype/file/test_file.py:472
+#: frappe/core/doctype/file/test_file.py:450
+#: frappe/core/doctype/file/test_file.py:452
+#: frappe/core/doctype/file/test_file.py:536
 msgid "Home/Test Folder 1"
 msgstr ""
 
-#: frappe/core/doctype/file/test_file.py:461
+#: frappe/core/doctype/file/test_file.py:505
 msgid "Home/Test Folder 1/Test Folder 3"
 msgstr ""
 
-#: frappe/core/doctype/file/test_file.py:417
+#: frappe/core/doctype/file/test_file.py:461
 msgid "Home/Test Folder 2"
 msgstr ""
 
@@ -14526,16 +14532,16 @@ msgstr ""
 msgid "Include Web View Link in Email"
 msgstr "ईमेल में वेब व्यू लिंक शामिल करें"
 
-#: frappe/public/js/frappe/form/print_utils.js:60
-#: frappe/public/js/frappe/views/reports/query_report.js:1760
+#: frappe/public/js/frappe/form/print_utils.js:74
+#: frappe/public/js/frappe/views/reports/query_report.js:1762
 msgid "Include filters"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1782
+#: frappe/public/js/frappe/views/reports/query_report.js:1784
 msgid "Include hidden columns"
 msgstr "छिपे हुए कॉलम शामिल करें"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1752
+#: frappe/public/js/frappe/views/reports/query_report.js:1754
 msgid "Include indentation"
 msgstr ""
 
@@ -14728,7 +14734,7 @@ msgstr "ऊपर डालें"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2043
+#: frappe/public/js/frappe/views/reports/query_report.js:2056
 msgid "Insert After"
 msgstr "इसके बाद डालें"
 
@@ -14798,11 +14804,11 @@ msgstr ""
 msgid "Instructions"
 msgstr "निर्देश"
 
-#: frappe/permissions.py:878
+#: frappe/permissions.py:882
 msgid "Insufficient Permission Level for {0}"
 msgstr "{0} के लिए अपर्याप्त अनुमति स्तर"
 
-#: frappe/database/query.py:1471
+#: frappe/database/query.py:1388
 msgid "Insufficient Permission for {0}"
 msgstr "{0} के लिए अपर्याप्त अनुमति"
 
@@ -14987,7 +14993,7 @@ msgstr ""
 msgid "Invalid Fieldname"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:301
+#: frappe/core/doctype/file/file.py:306
 msgid "Invalid File URL"
 msgstr "अमान्य फ़ाइल URL"
 
@@ -15000,7 +15006,7 @@ msgstr ""
 msgid "Invalid Filter Format for field {0} of type {1}. Try using filter icon on the field to set it correctly"
 msgstr ""
 
-#: frappe/utils/dashboard.py:61
+#: frappe/utils/dashboard.py:62
 msgid "Invalid Filter Value"
 msgstr ""
 
@@ -15064,7 +15070,7 @@ msgstr ""
 msgid "Invalid Package Name"
 msgstr "अमान्य पैकेज नाम"
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:209
+#: frappe/integrations/doctype/connected_app/connected_app.py:213
 msgid "Invalid Parameters."
 msgstr ""
 
@@ -15094,17 +15100,22 @@ msgstr ""
 msgid "Invalid Transition"
 msgstr "अमान्य संक्रमण"
 
-#: frappe/core/doctype/file/file.py:312
+#: frappe/core/doctype/file/file.py:317
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
 #: frappe/public/js/frappe/widgets/widget_dialog.js:602
 #: frappe/utils/csvutils.py:226 frappe/utils/csvutils.py:247
 msgid "Invalid URL"
+msgstr ""
+
+#: frappe/utils/file_manager.py:237
+msgid "Invalid Upload"
 msgstr ""
 
 #: frappe/email/receive.py:160
 msgid "Invalid User Name or Support Password. Please rectify and try again."
 msgstr ""
 
-#: frappe/public/js/frappe/ui/field_group.js:182
+#: frappe/public/js/frappe/ui/field_group.js:184
 msgid "Invalid Values"
 msgstr "अमान्य मान"
 
@@ -15126,7 +15137,11 @@ msgstr ""
 msgid "Invalid aggregate function"
 msgstr ""
 
-#: frappe/database/query.py:2527
+#: frappe/desk/reportview.py:237 frappe/desk/reportview.py:240
+msgid "Invalid aggregate function: {0}"
+msgstr ""
+
+#: frappe/database/query.py:2449
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr ""
 
@@ -15134,11 +15149,11 @@ msgstr ""
 msgid "Invalid app"
 msgstr ""
 
-#: frappe/database/query.py:2487 frappe/database/query.py:2503
+#: frappe/database/query.py:2409 frappe/database/query.py:2425
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr ""
 
-#: frappe/database/query.py:2451
+#: frappe/database/query.py:2373
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr ""
 
@@ -15162,7 +15177,7 @@ msgstr ""
 msgid "Invalid credentials, try again."
 msgstr ""
 
-#: frappe/database/query.py:1455
+#: frappe/database/query.py:1372
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr ""
 
@@ -15186,11 +15201,11 @@ msgstr ""
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr ""
 
-#: frappe/database/query.py:2253
+#: frappe/database/query.py:2176
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr ""
 
-#: frappe/database/query.py:1394
+#: frappe/database/query.py:1313
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr ""
 
@@ -15198,12 +15213,16 @@ msgstr ""
 msgid "Invalid field name {0}"
 msgstr "अमान्य फ़ील्ड नाम {0}"
 
-#: frappe/database/query.py:1249
+#: frappe/database/query.py:1199
 msgid "Invalid field type: {0}"
 msgstr "अमान्य फ़ील्ड प्रकार: {0}"
 
 #: frappe/core/doctype/doctype/doctype.py:1129
 msgid "Invalid fieldname '{0}' in autoname"
+msgstr ""
+
+#: frappe/utils/file_manager.py:237
+msgid "Invalid file name"
 msgstr ""
 
 #: frappe/deprecation_dumpster.py:283
@@ -15226,7 +15245,7 @@ msgstr ""
 msgid "Invalid format. Supported formats are {0}"
 msgstr ""
 
-#: frappe/database/query.py:2370
+#: frappe/database/query.py:2293
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr ""
 
@@ -15251,7 +15270,7 @@ msgstr ""
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr ""
 
-#: frappe/database/query.py:2443
+#: frappe/database/query.py:2365
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr ""
 
@@ -15291,7 +15310,7 @@ msgstr ""
 msgid "Invalid template file for import"
 msgstr ""
 
-#: frappe/integrations/doctype/connected_app/connected_app.py:215
+#: frappe/integrations/doctype/connected_app/connected_app.py:219
 msgid "Invalid token state! Check if the token has been created by the OAuth user."
 msgstr ""
 
@@ -15317,7 +15336,7 @@ msgstr ""
 msgid "Invalid {0} condition"
 msgstr "अमान्य {0} शर्त"
 
-#: frappe/database/query.py:2331
+#: frappe/database/query.py:2254
 msgid "Invalid {0} dictionary format"
 msgstr ""
 
@@ -15649,7 +15668,7 @@ msgstr ""
 msgid "Is standard"
 msgstr "मानक है"
 
-#: frappe/core/doctype/file/utils.py:157 frappe/utils/file_manager.py:310
+#: frappe/core/doctype/file/utils.py:157 frappe/utils/file_manager.py:316
 msgid "It is risky to delete this file: {0}. Please contact your System Manager."
 msgstr ""
 
@@ -17035,7 +17054,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/base_list.js:524
 #: frappe/public/js/frappe/list/list_view.js:416
 #: frappe/public/js/frappe/ui/listing.html:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1165
+#: frappe/public/js/frappe/views/reports/query_report.js:1170
 msgid "Loading"
 msgstr "लोड हो रहा है"
 
@@ -17719,7 +17738,7 @@ msgstr ""
 msgid "Maximum"
 msgstr "अधिकतम"
 
-#: frappe/core/doctype/file/file.py:412
+#: frappe/core/doctype/file/file.py:417
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr ""
 
@@ -18101,7 +18120,7 @@ msgstr "अनुमति का अभाव"
 msgid "Missing Value"
 msgstr ""
 
-#: frappe/public/js/frappe/ui/field_group.js:169
+#: frappe/public/js/frappe/ui/field_group.js:171
 #: frappe/public/js/frappe/widgets/widget_dialog.js:374
 #: frappe/public/js/workflow_builder/store.js:101
 #: frappe/workflow/doctype/workflow/workflow.js:71
@@ -18969,7 +18988,7 @@ msgstr ""
 msgid "New {0} {1} created"
 msgstr "नया {0} {1} बनाया गया"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:418
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:434
 msgid "New {0}: {1}"
 msgstr "नया {0}: {1}"
 
@@ -19371,7 +19390,7 @@ msgstr ""
 msgid "No contacts added yet."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:471
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:487
 msgid "No contacts linked to document"
 msgstr "दस्तावेज़ से कोई संपर्क संबद्ध नहीं है"
 
@@ -19383,7 +19402,7 @@ msgstr "{0} में कोई मुद्रा फ़ील्ड नही�
 msgid "No data to export"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1568
+#: frappe/public/js/frappe/views/reports/query_report.js:1573
 msgid "No data to perform this action"
 msgstr ""
 
@@ -19737,7 +19756,7 @@ msgstr "शून्य नहीं किया जा सकता"
 msgid "Not Permitted"
 msgstr "अनुमति नहीं है"
 
-#: frappe/desk/query_report.py:814
+#: frappe/desk/query_report.py:849
 msgid "Not Permitted to read {0}"
 msgstr "पढ़ने की अनुमति नहीं है {0}"
 
@@ -19797,7 +19816,7 @@ msgstr ""
 msgid "Not active"
 msgstr "सक्रिय नहीं"
 
-#: frappe/permissions.py:408
+#: frappe/permissions.py:410
 msgid "Not allowed for {0}: {1}"
 msgstr "{0}: {1} के लिए अनुमति नहीं है"
 
@@ -19817,7 +19836,7 @@ msgstr ""
 msgid "Not allowed to print draft documents"
 msgstr ""
 
-#: frappe/permissions.py:238
+#: frappe/permissions.py:240
 msgid "Not allowed via controller permission check"
 msgstr ""
 
@@ -19861,7 +19880,7 @@ msgid "Not permitted. {0}."
 msgstr ""
 
 #. Name of a DocType
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:440
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:456
 #: frappe/desk/doctype/note/note.json
 msgid "Note"
 msgstr "टिप्पणी"
@@ -20468,7 +20487,7 @@ msgstr ""
 msgid "Only Allow Edit For"
 msgstr "केवल संपादन की अनुमति दें"
 
-#: frappe/desk/query_report.py:495
+#: frappe/desk/query_report.py:524
 msgid "Only CSV and Excel formats are supported for export"
 msgstr ""
 
@@ -20485,7 +20504,7 @@ msgstr ""
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "केवल पिछले X घंटों में अपडेट किए गए रिकॉर्ड ही भेजें"
 
-#: frappe/core/doctype/file/file.py:207
+#: frappe/core/doctype/file/file.py:212
 msgid "Only System Managers can make this file public."
 msgstr ""
 
@@ -20748,7 +20767,7 @@ msgstr "संचालन"
 msgid "Operator must be one of {0}"
 msgstr ""
 
-#: frappe/database/query.py:2398
+#: frappe/database/query.py:2321
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr ""
 
@@ -20859,7 +20878,7 @@ msgstr "नारंगी"
 msgid "Order"
 msgstr "आदेश"
 
-#: frappe/database/query.py:1425
+#: frappe/database/query.py:1344
 msgid "Order By must be a string"
 msgstr ""
 
@@ -20983,7 +21002,7 @@ msgstr ""
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 #: frappe/printing/page/print/print.js:90
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:1960
+#: frappe/public/js/frappe/views/reports/query_report.js:1970
 msgid "PDF"
 msgstr ""
 
@@ -21335,7 +21354,7 @@ msgstr ""
 msgid "Parent-to-child or child-to-different-child grouping is not allowed."
 msgstr ""
 
-#: frappe/permissions.py:854
+#: frappe/permissions.py:858
 msgid "Parentfield not specified in {0}: {1}"
 msgstr ""
 
@@ -21477,7 +21496,7 @@ msgstr ""
 msgid "Patch Log"
 msgstr ""
 
-#: frappe/modules/patch_handler.py:136
+#: frappe/modules/patch_handler.py:153
 msgid "Patch type {} not found in patches.txt"
 msgstr ""
 
@@ -21624,7 +21643,7 @@ msgstr "{0} को स्थायी रूप से हटा दें?"
 msgid "Permission"
 msgstr "अनुमति"
 
-#: frappe/database/query.py:996 frappe/database/query.py:1371
+#: frappe/database/query.py:1001 frappe/database/query.py:1387
 #: frappe/desk/doctype/workspace/workspace.py:109
 msgid "Permission Error"
 msgstr ""
@@ -21821,9 +21840,9 @@ msgstr ""
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:88
-#: frappe/public/js/frappe/views/reports/report_view.js:1676
-#: frappe/public/js/frappe/views/reports/report_view.js:1679
+#: frappe/public/js/frappe/form/print_utils.js:84
+#: frappe/public/js/frappe/views/reports/report_view.js:1670
+#: frappe/public/js/frappe/views/reports/report_view.js:1673
 msgid "Pick Columns"
 msgstr "कॉलम चुनें"
 
@@ -21915,7 +21934,7 @@ msgstr ""
 msgid "Please Update SMS Settings"
 msgstr "कृपया एसएमएस सेटिंग अपडेट करें"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:615
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:641
 msgid "Please add a subject to your email"
 msgstr ""
 
@@ -21927,7 +21946,7 @@ msgstr ""
 msgid "Please add at least one naming series."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1569
+#: frappe/public/js/frappe/views/reports/query_report.js:1574
 msgid "Please adjust filters to include some data"
 msgstr ""
 
@@ -21951,7 +21970,7 @@ msgstr ""
 msgid "Please attach the package"
 msgstr "कृपया पैकेज संलग्न करें"
 
-#: frappe/utils/dashboard.py:58
+#: frappe/utils/dashboard.py:59
 msgid "Please check the filter values set for Dashboard Chart: {}"
 msgstr ""
 
@@ -22127,7 +22146,7 @@ msgstr ""
 msgid "Please fill the following mandatory fields before saving:"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:446
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:462
 msgid "Please find attached {0}: {1}"
 msgstr "कृपया संलग्न फ़ाइल देखें {0}: {1}"
 
@@ -22187,7 +22206,7 @@ msgstr "कृपया पहले इकाई प्रकार का च�
 msgid "Please select Minimum Password Score"
 msgstr "कृपया न्यूनतम पासवर्ड स्कोर चुनें"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1258
+#: frappe/public/js/frappe/views/reports/query_report.js:1263
 msgid "Please select X and Y fields"
 msgstr "कृपया X और Y फ़ील्ड चुनें"
 
@@ -22261,7 +22280,7 @@ msgstr "कृपया ईमेल पता सेट करें"
 msgid "Please set a printer mapping for this print format in the Printer Settings"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1480
+#: frappe/public/js/frappe/views/reports/query_report.js:1485
 msgid "Please set filters"
 msgstr ""
 
@@ -22301,7 +22320,7 @@ msgstr ""
 msgid "Please specify"
 msgstr ""
 
-#: frappe/permissions.py:828
+#: frappe/permissions.py:832
 msgid "Please specify a valid parent DocType for {0}"
 msgstr ""
 
@@ -22708,9 +22727,9 @@ msgstr ""
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/form/toolbar.js:465
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:1942
-#: frappe/public/js/frappe/views/reports/report_view.js:1636
-#: frappe/public/js/frappe/views/treeview.js:510 frappe/www/printview.html:18
+#: frappe/public/js/frappe/views/reports/query_report.js:1952
+#: frappe/public/js/frappe/views/reports/report_view.js:1632
+#: frappe/public/js/frappe/views/treeview.js:510 frappe/www/printview.html:19
 msgid "Print"
 msgstr "छाप"
 
@@ -22778,7 +22797,7 @@ msgstr ""
 msgid "Print Format Type"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1688
+#: frappe/public/js/frappe/views/reports/query_report.js:1692
 msgid "Print Format not found"
 msgstr ""
 
@@ -22819,7 +22838,7 @@ msgstr ""
 msgid "Print Language"
 msgstr "प्रिंट भाषा"
 
-#: frappe/public/js/frappe/form/print_utils.js:264
+#: frappe/public/js/frappe/form/print_utils.js:266
 msgid "Print Sent to the printer!"
 msgstr ""
 
@@ -22832,7 +22851,7 @@ msgstr "प्रिंट सर्वर"
 #. Name of a DocType
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
-#: frappe/printing/page/print/print.js:186
+#: frappe/printing/page/print/print.js:181
 #: frappe/public/js/frappe/form/print_utils.js:138
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
@@ -23046,7 +23065,7 @@ msgstr ""
 msgid "Protect Attached Files"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:603
+#: frappe/core/doctype/file/file.py:609
 msgid "Protected File"
 msgstr "संरक्षित फ़ाइल"
 
@@ -23239,7 +23258,7 @@ msgstr ""
 msgid "QR Code for Login Verification"
 msgstr ""
 
-#: frappe/public/js/frappe/form/print_utils.js:273
+#: frappe/public/js/frappe/form/print_utils.js:275
 msgid "QZ Tray Failed:"
 msgstr ""
 
@@ -23593,7 +23612,7 @@ msgstr ""
 msgid "Read the documentation to know more"
 msgstr ""
 
-#: frappe/utils/safe_exec.py:747 frappe/utils/safe_exec.py:760
+#: frappe/utils/safe_exec.py:749 frappe/utils/safe_exec.py:762
 msgid "Read-Only queries are allowed"
 msgstr ""
 
@@ -24030,7 +24049,7 @@ msgstr "संदर्भ"
 #: frappe/public/js/frappe/form/form.js:1369
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:68
-#: frappe/public/js/frappe/views/reports/query_report.js:1931
+#: frappe/public/js/frappe/views/reports/query_report.js:1941
 #: frappe/public/js/frappe/views/treeview.js:516
 #: frappe/public/js/frappe/widgets/chart_widget.js:296
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
@@ -24486,6 +24505,10 @@ msgstr "रिपोर्ट विवरण"
 msgid "Report Document Error"
 msgstr ""
 
+#: frappe/core/doctype/data_import/data_import.js:210
+msgid "Report Error"
+msgstr ""
+
 #. Name of a DocType
 #: frappe/core/doctype/report_filter/report_filter.json
 msgid "Report Filter"
@@ -24529,7 +24552,7 @@ msgstr "रिपोर्ट प्रबंधक"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2130
+#: frappe/public/js/frappe/views/reports/query_report.js:2143
 msgid "Report Name"
 msgstr "रिपोर्ट का नाम"
 
@@ -24593,7 +24616,7 @@ msgstr "रिपोर्ट करने की सीमा पूरी ह�
 msgid "Report timed out."
 msgstr ""
 
-#: frappe/desk/query_report.py:872
+#: frappe/desk/query_report.py:907
 msgid "Report updated successfully"
 msgstr "रिपोर्ट सफलतापूर्वक अपडेट हो गई"
 
@@ -24601,7 +24624,7 @@ msgstr "रिपोर्ट सफलतापूर्वक अपडेट 
 msgid "Report was not saved (there were errors)"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2168
+#: frappe/public/js/frappe/views/reports/query_report.js:2181
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr ""
 
@@ -25018,6 +25041,7 @@ msgstr ""
 msgid "Retry"
 msgstr "पुन: प्रयास करें"
 
+#: frappe/email/doctype/email_queue/email_queue.js:28
 #: frappe/email/doctype/email_queue/email_queue_list.js:47
 msgid "Retry Sending"
 msgstr "पुनः भेजने का प्रयास करें"
@@ -25451,7 +25475,7 @@ msgstr "नियम"
 msgid "Rule Conditions"
 msgstr "नियम की शर्तें"
 
-#: frappe/permissions.py:700
+#: frappe/permissions.py:704
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
 msgstr ""
 
@@ -25575,7 +25599,7 @@ msgstr ""
 msgid "SQL Queries"
 msgstr ""
 
-#: frappe/database/query.py:2243
+#: frappe/database/query.py:2166
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr ""
 
@@ -25686,8 +25710,8 @@ msgstr "शनिवार"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:389
-#: frappe/public/js/frappe/views/reports/query_report.js:2122
-#: frappe/public/js/frappe/views/reports/report_view.js:1843
+#: frappe/public/js/frappe/views/reports/query_report.js:2135
+#: frappe/public/js/frappe/views/reports/report_view.js:1839
 #: frappe/public/js/frappe/views/workspace/workspace.js:367
 #: frappe/public/js/frappe/widgets/base_widget.js:143
 #: frappe/public/js/frappe/widgets/quick_list_widget.js:120
@@ -25711,7 +25735,7 @@ msgstr ""
 msgid "Save Customizations"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2125
+#: frappe/public/js/frappe/views/reports/query_report.js:2138
 msgid "Save Report"
 msgstr ""
 
@@ -26272,8 +26296,8 @@ msgstr ""
 msgid "Select Column"
 msgstr "कॉलम का चयन करें"
 
-#: frappe/printing/page/print_format_builder_classic/print_format_builder_field.html:42
-#: frappe/public/js/frappe/form/print_utils.js:94
+#: frappe/printing/page/print_format_builder/print_format_builder_field.html:42
+#: frappe/public/js/frappe/form/print_utils.js:90
 msgid "Select Columns"
 msgstr "कॉलम चुनें"
 
@@ -26641,6 +26665,7 @@ msgid "Send Notifications For Email Threads"
 msgstr ""
 
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:21
+#: frappe/email/doctype/email_queue/email_queue.js:7
 msgid "Send Now"
 msgstr "अब भेजें"
 
@@ -26931,7 +26956,7 @@ msgstr ""
 msgid "Server failed to process this request because of a concurrent conflicting request. Please try again."
 msgstr ""
 
-#: frappe/concurrency_limiter.py:103
+#: frappe/concurrency_limiter.py:115
 msgid "Server is busy. Please try again in a few seconds."
 msgstr ""
 
@@ -27043,7 +27068,7 @@ msgstr ""
 msgid "Set Filters for {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2289
+#: frappe/public/js/frappe/views/reports/query_report.js:2302
 msgid "Set Level"
 msgstr "स्तर निर्धारित करें"
 
@@ -27302,8 +27327,8 @@ msgstr ""
 msgid "Setup > User Permissions"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1984
-#: frappe/public/js/frappe/views/reports/report_view.js:1821
+#: frappe/public/js/frappe/views/reports/query_report.js:1995
+#: frappe/public/js/frappe/views/reports/report_view.js:1817
 msgid "Setup Auto Email"
 msgstr ""
 
@@ -27417,6 +27442,10 @@ msgstr ""
 #. Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Show Auth Server Metadata"
+msgstr ""
+
+#: frappe/desk/doctype/kanban_board/kanban_board.js:10
+msgid "Show Board"
 msgstr ""
 
 #: frappe/desk/doctype/calendar_view/calendar_view.js:10
@@ -28495,7 +28524,7 @@ msgstr "शुरू"
 #. Label of the start_date (Date) field in DocType 'Audit Trail'
 #. Label of the start_date (Datetime) field in DocType 'Web Page'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:152
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:161
 #: frappe/core/doctype/audit_trail/audit_trail.json
 #: frappe/public/js/frappe/utils/common.js:409
 #: frappe/website/doctype/web_page/web_page.json
@@ -28929,7 +28958,7 @@ msgstr ""
 
 #. Label of the submit_on_creation (Check) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:134
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:143
 msgid "Submit on Creation"
 msgstr ""
 
@@ -28954,7 +28983,7 @@ msgstr "{0} दस्तावेज़ जमा करें?"
 msgid "Submitted"
 msgstr "प्रस्तुत किया गया"
 
-#: frappe/workflow/doctype/workflow/workflow.py:122
+#: frappe/workflow/doctype/workflow/workflow.py:108
 msgid "Submitted Document cannot be converted back to draft. Transition row {0}"
 msgstr ""
 
@@ -29612,7 +29641,7 @@ msgstr ""
 msgid "Table MultiSelect"
 msgstr ""
 
-#: frappe/desk/search.py:331
+#: frappe/desk/search.py:353
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr ""
 
@@ -29824,7 +29853,7 @@ msgstr ""
 msgid "Test Spanish"
 msgstr "स्पेनिश का परीक्षण करें"
 
-#: frappe/core/doctype/file/test_file.py:464
+#: frappe/core/doctype/file/test_file.py:508
 msgid "Test_Folder"
 msgstr "टेस्ट_फ़ोल्डर"
 
@@ -29930,17 +29959,11 @@ msgstr ""
 msgid "The Condition '{0}' is invalid"
 msgstr "'{0}' की शर्त अमान्य है"
 
-#. Description of the 'Applies to DocType' (Link) field in DocType 'DocType
-#. Settings Map'
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json
-msgid "The DocType these settings apply to."
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:300
+#: frappe/core/doctype/file/file.py:305
 msgid "The File URL you've entered is incorrect"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:114
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:113
 msgid "The Next Scheduled Date cannot be later than the End Date."
 msgstr ""
 
@@ -30027,19 +30050,15 @@ msgstr ""
 msgid "The email button is enabled for the user in the document."
 msgstr ""
 
-#: frappe/desk/search.py:344
+#: frappe/desk/search.py:366
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr ""
 
-#: frappe/desk/search.py:359
+#: frappe/desk/search.py:381
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr ""
 
-#: frappe/core/doctype/user_type/user_type.py:81
-msgid "The field {0} is mandatory"
-msgstr "फ़ील्ड {0} अनिवार्य है"
-
-#: frappe/core/doctype/file/file.py:198
+#: frappe/core/doctype/file/file.py:203
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr ""
 
@@ -30105,11 +30124,19 @@ msgid "The project number obtained from Google Cloud Console under <a href=\"htt
 "</a>"
 msgstr ""
 
-#: frappe/desk/utils.py:143
+#: frappe/public/js/frappe/microtemplate.js:209
+msgid "The report may be too large to render in a single request. Narrow the filters and try again, or use Print and save as PDF from your browser."
+msgstr ""
+
+#: frappe/desk/utils.py:112
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1098
+#: frappe/public/js/frappe/microtemplate.js:286
+msgid "The request could not be completed. Check your connection and try again."
+msgstr ""
+
+#: frappe/core/doctype/user/user.py:1068
 msgid "The reset password link has been expired"
 msgstr ""
 
@@ -30186,7 +30213,7 @@ msgstr ""
 msgid "The webhook will be triggered if this expression is true"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:185
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:194
 msgid "The {0} is already on auto repeat {1}"
 msgstr ""
 
@@ -30260,7 +30287,7 @@ msgstr ""
 msgid "There is nothing new to show you right now."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:752 frappe/utils/file_manager.py:372
+#: frappe/core/doctype/file/file.py:761 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr ""
 
@@ -30345,7 +30372,7 @@ msgstr ""
 msgid "This Month"
 msgstr "इस महीने"
 
-#: frappe/core/doctype/file/file.py:476
+#: frappe/core/doctype/file/file.py:482
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr ""
 
@@ -30447,7 +30474,7 @@ msgid "This field will appear only if the fieldname defined here has value OR th
 "eval:doc.age&gt;18"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:602
+#: frappe/core/doctype/file/file.py:608
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr ""
 
@@ -30482,7 +30509,7 @@ msgstr ""
 msgid "This goes above the slideshow."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2366
+#: frappe/public/js/frappe/views/reports/query_report.js:2379
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr ""
 
@@ -31196,10 +31223,10 @@ msgstr "ठीक तरह से ऊपर"
 msgid "Topic"
 msgstr "विषय"
 
-#: frappe/desk/query_report.py:805
+#: frappe/desk/query_report.py:840
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1396
-#: frappe/public/js/frappe/views/reports/report_view.js:1651
+#: frappe/public/js/frappe/views/reports/query_report.js:1401
+#: frappe/public/js/frappe/views/reports/report_view.js:1647
 msgid "Total"
 msgstr "कुल"
 
@@ -31362,7 +31389,7 @@ msgstr "बदलाव"
 msgid "Translatable"
 msgstr "अनुवाद का लायक़"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2428
+#: frappe/public/js/frappe/views/reports/query_report.js:2441
 msgid "Translate Data"
 msgstr ""
 
@@ -31654,7 +31681,7 @@ msgstr ""
 msgid "URL for documentation or help"
 msgstr "दस्तावेज़ या सहायता के लिए URL"
 
-#: frappe/core/doctype/file/file.py:311
+#: frappe/core/doctype/file/file.py:316
 msgid "URL must start with http:// or https://"
 msgstr ""
 
@@ -31757,7 +31784,7 @@ msgstr ""
 msgid "Unable to update event"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:566
+#: frappe/core/doctype/file/file.py:572
 msgid "Unable to write file format for {0}"
 msgstr ""
 
@@ -31814,7 +31841,7 @@ msgid "Unique ID assigned by the client developer used to identify the client so
 "<b>Should remain same</b> across multiple versions or updates of the software."
 msgstr ""
 
-#: frappe/website/report/website_analytics/website_analytics.js:60
+#: frappe/website/report/website_analytics/website_analytics.js:55
 msgid "Unknown"
 msgstr "अज्ञात"
 
@@ -31859,7 +31886,7 @@ msgstr ""
 msgid "Unread Notification Sent"
 msgstr ""
 
-#: frappe/utils/safe_exec.py:748 frappe/utils/safe_exec.py:761
+#: frappe/utils/safe_exec.py:750 frappe/utils/safe_exec.py:763
 msgid "Unsafe SQL query"
 msgstr ""
 
@@ -31898,15 +31925,15 @@ msgstr ""
 msgid "Unsubscribed"
 msgstr "सदस्यता छोड़ दी गई"
 
-#: frappe/desk/query_report.py:494
+#: frappe/desk/query_report.py:523
 msgid "Unsupported file format: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1234
+#: frappe/database/query.py:1184
 msgid "Unsupported function or operator: {0}"
 msgstr ""
 
-#: frappe/database/query.py:2334
+#: frappe/database/query.py:2257
 msgid "Unsupported {0}: {1}"
 msgstr ""
 
@@ -32485,8 +32512,8 @@ msgstr "उपयोगकर्ता अनुमति"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2109
-#: frappe/public/js/frappe/views/reports/report_view.js:1869
+#: frappe/public/js/frappe/views/reports/query_report.js:2122
+#: frappe/public/js/frappe/views/reports/report_view.js:1865
 msgid "User Permissions"
 msgstr ""
 
@@ -32604,11 +32631,11 @@ msgstr "उपयोगकर्ता {0} को अक्षम नहीं �
 msgid "User {0} cannot be renamed"
 msgstr "उपयोगकर्ता {0} का नाम नहीं बदला जा सकता"
 
-#: frappe/permissions.py:146
+#: frappe/permissions.py:148
 msgid "User {0} does not have access to this document"
 msgstr "उपयोगकर्ता {0} को इस दस्तावेज़ तक पहुँच प्राप्त नहीं है"
 
-#: frappe/permissions.py:171
+#: frappe/permissions.py:173
 msgid "User {0} does not have doctype access via role permission for document {1}"
 msgstr ""
 
@@ -34053,7 +34080,7 @@ msgstr "वाई अक्ष क्षेत्र"
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:1297
+#: frappe/public/js/frappe/views/reports/query_report.js:1302
 msgid "Y Field"
 msgstr ""
 
@@ -34182,11 +34209,11 @@ msgstr ""
 msgid "You are not allowed to access this resource"
 msgstr ""
 
-#: frappe/permissions.py:456
+#: frappe/permissions.py:458
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in field {3}"
 msgstr ""
 
-#: frappe/permissions.py:445
+#: frappe/permissions.py:447
 msgid "You are not allowed to access this {0} record because it is linked to {1} '{2}' in row {3}, field {4}"
 msgstr ""
 
@@ -34215,10 +34242,10 @@ msgstr ""
 msgid "You are not allowed to edit the report."
 msgstr ""
 
-#: frappe/core/doctype/data_import/exporter.py:123
-#: frappe/core/doctype/data_import/exporter.py:127
-#: frappe/desk/reportview.py:461 frappe/desk/reportview.py:464
-#: frappe/permissions.py:651
+#: frappe/core/doctype/data_import/exporter.py:132
+#: frappe/core/doctype/data_import/exporter.py:136
+#: frappe/desk/reportview.py:500 frappe/desk/reportview.py:503
+#: frappe/permissions.py:655
 msgid "You are not allowed to export {} doctype"
 msgstr ""
 
@@ -34347,7 +34374,7 @@ msgstr ""
 msgid "You can disable this {0} instead of deleting it."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:870
+#: frappe/core/doctype/file/file.py:879
 msgid "You can increase the limit from System Settings."
 msgstr ""
 
@@ -34489,11 +34516,11 @@ msgstr ""
 msgid "You do not have permission to access field: {0}"
 msgstr "आपको इस फ़ील्ड तक पहुँचने की अनुमति नहीं है: {0}"
 
-#: frappe/core/doctype/file/file.py:235
+#: frappe/core/doctype/file/file.py:240
 msgid "You do not have permission to access this file"
 msgstr "आपको इस फ़ाइल तक पहुँचने की अनुमति नहीं है"
 
-#: frappe/desk/query_report.py:1155
+#: frappe/desk/query_report.py:1190
 msgid "You do not have permission to access {0}: {1}."
 msgstr ""
 
@@ -34534,7 +34561,11 @@ msgstr ""
 msgid "You don't have permission to get a report on: {0}"
 msgstr "आपको इस विषय पर रिपोर्ट प्राप्त करने की अनुमति नहीं है: {0}"
 
-#: frappe/utils/file_manager.py:410
+#: frappe/desk/query_report.py:80
+msgid "You don't have permission to print: {0}"
+msgstr ""
+
+#: frappe/utils/file_manager.py:424
 msgid "You don't have permission to read/attach the file {0}."
 msgstr ""
 
@@ -34681,7 +34712,7 @@ msgstr ""
 msgid "You need write permission on {0} {1} to rename"
 msgstr ""
 
-#: frappe/utils/file_manager.py:402
+#: frappe/utils/file_manager.py:415
 msgid "You need write permissions to add attachments to this record."
 msgstr ""
 
@@ -34881,7 +34912,7 @@ msgstr "शून्य"
 msgid "Zero means send records updated at anytime"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:648 frappe/core/doctype/file/file.py:666
+#: frappe/core/doctype/file/file.py:657 frappe/core/doctype/file/file.py:675
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr ""
 
@@ -35137,7 +35168,7 @@ msgstr "ईमेल"
 msgid "email inbox"
 msgstr ""
 
-#: frappe/permissions.py:450 frappe/permissions.py:461
+#: frappe/permissions.py:452 frappe/permissions.py:463
 msgid "empty"
 msgstr "खाली"
 
@@ -35679,7 +35710,7 @@ msgstr "संस्करण_तालिका"
 msgid "via Assignment Rule"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:266
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:282
 msgid "via Auto Repeat"
 msgstr ""
 
@@ -36061,11 +36092,7 @@ msgstr ""
 msgid "{0} has already assigned default value for {1}."
 msgstr ""
 
-#: frappe/core/doctype/data_import/importer.py:1150
-msgid "{0} has children but Is Group is 0 — parent must be a group node"
-msgstr ""
-
-#: frappe/database/query.py:1369
+#: frappe/database/query.py:1288
 msgid "{0} has invalid backtick notation: {1}"
 msgstr ""
 
@@ -36098,7 +36125,7 @@ msgstr ""
 msgid "{0} is a mandatory field"
 msgstr "{0} एक अनिवार्य फ़ील्ड है"
 
-#: frappe/core/doctype/file/file.py:661
+#: frappe/core/doctype/file/file.py:670
 msgid "{0} is a not a valid zip file"
 msgstr ""
 
@@ -36114,7 +36141,7 @@ msgstr ""
 msgid "{0} is an invalid Data field."
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:164
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:173
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr ""
 
@@ -36223,11 +36250,15 @@ msgstr "{0} एक मान्य फ़ोन नंबर नहीं है
 msgid "{0} is not a valid Workflow State. Please update your Workflow and try again."
 msgstr ""
 
-#: frappe/permissions.py:843
+#: frappe/desk/calendar.py:65
+msgid "{0} is not a valid field of {1}"
+msgstr ""
+
+#: frappe/permissions.py:847
 msgid "{0} is not a valid parent DocType for {1}"
 msgstr ""
 
-#: frappe/permissions.py:863
+#: frappe/permissions.py:867
 msgid "{0} is not a valid parentfield for {1}"
 msgstr ""
 
@@ -36235,7 +36266,7 @@ msgstr ""
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:627
+#: frappe/core/doctype/file/file.py:634
 msgid "{0} is not a zip file"
 msgstr ""
 
@@ -36389,7 +36420,7 @@ msgstr ""
 msgid "{0} never sends email, so it cannot be enabled for users."
 msgstr ""
 
-#: frappe/workflow/doctype/workflow/workflow.py:92
+#: frappe/workflow/doctype/workflow/workflow.py:95
 msgid "{0} not a valid State"
 msgstr "{0} एक मान्य राज्य नहीं है"
 
@@ -36486,7 +36517,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr ""
 
-#: frappe/desk/query_report.py:887
+#: frappe/desk/query_report.py:922
 msgid "{0} saved successfully"
 msgstr ""
 
@@ -36510,7 +36541,7 @@ msgstr "{0} ने यह दस्तावेज़ {1} के साथ स�
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr ""
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:151
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:160
 msgid "{0} should not be same as {1}"
 msgstr ""
 
@@ -36615,7 +36646,7 @@ msgstr "{0} {1} मौजूद नहीं है, विलय करने �
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr ""
 
-#: frappe/model/document.py:547 frappe/permissions.py:605
+#: frappe/model/document.py:296 frappe/permissions.py:607
 msgid "{0} {1} not found"
 msgstr "{0} {1} नहीं मिला"
 
@@ -36668,7 +36699,7 @@ msgstr ""
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: आयात सेट नहीं किया जा सकता क्योंकि {1} आयात करने योग्य नहीं है"
 
-#: frappe/automation/doctype/auto_repeat/auto_repeat.py:436
+#: frappe/automation/doctype/auto_repeat/auto_repeat.py:454
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr ""
 
@@ -36782,7 +36813,7 @@ msgstr "{0}: {1}"
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0}: {1} को {2} अवस्था पर सेट किया गया है"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1355
+#: frappe/public/js/frappe/views/reports/query_report.js:1360
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} बनाम {2}"
 

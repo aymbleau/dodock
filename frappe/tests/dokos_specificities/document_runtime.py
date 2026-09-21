@@ -12,6 +12,7 @@ from pathlib import Path
 import frappe
 from frappe.desk.form.document_follow import follow_document
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import getdate, nowdate
 from frappe.utils.formatters import format_value
 
 
@@ -849,6 +850,49 @@ class TestDokosDraftNameClientRename(FrappeTestCase):
 			"@dokos: as_dict() must keep `_draft_name` among the private properties sent to "
 			"the client, otherwise sync.js has nothing to rename from.",
 		)
+
+
+class TestDokosRenamingLog(FrappeTestCase):
+	"""@dokos: every rename must be journalled in the fork-only "Renamed Document" log.
+
+	``add_renaming_log()`` ("Specific to Dokos") inserts a Renamed Document row for each
+	rename, and ``rename_doc()`` calls it right after ``rename_versions()`` — a single line
+	carrying only a ``# @dokos`` comment. Upstream frappe has neither the function nor the
+	doctype, so every port of frappe/model/rename_doc.py is written against a
+	``rename_doc()`` body that simply does not contain the call: dropping it deletes one
+	line, raises nothing, and fails no upstream test. The function is actively ported —
+	#42934 ("prevent renaming Single DocTypes", dokos/dodock!11108) landed a throw in
+	``validate_rename`` a few lines above. This guard fails if the log stops being written.
+	"""
+
+	def test_rename_is_journalled_in_renamed_document(self):
+		old_name = "dokos-renaming-log-guard-old"
+		new_name = "dokos-renaming-log-guard-new"
+		for name in (old_name, new_name):
+			frappe.delete_doc("Tag", name, force=True, ignore_missing=True)
+
+		frappe.get_doc({"doctype": "Tag", "name": old_name}).insert()
+		frappe.rename_doc("Tag", old_name, new_name, force=True, show_alert=False)
+
+		log = frappe.db.get_value(
+			"Renamed Document",
+			{"document_type": "Tag", "previous_name": old_name},
+			["new_name", "date"],
+			as_dict=True,
+		)
+		self.assertIsNotNone(
+			log,
+			"@dokos: rename_doc() must journal the rename through add_renaming_log(). The call "
+			"site carries only a `# @dokos` comment and upstream's rename_doc() has no "
+			"equivalent, so a port of frappe/model/rename_doc.py drops it silently.",
+		)
+		self.assertEqual(
+			log.new_name,
+			new_name,
+			"@dokos: the Renamed Document row must record the new name — the log is the fork's "
+			"only trace of a rename once the document itself has moved.",
+		)
+		self.assertEqual(log.date, getdate(nowdate()))
 
 
 class TestDokosDashboardClearsSidebarBase(FrappeTestCase):

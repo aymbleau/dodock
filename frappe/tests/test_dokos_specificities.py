@@ -474,6 +474,12 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin a6fe991ba7); Document.register_seal() archives sealed submittables
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
+- rename_doc() journals every rename in the fork-only "Renamed Document" doctype   -> HERE (TestDokosRenamingLog)
+  via add_renaming_log() ("Specific to Dokos"), called right after rename_versions().
+  Upstream has neither the function nor the doctype, so a port of rename_doc.py is
+  written against a body that does not contain the call: deleting that one `# @dokos`
+  line raises nothing and fails no upstream test. The function is actively ported —
+  #42934 (dokos/dodock!11108) landed a throw in validate_rename just above it.
 - The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
   _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
   branches explaining a refused follow (untrackable doctype, track_changes off,
@@ -1443,6 +1449,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSidebarItemTypeNormalization,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
+                          TestDokosRenamingLog,
                           TestDokosDocumentGetTags
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
@@ -1565,6 +1572,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
 	TestDokosOutOfRangeIntSerialization,
+	TestDokosRenamingLog,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSidebarEntryVisibility,
@@ -1705,6 +1713,7 @@ __all__ = [
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
+	"TestDokosRenamingLog",
 	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",

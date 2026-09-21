@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_import": 1,
  "autoname": "EV.#####",
  "creation": "2013-06-10 13:17:47",
@@ -360,15 +361,15 @@
    "options": "\nYes\nNo\nMaybe"
   }
  ],
- "has_web_view": 1,
- "icon": "fa fa-calendar",
+ "grid_page_length": 50,
+ "icon": "calendar-check",
  "idx": 1,
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2026-08-17 10:00:00.000000",
+ "modified": "2025-10-07 08:53:24.732646",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

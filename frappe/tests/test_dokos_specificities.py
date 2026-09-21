@@ -264,6 +264,19 @@ Query builder (postgres support)
   carries no @dokos marker. Year was added by the YEAR port (PR #40063) and correctly
   followed the pattern; this guard fails if a future port "simplifies" any of these back
   to bare MySQL functions, silently breaking dokos on postgres.
+- information_schema queries stay scoped to the site *schema* on postgres, not to the      -> HERE (TestDokosPostgresSchemaScopedQueries)
+  database. `db_schema` (site_config, origin 2c2d5009da) lets several dokos sites share one
+  postgres database under different schemas, so "the site's own tables" means
+  `schemaname`/`table_schema` == frappe.db.db_schema — never cur_db_name, which is the same
+  string for every one of them. Two shapes must hold, neither carrying a @dokos marker:
+  build_table_count_cache() branches per dialect (postgres reads pg_stat_all_tables — the
+  qb schema_translation target — filtered on `schemaname`; information_schema.tables has no
+  table_rows there, so collapsing the branches is not a style change, it is a login-time
+  crash), and PostgresDatabase keeps its *own* get_db_table_columns/get_column_type instead
+  of inheriting the base ones. Upstream PR #43067 (dokos/dodock!11103) added a
+  `table_schema == cur_db_name` filter to the base Database.get_db_table_columns, which now
+  makes the postgres override look redundant — deleting it would send every non-public
+  schema to the wrong table (or to [] -> TableMissingError) with nothing failing on MariaDB.
 
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
@@ -1588,6 +1601,141 @@ class TestDokosPostgresDatePartFunctions(FrappeTestCase):
 				"AS INTEGER)",
 				sql,
 				f"@dokos: {cls.__name__} on postgres must CAST the date_part result AS INTEGER.",
+			)
+
+
+class TestDokosPostgresSchemaScopedQueries(FrappeTestCase):
+	"""@dokos: information_schema lookups are scoped to the site *schema* on postgres.
+
+	The fork lets a site pick its postgres schema through ``db_schema`` in site_config
+	(origin ``2c2d5009da``, hardened by dokos/dodock!9146), so several dokos sites can live
+	in one database. "The site's own tables" is therefore ``frappe.db.db_schema`` — not
+	``cur_db_name``, which is identical for all of them. Upstream frappe has no such notion,
+	so every port in this area is written against a one-schema-per-database model.
+
+	Two untagged shapes carry the specificity:
+
+	* ``build_table_count_cache()`` branches per dialect. On postgres the query builder
+	  rewrites ``information_schema.tables`` to ``pg_stat_all_tables`` (``schema_translation``
+	  in frappe/query_builder/builder.py) and ``table_name``/``table_rows`` to
+	  ``relname``/``n_tup_ins``; that relation is filtered on ``schemaname``. Collapsing the
+	  branches into a single ``table_schema`` filter is not a simplification — the column does
+	  not exist there, and the query runs on every login (PR #43067's own
+	  "login fails on postgres while building table counts").
+	* ``PostgresDatabase`` keeps its own ``get_db_table_columns`` / ``get_column_type``.
+	  PR #43067 (dokos/dodock!11103) added ``table_schema == self.cur_db_name`` to the *base*
+	  ``Database`` implementations, which makes the postgres overrides look redundant. Dropping
+	  them would read columns from whichever schema happens to own a table of that name — or
+	  from none at all, raising ``TableMissingError`` — and nothing fails on MariaDB.
+	"""
+
+	@staticmethod
+	def _table_count_sql(db_type):
+		"""Run the real build_table_count_cache() against a dialect.
+
+		Return the SQL with its bound parameters inlined — the query builder parameterizes
+		literals, so the schema/database name only shows up in ``params``.
+		"""
+		from frappe.cache_manager import build_table_count_cache
+		from frappe.query_builder.builder import MariaDB, Postgres
+
+		captured = []
+
+		def fake_sql(query, params=None, *args, **kwargs):
+			sql = str(query)
+			for key, value in (params or {}).items():
+				sql = sql.replace(f"%({key})s", repr(value))
+			captured.append(sql)
+			return []
+
+		db = frappe.local.db
+		with (
+			patch.object(db, "db_type", db_type),
+			patch.object(db, "db_schema", "alt_schema", create=True),
+			patch.object(db, "cur_db_name", "site_db", create=True),
+			patch.object(db, "sql", fake_sql),
+			patch.object(frappe.local, "qb", Postgres if db_type == "postgres" else MariaDB),
+		):
+			try:
+				build_table_count_cache()
+			finally:
+				# the run above cached an empty dict; get_table_with_counts() rebuilds on falsy,
+				# but leave no stale key behind for the rest of the suite
+				frappe.cache.delete_value("information_schema:counts")
+
+		return captured[0] if captured else ""
+
+	def test_table_count_cache_scopes_postgres_by_schema(self):
+		sql = self._table_count_sql("postgres")
+
+		self.assertIn(
+			"pg_stat_all_tables",
+			sql,
+			"@dokos: on postgres the table-count query must go through the query builder's "
+			"information_schema.tables -> pg_stat_all_tables translation.",
+		)
+		self.assertIn(
+			"schemaname",
+			sql,
+			"@dokos: the postgres table-count query must filter on schemaname so a site only "
+			"counts the tables of its own db_schema.",
+		)
+		self.assertIn(
+			"alt_schema",
+			sql,
+			"@dokos: the postgres table-count filter must use frappe.db.db_schema, not the "
+			"database name — several dokos sites share one database.",
+		)
+		self.assertNotIn(
+			"table_schema",
+			sql,
+			"@dokos: pg_stat_all_tables has no table_schema column; filtering on it makes every "
+			"login fail on postgres.",
+		)
+
+	def test_table_count_cache_scopes_mariadb_by_database(self):
+		sql = self._table_count_sql("mariadb")
+
+		self.assertIn("information_schema", sql)
+		self.assertIn(
+			"table_schema",
+			sql,
+			"@dokos: on MariaDB the table-count query must stay scoped to the site database.",
+		)
+		self.assertIn("site_db", sql)
+		self.assertNotIn(
+			"schemaname",
+			sql,
+			"@dokos: schemaname is the postgres/pg_stat_all_tables column; MariaDB must keep "
+			"information_schema.tables.table_schema.",
+		)
+
+	def test_postgres_keeps_its_schema_scoped_column_lookups(self):
+		from frappe.database.database import Database
+		from frappe.database.postgres.database import PostgresDatabase
+
+		for method in ("get_db_table_columns", "get_column_type"):
+			pg_impl = getattr(PostgresDatabase, method, None)
+			self.assertIsNotNone(pg_impl, f"@dokos: PostgresDatabase.{method} must exist.")
+			self.assertIsNot(
+				pg_impl,
+				getattr(Database, method, None),
+				f"@dokos: PostgresDatabase must keep its own {method}; the base one scopes "
+				"information_schema by cur_db_name, which is the *database*, not the site's "
+				"db_schema.",
+			)
+
+			source = inspect.getsource(pg_impl)
+			self.assertIn(
+				"self.db_schema",
+				source,
+				f"@dokos: PostgresDatabase.{method} must scope information_schema on self.db_schema.",
+			)
+			self.assertNotIn(
+				"cur_db_name",
+				source,
+				f"@dokos: PostgresDatabase.{method} must not fall back to cur_db_name — every "
+				"site sharing the database would answer for the others.",
 			)
 
 

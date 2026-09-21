@@ -75,3 +75,79 @@ class TestDokosPostgresDatePartFunctions(FrappeTestCase):
 				sql,
 				f"@dokos: {cls.__name__} on postgres must CAST the date_part result AS INTEGER.",
 			)
+
+
+class TestDokosPostgresQueryEngineCasts(FrappeTestCase):
+	"""Fork integrity (not a divergence): the postgres casts in frappe/database/query.py.
+
+	``frappe/database/query.py`` carries no ``@dokos`` marker and is byte-identical to
+	upstream, but dodock's CI runs MariaDB only (``.gitlab-ci.yml``), so every
+	postgres-only branch of the query engine is covered by assertions that pass
+	*vacuously* here — ``test_autoincrement_link_field_join`` & friends assert
+	``assertNotIn("CAST(", ...)`` on MariaDB, which stays green whether or not the cast
+	call site still exists. An upstream port that snapshots a stale revision of
+	``query.py`` therefore deletes those call sites without turning CI red.
+
+	ft-pr-40625 (upstream PR #40625, link-field join aliasing) did exactly that twice in
+	one branch: it dropped ``_cast_autoincrement_name`` from ``LinkTableField.apply_join``
+	(postgres compares an integer ``name`` against a varchar link column), and it replaced
+	the filter-criterion preamble with a pre-``_get_field_doctype`` revision that no longer
+	defined ``filter_field_name`` / ``comparison_field`` / ``is_json_column`` while every
+	later use of them stayed — ``NameError`` on *any* filtered query, on every database.
+
+	These guards pin the call sites themselves via a spy, so they discriminate the bug
+	independently of the database the runner is using.
+	"""
+
+	def test_link_join_casts_the_autoincrement_link_target_name(self):
+		"""LinkTableField.apply_join routes the join key through _cast_autoincrement_name."""
+		from unittest.mock import patch
+
+		import frappe
+		import frappe.database.query as query_module
+		from frappe.tests.test_db_query import setup_autoincrement_link_doctypes
+
+		with setup_autoincrement_link_doctypes() as (target_dt_name, source_dt_name, _target, _source):
+			calls = []
+			real = query_module._cast_autoincrement_name
+
+			def spy(field, doctype):
+				calls.append(doctype)
+				return real(field, doctype)
+
+			with patch.object(query_module, "_cast_autoincrement_name", spy):
+				frappe.qb.get_query(source_dt_name, fields=["name", "link_field.target_title"]).get_sql()
+
+			self.assertIn(
+				target_dt_name,
+				calls,
+				"LinkTableField.apply_join no longer casts the linked table's `name`: on postgres "
+				"an autoincrement doctype's integer `name` is compared against a varchar link "
+				"column and the join raises. MariaDB cannot see this.",
+			)
+
+	def test_simple_filter_compares_the_json_cast_column(self):
+		"""_build_criterion_for_simple_filter compares _cast_json_column(_field), not _field."""
+		from unittest.mock import patch
+
+		import frappe
+		from frappe.database.query import Engine
+
+		calls = []
+		real = Engine._cast_json_column
+
+		def spy(engine, field, doctype=None):
+			calls.append(getattr(field, "name", None))
+			return real(engine, field, doctype)
+
+		# No order_by/group_by: the filter path is then the only caller of _cast_json_column.
+		with patch.object(Engine, "_cast_json_column", spy):
+			frappe.qb.get_query("ToDo", fields=["name"], filters={"status": "Open"}).get_sql()
+
+		self.assertIn(
+			"status",
+			calls,
+			"The simple-filter criterion no longer resolves its comparison field through "
+			"_cast_json_column: postgres `json` has no comparison operators, so a filter on a "
+			"JSON field raises. MariaDB cannot see this.",
+		)

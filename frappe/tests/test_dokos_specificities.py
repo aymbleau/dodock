@@ -550,6 +550,11 @@ Build / dependency manifest (package.json)
   something is *present*, so a clobber that brings the whole dropped set back
   (recurrence #39934, the esbuild 0.28.1 bump) passes them while silently undoing
   the PRs that removed them.
+- package.json must keep the *caret floors* the fork raised above upstream's             -> HERE (TestDokosPackageJson)
+  (@popperjs/core ^2.11.8 vs ^2.11.2, qz-tray ^2.2.3 vs ^2.0.8, highlight.js ^11 vs
+  ^10). The exact-pin guard above cannot see these — the caret is legitimate here —
+  so the datatable 1.21.1 bump #43030 lowered both floors without tripping any of the
+  eight failures it did cause. Only the floor comparison discriminates it.
 - ui/package.json must stay valid JSON and keep the fork-declared peer deps               -> HERE (TestDokosUiPackageJson)
   (@tiptap/core, reka-ui) and the vitest devDependency. A develop merge into a port
   branch leaves a duplicate tail after the closing brace (1-space vs 2-space indent

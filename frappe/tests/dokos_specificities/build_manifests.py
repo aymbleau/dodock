@@ -80,6 +80,15 @@ class TestDokosPackageJson(FrappeTestCase):
 	collateral. Dependabot bumps are generated against upstream's manifest by construction, so
 	*every* ``build(deps)`` port arrives pre-clobbered — audit the manifest diff, never the
 	changelog.
+
+	Ninth recurrence — the datatable 1.21.1 bump #43030, same cause once more (8 failures).
+	Only the ``frappe-datatable`` 1.20.7 -> 1.21.1 bump plus its ``yarn.lock`` entry was the
+	PR's own change; ``yarn.lock`` was otherwise untouched, so package.json alone was clobbered.
+	It exposed one last hole: deps the fork keeps on a *caret range* whose floor it raised above
+	upstream's. ``test_fork_pins_not_loosened`` only looks at exactly-pinned deps and
+	``test_highlight_js_not_downgraded`` covers one dep by hand, so ``@popperjs/core``
+	^2.11.8 -> ^2.11.2 and ``qz-tray`` ^2.2.3 -> ^2.0.8 sailed through every guard.
+	``test_fork_range_floors_not_lowered`` generalises the highlight.js check to the whole set.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a
@@ -116,6 +125,22 @@ class TestDokosPackageJson(FrappeTestCase):
 		("@sentry/browser", "never shipped by the fork"),
 		("vuex", "the fork's kanban store replaced it"),
 	)
+
+	# Dependencies the fork keeps on a caret range but whose *floor* it raised above
+	# upstream's. ``test_fork_pins_not_loosened`` cannot see these (the range operator is
+	# legitimate here), so a clobber lowers the floor back to upstream's without tripping a
+	# single guard — ``yarn install`` on a cold lockfile then resolves an older major/minor.
+	_RANGE_FLOORS: ClassVar[tuple[tuple[str, str, str], ...]] = (
+		("@popperjs/core", "2.11.8", "upstream ships ^2.11.2"),
+		("qz-tray", "2.2.3", "upstream ships ^2.0.8"),
+		("highlight.js", "11.11.1", "upstream ships ^10.4.1 — different language-registration API"),
+	)
+
+	@staticmethod
+	def _floor(spec: str) -> tuple[int, ...]:
+		"""The lowest version a range accepts, as a comparable tuple ("^2.11.8" -> (2, 11, 8))."""
+		match = re.search(r"(\d+(?:\.\d+)*)", spec or "")
+		return tuple(int(part) for part in match.group(1).split(".")) if match else ()
 
 	@classmethod
 	def _load_package_json(cls):
@@ -200,6 +225,21 @@ class TestDokosPackageJson(FrappeTestCase):
 			f"@dokos: these fork version pins were loosened back to a range: {loosened}. The "
 			"fork pins them exactly; a port generated against upstream's package.json re-adds "
 			"the caret, so 'yarn install' drifts off the version the bundles are built against.",
+		)
+
+	def test_fork_range_floors_not_lowered(self):
+		"""Caret-ranged deps whose floor the fork raised must not fall back to upstream's."""
+		deps = self._load_package_json().get("dependencies", {})
+		lowered = sorted(
+			f"{dep}: {deps[dep]} < {floor} ({why})"
+			for dep, floor, why in self._RANGE_FLOORS
+			if dep in deps and self._floor(deps[dep]) < self._floor(floor)
+		)
+		self.assertFalse(
+			lowered,
+			f"@dokos: these fork version floors were lowered: {lowered}. The fork raised the "
+			"caret floor on purpose; a port generated against upstream's package.json puts "
+			"upstream's floor back, and the range operator hides it from the exact-pin guard.",
 		)
 
 	def test_sass_pin_matches_sass_resolution(self):

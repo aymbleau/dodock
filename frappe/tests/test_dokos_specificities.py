@@ -1280,6 +1280,29 @@ Translation (frappe.utils.translations._())
   #41748 rewrote jinja_globals.py's is_rtl() from the upstream file and deleted the whole
   function with it while both call sites stayed — Mode A: imports fine, then every website
   page render raises a jinja UndefinedError. Restored + tagged with a `# @dokos:` why-comment.
+- Message extraction (frappe/gettext/extractors/) carries four fork-only additions that      -> HERE (TestDokosGettext
+  upstream has no counterpart for. They are module-level code with no call site outside         Extractors)
+  the package, so a port that rewrites one of these files from the upstream blob drops
+  them silently: nothing raises, the catalog just loses the strings.
+    * utils.extract_messages_from_actions + its use in doctype.extract — DocType
+      `actions[].label` is translatable (upstream extracts `links[].group` only).
+    * utils.NOT_TRANSLATED_DEFAULT_VALUES — a DocField `default` IS extracted, except for
+      the sentinels "0"/"1"/"Today"/"__user"/"[]"/"{}" (upstream extracts no default).
+    * workspace.extract keys the Workspace name off `title`, upstream off `label`.
+    * workspace.extract yields header/paragraph content through strip_html_tags(), so the
+      msgid is plain text, not the raw HTML upstream emits.
+  Known defect, left alone (needs a human decision): the second, `# @dokos`-tagged
+  header/paragraph block in workspace.extract has its `yield` indented inside the `else`
+  of the ASCII-match branch, so it emits nothing when the text matches `[\u0000-\u007f]+`
+  and a duplicate of the first block otherwise. Fixing the indentation changes extracted
+  catalog content, which is beyond restoring a pre-port status quo.
+- The python extractor (gettext/extractors/python.py) reads the message context off the
+  parsed AST — the `context` keyword, else the third positional arg of `_()`/`_lt()` —
+  instead of guessing it from babel's flattened argument values. Upstream #40597/#43103;
+  the file is byte-identical to upstream and carries no fork divergence. Do not "simplify"
+  it back to a per-line heuristic: `_("msg", lang="de")` and `_("msg", context="ctx")` look
+  identical to babel, and the fork's frappe.translate.extract_messages_from_python_code
+  relies on the pgettext funcname this wrapper emits.
 - NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
   for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
   was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)
@@ -1475,6 +1498,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
+  gettext_extractors.py-> TestDokosGettextExtractors
   website.py           -> TestDokosHelpArticleSidebarTitle, TestDokosWebSearchPhraseMatch
 """
 
@@ -1579,6 +1603,7 @@ from frappe.tests.dokos_specificities.email_account import (
 from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
 from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
+from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
 	TestDokosConnectedAppForkTests,
@@ -1679,6 +1704,7 @@ __all__ = [
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
+	"TestDokosGettextExtractors",
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",

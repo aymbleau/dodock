@@ -73,16 +73,23 @@
         ]
        }
       },
-      "type": {
-       "type": "string",
-       "enum": [
-        "bar",
-        "line",
-        "area"
-       ]
-      },
-      "color": {
-       "type": "string"
+      "required": [
+       "title",
+       "value"
+      ]
+     },
+     "NumberCardSlots": {
+      "type": "object",
+      "properties": {
+       "caption": {
+        "type": "object"
+       },
+       "title-suffix": {
+        "type": "object"
+       },
+       "actions": {
+        "type": "object"
+       }
       }
      },
      "required": [

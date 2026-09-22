@@ -60,11 +60,25 @@
        "type": "string",
        "const": "diverging"
       },
-      {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
+      "required": [
+        "data",
+        "value",
+        "x",
+        "y"
+      ]
+    },
+    "HeatmapChartSlots": {
+      "type": "object",
+      "properties": {
+        "tooltip": {
+          "type": "object"
+        },
+        "title-suffix": {
+          "type": "object"
+        },
+        "actions": {
+          "type": "object"
+        }
       }
      ]
     },

@@ -17,24 +17,18 @@
     "value": {
      "type": "string"
     },
-    "format": {
-     "type": "object"
-    },
-    "palette": {
-     "anyOf": [
-      {
-       "type": "string",
-       "enum": [
-        "sequential",
-        "categorical",
-        "diverging"
-       ]
-      },
-      {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
+    "FunnelChartSlots": {
+      "type": "object",
+      "properties": {
+        "tooltip": {
+          "type": "object"
+        },
+        "title-suffix": {
+          "type": "object"
+        },
+        "actions": {
+          "type": "object"
+        }
       }
      ]
     },

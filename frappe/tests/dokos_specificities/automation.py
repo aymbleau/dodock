@@ -7,11 +7,16 @@ ft-pr-42604 / MR !10872) silently reverted to upstream's shape: the `document_ti
 title-field population, the `submit_after_creation` fieldname the fork never renamed,
 and the Auto Repeat Log written on the single-document notification branch.
 
+Plus the two the follow-up port (PR #42682, ft-pr-42682 / MR !11125) landed on: the
+System-Manager-only permission rule the fork ships on Auto Repeat, and the ordering that
+keeps the fork's Auto Repeat Log purge behind on_trash()'s new permission check.
+
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import ast
 import inspect
+import json
 
 import frappe
 from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
@@ -191,4 +196,88 @@ class TestDokosAutoRepeatLog(FrappeTestCase):
 			self._calls(branch.orelse),
 			"@dokos: the single-document branch must record an Auto Repeat Log too — "
 			"this is the branch that runs for ordinary (non per-assignee) schedules.",
+		)
+
+
+class TestDokosAutoRepeatRoleFixture(FrappeTestCase):
+	"""@dokos: the fork's Auto Repeat DocType grants System Manager and nothing else.
+
+	Upstream's ``auto_repeat.json`` also grants ``Accounts Manager`` and ``Accounts User``
+	— ERPNext roles that do not exist in Dodock, the framework. ``a29ac30640``
+	("fix: Remove Dokos specific roles") stripped them, and the fork has shipped a
+	single System-Manager rule ever since.
+
+	Nothing crashes when a port re-imports upstream's JSON: the roles are simply created
+	implicitly and every ERPNext "Accounts User" silently gains full rights on every
+	Auto Repeat in the site — a permission widening no one asked for (Mode B, untagged,
+	and invisible in a Python diff).
+
+	The reverse direction bites too, and did: upstream PR #42682's new reference-permission
+	tests assume ``Accounts User`` can write and delete an Auto Repeat because *their*
+	fixture grants it. On the fork it cannot, so both tests failed on their preconditions
+	until ``create_user_without_reference_access()`` was taught to grant the role
+	explicitly (see ``grant_auto_repeat_access()`` in test_auto_repeat.py).
+	"""
+
+	def test_shipped_permissions_name_only_framework_roles(self):
+		path = frappe.get_app_path("frappe", "automation", "doctype", "auto_repeat", "auto_repeat.json")
+		with open(path) as f:
+			roles = {perm["role"] for perm in json.load(f)["permissions"]}
+
+		self.assertEqual(
+			roles,
+			{"System Manager"},
+			"@dokos: auto_repeat.json must grant System Manager only — upstream's "
+			"Accounts Manager / Accounts User rules are ERPNext roles the framework does not ship "
+			"(a29ac30640). Re-importing upstream's JSON silently widens who may edit every "
+			"Auto Repeat, and breaks the reference-permission tests' preconditions.",
+		)
+
+
+class TestDokosAutoRepeatOnTrashPermissionOrder(FrappeTestCase):
+	"""@dokos: on_trash() purges the fork-only Auto Repeat Log — never before the permission check.
+
+	``on_trash()`` cancels and force-deletes every ``Auto Repeat Log`` of the record; that
+	whole block is fork-only (upstream has no such DocType). Upstream PR #42682 then added
+	``self.validate_reference_permission()`` as the *first* statement of on_trash, so a user
+	without write access to the reference document is stopped before anything is destroyed.
+
+	Those two only coexist safely in that order. A later port that reproduces upstream's
+	on_trash and re-appends the fork's log cleanup above the check — or moves the check down
+	to sit next to the unlink it guards — would have a denied delete still cancel and
+	force-delete the auto repeat history first. ``force=True`` deletes do not come back.
+	"""
+
+	def test_permission_check_runs_before_the_auto_repeat_log_purge(self):
+		body = ast.parse(inspect.getsource(AutoRepeat.on_trash).strip()).body[0].body
+
+		def calls(node):
+			return {
+				n.func.attr
+				for n in ast.walk(node)
+				if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+			}
+
+		check_at = next(
+			(i for i, stmt in enumerate(body) if "validate_reference_permission" in calls(stmt)),
+			None,
+		)
+		self.assertIsNotNone(
+			check_at, "on_trash() no longer checks the reference document's write permission"
+		)
+
+		purge_at = next(
+			(i for i, stmt in enumerate(body) if "Auto Repeat Log" in ast.dump(stmt)),
+			None,
+		)
+		self.assertIsNotNone(
+			purge_at,
+			"@dokos: on_trash() must still purge the record's Auto Repeat Logs (fork-only DocType).",
+		)
+
+		self.assertLess(
+			check_at,
+			purge_at,
+			"@dokos: validate_reference_permission() must run before the Auto Repeat Log purge — "
+			"otherwise a delete the fork is about to refuse has already force-deleted the history.",
 		)

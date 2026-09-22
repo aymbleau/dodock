@@ -1405,13 +1405,23 @@ OAuth2 provider (endpoints, token storage, M2M grant, consent screen)
   OAuthWebRequestValidator.validate_grant_type: verifies the client secret itself with
   hmac.compare_digest (authenticate_client only *loads* the client, it does not prove
   secret possession) and binds the issued token to the client's configured service user.
-  Upstream allows only authorization_code / refresh_token / password, so any rewrite of
+  Upstream allows only authorization_code / refresh_token, so any rewrite of
   validate_grant_type will drop this branch. #42501 briefly moved the check into
   authenticate_client and #42662 reverted it, so the check here is load-bearing again;
   a guard asserts authenticate_client still does not prove secret possession. The branch
   also owns `import hmac` in frappe/oauth.py — the #42662 revert deleted it, because the
   upstream fix it reverts had added the same line this fork already carried, which left
   every M2M token request raising NameError.
+- The Resource Owner Password Credentials grant stays closed (upstream #42692, ported      -> HERE (TestDokosClientCredentialsGrant)
+  clean): "password" is out of validate_grant_type's allow-list *and* validate_user
+  rejects unconditionally — oauthlib calls validate_user before validate_grant_type, so
+  the allow-list alone does not close ROPC. Both live in the same method the fork rewrote
+  for client_credentials, and this area churns (#42501 moved the secret check, #42662
+  reverted it); a revert or an M2M edit that restores the old return statement hands ROPC
+  back to every OAuth Client, bypassing MFA, SSO and the fork's auth hooks. ClientCredentials-
+  Grant never calls validate_user, so rejecting there cannot break the Bridge Proxy.
+  frappe/oauth.py must also stay free of the `from frappe.auth import LoginManager` import,
+  which existed only for that grant.
 - The OAuth consent screen translates the app name and each requested scope               -> HERE (TestDokosOAuthConsentTranslation)
   (`_(client_id)`, `_(detail.title())`; origin 9a9d4b9b04 "Translate OAuth confirmation       + inline {# @dokos #} in
   details" — upstream renders both raw). Carried no marker, so the #40770 espresso               templates/includes/

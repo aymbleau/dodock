@@ -79,6 +79,13 @@ Desk UI
   out with them. Upstream has no such method, so nothing crashed: the definition
   survived as dead code and the tour button silently stopped rendering on new
   documents. Call site restored + re-tagged with a why-comment.
+- Only the *first* grid search column carries a `Search...` placeholder, guarded by -> HERE (TestDokosGridSearchPlaceholder)
+  `Object.keys(this.search_columns).length == 0` (origin 9f0849d13f); upstream
+  renders the grid filter inputs with no placeholder at all. Found untagged by the
+  audit of !11126 (ft-pr-42645, the child-table dropdown positioning port). That port
+  was clean; this line simply sat in the same file with no `@dokos` marker, i.e.
+  invisible to the marker grep every port audit runs and one whole-file snapshot away
+  from being erased — which is how the sibling grid lines went in #40178. Tagged inline.
 
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
@@ -723,6 +730,48 @@ class TestDokosInteractionComposer(FrappeTestCase):
 			source,
 			"@dokos marker for the 'Add Attachment' button styling was dropped — "
 			"the next refactor will silently remove the customization.",
+		)
+
+
+class TestDokosGridSearchPlaceholder(FrappeTestCase):
+	"""@dokos: only the first grid search column carries the `Search...` placeholder.
+
+	`Object.keys(this.search_columns).length == 0` (origin 9f0849d13f, "feat: Add
+	placeholder in grid search") means the grid filter row reads as a single hint
+	instead of repeating "Search..." in every column. Upstream renders those inputs
+	with no placeholder at all, so an upstream-shaped rewrite of make_column() drops
+	the branch without anything throwing — Mode B.
+
+	The line carried no `@dokos` marker until the audit of !11126, which is what makes
+	it worth a guard: a marker grep could not see it, and the three sibling grid
+	specificities in this same file were erased exactly that way by the grid-sidebar
+	revert (#40178).
+	"""
+
+	def _grid_row_js(self) -> list[str]:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/grid_row.js"
+		return path.read_text(encoding="utf-8").splitlines()
+
+	def test_placeholder_is_set_on_the_first_search_column_only(self):
+		source = self._grid_row_js()
+		hits = [i for i, line in enumerate(source) if "Object.keys(this.search_columns).length == 0" in line]
+		self.assertEqual(
+			len(hits),
+			1,
+			"@dokos: grid_row.js must guard the grid search placeholder with "
+			"`Object.keys(this.search_columns).length == 0` so only the first search "
+			"column carries it (origin 9f0849d13f). Upstream renders the grid filter "
+			"inputs with no placeholder at all.",
+		)
+		self.assertIn(
+			'$search_input.attr("placeholder", __("Search..."))',
+			source[hits[0] + 1],
+			"@dokos: the guarded branch must still set the `Search...` placeholder.",
+		)
+		self.assertTrue(
+			any("@dokos" in line for line in source[max(0, hits[0] - 6) : hits[0]]),
+			"@dokos: the grid search-placeholder block must keep an `// @dokos` marker "
+			"directly above it, so the next grid refactor can see it is fork behaviour.",
 		)
 
 

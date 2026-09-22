@@ -350,6 +350,40 @@ class TestAutoRepeat(IntegrationTestCase):
 
 		self.assertTrue(frappe.db.exists("Auto Repeat", doc.name))
 
+	def test_reference_write_permission_does_not_lock_out_the_reference_owner(self):
+		"""The check on every save/delete must not cost a user who *can* write the reference.
+
+		validate_reference_permission() went from "only when the reference changes" to "on
+		every save", and on_trash() gained it outright. Pair the two denial tests above with
+		the baseline they must leave untouched, so a future tightening cannot quietly make
+		the ordinary path unreachable.
+		"""
+		user = create_user_without_reference_access()
+		# ToDo.has_permission() falls back to allocated_to / assigned_by / owner; `owner` is
+		# always overwritten with the session user on insert, so hand the reference over
+		# through assigned_by.
+		todo = frappe.get_doc(
+			doctype="ToDo",
+			description="test reference permission — writable by the auto repeat editor",
+			assigned_by=user,
+		).insert(ignore_permissions=True)
+		doc = make_auto_repeat(reference_document=todo.name)
+		# set_user() has no finally, so a failure below would otherwise leak the session user
+		# into every later test in this class.
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		with set_user(user):
+			self.assertTrue(frappe.has_permission("ToDo", "write", todo.name))
+
+			doc = frappe.get_doc("Auto Repeat", doc.name)
+			doc.append("assignee", {"user": user})
+			doc.save()
+			self.assertTrue(frappe.db.exists("Auto Repeat User", {"parent": doc.name}))
+
+			frappe.delete_doc("Auto Repeat", doc.name)
+
+		self.assertFalse(frappe.db.exists("Auto Repeat", doc.name))
+
 	def test_deleted_reference_does_not_stop_the_scheduler(self):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test reference permission", assigned_by="Administrator"

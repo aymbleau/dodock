@@ -743,15 +743,23 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	beta.16..19 then gets the unresolvable bare subpath ``check_ui_imports.py`` exists to
 	catch, nine minutes into a press docker build.
 	``test_frappe_ui_peer_floor_covers_the_known_subpaths`` closes that gap.
+
+	Recurrence — the frappe-ui 1.0.0-rc.1 port #43181 (ft-pr-43181): same clobber (invalid
+	JSON, both fork peers gone) for a delta of one dep, thirteen optional ``@codemirror/*``
+	peers and the floor. The floor moved to the ``rc`` prerelease scheme, which the floor
+	guard now parses, and CodeEditorField started importing ``frappe-ui/code-editor``
+	(first shipped in beta.74), which raised the fork's minimum with it.
 	"""
 
 	FORK_PEER_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("@tiptap/core", "reka-ui")
 	FORK_DEV_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("vitest",)
 
-	# The earliest frappe-ui in which every subpath ``check_ui_imports.py`` knows about
-	# (code-editor, editor, editor-style.css, experimental, icons, list) exists together.
-	# "list" is the late one — it first appears in 1.0.0-beta.20 (origin d2d1a23127).
-	MINIMUM_FRAPPE_UI_BETA = 20
+	# The earliest frappe-ui in which every subpath ``ui/src`` imports exists together, as
+	# (prerelease rank, number) — see ``_frappe_ui_prerelease``. "list" first appears in
+	# 1.0.0-beta.20 (origin d2d1a23127); "code-editor", the late one, in 1.0.0-beta.74 —
+	# CodeEditorField moved onto it with the frappe-ui 1.0.0-rc.1 port #43181 (ft-pr-43181).
+	MINIMUM_FRAPPE_UI: ClassVar[tuple[int, int]] = (0, 74)
+	_PRERELEASE_RANK: ClassVar[dict[str, int]] = {"beta": 0, "rc": 1}
 
 	@classmethod
 	def _manifest_path(cls) -> Path:
@@ -809,22 +817,30 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		"""
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
 		floor = pkg.get("peerDependencies", {}).get("frappe-ui", "")
-		match = re.fullmatch(r">=1\.0\.0-beta\.(\d+)", floor)
+		version = self._frappe_ui_prerelease(floor)
 		self.assertIsNotNone(
-			match,
+			version,
 			f"@dokos: the 'frappe-ui' peer floor reads {floor!r}, which this guard cannot "
-			"compare. The fork declares it as '>=1.0.0-beta.<n>'; if the scheme really moved "
-			"on, update MINIMUM_FRAPPE_UI_BETA and this pattern together.",
+			"compare. The fork declares it as '>=1.0.0-<beta|rc>.<n>'; if the scheme really "
+			"moved on, update MINIMUM_FRAPPE_UI and _frappe_ui_prerelease together.",
 		)
 		self.assertGreaterEqual(
-			int(match.group(1)),
-			self.MINIMUM_FRAPPE_UI_BETA,
-			f"@dokos: the 'frappe-ui' peer floor was lowered to {floor} — below "
-			f"1.0.0-beta.{self.MINIMUM_FRAPPE_UI_BETA}, the earliest version holding every "
-			"subpath check_ui_imports.py knows about. ui/src/experimental/List imports "
-			"'frappe-ui/list', so a consuming app resolving under that floor fails to resolve "
-			"it. A port that lands upstream's whole manifest reverts this line silently.",
+			version,
+			self.MINIMUM_FRAPPE_UI,
+			f"@dokos: the 'frappe-ui' peer floor was lowered to {floor} — below the earliest "
+			f"version holding every subpath ui/src imports {self.MINIMUM_FRAPPE_UI}. "
+			"ui/src/experimental/List imports 'frappe-ui/list' and CodeEditorField "
+			"'frappe-ui/code-editor', so a consuming app resolving under that floor fails to "
+			"resolve them. A port that lands upstream's whole manifest reverts this line silently.",
 		)
+
+	@classmethod
+	def _frappe_ui_prerelease(cls, floor: str) -> tuple[int, int] | None:
+		"""'>=1.0.0-beta.74' -> (0, 74), '>=1.0.0-rc.1' -> (1, 1); None when unparseable."""
+		match = re.fullmatch(r">=1\.0\.0-(beta|rc)\.(\d+)", floor)
+		if not match:
+			return None
+		return cls._PRERELEASE_RANK[match.group(1)], int(match.group(2))
 
 	def test_fork_dev_dependencies_present(self):
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))

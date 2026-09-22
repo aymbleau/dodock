@@ -1500,6 +1500,13 @@ def get_link_options(
 
 	link_options = frappe.get_all(doctype, filters, fields)
 
+	# the portal matches with `value.toLowerCase()`, which throws on an autoincrement name or
+	# a numeric title field. cstr, not str, so a missing title stays ""
+	for row in link_options:
+		row.value = cstr(row.value)
+		if show_title_field:
+			row.label = cstr(row.label)
+
 	if show_title_field:
 		if meta.translated_doctype:
 			# Translate the labels if "Translate Link Fields" is enabled
@@ -1512,7 +1519,7 @@ def get_link_options(
 			return [{"value": row.value, "label": _(row.value)} for row in link_options]
 
 		# Use the actual names as options without labels
-		return "\n".join([str(doc.value) for doc in link_options])
+		return "\n".join([doc.value for doc in link_options])
 
 
 def authorize_link_access(web_form, doctype, web_form_request_key=None):

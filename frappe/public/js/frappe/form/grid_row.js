@@ -929,6 +929,10 @@ export default class GridRow {
 			>
 		`).appendTo($col);
 
+		// @dokos: only the first search column carries the placeholder, so the grid filter
+		// row reads as one "Search..." hint instead of repeating it in every column
+		// (origin 9f0849d13f "feat: Add placeholder in grid search"); upstream renders the
+		// filter inputs with no placeholder at all.
 		if (Object.keys(this.search_columns).length == 0) {
 			$search_input.attr("placeholder", __("Search..."));
 		}

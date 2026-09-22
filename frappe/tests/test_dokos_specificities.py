@@ -132,6 +132,12 @@ Grid (table field) UI — JS, no runtime Python test
   All three were silently dropped by the imperfect revert of the grid-sidebar feature
   in branch ft-pr-40178 (#40178); the markers were not restored. Re-tagged with
   why-comments + origin commits so the next grid refactor cannot re-drop them.
+- Only the *first* grid search column carries a `Search...` placeholder, guarded by     -> HERE (TestDokosGridRowSpecificities)
+  `Object.keys(this.search_columns).length == 0` (origin 9f0849d13f); upstream renders
+  the grid filter inputs with no placeholder at all. Found untagged by the !11126
+  (ft-pr-42645) audit — the grid dropdown-position port itself was clean, but this line
+  sat in the same file with no `@dokos` marker, i.e. invisible to a marker grep and one
+  whole-file snapshot away from the fate of the three lines above. Tagged inline + guarded.
 - Grid pagination disables First/Prev at page 1 and Next/Last on the last page via       -> HERE (TestDokosGridPaginationButtons)
   `update_pagination_buttons()` (origin facabdad3e); upstream leaves them clickable
   no-ops. The Espresso button migration (#41451) swapped the fork's

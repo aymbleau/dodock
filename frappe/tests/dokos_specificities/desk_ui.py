@@ -146,7 +146,7 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 
 
 class TestDokosGridRowSpecificities(FrappeTestCase):
-	"""@dokos: grid (table field) row-open behaviour the fork customizes in JS.
+	"""@dokos: grid (table field) UI behaviour the fork customizes in JS.
 
 	Three small `@dokos` lines in the grid JS were silently dropped by the imperfect
 	revert of the grid-sidebar feature (branch ft-pr-40178 / #40178). They compile away
@@ -159,6 +159,13 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 	   web form; without the assignment the row cannot be closed by clicking the backdrop.
 	3. grid_row_form.js hides ``.grid-footer-toolbar`` in read-only grids alongside the
 	   row-actions (toggle_add_delete_button_display).
+
+	A fourth, untagged divergence is guarded here too:
+
+	4. grid_row.js gives *only the first* grid search column a ``Search...`` placeholder
+	   (origin 9f0849d13f) — upstream renders the filter inputs with none. It carried no
+	   ``@dokos`` marker at all until the audit of !11126, which is exactly the shape the
+	   grid-sidebar revert erased three times over; it is now tagged inline as well.
 
 	(3) has now been dropped twice. The port of upstream #42681 ("remove the duplicate
 	insert below button from the row form footer", ft-pr-42681 / !10904) landed
@@ -202,6 +209,28 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 			r'\.grid-footer-toolbar"\)\.toggle\(this\.row\.grid\.is_editable\(\)\)',
 			"@dokos: grid_row_form.js must hide `.grid-footer-toolbar` in read-only grids "
 			"(toggle_add_delete_button_display); the grid-sidebar revert (#40178) dropped it.",
+		)
+
+	def test_search_placeholder_on_first_column_only(self):
+		source = self._grid_row_js().splitlines()
+		hits = [i for i, line in enumerate(source) if "Object.keys(this.search_columns).length == 0" in line]
+		self.assertEqual(
+			len(hits),
+			1,
+			"@dokos: grid_row.js must guard the grid search placeholder with "
+			"`Object.keys(this.search_columns).length == 0` so only the first search "
+			"column carries it (origin 9f0849d13f). Upstream renders the grid filter "
+			"inputs with no placeholder at all.",
+		)
+		self.assertIn(
+			'$search_input.attr("placeholder", __("Search..."))',
+			source[hits[0] + 1],
+			"@dokos: the guarded branch must still set the `Search...` placeholder.",
+		)
+		self.assertTrue(
+			any("@dokos" in line for line in source[max(0, hits[0] - 6) : hits[0]]),
+			"@dokos: the grid search-placeholder block must keep an `// @dokos` marker "
+			"directly above it, so the next grid refactor can see it is fork behaviour.",
 		)
 
 

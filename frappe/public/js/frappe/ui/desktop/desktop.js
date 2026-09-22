@@ -324,12 +324,21 @@ class DesktopIcon {
 		}
 		let render = this.validate_icon();
 		if (render) {
+			// @dokos: the launchpad is the fork's *second* consumer of the shared `desktop_icon`
+			// template — upstream only renders it from frappe/desk/page/desktop/desktop.js (the
+			// apps page), so a port that changes the template compensates there and never here.
+			// ft-pr-43147 ("clever tooltips") did exactly that: it stripped the tile's
+			// self-contained `data-toggle="tooltip"` attributes and moved the behaviour into a
+			// `frappe.ui.Tooltip.delegate()` call on the apps page alone.
 			this.icon = $(
 				frappe.render_template("desktop_icon", {
 					icon: this.icon_data,
 					in_folder: false,
 				})
 			);
+			// @dokos: positional read — `.icon-caption` is the second element child of
+			// `.desktop-icon`. Guarded in tests/dokos_specificities/desk_ui.py, because adding or
+			// reordering a child of the tile silently hands this the wrong node.
 			this.icon_caption_area = $(this.icon.get(0).children[1]);
 			this.setup_click();
 			this.render_folder_thumbnail();

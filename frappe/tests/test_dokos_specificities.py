@@ -218,7 +218,7 @@ Communication (email relink search, inbound mail)
   one went away with its explanatory comment and all four markers (Mode A). Restored +
   re-tagged; the port's intent (escape_html for non-`text/html` bodies) is kept.
 
-Email Account (per-folder IMAP sync)
+Email Account (per-folder IMAP sync, outgoing account lookup)
 - Per-folder IMAP sync is now **upstream's** implementation, not the fork's. The fork got   -> HERE (TestDokosImapCursorMigration,
   there first (origin e1a5f0930d: a `last_synced_uid` cursor per IMAP Folder, plus            TestDokosInboundMailCrossFolderRelink)
   update_folder_sync_cursor/flush_folder_sync_state staging the cursor+UIDVALIDITY
@@ -239,6 +239,15 @@ Email Account (per-folder IMAP sync)
   series — #42092 deleted all six of the fork's tests, they were restored into
   test_email_account.py, and #42094 deleted them again. Hence the guard lives HERE: a guard
   kept in the file these ports rewrite dies with the behaviour it protects.
+- The "no outgoing Email Account" error sends the user to "Administration > Settings >      -> HERE (TestDokosOutgoingAccountErrorMessage)
+  Email Account", not upstream's "Tools > Email Account" — a menu Dokos does not have —
+  and `frappe/locale/fr.po` is keyed on that fork msgid (every other shipped locale still
+  carries upstream's). The sentence sits untagged in the trailing context of the hunk every
+  port of `EmailAccount.find_outgoing()` lands on; ft-pr-43032 (#43032, the outgoing-account
+  cache rewrite) rewrote the three `return`s immediately above it. Reverting the wording
+  compiles, still throws `OutgoingEmailError`, and only stops the French translation from
+  resolving — pure mode B, so the guard asserts the *raised* message and pins it against the
+  catalog entry. Re-tagged inline with a `# @dokos:` why-comment.
 
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
@@ -1661,6 +1670,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 from frappe.tests.dokos_specificities.email_account import (
 	TestDokosImapCursorMigration,
 	TestDokosInboundMailCrossFolderRelink,
+	TestDokosOutgoingAccountErrorMessage,
 )
 from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype

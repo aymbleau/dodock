@@ -181,6 +181,61 @@ class TestDokosClientCredentialsGrant(FrappeTestCase):
 				"A confidential client must not authenticate without its secret.",
 			)
 
+	def test_grant_allow_list_keeps_ropc_closed(self):
+		"""The allow-list the @dokos branch falls through to must not re-open the password grant.
+
+		Upstream #42692 removed Resource Owner Password Credentials: ``validate_grant_type``
+		dropped ``"password"`` and ``validate_user`` now rejects unconditionally. That line
+		lives at the bottom of the *same* method the fork rewrote for ``client_credentials``,
+		and this file's history shows how easily it churns — #42501 moved the secret check into
+		``authenticate_client`` and #42662 reverted it, taking ``import hmac`` with it. A revert
+		of #42692, or any edit to the M2M branch that restores the old return statement, would
+		silently hand ROPC back to every OAuth Client on the fork: a client could then collect a
+		user's raw password directly, bypassing MFA, SSO and the fork's auth hooks.
+		"""
+		validator = OAuthWebRequestValidator()
+		client = frappe._dict(client_secret="s3cret", user="Administrator")
+
+		for grant_type in ("authorization_code", "refresh_token"):
+			self.assertTrue(
+				validator.validate_grant_type(None, grant_type, client, frappe._dict()),
+				f"{grant_type} must stay in the allow-list — it is a supported grant.",
+			)
+
+		self.assertFalse(
+			validator.validate_grant_type(None, "password", client, frappe._dict()),
+			"The password grant (ROPC) must stay out of the allow-list — upstream #42692 "
+			"removed it, and the @dokos client_credentials branch sits in the same method.",
+		)
+
+	def test_ropc_validate_user_rejects_unconditionally(self):
+		"""``validate_user`` must exist and always reject — the M2M grant never reaches it.
+
+		oauthlib's ``ResourceOwnerPasswordCredentialsGrant`` calls ``validate_user`` *before*
+		``validate_grant_type`` (rfc6749/grant_types/resource_owner_password_credentials.py),
+		so the allow-list alone does not close ROPC: the method must exist and return False
+		rather than fall through to the base ``RequestValidator``'s ``NotImplementedError``.
+		Restoring the pre-#42692 body (which authenticated via ``LoginManager``) re-enables the
+		grant even with ``"password"`` absent from the allow-list.
+
+		The fork's ``client_credentials`` grant is dispatched to ``ClientCredentialsGrant``,
+		which never calls ``validate_user``, so rejecting here cannot break the Bridge Proxy.
+		"""
+		# Asserted first: the pre-#42692 body authenticated through LoginManager, which blows
+		# up outside a request context. Checking the source keeps the revert a clean failure.
+		self.assertNotIn(
+			"LoginManager",
+			Path(frappe.get_app_path("frappe"), "oauth.py").read_text(encoding="utf-8"),
+			"frappe/oauth.py must not reference LoginManager — it existed only to authenticate "
+			"the ROPC grant that #42692 removed.",
+		)
+
+		validator = OAuthWebRequestValidator()
+		self.assertFalse(
+			validator.validate_user("Administrator", "admin", frappe._dict(), frappe._dict()),
+			"validate_user must reject unconditionally — ROPC is disabled since #42692.",
+		)
+
 
 class TestOAuthBearerTokenHashing(FrappeTestCase):
 	"""Bearer tokens are stored hashed at rest (upstream ca7d104bca, ported alongside #40770).

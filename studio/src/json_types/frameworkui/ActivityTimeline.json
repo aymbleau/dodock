@@ -476,8 +476,46 @@
                    "type": "string",
                    "const": "phrase"
                   },
-                  "text": {
-                   "type": "string"
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "attachments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "file_url": {
+                              "type": "string"
+                            },
+                            "is_private": {
+                              "type": "number",
+                              "enum": [
+                                0,
+                                1
+                              ]
+                            },
+                            "file_name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "file_url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "content"
+                    ],
+                    "additionalProperties": false
                   }
                  },
                  "required": [
@@ -587,34 +625,35 @@
                    "items": {
                     "type": "object",
                     "properties": {
-                     "name": {
-                      "type": "string"
-                     },
-                     "subtype": {
-                      "type": "string",
-                      "enum": [
-                       "like",
-                       "assigned",
-                       "assignment_completed",
-                       "workflow",
-                       "info",
-                       "view",
-                       "created",
-                       "edited",
-                       "shared",
-                       "milestone"
-                      ]
-                     },
-                     "text": {
-                      "type": "string"
-                     },
-                     "assignee": {
-                      "type": "string"
-                     },
-                     "assignees": {
-                      "type": "array",
-                      "items": {
-                       "type": "string"
+                      "name": {
+                        "type": "string"
+                      },
+                      "subtype": {
+                        "type": "string",
+                        "enum": [
+                          "like",
+                          "assigned",
+                          "assignment_completed",
+                          "workflow",
+                          "info",
+                          "view",
+                          "created",
+                          "edited",
+                          "shared",
+                          "milestone"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "assignee": {
+                        "type": "string"
+                      },
+                      "assignees": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                      }
                     },
@@ -752,8 +791,34 @@
               ]
              }
             },
-            "additionalProperties": false
-           }
+            "fetchNextPage": {
+              "type": "object"
+            },
+            "isPagedRow": {
+              "type": "object"
+            },
+            "loadMore": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "bottom",
+                    "inline"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
           },
           "additionalProperties": false
          },

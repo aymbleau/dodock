@@ -37,6 +37,12 @@
               }
             },
             {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
               "type": "object",
               "additionalProperties": false,
               "properties": {

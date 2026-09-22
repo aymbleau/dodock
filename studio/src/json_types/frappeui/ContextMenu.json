@@ -470,154 +470,7 @@
                 ],
                 "additionalProperties": false
               }
-             },
-             "required": [
-              "label"
-             ]
-            },
-            {
-             "type": "object",
-             "properties": {
-              "icon": {
-               "type": [
-                "string",
-                "null"
-               ]
-              },
-              "description": {
-               "type": "string"
-              },
-              "selected": {
-               "type": "boolean"
-              },
-              "disabled": {
-               "type": "boolean"
-              },
-              "theme": {
-               "type": "string",
-               "enum": [
-                "gray",
-                "red"
-               ]
-              },
-              "slot": {
-               "type": "string"
-              },
-              "slots": {
-               "type": "object"
-              },
-              "condition": {
-               "type": "object"
-              },
-              "label": {
-               "type": "string"
-              },
-              "switch": {
-               "type": "boolean",
-               "const": true
-              },
-              "switchValue": {
-               "type": "boolean"
-              },
-              "onClick": {
-               "type": "object"
-              }
-             },
-             "required": [
-              "label",
-              "switch"
-             ]
-            },
-            {
-             "type": "object",
-             "properties": {
-              "icon": {
-               "type": [
-                "string",
-                "null"
-               ]
-              },
-              "description": {
-               "type": "string"
-              },
-              "selected": {
-               "type": "boolean"
-              },
-              "disabled": {
-               "type": "boolean"
-              },
-              "theme": {
-               "type": "string",
-               "enum": [
-                "gray",
-                "red"
-               ]
-              },
-              "slot": {
-               "type": "string"
-              },
-              "slots": {
-               "type": "object"
-              },
-              "condition": {
-               "type": "object"
-              },
-              "label": {
-               "type": "string"
-              },
-              "submenu": {
-               "$ref": "#/definitions/alias-188344743-3751-3793-188344743-0-5750"
-              }
-             },
-             "required": [
-              "label",
-              "submenu"
-             ]
-            },
-            {
-             "type": "object",
-             "properties": {
-              "icon": {
-               "type": [
-                "string",
-                "null"
-               ]
-              },
-              "description": {
-               "type": "string"
-              },
-              "selected": {
-               "type": "boolean"
-              },
-              "disabled": {
-               "type": "boolean"
-              },
-              "theme": {
-               "type": "string",
-               "enum": [
-                "gray",
-                "red"
-               ]
-              },
-              "slot": {
-               "type": "string"
-              },
-              "slots": {
-               "type": "object"
-              },
-              "condition": {
-               "type": "object"
-              },
-              "component": {},
-              "label": {
-               "type": "string"
-              }
-             },
-             "required": [
-              "component"
-             ]
-            }
-           ]
+            ]
           }
         },
         "open": {
@@ -639,54 +492,54 @@
             "type": "object",
             "properties": {
               "icon": {
-               "type": [
-                "string",
-                "null"
-               ]
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "description": {
-               "type": "string"
+                "type": "string"
               },
               "selected": {
-               "type": "boolean"
+                "type": "boolean"
               },
               "disabled": {
-               "type": "boolean"
+                "type": "boolean"
               },
               "theme": {
-               "type": "string",
-               "enum": [
-                "gray",
-                "red"
-               ]
+                "type": "string",
+                "enum": [
+                  "gray",
+                  "red"
+                ]
               },
               "slot": {
-               "type": "string"
+                "type": "string"
               },
               "slots": {
-               "type": "object"
+                "type": "object"
               },
               "condition": {
-               "type": "object"
+                "type": "object"
               },
               "label": {
-               "type": "string"
+                "type": "string"
               },
               "route": {
-               "anyOf": [
-                {
-                 "type": "string"
-                },
-                {
-                 "type": "object"
-                }
-               ]
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
               },
               "onClick": {
-               "type": "object"
+                "type": "object"
               }
-             },
-             "required": [
+            },
+            "required": [
               "label"
              ]
             },
@@ -737,8 +590,8 @@
               "onClick": {
                 "type": "object"
               }
-             },
-             "required": [
+            },
+            "required": [
               "label",
               "switch"
             ]
@@ -753,29 +606,29 @@
                ]
               },
               "description": {
-               "type": "string"
+                "type": "string"
               },
               "selected": {
-               "type": "boolean"
+                "type": "boolean"
               },
               "disabled": {
-               "type": "boolean"
+                "type": "boolean"
               },
               "theme": {
-               "type": "string",
-               "enum": [
-                "gray",
-                "red"
-               ]
+                "type": "string",
+                "enum": [
+                  "gray",
+                  "red"
+                ]
               },
               "slot": {
-               "type": "string"
+                "type": "string"
               },
               "slots": {
-               "type": "object"
+                "type": "object"
               },
               "condition": {
-               "type": "object"
+                "type": "object"
               },
               "label": {
                 "type": "string"

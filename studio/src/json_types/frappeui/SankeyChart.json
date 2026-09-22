@@ -20,18 +20,35 @@
     "value": {
      "type": "string"
     },
-    "SankeyChartSlots": {
-      "type": "object",
-      "properties": {
-        "tooltip": {
-          "type": "object"
-        },
-        "title-suffix": {
-          "type": "object"
-        },
-        "actions": {
-          "type": "object"
-        }
+    "vertical": {
+     "type": "boolean"
+    },
+    "nodeAlign": {
+     "type": "string",
+     "enum": [
+      "left",
+      "right",
+      "justify"
+     ]
+    },
+    "format": {
+     "type": "object"
+    },
+    "palette": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "sequential",
+        "categorical",
+        "diverging"
+       ]
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       }
      ]
     },
@@ -72,6 +89,9 @@
    "type": "object",
    "properties": {
     "tooltip": {
+     "type": "object"
+    },
+    "title-suffix": {
      "type": "object"
     },
     "actions": {

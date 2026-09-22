@@ -50,6 +50,12 @@
         "optimize": {
           "type": "boolean"
         },
+        "uploadEndpoint": {
+          "type": "string"
+        },
+        "optimize": {
+          "type": "boolean"
+        },
         {
          "type": "number",
          "const": 1

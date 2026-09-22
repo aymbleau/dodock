@@ -114,6 +114,9 @@ const addTabOptions = [
 const sidebarOpen = computed(() => props.store.state.sidebarOpen);
 const composer = ref(null);
 
+const sidebarOpen = computed(() => props.store.state.sidebarOpen);
+const composer = ref(null);
+
 provideComposerHeight(composer);
 let uninstallShortcuts = null;
 onMounted(() => {

@@ -18,9 +18,6 @@ from flow.tests.test_fake_daemon import (
 	turn,
 )
 
-import frappe
-from frappe.tests import IntegrationTestCase
-
 
 class TestSync(IntegrationTestCase):
 	"""The log recorder: the flow server's log rows become Flow Runs and transcript rows."""

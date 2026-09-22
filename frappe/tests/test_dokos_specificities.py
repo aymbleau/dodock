@@ -1491,6 +1491,23 @@ Automation (Auto Repeat)
   generate_separate_documents_for_each_assignee is off, so history silently stopped being
   recorded for ordinary schedules while the marker count still looked nearly right).
   Restored.
+- Auto Repeat's shipped DocPerms grant `System Manager` and nothing else.              -> HERE (TestDokosAutoRepeatRoleFixture)
+  Upstream's auto_repeat.json also grants `Accounts Manager` and `Accounts User`, ERPNext
+  roles Dodock does not ship; a29ac30640 ("Remove Dokos specific roles") stripped them.
+  Re-importing upstream's JSON hands every "Accounts User" full rights on every Auto
+  Repeat (Mode B, untagged, invisible in a Python diff). It bites the other way too:
+  PR #42682's (ft-pr-42682 / MR !11125) new reference-permission tests assert
+  `has_permission("Auto Repeat", "write"/"delete", user=...)` as a *precondition*, which
+  upstream's fixture grants and the fork's does not — both failed on dokos until
+  create_user_without_reference_access() was taught to grant the role explicitly
+  (grant_auto_repeat_access() in test_auto_repeat.py, tagged, dropped again in
+  tearDownClass because every test in that file commits).
+- on_trash() purges the record's `Auto Repeat Log`s (fork-only DocType) with              -> HERE (TestDokosAutoRepeatOnTrashPermissionOrder)
+  `force=True`. PR #42682 added `validate_reference_permission()` as on_trash()'s *first*
+  statement, so a refused delete stops before that purge. The two only coexist safely in
+  that order — a later port that reproduces upstream's on_trash and re-appends the fork's
+  cleanup above the check, or slides the check down next to the unlink it guards, makes a
+  denied delete destroy the auto repeat history first, irrecoverably. Ordering guarded.
 
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in

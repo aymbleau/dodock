@@ -14,6 +14,7 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 )
 from frappe.core.doctype.communication.mixins import ToDo
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+from frappe.permissions import reset_perms
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
@@ -43,6 +44,10 @@ def tomorrow():
 	return getdate(add_days(today(), 1))
 
 
+# @dokos: see grant_auto_repeat_access() — the fork ships no ERPNext role on Auto Repeat.
+REFERENCE_TEST_ROLE = "Accounts User"
+
+
 class TestAutoRepeat(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -54,6 +59,11 @@ class TestAutoRepeat(IntegrationTestCase):
 	def tearDownClass(cls):
 		frappe.db.delete("Access Log")  # @dokos: causes issues in access log tests if not deleted
 		frappe.db.delete("DocShare")  # @dokos: causes issues in get_permitted_fields
+		# @dokos: grant_auto_repeat_access() adds a Custom DocPerm because the fork ships no
+		# ERPNext roles on Auto Repeat. Every test here commits, so drop it again — a leftover
+		# Custom DocPerm makes the DocType's own DocPerms inert for every later test.
+		reset_perms("Auto Repeat")
+		frappe.db.commit()  # nosemgrep
 		super().tearDownClass()
 
 	def test_daily_auto_repeat(self):
@@ -310,6 +320,70 @@ class TestAutoRepeat(IntegrationTestCase):
 
 		self.assertFalse(frappe.db.get_value("ToDo", todo.name, "auto_repeat"))
 
+	def test_reference_document_write_permission_on_update(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test reference permission", assigned_by="Administrator"
+		).insert()
+		user = create_user_without_reference_access()
+		doc = make_auto_repeat(reference_document=todo.name)
+
+		self.assertTrue(frappe.has_permission("Auto Repeat", "write", doc.name, user=user))
+
+		with set_user(user):
+			doc = frappe.get_doc("Auto Repeat", doc.name)
+			doc.append("assignee", {"user": user})
+			self.assertRaises(frappe.PermissionError, doc.save)
+
+		self.assertFalse(frappe.db.exists("Auto Repeat User", {"parent": doc.name}))
+
+	def test_reference_document_write_permission_on_delete(self):
+		todo = frappe.get_doc(
+			doctype="ToDo", description="test reference permission", assigned_by="Administrator"
+		).insert()
+		user = create_user_without_reference_access()
+		doc = make_auto_repeat(reference_document=todo.name)
+
+		self.assertTrue(frappe.has_permission("Auto Repeat", "delete", doc.name, user=user))
+
+		with set_user(user):
+			self.assertRaises(frappe.PermissionError, frappe.delete_doc, "Auto Repeat", doc.name)
+
+		self.assertTrue(frappe.db.exists("Auto Repeat", doc.name))
+
+	def test_reference_write_permission_does_not_lock_out_the_reference_owner(self):
+		"""The check on every save/delete must not cost a user who *can* write the reference.
+
+		validate_reference_permission() went from "only when the reference changes" to "on
+		every save", and on_trash() gained it outright. Pair the two denial tests above with
+		the baseline they must leave untouched, so a future tightening cannot quietly make
+		the ordinary path unreachable.
+		"""
+		user = create_user_without_reference_access()
+		# ToDo.has_permission() falls back to allocated_to / assigned_by / owner; `owner` is
+		# always overwritten with the session user on insert, so hand the reference over
+		# through assigned_by.
+		todo = frappe.get_doc(
+			doctype="ToDo",
+			description="test reference permission — writable by the auto repeat editor",
+			assigned_by=user,
+		).insert(ignore_permissions=True)
+		doc = make_auto_repeat(reference_document=todo.name)
+		# set_user() has no finally, so a failure below would otherwise leak the session user
+		# into every later test in this class.
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		with set_user(user):
+			self.assertTrue(frappe.has_permission("ToDo", "write", todo.name))
+
+			doc = frappe.get_doc("Auto Repeat", doc.name)
+			doc.append("assignee", {"user": user})
+			doc.save()
+			self.assertTrue(frappe.db.exists("Auto Repeat User", {"parent": doc.name}))
+
+			frappe.delete_doc("Auto Repeat", doc.name)
+
+		self.assertFalse(frappe.db.exists("Auto Repeat", doc.name))
+
 	def test_deleted_reference_does_not_stop_the_scheduler(self):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test reference permission", assigned_by="Administrator"
@@ -462,25 +536,45 @@ def make_auto_repeat(**args):
 
 
 def create_user_without_reference_access():
-	"""Return a user who can create an Auto Repeat but cannot access another user's ToDo."""
+	"""Return a user who can write and delete an Auto Repeat but cannot access another user's ToDo."""
 	email = "test_auto_repeat_reference@example.com"
 	if not frappe.db.exists("User", email):
 		# @dokos: this fork strips ERPNext-style roles out of the shipped fixtures, so
 		# "Accounts User" does not exist on a fresh site; create it instead of relying on
 		# upstream's. Any non-System-Manager role does — ToDo.has_permission() falls back to
 		# the owner/allocated_to/assigned_by check for it, which is what these tests need.
-		if not frappe.db.exists("Role", "Accounts User"):
-			frappe.get_doc({"doctype": "Role", "role_name": "Accounts User"}).insert()
+		if not frappe.db.exists("Role", REFERENCE_TEST_ROLE):
+			frappe.get_doc({"doctype": "Role", "role_name": REFERENCE_TEST_ROLE}).insert()
 		frappe.get_doc(
 			doctype="User",
 			email=email,
 			first_name="Auto Repeat Reference",
 			send_welcome_email=0,
-			roles=[{"role": "Accounts User"}],
+			roles=[{"role": REFERENCE_TEST_ROLE}],
 		).insert(ignore_permissions=True)
 		frappe.clear_cache(user=email)
 
+	grant_auto_repeat_access(REFERENCE_TEST_ROLE)  # @dokos
 	return email
+
+
+# @dokos: upstream's auto_repeat.json grants Accounts Manager and Accounts User full rights on
+# Auto Repeat; a29ac30640 ("fix: Remove Dokos specific roles") stripped every ERPNext role out of
+# the framework's fixtures, so the fork's Auto Repeat is System-Manager-only. The reference
+# permission tests need a user who *can* write and delete the Auto Repeat itself and is still
+# stopped by the reference document check — without this grant their `has_permission("Auto
+# Repeat", ...)` preconditions are False on dokos and the tests fail. System Manager cannot
+# stand in: ToDo.has_permission() short-circuits for it, so the reference would be writable too.
+def grant_auto_repeat_access(role):
+	from frappe.permissions import add_permission, update_permission_property
+
+	if frappe.db.exists("Custom DocPerm", {"parent": "Auto Repeat", "role": role, "permlevel": 0}):
+		return
+
+	add_permission("Auto Repeat", role, 0, ptype="read")
+	for ptype in ("create", "write", "delete"):
+		update_permission_property("Auto Repeat", role, 0, ptype, 1)
+	frappe.clear_cache(doctype="Auto Repeat")
 
 
 def create_submittable_doctype(doctype, submit_perms=1):

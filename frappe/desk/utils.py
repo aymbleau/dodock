@@ -58,15 +58,16 @@ def is_item_allowed(name, item_type, ctx):
 	`restricted_doctypes`, `restricted_pages`) — in practice a
 	`frappe.desk.desk_views.DeskViews` instance.
 	"""
+	item_type = item_type.lower()
+
+	# Asked of everyone, Administrator included, because it is not only a permission question: a
+	# row can name a workspace that no longer exists, and `allowed_workspaces` is the list of pages
+	# there are. A row naming a deleted page used to render for Administrator as a link to nothing.
+	if item_type == "workspace":
+		return name in (ctx.allowed_workspaces or [])
+
 	if frappe.session.user == "Administrator":
 		return True
-
-	# An item with no link type points at nothing, so there is nothing to grant: deny rather than
-	# raise. Callers that render decorative items (spacers, section breaks) must not ask at all.
-	if not item_type:
-		return False
-
-	item_type = item_type.lower()
 
 	if item_type == "doctype":
 		try:
@@ -88,8 +89,6 @@ def is_item_allowed(name, item_type, ctx):
 		return name in (ctx.allowed_dashboards or [])
 	if item_type in ("help", "url"):
 		return True
-	if item_type == "workspace":
-		return name in (ctx.allowed_workspaces or [])
 
 	return False
 

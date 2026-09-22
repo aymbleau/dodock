@@ -5111,6 +5111,7 @@
  "Simultaneous Sessions": "Sessions Simultanées",
  "Single DocType {0} cannot be fetched in bulk.": "Le DocType unique {0} ne peut pas être récupéré en masse.",
  "Single DocTypes cannot be customized.": "Les types de documents simples ne peuvent pas être personnalisés",
+ "Single DocTypes cannot be renamed": "Les types de documents simples ne peuvent pas être renommés",
  "Single Thread": "Fil unique",
  "Single Types have only one record no tables associated. Values are stored in tabSingles": "Les types de document uniques ont un seul enregistrement et aucune table associée. Les valeurs sont stockées dans la table tabSingles.",
  "Site": "Site",

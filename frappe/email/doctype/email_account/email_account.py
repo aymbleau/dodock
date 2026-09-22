@@ -538,6 +538,9 @@ class EmailAccount(Document):
 			return doc
 
 		if _raise_error:
+			# @dokos: the fork's own navigation path, not upstream's "Tools > Email Account" --
+			# that menu does not exist in Dokos, and frappe/locale/fr.po is keyed on this exact
+			# msgid. Reverting the wording to upstream's silently drops the French translation.
 			frappe.throw(
 				_(
 					"Please setup default outgoing Email Account from Administration > Settings > Email Account"

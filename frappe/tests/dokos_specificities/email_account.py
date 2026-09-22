@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — Email Account (per-folder IMAP sync).
+"""Dokos regression guards — Email Account (per-folder IMAP sync, outgoing lookup).
 
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
@@ -12,8 +12,10 @@ clobbered file disappears with the behaviour it was meant to protect.
 """
 
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
+from frappe import _
 from frappe.email.doctype.email_account import email_account as email_account_module
 from frappe.email.doctype.email_account.email_account import EmailAccount, get_max_email_uid
 from frappe.email.receive import InboundMail
@@ -130,3 +132,60 @@ class TestDokosInboundMailCrossFolderRelink(FrappeTestCase):
 
 		self.assertEqual(communication.reference_doctype, "ToDo")
 		self.assertTrue(frappe.db.exists("ToDo", communication.reference_name))
+
+
+#: The fork's wording for "there is no outgoing account", and upstream's, which every other
+#: locale shipped in this repo is still keyed on.
+DOKOS_NO_OUTGOING_ACCOUNT = (
+	"Please setup default outgoing Email Account from Administration > Settings > Email Account"
+)
+UPSTREAM_NO_OUTGOING_ACCOUNT = "Please setup default outgoing Email Account from Tools > Email Account"
+
+
+class TestDokosOutgoingAccountErrorMessage(FrappeTestCase):
+	"""@dokos: the "no outgoing account" error names Dokos' menu path, and fr.po is keyed on it.
+
+	``EmailAccount.find_outgoing(_raise_error=True)`` is the single place the framework tells a
+	user their site cannot send mail. Upstream sends them to "Tools > Email Account" — a menu
+	Dokos does not have; the fork rewrote the sentence to "Administration > Settings > Email
+	Account" and ``frappe/locale/fr.po`` carries the translation for *that* msgid only (every
+	other locale shipped in the repo still has upstream's, untouched since the fork diverged).
+
+	The specificity carries no marker and sits in the trailing context of the hunk every port
+	of this function lands on — ft-pr-43032 (frappe#43032, the outgoing-account cache rewrite)
+	rewrote the three ``return`` statements immediately above it. A port that resolves a
+	conflict in upstream's favour here changes nothing that compiles or throws differently: the
+	French translation simply stops resolving and the sentence starts naming a menu that is not
+	there. Pure mode B, which is why the guard asserts the *raised* message rather than the
+	source line.
+	"""
+
+	def raise_without_any_outgoing_account(self):
+		# a fresh match_by_email so the frappe.local cache cannot answer, and no default to
+		# fall back on -- the two ways find_outgoing() reaches its _raise_error branch
+		with patch.object(EmailAccount, "find_default_outgoing", return_value=None):
+			EmailAccount.find_outgoing(
+				match_by_email=f"{frappe.generate_hash()}@example.com", _raise_error=True
+			)
+
+	def test_the_error_names_the_dokos_navigation_path(self):
+		with self.assertRaises(frappe.OutgoingEmailError) as raised:
+			self.raise_without_any_outgoing_account()
+
+		# compared through _() so the assertion holds whatever the site language is: what is
+		# pinned is *which msgid* the code passes, not the rendered sentence
+		self.assertEqual(str(raised.exception), _(DOKOS_NO_OUTGOING_ACCOUNT))
+		self.assertNotEqual(str(raised.exception), _(UPSTREAM_NO_OUTGOING_ACCOUNT))
+
+	def test_the_french_catalog_translates_the_msgid_the_code_raises(self):
+		"""The code and fr.po have to name the same sentence; neither file can say so alone."""
+		catalog = Path(frappe.get_app_path("frappe", "locale", "fr.po")).read_text(encoding="utf-8")
+
+		header = f'msgid "{DOKOS_NO_OUTGOING_ACCOUNT}"\nmsgstr "'
+		self.assertIn(
+			header,
+			catalog,
+			"fr.po no longer translates the sentence find_outgoing() raises -- the fork wording "
+			"was probably reverted to upstream's on one side only",
+		)
+		self.assertTrue(catalog.split(header, 1)[1].split('"', 1)[0], "the French translation is empty")

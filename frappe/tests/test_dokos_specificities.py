@@ -666,6 +666,25 @@ Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat lo
   (list and single). The `# @dokos` marker on the single-document branch was dropped by
   the #42609 backport (dokos/dodock!10876) while the list branch kept it, so half the
   fork's Auto Repeat Log rows stopped being written.
+
+OAuth grant types (fork-only machine-to-machine client_credentials grant)
+- OAuthWebRequestValidator.validate_grant_type() accepts "client_credentials" (`# @dokos`,  -> HERE
+  for the Dokops Bridge Proxy): it verifies the client secret itself with                       (TestDokosOAuthClientCredentialsGrant)
+  hmac.compare_digest — the fork's authenticate_client only *loads* the client without
+  proving secret possession — and binds request.user to the OAuth Client's service user.
+  Upstream has no such branch, so every upstream port that rewrites the method's single
+  `return grant_type in [...]` statement is written against a body that is one line long
+  and takes the whole @dokos block with it. The ROPC-removal backport (#43126,
+  dokos/dodock!11145) rewrote exactly that return statement; the block survived there, but
+  nothing in frappe's own suite would have caught it if it had not — the only coverage was
+  in a *different* app (dokops/bridge_proxy/tests/test_bridge_proxy.py), which frappe CI
+  never runs.
+- validate_user() rejects unconditionally: the Resource Owner Password Credentials Grant     -> HERE
+  is not supported (#43126). oauthlib's ROPC handler calls validate_user *before*                (TestDokosOAuthClientCredentialsGrant)
+  validate_grant_type, so dropping "password" from the allowed list alone is not enough —
+  without the stub, oauthlib's base RequestValidator raises NotImplementedError (500)
+  instead of a clean 400 invalid_grant. The client_credentials grant is unaffected:
+  oauthlib's ClientCredentialsGrant never calls validate_user.
 """
 
 import inspect
@@ -4750,3 +4769,112 @@ class TestDokosPageToolbar(FrappeTestCase):
 			6,
 			"@dokos markers dropped from page.js — the next port will silently remove the customizations.",
 		)
+
+
+class TestDokosOAuthClientCredentialsGrant(FrappeTestCase):
+	"""@dokos: the machine-to-machine client_credentials grant survives OAuth ports.
+
+	`OAuthWebRequestValidator.validate_grant_type()` is a one-statement method upstream
+	(`return grant_type in [...]`), so any upstream port that touches it rewrites the whole
+	body — and the fork's `# @dokos` client_credentials branch sits right above that return.
+	The ROPC-removal backport (#43126, dokos/dodock!11145) rewrote exactly that statement.
+	The only coverage for the branch lived in another app (dokops), which frappe CI never
+	runs; this pins it inside frappe itself.
+	"""
+
+	def _request(self, client_secret, sent_secret, user="Administrator"):
+		from oauthlib.common import Request
+
+		request = Request("http://localhost/api/method/frappe.integrations.oauth2.get_token")
+		request.client = {"client_secret": client_secret, "user": user}
+		request.client_secret = sent_secret
+		request.body = {}
+		return request
+
+	def _validator(self):
+		from frappe.oauth import OAuthWebRequestValidator
+
+		return OAuthWebRequestValidator()
+
+	def test_client_credentials_is_accepted_and_binds_the_service_user(self):
+		request = self._request("s3cret", "s3cret")
+		self.assertTrue(
+			self._validator().validate_grant_type(None, "client_credentials", request.client, request),
+			"@dokos: the client_credentials grant used by the Dokops Bridge Proxy was dropped "
+			"from validate_grant_type().",
+		)
+		self.assertEqual(
+			request.user,
+			"Administrator",
+			"@dokos: the issued token must be bound to the OAuth Client's configured service user.",
+		)
+
+	def test_client_credentials_verifies_the_secret_itself(self):
+		# authenticate_client() only loads the client without proving secret possession,
+		# so this branch is the only place the secret is checked for this grant.
+		validator = self._validator()
+		for label, client_secret, sent_secret in (
+			("wrong secret", "s3cret", "wrong-secret"),
+			("no secret sent", "s3cret", None),
+			("client has no secret", None, "s3cret"),
+		):
+			with self.subTest(label):
+				request = self._request(client_secret, sent_secret)
+				self.assertFalse(
+					validator.validate_grant_type(None, "client_credentials", request.client, request),
+					f"@dokos: client_credentials must reject '{label}' — authenticate_client() "
+					"does not prove secret possession.",
+				)
+
+	def test_client_credentials_requires_a_service_user_on_the_client(self):
+		request = self._request("s3cret", "s3cret", user=None)
+		self.assertFalse(
+			self._validator().validate_grant_type(None, "client_credentials", request.client, request),
+			"@dokos: a client with no service user must not get a token bound to nobody.",
+		)
+
+	def test_authorization_code_and_refresh_token_stay_allowed(self):
+		validator = self._validator()
+		for grant_type in ("authorization_code", "refresh_token"):
+			with self.subTest(grant_type):
+				request = self._request("s3cret", None)
+				self.assertTrue(validator.validate_grant_type(None, grant_type, request.client, request))
+
+	def test_resource_owner_password_credentials_grant_is_rejected(self):
+		# Upstream #43126 removed "password" from the allowed grant types.
+		validator = self._validator()
+		request = self._request("s3cret", None)
+		self.assertFalse(validator.validate_grant_type(None, "password", request.client, request))
+
+		# oauthlib's ROPC handler calls validate_user BEFORE validate_grant_type, so the
+		# stub must exist and return False — the base RequestValidator raises
+		# NotImplementedError (500) instead of a clean 400 invalid_grant.
+		self.assertFalse(
+			validator.validate_user("Administrator", "admin", request.client, request),
+			"validate_user() must reject: the Resource Owner Password Credentials Grant "
+			"is not supported (#43126).",
+		)
+
+	def test_client_credentials_grant_never_reaches_validate_user(self):
+		# The blanket `validate_user -> False` above must not be able to break the @dokos
+		# grant. oauthlib's ClientCredentialsGrant does not call validate_user at all.
+		from oauthlib.oauth2.rfc6749.grant_types import ClientCredentialsGrant
+
+		self.assertNotIn(
+			"validate_user",
+			inspect.getsource(ClientCredentialsGrant),
+			"oauthlib's ClientCredentialsGrant now calls validate_user() — the @dokos "
+			"machine-to-machine grant would be rejected by the ROPC stub.",
+		)
+
+	def test_the_dokos_marker_is_kept(self):
+		from frappe import oauth
+
+		source = inspect.getsource(oauth.OAuthWebRequestValidator.validate_grant_type)
+		self.assertIn(
+			"@dokos",
+			source,
+			"@dokos marker dropped from validate_grant_type() — the next port will silently "
+			"remove the client_credentials branch.",
+		)
+		self.assertIn("hmac.compare_digest", source)

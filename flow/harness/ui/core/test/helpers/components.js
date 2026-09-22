@@ -93,6 +93,7 @@ const components = new Set([
 	"ThoughtStep.vue",
 	"SubagentView.vue",
 	"TranscriptDialog.vue",
+	"WorkspacePanel.vue",
 ]);
 const compiled = new Map();
 

@@ -100,6 +100,20 @@ Desk UI
   The workspace-rail port #40829 deleted both blocks but kept the
   `this.setup_desk_icon_handler()` call in `update()` -> TypeError on every route change.
   Restored; guarded as a pair so the call site cannot outlive its method again.
+- The desktop launchpad overlay (public/js/frappe/ui/desktop/desktop.js, fork-only) is the   -> HERE (TestDokosLaunchpad
+  *second* consumer of the shared `desktop_icon` tile template, and reads its caption area          DesktopIconTemplate)
+  positionally as `this.icon.get(0).children[1]`. Upstream owns the template but renders it
+  from one place only (frappe/desk/page/desktop/desktop.js, the apps page), so every change
+  to it is compensated there and nowhere else. ft-pr-43147 ("clever tooltips", !11155) is
+  the shape: it stripped the tile's self-contained `data-toggle="tooltip"` /
+  `data-original-title` from `.icon-title` and moved the affordance into a
+  `frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")` call in the apps page's
+  constructor. Nothing throws and no marker is lost (Mode B) — the launchpad simply never
+  gets it back (there the attributes were inert anyway: nothing ever called `.tooltip()` on
+  them, so that port costs the fork no behaviour). Tagged inline + guarded as a pair: the
+  launchpad must keep rendering `desktop_icon`, and `.desktop-icon` must keep exactly
+  `.icon-link` then `.icon-caption` as its two element children, since `children[1]` is a
+  position and not a selector.
 - On a *new* document the form tour is reached through a standalone toolbar action        -> HERE (TestDokosFormTourCustomButton)
   icon: `refresh()` calls `add_form_tour_custom_btn()` from its `__islocal` branch
   (`// @dokos`), because `add_form_tour_menu_btn()` returns early for a local doc and
@@ -1538,7 +1552,9 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
-                          TestDokosBreadcrumbDeskLauncher, TestDokosAttachmentsFolderUpload,
+                          TestDokosBreadcrumbDeskLauncher,
+                          TestDokosLaunchpadDesktopIconTemplate,
+                          TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods
@@ -1662,6 +1678,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosGridRowSpecificities,
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
+	TestDokosLaunchpadDesktopIconTemplate,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosReportDomainFilter,

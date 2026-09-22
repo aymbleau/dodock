@@ -943,6 +943,117 @@ class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
 		)
 
 
+class TestDokosLaunchpadDesktopIconTemplate(FrappeTestCase):
+	"""@dokos: the launchpad renders the shared ``desktop_icon`` template and indexes into it.
+
+	``frappe/public/js/frappe/ui/desktop/desktop.js`` (the desktop launchpad overlay, reached
+	from the house breadcrumb — see :class:`TestDokosBreadcrumbDeskLauncher`) is fork-only:
+	it exists in no upstream frappe. It renders ``frappe.render_template("desktop_icon", ...)``
+	— a template upstream *does* own — and then reads its caption area **positionally**, as
+	``this.icon.get(0).children[1]``.
+
+	That makes the tile template a shared contract with exactly one upstream consumer
+	(``frappe/desk/page/desktop/desktop.js``, the apps page) and one invisible fork consumer.
+	Every upstream change to the template is written, and compensated, against the apps page
+	alone. ft-pr-43147 ("clever tooltips", !11155) is the shape: it stripped the tile's
+	self-contained ``data-toggle="tooltip" data-original-title=...`` from ``.icon-title`` and
+	moved the affordance into a ``frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")``
+	call placed in the apps page's constructor. Nothing throws and no marker is dropped
+	(Mode B) — the second consumer simply never gets the behaviour back.
+
+	Guarded as a pair, because either half alone is vacuous:
+
+	* the launchpad must keep rendering ``desktop_icon`` (if it forks its own template, the
+	  structural guard below is guarding a template nobody reads);
+	* ``.desktop-icon`` must keep exactly ``.icon-link`` then ``.icon-caption`` as its two
+	  element children, because ``children[1]`` is a position, not a selector — inserting or
+	  reordering a child of the tile hands the launchpad the wrong node with no error at all.
+	"""
+
+	# `{% if %}` / `{{ ... }}` / `{%= ... %}` — the template's JS tags, stripped so the rest
+	# parses as HTML. Both branches of an `if` survive, which is what we want: a child added
+	# inside a conditional still counts as a child.
+	TEMPLATE_TAG = re.compile(r"\{[%{].*?[%}]\}", re.S)
+	VOID_TAGS = frozenset(
+		{"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source"}
+	)
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe")) / "public/js"
+		cls.launchpad = (root / "frappe/ui/desktop/desktop.js").read_text(encoding="utf-8")
+		cls.template = (root / "frappe/ui/desktop_icon.html").read_text(encoding="utf-8")
+
+	def _tile_children(self) -> list[tuple[str, str]]:
+		"""The (tag, class) of every element child of the template's root ``.desktop-icon``."""
+		from html.parser import HTMLParser
+
+		void_tags = self.VOID_TAGS
+
+		class TileParser(HTMLParser):
+			def __init__(self):
+				super().__init__(convert_charrefs=True)
+				self.depth = 0
+				self.children: list[tuple[str, str]] = []
+
+			def _record(self, tag, attrs):
+				if self.depth == 1:
+					self.children.append((tag, dict(attrs).get("class", "")))
+
+			def handle_starttag(self, tag, attrs):
+				self._record(tag, attrs)
+				if tag not in void_tags:
+					self.depth += 1
+
+			def handle_startendtag(self, tag, attrs):
+				self._record(tag, attrs)
+
+			def handle_endtag(self, tag):
+				if tag not in void_tags:
+					self.depth -= 1
+
+		parser = TileParser()
+		parser.feed(self.TEMPLATE_TAG.sub("", self.template))
+		return parser.children
+
+	def test_launchpad_renders_the_shared_desktop_icon_template(self):
+		self.assertIn(
+			'frappe.render_template("desktop_icon"',
+			self.launchpad,
+			"@dokos: the launchpad (ui/desktop/desktop.js) must keep rendering the shared "
+			"`desktop_icon` template — it is the fork-only second consumer of the tile that "
+			"frappe/desk/page/desktop/desktop.js also renders.",
+		)
+
+	def test_launchpad_reads_the_caption_positionally(self):
+		self.assertIn(
+			"this.icon.get(0).children[1]",
+			self.launchpad,
+			"@dokos: the launchpad reads `.icon-caption` as the second element child of the "
+			"tile. If that read moves or changes shape, update this guard with it — do not "
+			"drop the guard, the positional contract is what makes the tile fragile.",
+		)
+
+	def test_desktop_icon_tile_keeps_its_two_children_in_order(self):
+		self.assertEqual(
+			[(tag, css) for tag, css in self._tile_children()],
+			[("a", "icon-link"), ("div", "icon-caption")],
+			"@dokos: `.desktop-icon` must keep exactly `.icon-link` then `.icon-caption` as its "
+			"element children. The fork-only launchpad takes its caption area as "
+			"`children[1]` (ui/desktop/desktop.js), so adding or reordering a child of the tile "
+			"silently hands it the wrong node — no error, no dropped marker (Mode B).",
+		)
+
+	def test_launchpad_consumer_is_tagged(self):
+		self.assertIn(
+			"@dokos",
+			self.launchpad,
+			"@dokos marker for the launchpad's use of the shared `desktop_icon` template was "
+			"stripped — the next port of the tile will again compensate only on the apps page.",
+		)
+
+
 class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 	"""@dokos: form-sidebar uploads go to the configurable attachments folder.
 

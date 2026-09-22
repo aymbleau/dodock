@@ -1715,7 +1715,7 @@ class TestTypingValidations(IntegrationTestCase):
 
 
 class TestTBSanitization(IntegrationTestCase):
-	def test_traceback_sanitzation(self):
+	def test_traceback_sanitization(self):
 		handle = io.BufferedWriter(io.BytesIO())
 		try:
 			password = "424242"  # noqa: F841
@@ -1723,7 +1723,8 @@ class TestTBSanitization(IntegrationTestCase):
 			args = frappe._dict(values)  # noqa: F841
 			raise Exception
 		except Exception:
-			traceback = frappe.get_traceback(with_context=True)
+			with patch.dict(frappe.conf, {"developer_mode": 1}):
+				traceback = frappe.get_traceback(with_context=True)
 		finally:
 			handle.close()
 
@@ -1739,7 +1740,8 @@ class TestTBSanitization(IntegrationTestCase):
 			config = frappe._dict({"stripe_secret_key": "sk_live_should_not_leak", "other": "val"})  # noqa: F841
 			raise Exception
 		except Exception:
-			traceback = frappe.get_traceback(with_context=True)
+			with patch.dict(frappe.conf, {"developer_mode": 1}):
+				traceback = frappe.get_traceback(with_context=True)
 
 		self.assertNotIn("super-secret-value", traceback)
 		self.assertNotIn("sk_live_should_not_leak", traceback)
@@ -1750,8 +1752,10 @@ class TestTBSanitization(IntegrationTestCase):
 			PASSWORD = "should_be_masked_now"  # noqa: F841
 			raise Exception
 		except Exception:
-			traceback = frappe.get_traceback(with_context=True)
+			with patch.dict(frappe.conf, {"developer_mode": 1}):
+				traceback = frappe.get_traceback(with_context=True)
 
+		self.assertIn("Traceback with variables", traceback)  # with_context genuinely activated
 		self.assertNotIn("should_be_masked_now", traceback)
 
 	def test_sanitization_masks_session_id(self):
@@ -1759,8 +1763,10 @@ class TestTBSanitization(IntegrationTestCase):
 			sid = "super-secret-session-id"  # noqa: F841
 			raise Exception
 		except Exception:
-			traceback = frappe.get_traceback(with_context=True)
+			with patch.dict(frappe.conf, {"developer_mode": 1}):
+				traceback = frappe.get_traceback(with_context=True)
 
+		self.assertIn("Traceback with variables", traceback)  # with_context genuinely activated
 		self.assertNotIn("super-secret-session-id", traceback)
 
 	def test_sanitization_exact_match_rule_does_not_over_match(self):
@@ -1769,7 +1775,8 @@ class TestTBSanitization(IntegrationTestCase):
 			consider = "should_be_visible"  # noqa: F841
 			raise Exception
 		except Exception:
-			traceback = frappe.get_traceback(with_context=True)
+			with patch.dict(frappe.conf, {"developer_mode": 1}):
+				traceback = frappe.get_traceback(with_context=True)
 
 		self.assertIn("should_be_visible", traceback)
 

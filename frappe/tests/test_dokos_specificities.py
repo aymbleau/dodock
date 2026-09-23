@@ -779,6 +779,10 @@ Notifications (generalized external collaboration webhook + Block Editor)
   field_order context (slack_webhook_url / filters_section / event) on top of the Expedition
   block -- a dangling entry, a duplicated `event`, and the fork's webhook field unrenderable.
   Neither piece carries an @dokos marker of its own, so a marker diff sees nothing.
+  The Email-Template link port #42950 (reverting #42438) repeated both clobbers.
+- notification.js's message_type handler carries the meta's `message` depends_on into the     -> HERE (TestDokosNotificationFormEditorSelect)
+  control it swaps in (# @dokos). replace_field() installs the bare df verbatim, so without it
+  upstream #42950's `!doc.email_template` is lost and Message shows next to an Email Template.
 
 Form dashboard external-link counts (per-doctype field sums)
 - get_external_links() keeps its `summary_fields` param + `base_filters` naming so the       -> HERE (TestDokosExternalLinkSummaryFields)

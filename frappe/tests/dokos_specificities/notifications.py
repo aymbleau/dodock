@@ -622,7 +622,12 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 	called it (``TypeError: ... is not a function`` on opening any Notification, and the
 	``message`` control never becoming the selected editor) — and spliced upstream's
 	``field_order`` context in on top of the Expedition block, leaving ``slack_webhook_url``
-	dangling, ``event`` duplicated and the fork's webhook field unrenderable.
+	dangling, ``event`` duplicated and the fork's webhook field unrenderable. The Email-Template
+	link port (#42950) repeated both clobbers while reverting #42438.
+
+	The ``message_type`` handler also rebuilds ``message`` from a bare df, so it must carry the
+	meta's ``depends_on`` over (``!doc.email_template`` since #42950) — upstream never swaps the
+	control, so its port cannot see that interaction.
 	"""
 
 	@staticmethod
@@ -692,6 +697,26 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 				body,
 				f"@dokos: setup_editor_type_select() must keep {token} — {why}.",
 			)
+
+	def test_message_editor_swap_keeps_the_message_depends_on(self):
+		"""The swapped-in ``message`` control must inherit the meta's ``depends_on``.
+
+		``layout.replace_field()`` installs the df it is given verbatim, so a bare
+		``{label, fieldtype, fieldname}`` drops the JSON's ``depends_on: !doc.email_template``
+		(upstream PR #42950) and the Message stays on the form next to an Email Template.
+		"""
+		source = self._notification_js()
+		body = source[source.index("\tmessage_type(frm) {") :]
+		body = body[: body.index("\n\t},")]
+		self.assertIn(
+			'depends_on: frappe.meta.get_docfield("Notification", "message")?.depends_on',
+			body,
+			"@dokos: the message_type handler rebuilds the `message` control for the selected "
+			"editor — it must carry the meta's depends_on over, or the Message is shown even "
+			"when an Email Template supplies the content.",
+		)
+		message = next(f for f in self._notification_json()["fields"] if f["fieldname"] == "message")
+		self.assertIn("doc.email_template", message.get("depends_on") or "")
 
 	def test_expedition_block_survives_an_upstream_field_order_splice(self):
 		field_order = self._notification_json()["field_order"]

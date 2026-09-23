@@ -159,6 +159,22 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 			}
 		}
 	},
+	// @dokos: the fork's Editor (`message_type`) offers Rich Text / Block Editor on top of
+	// upstream's Markdown / HTML / Plain Text, and the `message_type` trigger swaps the
+	// `message` control accordingly. Channels that cannot carry rich content are pinned to
+	// Markdown and the selector is locked; the trailing trigger is what actually installs
+	// the right editor on refresh and on every channel change. Origin d5961509dd8
+	// ("feat(Notification)!: Add Block Editor and change form"). Upstream has no equivalent,
+	// so a port written against upstream's file drops it while both call sites stay.
+	setup_editor_type_select: function (frm) {
+		if (in_list(["Email", "System Notification"], frm.doc.channel)) {
+			frm.set_df_property("message_type", "read_only", 0);
+		} else if (in_list(["External Collaboration Tool", "SMS"], frm.doc.channel)) {
+			frm.set_value("message_type", "Markdown");
+			frm.set_df_property("message_type", "read_only", 1);
+		}
+		frm.trigger("message_type");
+	},
 };
 
 frappe.ui.form.on("Notification", {
@@ -341,6 +357,10 @@ frappe.ui.form.on("Notification", {
 				label: __("Message"),
 				fieldtype,
 				fieldname: "message",
+				// @dokos: replace_field() swaps in this bare df, so carry the meta's
+				// depends_on over or the Message stays visible next to an Email Template
+				// (upstream PR #42950 hides it with `!doc.email_template`).
+				depends_on: frappe.meta.get_docfield("Notification", "message")?.depends_on,
 			},
 			true
 		);

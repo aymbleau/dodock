@@ -196,6 +196,9 @@ Build / dependency manifest (package.json)
   two things a presence check cannot see, now guarded too: frappe-gantt ^1.2.1 ->
   upstream ^0.6.0 (gantt_view.js loads dist/frappe-gantt.umd.js, 1.x-only) and the
   "esbuild-plugin-vue3/esbuild" resolution.
+  The datatable 1.21.2 bump #43238 clobbered it a third time and also re-added
+  upstream's @sentry/browser, which the fork does not ship (browser Sentry is disabled
+  in boot.py) — now guarded too.
 
 Shared UI package manifest (ui/package.json)
 - ui/package.json stays parseable, keeps every "exports" subpath inside the "exports"    -> HERE (TestDokosUiPackageJson)
@@ -1232,6 +1235,19 @@ class TestDokosPackageJson(FrappeTestCase):
 			f"@dokos: 'frappe-gantt' was downgraded to {spec} — upstream's ^0.6.0 does not "
 			"ship dist/frappe-gantt.umd.js, which gantt_view.js loads by path, so the Gantt "
 			"view breaks. A manifest clobber reverts this silently (the dep is still there).",
+		)
+
+	def test_browser_sentry_not_reintroduced(self):
+		# The fork disables browser-side Sentry (boot.py no longer sends sentry_dsn) and
+		# does not ship the SDK. Upstream's manifest lists "@sentry/browser", so every
+		# wholesale manifest port (#43238 was the latest) silently re-adds the telemetry dep.
+		pkg = self._load_package_json()
+		sentry = sorted(d for d in pkg.get("dependencies", {}) if d.startswith("@sentry/"))
+		self.assertEqual(
+			sentry,
+			[],
+			f"@dokos: {sentry} re-added to package.json — the fork does not ship browser "
+			"Sentry; this means upstream's manifest was pasted over the fork's.",
 		)
 
 

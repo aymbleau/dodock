@@ -89,6 +89,11 @@ class TestDokosPackageJson(FrappeTestCase):
 	``test_highlight_js_not_downgraded`` covers one dep by hand, so ``@popperjs/core``
 	^2.11.8 -> ^2.11.2 and ``qz-tray`` ^2.2.3 -> ^2.0.8 sailed through every guard.
 	``test_fork_range_floors_not_lowered`` generalises the highlight.js check to the whole set.
+
+	Tenth recurrence — the datatable 1.21.2 bump #43225, same cause (10 failures, no new gap).
+	Only the ``frappe-datatable`` 1.21.1 -> 1.21.2 bump plus its ``yarn.lock`` entry was the
+	PR's own change; package.json alone was clobbered, and the range-floor guard added for the
+	ninth recurrence caught the ``@popperjs/core`` / ``qz-tray`` / ``highlight.js`` floors.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

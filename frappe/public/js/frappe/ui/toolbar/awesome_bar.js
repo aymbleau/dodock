@@ -214,6 +214,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		};
 
 		$input.on("focus", open_recent);
+		$input.on("focus", () => frappe.search.frecency.refresh()); // @dokos
 
 		$input.on("awesomplete-open", function (e) {
 			me.autocomplete_open = e.target;
@@ -276,7 +277,10 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 	set_specifics(txt, end_txt) {
 		var me = this;
-		var results = this.build_options(txt);
+		// @dokos: candidates only: these are filtered by type and merged into the results for the
+		// full query, so ranking them against this prefix would score them out of context
+		// — and would rank, mark and trace the same keystroke twice.
+		var results = this.collect_options(txt);
 		results.forEach(function (r) {
 			if (r.type && r.type.toLowerCase().indexOf(end_txt.toLowerCase()) === 0) {
 				me.options.push(r);
@@ -292,6 +296,21 @@ frappe.search.AwesomeBar = class AwesomeBar {
 	}
 
 	build_options(txt) {
+		// @dokos: results are reranked by visit history; matching moved to collect_options
+		const out = this.collect_options(txt);
+
+		// The rerank wants the array sorted by index.
+		frappe.search.frecency.rerank(out);
+		out.forEach(add_history_marker);
+
+		return out.sort(function (a, b) {
+			return b.index - a.index;
+		});
+	}
+
+	// @dokos: split out of build_options, so set_specifics can collect without reranking
+	/** Every result matching `txt`, deduplicated and sorted by match quality. */
+	collect_options(txt) {
 		var options = frappe.search.utils
 			.get_creatables(txt)
 			.concat(
@@ -307,8 +326,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		if (txt.charAt(0) === "#") {
 			options = frappe.tags.utils.get_tags(txt);
 		}
-		var out = this.deduplicate(options);
-		return out.sort(function (a, b) {
+		return this.deduplicate(options).sort(function (a, b) {
 			return b.index - a.index;
 		});
 	}
@@ -493,3 +511,57 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		}
 	}
 };
+
+// @dokos: nothing is promoted silently: a clock marks a result moved up because you open it a lot.
+function add_history_marker(option) {
+	if (!option.boosted_by_history) return;
+
+	const reason = __("Ranked higher because you open this often");
+
+	// --icon-stroke is what .icon paints with, so overriding it here is the only way to
+	// mute the glyph — a text colour class would not reach it.
+	option.label = `${
+		option.label || option.value
+	}<span class="ml-2" style="--icon-stroke: var(--text-muted)" title="${frappe.utils.escape_html(
+		reason
+	)}">${frappe.utils.icon("history", "xs")}</span>`;
+}
+
+function first_route(route) {
+	return Array.isArray(route) ? route[0] : route;
+}
+
+function is_external_url(route) {
+	const first = first_route(route);
+	return (
+		typeof first === "string" && (first.startsWith("https://") || first.startsWith("http://"))
+	);
+}
+
+function is_in_app_path(route) {
+	const first = first_route(route);
+	return typeof first === "string" && first.startsWith("/") && !first.startsWith("//");
+}
+
+function is_desk_path(path) {
+	const pathname = path.split(/[?#]/)[0];
+	return (
+		pathname === "/desk" ||
+		pathname.startsWith("/desk/") ||
+		pathname === "/app" ||
+		pathname.startsWith("/app/")
+	);
+}
+
+function navigate_in_app_path(path, event) {
+	if (is_desk_path(path)) {
+		if (event.ctrlKey || event.metaKey) {
+			frappe.open_in_new_tab = true;
+		}
+		frappe.set_route(path);
+	} else if (event.ctrlKey || event.metaKey) {
+		window.open(path, "_blank");
+	} else {
+		window.location.href = path;
+	}
+}

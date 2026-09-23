@@ -1033,10 +1033,7 @@ Object.assign(frappe.utils, {
 				__("Dashboard")
 			);
 		}
-		// @dokos: Route History records single doctypes, whose route repeats the doctype as
-		// the document name; without this they would all be labelled "Form". The name is
-		// user-supplied and this label is injected as HTML, so it goes through
-		// frappe.utils.bold rather than String.prototype.bold.
+		// @dokos: the label is rendered as HTML, so the user-supplied name must be escaped.
 		if (route[0] === "Form" && route[1]) {
 			const doctype =
 				frappe.search.utils.make_icon("sticky-note") + frappe.utils.bold(__(route[1]));

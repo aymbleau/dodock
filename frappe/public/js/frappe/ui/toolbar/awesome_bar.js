@@ -229,6 +229,10 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			var value = o.text.value;
 			var item = awesomplete.get_item(value);
 
+			// @dokos: remember the pick. Read before the input is cleared below, which is where
+			// the query lives.
+			frappe.search.memory.record($input.val(), value);
+
 			if (item.route_options) {
 				frappe.route_options = item.route_options;
 			}
@@ -299,8 +303,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		// @dokos: results are reranked by visit history; matching moved to collect_options
 		const out = this.collect_options(txt);
 
-		// The rerank wants the array sorted by index.
+		// The rerank wants the array sorted by index; the pin outranks the rerank.
 		frappe.search.frecency.rerank(out);
+		frappe.search.memory.pin(out, txt, this.options); // @dokos
 		out.forEach(add_history_marker);
 
 		return out.sort(function (a, b) {
@@ -365,6 +370,28 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 	set_global_results(global_results, txt) {
 		this.global_results = this.global_results.concat(global_results);
+	}
+
+	fetch_hook_results(txt, seq) {
+		frappe.call({
+			method: "frappe.desk.search.awesomebar_search",
+			args: { txt },
+			callback: (r) => {
+				if (seq !== this._hook_search_seq || !r.message?.length) return;
+				this.options = this.deduplicate(this.options.concat(r.message));
+				// @dokos: hook results arrive after the pin was placed and may score above it.
+				frappe.search.memory.pin(this.options, txt);
+				this.options.sort((a, b) => b.index - a.index);
+				$(this.awesomplete.ul).toggleClass("p-0 m-0", cint(this.options?.length) == 0);
+				this.search_modal
+					.find(".cool-awesomebar-modal-footer")
+					.toggleClass("hide", cint(this.options?.length) == 0);
+				this.awesomplete.options_with_desc = this.create_options_with_descriptions(
+					this.options
+				);
+				this.awesomplete.list = this.options;
+			},
+		});
 	}
 
 	make_global_search(txt) {
@@ -512,11 +539,16 @@ frappe.search.AwesomeBar = class AwesomeBar {
 	}
 };
 
-// @dokos: nothing is promoted silently: a clock marks a result moved up because you open it a lot.
+/**
+ * @dokos: nothing is promoted silently. A pin means "you picked this for this exact
+ * query", a clock means "you open this a lot" — two different reasons deserve two glyphs.
+ */
 function add_history_marker(option) {
 	if (!option.boosted_by_history) return;
 
-	const reason = __("Ranked higher because you open this often");
+	const [icon_name, reason] = option.pinned_for_query
+		? ["pin", __("Ranked higher because you keep picking it for this search")]
+		: ["history", __("Ranked higher because you open this often")];
 
 	// --icon-stroke is what .icon paints with, so overriding it here is the only way to
 	// mute the glyph — a text colour class would not reach it.
@@ -524,7 +556,7 @@ function add_history_marker(option) {
 		option.label || option.value
 	}<span class="ml-2" style="--icon-stroke: var(--text-muted)" title="${frappe.utils.escape_html(
 		reason
-	)}">${frappe.utils.icon("history", "xs")}</span>`;
+	)}">${frappe.utils.icon(icon_name, "xs")}</span>`;
 }
 
 function first_route(route) {

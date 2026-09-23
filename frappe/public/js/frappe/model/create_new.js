@@ -79,6 +79,11 @@ $.extend(frappe.model, {
 		return frappe.router.slug(`new-${doctype}-${frappe.utils.get_random(10)}`);
 	},
 
+	// @dokos: the trailing dash keeps `Quotation` off `Quotation Item` drafts. Mirrored in route_history.py.
+	is_new_name: function (doctype, name) {
+		return Boolean(name) && name.startsWith(frappe.router.slug(`new-${doctype}-`));
+	},
+
 	set_default_values: function (doc, parent_doc) {
 		let doctype = doc.doctype;
 		let docfields = frappe.meta.get_docfields(doctype);

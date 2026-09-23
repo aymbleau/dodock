@@ -1,6 +1,25 @@
 frappe.provide("frappe.search");
 import { fuzzy_match, character_compare_i18n } from "./fuzzy_match.js";
 
+// @dokos: results within this fraction of the best match are ordered by history instead.
+const FRECENCY_BAND = 0.7;
+// fuzzy_match centres scores on 100; a band below it makes almost everything a near-tie.
+const FUZZY_BASE_SCORE = 100;
+// Separates duplicate routes, whose ties Awesomplete's stable sort would keep.
+const RANK_EPSILON = 1e-6;
+
+// @dokos: per-query memory of the awesome bar picks (frappe.search.memory below)
+const MEMORY_KEY = "awesomebar_selections";
+// Digit-only keys would iterate first and break the LRU eviction.
+const MEMORY_KEY_PREFIX = "q:";
+const MEMORY_MAX_QUERIES = 100;
+// One pick is enough to pin; the decay is what makes that safe.
+const MEMORY_MIN_CONFIDENCE = 0.65;
+const MEMORY_HALF_LIFE_DAYS = 14;
+
+// @dokos: scoring key for drafts (visit_key in route_history.py), not a route.
+const NEW_DOCUMENT_KEY_PREFIX = "New/";
+
 frappe.search.utils = {
 	setup_recent: function () {
 		this.recent = JSON.parse(frappe.boot.user.recent || "[]") || [];
@@ -137,15 +156,20 @@ frappe.search.utils = {
 		});
 	},
 	get_frequent_links() {
-		let options = [];
-		frappe.boot.frequently_visited_links.forEach((link) => {
+		// @dokos: ordered by frecency rank instead of the raw visit count
+		const links = frappe.search.frecency
+			.links()
+			.filter((link) => !link.route.startsWith(NEW_DOCUMENT_KEY_PREFIX))
+			.slice(0, 5);
+		// Rank, not score: stays below recent pages (80) and never hits 0, which reads as unset.
+		const options = links.map((link, rank) => {
 			const label = frappe.utils.get_route_label(link.route);
-			options.push({
+			return {
 				route: link.route,
 				label: label,
 				value: label,
-				index: link.count,
-			});
+				index: links.length - rank,
+			};
 		});
 		if (!options.length) {
 			return this.get_recent_pages("");
@@ -427,6 +451,10 @@ frappe.search.utils = {
 					label: __("Open {0} Workspace", [search_result.marked_string || __(title)]),
 					value: __("Open {0} Workspace", [__(title)]),
 					index: level,
+					// @dokos: not `route`, which would bypass onclick through the href and deduplicate.
+					frecency_route: workspace.public
+						? ["Workspaces", name]
+						: ["Workspaces", "private", name],
 					// open the workspace's sidebar and land on its first item; falls back to the
 					// workspace's own route when it has no sidebar items
 					onclick: function () {
@@ -760,6 +788,190 @@ frappe.search.utils = {
 		});
 	},
 	searchable_functions: [],
+};
+
+// @dokos: ranks results by how much and how recently this user visits them
+frappe.search.frecency = {
+	scores: null,
+	refreshed: false,
+
+	links() {
+		return frappe.boot.frequently_visited_links || [];
+	},
+
+	// Boot is cached without expiry, so its scores would never decay.
+	refresh() {
+		if (this.refreshed) return;
+		this.refreshed = true;
+		// Silent: focusing the search box must not pop an error. The next focus retries.
+		frappe
+			.xcall(
+				"frappe.desk.doctype.route_history.route_history.frequently_visited_links",
+				{},
+				"POST",
+				{ silent: true }
+			)
+			.then((links) => {
+				frappe.boot.frequently_visited_links = links;
+				this.load();
+			})
+			.catch((error) => {
+				this.refreshed = false;
+				console.warn("Could not refresh the awesome bar's visit history", error);
+			});
+	},
+
+	// Route History stores "List/Item/List" where options carry ["List", "Item"].
+	route_key(route) {
+		const parts = typeof route === "string" ? route.split("/") : route;
+		const is_list_view = parts[0] === "List" && !["Report", "Inbox"].includes(parts[2]);
+		return (is_list_view ? parts.slice(0, 2) : parts).join("/");
+	},
+
+	load() {
+		this.scores = {};
+		this.links().forEach((link) => {
+			const key = this.route_key(link.route);
+			this.scores[key] = (this.scores[key] || 0) + link.score;
+		});
+		return this.scores;
+	},
+
+	score_of(option) {
+		if (!this.scores) this.load();
+		// "New <doctype>" has no route; its doctype is in `match`.
+		if (option.type === "New") return this.scores[NEW_DOCUMENT_KEY_PREFIX + option.match] || 0;
+		const route = option.frecency_route || option.route;
+		return route ? this.scores[this.route_key(route)] || 0 : 0;
+	},
+
+	// Reorders near-ties only, by swapping their scores: Awesomplete sorts by `index`.
+	rerank(options) {
+		if (!options.length || options[0].index <= 0) return;
+
+		const top_score = options[0].index;
+		const cutoff =
+			top_score > FUZZY_BASE_SCORE
+				? Math.max(top_score * FRECENCY_BAND, FUZZY_BASE_SCORE)
+				: top_score * FRECENCY_BAND;
+		const near_ties = options.filter((option) => option.index >= cutoff);
+		const scores_to_share = near_ties.map((option) => option.index);
+		// Compared by rank: moving past a duplicate score gains no score.
+		const rank_before = new Map(near_ties.map((option, rank) => [option, rank]));
+
+		near_ties
+			.sort((a, b) => this.score_of(b) - this.score_of(a) || b.index - a.index)
+			.forEach((option, rank) => {
+				option.boosted_by_history = rank < rank_before.get(option);
+				option.index = scores_to_share[rank] + (near_ties.length - rank) * RANK_EPSILON;
+			});
+	},
+};
+
+// @dokos: remembers the result picked for a query, on this device only.
+frappe.search.memory = {
+	normalize(query) {
+		return (query || "").trim().toLowerCase().replace(/\s\s+/g, " ");
+	},
+
+	// Per user: a browser profile can be shared.
+	storage_key() {
+		return `${MEMORY_KEY}:${frappe.session.user}`;
+	},
+
+	// recall runs on every keystroke.
+	cache: null,
+
+	load() {
+		if (this.cache) return this.cache;
+		try {
+			this.cache = JSON.parse(localStorage.getItem(this.storage_key())) || {};
+		} catch (e) {
+			// corrupted storage only costs relearning a few picks
+			this.cache = {};
+		}
+		return this.cache;
+	},
+
+	// Laplace-smoothed pick rate, faded by how long the query has gone unused.
+	confidence(entry) {
+		const weight = this.fade(entry);
+		return (entry.hits * weight + 1) / ((entry.hits + entry.misses) * weight + 2);
+	},
+
+	fade(entry) {
+		const idle_days = entry.last_used
+			? (Date.now() - entry.last_used) / (24 * 60 * 60 * 1000)
+			: 0;
+		return 0.5 ** (idle_days / MEMORY_HALF_LIFE_DAYS);
+	},
+
+	record(query, value) {
+		const normalized_query = this.normalize(query);
+		if (normalized_query.length < 2) return;
+
+		const memory = this.load();
+		const stored_key = MEMORY_KEY_PREFIX + normalized_query;
+		const entry = memory[stored_key];
+		let updated;
+
+		// Faded first: the write resets last_used, which would revive an expired pin.
+		const weight = entry ? this.fade(entry) : 1;
+		const hits = entry ? entry.hits * weight : 0;
+		const misses = entry ? entry.misses * weight : 0;
+
+		if (!entry || (entry.value !== value && misses + 1 >= hits)) {
+			updated = { value: value, hits: 1, misses: 0 };
+		} else if (entry.value === value) {
+			updated = { value: value, hits: hits + 1, misses: misses };
+		} else {
+			updated = { value: entry.value, hits: hits, misses: misses + 1 };
+		}
+
+		// Reinserted so the eviction below drops the least recently used query.
+		delete memory[stored_key];
+		memory[stored_key] = { ...updated, last_used: Date.now() };
+
+		const queries = Object.keys(memory);
+		if (queries.length > MEMORY_MAX_QUERIES) delete memory[queries[0]];
+
+		try {
+			localStorage.setItem(this.storage_key(), JSON.stringify(memory));
+		} catch (e) {
+			// storage full or disabled: the boost is optional
+		}
+	},
+
+	recall(query) {
+		const normalized_query = this.normalize(query);
+		const memory = this.load();
+
+		// Longest trusted prefix: picks are usually recorded on a shorter query.
+		for (let length = normalized_query.length; length >= 2; length--) {
+			const entry = memory[MEMORY_KEY_PREFIX + normalized_query.slice(0, length)];
+			if (entry && this.confidence(entry) > MEMORY_MIN_CONFIDENCE) {
+				return entry.value;
+			}
+		}
+		return null;
+	},
+
+	// `rivals` are results already on the list, like "Search for …".
+	pin(options, query, rivals = []) {
+		const remembered = this.recall(query);
+		if (!remembered) return;
+
+		// Every copy: deduplicate keeps one per source for options with a description.
+		const pinned = options.filter((option) => option.value === remembered);
+		if (!pinned.length) return;
+
+		const top_index = Math.max(...options.concat(rivals).map((option) => option.index)) + 1;
+		pinned.forEach((option) => {
+			option.index = top_index;
+			option.boosted_by_history = true;
+			option.pinned_for_query = true;
+		});
+	},
 };
 
 /** Closes the navbar Awesome Bar modal. */

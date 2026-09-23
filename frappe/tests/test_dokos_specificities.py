@@ -323,6 +323,15 @@ Desk UI / Setup Wizard
   dropping `email=` from the enqueue and reading `args.lang` instead of `args.language`
   (origin 372bfd3549) -> both restored, guarded by test_update_global_settings_forwards_email_and_language.
 
+Telemetry
+- Desk save/discard emit no telemetry: savedocs()/cancel()/discard() in                   -> HERE (TestDokosDeskSaveEmitsNoTelemetry)
+  frappe/desk/form/save.py carry no capture_doc() call (Dodock removed telemetry,
+  c40199a13f / a38e7af111). Untagged absence, so a save.py re-sync restores it silently;
+  the JSON-body port did (NameError on every save, fixed in 0cc4e20cdf). The legacy
+  frappe/utils/telemetry.py no-op stub is shadowed by the frappe/utils/telemetry/ package,
+  so it protects nothing. The app-attribution port frappe#43226 only changes which app
+  capture_doc() reports and is harmless while nothing calls it.
+
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
   commented out (`# @dokos`) — they are Frappe Cloud / marketplace features absent from
@@ -1570,6 +1579,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
+                          TestDokosDeskSaveEmitsNoTelemetry,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
                           TestDokosOutOfRangeIntSerialization,
@@ -1705,6 +1715,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosDashboardClearsSidebarBase,
+	TestDokosDeskSaveEmitsNoTelemetry,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
@@ -1814,6 +1825,7 @@ __all__ = [
 	"TestDokosCoverPages",
 	"TestDokosCurrencyPrecisionFloatFallback",
 	"TestDokosDashboardClearsSidebarBase",
+	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",

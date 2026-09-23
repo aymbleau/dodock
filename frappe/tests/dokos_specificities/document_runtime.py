@@ -920,3 +920,59 @@ class TestDokosDocumentGetTags(FrappeTestCase):
 	def test_untagged_document_returns_empty_list(self):
 		doc = self._todo_with_tags("")
 		self.assertEqual(doc.get_tags(), [])
+
+
+class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
+	"""@dokos: saving or discarding a document from the desk must not emit telemetry.
+
+	Dodock removed telemetry system-wide (c40199a13f, a38e7af111). Upstream's
+	``frappe/desk/form/save.py`` calls ``capture_doc(doc, action)`` from ``savedocs``,
+	``cancel`` and ``discard``; the fork drops those calls and the import. Nothing marks the
+	absence with ``@dokos`` — there is no line left to tag — so a re-sync of ``save.py``
+	restores the call and every upstream test stays green (Mode B). It already happened
+	once: the JSON-body port re-added ``capture_doc(doc, action)`` without its import, and
+	every desk save raised ``NameError`` until 0cc4e20cdf dropped it again.
+
+	The legacy ``frappe/utils/telemetry.py`` no-op stub is *not* a safety net: the
+	``frappe/utils/telemetry/`` package shadows it, so ``frappe.utils.telemetry.capture_doc``
+	is the live upstream implementation (which frappe#43226 now attributes to the doctype's
+	app). The only thing keeping desk saves silent is that ``save.py`` never calls it.
+	"""
+
+	def setUp(self):
+		from unittest.mock import patch
+
+		# Make capture_doc's young-site gate pass so a re-wired call reaches capture().
+		for target, value in (("site_age", 1), ("capture", None)):
+			patcher = patch(f"frappe.utils.telemetry.{target}", return_value=value)
+			self.addCleanup(patcher.stop)
+			setattr(self, target, patcher.start())
+		frappe.response.setdefault("docs", [])
+
+	def _assert_no_capture(self, action):
+		self.assertFalse(
+			self.capture.called,
+			f"@dokos: frappe.desk.form.save must not emit telemetry on {action} — Dodock "
+			f"removed telemetry; drop the upstream capture_doc() call when porting save.py.",
+		)
+
+	def test_savedocs_emits_no_telemetry(self):
+		from frappe.desk.form.save import savedocs
+
+		savedocs({"doctype": "ToDo", "description": "dokos telemetry guard"}, "Save")
+		name = frappe.response.docs[-1]["name"]
+		self.addCleanup(frappe.delete_doc, "ToDo", name, force=True, ignore_permissions=True)
+		self._assert_no_capture("insert")
+
+		doc = frappe.get_doc("ToDo", name).as_dict()
+		doc["description"] = "dokos telemetry guard (edited)"
+		savedocs(doc, "Save")
+		self._assert_no_capture("update")
+
+	def test_discard_emits_no_telemetry(self):
+		from frappe.desk.form.save import discard
+
+		doc = frappe.get_doc({"doctype": "ToDo", "description": "dokos telemetry guard"}).insert()
+		self.addCleanup(frappe.delete_doc, "ToDo", doc.name, force=True, ignore_permissions=True)
+		discard("ToDo", doc.name)
+		self._assert_no_capture("discard")

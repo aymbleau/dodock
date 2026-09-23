@@ -468,3 +468,43 @@ class TestDokosContactPermissions(FrappeTestCase):
 			"@dokos: Contact's `All` role should stay owner-scoped — only the `Desk User` "
 			"row should grant unrestricted access.",
 		)
+
+
+class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
+	"""The *User Doctype Permissions* report must build its columns and rows from one list.
+
+	``get_columns()`` iterates ``get_perm_types()`` (upstream 0630193939: ``PERM_TYPES`` plus
+	every custom ``Permission Type``). The late port of 9855fd045a (a 2025 upstream commit
+	applied as a whole-file snapshot) deleted ``get_perm_types()`` and reverted ``get_data()``
+	to the bare ``PERM_TYPES`` constant, but left the ``get_columns()`` call in place ->
+	``NameError`` on every run of the report (F821 in the ft-pr-43173 diagnostics).
+	"""
+
+	def test_report_runs_and_rows_match_columns(self):
+		from frappe.core.report.user_doctype_permissions.user_doctype_permissions import execute
+
+		columns, data = execute({"user": "Administrator"})
+
+		self.assertTrue(data)
+		self.assertTrue(
+			all(len(row) == len(columns) for row in data),
+			"User Doctype Permissions rows must carry one cell per column.",
+		)
+
+	def test_custom_permission_types_reach_columns_and_rows(self):
+		from unittest.mock import patch
+
+		from frappe.core.report.user_doctype_permissions import user_doctype_permissions as report
+
+		get_all = frappe.get_all
+
+		def fake_get_all(doctype, *args, **kwargs):
+			if doctype == "Permission Type":
+				return ["_dokos_custom_ptype"]
+			return get_all(doctype, *args, **kwargs)
+
+		with patch.object(frappe, "get_all", fake_get_all):
+			columns, data = report.execute({"user": "Administrator"})
+
+		self.assertIn("_dokos_custom_ptype", [c["fieldname"] for c in columns])
+		self.assertTrue(all(len(row) == len(columns) for row in data))

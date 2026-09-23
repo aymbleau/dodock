@@ -1233,6 +1233,12 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   version (Mode A: no marker to grep, nothing throws, `bench migrate` succeeds). Restored all
   six fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
   `select` grants.
+- User Doctype Permissions report: get_columns() and get_data() share get_perm_types()      -> HERE (TestDokosUserDoctype
+  (PERM_TYPES + custom `Permission Type` records, upstream 0630193939). The late port of         PermissionsReportColumns)
+  9855fd045a (2025 upstream commit applied as a whole-file snapshot) deleted the helper and
+  reverted get_data() to bare PERM_TYPES, leaving the get_columns() call -> NameError on
+  every run (surfaced as F821 in the ft-pr-43173 / !11160 diagnostics). Restored upstream's
+  helper; guarded by running the report and checking custom types reach columns and rows.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -1585,7 +1591,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
                           TestDokosSelectGrantPortPreservesFixtures,
-                          TestDokosContactPermissions
+                          TestDokosContactPermissions,
+                          TestDokosUserDoctypePermissionsReportColumns
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect
@@ -1743,6 +1750,7 @@ from frappe.tests.dokos_specificities.permissions import (
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
+	TestDokosUserDoctypePermissionsReportColumns,
 )
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
@@ -1879,6 +1887,7 @@ __all__ = [
 	"TestDokosTreeViewForkMethods",
 	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosUserDoctypePermissionsReportColumns",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",

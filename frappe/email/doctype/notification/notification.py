@@ -17,7 +17,7 @@ from frappe.utils import (
 	add_to_date,
 	cast,
 	cint,
-	is_a_noreply_email_address,
+	get_email_address,
 	now_datetime,
 	nowdate,
 	validate_email_address,
@@ -682,11 +682,15 @@ def get_context(context):
 				if child_field:
 					for d in doc.get(child_field):
 						email_id = d.get(data_field)
+						if email_id == "Administrator":
+							email_id = get_email_address("Administrator")
 						if validate_email_address(email_id):
 							recipients.append(email_id)
 				# field from current doc
 				else:
 					email_ids_value = doc.get(data_field)
+					if email_ids_value == "Administrator":
+						email_ids_value = get_email_address("Administrator")
 					if validate_email_address(email_ids_value):
 						email_ids = email_ids_value.replace(",", "\n")
 						recipients = recipients + email_ids.split("\n")

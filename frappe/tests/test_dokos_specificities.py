@@ -313,6 +313,11 @@ Desk UI / Setup Wizard
   #40036 replaced the method body wholesale with sync_telemetry_preference() while
   leaving the call site in refresh_slides() -> TypeError: this.translate_buttons is
   not a function on every slide refresh, plus lost FR button i18n.
+- setup_wizard.js only calls Slide methods Dodock's slides.js defines, and reads          -> HERE (TestDokosSetupWizardSlideApi)
+  frappe.telemetry null-safely. The telemetry opt-out port #41378 (65accdbc8f) brought
+  upstream's current_slide.set_values() / this.reset_action_button_state() and an
+  unguarded frappe.telemetry.enabled (telemetry.bundle.js is not loaded in Dodock) ->
+  TypeError on every slide build and on Complete Setup; the wizard froze (!11202).
 - set_timezone() also applies the chosen time zone to the initial System Manager           -> HERE (TestDokosSetupWizardTimezone)
   identified by `email` (`# @dokos` block, on top of STANDARD_USERS). The enqueue port
   frappe#40488 reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued
@@ -1571,6 +1576,7 @@ Cypress test tooling
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,
+                          TestDokosSetupWizardSlideApi,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
@@ -1710,6 +1716,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosReportDomainFilter,
+	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosSidebarAlwaysResolvesAShell,
@@ -1893,6 +1900,7 @@ __all__ = [
 	"TestDokosSafeExecNamespace",
 	"TestDokosSchedulerLazyImports",
 	"TestDokosSelectGrantPortPreservesFixtures",
+	"TestDokosSetupWizardSlideApi",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
 	"TestDokosSidebarAlwaysResolvesAShell",

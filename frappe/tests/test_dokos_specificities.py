@@ -392,6 +392,8 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   field with its consuming code left in place, silently losing the view choice (and with it
   the fork's Planning-view sidebar shortcuts — see the ListViewSelect fork surface hotspot)
   for every DocType link on the new sidebar model. Field + propagation restored.
+  ft-pr-43050 then dropped `doc_view` from `field_order` while resolving its `route` insertion
+  (field definition kept), so it is also guarded there.
 - get_app_data()'s "allowed" branch (comment, `dock = get_app_entry_set(app_name)`,           -> HERE (TestDeskViewsDokosSpecificities
   `app_data.append(dict(...))`) must stay indented *inside*                                        in test_boot.py,
   `for app_info in apps or [{}]:` — ft-pr-41636 dedented it one level, so every                    TestDokosAppDataRowIntegrity)

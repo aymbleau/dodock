@@ -859,6 +859,10 @@ Website (knowledge base)
   search port #42984 renamed the loop variable to `search_text` and left the quoting
   line rebinding the outer `text` — dead code, phrase matching silently lost (Mode B).
   Restored on `search_text` + re-tagged `# @dokos`.
+- templates/includes/navbar/dropdown_items.html keeps its Bootstrap 4 tail (d3274e5e61):  -> HERE (TestDokosDropdownItemsNavbarLogin)
+  `navbar_login.html` (nav-item/nav-link), no divider, `only_static` around
+  navbar_right_extension. The navbar-search removal port #43328 took upstream's whole tail
+  (dropdown_login.html + divider) instead of dropping only the navbar_search include.
 
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
@@ -1639,7 +1643,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosInboundMailReloadsAfterAttachments
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
   gettext_extractors.py-> TestDokosGettextExtractors
-  website.py           -> TestDokosHelpArticleSidebarTitle, TestDokosWebSearchPhraseMatch
+  website.py           -> TestDokosHelpArticleSidebarTitle, TestDokosWebSearchPhraseMatch,
+                          TestDokosDropdownItemsNavbarLogin
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -1808,6 +1813,7 @@ from frappe.tests.dokos_specificities.web_form import (
 	TestWebFormModuleImports,
 )
 from frappe.tests.dokos_specificities.website import (
+	TestDokosDropdownItemsNavbarLogin,
 	TestDokosHelpArticleSidebarTitle,
 	TestDokosWebSearchPhraseMatch,
 )
@@ -1857,6 +1863,7 @@ __all__ = [
 	"TestDokosDocumentGetTags",
 	"TestDokosDocumentationLinksPointAtDokos",
 	"TestDokosDraftNameClientRename",
+	"TestDokosDropdownItemsNavbarLogin",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventWebView",

@@ -68,3 +68,33 @@ class TestDokosWebSearchPhraseMatch(FrappeTestCase):
 		self.assertIn('\\"dokos framework\\"', queries[0]["mariadb"])
 		self.assertIn('\\"web site\\"', queries[1]["mariadb"])
 		self.assertNotIn("dokos", queries[1]["mariadb"])
+
+
+class TestDokosDropdownItemsNavbarLogin(FrappeTestCase):
+	"""@dokos: ``templates/includes/navbar/dropdown_items.html`` keeps the Bootstrap 4 tail
+	dodock gave it in d3274e5e61 ("Bootstrap 4 migration"): the right-hand ``navbar-nav``
+	list ends with ``navbar_login.html`` (``nav-item`` / ``nav-link`` markup), no
+	``<li class="divider">``, and ``navbar_right_extension`` wrapped in ``only_static``.
+	The navbar-search removal port (#43328) resolved its conflict by taking upstream's
+	whole tail, swapping in the Bootstrap 3 ``dropdown_login.html`` and a stray divider —
+	Mode B, silent: the template still renders, just with markup the dokos navbar CSS does
+	not style. Upstream only meant to drop the ``navbar_search.html`` include.
+	"""
+
+	def _render(self):
+		import frappe
+
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		return frappe.render_template(
+			"templates/includes/navbar/dropdown_items.html",
+			{"top_bar_items": [], "post_login": [], "hide_login": 0, "only_static": 0},
+		)
+
+	def test_login_uses_bootstrap4_navbar_markup(self):
+		html = self._render()
+		self.assertIn('class="nav-link btn-login-area"', html)
+		self.assertNotIn('<li class="btn-login-area">', html)
+
+	def test_no_divider_in_navbar_list(self):
+		self.assertNotIn('class="divider"', self._render())

@@ -64,6 +64,76 @@ class TestDokosSetupWizardTranslateButtons(FrappeTestCase):
 		)
 
 
+class TestDokosSetupWizardSlideApi(FrappeTestCase):
+	"""@dokos: setup_wizard.js must only call Slide methods that Dodock's slides.js defines.
+
+	The telemetry opt-out port #41378 (65accdbc8f) brought upstream's Slide API into
+	setup_wizard.js: ``this.current_slide.set_values()`` in ``action_on_complete()`` and
+	``this.reset_action_button_state()`` in ``SetupWizardSlide.make()``. Neither exists in
+	Dodock's ``frappe/public/js/frappe/ui/slides.js``, so building a slide threw a TypeError
+	and the wizard froze (fixed in !11202). The same port read ``frappe.telemetry.enabled``
+	although ``telemetry.bundle.js`` is not loaded in Dodock (hooks.py, "@dokos: no
+	telemetry"), which threw on "Complete Setup".
+	"""
+
+	METHOD_DEF = re.compile(r"^\s*(?:async\s+)?(\w+)\s*\([^)]*\)\s*\{", re.MULTILINE)
+
+	@classmethod
+	def _read(cls, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	@classmethod
+	def _code(cls, source):
+		# Drop line comments so commented-out upstream code is not checked.
+		return "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//"))
+
+	@classmethod
+	def _defined_methods(cls, *sources):
+		return {name for source in sources for name in cls.METHOD_DEF.findall(source)}
+
+	def setUp(self):
+		self.wizard = self._code(self._read("desk/page/setup_wizard/setup_wizard.js"))
+		self.slides = self._code(self._read("public/js/frappe/ui/slides.js"))
+
+	def test_current_slide_calls_exist_on_slide(self):
+		slide_methods = self._defined_methods(self.slides)
+		called = set(re.findall(r"\bcurrent_slide\.(\w+)\(", self.wizard))
+		self.assertTrue(called, "No current_slide.<method>() calls found — guard regex is stale.")
+		missing = sorted(called - slide_methods)
+		self.assertFalse(
+			missing,
+			f"@dokos: setup_wizard.js calls current_slide.{missing}() but Dodock's slides.js "
+			"does not define it (upstream Slide API leaked in, see 65accdbc8f). The wizard freezes.",
+		)
+
+	def test_setup_wizard_slide_self_calls_exist(self):
+		start = self.wizard.index("frappe.setup.SetupWizardSlide = class")
+		end = self.wizard.index("\n};", start)
+		slide_class = self.wizard[start:end]
+		known = self._defined_methods(self.slides, slide_class)
+		missing = sorted(set(re.findall(r"\bthis\.(\w+)\(", slide_class)) - known)
+		self.assertFalse(
+			missing,
+			f"@dokos: SetupWizardSlide calls this.{missing}() but neither it nor Dodock's "
+			"frappe.ui.Slide defines it (see 65accdbc8f). Every slide build throws.",
+		)
+
+	def test_telemetry_access_is_null_safe(self):
+		# A direct access is fine only right under a null-safe guard, e.g.
+		# ``if (frappe.telemetry?.enabled ...) { frappe.telemetry.disable(); }``.
+		lines = [line for line in self.wizard.splitlines() if line.strip()]
+		unsafe = [
+			line.strip()
+			for i, line in enumerate(lines)
+			if "frappe.telemetry." in line and not (i and "frappe.telemetry?." in lines[i - 1])
+		]
+		self.assertFalse(
+			unsafe,
+			f"@dokos: setup_wizard.js reads {unsafe} without optional chaining, but "
+			"telemetry.bundle.js is not loaded in Dodock — use frappe.telemetry?.<attr>.",
+		)
+
+
 class TestDokosSetupWizardTimezone(FrappeTestCase):
 	"""@dokos: set_timezone() must also apply the chosen tz to the initial System Manager.
 

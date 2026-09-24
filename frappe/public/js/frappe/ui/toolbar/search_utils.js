@@ -413,16 +413,9 @@ frappe.search.utils = {
 						__("Open {0}", [search_result.marked_string || __(item.label)]),
 					value: __("Open {0}", [__(item.label)]),
 					index: level,
-					// @dokos: not `route`, which would bypass onclick through the href and deduplicate.
-					frecency_route: workspace.public
-						? ["Workspaces", name]
-						: ["Workspaces", "private", name],
-					// open the workspace's sidebar and land on its first item; falls back to the
-					// workspace's own route when it has no sidebar items
-					onclick: function () {
-						frappe.app.sidebar.open_workspace(name);
-					},
-				});
+					icon_data: item,
+				};
+				out.push(ret);
 			}
 		});
 		return out;

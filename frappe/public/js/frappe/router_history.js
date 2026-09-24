@@ -1,5 +1,5 @@
 frappe.route_history_queue = [];
-const routes_to_skip = ["Form", "social", "setup-wizard", "recorder"];
+const routes_to_skip = ["social", "setup-wizard", "recorder"]; // @dokos: Form is decided in is_route_useful
 
 const save_routes = frappe.utils.debounce(() => {
 	if (frappe.session.user === "Guest") return;
@@ -30,10 +30,20 @@ frappe.router.on("change", () => {
 	}
 });
 
+// @dokos: also records desk Pages, singles and drafts, so the awesome bar can rank them
 function is_route_useful(route) {
-	if (!route[1]) {
+	// First, or one-segment pages like "setup-wizard" would slip past it.
+	if (routes_to_skip.includes(route[0])) {
 		return false;
-	} else if ((route[0] === "List" && !route[2]) || routes_to_skip.includes(route[0])) {
+	} else if (!route[1]) {
+		return Boolean(frappe.boot.page_info?.[route[0]]);
+	} else if (route[0] === "Form") {
+		// Not saved documents: one row each would bury everything else.
+		return (
+			(route[1] === route[2] && (frappe.boot.single_types || []).includes(route[1])) ||
+			frappe.model.is_new_name(route[1], route[2])
+		);
+	} else if (route[0] === "List" && !route[2]) {
 		return false;
 	} else {
 		return true;

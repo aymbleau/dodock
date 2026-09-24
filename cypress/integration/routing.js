@@ -39,3 +39,57 @@ describe("SPA Routing", { scrollBehavior: false }, () => {
 		});
 	});
 });
+
+// @dokos: the awesome bar can only rank the destinations Route History records
+describe("Route history", { scrollBehavior: false }, () => {
+	// Not an alias: Cypress clears aliases before each test.
+	let saved_todo;
+
+	before(() => {
+		cy.login();
+		cy.insert_doc("ToDo", { description: "route history" }, true).then((todo) => {
+			saved_todo = todo.name;
+		});
+	});
+
+	function queued_routes(win) {
+		return win.frappe.route_history_queue.map((visit) => visit.route);
+	}
+
+	it("records a desk Page, which is a one-segment route", () => {
+		cy.visit("/desk/backups");
+		cy.window().should((win) => {
+			expect(queued_routes(win)).to.include("backups");
+		});
+	});
+
+	it("records a single, whose Form route repeats the doctype as the document name", () => {
+		cy.visit("/desk/system-settings");
+		cy.window().should((win) => {
+			expect(queued_routes(win)).to.include("Form/System Settings/System Settings");
+		});
+	});
+
+	it("records an unsaved draft", () => {
+		cy.visit("/desk/todo/new");
+		cy.window().should((win) => {
+			const drafts = queued_routes(win).filter((route) =>
+				route.startsWith("Form/ToDo/new-todo-")
+			);
+			expect(drafts).to.have.length.of.at.least(1);
+		});
+	});
+
+	it("leaves saved documents out, so they cannot bury the rest", () => {
+		cy.visit(`/desk/todo/${saved_todo}`);
+		cy.window().its("cur_frm.doc.name").should("eq", saved_todo);
+		// Wait for a later recorded route first: a bare negative assertion passes too early.
+		cy.window().then((win) => win.frappe.set_route("List", "ToDo"));
+		cy.window().should((win) => {
+			expect(queued_routes(win)).to.include("List/ToDo/List");
+		});
+		cy.window().then((win) => {
+			expect(queued_routes(win)).to.not.include(`Form/ToDo/${saved_todo}`);
+		});
+	});
+});

@@ -214,6 +214,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		};
 
 		$input.on("focus", open_recent);
+		$input.on("focus", () => frappe.search.frecency.refresh()); // @dokos
 
 		$input.on("awesomplete-open", function (e) {
 			me.autocomplete_open = e.target;
@@ -227,6 +228,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			var o = e.originalEvent;
 			var value = o.text.value;
 			var item = awesomplete.get_item(value);
+
+			// @dokos: remember the pick, before the input holding the query is cleared below.
+			frappe.search.memory.record($input.val(), value);
 
 			if (item.route_options) {
 				frappe.route_options = item.route_options;
@@ -276,7 +280,8 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 	set_specifics(txt, end_txt) {
 		var me = this;
-		var results = this.build_options(txt);
+		// @dokos: unranked, they are merged into the full query's results, which are ranked there.
+		var results = this.collect_options(txt);
 		results.forEach(function (r) {
 			if (r.type && r.type.toLowerCase().indexOf(end_txt.toLowerCase()) === 0) {
 				me.options.push(r);
@@ -292,6 +297,21 @@ frappe.search.AwesomeBar = class AwesomeBar {
 	}
 
 	build_options(txt) {
+		// @dokos: results are reranked by visit history; matching moved to collect_options
+		const out = this.collect_options(txt);
+
+		// The rerank needs `out` sorted by index; the pin goes after it so it wins.
+		frappe.search.frecency.rerank(out);
+		frappe.search.memory.pin(out, txt, this.options); // @dokos
+		out.forEach(add_history_marker);
+
+		return out.sort(function (a, b) {
+			return b.index - a.index;
+		});
+	}
+
+	// @dokos: split out of build_options, so set_specifics can collect without reranking
+	collect_options(txt) {
 		var options = frappe.search.utils
 			.get_creatables(txt)
 			.concat(
@@ -307,8 +327,7 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		if (txt.charAt(0) === "#") {
 			options = frappe.tags.utils.get_tags(txt);
 		}
-		var out = this.deduplicate(options);
-		return out.sort(function (a, b) {
+		return this.deduplicate(options).sort(function (a, b) {
 			return b.index - a.index;
 		});
 	}
@@ -347,6 +366,28 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 	set_global_results(global_results, txt) {
 		this.global_results = this.global_results.concat(global_results);
+	}
+
+	fetch_hook_results(txt, seq) {
+		frappe.call({
+			method: "frappe.desk.search.awesomebar_search",
+			args: { txt },
+			callback: (r) => {
+				if (seq !== this._hook_search_seq || !r.message?.length) return;
+				this.options = this.deduplicate(this.options.concat(r.message));
+				// @dokos: hook results arrive after the pin was placed and may score above it.
+				frappe.search.memory.pin(this.options, txt);
+				this.options.sort((a, b) => b.index - a.index);
+				$(this.awesomplete.ul).toggleClass("p-0 m-0", cint(this.options?.length) == 0);
+				this.search_modal
+					.find(".cool-awesomebar-modal-footer")
+					.toggleClass("hide", cint(this.options?.length) == 0);
+				this.awesomplete.options_with_desc = this.create_options_with_descriptions(
+					this.options
+				);
+				this.awesomplete.list = this.options;
+			},
+		});
 	}
 
 	make_global_search(txt) {
@@ -493,3 +534,58 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		}
 	}
 };
+
+// @dokos: shows why a result moved up: a pin for a remembered pick, a clock for a frequent page
+function add_history_marker(option) {
+	if (!option.boosted_by_history) return;
+
+	const [icon_name, reason] = option.pinned_for_query
+		? ["pin", __("Ranked higher because you keep picking it for this search")]
+		: ["history", __("Ranked higher because you open this often")];
+
+	// .icon paints with --icon-stroke, which a text colour class would not reach.
+	option.label = `${
+		option.label || option.value
+	}<span class="ml-2" style="--icon-stroke: var(--text-muted)" title="${frappe.utils.escape_html(
+		reason
+	)}">${frappe.utils.icon(icon_name, "xs")}</span>`;
+}
+
+function first_route(route) {
+	return Array.isArray(route) ? route[0] : route;
+}
+
+function is_external_url(route) {
+	const first = first_route(route);
+	return (
+		typeof first === "string" && (first.startsWith("https://") || first.startsWith("http://"))
+	);
+}
+
+function is_in_app_path(route) {
+	const first = first_route(route);
+	return typeof first === "string" && first.startsWith("/") && !first.startsWith("//");
+}
+
+function is_desk_path(path) {
+	const pathname = path.split(/[?#]/)[0];
+	return (
+		pathname === "/desk" ||
+		pathname.startsWith("/desk/") ||
+		pathname === "/app" ||
+		pathname.startsWith("/app/")
+	);
+}
+
+function navigate_in_app_path(path, event) {
+	if (is_desk_path(path)) {
+		if (event.ctrlKey || event.metaKey) {
+			frappe.open_in_new_tab = true;
+		}
+		frappe.set_route(path);
+	} else if (event.ctrlKey || event.metaKey) {
+		window.open(path, "_blank");
+	} else {
+		window.location.href = path;
+	}
+}

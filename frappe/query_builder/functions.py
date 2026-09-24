@@ -186,6 +186,16 @@ class Cast_(Function):
 			return f"AS {type_sql}"
 
 
+# @dokos: Postgres has no DATE(), and sqlite's CAST(x AS DATE) returns the year.
+CalendarDate = ImportMapper(
+	{
+		db_type_is.MARIADB: Date,
+		db_type_is.POSTGRES: lambda value, **kwargs: Cast_(value, "date", **kwargs),
+		db_type_is.SQLITE: Date,
+	}
+)
+
+
 def _aggregate(function, dt, fieldname, filters, **kwargs):
 	return (
 		frappe.qb.get_query(dt, filters=filters, fields=[function(PseudoColumn(fieldname))]).run(**kwargs)[0][

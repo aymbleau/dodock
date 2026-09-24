@@ -348,6 +348,14 @@ Contact Us (public website form)
   upstream line); guarded by asserting the sender's address appears in the queued
   Email Queue message.
 
+Website navbar (dropdown_items.html)
+- templates/includes/navbar/dropdown_items.html ends with navbar_login.html (the avatar    -> HERE (TestDokosNavbarDropdownItems)
+  dropdown shared with navbar_items.html) and keeps navbar_right_extension inside the         + inline {# @dokos #} in the template
+  `only_static` guard. Upstream still ships the legacy tail (`<li class="divider">` +
+  dropdown_login.html). HTML templates carry no marker, so the navbar-search removal port
+  (#43333, dokos/dodock!11216) pasted upstream's whole tail over the fork's while only
+  meaning to drop the navbar_search.html include.
+
 Data protection (GDPR / data retention)
 - Address personal-data fields keep is_personal_identification_data so                -> HERE (TestDokosAddressPIIFields)
   DataRetentionPolicy.get_pii_fields() anonymizes them (origin 731e76a5f4, data
@@ -4894,3 +4902,26 @@ class TestDokosOAuthClientCredentialsGrant(FrappeTestCase):
 			"remove the client_credentials branch.",
 		)
 		self.assertIn("hmac.compare_digest", source)
+
+
+class TestDokosNavbarDropdownItems(FrappeTestCase):
+	"""@dokos: the navbar dropdown template renders the fork's login block, not upstream's.
+
+	Upstream's dropdown_items.html ends with a divider and dropdown_login.html; the fork
+	ends with navbar_login.html, the same avatar dropdown navbar_items.html uses. A port
+	that only meant to remove the navbar search include (#43333) replaced the whole tail.
+	"""
+
+	TEMPLATE = "templates/includes/navbar/dropdown_items.html"
+
+	def test_renders_navbar_login_without_upstream_divider(self):
+		html = frappe.render_template(self.TEMPLATE, {"top_bar_items": [], "post_login": []})
+		self.assertIn('id="website-post-login"', html, "navbar_login.html is no longer included")
+		self.assertNotIn('class="divider"', html, "upstream's divider + dropdown_login.html is back")
+
+	def test_only_static_hides_login(self):
+		html = frappe.render_template(
+			self.TEMPLATE, {"top_bar_items": [], "post_login": [], "only_static": True}
+		)
+		self.assertNotIn("website-post-login", html)
+		self.assertNotIn("btn-login-area", html)

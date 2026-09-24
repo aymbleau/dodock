@@ -1,0 +1,475 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# License: MIT. See LICENSE
+
+# @dokos
+from collections import Counter
+from typing import Any
+
+import frappe
+from frappe import _
+from frappe.utils import now_datetime, validate_email_address
+
+# @dokos
+PUBLIC_STATUSES = ("added", "duplicate", "excluded", "error")
+
+
+# @dokos
+def add_members(
+	email_group: str,
+	candidates: list[str | dict[str, Any]],
+	*,
+	origin: dict[str, Any] | None = None,
+	legal_basis: str | None = None,
+) -> dict[str, Any]:
+	group = get_writable_group(email_group)
+	# @dokos
+	origin = prepare_origin(origin or {"origin_type": "Manual", "active": 1})
+	validate_origin_permission(group.name, origin)
+	if legal_basis and not frappe.db.get_value("Email Legal Basis", legal_basis, "enabled"):
+		frappe.throw(_("The legal basis must be enabled."))
+	results = []
+
+	for candidate in candidates:
+		data = {"email": candidate} if isinstance(candidate, str) else candidate
+		if not data.get("email"):
+			results.append(make_result("error", "", reason=_("An email address is required.")))
+			continue
+		try:
+			results.append(add_member(group, data["email"], origin=origin, legal_basis=legal_basis))
+		except (frappe.ValidationError, frappe.InvalidEmailAddressError, frappe.LinkValidationError) as error:
+			frappe.clear_last_message()
+			results.append(make_result("error", data.get("email") or "", reason=str(error)))
+
+	return make_batch_result(results)
+
+
+# @dokos
+def add_member(group, email: str, *, origin: dict[str, Any], legal_basis: str | None = None) -> dict:
+	normalized_email = normalize_email(email)
+	canonical_email = normalized_email.casefold()
+	member = get_member(group.name, canonical_email)
+	exclusion = get_exclusion(group, canonical_email, member=member, include_inactive=False)
+	if exclusion:
+		return make_result(
+			"excluded", normalized_email, member=member.name if member else None, reason=exclusion
+		)
+
+	if member:
+		return add_origin_to_member(member, normalized_email, origin, legal_basis)
+
+	values = {
+		"doctype": "Email Group Member",
+		"email_group": group.name,
+		"email": normalized_email,
+		"sources": [origin],
+	}
+	if legal_basis:
+		values.update(
+			legal_basis=legal_basis,
+			legal_basis_recorded_on=now_datetime(),
+			legal_basis_source="Explicit",
+		)
+
+	# @dokos
+	savepoint = "email_group_member_add"
+	frappe.db.savepoint(savepoint)
+	try:
+		member = frappe.get_doc(values).insert()
+	# @dokos
+	except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
+		frappe.db.rollback(save_point=savepoint)
+		member = get_member(group.name, canonical_email)
+		if not member:
+			raise
+		return add_origin_to_member(member, normalized_email, origin, legal_basis)
+
+	return make_result("added", normalized_email, member=member.name)
+
+
+# @dokos
+def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | None = None) -> dict:
+	origin_key = get_origin_key(origin)
+	# @dokos
+	existing = next(
+		(
+			source
+			for source in member.sources
+			if (source.origin_key or get_origin_key(source.as_dict())) == origin_key
+		),
+		None,
+	)
+	if existing and existing.active:
+		return make_result("duplicate", email, member=member.name)
+
+	reactivated = bool(existing)
+	if existing:
+		existing.active = 1
+		existing.ended_on = None
+		copy_origin_references(existing, origin)
+	else:
+		member.append("sources", origin)
+
+	if legal_basis:
+		member.legal_basis = legal_basis
+		member.legal_basis_recorded_on = now_datetime()
+		member.legal_basis_source = "Explicit"
+	member.save()
+	# @dokos
+	frappe.get_doc("Email Group", member.email_group).update_total_subscribers()
+	return make_result("added", email, member=member.name, reactivated=reactivated)
+
+
+# @dokos
+def deactivate_origin(
+	email_group: str,
+	*,
+	member_name: str | None = None,
+	email: str | None = None,
+	origin: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+	group = get_writable_group(email_group)
+	origin = origin or {"origin_type": "Manual"}
+	# @dokos
+	origin = prepare_origin(origin)
+	validate_origin_permission(group.name, origin)
+	member = (
+		frappe.get_doc("Email Group Member", member_name)
+		if member_name
+		else get_member(group.name, normalize_email(email or "").casefold())
+	)
+	if not member or member.email_group != group.name:
+		frappe.throw(_("Email group member not found."), frappe.DoesNotExistError)
+
+	origin_key = get_origin_key(origin)
+	# @dokos
+	source = next(
+		(row for row in member.sources if (row.origin_key or get_origin_key(row.as_dict())) == origin_key),
+		None,
+	)
+	if not source or not source.active:
+		return {"member": member.name, "membership_status": member.membership_status, "changed": False}
+
+	source.active = 0
+	source.ended_on = now_datetime()
+	member.save()
+	# @dokos
+	group.update_total_subscribers()
+	return {"member": member.name, "membership_status": member.membership_status, "changed": True}
+
+
+# @dokos
+def synchronize_members(
+	email_group: str,
+	candidates: list[dict[str, Any]],
+	*,
+	origin_type: str,
+	source: str | None = None,
+	reference_doctype: str | None = None,
+) -> dict[str, Any]:
+	get_writable_group(email_group)
+	results = []
+	active_keys = set()
+
+	# @dokos
+	savepoint = "email_group_synchronization"
+	frappe.db.savepoint(savepoint)
+	try:
+		for candidate in candidates:
+			origin = {
+				"origin_type": origin_type,
+				"source": source,
+				"reference_doctype": candidate.get("reference_doctype") or reference_doctype,
+				"reference_name": candidate.get("reference_name"),
+				"contact": candidate.get("contact"),
+				"user": candidate.get("user"),
+				"active": 1,
+			}
+			active_keys.add(get_origin_key(origin))
+			result = add_members(email_group, [candidate], origin=origin)["results"][0]
+			results.append(result)
+			if candidate.get("unsubscribed") and result["status"] in {"added", "duplicate"}:
+				create_opposition(candidate["email"], scope="List", email_group=email_group, source="API")
+	except Exception:
+		frappe.db.rollback(save_point=savepoint)
+		raise
+
+	# @dokos
+	if any(result["status"] == "error" for result in results):
+		frappe.db.rollback(save_point=savepoint)
+		for result in results:
+			if result["status"] == "added":
+				result.update(
+					status="error",
+					member=None,
+					reason=_("The synchronization was rolled back because a candidate failed."),
+					reactivated=False,
+				)
+		return make_batch_result(results)
+
+	deactivate_missing_origins(
+		email_group,
+		origin_type=origin_type,
+		source=source,
+		reference_doctype=reference_doctype,
+		active_keys=active_keys,
+	)
+	return make_batch_result(results)
+
+
+# @dokos
+def deactivate_missing_origins(
+	email_group: str,
+	*,
+	origin_type: str,
+	source: str | None,
+	reference_doctype: str | None,
+	active_keys: set[str],
+):
+	members = frappe.get_all("Email Group Member", filters={"email_group": email_group}, pluck="name")
+	if not members:
+		return
+
+	filters = {"parent": ["in", members], "origin_type": origin_type, "active": 1}
+	if source:
+		filters["source"] = source
+	if reference_doctype:
+		filters["reference_doctype"] = reference_doctype
+
+	changed_members = set()
+	for row in frappe.get_all(
+		"Email Group Member Source", filters=filters, fields=["name", "parent", "origin_key"]
+	):
+		if row.origin_key not in active_keys:
+			frappe.db.set_value(
+				"Email Group Member Source",
+				row.name,
+				{"active": 0, "ended_on": now_datetime()},
+				update_modified=False,
+			)
+			changed_members.add(row.parent)
+
+	for member_name in changed_members:
+		member = frappe.get_doc("Email Group Member", member_name)
+		member.save()
+
+	# @dokos
+	frappe.get_doc("Email Group", email_group).update_total_subscribers()
+
+
+# @dokos
+def create_opposition(
+	email: str,
+	*,
+	scope: str,
+	email_group: str | None = None,
+	email_group_type: str | None = None,
+	source: str = "Manual",
+	reason: str | None = None,
+):
+	normalized_email = normalize_email(email)
+	check_opposition_target_permission(scope, email_group, email_group_type)
+	active_key = "|".join([normalized_email.casefold(), scope, email_group or email_group_type or ""])
+	existing = frappe.db.get_value("Email Group Unsubscribe", {"active_key": active_key}, "name")
+	if existing:
+		return frappe.get_doc("Email Group Unsubscribe", existing)
+
+	doc = frappe.get_doc(
+		{
+			"doctype": "Email Group Unsubscribe",
+			"email": normalized_email,
+			"scope": scope,
+			"email_group": email_group,
+			"email_group_type": email_group_type,
+			"status": "Active",
+			"source": source,
+			"reason": reason,
+		}
+	).insert()
+	refresh_legacy_unsubscribed(normalized_email.casefold())
+	return doc
+
+
+# @dokos
+def revoke_opposition(name: str, reason: str):
+	doc = frappe.get_doc("Email Group Unsubscribe", name)
+	doc.check_permission("write")
+	check_opposition_target_permission(
+		doc.scope, doc.email_group, doc.email_group_type, permission_type="write"
+	)
+	doc.revoke(reason)
+	refresh_legacy_unsubscribed(doc.canonical_email)
+	return doc
+
+
+# @dokos
+def get_eligibility(
+	email_group: str, email: str, *, require_active_membership: bool = True
+) -> dict[str, Any]:
+	group = frappe.get_doc("Email Group", email_group)
+	normalized_email = normalize_email(email)
+	member = get_member(group.name, normalized_email.casefold())
+	exclusion = get_exclusion(
+		group,
+		normalized_email.casefold(),
+		member=member,
+		include_inactive=require_active_membership,
+	)
+	return {
+		"eligible": not exclusion,
+		"reason": exclusion,
+		"member": member.name if member else None,
+		"email": normalized_email,
+	}
+
+
+# @dokos
+def get_exclusion(group, canonical_email: str, *, member=None, include_inactive: bool) -> str | None:
+	if include_inactive and (not member or member.membership_status != "Active"):
+		return "inactive_membership"
+	if has_global_email_unsubscribe(canonical_email):
+		return "global_email_unsubscribe"
+
+	for opposition in frappe.get_all(
+		"Email Group Unsubscribe",
+		filters={"canonical_email": canonical_email, "status": "Active"},
+		fields=["scope", "email_group", "email_group_type"],
+	):
+		if opposition.scope == "All Email Groups":
+			return "all_email_groups"
+		if opposition.scope == "List" and opposition.email_group == group.name:
+			return "email_group"
+		if opposition.scope == "Type" and opposition.email_group_type == group.email_group_type:
+			return "email_group_type"
+	if member and member.unsubscribed:
+		return "legacy_unsubscribe"
+	return None
+
+
+# @dokos
+def refresh_legacy_unsubscribed(canonical_email: str):
+	for member_name in frappe.get_all(
+		"Email Group Member", filters={"canonical_email": canonical_email}, pluck="name"
+	):
+		member = frappe.get_doc("Email Group Member", member_name)
+		group = frappe.get_doc("Email Group", member.email_group)
+		blocked = bool(get_exclusion(group, canonical_email, member=None, include_inactive=False))
+		frappe.db.set_value("Email Group Member", member.name, "unsubscribed", blocked, update_modified=False)
+
+
+# @dokos
+def has_global_email_unsubscribe(canonical_email: str) -> bool:
+	return bool(
+		frappe.db.sql(
+			"""
+				select name
+				from `tabEmail Unsubscribe`
+				where global_unsubscribe = 1 and lower(trim(email)) = %s
+				limit 1
+			""",
+			canonical_email,
+		)
+	)
+
+
+# @dokos
+def get_writable_group(email_group: str):
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("write")
+	if not group.email_group_type or not frappe.db.get_value(
+		"Email Group Type", group.email_group_type, "enabled"
+	):
+		frappe.throw(_("The distribution list type must be enabled."))
+	if not group.default_legal_basis or not frappe.db.get_value(
+		"Email Legal Basis", group.default_legal_basis, "enabled"
+	):
+		frappe.throw(_("The default legal basis must be enabled."))
+	return group
+
+
+# @dokos
+def validate_origin_permission(email_group: str, origin: dict[str, Any]):
+	if source := origin.get("source"):
+		frappe.has_permission("Email Group Source", "read", doc=source, throw=True)
+		if frappe.db.get_value("Email Group Source", source, "email_group") != email_group:
+			frappe.throw(_("The source must belong to the target distribution list."))
+	if reference_doctype := origin.get("reference_doctype"):
+		reference_name = origin.get("reference_name")
+		if not reference_name:
+			frappe.throw(_("A referenced document name is required."))
+		frappe.has_permission(reference_doctype, "read", doc=reference_name, throw=True)
+
+
+# @dokos
+def check_opposition_target_permission(scope, email_group, email_group_type, *, permission_type="create"):
+	frappe.has_permission("Email Group Unsubscribe", permission_type, throw=True)
+	if scope == "List" and email_group:
+		frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
+	elif scope == "Type" and email_group_type:
+		frappe.has_permission("Email Group Type", "write", doc=email_group_type, throw=True)
+
+
+# @dokos
+def get_member(email_group: str, canonical_email: str):
+	name = frappe.db.get_value(
+		"Email Group Member",
+		{"email_group": email_group, "canonical_email": canonical_email},
+		"name",
+	)
+	return frappe.get_doc("Email Group Member", name) if name else None
+
+
+# @dokos
+def normalize_email(email: str) -> str:
+	normalized = validate_email_address((email or "").strip(), throw=True)
+	if "," in normalized:
+		frappe.throw(_("Only one email address can be processed per candidate."))
+	return normalized
+
+
+# @dokos
+def get_origin_key(origin: dict[str, Any]) -> str:
+	if origin.get("origin_type") == "Manual":
+		return "manual"
+	return "|".join(
+		[
+			(origin.get("origin_type") or "").lower(),
+			origin.get("source") or "",
+			origin.get("reference_doctype") or "",
+			origin.get("reference_name") or "",
+		]
+	)
+
+
+# @dokos
+def prepare_origin(origin: dict[str, Any]) -> dict[str, Any]:
+	prepared = {**origin}
+	prepared.setdefault("active", 1)
+	prepared["origin_key"] = get_origin_key(prepared)
+	return prepared
+
+
+# @dokos
+def copy_origin_references(target, origin):
+	for fieldname in ("source", "reference_doctype", "reference_name", "contact", "user"):
+		if origin.get(fieldname) and not target.get(fieldname):
+			target.set(fieldname, origin[fieldname])
+
+
+# @dokos
+def make_result(status, email, *, member=None, reason=None, reactivated=False):
+	return {
+		"status": status,
+		"email": email,
+		"member": member,
+		"reason": reason,
+		"reactivated": reactivated,
+	}
+
+
+# @dokos
+def make_batch_result(results: list[dict[str, Any]]) -> dict[str, Any]:
+	counts = Counter(result["status"] for result in results)
+	return {
+		"results": results,
+		"counts": {status: counts.get(status, 0) for status in PUBLIC_STATUSES},
+	}

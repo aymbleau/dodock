@@ -7,7 +7,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import parse_addr, validate_email_address
+from frappe.utils import parse_addr  # @dokos
 
 
 class EmailGroup(Document):
@@ -24,13 +24,35 @@ class EmailGroup(Document):
 		add_query_parameters: DF.Check
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
+		default_legal_basis: DF.Link
+		email_group_type: DF.Link
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
+		membership_mode: DF.Literal["Static", "Dynamic"]
 		title: DF.Data
 		total_subscribers: DF.Int
 		welcome_email_template: DF.Link | None
 		welcome_url: DF.Data | None
 	# end: auto-generated types
+
+	# @dokos
+	def validate(self):
+		if self.flags.ignore_mandatory:
+			return
+
+		if self.is_new():
+			if not self.email_group_type:
+				frappe.throw(_("A distribution list type is required."))
+			if not self.default_legal_basis:
+				frappe.throw(_("A default legal basis is required."))
+
+		self._validate_enabled_reference("Email Group Type", self.email_group_type)
+		self._validate_enabled_reference("Email Legal Basis", self.default_legal_basis)
+
+	# @dokos
+	def _validate_enabled_reference(self, doctype, name):
+		if name and not frappe.db.get_value(doctype, name, "enabled"):
+			frappe.throw(_("{0} must be enabled.").format(_(doctype)))
 
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]
@@ -53,7 +75,13 @@ class EmailGroup(Document):
 		self.update_total_subscribers()  # @dokos
 		return added  # @dokos
 
-	def import_data(self):  # @dokos
+	# @dokos
+	def import_data(self):
+		# @dokos
+		from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+		# @dokos
+		frappe.has_permission(self.import_doctype, "read", throw=True)
 		meta = frappe.get_meta(self.import_doctype)  # type: ignore
 
 		email_field = next(
@@ -74,33 +102,31 @@ class EmailGroup(Document):
 		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}  # @dokos
 
 		unsubscribed_field = "unsubscribed" if meta.get_field("unsubscribed") else None
-		emails = set()
-		added = 0
-		for user in frappe.get_all(
-			self.import_doctype, [email_field, unsubscribed_field or "name"], filters=import_filters
-		):
-			try:
-				if email := parse_addr(user.get(email_field))[1] if user.get(email_field) else None:
-					emails.add(email)
-					frappe.get_doc(
-						{
-							"doctype": "Email Group Member",
-							"email_group": self.name,
-							"email": email,
-							"unsubscribed": user.get(unsubscribed_field) if unsubscribed_field else 0,
-						}
-					).insert(ignore_permissions=True, ignore_if_duplicate=True)
-					added += 1
-			except (frappe.UniqueValidationError, frappe.InvalidEmailAddressError):
-				frappe.clear_last_message()
+		# @dokos
+		fields = ["name", email_field]
+		if unsubscribed_field:
+			fields.append(unsubscribed_field)
+		rows = frappe.get_list(self.import_doctype, fields=fields, filters=import_filters)
+		candidates = []
+		for row in rows:
+			if email := parse_addr(row.get(email_field))[1] if row.get(email_field) else None:
+				candidates.append(
+					{
+						"email": email,
+						"reference_doctype": self.import_doctype,
+						"reference_name": row.name,
+						"unsubscribed": row.get(unsubscribed_field) if unsubscribed_field else 0,
+					}
+				)
 
-		if emails:
-			for user in frappe.get_all(
-				"Email Group Member", filters={"email_group": self.name, "email": ("not in", list(emails))}
-			):
-				frappe.delete_doc("Email Group Member", user.name)
-
-		return added
+		# @dokos
+		result = synchronize_members(
+			self.name,
+			candidates,
+			origin_type="Legacy",
+			reference_doctype=self.import_doctype,
+		)
+		return result["counts"]["added"]
 
 	def update_total_subscribers(self):
 		self.total_subscribers = self.get_total_subscribers()
@@ -108,7 +134,10 @@ class EmailGroup(Document):
 		return self.total_subscribers
 
 	def get_total_subscribers(self):
-		return frappe.db.count("Email Group Member", {"email_group": self.name})
+		# @dokos
+		return frappe.db.count(
+			"Email Group Member", {"email_group": self.name, "membership_status": "Active"}
+		)
 
 	@frappe.whitelist()
 	def preview_welcome_url(self, email: str | None = None) -> str | None:
@@ -132,44 +161,41 @@ class EmailGroup(Document):
 
 
 @frappe.whitelist()
-def import_from(name: str | int, doctype: str, filters: Any = None, auto_update: bool = False):  # @dokos
+# @dokos
+def import_from(name: str | int, doctype: str, filters: Any = None, auto_update: bool = False):
 	nlist = frappe.get_doc("Email Group", name)
-	if nlist.has_permission("write"):
-		return nlist.import_from(doctype, filters, auto_update)  # @dokos
+	# @dokos
+	nlist.check_permission("write")
+	return nlist.import_from(doctype, filters, auto_update)
 
 
 @frappe.whitelist()
 def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ...]):
+	# @dokos
+	from frappe.email.doctype.email_group.email_group_service import add_members
+
 	if not isinstance(email_list, list | tuple):
 		email_list = email_list.replace(",", "\n").split("\n")
 
 	template = frappe.db.get_value("Email Group", name, "welcome_email_template")
 	welcome_email = frappe.get_doc("Email Template", template) if template else None
 
-	count = 0
-	already_subscribed = 0
-	for email in email_list:
-		email = email.strip()
-		parsed_email = validate_email_address(email, False)
+	# @dokos
+	result = add_members(name, list(email_list))
+	for item in result["results"]:
+		if item["status"] == "added":
+			send_welcome_email(welcome_email, item["email"], name)
 
-		if parsed_email:
-			if not frappe.db.get_value("Email Group Member", {"email_group": name, "email": parsed_email}):
-				frappe.get_doc(
-					{"doctype": "Email Group Member", "email_group": name, "email": parsed_email}
-				).insert(ignore_permissions=frappe.flags.ignore_permissions)
+	# @dokos
+	messages = [_("{0} subscribers added").format(result["counts"]["added"])]
+	if result["counts"]["duplicate"]:
+		messages.append(_("{0} already subscribed to this group").format(result["counts"]["duplicate"]))
+	if result["counts"]["excluded"]:
+		messages.append(_("{0} excluded").format(result["counts"]["excluded"]))
+	if result["counts"]["error"]:
+		messages.append(_("{0} invalid").format(result["counts"]["error"]))
 
-				send_welcome_email(welcome_email, parsed_email, name)
-
-				count += 1
-			else:
-				already_subscribed += 1
-		else:
-			frappe.msgprint(_("{0} is not a valid Email Address").format(email))
-
-	messages = [_("{0} subscribers added").format(count)]
-	if already_subscribed:
-		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
-
+	# @dokos
 	frappe.msgprint("<br>".join(messages))
 
 	return frappe.get_doc("Email Group", name).update_total_subscribers()

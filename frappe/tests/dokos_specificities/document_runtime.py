@@ -472,6 +472,31 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 		)
 
 
+class TestDokosLinklessSidebarItemIsDenied(FrappeTestCase):
+	"""@dokos: ``is_item_allowed()`` must deny, not raise, on an item with no link type.
+
+	Origin b3c431c113 added ``if not item_type: return False`` so a link-less sidebar row
+	(a spacer, a section break, a half-filled customization) could never fail the session
+	boot. ft-pr-43185 (the Private shell) hoisted ``item_type = item_type.lower()`` to the top
+	of the function, ahead of the Administrator early return, and dropped the untagged check
+	with it (Mode B): ``None.lower()`` -> ``AttributeError`` for *every* user, Administrator
+	included, where it used to be unreachable for Administrator altogether.
+	"""
+
+	def test_item_without_link_type_is_denied(self):
+		from frappe.desk.utils import is_item_allowed
+
+		ctx = frappe._dict(allowed_workspaces=["Home"])
+		for user in ("Administrator", "Guest"):
+			for item_type in (None, ""):
+				with self.subTest(user=user, item_type=item_type):
+					frappe.set_user(user)
+					try:
+						self.assertFalse(is_item_allowed("Home", item_type, ctx))
+					finally:
+						frappe.set_user("Administrator")
+
+
 class TestDokosSidebarItemDocView(FrappeTestCase):
 	"""@dokos: `doc_view` must round-trip from a `Sidebar Item` row to the boot payload.
 

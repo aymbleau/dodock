@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "hash",
+ "creation": "2026-09-21 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "email_group",
+  "source_doctype",
+  "filters",
+  "enabled",
+  "resolution_section",
+  "contact_discovery",
+  "selection_mode",
+  "contact_fields",
+  "generic_email_field",
+  "synchronization_section",
+  "responsible_user",
+  "last_sync_status",
+  "last_sync_job_id",
+  "last_sync_at",
+  "last_sync_summary",
+  "last_sync_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "email_group",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Liste de diffusion",
+   "options": "Email Group",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Type de document source",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "description": "Filtres Frappe au format JSON.",
+   "fieldname": "filters",
+   "fieldtype": "Code",
+   "label": "Filtres",
+   "options": "JSON"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Activée"
+  },
+  {
+   "fieldname": "resolution_section",
+   "fieldtype": "Section Break",
+   "label": "Résolution des destinataires"
+  },
+  {
+   "default": "None",
+   "fieldname": "contact_discovery",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Découverte des contacts",
+   "options": "Contact\nDynamic Link\nConfigured Link Fields\nNone",
+   "reqd": 1
+  },
+  {
+   "default": "Primary Contact",
+   "fieldname": "selection_mode",
+   "fieldtype": "Select",
+   "label": "Mode de sélection",
+   "options": "Primary Contact\nAll Contacts\nDirect Email",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.contact_discovery === 'Configured Link Fields'",
+   "fieldname": "contact_fields",
+   "fieldtype": "Table",
+   "label": "Champs Contact",
+   "options": "Email Group Source Contact Field"
+  },
+  {
+   "fieldname": "generic_email_field",
+   "fieldtype": "Data",
+   "label": "Champ email générique"
+  },
+  {
+   "fieldname": "synchronization_section",
+   "fieldtype": "Section Break",
+   "label": "Synchronisation"
+  },
+  {
+   "fieldname": "responsible_user",
+   "fieldtype": "Link",
+   "label": "Responsable",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "default": "Never Synced",
+   "fieldname": "last_sync_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "État de la dernière synchronisation",
+   "options": "Never Synced\nQueued\nRunning\nSucceeded\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_job_id",
+   "fieldtype": "Data",
+   "label": "Identifiant de tâche",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_at",
+   "fieldtype": "Datetime",
+   "label": "Dernière synchronisation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_summary",
+   "fieldtype": "Small Text",
+   "label": "Bilan de synchronisation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_error",
+   "fieldtype": "Long Text",
+   "label": "Erreur de synchronisation",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "module": "Email",
+ "name": "Email Group Source",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Newsletter Manager",
+   "select": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "title_field": "source_doctype",
+ "track_changes": 1
+}

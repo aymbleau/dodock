@@ -790,7 +790,8 @@ frappe.ui.Sidebar = class Sidebar {
 	// Returns a workspace title (or null). Rules are ordered by priority:
 	// the first one that yields a sidebar wins.
 	resolve_sidebar(entity, module) {
-		let candidates = this.get_workspace_sidebars(entity);
+		const all_candidates = this.get_workspace_sidebars(entity); // @dokos
+		let candidates = all_candidates;
 		this.preferred_sidebars = candidates;
 
 		const remembered = JSON.parse(localStorage.getItem("sidebar_item_map") || "{}");
@@ -824,8 +825,11 @@ frappe.ui.Sidebar = class Sidebar {
 		// @dokos: never leave the sidebar unresolved when candidates exist — fall
 		// back to the first one. Dropping this re-introduces the navigation bug fixed
 		// in 95d92d79ac ("fix: navigation issues"); keep it through future refactors.
-		if (!sidebar_name && candidates.length > 0) {
-			sidebar_name = candidates[0]; // @dokos
+		// It reads the list from before the app filter in rule 3: that filter empties it when
+		// the entity's own app ships no sidebar listing it (Event lives in frappe's "Desk"), and
+		// a reload of such a route then showed an empty sidebar.
+		if (!sidebar_name && all_candidates.length > 0) {
+			sidebar_name = candidates[0] || all_candidates[0]; // @dokos
 		}
 		return sidebar_name;
 	}

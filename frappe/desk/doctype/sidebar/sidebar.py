@@ -40,7 +40,7 @@ from frappe import _
 from frappe.app_state import get_disabled_modules
 from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.workspace.workspace import PRIVATE_MODULE
-from frappe.desk.utils import is_item_allowed
+from frappe.desk.utils import is_item_allowed, normalize_sidebar_item_type  # @dokos
 from frappe.model.document import Document
 from frappe.model.rename_doc import rename_doc
 from frappe.utils.modules import get_code_only_module_heirs, get_module_placement

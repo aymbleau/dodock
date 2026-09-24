@@ -58,6 +58,12 @@ def is_item_allowed(name, item_type, ctx):
 	`restricted_doctypes`, `restricted_pages`) — in practice a
 	`frappe.desk.desk_views.DeskViews` instance.
 	"""
+	# @dokos: an item with no link type points at nothing, so there is nothing to grant: deny rather
+	# than raise on `.lower()`. Callers that render decorative items (spacers, section breaks) must
+	# not ask at all. Origin b3c431c113 — a link-less row otherwise fails the whole session boot.
+	if not item_type:
+		return False
+
 	item_type = item_type.lower()
 
 	# Asked of everyone, Administrator included, because it is not only a permission question: a

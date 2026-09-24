@@ -380,6 +380,10 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `SIDEBAR_ITEM_TYPES` itself to `{Link, Section Break}` (the new doctype's actual options) —
   the old 4-value set let `Spacer`/`Sidebar Item Group` straight through unchanged, which
   defeated the fix.
+- `is_item_allowed()` denies an item with no link type instead of raising                  -> HERE (TestDokosLinklessSidebar
+  (frappe/desk/utils.py, origin b3c431c113, untagged until ft-pr-43185). ft-pr-43185 hoisted      ItemIsDenied)
+  `item_type.lower()` above the Administrator early return and dropped the `if not item_type`
+  check (Mode B) -> `AttributeError` on a link-less row for every user. Restored + tagged.
 - `doc_view` (drives which DocType view — Calendar/Planning/Kanban... — a sidebar link        -> HERE (TestDokosSidebarItemDocView)
   opens) must round-trip from an authored sidebar item to the boot payload.
   `sidebar_item.js` has always read `item.doc_view` client-side. ft-pr-41636 introduced the
@@ -1590,6 +1594,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSystemSettingsDuringBootstrap,
                           TestDokosSidebarEntryVisibility,
                           TestDokosSidebarItemTypeNormalization,
+                          TestDokosLinklessSidebarItemIsDenied,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags
@@ -1725,6 +1730,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDocumentGetTags,
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
+	TestDokosLinklessSidebarItemIsDenied,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
@@ -1863,6 +1869,7 @@ __all__ = [
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
+	"TestDokosLinklessSidebarItemIsDenied",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",

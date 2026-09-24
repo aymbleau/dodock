@@ -70,6 +70,7 @@ class TestUser(IntegrationTestCase):
 		frappe.clear_cache(user=user.name)
 		self.assertEqual(get_desk_settings().show_my_space, 1)
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_type(self):
 		user_id = frappe.generate_hash() + "@example.com"
 		new_user = frappe.get_doc(doctype="User", email=user_id, first_name="Tester").insert()

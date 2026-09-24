@@ -6,6 +6,7 @@ Formatters, server-script safe_exec namespace, and the submit lifecycle (NF203 s
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -526,6 +527,24 @@ class TestDokosSidebarItemDocView(FrappeTestCase):
 			"@dokos: filter_sidebar_items() must forward doc_view onto the boot entry — dropping "
 			"it silently loses the DocType view (Calendar/Planning/Kanban...) the sidebar link "
 			"was authored to open.",
+		)
+
+	def test_doc_view_in_field_order(self):
+		# ft-pr-43050 added `route` after `link_to` and resolved the field_order conflict by
+		# replacing `doc_view` instead of keeping both. The field definition survived, so the
+		# round-trip test above still passed while the View select moved to the end of the form.
+		path = Path(frappe.get_app_path("frappe")) / "desk/doctype/sidebar_item/sidebar_item.json"
+		field_order = json.loads(path.read_text(encoding="utf-8"))["field_order"]
+		self.assertIn(
+			"doc_view",
+			field_order,
+			"@dokos: 'doc_view' must stay in Sidebar Item field_order, beside `link_to` — a port "
+			"that adds a field there tends to replace it rather than keep both.",
+		)
+		self.assertEqual(
+			field_order[field_order.index("link_to") + 1],
+			"doc_view",
+			"@dokos: 'doc_view' belongs right after `link_to`, where the sidebar editor shows it.",
 		)
 
 

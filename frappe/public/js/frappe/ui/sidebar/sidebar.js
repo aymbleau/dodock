@@ -771,51 +771,25 @@ frappe.ui.Sidebar = class Sidebar {
 	// Every item is scored by `route_claim` and the strongest claim wins. The URL is read once
 	// rather than per item, since it is the same for all of them.
 	is_route_in_sidebar() {
-		let match = false;
-		const that = this;
-		let exact_match = null;
-		let path_match = null;
-		let path_match_length = 0;
-
-		const route_params = Object.assign(
+		const path = strip_trailing_slash(decodeURIComponent(window.location.pathname));
+		const params = Object.assign(
 			{},
 			Object.fromEntries(new URLSearchParams(window.location.search)),
 			frappe.route_options || {}
 		);
 
-		$(".item-anchor").each(function () {
-			const raw = $(this).attr("href") || "";
-			const [href_path, href_query] = raw.split("?");
-			const href = decodeURIComponent(href_path.split("#")[0]);
-
-			const path = decodeURIComponent(window.location.pathname);
-
-			// ensure no trailing slash mismatch
-			const clean_href = href.replace(/\/$/, "");
-			const clean_path = path.replace(/\/$/, "");
-
-			// A root or empty href strips to "", and "" prefix-matches every route, so such an
-			// item was highlighted on every page. A URL item is where this came from: it is the
-			// one kind whose href is arbitrary rather than a route this desk generated, and an
-			// item pointing at "/" claimed the highlight from whichever item the route really
-			// belonged to.
-			if (!clean_href) return;
-
-			const isActive = clean_path === clean_href || clean_path.startsWith(clean_href + "/");
-			if (!href || !isActive) return;
-
-			if (href_query) {
-				let filter_match = true;
-				new URLSearchParams(href_query).forEach((value, key) => {
-					if (String(route_params[key]) !== String(value)) filter_match = false;
-				});
-				if (filter_match) exact_match = $(this).parent();
-			} else if (clean_href.length > path_match_length) {
-				// Longest path wins, the same rule the resolver uses: an item naming a route
-				// inside a page and the item naming the page itself both match, and the one
-				// that accounts for more of the route is the one you are standing on.
-				path_match = $(this).parent();
-				path_match_length = clean_href.length;
+		let best = null;
+		let best_claim = 0;
+		$(".item-anchor[href]").each(function () {
+			const claim = route_claim(
+				this.getAttribute("href"),
+				this.dataset.linkType,
+				path,
+				params
+			);
+			if (claim > best_claim) {
+				best = $(this).parent();
+				best_claim = claim;
 			}
 		});
 
@@ -1558,247 +1532,7 @@ frappe.ui.Sidebar = class Sidebar {
 		}
 		return !!entry.module && entry.module === this.current_module;
 	}
-
-	// An entity resolves to a module, and only to a module. This is the one place that happens.
-	// Every module has a sidebar, authored or generated, so a module always has an answer.
-	// Workspaces do not, which is why the two resolvers that used to answer which workspace a
-	// doctype lives in (Meta.load_workspaces and the breadcrumb's set_workspace) both had a
-	// silent empty case, and why they were deleted rather than taught about ownership. A surface
-	// that needs a workspace asks the resolved module for one via module_landing_route(); it does
-	// not resolve the entity itself.
-	//
-	// Pick the sidebar to show on cold entry, returning the choice, why it was made, and whether
-	// the answer is provisional (see below).
-	//
-	// The rule is: membership holds you, ownership decides when nothing does. Every step above
-	// the fallbacks asks whether a sidebar actually lists the entity, and the ownership claim
-	// breaks the tie among the sidebars that do not list it.
-	//
-	// Precedence:
-	//   1. The last selected sidebar, if it links the route. Continuity outranks everything
-	//      below, including the ownership claim: on a reload or a deep link you stay in the shell
-	//      you were working in instead of being moved. It is gated on the link so it can only
-	//      hold you where the entity is reachable; an unrelated shell is never kept.
-	//   2. An item naming a route inside the page. Several sidebars can link one page and mean
-	//      different destinations by it -- a page shared by every module's dashboard is one
-	//      entity and nine routes -- and the item's own `route` is the only thing that says
-	//      which. So this outranks both claims below, which speak for the entity.
-	//   2b. An item flagged `is_default_module` names the module that owns the entity. This is the
-	//      one authored signal, and it decides when nothing above holds you.
-	//   3. The entity's own module, but only while its sidebar lists the entity. A module that
-	//      can show the entity beats an unrelated sidebar that only curates a link to it. A module
-	//      that ships no navigation of its own is read through its declared heirs here, membership
-	//      first, so the rule is unchanged for it. See sidebar_from_module.
-	//   4. Then the remaining sidebars that link the entity: the first one, owner-first per
-	//      get_modules_linking. A link is a weak signal, since an entity can be curated into any
-	//      number of other sidebars, so it decides only once nothing above can show the entity.
-	//   3b. The entity's own module anyway, when nothing links the entity at all. This is a
-	//      demotion rather than a rejection: the module is still the last principled answer, and
-	//      gating step 3 on membership alone would drop a standalone doctype, which by definition
-	//      is linked nowhere, into the arbitrary fallbacks below.
-	//   5. Otherwise keep the last selected sidebar, when the route belongs to no sidebar at all.
-	//   6. The first available sidebar.
-	// User.default_workspace is deliberately not consulted here: it made the sidebar stick to one
-	// workspace regardless of route, which broke the sense that each entity lives in its own app
-	// shell.
-	//
-	// One trade-off was accepted when this order was chosen, and it is not a bug: the ownership
-	// claim drops from the signal that beats every heuristic below to the signal that decides when
-	// nothing holds you, so a per-user sticky can outrank an app-authored fact. That is acceptable
-	// because step 1's gate only holds you where the entity is visibly present.
-	//
-	// Membership means someone chose to list the entity, which is why step 3 checks `is_computed`:
-	// a computed sidebar lists at most COMPUTED_DOCTYPE_LIMIT doctypes (sidebar.py), so an entity
-	// missing from one was not left out on purpose and must not be read that way.
-	//
-	// Only steps 3 and 3b need the routed doctype's meta, which is not loaded on the first pass of
-	// a cold load, because the router fires before the page's meta arrives. When the module cannot
-	// be read yet, the results below it are flagged `provisional`: they are the best guess from
-	// link data alone, and set_workspace_sidebar re-resolves once the meta arrives. Without that
-	// second pass a cold entry would keep the step-4 answer permanently and the module would never
-	// be considered. Steps 1, 2 and 2b read only boot data, the route and localStorage, so they
-	// are final on the first pass.
-	resolve_initial_sidebar(route) {
-		return this.resolve_sidebar_for(route, localStorage.getItem("selected_module"));
-	}
-
-	// The steps themselves, with step 1's "shell you are in" passed in rather than read here.
-	//
-	// Three callers, differing only in that one value:
-	//   - arriving cold   -> the last sidebar explicitly selected (localStorage)
-	//   - navigating      -> the sidebar on screen
-	//   - the second pass -> nothing. Continuity was already applied on the first pass, and the
-	//                        point of re-resolving is to decide again on full information.
-	//                        Passing the provisional answer back in would let step 1 keep it and
-	//                        the second pass would never move anything.
-	//
-	// Everything below step 1 is the same for all three, which is the point: where a document
-	// opens must not depend on how you got there.
-	resolve_sidebar_for(route, sticky, on_screen = false) {
-		const all = frappe.boot.module_sidebars || {};
-		const exists = (name) => (name && all[name] ? name : null);
-
-		const entity = this.entity_from_route(route);
-		const persisted = exists(sticky);
-		// Only a page owns what lies below it in the route, so only on a page route can an item
-		// name something narrower than the entity. Everywhere else the entity is the whole
-		// address and the route says nothing more. See route_depth.
-		const page_route = this.link_type_from_route(route) === "Page" ? route : null;
-		// Resolved up front rather than at step 4, because steps 1 and 3 are both membership
-		// tests against it: whether the sidebar links the entity is the same question either way.
-		const candidates = this.get_modules_linking(entity, page_route);
-		// The entity's own shell, resolved once here and reused by steps 1, 3 and 3b. Step 1 asks
-		// only which app it belongs to; the later steps take the shell itself.
-		const from_module = this.sidebar_from_module(entity, route, candidates);
-
-		// 1. The shell you are in, or the last one selected when it can show the entity.
-		//
-		// `on_screen` says the shell is a stated fact rather than a leftover: it is the sidebar
-		// you are standing in, and you got here by following a link out of it. A shell stated
-		// that way holds across the app it belongs to, whatever the route is, which is what stops
-		// a link into another module moving the shell underneath you. A sticky read from
-		// localStorage is only a memory, so it still has to prove it can show the entity.
-		//
-		// What it does not survive is leaving the app (see crosses_app): the rail is the app that
-		// owns the shell, so holding erpnext's shell while standing on an hrms document leaves the
-		// rail naming an app the page has nothing to do with. A shell that lists the entity is
-		// exempt, since curating a cross-app link is how a sidebar says the entity belongs here.
-		if (
-			persisted &&
-			(candidates.includes(persisted) ||
-				(on_screen && !this.crosses_app(persisted, from_module)))
-		) {
-			return {
-				sidebar: persisted,
-				reason: candidates.includes(persisted)
-					? `last selected sidebar "${persisted}" — route entity "${entity}" is linked in it, so the selection is kept over the entity's owner and its module`
-					: `sidebar "${persisted}" is the shell on screen and "${entity}" does not leave its app, so the shell is kept`,
-				provisional: false,
-			};
-		}
-
-		// 2. A sidebar item names a route inside the page.
-		//
-		//    It sits above ownership because it is the more specific claim: `is_default_module`
-		//    and the entity's module both speak for the entity, and every route under a shared
-		//    page has the same entity. Only the item's `route` says which of them this is, so
-		//    without this step every module's dashboard resolved to the sidebar of the app that
-		//    ships the page.
-		const named = page_route && exists(this.modules_naming_route(page_route)[0]);
-		if (named) {
-			return {
-				sidebar: named,
-				reason: `an item in "${named}" names this route inside the page`,
-				provisional: false,
-			};
-		}
-
-		// 2b. The entity is explicitly owned by a module.
-		const owner = exists(this.module_for_entity(entity));
-		if (owner) {
-			return {
-				sidebar: owner,
-				reason: `"${entity}" is flagged is_default_module in "${owner}"`,
-				provisional: false,
-			};
-		}
-
-		// 3. The entity's module decides, but only while its sidebar can show the entity. The
-		//    membership test lives here rather than inside sidebar_from_module(), because that
-		//    function also triggers cold_entry_needs_recheck: gating it would stop the second
-		//    pass for exactly the entities whose module cannot show them, which are the ones
-		//    that need it. The trigger and the resolver stay separate.
-		//
-		//    "Cannot show the entity" only means something when someone chose what the sidebar
-		//    shows. A computed sidebar lists what its module holds, capped at
-		//    COMPUTED_DOCTYPE_LIMIT, so an entity missing from one was not left out, it just fell
-		//    past a display limit. Reading that as a decision would hand the entity to whichever
-		//    other sidebar happens to link it. A module always contains its own entities, so for
-		//    a computed sidebar the module answers regardless.
-		if (from_module && (candidates.includes(from_module) || this.is_computed(from_module))) {
-			return {
-				sidebar: from_module,
-				reason: candidates.includes(from_module)
-					? `derived from "${entity}"'s module — the shell the entity belongs to, and it lists the entity`
-					: `derived from "${entity}"'s module — its sidebar is computed, so not listing the entity is a display limit rather than a decision`,
-				provisional: false,
-			};
-		}
-
-		// Step 4 and the fallbacks below can be reached with the module unread, so mark them
-		// provisional whenever it is unreadable, since it may only be a doctype meta that has not
-		// loaded. Only doctypes can be in that state: a Report, Page or Dashboard reads its module
-		// from boot data, so it is never provisional and never waits for a second pass. Marking
-		// too eagerly is free, because the caller only acts on the flag once the module resolves,
-		// which never happens for a route with nothing left to load, such as a workspace or an
-		// entity nobody may see. 3b needs no flag: an unreadable module makes
-		// sidebar_from_module() null, so 3b cannot fire on a pass that could not read it.
-		const provisional = !!entity && !this.get_module_for_entity(entity, route);
-
-		// 4. The entity is linked in one or more sidebars. The last selected one is not among
-		//    them, since step 1 would have taken it, and neither is its own module, since step 3
-		//    would have.
-		if (candidates.length) {
-			return {
-				sidebar: candidates[0],
-				reason: `route entity "${entity}" is not listed by its own module's sidebar; it is linked in: ${candidates.join(
-					", "
-				)}`,
-				provisional,
-			};
-		}
-
-		// 3b. Nothing links the entity anywhere, so its own module answers after all. It is
-		//     demoted below the links it lost to but still ahead of the arbitrary fallbacks. This
-		//     is where a standalone doctype lands: linked by no sidebar, it would otherwise fall
-		//     through to a sticky or to whatever sidebar happens to be first.
-		if (from_module) {
-			return {
-				sidebar: from_module,
-				reason: `derived from "${entity}"'s module — no sidebar links the entity at all, so its own module answers even though it does not list it`,
-				provisional: false,
-			};
-		}
-
-		// 5. Nothing ties the route to a sidebar, so keep the last selection.
-		if (persisted) {
-			return {
-				sidebar: persisted,
-				reason: `last selected sidebar "${persisted}" — route "${entity}" belongs to no sidebar, so the selection is kept`,
-				provisional,
-			};
-		}
-
-		// 6. The first available sidebar.
-		// `Object.keys`, not `first.module`: the payload is keyed by shell identity, and every
-		// other step returns a key into it. A shell renamed away from its module would make
-		// `first.module` a string this map does not hold, so the last resort resolved to nothing.
-		const first = Object.keys(all)[0];
-		return {
-			sidebar: first,
-			reason: `fallback to the first available sidebar (route entity "${entity}" matched none)`,
-			provisional,
-		};
-	}
-
-	// True when a cold entry for `route` was resolved before the routed doctype's meta was
-	// available, so it could not consult the module, and the module is readable now. This is the
-	// trigger for the second resolution pass; see resolve_initial_sidebar.
-	//
-	// It is broader than step 3's gate on purpose: it asks only whether the module is readable,
-	// never whether that module's sidebar lists the entity. Narrowing it to reachable modules
-	// would stop the second pass for exactly the entities whose module cannot show them, which
-	// are the ones the re-resolve exists for. Firing when the answer will not change is free: the
-	// caller compares the re-resolved target against the current sidebar and does nothing when
-	// they match.
-	cold_entry_needs_recheck(route, entity) {
-		return (
-			this.pending_cold_entry === route.join("/") &&
-			!!this.sidebar_from_module(entity, route)
-		);
-	}
-
-	// Debug helper: explain why the current sidebar is shown.
+	// Debug helper: explain why this sidebar is shown.
 	// Call from the console as `frappe.app.sidebar.explain()`.
 	explain(route = frappe.get_route()) {
 		const info = {
@@ -1884,23 +1618,19 @@ frappe.ui.Sidebar = class Sidebar {
 
 	// Every module whose sidebar contains `link_to`. It ignores which app a link belongs to on
 	// purpose (see set_workspace_sidebar), so curated cross-app links resolve correctly.
-	//
-	// `route` narrows the test to the items that link the route on screen rather than the page
-	// above it: a page is one `link_to` and any number of routes, and a sidebar whose item names
-	// a different one does not link this route. Callers naming a route the desk has not gone to
-	// yet (open_workspace) pass nothing and get the plain `link_to` test.
-	get_modules_linking(link_to, route = null) {
+	// `link_type` narrows the match to one kind of entity. Names are not unique across kinds --
+	// `Attendance`, `Project`, `Selling` and `Stock` each name a Dashboard and a DocType on an
+	// erpnext and hrms site -- so a caller that knows which one it means has to say, or a shell
+	// listing the Dashboard answers for the DocType. The server map is keyed by kind for the same
+	// reason (`build_canonical_shells`). Left out, any kind matches, which is what a caller holding
+	// only a name gets.
+	get_modules_linking(link_to, link_type = null) {
 		let modules = [];
 		Object.entries(frappe.boot.module_sidebars || {}).forEach(([module, sidebar]) => {
-			if (
-				(sidebar.items || []).some(
-					(item) =>
-						item.link_to === link_to &&
-						(!route || this.route_depth(item, route) !== null)
-				)
-			) {
-				modules.push(module);
-			}
+			const lists = (sidebar.items || []).some(
+				(item) => item.link_to === link_to && (!link_type || item.link_type === link_type)
+			);
+			if (lists) modules.push(module);
 		});
 
 		// If one of them owns the entity, meaning its item is flagged is_default_module, put it
@@ -1910,46 +1640,6 @@ frappe.ui.Sidebar = class Sidebar {
 			modules = [owner, ...modules.filter((m) => m !== owner)];
 		}
 		return modules;
-	}
-
-	// How much of a desk route a sidebar item accounts for, or null when it does not name the
-	// route at all.
-	//
-	// Only a Page item can name something narrower than its `link_to`: the page owns everything
-	// below its own route, and `Sidebar Item.route` is the path inside it an item points at, so
-	// `{link_to: "insights-dashboard", route: "payroll"}` is /desk/insights-dashboard/payroll.
-	// Nine module sidebars link that one page and differ only in that path, so `link_to` alone
-	// reads nine routes as one entity.
-	//
-	// The number is how many route segments below the page the item accounts for, so an item
-	// with no route of its own answers 0: it names the bare page and every route under it, and
-	// loses to any item that names more of the route. A doctype item's `route_options` are
-	// filters on one list rather than a second destination, so they are no part of this.
-	route_depth(item, route) {
-		if (item.link_type !== "Page" || route[0] !== item.link_to) return null;
-		const segments = (item.route || "").split("/").filter(Boolean);
-		if (segments.length > route.length - 1) return null;
-		return segments.every((segment, i) => segment === route[i + 1]) ? segments.length : null;
-	}
-
-	// Every module with an item naming a route inside the page, the one naming most of it first.
-	// Unlike a plain link it is a claim on one destination rather than on the page, which is what
-	// lets a shared page resolve to the sidebar the route came from.
-	//
-	// An item with no route of its own is not a claim and is not here: it names the page, and the
-	// bare page belongs to the module that owns it.
-	modules_naming_route(route) {
-		return Object.entries(frappe.boot.module_sidebars || {})
-			.map(([module, sidebar]) => [
-				module,
-				Math.max(
-					0,
-					...(sidebar.items || []).map((item) => this.route_depth(item, route) || 0)
-				),
-			])
-			.filter(([, depth]) => depth > 0)
-			.sort(([, a], [, b]) => b - a)
-			.map(([module]) => module);
 	}
 
 	// The module an entity belongs to, or undefined. An entity can appear in several sidebars, and

@@ -162,7 +162,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		// change, so toggling within a slide stays reversible — disable() is one-way.
 		// Server-side the preference lands only at wizard completion, so setup
 		// events (funnel, persona) are captured regardless of the choice.
-		if (frappe.telemetry.enabled && !this.values.enable_telemetry) {
+		if (frappe.telemetry?.enabled && !this.values.enable_telemetry) {
 			frappe.telemetry.disable();
 		}
 	}
@@ -232,7 +232,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	action_on_complete() {
-		if (!this.current_slide.set_values()) return;
+		if (this.current_slide.has_errors()) return;
 		this.update_values();
 		this.sync_telemetry_preference();
 		this.show_working_state();
@@ -333,7 +333,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 		this.$working_state = this.get_message(
 			__("Setting up your system"),
-			__("Starting Dodock ...")
+			__("Starting Dodock ..."),
 		).appendTo(this.parent);
 
 		this.set_setup_load_percent(0);
@@ -348,7 +348,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 	attach_abort_button() {
 		this.$abort_btn = $(
-			`<button class='btn btn-secondary btn-xs btn-abort text-muted'>${__("Retry")}</button>`
+			`<button class='btn btn-secondary btn-xs btn-abort text-muted'>${__("Retry")}</button>`,
 		);
 		this.$working_state.find(".content").append(this.$abort_btn);
 
@@ -419,7 +419,7 @@ frappe.setup.SetupWizardSlide = class SetupWizardSlide extends frappe.ui.Slide {
 	make() {
 		super.make();
 		this.set_init_values();
-		this.reset_action_button_state();
+		this.check_reqd_fields();
 	}
 
 	set_init_values() {
@@ -506,7 +506,7 @@ frappe.setup.get_slide_settings = () => [
 				let session_language =
 					current_selection ||
 					frappe.setup.utils.get_language_name_from_code(
-						frappe.boot.lang || navigator.language
+						frappe.boot.lang || navigator.language,
 					) ||
 					"English";
 				let language_field = slide.get_field("language");
@@ -562,7 +562,7 @@ frappe.setup.get_slide_settings = () => [
 				const { first_name, last_name, email } = frappe.boot.user;
 				if (first_name || last_name) {
 					slide.form.fields_dict.full_name.set_input(
-						[first_name, last_name].join(" ").trim()
+						[first_name, last_name].join(" ").trim(),
 					);
 				}
 				slide.form.fields_dict.email.set_input(email);
@@ -613,7 +613,7 @@ frappe.setup.utils = {
 								frappe.wizard.values.full_name = r.full_name;
 								frappe.wizard.values.email = r.email;
 							}
-						}
+						},
 					);
 				}
 				callback(slide);
@@ -674,7 +674,7 @@ frappe.setup.utils = {
 			.get_input("currency")
 			.empty()
 			.add_options(
-				frappe.utils.unique($.map(data.country_info, (opts) => opts.currency).sort())
+				frappe.utils.unique($.map(data.country_info, (opts) => opts.currency).sort()),
 			);
 
 		slide.get_input("timezone").empty().add_options(data.all_timezones);

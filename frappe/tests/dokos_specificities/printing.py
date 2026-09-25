@@ -107,3 +107,72 @@ class TestDokosCoverPages(FrappeTestCase):
 
 		reader = CoverPages(None).read(cover_page.name)
 		self.assertIsInstance(reader, PdfReader)
+
+
+class TestDokosGetPrintSpecificities(FrappeTestCase):
+	"""frappe.utils.print_utils.get_print must keep its two `# @dokos` blocks:
+
+	- **print tracking** — a `track_print` doctype gets `_printed` stamped (once) on every
+	  render, HTML or PDF (schema.py adds the column);
+	- **cover pages** — the final `get_pdf` call passes
+	  ``cover=dict(front=[cover_page], back=[cover_page_back])``.
+
+	#43337 ("e2e findings on the new builder renderers", commit 73cdba628f) moved the PDF
+	pipeline inside get_print's try/finally and rewrote the tail upstream-shaped: both
+	blocks vanished, and the `now` import was left orphaned. Nothing crashes — prints just
+	stop being tracked and PDFs silently lose their configured cover/back pages.
+
+	Rendering is stubbed; the @sas certification wrapper is bypassed via __wrapped__ so
+	the guard sees frappe's own body whether or not certification_caisse is installed.
+	"""
+
+	def _get_print(self, **kwargs):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from frappe.utils import print_utils
+
+		get_print = getattr(print_utils.get_print, "__wrapped__", print_utils.get_print)
+		response = SimpleNamespace(data=b"<p>@dokos get_print guard</p>")
+		with patch("frappe.website.serve.get_response_without_exception_handling", return_value=response):
+			return get_print(
+				"User", "Administrator", print_format="Standard", pdf_generator="wkhtmltopdf", **kwargs
+			)
+
+	def test_pdf_passes_cover_pages(self):
+		from unittest.mock import patch
+
+		with patch("frappe.utils.pdf.get_pdf", return_value=b"%PDF") as get_pdf:
+			self._get_print(as_pdf=True)
+
+		cover = get_pdf.call_args.kwargs.get("cover")
+		self.assertIsInstance(
+			cover,
+			dict,
+			"@dokos: get_print must pass the Print Format's cover pages to get_pdf "
+			"(`cover=dict(front=[...], back=[...])`) — without it PDFs lose their cover/back pages.",
+		)
+		self.assertEqual(set(cover), {"front", "back"})
+
+	def test_print_is_tracked(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		tracked = SimpleNamespace(meta=frappe._dict(track_print=1), _printed=None, db_set=MagicMock())
+		with patch.object(frappe, "get_doc", return_value=tracked):
+			self._get_print()
+
+		tracked.db_set.assert_called_once()
+		self.assertEqual(tracked.db_set.call_args.args[0], "_printed")
+
+	def test_print_tracking_keeps_first_print_date(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		tracked = SimpleNamespace(
+			meta=frappe._dict(track_print=1), _printed="2026-01-01 00:00:00", db_set=MagicMock()
+		)
+		with patch.object(frappe, "get_doc", return_value=tracked):
+			self._get_print()
+
+		tracked.db_set.assert_not_called()

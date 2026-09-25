@@ -1045,6 +1045,10 @@ Printing (NF525 fiscal print certification, cover pages)
   `# @dokos: Cover pages` block). The classic-builder removal #40805 (commit d43f96619e)
   regenerated the Print Format type stub from an upstream-shaped JSON and dropped both
   cover_page fields from the stub; restored so the stub matches the (retained) doctype.
+- get_print keeps its `# @dokos` print tracking (`_printed` stamped on track_print          -> HERE (TestDokosGetPrintSpecificities)
+  doctypes) and passes `cover=dict(front=..., back=...)` to get_pdf. #43337 (commit
+  73cdba628f) moved the PDF pipeline inside get_print's try/finally, rewrote the tail
+  upstream-shaped and dropped both blocks (Mode A, silent: no call site left to crash).
 
 Web Form (submission validation hook)
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
@@ -1631,7 +1635,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
-  printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages
+  printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
+                          TestDokosGetPrintSpecificities
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
@@ -1789,6 +1794,7 @@ from frappe.tests.dokos_specificities.permissions import (
 )
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
+	TestDokosGetPrintSpecificities,
 	TestDokosPrintCertificationHook,
 )
 from frappe.tests.dokos_specificities.query_builder import (
@@ -1873,6 +1879,7 @@ __all__ = [
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",
+	"TestDokosGetPrintSpecificities",
 	"TestDokosGettextExtractors",
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",

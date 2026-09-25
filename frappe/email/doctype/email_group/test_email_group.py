@@ -11,6 +11,18 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import validate_url
 
 
+# @dokos
+def eligible_user_emails(filters=None):
+	"""User emails minus legacy global unsubscribes, which the import excludes."""
+	emails = frappe.get_all("User", filters=filters or [["email", "!=", ""]], pluck="email")
+	unsubscribed = {
+		email.strip().casefold()
+		for email in frappe.get_all("Email Unsubscribe", filters={"global_unsubscribe": 1}, pluck="email")
+		if email and email.strip()
+	}
+	return [email for email in emails if email.strip().casefold() not in unsubscribed]
+
+
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
 	def test_new_group_requires_type_and_legal_basis(self):
@@ -47,7 +59,7 @@ class TestEmailGroup(IntegrationTestCase):
 		members = frappe.get_all(
 			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
 		)
-		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		website_users = eligible_user_emails({"user_type": "Website User"})
 		all_users = frappe.get_all("User", pluck="email")
 
 		self.assertEqual(sorted(members), sorted(website_users))
@@ -62,7 +74,7 @@ class TestEmailGroup(IntegrationTestCase):
 		members = frappe.get_all(
 			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
 		)
-		all_user_emails = frappe.get_all("User", filters=[["email", "!=", ""]], pluck="email")
+		all_user_emails = eligible_user_emails()
 		self.assertEqual(set(members), set(all_user_emails))
 
 	def test_import_stores_config_for_auto_update(self):  # @dokos
@@ -93,7 +105,7 @@ class TestEmailGroup(IntegrationTestCase):
 		members = frappe.get_all(
 			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
 		)
-		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		website_users = eligible_user_emails({"user_type": "Website User"})
 		self.assertEqual(sorted(members), sorted(website_users))
 
 	def test_auto_update_continues_past_a_broken_group(self):  # @dokos
@@ -149,13 +161,29 @@ class TestEmailGroup(IntegrationTestCase):
 			filters={"email_group": email_group.name, "membership_status": "Active"},
 			pluck="email",
 		)
-		website_users = frappe.get_all("User", filters={"user_type": "Website User"}, pluck="email")
+		website_users = eligible_user_emails({"user_type": "Website User"})
 		self.assertEqual(sorted(remaining), sorted(website_users))
 		# @dokos
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": email_group.name}),
 			len(all_members),
 		)
+
+	def test_import_excludes_globally_unsubscribed_email(self):  # @dokos
+		"""A globally unsubscribed address must never become a member, even via import."""
+		from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+		email = f"excluded.{frappe.generate_hash(length=8)}@example.com"
+		frappe.get_doc({"doctype": "Email Unsubscribe", "email": email, "global_unsubscribe": 1}).insert(
+			ignore_permissions=True
+		)
+		try:
+			email_group = make_email_group(f"Exclusion {frappe.generate_hash(length=8)}")
+			result = synchronize_members(email_group.name, [{"email": email}], origin_type="Manual")
+			self.assertEqual(result["results"][0]["status"], "excluded")
+			self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": email_group.name}))
+		finally:
+			frappe.db.delete("Email Unsubscribe", {"email": email})
 
 	def test_add_subscribers_reports_already_subscribed(self):  # @dokos
 		"""A second add of the same address must not silently report "0 subscribers added"."""

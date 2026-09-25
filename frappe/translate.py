@@ -1289,21 +1289,12 @@ def print_language(language: str):
 		_jenv_restricted = getattr(frappe.local, "jenv_restricted", None)
 		_jenv_unrestricted = getattr(frappe.local, "jenv_unrestricted", None)
 
-		# set language, empty any existing lang_full_dict and jenv
-		frappe.local.lang = language
-		frappe.local.jenv_restricted = None
-		frappe.local.jenv_unrestricted = None
-
-		try:
-			yield
-		finally:
-			# restore original values
-			frappe.local.lang = _lang
-			frappe.local.jenv_restricted = _jenv_restricted
-			frappe.local.jenv_unrestricted = _jenv_unrestricted
+	try:
+		yield
 	finally:
-		if job:  # @dokos: re-arm lazy job language resolution
-			job.lang_resolved = job_lang_resolved
+		frappe.local.lang = _lang
+		frappe.local.jenv_restricted = _jenv_restricted
+		frappe.local.jenv_unrestricted = _jenv_unrestricted
 
 
 # Backward compatibility

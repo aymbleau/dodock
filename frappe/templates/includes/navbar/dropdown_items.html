@@ -59,9 +59,9 @@
 	{{ render_item(item, parent=True) }}
 	{%- endif -%}
 	{%- endfor %}
+	{# @dokos: Bootstrap 4 tail (d3274e5e61) — navbar_login.html, no divider, only_static guard. Upstream swaps in dropdown_login.html; keep ours. #}
 	{% if not only_static %}
 	{% block navbar_right_extension %}{% endblock %}
 	{% endif %}
-	{% include "templates/includes/navbar/navbar_search.html" %}
 	{% include "templates/includes/navbar/navbar_login.html" %}
 </ul>

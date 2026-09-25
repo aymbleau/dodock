@@ -1295,7 +1295,6 @@ def print_language(language: str):
 	try:
 		yield
 	finally:
-		# restore original values
 		frappe.local.lang = _lang
 		frappe.local.jenv_restricted = _jenv_restricted
 		frappe.local.jenv_unrestricted = _jenv_unrestricted

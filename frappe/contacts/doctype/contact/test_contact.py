@@ -5,6 +5,7 @@ from unittest import skipIf
 import frappe
 from frappe.contacts.doctype.contact.contact import contact_query, get_full_name
 from frappe.email import get_contact_list
+from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import IntegrationTestCase, timeout
 
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Contact", "Salutation"]
@@ -81,7 +82,7 @@ class TestContact(IntegrationTestCase):
 
 		email = "legacy.member@example.com"
 		contact = create_contact("Legacy Member", "Mr", emails=[{"email": email, "is_primary": 1}])
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Legacy Membership"}).insert()
+		group = make_email_group("Legacy Membership")
 
 		add_to_email_group(contact.name, group.name, email)
 
@@ -99,7 +100,7 @@ class TestContact(IntegrationTestCase):
 
 		email = "untrimmed.arg@example.com"
 		contact = create_contact("Untrimmed Arg", "Mr", emails=[{"email": email, "is_primary": 1}])
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Untrimmed Arg"}).insert()
+		group = make_email_group("Untrimmed Arg")
 
 		add_to_email_group(contact.name, group.name, f"  {email} ")
 
@@ -111,7 +112,7 @@ class TestContact(IntegrationTestCase):
 		contact = create_contact(
 			"Foreign Email", "Mr", emails=[{"email": "owner@example.com", "is_primary": 1}]
 		)
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Foreign Email"}).insert()
+		group = make_email_group("Foreign Email")
 
 		with self.assertRaises(frappe.ValidationError):
 			add_to_email_group(contact.name, group.name, "someone.else@example.com")

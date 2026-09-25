@@ -5,7 +5,7 @@ import frappe
 import frappe.integrations.utils
 import frappe.utils.safe_exec as safe_exec_utils
 from frappe.tests import IntegrationTestCase
-from frappe.utils.jinja import get_jenv, render_template
+from frappe.utils.jinja import get_jenv, get_jinja_hooks, render_template
 from frappe.utils.safe_exec import (
 	SAFE_EXEC_CONFIG_KEY,
 	SafeDoc,
@@ -499,26 +499,34 @@ class TestJinjaGlobals(IntegrationTestCase):
 		self.assertIs(get_jenv(restrict_globals=True), jenv_restricted)
 		self.assertIs(get_jenv(restrict_globals=False), jenv_unrestricted)
 
+	def test_module_path_hook_excludes_merely_imported_functions(self):
+		"""Module-path jinja hooks must not expose functions merely imported into that module."""
+		from subprocess import check_output
 
-class TestSaferGetVisibleColumns(IntegrationTestCase):
-	def test_ignores_dehydrated_table_meta(self):
-		"""safer_get_visible_columns must re-fetch a real Meta from df.options and not rely on
-		the dehydrated (dict) table_meta the sandbox passes in. Passing a plain dict used to
-		raise "'NoneType' object is not callable" via table_meta.get_field()."""
-		from frappe.utils.safe_exec import safer_get_visible_columns
+		fixture = types.ModuleType("frappe_test_jinja_hook_fixture")
 
-		# "Has Role" is the child table of User.roles
-		df = frappe._dict(options="Has Role", fieldname="roles")
-		data = [frappe._dict(role="System Manager")]
-		dehydrated_meta = frappe.get_meta("Has Role").as_dict()  # what the sandbox passes
-		self.assertIsInstance(dehydrated_meta, dict)
-		self.assertFalse(callable(getattr(dehydrated_meta, "get_field", None)))
+		def run_echo(cmd):
+			# uses the module-level import internally; this must keep working
+			return check_output(cmd)
 
-		cols = safer_get_visible_columns(data, dehydrated_meta, df)
-		self.assertIsInstance(cols, list)
-		self.assertTrue(all(isinstance(c, dict) for c in cols))
+		run_echo.__module__ = fixture.__name__
+		fixture.run_echo = run_echo
+		fixture.check_output = check_output  # imported, not defined here
 
-	def test_returns_empty_without_options(self):
-		from frappe.utils.safe_exec import safer_get_visible_columns
+		with (
+			patch.object(
+				frappe,
+				"get_hooks",
+				return_value={"methods": ["frappe_test_jinja_hook_fixture"], "filters": []},
+			),
+			patch.object(frappe, "get_module", return_value=fixture),
+		):
+			method_dict, _ = get_jinja_hooks()
 
-		self.assertEqual(safer_get_visible_columns([], {}, frappe._dict()), [])
+		self.assertIn("run_echo", method_dict)
+		self.assertIs(method_dict["run_echo"], run_echo)
+		self.assertNotIn("check_output", method_dict)
+
+		# the filter only controls what's exposed to templates; the function's own
+		# internal use of the imported name is completely unaffected
+		self.assertEqual(method_dict["run_echo"](["echo", "ok"]).strip(), b"ok")

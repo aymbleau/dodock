@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
-from flow.lib.session import call_on_end, new_session
+from flow.lib.session import call_on_complete, call_on_end, new_session
 
 import frappe
 from frappe import _
@@ -97,7 +97,7 @@ def session(session: str) -> dict[str, Any]:
 	doc = _load_session(session, "read")
 	if frappe.db.exists("Flow Run", {"session": doc.name, "status": ("in", ("Running", "Paused"))}):
 		doc.sync()
-		call_on_end(doc)
+		call_on_complete(doc)
 	return _session_payload(doc)
 
 

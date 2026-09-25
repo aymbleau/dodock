@@ -115,6 +115,13 @@ def get_print(
 		response = get_response_without_exception_handling("printview", 200)
 		html = str(response.data, "utf-8")
 
+		# @dokos: Track each time a document is printed (HTML or PDF). #43337 moved the
+		# PDF pipeline inside this try/finally and dropped this block, leaving `_printed`
+		# (added by schema.py for track_print doctypes) never set.
+		printed_doc = frappe.get_doc(doctype, name)
+		if printed_doc.meta.track_print == 1 and printed_doc._printed is None:
+			printed_doc.db_set("_printed", now(), update_modified=False, commit=True)
+
 		if not as_pdf:
 			return html
 
@@ -150,7 +157,17 @@ def get_print(
 		for hook in frappe.get_hooks("on_print_pdf"):
 			frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
 
-		return get_pdf(html, options=pdf_options, output=output)
+		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). The
+		# upstream-shaped #43337 rewrite called get_pdf without `cover`, silently dropping them.
+		return get_pdf(
+			html,
+			options=pdf_options,
+			output=output,
+			cover=dict(
+				front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
+				back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
+			),  # type: ignore
+		)
 	finally:
 		local.form_dict = original_form_dict
 

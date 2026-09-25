@@ -4321,6 +4321,8 @@
  "RRule": "RRule",
  "Random": "Aléatoire",
  "Range": "Fourchette",
+ "Ranked higher because you keep picking it for this search": "Classé plus haut car vous le sélectionnez souvent pour cette recherche",
+ "Ranked higher because you open this often": "Classé plus haut car vous l'ouvrez souvent",
  "Rate Limiting": "Limite d'usage",
  "Rate limit for email link login": "Limite d'usage pour la connexion par lien email",
  "Rating": "Évaluation",

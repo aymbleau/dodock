@@ -364,6 +364,63 @@ class TestDokosExternalLinkMissingFieldnameGuard(FrappeTestCase):
 		)
 
 
+class TestDokosOpenCountTimeoutContract(FrappeTestCase):
+	"""@dokos: a statement timeout in get_open_count() never masquerades as "no connections".
+
+	Two legs (origin 825325e27c1): a timed-out heatmap (``get_timeline_data``) query must
+	keep the link counts already computed, and a timed-out *count* query must return an
+	explicit ``"error": "timeout"`` with empty link lists — upstream returns
+	``{"count": []}``, which form/dashboard.js caches as a successful load, leaving every
+	connection blank until a reload.
+
+	These guards used to live only in the upstream-owned test_dashboard_connections.py,
+	which the #43399 port (execution_timeout context manager) overwrote wholesale,
+	deleting them. This guard fails if either leg regresses.
+	"""
+
+	def setUp(self):
+		self.todo = frappe.get_doc(doctype="ToDo", description="dokos open count timeout guard").insert()
+
+	def test_heatmap_timeout_keeps_counts(self):
+		from frappe.desk.notifications import get_open_count
+
+		def slow_timeline(doctype, name):
+			raise Exception("statement timeout")
+
+		with (
+			patch.object(
+				frappe, "get_meta_module", return_value=frappe._dict(get_timeline_data=slow_timeline)
+			),
+			patch.object(frappe.db, "is_statement_timeout", return_value=True),
+		):
+			result = get_open_count("ToDo", self.todo.name, items=[])
+
+		self.assertNotIn(
+			"error",
+			result,
+			"@dokos: a heatmap (get_timeline_data) timeout must be absorbed in "
+			"_get_linked_document_counts — letting it escape discards the counts computed before it.",
+		)
+		self.assertNotIn("timeline_data", result)
+		self.assertEqual(result["count"], {"external_links_found": [], "internal_links_found": []})
+
+	def test_count_timeout_is_flagged(self):
+		from frappe.desk.notifications import get_open_count
+
+		with (
+			patch("frappe.desk.notifications._get_linked_document_counts", side_effect=Exception("timeout")),
+			patch.object(frappe.db, "is_statement_timeout", return_value=True),
+		):
+			result = get_open_count("ToDo", self.todo.name)
+
+		self.assertEqual(
+			result,
+			{"count": {"external_links_found": [], "internal_links_found": []}, "error": "timeout"},
+			"@dokos: a timed-out count must be flagged with 'error': 'timeout' — upstream's "
+			"{'count': []} is cached by form/dashboard.js as a successful, empty load.",
+		)
+
+
 class TestDokosExternalLinkDuplicateChildTablePath(FrappeTestCase):
 	"""@dokos: the duplicate-child-link external-link path keeps the fork's card contract.
 

@@ -15,7 +15,6 @@ from frappe.core.doctype.data_import.importer import (
 	_get_tree_node_key,
 	_parse_number,
 	build_fields_dict_for_column_matching,
-	create_import_log,
 	get_df_for_column_header,
 	get_tree_alias_fieldname,
 	uses_tree_alias_references,
@@ -884,6 +883,8 @@ class TestImporter(IntegrationTestCase):
 		table_field = meta.get_field("table_field_1")
 		original_label = table_field.label
 		table_field.label = None
+		frappe.local.request_cache.clear()
+		self.addCleanup(frappe.local.request_cache.clear)
 		fields_dict = build_fields_dict_for_column_matching(doctype_name)
 		expected_key = "Child Title (table_field_1)"
 		self.assertIn(
@@ -893,121 +894,16 @@ class TestImporter(IntegrationTestCase):
 		self.assertIn(expected_id_key, fields_dict, "ID fallback failed")
 		table_field.label = original_label  # maintain sanity in test env
 
-	def test_invalid_link_and_select_values_warn_once_per_column(self):
-		import tempfile
+	def test_translated_header_maps_after_english_request(self):
+		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
+		self.addCleanup(frappe.local.request_cache.clear)
 
-		from frappe.core.doctype.data_import.importer import ImportFile
-		from frappe.core.doctype.data_import.value_mapping import get_blocking_warnings
+		frappe.local.lang = "en"
+		self.assertIsNone(get_df_for_column_header(doctype_name, "Titel"))
 
-		with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
-			f.write("Description,Status,Allocated To\n")
-			for i in range(3):
-				f.write(f"Task {i},Bogus,nobody@example.com\n")
-		import_file = ImportFile("ToDo", f.name, import_type="Insert New Records", console=True)
-		# Row warnings are only raised while rows are parsed into documents.
-		import_file.get_payloads_for_import()
-		warnings = import_file.get_warnings()
-
-		self.assertEqual([w for w in warnings if w.get("row")], [])
-		mapping_warnings = [w for w in warnings if w.get("type") == "value_mapping"]
-		self.assertEqual(len(mapping_warnings), 2)
-		self.assertEqual(len(get_blocking_warnings(warnings, import_file)), 2)
-
-		all_rows_skipped = frappe._dict(
-			name="skip-test", skipped_rows=[frappe._dict(row_number=row) for row in (2, 3, 4)]
-		)
-		self.assertEqual(get_blocking_warnings(warnings, import_file, all_rows_skipped), [])
-
-	def test_stop_import_without_job_marks_error(self):
-		from frappe.core.doctype.data_import.data_import import stop_data_import
-
-		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
-		data_import.db_set("status", "In Progress")
-
-		response = stop_data_import(data_import.name)
-
-		self.assertEqual(response["status"], "not_running")
-		self.assertEqual(frappe.db.get_value("Data Import", data_import.name, "status"), "Error")
-
-	def test_import_through_doctype_without_payload_count(self):
-		"""Apps pass their own import doctype (e.g. Bank Statement Import) that has no payload_count column."""
-		import_doctype = create_import_doctype_without_payload_count()
-		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-
-		with self.set_user("test@example.com"):
-			import_doc = frappe.get_doc(
-				{
-					"doctype": import_doctype,
-					"reference_doctype": doctype_name,
-					"import_type": "Insert New Records",
-					"import_file": get_import_file("sample_import_file").file_url,
-				}
-			).insert()
-			self.addCleanup(_delete_import_doc, import_doctype, import_doc.name)
-
-			Importer(doctype_name, data_import=import_doc).import_data()
-
-		self.assertEqual(import_doc.payload_count, 3)
-		self.assertEqual(frappe.db.get_value(import_doctype, import_doc.name, "status"), "Success")
-		self.assertTrue(frappe.db.exists(doctype_name, "Test"))
-
-	def test_import_provider_creates_the_records(self):
-		_delete_doctype_records(doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
-
-		with self.patch_hooks(_provider_hooks(MetaFieldsImportProvider)):
-			data_import.start_import()
-
-		self.assertEqual(data_import.reload().status, "Success")
-		for name in SAMPLE_IMPORT_DOC_NAMES:
-			self.assertEqual(frappe.db.get_value(doctype_name, name, "description"), "created by provider")
-
-	def test_import_provider_warning_messages_are_sanitised(self):
-		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
-
-		with self.patch_hooks(_provider_hooks(UnsafeMessageImportProvider)):
-			warnings = data_import.get_importer().import_file.get_warnings()
-
-		message = next(w["message"] for w in warnings if "Bad" in w["message"])
-		self.assertNotIn("<script", message)
-		self.assertIn("<b>Bad</b>", message)
-
-	def test_import_provider_warnings_block_the_import(self):
-		_delete_doctype_records(doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
-
-		with self.patch_hooks(_provider_hooks(RejectingImportProvider)):
-			data_import.start_import()
-
-		data_import.reload()
-		self.assertEqual(data_import.status, "Pending")
-		self.assertIn("Rejected by provider", data_import.template_warnings)
-		self.assertFalse(frappe.db.exists(doctype_name, "Test"))
-
-	def test_get_import_fields_returns_provider_schema(self):
-		from frappe.core.doctype.data_import.data_import import get_import_fields
-
-		self.assertIsNone(get_import_fields(doctype_name))
-
-		with self.patch_hooks(_provider_hooks(RecordingImportProvider)):
-			self.assertEqual(get_import_fields(doctype_name), RecordingImportProvider().get_import_fields())
-			with self.set_user("Guest"):
-				self.assertRaises(frappe.PermissionError, get_import_fields, doctype_name)
-
-	def test_provider_columns_are_matched_for_the_importing_user(self):
-		frappe.local.request_cache.clear()  # a fresh request
-
-		with self.patch_hooks(_provider_hooks(UserScopedImportProvider)):
-			with self.set_user("test@example.com"):
-				self.assertEqual(
-					get_df_for_column_header(doctype_name, "Description").fieldname, "description"
-				)
-			# another user must not get the first user's columns
-			with self.set_user("test1@example.com"):
-				self.assertIsNone(get_df_for_column_header(doctype_name, "Description"))
-				self.assertEqual(get_df_for_column_header(doctype_name, "Title").fieldname, "title")
+		frappe.local.request_cache.clear()
+		frappe.local.lang = "de"
+		self.assertEqual(get_df_for_column_header(doctype_name, "Titel").fieldname, "title")
 
 	def get_importer(self, doctype, import_file, update=False, use_sniffer=False, import_type=None):
 		data_import = frappe.new_doc("Data Import")

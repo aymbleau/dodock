@@ -5441,6 +5441,7 @@
  "The CSV format is case sensitive": "Le format CSV est sensible à la casse",
  "The Client ID obtained from the Google Cloud Console under <a href=\"https://console.cloud.google.com/apis/credentials\">\n\"APIs &amp; Services\" &gt; \"Credentials\"\n</a>": "L'identifiant du client obtenu dans la Google Cloud Console sous <a href=\"https://console.cloud.google.com/apis/credentials\">\n\"APIs &amp ; Services\" &gt ; \"Credentials\"\n</a>.",
  "The Condition '{0}' is invalid": "La Condition '{0}' est invalide",
+ "The File URL does not belong to this File record": "L'URL du fichier ne correspond pas à cet enregistrement de fichier",
  "The File URL you've entered is incorrect": "L'URL du fichier que vous avez entrée est incorrecte",
  "The Next Scheduled Date cannot be later than the End Date.": "La prochaine date programmée de ne peut pas être après la date de fin.",
  "The Push Relay Server URL key (`push_relay_server_url`) is missing in your site config": "lokaL'URL du Relai de Notifications Push (`push_relay_server_url`) est manquante dans votre site_config.",

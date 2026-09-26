@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dodock VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-25 03:10+0000\n"
+"POT-Creation-Date: 2026-09-26 03:10+0000\n"
 "PO-Revision-Date: 2025-03-06 15:22+0100\n"
 "Last-Translator: Dokos <hello@dokos.io>\n"
 "Language-Team: Dokos\n"
@@ -32202,6 +32202,10 @@ msgstr ""
 #, python-brace-format
 msgid "The Condition '{0}' is invalid"
 msgstr "La Condition '{0}' est invalide"
+
+#: frappe/core/doctype/file/file.py:954
+msgid "The File URL does not belong to this File record"
+msgstr "L'URL du fichier ne correspond pas à cet enregistrement de fichier"
 
 #: frappe/core/doctype/file/file.py:301
 #: frappe/core/doctype/file/file.py:307

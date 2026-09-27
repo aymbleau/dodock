@@ -2,10 +2,13 @@
 # For license information, please see license.txt
 
 
+import requests
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import get_url_to_form
+from frappe.utils import get_url_to_form, validate_url
+from frappe.utils.data import get_url
 
 
 class IncomingWebhookParametersBase:
@@ -25,18 +28,32 @@ class IncomingWebhookParametersBase:
 	def doc_url(self):
 		return get_url_to_form(self.reference_doctype, self.reference_name)
 
-	def get_data(self):
+	def build_data(self) -> dict:
+		data = {"text": self.message}
 		if self.params.add_document_link:
-			return {"text": f"{self.message}\n<{self.doc_url}|{_('Document link')}>"}
-		else:
-			return {"text": self.message}
+			data["text"] = f"{self.message}\n<{self.doc_url}|{_('Document link')}>"
+		return data
 
-	def get_error_messages(self):
+	def send(self) -> requests.Response:
+		data = self.build_data()
+
+		r = requests.post(self.params.webhook_url, json=data, timeout=10)
+
+		if not r.ok:
+			err_message = self.get_error_messages().get(r.status_code)
+			if not err_message:
+				err_message = f"{r.status_code}: {r.text}"
+
+			frappe.throw(err_message)
+
+		return r
+
+	def get_error_messages(self) -> dict[int, str]:
 		return {}
 
 
 class SlackParameters(IncomingWebhookParametersBase):
-	def get_data(self):
+	def build_data(self) -> dict:
 		data: dict = {"text": self.message}
 		if self.params.add_document_link:
 			data.update(
@@ -58,18 +75,18 @@ class SlackParameters(IncomingWebhookParametersBase):
 			)
 		return data
 
-	def get_error_messages(self):
+	def get_error_messages(self) -> dict[int, str]:
 		return {
-			400: "400: Invalid Payload or User not found",
-			403: "403: Action Prohibited",
-			404: "404: Channel not found",
-			410: "410: The Channel is Archived",
-			500: "500: Rollup Error, Slack seems to be down",
+			400: _("400: Invalid Payload or User not found"),
+			403: _("403: Action Prohibited"),
+			404: _("404: Channel not found"),
+			410: _("410: The Channel is Archived"),
+			500: _("500: Rollup Error, the chat service seems to be down"),
 		}
 
 
 class RocketChatParameters(IncomingWebhookParametersBase):
-	def get_data(self):
+	def build_data(self) -> dict:
 		data: dict = {"text": self.message}
 
 		if self.params.add_document_link:
@@ -87,15 +104,20 @@ class MattermostParameters(IncomingWebhookParametersBase):
 
 
 class DiscordParameters(IncomingWebhookParametersBase):
-	def get_data(self):
-		from frappe.utils.data import get_url
-
+	def build_data(self) -> dict:
 		app_logo: str = (
 			frappe.get_website_settings("app_logo")  # type: ignore
 			or "/assets/frappe/images/dokos-logo-round.png"
 		)
+		content = self.message
+		if len(content) > 2000:
+			frappe.log_error(
+				_("Incoming Webhook URL (Discord)"),
+				f"Discord message truncated from {len(content)} to 2000 characters",
+			)
+			content = content[:1997] + "..."
 		data: dict = {
-			"content": self.message[:2000],
+			"content": content,
 			"username": frappe.get_website_settings("app_name"),
 			"avatar_url": get_url(app_logo),
 		}
@@ -104,6 +126,19 @@ class DiscordParameters(IncomingWebhookParametersBase):
 			data["embeds"] = [{"title": _("Document link"), "url": self.doc_url}]
 
 		return data
+
+
+SERVICE_CLASSES: dict[str, type["IncomingWebhookParametersBase"]] = {
+	"Google Chat": GoogleChatParameters,
+	"Mattermost": MattermostParameters,
+	"Rocket.Chat": RocketChatParameters,
+	"Slack": SlackParameters,
+	"Discord": DiscordParameters,
+}
+
+
+def get_service_class(kind: str) -> type[IncomingWebhookParametersBase]:
+	return SERVICE_CLASSES[kind]
 
 
 class IncomingWebhookURL(Document):
@@ -121,39 +156,14 @@ class IncomingWebhookURL(Document):
 		webhook_url: DF.SmallText
 	# end: auto-generated types
 
-	def get_service_class(self) -> "type[IncomingWebhookParametersBase] | None":
-		try:
-			class_key = "".join(e for e in self.service if e.isalnum())
-			service = globals()[f"{class_key}Parameters"]
-			return service  # type: ignore
-		except Exception:
-			frappe.log_error()
-			return
+	def validate(self):
+		if self.webhook_url:
+			validate_url(self.webhook_url, throw=True, valid_schemes=("http", "https"))
 
 	def send(self, message: str, reference_doctype: str, reference_name: str):
-		import requests
-
-		service_class = self.get_service_class()
-		if not service_class:
-			return
-
+		service_class = get_service_class(self.service)
 		service = service_class(self, message, reference_doctype, reference_name)
-		data = service.get_data()
-
-		r = requests.post(self.webhook_url, json=data)
-
-		if not r.ok:
-			err_message = ""
-
-			if callable(getattr(service, "get_error_messages", None)):
-				err_message = service.get_error_messages().get(r.status_code, r.status_code)
-
-			if not err_message:
-				err_message = f"{r.status_code}: {r.text}"
-
-			frappe.log_error(err_message, _("{0} Webhook Error").format(self.service))
-			return "error"
-
+		service.send()
 		return "success"
 
 	@frappe.whitelist()

@@ -6,6 +6,7 @@ import tempfile
 from contextlib import contextmanager
 from unittest.mock import patch
 
+from studio.export import remove_empty_values
 from studio.studio.doctype.studio_app.studio_app import StudioApp, StudioAppRenderer
 from studio.studio.doctype.studio_app.test_studio_app import make_studio_app, make_studio_page
 from studio.studio.doctype.studio_page.copy_paste_handler import (

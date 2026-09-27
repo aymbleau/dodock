@@ -10,6 +10,8 @@ from frappe.modules.export_file import strip_default_fields
 
 PRESERVED_EMPTY_PROPERTIES = frozenset({"componentProps", "componentSlots"})
 
+PRESERVED_EMPTY_PROPERTIES = frozenset({"componentProps", "componentSlots"})
+
 
 def write_document_file(doc, folder=None, exclude_fields=None):
 	doc_export = doc.as_dict(no_nulls=True)

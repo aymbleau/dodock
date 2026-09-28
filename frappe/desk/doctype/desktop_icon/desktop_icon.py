@@ -394,6 +394,12 @@ def create_desktop_icons_from_installed_apps():
 		if not app_title:
 			continue
 
+		# @dokos: an app that ships its own App icon is represented by it. Generating one too, under
+		# `app_title` rather than the shipped label, put a second icon for the app on the grid
+		# whenever this ran before the shipped row was in the database.
+		if ships_app_icon(a):
+			continue
+
 		app_details = frappe.get_hooks("add_to_apps_screen", app_name=a)
 		if not frappe.db.exists("Desktop Icon", [{"icon_type": "App"}, {"app": a}]):
 			if len(app_details) != 0:
@@ -405,7 +411,9 @@ def create_desktop_icons_from_installed_apps():
 				icon.app = a
 				icon.link = app_details[0]["route"]
 				icon.logo_url = app_details[0]["logo"]
-				if not frappe.db.exists("Desktop Icon", [{"label": icon.label, "icon_type": icon.icon_type}]):
+				# @dokos: by name, whatever its type: the icon is named after its label, and an app can
+				# ship a non-App icon under its own title (webshop's `Webshop` link)
+				if not frappe.db.exists("Desktop Icon", icon.label):
 					icon.save()
 				index += 1
 
@@ -420,8 +428,25 @@ def create_desktop_icons():
 	if not is_desktop_icons_page():
 		return
 
+	# @dokos: the shipped rows first; the generator leaves an app that ships its own App icon to it
+	import_desktop_icon_fixtures()
 	create_desktop_icons_from_installed_apps()
 	create_desktop_icons_from_workspace()
+
+
+def ships_app_icon(app: str) -> bool:
+	"""Whether `app` ships an App-type icon in its `desktop_icon/` folder."""
+	for doc_path in get_app_level_files("desktop_icon", app):
+		if not doc_path.endswith(".json"):
+			continue
+		try:
+			with open(doc_path) as f:
+				if json.load(f).get("icon_type") == "App":
+					return True
+		except (OSError, ValueError):
+			continue
+
+	return False
 
 
 def import_desktop_icon_fixtures(app: str | None = None, force: bool = False):

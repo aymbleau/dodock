@@ -48,20 +48,16 @@ class DesktopSettings(Document):
 
 
 def seed_desktop_icons():
-	"""Fill a freshly switched-on grid: generated rows, then every app's shipped ones.
+	"""Fill a freshly switched-on grid: every app's shipped rows, then the generated ones.
 
 	This exists only while the flag has two settings; see `frappe/desk/RETIRING.md`.
 
 	Both producers are idempotent, skipping an icon that already exists, so repeated switches
 	accumulate nothing.
 	"""
-	from frappe.desk.doctype.desktop_icon.desktop_icon import (
-		create_desktop_icons,
-		import_desktop_icon_fixtures,
-	)
+	from frappe.desk.doctype.desktop_icon.desktop_icon import create_desktop_icons
 
 	create_desktop_icons()
-	import_desktop_icon_fixtures()
 
 	# Anyone who booted between the save and this job cached an empty grid, and the rows
 	# themselves clear nothing useful: a generated icon is not `standard`, so its own `on_update`

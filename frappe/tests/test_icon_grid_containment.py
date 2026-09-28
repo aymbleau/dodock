@@ -198,6 +198,20 @@ class TestAGridModeSiteStillGetsItsIcons(IconGridTestCase):
 				"the installed app itself has no icon",
 			)
 
+	def test_an_app_shipping_its_own_app_icon_gets_no_second_one(self):
+		"""frappe ships `Administration` as its App icon, labelled apart from its `app_title`. The
+		generator used to add a `Dodock` icon next to it whenever it ran before the shipped row was
+		in the database, as an app install on a grid site does.
+		"""
+		with desktop_page(DESKTOP_ICONS):
+			create_desktop_icons_for_app("frappe")
+			seed_desktop_icons()
+
+			self.assertEqual(
+				frappe.get_all("Desktop Icon", filters={"icon_type": "App", "app": "frappe"}, pluck="name"),
+				["Administration"],
+			)
+
 	def test_a_fixture_import_lands_the_shipped_rows(self):
 		with desktop_page(DESKTOP_ICONS), shipped_icon_fixture():
 			import_desktop_icon_fixtures("frappe")

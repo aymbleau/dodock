@@ -1,34 +1,41 @@
 <template>
-	<!-- column-reverse scroller: opens pinned to the newest row natively; needs a bounded height -->
-	<div ref="rootEl" class="activity-timeline flex flex-col-reverse overflow-y-auto">
+	<!-- column-reverse scroller: opens pinned to the newest row natively; needs a bounded height.
+	     It already anchors, so Chrome's anchoring on top would shift a row as emails above load. -->
+	<div
+		ref="rootEl"
+		class="activity-timeline flex flex-col-reverse overflow-y-auto [overflow-anchor:none]"
+	>
 		<!-- min-h-full keeps short feeds at the top; shrink-0 keeps the overflow -->
 		<div class="min-h-full shrink-0">
 			<!-- spinner only on first load; cached data stays visible during revalidation -->
 			<div v-if="loading && !activities.length" class="flex justify-center py-8">
 				<LoadingIndicator class="size-5 text-ink-gray-5" />
 			</div>
-			<div
-				v-for="(activity, i) in displayActivities"
-				:key="getKey(activity, i)"
-				:id="getKey(activity, i)"
-				class="activity"
-			>
-				<div class="grid w-full grid-cols-[30px_minmax(auto,_1fr)] gap-2 px-6 md:px-0">
-					<!-- gutter column: vertical connector line + icon/avatar -->
-					<div
-						class="relative flex justify-center after:absolute after:start-[50%] after:z-0 after:border-s after:border-outline-elevation-2"
-						:class="
-							activity.type === 'load_more'
-								? 'after:-top-2 after:h-[calc(100%+1rem)]'
-								: [
-										i != displayActivities.length - 1 && 'after:h-full',
-										isOneLinerActivity(activity)
-											? 'after:top-6'
-											: 'after:top-3',
-								  ]
-						"
-					>
-						<!-- load_more has no gutter icon — the connector line passes straight through -->
+			<template v-else-if="!activities.length">
+				<slot name="empty">
+					<div class="flex flex-col items-center justify-center gap-3 py-8">
+						<LucideActivity class="h-7 w-7 text-ink-gray-4" />
+						<span class="text-md font-medium text-ink-gray-8">No activity yet</span>
+					</div>
+				</slot>
+			</template>
+			<div v-else class="activities flex flex-col gap-2 mt-2" :tabindex="0">
+				<!-- LoadMore for Pagination -->
+				<div
+					v-if="showLoadMoreButton && !loadMoreAtBottom"
+					class="mb-1 flex w-full justify-center"
+				>
+					<LoadMore />
+				</div>
+				<div
+					v-for="(activity, i) in displayActivities"
+					:key="getKey(activity, i)"
+					:id="getKey(activity, i)"
+					class="activity scroll-mt-[20vh]"
+				>
+					<!-- minmax 0: lets the content column shrink so inner truncation can engage -->
+					<div class="grid w-full grid-cols-[30px_minmax(0,_1fr)] gap-2 px-6 md:px-0">
+						<!-- gutter column: vertical connector line + icon/avatar -->
 						<div
 							v-if="activity.type !== 'load_more'"
 							class="relative z-10 flex items-center justify-center self-start bg-surface-base"

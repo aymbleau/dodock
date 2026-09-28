@@ -346,5 +346,7 @@ frappe.patches.v16_0.set_print_format_for_doctype
 # Runs after `convert_sidebars` so it sees the folded state.
 frappe.patches.dokos.v5_0.remove_orphan_navigation_records
 # @dokos
+frappe.patches.dokos.v5_0.migrate_legacy_email_groups
+# @dokos
 
 [post_fixture_sync]

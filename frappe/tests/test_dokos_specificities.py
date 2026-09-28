@@ -1050,6 +1050,11 @@ Printing (NF525 fiscal print certification, cover pages)
   doctypes) and passes `cover=dict(front=..., back=...)` to get_pdf. #43337 (commit
   73cdba628f) moved the PDF pipeline inside get_print's try/finally, rewrote the tail
   upstream-shaped and dropped both blocks (Mode A, silent: no call site left to crash).
+- safer_get_visible_columns (sandboxed print-format `get_visible_columns`) rehydrates     -> HERE (TestDokosSaferGetVisibleColumnsRehydration)
+  plain-dict child rows into real child documents of df.options before calling
+  get_visible_columns (commit e8aa2fca54c; upstream only re-fetches the Meta). Its only
+  tests sat in test_safe_exec.py (TestSaferGetVisibleColumns), which the #43374 port
+  (ft-pr-43374) deleted wholesale while resolving a conflict in that file.
 
 Web Form (submission validation hook)
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
@@ -1638,7 +1643,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
-                          TestDokosGetPrintSpecificities
+                          TestDokosGetPrintSpecificities,
+                          TestDokosSaferGetVisibleColumnsRehydration
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
@@ -1800,6 +1806,7 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
 	TestDokosGetPrintSpecificities,
 	TestDokosPrintCertificationHook,
+	TestDokosSaferGetVisibleColumnsRehydration,
 )
 from frappe.tests.dokos_specificities.query_builder import (
 	TestDokosPostgresDatePartFunctions,
@@ -1918,6 +1925,7 @@ __all__ = [
 	"TestDokosReportDomainFilter",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
+	"TestDokosSaferGetVisibleColumnsRehydration",
 	"TestDokosSchedulerLazyImports",
 	"TestDokosSelectGrantPortPreservesFixtures",
 	"TestDokosSetupWizardSlideApi",

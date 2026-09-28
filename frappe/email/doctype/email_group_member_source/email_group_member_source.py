@@ -1,0 +1,67 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import now_datetime
+
+
+# @dokos
+class EmailGroupMemberSource(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		active: DF.Check
+		contact: DF.Link | None
+		ended_on: DF.Datetime | None
+		origin_key: DF.Data
+		origin_type: DF.Literal["Dynamic", "Manual", "Legacy"]
+		reference_doctype: DF.Link | None
+		reference_name: DF.DynamicLink | None
+		source: DF.Link | None
+		started_on: DF.Datetime
+		user: DF.Link | None
+	# end: auto-generated types
+
+	def validate(self):
+		self._validate_origin()
+		self.origin_key = self._get_origin_key()
+		if not self.active and not self.ended_on:
+			self.ended_on = now_datetime()
+		elif self.active:
+			self.ended_on = None
+
+	def _validate_origin(self):
+		if self.origin_type == "Dynamic":
+			if not (self.source and self.reference_doctype and self.reference_name):
+				frappe.throw(_("A dynamic origin requires a source and a referenced document."))
+		elif self.origin_type == "Manual":
+			if self.source or self.reference_doctype or self.reference_name:
+				frappe.throw(_("A manual origin cannot reference a source or document."))
+		elif self.origin_type == "Legacy":
+			if bool(self.reference_doctype) != bool(self.reference_name):
+				frappe.throw(_("A legacy origin must provide both referenced document fields."))
+			if self.source:
+				frappe.throw(_("A legacy origin cannot reference a source."))
+
+	def _get_origin_key(self):
+		if self.origin_type == "Manual":
+			return "manual"
+		return "|".join(
+			[
+				self.origin_type.lower(),
+				self.source or "",
+				self.reference_doctype or "",
+				self.reference_name or "",
+			]
+		)
+
+
+def on_doctype_update():
+	frappe.db.add_unique("Email Group Member Source", ("parent", "origin_key"))

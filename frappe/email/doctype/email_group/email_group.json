@@ -9,6 +9,9 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "email_group_type",
+  "default_legal_basis",
+  "membership_mode",
   "total_subscribers",
   "sign_up_and_confirmation_section",
   "confirmation_email_template",
@@ -30,6 +33,31 @@
    "no_copy": 1,
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "email_group_type",
+   "fieldtype": "Link",
+   "label": "Nature de liste de diffusion",
+   "options": "Email Group Type",
+   "reqd": 1
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "default_legal_basis",
+   "fieldtype": "Link",
+   "label": "Base légale par défaut",
+   "options": "Email Legal Basis",
+   "reqd": 1
+  },
+  {
+   "default": "Static",
+   "fieldname": "membership_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Mode de liste",
+   "options": "Static\nDynamic",
+   "reqd": 1
   },
   {
    "default": "0",
@@ -112,9 +140,19 @@
    "group": "Members",
    "link_doctype": "Email Group Member",
    "link_fieldname": "email_group"
+  },
+  {
+   "group": "Sources",
+   "link_doctype": "Email Group Source",
+   "link_fieldname": "email_group"
+  },
+  {
+   "group": "Oppositions",
+   "link_doctype": "Email Group Unsubscribe",
+   "link_fieldname": "email_group"
   }
  ],
- "modified": "2026-04-26 11:29:07.635534",
+ "modified": "2026-09-22 18:56:29.776456",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",

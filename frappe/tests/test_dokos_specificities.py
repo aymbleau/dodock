@@ -65,6 +65,11 @@ Contacts <-> Email Groups (fork-only card on the Contact form)
   calls — or dropping normalize_email_ids() as "redundant" — breaks the lookups again.
 - add_subscribers() reports the already-subscribed count separately (upstream swallows   -> HERE (TestDokosContactEmailGroupBinding)
   it in a bare `else: pass` and always prints "0 subscribers added").
+- ...and it still counts an address that is ALREADY an active member as "already        -> HERE (TestDokosContactEmailGroupBinding)
+  subscribed" (no welcome email) when the Email Group service merely attaches a new
+  Manual source to it. The multi-source service (dokos/dodock!11211) reports that case
+  as "added", so every migrated (Legacy-sourced) or imported member re-added from the
+  Contact card printed "1 subscribers added" and got the welcome email again.
 
 Desk UI
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
@@ -712,6 +717,7 @@ from unittest.mock import patch
 import frappe
 from frappe.commands.translate import commands as translate_commands
 from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
+from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value
@@ -4014,7 +4020,7 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		)
 		self.assertEqual(contact.email_id, email)
 
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Membership"}).insert()
+		group = make_email_group("Guarded Membership")
 		frappe.get_doc({"doctype": "Email Group Member", "email_group": group.name, "email": email}).insert(
 			ignore_permissions=True
 		)
@@ -4044,7 +4050,7 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		contact.flags.ignore_permissions = True
 		contact.insert()
 
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Untrimmed"}).insert()
+		group = make_email_group("Guarded Untrimmed")
 		add_to_email_group(contact.name, group.name, f"  {email} ")
 
 		self.assertTrue(
@@ -4063,7 +4069,7 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 	def test_add_subscribers_reports_the_already_subscribed_count(self):
 		from frappe.email.doctype.email_group.email_group import add_subscribers
 
-		group = frappe.get_doc({"doctype": "Email Group", "title": "Guarded Duplicate"}).insert()
+		group = make_email_group("Guarded Duplicate")
 		email = "guarded.duplicate@example.com"
 
 		add_subscribers(group.name, [email])
@@ -4078,6 +4084,34 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 			'swallows it in a bare `else: pass` and always prints "0 subscribers added", '
 			"which is what users saw when re-adding a contact from the Email Groups card.",
 		)
+
+	def test_add_subscribers_treats_an_active_non_manual_member_as_already_subscribed(self):
+		from frappe.email.doctype.email_group import email_group as email_group_module
+
+		group = make_email_group("Guarded Legacy Member")
+		email = "guarded.legacy@example.com"
+		# what the legacy migration / an import leaves behind: an active member with no Manual source
+		frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": group.name,
+				"email": email,
+				"sources": [{"origin_type": "Legacy", "active": 1}],
+			}
+		).insert(ignore_permissions=True)
+
+		frappe.clear_messages()
+		with patch.object(email_group_module, "send_welcome_email") as send_welcome_email:
+			email_group_module.add_subscribers(group.name, [email])
+
+		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
+		self.assertIn(
+			"already subscribed",
+			messages,
+			"@dokos: an address that is already an active member must be reported as already "
+			"subscribed, even when the service attaches a new Manual source to it.",
+		)
+		send_welcome_email.assert_not_called()
 
 
 class TestDokosCommunicationDoctypeSearch(FrappeTestCase):

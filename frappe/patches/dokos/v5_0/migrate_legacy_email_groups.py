@@ -7,12 +7,15 @@ from collections import Counter
 import click
 
 import frappe
-from frappe.utils import now_datetime, validate_email_address
 from frappe import N_
+from frappe.utils import now_datetime, validate_email_address
 
 # @dokos
 LEGACY_GROUP_TYPE = N_("Legacy")
 LEGACY_LEGAL_BASIS = N_("Legacy - Undocumented")
+# @dokos: must be one of Email Group Member.legal_basis_source's options. It is written with
+# db.set_value (no validation), so an off-list value only breaks the member's next save().
+LEGACY_LEGAL_BASIS_SOURCE = "Historical"
 BATCH_SIZE = 500
 ANOMALY_SAMPLE_SIZE = 20
 
@@ -89,9 +92,7 @@ def qualify_legacy_groups() -> int:
 
 # @dokos
 def get_legacy_groups() -> list[str]:
-	groups = set(
-		frappe.get_all("Email Group", filters={"email_group_type": LEGACY_GROUP_TYPE}, pluck="name")
-	)
+	groups = set(frappe.get_all("Email Group", filters={"email_group_type": LEGACY_GROUP_TYPE}, pluck="name"))
 	groups.update(
 		frappe.get_all("Email Group", filters={"default_legal_basis": LEGACY_LEGAL_BASIS}, pluck="name")
 	)
@@ -169,7 +170,7 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 # @dokos
 def is_legacy_member(row) -> bool:
 	return bool(
-		row.legal_basis_source == "Legacy"
+		row.legal_basis_source == LEGACY_LEGAL_BASIS_SOURCE
 		or not row.canonical_email
 		or not row.legal_basis
 		or not row.legal_basis_source
@@ -213,7 +214,7 @@ def migrate_member(row, canonical_email):
 			"canonical_email": canonical_email,
 			"legal_basis": row.legal_basis or LEGACY_LEGAL_BASIS,
 			"legal_basis_recorded_on": row.legal_basis_recorded_on or now_datetime(),
-			"legal_basis_source": row.legal_basis_source or "Legacy",
+			"legal_basis_source": row.legal_basis_source or LEGACY_LEGAL_BASIS_SOURCE,
 			"membership_status": row.membership_status or "Active",
 		},
 		update_modified=False,
@@ -239,7 +240,9 @@ def merge_member(survivor_name, duplicate):
 		"legal_basis_recorded_on": survivor.legal_basis_recorded_on
 		or duplicate.legal_basis_recorded_on
 		or now_datetime(),
-		"legal_basis_source": survivor.legal_basis_source or duplicate.legal_basis_source or "Legacy",
+		"legal_basis_source": survivor.legal_basis_source
+		or duplicate.legal_basis_source
+		or LEGACY_LEGAL_BASIS_SOURCE,
 		"membership_status": "Active",
 	}
 	frappe.db.set_value("Email Group Member", survivor_name, updates, update_modified=False)

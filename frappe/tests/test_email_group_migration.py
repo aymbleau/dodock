@@ -86,7 +86,9 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertEqual(survivor.canonical_email, "member@example.com")
 		self.assertTrue(survivor.unsubscribed)
 		self.assertEqual(survivor.legal_basis, migration.LEGACY_LEGAL_BASIS)
-		self.assertEqual(survivor.legal_basis_source, "Legacy")
+		self.assertEqual(survivor.legal_basis_source, migration.LEGACY_LEGAL_BASIS_SOURCE)
+		# @dokos: the patch bypasses validation, so prove migrated members stay saveable.
+		survivor._validate_selects()
 		self.assertTrue(survivor.legal_basis_recorded_on)
 		self.assertEqual(
 			{(source.reference_doctype, source.reference_name) for source in survivor.sources},

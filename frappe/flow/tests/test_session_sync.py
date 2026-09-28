@@ -19,6 +19,9 @@ from flow.tests.test_fake_daemon import (
 	turn,
 )
 
+import frappe
+from frappe.tests import IntegrationTestCase
+
 ON_COMPLETE = "flow.tests.test_session_sync.ended"
 
 

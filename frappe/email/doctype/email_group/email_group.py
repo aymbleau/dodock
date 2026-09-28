@@ -180,14 +180,17 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 
 	# @dokos
 	result = add_members(name, list(email_list))
-	for item in result["results"]:
-		if item["status"] == "added":
-			send_welcome_email(welcome_email, item["email"], name)
+	# @dokos: an address that was already an active member only gains a Manual source — keep
+	# reporting it as already subscribed and don't resend the welcome email (dokos/dodock!9146).
+	added = [item for item in result["results"] if item["status"] == "added" and not item["already_active"]]
+	already_subscribed = result["counts"]["duplicate"] + result["counts"]["added"] - len(added)
+	for item in added:
+		send_welcome_email(welcome_email, item["email"], name)
 
 	# @dokos
-	messages = [_("{0} subscribers added").format(result["counts"]["added"])]
-	if result["counts"]["duplicate"]:
-		messages.append(_("{0} already subscribed to this group").format(result["counts"]["duplicate"]))
+	messages = [_("{0} subscribers added").format(len(added))]
+	if already_subscribed:
+		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
 	if result["counts"]["excluded"]:
 		messages.append(_("{0} excluded").format(result["counts"]["excluded"]))
 	if result["counts"]["error"]:

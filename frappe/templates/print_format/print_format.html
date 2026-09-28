@@ -1,4 +1,5 @@
-{% import "templates/print_format/macros.html" as macros %}
+{# with context: cell templates from child_print_templates read print_settings #}
+{% import "templates/print_format/macros.html" as macros with context %}
 {%- set justify_classes = macros.justify_classes -%}
 
 <!DOCTYPE html>

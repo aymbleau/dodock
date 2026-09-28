@@ -937,6 +937,25 @@ class TestPrintFormatChildTableVisibility(IntegrationTestCase):
 		self.assertNotIn('data-fieldname="is_primary"', html)
 		self.assertIn('data-fieldname="email_id"', html)
 
+	def test_child_print_templates_render_cells(self):
+		# Controllers (e.g. ERPNext's before_print) register per-column cell templates;
+		# the builder renderer honours them like the classic one did.
+		from unittest.mock import patch
+
+		from frappe.contacts.doctype.contact.contact import Contact
+
+		def before_print(doc, settings=None):
+			doc.child_print_templates = {
+				"email_ids": {
+					"email_id": "frappe/printing/doctype/print_format/test_child_print_template.html"
+				}
+			}
+
+		with patch.object(Contact, "before_print", before_print, create=True):
+			html = self.render(self.table_field())
+		self.assertIn("PRIMARY@EXAMPLE.COM|PFB Table Test|Print Settings", html)
+		self.assertIn("SECONDARY@EXAMPLE.COM|PFB Table Test|Print Settings", html)
+
 
 class TestPrintFormatDraft(IntegrationTestCase):
 	"""The builder parks edits in draft_data; only Save & Apply touches what prints."""

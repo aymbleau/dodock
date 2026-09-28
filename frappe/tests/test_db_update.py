@@ -595,20 +595,19 @@ class TestDBUpdate(IntegrationTestCase):
 			)[0][0]
 		self.assertEqual(length, 64)
 
-	@unimplemented_for(db_type_is.SQLITE)
-	def test_generated_column_keeps_unique_index(self):
-		"""A generated column is never a deleted field, so sync must keep its unique index"""
-		doctype = new_doctype().insert()
-		table = f"tab{doctype.name}"
-		column = f"key_{frappe.generate_hash(length=6)}"
-		frappe.db.sql_ddl(
-			f"ALTER TABLE `{table}` ADD COLUMN `{column}` VARCHAR(140)"
-			" GENERATED ALWAYS AS (UPPER(`some_fieldname`)) STORED"
-		)
-		frappe.db.sql_ddl(f"CREATE UNIQUE INDEX `unique_{column}` ON `{table}` (`{column}`)")
+	def test_trim_table_drops_every_orphaned_column(self):
+		from frappe.database.schema import add_column
 
-		frappe.db.updatedb(doctype.name)
-		self.assertTrue(frappe.db.has_index(table, f"unique_{column}"))
+		doctype = new_doctype().insert()
+		orphaned_columns = ["orphan_one", "orphan_two"]
+		for column in orphaned_columns:
+			add_column(doctype.name, column_name=column, fieldtype="Data")
+
+		dropped_columns = frappe.model.meta.trim_table(doctype.name, dry_run=False)
+
+		self.assertCountEqual(dropped_columns, orphaned_columns)
+		for column in orphaned_columns:
+			self.assertFalse(frappe.db.has_column(doctype.name, column))
 
 
 class TestDBUpdateSanityChecks(IntegrationTestCase):

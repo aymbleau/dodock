@@ -95,7 +95,8 @@ class TestListView(IntegrationTestCase):
 
 		for with_comment_count in (1, True, "1"):
 			frappe.form_dict.with_comment_count = with_comment_count
-			self.assertEqual(len(get()["values"][0]), 2)
+			# @dokos: the unseen-communications flag rides along with the comment count
+			self.assertEqual(len(get()["values"][0]), 3)
 
 		for with_comment_count in (0, False, "0", None):
 			frappe.form_dict.with_comment_count = with_comment_count

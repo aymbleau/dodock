@@ -8,10 +8,11 @@ import click
 
 import frappe
 from frappe.utils import now_datetime, validate_email_address
+from frappe import N_
 
 # @dokos
-LEGACY_GROUP_TYPE = "Héritée"
-LEGACY_LEGAL_BASIS = "Héritage non documenté"
+LEGACY_GROUP_TYPE = N_("Legacy")
+LEGACY_LEGAL_BASIS = N_("Legacy - Undocumented")
 BATCH_SIZE = 500
 ANOMALY_SAMPLE_SIZE = 20
 

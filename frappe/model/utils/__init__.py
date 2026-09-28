@@ -150,6 +150,16 @@ def is_virtual_doctype(doctype: str):
 	return getattr(frappe.get_meta(doctype), "is_virtual", False)
 
 
+def has_unseen_communications(comments: str | None) -> bool:
+	"""@dokos: whether a raw `_comments` cache holds an entry with `"seen": 0`.
+
+	List queries never return the `_comments` blob itself, so this flag is what drives the
+	list view's unseen-communications indicator. Substring match, like the comment count:
+	the blob is not worth parsing for a UX hint.
+	"""
+	return bool(comments) and '"seen": 0' in comments
+
+
 @site_cache()
 def is_single_doctype(doctype: str) -> bool:
 	from frappe.model.base_document import DOCTYPES_FOR_DOCTYPE

@@ -956,6 +956,18 @@ List row activity (comment-count icon/highlight)
   distinction is just silently gone since the variables look "still there" to a marker grep.
   Restored the class attribute + icon read; re-tagged. No runtime Python test can see
   rendered list-row HTML, so this is guarded by the inline markers only.
+- The `seen` flag behind that indicator lives in the parent's `_comments` cache: each      -> HERE (TestDokosCommentCacheSeenFlag)
+  entry is `{"name", "seen"}` and update_comment_in_doc rewrites a known entry when `seen`
+  flips (Communication.on_update, inbox read/unread); load._mark_all_comms_as_seen reads it
+  too. #42927 cut entries to `{"name"}`, skipped already-cached entries and stopped returning
+  `_comments` from list queries -> indicator permanently off (Mode B). Restored on top of the
+  port's no-blob intent: list rows get a derived `_has_unseen_communications`
+  (frappe.model.utils.has_unseen_communications, both query engines) and list_view.js reads it.
+- Notification.preview_message previews the Email Template body when `email_template` is  -> HERE (TestDokosNotificationPreviewUsesEmailTemplate)
+  set, like sending does (origin 51b9d230f58). The #42927 port dropped the branch while
+  resolving its hunk (Mode B); restored + tagged.
+- frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
+  upstream #24662). #42927 reverted four of them to bare strings via upstream context lines.
 
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
@@ -1639,7 +1651,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
-                          TestDokosExternalLinkMissingFieldnameGuard, TestDokosOpenCountTimeoutContract
+                          TestDokosExternalLinkMissingFieldnameGuard, TestDokosOpenCountTimeoutContract,
+                          TestDokosNotificationPreviewUsesEmailTemplate
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
@@ -1655,8 +1668,9 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   contacts.py          -> TestDokosAddressListHidesDisabled
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
-                          TestDokosInboundMailReloadsAfterAttachments
-  translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations
+                          TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag
+  translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
+                          TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
   website.py           -> TestDokosHelpArticleSidebarTitle, TestDokosWebSearchPhraseMatch,
                           TestDokosDropdownItemsNavbarLogin
@@ -1703,6 +1717,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosTranslateCommands,
 )
 from frappe.tests.dokos_specificities.communication import (
+	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
 	TestDokosInboundMailReloadsAfterAttachments,
 )
@@ -1793,6 +1808,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
+	TestDokosNotificationPreviewUsesEmailTemplate,
 	TestDokosOpenCountTimeoutContract,
 	TestDokosSystemNotificationRuleBackfill,
 )
@@ -1824,6 +1840,7 @@ from frappe.tests.dokos_specificities.reportview import (
 )
 from frappe.tests.dokos_specificities.translations import (
 	TestDokosJsExtendTranslations,
+	TestDokosStdFieldLabelsLazyTranslated,
 	TestDokosTranslatedDoctypeFlag,
 	TestDokosTranslationContextKey,
 )
@@ -1862,6 +1879,7 @@ __all__ = [
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosChartWidgetForkMethods",
 	"TestDokosClientCredentialsGrant",
+	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosConnectedAppForkTests",
 	"TestDokosContactFormRevealsSenderEmail",
@@ -1914,6 +1932,7 @@ __all__ = [
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosNotificationFormEditorSelect",
+	"TestDokosNotificationPreviewUsesEmailTemplate",
 	"TestDokosOAuthConsentTranslation",
 	"TestDokosOpenCountTimeoutContract",
 	"TestDokosOutOfRangeIntSerialization",
@@ -1938,6 +1957,7 @@ __all__ = [
 	"TestDokosSidebarItemTypeNormalization",
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
+	"TestDokosStdFieldLabelsLazyTranslated",
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",

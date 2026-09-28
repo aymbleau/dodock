@@ -842,3 +842,33 @@ class TestDokosIncomingWebhookUrlDoctypeIdentity(FrappeTestCase):
 			"@dokos: the icon must stay the provider-agnostic 'webhook' — the DocType covers "
 			"Teams and Discord too, so a 'slack' icon mislabels it in every list and link.",
 		)
+
+
+class TestDokosNotificationPreviewUsesEmailTemplate(FrappeTestCase):
+	"""@dokos: ``Notification.preview_message`` previews the Email Template body when one is set.
+
+	Sending already uses ``get_email_template_content`` (origin 51b9d230f58); the preview must
+	match what is sent. The #42927 port resolved its ``preview_message`` hunk by dropping the
+	whole template branch, so the preview rendered the (hidden) Message field instead.
+	"""
+
+	def test_preview_renders_email_template(self):
+		template = frappe.get_doc(
+			doctype="Email Template",
+			name="_Test Dokos Preview Template",
+			subject="Subject {{ name }}",
+			response="Template body for {{ description }}",
+		).insert(ignore_if_duplicate=True)
+		todo = frappe.get_doc(doctype="ToDo", description="dokos preview").insert()
+		notification = frappe.get_doc(
+			doctype="Notification",
+			document_type="ToDo",
+			channel="Email",
+			email_template=template.name,
+			message="Message field body",
+		)
+
+		preview = notification.preview_message(todo.name)
+
+		self.assertIn("Template body for dokos preview", preview)
+		self.assertNotIn("Message field body", preview)

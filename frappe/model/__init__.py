@@ -97,7 +97,7 @@ DEFAULT_FIELDS = frozenset(default_fields)
 
 child_table_fields = ("parent", "parentfield", "parenttype")
 
-optional_fields = ("_user_tags", "_comments", "_assign", "_liked_by", "_seen")
+optional_fields = ("_user_tags", "_assign", "_liked_by", "_seen")
 OPTIONAL_FIELDS = frozenset(optional_fields)
 
 table_fields = ("Table", "Table MultiSelect")
@@ -157,7 +157,6 @@ std_fields = [
 	},
 	{"fieldname": "_user_tags", "fieldtype": "Data", "label": _lt("Tags")},
 	{"fieldname": "_liked_by", "fieldtype": "Data", "label": _lt("Liked By")},
-	{"fieldname": "_comments", "fieldtype": "Text", "label": _lt("Comments")},
 	{"fieldname": "_assign", "fieldtype": "Text", "label": _lt("Assigned To")},
 	{"fieldname": "docstatus", "fieldtype": "Int", "label": _lt("Document Status")},
 ]

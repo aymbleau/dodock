@@ -153,3 +153,67 @@ Subject: Inbound mail with an attachment
 			)
 		finally:
 			frappe.db.rollback()
+
+
+class TestDokosCommentCacheSeenFlag(FrappeTestCase):
+	"""@dokos: the parent's ``_comments`` cache keeps each entry's ``seen`` flag.
+
+	The fork's unseen-communications indicator (list_view.js ``has_unseen_communications``,
+	origin c17240d08fb) and ``desk.form.load._mark_all_comms_as_seen`` both read ``seen`` from
+	``_comments``. Upstream #42927 cut every entry down to ``{"name": ...}``, stopped rewriting
+	an entry already present (so a ``seen`` flip was never recorded) and stopped returning the
+	blob from list queries -> the indicator silently never lit. Restored: entries keep ``seen``,
+	a known entry is rewritten when it flips, and list rows get a derived
+	``_has_unseen_communications`` instead of the blob (keeping #42927's no-blob intent).
+	"""
+
+	def setUp(self):
+		self.todo = frappe.get_doc(doctype="ToDo", description="dokos comment cache seen").insert()
+
+	def _cache_entry(self, seen):
+		from frappe.core.doctype.comment.comment import update_comment_in_doc
+
+		update_comment_in_doc(
+			frappe._dict(
+				doctype="Communication",
+				name="dokos-seen-comm",
+				reference_doctype="ToDo",
+				reference_name=self.todo.name,
+				content="hello",
+				seen=seen,
+			)
+		)
+		return frappe.parse_json(frappe.db.get_value("ToDo", self.todo.name, "_comments"))
+
+	def _list_flag(self):
+		from frappe.model.db_query import DatabaseQuery
+
+		filters = {"name": self.todo.name}
+		rows = [
+			frappe.get_list("ToDo", filters=filters, fields=["name"], with_comment_count=1)[0],
+			DatabaseQuery("ToDo").execute(filters=filters, fields=["name"], with_comment_count=1)[0],
+		]
+		for row in rows:
+			self.assertNotIn("_comments", row)
+		return [row._has_unseen_communications for row in rows]
+
+	def test_seen_flip_is_recorded_and_surfaced_on_list_rows(self):
+		self.assertEqual(self._cache_entry(0), [{"name": "dokos-seen-comm", "seen": 0}])
+		self.assertEqual(self._list_flag(), [True, True])
+
+		# upstream skips an entry that is already cached: the flip must still land
+		self.assertEqual(self._cache_entry(1), [{"name": "dokos-seen-comm", "seen": 1}])
+		self.assertEqual(self._list_flag(), [False, False])
+
+	def test_legacy_entries_are_trimmed_but_keep_seen(self):
+		from frappe.core.doctype.comment.comment import update_comments_in_parent
+
+		update_comments_in_parent(
+			"ToDo",
+			self.todo.name,
+			[{"comment": "old preview", "by": "a@example.com", "name": "old", "seen": 0}],
+		)
+		self.assertEqual(
+			frappe.parse_json(frappe.db.get_value("ToDo", self.todo.name, "_comments")),
+			[{"name": "old", "seen": 0}],
+		)

@@ -154,3 +154,20 @@ class TestDokosTranslatedDoctypeFlag(FrappeTestCase):
 				f"@dokos: '{doctype}' is no longer reported by get_translated_doctypes(), so "
 				"it never reaches bootinfo.translated_doctypes.",
 			)
+
+
+class TestDokosStdFieldLabelsLazyTranslated(FrappeTestCase):
+	"""@dokos: every ``frappe.model.std_fields`` label is wrapped in ``_lt()``.
+
+	Dokos reverted upstream's removal of ``_lt`` from std_fields (7c4948ce08c) so the standard
+	column labels (Tags, Liked By, Assigned To, ...) are translated in reports/exports. The
+	#42927 port took upstream's context lines around the removed ``_comments`` row and turned
+	four of them back into bare strings (Mode B).
+	"""
+
+	def test_all_std_field_labels_are_lazy(self):
+		from frappe.model import std_fields
+		from frappe.types.lazytranslatedstring import _LazyTranslate
+
+		plain = [df["fieldname"] for df in std_fields if not isinstance(df["label"], _LazyTranslate)]
+		self.assertEqual(plain, [])

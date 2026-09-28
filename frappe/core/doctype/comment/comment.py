@@ -215,46 +215,28 @@ def get_document_comments(
 
 
 def update_comment_in_doc(doc):
-	"""Updates `_comments` (JSON) property in parent Document.
-	Creates a column `_comments` if property does not exist.
+	"""Record `doc` in the parent's `_comments`, a JSON list of `{"name": ..., "seen": ...}`
+	that only feeds the list view comment count and unseen-communications indicator.
 
 	Only user created Communication or Comment of type Comment are saved.
-
-	`_comments` format
-
-	        {
-	                "comment": [String],
-	                "by": [user],
-	                "name": [Comment Document name]
-	        }"""
+	"""
 
 	# only comments get updates, not likes, assignments etc.
 	if doc.doctype == "Comment" and doc.comment_type != "Comment":
 		return
 
-	def get_truncated(content):
-		return (content[:97] + "...") if len(content) > 100 else content
-
 	if doc.reference_doctype and doc.reference_name and doc.content:
 		_comments = get_comments_from_parent(doc)
-
-		updated = False
-		for c in _comments:
-			if c.get("name") == doc.name:
-				c["comment"] = get_truncated(doc.content)
-				c["seen"] = doc.seen
-				updated = True
-
-		if not updated:
-			_comments.append(
-				{
-					"comment": get_truncated(doc.content),
-					# "comment_email" for Comment and "sender" for Communication
-					"by": getattr(doc, "comment_email", None) or getattr(doc, "sender", None) or doc.owner,
-					"name": doc.name,
-					"seen": doc.seen,
-				}
-			)
+		# @dokos: entries also carry `seen`, read by the list view's unseen-communications
+		# indicator and load._mark_all_comms_as_seen — so a known entry is rewritten when its
+		# `seen` flag flips (Communication.on_update, inbox read/unread) instead of skipped
+		existing = next((c for c in _comments if c.get("name") == doc.name), None)
+		if existing is None:
+			_comments.append({"name": doc.name, "seen": doc.get("seen")})
+		elif existing.get("seen") == doc.get("seen") and "seen" in existing:
+			return
+		else:
+			existing["seen"] = doc.get("seen")
 
 		update_comments_in_parent(doc.reference_doctype, doc.reference_name, _comments)
 
@@ -317,11 +299,13 @@ def update_comments_in_parent(reference_doctype, reference_name, _comments):
 	):
 		return
 
+	# entries written before this carried the comment text; drop everything but the name
+	# @dokos: ...and `seen`, see update_comment_in_doc
+	_comments = [{k: c[k] for k in ("name", "seen") if k in c} for c in _comments[-100:] if c.get("name")]
+
 	try:
-		# use sql, so that we do not mess with the timestamp
-		frappe.db.sql(
-			f"""update `tab{reference_doctype}` set `_comments`=%s where name=%s""",  # nosec
-			(json.dumps(_comments[-100:]), reference_name),
+		frappe.db.set_value(
+			reference_doctype, reference_name, "_comments", json.dumps(_comments), update_modified=False
 		)
 
 	except Exception as e:

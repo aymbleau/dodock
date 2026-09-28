@@ -280,7 +280,7 @@ def create_desktop_icons_from_installed_apps():
 	apps = frappe.get_installed_apps()
 	index = 0
 	for a in apps:
-		if get_app_desktop_icon(a):
+		if frappe.db.exists("Desktop Icon", {"icon_type": "App", "app": a}):
 			continue
 
 		# @dokos: an app that ships its own App icon is represented by it. Generating one too, under

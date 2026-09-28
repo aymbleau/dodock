@@ -165,6 +165,27 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 		tracked.db_set.assert_called_once()
 		self.assertEqual(tracked.db_set.call_args.args[0], "_printed")
 
+	def test_print_tracking_is_committed_with_the_request(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		tracked = SimpleNamespace(meta=frappe._dict(track_print=1), _printed=None, db_set=MagicMock())
+		previous = frappe.local.flags.commit
+		self.addCleanup(setattr, frappe.local.flags, "commit", previous)
+		frappe.local.flags.commit = False
+		with (
+			patch.object(frappe, "get_doc", return_value=tracked),
+			patch.object(frappe.db, "commit", side_effect=AssertionError("committed mid-request")),
+		):
+			self._get_print()
+
+		self.assertFalse(
+			tracked.db_set.call_args.kwargs.get("commit"),
+			"@dokos: the first print must not commit on the spot: it would commit whatever "
+			"the request wrote before printing.",
+		)
+		self.assertTrue(frappe.local.flags.commit, "the stamp must be committed with the request")
+
 	def test_print_tracking_keeps_first_print_date(self):
 		from types import SimpleNamespace
 		from unittest.mock import MagicMock, patch

@@ -118,9 +118,12 @@ def get_print(
 		# @dokos: Track each time a document is printed (HTML or PDF). #43337 moved the
 		# PDF pipeline inside this try/finally and dropped this block, leaving `_printed`
 		# (added by schema.py for track_print doctypes) never set.
+		# The stamp is committed with the request (GET included: flags.commit), not on the
+		# spot: committing here would also commit whatever the caller wrote before printing.
 		printed_doc = frappe.get_doc(doctype, name)
 		if printed_doc.meta.track_print == 1 and printed_doc._printed is None:
-			printed_doc.db_set("_printed", now(), update_modified=False, commit=True)
+			printed_doc.db_set("_printed", now(), update_modified=False)
+			frappe.local.flags.commit = True
 
 		if not as_pdf:
 			return html

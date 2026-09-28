@@ -8,11 +8,11 @@ import click
 
 import frappe
 from frappe.utils import now_datetime, validate_email_address
-from frappe import N_
 
-# @dokos
-LEGACY_GROUP_TYPE = N_("Legacy")
-LEGACY_LEGAL_BASIS = N_("Legacy - Undocumented")
+# @dokos: plain literals, not N_(): N_ only exists on develop (upstream #40961) and
+# v5-dev's extractor does not know it, so importing it breaks `bench migrate` here.
+LEGACY_GROUP_TYPE = "Legacy"
+LEGACY_LEGAL_BASIS = "Legacy - Undocumented"
 BATCH_SIZE = 500
 ANOMALY_SAMPLE_SIZE = 20
 

@@ -283,6 +283,11 @@ def create_desktop_icons_from_installed_apps():
 		if get_app_desktop_icon(a):
 			continue
 
+		# @dokos: an app that ships its own App icon is represented by it. Generating one too, under
+		# `app_title` rather than the shipped label, put a second icon for the app on the grid.
+		if ships_app_icon(a):
+			continue
+
 		app_details = frappe.get_hooks("add_to_apps_screen", app_name=a)
 		if len(app_details) != 0:
 			app_title = frappe.get_hooks("app_title", app_name=a)[0]
@@ -305,6 +310,25 @@ def create_desktop_icons_from_installed_apps():
 def create_desktop_icons():
 	create_desktop_icons_from_installed_apps()
 	create_desktop_icons_from_workspace()
+
+
+def ships_app_icon(app: str) -> bool:
+	"""Whether `app` ships an App-type icon in its `desktop_icon/` folder."""
+	path = get_app_level_directory_path("desktop_icon", app)
+	if not os.path.isdir(path):
+		return False
+
+	for filename in os.listdir(path):
+		if not filename.endswith(".json"):
+			continue
+		try:
+			with open(os.path.join(path, filename)) as f:
+				if json.load(f).get("icon_type") == "App":
+					return True
+		except (OSError, ValueError):
+			continue
+
+	return False
 
 
 def create_user_icons(user, data):

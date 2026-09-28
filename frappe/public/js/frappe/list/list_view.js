@@ -1860,7 +1860,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		}
 
 		// @dokos: Change icon when there are unseen communications
-		const has_unseen_communications = String(doc._comments).includes('"seen": 0');
+		// @dokos: list queries no longer return the raw `_comments` cache (#42927); the server
+		// derives this flag from its `"seen": 0` entries (frappe.model.utils.has_unseen_communications)
+		const has_unseen_communications = Boolean(doc._has_unseen_communications);
 		const has_comments = doc._comment_count > 0 || has_unseen_communications;
 		const comment_classes_dokos = [
 			has_unseen_communications ? "unseen" : "",

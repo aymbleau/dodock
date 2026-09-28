@@ -215,8 +215,8 @@ def get_document_comments(
 
 
 def update_comment_in_doc(doc):
-	"""Record `doc` in the parent's `_comments`, a JSON list of `{"name": ...}` that only
-	feeds the list view comment count.
+	"""Record `doc` in the parent's `_comments`, a JSON list of `{"name": ..., "seen": ...}`
+	that only feeds the list view comment count and unseen-communications indicator.
 
 	Only user created Communication or Comment of type Comment are saved.
 	"""
@@ -227,10 +227,17 @@ def update_comment_in_doc(doc):
 
 	if doc.reference_doctype and doc.reference_name and doc.content:
 		_comments = get_comments_from_parent(doc)
-		if any(c.get("name") == doc.name for c in _comments):
+		# @dokos: entries also carry `seen`, read by the list view's unseen-communications
+		# indicator and load._mark_all_comms_as_seen — so a known entry is rewritten when its
+		# `seen` flag flips (Communication.on_update, inbox read/unread) instead of skipped
+		existing = next((c for c in _comments if c.get("name") == doc.name), None)
+		if existing is None:
+			_comments.append({"name": doc.name, "seen": doc.get("seen")})
+		elif existing.get("seen") == doc.get("seen") and "seen" in existing:
 			return
+		else:
+			existing["seen"] = doc.get("seen")
 
-		_comments.append({"name": doc.name})
 		update_comments_in_parent(doc.reference_doctype, doc.reference_name, _comments)
 
 
@@ -293,7 +300,8 @@ def update_comments_in_parent(reference_doctype, reference_name, _comments):
 		return
 
 	# entries written before this carried the comment text; drop everything but the name
-	_comments = [{"name": c["name"]} for c in _comments[-100:] if c.get("name")]
+	# @dokos: ...and `seen`, see update_comment_in_doc
+	_comments = [{k: c[k] for k in ("name", "seen") if k in c} for c in _comments[-100:] if c.get("name")]
 
 	try:
 		frappe.db.set_value(

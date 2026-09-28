@@ -33,7 +33,8 @@ class TestComment(IntegrationTestCase):
 		test_doc.reload()
 
 		# check if updated in _comments cache
-		self.assertEqual(json.loads(test_doc.get("_comments")), [{"name": comment.name}])
+		# @dokos: entries keep `seen` for the list view's unseen-communications indicator
+		self.assertEqual(json.loads(test_doc.get("_comments")), [{"name": comment.name, "seen": 0}])
 
 		# Check comment count
 		counts = frappe.get_all("ToDo", {"name": test_doc.name}, ["*"], with_comment_count=True)
@@ -50,7 +51,7 @@ class TestComment(IntegrationTestCase):
 		comment = test_doc.add_comment("Comment", "test comment")
 
 		comments = json.loads(frappe.db.get_value("ToDo", test_doc.name, "_comments"))
-		self.assertEqual(comments, [{"name": "old"}, {"name": comment.name}])
+		self.assertEqual(comments, [{"name": "old"}, {"name": comment.name, "seen": 0}])
 
 		counts = frappe.get_all("ToDo", {"name": test_doc.name}, ["*"], with_comment_count=True)
 		self.assertEqual(counts[0]._comment_count, 2)

@@ -9,7 +9,7 @@ from typing import Any
 import frappe
 from frappe.database.utils import DefaultOrderBy, FilterValue
 from frappe.deprecation_dumpster import deprecation_warning
-from frappe.model.utils import is_virtual_doctype
+from frappe.model.utils import has_unseen_communications, is_virtual_doctype
 from frappe.model.utils.user_settings import get_user_settings, update_user_settings
 from frappe.query_builder.utils import Column
 from frappe.utils import sbool
@@ -255,8 +255,10 @@ class DatabaseQuery:
 		for row in result:
 			if not isinstance(row, dict):
 				continue
+			comments = row.pop("_comments", None)
+			row["_has_unseen_communications"] = has_unseen_communications(comments)  # @dokos
 			try:
-				comments_data = json.loads(row.pop("_comments", None) or "[]")
+				comments_data = json.loads(comments or "[]")
 				row["_comment_count"] = len(comments_data) if isinstance(comments_data, list) else 0
 			except (json.JSONDecodeError, TypeError):
 				row["_comment_count"] = 0

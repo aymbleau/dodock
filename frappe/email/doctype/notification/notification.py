@@ -113,11 +113,16 @@ class Notification(Document):
 	def preview_message(self, preview_document: str | int):
 		try:
 			doc = frappe.get_cached_doc(self.document_type, preview_document)
-			context = get_context(doc)
-			context.update({"alert": self, "comments": get_comments_for_context(doc)})
-			if self.is_standard:
-				self.load_standard_properties(context)
-			msg = frappe.render_template(self.message, context, restrict_globals=True)
+			# @dokos: preview what is actually sent — the Email Template body when one is set
+			template_content = self.get_email_template_content(doc)
+			if template_content:
+				msg = template_content["message"]
+			else:
+				context = get_context(doc)
+				context.update({"alert": self, "comments": get_comments_for_context(doc)})
+				if self.is_standard:
+					self.load_standard_properties(context)
+				msg = frappe.render_template(self.message, context, restrict_globals=True)
 			if self.channel == "SMS":
 				return frappe.utils.strip_html_tags(msg)
 			return msg

@@ -31,7 +31,7 @@ from frappe.database.utils import (
 )
 from frappe.model import OPTIONAL_FIELDS, get_permitted_fields
 from frappe.model.meta import get_table_columns
-from frappe.model.utils import is_virtual_doctype
+from frappe.model.utils import has_unseen_communications, is_virtual_doctype
 from frappe.model.utils.mask import mask_field_value
 from frappe.model.utils.user_settings import get_user_settings, update_user_settings
 from frappe.query_builder.utils import Column
@@ -1453,6 +1453,7 @@ from {tables}
 
 			# perf: Avoid parsing _comments, this is just a "UX feature"
 			r._comment_count = comments.count('"name"') if comments else 0
+			r._has_unseen_communications = has_unseen_communications(comments)  # @dokos
 
 	def update_user_settings(self):
 		# update user settings if new search

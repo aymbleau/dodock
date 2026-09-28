@@ -155,10 +155,10 @@ std_fields = [
 		"label": _lt("Last Updated By"),
 		"options": "User",
 	},
-	{"fieldname": "_user_tags", "fieldtype": "Data", "label": "Tags"},
-	{"fieldname": "_liked_by", "fieldtype": "Data", "label": "Liked By"},
-	{"fieldname": "_assign", "fieldtype": "Text", "label": "Assigned To"},
-	{"fieldname": "docstatus", "fieldtype": "Int", "label": "Document Status"},
+	{"fieldname": "_user_tags", "fieldtype": "Data", "label": _lt("Tags")},
+	{"fieldname": "_liked_by", "fieldtype": "Data", "label": _lt("Liked By")},
+	{"fieldname": "_assign", "fieldtype": "Text", "label": _lt("Assigned To")},
+	{"fieldname": "docstatus", "fieldtype": "Int", "label": _lt("Document Status")},
 ]
 
 

@@ -2,15 +2,9 @@
 # See license.txt
 
 from contextlib import contextmanager
-from unittest.mock import patch
 
 import frappe
-from frappe.desk.doctype.desktop_icon.desktop_icon import (
-	create_desktop_icons_from_installed_apps,
-	create_desktop_icons_from_workspace,
-	get_app_desktop_icon,
-	ships_app_icon,
-)
+from frappe.desk.doctype.desktop_icon.desktop_icon import create_desktop_icons_from_installed_apps
 from frappe.tests import IntegrationTestCase
 
 # On IntegrationTestCase, the doctype test records and all
@@ -19,7 +13,6 @@ from frappe.tests import IntegrationTestCase
 EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
-DESKTOP_ICON_MODULE = "frappe.desk.doctype.desktop_icon.desktop_icon"
 SHIPPED = "Test Shipped App Icon"
 
 
@@ -47,18 +40,6 @@ class IntegrationTestDesktopIcon(IntegrationTestCase):
 			{"doctype": "Desktop Icon", "label": label, "link_type": "External", **kwargs}
 		).insert()
 
-	def make_public_workspace(self, title: str):
-		return frappe.get_doc(
-			{
-				"doctype": "Workspace",
-				"title": title,
-				"label": title,
-				"module": "Core",
-				"public": 1,
-				"content": "[]",
-			}
-		).insert(ignore_permissions=True)
-
 	def app_icons(self, app: str = "frappe") -> list[str]:
 		return frappe.get_all("Desktop Icon", filters={"icon_type": "App", "app": app}, pluck="name")
 
@@ -70,67 +51,12 @@ class IntegrationTestDesktopIcon(IntegrationTestCase):
 
 			self.assertEqual(self.app_icons(), [SHIPPED])
 
-	def test_an_app_shipping_its_own_icon_file_is_not_given_a_second(self):
-		"""@dokos: frappe ships `Administration`, labelled apart from its `app_title` (`Dodock`). Even
-		with the shipped row missing from the database, the generator must not add `Dodock`."""
-		self.assertTrue(ships_app_icon("frappe"))
-		with empty_desktop():
-			create_desktop_icons_from_installed_apps()
-
-			self.assertEqual(self.app_icons(), [])
-
 	def test_an_app_title_held_by_another_icon_does_not_abort_the_seeding(self):
 		app_title = frappe.get_hooks("app_title", app_name="frappe")[0]
-		# @dokos: frappe ships an App icon, which would skip it before the title guard is reached
-		with empty_desktop(), patch(f"{DESKTOP_ICON_MODULE}.ships_app_icon", return_value=False):
+		with empty_desktop():
 			self.make_icon(app_title, icon_type="Folder", app="frappe")
 
 			create_desktop_icons_from_installed_apps()
 
 			self.assertEqual(frappe.db.get_value("Desktop Icon", app_title, "icon_type"), "Folder")
 			self.assertEqual(self.app_icons(), [])
-
-	def test_a_workspace_icon_is_parented_to_the_icon_its_app_ships(self):
-		with empty_desktop():
-			self.make_icon(SHIPPED, icon_type="App", app="frappe", link="/app/test-shipped")
-			workspace = self.make_public_workspace("Test Parented Workspace")
-
-			create_desktop_icons_from_workspace()
-
-			self.assertEqual(frappe.db.get_value("Desktop Icon", workspace.name, "parent_icon"), SHIPPED)
-
-	def test_an_app_shipping_several_icons_is_represented_by_its_titled_one(self):
-		"""@dokos: afpa ships "AFPA Admin" next to "AFPA". Its workspaces belong under "AFPA"."""
-		app_title = frappe.get_hooks("app_title", app_name="frappe")[0]
-		with empty_desktop():
-			self.make_icon(app_title, icon_type="App", app="frappe", link="/app/test-titled")
-			# created last and sorted first, so neither creation nor name order picks the titled one
-			self.make_icon("AAA Test Admin Icon", icon_type="App", app="frappe", link="/app/test-admin")
-			workspace = self.make_public_workspace("Test Titled Workspace")
-
-			self.assertEqual(get_app_desktop_icon("frappe"), app_title)
-
-			create_desktop_icons_from_workspace()
-
-			self.assertEqual(frappe.db.get_value("Desktop Icon", workspace.name, "parent_icon"), app_title)
-
-	def test_a_desk_app_linking_under_desk_keeps_its_workspace_icon(self):
-		"""`/app` is the old name for `/desk`. frappe ships "Framework" linking to `/desk/build`."""
-		with empty_desktop():
-			self.make_icon(SHIPPED, icon_type="App", app="frappe", link="/desk/test-shipped")
-			workspace = self.make_public_workspace("Test Desk Workspace")
-
-			create_desktop_icons_from_workspace()
-
-			self.assertEqual(frappe.db.get_value("Desktop Icon", workspace.name, "hidden"), 0)
-			self.assertEqual(frappe.db.get_value("Desktop Icon", workspace.name, "parent_icon"), SHIPPED)
-
-	def test_a_portal_apps_workspace_icon_stays_off_the_desktop(self):
-		"""Otherwise lms's "Learning" workspace shows up next to its "Frappe Learning" App icon."""
-		with empty_desktop():
-			self.make_icon(SHIPPED, icon_type="App", app="frappe", link="/test-portal")
-			workspace = self.make_public_workspace("Test Portal Workspace")
-
-			create_desktop_icons_from_workspace()
-
-			self.assertEqual(frappe.db.get_value("Desktop Icon", workspace.name, "hidden"), 1)

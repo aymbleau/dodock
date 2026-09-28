@@ -85,10 +85,13 @@ def get_print(
 	finally:
 		local.form_dict = original_form_dict
 
-	# @dokos: Track each time a document is printed
+	# @dokos: Track each time a document is printed. The stamp is committed with the request
+	# (GET included: flags.commit), not on the spot: committing here would also commit
+	# whatever the caller wrote before printing.
 	doc = frappe.get_doc(doctype, name)
 	if doc.meta.track_print == 1 and doc._printed is None:
-		doc.db_set("_printed", now(), update_modified=False, commit=True)
+		doc.db_set("_printed", now(), update_modified=False)
+		frappe.local.flags.commit = True
 
 	if not as_pdf:
 		return html

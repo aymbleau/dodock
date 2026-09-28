@@ -62,3 +62,28 @@ class TestPrintFormat(IntegrationTestCase):
 					self.assertEqual(value, doc_dict[key])
 
 		self.addCleanup(os.remove, exported_doc_path)
+
+
+class TestPrintTracking(IntegrationTestCase):
+	"""@dokos: the first print of a track_print document is stamped in `_printed`."""
+
+	def test_the_stamp_is_committed_with_the_request(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		tracked = SimpleNamespace(meta=frappe._dict(track_print=1), _printed=None, db_set=MagicMock())
+		previous = frappe.local.flags.commit
+		self.addCleanup(setattr, frappe.local.flags, "commit", previous)
+		frappe.local.flags.commit = False
+		response = SimpleNamespace(data=b"<p>printed</p>")
+		with (
+			patch("frappe.website.serve.get_response_without_exception_handling", return_value=response),
+			patch.object(frappe, "get_doc", return_value=tracked),
+			patch.object(frappe.db, "commit", side_effect=AssertionError("committed mid-request")),
+		):
+			frappe.get_print("User", "Administrator", print_format="Standard", pdf_generator="wkhtmltopdf")
+
+		# Committing on the spot would commit whatever the request wrote before printing.
+		self.assertEqual(tracked.db_set.call_args.args[0], "_printed")
+		self.assertFalse(tracked.db_set.call_args.kwargs.get("commit"))
+		self.assertTrue(frappe.local.flags.commit)

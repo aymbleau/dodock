@@ -8,6 +8,7 @@
 	{%- endif -%}
 {%- endmacro -%}
 {%- set _rows = df.get('_rows') if df.get('_rows') is not none else doc.get(df.fieldname) -%}
+{%- set _child_templates = (doc.get("child_print_templates") or {}).get(df.fieldname) or {} -%}
 {% if _rows and df.table_columns %}
 {% set _style = df.table_style or "lined" %}
 {% set _bordered = df.table_bordered != False %}
@@ -80,6 +81,9 @@
 						{%- set _safe = _src.startswith("/") or _src.startswith("http://") or _src.startswith("https://") -%}
 						{%- if _is_image and _safe -%}
 							<img src="{{ frappe.utils.get_image_thumbnail_uri(_src)|e }}" alt="{{ _(column.label or '')|e }}" style="max-width: 100%; max-height: 100px;" />
+						{%- elif _child_templates.get(column.fieldname) -%}
+							{# Cell template set by the controller's before_print, as in the classic renderer #}
+							{%- with doc = row, parent_doc = doc -%}{% include _child_templates[column.fieldname] %}{%- endwith -%}
 						{%- else -%}
 							{{ cell_value(row, column) }}
 						{%- endif -%}

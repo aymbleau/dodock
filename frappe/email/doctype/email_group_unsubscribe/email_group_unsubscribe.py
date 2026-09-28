@@ -1,0 +1,81 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import now_datetime, validate_email_address
+
+
+# @dokos
+class EmailGroupUnsubscribe(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		active_key: DF.Data | None
+		canonical_email: DF.Data
+		email: DF.Data
+		email_group: DF.Link | None
+		email_group_type: DF.Link | None
+		reason: DF.SmallText | None
+		revocation_reason: DF.SmallText | None
+		revoked_by: DF.Link | None
+		revoked_on: DF.Datetime | None
+		scope: DF.Literal["List", "Type", "All Email Groups"]
+		source: DF.Literal["Self Service", "Manual", "Migration", "API"]
+		status: DF.Literal["Active", "Revoked"]
+	# end: auto-generated types
+
+	def validate(self):
+		self.email = validate_email_address(self.email, throw=True)
+		self.canonical_email = self.email.strip().casefold()
+		self._validate_scope_target()
+		self._validate_revocation()
+		self.active_key = self._get_active_key() if self.status == "Active" else None
+
+	def _validate_scope_target(self):
+		if self.scope == "List":
+			if not self.email_group or self.email_group_type:
+				frappe.throw(_("List scope requires only an email group."))
+		elif self.scope == "Type":
+			if not self.email_group_type or self.email_group:
+				frappe.throw(_("Type scope requires only an email group type."))
+		elif self.scope == "All Email Groups":
+			if self.email_group or self.email_group_type:
+				frappe.throw(_("All Email Groups scope cannot target a group or type."))
+
+	def _validate_revocation(self):
+		if self.status == "Revoked":
+			if not self.revocation_reason:
+				frappe.throw(_("A revocation reason is required."))
+			if not self.revoked_on:
+				self.revoked_on = now_datetime()
+			if not self.revoked_by:
+				self.revoked_by = frappe.session.user
+		else:
+			self.revoked_on = None
+			self.revoked_by = None
+			self.revocation_reason = None
+
+	def _get_active_key(self):
+		target = self.email_group or self.email_group_type or ""
+		return "|".join([self.canonical_email, self.scope, target])
+
+	def revoke(self, reason: str):
+		if self.status == "Revoked":
+			frappe.throw(_("This opposition is already revoked."))
+		if not reason or not reason.strip():
+			frappe.throw(_("A revocation reason is required."))
+
+		self.status = "Revoked"
+		self.revocation_reason = reason.strip()
+		self.save()
+
+
+def on_doctype_update():
+	frappe.db.add_unique("Email Group Unsubscribe", ("active_key",))

@@ -176,3 +176,47 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 			self._get_print()
 
 		tracked.db_set.assert_not_called()
+
+
+class TestDokosSaferGetVisibleColumnsRehydration(FrappeTestCase):
+	"""Print-format Jinja (sandboxed) calls ``get_visible_columns`` → ``safer_get_visible_columns``
+	with the child rows as plain dicts. Dodock rehydrates every non-Document row into a real
+	child document of ``df.options`` (commit e8aa2fca54c) before calling ``get_visible_columns``,
+	because ``is_visible`` calls Document methods (``is_print_hide`` …) that a ``frappe._dict``
+	resolves to ``None`` → ``'NoneType' object is not callable``. Upstream's version only
+	re-fetches the Meta and passes the dict rows straight through.
+
+	The only tests for this lived in ``frappe/tests/test_safe_exec.py``
+	(``TestSaferGetVisibleColumns``), a file upstream does not carry them in — the #43374 port
+	(ft-pr-43374) resolved its conflict by deleting the whole class. This guard lives here so
+	the next port of that file cannot take it with it.
+	"""
+
+	def test_dict_rows_are_rehydrated_before_get_visible_columns(self):
+		from unittest.mock import patch
+
+		from frappe.model.base_document import BaseDocument
+		from frappe.utils import safe_exec
+
+		df = frappe._dict(options="Has Role", fieldname="roles")
+		dehydrated_meta = frappe.get_meta("Has Role").as_dict()
+		with patch.object(safe_exec, "get_visible_columns", return_value=[]) as gvc:
+			safe_exec.safer_get_visible_columns([frappe._dict(role="System Manager")], dehydrated_meta, df)
+
+		rows = gvc.call_args.args[0]
+		self.assertTrue(
+			rows and all(isinstance(row, BaseDocument) for row in rows),
+			"@dokos: safer_get_visible_columns must rehydrate sandbox dict rows into child "
+			"documents of df.options before calling get_visible_columns.",
+		)
+		self.assertEqual(rows[0].role, "System Manager")
+
+	def test_dict_rows_render_columns(self):
+		from frappe.utils.safe_exec import safer_get_visible_columns
+
+		df = frappe._dict(options="Has Role", fieldname="roles")
+		cols = safer_get_visible_columns(
+			[frappe._dict(role="System Manager")], frappe.get_meta("Has Role").as_dict(), df
+		)
+		self.assertIsInstance(cols, list)
+		self.assertTrue(all(isinstance(c, dict) for c in cols))

@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Dokos SAS and contributors
 // License: MIT. See LICENSE
 
-frappe.provide("frappe.email_group_dialog");
+import "./index";
 
 const CHECK_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.check_doctype_eligibility";
@@ -118,7 +118,7 @@ function setup_form_access(frm) {
 				return;
 			}
 			frm.add_custom_button(
-				__("Add to a distribution list…"),
+				__("Add to a distribution list"),
 				() => open_dialog(frm),
 				__("Actions")
 			);
@@ -129,11 +129,15 @@ function setup_form_access(frm) {
 					generic_email_field: first_email_field(doctype),
 				})
 				.then((data) => render_card(frm, data || { emails: [], lists: [] }))
-				.catch(() => {
+				.catch((error) => {
+					// Membership card is progressive enhancement; a failed lookup
+					// must not block the form, so just remove the stale card.
 					frm.sidebar.sidebar.find(".email-group-lists").remove();
 				});
 		})
-		.catch(() => {});
+		.catch((error) => {
+			// Eligibility probe failed (e.g. offline); leave the form untouched.
+		});
 }
 
 // @dokos

@@ -1,4 +1,5 @@
 <template>
+	<!-- @dokos -->
 	<div class="email-group-dialog-row">
 		<input
 			type="checkbox"
@@ -10,8 +11,10 @@
 			<div class="font-weight-bold">{{ title }}</div>
 			<div class="text-muted small">{{ row.email || __("No email address") }}</div>
 		</div>
-		<span v-if="badge" class="badge" :class="badge_class">{{ badge }}</span>
-		<a v-if="show_complete" @click.prevent="$emit('complete')">{{ __("Complete the record") }}</a>
+		<span v-if="badge" class="es-badge" :data-theme="badge_theme">{{ badge }}</span>
+		<a v-if="show_complete" @click.prevent="$emit('complete')">{{
+			__("Complete the record")
+		}}</a>
 	</div>
 </template>
 
@@ -29,6 +32,7 @@ const REASON_LABELS = {
 	no_permission: "Not permitted",
 };
 
+// @dokos
 export default {
 	name: "CandidateRow",
 	props: {
@@ -60,24 +64,21 @@ export default {
 				return __("Generic address");
 			}
 			if (this.row.status === "duplicate") {
-				return __("Already subscribed");
+				return __(REASON_LABELS[this.row.reason] || "Already subscribed");
 			}
 			if (this.row.status === "excluded" || this.row.status === "no_permission") {
 				return __(REASON_LABELS[this.row.reason] || "Excluded");
 			}
 			return null;
 		},
-		badge_class() {
+		badge_theme() {
 			if (this.row.status === "duplicate") {
-				return "badge-success";
+				return "green";
 			}
 			if (this.row.status === "excluded" || this.row.status === "no_permission") {
-				return "badge-warning";
+				return "amber";
 			}
-			if (this.row.is_fallback) {
-				return "";
-			}
-			return "";
+			return undefined;
 		},
 		show_complete() {
 			return this.row.status === "no_email" && Boolean(this.row.contact);
@@ -90,8 +91,8 @@ export default {
 .email-group-dialog-row {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 6px 0;
-	border-bottom: 1px solid var(--border-color, #e5e5e5);
+	gap: var(--margin-sm);
+	padding: var(--padding-xs) 0;
+	border-bottom: 1px solid var(--border-color);
 }
 </style>

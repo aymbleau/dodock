@@ -806,14 +806,6 @@ def build_search_index(context: CliCtxObj):
 	get_site(context)
 
 
-@click.command("migrate-to")
-def migrate_to():
-	"Migrates site to the specified provider"
-	from frappe.integrations.frappe_providers import migrate_to
-
-	migrate_to()
-
-
 @click.command("run-patch")
 @click.argument("module")
 @click.option("--force", is_flag=True)

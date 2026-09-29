@@ -262,3 +262,30 @@ class TestDokosFrappeClientTestModuleImports(FrappeTestCase):
 			f"{sorted(used - bound)} — NameError at import breaks every test in the file. "
 			"Keep `import unittest` for the dokos-only skip on test_update_child_doc.",
 		)
+
+
+class TestDokosNoFrappeCloudMigrateCommand(FrappeTestCase):
+	"""@dokos: the upstream ``bench migrate-to`` command (migrate a site to Frappe Cloud) is
+	not shipped. The fork deleted ``frappe.integrations.frappe_providers.frappecloud``, so the
+	command's ``frappecloud_migrator`` import can only raise ``ModuleNotFoundError``.
+
+	The Whoosh website-search removal port (#43318) moved ``build-search-index`` next to
+	``migrate`` in ``frappe/commands/site.py``; upstream's hunk carried ``migrate-to`` as
+	context, and the port resurrected the whole definition. Mode A, latent: it is not in the
+	``commands`` list today, so nothing breaks until the next port re-registers it.
+	"""
+
+	def test_site_commands_do_not_define_migrate_to(self):
+		import click
+
+		import frappe.commands.site as site_commands
+
+		defined = [obj.name for obj in vars(site_commands).values() if isinstance(obj, click.Command)] + [
+			c.name for c in site_commands.commands
+		]
+		self.assertNotIn(
+			"migrate-to",
+			defined,
+			"@dokos: frappe.commands.site defines a 'migrate-to' command; it imports the "
+			"Frappe Cloud migrator the fork deleted — an upstream port resurrected it.",
+		)

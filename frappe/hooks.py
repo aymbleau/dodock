@@ -252,6 +252,7 @@ scheduler_events = {
 		# 5 minutes
 		"0/5 * * * *": [
 			"frappe.email.doctype.notification.notification.trigger_offset_alerts",
+			"frappe.search.sqlite_search.index_docs_in_queue",
 			"frappe.automation_engine.scheduler.process_cron",
 			"frappe.automation_engine.drainer.drain_due",
 		],
@@ -324,6 +325,7 @@ scheduler_events = {
 		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
 		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",  # @dokos
 		"frappe.core.doctype.log_settings.log_settings.run_log_clean_up",
+		"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks",  # @dokos
 		"frappe.automation_engine.drainer.purge_queue",
 		"frappe.core.doctype.user_invitation.user_invitation.mark_expired_invitations",
 	],

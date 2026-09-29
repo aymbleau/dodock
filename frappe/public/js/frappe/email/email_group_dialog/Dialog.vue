@@ -2,24 +2,16 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			<template v-if="is_single_document">
-				<span class="font-weight-bold text-body">{{ docnames[0] }}</span>
-				<span class="es-badge ml-2">{{ __(doctype) }}</span>
-			</template>
-			<template v-else>
-				{{ __("{0} documents selected", [docnames.length]) }}
-				<span v-if="list_loaded">
-					· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-				>
-			</template>
+			{{ __("{0} documents selected", [docnames.length]) }}
+			<span v-if="list_loaded">
+				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
+			>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>
 			<span class="es-badge ml-2">{{ list_info.mode }}</span>
+			<span class="es-badge ml-2">{{ list_info.mode }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
-			<a v-if="can_create_list" class="ml-2" @click.prevent="create_list">{{
-				__("Create a new list")
-			}}</a>
 		</div>
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
@@ -30,12 +22,18 @@
 					class="es-button"
 					:aria-pressed="selection_mode === 'Primary Contact'"
 					:disabled="submitting"
+					class="es-button"
+					:aria-pressed="selection_mode === 'Primary Contact'"
+					:disabled="submitting"
 					@click="set_mode('Primary Contact')"
 				>
 					{{ __("Primary contact") }}
 				</button>
 				<button
 					type="button"
+					class="es-button"
+					:aria-pressed="selection_mode === 'All Contacts'"
+					:disabled="submitting"
 					class="es-button"
 					:aria-pressed="selection_mode === 'All Contacts'"
 					:disabled="submitting"
@@ -50,12 +48,18 @@
 
 		<div v-else-if="load_error" class="text-muted p-3" role="alert">{{ load_error }}</div>
 
+		<div v-else-if="load_error" class="text-muted p-3" role="alert">{{ load_error }}</div>
+
 		<template v-else>
+			<div class="text-muted small mb-1">
+				{{ __("Document contacts") }} · {{ contact_rows.length }}
+			</div>
 			<div class="text-muted small mb-1">
 				{{ __("Document contacts") }} · {{ contact_rows.length }}
 			</div>
 			<candidate-row
 				v-for="row in contact_rows"
+				:key="row.row_key"
 				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
@@ -69,11 +73,16 @@
 			<candidate-row
 				v-for="row in generic_rows"
 				:key="row.row_key"
+				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
 				@toggle="toggle(row)"
 			/>
 
+			<div
+				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
+				class="text-muted p-3 text-center"
+			>
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
 				class="text-muted p-3 text-center"
@@ -89,10 +98,13 @@
 			</div>
 			<div>
 				<button type="button" class="es-button mr-2" @click="close">
+				<button type="button" class="es-button mr-2" @click="close">
 					{{ __("Cancel") }}
 				</button>
 				<button
 					type="button"
+					class="es-button"
+					data-variant="solid"
 					class="es-button"
 					data-variant="solid"
 					:disabled="!can_submit"
@@ -112,6 +124,7 @@ const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.pr
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
 
 // @dokos
+// @dokos
 export default {
 	name: "EmailGroupDialog",
 	components: {
@@ -124,10 +137,14 @@ export default {
 		},
 		docnames: {
 			type: Array,
+		docnames: {
+			type: Array,
 			required: true,
 		},
 		on_submitting: {
+		on_submitting: {
 			type: Function,
+			default: null,
 			default: null,
 		},
 		on_added: {
@@ -160,15 +177,17 @@ export default {
 			list_loaded: false,
 			load_error: null,
 			preview_version: 0,
+			load_error: null,
+			preview_version: 0,
 		};
 	},
 	beforeUnmount() {
 		this.preview_version++;
 	},
+	beforeUnmount() {
+		this.preview_version++;
+	},
 	computed: {
-		is_single_document() {
-			return this.docnames.length === 1;
-		},
 		references() {
 			return this.docnames.map((name) => ({
 				reference_doctype: this.doctype,
@@ -200,6 +219,13 @@ export default {
 				!this.loading &&
 				this.list_loaded
 			);
+			return (
+				Boolean(this.list_name) &&
+				this.selectable_checked.length > 0 &&
+				!this.submitting &&
+				!this.loading &&
+				this.list_loaded
+			);
 		},
 		add_label() {
 			return __("Add ({0})", [this.selectable_checked.length]);
@@ -212,29 +238,27 @@ export default {
 			return count === 1
 				? __("1 address will be added")
 				: __("{0} addresses will be added", [count]);
+			return count === 1
+				? __("1 address will be added")
+				: __("{0} addresses will be added", [count]);
 		},
 		exclusion_summary() {
-			const names = [];
+			const counts = {};
 			for (const row of this.candidates) {
-				if (row.status === "duplicate") {
-					names.push(__("{0} is already included", [this.display_name(row)]));
-				} else if (row.status === "excluded") {
-					names.push(__("{0} stays unsubscribed", [this.display_name(row)]));
-				} else if (row.status === "no_permission") {
-					names.push(__("{0} is not permitted", [this.display_name(row)]));
-				}
-				if (names.length >= 4) break;
+				const key = row.reason === "duplicate_in_batch" ? "shared" : row.status;
+				counts[key] = (counts[key] || 0) + 1;
 			}
-			const skipped =
-				this.candidates.filter((row) =>
-					["duplicate", "excluded", "no_permission"].includes(row.status)
-				).length - names.length;
-			if (skipped > 0) {
-				names.push(__("{0} others", [skipped]));
-			}
-			return names.join(" · ");
+			const parts = [];
+			if (counts.shared) parts.push(__("{0} repeated addresses", [counts.shared]));
+			if (counts.duplicate) parts.push(__("{0} already subscribed", [counts.duplicate]));
+			if (counts.excluded) parts.push(__("{0} excluded", [counts.excluded]));
+			if (counts.no_permission) parts.push(__("{0} not permitted", [counts.no_permission]));
+			if (counts.no_contact) parts.push(__("{0} without a contact", [counts.no_contact]));
+			if (counts.no_email) parts.push(__("{0} without an email address", [counts.no_email]));
+			return parts.join(" · ");
 		},
 		empty_message() {
+			return __("Nobody can be added from the selected documents.");
 			return __("Nobody can be added from the selected documents.");
 		},
 	},
@@ -247,6 +271,7 @@ export default {
 		},
 		set_mode(mode) {
 			if (this.submitting || this.selection_mode === mode) {
+			if (this.submitting || this.selection_mode === mode) {
 				return;
 			}
 			this.selection_mode = mode;
@@ -255,9 +280,57 @@ export default {
 		async load_preview(list_name) {
 			const version = ++this.preview_version;
 			const selection_mode = this.selection_mode;
+		async load_preview(list_name) {
+			const version = ++this.preview_version;
+			const selection_mode = this.selection_mode;
 			this.list_name = list_name;
 			this.loading = Boolean(list_name);
+			this.loading = Boolean(list_name);
 			this.checked = [];
+			this.candidates = [];
+			this.list_info = null;
+			this.list_loaded = false;
+			this.load_error = null;
+			if (!list_name) return;
+			try {
+				const [doc] = await Promise.all([
+					frappe.db.get_doc("Email Group", list_name),
+					this.load_generic_field(),
+				]);
+				if (version !== this.preview_version) return;
+				const result = await frappe.xcall(PREVIEW_METHOD, {
+					references: this.references,
+					email_group: list_name,
+					selection_mode,
+					generic_email_field: this.generic_field,
+					allow_generic_fallback: true,
+				});
+				if (version !== this.preview_version) return;
+				this.candidates = (result.results || []).map((row, index) => ({
+					...row,
+					row_key: JSON.stringify([
+						row.reference_doctype,
+						row.reference_name,
+						row.contact,
+						row.canonical_email,
+						index,
+					]),
+				}));
+				this.list_info = {
+					nature: doc.email_group_type,
+					mode: doc.membership_mode,
+					active_count: __("{0} active members", [doc.total_subscribers]),
+				};
+				this.list_loaded = true;
+			} catch (error) {
+				if (version === this.preview_version) {
+					this.load_error = __(
+						"Unable to load the candidates. Select the distribution list again to retry."
+					);
+				}
+			} finally {
+				if (version === this.preview_version) this.loading = false;
+			}
 			this.candidates = [];
 			this.list_info = null;
 			this.list_loaded = false;
@@ -318,6 +391,7 @@ export default {
 		},
 		is_checked(row) {
 			return row.status === "admissible" && this.checked.includes(row.canonical_email);
+			return row.status === "admissible" && this.checked.includes(row.canonical_email);
 		},
 		toggle(row) {
 			if (!row.canonical_email || row.status !== "admissible") {
@@ -341,8 +415,10 @@ export default {
 			}
 			this.submitting = true;
 			this.on_submitting?.(true);
+			this.on_submitting?.(true);
 			frappe
 				.xcall(ADD_METHOD, {
+					references: this.references,
 					references: this.references,
 					email_group: this.list_name,
 					selection: this.selectable_checked,
@@ -351,6 +427,31 @@ export default {
 					allow_generic_fallback: true,
 				})
 				.then((result) => {
+					const summary = result.summary || {};
+					const parts = [
+						__(
+							"{0} documents selected, {1} unique candidate addresses, {2} addresses added, {3} selected addresses not added",
+							[
+								summary.documents ?? this.docnames.length,
+								summary.candidates ?? this.candidate_count,
+								summary.added ?? 0,
+								summary.not_added ?? 0,
+							]
+						),
+					];
+					if (summary.no_permission) {
+						parts.push(__("{0} documents not permitted", [summary.no_permission]));
+					}
+					if (summary.excluded) {
+						parts.push(__("{0} excluded addresses", [summary.excluded]));
+					}
+					if (summary.no_contact) {
+						parts.push(__("{0} without a contact", [summary.no_contact]));
+					}
+					if (summary.no_email) {
+						parts.push(__("{0} without an email address", [summary.no_email]));
+					}
+					frappe.msgprint(parts.join("<br>"));
 					const summary = result.summary || {};
 					const parts = [
 						__(
@@ -388,7 +489,14 @@ export default {
 					});
 				})
 				.finally(() => {
+					frappe.msgprint({
+						message: __("Unable to add the selected addresses. Please try again."),
+						indicator: "red",
+					});
+				})
+				.finally(() => {
 					this.submitting = false;
+					this.on_submitting?.(false);
 					this.on_submitting?.(false);
 				});
 		},

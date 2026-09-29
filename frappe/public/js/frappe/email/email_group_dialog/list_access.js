@@ -45,7 +45,7 @@ export default class EmailGroupListAccess {
 				this.item = this.listview.page.add_actions_menu_item(
 					__("Add to a distribution list"),
 					() => this.open(),
-					true
+					true,
 				);
 				const entry = this.item.closest("li");
 				entry.data("menu_icon", "mail");
@@ -84,7 +84,7 @@ export default class EmailGroupListAccess {
 			.find(".list-header-meta")
 			.empty()
 			.append(
-				$("<span class='email-group-selection-summary'></span>").text(parts.join(" · "))
+				$("<span class='email-group-selection-summary'></span>").text(parts.join(" · ")),
 			);
 	}
 
@@ -96,7 +96,7 @@ export default class EmailGroupListAccess {
 				doctype: this.listview.doctype,
 				docnames,
 				on_added: () => this.update(),
-			})
+			}),
 		).catch(() => {});
 	}
 }

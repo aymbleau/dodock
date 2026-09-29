@@ -48,11 +48,11 @@ frappe.ui.SortSelector = class SortSelector {
 			const SORT_TITLE_AND_ICON = {
 				desc: {
 					title: __("descending"),
-					icon: "arrow-down-wide-narrow",
+					icon: "sort-descending",
 				},
 				asc: {
 					title: __("ascending"),
-					icon: "arrow-up-narrow-wide",
+					icon: "sort-ascending",
 				},
 			};
 			const { title, icon } = SORT_TITLE_AND_ICON[sort_order];

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-09-20 09:34+0000\n"
-"PO-Revision-Date: 2026-09-21 04:20\n"
+"PO-Revision-Date: 2026-09-28 04:21\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Bosnian\n"
 "MIME-Version: 1.0\n"
@@ -5021,7 +5021,7 @@ msgstr "Provjeri URL zahtjeva"
 
 #: frappe/printing/page/print_format_builder/print_format_builder_column_selector.html:1
 msgid "Check columns to select, drag to set order."
-msgstr "Označite kolone za odabir, povucite da postavi redoslijed."
+msgstr "Odaberi kolone za odabir, povucite da postavi redoslijed."
 
 #: frappe/public/js/frappe/microtemplate.js:256
 msgid "Check the Error Log for details."
@@ -5035,7 +5035,7 @@ msgstr "Provjeri Zapisnik Grešaka za više informacija: {0}"
 #. 'Workflow Document State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
 msgid "Check this if the Update Value is a formula or expression (e.g. doc.amount * 2). Leave unchecked for plain text values."
-msgstr "Označite ovo ako je vrijednost ažuriranja formula ili izraz (npr. doc.amount * 2). Ostavite neodabrano za vrijednosti običnog teksta."
+msgstr "Odaberi ovo ako je vrijednost ažuriranja formula ili izraz (npr. doc.amount * 2). Ostavite neodabrano za vrijednosti običnog teksta."
 
 #: frappe/website/doctype/website_settings/website_settings.js:176
 msgid "Check this if you don't want users to sign up for an account on your site. Users won't get desk access unless you explicitly provide it."
@@ -5045,7 +5045,7 @@ msgstr "Odaberi ovo ako ne želite da se korisnici registriraju za račun na va�
 #. 'Document Naming Settings'
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.json
 msgid "Check this if you want to force the user to select a series before saving. There will be no default if you check this."
-msgstr "Označite ovo ako želite prisiliti korisnika da odabere seriju prije spremanja. Ako odaberete ovo, neće biti standard postavke."
+msgstr "Odaberi ovo ako želite prisiliti korisnika da odabere seriju prije spremanja. Ako odaberete ovo, neće biti standard postavke."
 
 #. Description of the 'Show Full Number' (Check) field in DocType 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
@@ -5677,12 +5677,12 @@ msgstr "Komercijalno Zaokruživanje"
 #. Label of the commit (Check) field in DocType 'System Console'
 #: frappe/desk/doctype/system_console/system_console.json
 msgid "Commit"
-msgstr "Počini"
+msgstr "Izvrši"
 
 #. Label of the committed (Check) field in DocType 'Console Log'
 #: frappe/desk/doctype/console_log/console_log.json
 msgid "Committed"
-msgstr "Počinjeno"
+msgstr "Izvršeno"
 
 #: frappe/utils/password_strength.py:176
 msgid "Common names and surnames are easy to guess."
@@ -15196,7 +15196,7 @@ msgstr "Nevažeći naziv polja '{0}' u automatskom nazivu"
 
 #: frappe/utils/file_manager.py:237
 msgid "Invalid file name"
-msgstr ""
+msgstr "Nevažeći naziv datoteke"
 
 #: frappe/deprecation_dumpster.py:283
 msgid "Invalid file path: {0}"
@@ -25190,7 +25190,7 @@ msgstr "Izvrši poslove samo dnevno ako su neaktivni (dana)"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Run scheduled jobs only if checked"
-msgstr "Pokreni planirane poslove samo ako je odabrano"
+msgstr "Izvrši planirane poslove samo ako je odabrano"
 
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:57
 msgid "Runtime in Minutes"
@@ -29914,10 +29914,6 @@ msgstr "Ovaj tip dokumenta nema polja siroče za skraćivanje"
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr "Ovaj tip dokumenta ima migracije na čekanju, izvrši 'bench migrate' prije izmjene tipa dokumenta kako biste izbjegli gubitak promjena."
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:76
-msgid "This doctype isn't named by a series."
-msgstr ""
-
 #: frappe/model/delete_doc.py:164
 msgid "This document can not be deleted right now as it's being modified by another user. Please try again after some time."
 msgstr "Ovaj dokument se trenutno ne može izbrisati jer ga mijenja drugi korisnik. Molimo pokušajte ponovo nakon nekog vremena."
@@ -30968,7 +30964,7 @@ msgstr "Okidač na važećim metodama kao što su \"before_insert\", \"after_upd
 
 #: frappe/public/js/frappe/ui/keyboard.js:210
 msgid "Trigger primary action"
-msgstr "Pokreni Primarnu Radnju"
+msgstr "Izvrši Primarnu Radnju"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:153
 msgid "Trim Table"

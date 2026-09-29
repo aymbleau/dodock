@@ -467,8 +467,8 @@ def get_context(context):
 
 			if self.channel == "Email":
 				self.send_an_email(doc, context, template_content)
-			elif self.channel == "External Collaboration Tool":  # @dokos
-				self.send_an_external_collaboration_tool_msg(doc, context)
+			elif self.channel == "Slack":
+				self.send_a_slack_msg(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
 			elif self.channel == "System Notification":
@@ -481,7 +481,28 @@ def get_context(context):
 		except Exception:
 			self.log_error("Failed to send Notification")
 
-	def create_system_notification(self, doc, context):
+	def get_email_template_content(self, doc):
+		"""Return {"subject", "message"} from `email_template`, or None.
+
+		Uses EmailTemplate's own renderer since its content expects bare `{{ field }}`, not `{{ doc.field }}`.
+		"""
+		if not self.email_template:
+			return None
+
+		email_template = frappe.get_cached_doc("Email Template", self.email_template)
+		doc_dict = doc.as_dict()
+		if email_template.use_html:
+			doc_dict = email_template.inject_email_account(doc_dict, self.sender_email)
+
+		subject = frappe.render_template(email_template.subject, doc_dict, restrict_globals=True)
+		message = frappe.render_template(email_template.response_, doc_dict, restrict_globals=True)
+
+		if not message:
+			frappe.throw(_("Email Template {0} has no content to send").format(self.email_template))
+
+		return {"subject": subject, "message": message}
+
+	def create_system_notification(self, doc, context, template_content=None):
 		def _render(template):
 			# Templates (subject / notification_title / notification_message) come from the
 			# System Notification rule, authored by System Managers — the same trusted source as
@@ -492,12 +513,20 @@ def get_context(context):
 				template, context
 			)
 
+		if template_content is None:
+			template_content = self.get_email_template_content(doc)
+		if template_content:
+			subject = template_content["subject"]
+			email_content = template_content["message"]
+		else:
+			subject = _render(self.subject)
+			email_content = _render(self.message)
+
 		# Title falls back to the email Subject so existing rules keep their headline.
 		# Description, however, comes ONLY from the dedicated Notification Message — we do not
 		# fall back to the email Message, whose default placeholder ("Add your message here")
 		# would otherwise leak into the panel. This matches the older behaviour where the bell
 		# showed just the headline when there was no body.
-		subject = _render(self.subject)
 		title = _render(self.notification_title) or subject
 		description = _render(self.notification_message)
 
@@ -521,11 +550,11 @@ def get_context(context):
 			"title": title,
 			"subject": subject,
 			"description": description,
-			# Email body comes from the rule's Message field (its dedicated purpose), not the
+			# Email body comes from the rule's Message field (or its Email Template), not the
 			# in-app Description: a non-skip notification_type can make the log email itself
 			# (NotificationLog.after_insert), and a blank Notification Message must not produce a
 			# body-less email. This restores the pre-split behaviour (email_content <- self.message).
-			"email_content": _render(self.message),
+			"email_content": email_content,
 			"from_user": doc.modified_by or doc.owner,
 			"attached_file": json.dumps(attachments) if attachments else None,
 		}
@@ -544,9 +573,7 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context)
-			# @dokos: go through render() so the Message keeps its restrict_globals sandbox
-			# (upstream PR #39999 intent) and its Block Editor branch
-			message = self.render(context)
+			message = frappe.render_template(self.message, context)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)

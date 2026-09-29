@@ -569,7 +569,7 @@ def print_by_server(
 	print_format: str | None = None,
 	doc: Document | None = None,
 	no_letterhead: bool | int = 0,
-	file_path: str | None = None,
+	file_path: str | None = None,  # backward compatibility
 ):
 	print_settings = frappe.get_doc("Network Printer Settings", printer_setting)
 	try:

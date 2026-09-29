@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-09-20 09:34+0000\n"
-"PO-Revision-Date: 2026-09-21 04:20\n"
+"PO-Revision-Date: 2026-09-28 04:21\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Swedish\n"
 "MIME-Version: 1.0\n"
@@ -3100,12 +3100,12 @@ msgstr "Tilldelning Regel"
 #. Name of a DocType
 #: frappe/automation/doctype/assignment_rule_day/assignment_rule_day.json
 msgid "Assignment Rule Day"
-msgstr "Automation Regel Dag"
+msgstr "Automatisering Regel Dag"
 
 #. Name of a DocType
 #: frappe/automation/doctype/assignment_rule_user/assignment_rule_user.json
 msgid "Assignment Rule User"
-msgstr "Automation Regel Användare"
+msgstr "Automatisering Regel Användare"
 
 #: frappe/automation/doctype/assignment_rule/assignment_rule.py:55
 msgid "Assignment Rule is not allowed on document type {0}"
@@ -10950,7 +10950,7 @@ msgstr "Export Typ"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1744
 msgid "Export all matching rows?"
-msgstr "Exportera alla samstämda rader?"
+msgstr "Exportera alla överensstämmande rader?"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1754
 msgid "Export all {0} rows?"
@@ -21397,7 +21397,7 @@ msgstr "Sökväg {0} är inte giltigt sökväg"
 #. Label of the payload_count (Int) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
 msgid "Payload Count"
-msgstr "Antal Nyttolaster"
+msgstr "Datamängd Antal"
 
 #. Label of the peak_memory_usage (Int) field in DocType 'Prepared Report'
 #: frappe/core/doctype/prepared_report/prepared_report.json
@@ -23277,7 +23277,7 @@ msgstr "RQ Jobb"
 #: frappe/core/doctype/rq_worker/rq_worker.json
 #: frappe/workspace_sidebar/system.json
 msgid "RQ Worker"
-msgstr "RQ Tjänst"
+msgstr "RQ Process"
 
 #. Option for the 'Naming Rule' (Select) field in DocType 'DocType'
 #. Option for the 'Naming Rule' (Select) field in DocType 'Customize Form'

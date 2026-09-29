@@ -153,18 +153,18 @@ class LoginManager:
 		frappe.clear_cache(user=frappe.form_dict.get("usr"))
 		user, pwd = get_cached_user_pass()
 		self.authenticate(user=user, pwd=pwd)
-		if self.force_user_to_reset_password():
-			doc = frappe.get_doc("User", self.user)
-			frappe.local.response["redirect_to"] = doc._reset_password(
-				send_email=False, password_expired=True
-			)
-			frappe.local.response["message"] = "Password Reset"
-			return False
 
 		if should_run_2fa(self.user):
 			authenticate_for_2factor(self.user)
 			if not confirm_otp_token(self):
 				return False
+
+		if self.force_user_to_reset_password():
+			doc = frappe.get_doc("User", self.user)
+			doc._reset_password(send_email=True, password_expired=True)
+			frappe.local.response["message"] = "Password Reset"
+			return False
+
 		frappe.form_dict.pop("pwd", None)
 		self.post_login()
 
@@ -262,7 +262,7 @@ class LoginManager:
 			force=frappe.session.user != "Administrator",
 		)
 
-	def authenticate(self, user: str = None, pwd: str = None):
+	def authenticate(self, user: str | None = None, pwd: str | None = None):
 		from frappe.core.doctype.user.user import User
 
 		if not (user and pwd):
@@ -545,7 +545,7 @@ class LoginAttemptTracker:
 		max_consecutive_login_attempts: int = 3,
 		lock_interval: int = 5 * 60,
 		*,
-		user_name: str = None,
+		user_name: str | None = None,
 	):
 		"""Initialize the tracker.
 		:param user_name: Name of the loggedin user

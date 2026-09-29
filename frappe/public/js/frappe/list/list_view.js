@@ -1,5 +1,7 @@
 import BulkOperations from "./bulk_operations";
 import ListSettings from "./list_settings";
+// @dokos
+import EmailGroupListAccess from "../email/email_group_dialog/list_access";
 
 frappe.provide("frappe.views");
 
@@ -2072,6 +2074,11 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		this.toggle_actions_menu_button(this.$checks.length > 0);
 
 		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
+		// @dokos
+		if (checked_count || this.email_group_access) {
+			this.email_group_access ??= new EmailGroupListAccess(this);
+			this.email_group_access.update();
+		}
 	}
 
 	get_checked_items(only_docnames) {

@@ -18,6 +18,7 @@
   "is_standard",
   "section_break_1",
   "introduction_text",
+  "footer_text",
   "form_builder_tab",
   "form_builder",
   "settings_tab",
@@ -487,7 +488,7 @@
    "link_fieldname": "web_form"
   }
  ],
- "modified": "2026-09-26 12:10:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Web Form",

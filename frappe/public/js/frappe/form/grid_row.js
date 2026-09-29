@@ -1453,7 +1453,7 @@ export default class GridRow {
 
 		frappe.dom.freeze("", "grid-form");
 		if (cur_frm) cur_frm.cur_grid = this;
-		if (frappe.web_form) frappe.web_form.cur_grid = this; // @dokos: web forms need cur_grid too — dom.js freeze backdrop reads frappe.web_form.cur_grid (origin c7a2348002)
+		if (frappe.web_form) frappe.web_form.cur_grid = this; // @dokos: web forms need cur_grid too (origin c7a2348002); the web-form counterpart of cur_frm.cur_grid (dom.js freeze uses get_open_grid_form since #42757)
 		this.wrapper.addClass("grid-row-open");
 		if (
 			!frappe.dom.is_element_in_viewport(this.wrapper) &&

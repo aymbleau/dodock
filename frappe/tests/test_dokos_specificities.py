@@ -137,9 +137,11 @@ Desk UI
 Grid (table field) UI — JS, no runtime Python test
 - Opening a grid row keeps the original row visible: `this.row.toggle(false)`            -> HERE (TestDokosGridRowSpecificities)
   stays commented out (origin b001f6b096, "Don't hide row when opening it").
-- Web-form grids set `frappe.web_form.cur_grid` on open (origin c7a2348002): the         -> HERE (TestDokosGridRowSpecificities)
-  dom.js freeze-backdrop click handler reads it to close the open grid row, so
-  dropping the assignment breaks closing a grid row in a web form.
+- Web-form grids set `frappe.web_form.cur_grid` on open (origin c7a2348002). The        -> HERE (TestDokosGridRowSpecificities)
+  dom.js freeze backdrop's `@dokos` block (web-form wrapper as container, cur_grid
+  on click) was replaced by upstream #42757 (ft-pr-42757 / !11278) with a portal-safe
+  version: document.body fallback, open row found through get_open_grid_form(). The
+  guard now checks dom.js keeps that version.
 - The grid footer toolbar is hidden in read-only grids alongside row-actions             -> HERE (TestDokosGridRowSpecificities)
   (toggle_add_delete_button_display). Dropped a second time by ft-pr-42681 (#42681,
   !10904), which landed grid_row_form.js as a whole-file snapshot of upstream's file.
@@ -1090,6 +1092,9 @@ Web Form (submission validation hook)
   frappe.utils, used in get_full_route_string) while their call sites stayed -> F821 /
   NameError. A bare `render_template` call (pre-existing) was also qualified to
   frappe.render_template. Imports restored.
+- Web Form keeps its `footer_text` field (origin c1fa2ead43) in field_order, on the        -> HERE (TestDokosWebFormFooterText)
+  Details tab. The #42757 port (ft-pr-42757 / !11278) dropped it from field_order when
+  it moved web_form_fields, which sent the field to the last tab.
 - The @dokos load_translations() merges web-form strings into                              -> forktool hotspots: frappe/web-form-validate-hook
   context.translated_messages, normally seeded by the website render pipeline. #39194
   added tests calling get_context() directly (no pipeline) -> the merge target was None ->
@@ -1661,6 +1666,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosGetPrintSpecificities,
                           TestDokosSaferGetVisibleColumnsRehydration
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
+                          TestDokosWebFormFooterText,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
@@ -1845,6 +1851,7 @@ from frappe.tests.dokos_specificities.translations import (
 	TestDokosTranslationContextKey,
 )
 from frappe.tests.dokos_specificities.web_form import (
+	TestDokosWebFormFooterText,
 	TestDokosWebFormValidateHookDispatch,
 	TestWebFormModuleImports,
 )
@@ -1974,6 +1981,7 @@ __all__ = [
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
+	"TestDokosWebFormFooterText",
 	"TestDokosWebFormValidateHookDispatch",
 	"TestDokosWebSearchPhraseMatch",
 	"TestDokosWebsiteBundleScss",

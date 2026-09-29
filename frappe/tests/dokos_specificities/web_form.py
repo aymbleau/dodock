@@ -7,6 +7,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import json
+from pathlib import Path
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -35,6 +36,33 @@ class TestWebFormModuleImports(FrappeTestCase):
 			"\t\t\t\tcontext[key] = render_template(",
 			source,
 			"web_form.py must call frappe.render_template (bare render_template is undefined here).",
+		)
+
+
+class TestDokosWebFormFooterText(FrappeTestCase):
+	"""@dokos: Web Form has a ``footer_text`` field (origin c1fa2ead43), rendered under the
+	form by web_form.html. The #42757 port (ft-pr-42757 / !11278) moved ``web_form_fields``
+	out of the Details tab and dropped ``footer_text`` from ``field_order`` along with it.
+	The field definition stayed, so nothing failed; the field just moved to the last tab.
+	"""
+
+	def test_footer_text_stays_on_details_tab(self):
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.json"
+		schema = json.loads(path.read_text(encoding="utf-8"))
+		fieldtypes = {df["fieldname"]: df["fieldtype"] for df in schema["fields"]}
+		order = schema["field_order"]
+
+		missing = [f for f in fieldtypes if f not in order]
+		self.assertEqual(missing, [], f"@dokos: Web Form fields missing from field_order: {missing}")
+
+		tab = None
+		for fieldname in order[: order.index("footer_text")]:
+			if fieldtypes[fieldname] == "Tab Break":
+				tab = fieldname
+		self.assertEqual(
+			tab,
+			"form_tab",
+			"@dokos: footer_text must stay on the Details tab (form_tab), below the description.",
 		)
 
 

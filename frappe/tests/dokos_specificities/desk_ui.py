@@ -224,9 +224,12 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 
 	1. grid_row.js keeps ``this.row.toggle(false)`` *commented out* (origin b001f6b096,
 	   "Don't hide row when opening it") — opening a row must not hide the original row.
-	2. grid_row.js sets ``frappe.web_form.cur_grid`` on open (origin c7a2348002) — the
-	   dom.js freeze-backdrop click handler reads it to close an open grid row inside a
-	   web form; without the assignment the row cannot be closed by clicking the backdrop.
+	2. grid_row.js sets ``frappe.web_form.cur_grid`` on open (origin c7a2348002), the
+	   web-form counterpart of ``cur_frm.cur_grid``. The dom.js freeze backdrop used to read
+	   it; upstream #42757 (ft-pr-42757 / !11278) replaced that ``@dokos`` block with a
+	   portal-safe version (``document.body`` fallback, open row resolved through
+	   ``get_open_grid_form()``). The port must keep that behaviour: a revert to upstream's
+	   old ``appendTo("#body")`` / ``cur_frm``-only handler brings back the web-form bug.
 	3. grid_row_form.js hides ``.grid-footer-toolbar`` in read-only grids alongside the
 	   row-actions (toggle_add_delete_button_display).
 
@@ -261,8 +264,25 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 			"frappe.web_form.cur_grid = this",
 			source,
 			"@dokos: grid_row.js must set `frappe.web_form.cur_grid` on open (origin "
-			"c7a2348002). dom.js reads it to close an open grid row in a web form; the "
-			"grid-sidebar revert (#40178) dropped the assignment.",
+			"c7a2348002), the web-form counterpart of cur_frm.cur_grid; the grid-sidebar "
+			"revert (#40178) dropped the assignment.",
+		)
+
+	def test_freeze_backdrop_closes_web_form_grid_row(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/dom.js"
+		source = path.read_text(encoding="utf-8")
+		freeze = source[source.index("freeze: function") : source.index("unfreeze: function")]
+		self.assertNotIn(
+			'.appendTo("#body")',
+			freeze,
+			"@dokos: portal pages (web forms) have no #body, so the freeze backdrop must fall "
+			"back to another container (origin c7a2348002, upstreamed by #42757).",
+		)
+		self.assertIn(
+			"get_open_grid_form",
+			freeze,
+			"@dokos: the freeze-backdrop click must find the open grid row without cur_frm, "
+			"which is null in a web form (origin c7a2348002, upstreamed by #42757).",
 		)
 
 	def test_footer_toolbar_toggled_with_editability(self):

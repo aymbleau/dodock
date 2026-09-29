@@ -11,7 +11,7 @@ def _make_contact(first_name, email=None, links=None):
 		{
 			"doctype": "Contact",
 			"first_name": first_name,
-			"last_name": "LD06",
+			"last_name": "Mailing",
 		}
 	).insert()
 	if email:
@@ -30,8 +30,40 @@ def _make_user(email):
 		{
 			"doctype": "User",
 			"email": email,
-			"first_name": "LD06",
+			"first_name": "Mailing",
 			"send_welcome_email": 0,
+		}
+	).insert()
+
+
+def _make_customer(email=None):
+	group_name = f"Mailing {frappe.generate_hash(length=8)}"
+	if not frappe.db.exists("Customer Group", group_name):
+		frappe.get_doc(
+			{
+				"doctype": "Customer Group",
+				"customer_group_name": group_name,
+				"parent_customer_group": "All Customer Groups",
+				"is_group": 0,
+			}
+		).insert()
+	territory_name = f"Mailing {frappe.generate_hash(length=8)}"
+	if not frappe.db.exists("Territory", territory_name):
+		frappe.get_doc(
+			{
+				"doctype": "Territory",
+				"territory_name": territory_name,
+				"parent_territory": "All Territories",
+				"is_group": 0,
+			}
+		).insert()
+	return frappe.get_doc(
+		{
+			"doctype": "Customer",
+			"customer_name": f"Mailing {frappe.generate_hash(length=8)}",
+			"customer_group": group_name,
+			"territory": territory_name,
+			"email_id": email,
 		}
 	).insert()
 
@@ -65,7 +97,7 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Resolver Modes {frappe.generate_hash(length=8)}")
 		# Note is the generic business document (Dynamic Link discovery).
-		target = frappe.get_doc({"doctype": "Note", "title": f"LD06 {frappe.generate_hash(length=8)}"}).insert()
+		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
 		primary = _make_contact(
 			"Primary", email="primary@example.com", links=[("Note", target.name)]
 		)
@@ -222,3 +254,116 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 		emails = [row.get("canonical_email") for row in result["results"] if row.get("canonical_email")]
 		self.assertEqual(emails, ["primary.only@example.com"])
+
+	# @dokos
+	def test_shared_address_across_contacts_is_deduplicated(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		group = make_email_group(f"_Test Resolver Shared {frappe.generate_hash(length=8)}")
+		first = _make_contact("SharedOne", email="shared@example.com")
+		second = _make_contact("SharedTwo", email="SHARED@example.com")
+
+		result = resolve_candidates(
+			[
+				{"reference_doctype": "Contact", "reference_name": first.name},
+				{"reference_doctype": "Contact", "reference_name": second.name},
+			],
+			email_group=group.name,
+		)
+
+		self.assertEqual(
+			[(row["canonical_email"], row["status"]) for row in result["results"]],
+			[("shared@example.com", "admissible"), ("shared@example.com", "duplicate")],
+		)
+		self.assertEqual(result["results"][1]["reason"], "duplicate_in_batch")
+
+	# @dokos
+	def test_commercially_opposed_contact_is_excluded(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		group = make_email_group(f"_Test Resolver Opposed {frappe.generate_hash(length=8)}")
+		opposed = _make_contact("Opposed", email="opposed@example.com")
+		frappe.db.set_value("Contact", opposed.name, "unsubscribed", 1)
+		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
+		linked = _make_contact(
+			"OpposedLinked", email="opposed.linked@example.com", links=[("Note", target.name)]
+		)
+		frappe.db.set_value("Contact", linked.name, "unsubscribed", 1)
+
+		direct = resolve_candidates(
+			[{"reference_doctype": "Contact", "reference_name": opposed.name}],
+			email_group=group.name,
+		)
+		linked_result = resolve_candidates(
+			[{"reference_doctype": "Note", "reference_name": target.name}],
+			email_group=group.name,
+		)
+
+		for row in (direct["results"][0], linked_result["results"][0]):
+			self.assertEqual((row["status"], row["reason"]), ("excluded", "contact_unsubscribed"))
+		self.assertEqual(direct["results"][0]["contact"], opposed.name)
+		self.assertEqual(linked_result["results"][0]["contact"], linked.name)
+
+	# @dokos
+	def test_customer_with_several_contacts(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		if not frappe.db.exists("DocType", "Customer"):
+			self.skipTest("Customer requires the ERPNext app")
+
+		group = make_email_group(f"_Test Resolver Customer {frappe.generate_hash(length=8)}")
+		customer = _make_customer()
+		primary = _make_contact(
+			"CustomerPrimary", email="customer.primary@example.com", links=[("Customer", customer.name)]
+		)
+		primary.db_set("is_primary_contact", 1)
+		_make_contact(
+			"CustomerSecondary",
+			email="customer.secondary@example.com",
+			links=[("Customer", customer.name)],
+		)
+		ref = [{"reference_doctype": "Customer", "reference_name": customer.name}]
+
+		primary_result = resolve_candidates(ref, email_group=group.name)
+		self.assertEqual(
+			[(row["canonical_email"], row["status"]) for row in primary_result["results"]],
+			[("customer.primary@example.com", "admissible")],
+		)
+
+		all_result = resolve_candidates(ref, email_group=group.name, selection_mode="All Contacts")
+		self.assertEqual(
+			sorted(row["canonical_email"] for row in all_result["results"]),
+			["customer.primary@example.com", "customer.secondary@example.com"],
+		)
+
+	# @dokos
+	def test_customer_without_contact_uses_record_address_only_as_fallback(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		if not frappe.db.exists("DocType", "Customer"):
+			self.skipTest("Customer requires the ERPNext app")
+
+		group = make_email_group(f"_Test Resolver Lonely {frappe.generate_hash(length=8)}")
+		customer = _make_customer(email="lonely.customer@example.com")
+		for contact_name in frappe.get_all(
+			"Contact",
+			filters=[
+				["Dynamic Link", "link_doctype", "=", "Customer"],
+				["Dynamic Link", "link_name", "=", customer.name],
+			],
+			pluck="name",
+		):
+			frappe.delete_doc("Contact", contact_name, force=True)
+		ref = [{"reference_doctype": "Customer", "reference_name": customer.name}]
+
+		without_fallback = resolve_candidates(
+			ref, email_group=group.name, generic_email_field="email_id"
+		)
+		self.assertEqual(without_fallback["results"][0]["status"], "no_contact")
+
+		with_fallback = resolve_candidates(
+			ref, email_group=group.name, generic_email_field="email_id", allow_generic_fallback=True
+		)
+		row = with_fallback["results"][0]
+		self.assertEqual((row["canonical_email"], row["status"]), ("lonely.customer@example.com", "admissible"))
+		self.assertEqual((row["origin"], row["is_fallback"]), ("generic_fallback", True))

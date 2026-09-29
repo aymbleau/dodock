@@ -229,7 +229,20 @@ def get_app_desktop_icon(app_name: str) -> str | None:
 	Found by `app`, not by `app_title`: apps ship their icon under labels of their own (frappe
 	ships "Framework" with the title "Frappe Framework").
 	"""
-	return frappe.db.exists("Desktop Icon", {"icon_type": "App", "app": app_name})
+	icons = frappe.get_all(
+		"Desktop Icon",
+		filters={"icon_type": "App", "app": app_name},
+		order_by="creation asc, name asc",
+		pluck="name",
+	)
+	if not icons:
+		return None
+
+	# @dokos: an app can ship more than one App icon (afpa ships "AFPA" and "AFPA Admin"). The one
+	# labelled with `app_title` is the app's own; otherwise the oldest, rather than whichever row the
+	# database happens to return first.
+	app_title = (frappe.get_hooks("app_title", app_name=app_name) or [None])[0]
+	return app_title if app_title in icons else icons[0]
 
 
 # `/app` is the old name for `/desk`, and App icons are still shipped with either.

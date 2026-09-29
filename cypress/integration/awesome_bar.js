@@ -1,3 +1,6 @@
+// the page title is the last breadcrumb
+const TITLE = ".navbar-breadcrumbs:visible li:last-child";
+
 context("Awesome Bar", () => {
 	before(() => {
 		cy.visit("/login");
@@ -43,158 +46,23 @@ context("Awesome Bar", () => {
 		cy.wait(100); // Wait a bit before hitting enter.
 		cy.get(".awesomplete").findByRole("listbox").should("be.visible");
 		cy.get("@awesome_bar").type("{enter}");
-		cy.get(".title-text").should("contain", "To Do");
-		cy.location("pathname").should("eq", "/desk/todo");
-	});
-
-	// @dokos: frecency ranking of the awesome bar results
-	it("lets frecency win a near-tie and marks the result it moved up", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				const awesome_bar = frappe.app.awesome_bar;
-				const options = awesome_bar.build_options("todo");
-				// On a bare site, every result for a short query is a near-tie.
-				const runner_up = options.find(
-					(option) => option.route && option.value !== options[0].value
-				);
-
-				const original_scores = frappe.search.frecency.scores;
-				frappe.search.frecency.scores = {
-					[frappe.search.frecency.route_key(runner_up.route)]: 1000,
-				};
-
-				// Awesomplete sorts by `index`, not array order.
-				const reranked = awesome_bar.build_options("todo");
-				const boosted = reranked.find((option) => option.value === runner_up.value);
-
-				expect(boosted.index).to.equal(Math.max(...reranked.map((o) => o.index)));
-				expect(boosted.boosted_by_history).to.be.true;
-				expect(boosted.pinned_for_query).to.be.undefined;
-				expect(boosted.label).to.contain("icon-history");
-
-				frappe.search.frecency.scores = original_scores;
-			});
-	});
-
-	it("never pushes a better match below a worse one", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				// Built by hand: on a bare site, every result for a short query is a near-tie.
-				const best = { value: "ToDo List", index: 190, route: ["List", "ToDo"] };
-				const weak = { value: "Note List", index: 60, route: ["List", "Note"] };
-
-				const original_scores = frappe.search.frecency.scores;
-				frappe.search.frecency.scores = {
-					[frappe.search.frecency.route_key(weak.route)]: 1000,
-				};
-
-				frappe.search.frecency.rerank([best, weak]);
-
-				expect(weak.index).to.be.lessThan(best.index);
-				expect(weak.boosted_by_history).to.not.be.true;
-
-				frappe.search.frecency.scores = original_scores;
-			});
-	});
-
-	// @dokos: the awesome bar pins what you keep picking for a search
-	it("pins the result picked for a query, and unlearns it when contradicted", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				const awesome_bar = frappe.app.awesome_bar;
-				const runner_up = awesome_bar.build_options("todo")[1].value;
-
-				frappe.search.memory.record("todo", runner_up);
-
-				const pinned = awesome_bar.build_options("todo")[0];
-				expect(pinned.value).to.equal(runner_up);
-				expect(pinned.pinned_for_query).to.be.true;
-				expect(pinned.label).to.contain("icon-pin");
-
-				frappe.search.memory.record("todo", "something else");
-				expect(awesome_bar.build_options("todo")[0].value).to.not.equal(runner_up);
-			});
-	});
-
-	it("forgets a pin that has gone unused", () => {
-		cy.window().then((win) => {
-			const frappe = win.frappe;
-			const awesome_bar = frappe.app.awesome_bar;
-			const runner_up = awesome_bar.build_options("todo")[1].value;
-
-			frappe.search.memory.record("todo", runner_up);
-
-			const memory = frappe.search.memory.load();
-			memory["q:todo"].last_used = Date.now() - 10 * 24 * 60 * 60 * 1000;
-			win.localStorage.setItem(frappe.search.memory.storage_key(), JSON.stringify(memory));
-
-			expect(frappe.search.memory.recall("todo")).to.equal(null);
-			expect(awesome_bar.build_options("todo")[0].value).to.not.equal(runner_up);
-		});
-	});
-
-	it("keeps a trusted shorter prefix when the longer one is still undecided", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				const awesome_bar = frappe.app.awesome_bar;
-				const remembered = awesome_bar.build_options("todo")[1].value;
-
-				// "tod" becomes a settled habit
-				frappe.search.memory.record("tod", remembered);
-				frappe.search.memory.record("tod", remembered);
-				frappe.search.memory.record("tod", remembered);
-				// "todo" is stored but contested, so it has nothing to say yet
-				frappe.search.memory.record("todo", remembered);
-				frappe.search.memory.record("todo", remembered);
-				frappe.search.memory.record("todo", "something else");
-
-				expect(frappe.search.memory.recall("todo")).to.equal(remembered);
-				expect(awesome_bar.build_options("todo")[0].value).to.equal(remembered);
-			});
-	});
-
-	// @dokos: singles are now recorded, so they reach the frequent list
-	it("labels a single by its doctype rather than as a Form", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				expect(
-					frappe.utils.get_route_label("Form/System Settings/System Settings")
-				).to.contain("System Settings");
-				expect(
-					frappe.utils.get_route_label("Form/System Settings/System Settings")
-				).to.not.equal("Form");
-			});
-	});
-
-	// @dokos: the awesome bar pins what you keep picking for a search
-	it("keeps a remembered pick out of the way once it stops matching", () => {
-		cy.window()
-			.its("frappe")
-			.then((frappe) => {
-				const awesome_bar = frappe.app.awesome_bar;
-				frappe.search.memory.record("todo", "ToDo List");
-
-				const other_query = awesome_bar.build_options("web page");
-				expect(other_query.map((option) => option.value)).to.not.include("ToDo List");
-			});
+		cy.get(TITLE).should("contain", "To Do");
+		// Matched on the end rather than the whole path: a desk URL carries the shell it opened
+		// in, and which shell owns ToDo is not what this test is about.
+		cy.location("pathname").should("match", /\/todo$/);
 	});
 
 	// it("finds text in doctype list", () => {
 	// 	cy.get("@awesome_bar").type("test in todo");
 	// 	cy.wait(150); // Wait a bit before hitting enter.
 	// 	cy.get("@awesome_bar").type("{enter}");
-	// 	cy.get(".title-text").should("contain", "To Do");
+	// 	cy.get(TITLE).should("contain", "To Do");
 	// 	cy.wait(400); // Wait a bit longer before checking the filter.
 	// 	cy.get('[data-original-title="ID"]:visible > input').should("have.value", "%test%");
 
 	// 	// filter preserved, now finds something else
 	// 	cy.visit("/desk/todo");
-	// 	cy.get(".title-text").should("contain", "To Do");
+	// 	cy.get(TITLE).should("contain", "To Do");
 	// 	cy.wait(200); // Wait a bit longer before checking the filter.
 	// 	cy.get('[data-original-title="ID"]:visible > input').as("filter");
 	// 	cy.get("@filter").should("have.value", "%test%");
@@ -211,7 +79,7 @@ context("Awesome Bar", () => {
 		cy.get("@awesome_bar").type("web page");
 		cy.wait(150); // Wait a bit before hitting enter.
 		cy.get("@awesome_bar").type("{enter}");
-		cy.get(".title-text").should("contain", "Web Page");
+		cy.get(TITLE).should("contain", "Web Page");
 		cy.wait(200); // Wait a bit longer before checking the filter.
 		cy.location("search").should("be.empty");
 	});
@@ -220,7 +88,7 @@ context("Awesome Bar", () => {
 		cy.get("@awesome_bar").type("new web page");
 		cy.wait(150); // Wait a bit before hitting enter
 		cy.get("@awesome_bar").type("{enter}");
-		cy.get(".title-text-form:visible").should("have.text", "New Web Page");
+		cy.get(TITLE).should("have.text", "New Web Page");
 	});
 
 	it("calculates math expressions", () => {

@@ -165,47 +165,63 @@ frappe.views.Workspace = class Workspace {
 			let current_page = this.workspaces.find((p) => p.name == page.name);
 			this._page = current_page;
 			const me = this;
-			let header_dropdown = `${__(this._page.name)}`;
-			let menu_items = [
-				{
-					label: "Edit",
-					icon: "edit",
-					onClick: async () => {
-						if (!this.editor || !this.editor.readOnly) return;
-						this.is_read_only = false;
-						await this.editor.readOnly.toggle();
-						this.editor.isReady.then(() => {
-							this.setup_customization_buttons(this._page);
-							this.make_blocks_sortable();
-						});
-					},
-					condition: () => {
-						return current_page.is_editable;
-					},
-				},
-				{
-					label: "New",
-					icon: "plus",
-					onClick: function () {
-						me.initialize_new_page(true);
-					},
-					condition: () => {
-						return me.has_create_access;
-					},
-				},
-			];
-			if (frappe.is_mobile()) {
-				frappe.breadcrumbs.add({
-					type: "Custom",
-					label: header_dropdown + `${frappe.utils.icon("chevron-down")}`,
-					route: "#",
-					menu_items: menu_items,
-				});
-			} else {
-				frappe.breadcrumbs.add({
-					type: "Custom",
-					label: header_dropdown,
-					route: "#",
+			// private workspaces are stored as `${title}-${for_user}`; show just the title
+			let header_dropdown = `${__(this._page.title)}`;
+			this.page.set_breadcrumbs([{ label: header_dropdown }]);
+			if (!this.add_workspace_controls) {
+				this.workspace_actions_button = this.page.add_action_icon("ellipsis", "", "");
+
+				$(this.workspace_actions_button).removeAttr("data-original-title");
+				$(this.workspace_actions_button).removeClass("btn-default");
+				new frappe.ui.Dropdown({
+					trigger: $(this.workspace_actions_button),
+					// The button sits at the end of the page header, so the menu hangs back
+					// under it rather than running off the edge.
+					align: "end",
+					options: [
+						{
+							label: __("Edit"),
+							icon: "pencil",
+							onclick: async () => {
+								if (!this.editor || !this.editor.readOnly) return;
+								this.is_read_only = false;
+								await this.editor.readOnly.toggle();
+								this.editor.isReady.then(() => {
+									this.setup_customization_buttons(this._page);
+									this.make_blocks_sortable();
+								});
+							},
+							condition: () => {
+								return current_page.is_editable;
+							},
+						},
+						{
+							label: __("New"),
+							icon: "plus",
+							onclick: () => this.initialize_new_page(),
+							condition: () => {
+								return this.has_create_access;
+							},
+						},
+						{
+							label: __("Manage"),
+							icon: "settings",
+							onclick: () => this.open_workspace_manager(current_page),
+							condition: () => {
+								// available whenever the user can manage at least one workspace
+								// (a Workspace Manager, or anyone with their own private pages)
+								return this.workspaces.some((p) => p.is_editable);
+							},
+						},
+						{
+							label: __("Reset to Standard"),
+							icon: "rotate-ccw",
+							onclick: () => this.reset_workspace_customization(current_page),
+							condition: () => {
+								return current_page.is_customized && this.has_access;
+							},
+						},
+					],
 				});
 				if (!this.add_workspace_controls) {
 					// @dokos: keep the ellipsis button on `this` (upstream version-16 uses a local

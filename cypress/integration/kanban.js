@@ -1,3 +1,6 @@
+// the page title is the last breadcrumb
+const TITLE = ".navbar-breadcrumbs:visible li:last-child";
+
 context("Kanban Board", () => {
 	before(() => {
 		cy.login("frappe@example.com");
@@ -5,6 +8,34 @@ context("Kanban Board", () => {
 	});
 
 	it("Create ToDo Kanban", () => {
+		cy.call("frappe.client.get_value", {
+			doctype: "Kanban Board",
+			filters: { name: "ToDo Kanban" },
+			fieldname: "name",
+		}).then((r) => {
+			if (r.message?.name) {
+				cy.visit(TODO_KANBAN_URL);
+				cy.get(TITLE).should("contain", "ToDo Kanban");
+				return;
+			}
+
+			cy.visit("/desk/todo");
+			// the Kanban row hosts the boards submenu (it doesn't act on
+			// click) — creation lives in the submenu's Create Board row
+			cy.get(".page-actions .custom-btn-group button").click();
+			cy.contains(".es-menu__item", "Kanban View").trigger("pointerenter");
+			cy.contains(".es-menu__item", "Create Board").click();
+
+			cy.get(".modal-dialog:visible").should("exist");
+			cy.fill_field("board_name", "ToDo Kanban", "Data");
+			cy.fill_field("field_name", "Status", "Select");
+			cy.click_modal_primary_button("Save");
+
+			cy.get(TITLE).should("contain", "ToDo Kanban");
+		});
+	});
+
+	it("Open a board from the view switcher on list view", () => {
 		cy.visit("/desk/todo");
 
 		cy.get(".page-actions .custom-btn-group button").click();
@@ -15,7 +46,12 @@ context("Kanban Board", () => {
 		cy.fill_field("field_name", "Status", "Select");
 		cy.click_modal_primary_button("Save");
 
-		cy.get(".title-text").should("contain", "ToDo Kanban");
+		cy.get(TITLE).should("contain", "ToDo Kanban");
+		cy.window()
+			.its("cur_list")
+			.then((list) => {
+				expect(list.view_name).to.equal("Kanban");
+			});
 	});
 
 	it("Create ToDo from kanban", () => {

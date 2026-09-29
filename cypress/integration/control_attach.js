@@ -1,3 +1,6 @@
+// the page title is the last breadcrumb
+const TITLE = ".navbar-breadcrumbs:visible li:last-child";
+
 context("Attach Control", () => {
 	before(() => {
 		cy.login();
@@ -224,7 +227,11 @@ context("Attach Control with Failed Document Save", () => {
 			.should("have.attr", "href")
 			.and("equal", "https://wallpaperplay.com/walls/full/8/2/b/72402.jpg");
 
-		cy.get(".title-text-form").then(($value) => {
+		// Now fill mandatory field and save manually
+		cy.fill_field("text_field", "Random value", "Text Editor").wait(500);
+		cy.findByRole("button", { name: "Save" }).click().wait(500);
+
+		cy.get(TITLE).then(($value) => {
 			docname = $value.text();
 		});
 	});

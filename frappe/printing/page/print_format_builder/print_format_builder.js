@@ -1,6 +1,5 @@
 frappe.pages["print-format-builder"].on_page_load = function (wrapper) {
-	frappe.print_format_builder = new frappe.PrintFormatBuilder(wrapper);
-	frappe.breadcrumbs.add("Setup", "Print Format");
+	wrapper.builder = new frappe.PrintFormatBuilder(wrapper);
 };
 
 frappe.pages["print-format-builder"].on_page_show = function (wrapper) {
@@ -38,6 +37,13 @@ frappe.PrintFormatBuilder = class PrintFormatBuilder {
 			this.page.sidebar.toggle(true);
 			this.setup_print_format();
 		}
+		this.page.set_breadcrumbs([
+			{ label: __("Print Format"), href: "/desk/print-format" },
+			{ label: this.print_format.name },
+		]);
+		this.page.set_title(this.print_format.name);
+		this.page.sidebar.toggle(true);
+		this.setup_print_format();
 	}
 	make() {
 		this.page = frappe.ui.make_app_page({

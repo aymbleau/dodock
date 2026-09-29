@@ -2,15 +2,24 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} documents selected", [docnames.length]) }}
-			<span v-if="list_loaded">
-				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-			>
+			<template v-if="is_single_document">
+				<span class="font-weight-bold text-body">{{ docnames[0] }}</span>
+				<span class="es-badge ml-2">{{ __(doctype) }}</span>
+			</template>
+			<template v-else>
+				{{ __("{0} documents selected", [docnames.length]) }}
+				<span v-if="list_loaded">
+					· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
+				>
+			</template>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>
 			<span class="es-badge ml-2">{{ list_info.mode }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
+			<a v-if="can_create_list" class="ml-2" @click.prevent="create_list">{{
+				__("Create a new list")
+			}}</a>
 		</div>
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
@@ -125,6 +134,14 @@ export default {
 			type: Function,
 			default: null,
 		},
+		on_create_list: {
+			type: Function,
+			default: null,
+		},
+		can_create_list: {
+			type: Boolean,
+			default: false,
+		},
 		on_close: {
 			type: Function,
 			required: true,
@@ -149,6 +166,9 @@ export default {
 		this.preview_version++;
 	},
 	computed: {
+		is_single_document() {
+			return this.docnames.length === 1;
+		},
 		references() {
 			return this.docnames.map((name) => ({
 				reference_doctype: this.doctype,
@@ -194,25 +214,37 @@ export default {
 				: __("{0} addresses will be added", [count]);
 		},
 		exclusion_summary() {
-			const counts = {};
+			const names = [];
 			for (const row of this.candidates) {
-				const key = row.reason === "duplicate_in_batch" ? "shared" : row.status;
-				counts[key] = (counts[key] || 0) + 1;
+				if (row.status === "duplicate") {
+					names.push(__("{0} is already included", [this.display_name(row)]));
+				} else if (row.status === "excluded") {
+					names.push(__("{0} stays unsubscribed", [this.display_name(row)]));
+				} else if (row.status === "no_permission") {
+					names.push(__("{0} is not permitted", [this.display_name(row)]));
+				}
+				if (names.length >= 4) break;
 			}
-			const parts = [];
-			if (counts.shared) parts.push(__("{0} repeated addresses", [counts.shared]));
-			if (counts.duplicate) parts.push(__("{0} already subscribed", [counts.duplicate]));
-			if (counts.excluded) parts.push(__("{0} excluded", [counts.excluded]));
-			if (counts.no_permission) parts.push(__("{0} not permitted", [counts.no_permission]));
-			if (counts.no_contact) parts.push(__("{0} without a contact", [counts.no_contact]));
-			if (counts.no_email) parts.push(__("{0} without an email address", [counts.no_email]));
-			return parts.join(" · ");
+			const skipped =
+				this.candidates.filter((row) =>
+					["duplicate", "excluded", "no_permission"].includes(row.status)
+				).length - names.length;
+			if (skipped > 0) {
+				names.push(__("{0} others", [skipped]));
+			}
+			return names.join(" · ");
 		},
 		empty_message() {
 			return __("Nobody can be added from the selected documents.");
 		},
 	},
 	methods: {
+		display_name(row) {
+			return row.full_name || row.email || row.reference_name || "";
+		},
+		create_list() {
+			this.on_create_list?.();
+		},
 		set_mode(mode) {
 			if (this.submitting || this.selection_mode === mode) {
 				return;

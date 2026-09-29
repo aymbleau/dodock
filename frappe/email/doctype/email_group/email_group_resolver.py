@@ -397,6 +397,7 @@ def build_email_candidate(
 
 	canonical = normalized.casefold()
 	eligibility = get_eligibility(group.name, normalized, require_active_membership=False)
+	display = get_contact_display(contact)
 	if not eligibility["eligible"]:
 		return {
 			"email": normalized,
@@ -404,6 +405,7 @@ def build_email_candidate(
 			"reference_doctype": reference_doctype,
 			"reference_name": reference_name,
 			"contact": contact,
+			**display,
 			"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 			"origin": origin,
 			"is_fallback": is_fallback,
@@ -420,6 +422,7 @@ def build_email_candidate(
 			"reference_doctype": reference_doctype,
 			"reference_name": reference_name,
 			"contact": contact,
+			**display,
 			"user": user or member.user or None,
 			"origin": origin,
 			"is_fallback": is_fallback,
@@ -434,6 +437,7 @@ def build_email_candidate(
 		"reference_doctype": reference_doctype,
 		"reference_name": reference_name,
 		"contact": contact,
+		**display,
 		"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 		"origin": origin,
 		"is_fallback": is_fallback,
@@ -452,12 +456,34 @@ def make_status_row(reference: dict, email, contact, status: str, *, reason=None
 		"reference_doctype": reference.get("reference_doctype"),
 		"reference_name": reference.get("reference_name"),
 		"contact": contact,
+		**get_contact_display(contact),
 		"user": None,
 		"origin": "contact" if contact else "direct",
 		"is_fallback": False,
 		"status": status,
 		"reason": reason,
 		"member": None,
+	}
+
+
+# @dokos
+def get_contact_display(contact: str | None) -> dict[str, Any]:
+	"""Display fields for a candidate row; empty when no Contact is linked."""
+	if not contact:
+		return {}
+	try:
+		values = frappe.db.get_value(
+			"Contact", contact, ["full_name", "designation", "image", "is_primary_contact"], as_dict=True
+		)
+	except Exception:
+		return {}
+	if not values:
+		return {}
+	return {
+		"full_name": values.get("full_name") or contact,
+		"designation": values.get("designation"),
+		"image": values.get("image"),
+		"is_primary_contact": bool(values.get("is_primary_contact")),
 	}
 
 

@@ -1441,8 +1441,15 @@ def get_table_multiselect_fields(
 
 	df = link_field.as_dict()
 	if web_form_name:
+		# @dokos: this Table MultiSelect path is fork-only, so #43533 (link filters on web form
+		# Link fields) did not reach it. Pass them here too; eval: filters are dropped downstream.
 		df.link_options = get_link_options(
-			web_form_name, df.options, allow_read_on_all, web_form_request_key, docname
+			web_form_name,
+			df.options,
+			allow_read_on_all,
+			web_form_request_key,
+			docname,
+			link_filters=link_field.link_filters,
 		)
 	return [df]
 

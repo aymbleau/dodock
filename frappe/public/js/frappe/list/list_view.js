@@ -1,5 +1,7 @@
 import BulkOperations from "./bulk_operations";
 import ListSettings from "./list_settings";
+// @dokos
+import EmailGroupListAccess from "../email/email_group_dialog/list_access";
 
 // @dokos: no upstream counterpart. Reduced subset of the predefined periods, offered on
 // date column headers. The full list lives in frappe.ui.filter_utils.get_timespan_options()
@@ -2713,6 +2715,11 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			this.debounced_toggle_workflow_actions();
 		}
 		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
+		// @dokos
+		if (checked_count || this.email_group_access) {
+			this.email_group_access ??= new EmailGroupListAccess(this);
+			this.email_group_access.update();
+		}
 	}
 
 	get_checked_items(only_docnames) {

@@ -97,11 +97,13 @@ function render_card(frm, data) {
 
 // @dokos
 function open_dialog(frm) {
-	frappe.email_group_dialog.show({
-		doctype: frm.doctype,
-		docname: frm.docname,
-		on_added: () => setup_form_access(frm),
-	});
+	return Promise.resolve(
+		frappe.email_group_dialog.show({
+			doctype: frm.doctype,
+			docname: frm.docname,
+			on_added: () => setup_form_access(frm),
+		})
+	).catch(() => {});
 }
 
 // @dokos

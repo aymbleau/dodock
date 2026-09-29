@@ -43,6 +43,8 @@ class DialogOpener {
 		const app = createApp(EmailGroupDialog, {
 			doctype,
 			docnames: names,
+			can_create_list: frappe.model.can_create("Email Group"),
+			on_create_list: () => open_create_list(dialog),
 			on_added: (result) => {
 				if (on_added) {
 					on_added(result);
@@ -51,7 +53,18 @@ class DialogOpener {
 			on_close: () => dialog.hide(),
 			on_submitting: (busy) => dialog.set_df_property("email_group", "read_only", busy),
 		});
-		vm = app.mount(area);
+		app.config.globalProperties.__ = window.__;
+		app.config.globalProperties.frappe = window.frappe;
+		try {
+			vm = app.mount(area);
+		} catch (error) {
+			app.unmount();
+			frappe.msgprint({
+				message: __("Unable to open the distribution list dialog. Please try again."),
+				indicator: "red",
+			});
+			throw error;
+		}
 		dialog.onhide = () => app.unmount();
 		dialog.show();
 		return dialog;
@@ -59,3 +72,53 @@ class DialogOpener {
 }
 
 frappe.email_group_dialog = new DialogOpener();
+
+// @dokos
+function open_create_list(parent_dialog) {
+	const create_dialog = new frappe.ui.Dialog({
+		title: __("Create a distribution list"),
+		fields: [
+			{
+				fieldname: "title",
+				label: __("Name"),
+				fieldtype: "Data",
+				reqd: 1,
+			},
+			{
+				fieldname: "email_group_type",
+				label: __("Type"),
+				fieldtype: "Link",
+				options: "Email Group Type",
+				reqd: 1,
+			},
+			{
+				fieldname: "default_legal_basis",
+				label: __("Legal basis"),
+				fieldtype: "Link",
+				options: "Email Legal Basis",
+				reqd: 1,
+			},
+		],
+		primary_action_label: __("Create"),
+		primary_action(values) {
+			create_dialog.hide();
+			frappe.db
+				.insert({
+					doctype: "Email Group",
+					title: values.title,
+					email_group_type: values.email_group_type,
+					default_legal_basis: values.default_legal_basis,
+				})
+				.then((doc) => {
+					parent_dialog.set_value("email_group", doc.name);
+				})
+				.catch(() => {
+					frappe.msgprint({
+						message: __("Unable to create the distribution list. Please try again."),
+						indicator: "red",
+					});
+				});
+		},
+	});
+	create_dialog.show();
+}

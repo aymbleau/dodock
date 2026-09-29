@@ -91,10 +91,12 @@ export default class EmailGroupListAccess {
 	open() {
 		const docnames = this.listview.get_checked_items(true).slice();
 		if (!docnames.length) return;
-		return frappe.email_group_dialog.show({
-			doctype: this.listview.doctype,
-			docnames,
-			on_added: () => this.update(),
-		});
+		return Promise.resolve(
+			frappe.email_group_dialog.show({
+				doctype: this.listview.doctype,
+				docnames,
+				on_added: () => this.update(),
+			})
+		).catch(() => {});
 	}
 }

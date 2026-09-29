@@ -9,7 +9,6 @@ import frappe
 from frappe import _
 from frappe.utils import parse_addr, validate_email_address
 
-
 # @dokos
 RESOLVER_STATUSES = (
 	"admissible",
@@ -88,15 +87,12 @@ def normalize_references(references: list[dict[str, Any] | Any]) -> list[dict[st
 	normalized = []
 	for reference in references or []:
 		if hasattr(reference, "doctype") and hasattr(reference, "name"):
-			normalized.append(
-				{"reference_doctype": reference.doctype, "reference_name": reference.name}
-			)
+			normalized.append({"reference_doctype": reference.doctype, "reference_name": reference.name})
 		elif isinstance(reference, dict) and reference.get("reference_doctype"):
 			normalized.append(
 				{
 					"reference_doctype": reference["reference_doctype"],
-					"reference_name": reference.get("reference_name")
-					or reference.get("name"),
+					"reference_name": reference.get("reference_name") or reference.get("name"),
 				}
 			)
 		elif isinstance(reference, (list, tuple)) and len(reference) == 2:
@@ -118,7 +114,11 @@ def resolve_reference(
 	doctype = reference["reference_doctype"]
 	name = reference["reference_name"]
 	if not doctype or not name:
-		return [make_status_row(reference, None, None, "error", reason=_("A referenced document name is required."))]
+		return [
+			make_status_row(
+				reference, None, None, "error", reason=_("A referenced document name is required.")
+			)
+		]
 	if not frappe.has_permission(doctype, "read", doc=name):
 		return [make_status_row(reference, None, None, "no_permission", reason="no_permission")]
 	if not is_reference_doctype_enabled(doctype):
@@ -222,13 +222,20 @@ def resolve_generic_reference(
 	allow_generic_fallback: bool,
 ) -> list[dict]:
 	if selection_mode == "Direct Email":
-		return resolve_direct_email(doctype, name, group=group, reference=reference, fieldname=generic_email_field)
+		return resolve_direct_email(
+			doctype, name, group=group, reference=reference, fieldname=generic_email_field
+		)
 
 	contacts = discover_contacts(doctype, name, discovery=contact_discovery, contact_fields=contact_fields)
 	if not contacts:
 		if generic_email_field and allow_generic_fallback:
 			return resolve_direct_email(
-				doctype, name, group=group, reference=reference, fieldname=generic_email_field, is_fallback=True
+				doctype,
+				name,
+				group=group,
+				reference=reference,
+				fieldname=generic_email_field,
+				is_fallback=True,
 			)
 		row = make_status_row(reference, None, None, "no_contact", reason="no_contact")
 		if generic_email_field:
@@ -291,9 +298,7 @@ def resolve_direct_email(
 
 
 # @dokos
-def discover_contacts(
-	doctype: str, name: str, *, discovery: str, contact_fields
-) -> list[str]:
+def discover_contacts(doctype: str, name: str, *, discovery: str, contact_fields) -> list[str]:
 	for handler in get_discovery_handlers(doctype):
 		contacts = frappe.get_attr(handler)(doctype, name) or []
 		return [
@@ -514,7 +519,9 @@ def preview_candidates(
 		email_group=email_group,
 		selection_mode=selection_mode,
 		contact_discovery=contact_discovery,
-		contact_fields=frappe.parse_json(contact_fields) if isinstance(contact_fields, str) else contact_fields,
+		contact_fields=frappe.parse_json(contact_fields)
+		if isinstance(contact_fields, str)
+		else contact_fields,
 		generic_email_field=generic_email_field,
 		explicit_generic_emails=frappe.parse_json(explicit_generic_emails)
 		if isinstance(explicit_generic_emails, str)
@@ -573,7 +580,13 @@ def add_candidate_selection(
 			skipped.append(skip_selection_entry(resolved["results"], canonical))
 	for email in invalid:
 		skipped.append(
-			{"status": "error", "email": email, "member": None, "reason": "invalid_email", "reactivated": False}
+			{
+				"status": "error",
+				"email": email,
+				"member": None,
+				"reason": "invalid_email",
+				"reactivated": False,
+			}
 		)
 
 	added = add_members(email_group, emails_to_add, legal_basis=legal_basis) if emails_to_add else None
@@ -649,9 +662,7 @@ def check_doctype_eligibility(doctype: str, docname: str | None = None) -> dict[
 		return {"eligible": False, "reason": "unsuitable_doctype"}
 	if any(field.options == "Email" for field in meta.fields):
 		return {"eligible": True, "reason": None}
-	if any(
-		field.fieldtype == "Link" and field.options == "Contact" for field in meta.fields
-	):
+	if any(field.fieldtype == "Link" and field.options == "Contact" for field in meta.fields):
 		return {"eligible": True, "reason": None}
 	if frappe.db.exists("Email Group Source", {"source_doctype": doctype, "enabled": 1}):
 		return {"eligible": True, "reason": None}
@@ -677,3 +688,76 @@ def has_linked_contacts(doctype: str, docname: str) -> bool:
 			limit=1,
 		)
 	)
+
+
+# @dokos
+@frappe.whitelist()
+def get_document_memberships(
+	doctype: str, name: str, generic_email_field: str | None = None
+) -> dict[str, Any]:
+	from frappe.contacts.doctype.contact.contact import get_contact_email_ids
+	from frappe.email.doctype.email_group_settings.email_group_settings import is_enabled
+
+	if not is_enabled():
+		return {"emails": [], "lists": []}
+	frappe.has_permission(doctype, "read", doc=name, throw=True)
+	if not is_reference_doctype_enabled(doctype):
+		return {"emails": [], "lists": []}
+	probe = _membership_probe_group()
+	if not probe:
+		return {"emails": [], "lists": []}
+	if doctype == "Contact":
+		emails = sorted({email.casefold() for email in get_contact_email_ids(name)})
+	else:
+		resolved = resolve_candidates(
+			[{"reference_doctype": doctype, "reference_name": name}],
+			email_group=probe,
+			selection_mode="All Contacts",
+			generic_email_field=generic_email_field,
+			allow_generic_fallback=bool(generic_email_field),
+		)
+		emails = sorted(
+			{
+				candidate["canonical_email"]
+				for candidate in resolved["results"]
+				if candidate.get("canonical_email")
+			}
+		)
+	lists: dict[str, dict[str, Any]] = {}
+	for canonical in emails:
+		for member in frappe.get_list(
+			"Email Group Member",
+			filters={"canonical_email": canonical},
+			fields=["name", "email", "email_group", "membership_status", "unsubscribed"],
+			limit=0,
+		):
+			if not frappe.has_permission("Email Group", "read", doc=member.email_group):
+				continue
+			entry = lists.setdefault(
+				member.email_group,
+				{
+					"email_group": member.email_group,
+					"type": frappe.db.get_value("Email Group", member.email_group, "email_group_type"),
+					"active_count": 0,
+					"entries": [],
+				},
+			)
+			if member.membership_status == "Active" and not member.unsubscribed:
+				entry["active_count"] += 1
+			entry["entries"].append(
+				{
+					"email": member.email,
+					"status": member.membership_status,
+					"unsubscribed": bool(member.unsubscribed),
+					"member": member.name,
+				}
+			)
+	return {"emails": emails, "lists": sorted(lists.values(), key=lambda row: row["email_group"])}
+
+
+# @dokos
+def _membership_probe_group() -> str | None:
+	for name in frappe.get_all("Email Group", pluck="name"):
+		if frappe.has_permission("Email Group", "read", doc=name):
+			return name
+	return None

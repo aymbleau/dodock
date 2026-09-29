@@ -18,13 +18,18 @@ except ImportError:
 		return func  # no-op decorator if the import fails
 
 
-def _print_format_doc_or_none(print_format: str | None):
+def _print_format_doc_or_none(print_format: str | None, doctype: str | None = None):
 	"""Return the Print Format doc, or None for an empty/"Standard"/deleted name.
+
+	With a doctype, an empty name means the doctype's default print format, the one
+	printview renders, so the PDF engine is picked for the format that is printed.
 
 	Degrading a missing name to None (instead of raising DoesNotExistError) keeps
 	notifications and scheduled jobs that reference a removed format from breaking
 	mid-send — they fall back to the Standard render.
 	"""
+	if not print_format and doctype:
+		print_format = frappe.get_meta(doctype).default_print_format
 	if not print_format or print_format == "Standard":
 		return None
 	try:
@@ -94,7 +99,7 @@ def get_print(
 
 	local = frappe.local
 	generator = local.form_dict.get("pdf_generator") or resolve_pdf_generator(
-		_print_format_doc_or_none(print_format), pdf_generator
+		_print_format_doc_or_none(print_format, doctype), pdf_generator
 	)
 
 	original_form_dict = copy.deepcopy(local.form_dict)
@@ -210,7 +215,7 @@ def attach_print(
 		uses_beta_renderer,
 	)
 
-	pf_doc = _print_format_doc_or_none(print_format)
+	pf_doc = _print_format_doc_or_none(print_format, doctype)
 	render_via_generator = (pf_doc is None or uses_beta_renderer(pf_doc)) and resolve_pdf_generator(
 		pf_doc
 	) in ("chrome", "Typst")

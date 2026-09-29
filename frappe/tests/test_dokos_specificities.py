@@ -1372,6 +1372,10 @@ Bench CLI commands (translate)
   (bench_helper.get_app_commands: ret[command.name] = command), the duplicate silently
   overwrote the stub and removed `cleanup-translations` from the CLI. Re-tagged inline
   with a why-comment in frappe/commands/translate.py.
+- frappe.commands.site does not define the upstream `migrate-to` command: the fork       -> HERE (TestDokosNoFrappeCloudMigrateCommand)
+  deleted frappe.integrations.frappe_providers.frappecloud, so its migrator import can
+  only raise. The Whoosh-search removal port #43318 resurrected it from hunk context when
+  moving `build-search-index` next to `migrate` (Mode A, latent until re-registered).
 
 Test runner coverage config (frappe.coverage)
 - CodeCoverage honours the tested app's own `[tool.coverage]` table via                    -> HERE (TestDokosAppCoverageConfig)
@@ -1643,7 +1647,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
-                          TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped
+                          TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
+                          TestDokosNoFrappeCloudMigrateCommand
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
@@ -1719,6 +1724,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
 	TestDokosAutoRepeatTestModuleImports,
 	TestDokosFrappeClientTestModuleImports,
+	TestDokosNoFrappeCloudMigrateCommand,
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )

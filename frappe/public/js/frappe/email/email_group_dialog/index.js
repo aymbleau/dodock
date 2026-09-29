@@ -6,6 +6,14 @@ frappe.provide("frappe.email_group_dialog");
 // @dokos
 frappe.email_group_dialog.show ??= async (options = {}) => {
 	const snapshot = { ...options, docnames: options.docnames?.slice() };
-	await frappe.require("email_group_dialog.bundle.js");
+	try {
+		await frappe.require("email_group_dialog.bundle.js");
+	} catch (error) {
+		frappe.msgprint({
+			message: __("Unable to open the distribution list dialog. Please try again."),
+			indicator: "red",
+		});
+		throw error;
+	}
 	return frappe.email_group_dialog.show(snapshot);
 };

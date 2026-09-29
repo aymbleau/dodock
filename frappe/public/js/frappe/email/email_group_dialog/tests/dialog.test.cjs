@@ -1,0 +1,230 @@
+// @dokos
+const { test, before, beforeEach } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const esbuild = require("esbuild");
+const { parse } = require("@vue/compiler-sfc");
+
+let Dialog;
+let ListAccess;
+
+// @dokos
+async function load(filename) {
+	const result = await esbuild.build({
+		entryPoints: [path.join(__dirname, "..", filename)],
+		bundle: true,
+		write: false,
+		platform: "node",
+		format: "cjs",
+		plugins: [{
+			name: "vue-script",
+			setup(build) {
+				build.onLoad({ filter: /\.vue$/ }, async ({ path: filename }) => ({
+					contents: parse(await fs.readFile(filename, "utf8")).descriptor.script.content,
+					loader: "js",
+					resolveDir: path.dirname(filename),
+				}));
+			},
+		}],
+	});
+	const module = { exports: {} };
+	new Function("module", "exports", "require", result.outputFiles[0].text)(module, module.exports, require);
+	return module.exports.default;
+}
+
+before(async () => {
+	global.frappe = { provide() {}, email_group_dialog: {} };
+	Dialog = await load("Dialog.vue");
+	ListAccess = await load("list_access.js");
+});
+
+beforeEach(() => {
+	global.__ = (text, values = []) => text.replace(/\{(\d+)\}/g, (_, i) => values[i]);
+	global.frappe = {
+		boot: { desk_settings: { bulk_actions: true } },
+		model: { can_write: () => true },
+		db: { get_doc: async (_, name) => ({ name, email_group_type: name, membership_mode: "Static", total_subscribers: 0 }) },
+		email_group_dialog: {},
+	};
+});
+
+// @dokos
+function component() {
+	const vm = { ...Dialog.data(), doctype: "Contact", docnames: ["One", "Two"], on_close() {}, on_added: null, on_submitting: null };
+	for (const [name, method] of Object.entries(Dialog.methods)) vm[name] = method.bind(vm);
+	for (const [name, getter] of Object.entries(Dialog.computed)) Object.defineProperty(vm, name, { get: () => getter.call(vm) });
+	return vm;
+}
+
+// @dokos
+function deferred() {
+	let resolve, reject;
+	const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+	return { promise, resolve, reject };
+}
+
+// @dokos
+function candidate(name, status = "admissible", reason = null) {
+	return { reference_doctype: "Contact", reference_name: name, canonical_email: "shared@example.com", email: "shared@example.com", status, reason };
+}
+
+test("shared addresses have distinct rows and a single selectable address", async () => {
+	frappe.xcall = async () => ({ results: [candidate("One"), candidate("Two", "duplicate", "duplicate_in_batch")] });
+	const vm = component();
+	await vm.load_preview("First list");
+	assert.equal(vm.candidate_count, 1);
+	assert.notEqual(vm.candidates[0].row_key, vm.candidates[1].row_key);
+	vm.toggle(vm.candidates[0]);
+	assert.equal(vm.is_checked(vm.candidates[1]), false);
+	assert.equal(vm.selectable_checked.length, 1);
+	assert.match(vm.exclusion_summary, /repeated addresses/);
+});
+
+test("a later list preview wins and submission is blocked while loading", async () => {
+	const pending = {};
+	frappe.xcall = (_, args) => (pending[args.email_group] = deferred()).promise;
+	const vm = component();
+	const first = vm.load_preview("First");
+	await new Promise(setImmediate);
+	const second = vm.load_preview("Second");
+	await new Promise(setImmediate);
+	assert.equal(vm.can_submit, false);
+	pending.Second.resolve({ results: [candidate("Two")] });
+	await second;
+	vm.toggle(vm.candidates[0]);
+	assert.equal(vm.can_submit, true);
+	pending.First.resolve({ results: [candidate("One")] });
+	await first;
+	assert.equal(vm.candidates[0].reference_name, "Two");
+	assert.equal(vm.list_info.nature, "Second");
+});
+
+test("clearing the target or unmounting invalidates a pending preview", async () => {
+	for (const cancel of [(vm) => vm.load_preview(null), (vm) => Dialog.beforeUnmount.call(vm)]) {
+		const pending = deferred();
+		frappe.xcall = () => pending.promise;
+		const vm = component();
+		const loading = vm.load_preview("First");
+		await new Promise(setImmediate);
+		cancel(vm);
+		pending.resolve({ results: [candidate("One")] });
+		await loading;
+		assert.equal(vm.candidates.length, 0);
+		assert.equal(vm.can_submit, false);
+	}
+});
+
+test("a failed preview can be retried", async () => {
+	frappe.xcall = async () => { throw new Error("offline"); };
+	const vm = component();
+	await vm.load_preview("First");
+	assert.equal(vm.loading, false);
+	assert.ok(vm.load_error);
+	frappe.xcall = async () => ({ results: [candidate("One")] });
+	await vm.load_preview("First");
+	assert.equal(vm.load_error, null);
+	assert.equal(vm.list_loaded, true);
+});
+
+test("submission sends only the snapshot and reports server counts once", async () => {
+	const vm = component();
+	frappe.xcall = async () => ({ results: [candidate("One")] });
+	await vm.load_preview("First");
+	vm.toggle(vm.candidates[0]);
+	const pending = deferred();
+	const calls = [];
+	const messages = [];
+	frappe.xcall = (_, args) => { calls.push(args); return pending.promise; };
+	frappe.msgprint = (message) => messages.push(message);
+	vm.submit();
+	vm.submit();
+	assert.equal(calls.length, 1);
+	assert.deepEqual(calls[0].references.map((row) => row.reference_name), ["One", "Two"]);
+	pending.resolve({ summary: { documents: 2, candidates: 1, added: 1, not_added: 0, no_permission: 1 } });
+	await new Promise(setImmediate);
+	assert.match(messages[0], /2 documents selected/);
+	assert.match(messages[0], /1 addresses added/);
+	assert.match(messages[0], /1 documents not permitted/);
+});
+
+// @dokos
+function listview() {
+	const state = { names: ["Onscreen", "Offscreen"], actions: [], header: "", shown: false };
+	const entry = {
+		hide() { state.shown = false; return this; },
+		show() { state.shown = true; return this; },
+		data() { return this; },
+	};
+	const item = { 0: { isConnected: true }, closest: () => entry };
+	const header = {
+		find: () => ({ length: state.header ? 1 : 0 }),
+		text: (text) => { state.header = text; },
+		empty() { state.header = ""; return this; },
+		append(span) { state.header = span.value; },
+	};
+	global.$ = () => ({ text(value) { this.value = value; return this; } });
+	const view = {
+		doctype: "Contact",
+		data: [{ name: "Onscreen" }, { name: "Unselected" }],
+		get_checked_items: (names_only) => { assert.equal(names_only, true); return state.names.slice(); },
+		$checkbox_actions: { find: () => header },
+		page: {
+			wrapper: { on: (_, handler) => { state.hide = handler; } },
+			actions: { find: () => ({ filter: () => ({ closest: () => ({ length: 0 }) }) }) },
+			add_actions_menu_item: (label, action) => { state.actions.push({ label, action }); return item; },
+		},
+	};
+	return { state, access: new ListAccess(view) };
+}
+
+test("list action uses checked names including offscreen rows and freezes the selection", async () => {
+	const { state, access } = listview();
+	frappe.xcall = async (_, args) => {
+		assert.deepEqual(args.docnames, ["Onscreen", "Offscreen"]);
+		return { eligible: true, summary: { documents: 2, with_email: 1, no_email: 1 } };
+	};
+	await access.load(state.names.slice(), access.version);
+	assert.equal(state.shown, true);
+	assert.match(state.header, /2 documents selected/);
+	assert.match(state.header, /1 without an email address/);
+	let opened;
+	frappe.email_group_dialog.show = (options) => { opened = options; };
+	state.actions[0].action();
+	state.names.push("Newly selected");
+	assert.deepEqual(opened.docnames, ["Onscreen", "Offscreen"]);
+});
+
+test("deselection and navigation discard obsolete selection summaries", async () => {
+	for (const clear of [(state, access) => { state.names = []; access.update(); }, (state) => state.hide()]) {
+		const { state, access } = listview();
+		const pending = deferred();
+		frappe.xcall = () => pending.promise;
+		const loading = access.load(state.names.slice(), access.version);
+		clear(state, access);
+		pending.resolve({ eligible: true, summary: { documents: 2, with_email: 2, no_email: 0 } });
+		await loading;
+		assert.equal(state.actions.length, 0);
+		assert.equal(state.shown, false);
+	}
+});
+
+test("selection changes are debounced and empty selection makes no request", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const { state, access } = listview();
+	const requests = [];
+	frappe.xcall = async (_, args) => { requests.push(args.docnames); return { eligible: false }; };
+	access.update();
+	t.mock.timers.tick(200);
+	state.names = ["Other"];
+	access.update();
+	t.mock.timers.tick(249);
+	assert.equal(requests.length, 0);
+	t.mock.timers.tick(1);
+	await new Promise(setImmediate);
+	assert.deepEqual(requests, [["Other"]]);
+	state.names = [];
+	access.update();
+	t.mock.timers.tick(250);
+	assert.equal(requests.length, 1);
+});

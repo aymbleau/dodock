@@ -170,6 +170,10 @@ Desk views (DeskViews extraction, backported to the v5 line)
   (upstream renamed it to get_workspaces; workspace.js reaches it via frappe.xcall).
 - bootinfo.page_info / dashboards / workspaces["pages"] / workspace_sidebar_item / app_data -> HERE (TestDokosDeskViewsExtraction)
   survive the boot rewiring (app_data sorted by app_title is dokos-only).
+- sidebar.js resolve_sidebar() falls back to the first sidebar linking the entity even when  -> HERE (TestDokosSidebarResolveFallback)
+  the app filter of rule 3 emptied the list (origin 95d92d79ac). Reading the filtered list
+  left a reloaded /desk/event/view/calendar/<name> with an empty sidebar: Event's app is
+  frappe, and only custom / bookings sidebars list it.
 
 Avatars / identicon helper
 - frappe.utils.get_identicon is the canonical avatar helper in the fork (upstream         -> HERE (TestDokosIdenticonHelper)
@@ -4959,3 +4963,35 @@ class TestDokosNavbarDropdownItems(FrappeTestCase):
 		)
 		self.assertNotIn("website-post-login", html)
 		self.assertNotIn("btn-login-area", html)
+
+
+class TestDokosSidebarResolveFallback(FrappeTestCase):
+	"""@dokos: the sidebar fallback must read the candidates from before the app filter.
+
+	``resolve_sidebar`` narrows the sidebars linking an entity to the app of the routed
+	doctype's module. Event belongs to frappe's "Desk" module while only a custom sidebar and
+	the bookings one list it, so on a cold load (``router.meta`` is set, nothing is on screen)
+	the filter leaves nothing. The fork's fallback to the first candidate (origin 95d92d79ac)
+	then read that empty list, and reloading ``/desk/event/view/calendar/<name>`` showed an
+	empty sidebar. The fallback must use the unfiltered list.
+	"""
+
+	def test_fallback_reads_unfiltered_candidates(self):
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/sidebar.js"
+		source = js.read_text(encoding="utf-8")
+		match = re.search(r"\n\tresolve_sidebar\(entity, module\) \{\n(.*?)\n\t\}\n", source, re.S)
+		self.assertIsNotNone(match, "@dokos: sidebar.js no longer defines resolve_sidebar(entity, module).")
+		body = match.group(1)
+
+		self.assertRegex(
+			body,
+			r"const all_candidates = this\.get_workspace_sidebars\(entity\);",
+			"@dokos: resolve_sidebar() must keep the sidebars linking the entity before the app filter.",
+		)
+		self.assertRegex(
+			body,
+			r"if \(!sidebar_name && all_candidates\.length > 0\) \{\s*"
+			r"sidebar_name = candidates\[0\] \|\| all_candidates\[0\];",
+			"@dokos: the fallback in resolve_sidebar() must fall back to the unfiltered candidates; "
+			"reading the app-filtered list leaves a reloaded Event calendar with an empty sidebar.",
+		)

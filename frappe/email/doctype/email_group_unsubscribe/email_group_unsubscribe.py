@@ -75,7 +75,3 @@ class EmailGroupUnsubscribe(Document):
 		self.status = "Revoked"
 		self.revocation_reason = reason.strip()
 		self.save()
-
-
-def on_doctype_update():
-	frappe.db.add_unique("Email Group Unsubscribe", ("active_key",))

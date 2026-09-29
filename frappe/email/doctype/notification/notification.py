@@ -462,8 +462,8 @@ def get_context(context):
 
 			if self.channel == "Email":
 				self.send_an_email(doc, context, template_content)
-			elif self.channel == "Slack":
-				self.send_a_slack_msg(doc, context)
+			elif self.channel == "External Collaboration Tool":  # @dokos
+				self.send_an_external_collaboration_tool_msg(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
 			elif self.channel == "System Notification":
@@ -568,7 +568,9 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context)
-			message = frappe.render_template(self.message, context)
+			# @dokos: go through self.render() — it handles the Block Editor message type and
+			# forces restrict_globals (see render()); a bare render_template would bypass both.
+			message = self.render(context)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)

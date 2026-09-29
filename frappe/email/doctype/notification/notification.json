@@ -8,16 +8,22 @@
  "engine": "InnoDB",
  "field_order": [
   "enabled",
+  "column_break_2",
   "is_standard",
   "module",
-  "column_break_2",
+  "expedition_section",
   "channel",
-  "slack_webhook_url",
-  "filters_section",
-  "subject",
-  "event",
+  "incoming_webhook_url",
+  "sender",
+  "sender_email",
+  "column_break_10",
+  "send_system_notification",
+  "notification_type",
+  "notification_title",
+  "notification_message",
+  "trigger_section",
   "document_type",
-  "col_break_1",
+  "event",
   "method",
   "date_changed",
   "datetime_changed",
@@ -25,37 +31,32 @@
   "minutes_offset",
   "datetime_last_run",
   "value_changed",
-  "sender",
-  "send_system_notification",
-  "notification_type",
-  "notification_title",
-  "notification_message",
-  "sender_email",
-  "section_break_9",
+  "col_break_1",
   "condition_type",
-  "filters_editor",
   "condition",
+  "filters_editor",
   "filters",
-  "column_break_6",
   "html_7",
-  "property_section",
-  "set_property_after_alert",
-  "property_value",
   "column_break_5",
   "send_to_all_assignees",
   "recipients",
   "message_sb",
   "email_template",
+  "subject",
   "message_type",
   "message",
   "message_examples",
+  "markdown_message_examples",
   "view_properties",
   "column_break_25",
   "attach_print",
   "print_format",
   "column_break_llcs",
   "attach_files",
-  "from_attach_field"
+  "from_attach_field",
+  "property_section",
+  "set_property_after_alert",
+  "property_value"
  ],
  "fields": [
   {
@@ -70,22 +71,14 @@
   },
   {
    "default": "Email",
-   "depends_on": "eval: !doc.disable_channel",
    "fieldname": "channel",
    "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Channel",
-   "options": "Email\nSlack\nSystem Notification\nSMS",
+   "options": "Email\nExternal Collaboration Tool\nSystem Notification\nSMS",
    "reqd": 1,
    "set_only_once": 1
-  },
-  {
-   "depends_on": "eval:doc.channel=='Slack'",
-   "description": "To use Slack Channel, add a <a href=\"#List/Slack%20Webhook%20URL/List\">Slack Webhook URL</a>.",
-   "fieldname": "slack_webhook_url",
-   "fieldtype": "Link",
-   "label": "Slack Channel",
-   "mandatory_depends_on": "eval:doc.channel=='Slack'",
-   "options": "Slack Webhook URL"
   },
   {
    "fieldname": "filters",
@@ -96,14 +89,14 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval: in_list(['Email', 'Slack'], doc.channel) && !doc.email_template",
+   "depends_on": "eval: in_list(['Email', 'External Collaboration Tool'], doc.channel) && !doc.email_template",
    "description": "For a dynamic subject, use Jinja tags like this: <code>{{ doc.name }} Delivered</code>",
    "fieldname": "subject",
    "fieldtype": "Data",
    "ignore_xss_filter": 1,
    "in_list_view": 1,
    "label": "Subject",
-   "mandatory_depends_on": "eval: in_list(['Email', 'Slack'], doc.channel) && !doc.email_template"
+   "mandatory_depends_on": "eval: in_list(['Email', 'External Collaboration Tool'], doc.channel) && !doc.email_template"
   },
   {
    "fieldname": "document_type",
@@ -117,18 +110,22 @@
   },
   {
    "default": "0",
+   "depends_on": "eval:doc.is_standard || frappe.boot.developer_mode",
    "fieldname": "is_standard",
    "fieldtype": "Check",
    "label": "Is Standard",
-   "no_copy": 1
+   "no_copy": 1,
+   "read_only_depends_on": "eval:!frappe.boot.developer_mode"
   },
   {
-   "depends_on": "is_standard",
+   "depends_on": "eval:doc.is_standard",
    "fieldname": "module",
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Module",
-   "options": "Module Def"
+   "mandatory_depends_on": "eval:doc.is_standard",
+   "options": "Module Def",
+   "read_only_depends_on": "eval:!frappe.boot.developer_mode"
   },
   {
    "fieldname": "col_break_1",
@@ -139,7 +136,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Send Alert On",
-   "options": "\nNew\nSave\nSubmit\nCancel\nDays After\nDays Before\nMinutes After\nMinutes Before\nValue Change\nMethod\nCustom",
+   "options": "\nNew\nSave\nSubmit\nCancel\nDays After\nDays Before\nMinutes After\nMinutes Before\nValue Change\nMethod",
    "reqd": 1,
    "search_index": 1
   },
@@ -187,30 +184,24 @@
    "read_only": 1
   },
   {
-   "fieldname": "section_break_9",
-   "fieldtype": "Section Break"
-  },
-  {
-   "depends_on": "eval:doc.condition_type===\"Python\"",
+   "depends_on": "eval:doc.event&&doc.condition_type===\"Python\"",
    "description": "Optional: The alert will be sent if this expression is true",
    "fieldname": "condition",
    "fieldtype": "Code",
    "ignore_xss_filter": 1,
    "in_list_view": 1,
-   "label": "Condition"
+   "label": "Condition",
+   "options": "PythonBlock"
   },
   {
-   "fieldname": "column_break_6",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:doc.condition_type===\"Python\"",
+   "depends_on": "eval:doc.event&&doc.condition_type===\"Python\"",
    "fieldname": "html_7",
    "fieldtype": "HTML",
    "options": "<p><strong>{{ __(\"Condition Examples\") }}:</strong></p>\n<pre><code class=\"language-python\">doc.status==\"Open\"<br>doc.due_date==nowdate()<br>doc.total &gt; 40000\n</code></pre>\n"
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.document_type && doc.event",
    "fieldname": "property_section",
    "fieldtype": "Section Break",
    "label": "Set Property After Alert"
@@ -226,20 +217,23 @@
    "label": "Value To Be Set"
   },
   {
-   "depends_on": "eval:doc.channel !=\"Slack\"",
+   "collapsible": 1,
+   "depends_on": "eval:doc.document_type && doc.event && doc.channel != \"External Collaboration Tool\"",
    "fieldname": "column_break_5",
    "fieldtype": "Section Break",
    "label": "Recipients"
   },
   {
+   "depends_on": "eval:doc.document_type",
    "fieldname": "recipients",
    "fieldtype": "Table",
    "label": "Recipients",
-   "mandatory_depends_on": "eval:doc.channel!=='Slack' && !doc.send_to_all_assignees",
+   "mandatory_depends_on": "eval:doc.channel != 'External Collaboration Tool' && !doc.send_to_all_assignees",
    "options": "Notification Recipient"
   },
   {
-   "depends_on": "eval: doc.channel != 'System Notification'",
+   "collapsible": 1,
+   "depends_on": "eval:doc.document_type && doc.event && doc.channel != 'System Notification'",
    "fieldname": "message_sb",
    "fieldtype": "Section Break",
    "label": "Message"
@@ -254,7 +248,7 @@
   },
   {
    "default": "Add your message here",
-   "depends_on": "eval: !doc.email_template",
+   "depends_on": "eval:!doc.email_template && ((!doc.message_editor_type) || doc.message_editor_type==\"HTML Editor\")",
    "fieldname": "message",
    "fieldtype": "Code",
    "ignore_xss_filter": 1,
@@ -262,10 +256,18 @@
    "options": "Jinja"
   },
   {
+   "depends_on": "eval:in_list(['Email', 'SMS', 'WhatsApp'], doc.channel)",
    "fieldname": "message_examples",
    "fieldtype": "HTML",
    "label": "Message Examples",
    "options": "<h5>Message Example</h5>\n\n<pre>&lt;h3&gt;Order Overdue&lt;/h3&gt;\n\n&lt;p&gt;Transaction {{ doc.name }} has exceeded Due Date. Please take necessary action.&lt;/p&gt;\n\n&lt;!-- show last comment --&gt;\n{% if comments %}\nLast comment: {{ comments[-1].comment }} by {{ comments[-1].by }}\n{% endif %}\n\n&lt;h4&gt;Details&lt;/h4&gt;\n\n&lt;ul&gt;\n&lt;li&gt;Customer: {{ doc.customer }}\n&lt;li&gt;Amount: {{ doc.grand_total }}\n&lt;/ul&gt;\n</pre>"
+  },
+  {
+   "depends_on": "eval:doc.channel=='External Collaboration Tool'",
+   "fieldname": "markdown_message_examples",
+   "fieldtype": "HTML",
+   "label": "Message Examples",
+   "options": "<h5>Message Example</h5>\n\n<pre>*Order Overdue*\n\nTransaction {{ doc.name }} has exceeded Due Date. Please take necessary action.\n\n<!-- show last comment -->\n{% if comments %}\nLast comment: {{ comments[-1].comment }} by {{ comments[-1].by }}\n{% endif %}\n\n*Details*\n\n• Customer: {{ doc.customer }}\n• Amount: {{ doc.grand_total }}\n</pre>"
   },
   {
    "fieldname": "view_properties",
@@ -274,7 +276,7 @@
   },
   {
    "collapsible": 1,
-   "collapsible_depends_on": "attach_print",
+   "depends_on": "eval:doc.document_type && doc.event",
    "fieldname": "column_break_25",
    "fieldtype": "Section Break",
    "label": "Attachment Settings"
@@ -294,7 +296,7 @@
   },
   {
    "default": "0",
-   "depends_on": "eval: doc.channel !== 'System Notification'",
+   "depends_on": "eval:doc.channel && doc.channel !== 'System Notification'",
    "description": "If enabled, the notification will show up in the notifications dropdown on the top right corner of the navigation bar.",
    "fieldname": "send_system_notification",
    "fieldtype": "Check",
@@ -334,12 +336,37 @@
    "label": "Send To All Assignees"
   },
   {
+   "depends_on": "eval:doc.channel=='External Collaboration Tool'",
+   "description": "To use an external collaboration tool Channel, add an <a href=\"/app/incoming-webhook-url\">Incoming Webhook URL</a>.",
+   "fieldname": "incoming_webhook_url",
+   "fieldtype": "Link",
+   "label": "Collaboration Tool Incoming Webhook URL",
+   "mandatory_depends_on": "eval:doc.channel=='External Collaboration Tool'",
+   "options": "Incoming Webhook URL"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "expedition_section",
+   "fieldtype": "Section Break",
+   "label": "Sending channel"
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.channel",
+   "fieldname": "trigger_section",
+   "fieldtype": "Section Break",
+   "label": "Trigger"
+  },
+  {
    "default": "Markdown",
-   "depends_on": "is_standard",
    "fieldname": "message_type",
    "fieldtype": "Select",
-   "label": "Message Type",
-   "options": "Markdown\nHTML\nPlain Text"
+   "label": "Editor",
+   "options": "Rich Text\nBlock Editor\nMarkdown\nHTML\nPlain Text"
   },
   {
    "depends_on": "eval:doc.document_type && (doc.event==\"Minutes After\" || doc.event==\"Minutes Before\")",
@@ -365,13 +392,14 @@
   },
   {
    "default": "Python",
+   "depends_on": "eval:doc.event",
    "fieldname": "condition_type",
    "fieldtype": "Select",
    "label": "Condition Type",
    "options": "Python\nFilters"
   },
   {
-   "depends_on": "eval:doc.condition_type===\"Filters\"",
+   "depends_on": "eval:doc.event&&doc.condition_type===\"Filters\"",
    "fieldname": "filters_editor",
    "fieldtype": "HTML",
    "label": "Filters Editor"
@@ -401,9 +429,8 @@
  ],
  "grid_page_length": 50,
  "icon": "fa fa-envelope",
- "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-16 15:32:23.104030",
+ "modified": "2026-09-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

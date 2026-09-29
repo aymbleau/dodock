@@ -302,6 +302,11 @@ Notifications (generalized external collaboration webhook + Block Editor)
   -> AttributeError on every "External Collaboration Tool" notification; it also
   replaced send_an_email's self.render(context) with a direct render_template of
   self.message, dropping Block Editor handling.
+  Recurred in PR #43568 (Email Template content, dokos/dodock!11314): the port re-imported
+  upstream's notification.json (Slack channel, no incoming_webhook_url, fork layout gone)
+  and again swapped the Slack dispatch + a bare render_template into send_an_email.
+- Notification.message_type keeps the "Rich Text" / "Block Editor" options              -> HERE (TestDokosNotificationExternalCollaboration)
+  (JSON-only; dropped by the same PR #43568 re-import).
 
 Form dashboard external-link counts (misconfigured link must not 500 the tab)
 - get_external_links() refuses to probe with a fieldname the target doctype (or one of its   -> test_dashboard_connections.py
@@ -1940,6 +1945,26 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"@dokos: the Notification 'Message' section must stay hidden until both "
 			f"document_type and event are set, got {expression!r}.",
 		)
+
+	def test_message_type_keeps_the_dokos_editors(self):
+		"""`message_type` keeps the fork's "Rich Text" and "Block Editor" editors.
+
+		render() / validate() branch on "Block Editor" and the DF.Literal still lists both, but
+		the options live only in the JSON. Upstream PR #43568 (dokos/dodock!11314) re-imported
+		upstream's notification.json wholesale, leaving `Markdown / HTML / Plain Text`: existing
+		Block Editor / Rich Text rules then fail Select validation on their next save.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		message_type = next(f for f in meta["fields"] if f.get("fieldname") == "message_type")
+		options = (message_type.get("options") or "").split("\n")
+		for option in ("Rich Text", "Block Editor"):
+			self.assertIn(
+				option,
+				options,
+				f"@dokos: Notification.message_type must offer {option!r} — an upstream JSON "
+				f"re-import dropped it, got {options!r}.",
+			)
 
 
 class TestDokosCalendarUpdateEvent(FrappeTestCase):

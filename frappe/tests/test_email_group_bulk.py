@@ -19,15 +19,19 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 		self.group = make_email_group(f"_Test Bulk {frappe.generate_hash(length=8)}")
-		self.reader = frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": f"bulk.reader.{frappe.generate_hash(length=8)}@example.com",
-				"first_name": "Bulk Reader",
-				"send_welcome_email": 0,
-				"roles": [{"role": "Desk User"}, {"role": "Newsletter Manager"}],
-			}
-		).insert().name
+		self.reader = (
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": f"bulk.reader.{frappe.generate_hash(length=8)}@example.com",
+					"first_name": "Bulk Reader",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Desk User"}, {"role": "Newsletter Manager"}],
+				}
+			)
+			.insert()
+			.name
+		)
 		frappe.set_user(self.reader)
 
 	def contact(self, email=None, note=None):
@@ -56,7 +60,9 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["documents"], 3)
 		self.assertEqual(result["summary"]["contacts"], 2)
 		self.assertEqual(result["summary"]["no_contact"], 1)
-		preview = preview_candidates(self.references(with_email, without_email, without_contact), self.group.name)
+		preview = preview_candidates(
+			self.references(with_email, without_email, without_contact), self.group.name
+		)
 		self.assertEqual(preview["summary"]["candidates"], 1)
 		self.assertEqual(preview["summary"]["no_contact"], 1)
 		self.assertEqual(preview["summary"]["no_email"], 1)
@@ -84,7 +90,9 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["added"], 1)
 		self.assertEqual(result["summary"]["selected"], 1)
 		self.assertEqual(
-			frappe.get_list("Email Group Member", filters={"email_group": self.group.name}, pluck="canonical_email"),
+			frappe.get_list(
+				"Email Group Member", filters={"email_group": self.group.name}, pluck="canonical_email"
+			),
 			["shared.bulk@example.com"],
 		)
 		repeated = add_candidate_selection(refs, self.group.name, ["shared.bulk@example.com"])
@@ -154,3 +162,39 @@ class TestEmailGroupBulk(IntegrationTestCase):
 	def test_invalid_selection_is_rejected(self):
 		with self.assertRaises(frappe.ValidationError):
 			check_doctype_eligibility("Contact", docnames='{"name": "not a list"}')
+
+	def test_preview_rows_carry_contact_display_fields(self):
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Display",
+				"last_name": "Case",
+				"designation": "Responsable comptable",
+				"is_primary_contact": 1,
+				"email_ids": [{"email_id": "display.case@example.com", "is_primary": 1}],
+			}
+		).insert()
+		row = preview_candidates(self.references(contact), self.group.name)["results"][0]
+		self.assertEqual(row["status"], "admissible")
+		self.assertEqual(row["full_name"], "Display Case")
+		self.assertEqual(row["designation"], "Responsable comptable")
+		self.assertTrue(row["is_primary_contact"])
+		without_email = frappe.get_doc(
+			{"doctype": "Contact", "first_name": "NoMail", "last_name": "Person"}
+		).insert()
+		empty = preview_candidates(self.references(without_email), self.group.name)["results"][0]
+		self.assertEqual(empty["status"], "no_email")
+		self.assertEqual(empty["full_name"], "NoMail Person")
+
+	def test_selection_summary_counts_generic_fallback_addresses(self):
+		member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": self.group.name,
+				"email": "generic.fallback@example.com",
+			}
+		).insert()
+		result = check_doctype_eligibility("Email Group Member", docnames=[member.name])
+		self.assertTrue(result["eligible"])
+		self.assertEqual(result["summary"]["with_email"], 1)
+		self.assertEqual(result["summary"]["no_contact"], 0)

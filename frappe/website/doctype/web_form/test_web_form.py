@@ -6,6 +6,7 @@ import json
 
 import frappe
 from frappe.core.doctype.doctype.doctype import clear_permissions_cache
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.permissions import add_permission, reset_perms
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_to_date, set_request
@@ -1313,6 +1314,67 @@ class TestWebForm(IntegrationTestCase):
 			for _ in range(5):
 				process_link_field(link_field(), "manage-events")
 
+	def test_link_field_options_respect_link_filters(self):
+		# @dokos: Event Participants has a `contact` Link (to Contact) where upstream has
+		# `reference_doctype`, so the child-table half of upstream's test targets `contact`.
+		contacts = []
+		for first_name in ("_Test WF Link Filter A", "_Test WF Link Filter B", "_Test WF Link Filter C"):
+			contact = frappe.get_doc({"doctype": "Contact", "first_name": first_name}).insert(
+				ignore_permissions=True
+			)
+			self.addCleanup(frappe.delete_doc, "Contact", contact.name, force=True, ignore_permissions=True)
+			contacts.append(contact.name)
+
+		for doctype, fieldname, link_filters in (
+			(
+				"Event",
+				"reference_doctype",
+				[
+					["DocType", "name", "in", ["Event", "ToDo"]],
+					["DocType", "module", "=", "eval:doc.module"],
+				],
+			),
+			(
+				"Event Participants",
+				"contact",
+				[
+					["Contact", "name", "in", contacts[:2]],
+					["Contact", "company_name", "=", "eval:doc.company"],
+				],
+			),
+		):
+			property_setter = make_property_setter(
+				doctype, fieldname, "link_filters", json.dumps(link_filters), "JSON"
+			)
+			self.addCleanup(frappe.delete_doc, "Property Setter", property_setter.name, force=True)
+
+		web_form = self.make_temp_web_form(
+			login_required=0,
+			web_form_fields=[
+				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
+				{
+					"fieldname": "reference_doctype",
+					"fieldtype": "Link",
+					"label": "Reference Document Type",
+					"options": "DocType",
+				},
+				{
+					"fieldname": "event_participants",
+					"fieldtype": "Table",
+					"label": "Event Participants",
+					"options": "Event Participants",
+				},
+			],
+		)
+
+		frappe.set_user(self.create_website_user("_test_web_form_link_filters@example.com"))
+		result = get_form_data(doctype="Event", web_form_name=web_form.name)
+
+		link_field = next(f for f in result.web_form.web_form_fields if f.fieldname == "reference_doctype")
+		child_link_field = next(f for f in result.event_participants if f["fieldname"] == "contact")
+		self.assertEqual(link_option_values(link_field.options), ["Event", "ToDo"])
+		self.assertEqual(link_option_values(child_link_field["options"]), sorted(contacts[:2]))
+
 	def test_get_link_options_blocked_for_unauthorized_link_on_guest_key_form(self):
 		self.set_web_form_settings(key_required=1, login_required=0)
 
@@ -1426,3 +1488,13 @@ class TestWebForm(IntegrationTestCase):
 		self.addCleanup(restore_settings)
 		frappe.db.set_value("Web Form", "manage-events", settings, update_modified=False)
 		frappe.clear_document_cache("Web Form", "manage-events")
+
+
+def link_option_values(options):
+	"""get_link_options returns a newline-joined string, a JSON string or a list of dicts."""
+	if isinstance(options, str):
+		try:
+			options = json.loads(options)
+		except ValueError:
+			return sorted(options.split("\n"))
+	return sorted(option["value"] for option in options)

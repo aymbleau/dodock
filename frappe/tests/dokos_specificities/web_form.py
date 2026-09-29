@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — Web Form submission validation hook.
+"""Dokos regression guards — Web Form (submission validation hook, portal link options).
 
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -136,3 +136,77 @@ class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
 
 		self.web_form.flags.uploaded_fields = {"description"}
 		self.web_form.webform_validate_doc(doc)
+
+
+class TestDokosWebFormTableMultiSelectLinkFilters(FrappeTestCase):
+	"""@dokos: get_table_multiselect_fields (fork-only, origin b6e4994226/23c318dbf3) builds
+	the portal options of a Table MultiSelect's Link column. The #43533 port (!11303) made web
+	form Link fields honour DocField link_filters but only wired process_link_field, so the
+	fork-only path kept listing every record. Event.event_participants is such a field in dokos.
+	"""
+
+	def test_table_multiselect_options_respect_link_filters(self):
+		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+		from frappe.website.doctype.web_form.web_form import get_table_multiselect_fields
+
+		frappe.set_user("Administrator")
+		contacts = []
+		for first_name in ("_Test Dokos MS Filter A", "_Test Dokos MS Filter B"):
+			contact = frappe.get_doc({"doctype": "Contact", "first_name": first_name}).insert(
+				ignore_permissions=True
+			)
+			self.addCleanup(frappe.delete_doc, "Contact", contact.name, force=True, ignore_permissions=True)
+			contacts.append(contact.name)
+
+		property_setter = make_property_setter(
+			"Event Participants",
+			"contact",
+			"link_filters",
+			json.dumps(
+				[
+					["Contact", "name", "=", contacts[0]],
+					["Contact", "company_name", "=", "eval:doc.company"],
+				]
+			),
+			"JSON",
+		)
+		self.addCleanup(frappe.delete_doc, "Property Setter", property_setter.name, force=True)
+
+		web_form = frappe.get_doc(
+			{
+				"doctype": "Web Form",
+				"title": "_Test Dokos MultiSelect Link Filters",
+				"route": "test-dokos-multiselect-link-filters",
+				"doc_type": "Event",
+				"module": "Website",
+				"published": 1,
+				"login_required": 0,
+				"web_form_fields": [
+					{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
+					{
+						"fieldname": "event_participants",
+						"fieldtype": "Table MultiSelect",
+						"label": "Event Participants",
+						"options": "Event Participants",
+					},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Web Form", web_form.name, force=True, ignore_permissions=True)
+
+		(df,) = get_table_multiselect_fields("Event Participants", web_form.name)
+		options = df.link_options
+		if isinstance(options, str):
+			try:
+				options = [row["value"] for row in json.loads(options)]
+			except ValueError:
+				options = options.split("\n")
+		else:
+			options = [row["value"] for row in options]
+
+		self.assertEqual(
+			options,
+			[contacts[0]],
+			"@dokos: Table MultiSelect link options must honour the child Link field's "
+			"link_filters (and drop eval: filters), like Link fields do since #43533.",
+		)

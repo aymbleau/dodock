@@ -1095,6 +1095,10 @@ Web Form (submission validation hook)
 - Web Form keeps its `footer_text` field (origin c1fa2ead43) in field_order, on the        -> HERE (TestDokosWebFormFooterText)
   Details tab. The #42757 port (ft-pr-42757 / !11278) dropped it from field_order when
   it moved web_form_fields, which sent the field to the last tab.
+- Table MultiSelect Link options come from the fork-only get_table_multiselect_fields     -> HERE (TestDokosWebFormTableMultiSelectLinkFilters)
+  (origin b6e4994226). The #43533 port (!11303) made web form Link fields honour DocField
+  link_filters but only wired process_link_field; the MultiSelect path is now passed the
+  child Link field's link_filters too (dokos Event.event_participants is one).
 - The @dokos load_translations() merges web-form strings into                              -> forktool hotspots: frappe/web-form-validate-hook
   context.translated_messages, normally seeded by the website render pipeline. #39194
   added tests calling get_context() directly (no pipeline) -> the merge target was None ->
@@ -1672,6 +1676,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSaferGetVisibleColumnsRehydration
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
+                          TestDokosWebFormTableMultiSelectLinkFilters,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
@@ -1858,6 +1863,7 @@ from frappe.tests.dokos_specificities.translations import (
 )
 from frappe.tests.dokos_specificities.web_form import (
 	TestDokosWebFormFooterText,
+	TestDokosWebFormTableMultiSelectLinkFilters,
 	TestDokosWebFormValidateHookDispatch,
 	TestWebFormModuleImports,
 )
@@ -1988,6 +1994,7 @@ __all__ = [
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
 	"TestDokosWebFormFooterText",
+	"TestDokosWebFormTableMultiSelectLinkFilters",
 	"TestDokosWebFormValidateHookDispatch",
 	"TestDokosWebSearchPhraseMatch",
 	"TestDokosWebsiteBundleScss",

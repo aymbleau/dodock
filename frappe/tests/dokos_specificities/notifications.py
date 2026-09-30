@@ -633,6 +633,24 @@ class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 				f"@dokos: notifications.js EventsView must keep '{token}' — {why}.",
 			)
 
+	def test_events_view_reads_calendar_options_from_the_registry(self):
+		# An app's `doctype_calendar_js` hook is appended after the doctype's own
+		# <doctype>_calendar.js; when it doesn't end on an expression, eval()'s completion
+		# value is undefined (seen with vt_internal's Event calendar: TypeError on
+		# `get_events_method` at every desk load, and the notification panel never built).
+		source = self._events_view_js()
+		self.assertIn(
+			"frappe.views.calendar[this.calendar]",
+			source,
+			"@dokos: EventsView must read the calendar options from frappe.views.calendar, "
+			"like calendar.js does — not from eval()'s return value.",
+		)
+		self.assertIsNone(
+			re.search(r"=\s*\(?[^;\n]*\beval\(", source),
+			"@dokos: EventsView must not assign eval(meta.__calendar_js)'s completion value — "
+			"it is undefined whenever a hooked calendar script ends on a statement.",
+		)
+
 
 class TestDokosEventsPortalMenu(FrappeTestCase):
 	"""@dokos: the Events portal menu item (standard_portal_menu_items hook) is preserved.

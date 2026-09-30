@@ -46,6 +46,14 @@ DocType layout integrity (field_order — the other marker-less clobber)
 - Notification Log form strips Quill's ql-editor class off dodock-block-editor content  -> HERE (TestDokosNotificationLogBlockEditorStyles)
   -> also inline // @dokos in frappe/desk/doctype/notification_log/notification_log.js
 
+- Every fork patch module under frappe/patches/dokos stays listed, plus the inline      -> HERE (TestDokosPatchesTxtIsResolvable)
+  Email Group Member Legacy -> Historical rename. Origin: the automation-engine port
+  (PR #43590) dropped the whole `# @dokos` block of patches.txt.
+
+Scheduler
+- index_docs_in_queue (every 5 min) and the @dokos retry_failed_webhooks job stay        -> HERE (TestDokosSchedulerJobsKept)
+  hooked. Origin: the automation-engine port (PR #43590) overwrote both entries.
+
 Install-time setup
 - after_install() still calls update_domains(): after_migrate only covers upgrading      -> HERE (TestDokosAfterInstallUpdatesDomains)
   sites, so replacing (rather than extending) the call leaves fresh sites with no
@@ -3725,6 +3733,35 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 			f"frappe/patches.txt, so they never run on an upgrading site: {missing}",
 		)
 
+	def test_dokos_patches_are_not_dropped_by_a_port(self):
+		"""Every fork patch module under frappe/patches/dokos must stay listed.
+
+		The automation-engine port (PR #43590, dokos/dodock!11315) pasted upstream's tail over
+		this branch's and dropped the whole ``# @dokos`` block (migrate_legacy_email_groups and
+		the Legacy -> Historical legal_basis_source rename) — silently, like any removal.
+		"""
+		entries = {p.split(maxsplit=1)[0] for p in self._patch_entries()}
+		patches_dir = Path(frappe.get_app_path("frappe", "patches", "dokos"))
+		shipped = sorted(
+			".".join(("frappe", "patches", "dokos", *path.relative_to(patches_dir).with_suffix("").parts))
+			for path in patches_dir.rglob("*.py")
+			if path.name != "__init__.py"
+		)
+		self.assertTrue(shipped)
+
+		missing = [p for p in shipped if p not in entries]
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: these fork patches ship under frappe/patches/dokos but are no longer listed "
+			f"in frappe/patches.txt, so they never run on an upgrading site: {missing}",
+		)
+		self.assertTrue(
+			any('"legal_basis_source": "Legacy"' in p for p in self._patch_entries()),
+			"@dokos: the Email Group Member Legacy -> Historical legal_basis_source rename was "
+			"dropped from frappe/patches.txt.",
+		)
+
 
 class TestDokosPatchesTxtSingleValueFieldsExist(FrappeTestCase):
 	"""@dokos: inline `execute:frappe.db.set_single_value(...)` patches must name a field that
@@ -5019,4 +5056,30 @@ class TestDokosSidebarResolveFallback(FrappeTestCase):
 			r"sidebar_name = candidates\[0\] \|\| all_candidates\[0\];",
 			"@dokos: the fallback in resolve_sidebar() must fall back to the unfiltered candidates; "
 			"reading the app-filtered list leaves a reloaded Event calendar with an empty sidebar.",
+		)
+
+
+class TestDokosSchedulerJobsKept(FrappeTestCase):
+	"""@dokos: fork scheduler jobs must survive a port that rewrites ``scheduler_events``.
+
+	The automation-engine port (PR #43590, dokos/dodock!11315) replaced two list entries in
+	place instead of appending: the 5-minute search indexer and the ``# @dokos`` daily webhook
+	retry vanished. Nothing errors — the index just stops refreshing and failed webhooks are
+	never retried.
+	"""
+
+	def test_search_index_queue_runs_every_five_minutes(self):
+		self.assertTrue(
+			"frappe.search.sqlite_search.index_docs_in_queue"
+			in frappe.get_hooks("scheduler_events")["cron"]["0/5 * * * *"],
+			"@dokos: index_docs_in_queue was unhooked, so queued documents are never indexed.",
+		)
+
+	def test_failed_webhooks_are_retried(self):
+		events = frappe.get_hooks("scheduler_events")
+		jobs = [job for key, value in events.items() if key != "cron" for job in value]
+		self.assertTrue(
+			"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks"
+			in jobs,
+			"@dokos: retry_failed_webhooks was unhooked, so failed webhooks are never retried.",
 		)

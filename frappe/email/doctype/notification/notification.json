@@ -248,7 +248,7 @@
   },
   {
    "default": "Add your message here",
-   "depends_on": "eval:!doc.email_template && ((!doc.message_editor_type) || doc.message_editor_type==\"HTML Editor\")",
+   "depends_on": "eval: !doc.email_template",
    "fieldname": "message",
    "fieldtype": "Code",
    "ignore_xss_filter": 1,
@@ -430,7 +430,7 @@
  "grid_page_length": 50,
  "icon": "fa fa-envelope",
  "links": [],
- "modified": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-16 15:32:23.104030",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

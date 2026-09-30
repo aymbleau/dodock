@@ -568,8 +568,8 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context)
-			# @dokos: go through self.render() — it handles the Block Editor message type and
-			# forces restrict_globals (see render()); a bare render_template would bypass both.
+			# @dokos: go through render() so the Message keeps its restrict_globals sandbox
+			# (upstream PR #39999 intent) and its Block Editor branch
 			message = self.render(context)
 
 		attachments = self.get_attachment(doc)

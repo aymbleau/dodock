@@ -110,7 +110,8 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Clé active",
-   "read_only": 1
+   "read_only": 1,
+   "unique": 1
   }
  ],
  "links": [],

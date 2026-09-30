@@ -293,7 +293,7 @@ export default {
 				return;
 			}
 			this.selection_mode = mode;
-			this.load_preview(this.list_name);
+			return this.load_preview(this.list_name);
 		},
 		async load_preview(list_name, preselected_email = null) {
 			const version = ++this.preview_version;

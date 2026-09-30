@@ -197,6 +197,30 @@ test("completing a contact preserves the current addition context", () => {
   });
 });
 
+test("all contacts mode refreshes the preview with every contact address", async () => {
+  const calls = [];
+  frappe.xcall = async (_, args) => {
+    calls.push(args);
+    return {
+      results:
+        args.selection_mode === "All Contacts"
+          ? [
+              candidate("One"),
+              { ...candidate("One"), email: "secondary@example.com", canonical_email: "secondary@example.com" },
+            ]
+          : [candidate("One")],
+    };
+  };
+  const vm = component({ docnames: ["One"] });
+  await vm.load_preview("First list");
+  await vm.set_mode("All Contacts");
+  assert.equal(calls.at(-1).selection_mode, "All Contacts");
+  assert.deepEqual(
+    vm.candidates.map((row) => row.canonical_email),
+    ["shared@example.com", "secondary@example.com"]
+  );
+});
+
 test("a later list preview wins and submission is blocked while loading", async () => {
   const pending = {};
   frappe.xcall = (_, args) => (pending[args.email_group] = deferred()).promise;

@@ -345,10 +345,13 @@ class Workspace(DeskViews):
 						continue
 
 					# Translate label
-					custom_block.label = (
+					# @dokos: the client matches blocks on the untranslated label
+					new_block = custom_block.as_dict()
+					new_block["original_label"] = custom_block.label or custom_block.custom_block_name
+					new_block["label"] = (
 						_(custom_block.label) if custom_block.label else _(custom_block.custom_block_name)
 					)
-					all_custom_blocks.append(custom_block)
+					all_custom_blocks.append(new_block)
 
 		return all_custom_blocks
 

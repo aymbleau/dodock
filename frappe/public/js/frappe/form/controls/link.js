@@ -282,7 +282,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.set_link_title(value);
 	}
 	get_translated(value) {
-		return this.is_translatable() ? __(value) : value;
+		// @dokos: translated DocType names use their DocType as translation context
+		return this.is_translatable() ? __(value, null, this.get_options()) : value;
 	}
 	is_translatable() {
 		return (frappe.boot?.translated_doctypes || []).includes(this.get_options());

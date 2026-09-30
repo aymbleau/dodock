@@ -455,7 +455,7 @@ def validate_link_and_fetch(
 	# Use search_widget to validate - ensures filters/custom queries are respected
 	# in addition to standard permission checks
 	# we match the exact docname for non-custom queries and rely on txt for custom queries
-	translated_txt = _(docname) if (query and meta.translated_doctype) else None  # @dokos
+	translated_txt = _(docname, context=doctype) if (query and meta.translated_doctype) else None  # @dokos
 	search_args.update(
 		as_dict=False,
 		# when relying on txt (custom queries), we want to match "A" with "A" only and not "A1", "BA" etc.

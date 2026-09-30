@@ -443,7 +443,8 @@ frappe.form.formatters = {
 function get_link_display_value(doctype, link_title, value) {
 	let translated_doctypes = frappe.boot?.translated_doctypes || [];
 	if (translated_doctypes.includes(doctype)) {
-		return __(link_title || value);
+		// @dokos: translated DocType names use their DocType as translation context
+		return __(link_title || value, null, doctype);
 	}
 	return link_title || value;
 }

@@ -607,6 +607,13 @@ CSV export (configurable quoting)
   DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form         TranslatedAsCheckbox)
   Field and Web Template Field. Without one, the lookup falls back to the context-free
   "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
+- Names of translated DocTypes are translated with their DocType as context (`# @dokos`):  -> dokos_specificities/
+  desk/search.py (filter_translated, relevance_sorter, build_for_autosuggest), client.py      translations.py
+  validate_link_and_fetch, reportview export (`translation_context`), dashboard_chart         (TestDokosTranslated
+  group-by labels, and link.js / formatters.js / list_view.js. Upstream passes no context.    DoctypeNameContext)
+  It lets ERPNext ship `msgctxt "Mode of Payment"` "Check" -> "Chèque" (the US cheque
+  Mode of Payment) without forcing "Chèque" on every other "Check". _() and __() fall back
+  to the context-free entry, so names without a contextual translation are unaffected.
 
 DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
 - Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE

@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — Contacts (Address portal web list).
+"""Dokos regression guards — Contacts (Address portal web list, Contact email groups).
 
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -10,6 +10,12 @@ from pathlib import Path
 
 import frappe
 from frappe.contacts.doctype.address.address import get_address_list
+from frappe.contacts.doctype.contact.contact import (
+	add_to_email_group,
+	get_email_groups_for_contact,
+	remove_from_email_group,
+)
+from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -111,3 +117,78 @@ class TestDokosAddressTitleField(FrappeTestCase):
 			"@dokos: Address.title_field is not reaching the meta — link titles and the "
 			"form heading will show the document name instead.",
 		)
+
+
+def _make_contact(first_name, email=None, save=True):
+	contact = frappe.get_doc(
+		{"doctype": "Contact", "first_name": first_name, "status": "Open", "salutation": "Mr"}
+	)
+	if email:
+		contact.add_email(email, 1)
+	if save:
+		contact.flags.ignore_permissions = True
+		contact.insert()
+	return contact
+
+
+class TestDokosContactEmailGroupTrimming(FrappeTestCase):
+	"""@dokos: the Contact email-group workflow tolerates leading/trailing spaces.
+
+	Dokos adds an email-group panel to the Contact form (``add_to_email_group`` /
+	``remove_from_email_group`` / ``get_email_groups_for_contact``) and trims email ids on
+	save (``normalize_email_ids``). These guards used to live in the upstream-owned
+	``test_contact.py``, where ports kept breaking them: #42376 (dodock!10766) deleted all
+	four, and #43594 (dodock!11318) dropped their ``make_email_group`` import so they errored
+	with NameError. They live here so an upstream rewrite of ``test_contact.py`` can no
+	longer take them down.
+	"""
+
+	def test_email_ids_are_trimmed_on_save(self):
+		contact = _make_contact("Whitespace", save=False)
+		contact.append("email_ids", {"email_id": "  padded@example.com  ", "is_primary": 1})
+		contact.flags.ignore_permissions = True
+		contact.insert()
+
+		self.assertEqual(contact.email_ids[0].email_id, "padded@example.com")
+		self.assertEqual(contact.email_id, "padded@example.com")
+		self.assertEqual(
+			frappe.db.get_value("Contact Email", contact.email_ids[0].name, "email_id"),
+			"padded@example.com",
+		)
+
+	def test_email_group_membership_survives_untrimmed_stored_email(self):
+		"""A legacy row with a leading space must still resolve to its group memberships.
+
+		MariaDB ignores trailing spaces but not leading ones, so an untrimmed `Contact Email`
+		row used to make the membership invisible and un-removable from the contact form.
+		"""
+		email = "legacy.member@example.com"
+		contact = _make_contact("Legacy Member", email)
+		group = make_email_group("Legacy Membership")
+
+		add_to_email_group(contact.name, group.name, email)
+
+		# simulate the legacy dirty data the normalisation now prevents
+		frappe.db.set_value("Contact Email", contact.email_ids[0].name, "email_id", f" {email}")
+
+		memberships = get_email_groups_for_contact(contact.name)
+		self.assertEqual([m.email_group for m in memberships], [group.name])
+
+		remove_from_email_group(memberships[0].name, contact.name)
+		self.assertEqual(get_email_groups_for_contact(contact.name), [])
+
+	def test_add_to_email_group_accepts_untrimmed_email(self):
+		email = "untrimmed.arg@example.com"
+		contact = _make_contact("Untrimmed Arg", email)
+		group = make_email_group("Untrimmed Arg")
+
+		add_to_email_group(contact.name, group.name, f"  {email} ")
+
+		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": group.name, "email": email}))
+
+	def test_add_to_email_group_rejects_foreign_email(self):
+		contact = _make_contact("Foreign Email", "owner@example.com")
+		group = make_email_group("Foreign Email")
+
+		with self.assertRaises(frappe.ValidationError):
+			add_to_email_group(contact.name, group.name, "someone.else@example.com")

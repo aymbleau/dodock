@@ -1150,13 +1150,13 @@ Contacts (Address portal web list)
   portal list") silently dropped the filter (no @dokos marker). Both the list-filter
   and dict-filter branches of the rewrite must apply the exclusion. Re-tagged inline
   with a why-comment + origin in contacts/doctype/address/address.py.
-- Contact email-group workflow (normalize_email_ids trimming, add_to_email_group /   -> contacts/doctype/contact/test_contact.py
-  remove_from_email_group, match_contact_email) keeps four `# @dokos` regression
-  tests covering leading/trailing-space handling. The contact_query→query-builder
-  port (#42376, PR!10766) inserted its own new tests at the same location and
-  silently dropped all four (Mode A, tests only — the guarded functions themselves
-  were untouched and never broke at runtime). Restored alongside the port's new
-  tests.
+- Contact email-group workflow (normalize_email_ids trimming, add_to_email_group /   -> HERE (TestDokosContactEmailGroupTrimming)
+  remove_from_email_group, get_email_groups_for_contact) keeps four regression tests
+  covering leading/trailing-space handling. They used to live in the upstream-owned
+  contacts/doctype/contact/test_contact.py and were broken there twice: the
+  contact_query→query-builder port (#42376, PR!10766) deleted all four, and the
+  contact-search port (#43594, PR!11318) dropped their `make_email_group` import
+  (NameError, Mode A). Moved here so a rewrite of test_contact.py cannot reach them.
 
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
@@ -1671,7 +1671,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   email_templates.py   -> TestDokosEmailMastheadBranding
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
-  contacts.py          -> TestDokosAddressListHidesDisabled
+  contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag
@@ -1731,6 +1731,7 @@ from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormReve
 from frappe.tests.dokos_specificities.contacts import (
 	TestDokosAddressListHidesDisabled,
 	TestDokosAddressTitleField,
+	TestDokosContactEmailGroupTrimming,
 )
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
@@ -1889,6 +1890,7 @@ __all__ = [
 	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosConnectedAppForkTests",
+	"TestDokosContactEmailGroupTrimming",
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",

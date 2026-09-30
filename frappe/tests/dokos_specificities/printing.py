@@ -5,6 +5,8 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import os
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -241,3 +243,59 @@ class TestDokosSaferGetVisibleColumnsRehydration(FrappeTestCase):
 		)
 		self.assertIsInstance(cols, list)
 		self.assertTrue(all(isinstance(c, dict) for c in cols))
+
+
+class TestDokosLetterToPdfAttachment(FrappeTestCase):
+	"""@dokos letter_to_pdf (views/letter.js "Attach to document") must not trust its inputs.
+
+	It used to join the caller's ``title`` into a filesystem path and write the PDF there
+	before creating the File, so ``../`` in the title wrote outside private/files; and it
+	attached to any ``doctype``/``docname`` without checking the caller could edit it.
+	"""
+
+	def setUp(self):
+		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def _letter_to_pdf(self, title):
+		from io import BytesIO
+		from unittest.mock import patch
+
+		from pypdf import PdfWriter
+
+		from frappe.utils.print_format import letter_to_pdf
+
+		writer, pdf = PdfWriter(), BytesIO()
+		writer.add_blank_page(width=72, height=72)
+		writer.write(pdf)
+		with patch("frappe.utils.print_format.get_pdf", return_value=pdf.getvalue()):
+			letter_to_pdf("<p>Hello</p>", title, attach=True, doctype="ToDo", docname=self.todo.name)
+
+	def _attachments(self):
+		return frappe.get_all(
+			"File",
+			filters={"attached_to_doctype": "ToDo", "attached_to_name": self.todo.name},
+			fields=["name", "file_url"],
+		)
+
+	def test_title_cannot_escape_private_files(self):
+		self._letter_to_pdf("../../../dokos-letter-guard")
+
+		files = self._attachments()
+		self.assertEqual(len(files), 1)
+		file_url = files[0].file_url
+		self.assertTrue(file_url.startswith("/private/files/"), file_url)
+		self.assertNotIn("/", file_url.removeprefix("/private/files/"), file_url)
+
+		private_files = os.path.realpath(frappe.get_site_path("private", "files"))
+		written = os.path.realpath(frappe.get_doc("File", files[0].name).get_full_path())
+		self.assertEqual(os.path.dirname(written), private_files)
+
+	def test_attaching_requires_write_permission_on_the_target(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			self._letter_to_pdf("Dokos letter guard")
+		frappe.set_user("Administrator")
+		self.assertEqual(self._attachments(), [])

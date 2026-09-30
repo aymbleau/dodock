@@ -601,6 +601,12 @@ CSV export (configurable quoting)
   inserting alongside it — UnicodeWriter.__init__'s `QUOTE_MAP.get(quoting)` call site
   survived, so every to_csv()/UnicodeWriter() call (including the fork's own translate.py
   export) raised NameError. Restored the dict + re-tagged.
+- The `Check` fieldtype reads "Case à cocher" in French in every fieldtype Select         -> dokos_specificities/
+  (dodock#112). controls/select.js translates options in the context of the field's         translations.py
+  parent DocType, so frappe/contextual_translations.py + fr.po carry a `Check` entry for      (TestDokosFieldtypeCheck
+  DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form         TranslatedAsCheckbox)
+  Field and Web Template Field. Without one, the lookup falls back to the context-free
+  "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
 
 DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
 - Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE

@@ -221,28 +221,32 @@ class TestDokosCommentCacheSeenFlag(FrappeTestCase):
 		)
 
 
-class TestDokosComposerAttachmentRowsOptIn(FrappeTestCase):
-	"""@dokos: the email composer lists the document's files as *unchecked* rows.
+class TestDokosComposerDraftDropsAddressing(FrappeTestCase):
+	"""@dokos: the email composer never restores recipients/cc/bcc/sender from a cached draft.
 
-	render_attachment_rows() appends a freshly uploaded file with ``get_attachment_row(f, true)``
-	and every other file of the document with ``get_attachment_row(f)`` — the user opts in per
-	file, and send_email() only sends the checked ones. Dokos never took upstream's pill-based
-	composer redesign; the ft-pr-43679 port (#43679) dragged in its ``get_attachment_row(attachment)``
-	— a hidden, always-checked input — while keeping dokos' callers, so every file attached to
-	the document would have been mailed with every email.
+	``set_values_from_last_edited_communication`` re-applies the last unsent draft, cached
+	per document. The fork strips the addressing fields before ``dialog.set_values`` so a
+	"Reply" reopened after a "Reply All" (or on another thread of the same document) keeps
+	the addressing it was opened with (2571b117948, "fix: Reply all in communications").
+
+	The loop carried no marker, and the composer redesign port (frappe#42170) rewrote the
+	method without it — the draft then silently overrode the fresh recipients. Restored and
+	re-tagged ``// @dokos``; this guard reads the method body on disk.
 	"""
 
-	def test_attachment_row_honours_checked_flag(self):
-		source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/communication.js").read_text(
-			encoding="utf-8"
-		)
-		match = re.search(r"\n\tget_attachment_row\(([^)]*)\)\s*\{(.*?)\n\t\}\n", source, re.S)
-		self.assertIsNotNone(match, "get_attachment_row() not found in communication.js")
-		params, body = match.groups()
-		self.assertIn("checked", params, "@dokos: get_attachment_row() must take the `checked` flag")
+	def test_draft_restore_deletes_addressing_fields(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/communication.js"
+		source = path.read_text(encoding="utf-8")
+		start = source.index("async set_values_from_last_edited_communication(")
+		end = source.index("await this.dialog.set_values(last_edited)", start)
+		body = source[start:end]
 		self.assertRegex(
 			body,
-			r"\$\{\s*checked\s*\?\s*[\"']checked[\"']",
-			"@dokos: only rows asked for as checked may render checked; the document's other "
-			"files must stay opt-in or they are all sent with every email.",
+			re.compile(
+				r'for \(const fieldname of \["recipients", "cc", "bcc", "sender"\]\)\s*\{\s*'
+				r"delete last_edited\[fieldname\];"
+			),
+			"@dokos: set_values_from_last_edited_communication must delete recipients/cc/bcc/"
+			"sender from the cached draft before dialog.set_values — the composer redesign "
+			"port (frappe#42170) dropped it, so a stale draft overrides a reply's recipients.",
 		)

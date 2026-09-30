@@ -1288,6 +1288,13 @@ frappe.views.CommunicationComposer = class {
 			}
 		}
 
+		// @dokos: never restore addressing from a cached draft. The draft cache is keyed per
+		// document, so a "Reply" reopened after a "Reply All" (or on another thread of the
+		// same document) would silently inherit the stale recipients/cc/bcc/sender (2571b117948)
+		for (const fieldname of ["recipients", "cc", "bcc", "sender"]) {
+			delete last_edited[fieldname];
+		}
+
 		await this.dialog.set_values(last_edited);
 		this.content_set = true;
 	}

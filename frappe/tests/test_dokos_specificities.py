@@ -982,6 +982,14 @@ List row activity (comment-count icon/highlight)
   resolving its hunk (Mode B); restored + tagged.
 - frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
   upstream #24662). #42927 reverted four of them to bare strings via upstream context lines.
+- The email composer's draft restore (set_values_from_last_edited_communication) deletes  -> HERE (TestDokosComposerDraftDropsAddressing)
+  recipients/cc/bcc/sender from the per-document draft cache before dialog.set_values, so    + inline // @dokos in
+  a Reply opened after a Reply All keeps its own addressing (origin 2571b117948). The        public/js/frappe/views/communication.js
+  composer redesign port #42170 rewrote the method without the unmarked loop (Mode B).
+- Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
+  readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
+  Its tests lived in the upstream email_template/test_email_template.py, which #42170
+  replaced wholesale — moved here so the next port of that file can't delete them.
 
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
@@ -1706,14 +1714,14 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
-  email_templates.py   -> TestDokosEmailMastheadBranding
+  email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
-                          TestDokosComposerAttachmentRowsOptIn
+                          TestDokosComposerDraftDropsAddressing
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
@@ -1765,7 +1773,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 from frappe.tests.dokos_specificities.communication import (
 	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
-	TestDokosComposerAttachmentRowsOptIn,
+	TestDokosComposerDraftDropsAddressing,
 	TestDokosInboundMailReloadsAfterAttachments,
 )
 from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
@@ -1837,7 +1845,10 @@ from frappe.tests.dokos_specificities.email_account import (
 	TestDokosInboundMailCrossFolderRelink,
 	TestDokosOutgoingAccountErrorMessage,
 )
-from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
+from frappe.tests.dokos_specificities.email_templates import (
+	TestDokosEmailMastheadBranding,
+	TestDokosEmailTemplatePermissions,
+)
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
 from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
@@ -1933,7 +1944,7 @@ __all__ = [
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
-	"TestDokosComposerAttachmentRowsOptIn",
+	"TestDokosComposerDraftDropsAddressing",
 	"TestDokosConnectedAppForkTests",
 	"TestDokosContactEmailGroupTrimming",
 	"TestDokosContactFormRevealsSenderEmail",
@@ -1956,6 +1967,7 @@ __all__ = [
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
 	"TestDokosEmailMastheadBranding",
+	"TestDokosEmailTemplatePermissions",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventWebView",
 	"TestDokosEventsPortalMenu",

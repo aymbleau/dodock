@@ -40,17 +40,21 @@
    "allow_in_quick_entry": 1,
    "fieldname": "email_group_type",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Nature de liste de diffusion",
    "options": "Email Group Type",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "allow_in_quick_entry": 1,
    "fieldname": "default_legal_basis",
    "fieldtype": "Link",
-   "label": "Base légale par défaut",
+   "in_list_view": 1,
+   "label": "Base l\u00e9gale par d\u00e9faut",
    "options": "Email Legal Basis",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "default": "Static",
@@ -136,7 +140,6 @@
   }
  ],
  "icon": "mailbox",
- "index_web_pages_for_search": 1,
  "links": [
   {
    "group": "Members",
@@ -154,7 +157,7 @@
    "link_fieldname": "email_group"
   }
  ],
- "modified": "2026-09-22 18:56:29.776456",
+ "modified": "2026-09-30 18:37:38.394070",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",

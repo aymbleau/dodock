@@ -63,6 +63,7 @@
 				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
+				:can-create-contact="can_create_contact"
 				@toggle="toggle(row)"
 				@complete="complete_record(row)"
 			/>
@@ -76,8 +77,13 @@
 				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
+				:can-create-contact="can_create_contact"
 				@toggle="toggle(row)"
+				@create-contact="create_contact(row)"
 			/>
+			<div v-if="generic_rows.length && can_create_contact" class="text-muted small mb-2">
+				{{ __("Add this address as a generic address, or create a contact for it.") }}
+			</div>
 
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
@@ -154,6 +160,18 @@ export default {
 		on_create_list: {
 			type: Function,
 			default: null,
+		},
+		on_create_contact: {
+			type: Function,
+			default: null,
+		},
+		on_complete_contact: {
+			type: Function,
+			default: null,
+		},
+		can_create_contact: {
+			type: Boolean,
+			default: false,
 		},
 		can_create_list: {
 			type: Boolean,
@@ -277,7 +295,7 @@ export default {
 			this.selection_mode = mode;
 			this.load_preview(this.list_name);
 		},
-		async load_preview(list_name) {
+		async load_preview(list_name, preselected_email = null) {
 			const version = ++this.preview_version;
 			const selection_mode = this.selection_mode;
 		async load_preview(list_name) {
@@ -316,6 +334,14 @@ export default {
 						index,
 					]),
 				}));
+				if (preselected_email) {
+					const matching = this.candidates.find(
+						(row) =>
+							row.status === "admissible" &&
+							row.canonical_email === String(preselected_email).trim().toLowerCase()
+					);
+					if (matching) this.checked = [matching.canonical_email];
+				}
 				this.list_info = {
 					nature: doc.email_group_type,
 					mode: doc.membership_mode,
@@ -405,9 +431,24 @@ export default {
 			}
 		},
 		complete_record(row) {
-			if (row.contact) {
+			if (!row.contact) return;
+			if (!this.on_complete_contact) {
 				frappe.set_route("Form", "Contact", row.contact);
+				return;
 			}
+			this.on_complete_contact({
+				contact: row.contact,
+				list_name: this.list_name,
+				selection_mode: this.selection_mode,
+			});
+		},
+		create_contact(row) {
+			if (!this.can_create_contact || !row.email) return;
+			this.on_create_contact?.({
+				...row,
+				list_name: this.list_name,
+				selection_mode: this.selection_mode,
+			}, (email) => this.load_preview(this.list_name, email));
 		},
 		submit() {
 			if (!this.can_submit) {

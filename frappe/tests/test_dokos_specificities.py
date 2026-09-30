@@ -309,6 +309,9 @@ Printing (NF525 fiscal print certification)
   (commit b833181456) replaced that try/except wrapper with a comment but left the
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
+- letter_to_pdf (the @dokos views/letter.js endpoint) attaches through a File doc with     -> HERE (TestDokosLetterToPdfAttachment)
+  `content`, never by joining the caller's `title` into a filesystem path (`../` wrote
+  outside private/files), and checks write permission on the target document first.
 
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
@@ -4579,3 +4582,59 @@ class TestDokosSidebarResolveFallback(FrappeTestCase):
 			"@dokos: the fallback in resolve_sidebar() must fall back to the unfiltered candidates; "
 			"reading the app-filtered list leaves a reloaded Event calendar with an empty sidebar.",
 		)
+
+
+class TestDokosLetterToPdfAttachment(FrappeTestCase):
+	"""@dokos letter_to_pdf (views/letter.js "Attach to document") must not trust its inputs.
+
+	It used to join the caller's ``title`` into a filesystem path and write the PDF there
+	before creating the File, so ``../`` in the title wrote outside private/files; and it
+	attached to any ``doctype``/``docname`` without checking the caller could edit it.
+	"""
+
+	def setUp(self):
+		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def _letter_to_pdf(self, title):
+		from io import BytesIO
+		from unittest.mock import patch
+
+		from pypdf import PdfWriter
+
+		from frappe.utils.print_format import letter_to_pdf
+
+		writer, pdf = PdfWriter(), BytesIO()
+		writer.add_blank_page(width=72, height=72)
+		writer.write(pdf)
+		with patch("frappe.utils.print_format.get_pdf", return_value=pdf.getvalue()):
+			letter_to_pdf("<p>Hello</p>", title, attach=True, doctype="ToDo", docname=self.todo.name)
+
+	def _attachments(self):
+		return frappe.get_all(
+			"File",
+			filters={"attached_to_doctype": "ToDo", "attached_to_name": self.todo.name},
+			fields=["name", "file_url"],
+		)
+
+	def test_title_cannot_escape_private_files(self):
+		self._letter_to_pdf("../../../dokos-letter-guard")
+
+		files = self._attachments()
+		self.assertEqual(len(files), 1)
+		file_url = files[0].file_url
+		self.assertTrue(file_url.startswith("/private/files/"), file_url)
+		self.assertNotIn("/", file_url.removeprefix("/private/files/"), file_url)
+
+		private_files = os.path.realpath(frappe.get_site_path("private", "files"))
+		written = os.path.realpath(frappe.get_doc("File", files[0].name).get_full_path())
+		self.assertEqual(os.path.dirname(written), private_files)
+
+	def test_attaching_requires_write_permission_on_the_target(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			self._letter_to_pdf("Dokos letter guard")
+		frappe.set_user("Administrator")
+		self.assertEqual(self._attachments(), [])

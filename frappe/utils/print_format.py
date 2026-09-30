@@ -371,26 +371,20 @@ def letter_to_pdf(
 	html = get_formatted_letter(title, html, letterhead)
 	pdf = get_pdf(html)
 
-	if attach:
-		try:
-			private_files = frappe.get_site_path("private", "files")
-			fname = os.path.join(private_files, f"{title}-{frappe.generate_hash(length=6)}.pdf")
-			with open(fname, "wb") as f:
-				f.write(pdf)
-
-			new_file = frappe.get_doc(
-				{
-					"doctype": "File",
-					"file_name": title,
-					"attached_to_doctype": doctype,
-					"attached_to_name": docname,
-					"is_private": 1,
-					"file_url": "/private/files/" + fname.split("/private/files/")[1],
-				}
-			)
-			new_file.insert()
-		except Exception:
-			frappe.log_error("Letter error", frappe.get_traceback())
+	if attach and doctype and docname:
+		# Attaching writes to the target document: the caller must be allowed to edit it.
+		frappe.get_doc(doctype, docname).check_permission("write")
+		# Let File sanitize the name and write the content, so `title` never reaches a filesystem path.
+		frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{title}.pdf",
+				"attached_to_doctype": doctype,
+				"attached_to_name": docname,
+				"is_private": 1,
+				"content": pdf,
+			}
+		).insert()
 
 	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
 	frappe.local.response.filecontent = pdf
@@ -399,6 +393,7 @@ def letter_to_pdf(
 
 def get_formatted_letter(title, message, letterhead=None):  # @dokos
 	no_letterhead = True
+	letter_head = None
 
 	if letterhead:
 		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")

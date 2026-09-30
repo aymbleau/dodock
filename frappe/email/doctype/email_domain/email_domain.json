@@ -152,7 +152,7 @@
    "label": "Sent Folder Name"
   }
  ],
- "icon": "at-sign",
+ "icon": "inbox",
  "links": [
   {
    "link_doctype": "Email Account",

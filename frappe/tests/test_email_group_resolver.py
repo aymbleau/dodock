@@ -239,21 +239,34 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Contact", {"first_name": "PureCreatedByResolver"}))
 
 	# @dokos
-	def test_only_primary_email_is_used(self):
+	def test_contact_selection_mode_uses_all_email_addresses(self):
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+		from frappe.email.doctype.email_group.email_group_service import add_members
 
-		group = make_email_group(f"_Test Resolver PrimaryOnly {frappe.generate_hash(length=8)}")
+		group = make_email_group(f"_Test Resolver ContactModes {frappe.generate_hash(length=8)}")
 		contact = _make_contact("Multi", email="primary.only@example.com")
 		contact.append("email_ids", {"email_id": "secondary.only@example.com", "is_primary": 0})
 		contact.save()
+		reference = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
-		result = resolve_candidates(
-			[{"reference_doctype": "Contact", "reference_name": contact.name}],
-			email_group=group.name,
+		primary = resolve_candidates(reference, email_group=group.name)
+		self.assertEqual(
+			[row["canonical_email"] for row in primary["results"] if row.get("canonical_email")],
+			["primary.only@example.com"],
 		)
 
-		emails = [row.get("canonical_email") for row in result["results"] if row.get("canonical_email")]
-		self.assertEqual(emails, ["primary.only@example.com"])
+		all_addresses = resolve_candidates(reference, email_group=group.name, selection_mode="All Contacts")
+		self.assertEqual(
+			sorted(row["canonical_email"] for row in all_addresses["results"]),
+			["primary.only@example.com", "secondary.only@example.com"],
+		)
+
+		add_members(group.name, ["secondary.only@example.com"])
+		with_member = resolve_candidates(reference, email_group=group.name, selection_mode="All Contacts")
+		self.assertEqual(
+			{row["canonical_email"]: row["status"] for row in with_member["results"]},
+			{"primary.only@example.com": "admissible", "secondary.only@example.com": "duplicate"},
+		)
 
 	# @dokos
 	def test_shared_address_across_contacts_is_deduplicated(self):

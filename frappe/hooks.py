@@ -355,6 +355,12 @@ setup_wizard_exception = [
 	"frappe.desk.page.setup_wizard.setup_wizard.log_setup_wizard_exception",
 ]
 
+# @dokos: distribution list resolver extension points.
+# Business apps refine candidates or plug custom contact discovery here.
+# The resolver calls them through frappe.get_hooks and never imports app code.
+email_group_candidate_refiners = []
+email_group_contact_discovery = {}
+
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
 	"frappe.core.doctype.domain_settings.domain_settings.update_domains",

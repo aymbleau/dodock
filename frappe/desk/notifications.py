@@ -15,6 +15,8 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 )
 from frappe.utils import get_fullname
 
+COUNT_SAVEPOINT = "linked_document_count"
+
 
 @frappe.whitelist()
 @frappe.read_only()
@@ -483,22 +485,19 @@ def get_external_links_in_child_tables(
 ):
 	"""A filter on a fieldname that several child tables share resolves to whichever of them
 	is scanned first, so match the link in any of them and let the client route by name."""
-	try:
-		names = frappe.get_list(
-			doctype,
-			filters=filters,
-			or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
-			limit=100,
-			distinct=True,
-			ignore_ifnull=True,
-			order_by=None,
-			pluck="name",
-		)
-	except Exception as e:
-		# @dokos: an unknown column/table for one link must not 500 the whole Connections tab
-		if frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e):
-			return {"doctype": doctype, "count": "?", "open_count": 0}
-		raise
+	names = get_list_unless_timed_out(
+		frappe.get_list,
+		doctype,
+		filters=filters,
+		or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
+		limit=100,
+		distinct=True,
+		ignore_ifnull=True,
+		order_by=None,
+		pluck="name",
+	)
+	if names is None:
+		return {"doctype": doctype, "count": "?", "open_count": 0}
 
 	base_filters = {"name": ("in", names)}  # @dokos: reused for the field sums below
 
@@ -527,28 +526,33 @@ def get_external_links_in_child_tables(
 def get_doc_count(
 	doctype, filters, with_first_name=False
 ) -> int | Literal["?"] | tuple[int | Literal["?"], str]:
-	try:
+	docs = get_list_unless_timed_out(
+		frappe.get_all, doctype, filters=filters, limit=100, distinct=True, ignore_ifnull=True, order_by=None
+	)
+	if with_first_name:
 		# @dokos: Returns the name of the first document if it's the only match
 		# @dokos: to make it easy to directly go to first match
-		docs = frappe.get_all(
-			doctype,
-			filters=filters,
-			limit=100,
-			distinct=True,
-			ignore_ifnull=True,
-			order_by=None,
-		)
-		if with_first_name:
-			return len(docs), (docs[0].name if len(docs) == 1 else "")  # type: ignore
-		return len(docs)
+		if docs is None:
+			return "?", ""
+		return len(docs), (docs[0].name if len(docs) == 1 else "")
+	return "?" if docs is None else len(docs)
+
+
+def get_list_unless_timed_out(get_list, doctype, **kwargs) -> list | None:
+	"""Return `get_list(doctype, **kwargs)`, or None if it hits the statement timeout."""
+	# a timed out statement aborts the transaction on Postgres, so undo it to keep counting
+	frappe.db.savepoint(COUNT_SAVEPOINT)
+	try:
+		result = get_list(doctype, **kwargs)
 	except Exception as e:
-		# Skip fetching correct count if it's too slow, or if the link is misconfigured:
 		# @dokos: an unknown column/table for one link must not 500 the whole Connections tab
-		if frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e):
-			if with_first_name:
-				return "?", ""
-			return "?"
-		raise
+		if not (frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e)):
+			raise
+		frappe.db.rollback(save_point=COUNT_SAVEPOINT)
+		frappe.db.release_savepoint(COUNT_SAVEPOINT)
+		return None
+	frappe.db.release_savepoint(COUNT_SAVEPOINT)
+	return result
 
 
 def get_field_sum(doctype: str, filters: dict, fieldname: str) -> float:  # @dokos

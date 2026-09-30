@@ -201,8 +201,8 @@ def search_widget(
 
 		if not for_link_validation:
 			if meta.translated_doctype:
-				values = filter_translated(values, txt, as_dict)
-				values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+				values = filter_translated(values, txt, as_dict, doctype)
+				values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, doctype))
 				values = values[start : start + page_length]
 
 		return values
@@ -310,12 +310,14 @@ def search_widget(
 
 	if not for_link_validation:
 		if meta.translated_doctype:
-			values = filter_translated(values, txt, as_dict)
+			values = filter_translated(values, txt, as_dict, doctype)
 
 		# Sorting the values array so that relevant results always come first
 		# This will first bring elements on top in which query is a prefix of element
 		# Then it will bring the rest of the elements and sort them in lexicographical order
-		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+		# @dokos: translated DocType names are translated in the context of their DocType
+		context = doctype if meta.translated_doctype else None
+		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, context))
 
 		if meta.translated_doctype:
 			values = values[start : start + page_length]
@@ -442,7 +444,11 @@ def get_std_fields_list(meta, key):
 def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResults]:
 	def to_string(parts):
 		return ", ".join(
-			unique(_(cstr(part)) if meta.translated_doctype else cstr(part) for part in parts if part)
+			unique(
+				_(cstr(part), context=doctype) if meta.translated_doctype else cstr(part)  # @dokos
+				for part in parts
+				if part
+			)
 		)
 
 	results = []
@@ -458,7 +464,7 @@ def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResu
 					doc = frappe.get_doc(meta.name, item[0])
 					title_value = doc.get_virtual_field_value(docfield)
 				item = [item[0], title_value or item[0]]
-			label = _(item[1]) if meta.translated_doctype else item[1]
+			label = _(item[1], context=doctype) if meta.translated_doctype else item[1]  # @dokos
 			item[1] = item[0]
 
 			if len(item) >= 3 and item[2] == label:
@@ -472,7 +478,7 @@ def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResu
 			results.append(autosuggest_row)
 	else:
 		for item in res:
-			label = _(item[0]) if meta.translated_doctype else item[0]
+			label = _(item[0], context=doctype) if meta.translated_doctype else item[0]  # @dokos
 			results.append({"value": item[0], "description": to_string(item[1:]), "label": label})
 
 	return results
@@ -486,18 +492,21 @@ def scrub_custom_query(query, key, txt):
 	return query
 
 
-def relevance_sorter(key, query, as_dict):
-	value = _(key.name if as_dict else key[0])
+def relevance_sorter(key, query, as_dict, context=None):
+	value = _(key.name if as_dict else key[0], context=context)  # @dokos
 	return (cstr(value).casefold().startswith(query.casefold()) is not True, value)
 
 
-def filter_translated(values, txt: str, as_dict: bool) -> list:
-	"""Return only those results where txt matches any translated field value."""
+def filter_translated(values, txt: str, as_dict: bool, context: str | None = None) -> list:
+	"""Return only those results where txt matches any translated field value.
+
+	@dokos: `context` is the DocType, so a name translates the same way here as where it is displayed.
+	"""
 	return [
 		result
 		for result in values
 		if any(
-			re.search(f"{re.escape(txt)}.*", _(cstr(value)) or "", re.IGNORECASE)
+			re.search(f"{re.escape(txt)}.*", _(cstr(value), context=context) or "", re.IGNORECASE)
 			for value in (result.values() if as_dict else result)
 		)
 	]

@@ -563,7 +563,10 @@ def _export_query(form_params, csv_params, populate_response=True):
 		processed_data = []
 		for i, row in enumerate(ret):
 			processed_row = [i + 1] + [
-				_(value) if translatable_fields[idx] else value for idx, value in enumerate(row)
+				_(value, context=fields_info[idx].get("translation_context"))  # @dokos
+				if translatable_fields[idx]
+				else value
+				for idx, value in enumerate(row)
 			]
 			processed_data.append(processed_row)
 		data.extend(processed_data)
@@ -670,12 +673,14 @@ def get_field_info(fields, parent_doctype):
 
 		doctype = doctype or parent_doctype
 		options = None
+		translation_context = None
 
 		# Special-case the primary `name` column on the parent doctype
 		if doctype == parent_doctype and fieldname == "name":
 			label = _("ID", context="Label of name column in report")
 			fieldtype = "Data"
 			translatable = True
+			translation_context = doctype  # @dokos
 		else:
 			meta = frappe.get_meta(doctype)
 			df = meta.get_field(fieldname) or get_default_df(fieldname)
@@ -692,6 +697,9 @@ def get_field_info(fields, parent_doctype):
 
 				if df.fieldtype == "Link" and options and frappe.get_meta(options).translated_doctype:
 					translatable = True
+					translation_context = (
+						options  # @dokos: translated DocType names use their DocType as context
+					)
 			else:
 				label = _(frappe.unscrub(fieldname))
 				fieldtype = "Data"
@@ -708,6 +716,7 @@ def get_field_info(fields, parent_doctype):
 				"label": label,
 				"fieldtype": fieldtype,
 				"translatable": translatable,
+				"translation_context": translation_context,  # @dokos
 				"options": options,
 			}
 		)

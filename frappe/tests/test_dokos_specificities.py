@@ -1467,6 +1467,19 @@ Translation (frappe.utils.translations._())
   left behind by #33283 never raised in production. Requests get their language from
   auth.set_lang()/Session.resume; background jobs get it from set_user_lang(job.user) on the
   first _() (upstream #40637). Reverted to upstream's `lang or "en"`.
+- The `Check` fieldtype reads "Case à cocher" in French in every fieldtype Select         -> translations.py
+  (dodock#112). controls/select.js translates options in the context of the field's         (TestDokosFieldtypeCheck
+  parent DocType, so frappe/contextual_translations.py + fr.po carry a `Check` entry for      TranslatedAsCheckbox)
+  DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form
+  Field and Web Template Field. Without one, the lookup falls back to the context-free
+  "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
+- Names of translated DocTypes are translated with their DocType as context (`# @dokos`):  -> translations.py
+  desk/search.py (filter_translated, relevance_sorter, build_for_autosuggest), client.py      (TestDokosTranslated
+  validate_link_and_fetch, reportview export (`translation_context`), dashboard_chart         DoctypeNameContext)
+  group-by labels, and link.js / formatters.js / list_view.js. Upstream passes no context.
+  It lets ERPNext ship `msgctxt "Mode of Payment"` "Check" -> "Chèque" (the US cheque
+  Mode of Payment) without forcing "Chèque" on every other "Check". _() and __() fall back
+  to the context-free entry, so names without a contextual translation are unaffected.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py

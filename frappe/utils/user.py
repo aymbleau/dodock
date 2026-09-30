@@ -245,6 +245,7 @@ class UserPermissions:
 				"expanded_desk_search",
 				"show_absolute_datetime_in_timeline",
 				"send_me_a_copy",
+				"send_read_receipt",
 				"user_type",
 				"default_workspace",
 				"onboarding_status",

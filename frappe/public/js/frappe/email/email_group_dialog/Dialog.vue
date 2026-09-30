@@ -194,7 +194,7 @@ export default {
 			const admissible = new Set(
 				this.candidates
 					.filter((row) => row.status === "admissible" && row.canonical_email)
-					.map((row) => row.canonical_email)
+					.map((row) => row.canonical_email),
 			);
 			return [...new Set(this.checked)].filter((email) => admissible.has(email));
 		},
@@ -291,7 +291,7 @@ export default {
 					const matching = this.candidates.find(
 						(row) =>
 							row.status === "admissible" &&
-							row.canonical_email === String(preselected_email).trim().toLowerCase()
+							row.canonical_email === String(preselected_email).trim().toLowerCase(),
 					);
 					if (matching) this.checked = [matching.canonical_email];
 				}
@@ -304,7 +304,7 @@ export default {
 			} catch (error) {
 				if (version === this.preview_version) {
 					this.load_error = __(
-						"Unable to load the candidates. Select the distribution list again to retry."
+						"Unable to load the candidates. Select the distribution list again to retry.",
 					);
 				}
 			} finally {
@@ -358,7 +358,7 @@ export default {
 					list_name: this.list_name,
 					selection_mode: this.selection_mode,
 				},
-				(email) => this.load_preview(this.list_name, email)
+				(email) => this.load_preview(this.list_name, email),
 			);
 		},
 		submit() {
@@ -386,7 +386,7 @@ export default {
 								summary.candidates ?? this.candidate_count,
 								summary.added ?? 0,
 								summary.not_added ?? 0,
-							]
+							],
 						),
 					];
 					if (summary.no_permission) {

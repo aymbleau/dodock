@@ -347,6 +347,12 @@ Printing (NF525 fiscal print certification)
   (commit b833181456) replaced that try/except wrapper with a comment but left the
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
+- frappe.utils.print_format keeps the fork's letter endpoints (`# @dokos`                  -> HERE (TestDokosPrintFormatLetterPort)
+  letter_to_pdf / get_formatted_letter, whitelisted; views/letter.js POSTs to
+  letter_to_pdf), the User.bulk_actions gate on download_multi_pdf(_async), and appends
+  Letter Head.custom_css to the rendered header. Origin: the letterhead tag-balancing
+  backport (PR #43583, dokos/dodock!11334) resolved its conflict by pasting upstream's
+  whole print_format.py and dropped all three.
 
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
@@ -5083,3 +5089,65 @@ class TestDokosSchedulerJobsKept(FrappeTestCase):
 			in jobs,
 			"@dokos: retry_failed_webhooks was unhooked, so failed webhooks are never retried.",
 		)
+
+
+class TestDokosPrintFormatLetterPort(FrappeTestCase):
+	"""@dokos: fork additions to frappe.utils.print_format survive an upstream port.
+
+	PR #43583 (dokos/dodock!11334) resolved a one-hunk conflict by taking upstream's whole
+	file: letter_to_pdf vanished while letter.js still calls it, bulk PDF downloads lost
+	their permission gate and the letterhead's custom CSS stopped reaching the PDF.
+	"""
+
+	def test_letter_endpoints_stay_whitelisted(self):
+		from frappe.utils import print_format
+
+		self.assertTrue(
+			callable(getattr(print_format, "get_formatted_letter", None)),
+			"@dokos: get_formatted_letter() was dropped from frappe.utils.print_format.",
+		)
+		letter_to_pdf = getattr(print_format, "letter_to_pdf", None)
+		self.assertIn(
+			letter_to_pdf,
+			frappe.whitelisted,
+			"@dokos: letter_to_pdf must stay a whitelisted endpoint — views/letter.js POSTs to it.",
+		)
+
+	def test_bulk_pdf_downloads_require_the_bulk_actions_permission(self):
+		from frappe.utils.print_format import download_multi_pdf, download_multi_pdf_async
+
+		user = frappe.session.user
+		original = frappe.db.get_value("User", user, "bulk_actions")
+		try:
+			frappe.db.set_value("User", user, "bulk_actions", 0)
+			frappe.clear_document_cache("User", user)
+			for method in (download_multi_pdf, download_multi_pdf_async):
+				with self.assertRaises(
+					frappe.PermissionError,
+					msg=f"@dokos: {method.__name__}() must refuse a user without User.bulk_actions.",
+				):
+					method("ToDo", "[]")
+		finally:
+			frappe.db.set_value("User", user, "bulk_actions", original)
+			frappe.clear_document_cache("User", user)
+
+	def test_letter_head_custom_css_reaches_the_rendered_header(self):
+		from frappe.utils.print_format import render_letterhead_for_print
+
+		letter_head = frappe.get_doc(
+			{
+				"doctype": "Letter Head",
+				"letter_head_name": "Test Dokos Letter Head Custom CSS",
+				"source": "HTML",
+				"content": "<div class='dokos-logo'>{% if doc.company %}<b>{{ doc.company }}</div>{% endif %}",
+				"custom_css": ".dokos-logo { color: red; }",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		header = render_letterhead_for_print(letter_head.name, {"company": "ACME"})["header"]
+		self.assertIn(
+			".dokos-logo { color: red; }",
+			header,
+			"@dokos: Letter Head.custom_css must be appended to the rendered letterhead header.",
+		)
+		self.assertIn("<b>ACME</b></div>", header, "the rendered header must stay balanced (#43583)")

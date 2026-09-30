@@ -43,10 +43,6 @@
 
 .navbar-light {
 	background: $navbar-bg;
-
-	.navbar-toggler .icon {
-		stroke: var(--text-light); // @dokos
-	}
 }
 
 .navbar-primary {
@@ -78,7 +74,7 @@
 		border-color: rgba(255, 255, 255, 0.1);
 
 		.icon {
-			stroke: none;
+			stroke: var(--white);
 		}
 	}
 

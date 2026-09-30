@@ -523,10 +523,18 @@ def get_external_links_in_child_tables(
 	return result
 
 
-def get_doc_count(doctype, filters) -> int | Literal["?"]:
+def get_doc_count(
+	doctype, filters, with_first_name=False
+) -> int | Literal["?"] | tuple[int | Literal["?"], str]:
 	docs = get_list_unless_timed_out(
 		frappe.get_all, doctype, filters=filters, limit=100, distinct=True, ignore_ifnull=True, order_by=None
 	)
+	if with_first_name:
+		# @dokos: Returns the name of the first document if it's the only match
+		# @dokos: to make it easy to directly go to first match
+		if docs is None:
+			return "?", ""
+		return len(docs), (docs[0].name if len(docs) == 1 else "")
 	return "?" if docs is None else len(docs)
 
 
@@ -537,7 +545,8 @@ def get_list_unless_timed_out(get_list, doctype, **kwargs) -> list | None:
 	try:
 		result = get_list(doctype, **kwargs)
 	except Exception as e:
-		if not frappe.db.is_statement_timeout(e):
+		# @dokos: an unknown column/table for one link must not 500 the whole Connections tab
+		if not (frappe.db.is_statement_timeout(e) or frappe.db.is_missing_table_or_column(e)):
 			raise
 		frappe.db.rollback(save_point=COUNT_SAVEPOINT)
 		frappe.db.release_savepoint(COUNT_SAVEPOINT)

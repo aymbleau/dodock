@@ -985,51 +985,74 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
 	"""@dokos: the home breadcrumb is a desk-launcher toggle, not a link to /desk.
 
-	``clear()`` prepends a house icon (``.desk-icon``) to the breadcrumbs and
-	``setup_desk_icon_handler()`` binds the delegated click that opens
-	``frappe.desktop_launcher`` (launchpad.js). Both are fork-only; upstream's ``clear()`` just
-	empties the breadcrumb bar.
+	Every page trail opens on a house crumb (``li.desk-icon``) whose click toggles
+	``frappe.desktop_launcher`` (launchpad.js) — the launcher's only entry point. Upstream has
+	no such crumb.
 
-	The workspace-rail port (#40829) deleted both blocks but left the
-	``this.setup_desk_icon_handler()`` call in ``update()`` — a TypeError on every breadcrumb
-	refresh, i.e. on every route change. Guarded as a pair so the call site can never outlive
-	its method again.
+	Twice dropped by ports:
+
+	* the workspace-rail port (#40829) deleted ``clear()``'s house crumb and
+	  ``setup_desk_icon_handler()`` but kept the call in ``update()`` — a TypeError on every
+	  route change (Mode A);
+	* the page-scoped breadcrumbs port (#43248, !11321) moved all rendering from
+	  ``views/breadcrumbs.js`` into ``frappe.ui.Page.render_breadcrumbs()`` and replaced
+	  breadcrumbs.js with upstream's verbatim, so the house crumb silently vanished — no error,
+	  the launcher simply became unreachable.
+
+	The crumb now lives in ``page.js``: ``render_breadcrumbs()`` prepends
+	``get_desk_icon_breadcrumb()`` at paint time. Guarded as a pair (call site + definition),
+	plus the handler's target.
 	"""
 
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		cls.source = (
-			Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/breadcrumbs.js"
-		).read_text(encoding="utf-8")
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe"
+		cls.page = (js / "ui/page.js").read_text(encoding="utf-8")
+		cls.launchpad = (js / "ui/desktop/launchpad.js").read_text(encoding="utf-8")
+		cls.legacy = (js / "views/breadcrumbs.js").read_text(encoding="utf-8")
 
-	def test_desk_icon_handler_is_defined_where_it_is_called(self):
+	def _method(self, source: str, name: str) -> str:
+		"""Body of the class method ``name`` in ``source`` (up to the next tab-level method)."""
+		match = re.search(rf"^\t{name}\([^)]*\) \{{\n(.*?)^\t\}}", source, re.M | re.S)
+		self.assertIsNotNone(match, f"@dokos: {name}() must stay defined in frappe.ui.Page.")
+		return match.group(1)
+
+	def test_every_trail_opens_on_the_desk_icon(self):
+		render = self._method(self.page, "render_breadcrumbs")
 		self.assertIn(
-			"this.setup_desk_icon_handler();",
-			self.source,
-			"@dokos: update() must keep wiring the desk-icon click handler.",
+			"this.get_desk_icon_breadcrumb()",
+			render,
+			"@dokos: render_breadcrumbs() must prepend the house crumb — it is the only entry "
+			"point to the desktop launcher overlay.",
 		)
 		self.assertIn(
-			"setup_desk_icon_handler() {",
-			self.source,
-			"@dokos: setup_desk_icon_handler() must stay defined — update() calls it on every "
-			"route change, so deleting it TypeErrors across the whole desk.",
+			'addClass("desk-icon")',
+			render,
+			"@dokos: the house crumb's <li> must carry .desk-icon (styles and Cypress rely on it).",
 		)
 
-	def test_clear_prepends_the_desk_icon_breadcrumb(self):
-		self.assertRegex(
-			self.source,
-			r"append_breadcrumb_element\(null, frappe\.utils\.icon\(\"house\"\), \"desk-icon\"\)",
-			"@dokos: clear() must prepend the house breadcrumb (.desk-icon) — it is the only "
-			"entry point to the desktop launcher overlay.",
-		)
-
-	def test_handler_toggles_the_desktop_launcher(self):
+	def test_desk_icon_toggles_the_desktop_launcher(self):
+		crumb = self._method(self.page, "get_desk_icon_breadcrumb")
+		self.assertIn('prefix: "house"', crumb)
 		self.assertIn(
-			"frappe.desktop_launcher.toggle();",
-			self.source,
-			"@dokos: clicking .desk-icon must toggle frappe.desktop_launcher (launchpad.js) "
+			"frappe.desktop_launcher.toggle()",
+			crumb,
+			"@dokos: clicking the house crumb must toggle frappe.desktop_launcher (launchpad.js) "
 			"instead of navigating to /desk.",
+		)
+		self.assertRegex(
+			self.launchpad,
+			r"frappe\.desktop_launcher = \{[\s\S]*?\n\ttoggle\(\) \{",
+			"@dokos: launchpad.js must keep frappe.desktop_launcher.toggle().",
+		)
+
+	def test_legacy_append_returns_the_crumb(self):
+		body = self._method(self.legacy, "append_breadcrumb_element")
+		self.assertRegex(
+			body,
+			r"return frappe\.get_current_page\(\)\?\.\$breadcrumbs\?\.children\(\)\.last\(\)\[0\]",
+			"@dokos: frappe.breadcrumbs.append_breadcrumb_element() returns the appended <li>.",
 		)
 
 

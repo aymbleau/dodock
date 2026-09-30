@@ -871,6 +871,12 @@ frappe.ui.Sidebar = class Sidebar {
 		if (!route.length) return this.default_shell();
 
 		// A route the server's map does not know keeps the sidebar on screen.
+		//
+		// @dokos: the two fallbacks are the fork's own invariant (origin 95d92d79ac, "fix:
+		// navigation issues"): the desk never finishes a route with no sidebar at all. Upstream
+		// has converged on it -- `build_canonical_shells` places every readable entity, and this
+		// line catches what it could not -- so keep both `||` arms when this method is rewritten.
+		// Guarded by TestDokosSidebarAlwaysResolvesAShell.
 		return this.shell_for_route(route) || this.current_module || this.default_shell();
 	}
 

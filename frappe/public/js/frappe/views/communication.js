@@ -363,6 +363,282 @@ frappe.views.CommunicationComposer = class {
 		});
 	}
 
+	setup_recipient_pills() {
+		const me = this;
+
+		["recipients", "cc", "bcc"].forEach((fieldname) => {
+			const control = this.dialog.fields_dict[fieldname];
+			if (!control) return;
+
+			control.parse = function (value) {
+				if (Array.isArray(value)) return value;
+				this.rows = this.rows || [];
+				if (value) {
+					String(value)
+						.split(/[,;\n]/)
+						.map((email) => email.trim())
+						.filter(Boolean)
+						.forEach((email) => {
+							if (!this.rows.includes(email)) this.rows.push(email);
+						});
+				}
+				return this.rows;
+			};
+
+			control.get_pill_html = function (value) {
+				const $tag = frappe.ui.badge({
+					label: this.get_label(value) || value,
+					size: "lg",
+					icon_right: "x",
+					title: value,
+					css_class: "email-composer-recipient-tag tb-selected-value",
+					attrs: { "data-value": encodeURIComponent(value), draggable: "true" },
+				});
+				const photo = me.get_recipient_avatar(value);
+				$tag.prepend(
+					frappe.ui.avatar.html({
+						image: photo,
+						label: value,
+						size: "xs",
+						css_class: "email-composer-tag-avatar",
+					})
+				);
+				$tag.find(".es-badge__label").addClass("pill-label ellipsis");
+				$tag.find(".es-badge__affix").attr({
+					role: "button",
+					tabindex: 0,
+					"aria-label": __("Remove"),
+				});
+				return $tag[0].outerHTML;
+			};
+
+			control.$multiselect_wrapper.on("mousedown", ".es-badge__affix", (e) => {
+				e.preventDefault();
+				this.remove_recipient(control, $(e.currentTarget).closest(".tb-selected-value"));
+			});
+			control.$multiselect_wrapper.on("keydown", ".es-badge__affix", (e) => {
+				if (e.key !== "Enter" && e.key !== " ") return;
+				e.preventDefault();
+				this.remove_recipient(control, $(e.currentTarget).closest(".tb-selected-value"));
+			});
+
+			control.$multiselect_wrapper.on("dragstart", ".tb-selected-value", (e) => {
+				const value = decodeURIComponent(e.currentTarget.dataset.value || "");
+				this.dragged_recipient = { control, value };
+				e.originalEvent.dataTransfer.setData("text/plain", value);
+				e.originalEvent.dataTransfer.effectAllowed = "move";
+				// Chrome can cancel the drag if the layout changes inside dragstart
+				setTimeout(() => this.show_cc_bcc_for_drag());
+			});
+			control.$multiselect_wrapper.on("dragend", ".tb-selected-value", () =>
+				this.end_recipient_drag()
+			);
+			const $row = () => control.$wrapper.closest(".email-composer-row");
+			control.$wrapper.on("dragover", (e) => {
+				if (!this.dragged_recipient) return;
+				e.preventDefault();
+				$row().addClass("bg-surface-gray-1");
+			});
+			control.$wrapper.on("dragleave", (e) => {
+				if (control.$wrapper[0].contains(e.originalEvent.relatedTarget)) return;
+				$row().removeClass("bg-surface-gray-1");
+			});
+			control.$wrapper.on("drop", (e) => {
+				if (!this.dragged_recipient) return;
+				e.preventDefault();
+				this.move_recipient(this.dragged_recipient, control);
+				// the move re-renders the pills, so dragend may never reach the dragged one
+				this.end_recipient_drag();
+			});
+
+			const clear_committed_text = () => {
+				const typed = (control.$input?.val() || "").trim();
+				if (typed && (control.rows || []).includes(typed)) {
+					control.$input.val("");
+				}
+			};
+
+			const render_pills = control.set_formatted_input.bind(control);
+			control.set_formatted_input = function (value) {
+				render_pills(value);
+				clear_committed_text();
+				me.fetch_recipient_avatars(control);
+			};
+			control.$input?.on("keydown", (e) => {
+				if (e.key === "Enter") clear_committed_text();
+			});
+
+			control.$input?.on("focus", () => {
+				clearTimeout(control._collapse_timer);
+				this.expand_recipient_row(control);
+			});
+			control.$input?.on("blur", () => {
+				clear_committed_text();
+				clearTimeout(control._collapse_timer);
+				control._collapse_timer = setTimeout(
+					() => this.collapse_recipient_row(control),
+					150
+				);
+			});
+			control.$multiselect_wrapper?.on("click", (e) => {
+				if (!control.$multiselect_wrapper.hasClass("is-collapsed")) return;
+				if ($(e.target).closest(".tb-selected-value").length) return;
+				this.expand_recipient_row(control);
+				control.$input?.focus();
+			});
+		});
+	}
+
+	get_recipient_avatar(email) {
+		const key = String(email).toLowerCase();
+		return frappe.boot.user_info?.[key]?.image || this.contact_images?.[key] || null;
+	}
+
+	fetch_recipient_avatars(control) {
+		// users already in frappe.boot.user_info need no request
+		this.looked_up_avatars = this.looked_up_avatars || new Set();
+		const pending = (control.rows || [])
+			.map((row) => String(row).toLowerCase())
+			.filter(
+				(email) =>
+					email && !frappe.boot.user_info?.[email] && !this.looked_up_avatars.has(email)
+			);
+		if (!pending.length) return;
+		pending.forEach((email) => this.looked_up_avatars.add(email));
+
+		frappe.call({
+			method: "frappe.email.get_recipient_avatars",
+			args: { emails: pending },
+			callback: (r) => {
+				const { user_info = {}, contact_images = {} } = r.message || {};
+				frappe.update_user_info(user_info);
+				this.contact_images = { ...this.contact_images, ...contact_images };
+				if (Object.keys(user_info).length || Object.keys(contact_images).length) {
+					control.set_pill_html(control.rows || []);
+				}
+			},
+		});
+	}
+
+	show_cc_bcc_for_drag() {
+		this.rows_shown_for_drag = ["cc", "bcc"].filter((type) => {
+			const $row = this.$composer.find(`.email-composer-${type}-row`);
+			if (!$row.hasClass("hidden")) return false;
+			$row.removeClass("hidden");
+			return true;
+		});
+	}
+
+	end_recipient_drag() {
+		this.dragged_recipient = null;
+		this.$composer.find(".email-composer-row").removeClass("bg-surface-gray-1");
+		for (const type of this.rows_shown_for_drag || []) {
+			const filled = !!this.dialog.get_value(type)?.length;
+			this.$composer.find(`.email-composer-${type}-row`).toggleClass("hidden", !filled);
+			this.$composer
+				.find(`.email-composer-toggle[data-target="${type}"]`)
+				.attr("aria-pressed", String(filled));
+		}
+		this.rows_shown_for_drag = null;
+	}
+
+	move_recipient({ control: from, value }, to) {
+		if (from === to) return;
+		from.rows = (from.rows || []).filter((row) => row !== value);
+		const exists = (to.rows || []).some((row) => row.toLowerCase() === value.toLowerCase());
+		if (!exists) to.rows = [...(to.rows || []), value];
+
+		for (const control of [from, to]) {
+			control.set_pill_html(control.rows);
+			control.parse_validate_and_set_in_model("");
+		}
+		this.remove_more_count(from.$multiselect_wrapper);
+		this.collapse_recipient_row(from);
+		this.expand_recipient_row(to);
+	}
+
+	remove_recipient(control, $tag) {
+		const value = decodeURIComponent($tag.attr("data-value") || "");
+		if (!value) return;
+		control.rows = (control.rows || []).filter((row) => row !== value);
+		control.set_pill_html(control.rows);
+		control.parse_validate_and_set_in_model("");
+
+		this.remove_more_count(control.$multiselect_wrapper);
+		this.collapse_recipient_row(control);
+	}
+
+	expand_recipient_row(control) {
+		const $wrapper = control.$multiselect_wrapper;
+		if (!$wrapper?.length) return;
+		clearTimeout(control._collapse_timer);
+		$wrapper.removeClass("is-collapsed");
+		this.remove_more_count($wrapper);
+		$wrapper.find(".tb-selected-value").removeClass("hidden");
+	}
+
+	collapse_recipient_row(control) {
+		const $wrapper = control.$multiselect_wrapper;
+		if (!$wrapper?.length) return;
+		if (control.$input?.is(":focus")) return;
+		if ($wrapper[0].contains(document.activeElement)) return;
+		if ($wrapper.is(":hover")) return;
+
+		this.remove_more_count($wrapper);
+		const $tags = $wrapper.find(".tb-selected-value").removeClass("hidden");
+		if (!$tags.length) {
+			$wrapper.removeClass("is-collapsed");
+			return;
+		}
+		if ($wrapper.width() < 40) return;
+
+		$wrapper.addClass("is-collapsed");
+		const VISIBLE = 2;
+		if ($tags.length <= VISIBLE) return;
+
+		const hidden = $tags
+			.slice(VISIBLE)
+			.addClass("hidden")
+			.map((_, tag) => decodeURIComponent(tag.dataset.value))
+			.get();
+		const $more = frappe.ui.badge({
+			label: __("+{0} more", [hidden.length]),
+			size: "lg",
+			variant: "ghost",
+			css_class: "email-composer-more-count",
+		});
+		frappe.ui.hover_card($more, {
+			align: "start",
+			content: () => {
+				const $list = $(
+					`<div class="flex flex-col gap-2 max-w-xs max-h-80 overflow-y-auto text-sm text-ink-gray-7"></div>`
+				);
+				hidden.forEach((email) => {
+					$(`<div class="flex items-center gap-2 min-w-0"></div>`)
+						.append(
+							frappe.ui.avatar.html({
+								image: this.get_recipient_avatar(email),
+								label: email,
+								size: "xs",
+								css_class: "shrink-0",
+							}),
+							$(`<span class="truncate"></span>`).text(email)
+						)
+						.appendTo($list);
+				});
+				return $list[0];
+			},
+		});
+		$wrapper.append($more);
+	}
+
+	remove_more_count($wrapper) {
+		const $more = $wrapper.find(".email-composer-more-count");
+		// destroy first, or an open card outlives the badge
+		$more.data("es-hover-card")?.destroy();
+		$more.remove();
+	}
+
 	setup_recipients_if_reply() {
 		if (!this.is_a_reply || !this.last_email) return;
 		let sender = this.dialog.get_value("sender");
@@ -751,30 +1027,39 @@ frappe.views.CommunicationComposer = class {
 		}
 	}
 
-	get_attachment_row(attachment, checked) {
-		return $(`<p class="checkbox flex">
-			<label title="${attachment.file_name}" style="max-width: 100%">
-				<input
-					type="checkbox"
-					data-file-name="${attachment.name}"
-					${checked ? "checked" : ""}>
-				</input>
-				<span
-					class="ellipsis"
-					style="max-width: calc(100% - var(--checkbox-size) - var(--checkbox-right-margin) - var(--padding-xs) - 16px)"
-				>
-					${attachment.file_name}
-				</span>
-				<a
-					href="${attachment.file_url}"
-					target="_blank"
-					class="btn-link"
-					style="padding-left: var(--padding-xs)"
-				>
-					${frappe.utils.icon("link", "sm")}
-				</a>
-			</label>
-		</p>`);
+	get_attachment_row(attachment) {
+		const $row = $(`<div class="email-composer-attach-pill">
+			<input type="checkbox" checked hidden>
+		</div>`);
+		$row.find("input").attr("data-file-name", attachment.name);
+
+		const size = attachment.file_size
+			? frappe.form.formatters.FileSize(attachment.file_size)
+			: null;
+		const $badge = frappe.ui.badge({
+			label: size ? `${attachment.file_name} (${size})` : attachment.file_name,
+			icon: "paperclip",
+			icon_right: "x",
+			size: "lg",
+			title: attachment.file_name,
+			css_class: "max-w-xs",
+		});
+		$badge.find(".es-badge__label").addClass("pill-label ellipsis");
+
+		const remove = () => {
+			this.selected_attachments?.delete(attachment.name);
+			$row.remove();
+		};
+		$badge
+			.find(".es-badge__affix")
+			.attr({ role: "button", tabindex: 0, "aria-label": __("Remove") })
+			.on("click", remove)
+			.on("keydown", (e) => {
+				if (e.key !== "Enter" && e.key !== " ") return;
+				e.preventDefault();
+				remove();
+			});
+		return $row.append($badge);
 	}
 
 	setup_email() {

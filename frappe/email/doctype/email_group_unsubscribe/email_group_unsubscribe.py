@@ -18,7 +18,7 @@ class EmailGroupUnsubscribe(Document):
 		from frappe.types import DF
 
 		active_key: DF.Data | None
-		canonical_email: DF.Data
+		canonical_email: DF.Data | None
 		email: DF.Data
 		email_group: DF.Link | None
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]

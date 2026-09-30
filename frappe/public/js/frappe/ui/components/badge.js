@@ -75,13 +75,8 @@ function badge_html(opts = {}) {
 				true
 		  )}</span>`
 		: "";
-	const text = escape(opts.label || "");
-	// @dokos: a bare text node can't be targeted by CSS; wrap it only when the caller needs a
-	// handle on it (the timeline email-status badge hides its text on mobile via "hidden-xs"
-	// while keeping the coloured pill visible — origin 9650b7facc).
-	const label = opts.label_class
-		? `<span class="${escape(opts.label_class)}">${text}</span>`
-		: text;
+	// in its own span so it can truncate; bare text in the flex badge clips at both ends
+	const label = opts.label ? `<span class="es-badge__label">${escape(opts.label)}</span>` : "";
 	return `<span class="${classes}"${attr_str}>${icon}${label}${icon_right}</span>`;
 }
 

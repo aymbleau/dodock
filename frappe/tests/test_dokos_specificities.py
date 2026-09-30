@@ -39,6 +39,7 @@ DocType layout integrity (field_order — the other marker-less clobber)
 - Notification Settings keeps `default_calendar` (fed by the @dokos                     -> HERE (TestDokosNotificationSettingsDefaultCalendar)
   get_calendar_options endpoint); the desk bell reads it to choose which calendar
   doctype the Events panel lists — the fork ships several, upstream only "Event".
+  Its options come from frappe.views.calendar, not eval()'s completion value.
 - Notification.subject stays visible/mandatory for the fork's "External Collaboration   -> HERE (TestDokosNotificationExternalCollaboration)
   Tool" channel, and the Message section keeps its collapsible + document_type/event
   visibility rule (origin b9658f877d). PR #41513 pasted upstream's `['Email', 'Slack']`
@@ -3677,6 +3678,26 @@ class TestDokosNotificationSettingsDefaultCalendar(FrappeTestCase):
 			frappe.whitelisted,
 			"@dokos: get_calendar_options() must stay whitelisted — notification_settings.js "
 			"calls it to populate the `default_calendar` options.",
+		)
+
+	def test_events_view_reads_calendar_options_from_the_registry(self):
+		# An app's `doctype_calendar_js` hook is appended after the doctype's own
+		# <doctype>_calendar.js; when it doesn't end on an expression, eval()'s completion
+		# value is undefined (seen with vt_internal's Event calendar: TypeError on
+		# `get_events_method` at every desk load, and the notification panel never built).
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/notifications/notifications.js"
+		source = path.read_text(encoding="utf-8")
+		source = source[source.index("class EventsView") :]
+		self.assertIn(
+			"frappe.views.calendar[this.calendar]",
+			source,
+			"@dokos: EventsView must read the calendar options from frappe.views.calendar, "
+			"like calendar.js does — not from eval()'s return value.",
+		)
+		self.assertIsNone(
+			re.search(r"=\s*\(?[^;\n]*\beval\(", source),
+			"@dokos: EventsView must not assign eval(meta.__calendar_js)'s completion value — "
+			"it is undefined whenever a hooked calendar script ends on a statement.",
 		)
 
 

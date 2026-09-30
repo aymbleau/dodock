@@ -492,7 +492,14 @@ class EventsView extends BaseNotificationsView {
 		frappe.model.with_doctype(this.calendar, () => {
 			// @dokos
 			const meta = frappe.get_meta(this.calendar);
-			const calendar_options = eval(meta.__calendar_js);
+			// __calendar_js is the app's own <doctype>_calendar.js shipped by the server
+			// as meta, not user input. Read the options back from the registry, like
+			// calendar.js does, rather than from eval's completion value: a
+			// `doctype_calendar_js` hook appends its own script after the doctype's, and
+			// when that one doesn't end on an expression eval returns undefined and the
+			// whole notification panel fails to build.
+			if (meta.__calendar_js) eval(meta.__calendar_js);
+			const calendar_options = frappe.views.calendar[this.calendar] || {};
 			const events_method =
 				calendar_options.get_events_method || "frappe.desk.calendar.get_events";
 			const fields_map = calendar_options.field_map;

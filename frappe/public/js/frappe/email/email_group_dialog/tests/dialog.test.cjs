@@ -35,7 +35,7 @@ async function load(filename) {
   new Function("module", "exports", "require", result.outputFiles[0].text)(
     module,
     module.exports,
-    require
+    require,
   );
   return module.exports.default;
 }
@@ -221,7 +221,7 @@ test("all contacts mode refreshes the preview with every contact address", async
   assert.equal(calls.at(-1).selection_mode, "All Contacts");
   assert.deepEqual(
     vm.candidates.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"]
+    ["shared@example.com", "secondary@example.com"],
   );
 });
 
@@ -294,7 +294,7 @@ test("submission sends only the snapshot and reports server counts once", async 
   assert.equal(calls.length, 1);
   assert.deepEqual(
     calls[0].references.map((row) => row.reference_name),
-    ["One", "Two"]
+    ["One", "Two"],
   );
   pending.resolve({
     summary: {

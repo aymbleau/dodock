@@ -229,6 +229,12 @@ Shared UI package manifest (ui/package.json)
   the commit, and `yarn`/vite cannot resolve a single `@framework/ui/*` subpath.
   Origin: the ConditionBuilder backport (PR #42711, dokos/dodock!10918), whose
   ui/package.json ended with a duplicated exports block and a stray `},` at line 117.
+  The move-out-of-frappe-ui backport (PR #43664, dokos/dodock!11357) clobbered it a
+  second way that stays valid JSON: 12 subpaths (FileUpload … vite, "./*") were
+  replaced by a `peerDependencies` object nested *inside* "exports", and upstream's
+  one real edit (the `@vueuse/core` peer) never reached the actual peerDependencies.
+  Every entry of the fork's subpath set is now pinned, and "exports" may only hold
+  "./…" keys.
 
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
@@ -1315,8 +1321,31 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	``reka-ui`` peers, the ``vitest`` dev dependency, the raised ``frappe-ui`` peer floor
 	behind ``ui/src/experimental/List``). Only the two shared shape guards are meaningful
 	here, so port a new guard across only once the specificity it reads exists on both
-	lines. The two export-resolution tests below have no develop counterpart yet.
+	lines. The four export-shape tests below have no develop counterpart yet.
 	"""
+
+	# Every subpath v5-dev's manifest exports. Sibling apps import these by name
+	# (`@framework/ui/ListView`, `@framework/ui/vite`, …), so a port that drops one
+	# breaks their build even though this manifest still parses. Extend it when a
+	# port legitimately adds a subpath; never shrink it without a matching removal
+	# upstream.
+	FORK_EXPORT_SUBPATHS = (
+		".",
+		"./FormLayout",
+		"./ActivityTimeline",
+		"./FileUpload",
+		"./InviteUser",
+		"./ListView",
+		"./SortBy",
+		"./Filter",
+		"./ConditionBuilder",
+		"./QuickFilter",
+		"./ColumnSettings",
+		"./fields",
+		"./utils",
+		"./vite",
+		"./*",
+	)
 
 	@classmethod
 	def _ui_manifest_path(cls):
@@ -1370,6 +1399,31 @@ class TestDokosUiPackageJson(FrappeTestCase):
 					f"@dokos: ui/package.json export '{subpath}' ({kind}) points at "
 					f"'{target}', which does not exist — the subpath cannot resolve.",
 				)
+
+	def test_exports_only_holds_subpaths(self):
+		# PR #43664's port nested a `peerDependencies` block inside "exports": still
+		# valid JSON, but Node reads it as a (nonsensical) conditional export and the
+		# real peers never see the new entry.
+		exports = self._load_ui_package_json().get("exports", {})
+		stray = sorted(k for k in exports if not k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json 'exports' contains non-subpath keys {stray} — a "
+			"top-level manifest section was merged into the exports map.",
+		)
+
+	def test_fork_export_subpaths_present(self):
+		exports = self._load_ui_package_json().get("exports", {})
+		missing = [s for s in self.FORK_EXPORT_SUBPATHS if s not in exports]
+		self.assertEqual(
+			missing,
+			[],
+			f"@dokos: ui/package.json dropped the export subpaths {missing} — "
+			"`import ... from '@framework/ui/<Subpath>'` stops resolving in every app "
+			"that uses them. Rebuild the manifest from the fork's version plus the "
+			"upstream PR's own ui/package.json hunk.",
+		)
 
 	def test_manifest_keeps_the_one_space_indent(self):
 		# `.pre-commit-config.yaml` runs pretty-format-json with --no-sort-keys

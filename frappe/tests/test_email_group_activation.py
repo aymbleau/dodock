@@ -70,9 +70,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
 
 		group = make_email_group(f"_Test Activation Generic {frappe.generate_hash(length=8)}")
-		target = frappe.get_doc(
-			{"doctype": "Note", "title": f"LD07 {frappe.generate_hash(length=8)}"}
-		).insert()
+		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
 		contact = frappe.get_doc(
 			{
 				"doctype": "Contact",
@@ -135,9 +133,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 			return real_get_hooks(hook, *args, **kwargs)
 
 		group = make_email_group(f"_Test Activation Discovery {frappe.generate_hash(length=8)}")
-		target = frappe.get_doc(
-			{"doctype": "Note", "title": f"LD07 {frappe.generate_hash(length=8)}"}
-		).insert()
+		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
 		frappe.get_doc(
 			{
 				"doctype": "Contact",
@@ -212,9 +208,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 	def test_linked_contacts_reveal_custom_doctype_action(self):
 		from frappe.email.doctype.email_group.email_group_resolver import check_doctype_eligibility
 
-		target = frappe.get_doc(
-			{"doctype": "Role", "role_name": f"LD07 {frappe.generate_hash(length=8)}"}
-		).insert()
+		target = frappe.get_doc({"doctype": "Role", "role_name": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
 		self.assertEqual(
 			check_doctype_eligibility("Role", target.name),
 			{"eligible": False, "reason": "no_email_source"},

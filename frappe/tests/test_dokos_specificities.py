@@ -614,6 +614,11 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   rotate-ccw-clock and trash-2 -> trash and retired ~30 glyphs. An unresolved icon         Resolve)
   renders as an empty box: no error, and invisible in review because the fixture and
   the sprite are never read together.
+- Link-target DocTypes keep the lucide icons 724d39d772 chose for them (75-entry         -> desk_ui.py
+  manifest). Upstream's "fix icon names" series (#43634) re-exported Email Domain, Web    (TestDokosLinkTarget-
+  Form and Help Category wholesale: it swapped at-sign -> inbox and clipboard-list ->      DocTypeIcons; Help Category
+  pencil, and again dropped Help Category's links + make_attachments_public. The new       keys: TestDokosSelectGrant-
+  icons still resolve, so the sprite guard cannot see the swap.                            PortPreservesFixtures)
 - DocType / Report documentation links resolve to doc.dokos.io, or are absent.        -> desk_ui.py
   #43092 populated ~100 fixtures with docs.frappe.io URLs, 49 of them into the ERPNext    (TestDokosDocumentation-
   manual. list_view.js renders this as the "Need Help?" link on an empty list, so it       LinksPointAtDokos)
@@ -1770,6 +1775,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosLaunchpadDesktopIconTemplate,
+	TestDokosLinkTargetDocTypeIcons,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosReportDomainFilter,
@@ -1950,6 +1956,7 @@ __all__ = [
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
+	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",

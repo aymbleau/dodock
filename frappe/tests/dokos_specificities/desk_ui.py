@@ -8,6 +8,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -1971,6 +1972,122 @@ class TestDokosDocTypeIconsResolve(FrappeTestCase):
 			f"@dokos: these DocTypes name an icon missing from the lucide sprite: {unresolved}. "
 			"Regenerating icons.svg from a newer lucide release retires and renames symbols; "
 			"each rename needs an aliases.json entry or an updated DocType fixture.",
+		)
+
+
+class TestDokosLinkTargetDocTypeIcons(FrappeTestCase):
+	"""@dokos: Link-target DocTypes keep the lucide icons the fork chose for them.
+
+	724d39d772 ("give link-target doctypes lucide icons") set a validated bare lucide icon on
+	every DocType used as a Link target: the Link control renders it before the value. Upstream
+	later ran its own "fix icon names" series over the same fixtures with different choices.
+	Its ports (#43634 and siblings) arrive as whole-file snapshots that swap the fork's icons
+	(Email Domain ``at-sign`` -> ``inbox``, Web Form ``clipboard-list`` -> ``pencil``) and
+	take unrelated fork keys with them. Both icons still resolve, so
+	TestDokosDocTypeIconsResolve stays green. This manifest is what notices.
+
+	To change an icon on purpose, update the fixture and this manifest together.
+	"""
+
+	ICONS: ClassVar[dict[str, str]] = {
+		"Address": "map-pin-house",
+		"Archived Document": "archive",
+		"Assignment Rule": "user-check",
+		"Auto Repeat": "repeat",
+		"Auto Repeat Log": "repeat",
+		"Color": "palette",
+		"Communication": "messages-square",
+		"Connected App": "plug",
+		"Contact": "contact",
+		"Country": "globe",
+		"Country Zone": "map",
+		"Cover Page": "book-open",
+		"Currency": "currency",
+		"Custom HTML Block": "code",
+		"Dashboard": "layout-dashboard",
+		"Dashboard Chart": "chart-area",
+		"Dashboard Chart Source": "database",
+		"Data Import": "import",
+		"Data Retention Policy": "shield",
+		"Desktop Icon": "grid-2x2",
+		"Discussion Topic": "messages-square",
+		"DocType": "database",
+		"DocType Layout": "layout-template",
+		"Domain": "globe",
+		"DuckDB Sync": "database",
+		"Email Account": "inbox",
+		"Email Domain": "at-sign",
+		"Email Group": "mailbox",
+		"Email Template": "mail",
+		"File": "file",
+		"Form Tour": "map",
+		"Gender": "venus-and-mars",
+		"Google Calendar": "calendar",
+		"Google Contacts": "contact",
+		"Help Category": "list",
+		"Incoming Webhook URL": "webhook",
+		"Kanban Board": "square-kanban",
+		"Language": "languages",
+		"Letter Head": "type",
+		"Milestone Tracker": "flag",
+		"Module Def": "box",
+		"Module Onboarding": "graduation-cap",
+		"Module Profile": "box",
+		"Notification Type": "bell",
+		"Number Card": "square-sigma",
+		"OAuth Client": "key-round",
+		"Onboarding Step": "footprints",
+		"Package": "boxes",
+		"Page": "file",
+		"Personal Data Download Request": "download",
+		"Print Format": "printer",
+		"Print Style": "paintbrush",
+		"RQ Job": "list-todo",
+		"Recurrence Group": "repeat",
+		"Report": "sheet",
+		"Role": "shield-user",
+		"Role Profile": "shield-user",
+		"Salutation": "user",
+		"Scheduled Job Type": "clock",
+		"Scheduler Event": "calendar-clock",
+		"Server Script": "terminal",
+		"Tag": "tag",
+		"User": "user-round",
+		"User Type": "users",
+		"Web Form": "clipboard-list",
+		"Web Template": "layout-template",
+		"Webhook": "webhook",
+		"Website Sidebar": "panel-left",
+		"Website Slideshow": "images",
+		"Website Theme": "palette",
+		"Workflow Action Master": "flag",
+		"Workflow State": "circle-dot",
+		"Workflow Transition Tasks": "list-checks",
+		"Workspace": "layout-grid",
+		"Workspace Sidebar": "panel-left",
+	}
+
+	def test_link_target_icons_unchanged(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		current = {}
+		for path in app_path.glob("*/doctype/*/*.json"):
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			if fixture.get("name") in self.ICONS:
+				current[fixture["name"]] = fixture.get("icon")
+
+		drifted = {
+			name: (icon, current.get(name)) for name, icon in self.ICONS.items() if current.get(name) != icon
+		}
+		self.assertFalse(
+			drifted,
+			f"@dokos: these Link-target DocTypes lost the fork's icon (expected, found): {drifted}. "
+			"An upstream icon-rename port probably re-exported the fixture wholesale; restore the "
+			"fork value and check the file for other clobbered keys.",
 		)
 
 

@@ -4,7 +4,7 @@ import os
 import tempfile
 import uuid
 from io import BytesIO
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from pypdf import PdfWriter
@@ -14,6 +14,7 @@ from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.model.document import Document
 from frappe.translate import print_language
+from frappe.utils import scrub_urls  # @dokos
 from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
@@ -37,6 +38,9 @@ def download_multi_pdf(
 	"""
 	Calls _download_multi_pdf with the given parameters and returns the response
 	"""
+	if not (frappe.get_cached_value("User", frappe.session.user, "bulk_actions")):
+		frappe.throw(_("You are not allowed to perform bulk actions."), frappe.PermissionError)
+
 	return _download_multi_pdf(doctype, name, format, no_letterhead, letterhead, options)
 
 
@@ -52,6 +56,9 @@ def download_multi_pdf_async(
 	"""
 	Calls _download_multi_pdf with the given parameters in a background job, returns task ID
 	"""
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
+
 	task_id = str(uuid.uuid4())
 	if isinstance(doctype, dict):
 		doc_count = sum([len(doctype[dt]) for dt in doctype])
@@ -327,7 +334,7 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 		frappe.db.get_value(
 			"Letter Head",
 			letterhead or {"is_default": 1},
-			["content", "footer", "header_script", "footer_script"],
+			["content", "footer", "header_script", "footer_script", "custom_css"],
 			as_dict=True,
 		)
 		or {}
@@ -342,9 +349,11 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 	if letter_head.content:
 		header = render_template(letter_head.content, {"doc": context_doc})
 		header = str(BeautifulSoup(header, "html.parser"))
+		if letter_head.custom_css:
+			header += f"\n<style>\n{letter_head.custom_css}\n</style>\n"
+		rendered["header"] = header
 		if letter_head.header_script:
 			header += f"\n<script>\n{letter_head.header_script}\n</script>\n"
-		rendered["header"] = header
 
 	if letter_head.footer:
 		footer = render_template(letter_head.footer, {"doc": context_doc})
@@ -354,6 +363,65 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 		rendered["footer"] = footer
 
 	return rendered
+
+
+@frappe.whitelist()
+def letter_to_pdf(
+	html: str,
+	title: str,
+	letterhead: str | None = None,
+	attach: bool = False,
+	doctype: str | None = None,
+	docname: str | None = None,
+):  # @dokos
+	html = get_formatted_letter(title, html, letterhead)
+	pdf = get_pdf(html)
+
+	if attach:
+		try:
+			private_files = frappe.get_site_path("private", "files")
+			fname = os.path.join(private_files, f"{title}-{frappe.generate_hash(length=6)}.pdf")
+			with open(fname, "wb") as f:
+				f.write(pdf)
+
+			new_file = frappe.get_doc(
+				{
+					"doctype": "File",
+					"file_name": title,
+					"attached_to_doctype": doctype,
+					"attached_to_name": docname,
+					"is_private": 1,
+					"file_url": "/private/files/" + fname.split("/private/files/")[1],
+				}
+			)
+			new_file.insert()
+		except Exception:
+			frappe.log_error("Letter error", frappe.get_traceback())
+
+	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
+	frappe.local.response.filecontent = pdf
+	frappe.local.response.type = "pdf"
+
+
+def get_formatted_letter(title, message, letterhead=None):  # @dokos
+	no_letterhead = True
+
+	if letterhead:
+		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")
+		no_letterhead = False
+
+	rendered_letter = frappe.get_template("templates/letters/standard.html").render(
+		{
+			"content": message,
+			"title": title,
+			"letter_head": letter_head,
+			"no_letterhead": no_letterhead,
+		}
+	)
+
+	html = scrub_urls(rendered_letter)
+
+	return html
 
 
 @frappe.whitelist()
@@ -370,7 +438,12 @@ def print_by_server(
 	try:
 		import cups
 	except ImportError:
-		frappe.throw(_("You need to install pycups to use this feature!"))
+		frappe.throw(
+			_(
+				"""This feature can not be used as dependencies are missing.
+				Please contact your system manager to enable this by installing pycups!"""
+			)
+		)
 
 	file_path = None
 	try:
@@ -379,7 +452,13 @@ def print_by_server(
 		conn = cups.Connection()
 		output = PdfWriter()
 		output = frappe.get_print(
-			doctype, name, print_format, doc=doc, no_letterhead=no_letterhead, as_pdf=True, output=output
+			doctype,
+			name,
+			print_format,
+			doc=doc,
+			no_letterhead=no_letterhead,
+			as_pdf=True,
+			output=output,
 		)
 		with tempfile.NamedTemporaryFile(prefix="frappe-pdf-", suffix=".pdf", delete=False) as f:
 			file_path = f.name

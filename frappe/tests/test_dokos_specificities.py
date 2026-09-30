@@ -94,12 +94,13 @@ Desk UI
   transient `route_refresh_pending` flag), collapsing the condition to the single upstream
   guard and deleting `frappe.route_flags.replace_route = true` -> renames push a spurious
   history entry and POS routes away despite its opt-out. Restored both + why-comment.
-- The home breadcrumb is a desk-launcher toggle, not a link to /desk: `clear()` prepends     -> HERE (TestDokosBreadcrumbDeskLauncher)
-  a house icon (`.desk-icon`) and `setup_desk_icon_handler()` binds the delegated click that
-  opens `frappe.desktop_launcher` (launchpad.js). Upstream's `clear()` only empties the bar.
-  The workspace-rail port #40829 deleted both blocks but kept the
-  `this.setup_desk_icon_handler()` call in `update()` -> TypeError on every route change.
-  Restored; guarded as a pair so the call site cannot outlive its method again.
+- The home breadcrumb is a desk-launcher toggle, not a link to /desk: every page trail      -> HERE (TestDokosBreadcrumbDeskLauncher)
+  opens on a house crumb (`li.desk-icon`) that toggles `frappe.desktop_launcher`
+  (launchpad.js). The workspace-rail port #40829 deleted it but kept its call site ->
+  TypeError on every route change. The page-scoped breadcrumbs port #43248 (!11321) moved
+  rendering into `frappe.ui.Page.render_breadcrumbs()` and took upstream's breadcrumbs.js
+  verbatim -> the crumb silently vanished. Now `page.js` `get_desk_icon_breadcrumb()`,
+  prepended at paint time; cypress/integration/breadcrumbs.js excludes `.desk-icon`.
 - The desktop launchpad overlay (public/js/frappe/ui/desktop/desktop.js, fork-only) is the   -> HERE (TestDokosLaunchpad
   *second* consumer of the shared `desktop_icon` tile template, and reads its caption area          DesktopIconTemplate)
   positionally as `this.icon.get(0).children[1]`. Upstream owns the template but renders it

@@ -29,7 +29,8 @@
 	}
 
 	// style(page): Don't need to truncate more because of .ellipsis
-	.page-title .title-area .title-text {
+	// @dokos: the title is the last crumb since the page-scoped breadcrumbs (#43248); `.title-text` is gone
+	.page-title .title-area .es-breadcrumbs li:last-child .es-breadcrumbs__label {
 		max-width: 48vw;
 	}
 

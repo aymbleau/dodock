@@ -20,6 +20,9 @@
 		<a v-if="show_complete" @click.prevent="$emit('complete')">{{
 			__("Complete the record")
 		}}</a>
+		<a v-if="show_create_contact" @click.prevent="$emit('create-contact')">{{
+			__("Create a contact")
+		}}</a>
 	</div>
 </template>
 
@@ -49,8 +52,12 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		can_create_contact: {
+			type: Boolean,
+			default: false,
+		},
 	},
-	emits: ["toggle", "complete"],
+	emits: ["toggle", "complete", "create-contact"],
 	computed: {
 		selectable() {
 			return this.row.status === "admissible" && Boolean(this.row.canonical_email);
@@ -103,6 +110,13 @@ export default {
 		},
 		show_complete() {
 			return this.row.status === "no_email" && Boolean(this.row.contact);
+		},
+		show_create_contact() {
+			return (
+				this.can_create_contact &&
+				this.row.is_fallback &&
+				Boolean(this.row.email && this.row.reference_doctype && this.row.reference_name)
+			);
 		},
 	},
 };

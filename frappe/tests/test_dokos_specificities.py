@@ -60,11 +60,12 @@ Install-time setup
   sites, so replacing (rather than extending) the call leaves fresh sites with no
   Domain Settings — silently, since nothing raises. Origin: PR #41513.
 
-Contacts <-> Email Groups (fork-only card on the Contact form)
-- get_email_groups_for_contact / add_to_email_group / remove_from_email_group and the   -> HERE (TestDokosContactEmailGroupBinding)
-  EmailGroupsTable / EmailGroupCard classes in contact.js are fork-only (origin
-  dokos/dodock!9146) — upstream has no Email Groups card on Contact, so a verbatim
-  upstream port of contact.py or contact.js drops the whole feature silently.
+Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
+- get_email_groups_for_contact / add_to_email_group / remove_from_email_group are       -> HERE (TestDokosContactEmailGroupBinding)
+  fork-only (origin dokos/dodock!9146); the "Distribution lists" form-sidebar card
+  (email_group_dialog/access.js, dokos/dodock!11375) replaced the old contact.js card,
+  and contact.js keeps the legacy email_groups_section hidden. Upstream has none of it,
+  so a verbatim upstream port of contact.py or contact.js drops the feature silently.
 - Contact.validate() calls normalize_email_ids() BEFORE set_primary_email().            -> HERE (TestDokosContactEmailGroupBinding)
   The three endpoints compare Contact Email.email_id against Email Group Member.email
   verbatim and MariaDB ignores trailing spaces but not leading ones, so an untrimmed
@@ -4102,10 +4103,11 @@ class TestDokosAfterInstallUpdatesDomains(FrappeTestCase):
 class TestDokosContactEmailGroupBinding(FrappeTestCase):
 	"""@dokos: the Contact <-> Email Group binding, and the address normalisation it needs.
 
-	`get_email_groups_for_contact` / `add_to_email_group` / `remove_from_email_group` and the
-	`EmailGroupsTable` / `EmailGroupCard` classes in contact.js are fork-only (origin
-	dokos/dodock!9146) — upstream frappe has no Email Groups card on the Contact form, so an
-	upstream port of contact.py or contact.js drops them wholesale with nothing to notice.
+	`get_email_groups_for_contact` / `add_to_email_group` / `remove_from_email_group` are
+	fork-only (origin dokos/dodock!9146), and so is the "Distribution lists" form-sidebar card
+	(`email_group_dialog/access.js`, dokos/dodock!11375) that replaced the old contact.js
+	`EmailGroupsTable` card — upstream frappe has none of it, so an upstream port of contact.py
+	or contact.js drops them wholesale with nothing to notice.
 
 	The behaviour they depend on is address normalisation: the three endpoints compare
 	`Contact Email.email_id` against `Email Group Member.email` verbatim, and MariaDB ignores
@@ -4133,17 +4135,38 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 				"frappe.call — dropping it breaks the card at runtime, not at import.",
 			)
 
-	def test_contact_js_keeps_the_email_groups_card(self):
-		contact_js = Path(frappe.get_app_path("frappe")) / "contacts/doctype/contact/contact.js"
-		source = contact_js.read_text(encoding="utf-8")
+	def test_form_sidebar_keeps_the_distribution_lists_card(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		dialog_dir = app_path / "public/js/frappe/email/email_group_dialog"
+		access_js = (dialog_dir / "access.js").read_text(encoding="utf-8")
 
-		for symbol in ("class EmailGroupsTable", "class EmailGroupCard"):
+		self.assertIn(
+			'import "./access";',
+			(dialog_dir / "index.js").read_text(encoding="utf-8"),
+			"@dokos: email_group_dialog/index.js must import ./access, which wires the "
+			"Distribution lists sidebar card into every eligible form (dokos/dodock!11375).",
+		)
+		for symbol in (
+			"function render_card",
+			"function setup_form_access",
+			'"form-refresh"',
+			"email_group_resolver.check_doctype_eligibility",
+			"email_group_resolver.get_document_memberships",
+		):
 			self.assertIn(
 				symbol,
-				source,
-				f"@dokos: {symbol} is fork-only (dokos/dodock!9146) and carries no upstream "
-				"equivalent; a verbatim upstream contact.js drops the Email Groups card.",
+				access_js,
+				f"@dokos: access.js lost `{symbol}` — the Distribution lists form-sidebar card "
+				"(dokos/dodock!11375) has no upstream equivalent.",
 			)
+
+		contact_js = (app_path / "contacts/doctype/contact/contact.js").read_text(encoding="utf-8")
+		self.assertIn(
+			'frm.toggle_display("email_groups_section", false);',
+			contact_js,
+			"@dokos: contact.js must keep the legacy email_groups_section hidden now that the "
+			"Distribution lists sidebar card replaces it.",
+		)
 
 	def test_normalize_email_ids_runs_before_set_primary_email(self):
 		"""The ordering is the contract — `set_primary_email` no longer strips on its own."""

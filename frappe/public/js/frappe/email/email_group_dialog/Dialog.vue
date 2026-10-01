@@ -107,6 +107,22 @@ import CandidateRow from "./CandidateRow.vue";
 
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
+const GENERIC_EMAIL_PREFIXES = new Set([
+	"accueil",
+	"admin",
+	"administration",
+	"billing",
+	"compta",
+	"comptabilite",
+	"contact",
+	"facturation",
+	"info",
+	"sav",
+	"secretariat",
+	"service-client",
+	"serviceclient",
+	"support",
+]);
 
 // @dokos
 export default {
@@ -294,6 +310,17 @@ export default {
 							row.canonical_email === String(preselected_email).trim().toLowerCase(),
 					);
 					if (matching) this.checked = [matching.canonical_email];
+				} else {
+					this.checked = this.candidates
+						.filter(
+							(row) =>
+								row.is_fallback &&
+								row.status === "admissible" &&
+								GENERIC_EMAIL_PREFIXES.has(
+									row.email.split("@", 1)[0].toLowerCase(),
+								),
+						)
+						.map((row) => row.canonical_email);
 				}
 				this.list_info = {
 					nature: doc.email_group_type,

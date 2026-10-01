@@ -331,4 +331,5 @@ frappe.patches.v16_0.seed_sms_settings_allowed_roles
 # @dokos
 frappe.patches.dokos.v5_0.migrate_legacy_email_groups
 execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
+frappe.patches.dokos.v5_0.delete_communication_versions
 # @dokos

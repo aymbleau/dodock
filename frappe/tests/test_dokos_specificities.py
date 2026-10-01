@@ -39,6 +39,7 @@ DocType layout integrity (field_order — the other marker-less clobber)
 - Notification Settings keeps `default_calendar` (fed by the @dokos                     -> HERE (TestDokosNotificationSettingsDefaultCalendar)
   get_calendar_options endpoint); the desk bell reads it to choose which calendar
   doctype the Events panel lists — the fork ships several, upstream only "Event".
+  Its options come from frappe.views.calendar, not eval()'s completion value.
 - Notification.subject stays visible/mandatory for the fork's "External Collaboration   -> HERE (TestDokosNotificationExternalCollaboration)
   Tool" channel, and the Message section keeps its collapsible + document_type/event
   visibility rule (origin b9658f877d). PR #41513 pasted upstream's `['Email', 'Slack']`
@@ -359,6 +360,9 @@ Printing (NF525 fiscal print certification)
   Letter Head.custom_css to the rendered header. Origin: the letterhead tag-balancing
   backport (PR #43583, dokos/dodock!11334) resolved its conflict by pasting upstream's
   whole print_format.py and dropped all three.
+- letter_to_pdf (the @dokos views/letter.js endpoint) attaches through a File doc with     -> HERE (TestDokosLetterToPdfAttachment)
+  `content`, never by joining the caller's `title` into a filesystem path (`../` wrote
+  outside private/files), and checks write permission on the target document first.
 
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
@@ -677,6 +681,12 @@ CSV export (configurable quoting)
   inserting alongside it — UnicodeWriter.__init__'s `QUOTE_MAP.get(quoting)` call site
   survived, so every to_csv()/UnicodeWriter() call (including the fork's own translate.py
   export) raised NameError. Restored the dict + re-tagged.
+- The `Check` fieldtype reads "Case à cocher" in French in every fieldtype Select         -> dokos_specificities/
+  (dodock#112). controls/select.js translates options in the context of the field's         translations.py
+  parent DocType, so frappe/contextual_translations.py + fr.po carry a `Check` entry for      (TestDokosFieldtypeCheck
+  DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form         TranslatedAsCheckbox)
+  Field and Web Template Field. Without one, the lookup falls back to the context-free
+  "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
 
 DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
 - Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE
@@ -4011,6 +4021,26 @@ class TestDokosNotificationSettingsDefaultCalendar(FrappeTestCase):
 			"calls it to populate the `default_calendar` options.",
 		)
 
+	def test_events_view_reads_calendar_options_from_the_registry(self):
+		# An app's `doctype_calendar_js` hook is appended after the doctype's own
+		# <doctype>_calendar.js; when it doesn't end on an expression, eval()'s completion
+		# value is undefined (seen with vt_internal's Event calendar: TypeError on
+		# `get_events_method` at every desk load, and the notification panel never built).
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/notifications/notifications.js"
+		source = path.read_text(encoding="utf-8")
+		source = source[source.index("class EventsView") :]
+		self.assertIn(
+			"frappe.views.calendar[this.calendar]",
+			source,
+			"@dokos: EventsView must read the calendar options from frappe.views.calendar, "
+			"like calendar.js does — not from eval()'s return value.",
+		)
+		self.assertIsNone(
+			re.search(r"=\s*\(?[^;\n]*\beval\(", source),
+			"@dokos: EventsView must not assign eval(meta.__calendar_js)'s completion value — "
+			"it is undefined whenever a hooked calendar script ends on a statement.",
+		)
+
 
 class TestDokosNotificationLogBlockEditorStyles(FrappeTestCase):
 	"""The Notification Log form strips Quill styling off block-editor content.
@@ -5205,3 +5235,59 @@ class TestDokosPrintFormatLetterPort(FrappeTestCase):
 			"@dokos: Letter Head.custom_css must be appended to the rendered letterhead header.",
 		)
 		self.assertIn("<b>ACME</b></div>", header, "the rendered header must stay balanced (#43583)")
+
+
+class TestDokosLetterToPdfAttachment(FrappeTestCase):
+	"""@dokos letter_to_pdf (views/letter.js "Attach to document") must not trust its inputs.
+
+	It used to join the caller's ``title`` into a filesystem path and write the PDF there
+	before creating the File, so ``../`` in the title wrote outside private/files; and it
+	attached to any ``doctype``/``docname`` without checking the caller could edit it.
+	"""
+
+	def setUp(self):
+		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def _letter_to_pdf(self, title):
+		from io import BytesIO
+		from unittest.mock import patch
+
+		from pypdf import PdfWriter
+
+		from frappe.utils.print_format import letter_to_pdf
+
+		writer, pdf = PdfWriter(), BytesIO()
+		writer.add_blank_page(width=72, height=72)
+		writer.write(pdf)
+		with patch("frappe.utils.print_format.get_pdf", return_value=pdf.getvalue()):
+			letter_to_pdf("<p>Hello</p>", title, attach=True, doctype="ToDo", docname=self.todo.name)
+
+	def _attachments(self):
+		return frappe.get_all(
+			"File",
+			filters={"attached_to_doctype": "ToDo", "attached_to_name": self.todo.name},
+			fields=["name", "file_url"],
+		)
+
+	def test_title_cannot_escape_private_files(self):
+		self._letter_to_pdf("../../../dokos-letter-guard")
+
+		files = self._attachments()
+		self.assertEqual(len(files), 1)
+		file_url = files[0].file_url
+		self.assertTrue(file_url.startswith("/private/files/"), file_url)
+		self.assertNotIn("/", file_url.removeprefix("/private/files/"), file_url)
+
+		private_files = os.path.realpath(frappe.get_site_path("private", "files"))
+		written = os.path.realpath(frappe.get_doc("File", files[0].name).get_full_path())
+		self.assertEqual(os.path.dirname(written), private_files)
+
+	def test_attaching_requires_write_permission_on_the_target(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			self._letter_to_pdf("Dokos letter guard")
+		frappe.set_user("Administrator")
+		self.assertEqual(self._attachments(), [])

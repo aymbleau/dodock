@@ -2,6 +2,7 @@
 // License: MIT. See LICENSE
 
 import { createApp } from "vue";
+import "./access";
 import EmailGroupDialog from "./Dialog.vue";
 
 frappe.provide("frappe.email_group_dialog");

@@ -2240,3 +2240,36 @@ class TestDokosSidebarAlwaysResolvesAShell(FrappeTestCase):
 			"(it has been stripped by ft-pr-39927 and ft-pr-42903 already). Without it the next "
 			"refactor has nothing telling it the arms are load-bearing.",
 		)
+
+
+class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
+	"""@dokos: the hover preview must be rebuilt when its element points at another document.
+
+	A form reuses its Link inputs and its Connections badges across documents and updates
+	them without a ``change`` event. Upstream only rebuilt the cached popover on ``change``,
+	so after navigating, the badge or field kept previewing the previous document
+	(frappe/frappe#43738). This guard reads the JS on disk until upstream ships a fix.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/link_preview.js"
+		cls.source = path.read_text(encoding="utf-8")
+
+	def test_popover_is_keyed_on_the_previewed_name(self):
+		self.assertIn(
+			"this.popover?.previewed_name !== this.name",
+			self.source,
+			"@dokos: LinkPreview no longer rebuilds a cached popover when its element now points "
+			"at another document — the Connections badge shows the previous payment again.",
+		)
+		self.assertIn("this.popover.previewed_name = previewed_name", self.source)
+
+	def test_upstream_change_flag_not_resurrected(self):
+		self.assertNotIn(
+			"this.new_popover",
+			self.source,
+			"@dokos: upstream's change-event flag reappeared in link_preview.js; it misses "
+			"programmatic value changes and adds a change listener on every hover.",
+		)

@@ -692,6 +692,21 @@ export function createFlowStore(client, options = {}) {
 			heldBySession.set(sid, [...(heldBySession.get(sid) ?? []), held]);
 			return true;
 		}
+		// A run going, or about to start with a message still on its way, holds the next
+		// message in the queue until it ends, or until the user steers it in. Its files go
+		// up first, so the queue holds only ids and outlives a reload.
+		const busy = () => state.conversation.running || state.conversation.sending.length > 0;
+		if (!state.sessionId || !busy()) return sendNow(message, attachments);
+		const sid = state.sessionId;
+		const afterSeq = state.conversation.latestSeq;
+		const staged = await stageAttachments(sid, attachments);
+		if (!staged) return false;
+		if (state.sessionId !== sid) {
+			// the user moved on while the files went up: it waits with its own session
+			const held = { message, attachments: staged.attachments, afterSeq };
+			heldBySession.set(sid, [...(heldBySession.get(sid) ?? []), held]);
+			return true;
+		}
 		// the run may have ended while the files went up: if on its own, the message goes now,
 		// unless others wait ahead of it; after a stop, it waits with them
 		if (!busy() && !state.queued.length && ranItsCourse(lastRunEnd))
@@ -797,27 +812,6 @@ export function createFlowStore(client, options = {}) {
 	function unsteer(steered) {
 		const at = state.conversation.steering.indexOf(steered);
 		if (at >= 0) state.conversation.steering.splice(at, 1);
-	}
-
-	function unsend(pending) {
-		const at = state.conversation.sending.indexOf(pending);
-		if (at >= 0) state.conversation.sending.splice(at, 1);
-	}
-
-	// the composer's queue strip; `attachmentIds` is what the server's echo is matched on
-	function queueMessage(message, attachments, attachmentIds = []) {
-		const item = {
-			text: normalizeSkillCommand(message) ?? message,
-			attachmentIds,
-			label: message || `${attachments.length} attachment(s)`,
-		};
-		state.queued.push(item);
-		return item;
-	}
-
-	function unqueue(item) {
-		const at = item ? state.queued.indexOf(item) : -1;
-		if (at >= 0) state.queued.splice(at, 1);
 	}
 
 	function unsend(pending) {

@@ -610,6 +610,55 @@ test("the queue steers or takes back a waiting message", async (t) => {
 	assert.ok(button("Send"));
 });
 
+test("the queue steers or takes back a waiting message", async (t) => {
+	const calls = [];
+	const flow = {
+		options: { requireCwd: false, maxAttachments: 10, skillsEnabled: false },
+		state: reactive({
+			prefs: { mode: "ask" },
+			sessionId: "s1",
+			session: null,
+			models: [],
+			codeRefs: [],
+			queued: [{ key: "q1", label: "Also check this" }],
+			skills: [],
+			conversation: { running: true },
+			draft: null,
+		}),
+		sendQueued: (item) => calls.push(["send", item.key]),
+		removeQueued: (item) => calls.push(["remove", item.key]),
+	};
+	const { el } = mount(t, Composer, { commands: [], mentions: false }, flow);
+	const button = (text) =>
+		[...el.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
+	assert.match(el.textContent, /Queued\s*Also check this/);
+	assert.ok(button("Steer").querySelector("[data-stub=FeatherIcon][name=corner-down-left]"));
+
+	const box = el.querySelector("fieldset textarea");
+	button("Steer").click();
+	assert.equal(document.activeElement, box); // back to typing
+	button("Steer").focus();
+	el.querySelector("button[title='Remove from queue']").click();
+	assert.equal(document.activeElement, box);
+	assert.deepEqual(calls, [
+		["send", "q1"],
+		["remove", "q1"],
+	]);
+
+	// a compaction takes no steering: the message can only be taken back
+	flow.state.conversation.compacting = true;
+	await nextTick();
+	assert.equal(button("Steer"), undefined);
+	assert.ok(el.querySelector("button[title='Remove from queue']"));
+	flow.state.conversation.compacting = false;
+
+	// no run to steer into: the same button sends it as the next turn
+	flow.state.conversation.running = false;
+	await nextTick();
+	assert.equal(button("Steer"), undefined);
+	assert.ok(button("Send"));
+});
+
 test("the composer takes a host's placeholder and approval-mode copy", async (t) => {
 	const flow = {
 		options: { requireCwd: false, maxAttachments: 10, skillsEnabled: false },

@@ -1070,6 +1070,17 @@ function dropQueued(item) {
 	box.value?.focus();
 }
 
+// the queue's buttons hand the cursor back to the box
+function steerQueued(item) {
+	flow.sendQueued(item);
+	box.value?.focus();
+}
+
+function dropQueued(item) {
+	flow.removeQueued(item);
+	box.value?.focus();
+}
+
 function chooseMode(mode) {
 	modeMenu.value = false;
 	flow.setMode(mode);

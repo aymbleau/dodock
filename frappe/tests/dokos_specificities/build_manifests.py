@@ -94,6 +94,12 @@ class TestDokosPackageJson(FrappeTestCase):
 	Only the ``frappe-datatable`` 1.21.1 -> 1.21.2 bump plus its ``yarn.lock`` entry was the
 	PR's own change; package.json alone was clobbered, and the range-floor guard added for the
 	ninth recurrence caught the ``@popperjs/core`` / ``qz-tray`` / ``highlight.js`` floors.
+
+	Eleventh recurrence — the kanban v2 feature port #41412: not a build-tooling PR at all, so
+	any port that adds a frontend dependency arrives pre-clobbered too. Only adding
+	``@atlaskit/pragmatic-drag-and-drop`` (+ its three transitive ``yarn.lock`` entries) was
+	the PR's own change; package.json *and* yarn.lock (``@babel/parser`` 7.29.7 -> 7.23.4,
+	``@babel/types`` dropped) were otherwise clobbered.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

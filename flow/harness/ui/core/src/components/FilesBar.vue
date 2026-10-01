@@ -327,6 +327,12 @@ function activateRow(row) {
 	else collapsedDirs.add(row.path);
 }
 
+function activateRow(row) {
+	if (row.type === "file") return flow.openFile(row.path);
+	if (collapsedDirs.has(row.path)) collapsedDirs.delete(row.path);
+	else collapsedDirs.add(row.path);
+}
+
 const clampWidth = (w) => Math.min(400, Math.max(160, w));
 const width = ref(clampWidth(flow.state.prefs.explorerWidth ?? 220));
 const resizing = ref(false); // a drag must track the pointer, not the width transition

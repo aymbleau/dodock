@@ -22,8 +22,8 @@ class EmailGroup(Document):
 		add_query_parameters: DF.Check
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
-		default_legal_basis: DF.Link
-		email_group_type: DF.Link
+		default_legal_basis: DF.Literal["Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"]
+		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
 		membership_mode: DF.Literal["Static", "Dynamic"]

@@ -64,7 +64,6 @@ class TestEmailGroupMemberSource(IntegrationTestCase):
 				"contact_discovery": "None",
 				"selection_mode": "Direct Email",
 				"generic_email_field": "email",
-				# @dokos
 				"responsible_user": "Administrator",
 			}
 		).insert()

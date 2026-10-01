@@ -59,7 +59,7 @@ class EmailGroupMemberSource(Document):
 				frappe.throw(_("A legacy origin cannot reference a source."))
 
 	def _get_origin_key(self):
-		if self.origin_type == "Manual":
+		if self.origin_type == "Manual" and not self.reference_doctype:
 			return "manual"
 		return "|".join(
 			[

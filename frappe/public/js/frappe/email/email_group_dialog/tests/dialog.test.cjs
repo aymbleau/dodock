@@ -180,6 +180,28 @@ test("a generic address can create a linked contact and preselect its refreshed 
   assert.deepEqual(vm.checked, ["generic@example.com"]);
 });
 
+test("common generic addresses are selected by default", async () => {
+  frappe.xcall = async () => ({
+    results: [
+      {
+        ...candidate("Generic"),
+        email: "contact@example.com",
+        canonical_email: "contact@example.com",
+        is_fallback: true,
+      },
+      {
+        ...candidate("Named"),
+        email: "camille@example.com",
+        canonical_email: "camille@example.com",
+        is_fallback: true,
+      },
+    ],
+  });
+  const vm = component();
+  await vm.load_preview("First list");
+  assert.deepEqual(vm.checked, ["contact@example.com"]);
+});
+
 test("completing a contact preserves the current addition context", () => {
   let context;
   const vm = component({

@@ -11,17 +11,17 @@ class DialogOpener {
 	show({ doctype, docname, docnames, on_added, email_group, selection_mode } = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
-			frappe.msgprint(__("A document is required to add people to a distribution list."));
+			frappe.msgprint(__("A document is required to add people to a mailing list."));
 			return;
 		}
 
 		let vm;
 		const dialog = new frappe.ui.Dialog({
-			title: __("Add to a distribution list"),
+			title: __("Add to a mailing list"),
 			fields: [
 				{
 					fieldname: "email_group",
-					label: __("Distribution list"),
+					label: __("Mailing list"),
 					fieldtype: "Link",
 					options: "Email Group",
 					reqd: 1,
@@ -75,7 +75,7 @@ class DialogOpener {
 		} catch (error) {
 			app.unmount();
 			frappe.msgprint({
-				message: __("Unable to open the distribution list dialog. Please try again."),
+				message: __("Unable to open the mailing list dialog. Please try again."),
 				indicator: "red",
 			});
 			throw error;
@@ -93,7 +93,7 @@ frappe.email_group_dialog = new DialogOpener();
 // @dokos
 function open_create_list(parent_dialog) {
 	const create_dialog = new frappe.ui.Dialog({
-		title: __("Create a distribution list"),
+		title: __("Create a mailing list"),
 		fields: [
 			{
 				fieldname: "title",
@@ -136,7 +136,7 @@ function open_create_list(parent_dialog) {
 				.catch(() => {
 					create_dialog.get_primary_btn().prop("disabled", false);
 					frappe.msgprint({
-						message: __("Unable to create the distribution list. Please try again."),
+						message: __("Unable to create the mailing list. Please try again."),
 						indicator: "red",
 					});
 				});
@@ -161,6 +161,6 @@ function open_create_contact(row, after_insert) {
 				},
 			],
 		},
-		true
+		true,
 	);
 }

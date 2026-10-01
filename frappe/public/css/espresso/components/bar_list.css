@@ -117,7 +117,7 @@
 .es-bar-list__tick {
     position: absolute;
     top: 4px;
-    /*!rtl:ignore*/
+    /*!rtl:ignore:bar-list-tick*/
     transform: translateX(-50%);
     font-size: var(--text-xs);
     color: var(--ink-gray-5);
@@ -131,7 +131,7 @@
 }
 
 .es-bar-list__tick:dir(rtl) {
-    /*!rtl:ignore*/
+    /*!rtl:ignore:bar-list-tick-rtl*/
     transform: translateX(50%);
 }
 

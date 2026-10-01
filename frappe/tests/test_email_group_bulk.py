@@ -126,6 +126,41 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			frappe.get_list("Email Group Member", filters={"email_group": self.group.name}, pluck="email"),
 			["allowed.bulk@example.com"],
 		)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "allowed.bulk@example.com"}
+			),
+		)
+		self.assertEqual({source.reference_name for source in member.sources}, {allowed.name})
+
+	def test_generic_fallback_keeps_its_document_reference(self):
+		note = frappe.get_doc(
+			{
+				"doctype": "Note",
+				"title": f"Bulk {frappe.generate_hash(length=8)}",
+				"content": "fallback.bulk@example.com",
+			}
+		).insert()
+		refs = self.references(note)
+		result = add_candidate_selection(
+			refs,
+			self.group.name,
+			["fallback.bulk@example.com"],
+			generic_email_field="content",
+			allow_generic_fallback=True,
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "fallback.bulk@example.com"}
+			),
+		)
+		self.assertEqual(member.sources[0].reference_doctype, "Note")
+		self.assertEqual(member.sources[0].reference_name, note.name)
+		self.assertIsNone(member.sources[0].contact)
+		self.assertEqual(member.sources[0].origin_type, "Generic")
 
 	def test_unsubscribe_after_preview_and_exclusion_reasons_are_preserved(self):
 		first, second = self.contact("opposed.bulk@example.com"), self.contact("opposed.bulk@example.com")

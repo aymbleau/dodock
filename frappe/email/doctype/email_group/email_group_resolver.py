@@ -621,7 +621,28 @@ def add_candidate_selection(
 			continue
 		seen.add(canonical)
 		if canonical in admissible:
-			emails_to_add.append(admissible[canonical])
+			candidates = [
+				candidate
+				for candidate in resolved["results"]
+				if candidate.get("canonical_email") == canonical
+				and candidate["status"] in ("admissible", "duplicate")
+				and candidate.get("reason") in (None, "duplicate_in_batch")
+			]
+			candidates_to_add.append(
+				{
+					"email": candidates[0]["email"],
+					"origins": [
+						{
+							"origin_type": "Generic" if candidate.get("is_fallback") else "Manual",
+							"reference_doctype": candidate.get("reference_doctype"),
+							"reference_name": candidate.get("reference_name"),
+							"contact": candidate.get("contact"),
+							"user": candidate.get("user"),
+						}
+						for candidate in candidates
+					],
+				}
+			)
 		else:
 			skipped.append(skip_selection_entry(resolved["results"], canonical))
 	for email in invalid:

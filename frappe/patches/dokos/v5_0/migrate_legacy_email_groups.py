@@ -30,7 +30,7 @@ def execute():
 		"Migrated legacy email groups: "
 		f"{len(legacy_groups)} group(s) qualified, "
 		f"{result['members']} member(s) migrated, "
-		f"{result['duplicates']} duplicate(s) merged, "
+		f"{result['duplicates']} duplicate(s) retained for review, "
 		f"{result['oppositions']} opposition(s) created, "
 		f"{result['anomalies']} anomaly/anomalies retained."
 	)
@@ -39,6 +39,11 @@ def execute():
 		frappe.log_error(
 			message="\n".join(result["anomaly_samples"]),
 			title=f"Legacy email group migration retained {result['anomalies']} invalid address(es)",
+		)
+	if result["duplicates"]:
+		frappe.log_error(
+			message="\n".join(result["duplicate_samples"]),
+			title=f"Legacy email group migration requires review of {result['duplicates']} duplicate(s)",
 		)
 
 
@@ -81,6 +86,7 @@ def qualify_legacy_groups() -> list[str]:
 def migrate_legacy_members(email_groups: list[str]) -> dict:
 	result = Counter(members=0, duplicates=0, oppositions=0, anomalies=0)
 	result["anomaly_samples"] = []
+	result["duplicate_samples"] = []
 	if not email_groups:
 		return result
 
@@ -106,9 +112,14 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 			)
 
 			if survivor:
-				merge_member(survivor, row)
+				retain_duplicate_member(row)
 				result["duplicates"] += 1
-				member_name = survivor
+				if len(result["duplicate_samples"]) < ANOMALY_SAMPLE_SIZE:
+					result["duplicate_samples"].append(
+						f"Email Group {row.email_group}, canonical email {canonical_email}: "
+						f"members {survivor} and {row.name} require arbitration"
+					)
+				member_name = row.name
 			else:
 				member_name = row.name
 				migrate_member(row, canonical_email)
@@ -147,13 +158,14 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 
 # @dokos
 def is_legacy_member(row) -> bool:
-	return bool(
-		row.legal_basis_source == LEGACY_LEGAL_BASIS_SOURCE
-		or not row.canonical_email
-		or not row.legal_basis
-		or not row.legal_basis_source
-		or not row.membership_status
-	)
+	if not row.canonical_email:
+		return not (
+			row.membership_status == "Inactive"
+			and row.legal_basis
+			and row.legal_basis_source
+			and frappe.db.exists("Email Group Member Source", {"parent": row.name})
+		)
+	return bool(not row.legal_basis or not row.legal_basis_source or not row.membership_status)
 
 
 # @dokos
@@ -200,32 +212,27 @@ def migrate_member(row, canonical_email):
 
 
 # @dokos
-def merge_member(survivor_name, duplicate):
-	copy_sources(duplicate.name, survivor_name)
-	ensure_legacy_sources(survivor_name, duplicate.contact, duplicate.user)
-
-	survivor = frappe.db.get_value(
+def retain_duplicate_member(row):
+	ensure_legacy_sources(row.name, row.contact, row.user)
+	frappe.db.set_value(
 		"Email Group Member",
-		survivor_name,
-		("unsubscribed", "contact", "user", "legal_basis", "legal_basis_recorded_on", "legal_basis_source"),
-		as_dict=True,
+		row.name,
+		{
+			"email": (row.email or "").strip(),
+			"canonical_email": None,
+			"legal_basis": row.legal_basis or LEGACY_LEGAL_BASIS,
+			"legal_basis_recorded_on": row.legal_basis_recorded_on or now_datetime(),
+			"legal_basis_source": row.legal_basis_source or LEGACY_LEGAL_BASIS_SOURCE,
+			"membership_status": "Inactive",
+		},
+		update_modified=False,
 	)
-	updates = {
-		"unsubscribed": int(bool(survivor.unsubscribed or duplicate.unsubscribed)),
-		"contact": survivor.contact or duplicate.contact,
-		"user": survivor.user or duplicate.user,
-		"legal_basis": survivor.legal_basis or duplicate.legal_basis or LEGACY_LEGAL_BASIS,
-		"legal_basis_recorded_on": survivor.legal_basis_recorded_on
-		or duplicate.legal_basis_recorded_on
-		or now_datetime(),
-		"legal_basis_source": survivor.legal_basis_source
-		or duplicate.legal_basis_source
-		or LEGACY_LEGAL_BASIS_SOURCE,
-		"membership_status": "Active",
-	}
-	frappe.db.set_value("Email Group Member", survivor_name, updates, update_modified=False)
-	frappe.db.delete("Email Group Member Source", {"parent": duplicate.name})
-	frappe.db.delete("Email Group Member", {"name": duplicate.name})
+	frappe.db.set_value(
+		"Email Group Member Source",
+		{"parent": row.name},
+		{"active": 0, "ended_on": now_datetime()},
+		update_modified=False,
+	)
 
 
 # @dokos
@@ -250,26 +257,6 @@ def ensure_legacy_sources(member_name, contact=None, user=None):
 				"active": 1,
 			},
 		)
-
-
-# @dokos
-def copy_sources(source_member, target_member):
-	for source in frappe.get_all(
-		"Email Group Member Source",
-		filters={"parent": source_member},
-		fields=[
-			"origin_type",
-			"source",
-			"reference_doctype",
-			"reference_name",
-			"contact",
-			"user",
-			"active",
-			"started_on",
-			"ended_on",
-		],
-	):
-		insert_source_if_missing(target_member, source)
 
 
 # @dokos

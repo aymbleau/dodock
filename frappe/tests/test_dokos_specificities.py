@@ -970,13 +970,15 @@ List row activity (comment-count icon/highlight)
   distinction is just silently gone since the variables look "still there" to a marker grep.
   Restored the class attribute + icon read; re-tagged. No runtime Python test can see
   rendered list-row HTML, so this is guarded by the inline markers only.
-- The `seen` flag behind that indicator lives in the parent's `_comments` cache: each      -> HERE (TestDokosCommentCacheSeenFlag)
+- The `seen` flag behind that indicator lives in the parent's `_comments` cache: each      -> communication.py (TestDokosCommentCacheSeenFlag)
   entry is `{"name", "seen"}` and update_comment_in_doc rewrites a known entry when `seen`
   flips (Communication.on_update, inbox read/unread); load._mark_all_comms_as_seen reads it
   too. #42927 cut entries to `{"name"}`, skipped already-cached entries and stopped returning
   `_comments` from list queries -> indicator permanently off (Mode B). Restored on top of the
   port's no-blob intent: list rows get a derived `_has_unseen_communications`
   (frappe.model.utils.has_unseen_communications, both query engines) and list_view.js reads it.
+  The db_query import of the helper looks unused to an upstream eye: the import-cleanup port
+  #43684 dropped it (Mode A, NameError on every with_comment_count list); re-tagged `# @dokos`.
 - Notification.preview_message previews the Email Template body when `email_template` is  -> HERE (TestDokosNotificationPreviewUsesEmailTemplate)
   set, like sending does (origin 51b9d230f58). The #42927 port dropped the branch while
   resolving its hunk (Mode B); restored + tagged.

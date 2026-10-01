@@ -3,6 +3,21 @@
 
 frappe.ui.form.on("Email Group", {
 	refresh: function (frm) {
+		const types = ["Service", "Marketing"];
+		const def_legal_basis = [
+			"Consent (Opt-In)",
+			"Legitimate Interest",
+			"Contractual Necessity",
+		];
+
+		if (frm.doc.email_group_type === "Legacy") {
+			types.push("Legacy");
+			def_legal_basis.push("Legacy - Undocumented");
+		}
+
+		frm.set_df_property("email_group_type", "options", types.join("\n"));
+		frm.set_df_property("default_legal_basis", "options", def_legal_basis.join("\n"));
+
 		if (!frm.is_new()) {
 			frm.add_custom_button(
 				__("Add Subscribers"),
@@ -27,10 +42,10 @@ frappe.ui.form.on("Email Group", {
 							});
 						},
 						__("Add Subscribers"),
-						__("Add")
+						__("Add"),
 					);
 				},
-				__("Action")
+				__("Action"),
 			);
 
 			if (frm.doc.import_doctype) {
@@ -49,7 +64,7 @@ frappe.ui.form.on("Email Group", {
 							},
 						});
 					},
-					__("Action")
+					__("Action"),
 				);
 			}
 		}
@@ -59,7 +74,7 @@ frappe.ui.form.on("Email Group", {
 				__("Auto-update is enabled: members are re-imported daily from {0}.", [
 					__(frm.doc.import_doctype),
 				]),
-				"blue"
+				"blue",
 			);
 		}
 
@@ -128,7 +143,7 @@ frappe.ui.form.on("Email Group", {
 				frm.set_df_property(
 					"add_query_parameters",
 					"description",
-					`${__("Preview:")} ${r.message}`
+					`${__("Preview:")} ${r.message}`,
 				);
 			});
 		} else {

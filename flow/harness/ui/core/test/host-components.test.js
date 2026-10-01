@@ -17,6 +17,15 @@ for (const name of [
 	globalThis[name] = dom.window[name];
 }
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+// jsdom lacks the inert property that browsers reflect onto the attribute
+Object.defineProperty(dom.window.HTMLElement.prototype, "inert", {
+	get() {
+		return this.hasAttribute("inert");
+	},
+	set(value) {
+		this.toggleAttribute("inert", !!value);
+	},
+});
 globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
 const { createApp, h, nextTick, reactive } = await import("vue");
 const { loadComponent } = await import("./helpers/components.js");
@@ -1676,52 +1685,26 @@ test("the workspace panel draws a sub-agent's tab itself and takes the host's me
 	assert.ok(el.querySelector("[data-host='empty']"));
 });
 
-test("the workspace panel draws a sub-agent's tab itself and takes the host's menu, view and empty state", async (t) => {
-	const conversation = subagentConversation();
+test("a closed workspace panel is inert, so its hidden buttons can't take focus", async (t) => {
 	const workspace = reactive({
-		open: true,
+		open: false,
 		maximized: false,
 		view: null,
-		active: "c1",
-		tabs: [{ kind: "subagent", path: "c1", name: "Sub-agent: beans" }],
+		active: null,
+		tabs: [],
 	});
 	const flow = {
 		options: {},
-		state: reactive({ sessionId: "s1", loading: false, conversation, workspace, prefs: {} }),
+		state: reactive({ sessionId: "s1", loading: false, workspace, prefs: {} }),
 	};
-	const panel = {
-		render: () =>
-			h(WorkspacePanel, null, {
-				actions: () => h("button", { "data-host": "add" }, "+"),
-				view: ({ tab }) => h("div", { "data-host": "view" }, tab?.path ?? "no tab"),
-				empty: () => h("p", { "data-host": "empty" }, "Nothing open"),
-			}),
-	};
-	const { el } = mount(t, panel, {}, flow);
+	const { el } = mount(t, WorkspacePanel, {}, flow);
 	await nextTick();
-	assert.ok(el.querySelector("[role='tab']").textContent.includes("Sub-agent: beans"));
-	assert.ok(el.querySelector("[data-host='add']"));
-	assert.ok(el.textContent.includes("count")); // the child's task bubble: the panel draws the thread
-	assert.equal(el.querySelector("[data-host='view']"), null);
+	const aside = el.querySelector("aside");
+	assert.ok(aside.hasAttribute("inert"));
 
-	workspace.tabs.push({ kind: "editor", path: "beans.txt", name: "beans.txt" });
-	workspace.active = "beans.txt";
+	workspace.open = true;
 	await nextTick();
-	assert.equal(el.querySelector("[data-host='view']").textContent, "beans.txt");
-	assert.ok(!el.textContent.includes("count")); // the thread left with its tab
-
-	workspace.tabs.splice(0);
-	workspace.active = null;
-	workspace.view = "files"; // a view with no tab yet stands in for one
-	await nextTick();
-	assert.equal(el.querySelector("[data-host='view']").textContent, "no tab");
-	assert.ok(el.querySelector("[role='tab']").textContent.includes("Files"));
-
-	workspace.view = null;
-	await nextTick();
-	assert.equal(el.querySelector("[role='tab']"), null);
-	assert.equal(el.querySelector("[data-host='add']"), null);
-	assert.ok(el.querySelector("[data-host='empty']"));
+	assert.ok(!aside.hasAttribute("inert"));
 });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));

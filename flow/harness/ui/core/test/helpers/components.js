@@ -94,6 +94,8 @@ const components = new Set([
 	"SubagentView.vue",
 	"TranscriptDialog.vue",
 	"WorkspacePanel.vue",
+	"FilesBar.vue",
+	"FileTree.vue",
 ]);
 const compiled = new Map();
 

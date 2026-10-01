@@ -38,6 +38,7 @@ app_include_css = [
 app_include_icons = [
 	"/assets/frappe/icons/lucide/icons.svg",
 	"/assets/frappe/icons/desktop_icons/alphabets.svg",
+	"/assets/frappe/icons/module-icons.svg",
 ]
 
 doctype_js = {

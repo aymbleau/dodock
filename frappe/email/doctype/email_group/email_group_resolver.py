@@ -608,13 +608,13 @@ def add_candidate_selection(
 		allow_generic_fallback=allow_generic_fallback,
 	)
 	admissible = {
-		candidate["canonical_email"]: candidate["email"]
+		candidate["canonical_email"]
 		for candidate in resolved["results"]
 		if candidate["status"] == "admissible"
 	}
 	requested, invalid = normalize_selection(selection)
 	seen: set[str] = set()
-	emails_to_add = []
+	candidates_to_add = []
 	skipped = []
 	for canonical in requested:
 		if canonical in seen:
@@ -656,7 +656,9 @@ def add_candidate_selection(
 			}
 		)
 
-	added = add_members(email_group, emails_to_add, legal_basis=legal_basis) if emails_to_add else None
+	added = (
+		add_members(email_group, candidates_to_add, legal_basis=legal_basis) if candidates_to_add else None
+	)
 	results = (added["results"] if added else []) + skipped
 	counts = Counter(result["status"] for result in results)
 	return {

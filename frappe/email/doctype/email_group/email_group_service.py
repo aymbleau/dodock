@@ -26,8 +26,6 @@ def add_members(
 	# @dokos
 	origin = prepare_origin(origin or {"origin_type": "Manual", "active": 1})
 	validate_origin_permission(group.name, origin)
-	if legal_basis and not frappe.db.get_value("Email Legal Basis", legal_basis, "enabled"):
-		frappe.throw(_("The legal basis must be enabled."))
 	results = []
 
 	for candidate in candidates:
@@ -427,7 +425,7 @@ def validate_origin_permission(email_group: str, origin: dict[str, Any]):
 	if source := origin.get("source"):
 		frappe.has_permission("Email Group Source", "read", doc=source, throw=True)
 		if frappe.db.get_value("Email Group Source", source, "email_group") != email_group:
-			frappe.throw(_("The source must belong to the target distribution list."))
+			frappe.throw(_("The source must belong to the target mailing list."))
 	if reference_doctype := origin.get("reference_doctype"):
 		reference_name = origin.get("reference_name")
 		if not reference_name:
@@ -441,7 +439,7 @@ def check_opposition_target_permission(scope, email_group, email_group_type, *, 
 	if scope == "List" and email_group:
 		frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
 	elif scope == "Type" and email_group_type:
-		frappe.has_permission("Email Group Type", "write", doc=email_group_type, throw=True)
+		frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
 
 
 # @dokos

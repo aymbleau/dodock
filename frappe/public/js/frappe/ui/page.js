@@ -80,7 +80,7 @@ frappe.ui.Page = class Page {
 			frappe.app.awesome_bar = awesome_bar;
 			frappe.search.utils.make_function_searchable(
 				frappe.utils.generate_tracking_url,
-				__("Generate Tracking URL")
+				__("Generate Tracking URL"),
 			);
 			if (frappe.model.can_read("RQ Job")) {
 				frappe.search.utils.make_function_searchable(function () {
@@ -120,7 +120,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-main-section"></div>\
 						<div class="layout-footer hide"></div>\
 					</div>\
-				</div>'
+				</div>',
 			);
 		} else {
 			this.add_view(
@@ -133,7 +133,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-footer hide"></div>
 					</div>
 				</div>
-			`
+			`,
 			);
 
 			if (this.sidebar_position === "Right") {
@@ -244,7 +244,7 @@ frappe.ui.Page = class Page {
 					() => {
 						main.removeAttribute("tabindex");
 					},
-					{ once: true }
+					{ once: true },
 				);
 			})
 			.appendTo(this.sidebar);
@@ -432,7 +432,7 @@ frappe.ui.Page = class Page {
 	}
 	clear_mobile_custom_groups() {
 		const $groups = this.custom_mobile_actions.children(
-			".custom-btn-group:not(.view-switcher)"
+			".custom-btn-group:not(.view-switcher)",
 		);
 		this.destroy_group_dropdowns($groups);
 		$groups.remove();
@@ -554,7 +554,7 @@ frappe.ui.Page = class Page {
 
 		if (icon) {
 			$icon = `<span class="menu-item-icon flex align-items-center justify-items-center">${frappe.utils.icon(
-				icon
+				icon,
 			)}</span>`;
 		}
 
@@ -602,7 +602,7 @@ frappe.ui.Page = class Page {
 			this.divider = parent.find(".dropdown-divider.user-action");
 			if (!this.divider.length) {
 				this.divider = $(
-					'<li class="dropdown-divider user-action visible-xs"></li>'
+					'<li class="dropdown-divider user-action visible-xs"></li>',
 				).prependTo(parent);
 			}
 			$li.addClass("user-action").insertBefore(this.divider);
@@ -688,7 +688,8 @@ frappe.ui.Page = class Page {
 			segments[segments.length - 1].push({
 				label,
 				icon: $li.data("menu_icon") || undefined,
-				icon_right: $li.data("menu_icon_right") || undefined,
+				// @dokos
+				description: $li.data("menu_description") || undefined,
 				shortcut: $li.data("menu_shortcut") || undefined,
 				disabled: a.classList.contains("disabled"),
 				css_class: css_class || undefined,
@@ -758,7 +759,7 @@ frappe.ui.Page = class Page {
 
 	get_or_add_inner_group_button(label, align_right) {
 		var $group = this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
 		);
 		if (!$group.length) {
 			// same bridge as the header menus: the .dropdown-menu div stays in
@@ -768,7 +769,7 @@ frappe.ui.Page = class Page {
 			$group = $(
 				`<div class="inner-group-button" data-label="${encodeURIComponent(label)}">
 					<div role="presentation" class="dropdown-menu ${align_right ? "dropdown-menu-right" : ""}"></div>
-				</div>`
+				</div>`,
 			).appendTo(this.inner_toolbar);
 			const $btn = frappe.ui
 				.button({
@@ -784,7 +785,7 @@ frappe.ui.Page = class Page {
 					align: align_right ? "end" : "start",
 					options: () =>
 						this.build_inner_group_options($group.children(".dropdown-menu")),
-				})
+				}),
 			);
 		}
 		return $group;
@@ -833,7 +834,7 @@ frappe.ui.Page = class Page {
 
 	get_inner_group_button(label) {
 		return this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
 		);
 	}
 
@@ -904,15 +905,15 @@ frappe.ui.Page = class Page {
 			if (!this.is_in_group_button_dropdown($group.find(".dropdown-menu"), "a", label)) {
 				return $(
 					`<a class="dropdown-item" href="#" onclick="return false;" data-label="${encodeURIComponent(
-						label
-					)}">${label}</a>`
+						label,
+					)}">${label}</a>`,
 				)
 					.on("click", _action)
 					.appendTo($group.find(".dropdown-menu"));
 			}
 		} else {
 			let button = this.inner_toolbar.find(
-				`button[data-label="${encodeURIComponent(label)}"]`
+				`button[data-label="${encodeURIComponent(label)}"]`,
 			);
 			if (button.length == 0) {
 				button = frappe.ui.button({
@@ -1160,7 +1161,7 @@ frappe.ui.Page = class Page {
 			new frappe.ui.Dropdown({
 				trigger: $button,
 				options: () => this.build_dropdown_options($store),
-			})
+			}),
 		);
 
 		return $store;
@@ -1174,7 +1175,7 @@ frappe.ui.Page = class Page {
 	add_label(label) {
 		this.show_form();
 		return $("<label class='col-md-1 page-only-label'>" + label + " </label>").appendTo(
-			this.page_form
+			this.page_form,
 		);
 	}
 	add_select(label, options) {

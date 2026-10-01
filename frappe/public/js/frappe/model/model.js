@@ -290,6 +290,7 @@ $.extend(frappe.model, {
 			"__tree_js",
 			"__tour_js", // @dokos
 			"__timeline_js", // @dokos
+			"__kanban_js",
 			"__custom_list_js",
 		]) {
 			if (meta[asset_key]) {

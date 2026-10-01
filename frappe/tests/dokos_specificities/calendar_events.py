@@ -477,6 +477,7 @@ class TestDokosDoctypeAssetScripts(FrappeTestCase):
 	equivalent. #41278 reordered the asset loop in model.js so custom scripts run last and
 	took upstream's list verbatim, dropping both keys: every Tour and Timeline client script
 	stopped running, while the server kept shipping them in the meta payload (Mode A).
+	The kanban v2 port #41412 did it again when adding ``__kanban_js`` to the same list.
 	"""
 
 	ASSET_KEYS = ("__tour_js", "__timeline_js")

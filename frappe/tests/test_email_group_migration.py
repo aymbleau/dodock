@@ -80,11 +80,12 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertEqual(group.total_subscribers, 3)
 
 		self.assertTrue(frappe.db.exists("Email Group Member", first.name))
-		self.assertFalse(frappe.db.exists("Email Group Member", second.name))
+		self.assertTrue(frappe.db.exists("Email Group Member", second.name))
 		survivor = frappe.get_doc("Email Group Member", first.name)
+		duplicate = frappe.get_doc("Email Group Member", second.name)
 		self.assertEqual(survivor.email, "Member@Example.com")
 		self.assertEqual(survivor.canonical_email, "member@example.com")
-		self.assertTrue(survivor.unsubscribed)
+		self.assertFalse(survivor.unsubscribed)
 		self.assertEqual(survivor.legal_basis, migration.LEGACY_LEGAL_BASIS)
 		self.assertEqual(survivor.legal_basis_source, migration.LEGACY_LEGAL_BASIS_SOURCE)
 		# @dokos: the patch bypasses validation, so prove migrated members stay saveable.
@@ -92,8 +93,16 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertTrue(survivor.legal_basis_recorded_on)
 		self.assertEqual(
 			{(source.reference_doctype, source.reference_name) for source in survivor.sources},
-			{("Contact", contact.name), ("User", "Administrator")},
+			{("Contact", contact.name)},
 		)
+		self.assertIsNone(duplicate.canonical_email)
+		self.assertEqual(duplicate.membership_status, "Inactive")
+		self.assertTrue(duplicate.unsubscribed)
+		self.assertEqual(
+			{(source.reference_doctype, source.reference_name) for source in duplicate.sources},
+			{("User", "Administrator")},
+		)
+		self.assertTrue(all(not source.active for source in duplicate.sources))
 
 		self.assertEqual(
 			frappe.db.count(
@@ -118,6 +127,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			)
 		)
 		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
+		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%{second.name}%"]}))
 		modern_member.reload()
 		self.assertEqual(modern_member.legal_basis_source, "List Default")
 		self.assertEqual([source.origin_type for source in modern_member.sources], ["Manual"])

@@ -1,97 +1,102 @@
 {
- "actions": [],
- "creation": "2026-09-21 00:00:00.000000",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "origin_type",
-  "source",
-  "reference_doctype",
-  "reference_name",
-  "contact",
-  "user",
-  "active",
-  "started_on",
-  "ended_on",
-  "origin_key"
- ],
- "fields": [
-  {
-   "fieldname": "origin_type",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Type de provenance",
-   "options": "Dynamic\nManual\nLegacy",
-   "reqd": 1
-  },
-  {
-   "depends_on": "eval:doc.origin_type === 'Dynamic'",
-   "fieldname": "source",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Source",
-   "options": "Email Group Source"
-  },
-  {
-   "fieldname": "reference_doctype",
-   "fieldtype": "Link",
-   "label": "Type de document référencé",
-   "options": "DocType"
-  },
-  {
-   "fieldname": "reference_name",
-   "fieldtype": "Dynamic Link",
-   "label": "Document référencé",
-   "options": "reference_doctype"
-  },
-  {
-   "fieldname": "contact",
-   "fieldtype": "Link",
-   "label": "Contact",
-   "options": "Contact",
-   "read_only": 1
-  },
-  {
-   "fieldname": "user",
-   "fieldtype": "Link",
-   "label": "Utilisateur",
-   "options": "User",
-   "read_only": 1
-  },
-  {
-   "default": "1",
-   "fieldname": "active",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "label": "Active"
-  },
-  {
-   "default": "Now",
-   "fieldname": "started_on",
-   "fieldtype": "Datetime",
-   "label": "Début",
-   "read_only": 1
-  },
-  {
-   "fieldname": "ended_on",
-   "fieldtype": "Datetime",
-   "label": "Fin",
-   "read_only": 1
-  },
-  {
-   "fieldname": "origin_key",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Clé de provenance",
-   "read_only": 1
-  }
- ],
- "istable": 1,
- "module": "Email",
- "name": "Email Group Member Source",
- "owner": "Administrator",
- "permissions": [],
- "sort_field": "creation",
- "sort_order": "ASC"
+  "actions": [],
+  "creation": "2026-09-21 00:00:00",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "origin_type",
+    "source",
+    "reference_doctype",
+    "reference_name",
+    "contact",
+    "user",
+    "active",
+    "started_on",
+    "ended_on",
+    "origin_key"
+  ],
+  "fields": [
+    {
+      "fieldname": "origin_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Origin Type",
+      "options": "Dynamic\nGeneric\nManual\nLegacy",
+      "reqd": 1
+    },
+    {
+      "depends_on": "eval:doc.origin_type === 'Dynamic'",
+      "fieldname": "source",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Source",
+      "options": "Email Group Source"
+    },
+    {
+      "fieldname": "reference_doctype",
+      "fieldtype": "Link",
+      "label": "Reference Doctype",
+      "options": "DocType"
+    },
+    {
+      "fieldname": "reference_name",
+      "fieldtype": "Dynamic Link",
+      "label": "Reference Name",
+      "options": "reference_doctype"
+    },
+    {
+      "fieldname": "contact",
+      "fieldtype": "Link",
+      "label": "Contact",
+      "options": "Contact",
+      "read_only": 1
+    },
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "User",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "default": "1",
+      "fieldname": "active",
+      "fieldtype": "Check",
+      "in_list_view": 1,
+      "label": "Active"
+    },
+    {
+      "default": "Now",
+      "fieldname": "started_on",
+      "fieldtype": "Datetime",
+      "label": "Started On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ended_on",
+      "fieldtype": "Datetime",
+      "label": "Ended On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "origin_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Origin Key",
+      "read_only": 1
+    }
+  ],
+  "istable": 1,
+  "links": [],
+  "modified": "2026-09-30 20:37:14.852165",
+  "modified_by": "Administrator",
+  "module": "Email",
+  "name": "Email Group Member Source",
+  "owner": "Administrator",
+  "permissions": [],
+  "row_format": "Dynamic",
+  "sort_field": "creation",
+  "sort_order": "ASC",
+  "states": []
 }

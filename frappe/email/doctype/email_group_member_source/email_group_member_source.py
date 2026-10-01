@@ -20,8 +20,11 @@ class EmailGroupMemberSource(Document):
 		active: DF.Check
 		contact: DF.Link | None
 		ended_on: DF.Datetime | None
-		origin_key: DF.Data
-		origin_type: DF.Literal["Dynamic", "Manual", "Legacy"]
+		origin_key: DF.Data | None
+		origin_type: DF.Literal["Dynamic", "Generic", "Manual", "Legacy"]
+		parent: DF.Data
+		parentfield: DF.Data
+		parenttype: DF.Data
 		reference_doctype: DF.Link | None
 		reference_name: DF.DynamicLink | None
 		source: DF.Link | None
@@ -42,8 +45,13 @@ class EmailGroupMemberSource(Document):
 			if not (self.source and self.reference_doctype and self.reference_name):
 				frappe.throw(_("A dynamic origin requires a source and a referenced document."))
 		elif self.origin_type == "Manual":
-			if self.source or self.reference_doctype or self.reference_name:
-				frappe.throw(_("A manual origin cannot reference a source or document."))
+			if self.source:
+				frappe.throw(_("A manual origin cannot reference a source."))
+			if bool(self.reference_doctype) != bool(self.reference_name):
+				frappe.throw(_("A manual origin must provide both referenced document fields."))
+		elif self.origin_type == "Generic":
+			if self.source or not (self.reference_doctype and self.reference_name):
+				frappe.throw(_("A generic origin requires a referenced document without a source."))
 		elif self.origin_type == "Legacy":
 			if bool(self.reference_doctype) != bool(self.reference_name):
 				frappe.throw(_("A legacy origin must provide both referenced document fields."))

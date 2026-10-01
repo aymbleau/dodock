@@ -1,3 +1,13 @@
 from frappe import _
 
+# @dokos: "Check" as a fieldtype is a checkbox, not a cheque. The Select control translates its
+# options in the context of the field's parent DocType, so every DocType listing fieldtypes needs
+# its own entry — otherwise the lookup falls back to the context-free "Check", which ERPNext's
+# French catalog translates as "Chèque".
 _("Check", context="DocField")
+_("Check", context="Custom Field")
+_("Check", context="Customize Form Field")
+_("Check", context="Report Column")
+_("Check", context="Report Filter")
+_("Check", context="Web Form Field")
+_("Check", context="Web Template Field")

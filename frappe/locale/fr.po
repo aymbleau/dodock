@@ -5974,8 +5974,38 @@ msgstr "Chat"
 msgid "Check"
 msgstr "Vérifier"
 
-#: frappe/contextual_translations.py:3
+#: frappe/contextual_translations.py:6
 msgctxt "DocField"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:7
+msgctxt "Custom Field"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:8
+msgctxt "Customize Form Field"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:9
+msgctxt "Report Column"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:10
+msgctxt "Report Filter"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:11
+msgctxt "Web Form Field"
+msgid "Check"
+msgstr "Case à cocher"
+
+#: frappe/contextual_translations.py:12
+msgctxt "Web Template Field"
 msgid "Check"
 msgstr "Case à cocher"
 

@@ -21,7 +21,7 @@ class EmailGroupUnsubscribe(Document):
 		canonical_email: DF.Data
 		email: DF.Data
 		email_group: DF.Link | None
-		email_group_type: DF.Link | None
+		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		reason: DF.SmallText | None
 		revocation_reason: DF.SmallText | None
 		revoked_by: DF.Link | None

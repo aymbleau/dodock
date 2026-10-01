@@ -23,13 +23,12 @@ ANOMALY_SAMPLE_SIZE = 20
 # @dokos
 def execute():
 	"""Upgrade email groups without changing their sending behaviour."""
-	ensure_legacy_references()
-	qualified_groups = qualify_legacy_groups()
-	result = migrate_legacy_members(get_legacy_groups())
+	legacy_groups = qualify_legacy_groups()
+	result = migrate_legacy_members(legacy_groups)
 
 	click.secho(
 		"Migrated legacy email groups: "
-		f"{qualified_groups} group(s) qualified, "
+		f"{len(legacy_groups)} group(s) qualified, "
 		f"{result['members']} member(s) migrated, "
 		f"{result['duplicates']} duplicate(s) merged, "
 		f"{result['oppositions']} opposition(s) created, "
@@ -44,19 +43,7 @@ def execute():
 
 
 # @dokos
-def ensure_legacy_references():
-	for doctype, title in (
-		("Email Group Type", LEGACY_GROUP_TYPE),
-		("Email Legal Basis", LEGACY_LEGAL_BASIS),
-	):
-		if not frappe.db.exists(doctype, title):
-			frappe.get_doc({"doctype": doctype, "title": title, "enabled": 1}).insert(ignore_permissions=True)
-		elif not frappe.db.get_value(doctype, title, "enabled"):
-			frappe.db.set_value(doctype, title, "enabled", 1, update_modified=False)
-
-
-# @dokos
-def qualify_legacy_groups() -> int:
+def qualify_legacy_groups() -> list[str]:
 	legacy_groups = frappe.get_all(
 		"Email Group",
 		filters={"email_group_type": ["is", "not set"]},
@@ -87,16 +74,7 @@ def qualify_legacy_groups() -> int:
 		if updates:
 			frappe.db.set_value("Email Group", name, updates, update_modified=False)
 
-	return len(legacy_groups)
-
-
-# @dokos
-def get_legacy_groups() -> list[str]:
-	groups = set(frappe.get_all("Email Group", filters={"email_group_type": LEGACY_GROUP_TYPE}, pluck="name"))
-	groups.update(
-		frappe.get_all("Email Group", filters={"default_legal_basis": LEGACY_LEGAL_BASIS}, pluck="name")
-	)
-	return sorted(groups)
+	return sorted(legacy_groups)
 
 
 # @dokos

@@ -66,7 +66,13 @@ Desk UI
   shared helper, which renders the label as a bare text node -> wrapper gone, full status
   text back on mobile. Restored via the helper's (new, opt-in) `label_class` option;
   guarded at both the call site and the helper, since the option is silently ignored if
-  badge.js drops support for it.
+  badge.js drops support for it. The ft-pr-43679 port (#43679, label in its own
+  `.es-badge__label` span) dropped it again from the helper only — label_class is now
+  appended to that span.
+- Email composer lists the document's files as *unchecked* opt-in rows                  -> communication.py
+  (`get_attachment_row(attachment, checked)`). Dokos never took upstream's pill-based       (TestDokosComposerAttachment
+  composer; the ft-pr-43679 port dragged in its always-checked hidden-input row, which      RowsOptIn)
+  would have mailed every file of the document with every email.
 - A route never finishes with no sidebar at all, whatever it names (the navigation bug  -> HERE (TestDokosSidebarAlways
   fixed in 95d92d79ac, originally `setup(sidebars[0]); // @dokos` as the last arm of        ResolvesAShell)
   set_workspace_sidebar's ladder). The resolver has been rewritten twice since and the
@@ -1706,7 +1712,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
-                          TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag
+                          TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
+                          TestDokosComposerAttachmentRowsOptIn
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
@@ -1758,6 +1765,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 from frappe.tests.dokos_specificities.communication import (
 	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
+	TestDokosComposerAttachmentRowsOptIn,
 	TestDokosInboundMailReloadsAfterAttachments,
 )
 from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
@@ -1925,6 +1933,7 @@ __all__ = [
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
+	"TestDokosComposerAttachmentRowsOptIn",
 	"TestDokosConnectedAppForkTests",
 	"TestDokosContactEmailGroupTrimming",
 	"TestDokosContactFormRevealsSenderEmail",

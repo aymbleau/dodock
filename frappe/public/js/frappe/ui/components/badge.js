@@ -13,9 +13,8 @@ frappe.provide("frappe.ui");
  * @property {"sm"|"md"|"lg"} [size="md"]
  * @property {"solid"|"subtle"|"outline"|"ghost"} [variant="subtle"]
  * @property {string} [css_class] Extra CSS classes.
- * @property {string} [label_class] Classes for a span wrapping the label. Without it the label is a
- * bare text node, which CSS cannot target — pass this to style or hide the text while keeping the
- * pill visible (e.g. "hidden-xs" to drop the text on mobile).
+ * @property {string} [label_class] Extra classes for the `.es-badge__label` span — pass this to
+ * style or hide the text while keeping the pill visible (e.g. "hidden-xs" to drop the text on mobile).
  * @property {Object<string, string|true>} [attrs] Extra attributes, e.g. { "data-testid": "status" }.
  */
 
@@ -75,13 +74,12 @@ function badge_html(opts = {}) {
 				true
 		  )}</span>`
 		: "";
-	const text = escape(opts.label || "");
-	// @dokos: a bare text node can't be targeted by CSS; wrap it only when the caller needs a
-	// handle on it (the timeline email-status badge hides its text on mobile via "hidden-xs"
-	// while keeping the coloured pill visible — origin 9650b7facc).
-	const label = opts.label_class
-		? `<span class="${escape(opts.label_class)}">${text}</span>`
-		: text;
+	// in its own span so it can truncate; bare text in the flex badge clips at both ends
+	// @dokos: label_class is appended to the label span so a caller can still style or hide the
+	// text while keeping the coloured pill (the timeline email-status badge passes "hidden-xs
+	// small" to drop its text on mobile — origin 9650b7facc, f3ab4e42fac).
+	const label_classes = escape(["es-badge__label", opts.label_class].filter(Boolean).join(" "));
+	const label = opts.label ? `<span class="${label_classes}">${escape(opts.label)}</span>` : "";
 	return `<span class="${classes}"${attr_str}>${icon}${label}${icon_right}</span>`;
 }
 

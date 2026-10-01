@@ -5,6 +5,8 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import re
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -216,4 +218,31 @@ class TestDokosCommentCacheSeenFlag(FrappeTestCase):
 		self.assertEqual(
 			frappe.parse_json(frappe.db.get_value("ToDo", self.todo.name, "_comments")),
 			[{"name": "old", "seen": 0}],
+		)
+
+
+class TestDokosComposerAttachmentRowsOptIn(FrappeTestCase):
+	"""@dokos: the email composer lists the document's files as *unchecked* rows.
+
+	render_attachment_rows() appends a freshly uploaded file with ``get_attachment_row(f, true)``
+	and every other file of the document with ``get_attachment_row(f)`` — the user opts in per
+	file, and send_email() only sends the checked ones. Dokos never took upstream's pill-based
+	composer redesign; the ft-pr-43679 port (#43679) dragged in its ``get_attachment_row(attachment)``
+	— a hidden, always-checked input — while keeping dokos' callers, so every file attached to
+	the document would have been mailed with every email.
+	"""
+
+	def test_attachment_row_honours_checked_flag(self):
+		source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/communication.js").read_text(
+			encoding="utf-8"
+		)
+		match = re.search(r"\n\tget_attachment_row\(([^)]*)\)\s*\{(.*?)\n\t\}\n", source, re.S)
+		self.assertIsNotNone(match, "get_attachment_row() not found in communication.js")
+		params, body = match.groups()
+		self.assertIn("checked", params, "@dokos: get_attachment_row() must take the `checked` flag")
+		self.assertRegex(
+			body,
+			r"\$\{\s*checked\s*\?\s*[\"']checked[\"']",
+			"@dokos: only rows asked for as checked may render checked; the document's other "
+			"files must stay opt-in or they are all sent with every email.",
 		)

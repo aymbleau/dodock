@@ -982,6 +982,18 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 			"(origin ce732b02a0).",
 		)
 
+	def test_badge_helper_applies_label_class(self):
+		# The ft-pr-43679 port (#43679, "truncate badge labels") rewrote badge_html's label
+		# span and dropped label_class while the call site above stayed in place.
+		badge_js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/components/badge.js"
+		source = badge_js.read_text(encoding="utf-8")
+		body = source.split("function badge_html", 1)[1].split("\n}\n", 1)[0]
+		self.assertTrue(
+			"opts.label_class" in body,
+			"@dokos: badge_html() must apply opts.label_class to the label span, otherwise the "
+			"timeline email-status badge's 'hidden-xs small' is silently ignored.",
+		)
+
 
 class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
 	"""@dokos: the home breadcrumb is a desk-launcher toggle, not a link to /desk.

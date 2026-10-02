@@ -366,6 +366,24 @@ frappe.ui.form.on("User", {
 			},
 		});
 	},
+	// @dokos: allow revoking API keys
+	revoke_keys: function (frm) {
+		frappe.confirm(
+			__("Revoke the API keys of this user? Integrations using them will stop working."),
+			() => {
+				frappe.call({
+					method: "frappe.core.doctype.user.user.revoke_keys",
+					args: {
+						user: frm.doc.name,
+					},
+					callback: function () {
+						frappe.show_alert({ message: __("API keys revoked"), indicator: "green" });
+						frm.reload_doc();
+					},
+				});
+			}
+		);
+	},
 	after_save: function (frm) {
 		/**
 		 * Checks whether the effective value has changed.

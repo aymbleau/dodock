@@ -38,7 +38,12 @@ from frappe.utils import (
 from frappe.utils.background_jobs import get_queue, get_running_jobs_in_queue
 from frappe.utils.data import sha256_hash
 from frappe.utils.html_utils import sanitize_html
-from frappe.utils.password import check_password, get_password_reset_limit, is_password_reused
+from frappe.utils.password import (
+	check_password,
+	get_password_reset_limit,
+	is_password_reused,
+	remove_encrypted_password,
+)
 from frappe.utils.password import update_password as _update_password
 from frappe.utils.user import get_system_managers
 from frappe.website.utils import get_home_page, is_signup_disabled
@@ -1619,6 +1624,19 @@ def generate_keys(user: str):
 	user_details.save()
 
 	return {"api_key": user_details.api_key, "api_secret": api_secret}
+
+
+# @dokos: allow revoking API keys
+@frappe.whitelist(methods=["POST"])
+def revoke_keys(user: str) -> None:
+	"""Remove the API key and secret of a user, disabling token-based authentication."""
+	frappe.only_for("System Manager")
+	user_doc: User = frappe.get_doc("User", user)
+	user_doc.api_key = None
+	user_doc.api_secret = None
+	user_doc.save()
+	remove_encrypted_password("User", user, fieldname="api_secret")
+	user_doc.add_comment("Info", _("API keys revoked"))
 
 
 @frappe.whitelist()

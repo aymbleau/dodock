@@ -589,12 +589,17 @@ def preview_candidates(
 	generic_email_field: str | None = None,
 	explicit_generic_emails: list[str] | str | None = None,
 	allow_generic_fallback: bool = False,
+	source_email_group: str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
 
 	get_writable_group(email_group)
+	normalized_references = (
+		frappe.parse_json(references) if isinstance(references, str) else (references or [])
+	)
+	validate_source_email_group(email_group, normalized_references, source_email_group)
 	return resolve_candidates(
-		frappe.parse_json(references) if isinstance(references, str) else (references or []),
+		normalized_references,
 		email_group=email_group,
 		selection_mode=selection_mode,
 		contact_discovery=contact_discovery,
@@ -622,6 +627,7 @@ def add_candidate_selection(
 	explicit_generic_emails: list[str] | str | None = None,
 	allow_generic_fallback: bool = False,
 	legal_basis: str | None = None,
+	source_email_group: str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -639,6 +645,7 @@ def add_candidate_selection(
 		generic_email_field=generic_email_field,
 		explicit_generic_emails=explicit_generic_emails,
 		allow_generic_fallback=allow_generic_fallback,
+		source_email_group=source_email_group,
 	)
 	admissible = {
 		candidate["canonical_email"]
@@ -704,6 +711,31 @@ def add_candidate_selection(
 			"not_added": len(results) - counts.get("added", 0),
 		},
 	}
+
+
+# @dokos
+def validate_source_email_group(email_group, references, source_email_group):
+	if not source_email_group:
+		return
+	if source_email_group == email_group:
+		frappe.throw(_("A mailing list cannot be its own source."))
+	frappe.has_permission("Email Group", "read", doc=source_email_group, throw=True)
+	for reference in normalize_references(references):
+		if reference["reference_doctype"] != "Email Group Member":
+			frappe.throw(_("A mailing list source requires mailing list members."))
+		member = frappe.db.get_value(
+			"Email Group Member",
+			reference["reference_name"],
+			["email_group", "membership_status", "unsubscribed"],
+			as_dict=True,
+		)
+		if (
+			not member
+			or member.email_group != source_email_group
+			or member.membership_status != "Active"
+			or member.unsubscribed
+		):
+			frappe.throw(_("The selected source member is not active."))
 
 
 # @dokos

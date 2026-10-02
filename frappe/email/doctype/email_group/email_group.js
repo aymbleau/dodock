@@ -26,6 +26,11 @@ frappe.ui.form.on("Email Group", {
 				},
 				__("Add From")
 			);
+			frm.add_custom_button(
+				__("Mailing List"),
+				() => open_add_from_mailing_list_dialog(frm),
+				__("Add From")
+			);
 
 			frm.add_custom_button(
 				__("Add Subscribers"),
@@ -245,4 +250,45 @@ function open_add_from_dialog(frm) {
 	}
 
 	dialog.show();
+}
+
+// @dokos
+function open_add_from_mailing_list_dialog(frm) {
+	frappe.prompt(
+		[
+			{
+				fieldname: "source_email_group",
+				label: __("Source mailing list"),
+				fieldtype: "Link",
+				options: "Email Group",
+				reqd: 1,
+				get_query: () => ({ filters: { name: ["!=", frm.doc.name] } }),
+			},
+		],
+		async ({ source_email_group }) => {
+			const rows = await frappe.xcall("frappe.client.get_list", {
+				doctype: "Email Group Member",
+				fields: ["name"],
+				filters: {
+					email_group: source_email_group,
+					membership_status: "Active",
+					unsubscribed: 0,
+				},
+				limit_page_length: 500,
+			});
+			if (!rows.length) {
+				frappe.msgprint(__("The source mailing list has no active members."));
+				return;
+			}
+			frappe.email_group_dialog.show({
+				doctype: "Email Group Member",
+				docnames: rows.map((row) => row.name),
+				email_group: frm.doc.name,
+				source_email_group,
+				on_added: () => frm.reload_doc(),
+			});
+		},
+		__("Add from a mailing list"),
+		__("Preview")
+	);
 }

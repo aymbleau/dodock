@@ -14,6 +14,7 @@ class DialogOpener {
 		docnames,
 		on_added,
 		email_group,
+		source_email_group,
 		selection_mode,
 		selection_read_only,
 	} = {}) {
@@ -53,6 +54,7 @@ class DialogOpener {
 				doctype,
 				docnames: names,
 				email_group: dialog.get_value("email_group"),
+				source_email_group,
 				selection_mode: vm?.selection_mode,
 				selection_read_only,
 				...overrides,
@@ -60,6 +62,7 @@ class DialogOpener {
 		const app = createApp(EmailGroupDialog, {
 			doctype,
 			docnames: names,
+			source_email_group,
 			can_create_list: frappe.model.can_create("Email Group"),
 			can_create_contact: frappe.model.can_create("Contact"),
 			selection_read_only: Boolean(selection_read_only),

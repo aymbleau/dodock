@@ -70,6 +70,16 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(preview["summary"]["no_contact"], 1)
 		self.assertEqual(preview["summary"]["no_email"], 1)
 
+	def test_selection_summary_for_twelve_documents(self):
+		documents = [self.note() for _ in range(12)]
+		for document in documents[:-1]:
+			self.contact(f"bulk-{document.name}@example.com", document)
+		result = check_doctype_eligibility("Note", docnames=[document.name for document in documents])
+		self.assertEqual(result["summary"]["documents"], 12)
+		self.assertEqual(result["summary"]["contacts"], 11)
+		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 11)
+
 	def test_contact_and_user_selection_summary(self):
 		with_email, without_email = self.contact("person@example.com"), self.contact()
 		result = check_doctype_eligibility("Contact", docnames=[with_email.name, without_email.name])

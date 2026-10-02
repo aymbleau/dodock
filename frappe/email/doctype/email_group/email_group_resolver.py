@@ -134,6 +134,7 @@ def resolve_reference(
 		return resolve_contact_reference(
 			name, group=group, reference=reference, selection_mode=selection_mode
 		)
+	validate_generic_email_field(doctype, generic_email_field)  # @dokos
 	if doctype == "User":
 		return resolve_user_reference(
 			name,
@@ -226,6 +227,30 @@ def resolve_user_reference(
 			origin="direct",
 		)
 	]
+
+
+# @dokos
+def validate_generic_email_field(doctype: str, fieldname: str | None):
+	"""Only an Email field the user may read can be used as a fallback address.
+
+	The fieldname comes from the client and is read with ``frappe.db.get_value``; without
+	this check any column (permlevel-restricted ones included) of a readable document was
+	echoed back through the error rows of the resolver.
+	"""
+	if fieldname and not is_readable_email_field(doctype, fieldname):
+		frappe.throw(
+			_("{0} is not an email field of {1} you can read.").format(fieldname, _(doctype)),
+			frappe.PermissionError,
+		)
+
+
+# @dokos
+def is_readable_email_field(doctype: str, fieldname: str) -> bool:
+	meta = frappe.get_meta(doctype)
+	field = meta.get_field(fieldname)
+	if not field or field.options != "Email":
+		return False
+	return not field.permlevel or field.permlevel in meta.get_permlevel_access("read")
 
 
 # @dokos
@@ -850,6 +875,9 @@ def get_document_memberships(
 	if doctype == "Contact":
 		emails = sorted({email.casefold() for email in get_contact_email_ids(name)})
 	else:
+		# @dokos: the sidebar runs on every form load, so drop an unusable field instead of failing
+		if generic_email_field and not is_readable_email_field(doctype, generic_email_field):
+			generic_email_field = None
 		resolved = resolve_candidates(
 			[{"reference_doctype": doctype, "reference_name": name}],
 			email_group=probe,
@@ -861,7 +889,8 @@ def get_document_memberships(
 			{
 				candidate["canonical_email"]
 				for candidate in resolved["results"]
-				if candidate.get("canonical_email")
+				# @dokos: an error row carries the raw (non-email) value, it is not a membership
+				if candidate.get("canonical_email") and candidate["status"] != "error"
 			}
 		)
 	lists: dict[str, dict[str, Any]] = {}

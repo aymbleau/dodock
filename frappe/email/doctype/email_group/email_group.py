@@ -7,7 +7,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import parse_addr  # @dokos
+from frappe.utils import parse_addr, validate_email_address  # @dokos
 
 
 class EmailGroup(Document):
@@ -107,7 +107,9 @@ class EmailGroup(Document):
 		rows = frappe.get_list(self.import_doctype, fields=fields, filters=import_filters)
 		candidates = []
 		for row in rows:
-			if email := parse_addr(row.get(email_field))[1] if row.get(email_field) else None:
+			email = parse_addr(row.get(email_field))[1] if row.get(email_field) else None
+			# @dokos: one malformed address in the source must not roll back the whole sync
+			if email and validate_email_address(email):
 				candidates.append(
 					{
 						"email": email,
@@ -124,6 +126,18 @@ class EmailGroup(Document):
 			origin_type="Legacy",
 			reference_doctype=self.import_doctype,
 		)
+		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
+		# raise so run_import_now shows it and auto_update_email_groups logs it in the Error Log.
+		rolled_back = _("The synchronization was rolled back because a candidate failed.")
+		if errors := [
+			row for row in result["results"] if row["status"] == "error" and row["reason"] != rolled_back
+		]:
+			frappe.throw(
+				_("The import was rolled back: {0}").format(
+					"; ".join(f"{row['email']}: {row['reason']}" for row in errors[:5])
+				),
+				title=_("Import failed"),
+			)
 		return result["counts"]["added"]
 
 	def update_total_subscribers(self):

@@ -377,6 +377,20 @@ Desk theme (Espresso migration / SCSS bundle)
   (button-variant). #40139 stripped their `// @dokos` markers while the values survived;
   re-tagged inline in espresso/_colors.scss.
 
+Mailing lists (Email Group service, resolver, oppositions)
+- The resolver reads a client-supplied generic_email_field only if it is an Email field   -> HERE (TestDokosResolverGenericEmailField)
+  the user can read; error rows no longer count as memberships. !11281 echoed any column
+  (permlevel ones included) of a readable document back through get_document_memberships.
+- EmailGroup.import_data raises when synchronize_members rolled the batch back, so        -> HERE (TestDokosEmailGroupImportFailsLoudly)
+  auto_update_email_groups logs it; malformed source addresses are skipped, not fatal.
+- An opposition change keeps an opt-out recorded outside the service (member checkbox,   -> HERE (TestDokosOppositionKeepsExternalOptOut)
+  Email Campaign, Newsletter): preserve_legacy_unsubscribes turns it into a List
+  opposition before refresh_legacy_unsubscribed rebuilds the flag from oppositions.
+- has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> HERE (TestDokosGlobalUnsubscribeMatch)
+- The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
+  frappe.route_hooks.after_save, and "Create a contact" pre-fills email_ids (v5 has no
+  ContactQuickEntryForm to map a contact_email field).
+
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
   Settings.forward_to_email with reply_to=sender only — the visitor's address never
@@ -759,6 +773,11 @@ from unittest.mock import patch
 import frappe
 from frappe.commands.translate import commands as translate_commands
 from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
+from frappe.email.doctype.email_group import email_group_service
+from frappe.email.doctype.email_group.email_group_resolver import (
+	get_document_memberships,
+	preview_candidates,
+)
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
@@ -5335,3 +5354,97 @@ class TestDokosLetterToPdfAttachment(FrappeTestCase):
 			self._letter_to_pdf("Dokos letter guard")
 		frappe.set_user("Administrator")
 		self.assertEqual(self._attachments(), [])
+
+
+# @dokos: mailing-list review fixes
+def _make_mailing_list_user(prefix):
+	email = f"{prefix}_{frappe.generate_hash(length=8)}@example.com"
+	return frappe.get_doc(
+		{"doctype": "User", "email": email, "first_name": f"Secret{frappe.generate_hash(length=6)}"}
+	).insert(ignore_permissions=True)
+
+
+class TestDokosResolverGenericEmailField(FrappeTestCase):
+	"""@dokos: the resolver only reads a client-supplied ``generic_email_field`` if it is an
+	Email field the user can read.
+
+	The fieldname went straight into ``frappe.db.get_value``; when the value was not an email,
+	the error row echoed it back as ``email``/``canonical_email``, and
+	``get_document_memberships`` returned it in ``emails``. Any column of a readable document
+	(permlevel-restricted ones included) could be read that way (!11281).
+	"""
+
+	def setUp(self):
+		self.group = make_email_group(f"_Test Guard Resolver {frappe.generate_hash(length=8)}")
+		self.user = _make_mailing_list_user("_test_guard_resolver")
+
+	def test_memberships_do_not_echo_a_non_email_field(self):
+		result = get_document_memberships("User", self.user.name, generic_email_field="first_name")
+		self.assertNotIn(self.user.first_name.casefold(), result["emails"])
+
+	def test_preview_rejects_a_non_email_field(self):
+		with self.assertRaises(frappe.PermissionError):
+			preview_candidates(
+				[{"reference_doctype": "User", "reference_name": self.user.name}],
+				self.group.name,
+				generic_email_field="first_name",
+			)
+
+
+class TestDokosEmailGroupImportFailsLoudly(FrappeTestCase):
+	"""@dokos: an import whose synchronisation rolled back must raise.
+
+	``synchronize_members`` rolls the whole batch back on any candidate error and returns
+	normally. ``import_data`` returned 0 and ``auto_update_email_groups`` saw a success, so
+	the list stopped updating without an Error Log (!11280).
+	"""
+
+	def test_rolled_back_import_raises(self):
+		group = make_email_group(f"_Test Guard Rollback {frappe.generate_hash(length=8)}")
+		with (
+			patch.object(email_group_service, "add_member", side_effect=frappe.ValidationError("boom")),
+			self.assertRaises(frappe.ValidationError),
+		):
+			group.import_from("User")
+
+
+class TestDokosOppositionKeepsExternalOptOut(FrappeTestCase):
+	"""@dokos: an opposition change must not clear an opt-out recorded elsewhere.
+
+	``refresh_legacy_unsubscribed`` rebuilds ``unsubscribed`` from oppositions only, so a flag
+	set by the member checkbox, an ERPNext Email Campaign or a Newsletter unsubscribe (no
+	opposition behind it) was reset to 0 by any opposition created or revoked for the same
+	address — re-subscribing the person (!11211).
+	"""
+
+	def test_opposition_on_another_list_keeps_the_flag(self):
+		email = f"_test_guard_optout_{frappe.generate_hash(length=8)}@example.com"
+		group = make_email_group(f"_Test Guard Opt-out {frappe.generate_hash(length=8)}")
+		other = make_email_group(f"_Test Guard Other {frappe.generate_hash(length=8)}")
+		email_group_service.add_members(group.name, [email])
+		member = frappe.db.get_value("Email Group Member", {"email_group": group.name, "email": email})
+		frappe.db.set_value("Email Group Member", member, "unsubscribed", 1)
+
+		opposition = email_group_service.create_opposition(email, scope="List", email_group=other.name)
+		self.assertTrue(frappe.db.get_value("Email Group Member", member, "unsubscribed"))
+
+		email_group_service.revoke_opposition(opposition.name, "guard")
+		self.assertTrue(frappe.db.get_value("Email Group Member", member, "unsubscribed"))
+
+
+class TestDokosGlobalUnsubscribeMatch(FrappeTestCase):
+	"""@dokos: a global Email Unsubscribe matches whatever its case or surrounding spaces.
+
+	Rewritten from raw SQL to frappe.qb; this pins the normalisation it must keep.
+	"""
+
+	def test_global_unsubscribe_is_normalised(self):
+		local = f"_test_guard_global_{frappe.generate_hash(length=8)}"
+		frappe.get_doc(
+			{
+				"doctype": "Email Unsubscribe",
+				"email": f" {local.upper()}@Example.com",
+				"global_unsubscribe": 1,
+			}
+		).db_insert()
+		self.assertTrue(email_group_service.has_global_email_unsubscribe(f"{local}@example.com"))

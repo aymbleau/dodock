@@ -1120,6 +1120,17 @@ class TestMisc(IntegrationTestCase):
 		# the default ORDER BY must be aggregated too, or postgres raises GroupingError
 		frappe.get_all("ToDo", fields=[days_since_last])
 
+	# @dokos
+	def test_subquery_in_arithmetic_expression(self):
+		todo = frappe.qb.DocType("ToDo")
+		subquery = frappe.qb.from_(todo).select(Max(todo.creation))
+
+		# The subquery sits on the right: on the left, `-`/`+` are set operations (MINUS/UNION).
+		for expression in (todo.creation - subquery, 1 + subquery):
+			self.assertIn("SELECT", expression.get_sql())
+
+		self.assertIsInstance(frappe.qb.from_(todo).select(1 + subquery).limit(1).run(), list | tuple)
+
 	def test_util_table(self):
 		from frappe.query_builder.utils import Table
 

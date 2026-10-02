@@ -132,6 +132,18 @@ class EmailGroup(Document):
 			origin_type="Legacy",
 			reference_doctype=self.import_doctype,
 		)
+		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
+		# raise so run_import_now shows it and auto_update_email_groups logs it in the Error Log.
+		rolled_back = _("The synchronization was rolled back because a candidate failed.")
+		if errors := [
+			row for row in result["results"] if row["status"] == "error" and row["reason"] != rolled_back
+		]:
+			frappe.throw(
+				_("The import was rolled back: {0}").format(
+					"; ".join(f"{row['email']}: {row['reason']}" for row in errors[:5])
+				),
+				title=_("Import failed"),
+			)
 		return result["counts"]["added"]
 
 	def update_total_subscribers(self):

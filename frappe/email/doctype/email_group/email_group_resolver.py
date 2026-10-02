@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
-# Resolves documents to email candidates without writes; Contact uses its primary email only.
+# Resolves documents to email candidates without writes.
 from collections import Counter
 from typing import Any
 
@@ -131,7 +131,9 @@ def resolve_reference(
 		return [make_status_row(reference, None, None, "error", reason=_("Referenced document not found."))]
 
 	if doctype == "Contact":
-		return resolve_contact_reference(name, group=group, reference=reference)
+		return resolve_contact_reference(
+			name, group=group, reference=reference, selection_mode=selection_mode
+		)
 	if doctype == "User":
 		return resolve_user_reference(
 			name,
@@ -156,24 +158,38 @@ def resolve_reference(
 
 
 # @dokos
-def resolve_contact_reference(contact_name: str, *, group, reference: dict) -> list[dict]:
-	"""Return the Contact primary email; no generic fallback is applied."""
-	email = frappe.db.get_value("Contact", contact_name, "email_id")
-	if not email or not str(email).strip():
+def resolve_contact_reference(
+	contact_name: str, *, group, reference: dict, selection_mode: str
+) -> list[dict]:
+	"""Return the primary Contact address or every address in All Contacts mode."""
+	if selection_mode == "All Contacts":
+		from frappe.contacts.doctype.contact.contact import get_contact_email_ids
+
+		emails = get_contact_email_ids(contact_name)
+	else:
+		email = frappe.db.get_value("Contact", contact_name, "email_id")
+		emails = [email] if email and str(email).strip() else []
+	if not emails:
 		return [make_status_row(reference, None, contact_name, "no_email", reason="no_email")]
-	if commercial_exclusion := contact_commercial_exclusion(reference, contact_name, email):
-		return [commercial_exclusion]
-	return [
-		build_email_candidate(
-			email,
-			group=group,
-			reference_doctype="Contact",
-			reference_name=contact_name,
-			contact=contact_name,
-			user=frappe.db.get_value("Contact", contact_name, "user") or None,
-			origin="contact",
+
+	user = frappe.db.get_value("Contact", contact_name, "user") or None
+	results = []
+	for email in emails:
+		if commercial_exclusion := contact_commercial_exclusion(reference, contact_name, email):
+			results.append(commercial_exclusion)
+			continue
+		results.append(
+			build_email_candidate(
+				email,
+				group=group,
+				reference_doctype="Contact",
+				reference_name=contact_name,
+				contact=contact_name,
+				user=user,
+				origin="contact",
+			)
 		)
-	]
+	return results
 
 
 # @dokos

@@ -8,7 +8,7 @@ frappe.provide("frappe.email_group_dialog");
 
 // @dokos
 class DialogOpener {
-	show({ doctype, docname, docnames, on_added } = {}) {
+	show({ doctype, docname, docnames, on_added, email_group, selection_mode } = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
 			frappe.msgprint(__("A document is required to add people to a distribution list."));
@@ -40,16 +40,30 @@ class DialogOpener {
 		dialog.no_primary_action = true;
 
 		const area = dialog.fields_dict.candidates_area.$wrapper[0];
+		const resume = (overrides = {}) =>
+			this.show({
+				doctype,
+				docnames: names,
+				email_group: dialog.get_value("email_group"),
+				selection_mode: vm?.selection_mode,
+				...overrides,
+			});
 		const app = createApp(EmailGroupDialog, {
 			doctype,
 			docnames: names,
 			can_create_list: frappe.model.can_create("Email Group"),
+			can_create_contact: frappe.model.can_create("Contact"),
 			on_create_list: () => open_create_list(dialog),
-			on_added: (result) => {
-				if (on_added) {
-					on_added(result);
-				}
+			on_create_contact: (row, after_insert) =>
+				open_create_contact(row, (contact) => after_insert(contact.email_id || row.email)),
+			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
+				dialog.hide();
+				frappe.route_options = frappe.route_options || {};
+				frappe.route_options.after_save = () =>
+					resume({ email_group: list_name, selection_mode: mode });
+				frappe.set_route("Form", "Contact", contact);
 			},
+			on_added: (result) => on_added?.(result),
 			on_close: () => dialog.hide(),
 			on_submitting: (busy) => dialog.set_df_property("email_group", "read_only", busy),
 		});
@@ -67,6 +81,8 @@ class DialogOpener {
 		}
 		dialog.onhide = () => app.unmount();
 		dialog.show();
+		if (selection_mode) vm.selection_mode = selection_mode;
+		if (email_group) dialog.set_value("email_group", email_group);
 		return dialog;
 	}
 }
@@ -101,7 +117,7 @@ function open_create_list(parent_dialog) {
 		],
 		primary_action_label: __("Create"),
 		primary_action(values) {
-			create_dialog.hide();
+			create_dialog.get_primary_btn().prop("disabled", true);
 			frappe.db
 				.insert({
 					doctype: "Email Group",
@@ -110,9 +126,11 @@ function open_create_list(parent_dialog) {
 					default_legal_basis: values.default_legal_basis,
 				})
 				.then((doc) => {
+					create_dialog.hide();
 					parent_dialog.set_value("email_group", doc.name);
 				})
 				.catch(() => {
+					create_dialog.get_primary_btn().prop("disabled", false);
 					frappe.msgprint({
 						message: __("Unable to create the distribution list. Please try again."),
 						indicator: "red",
@@ -121,4 +139,24 @@ function open_create_list(parent_dialog) {
 		},
 	});
 	create_dialog.show();
+}
+
+// @dokos
+function open_create_contact(row, after_insert) {
+	frappe.ui.form.make_quick_entry(
+		"Contact",
+		after_insert,
+		null,
+		{
+			doctype: "Contact",
+			contact_email: row.email,
+			links: [
+				{
+					link_doctype: row.reference_doctype,
+					link_name: row.reference_name,
+				},
+			],
+		},
+		true,
+	);
 }

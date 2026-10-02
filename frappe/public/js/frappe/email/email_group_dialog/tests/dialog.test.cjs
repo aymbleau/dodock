@@ -406,13 +406,13 @@ test("list action uses checked names including offscreen rows and freezes the se
     assert.deepEqual(args.docnames, ["Onscreen", "Offscreen"]);
     return {
       eligible: true,
-      summary: { documents: 2, with_email: 1, no_email: 1 },
+      summary: { documents: 2, candidates: 1, no_contact: 0 },
     };
   };
   await access.load(state.names.slice(), access.version);
   assert.equal(state.shown, true);
   assert.match(state.header, /2 documents selected/);
-  assert.match(state.header, /1 without an email address/);
+  assert.match(state.header, /1 eligible candidate addresses/);
   let opened;
   frappe.email_group_dialog.show = (options) => {
     opened = options;
@@ -437,7 +437,7 @@ test("deselection and navigation discard obsolete selection summaries", async ()
     clear(state, access);
     pending.resolve({
       eligible: true,
-      summary: { documents: 2, with_email: 2, no_email: 0 },
+      summary: { documents: 2, candidates: 2, no_contact: 0 },
     });
     await loading;
     assert.equal(state.actions.length, 0);

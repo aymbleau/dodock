@@ -62,6 +62,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["documents"], 3)
 		self.assertEqual(result["summary"]["contacts"], 2)
 		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
 		preview = preview_candidates(
 			self.references(with_email, without_email, without_contact), self.group.name
 		)
@@ -74,6 +75,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		result = check_doctype_eligibility("Contact", docnames=[with_email.name, without_email.name])
 		self.assertEqual(result["summary"]["with_email"], 1)
 		self.assertEqual(result["summary"]["no_email"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
 		user = check_doctype_eligibility("User", docnames=[self.reader])
 		self.assertEqual(user["summary"]["with_email"], 1)
 
@@ -250,4 +252,5 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		result = check_doctype_eligibility("Email Group Member", docnames=[member.name])
 		self.assertTrue(result["eligible"])
 		self.assertEqual(result["summary"]["with_email"], 1)
-		self.assertEqual(result["summary"]["no_contact"], 0)
+		self.assertEqual(result["summary"]["candidates"], 1)
+		self.assertEqual(result["summary"]["no_contact"], 1)

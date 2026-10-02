@@ -40,11 +40,6 @@ def execute():
 			message="\n".join(result["anomaly_samples"]),
 			title=f"Legacy email group migration retained {result['anomalies']} invalid address(es)",
 		)
-	if result["duplicates"]:
-		frappe.log_error(
-			message="\n".join(result["duplicate_samples"]),
-			title=f"Legacy email group migration requires review of {result['duplicates']} duplicate(s)",
-		)
 
 
 # @dokos
@@ -86,7 +81,6 @@ def qualify_legacy_groups() -> list[str]:
 def migrate_legacy_members(email_groups: list[str]) -> dict:
 	result = Counter(members=0, duplicates=0, oppositions=0, anomalies=0)
 	result["anomaly_samples"] = []
-	result["duplicate_samples"] = []
 	if not email_groups:
 		return result
 
@@ -114,11 +108,13 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 			if survivor:
 				retain_duplicate_member(row)
 				result["duplicates"] += 1
-				if len(result["duplicate_samples"]) < ANOMALY_SAMPLE_SIZE:
-					result["duplicate_samples"].append(
+				frappe.log_error(
+					message=(
 						f"Email Group {row.email_group}, canonical email {canonical_email}: "
 						f"members {survivor} and {row.name} require arbitration"
-					)
+					),
+					title="Legacy email group migration requires duplicate review",
+				)
 				member_name = row.name
 			else:
 				member_name = row.name

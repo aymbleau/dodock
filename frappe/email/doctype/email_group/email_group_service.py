@@ -107,6 +107,9 @@ def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | No
 	if existing and existing.active:
 		return make_result("duplicate", email, member=member.name)
 
+	# @dokos: a new origin on a member that is already active is not a new subscription for the
+	# caller — add_subscribers() must keep reporting it as "already subscribed" (no welcome email).
+	already_active = member.membership_status == "Active"
 	reactivated = bool(existing)
 	if existing:
 		existing.active = 1
@@ -122,7 +125,9 @@ def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | No
 	member.save()
 	# @dokos
 	frappe.get_doc("Email Group", member.email_group).update_total_subscribers()
-	return make_result("added", email, member=member.name, reactivated=reactivated)
+	return make_result(
+		"added", email, member=member.name, reactivated=reactivated, already_active=already_active
+	)
 
 
 # @dokos
@@ -454,13 +459,14 @@ def copy_origin_references(target, origin):
 
 
 # @dokos
-def make_result(status, email, *, member=None, reason=None, reactivated=False):
+def make_result(status, email, *, member=None, reason=None, reactivated=False, already_active=False):
 	return {
 		"status": status,
 		"email": email,
 		"member": member,
 		"reason": reason,
 		"reactivated": reactivated,
+		"already_active": already_active,
 	}
 
 

@@ -30,6 +30,7 @@ SERVICE_URLS = {
 	"Slack": "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXX",
 	"Discord": "https://discord.com/api/webhooks/...",
 	"Ntfy": "https://example.ntfy.sh/...",
+	"Raven": "https://raven.example.com/api/webhooks/...",
 }
 
 
@@ -87,6 +88,12 @@ EXPECTED_PAYLOADS = {
 		"embeds": [{"title": "Document link", "url": f"{TEST_SITE}/desk/user/{REFERENCE_NAME}"}],
 	},
 	"Ntfy": {"message": "Test", "headers": {"Click": f"{TEST_SITE}/desk/user/{REFERENCE_NAME}"}},
+	"Raven": {
+		"content": "Test",
+		"username": MOCK_APP_NAME,
+		"avatar_url": _mock_get_url(MOCK_APP_LOGO),
+		"embeds": [{"title": "Document link", "url": f"{TEST_SITE}/desk/user/{REFERENCE_NAME}"}],
+	},
 }
 
 
@@ -127,8 +134,7 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 					mock_response.ok = True
 					mock_response.status_code = 200
 					mock_post.return_value = mock_response
-
-				self.assertEqual(params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME), "success")
+					self.assertEqual(params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME), "success")
 
 				if service == "Ntfy":
 					mock_post.assert_called_once_with(
@@ -153,7 +159,7 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 
 				expected = (
 					{"content": "Test", "username": MOCK_APP_NAME, "avatar_url": _mock_get_url(MOCK_APP_LOGO)}
-					if service == "Discord"
+					if service in ("Discord", "Raven")
 					else {"text": "Test"}
 				)
 				if service == "Ntfy":

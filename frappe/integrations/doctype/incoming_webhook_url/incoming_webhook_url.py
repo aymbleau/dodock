@@ -149,6 +149,7 @@ SERVICE_CLASSES: dict[str, type["IncomingWebhookParametersBase"]] = {
 	"Slack": SlackParameters,
 	"Discord": DiscordParameters,
 	"Ntfy": NtfyParameters,
+	"Raven": DiscordParameters,
 }
 
 
@@ -166,7 +167,7 @@ class IncomingWebhookURL(Document):
 		from frappe.types import DF
 
 		add_document_link: DF.Check
-		service: DF.Literal["Google Chat", "Mattermost", "Rocket.Chat", "Slack", "Discord", "Ntfy"]
+		service: DF.Literal["Google Chat", "Mattermost", "Rocket.Chat", "Slack", "Discord", "Ntfy", "Raven"]
 		webhook_name: DF.Data
 		webhook_url: DF.SmallText
 	# end: auto-generated types

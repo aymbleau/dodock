@@ -36,7 +36,7 @@ async function load(filename) {
   new Function("module", "exports", "require", result.outputFiles[0].text)(
     module,
     module.exports,
-    require,
+    require
   );
   return module.exports.default;
 }
@@ -125,7 +125,7 @@ test("shared addresses have distinct rows and a single selectable address", asyn
   vm.toggle(vm.candidates[0]);
   assert.equal(vm.is_checked(vm.candidates[1]), false);
   assert.equal(vm.selectable_checked.length, 1);
-  assert.match(vm.exclusion_summary, /1 repeated addresses/);
+  assert.match(vm.exclusion_summary, /1 already included/);
 });
 
 test("exclusion summary reports unique addresses and creating a list delegates", async () => {
@@ -256,8 +256,24 @@ test("all contacts mode refreshes the preview with every contact address", async
   assert.equal(calls.at(-1).selection_mode, "All Contacts");
   assert.deepEqual(
     vm.candidates.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"],
+    ["shared@example.com", "secondary@example.com"]
   );
+});
+
+test("a source mailing list is kept for preview and submission", async () => {
+  const calls = [];
+  frappe.xcall = async (_, args) => {
+    calls.push(args);
+    return { results: [candidate("One")] };
+  };
+  const vm = component({ source_email_group: "Source list" });
+  await vm.load_preview("Target list");
+  assert.equal(calls[0].source_email_group, "Source list");
+  vm.toggle(vm.candidates[0]);
+  frappe.msgprint = () => {};
+  vm.submit();
+  await new Promise(setImmediate);
+  assert.equal(calls.at(-1).source_email_group, "Source list");
 });
 
 test("a contact groups its addresses and labels only the primary email", () => {
@@ -280,7 +296,7 @@ test("a contact groups its addresses and labels only the primary email", () => {
   assert.equal(vm.contact_rows.length, 1);
   assert.deepEqual(
     vm.contact_rows[0].emails.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"],
+    ["shared@example.com", "secondary@example.com"]
   );
   assert.equal(CandidateRow.methods.badge(primary), "Primary email");
   assert.equal(CandidateRow.methods.badge(secondary), null);
@@ -355,7 +371,7 @@ test("submission sends only the snapshot and reports server counts once", async 
   assert.equal(calls.length, 1);
   assert.deepEqual(
     calls[0].references.map((row) => row.reference_name),
-    ["One", "Two"],
+    ["One", "Two"]
   );
   pending.resolve({
     summary: {

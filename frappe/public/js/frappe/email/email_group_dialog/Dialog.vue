@@ -145,6 +145,10 @@ export default {
 			type: Array,
 			required: true,
 		},
+		source_email_group: {
+			type: String,
+			default: null,
+		},
 		on_submitting: {
 			type: Function,
 			default: null,
@@ -222,7 +226,7 @@ export default {
 				if (!groups.has(key)) groups.set(key, group);
 				const existing = group.emails.find(
 					(row) =>
-						row.canonical_email && row.canonical_email === candidate.canonical_email,
+						row.canonical_email && row.canonical_email === candidate.canonical_email
 				);
 				if (!existing || candidate.status === "admissible") {
 					if (existing)
@@ -239,7 +243,7 @@ export default {
 			const admissible = new Set(
 				this.candidates
 					.filter((row) => row.status === "admissible" && row.canonical_email)
-					.map((row) => row.canonical_email),
+					.map((row) => row.canonical_email)
 			);
 			return [...new Set(this.checked)].filter((email) => admissible.has(email));
 		},
@@ -273,7 +277,7 @@ export default {
 			}
 			const totals = [...counts.values()].reduce(
 				(result, status) => ({ ...result, [status]: (result[status] || 0) + 1 }),
-				{},
+				{}
 			);
 			return [
 				totals.duplicate && __("{0} already included", [totals.duplicate]),
@@ -324,6 +328,7 @@ export default {
 					selection_mode,
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
+					source_email_group: this.source_email_group,
 				});
 				if (version !== this.preview_version) return;
 				this.candidates = (result.results || []).map((row, index) => ({
@@ -340,7 +345,7 @@ export default {
 					const matching = this.candidates.find(
 						(row) =>
 							row.status === "admissible" &&
-							row.canonical_email === String(preselected_email).trim().toLowerCase(),
+							row.canonical_email === String(preselected_email).trim().toLowerCase()
 					);
 					if (matching) this.checked = [matching.canonical_email];
 				} else if (this.selection_read_only) {
@@ -348,9 +353,9 @@ export default {
 						...new Set(
 							this.candidates
 								.filter(
-									(row) => row.status === "admissible" && row.canonical_email,
+									(row) => row.status === "admissible" && row.canonical_email
 								)
-								.map((row) => row.canonical_email),
+								.map((row) => row.canonical_email)
 						),
 					];
 				} else {
@@ -360,8 +365,8 @@ export default {
 								row.is_fallback &&
 								row.status === "admissible" &&
 								GENERIC_EMAIL_PREFIXES.has(
-									row.email.split("@", 1)[0].toLowerCase(),
-								),
+									row.email.split("@", 1)[0].toLowerCase()
+								)
 						)
 						.map((row) => row.canonical_email);
 				}
@@ -374,7 +379,7 @@ export default {
 			} catch (error) {
 				if (version === this.preview_version) {
 					this.load_error = __(
-						"Unable to load the candidates. Select the mailing list again to retry.",
+						"Unable to load the candidates. Select the mailing list again to retry."
 					);
 				}
 			} finally {
@@ -428,7 +433,7 @@ export default {
 					list_name: this.list_name,
 					selection_mode: this.selection_mode,
 				},
-				(email) => this.load_preview(this.list_name, email),
+				(email) => this.load_preview(this.list_name, email)
 			);
 		},
 		submit() {
@@ -445,6 +450,7 @@ export default {
 					selection_mode: this.selection_mode,
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
+					source_email_group: this.source_email_group,
 				})
 				.then((result) => {
 					const summary = result.summary || {};
@@ -456,7 +462,7 @@ export default {
 								summary.candidates ?? this.candidate_count,
 								summary.added ?? 0,
 								summary.not_added ?? 0,
-							],
+							]
 						),
 					];
 					if (summary.no_permission) {

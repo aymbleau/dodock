@@ -52,6 +52,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			user="Administrator",
 			unsubscribed=1,
 		)
+		third = self.make_legacy_member(group.name, "MEMBER@example.com")
 		invalid = self.make_legacy_member(group.name, "invalid address", unsubscribed=0)
 
 		frappe.db.set_value(
@@ -127,7 +128,18 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			)
 		)
 		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
+		self.assertEqual(
+			frappe.db.count(
+				"Error Log",
+				{
+					"method": "Legacy email group migration requires duplicate review",
+					"error": ["like", f"%Email Group {group.name}%"],
+				},
+			),
+			2,
+		)
 		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%{second.name}%"]}))
+		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%{third.name}%"]}))
 		modern_member.reload()
 		self.assertEqual(modern_member.legal_basis_source, "List Default")
 		self.assertEqual([source.origin_type for source in modern_member.sources], ["Manual"])

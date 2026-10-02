@@ -8,6 +8,7 @@ const { parse } = require("@vue/compiler-sfc");
 
 let Dialog;
 let ListAccess;
+let CandidateRow;
 
 // @dokos
 async function load(filename) {
@@ -44,6 +45,7 @@ before(async () => {
   global.frappe = { provide() {}, email_group_dialog: {} };
   Dialog = await load("Dialog.vue");
   ListAccess = await load("list_access.js");
+  CandidateRow = await load("CandidateRow.vue");
 });
 
 beforeEach(() => {
@@ -245,6 +247,32 @@ test("all contacts mode refreshes the preview with every contact address", async
     vm.candidates.map((row) => row.canonical_email),
     ["shared@example.com", "secondary@example.com"],
   );
+});
+
+test("a contact groups its addresses and labels only the primary email", () => {
+  const primary = {
+    ...candidate("One"),
+    contact: "Contact One",
+    full_name: "Contact One",
+    is_primary_email: true,
+    row_key: "primary",
+  };
+  const secondary = {
+    ...candidate("One"),
+    contact: "Contact One",
+    full_name: "Contact One",
+    email: "secondary@example.com",
+    canonical_email: "secondary@example.com",
+    row_key: "secondary",
+  };
+  const vm = component({ candidates: [primary, secondary] });
+  assert.equal(vm.contact_rows.length, 1);
+  assert.deepEqual(
+    vm.contact_rows[0].emails.map((row) => row.canonical_email),
+    ["shared@example.com", "secondary@example.com"]
+  );
+  assert.equal(CandidateRow.methods.badge(primary), "Primary email");
+  assert.equal(CandidateRow.methods.badge(secondary), null);
 });
 
 test("a later list preview wins and submission is blocked while loading", async () => {

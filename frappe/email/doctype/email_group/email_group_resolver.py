@@ -163,13 +163,13 @@ def resolve_contact_reference(
 	contact_name: str, *, group, reference: dict, selection_mode: str
 ) -> list[dict]:
 	"""Return the primary Contact address or every address in All Contacts mode."""
+	primary_email = frappe.db.get_value("Contact", contact_name, "email_id")
 	if selection_mode == "All Contacts":
 		from frappe.contacts.doctype.contact.contact import get_contact_email_ids
 
 		emails = get_contact_email_ids(contact_name)
 	else:
-		email = frappe.db.get_value("Contact", contact_name, "email_id")
-		emails = [email] if email and str(email).strip() else []
+		emails = [primary_email] if primary_email and str(primary_email).strip() else []
 	if not emails:
 		return [make_status_row(reference, None, contact_name, "no_email", reason="no_email")]
 
@@ -188,6 +188,9 @@ def resolve_contact_reference(
 				contact=contact_name,
 				user=user,
 				origin="contact",
+				is_primary_email=bool(
+					primary_email and str(email).strip().casefold() == str(primary_email).strip().casefold()
+				),
 			)
 		)
 	return results
@@ -312,6 +315,7 @@ def resolve_generic_reference(
 				contact=contact_name,
 				user=frappe.db.get_value("Contact", contact_name, "user") or None,
 				origin="contact",
+				is_primary_email=True,
 			)
 		)
 	return results
@@ -411,6 +415,7 @@ def build_email_candidate(
 	user: str | None,
 	origin: str,
 	is_fallback: bool = False,
+	is_primary_email: bool = False,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import get_eligibility, get_member
 
@@ -450,6 +455,7 @@ def build_email_candidate(
 			"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 			"origin": origin,
 			"is_fallback": is_fallback,
+			"is_primary_email": is_primary_email,
 			"status": "excluded",
 			"reason": eligibility["reason"],
 			"member": eligibility.get("member"),
@@ -467,6 +473,7 @@ def build_email_candidate(
 			"user": user or member.user or None,
 			"origin": origin,
 			"is_fallback": is_fallback,
+			"is_primary_email": is_primary_email,
 			"status": "duplicate",
 			"reason": "already_member",
 			"member": member.name,
@@ -482,6 +489,7 @@ def build_email_candidate(
 		"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 		"origin": origin,
 		"is_fallback": is_fallback,
+		"is_primary_email": is_primary_email,
 		"status": "admissible",
 		"reason": None,
 		"member": member.name if member else None,

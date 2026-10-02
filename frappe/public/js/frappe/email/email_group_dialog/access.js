@@ -37,12 +37,10 @@ function render_card(frm, data) {
 						<span class="ellipsis">${__("Distribution lists")}</span>
 					</span>
 				</span>
-				${frappe.ui.button.html({
-					icon: "plus",
-					variant: "ghost",
-					title: __("Add to a distribution list"),
-					css_class: "email-group-add",
-				})}
+				<button type="button" class="btn btn-xs btn-link icon-btn email-group-add"
+					title="${__("Add to a distribution list")}">
+					${frappe.utils.icon("add", "sm")}
+				</button>
 			</div>
 			<div class="email-group-lists-rows"></div>
 		</div>

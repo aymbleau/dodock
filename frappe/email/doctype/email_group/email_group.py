@@ -22,7 +22,9 @@ class EmailGroup(Document):
 		add_query_parameters: DF.Check
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
-		default_legal_basis: DF.Literal["Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"]
+		default_legal_basis: DF.Literal[
+			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
+		]
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
@@ -43,14 +45,6 @@ class EmailGroup(Document):
 				frappe.throw(_("A distribution list type is required."))
 			if not self.default_legal_basis:
 				frappe.throw(_("A default legal basis is required."))
-
-		self._validate_enabled_reference("Email Group Type", self.email_group_type)
-		self._validate_enabled_reference("Email Legal Basis", self.default_legal_basis)
-
-	# @dokos
-	def _validate_enabled_reference(self, doctype, name):
-		if name and not frappe.db.get_value(doctype, name, "enabled"):
-			frappe.throw(_("{0} must be enabled.").format(_(doctype)))
 
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]

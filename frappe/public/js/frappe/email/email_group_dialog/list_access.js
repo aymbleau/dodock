@@ -43,7 +43,7 @@ export default class EmailGroupListAccess {
 			this.render_summary(result.summary);
 			if (!this.item || !this.item[0].isConnected) {
 				this.item = this.listview.page.add_actions_menu_item(
-					__("Add to a distribution list"),
+					__("Add to a mailing list"),
 					() => this.open(),
 					true,
 				);

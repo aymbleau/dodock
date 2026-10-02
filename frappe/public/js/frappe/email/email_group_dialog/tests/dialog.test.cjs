@@ -128,7 +128,7 @@ test("shared addresses have distinct rows and a single selectable address", asyn
   assert.match(vm.exclusion_summary, /1 repeated addresses/);
 });
 
-test("exclusion summary counts by reason and creating a list delegates", async () => {
+test("exclusion summary reports unique addresses and creating a list delegates", async () => {
   frappe.xcall = async () => ({
     results: [
       {
@@ -152,6 +152,17 @@ test("exclusion summary counts by reason and creating a list delegates", async (
   });
   creator.create_list();
   assert.equal(created, 1);
+});
+
+test("a dynamic preview selects every admissible address without allowing individual changes", async () => {
+  frappe.xcall = async () => ({
+    results: [candidate("One"), candidate("Two")],
+  });
+  const vm = component({ selection_read_only: true });
+  await vm.load_preview("First list");
+  assert.deepEqual(vm.checked, ["shared@example.com"]);
+  vm.toggle(vm.candidates[0]);
+  assert.deepEqual(vm.checked, ["shared@example.com"]);
 });
 
 test("a generic address can create a linked contact and preselect its refreshed candidate", async () => {
@@ -269,7 +280,7 @@ test("a contact groups its addresses and labels only the primary email", () => {
   assert.equal(vm.contact_rows.length, 1);
   assert.deepEqual(
     vm.contact_rows[0].emails.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"]
+    ["shared@example.com", "secondary@example.com"],
   );
   assert.equal(CandidateRow.methods.badge(primary), "Primary email");
   assert.equal(CandidateRow.methods.badge(secondary), null);

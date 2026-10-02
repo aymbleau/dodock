@@ -20,6 +20,14 @@ frappe.ui.form.on("Email Group", {
 
 		if (!frm.is_new()) {
 			frm.add_custom_button(
+				__("Custom Filter"),
+				function () {
+					open_add_from_dialog(frm);
+				},
+				__("Add From")
+			);
+
+			frm.add_custom_button(
 				__("Add Subscribers"),
 				function () {
 					frappe.prompt(
@@ -42,10 +50,10 @@ frappe.ui.form.on("Email Group", {
 							});
 						},
 						__("Add Subscribers"),
-						__("Add"),
+						__("Add")
 					);
 				},
-				__("Action"),
+				__("Action")
 			);
 
 			if (frm.doc.import_doctype) {
@@ -64,7 +72,7 @@ frappe.ui.form.on("Email Group", {
 							},
 						});
 					},
-					__("Action"),
+					__("Action")
 				);
 			}
 		}
@@ -74,7 +82,7 @@ frappe.ui.form.on("Email Group", {
 				__("Auto-update is enabled: members are re-imported daily from {0}.", [
 					__(frm.doc.import_doctype),
 				]),
-				"blue",
+				"blue"
 			);
 		}
 
@@ -143,7 +151,7 @@ frappe.ui.form.on("Email Group", {
 				frm.set_df_property(
 					"add_query_parameters",
 					"description",
-					`${__("Preview:")} ${r.message}`,
+					`${__("Preview:")} ${r.message}`
 				);
 			});
 		} else {
@@ -151,3 +159,90 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
+
+// @dokos
+function open_add_from_dialog(frm) {
+	let filter_group;
+	let filter_doctype;
+	const dialog = new frappe.ui.Dialog({
+		title: __("Add from a custom filter"),
+		fields: [
+			{
+				fieldname: "source_doctype",
+				label: __("Document Type"),
+				fieldtype: "Link",
+				options: "DocType",
+				reqd: 1,
+				change: () => render_filter_group(),
+			},
+			{
+				fieldname: "filters",
+				label: __("Filters"),
+				fieldtype: "HTML",
+			},
+			{
+				fieldname: "keep_updated",
+				label: __("Keep this mailing list up to date automatically"),
+				fieldtype: "Check",
+			},
+		],
+		primary_action_label: __("Preview"),
+		primary_action: async (values) => {
+			const eligibility = await frappe.xcall(
+				"frappe.email.doctype.email_group.email_group_resolver.check_doctype_eligibility",
+				{ doctype: values.source_doctype }
+			);
+			if (!eligibility.eligible) {
+				frappe.msgprint(__("This document type cannot provide mailing list recipients."));
+				return;
+			}
+			const filters = filter_group?.get_filters() || [];
+			const rows = await frappe.xcall("frappe.client.get_list", {
+				doctype: values.source_doctype,
+				fields: ["name"],
+				filters,
+				limit_page_length: 500,
+			});
+			if (!rows.length) {
+				frappe.msgprint(__("No document matches these filters."));
+				return;
+			}
+			dialog.hide();
+			frappe.email_group_dialog.show({
+				doctype: values.source_doctype,
+				docnames: rows.map((row) => row.name),
+				email_group: frm.doc.name,
+				selection_read_only: Boolean(values.keep_updated),
+				on_added: async () => {
+					if (values.keep_updated) {
+						await frappe.xcall("frappe.client.set_value", {
+							doctype: "Email Group",
+							name: frm.doc.name,
+							fieldname: {
+								import_doctype: values.source_doctype,
+								import_filters: JSON.stringify(filters),
+								auto_update: 1,
+								membership_mode: "Dynamic",
+							},
+						});
+					}
+					frm.reload_doc();
+				},
+			});
+		},
+	});
+
+	function render_filter_group() {
+		const doctype = dialog.get_value("source_doctype");
+		if (!doctype || doctype === filter_doctype) return;
+		filter_doctype = doctype;
+		const $wrapper = dialog.fields_dict.filters.$wrapper.empty();
+		filter_group = new frappe.ui.FilterGroup({
+			parent: $wrapper,
+			doctype,
+		});
+		filter_group.wrapper.find(".apply-filters").hide();
+	}
+
+	dialog.show();
+}

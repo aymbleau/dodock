@@ -54,6 +54,7 @@
 				:key="row.group_key"
 				:row="row"
 				:checked-emails="checked"
+				:selection-read-only="selection_read_only"
 				:can-create-contact="can_create_contact"
 				@toggle="toggle"
 				@complete="complete_record"
@@ -67,6 +68,7 @@
 				:key="row.row_key"
 				:row="row"
 				:checked-emails="checked"
+				:selection-read-only="selection_read_only"
 				:can-create-contact="can_create_contact"
 				@toggle="toggle"
 				@create-contact="create_contact"
@@ -171,6 +173,10 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		selection_read_only: {
+			type: Boolean,
+			default: false,
+		},
 		on_close: {
 			type: Function,
 			required: true,
@@ -259,25 +265,23 @@ export default {
 				: __("{0} addresses will be added", [count]);
 		},
 		exclusion_summary() {
-			const counts = {};
+			const counts = new Map();
 			for (const row of this.candidates) {
-				if (row.status === "duplicate") {
-					names.push(__("{0} is already included", [this.display_name(row)]));
-				} else if (row.status === "excluded") {
-					names.push(__("{0} stays unsubscribed", [this.display_name(row)]));
-				} else if (row.status === "no_permission") {
-					names.push(__("{0} is not permitted", [this.display_name(row)]));
-				}
-				if (names.length >= 4) break;
+				if (!["duplicate", "excluded", "no_permission"].includes(row.status)) continue;
+				const key = row.status + ":" + (row.canonical_email || row.row_key);
+				counts.set(key, row.status);
 			}
-			const skipped =
-				this.candidates.filter((row) =>
-					["duplicate", "excluded", "no_permission"].includes(row.status),
-				).length - names.length;
-			if (skipped > 0) {
-				names.push(__("{0} others", [skipped]));
-			}
-			return names.join(" · ");
+			const totals = [...counts.values()].reduce(
+				(result, status) => ({ ...result, [status]: (result[status] || 0) + 1 }),
+				{},
+			);
+			return [
+				totals.duplicate && __("{0} already included", [totals.duplicate]),
+				totals.excluded && __("{0} excluded", [totals.excluded]),
+				totals.no_permission && __("{0} not permitted", [totals.no_permission]),
+			]
+				.filter(Boolean)
+				.join(" · ");
 		},
 		empty_message() {
 			return __("Nobody can be added from the selected documents.");
@@ -339,6 +343,16 @@ export default {
 							row.canonical_email === String(preselected_email).trim().toLowerCase(),
 					);
 					if (matching) this.checked = [matching.canonical_email];
+				} else if (this.selection_read_only) {
+					this.checked = [
+						...new Set(
+							this.candidates
+								.filter(
+									(row) => row.status === "admissible" && row.canonical_email,
+								)
+								.map((row) => row.canonical_email),
+						),
+					];
 				} else {
 					this.checked = this.candidates
 						.filter(
@@ -384,7 +398,7 @@ export default {
 			return row.status === "admissible" && this.checked.includes(row.canonical_email);
 		},
 		toggle(row) {
-			if (!row.canonical_email || row.status !== "admissible") {
+			if (this.selection_read_only || !row.canonical_email || row.status !== "admissible") {
 				return;
 			}
 			const index = this.checked.indexOf(row.canonical_email);

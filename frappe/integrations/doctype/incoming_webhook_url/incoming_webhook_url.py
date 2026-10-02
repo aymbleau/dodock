@@ -128,12 +128,27 @@ class DiscordParameters(IncomingWebhookParametersBase):
 		return data
 
 
+class NtfyParameters(IncomingWebhookParametersBase):
+	def send(self) -> requests.Response:
+		headers = {"Click": self.doc_url} if self.params.add_document_link else {}
+		response = requests.post(
+			self.params.webhook_url,
+			data=self.message,
+			headers=headers,
+			timeout=10,
+		)
+		if not response.ok:
+			frappe.throw(f"{response.status_code}: {response.text}")
+		return response
+
+
 SERVICE_CLASSES: dict[str, type["IncomingWebhookParametersBase"]] = {
 	"Google Chat": GoogleChatParameters,
 	"Mattermost": MattermostParameters,
 	"Rocket.Chat": RocketChatParameters,
 	"Slack": SlackParameters,
 	"Discord": DiscordParameters,
+	"Ntfy": NtfyParameters,
 }
 
 
@@ -151,7 +166,7 @@ class IncomingWebhookURL(Document):
 		from frappe.types import DF
 
 		add_document_link: DF.Check
-		service: DF.Literal["Google Chat", "Mattermost", "Rocket.Chat", "Slack", "Discord"]
+		service: DF.Literal["Google Chat", "Mattermost", "Rocket.Chat", "Slack", "Discord", "Ntfy"]
 		webhook_name: DF.Data
 		webhook_url: DF.SmallText
 	# end: auto-generated types

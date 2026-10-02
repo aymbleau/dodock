@@ -29,6 +29,7 @@ SERVICE_URLS = {
 	"Rocket.Chat": "https://rocket.chat/hooks/...",
 	"Slack": "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXX",
 	"Discord": "https://discord.com/api/webhooks/...",
+	"Ntfy": "https://example.ntfy.sh/...",
 }
 
 
@@ -85,6 +86,7 @@ EXPECTED_PAYLOADS = {
 		"avatar_url": _mock_get_url(MOCK_APP_LOGO),
 		"embeds": [{"title": "Document link", "url": f"{TEST_SITE}/desk/user/{REFERENCE_NAME}"}],
 	},
+	"Ntfy": {"message": "Test", "headers": {"Click": f"{TEST_SITE}/desk/user/{REFERENCE_NAME}"}},
 }
 
 
@@ -126,13 +128,21 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 					mock_response.status_code = 200
 					mock_post.return_value = mock_response
 
-					self.assertEqual(params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME), "success")
+				self.assertEqual(params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME), "success")
 
-				mock_post.assert_called_once_with(
-					SERVICE_URLS[service],
-					json=expected,
-					timeout=SERVICE_TIMEOUT,
-				)
+				if service == "Ntfy":
+					mock_post.assert_called_once_with(
+						SERVICE_URLS[service],
+						data=expected["message"],
+						headers=expected["headers"],
+						timeout=SERVICE_TIMEOUT,
+					)
+				else:
+					mock_post.assert_called_once_with(
+						SERVICE_URLS[service],
+						json=expected,
+						timeout=SERVICE_TIMEOUT,
+					)
 
 	def test_send_without_document_link(self):
 		for service in SERVICE_URLS:
@@ -146,9 +156,17 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 					if service == "Discord"
 					else {"text": "Test"}
 				)
-				mock_post.assert_called_once_with(
-					SERVICE_URLS[service], json=expected, timeout=SERVICE_TIMEOUT
-				)
+				if service == "Ntfy":
+					mock_post.assert_called_once_with(
+						SERVICE_URLS[service],
+						data="Test",
+						headers={},
+						timeout=SERVICE_TIMEOUT,
+					)
+				else:
+					mock_post.assert_called_once_with(
+						SERVICE_URLS[service], json=expected, timeout=SERVICE_TIMEOUT
+					)
 
 	def test_send_error(self):
 		params = _make_webhook_doc("Slack")
@@ -176,6 +194,15 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 			params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME)
 		self.assertEqual(str(ctx.exception), "502: Bad Gateway")
 		mock_log_error.assert_not_called()
+
+	def test_ntfy_send_error(self):
+		params = _make_webhook_doc("Ntfy")
+		with (
+			patch("requests.post", return_value=Mock(ok=False, status_code=401, text="Unauthorized")),
+			self.assertRaises(frappe.ValidationError) as ctx,
+		):
+			params.send("Test", REFERENCE_DOCTYPE, REFERENCE_NAME)
+		self.assertEqual(str(ctx.exception), "401: Unauthorized")
 
 	def test_send_test_message_reports_failure(self):
 		params = _make_webhook_doc("Slack")

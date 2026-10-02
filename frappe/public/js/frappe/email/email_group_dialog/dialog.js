@@ -58,8 +58,9 @@ class DialogOpener {
 				open_create_contact(row, (contact) => after_insert(contact.email_id || row.email)),
 			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
 				dialog.hide();
-				frappe.route_options = frappe.route_options || {};
-				frappe.route_options.after_save = () =>
+				// @dokos: forms only run frappe.route_hooks.after_save — a route_options entry is
+				// never called and gets serialised into the URL instead
+				frappe.route_hooks.after_save = () =>
 					resume({ email_group: list_name, selection_mode: mode });
 				frappe.set_route("Form", "Contact", contact);
 			},

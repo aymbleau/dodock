@@ -7,6 +7,7 @@ from typing import Any
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Lower, Trim
 from frappe.utils import now_datetime, validate_email_address
 
 # @dokos
@@ -273,6 +274,7 @@ def create_opposition(
 ):
 	normalized_email = normalize_email(email)
 	check_opposition_target_permission(scope, email_group, email_group_type)
+	preserve_legacy_unsubscribes(normalized_email.casefold())  # @dokos
 	active_key = "|".join([normalized_email.casefold(), scope, email_group or email_group_type or ""])
 	existing = frappe.db.get_value("Email Group Unsubscribe", {"active_key": active_key}, "name")
 	if existing:
@@ -301,6 +303,7 @@ def revoke_opposition(name: str, reason: str):
 	check_opposition_target_permission(
 		doc.scope, doc.email_group, doc.email_group_type, permission_type="write"
 	)
+	preserve_legacy_unsubscribes(doc.canonical_email)  # @dokos
 	doc.revoke(reason)
 	refresh_legacy_unsubscribed(doc.canonical_email)
 	return doc
@@ -351,6 +354,36 @@ def get_exclusion(group, canonical_email: str, *, member=None, include_inactive:
 
 
 # @dokos
+def preserve_legacy_unsubscribes(canonical_email: str):
+	"""Turn opt-outs recorded outside this service into List oppositions.
+
+	refresh_legacy_unsubscribed() rebuilds ``unsubscribed`` from oppositions only. A flag set
+	elsewhere (the member checkbox, an ERPNext Email Campaign or Newsletter unsubscribe) has no
+	opposition behind it, so the next opposition change for that address reset it to 0 and
+	re-subscribed the person. Recording it as an opposition first keeps it.
+	"""
+	for member in frappe.get_all(
+		"Email Group Member",
+		filters={"canonical_email": canonical_email, "unsubscribed": 1},
+		fields=["name", "email", "email_group"],
+	):
+		group = frappe.get_doc("Email Group", member.email_group)
+		if get_exclusion(group, canonical_email, member=None, include_inactive=False):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Email Group Unsubscribe",
+				"email": member.email,
+				"scope": "List",
+				"email_group": member.email_group,
+				"status": "Active",
+				"source": "Migration",
+				"reason": _("Unsubscribed outside the mailing list service"),
+			}
+		).insert(ignore_permissions=True)
+
+
+# @dokos
 def refresh_legacy_unsubscribed(canonical_email: str):
 	for member_name in frappe.get_all(
 		"Email Group Member", filters={"canonical_email": canonical_email}, pluck="name"
@@ -363,16 +396,14 @@ def refresh_legacy_unsubscribed(canonical_email: str):
 
 # @dokos
 def has_global_email_unsubscribe(canonical_email: str) -> bool:
+	unsubscribe = frappe.qb.DocType("Email Unsubscribe")
 	return bool(
-		frappe.db.sql(
-			"""
-				select name
-				from `tabEmail Unsubscribe`
-				where global_unsubscribe = 1 and lower(trim(email)) = %s
-				limit 1
-			""",
-			canonical_email,
-		)
+		frappe.qb.from_(unsubscribe)
+		.select(unsubscribe.name)
+		.where(unsubscribe.global_unsubscribe == 1)
+		.where(Lower(Trim(unsubscribe.email)) == canonical_email)
+		.limit(1)
+		.run()
 	)
 
 

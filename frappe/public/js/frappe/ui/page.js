@@ -52,16 +52,6 @@ frappe.ui.Page = class Page {
 		if (frappe.boot.desk_settings.search_bar && frappe.is_mobile()) {
 			let awesome_bar = new frappe.search.AwesomeBar();
 			awesome_bar.setup(".navbar-modal-search-mobile");
-			frappe.app.awesome_bar = awesome_bar;
-			frappe.search.utils.make_function_searchable(
-				frappe.utils.generate_tracking_url,
-				__("Generate Tracking URL"),
-			);
-			if (frappe.model.can_read("RQ Job")) {
-				frappe.search.utils.make_function_searchable(function () {
-					frappe.set_route("List", "RQ Job");
-				}, __("Background Jobs"));
-			}
 		}
 	}
 
@@ -113,7 +103,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-main-section"></div>\
 						<div class="layout-footer hide"></div>\
 					</div>\
-				</div>',
+				</div>'
 			);
 		} else {
 			this.add_view(
@@ -126,7 +116,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-footer hide"></div>
 					</div>
 				</div>
-			`,
+			`
 			);
 
 			if (this.sidebar_position === "Right") {
@@ -206,7 +196,7 @@ frappe.ui.Page = class Page {
 					() => {
 						main.removeAttribute("tabindex");
 					},
-					{ once: true },
+					{ once: true }
 				);
 			})
 			.appendTo(this.sidebar);
@@ -341,14 +331,6 @@ frappe.ui.Page = class Page {
 
 	clear_custom_actions() {
 		this.custom_actions.addClass("hide").empty();
-		this.clear_mobile_custom_groups();
-	}
-	clear_mobile_custom_groups() {
-		const $groups = this.custom_mobile_actions.children(
-			".custom-btn-group:not(.view-switcher)",
-		);
-		this.destroy_group_dropdowns($groups);
-		$groups.remove();
 	}
 
 	clear_icons() {
@@ -466,7 +448,7 @@ frappe.ui.Page = class Page {
 
 		if (icon) {
 			$icon = `<span class="menu-item-icon flex align-items-center justify-items-center">${frappe.utils.icon(
-				icon,
+				icon
 			)}</span>`;
 		}
 
@@ -506,7 +488,7 @@ frappe.ui.Page = class Page {
 			this.divider = parent.find(".dropdown-divider.user-action");
 			if (!this.divider.length) {
 				this.divider = $(
-					'<li class="dropdown-divider user-action visible-xs"></li>',
+					'<li class="dropdown-divider user-action visible-xs"></li>'
 				).prependTo(parent);
 			}
 			$li.addClass("user-action").insertBefore(this.divider);
@@ -520,97 +502,6 @@ frappe.ui.Page = class Page {
 				.add($link, $link.find(".menu-item-label"));
 		}
 		return $link;
-	}
-
-	// Snapshot a hidden item store (this.menu / this.actions) into menu rows.
-	// Reading the live elements on every open is what keeps the legacy jQuery
-	// contract alive: .text(), .toggle(), .addClass("disabled") on a held item
-	// all show up the next time the menu opens. Divider <li>s split groups.
-	build_dropdown_options($parent) {
-		// classes internal to the legacy markup; everything else (visible-xs,
-		// hidden-xl, caller classes) is carried onto the rendered row
-		const internal = ["grey-link", "dropdown-item", "disabled", "user-action"];
-		// the responsive utilities, evaluated at open time — a group whose
-		// rows are all CSS-hidden would still paint its separator, and the
-		// legacy divider was itself visible-xs (desktop menus had none)
-		const responsive_hidden = (el) =>
-			(el.classList.contains("visible-xs") &&
-				window.matchMedia("(min-width: 576px)").matches) ||
-			(el.classList.contains("hidden-xl") &&
-				window.matchMedia("(min-width: 992px)").matches);
-		const segments = [[]];
-		// one submenu row per inner-button group, keyed by group label
-		const nested_groups = new Map();
-
-		$parent.children("li").each((_, li) => {
-			if (li.classList.contains("dropdown-divider")) {
-				if (!responsive_hidden(li) && segments[segments.length - 1].length) {
-					segments.push([]);
-				}
-				return;
-			}
-			const $li = $(li);
-			const a = $li.children("a").get(0);
-			if (!a) return;
-			// .toggle(false) / .hide() by callers
-			if (li.style.display === "none" || a.style.display === "none") return;
-			if (responsive_hidden(li) || responsive_hidden(a)) return;
-
-			// .text(label) on the held <a> replaces its children, so fall back
-			const label = ($li.find(".menu-item-label").text() || $(a).text()).trim();
-			if (!label) return;
-
-			const css_class = [...li.classList, ...a.classList]
-				.filter((c) => !internal.includes(c))
-				.join(" ");
-			const click = $li.data("menu_click");
-			const onclick = (e) => {
-				if (e && (e.ctrlKey || e.metaKey)) {
-					frappe.open_in_new_tab = true;
-				}
-				// raw <li>s appended by apps have no stashed handler —
-				// clicking their own link keeps them working
-				return click ? click() : a.click();
-			};
-
-			// grouped inner buttons mirror into this menu on mobile as flat
-			// "Group > Label" store items (see add_inner_button) — render
-			// them as one "Group" row with a submenu instead
-			const nested = $li.data("menu_submenu");
-			if (nested) {
-				let submenu = nested_groups.get(nested.group);
-				if (!submenu) {
-					submenu = [];
-					nested_groups.set(nested.group, submenu);
-					segments[segments.length - 1].push({
-						label: nested.group,
-						css_class: css_class || undefined,
-						submenu,
-					});
-				}
-				submenu.push({
-					label: nested.label,
-					disabled: a.classList.contains("disabled"),
-					onclick,
-				});
-				return;
-			}
-
-			segments[segments.length - 1].push({
-				label,
-				icon: $li.data("menu_icon") || undefined,
-				// @dokos
-				description: $li.data("menu_description") || undefined,
-				shortcut: $li.data("menu_shortcut") || undefined,
-				disabled: a.classList.contains("disabled"),
-				css_class: css_class || undefined,
-				onclick,
-			});
-		});
-
-		const groups = segments.filter((segment) => segment.length);
-		if (groups.length <= 1) return groups[0] || [];
-		return groups.map((options) => ({ group: "", hide_label: true, options }));
 	}
 
 	prepare_shortcut_obj(shortcut, click, label) {
@@ -666,37 +557,25 @@ frappe.ui.Page = class Page {
 
 	get_or_add_inner_group_button(label, align_right) {
 		var $group = this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
 		);
 		if (!$group.length) {
 			$group = $(
 				`<div class="inner-group-button" data-label="${encodeURIComponent(label)}">
-					<div role="presentation" class="dropdown-menu ${align_right ? "dropdown-menu-right" : ""}"></div>
-				</div>`,
+					<button type="button" class="btn btn-default ellipsis" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+						${label}
+						${frappe.utils.icon("select", "xs")}
+					</button>
+					<div role="menu" class="dropdown-menu ${align_right ? "dropdown-menu-right" : ""}"></div>
+				</div>`
 			).appendTo(this.inner_toolbar);
-			const $btn = frappe.ui
-				.button({
-					label: label,
-					icon_right: "chevrons-up-down",
-					css_class: "ellipsis",
-				})
-				.prependTo($group);
-			$group.data(
-				"es_dropdown",
-				new frappe.ui.Dropdown({
-					trigger: $btn,
-					align: align_right ? "end" : "start",
-					options: () =>
-						this.build_inner_group_options($group.children(".dropdown-menu")),
-				}),
-			);
 		}
 		return $group;
 	}
 
 	get_inner_group_button(label) {
 		return this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
 		);
 	}
 
@@ -760,15 +639,15 @@ frappe.ui.Page = class Page {
 			if (!this.is_in_group_button_dropdown($group.find(".dropdown-menu"), "a", label)) {
 				return $(
 					`<a class="dropdown-item" href="#" onclick="return false;" data-label="${encodeURIComponent(
-						label,
-					)}">${label}</a>`,
+						label
+					)}">${label}</a>`
 				)
 					.on("click", _action)
 					.appendTo($group.find(".dropdown-menu"));
 			}
 		} else {
 			let button = this.inner_toolbar.find(
-				`button[data-label="${encodeURIComponent(label)}"]`,
+				`button[data-label="${encodeURIComponent(label)}"]`
 			);
 			if (button.length == 0) {
 				button = $(`<button data-label="${encodeURIComponent(
@@ -923,16 +802,7 @@ frappe.ui.Page = class Page {
 			parent = frappe.is_mobile() ? this.custom_mobile_actions : this.custom_actions;
 		parent.removeClass("hide").append(custom_btn_group);
 
-		const $store = custom_btn_group.find(".dropdown-menu");
-		custom_btn_group.data(
-			"es_dropdown",
-			new frappe.ui.Dropdown({
-				trigger: $button,
-				options: () => this.build_dropdown_options($store),
-			}),
-		);
-
-		return $store;
+		return custom_btn_group.find(".dropdown-menu");
 	}
 
 	add_dropdown_button(parent, label, click, icon) {
@@ -943,7 +813,7 @@ frappe.ui.Page = class Page {
 	add_label(label) {
 		this.show_form();
 		return $("<label class='col-md-1 page-only-label'>" + label + " </label>").appendTo(
-			this.page_form,
+			this.page_form
 		);
 	}
 	add_select(label, options) {

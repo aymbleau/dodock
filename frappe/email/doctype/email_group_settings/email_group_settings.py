@@ -32,7 +32,7 @@ def is_enabled() -> bool:
 # @dokos
 def ensure_enabled():
 	if not is_enabled():
-		frappe.throw(_("Distribution lists are disabled."))
+		frappe.throw(_("Mailing lists are disabled."))
 
 
 # @dokos

@@ -34,13 +34,15 @@ function render_card(frm, data) {
 				<span class="form-sidebar-items">
 					<span class="form-sidebar-label">
 						${frappe.utils.icon("mail", "sm")}
-						<span class="ellipsis">${__("Distribution lists")}</span>
+						<span class="ellipsis">${__("Mailing lists")}</span>
 					</span>
 				</span>
-				<button type="button" class="btn btn-xs btn-link icon-btn email-group-add"
-					title="${__("Add to a distribution list")}">
-					${frappe.utils.icon("add", "sm")}
-				</button>
+				${frappe.ui.button.html({
+					icon: "plus",
+					variant: "ghost",
+					title: __("Add to a mailing list"),
+					css_class: "email-group-add",
+				})}
 			</div>
 			<div class="email-group-lists-rows"></div>
 		</div>
@@ -55,8 +57,8 @@ function render_card(frm, data) {
 		const row = $(`<div class="ml-3 py-1"></div>`);
 		row.append(
 			`<div class="text-truncate font-weight-normal">${frappe.utils.escape_html(
-				list.email_group
-			)}</div>`
+				list.email_group,
+			)}</div>`,
 		);
 		const badges = $(`<div></div>`);
 		if (frm.doctype === "Contact") {
@@ -65,11 +67,11 @@ function render_card(frm, data) {
 				badges.append(
 					` <span class="es-badge" data-theme="${active ? "green" : "amber"}">${
 						active ? __("Subscribed") : __("Unsubscribed")
-					}</span>`
+					}</span>`,
 				);
 			}
 			badges.append(
-				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`
+				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`,
 			);
 		} else {
 			badges.append(` <span class="es-badge">${list.active_count}</span>`);
@@ -100,7 +102,7 @@ function open_dialog(frm) {
 			doctype: frm.doctype,
 			docname: frm.docname,
 			on_added: () => setup_form_access(frm),
-		})
+		}),
 	).catch(() => {});
 }
 
@@ -118,9 +120,9 @@ function setup_form_access(frm) {
 				return;
 			}
 			frm.add_custom_button(
-				__("Add to a distribution list"),
+				__("Add to a mailing list"),
 				() => open_dialog(frm),
-				__("Actions")
+				__("Actions"),
 			);
 			frappe
 				.xcall(LISTS_METHOD, {

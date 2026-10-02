@@ -781,7 +781,7 @@ def check_doctype_eligibility(
 			return eligibility
 		names = frappe.parse_json(docnames) if isinstance(docnames, str) else docnames
 		if not isinstance(names, list) or any(not isinstance(name, str) or not name for name in names):
-			frappe.throw(_("Select valid documents to add to a distribution list."))
+			frappe.throw(_("Select valid documents to add to a mailing list."))
 		summary = get_selection_summary(doctype, list(dict.fromkeys(names)))
 		eligible = eligibility["eligible"] or summary["contacts"] > 0 or summary["with_email"] > 0
 		return {

@@ -1194,6 +1194,17 @@ Contacts (Address portal web list)
   contact-search port (#43594, PR!11318) dropped their `make_email_group` import
   (NameError, Mode A). Moved here so a rewrite of test_contact.py cannot reach them.
 
+Email Group (distribution lists)
+- EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
+  Email field and no contact source, so auto_update_email_groups logs the broken group.
+  The dokos#721 resolver refactor (MR !11402) dropped it: the import silently did nothing.
+- import_data passes the source record's `unsubscribed` flag to synchronize_members, which  -> email_groups.py (TestDokosEmailGroupImportSource)
+  creates a List opposition. Same refactor dropped it; opted-out records became members.
+- Email Group Unsubscribe.active_key keeps `"unique": 1` (one active opposition per        -> email_groups.py (TestDokosEmailGroupUnsubscribeActiveKey)
+  target). The !11402 JSON re-export dropped the attribute.
+- Desk email-group dialogs only Link to existing DocTypes: !11402 deleted Email Group Type /  -> email_groups.py (TestDokosEmailGroupDialogLinks)
+  Email Legal Basis but dialog.js still linked to both.
+
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
   Settings.forward_to_email with reply_to=sender only — the visitor's address never
@@ -1855,6 +1866,11 @@ from frappe.tests.dokos_specificities.email_account import (
 	TestDokosInboundMailCrossFolderRelink,
 	TestDokosOutgoingAccountErrorMessage,
 )
+from frappe.tests.dokos_specificities.email_groups import (
+	TestDokosEmailGroupDialogLinks,
+	TestDokosEmailGroupImportSource,
+	TestDokosEmailGroupUnsubscribeActiveKey,
+)
 from frappe.tests.dokos_specificities.email_templates import (
 	TestDokosEmailMastheadBranding,
 	TestDokosEmailTemplatePermissions,
@@ -1976,6 +1992,9 @@ __all__ = [
 	"TestDokosDocumentationLinksPointAtDokos",
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
+	"TestDokosEmailGroupDialogLinks",
+	"TestDokosEmailGroupImportSource",
+	"TestDokosEmailGroupUnsubscribeActiveKey",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEmailTemplatePermissions",
 	"TestDokosEventReminderGuards",

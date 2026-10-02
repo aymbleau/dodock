@@ -1,13 +1,11 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-import contextlib
 from typing import Any
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import parse_addr  # @dokos
 
 
 class EmailGroup(Document):
@@ -24,8 +22,10 @@ class EmailGroup(Document):
 		add_query_parameters: DF.Check
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
-		default_legal_basis: DF.Link
-		email_group_type: DF.Link
+		default_legal_basis: DF.Literal[
+			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
+		]
+		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
 		membership_mode: DF.Literal["Static", "Dynamic"]
@@ -42,17 +42,12 @@ class EmailGroup(Document):
 
 		if self.is_new():
 			if not self.email_group_type:
-				frappe.throw(_("A distribution list type is required."))
+				frappe.throw(_("A mailing list type is required."))
 			if not self.default_legal_basis:
 				frappe.throw(_("A default legal basis is required."))
 
-		self._validate_enabled_reference("Email Group Type", self.email_group_type)
-		self._validate_enabled_reference("Email Legal Basis", self.default_legal_basis)
-
-	# @dokos
-	def _validate_enabled_reference(self, doctype, name):
-		if name and not frappe.db.get_value(doctype, name, "enabled"):
-			frappe.throw(_("{0} must be enabled.").format(_(doctype)))
+		if self.email_group_type == "Marketing":
+			self.default_legal_basis = "Consent (Opt-In)"
 
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]
@@ -77,49 +72,60 @@ class EmailGroup(Document):
 
 	# @dokos
 	def import_data(self):
-		# @dokos
+		from frappe.email.doctype.email_group.email_group_resolver import (
+			_first_email_field,
+			get_discovery_handlers,
+			resolve_candidates,
+		)
 		from frappe.email.doctype.email_group.email_group_service import synchronize_members
 
-		# @dokos
 		frappe.has_permission(self.import_doctype, "read", throw=True)
-		meta = frappe.get_meta(self.import_doctype)  # type: ignore
-
-		email_field = next(
-			(
-				d.fieldname
-				for d in meta.fields
-				# @dokos: Read Only too, since onload offers every Email-option field (e.g. Customer.email_id)
-				if d.fieldtype in ("Data", "Small Text", "Text", "Code", "Read Only") and d.options == "Email"
-			),
-			None,
-		)
-		if not email_field:
+		generic_email_field = _first_email_field(self.import_doctype)
+		# @dokos: a source that can never yield an address must fail loudly, so auto_update_email_groups logs it
+		if not generic_email_field and not (
+			get_discovery_handlers(self.import_doctype)
+			or frappe.db.exists(
+				"Dynamic Link", {"parenttype": "Contact", "link_doctype": self.import_doctype}
+			)
+		):
 			frappe.throw(
-				_("No Email field found in {0}").format(self.import_doctype),  # @dokos
+				_("No Email field found in {0}").format(self.import_doctype),
 				title=_("Invalid Doctype"),
 			)
 
-		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}  # @dokos
+		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}
+		# @dokos: carry the source's own opt-out so synchronize_members records a List opposition
+		unsubscribed_field = (
+			"unsubscribed" if frappe.get_meta(self.import_doctype).get_field("unsubscribed") else None
+		)
+		rows = frappe.get_list(
+			self.import_doctype,
+			fields=["name", unsubscribed_field] if unsubscribed_field else ["name"],
+			filters=import_filters,
+		)
+		unsubscribed = {row.name for row in rows if unsubscribed_field and row.get(unsubscribed_field)}
+		references = [{"reference_doctype": self.import_doctype, "reference_name": row.name} for row in rows]
+		resolved = resolve_candidates(
+			references,
+			email_group=self.name,
+			selection_mode="Primary Contact",
+			contact_discovery="Dynamic Link",
+			generic_email_field=generic_email_field,
+			allow_generic_fallback=True,
+		)
+		candidates = [
+			{
+				"email": row["email"],
+				"reference_doctype": row["reference_doctype"],
+				"reference_name": row["reference_name"],
+				"contact": row.get("contact"),
+				"user": row.get("user"),
+				"unsubscribed": row["reference_name"] in unsubscribed,  # @dokos
+			}
+			for row in resolved["results"]
+			if row["status"] in ("admissible", "duplicate")
+		]
 
-		unsubscribed_field = "unsubscribed" if meta.get_field("unsubscribed") else None
-		# @dokos
-		fields = ["name", email_field]
-		if unsubscribed_field:
-			fields.append(unsubscribed_field)
-		rows = frappe.get_list(self.import_doctype, fields=fields, filters=import_filters)
-		candidates = []
-		for row in rows:
-			if email := parse_addr(row.get(email_field))[1] if row.get(email_field) else None:
-				candidates.append(
-					{
-						"email": email,
-						"reference_doctype": self.import_doctype,
-						"reference_name": row.name,
-						"unsubscribed": row.get(unsubscribed_field) if unsubscribed_field else 0,
-					}
-				)
-
-		# @dokos
 		result = synchronize_members(
 			self.name,
 			candidates,

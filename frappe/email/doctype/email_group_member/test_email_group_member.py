@@ -64,13 +64,11 @@ class TestEmailGroupMember(IntegrationTestCase):
 		self.assertIsNone(member.contact)
 
 		# @dokos
-		replacement_basis = frappe.get_doc(
-			{"doctype": "Email Legal Basis", "title": f"_Test Replacement {frappe.generate_hash(length=8)}"}
-		).insert()
-		email_group.default_legal_basis = replacement_basis.name
+		replacement_basis = "Legitimate Interest"
+		email_group.default_legal_basis = replacement_basis
 		email_group.save()
 		member.reload()
-		self.assertNotEqual(member.legal_basis, replacement_basis.name)
+		self.assertNotEqual(member.legal_basis, replacement_basis)
 
 	# @dokos
 	def test_member_status_follows_active_sources(self):

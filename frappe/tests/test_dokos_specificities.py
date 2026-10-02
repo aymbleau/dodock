@@ -327,6 +327,13 @@ Desk UI / Setup Wizard
   upstream's current_slide.set_values() / this.reset_action_button_state() and an
   unguarded frappe.telemetry.enabled (telemetry.bundle.js is not loaded in Dodock) ->
   TypeError on every slide build and on Complete Setup; the wizard froze (!11202).
+- Dodock's frappe.ui.Slides engine (slide_instances, should_skip navigation, async          -> HERE (TestDokosSlidesEngine)
+  validate, text_*_btn labels) survives setup-wizard redesign ports. frappe#43713 (!11407)
+  deleted show_previous/next_slide + find_next_nonskipped_slide with call sites left (and a
+  syntax error), re-bound complete-btn (setup_complete posted twice), and moved the nav
+  buttons to es-buttons that the `.btn.action` selector and `.text()` labels no longer fit.
+  Also restored there: the commented-out enable_telemetry field (-> inline // @dokos in
+  setup_wizard.js) and has_errors() instead of upstream's Slide.set_values().
 - set_timezone() also applies the chosen time zone to the initial System Manager           -> HERE (TestDokosSetupWizardTimezone)
   identified by `email` (`# @dokos` block, on top of STANDARD_USERS). The enqueue port
   frappe#40488 reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued
@@ -1655,7 +1662,7 @@ Cypress test tooling
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,
-                          TestDokosSetupWizardSlideApi,
+                          TestDokosSetupWizardSlideApi, TestDokosSlidesEngine,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
@@ -1815,6 +1822,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosSidebarAlwaysResolvesAShell,
 	TestDokosSidebarUserMenuSettingsDropdownSpread,
+	TestDokosSlidesEngine,
 	TestDokosTimelineEmailStatusBadge,
 	TestDokosTreeViewForkMethods,
 	TestDokosViewSelectGroupPlaceholder,
@@ -2026,6 +2034,7 @@ __all__ = [
 	"TestDokosSidebarItemTypeNormalization",
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
+	"TestDokosSlidesEngine",
 	"TestDokosStdFieldLabelsLazyTranslated",
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemNotificationRuleBackfill",

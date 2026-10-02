@@ -1266,44 +1266,39 @@ def print_language(language: str):
 	    html = frappe.get_print(...)
 	```
 	"""
-	# @dokos: an explicit print language owns frappe.local.lang for the whole block. A background
-	# job resolves its user's language lazily, on the *first* _() call (frappe.utils.translations._),
-	# so without this guard that call can land inside the block and silently overwrite the requested
-	# language: the Email Queue worker renders attachments here, and an invoice addressed to a
-	# German customer would go out in the job user's language. Suppress the lazy resolution while
-	# the override is in force, and re-arm it on exit so later translations in the same job still
-	# resolve to the job user's language.
-	job = getattr(frappe.local, "job", None) if language else None
-	job_lang_resolved = job.lang_resolved if job else None
-	if job:
+	# a background job resolves its user's language on the first translation, which
+	# would undo the requested one mid-print — settle it before switching
+	# @dokos: this is what keeps an explicit print language (the Email Queue worker renders
+	# attachments here, in the party's language) from being overwritten by the job's lazy
+	# resolution inside the block. Settle it *outside* the override so it is never consumed
+	# while the print language is active (see 083d660c70, TestDokosJobLanguageResolution).
+	job = getattr(frappe.local, "job", None)
+	if job is not None and not job.lang_resolved:
+		frappe.set_user_lang(job.user)
 		job.lang_resolved = True
 
+	if not language or language == frappe.local.lang:
+		# do nothing
+		yield
+		return
+
+	# remember original values
+	_lang = frappe.local.lang
+	_jenv_restricted = getattr(frappe.local, "jenv_restricted", None)
+	_jenv_unrestricted = getattr(frappe.local, "jenv_unrestricted", None)
+
+	# set language, empty any existing lang_full_dict and jenv
+	frappe.local.lang = language
+	frappe.local.jenv_restricted = None
+	frappe.local.jenv_unrestricted = None
+
 	try:
-		if not language or language == frappe.local.lang:
-			# do nothing
-			yield
-			return
-
-		# remember original values
-		_lang = frappe.local.lang
-		_jenv_restricted = getattr(frappe.local, "jenv_restricted", None)
-		_jenv_unrestricted = getattr(frappe.local, "jenv_unrestricted", None)
-
-		# set language, empty any existing lang_full_dict and jenv
-		frappe.local.lang = language
-		frappe.local.jenv_restricted = None
-		frappe.local.jenv_unrestricted = None
-
-		try:
-			yield
-		finally:
-			# restore original values
-			frappe.local.lang = _lang
-			frappe.local.jenv_restricted = _jenv_restricted
-			frappe.local.jenv_unrestricted = _jenv_unrestricted
+		yield
 	finally:
-		if job:  # @dokos: re-arm lazy job language resolution
-			job.lang_resolved = job_lang_resolved
+		# restore original values
+		frappe.local.lang = _lang
+		frappe.local.jenv_restricted = _jenv_restricted
+		frappe.local.jenv_unrestricted = _jenv_unrestricted
 
 
 # Backward compatibility

@@ -495,9 +495,11 @@ Translations in background jobs
   The job-language port (#40777) resolves the job *user's* language lazily, on the first _()
   call of the job — and that call can land anywhere, including inside such an override, where
   it silently overwrote it: the document then went out in the job user's language instead of
-  the party's. Both overrides now suppress the lazy resolution while they are in force
-  (`# @dokos` in translate.print_language / utils.translations.set_user_lang) and re-arm it
-  afterwards, so the port's own behaviour is preserved outside them. execute_job() also drops
+  the party's. set_user_lang() marks the resolution done (`# @dokos` in
+  utils.translations.set_user_lang); print_language() settles it *before* switching
+  (upstream #43773, `# @dokos` why-comment in translate.print_language), so it is never
+  consumed inside the override and the job user's language still applies outside it — and a
+  print with no explicit language (attach_print(lang=None)) uses the job user's language. execute_job() also drops
   frappe.local.job on the inline (is_async=False) path, where it shares the caller's
   frappe.local and never reaches frappe.destroy() — a stale job context kept resolving the job
   user's language into the caller's request on every later _() call.
@@ -2759,8 +2761,8 @@ class TestDokosJobLanguageResolution(FrappeTestCase):
 	* ``frappe.set_user_lang(recipient)`` — ``send_event_digest()`` switches to each recipient's
 	  language before rendering their digest; the first recipient got the scheduler's language.
 
-	Both overrides now suppress the lazy resolution while in force and re-arm it on exit, so the
-	port's behaviour still applies to translations *outside* an override. This guard fails if a
+	``set_user_lang()`` marks the resolution done; ``print_language()`` settles it *before*
+	switching (upstream #43773), so the port's behaviour still applies *outside* an override. This guard fails if a
 	future refactor lets the job resolution overwrite an override again.
 	"""
 
@@ -2807,23 +2809,42 @@ class TestDokosJobLanguageResolution(FrappeTestCase):
 				"language.",
 			)
 
-	def test_job_language_resolution_is_rearmed_after_print_language(self):
-		"""The suppression is scoped to the override — the port's own behaviour must still apply."""
+	def test_job_language_still_applies_around_print_language(self):
+		"""The override is scoped to the block — the port's own behaviour (#40777) must still apply.
+
+		print_language() settles the job user's language *before* switching (upstream #43773), so
+		the resolution is never consumed while the print language is active: on exit the job is
+		back in its user's language, not in whatever lang the worker booted with.
+		"""
 		self._user_languages({"job.user@example.com": "de"})
 		self._pin_lang("en")
 		self._in_a_job()
 
 		with print_language("fr"):
 			frappe._("Home")
+			self.assertEqual(frappe.local.lang, "fr")
 
-		self.assertEqual(frappe.local.lang, "en", "print_language() must restore the previous lang.")
-
-		frappe._("Home")  # first _() *outside* an override — resolution applies again
 		self.assertEqual(
 			frappe.local.lang,
 			"de",
-			"The job user's language must still be resolved once the override is over (#40777).",
+			"The job user's language must apply once the print-language override is over (#40777).",
 		)
+		frappe._("Home")
+		self.assertEqual(frappe.local.lang, "de")
+
+	def test_print_without_explicit_language_uses_the_job_users_language(self):
+		"""attach_print(lang=None) in a worker must print in the job user's language (#43773)."""
+		self._user_languages({"job.user@example.com": "de"})
+		self._pin_lang("en")
+		self._in_a_job()
+
+		with print_language(None):
+			self.assertEqual(
+				frappe.local.lang,
+				"de",
+				"A print without an explicit language, rendered in a background job, must use the "
+				"job user's language — not the language the worker booted with.",
+			)
 
 	def test_explicit_set_user_lang_survives_the_first_translation_of_a_job(self):
 		self._user_languages({"job.user@example.com": "de", "recipient@example.com": "fr"})

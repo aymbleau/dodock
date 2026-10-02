@@ -74,6 +74,9 @@ function component(overrides = {}) {
     on_added: null,
     on_submitting: null,
     on_create_list: null,
+    on_create_contact: null,
+    on_complete_contact: null,
+    can_create_contact: false,
     can_create_list: false,
     ...overrides,
   };
@@ -120,10 +123,10 @@ test("shared addresses have distinct rows and a single selectable address", asyn
   vm.toggle(vm.candidates[0]);
   assert.equal(vm.is_checked(vm.candidates[1]), false);
   assert.equal(vm.selectable_checked.length, 1);
-  assert.match(vm.exclusion_summary, /already included/);
+  assert.match(vm.exclusion_summary, /1 repeated addresses/);
 });
 
-test("exclusion names prefer the contact full name and creating a list delegates", async () => {
+test("exclusion summary counts by reason and creating a list delegates", async () => {
   frappe.xcall = async () => ({
     results: [
       {
@@ -136,7 +139,7 @@ test("exclusion names prefer the contact full name and creating a list delegates
   });
   const vm = component();
   await vm.load_preview("First list");
-  assert.match(vm.exclusion_summary, /Aline Petit stays unsubscribed/);
+  assert.match(vm.exclusion_summary, /1 excluded/);
   assert.equal(vm.display_name(vm.candidates[0]), "Aline Petit");
   let created = 0;
   const creator = component({
@@ -147,6 +150,79 @@ test("exclusion names prefer the contact full name and creating a list delegates
   });
   creator.create_list();
   assert.equal(created, 1);
+});
+
+test("a generic address can create a linked contact and preselect its refreshed candidate", async () => {
+  const row = {
+    reference_doctype: "Note",
+    reference_name: "Source",
+    email: "generic@example.com",
+    canonical_email: "generic@example.com",
+    status: "admissible",
+    is_fallback: true,
+  };
+  let request;
+  const vm = component({
+    can_create_contact: true,
+    on_create_contact: (payload, after_insert) => {
+      request = payload;
+      after_insert("generic@example.com");
+    },
+  });
+  frappe.xcall = async () => ({
+    results: [{ ...row, contact: "Generic Contact", is_fallback: false }],
+  });
+  vm.list_name = "First list";
+  vm.create_contact(row);
+  await new Promise(setImmediate);
+  assert.equal(request.reference_name, "Source");
+  assert.equal(request.email, "generic@example.com");
+  assert.deepEqual(vm.checked, ["generic@example.com"]);
+});
+
+test("completing a contact preserves the current addition context", () => {
+  let context;
+  const vm = component({
+    on_complete_contact: (value) => {
+      context = value;
+    },
+  });
+  vm.list_name = "First list";
+  vm.selection_mode = "All Contacts";
+  vm.complete_record({ contact: "No Email Contact" });
+  assert.deepEqual(context, {
+    contact: "No Email Contact",
+    list_name: "First list",
+    selection_mode: "All Contacts",
+  });
+});
+
+test("all contacts mode refreshes the preview with every contact address", async () => {
+  const calls = [];
+  frappe.xcall = async (_, args) => {
+    calls.push(args);
+    return {
+      results:
+        args.selection_mode === "All Contacts"
+          ? [
+              candidate("One"),
+              {
+                ...candidate("One"),
+                email: "secondary@example.com",
+                canonical_email: "secondary@example.com",
+              },
+            ]
+          : [candidate("One")],
+    };
+  };
+  const vm = component({ docnames: ["One"] });
+  await vm.load_preview("First list");
+  await vm.set_mode("All Contacts");
+  assert.equal(calls.at(-1).selection_mode, "All Contacts");
+  assert.deepEqual(
+    vm.candidates.map((row) => row.canonical_email),
+    ["shared@example.com", "secondary@example.com"]
+  );
 });
 
 test("a later list preview wins and submission is blocked while loading", async () => {

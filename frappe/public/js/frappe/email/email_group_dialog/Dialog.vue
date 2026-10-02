@@ -2,24 +2,15 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			<template v-if="is_single_document">
-				<span class="font-weight-bold text-body">{{ docnames[0] }}</span>
-				<span class="es-badge ml-2">{{ __(doctype) }}</span>
-			</template>
-			<template v-else>
-				{{ __("{0} documents selected", [docnames.length]) }}
-				<span v-if="list_loaded">
-					· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-				>
-			</template>
+			{{ __("{0} documents selected", [docnames.length]) }}
+			<span v-if="list_loaded">
+				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
+			>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>
 			<span class="es-badge ml-2">{{ list_info.mode }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
-			<a v-if="can_create_list" class="ml-2" @click.prevent="create_list">{{
-				__("Create a new list")
-			}}</a>
 		</div>
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
@@ -59,6 +50,7 @@
 				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
+				:can-create-contact="can_create_contact"
 				@toggle="toggle(row)"
 				@complete="complete_record(row)"
 			/>
@@ -71,8 +63,13 @@
 				:key="row.row_key"
 				:row="row"
 				:checked="is_checked(row)"
+				:can-create-contact="can_create_contact"
 				@toggle="toggle(row)"
+				@create-contact="create_contact(row)"
 			/>
+			<div v-if="generic_rows.length && can_create_contact" class="text-muted small mb-2">
+				{{ __("Add this address as a generic address, or create a contact for it.") }}
+			</div>
 
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
@@ -138,6 +135,18 @@ export default {
 			type: Function,
 			default: null,
 		},
+		on_create_contact: {
+			type: Function,
+			default: null,
+		},
+		on_complete_contact: {
+			type: Function,
+			default: null,
+		},
+		can_create_contact: {
+			type: Boolean,
+			default: false,
+		},
 		can_create_list: {
 			type: Boolean,
 			default: false,
@@ -166,9 +175,6 @@ export default {
 		this.preview_version++;
 	},
 	computed: {
-		is_single_document() {
-			return this.docnames.length === 1;
-		},
 		references() {
 			return this.docnames.map((name) => ({
 				reference_doctype: this.doctype,
@@ -214,25 +220,19 @@ export default {
 				: __("{0} addresses will be added", [count]);
 		},
 		exclusion_summary() {
-			const names = [];
+			const counts = {};
 			for (const row of this.candidates) {
-				if (row.status === "duplicate") {
-					names.push(__("{0} is already included", [this.display_name(row)]));
-				} else if (row.status === "excluded") {
-					names.push(__("{0} stays unsubscribed", [this.display_name(row)]));
-				} else if (row.status === "no_permission") {
-					names.push(__("{0} is not permitted", [this.display_name(row)]));
-				}
-				if (names.length >= 4) break;
+				const key = row.reason === "duplicate_in_batch" ? "shared" : row.status;
+				counts[key] = (counts[key] || 0) + 1;
 			}
-			const skipped =
-				this.candidates.filter((row) =>
-					["duplicate", "excluded", "no_permission"].includes(row.status)
-				).length - names.length;
-			if (skipped > 0) {
-				names.push(__("{0} others", [skipped]));
-			}
-			return names.join(" · ");
+			const parts = [];
+			if (counts.shared) parts.push(__("{0} repeated addresses", [counts.shared]));
+			if (counts.duplicate) parts.push(__("{0} already subscribed", [counts.duplicate]));
+			if (counts.excluded) parts.push(__("{0} excluded", [counts.excluded]));
+			if (counts.no_permission) parts.push(__("{0} not permitted", [counts.no_permission]));
+			if (counts.no_contact) parts.push(__("{0} without a contact", [counts.no_contact]));
+			if (counts.no_email) parts.push(__("{0} without an email address", [counts.no_email]));
+			return parts.join(" · ");
 		},
 		empty_message() {
 			return __("Nobody can be added from the selected documents.");
@@ -250,9 +250,9 @@ export default {
 				return;
 			}
 			this.selection_mode = mode;
-			this.load_preview(this.list_name);
+			return this.load_preview(this.list_name);
 		},
-		async load_preview(list_name) {
+		async load_preview(list_name, preselected_email = null) {
 			const version = ++this.preview_version;
 			const selection_mode = this.selection_mode;
 			this.list_name = list_name;
@@ -287,6 +287,14 @@ export default {
 						index,
 					]),
 				}));
+				if (preselected_email) {
+					const matching = this.candidates.find(
+						(row) =>
+							row.status === "admissible" &&
+							row.canonical_email === String(preselected_email).trim().toLowerCase()
+					);
+					if (matching) this.checked = [matching.canonical_email];
+				}
 				this.list_info = {
 					nature: doc.email_group_type,
 					mode: doc.membership_mode,
@@ -331,9 +339,27 @@ export default {
 			}
 		},
 		complete_record(row) {
-			if (row.contact) {
+			if (!row.contact) return;
+			if (!this.on_complete_contact) {
 				frappe.set_route("Form", "Contact", row.contact);
+				return;
 			}
+			this.on_complete_contact({
+				contact: row.contact,
+				list_name: this.list_name,
+				selection_mode: this.selection_mode,
+			});
+		},
+		create_contact(row) {
+			if (!this.can_create_contact || !row.email) return;
+			this.on_create_contact?.(
+				{
+					...row,
+					list_name: this.list_name,
+					selection_mode: this.selection_mode,
+				},
+				(email) => this.load_preview(this.list_name, email)
+			);
 		},
 		submit() {
 			if (!this.can_submit) {

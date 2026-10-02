@@ -123,10 +123,10 @@ test("shared addresses have distinct rows and a single selectable address", asyn
   vm.toggle(vm.candidates[0]);
   assert.equal(vm.is_checked(vm.candidates[1]), false);
   assert.equal(vm.selectable_checked.length, 1);
-  assert.match(vm.exclusion_summary, /already included/);
+  assert.match(vm.exclusion_summary, /1 repeated addresses/);
 });
 
-test("exclusion names prefer the contact full name and creating a list delegates", async () => {
+test("exclusion summary counts by reason and creating a list delegates", async () => {
   frappe.xcall = async () => ({
     results: [
       {
@@ -139,7 +139,7 @@ test("exclusion names prefer the contact full name and creating a list delegates
   });
   const vm = component();
   await vm.load_preview("First list");
-  assert.match(vm.exclusion_summary, /Aline Petit stays unsubscribed/);
+  assert.match(vm.exclusion_summary, /1 excluded/);
   assert.equal(vm.display_name(vm.candidates[0]), "Aline Petit");
   let created = 0;
   const creator = component({
@@ -206,7 +206,11 @@ test("all contacts mode refreshes the preview with every contact address", async
         args.selection_mode === "All Contacts"
           ? [
               candidate("One"),
-              { ...candidate("One"), email: "secondary@example.com", canonical_email: "secondary@example.com" },
+              {
+                ...candidate("One"),
+                email: "secondary@example.com",
+                canonical_email: "secondary@example.com",
+              },
             ]
           : [candidate("One")],
     };

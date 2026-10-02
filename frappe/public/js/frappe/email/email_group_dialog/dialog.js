@@ -8,7 +8,15 @@ frappe.provide("frappe.email_group_dialog");
 
 // @dokos
 class DialogOpener {
-	show({ doctype, docname, docnames, on_added, email_group, selection_mode } = {}) {
+	show({
+		doctype,
+		docname,
+		docnames,
+		on_added,
+		email_group,
+		selection_mode,
+		selection_read_only,
+	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
 			frappe.msgprint(__("A document is required to add people to a mailing list."));
@@ -46,6 +54,7 @@ class DialogOpener {
 				docnames: names,
 				email_group: dialog.get_value("email_group"),
 				selection_mode: vm?.selection_mode,
+				selection_read_only,
 				...overrides,
 			});
 		const app = createApp(EmailGroupDialog, {
@@ -53,6 +62,7 @@ class DialogOpener {
 			docnames: names,
 			can_create_list: frappe.model.can_create("Email Group"),
 			can_create_contact: frappe.model.can_create("Contact"),
+			selection_read_only: Boolean(selection_read_only),
 			on_create_list: () => open_create_list(dialog),
 			on_create_contact: (row, after_insert) =>
 				open_create_contact(row, (contact) => after_insert(contact.email_id || row.email)),
@@ -163,6 +173,6 @@ function open_create_contact(row, after_insert) {
 				},
 			],
 		},
-		true,
+		true
 	);
 }

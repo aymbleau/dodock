@@ -58,6 +58,10 @@ export default {
 			type: Array,
 			default: () => [],
 		},
+		selection_read_only: {
+			type: Boolean,
+			default: false,
+		},
 		can_create_contact: {
 			type: Boolean,
 			default: false,
@@ -90,10 +94,17 @@ export default {
 	},
 	methods: {
 		selectable(email) {
-			return email.status === "admissible" && Boolean(email.canonical_email);
+			return (
+				email.status === "admissible" &&
+				Boolean(email.canonical_email) &&
+				!this.selection_read_only
+			);
 		},
 		is_checked(email) {
-			return this.selectable(email) && this.checked_emails.includes(email.canonical_email);
+			return (
+				email.status === "admissible" &&
+				this.checked_emails.includes(email.canonical_email)
+			);
 		},
 		badge(email) {
 			if (email.is_fallback) {

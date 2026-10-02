@@ -4141,9 +4141,9 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 		access_js = (dialog_dir / "access.js").read_text(encoding="utf-8")
 
 		self.assertIn(
-			'import "./access";',
-			(dialog_dir / "index.js").read_text(encoding="utf-8"),
-			"@dokos: email_group_dialog/index.js must import ./access, which wires the "
+			'import "./frappe/email/email_group_dialog/access";',
+			(app_path / "public/js/form.bundle.js").read_text(encoding="utf-8"),
+			"@dokos: form.bundle.js must import email_group_dialog/access, which wires the "
 			"Distribution lists sidebar card into every eligible form (dokos/dodock!11375).",
 		)
 		for symbol in (

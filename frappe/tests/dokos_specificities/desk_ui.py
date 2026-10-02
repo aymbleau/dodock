@@ -135,6 +135,59 @@ class TestDokosSetupWizardSlideApi(FrappeTestCase):
 		)
 
 
+class TestDokosSlidesEngine(FrappeTestCase):
+	"""@dokos: Dodock's frappe.ui.Slides engine must survive setup-wizard redesign ports.
+
+	Dodock's slides.js is a fork rewrite (slide_instances, should_skip, async validate,
+	done state, text_*_btn labels) that upstream does not have. The setup-wizard redesign
+	port frappe#43713 (!11407) deleted show_previous_slide() / show_next_slide() /
+	find_next_nonskipped_slide() while their call sites stayed (plus a syntax error),
+	re-bound complete-btn in SetupWizard.show_hide_prev_next() although the engine already
+	routes it to action_on_complete() (setup_complete posted twice), and switched the nav
+	buttons to es-buttons, which have no ``.btn`` class (enable_disable_action_buttons()
+	stopped disabling them) and hold icons that ``.text()`` wipes.
+	"""
+
+	# hooks a subclass / the slide settings provide, always called behind a `&&` guard
+	EXTERNAL_HOOKS: ClassVar[set[str]] = {"action_on_complete", "render_parent_dots", "slide_class"}
+
+	def setUp(self):
+		api = TestDokosSetupWizardSlideApi
+		self.wizard = api._code(api._read("desk/page/setup_wizard/setup_wizard.js"))
+		self.slides = api._code(api._read("public/js/frappe/ui/slides.js"))
+
+	def test_slides_self_calls_are_defined(self):
+		defined = TestDokosSetupWizardSlideApi._defined_methods(self.slides)
+		missing = sorted(set(re.findall(r"\bthis\.(\w+)\(", self.slides)) - defined - self.EXTERNAL_HOOKS)
+		self.assertFalse(
+			missing,
+			f"@dokos: slides.js calls this.{missing}() but no longer defines it — a port dropped "
+			"part of the fork Slides engine (see frappe#43713). Navigation throws a TypeError.",
+		)
+
+	def test_complete_button_bound_once(self):
+		self.assertIsNone(
+			re.search(r"\$complete_btn[^;]*\.on\(\s*[\"']click", self.wizard),
+			"@dokos: SetupWizard re-binds complete-btn, but Dodock's Slides already routes it to "
+			"action_on_complete() — setup_complete would be posted twice.",
+		)
+
+	def test_action_buttons_selector_matches_es_buttons(self):
+		self.assertFalse(
+			'".btn.action"' in self.slides,
+			"@dokos: nav buttons are es-buttons (no .btn class); enable_disable_action_buttons() "
+			"must select on .action or required-field gating stops working.",
+		)
+
+	def test_nav_button_labels_keep_icons(self):
+		for name, source in (("slides.js", self.slides), ("setup_wizard.js", self.wizard)):
+			self.assertIsNone(
+				re.search(r"_btn\.text\(", source),
+				f"@dokos: {name} sets a nav button label with .text(), wiping the es-button "
+				"icons and spinner — use set_button_label().",
+			)
+
+
 class TestDokosSetupWizardTimezone(FrappeTestCase):
 	"""@dokos: set_timezone() must also apply the chosen tz to the initial System Manager.
 

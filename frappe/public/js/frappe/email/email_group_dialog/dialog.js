@@ -101,17 +101,20 @@ function open_create_list(parent_dialog) {
 				reqd: 1,
 			},
 			{
+				// @dokos: fixed values since Email Group Type / Email Legal Basis became Selects (dokos#721)
 				fieldname: "email_group_type",
 				label: __("Type"),
-				fieldtype: "Link",
-				options: "Email Group Type",
+				fieldtype: "Select",
+				options: "Service\nMarketing",
+				default: "Marketing",
 				reqd: 1,
 			},
 			{
 				fieldname: "default_legal_basis",
 				label: __("Legal basis"),
-				fieldtype: "Link",
-				options: "Email Legal Basis",
+				fieldtype: "Select",
+				options: "Consent (Opt-In)\nLegitimate Interest\nContractual Necessity",
+				default: "Consent (Opt-In)",
 				reqd: 1,
 			},
 		],
@@ -157,6 +160,6 @@ function open_create_contact(row, after_insert) {
 				},
 			],
 		},
-		true,
+		true
 	);
 }

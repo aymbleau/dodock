@@ -391,6 +391,17 @@ Mailing lists (Email Group service, resolver, oppositions)
   frappe.route_hooks.after_save, and "Create a contact" pre-fills email_ids (v5 has no
   ContactQuickEntryForm to map a contact_email field).
 
+Email Group (distribution lists)
+- EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
+  Email field and no contact source, so auto_update_email_groups logs the broken group.
+  The dokos#721 resolver refactor (MR !11402) dropped it: the import silently did nothing.
+- import_data passes the source record's `unsubscribed` flag to synchronize_members, which  -> email_groups.py (TestDokosEmailGroupImportSource)
+  creates a List opposition. Same refactor dropped it; opted-out records became members.
+- Email Group Unsubscribe.active_key keeps `"unique": 1` (one active opposition per        -> email_groups.py (TestDokosEmailGroupUnsubscribeActiveKey)
+  target). The !11402 JSON re-export dropped the attribute.
+- Desk email-group dialogs only Link to existing DocTypes: !11402 deleted Email Group Type /  -> email_groups.py (TestDokosEmailGroupDialogLinks)
+  Email Legal Basis but dialog.js still linked to both.
+
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
   Settings.forward_to_email with reply_to=sender only — the visitor's address never
@@ -759,24 +770,197 @@ OAuth grant types (fork-only machine-to-machine client_credentials grant)
   oauthlib's ClientCredentialsGrant never calls validate_user.
 """
 
-import inspect
-import json
-import os
-import re
-import tempfile
-import textwrap
-from collections import Counter
-from pathlib import Path
-from typing import ClassVar
-from unittest.mock import patch
-
-import frappe
-from frappe.commands.translate import commands as translate_commands
-from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
-from frappe.email.doctype.email_group import email_group_service
-from frappe.email.doctype.email_group.email_group_resolver import (
-	get_document_memberships,
-	preview_candidates,
+# Aggregate every per-domain guard so this module runs the full suite (once). The imports
+# are consumed by the unittest loader, not by code — hence the explicit __all__ below.
+from frappe.tests.dokos_specificities.auth import (
+	TestDokosSignUpNameContract,
+	TestDokosUpdatePasswordExpiredLink,
+)
+from frappe.tests.dokos_specificities.automation import (
+	TestDokosAutoRepeatLog,
+	TestDokosAutoRepeatReferenceTitle,
+	TestDokosAutoRepeatSubmitAfterCreation,
+)
+from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
+from frappe.tests.dokos_specificities.build_manifests import (
+	TestDokosPackageJson,
+	TestDokosPatchesTxt,
+	TestDokosPyprojectToml,
+	TestDokosTaggedSchedulerEvents,
+	TestDokosThemeGeneratorSilentLogger,
+	TestDokosUiPackageJson,
+	TestRtlControlDirectives,
+)
+from frappe.tests.dokos_specificities.calendar_events import (
+	TestDokosCalendarEventColorStyle,
+	TestDokosCalendarPyForkSurface,
+	TestDokosCalendarSortingPortGuards,
+	TestDokosCalendarUpdateEvent,
+	TestDokosCalendarViewHeaderLegend,
+	TestDokosDoctypeAssetScripts,
+	TestDokosEventReminderGuards,
+	TestDokosEventWebView,
+	TestDokosGetEventsFieldMap,
+	TestDokosGoogleCalendarSyncGuards,
+)
+from frappe.tests.dokos_specificities.cli_commands import (
+	TestDokosAppCoverageConfig,
+	TestDokosAutoRepeatTestModuleImports,
+	TestDokosFrappeClientTestModuleImports,
+	TestDokosNoFrappeCloudMigrateCommand,
+	TestDokosRQJobWorkerPoolStaysSkipped,
+	TestDokosTranslateCommands,
+)
+from frappe.tests.dokos_specificities.communication import (
+	TestDokosCommentCacheSeenFlag,
+	TestDokosCommunicationDoctypeSearch,
+	TestDokosComposerDraftDropsAddressing,
+	TestDokosInboundMailReloadsAfterAttachments,
+)
+from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
+from frappe.tests.dokos_specificities.contacts import (
+	TestDokosAddressListHidesDisabled,
+	TestDokosAddressTitleField,
+	TestDokosContactEmailGroupTrimming,
+)
+from frappe.tests.dokos_specificities.data_protection import (
+	TestDokosAddressPIIFields,
+	TestDokosDocFieldDataRetentionSchema,
+)
+from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosAboutDialogBranding,
+	TestDokosActionIconAriaLabel,
+	TestDokosAttachmentsFolderUpload,
+	TestDokosBreadcrumbDeskLauncher,
+	TestDokosChartWidgetForkMethods,
+	TestDokosDeskBundleJs,
+	TestDokosDeskTheme,
+	TestDokosDesktopIconArgumentShape,
+	TestDokosDesktopOpenCount,
+	TestDokosDocTypeIconsResolve,
+	TestDokosDocumentationLinksPointAtDokos,
+	TestDokosFormTourCustomButton,
+	TestDokosGridPaginationButtons,
+	TestDokosGridRowSpecificities,
+	TestDokosKanbanIndicatorDefault,
+	TestDokosKanbanWatcherTeardown,
+	TestDokosLaunchpadDesktopIconTemplate,
+	TestDokosLinkTargetDocTypeIcons,
+	TestDokosListLayoutActiveLabel,
+	TestDokosListPagingAreaLayout,
+	TestDokosReportDomainFilter,
+	TestDokosSetupWizardSlideApi,
+	TestDokosSetupWizardTimezone,
+	TestDokosSetupWizardTranslateButtons,
+	TestDokosSidebarAlwaysResolvesAShell,
+	TestDokosSidebarUserMenuSettingsDropdownSpread,
+	TestDokosTimelineEmailStatusBadge,
+	TestDokosTreeViewForkMethods,
+	TestDokosViewSelectGroupPlaceholder,
+	TestDokosViewSwitcherCustomViews,
+	TestDokosViewSwitcherPlanningView,
+	TestDokosWebsiteBundleScss,
+)
+from frappe.tests.dokos_specificities.document_runtime import (
+	TestDokosAppDataRowIntegrity,
+	TestDokosAppScreenPermissionCallback,
+	TestDokosBootFCFeaturesDisabled,
+	TestDokosDashboardClearsSidebarBase,
+	TestDokosDeskSaveEmitsNoTelemetry,
+	TestDokosDesktopPageDefaultsToApps,
+	TestDokosDocumentFollowThrowFeedback,
+	TestDokosDocumentGetTags,
+	TestDokosDraftNameClientRename,
+	TestDokosFormatValueResilience,
+	TestDokosLinklessSidebarItemIsDenied,
+	TestDokosOutOfRangeIntSerialization,
+	TestDokosSafeExecNamespace,
+	TestDokosSafeExecRecursionFlag,
+	TestDokosSidebarEntryVisibility,
+	TestDokosSidebarItemTypeNormalization,
+	TestDokosSubmitLifecycle,
+	TestDokosSystemSettingsDuringBootstrap,
+)
+from frappe.tests.dokos_specificities.email_account import (
+	TestDokosImapCursorMigration,
+	TestDokosInboundMailCrossFolderRelink,
+	TestDokosOutgoingAccountErrorMessage,
+)
+from frappe.tests.dokos_specificities.email_groups import (
+	TestDokosEmailGroupDialogLinks,
+	TestDokosEmailGroupImportSource,
+	TestDokosEmailGroupUnsubscribeActiveKey,
+)
+from frappe.tests.dokos_specificities.email_templates import (
+	TestDokosEmailMastheadBranding,
+	TestDokosEmailTemplatePermissions,
+)
+from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
+from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
+from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
+from frappe.tests.dokos_specificities.integrations import (
+	TestDokosClientCredentialsGrant,
+	TestDokosConnectedAppForkTests,
+	TestDokosOAuthConsentTranslation,
+	TestOAuth2ModuleImports,
+	TestOAuthBearerTokenHashing,
+)
+from frappe.tests.dokos_specificities.notifications import (
+	TestDokosEventsPortalMenu,
+	TestDokosExternalLinkDuplicateChildTablePath,
+	TestDokosExternalLinkMissingFieldnameGuard,
+	TestDokosExternalLinkSummaryFields,
+	TestDokosIncomingWebhookUrlDoctypeIdentity,
+	TestDokosNotificationDefaultCalendar,
+	TestDokosNotificationExternalCollaboration,
+	TestDokosNotificationFormEditorSelect,
+	TestDokosNotificationPreviewUsesEmailTemplate,
+	TestDokosOpenCountTimeoutContract,
+	TestDokosSystemNotificationRuleBackfill,
+)
+from frappe.tests.dokos_specificities.permissions import (
+	TestDokosAdministrationSurfaceRoles,
+	TestDokosContactPermissions,
+	TestDokosDisabledAppQueryConditions,
+	TestDokosMaskRightSurvivesPermlevelCollapse,
+	TestDokosSelectGrantPortPreservesFixtures,
+	TestDokosUserDoctypePermissionsReportColumns,
+)
+from frappe.tests.dokos_specificities.printing import (
+	TestDokosCoverPages,
+	TestDokosGetPrintSpecificities,
+	TestDokosLetterToPdfAttachment,
+	TestDokosPrintCertificationHook,
+	TestDokosSaferGetVisibleColumnsRehydration,
+)
+from frappe.tests.dokos_specificities.query_builder import (
+	TestDokosPostgresDatePartFunctions,
+	TestDokosPostgresQueryEngineCasts,
+)
+from frappe.tests.dokos_specificities.query_report import (
+	TestDokosCustomExportFileName,
+	TestDokosRunCustomColumnsParsing,
+)
+from frappe.tests.dokos_specificities.reportview import (
+	TestDokosBulkDeleteSuccessMessage,
+	TestDokosListDashboardData,
+)
+from frappe.tests.dokos_specificities.translations import (
+	TestDokosJsExtendTranslations,
+	TestDokosStdFieldLabelsLazyTranslated,
+	TestDokosTranslatedDoctypeFlag,
+	TestDokosTranslationContextKey,
+)
+from frappe.tests.dokos_specificities.web_form import (
+	TestDokosWebFormFooterText,
+	TestDokosWebFormTableMultiSelectLinkFilters,
+	TestDokosWebFormValidateHookDispatch,
+	TestWebFormModuleImports,
+)
+from frappe.tests.dokos_specificities.website import (
+	TestDokosDropdownItemsNavbarLogin,
+	TestDokosHelpArticleSidebarTitle,
+	TestDokosWebSearchPhraseMatch,
 )
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests.utils import FrappeTestCase
@@ -5438,13 +5622,140 @@ class TestDokosGlobalUnsubscribeMatch(FrappeTestCase):
 	Rewritten from raw SQL to frappe.qb; this pins the normalisation it must keep.
 	"""
 
-	def test_global_unsubscribe_is_normalised(self):
-		local = f"_test_guard_global_{frappe.generate_hash(length=8)}"
-		frappe.get_doc(
-			{
-				"doctype": "Email Unsubscribe",
-				"email": f" {local.upper()}@Example.com",
-				"global_unsubscribe": 1,
-			}
-		).db_insert()
-		self.assertTrue(email_group_service.has_global_email_unsubscribe(f"{local}@example.com"))
+__all__ = [
+	"TestDokosAboutDialogBranding",
+	"TestDokosActionIconAriaLabel",
+	"TestDokosAddressListHidesDisabled",
+	"TestDokosAddressPIIFields",
+	"TestDokosAddressTitleField",
+	"TestDokosAdministrationSurfaceRoles",
+	"TestDokosAppCoverageConfig",
+	"TestDokosAppDataRowIntegrity",
+	"TestDokosAppScreenPermissionCallback",
+	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoRepeatLog",
+	"TestDokosAutoRepeatReferenceTitle",
+	"TestDokosAutoRepeatSubmitAfterCreation",
+	"TestDokosAutoRepeatTestModuleImports",
+	"TestDokosBlockEditorFieldtype",
+	"TestDokosBootFCFeaturesDisabled",
+	"TestDokosBreadcrumbDeskLauncher",
+	"TestDokosCalendarEventColorStyle",
+	"TestDokosCalendarPyForkSurface",
+	"TestDokosCalendarSortingPortGuards",
+	"TestDokosCalendarUpdateEvent",
+	"TestDokosCalendarViewHeaderLegend",
+	"TestDokosChartWidgetForkMethods",
+	"TestDokosClientCredentialsGrant",
+	"TestDokosCommentCacheSeenFlag",
+	"TestDokosCommunicationDoctypeSearch",
+	"TestDokosComposerDraftDropsAddressing",
+	"TestDokosConnectedAppForkTests",
+	"TestDokosContactEmailGroupTrimming",
+	"TestDokosContactFormRevealsSenderEmail",
+	"TestDokosContactPermissions",
+	"TestDokosCoverPages",
+	"TestDokosCurrencyPrecisionFloatFallback",
+	"TestDokosDashboardClearsSidebarBase",
+	"TestDokosDeskSaveEmitsNoTelemetry",
+	"TestDokosDeskTheme",
+	"TestDokosDesktopIconArgumentShape",
+	"TestDokosDesktopOpenCount",
+	"TestDokosDesktopPageDefaultsToApps",
+	"TestDokosDisabledAppQueryConditions",
+	"TestDokosDocFieldDataRetentionSchema",
+	"TestDokosDocTypeIconsResolve",
+	"TestDokosDoctypeAssetScripts",
+	"TestDokosDocumentFollowThrowFeedback",
+	"TestDokosDocumentGetTags",
+	"TestDokosDocumentationLinksPointAtDokos",
+	"TestDokosDraftNameClientRename",
+	"TestDokosDropdownItemsNavbarLogin",
+	"TestDokosEmailGroupDialogLinks",
+	"TestDokosEmailGroupImportSource",
+	"TestDokosEmailGroupUnsubscribeActiveKey",
+	"TestDokosEmailMastheadBranding",
+	"TestDokosEmailTemplatePermissions",
+	"TestDokosEventReminderGuards",
+	"TestDokosEventWebView",
+	"TestDokosEventsPortalMenu",
+	"TestDokosExternalLinkDuplicateChildTablePath",
+	"TestDokosExternalLinkMissingFieldnameGuard",
+	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormTourCustomButton",
+	"TestDokosFormatValueResilience",
+	"TestDokosGetEventsFieldMap",
+	"TestDokosGetPrintSpecificities",
+	"TestDokosGettextExtractors",
+	"TestDokosGoogleCalendarSyncGuards",
+	"TestDokosGridPaginationButtons",
+	"TestDokosGridRowSpecificities",
+	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosImapCursorMigration",
+	"TestDokosInboundMailCrossFolderRelink",
+	"TestDokosInboundMailReloadsAfterAttachments",
+	"TestDokosIncomingWebhookUrlDoctypeIdentity",
+	"TestDokosJsExtendTranslations",
+	"TestDokosKanbanIndicatorDefault",
+	"TestDokosKanbanWatcherTeardown",
+	"TestDokosLinkTargetDocTypeIcons",
+	"TestDokosLinklessSidebarItemIsDenied",
+	"TestDokosListDashboardData",
+	"TestDokosListLayoutActiveLabel",
+	"TestDokosListPagingAreaLayout",
+	"TestDokosMaskRightSurvivesPermlevelCollapse",
+	"TestDokosNotificationDefaultCalendar",
+	"TestDokosNotificationExternalCollaboration",
+	"TestDokosNotificationFormEditorSelect",
+	"TestDokosNotificationPreviewUsesEmailTemplate",
+	"TestDokosOAuthConsentTranslation",
+	"TestDokosOpenCountTimeoutContract",
+	"TestDokosOutOfRangeIntSerialization",
+	"TestDokosPackageJson",
+	"TestDokosPatchesTxt",
+	"TestDokosPostgresDatePartFunctions",
+	"TestDokosPostgresQueryEngineCasts",
+	"TestDokosPrintCertificationHook",
+	"TestDokosPyprojectToml",
+	"TestDokosRQJobWorkerPoolStaysSkipped",
+	"TestDokosReportDomainFilter",
+	"TestDokosRunCustomColumnsParsing",
+	"TestDokosSafeExecNamespace",
+	"TestDokosSaferGetVisibleColumnsRehydration",
+	"TestDokosSchedulerLazyImports",
+	"TestDokosSelectGrantPortPreservesFixtures",
+	"TestDokosSetupWizardSlideApi",
+	"TestDokosSetupWizardTimezone",
+	"TestDokosSetupWizardTranslateButtons",
+	"TestDokosSidebarAlwaysResolvesAShell",
+	"TestDokosSidebarEntryVisibility",
+	"TestDokosSidebarItemTypeNormalization",
+	"TestDokosSidebarUserMenuSettingsDropdownSpread",
+	"TestDokosSignUpNameContract",
+	"TestDokosStdFieldLabelsLazyTranslated",
+	"TestDokosSubmitLifecycle",
+	"TestDokosSystemNotificationRuleBackfill",
+	"TestDokosSystemSettingsDuringBootstrap",
+	"TestDokosTaggedSchedulerEvents",
+	"TestDokosThemeGeneratorSilentLogger",
+	"TestDokosTimelineEmailStatusBadge",
+	"TestDokosTranslateCommands",
+	"TestDokosTranslatedDoctypeFlag",
+	"TestDokosTranslationContextKey",
+	"TestDokosTreeViewForkMethods",
+	"TestDokosUiPackageJson",
+	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosUserDoctypePermissionsReportColumns",
+	"TestDokosViewSelectGroupPlaceholder",
+	"TestDokosViewSwitcherCustomViews",
+	"TestDokosViewSwitcherPlanningView",
+	"TestDokosWebFormFooterText",
+	"TestDokosWebFormTableMultiSelectLinkFilters",
+	"TestDokosWebFormValidateHookDispatch",
+	"TestDokosWebSearchPhraseMatch",
+	"TestDokosWebsiteBundleScss",
+	"TestOAuth2ModuleImports",
+	"TestOAuthBearerTokenHashing",
+	"TestRtlControlDirectives",
+	"TestWebFormModuleImports",
+]

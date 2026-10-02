@@ -72,22 +72,43 @@ class EmailGroup(Document):
 	def import_data(self):
 		from frappe.email.doctype.email_group.email_group_resolver import (
 			_first_email_field,
+			get_discovery_handlers,
 			resolve_candidates,
 		)
 		from frappe.email.doctype.email_group.email_group_service import synchronize_members
 
 		frappe.has_permission(self.import_doctype, "read", throw=True)
+		generic_email_field = _first_email_field(self.import_doctype)
+		# @dokos: a source that can never yield an address must fail loudly, so auto_update_email_groups logs it
+		if not generic_email_field and not (
+			get_discovery_handlers(self.import_doctype)
+			or frappe.db.exists(
+				"Dynamic Link", {"parenttype": "Contact", "link_doctype": self.import_doctype}
+			)
+		):
+			frappe.throw(
+				_("No Email field found in {0}").format(self.import_doctype),
+				title=_("Invalid Doctype"),
+			)
+
 		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}
-		references = [
-			{"reference_doctype": self.import_doctype, "reference_name": row.name}
-			for row in frappe.get_list(self.import_doctype, fields=["name"], filters=import_filters)
-		]
+		# @dokos: carry the source's own opt-out so synchronize_members records a List opposition
+		unsubscribed_field = (
+			"unsubscribed" if frappe.get_meta(self.import_doctype).get_field("unsubscribed") else None
+		)
+		rows = frappe.get_list(
+			self.import_doctype,
+			fields=["name", unsubscribed_field] if unsubscribed_field else ["name"],
+			filters=import_filters,
+		)
+		unsubscribed = {row.name for row in rows if unsubscribed_field and row.get(unsubscribed_field)}
+		references = [{"reference_doctype": self.import_doctype, "reference_name": row.name} for row in rows]
 		resolved = resolve_candidates(
 			references,
 			email_group=self.name,
 			selection_mode="Primary Contact",
 			contact_discovery="Dynamic Link",
-			generic_email_field=_first_email_field(self.import_doctype),
+			generic_email_field=generic_email_field,
 			allow_generic_fallback=True,
 		)
 		candidates = [
@@ -97,6 +118,7 @@ class EmailGroup(Document):
 				"reference_name": row["reference_name"],
 				"contact": row.get("contact"),
 				"user": row.get("user"),
+				"unsubscribed": row["reference_name"] in unsubscribed,  # @dokos
 			}
 			for row in resolved["results"]
 			if row["status"] in ("admissible", "duplicate")

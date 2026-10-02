@@ -15,25 +15,29 @@
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
 			<span>{{ __("People to subscribe") }}</span>
-			<div class="btn-group btn-group-sm" role="group">
-				<button
-					type="button"
-					class="es-button"
-					:aria-pressed="selection_mode === 'Primary Contact'"
-					:disabled="submitting"
-					@click="set_mode('Primary Contact')"
-				>
+			<div role="radiogroup" :aria-label="__('People to subscribe')">
+				<label class="mr-2">
+					<input
+						type="radio"
+						name="email-group-selection-mode"
+						value="Primary Contact"
+						:checked="selection_mode === 'Primary Contact'"
+						:disabled="submitting"
+						@change="set_mode('Primary Contact')"
+					/>
 					{{ __("Primary contact") }}
-				</button>
-				<button
-					type="button"
-					class="es-button"
-					:aria-pressed="selection_mode === 'All Contacts'"
-					:disabled="submitting"
-					@click="set_mode('All Contacts')"
-				>
+				</label>
+				<label>
+					<input
+						type="radio"
+						name="email-group-selection-mode"
+						value="All Contacts"
+						:checked="selection_mode === 'All Contacts'"
+						:disabled="submitting"
+						@change="set_mode('All Contacts')"
+					/>
 					{{ __("All contacts") }}
-				</button>
+				</label>
 			</div>
 		</div>
 
@@ -47,12 +51,12 @@
 			</div>
 			<candidate-row
 				v-for="row in contact_rows"
-				:key="row.row_key"
+				:key="row.group_key"
 				:row="row"
-				:checked="is_checked(row)"
+				:checked-emails="checked"
 				:can-create-contact="can_create_contact"
-				@toggle="toggle(row)"
-				@complete="complete_record(row)"
+				@toggle="toggle"
+				@complete="complete_record"
 			/>
 
 			<div v-if="generic_rows.length" class="text-muted small mt-3 mb-1">
@@ -62,10 +66,10 @@
 				v-for="row in generic_rows"
 				:key="row.row_key"
 				:row="row"
-				:checked="is_checked(row)"
+				:checked-emails="checked"
 				:can-create-contact="can_create_contact"
-				@toggle="toggle(row)"
-				@create-contact="create_contact(row)"
+				@toggle="toggle"
+				@create-contact="create_contact"
 			/>
 			<div v-if="generic_rows.length && can_create_contact" class="text-muted small mb-2">
 				{{ __("Add this address as a generic address, or create a contact for it.") }}
@@ -201,7 +205,26 @@ export default {
 			return new Set(this.candidates.map((row) => row.canonical_email).filter(Boolean)).size;
 		},
 		contact_rows() {
-			return this.candidates.filter((row) => !row.is_fallback);
+			const groups = new Map();
+			for (const candidate of this.candidates.filter((row) => !row.is_fallback)) {
+				const key = candidate.contact || candidate.row_key;
+				const group = groups.get(key) || {
+					...candidate,
+					group_key: key,
+					emails: [],
+				};
+				if (!groups.has(key)) groups.set(key, group);
+				const existing = group.emails.find(
+					(row) =>
+						row.canonical_email && row.canonical_email === candidate.canonical_email,
+				);
+				if (!existing || candidate.status === "admissible") {
+					if (existing)
+						group.emails.splice(group.emails.indexOf(existing), 1, candidate);
+					else group.emails.push(candidate);
+				}
+			}
+			return [...groups.values()];
 		},
 		generic_rows() {
 			return this.candidates.filter((row) => row.is_fallback);
@@ -238,17 +261,23 @@ export default {
 		exclusion_summary() {
 			const counts = {};
 			for (const row of this.candidates) {
-				const key = row.reason === "duplicate_in_batch" ? "shared" : row.status;
-				counts[key] = (counts[key] || 0) + 1;
+				if (row.status === "duplicate") {
+					names.push(__("{0} is already included", [this.display_name(row)]));
+				} else if (row.status === "excluded") {
+					names.push(__("{0} stays unsubscribed", [this.display_name(row)]));
+				} else if (row.status === "no_permission") {
+					names.push(__("{0} is not permitted", [this.display_name(row)]));
+				}
+				if (names.length >= 4) break;
 			}
-			const parts = [];
-			if (counts.shared) parts.push(__("{0} repeated addresses", [counts.shared]));
-			if (counts.duplicate) parts.push(__("{0} already subscribed", [counts.duplicate]));
-			if (counts.excluded) parts.push(__("{0} excluded", [counts.excluded]));
-			if (counts.no_permission) parts.push(__("{0} not permitted", [counts.no_permission]));
-			if (counts.no_contact) parts.push(__("{0} without a contact", [counts.no_contact]));
-			if (counts.no_email) parts.push(__("{0} without an email address", [counts.no_email]));
-			return parts.join(" · ");
+			const skipped =
+				this.candidates.filter((row) =>
+					["duplicate", "excluded", "no_permission"].includes(row.status),
+				).length - names.length;
+			if (skipped > 0) {
+				names.push(__("{0} others", [skipped]));
+			}
+			return names.join(" · ");
 		},
 		empty_message() {
 			return __("Nobody can be added from the selected documents.");
@@ -331,7 +360,7 @@ export default {
 			} catch (error) {
 				if (version === this.preview_version) {
 					this.load_error = __(
-						"Unable to load the candidates. Select the distribution list again to retry.",
+						"Unable to load the candidates. Select the mailing list again to retry.",
 					);
 				}
 			} finally {

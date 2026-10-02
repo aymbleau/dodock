@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import patch
+
 import frappe
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import IntegrationTestCase
@@ -97,14 +99,12 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Resolver Modes {frappe.generate_hash(length=8)}")
 		# Note is the generic business document (Dynamic Link discovery).
-		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
-		primary = _make_contact(
-			"Primary", email="primary@example.com", links=[("Note", target.name)]
-		)
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
+		primary = _make_contact("Primary", email="primary@example.com", links=[("Note", target.name)])
 		primary.db_set("is_primary_contact", 1)
-		secondary = _make_contact(
-			"Secondary", email="secondary@example.com", links=[("Note", target.name)]
-		)
+		secondary = _make_contact("Secondary", email="secondary@example.com", links=[("Note", target.name)])
 
 		primary_result = resolve_candidates(
 			[{"reference_doctype": "Note", "reference_name": target.name}],
@@ -153,10 +153,10 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		group = make_email_group(f"_Test Resolver Generic {frappe.generate_hash(length=8)}")
 		# Generic address stored in the Note title.
 		generic_email = f"generic.{frappe.generate_hash(length=6)}@example.com"
-		target = frappe.get_doc(
-			{"doctype": "Note", "title": generic_email}
-		).insert()
+		target = frappe.get_doc({"doctype": "Note", "title": generic_email}).insert()
 		ref = [{"reference_doctype": "Note", "reference_name": target.name}]
+		# @dokos: the resolver only reads Email fields the user can read, so declare the title as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("title"), "options", "Email"))
 
 		without_fallback = resolve_candidates(
 			ref,
@@ -197,8 +197,8 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 	# @dokos
 	def test_ineligible_candidates_are_identified(self):
-		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 
 		group = make_email_group(f"_Test Resolver Eligibility {frappe.generate_hash(length=8)}")
 		no_email = _make_contact("EligibilityNoEmail", email=None)
@@ -297,7 +297,9 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		group = make_email_group(f"_Test Resolver Opposed {frappe.generate_hash(length=8)}")
 		opposed = _make_contact("Opposed", email="opposed@example.com")
 		frappe.db.set_value("Contact", opposed.name, "unsubscribed", 1)
-		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
 		linked = _make_contact(
 			"OpposedLinked", email="opposed.linked@example.com", links=[("Note", target.name)]
 		)
@@ -369,14 +371,14 @@ class TestEmailGroupResolver(IntegrationTestCase):
 			frappe.delete_doc("Contact", contact_name, force=True)
 		ref = [{"reference_doctype": "Customer", "reference_name": customer.name}]
 
-		without_fallback = resolve_candidates(
-			ref, email_group=group.name, generic_email_field="email_id"
-		)
+		without_fallback = resolve_candidates(ref, email_group=group.name, generic_email_field="email_id")
 		self.assertEqual(without_fallback["results"][0]["status"], "no_contact")
 
 		with_fallback = resolve_candidates(
 			ref, email_group=group.name, generic_email_field="email_id", allow_generic_fallback=True
 		)
 		row = with_fallback["results"][0]
-		self.assertEqual((row["canonical_email"], row["status"]), ("lonely.customer@example.com", "admissible"))
+		self.assertEqual(
+			(row["canonical_email"], row["status"]), ("lonely.customer@example.com", "admissible")
+		)
 		self.assertEqual((row["origin"], row["is_fallback"]), ("generic_fallback", True))

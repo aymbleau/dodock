@@ -817,10 +817,20 @@ def check_doctype_eligibility(
 # @dokos
 def get_selection_summary(doctype, names):
 	summary = dict.fromkeys(
-		("documents", "contacts", "no_contact", "with_email", "no_email", "no_permission", "missing"),
+		(
+			"documents",
+			"candidates",
+			"contacts",
+			"no_contact",
+			"with_email",
+			"no_email",
+			"no_permission",
+			"missing",
+		),
 		0,
 	)
 	summary["documents"] = len(names)
+	candidate_emails = set()
 	generic_field = _first_email_field(doctype) if doctype not in ("Contact", "User") else None
 	for name in names:
 		if not frappe.has_permission(doctype, "read", doc=name):
@@ -833,6 +843,8 @@ def get_selection_summary(doctype, names):
 			fieldname = "email_id" if doctype == "Contact" else "email"
 			email = frappe.db.get_value(doctype, name, fieldname)
 			summary["with_email" if email and email.strip() else "no_email"] += 1
+			if email:
+				add_selection_candidate(candidate_emails, email)
 			continue
 		contacts = (
 			discover_contacts(doctype, name, discovery="Dynamic Link", contact_fields=None)
@@ -841,11 +853,29 @@ def get_selection_summary(doctype, names):
 		)
 		if contacts:
 			summary["contacts"] += 1
-		elif generic_field and (frappe.db.get_value(doctype, name, generic_field) or "").strip():
-			summary["with_email"] += 1
+			contact = pick_primary_contact(contacts)
+			email = frappe.db.get_value("Contact", contact, "email_id")
+			if email:
+				add_selection_candidate(candidate_emails, email)
+			else:
+				summary["no_email"] += 1
 		else:
 			summary["no_contact"] += 1
+			if generic_field:
+				email = frappe.db.get_value(doctype, name, generic_field)
+				if email and str(email).strip():
+					summary["with_email"] += 1
+					add_selection_candidate(candidate_emails, email)
+	summary["candidates"] = len(candidate_emails)
 	return summary
+
+
+# @dokos
+def add_selection_candidate(candidates, email):
+	try:
+		candidates.add(validate_email_address(str(email).strip(), throw=True).casefold())
+	except frappe.InvalidEmailAddressError:
+		frappe.clear_last_message()
 
 
 # @dokos

@@ -16662,6 +16662,20 @@ msgstr "Générer le CSV"
 msgid "Generate Keys"
 msgstr "Générer des clés"
 
+#. Label of the revoke_keys (Button) field in DocType 'User'
+#: frappe/core/doctype/user/user.json
+msgid "Revoke Keys"
+msgstr "Révoquer les clés"
+
+#: frappe/core/doctype/user/user.js
+#: frappe/core/doctype/user/user.py
+msgid "API keys revoked"
+msgstr "Clés d'API révoquées"
+
+#: frappe/core/doctype/user/user.js
+msgid "Revoke the API keys of this user? Integrations using them will stop working."
+msgstr "Révoquer les clés d'API de cet utilisateur ? Les intégrations qui les utilisent cesseront de fonctionner."
+
 #: frappe/public/js/frappe/views/reports/query_report.js:1007
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"

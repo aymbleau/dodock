@@ -13,8 +13,10 @@ import frappe.exceptions
 from frappe.client import set_value
 from frappe.core.doctype.user.user import (
 	User,
+	generate_keys,
 	handle_password_test_fail,
 	reset_password,
+	revoke_keys,
 	rewrite_owner_fields,
 	sign_up,
 	test_password_strength,
@@ -731,6 +733,29 @@ class TestUser(IntegrationTestCase):
 			result.message,
 			"The reset password link has expired",
 		)
+
+	# @dokos
+	def test_revoke_keys(self):
+		from frappe.auth import validate_api_key_secret
+		from frappe.utils.password import get_decrypted_password
+
+		user = "test@example.com"
+		old_secret = generate_keys(user)["api_secret"]
+		old_key = frappe.db.get_value("User", user, "api_key")
+		self.assertTrue(old_key)
+
+		revoke_keys(user)
+		self.assertFalse(frappe.db.get_value("User", user, "api_key"))
+		self.assertIsNone(get_decrypted_password("User", user, "api_secret", raise_exception=False))
+		self.assertRaises(frappe.AuthenticationError, validate_api_key_secret, old_key, old_secret)
+
+		generate_keys(user)
+		new_key = frappe.db.get_value("User", user, "api_key")
+		self.assertTrue(new_key)
+		self.assertNotEqual(new_key, old_key)
+
+		frappe.set_user("test2@example.com")
+		self.assertRaises(frappe.PermissionError, revoke_keys, user)
 
 
 class TestImpersonation(FrappeAPITestCase):

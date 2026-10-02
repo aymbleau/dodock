@@ -117,6 +117,7 @@
   "api_access",
   "api_key",
   "generate_keys",
+  "revoke_keys",
   "column_break_65",
   "api_secret",
   "onboarding_status",
@@ -642,6 +643,13 @@
    "permlevel": 1
   },
   {
+   "depends_on": "eval:doc.api_key",
+   "fieldname": "revoke_keys",
+   "fieldtype": "Button",
+   "label": "Revoke Keys",
+   "permlevel": 1
+  },
+  {
    "fieldname": "column_break_65",
    "fieldtype": "Column Break"
   },
@@ -991,7 +999,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-10-01 12:00:00.000000",
+ "modified": "2026-10-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

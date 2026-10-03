@@ -1356,6 +1356,12 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   ListViewSelect. That last port dropped the method AND its `// @dokos` block; restored as
   ListViewSelect.get_trigger_label() (prefers list_filter.active_layout_label) +
   refresh_trigger(), called from list_filter_menu.js on select/restore. Both re-tagged.
+- Date/Datetime column headers carry a period picker (Timespan filter on that column),     -> HERE (TestDokosListView
+  fork-only. Its sole behavioural coverage is the `(@dokos)` spec at the end of                PeriodFilter)
+  cypress/integration/list_view.js. The #43420 port (!11412) added and then removed an
+  upstream test at the end of that file, and its conflict resolution deleted our trailing
+  spec along with it (Mode A, on a test file). Restored; the guard checks that the picker
+  is wired and that the spec is still there.
 - The `Planning` view row is fork-only (origin 5de3acc0e3) and is gated on the doctype's    -> HERE (TestDokosViewSwitcher
   declared views via the fork method frappe.model.get_views_of_doctype (origin 65cba236e0),     PlanningView)
   which is why the old setup_views() was `async`. #41261 rewrote the view table into a
@@ -1677,6 +1683,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
+                          TestDokosListViewPeriodFilter,
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
@@ -1827,6 +1834,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosLinkTargetDocTypeIcons,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
+	TestDokosListViewPeriodFilter,
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,

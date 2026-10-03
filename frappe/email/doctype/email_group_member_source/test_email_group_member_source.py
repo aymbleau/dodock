@@ -31,6 +31,28 @@ class TestEmailGroupMemberSource(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			member.save()
 
+	def test_manual_origin_can_reference_a_document(self):
+		member = self.make_member()
+		member.append(
+			"sources",
+			{
+				"origin_type": "Manual",
+				"reference_doctype": "User",
+				"reference_name": "Administrator",
+			},
+		)
+		member.save()
+		self.assertEqual(
+			member.sources[-1].origin_key,
+			"manual||User|Administrator",
+		)
+
+	def test_generic_origin_requires_a_document(self):
+		member = self.make_member()
+		member.append("sources", {"origin_type": "Generic"})
+		with self.assertRaises(frappe.ValidationError):
+			member.save()
+
 	# @dokos
 	def test_origins_can_coexist_for_one_member(self):
 		member = self.make_member()
@@ -42,7 +64,6 @@ class TestEmailGroupMemberSource(IntegrationTestCase):
 				"contact_discovery": "None",
 				"selection_mode": "Direct Email",
 				"generic_email_field": "email",
-				# @dokos
 				"responsible_user": "Administrator",
 			}
 		).insert()

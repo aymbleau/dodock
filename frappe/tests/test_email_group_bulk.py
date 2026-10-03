@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import patch
+
 import frappe
 from frappe.email.doctype.email_group.email_group_resolver import (
 	add_candidate_selection,
@@ -77,8 +79,8 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 	def test_only_explicit_selection_is_added_and_shared_addresses_are_unique(self):
 		first, second, unselected = self.note(), self.note(), self.note()
-		self.contact("shared.bulk@example.com", first)
-		self.contact("SHARED.bulk@example.com", second)
+		first_contact = self.contact("shared.bulk@example.com", first)
+		second_contact = self.contact("SHARED.bulk@example.com", second)
 		self.contact("unselected@example.com", unselected)
 		refs = self.references(first, second)
 		preview = preview_candidates(refs, self.group.name)
@@ -94,6 +96,20 @@ class TestEmailGroupBulk(IntegrationTestCase):
 				"Email Group Member", filters={"email_group": self.group.name}, pluck="canonical_email"
 			),
 			["shared.bulk@example.com"],
+		)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "shared.bulk@example.com"}
+			),
+		)
+		self.assertEqual(
+			{(source.reference_doctype, source.reference_name) for source in member.sources},
+			{("Note", first.name), ("Note", second.name)},
+		)
+		self.assertEqual({source.origin_type for source in member.sources}, {"Manual"})
+		self.assertEqual(
+			{source.contact for source in member.sources}, {first_contact.name, second_contact.name}
 		)
 		repeated = add_candidate_selection(refs, self.group.name, ["shared.bulk@example.com"])
 		self.assertEqual(repeated["summary"]["added"], 0)
@@ -126,6 +142,43 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			frappe.get_list("Email Group Member", filters={"email_group": self.group.name}, pluck="email"),
 			["allowed.bulk@example.com"],
 		)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "allowed.bulk@example.com"}
+			),
+		)
+		self.assertEqual({source.reference_name for source in member.sources}, {allowed.name})
+
+	def test_generic_fallback_keeps_its_document_reference(self):
+		note = frappe.get_doc(
+			{
+				"doctype": "Note",
+				"title": f"Bulk {frappe.generate_hash(length=8)}",
+				"content": "fallback.bulk@example.com",
+			}
+		).insert()
+		refs = self.references(note)
+		# @dokos: the resolver only reads Email fields the user can read, so declare the content as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("content"), "options", "Email"))
+		result = add_candidate_selection(
+			refs,
+			self.group.name,
+			["fallback.bulk@example.com"],
+			generic_email_field="content",
+			allow_generic_fallback=True,
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "fallback.bulk@example.com"}
+			),
+		)
+		self.assertEqual(member.sources[0].reference_doctype, "Note")
+		self.assertEqual(member.sources[0].reference_name, note.name)
+		self.assertIsNone(member.sources[0].contact)
+		self.assertEqual(member.sources[0].origin_type, "Generic")
 
 	def test_unsubscribe_after_preview_and_exclusion_reasons_are_preserved(self):
 		first, second = self.contact("opposed.bulk@example.com"), self.contact("opposed.bulk@example.com")

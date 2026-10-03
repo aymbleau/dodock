@@ -25,7 +25,7 @@ class EmailGroupMember(Document):
 		canonical_email: DF.Data | None
 		email: DF.Data
 		email_group: DF.Link
-		legal_basis: DF.Link | None
+		legal_basis: DF.Data | None
 		legal_basis_recorded_on: DF.Datetime | None
 		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"] | None
 		membership_status: DF.Literal["Active", "Inactive"]

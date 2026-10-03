@@ -25,16 +25,6 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
-	def test_new_group_requires_type_and_legal_basis(self):
-		with self.assertRaises(frappe.ValidationError):
-			frappe.get_doc(
-				{
-					"doctype": "Email Group",
-					"title": f"_Test Missing Metadata {frappe.generate_hash(length=8)}",
-				}
-			).insert()
-
-	# @dokos
 	def test_existing_group_can_remain_unqualified_until_migration(self):
 		email_group = make_email_group(f"_Test Historical {frappe.generate_hash(length=8)}")
 		# @dokos

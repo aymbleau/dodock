@@ -21,7 +21,7 @@ class EmailGroupUnsubscribe(Document):
 		canonical_email: DF.Data
 		email: DF.Data
 		email_group: DF.Link | None
-		email_group_type: DF.Link | None
+		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		reason: DF.SmallText | None
 		revocation_reason: DF.SmallText | None
 		revoked_by: DF.Link | None
@@ -40,12 +40,16 @@ class EmailGroupUnsubscribe(Document):
 
 	def _validate_scope_target(self):
 		if self.scope == "List":
+			if self.email_group_type in ("Service", "Marketing"):
+				self.email_group_type = None
 			if not self.email_group or self.email_group_type:
 				frappe.throw(_("List scope requires only an email group."))
 		elif self.scope == "Type":
 			if not self.email_group_type or self.email_group:
 				frappe.throw(_("Type scope requires only an email group type."))
 		elif self.scope == "All Email Groups":
+			if self.email_group_type in ("Service", "Marketing"):
+				self.email_group_type = None
 			if self.email_group or self.email_group_type:
 				frappe.throw(_("All Email Groups scope cannot target a group or type."))
 

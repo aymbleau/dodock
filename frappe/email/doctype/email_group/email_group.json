@@ -1,11 +1,13 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_import": 1,
  "allow_rename": 1,
  "autoname": "field:title",
  "creation": "2015-03-18 06:08:32.729800",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/outils/groupe-email",
  "engine": "InnoDB",
  "field_order": [
   "title",
@@ -36,21 +38,23 @@
   },
   {
    "allow_in_quick_entry": 1,
+   "default": "Marketing",
+   "description": "Service: messages necessary for the customer relationship, contract, or operation of the service, including administrative, operational, and contractual information.\nMarketing: offers, campaigns, and newsletters. Recipients can opt out at any time.",
    "fieldname": "email_group_type",
-   "fieldtype": "Link",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Nature de liste de diffusion",
-   "options": "Email Group Type",
+   "options": "Service\nMarketing\nLegacy",
    "reqd": 1,
    "search_index": 1
   },
   {
    "allow_in_quick_entry": 1,
    "fieldname": "default_legal_basis",
-   "fieldtype": "Link",
+   "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Base l\u00e9gale par d\u00e9faut",
-   "options": "Email Legal Basis",
+   "label": "Base légale par défaut",
+   "options": "Consent (Opt-In)\nLegitimate Interest\nContractual Necessity\nLegacy - Undocumented",
    "reqd": 1,
    "search_index": 1
   },
@@ -155,7 +159,7 @@
    "link_fieldname": "email_group"
   }
  ],
- "modified": "2026-09-30 18:37:38.394070",
+ "modified": "2026-10-01 19:09:46.056155",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group",

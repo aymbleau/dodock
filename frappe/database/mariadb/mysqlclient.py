@@ -395,7 +395,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 			), 0) as 'index',
 			column_key = 'UNI' as 'unique',
 			(is_nullable = 'NO') AS 'not_nullable',
-			(is_generated = 'ALWAYS') AS 'generated'
+			(is_generated = 'ALWAYS') AS 'is_generated'
 			from information_schema.columns as columns
 			where table_name = %(table_name)s
    			and table_schema = %(schema)s """,

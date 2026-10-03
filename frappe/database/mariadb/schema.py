@@ -104,8 +104,8 @@ class MariaDBTable(DBTable):
 				col not in meta_columns
 				and col not in frappe.db.DEFAULT_COLUMNS
 				and col not in frappe.db.OPTIONAL_COLUMNS
-				# Generated columns are managed by controller code, never by the DocType
-				and not self.current_columns[col].get("generated")
+				# docfields never get generated columns, so the controller owns these
+				and not self.current_columns[col].is_generated
 			):
 				has_unique = frappe.db.get_column_index(self.table_name, col, unique=True)
 

@@ -91,7 +91,9 @@ def use_driver(driver):
 class NativeUrlDriver(MemoryDriver):
 	"""Driver that hands out its own download URLs, like S3 presigned GET."""
 
-	def download_url(self, key, filename, expires_in, *, is_private=False):
+	def download_url(
+		self, key, filename, expires_in, *, is_private=False, mime_type=None, as_attachment=False
+	):
 		return f"https://cdn.example/{key}?name={filename}&ttl={expires_in}"
 
 

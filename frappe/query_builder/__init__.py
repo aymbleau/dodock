@@ -20,10 +20,6 @@ pypika.terms.Function = ParameterizedFunction
 pypika.queries.Selectable.__getattr__ = ignore_copy(lambda table, x: Field(x, table=table))
 pypika.queries.Selectable.__getitem__ = ignore_copy(lambda table, x: Field(x, table=table))
 pypika.queries.Selectable.field = pypika.terms.PseudoColumn("field")
-# @dokos
-# ArithmeticExpression probes operands with hasattr(term, "get_date_arithmetic_sql"); the __getattr__
-# above turns that into a Field on subqueries and tables, which then gets called. Answer it for real.
-pypika.queries.Selectable.get_date_arithmetic_sql = lambda self, *args, **kwargs: None
 
 # run monkey patches
 patch_all()

@@ -1103,6 +1103,8 @@ Printing (NF525 fiscal print certification, cover pages)
 - letter_to_pdf (the @dokos views/letter.js endpoint) attaches through a File doc with     -> HERE (TestDokosLetterToPdfAttachment)
   `content`, never by joining the caller's `title` into a filesystem path (`../` wrote
   outside private/files), and checks write permission on the target document first.
+  The endpoint (+ get_formatted_letter, scrub_urls import) must stay whitelisted in
+  frappe/utils/print_format.py: the #40344 port (ft-pr-40344) replaced the block wholesale.
 
 Web Form (submission validation hook)
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;

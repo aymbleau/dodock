@@ -1869,6 +1869,50 @@ class TestDokosGridPaginationButtons(FrappeTestCase):
 			)
 
 
+class TestDokosLinkFiltersListMerge(FrappeTestCase):
+	"""@dokos: ``link_filters`` are merged into the search filters as a list of triples.
+
+	``ControlLink.parse_filters()`` returns a LIST of ``[fieldname, operator, value]``
+	triples (origin 2f5c3d2ca7), where upstream returns a ``{fieldname: value}`` dict and
+	merges it by object spread. Re-applying upstream's merge in ``set_custom_query()``
+	spreads that list into ``{"0": [...]}``: search.py then filters on a column named
+	"0" and every link field with ``link_filters`` answers a 403.
+
+	Two ports did exactly that (ft-pr-40413, then ft-pr-42864), each time replacing the
+	``merge_link_field_filters()`` call. cypress/integration/control_link_filters.js
+	covers the behaviour; this guard covers the call site, in the unit test job.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/controls/link.js").read_text(
+			encoding="utf-8"
+		)
+		start = source.index("\tset_custom_query(args) {")
+		cls.body = source[start : source.index("\tapply_link_field_filters() {", start)]
+
+	def test_link_filters_go_through_the_list_aware_merge(self):
+		self.assertIn(
+			"args.filters = this.merge_link_field_filters(args.filters, link_filters);",
+			self.body,
+			"set_custom_query() must merge link_filters with merge_link_field_filters(): "
+			"apply_link_field_filters() returns a list of triples, not a dict.",
+		)
+
+	def test_link_filters_are_never_object_spread(self):
+		self.assertIsNone(
+			re.search(r"\.\.\.\s*(link_filters|this\.apply_link_field_filters\(\))", self.body),
+			"set_custom_query() spreads link_filters: a list spread into an object becomes "
+			'{"0": [...]} and search.py filters on a column named "0".',
+		)
+		self.assertNotIn(
+			"Object.keys(link_filters)",
+			self.body,
+			"set_custom_query() treats link_filters as a dict; it is a list of triples.",
+		)
+
+
 class TestDokosTreeViewForkMethods(FrappeTestCase):
 	"""@dokos: TreeView.move_node() and TreeView.before_render() must stay defined.
 

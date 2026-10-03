@@ -181,6 +181,12 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   search.py reads out of the dict itself, notably `include_disabled`, survive).
   Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
   against the un-fixed port).
+  The ft-pr-42864 port did it again: it replaced the merge_link_field_filters() call with
+  upstream's dict-based merge, so every link field with `link_filters` sent
+  `{"0": [...]}` and got a 403 from search.py. Call restored; upstream's rule that a
+  4-element filter on another doctype is not overridden now lives in
+  merge_link_field_filters(). Also guarded HERE (TestDokosLinkFiltersListMerge), which
+  runs in the unit test job.
 
 Datetime control (datepicker selection kept in sync with the field value) — JS, no runtime test
 - ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> inline // @dokos in
@@ -1851,6 +1857,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosLaunchpadDesktopIconTemplate,
+	TestDokosLinkFiltersListMerge,
 	TestDokosLinkTargetDocTypeIcons,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
@@ -2059,6 +2066,7 @@ __all__ = [
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
+	"TestDokosLinkFiltersListMerge",
 	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
 	"TestDokosListDashboardData",

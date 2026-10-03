@@ -256,6 +256,14 @@ class TestDokosLetterToPdfAttachment(FrappeTestCase):
 	def setUp(self):
 		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
 
+	def test_endpoint_called_by_letter_js_stays_whitelisted(self):
+		# views/letter.js POSTs to this dotted path. The #40344 port (ft-pr-40344) replaced
+		# the whole @dokos block with upstream's render_report_jinja, so letter PDFs failed.
+		from frappe.utils.print_format import get_formatted_letter, letter_to_pdf
+
+		self.assertTrue(letter_to_pdf in frappe.whitelisted, "letter_to_pdf must stay @frappe.whitelist()")
+		self.assertIn("<p>Hello</p>", get_formatted_letter("Guard", "<p>Hello</p>"))
+
 	def tearDown(self):
 		frappe.set_user("Administrator")
 

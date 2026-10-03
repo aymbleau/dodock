@@ -436,10 +436,22 @@ def validate_origin_permission(email_group: str, origin: dict[str, Any]):
 # @dokos
 def check_opposition_target_permission(scope, email_group, email_group_type, *, permission_type="create"):
 	frappe.has_permission("Email Group Unsubscribe", permission_type, throw=True)
-	if scope == "List" and email_group:
-		frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
-	elif scope == "Type" and email_group_type:
-		frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
+	check_opposition_groups_permission(scope, email_group, email_group_type)
+
+
+# @dokos
+def check_opposition_groups_permission(scope, email_group, email_group_type):
+	"""An opposition blocks every group its scope covers, so the user must be able to write each of them."""
+	for group in get_opposition_groups(scope, email_group, email_group_type):
+		frappe.has_permission("Email Group", "write", doc=group, throw=True)
+
+
+# @dokos
+def get_opposition_groups(scope, email_group, email_group_type) -> list[str]:
+	if scope == "List":
+		return [email_group] if email_group else []
+	filters = {"email_group_type": email_group_type} if scope == "Type" else {}
+	return frappe.get_all("Email Group", filters=filters, pluck="name")
 
 
 # @dokos

@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import patch
+
 import frappe
 from frappe.email.doctype.email_group.email_group_resolver import (
 	add_candidate_selection,
@@ -149,19 +151,15 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual({source.reference_name for source in member.sources}, {allowed.name})
 
 	def test_generic_fallback_keeps_its_document_reference(self):
-		note = frappe.get_doc(
-			{
-				"doctype": "Note",
-				"title": f"Bulk {frappe.generate_hash(length=8)}",
-				"content": "fallback.bulk@example.com",
-			}
-		).insert()
+		note = frappe.get_doc({"doctype": "Note", "title": "fallback.bulk@example.com"}).insert()
 		refs = self.references(note)
+		# @dokos: the resolver only reads Email fields the user can read, so declare the title as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("title"), "options", "Email"))
 		result = add_candidate_selection(
 			refs,
 			self.group.name,
 			["fallback.bulk@example.com"],
-			generic_email_field="content",
+			generic_email_field="title",
 			allow_generic_fallback=True,
 		)
 		self.assertEqual(result["summary"]["added"], 1)

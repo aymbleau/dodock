@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import patch
+
 import frappe
 from frappe.email.doctype.email_group.email_group_resolver import (
 	add_candidate_selection,
@@ -157,6 +159,8 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			}
 		).insert()
 		refs = self.references(note)
+		# @dokos: the resolver only reads Email fields the user can read, so declare the content as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("content"), "options", "Email"))
 		result = add_candidate_selection(
 			refs,
 			self.group.name,

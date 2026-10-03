@@ -95,3 +95,72 @@ class TestDokosEmailGroupDialogLinks(FrappeTestCase):
 		if row.custom:
 			return True
 		return Path(get_doc_path(row.module, "DocType", doctype), f"{scrub(doctype)}.json").exists()
+
+
+class TestDokosEmailGroupOppositionTargetPermission(FrappeTestCase):
+	"""@dokos: an opposition needs write access on every Email Group its scope covers.
+
+	``check_opposition_target_permission`` checked the "Type" scope against ``email_group``,
+	which is always empty for that scope, so it only asked for write on *some* Email Group.
+	A manager restricted by User Permissions to one group could then block a whole type, and
+	"All Email Groups" (and any Desk or REST insert, which skips the service) had no target
+	check at all. The check now lives in the controller too.
+	"""
+
+	RESTRICTED = "_test_guard_restricted_manager@example.com"
+	MANAGER = "_test_guard_manager@example.com"
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.addCleanup(frappe.set_user, "Administrator")
+		suffix = frappe.generate_hash(length=8)
+		self.own_group = make_email_group(f"_Test Guard Own {suffix}")
+		self.other_group = make_email_group(f"_Test Guard Other {suffix}")
+		for email in (self.RESTRICTED, self.MANAGER):
+			self._make_manager(email)
+		frappe.permissions.clear_user_permissions_for_doctype("Email Group", self.RESTRICTED)
+		# Two allowed groups: with only one, it becomes the user's default email_group and
+		# the Type/All scope validation rejects the record before any permission check.
+		for group in (self.own_group, make_email_group(f"_Test Guard Own 2 {suffix}")):
+			frappe.permissions.add_user_permission("Email Group", group.name, self.RESTRICTED)
+
+	def test_restricted_manager_cannot_block_groups_they_cannot_write(self):
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+		frappe.set_user(self.RESTRICTED)
+		for target in ({"scope": "Type", "email_group_type": "Marketing"}, {"scope": "All Email Groups"}):
+			with self.subTest(target=target):
+				with self.assertRaises(frappe.PermissionError):
+					create_opposition(self._email(), **target)
+				with self.assertRaises(frappe.PermissionError):
+					self._opposition(target).insert()
+
+	def test_managers_keep_access_to_the_groups_they_can_write(self):
+		frappe.set_user(self.RESTRICTED)
+		self._opposition({"scope": "List", "email_group": self.own_group.name}).insert()
+
+		frappe.set_user(self.MANAGER)
+		for target in (
+			{"scope": "List", "email_group": self.other_group.name},
+			{"scope": "Type", "email_group_type": "Marketing"},
+			{"scope": "All Email Groups"},
+		):
+			with self.subTest(target=target):
+				self._opposition(target).insert()
+
+	def _opposition(self, target):
+		return frappe.get_doc(
+			{"doctype": "Email Group Unsubscribe", "email": self._email(), "status": "Active", **target}
+		)
+
+	@staticmethod
+	def _email():
+		return f"_test_guard_opposition_{frappe.generate_hash(length=8)}@example.com"
+
+	@staticmethod
+	def _make_manager(email):
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{"doctype": "User", "email": email, "first_name": "Guard", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		frappe.get_doc("User", email).add_roles("Newsletter Manager")

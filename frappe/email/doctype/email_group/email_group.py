@@ -132,6 +132,18 @@ class EmailGroup(Document):
 			origin_type="Legacy",
 			reference_doctype=self.import_doctype,
 		)
+		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
+		# raise so run_import_now shows it and auto_update_email_groups logs it in the Error Log.
+		rolled_back = _("The synchronization was rolled back because a candidate failed.")
+		if errors := [
+			row for row in result["results"] if row["status"] == "error" and row["reason"] != rolled_back
+		]:
+			frappe.throw(
+				_("The import was rolled back: {0}").format(
+					"; ".join(f"{row['email']}: {row['reason']}" for row in errors[:5])
+				),
+				title=_("Import failed"),
+			)
 		return result["counts"]["added"]
 
 	def update_total_subscribers(self):
@@ -188,14 +200,17 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 
 	# @dokos
 	result = add_members(name, list(email_list))
-	for item in result["results"]:
-		if item["status"] == "added":
-			send_welcome_email(welcome_email, item["email"], name)
+	# @dokos: an address that was already an active member only gains a Manual source — keep
+	# reporting it as already subscribed and don't resend the welcome email (dokos/dodock!9146).
+	added = [item for item in result["results"] if item["status"] == "added" and not item["already_active"]]
+	already_subscribed = result["counts"]["duplicate"] + result["counts"]["added"] - len(added)
+	for item in added:
+		send_welcome_email(welcome_email, item["email"], name)
 
 	# @dokos
-	messages = [_("{0} subscribers added").format(result["counts"]["added"])]
-	if result["counts"]["duplicate"]:
-		messages.append(_("{0} already subscribed to this group").format(result["counts"]["duplicate"]))
+	messages = [_("{0} subscribers added").format(len(added))]
+	if already_subscribed:
+		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
 	if result["counts"]["excluded"]:
 		messages.append(_("{0} excluded").format(result["counts"]["excluded"]))
 	if result["counts"]["error"]:

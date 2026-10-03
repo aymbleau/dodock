@@ -1205,6 +1205,21 @@ Email Group (distribution lists)
 - Desk email-group dialogs only Link to existing DocTypes: !11402 deleted Email Group Type /  -> email_groups.py (TestDokosEmailGroupDialogLinks)
   Email Legal Basis but dialog.js still linked to both.
 
+Mailing lists (Email Group service, resolver, oppositions)
+- The resolver reads a client-supplied generic_email_field only if it is an Email field   -> mailing_lists.py (TestDokosResolverGenericEmailField)
+  the user can read; error rows no longer count as memberships. !11281 echoed any column
+  (permlevel ones included) of a readable document back through get_document_memberships.
+- EmailGroup.import_data raises when synchronize_members rolled the batch back, so        -> mailing_lists.py (TestDokosEmailGroupImportFailsLoudly)
+  auto_update_email_groups logs it; malformed source addresses are skipped, not fatal.
+- An opposition change keeps an opt-out recorded outside the service (member checkbox,   -> mailing_lists.py (TestDokosOppositionKeepsExternalOptOut)
+  Email Campaign, Newsletter): preserve_legacy_unsubscribes turns it into a List
+  opposition before refresh_legacy_unsubscribed rebuilds the flag from oppositions.
+- has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> mailing_lists.py (TestDokosGlobalUnsubscribeMatch)
+- add_subscribers reports an already-active member as "already subscribed", no welcome   -> mailing_lists.py (TestDokosAddSubscribersAlreadyActive)
+  email (4524b1427b1, which had only landed on v5-dev).
+- The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
+  frappe.route_hooks.after_save (route_options.after_save is never called).
+
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
   Settings.forward_to_email with reply_to=sender only — the visitor's address never
@@ -1893,6 +1908,13 @@ from frappe.tests.dokos_specificities.integrations import (
 	TestOAuth2ModuleImports,
 	TestOAuthBearerTokenHashing,
 )
+from frappe.tests.dokos_specificities.mailing_lists import (
+	TestDokosAddSubscribersAlreadyActive,
+	TestDokosEmailGroupImportFailsLoudly,
+	TestDokosGlobalUnsubscribeMatch,
+	TestDokosOppositionKeepsExternalOptOut,
+	TestDokosResolverGenericEmailField,
+)
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
 	TestDokosExternalLinkDuplicateChildTablePath,
@@ -1954,6 +1976,7 @@ from frappe.tests.dokos_specificities.website import (
 __all__ = [
 	"TestDokosAboutDialogBranding",
 	"TestDokosActionIconAriaLabel",
+	"TestDokosAddSubscribersAlreadyActive",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosAddressTitleField",
@@ -2001,6 +2024,7 @@ __all__ = [
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
 	"TestDokosEmailGroupDialogLinks",
+	"TestDokosEmailGroupImportFailsLoudly",
 	"TestDokosEmailGroupImportSource",
 	"TestDokosEmailGroupUnsubscribeActiveKey",
 	"TestDokosEmailMastheadBranding",
@@ -2016,6 +2040,7 @@ __all__ = [
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGetPrintSpecificities",
 	"TestDokosGettextExtractors",
+	"TestDokosGlobalUnsubscribeMatch",
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
@@ -2039,6 +2064,7 @@ __all__ = [
 	"TestDokosNotificationPreviewUsesEmailTemplate",
 	"TestDokosOAuthConsentTranslation",
 	"TestDokosOpenCountTimeoutContract",
+	"TestDokosOppositionKeepsExternalOptOut",
 	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
@@ -2048,6 +2074,7 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosReportDomainFilter",
+	"TestDokosResolverGenericEmailField",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSaferGetVisibleColumnsRehydration",

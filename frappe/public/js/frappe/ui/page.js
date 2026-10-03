@@ -688,6 +688,7 @@ frappe.ui.Page = class Page {
 			segments[segments.length - 1].push({
 				label,
 				icon: $li.data("menu_icon") || undefined,
+				icon_right: $li.data("menu_icon_right") || undefined,
 				// @dokos
 				description: $li.data("menu_description") || undefined,
 				shortcut: $li.data("menu_shortcut") || undefined,

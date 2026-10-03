@@ -35,6 +35,7 @@ class EmailGroupUnsubscribe(Document):
 		self.email = validate_email_address(self.email, throw=True)
 		self.canonical_email = self.email.strip().casefold()
 		self._validate_scope_target()
+		self._check_target_permission()
 		self._validate_revocation()
 		self.active_key = self._get_active_key() if self.status == "Active" else None
 
@@ -52,6 +53,14 @@ class EmailGroupUnsubscribe(Document):
 				self.email_group_type = None
 			if self.email_group or self.email_group_type:
 				frappe.throw(_("All Email Groups scope cannot target a group or type."))
+
+	def _check_target_permission(self):
+		# Desk and REST inserts skip email_group_service, so the target check must live here too.
+		if self.flags.ignore_permissions:
+			return
+		from frappe.email.doctype.email_group.email_group_service import check_opposition_groups_permission
+
+		check_opposition_groups_permission(self.scope, self.email_group, self.email_group_type)
 
 	def _validate_revocation(self):
 		if self.status == "Revoked":

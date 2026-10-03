@@ -401,6 +401,9 @@ Email Group (distribution lists)
   target). The !11402 JSON re-export dropped the attribute.
 - Desk email-group dialogs only Link to existing DocTypes: !11402 deleted Email Group Type /  -> email_groups.py (TestDokosEmailGroupDialogLinks)
   Email Legal Basis but dialog.js still linked to both.
+- An opposition needs write on every Email Group its scope covers (List: the group; Type:   -> email_groups.py (TestDokosEmailGroupOppositionTargetPermission)
+  every group of the type; All: every group), checked in the controller so Desk/REST
+  inserts are covered. The "Type" check tested the empty email_group instead.
 
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)

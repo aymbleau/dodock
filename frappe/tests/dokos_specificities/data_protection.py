@@ -59,6 +59,102 @@ class TestDokosAddressPIIFields(FrappeTestCase):
 		)
 
 
+class TestDokosPIIFieldManifest(FrappeTestCase):
+	"""@dokos: every DocType JSON keeps the is_personal_identification_data flags it ships.
+
+	``is_personal_identification_data`` is a fork-only DocField property (origin 731e76a5f4,
+	data retention policies), so no upstream JSON carries it. A port that adds its own
+	property to the same fields is generated against upstream's copy and lands *on* the
+	fork's line instead of next to it: #43800 (default import template fields) replaced the
+	flag with ``in_import_template`` on eleven Address, Contact and User fields — both keys
+	sort next to each other, so the diff reads like a rename. Nothing fails; the fields just
+	stop being anonymized when their retention period elapses.
+
+	TestDokosAddressPIIFields names one file, and #43800 hit two it does not name. This
+	manifest pins every flagged field in the tree. A new flag does not need an entry here,
+	but a removal does: delete the entry in the same commit, with the reason.
+	"""
+
+	_MANIFEST: ClassVar[dict[str, set[str]]] = {
+		"contacts/doctype/address/address.json": {
+			"address_line1",
+			"address_line2",
+			"address_title",
+			"city",
+			"county",
+			"email_id",
+			"fax",
+			"map_location",
+			"phone",
+			"pincode",
+			"state",
+		},
+		"contacts/doctype/contact/contact.json": {
+			"department",
+			"designation",
+			"email_id",
+			"first_name",
+			"full_name",
+			"gender",
+			"last_name",
+			"middle_name",
+			"mobile_no",
+			"phone",
+			"salutation",
+			"user",
+		},
+		"contacts/doctype/contact_email/contact_email.json": {"email_id"},
+		"contacts/doctype/contact_phone/contact_phone.json": {"phone"},
+		"core/doctype/access_log/access_log.json": {"user"},
+		"core/doctype/activity_log/activity_log.json": {"content", "full_name", "subject", "user"},
+		"core/doctype/comment/comment.json": {"comment_by", "comment_email", "ip_address"},
+		"core/doctype/communication/communication.json": {
+			"content",
+			"phone_no",
+			"sender",
+			"sender_full_name",
+		},
+		"core/doctype/user/user.json": {
+			"bio",
+			"birth_date",
+			"email",
+			"first_name",
+			"full_name",
+			"gender",
+			"interest",
+			"last_name",
+			"location",
+			"middle_name",
+			"mobile_no",
+			"phone",
+			"website",
+		},
+		"core/doctype/user_email/user_email.json": {"email_id"},
+		"email/doctype/email_group_member/email_group_member.json": {"email"},
+		"email/doctype/email_group_unsubscribe/email_group_unsubscribe.json": {
+			"canonical_email",
+			"email",
+		},
+		"email/doctype/email_unsubscribe/email_unsubscribe.json": {"email"},
+		"website/doctype/personal_data_deletion_request/personal_data_deletion_request.json": {"email"},
+	}
+
+	def test_flagged_fields_keep_pii_flag(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		missing = {}
+		for relative_path, expected in self._MANIFEST.items():
+			schema = json.loads((app_path / relative_path).read_text(encoding="utf-8"))
+			flagged = {f["fieldname"] for f in schema["fields"] if f.get("is_personal_identification_data")}
+			if expected - flagged:
+				missing[relative_path] = sorted(expected - flagged)
+		self.assertFalse(
+			missing,
+			f"@dokos: these fields lost is_personal_identification_data: {missing}. "
+			"DataRetentionPolicy.get_pii_fields() will no longer anonymize them (GDPR leak). "
+			"Re-add the flag next to whatever property the port added (origin 731e76a5f4).",
+		)
+
+
 class TestDokosDocFieldDataRetentionSchema(FrappeTestCase):
 	"""@dokos: the DocField schema itself keeps the Data Retention fields.
 

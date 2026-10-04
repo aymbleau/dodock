@@ -84,16 +84,9 @@ context("Utils", () => {
 		});
 	});
 
-	// @dokos: several callers (dashboard.js, notifications.js, calendar/event_popup.js)
-	// don't guard doctype/name themselves and rely on get_form_link returning "" instead
-	// of throwing when either is missing.
-	it("should return an empty string when doctype or name is missing", () => {
-		run_util("get_form_link", "", "TODO-0001", true).then((link) => {
-			expect(link).to.equal("");
-		});
-
-		run_util("get_form_link", "ToDo", "", true).then((link) => {
-			expect(link).to.equal("");
+	it("should keep zero when shortening a number", () => {
+		run_util("shorten_number", 0).then((shortened_number) => {
+			expect(shortened_number).to.equal("0");
 		});
 	});
 

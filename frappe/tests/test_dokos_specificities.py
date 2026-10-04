@@ -358,6 +358,19 @@ Telemetry
   frappe/utils/telemetry.py no-op stub is shadowed by the frappe/utils/telemetry/ package,
   so it protects nothing. The app-attribution port frappe#43226 only changes which app
   capture_doc() reports and is harmless while nothing calls it.
+- Onboarding emits no telemetry: module_onboarding.py defines a no-op `capture`           -> HERE (TestDokosOnboardingEmitsNoTelemetry)
+  (`# @dokos`) in place of upstream's `from frappe.utils.telemetry import capture`, so
+  capture_step_update() / capture_onboarding_completed() send nothing. The pre-port
+  marker was a commented-out capture() in desktop.update_onboarding_step (5de3acc0e37);
+  the onboarding port #43789 deleted it and re-wired the reporting under new names.
+  The JS half needs nothing: frappe.telemetry is the fork's MockTelemetryManager.
+
+Onboarding (per-language)
+- Onboarding Step keeps its `language` Link field (reqd, default "en"); Dodock            -> HERE (TestDokosOnboardingStepLanguage)
+  onboardings are per-language (Workspace.get_onboarding_doc() swaps in the Module
+  Onboarding matching reference_module_onboarding + user language). The onboarding port
+  #43789 appended upstream's `module_onboarding` field where `language` sat and dropped
+  it, leaving field_order pointing at nothing. JSON, so no marker. Restored.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -593,6 +606,10 @@ Dashboards (dashboard-view page, chart widget, sidebar base)
   make_island() where the method lived and deleted the definition while keeping the
   tagged call in make_chart() — Mode A, TypeError on every non-island dashboard chart.
   Restored; the guard pairs every `this.x(); // @dokos` call with a method definition.
+  The onboarding/empty-state port #43789 hit the same file twice: it dropped the
+  `// @dokos` TIME_INTERVAL_OPTIONS / TIMESPAN_OPTIONS constants the filter dropdowns
+  still read (ReferenceError), and rewrote get_chart_colors() without the fork's
+  `this.colors` fallback (report-chart colours ignored). Both restored, same guard class.
 - Dashboard.clear_cache() calls clear_computed_base_for(self) (17837121aab) so a saved    -> HERE (TestDokosDashboardClearsSidebarBase)
   or deleted Dashboard invalidates its module's computed sidebar base. #41714 never
   touches dashboard.py upstream, yet ft-pr-41714 resolved the file to an older snapshot
@@ -1718,7 +1735,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
-                          TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods
+                          TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
+                          TestDokosOnboardingStepLanguage
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog
@@ -1726,6 +1744,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosDeskSaveEmitsNoTelemetry,
+                          TestDokosOnboardingEmitsNoTelemetry,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
                           TestDokosOutOfRangeIntSerialization,
@@ -1862,6 +1881,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
+	TestDokosOnboardingStepLanguage,
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
@@ -1888,6 +1908,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
 	TestDokosLinklessSidebarItemIsDenied,
+	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
@@ -2078,6 +2099,8 @@ __all__ = [
 	"TestDokosNotificationFormEditorSelect",
 	"TestDokosNotificationPreviewUsesEmailTemplate",
 	"TestDokosOAuthConsentTranslation",
+	"TestDokosOnboardingEmitsNoTelemetry",
+	"TestDokosOnboardingStepLanguage",
 	"TestDokosOpenCountTimeoutContract",
 	"TestDokosOppositionKeepsExternalOptOut",
 	"TestDokosOutOfRangeIntSerialization",

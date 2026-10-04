@@ -1264,6 +1264,10 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- Every DocType JSON keeps the is_personal_identification_data flags it ships          -> HERE (TestDokosPIIFieldManifest)
+  (14 files, pinned as a manifest). The import-template port #43800 replaced the
+  flag with in_import_template on eleven Address, Contact and User fields instead
+  of adding it alongside; the Address-only guard above does not name the other two.
 - The DocField schema itself keeps the Data Retention fields                          -> HERE (TestDokosDocFieldData
   (data_retention_section + is_personal_identification_data, origin 731e76a5f4).          RetentionSchema)
   The Attachment Gallery port #40781 re-imported docfield.json from upstream and
@@ -1785,7 +1789,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
-  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
+  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
+                          TestDokosPIIFieldManifest
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
@@ -1857,6 +1862,7 @@ from frappe.tests.dokos_specificities.contacts import (
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
 	TestDokosDocFieldDataRetentionSchema,
+	TestDokosPIIFieldManifest,
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
@@ -2104,6 +2110,7 @@ __all__ = [
 	"TestDokosOpenCountTimeoutContract",
 	"TestDokosOppositionKeepsExternalOptOut",
 	"TestDokosOutOfRangeIntSerialization",
+	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",

@@ -20,6 +20,7 @@
   "action_label",
   "column_break_7",
   "reference_document",
+  "module_onboarding",
   "show_full_form",
   "show_form_tour",
   "form_tour",
@@ -65,7 +66,7 @@
    "fieldname": "action",
    "fieldtype": "Select",
    "label": "Action",
-   "options": "Create Entry\nUpdate Settings\nShow Form Tour\nView Report\nGo to Page\nView Docs",
+   "options": "Create Entry\nUpdate Settings\nShow Form Tour\nView Report\nGo to Page\nView Docs\nComplete Onboarding",
    "reqd": 1
   },
   {
@@ -229,18 +230,17 @@
    "label": "Route Options"
   },
   {
-   "default": "en",
-   "fieldname": "language",
+   "depends_on": "eval:doc.action == \"Complete Onboarding\";",
+   "fieldname": "module_onboarding",
    "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Language",
-   "options": "Language",
-   "reqd": 1
+   "label": "Module Onboarding",
+   "mandatory_depends_on": "eval:doc.action == \"Complete Onboarding\";",
+   "options": "Module Onboarding"
   }
  ],
  "icon": "footprints",
  "links": [],
- "modified": "2026-02-23 21:03:51.131292",
+ "modified": "2026-10-04 03:13:26.549019",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Onboarding Step",

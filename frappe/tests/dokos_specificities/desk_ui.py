@@ -2273,3 +2273,54 @@ class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
 			"@dokos: upstream's change-event flag reappeared in link_preview.js; it misses "
 			"programmatic value changes and adds a change listener on every hover.",
 		)
+
+
+class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
+	"""@dokos: get_form_link() returns "" for a missing doctype/name, and stays tested.
+
+	``frappe.utils.get_form_link()`` is a dokos divergence: it bails out with ``""`` when
+	the doctype or the name is falsy (``// @dokos`` in ``public/js/frappe/utils/utils.js``),
+	where upstream builds a link to ``/desk/<doctype>/undefined``. The behaviour is JS-only,
+	so its runtime check is the "should return an empty string when doctype or name is
+	missing" case in ``cypress/integration/utils.js`` — an upstream spec file.
+
+	That spec is rewritten by every port that adds a neighbouring test. The shorten_number
+	backport (ft-pr-43805, upstream #43805) resolved its ``+6/-0`` test hunk by *replacing*
+	the dokos case with upstream's new one (``+3/-8``): the guard clause survived, but nothing
+	exercised it any more, so the next rewrite of get_form_link could drop it silently. This
+	guard lives outside the spec so a port cannot delete the behaviour and its test together.
+	"""
+
+	@classmethod
+	def _read(cls, *parts):
+		return Path(frappe.get_app_path("frappe"), *parts).read_text(encoding="utf-8")
+
+	def test_get_form_link_keeps_the_empty_guard(self):
+		match = re.search(
+			r"\tget_form_link: function \(.*?\n\t\},",
+			self._read("public/js/frappe/utils/utils.js"),
+			re.DOTALL,
+		)
+		self.assertIsNotNone(match, "@dokos: frappe.utils.get_form_link() not found in utils.js.")
+		self.assertRegex(
+			match.group(0),
+			r"if \(!doctype \|\| !name\) \{\s*return \"\";",
+			"@dokos: get_form_link() must return '' when doctype or name is missing (// @dokos) "
+			"— upstream builds a link to '/desk/<doctype>/undefined' instead.",
+		)
+
+	def test_cypress_spec_still_exercises_the_empty_guard(self):
+		spec = self._read("..", "cypress", "integration", "utils.js")
+		self.assertIn(
+			'it("should return an empty string when doctype or name is missing"',
+			spec,
+			"@dokos: the get_form_link() empty-doctype/name case was dropped from "
+			"cypress/integration/utils.js. It is a fork test living in an upstream spec file; "
+			"a port that adds a test next to it must keep it.",
+		)
+		for args in ('"get_form_link", "ToDo", "", true', '"get_form_link", "", "TODO-0001", true'):
+			self.assertIn(
+				args,
+				spec,
+				f"@dokos: cypress/integration/utils.js no longer calls run_util({args}).",
+			)

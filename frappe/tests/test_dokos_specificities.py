@@ -585,6 +585,10 @@ Link helpers (utils.js — get_form_link)
   every caller that can hit a missing doctype/name (e.g. dashboard.js's
   `get_form_link(doctype, names[0])` on an empty names array) would then render a link to
   ".../undefined" instead of getting back "". Restored + re-tagged inline.
+  The shorten_number backport (ft-pr-43805, upstream #43805) then deleted the cypress case   + dokos_specificities/desk_ui.py
+  itself: upstream's `+6/-0` test hunk landed as `+3/-8`, replacing the dokos `it(...)`       (TestDokosGetFormLinkEmptyGuard)
+  with the new shorten_number one. Restored; the Python guard now pins both the guard
+  clause and the presence of its cypress case, from outside the upstream spec file.
 
 Web Forms (request-key / one-time-link port #39194)
 - accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)

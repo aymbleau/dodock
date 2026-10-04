@@ -463,3 +463,6 @@ class DesktopPage {
 		this.input.css("width", Math.max(80, textWidth + 20) + "px");
 	}
 }
+
+// The Desktop Icons grid in desktop_icons.bundle.js extends this page, so both modes share it.
+frappe.ui.DesktopPage = DesktopPage;

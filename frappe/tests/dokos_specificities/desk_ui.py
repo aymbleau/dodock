@@ -476,6 +476,54 @@ class TestDokosListViewPeriodFilter(FrappeTestCase):
 			)
 
 
+class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
+	"""@dokos: ``frappe.utils.get_form_link()`` returns "" on a missing doctype or name.
+
+	Upstream throws on ``doctype.toLowerCase()`` of undefined. Several fork callers
+	(form/dashboard.js, ui/notifications/notifications.js, views/calendar/event_popup.js)
+	do not guard their own call site and depend on the empty string. The only behavioural
+	coverage is the ``@dokos`` spec in ``cypress/integration/utils.js``. The upstream #43802
+	port (number card NaN) added a test next to it and replaced the whole file with
+	upstream's copy, which deleted our spec. Nothing caught that because the spec sat in a
+	file upstream rewrites. This guard checks that the early return and its spec both stay.
+	"""
+
+	def _utils_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
+		return path.read_text(encoding="utf-8")
+
+	def _cypress_spec(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "cypress/integration/utils.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_empty_guard_kept_and_tagged(self):
+		self.assertRegex(
+			self._utils_js(),
+			r"get_form_link: function \([^)]*\) \{\s*"
+			r"if \(!doctype \|\| !name\) \{\s*return \"\"; // @dokos",
+			'@dokos: get_form_link() no longer returns "" first on a missing doctype or name '
+			"(or lost its marker) — unguarded callers throw (origin 7ddd8a586b6).",
+		)
+
+	def test_empty_guard_cypress_spec_present(self):
+		spec = self._cypress_spec()
+		# assertTrue, not assertIn: a failure would otherwise dump the whole spec file
+		self.assertTrue(
+			'it("should return an empty string when doctype or name is missing"' in spec,
+			"@dokos: the Cypress spec for get_form_link()'s empty-string guard was deleted from "
+			"cypress/integration/utils.js. The upstream #43802 port did this by taking "
+			"upstream's whole file. Restore it, because it is the only behavioural coverage.",
+		)
+		for call in (
+			'run_util("get_form_link", "", "TODO-0001", true)',
+			'run_util("get_form_link", "ToDo", "", true)',
+		):
+			self.assertTrue(
+				call in spec,
+				f"@dokos: the get_form_link() empty-guard Cypress spec no longer runs {call}.",
+			)
+
+
 class TestDokosViewSwitcherPlanningView(FrappeTestCase):
 	"""@dokos: the Planning view row is gated on ``meta.get_views_of_doctype``.
 

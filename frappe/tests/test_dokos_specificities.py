@@ -213,8 +213,9 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
-- frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> inline // @dokos in
-  origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        public/js/frappe/utils/utils.js
+- frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> HERE (TestDokosGetFormLinkEmptyGuard)
+  origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        + inline // @dokos in
+                                                                                                 public/js/frappe/utils/utils.js
   undefined. Several callers (form/dashboard.js, ui/notifications/notifications.js,
   views/calendar/event_popup.js) don't guard their own call site and depend on this.
   PR#42159's XSS-escaping port (!10713, "escape docname used as default link text")
@@ -222,6 +223,9 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   (Mode A). Restored above the (kept) escape_html() fix; re-tagged; cypress-guarded by
   "should return an empty string when doctype or name is missing" in
   cypress/integration/utils.js.
+  PR#43802's port (number card NaN for zero) took upstream's whole
+  cypress/integration/utils.js and deleted that spec (Mode A) while the behaviour stayed.
+  Restored the spec; the Python guard now checks the early return and the spec.
 
 Communication (email relink search, inbound mail)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)
@@ -1731,6 +1735,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
                           TestDokosListViewPeriodFilter,
+                          TestDokosGetFormLinkEmptyGuard,
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
@@ -1877,6 +1882,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosFormTourCustomButton,
+	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
 	TestDokosKanbanIndicatorDefault,

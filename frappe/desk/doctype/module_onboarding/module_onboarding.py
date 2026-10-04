@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.modules.export_file import export_to_files
+from frappe.utils.telemetry import capture
 
 
 # @dokos: Dodock removed telemetry system-wide (c40199a13f, a38e7af111), and onboarding was

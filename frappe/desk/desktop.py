@@ -138,13 +138,6 @@ class Workspace(DeskViews):
 		if is_complete is None or is_complete:
 			return None
 
-		# @dokos
-		locale_onboarding = frappe.db.get_value(
-			"Module Onboarding", dict(reference_module_onboarding=onboarding, language=frappe.local.lang)
-		)
-		if locale_onboarding:
-			onboarding = locale_onboarding
-
 		doc = frappe.get_doc("Module Onboarding", onboarding)
 
 		# Check if user is allowed
@@ -765,7 +758,7 @@ def update_onboarding_step(name: str | int, field: str, value: int | str):
 		frappe.get_doc("Onboarding Step", name).throw_if_unfinished()
 
 	frappe.db.set_value("Onboarding Step", name, field, cint(value))
-	capture_step_update(name, field, cint(value))  # @dokos: sends nothing, see module_onboarding.capture
+	capture_step_update(name, field, cint(value))
 	update_completion(name)
 
 

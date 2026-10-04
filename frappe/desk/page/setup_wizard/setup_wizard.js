@@ -129,7 +129,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	make_intro() {
-		this.$container.hide();
+		this.container.hide();
 		this.step_shown_at = Date.now();
 
 		const apps = frappe.setup.intro_apps;
@@ -199,8 +199,8 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		clearTimeout(this.hello_timer);
 		this.$intro.remove();
 		this.$intro = null;
-		this.$container.show();
-		this.$container.find(".form-control:visible").first().focus();
+		this.container.show();
+		this.container.find(".form-control:visible").first().focus();
 	}
 
 	setup_keyboard_nav() {
@@ -249,10 +249,10 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		if (this.current_id === from) return;
 		if (this.current_id === from + 1) {
 			this.capture_step_completed(from);
-		} else if (this.current_id < from && this.slide_instances[from]) {
+		} else if (this.current_id < from && this.slides[from]) {
 			this.capture("went_back_in_setup", {
-				from_step: this.slide_instances[from].name,
-				to_step: this.slide_instances[this.current_id].name,
+				from_step: this.slides[from].name,
+				to_step: this.slides[this.current_id].name,
 			});
 		}
 		this.step_shown_at = Date.now();
@@ -266,9 +266,9 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 	capture_step_completed(index) {
 		this.capture("completed_setup_step", {
-			step: this.slide_instances[index].name,
+			step: this.slides[index].name,
 			step_number: index + 1,
-			total_steps: this.slide_instances.length,
+			total_steps: this.slides.length,
 			duration_seconds: this.seconds_on_step(),
 		});
 	}
@@ -322,6 +322,13 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		// complete-btn → on_complete_click → action_on_complete. Re-binding it here (as
 		// upstream does) would post setup_complete twice.
 		super.show_hide_prev_next(id);
+		if (id + 1 === this.slides.length) {
+			this.$next_btn.hide();
+			this.$complete_btn.show().on("click", () => this.action_on_complete());
+		} else {
+			this.$next_btn.show();
+			this.$complete_btn.hide();
+		}
 	}
 
 	refresh_slides() {
@@ -371,8 +378,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	action_on_complete() {
-		// @dokos: the fork Slide has no set_values(); has_errors() is its validator
-		if (this.current_slide.has_errors()) return;
+		if (!this.current_slide.set_values()) return;
 		this.setup_submitted = true;
 		this.capture_step_completed(this.current_id);
 		this.update_values();
@@ -416,14 +422,11 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 
 	abort_setup(fail_msg) {
 		this.$working_state.find(".state-icon-container").addClass("hidden");
-		if (!fail_msg) {
-			// @dokos: last_response is unset when the request itself failed
-			if (frappe.last_response?.setup_wizard_failure_message) {
-				fail_msg = frappe.last_response.setup_wizard_failure_message;
-			} else {
-				fail_msg = __("We couldn't finish setting things up");
-			}
-		}
+		fail_msg = fail_msg
+			? fail_msg
+			: frappe.last_response.setup_wizard_failure_message
+			? frappe.last_response.setup_wizard_failure_message
+			: __("We couldn't finish setting things up");
 
 		this.$working_state.find(".title").html(__("Something went wrong"));
 		this.$working_state.find(".setup-message").html(fail_msg);
@@ -598,13 +601,13 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
-			// {
-			// 	fieldname: "enable_telemetry", // @dokos: no telemetry opt-in in Dokos
-			// 	label: __("Share usage data to help us improve"),
-			// 	fieldtype: "Check",
-			// 	default: cint(frappe.telemetry.can_enable()),
-			// 	depends_on: "eval:frappe.telemetry.can_enable()",
-			// },
+			{
+				fieldname: "enable_telemetry",
+				label: __("Share usage data to help us improve"),
+				fieldtype: "Check",
+				default: cint(frappe.telemetry.can_enable()),
+				depends_on: "eval:frappe.telemetry.can_enable()",
+			},
 		],
 
 		onload: function (slide) {

@@ -4,16 +4,6 @@ frappe.provide("frappe.utils"); // @dokos
 frappe.provide("frappe.dashboards");
 frappe.provide("frappe.dashboards.chart_sources");
 
-// @dokos
-const TIME_INTERVAL_OPTIONS = ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"];
-const TIMESPAN_OPTIONS = [
-	"Select Date Range",
-	"Last Year",
-	"Last Quarter",
-	"Last Month",
-	"Last Week",
-];
-
 // An empty line chart draws this behind its message, blurred, so the card still reads as a chart.
 // A line is a thin stroke and stays out of the text's way, which bars and slices would not.
 // None of it is real data.
@@ -947,11 +937,7 @@ export default class ChartWidget extends Widget {
 		} else if (["Line", "Bar"].includes(this.chart_doc.type)) {
 			colors = [this.chart_doc.color];
 		}
-		if (!colors.some(Boolean)) {
-			// @dokos: a report chart that ships its own colours (kept by get_report_chart_data)
-			// draws with them; only a chart with none at all falls through to the palette.
-			return this.colors?.length ? this.colors : [];
-		}
+		if (!colors.some(Boolean)) return [];
 
 		const palette = frappe.utils.get_chart_palette();
 		return colors.map((color, i) => color || palette[i % palette.length]);

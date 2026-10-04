@@ -12,7 +12,7 @@ from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.desk.query_report import get_permitted_report_print_format
 from frappe.model.document import Document
 from frappe.translate import print_language
-from frappe.utils import cint, scrub_urls  # @dokos
+from frappe.utils import cint
 from frappe.utils.jinja import render_template
 from frappe.utils.pdf import get_pdf
 
@@ -559,60 +559,6 @@ def render_report_jinja(
 	)
 
 	return {"body": body, "letter_head": letter_head}
-
-
-@frappe.whitelist()
-def letter_to_pdf(
-	html: str,
-	title: str,
-	letterhead: str | None = None,
-	attach: bool = False,
-	doctype: str | None = None,
-	docname: str | None = None,
-):  # @dokos
-	html = get_formatted_letter(title, html, letterhead)
-	pdf = get_pdf(html)
-
-	if attach and doctype and docname:
-		# Attaching writes to the target document: the caller must be allowed to edit it.
-		frappe.get_doc(doctype, docname).check_permission("write")
-		# Let File sanitize the name and write the content, so `title` never reaches a filesystem path.
-		frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": f"{title}.pdf",
-				"attached_to_doctype": doctype,
-				"attached_to_name": docname,
-				"is_private": 1,
-				"content": pdf,
-			}
-		).insert()
-
-	frappe.local.response.filename = "{}.pdf".format(title.replace(" ", "-").replace("/", "-"))
-	frappe.local.response.filecontent = pdf
-	frappe.local.response.type = "pdf"
-
-
-def get_formatted_letter(title, message, letterhead=None):  # @dokos
-	no_letterhead = True
-	letter_head = None
-
-	if letterhead:
-		letter_head = frappe.db.get_value("Letter Head", letterhead, "content")
-		no_letterhead = False
-
-	rendered_letter = frappe.get_template("templates/letters/standard.html").render(
-		{
-			"content": message,
-			"title": title,
-			"letter_head": letter_head,
-			"no_letterhead": no_letterhead,
-		}
-	)
-
-	html = scrub_urls(rendered_letter)
-
-	return html
 
 
 @frappe.whitelist()

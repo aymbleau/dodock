@@ -966,6 +966,50 @@ class TestDokosDocumentGetTags(FrappeTestCase):
 		self.assertEqual(doc.get_tags(), [])
 
 
+class TestDokosOnboardingEmitsNoTelemetry(FrappeTestCase):
+	"""@dokos: ticking off, skipping or finishing an onboarding must not emit telemetry.
+
+	Dodock removed telemetry system-wide (c40199a13f, a38e7af111) and
+	``desktop.update_onboarding_step`` carried its ``capture()`` call commented out and tagged
+	``# @dokos`` (5de3acc0e37). The onboarding port #43789 moved the reporting into
+	``module_onboarding.py`` (``capture_step_update`` / ``capture_onboarding_completed``) with
+	a live ``from frappe.utils.telemetry import capture`` — the tagged line was deleted and the
+	call it silenced came back under another name. The fork keeps upstream's call sites and
+	replaces that one import with a no-op ``capture``, so the next port only has to leave a
+	single name alone.
+
+	The provider is forced on here: with ``pulse_api_key`` unset (every test site) upstream's
+	``capture`` is silent too, and the guard would pass both ways.
+	"""
+
+	def setUp(self):
+		from unittest.mock import patch
+
+		for target, value in (("is_pulse_enabled", True), ("pulse_capture", None)):
+			patcher = patch(f"frappe.utils.telemetry.{target}", return_value=value)
+			self.addCleanup(patcher.stop)
+			setattr(self, target, patcher.start())
+
+	def _assert_silent(self, what):
+		self.assertFalse(
+			self.pulse_capture.called,
+			f"@dokos: {what} must not emit telemetry — Dodock removed it; keep the no-op "
+			"`capture` in module_onboarding.py when porting.",
+		)
+
+	def test_step_update_emits_no_telemetry(self):
+		from frappe.desk.doctype.module_onboarding.module_onboarding import capture_step_update
+
+		capture_step_update("Dokos Telemetry Guard Step", "is_complete", 1)
+		self._assert_silent("updating an onboarding step")
+
+	def test_onboarding_completion_emits_no_telemetry(self):
+		from frappe.desk.doctype.module_onboarding.module_onboarding import capture_onboarding_completed
+
+		capture_onboarding_completed(frappe._dict(name="Dokos Telemetry Guard", module="Desk"))
+		self._assert_silent("completing an onboarding")
+
+
 class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
 	"""@dokos: saving or discarding a document from the desk must not emit telemetry.
 

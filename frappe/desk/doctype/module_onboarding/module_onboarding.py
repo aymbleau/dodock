@@ -7,7 +7,13 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.modules.export_file import export_to_files
-from frappe.utils.telemetry import capture
+
+
+# @dokos: Dodock removed telemetry system-wide (c40199a13f, a38e7af111), and onboarding was
+# already silent (5de3acc0e37). Upstream imports `capture` from frappe.utils.telemetry here;
+# the fork keeps the name, so the callers below stay upstream-shaped, but it sends nothing.
+def capture(*args, **kwargs):
+	return None
 
 
 class ModuleOnboarding(Document):

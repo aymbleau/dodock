@@ -765,7 +765,7 @@ def update_onboarding_step(name: str | int, field: str, value: int | str):
 		frappe.get_doc("Onboarding Step", name).throw_if_unfinished()
 
 	frappe.db.set_value("Onboarding Step", name, field, cint(value))
-	capture_step_update(name, field, cint(value))
+	capture_step_update(name, field, cint(value))  # @dokos: sends nothing, see module_onboarding.capture
 	update_completion(name)
 
 

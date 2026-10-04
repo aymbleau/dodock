@@ -2050,6 +2050,75 @@ class TestDokosChartWidgetForkMethods(FrappeTestCase):
 			"a runtime TypeError waiting for the first chart to render.",
 		)
 
+	def test_filter_option_constants_are_defined(self):
+		# The onboarding/empty-state port #43789 put its own module constants where these
+		# lived and dropped them, while the filter dropdowns kept reading them: a
+		# ReferenceError as soon as a chart builds its time-interval / timespan filters.
+		src = self._source()
+		for constant in ("TIME_INTERVAL_OPTIONS", "TIMESPAN_OPTIONS"):
+			self.assertGreater(src.count(constant), 1, f"{constant} is no longer used — update the guard")
+			self.assertTrue(
+				re.search(rf"^const {constant} = \[", src, re.M),
+				f"@dokos: chart_widget.js reads {constant} but no longer defines it — a "
+				"ReferenceError on every chart with a time filter (dropped by ft-pr-43789).",
+			)
+
+	def test_report_chart_colours_reach_the_chart(self):
+		# get_report_chart_data() stores the report's own colours in this.colors; they are only
+		# of use if get_chart_colors() returns them. #43789 rewrote that method upstream-shaped
+		# and every report chart fell back to the Espresso palette.
+		src = self._source()
+		self.assertIn("this.colors = result.chart.colors; // @dokos", src)
+		body = re.search(r"^\tget_chart_colors\(\) \{\n(.*?)^\t\}", src, re.M | re.S)
+		self.assertTrue(body, "get_chart_colors() not found — update the guard")
+		self.assertIn(
+			"this.colors",
+			body.group(1),
+			"@dokos: get_chart_colors() must fall back to this.colors — the colours a report "
+			"chart ships — before the default palette (dropped by ft-pr-43789).",
+		)
+
+
+class TestDokosOnboardingStepLanguage(FrappeTestCase):
+	"""@dokos: Onboarding Step keeps its ``language`` field.
+
+	Dodock onboardings are per-language: ``Workspace.get_onboarding_doc()`` swaps a Module
+	Onboarding for the one whose ``reference_module_onboarding`` + ``language`` match the
+	user, and each Onboarding Step carries the language it is written in (``reqd``, default
+	``en``). Upstream has no such field. The onboarding port #43789 added upstream's
+	``module_onboarding`` field at the tail of the JSON — exactly where ``language`` sat — and
+	the conflict resolution kept upstream's side: the field was gone while ``field_order``
+	still named it. No ``@dokos`` marker (JSON), and ``bench migrate`` drops nothing, so the
+	column stays but the form, list view and every new step lose the language.
+	"""
+
+	def _doctype(self) -> dict:
+		path = Path(frappe.get_app_path("frappe")) / "desk/doctype/onboarding_step/onboarding_step.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_language_field_is_kept(self):
+		fields = {field["fieldname"]: field for field in self._doctype()["fields"]}
+		self.assertIn(
+			"language",
+			fields,
+			"@dokos: Onboarding Step must keep its `language` Link field — Dodock onboardings "
+			"are per-language (dropped by ft-pr-43789).",
+		)
+		language = fields["language"]
+		self.assertEqual(
+			(language["fieldtype"], language["options"], language.get("default"), language.get("reqd")),
+			("Link", "Language", "en", 1),
+		)
+
+	def test_field_order_names_only_real_fields(self):
+		doctype = self._doctype()
+		missing = set(doctype["field_order"]) - {field["fieldname"] for field in doctype["fields"]}
+		self.assertEqual(
+			missing,
+			set(),
+			f"@dokos: Onboarding Step field_order names fields the DocType no longer defines: {missing}.",
+		)
+
 
 class TestDokosDocTypeIconsResolve(FrappeTestCase):
 	"""@dokos: every icon a DocType names must exist in the lucide sprite.

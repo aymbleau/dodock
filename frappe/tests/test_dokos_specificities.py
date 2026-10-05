@@ -466,6 +466,10 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   Document) on an ERPNext accounting role; corrected to System Manager. Guarded with an
   explicit non-lockout case: Workspace Manager keeps Build via the get_workspaces() bypass,
   and `My Workspaces` is a top-level icon so plain users keep their own navigation.
+- The nine Administration child icons (desktop_icon/{automation,build,data,…}.json) ship with  -> HERE (TestDokosAdministrationSurfaceRoles)
+  `parent_icon: Administration`. #43291 deleted them as "unused" (develop's #40518), so a
+  migrate removed them as orphans; #43812 restored upstream's copies, which hang off
+  "Framework" and gate Data on Accounts User. Restored the dokos copies instead, no framework.json.
 
 - The desktop launcher's user menu opens from a <button class="desktop-avatar"> with an        -> HERE (TestDokosDesktopAvatarButton)
   aria-label, not a bare <div> (backport of upstream "feat: user menu made accessible",           + inline @dokos in
@@ -4476,6 +4480,42 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 					"empty `roles` table is NOT 'unset' — Workspace.is_permitted() returns True "
 					"outright on this line, so it opens the surface to every desk user.",
 				)
+
+	ADMINISTRATION_CHILDREN = (
+		"automation",
+		"build",
+		"data",
+		"email",
+		"integrations",
+		"printing",
+		"system",
+		"users",
+		"website",
+	)
+
+	def test_administration_children_ship_under_administration(self):
+		import os
+
+		# @dokos: #43291 carried develop's "delete unused json" (#40518), so a migrate deleted these
+		# icons as orphans. #43812 restored them upstream under "Framework", which dokos renames.
+		for name in self.ADMINISTRATION_CHILDREN:
+			with self.subTest(icon=name):
+				fixture = self._fixture(f"desktop_icon/{name}.json")
+				self.assertEqual(
+					fixture.get("parent_icon"),
+					"Administration",
+					f"@dokos: the {fixture['label']} icon must hang off the Administration folder.",
+				)
+
+		self.assertFalse(
+			os.path.exists(os.path.join(frappe.get_app_path("frappe"), "desktop_icon", "framework.json")),
+			"@dokos: upstream's Framework folder is shipped as Administration on this line.",
+		)
+		self.assertEqual(
+			self._roles_of(self._fixture("desktop_icon/data.json")),
+			{"System Manager"},
+			"@dokos: the Data icon fronts Core data tools; upstream gates it on Accounts User.",
+		)
 
 	def _guard_icon(self, label, **kwargs):
 		"""A non-standard App icon owned by Administrator, so any session user can load it."""

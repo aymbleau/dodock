@@ -43,6 +43,8 @@
                     <span class="notification-count hidden" aria-live="polite"></span>
                 </button>
             </div>
+            {# @dokos: a focusable, labelled button (backport of "feat: user menu made accessible");
+               version-16-hotfix still ships a bare <div>, so hotfix ports keep reverting it #}
             <button class="desktop-avatar btn-reset" aria-label="{{ _('User Menu') }}">
             </button>
             </div>
@@ -58,5 +60,7 @@
                 {{ _("Save") }}
             </button>
     </div>
-    <div class="hidden" id="desktop-layout">{{ desktop_layout | safe }}</div>
+    {% if desktop_layout is defined %}
+        <div class="hidden" id="desktop-layout">{{ desktop_layout |e }}</div>
+    {% endif %}
 </div>

@@ -1404,58 +1404,57 @@ class TestAPrivatePageWritesItsRows(CustomizationTestCase):
 		self.assertIn(page.name, [item.get("link_to") for item in self.items(PRIVATE_MODULE)])
 
 
-class TestPageRouteIsPartOfTheIdentity(CustomizationTestCase):
-	"""Two items linking one page and naming different routes are two items to a layer."""
+class TestALayerThatDoesNotArrange(CustomizationTestCase):
+	"""A layer with `arranged` off changes items where the app puts them, so the app's order keeps
+	reaching the site. The v16 conversion writes these for edits that were not a reorder."""
 
-	MODULE = "Test Page Route Module"
+	def layer(self, rows: list[dict], arranged: int = 0):
+		doc = frappe.new_doc("Custom Sidebar")
+		doc.module = MODULE
+		doc.arranged = arranged
+		for row in rows:
+			doc.append("sidebar_items", row)
+		doc.insert(ignore_permissions=True)
+		frappe.clear_cache()
+		return doc
 
-	def routed_module(self):
-		"""A module whose sidebar is two routes into one page."""
-		module = sidebarless_module(self.MODULE)
-		module.__enter__()
-		self.addCleanup(module.__exit__, None, None, None)
-		self.addCleanup(self.wipe, self.MODULE)
-		page = make_page(self.MODULE, "test-route-page")
-		self.addCleanup(delete_page, page.name)
+	def reference(self, item: dict, **overrides) -> dict:
+		return {
+			"type": item["type"],
+			"link_type": item.get("link_type"),
+			"link_to": item.get("link_to"),
+			**overrides,
+		}
 
-		doc = frappe.new_doc("Sidebar")
-		doc.module = self.MODULE
-		for route in ("accounts", "payments"):
-			doc.append(
-				"items",
-				{
-					"type": "Link",
-					"link_type": "Page",
-					"link_to": page.name,
-					"label": route.title(),
-					"route": route,
-				},
-			)
-		with developer_mode():
-			doc.insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "Sidebar", doc.name, force=True, ignore_permissions=True)
-
-	def routes(self):
-		return [item.get("route") for item in self.items(self.MODULE)]
-
-	def test_an_arrangement_keeps_both(self):
-		"""A saved arrangement names each item by its key, so a shared key would fold the two
-		into one row and lose the other on the next resolution."""
-		self.routed_module()
+	def test_it_relabels_and_hides_without_moving_anything(self):
+		base = [item for item in self.base_items() if item.get("link_to")]
+		relabelled, hidden = base[-1], base[0]
+		self.layer([self.reference(relabelled, label="Renamed"), self.reference(hidden, hidden=1)])
 
 		self.as_user()
-		items = self.items(self.MODULE)
-		self.assertEqual(len({item["key"] for item in items}), 2, "sanity: two identities")
+		items = [item for item in self.items() if item.get("link_to")]
+		self.assertEqual(
+			[item["key"] for item in items], [item["key"] for item in base if item is not hidden]
+		)
+		self.assertEqual(items[-1]["label"], "Renamed")
 
-		save_sidebar_customization(self.MODULE, json.dumps(list(reversed(items))))
-
-		self.assertEqual(self.routes(), ["payments", "accounts"])
-
-	def test_hiding_one_route_leaves_the_other(self):
-		self.routed_module()
+	def test_an_item_stays_in_the_section_the_app_put_it_in(self):
+		nested = next(item for item in self.base_items() if item.get("link_to") and item.get("child"))
+		self.layer([self.reference(nested, label="Renamed", child=0)])
 
 		self.as_user()
-		payments = next(i for i in self.items(self.MODULE) if i["route"] == "payments")
-		save_sidebar_customization(self.MODULE, json.dumps([{**payments, "hidden": 1}]))
+		item = next(item for item in self.items() if item["key"] == nested["key"])
+		self.assertEqual(item["child"], 1)
 
-		self.assertEqual(self.routes(), ["accounts"])
+	def test_what_it_adds_goes_at_the_end(self):
+		self.layer(
+			[{"type": "Link", "link_type": "DocType", "link_to": "ToDo", "label": "Todos", "added": 1}]
+		)
+
+		self.as_user()
+		self.assertEqual(self.items()[-1]["link_to"], "ToDo")
+
+	def test_saving_from_the_editor_makes_it_an_arrangement(self):
+		doc = self.layer([])
+		save_site_sidebar(MODULE, json.dumps(list(reversed(self.base_items()))))
+		self.assertEqual(frappe.db.get_value("Custom Sidebar", doc.name, "arranged"), 1)

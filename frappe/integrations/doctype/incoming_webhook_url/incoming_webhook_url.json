@@ -34,7 +34,7 @@
    "fieldtype": "Select",
    "in_global_search": 1,
    "label": "Service",
-   "options": "Google Chat\nMattermost\nRocket.Chat\nSlack\nDiscord",
+   "options": "Google Chat\nMattermost\nRocket.Chat\nSlack\nDiscord\nNtfy\nRaven",
    "reqd": 1
   },
   {

@@ -611,11 +611,14 @@ def get_context(context):
 		# send_slack_message()/self.slack_webhook_url, neither of which exists in
 		# the fork, while send_notification_by_channel() still calls this method by
 		# name. render() is reused so Block Editor messages render correctly.
-		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
-			message=self.render(context),
-			reference_doctype=get_reference_doctype(doc),
-			reference_name=get_reference_name(doc),
-		)
+		try:
+			frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
+				message=self.render(context),
+				reference_doctype=get_reference_doctype(doc),
+				reference_name=get_reference_name(doc),
+			)
+		except Exception:
+			self.log_error("Failed to send Notification")
 
 	def send_sms(self, doc, context):
 		send_via_sms_gateway(

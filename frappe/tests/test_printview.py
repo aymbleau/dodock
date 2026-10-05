@@ -106,8 +106,9 @@ class PrintViewTest(IntegrationTestCase):
 		self.addCleanup(frappe.db.set_single_value, "Print Settings", "font_size", original)
 		frappe.db.set_single_value("Print Settings", "font_size", 80)
 
-		css = get_print_style(style="Redesign")
-		style_css = frappe.db.get_value("Print Style", "Redesign", "css").strip()
+		# @dokos: Dodock ships no "Redesign" print style; TwentyTwenty is the fork's default
+		css = get_print_style(style="TwentyTwenty")
+		style_css = frappe.db.get_value("Print Style", "TwentyTwenty", "css").strip()
 		self.assertIn(style_css, css)
 		self.assertGreater(css.rfind("font-size: 80.0pt"), css.find(style_css))
 

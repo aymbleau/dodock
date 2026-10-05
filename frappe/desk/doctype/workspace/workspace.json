@@ -190,11 +190,6 @@
    "options": "Workspace Quick List"
   },
   {
-   "fieldname": "color",
-   "fieldtype": "Color",
-   "label": "Color"
-  },
-  {
    "default": "0",
    "fieldname": "is_hidden",
    "fieldtype": "Check",

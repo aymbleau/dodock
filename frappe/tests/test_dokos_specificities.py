@@ -2319,19 +2319,6 @@ class TestDokosWorkspaceCustomizations(FrappeTestCase):
 	  whitelisted or the workspace view cannot reload after save.
 	"""
 
-	def test_workspace_has_color_field_not_indicator_color(self):
-		meta = frappe.get_meta("Workspace")
-		self.assertTrue(
-			meta.has_field("color"),
-			"@dokos: Workspace needs a `color` field to back the fork's Color picker in the New "
-			"Workspace dialog (workspace.js). Upstream version-16 uses an indicator_color Select.",
-		)
-		self.assertFalse(
-			meta.has_field("indicator_color"),
-			"Workspace should not carry upstream's `indicator_color` field — the fork replaced it "
-			"with `color`, and the dead indicator_colors JS array was removed accordingly.",
-		)
-
 	def test_safedoc_meta_supports_field_lookups(self):
 		from frappe.utils.safe_exec import DehydratedMeta, SafeDoc
 

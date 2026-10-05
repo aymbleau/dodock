@@ -1127,9 +1127,10 @@ def merge_items(primary: frappe._dict, secondaries: list[frappe._dict]) -> list[
 			return
 		seen.add(key)
 		row = {field: item.get(field) for field in SIDEBAR_ITEM_FIELDS}
-		# @dokos: a source row may still carry a v16-only type (`Spacer`, `Sidebar Item Group`)
-		# that `Sidebar Item.type` no longer offers as a Select option -- degrade it to
-		# `Section Break` here, once, before it reaches any writer or the client.
+		# @dokos: a source row may still carry a type (v16's `Sidebar Item Group`, a stray
+		# `Card Break`) that `Sidebar Item.type` does not offer as a Select option -- degrade it
+		# to `Section Break` here, once, before it reaches any writer or the client. A `Spacer`
+		# is an option since ft-pr-43813 and passes through.
 		row["type"] = normalize_sidebar_item_type(row["type"])
 		# There is no key to copy: a linked row is identified by the columns copied above, and
 		# an unlinked row by its type and label.

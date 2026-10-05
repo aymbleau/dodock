@@ -432,20 +432,23 @@ class TestDokosSidebarEntryVisibility(FrappeTestCase):
 
 
 class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
-	"""The v16->v16 sidebar conversion must keep degrading legacy item types.
+	"""The v16->v16 sidebar conversion must keep degrading the item types it cannot store.
 
 	``normalize_sidebar_item_type()`` (frappe/desk/utils.py, origin b3c431c113) degrades a
-	``type`` the new ``Sidebar Item`` doctype no longer offers as a Select option — ``Spacer``
-	and ``Sidebar Item Group`` survived on the legacy ``Workspace Sidebar Item`` doctype, and a
-	stray ``Card Break`` could always show up copy-pasted from a workspace's ``links`` table — to
-	``Section Break``, because both the client's renderer and the new doctype's own Select
-	validation raise on a type they don't have.
+	``type`` the ``Sidebar Item`` doctype does not offer as a Select option — ``Sidebar Item
+	Group`` survived on the legacy ``Workspace Sidebar Item`` doctype, and a stray ``Card Break``
+	could always show up copy-pasted from a workspace's ``links`` table — to ``Section Break``,
+	because both the client's renderer and the doctype's own Select validation raise on a type
+	they don't have.
 
 	ft-pr-41636 moved every reader of a legacy row onto ``merge_items()`` (`sidebar.py`) without
 	porting the normalization call across, so ``bench migrate``'s one-time ``convert_sidebars``
 	patch (and the equivalent app-fixture conversion) fails outright the first time it meets a
-	site with a ``Spacer`` or ``Sidebar Item Group`` row on disk — not a display glitch, a broken
-	migration.
+	site with such a row on disk — not a display glitch, a broken migration.
+
+	ft-pr-43813 made ``Spacer`` a real option with a renderer of its own. It used to degrade as
+	well, which turned every converted spacer into a visible "Spacer 1 <hash>" header; it now
+	passes through, and the allowed set is pinned to the Select so the two cannot drift again.
 	"""
 
 	def test_legacy_item_type_is_degraded_to_section_break(self):
@@ -453,9 +456,10 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 
 		primary = frappe._dict(
 			rows=[
+				_sidebar_item(label="Spacer 1", type="Spacer"),
 				# Reaching this row at all proves the normalization call is still wired in.
-				_sidebar_item(label="Legacy Spacer", type="Spacer"),
 				_sidebar_item(label="Legacy Group", type="Sidebar Item Group"),
+				_sidebar_item(label="Stray Card", type="Card Break"),
 				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
 			]
 		)
@@ -465,11 +469,24 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 		types = [row["type"] for row in merged]
 		self.assertEqual(
 			types,
-			["Section Break", "Section Break", "Link"],
+			["Spacer", "Section Break", "Section Break", "Link"],
 			"@dokos: merge_items() must route a source row's type through "
-			"normalize_sidebar_item_type() — a legacy type the new Sidebar Item doctype doesn't "
-			"offer as a Select option fails validation on the very first convert_sidebars write, "
-			"breaking bench migrate for any site still carrying one.",
+			"normalize_sidebar_item_type() — a type the Sidebar Item doctype doesn't offer as a "
+			"Select option fails validation on the very first convert_sidebars write, breaking "
+			"bench migrate for any site still carrying one — while a Spacer, which it does "
+			"offer, must survive as a Spacer.",
+		)
+
+	def test_allowed_types_mirror_the_sidebar_item_select(self):
+		from frappe.desk.utils import SIDEBAR_ITEM_TYPES
+
+		options = frappe.get_meta("Sidebar Item").get_field("type").options.split("\n")
+		self.assertEqual(
+			SIDEBAR_ITEM_TYPES,
+			frozenset(options),
+			"@dokos: SIDEBAR_ITEM_TYPES must mirror Sidebar Item.type's options. A port that adds "
+			"an option without adding it here gets it silently degraded to Section Break by "
+			"merge_items(); one that removes an option lets it through to a failing write.",
 		)
 
 

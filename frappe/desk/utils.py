@@ -5,12 +5,13 @@ import frappe
 
 EXPORTED_REPORT_FOLDER_PATH = "Home/Exported Reports"
 
-# Mirrors the `type` Select of the `Sidebar Item` child doctype. Only `Link` carries a
-# `link_type`/`link_to`; `Section Break` is decorative. The legacy `Workspace Sidebar Item`
-# doctype (archival only, nothing reads or writes it at runtime any more) also allowed `Spacer`
-# and `Sidebar Item Group`; a row still carrying one of those must degrade here, once, before it
-# reaches a `Sidebar Item` write -- that field has never offered them as options.
-SIDEBAR_ITEM_TYPES = frozenset({"Link", "Section Break"})
+# @dokos: mirrors the `type` Select of the `Sidebar Item` child doctype -- keep the two in step.
+# Only `Link` carries a `link_type`/`link_to`; `Section Break` and `Spacer` are decorative. The
+# legacy `Workspace Sidebar Item` doctype (archival only, nothing reads or writes it at runtime
+# any more) also allowed `Sidebar Item Group`; a row still carrying a type this set lacks must
+# degrade here, once, before it reaches a `Sidebar Item` write -- the Select would refuse it.
+# `Spacer` used to degrade too, until ft-pr-43813 made it a real option with its own renderer.
+SIDEBAR_ITEM_TYPES = frozenset({"Link", "Section Break", "Spacer"})
 
 
 def validate_route_conflict(doctype, name):

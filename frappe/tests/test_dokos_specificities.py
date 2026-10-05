@@ -424,6 +424,11 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `SIDEBAR_ITEM_TYPES` itself to `{Link, Section Break}` (the new doctype's actual options) —
   the old 4-value set let `Spacer`/`Sidebar Item Group` straight through unchanged, which
   defeated the fix.
+  ft-pr-43813 (upstream's own v16 spacer fix) then made `Spacer` a real `Sidebar Item.type`
+  option with a client renderer, so the fork's degradation turned every converted spacer into
+  a visible "Spacer 1 <hash>" Section Break and failed the port's tests. `Spacer` joined
+  `SIDEBAR_ITEM_TYPES`; `Sidebar Item Group`/`Card Break` still degrade, and a second guard
+  pins the set to the doctype's Select options so the two cannot drift apart again.
 - `is_item_allowed()` denies an item with no link type instead of raising                  -> HERE (TestDokosLinklessSidebar
   (frappe/desk/utils.py, origin b3c431c113, untagged until ft-pr-43185). ft-pr-43185 hoisted      ItemIsDenied)
   `item_type.lower()` above the Administrator early return and dropped the `if not item_type`

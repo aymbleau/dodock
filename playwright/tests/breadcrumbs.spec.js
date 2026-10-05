@@ -1,8 +1,6 @@
 import { test, expect } from "../support";
 
-// @dokos: every trail opens on the house crumb (`.desk-icon`, the desktop launcher), which is not
-// part of the trail these tests read
-const CRUMBS = ".navbar-breadcrumbs:visible li:not(.desk-icon)";
+const CRUMBS = ".navbar-breadcrumbs:visible li";
 
 async function expect_trail(page, expected) {
 	await expect
@@ -28,29 +26,10 @@ test.describe("Breadcrumbs", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript(() => {
 			window.trail_of = (root) =>
-				// @dokos: leave out the house crumb, as CRUMBS does
-				Array.from(root.querySelectorAll(".navbar-breadcrumbs li:not(.desk-icon)"), (li) =>
+				Array.from(root.querySelectorAll(".navbar-breadcrumbs li"), (li) =>
 					li.textContent.trim()
 				);
 		});
-	});
-
-	// @dokos: the house crumb opens the desktop launcher instead of navigating to /desk
-	test("opens the trail on the desktop launcher", async ({ page, desk }) => {
-		await page.goto("/desk/todo");
-		await desk.ready();
-		await expect(page.locator(".navbar-breadcrumbs:visible li").first()).toHaveClass(
-			/\bdesk-icon\b/
-		);
-		await page.evaluate(() => {
-			window.launcher_toggles = 0;
-			frappe.desktop_launcher.toggle = () => {
-				window.launcher_toggles += 1;
-			};
-		});
-		await page.locator(".navbar-breadcrumbs:visible li.desk-icon button").click();
-		await expect.poll(() => page.evaluate(() => window.launcher_toggles)).toBe(1);
-		await expect(page).toHaveURL((url) => /\/todo$/.test(url.pathname));
 	});
 
 	test("names a list once", async ({ page, desk }) => {

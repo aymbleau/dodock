@@ -100,27 +100,6 @@ Desk UI
   transient `route_refresh_pending` flag), collapsing the condition to the single upstream
   guard and deleting `frappe.route_flags.replace_route = true` -> renames push a spurious
   history entry and POS routes away despite its opt-out. Restored both + why-comment.
-- The home breadcrumb is a desk-launcher toggle, not a link to /desk: every page trail      -> HERE (TestDokosBreadcrumbDeskLauncher)
-  opens on a house crumb (`li.desk-icon`) that toggles `frappe.desktop_launcher`
-  (launchpad.js). The workspace-rail port #40829 deleted it but kept its call site ->
-  TypeError on every route change. The page-scoped breadcrumbs port #43248 (!11321) moved
-  rendering into `frappe.ui.Page.render_breadcrumbs()` and took upstream's breadcrumbs.js
-  verbatim -> the crumb silently vanished. Now `page.js` `get_desk_icon_breadcrumb()`,
-  prepended at paint time; playwright/tests/breadcrumbs.spec.js excludes `.desk-icon`.
-- The desktop launchpad overlay (public/js/frappe/ui/desktop/desktop.js, fork-only) is the   -> HERE (TestDokosLaunchpad
-  *second* consumer of the shared `desktop_icon` tile template, and reads its caption area          DesktopIconTemplate)
-  positionally as `this.icon.get(0).children[1]`. Upstream owns the template but renders it
-  from one place only (frappe/desk/page/desktop/desktop.js, the apps page), so every change
-  to it is compensated there and nowhere else. ft-pr-43147 ("clever tooltips", !11155) is
-  the shape: it stripped the tile's self-contained `data-toggle="tooltip"` /
-  `data-original-title` from `.icon-title` and moved the affordance into a
-  `frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")` call in the apps page's
-  constructor. Nothing throws and no marker is lost (Mode B) — the launchpad simply never
-  gets it back (there the attributes were inert anyway: nothing ever called `.tooltip()` on
-  them, so that port costs the fork no behaviour). Tagged inline + guarded as a pair: the
-  launchpad must keep rendering `desktop_icon`, and `.desktop-icon` must keep exactly
-  `.icon-link` then `.icon-caption` as its two element children, since `children[1]` is a
-  position and not a selector.
 - On a *new* document the form tour is reached through a standalone toolbar action        -> HERE (TestDokosFormTourCustomButton)
   icon: `refresh()` calls `add_form_tour_custom_btn()` from its `__islocal` branch
   (`// @dokos`), because `add_form_tour_menu_btn()` returns early for a local doc and
@@ -1185,9 +1164,9 @@ Desk theme (Espresso migration / SCSS bundle)
   re-tagged inline in espresso/_colors.scss.
 
 Desk bundle (desk.bundle.js — the JS twin of the SCSS bundle above)
-- desk.bundle.js carries 7 fork-only `// @dokos` imports (list_dashboard,                 -> HERE (TestDokosDeskBundleJs)
-  multi_options_dialog, card_group, web_template, document_timeline, dynamic_links_cards,
-  desktop/launchpad) that exist in no upstream bundle. Upstream rewrites this aggregator
+- desk.bundle.js carries 6 fork-only `// @dokos` imports (list_dashboard,                 -> HERE (TestDokosDeskBundleJs)
+  multi_options_dialog, card_group, web_template, document_timeline, dynamic_links_cards)
+  that exist in no upstream bundle. Upstream rewrites this aggregator
   often; a port written against upstream's copy drops them and the features never load.
 - Every relative import in the bundle must resolve on disk. A cherry-pick regularly drags  -> HERE (TestDokosDeskBundleJs)
   in an import of a module added by a *sibling* commit that was never ported — esbuild
@@ -1763,8 +1742,6 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
-                          TestDokosBreadcrumbDeskLauncher,
-                          TestDokosLaunchpadDesktopIconTemplate,
                           TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
@@ -1899,7 +1876,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
-	TestDokosBreadcrumbDeskLauncher,
 	TestDokosChartWidgetForkMethods,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
@@ -1913,7 +1889,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosGridRowSpecificities,
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
-	TestDokosLaunchpadDesktopIconTemplate,
 	TestDokosLinkFiltersListMerge,
 	TestDokosLinkTargetDocTypeIcons,
 	TestDokosListColumnWidthSpecFocusWait,
@@ -2065,7 +2040,6 @@ __all__ = [
 	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBootFCFeaturesDisabled",
-	"TestDokosBreadcrumbDeskLauncher",
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",

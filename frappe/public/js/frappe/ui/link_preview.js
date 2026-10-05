@@ -45,9 +45,9 @@ frappe.ui.LinkPreview = class {
 		if (!(frappe.boot.link_preview_doctypes || []).includes(this.doctype)) {
 			return;
 		}
-		// @dokos: a form reuses its link inputs and connection badges across documents and
-		// updates them without a change event, so rebuild whenever the element points elsewhere
-		if (this.popover?.previewed_name !== this.name) {
+
+		const key = `${this.doctype}::${this.name}`;
+		if (!this.popover || this.element.data("link-preview-key") !== key) {
 			this.data_timeout = setTimeout(() => {
 				this.create_popover(e);
 			}, 500);
@@ -82,7 +82,7 @@ frappe.ui.LinkPreview = class {
 						this.init_preview_popover(preview_data);
 						this.popover = this.element.data("bs.popover"); // @dokos
 					}
-					this.popover.previewed_name = previewed_name; // @dokos
+					this.element.data("link-preview-key", `${this.doctype}::${this.name}`);
 					this.show_popover(e);
 				}, 10);
 			}

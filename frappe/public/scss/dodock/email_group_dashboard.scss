@@ -201,6 +201,150 @@
 }
 
 // @dokos
+.email-group-copy-addresses-modal .modal-dialog {
+	max-width: min(680px, calc(100% - 2rem));
+}
+
+// @dokos
+.email-group-copy-addresses {
+	color: var(--ink-gray-9, var(--text-color));
+
+	&__subtitle {
+		margin-bottom: var(--spacing-4, 16px);
+		color: var(--ink-gray-5, var(--text-muted));
+	}
+
+	&__label {
+		margin: var(--spacing-3, 12px) 0 var(--spacing-2, 8px);
+		font-size: var(--text-sm, 0.875rem);
+		font-weight: var(--font-weight-medium, 500);
+	}
+
+	&__separators {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--spacing-2, 8px);
+	}
+
+	&__separator {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1, 4px);
+		padding: var(--spacing-3, 12px);
+		border: 1px solid var(--outline-gray-2);
+		border-radius: var(--radius-md, 8px);
+		background: var(--surface-white, var(--card-bg));
+		color: var(--ink-gray-9, var(--text-color));
+		text-align: left;
+
+		&.is-active {
+			border-color: var(--outline-blue-3, var(--primary));
+			box-shadow: 0 0 0 1px var(--outline-blue-3, var(--primary));
+		}
+
+		small {
+			color: var(--ink-gray-5, var(--text-muted));
+		}
+	}
+
+	&__hint,
+	&__always {
+		color: var(--ink-gray-5, var(--text-muted));
+		font-size: var(--text-xs, 0.75rem);
+	}
+
+	&__hint {
+		margin: var(--spacing-2, 8px) 0 var(--spacing-4, 16px);
+	}
+
+	&__options {
+		display: grid;
+		gap: var(--spacing-3, 12px);
+		margin: var(--spacing-3, 12px) 0 var(--spacing-4, 16px);
+
+		label {
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-2, 8px);
+			margin: 0;
+			font-weight: var(--font-weight-regular, 400);
+		}
+
+		input[type="checkbox"] {
+			margin: 0;
+		}
+	}
+
+	&__always {
+		margin-left: auto;
+		padding: 2px var(--spacing-2, 8px);
+		border-radius: var(--radius-full, 999px);
+		background: var(--surface-gray-2, var(--control-bg));
+	}
+
+	&__preview-heading {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--spacing-2, 8px);
+		margin-bottom: var(--spacing-2, 8px);
+		font-size: var(--text-sm, 0.875rem);
+	}
+
+	&__preview {
+		min-height: 80px;
+		padding: var(--spacing-3, 12px);
+		border: 1px solid var(--outline-gray-1);
+		border-radius: var(--radius-md, 8px);
+		background: var(--surface-gray-1, var(--control-bg));
+		color: var(--ink-gray-7, var(--text-color));
+		font-family: var(--font-mono, monospace);
+		font-size: var(--text-xs, 0.75rem);
+		line-height: 1.6;
+		overflow-wrap: anywhere;
+	}
+
+	&__manual {
+		margin-top: var(--spacing-2, 8px);
+		color: var(--ink-red-7, var(--text-danger));
+
+		textarea {
+			font-family: var(--font-mono, monospace);
+			font-size: var(--text-xs, 0.75rem);
+		}
+	}
+
+	&__notice {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--spacing-3, 12px);
+		margin-top: var(--spacing-3, 12px);
+		padding: var(--spacing-3, 12px);
+		border-radius: var(--radius-md, 8px);
+		font-size: var(--text-sm, 0.875rem);
+
+		> span:first-child {
+			flex: 0 0 auto;
+		}
+	}
+
+	&__notice--info {
+		background: var(--surface-blue-1, var(--control-bg));
+		color: var(--ink-blue-8, var(--text-color));
+	}
+
+	&__notice--warning {
+		background: var(--surface-orange-1, var(--control-bg));
+		color: var(--ink-orange-8, var(--text-color));
+	}
+
+	@media (max-width: 767px) {
+		&__separators {
+			grid-template-columns: 1fr;
+		}
+	}
+}
+
+// @dokos
 .page-title .email-group-title-badges {
 	display: inline-flex;
 	align-items: center;

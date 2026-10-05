@@ -38,12 +38,7 @@ frappe.ui.form.on("Email Group", {
 				() => prompt_add_subscribers(frm),
 				__("Add From"),
 			);
-			frm.add_custom_button(__("Copy Addresses"), () =>
-				copy_or_write_addresses(frm, "copy"),
-			);
-			frm.add_custom_button(__("Write to List"), () =>
-				copy_or_write_addresses(frm, "write"),
-			);
+			frm.add_custom_button(__("Copy Addresses"), () => open_copy_addresses_dialog(frm));
 
 			if (frm.doc.import_doctype) {
 				frm.add_custom_button(
@@ -64,6 +59,7 @@ frappe.ui.form.on("Email Group", {
 					__("Action"),
 				);
 			}
+			frm.add_custom_button(__("Write to List"), () => write_to_list(frm));
 		}
 
 		if (frm.doc.auto_update && frm.doc.import_doctype) {
@@ -541,22 +537,28 @@ function prompt_add_subscribers(frm) {
 }
 
 // @dokos
-async function copy_or_write_addresses(frm, action) {
+async function open_copy_addresses_dialog(frm) {
+	await frappe.require("email_group_copy_addresses.bundle.js");
+	frappe.email_group_copy_addresses.open(frm);
+}
+
+// @dokos
+async function write_to_list(frm, dialog = null) {
 	const response = await frappe.xcall(
-		"frappe.email.doctype.email_group.email_group.get_dashboard_emails",
-		{ email_group: frm.doc.name },
+		"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
+		{ email_group: frm.doc.name, include_generic: true },
 	);
-	const addresses = response.join(", ");
-	if (action === "copy") {
-		frappe.utils.copy_to_clipboard(addresses);
-		frappe.show_alert({ message: __("Email addresses copied"), indicator: "green" });
-	} else {
-		frappe.new_doc("Communication", {
-			communication_type: "Communication",
-			communication_medium: "Email",
-			recipients: addresses,
-		});
+	const addresses = response.emails.join(", ");
+	if (!addresses) {
+		frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
+		return;
 	}
+	dialog?.hide();
+	frappe.new_doc("Communication", {
+		communication_type: "Communication",
+		communication_medium: "Email",
+		recipients: addresses,
+	});
 }
 
 // @dokos

@@ -4,6 +4,7 @@
  "autoname": "Prompt",
  "creation": "2013-01-23 19:54:43",
  "doctype": "DocType",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/impression/format-impression",
  "engine": "InnoDB",
  "field_order": [
   "print_format_for",
@@ -11,8 +12,11 @@
   "report",
   "module",
   "default_print_language",
+  "preview_image",
   "column_break_3",
   "standard",
+  "cover_page",
+  "cover_page_back",
   "cover_page",
   "cover_page_back",
   "custom_format",
@@ -35,13 +39,18 @@
   "column_break_11",
   "font_size",
   "font",
+  "label_color",
+  "value_color",
   "page_number",
+  "show_label_colon",
   "css_section",
   "css",
   "custom_html_help",
   "section_break_13",
   "print_format_help",
   "format_data",
+  "draft_data",
+  "classic_format_data",
   "print_format_builder",
   "print_format_builder_beta"
  ],
@@ -75,6 +84,7 @@
   },
   {
    "default": "No",
+   "description": "Ship as files in an app, tracked in git. Developer mode only; duplicate to edit.",
    "fieldname": "standard",
    "fieldtype": "Select",
    "in_filter": 1,
@@ -88,6 +98,7 @@
   },
   {
    "default": "0",
+   "description": "Write the format by hand in HTML and Jinja.",
    "fieldname": "custom_format",
    "fieldtype": "Check",
    "label": "Custom Format",
@@ -109,6 +120,7 @@
   {
    "default": "0",
    "depends_on": "custom_format",
+   "description": "Send raw ESC/POS commands to a label or thermal printer.",
    "fieldname": "raw_printing",
    "fieldtype": "Check",
    "label": "Raw Printing"
@@ -140,18 +152,21 @@
   },
   {
    "default": "0",
+   "depends_on": "eval:!doc.print_format_builder_beta",
    "fieldname": "align_labels_right",
    "fieldtype": "Check",
    "label": "Align Labels to the Right"
   },
   {
    "default": "0",
+   "depends_on": "eval:!doc.print_format_builder_beta",
    "fieldname": "show_section_headings",
    "fieldtype": "Check",
    "label": "Show Section Headings"
   },
   {
    "default": "0",
+   "depends_on": "eval:!doc.print_format_builder_beta",
    "fieldname": "line_breaks",
    "fieldtype": "Check",
    "label": "Show Line Breaks after Sections"
@@ -167,13 +182,34 @@
    "options": "Language"
   },
   {
+   "description": "Auto-generated thumbnail of this format. Use the 'Generate Preview' button to (re)generate.",
+   "fieldname": "preview_image",
+   "fieldtype": "Attach Image",
+   "label": "Preview Image",
+   "no_copy": 1,
+   "print_hide": 1,
+   "hidden": 1
+  },
+  {
    "depends_on": "eval:!doc.custom_format",
    "fieldname": "font",
    "fieldtype": "Data",
    "label": "Google Font"
   },
   {
-   "depends_on": "eval:!doc.raw_printing",
+   "depends_on": "eval:!doc.custom_format",
+   "fieldname": "label_color",
+   "fieldtype": "Color",
+   "label": "Label Color"
+  },
+  {
+   "depends_on": "eval:!doc.custom_format",
+   "fieldname": "value_color",
+   "fieldtype": "Color",
+   "label": "Value Color"
+  },
+  {
+   "depends_on": "eval:!doc.raw_printing && !doc.print_format_builder_beta",
    "fieldname": "css_section",
    "fieldtype": "Section Break"
   },
@@ -208,6 +244,14 @@
    "label": "Format Data"
   },
   {
+   "fieldname": "classic_format_data",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Classic Format Data",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "default": "0",
    "fieldname": "print_format_builder",
    "fieldtype": "Check",
@@ -236,6 +280,7 @@
   },
   {
    "default": "0",
+   "description": "Edit in the visual builder.",
    "fieldname": "print_format_builder_beta",
    "fieldtype": "Check",
    "label": "Print Format Builder Beta"
@@ -279,11 +324,18 @@
    "options": "Hide\nTop Left\nTop Center\nTop Right\nBottom Left\nBottom Center\nBottom Right"
   },
   {
+   "default": "0",
+   "description": "Show a colon after field labels (e.g. \"Name:\"), matching the older print style.",
+   "fieldname": "show_label_colon",
+   "fieldtype": "Check",
+   "label": "Show Colon After Field Labels"
+  },
+  {
    "default": "wkhtmltopdf",
    "fieldname": "pdf_generator",
    "fieldtype": "Select",
    "label": "PDF Generator",
-   "options": "wkhtmltopdf\nchrome"
+   "options": "wkhtmltopdf\nchrome\nTypst\nWeasyPrint"
   },
   {
    "default": "DocType",
@@ -302,12 +354,20 @@
    "label": "Report",
    "mandatory_depends_on": "eval:doc.print_format_for == \"Report\"",
    "options": "Report"
+  },
+  {
+   "fieldname": "draft_data",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Draft Data",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "icon": "printer",
  "idx": 1,
  "links": [],
- "modified": "2026-03-26 16:27:02.559100",
+ "modified": "2026-09-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Printing",
  "name": "Print Format",
@@ -334,5 +394,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "image_field": "preview_image"
 }

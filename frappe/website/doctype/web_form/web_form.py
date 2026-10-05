@@ -63,7 +63,7 @@ class WebForm(WebsiteGenerator):
 		condition_json: DF.JSON | None
 		custom_css: DF.Code | None
 		doc_type: DF.Link
-		footer_text: DF.TextEditor | None
+		dynamic_filters_json: DF.JSON | None
 		hide_footer: DF.Check
 		hide_navbar: DF.Check
 		introduction_text: DF.TextEditor | None
@@ -363,7 +363,7 @@ def get_context(context):
 		for key in ("introduction_text", "footer_text"):
 			text = str(self.get(key) or "")
 			if "{" in text and "}" in text:
-				context[key] = render_template(text, context)
+				context[key] = frappe.render_template(text, context)
 			else:
 				context[key] = _(text)
 
@@ -786,15 +786,91 @@ def get_context(context):
 
 		return parents
 
-	def validate_mandatory(self, doc):
-		"""Validate mandatory web form fields"""
-		missing = [f for f in self.web_form_fields if f.reqd and doc.get(f.fieldname) in (None, [], "")]
+	def validate_submission(self, doc, uploaded_fields=None):
+		"""Check the submitted values against the rules set on the Web Form itself.
+
+		`reqd` and Data `options` on a Web Form Field row belong to the Web Form, not
+		to the target DocType, so `doc.insert()` never looks at them. Without this the
+		browser is the only thing enforcing them, which anyone can walk past by posting
+		straight to `accept` -- guests included, since the endpoint allows them.
+		"""
+		if not self.allow_incomplete:
+			self.validate_mandatory(doc, uploaded_fields)
+
+		self.validate_data_field_options(doc)
+
+	def validate_mandatory(self, doc, uploaded_fields=None):
+		"""Validate mandatory web form fields.
+
+		`uploaded_fields` are attach fields whose file is still being written, so the
+		document does not carry their value yet.
+		"""
+		uploaded_fields = uploaded_fields or set()
+		missing = [
+			f
+			for f in self.web_form_fields
+			if f.reqd and f.fieldname not in uploaded_fields and doc.get(f.fieldname) in (None, [], "")
+		]
 		if missing:
 			frappe.throw(
 				_("Mandatory Information missing:")
 				+ "<br><br>"
 				+ "<br>".join(f"{_(d.label)} ({d.fieldtype})" for d in missing)
 			)
+
+	def validate_data_field_options(self, doc):
+		"""Validate fields the Web Form types as a phone number, Email, Name or URL.
+
+		A Web Form row can carry a type its DocType field does not: the `Phone`
+		fieldtype, or `Data` with `options`. `Document._validate_data_fields` reads the
+		DocType's own meta, so it never sees either, and nothing checks these values
+		unless we do it here.
+
+		Types the DocType field already carries are left alone, so the document reports
+		them itself and the message stays the same. The two spellings of a phone number
+		get the check their DocType counterpart would get, not one merged check.
+		"""
+		from frappe.utils import (
+			split_emails,
+			validate_email_address,
+			validate_name,
+			validate_phone_number,
+			validate_phone_number_with_country_code,
+			validate_url,
+		)
+
+		meta = frappe.get_meta(self.doc_type)
+
+		for field in self.web_form_fields:
+			value = doc.get(field.fieldname)
+			if not value:
+				continue
+
+			df = meta.get_field(field.fieldname)
+
+			if field.fieldtype == "Phone":
+				if not (df and df.fieldtype == "Phone"):
+					validate_phone_number_with_country_code(value, field.fieldname)
+				continue
+
+			if field.fieldtype != "Data" or not field.options:
+				continue
+
+			if df and df.fieldtype == "Data" and df.options == field.options:
+				continue
+
+			if field.options == "Email":
+				for email_address in split_emails(value):
+					validate_email_address(email_address, throw=True)
+
+			elif field.options == "Name":
+				validate_name(value, throw=True)
+
+			elif field.options == "Phone":
+				validate_phone_number(value, throw=True)
+
+			elif field.options == "URL":
+				validate_url(value, throw=True)
 
 	def allow_website_search_indexing(self):
 		return False
@@ -865,7 +941,15 @@ def get_context(context):
 		return permitted_attachments
 
 	def webform_validate_doc(self, doc) -> None:  # @dokos
-		self.validate_mandatory(doc)
+		# @dokos: dispatch point the payments fork overrides
+		# (payment_webform.PaymentWebForm.webform_validate_doc) to set payment_gateway
+		# and run validate_payment before delegating here via super(). Do not drop this
+		# call site from accept() -- upstream has removed it twice now (#39194, #42051),
+		# most recently in favour of calling validate_submission() directly, which
+		# silently bypasses the payments override. uploaded_fields is handed off via
+		# self.flags rather than a parameter here, so this signature never has to
+		# change (and can't break the payments override's own `(self, doc)` signature).
+		self.validate_submission(doc, uploaded_fields=self.flags.uploaded_fields)
 
 	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
 		return doc.run_method("on_webform_save", webform=self)
@@ -960,10 +1044,10 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 			if meta.has_field(fieldname):
 				doc.set(fieldname, value)
 
-	# @dokos: fork extension point — runs validate_mandatory() and lets downstream
-	# apps override server-side web form validation. Upstream has no equivalent call,
-	# so a straight port of accept() silently drops it (and validate_mandatory with it).
-	# Runs after the request's doc_values are applied so pre-seeded values count as filled.
+	# @dokos: fork extension point — downstream apps (payments) override
+	# webform_validate_doc(); it delegates to upstream's validate_submission(). Runs after
+	# the request's doc_values are applied so pre-seeded values count as filled.
+	web_form.flags.uploaded_fields = {fieldname for fieldname, _ in files}
 	web_form.webform_validate_doc(doc=doc)
 
 	if doc.name:

@@ -76,11 +76,8 @@ frappe.form.formatters = {
 			return frappe.form.formatters.Currency(value, docfield, options, doc);
 		} else {
 			// show 1.000000 as 1
-			if (!(options || {}).always_show_decimals && !is_null(value)) {
-				var temp = cstr(value).split(".");
-				if (temp[1] == undefined || cint(temp[1]) === 0) {
-					precision = 0;
-				}
+			if (!(options || {}).always_show_decimals && !is_null(value) && flt(value) % 1 === 0) {
+				precision = 0;
 			}
 
 			value = value == null || value === "" ? "" : value;
@@ -104,7 +101,8 @@ frappe.form.formatters = {
 			return "";
 		}
 
-		const valuePrecision = value?.toString().split(".")[1]?.length || 0;
+		const [mantissa, exponent] = cstr(value).toLowerCase().split("e");
+		const valuePrecision = Math.max((mantissa.split(".")[1]?.length || 0) - cint(exponent), 0);
 
 		const precision =
 			docfield.precision ||
@@ -370,11 +368,13 @@ frappe.form.formatters = {
 				"<span class='label label-%(style)s' \
 				data-workflow-state='%(value)s'\
 				style='padding-bottom: 4px; cursor: pointer;'>\
-				<i class='fas fa-small fa-white fa-%(icon)s'></i> %(value)s</span>",
+				%(icon)s %(value)s</span>",
 				{
 					value: value,
 					style: workflow_state.style.toLowerCase(),
-					icon: workflow_state.icon,
+					icon: workflow_state.icon
+						? frappe.utils.icon(workflow_state.icon, "xs", "", "", "", true)
+						: "",
 				}
 			);
 		} else {
@@ -474,7 +474,10 @@ frappe.format = function (value, df, options, doc) {
 		df._options = doc ? doc[df.options] : null;
 	}
 
-	var formatter = df.formatter || frappe.form.get_formatter(fieldtype);
+	var formatter =
+		df.formatter ||
+		frappe.meta.get_docfield(doc?.doctype, df.fieldname)?.formatter ||
+		frappe.form.get_formatter(fieldtype);
 
 	var formatted = formatter(value, df, options, doc);
 

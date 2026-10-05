@@ -24,15 +24,11 @@ class DeskViews:
 		self.dashboards = []
 
 	def build_entities(self):
-		# @dokos: upstream renamed this helper to `get_workspaces`, but the fork's name is
-		# `@frappe.whitelist()`-exposed and called from the client
-		# (frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items"), workspace.js),
-		# so the rename is not portable. Same function, same return shape.
-		from frappe.desk.desktop import get_workspace_sidebar_items
+		from frappe.desk.desktop import get_workspaces
 
 		self.pages = self.get_allowed_pages()
 		self.reports = self.get_allowed_reports()
-		self.workspaces = get_workspace_sidebar_items()
+		self.workspaces = get_workspaces()
 		self.dashboards = self.get_allowed_dashboards(cache=True)
 		return self
 
@@ -82,9 +78,9 @@ class DeskViews:
 	def allowed_workspaces(self):
 		"""Names of the workspaces the session user may see. Built lazily, like the other
 		permission caches above."""
-		from frappe.desk.desktop import get_workspace_sidebar_items  # @dokos: see build_entities
+		from frappe.desk.desktop import get_workspaces
 
-		return [page.name for page in get_workspace_sidebar_items()["pages"]]
+		return [page.name for page in get_workspaces()["pages"]]
 
 	@classmethod
 	def get_allowed_pages(cls, cache=False, user: str | None = None):
@@ -108,10 +104,13 @@ class DeskViews:
 		from frappe.desk.doctype.dashboard.dashboard import get_permitted_cards, get_permitted_charts
 
 		def build():
+			# `module` rides along so the client can resolve a dashboard's home sidebar; the row
+			# stays a dict in a list rather than becoming a name-keyed map, so search_utils'
+			# get_dashboards() is untouched.
 			return [
-				{"name": name}
-				for name in frappe.get_all("Dashboard", pluck="name")
-				if get_permitted_charts(name) or get_permitted_cards(name)
+				{"name": d.name, "module": d.module}
+				for d in frappe.get_all("Dashboard", fields=["name", "module"])
+				if get_permitted_charts(d.name) or get_permitted_cards(d.name)
 			]
 
 		return cls._allowed_entity_cache("allowed_dashboards", frappe.session.user, build, cache=cache)
@@ -154,10 +153,12 @@ class DeskViews:
 
 		is_report = parent == "Report"
 
+		# `module` is selected for both so the client can resolve a Page's or Report's home sidebar
+		# from boot data alone. Only a DocType's module comes from its meta.
 		if is_report:
-			columns = (report.name.as_("title"), report.ref_doctype, report.report_type)
+			columns = (report.name.as_("title"), report.ref_doctype, report.report_type, report.module)
 		else:
-			columns = (page.title.as_("title"),)
+			columns = (page.title.as_("title"), page.module)
 
 		customRole = DocType("Custom Role")
 		hasRole = DocType("Has Role")
@@ -183,7 +184,12 @@ class DeskViews:
 		).run(as_dict=True)
 
 		for p in pages_with_custom_roles:
-			has_role[p.name] = {"modified": p.modified, "title": p.title, "ref_doctype": p.ref_doctype}
+			has_role[p.name] = {
+				"modified": p.modified,
+				"title": p.title,
+				"ref_doctype": p.ref_doctype,
+				"module": p.module,
+			}
 
 		subq = (
 			frappe.qb.from_(customRole)
@@ -205,7 +211,7 @@ class DeskViews:
 
 		for p in pages_with_standard_roles:
 			if p.name not in has_role:
-				has_role[p.name] = {"modified": p.modified, "title": p.title}
+				has_role[p.name] = {"modified": p.modified, "title": p.title, "module": p.module}
 				if parent == "Report":
 					has_role[p.name].update({"ref_doctype": p.ref_doctype})
 
@@ -222,7 +228,7 @@ class DeskViews:
 
 		for r in rows_with_no_roles:
 			if r.name not in has_role:
-				has_role[r.name] = {"modified": r.modified, "title": r.title}
+				has_role[r.name] = {"modified": r.modified, "title": r.title, "module": r.module}
 				if is_report:
 					has_role[r.name] |= {"ref_doctype": r.ref_doctype}
 

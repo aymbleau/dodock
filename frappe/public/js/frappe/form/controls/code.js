@@ -31,7 +31,9 @@ frappe.ui.form.ControlCode = class ControlCode extends frappe.ui.form.ControlTex
 				onmouseout="this.classList.remove('btn-default')"
 				title="${__("Copy to Clipboard")}"
 			>
-				${frappe.utils.icon("es-line-copy")}
+				<svg class="icon icon-sm" style="" aria-hidden="true">
+					<use class="" href="#icon-copy"></use>
+				</svg>
 			</button>`
 		); // @dokos
 		this.copy_button.on("click", () => {

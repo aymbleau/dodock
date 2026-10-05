@@ -4,63 +4,147 @@ frappe.ui.Notifications = class Notifications {
 	constructor(opts) {
 		this.tabs = {};
 		this.notification_settings = frappe.boot.notification_settings;
-		this.full_height = opts?.full_height || false;
+		// Two hosts. The sidebar bell opens a frappe.ui.SidebarPanel; the desk bell opens
+		// a popover, which brings its own surface and its own dismissal. The heading and
+		// the tab bodies below are the same either way.
+		this.as_popover = opts?.popover || false;
 
-		this.wrapper = opts?.wrapper || $(".standard-items-sections");
+		this.wrapper = opts?.wrapper || $(".body-sidebar");
 		this.make();
 	}
 
 	make() {
 		this.wrapper.find(".sidebar-notification").removeClass("hidden");
-		this.dropdown = this.wrapper.find(".dropdown-notifications");
-		this.dropdown_list = this.dropdown.find(".notifications-list");
-		this.header_items = this.dropdown_list.find(".header-items");
-		this.header_actions = this.dropdown_list.find(".header-actions");
-		this.body = this.dropdown_list.find(".notification-list-body");
-		this.panel_events = this.dropdown_list.find(".panel-events");
-		this.panel_notifications = this.dropdown_list.find(".panel-notifications");
-		this.panel_changelog_feed = this.dropdown_list.find(".panel-changelog-feed");
-
 		this.user = frappe.session.user;
 
-		this.setup_headers();
-		this.setup_dropdown_events();
+		if (this.as_popover) {
+			this.make_popover_host();
+		} else {
+			this.make_panel_host();
+		}
+
+		this.setup_header_actions();
+		this.setup_tabs();
 	}
 
-	setup_headers() {
-		// Add header actions
-		$(`<span class="notification-settings" data-action="go_to_settings">
-			${frappe.utils.icon("setting-gear")}
-		</span>`)
-			.on("click", (e) => {
+	/**
+	 * Sidebar host. The panel supplies the surface and the heading, and dismissal is
+	 * frappe.ui.sidebar_panels' job, so there is nothing to wire up here beyond saying
+	 * what goes in the body.
+	 */
+	make_panel_host() {
+		this.panel = new frappe.ui.SidebarPanel({
+			name: "notifications",
+			title: __("Notifications"),
+			trigger_selector: ".sidebar-notification",
+			on_open: () => this.on_open(),
+		});
+		this.$host = this.panel.$panel;
+		this.header_items = this.panel.$items;
+		this.header_actions = this.panel.$actions;
+		this.render_body().appendTo(this.panel.$body);
+	}
+
+	/**
+	 * Desk host. There is only a bell here, so the heading and the body are built into a
+	 * content element and handed to the popover, which supplies the surface itself.
+	 */
+	make_popover_host() {
+		const header = frappe.ui.panel_header({
+			title: __("Notifications"),
+			on_close: () => this.close_panel(),
+		});
+		this.header_items = header.$items;
+		this.header_actions = header.$actions;
+
+		this.$list = $(`<div class="notifications-list"></div>`)
+			.append(header.$header)
+			.append(this.render_body());
+		this.$host = this.wrapper;
+
+		this.popover = new frappe.ui.Popover({
+			trigger: this.wrapper.find(".desktop-notification-icon"),
+			content: () => this.$list[0],
+			css_class: "notifications-popover",
+			side: "bottom",
+			align: "end",
+			on_open: () => this.on_open(),
+		});
+
+		// The panel host gets this from the registry; the popover has no notion of routing.
+		$(document).on("page-change", () => this.close_panel());
+	}
+
+	on_open() {
+		Object.keys(this.tabs).forEach((tab_name) => this.tabs[tab_name].on_open());
+	}
+
+	close_panel() {
+		if (this.as_popover) {
+			this.popover?.close();
+		} else {
+			this.panel?.hide();
+		}
+	}
+
+	/** The tab bodies. Everything around them belongs to whichever host is in use. */
+	render_body() {
+		this.body = $(`
+			<div class="notification-list-body">
+				<div class="panel-notifications"></div>
+				<div class="panel-events"></div>
+			</div>
+		`);
+		this.panel_events = this.body.find(".panel-events");
+		this.panel_notifications = this.body.find(".panel-notifications");
+		return this.body;
+	}
+
+	setup_header_actions() {
+		let add_action = ({ css_class, icon, title, on_click }) => {
+			let $action = $(
+				`<span class="${css_class}">${frappe.utils.icon(
+					icon,
+					"sm",
+					"",
+					"",
+					"current-color",
+					true
+				)}</span>`
+			)
+				.on("click", on_click)
+				.appendTo(this.header_actions);
+
+			if (title) {
+				$action
+					.attr("title", title)
+					.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
+			}
+			return $action;
+		};
+
+		add_action({
+			css_class: "notification-settings",
+			icon: "settings",
+			title: __("Notification Settings"),
+			on_click: (e) => {
 				e.stopImmediatePropagation();
 				frappe.set_route("Form", "Notification Settings", frappe.session.user);
-			})
-			.appendTo(this.header_actions)
-			.attr("title", __("Notification Settings"))
-			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
+			},
+		});
 
-		$(`<span class="mark-all-read" data-action="mark_all_as_read">
-			${frappe.utils.icon("mark-as-read")}
-		</span>`)
-			.on("click", (e) => this.mark_all_as_read(e))
-			.appendTo(this.header_actions)
-			.attr("title", __("Mark all as read"))
-			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
+		add_action({
+			css_class: "mark-all-read",
+			icon: "check-check",
+			title: __("Mark all as read"),
+			on_click: (e) => this.mark_all_as_read(e),
+		});
+	}
 
-		$(`<span class="close-notification-dialogue pull-right">
-			${frappe.utils.icon("x")}
-		</span>`)
-			.on("click", (e) => {
-				if (this.full_height) {
-					this.dropdown.addClass("hidden");
-				}
-			})
-			.appendTo(this.header_actions);
-
+	setup_tabs() {
 		this.categories = [
 			{
-				label: __("Notifications"),
+				label: __("All"),
 				id: "notifications",
 				view: NotificationsView,
 				el: this.panel_notifications,
@@ -73,99 +157,33 @@ frappe.ui.Notifications = class Notifications {
 			},
 		];
 
-		if (frappe.boot.changelog_feed?.length) {
-			this.categories.push({
-				label: __("What's New"),
-				id: "changelog_feed",
-				view: ChangelogFeedView,
-				el: this.panel_changelog_feed,
-			});
-		}
+		this.categories.forEach((category) => this.make_tab_view(category));
 
-		let get_headers_html = (item) => {
-			let active = item.id == "notifications" ? "active" : "";
+		frappe.ui
+			.tab_buttons({
+				label: __("Notification categories"),
+				options: this.categories.map(({ label, id }) => ({ label, value: id })),
+				value: this.categories[0].id,
+				on_change: (id) => this.switch_tab(id),
+			})
+			.appendTo(this.header_items);
 
-			return `<li class="notifications-category ${active}"
-					id="${item.id}"
-					data-toggle="collapse"
-				>${item.label}</li>`;
-		};
-
-		let navitem = $(`<ul class="notification-item-tabs nav nav-tabs" role="tablist"></ul>`);
-		this.categories = this.categories.map((item) => {
-			item.$tab = $(get_headers_html(item));
-			item.$tab.on("click", (e) => {
-				e.stopImmediatePropagation();
-				this.switch_tab(item);
-			});
-			navitem.append(item.$tab);
-
-			return item;
-		});
-		navitem.appendTo(this.header_items);
-		this.categories.forEach((category) => {
-			this.make_tab_view(category);
-		});
-		this.switch_tab(this.categories[0]);
+		this.switch_tab(this.categories[0].id);
 	}
 
-	switch_tab(item) {
-		// Set active tab
-		this.categories.forEach((item) => {
-			item.$tab.removeClass("active");
-		});
-
-		item.$tab.addClass("active");
-
-		// Hide other tabs
+	switch_tab(id) {
 		Object.keys(this.tabs).forEach((tab_name) => this.tabs[tab_name].hide());
-		this.tabs[item.id].show();
+		this.tabs[id].show();
 	}
 
 	make_tab_view(item) {
-		let tabView = new item.view(item.el, this.dropdown, this.notification_settings);
+		let tabView = new item.view(item.el, this.$host, this.notification_settings);
 		this.tabs[item.id] = tabView;
 	}
 
 	mark_all_as_read(e) {
 		e.stopImmediatePropagation();
-		this.dropdown_list.find(".unread").removeClass("unread");
-		frappe.call("frappe.desk.doctype.notification_log.notification_log.mark_all_as_read");
-		this.tabs.notifications?.update_count_badge(0);
-	}
-
-	setup_dropdown_events() {
-		const dropdown = this.dropdown;
-		const full_height = this.full_height;
-		this.dropdown.on("hide.bs.dropdown", (e) => {
-			let hide = $(e.currentTarget).data("closable");
-			$(e.currentTarget).data("closable", true);
-			return hide;
-		});
-
-		this.dropdown.on("click", (e) => {
-			$(e.currentTarget).data("closable", true);
-		});
-
-		$(document).on("click", function (e) {
-			const isInsideNotificationBtn =
-				$(e.target).closest(".standard-items-sections .sidebar-notification").length > 0;
-			const isInsideDropdown = $(e.target).closest(".notifications-list").length > 0;
-			if (!isInsideNotificationBtn && !isInsideDropdown) {
-				if (full_height) {
-					dropdown.addClass("hidden");
-				}
-			}
-		});
-
-		dropdown.find(".notification-item").on("click", (e) => {
-			dropdown.addClass("hidden");
-		});
-		$(document).on("page-change", function () {
-			if (dropdown && dropdown.length) {
-				dropdown.addClass("hidden");
-			}
-		});
+		this.tabs.notifications?.mark_all_as_read();
 	}
 };
 
@@ -199,6 +217,23 @@ frappe.ui.notifications = {
 	},
 };
 
+const NULL_STATE_CLASS = "min-h-80";
+
+function get_null_state_html(icon, title, description) {
+	return frappe.ui.empty_state.html({
+		icon,
+		title,
+		description,
+		css_class: NULL_STATE_CLASS,
+	});
+}
+
+function get_loading_state_html() {
+	return `<div class="flex items-center justify-center ${NULL_STATE_CLASS}">
+		<span class="es-spinner" aria-label="${__("Loading")}"></span>
+	</div>`;
+}
+
 class BaseNotificationsView {
 	constructor(wrapper, parent, settings) {
 		// wrapper, max_length
@@ -217,6 +252,8 @@ class BaseNotificationsView {
 	hide() {
 		this.container.hide();
 	}
+
+	on_open() {}
 }
 
 class NotificationsView extends BaseNotificationsView {
@@ -226,27 +263,13 @@ class NotificationsView extends BaseNotificationsView {
 			.attr("title", __("Notifications"))
 			.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
 
-		this.bell_indicator = this.parent.find(".desktop-notification-icon");
-		if (!this.bell_indicator.length) {
-			this.bell_indicator = this.parent
-				.closest(".body-sidebar")
-				?.find(".sidebar-notification .sidebar-item-icon");
-		}
-
 		this.setup_notification_listeners();
 
+		this.dropdown_items = [];
+		this.notifications_fetched = false;
 		this.unread_count = frappe.boot.notification_unread_count || 0;
-		this.update_count_badge(this.unread_count);
 
-		this.get_notifications_list(this.max_length).then((r) => {
-			if (!r.message) return;
-			this.dropdown_items = r.message.notification_logs;
-			frappe.update_user_info(r.message.user_info);
-			this.render_notifications_dropdown();
-			if (this.settings.seen == 0 && this.dropdown_items.length > 0) {
-				this.toggle_notification_icon(false);
-			}
-		});
+		this.update_count_badge(this.unread_count);
 	}
 
 	update_dropdown() {
@@ -275,14 +298,28 @@ class NotificationsView extends BaseNotificationsView {
 		}
 	}
 
-	mark_as_read(docname, $el) {
+	mark_as_read(notification_log, $el) {
+		notification_log.read = 1;
 		frappe
 			.call("frappe.desk.doctype.notification_log.notification_log.mark_as_read", {
-				docname: docname,
+				docname: notification_log.name,
 			})
 			.then(() => {
 				$el.removeClass("unread");
 				this.update_count_badge(Math.max(this.unread_count - 1, 0));
+			})
+			.catch(() => {
+				notification_log.read = 0;
+			});
+	}
+
+	mark_all_as_read() {
+		frappe
+			.call("frappe.desk.doctype.notification_log.notification_log.mark_all_as_read")
+			.then(() => {
+				this.dropdown_items.forEach((notification_log) => (notification_log.read = 1));
+				this.container.find(".unread").removeClass("unread");
+				this.update_count_badge(0);
 			});
 	}
 
@@ -316,9 +353,6 @@ class NotificationsView extends BaseNotificationsView {
 		let user = notification_log.from_user;
 		let user_avatar = frappe.avatar(user, "avatar-medium user-avatar");
 
-		let mark_as_read_btn = `<div class="mark-as-read" title="${__("Mark as Read")}">
-			${frappe.utils.icon("tick", "xs")}
-		</div>`;
 		let item_html = $(`<a class="recent-item notification-item ${read_class}"
 				href="${doc_link}"
 				data-name="${notification_log.name}"
@@ -327,21 +361,10 @@ class NotificationsView extends BaseNotificationsView {
 					${user_avatar}
 					${message_html}
 				</div>
-				${notification_log.read ? "" : mark_as_read_btn}
 			</a>`);
 
-		if (!notification_log.read) {
-			let mark_btn = item_html.find(".mark-as-read");
-			mark_btn.tooltip({ delay: { show: 600, hide: 100 }, trigger: "hover" });
-			mark_btn.on("click", (e) => {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-				this.mark_as_read(notification_log.name, item_html);
-			});
-		}
-
 		item_html.on("click", () => {
-			!notification_log.read && this.mark_as_read(notification_log.name, item_html);
+			!notification_log.read && this.mark_as_read(notification_log, item_html);
 			this.notifications_icon.trigger("click");
 		});
 
@@ -366,13 +389,11 @@ class NotificationsView extends BaseNotificationsView {
 					</a>`);
 			} else {
 				this.container.html(
-					$(`<div class="notification-null-state">
-				<div class="text-center">
-					<img src="/assets/frappe/images/ui-states/notification-empty-state.svg" alt="Generic Empty State" class="null-state">
-					<div class="title">${__("No new notifications")}</div>
-					<div class="subtitle">
-						${__("Looks like you haven’t received any notifications.")}
-				</div></div></div>`)
+					get_null_state_html(
+						"bell",
+						__("No New Notifications"),
+						__("You have no new notifications")
+					)
 				);
 			}
 		}
@@ -409,24 +430,22 @@ class NotificationsView extends BaseNotificationsView {
 		return form_link;
 	}
 
-	toggle_notification_icon(seen) {
-		this.bell_indicator?.toggleClass("indicator blue", !seen);
-	}
-
 	update_count_badge(count) {
 		this.unread_count = count;
-		const $suffix = this.parent
-			.closest(".body-sidebar")
-			?.find(".sidebar-notification .sidebar-notification-count");
-		if (!$suffix?.length) return;
+		frappe.boot.notification_unread_count = count;
+		// the unread count is the only unread affordance any bell gets -- update it wherever a bell
+		// lives (sidebar, dock, desktop navbar). Re-queried each call so it also covers
+		// bells created after this view (the dock).
+		const $count = $(".notification-count");
+		if (!$count.length) return;
 
 		if (count > 0) {
-			$suffix
+			$count
 				.text(count > 99 ? "99+" : count)
 				.attr("aria-label", __("{0} unread notifications", [count]))
 				.removeClass("hidden");
 		} else {
-			$suffix.removeAttr("aria-label").addClass("hidden");
+			$count.removeAttr("aria-label").addClass("hidden");
 		}
 	}
 
@@ -444,204 +463,210 @@ class NotificationsView extends BaseNotificationsView {
 		// REDESIGN-TODO: toggle icon indicator
 		frappe.realtime.on("notification", () => {
 			this.settings.seen = 0;
-			this.toggle_notification_icon(false);
 			this.update_count_badge(this.unread_count + 1);
 			this.update_dropdown();
 		});
 
 		frappe.realtime.on("indicator_hide", () => {
 			this.settings.seen = 1;
-			this.toggle_notification_icon(true);
 		});
+	}
 
-		this.parent.on("show.bs.dropdown", () => {
-			if (!this.notifications_fetched) {
-				this.container.html(`<div class="notification-null-state">
-					<div class="text-center">
-						<div class="spinner-border spinner-border-sm text-muted"></div>
-					</div>
-				</div>`);
-				this.get_notifications_list(this.max_length).then((r) => {
-					if (r.message && r.message.notification_logs) {
-						this.dropdown_items = r.message.notification_logs;
-						frappe.update_user_info(r.message.user_info);
-					} else {
-						this.dropdown_items = [];
-					}
-					this.render_notifications_dropdown();
-					this.notifications_fetched = true;
-				});
-			}
+	on_open() {
+		if (!this.notifications_fetched) {
+			this.container.html(get_loading_state_html());
+			this.get_notifications_list(this.max_length).then((r) => {
+				if (r.message && r.message.notification_logs) {
+					this.dropdown_items = r.message.notification_logs;
+					frappe.update_user_info(r.message.user_info);
+				} else {
+					this.dropdown_items = [];
+				}
+				this.render_notifications_dropdown();
+				this.notifications_fetched = true;
+			});
+		}
 
-			this.toggle_seen(true);
-			if (this.bell_indicator?.hasClass("indicator")) {
-				this.toggle_notification_icon(true);
-				frappe.call(
-					"frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide"
-				);
-			}
-		});
+		this.toggle_seen(true);
+		if (this.settings?.seen == 0) {
+			this.settings.seen = 1;
+			frappe.call(
+				"frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide"
+			);
+		}
 	}
 }
 
 class EventsView extends BaseNotificationsView {
 	make() {
 		this.events_fetched = false;
-		this.calendar = this.settings.default_calendar || "Event";
-		let today = frappe.datetime.get_today();
-		frappe.model.with_doctype(this.calendar, () => {
-			// @dokos
-			const meta = frappe.get_meta(this.calendar);
-			// __calendar_js is the app's own <doctype>_calendar.js shipped by the server
-			// as meta, not user input. Read the options back from the registry, like
-			// calendar.js does, rather than from eval's completion value: a
-			// `doctype_calendar_js` hook appends its own script after the doctype's, and
-			// when that one doesn't end on an expression eval returns undefined and the
-			// whole notification panel fails to build.
-			if (meta.__calendar_js) eval(meta.__calendar_js);
-			const calendar_options = frappe.views.calendar[this.calendar] || {};
-			const events_method =
-				calendar_options.get_events_method || "frappe.desk.calendar.get_events";
-			const fields_map = calendar_options.field_map;
-			const end_date =
+		// @dokos: the Events tab is not hardwired to the Event doctype. Notification
+		// Settings carries a per-user "Default displayed calendar" (`default_calendar`,
+		// populated from the `calendars` hook via get_calendar_options), and every
+		// calendar declares its own fetch endpoint + field map in <doctype>_calendar.js.
+		// Upstream frappe only ever reads `Event`, so a re-port of the panel silently
+		// hardcodes frappe.desk.doctype.event.event.get_events and leaves the setting
+		// (and every non-Event dokos calendar) orphaned.
+		// Guarded by TestDokosNotificationDefaultCalendar.
+		this.calendar = this.settings?.default_calendar || "Event";
+	}
+
+	/**
+	 * @dokos: resolve the selected calendar's `get_events_method` / `field_map` from its
+	 * `<doctype>_calendar.js`. Cached — the meta fetch is async, so on_open() awaits it.
+	 */
+	get_calendar_options() {
+		this.calendar_options ??= new Promise((resolve) => {
+			frappe.model.with_doctype(this.calendar, () => {
+				const meta = frappe.get_meta(this.calendar);
+				// __calendar_js is the app's own <doctype>_calendar.js shipped by the
+				// server as meta, not user input. Read the options back from the
+				// registry, like calendar.js does, rather than from eval's completion
+				// value: a `doctype_calendar_js` hook appends its own script after the
+				// doctype's, and when that one doesn't end on an expression eval returns
+				// undefined and the calendar's get_events_method / field_map are lost.
+				if (meta.__calendar_js) eval(meta.__calendar_js);
+				const options = frappe.views.calendar[this.calendar] || {};
+				resolve({
+					events_method: options.get_events_method || "frappe.desk.calendar.get_events",
+					field_map: options.field_map || {},
+				});
+			});
+		});
+		return this.calendar_options;
+	}
+
+	on_open() {
+		if (this.events_fetched) return;
+
+		this.container.html(get_loading_state_html());
+
+		this.get_calendar_options().then(({ events_method, field_map }) => {
+			let today = frappe.datetime.get_today();
+			// @dokos: the generic desk endpoint selects on a half-open [start, end)
+			// window and returns nothing for start == end; the per-doctype methods take
+			// the day itself.
+			const end =
 				events_method == "frappe.desk.calendar.get_events"
 					? frappe.datetime.add_days(today, 1)
 					: today;
 
-			this.events_fetched = false;
-			this.parent.on("show.bs.dropdown", () => {
-				if (this.events_fetched) return;
-
-				this.container.html(`<div class="notification-null-state">
-					<div class="text-center">
-						<div class="spinner-border spinner-border-sm text-muted"></div>
-					</div>
-				</div>`);
-
-				let today = frappe.datetime.get_today();
-				frappe
-					.xcall(
-						events_method,
-						{
-							doctype: this.calendar,
-							start: today,
-							end: end_date,
-							field_map: fields_map,
-							user: frappe.session.user,
-							filters: [],
-						},
-						"GET",
-						{ cache: true }
-					)
-					.then((event_list) => {
-						this.render_events_html(event_list);
-						this.events_fetched = true;
-					});
-			});
+			frappe
+				.xcall(
+					events_method,
+					{
+						doctype: this.calendar,
+						start: today,
+						end: end,
+						field_map: field_map,
+						user: frappe.session.user,
+						filters: [],
+					},
+					"GET",
+					{ cache: true }
+				)
+				.then((event_list) => {
+					this.render_events_html(event_list, field_map);
+					this.events_fetched = true;
+				});
 		});
 	}
 
-	render_events_html(event_list, field_map) {
-		let html = "";
-		if (event_list.length) {
-			let get_event_html = (event) => {
-				let time = __("All Day");
-				if (!event.all_day) {
-					const start = event.starts_on || event[field_map["start"]];
-					const end = event.ends_on || event[field_map["end"]];
-					let start_time = frappe.datetime.get_time(start);
-					let end_time = frappe.datetime.get_time(end);
-					let days_diff = frappe.datetime.get_day_diff(end, start);
-					if (days_diff > 1) {
-						end_time = __("Rest of the day");
-					}
-					time = `${start_time} - ${end_time}`;
-				}
-
-				const color = event.color || event[field_map["color"]] || "#024a70";
-
-				// REDESIGN-TODO: Add Participants to get_events query
-				let participants = "";
-				if (event.participants) {
-					participants = frappe.avatar_group(event.participants, 3);
-				}
-				// @dokos
-				return `<a class="recent-item event" href="/desk/${frappe.router.slug(
-					this.calendar
-				)}/${frappe.utils.escape_html(event.name)}">
-					<div class="event-border" style="border-color: ${frappe.utils.escape_html(event.color)}"></div>
-					<div class="event-item">
-						<div class="event-subject">${frappe.utils.escape_html(
-							event.title || event[field_map["title"]]
-						)}</div>
-						<div class="event-time">${time}</div>
-						${participants}
-					</div>
-				</a>`;
-			};
-			html = event_list.map(get_event_html).join("");
-		} else {
-			html = `
-				<div class="notification-null-state">
-					<div class="text-center">
-					<img src="/assets/frappe/images/ui-states/event-empty-state.svg" alt="Generic Empty State" class="null-state">
-					<div class="title">${__("No upcoming events")}</div>
-					<div class="subtitle">
-						${__("There are no upcoming events for you.")}
-				</div></div></div>
-			`;
+	render_events_html(event_list, field_map = {}) {
+		if (!event_list.length) {
+			this.container.html(
+				get_null_state_html(
+					"calendar",
+					__("No Upcoming Events"),
+					__("There are no upcoming events for you.")
+				)
+			);
+			return;
 		}
 
-		this.container.html(html);
-	}
-}
+		// @dokos: an event only carries `starts_on`/`ends_on`/`subject`/`color` when it comes
+		// from the Event doctype. Every other calendar names those columns itself and declares
+		// them in its field_map, so the mapped name is what each read goes through first.
+		let field = (event, mapped, fallback) =>
+			(field_map[mapped] ? event[field_map[mapped]] : undefined) ?? event[fallback];
 
-class ChangelogFeedView extends BaseNotificationsView {
-	make() {
-		this.render_changelog_feed_html(frappe.boot.changelog_feed || []);
-	}
+		let get_event_html = (event) => {
+			const starts_on_value = field(event, "start", "starts_on");
+			const ends_on_value = field(event, "end", "ends_on");
 
-	render_changelog_feed_html(changelog_feed) {
-		let html = "";
-		if (changelog_feed.length) {
-			this.container.empty();
-			const get_changelog_feed_html = (changelog_feed_item) => {
-				const timestamp = frappe.datetime.prettyDate(
-					changelog_feed_item.posting_timestamp
-				);
-				const message_html = `<div class="message">
-							<div>${changelog_feed_item.title}</div>
-							<div class="notification-timestamp text-muted">
-							${changelog_feed_item.app_title} | ${timestamp}
-							</div>
-						</div>`;
+			let time = __("All Day");
+			if (!event.all_day) {
+				let start_time = frappe.datetime.get_time(starts_on_value);
+				let days_diff = frappe.datetime.get_day_diff(ends_on_value, starts_on_value);
+				let end_time = frappe.datetime.get_time(ends_on_value);
+				if (days_diff > 1) {
+					end_time = __("Rest of the day");
+				}
+				time = `${start_time} - ${end_time}`;
+			}
 
-				const item_html = `<a class="recent-item notification-item"
-								href="${changelog_feed_item.link}"
-								data-name="${changelog_feed_item.title}"
-								target="_blank" rel="noopener noreferrer"
-							>
-							<div class="notification-body">
-								${message_html}
-							</div>
-							</div>
-						</a>`;
+			// REDESIGN-TODO: Add Participants to get_events query
+			let participants = "";
+			if (event.participants) {
+				participants = frappe.avatar_group(event.participants, 3);
+			}
 
-				return item_html;
-			};
-			html = changelog_feed.map(get_changelog_feed_html).join("");
-		} else {
-			html = `<div class="notification-null-state">
-						<div class="text-center">
-							<img src="/assets/frappe/images/ui-states/notification-empty-state.svg" alt="Generic Empty State" class="null-state">
-							<div class="title">${__("Nothing New")}</div>
-							<div class="subtitle">
-								${__("There is nothing new to show you right now.")}
-							</div>
-						</div>
+			// REDESIGN-TODO: Add location to calendar field
+			let location = "";
+			if (event.location) {
+				location = `, ${frappe.utils.escape_html(event.location)}`;
+			}
+
+			let starts_on = moment(starts_on_value);
+			const color = field(event, "color", "color");
+			let dot_style = color
+				? ` style="background-color: ${frappe.utils.escape_html(color)}"`
+				: "";
+			const subject = field(event, "title", "subject") || "";
+
+			// @dokos: route to the selected calendar's doctype, not always /desk/event
+			return `<a class="recent-item event" href="/desk/${frappe.router.slug(
+				this.calendar
+			)}/${frappe.utils.escape_html(event.name)}">
+				<div class="event-date">
+					<div class="event-date-month">${starts_on.format("MMM")}</div>
+					<div class="event-date-day">${starts_on.format("DD")}</div>
+				</div>
+				<div class="event-item">
+					<div class="event-subject-row">
+						<span class="event-dot"${dot_style}></span>
+						<span class="event-subject">${frappe.utils.escape_html(subject)}</span>
 					</div>
-					`;
-		}
-		this.container.html(html);
+					<div class="event-time">${time}${location}</div>
+					${participants}
+				</div>
+			</a>`;
+		};
+
+		let $section = $(`<div class="event-group">
+			<div class="event-group-header" role="button" tabindex="0" aria-expanded="true">
+				${frappe.utils.icon("chevron-down", "sm", "", "", "event-group-chevron current-color", true)}
+				<span class="event-group-label">${__("Upcoming events")}</span>
+				<span class="event-group-count">${event_list.length}</span>
+			</div>
+			<div class="event-group-items">
+				${event_list.map(get_event_html).join("")}
+			</div>
+		</div>`);
+
+		let toggle_group = () => {
+			let collapsed = $section.toggleClass("collapsed").hasClass("collapsed");
+			$section.find(".event-group-header").attr("aria-expanded", !collapsed);
+		};
+
+		$section.find(".event-group-header").on("click", toggle_group);
+		$section.find(".event-group-header").on("keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				toggle_group();
+			}
+		});
+
+		this.container.empty().append($section);
 	}
 }

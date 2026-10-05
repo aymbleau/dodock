@@ -1,4 +1,14 @@
-// colors
+// Espresso color tokens.
+//
+// The canonical custom-property scale now lives in plain CSS — the source of
+// truth — at css/espresso/colors.css; Desk-legacy overlays / gradients / neutral
+// that the Espresso scale does not (yet) define live in css/espresso/legacy.css.
+// This SCSS partial keeps ONLY the Bootstrap $-variable bridge (build-time) and
+// pulls the CSS token files into every bundle that imports it (desk, website).
+@import "frappe/public/css/espresso/colors.css";
+@import "frappe/public/css/espresso/legacy.css";
+
+// ---- Bootstrap $-variable bridge (build-time only) ----
 $color_list: gray, blue, green, red, orange, amber, yellow, cyan, teal, violet, pink, purple,
 	white-overlay, black-overlay;
 

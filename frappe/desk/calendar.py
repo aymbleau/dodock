@@ -107,6 +107,7 @@ def get_events(
 	field_map: str,
 	filters: str | None = None,
 	fields: str | list[str] | None = None,
+	order_by: str | None = None,
 ):
 	start, end = getdate(start), get_datetime(end)
 
@@ -128,8 +129,8 @@ def get_events(
 			fields.append(f)
 
 	dt = frappe.qb.DocType(doctype)
-	start_field = functions.IfNull(dt[field_map.start], ValueWrapper("0001-01-01 00:00:00"))
-	end_field = functions.IfNull(dt[field_map.end], ValueWrapper("2199-12-31 00:00:00"))
+	start_field = functions.IfNull(dt[field_map.start], dt[field_map.end])
+	end_field = functions.IfNull(dt[field_map.end], dt[field_map.start])
 
 	recurring_filters = list(filters)
 
@@ -139,7 +140,7 @@ def get_events(
 		filters.append([doctype, "repeat_this_event", "!=", 1])
 
 	fields = list({field for field in fields if field})
-	events = frappe.get_list(doctype, fields=fields, filters=filters)
+	events = frappe.get_list(doctype, fields=fields, filters=filters, order_by=order_by)
 
 	if doc_meta.has_field("repeat_this_event") and doc_meta.has_field("repeat_till"):
 		recurring_filters += [

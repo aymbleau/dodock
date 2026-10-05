@@ -15,7 +15,7 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 		this.$value = $(
 			`<div class="attached-file flex" style="flex-direction: column; gap: 0.5rem;">
 				<div class="ellipsis">
-					<i class="uil uil-paperclip"></i>
+				${frappe.utils.icon("link", "sm")}
 					<a class="attached-file-link" target="_blank"></a>
 				</div>
 				<div class="flex" style="align-items: center">
@@ -53,7 +53,9 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 				me.frm.attachments.remove_attachment_by_filename(me.value, async () => {
 					await me.parse_validate_and_set_in_model(null);
 					me.refresh();
-					me.frm.doc.docstatus == 1 ? me.frm.save("Update") : me.frm.save();
+					if (!me.frm.is_new()) {
+						me.frm.doc.docstatus == 1 ? me.frm.save("Update") : me.frm.save();
+					}
 				});
 			} else {
 				me.dataurl = null;
@@ -189,7 +191,9 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 		if (this.frm) {
 			await this.parse_validate_and_set_in_model(attachment.file_url);
 			this.frm.attachments.update_attachment(attachment);
-			this.frm.doc.docstatus == 1 ? this.frm.save("Update") : this.frm.save();
+			if (!this.frm.is_new()) {
+				this.frm.doc.docstatus == 1 ? this.frm.save("Update") : this.frm.save();
+			}
 		}
 		this.set_value(attachment.file_url);
 	}

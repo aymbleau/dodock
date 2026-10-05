@@ -42,8 +42,8 @@ from frappe.model.utils import is_single_doctype
 from frappe.model.workflow import get_workflow_name
 from frappe.modules import load_doctype_module
 from frappe.utils import cached_property, cast, cint, cstr
-from frappe.utils.caching import request_cache
-from frappe.utils.data import add_to_date, get_datetime
+from frappe.utils.caching import site_cache
+from frappe.utils.data import add_to_date, get_currency_precision, get_datetime
 
 ListOrTuple = list | tuple
 SerializableTypes = str | int | float | datetime
@@ -310,6 +310,13 @@ class Meta(Document):
 			return str(DEFAULT_FIELD_LABELS[fieldname])
 
 		return "No Label"
+
+	def get_translated_label(self, fieldname):
+		"""Return the translated label of the given fieldname."""
+		if fieldname in DEFAULT_FIELD_LABELS:
+			return str(DEFAULT_FIELD_LABELS[fieldname])
+
+		return _(self.get_label(fieldname), context=self.name)
 
 	def get_options(self, fieldname):
 		return self.get_field(fieldname).options
@@ -922,10 +929,11 @@ def get_field_precision(df, doc=None, currency=None):
 		precision = cint(df.precision)
 
 	elif df.fieldtype == "Currency":
-		currency_precision = frappe.db.get_default("currency_precision")
-		if currency_precision is not None and currency_precision != "":  # @dokos
-			precision = cint(currency_precision)
+		currency_precision = get_currency_precision()
+		if currency_precision is not None:
+			precision = currency_precision
 		else:
+			# @dokos: an unset Currency Precision falls back to Float Precision before the currency format
 			float_precision = frappe.db.get_default("float_precision")
 			if float_precision is not None and float_precision != "":  # @dokos
 				precision = cint(float_precision)

@@ -1,10 +1,26 @@
 frappe.provide("frappe.data_import");
 
+function is_insert_import_type(import_type) {
+	return import_type === "Insert New Records";
+}
+
+function is_update_import_type(import_type) {
+	return import_type === "Update Existing Records" || import_type === "Insert or Update Records";
+}
+
 frappe.data_import.DataExporter = class DataExporter {
-	constructor(doctype, exporting_for, filetype = "CSV", hide_blank_template = false) {
+	constructor(
+		doctype,
+		exporting_for,
+		filetype = "CSV",
+		hide_blank_template = false,
+		provider_schema = null
+	) {
 		this.doctype = doctype;
 		this.exporting_for = exporting_for;
 		this.hide_blank_template = hide_blank_template;
+		// {fields, child_tables}; when set, the picker reads it instead of DocType meta.
+		this.provider_schema = provider_schema || null;
 		frappe.model.with_doctype(doctype, () => {
 			this.make_dialog(filetype);
 		});
@@ -49,7 +65,7 @@ frappe.data_import.DataExporter = class DataExporter {
 							  ]
 					),
 					default:
-						this.exporting_for === "Insert New Records" && !this.hide_blank_template
+						is_insert_import_type(this.exporting_for) && !this.hide_blank_template
 							? "blank_template"
 							: "all",
 					change: () => {
@@ -68,34 +84,15 @@ frappe.data_import.DataExporter = class DataExporter {
 					fieldtype: "HTML",
 					fieldname: "select_all_buttons",
 				},
-				{
-					label: __(this.doctype),
-					fieldname: this.doctype,
+				...this.get_field_source().groups.map((group) => ({
+					label: group.label,
+					fieldname: group.fieldname,
 					fieldtype: "MultiCheck",
 					columns: 2,
 					on_change: () => this.update_primary_action(),
-					options: this.get_multicheck_options(this.doctype),
+					options: this.get_multicheck_options(group),
 					sort_options: false,
-				},
-				...frappe.meta.get_table_fields(this.doctype).map((df) => {
-					let doctype = df.options;
-					let child_fieldname = df.fieldname;
-					let label = df.reqd
-						? // prettier-ignore
-						  __('{0} ({1}) (1 row mandatory)', [__(df.label || df.fieldname, null, df.parent), __(doctype)])
-						: __("{0} ({1})", [
-								__(df.label || df.fieldname, null, df.parent),
-								__(doctype),
-						  ]);
-					return {
-						label,
-						fieldname: child_fieldname,
-						fieldtype: "MultiCheck",
-						columns: 2,
-						on_change: () => this.update_primary_action(),
-						options: this.get_multicheck_options(doctype, child_fieldname),
-					};
-				}),
+				})),
 			],
 			primary_action_label: __("Export"),
 			primary_action: (values) => this.export_records(values),
@@ -151,7 +148,7 @@ frappe.data_import.DataExporter = class DataExporter {
 	}
 
 	make_select_all_buttons() {
-		let for_insert = this.exporting_for === "Insert New Records";
+		let for_insert = is_insert_import_type(this.exporting_for);
 		let section_title = for_insert
 			? __("Select Fields To Insert")
 			: __("Select Fields To Update");
@@ -182,11 +179,15 @@ frappe.data_import.DataExporter = class DataExporter {
 	}
 
 	select_mandatory() {
-		let mandatory_table_fields = frappe.meta
-			.get_table_fields(this.doctype)
-			.filter((df) => df.reqd)
-			.map((df) => df.fieldname);
-		mandatory_table_fields.push(this.doctype);
+		let mandatory_table_fields = this.provider_schema
+			? // Provider mode: every group participates; per-option danger decides.
+			  this.get_field_source().groups.map((g) => g.fieldname)
+			: frappe.meta
+					.get_table_fields(this.doctype)
+					// an optional table can opt in, like a Contact's links, emails and phones
+					.filter((df) => df.reqd || df.in_import_template)
+					.map((df) => df.fieldname)
+					.concat(this.doctype);
 
 		let multicheck_fields = this.dialog.fields
 			.filter((df) => df.fieldtype === "MultiCheck")
@@ -207,8 +208,9 @@ frappe.data_import.DataExporter = class DataExporter {
 	}
 
 	unselect_all() {
-		let update_existing_records =
-			this.dialog.get_value("exporting_for") == "Update Existing Records";
+		let update_existing_records = is_update_import_type(
+			this.dialog.get_value("exporting_for")
+		);
 		this.dialog.$wrapper
 			.find(`:checkbox${update_existing_records ? ":not([data-unit=name])" : ""}`)
 			.prop("checked", false)
@@ -271,26 +273,71 @@ frappe.data_import.DataExporter = class DataExporter {
 		});
 	}
 
-	get_multicheck_options(doctype, child_fieldname = null) {
-		if (!this.column_map) {
-			this.column_map = get_columns_for_picker(this.doctype);
+	// Picker groups (parent + child tables) from provider or meta; cached.
+	get_field_source() {
+		if (this._field_source) return this._field_source;
+
+		let groups = [];
+		let columns = {};
+		if (this.provider_schema) {
+			let parent_fields = this.provider_schema.fields || [];
+			groups.push({
+				fieldname: this.doctype,
+				label: __(this.doctype),
+				doctype: parent_fields?.[0]?.parent || this.doctype,
+			});
+			columns[this.doctype] = parent_fields;
+			(this.provider_schema.child_tables || []).forEach((ct) => {
+				let child_fields = ct.fields || [];
+				groups.push({
+					fieldname: ct.fieldname,
+					label: __(ct.label || ct.fieldname),
+					doctype: child_fields?.[0]?.parent || null,
+				});
+				columns[ct.fieldname] = child_fields;
+			});
+		} else {
+			let column_map = get_columns_for_picker(this.doctype);
+			groups.push({
+				fieldname: this.doctype,
+				label: __(this.doctype),
+				doctype: this.doctype,
+			});
+			columns[this.doctype] = column_map[this.doctype];
+			frappe.meta.get_table_fields(this.doctype).forEach((df) => {
+				let cdt = df.options;
+				let label = df.reqd
+					? // prettier-ignore
+					  __('{0} ({1}) (1 row mandatory)', [__(df.label || df.fieldname, null, df.parent), __(cdt)])
+					: __("{0} ({1})", [__(df.label || df.fieldname, null, df.parent), __(cdt)]);
+				groups.push({ fieldname: df.fieldname, label, doctype: cdt });
+				columns[df.fieldname] = column_map[df.fieldname];
+			});
 		}
 
+		this._field_source = { groups, columns };
+		return this._field_source;
+	}
+
+	get_multicheck_options(group) {
+		let fields = this.get_field_source().columns[group.fieldname] || [];
+
 		let autoname_field = null;
-		let meta = frappe.get_meta(doctype);
-		if (meta.autoname && meta.autoname.startsWith("field:")) {
-			let fieldname = meta.autoname.slice("field:".length);
-			autoname_field = frappe.meta.get_field(doctype, fieldname);
+		let meta = group.doctype ? frappe.get_meta(group.doctype) : null;
+		if (meta && meta.autoname && meta.autoname.startsWith("field:")) {
+			autoname_field = frappe.meta.get_field(
+				group.doctype,
+				meta.autoname.slice("field:".length)
+			);
 		}
 		const hide_name_for_autoname =
-			this.exporting_for === "Insert New Records" &&
+			!!meta &&
+			is_insert_import_type(this.exporting_for) &&
 			!this.hide_blank_template &&
 			!["Prompt", "prompt"].includes(meta.autoname);
 
-		let fields = child_fieldname ? this.column_map[child_fieldname] : this.column_map[doctype];
-
 		let is_field_mandatory = (df) => {
-			if (df.reqd && this.exporting_for == "Insert New Records") {
+			if (df.reqd && is_insert_import_type(this.exporting_for)) {
 				return true;
 			}
 			if (autoname_field && df.fieldname == autoname_field.fieldname) {
@@ -303,7 +350,7 @@ frappe.data_import.DataExporter = class DataExporter {
 		};
 
 		let is_field_depends_on = (df) => {
-			if (df.depends_on && this.exporting_for == "Insert New Records") {
+			if (df.depends_on && is_insert_import_type(this.exporting_for)) {
 				return true;
 			}
 			if (autoname_field && df.fieldname == autoname_field.fieldname) {
@@ -324,7 +371,7 @@ frappe.data_import.DataExporter = class DataExporter {
 		return fields
 			.filter((df) => {
 				if (
-					this.exporting_for === "Insert New Records" &&
+					is_insert_import_type(this.exporting_for) &&
 					(autoname_field || hide_name_for_autoname) &&
 					df.fieldname === "name"
 				) {

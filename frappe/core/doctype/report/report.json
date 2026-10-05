@@ -4,6 +4,7 @@
  "creation": "2013-03-09 15:45:57",
  "doctype": "DocType",
  "document_type": "System",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/concepts/rapport",
  "engine": "InnoDB",
  "field_order": [
   "report_name",
@@ -12,6 +13,7 @@
   "is_standard",
   "module",
   "restrict_to_domain",
+  "documentation_url",
   "column_break_4",
   "report_type",
   "default_letter_head",
@@ -80,6 +82,12 @@
    "in_standard_filter": 1,
    "label": "Module",
    "options": "Module Def"
+  },
+  {
+   "fieldname": "documentation_url",
+   "fieldtype": "Data",
+   "label": "Documentation URL",
+   "options": "URL"
   },
   {
    "default": "0",
@@ -269,7 +277,7 @@
    "label": "Snapshot Report"
   }
  ],
- "icon": "chart-column",
+ "icon": "sheet",
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],

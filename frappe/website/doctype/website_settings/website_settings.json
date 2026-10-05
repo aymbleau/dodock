@@ -9,6 +9,7 @@
  "creation": "2013-04-30 12:58:46",
  "doctype": "DocType",
  "document_type": "Other",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/site-web/parametres-site-web",
  "engine": "InnoDB",
  "field_order": [
   "home_tab",

@@ -130,13 +130,47 @@ export const useStore = defineStore("workflow-builder-store", () => {
 	}
 
 	function setup_breadcrumbs() {
-		let breadcrumbs = `
-			<li><a href="/desk/workflow">${__("Workflow")}</a></li>
-			<li><a href="/desk/workflow/${workflow_name.value}">${__(workflow_name.value)}</a></li>
-			<li class="disabled"><a href="#">${__("Workflow Builder")}</a></li>
-		`;
-		frappe.breadcrumbs.clear();
-		frappe.breadcrumbs.$breadcrumbs.append(breadcrumbs);
+		frappe.pages["workflow-builder"]?.page?.set_breadcrumbs([
+			{ label: __("Workflow"), href: "/desk/workflow" },
+			{
+				label: __(workflow_name.value),
+				href: `/desk/workflow/${encodeURIComponent(workflow_name.value)}`,
+			},
+			{ label: __("Workflow Builder") },
+		]);
+	}
+
+	async function update_is_submittable() {
+		if (!workflow_doc.value?.document_type) {
+			is_submittable.value = true;
+			return;
+		}
+		await frappe.model.with_doctype(workflow_doc.value.document_type);
+		is_submittable.value =
+			frappe.get_meta(workflow_doc.value.document_type)?.is_submittable || false;
+	}
+
+	function reset_non_submittable_states() {
+		if (is_submittable.value) return;
+
+		let has_affected_states = false;
+		workflow.value.elements.forEach((el) => {
+			if (el.type === "state" && el.data.doc_status && el.data.doc_status !== "Draft") {
+				has_affected_states = true;
+				el.data.doc_status = "Draft";
+			}
+		});
+
+		if (has_affected_states) {
+			frappe.msgprint({
+				title: __("Doc Status Reset"),
+				message: __(
+					"The <strong>Doc Status</strong> for all states has been reset to <strong>Draft</strong> because <strong>{0}</strong> is not submittable",
+					[workflow_doc.value.document_type]
+				),
+				indicator: "orange",
+			});
+		}
 	}
 
 	async function update_is_submittable() {

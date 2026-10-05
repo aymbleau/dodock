@@ -40,6 +40,7 @@ class UserPermissions:
 		self.can_get_report = []
 		self.can_import = []
 		self.can_export = []
+		self.can_export_owner_only = []
 		self.can_print = []
 		self.can_email = []
 		self.can_set_user_permissions = []
@@ -108,6 +109,8 @@ class UserPermissions:
 			for k in rights:
 				if not self.perm_map[dt].get(k):
 					self.perm_map[dt][k] = r.get(k)
+			if r.get("export") and not r.get("if_owner"):
+				self.perm_map[dt]["export_non_owner"] = True
 
 	def build_permissions(self):
 		"""build lists of what the user can read / write / create
@@ -160,7 +163,7 @@ class UserPermissions:
 			if p.get("read") or p.get("write") or p.get("create"):
 				if p.get("report"):
 					self.can_get_report.append(dt)
-				for key in ("import", "export", "print", "email", "set_user_permissions"):
+				for key in ("import", "print", "email"):
 					if p.get(key):
 						getattr(self, "can_" + key).append(dt)
 
@@ -174,6 +177,11 @@ class UserPermissions:
 							pass
 						else:
 							self.allow_modules.append(dtp.get("module"))
+
+				if p.get("export"):
+					self.can_export.append(dt)
+					if not p.get("export_non_owner"):
+						self.can_export_owner_only.append(dt)
 
 		self.can_write += self.can_create
 		self.can_write += self.in_create
@@ -194,6 +202,7 @@ class UserPermissions:
 				self.can_read.remove(dt)
 
 		if "System Manager" in self.get_roles():
+			self.can_export_owner_only = []
 			self.can_import += frappe.get_all("DocType", {"allow_import": 1}, pluck="name")
 			self.can_import += frappe.get_all(
 				"Property Setter",
@@ -236,6 +245,7 @@ class UserPermissions:
 				"expanded_desk_search",
 				"show_absolute_datetime_in_timeline",
 				"send_me_a_copy",
+				"send_read_receipt",
 				"user_type",
 				"default_workspace",
 				"onboarding_status",
@@ -277,6 +287,7 @@ class UserPermissions:
 			"can_search",
 			"in_create",
 			"can_export",
+			"can_export_owner_only",
 			"can_import",
 			"can_print",
 			"can_email",
@@ -284,7 +295,8 @@ class UserPermissions:
 		):
 			d[key] = list(set(getattr(self, key)))
 
-		d.all_reports = self.get_all_reports()
+		# not `all_reports`: `DeskViews` already puts the identical dict on `bootinfo` as
+		# `allowed_reports`, and shipping it twice cost ~47 KB of every boot payload.
 		return d
 
 	def get_all_reports(self):

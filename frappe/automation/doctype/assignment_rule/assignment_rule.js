@@ -39,6 +39,13 @@ frappe.ui.form.on("Assignment Rule", {
 			}[label];
 		};
 
+		let set_days = (e) => {
+			frm.clear_table("assignment_days");
+			const label = $(e.currentTarget).text().trim();
+			get_days(label).forEach((day) => frm.add_child("assignment_days", { day: day }));
+			frm.refresh_field("assignment_days");
+		};
+
 		labels.forEach((label) =>
 			frm.fields_dict["assignment_days"].grid.add_custom_button(
 				__(label),

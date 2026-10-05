@@ -8,6 +8,8 @@ frappe.setup = {
 	data: {},
 	utils: {},
 	domains: [],
+	// apps whose logos the intro shows; adjust it in a "before_load" handler
+	intro_apps: [],
 
 	on: function (event, fn) {
 		if (!frappe.setup.events[event]) {
@@ -50,18 +52,34 @@ frappe.pages["setup-wizard"].on_page_load = function (wrapper) {
 			freeze: true,
 			callback: function (r) {
 				frappe.setup.data.lang = r.message;
+				frappe.call({
+					method: "frappe.desk.page.setup_wizard.setup_wizard.load_user_details",
+					freeze: true,
+					callback: function (r) {
+						frappe.setup.data.full_name = r.message.full_name;
+						frappe.setup.data.email = r.message.email;
 
-				frappe.setup.run_event("before_load");
-				const wizard_settings = {
-					parent: wrapper,
-					slides: frappe.setup.slides,
-					slide_class: frappe.setup.SetupWizardSlide,
-					unidirectional: 1,
-					done_state: 1,
-				};
-				frappe.wizard = new frappe.setup.SetupWizard(wizard_settings);
-				frappe.setup.run_event("after_load");
-				frappe.wizard.show_slide(cint(frappe.get_route()[1]));
+						if (r.message.full_name) {
+							frappe.setup.data.first_name = r.message.full_name.split(" ")[0];
+						}
+
+						// apps opt into the intro with `setup_wizard_text` on their add_to_apps_screen entry
+						frappe.setup.intro_apps = (frappe.boot.apps_data?.apps || []).filter(
+							(app) => app.logo && app.setup_wizard_text
+						);
+						frappe.setup.run_event("before_load");
+						var wizard_settings = {
+							parent: wrapper,
+							slides: frappe.setup.slides,
+							slide_class: frappe.setup.SetupWizardSlide,
+							unidirectional: 1,
+							done_state: 1,
+						};
+						frappe.wizard = new frappe.setup.SetupWizard(wizard_settings);
+						frappe.setup.run_event("after_load");
+						frappe.wizard.show_slide(cint(frappe.get_route()[1]));
+					},
+				});
 			},
 		});
 	});
@@ -101,21 +119,104 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	make() {
+		// @dokos: the fork Slides engine renders its nav buttons from these texts
+		this.set_button_texts();
 		super.make();
 		this.$container.addClass("setup-wizard-slide with-form");
 		this.setup_keyboard_nav();
+		this.track_leaving();
+		this.make_intro();
+	}
+
+	make_intro() {
+		this.$container.hide();
+		this.step_shown_at = Date.now();
+
+		const apps = frappe.setup.intro_apps;
+		// one app speaks for itself; several share the generic line
+		const tagline =
+			apps.length === 1
+				? apps[0].setup_wizard_text
+				: __("Let's get your workspace ready. It only takes a few minutes.");
+
+		this.$intro =
+			$(`<div class="setup-intro flex flex-col items-center justify-center text-center">
+			<div class="flex gap-3 mb-8 ${apps.length ? "" : "hidden"}">
+				${apps.map((app) => `<img class="setup-intro__logo" src="${app.logo}" alt="">`).join("")}
+			</div>
+			<div class="setup-intro__hello grid text-12xl text-ink-gray-9" aria-hidden="true"></div>
+			<p class="setup-intro__tagline mt-2 mb-0 text-p-lg text-ink-gray-5"></p>
+		</div>`).appendTo(this.parent);
+		this.$intro.find(".setup-intro__tagline").text(tagline);
+
+		frappe.ui
+			.button({
+				label: __("Get Started"),
+				icon_right: "arrow-right",
+				variant: "solid",
+				size: "lg",
+				css_class: "setup-intro__start mt-6",
+				onclick: () => this.close_intro(),
+			})
+			.appendTo(this.$intro);
+
+		this.cycle_hello();
+		this.capture("viewed_setup_intro", {
+			apps: apps.map((app) => app.name),
+			browser_language: navigator.language,
+		});
+	}
+
+	cycle_hello() {
+		const $hello = this.$intro.find(".setup-intro__hello");
+
+		// start with the browser's language when we have a greeting for it
+		const browser_langs = navigator.languages || [navigator.language];
+		let index =
+			browser_langs
+				.map((code) => GREETINGS.findIndex(([lang]) => lang === code.split("-")[0]))
+				.find((i) => i >= 0) ?? 0;
+
+		const show = () => {
+			$hello.find(".is-current").removeClass("is-current").addClass("is-leaving");
+			const [code, greeting] = GREETINGS[index];
+			$(`<span class="is-current"></span>`)
+				.text(greeting)
+				.attr("lang", code)
+				.appendTo($hello);
+			setTimeout(() => $hello.find(".is-leaving").remove(), 400);
+			index = (index + 1) % GREETINGS.length;
+			this.hello_timer = setTimeout(show, 3000);
+		};
+
+		// let the logos settle before the first word
+		this.hello_timer = setTimeout(show, 400);
+	}
+
+	close_intro() {
+		this.capture("started_setup", { duration_seconds: this.seconds_on_step() });
+		this.step_shown_at = Date.now();
+		clearTimeout(this.hello_timer);
+		this.$intro.remove();
+		this.$intro = null;
+		this.$container.show();
+		this.$container.find(".form-control:visible").first().focus();
 	}
 
 	setup_keyboard_nav() {
-		$("body").on("keydown", this.handle_enter_press.bind(this));
+		this.on_enter_press = this.handle_enter_press.bind(this);
+		$("body").on("keydown", this.on_enter_press);
 	}
 
 	disable_keyboard_nav() {
-		$("body").off("keydown", this.handle_enter_press.bind(this));
+		$("body").off("keydown", this.on_enter_press);
 	}
 
 	handle_enter_press(e) {
-		if (e.which === frappe.ui.keyCode.ENTER) {
+		if (e.which === frappe.ui.keyCode.ENTER && this.$intro) {
+			this.close_intro();
+			e.preventDefault();
+		} else if (e.which === frappe.ui.keyCode.ENTER) {
 			let $target = $(e.target);
 			if ($target.hasClass("prev-btn") || $target.hasClass("next-btn")) {
 				$target.trigger("click");
@@ -123,7 +224,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 				// hitting enter on autocomplete field shouldn't trigger next slide.
 				if ($target.data().fieldtype == "Autocomplete") return;
 
-				this.container.find(".next-btn").trigger("click");
+				this.$container.find(".next-btn").trigger("click");
 				e.preventDefault();
 			}
 		}
@@ -138,25 +239,88 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	show_slide(id) {
+		if (id === this.slide_instances.length) {
+			return;
+		}
+		const from = this.current_id;
 		super.show_slide(id);
-		if (id != this.current_id) {
-			// current_id is now updated
-			frappe.set_route(this.page_name, cstr(this.current_id));
+		frappe.set_route(this.page_name, cstr(id));
+
+		if (this.current_id === from) return;
+		if (this.current_id === from + 1) {
+			this.capture_step_completed(from);
+		} else if (this.current_id < from && this.slide_instances[from]) {
+			this.capture("went_back_in_setup", {
+				from_step: this.slide_instances[from].name,
+				to_step: this.slide_instances[this.current_id].name,
+			});
+		}
+		this.step_shown_at = Date.now();
+	}
+
+	// Setup events are sent even when the user opts out of telemetry on the first
+	// slide: the opt-out applies once setup completes (see sync_telemetry_preference).
+	capture(event, properties) {
+		frappe.telemetry?.capture(event, "setup", properties);
+	}
+
+	capture_step_completed(index) {
+		this.capture("completed_setup_step", {
+			step: this.slide_instances[index].name,
+			step_number: index + 1,
+			total_steps: this.slide_instances.length,
+			duration_seconds: this.seconds_on_step(),
+		});
+	}
+
+	// time on the current slide, or on the intro while it is open
+	seconds_on_step() {
+		return this.step_shown_at ? Math.round((Date.now() - this.step_shown_at) / 1000) : null;
+	}
+
+	// Best effort: the event is lost if the page unloads before it is sent.
+	track_leaving() {
+		window.addEventListener("pagehide", () => {
+			if (this.setup_submitted) return;
+			this.capture("left_setup", {
+				step: this.$intro ? "intro" : this.current_slide?.name || "setup_failed",
+				duration_seconds: this.seconds_on_step(),
+			});
+		});
+	}
+
+	sync_telemetry_preference() {
+		// Apply the opt-out from the final committed values, not on each checkbox
+		// change, so toggling within a slide stays reversible — disable() is one-way.
+		// Server-side the preference lands only at wizard completion, so setup
+		// events (funnel, persona) are captured regardless of the choice.
+		if (frappe.telemetry?.enabled && !this.values.enable_telemetry) {
+			frappe.telemetry.disable();
 		}
 	}
 
+	// @dokos: translate the wizard nav buttons — upstream has no such method.
+	// Added in f6196bcfd3 ("fix: translations in setup wizard") for the FR market.
+	// Still called from refresh_slides(); do not drop it during telemetry refactors.
 	translate_buttons() {
+		this.set_button_texts();
+
+		this.set_button_label(this.$complete_btn, this.text_complete_btn);
+		this.set_button_label(this.$next_btn, this.text_next_btn);
+		this.set_button_label(this.$prev_btn, this.text_prev_btn);
+	}
+
+	set_button_texts() {
 		this.text_complete_btn = __("Complete Setup");
 		this.text_next_btn = __("Next");
 		this.text_prev_btn = __("Previous");
-
-		this.$complete_btn.text(this.text_complete_btn);
-		this.$next_btn.text(this.text_next_btn);
-		this.$prev_btn.text(this.text_prev_btn);
 	}
 
 	show_hide_prev_next(id) {
 		// NOTE: Do not override
+		// @dokos: the fork Slides engine already toggles next/complete and binds
+		// complete-btn → on_complete_click → action_on_complete. Re-binding it here (as
+		// upstream does) would post setup_complete twice.
 		super.show_hide_prev_next(id);
 	}
 
@@ -206,9 +370,13 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		this.in_refresh_slides = false;
 	}
 
-	on_complete() {
+	action_on_complete() {
+		// @dokos: the fork Slide has no set_values(); has_errors() is its validator
 		if (this.current_slide.has_errors()) return;
+		this.setup_submitted = true;
+		this.capture_step_completed(this.current_id);
 		this.update_values();
+		this.sync_telemetry_preference();
 		this.show_working_state();
 		this.disable_keyboard_nav();
 		this.listen_for_setup_stages();
@@ -220,7 +388,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 				if (r.message.status === "ok") {
 					this.post_setup_success();
 				} else if (r.message.status === "registered") {
-					this.update_setup_message(__("starting the setup..."));
+					this.update_setup_message(__("Getting started"));
 				} else if (r.message.fail !== undefined) {
 					this.abort_setup(r.message.fail);
 				}
@@ -230,7 +398,8 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	post_setup_success() {
-		this.set_setup_complete_message(__("Setup Complete"), __("Refreshing..."));
+		this.set_setup_load_percent(100);
+		this.update_setup_message(__("All set! Opening your workspace"));
 		if (frappe.setup.welcome_page) {
 			localStorage.setItem("session_last_route", frappe.setup.welcome_page);
 		}
@@ -246,28 +415,32 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	abort_setup(fail_msg) {
-		this.$working_state.find(".state-icon-container").html("");
+		this.$working_state.find(".state-icon-container").addClass("hidden");
 		if (!fail_msg) {
+			// @dokos: last_response is unset when the request itself failed
 			if (frappe.last_response?.setup_wizard_failure_message) {
 				fail_msg = frappe.last_response.setup_wizard_failure_message;
 			} else {
-				fail_msg = __("Failed to complete setup");
+				fail_msg = __("We couldn't finish setting things up");
 			}
 		}
 
-		this.update_setup_message(__("Could not start up:") + " " + fail_msg);
-
-		this.$working_state.find(".title").html(__("Setup failed"));
+		this.$working_state.find(".title").html(__("Something went wrong"));
+		this.$working_state.find(".setup-message").html(fail_msg);
 
 		this.$abort_btn.show();
+
+		// leaving from here counts as a drop-off, timed from the failure
+		this.setup_submitted = false;
+		this.step_shown_at = Date.now();
 	}
 
 	listen_for_setup_stages() {
 		frappe.realtime.on("setup_task", (data) => {
 			if (data.stage_status) {
-				// .html('Process '+ data.progress[0] + ' of ' + data.progress[1] + ': ' + data.stage_status);
 				this.update_setup_message(data.stage_status);
-				this.set_setup_load_percent(((data.progress[0] + 1) / data.progress[1]) * 100);
+				// the stage is starting, not done: the bar fills only when setup succeeds
+				this.set_setup_load_percent((data.progress[0] / data.progress[1]) * 100);
 			}
 			if (data.fail_msg) {
 				this.abort_setup(data.fail_msg);
@@ -279,7 +452,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	update_setup_message(message) {
-		this.$working_state.find(".setup-message").html(message);
+		this.get_setup_progress()?.set_label(message);
 	}
 
 	get_setup_slides_filtered_by_domain() {
@@ -306,8 +479,8 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		// frappe.set_route(this.page_name);
 
 		this.$working_state = this.get_message(
-			__("Setting up your system"),
-			__("Starting Dodock ...")
+			__("Setting things up"),
+			__("This can take a minute. Please keep this page open.")
 		).appendTo(this.parent);
 
 		this.set_setup_load_percent(0);
@@ -321,9 +494,12 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	attach_abort_button() {
-		this.$abort_btn = $(
-			`<button class='btn btn-secondary btn-xs btn-abort text-muted'>${__("Retry")}</button>`
-		);
+		this.$abort_btn = frappe.ui.button({
+			label: __("Try Again"),
+			icon_left: "rotate-ccw",
+			size: "md",
+			css_class: "btn-abort mt-4",
+		});
 		this.$working_state.find(".content").append(this.$abort_btn);
 
 		this.$abort_btn.on("click", () => {
@@ -335,57 +511,24 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	}
 
 	get_message(title, message = "") {
-		const loading_html = `<div class="progress-chart">
-			<div class="progress">
-				<div class="progress-bar"></div>
+		return $(`<div class="slides-wrapper container setup-wizard-slide setup-in-progress w-full max-w-lg ms-auto me-auto">
+			<div class="content">
+				<h1 class="slide-title title m-0 text-3xl-semibold text-ink-gray-9">${title}</h1>
+				<p class="setup-message mt-2 mb-0 text-p-sm text-ink-gray-5">${message}</p>
+				<div class="state-icon-container mt-8"></div>
 			</div>
-			<style>
-				@keyframes progress-bar-stripes {
-					50% { opacity: .3; }
-				}
-				.progress-chart--pending .progress {
-					--a: var(--primary);
-					background: var(--a);
-					animation: progress-bar-stripes 3s linear infinite;
-				}
-				@media not (prefers-reduced-motion: reduce) {
-					@keyframes progress-bar-stripes {
-						to { transform: translateX(37px); }
-					}
-					.progress-chart--pending {
-						overflow: hidden;
-						border-radius: var(--border-radius);
-					}
-					.progress-chart--pending .progress {
-						margin-left: -37px;
-						--b: rgba(255, 255, 255, 0.3);
-						background-image: repeating-linear-gradient(65deg, var(--a) 0px, var(--b) 1px, var(--b) 8px, var(--a) 9px, var(--a) 17px);
-						animation-duration: 0.8s;
-					}
-				}
-			</style>
-		</div>`;
-
-		return $(`<div class="mx-auto slides-default-style slides-wrapper setup-wizard-slide setup-in-progress">
-			<div class="content text-center">
-				<h1 class="slide-title title">${title}</h1>
-				<div class="state-icon-container">${loading_html}</div>
-				<p class="setup-message text-muted">${message}</p>
-			</div>
-		</div>`);
+		</div>`)
+			.find(".state-icon-container")
+			.append(frappe.ui.progress({ size: "md", label: __("Getting started") }))
+			.end();
 	}
 
-	set_setup_complete_message(title, message) {
-		this.$working_state.find(".title").html(title);
-		this.$working_state.find(".setup-message").html(message);
-		this.set_setup_load_percent(100);
+	get_setup_progress() {
+		return this.$working_state.find(".es-progress").data("es-progress");
 	}
 
 	set_setup_load_percent(percent) {
-		this.$working_state
-			.find(".progress-chart")
-			.toggleClass("progress-chart--pending", percent <= 0);
-		this.$working_state.find(".progress-bar").css({ width: percent + "%" });
+		this.get_setup_progress()?.set_value(percent);
 	}
 };
 
@@ -393,6 +536,7 @@ frappe.setup.SetupWizardSlide = class SetupWizardSlide extends frappe.ui.Slide {
 	make() {
 		super.make();
 		this.set_init_values();
+		this.check_reqd_fields();
 	}
 
 	set_init_values() {
@@ -415,12 +559,16 @@ frappe.setup.get_slide_settings = () => [
 	{
 		// Welcome (language) slide
 		name: "welcome",
-		title: __("Welcome"),
+		title: () =>
+			frappe.setup.data.first_name
+				? __("Hi {0}, let's get the basics right", [frappe.setup.data.first_name])
+				: __("Let's get the basics right"),
+		help: __("These set how dates, numbers and money look across the app."),
 
 		fields: [
 			{
 				fieldname: "language",
-				label: __("Your Language"),
+				label: __("Language"),
 				fieldtype: "Autocomplete",
 				placeholder: __("Select Language"),
 				default: "", // autodetect
@@ -428,7 +576,7 @@ frappe.setup.get_slide_settings = () => [
 			},
 			{
 				fieldname: "country",
-				label: __("Your Country"),
+				label: __("Country"),
 				fieldtype: "Autocomplete",
 				placeholder: __("Select Country"),
 				reqd: 1,
@@ -450,6 +598,13 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
+			// {
+			// 	fieldname: "enable_telemetry", // @dokos: no telemetry opt-in in Dokos
+			// 	label: __("Share usage data to help us improve"),
+			// 	fieldtype: "Check",
+			// 	default: cint(frappe.telemetry.can_enable()),
+			// 	depends_on: "eval:frappe.telemetry.can_enable()",
+			// },
 		],
 
 		onload: function (slide) {
@@ -472,7 +627,7 @@ frappe.setup.get_slide_settings = () => [
 				let session_language =
 					current_selection ||
 					frappe.setup.utils.get_language_name_from_code(
-						frappe.boot.lang || navigator.language
+						frappe.setup.utils.get_browser_language() || frappe.boot.lang
 					) ||
 					"English";
 				let language_field = slide.get_field("language");
@@ -496,8 +651,8 @@ frappe.setup.get_slide_settings = () => [
 	{
 		// Profile slide
 		name: "user",
-		title: __("Let's set up your account"),
-		icon: "fa fa-user",
+		title: __("Create your account"),
+		help: __("You'll use these details to sign in."),
 		fields: [
 			{
 				fieldname: "full_name",
@@ -507,7 +662,7 @@ frappe.setup.get_slide_settings = () => [
 			},
 			{
 				fieldname: "email",
-				label: __("{0} ({1})", [__("Email Address"), __("Will be your login ID")]),
+				label: __("Email"),
 				fieldtype: "Data",
 				options: "Email",
 			},
@@ -536,22 +691,19 @@ frappe.setup.get_slide_settings = () => [
 				slide.form.fields_dict.email.df.read_only = 1;
 				slide.form.fields_dict.email.refresh();
 			} else {
-				slide.form.fields_dict.email.df.reqd = 1;
-				slide.form.fields_dict.email.refresh();
 				if (!frappe.boot.is_fc_site) slide.form.fields_dict.password.df.reqd = 1;
 				slide.form.fields_dict.password.refresh();
-
-				frappe.setup.utils.load_user_details(slide, this.setup_fields);
-			}
-		},
-
-		setup_fields: function (slide) {
-			if (frappe.setup.data.full_name) {
-				slide.form.fields_dict.full_name.set_input(frappe.setup.data.full_name);
-			}
-			if (frappe.setup.data.email) {
-				let email = frappe.setup.data.email;
-				slide.form.fields_dict.email.set_input(email);
+				if (frappe.setup.data.full_name) {
+					slide.form.fields_dict.full_name.set_input(frappe.setup.data.full_name);
+					slide.form.fields_dict.full_name.df.read_only = 1;
+					slide.form.fields_dict.full_name.refresh();
+				}
+				if (frappe.setup.data.email) {
+					slide.form.fields_dict.email.set_input(frappe.setup.data.email);
+					slide.form.fields_dict.email.df.read_only = 1;
+				}
+				slide.form.fields_dict.email.df.reqd = 1;
+				slide.form.fields_dict.email.refresh();
 			}
 		},
 	},
@@ -696,6 +848,15 @@ frappe.setup.utils = {
 		return frappe.setup.data.lang.codes_to_names[language_code] || "English";
 	},
 
+	// code of the first browser language this site has translations for
+	get_browser_language: function () {
+		const codes_to_names = frappe.setup.data.lang.codes_to_names;
+		for (const code of navigator.languages || [navigator.language]) {
+			const match = [code, code.split("-")[0]].find((c) => codes_to_names[c]);
+			if (match) return match;
+		}
+	},
+
 	bind_region_events: function (slide) {
 		/*
 			Bind a slide's country, timezone and currency fields
@@ -770,3 +931,28 @@ function guess_country(country_info) {
 		console.log("Could not guess country", e);
 	}
 }
+
+// [language code, "Hello"] for the setup intro. Not translated on
+// purpose: each greeting is in its own language. Main world languages, weighted
+// towards where our users are.
+const GREETINGS = [
+	["en", "Hello"],
+	["ar", "مرحبا"],
+	["hi", "नमस्ते"],
+	["zh", "你好"],
+	["sw", "Habari"],
+	["de", "Hallo"],
+	["fr", "Bonjour"],
+	["es", "Hola"],
+	["pt", "Olá"],
+	["bn", "নমস্কার"],
+	["ja", "こんにちは"],
+	["ru", "Привет"],
+	["ur", "السلام علیکم"],
+	["id", "Halo"],
+	["tr", "Merhaba"],
+	["fa", "سلام"],
+	["ta", "வணக்கம்"],
+	["ko", "안녕하세요"],
+	["ki", "Wĩ mwega"],
+];

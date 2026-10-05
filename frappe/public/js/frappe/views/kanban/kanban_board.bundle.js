@@ -559,7 +559,8 @@ if (frappe.views.KanbanView) {
 				});
 				if (structure_matches) {
 					$existing.each(function (i) {
-						apply_column_indicator($(this), columns[i].indicator || "gray");
+						// @dokos: beige, not upstream's gray — see map_kanban_board_columns().
+						apply_column_indicator($(this), columns[i].indicator || "beige");
 					});
 					return;
 				}
@@ -1707,7 +1708,9 @@ if (frappe.views.KanbanView) {
 	/** Update column background and badge theme without rebuilding cards. */
 	function apply_column_indicator($column, indicator) {
 		if (!$column?.length) return;
-		const theme = frappe.scrub(indicator || "gray", "-");
+		// @dokos: beige is the fork's default column indicator (origin d3260d1bf0); upstream's
+		// "gray" would also pre-empt the `|| "beige"` fallbacks in map_kanban_board_columns().
+		const theme = frappe.scrub(indicator || "beige", "-");
 		$column.css("background-color", `var(--bg-${theme})`);
 		$column.find(".kanban-column-header .es-badge").attr("data-theme", theme);
 	}

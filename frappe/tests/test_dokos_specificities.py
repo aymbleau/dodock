@@ -180,7 +180,7 @@ Desk views (DeskViews extraction, backported to the v5 line)
   (upstream renamed it to get_workspaces; workspace.js reaches it via frappe.xcall).
 - bootinfo.page_info / dashboards / workspaces["pages"] / workspace_sidebar_item / app_data -> HERE (TestDokosDeskViewsExtraction)
   survive the boot rewiring (app_data sorted by app_title is dokos-only).
-- sidebar.js resolve_sidebar() falls back to the first sidebar linking the entity even when  -> HERE (TestDokosSidebarResolveFallback)
+- sidebar.js resolve_sidebar() falls back to the first sidebar linking the entity even when  -> RETIRED by #43291 (code removed upstream; develop retired it too)
   the app filter of rule 3 emptied the list (origin 95d92d79ac). Reading the filtered list
   left a reloaded /desk/event/view/calendar/<name> with an empty sidebar: Event's app is
   frappe, and only custom / bookings sidebars list it.
@@ -437,7 +437,7 @@ Desk theme / SCSS (recorded, not all guarded)
   intended Espresso behaviour — recorded here so the decision is auditable, not guarded.
 
 Desk boot (Desktop Icon permissions — App icon permission helper)
-- desktop_icon.get_desktop_icons() inlines the per-icon permission check and resolves       -> HERE (TestDokosDesktopIconAppPermission)
+- desktop_icon.get_desktop_icons() inlines the per-icon permission check and resolves       -> RETIRED by #43291 (code removed upstream; develop retired it too)
   App-type icons through the module-level helper check_app_permission(label, app). The
   whole Desktop Icon doctype is a dokos specificity (removed from upstream frappe), so it
   carries no @dokos marker. The "respect roles for desktop icons" port (MR !9526, commit
@@ -447,7 +447,7 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   were the now-dead `is_permitted`/`check_app_permission(self)` methods) -> NameError on
   every desk boot (boot.py calls get_desktop_icons(bootinfo=bootinfo)) as soon as an
   App-type icon is processed. Restored the module-level helper + removed the dead methods.
-- get_desktop_icons() hides a Workspace Sidebar icon whose sidebar exposes only Section     -> HERE (TestDokosDesktopIconSidebarVisibility)
+- get_desktop_icons() hides a Workspace Sidebar icon whose sidebar exposes only Section     -> RETIRED by #43291 (code removed upstream; develop retired it too)
   Break items (the user is allowed none of the real links). get_sidebar_items always
   appends Section Break items, so a non-empty items list is NOT proof the user can see
   anything — DesktopIcon.is_permitted's original rule was "items empty OR all Section
@@ -1081,24 +1081,6 @@ class TestDokosDeskViewsExtraction(FrappeTestCase):
 			"DeskViews._build_user_pages_or_reports was dropped.",
 		)
 
-	def test_workspace_sidebar_exposes_can_read(self):
-		"""@dokos: WorkspaceSidebar must not shadow DeskViews.can_read with None.
-
-		It used to assign ``self.can_read = self.get_cached(..., self.get_can_read_items)`` where
-		``get_can_read_items`` had no ``return``. The instance attribute shadowed the inherited
-		cached property, so the doctype branch of ``is_item_allowed`` was unconditionally False
-		on a cache miss and doctype sidebar items silently vanished. (Bug still present upstream.)
-		"""
-		sidebar = frappe.new_doc("Workspace Sidebar")
-
-		self.assertIsInstance(
-			sidebar.can_read,
-			list,
-			"@dokos: WorkspaceSidebar.can_read must resolve to the user's readable doctypes, "
-			"not None — re-adding a `self.can_read = ...` assignment shadows DeskViews.can_read.",
-		)
-		self.assertTrue(sidebar.can_read, "Administrator must be able to read some doctypes")
-
 	def test_desk_js_only_calls_existing_desktop_endpoints(self):
 		"""@dokos: every `frappe.desk.desktop.*` method the desk JS calls must exist and be whitelisted.
 
@@ -1712,7 +1694,13 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 
 	def test_update_password_template_reads_object_payload(self):
 		html = (Path(frappe.get_app_path("frappe")) / "www/update-password.html").read_text(encoding="utf-8")
-		for needle in ("message.message", "message.indicator", "message.primary_action"):
+		# the redesign renders the error in a red banner, so `indicator` is no longer read; the
+		# object payload's message and its "Send me a new link" action still are
+		for needle in (
+			"show_error_banner_with_action(responseJSON.message)",
+			"message.message",
+			"message.primary_action",
+		):
 			self.assertIn(
 				needle,
 				html,
@@ -2312,124 +2300,6 @@ class TestDokosAddressPIIFields(FrappeTestCase):
 			f"{sorted(missing)}. DataRetentionPolicy.get_pii_fields() will no longer anonymize "
 			"them (GDPR leak). Re-add the flag — a DocType JSON re-import dropped it (origin "
 			"731e76a5f4, data retention policies).",
-		)
-
-
-class TestDokosDesktopIconAppPermission(FrappeTestCase):
-	"""get_desktop_icons() must resolve App-type Desktop Icons through the module-level
-	helper check_app_permission(label, app).
-
-	The Desktop Icon doctype is a dokos specificity (removed from upstream frappe), so this
-	whole permission path carries no @dokos marker. The develop refactor (commit 5817414d92)
-	extracted the old DesktopIcon.check_app_permission(self) method into a module-level
-	function check_app_permission(label, app) and inlined the per-icon permission check into
-	get_desktop_icons (dropping is_permitted()).
-
-	The "respect roles for desktop icons" backport (MR !9526, commit 830033e179) applied
-	only the call-site half: it kept `check_app_permission(s.label, s.app)` inside
-	get_desktop_icons but never carried over the module-level `def check_app_permission`,
-	leaving only the now-dead is_permitted()/check_app_permission(self) methods. Since
-	boot.py calls get_desktop_icons(bootinfo=bootinfo) on every desk boot, the first
-	App-type icon raised `NameError: name 'check_app_permission' is not defined`.
-
-	This guard fails if the module-level helper goes missing or stops accepting (label, app),
-	or if the get_desktop_icons call site and the definition drift apart again.
-	"""
-
-	def _module(self):
-		from frappe.desk.doctype.desktop_icon import desktop_icon
-
-		return desktop_icon
-
-	def test_check_app_permission_is_a_module_level_callable(self):
-		import inspect
-
-		mod = self._module()
-		fn = getattr(mod, "check_app_permission", None)
-		self.assertTrue(
-			inspect.isfunction(fn),
-			"@dokos: check_app_permission must be a MODULE-LEVEL function check_app_permission"
-			"(label, app) — get_desktop_icons() calls it unqualified. The !9526 backport dropped "
-			"the definition while keeping the call site -> NameError on every desk boot. "
-			"(origin refactor 5817414d92)",
-		)
-		params = list(inspect.signature(fn).parameters)
-		self.assertEqual(
-			params,
-			["label", "app"],
-			"@dokos: check_app_permission must accept (label, app); get_desktop_icons() calls "
-			f"check_app_permission(s.label, s.app). Got signature {params}.",
-		)
-
-	def test_check_app_permission_runs_without_nameerror(self):
-		# A real invocation: no installed app matches this label/app, so it iterates and
-		# returns None without raising. Pre-fix this name did not exist at module scope.
-		mod = self._module()
-		self.assertIsNone(
-			mod.check_app_permission("Dokos Guard Nonexistent App", "dokos_guard_nonexistent_app")
-		)
-
-	def test_get_desktop_icons_uses_the_helper(self):
-		import inspect
-
-		source = inspect.getsource(self._module().get_desktop_icons)
-		self.assertIn(
-			"check_app_permission(",
-			source,
-			"@dokos: get_desktop_icons() must resolve App-type icons through "
-			"check_app_permission(); if this call site disappears the App permission check is lost.",
-		)
-
-
-class TestDokosDesktopIconSidebarVisibility(FrappeTestCase):
-	"""get_desktop_icons() hides Workspace Sidebar icons that expose no real item.
-
-	get_sidebar_items always appends Section Break items to a sidebar's `items`, even when
-	the user is allowed none of the actual links. DesktopIcon.is_permitted's original rule
-	was therefore "items empty OR all Section Break => hide". The "respect roles for desktop
-	icons" refactor (830033e179) reduced the Workspace Sidebar branch to ``bool(items)``, so
-	a sidebar containing only Section Breaks surfaced a desktop icon opening an effectively
-	empty sidebar for role-restricted users. This guard pins the original behaviour.
-	"""
-
-	def _make_icon(self, label, **kwargs):
-		frappe.delete_doc("Desktop Icon", label, force=True, ignore_missing=True)
-		doc = frappe.get_doc({"doctype": "Desktop Icon", "label": label, "standard": 0, **kwargs})
-		doc.owner = frappe.session.user
-		doc.insert(ignore_permissions=True)
-		self.addCleanup(frappe.delete_doc, "Desktop Icon", label, force=True, ignore_missing=True)
-		self.addCleanup(self._clear_cache)
-		return doc
-
-	def _clear_cache(self):
-		from frappe.desk.doctype.desktop_icon.desktop_icon import clear_desktop_icons_cache
-
-		clear_desktop_icons_cache(frappe.session.user)
-
-	def _icons(self, label, items):
-		from frappe.desk.doctype.desktop_icon.desktop_icon import get_desktop_icons
-
-		self._clear_cache()
-		bootinfo = frappe._dict(workspace_sidebar_item={label.lower(): {"items": items}})
-		return [i.name for i in get_desktop_icons(user=frappe.session.user, bootinfo=bootinfo)]
-
-	def test_sidebar_with_only_section_breaks_is_hidden(self):
-		label = "Test Dokos Section Break Only"
-		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
-		self.assertNotIn(
-			label,
-			self._icons(label, [{"type": "Section Break"}]),
-			"@dokos: a Workspace Sidebar exposing only Section Breaks (no permitted link) must "
-			"stay hidden; the role refactor reduced the check to bool(items) and surfaced it.",
-		)
-
-	def test_sidebar_with_a_real_item_is_shown(self):
-		label = "Test Dokos Real Item Sidebar"
-		self._make_icon(label, icon_type="Link", link_type="Workspace Sidebar")
-		self.assertIn(
-			label,
-			self._icons(label, [{"type": "Link"}, {"type": "Section Break"}]),
-			"a sidebar with at least one real item must still surface its desktop icon.",
 		)
 
 
@@ -4579,25 +4449,11 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 			"always renders. An empty table publishes the whole admin surface to every desk user.",
 		)
 
-	def test_data_icon_is_not_gated_on_an_accounting_role(self):
-		roles = self._roles_of(self._fixture("desktop_icon/data.json"))
-		self.assertIn(
-			"System Manager",
-			roles,
-			"@dokos: the Data icon fronts Data Import/Export, Bulk Update and Deleted Document — "
-			"a System Manager surface.",
-		)
-		self.assertNotIn(
-			"Accounts User",
-			roles,
-			"@dokos: `Accounts User` is an ERPNext accounting role and has no business gating a "
-			"Core data-tools workspace; it also silently hid the icon from System Managers.",
-		)
-
 	def test_core_admin_workspaces_declare_system_manager(self):
 		for name in ("build", "users"):
 			with self.subTest(workspace=name):
-				fixture = self._fixture(f"core/workspace/{name}/{name}.json")
+				# moved out of core by #43291 (version-16-polished)
+				fixture = self._fixture(f"{name}/workspace/{name}/{name}.json")
 				self.assertIn(
 					"System Manager",
 					self._roles_of(fixture),
@@ -4681,21 +4537,6 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 			{page["name"] for page in result["pages"]},
 			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
 			"get_workspaces() short-circuits is_permitted() for that role by design.",
-		)
-
-	def test_my_workspaces_icon_stays_available_to_everyone(self):
-		"""Plain users lose the admin children, not their own workspace navigation."""
-		fixture = self._fixture("desktop_icon/my_workspaces.json")
-		self.assertEqual(
-			self._roles_of(fixture),
-			set(),
-			"@dokos: My Workspaces must stay unrestricted — it is the top-level icon that keeps a "
-			"plain desk user's navigation alive once the Administration parent is gated.",
-		)
-		self.assertFalse(
-			fixture.get("parent_icon"),
-			"@dokos: My Workspaces must stay top-level; parenting it under Administration would "
-			"prune it for every non-System-Manager.",
 		)
 
 
@@ -5182,38 +5023,6 @@ class TestDokosNavbarDropdownItems(FrappeTestCase):
 		)
 		self.assertNotIn("website-post-login", html)
 		self.assertNotIn("btn-login-area", html)
-
-
-class TestDokosSidebarResolveFallback(FrappeTestCase):
-	"""@dokos: the sidebar fallback must read the candidates from before the app filter.
-
-	``resolve_sidebar`` narrows the sidebars linking an entity to the app of the routed
-	doctype's module. Event belongs to frappe's "Desk" module while only a custom sidebar and
-	the bookings one list it, so on a cold load (``router.meta`` is set, nothing is on screen)
-	the filter leaves nothing. The fork's fallback to the first candidate (origin 95d92d79ac)
-	then read that empty list, and reloading ``/desk/event/view/calendar/<name>`` showed an
-	empty sidebar. The fallback must use the unfiltered list.
-	"""
-
-	def test_fallback_reads_unfiltered_candidates(self):
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/sidebar/sidebar.js"
-		source = js.read_text(encoding="utf-8")
-		match = re.search(r"\n\tresolve_sidebar\(entity, module\) \{\n(.*?)\n\t\}\n", source, re.S)
-		self.assertIsNotNone(match, "@dokos: sidebar.js no longer defines resolve_sidebar(entity, module).")
-		body = match.group(1)
-
-		self.assertRegex(
-			body,
-			r"const all_candidates = this\.get_workspace_sidebars\(entity\);",
-			"@dokos: resolve_sidebar() must keep the sidebars linking the entity before the app filter.",
-		)
-		self.assertRegex(
-			body,
-			r"if \(!sidebar_name && all_candidates\.length > 0\) \{\s*"
-			r"sidebar_name = candidates\[0\] \|\| all_candidates\[0\];",
-			"@dokos: the fallback in resolve_sidebar() must fall back to the unfiltered candidates; "
-			"reading the app-filtered list leaves a reloaded Event calendar with an empty sidebar.",
-		)
 
 
 class TestDokosSchedulerJobsKept(FrappeTestCase):

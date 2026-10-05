@@ -8,7 +8,7 @@
  "docstatus": 0,
  "doctype": "DocType",
  "document_type": "",
- "documentation": "https://docs.frappe.io/erpnext/user/manual/en/bulk-update",
+ "documentation": "https://doc.dokos.io/dodock/fonctionnalites/outils/mise-a-jour-en-masse",
  "editable_grid": 1,
  "fields": [
   {

@@ -467,6 +467,12 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
   explicit non-lockout case: Workspace Manager keeps Build via the get_workspaces() bypass,
   and `My Workspaces` is a top-level icon so plain users keep their own navigation.
 
+- The desktop launcher's user menu opens from a <button class="desktop-avatar"> with an        -> HERE (TestDokosDesktopAvatarButton)
+  aria-label, not a bare <div> (backport of upstream "feat: user menu made accessible",           + inline @dokos in
+  49048a8f2a6). version-16-hotfix lacks it, so a hotfix port that resolves desktop.html to         desk/page/desktop/desktop.html
+  upstream's side drops keyboard access to the user menu. Origin: the Desktop Icons grid port
+  (PR #43811, dokos/dodock!11449).
+
 Desk workspace view (workspace.js — reconciled against frappe version-16)
 - workspace.js carries fork deltas over version-16. Backend invariants guarded HERE; the         -> HERE (TestDokosWorkspaceCustomizations)
   JS-only behaviour is guarded by inline `// @dokos` markers (a bench unit test cannot drive         + inline // @dokos in
@@ -839,6 +845,28 @@ class TestDokosInteractionComposer(FrappeTestCase):
 			"@dokos marker for the 'Add Attachment' button styling was dropped — "
 			"the next refactor will silently remove the customization.",
 		)
+
+
+class TestDokosDesktopAvatarButton(FrappeTestCase):
+	"""The desktop launcher's user menu stays a labelled <button>, reachable by keyboard.
+
+	version-16-hotfix still ships ``<div class="desktop-avatar">``; the Desktop Icons grid
+	port (PR #43811) resolved desktop.html to upstream's side and reverted the backported
+	accessible button (49048a8f2a6, "feat: user menu made accessible").
+	"""
+
+	def test_avatar_is_a_labelled_button(self):
+		html = Path(frappe.get_app_path("frappe")) / "desk/page/desktop/desktop.html"
+		source = html.read_text(encoding="utf-8")
+
+		self.assertRegex(
+			source,
+			r'<button class="desktop-avatar[^"]*"[^>]*aria-label=',
+			"The desktop user menu must open from a <button> with an aria-label, "
+			"not a bare <div> (backport 49048a8f2a6).",
+		)
+		self.assertNotIn('<div class="desktop-avatar"', source)
+		self.assertIn("@dokos", source, "@dokos marker on the desktop avatar button was dropped.")
 
 
 class TestDokosFormatValueResilience(FrappeTestCase):

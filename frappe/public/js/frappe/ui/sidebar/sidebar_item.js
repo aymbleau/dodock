@@ -101,11 +101,11 @@ frappe.ui.sidebar_item.get_route = function (item, edit_mode = false, shell = nu
 				}
 			}
 			if (item.link_type == "DocType") {
-				args.doc_view = "List";
+				args.doc_view = args.doc_view || "List"; // @dokos: keep a doc_view set by route options
 				args.route_options = filters_json;
 			}
 		} else if (item.route_options && item.link_type == "DocType") {
-			args.doc_view = "List";
+			args.doc_view = args.doc_view || "List"; // @dokos: keep a doc_view set by route options
 			args.route_options = JSON.parse(item.route_options);
 		}
 		path = frappe.utils.generate_route(args);

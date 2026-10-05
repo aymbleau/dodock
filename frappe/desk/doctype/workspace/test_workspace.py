@@ -43,26 +43,6 @@ class TestWorkspace(IntegrationTestCase):
 	# 	else:
 	# 		self.assertEqual(len(cards), 1)
 
-	def test_role_restricted_non_public_workspace_visible_to_permitted_user(self):
-		"""Non-public workspace with roles should be visible to users with matching role."""
-		from frappe.desk.desktop import get_workspace_sidebar_items
-
-		workspace = frappe.new_doc("Workspace")
-		workspace.label = "Role Test Workspace"
-		workspace.title = "Role Test Workspace"
-		workspace.category = "Modules"
-		workspace.public = 0
-		workspace.module = "Desk"
-		workspace.append("roles", {"role": "System Manager"})
-		workspace.insert(ignore_if_duplicate=True)
-
-		try:
-			result = get_workspace_sidebar_items()
-			workspace_titles = [p.title for p in result["pages"]]
-			self.assertIn("Role Test Workspace", workspace_titles)
-		finally:
-			frappe.db.delete("Workspace", {"name": workspace.name})
-
 	def test_workspace_of_removed_module_does_not_break_boot(self):
 		"""A workspace left behind by a removed app must not take the whole desk boot down.
 
@@ -71,18 +51,18 @@ class TestWorkspace(IntegrationTestCase):
 		Module Def is gone, `Workspace.app` was never backfilled, and the module resolves to
 		no installed app.
 		"""
-		from frappe.desk.desktop import get_workspace_sidebar_items
+		from frappe.desk.desktop import get_workspaces
 
 		workspace = create_private_workspace("Orphan Module Workspace")
 
 		# bypass the Link validation on `module`: this is the on-disk state of a migrated site
 		frappe.db.set_value(
-			"Workspace", workspace.name, {"module": "Removed Module", "app": None}, update_modified=False
+			"Workspace", workspace.name, {"module": "Removed Module"}, update_modified=False
 		)
 		self.assertIsNone(frappe.local.module_app.get(frappe.scrub("Removed Module")))
 
 		try:
-			pages = get_workspace_sidebar_items()["pages"]
+			pages = get_workspaces()["pages"]
 			page = next(p for p in pages if p.name == workspace.name)
 			self.assertIsNone(page.app)
 		finally:
@@ -90,7 +70,7 @@ class TestWorkspace(IntegrationTestCase):
 
 	def test_workspace_pointing_at_deleted_report_does_not_break_boot(self):
 		"""Same failure class: a sidebar entry whose Report was deleted must be skipped."""
-		from frappe.desk.desktop import get_workspace_sidebar_items
+		from frappe.desk.desktop import get_workspaces
 
 		workspace = create_private_workspace("Deleted Report Workspace")
 
@@ -102,7 +82,7 @@ class TestWorkspace(IntegrationTestCase):
 		)
 
 		try:
-			pages = get_workspace_sidebar_items()["pages"]
+			pages = get_workspaces()["pages"]
 			page = next(p for p in pages if p.name == workspace.name)
 			self.assertIsNone(page.get("report"))
 		finally:
@@ -340,6 +320,35 @@ class TestWorkspaceAccessLevels(IntegrationTestCase):
 			new_page(self.page("Test Inventing A Module", module="Test No Such Module At All"))
 
 		self.assertFalse(frappe.db.exists("Module Def", "Test No Such Module At All"))
+
+	def test_save_page_with_new_widgets_as_str(self):
+		"""save_page receives new_widgets as a JSON string."""
+		from frappe.desk.doctype.workspace.workspace import save_page
+
+		workspace = frappe.new_doc("Workspace")
+		workspace.label = "New Widget Test Workspace Str"
+		workspace.title = "New Widget Test Workspace Str"
+		workspace.public = 0
+		workspace.for_user = frappe.session.user
+		workspace.content = "[]"
+		workspace.insert()
+
+		blocks = json.dumps(
+			[{"id": "abcdef1234", "type": "shortcut", "data": {"shortcut_name": "ToDo", "col": 4}}]
+		)
+
+		try:
+			save_page(
+				name=workspace.name,
+				public=0,
+				new_widgets=json.dumps({"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}),
+				blocks=blocks,
+			)
+
+			saved = frappe.get_doc("Workspace", workspace.name)
+			self.assertEqual([shortcut.label for shortcut in saved.shortcuts], ["ToDo"])
+		finally:
+			frappe.db.delete("Workspace", {"name": workspace.name})
 
 
 def create_module(module_name):

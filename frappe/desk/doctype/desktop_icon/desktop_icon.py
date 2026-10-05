@@ -18,7 +18,11 @@ from frappe.desk.doctype.desktop_settings.desktop_settings import is_desktop_ico
 from frappe.model.document import Document
 from frappe.modules.export_file import strip_default_fields
 from frappe.modules.import_file import import_file_by_path
-from frappe.modules.utils import create_directory_on_app_path, get_app_level_files
+from frappe.modules.utils import (
+	create_directory_on_app_path,
+	get_app_level_directory_path,
+	get_app_level_files,
+)
 
 
 class DesktopIcon(Document):
@@ -321,6 +325,51 @@ def is_desk_link(link: str | None) -> bool:
 	return bool(link and DESK_LINK_PATTERN.match(link))
 
 
+def get_app_desktop_icon(app_name: str) -> str | None:
+	"""Return the name of the "App" type Desktop Icon for `app_name`, if it exists.
+
+	Found by `app`, not by `app_title`: apps ship their icon under labels of their own (frappe
+	ships "Framework" with the title "Frappe Framework").
+	"""
+	icons = frappe.get_all(
+		"Desktop Icon",
+		filters={"icon_type": "App", "app": app_name},
+		order_by="creation asc, name asc",
+		pluck="name",
+	)
+	if not icons:
+		return None
+
+	# @dokos: an app can ship more than one App icon (afpa ships "AFPA" and "AFPA Admin"). The one
+	# labelled with `app_title` is the app's own; otherwise the oldest, rather than whichever row the
+	# database happens to return first.
+	app_title = (frappe.get_hooks("app_title", app_name=app_name) or [None])[0]
+	return app_title if app_title in icons else icons[0]
+
+
+# `/app` is the old name for `/desk`, and App icons are still shipped with either.
+DESK_LINK_PATTERN = re.compile(r"^/(desk|app)(/.*)?$")
+
+
+def ships_app_icon(app: str) -> bool:
+	"""Whether `app` ships an App-type icon in its `desktop_icon/` folder."""
+	path = get_app_level_directory_path("desktop_icon", app)
+	if not os.path.isdir(path):
+		return False
+
+	for filename in os.listdir(path):
+		if not filename.endswith(".json"):
+			continue
+		try:
+			with open(os.path.join(path, filename)) as f:
+				if json.load(f).get("icon_type") == "App":
+					return True
+		except (OSError, ValueError):
+			continue
+
+	return False
+
+
 def create_desktop_icons_from_workspace():
 	workspaces = frappe.get_all(
 		"Workspace",
@@ -347,7 +396,8 @@ def create_desktop_icons_from_workspace():
 				icon.app = app_name
 				app_title = (frappe.get_hooks("app_title", app_name=app_name) or [None])[0]
 				# found by `app`: apps ship App icons under labels of their own
-				app_icon = frappe.db.exists("Desktop Icon", {"icon_type": "App", "app": app_name})
+				# @dokos: an app can ship several App icons; get_app_desktop_icon() picks its own
+				app_icon = get_app_desktop_icon(app_name)
 				if app_icon:
 					icon.parent_icon = app_icon
 
@@ -393,6 +443,11 @@ def create_desktop_icons_from_installed_apps():
 		# the seeding loop and leave every later app without icons.
 		app_title = (frappe.get_hooks("app_title", app_name=a) or [None])[0]
 		if not app_title:
+			continue
+
+		# @dokos: an app that ships its own App icon is represented by it. Generating one too, under
+		# `app_title` rather than the shipped label, put a second icon for the app on the grid.
+		if ships_app_icon(a):
 			continue
 
 		app_details = frappe.get_hooks("add_to_apps_screen", app_name=a)

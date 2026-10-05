@@ -95,6 +95,7 @@ frappe.breadcrumbs = {
 	append_breadcrumb_element(route, label) {
 		deprecated("append_breadcrumb_element", "`page.set_breadcrumbs(items)`.");
 		append_items([{ label: label, href: route }]);
+		return frappe.get_current_page()?.$breadcrumbs?.children().last()[0]; // @dokos: callers decorate the crumb they appended
 	},
 
 	set_custom_breadcrumbs(breadcrumbs) {

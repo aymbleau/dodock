@@ -17,7 +17,7 @@ export default class GridPagination {
 		pagination.empty();
 		if (this.grid.data.length > this.page_length) {
 			// @dokos
-			pagination.append(this.get_pagination_elements()); // @dokos
+			pagination.append(this.get_pagination_html()); // @dokos
 			this.prev_page_button = this.wrapper.find(".prev-page");
 			this.next_page_button = this.wrapper.find(".next-page");
 			this.$page_number = this.wrapper.find(".current-page-number");
@@ -26,7 +26,7 @@ export default class GridPagination {
 			this.last_page_button = this.wrapper.find(".last-page");
 
 			this.bind_pagination_events();
-			this.update_pagination_buttons();
+			this.update_pagination_buttons(); // @dokos
 		}
 	}
 
@@ -113,30 +113,12 @@ export default class GridPagination {
 		}
 	}
 
-	get_pagination_elements() {
-		// @dokos
-		const page_indicator = $(`<div class="page-text">
-			<input class="current-page-number page-number bold" type="text" value="${this.page_index}" />
-			<span>${__("of")}</span>
-			<span class="total-page-number page-number">${this.total_pages}</span>
-		</div>`);
-		const first_button = $(`<button class="btn btn-secondary btn-xs first-page">
-			<span class="first-page-icon">&laquo;</span>
-			<span>${__("First")}</span>
-		</button>`);
-		const prev_button = $(`<button class="btn btn-secondary btn-xs prev-page">
-			${frappe.utils.icon("left", "xs")}
-		</button>`);
-		const next_button = $(`<button class="btn btn-secondary btn-xs next-page">
-			${frappe.utils.icon("right", "xs")}
-		</button>`);
-		const last_button = $(`<button class="btn btn-secondary btn-xs last-page">
-			<span>${__("Last")}</span>
-			<span class="last-page-icon">&raquo;</span>
-		</button>`);
-
-		return $.makeArray([first_button, prev_button, page_indicator, next_button, last_button]);
-	}
+	get_pagination_html() {
+		let page_text_html = `<div class="page-text">
+				<input class="current-page-number page-number bold" type="text" value="${__(this.page_index)}"/>
+				<span>${__("of")}</span>
+				<span class="total-page-number page-number"> ${__(this.total_pages)} </span>
+			</div>`;
 
 		return $(`${frappe.ui.button.html({
 			label: __("First"),
@@ -161,6 +143,20 @@ export default class GridPagination {
 				size: "sm",
 				css_class: "last-page",
 			})}`);
+	}
+
+	// @dokos: dokos disables the First/Prev/Next/Last buttons at the range
+	// boundaries instead of leaving them clickable no-ops (origin: facabdad3e).
+	// Upstream has no equivalent, so an Espresso/button migration that replaces
+	// the pagination markup wholesale must keep this and its call sites.
+	update_pagination_buttons() {
+		if (!this.first_page_button) return;
+		const can_go_prev = this.page_index > 1;
+		const can_go_next = this.page_index < this.total_pages;
+		this.first_page_button.prop("disabled", !can_go_prev);
+		this.prev_page_button.prop("disabled", !can_go_prev);
+		this.next_page_button.prop("disabled", !can_go_next);
+		this.last_page_button.prop("disabled", !can_go_next);
 	}
 
 	render_next_page() {
@@ -197,16 +193,6 @@ export default class GridPagination {
 		}
 
 		this.grid.wrapper.trigger("page_change"); // @dokos
-	}
-
-	update_select_all_checkbox() {
-		const start_index = (this.page_index - 1) * this.page_length;
-		const result_length = this.get_result_length();
-		const all_selected =
-			result_length > 0 &&
-			this.grid.data.slice(start_index, result_length).every((row) => row.__checked);
-
-		this.wrapper.find(".grid-heading-row .grid-row-check").prop("checked", all_selected);
 	}
 
 	update_select_all_checkbox() {

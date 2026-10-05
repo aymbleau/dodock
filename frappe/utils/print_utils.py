@@ -77,7 +77,7 @@ def get_print(
 	password=None,
 	pdf_options=None,
 	letterhead=None,
-	pdf_generator: Literal["wkhtmltopdf", "chrome", "Typst", "WeasyPrint"] | None = None,
+	pdf_generator: Literal["wkhtmltopdf", "chrome"] | None = None,
 ):
 	"""Get Print Format for given document.
 	:param doctype: DocType of document.
@@ -96,6 +96,7 @@ def get_print(
 	import copy
 
 	from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
+	from frappe.utils.data import now  # @dokos
 	from frappe.utils.pdf import get_pdf
 	from frappe.utils.print_format_generator import restore_print_context, set_print_context
 	from frappe.website.serve import get_response_without_exception_handling
@@ -123,6 +124,16 @@ def get_print(
 
 		response = get_response_without_exception_handling("printview", 200)
 		html = str(response.data, "utf-8")
+
+		# @dokos: Track each time a document is printed (HTML or PDF). #43337 moved the
+		# PDF pipeline inside this try/finally and dropped this block, leaving `_printed`
+		# (added by schema.py for track_print doctypes) never set.
+		# The stamp is committed with the request (GET included: flags.commit), not on the
+		# spot: committing here would also commit whatever the caller wrote before printing.
+		printed_doc = frappe.get_doc(doctype, name)
+		if printed_doc.meta.track_print == 1 and printed_doc._printed is None:
+			printed_doc.db_set("_printed", now(), update_modified=False)
+			frappe.local.flags.commit = True
 
 		if not as_pdf:
 			return html
@@ -169,7 +180,17 @@ def get_print(
 		for hook in frappe.get_hooks("on_print_pdf"):
 			frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
 
-		return get_pdf(html, options=pdf_options, output=output)
+		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). The
+		# upstream-shaped #43337 rewrite called get_pdf without `cover`, silently dropping them.
+		return get_pdf(
+			html,
+			options=pdf_options,
+			output=output,
+			cover=dict(
+				front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
+				back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
+			),  # type: ignore
+		)
 	finally:
 		local.form_dict = original_form_dict
 

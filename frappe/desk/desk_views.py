@@ -24,15 +24,11 @@ class DeskViews:
 		self.dashboards = []
 
 	def build_entities(self):
-		# @dokos: upstream renamed this helper to `get_workspaces`, but the fork's name is
-		# `@frappe.whitelist()`-exposed and called from the client
-		# (frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items"), workspace.js),
-		# so the rename is not portable. Same function, same return shape.
-		from frappe.desk.desktop import get_workspace_sidebar_items
+		from frappe.desk.desktop import get_workspaces
 
 		self.pages = self.get_allowed_pages()
 		self.reports = self.get_allowed_reports()
-		self.workspaces = get_workspace_sidebar_items()
+		self.workspaces = get_workspaces()
 		self.dashboards = self.get_allowed_dashboards(cache=True)
 		return self
 

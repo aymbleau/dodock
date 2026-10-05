@@ -712,7 +712,9 @@ def new_page(new_page: dict):
 
 	doc = frappe.new_doc("Workspace")
 	doc.title = page.get("title")
-	doc.icon = page.get("icon") or "grid"
+	doc.icon = page.get("icon") or "dashboard"  # @dokos
+	doc.color = page.get("color")
+	# doc.indicator_color = page.get("indicator_color")  # @dokos
 	doc.content = page.get("content")
 	doc.parent_page = page.get("parent_page")
 	doc.label = page.get("label")

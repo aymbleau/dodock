@@ -39,7 +39,8 @@ frappe.ui.form.on("Report", {
 					}).then(() => {
 						frm.reload_doc();
 					});
-				}
+				},
+				doc.disabled ? "uil uil-check" : "uil uil-times"
 			);
 		}
 

@@ -62,7 +62,72 @@ class DesktopPage {
 		$(this.page.body).empty();
 		$(frappe.render_template("desktop")).appendTo(this.page.body);
 		this.render();
+	}
+	render() {
+		this.wrapper = this.page.body.find(".desktop-container");
+		this.render_app_icons();
+		this.setup();
+	}
+	render_app_icons() {
+		// the apps screen is powered entirely by the `add_to_apps_screen` hook,
+		// surfaced as `frappe.boot.app_data`; show one icon per opted-in app.
+		// Order by the hook's `sequence_id` (lower first); Dodock declares 1000 so it
+		// always trails. Ties keep installed-apps order since sort() is stable.
+		// The destination is the landing ladder: the route the app declares, then its first
+		// visible rail entry, then its first navigable module (see app_landing_route).
+		//
+		// An app that resolves to none of the three keeps its icon. It used to be filtered out,
+		// which was tolerable while every app's rail was every module it owned. Now that a rail
+		// is exactly the record an app ships, a dock-less app would have had no rail and no icon,
+		// so no way in at all. The icon leads to the desk's root, which is somewhere rather than
+		// nowhere.
+		const apps = (frappe.boot.app_data || [])
+			.filter((app) => app.on_apps_screen)
+			.map((app) => ({
+				...app,
+				route: frappe.app.sidebar?.app_landing_route(app) || app.app_route || "/desk",
+			}))
+			.sort((a, b) => (a.sequence_id ?? 100) - (b.sequence_id ?? 100));
+
+		const $container = $(`<div class="icons-container"></div>`).appendTo(this.wrapper);
+		const columns = frappe.is_mobile() ? 3 : null;
+		const $grid = $(
+			`<div class="icons" style="display: grid;${
+				columns ? ` grid-template-columns: repeat(${columns}, 1fr);` : ""
+			}"></div>`
+		).appendTo($container);
+
+		apps.forEach((app) => {
+			const icon_data = {
+				label: app.app_title,
+				logo_url: app.app_logo_url,
+				// A route into the desk for an app whose own UI isn't the desk, declared as
+				// `desk_route` on its `add_to_apps_screen` hook. Empty for a desk-native app,
+				// which renders no subtitle.
+				desk_route: app.desk_route,
+			};
+			this.add_icon($grid, icon_data, app.route);
+		});
+	}
+	add_icon($grid, icon_data, route) {
+		const $icon = $(frappe.render_template("desktop_icon", { icon: icon_data }));
+		// The tile is a <div> so the "Open in Desk" subtitle can be its own link; the logo and
+		// the title are the two anchors that lead to the app itself.
+		const $app_links = $icon.find(".icon-link, .icon-title");
+		if (route.startsWith("http")) {
+			$app_links.attr("target", "_blank");
+		}
+		$app_links.attr("href", route);
+		$grid.append($icon);
+	}
+	setup() {
+		$(document).trigger("desktop_screen", { desktop: this });
+		this.setup_avatar();
+		this.setup_notifications();
 		this.setup_cloud_settings();
+		this.setup_navbar();
+		this.setup_awesomebar();
+		this.handle_route_change();
 	}
 
 	setup_cloud_settings() {
@@ -351,5 +416,50 @@ class DesktopPage {
 				$(".navbar").show();
 			}
 		});
+	}
+
+	startEditing() {
+		if (this.isEditing) return;
+		this.isEditing = true;
+		this.initialValue = this.currentValue;
+		this.label.hide();
+		this.wrapper.show();
+		this.input.val(this.currentValue);
+		this.input.css("width", "4px");
+		this.resizeInput();
+		this.input.focus().select();
+	}
+
+	commit() {
+		if (!this.isEditing) return;
+		this.isEditing = false;
+		const newValue = this.input.val().trim();
+		const effective = newValue || this.initialValue;
+		this.label.text(effective).show();
+		this.wrapper.hide();
+		this.input.val(effective);
+		this.currentValue = effective;
+		if (effective !== this.initialValue) {
+			this.onRename(this.initialValue, effective, this);
+		}
+	}
+
+	cancel() {
+		if (!this.isEditing) return;
+		this.isEditing = false;
+		this.label.text(this.initialValue).show();
+		this.wrapper.hide();
+		this.input.val(this.currentValue);
+		this.input.blur();
+	}
+
+	resizeInput() {
+		const mirror = $("<span>")
+			.addClass("title-input-mirror")
+			.text(this.input.val() || "");
+		this.$widget.append(mirror);
+		const textWidth = mirror.get(0).offsetWidth;
+		mirror.remove();
+		this.input.css("width", Math.max(80, textWidth + 20) + "px");
 	}
 }

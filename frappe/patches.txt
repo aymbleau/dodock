@@ -297,6 +297,7 @@ frappe.custom.doctype.property_setter.patches.remove_invalid_fetch_from_expressi
 frappe.integrations.doctype.oauth_client.patches.set_default_allowed_role_in_oauth_client
 frappe.patches.v16_0.switch_default_sort_order
 frappe.patches.v16_0.add_app_launcher_in_navbar_settings
+frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
 frappe.patches.v16_0.move_role_desk_settings_to_user
 frappe.desk.doctype.workspace.patches.update_app
 frappe.patches.v14_0.fix_user_settings_collation
@@ -330,3 +331,9 @@ frappe.patches.v16_0.backfill_print_settings_bulk_export_limits
 frappe.patches.v16_0.set_weasyprint_generator_for_beta_formats
 frappe.patches.v16_0.wrap_string_zones_in_beta_layouts
 frappe.patches.v16_0.set_print_format_for_doctype
+
+# @dokos
+frappe.patches.dokos.v5_0.migrate_legacy_email_groups
+execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
+frappe.patches.dokos.v5_0.delete_communication_versions
+# @dokos

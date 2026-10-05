@@ -807,14 +807,12 @@ def delete_bulk(doctype, items):
 			realtime=True,
 			title=_("Bulk Operation Failed"),
 		)
-		return undeleted_items
-
-	frappe.msgprint(
-		_("Deleted {0} records from {1} doctype").format(len(items), doctype),
-		realtime=True,
-		title=_("Bulk Operation Successful"),
-	)
-	return []
+	else:
+		frappe.msgprint(
+			_("Deleted {} records from {} doctype").format(len(items), _(doctype)),  # @dokos
+			realtime=True,
+			title=_("Bulk Operation Successful"),
+		)
 
 
 @frappe.whitelist()

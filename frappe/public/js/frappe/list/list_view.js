@@ -454,6 +454,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					}
 					this._header_rendered_in_list = false;
 					this.render_count();
+					this.dashboard?.refresh(); // @dokos
 					this.update_checkbox();
 					this.update_url_with_filters();
 					this.setup_realtime_updates();
@@ -1746,8 +1747,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		let comment_count = null;
 		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
-			comment_count = `<span class="comment-count d-flex align-items-center">
-				${frappe.utils.icon("message-circle")}
+			comment_count = `<span class="comment-count d-flex align-items-center ${comment_classes_dokos}">
+				${frappe.utils.icon(comment_icon /*@dokos*/)}
 				<span class="count">${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}</span>
 			</span>`;
 		}
@@ -2282,11 +2283,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				const index_1 = this.data.findIndex((d) => d.name === name_1);
 				const index_2 = this.data.findIndex((d) => d.name === name_2);
 				let [min_index, max_index] = [index_1, index_2];
-
-				const index_1 = this.data.findIndex((d) => d.name == name_1);
-				const index_2 = this.data.findIndex((d) => d.name == name_2);
-
-				let [min_index, max_index] = [index_1, index_2];
 				if (min_index > max_index) {
 					[min_index, max_index] = [max_index, min_index];
 				}
@@ -2538,6 +2534,12 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		this.toggle_actions_menu_button(checked_count > 0);
 		if (checked_count > 0) {
 			this.debounced_toggle_workflow_actions();
+		}
+		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
+		// @dokos
+		if (checked_count || this.email_group_access) {
+			this.email_group_access ??= new EmailGroupListAccess(this);
+			this.email_group_access.update();
 		}
 	}
 

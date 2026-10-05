@@ -136,9 +136,12 @@ class LetterHead(Document):
 	def set_as_default(self):
 		from frappe.utils import set_default
 
-		if self.is_default:
+		if self.is_default and self.letter_head_for == "DocType":
 			frappe.db.set_value(
-				"Letter Head", {"name": ["!=", self.name]}, "is_default", 0, update_modified=False
+				"Letter Head",
+				{"name": ["!=", self.name], "letter_head_for": self.letter_head_for},
+				"is_default",
+				0,
 			)
 
 			set_default("letter_head", self.name)

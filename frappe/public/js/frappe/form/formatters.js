@@ -475,6 +475,7 @@ frappe.format = function (value, df, options, doc) {
 	}
 
 	var formatter =
+		df.formatter ||
 		frappe.meta.get_docfield(doc?.doctype, df.fieldname)?.formatter ||
 		frappe.form.get_formatter(fieldtype);
 

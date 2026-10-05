@@ -5,6 +5,7 @@
 import frappe
 from frappe.contacts.doctype.contact.contact import get_full_name
 from frappe.email import get_contact_list, get_recipient_avatars
+from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase, timeout
 

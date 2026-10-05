@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2022-01-10 17:29:51.672911",
+ "creation": "2014-03-11 14:55:00",
  "description": "Someone who can log in to your site.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/framework/user/en/basics/users-and-permissions",
@@ -173,6 +173,7 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "in_import_template": 1,
+   "is_personal_identification_data": 1,
    "label": "Last Name",
    "oldfieldname": "last_name",
    "oldfieldtype": "Data"
@@ -298,6 +299,7 @@
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "in_import_template": 1,
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "options": "Phone",
    "unique": 1

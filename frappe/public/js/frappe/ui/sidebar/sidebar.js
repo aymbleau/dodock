@@ -508,6 +508,69 @@ frappe.ui.Sidebar = class Sidebar {
 			on_open: () => $btn.addClass("user-menu-active"),
 			on_close: () => $btn.removeClass("user-menu-active"),
 		});
+		this.setup_user_menu();
+	}
+
+	setup_user_menu() {
+		const me = this;
+		const $btn = this.wrapper.find(".sidebar-user-button");
+
+		frappe.ui.create_menu({
+			parent: $btn,
+			open_on_top: true,
+			menu_items: [
+				{
+					name: "my-profile",
+					label: __("My Profile"),
+					icon: "user",
+					onClick: function () {
+						frappe.ui.toolbar.route_to_user();
+					},
+				},
+				{
+					name: "toggle-theme",
+					label: __("Toggle Theme"),
+					icon: frappe.ui.get_current_theme() === "dark" ? "sun" : "moon",
+					onClick: function () {
+						new frappe.ui.ThemeSwitcher().show();
+					},
+				},
+				{
+					name: "toggle-full-width",
+					label: __("Toggle Full Width"),
+					icon: "maximize",
+					onClick: function () {
+						frappe.ui.toolbar.toggle_full_width();
+					},
+				},
+				{
+					name: "toggle-sidebar",
+					label: __("Toggle Sidebar"),
+					icon: "panel-right-open",
+					onClick: function () {
+						me.toggle_width();
+					},
+				},
+				{ is_divider: true },
+				{
+					name: "logout",
+					label: __("Logout"),
+					icon: "logout",
+					onClick: function () {
+						frappe.app.logout();
+					},
+				},
+			],
+			onShow: function () {
+				$btn.addClass("user-menu-active");
+			},
+			onHide: function () {
+				$btn.removeClass("user-menu-active");
+			},
+			onItemClick: function () {
+				$btn.removeClass("user-menu-active");
+			},
+		});
 	}
 
 	highlight_active_item() {
@@ -827,6 +890,12 @@ frappe.ui.Sidebar = class Sidebar {
 		if (!route.length) return this.default_shell();
 
 		// A route the server's map does not know keeps the sidebar on screen.
+		//
+		// @dokos: the two fallbacks are the fork's own invariant (origin 95d92d79ac, "fix:
+		// navigation issues"): the desk never finishes a route with no sidebar at all. Upstream
+		// has converged on it -- `build_canonical_shells` places every readable entity, and this
+		// line catches what it could not -- so keep both `||` arms when this method is rewritten.
+		// Guarded by TestDokosSidebarAlwaysResolvesAShell.
 		return this.shell_for_route(route) || this.current_module || this.default_shell();
 	}
 

@@ -107,7 +107,10 @@ frappe.views.CalendarView = class CalendarView extends frappe.views.ListView {
 		const calendar_settings = frappe.views.calendar[this.doctype];
 
 		return new Promise((resolve) => {
-			if (calendar_name === "default") {
+			// @dokos: the route segment is matched case-insensitively (origin f6c5bf4eec,
+			// "fix: Default calendar view") — upstream compares the raw string, which sends
+			// /view/calendar/Default back through the "not a valid Calendar" redirect.
+			if (calendar_name.toLowerCase() === "default") {
 				Object.assign(options, calendar_settings);
 				resolve(options);
 			} else {
@@ -183,7 +186,7 @@ frappe.views.Calendar = class frappeCalendar {
 	constructor(options) {
 		$.extend(this, options);
 		this.event_color_style = frappe.views.get_event_color_style(this.event_color_style); // @dokos
-		this.fullcalendar = null;
+		this.fullCalendar = null;
 		this.calendar_defaults =
 			this.calendar_defaults && Object.keys(this.calendar_defaults)
 				? this.calendar_defaults
@@ -273,7 +276,6 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	make() {
-		const me = this;
 		this.$wrapper = this.parent;
 		this.make_toolbar();
 		// no horizontal padding of its own — the view container's rail is the
@@ -287,6 +289,12 @@ frappe.views.Calendar = class frappeCalendar {
 		this.footnote_area.addClass("pb-4").css({
 			"border-top": "0px",
 		});
+		this.fullCalendar = new frappe.FullCalendar(this.$cal[0], this.cal_options);
+		this.fullCalendar.render();
+
+		if (this.secondary_status_color) {
+			this.show_secondary_status_legend(); // @dokos
+		}
 
 		this.set_calendar_height();
 		$(window).on(
@@ -412,9 +420,73 @@ frappe.views.Calendar = class frappeCalendar {
 		const me = this;
 		me.$wrapper.on("click", ".btn-weekend", function () {
 			me.cal_options.weekends = !me.cal_options.weekends;
-			me.fullcalendar.setOption("weekends", me.cal_options.weekends);
+			me.fullCalendar.setOption("weekends", me.cal_options.weekends);
 			me.set_localStorage_option("cal_weekends", me.cal_options.weekends);
 			me.setup_view_mode_button(me.cal_options);
+		});
+	}
+
+	// @dokos: dokos renders a secondary-status legend above the calendar grid
+	// (Calendar View.secondary_status_field). Upstream has no such header, so
+	// a port that takes upstream's calendar.js verbatim drops both methods and
+	// leaves the constructor's add_header() call dangling.
+	add_header() {
+		// @dokos
+		this.custom_header = document.createElement("div");
+		this.custom_header.className = "calendar-view-header flex flex-between p-3";
+
+		this.legendContainer = document.createElement("div");
+		this.legendContainer.className = "pm-legend-container flex align-center";
+		this.custom_header.appendChild(this.legendContainer);
+
+		this.list_view.$result[0].parentNode.insertBefore(
+			this.custom_header,
+			this.list_view.$result[0]
+		);
+	}
+
+	show_secondary_status_legend() {
+		// @dokos
+		if (!this.legendContainer || !this.field_map.secondary_status) return;
+
+		frappe.model.with_doctype(this.doctype, () => {
+			const meta = frappe.get_meta(this.doctype);
+			const statusField = meta.fields.find(
+				(f) => f.fieldname === this.field_map.secondary_status
+			);
+
+			if (!statusField) return;
+
+			// Clear existing content to prevent duplicates on refresh
+			this.legendContainer.innerHTML = "";
+
+			// Create Label Section
+			const label = document.createElement("span");
+			label.className = "legend-label text-muted mr-3 text-small font-weight-bold";
+			label.innerText = `${__(statusField.label)}:`;
+			this.legendContainer.appendChild(label);
+
+			// Create List Wrapper
+			const statusList = document.createElement("div");
+			statusList.className = "flex align-center";
+			statusList.style.gap = "2px";
+
+			// Generate Legend Items
+			Object.keys(this.secondary_status_color).forEach((status) => {
+				const colorClass = this.secondary_status_color[status];
+				const item = document.createElement("div");
+				item.className = "legend-item flex align-center";
+
+				// Note: Use standard Dokos/Frappe indicator classes for consistency
+				item.innerHTML = `
+					<span class="indicator-pill ${colorClass} text-xs">
+						${__(status)}
+					</span>
+				`;
+				statusList.appendChild(item);
+			});
+
+			this.legendContainer.appendChild(statusList);
 		});
 	}
 
@@ -432,16 +504,6 @@ frappe.views.Calendar = class frappeCalendar {
 			eventDisplay: "block",
 			eventOrder: "_calendar_order",
 			eventOrderStrict: true,
-			eventDidMount: (info) => {
-				const missing_time = info.event.extendedProps._calendar_missing_time;
-				if (missing_time) {
-					const time = info.view.calendar.formatDate(
-						info.event.start,
-						this.cal_options.eventTimeFormat
-					);
-					$(info.el).find(".fc-event-time").text(`${time} · ${missing_time}`);
-				}
-			},
 			// the toolbar is ours (make_toolbar), not FullCalendar's — no
 			// more stripping fc-button classes and re-adding them after every
 			// re-render
@@ -536,8 +598,9 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 			dateClick: function (info) {
 				if (info.view.type === "dayGridMonth") {
-					me.fullcalendar.changeView("timeGridDay");
-					me.fullcalendar.gotoDate(info.date);
+					const $date_cell = $(
+						"td[data-date=" + info.date.toISOString().slice(0, 10) + "]"
+					);
 
 					if ($date_cell.hasClass("date-clicked")) {
 						me.fullCalendar.changeView("timeGridDay", info.date);
@@ -564,6 +627,25 @@ frappe.views.Calendar = class frappeCalendar {
 				return __("All Day");
 			},
 			eventDidMount: function (info) {
+				// @dokos: upstream (#41804) adds its own `eventDidMount` to render the
+				// "<time> · <field> missing" label. The fork already owns this key for the
+				// tooltip + event popup, and a second key in the same object literal would
+				// silently win over one of the two — so the label is folded in here instead.
+				const missing_time = info.event.extendedProps._calendar_missing_time;
+				if (missing_time) {
+					const $time = $(info.el).find(".fc-event-time");
+					// @dokos: the fork's cal_options has no `eventTimeFormat`; upstream reads
+					// it straight from cal_options, which would hand FullCalendar an undefined
+					// formatter. Reuse the time it already rendered with the fork's defaults.
+					const time =
+						$time.text() ||
+						info.view.calendar.formatDate(info.event.start, {
+							hour: "numeric",
+							minute: "2-digit",
+						});
+					$time.text(`${time} · ${missing_time}`);
+				}
+
 				$(info.el).tooltip({
 					title: me.get_tooltip(info),
 					placement: "auto",
@@ -605,9 +687,7 @@ frappe.views.Calendar = class frappeCalendar {
 		const props = info.event.extendedProps;
 		const status_field = this.field_map.secondary_status;
 		const status_value = status_field && props[status_field];
-		const status_shown = Object.keys(this.preview_fields).some(
-			(f) => props[f] === status_value
-		);
+		const status_shown = Object.keys(this.preview_fields).some((f) => props[f] === status_value);
 		const status_text =
 			status_value && !status_shown
 				? `<p><b>${__(frappe.meta.get_label(this.doctype, status_field))}</b>: ${__(
@@ -636,7 +716,7 @@ frappe.views.Calendar = class frappeCalendar {
 				)
 			),
 		];
-		var args = {
+		return {
 			doctype: this.doctype,
 			start: this.get_system_datetime(start),
 			end: this.get_system_datetime(end),
@@ -648,11 +728,11 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	refresh() {
-		this.fullcalendar.unselect();
-		this.fullcalendar.updateSize();
-		this.fullcalendar.refetchEvents();
+		this.fullCalendar.refetchEvents();
 	}
 
+	prepare_events(events) {
+		const me = this;
 		return (events || []).map((d, index) => {
 			d.id = d.name;
 			d._calendar_order = index;
@@ -668,7 +748,14 @@ frappe.views.Calendar = class frappeCalendar {
 				d[target] = d[source];
 			});
 
-			if (typeof d.allDay === "undefined" && typeof me.field_map.allDay !== "string") {
+			// @dokos: `no_all_day` (see bookings' Event Slot / Event Slot Booking
+			// calendars) opts a calendar out of ever defaulting its events to all-day,
+			// even when field_map has no `allDay` entry at all.
+			if (
+				typeof d.allDay === "undefined" &&
+				typeof me.field_map.allDay !== "string" &&
+				!me.no_all_day
+			) {
 				d.allDay = me.field_map.allDay;
 			}
 
@@ -707,6 +794,7 @@ frappe.views.Calendar = class frappeCalendar {
 					frappe.meta.get_label(me.doctype, missing_field),
 				]);
 			} else if (missing_start) {
+				// show event on single day if start or end date is invalid
 				d.start = frappe.datetime.add_days(d.end, -1);
 			} else if (missing_end) {
 				d.end = frappe.datetime.add_days(d.start, 1);
@@ -719,6 +807,13 @@ frappe.views.Calendar = class frappeCalendar {
 					d.classNames.push(status_color, "fc-status", `fc-status-${status_color}`);
 				}
 			}
+
+			// @dokos: the fork does the exclusive-end conversion through
+			// fix_end_date_for_event_render (which round-trips via
+			// get_system_datetime) instead of upstream's inline
+			// `d.end = add_days(d.end, 1)` — this is the "exclusive-end rule"
+			// the all-day inference above exists to reach.
+			me.fix_end_date_for_event_render(d);
 
 			// timed events get the accent bar (see calendar.scss)
 			if (!d.allDay) {
@@ -795,25 +890,24 @@ frappe.views.Calendar = class frappeCalendar {
 			// color_map keeps the old semantic names (danger, success, ...) working
 			color_name = this.color_map[color_name] || color_name || "blue";
 
-			if (color_name.startsWith("#")) {
-				if (frappe.ui.color.validate_hex(color_name)) {
-					apply_hex(color_name);
-					return d;
-				}
-				color_name = "blue";
+			if (!color_name.startsWith("#")) {
+				apply_family(color_name);
+			} else if (frappe.ui.color.validate_hex(color_name)) {
+				apply_hex(color_name);
+			} else {
+				apply_family("blue");
 			}
-			apply_family(color_name);
 		} else if (d.color && frappe.ui.color.validate_hex(d.color)) {
 			apply_hex(d.color);
 		} else {
 			apply_family("blue");
 		}
 
-		// @dokos: outline the event instead of filling it (see calendar.scss)
+		// @dokos: outline the event instead of filling it (see calendar.scss);
+		// the ink color becomes the border and stays readable as text
 		if (frappe.views.is_outlined_event(this.event_color_style, d)) {
-			d.borderColor = d.backgroundColor;
+			d.borderColor = d.textColor;
 			d.backgroundColor = "transparent";
-			d.textColor = "var(--text-color)";
 			d.classNames = (d.classNames || []).concat("fc-event--outlined");
 		}
 
@@ -938,12 +1032,12 @@ frappe.views.Calendar = class frappeCalendar {
 		if (minTimes.length) {
 			let minTime = minTimes.sort()[0];
 			minTime = roundTime(minTime, Math.floor, -(opts.padHours || 0));
-			this.fullcalendar.setOption("slotMinTime", minTime);
+			this.fullCalendar.setOption("slotMinTime", minTime);
 		}
 		if (maxTimes.length) {
 			let maxTime = maxTimes.sort()[maxTimes.length - 1];
 			maxTime = roundTime(maxTime, Math.ceil, opts.padHours || 0);
-			this.fullcalendar.setOption("slotMaxTime", maxTime);
+			this.fullCalendar.setOption("slotMaxTime", maxTime);
 		}
 
 		function roundTime(time, func = Math.round, incr = 0) {

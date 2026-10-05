@@ -77,6 +77,9 @@ def download_multi_pdf(
 	"""
 	Calls _download_multi_pdf with the given parameters and returns the response
 	"""
+	if not (frappe.get_cached_value("User", frappe.session.user, "bulk_actions")):
+		frappe.throw(_("You are not allowed to perform bulk actions."), frappe.PermissionError)
+
 	max_docs = get_max_bulk_print_docs()
 	if _get_multi_pdf_doc_count(doctype, name) > max_docs:
 		frappe.throw(_("Cannot generate PDF for more than {0} documents at a time").format(max_docs))
@@ -96,6 +99,9 @@ def download_multi_pdf_async(
 	"""
 	Calls _download_multi_pdf with the given parameters in a background job, returns task ID
 	"""
+	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
+		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
+
 	_enforce_multi_pdf_async_rate_limit()
 
 	doc_count = _get_multi_pdf_doc_count(doctype, name)
@@ -369,7 +375,6 @@ def _download_multi_pdf(
 from frappe.deprecation_dumpster import read_multi_pdf
 
 
-# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True)
 @frappe.concurrent_limit()
 def download_pdf(

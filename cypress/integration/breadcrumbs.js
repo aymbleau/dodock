@@ -1,6 +1,9 @@
 // The trail is page-scoped: a page holds its own crumbs and paints them into its own head.
 // These assert what the reader sees, and that a view cannot write to a page it does not own.
-const CRUMBS = ".navbar-breadcrumbs:visible li";
+// @dokos: every trail opens on the house crumb (`.desk-icon`, the desktop launcher), which is not
+// part of the trail these tests read
+const CRUMBS = ".navbar-breadcrumbs:visible li:not(.desk-icon)";
+const TRAIL = ".navbar-breadcrumbs li:not(.desk-icon)";
 
 function trail() {
 	return cy.get(CRUMBS).then(($li) => Cypress._.map($li, (li) => li.textContent.trim()));
@@ -9,9 +12,8 @@ function trail() {
 // the same read, from inside a cy.window(); the container's page is the visible one, so this
 // needs no `:visible` and stays a plain CSS selector
 function trail_of(win) {
-	return Cypress._.map(
-		win.frappe.container.page.querySelectorAll(".navbar-breadcrumbs li"),
-		(li) => li.textContent.trim()
+	return Cypress._.map(win.frappe.container.page.querySelectorAll(TRAIL), (li) =>
+		li.textContent.trim()
 	);
 }
 
@@ -20,6 +22,17 @@ context("Breadcrumbs", () => {
 		cy.login();
 		cy.visit("/desk/website");
 		cy.call("frappe.tests.ui_test_helpers.setup_tree_doctype");
+	});
+
+	// @dokos: the house crumb opens the desktop launcher instead of navigating to /desk
+	it("opens the trail on the desktop launcher", () => {
+		cy.visit("/desk/todo");
+		cy.desk_ready();
+		cy.get(".navbar-breadcrumbs:visible li").first().should("have.class", "desk-icon");
+		cy.window().then((win) => cy.stub(win.frappe.desktop_launcher, "toggle").as("toggle"));
+		cy.get(".navbar-breadcrumbs:visible li.desk-icon button").click();
+		cy.get("@toggle").should("have.been.calledOnce");
+		cy.location("pathname").should("match", /\/todo$/);
 	});
 
 	it("names a list once", () => {
@@ -161,9 +174,9 @@ context("Breadcrumbs", () => {
 
 			// the visible page took the write; the off-screen one kept its own
 			expect(trail_of(win)).to.deep.equal(["Landed here"]);
-			expect(
-				Cypress._.map(detached.find(".navbar-breadcrumbs li"), (l) => l.textContent.trim())
-			).to.deep.equal(["Off screen"]);
+			expect(Cypress._.map(detached.find(TRAIL), (l) => l.textContent.trim())).to.deep.equal(
+				["Off screen"]
+			);
 		});
 	});
 
@@ -219,9 +232,7 @@ context("Breadcrumbs", () => {
 
 			// it did write a trail, into its own head
 			expect(
-				Cypress._.map(detached.find(".navbar-breadcrumbs li"), (li) =>
-					li.textContent.trim()
-				)
+				Cypress._.map(detached.find(TRAIL), (li) => li.textContent.trim())
 			).to.deep.equal(["Sales Invoice", "New Sales Invoice"]);
 			expect(win.frappe.container.page).to.not.equal(detached[0]);
 		});

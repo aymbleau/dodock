@@ -665,6 +665,19 @@
   },
   {
    "default": "0",
+   "depends_on": "eval:[\"Select\", \"Phone\", \"Link\", \"Data\", \"Date\", \"Small Text\", \"Long Text\", \"Text\", \"Markdown\", \"HTML Editor\", \"Autocomplete\", \"Text Editor\", \"Signature\", \"Read Only\"].includes(doc.fieldtype)",
+   "fieldname": "is_personal_identification_data",
+   "fieldtype": "Check",
+   "label": "Is Personal Identification Data",
+   "options": "\n"
+  },
+  {
+   "fieldname": "data_retention_section",
+   "fieldtype": "Section Break",
+   "label": "Data Retention"
+  },
+  {
+   "default": "0",
    "description": "Enable this option to include the field in the data import template",
    "fieldname": "in_import_template",
    "fieldtype": "Check",

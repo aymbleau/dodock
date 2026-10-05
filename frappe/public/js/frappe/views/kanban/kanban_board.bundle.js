@@ -24,6 +24,9 @@ if (frappe.views.KanbanView) {
 (function () {
 	var method_prefix = "frappe.desk.doctype.kanban_board.kanban_board.";
 
+	// @dokos: the pinia store below is a shared singleton across board instances, so every
+	// watch_store() outlives the board that registered it. We track the active board and tear
+	// its watchers down on re-render / board switch. Upstream has no equivalent — do not drop.
 	let active_board = null;
 	const LARGE_BOARD_ORDER_SYNC_LIMIT = 200;
 	var prepared_card_cache = {}; // Card HTML built only when shown on screen.
@@ -485,6 +488,9 @@ if (frappe.views.KanbanView) {
 			store.sync_from_realtime({ cards, columns, changed_names });
 		};
 
+		// @dokos: release this board's store subscriptions (board-level and per-column).
+		// Without this, watchers of replaced boards keep firing make_cards/make_columns on
+		// dead DOM and pile up on every re-render.
 		self.teardown = function () {
 			self.unwatchers.forEach((unwatch) => unwatch());
 			self.unwatchers = [];
@@ -781,6 +787,8 @@ if (frappe.views.KanbanView) {
 			init_virtualization();
 			// Paint column chrome first, then cards on the next frame.
 			requestAnimationFrame(() => make_cards());
+			// @dokos: keep the unwatch handle — KanbanBoard.teardown() and make_columns() call it
+			// to unsubscribe this column from the shared store when the column is replaced.
 			self.unwatch = watch_store(
 				(state) => {
 					const column_cards = state.cards_index?.by_column[column.title] || [];

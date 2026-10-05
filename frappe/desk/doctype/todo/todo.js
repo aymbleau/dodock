@@ -28,7 +28,7 @@ frappe.ui.form.on("ToDo", {
 							frappe.set_route("List", "ToDo");
 						});
 					},
-					null,
+					"uil uil-check",
 					"btn-success"
 				);
 			} else {

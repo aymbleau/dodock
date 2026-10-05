@@ -149,7 +149,16 @@ class ParallelTestRunner:
 		# Load balance based on total # of tests ~ each runner should get roughly same # of tests.
 		test_list = get_all_tests(self.app)
 
-		test_counts = [self.get_test_weight(test) for test in test_list]
+		# @dokos: split by recorded duration when the app ships them: test counts put
+		# slow files (e.g. ones that build a company per test) on the same shard.
+		if durations := get_test_durations(self.app):
+			app_root = os.path.dirname(frappe.get_app_path(self.app))
+			default = sorted(durations.values())[len(durations) // 2]
+			test_counts = [
+				durations.get(os.path.relpath(os.path.join(*test), app_root), default) for test in test_list
+			]
+		else:
+			test_counts = [self.get_test_weight(test) for test in test_list]
 		test_chunks = split_by_weight(test_list, test_counts, chunk_count=self.total_builds)
 
 		return test_chunks[self.build_number - 1]
@@ -165,6 +174,19 @@ class ParallelTestRunner:
 			test_count = f.read().count("def test_") * test_weight
 
 		return test_count
+
+
+# @dokos
+def get_test_durations(app) -> dict[str, float]:
+	"""Recorded seconds per test file, keyed by path relative to the app root.
+
+	Read from ``<app>/tests/test_durations.json``; empty when the app ships none.
+	"""
+	path = frappe.get_app_path(app, "tests", "test_durations.json")
+	if not os.path.exists(path):
+		return {}
+	with open(path) as f:
+		return json.load(f)
 
 
 def split_by_weight(work, weights, chunk_count):

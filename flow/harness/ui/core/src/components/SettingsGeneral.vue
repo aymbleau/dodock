@@ -19,6 +19,14 @@
 					@update:model-value="setColorScheme"
 				/>
 			</SettingsRow>
+			<SettingsRow title="Theme" description="Follow the system, or pick one.">
+				<Select
+					:model-value="colorScheme"
+					:options="THEMES"
+					class="w-36"
+					@update:model-value="setColorScheme"
+				/>
+			</SettingsRow>
 			<div class="py-4">
 				<div class="text-sm font-medium text-ink-gray-9">Custom instructions</div>
 				<p class="mt-1.5 text-xs leading-5 text-ink-gray-6">

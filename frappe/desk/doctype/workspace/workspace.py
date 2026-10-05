@@ -904,7 +904,8 @@ def add_private_to_sidebar(workspace):
 
 
 @frappe.whitelist()
-def save_page(name: str, public: str | int, new_widgets: dict, blocks: str):
+# @dokos: the v5 desk posts new_widgets as a JSON string, so `str` must stay accepted
+def save_page(name: str, public: str | int, new_widgets: str | dict, blocks: str):
 	public = frappe.parse_json(public)
 
 	filters = {"public": public, "name": name}

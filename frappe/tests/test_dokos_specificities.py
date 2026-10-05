@@ -176,7 +176,7 @@ Desk views (DeskViews extraction, backported to the v5 line)
   domains leak into boot).
 - WorkspaceSidebar must not shadow DeskViews.can_read with a None-returning                 -> HERE (TestDokosDeskViewsExtraction)
   get_can_read_items() (doctype sidebar items silently vanish on a cache miss).
-- frappe.desk.desktop.get_workspace_sidebar_items keeps its name and @frappe.whitelist()    -> HERE (TestDokosDeskViewsExtraction)
+- every frappe.desk.desktop.* method the desk JS calls exists and is whitelisted          -> HERE (TestDokosDeskViewsExtraction)
   (upstream renamed it to get_workspaces; workspace.js reaches it via frappe.xcall).
 - bootinfo.page_info / dashboards / workspaces["pages"] / workspace_sidebar_item / app_data -> HERE (TestDokosDeskViewsExtraction)
   survive the boot rewiring (app_data sorted by app_title is dokos-only).
@@ -470,8 +470,8 @@ Desk boot (Desktop Icon permissions — App icon permission helper)
 Desk workspace view (workspace.js — reconciled against frappe version-16)
 - workspace.js carries fork deltas over version-16. Backend invariants guarded HERE; the         -> HERE (TestDokosWorkspaceCustomizations)
   JS-only behaviour is guarded by inline `// @dokos` markers (a bench unit test cannot drive         + inline // @dokos in
-  the editor UI): get_pages() -> get_workspace_sidebar_items (Dokos sidebar architecture, not          public/js/frappe/views/
-  upstream get_workspaces); instance-scoped this.workspace_actions_button + .remove() (no             workspace/workspace.js
+  the editor UI): the page list comes from boot (upstream get_workspaces, since #43291);           public/js/frappe/views/
+  instance-scoped this.workspace_actions_button + .remove() (no             workspace/workspace.js
   duplicate ellipsis button on repeated edit->save); a "New" item in the desktop ellipsis menu;
   the Color field replacing the indicator_color Select (backed by Workspace.color; the now-dead
   indicator_colors array was removed); the summary_card editorjs block; the "Administration"
@@ -1099,24 +1099,33 @@ class TestDokosDeskViewsExtraction(FrappeTestCase):
 		)
 		self.assertTrue(sidebar.can_read, "Administrator must be able to read some doctypes")
 
-	def test_get_workspace_sidebar_items_stays_whitelisted(self):
-		"""@dokos: upstream renamed this helper to `get_workspaces`; the fork cannot.
+	def test_desk_js_only_calls_existing_desktop_endpoints(self):
+		"""@dokos: every `frappe.desk.desktop.*` method the desk JS calls must exist and be whitelisted.
 
-		It is called from the client as
-		frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items") in workspace.js, so the
-		rename would break the desk. DeskViews.build_entities()/allowed_workspaces call the
-		fork's name.
+		The fork used to expose `get_workspace_sidebar_items`; the version-16-polished port
+		(#43291, !11448) moved to upstream's `get_workspaces` and the boot payload, but left
+		workspace.js calling the old name — the workspace page would 404 on load. Instead of
+		pinning one name, pin the invariant that broke: no client call to a missing endpoint.
 		"""
 		from frappe.desk import desktop
 
-		fn = getattr(desktop, "get_workspace_sidebar_items", None)
-		self.assertIsNotNone(fn, "@dokos: get_workspace_sidebar_items must not be renamed.")
-		# assertTrue, not assertIn: assertIn would dump the whole whitelisted-function set.
-		self.assertTrue(
-			fn in frappe.whitelisted,
-			"@dokos: get_workspace_sidebar_items must stay @frappe.whitelist() — workspace.js "
-			"reaches it through frappe.xcall.",
-		)
+		js_root = Path(frappe.get_app_path("frappe")) / "public/js"
+		called = set()
+		for path in js_root.rglob("*.js"):
+			if "/lib/" in str(path) or path.name.endswith(".min.js"):
+				continue
+			called.update(
+				re.findall(r"[\"']frappe\.desk\.desktop\.([a-z_]+)[\"']", path.read_text(encoding="utf-8"))
+			)
+
+		self.assertTrue(called, "the desk JS should reach frappe.desk.desktop at least once")
+		for name in sorted(called):
+			fn = getattr(desktop, name, None)
+			self.assertIsNotNone(fn, f"@dokos: desk JS calls frappe.desk.desktop.{name}, which no longer exists.")
+			self.assertTrue(
+				fn in frappe.whitelisted,
+				f"@dokos: frappe.desk.desktop.{name} is called from the desk JS but is not whitelisted.",
+			)
 
 	def test_boot_desk_view_payload_shape(self):
 		"""@dokos: the boot keys the desk JS reads must survive the extraction."""
@@ -1134,9 +1143,10 @@ class TestDokosDeskViewsExtraction(FrappeTestCase):
 		for dashboard in bootinfo.dashboards:
 			self.assertIn("name", dashboard)
 
-		# get_workspace_sidebar_items() -> {"pages": [...]}; load_desktop_data indexes it.
+		# get_workspaces() -> {"pages": [...]}; load_desktop_data indexes it.
 		self.assertIn("pages", bootinfo.workspaces)
-		self.assertIsNotNone(bootinfo.workspace_sidebar_item)  # @dokos: dokos-only boot key
+		# upstream's per-module sidebar payload replaced the fork's `workspace_sidebar_item` (#43291)
+		self.assertIsInstance(bootinfo.module_sidebars, dict)
 
 		# @dokos: the app switcher needs app_data populated and sorted by app_title.
 		self.assertTrue(bootinfo.app_data, "bootinfo.app_data must not be empty")
@@ -2451,36 +2461,6 @@ class TestDokosWorkspaceCustomizations(FrappeTestCase):
 			"Workspace should not carry upstream's `indicator_color` field — the fork replaced it "
 			"with `color`, and the dead indicator_colors JS array was removed accordingly.",
 		)
-
-	def test_sidebar_items_endpoint_exists_and_is_whitelisted(self):
-		from frappe.desk.desktop import get_workspace_sidebar_items
-
-		self.assertIn(
-			get_workspace_sidebar_items,
-			frappe.whitelisted,
-			"@dokos: workspace.js get_pages()/reload() xcall get_workspace_sidebar_items; it must "
-			"stay whitelisted (the fork's sidebar architecture, not upstream get_workspaces).",
-		)
-
-
-class TestDokosSafeDocMeta(FrappeTestCase):
-	"""@dokos: Meta reaching the sandbox is always dehydrated through DehydratedMeta.
-
-	The fork never hands a live ``Meta`` object to server scripts / jinja: ``safer_get_meta()``
-	returns ``DehydratedMeta(meta.as_dict())`` (``# @dokos``), a dict-backed stand-in that
-	re-exposes the read-only lookups — ``get_field``, ``has_field``, ``get_options``,
-	``get_label`` — so print formats can still legitimately call ``meta.get_field(...)`` over
-	plain data.
-
-	The SafeDoc backport (#40860) introduced a *second* route to meta — the ``SafeDoc.meta``
-	property, reachable as ``doc.meta`` on everything ``frappe.get_doc()`` returns inside the
-	sandbox — and had it return a bare ``meta.as_dict()``. That is a ``frappe._dict`` with no
-	field lookups, and ``_dict.__getattr__`` answers None for an unknown key, so
-	``doc.meta.get_field("x")`` dies on ``TypeError: 'NoneType' object is not callable`` while
-	``frappe.get_meta(dt).get_field("x")`` works: same data, two different contracts.
-
-	This guard fails if either door stops dehydrating through DehydratedMeta.
-	"""
 
 	def test_safedoc_meta_supports_field_lookups(self):
 		from frappe.utils.safe_exec import DehydratedMeta, SafeDoc
@@ -4677,24 +4657,30 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 		)
 
 	def test_workspace_manager_is_not_locked_out(self):
-		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspace_sidebar_items()."""
-		from frappe.desk.desktop import get_workspace_sidebar_items
+		"""Non-lockout: `Workspace Manager` bypasses is_permitted() in get_workspaces()."""
+		from frappe.desk.desktop import get_workspaces
 
 		frappe.set_user(self.WSM_USER)
 		try:
-			result = get_workspace_sidebar_items()
+			# request_cache keys on the function, not the user; drop it so the previous user's
+			# result can't be handed back when this runs inside a request.
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()
+			result = get_workspaces()
 		finally:
 			frappe.set_user("Administrator")
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()
 
 		self.assertTrue(
 			result["has_access"],
-			"@dokos: Workspace Manager must keep the get_workspace_sidebar_items() has_access bypass.",
+			"@dokos: Workspace Manager must keep the get_workspaces() has_access bypass.",
 		)
 		self.assertIn(
 			"Build",
 			{page["name"] for page in result["pages"]},
 			"@dokos: restricting Build to System Manager must not lock out Workspace Manager — "
-			"get_workspace_sidebar_items() short-circuits is_permitted() for that role by design.",
+			"get_workspaces() short-circuits is_permitted() for that role by design.",
 		)
 
 	def test_my_workspaces_icon_stays_available_to_everyone(self):

@@ -122,13 +122,6 @@ frappe.views.Workspace = class Workspace {
 		this.$page = $(`<div class="editor-js-container"></div>`).appendTo(this.body);
 	}
 
-	get_pages() {
-		// @dokos: Dokos sidebar architecture — fetch Workspace Sidebar Items, not upstream
-		// version-16 get_workspaces (renamed from get_workspaces()). Backed by the Workspace
-		// Sidebar / Workspace Sidebar Item doctypes and get_workspace_sidebar_items in desktop.py.
-		return frappe.xcall("frappe.desk.desktop.get_workspace_sidebar_items", null, "GET");
-	}
-
 	show() {
 		if (!this.workspaces) {
 			// pages not yet loaded, call again after a bit

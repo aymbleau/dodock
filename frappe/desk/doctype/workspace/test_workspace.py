@@ -62,6 +62,8 @@ class TestWorkspace(IntegrationTestCase):
 		self.assertIsNone(frappe.local.module_app.get(frappe.scrub("Removed Module")))
 
 		try:
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()  # get_workspaces is @request_cache'd
 			pages = get_workspaces()["pages"]
 			page = next(p for p in pages if p.name == workspace.name)
 			self.assertIsNone(page.app)
@@ -82,6 +84,8 @@ class TestWorkspace(IntegrationTestCase):
 		)
 
 		try:
+			if getattr(frappe.local, "request_cache", None):
+				frappe.local.request_cache.clear()  # get_workspaces is @request_cache'd
 			pages = get_workspaces()["pages"]
 			page = next(p for p in pages if p.name == workspace.name)
 			self.assertIsNone(page.get("report"))

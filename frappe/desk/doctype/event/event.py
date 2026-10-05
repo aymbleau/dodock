@@ -722,6 +722,12 @@ def _get_events(
 					"rrule",
 					"excluded_occurrences",
 				)
+				OR EXISTS(
+					SELECT ep.name
+					FROM `tabEvent Participants` ep
+					WHERE ep.parent=`tabEvent`.name
+						AND ep.email=%(user)s
+				)
 			)
 
 			if recurring_events:

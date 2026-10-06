@@ -106,7 +106,7 @@ Desk UI
   TypeError on every route change. The page-scoped breadcrumbs port #43248 (!11321) moved
   rendering into `frappe.ui.Page.render_breadcrumbs()` and took upstream's breadcrumbs.js
   verbatim -> the crumb silently vanished. Now `page.js` `get_desk_icon_breadcrumb()`,
-  prepended at paint time; cypress/integration/breadcrumbs.js excludes `.desk-icon`.
+  prepended at paint time; playwright/tests/breadcrumbs.spec.js excludes `.desk-icon`.
 - The desktop launchpad overlay (public/js/frappe/ui/desktop/desktop.js, fork-only) is the   -> HERE (TestDokosLaunchpad
   *second* consumer of the shared `desktop_icon` tile template, and reads its caption area          DesktopIconTemplate)
   positionally as `this.icon.get(0).children[1]`. Upstream owns the template but renders it
@@ -167,7 +167,7 @@ Grid (table field) UI — JS, no runtime Python test
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
   NOT a dict, so that operators (!=, in, like, >, …) and `eval:` values survive              public/js/frappe/form/controls/link.js
-  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + cypress/integration/control_link_filters.js
+  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + playwright/tests/control_link_filters.spec.js
   equivalent returns a plain {fieldname: value} dict and merges it by object spread).
   The ft-pr-40413 port re-applied upstream's merge verbatim
   (`args.filters = { ...args.filters, ...this.apply_link_field_filters() }`), which
@@ -179,7 +179,7 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Fixed via merge_link_field_filters(), which merges into whichever shape args.filters
   already uses (list -> concat; dict -> {field: value} / {field: [op, value]} so keys
   search.py reads out of the dict itself, notably `include_disabled`, survive).
-  Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
+  Guarded by playwright/tests/control_link_filters.spec.js (6 of its 7 assertions fail
   against the un-fixed port).
   The ft-pr-42864 port did it again: it replaced the merge_link_field_filters() call with
   upstream's dict-based merge, so every link field with `link_filters` sent
@@ -220,9 +220,9 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   views/calendar/event_popup.js) don't guard their own call site and depend on this.
   PR#42159's XSS-escaping port (!10713, "escape docname used as default link text")
   rewrote the function against upstream's unguarded version and dropped the check
-  (Mode A). Restored above the (kept) escape_html() fix; re-tagged; cypress-guarded by
+  (Mode A). Restored above the (kept) escape_html() fix; re-tagged; UI-guarded by
   "should return an empty string when doctype or name is missing" in
-  cypress/integration/utils.js.
+  playwright/tests/utils.spec.js.
   PR#43802's port (number card NaN for zero) took upstream's whole
   cypress/integration/utils.js and deleted that spec (Mode A) while the behaviour stayed.
   Restored the spec; the Python guard now checks the early return and the spec.
@@ -1414,10 +1414,14 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   refresh_trigger(), called from list_filter_menu.js on select/restore. Both re-tagged.
 - Date/Datetime column headers carry a period picker (Timespan filter on that column),     -> HERE (TestDokosListView
   fork-only. Its sole behavioural coverage is the `(@dokos)` spec at the end of                PeriodFilter)
-  cypress/integration/list_view.js. The #43420 port (!11412) added and then removed an
+  playwright/tests/list_view.spec.js. The #43420 port (!11412) added and then removed an
   upstream test at the end of that file, and its conflict resolution deleted our trailing
   spec along with it (Mode A, on a test file). Restored; the guard checks that the picker
   is wired and that the spec is still there.
+  The Cypress -> Playwright port #43757 (!11456) deleted every Cypress spec and took
+  upstream's Playwright specs, which carry none of the fork's UI tests (26 dokos-only
+  tests and the fork's adaptations in 29 specs). They were ported into playwright/tests/
+  and both spec guards (list_view, utils) now read the Playwright files.
 - The `Planning` view row is fork-only (origin 5de3acc0e3) and is gated on the doctype's    -> HERE (TestDokosViewSwitcher
   declared views via the fork method frappe.model.get_views_of_doctype (origin 65cba236e0),     PlanningView)
   which is why the old setup_views() was `async`. #41261 rewrote the view table into a
@@ -1732,6 +1736,9 @@ Cypress test tooling
   instead of the fork's 1000ms (Mode B, argument-level drift: half a stabilization
   wait in a spec already known to be flaky around modals). Restored + tagged inline;
   no Python test can observe a Cypress wait, so the marker is the guard.
+  Retired by the Cypress -> Playwright port #43757 (!11456): the Cypress spec is gone and
+  playwright/tests/file_uploader.spec.js waits for the dialog to be visible instead of
+  sleeping, so there is no blind wait left to protect.
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,

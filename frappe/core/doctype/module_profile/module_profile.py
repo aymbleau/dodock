@@ -4,7 +4,6 @@
 from collections import defaultdict
 
 import frappe
-from frappe import _
 from frappe.model.document import Document
 
 
@@ -25,17 +24,17 @@ class ModuleProfile(Document):
 	# end: auto-generated types
 
 	def onload(self):
-		# @dokos: Get modules from Workspaces
-		modules = frappe.get_all(
-			"Workspace",
-			pluck="module",
-			filters={"for_user": "", "restrict_to_domain": ("in", frappe.get_active_domains())},
-			distinct=1,
-		)
+		from frappe.permissions import has_permission
+		from frappe.utils.modules import get_blockable_modules
 
-		all_modules = [{"name": m, "label": _(m)} for m in modules if m]
-		all_modules.sort(key=lambda x: x["label"])
-		self.set_onload("all_modules", all_modules)
+		if not has_permission(self.doctype, "write", self, print_logs=False):
+			return
+
+		# @dokos: `{name, label}` rows from the workspaces of the active domains
+		self.set_onload(
+			"all_modules",
+			get_blockable_modules(blocked=[d.module for d in self.block_modules]),
+		)
 
 	def get_permission_log_options(self, event=None):
 		return {"fields": ["block_modules"]}

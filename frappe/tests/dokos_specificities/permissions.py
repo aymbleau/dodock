@@ -508,3 +508,45 @@ class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
 
 		self.assertIn("_dokos_custom_ptype", [c["fieldname"] for c in columns])
 		self.assertTrue(all(len(row) == len(columns) for row in data))
+
+
+class TestDokosBlockableModulesFromWorkspaces(FrappeTestCase):
+	"""@dokos: the block-module editor lists `{name, label}` rows from the active domains' workspaces.
+
+	The fork builds the User / Module Profile `all_modules` onload from the modules of the
+	Workspaces of the active domains (origin a47a2e732ba, "fix: Get modules from workspaces"),
+	not from every app's Module Defs, and ships each one as a `{name, label}` row with a
+	translated label — the shape `frappe.ModuleEditor` reads (origin c0848f40abf).
+
+	Upstream PR #43881 ("list custom modules in the block-module editor") replaced both onloads
+	with bare module-name strings from every app. The editor then reads `module.name` /
+	`module.label` on a string: every checkbox renders without label or value, and saving the
+	form clears every blocked module. The fork keeps upstream's custom modules and kept-blocked
+	modules on top of the workspace list (`frappe.utils.modules.get_blockable_modules`).
+	"""
+
+	def test_rows_carry_name_and_translated_label(self):
+		from frappe.utils.modules import get_blockable_modules
+
+		rows = get_blockable_modules()
+		self.assertTrue(rows)
+		for row in rows:
+			self.assertEqual(set(row), {"name", "label"})
+			self.assertEqual(row["label"], frappe._(row["name"]))
+		self.assertEqual([r["label"] for r in rows], sorted(r["label"] for r in rows))
+
+	def test_lists_workspace_modules_not_every_app_module(self):
+		from frappe.utils.modules import get_blockable_module_names
+
+		names = get_blockable_module_names()
+		self.assertIn("Website", names)
+		# "Desk" is a frappe app module with no workspace: upstream lists it, the fork does not
+		self.assertFalse(frappe.db.exists("Workspace", {"module": "Desk"}))
+		self.assertNotIn("Desk", names)
+
+	def test_user_onload_ships_rows(self):
+		user = frappe.get_doc("User", "Administrator")
+		user.run_method("onload")
+		rows = user.get_onload().get("all_modules")
+		self.assertIsInstance(rows[0], dict)
+		self.assertIn("Website", [r["name"] for r in rows])

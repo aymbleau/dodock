@@ -203,6 +203,43 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertTrue(all(not origin.reference_doctype and not origin.reference_name for origin in origins))
 
 	# @dokos
+	def test_csv_import_members_survive_later_synchronization(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+		email_group = make_email_group(f"CSV Sync {frappe.generate_hash(length=8)}")
+		email = f"csv.member.{frappe.generate_hash(length=8)}@example.com"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.sync.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Sync Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			result = add_csv_import(email_group.name, f"Email\n{email}\n")
+			synchronize_members(
+				email_group.name,
+				[],
+				origin_type="Synchronized",
+				reference_doctype="User",
+			)
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		member = frappe.get_doc(
+			"Email Group Member", {"email_group": email_group.name, "email": email}
+		)
+		self.assertEqual(member.membership_status, "Active")
+		self.assertEqual(
+			[(source.origin_type, source.active) for source in member.sources],
+			[("Import", 1)],
+		)
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

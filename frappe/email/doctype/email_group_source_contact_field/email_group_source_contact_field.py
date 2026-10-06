@@ -15,4 +15,8 @@ class EmailGroupSourceContactField(Document):
 		from frappe.types import DF
 
 		fieldname: DF.Data
+		parent: DF.Data
+		parentfield: DF.Data
+		parenttype: DF.Data
 	# end: auto-generated types
+

@@ -1,12 +1,6 @@
 <template>
 	<!-- @dokos -->
 	<div class="email-group-dialog-row">
-		<input
-			type="checkbox"
-			:checked="checked"
-			:disabled="!selectable"
-			@click="$emit('toggle')"
-		/>
 		<span class="email-group-avatar" aria-hidden="true">
 			<img v-if="row.image" :src="row.image" :alt="title" />
 			<span v-else>{{ initials }}</span>
@@ -14,15 +8,27 @@
 		<div class="flex-grow-1">
 			<div class="font-weight-bold">{{ title }}</div>
 			<div v-if="row.designation" class="text-muted small">{{ row.designation }}</div>
-			<div class="text-muted small">{{ row.email || __("No email address") }}</div>
+			<div v-for="email in emails" :key="email.row_key" class="email-group-dialog-email">
+				<input
+					type="checkbox"
+					:checked="is_checked(email)"
+					:disabled="!selectable(email)"
+					@click="$emit('toggle', email)"
+				/>
+				<span class="text-muted small">{{ email.email || __("No email address") }}</span>
+				<span v-if="badge(email)" class="es-badge" :data-theme="badge_theme(email)">{{
+					badge(email)
+				}}</span>
+				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
+					__("Complete the record")
+				}}</a>
+				<a
+					v-if="show_create_contact(email)"
+					@click.prevent="$emit('create-contact', email)"
+					>{{ __("Create a contact") }}</a
+				>
+			</div>
 		</div>
-		<span v-if="badge" class="es-badge" :data-theme="badge_theme">{{ badge }}</span>
-		<a v-if="show_complete" @click.prevent="$emit('complete')">{{
-			__("Complete the record")
-		}}</a>
-		<a v-if="show_create_contact" @click.prevent="$emit('create-contact')">{{
-			__("Create a contact")
-		}}</a>
 	</div>
 </template>
 
@@ -48,7 +54,11 @@ export default {
 			type: Object,
 			required: true,
 		},
-		checked: {
+		checked_emails: {
+			type: Array,
+			default: () => [],
+		},
+		selection_read_only: {
 			type: Boolean,
 			default: false,
 		},
@@ -59,8 +69,8 @@ export default {
 	},
 	emits: ["toggle", "complete", "create-contact"],
 	computed: {
-		selectable() {
-			return this.row.status === "admissible" && Boolean(this.row.canonical_email);
+		emails() {
+			return this.row.emails || [this.row];
 		},
 		title() {
 			if (this.row.full_name) {
@@ -81,41 +91,56 @@ export default {
 				.join("")
 				.toUpperCase();
 		},
-		badge() {
-			if (this.row.is_fallback) {
+	},
+	methods: {
+		selectable(email) {
+			return (
+				email.status === "admissible" &&
+				Boolean(email.canonical_email) &&
+				!this.selection_read_only
+			);
+		},
+		is_checked(email) {
+			return (
+				email.status === "admissible" &&
+				this.checked_emails.includes(email.canonical_email)
+			);
+		},
+		badge(email) {
+			if (email.is_fallback) {
 				return __("Generic address");
 			}
-			if (this.row.is_primary_contact && this.row.status === "admissible") {
-				return __("Primary contact");
+			if (email.is_primary_email && email.status === "admissible") {
+				return __("Primary email");
 			}
-			if (this.row.status === "duplicate") {
-				return __(REASON_LABELS[this.row.reason] || "Already subscribed");
+			if (email.status === "duplicate") {
+				return __(REASON_LABELS[email.reason] || "Already subscribed");
 			}
-			if (this.row.status === "excluded" || this.row.status === "no_permission") {
-				return __(REASON_LABELS[this.row.reason] || "Excluded");
+			if (email.status === "excluded" || email.status === "no_permission") {
+				return __(REASON_LABELS[email.reason] || "Excluded");
 			}
 			return null;
 		},
-		badge_theme() {
-			if (this.row.is_primary_contact && this.row.status === "admissible") {
+		badge_theme(email) {
+			if (email.is_primary_email && email.status === "admissible") {
 				return undefined;
 			}
-			if (this.row.status === "duplicate") {
+			if (email.status === "duplicate") {
 				return "green";
 			}
-			if (this.row.status === "excluded" || this.row.status === "no_permission") {
+			if (email.status === "excluded" || email.status === "no_permission") {
 				return "amber";
 			}
 			return undefined;
 		},
-		show_complete() {
-			return this.row.status === "no_email" && Boolean(this.row.contact);
+		show_complete(email) {
+			return email.status === "no_email" && Boolean(email.contact);
 		},
-		show_create_contact() {
+		show_create_contact(email) {
 			return (
 				this.can_create_contact &&
-				this.row.is_fallback &&
-				Boolean(this.row.email && this.row.reference_doctype && this.row.reference_name)
+				email.is_fallback &&
+				Boolean(email.email && email.reference_doctype && email.reference_name)
 			);
 		},
 	},
@@ -150,5 +175,12 @@ export default {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+}
+
+.email-group-dialog-email {
+	display: flex;
+	align-items: center;
+	gap: var(--margin-xs);
+	margin-top: var(--margin-xs);
 }
 </style>

@@ -8,6 +8,7 @@ const { parse } = require("@vue/compiler-sfc");
 
 let Dialog;
 let ListAccess;
+let CandidateRow;
 
 // @dokos
 async function load(filename) {
@@ -44,6 +45,7 @@ before(async () => {
   global.frappe = { provide() {}, email_group_dialog: {} };
   Dialog = await load("Dialog.vue");
   ListAccess = await load("list_access.js");
+  CandidateRow = await load("CandidateRow.vue");
 });
 
 beforeEach(() => {
@@ -123,10 +125,10 @@ test("shared addresses have distinct rows and a single selectable address", asyn
   vm.toggle(vm.candidates[0]);
   assert.equal(vm.is_checked(vm.candidates[1]), false);
   assert.equal(vm.selectable_checked.length, 1);
-  assert.match(vm.exclusion_summary, /1 repeated addresses/);
+  assert.match(vm.exclusion_summary, /1 already included/);
 });
 
-test("exclusion summary counts by reason and creating a list delegates", async () => {
+test("exclusion summary reports unique addresses and creating a list delegates", async () => {
   frappe.xcall = async () => ({
     results: [
       {
@@ -150,6 +152,17 @@ test("exclusion summary counts by reason and creating a list delegates", async (
   });
   creator.create_list();
   assert.equal(created, 1);
+});
+
+test("a dynamic preview selects every admissible address without allowing individual changes", async () => {
+  frappe.xcall = async () => ({
+    results: [candidate("One"), candidate("Two")],
+  });
+  const vm = component({ selection_read_only: true });
+  await vm.load_preview("First list");
+  assert.deepEqual(vm.checked, ["shared@example.com"]);
+  vm.toggle(vm.candidates[0]);
+  assert.deepEqual(vm.checked, ["shared@example.com"]);
 });
 
 test("a generic address can create a linked contact and preselect its refreshed candidate", async () => {
@@ -178,6 +191,28 @@ test("a generic address can create a linked contact and preselect its refreshed 
   assert.equal(request.reference_name, "Source");
   assert.equal(request.email, "generic@example.com");
   assert.deepEqual(vm.checked, ["generic@example.com"]);
+});
+
+test("common generic addresses are selected by default", async () => {
+  frappe.xcall = async () => ({
+    results: [
+      {
+        ...candidate("Generic"),
+        email: "contact@example.com",
+        canonical_email: "contact@example.com",
+        is_fallback: true,
+      },
+      {
+        ...candidate("Named"),
+        email: "camille@example.com",
+        canonical_email: "camille@example.com",
+        is_fallback: true,
+      },
+    ],
+  });
+  const vm = component();
+  await vm.load_preview("First list");
+  assert.deepEqual(vm.checked, ["contact@example.com"]);
 });
 
 test("completing a contact preserves the current addition context", () => {
@@ -223,6 +258,48 @@ test("all contacts mode refreshes the preview with every contact address", async
     vm.candidates.map((row) => row.canonical_email),
     ["shared@example.com", "secondary@example.com"]
   );
+});
+
+test("a source mailing list is kept for preview and submission", async () => {
+  const calls = [];
+  frappe.xcall = async (_, args) => {
+    calls.push(args);
+    return { results: [candidate("One")] };
+  };
+  const vm = component({ source_email_group: "Source list" });
+  await vm.load_preview("Target list");
+  assert.equal(calls[0].source_email_group, "Source list");
+  vm.toggle(vm.candidates[0]);
+  frappe.msgprint = () => {};
+  vm.submit();
+  await new Promise(setImmediate);
+  assert.equal(calls.at(-1).source_email_group, "Source list");
+});
+
+test("a contact groups its addresses and labels only the primary email", () => {
+  const primary = {
+    ...candidate("One"),
+    contact: "Contact One",
+    full_name: "Contact One",
+    is_primary_email: true,
+    row_key: "primary",
+  };
+  const secondary = {
+    ...candidate("One"),
+    contact: "Contact One",
+    full_name: "Contact One",
+    email: "secondary@example.com",
+    canonical_email: "secondary@example.com",
+    row_key: "secondary",
+  };
+  const vm = component({ candidates: [primary, secondary] });
+  assert.equal(vm.contact_rows.length, 1);
+  assert.deepEqual(
+    vm.contact_rows[0].emails.map((row) => row.canonical_email),
+    ["shared@example.com", "secondary@example.com"]
+  );
+  assert.equal(CandidateRow.methods.badge(primary), "Primary email");
+  assert.equal(CandidateRow.methods.badge(secondary), null);
 });
 
 test("a later list preview wins and submission is blocked while loading", async () => {
@@ -384,13 +461,13 @@ test("list action uses checked names including offscreen rows and freezes the se
     assert.deepEqual(args.docnames, ["Onscreen", "Offscreen"]);
     return {
       eligible: true,
-      summary: { documents: 2, with_email: 1, no_email: 1 },
+      summary: { documents: 2, candidates: 1, no_contact: 0 },
     };
   };
   await access.load(state.names.slice(), access.version);
   assert.equal(state.shown, true);
   assert.match(state.header, /2 documents selected/);
-  assert.match(state.header, /1 without an email address/);
+  assert.match(state.header, /1 eligible candidate addresses/);
   let opened;
   frappe.email_group_dialog.show = (options) => {
     opened = options;
@@ -415,7 +492,7 @@ test("deselection and navigation discard obsolete selection summaries", async ()
     clear(state, access);
     pending.resolve({
       eligible: true,
-      summary: { documents: 2, with_email: 2, no_email: 0 },
+      summary: { documents: 2, candidates: 2, no_contact: 0 },
     });
     await loading;
     assert.equal(state.actions.length, 0);

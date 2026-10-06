@@ -15,21 +15,17 @@ class EmailGroupMember(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		# @dokos
-		from frappe.email.doctype.email_group_member_source.email_group_member_source import (
-			EmailGroupMemberSource,
-		)
+		from frappe.email.doctype.email_group_member_source.email_group_member_source import EmailGroupMemberSource
 		from frappe.types import DF
 
-		contact: DF.Link | None
 		canonical_email: DF.Data | None
+		contact: DF.Link | None
 		email: DF.Data
 		email_group: DF.Link
 		legal_basis: DF.Data | None
 		legal_basis_recorded_on: DF.Datetime | None
-		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"] | None
+		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"]
 		membership_status: DF.Literal["Active", "Inactive"]
-		# @dokos
 		sources: DF.Table[EmailGroupMemberSource]
 		unsubscribed: DF.Check
 		user: DF.Link | None

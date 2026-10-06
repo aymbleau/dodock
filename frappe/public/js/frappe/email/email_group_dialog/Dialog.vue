@@ -15,25 +15,29 @@
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
 			<span>{{ __("People to subscribe") }}</span>
-			<div class="btn-group btn-group-sm" role="group">
-				<button
-					type="button"
-					class="es-button"
-					:aria-pressed="selection_mode === 'Primary Contact'"
-					:disabled="submitting"
-					@click="set_mode('Primary Contact')"
-				>
+			<div role="radiogroup" :aria-label="__('People to subscribe')">
+				<label class="mr-2">
+					<input
+						type="radio"
+						name="email-group-selection-mode"
+						value="Primary Contact"
+						:checked="selection_mode === 'Primary Contact'"
+						:disabled="submitting"
+						@change="set_mode('Primary Contact')"
+					/>
 					{{ __("Primary contact") }}
-				</button>
-				<button
-					type="button"
-					class="es-button"
-					:aria-pressed="selection_mode === 'All Contacts'"
-					:disabled="submitting"
-					@click="set_mode('All Contacts')"
-				>
+				</label>
+				<label>
+					<input
+						type="radio"
+						name="email-group-selection-mode"
+						value="All Contacts"
+						:checked="selection_mode === 'All Contacts'"
+						:disabled="submitting"
+						@change="set_mode('All Contacts')"
+					/>
 					{{ __("All contacts") }}
-				</button>
+				</label>
 			</div>
 		</div>
 
@@ -47,12 +51,13 @@
 			</div>
 			<candidate-row
 				v-for="row in contact_rows"
-				:key="row.row_key"
+				:key="row.group_key"
 				:row="row"
-				:checked="is_checked(row)"
+				:checked-emails="checked"
+				:selection-read-only="selection_read_only"
 				:can-create-contact="can_create_contact"
-				@toggle="toggle(row)"
-				@complete="complete_record(row)"
+				@toggle="toggle"
+				@complete="complete_record"
 			/>
 
 			<div v-if="generic_rows.length" class="text-muted small mt-3 mb-1">
@@ -62,10 +67,11 @@
 				v-for="row in generic_rows"
 				:key="row.row_key"
 				:row="row"
-				:checked="is_checked(row)"
+				:checked-emails="checked"
+				:selection-read-only="selection_read_only"
 				:can-create-contact="can_create_contact"
-				@toggle="toggle(row)"
-				@create-contact="create_contact(row)"
+				@toggle="toggle"
+				@create-contact="create_contact"
 			/>
 			<div v-if="generic_rows.length && can_create_contact" class="text-muted small mb-2">
 				{{ __("Add this address as a generic address, or create a contact for it.") }}
@@ -107,6 +113,22 @@ import CandidateRow from "./CandidateRow.vue";
 
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
+const GENERIC_EMAIL_PREFIXES = new Set([
+	"accueil",
+	"admin",
+	"administration",
+	"billing",
+	"compta",
+	"comptabilite",
+	"contact",
+	"facturation",
+	"info",
+	"sav",
+	"secretariat",
+	"service-client",
+	"serviceclient",
+	"support",
+]);
 
 // @dokos
 export default {
@@ -122,6 +144,10 @@ export default {
 		docnames: {
 			type: Array,
 			required: true,
+		},
+		source_email_group: {
+			type: String,
+			default: null,
 		},
 		on_submitting: {
 			type: Function,
@@ -148,6 +174,10 @@ export default {
 			default: false,
 		},
 		can_create_list: {
+			type: Boolean,
+			default: false,
+		},
+		selection_read_only: {
 			type: Boolean,
 			default: false,
 		},
@@ -185,7 +215,26 @@ export default {
 			return new Set(this.candidates.map((row) => row.canonical_email).filter(Boolean)).size;
 		},
 		contact_rows() {
-			return this.candidates.filter((row) => !row.is_fallback);
+			const groups = new Map();
+			for (const candidate of this.candidates.filter((row) => !row.is_fallback)) {
+				const key = candidate.contact || candidate.row_key;
+				const group = groups.get(key) || {
+					...candidate,
+					group_key: key,
+					emails: [],
+				};
+				if (!groups.has(key)) groups.set(key, group);
+				const existing = group.emails.find(
+					(row) =>
+						row.canonical_email && row.canonical_email === candidate.canonical_email
+				);
+				if (!existing || candidate.status === "admissible") {
+					if (existing)
+						group.emails.splice(group.emails.indexOf(existing), 1, candidate);
+					else group.emails.push(candidate);
+				}
+			}
+			return [...groups.values()];
 		},
 		generic_rows() {
 			return this.candidates.filter((row) => row.is_fallback);
@@ -220,19 +269,23 @@ export default {
 				: __("{0} addresses will be added", [count]);
 		},
 		exclusion_summary() {
-			const counts = {};
+			const counts = new Map();
 			for (const row of this.candidates) {
-				const key = row.reason === "duplicate_in_batch" ? "shared" : row.status;
-				counts[key] = (counts[key] || 0) + 1;
+				if (!["duplicate", "excluded", "no_permission"].includes(row.status)) continue;
+				const key = row.status + ":" + (row.canonical_email || row.row_key);
+				counts.set(key, row.status);
 			}
-			const parts = [];
-			if (counts.shared) parts.push(__("{0} repeated addresses", [counts.shared]));
-			if (counts.duplicate) parts.push(__("{0} already subscribed", [counts.duplicate]));
-			if (counts.excluded) parts.push(__("{0} excluded", [counts.excluded]));
-			if (counts.no_permission) parts.push(__("{0} not permitted", [counts.no_permission]));
-			if (counts.no_contact) parts.push(__("{0} without a contact", [counts.no_contact]));
-			if (counts.no_email) parts.push(__("{0} without an email address", [counts.no_email]));
-			return parts.join(" · ");
+			const totals = [...counts.values()].reduce(
+				(result, status) => ({ ...result, [status]: (result[status] || 0) + 1 }),
+				{}
+			);
+			return [
+				totals.duplicate && __("{0} already included", [totals.duplicate]),
+				totals.excluded && __("{0} excluded", [totals.excluded]),
+				totals.no_permission && __("{0} not permitted", [totals.no_permission]),
+			]
+				.filter(Boolean)
+				.join(" · ");
 		},
 		empty_message() {
 			return __("Nobody can be added from the selected documents.");
@@ -275,6 +328,7 @@ export default {
 					selection_mode,
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
+					source_email_group: this.source_email_group,
 				});
 				if (version !== this.preview_version) return;
 				this.candidates = (result.results || []).map((row, index) => ({
@@ -294,6 +348,27 @@ export default {
 							row.canonical_email === String(preselected_email).trim().toLowerCase()
 					);
 					if (matching) this.checked = [matching.canonical_email];
+				} else if (this.selection_read_only) {
+					this.checked = [
+						...new Set(
+							this.candidates
+								.filter(
+									(row) => row.status === "admissible" && row.canonical_email
+								)
+								.map((row) => row.canonical_email)
+						),
+					];
+				} else {
+					this.checked = this.candidates
+						.filter(
+							(row) =>
+								row.is_fallback &&
+								row.status === "admissible" &&
+								GENERIC_EMAIL_PREFIXES.has(
+									row.email.split("@", 1)[0].toLowerCase()
+								)
+						)
+						.map((row) => row.canonical_email);
 				}
 				this.list_info = {
 					nature: doc.email_group_type,
@@ -304,7 +379,7 @@ export default {
 			} catch (error) {
 				if (version === this.preview_version) {
 					this.load_error = __(
-						"Unable to load the candidates. Select the distribution list again to retry."
+						"Unable to load the candidates. Select the mailing list again to retry."
 					);
 				}
 			} finally {
@@ -328,7 +403,7 @@ export default {
 			return row.status === "admissible" && this.checked.includes(row.canonical_email);
 		},
 		toggle(row) {
-			if (!row.canonical_email || row.status !== "admissible") {
+			if (this.selection_read_only || !row.canonical_email || row.status !== "admissible") {
 				return;
 			}
 			const index = this.checked.indexOf(row.canonical_email);
@@ -375,6 +450,7 @@ export default {
 					selection_mode: this.selection_mode,
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
+					source_email_group: this.source_email_group,
 				})
 				.then((result) => {
 					const summary = result.summary || {};

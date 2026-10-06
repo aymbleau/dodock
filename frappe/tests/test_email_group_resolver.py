@@ -260,6 +260,10 @@ class TestEmailGroupResolver(IntegrationTestCase):
 			sorted(row["canonical_email"] for row in all_addresses["results"]),
 			["primary.only@example.com", "secondary.only@example.com"],
 		)
+		self.assertEqual(
+			{row["canonical_email"]: row["is_primary_email"] for row in all_addresses["results"]},
+			{"primary.only@example.com": True, "secondary.only@example.com": False},
+		)
 
 		add_members(group.name, ["secondary.only@example.com"])
 		with_member = resolve_candidates(reference, email_group=group.name, selection_mode="All Contacts")

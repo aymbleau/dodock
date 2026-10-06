@@ -62,6 +62,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["documents"], 3)
 		self.assertEqual(result["summary"]["contacts"], 2)
 		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
 		preview = preview_candidates(
 			self.references(with_email, without_email, without_contact), self.group.name
 		)
@@ -69,11 +70,22 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(preview["summary"]["no_contact"], 1)
 		self.assertEqual(preview["summary"]["no_email"], 1)
 
+	def test_selection_summary_for_twelve_documents(self):
+		documents = [self.note() for _ in range(12)]
+		for document in documents[:-1]:
+			self.contact(f"bulk-{document.name}@example.com", document)
+		result = check_doctype_eligibility("Note", docnames=[document.name for document in documents])
+		self.assertEqual(result["summary"]["documents"], 12)
+		self.assertEqual(result["summary"]["contacts"], 11)
+		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 11)
+
 	def test_contact_and_user_selection_summary(self):
 		with_email, without_email = self.contact("person@example.com"), self.contact()
 		result = check_doctype_eligibility("Contact", docnames=[with_email.name, without_email.name])
 		self.assertEqual(result["summary"]["with_email"], 1)
 		self.assertEqual(result["summary"]["no_email"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
 		user = check_doctype_eligibility("User", docnames=[self.reader])
 		self.assertEqual(user["summary"]["with_email"], 1)
 
@@ -180,6 +192,59 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertIsNone(member.sources[0].contact)
 		self.assertEqual(member.sources[0].origin_type, "Generic")
 
+	def test_filtered_documents_preview_exclusions_before_addition(self):
+		allowed, excluded = self.note(), self.note()
+		self.contact("filtered.allowed@example.com", allowed)
+		self.contact("filtered.excluded@example.com", excluded)
+		create_opposition("filtered.excluded@example.com", scope="List", email_group=self.group.name)
+		filtered_names = frappe.get_list(
+			"Note", filters={"name": ["in", [allowed.name, excluded.name]]}, pluck="name"
+		)
+		refs = [{"reference_doctype": "Note", "reference_name": name} for name in filtered_names]
+		preview = preview_candidates(refs, self.group.name)
+		self.assertEqual(
+			{(row["email"], row["status"], row["reason"]) for row in preview["results"]},
+			{
+				("filtered.allowed@example.com", "admissible", None),
+				("filtered.excluded@example.com", "excluded", "email_group"),
+			},
+		)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+	def test_source_mailing_list_preview_exclusions_before_addition(self):
+		source_group = make_email_group(f"_Test Source {frappe.generate_hash(length=8)}")
+		allowed = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": source_group.name,
+				"email": "source.allowed@example.com",
+			}
+		).insert()
+		excluded = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": source_group.name,
+				"email": "source.excluded@example.com",
+			}
+		).insert()
+		create_opposition("source.excluded@example.com", scope="List", email_group=self.group.name)
+		refs = self.references(allowed, excluded)
+		preview = preview_candidates(
+			refs,
+			self.group.name,
+			generic_email_field="email",
+			allow_generic_fallback=True,
+			source_email_group=source_group.name,
+		)
+		self.assertEqual(
+			{(row["email"], row["status"], row["reason"]) for row in preview["results"]},
+			{
+				("source.allowed@example.com", "admissible", None),
+				("source.excluded@example.com", "excluded", "email_group"),
+			},
+		)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
 	def test_unsubscribe_after_preview_and_exclusion_reasons_are_preserved(self):
 		first, second = self.contact("opposed.bulk@example.com"), self.contact("opposed.bulk@example.com")
 		refs = self.references(first, second)
@@ -250,4 +315,5 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		result = check_doctype_eligibility("Email Group Member", docnames=[member.name])
 		self.assertTrue(result["eligible"])
 		self.assertEqual(result["summary"]["with_email"], 1)
-		self.assertEqual(result["summary"]["no_contact"], 0)
+		self.assertEqual(result["summary"]["candidates"], 1)
+		self.assertEqual(result["summary"]["no_contact"], 1)

@@ -104,7 +104,7 @@ companion off the apps screen; declaring your own rail costs nothing.
 
 <!-- @dokos -->
 
-#### Distribution Lists
+#### Mailing lists
 
 1. `email_group_candidate_refiners` - list of dotted paths to functions adjusting resolver candidates. Each function receives `(candidates, context)` where `context` holds `email_group` and `references`, and returns the updated candidate list (or `None` to keep it unchanged).
 1. `email_group_contact_discovery` - dict mapping a DocType to a dotted path. The function receives `(doctype, name)` and returns a list of Contact names. It takes precedence over the standard Dynamic Link and configured-field discovery.

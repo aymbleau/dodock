@@ -28,7 +28,7 @@ class EmailGroupMemberSource(Document):
 		reference_doctype: DF.Link | None
 		reference_name: DF.DynamicLink | None
 		source: DF.Link | None
-		started_on: DF.Datetime
+		started_on: DF.Datetime | None
 		user: DF.Link | None
 	# end: auto-generated types
 

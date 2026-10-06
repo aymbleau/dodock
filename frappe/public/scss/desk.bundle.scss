@@ -1,5 +1,3 @@
-@import "frappe/public/css/fonts/fontawesome/css/all.css";
-@import "frappe/public/css/fonts/unicons/css/unicons.css";
 @import "frappe/public/css/fonts/inter/inter.scss";
 @import "~frappe-charts/dist/frappe-charts.min";
 @import "~plyr/dist/plyr";
@@ -9,17 +7,7 @@
 /* Espresso components (.es-* classes) — one aggregator, add new components there. */
 @import "./espresso_components";
 
-// @dokos: highlight.js v11 dropped the light `tomorrow.css` the Espresso
-// migration (#40139) switched to; restore the dokos code-highlight theme.
-// tomorrow.css does NOT ship in highlight.js v11 — importing it breaks the
-// production build (fixed in 542adb754d, re-broken by #40755). Do not revert.
-@import "frappe/public/node_modules/highlight.js/styles/tomorrow-night-blue.css"; // @dokos
-
-// @dokos: dokos desk theme (dodock/* partials). Overlays the upstream/Espresso desk
-// styles where dokos diverges, so it must come AFTER ./desk/index and
-// ./espresso_components. (Utilities are imported after this on purpose:
-// single-class helpers applied explicitly in markup must win ties.)
-@import "./dokos-desk.scss"; // @dokos
+@import "frappe/public/node_modules/highlight.js/styles/tomorrow.css";
 
 /* Utility classes — imported last so they win source-order ties (unlayered). */
 @import "./common/utilities";

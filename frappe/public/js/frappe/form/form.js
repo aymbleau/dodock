@@ -54,7 +54,7 @@ frappe.ui.form.get_breadcrumbs = function (frm) {
 	}
 
 	let title = frappe.model.get_doc_title(frm.doc);
-	title = __(title);
+	title = __(title) || __(frm.doc.name);
 	if (frappe.utils.is_html(title)) title = strip_html(title);
 	items.push({ label: title });
 
@@ -2453,31 +2453,19 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.realtime.doc_subscribe(doctype, docname);
 		}
 		frappe.realtime.off("docinfo_update");
-		frappe.realtime.on("docinfo_update", (data) => this.apply_docinfo_update(data));
-	}
-
-	// Also called with the server response by the user who made the change: the
-	// realtime event is not guaranteed to come back, so the same entry can arrive twice.
-	apply_docinfo_update({ doc, key, action = "update" }) {
-		let doctype = this.doctype;
-		let docname = this.docname;
-
-		if (
-			!doc.reference_doctype ||
-			!doc.reference_name ||
-			doc.reference_doctype !== doctype ||
-			cstr(doc.reference_name) !== cstr(docname)
-		) {
-			return;
-		}
-		let docinfo = frappe.model.docinfo[doctype]?.[docname];
-		if (!docinfo) {
-			return;
-		}
-		let doc_list = (docinfo[key] ??= []);
-		let docindex = doc_list.findIndex((old_doc) => {
-			return old_doc.name === doc.name;
-		});
+		frappe.realtime.on("docinfo_update", ({ doc, key, action = "update" }) => {
+			if (
+				!doc.reference_doctype ||
+				!doc.reference_name ||
+				doc.reference_doctype !== doctype ||
+				cstr(doc.reference_name) !== cstr(docname)
+			) {
+				return;
+			}
+			let doc_list = frappe.model.docinfo[doctype][docname][key] || [];
+			let docindex = doc_list.findIndex((old_doc) => {
+				return old_doc.name === doc.name;
+			});
 
 		if (docindex === -1) {
 			if (action === "add") {

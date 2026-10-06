@@ -122,12 +122,6 @@ export default class GridRowForm {
 	}
 	toggle_add_delete_button_display($parent) {
 		$parent.find(".row-actions").toggle(this.row.grid.is_editable());
-		// @dokos: also hide the whole footer toolbar in read-only grids. Upstream only
-		// toggles .row-actions, which leaves the Ctrl+Up/Ctrl+Down/ESC editing shortcuts
-		// visible on a grid the user cannot edit. Dropped once by the grid-sidebar revert
-		// (#40178, restored in 64f506abbcc) and again by this whole-file port of #42681.
-		// Guarded by TestDokosGridRowSpecificities.test_footer_toolbar_toggled_with_editability.
-		$parent.find(".grid-footer-toolbar").toggle(this.row.grid.is_editable()); // @dokos
 	}
 	refresh_field(fieldname) {
 		const field = this.fields_dict[fieldname];

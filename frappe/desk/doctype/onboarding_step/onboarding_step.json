@@ -230,15 +230,6 @@
    "label": "Route Options"
   },
   {
-   "default": "en",
-   "fieldname": "language",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Language",
-   "options": "Language",
-   "reqd": 1
-  },
-  {
    "depends_on": "eval:doc.action == \"Complete Onboarding\";",
    "fieldname": "module_onboarding",
    "fieldtype": "Link",

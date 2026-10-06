@@ -375,17 +375,3 @@ frappe.ui.form.update_calling_link = async (newdoc) => {
 		frappe.set_route("Form", original_doc.doctype, original_doc.name);
 	}
 };
-
-frappe.ui.form.update_route_after_rename = async (frm, doc) => {
-	if (doc.route != frappe.get_route()) {
-		if (frappe.ui.form.dont_update_route_after_rename) {
-			// Currently only used in POS
-			// TODO: Handle a full refresh of the frm object
-			frm.docname = doc.name;
-			Object.assign(frm.doc, doc);
-		} else {
-			frappe.set_route("Form", doc.doctype, doc.name);
-		}
-		frappe.ui.form.dont_update_route_after_rename = false;
-	}
-};

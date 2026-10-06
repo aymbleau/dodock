@@ -3,17 +3,6 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 [data-theme="dark"] {
 	--shadow-inset: var(--fg-color);
 
-	// @dokos: active filters have no upstream counterpart.
-	// ponytail: raw ramp steps, not the --surface-/--ink-/--outline- aliases the light theme
-	// uses — those only flip under `.dark`, which the desk never sets (it sets [data-theme]).
-	// Switch to --surface-blue-2 / --outline-blue-3 / --ink-blue-9 once colors.css matches
-	// the selector the theme switcher actually applies.
-	// v5-backport: --blue-950 doesn't exist in v5's espresso/_colors.scss (ramp stops at
-	// -900) — fall back to --blue-900.
-	--filter-active-bg: var(--blue-900);
-	--filter-active-border: var(--blue-800);
-	--filter-active-fg: var(--blue-300);
-
 	--highlight-shadow: 1px 1px 10px var(--blue-900), 0px 0px 4px var(--blue-500);
 
 	--shadow-base: 0px 4px 8px rgba(114, 176, 233, 0.06), 0px 0px 4px rgba(112, 172, 228, 0.12);
@@ -104,6 +93,11 @@ $check-icon-dark: url("data:image/svg+xml, <svg viewBox='0 0 8 7' fill='none' xm
 			}
 		}
 	}
+
+	.comment-input-wrapper .ql-editor.ql-blank::before {
+		color: var(--text-color);
+	}
+
 	// --appreciation-color: var(--dark-green-100);
 	// --appreciation-bg: var(--dark-green-600);
 	// --criticism-color: var(--red-100);

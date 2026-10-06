@@ -3,14 +3,8 @@
 
 
 import frappe
-from frappe.contacts.doctype.contact.contact import (  # @dokos
-	contact_query,
-	get_contact_display_list,
-	get_default_contact,
-	get_full_name,
-)
+from frappe.contacts.doctype.contact.contact import get_full_name
 from frappe.email import get_contact_list, get_recipient_avatars
-from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase, timeout
 
@@ -179,8 +173,6 @@ class TestContact(IntegrationTestCase):
 
 		# "All" grants owner-only read, which would still count as Contact access
 		update_permission_property("Contact", "All", 0, "read", 0, validate=False)
-		# @dokos: every desk user also gets the automatic `Desk User` role, which reads Contact
-		update_permission_property("Contact", "Desk User", 0, "read", 0, validate=False)
 		with self.set_user(make_caller(can_read_contacts=False).name):
 			result = get_recipient_avatars(emails)
 

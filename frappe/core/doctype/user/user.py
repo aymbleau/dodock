@@ -208,14 +208,13 @@ class User(Document):
 			self.name = self.email
 
 	def onload(self):
-		from frappe.utils.modules import get_blockable_modules
+		from frappe.utils.modules import get_blockable_module_names
 
 		if not self.has_permlevel_access_to("block_modules", permission_type="write"):
 			return
 
 		self.set_onload(
-			"all_modules",
-			get_blockable_modules(blocked=[d.module for d in self.block_modules], user=self.name),  # @dokos
+			"all_modules", get_blockable_module_names(blocked=[d.module for d in self.block_modules])
 		)
 
 	def before_insert(self):
@@ -698,10 +697,6 @@ class User(Document):
 		# Delete user's List Filters
 		frappe.db.delete("List Filter", {"for_user": self.name})
 
-		frappe.defaults.clear_default(parent=self.name)
-		frappe.twofactor.clear_default(self.name + "_otplogin")
-		frappe.twofactor.clear_default(self.name + "_otpsecret")
-
 		# Delete the user's own navigation arrangements: their sidebar layers and their dock.
 		# Delete whole documents rather than rows, because they carry a child table and deleting
 		# the document is what clears the cached set of layers. The site layer, with `user` blank,
@@ -766,11 +761,6 @@ class User(Document):
 
 		# set email
 		frappe.db.set_value("User", new_name, "email", new_name)
-
-		if not merge:
-			frappe.db.set_value("DefaultValue", {"parent": old_name}, "parent", new_name)
-		frappe.twofactor.clear_default(old_name + "_otplogin")
-		frappe.twofactor.clear_default(old_name + "_otpsecret")
 
 		get_controller("Workspace").rename_private_workspaces(old_name, new_name)
 
@@ -1040,8 +1030,7 @@ class User(Document):
 			indicator="orange",
 			primary_action={
 				"label": _("Add Roles"),
-				"client_action": "frappe.set_route",
-				"args": f"{self.get_url()}?scroll_to=roles_html",
+				"client_action": "frappe.scroll_to_user_roles_field",
 			},
 		)
 

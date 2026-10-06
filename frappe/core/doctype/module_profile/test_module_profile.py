@@ -32,19 +32,6 @@ class TestModuleProfile(IntegrationTestCase):
 
 		self.assertEqual(new_user.block_modules[0].module, "Core")
 
-	def test_get_module_profile_requires_read_permission(self):
-		frappe.get_doc(
-			doctype="Module Profile",
-			module_profile_name="_Test Module Profile",
-			block_modules=[{"module": "Core"}],
-		).insert()
-
-		with test_user(roles=["Desk User"]) as user, self.set_user(user.name):
-			self.assertRaises(frappe.PermissionError, get_module_profile, "_Test Module Profile")
-
-		blocked = get_module_profile("_Test Module Profile")
-		self.assertEqual([row.module for row in blocked], ["Core"])
-
 	def test_multiple_block_modules(self):
 		"""Assign multiple blocked modules from profile to user"""
 		module_profile = frappe.get_doc(
@@ -196,9 +183,8 @@ class TestModuleProfile(IntegrationTestCase):
 			getdoc("Module Profile", profile.name)
 			all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
 
-		names = [m["name"] for m in all_modules]  # @dokos: {name, label} rows for frappe.ModuleEditor
-		self.assertIn("_Test Site Module", names)
-		self.assertIn("Website", names)  # @dokos: modules come from Workspaces, so not "Core"
+		self.assertIn("_Test Site Module", all_modules)
+		self.assertIn("Core", all_modules)
 
 	def test_onload_hides_modules_from_read_only_user(self):
 		"""A user who can only read the profile gets no module list and no permission message"""

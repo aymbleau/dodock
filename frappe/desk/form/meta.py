@@ -4,6 +4,7 @@ import os
 
 import frappe
 from frappe import _
+from frappe.bundler import scrub_html_template
 from frappe.model.meta import Meta
 from frappe.model.utils import render_include
 from frappe.modules import get_module_path, load_doctype_module, scrub

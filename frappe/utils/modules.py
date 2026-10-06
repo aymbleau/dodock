@@ -133,39 +133,16 @@ def get_modules_from_all_apps():
 	return modules_list
 
 
-def get_blockable_module_names(blocked: Iterable[str] = (), user: str | None = None) -> list[str]:
-	"""Modules a User or Module Profile can block: every module with a Workspace and every custom module.
+def get_blockable_module_names(blocked: Iterable[str] = ()) -> list[str]:
+	"""Modules a User or Module Profile can block: every app module and every custom module.
 
 	Modules already in `blocked` stay in the list even if they no longer exist, because the module
 	editor removes any blocked row it has no checkbox for when the form is saved.
 	"""
 	names = set(blocked)
-	# @dokos: list the modules that carry a Workspace for the active domains, not every app module.
-	# Code-only modules (Core, Desk, ...) have no navigation to block. Origin a47a2e732ba.
-	names.update(
-		frappe.get_all(
-			"Workspace",
-			pluck="module",
-			filters={
-				"for_user": ("in", ("", user)) if user else "",
-				"restrict_to_domain": ("in", frappe.get_active_domains()),
-			},
-			distinct=1,
-		)
-	)
+	names.update(m.get("module_name") for m in get_modules_from_all_apps())
 	names.update(frappe.get_all("Module Def", filters={"custom": 1}, pluck="name"))
-	names.discard(None)
-	names.discard("")
 	return sorted(names)
-
-
-def get_blockable_modules(blocked: Iterable[str] = (), user: str | None = None) -> list[dict]:
-	"""`get_blockable_module_names` shaped for frappe.ModuleEditor: `{name, label}` sorted by label.
-
-	@dokos: the module editor renders `label` and stores `name`, so the label can be translated.
-	"""
-	modules = [{"name": m, "label": _(m)} for m in get_blockable_module_names(blocked, user)]
-	return sorted(modules, key=lambda m: m["label"])
 
 
 @redis_cache

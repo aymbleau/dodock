@@ -5,7 +5,6 @@
 				<input
 					type="number"
 					min="0"
-					step="any"
 					:value="modelValue?.[side] ?? 0"
 					:title="side_labels[side]"
 					@change="(e) => set_side(side, e.target.value)"
@@ -34,7 +33,7 @@ const side_labels = {
 };
 
 function set_side(side, v) {
-	const n = Math.max(0, parseFloat(v) || 0);
+	const n = Math.max(0, parseInt(v) || 0);
 	emit("update:modelValue", {
 		top: 0,
 		right: 0,
@@ -78,16 +77,16 @@ function set_side(side, v) {
 	padding: 4px 2px;
 	text-align: center;
 	font-size: var(--text-sm);
-	font-weight: var(--font-weight-medium);
-	border: 1px solid var(--outline-gray-1);
+	font-weight: 500;
+	border: 1px solid var(--border-color);
 	border-radius: var(--radius);
-	background: var(--surface-gray-1);
-	color: var(--ink-gray-8);
+	background: var(--subtle-accent);
+	color: var(--text-color);
 	outline: none;
 }
 
 .pfb-spacing-side input:focus {
-	background: var(--surface-base);
+	background: var(--fg-color);
 }
 
 .pfb-spacing-side input::-webkit-inner-spin-button,
@@ -97,6 +96,6 @@ function set_side(side, v) {
 
 .pfb-spacing-side span {
 	font-size: var(--text-tiny);
-	color: var(--ink-gray-6);
+	color: var(--text-muted);
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
-	<div class="label-field">
-		<InspectorRow :label="label" :toggle="showToggle">
+	<InspectorRow :label="label" stacked>
+		<div class="label-field-controls">
 			<Switch
 				v-if="showToggle"
 				:label="showLabel"
@@ -8,23 +8,15 @@
 				@update:model-value="(on) => $emit('update:show', on ? 'show' : 'hide')"
 			/>
 			<input
-				v-else
+				v-if="!showToggle || show_on"
 				class="form-control form-control-sm pfb-insp-input"
 				type="text"
 				:placeholder="placeholder"
 				:value="modelValue"
 				@input="$emit('update:modelValue', $event.target.value)"
 			/>
-		</InspectorRow>
-		<input
-			v-if="showToggle && show_on"
-			class="form-control form-control-sm pfb-insp-input"
-			type="text"
-			:placeholder="placeholder"
-			:value="modelValue"
-			@input="$emit('update:modelValue', $event.target.value)"
-		/>
-	</div>
+		</div>
+	</InspectorRow>
 </template>
 
 <script setup>
@@ -46,9 +38,13 @@ let show_on = computed(() => props.show !== "hide");
 </script>
 
 <style scoped>
-.label-field {
+.label-field-controls {
 	display: flex;
-	flex-direction: column;
-	gap: calc(var(--spacing) * 2);
+	align-items: center;
+	gap: 10px;
+}
+
+.label-field-controls .pfb-insp-input {
+	flex: 1;
 }
 </style>

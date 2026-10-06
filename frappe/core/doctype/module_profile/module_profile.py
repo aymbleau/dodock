@@ -24,14 +24,13 @@ class ModuleProfile(Document):
 
 	def onload(self):
 		from frappe.permissions import has_permission
-		from frappe.utils.modules import get_blockable_modules
+		from frappe.utils.modules import get_blockable_module_names
 
 		if not has_permission(self.doctype, "write", self, print_logs=False):
 			return
 
 		self.set_onload(
-			"all_modules",
-			get_blockable_modules(blocked=[d.module for d in self.block_modules]),  # @dokos
+			"all_modules", get_blockable_module_names(blocked=[d.module for d in self.block_modules])
 		)
 
 	def get_permission_log_options(self, event=None):

@@ -13,8 +13,7 @@ EXECUTABLE_PATHS = {
 	"windows": ["chrome-win", "headless_shell.exe"],
 }
 
-GENERATOR_ENGINES = ("chrome", "PlutoPrint", "Typst", "WeasyPrint")
-HTML_PDF_GENERATORS = ("chrome", "PlutoPrint")
+GENERATOR_ENGINES = ("chrome", "Typst", "WeasyPrint")
 
 
 def _print_format_doc_or_none(print_format: str | None, doctype: str | None = None):
@@ -35,36 +34,18 @@ def _print_format_doc_or_none(print_format: str | None, doctype: str | None = No
 def resolve_pdf_generator(print_format=None, pdf_generator: str | None = None) -> str:
 	"""Pick the PDF engine for a render.
 
-	A builder format keeps its PlutoPrint, Typst or WeasyPrint choice and otherwise pins
-	itself to Chrome. Everything else honours an explicit choice, then the format's own
-	setting, then the site default in Print Settings. PlutoPrint falls back to Chrome for
-	a format it cannot render."""
+	A builder format keeps its Typst or WeasyPrint choice and otherwise pins itself to
+	Chrome. Everything else honours an explicit choice, then the format's own setting."""
 	from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
-	from frappe.utils.pdf_generator.pluto import plutoprint_blockers
 
 	if print_format and uses_beta_renderer(print_format):
 		stored = print_format.get("pdf_generator")
 		if stored in ("Typst", "WeasyPrint"):
 			return stored
-		if stored == "PlutoPrint" and not plutoprint_blockers(print_format):
-			return stored
 		return "chrome"
-	generator = pdf_generator
-	if generator is None:
-		generator = (
-			(print_format and print_format.get("pdf_generator"))
-			or frappe.db.get_single_value("Print Settings", "pdf_generator")
-			or "wkhtmltopdf"
-		)
-	if generator == "PlutoPrint" and plutoprint_blockers(print_format):
-		return "chrome"
-	return generator
-
-
-def _run_print_pdf_hooks(doctype, name, print_format):
-	for hook in frappe.get_hooks("on_print_pdf"):
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-codeinjection-eval
-		frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
+	if pdf_generator is not None:
+		return pdf_generator
+	return (print_format and print_format.get("pdf_generator")) or "wkhtmltopdf"
 
 
 def renders_through_generator(print_format) -> bool:
@@ -99,8 +80,7 @@ def get_print(
 	password=None,
 	pdf_options=None,
 	letterhead=None,
-	pdf_generator: Literal["wkhtmltopdf", "chrome", "PlutoPrint", "Typst", "WeasyPrint"] | None = None,
-	settings=None,
+	pdf_generator: Literal["wkhtmltopdf", "chrome", "Typst", "WeasyPrint"] | None = None,
 ):
 	"""Get Print Format for given document.
 	:param doctype: DocType of document.
@@ -119,7 +99,6 @@ def get_print(
 	import copy
 
 	from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
-	from frappe.utils.data import now  # @dokos
 	from frappe.utils.pdf import get_pdf
 	from frappe.utils.print_format_generator import restore_print_context, set_print_context
 	from frappe.website.serve import get_response_without_exception_handling
@@ -129,10 +108,6 @@ def get_print(
 	generator = local.form_dict.get("pdf_generator")
 	if not generator or (uses_beta_renderer(pf_doc) and generator not in GENERATOR_ENGINES):
 		generator = resolve_pdf_generator(pf_doc, pdf_generator)
-
-	settings = settings or local.form_dict.get("settings")
-	if as_pdf and generator == "wkhtmltopdf" and settings:
-		settings = {key: value for key, value in frappe.parse_json(settings).items() if key != "print_font"}
 
 	original_form_dict = copy.deepcopy(local.form_dict)
 	try:
@@ -150,17 +125,14 @@ def get_print(
 		if password:
 			pdf_options["password"] = password
 
-		if as_pdf and generator in (*HTML_PDF_GENERATORS, "Typst") and pf_doc and uses_beta_renderer(pf_doc):
+		if as_pdf and generator == "chrome" and pf_doc and uses_beta_renderer(pf_doc):
 			from frappe.core.doctype.access_log.access_log import make_access_log
 			from frappe.model.document import Document
 			from frappe.www.printview import validate_print
 
 			doc_obj = doc if isinstance(doc, Document) else frappe.get_doc(doctype, name)
 			validate_print(doc_obj)
-			_run_print_pdf_hooks(doctype, name, print_format)
-			pdf = _render_builder_pdf(
-				pf_doc, doc_obj, letterhead, no_letterhead, pdf_options.get("password"), style, settings
-			)
+			pdf = _render_builder_pdf(pf_doc, doc_obj, letterhead, no_letterhead, password, style)
 			make_access_log(
 				doctype=doc_obj.doctype,
 				document=doc_obj.name,
@@ -181,16 +153,6 @@ def get_print(
 		response = get_response_without_exception_handling("printview", 200)
 		html = str(response.data, "utf-8")
 
-		# @dokos: Track each time a document is printed (HTML or PDF). #43337 moved the
-		# PDF pipeline inside this try/finally and dropped this block, leaving `_printed`
-		# (added by schema.py for track_print doctypes) never set.
-		# The stamp is committed with the request (GET included: flags.commit), not on the
-		# spot: committing here would also commit whatever the caller wrote before printing.
-		printed_doc = frappe.get_doc(doctype, name)
-		if printed_doc.meta.track_print == 1 and printed_doc._printed is None:
-			printed_doc.db_set("_printed", now(), update_modified=False)
-			frappe.local.flags.commit = True
-
 		if not as_pdf:
 			return html
 
@@ -201,7 +163,6 @@ def get_print(
 				doc=doc,
 				letterhead=letterhead,
 				no_letterhead=no_letterhead,
-				settings=settings,
 				generator=None,
 			)
 			try:
@@ -234,37 +195,19 @@ def get_print(
 			finally:
 				restore_print_context(previous)
 
-		_run_print_pdf_hooks(doctype, name, print_format)
+		for hook in frappe.get_hooks("on_print_pdf"):
+			frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
 
-		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). The
-		# upstream-shaped #43337 rewrite called get_pdf without `cover`, silently dropping them.
-		return get_pdf(
-			html,
-			options=pdf_options,
-			output=output,
-			cover=dict(
-				front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
-				back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
-			),  # type: ignore
-		)
+		return get_pdf(html, options=pdf_options, output=output)
 	finally:
 		local.form_dict = original_form_dict
 
 
-def _render_builder_pdf(
-	print_format, doc, letterhead, no_letterhead, password=None, style=None, settings=None
-):
+def _render_builder_pdf(print_format, doc, letterhead, no_letterhead, password=None, style=None):
 	"""PDF of a builder format through its own renderer, which applies the format's margins."""
 	from frappe.utils.print_format_generator import PrintFormatGenerator
 
-	generator = PrintFormatGenerator(
-		print_format,
-		doc,
-		letterhead,
-		style=style,
-		settings=frappe.parse_json(settings) if settings else None,
-		no_letterhead=no_letterhead,
-	)
+	generator = PrintFormatGenerator(print_format, doc, letterhead, style=style, no_letterhead=no_letterhead)
 	return generator.render_pdf(password=password)
 
 
@@ -315,7 +258,6 @@ def attach_print(
 
 					doc_obj = doc or frappe.get_cached_doc(doctype, name)
 					validate_print_for_docstatus(doc_obj)
-					_run_print_pdf_hooks(doctype, name, print_format)
 					letterhead_name = letterhead if print_letterhead else None
 					if uses_legacy_weasyprint(pf_doc):
 						from frappe.utils.weasyprint import legacy_generator
@@ -329,23 +271,8 @@ def attach_print(
 						)
 					else:
 						content = _render_builder_pdf(
-							pf_doc,
-							doc_obj,
-							letterhead_name,
-							not print_letterhead,
-							password,
-							style=style,
-							settings=settings,
+							pf_doc, doc_obj, letterhead_name, not print_letterhead, password
 						)
-					from frappe.core.doctype.access_log.access_log import make_access_log
-
-					make_access_log(
-						doctype=doc_obj.doctype,
-						document=doc_obj.name,
-						file_type="PDF",
-						method="Print",
-						page=f"Print Format: {pf_doc.name}",
-					)
 				else:
 					kwargs["as_pdf"] = True
 					content = get_print(doctype, name, **kwargs)

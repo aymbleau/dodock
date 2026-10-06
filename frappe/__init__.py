@@ -58,8 +58,8 @@ from .utils.jinja import (
 	render_template,
 )
 
-__version__ = "5.55.0"
-__title__ = "Dodock Framework"
+__version__ = "16.49.0"
+__title__ = "Frappe Framework"
 
 if TYPE_CHECKING:  # pragma: no cover
 	from logging import Logger

@@ -134,6 +134,23 @@ $.extend(frappe, {
 					// web form got the "Submitted" page for a rejected submission.
 					if (opts.error) opts.error(data);
 				},
+				417: function (xhr) {
+					var data = xhr.responseJSON;
+					if (!data) {
+						try {
+							data = JSON.parse(xhr.responseText);
+						} catch (e) {
+							data = xhr.responseText;
+						}
+					}
+					// 417 means the server threw, so only the error handler runs.
+					// This used to call opts.callback too, which made success
+					// handlers fire on a failed request: a caller that guards on
+					// `r.exc` saw nothing to guard against, because the traceback is
+					// only sent to a dev server or a system user. A guest posting a
+					// web form got the "Submitted" page for a rejected submission.
+					if (opts.error) opts.error(data);
+				},
 				200: function (data) {
 					if (opts.callback) opts.callback(data);
 					if (opts.success) opts.success(data);

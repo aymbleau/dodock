@@ -149,6 +149,10 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return value;
 	}
 
+	eval_expression(value) {
+		return super.eval_expression(value, this.get_number_format());
+	}
+
 	format_for_input(value) {
 		if (value === null || value === undefined || isNaN(Number(value))) {
 			return "";
@@ -157,38 +161,12 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return format_number(value, this.get_number_format(), this.get_precision());
 	}
 
-	eval_expression(value) {
-		if (typeof value === "string") {
-			const formatInfo = get_number_format_info(this.get_number_format());
-			value = value.replace(this.NUMBER_REGEX, (match) => {
-				const thousandSeparator = formatInfo?.group_sep || "";
-				const decimalSeparator = formatInfo?.decimal_str || "";
-				if (thousandSeparator) {
-					match = match.replace(thousandSeparator, "_");
-				}
-				if (decimalSeparator) {
-					match = match.replace(decimalSeparator, ".");
-				}
-				return match;
-			});
-			value = value.replace(/['_\s\u066c]/g, ""); // remove generic thousands separators
-			value = value.replace(/[,\u066b]/g, "."); // replace generic decimal separator with dot
-			// Remove all characters except digits, operators, and dot
-			value = value.replace(/[^\d+\-\/*\.()]/g, "");
-		}
-		if (typeof value === "string" && value.match(this.constructor.EXPR_REGEX)) {
-			try {
-				// If it is a string containing operators
-				return eval(value);
-			} catch (e) {
-				// When the expression is invalid, return null instead of
-				// returning the expression itself so that parseFloat doesn't
-				// try to extract a number from the beginning of the string.
-				return null;
-			}
-		}
-		return value;
-	}
+	get_number_format() {
+		if (
+			this.df.fieldtype === "Rating" ||
+			(this.df.fieldtype === "Float" && !this.df.options?.trim())
+		)
+			return;
 
 	// Slider
 	set_input(value) {
@@ -231,84 +209,6 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 			this.slider_disp_val = this.disp_area.querySelector("div");
 			this.slider_disp_val.classList.add("like-disabled-input");
 			this.slider_disp_bar = this.disp_area.querySelector("meter");
-		}
-	}
-
-	slider_destroy() {
-		this.slider_input.remove();
-		this.slider_input = null;
-		this.input_area.classList.remove("control-with-slider");
-	}
-
-	slider_readonly_destroy() {
-		this.disp_area?.classList.remove("control-with-slider");
-		this.slider_disp_val?.remove();
-		this.slider_disp_val = null;
-		this.slider_disp_bar?.remove();
-		this.slider_disp_bar = null;
-	}
-
-	slider_set_attributes(slider_input = this.slider_input) {
-		if (typeof this.df.min === "number") {
-			slider_input.setAttribute("min", this.df.min);
-		} else {
-			slider_input.setAttribute("min", 0);
-		}
-
-		if (typeof this.df.max === "number") {
-			slider_input.setAttribute("max", this.df.max);
-		} else {
-			slider_input.setAttribute("max", 100);
-		}
-
-		const step = this._get_slider_step_size_from_precision();
-		if (step > 0) {
-			slider_input.setAttribute("step", step);
-		} else {
-			slider_input.removeAttribute("step");
-		}
-	}
-
-	slider_readonly_refresh() {
-		if (this.disp_area && this.slider_disp_val && this.slider_disp_bar) {
-			this.disp_area.classList.add("control-with-slider");
-			this.slider_set_attributes(this.slider_disp_bar);
-			this.slider_disp_bar.style.height = "1.41em";
-		}
-	}
-
-	_get_slider_step_size_from_precision() {
-		let step = 0;
-		const precision = cint(this.get_precision(), null);
-		if (typeof precision === "number" && precision >= 0) {
-			// 1/10^x gives nicer values than 10^-x
-			step = 1 / Math.pow(10, precision);
-		}
-		if (this.df.fieldtype?.matches?.(/Int$/)) {
-			step = 1;
-		}
-		if (typeof this.df.step === "number") {
-			step = this.df.step;
-		}
-		return step;
-	}
-
-	slider_refresh() {
-		if (this.df.with_slider) {
-			if (this.slider_input) {
-				this.slider_set_attributes();
-				this.slider_readonly_refresh();
-			} else {
-				this.slider_setup();
-				this.slider_readonly_setup();
-			}
-		} else {
-			if (this.slider_input) {
-				this.slider_destroy();
-			}
-			if (this.disp_area) {
-				this.slider_readonly_destroy();
-			}
 		}
 	}
 };

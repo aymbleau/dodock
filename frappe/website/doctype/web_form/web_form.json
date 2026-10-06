@@ -4,7 +4,7 @@
  "creation": "2014-09-01 14:08:48.624556",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/site-web/formulaire-web",
+ "documentation": "https://docs.frappe.io/framework/user/en/web-form",
  "engine": "InnoDB",
  "field_order": [
   "form_tab",
@@ -457,7 +457,7 @@
    "label": "Key required"
   }
  ],
- "icon": "clipboard-list",
+ "icon": "pencil",
  "is_published_field": "published",
  "links": [
   {

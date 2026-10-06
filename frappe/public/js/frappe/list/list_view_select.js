@@ -61,15 +61,6 @@ frappe.views.ListViewSelect = class ListViewSelect {
 	get_trigger_label() {
 		const route = frappe.get_route();
 		switch (this.current_view) {
-			// @dokos: the switcher trigger shows the ACTIVE SAVED LAYOUT name
-			// rather than the static view label (origin 4b61cd0357, "show active
-			// filter label on btn when applying saved filter"). Upstream shows
-			// only the view name here. The label used to be written into the
-			// Saved Layouts inner-group button by
-			// list_filter_menu.update_active_filter_label(); #41261 folded that
-			// button into this dropdown, so the label-write now lives here and is
-			// re-run through refresh_trigger(). Don't "simplify" it back to
-			// this.label_map["List"].
 			case "List": {
 				const filter = this.list_view.list_filter;
 				const label = filter?.active_layout_label;
@@ -108,37 +99,19 @@ frappe.views.ListViewSelect = class ListViewSelect {
 		this.set_trigger_content(this.get_trigger_label());
 	}
 
-	async get_view_options() {
-		const views = await this.get_views();
+	get_view_options() {
+		const views = this.get_views();
 		const options = [];
 
-		// @dokos: apps register extra list views through
-		// frappe.views.registerCustomListView (origin 990b612c42) — their config
-		// is built here and their key appended to the view modes, exactly as the
-		// old setup_views() did. Upstream has no such registry, so a refactor
-		// written against upstream drops registered views from the switcher
-		// entirely (set_current_view() below still resolves them, so the view
-		// stays reachable by URL but becomes invisible in the UI).
-		const view_modes = [...frappe.views.view_modes];
-		for (const [view, registerView] of Object.entries(frappe.views.custom_views || {})) {
-			views[view] = registerView(this);
-			view_modes.push(view);
-		}
-
-		view_modes.forEach((view) => {
+		frappe.views.view_modes.forEach((view) => {
 			const config = views[view];
 			if (!config || !config.condition) return;
 
-			// @dokos: registerCustomListView keys BaseList.icon_map by the
-			// registered label, not by the title-cased route key — resolve the
-			// row through `config.label` so custom views keep their icon. For
-			// standard views `config.label` is undefined, so key === view.
-			const key = config.label || view;
 			const label =
 				view === "List" && this.doctype === "File"
 					? __("File")
-					: this.label_map[key] || __(key);
-			const item = { label, icon: this.icon_map[key] || "list" };
+					: this.label_map[view] || __(view);
+			const item = { label, icon: this.icon_map[view] || "list" };
 
 			// a submenu row doesn't act on click (it opens its panel), so a
 			// view with variants always leads with an entry row inside the
@@ -156,23 +129,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 		return options;
 	}
 
-	// @dokos: the Planning view is only offered for doctypes that declare it,
-	// which needs meta.get_views_of_doctype (a fork method, origin 65cba236e0).
-	// Cached per instance: the menu re-reads its options on every open and this
-	// is a server round-trip.
-	get_available_views() {
-		if (!this._available_views) {
-			this._available_views = Promise.resolve(
-				frappe.model.get_views_of_doctype(this.doctype)
-			).then((views) => views || []);
-		}
-		return this._available_views;
-	}
-
-	// @dokos: async because the Planning condition needs get_views_of_doctype.
-	// frappe.ui.Dropdown resolves a promise-returning `options` (see menu.js).
-	async get_views() {
-		const available_views = await this.get_available_views();
+	get_views() {
 		return {
 			List: {
 				condition: true,
@@ -591,9 +548,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 	}
 
 	setup_dropdown_in_navbar(view, items, default_action) {
-		// @dokos: the group label is the bare view name, not upstream's
-		// "Select {0}" — the fork's page header has no room for the verb.
-		let placeholder = __(view); // @dokos
+		let placeholder = __("Select {0}", [__(view)]);
 
 		if (items && items.length) {
 			items.map((item) => {

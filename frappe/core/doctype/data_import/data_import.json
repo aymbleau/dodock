@@ -4,7 +4,7 @@
  "autoname": "format:{reference_doctype} Import on {creation}",
  "creation": "2019-08-04 14:16:08.318714",
  "doctype": "DocType",
- "documentation": "https://doc.dokos.io/dokos/parametrage/demarrage/import-de-donnees",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/data-import",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [

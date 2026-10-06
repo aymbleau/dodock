@@ -275,13 +275,17 @@ frappe.ui.form.on("Number Card", {
 			let dialog = new frappe.ui.Dialog({
 				title: __("Set Filters"),
 				fields,
-				primary_action: function (values) {
-					this.hide();
-					if (is_document_type) {
-						let filters = frm.filter_group.get_filters();
-						frm.set_value("filters_json", JSON.stringify(filters));
-					} else {
-						frm.set_value("filters_json", JSON.stringify(values));
+				primary_action: function () {
+					let values = this.get_values();
+					if (values) {
+						this.hide();
+						if (is_document_type) {
+							let filters = frm.filter_group.get_filters();
+							frm.set_value("filters_json", JSON.stringify(filters));
+						} else {
+							frm.set_value("filters_json", JSON.stringify(values));
+						}
+						frm.trigger("render_filters_table");
 					}
 					frm.trigger("render_filters_table");
 				},
@@ -501,7 +505,7 @@ frappe.ui.form.on("Number Card", {
 					<td class="text-center">
 						<a class="remove-filter text-muted" style="cursor: pointer;">
 							<svg class="icon icon-sm">
-								<use href="#icon-x" class="close"></use>
+								<use href="#icon-close" class="close"></use>
 							</svg>
 						</a>
 					</td>

@@ -2,10 +2,10 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2014-03-11 14:55:00",
+ "creation": "2022-01-10 17:29:51.672911",
  "description": "Someone who can log in to your site.",
  "doctype": "DocType",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/utilisateurs/utilisateurs",
+ "documentation": "https://docs.frappe.io/framework/user/en/basics/users-and-permissions",
  "engine": "InnoDB",
  "field_order": [
   "user_details_tab",
@@ -173,7 +173,6 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Last Name",
    "oldfieldname": "last_name",
    "oldfieldtype": "Data"
@@ -299,7 +298,6 @@
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "options": "Phone",
    "unique": 1
@@ -849,6 +847,21 @@
    "options": "Floating\nPinned"
   },
   {
+   "default": "0",
+   "description": "Add a link to your own private workspaces in the user menu.",
+   "fieldname": "show_my_space",
+   "fieldtype": "Check",
+   "label": "Show My Space"
+  },
+  {
+   "default": "Pinned",
+   "description": "Pinned sits beside the sidebar. Floating slides in from the left edge.",
+   "fieldname": "dock_mode",
+   "fieldtype": "Select",
+   "label": "Dock",
+   "options": "Floating\nPinned"
+  },
+  {
    "collapsible": 1,
    "fieldname": "list_settings_section",
    "fieldtype": "Section Break",
@@ -902,6 +915,19 @@
    "fieldname": "show_absolute_datetime_in_timeline",
    "fieldtype": "Check",
    "label": "Show absolute datetime in timeline"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "report_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Report Settings"
+  },
+  {
+   "default": "1",
+   "description": "Open linked documents in a side panel instead of navigating away from the report.",
+   "fieldname": "report_split_view",
+   "fieldtype": "Check",
+   "label": "Split view in reports"
   },
   {
    "collapsible": 1,

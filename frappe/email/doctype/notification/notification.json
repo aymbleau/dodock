@@ -5,7 +5,7 @@
  "creation": "2014-07-11 17:18:09.923399",
  "doctype": "DocType",
  "document_type": "System",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/notifications",
+ "documentation": "https://docs.frappe.io/framework/notifications",
  "engine": "InnoDB",
  "field_order": [
   "enabled",

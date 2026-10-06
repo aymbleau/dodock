@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "autoname": "field:webhook_name",
  "creation": "2018-05-22 13:20:51.450815",
  "doctype": "DocType",
@@ -43,12 +44,13 @@
    "label": "Add link to document"
   }
  ],
- "icon": "webhook",
+ "icon": "slack",
  "links": [],
  "modified": "2025-01-15 17:29:25.312243",
  "modified_by": "Administrator",
  "module": "Integrations",
- "name": "Incoming Webhook URL",
+ "name": "Slack Webhook URL",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -65,6 +67,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

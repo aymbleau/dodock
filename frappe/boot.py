@@ -142,14 +142,8 @@ def get_bootinfo():
 	bootinfo.link_title_doctypes = get_link_title_doctypes()
 	bootinfo.translated_doctypes = get_translated_doctypes()
 	bootinfo.doctype_ptype_map = get_doctype_ptype_map()
-	# @dokos: these are Frappe Cloud features absent from Dodock; the `is_fc_site`
-	# import is commented out (see top of file), so enabling these lines crashes
-	# get_bootinfo() with a NameError on every desk boot. Do not re-enable the FC
-	# lines when porting upstream boot.py changes. `bootinfo.cloud_settings` below is
-	# *not* one of them: it is provider-agnostic and stays off unless the bench wrote
-	# `pilot_endpoint`/`pilot_auth_token` into the site config.
-	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
-	# bootinfo.is_fc_site = is_fc_site() # @dokos
+	bootinfo.subscription_conf = add_subscription_conf()
+	bootinfo.is_fc_site = is_fc_site()
 	bootinfo.cloud_settings = get_cloud_settings_boot_context()
 	# @dokos: bool() so the Google API key itself is never sent to the client
 	bootinfo.is_google_maps_enabled = bool(
@@ -169,8 +163,8 @@ def get_bootinfo():
 	bootinfo.desktop_icon_urls = get_desktop_icon_urls()
 	bootinfo.desktop_icon_style = get_icon_style() or "Subtle"
 	bootinfo.desktop_page = get_desktop_page()
-	# if bootinfo.is_fc_site: @dokos
-	# 	bootinfo.site_info = current_site_info()
+	if bootinfo.is_fc_site:
+		bootinfo.site_info = current_site_info()
 	return bootinfo
 
 
@@ -199,7 +193,7 @@ def load_conf_settings(bootinfo):
 
 	bootinfo.max_file_size = get_max_file_size()
 	bootinfo.file_chunk_size = get_file_chunk_size()
-	for key in ("developer_mode", "socketio_port", "socketio_backend", "file_watcher_port"):
+	for key in ("developer_mode", "socketio_port", "file_watcher_port"):
 		if key in frappe.conf:
 			bootinfo[key] = frappe.conf.get(key)
 
@@ -305,29 +299,6 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 	bootinfo.app_data = get_app_data()
 
 
-def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
-	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
-
-	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
-	the argument is passed only when the callback's signature actually accepts one
-	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
-	mask genuine ``TypeError``s raised inside the callback).
-
-	A broken callback in a third-party app must never abort the whole desk boot, so any
-	failure is logged and treated as "no permission" for that app only.
-	"""
-	try:
-		method = frappe.get_attr(has_permission)
-		try:
-			accepts_argument = bool(inspect.signature(method).parameters)
-		except (TypeError, ValueError):
-			accepts_argument = False
-		return bool(method(app_info) if accepts_argument else method())
-	except Exception:
-		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
-		return False
-
-
 def get_app_data() -> list[dict]:
 	"""Return the apps the desk knows about, each with the ordered set of entries its dock offers.
 
@@ -358,7 +329,7 @@ def get_app_data() -> list[dict]:
 		# workspaces through `app_data`, and on_apps_screen=False keeps it off the apps screen.
 		for app_info in apps or [{}]:  # @dokos
 			has_permission = app_info.get("has_permission")
-			if has_permission and not _has_app_screen_permission(has_permission, app_info):  # @dokos
+			if has_permission and not frappe.get_attr(has_permission)():
 				# The user can't access this app, so we don't expose its routes or its dock. We
 				# still surface its name/title so things that reference the app can be labelled
 				# (e.g. the sidebar header subtitle) instead of falling back to the user's name.
@@ -382,36 +353,28 @@ def get_app_data() -> list[dict]:
 				)
 				continue
 
-			# The entries this app's dock offers: the rows of the `Dock` record it ships,
-			# permission-filtered. This is no longer `get_app_modules`, because an app's dock stopped
-			# being every module it owns in some order and became a document its author writes, so a
-			# module the record never names is off this rail permanently. Which of these are on the
-			# rail, and in what order, is `frappe.boot.dock`.
-			dock = get_app_entry_set(app_name)
+		# The entries this app's dock offers: the rows of the `Dock` record it ships,
+		# permission-filtered. This is no longer `get_app_modules`, because an app's dock stopped
+		# being every module it owns in some order and became a document its author writes, so a
+		# module the record never names is off this rail permanently. Which of these are on the
+		# rail, and in what order, is `frappe.boot.dock`.
+		dock = get_app_entry_set(app_name)
 
-			app_data.append(
-				dict(  # @dokos
-					# Whether the app opts into the apps screen via the add_to_apps_screen hook. An app
-					# that pins into a host app's dock never takes a slot of its own, even if it still
-					# declares add_to_apps_screen from before the dock existed: the pin wins.
-					on_apps_screen=bool(apps) and app_name not in app_rail_host,
-					# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
-					# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
-					sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
-					app_name=app_info.get("name") or app_name,
-					app_title=frappe._(app_info.get("title"), context="Application Title")
-					or (frappe.get_hooks("app_title", app_name=app_name) or [None])[0]
-					or app_name,
-					# Only what the app declares. The third source used to be an arbitrary workspace
-					# picked by `sequence_id`, which was a guess, and a worse one under this model,
-					# because that workspace may sit in a module the app's `Dock` record never names,
-					# so the icon would land somewhere the rail does not show. The rest of the steps
-					# are resolved late on the client, so reordering a rail moves the landing with it
-					# (`Sidebar.app_landing_route`).
-					app_route=app_info.get("route")
-					or (
-						frappe.get_hooks("app_home", app_name=app_name)
-						and frappe.get_hooks("app_home", app_name=app_name)[0]
+		app_data.append(
+			dict(
+				# Whether the app opts into the apps screen via the add_to_apps_screen hook. An app
+				# that pins into a host app's dock never takes a slot of its own, even if it still
+				# declares add_to_apps_screen from before the dock existed: the pin wins.
+				on_apps_screen=bool(apps) and app_name not in app_rail_host,
+				# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
+				# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
+				sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,
+				app_name=app_info.get("name") or app_name,
+				app_title=app_info.get("title")
+				or (
+					(
+						frappe.get_hooks("app_title", app_name=app_name)
+						and frappe.get_hooks("app_title", app_name=app_name)[0]
 					)
 					or "",
 					# A non-desk app's door back into the desk. Configuring such an app -- its roles,
@@ -427,11 +390,78 @@ def get_app_data() -> list[dict]:
 					or None,
 					dock=dock,
 				)
+				or app_name,
+				# Only what the app declares. The third source used to be an arbitrary workspace
+				# picked by `sequence_id`, which was a guess, and a worse one under this model,
+				# because that workspace may sit in a module the app's `Dock` record never names,
+				# so the icon would land somewhere the rail does not show. The rest of the steps
+				# are resolved late on the client, so reordering a rail moves the landing with it
+				# (`Sidebar.app_landing_route`).
+				app_route=app_info.get("route")
+				or (
+					frappe.get_hooks("app_home", app_name=app_name)
+					and frappe.get_hooks("app_home", app_name=app_name)[0]
+				)
+				or "",
+				# A non-desk app's door back into the desk. Configuring such an app -- its roles,
+				# its custom fields, the workspace it ships -- stays a desk job, so the app may
+				# name a desk route here and the apps screen renders it under the app's icon as a
+				# second link. Passed through exactly as `app_route` is: a literal route the app
+				# author owns, neither resolved nor permission-checked here.
+				desk_route=app_info.get("desk_route") or "",
+				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
+				# empty when it declares none, so the desk renders an alphabet icon instead.
+				app_logo_url=app_info.get("logo")
+				or frappe.get_hooks("app_logo_url", app_name=app_name)
+				or None,
+				dock=dock,
 			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with
 	# a stable sort, so this stays the tie-break order for apps sharing a sequence_id.
 	app_data.sort(key=lambda x: x["app_title"])  # @dokos
+
+	return app_data
+
+
+def get_app_modules(app_name: str) -> list[str]:
+	"""Return one app's modules that this user can navigate to, in a stable order.
+
+	This used to be the app's dock, which is now the rows of the record the app ships. Three
+	readers are left, and all want the same thing: the switcher's list of shells, the manager's
+	pool of things to add, and the last step of the landing ladder. Each offers what this returns
+	as a destination.
+
+	That is why the filter is narrower than before. It used to filter only blocked modules, which
+	was harmless while it fed the rail, since the client silently dropped any row missing from the
+	module-sidebars payload, where a disabled app's modules and code-only modules never appear.
+	Removing that mask without adding the two checks would offer `Core`, `Custom` and `Desk` as
+	destinations that resolve to nothing.
+
+	So it asks the same three questions `get_navigable_modules` asks site-wide, scoped to one app:
+	not blocked by this user, not in a disabled app, and not code-only. That is one definition of
+	a module you can navigate to.
+
+	The order has two tiers:
+
+	1. `modules.txt` position, the order the app declares its modules in.
+	2. Name, for modules that exist only in the database (a `Module Def` added from the UI and
+	   never written to `modules.txt`), which follow the declared ones alphabetically.
+
+	Sorting by name alone would alphabetise the trailing set, which changes behaviour.
+	"""
+	from frappe.utils.modules import get_code_only_modules, get_visible_modules
+
+	modules = get_visible_modules(frappe.get_all("Module Def", filters={"app_name": app_name}, pluck="name"))
+	if not modules:
+		return []
+
+	code_only = get_code_only_modules()
+	modules = [module for module in modules if module not in code_only]
+
+	declared = {name: idx for idx, name in enumerate(frappe.get_module_list(app_name))}
+
+	return sorted(modules, key=lambda module: (declared.get(module, len(declared)), module))
 
 	return app_data
 
@@ -647,14 +677,6 @@ def load_currency_docs(bootinfo):
 	bootinfo.docs += currency_docs
 
 
-def get_default_doctype_views() -> dict[str, str]:  # @dokos
-	"""Returns a mapping from a DocType to its default view, if it is not List.
-	Note: Uses frappe.get_list() so returns partial results if some DocTypes are not accessible."""
-	filters = [("default_view", "not in", (None, "List", ""))]
-	results: list = frappe.get_all("DocType", fields=["name", "default_view"], filters=filters, as_list=True)
-	return dict(results)
-
-
 @redis_cache
 def get_tree_view_doctypes():
 	return frappe.get_all("DocType", {"default_view": "Tree"}, pluck="name")
@@ -668,11 +690,10 @@ def add_subscription_conf():
 
 
 def get_sentry_dsn():
-	return
-	# if not frappe.get_system_settings("enable_telemetry"): @dokos
-	# 	return
+	if not frappe.get_system_settings("enable_telemetry"):
+		return
 
-	# return os.getenv("FRAPPE_SENTRY_DSN")
+	return os.getenv("FRAPPE_SENTRY_DSN")
 
 
 def get_module_sidebars():

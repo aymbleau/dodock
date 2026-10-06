@@ -10,11 +10,11 @@ class TestPortalList(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		cls.category = frappe.get_doc(doctype="Help Category", category_name="Test Portal Category").insert()
+		category = frappe.get_doc(doctype="Help Category", category_name="Test Portal Category").insert()
 		cls.article = frappe.get_doc(
 			doctype="Help Article",
 			title="Test Portal Article",
-			category=cls.category.name,
+			category=category.name,
 			content="content",
 			published=1,
 		).insert()
@@ -23,9 +23,7 @@ class TestPortalList(IntegrationTestCase):
 		self.form_dict = frappe.local.form_dict
 		self.path = getattr(frappe.local, "path", None)
 		frappe.local.form_dict = frappe._dict(doctype="Help Article")
-		# @dokos: the KB home ("kb") lists categories, not articles; render inside the
-		# category so get_list_context resolves to article rows like upstream expects.
-		frappe.local.path = self.category.route
+		frappe.local.path = "kb"
 
 	def tearDown(self):
 		frappe.local.form_dict = self.form_dict

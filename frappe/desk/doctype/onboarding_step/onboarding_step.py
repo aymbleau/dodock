@@ -35,7 +35,6 @@ class OnboardingStep(Document):
 		is_complete: DF.Check
 		is_single: DF.Check
 		is_skipped: DF.Check
-		language: DF.Link
 		module_onboarding: DF.Link | None
 		path: DF.Data | None
 		reference_document: DF.Link | None

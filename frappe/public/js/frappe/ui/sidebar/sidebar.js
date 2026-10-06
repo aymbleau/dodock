@@ -585,8 +585,7 @@ frappe.ui.Sidebar = class Sidebar {
 
 	// A drawer starts shut; on a desktop the viewer's last choice is kept in this browser.
 	load_expanded_state() {
-		this.sidebar_expanded =
-			!this.panel_can_close() && !this.saved_collapsed_state() && !this.folded_for_page;
+		this.sidebar_expanded = !this.panel_can_close() && !this.saved_collapsed_state();
 	}
 
 	// Storage can be missing or refuse, and then the panel opens whole.
@@ -795,23 +794,6 @@ frappe.ui.Sidebar = class Sidebar {
 		this.highlight_active_item();
 	}
 
-	fold_for_page() {
-		if (this.folded_for_page) return;
-		this.folded_for_page = true;
-		if (!this.sidebar_expanded) return;
-		this.sidebar_expanded = false;
-		if (this.wrapper) this.apply_expanded_state();
-	}
-
-	unfold_after_leaving_page() {
-		if (!this.folded_for_page) return;
-		this.folded_for_page = false;
-		this.load_expanded_state();
-		if (!this.sidebar_expanded || !this.wrapper) return;
-		this.apply_expanded_state();
-		this.highlight_active_item();
-	}
-
 	set_height() {
 		$(".body-sidebar").css("height", window.innerHeight + "px");
 		$(".overlay").css("height", window.innerHeight + "px");
@@ -846,12 +828,6 @@ frappe.ui.Sidebar = class Sidebar {
 		if (!route.length) return this.default_shell();
 
 		// A route the server's map does not know keeps the sidebar on screen.
-		//
-		// @dokos: the two fallbacks are the fork's own invariant (origin 95d92d79ac, "fix:
-		// navigation issues"): the desk never finishes a route with no sidebar at all. Upstream
-		// has converged on it -- `build_canonical_shells` places every readable entity, and this
-		// line catches what it could not -- so keep both `||` arms when this method is rewritten.
-		// Guarded by TestDokosSidebarAlwaysResolvesAShell.
 		return this.shell_for_route(route) || this.current_module || this.default_shell();
 	}
 
@@ -869,8 +845,8 @@ frappe.ui.Sidebar = class Sidebar {
 	}
 
 	// A shell can show a route if it lists the entity, or belongs to the same app as the entity's
-	// own shell. `listed_only` drops the second half.
-	shell_can_show(shell, route, { listed_only = false } = {}) {
+	// own shell.
+	shell_can_show(shell, route) {
 		if (!shell || !frappe.boot.module_sidebars?.[shell]) return false;
 
 		const entity = this.entity_from_route(route);
@@ -878,7 +854,6 @@ frappe.ui.Sidebar = class Sidebar {
 
 		const kind = this.link_type_from_route(route);
 		if (this.get_modules_linking(entity, kind).includes(shell)) return true;
-		if (listed_only) return false;
 
 		const canonical = this.canonical_shell_for(route, entity);
 		return !!canonical && !this.crosses_app(shell, canonical);
@@ -909,14 +884,8 @@ frappe.ui.Sidebar = class Sidebar {
 		const stated = this.shell_from_url(route);
 		if (stated) return stated;
 
-		// A jump was not made from the shell on screen, so sharing an app is not enough to stay.
-		// Nor is a row in the Private shell, which is a shortcut and not where the entity belongs.
-		const listed_only = frappe.router.is_jump;
-		const on_screen =
-			listed_only && this.current_module === frappe.ui.PRIVATE_SHELL
-				? null
-				: this.current_module;
-		if (on_screen && this.shell_can_show(on_screen, route, { listed_only })) return on_screen;
+		const on_screen = this.current_module;
+		if (on_screen && this.shell_can_show(on_screen, route)) return on_screen;
 
 		return this.canonical_shell_for(route);
 	}
@@ -1034,6 +1003,7 @@ frappe.ui.Sidebar = class Sidebar {
 
 		// Select the shell first, so the sidebar is right when the route lands.
 		if (entry.module) this.select_shell(entry.module);
+		this.open();
 
 		const route = this.dock_entry_route(entry);
 		if (route) frappe.set_route(route);
@@ -1044,25 +1014,16 @@ frappe.ui.Sidebar = class Sidebar {
 		return ["link_type", "link_to", "url"].map((f) => entry[f] || "").join("|");
 	}
 
-	// An app's icon always leads into the app: an app with its own UI outside the desk opens that,
-	// and a desk app opens the first entry of the rail its user arranged that stays in the desk.
+	// Where an app's icon leads: its declared route, else its first rail entry, else its first
+	// navigable module.
 	app_landing_route(app) {
 		if (!app) return null;
-		if (app.app_route && !this.is_desk_route(app.app_route)) return app.app_route;
+		if (app.app_route) return app.app_route;
 
-		for (const entry of this.collect_dock_entries(app)) {
-			if (entry.link_type === "URL") continue;
-			const route = this.dock_entry_route(entry);
-			if (route && this.is_desk_route(route)) return route;
-		}
+		const [entry] = this.collect_dock_entries(app);
+		if (entry) return this.dock_entry_route(entry);
 
-		return app.app_route || this.module_landing_route(this.first_navigable_module(app));
-	}
-
-	// `/app` is the desk's old prefix, which still redirects to `/desk`.
-	is_desk_route(route) {
-		const [root] = route.replace(/^\//, "").split("/");
-		return ["desk", "app"].includes(root);
+		return this.module_landing_route(this.first_navigable_module(app));
 	}
 
 	// One definition, so the icon and the button cannot disagree.

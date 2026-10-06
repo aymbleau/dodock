@@ -461,7 +461,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 					}
 					this._header_rendered_in_list = false;
 					this.render_count();
-					this.dashboard?.refresh(); // @dokos
 					this.update_checkbox();
 					this.update_url_with_filters();
 					this.setup_realtime_updates();
@@ -483,41 +482,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 			"checked",
 			this.data.length > 0 && this.checked_docnames.size === this.data.length
 		);
-	}
-
-	setup_selection_buttons() {
-		// @dokos: Add shortcuts for basic actions in list view header
-		const actions = [];
-
-		const selection_actions = ["Delete", "Duplicate"];
-		const labels_to_find = selection_actions.map((txt) => __(txt));
-		const style_map = {
-			Cancel: ["close-alt", "btn-text-danger"],
-			Delete: ["delete", "btn-text-danger"],
-			Duplicate: ["duplicate", "btn-text-primary"],
-		};
-		for (const menu_item of this.actions_menu_items) {
-			const i = labels_to_find.indexOf(menu_item.label);
-			if (i >= 0) {
-				const name = selection_actions[i];
-				const [icon, btn_class] = style_map[name] ?? ["", "btn-default"];
-				actions.push({
-					name: name,
-					icon,
-					btn_class,
-					menu_item,
-				});
-			}
-		}
-
-		const container = this.$checkbox_actions.find(".list-selection-buttons").empty().show();
-		for (const { menu_item, btn_class, icon } of actions) {
-			const btn = $(`<button class="btn btn-xs ${btn_class}">`)
-				.html(icon ? frappe.utils.icon(icon, "xs") : "")
-				.append(menu_item.label)
-				.on("click", menu_item.action)
-				.appendTo(container);
-		}
 	}
 
 	setup_freeze_area() {
@@ -1347,7 +1311,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 				const headerFieldname = col.type === "Status" ? "status_field" : col.df?.fieldname;
 				const resizeHandle =
-					can_resize && headerFieldname && col.type !== "Tag"
+					headerFieldname && col.type !== "Tag"
 						? `<div class="list-col-resize-handle"></div>`
 						: "";
 				return `<div class="${classes}" data-fieldname="${headerFieldname}">${html}${resizeHandle}</div>
@@ -1707,6 +1671,21 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		result.style.setProperty("--list-right-width", `${width}px`);
 	}
 
+	// The header's right side holds the count, each row's the timestamp and comment
+	// count. Give them all the widest one, so the columns to their left line up.
+	// Runs again once the count arrives, as it can be the widest.
+	sync_right_width() {
+		const result = this.$result?.[0];
+		if (!result) return;
+		result.style.removeProperty("--list-right-width");
+		const sides = result.querySelectorAll(
+			".list-row-head .level-right, .list-row-container .list-row .level-right"
+		);
+		if (frappe.is_mobile() || sides.length < 2) return;
+		const width = Math.max(...Array.from(sides, (el) => el.getBoundingClientRect().width));
+		result.style.setProperty("--list-right-width", `${width}px`);
+	}
+
 	get_tags_html(user_tags, limit, colored = false) {
 		let get_tag_html = (tag) => {
 			let color = "",
@@ -1760,8 +1739,8 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		let comment_count = null;
 		if (this.list_view_settings && !this.list_view_settings.disable_comment_count) {
-			comment_count = `<span class="comment-count d-flex align-items-center ${comment_classes_dokos}">
-				${frappe.utils.icon(comment_icon /*@dokos*/)}
+			comment_count = `<span class="comment-count d-flex align-items-center">
+				${frappe.utils.icon("message-circle")}
 				<span class="count">${doc._comment_count > 99 ? "99+" : doc._comment_count || 0}</span>
 			</span>`;
 		}
@@ -2545,12 +2524,6 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 		this.toggle_actions_menu_button(checked_count > 0);
 		if (checked_count > 0) {
 			this.debounced_toggle_workflow_actions();
-		}
-		this.settings.on_row_checked && this.settings.on_row_checked(this); // @dokos
-		// @dokos
-		if (checked_count || this.email_group_access) {
-			this.email_group_access ??= new EmailGroupListAccess(this);
-			this.email_group_access.update();
 		}
 	}
 

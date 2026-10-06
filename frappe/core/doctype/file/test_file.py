@@ -1225,6 +1225,77 @@ class TestCopyAttachmentsFromAmendedFrom(IntegrationTestCase):
 		self.assertEqual(copied_files[0].folder, custom_folder.name)
 
 
+class TestCopyAttachmentsFromAmendedFrom(IntegrationTestCase):
+	"""Test that attached_to_field and folder are copied when amending a document."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		from frappe.core.doctype.doctype.test_doctype import new_doctype
+
+		cls.test_doctype = "Test Amendable Attachment"
+		new_doctype(
+			cls.test_doctype,
+			is_submittable=1,
+			fields=[
+				{"label": "Title", "fieldname": "title", "fieldtype": "Data"},
+				{"label": "Attachment", "fieldname": "attachment", "fieldtype": "Attach"},
+			],
+		).insert(ignore_if_duplicate=True)
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.rollback()
+		frappe.delete_doc_if_exists("DocType", cls.test_doctype)
+
+	def test_attached_to_field_and_folder_copied_on_amend(self):
+		# Create custom folder
+		custom_folder = frappe.get_doc(
+			{"doctype": "File", "file_name": "Test Amend Folder", "is_folder": 1, "folder": "Home"}
+		).insert()
+
+		# Create original document and attach file with attached_to_field and custom folder
+		doc = frappe.get_doc(doctype=self.test_doctype, title="Original").insert()
+		file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": "amend_test_attach.txt",
+				"content": "Test Content",
+				"attached_to_doctype": self.test_doctype,
+				"attached_to_name": doc.name,
+				"attached_to_field": "attachment",
+				"folder": custom_folder.name,
+			}
+		).insert()
+
+		doc.attachment = file.file_url
+		doc.save()
+
+		# Submit and cancel
+		doc.submit()
+		doc.cancel()
+
+		# Amend document
+		amended_doc = frappe.copy_doc(doc)
+		amended_doc.docstatus = 0
+		amended_doc.amended_from = doc.name
+		amended_doc.save()
+
+		# Verify copied file has attached_to_field and folder from original
+		copied_files = frappe.get_all(
+			"File",
+			filters={
+				"attached_to_doctype": self.test_doctype,
+				"attached_to_name": amended_doc.name,
+				"file_name": "amend_test_attach.txt",
+			},
+			fields=["name", "attached_to_field", "folder"],
+		)
+		self.assertEqual(len(copied_files), 1, "Exactly one file should be copied to amended doc")
+		self.assertEqual(copied_files[0].attached_to_field, "attachment")
+		self.assertEqual(copied_files[0].folder, custom_folder.name)
+
+
 class TestAttachmentsAccess(IntegrationTestCase):
 	def setUp(self) -> None:
 		frappe.db.delete("File", {"is_folder": 0})
@@ -1307,58 +1378,6 @@ class TestAttachmentsAccess(IntegrationTestCase):
 			),
 			[],
 		)
-
-	def test_file_url_change_permission(self):
-		frappe.set_user("test@example.com")
-		private_file = frappe.get_doc(
-			doctype="File", file_name="url_change_private.txt", content="url-change-bytes", is_private=1
-		).insert()
-
-		frappe.set_user("test4@example.com")
-		other = frappe.get_doc(
-			doctype="File", file_url="https://example.com/x.pdf", file_name="x.pdf", is_private=1
-		).insert()
-
-		other.file_url = private_file.file_url
-		self.assertRaises(frappe.PermissionError, other.save)
-
-	def test_dot_segment_cannot_bypass_private_file_access(self):
-		# A "./" segment resolves to the same file on disk but reads as a different URL.
-		# It must be normalised before the access check so it still points at the victim's row.
-		frappe.set_user("test@example.com")
-		victim = frappe.get_doc(
-			doctype="File", file_name="dot_bypass_private.txt", content="dot-bypass-bytes", is_private=1
-		).insert()
-		name = victim.file_url.rsplit("/", 1)[1]
-
-		frappe.set_user("test4@example.com")
-		attacker = frappe.get_doc(
-			doctype="File",
-			file_url=f"/private/files/./{name}",
-			file_name=name,
-			is_private=1,
-		)
-		self.assertRaises(frappe.PermissionError, attacker.insert)
-
-	def test_file_url_is_normalised_on_insert(self):
-		frappe.set_user("Administrator")
-		file = frappe.get_doc(
-			doctype="File", content=b"normalise-bytes", file_name="normalise_me.txt", is_private=1
-		).insert(ignore_permissions=True)
-		name = file.file_url.rsplit("/", 1)[1]
-
-		for messy in (
-			f"/private/files/./{name}",
-			f"/private/files/.//{name}",
-		):
-			candidate = frappe.new_doc("File")
-			candidate.file_url = messy
-			candidate.normalize_file_url()
-			self.assertEqual(candidate.file_url, f"/private/files/{name}")
-
-		candidate = frappe.new_doc("File")
-		candidate.file_url = f"/private/files/foo/../{name}"
-		self.assertRaisesRegex(ValidationError, "File URL", candidate.normalize_file_url)
 
 	def tearDown(self) -> None:
 		frappe.set_user("Administrator")

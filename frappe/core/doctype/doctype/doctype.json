@@ -7,7 +7,7 @@
  "description": "DocType is a Table / Form in the application.",
  "doctype": "DocType",
  "document_type": "Document",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/personnalisations/doctype",
+ "documentation": "https://docs.frappe.io/framework/user/en/basics/doctypes",
  "engine": "InnoDB",
  "field_order": [
   "form_builder_tab",

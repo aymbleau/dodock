@@ -166,6 +166,11 @@ class Page:
 		"""Starts intercepting network requests for the given target_id and URL pattern."""
 		data = {}
 
+		bench_sites = os.path.abspath(os.path.join(frappe.utils.get_bench_path(), "sites"))
+		asset_path = os.path.abspath(os.path.join(bench_sites, "assets"))
+		site_public_root = os.path.realpath(frappe.utils.get_site_path("public"))
+		site_private_files_root = os.path.realpath(frappe.utils.get_site_path("private/files"))
+
 		def on_request_paused_event(future, response):
 			"""Callback for when a request is paused (intercepted)."""
 			params = response.get("params")
@@ -174,26 +179,62 @@ class Page:
 				url = params["request"]["url"]
 
 				if isinstance(url, str) and url.startswith(get_host_url()):
-					if resource := read_local_resource(url):
-						content, content_type = resource
-						self.send(
-							"Fetch.fulfillRequest",
-							{
-								"requestId": data["request_id"],
-								"responseCode": 200,
-								"responseHeaders": [{"name": "Content-Type", "value": content_type}]
-								if content_type
-								else [],
-								"body": content,
-							},
-							return_future=True,
+					parsed = urllib.parse.urlparse(url)
+					clean_path = urllib.parse.unquote(parsed.path).lstrip("/")
+					query_params = urllib.parse.parse_qs(parsed.query)
+
+					if clean_path.startswith("assets/"):
+						final_system_path = os.path.abspath(os.path.join(bench_sites, clean_path))
+						is_safe = os.path.commonpath([final_system_path, asset_path]) == asset_path
+					elif clean_path.startswith("private/files/"):
+						can_read = False
+						if frappe.session.user == "Administrator":
+							can_read = True
+						elif frappe.session.user != "Guest":
+							fid: str | None = query_params.get("fid", [None])[0]
+							if find_file_by_url("/" + clean_path, name=fid):
+								can_read = True
+
+						file_path = clean_path.removeprefix("private/files/")
+						final_system_path = os.path.realpath(os.path.join(site_private_files_root, file_path))
+						is_safe = can_read and (
+							os.path.commonpath([final_system_path, site_private_files_root])
+							== site_private_files_root
 						)
-						return
-					elif urllib.parse.urlparse(url).path.lstrip("/"):
-						self.send(
+					else:
+						# Covers files/, builder_assets/, etc... under public root.
+						final_system_path = os.path.realpath(os.path.join(site_public_root, clean_path))
+						is_safe = (
+							os.path.commonpath([final_system_path, site_public_root]) == site_public_root
+						)
+
+					if is_safe and os.path.isfile(final_system_path):
+						content = frappe.read_file(final_system_path, as_base64=True)
+						response_headers = []
+						# write logic to handle all file types as required
+						if clean_path.endswith(".svg"):
+							response_headers.append({"name": "Content-Type", "value": "image/svg+xml"})
+						if content:
+							self.session.send(
+								"Fetch.fulfillRequest",
+								{
+									"requestId": data["request_id"],
+									"responseCode": 200,  # actually hande the response code from the request
+									"responseHeaders": response_headers,
+									"body": content,
+								},
+								return_future=True,
+							)
+							return
+					elif clean_path:
+						self.session.send(
 							"Fetch.failRequest",
 							{"requestId": data["request_id"], "errorReason": "AccessDenied"},
 							return_future=True,
+						)
+						frappe.log_error(
+							title="Attempted Unauthorized File Access in PDF Generator",
+							message=f"Blocked access to: {clean_path} \nResolved Path to: {final_system_path}",
 						)
 						return
 				self.send(

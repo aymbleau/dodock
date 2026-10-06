@@ -44,8 +44,9 @@ export default class ListSettings {
 		$fields_section.find(".section-head").hide();
 		$fields_section.find("> .section-body").css({ "margin-top": 0, "padding-top": 0 });
 
-		me.dialog.set_primary_action(__("Save"), (values) => {
+		me.dialog.set_primary_action(__("Save"), () => {
 			me.update_fields();
+			let values = me.dialog.get_values();
 			// update_fields() populates me.fields synchronously but set_value() is async,
 			// so bypass the dialog model and use me.fields directly.
 			values.fields = JSON.stringify(me.fields);

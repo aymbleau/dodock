@@ -6,7 +6,7 @@
  "creation": "2016-02-17 12:21:16.175465",
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/personnalisations/traductions-personnalisees",
+ "documentation": "https://docs.frappe.io/framework/user/en/translations",
  "engine": "InnoDB",
  "field_order": [
   "language",

@@ -217,7 +217,7 @@ class UserInvitation(Document):
 
 def mark_expired_invitations() -> None:
 	days = INVITATION_EXPIRY_DAYS
-	invitations_to_expire = frappe.get_docs(
+	invitations_to_expire = frappe.db.get_all(
 		"User Invitation",
 		filters={"status": "Pending", "creation": ["<", frappe.utils.add_days(frappe.utils.now(), -days)]},
 	)

@@ -1458,11 +1458,6 @@ def fmt_money(
 
 	if precision is None:
 		precision = get_currency_precision()
-		if precision is None:
-			# @dokos: an unset Currency Precision falls back to Float Precision before the number format
-			float_precision = frappe.db.get_default("float_precision")
-			if float_precision is not None and float_precision != "":  # @dokos
-				precision = cint(float_precision)
 
 	if precision is None:
 		precision = number_format.precision
@@ -1747,9 +1742,13 @@ def get_image_thumbnail_uri(url: str, max_dim: int = 400, quality: int = 80) -> 
 
 	try:
 		if url.startswith("/"):
-			base = os.path.realpath(frappe.get_site_path("public"))
-			path = os.path.realpath(os.path.join(base, url.lstrip("/")))
-			if os.path.commonpath((base, path)) != base or not os.path.isfile(path):
+			path = None
+			for prefix in ("public", "private"):
+				candidate = frappe.get_site_path(prefix, url.lstrip("/"))
+				if os.path.exists(candidate):
+					path = candidate
+					break
+			if not path:
 				return url
 			with open(path, "rb") as f:
 				content = f.read()

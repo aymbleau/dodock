@@ -295,26 +295,6 @@
 		}
 	}
 
-	// @dokos
-	.email-composer-bcc-row .table-multiselect.email-composer-recipient-group {
-		.awesomplete {
-			display: none;
-		}
-
-		.email-composer-recipient-group-tag {
-			max-width: min(100%, 360px);
-			background: var(--surface-gray-2);
-			color: var(--ink-gray-7);
-		}
-	}
-
-	// @dokos
-	.email-composer-recipient-group-edit {
-		align-self: center;
-		flex: 0 0 auto;
-		@include get_textstyle("sm", "regular");
-	}
-
 	.email-composer-subject {
 		.frappe-control,
 		.form-group {

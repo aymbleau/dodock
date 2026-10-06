@@ -145,20 +145,6 @@ export default class GridPagination {
 			})}`);
 	}
 
-	// @dokos: dokos disables the First/Prev/Next/Last buttons at the range
-	// boundaries instead of leaving them clickable no-ops (origin: facabdad3e).
-	// Upstream has no equivalent, so an Espresso/button migration that replaces
-	// the pagination markup wholesale must keep this and its call sites.
-	update_pagination_buttons() {
-		if (!this.first_page_button) return;
-		const can_go_prev = this.page_index > 1;
-		const can_go_next = this.page_index < this.total_pages;
-		this.first_page_button.prop("disabled", !can_go_prev);
-		this.prev_page_button.prop("disabled", !can_go_prev);
-		this.next_page_button.prop("disabled", !can_go_next);
-		this.last_page_button.prop("disabled", !can_go_next);
-	}
-
 	render_next_page() {
 		if (this.page_index * this.page_length < this.grid.data.length) {
 			this.page_index++;
@@ -193,6 +179,16 @@ export default class GridPagination {
 		}
 
 		this.grid.wrapper.trigger("page_change"); // @dokos
+	}
+
+	update_select_all_checkbox() {
+		const start_index = (this.page_index - 1) * this.page_length;
+		const result_length = this.get_result_length();
+		const all_selected =
+			result_length > 0 &&
+			this.grid.data.slice(start_index, result_length).every((row) => row.__checked);
+
+		this.wrapper.find(".grid-heading-row .grid-row-check").prop("checked", all_selected);
 	}
 
 	update_select_all_checkbox() {

@@ -1268,10 +1268,6 @@ def print_language(language: str):
 	"""
 	# a background job resolves its user's language on the first translation, which
 	# would undo the requested one mid-print — settle it before switching
-	# @dokos: this is what keeps an explicit print language (the Email Queue worker renders
-	# attachments here, in the party's language) from being overwritten by the job's lazy
-	# resolution inside the block. Settle it *outside* the override so it is never consumed
-	# while the print language is active (see 083d660c70, TestDokosJobLanguageResolution).
 	job = getattr(frappe.local, "job", None)
 	if job is not None and not job.lang_resolved:
 		frappe.set_user_lang(job.user)
@@ -1295,7 +1291,6 @@ def print_language(language: str):
 	try:
 		yield
 	finally:
-		# restore original values
 		frappe.local.lang = _lang
 		frappe.local.jenv_restricted = _jenv_restricted
 		frappe.local.jenv_unrestricted = _jenv_unrestricted

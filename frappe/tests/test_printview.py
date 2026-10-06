@@ -65,28 +65,6 @@ class PrintViewTest(IntegrationTestCase):
 		# cancelled doc can't be printed by default
 		self.assertRaises(frappe.PermissionError, frappe.attach_print, doc.doctype, doc.name)
 
-	def test_report_pdf_allows_domains_added_with_ssl_certificate(self):
-		from frappe.utils.print_format import report_to_pdf
-
-		domains = [
-			"plain.example.com",
-			{
-				"domain": "secure.example.com",
-				"ssl_certificate": "/etc/ssl/secure.crt",
-				"ssl_certificate_key": "/etc/ssl/secure.key",
-			},
-		]
-		with (
-			patch.dict(frappe.conf, {"domains": domains}),
-			patch("frappe.utils.print_format.get_pdf", return_value=b"pdf") as get_pdf,
-			patch.object(frappe.local, "response", frappe._dict()),
-		):
-			report_to_pdf("<p>Report</p>")
-
-		bypass_hosts = get_pdf.call_args.args[1]["bypass-proxy-for"]
-		self.assertIn("plain.example.com", bypass_hosts)
-		self.assertIn("secure.example.com", bypass_hosts)
-
 	def test_preview_from_form_values_sees_native_types(self):
 		doctype = new_doctype(
 			fields=[
@@ -158,9 +136,8 @@ class PrintViewTest(IntegrationTestCase):
 		self.addCleanup(frappe.db.set_single_value, "Print Settings", "font_size", original)
 		frappe.db.set_single_value("Print Settings", "font_size", 80)
 
-		# @dokos: Dodock ships no "Redesign" print style; TwentyTwenty is the fork's default
-		css = get_print_style(style="TwentyTwenty")
-		style_css = frappe.db.get_value("Print Style", "TwentyTwenty", "css").strip()
+		css = get_print_style(style="Redesign")
+		style_css = frappe.db.get_value("Print Style", "Redesign", "css").strip()
 		self.assertIn(style_css, css)
 		self.assertGreater(css.rfind("font-size: 80.0pt"), css.find(style_css))
 
@@ -286,26 +263,6 @@ class PrintViewTest(IntegrationTestCase):
 		self.assertIn("543.21", html)
 		self.assertNotIn("-543.21", html)
 		self.assertNotIn(">-9<", html)
-
-	def test_print_format_template_cannot_run_write_queries(self):
-		title = frappe.generate_hash()
-		note = frappe.get_doc(doctype="Note", title=title).insert()
-		print_format = frappe.get_doc(
-			doctype="Print Format",
-			name=frappe.generate_hash(),
-			doc_type="Note",
-			custom_format=1,
-			print_format_type="Jinja",
-			html=(
-				'{% set note = frappe.qb.DocType("Note") %}'
-				'{{ frappe.qb.update(note).set(note.title, "changed").where(note.name == doc.name).run() }}'
-			),
-		).insert()
-
-		with self.assertRaises(frappe.PrintFormatError):
-			get_html_and_style(doc="Note", name=note.name, print_format=print_format.name, no_letterhead=1)
-
-		self.assertEqual(frappe.db.get_value("Note", note.name, "title"), title)
 
 	def test_before_print_runs_in_builder_renderer(self):
 		from frappe.utils.print_format_generator import PrintFormatGenerator

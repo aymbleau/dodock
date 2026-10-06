@@ -133,12 +133,9 @@ frappe.ui.FilterGroup = class {
 	update_filter_button() {
 		if (!this.filter_button) return;
 
-		const count = this.filters.length;
-		const filters_applied = count > 0;
-		const button_title = filters_applied
-			? count > 1
-				? __("{0} filters", [count])
-				: __("{0} filter", [count])
+		const filters_applied = this.filters.length > 0;
+		const button_label = filters_applied
+			? __("Filters {0}", [`<span class="filter-label">${this.filters.length}</span>`])
 			: __("Filter");
 
 		// the count stays in its own pill so the button keeps a stable width

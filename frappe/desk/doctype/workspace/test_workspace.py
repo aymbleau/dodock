@@ -284,25 +284,6 @@ class TestWorkspaceAccessLevels(IntegrationTestCase):
 
 		self.assertEqual(frappe.db.get_value("Workspace", name, "for_user"), self.DESK_USER)
 
-	def test_a_desk_user_creates_and_saves_a_page_from_form_encoded_args(self):
-		"""The desk form-encodes requests, so object arguments arrive as JSON strings."""
-		from frappe.desk.doctype.workspace.workspace import new_page, save_page
-
-		frappe.set_user(self.DESK_USER)
-		name = f"Test Form Encoded Page-{self.DESK_USER}"
-		new_page(json.dumps(self.page("Test Form Encoded Page", label=name, for_user=self.DESK_USER)))
-		self.assertEqual(frappe.db.get_value("Workspace", name, "for_user"), self.DESK_USER)
-
-		save_page(
-			name=name,
-			public=0,
-			new_widgets=json.dumps({"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}),
-			blocks=json.dumps(
-				[{"id": "abcdef1234", "type": "shortcut", "data": {"shortcut_name": "ToDo", "col": 4}}]
-			),
-		)
-		self.assertEqual([s.label for s in frappe.get_doc("Workspace", name).shortcuts], ["ToDo"])
-
 	def test_a_desk_user_cannot_create_a_page_anybody_else_can_see(self):
 		from frappe.desk.doctype.workspace.workspace import new_page
 
@@ -311,18 +292,6 @@ class TestWorkspaceAccessLevels(IntegrationTestCase):
 			new_page(self.page("Test Desk User Public Page", public=1))
 
 		self.assertFalse(frappe.db.exists("Workspace", "Test Desk User Public Page"))
-
-	def test_a_desk_user_cannot_edit_a_public_page(self):
-		from frappe.desk.doctype.workspace.workspace import new_page, update_page
-
-		frappe.set_user(self.MANAGER)
-		new_page(self.page("Test Manager Public Page", public=1))
-
-		frappe.set_user(self.DESK_USER)
-		with self.assertRaises(frappe.PermissionError):
-			update_page("Test Manager Public Page", "Stolen", "", "", "", 0)
-
-		self.assertEqual(frappe.db.get_value("Workspace", "Test Manager Public Page", "public"), 1)
 
 	def test_a_workspace_manager_creates_both_shared_levels(self):
 		"""Group and public are one field apart: a shared page with roles is the group, a
@@ -353,39 +322,6 @@ class TestWorkspaceAccessLevels(IntegrationTestCase):
 			new_page(self.page("Test Inventing A Module", module="Test No Such Module At All"))
 
 		self.assertFalse(frappe.db.exists("Module Def", "Test No Such Module At All"))
-
-	def test_save_page_with_new_widgets_as_str(self):
-		"""save_page receives new_widgets as a JSON string."""
-		from frappe.desk.doctype.workspace.workspace import save_page
-
-		workspace = frappe.new_doc("Workspace")
-		workspace.label = "New Widget Test Workspace Str"
-		workspace.title = "New Widget Test Workspace Str"
-		workspace.public = 0
-		workspace.for_user = frappe.session.user
-		# mandatory now: the dock is module-shaped, so a workspace with no module belongs nowhere
-		workspace.module = "Test Module"
-		workspace.content = "[]"
-		workspace.insert()
-
-		blocks = json.dumps(
-			[{"id": "abcdef1234", "type": "shortcut", "data": {"shortcut_name": "ToDo", "col": 4}}]
-		)
-
-		try:
-			save_page(
-				name=workspace.name,
-				public=0,
-				new_widgets=json.dumps(
-					{"shortcut": [{"type": "DocType", "link_to": "ToDo", "label": "ToDo"}]}
-				),
-				blocks=blocks,
-			)
-
-			saved = frappe.get_doc("Workspace", workspace.name)
-			self.assertEqual([shortcut.label for shortcut in saved.shortcuts], ["ToDo"])
-		finally:
-			frappe.db.delete("Workspace", {"name": workspace.name})
 
 
 def create_module(module_name):

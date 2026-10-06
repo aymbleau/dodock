@@ -940,8 +940,6 @@ frappe.ui.form.Toolbar = class Toolbar {
 
 			var icon = {
 				Update: "pencil",
-				Submit: { icon: "check", size: "md" }, // @dokos
-				Save: { icon: "save", size: "md" }, // @dokos
 			}[status];
 
 			this.page.set_primary_action(__(status), click, icon);

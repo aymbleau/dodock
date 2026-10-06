@@ -76,9 +76,6 @@ def download_multi_pdf(
 	"""
 	Calls _download_multi_pdf with the given parameters and returns the response
 	"""
-	if not (frappe.get_cached_value("User", frappe.session.user, "bulk_actions")):
-		frappe.throw(_("You are not allowed to perform bulk actions."), frappe.PermissionError)
-
 	max_docs = get_max_bulk_print_docs()
 	if _get_multi_pdf_doc_count(doctype, name) > max_docs:
 		frappe.throw(_("Cannot generate PDF for more than {0} documents at a time").format(max_docs))
@@ -98,9 +95,6 @@ def download_multi_pdf_async(
 	"""
 	Calls _download_multi_pdf with the given parameters in a background job, returns task ID
 	"""
-	if not frappe.get_cached_value("User", frappe.session.user, "bulk_actions"):
-		frappe.throw(_("You are not allowed to perform bulk actions"), frappe.PermissionError)
-
 	_enforce_multi_pdf_async_rate_limit()
 
 	doc_count = _get_multi_pdf_doc_count(doctype, name)
@@ -227,6 +221,10 @@ def _download_multi_pdf(
 	if isinstance(options, str):
 		options = json.loads(options)
 
+	if (options or {}).get("password") and format:
+		if frappe.db.get_value("Print Format", format, "pdf_generator") == "Typst":
+			frappe.throw(_("PDF encryption is not supported by the Typst renderer"))
+
 	format_language = format and frappe.db.get_value("Print Format", format, "default_print_language")
 
 	def print_into_writer(print_doctype, print_name):
@@ -234,11 +232,7 @@ def _download_multi_pdf(
 			return _print_into_writer(print_doctype, print_name)
 
 	def _print_into_writer(print_doctype, print_name):
-		from frappe.utils.print_utils import (
-			_print_format_doc_or_none,
-			_run_print_pdf_hooks,
-			renders_through_generator,
-		)
+		from frappe.utils.print_utils import _print_format_doc_or_none, renders_through_generator
 
 		pf_doc = _print_format_doc_or_none(format)
 		if not renders_through_generator(pf_doc):
@@ -261,7 +255,6 @@ def _download_multi_pdf(
 
 		doc = frappe.get_doc(print_doctype, print_name)
 		validate_print(doc)
-		_run_print_pdf_hooks(print_doctype, print_name, format)
 		if uses_legacy_weasyprint(pf_doc):
 			from frappe.utils.weasyprint import legacy_generator
 
@@ -272,13 +265,6 @@ def _download_multi_pdf(
 				pf_doc, doc, letterhead, no_letterhead=no_letterhead, settings=page_settings(options)
 			)
 			pdf = generator.render_pdf()
-		make_access_log(
-			doctype=doc.doctype,
-			document=doc.name,
-			file_type="PDF",
-			method="Print",
-			page=f"Print Format: {pf_doc.name}",
-		)
 		for page in PdfReader(BytesIO(pdf)).pages:
 			pdf_writer.add_page(page)
 		return pdf_writer
@@ -301,7 +287,10 @@ def _download_multi_pdf(
 					reference_doctype=doctype,
 					reference_name=ss,
 				)
-				failed.append(get_link_to_form(doctype, ss))
+				if task_id:
+					frappe.publish_realtime(
+						task_id=task_id, message={"message": "Failed"}, user=frappe.session.user
+					)
 
 			# Publish progress
 			if task_id:
@@ -331,6 +320,8 @@ def _download_multi_pdf(
 					publish_failure(task_id, e)
 					raise
 				except Exception:
+					if task_id:
+						frappe.publish_realtime(task_id=task_id, message="Failed", user=frappe.session.user)
 					frappe.log_error(
 						title="Error in Multi PDF download",
 						reference_doctype=doctype_name,
@@ -389,6 +380,7 @@ def _download_multi_pdf(
 from frappe.deprecation_dumpster import read_multi_pdf
 
 
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True)
 @frappe.concurrent_limit()
 def download_pdf(
@@ -399,9 +391,7 @@ def download_pdf(
 	no_letterhead: bool | int = 0,
 	language: str | None = None,
 	letterhead: str | None = None,
-	pdf_generator: Literal["wkhtmltopdf", "chrome", "PlutoPrint", "Typst", "WeasyPrint"] | None = None,
-	style: str | None = None,
-	settings: str | None = None,
+	pdf_generator: Literal["wkhtmltopdf", "chrome", "Typst", "WeasyPrint"] | None = None,
 ):
 	doc = doc or frappe.get_doc(doctype, name)
 	validate_print_permission(doc)
@@ -509,9 +499,6 @@ def render_letterhead_for_print(letterhead: str | None = None, doc: dict | str |
 	if letter_head.content:
 		header = render_template(letter_head.content, {"doc": context_doc})
 		header = str(BeautifulSoup(header, "html.parser"))
-		if letter_head.custom_css:
-			header += f"\n<style>\n{letter_head.custom_css}\n</style>\n"
-		rendered["header"] = header
 		if letter_head.header_script:
 			header += f"\n<script>\n{letter_head.header_script}\n</script>\n"
 

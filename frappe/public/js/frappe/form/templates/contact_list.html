@@ -6,16 +6,12 @@
 
 <div class="clearfix"></div>
 {% for (const contact of contact_list) { %}
-	<!-- @dokos: disabled (former) contacts come last and stay hidden until the user shows them -->
-	<div class="contact-box{% if (contact.disabled) { %} contact-box-disabled hidden{% } %}" data-name="{%= frappe.utils.escape_html(contact.name) %}">
+	<div class="contact-box" data-name="{%= frappe.utils.escape_html(contact.name) %}">
 		{%= frappe.ui.button.html({ icon: "ellipsis", variant: "ghost", size: "sm", title: __("Options"), css_class: "card-menu-btn" }) %}
 		<div class="box-header flex items-center flex-wrap gap-2">
 			<span class="text-base-semibold text-ink-gray-8">{%= frappe.utils.escape_html(contact.first_name) %} {%= frappe.utils.escape_html(contact.last_name) %}</span>
 			{% if (contact.name === primary_name) { %}
 				{%= frappe.ui.badge.html({ label: __("Primary"), size: "sm" }) %}
-			{% } %}
-			{% if (contact.disabled) { %}<!-- @dokos -->
-				{%= frappe.ui.badge.html({ label: __("Disabled"), size: "sm" }) %}
 			{% } %}
 		</div>
 		{% if (contact.is_billing_contact) { %}
@@ -49,15 +45,6 @@
 		{% if (!contact.designation && !contact.phone && !mobile_no && !contact.email_id) { %}
 			<div class="contact-line text-sm text-ink-gray-4">{%= __("No contact details") %}</div>
 		{% } %}
-	</div>
-{% } %}
-
-<!-- @dokos: toggle for the disabled (former) contacts -->
-{% const disabled_count = contact_list.filter((contact) => contact.disabled).length; %}
-{% if (disabled_count) { %}
-	<div class="contact-disabled-toggle text-sm">
-		<button type="button" class="btn btn-link btn-xs btn-show-disabled-contacts">{%= __("Show {0} disabled contacts", [disabled_count]) %}</button>
-		<button type="button" class="btn btn-link btn-xs btn-hide-disabled-contacts hidden">{%= __("Hide disabled contacts") %}</button>
 	</div>
 {% } %}
 

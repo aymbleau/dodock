@@ -286,7 +286,7 @@ frappe.data_import.DataExporter = class DataExporter {
 				label: __(this.doctype),
 				doctype: parent_fields?.[0]?.parent || this.doctype,
 			});
-			columns[this.doctype] = with_id_field(parent_fields);
+			columns[this.doctype] = parent_fields;
 			(this.provider_schema.child_tables || []).forEach((ct) => {
 				let child_fields = ct.fields || [];
 				groups.push({

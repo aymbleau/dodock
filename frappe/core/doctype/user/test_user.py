@@ -89,7 +89,6 @@ class TestUser(IntegrationTestCase):
 		frappe.clear_cache(user=user.name)
 		self.assertEqual(get_desk_settings().dock_mode, "Floating")
 
-	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_type(self):
 		user_id = frappe.generate_hash() + "@example.com"
 		new_user = frappe.get_doc(doctype="User", email=user_id, first_name="Tester").insert()
@@ -696,10 +695,9 @@ class TestUser(IntegrationTestCase):
 				getdoc("User", user.name)
 				all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
 
-		names = [m["name"] for m in all_modules]  # @dokos: {name, label} rows for frappe.ModuleEditor
-		self.assertIn("Website", names)  # @dokos: modules come from Workspaces, so not "Core"
-		self.assertIn("_Test Site Module", names)
-		self.assertIn("_Test Gone Module", names)
+		self.assertIn("Core", all_modules)
+		self.assertIn("_Test Site Module", all_modules)
+		self.assertIn("_Test Gone Module", all_modules)
 
 	def test_user_onload_modules_hidden_from_normal_user(self):
 		from frappe.desk.form.load import getdoc

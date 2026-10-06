@@ -118,7 +118,6 @@ pdf_body_html = "frappe.utils.pdf.pdf_body_html"
 pdf_footer_html = "frappe.utils.pdf.pdf_footer_html"
 pdf_generator = [
 	"frappe.utils.pdf.get_chrome_pdf",
-	"frappe.utils.pdf.get_plutoprint_pdf",
 	"frappe.utils.print_format_generator.get_typst_pdf",
 	"frappe.utils.weasyprint.get_weasyprint_pdf",
 ]
@@ -157,11 +156,6 @@ permission_query_conditions = {
 	"Document Follow": "frappe.email.doctype.document_follow.document_follow.get_permission_query_conditions",
 	"Custom Sidebar": "frappe.desk.doctype.custom_sidebar.custom_sidebar.get_permission_query_conditions",
 	"Dock": "frappe.desk.doctype.dock.dock.get_permission_query_conditions",
-}
-
-# @dokos
-child_permission_query_conditions = {
-	"Email Group Member Source": "frappe.email.doctype.email_group_member_source.email_group_member_source.get_permission_query_conditions",
 }
 
 has_permission = {
@@ -664,9 +658,9 @@ add_to_apps_screen = [  # @dokos
 	{
 		"name": app_name,
 		"logo": app_logo_url,
-		"title": "Administration",
-		"route": "/desk",
-		"has_permission": "frappe.utils.desk.check_app_permission",
+		"title": "Framework",
+		"route": app_home,
+		"has_permission": "frappe.permissions.check_app_permission",
 		# Sort order on the apps (desktop) screen; lower shows first. Framework is pinned last.
 		"sequence_id": 1000,
 	}

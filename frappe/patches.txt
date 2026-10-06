@@ -297,7 +297,6 @@ frappe.custom.doctype.property_setter.patches.remove_invalid_fetch_from_expressi
 frappe.integrations.doctype.oauth_client.patches.set_default_allowed_role_in_oauth_client
 frappe.patches.v16_0.switch_default_sort_order
 frappe.patches.v16_0.add_app_launcher_in_navbar_settings
-frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
 frappe.patches.v16_0.move_role_desk_settings_to_user
 frappe.patches.v14_0.fix_user_settings_collation
 frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field
@@ -327,7 +326,6 @@ frappe.patches.v16_0.convert_sidebars
 frappe.patches.v16_0.convert_custom_sidebars
 frappe.patches.v16_0.move_custom_sidebar_workspaces
 frappe.patches.v16_0.convert_personal_sidebars
-frappe.patches.v16_0.remove_modules_made_from_generated_sidebars
 frappe.patches.v16_0.notify_apps_to_convert_sidebar_fixtures
 frappe.patches.v16_0.keep_existing_sites_on_desktop_icons
 frappe.patches.v16_0.rename_lucide_workspace_icons
@@ -335,19 +333,3 @@ frappe.patches.v16_0.backfill_print_settings_bulk_export_limits
 frappe.patches.v16_0.set_weasyprint_generator_for_beta_formats
 frappe.patches.v16_0.wrap_string_zones_in_beta_layouts
 frappe.patches.v16_0.set_print_format_for_doctype
-execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)
-
-# @dokos
-frappe.patches.dokos.v5_0.migrate_legacy_email_groups
-# @dokos
-frappe.patches.dokos.v5_0.allow_own_email_group_member_read
-execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
-frappe.patches.dokos.v5_0.delete_communication_versions
-frappe.patches.dokos.v5_0.remove_forced_open_event_filter
-frappe.patches.dokos.v5_0.disable_data_retention_policies
-# @dokos
-frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
-frappe.patches.dokos.v5_0.add_email_group_import_source_field
-frappe.patches.v16_0.add_core_pdf_generators_to_option_overrides
-frappe.patches.dokos.v5_0.remove_google_analytics_settings
-frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly

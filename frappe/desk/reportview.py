@@ -53,10 +53,7 @@ def send_compressed_link_titles(args, data):
 	# field to its bare fieldname, so pair the requested fields back up with its key order.
 	if not isinstance(data, dict):
 		return
-	field_info = {
-		get_result_key(field, info): info
-		for field, info in zip(args.fields, get_field_info(args.fields, args.doctype), strict=True)
-	}
+	field_info = {info.get("fieldname"): info for info in get_field_info(args.fields, args.doctype)}
 	columns = [field_info.get(key) for key in data["keys"]]
 	send_link_titles(get_report_link_titles(columns, data["values"]))
 
@@ -614,11 +611,6 @@ def _reorder_by_visible_names(ret, fields, doctype, visible_names):
 	`visible_names` are dropped. If the primary key column can't be located in
 	`fields`, `ret` is returned unchanged (server-order fallback).
 
-	A child-table column makes several rows share one primary key, so rows are
-	grouped per name and consumed in order: each occurrence of a name in
-	`visible_names` takes that name's next unused row, instead of collapsing the
-	group to a single row.
-
 	Only the primary doctype's `name` column is a valid match.
 	Using linked doctype's `name` as the reorder key
 	would silently rebuild the export against the wrong identifier."""
@@ -632,17 +624,8 @@ def _reorder_by_visible_names(ret, fields, doctype, visible_names):
 			break
 	if name_idx is None:
 		return ret
-
-	rows_by_name = {}
-	for row in ret:
-		rows_by_name.setdefault(row[name_idx], deque()).append(row)
-
-	reordered = []
-	for name in visible_names:
-		group = rows_by_name.get(name)
-		if group:
-			reordered.append(group.popleft())
-	return reordered
+	ret_by_name = {row[name_idx]: row for row in ret}
+	return [ret_by_name[n] for n in visible_names if n in ret_by_name]
 
 
 def append_totals_row(data):
@@ -834,12 +817,14 @@ def delete_bulk(doctype, items):
 			realtime=True,
 			title=_("Bulk Operation Failed"),
 		)
-	else:
-		frappe.msgprint(
-			_("Deleted {} records from {} doctype").format(len(items), _(doctype)),  # @dokos
-			realtime=True,
-			title=_("Bulk Operation Successful"),
-		)
+		return undeleted_items
+
+	frappe.msgprint(
+		_("Deleted {0} records from {1} doctype").format(len(items), doctype),
+		realtime=True,
+		title=_("Bulk Operation Successful"),
+	)
+	return []
 
 
 @frappe.whitelist()

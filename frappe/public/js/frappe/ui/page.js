@@ -273,7 +273,6 @@ frappe.ui.Page = class Page {
 		`);
 		// ideally, we should pass tooltip_label this is just safe gaurd.
 		if (!tooltip_label) {
-			icon = icon.replace(/^es-(line|solid|small)-*/g, ""); // @dokos
 			tooltip_label = frappe.unscrub(icon);
 		}
 
@@ -1031,30 +1030,10 @@ frappe.ui.Page = class Page {
 			this.$breadcrumbs = $("<ol>").appendTo($nav);
 		}
 		// a page inside a dialog has a head of its own but no business drawing a trail in it
-		const show = this.show_breadcrumbs !== false;
-		const items = show ? [this.get_desk_icon_breadcrumb(), ...this.get_breadcrumbs()] : []; // @dokos
+		const items = this.show_breadcrumbs === false ? [] : this.get_breadcrumbs();
 		this.$breadcrumbs
 			.empty()
 			.append(frappe.ui.breadcrumbs({ items }).children("ol").children());
-		// @dokos: `.desk-icon` tells the house crumb apart from the trail (styles, tests)
-		if (show) this.$breadcrumbs.children().first().addClass("desk-icon");
-	}
-
-	/**
-	 * @dokos: the trail opens on a house crumb that toggles the desktop launcher overlay
-	 * (`frappe.desktop_launcher`, launchpad.js) instead of navigating to /desk; it is the
-	 * launcher's only entry point. It is added at paint time, not held in `this.breadcrumbs`,
-	 * so `set_title()` and the legacy `frappe.breadcrumbs` API never see it as a crumb of theirs.
-	 */
-	get_desk_icon_breadcrumb() {
-		return {
-			prefix: "house",
-			title: __("Desktop"),
-			onclick: (e) => {
-				e.preventDefault();
-				frappe.desktop_launcher.toggle();
-			},
-		};
 	}
 
 	set_title(title, icon = null, strip = true, tab_title = "", tooltip_label = "") {

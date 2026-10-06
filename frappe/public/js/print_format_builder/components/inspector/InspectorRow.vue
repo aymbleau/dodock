@@ -3,9 +3,7 @@
 		class="pfb-insp-row"
 		:class="{ 'pfb-insp-row--col': stacked, 'pfb-insp-row--toggle': toggle }"
 	>
-		<span class="pfb-insp-label"
-			><slot name="label">{{ label }}</slot></span
-		>
+		<span class="pfb-insp-label">{{ label }}</span>
 		<slot />
 	</div>
 </template>

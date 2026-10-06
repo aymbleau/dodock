@@ -944,12 +944,7 @@ def get_field_precision(df, doc=None, currency=None):
 		if currency_precision is not None:
 			precision = currency_precision
 		else:
-			# @dokos: an unset Currency Precision falls back to Float Precision before the currency format
-			float_precision = frappe.db.get_default("float_precision")
-			if float_precision is not None and float_precision != "":  # @dokos
-				precision = cint(float_precision)
-			else:
-				precision = get_precision_from_currency_format(currency or get_field_currency(df, doc))
+			precision = get_precision_from_currency_format(currency or get_field_currency(df, doc))
 	else:
 		float_precision = frappe.db.get_default("float_precision")
 		if float_precision is not None and float_precision != "":  # @dokos

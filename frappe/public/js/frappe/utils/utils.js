@@ -1626,7 +1626,6 @@ Object.assign(frappe.utils, {
 
 		let chart_args = {
 			type: "bar",
-			colors: ["light-blue", "orange", "green", "red"],
 			axisOptions: {
 				xIsSeries: 1,
 				shortenYAxisNumbers: 1,

@@ -362,7 +362,6 @@
   }
  ],
  "grid_page_length": 50,
- "has_web_view": 1,
  "icon": "calendar-check",
  "idx": 1,
  "image_field": "image",
@@ -370,7 +369,7 @@
  "is_calendar_and_gantt": 1,
  "is_published_field": "published",
  "links": [],
- "modified": "2026-08-17 10:00:00.000000",
+ "modified": "2025-10-07 08:53:24.732646",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Event",

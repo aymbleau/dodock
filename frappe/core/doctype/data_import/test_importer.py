@@ -16,7 +16,6 @@ from frappe.core.doctype.data_import.importer import (
 	_parse_number,
 	build_fields_dict_for_column_matching,
 	create_import_log,
-	get_df_for_column_header,
 	get_tree_alias_fieldname,
 	uses_tree_alias_references,
 )
@@ -52,14 +51,6 @@ def _delete_doctype_records(doctype, names):
 	frappe.db.commit()  # nosemgrep
 
 
-def _delete_import_doc(doctype, name):
-	"""Remove an import document and its logs; Importer commits them row by row."""
-	for log in frappe.get_all("Data Import Log", filters={"data_import": name}, pluck="name"):
-		frappe.delete_doc("Data Import Log", log, force=1, ignore_permissions=True)
-	frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
-	frappe.db.commit()  # nosemgrep
-
-
 def _register_data_import_cleanup(test_case, data_import):
 	test_case.addCleanup(_delete_data_import, data_import.name)
 
@@ -83,21 +74,6 @@ class RecordingImportProvider(ImportProvider):
 		return record, None
 
 
-class MetaFieldsImportProvider(RecordingImportProvider):
-	# the sample file uses the DocType's own fields and child tables
-	def get_import_fields(self):
-		return None
-
-
-class UserScopedImportProvider(RecordingImportProvider):
-	# offers Description only to test@example.com, like a provider hiding tables a user can't read
-	def get_import_fields(self):
-		schema = super().get_import_fields()
-		if frappe.session.user == "test@example.com":
-			schema["fields"].append({"fieldname": "description", "label": "Description", "fieldtype": "Data"})
-		return schema
-
-
 class RejectingImportProvider(RecordingImportProvider):
 	def validate(self, import_file):
 		return [{"row": import_file.data[0].row_number, "message": "Rejected by provider"}]
@@ -119,6 +95,20 @@ class TestImporter(IntegrationTestCase):
 			doctype_name,
 		)
 		create_contact_status_field()
+
+	def test_import_uses_the_document_importer(self):
+		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
+		import_file = get_import_file("sample_import_file")
+		data_import = self.get_importer(doctype_name, import_file)
+
+		with patch.object(
+			DataImport, "get_importer", autospec=True, side_effect=DataImport.get_importer
+		) as get_importer:
+			data_import.start_import()
+
+		get_importer.assert_called()
+		self.assertEqual(data_import.reload().status, "Success")
+		self.assertTrue(frappe.db.exists(doctype_name, "Test"))
 
 	def test_import_uses_the_document_importer(self):
 		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
@@ -416,43 +406,6 @@ class TestImporter(IntegrationTestCase):
 		self.assertEqual(len(import_logs), 1)
 		self.assertEqual(import_logs[0].import_action, ACTION_UPDATE)
 
-	def test_data_import_update_submits_drafts(self):
-		from frappe.core.doctype.doctype.test_doctype import new_doctype
-
-		doctype = (
-			new_doctype(
-				is_submittable=1,
-				allow_import=1,
-				permissions=[
-					{"role": "System Manager", "read": 1, "write": 1, "create": 1, "submit": 1, "import": 1}
-				],
-			)
-			.insert()
-			.name
-		)
-		self.addCleanup(_delete_doctype_records, "DocType", [doctype])
-
-		with self.set_user("test@example.com"):
-			changed_doc = frappe.new_doc(doctype, some_fieldname="draft rate").insert()
-			unchanged_doc = frappe.new_doc(doctype, some_fieldname="confirmed rate").insert()
-
-			import_file = frappe.get_doc(
-				doctype="File",
-				content=f"ID,Some Field\n{changed_doc.name},confirmed rate\n{unchanged_doc.name},confirmed rate\n",
-				file_name="data_import_submit_after_update.csv",
-				is_private=1,
-			).insert()
-			_register_file_cleanup(self, import_file)
-
-			data_import = self.get_importer(doctype, import_file, update=True)
-			data_import.submit_after_import = 1
-			Importer(doctype, data_import=data_import).import_data()
-
-		submitted = frappe.get_all(
-			doctype, filters={"docstatus": 1, "some_fieldname": "confirmed rate"}, pluck="name"
-		)
-		self.assertCountEqual(submitted, [changed_doc.name, unchanged_doc.name])
-
 	def test_retry_after_timed_out_clears_failed_logs(self):
 		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
 		for name in SAMPLE_IMPORT_DOC_NAMES:
@@ -664,165 +617,6 @@ class TestImporter(IntegrationTestCase):
 		self.assertEqual(data_import.value_mappings[0].fieldname, "status")
 		self.assertEqual(data_import.value_mappings[0].source_value, "Opn")
 
-	def test_create_field_only_for_records_named_by_one_field(self):
-		from frappe.core.doctype.data_import.value_mapping import get_create_field
-
-		self.assertEqual(get_create_field("Gender"), "gender")
-		self.assertIsNone(get_create_field("User"))
-
-	def test_create_new_mapping_counts_as_mapped(self):
-		from frappe.core.doctype.data_import.value_mapping import build_lookup_from_mappings
-
-		row = {
-			"reference_doctype": "Contact",
-			"fieldname": "gender",
-			"source_value": " Zorblax ",
-			"target_value": "",
-			"create_new": 1,
-			"can_create": 1,
-		}
-		self.assertEqual(build_lookup_from_mappings([row]), {"Contact.gender": {"Zorblax": "Zorblax"}})
-		self.assertEqual(build_lookup_from_mappings([{**row, "can_create": 0}]), {})
-
-	def test_create_field_needs_create_permission(self):
-		from frappe.core.doctype.data_import.value_mapping import get_create_field
-
-		with self.set_user(self._user_without_gender_create()):
-			self.assertIsNone(get_create_field("Gender"))
-		with self.set_user("test@example.com"):
-			self.assertEqual(get_create_field("Gender"), "gender")
-
-	def test_import_creates_missing_link_records_marked_create_new(self):
-		gender = "Data Import Test Gender"
-		data_import = self._contact_import_creating_gender(gender, "Zed Create Test")
-
-		data_import.start_import()
-		contact = frappe.db.get_value("Contact", {"first_name": "Zed Create Test"}, ["name", "gender"])
-		if contact:
-			self.addCleanup(_delete_doctype_records, "Contact", [contact[0]])
-		self.assertEqual(data_import.reload().status, "Success")
-		self.assertTrue(frappe.db.exists("Gender", gender))
-		self.assertEqual(contact[1], gender)
-
-	def test_import_does_not_create_link_records_for_skipped_rows(self):
-		gender = "Data Import Test Gender Skipped"
-		data_import = self._contact_import_creating_gender(gender, "Zed Skipped Test")
-		data_import.append("skipped_rows", {"row_number": 2, "row_data": "[]"})
-		data_import.save()
-		frappe.db.commit()  # nosemgrep
-
-		data_import.start_import()
-		self.assertFalse(frappe.db.exists("Gender", gender))
-		self.assertFalse(frappe.db.exists("Contact", {"first_name": "Zed Skipped Test"}))
-
-	def test_user_with_create_permission_creates_missing_link_records(self):
-		gender = "Data Import Test Gender Allowed"
-		data_import = self._contact_import_creating_gender(gender, "Zed Allowed Test")
-
-		with self.set_user("test@example.com"):
-			data_import.start_import()
-		contact = frappe.db.get_value("Contact", {"first_name": "Zed Allowed Test"}, ["name", "gender"])
-		if contact:
-			self.addCleanup(_delete_doctype_records, "Contact", [contact[0]])
-		self.assertEqual(data_import.reload().status, "Success")
-		self.assertEqual(frappe.db.get_value("Gender", gender, "owner"), "test@example.com")
-		self.assertEqual(contact[1], gender)
-
-	def test_user_without_create_permission_gets_the_link_error(self):
-		gender = "Data Import Test Gender Denied"
-		data_import = self._contact_import_creating_gender(gender, "Zed Denied Test")
-
-		with self.set_user(self._user_without_gender_create()):
-			data_import.start_import()
-		self.assertEqual(data_import.reload().status, "Error")
-		self.assertFalse(frappe.db.exists("Gender", gender))
-		self.assertFalse(frappe.db.exists("Contact", {"first_name": "Zed Denied Test"}))
-		log = frappe.get_all(
-			"Data Import Log",
-			fields=["success", "messages"],
-			filters={"data_import": data_import.name},
-		)
-		self.assertEqual(len(log), 1)
-		self.assertFalse(log[0].success)
-		messages = [frappe.parse_json(m)["message"] for m in frappe.parse_json(log[0].messages)]
-		self.assertIn(f"Could not find Gender: {gender}", messages)
-
-	def _contact_import_creating_gender(self, gender, first_name):
-		"""A saved Contact import whose missing Gender is marked to be created when the import runs."""
-		self.addCleanup(_delete_doctype_records, "Gender", [gender])
-		import_file = frappe.get_doc(
-			doctype="File",
-			content=f"First Name,Gender\n{first_name},{gender}\n",
-			file_name="data_import_create_gender.csv",
-			is_private=1,
-		)
-		import_file.save(ignore_permissions=True)
-		_register_file_cleanup(self, import_file)
-
-		data_import = self.get_importer("Contact", import_file)
-		mapping = data_import.value_mappings[0]
-		self.assertEqual((mapping.fieldname, mapping.can_create, mapping.create_new), ("gender", 1, 0))
-
-		mapping.create_new = 1
-		data_import.save()
-		self.assertEqual(data_import.value_mappings[0].create_new, 1)
-		frappe.db.commit()  # nosemgrep
-		return data_import
-
-	def _user_without_gender_create(self):
-		"""Can create Contacts but not Genders."""
-		# @dokos: upstream uses the ERPNext "Sales User" role, which Dodock does not ship.
-		# Here Contact grants create to the automatic Desk User role (8dfad0cf07) and Gender
-		# only to System Manager, so a desk role of the test's own is enough.
-		role = "_Test Data Import Desk Role"
-		if not frappe.db.exists("Role", role):
-			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(
-				ignore_permissions=True
-			)
-		email = "data-import-desk-user@example.com"
-		if not frappe.db.exists("User", email):
-			frappe.get_doc(
-				{
-					"doctype": "User",
-					"email": email,
-					"first_name": "Data Import Desk User",
-					"send_welcome_email": 0,
-					"roles": [{"role": role}],
-				}
-			).insert(ignore_permissions=True)
-			frappe.db.commit()  # nosemgrep
-			self.addCleanup(_delete_doctype_records, "User", [email])
-		return email
-
-	def _contact_import_with_late_bad_row(self):
-		rows = [f"Late Row Test {i},Open" for i in range(12)] + ["Late Row Zed,Open,extra"]
-		import_file = frappe.get_doc(
-			doctype="File",
-			content="First Name,Status\n" + "\n".join(rows) + "\n",
-			file_name="data_import_late_bad_row.csv",
-			is_private=1,
-		)
-		import_file.save(ignore_permissions=True)
-		_register_file_cleanup(self, import_file)
-		return self.get_importer("Contact", import_file)
-
-	def test_preview_carries_warned_rows_past_the_preview(self):
-		data_import = self._contact_import_with_late_bad_row()
-		out = Importer("Contact", data_import=data_import).get_data_for_import_preview()
-
-		self.assertTrue(out.max_rows_exceeded)
-		self.assertIn(14, [w.get("row") for w in out.warnings])
-		self.assertEqual([row[0] for row in out.warning_rows], [14])
-		self.assertEqual(out.warning_rows[0][1], "Late Row Zed")
-
-	def test_skipped_rows_export_reads_cells_from_the_file(self):
-		data_import = self._contact_import_with_late_bad_row()
-		data_import.append("skipped_rows", {"row_number": 14, "row_data": "[]"})
-		data_import.save()
-
-		Importer("Contact", data_import=data_import).export_skipped_rows()
-		self.assertIn("Late Row Zed", frappe.response["result"])
-
 	def test_source_value_strip_applied_during_import_resolve(self):
 		from frappe.core.doctype.data_import.value_mapping import (
 			build_lookup_from_mappings,
@@ -937,43 +731,6 @@ class TestImporter(IntegrationTestCase):
 		self.assertIn(expected_id_key, fields_dict, "ID fallback failed")
 		table_field.label = original_label  # maintain sanity in test env
 
-	def test_translated_header_maps_after_english_request(self):
-		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
-		self.addCleanup(frappe.local.request_cache.clear)
-
-		frappe.local.lang = "en"
-		self.assertIsNone(get_df_for_column_header(doctype_name, "Titel"))
-
-		frappe.local.request_cache.clear()
-		frappe.local.lang = "de"
-		self.assertEqual(get_df_for_column_header(doctype_name, "Titel").fieldname, "title")
-
-	def test_import_maps_headers_in_user_language(self):
-		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
-		self.addCleanup(frappe.local.request_cache.clear)
-		frappe.local.lang = "en"
-		frappe.local.request_cache.clear()
-		frappe.local.job = frappe._dict(user="test@example.com")
-		self.addCleanup(delattr, frappe.local, "job")
-
-		import_file = frappe.get_doc(
-			doctype="File",
-			content="Währungsname\n_Test User Language\n",
-			file_name="data_import_user_language.csv",
-			is_private=1,
-		)
-		import_file.save(ignore_permissions=True)
-		_register_file_cleanup(self, import_file)
-		self.addCleanup(_delete_doctype_records, "Currency", ["_Test User Language"])
-
-		with (
-			self.set_user("test@example.com"),
-			patch("frappe.translate.get_user_lang", return_value="de"),
-		):
-			self.get_importer("Currency", import_file).start_import()
-
-		self.assertTrue(frappe.db.exists("Currency", "_Test User Language"))
-
 	def test_invalid_link_and_select_values_warn_once_per_column(self):
 		import tempfile
 
@@ -1010,34 +767,12 @@ class TestImporter(IntegrationTestCase):
 		self.assertEqual(response["status"], "not_running")
 		self.assertEqual(frappe.db.get_value("Data Import", data_import.name, "status"), "Error")
 
-	def test_import_through_doctype_without_payload_count(self):
-		"""Apps pass their own import doctype (e.g. Bank Statement Import) that has no payload_count column."""
-		import_doctype = create_import_doctype_without_payload_count()
-		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
-
-		with self.set_user("test@example.com"):
-			import_doc = frappe.get_doc(
-				{
-					"doctype": import_doctype,
-					"reference_doctype": doctype_name,
-					"import_type": "Insert New Records",
-					"import_file": get_import_file("sample_import_file").file_url,
-				}
-			).insert()
-			self.addCleanup(_delete_import_doc, import_doctype, import_doc.name)
-
-			Importer(doctype_name, data_import=import_doc).import_data()
-
-		self.assertEqual(import_doc.payload_count, 3)
-		self.assertEqual(frappe.db.get_value(import_doctype, import_doc.name, "status"), "Success")
-		self.assertTrue(frappe.db.exists(doctype_name, "Test"))
-
 	def test_import_provider_creates_the_records(self):
 		_delete_doctype_records(doctype_name, SAMPLE_IMPORT_DOC_NAMES)
 		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
 		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
 
-		with self.patch_hooks(_provider_hooks(MetaFieldsImportProvider)):
+		with self.patch_hooks(_provider_hooks(RecordingImportProvider)):
 			data_import.start_import()
 
 		self.assertEqual(data_import.reload().status, "Success")
@@ -1076,19 +811,6 @@ class TestImporter(IntegrationTestCase):
 			self.assertEqual(get_import_fields(doctype_name), RecordingImportProvider().get_import_fields())
 			with self.set_user("Guest"):
 				self.assertRaises(frappe.PermissionError, get_import_fields, doctype_name)
-
-	def test_provider_columns_are_matched_for_the_importing_user(self):
-		frappe.local.request_cache.clear()  # a fresh request
-
-		with self.patch_hooks(_provider_hooks(UserScopedImportProvider)):
-			with self.set_user("test@example.com"):
-				self.assertEqual(
-					get_df_for_column_header(doctype_name, "Description").fieldname, "description"
-				)
-			# another user must not get the first user's columns
-			with self.set_user("test1@example.com"):
-				self.assertIsNone(get_df_for_column_header(doctype_name, "Description"))
-				self.assertEqual(get_df_for_column_header(doctype_name, "Title").fieldname, "title")
 
 	def get_importer(self, doctype, import_file, update=False, use_sniffer=False, import_type=None):
 		data_import = frappe.new_doc("Data Import")
@@ -1174,24 +896,6 @@ class TestImporter(IntegrationTestCase):
 			data_import = self.start_currency_import("#,###.##", "19,18")
 		self.assertIn("is not a valid number", data_import.template_warnings)
 		self.assertFalse(frappe.db.exists("Currency", "_Test Number Format"))
-
-
-def create_contact_status_field():
-	"""Tests below rely on a Select ``status`` field on Contact (present upstream, absent in Dokos)."""
-	from frappe.custom.doctype.custom_field.custom_field import create_custom_field
-
-	if not frappe.get_meta("Contact").get_field("status"):
-		create_custom_field(
-			"Contact",
-			{
-				"fieldname": "status",
-				"label": "Status",
-				"fieldtype": "Select",
-				"options": "Open\nReplied\nPassive",
-			},
-		)
-		# Drop the cached column-header map so the new field is matched during import.
-		frappe.cache.hdel("data_import_column_header_map", "Contact")
 
 
 def create_doctype_if_not_exists(doctype_name, force=False):

@@ -147,8 +147,6 @@
 		@include transition(all, 0.3s, cubic-bezier(0.4, 0, 0.2, 1));
 
 		margin-bottom: 2px;
-		-webkit-user-select: none;
-		user-select: none;
 
 		.sidebar-item-control {
 			.drop-icon {
@@ -185,7 +183,6 @@
 			cursor: pointer;
 			// `ml-2` from the glyph; `flex: 1` above is what pushes a suffix to the row's far end
 			margin-left: 8px;
-			padding-right: calc(var(--spacing) * 2);
 		}
 
 		// A group's heading is `text-base`, one step up from the rows it names. It is set here
@@ -358,12 +355,39 @@
 			.indent + .nested-container {
 				margin-left: 0;
 				border-left: none;
+			}
+
+			// A group that stays open in the rail shows its rows at the rail's own inset, not
+			// behind the rule an expanded group draws down its left.
+			.indent + .nested-container {
+				margin-left: 0;
+				border-left: none;
 				padding-left: 0;
 
 				.item-anchor {
 					padding-left: calc(var(--spacing) * 2);
 				}
 			}
+		}
+
+		// The rail folds every nested group (see SidebarItem.toggle_on_collapse), and the row you
+		// are on goes with it. The group standing in for it wears the active pill instead, so the
+		// rail still says where you are. It reads the fold off the DOM, so it follows navigation
+		// with nothing to keep in step.
+		.sidebar-item-container:has(> .nested-container.hidden .active-sidebar)
+			> .standard-sidebar-item {
+			background: var(--surface-elevation-3);
+			box-shadow: var(--shadow-sm);
+			border-radius: var(--radius);
+
+			.item-anchor {
+				color: var(--ink-gray-8);
+			}
+		}
+
+		// A panel opened from the rail lands against the rail, not against the panel it replaced.
+		.sidebar-panel {
+			left: var(--sidebar-collapsed-width);
 		}
 
 		// The rail folds every nested group (see SidebarItem.toggle_on_collapse), and the row you
@@ -606,12 +630,6 @@
 .indent + .nested-container {
 	margin-left: calc(var(--spacing) * 4 - 1px);
 	border-left: 1px solid var(--outline-gray-1);
-	// Keeps a hovered or active row's fill off the rule; the anchor gives the gap back to the text.
-	padding-left: calc(var(--spacing) * 1.5);
-
-	.standard-sidebar-item .item-anchor {
-		padding-left: calc(var(--spacing) * 0.5);
-	}
 }
 
 // A count, or a shortcut hint: `mr-2 text-sm text-ink-gray-4` on a zone the label's flex-grow has
@@ -664,6 +682,9 @@
 	}
 }
 
-// The sidebar keeps its header menu and user button beside a dock. Search and notifications move
-// onto the dock (see dock.scss). `dock-active` does not change where the sidebar starts: the dock
-// floats over it.
+// The sidebar keeps everything it owns. The dock used to carry the header's menu, the user button,
+// search and notifications, and the sidebar's own copies were switched off to stop the pair saying
+// the same thing twice down one edge. That traded on the dock being the surface that is always
+// there. It is not -- it is a push at the edge away -- so a sidebar stripped to bare labels would be
+// a permanent surface missing its furniture for the sake of a hidden one, and nothing is taken off
+// it here. Nor does `dock-active` change where the sidebar starts: the dock floats over it.

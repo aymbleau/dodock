@@ -471,11 +471,8 @@ def remove_app(app_name, dry_run=False, yes=False, no_backup=False, force=False)
 	for fn in frappe.get_hooks("before_app_uninstall"):
 		frappe.get_attr(fn)(app_name)
 
-	app_modules = get_app_owned_modules(app_name)
-	drop_doctypes = _delete_modules(app_modules, dry_run=dry_run)
+	drop_doctypes = _delete_modules(get_app_owned_modules(app_name), dry_run=dry_run)
 	_delete_doctypes(drop_doctypes, dry_run=dry_run)
-	# Last, because a re-run after a failure finds the app's remaining doctypes through these rows
-	_delete_module_defs(app_modules, dry_run=dry_run)
 	release_custom_module_placements(app_name, dry_run=dry_run)
 
 	if not dry_run:

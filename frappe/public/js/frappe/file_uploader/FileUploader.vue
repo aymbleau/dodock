@@ -531,9 +531,22 @@ function check_restrictions(file) {
 	return is_correct_type && valid_file_size;
 }
 
-// @dokos: The dialog manages its own loading state and restores it after errors.
-function upload_files() {
-	let promise;
+function set_loading_state(dialog, loading) {
+	let $btn = dialog?.get_primary_btn();
+	if (loading) {
+		$btn?.css("width", $btn.outerWidth());
+		$btn?.html(`<i class="fa fa-spinner fa-spin"></i>`);
+		$btn?.prop("disabled", true);
+		dialog?.get_secondary_btn().prop("disabled", true);
+	} else {
+		$btn?.css("width", "");
+		$btn?.html(__("Upload"));
+		$btn?.prop("disabled", false);
+		dialog?.get_secondary_btn().prop("disabled", false);
+	}
+}
+function upload_files(dialog) {
+	set_loading_state(dialog, true);
 	if (show_file_browser.value) {
 		promise = upload_via_file_browser();
 	} else if (show_web_link.value) {
@@ -546,7 +559,7 @@ function upload_files() {
 	} else {
 		promise = frappe.run_serially(files.value.map((file, i) => () => upload_file(file, i)));
 	}
-	return promise;
+	return promise.finally(() => set_loading_state(dialog, false));
 }
 function upload_via_file_browser() {
 	let selected_file = file_browser.value.selected_node;
@@ -635,7 +648,6 @@ async function upload_file(file, i) {
 						} catch (e) {
 							r = xhr.responseText;
 						}
-						frappe.request.cleanup({}, r);
 
 						file.doc = file_doc;
 						if (props.on_success) {
@@ -672,7 +684,16 @@ async function upload_file(file, i) {
 					file.error_message = response.server_messages.length
 						? response.server_messages.join("\n")
 						: __("File upload failed.");
-					show_upload_error(file);
+
+					if (show_web_link.value && web_link.value && file.file_url) {
+						web_link.value.invalid_input(__(file.error_message));
+					} else if (!files.value.includes(file)) {
+						frappe.msgprint({
+							title: __("Upload Failed"),
+							message: __(file.error_message),
+							indicator: "red",
+						});
+					}
 				} else {
 					reject();
 					file.failed = true;
@@ -703,13 +724,7 @@ async function upload_file(file, i) {
 				form_data.append("file", chunk_blob, file.name);
 			}
 
-			// @dokos
-			let is_private = +file.private;
-			if (props.forced_file_visibility) {
-				is_private = props.forced_file_visibility === "Private" ? 1 : 0;
-			}
-
-			form_data.append("is_private", is_private);
+			form_data.append("is_private", +file.private);
 			form_data.append("folder", props.folder);
 			form_data.append("total_file_size", file.file_obj?.size ?? 0);
 
@@ -729,10 +744,6 @@ async function upload_file(file, i) {
 			if (props.fieldname) form_data.append("fieldname", props.fieldname);
 			if (props.method) form_data.append("method", props.method);
 			if (file.optimize) form_data.append("optimize", true);
-			if (Array.isArray(file.tags)) {
-				// @dokos
-				form_data.append("tags", JSON.stringify(file.tags));
-			}
 			if (props.attach_doc_image) {
 				form_data.append("max_width", 200);
 				form_data.append("max_height", 200);
@@ -750,18 +761,6 @@ async function upload_file(file, i) {
 			: null;
 		await send_chunk(chunk_blob, chunk_index, chunk_byte_offset);
 		chunk_byte_offset += CHUNK_SIZE;
-	}
-}
-
-function show_upload_error(file) {
-	if (show_web_link.value && web_link.value && file.file_url) {
-		web_link.value.invalid_input(file.error_message);
-	} else if (!files.value.includes(file)) {
-		frappe.msgprint({
-			title: __("Upload Failed"),
-			message: file.error_message,
-			indicator: "red",
-		});
 	}
 }
 

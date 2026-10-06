@@ -1,108 +1,3 @@
-// @dokos: the desk calendar bundle is the only importer of these two —
-// calendar-base holds the shared fc overrides used by desk + portal, and
-// event_popup styles the dokos event popup (calendar.js + planning_view.js).
-// Dropping the imports orphans event_popup.scss entirely.
-@import "../calendar-base";
-@import "./event_popup";
-
-// @dokos: fork-only desk calendar polish, behind the `fc--unstyled` opt-out.
-// Calendars that bring their own chrome add that class to escape these rules:
-// erpnext's project-management calendar (PMViewBaseCalendar) and the calendar
-// print view (calendar_print.js). Everything below the block is unconditional,
-// as it was before the #41278 port.
-.fc:not(.fc--unstyled) {
-	// style: Taller time slots (Google Calendar density — 40px per 30 min)
-	.fc-timegrid-slot {
-		height: 2.5rem;
-	}
-
-	// the desk calendar drives its own toolbar (calendar.js make_toolbar), but
-	// the planning view still renders FullCalendar's native headerToolbar
-	.fc-toolbar.fc-header-toolbar {
-		margin: 1em 0px;
-		padding: 0 1.5em;
-		h2 {
-			font-size: 1.2em !important;
-			text-transform: capitalize;
-		}
-	}
-
-	.fc-toolbar-title {
-		@media (min-width: 992px) {
-			min-width: 300px;
-			text-align: center;
-		}
-	}
-
-	// hover affordance; the chip's border/radius/spacing is upstream's (#41278)
-	.fc-event {
-		transition: box-shadow 0.1s ease;
-
-		&:hover {
-			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-		}
-	}
-
-	// secondary status (Calendar View.secondary_status_field): a dot before the title,
-	// ringed so it stays visible whatever the event background color
-	.fc-event.fc-status .fc-event-main-frame {
-		display: flex;
-		align-items: center;
-
-		&::before {
-			content: "";
-			flex-shrink: 0;
-			width: 7px;
-			height: 7px;
-			margin-right: 4px;
-			border-radius: 50%;
-			box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
-		}
-	}
-
-	// timegrid cards stack time and title: pin the dot to the top-left corner
-	.fc-timegrid-event.fc-status .fc-event-main-frame {
-		position: relative;
-		padding-left: 11px;
-
-		&::before {
-			position: absolute;
-			top: 5px;
-			left: 1px;
-		}
-	}
-
-	$status-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
-		light-blue;
-	// same color tokens as the legend's indicator pills (indicator.scss)
-	@each $color in $status-colors {
-		.fc-event.fc-status-#{"" + $color} .fc-event-main-frame::before {
-			background: var(--text-on-#{$color});
-		}
-
-		// the list view already has a dot: give it the status color
-		.fc-list-event.fc-status-#{"" + $color} .fc-list-event-dot {
-			border-color: var(--text-on-#{$color}) !important;
-		}
-	}
-
-	.fc-event.fc-status-darkgray .fc-event-main-frame::before {
-		background: var(--text-on-darkgrey);
-	}
-
-	.fc-list-event.fc-status-darkgray .fc-list-event-dot {
-		border-color: var(--text-on-darkgrey) !important;
-	}
-}
-
-// @dokos: the planning view sets --resource-row-height on its wrapper and
-// sizes the resource headers (resource_header.html) from the same variable —
-// events must not grow past the row they sit in or the two columns desync.
-.fc-event {
-	max-height: var(--resource-row-height, auto);
-	overflow: hidden;
-}
-
 // FullCalendar v6 grid, colored with espresso tokens.
 // Per-event background/text colors are set inline in calendar.js
 // (prepare_colors) — the event colors here are only the fallback.
@@ -167,31 +62,8 @@ th.fc-col-header-cell {
 // FullCalendar injects its stylesheet at runtime, after ours — rules
 // that tie with one of fc's need the extra .fc to win the cascade
 .fc .fc-event {
-	border-radius: var(--radius);
-}
-
-// @dokos: the "Border" event color style (System Settings / Calendar View) keeps
-// its border; the inline border-color is set in prepare_colors (calendar.js)
-.fc .fc-event:not(.fc-event--outlined) {
 	border: none !important;
-}
-
-.fc .fc-daygrid-event.fc-event--outlined,
-.fc .fc-timegrid-event.fc-event--outlined,
-.fc .fc-timeline-event.fc-event--outlined {
-	border-width: 2px;
-	border-style: solid;
-}
-
-// @dokos: tentative events (calendar settings `is_tentative_event`)
-.fc .fc-event--outlined.fc-event--tentative {
-	border-width: 1px;
-	border-style: dashed;
-}
-
-// the outline already carries the color: no accent bar
-.fc-event--outlined .fc-event-main::before {
-	display: none;
+	border-radius: var(--radius);
 }
 
 // title above, time below it
@@ -265,16 +137,25 @@ th.fc-col-header-cell {
 		margin-top: 2px;
 	}
 
-	.fc-event-title {
-		font-weight: 600;
-	}
+.fc-theme-standard .fc-day-today .fc-daygrid-day-number {
+	background-color: var(--surface-gray-10);
+	border-radius: var(--radius);
+	color: var(--ink-gray-2);
+	height: 25px;
+	width: 25px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	padding: 0;
+}
 
-	.fc-daygrid-event-dot {
-		display: none;
-	}
+.fc-theme-standard .fc-day-other .fc-daygrid-day-number {
+	color: var(--ink-gray-4);
 }
 
 .fc-daygrid-event {
+	border: none !important;
 	margin: 5px 4px 0 !important;
 	padding: 3px 5px !important;
 }

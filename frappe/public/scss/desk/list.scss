@@ -391,6 +391,15 @@ body.list-col-resizing {
 		cursor: pointer;
 		text-decoration: underline;
 	}
+
+	.selected-color {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		border-radius: 4px;
+		margin-right: 6px;
+		vertical-align: middle;
+	}
 }
 
 $level-margin-right: 8px;
@@ -732,48 +741,6 @@ input.list-header-checkbox {
 
 		.filter-selector {
 			margin: 0 0 0 auto;
-		}
-	}
-}
-
-// @dokos: no upstream counterpart. Names the filters narrowing the list, right above it — the
-// toolbar cue alone is easy to walk past when the filters were restored from a session days ago.
-.list-filter-banner {
-	display: flex;
-	align-items: center;
-	gap: var(--margin-xs);
-	margin-bottom: var(--margin-sm);
-	padding: var(--padding-xs) var(--padding-sm);
-	border: 1px solid var(--filter-active-border);
-	border-radius: var(--border-radius);
-	background-color: var(--filter-active-bg);
-	color: var(--filter-active-fg);
-	@include get_textstyle("sm", "regular");
-
-	.filter-banner-icon {
-		display: flex;
-		flex-shrink: 0;
-		--icon-stroke: var(--filter-active-fg);
-	}
-
-	.filter-banner-text {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-
-	.btn.filter-banner-clear {
-		flex-shrink: 0;
-		background-color: transparent;
-		border: 1px solid var(--filter-active-border);
-		color: var(--filter-active-fg);
-
-		&:hover,
-		&:active {
-			background-color: var(--filter-active-border);
-			color: var(--filter-active-fg);
 		}
 	}
 }

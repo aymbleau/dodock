@@ -4,16 +4,6 @@ frappe.provide("frappe.utils"); // @dokos
 frappe.provide("frappe.dashboards");
 frappe.provide("frappe.dashboards.chart_sources");
 
-// @dokos
-const TIME_INTERVAL_OPTIONS = ["Yearly", "Quarterly", "Monthly", "Weekly", "Daily"];
-const TIMESPAN_OPTIONS = [
-	"Select Date Range",
-	"Last Year",
-	"Last Quarter",
-	"Last Month",
-	"Last Week",
-];
-
 // An empty line chart draws this behind its message, blurred, so the card still reads as a chart.
 // A line is a thin stroke and stays out of the text's way, which bars and slices would not.
 // None of it is real data.

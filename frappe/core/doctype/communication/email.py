@@ -99,15 +99,13 @@ def make(
 		if doctype == "Email Group" and cint(send_email):
 			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
 
-			validate_email_group_recipients(name, recipients or "", cc or "", bcc or "")
-	else:
-		frappe.has_permission("Communication", ptype="create", throw=True)
-
 	if letterhead:
 		frappe.has_permission("Letter Head", doc=letterhead, ptype="read", throw=True)
 
-	if raw_html and not (
-		email_template and frappe.get_cached_value("Email Template", email_template, "use_html")
+	if (
+		raw_html
+		and email_template
+		and not frappe.get_cached_value("Email Template", email_template, "use_html")
 	):
 		warn(
 			_(

@@ -95,7 +95,6 @@ frappe.breadcrumbs = {
 	append_breadcrumb_element(route, label) {
 		deprecated("append_breadcrumb_element", "`page.set_breadcrumbs(items)`.");
 		append_items([{ label: label, href: route }]);
-		return frappe.get_current_page()?.$breadcrumbs?.children().last()[0]; // @dokos: callers decorate the crumb they appended
 	},
 
 	set_custom_breadcrumbs(breadcrumbs) {
@@ -193,7 +192,7 @@ frappe.breadcrumbs = {
 			docname_title = __("New {0}", [__(doctype)]);
 		} else if (doc) {
 			const title = frappe.model.get_doc_title(doc);
-			docname_title = __(title);
+			docname_title = __(title) || __(doc.name);
 			if (frappe.utils.is_html(docname_title)) {
 				docname_title = strip_html(docname_title);
 			}

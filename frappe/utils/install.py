@@ -203,16 +203,9 @@ def create_desktop_icons_for_app(app_name=None):
 	if not is_desktop_icons_page():
 		return
 
-	from frappe.desk.doctype.desktop_icon.desktop_icon import (
-		create_desktop_icons,
-		import_desktop_icon_fixtures,
-	)
+	from frappe.desk.doctype.desktop_icon.desktop_icon import create_desktop_icons
 
 	try:
-		# @dokos: an app that ships its own App icon is not given a generated one
-		# (ships_app_icon), so its shipped rows must land here or the app has no icon at all.
-		# Upstream only imports them when a site switches to the grid.
-		import_desktop_icon_fixtures(app_name)
 		create_desktop_icons()
 		frappe.db.commit()  # nosemgrep
 	except Exception as e:

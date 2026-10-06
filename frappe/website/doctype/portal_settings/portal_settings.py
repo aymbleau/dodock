@@ -87,19 +87,10 @@ class PortalSettings(Document):
 		# clears role based home pages
 		frappe.clear_cache()
 
-	def remove_deleted_doctype_items(self) -> bool:
-		"""Drop menu items whose reference doctype no longer exists.
-
-		Return True if any item was removed, so callers know the document is dirty.
-		"""
-		# get_all, not get_list: a permission-restricted user must not shrink the set of
-		# known doctypes and prune perfectly valid rows as a side effect.
-		existing_doctypes = set(frappe.get_all("DocType", pluck="name"))
-		removed = False
-
+	def remove_deleted_doctype_items(self):
+		existing_doctypes = set(frappe.get_list("DocType", pluck="name"))
 		for menu_item in self.get_all_menu_items():
-			# route-only items carry no reference doctype and are legitimate (see 89e6d9ec80)
-			if menu_item.reference_doctype and menu_item.reference_doctype not in existing_doctypes:
+			if menu_item.reference_doctype not in existing_doctypes:
 				self.remove(menu_item)
 				removed = True
 

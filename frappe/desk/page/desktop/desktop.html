@@ -33,6 +33,7 @@
                     <use href="#icon-cloud"></use>
                 </svg>
             </button>
+            <!-- the panel is a popover built by frappe.ui.Notifications off this button -->
             <div class="desktop-notifications">
                 <button class="btn-reset nav-link text-muted desktop-notification-icon" aria-label="{{ _("Notifications") }}">
                     <svg
@@ -42,6 +43,8 @@
                     </svg>
                     <span class="notification-count hidden" aria-live="polite"></span>
                 </button>
+            </div>
+            <div class="desktop-avatar">
             </div>
             {# @dokos: a focusable, labelled button (backport of "feat: user menu made accessible");
                version-16-hotfix still ships a bare <div>, so hotfix ports keep reverting it #}

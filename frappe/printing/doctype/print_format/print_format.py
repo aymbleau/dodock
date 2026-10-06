@@ -33,7 +33,7 @@ BUILDER_DRAFT_FIELDS = (
 	"pdf_generator",
 )
 
-STORED_RENDERERS = ("PlutoPrint", "Typst", "WeasyPrint")
+STORED_RENDERERS = ("Typst", "WeasyPrint")
 
 
 class PrintFormat(Document):
@@ -48,8 +48,6 @@ class PrintFormat(Document):
 		absolute_value: DF.Check
 		align_labels_right: DF.Check
 		classic_format_data: DF.Code | None
-		cover_page: DF.Link | None
-		cover_page_back: DF.Link | None
 		css: DF.Code | None
 		custom_format: DF.Check
 		default_print_language: DF.Link | None
@@ -70,8 +68,7 @@ class PrintFormat(Document):
 		page_number: DF.Literal[
 			"Hide", "Top Left", "Top Center", "Top Right", "Bottom Left", "Bottom Center", "Bottom Right"
 		]
-		paper_size: DF.Literal["", "A4", "A5", "A3", "Letter", "Legal", "Receipt 80 mm", "Receipt 58 mm"]
-		pdf_generator: DF.Literal["", "wkhtmltopdf", "chrome", "PlutoPrint", "Typst", "WeasyPrint"]
+		pdf_generator: DF.Literal["wkhtmltopdf", "chrome", "Typst", "WeasyPrint"]
 		preview_image: DF.AttachImage | None
 		print_format_builder: DF.Check
 		print_format_builder_beta: DF.Check
@@ -106,6 +103,13 @@ class PrintFormat(Document):
 	def before_save(self):
 		if self.print_format_for == "Report":
 			self.custom_format = 1
+
+		if (
+			self.print_format_builder_beta
+			and not self.custom_format
+			and self.pdf_generator not in STORED_RENDERERS
+		):
+			self.pdf_generator = "chrome"
 
 		if (
 			self.print_format_builder_beta
@@ -162,7 +166,6 @@ class PrintFormat(Document):
 		self.validate_weasyprint_choice()
 		self.validate_weasyprint_layout()
 		self.validate_typst_renderer()
-		self.validate_plutoprint_renderer()
 
 	def validate_no_classic_layout(self):
 		"""A builder format cannot carry a classic list layout; conversion is explicit."""
@@ -227,20 +230,6 @@ class PrintFormat(Document):
 				", ".join(blockers)
 			),
 			title=_("WeasyPrint renderer unavailable"),
-		)
-
-	def validate_plutoprint_renderer(self):
-		from frappe.utils.pdf_generator.pluto import plutoprint_blockers
-
-		if self.pdf_generator != "PlutoPrint" or not (blockers := plutoprint_blockers(self)):
-			return
-		if self.is_new():
-			self.pdf_generator = "chrome"
-			frappe.msgprint(_("PDF Generator set to Chromium: {0}").format(", ".join(blockers)), alert=True)
-			return
-		frappe.throw(
-			_("This format cannot use the PlutoPrint renderer: {0}").format(", ".join(blockers)),
-			title=_("PlutoPrint renderer unavailable"),
 		)
 
 	def validate_typst_renderer(self):
@@ -609,7 +598,7 @@ VERSION_KEY = "print_format_version"
 
 
 def _record_version(doc, snapshot_type: str, fields: dict, label: str | None = None):
-	comment = _("saved version {0}").format(frappe.bold(label)) if label else _("applied the editor draft")
+	comment = _("saved version {0}").format(frappe.bold(label)) if label else _("applied the builder draft")
 	frappe.get_doc(
 		{
 			"doctype": "Version",

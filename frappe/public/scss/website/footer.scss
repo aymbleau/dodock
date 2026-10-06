@@ -50,12 +50,12 @@
 		margin-right: 1rem;
 	}
 
-	.footer-col-right .footer-link {
-		margin-right: 1rem;
-		@include media-breakpoint-up(sm) {
-			margin-right: 0;
-			margin-left: 1rem;
-		}
+.footer-col-right .footer-link {
+	margin-right: 1rem;
+
+	@include media-breakpoint-up(sm) {
+		margin-right: 0;
+		margin-left: 1rem;
 	}
 
 	.footer-group {

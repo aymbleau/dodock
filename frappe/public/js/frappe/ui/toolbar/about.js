@@ -12,23 +12,21 @@ frappe.ui.misc.about = function () {
 		`<div class="about-body flex flex-col gap-5 items-start">
 			<div class="about-frappe-section flex flex-col items-center gap-3 py-3 w-full">
 				<div class="about-frappe-header flex flex-col justify-center items-center gap-1.5">
-					<!-- @dokos: Dodock wordmark, not the Frappe logo -->
-					<img src="/assets/frappe/images/dodock-logo.svg" alt="Frappe" class="about-frappe-wordmark">
+					<img src="/assets/frappe/images/frappe-comp-logo.svg" alt="Frappe" class="about-frappe-wordmark">
 					<p class="about-tagline text-p-sm text-ink-gray-5 m-0">${__(
-						"Open Source applications adapated from the Frappe ecosystem."
+						"Open Source applications for the web."
 					)}</p>
 				</div>
 				<div class="about-social-btns flex gap-1">
-					<!-- @dokos: dokos community links, not the Frappe ones -->
-					<a href="https://dokos.io/" target="_blank" class="es-button" data-variant="ghost"
+					<a href="https://frappe.io/" target="_blank" class="es-button" data-variant="ghost"
 						data-icon-button="true" title="${__("Website")}" aria-label="${__("Website")}">
 						${frappe.utils.icon("globe", "sm", "", "", "", true)}
 					</a>
-					<a href="https://gitlab.com/dokos" target="_blank" class="es-button" data-variant="ghost"
+					<a href="https://github.com/frappe" target="_blank" class="es-button" data-variant="ghost"
 						data-icon-button="true" title="${__("Source Code")}" aria-label="${__("Source Code")}">
 						${frappe.utils.icon("github", "sm", "", "", "", true)}
 					</a>
-					<a href="https://community.dokos.io" target="_blank" class="es-button" data-variant="ghost"
+					<a href="https://discuss.frappe.io" target="_blank" class="es-button" data-variant="ghost"
 						data-icon-button="true" title="${__("Forum")}" aria-label="${__("Forum")}">
 						${frappe.utils.icon("message-circle", "sm", "", "", "", true)}
 					</a>
@@ -39,8 +37,7 @@ frappe.ui.misc.about = function () {
 				<div class="about-info-row flex items-center justify-between">
 					<div class="about-info-content flex flex-col gap-1">
 						<div class="about-info-title inline-flex items-center gap-1 text-base-semibold text-ink-gray-8">${__(
-							// @dokos: framework is Dodock, not Frappe
-							"Dodock Framework Version"
+							"Frappe Framework Version"
 						)}</div>
 						<div class="about-info-sub text-p-sm text-ink-gray-5" id="about-framework-version">
 							${__("Loading...")}
@@ -81,9 +78,8 @@ frappe.ui.misc.about = function () {
 	$(dialog.footer)
 		.removeClass("hide")
 		.prepend(
-			// @dokos: attribute Dokos SAS alongside Frappe Technologies
 			`<div class="about-footer text-p-sm text-ink-gray-4 text-center">
-			${__("&copy; Dokos SAS, Frappe Technologies Pvt. Ltd. and contributors")}
+			${__("&copy; Frappe Technologies Pvt. Ltd. and contributors")}
 		</div>`
 		);
 

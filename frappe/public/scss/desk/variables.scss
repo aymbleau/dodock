@@ -131,12 +131,6 @@ $spacer: 14px;
 // NOTE (develop-only, pixel-shifting): p-1/p-2/p-3 move ≤2px, but p-4 (21→16)
 // and p-5 (42→20) shift a lot — the ~478 p-4/p-5 sites across frappe/erpnext/hrms
 // need a visual audit before this ships. Steps 6/7/8/10/12 are additive (new).
-// @dokos: this upstream map is DEAD in the fork — the second, dokos-owned
-// $spacers below (line ~157, also `# @dokos`) is a plain reassignment and wins.
-// It carries the same values for every shared key (so the "bootstrap .p-3 =
-// our .gap-3" claim above, and the identical one in common/utilities.scss,
-// still holds) but drops step 7 and adds 14…64. Edit BOTH, or edit only the
-// dokos one — changing this map alone has no effect on the built CSS.
 $spacers: (
 	0: 0,
 	1: 0.25rem,

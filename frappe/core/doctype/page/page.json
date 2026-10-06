@@ -5,7 +5,7 @@
  "creation": "2012-12-20 17:16:49",
  "doctype": "DocType",
  "document_type": "System",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/concepts/page",
+ "documentation": "https://docs.frappe.io/framework/user/en/api/page",
  "engine": "InnoDB",
  "field_order": [
   "system_page",
@@ -133,6 +133,5 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "translated_doctype": 1
+ "track_changes": 1
 }

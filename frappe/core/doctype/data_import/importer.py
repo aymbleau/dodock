@@ -171,14 +171,11 @@ class Importer:
 
 		# parse docs from rows
 		payloads = self.import_file.get_payloads_for_import()
-		self.data_import.payload_count = len(payloads)
-		# Subclasses such as Bank Statement Import pass a doc without this column.
-		if self.data_import.name and self.data_import.meta.has_field("payload_count"):
+		if self.data_import.name:
 			self.data_import.db_set("payload_count", len(payloads))
 
 		# dont import if there are non-ignorable warnings
 		from frappe.core.doctype.data_import.value_mapping import (
-			create_missing_link_records,
 			get_blocking_warnings,
 			get_skipped_row_numbers,
 		)
@@ -201,8 +198,6 @@ class Importer:
 					user=frappe.session.user,
 				)
 			return
-
-		create_missing_link_records(self.data_import)
 
 		# Read previous status before 'In Progress' overwrites it; retry purge needs it.
 		previous_status = self.data_import.status
@@ -611,22 +606,14 @@ class Importer:
 			self._resolve_tree_parent_link(doc)
 			updated_doc.set(self._tree_parent_field, doc.get(self._tree_parent_field))
 
-		submit_after_import = (
-			updated_doc.meta.is_submittable
-			and self.data_import.submit_after_import
-			and updated_doc.docstatus.is_draft()
-		)
-		updated_doc.flags.updater_reference = {
-			"doctype": self.data_import.doctype,
-			"docname": self.data_import.name,
-			"label": _("via Data Import"),
-		}
-
 		if get_diff(existing_doc, updated_doc):
 			# update doc if there are changes
 			updated_doc.save()
-		elif raise_if_no_changes and not submit_after_import:
+			return updated_doc
+
+		if raise_if_no_changes:
 			frappe.throw(_("No changes to update"))
+		return updated_doc
 
 		if submit_after_import:
 			updated_doc.submit()
@@ -677,11 +664,10 @@ class Importer:
 		if not self.data_import or not self.data_import.skipped_rows:
 			return
 
-		# Read from the file: row_data is only filled for rows the preview carried.
-		skipped = {cint(row.row_number) for row in self.data_import.skipped_rows}
 		header_row = [col.header_title for col in self.import_file.columns]
 		rows = [header_row]
-		rows += [row.data for row in self.import_file.data if row.row_number in skipped]
+		for skipped in sorted(self.data_import.skipped_rows, key=lambda r: r.row_number):
+			rows.append(frappe.parse_json(skipped.row_data))
 
 		build_csv_response(rows, _(self.doctype))
 
@@ -944,9 +930,6 @@ class ImportFile:
 			out.data = out.data[:MAX_ROWS_IN_PREVIEW]
 			out.max_rows_exceeded = True
 			out.max_rows_in_preview = MAX_ROWS_IN_PREVIEW
-			# Fix issues shows a warned row's cells, which may fall past the preview.
-			warned = {cint(w.get("row")) for w in out.warnings if w.get("row")}
-			out.warning_rows = [row for row in data[MAX_ROWS_IN_PREVIEW:] if row[0] in warned]
 
 		return out
 

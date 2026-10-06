@@ -79,8 +79,6 @@ def read_csv_content_from_attached_file(doc):
 
 
 def read_csv_content(fcontent, use_sniffer: bool = False, delimiter: str | None = None):
-	from frappe.core.doctype.file.file import FILE_ENCODING_OPTIONS
-
 	if not isinstance(fcontent, str):
 		decoded = False
 		for encoding in FILE_ENCODING_OPTIONS:

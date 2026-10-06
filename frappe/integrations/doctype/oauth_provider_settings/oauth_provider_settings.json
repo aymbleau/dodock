@@ -8,7 +8,7 @@
  "docstatus": 0,
  "doctype": "DocType",
  "document_type": "Setup",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/integrations/oauth",
+ "documentation": "https://docs.frappe.io/framework/oauth2",
  "editable_grid": 1,
  "engine": "InnoDB",
  "fields": [

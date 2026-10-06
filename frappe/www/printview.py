@@ -11,7 +11,6 @@ from frappe import _, cstr, get_module_path
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.core.doctype.document_share_key.document_share_key import is_expired
 from frappe.printing.doctype.print_format.classic_converter import (
-	is_classic_layout,
 	uses_beta_renderer,
 	uses_legacy_weasyprint,
 )
@@ -88,7 +87,6 @@ def get_context(context) -> PrintContext:
 		"standalone": standalone,
 		"comment": frappe.session.user,
 		"title": frappe.utils.strip_html(cstr(doc.get_title() or doc.name)),
-		"print_filename": get_print_filename(doc),
 		"lang": frappe.local.lang,
 		"layout_direction": "rtl" if is_rtl() else "ltr",
 		"doctype": frappe.form_dict.doctype,
@@ -98,8 +96,6 @@ def get_context(context) -> PrintContext:
 		"letterhead": letterhead,
 		"no_letterhead": frappe.form_dict.no_letterhead,
 		"pdf_generator": pdf_generator,
-		"style": frappe.form_dict.style,
-		"settings": frappe.as_json(settings, indent=None) if settings else None,
 	}
 
 	if legacy_weasyprint:
@@ -150,13 +146,7 @@ def get_context(context) -> PrintContext:
 	context.update(
 		{
 			"body": body,
-			"print_style": ""
-			if standalone
-			else get_print_style(
-				frappe.form_dict.style,
-				print_format,
-				overrides=get_allowed_print_settings_override(doc, settings),
-			),
+			"print_style": "" if standalone else get_print_style(frappe.form_dict.style, print_format),
 		}
 	)
 	return context
@@ -201,12 +191,6 @@ def resolve_print_format(print_format_name: "str | None", meta: "Meta") -> tuple
 	the builder renderer."""
 	print_format = get_print_format_doc(print_format_name, meta=meta)
 	return print_format, uses_beta_renderer(print_format)
-
-
-def get_print_filename(doc: "Document") -> str:
-	from frappe.core.doctype.file.utils import get_safe_file_name
-
-	return get_safe_file_name(doc.name)
 
 
 def get_rendered_template(
@@ -465,13 +449,6 @@ def get_html_and_style(
 			frappe.clear_last_message()
 			html = None
 
-	overrides = get_allowed_print_settings_override(document, frappe.parse_json(settings))
-	return {
-		"html": html,
-		"style": get_print_style(style=style, print_format=print_format, overrides=overrides),
-		"page_style": None if is_beta else get_preview_page_css(print_format, overrides),
-	}
-
 
 def get_preview_page_css(print_format: "PrintFormat" | None = None, overrides: dict | None = None) -> str:
 	page_width, page_height = get_page_size_mm(overrides)
@@ -504,26 +481,17 @@ def get_rendered_raw_commands(
 	}
 
 
+PAGE_SIZE_SETTINGS = ("pdf_page_size", "pdf_page_height", "pdf_page_width")
+
+
 def get_allowed_print_settings_override(doc: "Document", settings: dict | None) -> dict:
 	"""Keep only the Print Settings a caller may override: the doctype's own print
 	toggles, never flags like allow_print_for_draft that the docstatus guard reads."""
 	if not settings:
 		return {}
-	doc_settings = set(doc.get_print_settings() or []) if hasattr(doc, "get_print_settings") else set()
-	page_sizes = frappe.get_meta("Print Settings").get_field("pdf_page_size").options.split("\n")
-	allowed = {}
-	for key, value in settings.items():
-		if key in doc_settings:
-			allowed[key] = cint(value)
-		elif key in ("pdf_page_height", "pdf_page_width"):
-			allowed[key] = flt(value)
-		elif (
-			(key == "pdf_page_size" and value in page_sizes)
-			or (key == "page_orientation" and value in ("", "Portrait", "Landscape"))
-			or (key == "print_font" and isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9 ]*", value))
-		):
-			allowed[key] = value
-	return allowed
+	allowed = set(doc.get_print_settings() or []) if hasattr(doc, "get_print_settings") else set()
+	allowed.update(PAGE_SIZE_SETTINGS)
+	return {key: value for key, value in settings.items() if key in allowed}
 
 
 def validate_print_for_docstatus(doc: "Document", print_settings: dict | None = None) -> None:
@@ -532,7 +500,7 @@ def validate_print_for_docstatus(doc: "Document", print_settings: dict | None = 
 		return
 
 	if print_settings is None:
-		print_settings = frappe.get_cached_doc("Print Settings").as_dict()
+		print_settings = frappe.get_single("Print Settings").as_dict()
 
 	if doc.docstatus.is_draft() and not cint(print_settings.get("allow_print_for_draft")):
 		frappe.throw(_("Not allowed to print draft documents"), frappe.PermissionError)
@@ -786,11 +754,6 @@ def get_print_style(
 	style_css = style and frappe.db.get_value("Print Style", {"name": style, "disabled": 0}, "css")
 	if style_css:
 		css = css + "\n" + style_css
-
-	if font:
-		font_url = f"https://fonts.googleapis.com/css?family={font.replace(' ', '+')}:400,500,600,700"
-		css += f'\n@import url("{font_url}");'
-		css += f"\n.print-format, .print-format :is(div, span, td, th, h1, h2, h3, h4) {{ font-family: {font}, sans-serif; }}"
 
 	if flt(print_settings.font_size):
 		css = css + f"\n.print-format {{ font-size: {flt(print_settings.font_size)}pt; }}"

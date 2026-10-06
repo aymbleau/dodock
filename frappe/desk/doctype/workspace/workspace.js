@@ -27,7 +27,6 @@ frappe.ui.form.on("Workspace", {
 			[`<a href="${url}">${__("visit the workspace")}</a>`]
 		);
 
-		frm.set_df_property("is_standard", "read_only", !frappe.boot.developer_mode); // @dokos
 		if (
 			(frm.doc.for_user && frm.doc.for_user !== frappe.session.user) ||
 			(frm.doc.public && !frappe.user.has_role("Workspace Manager"))

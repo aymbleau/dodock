@@ -308,7 +308,7 @@ if (frappe.views.KanbanView) {
 							var board = r.message[0];
 							var columns = prepare_columns(board.columns);
 							store.update_state({
-								cards: store.cards,
+								cards: cards,
 								columns: columns,
 							});
 						},
@@ -486,9 +486,6 @@ if (frappe.views.KanbanView) {
 			store.sync_from_realtime({ cards, columns, changed_names });
 		};
 
-		// @dokos: release this board's store subscriptions (board-level and per-column).
-		// Without this, watchers of replaced boards keep firing make_cards/make_columns on
-		// dead DOM and pile up on every re-render.
 		self.teardown = function () {
 			self.unwatchers.forEach((unwatch) => unwatch());
 			self.unwatchers = [];
@@ -557,8 +554,7 @@ if (frappe.views.KanbanView) {
 				});
 				if (structure_matches) {
 					$existing.each(function (i) {
-						// @dokos: beige, not upstream's gray — see map_kanban_board_columns().
-						apply_column_indicator($(this), columns[i].indicator || "beige");
+						apply_column_indicator($(this), columns[i].indicator || "gray");
 					});
 					return;
 				}
@@ -786,8 +782,6 @@ if (frappe.views.KanbanView) {
 			init_virtualization();
 			// Paint column chrome first, then cards on the next frame.
 			requestAnimationFrame(() => make_cards());
-			// @dokos: keep the unwatch handle — KanbanBoard.teardown() and make_columns() call it
-			// to unsubscribe this column from the shared store when the column is replaced.
 			self.unwatch = watch_store(
 				(state) => {
 					const column_cards = state.cards_index?.by_column[column.title] || [];
@@ -1706,9 +1700,7 @@ if (frappe.views.KanbanView) {
 	/** Update column background and badge theme without rebuilding cards. */
 	function apply_column_indicator($column, indicator) {
 		if (!$column?.length) return;
-		// @dokos: beige is the fork's default column indicator (origin d3260d1bf0); upstream's
-		// "gray" would also pre-empt the `|| "beige"` fallbacks in map_kanban_board_columns().
-		const theme = frappe.scrub(indicator || "beige", "-");
+		const theme = frappe.scrub(indicator || "gray", "-");
 		$column.css("background-color", `var(--bg-${theme})`);
 		$column.find(".kanban-column-header .es-badge").attr("data-theme", theme);
 	}

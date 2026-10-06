@@ -331,6 +331,10 @@
 			padding: var(--grid-padding) !important;
 		}
 
+		.grid-static-col.row-index {
+			padding: var(--grid-padding) !important;
+		}
+
 		.frappe-control[data-fieldtype="Select"].form-group .select-icon {
 			top: 9px;
 		}
@@ -526,7 +530,7 @@
 
 	// for left aligned currency symbol
 	.grid-currency-input.grid-currency-has-value:not(.grid-currency-symbol-right) .form-control {
-		padding-left: calc(12px + var(--grid-currency-symbol-width, 1em));
+		padding-left: calc(4px + 1em);
 		position: relative;
 		z-index: 1;
 		text-align: left;
@@ -534,7 +538,7 @@
 
 	// for right aligned currency symbol
 	.grid-currency-input.grid-currency-has-value.grid-currency-symbol-right .form-control {
-		padding-right: calc(12px + var(--grid-currency-symbol-width, 1em));
+		padding-right: calc(4px + 1em);
 		position: relative;
 		z-index: 1;
 	}

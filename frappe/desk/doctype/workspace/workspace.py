@@ -563,7 +563,7 @@ def sanitize_content(content: str | None) -> str | None:
 	left.
 
 	`content` is a Long Text field holding a JSON document, and every write of a Long Text field
-	goes through the XSS sanitizer (`Document._sanitize_content`). That sanitizer reads the
+	goes through the XSS sanitizer (`BaseDocument._sanitize_content`). That sanitizer reads the
 	whole field as HTML, so the markup a header block carries, such as `<span class=\\"h4\\">` with
 	quotes escaped because it lives inside a JSON string, comes back as `class="\\&quot;h4\\&quot;"`
 	and the field is no longer JSON. Every reader then raises, and the desk itself reads `Home`.
@@ -713,7 +713,7 @@ def get_report_type(report):
 
 
 @frappe.whitelist()
-def new_page(new_page: dict | str):
+def new_page(new_page: dict):
 	# frappe auto-parses JSON-looking string args back into objects before this runs, so
 	# `new_page` may already be a dict; only `loads` it when it's still a string.
 	page = frappe.parse_json(new_page)
@@ -742,7 +742,7 @@ def new_page(new_page: dict | str):
 
 	doc = frappe.new_doc("Workspace")
 	doc.title = page.get("title")
-	doc.icon = page.get("icon") or "dashboard"  # @dokos
+	doc.icon = page.get("icon") or "grid"
 	doc.content = page.get("content")
 	doc.parent_page = page.get("parent_page")
 	doc.label = page.get("label")
@@ -935,8 +935,7 @@ def add_private_to_sidebar(workspace):
 
 
 @frappe.whitelist()
-# @dokos: the v5 desk posts new_widgets as a JSON string, so `str` must stay accepted
-def save_page(name: str, public: str | int, new_widgets: dict | str, blocks: str):
+def save_page(name: str, public: str | int, new_widgets: dict, blocks: str):
 	public = frappe.parse_json(public)
 
 	filters = {"public": public, "name": name}

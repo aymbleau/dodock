@@ -14,7 +14,6 @@ from frappe.desk.doctype.custom_workspace.custom_workspace import (
 	apply_customization,
 	get_customization,
 )
-from frappe.desk.notifications import get_notification_for_doctype  # @dokos
 from frappe.desk.utils import is_item_allowed
 from frappe.utils import cint
 from frappe.utils.caching import request_cache
@@ -141,13 +140,6 @@ class Workspace(DeskViews):
 		is_complete = frappe.db.get_value("Module Onboarding", onboarding, "is_complete")
 		if is_complete is None or is_complete:
 			return None
-
-		# @dokos
-		locale_onboarding = frappe.db.get_value(
-			"Module Onboarding", dict(reference_module_onboarding=onboarding, language=frappe.local.lang)
-		)
-		if locale_onboarding:
-			onboarding = locale_onboarding
 
 		doc = frappe.get_doc("Module Onboarding", onboarding)
 

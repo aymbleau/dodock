@@ -23,11 +23,6 @@ function in_shell(path, shell) {
 	const slug = frappe.router.shell_slug(shell);
 	if (route === slug || route.startsWith(slug + "/")) return path;
 
-	// A shell whose slug is also a doctype cannot go in front: the router reads that segment as
-	// the doctype, so the rest of the path becomes a document name. `write_shell_into_url` leaves
-	// these URLs bare for the same reason.
-	if (frappe.router.segment_kind(slug) === "doctype") return path;
-
 	return "/desk/" + slug + "/" + route + rest;
 }
 
@@ -117,11 +112,11 @@ frappe.ui.sidebar_item.get_route = function (item, edit_mode = false, shell = nu
 		const filters_json = filters_as_options(item);
 		if (filters_json) {
 			if (item.link_type == "DocType") {
-				args.doc_view = args.doc_view || "List"; // @dokos: keep a doc_view set by route options
+				args.doc_view = "List";
 				args.route_options = filters_json;
 			}
 		} else if (item.route_options && item.link_type == "DocType") {
-			args.doc_view = args.doc_view || "List"; // @dokos: keep a doc_view set by route options
+			args.doc_view = "List";
 			args.route_options = JSON.parse(item.route_options);
 		}
 		path = frappe.utils.generate_route(args);

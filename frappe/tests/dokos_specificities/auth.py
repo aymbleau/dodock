@@ -186,3 +186,47 @@ class TestDokosWebsiteSettingsCustomSignup(FrappeTestCase):
 			"@dokos: WebsiteSettings.validate_custom_signup() must stay defined — it is the "
 			"only place that checks the linked Web Form is for the User doctype.",
 		)
+
+
+class TestDokosRevokeApiKeys(FrappeTestCase):
+	"""@dokos: ``revoke_keys`` removes a user's API key *and* secret (origin 9abec25d3d).
+
+	Upstream can only regenerate keys; the fork adds a System Manager-only endpoint that
+	disables token authentication. Its only test lived in ``core/doctype/user/test_user.py``,
+	and the port of #42581 (bulk role actions) resolved its conflict there by replacing the
+	``# @dokos`` ``test_revoke_keys`` with upstream's tests. This guard keeps the behaviour
+	covered outside a file that upstream ports keep rewriting.
+	"""
+
+	user = "test@example.com"
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_revoke_keys_disables_token_auth(self):
+		from frappe.auth import validate_api_key_secret
+		from frappe.core.doctype.user.user import generate_keys, revoke_keys
+		from frappe.utils.password import get_decrypted_password
+
+		old_secret = generate_keys(self.user)["api_secret"]
+		old_key = frappe.db.get_value("User", self.user, "api_key")
+
+		revoke_keys(self.user)
+
+		self.assertFalse(
+			frappe.db.get_value("User", self.user, "api_key"),
+			"@dokos: revoke_keys() must clear the user's api_key.",
+		)
+		self.assertIsNone(
+			get_decrypted_password("User", self.user, "api_secret", raise_exception=False),
+			"@dokos: revoke_keys() must delete the stored api_secret, not only the key.",
+		)
+		self.assertRaises(frappe.AuthenticationError, validate_api_key_secret, old_key, old_secret)
+
+	def test_revoke_keys_rejects_unprivileged_user(self):
+		# Without System Manager or write access on User. A non-System Manager that has write
+		# access is stopped only by only_for(), and this test does not cover that case.
+		from frappe.core.doctype.user.user import revoke_keys
+
+		frappe.set_user("test2@example.com")
+		self.assertRaises(frappe.PermissionError, revoke_keys, self.user)

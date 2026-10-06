@@ -736,6 +736,12 @@ Sign up (separate first/last name)
   -> sign_up raises TypeError on every signup. Frontend wiring guarded inline via
   // @dokos in templates/signup.html + templates/includes/login/login.js.
 
+API keys (revoke)
+- revoke_keys(user) clears api_key and deletes the stored api_secret, so the old token   -> HERE (TestDokosRevokeApiKeys)
+  is rejected; System Manager only (origin 9abec25d3d). The port of #42581 (bulk role
+  actions) replaced the `# @dokos` test_revoke_keys in user/test_user.py with upstream's
+  tests, leaving the feature untested. Restored there and guarded here.
+
 Website Settings (custom signup form)
 - Website Settings keeps `custom_signup` (a Link to Web Form, `# @dokos`-free but only         -> HERE (TestDokosWebsiteSettings
   consumed by fork code): `validate_custom_signup()`, `www/login.py` and                            CustomSignup)
@@ -1749,7 +1755,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosListColumnWidthSpecFocusWait,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
                           TestDokosOnboardingStepLanguage
-  auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
+  auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
+                          TestDokosRevokeApiKeys
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog
   background_jobs.py   -> TestDokosSchedulerLazyImports
@@ -1817,6 +1824,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosRevokeApiKeys,
 	TestDokosSignUpNameContract,
 	TestDokosUpdatePasswordExpiredLink,
 )
@@ -2129,6 +2137,7 @@ __all__ = [
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosReportDomainFilter",
 	"TestDokosResolverGenericEmailField",
+	"TestDokosRevokeApiKeys",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSaferGetVisibleColumnsRehydration",

@@ -23,11 +23,7 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_dashboard(frm, frm.fields_dict.member_dashboard.$wrapper);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
-			frm.add_custom_button(
-				__("Custom Filter"),
-				() => open_add_from_dialog(frm),
-				__("Add From"),
-			);
+			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
 			frm.add_custom_button(
 				__("Mailing List"),
 				() => open_add_from_mailing_list_dialog(frm),
@@ -38,7 +34,11 @@ frappe.ui.form.on("Email Group", {
 				() => prompt_add_subscribers(frm),
 				__("Add From"),
 			);
-			frm.add_custom_button(__("Copy Addresses"), () => open_copy_addresses_dialog(frm));
+			frm.add_custom_button(
+				__("Copy Addresses"),
+				() => open_copy_addresses_dialog(frm),
+				__("Action"),
+			);
 
 			if (frm.doc.import_doctype) {
 				frm.add_custom_button(

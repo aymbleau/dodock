@@ -485,3 +485,46 @@ class TestEmailGroup(IntegrationTestCase):
 				get_dashboard_data(email_group.name)
 		finally:
 			frappe.set_user("Administrator")
+
+	# @dokos
+	def test_add_from_sources_require_group_write_permission(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_add_from_sources
+
+		email_group = make_email_group(f"Add From Source {frappe.generate_hash(length=8)}")
+		manager_email = f"add.from.manager.{frappe.generate_hash(length=8)}@example.com"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": manager_email,
+				"first_name": "Add From Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		registered_sources = [
+			{
+				"key": "test_source",
+				"label": "Test Source",
+				"doctype": "User",
+				"reference_doctype": "User",
+				"method": "frappe.client.get_list",
+			}
+		]
+		get_hooks = frappe.get_hooks
+		with patch(
+			"frappe.get_hooks",
+			side_effect=lambda hook=None, *args, **kwargs: registered_sources
+			if hook == "email_group_add_from_sources"
+			else get_hooks(hook, *args, **kwargs),
+		):
+			with self.set_user(manager.name):
+				sources = get_add_from_sources(email_group.name)
+			self.assertEqual([source["label"] for source in sources], ["Test Source"])
+			frappe.set_user("Guest")
+			try:
+				with self.assertRaises(frappe.PermissionError):
+					get_add_from_sources(email_group.name)
+			finally:
+				frappe.set_user("Administrator")

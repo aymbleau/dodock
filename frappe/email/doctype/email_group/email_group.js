@@ -24,6 +24,12 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
+			setup_email_group_add_from_sources(frm);
+			const csv_button = frm.add_custom_button(__("CSV"), () => {}, __("Add From"));
+			csv_button
+				.addClass("disabled")
+				.attr("aria-disabled", "true")
+				.attr("title", __("CSV import is not available yet."));
 			frm.add_custom_button(
 				__("Mailing List"),
 				() => open_add_from_mailing_list_dialog(frm),
@@ -155,6 +161,27 @@ function setup_email_group_dashboard(frm, container) {
 				<div><span>${__("Unsubscribed")}</span><strong data-count="unsubscribed">—</strong><small>${__("Not automatically re-subscribed")}</small></div>
 				<div><span>${__("Synchronization Failures")}</span><strong data-count="failed-sources">—</strong><small>${__("Sources with a failed last run")}</small></div>
 				<div class="email-group-dashboard__last-sync"><span>${__("Last Synchronization")}</span><strong data-last-sync>${__("Not synchronized")}</strong><small data-last-sync-summary></small></div>
+			</div>
+			<!-- @dokos -->
+			<div class="email-group-dashboard__empty-state" data-empty-add-from hidden>
+				<h3>${__("Add people to your mailing list")}</h3>
+				<p>${__("Choose a source to preview eligible people before adding them.")}</p>
+				<div class="email-group-dashboard__source-cards">
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="customer-group" hidden>
+						<strong>${__("From a customer group")}</strong>
+						<span>${__("Include customers and their contacts, with child groups if needed.")}</span>
+						<small>${__("Recommended")}</small>
+					</button>
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="filter">
+						<strong>${__("From a custom filter")}</strong>
+						<span>${__("Choose a document type and define who to include.")}</span>
+					</button>
+					<button type="button" class="email-group-dashboard__source-card is-disabled" disabled>
+						<strong>${__("From a CSV file")}</strong>
+						<span>${__("CSV import is not available yet.")}</span>
+					</button>
+				</div>
+				<p class="text-muted small">${__("You can also add one person from a Contact, Customer, or Supplier form.")}</p>
 			</div>
 			<div class="email-group-dashboard__member-tools">
 				<div class="email-group-dashboard__filters" role="group" aria-label="${__("Member filters")}">
@@ -340,6 +367,8 @@ function setup_email_group_dashboard(frm, container) {
 			if (!append) renderMembers(data.members);
 			else renderMembers(data.members, true);
 			if (!append || start === 0) renderAuxiliary(data);
+			root.attr("data-empty", data.counts.all === 0 ? "true" : "false");
+			root.find("[data-empty-add-from]").prop("hidden", data.counts.all !== 0);
 			root.find("[data-result-count]").text(__("Showing {0} of {1}", [query.start, total]));
 			root.find("[data-load-more]")
 				.prop("hidden", query.start >= total)
@@ -388,6 +417,19 @@ function setup_email_group_dashboard(frm, container) {
 
 	// @dokos
 	root.on("click.emailGroupDashboard", "[data-load-more]", () => loadMembers(true));
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="filter"]', () =>
+		open_add_from_dialog(frm),
+	);
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="customer-group"]', () => {
+		const source = frm.__email_group_add_from_sources?.find(
+			(item) => item.key === "customer_group",
+		);
+		if (source) open_add_from_source_dialog(frm, source);
+	});
 
 	// @dokos
 	root.on("click.emailGroupDashboard", "[data-open-member-filters]", () => {
@@ -481,6 +523,99 @@ function setup_email_group_dashboard(frm, container) {
 }
 
 // @dokos
+async function setup_email_group_add_from_sources(frm) {
+	frm.__email_group_add_from_sources = [];
+	try {
+		const sources = await frappe.xcall(
+			"frappe.email.doctype.email_group.email_group_resolver.get_add_from_sources",
+			{ email_group: frm.doc.name },
+		);
+		for (const source of sources || []) {
+			const key = source.key || source.label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+			const registered = { ...source, key };
+			frm.__email_group_add_from_sources.push(registered);
+			frm.add_custom_button(
+				__(source.label),
+				() => open_add_from_source_dialog(frm, registered),
+				__("Add From"),
+			);
+			if (key === "customer_group") {
+				frm.fields_dict.member_dashboard.$wrapper
+					.find('[data-empty-source="customer-group"]')
+					.prop("hidden", false);
+			}
+		}
+	} catch (error) {
+		frm.__email_group_add_from_sources = [];
+	}
+}
+
+// @dokos
+function open_add_from_source_dialog(frm, source) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Add from {0}", [__(source.label)]),
+		fields: [
+			{
+				fieldname: "source_group",
+				label: __(source.label),
+				fieldtype: "Link",
+				options: source.doctype,
+				reqd: 1,
+			},
+			...(source.include_children
+				? [
+						{
+							fieldname: "include_children",
+							label: __("Include child groups"),
+							fieldtype: "Check",
+							default: 1,
+						},
+					]
+				: []),
+			{
+				fieldname: "selection_mode",
+				label: __("People to subscribe"),
+				fieldtype: "Select",
+				options: "Primary Contact\nAll Contacts",
+				default: "Primary Contact",
+			},
+		],
+		primary_action_label: __("Preview"),
+		primary_action: async (values) => {
+			dialog.get_primary_btn().prop("disabled", true);
+			try {
+				const result = await frappe.xcall(source.method, {
+					group: values.source_group,
+					include_children: Boolean(values.include_children),
+				});
+				const docnames = result.docnames || [];
+				if (!docnames.length) {
+					frappe.msgprint(__("No customers match this group."));
+					return;
+				}
+				dialog.hide();
+				frappe.email_group_dialog.show({
+					doctype: source.reference_doctype,
+					docnames,
+					email_group: frm.doc.name,
+					selection_mode: values.selection_mode,
+					preselect_admissible: true,
+					on_added: () => frm.reload_doc(),
+				});
+			} catch (error) {
+				frappe.msgprint({
+					message: error.message || __("Unable to load this group."),
+					indicator: "red",
+				});
+			} finally {
+				dialog.get_primary_btn().prop("disabled", false);
+			}
+		},
+	});
+	dialog.show();
+}
+
+// @dokos
 function setup_email_group_title_badges(frm) {
 	const titleArea = frm.page.$title_area;
 	titleArea.find(".email-group-title-badges").remove();
@@ -569,7 +704,7 @@ function open_add_from_dialog(frm) {
 	let filter_group;
 	let filter_doctype;
 	const dialog = new frappe.ui.Dialog({
-		title: __("Add from a custom filter"),
+		title: __("Add from a DocType"),
 		fields: [
 			{
 				fieldname: "source_doctype",
@@ -617,6 +752,7 @@ function open_add_from_dialog(frm) {
 				docnames: rows.map((row) => row.name),
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
+				preselect_admissible: true,
 				on_added: async () => {
 					if (values.keep_updated) {
 						await frappe.xcall("frappe.client.set_value", {

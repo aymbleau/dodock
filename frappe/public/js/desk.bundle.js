@@ -149,4 +149,3 @@ import "./frappe/ui/desktop_icon.html";
 
 import "./frappe/ui/document_timeline.js"; // @dokos
 import "./frappe/ui/dynamic_links_cards.js"; // @dokos
-import "./frappe/ui/desktop/launchpad.js"; // @dokos

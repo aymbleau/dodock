@@ -1074,9 +1074,9 @@ class TestDokosDeskBundleJs(FrappeTestCase):
 
 	The JS twin of :class:`TestDokosDeskTheme`. desk.bundle.js is a flat aggregator that
 	upstream rewrites often, and it carries fork-only entries (``list_dashboard``,
-	``multi_options_dialog``, ``document_timeline``, ``dynamic_links_cards``,
-	``desktop/launchpad``…) that exist in no upstream bundle — a port written against
-	upstream's file drops them, and the feature silently never loads.
+	``multi_options_dialog``, ``document_timeline``, ``dynamic_links_cards``…) that exist in
+	no upstream bundle — a port written against upstream's file drops them, and the feature
+	silently never loads.
 
 	The resolvability guard covers the other half: a cherry-picked upstream commit drags in
 	an ``import`` of a module added by a *sibling* commit that was never ported, so the path
@@ -1105,7 +1105,6 @@ class TestDokosDeskBundleJs(FrappeTestCase):
 			"./frappe/form/multi_options_dialog.js",
 			"./frappe/ui/document_timeline.js",
 			"./frappe/ui/dynamic_links_cards.js",
-			"./frappe/ui/desktop/launchpad.js",
 		):
 			self.assertIn(
 				module,
@@ -1235,191 +1234,6 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 			"opts.label_class" in body,
 			"@dokos: badge_html() must apply opts.label_class to the label span, otherwise the "
 			"timeline email-status badge's 'hidden-xs small' is silently ignored.",
-		)
-
-
-class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
-	"""@dokos: the home breadcrumb is a desk-launcher toggle, not a link to /desk.
-
-	Every page trail opens on a house crumb (``li.desk-icon``) whose click toggles
-	``frappe.desktop_launcher`` (launchpad.js) — the launcher's only entry point. Upstream has
-	no such crumb.
-
-	Twice dropped by ports:
-
-	* the workspace-rail port (#40829) deleted ``clear()``'s house crumb and
-	  ``setup_desk_icon_handler()`` but kept the call in ``update()`` — a TypeError on every
-	  route change (Mode A);
-	* the page-scoped breadcrumbs port (#43248, !11321) moved all rendering from
-	  ``views/breadcrumbs.js`` into ``frappe.ui.Page.render_breadcrumbs()`` and replaced
-	  breadcrumbs.js with upstream's verbatim, so the house crumb silently vanished — no error,
-	  the launcher simply became unreachable.
-
-	The crumb now lives in ``page.js``: ``render_breadcrumbs()`` prepends
-	``get_desk_icon_breadcrumb()`` at paint time. Guarded as a pair (call site + definition),
-	plus the handler's target.
-	"""
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe"
-		cls.page = (js / "ui/page.js").read_text(encoding="utf-8")
-		cls.launchpad = (js / "ui/desktop/launchpad.js").read_text(encoding="utf-8")
-		cls.legacy = (js / "views/breadcrumbs.js").read_text(encoding="utf-8")
-
-	def _method(self, source: str, name: str) -> str:
-		"""Body of the class method ``name`` in ``source`` (up to the next tab-level method)."""
-		match = re.search(rf"^\t{name}\([^)]*\) \{{\n(.*?)^\t\}}", source, re.M | re.S)
-		self.assertIsNotNone(match, f"@dokos: {name}() must stay defined in frappe.ui.Page.")
-		return match.group(1)
-
-	def test_every_trail_opens_on_the_desk_icon(self):
-		render = self._method(self.page, "render_breadcrumbs")
-		self.assertIn(
-			"this.get_desk_icon_breadcrumb()",
-			render,
-			"@dokos: render_breadcrumbs() must prepend the house crumb — it is the only entry "
-			"point to the desktop launcher overlay.",
-		)
-		self.assertIn(
-			'addClass("desk-icon")',
-			render,
-			"@dokos: the house crumb's <li> must carry .desk-icon (styles and the UI tests rely on it).",
-		)
-
-	def test_desk_icon_toggles_the_desktop_launcher(self):
-		crumb = self._method(self.page, "get_desk_icon_breadcrumb")
-		self.assertIn('prefix: "house"', crumb)
-		self.assertIn(
-			"frappe.desktop_launcher.toggle()",
-			crumb,
-			"@dokos: clicking the house crumb must toggle frappe.desktop_launcher (launchpad.js) "
-			"instead of navigating to /desk.",
-		)
-		self.assertRegex(
-			self.launchpad,
-			r"frappe\.desktop_launcher = \{[\s\S]*?\n\ttoggle\(\) \{",
-			"@dokos: launchpad.js must keep frappe.desktop_launcher.toggle().",
-		)
-
-	def test_legacy_append_returns_the_crumb(self):
-		body = self._method(self.legacy, "append_breadcrumb_element")
-		self.assertRegex(
-			body,
-			r"return frappe\.get_current_page\(\)\?\.\$breadcrumbs\?\.children\(\)\.last\(\)\[0\]",
-			"@dokos: frappe.breadcrumbs.append_breadcrumb_element() returns the appended <li>.",
-		)
-
-
-class TestDokosLaunchpadDesktopIconTemplate(FrappeTestCase):
-	"""@dokos: the launchpad renders the shared ``desktop_icon`` template and indexes into it.
-
-	``frappe/public/js/frappe/ui/desktop/desktop.js`` (the desktop launchpad overlay, reached
-	from the house breadcrumb — see :class:`TestDokosBreadcrumbDeskLauncher`) is fork-only:
-	it exists in no upstream frappe. It renders ``frappe.render_template("desktop_icon", ...)``
-	— a template upstream *does* own — and then reads its caption area **positionally**, as
-	``this.icon.get(0).children[1]``.
-
-	That makes the tile template a shared contract with exactly one upstream consumer
-	(``frappe/desk/page/desktop/desktop.js``, the apps page) and one invisible fork consumer.
-	Every upstream change to the template is written, and compensated, against the apps page
-	alone. ft-pr-43147 ("clever tooltips", !11155) is the shape: it stripped the tile's
-	self-contained ``data-toggle="tooltip" data-original-title=...`` from ``.icon-title`` and
-	moved the affordance into a ``frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")``
-	call placed in the apps page's constructor. Nothing throws and no marker is dropped
-	(Mode B) — the second consumer simply never gets the behaviour back.
-
-	Guarded as a pair, because either half alone is vacuous:
-
-	* the launchpad must keep rendering ``desktop_icon`` (if it forks its own template, the
-	  structural guard below is guarding a template nobody reads);
-	* ``.desktop-icon`` must keep exactly ``.icon-link`` then ``.icon-caption`` as its two
-	  element children, because ``children[1]`` is a position, not a selector — inserting or
-	  reordering a child of the tile hands the launchpad the wrong node with no error at all.
-	"""
-
-	# `{% if %}` / `{{ ... }}` / `{%= ... %}` — the template's JS tags, stripped so the rest
-	# parses as HTML. Both branches of an `if` survive, which is what we want: a child added
-	# inside a conditional still counts as a child.
-	TEMPLATE_TAG = re.compile(r"\{[%{].*?[%}]\}", re.S)
-	VOID_TAGS = frozenset(
-		{"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source"}
-	)
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		root = Path(frappe.get_app_path("frappe")) / "public/js"
-		cls.launchpad = (root / "frappe/ui/desktop/desktop.js").read_text(encoding="utf-8")
-		cls.template = (root / "frappe/ui/desktop_icon.html").read_text(encoding="utf-8")
-
-	def _tile_children(self) -> list[tuple[str, str]]:
-		"""The (tag, class) of every element child of the template's root ``.desktop-icon``."""
-		from html.parser import HTMLParser
-
-		void_tags = self.VOID_TAGS
-
-		class TileParser(HTMLParser):
-			def __init__(self):
-				super().__init__(convert_charrefs=True)
-				self.depth = 0
-				self.children: list[tuple[str, str]] = []
-
-			def _record(self, tag, attrs):
-				if self.depth == 1:
-					self.children.append((tag, dict(attrs).get("class", "")))
-
-			def handle_starttag(self, tag, attrs):
-				self._record(tag, attrs)
-				if tag not in void_tags:
-					self.depth += 1
-
-			def handle_startendtag(self, tag, attrs):
-				self._record(tag, attrs)
-
-			def handle_endtag(self, tag):
-				if tag not in void_tags:
-					self.depth -= 1
-
-		parser = TileParser()
-		parser.feed(self.TEMPLATE_TAG.sub("", self.template))
-		return parser.children
-
-	def test_launchpad_renders_the_shared_desktop_icon_template(self):
-		self.assertIn(
-			'frappe.render_template("desktop_icon"',
-			self.launchpad,
-			"@dokos: the launchpad (ui/desktop/desktop.js) must keep rendering the shared "
-			"`desktop_icon` template — it is the fork-only second consumer of the tile that "
-			"frappe/desk/page/desktop/desktop.js also renders.",
-		)
-
-	def test_launchpad_reads_the_caption_positionally(self):
-		self.assertIn(
-			"this.icon.get(0).children[1]",
-			self.launchpad,
-			"@dokos: the launchpad reads `.icon-caption` as the second element child of the "
-			"tile. If that read moves or changes shape, update this guard with it — do not "
-			"drop the guard, the positional contract is what makes the tile fragile.",
-		)
-
-	def test_desktop_icon_tile_keeps_its_two_children_in_order(self):
-		self.assertEqual(
-			[(tag, css) for tag, css in self._tile_children()],
-			[("a", "icon-link"), ("div", "icon-caption")],
-			"@dokos: `.desktop-icon` must keep exactly `.icon-link` then `.icon-caption` as its "
-			"element children. The fork-only launchpad takes its caption area as "
-			"`children[1]` (ui/desktop/desktop.js), so adding or reordering a child of the tile "
-			"silently hands it the wrong node — no error, no dropped marker (Mode B).",
-		)
-
-	def test_launchpad_consumer_is_tagged(self):
-		self.assertIn(
-			"@dokos",
-			self.launchpad,
-			"@dokos marker for the launchpad's use of the shared `desktop_icon` template was "
-			"stripped — the next port of the tile will again compensate only on the apps page.",
 		)
 
 

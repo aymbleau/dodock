@@ -11002,7 +11002,6 @@ msgstr "Utilisateur du bureau"
 
 #. Label of a Sidebar Item
 #: frappe/build/sidebar/build/build.json
-#: frappe/public/js/frappe/ui/desktop/launchpad.js:52
 #: frappe/www/me.html:86
 msgid "Desktop"
 msgstr "Bureau"

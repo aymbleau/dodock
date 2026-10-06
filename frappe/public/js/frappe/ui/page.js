@@ -80,7 +80,7 @@ frappe.ui.Page = class Page {
 			frappe.app.awesome_bar = awesome_bar;
 			frappe.search.utils.make_function_searchable(
 				frappe.utils.generate_tracking_url,
-				__("Generate Tracking URL"),
+				__("Generate Tracking URL")
 			);
 			if (frappe.model.can_read("RQ Job")) {
 				frappe.search.utils.make_function_searchable(function () {
@@ -120,7 +120,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-main-section"></div>\
 						<div class="layout-footer hide"></div>\
 					</div>\
-				</div>',
+				</div>'
 			);
 		} else {
 			this.add_view(
@@ -133,7 +133,7 @@ frappe.ui.Page = class Page {
 						<div class="layout-footer hide"></div>
 					</div>
 				</div>
-			`,
+			`
 			);
 
 			if (this.sidebar_position === "Right") {
@@ -244,7 +244,7 @@ frappe.ui.Page = class Page {
 					() => {
 						main.removeAttribute("tabindex");
 					},
-					{ once: true },
+					{ once: true }
 				);
 			})
 			.appendTo(this.sidebar);
@@ -432,7 +432,7 @@ frappe.ui.Page = class Page {
 	}
 	clear_mobile_custom_groups() {
 		const $groups = this.custom_mobile_actions.children(
-			".custom-btn-group:not(.view-switcher)",
+			".custom-btn-group:not(.view-switcher)"
 		);
 		this.destroy_group_dropdowns($groups);
 		$groups.remove();
@@ -554,7 +554,7 @@ frappe.ui.Page = class Page {
 
 		if (icon) {
 			$icon = `<span class="menu-item-icon flex align-items-center justify-items-center">${frappe.utils.icon(
-				icon,
+				icon
 			)}</span>`;
 		}
 
@@ -602,7 +602,7 @@ frappe.ui.Page = class Page {
 			this.divider = parent.find(".dropdown-divider.user-action");
 			if (!this.divider.length) {
 				this.divider = $(
-					'<li class="dropdown-divider user-action visible-xs"></li>',
+					'<li class="dropdown-divider user-action visible-xs"></li>'
 				).prependTo(parent);
 			}
 			$li.addClass("user-action").insertBefore(this.divider);
@@ -760,7 +760,7 @@ frappe.ui.Page = class Page {
 
 	get_or_add_inner_group_button(label, align_right) {
 		var $group = this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
 		);
 		if (!$group.length) {
 			// same bridge as the header menus: the .dropdown-menu div stays in
@@ -770,7 +770,7 @@ frappe.ui.Page = class Page {
 			$group = $(
 				`<div class="inner-group-button" data-label="${encodeURIComponent(label)}">
 					<div role="presentation" class="dropdown-menu ${align_right ? "dropdown-menu-right" : ""}"></div>
-				</div>`,
+				</div>`
 			).appendTo(this.inner_toolbar);
 			const $btn = frappe.ui
 				.button({
@@ -786,7 +786,7 @@ frappe.ui.Page = class Page {
 					align: align_right ? "end" : "start",
 					options: () =>
 						this.build_inner_group_options($group.children(".dropdown-menu")),
-				}),
+				})
 			);
 		}
 		return $group;
@@ -835,7 +835,7 @@ frappe.ui.Page = class Page {
 
 	get_inner_group_button(label) {
 		return this.inner_toolbar.find(
-			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`,
+			`.inner-group-button[data-label="${encodeURIComponent(label)}"]`
 		);
 	}
 
@@ -906,15 +906,15 @@ frappe.ui.Page = class Page {
 			if (!this.is_in_group_button_dropdown($group.find(".dropdown-menu"), "a", label)) {
 				return $(
 					`<a class="dropdown-item" href="#" onclick="return false;" data-label="${encodeURIComponent(
-						label,
-					)}">${label}</a>`,
+						label
+					)}">${label}</a>`
 				)
 					.on("click", _action)
 					.appendTo($group.find(".dropdown-menu"));
 			}
 		} else {
 			let button = this.inner_toolbar.find(
-				`button[data-label="${encodeURIComponent(label)}"]`,
+				`button[data-label="${encodeURIComponent(label)}"]`
 			);
 			if (button.length == 0) {
 				button = frappe.ui.button({
@@ -1037,30 +1037,10 @@ frappe.ui.Page = class Page {
 			this.$breadcrumbs = $("<ol>").appendTo($nav);
 		}
 		// a page inside a dialog has a head of its own but no business drawing a trail in it
-		const show = this.show_breadcrumbs !== false;
-		const items = show ? [this.get_desk_icon_breadcrumb(), ...this.get_breadcrumbs()] : []; // @dokos
+		const items = this.show_breadcrumbs === false ? [] : this.get_breadcrumbs();
 		this.$breadcrumbs
 			.empty()
 			.append(frappe.ui.breadcrumbs({ items }).children("ol").children());
-		// @dokos: `.desk-icon` tells the house crumb apart from the trail (styles, tests)
-		if (show) this.$breadcrumbs.children().first().addClass("desk-icon");
-	}
-
-	/**
-	 * @dokos: the trail opens on a house crumb that toggles the desktop launcher overlay
-	 * (`frappe.desktop_launcher`, launchpad.js) instead of navigating to /desk; it is the
-	 * launcher's only entry point. It is added at paint time, not held in `this.breadcrumbs`,
-	 * so `set_title()` and the legacy `frappe.breadcrumbs` API never see it as a crumb of theirs.
-	 */
-	get_desk_icon_breadcrumb() {
-		return {
-			prefix: "house",
-			title: __("Desktop"),
-			onclick: (e) => {
-				e.preventDefault();
-				frappe.desktop_launcher.toggle();
-			},
-		};
 	}
 
 	set_title(title, icon = null, strip = true, tab_title = "", tooltip_label = "") {
@@ -1162,7 +1142,7 @@ frappe.ui.Page = class Page {
 			new frappe.ui.Dropdown({
 				trigger: $button,
 				options: () => this.build_dropdown_options($store),
-			}),
+			})
 		);
 
 		return $store;
@@ -1176,7 +1156,7 @@ frappe.ui.Page = class Page {
 	add_label(label) {
 		this.show_form();
 		return $("<label class='col-md-1 page-only-label'>" + label + " </label>").appendTo(
-			this.page_form,
+			this.page_form
 		);
 	}
 	add_select(label, options) {

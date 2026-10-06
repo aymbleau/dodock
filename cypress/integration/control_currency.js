@@ -85,4 +85,32 @@ context("Control Currency", () => {
 			cy.hide_dialog();
 		});
 	});
+
+	// @dokos: Currency Precision 0 is honoured, and an unset one falls back to Float
+	// Precision before the number format (ControlCurrency.get_precision).
+	it("falls back from currency precision to float precision", () => {
+		const TEST_CASES = [
+			{ currency_precision: 0, float_precision: 3, blur_expected: "10" },
+			{ currency_precision: "", float_precision: 1, blur_expected: "10.1" },
+			{ currency_precision: null, float_precision: "", blur_expected: "10.10" },
+		];
+
+		TEST_CASES.forEach((test_case) => {
+			cy.window()
+				.its("frappe")
+				.then((frappe) => {
+					frappe.boot.sysdefaults.currency_precision = test_case.currency_precision;
+					frappe.boot.sysdefaults.float_precision = test_case.float_precision;
+					frappe.boot.sysdefaults.number_format = "#,###.##";
+				});
+
+			get_dialog_with_currency({ precision: "" }).as("dialog");
+			cy.wait(300);
+			cy.get_field(fieldname, "Currency").clear();
+			cy.wait(300);
+			cy.fill_field(fieldname, "10.101", "Currency").blur();
+			cy.get_field(fieldname, "Currency").should("have.value", test_case.blur_expected);
+			cy.hide_dialog();
+		});
+	});
 });

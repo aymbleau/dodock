@@ -283,6 +283,15 @@ Datetime / Date controls (datepicker selection kept in sync with the field value
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
 
+Currency control (precision fallback chain) — JS, guarded by Cypress
+- ControlCurrency.get_precision() with no field precision honours a Currency Precision    -> inline // @dokos in
+  of 0, and an unset one falls back to Float Precision before the number format, the same    public/js/frappe/form/controls/currency.js
+  chain as frappe.utils.data.fmt_money on the server. The port of #43880 (#43809, stop      + cypress/integration/control_currency.js
+  caching the precision in df so a currency change applies) put back upstream's
+  `currency_precision || number format`: 0 was treated as unset and Float Precision was
+  skipped, so desk amounts were rounded differently from printed ones. The chain is
+  restored and still resolved on every call, never cached.
+
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on

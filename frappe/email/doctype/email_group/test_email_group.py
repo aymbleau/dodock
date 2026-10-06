@@ -25,6 +25,85 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_csv_preview_reports_rows_without_writing_members(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"CSV Preview {frappe.generate_hash(length=8)}")
+		existing_email = f"existing.{frappe.generate_hash(length=8)}@example.com"
+		excluded_email = f"excluded.{frappe.generate_hash(length=8)}@example.com"
+		ready_email = f"ready.{frappe.generate_hash(length=8)}@example.com"
+		add_members(email_group.name, [existing_email])
+		create_opposition(excluded_email, scope="List", email_group=email_group.name)
+		csv_content = (
+			"Email;Name\n"
+			f"{ready_email};Ready\n"
+			"not-an-email;Invalid\n"
+			f"{ready_email.upper()};Repeated\n"
+			f"{existing_email};Existing\n"
+			f"{excluded_email};Excluded\n"
+		)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		member_count = frappe.db.count("Email Group Member", {"email_group": email_group.name})
+
+		with self.set_user(manager.name):
+			result = preview_csv_import(email_group.name, csv_content)
+
+		self.assertEqual(
+			result["counts"],
+			{
+				"admissible": 1,
+				"internal_duplicate": 1,
+				"already_member": 1,
+				"excluded": 1,
+				"invalid": 1,
+			},
+		)
+		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		self.assertEqual(
+			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
+		)
+
+	# @dokos
+	def test_csv_preview_requires_column_choice_when_headers_are_ambiguous(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Column {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		second_email = f"second.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Email,Contact Email\n{first_email},{second_email}\n"
+
+		result = preview_csv_import(email_group.name, csv_content)
+
+		self.assertTrue(result["needs_column_selection"])
+		self.assertEqual(result["suggested_columns"], [0, 1])
+		selected = preview_csv_import(email_group.name, csv_content, email_column=1)
+		self.assertFalse(selected["needs_column_selection"])
+		self.assertEqual(selected["rows"][0]["email"], second_email)
+		self.assertEqual(selected["counts"]["admissible"], 1)
+
+	# @dokos
+	def test_csv_preview_requires_write_permission(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Permission {frappe.generate_hash(length=8)}")
+		frappe.set_user("Guest")
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				preview_csv_import(email_group.name, "Email\nreader@example.com\n")
+		finally:
+			frappe.set_user("Administrator")
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

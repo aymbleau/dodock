@@ -3,6 +3,11 @@
 
 from typing import Any
 
+# @dokos
+import csv
+from collections import Counter
+from io import StringIO
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -204,6 +209,136 @@ GENERIC_EMAIL_PREFIXES = {
 	"serviceclient",
 	"support",
 }
+
+
+# @dokos
+@frappe.whitelist()
+def preview_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+	from frappe.email.doctype.email_group.email_group_service import (
+		get_exclusion,
+		get_member,
+		get_writable_group,
+		normalize_email,
+	)
+
+	group = get_writable_group(email_group)
+	if not isinstance(csv_content, str) or not csv_content.strip():
+		frappe.throw(_("The CSV file is empty."))
+
+	content = csv_content.lstrip("\ufeff")
+	try:
+		try:
+			delimiter = csv.Sniffer().sniff(content[:8192], delimiters=",;").delimiter
+		except csv.Error:
+			delimiter = ","
+		rows = list(csv.reader(StringIO(content), delimiter=delimiter, strict=True))
+	except (csv.Error, UnicodeError):
+		frappe.throw(_("The CSV file could not be read."))
+
+	if not rows or not any(value and value.strip() for value in rows[0]):
+		frappe.throw(_("The CSV file must contain a header row."))
+
+	headers = [str(value or "").strip() for value in rows[0]]
+	if not any(headers):
+		frappe.throw(_("The CSV file must contain a header row."))
+
+	# @dokos
+	def normalize_header(value: str) -> str:
+		return "".join(character for character in value.casefold() if character.isalnum())
+
+	email_headers = {
+		"email",
+		"mail",
+		"courriel",
+		"emailaddress",
+		"adresseemail",
+		"adressemail",
+		"adressecourriel",
+		"adresseeemail",
+	}
+	choices = [
+		{"value": index, "label": header or _("Column {0}").format(index + 1)}
+		for index, header in enumerate(headers)
+	]
+	detected = [
+		index for index, header in enumerate(headers) if normalize_header(header) in email_headers
+	]
+
+	if email_column in (None, ""):
+		if len(detected) == 1:
+			column = detected[0]
+		else:
+			return {
+				"needs_column_selection": True,
+				"columns": choices,
+				"suggested_columns": detected,
+			}
+	else:
+		try:
+			column = int(email_column)
+		except (TypeError, ValueError):
+			frappe.throw(_("Choose an email column."))
+		if column < 0 or column >= len(headers):
+			frappe.throw(_("Choose a valid email column."))
+
+	counts = Counter()
+	results = []
+	seen = set()
+	for row_number, row in enumerate(rows[1:], start=2):
+		if not any(str(value or "").strip() for value in row):
+			continue
+
+		value = str(row[column] or "").strip() if column < len(row) else ""
+		result = {"row": row_number, "email": value, "status": "admissible", "reason": None}
+		if not value:
+			result.update(status="invalid", reason=_("No email address was found in this row."))
+		else:
+			try:
+				email = normalize_email(value)
+			except frappe.ValidationError as error:
+				frappe.clear_last_message()
+				result.update(status="invalid", reason=str(error))
+			else:
+				canonical_email = email.casefold()
+				result["email"] = email
+				if canonical_email in seen:
+					result.update(
+						status="internal_duplicate",
+						reason=_("This address is repeated in the CSV file."),
+					)
+				else:
+					seen.add(canonical_email)
+					member = get_member(group.name, canonical_email)
+					exclusion = get_exclusion(
+						group, canonical_email, member=member, include_inactive=False
+					)
+					if exclusion:
+						result.update(
+							status="excluded",
+							reason=_("An unsubscribe or opposition applies to this address."),
+						)
+					elif member and member.membership_status == "Active":
+						result.update(
+							status="already_member",
+							reason=_("This address is already in the list."),
+						)
+
+		counts[result["status"]] += 1
+		results.append(result)
+
+	return {
+		"needs_column_selection": False,
+		"email_column": column,
+		"email_column_label": headers[column] or _("Column {0}").format(column + 1),
+		"counts": {
+			"admissible": counts["admissible"],
+			"internal_duplicate": counts["internal_duplicate"],
+			"already_member": counts["already_member"],
+			"excluded": counts["excluded"],
+			"invalid": counts["invalid"],
+		},
+		"rows": results,
+	}
 
 
 # @dokos

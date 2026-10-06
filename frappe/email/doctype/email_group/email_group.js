@@ -25,11 +25,7 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
 			setup_email_group_add_from_sources(frm);
-			const csv_button = frm.add_custom_button(__("CSV"), () => {}, __("Add From"));
-			csv_button
-				.addClass("disabled")
-				.attr("aria-disabled", "true")
-				.attr("title", __("CSV import is not available yet."));
+			frm.add_custom_button(__("CSV"), () => open_csv_import_dialog(frm), __("Add From"));
 			frm.add_custom_button(
 				__("Mailing List"),
 				() => open_add_from_mailing_list_dialog(frm),
@@ -176,9 +172,10 @@ function setup_email_group_dashboard(frm, container) {
 						<strong>${__("From a custom filter")}</strong>
 						<span>${__("Choose a document type and define who to include.")}</span>
 					</button>
-					<button type="button" class="email-group-dashboard__source-card is-disabled" disabled>
+					<!-- @dokos -->
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="csv">
 						<strong>${__("From a CSV file")}</strong>
-						<span>${__("CSV import is not available yet.")}</span>
+						<span>${__("Preview email addresses from a CSV file.")}</span>
 					</button>
 				</div>
 				<p class="text-muted small">${__("You can also add one person from a Contact, Customer, or Supplier form.")}</p>
@@ -421,6 +418,11 @@ function setup_email_group_dashboard(frm, container) {
 	// @dokos
 	root.on("click.emailGroupDashboard", '[data-empty-source="filter"]', () =>
 		open_add_from_dialog(frm),
+	);
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="csv"]', () =>
+		open_csv_import_dialog(frm),
 	);
 
 	// @dokos
@@ -697,6 +699,159 @@ async function write_to_list(frm, dialog = null) {
 		communication_medium: "Email",
 		recipients: addresses,
 	});
+}
+
+// @dokos
+function open_csv_import_dialog(frm) {
+	let csvContent = "";
+	let previewed = false;
+	const escape = (value) => frappe.utils.escape_html(String(value || ""));
+	const dialog = new frappe.ui.Dialog({
+		title: __("Import from a CSV file"),
+		fields: [
+			{
+				fieldname: "file_picker",
+				fieldtype: "HTML",
+			},
+			{
+				fieldname: "email_column",
+				fieldtype: "Select",
+				label: __("Email Column"),
+				hidden: 1,
+			},
+			{
+				fieldname: "csv_preview",
+				fieldtype: "HTML",
+			},
+		],
+		primary_action_label: __("Preview"),
+		primary_action: async () => {
+			if (!csvContent) {
+				frappe.msgprint(__("Choose a CSV file first."));
+				return;
+			}
+
+			const selectedColumn = dialog.get_value("email_column");
+			if (!dialog.fields_dict.email_column.df.hidden && !selectedColumn) {
+				frappe.msgprint(__("Choose the column that contains email addresses."));
+				return;
+			}
+
+			const primaryButton = dialog.get_primary_btn();
+			primaryButton.prop("disabled", true);
+			try {
+				const result = await frappe.xcall(
+					"frappe.email.doctype.email_group.email_group.preview_csv_import",
+					{
+						email_group: frm.doc.name,
+						csv_content: csvContent,
+						email_column: selectedColumn ? Number.parseInt(selectedColumn, 10) : null,
+					},
+				);
+				if (result.needs_column_selection) {
+					const indexes = result.suggested_columns.length
+						? result.suggested_columns
+						: result.columns.map((column) => column.value);
+					dialog.set_df_property(
+						"email_column",
+						"options",
+						indexes
+							.map((index) => {
+								const column = result.columns[index];
+								return `${index}: ${__("Column {0}", [index + 1])} — ${escape(column.label)}`;
+							})
+							.join("\n"),
+					);
+					dialog.set_df_property("email_column", "hidden", 0);
+					dialog.refresh();
+					return;
+				}
+
+				const statusLabels = {
+					admissible: __("Ready to add"),
+					internal_duplicate: __("Repeated in file"),
+					already_member: __("Already in list"),
+					excluded: __("Excluded"),
+					invalid: __("Invalid"),
+				};
+				const counts = result.counts;
+				const summary = [
+					[__("Ready to add"), counts.admissible],
+					[__("Repeated in file"), counts.internal_duplicate],
+					[__("Already in list"), counts.already_member],
+					[__("Excluded"), counts.excluded],
+					[__("Invalid"), counts.invalid],
+				]
+					.map(([label, count]) => `<span><strong>${count}</strong> ${label}</span>`)
+					.join(" · ");
+				const rows = result.rows
+					.map(
+						(row) => {
+							const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
+							const label = escape(statusLabels[row.status] || row.status);
+							return `<tr>
+								<td>${row.row}</td>
+								<td>${escape(row.email)}</td>
+								<td>${label}${reason}</td>
+							</tr>`;
+						},
+					)
+					.join("");
+				dialog.fields_dict.csv_preview.$wrapper.html(`
+					<div class="email-group-csv-preview">
+						<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
+						<p>${summary}</p>
+						<div class="email-group-dashboard__table-wrap">
+							<table class="table email-group-dashboard__table">
+								<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th></tr></thead>
+								<tbody>${rows}</tbody>
+							</table>
+						</div>
+					</div>
+				`);
+				previewed = true;
+				primaryButton.prop("disabled", true);
+			} catch (error) {
+				frappe.msgprint({
+					message: error.message || __("Unable to preview this CSV file."),
+					indicator: "red",
+				});
+			} finally {
+				if (!previewed) primaryButton.prop("disabled", false);
+			}
+		},
+	});
+
+	dialog.fields_dict.file_picker.$wrapper.html(`
+		<label class="control-label">${__("CSV File")}</label>
+		<input type="file" class="form-control" accept=".csv,text/csv" data-csv-file>
+		<p class="text-muted small">${__("Use a UTF-8 CSV file with a header row. Commas and semicolons are supported.")}</p>
+	`);
+	dialog.show();
+	dialog.fields_dict.file_picker.$wrapper
+		.find("[data-csv-file]")
+		.on("change", async function () {
+			const file = this.files?.[0];
+			csvContent = "";
+			previewed = false;
+			dialog.fields_dict.csv_preview.$wrapper.empty();
+			dialog.set_df_property("email_column", "hidden", 1);
+			dialog.set_df_property("email_column", "options", "");
+			dialog.set_value("email_column", "");
+			dialog.get_primary_btn().prop("disabled", false);
+			if (!file) return;
+			if (!file.name.toLowerCase().endsWith(".csv")) {
+				this.value = "";
+				frappe.msgprint(__("Choose a CSV file."));
+				return;
+			}
+			try {
+				csvContent = await file.text();
+			} catch (error) {
+				this.value = "";
+				frappe.msgprint(__("Unable to read this CSV file."));
+			}
+		});
 }
 
 // @dokos

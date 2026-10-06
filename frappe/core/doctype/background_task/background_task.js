@@ -8,11 +8,14 @@ frappe.ui.form.on("Background Task", {
 		}
 		// @dokos
 		if (
-			frm.doc.method ===
-			"frappe.email.doctype.email_group.email_group.process_csv_import_task"
+			[
+				"frappe.email.doctype.email_group.email_group.process_csv_import_task",
+				"frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+			].includes(frm.doc.method)
 			&& frm.doc.result
 		) {
-			frm.add_custom_button(__("View Import Report"), () =>
+			const is_preview = frm.doc.method.endsWith("process_csv_preview_task");
+			frm.add_custom_button(is_preview ? __("View CSV Preview") : __("View Import Report"), () =>
 				open_email_group_csv_import_report(frm.doc.task_id),
 			);
 		}
@@ -133,7 +136,7 @@ frappe.ui.form.on("Background Task", {
 // @dokos
 function open_email_group_csv_import_report(task_id) {
 	const dialog = new frappe.ui.Dialog({
-		title: __("CSV Import Report"),
+		title: __("CSV Report"),
 		fields: [{ fieldname: "report", fieldtype: "HTML" }],
 		primary_action_label: __("Close"),
 		primary_action: () => dialog.hide(),

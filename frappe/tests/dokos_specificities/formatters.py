@@ -5,10 +5,14 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import re
+from pathlib import Path
+
 import frappe
 from frappe.model.meta import get_field_precision
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import fmt_money
+from frappe.website.utils import get_boot_data
 
 
 class TestDokosCurrencyPrecisionFloatFallback(FrappeTestCase):
@@ -48,3 +52,52 @@ class TestDokosCurrencyPrecisionFloatFallback(FrappeTestCase):
 		self.set_defaults(currency_precision="0", float_precision="4", number_format="#,###.##")
 		self.assertEqual(fmt_money(1000.6), "1,001")
 		self.assertEqual(get_field_precision(frappe._dict(fieldtype="Currency", precision="")), 0)
+
+
+class TestDokosCurrencyControlPrecision(FrappeTestCase):
+	"""@dokos: the Currency control honours an explicit 0 and falls back to Float Precision.
+
+	ControlCurrency.get_precision() (JS) follows the same chain as fmt_money(): Currency
+	Precision (0 included), then Float Precision, then the currency's number format. The
+	stale-precision port #43809 replaced it with upstream's
+	``currency_precision || number format`` (Mode A): 0 decimals were ignored and Float
+	Precision skipped. The website boot must send a blank Currency Precision as None, since
+	the JS chain reads 0 as "zero decimals".
+	"""
+
+	CONTROL = Path(frappe.get_app_path("frappe", "public/js/frappe/form/controls/currency.js"))
+
+	def set_system_setting(self, fieldname, value):
+		settings = frappe.get_single("System Settings")
+		self.addCleanup(frappe.db.set_single_value, "System Settings", fieldname, settings.get(fieldname))
+		frappe.db.set_single_value("System Settings", fieldname, value)
+		frappe.clear_cache()
+
+	def get_precision_source(self):
+		match = re.search(r"get_precision\(\)\s*\{(.*?)\n\t\}", self.CONTROL.read_text(), re.S)
+		self.assertTrue(match, "ControlCurrency.get_precision() not found")
+		return re.sub(r"//.*", "", match.group(1))
+
+	def test_control_falls_back_to_float_precision(self):
+		self.assertIn(
+			"float_precision",
+			self.get_precision_source(),
+			"@dokos: ControlCurrency.get_precision() no longer falls back to Float Precision.",
+		)
+
+	def test_control_keeps_explicit_zero_currency_precision(self):
+		source = self.get_precision_source()
+		self.assertNotRegex(
+			source,
+			r"currency_precision\s*\|\|",
+			"@dokos: ControlCurrency.get_precision() treats a Currency Precision of 0 as unset.",
+		)
+		self.assertIn('!== ""', source)
+
+	def test_website_boot_sends_blank_currency_precision_as_none(self):
+		self.set_system_setting("currency_precision", "")
+		self.assertIsNone(get_boot_data()["sysdefaults"]["currency_precision"])
+
+	def test_website_boot_keeps_explicit_zero_currency_precision(self):
+		self.set_system_setting("currency_precision", "0")
+		self.assertEqual(get_boot_data()["sysdefaults"]["currency_precision"], 0)

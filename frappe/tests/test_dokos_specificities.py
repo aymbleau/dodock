@@ -273,6 +273,10 @@ Formatters
   origin 1028915550e). The zero-precision port #42083 swapped the blocks for upstream's     public/js/frappe/model/meta.js
   get_currency_precision() helper and dropped the Float Precision step in Python and
   JS alike (Mode A); the JS port also redeclared `var currency_precision` (eslint).
+- The Currency control (ControlCurrency.get_precision) follows the same chain: explicit   -> HERE (TestDokosCurrencyControlPrecision)
+  0 wins, unset falls back to Float Precision. The stale-precision port #43809 swapped      + inline // @dokos in
+  it for upstream's `currency_precision || number format` (Mode A). The website boot      public/js/frappe/form/controls/currency.js
+  must send a blank Currency Precision as None, not 0 (0 means "zero decimals" here).
 
 JSON response serialization
 - orjson_dumps() falls back to the stdlib json module for integers outside orjson's      -> HERE (TestDokosOutOfRangeIntSerialization)
@@ -1801,7 +1805,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosPIIFieldManifest
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
-  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
+  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail
   communication.py     -> TestDokosCommunicationDoctypeSearch,
@@ -1948,7 +1952,10 @@ from frappe.tests.dokos_specificities.email_templates import (
 	TestDokosEmailTemplatePermissions,
 )
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
-from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
+from frappe.tests.dokos_specificities.formatters import (
+	TestDokosCurrencyControlPrecision,
+	TestDokosCurrencyPrecisionFloatFallback,
+)
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
@@ -2055,6 +2062,7 @@ __all__ = [
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",
+	"TestDokosCurrencyControlPrecision",
 	"TestDokosCurrencyPrecisionFloatFallback",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDeskSaveEmitsNoTelemetry",

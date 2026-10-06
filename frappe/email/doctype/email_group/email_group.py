@@ -178,6 +178,366 @@ class EmailGroup(Document):
 			frappe.delete_doc("Email Group Member", d.name, force=True)
 
 
+# @dokos
+GENERIC_EMAIL_PREFIXES = {
+	"accueil",
+	"admin",
+	"administration",
+	"billing",
+	"compta",
+	"comptabilite",
+	"contact",
+	"facturation",
+	"info",
+	"sav",
+	"secretariat",
+	"service-client",
+	"serviceclient",
+	"support",
+}
+
+
+# @dokos
+@frappe.whitelist()
+def get_dashboard_data(
+	email_group: str,
+	category: str = "All",
+	search: str = "",
+	start: int = 0,
+	page_length: int = 20,
+	legal_basis: str = "",
+	legal_basis_source: str = "",
+	origin_type: str = "",
+	relationship: str = "",
+) -> dict:
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("read")
+	start = max(int(start or 0), 0)
+	page_length = min(max(int(page_length or 20), 1), 100)
+
+	members = frappe.get_list(
+		"Email Group Member",
+		filters={"email_group": email_group},
+		fields=[
+			"name",
+			"email",
+			"canonical_email",
+			"contact",
+			"user",
+			"membership_status",
+			"unsubscribed",
+			"legal_basis",
+			"legal_basis_source",
+		],
+		limit=0,
+		order_by="email asc",
+	)
+	member_names = [member.name for member in members]
+	contact_names = {member.contact for member in members if member.contact}
+	user_names = {member.user for member in members if member.user}
+	contact_details = get_linked_member_details("Contact", contact_names, "full_name")
+	user_details = get_linked_member_details("User", user_names, "full_name")
+	member_sources = []
+	if member_names:
+		member_sources = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
+			fields=[
+				"parent",
+				"origin_type",
+				"source",
+				"reference_doctype",
+				"reference_name",
+				"active",
+				"started_on",
+			],
+			limit=0,
+		)
+	sources_by_member = get_readable_member_sources(email_group, member_sources)
+
+	visible_members = [member for member in members if sources_by_member.get(member.name)]
+	rows = []
+	counts = {"all": len(visible_members), "active": 0, "unsubscribed": 0, "generic": 0}
+
+	for member in visible_members:
+		member_sources = sources_by_member[member.name]
+		is_unsubscribed = bool(member.unsubscribed)
+		is_active = member.membership_status == "Active" and not is_unsubscribed
+		is_generic = is_generic_email(member.email, member_sources)
+		counts["active"] += int(is_active)
+		counts["unsubscribed"] += int(is_unsubscribed)
+		counts["generic"] += int(is_generic)
+		row = {
+			"name": member.name,
+			"email": member.email,
+			"contact_label": (contact_details.get(member.contact) or {}).get("label"),
+			"contact_image": (contact_details.get(member.contact) or {}).get("image"),
+			"user_label": (user_details.get(member.user) or {}).get("label"),
+			"user_image": (user_details.get(member.user) or {}).get("image"),
+			"membership_status": member.membership_status,
+			"unsubscribed": is_unsubscribed,
+			"generic": is_generic,
+			"legal_basis": member.legal_basis,
+			"legal_basis_source": member.legal_basis_source,
+			"relationship": "Contact" if member.contact else "User" if member.user else "Unlinked",
+			"canonical_email": member.canonical_email,
+			"sources": [
+				{
+					"origin_type": source.origin_type,
+					"reference_doctype": source.reference_doctype,
+					"reference_name": source.reference_name,
+					"started_on": source.started_on,
+				}
+				for source in member_sources
+			],
+		}
+		rows.append(row)
+
+	filtered_rows = [row for row in rows if dashboard_category_matches(row, category)]
+	if legal_basis:
+		filtered_rows = [row for row in filtered_rows if row["legal_basis"] == legal_basis]
+	if legal_basis_source:
+		filtered_rows = [
+			row for row in filtered_rows if row["legal_basis_source"] == legal_basis_source
+		]
+	if origin_type:
+		filtered_rows = [
+			row
+			for row in filtered_rows
+			if any(source["origin_type"] == origin_type for source in row["sources"])
+		]
+	if relationship:
+		filtered_rows = [row for row in filtered_rows if row["relationship"] == relationship]
+	if search:
+		needle = search.strip().casefold()
+		filtered_rows = [
+			row
+			for row in filtered_rows
+			if needle in (row["email"] or "").casefold()
+			or needle in (row["contact_label"] or "").casefold()
+			or needle in (row["user_label"] or "").casefold()
+			or any(
+				needle in (source.get("reference_name") or "").casefold()
+				or needle in (source.get("reference_doctype") or "").casefold()
+				for source in row["sources"]
+			)
+		]
+
+	group_sources = []
+	if frappe.has_permission("Email Group Source", "read"):
+		group_sources = frappe.get_list(
+			"Email Group Source",
+			filters={"email_group": email_group},
+			fields=[
+				"name",
+				"source_doctype",
+				"filters",
+				"last_sync_status",
+				"last_sync_at",
+				"last_sync_summary",
+				"last_sync_error",
+			],
+			limit=0,
+			order_by="last_sync_at desc",
+		)
+	failed_sources = sum(source.last_sync_status == "Failed" for source in group_sources)
+	newsletter = get_linked_newsletters(email_group)
+
+	page = filtered_rows[start : start + page_length]
+	unsubscribed_on = get_member_unsubscribe_dates(
+		group, [row["canonical_email"] for row in page if row["unsubscribed"]]
+	)
+	for row in page:
+		row["unsubscribed_on"] = unsubscribed_on.get(row["canonical_email"])
+		row.pop("canonical_email")
+	return {
+		"counts": counts,
+		"failed_sources": failed_sources,
+		"sources": group_sources,
+		"newsletters": newsletter["items"],
+		"newsletters_available": newsletter["available"],
+		"members": page,
+		"total": len(filtered_rows),
+		"start": start,
+		"page_length": page_length,
+	}
+
+
+# @dokos
+def is_generic_email(email: str, member_sources: list) -> bool:
+	local_part = (email or "").split("@", 1)[0].casefold()
+	return local_part in GENERIC_EMAIL_PREFIXES or any(
+		source.origin_type == "Generic" for source in member_sources
+	)
+
+
+# @dokos
+@frappe.whitelist()
+def get_dashboard_emails(email_group: str) -> list[str]:
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("read")
+	return frappe.get_list(
+		"Email Group Member",
+		filters={"email_group": email_group, "membership_status": "Active", "unsubscribed": 0},
+		pluck="email",
+		limit=0,
+		order_by="email asc",
+	)
+
+
+# @dokos
+def dashboard_category_matches(member: dict, category: str) -> bool:
+	if category == "Active":
+		return member["membership_status"] == "Active" and not member["unsubscribed"]
+	if category == "Unsubscribed":
+		return member["unsubscribed"]
+	if category == "Generic":
+		return member["generic"]
+	return True
+
+
+# @dokos
+def get_readable_member_sources(email_group: str, member_sources: list) -> dict:
+	readable_references = {}
+	references_by_doctype = {}
+	for source in member_sources:
+		if source.reference_doctype and source.reference_name:
+			references_by_doctype.setdefault(source.reference_doctype, set()).add(source.reference_name)
+
+	for doctype, names in references_by_doctype.items():
+		try:
+			if not frappe.has_permission(doctype, "read"):
+				continue
+			readable_references[doctype] = {
+				row.name
+				for row in frappe.get_list(
+					doctype,
+					filters={"name": ["in", list(names)]},
+					fields=["name"],
+					limit=0,
+				)
+			}
+		except (frappe.DoesNotExistError, frappe.PermissionError, frappe.ValidationError):
+			continue
+
+	readable_source_names = set()
+	source_names = {source.source for source in member_sources if source.source}
+	if source_names and frappe.has_permission("Email Group Source", "read"):
+		readable_source_names = {
+			row.name
+			for row in frappe.get_list(
+				"Email Group Source",
+				filters={"name": ["in", list(source_names)], "email_group": email_group},
+				fields=["name"],
+				limit=0,
+			)
+		}
+
+	group_readable = frappe.has_permission("Email Group", "read", doc=email_group)
+	result = {}
+	for source in member_sources:
+		if source.reference_doctype and source.reference_name:
+			readable = source.reference_name in readable_references.get(source.reference_doctype, set())
+		elif source.source:
+			readable = source.source in readable_source_names
+		else:
+			readable = group_readable and source.origin_type in ("Manual", "Legacy")
+		if readable:
+			result.setdefault(source.parent, []).append(source)
+	return result
+
+
+# @dokos
+def get_member_unsubscribe_dates(group, canonical_emails: list[str]) -> dict:
+	if not canonical_emails or not frappe.has_permission("Email Group Unsubscribe", "read"):
+		return {}
+	oppositions = frappe.get_list(
+		"Email Group Unsubscribe",
+		filters={"canonical_email": ["in", canonical_emails], "status": "Active"},
+		fields=["canonical_email", "scope", "email_group", "email_group_type", "creation"],
+		limit=0,
+		order_by="creation desc",
+	)
+	result = {}
+	for opposition in oppositions:
+		applies = (
+			opposition.scope == "All Email Groups"
+			or (opposition.scope == "List" and opposition.email_group == group.name)
+			or (
+				opposition.scope == "Type"
+				and opposition.email_group_type == group.email_group_type
+			)
+		)
+		if applies:
+			result.setdefault(opposition.canonical_email, opposition.creation)
+	return result
+
+
+# @dokos
+def get_linked_member_details(doctype: str, names: set[str], label_field: str) -> dict:
+	if not names or not frappe.has_permission(doctype, "read"):
+		return {}
+	meta = frappe.get_meta(doctype)
+	if not meta.get_field(label_field):
+		label_field = "name"
+	image_field = "user_image" if doctype == "User" else "image"
+	fields = ["name", label_field]
+	if meta.get_field(image_field):
+		fields.append(image_field)
+	return {
+		row.name: {"label": row.get(label_field), "image": row.get(image_field)}
+		for row in frappe.get_list(
+			doctype,
+			filters={"name": ["in", list(names)]},
+			fields=fields,
+			limit=0,
+		)
+	}
+
+
+# @dokos
+def get_linked_newsletters(email_group: str) -> dict:
+	if not frappe.db.exists("DocType", "Newsletter") or not frappe.has_permission(
+		"Newsletter", "read"
+	):
+		return {"available": False, "items": []}
+	meta = frappe.get_meta("Newsletter")
+	group_field = next(
+		(
+			field.fieldname
+			for field in meta.fields
+			if field.fieldtype == "Link" and field.options == "Email Group"
+		),
+		None,
+	)
+	if not group_field:
+		return {"available": False, "items": []}
+	fields = ["name", "modified"]
+	if meta.title_field and meta.title_field != "name":
+		fields.append(meta.title_field)
+	if meta.get_field("status"):
+		fields.append("status")
+	rows = frappe.get_list(
+		"Newsletter",
+		filters={group_field: email_group},
+		fields=fields,
+		limit=50,
+		order_by="modified desc",
+	)
+	return {
+		"available": True,
+		"items": [
+			{
+				"name": row.name,
+				"title": row.get(meta.title_field) if meta.title_field else row.name,
+				"status": row.get("status"),
+				"modified": row.modified,
+			}
+			for row in rows
+		],
+	}
+
+
 @frappe.whitelist()
 # @dokos
 def import_from(name: str | int, doctype: str, filters: Any = None, auto_update: bool = False):

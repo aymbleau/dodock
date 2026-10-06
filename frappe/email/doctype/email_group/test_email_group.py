@@ -212,3 +212,114 @@ class TestEmailGroup(IntegrationTestCase):
 
 		email_group.welcome_url = ""
 		self.assertEqual(email_group.get_welcome_url(), None)
+
+
+	# @dokos
+	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data, get_dashboard_emails
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"Dashboard {frappe.generate_hash(length=8)}")
+		active_email = f"active.{frappe.generate_hash(length=8)}@example.com"
+		generic_email = f"generic.{frappe.generate_hash(length=8)}@example.com"
+		add_members(email_group.name, [active_email], origin={"origin_type": "Manual", "active": 1})
+		generic_result = add_members(
+			email_group.name,
+			[generic_email],
+			origin={
+				"origin_type": "Generic",
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"active": 1,
+			},
+		)
+		self.assertEqual(generic_result["results"][0]["status"], "added")
+		create_opposition(generic_email, scope="List", email_group=email_group.name)
+		frappe.get_doc(
+			{
+				"doctype": "Email Group Source",
+				"email_group": email_group.name,
+				"source_doctype": "User",
+				"contact_discovery": "None",
+				"selection_mode": "Direct Email",
+				"generic_email_field": "email",
+				"responsible_user": "Administrator",
+				"last_sync_status": "Failed",
+				"last_sync_error": "Connection unavailable",
+			}
+		).insert()
+
+		manager_email = f"dashboard.manager.{frappe.generate_hash(length=8)}@example.com"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": manager_email,
+				"first_name": "Dashboard Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			data = get_dashboard_data(email_group.name)
+			emails = get_dashboard_emails(email_group.name)
+			generic_data = get_dashboard_data(email_group.name, category="Generic")
+			legal_basis_data = get_dashboard_data(
+				email_group.name, legal_basis=email_group.default_legal_basis
+			)
+			other_legal_basis_data = get_dashboard_data(
+				email_group.name, legal_basis="Legacy - Undocumented"
+			)
+			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
+			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
+			search_data = get_dashboard_data(email_group.name, search=active_email)
+			page_data = get_dashboard_data(email_group.name, start=1, page_length=1)
+
+		self.assertEqual(data["counts"]["all"], 2)
+		self.assertEqual(data["counts"]["active"], 1)
+		self.assertEqual(data["counts"]["unsubscribed"], 1)
+		self.assertEqual(data["counts"]["generic"], 1)
+		self.assertEqual(data["failed_sources"], 1)
+		self.assertEqual(emails, [active_email])
+		self.assertEqual([member["email"] for member in generic_data["members"]], [generic_email])
+		self.assertEqual(legal_basis_data["total"], 2)
+		self.assertEqual(other_legal_basis_data["total"], 0)
+		self.assertEqual([member["email"] for member in generic_origin_data["members"]], [generic_email])
+		self.assertEqual(unlinked_data["total"], 2)
+		self.assertTrue(generic_data["members"][0]["unsubscribed_on"])
+		self.assertEqual([member["email"] for member in search_data["members"]], [active_email])
+		self.assertEqual(len(page_data["members"]), 1)
+		self.assertEqual(page_data["start"], 1)
+
+	# @dokos
+	def test_dashboard_marks_common_role_addresses_as_generic(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		email_group = make_email_group(f"Role Addresses {frappe.generate_hash(length=8)}")
+		generic_email = f"contact@{frappe.generate_hash(length=8)}.example.com"
+		personal_email = f"person.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[generic_email, personal_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+
+		data = get_dashboard_data(email_group.name, category="Generic")
+
+		self.assertEqual(data["counts"]["generic"], 1)
+		self.assertEqual([member["email"] for member in data["members"]], [generic_email])
+		self.assertTrue(data["members"][0]["generic"])
+
+	# @dokos
+	def test_dashboard_data_requires_group_read_permission(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+
+		email_group = make_email_group(f"Dashboard Permission {frappe.generate_hash(length=8)}")
+		frappe.set_user("Guest")
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				get_dashboard_data(email_group.name)
+		finally:
+			frappe.set_user("Administrator")

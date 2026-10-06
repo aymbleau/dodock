@@ -535,23 +535,27 @@ frappe.views.Calendar = class frappeCalendar {
 			snapDuration: "00:15:00",
 			slotDuration: "00:30:00",
 			events: function (parameters, callback) {
-				return frappe
-					.xcall(
-						me.get_events_method || "frappe.desk.calendar.get_events",
-						me.get_args(parameters.start, parameters.end)
-					)
-					.then((r) => {
-						let events = r || [];
-						events = me.prepare_events(events);
-						if (!defaults.slots_start_time && !defaults.slots_end_time) {
-							me.set_min_max_times(events, {
-								min: "10:00:00",
-								max: "16:00:00",
-								padHours: 1,
-							});
-						}
-						callback(events);
-					});
+				return (
+					frappe
+						.xcall(
+							me.get_events_method || "frappe.desk.calendar.get_events",
+							me.get_args(parameters.start, parameters.end)
+						)
+						// @dokos: lets a doctype load related data for all events in one call
+						.then((r) => me.extend_events(r || []))
+						.then((r) => {
+							let events = r || [];
+							events = me.prepare_events(events);
+							if (!defaults.slots_start_time && !defaults.slots_end_time) {
+								me.set_min_max_times(events, {
+									min: "10:00:00",
+									max: "16:00:00",
+									padHours: 1,
+								});
+							}
+							callback(events);
+						})
+				);
 			},
 			eventClick: function (info) {
 				// edit event description or delete
@@ -563,11 +567,11 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 			eventDrop: function (info) {
 				me.update_event(info);
-				$(info.el).tooltip("dispose");
+				me.close_hover_card(info); // @dokos: Espresso hover card replaces the Bootstrap tooltip
 			},
 			eventResize: function (info) {
 				me.update_event(info);
-				$(info.el).tooltip("dispose");
+				me.close_hover_card(info); // @dokos
 			},
 			select: function (selectionInfo) {
 				if (
@@ -646,21 +650,11 @@ frappe.views.Calendar = class frappeCalendar {
 					$time.text(`${time} · ${missing_time}`);
 				}
 
-				$(info.el).tooltip({
-					title: me.get_tooltip(info),
-					placement: "auto",
-					html: true,
-					// Hover only and non-interactive: an interactive tooltip overlapping the card
-					// steals the pointer, flickers (hide/show loop) and swallows clicks (e.g. Edge)
-					trigger: "hover",
-					container: "body",
-					template:
-						'<div class="tooltip fc-event-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>',
-				});
+				me.add_hover_card(info); // @dokos: Espresso hover card replaces the Bootstrap tooltip
 				me.addEventPopup(info);
 			},
 			eventWillUnmount: function (info) {
-				$(info.el).tooltip("dispose");
+				$(info.el).data("es-hover-card")?.destroy(); // @dokos
 				me.removeEventPopup(info);
 			},
 			slotMinTime: defaults.slots_start_time || "06:00:00",
@@ -681,34 +675,119 @@ frappe.views.Calendar = class frappeCalendar {
 			}, {});
 	}
 
-	get_tooltip(info) {
-		// the status dot is color-only: spell the status out in the tooltip
-		// (skipped when a preview field already shows it, e.g. Event maps status to event_type)
-		const props = info.event.extendedProps;
-		const status_field = this.field_map.secondary_status;
-		const status_value = status_field && props[status_field];
-		const status_shown = Object.keys(this.preview_fields).some((f) => props[f] === status_value);
-		const status_text =
-			status_value && !status_shown
-				? `<p><b>${__(frappe.meta.get_label(this.doctype, status_field))}</b>: ${__(
-						status_value
-				  )}</p>`
-				: "";
+	// @dokos: preview fields stored in the table, fetched with the events so the hover
+	// card can show them. Read from the meta: events can load before get_preview_fields runs.
+	get_preview_columns() {
+		return this.list_view.meta.fields
+			.filter((f) => f.in_list_view === 1 || f.in_preview === 1)
+			.filter((f) => frappe.model.is_value_type(f) && !f.is_virtual)
+			.map((f) => f.fieldname);
+	}
 
-		const text = Object.keys(this.preview_fields)
-			.filter((f) => f in info.event.extendedProps && info.event.extendedProps[f])
-			.reduce((prev, f) => {
-				return `${prev}<p><b>${__(this.preview_fields[f])}</b>: ${__(
-					info.event.extendedProps[f] || ""
-				)}</p>`;
-			}, "");
-		return status_text + text;
+	// @dokos: the doctype's calendar settings, also for a custom Calendar View
+	get settings() {
+		return frappe.views.calendar[this.doctype];
+	}
+
+	// @dokos: extra data is a nice-to-have, the events still render when loading it fails
+	async extend_events(events) {
+		if (!this.settings?.extend_events) return events;
+		try {
+			return (await this.settings.extend_events(events)) || events;
+		} catch (error) {
+			console.error(error);
+			return events;
+		}
+	}
+
+	// @dokos: event hover card (frappe.ui.hover_card), see build_hover_card
+	add_hover_card(info) {
+		// Registered before the card's own listener: no preview over an open event popover
+		info.el.addEventListener("pointerenter", (e) => {
+			if (info.el._evpPopover?.is_open) e.stopImmediatePropagation();
+		});
+		frappe.ui.hover_card(info.el, {
+			content: () => this.build_hover_card(info),
+			side: "right",
+			align: "start",
+			open_delay: 300,
+		});
+	}
+
+	// @dokos
+	close_hover_card(info) {
+		$(info.el).data("es-hover-card")?.close();
+	}
+
+	/**
+	 * @dokos: a doctype can replace the card with `get_hover_card(info, calendar)` in its calendar
+	 * settings, and reuse `make_hover_card` and `get_preview_rows` to build it.
+	 */
+	build_hover_card(info) {
+		const custom = this.settings?.get_hover_card?.(info, this);
+		if (custom) return custom;
+
+		const rows = this.get_preview_rows(info, Object.keys(this.preview_fields || {}));
+		return this.make_hover_card(info, [...this.get_status_rows(info, rows), ...rows]);
+	}
+
+	// The status dot is color-only: spell the status out, unless a preview field shows it
+	get_status_rows(info, rows) {
+		const status_field = this.field_map.secondary_status;
+		const status_value = status_field && info.event.extendedProps[status_field];
+		if (!status_value || rows.some((row) => row.value === __(String(status_value)))) {
+			return [];
+		}
+		return [
+			{
+				label: __(frappe.meta.get_label(this.doctype, status_field)),
+				value: __(status_value),
+			},
+		];
+	}
+
+	// @dokos: rows: [{ label, value }], where value is a string or a Node. Strings stay plain text.
+	make_hover_card(info, rows) {
+		const card = document.createElement("div");
+		card.className = "calendar-hover-card";
+
+		const title = document.createElement("div");
+		title.className = "calendar-hover-card__title";
+		title.textContent = info.event.title || "";
+
+		const list = document.createElement("dl");
+		list.className = "calendar-hover-card__fields";
+		for (const { label, value } of rows) {
+			const row = document.createElement("div");
+			const term = document.createElement("dt");
+			term.textContent = label;
+			const content = document.createElement("dd");
+			content.append(value);
+			row.append(term, content);
+			list.append(row);
+		}
+
+		card.append(title);
+		if (rows.length) card.append(list);
+		return card;
+	}
+
+	// @dokos
+	get_preview_rows(info, fieldnames) {
+		return fieldnames
+			.filter((fieldname) => info.event.extendedProps[fieldname])
+			.map((fieldname) => ({
+				label: __(this.preview_fields[fieldname]),
+				value: __(String(info.event.extendedProps[fieldname])),
+			}));
 	}
 
 	get_args(start, end) {
-		const fields = this.fields && [
+		// @dokos: always send the preview columns, so the hover card can show them
+		const fields = [
 			...new Set(
-				this.fields.concat(
+				(this.fields || []).concat(
+					this.get_preview_columns(),
 					this.field_map.start,
 					this.field_map.end,
 					this.field_map.title,
@@ -994,6 +1073,10 @@ frappe.views.Calendar = class frappeCalendar {
 			this.eventPopupManager = new EventPopupManager({
 				doctype: this.doctype,
 				container: this.$wrapper.get(0),
+				// @dokos: status badge in the popover, and no hover card over it
+				status_field: this.field_map.secondary_status,
+				status_colors: this.secondary_status_color,
+				on_open: (event_info) => this.close_hover_card(event_info),
 			});
 			await this.eventPopupManager.setup();
 		}

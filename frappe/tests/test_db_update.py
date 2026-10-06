@@ -310,6 +310,15 @@ class TestDBUpdateSanityChecks(IntegrationTestCase):
 				with self.assertQueryCount(0, query_type=("alter",)):
 					frappe.reload_doctype(doctype, force=True)
 
+	@skipIf(frappe.conf.db_type != "mariadb", "Generated dedup column is MariaDB only")
+	def test_generated_column_unique_index_survives_migrate(self):
+		# Automation Trigger Queue adds a generated `dedup_key` column with a unique index.
+		doctype = "Automation Trigger Queue"
+		frappe.reload_doctype(doctype, force=True)
+		with self.assertQueryCount(0, query_type=("alter",)):
+			frappe.reload_doctype(doctype, force=True)
+		self.assertTrue(frappe.db.has_index(f"tab{doctype}", "unique_dedup_key"))
+
 
 def get_fieldtype_from_def(field_def):
 	fieldtuple = frappe.db.type_map.get(field_def.fieldtype, ("", 0))

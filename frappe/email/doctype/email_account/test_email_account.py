@@ -347,6 +347,61 @@ class TestEmailAccount(IntegrationTestCase):
 			)
 		)
 
+	def receive_variant_of_test_mail(self, sender, subject="test mail", extra_headers=""):  # @dokos
+		"""Receive incoming-1.raw from another sender and return the auto-replies queued for it."""
+		cleanup(sender)
+		mail = (
+			self.get_test_mail("incoming-1.raw")
+			.replace("test_sender@example.com", sender)
+			.replace("Subject: test mail 🦄🌈😎", f"{extra_headers}Subject: {subject}")
+			.replace("9143999C-8456-4399-9CF1-4A2DA9DD7711", frappe.generate_hash())
+		)
+		messages = {'"INBOX"': {"latest_messages": [mail], "seen_status": {2: "UNSEEN"}, "uid_list": [2]}}
+
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		TestEmailAccount.mocked_email_receive(email_account, messages)
+
+		self.assertTrue(frappe.db.exists("Communication", {"sender": sender}))
+		return frappe.get_all("Email Queue Recipient", filters={"recipient": sender}, pluck="parent")
+
+	def test_auto_reply_to_regular_sender(self):  # @dokos
+		self.assertTrue(self.receive_variant_of_test_mail("customer@example.com"))
+
+	def test_no_auto_reply_to_noreply_addresses(self):  # @dokos
+		frappe.db.delete("Email Rule", {"email_id": "notification@automated.example.com"})
+		frappe.get_doc(
+			{"doctype": "Email Rule", "email_id": "notification@automated.example.com", "is_no_reply": 1}
+		).insert(ignore_permissions=True)
+
+		for sender in (
+			"no-reply@example.com",
+			"postmaster@example.com",
+			"MAILER-DAEMON@example.com",
+			"notification@automated.example.com",
+		):
+			with self.subTest(sender=sender):
+				self.assertFalse(self.receive_variant_of_test_mail(sender))
+
+	def test_no_auto_reply_to_automatic_emails(self):  # @dokos
+		for i, headers in enumerate(
+			("Auto-Submitted: auto-generated\n", "Precedence: bulk\n", "List-Id: <news.example.com>\n")
+		):
+			with self.subTest(headers=headers):
+				self.assertFalse(
+					self.receive_variant_of_test_mail(f"robot{i}@example.com", extra_headers=headers)
+				)
+
+		self.assertTrue(
+			self.receive_variant_of_test_mail("human@example.com", extra_headers="Auto-Submitted: no\n")
+		)
+
+	def test_no_auto_reply_to_responses(self):  # @dokos
+		for i, subject in enumerate(("Re: x", "RE : x", "re:x", "AW: x")):
+			with self.subTest(subject=subject):
+				self.assertFalse(
+					self.receive_variant_of_test_mail(f"replier{i}@example.com", subject=subject)
+				)
+
 	def test_handle_bad_emails(self):
 		mail_content = self.get_test_mail(fname="incoming-1.raw")
 		message_id = Email(mail_content).mail.get("Message-ID")
@@ -993,3 +1048,59 @@ def cleanup(sender=None):
 	for name in names:
 		frappe.delete_doc_if_exists("Communication", name.name)
 		frappe.delete_doc_if_exists("Communication Link", {"parent": name.name})
+
+
+class TestNoReplyEmailAddress(IntegrationTestCase):  # @dokos
+	def setUp(self):
+		frappe.db.delete("Email Rule", {"email_id": "alerts@automated.example.com"})
+		frappe.client_cache.delete_value("noreply_email_rules")
+
+	def test_builtin_patterns(self):
+		from frappe.utils import is_a_noreply_email_address
+
+		for email_id in (
+			"",
+			"noreply@example.com",
+			"No-Reply <no-reply@example.com>",
+			"do_not_reply@example.com",
+			"info@noreply.example.com",
+			"postmaster@example.onmicrosoft.com",
+			"MAILER-DAEMON@example.com",
+			"bounces+123@example.com",
+		):
+			with self.subTest(email_id=email_id):
+				self.assertTrue(is_a_noreply_email_address(email_id))
+
+		for email_id in (
+			"contact@example.com",
+			"Administrator",
+			"bounce.studio@example.com",
+			"nora@example.com",
+		):
+			with self.subTest(email_id=email_id):
+				self.assertFalse(is_a_noreply_email_address(email_id))
+
+	def test_email_rule(self):
+		from frappe.utils import is_a_noreply_email_address
+
+		self.assertFalse(is_a_noreply_email_address("Alerts <alerts@automated.example.com>"))
+
+		rule = frappe.get_doc(
+			{"doctype": "Email Rule", "email_id": "alerts@automated.example.com", "is_no_reply": 1}
+		).insert(ignore_permissions=True)
+		self.assertTrue(is_a_noreply_email_address("Alerts <ALERTS@automated.example.com>"))
+
+		rule.delete(ignore_permissions=True)
+		self.assertFalse(is_a_noreply_email_address("alerts@automated.example.com"))
+
+	def test_assignment_rule_condition(self):
+		rule = frappe.get_doc(
+			{
+				"doctype": "Assignment Rule",
+				"assign_condition": "status == 'Open' and not is_a_noreply_email_address(raised_by)",
+			}
+		)
+		self.assertTrue(rule.safe_eval("assign_condition", {"status": "Open", "raised_by": "a@example.com"}))
+		self.assertFalse(
+			rule.safe_eval("assign_condition", {"status": "Open", "raised_by": "noreply@example.com"})
+		)

@@ -478,7 +478,15 @@ def _get_csv_import_metadata(csv_content: str, email_column: int | str | None) -
 		]
 		if email_column in (None, ""):
 			if len(detected) != 1:
-				return {"needs_column_selection": True}
+				return {
+					"needs_column_selection": True,
+					"columns": [
+						{"value": index, "label": header or _("Column {0}").format(index + 1)}
+						for index, header in enumerate(headers)
+					],
+					"suggested_columns": detected,
+					"background_threshold": CSV_IMPORT_BACKGROUND_THRESHOLD,
+				}
 			column = detected[0]
 		else:
 			column = int(email_column)
@@ -492,6 +500,105 @@ def _get_csv_import_metadata(csv_content: str, email_column: int | str | None) -
 	if not total_rows:
 		frappe.throw(_("The CSV file does not contain any data rows."))
 	return {"needs_column_selection": False, "email_column": column, "total_rows": total_rows}
+
+
+# @dokos
+@frappe.whitelist()
+def queue_csv_preview(email_group: str, csv_content: str, email_column: int | str | None = None):
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.task_queue import enqueue_task
+
+	group = get_writable_group(email_group)
+	metadata = _get_csv_import_metadata(csv_content, email_column)
+	if metadata["needs_column_selection"]:
+		return metadata
+	if metadata["total_rows"] < CSV_IMPORT_BACKGROUND_THRESHOLD:
+		return {
+			"queued": False,
+			"result": _build_csv_import_preview(group.name, csv_content, email_column),
+		}
+
+	source_file = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": f"email-group-preview-{frappe.generate_hash(length=12)}.csv",
+			"attached_to_doctype": "Email Group",
+			"attached_to_name": group.name,
+			"content": csv_content,
+			"is_private": 1,
+		}
+	).insert()
+	task = enqueue_task(
+		"frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+		task_name=_("CSV preview for {0}").format(group.title or group.name),
+		queue="long",
+		ref_doctype="Email Group",
+		ref_docname=group.name,
+		email_group=group.name,
+		source_file_name=source_file.name,
+		email_column=metadata["email_column"],
+	)
+	return {"queued": True, "task_id": task.task_id, "task_name": task.task_name}
+
+
+# @dokos
+def process_csv_preview_task(email_group: str, source_file_name: str, email_column: int):
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.task_queue import get_current_task
+
+	group = get_writable_group(email_group)
+	source_file = frappe.get_doc("File", source_file_name)
+	if source_file.attached_to_doctype != "Email Group" or source_file.attached_to_name != group.name:
+		frappe.throw(_("The CSV file is not attached to this mailing list."))
+	content = source_file.get_content()
+	csv_content = content.decode("utf-8-sig") if isinstance(content, bytes) else content.lstrip("\ufeff")
+	task = get_current_task()
+	if task:
+		task.update_stage(_("Preparing CSV preview"))
+	preview = _build_csv_import_preview(
+		group.name, csv_content, email_column, include_all_rows=True
+	)
+	if preview["needs_column_selection"]:
+		frappe.throw(_("Choose the column that contains email addresses."))
+	if task:
+		task.store_result(preview)
+		task.publish_progress(100, _("CSV preview is ready"))
+	frappe.db.commit()
+	return preview
+
+
+# @dokos
+@frappe.whitelist()
+def queue_csv_import_from_preview(task_id: str):
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.task_queue import enqueue_task
+
+	preview_task = frappe.get_doc("Background Task", {"task_id": task_id})
+	if preview_task.method != "frappe.email.doctype.email_group.email_group.process_csv_preview_task":
+		frappe.throw(_("This task does not contain a CSV preview."))
+	if preview_task.status != "Completed":
+		frappe.throw(_("The CSV preview is not ready."))
+	if preview_task.user != frappe.session.user and "System Manager" not in frappe.get_roles():
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	group = get_writable_group(preview_task.ref_docname)
+	arguments = frappe.parse_json(preview_task.arguments)
+	result = frappe.parse_json(preview_task.result)
+	if not result.get("counts", {}).get("admissible"):
+		frappe.throw(_("The CSV preview has no eligible email addresses."))
+	task = enqueue_task(
+		"frappe.email.doctype.email_group.email_group.process_csv_import_task",
+		task_name=_("CSV import for {0}").format(group.title or group.name),
+		queue="long",
+		ref_doctype="Email Group",
+		ref_docname=group.name,
+		on_success=notify_csv_import_task,
+		on_failure=notify_csv_import_task,
+		allow_user_retry=False,
+		email_group=group.name,
+		source_file_name=arguments["source_file_name"],
+		email_column=arguments["email_column"],
+	)
+	return {"queued": True, "task_id": task.task_id, "task_name": task.task_name}
 
 
 # @dokos
@@ -616,8 +723,11 @@ def resume_csv_import_task(task_id: str):
 	from frappe.utils.task_queue import _execute_task
 
 	task = frappe.get_doc("Background Task", task_name)
-	if task.method != "frappe.email.doctype.email_group.email_group.process_csv_import_task":
-		frappe.throw(_("This task is not a CSV import task."))
+	if task.method not in {
+		"frappe.email.doctype.email_group.email_group.process_csv_import_task",
+		"frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+	}:
+		frappe.throw(_("This task does not contain a CSV import or preview."))
 	if task.user != frappe.session.user and "System Manager" not in frappe.get_roles():
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	if task.status not in ("Failed", "Cancelled"):
@@ -655,8 +765,11 @@ def resume_csv_import_task(task_id: str):
 @frappe.whitelist()
 def get_csv_import_report(task_id: str, start: int = 0, page_length: int = 50):
 	task = frappe.get_doc("Background Task", {"task_id": task_id})
-	if task.method != "frappe.email.doctype.email_group.email_group.process_csv_import_task":
-		frappe.throw(_("This task is not a CSV import task."))
+	if task.method not in {
+		"frappe.email.doctype.email_group.email_group.process_csv_import_task",
+		"frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+	}:
+		frappe.throw(_("This task does not contain a CSV import or preview."))
 	frappe.has_permission("Email Group", "read", doc=task.ref_docname, throw=True)
 
 	result = frappe.parse_json(task.result) if task.result else {}

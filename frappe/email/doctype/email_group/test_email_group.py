@@ -362,6 +362,51 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 
 	# @dokos
+	def test_large_csv_preview_runs_in_a_background_task(self):
+		from frappe.email.doctype.email_group import email_group as email_group_module
+		from frappe.email.doctype.email_group.email_group import (
+			get_csv_import_report,
+			process_csv_preview_task,
+			queue_csv_preview,
+		)
+		from frappe.utils.task_queue import _execute_task
+
+		email_group = make_email_group(f"CSV Preview Background {frappe.generate_hash(length=8)}")
+		emails = [f"preview.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.preview.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Preview Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name), patch.object(
+			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
+		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+			queued = queue_csv_preview(email_group.name, csv_content)
+			self.assertTrue(queued["queued"])
+			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
+			arguments = frappe.parse_json(task.arguments)
+			self.assertEqual(arguments["email_column"], 0)
+			self.assertEqual(task.status, "Queued")
+			_execute_task(task.task_id, process_csv_preview_task, manager.name, **arguments)
+
+		task.reload()
+		self.assertEqual(task.status, "Completed")
+		result = frappe.parse_json(task.result)
+		self.assertEqual(result["counts"]["admissible"], 3)
+		self.assertEqual([row["email"] for row in result["rows"]], emails)
+		self.assertEqual(get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1])
+		self.assertFalse(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name})
+		)
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

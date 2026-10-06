@@ -785,6 +785,14 @@ OAuth grant types (fork-only machine-to-machine client_credentials grant)
   without the stub, oauthlib's base RequestValidator raises NotImplementedError (500)
   instead of a clean 400 invalid_grant. The client_credentials grant is unaffected:
   oauthlib's ClientCredentialsGrant never calls validate_user.
+Desk JS class integrity (shadowed methods — the conflict-resolution clobber)
+- No desk JS class defines the same method twice. In a class the last definition       -> HERE (TestDokosDeskJsNoShadowedMethods)
+  wins silently, so a conflict resolution that keeps both sides leaves the stale copy
+  live. Origin: the re-resolution of the version-16-polished port (269ebeeae84) kept
+  the old Sidebar.setup_user_menu (calls the removed frappe.ui.create_menu: every page
+  route froze on the splash, dodock!11482), upstream's TreeView.move_node(node) over
+  the @dokos drag-and-drop move_node(node, target), a 2nd Filter.add_condition_help
+  and a 2nd copy of DesktopPage.render/render_app_icons/add_icon/setup.
 """
 
 import inspect
@@ -5316,3 +5324,39 @@ class TestDokosGlobalUnsubscribeMatch(FrappeTestCase):
 			}
 		).db_insert()
 		self.assertTrue(email_group_service.has_global_email_unsubscribe(f"{local}@example.com"))
+
+
+class TestDokosDeskJsNoShadowedMethods(FrappeTestCase):
+	"""No desk JS class or object literal defines a method twice (the second copy silently wins)."""
+
+	# Every top-level statement (a class, an object literal, anything not indented) starts a
+	# new scope; a one-tab-indented `name(...) {` inside it is one of its methods.
+	SCOPE_START = re.compile(r"^[^\s}/)\]]")
+	METHOD = re.compile(r"^\t(?:async\s+|static\s+)?(?:(get|set)\s+)?(\w+)\s*\([^)]*\)\s*\{")
+	KEYWORDS = frozenset({"if", "for", "while", "switch", "catch", "function", "return"})
+
+	def shadowed_methods(self, path: Path) -> list[str]:
+		found, seen = [], {}
+		for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+			if self.SCOPE_START.match(line):
+				seen = {}
+				continue
+			match = self.METHOD.match(line)
+			if not match or match.group(2) in self.KEYWORDS:
+				continue
+			key = (match.group(1) or "", match.group(2))
+			if key in seen:
+				found.append(f"{path}:{lineno} {match.group(2)} (first at line {seen[key]})")
+			else:
+				seen[key] = lineno
+		return found
+
+	def test_no_desk_js_class_defines_a_method_twice(self):
+		root = Path(frappe.get_app_path("frappe"))
+		files = [
+			path
+			for path in root.rglob("*.js")
+			if "node_modules" not in path.parts and "dist" not in path.parts and "lib" not in path.parts
+		]
+		shadowed = [entry for path in sorted(files) for entry in self.shadowed_methods(path)]
+		self.assertEqual(shadowed, [], "A desk JS method is defined twice; the stale copy wins")

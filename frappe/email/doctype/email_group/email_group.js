@@ -34,7 +34,7 @@ frappe.ui.form.on("Email Group", {
 				__("Add From"),
 			);
 			frm.add_custom_button(
-				__("Add Subscribers"),
+				__("Enter E-Mails"),
 				() => prompt_add_subscribers(frm),
 				__("Add From"),
 			);

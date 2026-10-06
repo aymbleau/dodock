@@ -13,7 +13,15 @@ from frappe.core.doctype.sms_settings.sms_settings import _send_sms as send_via_
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 from frappe.model.document import Document
 from frappe.modules.utils import export_module_json, get_doc_module
-from frappe.utils import add_to_date, cast, cint, now_datetime, nowdate, validate_email_address
+from frappe.utils import (
+	add_to_date,
+	cast,
+	cint,
+	is_a_noreply_email_address,
+	now_datetime,
+	nowdate,
+	validate_email_address,
+)
 from frappe.utils.data import evaluate_filters
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
@@ -706,7 +714,11 @@ def get_context(context):
 		if self.send_to_all_assignees:
 			recipients = recipients + get_assignees(doc)
 
-		return list(set(recipients)), list(set(cc)), list(set(bcc))
+		# @dokos: never send an automatic notification to a no-reply address
+		return tuple(
+			list({email_id for email_id in emails if not is_a_noreply_email_address(email_id)})
+			for emails in (recipients, cc, bcc)
+		)
 
 	def get_receiver_list(self, doc, context, field_on_user="mobile_no", recipient_extractor_func=None):
 		"""return receiver list based on the doc field and role specified"""

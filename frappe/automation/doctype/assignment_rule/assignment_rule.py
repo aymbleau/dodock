@@ -9,6 +9,7 @@ from frappe.cache_manager import clear_doctype_map, get_doctype_map
 from frappe.desk.form import assign_to
 from frappe.model import log_types
 from frappe.model.document import Document
+from frappe.utils import is_a_noreply_email_address
 from frappe.utils.data import comma_and
 
 
@@ -199,7 +200,13 @@ class AssignmentRule(Document):
 	def safe_eval(self, fieldname, doc):
 		try:
 			if self.get(fieldname):
-				return frappe.safe_eval(self.get(fieldname), None, doc)
+				# @dokos: lets a condition skip automated senders, e.g.
+				# `not is_a_noreply_email_address(raised_by)`
+				return frappe.safe_eval(
+					self.get(fieldname),
+					{"is_a_noreply_email_address": is_a_noreply_email_address},
+					doc,
+				)
 		except Exception as e:
 			# when assignment fails, don't block the document as it may be
 			# a part of the email pulling

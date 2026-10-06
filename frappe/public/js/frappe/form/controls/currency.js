@@ -2,36 +2,20 @@ frappe.ui.form.ControlCurrency = class ControlCurrency extends frappe.ui.form.Co
 	get_precision() {
 		// always round based on field precision or currency's precision
 		// this method is also called in this.parse()
-		if (typeof this.df.precision != "number" && !this.df.precision) {
-			var currency_precision =
-				frappe.boot &&
-				frappe.boot.sysdefaults &&
-				frappe.boot.sysdefaults.currency_precision;
-			if (
-				currency_precision !== null &&
-				currency_precision !== undefined &&
-				currency_precision !== ""
-			) {
-				// @dokos
-				this.df.precision = cint(currency_precision);
-			} else {
-				var float_precision =
-					frappe.boot &&
-					frappe.boot.sysdefaults &&
-					frappe.boot.sysdefaults.float_precision;
-				if (
-					float_precision !== null &&
-					float_precision !== undefined &&
-					float_precision !== ""
-				) {
-					// @dokos
-					this.df.precision = cint(float_precision);
-				} else {
-					this.df.precision = get_number_format_info(this.get_number_format()).precision;
-				}
+		if (typeof this.df.precision == "number" || this.df.precision) {
+			return this.df.precision;
+		}
+
+		// @dokos: a Currency Precision of 0 is honoured, and an unset one falls back to
+		// Float Precision before the number format, like frappe.utils.data.fmt_money.
+		// Resolved on every call (never cached in df) so a currency change applies.
+		const sysdefaults = frappe.boot?.sysdefaults || {};
+		for (const precision of [sysdefaults.currency_precision, sysdefaults.float_precision]) {
+			if (precision !== null && precision !== undefined && precision !== "") {
+				return cint(precision); // @dokos
 			}
 		}
-		return this.df.precision;
+		return get_number_format_info(this.get_number_format()).precision;
 	}
 
 	get_number_format() {

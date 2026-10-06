@@ -179,10 +179,10 @@ class TestModuleProfile(IntegrationTestCase):
 		with self.set_user("test-module-user1@example.com"):
 			frappe.response.docs = []
 			getdoc("Module Profile", profile.name)
-			all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
+			all_modules = [m["name"] for m in frappe.response.docs[0].get("__onload").get("all_modules")]
 
 		self.assertIn("_Test Site Module", all_modules)
-		self.assertIn("Core", all_modules)
+		self.assertIn("Website", all_modules)  # @dokos: a workspace module
 
 	def test_onload_hides_modules_from_read_only_user(self):
 		"""A user who can only read the profile gets no module list and no permission message"""

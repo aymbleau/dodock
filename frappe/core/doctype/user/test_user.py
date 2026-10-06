@@ -701,9 +701,9 @@ class TestUser(IntegrationTestCase):
 			with self.set_user(admin.name):
 				frappe.response.docs = []
 				getdoc("User", user.name)
-				all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
+				all_modules = [m["name"] for m in frappe.response.docs[0].get("__onload").get("all_modules")]
 
-		self.assertIn("Core", all_modules)
+		self.assertIn("Website", all_modules)  # @dokos: a workspace module
 		self.assertIn("_Test Site Module", all_modules)
 		self.assertIn("_Test Gone Module", all_modules)
 

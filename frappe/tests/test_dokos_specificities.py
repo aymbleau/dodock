@@ -1378,6 +1378,8 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   reverted get_data() to bare PERM_TYPES, leaving the get_columns() call -> NameError on
   every run (surfaced as F821 in the ft-pr-43173 / !11160 diagnostics). Restored upstream's
   helper; guarded by running the report and checking custom types reach columns and rows.
+- User / Module Profile `all_modules` onload: `{name, label}` rows from the active      -> HERE (TestDokosBlockableModulesFromWorkspaces)
+  domains' workspaces + custom modules + already-blocked modules (port #43881)
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -1781,7 +1783,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAdministrationSurfaceRoles,
                           TestDokosSelectGrantPortPreservesFixtures,
                           TestDokosContactPermissions,
-                          TestDokosUserDoctypePermissionsReportColumns
+                          TestDokosUserDoctypePermissionsReportColumns,
+                          TestDokosBlockableModulesFromWorkspaces
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
@@ -1979,6 +1982,7 @@ from frappe.tests.dokos_specificities.notifications import (
 )
 from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
+	TestDokosBlockableModulesFromWorkspaces,
 	TestDokosContactPermissions,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
@@ -2039,6 +2043,7 @@ __all__ = [
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosBlockEditorFieldtype",
+	"TestDokosBlockableModulesFromWorkspaces",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",

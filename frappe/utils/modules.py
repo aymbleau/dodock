@@ -133,16 +133,40 @@ def get_modules_from_all_apps():
 	return modules_list
 
 
-def get_blockable_module_names(blocked: Iterable[str] = ()) -> list[str]:
-	"""Modules a User or Module Profile can block: every app module and every custom module.
+def get_blockable_module_names(blocked: Iterable[str] = (), for_user: str = "") -> list[str]:
+	"""Modules a User or Module Profile can block: every workspace module and every custom module.
 
 	Modules already in `blocked` stay in the list even if they no longer exist, because the module
 	editor removes any blocked row it has no checkbox for when the form is saved.
 	"""
 	names = set(blocked)
-	names.update(m.get("module_name") for m in get_modules_from_all_apps())
+	# @dokos: list the modules of the workspaces of the active domains, not every app module,
+	# so modules of an inactive domain (or with no workspace) are not offered (origin a47a2e732ba)
+	names.update(
+		frappe.get_all(
+			"Workspace",
+			pluck="module",
+			filters={
+				"for_user": ("in", ("", for_user)),
+				"restrict_to_domain": ("in", frappe.get_active_domains()),
+			},
+			distinct=1,
+		)
+	)
 	names.update(frappe.get_all("Module Def", filters={"custom": 1}, pluck="name"))
+	names.discard(None)
+	names.discard("")
 	return sorted(names)
+
+
+def get_blockable_modules(blocked: Iterable[str] = (), for_user: str = "") -> list[dict]:
+	"""@dokos: the module editor (module_editor.js) reads `{name, label}` rows, sorted by the
+	translated label, so the checkboxes show the module in the user's language (origin c0848f40abf).
+	"""
+	modules = [
+		{"name": m, "label": _(m)} for m in get_blockable_module_names(blocked=blocked, for_user=for_user)
+	]
+	return sorted(modules, key=lambda m: m["label"])
 
 
 @redis_cache

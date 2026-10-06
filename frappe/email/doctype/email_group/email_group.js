@@ -705,6 +705,7 @@ async function write_to_list(frm, dialog = null) {
 function open_csv_import_dialog(frm) {
 	let csvContent = "";
 	let previewed = false;
+	let previewResult = null;
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const statusLabels = {
 		admissible: __("Ready to add"),
@@ -763,6 +764,7 @@ function open_csv_import_dialog(frm) {
 				change: () => {
 					if (!previewed) return;
 					previewed = false;
+					previewResult = null;
 					dialog.fields_dict.csv_preview.$wrapper.empty();
 					dialog.set_primary_action(__("Preview"), dialog.primary_action);
 					dialog.get_primary_btn().prop("disabled", false);
@@ -779,16 +781,30 @@ function open_csv_import_dialog(frm) {
 			if (previewed) {
 				primaryButton.prop("disabled", true);
 				try {
-					const result = await frappe.xcall(
-						"frappe.email.doctype.email_group.email_group.add_csv_import",
+					// @dokos
+					const response = await frappe.xcall(
+						previewResult.rows.length >= previewResult.background_threshold
+							? "frappe.email.doctype.email_group.email_group.queue_csv_import"
+							: "frappe.email.doctype.email_group.email_group.add_csv_import",
 						{
 							email_group: frm.doc.name,
 							csv_content: csvContent,
 							email_column: Number.parseInt(dialog.get_value("email_column") || "0", 10),
 						},
 					);
+					if (response.queued) {
+						dialog.hide();
+						frappe.show_alert({
+							message: __("Import started in the background."),
+							indicator: "blue",
+						});
+						frappe.set_route("background-task", response.task_id);
+						return;
+					}
+					const result = response.result || response;
 					renderPreview(result);
 					previewed = false;
+					previewResult = null;
 					dialog.set_primary_action(__("Done"), () => {
 						dialog.hide();
 						frm.reload_doc();
@@ -845,9 +861,12 @@ function open_csv_import_dialog(frm) {
 				}
 
 				renderPreview(result);
+				previewResult = result;
 				previewed = true;
 				dialog.set_primary_action(
-					__("Add {0} eligible addresses", [result.counts.admissible]),
+					result.rows.length >= result.background_threshold
+						? __("Import {0} eligible addresses in background", [result.counts.admissible])
+						: __("Add {0} eligible addresses", [result.counts.admissible]),
 					dialog.primary_action,
 				);
 				primaryButton.prop("disabled", !result.counts.admissible);
@@ -874,6 +893,7 @@ function open_csv_import_dialog(frm) {
 			const file = this.files?.[0];
 			csvContent = "";
 			previewed = false;
+			previewResult = null;
 			dialog.fields_dict.csv_preview.$wrapper.empty();
 			dialog.set_df_property("email_column", "hidden", 1);
 			dialog.set_df_property("email_column", "options", "");

@@ -336,6 +336,7 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 		"needs_column_selection": False,
 		"email_column": column,
 		"email_column_label": headers[column] or _("Column {0}").format(column + 1),
+		"background_threshold": CSV_IMPORT_BACKGROUND_THRESHOLD,
 		"counts": {
 			"admissible": counts["admissible"],
 			"internal_duplicate": counts["internal_duplicate"],
@@ -414,12 +415,42 @@ def queue_csv_import(email_group: str, csv_content: str, email_column: int | str
 		queue="long",
 		ref_doctype="Email Group",
 		ref_docname=group.name,
+		on_success=notify_csv_import_task,
+		on_failure=notify_csv_import_task,
 		allow_user_retry=False,
 		email_group=group.name,
 		source_file_name=source_file.name,
 		email_column=preview["email_column"],
 	)
 	return {"queued": True, "task_id": task.task_id, "task_name": task.task_name}
+
+
+# @dokos
+def notify_csv_import_task(task, result=None, exception=None):
+	from frappe.utils import get_url_to_form
+
+	result = result or (frappe.parse_json(task.result) if task.result else {})
+	counts = result.get("counts", {})
+	summary = _("Imported: {0}; duplicates: {1}; excluded: {2}; errors: {3}").format(
+		counts.get("imported", 0),
+		counts.get("duplicate", 0) + counts.get("already_member", 0),
+		counts.get("excluded", 0),
+		counts.get("error", 0) + counts.get("invalid", 0),
+	)
+	title = _("CSV import finished") if not exception else _("CSV import stopped")
+	frappe.get_doc(
+		{
+			"doctype": "Notification Log",
+			"for_user": task.user,
+			"type": "Alert",
+			"title": title,
+			"subject": title,
+			"description": summary,
+			"document_type": "Background Task",
+			"document_name": task.name,
+			"link": get_url_to_form("Background Task", task.name),
+		}
+	).insert(ignore_permissions=True)
 
 
 # @dokos

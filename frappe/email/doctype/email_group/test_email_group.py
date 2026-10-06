@@ -311,12 +311,19 @@ class TestEmailGroup(IntegrationTestCase):
 				task.task_id,
 				process_csv_import_task,
 				manager.name,
+				task_on_success=task.on_success_callback,
+				task_on_failure=task.on_failure_callback,
 				**arguments,
 			)
 
 		task.reload()
 		self.assertEqual(task.status, "Completed")
 		self.assertEqual(frappe.parse_json(task.result)["counts"]["imported"], 3)
+		notification = frappe.get_doc(
+			"Notification Log",
+			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
+		)
+		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
 		self.assertEqual(
 			set(
 				frappe.get_all(

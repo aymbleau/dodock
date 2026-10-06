@@ -1,146 +1,145 @@
 {
- "actions": [],
- "allow_import": 1,
- "autoname": "hash",
- "creation": "2015-03-18 06:15:59.321619",
- "doctype": "DocType",
- "document_type": "Document",
- "documentation": "https://doc.dokos.io/dodock/fonctionnalites/outils/groupe-email",
- "engine": "InnoDB",
- "field_order": [
-  "email_group",
-  "email",
-  "canonical_email",
-  "contact",
-  "user",
-  "membership_status",
-  "legal_basis",
-  "legal_basis_recorded_on",
-  "legal_basis_source",
-  "sources_section",
-  "sources",
-  "unsubscribed"
- ],
- "fields": [
-  {
-   "fieldname": "email_group",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Liste de diffusion",
-   "options": "Email Group",
-   "reqd": 1,
-   "search_index": 1
-  },
-  {
-   "fieldname": "email",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "in_list_view": 1,
-   "is_personal_identification_data": 1,
-   "label": "Email",
-   "options": "Email",
-   "reqd": 1
-  },
-  {
-   "fieldname": "canonical_email",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Adresse e-mail canonique",
-   "read_only": 1,
-   "search_index": 1
-  },
-  {
-   "fieldname": "contact",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Contact",
-   "options": "Contact",
-   "read_only": 1
-  },
-  {
-   "fieldname": "user",
-   "fieldtype": "Link",
-   "label": "User",
-   "options": "User",
-   "read_only": 1
-  },
-  {
-   "default": "Active",
-   "fieldname": "membership_status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Statut d'inscription",
-   "options": "Active\nInactive",
-   "read_only": 1
-  },
-  {
-   "configuration": "{}",
-   "fieldname": "legal_basis",
-   "fieldtype": "Data",
-   "label": "Legal Basis",
-   "read_only": 1
-  },
-  {
-   "fieldname": "legal_basis_recorded_on",
-   "fieldtype": "Datetime",
-   "label": "Base légale enregistrée le",
-   "read_only": 1
-  },
-  {
-   "fieldname": "legal_basis_source",
-   "fieldtype": "Select",
-   "label": "Source de la base légale",
-   "options": "List Default\nExplicit\nHistorical",
-   "read_only": 1
-  },
-  {
-   "fieldname": "sources_section",
-   "fieldtype": "Section Break",
-   "label": "Provenances"
-  },
-  {
-   "fieldname": "sources",
-   "fieldtype": "Table",
-   "label": "Provenances",
-   "options": "Email Group Member Source",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "unsubscribed",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "label": "Unsubscribed",
-   "search_index": 1
-  }
- ],
- "links": [],
- "modified": "2026-10-01 17:56:26.070626",
- "modified_by": "Administrator",
- "module": "Email",
- "name": "Email Group Member",
- "naming_rule": "Random",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "import": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Newsletter Manager",
-   "share": 1,
-   "write": 1
-  }
- ],
- "quick_entry": 1,
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": [],
- "title_field": "email",
- "track_changes": 1
+  "actions": [],
+  "allow_import": 1,
+  "autoname": "hash",
+  "creation": "2015-03-18 06:15:59.321619",
+  "doctype": "DocType",
+  "document_type": "Document",
+  "documentation": "https://doc.dokos.io/dodock/fonctionnalites/outils/groupe-email",
+  "engine": "InnoDB",
+  "field_order": [
+    "email_group",
+    "email",
+    "canonical_email",
+    "contact",
+    "user",
+    "membership_status",
+    "legal_basis",
+    "legal_basis_recorded_on",
+    "legal_basis_source",
+    "sources_section",
+    "sources",
+    "unsubscribed"
+  ],
+  "fields": [
+    {
+      "fieldname": "email_group",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Mailing List",
+      "options": "Email Group",
+      "reqd": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "email",
+      "fieldtype": "Data",
+      "in_global_search": 1,
+      "in_list_view": 1,
+      "is_personal_identification_data": 1,
+      "label": "Email",
+      "options": "Email",
+      "reqd": 1
+    },
+    {
+      "fieldname": "canonical_email",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Canonical Email",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "contact",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Contact",
+      "options": "Contact",
+      "read_only": 1
+    },
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "User",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "default": "Active",
+      "fieldname": "membership_status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Membership Status",
+      "options": "Active\nInactive",
+      "read_only": 1
+    },
+    {
+      "fieldname": "legal_basis",
+      "fieldtype": "Data",
+      "label": "Legal Basis",
+      "read_only": 1
+    },
+    {
+      "fieldname": "legal_basis_recorded_on",
+      "fieldtype": "Datetime",
+      "label": "Legal Basis Recorded On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "legal_basis_source",
+      "fieldtype": "Select",
+      "label": "Legal Basis Source",
+      "options": "List Default\nExplicit\nHistorical",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sources_section",
+      "fieldtype": "Section Break",
+      "label": "Sources"
+    },
+    {
+      "fieldname": "sources",
+      "fieldtype": "Table",
+      "label": "Sources",
+      "options": "Email Group Member Source",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "unsubscribed",
+      "fieldtype": "Check",
+      "in_list_view": 1,
+      "label": "Unsubscribed",
+      "search_index": 1
+    }
+  ],
+  "links": [],
+  "modified": "2026-10-01 17:56:26.070626",
+  "modified_by": "Administrator",
+  "module": "Email",
+  "name": "Email Group Member",
+  "naming_rule": "Random",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "import": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Newsletter Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 1,
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "email",
+  "track_changes": 1
 }

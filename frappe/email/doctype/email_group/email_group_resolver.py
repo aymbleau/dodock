@@ -163,13 +163,13 @@ def resolve_contact_reference(
 	contact_name: str, *, group, reference: dict, selection_mode: str
 ) -> list[dict]:
 	"""Return the primary Contact address or every address in All Contacts mode."""
+	primary_email = frappe.db.get_value("Contact", contact_name, "email_id")
 	if selection_mode == "All Contacts":
 		from frappe.contacts.doctype.contact.contact import get_contact_email_ids
 
 		emails = get_contact_email_ids(contact_name)
 	else:
-		email = frappe.db.get_value("Contact", contact_name, "email_id")
-		emails = [email] if email and str(email).strip() else []
+		emails = [primary_email] if primary_email and str(primary_email).strip() else []
 	if not emails:
 		return [make_status_row(reference, None, contact_name, "no_email", reason="no_email")]
 
@@ -188,6 +188,9 @@ def resolve_contact_reference(
 				contact=contact_name,
 				user=user,
 				origin="contact",
+				is_primary_email=bool(
+					primary_email and str(email).strip().casefold() == str(primary_email).strip().casefold()
+				),
 			)
 		)
 	return results
@@ -312,6 +315,7 @@ def resolve_generic_reference(
 				contact=contact_name,
 				user=frappe.db.get_value("Contact", contact_name, "user") or None,
 				origin="contact",
+				is_primary_email=True,
 			)
 		)
 	return results
@@ -411,6 +415,7 @@ def build_email_candidate(
 	user: str | None,
 	origin: str,
 	is_fallback: bool = False,
+	is_primary_email: bool = False,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import get_eligibility, get_member
 
@@ -450,6 +455,7 @@ def build_email_candidate(
 			"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 			"origin": origin,
 			"is_fallback": is_fallback,
+			"is_primary_email": is_primary_email,
 			"status": "excluded",
 			"reason": eligibility["reason"],
 			"member": eligibility.get("member"),
@@ -467,6 +473,7 @@ def build_email_candidate(
 			"user": user or member.user or None,
 			"origin": origin,
 			"is_fallback": is_fallback,
+			"is_primary_email": is_primary_email,
 			"status": "duplicate",
 			"reason": "already_member",
 			"member": member.name,
@@ -482,6 +489,7 @@ def build_email_candidate(
 		"user": user or frappe.db.get_value("User", {"email": normalized}, "name"),
 		"origin": origin,
 		"is_fallback": is_fallback,
+		"is_primary_email": is_primary_email,
 		"status": "admissible",
 		"reason": None,
 		"member": member.name if member else None,
@@ -581,12 +589,17 @@ def preview_candidates(
 	generic_email_field: str | None = None,
 	explicit_generic_emails: list[str] | str | None = None,
 	allow_generic_fallback: bool = False,
+	source_email_group: str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
 
 	get_writable_group(email_group)
+	normalized_references = (
+		frappe.parse_json(references) if isinstance(references, str) else (references or [])
+	)
+	validate_source_email_group(email_group, normalized_references, source_email_group)
 	return resolve_candidates(
-		frappe.parse_json(references) if isinstance(references, str) else (references or []),
+		normalized_references,
 		email_group=email_group,
 		selection_mode=selection_mode,
 		contact_discovery=contact_discovery,
@@ -614,6 +627,7 @@ def add_candidate_selection(
 	explicit_generic_emails: list[str] | str | None = None,
 	allow_generic_fallback: bool = False,
 	legal_basis: str | None = None,
+	source_email_group: str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -631,6 +645,7 @@ def add_candidate_selection(
 		generic_email_field=generic_email_field,
 		explicit_generic_emails=explicit_generic_emails,
 		allow_generic_fallback=allow_generic_fallback,
+		source_email_group=source_email_group,
 	)
 	admissible = {
 		candidate["canonical_email"]
@@ -696,6 +711,31 @@ def add_candidate_selection(
 			"not_added": len(results) - counts.get("added", 0),
 		},
 	}
+
+
+# @dokos
+def validate_source_email_group(email_group, references, source_email_group):
+	if not source_email_group:
+		return
+	if source_email_group == email_group:
+		frappe.throw(_("A mailing list cannot be its own source."))
+	frappe.has_permission("Email Group", "read", doc=source_email_group, throw=True)
+	for reference in normalize_references(references):
+		if reference["reference_doctype"] != "Email Group Member":
+			frappe.throw(_("A mailing list source requires mailing list members."))
+		member = frappe.db.get_value(
+			"Email Group Member",
+			reference["reference_name"],
+			["email_group", "membership_status", "unsubscribed"],
+			as_dict=True,
+		)
+		if (
+			not member
+			or member.email_group != source_email_group
+			or member.membership_status != "Active"
+			or member.unsubscribed
+		):
+			frappe.throw(_("The selected source member is not active."))
 
 
 # @dokos
@@ -781,7 +821,7 @@ def check_doctype_eligibility(
 			return eligibility
 		names = frappe.parse_json(docnames) if isinstance(docnames, str) else docnames
 		if not isinstance(names, list) or any(not isinstance(name, str) or not name for name in names):
-			frappe.throw(_("Select valid documents to add to a distribution list."))
+			frappe.throw(_("Select valid documents to add to a mailing list."))
 		summary = get_selection_summary(doctype, list(dict.fromkeys(names)))
 		eligible = eligibility["eligible"] or summary["contacts"] > 0 or summary["with_email"] > 0
 		return {
@@ -817,10 +857,20 @@ def check_doctype_eligibility(
 # @dokos
 def get_selection_summary(doctype, names):
 	summary = dict.fromkeys(
-		("documents", "contacts", "no_contact", "with_email", "no_email", "no_permission", "missing"),
+		(
+			"documents",
+			"candidates",
+			"contacts",
+			"no_contact",
+			"with_email",
+			"no_email",
+			"no_permission",
+			"missing",
+		),
 		0,
 	)
 	summary["documents"] = len(names)
+	candidate_emails = set()
 	generic_field = _first_email_field(doctype) if doctype not in ("Contact", "User") else None
 	for name in names:
 		if not frappe.has_permission(doctype, "read", doc=name):
@@ -833,6 +883,8 @@ def get_selection_summary(doctype, names):
 			fieldname = "email_id" if doctype == "Contact" else "email"
 			email = frappe.db.get_value(doctype, name, fieldname)
 			summary["with_email" if email and email.strip() else "no_email"] += 1
+			if email:
+				add_selection_candidate(candidate_emails, email)
 			continue
 		contacts = (
 			discover_contacts(doctype, name, discovery="Dynamic Link", contact_fields=None)
@@ -841,11 +893,29 @@ def get_selection_summary(doctype, names):
 		)
 		if contacts:
 			summary["contacts"] += 1
-		elif generic_field and (frappe.db.get_value(doctype, name, generic_field) or "").strip():
-			summary["with_email"] += 1
+			contact = pick_primary_contact(contacts)
+			email = frappe.db.get_value("Contact", contact, "email_id")
+			if email:
+				add_selection_candidate(candidate_emails, email)
+			else:
+				summary["no_email"] += 1
 		else:
 			summary["no_contact"] += 1
+			if generic_field:
+				email = frappe.db.get_value(doctype, name, generic_field)
+				if email and str(email).strip():
+					summary["with_email"] += 1
+					add_selection_candidate(candidate_emails, email)
+	summary["candidates"] = len(candidate_emails)
 	return summary
+
+
+# @dokos
+def add_selection_candidate(candidates, email):
+	try:
+		candidates.add(validate_email_address(str(email).strip(), throw=True).casefold())
+	except frappe.InvalidEmailAddressError:
+		frappe.clear_last_message()
 
 
 # @dokos

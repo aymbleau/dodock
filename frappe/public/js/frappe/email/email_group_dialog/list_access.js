@@ -43,7 +43,7 @@ export default class EmailGroupListAccess {
 			this.render_summary(result.summary);
 			if (!this.item || !this.item[0].isConnected) {
 				this.item = this.listview.page.add_actions_menu_item(
-					__("Add to a distribution list"),
+					__("Add to a mailing list"),
 					() => this.open(),
 					true,
 				);
@@ -68,16 +68,8 @@ export default class EmailGroupListAccess {
 
 	render_summary(summary) {
 		const parts = [__("{0} documents selected", [summary.documents])];
-		if (["Contact", "User"].includes(this.listview.doctype)) {
-			parts.push(__("{0} with an email address", [summary.with_email]));
-			parts.push(__("{0} without an email address", [summary.no_email]));
-		} else {
-			parts.push(__("{0} primary contacts", [summary.contacts]));
-			if (summary.with_email) {
-				parts.push(__("{0} record addresses", [summary.with_email]));
-			}
-			parts.push(__("{0} without a contact", [summary.no_contact]));
-		}
+		parts.push(__("{0} eligible candidate addresses", [summary.candidates]));
+		parts.push(__("{0} without a contact", [summary.no_contact]));
 		if (summary.no_permission) parts.push(__("{0} not permitted", [summary.no_permission]));
 		if (summary.missing) parts.push(__("{0} unavailable", [summary.missing]));
 		this.listview.$checkbox_actions

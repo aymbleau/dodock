@@ -212,6 +212,10 @@ GENERIC_EMAIL_PREFIXES = {
 	"support",
 }
 
+# @dokos
+CSV_IMPORT_BACKGROUND_THRESHOLD = 1000
+CSV_IMPORT_BATCH_SIZE = 100
+
 
 # @dokos
 @frappe.whitelist()
@@ -380,6 +384,166 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 		},
 		"rows": preview["rows"],
 	}
+
+
+# @dokos
+@frappe.whitelist()
+def queue_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.task_queue import enqueue_task
+
+	group = get_writable_group(email_group)
+	preview = preview_csv_import(email_group, csv_content, email_column)
+	if preview["needs_column_selection"]:
+		frappe.throw(_("Choose the column that contains email addresses."))
+
+	if len(preview["rows"]) < CSV_IMPORT_BACKGROUND_THRESHOLD:
+		return {"queued": False, "result": add_csv_import(email_group, csv_content, email_column)}
+
+	source_file = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": f"email-group-import-{frappe.generate_hash(length=12)}.csv",
+			"attached_to_doctype": "Email Group",
+			"attached_to_name": group.name,
+			"content": csv_content,
+			"is_private": 1,
+		}
+	).insert()
+	task = enqueue_task(
+		"frappe.email.doctype.email_group.email_group.process_csv_import_task",
+		task_name=_("CSV import for {0}").format(group.title or group.name),
+		queue="long",
+		ref_doctype="Email Group",
+		ref_docname=group.name,
+		allow_user_retry=False,
+		email_group=group.name,
+		source_file_name=source_file.name,
+		email_column=preview["email_column"],
+	)
+	return {"queued": True, "task_id": task.task_id, "task_name": task.task_name}
+
+
+# @dokos
+def process_csv_import_task(email_group: str, source_file_name: str, email_column: int):
+	from frappe.email.doctype.email_group.email_group_service import add_members, get_writable_group
+	from frappe.utils.task_queue import get_current_task
+
+	group = get_writable_group(email_group)
+	if not frappe.has_permission("Email Group", "write", doc=group.name):
+		frappe.throw(_("You no longer have permission to import members into this mailing list."))
+
+	source_file = frappe.get_doc("File", source_file_name)
+	if source_file.attached_to_doctype != "Email Group" or source_file.attached_to_name != group.name:
+		frappe.throw(_("The CSV file is not attached to this mailing list."))
+	content = source_file.get_content()
+	csv_content = content.decode("utf-8-sig") if isinstance(content, bytes) else content.lstrip("\ufeff")
+	preview = preview_csv_import(group.name, csv_content, email_column)
+	if preview["needs_column_selection"]:
+		frappe.throw(_("Choose the column that contains email addresses."))
+
+	task = get_current_task()
+	checkpoint = frappe.parse_json(task.result) if task and task.result else {}
+	counts = checkpoint.get(
+		"counts",
+		{
+			"imported": 0,
+			"duplicate": 0,
+			"excluded": 0,
+			"invalid": 0,
+			"internal_duplicate": 0,
+			"already_member": 0,
+			"error": 0,
+		},
+	)
+	processed_rows = checkpoint.get("rows", [])
+	last_row = checkpoint.get("last_row", 1)
+	remaining_rows = [row for row in preview["rows"] if row["row"] > last_row]
+	total_rows = len(preview["rows"])
+
+	for offset in range(0, len(remaining_rows), CSV_IMPORT_BATCH_SIZE):
+		batch = remaining_rows[offset : offset + CSV_IMPORT_BATCH_SIZE]
+		candidates = [row for row in batch if row["status"] == "admissible"]
+		result = add_members(
+			group.name,
+			[row["email"] for row in candidates],
+			origin={"origin_type": "Import", "active": 1},
+		) if candidates else {"results": []}
+		for row, outcome in zip(candidates, result["results"]):
+			row["status"] = "imported" if outcome["status"] == "added" else outcome["status"]
+			row["reason"] = outcome.get("reason")
+		for row in batch:
+			counts[row["status"]] = counts.get(row["status"], 0) + 1
+		processed_rows.extend(batch)
+		last_row = batch[-1]["row"]
+		if task:
+			task.store_result(
+				{
+					"email_column_label": preview["email_column_label"],
+					"counts": counts,
+					"rows": processed_rows,
+					"last_row": last_row,
+				}
+			)
+			task.publish_progress(
+				min(100, (len(processed_rows) / max(total_rows, 1)) * 100),
+				_("Processed {0} of {1} rows").format(len(processed_rows), total_rows),
+			)
+		frappe.db.commit()
+
+	result = {
+		"email_column_label": preview["email_column_label"],
+		"counts": counts,
+		"rows": processed_rows,
+	}
+	if task:
+		task.store_result(result)
+	frappe.db.commit()
+	return result
+
+
+# @dokos
+@frappe.whitelist()
+def resume_csv_import_task(task_id: str):
+	task_name = frappe.db.get_value("Background Task", {"task_id": task_id}, "name")
+	if not task_name:
+		frappe.throw(_("Background task not found."), frappe.DoesNotExistError)
+	from frappe.utils.task_queue import _execute_task
+
+	task = frappe.get_doc("Background Task", task_name)
+	if task.method != "frappe.email.doctype.email_group.email_group.process_csv_import_task":
+		frappe.throw(_("This task is not a CSV import task."))
+	if task.user != frappe.session.user and "System Manager" not in frappe.get_roles():
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	if task.status not in ("Failed", "Cancelled"):
+		frappe.throw(_("Only failed or cancelled CSV imports can be resumed."))
+	frappe.has_permission("Email Group", "write", doc=task.ref_docname, throw=True)
+	task.db_set(
+		{
+			"status": "Queued",
+			"exception": None,
+			"progress": 0,
+			"stage": None,
+			"started_at": None,
+			"ended_at": None,
+		}
+	)
+	frappe.db.commit()
+	import json
+
+	arguments = json.loads(task.arguments) if task.arguments else {}
+	frappe.enqueue(
+		_execute_task,
+		queue=task.queue or "long",
+		job_id=task.job_id or task.task_id,
+		task_id=task.task_id,
+		target_method=task.method,
+		task_user=task.user,
+		task_on_success=task.on_success_callback,
+		task_on_failure=task.on_failure_callback,
+		**arguments,
+	)
+	return task.task_id
 
 
 # @dokos

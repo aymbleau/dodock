@@ -8,6 +8,22 @@ frappe.ui.form.on("Background Task", {
 		}
 
 		if (["Failed", "Cancelled"].includes(frm.doc.status)) {
+			// @dokos
+			if (
+				frm.doc.method ===
+				"frappe.email.doctype.email_group.email_group.process_csv_import_task"
+			) {
+				frm.add_custom_button(__("Resume Import"), () => {
+					frappe.call({
+						method: "frappe.email.doctype.email_group.email_group.resume_csv_import_task",
+						args: { task_id: frm.doc.task_id },
+						callback: () => frm.reload_doc(),
+					});
+				})
+					.removeClass("btn-default")
+					.addClass("btn-primary");
+				return;
+			}
 			if (frm.doc.allow_user_retry) {
 				frm.add_custom_button(__("Retry Task"), () => {
 					frappe.call({

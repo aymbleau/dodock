@@ -103,7 +103,8 @@ ui_tests:
         - "**/*.{js,ts,vue,html,css,scss,less}"
         - "**/package.json"
         - "**/yarn.lock"
-        - cypress/**/*
+        - playwright/**/*
+        - playwright.config.js
         - .gitlab-ci.yml
 
   services:

@@ -165,32 +165,92 @@ test("a dynamic preview selects every admissible address without allowing indivi
   assert.deepEqual(vm.checked, ["shared@example.com"]);
 });
 
-test("a generic address can create a linked contact and preselect its refreshed candidate", async () => {
-  const row = {
-    reference_doctype: "Note",
+test("exclusive generic choices require one admissible fallback and contact permission", async () => {
+  const fallback = {
+    ...candidate("Source"),
+    reference_doctype: "Contact",
     reference_name: "Source",
-    email: "generic@example.com",
-    canonical_email: "generic@example.com",
-    status: "admissible",
+    email: "shared-box@example.com",
+    canonical_email: "shared-box@example.com",
     is_fallback: true,
   };
-  let request;
+  frappe.xcall = async () => ({ results: [fallback] });
+  const vm = component({ can_create_contact: true, docnames: ["Source"] });
+  await vm.load_preview("First list");
+  assert.equal(vm.generic_rows[0].show_exclusive_generic_choice, true);
+  assert.deepEqual(vm.checked, ["shared-box@example.com"]);
+
+  vm.set_generic_choice({ email: vm.generic_rows[0], choice: "contact" });
+  assert.deepEqual(vm.checked, []);
+  assert.deepEqual(vm.selectable_checked, ["shared-box@example.com"]);
+  vm.set_generic_choice({ email: vm.generic_rows[0], choice: "generic" });
+  assert.deepEqual(vm.checked, ["shared-box@example.com"]);
+
+  for (const results of [
+    [fallback, { ...candidate("Source"), reference_doctype: "Contact", reference_name: "Source" }],
+    [fallback, { ...fallback, email: "other@example.com", canonical_email: "other@example.com" }],
+    [{ ...fallback, status: "excluded" }],
+  ]) {
+    frappe.xcall = async () => ({ results });
+    await vm.load_preview("First list");
+    assert.equal(vm.generic_rows[0].show_exclusive_generic_choice, false);
+  }
+
+  frappe.xcall = async () => ({ results: [fallback] });
+  const no_permission = component({ can_create_contact: false, docnames: ["Source"] });
+  await no_permission.load_preview("First list");
+  assert.equal(no_permission.generic_rows[0].show_exclusive_generic_choice, false);
+});
+
+test("creating a contact refreshes candidates and automatically subscribes it", async () => {
+  const fallback = {
+    ...candidate("Source"),
+    reference_doctype: "Contact",
+    reference_name: "Source",
+    email: "shared-box@example.com",
+    canonical_email: "shared-box@example.com",
+    is_fallback: true,
+  };
+  let previews = 0;
+  let addition;
+  let created;
+  let closed = false;
+  frappe.msgprint = () => {};
   const vm = component({
     can_create_contact: true,
-    on_create_contact: (payload, after_insert) => {
-      request = payload;
-      after_insert("generic@example.com");
+    docnames: ["Source"],
+    on_create_contact: async (row) => {
+      created = row;
+      return row.email;
+    },
+    on_close: () => {
+      closed = true;
     },
   });
-  frappe.xcall = async () => ({
-    results: [{ ...row, contact: "Generic Contact", is_fallback: false }],
-  });
-  vm.list_name = "First list";
-  vm.create_contact(row);
-  await new Promise(setImmediate);
-  assert.equal(request.reference_name, "Source");
-  assert.equal(request.email, "generic@example.com");
-  assert.deepEqual(vm.checked, ["generic@example.com"]);
+  frappe.xcall = async (method, args) => {
+    if (method.endsWith("preview_candidates")) {
+      previews++;
+      return {
+        results: [
+          previews === 1
+            ? fallback
+            : { ...fallback, is_fallback: false, contact: "New Contact", full_name: "New Contact" },
+        ],
+      };
+    }
+    addition = args;
+    return { summary: { documents: 1, candidates: 1, added: 1, not_added: 0 } };
+  };
+
+  await vm.load_preview("First list");
+  vm.set_generic_choice({ email: vm.generic_rows[0], choice: "contact" });
+  await vm.submit();
+
+  assert.equal(created.reference_name, "Source");
+  assert.equal(created.email, "shared-box@example.com");
+  assert.equal(previews, 2);
+  assert.deepEqual(addition.selection, ["shared-box@example.com"]);
+  assert.equal(closed, true);
 });
 
 test("common generic addresses are selected by default", async () => {

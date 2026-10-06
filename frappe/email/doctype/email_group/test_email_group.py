@@ -278,6 +278,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(set(included["emails"]), {normal_email, role_email, generic_origin_email})
 		self.assertEqual(included["counts"], {
 			"active": 7,
+			"inactive": 1,
 			"unsubscribed": 3,
 			"invalid": 1,
 			"generic": 2,

@@ -58,7 +58,11 @@ def ensure_dedup_indexes():
 	if frappe.db.db_type == "mariadb":
 		_ensure_dedup_column()
 		if not frappe.db.has_index(TABLE, DEDUP_INDEX):
-			frappe.db.sql_ddl(f"ALTER TABLE `{TABLE}` ADD UNIQUE INDEX `{DEDUP_INDEX}` (`dedup_key`)")
+			# `automation` adds nothing to uniqueness, since it is part of `dedup_key`. It keeps the
+			# schema sync from dropping a single-column unique index on a column with no docfield.
+			frappe.db.sql_ddl(
+				f"ALTER TABLE `{TABLE}` ADD UNIQUE INDEX `{DEDUP_INDEX}` (`dedup_key`, `automation`)"
+			)
 	else:
 		_ensure_partial_dedup_index()
 

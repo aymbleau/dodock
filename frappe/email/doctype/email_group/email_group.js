@@ -845,7 +845,7 @@ function open_csv_import_dialog(frm) {
 								{
 									email_group: frm.doc.name,
 									csv_content: csvContent,
-									email_column: Number.parseInt(dialog.get_value("email_column") || "0", 10),
+									email_column: previewResult.email_column,
 								},
 							);
 					if (response.queued) {

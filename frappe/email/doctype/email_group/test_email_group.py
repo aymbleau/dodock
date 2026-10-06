@@ -92,6 +92,29 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(selected["counts"]["admissible"], 1)
 
 	# @dokos
+	def test_csv_import_uses_auto_detected_email_column(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
+
+		email_group = make_email_group(f"CSV Auto Column {frappe.generate_hash(length=8)}")
+		wrong_value = f"not-an-email-{frappe.generate_hash(length=8)}"
+		email = f"auto-column.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Reference,Mail\n{wrong_value},{email}\n"
+
+		preview = preview_csv_import(email_group.name, csv_content)
+		self.assertEqual(preview["email_column"], 1)
+		self.assertEqual(preview["rows"][0]["email"], email)
+
+		result = add_csv_import(email_group.name, csv_content, email_column=preview["email_column"])
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": email})
+		)
+		self.assertFalse(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": wrong_value})
+		)
+
+	# @dokos
 	def test_csv_preview_returns_pages_with_file_wide_counts(self):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 

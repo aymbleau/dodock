@@ -56,9 +56,12 @@ class EmailGroupMemberSource(Document):
 			if self.source or not (self.reference_doctype and self.reference_name):
 				frappe.throw(_("A generic origin requires a referenced document without a source."))
 		# @dokos
-		elif self.origin_type in ("Import", "Synchronized"):
+		elif self.origin_type == "Import":
+			if self.source or bool(self.reference_doctype) != bool(self.reference_name):
+				frappe.throw(_("An import origin must provide both referenced document fields or neither."))
+		elif self.origin_type == "Synchronized":
 			if self.source or not (self.reference_doctype and self.reference_name):
-				frappe.throw(_("An imported origin requires a referenced document without a source."))
+				frappe.throw(_("A synchronized origin requires a referenced document without a source."))
 		elif self.origin_type == "Legacy":
 			if bool(self.reference_doctype) != bool(self.reference_name):
 				frappe.throw(_("A legacy origin must provide both referenced document fields."))
@@ -66,8 +69,9 @@ class EmailGroupMemberSource(Document):
 				frappe.throw(_("A legacy origin cannot reference a source."))
 
 	def _get_origin_key(self):
-		if self.origin_type == "Manual" and not self.reference_doctype:
-			return "manual"
+		# @dokos
+		if self.origin_type in ("Manual", "Import") and not self.reference_doctype:
+			return self.origin_type.lower()
 		return "|".join(
 			[
 				self.origin_type.lower(),

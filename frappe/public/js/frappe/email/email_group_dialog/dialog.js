@@ -114,7 +114,6 @@ function open_create_list(parent_dialog) {
 				reqd: 1,
 			},
 			{
-				// @dokos: fixed values since Email Group Type / Email Legal Basis became Selects (dokos#721)
 				fieldname: "email_group_type",
 				label: __("Type"),
 				fieldtype: "Select",
@@ -179,7 +178,7 @@ function open_create_contact(row) {
 						},
 					],
 				},
-				true
+				true,
 			)
 			.then((quick_entry) => {
 				const onhide = quick_entry.onhide;

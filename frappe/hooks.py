@@ -368,6 +368,9 @@ setup_wizard_exception = [
 email_group_candidate_refiners = []
 email_group_contact_discovery = {}
 
+# @dokos
+email_group_add_from_sources = []
+
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
 	"frappe.core.doctype.domain_settings.domain_settings.update_domains",

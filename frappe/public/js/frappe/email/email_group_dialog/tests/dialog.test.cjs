@@ -275,6 +275,81 @@ test("common generic addresses are selected by default", async () => {
   assert.deepEqual(vm.checked, ["contact@example.com"]);
 });
 
+// @dokos
+test("bulk source previews select eligible rows and keep the first six visible", async () => {
+  const results = Array.from({ length: 7 }, (_, index) => ({
+    ...candidate(`Contact ${index}`),
+    canonical_email: `person${index}@example.com`,
+    email: `person${index}@example.com`,
+  }));
+  frappe.xcall = async () => ({ results });
+  const vm = component({ preselect_admissible: true, docnames: results.map((row) => row.reference_name) });
+  await vm.load_preview("First list");
+
+  assert.equal(vm.selectable_checked.length, 7);
+  assert.equal(vm.all_candidate_rows.length, 7);
+  assert.equal(vm.visible_candidate_rows.length, 6);
+  vm.show_all_rows = true;
+  assert.equal(vm.visible_candidate_rows.length, 7);
+});
+
+// @dokos
+test("bulk preview summary counts missing contacts and addresses", async () => {
+  frappe.xcall = async () => ({
+    results: [
+      { ...candidate("No Contact", "no_contact"), canonical_email: null },
+      { ...candidate("No Email", "no_email"), canonical_email: null },
+    ],
+  });
+  const vm = component({ preselect_admissible: true });
+  await vm.load_preview("First list");
+
+  assert.match(vm.exclusion_summary, /1 without a contact/);
+  assert.match(vm.exclusion_summary, /1 without an email address/);
+});
+
+// @dokos
+test("select all toggles every admissible email and supports partial selection", async () => {
+	frappe.xcall = async () => ({
+		results: [candidate("One"), { ...candidate("Two"), canonical_email: "two@example.com" }],
+	});
+	const vm = component({ preselect_admissible: true });
+	await vm.load_preview("First list");
+	assert.equal(vm.select_all_checked, true);
+	vm.toggle(vm.candidates[0]);
+	assert.equal(vm.select_all_checked, false);
+	assert.equal(vm.select_all_indeterminate, true);
+	vm.toggle_all(true);
+	assert.deepEqual(vm.checked, ["shared@example.com", "two@example.com"]);
+	assert.equal(vm.select_all_checked, true);
+	vm.toggle_all(false);
+	assert.deepEqual(vm.checked, []);
+	assert.equal(vm.select_all_indeterminate, false);
+});
+
+// @dokos
+test("candidate checkboxes bind their checked state to the selected email list", async () => {
+  const filename = path.join(__dirname, "..", "CandidateRow.vue");
+  const source = await fs.readFile(filename, "utf8");
+
+  assert.match(source, /:checked="checkedEmails\.includes\(email\.canonical_email\)"/);
+  assert.match(source, /@change="\$emit\('toggle', email\)"/);
+  assert.ok(CandidateRow.props.checkedEmails);
+  assert.ok(CandidateRow.props.selectionReadOnly);
+});
+
+// @dokos
+test("radio choices keep native exclusive controls with button styling", async () => {
+  const dialog_source = await fs.readFile(path.join(__dirname, "..", "Dialog.vue"), "utf8");
+  const row_source = await fs.readFile(path.join(__dirname, "..", "CandidateRow.vue"), "utf8");
+
+  assert.match(dialog_source, /type="radio"[\s\S]*?:checked="selection_mode === 'Primary Contact'"/);
+  assert.match(dialog_source, /email-group-dialog__radio-button/);
+  assert.match(row_source, /type="radio"[\s\S]*?:checked="generic_choice\(email\) === 'generic'"/);
+  assert.match(row_source, /email-group-dialog__radio-button/);
+  assert.match(row_source, /\.email-group-dialog__radio-button\.is-selected/);
+});
+
 test("completing a contact preserves the current addition context", () => {
   let context;
   const vm = component({

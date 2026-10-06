@@ -793,6 +793,17 @@ Desk JS class integrity (shadowed methods — the conflict-resolution clobber)
   route froze on the splash, dodock!11482), upstream's TreeView.move_node(node) over
   the @dokos drag-and-drop move_node(node, target), a 2nd Filter.add_condition_help
   and a 2nd copy of DesktopPage.render/render_app_icons/add_icon/setup.
+
+v16 sidebar upgrade (patches.v16_0.sidebar_archive)
+- is_custom() does not count v16's copy of an app's workspace as one the site made.        -> HERE (TestDokosV16SidebarMirrorsAreTheApps)
+  v16's create_workspace_sidebar_for_workspaces wrote such copies with neither `standard`
+  nor `app`. Most of Dodock's own workspaces (Administration, Settings, Tools, Utilities,
+  Blog, ...) shipped no v16 sidebar, so every Dokos site holds 5-15 of them. The port of
+  #43871 (MR !11512) took each one as the site's own: a duplicate custom module, added to
+  the app's dock on every site.
+- convert_custom_sidebars asks the apps-screen hook, and frappe's `# @dokos` tile           -> frappe/tests/test_v16_upgrade.py
+  (frappe.utils.desk.check_app_permission) is open to every desk user, so a sidebar under    (TestCustomSidebars)
+  it is not blocked. The upstream test assumed upstream's System Manager gate.
 """
 
 import inspect
@@ -5360,3 +5371,37 @@ class TestDokosDeskJsNoShadowedMethods(FrappeTestCase):
 		]
 		shadowed = [entry for path in sorted(files) for entry in self.shadowed_methods(path)]
 		self.assertEqual(shadowed, [], "A desk JS method is defined twice; the stale copy wins")
+
+
+class TestDokosV16SidebarMirrorsAreTheApps(FrappeTestCase):
+	"""@dokos: v16's copy of an app's workspace is not a sidebar the site made.
+
+	`create_workspace_sidebar_for_workspaces` wrote a row opening on its own workspace, with
+	neither `standard` nor `app`, for every public workspace that shipped no sidebar.
+	"""
+
+	@staticmethod
+	def row(name: str, link_to: str | None = None) -> frappe._dict:
+		home = frappe._dict(type="Link", link_type="Workspace", link_to=link_to or name, label="Home")
+		return frappe._dict(name=name, standard=0, app=None, rows=[home])
+
+	def test_a_copy_of_a_standard_workspace_is_the_apps(self):
+		from frappe.patches.v16_0.sidebar_archive import is_custom
+
+		workspace = frappe.get_all("Workspace", filters={"standard": 1}, pluck="name", limit=1)
+		if not workspace:
+			self.skipTest("no standard workspace on this site")
+		self.assertFalse(is_custom(self.row(workspace[0])))
+
+	def test_a_copy_of_a_removed_workspace_is_the_apps(self):
+		from frappe.patches.v16_0.sidebar_archive import is_custom
+
+		self.assertFalse(is_custom(self.row("Test Dokos Removed V16 Workspace")))
+
+	def test_a_sidebar_the_site_made_stays_custom(self):
+		from frappe.patches.v16_0.sidebar_archive import is_custom
+
+		with patch.object(frappe.db, "get_value", return_value=0):
+			self.assertTrue(is_custom(self.row("Test Dokos Site Workspace")))
+		# a row that opens on another workspace is the site's arrangement, whatever that one is
+		self.assertTrue(is_custom(self.row("Test Dokos Showroom", link_to="Website")))

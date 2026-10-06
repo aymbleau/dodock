@@ -61,7 +61,26 @@ def site_rows() -> list[frappe._dict]:
 
 def is_custom(row) -> bool:
 	"""Whether the site made this sidebar: v16 set `standard` and `app` on an app's rows."""
-	return not row.standard and not row.app
+	# @dokos: also skip v16's copies of app workspaces, which carry neither flag
+	return not row.standard and not row.app and not mirrors_app_workspace(row)
+
+
+def mirrors_app_workspace(row) -> bool:
+	"""Whether v16 wrote this row as a copy of an app's workspace, not the site.
+
+	@dokos: v16's `create_workspace_sidebar_for_workspaces` copied every public workspace that
+	shipped no sidebar into a row with neither `standard` nor `app`. A row it wrote opens on
+	its own workspace. Most of Dodock's own workspaces (Administration, Settings, Tools,
+	Utilities, Blog, ...) shipped no sidebar, so every Dokos site holds such rows, and taken
+	as the site's own each became a duplicate custom module on the app's dock. A workspace
+	that is standard, or that was removed as an app's orphan, makes the row the app's.
+	"""
+	home = row.rows[0] if row.get("rows") else None
+	if not home or home.link_type != "Workspace" or home.link_to != row.name:
+		return False
+
+	standard = frappe.db.get_value("Workspace", row.name, "standard")
+	return standard is None or bool(standard)
 
 
 def converted_module_of(title: str) -> str | None:

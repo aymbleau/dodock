@@ -830,7 +830,13 @@ class TestCustomSidebars(IntegrationTestCase):
 		archive("V16 Old Base", items, module=cls.HOST)
 		archive(f"{cls.SHOWROOM}-{cls.USER}", items[:1], module=cls.HOST, for_user=cls.USER)
 
-		cls.output = run_conversion()
+		# @dokos: frappe's apps-screen tile is open to every desk user, so stand in upstream's
+		# System Manager gate to see the patch ask the hook
+		with patch(
+			"frappe.utils.desk.check_app_permission",
+			side_effect=lambda: "System Manager" in frappe.get_roles(),
+		):
+			cls.output = run_conversion()
 
 	@classmethod
 	def tearDownClass(cls):
@@ -909,6 +915,11 @@ class TestCustomSidebars(IntegrationTestCase):
 		# under an app icon, shown to whoever the app lets in
 		self.assertIn(self.IN_APP, blocked(self.OTHER_USER))
 		self.assertNotIn(self.IN_APP, blocked(self.SYSTEM_MANAGER))
+		# @dokos: the fork's own gate shows frappe's tile, and what sits under it, to everyone
+		from frappe.patches.v16_0.convert_custom_sidebars import app_permitted
+
+		icon = frappe._dict(app="frappe", label="Administration")
+		self.assertTrue(app_permitted(icon, self.OTHER_USER))
 		# shown to everyone: by an open icon beside a gated one, or by having no icon at all
 		self.assertNotIn(self.OPEN_ICON, blocked(self.OTHER_USER))
 		self.assertNotIn(self.SHOWROOM, blocked(self.OTHER_USER))

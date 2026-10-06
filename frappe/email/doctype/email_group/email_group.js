@@ -706,6 +706,48 @@ function open_csv_import_dialog(frm) {
 	let csvContent = "";
 	let previewed = false;
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
+	const statusLabels = {
+		admissible: __("Ready to add"),
+		imported: __("Imported"),
+		internal_duplicate: __("Repeated in file"),
+		already_member: __("Already in list"),
+		duplicate: __("Already imported"),
+		excluded: __("Excluded"),
+		invalid: __("Invalid"),
+		error: __("Error"),
+	};
+	const renderPreview = (result) => {
+		const summary = Object.entries(result.counts)
+			.filter(([, count]) => count)
+			.map(
+				([status, count]) =>
+					`<span><strong>${count}</strong> ${escape(statusLabels[status] || status)}</span>`,
+			)
+			.join(" · ");
+		const rows = result.rows
+			.map((row) => {
+				const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
+				const label = escape(statusLabels[row.status] || row.status);
+				return `<tr>
+					<td>${row.row}</td>
+					<td>${escape(row.email)}</td>
+					<td>${label}${reason}</td>
+				</tr>`;
+			})
+			.join("");
+		dialog.fields_dict.csv_preview.$wrapper.html(`
+			<div class="email-group-csv-preview">
+				<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
+				<p>${summary || __("No email addresses to import.")}</p>
+				<div class="email-group-dashboard__table-wrap">
+					<table class="table email-group-dashboard__table">
+						<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th></tr></thead>
+						<tbody>${rows}</tbody>
+					</table>
+				</div>
+			</div>
+		`);
+	};
 	const dialog = new frappe.ui.Dialog({
 		title: __("Import from a CSV file"),
 		fields: [
@@ -718,6 +760,13 @@ function open_csv_import_dialog(frm) {
 				fieldtype: "Select",
 				label: __("Email Column"),
 				hidden: 1,
+				change: () => {
+					if (!previewed) return;
+					previewed = false;
+					dialog.fields_dict.csv_preview.$wrapper.empty();
+					dialog.set_primary_action(__("Preview"), dialog.primary_action);
+					dialog.get_primary_btn().prop("disabled", false);
+				},
 			},
 			{
 				fieldname: "csv_preview",
@@ -726,6 +775,35 @@ function open_csv_import_dialog(frm) {
 		],
 		primary_action_label: __("Preview"),
 		primary_action: async () => {
+			const primaryButton = dialog.get_primary_btn();
+			if (previewed) {
+				primaryButton.prop("disabled", true);
+				try {
+					const result = await frappe.xcall(
+						"frappe.email.doctype.email_group.email_group.add_csv_import",
+						{
+							email_group: frm.doc.name,
+							csv_content: csvContent,
+							email_column: Number.parseInt(dialog.get_value("email_column") || "0", 10),
+						},
+					);
+					renderPreview(result);
+					previewed = false;
+					dialog.set_primary_action(__("Done"), () => {
+						dialog.hide();
+						frm.reload_doc();
+					});
+					primaryButton.prop("disabled", false);
+				} catch (error) {
+					frappe.msgprint({
+						message: error.message || __("Unable to import this CSV file."),
+						indicator: "red",
+					});
+					primaryButton.prop("disabled", false);
+				}
+				return;
+			}
+
 			if (!csvContent) {
 				frappe.msgprint(__("Choose a CSV file first."));
 				return;
@@ -737,7 +815,6 @@ function open_csv_import_dialog(frm) {
 				return;
 			}
 
-			const primaryButton = dialog.get_primary_btn();
 			primaryButton.prop("disabled", true);
 			try {
 				const result = await frappe.xcall(
@@ -767,50 +844,13 @@ function open_csv_import_dialog(frm) {
 					return;
 				}
 
-				const statusLabels = {
-					admissible: __("Ready to add"),
-					internal_duplicate: __("Repeated in file"),
-					already_member: __("Already in list"),
-					excluded: __("Excluded"),
-					invalid: __("Invalid"),
-				};
-				const counts = result.counts;
-				const summary = [
-					[__("Ready to add"), counts.admissible],
-					[__("Repeated in file"), counts.internal_duplicate],
-					[__("Already in list"), counts.already_member],
-					[__("Excluded"), counts.excluded],
-					[__("Invalid"), counts.invalid],
-				]
-					.map(([label, count]) => `<span><strong>${count}</strong> ${label}</span>`)
-					.join(" · ");
-				const rows = result.rows
-					.map(
-						(row) => {
-							const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
-							const label = escape(statusLabels[row.status] || row.status);
-							return `<tr>
-								<td>${row.row}</td>
-								<td>${escape(row.email)}</td>
-								<td>${label}${reason}</td>
-							</tr>`;
-						},
-					)
-					.join("");
-				dialog.fields_dict.csv_preview.$wrapper.html(`
-					<div class="email-group-csv-preview">
-						<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
-						<p>${summary}</p>
-						<div class="email-group-dashboard__table-wrap">
-							<table class="table email-group-dashboard__table">
-								<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th></tr></thead>
-								<tbody>${rows}</tbody>
-							</table>
-						</div>
-					</div>
-				`);
+				renderPreview(result);
 				previewed = true;
-				primaryButton.prop("disabled", true);
+				dialog.set_primary_action(
+					__("Add {0} eligible addresses", [result.counts.admissible]),
+					dialog.primary_action,
+				);
+				primaryButton.prop("disabled", !result.counts.admissible);
 			} catch (error) {
 				frappe.msgprint({
 					message: error.message || __("Unable to preview this CSV file."),
@@ -838,6 +878,7 @@ function open_csv_import_dialog(frm) {
 			dialog.set_df_property("email_column", "hidden", 1);
 			dialog.set_df_property("email_column", "options", "");
 			dialog.set_value("email_column", "");
+			dialog.set_primary_action(__("Preview"), dialog.primary_action);
 			dialog.get_primary_btn().prop("disabled", false);
 			if (!file) return;
 			if (!file.name.toLowerCase().endsWith(".csv")) {

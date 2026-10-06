@@ -344,6 +344,43 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 
 
 # @dokos
+@frappe.whitelist()
+def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+	from frappe.email.doctype.email_group.email_group_service import add_members
+
+	preview = preview_csv_import(email_group, csv_content, email_column)
+	if preview["needs_column_selection"]:
+		frappe.throw(_("Choose the column that contains email addresses."))
+
+	candidates = [row for row in preview["rows"] if row["status"] == "admissible"]
+	result = {"results": [], "counts": {"added": 0, "duplicate": 0, "excluded": 0, "error": 0}}
+	if candidates:
+		result = add_members(
+			email_group,
+			[row["email"] for row in candidates],
+			origin={"origin_type": "Import", "active": 1},
+		)
+
+	for row, outcome in zip(candidates, result["results"]):
+		row["status"] = "imported" if outcome["status"] == "added" else outcome["status"]
+		row["reason"] = outcome.get("reason")
+
+	return {
+		"email_column_label": preview["email_column_label"],
+		"counts": {
+			"imported": result["counts"]["added"],
+			"duplicate": result["counts"]["duplicate"],
+			"excluded": preview["counts"]["excluded"] + result["counts"]["excluded"],
+			"invalid": preview["counts"]["invalid"],
+			"internal_duplicate": preview["counts"]["internal_duplicate"],
+			"already_member": preview["counts"]["already_member"],
+			"error": result["counts"]["error"],
+		},
+		"rows": preview["rows"],
+	}
+
+
+# @dokos
 def get_dashboard_origin_type(group, source) -> str:
 	if (
 		source.origin_type == "Legacy"

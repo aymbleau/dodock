@@ -474,8 +474,9 @@ def normalize_email(email: str) -> str:
 
 # @dokos
 def get_origin_key(origin: dict[str, Any]) -> str:
-	if origin.get("origin_type") == "Manual" and not origin.get("reference_doctype"):
-		return "manual"
+	# @dokos
+	if origin.get("origin_type") in ("Manual", "Import") and not origin.get("reference_doctype"):
+		return origin["origin_type"].lower()
 	return "|".join(
 		[
 			(origin.get("origin_type") or "").lower(),

@@ -104,6 +104,61 @@ class TestEmailGroup(IntegrationTestCase):
 			frappe.set_user("Administrator")
 
 	# @dokos
+	def test_csv_import_adds_stable_import_origins_and_respects_oppositions(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+		email_group = make_email_group(f"CSV Import {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		second_email = f"second.{frappe.generate_hash(length=8)}@example.com"
+		excluded_email = f"excluded.{frappe.generate_hash(length=8)}@example.com"
+		create_opposition(excluded_email, scope="List", email_group=email_group.name)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.import.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Import Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		csv_content = (
+			"Email;Name\n"
+			f"{first_email};First\n"
+			f"{first_email.upper()};Repeated\n"
+			f"{second_email};Second\n"
+			f"{excluded_email};Excluded\n"
+			"not-an-email;Invalid\n"
+		)
+
+		with self.set_user(manager.name):
+			first_import = add_csv_import(email_group.name, csv_content)
+			second_import = add_csv_import(email_group.name, csv_content)
+
+		self.assertEqual(first_import["counts"]["imported"], 2)
+		self.assertEqual(first_import["counts"]["internal_duplicate"], 1)
+		self.assertEqual(first_import["counts"]["excluded"], 1)
+		self.assertEqual(first_import["counts"]["invalid"], 1)
+		self.assertEqual(second_import["counts"]["imported"], 0)
+		self.assertEqual(second_import["counts"]["already_member"], 2)
+		self.assertEqual(email_group.membership_mode, "Static")
+		members = frappe.get_all(
+			"Email Group Member",
+			filters={"email_group": email_group.name},
+			fields=["name", "email"],
+		)
+		self.assertEqual({member.email for member in members}, {first_email, second_email})
+		origins = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parent": ["in", [member.name for member in members]], "origin_type": "Import"},
+			fields=["origin_key", "reference_doctype", "reference_name"],
+		)
+		self.assertEqual(len(origins), 2)
+		self.assertEqual({origin.origin_key for origin in origins}, {"import"})
+		self.assertTrue(all(not origin.reference_doctype and not origin.reference_name for origin in origins))
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

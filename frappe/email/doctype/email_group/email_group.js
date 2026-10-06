@@ -213,11 +213,14 @@ function setup_email_group_dashboard(frm, container) {
 					? `<span>${escape(member.contact_label || member.user_label)}</span><small>${member.contact_label ? __("Contact") : __("User")}</small>`
 					: escape("—");
 			const origin = member.sources[0];
+			// @dokos
 			const originTheme = {
 				Dynamic: "violet",
 				Generic: "gray",
+				Import: "cyan",
 				Manual: "blue",
 				Legacy: "amber",
+				Synchronized: "violet",
 			}[origin?.origin_type];
 			const memberLabel =
 				member.contact_label ||
@@ -408,7 +411,7 @@ function setup_email_group_dashboard(frm, container) {
 					fieldname: "origin_type",
 					fieldtype: "Select",
 					label: __("Origin"),
-					options: "\nDynamic\nGeneric\nManual\nLegacy",
+					options: "\nDynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
 				},
 				{
 					fieldname: "relationship",

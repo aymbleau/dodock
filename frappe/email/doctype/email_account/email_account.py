@@ -5,6 +5,7 @@ import email.utils
 import functools
 import imaplib
 import inspect
+import re
 import time
 from datetime import datetime, timedelta
 from poplib import error_proto
@@ -860,6 +861,9 @@ class EmailAccount(Document):
 			if is_a_response_email_subject(communication.subject):
 				return
 
+			if is_an_automatic_email(email.mail):  # @dokos
+				return
+
 			set_incoming_outgoing_accounts(communication)
 
 			unsubscribe_message = (self.send_unsubscribe_message and _("Leave this conversation")) or ""
@@ -1205,9 +1209,26 @@ def set_email_password(email_account: str, password: str):
 
 def is_a_response_email_subject(subject: str):
 	# @dokos
-	# If subject starts with "Re:", it is a response email.
-	# Don't auto reply to these.
-	return subject.startswith("Re:")
+	# If subject starts with "Re:" (or "RE :", "AW:", as French and German clients write it),
+	# it is a response email. Don't auto reply to these.
+	return bool(re.match(r"^\s*(re|aw)\s*:", subject or "", re.IGNORECASE))
+
+
+def is_an_automatic_email(mail) -> bool:
+	# @dokos
+	# RFC 3834: never auto reply to a message that was itself generated automatically
+	# (auto-replies, notifications, mailing lists).
+	if not mail:
+		return False
+
+	auto_submitted = (mail.get("Auto-Submitted") or "").strip().lower()
+	if auto_submitted and auto_submitted != "no":
+		return True
+
+	if (mail.get("Precedence") or "").strip().lower() in ("bulk", "junk", "list"):
+		return True
+
+	return bool(mail.get("List-Id"))
 
 
 def get_automatic_email_link():

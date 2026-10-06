@@ -5,8 +5,8 @@ const VIEW_SWITCHER = ".custom-btn-group.view-switcher button:visible";
 
 const menu_item = (page, label) => page.locator(".es-menu__item", { hasText: label }).first();
 
-// Dodock labels the switcher rows with the SHORT view name — "List", not
-// upstream's "List View" (short_label_map in base_list.js, "feat(ui): Use
+// @dokos: Dodock labels the switcher rows with the SHORT view name — "List", not
+// upstream's "List View" (get_view_label_map in base_list.js, "feat(ui): Use
 // short label in view picker"). Match the label exactly: a substring match on
 // "List" would also catch any future row that merely contains it.
 const view_row = (page, label) =>

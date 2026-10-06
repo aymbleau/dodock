@@ -17,7 +17,7 @@ async function open_list_settings(page, desk) {
 	await expect(page.locator(".modal-dialog:visible")).toContainText(
 		`${DOCTYPE} List View Settings`
 	);
-	// The dialog's contents render ~200 ms before Bootstrap fires `shown.bs.modal`
+	// @dokos: the dialog's contents render ~200 ms before Bootstrap fires `shown.bs.modal`
 	// and pulls focus onto the modal itself. Typing in that window loses keystrokes,
 	// which silently turned "180" into "150180" (clamped to the 400 px cap). Waiting
 	// for the modal to take focus is the observable form of `shown.bs.modal`.

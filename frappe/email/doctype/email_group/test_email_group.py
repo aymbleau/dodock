@@ -25,6 +25,21 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_group_cannot_be_changed_to_legacy(self):
+		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
+		email_group.email_group_type = "Legacy"
+		with self.assertRaises(frappe.ValidationError):
+			email_group.save()
+
+	# @dokos
+	def test_existing_legacy_group_remains_editable(self):
+		email_group = make_email_group(f"_Test Historical Legacy {frappe.generate_hash(length=8)}")
+		frappe.db.set_value("Email Group", email_group.name, "email_group_type", "Legacy")
+		email_group.reload()
+		email_group.title = f"{email_group.title} Updated"
+		email_group.save()
+
+	# @dokos
 	def test_existing_group_can_remain_unqualified_until_migration(self):
 		email_group = make_email_group(f"_Test Historical {frappe.generate_hash(length=8)}")
 		# @dokos
@@ -66,6 +81,32 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 		all_user_emails = eligible_user_emails()
 		self.assertEqual(set(members), set(all_user_emails))
+		member_names = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="name"
+		)
+		origin_rows = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parent": ["in", member_names], "reference_doctype": "User"},
+			fields=["name", "origin_type"],
+		)
+		self.assertEqual({row.origin_type for row in origin_rows}, {"Import"})
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+
+		# @dokos
+		imports = get_dashboard_data(email_group.name, origin_type="Import")
+		self.assertEqual(imports["total"], len(all_user_emails))
+		# @dokos
+		frappe.db.set_value(
+			"Email Group Member Source",
+			{"name": ["in", [row.name for row in origin_rows]]},
+			"origin_type",
+			"Legacy",
+		)
+		self.assertEqual(
+			get_dashboard_data(email_group.name, origin_type="Import")["total"], len(all_user_emails)
+		)
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Synchronized")["total"], 0)
 
 	def test_import_stores_config_for_auto_update(self):  # @dokos
 		"""import_from should persist doctype, filters, and auto_update flag."""
@@ -97,6 +138,41 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 		website_users = eligible_user_emails({"user_type": "Website User"})
 		self.assertEqual(sorted(members), sorted(website_users))
+		member_names = frappe.get_all(
+			"Email Group Member", filters={"email_group": email_group.name}, pluck="name"
+		)
+		origin_rows = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parent": ["in", member_names], "reference_doctype": "User"},
+			fields=["name", "origin_type"],
+		)
+		self.assertEqual({row.origin_type for row in origin_rows}, {"Synchronized"})
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+
+		# @dokos
+		synchronized = get_dashboard_data(email_group.name, origin_type="Synchronized")
+		self.assertEqual(synchronized["total"], len(website_users))
+		self.assertTrue(
+			all(
+				source["origin_type"] == "Synchronized"
+				for member in synchronized["members"]
+				for source in member["sources"]
+				if source["reference_doctype"] == "User"
+			)
+		)
+		# @dokos
+		frappe.db.set_value(
+			"Email Group Member Source",
+			{"name": ["in", [row.name for row in origin_rows]]},
+			"origin_type",
+			"Legacy",
+		)
+		self.assertEqual(
+			get_dashboard_data(email_group.name, origin_type="Synchronized")["total"],
+			len(website_users),
+		)
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Import")["total"], 0)
 
 	def test_auto_update_continues_past_a_broken_group(self):  # @dokos
 		"""One group with an unusable import source must not block the other groups."""

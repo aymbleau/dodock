@@ -21,7 +21,7 @@ class EmailGroupMemberSource(Document):
 		contact: DF.Link | None
 		ended_on: DF.Datetime | None
 		origin_key: DF.Data | None
-		origin_type: DF.Literal["Dynamic", "Generic", "Manual", "Legacy"]
+		origin_type: DF.Literal["Dynamic", "Generic", "Import", "Manual", "Synchronized", "Legacy"]
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
@@ -33,6 +33,9 @@ class EmailGroupMemberSource(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		# @dokos
+		if self.origin_type == "Legacy" and self.is_new():
+			frappe.throw(_("Legacy origins are reserved for existing records."))
 		self._validate_origin()
 		self.origin_key = self._get_origin_key()
 		if not self.active and not self.ended_on:
@@ -52,6 +55,10 @@ class EmailGroupMemberSource(Document):
 		elif self.origin_type == "Generic":
 			if self.source or not (self.reference_doctype and self.reference_name):
 				frappe.throw(_("A generic origin requires a referenced document without a source."))
+		# @dokos
+		elif self.origin_type in ("Import", "Synchronized"):
+			if self.source or not (self.reference_doctype and self.reference_name):
+				frappe.throw(_("An imported origin requires a referenced document without a source."))
 		elif self.origin_type == "Legacy":
 			if bool(self.reference_doctype) != bool(self.reference_name):
 				frappe.throw(_("A legacy origin must provide both referenced document fields."))

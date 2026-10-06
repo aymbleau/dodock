@@ -39,6 +39,12 @@ class EmailGroup(Document):
 
 	# @dokos
 	def validate(self):
+		# @dokos
+		if self.email_group_type == "Legacy":
+			previous = self.get_doc_before_save()
+			if not previous or previous.email_group_type != "Legacy":
+				frappe.throw(_("Legacy mailing lists cannot be created."))
+
 		if self.flags.ignore_mandatory:
 			return
 
@@ -128,10 +134,11 @@ class EmailGroup(Document):
 			if row["status"] in ("admissible", "duplicate")
 		]
 
+		# @dokos
 		result = synchronize_members(
 			self.name,
 			candidates,
-			origin_type="Legacy",
+			origin_type="Synchronized" if self.auto_update else "Import",
 			reference_doctype=self.import_doctype,
 		)
 		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
@@ -197,6 +204,17 @@ GENERIC_EMAIL_PREFIXES = {
 	"serviceclient",
 	"support",
 }
+
+
+# @dokos
+def get_dashboard_origin_type(group, source) -> str:
+	if (
+		source.origin_type == "Legacy"
+		and group.import_doctype
+		and source.reference_doctype == group.import_doctype
+	):
+		return "Synchronized" if group.auto_update else "Import"
+	return source.origin_type
 
 
 # @dokos
@@ -285,7 +303,7 @@ def get_dashboard_data(
 			"canonical_email": member.canonical_email,
 			"sources": [
 				{
-					"origin_type": source.origin_type,
+					"origin_type": get_dashboard_origin_type(group, source),
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
 					"started_on": source.started_on,
@@ -522,7 +540,13 @@ def get_readable_member_sources(email_group: str, member_sources: list) -> dict:
 		elif source.source:
 			readable = source.source in readable_source_names
 		else:
-			readable = group_readable and source.origin_type in ("Manual", "Legacy")
+			# @dokos
+			readable = group_readable and source.origin_type in (
+				"Manual",
+				"Import",
+				"Synchronized",
+				"Legacy",
+			)
 		if readable:
 			result.setdefault(source.parent, []).append(source)
 	return result

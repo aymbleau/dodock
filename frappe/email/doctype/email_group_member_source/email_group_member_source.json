@@ -22,7 +22,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Origin Type",
-   "options": "Dynamic\nGeneric\nManual\nLegacy",
+   "options": "Dynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
    "reqd": 1
   },
   {

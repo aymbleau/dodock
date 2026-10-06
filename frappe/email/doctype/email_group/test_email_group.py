@@ -80,7 +80,7 @@ class TestEmailGroup(IntegrationTestCase):
 		email_group = make_email_group(f"CSV Column {frappe.generate_hash(length=8)}")
 		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
 		second_email = f"second.{frappe.generate_hash(length=8)}@example.com"
-		csv_content = f"Email,Contact Email\n{first_email},{second_email}\n"
+		csv_content = f"Email,Mail\n{first_email},{second_email}\n"
 
 		result = preview_csv_import(email_group.name, csv_content)
 
@@ -90,6 +90,50 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertFalse(selected["needs_column_selection"])
 		self.assertEqual(selected["rows"][0]["email"], second_email)
 		self.assertEqual(selected["counts"]["admissible"], 1)
+
+	# @dokos
+	def test_csv_preview_rejects_empty_malformed_and_header_only_files(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Invalid {frappe.generate_hash(length=8)}")
+		for csv_content in ("", "Email\n\"unterminated", "Email\n"):
+			with self.subTest(csv_content=csv_content):
+				with self.assertRaises(frappe.ValidationError):
+					preview_csv_import(email_group.name, csv_content)
+
+	# @dokos
+	def test_csv_import_requires_column_choice_and_imports_selected_column(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+
+		email_group = make_email_group(f"CSV Selected Column {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		selected_email = f"selected.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Email,Mail\n{first_email},{selected_email}\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.selected.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Selected Column Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			with self.assertRaises(frappe.ValidationError):
+				add_csv_import(email_group.name, csv_content)
+			result = add_csv_import(email_group.name, csv_content, email_column=1)
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		self.assertEqual(result["email_column_label"], "Mail")
+		self.assertEqual(result["rows"][0]["email"], selected_email)
+		self.assertEqual(result["rows"][0]["status"], "imported")
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Member", {"email_group": email_group.name, "email": selected_email}
+			)
+		)
 
 	# @dokos
 	def test_csv_preview_requires_write_permission(self):

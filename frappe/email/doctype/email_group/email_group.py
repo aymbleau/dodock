@@ -241,6 +241,8 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 	headers = [str(value or "").strip() for value in rows[0]]
 	if not any(headers):
 		frappe.throw(_("The CSV file must contain a header row."))
+	if len(rows) < 2:
+		frappe.throw(_("The CSV file does not contain any data rows."))
 
 	# @dokos
 	def normalize_header(value: str) -> str:

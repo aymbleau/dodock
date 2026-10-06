@@ -76,9 +76,15 @@ test.describe("Report View without report permission", () => {
 		await page.goto(`${list_route}/view/list`);
 
 		await page.locator(".custom-btn-group.view-switcher button").click();
-		const menu = page.locator(".es-menu[data-state='open']");
-		await expect(menu).toContainText("Dashboard View");
-		await expect(menu).not.toContainText("Report View");
+		// @dokos: the switcher rows carry the SHORT view name ("Dashboard", not
+		// upstream's "Dashboard View" — get_view_label_map in base_list.js). Match
+		// labels exactly: a substring "Report" check would also hit a saved report.
+		const view_label = (label) =>
+			page
+				.locator(".es-menu[data-state='open'] .es-menu__label")
+				.filter({ hasText: new RegExp(`^${label}$`) });
+		await expect(view_label("Dashboard")).toHaveCount(1);
+		await expect(view_label("Report")).toHaveCount(0);
 		await page.keyboard.press("Escape");
 
 		await page.goto(`${list_route}/view/report`);

@@ -1597,17 +1597,22 @@ frappe.views.view_icon_map = {
 	Tree: "list-tree",
 };
 
+// @dokos: the switcher shows the SHORT view name ("List", not upstream's
+// "List View"), origin "feat(ui): Use short label in view picker". The #42189
+// port replaced the fork's short_label_map with this shared map and dropped the
+// short names; playwright/tests/list_saved_layouts.spec.js matches on them.
 frappe.views.get_view_label_map = () => ({
-	List: __("List View"),
-	Report: __("Report View"),
-	Dashboard: __("Dashboard View"),
-	Gantt: __("Gantt View"),
-	Kanban: __("Kanban View"),
-	Calendar: __("Calendar View"),
-	Image: __("Image View"),
-	Inbox: __("Inbox View"),
-	Tree: __("Tree View"),
-	Map: __("Map View"),
+	List: __("List"),
+	Report: __("Report"),
+	Dashboard: __("Dashboard"),
+	Gantt: __("Gantt"),
+	Kanban: __("Kanban"),
+	Calendar: __("Calendar"),
+	Image: __("Image"),
+	Inbox: __("Inbox"),
+	Tree: __("Tree"),
+	Map: __("Map"),
+	Planning: __("Planning"),
 });
 
 // utility function to validate view modes

@@ -1442,6 +1442,18 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   `__("Select {0}", [__(view)])` — the fork header has no room for the verb. #41261 moved       GroupPlaceholder)
   the method into a "legacy API" block at the bottom of the file and, while relocating it,
   re-pasted the upstream form and dropped the `// @dokos` marker.
+- The switcher labels each view with its SHORT name ("List", "Kanban", not upstream's      -> HERE (TestDokosViewSwitcher
+  "List View"), origin "feat(ui): Use short label in view picker". The #42189 port (tree      ShortLabels)
+  view UI) moved the labels into the shared frappe.views.get_view_label_map() and dropped      + inline // @dokos in
+  the fork's short_label_map (Mode A). Nothing crashed: list_saved_layouts and kanban           base_list.js and the
+  went red on develop, matching ^List$ / ^Kanban$, and were taken for a broken baseline.       saved-layouts, kanban
+  The #43828 port (!11460) then took upstream's whole list_saved_layouts.spec.js and            and report_view specs
+  dropped the fork's view_row() helper. Restored the short labels (Planning included),
+  re-tagged, and adapted report_view.spec.js to the exact short labels.
+- playwright/tests/list_view_column_width.spec.js waits for the settings modal to take     -> HERE (TestDokosListColumn
+  focus before typing, and checks the input value (lost keystrokes turned "180" into           WidthSpecFocusWait)
+  "150180"). The #43828 port (!11460) took upstream's whole file and dropped both
+  (Mode A, on a test file). Restored and tagged.
 - Not guarded: the dodock SCSS rules keying off `.view-actions` (list.scss dropdown-menu
   icon alignment, page.scss flex) are now dead — #41261 removed the `.view-actions` wrapper
   that base_list.js used to insert and appends the switcher straight into `.custom-actions`
@@ -1756,6 +1768,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
+                          TestDokosViewSwitcherShortLabels,
+                          TestDokosListColumnWidthSpecFocusWait,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
                           TestDokosOnboardingStepLanguage
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
@@ -1902,6 +1916,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosLaunchpadDesktopIconTemplate,
 	TestDokosLinkFiltersListMerge,
 	TestDokosLinkTargetDocTypeIcons,
+	TestDokosListColumnWidthSpecFocusWait,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
@@ -1918,6 +1933,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosViewSelectGroupPlaceholder,
 	TestDokosViewSwitcherCustomViews,
 	TestDokosViewSwitcherPlanningView,
+	TestDokosViewSwitcherShortLabels,
 	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
@@ -2114,6 +2130,7 @@ __all__ = [
 	"TestDokosLinkFiltersListMerge",
 	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
+	"TestDokosListColumnWidthSpecFocusWait",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",
@@ -2169,6 +2186,7 @@ __all__ = [
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
+	"TestDokosViewSwitcherShortLabels",
 	"TestDokosWebFormFooterText",
 	"TestDokosWebFormTableMultiSelectLinkFilters",
 	"TestDokosWebFormValidateHookDispatch",

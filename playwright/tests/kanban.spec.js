@@ -11,8 +11,8 @@ const is_post_to = (method) => (res) =>
 
 const menu_item = (page, label) => page.locator(".es-menu__item", { hasText: label }).first();
 
-// Dodock labels the switcher rows with the SHORT view name — "Kanban", not
-// upstream's "Kanban View" (short_label_map in base_list.js, "feat(ui): Use
+// @dokos: Dodock labels the switcher rows with the SHORT view name — "Kanban", not
+// upstream's "Kanban View" (get_view_label_map in base_list.js, "feat(ui): Use
 // short label in view picker"). Match the label exactly so a board row that
 // merely contains the view name ("ToDo Kanban") can't be picked up instead.
 // The boards load async at hover — the rows appear once the fetch lands.

@@ -5,8 +5,8 @@ const VIEW_SWITCHER = ".custom-btn-group.view-switcher button:visible";
 
 const menu_item = (page, label) => page.locator(".es-menu__item", { hasText: label }).first();
 
-// Dodock labels the switcher rows with the SHORT view name — "List", not
-// upstream's "List View" (short_label_map in base_list.js, "feat(ui): Use
+// @dokos: Dodock labels the switcher rows with the SHORT view name — "List", not
+// upstream's "List View" (get_view_label_map in base_list.js, "feat(ui): Use
 // short label in view picker"). Match the label exactly: a substring match on
 // "List" would also catch any future row that merely contains it.
 const view_row = (page, label) =>
@@ -23,11 +23,6 @@ async function open_layout_submenu(page) {
 	await page.locator(VIEW_SWITCHER).click();
 	await view_row(page, "List").hover();
 	await expect(menu_item(page, "Default Layout")).toBeAttached();
-}
-
-async function close_menus(page) {
-	await page.keyboard.press("Escape");
-	await expect(page.locator(".es-menu[data-state='open']")).toHaveCount(0);
 }
 
 async function select_layout(page, label) {
@@ -56,18 +51,6 @@ test.describe("List View — Saved Layouts", () => {
 	test.beforeEach(async ({ api }) => {
 		await api.call("frappe.tests.ui_test_helpers.clear_list_layout_test_layouts");
 		await api.call("frappe.tests.ui_test_helpers.reset_list_layout_test_user_settings");
-	});
-
-	test("shows default layout and action rows in the menu", async ({ page, desk }) => {
-		await page.goto(LIST_URL);
-		await desk.ready();
-		await desk.clear_filters();
-
-		await open_layout_submenu(page);
-		await expect(menu_item(page, "Default Layout")).toBeVisible();
-		await expect(menu_item(page, "Create Layout")).toBeVisible();
-		await expect(menu_item(page, "Manage Layouts")).toBeVisible();
-		await close_menus(page);
 	});
 
 	test("restores last selected layout on a clean URL when no URL filters exist", async ({

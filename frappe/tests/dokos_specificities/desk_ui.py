@@ -525,6 +525,89 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 			)
 
 
+class TestDokosViewSwitcherShortLabels(FrappeTestCase):
+	"""@dokos: the view switcher shows the SHORT view name ("List", not "List View").
+
+	Origin "feat(ui): Use short label in view picker". It used to be a ``short_label_map``
+	inside ``BaseList.setup_view_menu()``. The #42189 port (tree view UI) moved the labels
+	into the shared ``frappe.views.get_view_label_map()`` and dropped the short names
+	without trace, so the saved-layouts and kanban specs, which match ``^List$`` and
+	``^Kanban$``, went red on develop and were taken for a broken baseline. The #43828 port
+	(!11460) then took upstream's whole ``list_saved_layouts.spec.js``, which matches
+	"List View" and drops the fork's ``view_row`` helper. This guard checks the short
+	labels and the specs that exercise them.
+	"""
+
+	def _base_list_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/base_list.js"
+		return path.read_text(encoding="utf-8")
+
+	def _spec(self, name):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests" / name
+		return path.read_text(encoding="utf-8")
+
+	def test_label_map_uses_short_names(self):
+		source = self._base_list_js()
+		match = re.search(
+			r"// @dokos[^\n]*\n(?://[^\n]*\n)*frappe\.views\.get_view_label_map = \(\) => \(\{(.*?)\}\);",
+			source,
+			re.S,
+		)
+		self.assertTrue(
+			match,
+			"@dokos: frappe.views.get_view_label_map() is gone or lost its @dokos marker.",
+		)
+		body = match.group(1)
+		for view in ("List", "Report", "Kanban", "Calendar", "Planning"):
+			self.assertIn(
+				f'{view}: __("{view}")',
+				body,
+				f"@dokos: the view switcher no longer labels {view} with its short name "
+				f'(upstream\'s __("{view} View") came back, as in the #42189 port).',
+			)
+		self.assertNotIn(' View")', body, "@dokos: a long '<X> View' label came back.")
+
+	def test_specs_match_short_labels(self):
+		layouts = self._spec("list_saved_layouts.spec.js")
+		self.assertTrue(
+			'view_row(page, "List").hover()' in layouts,
+			"@dokos: list_saved_layouts.spec.js no longer opens the 'List' row through "
+			"view_row(). The #43828 port did this by taking upstream's whole file.",
+		)
+		self.assertFalse(
+			'menu_item(page, "List View")' in layouts,
+			"@dokos: list_saved_layouts.spec.js matches upstream's 'List View' label again.",
+		)
+		self.assertTrue(
+			"/^Kanban$/" in self._spec("kanban.spec.js"),
+			"@dokos: kanban.spec.js no longer matches the short 'Kanban' row label.",
+		)
+
+
+class TestDokosListColumnWidthSpecFocusWait(FrappeTestCase):
+	"""@dokos: the column-width spec waits for the settings modal to take focus.
+
+	The List Settings dialog renders before Bootstrap fires ``shown.bs.modal`` and moves
+	focus onto the modal. Keystrokes typed in that window are lost, which turned "180"
+	into "150180". The fork waits for the focus and checks the input value before and
+	after typing. The #43828 port (!11460) took upstream's whole
+	``list_view_column_width.spec.js`` and dropped both, bringing the flake back.
+	"""
+
+	def test_focus_wait_present(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/list_view_column_width.spec.js"
+		spec = path.read_text(encoding="utf-8")
+		self.assertTrue(
+			'document.activeElement?.classList.contains("modal")' in spec,
+			"@dokos: list_view_column_width.spec.js no longer waits for the modal to take "
+			"focus before typing (lost keystrokes, '150180').",
+		)
+		self.assertTrue(
+			'await expect(width_input).toHaveValue("180");' in spec,
+			"@dokos: list_view_column_width.spec.js no longer checks the typed width.",
+		)
+
+
 class TestDokosViewSwitcherPlanningView(FrappeTestCase):
 	"""@dokos: the Planning view row is gated on ``meta.get_views_of_doctype``.
 

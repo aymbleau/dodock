@@ -2,63 +2,37 @@ frappe.desktop_utils = {};
 frappe.desktop_grids = [];
 frappe.desktop_icons_objects = [];
 
+// @dokos: the same rule as get_route() in desktop_icons.bundle.js. The launcher used to resolve
+// icons through the sidebar payload keyed by lowercased workspace title, which boot no longer
+// sends: it was replaced by the module-keyed `frappe.boot.module_sidebars`.
 function get_route(desktop_icon) {
 	let route;
 	if (!desktop_icon) return;
-	let item = {};
 	if (desktop_icon.link_type == "External" && desktop_icon.link) {
 		route = window.location.origin + desktop_icon.link;
-	} else {
-		let sidebar = frappe.boot.workspace_sidebar_item[desktop_icon.label.toLowerCase()];
-		if (desktop_icon.link_type == "Workspace Sidebar" && sidebar) {
-			let first_link = sidebar.items.find((i) => i.type == "Link");
-			if (first_link) {
-				if (first_link.link_type === "Report") {
-					let args = {
-						type: first_link.link_type,
-						name: first_link.link_to,
-					};
-
-					if (first_link.report || !frappe.app.sidebar.editor.edit_mode) {
-						args.is_query_report =
-							first_link.report.report_type === "Query Report" ||
-							first_link.report.report_type == "Script Report";
-						args.report_ref_doctype = first_link.report.ref_doctype;
-					}
-
-					route = frappe.utils.generate_route(args);
-				} else if (first_link.link_type == "Workspace") {
-					let workspaces = frappe.workspaces[frappe.router.slug(first_link.link_to)];
-					if (workspaces) {
-						if (workspaces.public) {
-							route = "/desk/" + frappe.router.slug(first_link.link_to);
-						} else {
-							route = "/desk/private/" + frappe.router.slug(workspaces.title);
-						}
-					}
-
-					if (first_link.route) {
-						route = first_link.route;
-					}
-				} else if (first_link.link_type === "URL") {
-					route = first_link.url;
-				} else if (first_link.link_type == "Page" && first_link.route_options) {
-					route = frappe.utils.generate_route({
-						type: first_link.link_type,
-						name: first_link.link_to,
-						route_options: JSON.parse(first_link.route_options),
-					});
-				} else {
-					route = frappe.utils.generate_route({
-						type: first_link.link_type,
-						name: first_link.link_to,
-						tab: first_link.tab,
-					});
-				}
-			}
+		if (desktop_icon.link.startsWith("http")) {
+			route = desktop_icon.link;
 		}
+	} else if (desktop_icon.link_type == "Workspace Sidebar") {
+		let sidebar = frappe.utils.sidebar_for_module(desktop_icon.module || desktop_icon.label);
+		if (sidebar) route = frappe.app.sidebar?.module_landing_route(sidebar.name);
 	}
 	return route;
+}
+
+// @dokos: the app tiles of the Apps screen, as DesktopPage.render_app_icons() builds them in
+// frappe/desk/page/desktop/desktop.js. That page script is only loaded on /desk, so it cannot be
+// called from here: keep the two in step.
+function get_apps_screen_icons() {
+	return (frappe.boot.app_data || [])
+		.filter((app) => app.on_apps_screen)
+		.sort((a, b) => (a.sequence_id ?? 100) - (b.sequence_id ?? 100))
+		.map((app) => ({
+			label: app.app_title,
+			logo_url: app.app_logo_url,
+			desk_route: app.desk_route,
+			route: frappe.app.sidebar?.app_landing_route(app) || app.app_route || "/desk",
+		}));
 }
 
 export class DesktopLauncher {
@@ -70,15 +44,16 @@ export class DesktopLauncher {
 	}
 
 	ensure_desktop_icons() {
-		// Ensure frappe.boot.desktop_icons exists
+		// Boot sends the Desktop Icon rows only in "Desktop Icons" mode (see is_desktop_icons_page)
 		if (!frappe.boot.desktop_icons) {
 			frappe.boot.desktop_icons = [];
-			console.warn("frappe.boot.desktop_icons not found, using empty array");
 		}
-		if (!frappe.boot.workspace_sidebar_item) {
-			frappe.boot.workspace_sidebar_item = {};
-			console.warn("frappe.boot.workspace_sidebar_item not found, using empty object");
-		}
+	}
+
+	// @dokos: the launcher shows what /desk shows. Desktop Settings -> Desktop Page picks the
+	// Desktop Icon grid or the app tiles of the Apps screen, the default.
+	shows_desktop_icons() {
+		return frappe.boot.desktop_page === "Desktop Icons";
 	}
 
 	update() {
@@ -88,6 +63,10 @@ export class DesktopLauncher {
 
 	prepare() {
 		this.apps_icons = [];
+		if (!this.shows_desktop_icons()) {
+			this.apps_icons = get_apps_screen_icons();
+			return;
+		}
 
 		const icon_map = {};
 		frappe.desktop_icons = frappe.boot.desktop_icons;
@@ -139,6 +118,8 @@ export class DesktopLauncher {
 			wrapper: this.container,
 			icons_data: this.apps_icons,
 			desktop_page: this,
+			// the Apps screen orders apps by their hook's sequence_id
+			keep_order: !this.shows_desktop_icons(),
 		});
 	}
 }
@@ -160,9 +141,11 @@ class DesktopIconGrid {
 	}
 
 	prepare() {
-		this.icons_data = this.icons_data.sort((a, b) => {
-			return __(a.label).localeCompare(__(b.label)); // @dokos: only sort by label not by idx
-		});
+		if (!this.keep_order) {
+			this.icons_data = this.icons_data.sort((a, b) => {
+				return __(a.label).localeCompare(__(b.label)); // @dokos: only sort by label not by idx
+			});
+		}
 
 		const page_size = 24; // 6x4 grid
 		this.total_pages = Math.ceil(this.icons_data.length / page_size) || 1;
@@ -323,8 +306,8 @@ class DesktopIcon {
 		this.icon_type = this.icon_data.icon_type;
 		this.icon_data.in_folder = true;
 		this.link_type = this.icon_data.link_type;
-		if (this.icon_type != "Folder" && !this.icon_data.sidebar) {
-			this.icon_route = get_route(this.icon_data);
+		if (this.icon_type != "Folder") {
+			this.icon_route = this.icon_data.route || get_route(this.icon_data);
 		}
 		if (this.icon_data.child_icons) {
 			this.child_icons = this.get_child_icons_data();
@@ -345,10 +328,6 @@ class DesktopIcon {
 	}
 
 	validate_icon() {
-		if (this.icon_data.label == "My Workspaces") {
-			if (frappe.boot.workspace_sidebar_item["my workspaces"].items.length == 0)
-				return false;
-		}
 		if (this.icon_type == "Folder") {
 			if (this.icon_data.child_icons.length == 0) return false;
 		}
@@ -391,24 +370,16 @@ class DesktopIcon {
 			// Remove href to prevent navigation
 			this.icon.removeAttr("href");
 			this.icon.css("cursor", "pointer");
-		} else {
-			this.icon.attr("href", this.icon_route);
-		}
-		if (this.icon_data.sidebar) {
-			const me = this;
-			this.icon.on("click", function (e) {
-				if (me.icon_data.sidebar == "My Workspaces") {
-					e.preventDefault();
-					let sidebar_name = me.icon_data.sidebar.toLowerCase();
-					if (frappe.boot.workspace_sidebar_item[sidebar_name].items.length == 0) {
-						frappe.toast("No Private Workspaces for user");
-					} else {
-						let workspace_name =
-							frappe.boot.workspace_sidebar_item[sidebar_name].items[0]["link_to"];
-						frappe.set_route("Workspaces", "private", workspace_name);
-					}
-				}
-			});
+		} else if (this.icon_route) {
+			// @dokos: the tile is a <div> whose logo and title are the links, as on /desk
+			// (DesktopPage.add_icon). An href on the tile itself leads nowhere.
+			const $links = this.icon.find(".icon-link, .icon-title");
+			$links.attr("href", this.icon_route);
+			if (this.icon_route.startsWith("http")) {
+				$links.attr("target", "_blank");
+			}
+			// the router handles the click; the launcher must not stay open over the new page
+			this.icon.find("a").on("click", () => frappe.desktop_launcher?.hide());
 		}
 	}
 

@@ -1180,6 +1180,39 @@ class TestDokosLaunchpadDesktopIconTemplate(FrappeTestCase):
 		)
 
 
+class TestDokosLaunchpadMirrorsTheAppsScreen(FrappeTestCase):
+	"""@dokos: the launchpad shows what /desk shows, from data boot still sends.
+
+	The version-16-polished port changed boot under the launchpad: ``desktop_icons`` is sent
+	only when Desktop Settings -> Desktop Page is "Desktop Icons", and
+	``workspace_sidebar_item`` was replaced by ``module_sidebars``. The launchpad kept reading
+	both, so in the default "Apps" mode it opened as an empty dialog and its icons had no route.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/desktop/desktop.js"
+		cls.launchpad = path.read_text(encoding="utf-8")
+
+	def test_launchpad_follows_the_desktop_page_setting(self):
+		self.assertIn('frappe.boot.desktop_page === "Desktop Icons"', self.launchpad)
+		self.assertIn(
+			"frappe.boot.app_data",
+			self.launchpad,
+			"@dokos: in Apps mode the launchpad must draw the Apps screen tiles from "
+			"frappe.boot.app_data; boot sends no desktop_icons in that mode.",
+		)
+
+	def test_launchpad_reads_no_removed_boot_key(self):
+		self.assertNotIn(
+			"frappe.boot.workspace_sidebar_item",
+			self.launchpad,
+			"@dokos: boot no longer sends workspace_sidebar_item; resolve icon routes through "
+			"frappe.utils.sidebar_for_module and module_landing_route, as desktop_icons.bundle.js does.",
+		)
+
+
 class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 	"""@dokos: form-sidebar uploads go to the configurable attachments folder.
 

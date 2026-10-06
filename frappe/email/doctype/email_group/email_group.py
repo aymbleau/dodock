@@ -215,11 +215,46 @@ GENERIC_EMAIL_PREFIXES = {
 # @dokos
 CSV_IMPORT_BACKGROUND_THRESHOLD = 1000
 CSV_IMPORT_BATCH_SIZE = 100
+CSV_EMAIL_HEADERS = {
+	"email",
+	"mail",
+	"courriel",
+	"emailaddress",
+	"adresseemail",
+	"adressemail",
+	"adressecourriel",
+	"adresseeemail",
+}
 
 
 # @dokos
 @frappe.whitelist()
-def preview_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+def preview_csv_import(
+	email_group: str,
+	csv_content: str,
+	email_column: int | str | None = None,
+	start: int = 0,
+	page_length: int = 50,
+):
+	return _build_csv_import_preview(
+		email_group,
+		csv_content,
+		email_column,
+		start=start,
+		page_length=page_length,
+	)
+
+
+# @dokos
+def _build_csv_import_preview(
+	email_group: str,
+	csv_content: str,
+	email_column: int | str | None = None,
+	*,
+	start: int = 0,
+	page_length: int = 50,
+	include_all_rows: bool = False,
+):
 	from frappe.email.doctype.email_group.email_group_service import (
 		get_exclusion,
 		get_member,
@@ -228,6 +263,8 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 	)
 
 	group = get_writable_group(email_group)
+	start = max(int(start or 0), 0)
+	page_length = min(max(int(page_length or 50), 1), 100)
 	if not isinstance(csv_content, str) or not csv_content.strip():
 		frappe.throw(_("The CSV file is empty."))
 
@@ -250,26 +287,12 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 	if len(rows) < 2:
 		frappe.throw(_("The CSV file does not contain any data rows."))
 
-	# @dokos
-	def normalize_header(value: str) -> str:
-		return "".join(character for character in value.casefold() if character.isalnum())
-
-	email_headers = {
-		"email",
-		"mail",
-		"courriel",
-		"emailaddress",
-		"adresseemail",
-		"adressemail",
-		"adressecourriel",
-		"adresseeemail",
-	}
 	choices = [
 		{"value": index, "label": header or _("Column {0}").format(index + 1)}
 		for index, header in enumerate(headers)
 	]
 	detected = [
-		index for index, header in enumerate(headers) if normalize_header(header) in email_headers
+		index for index, header in enumerate(headers) if _normalize_csv_header(header) in CSV_EMAIL_HEADERS
 	]
 
 	if email_column in (None, ""):
@@ -280,6 +303,7 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 				"needs_column_selection": True,
 				"columns": choices,
 				"suggested_columns": detected,
+				"background_threshold": CSV_IMPORT_BACKGROUND_THRESHOLD,
 			}
 	else:
 		try:
@@ -292,6 +316,7 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 	counts = Counter()
 	results = []
 	seen = set()
+	total_rows = 0
 	for row_number, row in enumerate(rows[1:], start=2):
 		if not any(str(value or "").strip() for value in row):
 			continue
@@ -332,13 +357,18 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 						)
 
 		counts[result["status"]] += 1
-		results.append(result)
+		if include_all_rows or start <= total_rows < start + page_length:
+			results.append(result)
+		total_rows += 1
 
 	return {
 		"needs_column_selection": False,
 		"email_column": column,
 		"email_column_label": headers[column] or _("Column {0}").format(column + 1),
 		"background_threshold": CSV_IMPORT_BACKGROUND_THRESHOLD,
+		"start": start,
+		"page_length": page_length,
+		"total_rows": total_rows,
 		"counts": {
 			"admissible": counts["admissible"],
 			"internal_duplicate": counts["internal_duplicate"],
@@ -355,7 +385,7 @@ def preview_csv_import(email_group: str, csv_content: str, email_column: int | s
 def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
 	from frappe.email.doctype.email_group.email_group_service import add_members
 
-	preview = preview_csv_import(email_group, csv_content, email_column)
+	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
 
@@ -394,11 +424,11 @@ def queue_csv_import(email_group: str, csv_content: str, email_column: int | str
 	from frappe.utils.task_queue import enqueue_task
 
 	group = get_writable_group(email_group)
-	preview = preview_csv_import(email_group, csv_content, email_column)
-	if preview["needs_column_selection"]:
+	metadata = _get_csv_import_metadata(csv_content, email_column)
+	if metadata["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
 
-	if len(preview["rows"]) < CSV_IMPORT_BACKGROUND_THRESHOLD:
+	if metadata["total_rows"] < CSV_IMPORT_BACKGROUND_THRESHOLD:
 		return {"queued": False, "result": add_csv_import(email_group, csv_content, email_column)}
 
 	source_file = frappe.get_doc(
@@ -422,9 +452,51 @@ def queue_csv_import(email_group: str, csv_content: str, email_column: int | str
 		allow_user_retry=False,
 		email_group=group.name,
 		source_file_name=source_file.name,
-		email_column=preview["email_column"],
+		email_column=metadata["email_column"],
 	)
 	return {"queued": True, "task_id": task.task_id, "task_name": task.task_name}
+
+
+# @dokos
+def _get_csv_import_metadata(csv_content: str, email_column: int | str | None) -> dict:
+	if not isinstance(csv_content, str) or not csv_content.strip():
+		frappe.throw(_("The CSV file is empty."))
+	content = csv_content.lstrip("\ufeff")
+	try:
+		delimiter = csv.Sniffer().sniff(content[:8192], delimiters=",;").delimiter
+	except csv.Error:
+		delimiter = ","
+	reader = csv.reader(StringIO(content), delimiter=delimiter, strict=True)
+	try:
+		headers = [str(value or "").strip() for value in next(reader)]
+		if not any(headers):
+			frappe.throw(_("The CSV file must contain a header row."))
+		detected = [
+			index
+			for index, header in enumerate(headers)
+			if _normalize_csv_header(header) in CSV_EMAIL_HEADERS
+		]
+		if email_column in (None, ""):
+			if len(detected) != 1:
+				return {"needs_column_selection": True}
+			column = detected[0]
+		else:
+			column = int(email_column)
+			if column < 0 or column >= len(headers):
+				frappe.throw(_("Choose a valid email column."))
+		total_rows = sum(1 for row in reader if any(str(value or "").strip() for value in row))
+	except StopIteration:
+		frappe.throw(_("The CSV file must contain a header row."))
+	except (csv.Error, TypeError, ValueError):
+		frappe.throw(_("The CSV file could not be read."))
+	if not total_rows:
+		frappe.throw(_("The CSV file does not contain any data rows."))
+	return {"needs_column_selection": False, "email_column": column, "total_rows": total_rows}
+
+
+# @dokos
+def _normalize_csv_header(value: str) -> str:
+	return "".join(character for character in value.casefold() if character.isalnum())
 
 
 # @dokos
@@ -469,7 +541,9 @@ def process_csv_import_task(email_group: str, source_file_name: str, email_colum
 		frappe.throw(_("The CSV file is not attached to this mailing list."))
 	content = source_file.get_content()
 	csv_content = content.decode("utf-8-sig") if isinstance(content, bytes) else content.lstrip("\ufeff")
-	preview = preview_csv_import(group.name, csv_content, email_column)
+	preview = _build_csv_import_preview(
+		group.name, csv_content, email_column, include_all_rows=True
+	)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
 
@@ -575,6 +649,29 @@ def resume_csv_import_task(task_id: str):
 		**arguments,
 	)
 	return task.task_id
+
+
+# @dokos
+@frappe.whitelist()
+def get_csv_import_report(task_id: str, start: int = 0, page_length: int = 50):
+	task = frappe.get_doc("Background Task", {"task_id": task_id})
+	if task.method != "frappe.email.doctype.email_group.email_group.process_csv_import_task":
+		frappe.throw(_("This task is not a CSV import task."))
+	frappe.has_permission("Email Group", "read", doc=task.ref_docname, throw=True)
+
+	result = frappe.parse_json(task.result) if task.result else {}
+	rows = result.get("rows", [])
+	start = max(int(start or 0), 0)
+	page_length = min(max(int(page_length or 50), 1), 100)
+	return {
+		"status": task.status,
+		"email_column_label": result.get("email_column_label"),
+		"counts": result.get("counts", {}),
+		"rows": rows[start : start + page_length],
+		"start": start,
+		"page_length": page_length,
+		"total_rows": len(rows),
+	}
 
 
 # @dokos

@@ -92,6 +92,28 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(selected["counts"]["admissible"], 1)
 
 	# @dokos
+	def test_csv_preview_returns_pages_with_file_wide_counts(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Pages {frappe.generate_hash(length=8)}")
+		emails = [f"page.{frappe.generate_hash(length=8)}@example.com" for _ in range(53)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+
+		first_page = preview_csv_import(email_group.name, csv_content, page_length=20)
+		second_page = preview_csv_import(email_group.name, csv_content, start=20, page_length=20)
+		last_page = preview_csv_import(email_group.name, csv_content, start=40, page_length=20)
+
+		self.assertEqual(first_page["total_rows"], len(emails))
+		self.assertEqual(first_page["counts"]["admissible"], len(emails))
+		self.assertEqual(len(first_page["rows"]), 20)
+		self.assertEqual(len(second_page["rows"]), 20)
+		self.assertEqual(len(last_page["rows"]), 13)
+		self.assertEqual(
+			[row["email"] for page in (first_page, second_page, last_page) for row in page["rows"]],
+			emails,
+		)
+
+	# @dokos
 	def test_csv_preview_rejects_empty_malformed_and_header_only_files(self):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 
@@ -243,6 +265,7 @@ class TestEmailGroup(IntegrationTestCase):
 	def test_large_csv_import_runs_in_a_background_task(self):
 		from frappe.email.doctype.email_group import email_group as email_group_module
 		from frappe.email.doctype.email_group.email_group import (
+			get_csv_import_report,
 			process_csv_import_task,
 			queue_csv_import,
 			resume_csv_import_task,
@@ -324,6 +347,9 @@ class TestEmailGroup(IntegrationTestCase):
 			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
 		)
 		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
+		report_page = get_csv_import_report(task.task_id, start=1, page_length=1)
+		self.assertEqual(report_page["total_rows"], 3)
+		self.assertEqual(report_page["rows"][0]["email"], emails[1])
 		self.assertEqual(
 			set(
 				frappe.get_all(

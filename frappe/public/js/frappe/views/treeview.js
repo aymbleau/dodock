@@ -572,7 +572,7 @@ frappe.views.TreeView = class TreeView {
 					return !node.is_root && me.can_write;
 				},
 				click: function (node) {
-					me.move_node(node);
+					me.move_node_dialog(node);
 				},
 			},
 			{
@@ -657,7 +657,9 @@ frappe.views.TreeView = class TreeView {
 			return toolbar;
 		}
 	}
-	move_node(node) {
+	// upstream's click-driven "Move to..." reparent dialog (#42189). Distinct
+	// from @dokos move_node(node, target) above, which handles drag-and-drop.
+	move_node_dialog(node) {
 		var me = this;
 
 		// pull the whole server-filtered tree (same get_children + filters the

@@ -236,6 +236,15 @@
    "label": "Module Onboarding",
    "mandatory_depends_on": "eval:doc.action == \"Complete Onboarding\";",
    "options": "Module Onboarding"
+  },
+  {
+   "default": "en",
+   "fieldname": "language",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Language",
+   "options": "Language",
+   "reqd": 1
   }
  ],
  "icon": "footprints",

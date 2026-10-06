@@ -26,7 +26,10 @@ test.describe("Grid Configuration", () => {
 	test("Set user wise grid settings", async ({ page }) => {
 		await page.getByRole("tab", { name: "Navbar", exact: true }).click();
 		const table = page.locator('.frappe-control[data-fieldname="top_bar_items"]');
-		await table.locator(".icon-sm").click();
+		// @dokos: `.icon-sm` matches several icons in a Dodock grid; the column-configure
+		// button is the only `.grid-static-col.pointer` (see add_column_configure_button
+		// in frappe/public/js/frappe/form/grid_row.js).
+		await table.locator(".grid-static-col.pointer").click();
 		const modal = page.locator('.frappe-control[data-fieldname="fields_html"]');
 		await modal.locator(".add-new-fields").click();
 		await page.locator('[type="checkbox"][data-unit="right"]').check();

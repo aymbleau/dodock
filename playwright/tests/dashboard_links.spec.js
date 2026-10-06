@@ -71,7 +71,9 @@ test.describe("Dashboard links", () => {
 		await page.goto(`/desk/user/${TEST_USER}`);
 
 		await desk.select_form_tab("Connections");
-		await expect(page.locator('[data-doctype="Contact"] > .count:visible')).toContainText("2");
+		await expect(
+			page.locator('.connection-card[data-doctype="Contact"] .count:visible')
+		).toContainText("2");
 		await contact_link.getByText("Contact").first().click();
 
 		await page.goto("/desk/contact");
@@ -92,8 +94,10 @@ test.describe("Dashboard links", () => {
 	test("Report link in dashboard", async ({ page, desk }) => {
 		await page.goto(`/desk/user/${TEST_USER}`);
 		await desk.select_form_tab("Connections");
+		// Dodock renders connections as cards (form_links.html); `.document-link`
+		// survives only for report links, see report_links.html.
 		await expect(
-			page.locator('.document-link[data-doctype="Contact"]').getByText("Contact").first()
+			page.locator('.connection-card[data-doctype="Contact"]').getByText("Contact").first()
 		).toBeVisible();
 		await page.evaluate(() => {
 			cur_frm.dashboard.data.reports = [

@@ -1,26 +1,40 @@
 import { test, expect } from "../support";
+import doctype_with_child_table from "../fixtures/doctype_with_child_table";
+import child_table_doctype from "../fixtures/child_table_doctype";
+import child_table_doctype_1 from "../fixtures/child_table_doctype_1";
 
+const get_table = (page, fieldname = "child_table_1") =>
+	page.locator(`.frappe-control[data-fieldname="${fieldname}"]`);
+
+// @dokos: hosted on the "Doctype With Child Table" fixture rather than Contact: Dodock's
+// Contact form replaces the standard email_ids/phone_nos grids with custom widgets
+// and hides the originals (hideStandardTable() in contacts/doctype/contact/contact.js),
+// so a grid there is display:none and nothing in it is clickable. These tests are
+// about the generic grid control, so they need a doctype that still renders one —
+// the same fixture grid_search.spec.js uses.
 test.describe("Grid", () => {
 	test.beforeAll(async ({ admin }) => {
-		await admin.call("frappe.tests.ui_test_helpers.create_contact_phone_nos_records");
+		await admin.insert_doc("DocType", child_table_doctype, true);
+		await admin.insert_doc("DocType", child_table_doctype_1, true);
+		await admin.insert_doc("DocType", doctype_with_child_table, true);
+		await admin.call("frappe.tests.ui_test_helpers.insert_doctype_with_child_table_record", {
+			name: doctype_with_child_table.name,
+		});
 	});
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto("/desk/contact/Test Contact");
+		await page.goto("/desk/doctype-with-child-table/Test Grid Search");
 		await page.waitForFunction(
 			() =>
 				window.cur_frm &&
-				cur_frm.doc.name === "Test Contact" &&
-				cur_frm.get_field("phone_nos")
+				cur_frm.doc.name === "Test Grid Search" &&
+				cur_frm.get_field("child_table_1")
 		);
 	});
 
-	const get_table = (page, fieldname = "phone_nos") =>
-		page.locator(`.frappe-control[data-fieldname="${fieldname}"]`);
-
 	const enable_bulk_edit = (page, enabled = true) =>
 		page.evaluate((enabled) => {
-			const grid = cur_frm.get_field("phone_nos").grid;
+			const grid = cur_frm.get_field("child_table_1").grid;
 			grid.meta.allow_bulk_edit = enabled;
 			grid.refresh_edit_rows_button();
 		}, enabled);
@@ -30,14 +44,14 @@ test.describe("Grid", () => {
 		const table_form = page.locator(".grid-row-open");
 		await page.evaluate(() =>
 			cur_frm
-				.get_field("phone_nos")
-				.grid.update_docfield_property("is_primary_phone", "hidden", true)
+				.get_field("child_table_1")
+				.grid.update_docfield_property("check", "hidden", true)
 		);
 
 		for (const idx of [1, 2]) {
 			await table.locator(`[data-idx="${idx}"] .btn-open-row`).click();
 			await expect(
-				table_form.locator('.frappe-control[data-fieldname="is_primary_phone"]')
+				table_form.locator('.frappe-control[data-fieldname="check"]')
 			).toBeHidden();
 			await table_form.locator(".grid-footer-toolbar").click();
 		}
@@ -47,13 +61,13 @@ test.describe("Grid", () => {
 		const table = get_table(page);
 		const table_form = page.locator(".grid-row-open");
 		await page.evaluate(() =>
-			cur_frm.get_field("phone_nos").grid.toggle_display("is_primary_mobile_no", false)
+			cur_frm.get_field("child_table_1").grid.toggle_display("check", false)
 		);
 
 		for (const idx of [1, 2]) {
 			await table.locator(`[data-idx="${idx}"] .btn-open-row`).click();
 			await expect(
-				table_form.locator('.frappe-control[data-fieldname="is_primary_mobile_no"]')
+				table_form.locator('.frappe-control[data-fieldname="check"]')
 			).toBeHidden();
 			await table_form.locator(".grid-footer-toolbar").click();
 		}
@@ -63,13 +77,13 @@ test.describe("Grid", () => {
 		const table = get_table(page);
 		const table_form = page.locator(".grid-row-open");
 		await page.evaluate(() =>
-			cur_frm.get_field("phone_nos").grid.toggle_enable("phone", false)
+			cur_frm.get_field("child_table_1").grid.toggle_enable("data", false)
 		);
 
 		for (const idx of [1, 2]) {
 			await table.locator(`[data-idx="${idx}"] .btn-open-row`).click();
 			await expect(
-				table_form.locator('.frappe-control[data-fieldname="phone"] .control-value')
+				table_form.locator('.frappe-control[data-fieldname="data"] .control-value')
 			).toHaveClass(/(^|\s)like-disabled-input(\s|$)/);
 			await table_form.locator(".grid-footer-toolbar").click();
 		}
@@ -78,21 +92,28 @@ test.describe("Grid", () => {
 	test("update docfield property using toggle_reqd", async ({ page, desk }) => {
 		const table = get_table(page);
 		const table_form = page.locator(".grid-row-open");
-		await page.evaluate(() => cur_frm.get_field("phone_nos").grid.toggle_reqd("phone", false));
+		// @dokos: `data` is not mandatory on this fixture (Contact Phone's `phone` was), so
+		// make it mandatory first — otherwise "no error after clearing" would hold
+		// trivially and prove nothing.
+		await page.evaluate(() => {
+			const grid = cur_frm.get_field("child_table_1").grid;
+			grid.toggle_reqd("data", true);
+			grid.toggle_reqd("data", false);
+		});
 
 		for (const idx of [1, 2]) {
 			await table.locator(`[data-idx="${idx}"] .btn-open-row`).click();
 			await expect(table_form).toBeVisible();
-			const phone_field = desk.get_field("phone");
-			await phone_field.focus();
-			await phone_field.clear();
-			await phone_field.blur();
+			const data_field = desk.get_field("data");
+			await data_field.focus();
+			await data_field.clear();
+			await data_field.blur();
 			await expect
 				.poll(() =>
-					page.evaluate((idx) => cur_frm.doc.phone_nos[idx - 1].phone || "", idx)
+					page.evaluate((idx) => cur_frm.doc.child_table_1[idx - 1].data || "", idx)
 				)
 				.toBe("");
-			await expect(phone_field).not.toHaveClass(/(^|\s)has-error(\s|$)/);
+			await expect(data_field).not.toHaveClass(/(^|\s)has-error(\s|$)/);
 			await table_form.locator(".grid-footer-toolbar").click();
 		}
 	});
@@ -113,42 +134,40 @@ test.describe("Grid", () => {
 	});
 
 	test("bulk edit updates only selected child rows", async ({ page }) => {
-		const updated_phone = `99999${Date.now().toString().slice(-5)}`;
+		const updated_data = `bulk-${Date.now().toString().slice(-6)}`;
 		const table = get_table(page);
 
 		await enable_bulk_edit(page);
-		const { row_count, phone_field_label, second_row_phone_before } = await page.evaluate(
-			() => {
-				const grid = cur_frm.get_field("phone_nos").grid;
-				const phone_df = grid.docfields.find((df) => df.fieldname === "phone");
-				return {
-					row_count: cur_frm.doc.phone_nos.length,
-					phone_field_label: phone_df && phone_df.label,
-					second_row_phone_before: cur_frm.doc.phone_nos[1].phone || "",
-				};
-			}
-		);
+		const { row_count, data_field_label, second_row_data_before } = await page.evaluate(() => {
+			const grid = cur_frm.get_field("child_table_1").grid;
+			const data_df = grid.docfields.find((df) => df.fieldname === "data");
+			return {
+				row_count: cur_frm.doc.child_table_1.length,
+				data_field_label: data_df && data_df.label,
+				second_row_data_before: cur_frm.doc.child_table_1[1].data || "",
+			};
+		});
 		expect(row_count).toBeGreaterThan(1);
-		expect(phone_field_label).toBeTruthy();
+		expect(data_field_label).toBeTruthy();
 
 		await table.locator('.grid-row[data-idx="1"] .grid-row-check').click();
 		await table.locator(".grid-edit-rows").click();
 		await page.waitForFunction(() => window.cur_dialog);
 
 		await page.evaluate(
-			async ([phone_field_label, updated_phone]) => {
-				await cur_dialog.set_value("field", phone_field_label);
-				await cur_dialog.set_value("value", updated_phone);
+			async ([data_field_label, updated_data]) => {
+				await cur_dialog.set_value("field", data_field_label);
+				await cur_dialog.set_value("value", updated_data);
 				cur_dialog.get_primary_btn().click();
 			},
-			[phone_field_label, updated_phone]
+			[data_field_label, updated_data]
 		);
 
 		await expect
-			.poll(() => page.evaluate(() => cur_frm.doc.phone_nos[0].phone))
-			.toBe(updated_phone);
-		expect(await page.evaluate(() => cur_frm.doc.phone_nos[1].phone || "")).toBe(
-			second_row_phone_before
+			.poll(() => page.evaluate(() => cur_frm.doc.child_table_1[0].data))
+			.toBe(updated_data);
+		expect(await page.evaluate(() => cur_frm.doc.child_table_1[1].data || "")).toBe(
+			second_row_data_before
 		);
 	});
 
@@ -158,12 +177,12 @@ test.describe("Grid", () => {
 		const table = get_table(page);
 
 		await page.evaluate(() => {
-			const grid = cur_frm.get_field("phone_nos").grid;
+			const grid = cur_frm.get_field("child_table_1").grid;
 			grid.meta.allow_bulk_edit = true;
 			grid.refresh_edit_rows_button();
 
-			const phone_df = grid.docfields.find((df) => df.fieldname === "phone");
-			phone_df.allow_on_submit = 1;
+			const data_df = grid.docfields.find((df) => df.fieldname === "data");
+			data_df.allow_on_submit = 1;
 			cur_frm.doc.docstatus = 1;
 		});
 
@@ -189,6 +208,21 @@ test.describe("Grid", () => {
 		await row_check.click();
 
 		await expect(table.locator(".grid-add-row")).not.toHaveClass(/(^|\s)hidden(\s|$)/);
+	});
+});
+
+// The Contact `links` grid is not one Dodock hides, so this one stays on Contact.
+test.describe("Grid on Contact", () => {
+	test.beforeAll(async ({ admin }) => {
+		await admin.call("frappe.tests.ui_test_helpers.create_contact_phone_nos_records");
+	});
+
+	test.beforeEach(async ({ page }) => {
+		await page.goto("/desk/contact/Test Contact");
+		await page.waitForFunction(
+			() =>
+				window.cur_frm && cur_frm.doc.name === "Test Contact" && cur_frm.get_field("links")
+		);
 	});
 
 	test("parks the Link dropdown on the grid and puts it back when it closes", async ({

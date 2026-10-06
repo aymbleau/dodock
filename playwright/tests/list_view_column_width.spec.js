@@ -17,6 +17,11 @@ async function open_list_settings(page, desk) {
 	await expect(page.locator(".modal-dialog:visible")).toContainText(
 		`${DOCTYPE} List View Settings`
 	);
+	// The dialog's contents render ~200 ms before Bootstrap fires `shown.bs.modal`
+	// and pulls focus onto the modal itself. Typing in that window loses keystrokes,
+	// which silently turned "180" into "150180" (clamped to the 400 px cap). Waiting
+	// for the modal to take focus is the observable form of `shown.bs.modal`.
+	await page.waitForFunction(() => document.activeElement?.classList.contains("modal"));
 }
 
 function save_list_view_settings(api, fields) {
@@ -75,8 +80,10 @@ test.describe("List View — Column Widths", () => {
 		const width_input = page.locator(
 			'.modal-dialog:visible [data-fieldname="module"] input.form-control'
 		);
+		await expect(width_input).toHaveValue("150");
 		await width_input.clear();
 		await width_input.pressSequentially("180");
+		await expect(width_input).toHaveValue("180");
 
 		await page.getByRole("button", { name: "Save", exact: true }).click();
 

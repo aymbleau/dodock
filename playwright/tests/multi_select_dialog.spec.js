@@ -7,7 +7,6 @@ test.describe("MultiSelectDialog", () => {
 		const contact_template = {
 			doctype: "Contact",
 			first_name: "Test",
-			status: "Passive",
 			email_ids: [
 				{
 					doctype: "Contact Email",
@@ -18,7 +17,7 @@ test.describe("MultiSelectDialog", () => {
 		};
 		const existing = await admin.call("frappe.client.get_count", {
 			doctype: "Contact",
-			filters: { first_name: "Test", status: "Passive" },
+			filters: { first_name: "Test" },
 		});
 		for (let i = existing.message; i < 25; i++) {
 			await admin.insert_doc("Contact", contact_template, true);
@@ -34,7 +33,8 @@ test.describe("MultiSelectDialog", () => {
 				doctype: "Contact",
 				target: {},
 				setters: {
-					status: null,
+					// @dokos: Dodock's Contact has no `status` field
+					salutation: null,
 					gender: null,
 				},
 				add_filters_group: 1,
@@ -55,7 +55,7 @@ test.describe("MultiSelectDialog", () => {
 	});
 
 	test("checks for filters", async () => {
-		for (const fieldname of ["search_term", "status", "gender"]) {
+		for (const fieldname of ["search_term", "salutation", "gender"]) {
 			await expect(control(fieldname)).toBeAttached();
 		}
 
@@ -93,7 +93,10 @@ test.describe("MultiSelectDialog", () => {
 				res.request().method() === "POST" &&
 				res.url().includes("api/method/frappe.client.get_list")
 		);
-		await more_btn.locator("button").click();
+		// @dokos: a Button control renders twice in Dodock: the live control under
+		// `.control-input` and a hidden duplicate from the `Button` formatter
+		// (frappe/public/js/frappe/form/formatters.js). Scope to the former.
+		await more_btn.locator(".control-input button").click();
 		await more_records;
 
 		await expect.poll(() => rows().count(), "More button doesn't work").toBeGreaterThan(20);

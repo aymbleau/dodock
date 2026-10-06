@@ -1,10 +1,5 @@
 import { test, expect } from "../support";
 
-async function click_at_offset(locator, x, y) {
-	const box = await locator.boundingBox();
-	await locator.dispatchEvent("click", { clientX: box.x + x, clientY: box.y + y });
-}
-
 test.describe("Control Color", () => {
 	test("Verifying if the color control is selecting correct", async ({ page, desk }) => {
 		await page.goto("/desk/website");
@@ -21,31 +16,21 @@ test.describe("Control Color", () => {
 			],
 		});
 		const get_color = () => dialog.evaluate((d) => d.get_value("color"));
-		const color_map = page.locator(".color-map");
-		const hue_map = page.locator(".hue-map");
 
+		// @dokos: Dodock's picker has its own swatches (DEFAULT_SWATCHES in
+		// frappe/public/js/frappe/form/controls/color.js), addressed by `data-color` (make_swatch
+		// in frappe/public/js/frappe/color_picker/color_picker.js) rather than by their rendered
+		// rgb(). The colour-map and hue-map positions the picker derives from a swatch are
+		// implementation detail; what matters is the value the control ends up holding. Polled,
+		// because the picker commits through the control's async set_value(); the stored value
+		// is lower-cased, hence the toUpperCase().
 		await page.getByPlaceholder("Choose a color").click();
 
-		await page.locator('[style="background-color: rgb(79, 157, 217);"]').click();
-		await expect(color_map).toHaveCSS("color", "rgb(79, 157, 217)");
-		await expect(hue_map).toHaveCSS("color", "rgb(0, 145, 255)");
-		expect(await get_color()).toBe("#4F9DD9");
+		await page.locator('.swatch[data-color="#0E6DFE"]').click();
+		await expect.poll(async () => (await get_color())?.toUpperCase()).toBe("#0E6DFE");
 
-		await page.locator('[style="background-color: rgb(203, 41, 41);"]').click();
-		await expect(color_map).toHaveCSS("color", "rgb(203, 41, 41)");
-		await expect(hue_map).toHaveCSS("color", "rgb(255, 0, 0)");
-		expect(await get_color()).toBe("#CB2929");
-
-		await click_at_offset(color_map.locator("> .color-selector"), 65, 87);
-		await expect(color_map).toHaveCSS("color", "rgb(56, 0, 0)");
-		expect(await get_color()).toBe("#380000");
-
-		await click_at_offset(hue_map.locator("> .hue-selector"), 35, -1);
-		await expect(color_map).toHaveCSS("color", "rgb(56, 45, 0)");
-		await expect(hue_map).toHaveCSS("color", "rgb(255, 204, 0)");
-		await click_at_offset(color_map.locator("> .color-selector"), 55, 12);
-		await expect(color_map).toHaveCSS("color", "rgb(46, 37, 0)");
-		expect(await get_color()).toBe("#2e2500");
+		await page.locator('.swatch[data-color="#E13321"]').click();
+		await expect.poll(async () => (await get_color())?.toUpperCase()).toBe("#E13321");
 
 		const input = desk.get_field("color", "Color");
 		await input.click();

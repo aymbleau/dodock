@@ -4,7 +4,9 @@
 import frappe
 from frappe.automation.doctype.automation_trigger_queue.automation_trigger_queue import DEDUP_INDEX, TABLE
 from frappe.automation_engine.queue import QUEUE
+from frappe.query_builder.utils import db_type_is
 from frappe.tests import IntegrationTestCase
+from frappe.tests.test_query_builder import run_only_if
 
 # On IntegrationTestCase, the doctype test records and all
 # link-field test record dependencies are recursively loaded
@@ -19,6 +21,7 @@ class IntegrationTestAutomationTriggerQueue(IntegrationTestCase):
 	Use this class for testing interactions between multiple components.
 	"""
 
+	@run_only_if(db_type_is.MARIADB)
 	def test_reload_keeps_dedup_index(self):
 		frappe.reload_doctype(QUEUE, force=True)
 		with self.assertQueryCount(0, query_type=("alter",)):

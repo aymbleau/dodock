@@ -1,15 +1,28 @@
 import { test, expect } from "../support";
+import doctype_with_child_table from "../fixtures/doctype_with_child_table";
+import child_table_doctype from "../fixtures/child_table_doctype";
+import child_table_doctype_1 from "../fixtures/child_table_doctype_1";
 
+// @dokos: not Contact — Dodock hides the standard phone_nos grid on that form
+// (hideStandardTable() in contacts/doctype/contact/contact.js). The 1000 child
+// rows that used to come from create_contact_phone_nos_records now come from
+// insert_doctype_with_many_child_rows.
 test.describe("Grid Pagination", () => {
 	test.beforeAll(async ({ admin }) => {
-		await admin.call("frappe.tests.ui_test_helpers.create_contact_phone_nos_records");
+		await admin.insert_doc("DocType", child_table_doctype, true);
+		await admin.insert_doc("DocType", child_table_doctype_1, true);
+		await admin.insert_doc("DocType", doctype_with_child_table, true);
+		await admin.call("frappe.tests.ui_test_helpers.insert_doctype_with_many_child_rows", {
+			name: doctype_with_child_table.name,
+			rows: 1000,
+		});
 	});
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto("/desk/contact/Test Contact");
+		await page.goto("/desk/doctype-with-child-table/Test Grid Pagination");
 	});
 
-	const get_table = (page) => page.locator('.frappe-control[data-fieldname="phone_nos"]');
+	const get_table = (page) => page.locator('.frappe-control[data-fieldname="child_table_1"]');
 
 	test("creates pages for child table", async ({ page }) => {
 		const table = get_table(page);

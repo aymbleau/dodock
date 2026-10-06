@@ -101,6 +101,10 @@ test.describe("Grid Row Form Tabs", () => {
 		await expect
 			.poll(() => page.evaluate(() => cur_dialog.get_value("fieldname")))
 			.toBe("notes");
+		// @dokos: the dialog is still running its slide-in transition when "Go" first
+		// appears, so on a loaded runner the click can land on the modal overlay instead
+		// of the button. `transform: none` marks the end of that transition.
+		await expect(page.locator(".modal.show .modal-dialog")).toHaveCSS("transform", "none");
 		await page.getByRole("button", { name: "Go", exact: true }).click();
 
 		await expect(page.locator(".grid-row-open")).toBeAttached();

@@ -1,4 +1,9 @@
 import { test, expect } from "../support";
+import doctype_with_child_table from "../fixtures/doctype_with_child_table";
+import child_table_doctype from "../fixtures/child_table_doctype";
+import child_table_doctype_1 from "../fixtures/child_table_doctype_1";
+import child_table_with_email from "../fixtures/child_table_with_email";
+import doctype_with_email_child_table from "../fixtures/doctype_with_email_child_table";
 
 async function jump_to_field(page, field_label) {
 	await page.keyboard.press("Escape");
@@ -16,6 +21,17 @@ async function jump_to_field(page, field_label) {
 test.describe("Form", () => {
 	test.beforeAll(async ({ admin }) => {
 		await admin.call("frappe.tests.ui_test_helpers.create_contact_records");
+		// @dokos: Dodock hides Contact's standard email_ids/phone_nos grids
+		// (hideStandardTable() in contacts/doctype/contact/contact.js), so the
+		// child-table tests below are hosted on fixture doctypes instead.
+		await admin.insert_doc("DocType", child_table_doctype, true);
+		await admin.insert_doc("DocType", child_table_doctype_1, true);
+		await admin.insert_doc("DocType", doctype_with_child_table, true);
+		await admin.insert_doc("DocType", child_table_with_email, true);
+		await admin.insert_doc("DocType", doctype_with_email_child_table, true);
+		await admin.call("frappe.tests.ui_test_helpers.insert_doctype_with_child_table_record", {
+			name: doctype_with_child_table.name,
+		});
 	});
 
 	test("create a new form", async ({ page, desk }) => {
@@ -63,20 +79,20 @@ test.describe("Form", () => {
 		page,
 		desk,
 	}) => {
-		await page.goto("/desk/contact/new");
-		await desk.fill_field("company_name", "Test Company");
+		await desk.new_form(doctype_with_email_child_table.name);
+		await desk.fill_field("title", `Email Validation ${Date.now()}`);
 
-		const table = page.locator('.frappe-control[data-fieldname="email_ids"]');
+		const table = page.locator('.frappe-control[data-fieldname="email_rows"]');
 		await table.locator("button.grid-add-row").click();
 		const row1 = table.locator('[data-idx="1"]');
 		await row1.click();
-		const email_input1 = row1.locator("input.input-with-feedback.form-control");
+		const email_input1 = row1.locator('[data-fieldname="email"] input');
 		await email_input1.pressSequentially("website.in");
 
 		await table.locator("button.grid-add-row").click();
 		const row2 = table.locator('[data-idx="2"]');
 		await row2.click();
-		const email_input2 = row2.locator("input.input-with-feedback.form-control");
+		const email_input2 = row2.locator('[data-fieldname="email"] input');
 		await email_input2.pressSequentially("user@email.com");
 
 		await row1.click();
@@ -98,37 +114,35 @@ test.describe("Form", () => {
 	});
 
 	test("update docfield property using set_df_property in child table", async ({ page }) => {
-		await page.goto("/desk/contact/Test Form Contact 1");
+		await page.goto("/desk/doctype-with-child-table/Test Grid Search");
 
-		const table = page.locator('.frappe-control[data-fieldname="phone_nos"]');
+		const table = page.locator('.frappe-control[data-fieldname="child_table_1"]');
 		const table_form = page.locator(".grid-row-open");
-		const is_primary_phone = table_form.locator(
-			'.frappe-control[data-fieldname="is_primary_phone"]'
-		);
+		const check_field = table_form.locator('.frappe-control[data-fieldname="check"]');
 		const set_hidden = async (hidden) => {
 			const cdn = await table.locator('[data-idx="1"]').getAttribute("data-name");
 			await page.evaluate(
-				([hidden, cdn]) =>
+				([hidden, cdn, child_doctype]) =>
 					cur_frm.set_df_property(
-						"phone_nos",
+						"child_table_1",
 						"hidden",
 						hidden,
-						"Contact Phone",
-						"is_primary_phone",
+						child_doctype,
+						"check",
 						cdn
 					),
-				[hidden, cdn]
+				[hidden, cdn, child_table_doctype_1.name]
 			);
 		};
 
 		await set_hidden(1);
 		await table.locator('[data-idx="1"] .btn-open-row').click();
-		await expect(is_primary_phone).toBeHidden();
+		await expect(check_field).toBeHidden();
 		await table_form.locator(".grid-footer-toolbar").click();
 
 		await table.locator('[data-idx="1"] .btn-open-row').click();
 		await set_hidden(0);
-		await expect(is_primary_phone).toBeVisible();
+		await expect(check_field).toBeVisible();
 		await table_form.locator(".grid-footer-toolbar").click();
 	});
 });

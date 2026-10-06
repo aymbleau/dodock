@@ -419,24 +419,25 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 
 
 class TestDokosListViewPeriodFilter(FrappeTestCase):
-	"""@dokos: Date/Datetime column headers carry a period picker, and its Cypress spec stays.
+	"""@dokos: Date/Datetime column headers carry a period picker, and its UI spec stays.
 
 	The fork adds a header button on date columns that applies a predefined period
 	(today, this week, last quarter, …) as a ``Timespan`` filter on that column. Upstream
 	has no counterpart. Its only behavioural coverage is the ``(@dokos)`` spec at the end
-	of ``cypress/integration/list_view.js``. Upstream PR #43420 added a test at the end of
+	of ``playwright/tests/list_view.spec.js``. Upstream PR #43420 added a test at the end of
 	that file and removed it again in a later commit. When the port resolved the conflict, it
 	deleted our trailing block along with upstream's test. Nothing caught that because the
 	spec sat in a file upstream rewrites. This guard checks that the list view still wires
-	the picker and that its Cypress spec is still there.
+	the picker and that its UI spec is still there. Upstream #43757 moved the UI tests from
+	Cypress to Playwright and deleted the Cypress copy, so the spec now lives in Playwright.
 	"""
 
 	def _list_view_js(self):
 		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_view.js"
 		return path.read_text(encoding="utf-8")
 
-	def _cypress_spec(self):
-		path = Path(frappe.get_app_path("frappe")).parent / "cypress/integration/list_view.js"
+	def _ui_spec(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/list_view.spec.js"
 		return path.read_text(encoding="utf-8")
 
 	def test_period_picker_defined_and_wired(self):
@@ -460,19 +461,19 @@ class TestDokosListViewPeriodFilter(FrappeTestCase):
 			"period clear button and menu teardown are not bound.",
 		)
 
-	def test_period_picker_cypress_spec_present(self):
-		spec = self._cypress_spec()
-		# assertTrue, not assertIn: a failure would otherwise dump the whole spec file
+	def test_period_picker_ui_spec_present(self):
+		spec = self._ui_spec()
+		# assertTrue, not assertRegex: a failure would otherwise dump the whole spec file
 		self.assertTrue(
-			'it("filters by period from a date column header (@dokos)"' in spec,
-			"@dokos: the Cypress spec for the date-column period picker was deleted from "
-			"cypress/integration/list_view.js. The upstream #43420 port did this when resolving "
+			re.search(r'test\(\s*"filters by period from a date column header \(@dokos\)"', spec),
+			"@dokos: the UI spec for the date-column period picker was deleted from "
+			"playwright/tests/list_view.spec.js. The upstream #43420 port did this when resolving "
 			"its conflict. Restore it, because it is the only behavioural coverage of the picker.",
 		)
 		for selector in (".list-col-period-btn", ".list-col-period-clear", "period-active"):
 			self.assertTrue(
 				selector in spec,
-				f"@dokos: the period-picker Cypress spec no longer exercises {selector}.",
+				f"@dokos: the period-picker UI spec no longer exercises {selector}.",
 			)
 
 
@@ -482,7 +483,7 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 	Upstream throws on ``doctype.toLowerCase()`` of undefined. Several fork callers
 	(form/dashboard.js, ui/notifications/notifications.js, views/calendar/event_popup.js)
 	do not guard their own call site and depend on the empty string. The only behavioural
-	coverage is the ``@dokos`` spec in ``cypress/integration/utils.js``. The upstream #43802
+	coverage is the ``@dokos`` spec in ``playwright/tests/utils.spec.js``. The upstream #43802
 	port (number card NaN) added a test next to it and replaced the whole file with
 	upstream's copy, which deleted our spec. Nothing caught that because the spec sat in a
 	file upstream rewrites. This guard checks that the early return and its spec both stay.
@@ -492,8 +493,8 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
 		return path.read_text(encoding="utf-8")
 
-	def _cypress_spec(self):
-		path = Path(frappe.get_app_path("frappe")).parent / "cypress/integration/utils.js"
+	def _ui_spec(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/utils.spec.js"
 		return path.read_text(encoding="utf-8")
 
 	def test_empty_guard_kept_and_tagged(self):
@@ -505,22 +506,22 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 			"(or lost its marker) — unguarded callers throw (origin 7ddd8a586b6).",
 		)
 
-	def test_empty_guard_cypress_spec_present(self):
-		spec = self._cypress_spec()
-		# assertTrue, not assertIn: a failure would otherwise dump the whole spec file
+	def test_empty_guard_ui_spec_present(self):
+		spec = self._ui_spec()
+		# assertTrue, not assertRegex: a failure would otherwise dump the whole spec file
 		self.assertTrue(
-			'it("should return an empty string when doctype or name is missing"' in spec,
-			"@dokos: the Cypress spec for get_form_link()'s empty-string guard was deleted from "
-			"cypress/integration/utils.js. The upstream #43802 port did this by taking "
+			re.search(r'test\(\s*"should return an empty string when doctype or name is missing"', spec),
+			"@dokos: the UI spec for get_form_link()'s empty-string guard was deleted from "
+			"playwright/tests/utils.spec.js. The upstream #43802 port did this by taking "
 			"upstream's whole file. Restore it, because it is the only behavioural coverage.",
 		)
 		for call in (
-			'run_util("get_form_link", "", "TODO-0001", true)',
-			'run_util("get_form_link", "ToDo", "", true)',
+			'run_util(page, "get_form_link", "", "TODO-0001", true)',
+			'run_util(page, "get_form_link", "ToDo", "", true)',
 		):
 			self.assertTrue(
 				call in spec,
-				f"@dokos: the get_form_link() empty-guard Cypress spec no longer runs {call}.",
+				f"@dokos: the get_form_link() empty-guard UI spec no longer runs {call}.",
 			)
 
 
@@ -1201,7 +1202,7 @@ class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
 		self.assertIn(
 			'addClass("desk-icon")',
 			render,
-			"@dokos: the house crumb's <li> must carry .desk-icon (styles and Cypress rely on it).",
+			"@dokos: the house crumb's <li> must carry .desk-icon (styles and the UI tests rely on it).",
 		)
 
 	def test_desk_icon_toggles_the_desktop_launcher(self):
@@ -1927,7 +1928,7 @@ class TestDokosLinkFiltersListMerge(FrappeTestCase):
 	"0" and every link field with ``link_filters`` answers a 403.
 
 	Two ports did exactly that (ft-pr-40413, then ft-pr-42864), each time replacing the
-	``merge_link_field_filters()`` call. cypress/integration/control_link_filters.js
+	``merge_link_field_filters()`` call. playwright/tests/control_link_filters.spec.js
 	covers the behaviour; this guard covers the call site, in the unit test job.
 	"""
 
@@ -1977,7 +1978,7 @@ class TestDokosTreeViewForkMethods(FrappeTestCase):
 	The Expand/Collapse-All port #41435 rewrote the tail of ``make_tree()`` and deleted
 	both method bodies while leaving both call sites (Mode A): ``this.before_render is not
 	a function`` on *every* tree view of *every* doctype, and a ``TypeError`` on every
-	drag-and-drop reparent. Cypress covers the tree view, but ui_tests are ``allow_failure``
+	drag-and-drop reparent. Playwright covers the tree view, but ui_tests are ``allow_failure``
 	in dodock CI, so nothing gated it. The same file had already been repaired once for the
 	same reason (a9e616a878, "fix: keep Dokos customizations").
 

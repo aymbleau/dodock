@@ -30,7 +30,13 @@ async function upload(page) {
 
 async function attach_web_link(page) {
 	await page.getByRole("button", { name: "Attach", exact: true }).click();
-	await page.getByRole("button", { name: "Link", exact: true }).click();
+	// @dokos: scoped to the uploader. A doctype with a Text Editor field also shows the Quill
+	// toolbar's link button, which Dodock titles "Link" (text_editor.js get_tooltips), so an
+	// unscoped role lookup matches two buttons.
+	await page
+		.locator(".file-uploader")
+		.getByRole("button", { name: "Link", exact: true })
+		.click();
 	await page.getByPlaceholder("Attach a web link", { exact: true }).fill(WEB_LINK);
 	await upload(page);
 	await expect.poll(() => page.evaluate(() => cur_frm.doc.attach)).toBe(WEB_LINK);

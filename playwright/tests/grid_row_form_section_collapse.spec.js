@@ -31,7 +31,9 @@ test.describe("Grid Row Form Section Collapse", () => {
 	// been refreshed — without waiting for it the assertions below race the refresh.
 	const type_description = async () => {
 		await description.pressSequentially("Hello");
-		await description.blur();
+		// @dokos: commit with an explicit `change` rather than a blur: the row form can
+		// steal focus back to the first field, so a blur may not reach the textarea.
+		await description.dispatchEvent("change");
 		await expect(row_form.locator('.frappe-control[data-fieldname="notes"]')).toBeVisible();
 	};
 

@@ -11,6 +11,18 @@ const is_post_to = (method) => (res) =>
 
 const menu_item = (page, label) => page.locator(".es-menu__item", { hasText: label }).first();
 
+// Dodock labels the switcher rows with the SHORT view name — "Kanban", not
+// upstream's "Kanban View" (short_label_map in base_list.js, "feat(ui): Use
+// short label in view picker"). Match the label exactly so a board row that
+// merely contains the view name ("ToDo Kanban") can't be picked up instead.
+// The boards load async at hover — the rows appear once the fetch lands.
+const open_kanban_submenu = (page) =>
+	page
+		.locator(".es-menu__item")
+		.filter({ has: page.locator(".es-menu__label", { hasText: /^Kanban$/ }) })
+		.first()
+		.hover();
+
 const open_cards = (page) =>
 	page.locator('.kanban-column[data-column-value="Open"] .kanban-cards');
 
@@ -117,7 +129,7 @@ test.describe("Kanban Board", () => {
 		// the Kanban row hosts the boards submenu (it doesn't act on
 		// click) — creation lives in the submenu's Create Board row
 		await page.locator(VIEW_SWITCHER).click();
-		await menu_item(page, "Kanban View").hover();
+		await open_kanban_submenu(page);
 		await menu_item(page, "Create Board").click();
 
 		await expect(page.locator(".modal-dialog:visible")).toBeAttached();
@@ -131,8 +143,7 @@ test.describe("Kanban Board", () => {
 	test("Open a board from the view switcher on list view", async ({ page, desk }) => {
 		await page.goto("/desk/todo");
 		await page.locator(VIEW_SWITCHER).click();
-		// boards load async at hover — the row appears once the fetch lands
-		await menu_item(page, "Kanban View").hover();
+		await open_kanban_submenu(page);
 		await menu_item(page, "ToDo Kanban").click();
 
 		await expect(page.locator(TITLE)).toContainText("ToDo Kanban");

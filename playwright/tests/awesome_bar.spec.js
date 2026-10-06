@@ -16,7 +16,8 @@ async function search_awesomebar(page, text) {
 
 async function awesomebar(page, text) {
 	const search = await search_awesomebar(page, text);
-	await search.press("ArrowDown");
+	// @dokos: no ArrowDown, the calculator entry is the top result again, the
+	// "Search for ..." entry having been pushed to the bottom of the dropdown.
 	await search.press("Enter");
 }
 
@@ -40,6 +41,13 @@ test.describe("Awesome Bar", () => {
 
 	test.beforeEach(async () => {
 		const { page } = shared;
+		// @dokos: the store is cached in the page, so clearing storage alone would leak pins.
+		await page.evaluate(() => {
+			Object.keys(localStorage)
+				.filter((key) => /awesomebar_selections/.test(key))
+				.forEach((key) => localStorage.removeItem(key));
+			frappe.search.memory.cache = null;
+		});
 		await page.keyboard.press("Escape");
 		await expect(page.locator(".modal:visible")).toHaveCount(0);
 		await page.locator(".body-sidebar .navbar-modal-search-mobile").click();
@@ -85,6 +93,161 @@ test.describe("Awesome Bar", () => {
 		const search = await search_awesomebar(page, "new web page");
 		await search.press("Enter");
 		await expect(page.locator(TITLE)).toHaveText("New Web Page");
+	});
+
+	// @dokos: frecency ranking of the awesome bar results
+	test("lets frecency win a near-tie and marks the result it moved up", async () => {
+		const result = await shared.page.evaluate(() => {
+			const awesome_bar = frappe.app.awesome_bar;
+			const options = awesome_bar.build_options("todo");
+			// On a bare site, every result for a short query is a near-tie.
+			const runner_up = options.find(
+				(option) => option.route && option.value !== options[0].value
+			);
+
+			const original_scores = frappe.search.frecency.scores;
+			frappe.search.frecency.scores = {
+				[frappe.search.frecency.route_key(runner_up.route)]: 1000,
+			};
+
+			try {
+				// Awesomplete sorts by `index`, not array order.
+				const reranked = awesome_bar.build_options("todo");
+				const boosted = reranked.find((option) => option.value === runner_up.value);
+				return {
+					index: boosted.index,
+					max_index: Math.max(...reranked.map((o) => o.index)),
+					boosted_by_history: boosted.boosted_by_history,
+					pinned_for_query: boosted.pinned_for_query,
+					label: boosted.label,
+				};
+			} finally {
+				frappe.search.frecency.scores = original_scores;
+			}
+		});
+
+		expect(result.index).toBe(result.max_index);
+		expect(result.boosted_by_history).toBe(true);
+		expect(result.pinned_for_query).toBeUndefined();
+		expect(result.label).toContain("icon-history");
+	});
+
+	test("never pushes a better match below a worse one", async () => {
+		const result = await shared.page.evaluate(() => {
+			// Built by hand: on a bare site, every result for a short query is a near-tie.
+			const best = { value: "ToDo List", index: 190, route: ["List", "ToDo"] };
+			const weak = { value: "Note List", index: 60, route: ["List", "Note"] };
+
+			const original_scores = frappe.search.frecency.scores;
+			frappe.search.frecency.scores = {
+				[frappe.search.frecency.route_key(weak.route)]: 1000,
+			};
+
+			try {
+				frappe.search.frecency.rerank([best, weak]);
+				return {
+					best_index: best.index,
+					weak_index: weak.index,
+					weak_boosted: weak.boosted_by_history,
+				};
+			} finally {
+				frappe.search.frecency.scores = original_scores;
+			}
+		});
+
+		expect(result.weak_index).toBeLessThan(result.best_index);
+		expect(result.weak_boosted).not.toBe(true);
+	});
+
+	// @dokos: the awesome bar pins what you keep picking for a search
+	test("pins the result picked for a query, and unlearns it when contradicted", async () => {
+		const result = await shared.page.evaluate(() => {
+			const awesome_bar = frappe.app.awesome_bar;
+			const runner_up = awesome_bar.build_options("todo")[1].value;
+
+			frappe.search.memory.record("todo", runner_up);
+			const pinned = awesome_bar.build_options("todo")[0];
+			const snapshot = {
+				runner_up,
+				pinned_value: pinned.value,
+				pinned_for_query: pinned.pinned_for_query,
+				pinned_label: pinned.label,
+			};
+
+			frappe.search.memory.record("todo", "something else");
+			snapshot.top_after_contradiction = awesome_bar.build_options("todo")[0].value;
+			return snapshot;
+		});
+
+		expect(result.pinned_value).toBe(result.runner_up);
+		expect(result.pinned_for_query).toBe(true);
+		expect(result.pinned_label).toContain("icon-pin");
+		expect(result.top_after_contradiction).not.toBe(result.runner_up);
+	});
+
+	test("forgets a pin that has gone unused", async () => {
+		const result = await shared.page.evaluate(() => {
+			const awesome_bar = frappe.app.awesome_bar;
+			const runner_up = awesome_bar.build_options("todo")[1].value;
+
+			frappe.search.memory.record("todo", runner_up);
+
+			const memory = frappe.search.memory.load();
+			memory["q:todo"].last_used = Date.now() - 10 * 24 * 60 * 60 * 1000;
+			localStorage.setItem(frappe.search.memory.storage_key(), JSON.stringify(memory));
+
+			return {
+				runner_up,
+				recalled: frappe.search.memory.recall("todo"),
+				top: awesome_bar.build_options("todo")[0].value,
+			};
+		});
+
+		expect(result.recalled).toBeNull();
+		expect(result.top).not.toBe(result.runner_up);
+	});
+
+	test("keeps a trusted shorter prefix when the longer one is still undecided", async () => {
+		const result = await shared.page.evaluate(() => {
+			const awesome_bar = frappe.app.awesome_bar;
+			const remembered = awesome_bar.build_options("todo")[1].value;
+
+			// "tod" becomes a settled habit
+			frappe.search.memory.record("tod", remembered);
+			frappe.search.memory.record("tod", remembered);
+			frappe.search.memory.record("tod", remembered);
+			// "todo" is stored but contested, so it has nothing to say yet
+			frappe.search.memory.record("todo", remembered);
+			frappe.search.memory.record("todo", remembered);
+			frappe.search.memory.record("todo", "something else");
+
+			return {
+				remembered,
+				recalled: frappe.search.memory.recall("todo"),
+				top: awesome_bar.build_options("todo")[0].value,
+			};
+		});
+
+		expect(result.recalled).toBe(result.remembered);
+		expect(result.top).toBe(result.remembered);
+	});
+
+	// @dokos: singles are now recorded, so they reach the frequent list
+	test("labels a single by its doctype rather than as a Form", async () => {
+		const label = await shared.page.evaluate(() =>
+			frappe.utils.get_route_label("Form/System Settings/System Settings")
+		);
+		expect(label).toContain("System Settings");
+		expect(label).not.toBe("Form");
+	});
+
+	// @dokos: the awesome bar pins what you keep picking for a search
+	test("keeps a remembered pick out of the way once it stops matching", async () => {
+		const values = await shared.page.evaluate(() => {
+			frappe.search.memory.record("todo", "ToDo List");
+			return frappe.app.awesome_bar.build_options("web page").map((option) => option.value);
+		});
+		expect(values).not.toContain("ToDo List");
 	});
 
 	test("calculates math expressions", async () => {

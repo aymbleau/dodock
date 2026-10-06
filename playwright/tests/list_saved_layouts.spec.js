@@ -5,11 +5,23 @@ const VIEW_SWITCHER = ".custom-btn-group.view-switcher button:visible";
 
 const menu_item = (page, label) => page.locator(".es-menu__item", { hasText: label }).first();
 
+// Dodock labels the switcher rows with the SHORT view name — "List", not
+// upstream's "List View" (short_label_map in base_list.js, "feat(ui): Use
+// short label in view picker"). Match the label exactly: a substring match on
+// "List" would also catch any future row that merely contains it.
+const view_row = (page, label) =>
+	page
+		.locator(".es-menu__item")
+		.filter({
+			has: page.locator(".es-menu__label", { hasText: new RegExp(`^${label}$`) }),
+		})
+		.first();
+
 // saved layouts live in the view switcher: the current view's row
-// ("List View") carries them as an async submenu
+// ("List") carries them as an async submenu
 async function open_layout_submenu(page) {
 	await page.locator(VIEW_SWITCHER).click();
-	await menu_item(page, "List View").hover();
+	await view_row(page, "List").hover();
 	await expect(menu_item(page, "Default Layout")).toBeAttached();
 }
 
@@ -27,10 +39,10 @@ async function select_layout(page, label) {
 	await preference_saved;
 }
 
-// the switcher trigger shows the active layout name (or "List View" when
-// the default layout is active)
+// the switcher trigger shows the active layout name (or the plain view
+// label, "List", when the default layout is active)
 async function assert_active_layout(page, label) {
-	const trigger_label = label === "Default Layout" ? "List View" : label;
+	const trigger_label = label === "Default Layout" ? "List" : label;
 	await expect(page.locator(VIEW_SWITCHER)).toContainText(trigger_label);
 }
 
@@ -174,7 +186,7 @@ test.describe("List View — Saved Layouts", () => {
 		await desk.ready();
 
 		await page.locator(VIEW_SWITCHER).click();
-		await menu_item(page, "List View").hover();
+		await view_row(page, "List").hover();
 		await menu_item(page, "_test_layout_jump").click();
 
 		await expect.poll(() => page.evaluate(() => cur_list.view_name)).toBe("List");

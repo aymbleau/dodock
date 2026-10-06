@@ -415,11 +415,19 @@ def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> d
 		):
 			active_oppositions.setdefault(opposition.canonical_email, []).append(opposition)
 
-	counts = {"active": 0, "unsubscribed": 0, "invalid": 0, "generic": 0, "recipients": 0}
+	counts = {
+		"active": 0,
+		"inactive": 0,
+		"unsubscribed": 0,
+		"invalid": 0,
+		"generic": 0,
+		"recipients": 0,
+	}
 	eligible_addresses = []
 	include_generic = frappe.utils.cint(include_generic)
 	for member in visible_members:
 		if member.membership_status != "Active":
+			counts["inactive"] += 1
 			continue
 		counts["active"] += 1
 		address = (member.email or "").strip()

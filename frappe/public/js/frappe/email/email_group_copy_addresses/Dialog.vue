@@ -26,6 +26,12 @@
 		</p>
 		<div class="email-group-copy-addresses__label">{{ __("Addresses to copy") }}</div>
 		<div class="email-group-copy-addresses__options">
+			<!-- @dokos -->
+			<label
+				><input type="checkbox" checked disabled />
+				{{ __("Exclude inactive people") }} ({{ counts.inactive }})
+				<span class="email-group-copy-addresses__always">{{ __("Always") }}</span></label
+			>
 			<label
 				><input type="checkbox" checked disabled />
 				{{ __("Exclude unsubscribed people") }} ({{ counts.unsubscribed }})
@@ -127,7 +133,15 @@ export default {
 	},
 	computed: {
 		counts() {
-			return this.data?.counts || { recipients: 0, unsubscribed: 0, invalid: 0, generic: 0 };
+			return (
+				this.data?.counts || {
+					recipients: 0,
+					inactive: 0,
+					unsubscribed: 0,
+					invalid: 0,
+					generic: 0,
+				}
+			);
 		},
 		preview() {
 			if (this.loading) return __("Loading…");

@@ -67,8 +67,7 @@ class DialogOpener {
 			can_create_contact: frappe.model.can_create("Contact"),
 			selection_read_only: Boolean(selection_read_only),
 			on_create_list: () => open_create_list(dialog),
-			on_create_contact: (row, after_insert) =>
-				open_create_contact(row, (contact) => after_insert(contact.email_id || row.email)),
+			on_create_contact: (row) => open_create_contact(row),
 			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
 				dialog.hide();
 				// @dokos: forms only run frappe.route_hooks.after_save — a route_options entry is
@@ -159,23 +158,36 @@ function open_create_list(parent_dialog) {
 }
 
 // @dokos
-function open_create_contact(row, after_insert) {
-	frappe.ui.form.make_quick_entry(
-		"Contact",
-		after_insert,
-		null,
-		{
-			doctype: "Contact",
-			// @dokos: v5 has no ContactQuickEntryForm to map a contact_email field, so pre-fill
-			// the child table — otherwise the contact is created without the address
-			email_ids: [{ email_id: row.email, is_primary: 1 }],
-			links: [
-				{
-					link_doctype: row.reference_doctype,
-					link_name: row.reference_name,
+function open_create_contact(row) {
+	return new Promise((resolve) => {
+		let created = false;
+		frappe.ui.form
+			.make_quick_entry(
+				"Contact",
+				(contact) => {
+					created = true;
+					resolve(contact.email_id || row.email);
 				},
-			],
-		},
-		true
-	);
+				null,
+				{
+					doctype: "Contact",
+					contact_email: row.email,
+					links: [
+						{
+							link_doctype: row.reference_doctype,
+							link_name: row.reference_name,
+						},
+					],
+				},
+				true
+			)
+			.then((quick_entry) => {
+				const onhide = quick_entry.onhide;
+				quick_entry.onhide = () => {
+					onhide?.();
+					if (!created) resolve(null);
+				};
+			})
+			.catch(() => resolve(null));
+	});
 }

@@ -280,3 +280,80 @@ class TestV15Upgrade(IntegrationTestCase):
 		self.assertEqual(module.custom, 1)
 		self.assertFalse(module.app_name)
 
+
+@contextmanager
+def desktop_icons(rows: int):
+	"""The site's grid, emptied or stocked, and put back afterwards.
+
+	It uses a savepoint rather than the class rollback, because these rows are the site's own: on a
+	development site the grid is real, and a test that leaves it emptied has broken something the
+	person running it uses.
+
+	"""
+	frappe.db.savepoint("desktop_icons")
+	try:
+		frappe.db.delete("Desktop Icon")
+		for i in range(rows):
+			frappe.get_doc(
+				{
+					"doctype": "Desktop Icon",
+					"label": f"V16 Grid Icon {i}",
+					"icon_type": "App",
+					"link_type": "External",
+					"link": "/app",
+				}
+			).insert()
+		yield
+	finally:
+		frappe.db.rollback(save_point="desktop_icons")
+		frappe.clear_cache()
+
+
+class TestDesktopOnUpgrade(IntegrationTestCase):
+	"""Which desktop an upgrading site lands on, and what decides it."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.original = frappe.db.get_single_value("Desktop Settings", "desktop_page")
+
+	def tearDown(self):
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", self.original)
+		frappe.clear_cache()
+
+	def test_the_grid_is_emptied_before_the_pin_reads_it(self):
+		"""What makes holding icon rows mean the grid rather than the v12-era desktop: the table is
+		truncated in `[pre_model_sync]`, so anything the pin finds was created after. The pin has to
+		stay on the far side of that line, because above it every v12 site gets pinned.
+		"""
+		self.assertIn(TRUNCATE_ICONS, pre_model_sync_patches())
+		self.assertIn(PIN_DESKTOP, post_model_sync_patches())
+
+	def test_a_site_with_no_icon_rows_lands_on_apps(self):
+		"""A v15 site never saw a grid and has nothing to fill one with, so pinning it there would hand
+		the customer an empty screen.
+		"""
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", APPS)
+
+		with desktop_icons(0):
+			run_patches([PIN_DESKTOP])
+			self.assertEqual(get_desktop_page(), APPS)
+
+	def test_a_site_holding_icon_rows_is_pinned_to_the_grid(self):
+		"""Nothing seeds those rows unless the site is already on that page, so holding them is the
+		site's own answer to which desktop it had.
+		"""
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", APPS)
+
+		with desktop_icons(1):
+			run_patches([PIN_DESKTOP])
+			self.assertEqual(get_desktop_page(), DESKTOP_ICONS)
+
+	def test_a_site_before_the_setup_wizard_lands_on_apps(self):
+		"""A standby site holds icon rows but nobody has used it yet, so there is no desktop to keep
+		and the new user starts on the new navigation without being invited to it.
+		"""
+		frappe.db.set_single_value("Desktop Settings", "desktop_page", APPS)
+
+		with desktop_icons(1), patch("frappe.is_setup_complete", return_value=False):
+			run_patches([PIN_DESKTOP])
+			self.assertEqual(get_desktop_page(), APPS)

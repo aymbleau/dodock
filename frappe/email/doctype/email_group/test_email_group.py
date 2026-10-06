@@ -240,6 +240,95 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 
 	# @dokos
+	def test_large_csv_import_runs_in_a_background_task(self):
+		from frappe.email.doctype.email_group import email_group as email_group_module
+		from frappe.email.doctype.email_group.email_group import (
+			process_csv_import_task,
+			queue_csv_import,
+			resume_csv_import_task,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members
+		from frappe.utils.task_queue import _execute_task
+
+		email_group = make_email_group(f"CSV Background {frappe.generate_hash(length=8)}")
+		emails = [f"background.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.background.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Background Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name), patch.object(
+			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
+		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+			queued = queue_csv_import(email_group.name, csv_content)
+			self.assertTrue(queued["queued"])
+			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
+			arguments = frappe.parse_json(task.arguments)
+			self.assertEqual(task.status, "Queued")
+			self.assertEqual(arguments["email_group"], email_group.name)
+			self.assertTrue(
+				frappe.db.exists(
+					"File",
+					{
+						"name": arguments["source_file_name"],
+						"is_private": 1,
+						"attached_to_name": email_group.name,
+					},
+				)
+			)
+			add_members(
+				email_group.name,
+				[emails[0]],
+				origin={"origin_type": "Import", "active": 1},
+			)
+			task.db_set(
+				{
+					"status": "Failed",
+					"result": frappe.as_json(
+						{
+							"email_column_label": "Email",
+							"counts": {"imported": 1},
+							"rows": [
+								{"row": 2, "email": emails[0], "status": "imported", "reason": None}
+							],
+							"last_row": 2,
+						}
+					),
+				}
+			)
+			resume_csv_import_task(task.task_id)
+			task.reload()
+			self.assertEqual(task.status, "Queued")
+			self.assertEqual(frappe.parse_json(task.result)["last_row"], 2)
+			_execute_task(
+				task.task_id,
+				process_csv_import_task,
+				manager.name,
+				**arguments,
+			)
+
+		task.reload()
+		self.assertEqual(task.status, "Completed")
+		self.assertEqual(frappe.parse_json(task.result)["counts"]["imported"], 3)
+		self.assertEqual(
+			set(
+				frappe.get_all(
+					"Email Group Member",
+					filters={"email_group": email_group.name},
+					pluck="email",
+				)
+			),
+			set(emails),
+		)
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

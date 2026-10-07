@@ -26,6 +26,32 @@ frappe.pages["component-explorer"].on_page_load = function (wrapper) {
 			)
 		);
 
+	// the quick entry example's fields, read back by its Save action
+	let explorer_todo_fields;
+	// the search box and the button of the BottomSheet multi-select example
+	const explorer_assign = {};
+	// rows of the BottomSheet search example: the caller decides what matches
+	const explorer_date_rows = (query = "") =>
+		["Date", "Delivery Date", "Created On"]
+			.filter((label) => label.toLowerCase().includes(query.trim().toLowerCase()))
+			.map((label) => ({
+				label,
+				onclick: (e, sheet) => {
+					sheet.push({
+						title: "Condition",
+						subtitle: label,
+						options: ["Equals", "After", "Before", "Between", "Timespan"].map(
+							(condition) => ({
+								label: condition,
+								onclick: () =>
+									frappe.ui.toast({ message: `${label} · ${condition}` }),
+							})
+						),
+					});
+					return false;
+				},
+			}));
+
 	// Examples are grouped (all variants together, all sizes together...).
 	// Each item's opts object is both the displayed code and the real input
 	// for the live preview — what you see is exactly what runs.

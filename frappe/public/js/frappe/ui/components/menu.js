@@ -172,6 +172,9 @@ export function build_item(item, { reserve_icon_space, component, taken }) {
 	if (validated(item.theme, THEMES, "theme", component) === "red") {
 		el.setAttribute("data-theme", "red");
 	}
+	// @dokos: forward item.attrs onto the rendered row (a604adc1e74). Grid bulk actions,
+	// attachment rows and add_inner_button groups put data-label / data-action hooks
+	// there; without them those rows can no longer be selected. BottomSheet reuses this.
 	if (item.attrs) {
 		for (const [name, value] of Object.entries(item.attrs)) el.setAttribute(name, value);
 	}

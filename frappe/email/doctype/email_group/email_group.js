@@ -50,6 +50,12 @@ frappe.ui.form.on("Email Group", {
 			);
 			// @dokos
 			frm.add_custom_button(
+				__("Add Dynamic Source"),
+				() => frappe.new_doc("Email Group Source", { email_group: frm.doc.name }),
+				__("Action"),
+			);
+			// @dokos
+			frm.add_custom_button(
 				__("Preview Dynamic Sources"),
 				() => open_dynamic_sources_preview(frm),
 				__("Action"),
@@ -77,11 +83,20 @@ frappe.ui.form.on("Email Group", {
 			frm.add_custom_button(__("Write to List"), () => write_to_list(frm));
 		}
 
-		if (frm.doc.auto_update && frm.doc.import_doctype) {
+		// @dokos
+		if (frm.doc.auto_update) {
+			frm.set_df_property(
+				"auto_update",
+				"description",
+				__("Daily synchronization includes enabled dynamic sources and legacy import criteria."),
+			);
 			frm.set_intro(
-				__("Auto-update is enabled: members are re-imported daily from {0}.", [
-					__(frm.doc.import_doctype),
-				]),
+				frm.doc.import_doctype
+					? __(
+							"Auto-update is enabled: members are re-imported daily from {0} and configured dynamic sources.",
+							[__(frm.doc.import_doctype)],
+						)
+					: __("Auto-update is enabled for configured dynamic sources."),
 				"blue",
 			);
 		}

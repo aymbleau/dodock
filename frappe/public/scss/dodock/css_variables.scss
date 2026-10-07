@@ -145,6 +145,8 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--checkbox-bg: #3c3c3c;
 
 		// ── Sidebar ───────────────────────────────────────────────────────────
+		// Between the dock (#262626) and the page (#171717), as Dark+'s side bar is.
+		--sidebar-color: #1f1f1f;
 		--sidebar-select-color: #37373d;
 		--sidebar-item-icon-color: var(--yellow-500);
 		--sidebar-item-icon-border-color: var(--yellow-500);

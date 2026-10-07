@@ -14,13 +14,9 @@
   "module",
   "expedition_section",
   "channel",
-  "incoming_webhook_url",
-  "sender",
-  "sender_email",
-  "column_break_10",
-  "send_system_notification",
-  "notification_type",
-  "trigger_section",
+  "notification_webhook_url",
+  "filters_section",
+  "event",
   "document_type",
   "event",
   "method",
@@ -75,9 +71,18 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Channel",
-   "options": "Email\nExternal Collaboration Tool\nSystem Notification\nSMS",
+   "options": "Email\nWebhook\nSystem Notification\nSMS",
    "reqd": 1,
    "set_only_once": 1
+  },
+  {
+   "depends_on": "eval:doc.channel=='Webhook'",
+   "description": "Add a <a href=\"/desk/notification-webhook-url\">Notification Webhook URL</a> provided by your notification service.",
+   "fieldname": "notification_webhook_url",
+   "fieldtype": "Link",
+   "label": "Notification Webhook URL",
+   "mandatory_depends_on": "eval:doc.channel=='Webhook'",
+   "options": "Notification Webhook URL"
   },
   {
    "fieldname": "filters",
@@ -216,8 +221,7 @@
    "label": "Value To Be Set"
   },
   {
-   "collapsible": 1,
-   "depends_on": "eval:doc.document_type && doc.event && doc.channel != \"External Collaboration Tool\"",
+   "depends_on": "eval:doc.channel !=\"Webhook\"",
    "fieldname": "column_break_5",
    "fieldtype": "Section Break",
    "label": "Recipients"
@@ -227,7 +231,7 @@
    "fieldname": "recipients",
    "fieldtype": "Table",
    "label": "Recipients",
-   "mandatory_depends_on": "eval:doc.channel != 'External Collaboration Tool' && !doc.send_to_all_assignees",
+   "mandatory_depends_on": "eval:doc.channel!=='Webhook' && !doc.send_to_all_assignees",
    "options": "Notification Recipient"
   },
   {
@@ -242,6 +246,16 @@
    "fieldtype": "Link",
    "label": "Email Template",
    "options": "Email Template"
+  },
+  {
+   "depends_on": "eval: in_list(['Email', 'Webhook', 'System Notification'], doc.channel) && !doc.email_template",
+   "description": "For a dynamic subject, use Jinja tags like this: <code>{{ doc.name }} Delivered</code>",
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "ignore_xss_filter": 1,
+   "in_list_view": 1,
+   "label": "Subject",
+   "mandatory_depends_on": "eval: in_list(['Email', 'Webhook', 'System Notification'], doc.channel) && !doc.email_template"
   },
   {
    "default": "Add your message here",
@@ -411,7 +425,7 @@
  "icon": "bell-dot",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-16 15:32:23.104030",
+ "modified": "2026-10-07 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

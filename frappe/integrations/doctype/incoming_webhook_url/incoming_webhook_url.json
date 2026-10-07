@@ -29,15 +29,16 @@
    "reqd": 1
   },
   {
-   "bold": 1,
+   "default": "Slack",
    "fieldname": "service",
    "fieldtype": "Select",
-   "in_global_search": 1,
+   "in_list_view": 1,
    "label": "Service",
    "options": "Google Chat\nMattermost\nRocket.Chat\nSlack\nDiscord\nNtfy\nRaven",
    "reqd": 1
   },
   {
+   "allow_in_quick_entry": 1,
    "default": "1",
    "fieldname": "add_document_link",
    "fieldtype": "Check",
@@ -46,10 +47,10 @@
  ],
  "icon": "webhook",
  "links": [],
- "modified": "2025-01-15 17:29:25.312243",
+ "modified": "2026-10-07 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Integrations",
- "name": "Incoming Webhook URL",
+ "name": "Notification Webhook URL",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

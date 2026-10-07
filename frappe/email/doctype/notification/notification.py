@@ -47,7 +47,7 @@ class Notification(Document):
 
 		attach_files: DF.Literal["", "From Field", "All"]
 		attach_print: DF.Check
-		channel: DF.Literal["Email", "External Collaboration Tool", "System Notification", "SMS"]
+		channel: DF.Literal["Email", "Webhook", "System Notification", "SMS"]
 		condition: DF.Code | None
 		condition_type: DF.Literal["Python", "Filters"]
 		date_changed: DF.Literal[None]
@@ -80,6 +80,7 @@ class Notification(Document):
 		minutes_offset: DF.Int
 		module: DF.Link | None
 		notification_type: DF.Link | None
+		notification_webhook_url: DF.Link | None
 		print_format: DF.Link | None
 		property_value: DF.Data | None
 		recipients: DF.Table[NotificationRecipient]
@@ -163,7 +164,16 @@ class Notification(Document):
 		self.remove_invalid_condition()
 
 	def validate(self):
-		self.validate_message_content()
+		if self.channel in ("Email", "Webhook", "System Notification"):
+			validate_template(self.subject)
+
+		validate_template(self.message)
+		if self.channel == "Webhook" and not self.notification_webhook_url:
+			frappe.throw(
+				_("Notification Webhook URL is required for the Webhook channel"),
+				frappe.MandatoryError,
+				title=_("Missing Webhook URL"),
+			)
 
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
@@ -460,8 +470,8 @@ def get_context(context):
 
 			if self.channel == "Email":
 				self.send_an_email(doc, context, template_content)
-			elif self.channel == "External Collaboration Tool":  # @dokos
-				self.send_an_external_collaboration_tool_msg(doc, context)
+			elif self.channel == "Webhook":
+				self.send_webhook_message(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
 			elif self.channel == "System Notification":
@@ -612,22 +622,16 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
-		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
-		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
-		# field and dispatched on channel "External Collaboration Tool". Upstream
-		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
-		# send_slack_message()/self.slack_webhook_url, neither of which exists in
-		# the fork, while send_notification_by_channel() still calls this method by
-		# name. render() is reused so Block Editor messages render correctly.
+	def send_webhook_message(self, doc, context):
 		try:
-			frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
-				message=self.render(context),
+			frappe.get_doc("Notification Webhook URL", self.notification_webhook_url).send(
+				message=frappe.render_template(self.message, context, restrict_globals=True),
 				reference_doctype=get_reference_doctype(doc),
 				reference_name=get_reference_name(doc),
 			)
 		except Exception:
-			self.log_error("Failed to send Notification")
+			# A failed external delivery must not prevent an additional system notification.
+			self.log_error(_("Failed to send Notification"))
 
 	def send_sms(self, doc, context):
 		send_via_sms_gateway(

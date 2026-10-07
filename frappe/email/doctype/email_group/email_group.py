@@ -9,7 +9,7 @@ from frappe.model.document import Document
 
 # @dokos
 from frappe.query_builder.functions import Lower, Trim
-from frappe.utils import validate_email_address
+from frappe.utils import split_emails, validate_email_address
 
 
 class EmailGroup(Document):
@@ -395,9 +395,16 @@ def is_generic_email(email: str, member_sources: list) -> bool:
 
 # @dokos
 @frappe.whitelist()
-def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> dict:
+def get_copy_addresses_data(
+	email_group: str,
+	include_generic: bool = True,
+	selected_emails: list[str] | str | None = None,
+	for_sending: bool = False,
+) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
+	if frappe.utils.cint(for_sending):
+		frappe.has_permission("Email Group", doc=email_group, ptype="email", throw=True)
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
@@ -476,8 +483,34 @@ def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> d
 			continue
 		eligible_addresses.append(address)
 
+	if frappe.utils.cint(for_sending) and selected_emails is not None:
+		if isinstance(selected_emails, str):
+			selected_emails = split_emails(selected_emails)
+		eligible_by_canonical = {email.strip().casefold(): email for email in eligible_addresses}
+		requested = list(
+			dict.fromkeys(email.strip().casefold() for email in selected_emails if email and email.strip())
+		)
+		if any(email not in eligible_by_canonical for email in requested):
+			frappe.throw(_("One or more selected addresses are no longer eligible. Refresh the list."))
+		eligible_addresses = [eligible_by_canonical[email] for email in requested]
+
 	counts["recipients"] = len(eligible_addresses)
 	return {"emails": eligible_addresses, "counts": counts}
+
+
+# @dokos
+def validate_email_group_recipients(email_group: str, recipients: str, cc: str, bcc: str):
+	if isinstance(recipients, list):
+		recipients = ", ".join(recipients)
+	if isinstance(cc, list):
+		cc = ", ".join(cc)
+	if isinstance(bcc, list):
+		bcc = ", ".join(bcc)
+	if split_emails(recipients) or split_emails(cc):
+		frappe.throw(_("Mailing list addresses must be sent in BCC."))
+	if not (addresses := split_emails(bcc)):
+		frappe.throw(_("Select at least one mailing list address."))
+	get_copy_addresses_data(email_group, selected_emails=addresses, for_sending=True)
 
 
 # @dokos

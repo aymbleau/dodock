@@ -55,7 +55,6 @@
 				:row="row"
 				:checked-emails="checked"
 				:selection-read-only="selection_read_only"
-				:can-create-contact="can_create_contact"
 				@toggle="toggle"
 				@complete="complete_record"
 			/>
@@ -69,13 +68,9 @@
 				:row="row"
 				:checked-emails="checked"
 				:selection-read-only="selection_read_only"
-				:can-create-contact="can_create_contact"
 				@toggle="toggle"
-				@create-contact="create_contact"
+				@generic-choice="set_generic_choice"
 			/>
-			<div v-if="generic_rows.length && can_create_contact" class="text-muted small mb-2">
-				{{ __("Add this address as a generic address, or create a contact for it.") }}
-			</div>
 
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
@@ -192,6 +187,7 @@ export default {
 			list_info: null,
 			selection_mode: "Primary Contact",
 			generic_field: null,
+			generic_choices: {},
 			candidates: [],
 			checked: [],
 			loading: false,
@@ -237,7 +233,18 @@ export default {
 			return [...groups.values()];
 		},
 		generic_rows() {
-			return this.candidates.filter((row) => row.is_fallback);
+			return this.candidates
+				.filter((row) => row.is_fallback)
+				.map((row) => ({
+					...row,
+					show_exclusive_generic_choice: this.is_exclusive_generic_candidate(row),
+					generic_choice: this.generic_choices[row.row_key] || "generic",
+				}));
+		},
+		selected_contact_rows() {
+			return this.generic_rows.filter(
+				(row) => row.show_exclusive_generic_choice && row.generic_choice === "contact"
+			);
 		},
 		selectable_checked() {
 			const admissible = new Set(
@@ -245,7 +252,10 @@ export default {
 					.filter((row) => row.status === "admissible" && row.canonical_email)
 					.map((row) => row.canonical_email)
 			);
-			return [...new Set(this.checked)].filter((email) => admissible.has(email));
+			const selected_contacts = this.selected_contact_rows.map((row) => row.canonical_email);
+			return [...new Set([...this.checked, ...selected_contacts])].filter((email) =>
+				admissible.has(email)
+			);
 		},
 		can_submit() {
 			return (
@@ -311,6 +321,7 @@ export default {
 			this.list_name = list_name;
 			this.loading = Boolean(list_name);
 			this.checked = [];
+			this.generic_choices = {};
 			this.candidates = [];
 			this.list_info = null;
 			this.list_loaded = false;
@@ -342,12 +353,21 @@ export default {
 					]),
 				}));
 				if (preselected_email) {
-					const matching = this.candidates.find(
-						(row) =>
-							row.status === "admissible" &&
-							row.canonical_email === String(preselected_email).trim().toLowerCase()
+					const preselected_emails = Array.isArray(preselected_email)
+						? preselected_email
+						: [preselected_email];
+					const preselected = new Set(
+						preselected_emails.map((email) => String(email).trim().toLowerCase())
 					);
-					if (matching) this.checked = [matching.canonical_email];
+					this.checked = [
+						...new Set(
+							this.candidates
+								.filter(
+									(row) => row.status === "admissible" && preselected.has(row.canonical_email)
+								)
+								.map((row) => row.canonical_email)
+						),
+					];
 				} else if (this.selection_read_only) {
 					this.checked = [
 						...new Set(
@@ -369,6 +389,11 @@ export default {
 								)
 						)
 						.map((row) => row.canonical_email);
+				}
+				for (const row of this.generic_rows) {
+					if (row.show_exclusive_generic_choice && !this.checked.includes(row.canonical_email)) {
+						this.checked.push(row.canonical_email);
+					}
 				}
 				this.list_info = {
 					nature: doc.email_group_type,
@@ -413,6 +438,27 @@ export default {
 				this.checked.splice(index, 1);
 			}
 		},
+		is_exclusive_generic_candidate(row) {
+			if (!this.can_create_contact || this.selection_read_only || row.status !== "admissible") {
+				return false;
+			}
+			const peers = this.candidates.filter(
+				(candidate) =>
+					candidate.reference_doctype === row.reference_doctype &&
+					candidate.reference_name === row.reference_name
+			);
+			return peers.length === 1 && peers[0].row_key === row.row_key && Boolean(row.canonical_email);
+		},
+		set_generic_choice({ email, choice }) {
+			if (!email?.show_exclusive_generic_choice || this.selection_read_only) return;
+			this.generic_choices = { ...this.generic_choices, [email.row_key]: choice };
+			const index = this.checked.indexOf(email.canonical_email);
+			if (choice === "generic" && index === -1) {
+				this.checked.push(email.canonical_email);
+			} else if (choice === "contact" && index !== -1) {
+				this.checked.splice(index, 1);
+			}
+		},
 		complete_record(row) {
 			if (!row.contact) return;
 			if (!this.on_complete_contact) {
@@ -425,25 +471,27 @@ export default {
 				selection_mode: this.selection_mode,
 			});
 		},
-		create_contact(row) {
-			if (!this.can_create_contact || !row.email) return;
-			this.on_create_contact?.(
-				{
-					...row,
-					list_name: this.list_name,
-					selection_mode: this.selection_mode,
-				},
-				(email) => this.load_preview(this.list_name, email)
-			);
-		},
-		submit() {
+		async submit() {
 			if (!this.can_submit) {
 				return;
 			}
 			this.submitting = true;
 			this.on_submitting?.(true);
-			frappe
-				.xcall(ADD_METHOD, {
+			try {
+				const selected_emails = [...this.selectable_checked];
+				for (const row of this.selected_contact_rows) {
+					const created_email = await this.on_create_contact?.({
+						...row,
+						list_name: this.list_name,
+						selection_mode: this.selection_mode,
+					});
+					if (!created_email) return;
+				}
+				if (this.selected_contact_rows.length) {
+					await this.load_preview(this.list_name, selected_emails);
+					if (!this.list_loaded || !this.selectable_checked.length) return;
+				}
+				const result = await frappe.xcall(ADD_METHOD, {
 					references: this.references,
 					email_group: this.list_name,
 					selection: this.selectable_checked,
@@ -451,48 +499,45 @@ export default {
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
 					source_email_group: this.source_email_group,
-				})
-				.then((result) => {
-					const summary = result.summary || {};
-					const parts = [
-						__(
-							"{0} documents selected, {1} unique candidate addresses, {2} addresses added, {3} selected addresses not added",
-							[
-								summary.documents ?? this.docnames.length,
-								summary.candidates ?? this.candidate_count,
-								summary.added ?? 0,
-								summary.not_added ?? 0,
-							]
-						),
-					];
-					if (summary.no_permission) {
-						parts.push(__("{0} documents not permitted", [summary.no_permission]));
-					}
-					if (summary.excluded) {
-						parts.push(__("{0} excluded addresses", [summary.excluded]));
-					}
-					if (summary.no_contact) {
-						parts.push(__("{0} without a contact", [summary.no_contact]));
-					}
-					if (summary.no_email) {
-						parts.push(__("{0} without an email address", [summary.no_email]));
-					}
-					frappe.msgprint(parts.join("<br>"));
-					if (this.on_added) {
-						this.on_added(result);
-					}
-					this.on_close();
-				})
-				.catch(() => {
-					frappe.msgprint({
-						message: __("Unable to add the selected addresses. Please try again."),
-						indicator: "red",
-					});
-				})
-				.finally(() => {
-					this.submitting = false;
-					this.on_submitting?.(false);
 				});
+				const summary = result.summary || {};
+				const parts = [
+					__(
+						"{0} documents selected, {1} unique candidate addresses, {2} addresses added, {3} selected addresses not added",
+						[
+							summary.documents ?? this.docnames.length,
+							summary.candidates ?? this.candidate_count,
+							summary.added ?? 0,
+							summary.not_added ?? 0,
+						]
+					),
+				];
+				if (summary.no_permission) {
+					parts.push(__("{0} documents not permitted", [summary.no_permission]));
+				}
+				if (summary.excluded) {
+					parts.push(__("{0} excluded addresses", [summary.excluded]));
+				}
+				if (summary.no_contact) {
+					parts.push(__("{0} without a contact", [summary.no_contact]));
+				}
+				if (summary.no_email) {
+					parts.push(__("{0} without an email address", [summary.no_email]));
+				}
+				frappe.msgprint(parts.join("<br>"));
+				if (this.on_added) {
+					this.on_added(result);
+				}
+				this.on_close();
+			} catch {
+				frappe.msgprint({
+					message: __("Unable to add the selected addresses. Please try again."),
+					indicator: "red",
+				});
+			} finally {
+				this.submitting = false;
+				this.on_submitting?.(false);
+			}
 		},
 		close() {
 			this.on_close();

@@ -9,24 +9,48 @@
 			<div class="font-weight-bold">{{ title }}</div>
 			<div v-if="row.designation" class="text-muted small">{{ row.designation }}</div>
 			<div v-for="email in emails" :key="email.row_key" class="email-group-dialog-email">
+				<div v-if="email.show_exclusive_generic_choice" class="email-group-generic-choice">
+					<label>
+						<input
+							type="radio"
+							:name="`generic-choice-${email.row_key}`"
+							value="generic"
+							:checked="generic_choice(email) === 'generic'"
+							:disabled="selection_read_only"
+							@change="$emit('generic-choice', { email, choice: 'generic' })"
+						/>
+						<span>{{ __("Add as a generic address") }}</span>
+						<span class="es-badge" data-theme="green">{{ __("Suggested") }}</span>
+					</label>
+					<small>{{ __("The address will be linked to the record without an associated person.") }}</small>
+					<label>
+						<input
+							type="radio"
+							:name="`generic-choice-${email.row_key}`"
+							value="contact"
+							:checked="generic_choice(email) === 'contact'"
+							:disabled="selection_read_only"
+							@change="$emit('generic-choice', { email, choice: 'contact' })"
+						/>
+						<span>{{ __("Create a contact from this address") }}</span>
+					</label>
+					<small>{{ __("Choose this if the address belongs to a person. The contact will be linked and subscribed.") }}</small>
+					<div class="email-group-generic-choice__address">{{ email.email }}</div>
+				</div>
 				<input
+					v-else
 					type="checkbox"
 					:checked="is_checked(email)"
 					:disabled="!selectable(email)"
 					@click="$emit('toggle', email)"
 				/>
-				<span class="text-muted small">{{ email.email || __("No email address") }}</span>
-				<span v-if="badge(email)" class="es-badge" :data-theme="badge_theme(email)">{{
+				<span v-if="!email.show_exclusive_generic_choice" class="text-muted small">{{ email.email || __("No email address") }}</span>
+				<span v-if="badge(email) && !email.show_exclusive_generic_choice" class="es-badge" :data-theme="badge_theme(email)">{{
 					badge(email)
 				}}</span>
 				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
 					__("Complete the record")
 				}}</a>
-				<a
-					v-if="show_create_contact(email)"
-					@click.prevent="$emit('create-contact', email)"
-					>{{ __("Create a contact") }}</a
-				>
 			</div>
 		</div>
 	</div>
@@ -62,12 +86,8 @@ export default {
 			type: Boolean,
 			default: false,
 		},
-		can_create_contact: {
-			type: Boolean,
-			default: false,
-		},
 	},
-	emits: ["toggle", "complete", "create-contact"],
+	emits: ["toggle", "complete", "generic-choice"],
 	computed: {
 		emails() {
 			return this.row.emails || [this.row];
@@ -106,6 +126,9 @@ export default {
 				this.checked_emails.includes(email.canonical_email)
 			);
 		},
+		generic_choice(email) {
+			return email.generic_choice || "generic";
+		},
 		badge(email) {
 			if (email.is_fallback) {
 				return __("Generic address");
@@ -135,13 +158,6 @@ export default {
 		},
 		show_complete(email) {
 			return email.status === "no_email" && Boolean(email.contact);
-		},
-		show_create_contact(email) {
-			return (
-				this.can_create_contact &&
-				email.is_fallback &&
-				Boolean(email.email && email.reference_doctype && email.reference_name)
-			);
 		},
 	},
 };
@@ -182,5 +198,33 @@ export default {
 	align-items: center;
 	gap: var(--margin-xs);
 	margin-top: var(--margin-xs);
+}
+
+/* @dokos */
+.email-group-generic-choice {
+	display: grid;
+	gap: var(--padding-xs);
+	padding: var(--padding-sm);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-md);
+}
+
+.email-group-generic-choice__address {
+	margin-left: 22px;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+}
+
+.email-group-generic-choice label {
+	display: flex;
+	align-items: center;
+	gap: var(--margin-xs);
+	margin: 0;
+	font-weight: var(--weight-medium, 500);
+}
+
+.email-group-generic-choice small {
+	margin-left: 22px;
+	color: var(--text-muted);
 }
 </style>

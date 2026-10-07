@@ -1016,6 +1016,10 @@ List row activity (comment-count icon/highlight)
 - Notification.preview_message previews the Email Template body when `email_template` is  -> HERE (TestDokosNotificationPreviewUsesEmailTemplate)
   set, like sending does (origin 51b9d230f58). The #42927 port dropped the branch while
   resolving its hunk (Mode B); restored + tagged.
+- Notification.get_list_of_recipients drops no-reply addresses from recipients/cc/bcc via     -> HERE (TestDokosNotificationSkipsNoreplyRecipients)
+  is_a_noreply_email_address (`# @dokos`). The #43340 port rewrote the frappe.utils import
+  block to add get_email_address and dropped the helper while the filter stayed (Mode A,
+  NameError on every email notification); import restored + tagged.
 - frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
   upstream #24662). #42927 reverted four of them to bare strings via upstream context lines.
 - The email composer's draft restore (set_values_from_last_edited_communication) deletes  -> HERE (TestDokosComposerDraftDropsAddressing)
@@ -1806,7 +1810,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
                           TestDokosExternalLinkMissingFieldnameGuard, TestDokosOpenCountTimeoutContract,
-                          TestDokosNotificationPreviewUsesEmailTemplate
+                          TestDokosNotificationPreviewUsesEmailTemplate,
+                          TestDokosNotificationSkipsNoreplyRecipients
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
@@ -1998,6 +2003,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
 	TestDokosNotificationPreviewUsesEmailTemplate,
+	TestDokosNotificationSkipsNoreplyRecipients,
 	TestDokosOpenCountTimeoutContract,
 	TestDokosSystemNotificationRuleBackfill,
 )
@@ -2140,6 +2146,7 @@ __all__ = [
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosNotificationFormEditorSelect",
 	"TestDokosNotificationPreviewUsesEmailTemplate",
+	"TestDokosNotificationSkipsNoreplyRecipients",
 	"TestDokosOAuthConsentTranslation",
 	"TestDokosOnboardingEmitsNoTelemetry",
 	"TestDokosOnboardingStepLanguage",

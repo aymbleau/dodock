@@ -890,3 +890,30 @@ class TestDokosNotificationPreviewUsesEmailTemplate(FrappeTestCase):
 
 		self.assertIn("Template body for dokos preview", preview)
 		self.assertNotIn("Message field body", preview)
+
+
+class TestDokosNotificationSkipsNoreplyRecipients(FrappeTestCase):
+	"""@dokos: ``Notification.get_list_of_recipients`` never returns a no-reply address.
+
+	The fork filters every recipient / cc / bcc list through ``is_a_noreply_email_address``
+	so an automatic notification is never sent to noreply@ / postmaster@-style mailboxes.
+	The function is imported from ``frappe.utils`` at the top of the controller. The #43340
+	port (owner notifications for Administrator) rewrote that import block to add
+	``get_email_address`` and dropped ``is_a_noreply_email_address`` while the filter stayed
+	(Mode A: ``NameError`` on every email notification). The upstream-file test
+	``test_no_notification_to_noreply_addresses`` would be deleted along with the behaviour.
+	"""
+
+	def test_noreply_addresses_are_filtered_out(self):
+		notification = frappe.new_doc("Notification")
+		notification.append(
+			"recipients",
+			{"cc": "noreply@example.com\ncustomer@example.com", "bcc": "postmaster@example.com"},
+		)
+		todo = frappe.new_doc("ToDo")
+
+		recipients, cc, bcc = notification.get_list_of_recipients(todo, {"doc": todo})
+
+		self.assertEqual(recipients, [])
+		self.assertEqual(cc, ["customer@example.com"])
+		self.assertEqual(bcc, [])

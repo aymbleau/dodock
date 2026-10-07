@@ -181,8 +181,9 @@ class TestModuleProfile(IntegrationTestCase):
 			getdoc("Module Profile", profile.name)
 			all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
 
-		self.assertIn("_Test Site Module", all_modules)
-		self.assertIn("Core", all_modules)
+		names = [m["name"] for m in all_modules]  # @dokos: {name, label} rows for frappe.ModuleEditor
+		self.assertIn("_Test Site Module", names)
+		self.assertIn("Website", names)  # @dokos: modules come from Workspaces, so not "Core"
 
 	def test_onload_hides_modules_from_read_only_user(self):
 		"""A user who can only read the profile gets no module list and no permission message"""

@@ -813,6 +813,17 @@ v16 sidebar upgrade (patches.v16_0.sidebar_archive)
 - convert_custom_sidebars asks the apps-screen hook, and frappe's `# @dokos` tile           -> frappe/tests/test_v16_upgrade.py
   (frappe.utils.desk.check_app_permission) is open to every desk user, so a sidebar under    (TestCustomSidebars)
   it is not blocked. The upstream test assumed upstream's System Manager gate.
+
+Block-module editor (User / Module Profile `all_modules` onload)
+- The editor lists the modules that carry a Workspace for the active domains (and, on    -> HERE (TestDokosBlockableModules)
+  a User, the workspaces private to that user), not every app module: code-only
+  modules such as Core have no navigation to block. Origin a47a2e732ba. The rows are
+  `{name, label}` dicts with a translated label, sorted by label, because
+  frappe.ModuleEditor (public/js/frappe/module_editor.js) reads `module.name` /
+  `module.label`. The custom-module port (upstream #43895, dokos/dodock!11517) swapped
+  the Workspace query for every app module and sent bare strings: every checkbox lost
+  its label and value, and saving the form blocked nothing. Custom modules and modules
+  already blocked are still added on top (the port's own fix).
 """
 
 import inspect
@@ -1163,7 +1174,9 @@ class TestDokosDeskViewsExtraction(FrappeTestCase):
 		self.assertTrue(called, "the desk JS should reach frappe.desk.desktop at least once")
 		for name in sorted(called):
 			fn = getattr(desktop, name, None)
-			self.assertIsNotNone(fn, f"@dokos: desk JS calls frappe.desk.desktop.{name}, which no longer exists.")
+			self.assertIsNotNone(
+				fn, f"@dokos: desk JS calls frappe.desk.desktop.{name}, which no longer exists."
+			)
 			self.assertTrue(
 				fn in frappe.whitelisted,
 				f"@dokos: frappe.desk.desktop.{name} is called from the desk JS but is not whitelisted.",
@@ -5414,3 +5427,64 @@ class TestDokosV16SidebarMirrorsAreTheApps(FrappeTestCase):
 			self.assertTrue(is_custom(self.row("Test Dokos Site Workspace")))
 		# a row that opens on another workspace is the site's arrangement, whatever that one is
 		self.assertTrue(is_custom(self.row("Test Dokos Showroom", link_to="Website")))
+
+
+class TestDokosBlockableModules(FrappeTestCase):
+	"""@dokos: the block-module editor lists Workspace modules as `{name, label}` rows."""
+
+	def test_rows_are_translated_name_label_dicts(self):
+		from frappe.utils.modules import get_blockable_modules
+
+		rows = get_blockable_modules()
+		self.assertTrue(rows)
+		for row in rows:
+			self.assertEqual(set(row), {"name", "label"})
+			self.assertEqual(row["label"], frappe._(row["name"]))
+		self.assertEqual([r["label"] for r in rows], sorted(r["label"] for r in rows))
+
+	def test_modules_come_from_workspaces(self):
+		from frappe.utils.modules import get_blockable_module_names, get_modules_from_all_apps
+
+		names = set(get_blockable_module_names())
+		self.assertIn("Website", names)
+		with_workspace = set(frappe.get_all("Workspace", pluck="module", distinct=1))
+		without_workspace = {m.module_name for m in get_modules_from_all_apps()} - with_workspace
+		self.assertTrue(without_workspace)
+		self.assertFalse(
+			names & without_workspace,
+			"App modules without a Workspace are listed: the list must not be every app module",
+		)
+
+	def test_inactive_domain_workspace_is_hidden(self):
+		from frappe.utils.modules import get_blockable_module_names
+
+		workspace = frappe.get_doc(
+			{
+				"doctype": "Workspace",
+				"name": "_Test Dokos Domain Workspace",
+				"label": "_Test Dokos Domain Workspace",
+				"title": "_Test Dokos Domain Workspace",
+				"module": "Contacts",
+				"restrict_to_domain": "_Test Dokos Domain",
+			}
+		)
+		workspace.db_insert()
+		self.addCleanup(frappe.db.delete, "Workspace", {"name": workspace.name})
+
+		self.assertNotIn("Contacts", get_blockable_module_names())
+		with patch("frappe.get_active_domains", return_value=["", "_Test Dokos Domain"]):
+			self.assertIn("Contacts", get_blockable_module_names())
+
+	def test_user_onload_sends_editor_rows(self):
+		from frappe.desk.form.load import getdoc
+
+		frappe.response.docs = []
+		getdoc("User", "Administrator")
+		rows = frappe.response.docs[0].get("__onload").get("all_modules")
+		self.assertIn("Website", [r["name"] for r in rows])
+
+	def test_module_editor_reads_name_and_label(self):
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/module_editor.js"
+		source = js.read_text(encoding="utf-8")
+		self.assertIn("label: module.label", source)
+		self.assertIn("value: module.name", source)

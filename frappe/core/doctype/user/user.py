@@ -207,13 +207,14 @@ class User(Document):
 			self.name = self.email
 
 	def onload(self):
-		from frappe.utils.modules import get_blockable_module_names
+		from frappe.utils.modules import get_blockable_modules
 
 		if not self.has_permlevel_access_to("block_modules", permission_type="write"):
 			return
 
 		self.set_onload(
-			"all_modules", get_blockable_module_names(blocked=[d.module for d in self.block_modules])
+			"all_modules",
+			get_blockable_modules(blocked=[d.module for d in self.block_modules], user=self.name),  # @dokos
 		)
 
 	def before_insert(self):

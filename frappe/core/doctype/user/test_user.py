@@ -594,9 +594,10 @@ class TestUser(IntegrationTestCase):
 				getdoc("User", user.name)
 				all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
 
-		self.assertIn("Core", all_modules)
-		self.assertIn("_Test Site Module", all_modules)
-		self.assertIn("_Test Gone Module", all_modules)
+		names = [m["name"] for m in all_modules]  # @dokos: {name, label} rows for frappe.ModuleEditor
+		self.assertIn("Website", names)  # @dokos: modules come from Workspaces, so not "Core"
+		self.assertIn("_Test Site Module", names)
+		self.assertIn("_Test Gone Module", names)
 
 	def test_user_onload_modules_hidden_from_normal_user(self):
 		from frappe.desk.form.load import getdoc

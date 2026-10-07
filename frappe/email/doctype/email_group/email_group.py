@@ -7,6 +7,10 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+# @dokos
+from frappe.query_builder.functions import Lower, Trim
+from frappe.utils import validate_email_address
+
 
 class EmailGroup(Document):
 	# begin: auto-generated types
@@ -371,16 +375,95 @@ def is_generic_email(email: str, member_sources: list) -> bool:
 
 # @dokos
 @frappe.whitelist()
-def get_dashboard_emails(email_group: str) -> list[str]:
+def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
-	return frappe.get_list(
+	members = frappe.get_list(
 		"Email Group Member",
-		filters={"email_group": email_group, "membership_status": "Active", "unsubscribed": 0},
-		pluck="email",
+		filters={"email_group": email_group},
+		fields=["name", "email", "canonical_email", "membership_status", "unsubscribed"],
 		limit=0,
 		order_by="email asc",
 	)
+	member_names = [member.name for member in members]
+	member_sources = frappe.get_all(
+		"Email Group Member Source",
+		filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
+		fields=["parent", "origin_type", "source", "reference_doctype", "reference_name"],
+		limit=0,
+	) if member_names else []
+	sources_by_member = get_readable_member_sources(email_group, member_sources)
+	visible_members = [member for member in members if sources_by_member.get(member.name)]
+	canonical_emails = list({member.canonical_email for member in visible_members if member.canonical_email})
+	global_unsubscribes = set()
+	active_oppositions = {}
+	email_unsubscribe = frappe.qb.DocType("Email Unsubscribe")
+	for start in range(0, len(canonical_emails), 500):
+		batch = canonical_emails[start : start + 500]
+		global_unsubscribes.update(
+			frappe.qb.from_(email_unsubscribe)
+			.select(Lower(Trim(email_unsubscribe.email)))
+			.where(email_unsubscribe.global_unsubscribe == 1)
+			.where(Lower(Trim(email_unsubscribe.email)).isin(batch))
+			.run(pluck=True)
+		)
+		for opposition in frappe.get_all(
+			"Email Group Unsubscribe",
+			filters={"canonical_email": ["in", batch], "status": "Active"},
+			fields=["canonical_email", "scope", "email_group", "email_group_type"],
+			limit=0,
+		):
+			active_oppositions.setdefault(opposition.canonical_email, []).append(opposition)
+
+	counts = {
+		"active": 0,
+		"inactive": 0,
+		"unsubscribed": 0,
+		"invalid": 0,
+		"generic": 0,
+		"recipients": 0,
+	}
+	eligible_addresses = []
+	include_generic = frappe.utils.cint(include_generic)
+	for member in visible_members:
+		if member.membership_status != "Active":
+			counts["inactive"] += 1
+			continue
+		counts["active"] += 1
+		address = (member.email or "").strip()
+		validated = validate_email_address(address, throw=False)
+		valid_address = bool(validated) and "," not in validated and validated.casefold() == address.casefold()
+		if not valid_address:
+			counts["invalid"] += 1
+			continue
+
+		canonical_email = (member.canonical_email or address).strip().casefold()
+		is_unsubscribed = bool(member.unsubscribed or canonical_email in global_unsubscribes)
+		is_unsubscribed = is_unsubscribed or any(
+			opposition.scope == "All Email Groups"
+			or (opposition.scope == "List" and opposition.email_group == group.name)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
+			for opposition in active_oppositions.get(canonical_email, [])
+		)
+		if is_unsubscribed:
+			counts["unsubscribed"] += 1
+			continue
+
+		is_generic = is_generic_email(address, sources_by_member[member.name])
+		if is_generic:
+			counts["generic"] += 1
+		if is_generic and not include_generic:
+			continue
+		eligible_addresses.append(address)
+
+	counts["recipients"] = len(eligible_addresses)
+	return {"emails": eligible_addresses, "counts": counts}
+
+
+# @dokos
+@frappe.whitelist()
+def get_dashboard_emails(email_group: str) -> list[str]:
+	return get_copy_addresses_data(email_group)["emails"]
 
 
 # @dokos

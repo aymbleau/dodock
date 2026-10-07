@@ -215,6 +215,92 @@ class TestEmailGroup(IntegrationTestCase):
 
 
 	# @dokos
+	def test_copy_addresses_uses_admissible_members_for_preview_copy_and_export(self):
+		from frappe.email.doctype.email_group.email_group import (
+			get_copy_addresses_data,
+			get_dashboard_emails,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"Copy Addresses {frappe.generate_hash(length=8)}")
+		normal_email = f"member.{frappe.generate_hash(length=8)}@example.com"
+		role_email = f"contact@{frappe.generate_hash(length=8)}.example.com"
+		generic_origin_email = f"direct.{frappe.generate_hash(length=8)}@example.com"
+		list_opt_out = f"list.optout.{frappe.generate_hash(length=8)}@example.com"
+		type_opt_out = f"type.optout.{frappe.generate_hash(length=8)}@example.com"
+		global_opt_out = f"global.optout.{frappe.generate_hash(length=8)}@example.com"
+		invalid_email = f"invalid.source.{frappe.generate_hash(length=8)}@example.com"
+		inactive_email = f"inactive.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[normal_email, role_email, list_opt_out, type_opt_out, global_opt_out, invalid_email, inactive_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		add_members(
+			email_group.name,
+			[
+				{
+					"email": generic_origin_email,
+					"origin": {
+						"origin_type": "Generic",
+						"reference_doctype": "Email Group",
+						"reference_name": email_group.name,
+						"active": 1,
+					},
+				}
+			],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		create_opposition(list_opt_out, scope="List", email_group=email_group.name)
+		create_opposition(
+			type_opt_out, scope="Type", email_group_type=email_group.email_group_type
+		)
+		create_opposition(global_opt_out, scope="All Email Groups")
+		frappe.get_doc(
+			{"doctype": "Email Unsubscribe", "email": global_opt_out, "global_unsubscribe": 1}
+		).insert(ignore_permissions=True)
+		invalid_member = frappe.db.get_value(
+			"Email Group Member",
+			{"email_group": email_group.name, "canonical_email": invalid_email.casefold()},
+			"name",
+		)
+		inactive_member = frappe.db.get_value(
+			"Email Group Member",
+			{"email_group": email_group.name, "canonical_email": inactive_email.casefold()},
+			"name",
+		)
+		frappe.db.set_value("Email Group Member", invalid_member, "email", "invalid-address")
+		frappe.db.set_value("Email Group Member", inactive_member, "membership_status", "Inactive")
+
+		included = get_copy_addresses_data(email_group.name)
+		excluded_generic = get_copy_addresses_data(email_group.name, include_generic=False)
+
+		self.assertEqual(set(included["emails"]), {normal_email, role_email, generic_origin_email})
+		self.assertEqual(included["counts"], {
+			"active": 7,
+			"inactive": 1,
+			"unsubscribed": 3,
+			"invalid": 1,
+			"generic": 2,
+			"recipients": 3,
+		})
+		self.assertEqual(set(excluded_generic["emails"]), {normal_email})
+		self.assertEqual(excluded_generic["counts"]["generic"], 2)
+		self.assertEqual(get_dashboard_emails(email_group.name), included["emails"])
+
+	# @dokos
+	def test_copy_addresses_requires_group_read_permission(self):
+		from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+		email_group = make_email_group(f"Copy Address Permission {frappe.generate_hash(length=8)}")
+		frappe.set_user("Guest")
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				get_copy_addresses_data(email_group.name)
+		finally:
+			frappe.set_user("Administrator")
+
+	# @dokos
 	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data, get_dashboard_emails
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition

@@ -5,6 +5,10 @@ import DataTable from "frappe-datatable";
 // Expose DataTable globally to allow customizations.
 window.DataTable = DataTable;
 
+// @dokos: the report grid can render with Tabulator ("Use tabulator" on the Report, origin
+// 8b015554a29); render_datatable() instantiates it, so this import must stay.
+import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator"; // @dokos
+
 const ONE_MINUTE = 60000;
 
 frappe.provide("frappe.widget.utils");

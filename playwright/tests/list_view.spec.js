@@ -28,8 +28,13 @@ test.describe("List View", () => {
 			frappe.route_options = { published: ["=", 0] };
 			frappe.set_route("List", "Web Page");
 		});
-		await expect(page.locator(".filter-selector .filter-button .button-label")).toContainText(
-			"Filters"
+		// Dodock marks the button as active and shows the applied filter count in a pill:
+		// see update_filter_button() in frappe/public/js/frappe/ui/filters/filter_list.js
+		await expect(page.locator(".filter-selector .filter-button")).toHaveClass(
+			/has-active-filters/
+		);
+		await expect(page.locator(".filter-selector .filter-button .filter-count")).toContainText(
+			"1"
 		);
 		await expect
 			.poll(() =>
@@ -40,6 +45,51 @@ test.describe("List View", () => {
 				)
 			)
 			.toBe(true);
+	});
+
+	test("names the applied filters in a banner, trimming past three", async ({ page, desk }) => {
+		await desk.go_to_list("ToDo");
+		await desk.clear_filters();
+		const banner = page.locator(".list-filter-banner");
+		await expect(banner).toBeHidden();
+
+		await page.evaluate(() =>
+			cur_list.filter_area.add([
+				["ToDo", "status", "=", "Open"],
+				["ToDo", "priority", "=", "Medium"],
+				["ToDo", "description", "like", "%a%"],
+				["ToDo", "reference_type", "=", "User"],
+			])
+		);
+
+		// only the first three are named; the rest stay in the title so the line can't
+		// run away. Popover filters lead, being the ones with no control on the page.
+		const banner_text = banner.locator(".filter-banner-text");
+		await expect(banner_text).toBeVisible();
+		await expect(banner_text).toContainText("Reference Type = User");
+		await expect(banner_text).toContainText("Status = Open");
+		await expect(banner_text).toContainText("and 1 more");
+		await expect(banner_text).not.toContainText("Description");
+		await expect(banner_text).toHaveAttribute("title", /Description = a/);
+
+		// the button speaks for the popover only: of the four, reference_type is the
+		// one with no standard control to live in
+		await expect(page.locator(".filter-selector .filter-button .filter-count")).toHaveText(
+			"1"
+		);
+
+		// the three that do land in standard controls get marked there instead
+		const standard_filter = (fieldname) =>
+			page.locator(`.standard-filter-section [data-fieldname="${fieldname}"]`);
+		await expect(standard_filter("status")).toHaveClass(/has-filter-value/);
+		await expect(standard_filter("description")).toHaveClass(/has-filter-value/);
+
+		await banner.locator(".filter-banner-clear").click();
+		await expect(banner).toBeHidden();
+		await expect(page.locator(".filter-selector .filter-button")).not.toHaveClass(
+			/has-active-filters/
+		);
+		await expect(standard_filter("status")).not.toHaveClass(/has-filter-value/);
 	});
 
 	test('enables "Actions" button', async ({ page, desk }) => {

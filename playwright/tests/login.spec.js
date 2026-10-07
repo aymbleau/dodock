@@ -29,8 +29,9 @@ test.describe("Login", () => {
 		await page.locator("#login_password").fill("qwer");
 
 		await page.getByRole("button", { name: "Continue", exact: true }).click();
+		// v5 still answers a 401 with "Invalid Login. Try again." (login.js)
 		await expect(page.locator(".login-error-banner:visible")).toContainText(
-			"Invalid credentials, try again."
+			"Invalid Login. Try again."
 		);
 		await expect(page).toHaveURL(/\/login$/);
 	});

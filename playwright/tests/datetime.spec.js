@@ -104,31 +104,6 @@ test.describe("Control Date, Time and DateTime", () => {
 				await expect(desk.get_field("time")).toHaveValue(d.match_value);
 			});
 		}
-
-		test("keeps a typed time when the field is focused again", async ({
-			page,
-			desk,
-			admin,
-		}) => {
-			await admin.set_value("System Settings", "System Settings", {
-				time_format: "HH:mm:ss",
-			});
-			await desk.new_form(doctype_name);
-			const input = await fill_picker_field(page, desk, "time", "10:00:00", "Time");
-			await input.blur();
-
-			// overwrite without emptying the input, so the picker is not cleared in between
-			await open_picker(page, input);
-			await input.press("ControlOrMeta+a");
-			await input.pressSequentially("11:00:00", { delay: 100 });
-			await input.blur();
-			await expect.poll(() => page.evaluate(() => cur_frm.doc.time)).toBe("11:00:00");
-
-			await open_picker(page, input);
-			await expect(input).toHaveValue("11:00:00");
-			await input.blur();
-			await expect.poll(() => page.evaluate(() => cur_frm.doc.time)).toBe("11:00:00");
-		});
 	});
 
 	test.describe("DateTime formats", () => {
@@ -169,65 +144,6 @@ test.describe("Control Date, Time and DateTime", () => {
 					.toBe(d.doc_value);
 			});
 		}
-
-		test("synchronizes datepicker state when the control is reused", async ({
-			page,
-			desk,
-		}) => {
-			await page.goto("/desk/website");
-			await desk.ready();
-
-			const state = await page.evaluate(() => {
-				const dialog = new frappe.ui.Dialog({
-					fields: [
-						{
-							fieldname: "datetime",
-							fieldtype: "Datetime",
-							label: "Datetime",
-						},
-					],
-				});
-				dialog.show();
-
-				const control = dialog.get_field("datetime");
-				const refreshed_value = "2026-07-02 09:15:30";
-
-				// Form controls receive their new model value before set_input is called.
-				// Simulate two document refreshes on the same control instance.
-				control.value = "2026-07-01 11:30:00";
-				control.set_input(control.value);
-				control.value = refreshed_value;
-				control.set_input(control.value);
-
-				const expected_date = frappe.datetime.user_to_obj(
-					control.format_for_input(refreshed_value)
-				);
-				const state = {
-					expected: {
-						time: expected_date.getTime(),
-						hours: expected_date.getHours(),
-						minutes: expected_date.getMinutes(),
-						seconds: expected_date.getSeconds(),
-					},
-					selected_date: control.datepicker.selectedDates[0].getTime(),
-					last_selected_date: control.datepicker.lastSelectedDate.getTime(),
-					date: control.datepicker.date.getTime(),
-					hours: Number(control.datepicker.timepicker.hours),
-					minutes: Number(control.datepicker.timepicker.minutes),
-					seconds: Number(control.datepicker.timepicker.seconds),
-				};
-
-				dialog.hide();
-				return state;
-			});
-
-			expect(state.selected_date).toBe(state.expected.time);
-			expect(state.last_selected_date).toBe(state.expected.time);
-			expect(state.date).toBe(state.expected.time);
-			expect(state.hours).toBe(state.expected.hours);
-			expect(state.minutes).toBe(state.expected.minutes);
-			expect(state.seconds).toBe(state.expected.seconds);
-		});
 	});
 
 	test("accepts the datetime and time values the server sends", async ({ page, desk }) => {

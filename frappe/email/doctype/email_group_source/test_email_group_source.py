@@ -158,3 +158,71 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(result["sources"], [])
 		self.assertEqual(result["rows"], [])
 		self.assertEqual(result["total"], 0)
+
+	# @dokos
+	def test_daily_update_synchronizes_dynamic_sources_and_records_status(self):
+		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
+
+		hash_value = frappe.generate_hash(length=8)
+		email = f"daily.source.{hash_value}@example.com"
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": f"Daily {hash_value}",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		self.email_group.db_set("auto_update", 1)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"daily.manager.{hash_value}@example.com",
+				"first_name": "Daily Source Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		with self.set_user(manager.name):
+			source = self.make_source(
+				source_doctype="User",
+				contact_discovery="None",
+				selection_mode="Direct Email",
+				generic_email_field="email",
+				filters=frappe.as_json([["name", "=", user.name]]),
+			).insert()
+
+		auto_update_email_groups()
+
+		source.reload()
+		self.assertEqual(source.last_sync_status, "Succeeded")
+		self.assertTrue(source.last_sync_at)
+		self.assertIn("1 added", source.last_sync_summary)
+		with self.set_user(manager.name):
+			from frappe.email.doctype.email_group.email_group import get_dashboard_data
+
+			source_log = next(
+				row for row in get_dashboard_data(self.email_group.name)["sources"] if row.name == source.name
+			)
+			self.assertEqual(source_log.last_sync_status, "Succeeded")
+			self.assertIn("1 added", source_log.last_sync_summary)
+		member_name = frappe.db.get_value(
+			"Email Group Member", {"email_group": self.email_group.name, "email": email}, "name"
+		)
+		member = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual(member.membership_status, "Active")
+		self.assertTrue(
+			any(
+				origin.origin_type == "Dynamic" and origin.source == source.name
+				for origin in member.sources
+			)
+		)
+
+		source.filters = frappe.as_json([["name", "=", "missing-user"]])
+		source.save()
+		auto_update_email_groups()
+		source.reload()
+		self.assertIn("1 origins removed", source.last_sync_summary)
+		member.reload()
+		self.assertEqual(member.membership_status, "Inactive")

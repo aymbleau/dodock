@@ -320,3 +320,168 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			"errors": resolution_counts.get("error", 0),
 		},
 	}
+
+
+# @dokos
+def synchronize_sources(email_group: str) -> list[dict]:
+	sources = frappe.get_all(
+		"Email Group Source",
+		filters={"email_group": email_group, "enabled": 1},
+		pluck="name",
+	)
+	results = []
+	for source_name in sources:
+		source = frappe.get_doc("Email Group Source", source_name)
+		source.db_set(
+			{"last_sync_status": "Running", "last_sync_error": None}, update_modified=False
+		)
+		try:
+			result = synchronize_source(source)
+			source.db_set(
+				{
+					"last_sync_status": "Succeeded",
+					"last_sync_at": frappe.utils.now_datetime(),
+					"last_sync_summary": result["summary"],
+					"last_sync_error": None,
+				},
+				update_modified=False,
+			)
+			results.append(result)
+		except Exception:
+			error = frappe.get_traceback()
+			source.db_set(
+				{
+					"last_sync_status": "Failed",
+					"last_sync_at": frappe.utils.now_datetime(),
+					"last_sync_summary": None,
+					"last_sync_error": error,
+				},
+				update_modified=False,
+			)
+			frappe.log_error(
+				title=_("Email Group Source {0}: synchronization failed").format(source.name),
+				reference_doctype="Email Group Source",
+				reference_name=source.name,
+			)
+			results.append({"source": source.name, "status": "Failed", "error": error})
+	return results
+
+
+# @dokos
+def synchronize_source(source) -> dict:
+	from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+	from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+	member_names = frappe.get_all(
+		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
+	)
+	previous_origins = set(
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={
+				"parent": ["in", member_names],
+				"origin_type": "Dynamic",
+				"source": source.name,
+				"active": 1,
+			},
+			pluck="origin_key",
+		)
+	) if member_names else set()
+	filters = frappe.parse_json(source.filters or "[]")
+	page_size = 250
+	start = 0
+	references = []
+	while True:
+		documents = frappe.get_list(
+			source.source_doctype,
+			filters=filters,
+			fields=["name"],
+			order_by="name asc",
+			limit_start=start,
+			limit=page_size,
+		)
+		if not documents:
+			break
+		references.extend(
+			{"reference_doctype": source.source_doctype, "reference_name": document.name}
+			for document in documents
+		)
+		start += len(documents)
+		if len(documents) < page_size:
+			break
+
+	resolved = resolve_candidates(
+		references,
+		email_group=source.email_group,
+		selection_mode=source.selection_mode,
+		contact_discovery=source.contact_discovery,
+		contact_fields=[row.fieldname for row in source.contact_fields],
+		generic_email_field=source.generic_email_field,
+		allow_generic_fallback=bool(
+			source.generic_email_field and source.selection_mode != "Direct Email"
+		),
+	)
+	counts = resolved["counts"]
+	if counts["no_permission"] or counts["error"]:
+		frappe.throw(
+			_("The source contains {0} resolution errors.").format(
+				counts["no_permission"] + counts["error"]
+			),
+			title=_("Source synchronization failed"),
+		)
+	candidates = [
+		{
+			"email": candidate["email"],
+			"reference_doctype": candidate["reference_doctype"],
+			"reference_name": candidate["reference_name"],
+			"contact": candidate.get("contact"),
+			"user": candidate.get("user"),
+		}
+		for candidate in resolved["results"]
+		if candidate["status"] in ("admissible", "duplicate")
+	]
+	result = synchronize_members(
+		source.email_group,
+		candidates,
+		origin_type="Dynamic",
+		source=source.name,
+	)
+	if result["counts"]["error"]:
+		frappe.throw(
+			_("The source synchronization returned {0} errors.").format(result["counts"]["error"]),
+			title=_("Source synchronization failed"),
+		)
+	result_counts = result["counts"]
+	member_names = frappe.get_all(
+		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
+	)
+	active_origins = set(
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={
+				"parent": ["in", member_names],
+				"origin_type": "Dynamic",
+				"source": source.name,
+				"active": 1,
+			},
+			pluck="origin_key",
+		)
+	) if member_names else set()
+	return {
+		"source": source.name,
+		"status": "Succeeded",
+		"counts": result_counts,
+		"summary": _(
+			"{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8} errors"
+		).format(
+			len(references),
+			sum(counts[status] for status in ("admissible", "duplicate", "excluded")),
+			result_counts["added"],
+			result_counts["duplicate"],
+			len(previous_origins - active_origins),
+			result_counts["excluded"] + counts["excluded"],
+			counts["no_email"],
+			counts["no_contact"],
+			result_counts["error"] + counts["error"] + counts["no_permission"],
+		),
+	}

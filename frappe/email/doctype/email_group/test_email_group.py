@@ -377,6 +377,71 @@ class TestEmailGroup(IntegrationTestCase):
 			frappe.set_user("Administrator")
 
 	# @dokos
+	def test_write_to_list_returns_only_currently_eligible_recipients(self):
+		from frappe.email.doctype.email_group.email_group import (
+			get_copy_addresses_data,
+			validate_email_group_recipients,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"Write To List {frappe.generate_hash(length=8)}")
+		eligible_email = f"eligible.{frappe.generate_hash(length=8)}@example.com"
+		blocked_email = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[eligible_email, blocked_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		create_opposition(blocked_email, scope="List", email_group=email_group.name)
+
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"write.to.list.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "List Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			# @dokos
+			with patch(
+				"frappe.core.doctype.communication.email._make",
+				return_value={"name": "_test_communication"},
+			):
+				self.assertEqual(
+					frappe.get_attr("frappe.core.doctype.communication.email.make")(
+						doctype="Email Group",
+						name=email_group.name,
+						send_email=1,
+						bcc=eligible_email,
+					),
+					{"name": "_test_communication"},
+				)
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, for_sending=True)["emails"], [eligible_email]
+			)
+			self.assertEqual(
+				get_copy_addresses_data(
+					email_group.name,
+					selected_emails=[eligible_email.upper()],
+					for_sending=True,
+				)["emails"],
+				[eligible_email],
+			)
+			validate_email_group_recipients(email_group.name, "", "", eligible_email)
+			with self.assertRaises(frappe.ValidationError):
+				get_copy_addresses_data(
+					email_group.name,
+					selected_emails=[blocked_email],
+					for_sending=True,
+				)
+			with self.assertRaises(frappe.ValidationError):
+				validate_email_group_recipients(email_group.name, eligible_email, "", eligible_email)
+
+	# @dokos
 	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data, get_dashboard_emails
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition

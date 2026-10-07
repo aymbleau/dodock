@@ -2,7 +2,8 @@
 # License: MIT. See LICENSE
 import smtplib
 import textwrap
-from unittest.mock import MagicMock
+# @dokos
+from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.email.doctype.email_queue.email_queue import SendMailContext, get_email_retry_limit
@@ -10,6 +11,71 @@ from frappe.tests import IntegrationTestCase
 
 
 class TestEmailQueue(IntegrationTestCase):
+	# @dokos
+	def test_mailing_list_queue_rechecks_current_eligibility(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+		from frappe.email.doctype.email_group.test_utils import make_email_group
+		from frappe.email.doctype.email_queue.email_queue import QueueBuilder
+
+		email_group = make_email_group(f"Queued List {frappe.generate_hash(length=8)}")
+		allowed_email = f"allowed.{frappe.generate_hash(length=8)}@example.com"
+		blocked_email = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[allowed_email, blocked_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		communication = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sent_or_received": "Sent",
+				"subject": "List message",
+				"sender": "sender@example.com",
+				"bcc": f"{allowed_email}, {blocked_email}",
+			}
+		).insert(ignore_permissions=True)
+		builder = QueueBuilder(
+			recipients=[],
+			bcc=[allowed_email, blocked_email],
+			reference_doctype="Email Group",
+			reference_name=email_group.name,
+			communication=communication.name,
+		)
+
+		create_opposition(blocked_email, scope="List", email_group=email_group.name)
+
+		self.assertEqual(builder.final_bcc(), [allowed_email])
+
+		queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Test message",
+				"status": "Not Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": allowed_email, "status": "Not Sent"},
+					{"recipient": blocked_email, "status": "Not Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		mail_context = MagicMock()
+		mail_context.__enter__.return_value = mail_context
+		mail_context.email_account_doc.append_emails_to_sent_folder = False
+		mail_context.build_message.return_value = "Test message"
+		# @dokos
+		with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+			queue.send()
+
+		self.assertEqual(mail_context.build_message.call_args_list[0].args, (allowed_email,))
+
 	def test_email_queue_deletion_based_on_modified_date(self):
 		from frappe.email.doctype.email_queue.email_queue import EmailQueue
 

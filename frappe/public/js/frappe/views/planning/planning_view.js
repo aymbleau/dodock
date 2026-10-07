@@ -761,6 +761,7 @@ frappe.views.Planning = class frappePlanning {
 			this.eventPopupManager = new EventPopupManager({
 				doctype: this.doctype,
 				container: this.$wrapper.get(0),
+				on_open: (event_info) => $(event_info.el).tooltip("hide"),
 			});
 			await this.eventPopupManager.setup();
 		}

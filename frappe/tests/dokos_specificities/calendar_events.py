@@ -659,12 +659,12 @@ class TestDokosCalendarSortingPortGuards(FrappeTestCase):
 			source.count("eventDidMount:"),
 			1,
 			"@dokos: calendar.js must declare eventDidMount exactly once. The fork owns the "
-			"key for the tooltip + event popup; #41804 wants it for the missing-time label. "
+			"key for the hover card + event popup; #41804 wants it for the missing-time label. "
 			"Two keys in one object literal means the later one silently wins.",
 		)
 		handler = self._method_body(source, "eventDidMount:", "eventWillUnmount:")
 		for behaviour, why in (
-			("me.get_tooltip(info)", "the fork's event tooltip"),
+			("me.add_hover_card(info)", "the fork's event hover card"),
 			("me.addEventPopup(info)", "the fork's event popup"),
 			("_calendar_missing_time", "#41804's missing-boundary time label"),
 		):

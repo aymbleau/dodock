@@ -487,7 +487,18 @@ class TestNotification(IntegrationTestCase):
 		frappe.db.delete("Email Queue")
 		frappe.db.delete("Email Queue Recipient")
 
-	def test_notification_to_assignee(self):
+	def test_no_notification_to_noreply_addresses(self):  # @dokos
+		notification = frappe.new_doc("Notification")
+		notification.append(
+			"recipients", {"cc": "noreply@example.com\ncustomer@example.com", "bcc": "postmaster@example.com"}
+		)
+		recipients, cc, bcc = notification.get_list_of_recipients(
+			frappe.new_doc("ToDo"), {"doc": frappe.new_doc("ToDo")}
+		)
+		self.assertEqual(recipients, [])
+		self.assertEqual(cc, ["customer@example.com"])
+		self.assertEqual(bcc, [])
+
 		todo = frappe.new_doc("ToDo")
 		todo.description = "Test Notification"
 		todo.save()

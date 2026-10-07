@@ -218,18 +218,50 @@ def validate_email_address(email_str, throw=False):
 	return ", ".join(out)
 
 
+# https://stackoverflow.com/a/72472668
+NOREPLY_LOCAL_PART_PATTERN = re.compile(r"^(.*[._-])?(do[._-]?not|no)[._-]?reply?([+._-].*)?$", re.IGNORECASE)
+# @dokos: delivery status notifications and bounce-handling mailboxes (RFC 3834 / RFC 5321)
+BOUNCE_LOCAL_PART_PATTERN = re.compile(r"^(mailer[._-]?daemon|postmaster|bounces?)([+-].*)?$", re.IGNORECASE)
+
+
 def is_a_noreply_email_address(email_str: str) -> bool:
-	"""Check if the email is a noreply address."""
+	"""Check if the email is a noreply address.
+
+	@dokos: also true for bounce senders (mailer-daemon, postmaster) and for the addresses
+	flagged "No-reply address" in an Email Rule, so that no automatic email is ever sent to them.
+	"""
 	if not email_str:
 		return True
 
-	if re.match(r"^(.*[._-])?(do[._-]?not|no)[._-]?reply?([+._-].*)?@", email_str):
-		# https://stackoverflow.com/a/72472668
+	email_id = (extract_email_id(email_str) or email_str).strip().lower()
+	local_part, _, domain = email_id.partition("@")
+	if not domain:
+		return False
+
+	if NOREPLY_LOCAL_PART_PATTERN.match(local_part) or BOUNCE_LOCAL_PART_PATTERN.match(local_part):
 		return True
 
-	if "@noreply." in email_str:
+	if domain.startswith("noreply."):
 		return True
-	return False
+
+	return email_id in get_noreply_email_rules()
+
+
+def get_noreply_email_rules() -> list[str]:  # @dokos
+	"""Email addresses flagged "No-reply address" in Email Rule, lowercased."""
+	if not frappe.db or not frappe.client_cache:
+		return []
+
+	def generator():
+		if not frappe.db.has_column("Email Rule", "is_no_reply"):
+			return []
+		return [
+			email_id.lower()
+			for email_id in frappe.get_all("Email Rule", filters={"is_no_reply": 1}, pluck="email_id")
+			if email_id
+		]
+
+	return frappe.client_cache.get_value("noreply_email_rules", generator=generator)
 
 
 def split_emails(txt):

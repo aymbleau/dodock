@@ -36,3 +36,26 @@ class TestCalendar(IntegrationTestCase):
 		)
 
 		self.assertIn(maintenance_window.name, [event.name for event in events])
+
+	def test_get_events_returns_the_requested_preview_fields(self):
+		# @dokos: the calendar hover card shows preview fields, they must come back with the events
+		concert = frappe.get_doc(
+			doctype="Event",
+			subject="Jazz night",
+			event_type="Public",
+			description="Doors open at 7pm",
+			starts_on="2026-05-12 19:00:00",
+			ends_on="2026-05-12 23:00:00",
+		).insert()
+
+		events = get_events(
+			doctype="Event",
+			start="2026-05-12",
+			end="2026-05-13",
+			field_map={"start": "starts_on", "end": "ends_on", "title": "subject"},
+			fields=["description", "event_type"],
+		)
+
+		event = next(event for event in events if event.name == concert.name)
+		self.assertEqual(event.description, "Doors open at 7pm")
+		self.assertEqual(event.event_type, "Public")

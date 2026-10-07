@@ -1,16 +1,17 @@
 import "./event_popup.html";
 
-const FOCUSABLE_ELEMENTS = [
-	"a[href]",
-	"button:not([disabled])",
-	"textarea",
-	'input[type="text"]',
-	'input[type="radio"]',
-	'input[type="checkbox"]',
-	"select",
-	"[tabindex]",
-].join(",");
+const HIDDEN_FIELDS = ["subject", "starts_on", "ends_on", "all_day"];
+// Calendar View Status colors that are not Espresso badge themes
+const BADGE_THEMES = { darkgray: "gray", darkgrey: "gray", grey: "gray", orange: "amber" };
 
+/**
+ * The popover shown when an event is clicked in the calendar or the planning view.
+ *
+ * A doctype can add sections of cards to it with `get_event_popup_sections(doc, info)` in
+ * its `frappe.views.calendar[doctype]` settings. It returns (a promise of)
+ * `[{ label, cards: [entry, ...] }]`, where each entry is the input of
+ * `frappe.ui.document_timeline.render_card`.
+ */
 export class EventPopupManager {
 	/**
 	 * @typedef {import('@fullcalendar/core').EventApi} EventApi
@@ -20,7 +21,9 @@ export class EventPopupManager {
 	 * @typedef {object} EventPopupOptions
 	 * @property {string} doctype
 	 * @property {string} container
-	 * @property {boolean} [fetch]
+	 * @property {string} [status_field] Field shown as a badge next to the time.
+	 * @property {object} [status_colors] Status value → color, as in a Calendar View.
+	 * @property {function} [on_open] Called with the event info when its popover opens.
 	 */
 
 	constructor(/** @type {EventPopupOptions} */ options) {
@@ -31,40 +34,11 @@ export class EventPopupManager {
 			}
 		}
 		this.options = options;
-		this.lastPopup = null;
 	}
 
 	async setup() {
 		await frappe.model.with_doctype(this.options.doctype);
 		this.meta = frappe.get_meta(this.options.doctype);
-
-		frappe.ui.keys.on("escape", this.onEscape.bind(this));
-	}
-
-	/** @private */
-	onEscape() {
-		if (this.lastPopup) {
-			this.hideEventPopup(this.lastPopup);
-		}
-	}
-
-	/** @private */
-	getFields() {
-		return this.meta.fields
-			.filter((df) => {
-				if (["subject", "starts_on", "ends_on", "all_day"].includes(df.fieldname)) {
-					return false;
-				}
-				if (df.in_list_view || df.bold) {
-					return true;
-				}
-			})
-			.map((df) => ({
-				...df,
-				reqd: false,
-				read_only: true,
-				readonly_depends_on: "",
-			}));
 	}
 
 	addEventPopup(/** @type {EventApiWithElement} */ info) {
@@ -77,280 +51,239 @@ export class EventPopupManager {
 		info.el.ariaLabel = __("Click to view details");
 		info.el.href = frappe.utils.get_form_link(this.options.doctype, info.event.id);
 		info.el.position = "relative";
+		main.append(this.makeEditIcon());
 
+		// Registered before the popover's own click listener, so it can keep it from toggling
+		info.el.addEventListener("click", (event) => this.onEventClick(event, info));
+		info.el.addEventListener("dblclick", () => {
+			info.el._evpPopover?.close();
+			this.openForm(info);
+		});
+
+		info.el._evpPopover = new frappe.ui.Popover({
+			trigger: info.el,
+			content: () => this.buildEventPopup(info),
+			side: "right",
+			align: "start",
+			css_class: "evp",
+			on_open: (popover) => this.onOpen(info, popover),
+		});
+	}
+
+	removeEventPopup(/** @type {EventApiWithElement} */ info) {
+		info.el._evpPopover?.destroy();
+		info.el._evpPopover = null;
+	}
+
+	/** @private */
+	onEventClick(event, info) {
+		const plain_click =
+			event.button === 0 &&
+			!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+
+		if (plain_click && !event.target.closest("[data-action=edit]")) {
+			// FullCalendar's eventClick would open the form instead
+			event.stopPropagation();
+			return;
+		}
+
+		// Modifier clicks follow the link natively: keep the popover closed
+		event.stopImmediatePropagation();
+		if (event.target.closest("[data-action=edit]")) {
+			event.preventDefault();
+			this.openForm(info);
+		}
+	}
+
+	/** @private */
+	onOpen(info, popover) {
+		this.options.on_open?.(info);
+		this.populateAsync(info, popover.panel).then(() => popover.onreposition?.());
+	}
+
+	/** @private */
+	openForm(info) {
+		frappe.set_route("Form", this.options.doctype, info.event.id);
+	}
+
+	/** @private */
+	buildEventPopup(/** @type {EventApiWithElement} */ info) {
+		const body = document.createElement("div");
+		body.innerHTML = frappe.render_template("event_popup", {});
+		const qs = (key) => body.querySelector(`[data-key='${key}']`);
+
+		qs("toolbar").append(...this.makeToolbar(info));
+
+		// @dokos: outlined events (color style "Border") have a transparent background
+		qs("swatch").style.backgroundColor =
+			info.event.backgroundColor === "transparent"
+				? info.event.borderColor
+				: info.event.backgroundColor;
+		qs("subject").textContent = info.event.title || "";
+		qs("timestamp").textContent = this.formatTimestamp(info.event);
+
+		if (strip_html(info.event.extendedProps.description).trim()) {
+			qs("description").innerHTML = info.event.extendedProps.description;
+			qs("description").hidden = false;
+		}
+
+		return body.firstElementChild;
+	}
+
+	/** @private */
+	makeToolbar(info) {
+		const close = frappe.ui.button({
+			icon: "x",
+			title: __("Close"),
+			variant: "ghost",
+			onclick: () => info.el._evpPopover?.close(),
+		});
+		const edit = frappe.ui.button({
+			icon: "pencil",
+			title: __("Edit"),
+			variant: "ghost",
+			onclick: () => {
+				info.el._evpPopover?.close();
+				this.openForm(info);
+			},
+		});
+		const toolbar = [edit, close];
+
+		if (frappe.perm.has_perm(this.options.doctype, 0, "delete")) {
+			const remove = frappe.ui.button({
+				icon: "trash",
+				title: __("Delete"),
+				variant: "ghost",
+				onclick: () => {
+					info.el._evpPopover?.close();
+					frappe.model.delete_doc(this.options.doctype, info.event.id, () =>
+						info.event.remove()
+					);
+				},
+			});
+			toolbar.splice(1, 0, remove);
+		}
+		return toolbar.map(($button) => $button.get(0));
+	}
+
+	/** @private */
+	formatTimestamp(event) {
+		const options = { dateStyle: "medium" };
+		if (!event.allDay) {
+			options.timeStyle = "short";
+		}
+		const formatter = new Intl.DateTimeFormat(frappe.boot.lang, options);
+		return formatter.formatRange(event.start, event.end || event.start);
+	}
+
+	/** @private */
+	async populateAsync(info, panel) {
+		const doc = await frappe.model.with_doc(this.options.doctype, info.event.id);
+		if (!doc || !panel?.isConnected) return;
+
+		const qs = (key) => panel.querySelector(`[data-key='${key}']`);
+		this.populateStatus(qs("status"), doc);
+		this.populateFields(qs("fields"), doc);
+		this.populateLinks(qs("links"), doc);
+		await this.populateSections(qs("sections"), doc, info);
+	}
+
+	/** @private */
+	populateStatus(element, doc) {
+		const value = doc[this.options.status_field];
+		if (!value) return;
+
+		const color = this.options.status_colors?.[value] || "gray";
+		element.innerHTML = frappe.ui.badge.html({
+			label: __(value),
+			theme: BADGE_THEMES[color] || color,
+		});
+	}
+
+	/** @private */
+	populateFields(element, doc) {
+		const items = this.getFields()
+			.filter((df) => !frappe.utils.is_empty(doc[df.fieldname]))
+			.map((df) => {
+				const value = frappe.format(doc[df.fieldname], df, { inline: true }, doc);
+				return `<div class="evp-field">
+					<dt>${frappe.utils.escape_html(__(df.label, null, df.parent))}</dt>
+					<dd>${value}</dd>
+				</div>`;
+			});
+
+		if (items.length) {
+			element.innerHTML = items.join("");
+			element.hidden = false;
+		}
+	}
+
+	/** @private */
+	getFields() {
+		return this.meta.fields.filter(
+			(df) =>
+				(df.in_list_view || df.bold) &&
+				!HIDDEN_FIELDS.includes(df.fieldname) &&
+				df.fieldname !== this.options.status_field &&
+				frappe.model.is_value_type(df)
+		);
+	}
+
+	/** @private */
+	populateLinks(element, doc) {
+		if (!doc.links?.length) return;
+
+		const list = element.querySelector("ul");
+		for (const row of doc.links) {
+			const anchor = document.createElement("a");
+			anchor.href = frappe.utils.get_form_link(row.link_doctype, row.reference_docname);
+			anchor.textContent = row.reference_docname;
+			anchor.title = __("{0}: {1}", [__(row.link_doctype), row.reference_docname]);
+
+			const item = document.createElement("li");
+			item.append(anchor);
+			list.append(item);
+		}
+		element.hidden = false;
+	}
+
+	/** @private */
+	async populateSections(element, doc, info) {
+		const settings = frappe.views.calendar?.[this.options.doctype];
+		if (!settings?.get_event_popup_sections) return;
+
+		const sections = (await settings.get_event_popup_sections(doc, info)) || [];
+		element.innerHTML = sections
+			.filter((section) => section.cards?.length)
+			.map((section) => this.renderSection(section))
+			.join("");
+	}
+
+	/** @private */
+	renderSection(section) {
+		const cards = section.cards
+			.map((entry) => frappe.ui.document_timeline.render_card(entry, { show_avatar: true }))
+			.join("");
+		return `<section class="evp-section">
+			<div class="evp-section-head">
+				<span>${frappe.utils.escape_html(section.label)}</span>
+				<span class="evp-section-count">${section.cards.length}</span>
+			</div>
+			<div class="evp-cards">${cards}</div>
+		</section>`;
+	}
+
+	/** @private */
+	makeEditIcon() {
 		const editBtn = document.createElement("div");
 		editBtn.dataset.action = "edit";
 		editBtn.ariaHidden = "true";
-		editBtn.type = "button";
 		editBtn.classList.add("btn-reset");
 		editBtn.style.position = "absolute";
 		editBtn.style.bottom = "1px";
 		editBtn.style.right = "4px";
 		editBtn.style.setProperty("--icon-stroke", "currentColor");
 		editBtn.innerHTML = frappe.utils.icon("es-line-edit-alt", "sm");
-		main.append(editBtn);
-		// this.showEventPopup(info);
-
-		info.el.addEventListener("click", (event) => {
-			if (
-				event.metaKey ||
-				event.ctrlKey ||
-				event.shiftKey ||
-				event.altKey ||
-				event.button !== 0 ||
-				!event.pointerType
-			) {
-				return;
-			}
-			if (event.target.closest("[data-action=edit]")) {
-				event.preventDefault();
-				event.stopPropagation();
-				frappe.set_route("Form", this.options.doctype, info.event.id);
-				return;
-			}
-
-			event.preventDefault();
-			event.stopPropagation();
-			this.toggleEventPopup(info);
-		});
-
-		info.el.addEventListener("dblclick", () => {
-			info.el.click();
-			this.hideEventPopup(info);
-		});
-
-		// this.toggleEventPopup(info); // debug
-	}
-
-	removeEventPopup(/** @type {EventApiWithElement} */ info) {
-		this.hideEventPopup(info);
-	}
-
-	/** @private */
-	toggleEventPopup(/** @type {EventApiWithElement} */ info) {
-		if (info.el._eventPopup) {
-			this.hideEventPopup(info);
-		} else {
-			this.showEventPopup(info);
-		}
-	}
-
-	/** @private */
-	async showEventPopup(/** @type {EventApiWithElement} */ info) {
-		if (this.lastPopup) {
-			this.hideEventPopup(this.lastPopup);
-			this.lastPopup = null;
-		}
-		if (!info.el._eventPopup) {
-			await this.buildEventPopup(info);
-			info.el._eventPopup = true;
-			this.lastPopup = info;
-		}
-		$(info.el).popover("show");
-	}
-
-	/** @private */
-	hideEventPopup(/** @type {EventApiWithElement} */ info) {
-		if (info.el._eventPopup) {
-			info.el._eventPopup = null; // Set it first to avoid infinite recursion
-			$(info.el).popover("hide");
-			this.lastPopup = null;
-		}
-		this.backdrop?.remove();
-		this.backdrop = null;
-	}
-
-	/** @private */
-	async buildEventPopup(/** @type {EventApiWithElement} */ info) {
-		const body = document.createElement("div");
-		body.innerHTML = frappe.render_template("event_popup", {});
-
-		const qs = (selector) => {
-			/** @type {HTMLElement | null} */
-			const element = body.querySelector(selector);
-			if (!element) {
-				console.error(`Calendar View: EventPopupManager: Element '${selector}' not found`);
-			}
-			return element;
-		};
-
-		const buttons = {
-			close: qs("[data-action='close']"),
-			delete: qs("[data-action='delete']"),
-			edit: qs("[data-action='edit']"),
-		};
-
-		const elements = {
-			subject: qs("[data-key='subject']"),
-			timestamp: qs("[data-key='timestamp']"),
-			swatch: qs("[data-key='swatch']"),
-			description: qs("[data-key='description']"),
-			links: qs("[data-key='links']"),
-			fields: qs("[data-key='fields']"),
-		};
-
-		buttons.close.title = buttons.close.ariaLabel = __("Close");
-		buttons.close.addEventListener("click", () => this.hideEventPopup(info));
-
-		buttons.delete.title = buttons.delete.ariaLabel = __("Delete");
-		buttons.delete.addEventListener("click", () => {
-			frappe.model.delete_doc(this.options.doctype, info.event.id, () => {
-				info.event.remove();
-				this.hideEventPopup(info);
-			});
-		});
-		if (!frappe.perm.has_perm("Event", 0, "delete")) {
-			buttons.delete.remove();
-		}
-
-		buttons.edit.title = buttons.edit.ariaLabel = __("Edit");
-		buttons.edit.addEventListener("click", (e) => {
-			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-				return;
-			}
-			this.hideEventPopup(info);
-			frappe.set_route("Form", this.options.doctype, info.event.id);
-		});
-		buttons.edit.href = frappe.utils.get_form_link(this.options.doctype, info.event.id);
-
-		// @dokos: outlined events (color style "Border") have a transparent background
-		elements.swatch.style.backgroundColor =
-			info.event.backgroundColor === "transparent"
-				? info.event.borderColor
-				: info.event.backgroundColor;
-
-		if (info.event.title) {
-			elements.subject.textContent = info.event.title;
-		}
-
-		const timeFormatOptions = {
-			dateStyle: "medium",
-		};
-
-		if (!info.event.allDay) {
-			timeFormatOptions.timeStyle = "short";
-		}
-
-		const formatter = new Intl.DateTimeFormat(frappe.boot.lang, timeFormatOptions);
-		elements.timestamp.textContent = formatter.formatRange(info.event.start, info.event.end);
-
-		if (strip_html(info.event.extendedProps.description).trim()) {
-			elements.description.innerHTML = info.event.extendedProps.description;
-			elements.description.closest(".evp-row").removeAttribute("hidden");
-		}
-
-		await this.populateAsync(info, elements);
-
-		$(info.el).tooltip("hide");
-
-		$(info.el).popover({
-			content: body,
-			container: document.body,
-			boundary: "viewport",
-			html: true,
-			placement: "auto",
-			trigger: "manual",
-			template:
-				'<div class="popover evp-popover" role="tooltip"><div class="arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div></div>',
-		});
-
-		$(info.el).on("shown.bs.popover", () => {
-			this.trapFocus(body);
-		});
-
-		$(info.el).on("hide.bs.popover", () => {
-			this.hideEventPopup(info);
-		});
-
-		this.backdrop = document.createElement("div");
-		this.backdrop.classList.add("evp-backdrop");
-		this.backdrop.addEventListener("click", (event) => {
-			this.hideEventPopup(info);
-			if (event.target.isConnected) {
-				event.target.remove();
-			}
-		});
-		document.body.append(this.backdrop);
-
-		return true;
-	}
-
-	/** @private */
-	async populateAsync(info, elements) {
-		const doc = await frappe.model.with_doc(this.options.doctype, info.event.id);
-		await this.populateFields(elements.fields, doc);
-		await this.populateLinks(elements.links, doc);
-	}
-
-	/** @private */
-	async populateLinks(/** @type {HTMLElement} */ element, /** @type {object} */ doc) {
-		if (!doc?.links?.length) {
-			return;
-		}
-
-		element.closest(".evp-row").removeAttribute("hidden");
-		element.innerHTML = "";
-		const ul = document.createElement("ul");
-		ul.classList.add("p-0", "pl-4");
-		element.appendChild(ul);
-
-		const EXCLUDE_LIST = []; // DocTypes to exclude
-		for (const row of doc.links || []) {
-			if (EXCLUDE_LIST.includes(row.link_doctype)) {
-				continue;
-			}
-
-			const li = document.createElement("li");
-			ul.appendChild(li);
-
-			const anchor = document.createElement("a");
-			li.appendChild(anchor);
-
-			const url = frappe.utils.get_form_link(row.link_doctype, row.reference_docname);
-			anchor.href = url;
-			anchor.textContent = row.reference_docname;
-			anchor.title = __("{0}: {1}", [__(row.link_doctype), row.reference_docname]);
-			anchor.classList.add("underline");
-		}
-	}
-
-	/** @private */
-	async populateFields(/** @type {HTMLElement} */ element, /** @type {object} */ doc) {
-		for (const df of this.getFields()) {
-			const wrapper = document.createElement("div");
-			wrapper.classList.add("evp-row", "evp-row--field");
-			element.before(wrapper);
-			const control = frappe.ui.form.make_control({
-				df: df,
-				parent: wrapper,
-				render_input: true,
-				doc: doc,
-			});
-		}
-	}
-
-	trapFocus(body) {
-		const focusableElements = Array.from(body.querySelectorAll(FOCUSABLE_ELEMENTS)).filter(
-			(element) => $(element).is(":visible")
-		);
-		const firstElement = focusableElements[0];
-		const lastElement = focusableElements[focusableElements.length - 1];
-
-		body.addEventListener("keydown", (event) => {
-			if (!document.activeElement) return;
-			if (event.key !== "Tab") return;
-
-			if (event.shiftKey && document.activeElement === firstElement) {
-				event.preventDefault();
-				lastElement.focus();
-			}
-
-			if (!event.shiftKey && document.activeElement === lastElement) {
-				event.preventDefault();
-				firstElement.focus();
-			}
-		});
-
-		firstElement?.focus();
+		return editBtn;
 	}
 }

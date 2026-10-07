@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 import smtplib
 import textwrap
+
 # @dokos
 from unittest.mock import MagicMock, patch
 
@@ -75,6 +76,124 @@ class TestEmailQueue(IntegrationTestCase):
 			queue.send()
 
 		self.assertEqual(mail_context.build_message.call_args_list[0].args, (allowed_email,))
+
+	# @dokos
+	def test_email_group_delivery_notification_waits_for_all_queues_and_summarizes(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+		from frappe.email.doctype.email_group.test_utils import make_email_group
+		from frappe.email.doctype.email_queue.email_queue import notify_email_group_delivery_result
+
+		email_group = make_email_group(f"Delivery result {frappe.generate_hash(length=8)}")
+		bcc_addresses = [
+			f"sent.one.{frappe.generate_hash(length=8)}@example.com",
+			f"sent.two.{frappe.generate_hash(length=8)}@example.com",
+			f"failed.{frappe.generate_hash(length=8)}@example.com",
+		]
+		add_members(email_group.name, bcc_addresses, origin={"origin_type": "Manual", "active": 1})
+		communication = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"sent_or_received": "Sent",
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"bcc": ", ".join(bcc_addresses),
+				"subject": "Delivery result",
+			}
+		).insert(ignore_permissions=True)
+		first_queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Message",
+				"status": "Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": "sent.one@example.com", "status": "Sent"},
+					{"recipient": "sent.two@example.com", "status": "Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		second_queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Message",
+				"status": "Partially Sent",
+				"priority": 1,
+				"recipients": [{"recipient": "failed@example.com", "status": "Not Sent"}],
+			}
+		).insert(ignore_permissions=True)
+
+		notify_email_group_delivery_result(first_queue)
+		self.assertFalse(
+			frappe.db.exists(
+				"Notification Log", {"document_type": "Communication", "document_name": communication.name}
+			)
+		)
+
+		second_queue.db_set("status", "Error")
+		notify_email_group_delivery_result(second_queue)
+		subject = "Mailing list email delivery: 2 sent, 1 failed"
+		filters = {
+			"for_user": communication.owner,
+			"document_type": "Communication",
+			"document_name": communication.name,
+			"subject": subject,
+		}
+		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
+		notify_email_group_delivery_result(second_queue)
+		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
+
+		for label, email, status, sent, failed in (
+			("success", bcc_addresses[0], "Sent", 1, 0),
+			("failure", bcc_addresses[2], "Error", 0, 1),
+		):
+			communication = frappe.get_doc(
+				{
+					"doctype": "Communication",
+					"communication_type": "Communication",
+					"communication_medium": "Email",
+					"sent_or_received": "Sent",
+					"reference_doctype": "Email Group",
+					"reference_name": email_group.name,
+					"bcc": email,
+					"subject": f"Delivery {label}",
+				}
+			).insert(ignore_permissions=True)
+			queue = frappe.get_doc(
+				{
+					"doctype": "Email Queue",
+					"communication": communication.name,
+					"reference_doctype": "Email Group",
+					"reference_name": email_group.name,
+					"sender": "sender@example.com",
+					"message": "Message",
+					"status": status,
+					"priority": 1,
+					"recipients": [{"recipient": email, "status": "Sent" if sent else "Not Sent"}],
+				}
+			).insert(ignore_permissions=True)
+			notify_email_group_delivery_result(queue)
+			expected_subject = f"Mailing list email delivery: {sent} sent, {failed} failed"
+			self.assertTrue(
+				frappe.db.exists(
+					"Notification Log",
+					{
+						"for_user": communication.owner,
+						"document_type": "Communication",
+						"document_name": communication.name,
+						"subject": expected_subject,
+					},
+				)
+			)
 
 	def test_email_queue_deletion_based_on_modified_date(self):
 		from frappe.email.doctype.email_queue.email_queue import EmailQueue

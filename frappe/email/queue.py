@@ -94,6 +94,36 @@ def unsubscribe(doctype: str, name: str, email: str):
 	if not frappe.in_test and not verify_request():
 		return
 
+	# @dokos
+	if doctype == "Email Group":
+		if not frappe.db.exists("Email Group", {"name": name, "email_group_type": "Marketing"}):
+			frappe.throw(_("This unsubscribe link is invalid."))
+		from frappe.email.doctype.email_group.email_group_service import (
+			normalize_email,
+			refresh_legacy_unsubscribed,
+		)
+
+		canonical_email = normalize_email(email).casefold()
+		active_key = "|".join([canonical_email, "List", name])
+		if not frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key}):
+			try:
+				frappe.get_doc(
+					{
+						"doctype": "Email Group Unsubscribe",
+						"email": email,
+						"scope": "List",
+						"email_group": name,
+						"status": "Active",
+						"source": "Self Service",
+					}
+				).insert(ignore_permissions=True)
+			except frappe.DuplicateEntryError:
+				frappe.db.rollback()
+			else:
+				refresh_legacy_unsubscribed(canonical_email)
+				frappe.db.commit()
+		return return_unsubscribed_page(email, doctype, name)
+
 	try:
 		frappe.get_doc(
 			{
